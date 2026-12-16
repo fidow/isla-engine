@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.63 · El catalejo recuerda el estado del barco
+
+La terraza y la cumbre consultan la misma marca que el regreso con Herman. Si el barco se ha hundido, las tres primeras vistas describen los restos. El menú de prueba de ambas salas incluye **Barco hundido** en la séptima fila. El suceso del hundimiento sigue pendiente.
+
+Se completan variantes de un bloque ya contado. La cobertura parcial se mantiene en 966 de 1.152 bloques (83,9 %).
+
 ## 0.61.62 · Una visita para tres playas
 
 Herman se acerca tras el primer desplazamiento de Guybrush. La visita ocurre una sola vez entre las tres playas y se conserva al cargar. El saludo depende de la playa y del estado del barco. Se aprovecha la marca del regreso con Herman. Queda implementar el suceso del hundimiento y comparar los gestos y tiempos con DOS.

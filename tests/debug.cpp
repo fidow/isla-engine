@@ -634,10 +634,16 @@ int main(){
         island=lookout::loadGame(saveGame(*island));
         if(!island||island->landing.atlas.optic!=Optics::GroundLens||!inspect(glass,Verb::Look,"lensLook"))return 308;
         if(!take(Optics::Lens)||!inspect(item,Verb::Look,"lensLook"))return 309;
-        for(auto place:{TerraceStart,SummitStart}){
+        for(auto place:{TerraceStart,SummitStart})for(bool sunk:{false,true}){
             island=create(destinations[place]);
             if(!island)return 310;
             grant(*island,5);
+            if(sunk){
+                grant(*island,6);
+                island=lookout::loadGame(saveGame(*island));
+                if(!island||!island->landing.atlas.home.withHerman)return 373;
+                for(int n=0;n<7&&island->cabin.page!=6;++n)island->click({85,193});
+            }
             auto& view=island->landing.atlas.telescope;
             if(island->cabin.page!=6||island->landing.atlas.optic!=Optics::Spyglass)return 311;
             island->actions.selected=Verb::Use;
@@ -645,7 +651,7 @@ int main(){
             if(!view.busy()||!saveGame(*island).empty())return 312;
             auto& pages=island->landing.text;
             for(int t=0;t<240&&pages.empty();++t){island->step();island->draw();}
-            for(auto& line:lookout::departure::lines.at("scopeShip")){
+            for(auto& line:lookout::departure::lines.at(sunk?"scopeDebris":"scopeShip")){
                 if(pages.empty()||pages.current().text!=line)return 313;
                 island->click({40,35});
             }
@@ -709,18 +715,24 @@ int main(){
                 for(int n=0;n<7&&island->cabin.page!=6;++n)island->click({85,193});
             }
             if(island->cabin.page!=6)return 321;
-            island->click(item,true);
-            auto& state=island->landing;
-            if(!state.atlas.telescope.busy()||state.atlas.telescope.angle!=angle)return 322;
-            for(int t=0;t<240&&state.text.empty();++t)island->step();
-            constexpr const char* descriptions[]={"scopeOcean","scopeShip","scopeShipLeft","scopeTree",
-                                                  "scopeJungleTree","scopeJungle","scopeLookout"};
-            if(!readPages(descriptions[angle-1]))return 323;
-            if(angle==1&&!readPages("scopeShipRight"))return 324;
-            if(angle==3&&!readPages("scopeTreeRight"))return 325;
-            if(!state.text.empty())return 326;
-            run(45);
-            if(state.busy()||state.atlas.art.angle!=angle)return 327;
+            auto intact=saveGame(*island);
+            for(bool sunk:{false,true}){
+                if(sunk)grant(*island,6);
+                island->click(item,true);
+                auto& state=island->landing;
+                if(!state.atlas.telescope.busy()||state.atlas.telescope.angle!=angle)return 322;
+                for(int t=0;t<240&&state.text.empty();++t)island->step();
+                constexpr const char* descriptions[]={"scopeOcean","scopeShip","scopeShipLeft","scopeTree",
+                                                      "scopeJungleTree","scopeJungle","scopeLookout"};
+                if(!readPages(sunk&&angle==2?"scopeDebris":sunk&&angle==3?"scopeDebrisLeft":descriptions[angle-1]))return 323;
+                if(angle==1&&!readPages(sunk?"scopeDebrisRight":"scopeShipRight"))return 324;
+                if(angle==3&&!readPages("scopeTreeRight"))return 325;
+                if(!state.text.empty())return 326;
+                run(45);
+                if(state.busy()||state.atlas.art.angle!=angle)return 327;
+            }
+            island=lookout::loadGame(intact);
+            if(!island)return 374;
         }
         if(!turn(leftArt,Verb::Push,7,1,"terraceLimit")||!turn(leftArt,Verb::Pull,6,-1)
            ||!turn(rightArt,Verb::Walk,5,-1))return 328;

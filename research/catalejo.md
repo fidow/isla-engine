@@ -44,4 +44,4 @@ La [prueba de Chromium](../tests/terraza.py) compara el dibujo con el atlas de s
 
 ## Límites
 
-La partida arranca con la vista 2. Las ramas de escombros aceptan el estado de barco hundido en la escena, pero todavía falta conectarlas a un estado persistente del juego. Queda contrastar la cadencia con la edición original. La sala 15 asigna 200 a la variable 242 en 00B5 y la borra al salir en 0008. Su guion local LS 200 para la lente queda fuera de esta implementación.
+La partida arranca con la vista 2. La terraza y la cumbre leen el bit 436 a través de `home.withHerman`, que se guarda como `HERMAN`. La prueba nativa contrasta las siete posiciones de la terraza en ambos estados y recupera la vista central en las dos salas tras cargar. Se puede activar el estado desde F8. Falta integrar el hundimiento de LS 207. Queda contrastar la cadencia con la edición original. La sala 15 asigna 200 a la variable 242 en 00B5 y la borra al salir en 0008. Su guion local LS 200 para la lente queda fuera de esta implementación.

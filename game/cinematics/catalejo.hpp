@@ -12,7 +12,7 @@ struct Telescope {
     bool tilted()const{return !summitView&&angle>=3&&angle<=5;}
     void enter(Stage next){stage=next;tick=0;}
     void start(Location l,Actor& hero,Dialogue& text,bool broken,bool /*flowing*/,
-               int view=2,bool shipSunk=false){
+               int view,bool shipSunk){
         if(busy()||!text.empty()||(l!=Location::Summit&&l!=Location::Terrace))return;
         summitView=l==Location::Summit;
         angle=std::clamp(view,1,7);

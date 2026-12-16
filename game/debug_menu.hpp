@@ -51,7 +51,7 @@ struct Navigator {
         if(!inventory&&p.x>=111&&p.x<164&&p.y>=155&&p.y<173)return 20;
         if(!inventory&&p.x>=164&&p.x<229&&p.y>=155&&p.y<173)return 19;
         if(!inventory&&p.x>=229&&p.y>=155&&p.y<173)return 18;
-        if(p.y>=45&&p.y<153)return (p.y-45)/18;
+        if(p.y>=45&&p.y<(inventory?171:153))return (p.y-45)/18;
         if(p.y>=24&&p.y<42)for(int i=0;i<tabs-5;++i)if(p.x<boundaries[i+1])return 6+i;
         if(p.y>=3&&p.y<21&&p.x>=232)return 17;
         if(p.y>=175&&p.y<197)return 16;
@@ -95,7 +95,8 @@ struct Navigator {
                 s.label(items[i].label,{36,y+4},15);
                 s.label(items[i].owned?U"Ya tienes":U"+ Añadir",{242,y+4},items[i].owned?11:14);
             }
-            s.label(U"Saldo: "+number(g.purse.balance)+U"   F8 para jugar",{12,159},11);
+            if(items.size()>6)s.label(U"Saldo: "+number(g.purse.balance),{213,28},11);
+            else s.label(U"Saldo: "+number(g.purse.balance)+U"   F8 para jugar",{12,159},11);
         }else{
         constexpr std::u32string_view chapters[]{U"Mêlée",U"Equipo",U"Viaje",U"Isla",U"Rutas",U"Aldea",U"Ídolo",U"Llave",U"Lava"};
         for(int i=0;i<tabs-5;++i){

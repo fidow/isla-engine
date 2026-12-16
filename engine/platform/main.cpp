@@ -37,7 +37,7 @@ struct Application {
     void select(int item){
         if(item<0)return;
         if(item==15)debug.changePanel();
-        else if(item<6&&debug.inventory&&debug.active())lookout::debug::grant(*scene,item);
+        else if(item<7&&debug.inventory&&debug.active())lookout::debug::grant(*scene,item);
         else if(item<6)debug.jump(scene,paused,debug.tab*6+item);
         else if((item>=18&&item<=22)||(item>=6&&item<15)){debug.tab=item>=18?item-9:item-6;debug.row=0;}
         else if(item==17)toggle();
@@ -135,7 +135,7 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
             }
             else if(key==SDLK_UP||key==SDLK_DOWN)menu.row=(menu.row+(key==SDLK_UP?count-1:1))%count;
             else if(key==SDLK_RETURN)app.select(menu.row);
-            else if(key>=SDLK_1&&key<=SDLK_6)app.select(int(key-SDLK_1));
+            else if(key>=SDLK_1&&key<=(menu.inventory?SDLK_7:SDLK_6))app.select(int(key-SDLK_1));
             return SDL_APP_CONTINUE;
         }
         switch(key){

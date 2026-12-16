@@ -423,7 +423,7 @@ class Coast : public Mirador {
             if(!atlas.hasOptic())return;
             if(atlas.optic==departure::Atlas::Spyglass&&(verb==Verb::Use||verb==Verb::Look)
                 &&(location==Location::Summit||location==Location::Terrace))
-                atlas.telescope.start(location,hero,landing.text,atlas.peak.broken,atlas.water.flowing,atlas.art.angle);
+                atlas.telescope.start(location,hero,landing.text,atlas.peak.broken,atlas.water.flowing,atlas.art.angle,atlas.home.withHerman);
             else atlas.inspectOptic(verb,landing.text);
             return;
         }

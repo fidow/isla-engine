@@ -743,6 +743,8 @@ En el fuerte, pulsa con el botón derecho sobre el catalejo para leer el aviso. 
 
 Para observar el paisaje, conserva el catalejo intacto y elige **Mirar** o **Usar** sobre su nombre en la terraza o la cumbre. También puedes iniciar cualquiera de esos destinos desde F8 y añadir el catalejo con **I**. Pulsa para avanzar las páginas o usa Esc para abandonar la observación.
 
+En una sesión de prueba de la terraza o la cumbre, pulsa **I**, **6** para añadir el catalejo y **7** para marcar **Barco hundido**. Cierra el menú con **F8**. Las tres primeras vistas muestran restos a la derecha, de frente o a la izquierda. Las otras cuatro conservan sus descripciones. La marca también cambia el saludo de Herman en la playa y el regreso. Para deshacer la prueba, vuelve a elegir el destino o pulsa **F9** para recuperar tu partida.
+
 El campo opcional `OPTIC` de la partida conserva el catalejo recogido (1), la lente recogida (2) o la lente en el suelo (3). Sin este campo, el catalejo está en el fuerte. Hay siete ramas de texto en [la escena](../research/catalejo.md). La primera visita empieza en la segunda vista. En la cumbre faltan dos poses del traje 100 y se mantiene el último fotograma de la animación de levantar el catalejo.
 
 ### Cambiar de vista

@@ -1,4 +1,4 @@
-"""Compara el catalejo del fuerte con el fondo, la imagen de retirada y el atlas de letras."""
+"""Catalejo del fuerte y vistas del barco intacto y hundido desde la terraza."""
 from io import BytesIO
 import json
 from pathlib import Path
@@ -93,6 +93,41 @@ with sync_playwright() as pw:
     pages('opticOpen',176)
     click(170,156,'right')
     pages('lensLook',176)
+
+    def key(name):
+        page.keyboard.press(name)
+        page.wait_for_timeout(200)
+    def grant(row,label):
+        # Las filas del inventario de depuración muestran el nombre y el estado.
+        y=49+18*(row-1)
+        def marked(text,x,color):
+            width=sum(glyphs[c]['w'] for c in text)
+            ink=pattern(text,x+width//2)
+            return lambda image:all(image.getpixel((u,y+v))==palette[color] for u,v in ink)
+        expect(f'objeto-{row}',marked(label,36,15))
+        expect(f'pendiente-{row}',marked('+ Añadir',242,14))
+        key(str(row))
+        expect(f'activado-{row}',marked('Ya tienes',242,11))
+    def observe(description):
+        key('F8')
+        key('l')
+        click(170,156)
+        # SC 154 lleva a Guybrush a la escultura (262,111), sin mover la cámara.
+        pages(description,262)
+        page.wait_for_timeout(900)
+
+    key('F8')
+    click(160,32)
+    page.wait_for_timeout(200)
+    key('3')
+    key('F8')
+    key('i')
+    grant(6,'Catalejo')
+    observe('scopeShip')
+    key('F8')
+    key('i')
+    grant(7,'Barco hundido')
+    observe('scopeDebris')
     assert not errors,errors
     browser.close()
-    print('OK catalejo del fuerte, retirada, apertura y descripción de la lente')
+    print('OK catalejo del fuerte, lente y vistas del barco intacto y hundido desde la terraza')
