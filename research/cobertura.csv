@@ -1496,16 +1496,16 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 15,OC_0245,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0245.sc,bfc08ff16db8599d0ad0329ea2742ed401fbd19b47bf119fe61a987236fec1bd
 15,OC_0295,parcial,game/rooms/archipielago.hpp,"Roca, nota y dos caminos de regreso al centro",src/salas/DISK_0008/LE/LF_0015/RO/OC_0295.sc,b609b720b4d0d46e454f492fac76fb927ddc96021c5419068062c3809273ea8c
 15,SC_0044,parcial,game/puzzles/charca.hpp,Animaciones del cauce y aspecto tras la restitución del agua. Falta el inicio de la secuencia.,src/salas/DISK_0008/LE/LF_0015/SC_0044.sc,f1a68aedcb0ff48898e887122be7324e224a137ec43ed90618031c52fb6f305b
-16,EN,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/EN.sc,291d369bf0b861db4c70dbf4cc73f032d0b7711f1b22c9299ee384d071e0f695
+16,EN,parcial,game/rooms/archipielago.hpp,Entrada en la terraza y representación de la escultura según la orientación actual,src/salas/DISK_0008/LE/LF_0016/RO/EN.sc,291d369bf0b861db4c70dbf4cc73f032d0b7711f1b22c9299ee384d071e0f695
 16,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0016/RO/EX.sc,8ea871e08005ffdc4c43a884fb3a03f79da1a40ac47ee5958f3bf80574b3946e
-16,LS_0200,sin revisar,,,src/salas/DISK_0008/LE/LF_0016/RO/LS_0200.sc,68e567231b9bb9ace07f545f9550444fde90eb998a9753287894990fdd40a06a
-16,LS_0201,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/LS_0201.sc,dfff1ce61015a3e9a6d3a921e4db57a5858680b4e48c62ecfd060edf99cd303c
-16,LS_0202,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/LS_0202.sc,df046b3776785c8256e44e4936db71598257c1e0bb23d899345d1b79114139e6
-16,OC_0246,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0246.sc,98287b415ccc3d2cd7e006f7bf9c7f830cadb41ece23a4a6b820f41dd10835df
-16,OC_0247,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0247.sc,ed39d58cc0d5165260b6c0ca1eca4f36adfeee1629e88a11cee395cb4889290b
-16,OC_0248,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0248.sc,d0df570fc03c1bc75c8278aa7acb309e1a8ae67594df4d43cc64378ca95148fa
-16,OC_0249,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0249.sc,42ce9e3d80847be3164d1e39bed169dece340ea075e53e87b895be7a59ef87d8
-16,OC_0291,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0291.sc,9d6ad2b71a5ff877d206b4d3f12f207ca9b5db5eb9714b0de5df5e6309747ddb
+16,LS_0200,parcial,game/rooms/archipielago.hpp,Giro de la escultura entre siete posiciones y aviso al intentar sobrepasar los límites,src/salas/DISK_0008/LE/LF_0016/RO/LS_0200.sc,68e567231b9bb9ace07f545f9550444fde90eb998a9753287894990fdd40a06a
+16,LS_0201,parcial,game/rooms/archipielago.hpp,"Terraza, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/LS_0201.sc,dfff1ce61015a3e9a6d3a921e4db57a5858680b4e48c62ecfd060edf99cd303c
+16,LS_0202,parcial,game/rooms/archipielago.hpp,"Terraza, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/LS_0202.sc,df046b3776785c8256e44e4936db71598257c1e0bb23d899345d1b79114139e6
+16,OC_0246,parcial,game/rooms/archipielago.hpp,"Terraza, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0246.sc,98287b415ccc3d2cd7e006f7bf9c7f830cadb41ece23a4a6b820f41dd10835df
+16,OC_0247,parcial,game/rooms/archipielago.hpp,"Terraza, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0247.sc,ed39d58cc0d5165260b6c0ca1eca4f36adfeee1629e88a11cee395cb4889290b
+16,OC_0248,parcial,game/rooms/archipielago.hpp,Descripción de la escultura y sentidos opuestos al empujar o tirar de cada extremo,src/salas/DISK_0008/LE/LF_0016/RO/OC_0248.sc,d0df570fc03c1bc75c8278aa7acb309e1a8ae67594df4d43cc64378ca95148fa
+16,OC_0249,parcial,game/rooms/archipielago.hpp,Descripción de la escultura y sentidos opuestos al empujar o tirar de cada extremo,src/salas/DISK_0008/LE/LF_0016/RO/OC_0249.sc,42ce9e3d80847be3164d1e39bed169dece340ea075e53e87b895be7a59ef87d8
+16,OC_0291,parcial,game/rooms/archipielago.hpp,"Terraza, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0291.sc,9d6ad2b71a5ff877d206b4d3f12f207ca9b5db5eb9714b0de5df5e6309747ddb
 16,SC_0154,parcial,game/cinematics/catalejo.hpp,Observación desde la terraza y la cumbre según la orientación de la escultura,src/salas/DISK_0008/LE/LF_0016/SC_0154.sc,4d95b7a0a0bb8d42766e6b50cfe139ad6b270c19c92f0fc784711a210c50dc64
 18,EN,parcial,game/puzzles/grieta.hpp,"Tres niveles, cuerdas, ascenso, descenso, remos y retorno al mapa",src/salas/DISK_0008/LE/LF_0018/RO/EN.sc,68d5264ffd773d31cd5831615cd0a5ba3dd287f64380e3eaab81da923d2e2dd6
 18,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0018/RO/EX.sc,198079d41ee791a461c4ec136030c01ecdf50271710c0f9a824bdaf686396254

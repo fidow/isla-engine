@@ -87,6 +87,7 @@ inline std::string saveGame(const Coast& game){
         out<<" RIVER "<<atlas.water.flowing<<' '<<atlas.water.identified<<' '<<atlas.water.talks;
         if(atlas.water.noticedSun)out<<" SUN";
         if(atlas.optic!=departure::Atlas::Absent)out<<" OPTIC "<<int(atlas.optic);
+        if(atlas.art.last)out<<" ART "<<atlas.art.angle<<' '<<atlas.art.last;
         out<<" PEAK "<<atlas.peak.broken;
         auto& tribe=atlas.tribe;
         out<<" VILLAGE "<<tribe.picked<<' '<<tribe.west<<' '<<tribe.encounters<<' '<<tribe.replies
@@ -377,6 +378,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                             int value;
                             if(!(in>>value>>tag)||value<1||value>3)return {};
                             atlas.optic=departure::Atlas::Optic(value);
+                        }
+                        if(tag=="ART"){
+                            int angle,direction;
+                            if(!(in>>angle>>direction>>tag)||!atlas.art.restore(angle,direction))return {};
                         }
                         if(tag!="PEAK"||!(in>>atlas.peak.broken))return {};
                         hasPeak=true;in>>std::ws;

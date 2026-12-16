@@ -35,7 +35,10 @@ atlas='game/rooms/archipielago.hpp'
 river='game/puzzles/charca.hpp'
 peak='game/cinematics/cumbre.hpp'
 partial(15,'OC185 LS203',atlas,'Subida a la terraza por los peldaños')
-partial(16,'EN OC246 OC247 OC248 OC249 OC291 LS201 LS202',atlas,'Terraza, escultura, primera nota, lectura y enlaces')
+partial(16,'EN',atlas,'Entrada en la terraza y representación de la escultura según la orientación actual')
+partial(16,'OC246 OC247 OC291 LS201 LS202',atlas,'Terraza, primera nota, lectura y enlaces')
+partial(16,'OC248 OC249',atlas,'Descripción de la escultura y sentidos opuestos al empujar o tirar de cada extremo')
+partial(16,'LS200',atlas,'Giro de la escultura entre siete posiciones y aviso al intentar sobrepasar los límites')
 partial(16,'SC154','game/cinematics/catalejo.hpp','Observación desde la terraza y la cumbre según la orientación de la escultura')
 partial(11,'EN LS204 LS205',peak,'Cajas de paso, caída, falsa ventana, rebote y cierre del saliente')
 partial(11,'OC122 OC123',atlas,'Camino de vuelta y examen de la roca inicial')

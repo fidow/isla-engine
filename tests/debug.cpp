@@ -647,6 +647,74 @@ int main(){
             island->skip();
             if(view.busy()||!pages.empty()||!island->hero.path.empty())return 316;
         }
+        island=create(destinations[TerraceStart]);
+        if(!island||island->landing.atlas.art.angle!=2||island->landing.atlas.art.last!=0)return 317;
+        // OC 248 y 249 comparten el punto de llegada, pero invierten Empujar y Tirar.
+        constexpr isla::Point leftArt{232,92},rightArt{275,92};
+        auto readPages=[&](const char* key){
+            auto& text=island->landing.text;
+            for(const auto& line:lookout::departure::lines.at(key)){
+                if(text.empty()||text.current().text!=line||text.current().voice!=isla::Voice::Player)return false;
+                island->draw();
+                island->click({10,10});
+            }
+            return true;
+        };
+        auto turn=[&](isla::Point side,Verb verb,int angle,int last,const char* reply=nullptr){
+            auto& state=island->landing;
+            island->draw();
+            island->actions.selected=verb;
+            island->click(side,verb==Verb::Walk);
+            bool moving=false;
+            for(int t=0;t<180;++t){
+                island->step();
+                if(state.atlas.art.busy()){
+                    moving=true;
+                    if(!saveGame(*island).empty())return false;
+                    island->draw();
+                }
+                if(!state.text.empty()||(!state.busy()&&island->hero.path.empty()))break;
+            }
+            if(last&&!reply&&!moving)return false;
+            if(reply&&!readPages(reply))return false;
+            run(20);
+            if(state.busy()||state.atlas.art.angle!=angle||state.atlas.art.last!=last)return false;
+            island=lookout::loadGame(saveGame(*island));
+            return island&&island->landing.atlas.art.angle==angle&&island->landing.atlas.art.last==last;
+        };
+        if(!turn(leftArt,Verb::Walk,2,0,"terraceArt"))return 318;
+        if(!turn(rightArt,Verb::Push,1,-1)||!turn(leftArt,Verb::Walk,1,-1,"terraceLimit"))return 319;
+        auto record=saveGame(*island);
+        auto marker=record.find(" ART 1 -1");
+        if(marker==record.npos)return 329;
+        for(auto bad:{" ART 0 -1"," ART 8 1"," ART 1 1"," ART 7 -1"," ART 4 0"," ART 4 2"," ART 1 -1 ART 2 1"}){
+            auto malformed=record;
+            malformed.replace(marker,9,bad);
+            if(lookout::loadGame(malformed))return 330;
+        }
+        grant(*island,5);
+        for(int angle=1;angle<=7;++angle){
+            if(angle>1){
+                // Tras el primer giro positivo, repetirlo desde la mitad contraria con el secundario.
+                if(!turn(angle%2?leftArt:rightArt,angle==2?Verb::Pull:Verb::Walk,angle,1))return 320;
+                for(int n=0;n<7&&island->cabin.page!=6;++n)island->click({85,193});
+            }
+            if(island->cabin.page!=6)return 321;
+            island->click(item,true);
+            auto& state=island->landing;
+            if(!state.atlas.telescope.busy()||state.atlas.telescope.angle!=angle)return 322;
+            for(int t=0;t<240&&state.text.empty();++t)island->step();
+            constexpr const char* descriptions[]={"scopeOcean","scopeShip","scopeShipLeft","scopeTree",
+                                                  "scopeJungleTree","scopeJungle","scopeLookout"};
+            if(!readPages(descriptions[angle-1]))return 323;
+            if(angle==1&&!readPages("scopeShipRight"))return 324;
+            if(angle==3&&!readPages("scopeTreeRight"))return 325;
+            if(!state.text.empty())return 326;
+            run(45);
+            if(state.busy()||state.atlas.art.angle!=angle)return 327;
+        }
+        if(!turn(leftArt,Verb::Push,7,1,"terraceLimit")||!turn(leftArt,Verb::Pull,6,-1)
+           ||!turn(rightArt,Verb::Walk,5,-1))return 328;
     }
     island=create(destinations[JungleStart]);
     if(!travel(28,27,3)||!travel(119,59,80)||!travel(146,127,80,true)

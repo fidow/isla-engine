@@ -578,4 +578,10 @@ En el fuerte, pulsa con el botón derecho sobre el catalejo para leer el aviso. 
 
 Para observar el paisaje, conserva el catalejo intacto y elige **Mirar** o **Usar** sobre su nombre en la terraza o la cumbre. También puedes iniciar cualquiera de esos destinos desde F8 y añadir el catalejo con **I**. Pulsa para avanzar las páginas o usa Esc para abandonar la observación.
 
-El campo opcional `OPTIC` de la partida conserva el catalejo recogido (1), la lente recogida (2) o la lente en el suelo (3). Sin este campo, el catalejo está en el fuerte. Hay siete ramas de texto en [la escena](../research/catalejo.md). El recorrido actual usa la segunda. En la cumbre faltan dos poses del traje 100 y se mantiene el último fotograma de la animación de levantar el catalejo.
+El campo opcional `OPTIC` de la partida conserva el catalejo recogido (1), la lente recogida (2) o la lente en el suelo (3). Sin este campo, el catalejo está en el fuerte. Hay siete ramas de texto en [la escena](../research/catalejo.md). La primera visita empieza en la segunda vista. En la cumbre faltan dos poses del traje 100 y se mantiene el último fotograma de la animación de levantar el catalejo.
+
+### Cambiar de vista
+
+En la terraza, elige **Empujar** y pulsa sobre la mitad izquierda de «arte primitivo» para avanzar una posición. **Tirar** en ese lado retrocede. En la mitad derecha las acciones se invierten. Antes del primer giro, el botón derecho describe la escultura. Después repite el último sentido desde cualquiera de los lados. Al llegar al tope, prueba la acción contraria.
+
+Vuelve a mirar por el catalejo para ver qué ha cambiado. La terraza y la cumbre comparten las siete vistas. El guardado recuerda la posición y el último sentido. Las partidas anteriores al cambio empiezan en la posición 2, sin un giro previo.

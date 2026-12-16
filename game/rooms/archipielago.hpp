@@ -11,7 +11,39 @@
 #include "game/cinematics/boda.hpp"
 
 namespace lookout::departure {
+// Sala 16, OC 248/249 y LS 200. Las dos mitades comparten el eje.
+struct TerraceArt {
+    int angle=2,last=0,remaining=0;
+    bool busy()const{return remaining!=0;}
+    Verb preferred(int id)const{
+        if(!last)return Verb::Look;
+        return (id==248)==(last>0)?Verb::Push:Verb::Pull;
+    }
+    void turn(int id,Verb verb,Actor& hero){
+        last=(id==248)==(verb==Verb::Push)?1:-1;
+        remaining=6;
+        hero.pose=10;hero.tick=0;
+    }
+    void step(Actor& hero,Dialogue& text){
+        ++hero.tick;
+        // Dos esperas antes de cambiar de posición y una antes de soltar.
+        if(--remaining==2){
+            int next=angle+last;
+            if(next>=1&&next<=7)angle=next;
+            else CrackPuzzle::say(text,"terraceLimit");
+        }
+        if(!remaining){hero.pose=0;hero.tick=0;}
+    }
+    bool restore(int value,int direction){
+        if(value<1||value>7||(direction!=-1&&direction!=1))return false;
+        if((value==1&&direction>0)||(value==7&&direction<0))return false;
+        angle=value;last=direction;
+        return true;
+    }
+};
+
 struct Atlas {
+    TerraceArt art;
     using L=Location;
     enum Optic { Absent, Spyglass, Lens, GroundLens };
     Optic optic=Absent;
@@ -214,7 +246,11 @@ struct Atlas {
             CrackPuzzle::say(text,"memo0");
             notes|=32;reading=true;
         }
-        else if((id==248||id==249)&&order==Verb::Look)CrackPuzzle::say(text,"terraceArt");
+        else if(id==248||id==249){
+            for(const auto& part:terrace::scene.objects)if(part.id==id)hero.facing=Direction(part.facing);
+            if(order==Verb::Look)CrackPuzzle::say(text,"terraceArt");
+            if(order==Verb::Push||order==Verb::Pull)art.turn(id,order,hero);
+        }
         else if(id==123&&order==Verb::Look)CrackPuzzle::say(text,"summitRock");
         else if(id==64){
             enter(hero,l,L::Plaza,Foot,{224,136},visit);
@@ -283,7 +319,7 @@ struct Atlas {
                 auto& [pixels,at]=terrace::layers.at(291);
                 s.tile(pixels,at,0);
             }
-            Actor{sculpture,{256,110},Front,{},tick,2}.render(s,0,255,false);
+            Actor{sculpture,{256,110},Front,{},tick,art.angle}.render(s,0,255,false);
         }
         if(l==L::Fort&&!(gap.acquired()&2))s.tile(fort::img842,{136,120},0);
         if(l==L::Fort&&(optic==Spyglass||optic==Lens))s.tile(fort::img843,{224,120},0);
@@ -310,7 +346,7 @@ struct Atlas {
         else if(peak.stairTicks)Actor{stairs,hero.pos,Front,{},(3-peak.stairTicks)*5,5}.render(s,0,255,false);
         else if(reading&&!text.empty())Actor{reader,hero.pos,Front,{},tick,5}.render(s,0,255,false);
         else hero.render(s,0,room.actorScale(m.areas.at(nearest(m,hero.pos).area),hero.pos.y),false,!text.empty());
-        if(peak.busy())return;
+        if(peak.busy()||(art.busy()&&text.empty()))return;
         if(text.empty())actions.draw(s,obj);
         else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
     }

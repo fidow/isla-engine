@@ -34,6 +34,14 @@ La variable 241 empieza en 2 según SC 1 en 07D8. Las filas siguen el orden de l
 
 [Telescope](../game/cinematics/catalejo.hpp) usa el [traje 100](../assets/animations/0100.json) y su [atlas de imágenes](../assets/sprites/0100.png). Las acciones 6 y 7 levantan y bajan el catalejo. En la terraza, las vistas 3 a 5 añaden las acciones 8 y 9. En la cumbre el listado pide las acciones 10 y 11, ausentes de los datos extraídos. El motor mantiene el último cuadro de la acción 6 durante esas esperas.
 
+## Giro en la terraza
+
+En la sala 16, Empujar y Tirar llaman a LS 200 con argumentos opuestos. OC 248 usa +1 en 0035 y −1 en 003C. OC 249 usa −1 en 00A0 y +1 en 00A7. Los bloques 0043 y 00AE consultan los bits 514 y 515 para repetir el sentido con el verbo predeterminado. LS 200 actualiza los bits antes de comprobar los topes. Si la nueva posición queda fuera de 1 a 7 conserva el ángulo y muestra el aviso de 004D.
+
+El motor guarda el ángulo y el último sentido en el campo opcional `ART`. La secuencia de [TerraceArt](../game/rooms/archipielago.hpp) inicia la acción 10 del protagonista, espera cuatro pasos, actualiza el traje 58 y espera dos pasos para volver al reposo. Esta conversión de las tres cesiones de LS 200 sigue el ritmo usado en la cocina. Se mantiene la comprobación de tiempos como tarea pendiente.
+
+La [prueba de Chromium](../tests/terraza.py) compara el dibujo con el atlas de sprites, excluyendo el centro que puede tapar el protagonista y la zona del texto. [La prueba nativa](../tests/debug.cpp) recorre las siete vistas y verifica las páginas y el guardado.
+
 ## Límites
 
 La partida arranca con la vista 2. Las ramas de escombros aceptan el estado de barco hundido en la escena, pero todavía falta conectarlas a un estado persistente del juego. Queda contrastar la cadencia con la edición original. La sala 15 asigna 200 a la variable 242 en 00B5 y la borra al salir en 0008. Su guion local LS 200 para la lente queda fuera de esta implementación.

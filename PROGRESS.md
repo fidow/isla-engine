@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.20 · Siete vistas desde la terraza
+
+La [escultura de la terraza](docs/motor.md#cambiar-de-vista) se puede empujar y tirar desde ambos lados. La posición determina qué se ve con el catalejo en la terraza y en la cumbre. Se conservan el ángulo y el último sentido de giro al guardar. La variante de los restos del barco sigue pendiente.
+
+El índice registra 873 bloques con implementación parcial de 1649. De los 776 pendientes, 279 contienen lógica, 466 no contienen instrucciones y 31 solo indican el final.
+
 ## 0.61.19 · El catalejo del fuerte
 
 El [catalejo](research/catalejo.md) se puede examinar, recoger y abrir. Si se abre en el suelo, la lente queda allí hasta que la recojas. Las partidas conservan la forma y la ubicación del objeto. Con el catalejo intacto, Mirar y Usar en la terraza y la cumbre activan la escena de observación. En ambas salas se muestra la vista inicial del barco. Queda conectar los demás ángulos y el estado del barco hundido. Todavía falta la interacción de la lente en el río.
