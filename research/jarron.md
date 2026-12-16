@@ -34,4 +34,4 @@ El salto de la secuencia de LS 210 conduce a 042B. La restauración de objetos e
 
 En [Coast](../game/rooms/costa.hpp), `pourBarrel` inicia la pose 11 y el sonido 48. Tras 30 pasos del motor, `finishPour` detiene el sonido y decide qué hacer según el recipiente. Para el jarrón desactiva `vase`, activa `vaseGone` y muestra la reacción. La [partida](../game/partida.hpp) admite esa pérdida antes del primer robo. El [vestíbulo](../game/rooms/mansion.hpp) oculta el objeto y la [secuencia del despacho](../game/cinematics/despacho.hpp) omite los pasos `Vase` y `Return` si ya se destruyó.
 
-La correspondencia es parcial. El motor vuelve a la pose de reposo y queda por contrastar su aspecto con la animación 3, así como la suspensión y reanudación del sonido ambiental de LS 201.
+El [ambiente de LS 201](gaviota.md) se interrumpe al empezar el vertido y se reinicia al terminar. La correspondencia es parcial. El motor vuelve a la pose de reposo y queda por contrastar su aspecto con la animación 3.

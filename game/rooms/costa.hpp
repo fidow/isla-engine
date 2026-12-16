@@ -71,7 +71,11 @@ class Coast : public Mirador {
         }
         if(dest==Location::Galley)supplies.galleyTick=0;
         if(dest==Location::Hold)supplies.holdTick=0;
-        if(dest==Location::Kitchen){service.open=true;food.air=0;food.bird.pos={252,133};food.bird.pose=8;}
+        if(location==Location::Kitchen&&dest!=location){
+            effects.stop(sounds::effect0067);
+            effects.stop(sounds::effect0070);
+        }
+        if(dest==Location::Kitchen){food.bubbleDelay=food.leaving=food.landed=0;service.open=true;food.air=0;food.bird.pos={252,133};food.bird.pose=8;}
         if(dest==Location::Fortune)voodoo.musicDelay=30;
         location=dest;
         carla.inside=false;
@@ -659,10 +663,13 @@ class Coast : public Mirador {
         pourTarget=container;
         pourTicks=30;
         hero.pose=11;
+        effects.stop(sounds::effect0067);
         effects.play(sounds::effect0048);
     }
     void finishPour(){
         effects.stop(sounds::effect0048);
+        food.bubbleDelay=0;
+        if(food.bubble())effects.play(sounds::effect0067);
         hero.pose=0;
         if(pourTarget==630){
             estateState.vase=false;
@@ -2187,6 +2194,9 @@ public:
             bool grounded=!food.air;
             food.tick(hero);
             if(grounded&&food.air)effects.play(sounds::effect0069);
+            else if(food.flap)effects.play(sounds::effect0070);
+            else if(food.bubble()&&!effects.playing(sounds::effect0069)&&!effects.playing(sounds::effect0070))
+                effects.play(sounds::effect0067);
         }
         if(location==Location::Bar&&!barTalk.memory.allTrials()){
             if(service.warning){

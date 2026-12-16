@@ -252,6 +252,8 @@ static void checkBrokenVase(const Coast& foyer){
     visit->screen.camera=0;
     visit=loadGame(saveGame(*visit));
     CHECK(visit&&visit->location==Location::Kitchen);
+    visit->step();
+    CHECK(visit->effects.playing(sounds::effect0067)&&!visit->effects.playing(sounds::effect0048));
     visit->draw();
     visit->key('u');
     visit->click({20,193});
@@ -261,9 +263,11 @@ static void checkBrokenVase(const Coast& foyer){
     CHECK(!visit->pending&&visit->pourTicks==30);
     for(int left=30;left>0;--left){
         CHECK(visit->pourTicks==left&&visit->talk.pages.empty());
+        CHECK(!visit->effects.playing(sounds::effect0067)&&visit->effects.playing(sounds::effect0048));
         CHECK(saveGame(*visit).empty());
         visit->step();
     }
+    CHECK(visit->effects.playing(sounds::effect0067)&&!visit->effects.playing(sounds::effect0048));
     CHECK(!visit->pourTicks&&visit->estateState.vaseGone&&!visit->estateState.vase);
     CHECK(!visit->estateState.raided&&!visit->prison.mugs.active());
     const auto& lines=grog::lines.at("shattered");
@@ -380,6 +384,29 @@ int main(){
     game.key('p');walk(239,131,false,48);
     CHECK(game.food.place[2]==0&&!game.talk.pages.empty());
     game.skip();
+    // Cinco rutas, luego se vuelve al tercer vuelo. Aislar el reloj de la cocina.
+    {
+        auto kitchen=game.food;
+        auto actor=game.hero;
+        for(int count:{0,2,5,8,11,5}){
+            actor.path.clear();
+            actor.pos=galley::approach902;
+            int calls=0,ticks=0;
+            do{
+                kitchen.tick(actor);
+                if(kitchen.flap)++calls;
+                CHECK(++ticks<100);
+            }while(kitchen.air||kitchen.landed);
+            CHECK(calls==count);
+            CHECK(kitchen.bird.pos.x==252&&kitchen.bird.pos.y==133);
+        }
+        CHECK(kitchen.jumps==3);
+        actor.pos=galley::approach902;
+        kitchen.tick(actor);
+        kitchen.place[lookout::Kitchen::Fish]=lookout::Kitchen::Bag;
+        for(int i=0;i<200;++i)kitchen.tick(actor);
+        CHECK(!kitchen.leaving&&kitchen.bird.pos.x>=340&&kitchen.jumps==3);
+    }
     for(int j=0;j<3;++j){
         CHECK(game.food.jumps==j);
         walk(301,134,false,1);
@@ -1853,10 +1880,13 @@ int main(){
         go(285,91);CHECK(run.location==Kitchen);
         run.click({171,155});go(17,124);
         CHECK(mugs.active()==373&&mugs.warned);
+        CHECK(run.effects.playing(sounds::effect0067)&&!run.effects.playing(sounds::effect0048));
         run.skip();
         auto filled=loadGame(saveGame(run));
         CHECK(filled&&filled->prison.mugs.left()==mugs.left());
-        go(37,100);go(4,64);go(51,85);
+        go(37,100);
+        CHECK(run.location==Bar&&!run.effects.playing(sounds::effect0067));
+        go(4,64);go(51,85);
         CHECK(run.location==Dock);
         auto pour=[&](int row){
             run.click({170,155+9*row});run.click({170,164+9*row});

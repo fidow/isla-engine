@@ -61,11 +61,31 @@
   },
   {
     "sala": 41,
+    "bloque": "LS_0201",
+    "accion": "Ambiente intermitente de la cocina",
+    "recurso": "assets/sounds/0067.json",
+    "inicios": [
+      "0009"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 41,
     "bloque": "LS_0202",
     "accion": "Tablón bajo la gaviota",
     "recurso": "assets/sounds/0069.json",
     "inicios": [
       "001A"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 41,
+    "bloque": "LS_0212",
+    "accion": "Fases del vuelo de la gaviota",
+    "recurso": "assets/sounds/0070.json",
+    "inicios": [
+      "0007"
     ],
     "paradas_locales": []
   },

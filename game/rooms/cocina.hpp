@@ -72,30 +72,94 @@ struct Kitchen {
         }
         return nullptr;
     }
+    // LS 206–210. Cada tramo especifica duración, destino, velocidad y
+    // cambio de altura. En los descensos acelerados se multiplica por el paso.
+    struct Leg {int ticks,x,speed,rise;bool accelerating=false;};
+    bool flap=false;
+    int leaving=0,landed=0;
+    int bubbleDelay=0;
+    unsigned bubbleSeed=671;
+    bool bubble(){
+        if(bubbleDelay>0&&--bubbleDelay)return false;
+        bubbleSeed=bubbleSeed*1664525u+1013904223u;
+        bubbleDelay=std::max(1,3*int((bubbleSeed>>16)%5));
+        return true;
+    }
+    void depart(){
+        // LS 211. El ave busca el pescado antes de alejarse.
+        constexpr Direction looks[]={Left,Front,Left,Front,Right,Back,Right};
+        int elapsed=leaving-1;
+        if(elapsed<15)bird.pose=10;
+        else if(elapsed<85)bird.facing=looks[(elapsed-15)/10];
+        else if(elapsed<92)bird.pose=7;
+        else{
+            if(elapsed==92){bird.pose=7;bird.pos={260,120};bird.facing=Right;}
+            bird.pos.x+=4;
+            bird.pos.y=120-(bird.pos.x-260)*25/80;
+            if(bird.pos.x>=340){leaving=0;return;}
+        }
+        ++leaving;
+    }
+    void flight(){
+        constexpr int lift[]={0,30,54,72,84,90};
+        int t=air++;
+        if(t<=5){bird.pos.y=133-lift[t];return;}
+        if(jumps<2)bird.pose=3;
+        t-=6;
+        if(!jumps&&t<5){
+            bird.pos.y=43+3*(t+1)*(t+2);
+            return;
+        }
+        auto leg=[&](Leg part){
+            if(t>=part.ticks){t-=part.ticks;return false;}
+            flap=t==0;
+            bird.facing=bird.pos.x<part.x?Right:Left;
+            bird.pos.x+=std::clamp(part.x-bird.pos.x,-part.speed,part.speed);
+            bird.pos.y-=part.rise*(part.accelerating?t+1:1);
+            return true;
+        };
+        if(jumps==1){
+            if(t==0){bird.pos.y=45;bird.facing=Right;return;}
+            --t;
+            if(leg({5,282,6,-4,true})||leg({4,260,4,-2,true}))return;
+        }else if(jumps>=2){
+            if(!t)bird.pos.y=45;
+            auto loop=[&](){
+                return leg({9,400,6,2})||leg({6,200,4,-5})||leg({6,200,5,2});
+            };
+            if(leg({10,310,7,3}))return;
+            if(!t){bird.facing=Left;bird.pos.x-=4;return;}
+            --t;
+            if(leg({5,290,4,-2,true})||leg({3,250,4,-4}))return;
+            if(jumps>2&&loop())return;
+            if(leg({7,290,4,-3})||leg({8,260,4,-5}))return;
+            if(jumps>3&&loop())return;
+        }
+        bird.pos={252,133};
+        bird.facing=Left;
+        bird.pose=jumps?6:8;
+        landed=jumps?6:0;
+        air=0;
+        if(place[Fish]!=Counter)leaving=1;
+        else jumps=jumps==4?2:jumps+1;
+    }
     void tick(Actor& hero){
         ++time;
         bird.step();
-        if(place[Fish]!=Counter){air=0;return;}
-        if(!outside)return;
+        flap=false;
+        if(landed){
+            if(!--landed)bird.pose=8;
+            return;
+        }
+        if(leaving){depart();return;}
+        if(!outside||(!air&&place[Fish]!=Counter))return;
         if(!air&&hero.path.empty()&&distance2(hero.pos,galley::approach902)<9){
             air=1;
             hero.pos={294,131};
             bird.tick=0;
             bird.pose=10;
         }
-        if(!air)return;
-        // LS_0206 eleva al ave en cinco pasos. Las tres trayectorias tienen duraciones distintas.
-        constexpr int lift[]={0,30,54,72,84,90};
-        int duration=jumps==0?10:jumps==1?21:80;
-        int height=lift[std::min({5,air,duration-air})];
-        bird.pos={252+int((jumps==0?0:45)*std::sin(3.14159265*air/duration)),133-height};
-        bird.facing=2*air<duration?Right:Left;
-        if(air>5)bird.pose=3;
-        if(++air>duration){
-            bird.pose=8;
-            jumps=std::min(2,jumps+1);
-            air=0;
-        }
+        if(air)flight();
     }
     void draw(Screen& screen,const Service& service)const{
         auto tile=[&](int id){Town::tile(screen,galley::scene,galley::tiles,id);};
@@ -104,8 +168,8 @@ struct Kitchen {
         if(place[Meat]==Counter)tile(331);
         if(place[Pan]==Counter)tile(333);
         tile(898+time/3%3);
-        if(outside&&place[Fish]==Counter){
-            tile(378);
+        if(outside&&(place[Fish]==Counter||air||leaving)){
+            if(place[Fish]==Counter)tile(378);
             if(air&&air<5)tile(902);
             bird.render(screen,0,255,false);
         }

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.30 · La cocina y los vuelos de la gaviota
+
+El ambiente de la cocina se interrumpe al llenar un recipiente y se reanuda al terminar. La [gaviota](research/gaviota.md) sigue cinco recorridos, con aleteos al cambiar de tramo. A partir del quinto salto alterna los tres vuelos largos. Al llevarte el pescado, el ave termina su vuelo, lo busca y sale por la derecha.
+
+La revisión incorpora cuatro bloques más y alcanza 895 de 1152 bloques con lógica (77,7 % de cobertura parcial). Quedan 257 con lógica por revisar. Los otros 497 de los 1649 bloques del inventario están vacíos o solo contienen una orden de fin. Las cifras no miden cuánto juego está acabado.
+
 ## 0.61.29 · El jarrón y el barril
 
 El [jarrón del vestíbulo](research/jarron.md) se puede usar en el barril de la cocina. El grog lo destruye y el protagonista comenta el resultado. La partida conserva la pérdida y el despacho omite la búsqueda del jarrón si ya se rompió. Las jarras y el jarrón comparten el sonido 48 y un segundo de vertido. El tiempo de deterioro de una jarra comienza después.

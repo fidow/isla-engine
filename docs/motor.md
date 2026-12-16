@@ -302,7 +302,9 @@ En la primera mitad del bar usa clic derecho o «Hablar a» sobre Mancomb, Esteb
 
 En la calle usa «Abrir» en las puertas pequeñas para atravesar los pasadizos. Prueba «Mirar» sobre el reloj antes y después de volver por el arco del muelle. El arco bajo el reloj lleva a la calle alta. La tienda vudú se abre desde la puerta que hay a la derecha del reloj. El indicador «Diálogo pendiente» señala conversaciones aún sin portar.
 
-En la mitad derecha del bar, espera a que el cocinero salga y cruce la cortina. Mientras está en el otro lado, camina hacia la puerta abierta de la cocina. Con «Coger» (P) puedes recoger la carne y la cacerola. Para cocinar, pulsa en la carne del inventario y luego sobre el estofado. Vuelve a usar «Coger» sobre la olla. Abre la puerta trasera y camina sobre el extremo del tablón. Cada salto de la gaviota deja tiempo para intentar coger el pescado. Los tiempos y trayectorias son aproximados.
+En la mitad derecha del bar, espera a que el cocinero salga y cruce la cortina. Mientras está en el otro lado, camina hacia la puerta abierta de la cocina. Con «Coger» (P) puedes recoger la carne y la cacerola. Para cocinar, pulsa en la carne del inventario y luego sobre el estofado. Vuelve a usar «Coger» sobre la olla. Abre la puerta trasera y camina sobre el extremo del tablón. Cuando la [gaviota](../research/gaviota.md) salte, pulsa **P** y selecciona el pescado. Los dos primeros vuelos son breves. El tercero da más tiempo y los dos siguientes añaden desvíos. Si el pescado sigue ahí tras el quinto salto, se repiten los vuelos tercero, cuarto y quinto. Puedes guardar entre intentos. Tras coger el pescado, quédate en la cocina para ver al ave buscarlo y marcharse.
+
+En la cocina se oye un burbujeo intermitente incluso cuando el indicador web muestra «Sin música en esta escena». El botón de silencio afecta tanto a la música como a los efectos. El burbujeo se corta durante el vertido del barril y vuelve al terminar.
 
 En el mirador, pulsa sobre el camino que atraviesa el arco de piedra de la derecha. El mapa muestra el nombre de cada destino al pasar el ratón. El pueblo conduce al muelle. El puesto de vigía lleva al mirador. Elige la explanada para llegar al circo y camina hacia la izquierda para descubrir la carpa. Elige la costa o la isla pequeña para ver el poste y el cable. Pulsa sobre el poste para subir y otra vez para bajar. Las salidas sin implementar muestran un número de sala pendiente. El cruce conduce a la primera bifurcación del bosque.
 
@@ -455,7 +457,7 @@ Antes de entrar al despacho, recoge el jarrón de la mesa del vestíbulo. Vuelve
 
 El vertido dura un segundo. Espera a que termine y avanza las dos frases. El jarrón se pierde definitivamente y no aparece una jarra nueva. Si vuelves al despacho, el protagonista omite la salida para buscarlo. Puedes guardar antes de usarlo para comparar [los tres desenlaces](../research/jarron.md).
 
-Queda contrastar la pose al terminar, la pausa del sonido ambiental y la duración de las fugas con la versión DOS.
+Queda contrastar la pose al terminar, el ritmo de los vuelos y la duración de las fugas con la versión DOS.
 
 ### Reclutar a Meathook
 

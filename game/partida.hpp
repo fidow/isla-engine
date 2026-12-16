@@ -8,7 +8,7 @@ inline std::string saveGame(const Coast& game){
     if(game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
        ||game.voodoo.active()||(game.location==Location::House&&game.house.busy())
        ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
-       ||game.location==Location::Ship||game.town.busy()||game.service.warning||game.food.air)return {};
+       ||game.location==Location::Ship||game.town.busy()||game.service.warning||(game.food.air&&game.food.place[Kitchen::Fish]==Kitchen::Counter))return {};
     std::ostringstream out;
     auto& m=game.talk.memory;
     out<<"ISLA 23 "<<int(game.location)<<' '
@@ -291,7 +291,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         int delay,table,elapsed;
         bool open;
         if(!(in>>food.outside>>food.jumps>>delay>>table>>elapsed>>open)
-            ||food.jumps<0||food.jumps>2||delay<0||delay>1500||table<0||table>28
+            ||food.jumps<0||food.jumps>4||delay<0||delay>1500||table<0||table>28
             ||elapsed<0||elapsed>1000||(delay&&elapsed)||food.place[Kitchen::Pan]==Kitchen::Stew
             ||food.cooked[Kitchen::Pan]||(food.place[0]==Kitchen::Stew&&food.place[2]==Kitchen::Stew)
             ||(!food.outside&&food.place[Kitchen::Fish]!=Kitchen::Counter))return {};
