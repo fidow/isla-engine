@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.33 · Los Hombres de Baja Moral
+
+Ya se puede [hablar con el grupo de la calle baja](research/piratas.md), preguntar por el mapa y negociar las actas por dos doblones. El comportamiento de la rata y las respuestas de los piratas cambian con las visitas. El juego conserva la conversación, el documento y los avisos al guardar.
+
+El índice alcanza 905 de 1152 bloques con lógica parcialmente implementados. Quedan 247 con lógica por revisar. Falta comparar la cadencia de las voces y gestos con el original y admitir el orden inverso para usar las actas con el manual.
+
 ## 0.61.32 · Nombres de los alimentos y aviso de la calle baja
 
 El nombre de cada ración depende de la última acción realizada. Al [condimentar el pescado](research/estofado.md) directamente cambia el nombre. Al sacarlo de una olla picante recibe la clase que indica el guion. El guardado distingue los dos casos. Empujar o tirar de la olla muestra el aviso de que está hirviendo.

@@ -272,6 +272,12 @@ Para hablar con el vigía, usa el panel de acciones. Selecciona «Hablar a» y p
 
 Después de las tres pruebas, vuelve a la calle alta e intenta atravesar el arco hacia la mansión. Puedes preguntar por el saqueo, marcharte o reservar. Vuelve a hablar con el encargado para oír la respuesta correspondiente. El campo opcional `RESERVE` conserva lo que sabes del saqueo, si ya te preguntaron por la reserva y si la aceptaste. Para guardar, espera a que termine el cruce o el diálogo.
 
+### Los Hombres de Baja Moral
+
+En **F8**, selecciona **4** en la primera pestaña. Haz clic derecho en el grupo de la izquierda. Pregunta por el mapa y elige la última opción cuando te ofrezcan las actas. Recibirás el documento y dos doblones. Si rechazas la primera oferta, vuelve a hablar con ellos para negociar. Para leerlo, pulsa **Objetos >** y **actas** en la parte superior derecha. Si llevas el Manual de Estilo, elige **Usar**, pulsa sobre el manual y luego sobre las actas.
+
+Acércate a la rata y pasa el puntero por encima. Retíralo después de cada aviso y vuelve a acercarlo. La quinta vez la rata huye y el grupo recuerda lo ocurrido. Puedes guardar al terminar la reacción. El campo opcional `GANG` conserva los temas de conversación, las actas y el contador de avisos. [Guiones de la calle baja](../research/piratas.md).
+
 ### Transeúntes de las dos calles
 
 En la calle baja camina hacia la derecha y espera con la cámara quieta cerca del vendedor de mapas. Cada 13 a 17 segundos puede aparecer «¡Braaak!» sobre él si está libre. Al hablar con él, las respuestas de la conversación tienen prioridad.

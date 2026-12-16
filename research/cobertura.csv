@@ -254,10 +254,10 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 35,LS_0211,parcial,game/cinematics/boda.hpp,"Arco, invitación, preguntas por el disfraz y salida del espectro",src/salas/DISK_0002/LE/LF_0035/RO/LS_0211.sc,5257fb9380461ee138c51f859695833a99f2f37f7bf5d17acdd44d0d7dbe848b
 35,LS_0212,parcial,game/cinematics/boda.hpp,"Arco, invitación, preguntas por el disfraz y salida del espectro",src/salas/DISK_0002/LE/LF_0035/RO/LS_0212.sc,369e36f049c7918524937f72cd159f40bdf4c2bc9455638807246c9574913aaa
 35,LS_0213,parcial,game/cinematics/boda.hpp,"Arco, invitación, preguntas por el disfraz y salida del espectro",src/salas/DISK_0002/LE/LF_0035/RO/LS_0213.sc,657de4a1258068fa619532f0d8ef6e554c5ac010e91590cdd801e2ef0dcc5411
-35,LS_0214,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/LS_0214.sc,20fe030cd40e0bfb3b5530a5b3de4304836cbf91ecaf3341fb8d5f4c96ebff48
-35,LS_0215,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/LS_0215.sc,cba5745d3c31e94cd776fec676c8790bad354340dc87f7448c63dc23ce1c9409
-35,LS_0216,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/LS_0216.sc,2ca83392b59192103e01b7351b80d451aea4d48d1c374f3dfd37b754d6a288dd
-35,LS_0217,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/LS_0217.sc,da8cc3aca59b2225432db13978860f3d64bb1f221341d6c2a7d41f3ef944cac1
+35,LS_0214,parcial,game/rooms/pueblo.hpp,"Proximidad y cursor sobre la rata, cuatro avisos y huida al quinto intento",src/salas/DISK_0002/LE/LF_0035/RO/LS_0214.sc,20fe030cd40e0bfb3b5530a5b3de4304836cbf91ecaf3341fb8d5f4c96ebff48
+35,LS_0215,parcial,game/rooms/pueblo.hpp,"Proximidad y cursor sobre la rata, cuatro avisos y huida al quinto intento",src/salas/DISK_0002/LE/LF_0035/RO/LS_0215.sc,cba5745d3c31e94cd776fec676c8790bad354340dc87f7448c63dc23ce1c9409
+35,LS_0216,parcial,game/dialogues/piratas.hpp,"Conversación de los piratas, memoria de temas, entrega de actas y pago de dos doblones",src/salas/DISK_0002/LE/LF_0035/RO/LS_0216.sc,2ca83392b59192103e01b7351b80d451aea4d48d1c374f3dfd37b754d6a288dd
+35,LS_0217,parcial,game/dialogues/piratas.hpp,Graznido con dos letras aleatorias durante la conversación,src/salas/DISK_0002/LE/LF_0035/RO/LS_0217.sc,da8cc3aca59b2225432db13978860f3d64bb1f221341d6c2a7d41f3ef944cac1
 35,LS_0218,parcial,game/dialogues/vendedor.hpp,Conversación y compraventa del mapa,src/salas/DISK_0002/LE/LF_0035/RO/LS_0218.sc,a9dbac8afe0d20d8f01868d0cea86806e10ce9c617f1c460addbbf3c249d18ad
 35,OC_0116,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0116.sc,9986201f0b42e3cec5a1b1f084b31e409bcb93f90dd57367192d74a7247e8742
 35,OC_0448,parcial,game/rooms/costa.hpp,"Observaciones, puertas y vuelta al muelle",src/salas/DISK_0002/LE/LF_0035/RO/OC_0448.sc,c688d1706482ae113f39d228353d9863ba39a8a368bcd56cf480f0f94554dc31
@@ -271,8 +271,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 35,OC_0457,parcial,game/rooms/costa.hpp,Reloj y memoria entre visitas,src/salas/DISK_0002/LE/LF_0035/RO/OC_0457.sc,a758db4412089036b536c3910df2bd76b86b2c94c9a95dfef1d7e0416cda1e57
 35,OC_0458,parcial,game/rooms/costa.hpp,"Observaciones, puertas y vuelta al muelle",src/salas/DISK_0002/LE/LF_0035/RO/OC_0458.sc,e6553e0f7b612d0c94dcf1db5050b51aa0315b07ebb80b54111265708c2030df
 35,OC_0459,parcial,game/rooms/costa.hpp,Paso al arco de la calle alta,src/salas/DISK_0002/LE/LF_0035/RO/OC_0459.sc,e15797703e2cc59d87dc1ff462587c5c1baa30ae8eb4a78fe11902e9e157d1f3
-35,OC_0460,parcial,game/rooms/costa.hpp,"Observaciones, puertas y vuelta al muelle",src/salas/DISK_0002/LE/LF_0035/RO/OC_0460.sc,0bcb963cb3b32281db02cbf4e1dac91e665eb61ad052563dea47fd4593da2ca1
-35,OC_0461,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0461.sc,f6c4ba765507b28c461b16f9845c310d331a02826ad9805a23daae4cb9b94525
+35,OC_0460,parcial,game/rooms/costa.hpp,Mirar al grupo de piratas e iniciar la conversación de la calle baja,src/salas/DISK_0002/LE/LF_0035/RO/OC_0460.sc,0bcb963cb3b32281db02cbf4e1dac91e665eb61ad052563dea47fd4593da2ca1
+35,OC_0461,parcial,game/rooms/costa.hpp,Uso del repelente de ardillas para provocar la huida de la rata,src/salas/DISK_0002/LE/LF_0035/RO/OC_0461.sc,f6c4ba765507b28c461b16f9845c310d331a02826ad9805a23daae4cb9b94525
 35,OC_0462,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0462.sc,3c5de748498436aea096a5baa0da8a8f7a3eb2cf17547691a33c5b8e8e3ba825
 35,OC_0463,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0463.sc,d8ceb45f6083ff41c65dfcd57ba82f74f1de6072a2374c8e21241301cc0a3f2b
 35,OC_0464,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0464.sc,13644aa5fc4cd8e000ab4b5562bb5ffdb9e1274461f64c0750028e24db0008e7
@@ -283,7 +283,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 35,OC_0469,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0469.sc,d96c8791dacfe30c00b5fd2285b6fd177326cb27b295687b432e35592f7c17fd
 35,OC_0470,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0470.sc,8f74bbb4b8ca3e98be9f1dfe4a626f73b1400e3429f65746c8853a31496bd0bc
 35,OC_0471,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0471.sc,5a2a6903ebe596dfd7329f7d27d89ebd4cd6ee99d56e16356aaf055948110851
-35,OC_0472,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0472.sc,ff3c2dcb9e974bda649ad084ac1d9a20cb49eb21ab642950d0df1469e8f3102f
+35,OC_0472,parcial,game/rooms/costa.hpp,Lectura de las actas y uso del Manual de Estilo,src/salas/DISK_0002/LE/LF_0035/RO/OC_0472.sc,ff3c2dcb9e974bda649ad084ac1d9a20cb49eb21ab642950d0df1469e8f3102f
 41,EN,parcial,game/rooms/costa.hpp,"Entrada y salida de la cocina, ambiente y presencia de la gaviota según el pescado",src/salas/DISK_0002/LE/LF_0041/RO/EN.sc,fdb18181bac596ad53e674015066a32fb19ae246362fcdd610ca25ea2459dbb9
 41,EX,parcial,game/rooms/costa.hpp,"Entrada y salida de la cocina, ambiente y presencia de la gaviota según el pescado",src/salas/DISK_0002/LE/LF_0041/RO/EX.sc,0ef0ba599d6ce59b72f61846833ee3293a001252e3be9daaa4f5740fab911764
 41,LS_0200,parcial,game/rooms/cocina.hpp,Animación cíclica de la olla,src/salas/DISK_0002/LE/LF_0041/RO/LS_0200.sc,7067ed1ec81279e854b1ca9916c30e6d84553b50e35a3dcb26d40f37ec85814b

@@ -203,6 +203,121 @@ void dockPoster(){
     CHECK(scene->plunge.hasLetter);
     inspect("posterRescue",false);
 }
+void streetPirates(){
+    auto scene=debug::create(debug::destinations[debug::StreetStart]);
+    CHECK(scene&&scene->location==Location::Street&&!scene->screen.camera);
+    auto initial=saveGame(*scene);
+    CHECK(!initial.empty()&&initial.find(" GANG")==std::string::npos);
+    CHECK(!loadGame(initial+" GANG 128 0 0"));
+    CHECK(!loadGame(initial+" GANG 32 2 0"));
+    auto approach=[&](){
+        scene->click({45,99},true);
+        CHECK(scene->pending&&scene->pending->id==460);
+        for(int i=0;i<150&&!scene->pirates.active();++i)scene->step();
+        CHECK(scene->pirates.active()&&saveGame(*scene).empty());
+        scene->draw();
+    };
+    auto menu=[&](std::initializer_list<const char*> keys){
+        auto choices=scene->pirates.options();
+        CHECK(choices.size()==keys.size());
+        size_t i=0;
+        for(auto key:keys)CHECK(choices[i++]==grog::lines.at(key).front());
+        scene->draw();
+    };
+    auto reply=[&](const char* key,Voice voice=Voice::Other){
+        auto& pages=scene->pirates.pages;
+        for(auto& text:grog::lines.at(key)){
+            CHECK(!pages.empty()&&pages.current().text==text&&pages.current().voice==voice);
+            scene->draw();
+            scene->click({15,15});
+            scene->step();
+        }
+    };
+    auto finishPages=[&](){
+        for(int i=0;i<60&&!scene->pirates.pages.empty();++i){
+            scene->pirates.pages.advance();
+            scene->step();
+        }
+        CHECK(scene->pirates.pages.empty());
+    };
+    for(bool declineFirst:{false,true}){
+        scene=loadGame(initial);CHECK(scene);
+        int cash=scene->purse.balance;
+        approach();
+        menu({"gang0166","gang01AA","gang028B","gang03CF","gang047B"});
+        scene->key('3');
+        CHECK(scene->pirates.memory==32&&!scene->pirates.minutes);
+        if(declineFirst)scene->skip();
+        finishPages();
+        menu({"gang07E2","gang0820","gang086C"});
+        if(declineFirst){
+            scene->key('1');
+            reply("gang07E2",Voice::Player);reply("gang08EF");
+            CHECK(!scene->pirates.minutes&&scene->purse.balance==cash);
+            menu({"gang0166","gang01AA","gang02FD","gang03CF","gang047B"});
+        }
+        scene->key('3');
+        reply(declineFirst?"gang02FD":"gang086C",Voice::Player);
+        reply("gang0915");
+        CHECK(scene->pirates.minutes&&scene->purse.balance==cash+2);
+        menu({"gang0166","gang01AA","gang03CF","gang047B"});
+        scene->key('4');
+        reply("gang047B",Voice::Player);
+        CHECK(!scene->pirates.active());
+        auto saved=saveGame(*scene);
+        CHECK(saved.find(" GANG 32 1 ")!=std::string::npos);
+        scene=loadGame(saved);
+        CHECK(scene&&saveGame(*scene)==saved&&scene->pirates.minutes&&scene->pirates.memory==32);
+        CHECK(scene->purse.balance==cash+2);
+        scene->click({87,193});scene->click({272,156});
+        CHECK(!scene->talk.pages.empty()&&scene->talk.pages.current().text==grog::lines.at("minutes0020").front());
+        scene->skip();
+        approach();
+        menu({"gang0166","gang01AA","gang03CF","gang047B"});
+    }
+    scene=loadGame(initial);CHECK(scene);
+    approach();
+    scene->key('1');
+    reply("gang0166",Voice::Player);reply("gang0953");
+    menu({"gang0980","gang09CD","gang0A17","gang0A71"});
+    scene->key('3');
+    reply("gang0A17",Voice::Player);reply("gang0B12");
+    CHECK(!scene->pirates.pages.empty()&&scene->pirates.pages.current().pose==16);
+    finishPages();
+    CHECK(!scene->pirates.active()&&scene->pirates.memory==16);
+    scene=loadGame(saveGame(*scene));
+    CHECK(scene&&scene->pirates.memory==16&&!scene->pirates.minutes);
+    approach();
+    menu({"gang0041","gang028B","gang03CF","gang047B"});
+    scene->key('1');scene->skip();
+    reply("gang0DBC");
+    menu({"gang0DF8","gang0E35","gang0E7F","gang0EED"});
+    scene->key('2');finishPages();
+    menu({"gang028B","gang03CF","gang047B"});
+    scene->key('2');scene->skip();
+    reply("gang11F4");
+    menu({"gang1220","gang1335","gang138B"});
+    scene->key('1');finishPages();
+    menu({"gang028B","gang036F","gang047B"});
+    scene->key('2');finishPages();
+    menu({"gang1335","gang138B"});
+    scene->key('2');finishPages();
+    CHECK(!scene->pirates.active()&&scene->pirates.memory==31);
+    scene=loadGame(saveGame(*scene));CHECK(scene&&scene->pirates.memory==31);
+    approach();
+    menu({"gang028B","gang047B"});
+
+    scene=loadGame(initial);CHECK(scene);
+    scene->pirates.begin(true,true,true);
+    menu({"gang0166","gang01AA","gang0213","gang03CF","gang0420","gang047B"});
+    scene->pirates.choose(2);
+    reply("gang0213",Voice::Player);reply("gang0565");
+    finishPages();
+    scene->pirates.choose(0);finishPages();
+    scene->pirates.choose(4);finishPages();
+    menu({"gang17D7","gang185A","gang18E4"});
+    CHECK(scene->pirates.memory==(StreetPirates::Maps|StreetPirates::Rescue));
+}
 enum class Seasoning { Pot,Raw,Cooked };
 void testSeasoning(int first,Seasoning method,bool spicy){
     int second=first==Kitchen::Meat?Kitchen::Fish:Kitchen::Meat;
@@ -334,6 +449,7 @@ int main(){
     }
     lookoutAfterTrials();
     dockPoster();
+    streetPirates();
     seasonStew();
     for(int tick:{0,45,165,580}){
         auto start=std::make_unique<Coast>();

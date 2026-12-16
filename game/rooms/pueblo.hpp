@@ -9,6 +9,20 @@ struct Town {
     Actor gang{street::men,{50,123},Front};
     Actor rodent{street::rat,{72,135},Left};
     bool shipSeen=false,shopOpen=false,checkedClock=false;
+    int ratCount=0;
+    bool ratHover=false;
+    bool onRat(Point p)const{
+        if(ratCount>=5)return false;
+        for(const auto& obj:street::scene.objects)
+            if(obj.id==461)return obj.contains(p);
+        return false;
+    }
+    void startRat(int count){
+        ratCount=count;
+        ratHover=true;
+        rodent.facing=Right;
+        if(count==5)rodent.path.push_back({400,135});
+    }
     int clockVisits=0;
     // LS 201. Reloj independiente para no cambiar las rutas de los peatones.
     unsigned callSeed=350201;
@@ -140,10 +154,10 @@ struct Town {
         traffic.draw(screen);
         citizen.render(screen,0,255,false);
         gang.render(screen,0,255,false);
-        rodent.render(screen,0,255,false);
+        if(ratCount<5||!rodent.path.empty())rodent.render(screen,0,255,false);
     }
     const Hotspot* hit(Location loc,Point point,bool deserted=false)const{
-        if(loc==Location::Street)for(auto& obj:street::scene.objects)
+        if(loc==Location::Street&&ratCount<5)for(auto& obj:street::scene.objects)
             if(obj.id==461&&obj.contains(point))return &obj;
         for(auto& obj:findRoom(int(loc))->objects){
             if(deserted&&loc==Location::Bar){
@@ -153,7 +167,7 @@ struct Town {
                     return &chef;
                 }
             }
-            if(obj.id==116||obj.id==449||obj.id==472||(obj.id>=373&&obj.id<=377))continue;
+            if(obj.id==461||obj.id==116||obj.id==449||obj.id==472||(obj.id>=373&&obj.id<=377))continue;
             if((!obj.name.empty()||(loc==Location::Bar&&obj.id==328))&&obj.contains(point))return &obj;
         }
         return nullptr;

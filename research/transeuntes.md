@@ -12,7 +12,7 @@ SC 47 (0000–004D) se detiene si ya hay tres pruebas superadas. Recorre los act
 
 ## El ciudadano de la calle baja
 
-El vendedor del mapa es el actor 3 y tiene un ciclo propio. En la sala 35, EN (0053–0058) inicia LS 200 si el bit 453 está apagado. LS 200 le asigna el traje 14 y el nombre «Ciudadano de Mêlée», lo coloca en (323,117) e inicia LS 201 en 0041.
+El vendedor del mapa es el actor 3 y tiene un ciclo propio. En la sala 35, EN (0053–0058) inicia LS 200 si el bit 453 está apagado. LS 200 le asigna el traje 14 y el nombre «Ciudadano de Mêlée», lo coloca en (323,117) e inicia LS 201 en 0041. Las marcas de su conversación y de la compra del mapa cambian las preguntas y respuestas de [los piratas de la calle baja](piratas.md).
 
 LS 201 espera entre 800 y 1000 unidades, elegidas mediante `800 + getRandomNr(200)`. En 000C–0022 descarta el intento si está activo el diálogo del mapa (LS 218), la coordenada horizontal de la cámara es menor o igual que 180 o la cámara cambia de posición entre dos fotogramas. Cada descarte vuelve a sortear la espera.
 
