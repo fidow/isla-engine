@@ -1,4 +1,4 @@
-"""Interacciones a distancia en el río, el camarote, la taberna y las cuevas, solo para investigación."""
+"""Interacciones a distancia en las salas 15, 28, 35, 39, 48 y 72, solo para investigación."""
 from pathlib import Path
 import csv,json,struct
 root=Path(__file__).resolve().parents[1]
@@ -51,3 +51,20 @@ script(39,'LS_0202','0037: unless (VAR_RESULT < Local[0])','0045: panCameraTo(16
        '004D: walkActorTo(VAR_EGO,304,Local[1]);','006A: unless (VAR_RESULT > Local[0])',
        '0078: panCameraTo(480);','0080: walkActorTo(VAR_EGO,336,Local[1]);')
 script(39,'LS_0203','0000: WaitForCamera();','0009: WaitForActor(VAR_EGO);','0017: WaitForActor(VAR_EGO);')
+
+# El reloj no camina y cuenta visitas, no clics.
+script(35,'OC_0457','0026: startScript(210,[]);')
+script(35,'LS_0210','unless (VAR_RESULT < 257)','Var[100] = getRandomNr(5);','00AB: Var[163] = 1;')
+script(35,'EX','unless (Var[163])','Var[247] += 1;')
+script(48,'OC_0602','unless (Local[1] == 8)','unless (Local[0] == 391)',
+       '0069: walkActorTo(VAR_EGO,VAR_VIRT_MOUSE_X,VAR_VIRT_MOUSE_Y);','unless (classOfIs(606,[24]))')
+script(48,'OC_0603','0a 24 00','0024: halt();')
+for number in (603,604,605):
+    script(48,f'OC_{number:04}','startObject(602,Local[1],[Local[0],Local[1]]);')
+script(48,'OC_0606','0042: startObject(596,Local[1],[]);')
+script(48,'LS_0207','doSentence(10,599,0);','doSentence(10,598,0);','startScript(203,[]);')
+town=json.loads((root/'game/dialogues/vudu.json').read_bytes())
+assert texts['035:LS#0210']==[town[f'streetClock{i}'] for i in range(4)]
+assert texts['048:OC#0602']==[town[f'shoreCable{i}'] for i in range(2)]
+for number,key in [(598,'shorePole'),(599,'shorePole'),(600,'shoreSign'),(606,'shoreHouse')]:
+    assert texts[f'048:OC#{number:04}']==[town[key]]

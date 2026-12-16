@@ -319,7 +319,7 @@ function openLine(id){
   $('key').textContent=book==='creditos'?'Tarjeta '+key+' de '+source.cards.length:key
   const keys=Object.keys(source.lines),i=keys.indexOf(id)
   $('scene').value=book==='taberna'?(i>=keys.indexOf('yes')?'0082':i>=keys.indexOf('staring')?'0081':i>=keys.indexOf('stranger')?'0079':'0028'):
-    book==='vudu'?(key==='bothWays'?'0048':'0029'):
+    book==='vudu'?(key.startsWith('streetClock')?'0035':key==='bothWays'||key.startsWith('shore')?'0048':'0029'):
     book==='camarote'?(isRecipe()?'0084':i<keys.indexOf('lost')||key==='tied'?'0019':
       ['balloon','flag'].includes(key)?'0017':['sick','shut'].includes(key)?'0009':
       ['saucepan','wearPan'].includes(key)||(i>=keys.indexOf('cereal')&&i<keys.indexOf('heavy'))?'0014':

@@ -339,5 +339,32 @@
   "bothWays": [
     "¡Córcholis! Funciona en ambos sentidos.",
     "Esto sí que es un pollo."
+  ],
+  "streetClock0": [
+    "Las diez."
+  ],
+  "streetClock1": [
+    "Veamos.  Siguen siendo las diez."
+  ],
+  "streetClock2": [
+    "Vaya, en esta isla SIEMPRE son las diez."
+  ],
+  "streetClock3": [
+    "¡Horripilante!"
+  ],
+  "shoreCable0": [
+    "No creo que eso me lleve a ninguna parte."
+  ],
+  "shoreCable1": [
+    "Vaya^  Creo que podrá con mi peso^"
+  ],
+  "shoreHouse": [
+    "Sombría."
+  ],
+  "shorePole": [
+    "Es igual al del otro lado."
+  ],
+  "shoreSign": [
+    "Recargado, pero de forma alegre."
   ]
 }

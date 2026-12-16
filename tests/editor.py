@@ -140,6 +140,10 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                 assert page.input_value('#scene')=='0029'
                 page.get_by_text('bothWays',exact=True).click()
                 page.wait_for_function("back.complete && back.src.endsWith('/0048.png')")
+                page.get_by_text('shoreCable1',exact=True).click()
+                assert page.input_value('#scene')=='0048'
+                page.get_by_text('streetClock2',exact=True).click()
+                assert page.input_value('#scene')=='0035'
             if bookname=='zarpar':
                 page.get_by_text('warranty',exact=True).click()
                 page.wait_for_function("back.complete && back.src.endsWith('/0083.png') && back.naturalWidth>0")

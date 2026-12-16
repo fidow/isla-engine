@@ -91,7 +91,7 @@ with sync_playwright() as pw:
     click(155,62)
     page.wait_for_timeout(2050)
     press('o')
-    click(238,46)
+    click(220,32)
     page.wait_for_timeout(1800)
     click(238,46)
     page.wait_for_timeout(3000)

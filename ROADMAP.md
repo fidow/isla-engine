@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-El cuadro y el sol admiten [interacción a distancia](research/distancia.md). Se identificaron los once objetos con la clase 8 inicial y se recuperó la franja de suelo de la cortina. Los [pasos del laberinto](research/laberinto.md#pasos-entre-mitades) responden al cursor. Falta contrastar los cables, el reloj, los cambios de clase durante la partida y los casos de uso combinado en SC 2.
+El cuadro y el sol admiten [interacción a distancia](research/distancia.md). Se identificaron los once objetos con la clase 8 inicial y se recuperó la franja de suelo de la cortina. Los [pasos del laberinto](research/laberinto.md#pasos-entre-mitades) responden al cursor. Se contrastaron el reloj, los cables y el reenvío de órdenes de la fachada. Falta comparar la orientación y los tiempos de las animaciones en el poste, los cambios dinámicos de clase y las demás combinaciones de Usar en SC 2.
 
 La [bodega](research/bodega.md) ya reproduce las dos animaciones de LS 200 y responde al abrir y mirar los barriles vacíos y los baúles oxidados. Falta contrastar los tiempos y la selección de efectos, la reacción de entrada y el reenvío del verbo Usar del vino. Revisar las respuestas pendientes con [el índice de verbos](research/respuestas.csv), comprobando por separado el acceso al objeto y la ejecución de cada acción.
 

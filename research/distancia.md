@@ -1,4 +1,4 @@
-# Interacciones a distancia en el río, el camarote y la taberna
+# Interacciones a distancia y movimientos por verbo
 
 `python research/distancia.py` consulta el directorio de objetos de la copia aportada, las listas de instrucciones y el catálogo de diálogos. Las condiciones reconstruidas están en C++ y los dos indicadores editables en los JSON de las salas. El juego no carga el directorio DOS.
 
@@ -25,3 +25,13 @@ Hay once objetos con la clase 8 inicial. Además del sol y el cuadro, aparecen l
 El objeto 328 no tiene nombre y ocupa la franja inferior de la cortina en X 304–343 e Y 128–143. Para Ir a, OC 328 en 001B delega en OC 334. Para los demás verbos termina en 0021. OC 334 decide el destino según la posición de Guybrush al hacer clic. Desde X menor que 320 camina hasta (330, 137) y desde el otro lado hasta (310, 137). La selección de la zona sin nombre se limita a este objeto.
 
 La lista inicial no basta para deducir todas las interacciones. En la sala 48, LS 204 y LS 205 activan y desactivan la clase 8 sobre su argumento. Queda revisar las llamadas y los reinicios de clases.
+
+## Sala 35
+
+OC 457 llama a LS 210 para Mirar. Interrumpir el camino pendiente permite mirar desde el lugar del clic. La orientación cambia en X 257. Var 163 marca la consulta y EX incrementa Var 247 una sola vez al salir. El motor conserva tres estados de visita porque LS 210 distingue cero, una y dos o más. En el último grupo, el comentario adicional sale con una posibilidad entre seis.
+
+## Sala 48
+
+OC 602 separa Usar de las acciones que caminan hacia el cursor. Sin el objeto 391, Usar produce una respuesta inmediata. Con él, LS 207 elige el poste según el lado antes de iniciar el cruce. Las demás órdenes siguen el punto pulsado, ajustado al terreno. Al llegar, la clase 24 de la casa 606 determina la orientación. LS 201 y LS 202 cambian esa clase al cambiar de lado. OC 603 termina Ir a directamente en 0024 y delega las demás órdenes normales a OC 602. OC 604 y OC 605 también delegan en OC 602. OC 606 responde a Mirar y reenvía las demás acciones a la puerta 596, incluido el acceso a la casa.
+
+Las respuestas se editan en el libro vudu, con las claves streetClock y shore. La prueba de pueblo comprueba el movimiento pendiente, el tramo 603, el uso sin pollo, el suelo de destino al mirar, el cruce con el pollo y la apertura y cierre desde la fachada. Queda contrastar el gesto al estar subido al poste y la duración de las animaciones con la edición original.

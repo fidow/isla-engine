@@ -788,6 +788,9 @@ class Coast : public Mirador {
             if(id==162)say(barTalk.memory.dogStory?"dogPainting":"hatPainting");
         }
     }
+    void fortuneMessage(const char* key){
+        for(const auto& page:fortune::lines.at(key))message(page);
+    }
     void interact(const Hotspot& object,Verb verb){
         using enum Verb;
         hero.facing=Direction(object.facing);
@@ -902,7 +905,7 @@ class Coast : public Mirador {
             }else toMap(island::approach865);
             return;
         }
-        if(object.id==596){
+        if(object.id==596||(object.id==606&&verb!=Look)){
             if(verb==Open||verb==Close)setDoor(pole.doorOpen,verb==Open);
             if(verb==Walk&&pole.doorOpen){
                 pole.doorOpen=false;
@@ -911,21 +914,23 @@ class Coast : public Mirador {
             }
             return;
         }
-        if(object.id==606&&verb==Look){message(U"Sombría.");return;}
-        if(object.id==600&&verb==Look){message(U"Recargado, pero de forma alegre.");return;}
+        if(object.id==606&&verb==Look){fortuneMessage("shoreHouse");return;}
+        if(object.id==600&&verb==Look){fortuneMessage("shoreSign");return;}
         if(object.id==598||object.id==599){
-            if(verb==Look){message(U"Es igual al del otro lado.");return;}
+            if(verb==Look){fortuneMessage("shorePole");return;}
             if(verb==Use||verb==Walk){pole.start(hero,pole.phase==shore::Pole::Phase::Ground);return;}
         }
         if(object.id>=602&&object.id<=605){
+            if(verb!=Use)hero.facing=pole.far?Front:Back;
+            if(verb==Walk)return;
             if(verb==Use&&food.usingItem==391&&voodoo.chicken){
                 food.usingItem=-1;
                 if(pole.phase==shore::Pole::Phase::Perched)pole.attach(hero);
                 else pole.start(hero,true,true);
                 return;
             }
-            if(verb==Look){message(U"Vaya^  Creo que podrá con mi peso^");return;}
-            if(verb==Use){message(U"No creo que eso me lleve a ninguna parte.");return;}
+            if(verb==Look){fortuneMessage("shoreCable1");return;}
+            if(verb==Use){fortuneMessage("shoreCable0");return;}
         }
         if(object.id==watchmanId){
             hero.facing=Left;
@@ -1021,11 +1026,11 @@ class Coast : public Mirador {
             if(object.id==457&&verb==Look){
                 hero.facing=hero.pos.x<257?Back:Left;
                 town.checkedClock=true;
-                if(!town.clockVisits)message(U"Las diez.");
-                else if(town.clockVisits==1)message(U"Veamos.  Siguen siendo las diez.");
+                if(!town.clockVisits)fortuneMessage("streetClock0");
+                else if(town.clockVisits==1)fortuneMessage("streetClock1");
                 else{
-                    message(U"Vaya, en esta isla SIEMPRE son las diez.");
-                    if(!town.random(6))message(U"¡Horripilante!");
+                    fortuneMessage("streetClock2");
+                    if(!town.random(6))fortuneMessage("streetClock3");
                 }
                 return;
             }
@@ -1729,7 +1734,7 @@ public:
             }else if(location==Location::Shipyard)pendingAction=pending->id==679?Verb::Walk:Verb::Look;
             else if(pending->id==447)pendingAction=churchOpen?Verb::Close:Verb::Open;
             else if(pending->id==381)pendingAction=town.shopOpen?Verb::Close:Verb::Open;
-            else if(pending->id==596)pendingAction=pole.doorOpen?Verb::Close:Verb::Open;
+            else if(pending->id==596||pending->id==606)pendingAction=pole.doorOpen?Verb::Close:Verb::Open;
             else if(pending->id==486)pendingAction=house.phase==hook::House::Phase::Bird?Verb::Use:Verb::Open;
             else if(pending->id==396)pendingAction=Verb::Talk;
             else if(location==Location::Fortune)pendingAction=Verb::Look;
@@ -1760,6 +1765,9 @@ public:
             else pendingAction=Verb::Walk;
         }
         actions.selected=Verb::Walk;
+        if(location==Location::Shore&&pending&&pending->id==603&&pendingAction==Verb::Walk){
+            pending=nullptr;hero.path.clear();return;
+        }
         if(pole.phase==shore::Pole::Phase::Perched){
             if(pending&&(pending->id==598||pending->id==599||(pending->id>=602&&pending->id<=605))){
                 const auto target=pending;
@@ -1778,11 +1786,15 @@ public:
             pending=nullptr;hero.walk(room().map,{hero.pos.x<320?330:310,137});return;
         }
         if(pending&&pending->id==457&&pendingAction==Verb::Look){
-            interact(*pending,pendingAction);pending=nullptr;return;
+            hero.path.clear();interact(*pending,pendingAction);pending=nullptr;return;
         }
         if(pending&&pending->id==600){interact(*pending,pendingAction);pending=nullptr;return;}
         if(location==Location::Shore&&pending&&pending->id>=602&&pending->id<=605){
-            hero.walk(room().map,pole.far?shore::approach598:shore::approach599);return;
+            if(pendingAction!=Verb::Use)hero.walk(room().map,p);
+            else if(food.usingItem==391&&voodoo.chicken)
+                hero.walk(room().map,pole.far?shore::approach598:shore::approach599);
+            else hero.path.clear();
+            return;
         }
         if(location==Location::Deck)p.x=std::min(p.x,319+stew.cameraLimit()-screen.camera);
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});

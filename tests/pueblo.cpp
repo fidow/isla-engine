@@ -118,7 +118,10 @@ int main(){
     walk(5,130);
     walk(10,125);
     CHECK(game.screen.camera==0);
+    auto beforeClock=game.hero.pos;
+    game.hero.walk(street::walkmap,{250,130});
     walk(160,34,true,1);
+    CHECK(game.hero.pos==beforeClock&&game.hero.path.empty());
     CHECK(game.talk.pages.current().text==U"Las diez.");
     game.skip();
     for(int id=453;id<=456;++id){
@@ -1527,10 +1530,25 @@ int main(){
         go(18,115);CHECK(!v.inside);
         go(101,76,true);go(101,76);CHECK(run.location==Street);
         run.location=Shore;run.hero.pos={22,134};run.screen.camera=0;
+        auto start=run.hero.pos;
+        go(199,42);
+        CHECK(run.hero.pos==start&&run.hero.path.empty());
+        run.actions.selected=Verb::Use;run.click({234,28});ticks(1);
+        CHECK(run.hero.pos==start&&!run.talk.pages.empty());
+        CHECK(run.talk.pages.current().text==fortune::lines.at("shoreCable0").front());
+        run.skip();
+        run.click({172,52},true);
+        CHECK(!run.hero.path.empty()&&run.hero.path.back()==nearest(shore::walkmap,{172,52}).point);
+        for(int i=0;i<200&&run.talk.pages.empty();++i)run.step();
+        CHECK(run.hero.facing==Back&&!run.talk.pages.empty());
+        CHECK(run.talk.pages.current().text==fortune::lines.at("shoreCable1").front());
+        run.skip();
         run.click({17,192});go(234,28);
         CHECK(run.pole.far&&run.pole.phase==shore::Pole::Phase::Perched);verify();
         CHECK(run.effects.playing(sounds::effect0012));
         go(155,62);CHECK(run.pole.phase==shore::Pole::Phase::Ground);verify();
+        go(220,32,true);CHECK(run.pole.doorOpen);
+        go(220,32,true);CHECK(!run.pole.doorOpen);
         go(238,46,true);CHECK(run.pole.doorOpen);
         go(238,46);CHECK(run.location==House&&h.menu.front()=="news");
         run.skip();run.key('1');run.skip();

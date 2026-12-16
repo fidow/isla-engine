@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.7 · El reloj y el cruce
+
+Mirar el reloj interrumpe el paseo. En el cruce, las órdenes sobre el cable distinguen el punto pulsado, la acción sin objeto y el uso del pollo con polea. La fachada permite abrir, cerrar y entrar por la puerta. El libro vudu del editor contiene nueve respuestas nuevas con los fondos de calle y cruce. [Guiones y límites](research/distancia.md#sala-48).
+
+Pasaron las 13 pruebas de Windows y las pruebas de Chromium del editor y del recorrido de Meathook. Se generaron los paquetes locales de Windows y web. Hay 153 coincidencias de texto entre las 239 respuestas literales indexadas. La correspondencia parcial sigue en 864 de 1649 bloques.
+
 ## 0.61.6 · Pasos del laberinto
 
 Ir a sigue el cursor en las dos zonas de paso y Mirar conserva la posición. La cámara acompaña el cruce al superar el umbral. La guía descarta el paso inferior inexistente en la combinación de piezas 9 y 17. [Análisis de los pasos y límites pendientes](research/laberinto.md#pasos-entre-mitades).
