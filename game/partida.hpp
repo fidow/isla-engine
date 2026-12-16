@@ -8,7 +8,7 @@ inline std::string saveGame(const Coast& game){
     if(game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
        ||game.voodoo.active()||(game.location==Location::House&&game.house.busy())
        ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
-       ||game.location==Location::Ship||game.town.busy()||game.service.warning||(game.food.air&&game.food.place[Kitchen::Fish]==Kitchen::Counter))return {};
+       ||game.location==Location::Ship||game.town.busy()||game.service.warning||game.food.arrival||(game.food.air&&game.food.place[Kitchen::Fish]==Kitchen::Counter))return {};
     std::ostringstream out;
     auto& m=game.talk.memory;
     out<<"ISLA 23 "<<int(game.location)<<' '
@@ -73,6 +73,8 @@ inline std::string saveGame(const Coast& game){
     if(game.heardAbduction&&!game.plunge.hasLetter)out<<" NEWS";
     if(game.reservation.memory&&!game.onIsland())out<<" RESERVE "<<game.reservation.memory;
     if(game.cookTalk.memory&&!game.onIsland())out<<" KITCHEN "<<game.cookTalk.memory;
+    if(!game.onIsland()&&food.gullSeen&&!food.jumps&&food.place[Kitchen::Fish]==Kitchen::Counter)out<<" GULL";
+    if(!game.onIsland()&&food.spicy)out<<" SPICE";
     if((game.location==Location::Street||game.location==Location::HighStreet)&&game.town.traffic.started()){
         out<<" TRAFFIC";
         game.town.traffic.write(out);
@@ -349,6 +351,20 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         game->heardAbduction=true;
     }
     in>>std::ws;
+    auto& kitchen=game->food;
+    kitchen.gullSeen=kitchen.jumps>0||kitchen.place[Kitchen::Fish]!=Kitchen::Counter;
+    if(!onIsland&&!in.eof()&&in.peek()=='G'){
+        std::string flag;
+        if(!(in>>flag)||flag!="GULL"||kitchen.gullSeen)return {};
+        kitchen.gullSeen=true;
+        in>>std::ws;
+    }
+    if(!onIsland&&!in.eof()&&in.peek()=='S'){
+        std::string flag;
+        if(!(in>>flag)||flag!="SPICE")return {};
+        kitchen.spicy=true;
+        in>>std::ws;
+    }
     const bool upperStreet=room==int(Location::HighStreet);
     if((room==int(Location::Street)||upperStreet)&&!in.eof()&&in.peek()=='T'){
         std::string flag;

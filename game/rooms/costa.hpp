@@ -72,10 +72,11 @@ class Coast : public Mirador {
         if(dest==Location::Galley)supplies.galleyTick=0;
         if(dest==Location::Hold)supplies.holdTick=0;
         if(location==Location::Kitchen&&dest!=location){
+            food.enter();
             effects.stop(sounds::effect0067);
             effects.stop(sounds::effect0070);
         }
-        if(dest==Location::Kitchen){food.bubbleDelay=food.leaving=food.landed=0;service.open=true;food.air=0;food.bird.pos={252,133};food.bird.pose=8;}
+        if(dest==Location::Kitchen){food.enter();service.open=true;}
         if(dest==Location::Fortune)voodoo.musicDelay=30;
         location=dest;
         carla.inside=false;
@@ -752,7 +753,22 @@ class Coast : public Mirador {
             if(verb==Take&&content>=0){
                 food.place[content]=Kitchen::Bag;
                 food.cooked[content]=true;
+                if(food.spicy){
+                    if(content==Kitchen::Meat)estateState.seasoned=true;
+                    else estateState.fishSeasoned=true;
+                }
                 message(U"¡Ay!");message(U"¡Lo cogí!");
+                return true;
+            }
+            if(verb==Take){message(U"Está hirviendo.");return true;}
+            if(verb==TurnOn||verb==TurnOff){
+                message(verb==TurnOn?U"Ya está puesto.":U"Mejor no.");
+                return true;
+            }
+            if(verb==Use&&held==estate::Estate::petal&&forest.petal){
+                forest.petal=false;
+                food.spicy=true;
+                message(U"No es una hoja de laurel, pero cada cocinero tiene sus propias recetas.");
                 return true;
             }
             if(verb==Use&&(held==Kitchen::Meat||held==Kitchen::Fish)&&food.place[held]==Kitchen::Bag){
@@ -760,6 +776,7 @@ class Coast : public Mirador {
                 else food.place[held]=Kitchen::Stew;
                 return true;
             }
+            if(verb==Use&&held>=0){message(U"No quiero meter eso.");return true;}
         }
         return false;
     }
@@ -2193,6 +2210,7 @@ public:
         if(location==Location::Kitchen){
             bool grounded=!food.air;
             food.tick(hero);
+            if(food.stuck)message(U"El tablón está enganchado.");
             if(grounded&&food.air)effects.play(sounds::effect0069);
             else if(food.flap)effects.play(sounds::effect0070);
             else if(food.bubble()&&!effects.playing(sounds::effect0069)&&!effects.playing(sounds::effect0070))

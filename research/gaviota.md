@@ -2,6 +2,21 @@
 
 Los guiones de la sala 41 están en `src/salas/DISK_0002/LE/LF_0041/RO`. Los desplazamientos están en hexadecimal. Los números de guion, sonido, objeto y variable son decimales. [sonidos.json](sonidos.json) registra las instrucciones que reproducen cada efecto.
 
+## Llegada y regreso
+
+EN inicia la animación de la olla y el ambiente en 0027–002A. Si el pescado 378 pertenece a la sala (propietario 15), carga el traje 31 y el sonido 69 e inicia LS 204. Este guion configura al actor 7 y distingue dos situaciones mediante el bit 424.
+
+| Bit 424 | Guion | Resultado |
+| --- | --- | --- |
+| Apagado | LS 204, 0017–002C | Espera hasta que la coordenada horizontal del protagonista supere 170. Activa el bit antes de iniciar LS 205. |
+| Encendido | LS 204, 002F–0042 | Devuelve la clase 134 al pescado y coloca directamente al ave en (252,133), con las órdenes 248 y 8. |
+
+En LS 205 el ave entra por (340,100) y vuela hacia (260,120). Al llegar se coloca en (252,133), usa la animación 6 y espera seis fotogramas antes de asignar la clase 134 al pescado y pasar a la animación 8. El umbral de 170 se aplica solo a la primera llegada.
+
+EN consulta también el estado de la puerta 324. Si está cerrada, bloquea las zonas 3 y 4 y asigna la clase 152 al pescado si sigue allí. Al abrirla, OC 324 (002A–004F) habilita ambas zonas, asigna la clase 24 al pescado presente e inicia LS 203. Al volver con la puerta abierta, EN repite esa preparación en 0048–0063.
+
+EX retira al actor 7 y libera el guion 65 y el sonido 48 en 0000–0006. No borra el bit 424. Cuando el pescado ya no pertenece a la sala, EN omite la llamada a LS 204 incluso si se abre la puerta.
+
 ## Ambiente y barril
 
 EN inicia LS 201 en 002A. En 0000–0007 este guion termina si `VAR_SOUNDCARD` es distinto de 3. Con el valor 3 reproduce el [efecto 67](../assets/sounds/0067.json) en 0009, calcula `getRandomNr(4) * 6`, espera y vuelve a 0009. El primer sonido precede al primer sorteo.
@@ -10,7 +25,7 @@ Durante el [vertido del barril](jarron.md), LS 215 detiene LS 201 en 0009, repro
 
 ## Del tablón al vuelo
 
-En LS 202, si el bit 100 está apagado, se dibuja el tablón 902 y se dispara el efecto 69 en 001A. La clase 134 del pescado 378 permite iniciar LS 206. Con el bit 100 activo se muestra el aviso de que el tablón está enganchado.
+LS 203 espera hasta que la distancia del protagonista al objeto 902 sea inferior a tres. Inicia LS 202, espera a que termine y vuelve a comprobar la distancia. En LS 202, si el bit 100 está apagado, se dibuja el tablón 902 y se dispara el efecto 69 en 001A. La clase 134 del pescado 378 permite iniciar LS 206. Con el bit 100 activo se muestra el aviso de que el tablón está enganchado. Ambas ramas terminan colocando al protagonista en (294,131) y dibujando el objeto 903.
 
 LS 206 cambia el pescado a la clase 6 y eleva al actor 7 en cinco pasos hasta 90. Después elige una trayectoria según la variable 271 (0036–0064). LS 212 traduce cada llamada de vuelo al [efecto 70](../assets/sounds/0070.json) en 0007 para la tarjeta 3 o al efecto 71 en 0010 para la tarjeta 0. La tabla cuenta las llamadas a LS 212, excluyendo el sonido del tablón.
 
@@ -35,6 +50,10 @@ OC 378 permite recoger el pescado mientras tiene la clase 6. En 004C–0051 acti
 LS 211 usa la animación 10, espera 30 unidades y reafirma el bit 100. Alterna las órdenes 248, 250, 248, 250, 249, 251 y 249 con esperas de 20 unidades. Tras la animación 7 y siete pausas de un fotograma coloca al actor en (260,120), lo dirige a (340,95) y lo retira de la sala. Esta salida carece de llamadas a LS 212.
 
 ## Correspondencia en el motor
+
+En [Kitchen](../game/rooms/cocina.hpp), `approach` comprueba el umbral de 170 y `gullSeen` conserva la primera llegada. `enter` limpia los desplazamientos y las esperas al cambiar de sala. La [partida](../game/partida.hpp) guarda la etiqueta `GULL` cuando el ave ya llegó y el pescado sigue en la sala sin que haya habido saltos. En los demás casos basta consultar el contador y la ubicación del pescado. El motor deduce el bloqueo del tablón de la retirada del pescado y usa `stuck` para mostrar el aviso.
+
+EN y EX tienen cobertura parcial. El motor gestiona los recursos de sonido y los guiones de forma distinta a las operaciones de carga y liberación de la sala original.
 
 [Kitchen](../game/rooms/cocina.hpp) usa un generador independiente para el ambiente. Multiplica el valor de 0 a 4 por tres pasos de motor y aplica un mínimo de un paso para evitar repeticiones dentro del mismo fotograma. [Coast](../game/rooms/costa.hpp) da prioridad al tablón y a las fases de vuelo sobre el ambiente, corta el efecto 67 al verter, lo reinicia al terminar y detiene los efectos 67 y 70 al abandonar la cocina.
 

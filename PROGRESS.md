@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.31 · La llegada de la gaviota y el cocido picante
+
+La [gaviota](research/gaviota.md) entra al cruzar la cocina por primera vez. Las visitas posteriores la encuentran posada si el pescado sigue allí. El tablón queda enganchado al recogerlo. El [pétalo en la olla](research/estofado.md) permite condimentar varias raciones consecutivas. Las marcas opcionales `GULL` y `SPICE` conservan la visita y la receta.
+
+Hay 897 de 1152 bloques con lógica parcialmente implementados. Quedan 255 con lógica por revisar. Falta comparar la cadencia con el original y distinguir las dos formas de condimentar el pescado.
+
 ## 0.61.30 · La cocina y los vuelos de la gaviota
 
 El ambiente de la cocina se interrumpe al llenar un recipiente y se reanuda al terminar. La [gaviota](research/gaviota.md) sigue cinco recorridos, con aleteos al cambiar de tramo. A partir del quinto salto alterna los tres vuelos largos. Al llevarte el pescado, el ave termina su vuelo, lo busca y sale por la derecha.

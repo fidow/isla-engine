@@ -309,6 +309,56 @@ static void checkBrokenVase(const Coast& foyer){
     }
     CHECK(sawOrder&&visit->estateState.vaseGone&&!visit->estateState.vase);
 }
+static void checkGullArrival(const Coast& game){
+    auto visit=loadGame(saveGame(game));
+    CHECK(visit&&visit->location==Location::Kitchen&&!visit->food.outside);
+    auto& food=visit->food;
+    visit->hero.pos.x=170;
+    visit->step();
+    CHECK(!food.gullSeen&&!food.arrival);
+    visit->hero.pos.x=171;
+    visit->step();
+    CHECK((food.gullSeen&&food.arrival>0&&food.bird.pos==Point{340,100}));
+    for(int tick=1;tick<=20;++tick){
+        CHECK(saveGame(*visit).empty());
+        visit->step();
+        CHECK((food.bird.pos==Point{340-4*tick,100+tick}));
+        visit->draw();
+    }
+    visit->step();
+    CHECK((!food.arrival&&food.bird.pos==Point{252,133}));
+    for(int left=6;left>0;--left){
+        CHECK(food.landed==left&&food.bird.pose==6);
+        visit->step();
+    }
+    CHECK(!food.landed&&food.bird.pose==8&&!food.jumps);
+    visit->hero.pos=game.hero.pos;
+    auto saved=saveGame(*visit);
+    CHECK(saved.find(" GULL")!=std::string::npos);
+    auto back=loadGame(saved);
+    CHECK(back&&saveGame(*back)==saved);
+    auto perched=[&](){
+        auto& bird=back->food;
+        CHECK(bird.gullSeen&&!bird.arrival&&!bird.landed&&bird.bird.pose==8);
+        CHECK((bird.bird.pos==Point{252,133}));
+    };
+    perched();
+    back->click({37,100});
+    for(int i=0;i<120&&back->location==Location::Kitchen;++i)back->step();
+    CHECK(back->location==Location::Bar);
+    for(int i=0;i<600&&(!back->service.behind()||back->screen.camera!=320);++i)back->step();
+    CHECK(back->service.behind()&&back->service.open&&back->screen.camera==320);
+    back->click({284,92});
+    for(int i=0;i<120&&back->location==Location::Bar;++i)back->step();
+    CHECK(back->location==Location::Kitchen);
+    perched();
+    back->click({211,90},true);
+    for(int i=0;i<120&&!back->food.outside;++i){
+        back->step();
+        perched();
+    }
+    CHECK(back->food.outside);
+}
 int main(){
     using enum Location;
     Coast game;
@@ -369,6 +419,7 @@ int main(){
     walk(284,92,false,90);
     CHECK(game.location==Kitchen);
     save();
+    checkGullArrival(game);
     game.key('p');walk(80,100);
     CHECK(game.food.place[0]==1);
     game.key('p');walk(111,115);
@@ -417,6 +468,14 @@ int main(){
     game.key('p');walk(239,131,false,45);
     CHECK(game.food.place[2]==1);
     save();
+    {
+        auto taken=loadGame(saveGame(game));
+        CHECK(taken);
+        taken->click({301,134});
+        for(int i=0;i<90&&taken->talk.pages.empty();++i)taken->step();
+        CHECK(!taken->talk.pages.empty()&&taken->talk.pages.current().text==U"El tablón está enganchado.");
+        CHECK(!taken->food.air&&!taken->food.arrival);
+    }
     walk(37,100);
     CHECK(game.location==Bar);
     walk(4,64);

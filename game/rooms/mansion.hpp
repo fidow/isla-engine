@@ -52,6 +52,7 @@ struct Estate {
         return true;
     }
     std::u32string title(const Kitchen& food,int item)const{
+        if(food.cooked[item])return food.title(item);
         if(item==Kitchen::Meat&&seasoned)return lines.at("seasoned").front();
         if(item==Kitchen::Fish&&fishSeasoned)return lines.at("seasonedFish").front();
         return food.title(item);

@@ -284,14 +284,14 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 35,OC_0470,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0470.sc,8f74bbb4b8ca3e98be9f1dfe4a626f73b1400e3429f65746c8853a31496bd0bc
 35,OC_0471,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0471.sc,5a2a6903ebe596dfd7329f7d27d89ebd4cd6ee99d56e16356aaf055948110851
 35,OC_0472,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0472.sc,ff3c2dcb9e974bda649ad084ac1d9a20cb49eb21ab642950d0df1469e8f3102f
-41,EN,parcial,game/rooms/cocina.hpp,"Olla, tablón y presencia de la gaviota",src/salas/DISK_0002/LE/LF_0041/RO/EN.sc,fdb18181bac596ad53e674015066a32fb19ae246362fcdd610ca25ea2459dbb9
-41,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/EX.sc,0ef0ba599d6ce59b72f61846833ee3293a001252e3be9daaa4f5740fab911764
-41,LS_0200,parcial,game/rooms/cocina.hpp,"Olla, tablón y presencia de la gaviota",src/salas/DISK_0002/LE/LF_0041/RO/LS_0200.sc,7067ed1ec81279e854b1ca9916c30e6d84553b50e35a3dcb26d40f37ec85814b
+41,EN,parcial,game/rooms/costa.hpp,"Entrada y salida de la cocina, ambiente y presencia de la gaviota según el pescado",src/salas/DISK_0002/LE/LF_0041/RO/EN.sc,fdb18181bac596ad53e674015066a32fb19ae246362fcdd610ca25ea2459dbb9
+41,EX,parcial,game/rooms/costa.hpp,"Entrada y salida de la cocina, ambiente y presencia de la gaviota según el pescado",src/salas/DISK_0002/LE/LF_0041/RO/EX.sc,0ef0ba599d6ce59b72f61846833ee3293a001252e3be9daaa4f5740fab911764
+41,LS_0200,parcial,game/rooms/cocina.hpp,Animación cíclica de la olla,src/salas/DISK_0002/LE/LF_0041/RO/LS_0200.sc,7067ed1ec81279e854b1ca9916c30e6d84553b50e35a3dcb26d40f37ec85814b
 41,LS_0201,parcial,game/rooms/costa.hpp,Ambiente intermitente de la cocina y pausa durante el vertido,src/salas/DISK_0002/LE/LF_0041/RO/LS_0201.sc,d4780d5937f2dfba1785324c7446f767e4c0bfc43a3bddb2a7b49d2380866527
-41,LS_0202,parcial,game/rooms/cocina.hpp,"Olla, tablón y presencia de la gaviota",src/salas/DISK_0002/LE/LF_0041/RO/LS_0202.sc,d034a569d97b9bde8b912f465015122a3ae32fad48773df2f763789535680773
-41,LS_0203,parcial,game/rooms/cocina.hpp,"Olla, tablón y presencia de la gaviota",src/salas/DISK_0002/LE/LF_0041/RO/LS_0203.sc,cfa154b2a9fca53eb0a6696d583155d3e95fd2cee5de14935a23f45cb05c7d17
-41,LS_0204,parcial,game/rooms/cocina.hpp,"Olla, tablón y presencia de la gaviota",src/salas/DISK_0002/LE/LF_0041/RO/LS_0204.sc,5b3ee29f559ce8f996f798786908fe2db991c8f2701700bdb81a6cfcc864051c
-41,LS_0205,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/LS_0205.sc,d090a714b1edeece151e74b899377a08b09aec6f4808e2e1543e1302ee87f6db
+41,LS_0202,parcial,game/rooms/cocina.hpp,"Proximidad al tablón, salto de la gaviota y bloqueo tras recoger el pescado",src/salas/DISK_0002/LE/LF_0041/RO/LS_0202.sc,d034a569d97b9bde8b912f465015122a3ae32fad48773df2f763789535680773
+41,LS_0203,parcial,game/rooms/cocina.hpp,"Proximidad al tablón, salto de la gaviota y bloqueo tras recoger el pescado",src/salas/DISK_0002/LE/LF_0041/RO/LS_0203.sc,cfa154b2a9fca53eb0a6696d583155d3e95fd2cee5de14935a23f45cb05c7d17
+41,LS_0204,parcial,game/rooms/cocina.hpp,Primera llegada de la gaviota al superar la coordenada 170 y recuerdo en las visitas posteriores,src/salas/DISK_0002/LE/LF_0041/RO/LS_0204.sc,5b3ee29f559ce8f996f798786908fe2db991c8f2701700bdb81a6cfcc864051c
+41,LS_0205,parcial,game/rooms/cocina.hpp,Primera llegada de la gaviota al superar la coordenada 170 y recuerdo en las visitas posteriores,src/salas/DISK_0002/LE/LF_0041/RO/LS_0205.sc,d090a714b1edeece151e74b899377a08b09aec6f4808e2e1543e1302ee87f6db
 41,LS_0206,parcial,game/rooms/cocina.hpp,Elevación y vuelos de la gaviota según el contador de saltos y la presencia del pescado,src/salas/DISK_0002/LE/LF_0041/RO/LS_0206.sc,048cd4405a831c2ebfd0ccefe3ef148bee1906953c5bbe853da3dcc7582c2ddd
 41,LS_0207,parcial,game/rooms/cocina.hpp,Elevación y vuelos de la gaviota según el contador de saltos y la presencia del pescado,src/salas/DISK_0002/LE/LF_0041/RO/LS_0207.sc,2304acb45b3e19d64bf00252c5ab7c1d216b171f0f2ad815ff0c61e7efbc2230
 41,LS_0208,parcial,game/rooms/cocina.hpp,Elevación y vuelos de la gaviota según el contador de saltos y la presencia del pescado,src/salas/DISK_0002/LE/LF_0041/RO/LS_0208.sc,b5fa5d726d715dcf212ce813af23f1f5b220f77faa988d6e16ed51520650caec
@@ -299,20 +299,20 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 41,LS_0210,parcial,game/rooms/cocina.hpp,Elevación y vuelos de la gaviota según el contador de saltos y la presencia del pescado,src/salas/DISK_0002/LE/LF_0041/RO/LS_0210.sc,646a669f645f7ae305a34ff4100e360f9dea7883ee6260cc912bd5f5f663f164
 41,LS_0211,parcial,game/rooms/cocina.hpp,Salida de la gaviota al terminar el vuelo tras recoger el pescado,src/salas/DISK_0002/LE/LF_0041/RO/LS_0211.sc,fdc181d61535510de2b6b70214b9755abb14040f2e2dcc5ed3a0e4358bfa420f
 41,LS_0212,parcial,game/rooms/costa.hpp,Efecto 70 en los cambios de fase de los vuelos de la gaviota,src/salas/DISK_0002/LE/LF_0041/RO/LS_0212.sc,44d63241a3871e8bf526dd56e3fba3f80cbda1c9ed77f828b2b2b421d89e249f
-41,LS_0213,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/LS_0213.sc,6802043db5686a21ec53c3585284288e90fbcddefba725b087e6cb74485c174f
-41,LS_0214,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/LS_0214.sc,c5e6fda2ba7c2a662e001712d92977fd32b5287ccd6fb2a26f45798ff348cbd4
+41,LS_0213,parcial,game/rooms/costa.hpp,"Consulta de la olla, exclusión de ingredientes y transmisión del condimento al sacar cada estofado",src/salas/DISK_0002/LE/LF_0041/RO/LS_0213.sc,6802043db5686a21ec53c3585284288e90fbcddefba725b087e6cb74485c174f
+41,LS_0214,parcial,game/rooms/costa.hpp,"Consulta de la olla, exclusión de ingredientes y transmisión del condimento al sacar cada estofado",src/salas/DISK_0002/LE/LF_0041/RO/LS_0214.sc,c5e6fda2ba7c2a662e001712d92977fd32b5287ccd6fb2a26f45798ff348cbd4
 41,LS_0215,parcial,game/rooms/costa.hpp,Llenado en el barril y destrucción del jarrón sin iniciar el deterioro de una jarra,src/salas/DISK_0002/LE/LF_0041/RO/LS_0215.sc,5c98201729f8c7c8f64d496966929928a767556a8a192f3f247620d3e67c93cd
-41,OC_0324,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0324.sc,a3b5a60d200b9a7caf1f11374e39dd48142a9e23712f04003d298ca08aa424f3
+41,OC_0324,parcial,game/rooms/costa.hpp,Apertura de la puerta exterior y acceso al pescado y al tablón,src/salas/DISK_0002/LE/LF_0041/RO/OC_0324.sc,a3b5a60d200b9a7caf1f11374e39dd48142a9e23712f04003d298ca08aa424f3
 41,OC_0330,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0330.sc,f4ff648fe1fd469b6a9aa49a60b5d0726a15cd4d0e1ee9bb0e0e35d4399997b3
-41,OC_0331,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0331.sc,65f72c04eb7ec1635cbc10a9a9c1d3f8f3b6cd410de4bc96678b89ebe22e20ad
-41,OC_0333,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0333.sc,21de404a34555d156c2f208243cfe832018e8d72b452a65122ad58da4b807c6c
-41,OC_0378,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0378.sc,e7cbbe04851c3988e5206bec3229712dc631b1a70a0402fb55eea424d19be13e
+41,OC_0331,parcial,game/rooms/costa.hpp,"Examen y recogida de carne y pescado, uso con la olla y el pétalo",src/salas/DISK_0002/LE/LF_0041/RO/OC_0331.sc,65f72c04eb7ec1635cbc10a9a9c1d3f8f3b6cd410de4bc96678b89ebe22e20ad
+41,OC_0333,parcial,game/rooms/costa.hpp,Cacerola y puerta de la taberna,src/salas/DISK_0002/LE/LF_0041/RO/OC_0333.sc,21de404a34555d156c2f208243cfe832018e8d72b452a65122ad58da4b807c6c
+41,OC_0378,parcial,game/rooms/costa.hpp,"Examen y recogida de carne y pescado, uso con la olla y el pétalo",src/salas/DISK_0002/LE/LF_0041/RO/OC_0378.sc,e7cbbe04851c3988e5206bec3229712dc631b1a70a0402fb55eea424d19be13e
 41,OC_0380,parcial,game/rooms/costa.hpp,"Examen del barril y uso con jarras, cacerola o jarrón",src/salas/DISK_0002/LE/LF_0041/RO/OC_0380.sc,97afb9abe8315e668e683a1f668a55d947918a2e7119de142e129dfe6c21ef02
-41,OC_0894,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0894.sc,bf11c59498b60957cb4a710f50e0f8f769128935c947cc49cb01e82f525f6b27
+41,OC_0894,parcial,game/rooms/costa.hpp,Cacerola y puerta de la taberna,src/salas/DISK_0002/LE/LF_0041/RO/OC_0894.sc,bf11c59498b60957cb4a710f50e0f8f769128935c947cc49cb01e82f525f6b27
 41,OC_0898,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0898.sc,d9bb477c6bb5396f81622c0b1d4496d637b552946e72e60234b73c35a5a004b7
 41,OC_0899,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0899.sc,ed8c680f276a477c123f44caf2c88433cf52deec4981b536d252520874c67056
 41,OC_0900,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0900.sc,6221194e3031cdc7c96ae698e97c99da72618d854bebc6b989a9bc04bfcdd672
-41,OC_0901,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0901.sc,ec2dbcb450452d3d56a6b08febda26fd179e6d348df2ed3424cf215964eef129
+41,OC_0901,parcial,game/rooms/costa.hpp,"Consulta de la olla, exclusión de ingredientes y transmisión del condimento al sacar cada estofado",src/salas/DISK_0002/LE/LF_0041/RO/OC_0901.sc,ec2dbcb450452d3d56a6b08febda26fd179e6d348df2ed3424cf215964eef129
 41,OC_0902,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0902.sc,44e6aea36ed56b012d082d9d741bc7b45d1055a6ccd1cf1fb52793810ca2b063
 41,OC_0903,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0903.sc,a68ea385881498d781aad40ff9f446be8974ee8b5bd92eb35d89b142c2c72452
 41,SC_0065,parcial,game/puzzles/grog.hpp,"Desgaste por sala, trasvase y consumo en la aventura",src/salas/DISK_0002/LE/LF_0041/SC_0065.sc,8ee39959d403be14b62ab0846af6028818f649bfa47401b7e50e43192aa44704

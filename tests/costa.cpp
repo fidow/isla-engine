@@ -203,6 +203,66 @@ void dockPoster(){
     CHECK(scene->plunge.hasLetter);
     inspect("posterRescue",false);
 }
+void seasonStew(){
+    for(int first:{Kitchen::Meat,Kitchen::Fish}){
+        int second=first==Kitchen::Meat?Kitchen::Fish:Kitchen::Meat;
+        auto scene=debug::create(debug::destinations[debug::DockStart]);
+        CHECK(scene);
+        scene->location=Location::Kitchen;
+        scene->hero.pos={51,129};
+        scene->forest.petal=true;
+        scene->food.place[Kitchen::Meat]=scene->food.place[Kitchen::Fish]=Kitchen::Bag;
+        scene->food.outside=true;
+        scene->draw();
+        auto pot=[&]{
+            scene->click({169,94});
+            for(int tick=0;tick<120&&scene->pending;++tick)scene->step();
+            CHECK(!scene->pending);
+        };
+        auto add=[&](int item){
+            scene->click({166,165+9*item});
+            CHECK(scene->food.selected==item);
+            pot();
+        };
+        auto take=[&](int item){
+            CHECK(scene->food.contents()==item);
+            scene->key('p');
+            pot();
+            CHECK(scene->food.contents()<0&&scene->food.place[item]==Kitchen::Bag);
+            CHECK(scene->food.cooked[item]);
+            scene->skip();
+        };
+        auto reload=[&]{
+            auto saved=saveGame(*scene);
+            CHECK(saved.find(" SPICE")!=std::string::npos);
+            scene=loadGame(saved);
+            CHECK(scene&&scene->location==Location::Kitchen&&scene->food.spicy&&!scene->forest.petal);
+            CHECK(saveGame(*scene)==saved);
+        };
+        CHECK(!scene->food.spicy);
+        scene->click({267,165});
+        pot();
+        CHECK(scene->food.spicy&&!scene->forest.petal);
+        scene->skip();
+        reload();
+        add(first);
+        CHECK(scene->food.contents()==first);
+        add(second);
+        CHECK(!scene->talk.pages.empty());
+        CHECK(scene->talk.pages.current().text==U"No creo que necesite carne Y pescado.");
+        CHECK(scene->food.contents()==first&&scene->food.place[second]==Kitchen::Bag);
+        CHECK(!scene->estateState.seasoned&&!scene->estateState.fishSeasoned);
+        scene->skip();
+        take(first);
+        CHECK(scene->estateState.seasoned==(first==Kitchen::Meat));
+        CHECK(scene->estateState.fishSeasoned==(first==Kitchen::Fish));
+        reload();
+        add(second);
+        take(second);
+        reload();
+        CHECK(scene->estateState.seasoned&&scene->estateState.fishSeasoned);
+    }
+}
 int main(){
     {
         Purse purse;
@@ -217,6 +277,7 @@ int main(){
     }
     lookoutAfterTrials();
     dockPoster();
+    seasonStew();
     for(int tick:{0,45,165,580}){
         auto start=std::make_unique<Coast>();
         run(*start,tick);

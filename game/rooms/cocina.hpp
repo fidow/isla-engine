@@ -45,7 +45,10 @@ struct Kitchen {
     enum Place { Counter,Bag,Stew,Consumed };
     std::array<int,3> place{};
     bool cooked[3]{};
-    bool outside=false;
+    bool outside=false,spicy=false,gullSeen=false;
+    int arrival=0;
+    bool stuck=false;
+    mutable Hotspot pot{};
     int selected=-1,usingItem=-1;
     int jumps=0,air=0,time=0;
     Actor bird{galley::gull,{252,133},Left};
@@ -68,6 +71,13 @@ struct Kitchen {
             if(o.name.empty()||!o.contains(p))continue;
             if((o.id==324&&outside)||(o.id==378&&!outside))continue;
             int index=item(o.id);
+            if(o.id==901){
+                pot=o;
+                if(contents()==Meat)pot.name=U"carne estofada";
+                else if(contents()==Fish)pot.name=U"pescado estofado";
+                else if(spicy)pot.name=U"cocido picante";
+                return &pot;
+            }
             if(index<0||place[index]==Counter)return &o;
         }
         return nullptr;
@@ -143,10 +153,47 @@ struct Kitchen {
         if(place[Fish]!=Counter)leaving=1;
         else jumps=jumps==4?2:jumps+1;
     }
+    void enter(){
+        bubbleDelay=leaving=landed=air=arrival=0;
+        stuck=flap=false;
+        bird.path.clear();
+        bird.pos={252,133};
+        bird.facing=Left;
+        bird.pose=8;
+    }
+    void approach(const Actor& hero){
+        if(place[Fish]!=Counter)return;
+        if(!gullSeen&&hero.pos.x>170){
+            gullSeen=true;
+            arrival=1;
+            bird.pos={340,100};
+            bird.facing=Left;
+            bird.pose=0;
+            bird.tick=0;
+            // La trayectoria aérea no sigue las zonas transitables del muelle.
+            bird.path.clear();
+            bird.path.push_back({260,120});
+        }else if(arrival&&bird.path.empty()){
+            arrival=0;
+            bird.pos={252,133};
+            bird.pose=6;
+            landed=6;
+        }
+    }
     void tick(Actor& hero){
         ++time;
+        stuck=flap=false;
+        bool approaching=arrival!=0;
+        approach(hero);
+        if(approaching||arrival){
+            if(approaching&&arrival)bird.step(4,1);
+            return;
+        }
         bird.step();
-        flap=false;
+        if(outside&&place[Fish]!=Counter&&hero.path.empty()&&distance2(hero.pos,galley::approach902)<9){
+            hero.pos={294,131};
+            stuck=true;
+        }
         if(landed){
             if(!--landed)bird.pose=8;
             return;
@@ -168,11 +215,10 @@ struct Kitchen {
         if(place[Meat]==Counter)tile(331);
         if(place[Pan]==Counter)tile(333);
         tile(898+time/3%3);
-        if(outside&&(place[Fish]==Counter||air||leaving)){
-            if(place[Fish]==Counter)tile(378);
-            if(air&&air<5)tile(902);
+        if(outside&&place[Fish]==Counter)tile(378);
+        if(air&&air<5)tile(902);
+        if(gullSeen&&(place[Fish]==Counter||air||leaving))
             bird.render(screen,0,255,false);
-        }
     }
 };
 }
