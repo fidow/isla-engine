@@ -63,8 +63,13 @@ with sync_playwright() as pw:
     pan=200  # Kitchen::Pan, antes de los sufijos opcionales de la partida 23.
     assert state[:2]==['ISLA','23']
     state[pan]='1'
-    state[26]='1'
+    state[27]='1'  # Circo descubierto en el mapa.
     load(52,215,118)
+    # La primera orden de entrar se detiene en la curva y se cancela.
+    click(93,60)
+    page.wait_for_timeout(650)
+    stopped=save(52).split()
+    assert 200<int(stopped[3])<215,stopped
     def press(key,delay=240):
         page.keyboard.press(key)
         page.wait_for_timeout(delay)

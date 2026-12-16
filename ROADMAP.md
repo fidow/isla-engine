@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [camino del circo](game/rooms/isla.hpp) falta contrastar el efecto de la marca 16 de la zona 7 y el punto exacto de la parada con DOS.
+
 En el [circo](game/rooms/circo.hpp) queda comparar las dos animaciones de la cacerola con DOS y determinar si se ejecuta la variante de LS 210.
 
 En el [inventario de Stan](game/cinematics/zarpar.hpp) se distinguen los tres títulos y la entrega del folleto de navegación. Queda comparar las combinaciones con otros objetos en ambas partes de la aventura.

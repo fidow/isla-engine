@@ -159,6 +159,9 @@ inline std::string saveGame(const Coast& game){
         out<<" DOCK "<<game.dockCamera.entry;
     if(game.housePath.discovered&&!game.carla.met)out<<" @HOUSE";
     if(game.visitAtHouse.heard)out<<" @VISIT";
+    if(game.location==Location::Clearing&&
+       (game.hero.pos.x==228||game.screen.camera!=game.clearingCamera))
+        out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
     game.trail.write(out);
     out<<'\n';
     return out.str();
@@ -746,6 +749,16 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         game->visitAtHouse.heard=true;
         in>>std::ws;
     }
+    int savedPan=-1;
+    if(room==52&&version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),9,"@CLEARING")==0){
+        std::string tag;
+        int goal;
+        if(!(in>>tag>>savedPan>>goal)||tag!="@CLEARING")return {};
+        const int right=clearing::background.width-320;
+        if(savedPan<0||savedPan>right||(goal!=0&&goal!=right)||goal!=clearing::cameraTarget(pos.x,goal))return {};
+        game->clearingCamera=goal;
+        in>>std::ws;
+    }
     if(version>=23&&!in.eof()&&in.peek()=='@'){
         if(!game->shop.away||!game->trail.read(in,forest))return {};
         in>>std::ws;
@@ -815,7 +828,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==29)game->screen.camera=v.inside?176:0;
     if(room==37)game->screen.camera=160;
     if(room==28)game->screen.camera=pos.x<320?0:320;
-    if(room==52)game->screen.camera=pos.x>228?here.background.width-320:0;
+    if(room==52){
+        if(savedPan<0)game->clearingCamera=clearing::cameraTarget(pos.x,0);
+        game->screen.camera=savedPan<0?game->clearingCamera:savedPan;
+    }
     if(room==53&&cell.idol&&meeting.excuse<0)meeting.start();
     return game;
 }

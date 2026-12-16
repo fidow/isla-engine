@@ -138,6 +138,17 @@ inline void render(Screen& screen,const Actor& hero,Point cursor,bool circusDisc
 }
 
 namespace clearing {
+// LS 202 observa la entrada, no la permanencia en la zona. La siguiente
+// orden puede cruzarla sin que se vuelva a detener al protagonista.
+inline bool enterBend(int previousArea,Point foot){
+    return previousArea!=6&&foot.x>200&&nearest(scene.map,foot).area==6;
+}
+// LS 201 mantiene el destino anterior justo en la divisoria.
+inline int cameraTarget(int x,int previous){
+    if(x>228)return background.width-320;
+    if(x<228)return 0;
+    return previous;
+}
 class Flags {
     struct Pennant {
         int phase=0,wait=1;

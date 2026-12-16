@@ -787,3 +787,9 @@ La tabla `departure::leaflets` de `game/cinematics/zarpar.hpp` enlaza los identi
 ## La prueba del circo
 
 El diálogo de la carpa admite dar la cacerola a cualquiera de los hermanos o usarla directamente en el inventario. En `game/rooms/circo.hpp` la fase `Approval` espera al fin de la frase antes de pasar a `RemovePan`. Los textos están en `game/dialogues/circo.json`. Las pistas 26 y 30 de `assets/animations/0040.json` muestran las dos direcciones del gesto. Se presentan cinco imágenes por pista. La cadencia exacta de DOS queda pendiente de comparación.
+
+## Curva del camino del circo
+
+En la sala 52 el cambio de zona se evalúa tras cada paso, antes de ejecutar la orden pendiente. Entrar en la zona 6 con X mayor de 200 cancela la ruta y la orden. Una nueva orden desde esa zona permite continuar.
+
+Las partidas de versión 23 pueden incluir `@CLEARING posición destino` antes de los datos de seguimiento del tendero. Se guarda durante el movimiento de cámara y justo en X 228, donde son válidos ambos destinos. La posición debe estar entre 0 y 176 y el destino debe ser el extremo correspondiente a la posición del personaje. Al cargar partidas anteriores sin la marca se conserva la regla anterior, con la cámara a la izquierda en X 228.

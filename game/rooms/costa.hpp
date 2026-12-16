@@ -95,6 +95,7 @@ class Coast : public Mirador {
         hero.pos=nearest(room().map,start).point;
         hero.walk(room().map,end);
         screen.camera=std::clamp(hero.pos.x-160,0,room().background.width-320);
+        if(dest==Location::Clearing)clearingCamera=screen.camera;
         if(dest==Location::Alley)encounter.enter(hero);
         if(dest==Location::HighStreet){encounter.callTimer=0;highArch.enter(hero.pos.x,screen);}
         if(dest==Location::Deck&&stew.complete()&&!stew.seen){
@@ -1498,6 +1499,7 @@ public:
     int nameTicks=0;
     bool circusDiscovered=false;
     clearing::Flags flags;
+    int clearingCamera=0;
     shore::Pole pole;
     StreetPirates pirates;
     Dialogue ratPages;
@@ -2521,8 +2523,16 @@ public:
             if(!toll.paid&&distance2(hero.pos,island::approach869)<=4){enterBridge(false);return;}
         }else if(location==Location::HighStreet)hero.step(8,4);
         else if(location==Location::Dock&&areaId<=5)hero.step(6,2);
-        else if(location==Location::Clearing&&areaId>7)hero.step(8,4);
-        else hero.step();
+        else if(location==Location::Clearing){
+            if(areaId>7)hero.step(8,4);
+            else hero.step();
+            if(clearing::enterBend(areaId,hero.pos)){
+                hero.path.clear();
+                pending=nullptr;pendingAction=Verb::Walk;
+                actions.selected=Verb::Walk;
+                food.usingItem=-1;usingSpade=false;
+            }
+        }else hero.step();
         guard.step();fire.step();
         bool talking=talk.active();
         talk.step();
@@ -2535,9 +2545,9 @@ public:
         }
         if(location==Location::Clearing){
             flags.step();
-            int goal=hero.pos.x>228?clearing::background.width-320:0;
+            clearingCamera=clearing::cameraTarget(hero.pos.x,clearingCamera);
             if(hero.pos.x<228)circusDiscovered=true;
-            screen.camera+=std::clamp(goal-screen.camera,-6,6);
+            screen.camera+=std::clamp(clearingCamera-screen.camera,-6,6);
         }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::HighStreet||location==Location::Alley||location==Location::Treasure||location==Location::Master||location==Location::Dock||location==Location::Street||location==Location::Bar){
             int goal=location==Location::Bar?(hero.pos.x<320?0:320):std::clamp(hero.pos.x-160,0,room().background.width-320);
             if(location==Location::HighStreet)goal=highArch.camera(hero.pos.x);

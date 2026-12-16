@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.72 · Camino del circo
+
+Al cruzar hacia la carpa desde la derecha, Guybrush se detiene una vez en la curva y espera otra orden. Al volver hacia el mapa puede cruzar sin detenerse. La partida conserva el desplazamiento de la cámara si se guarda durante la parada.
+
+El índice registra cobertura parcial en 982 de 1.152 bloques con lógica (85,2 %). Quedan 170 por revisar.
+
 ## 0.61.71 · La cacerola en el circo
 
 Al darle un objeto equivocado a un hermano responde el elegido. Guybrush muestra la cacerola en la mano hasta que Alfredo termina de hablar. Después la retira y conserva el objeto hasta el final del número. Al regresar a la carpa se reinician las animaciones de los hermanos.

@@ -790,8 +790,8 @@ int main(){
     CHECK(game.location==Lookout);
     walk(300,72,false,500);
     walk(135,86,false,500);
-    walk(39,118,false,450);
-    CHECK(game.location==Clearing);
+    walk(8,118,false,450);
+    CHECK(game.location==Clearing&&game.hero.pos.x>200&&game.hero.pos.x<215);
     auto waitFor=[&](circus::Phase target){
         for(int i=0;i<8000;++i){
             if(game.location==Tent&&game.show.phase==target&&game.show.lines.empty())return;

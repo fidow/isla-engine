@@ -234,6 +234,8 @@ partial(41,'OC380',coast,'Examen del barril y uso con jarras, cacerola o jarrón
 partial(48,'LS204 LS205',island,'Tres tramos de subida y bajada de los postes, con sonidos del traje 35 al subir')
 partial(48,'LS206',island,'Descenso al pulsar según la orilla y continuación de la orden original')
 partial(48,'OC597 OC599 OC600 OC604 OC605',coast,'Salida, poste, cartel y cable')
+partial(52,'EN',coast,'Entrada desde la carpa o el mapa, cámara, observación del camino, velocidad y banderines')
+partial(52,'LS202',coast,'Detención y cancelación de la orden una sola vez al entrar en la zona 6 por encima de x 200')
 partial(52,'LS200',island,'Banderines')
 partial(52,'LS201 LS203 OC621 OC623',coast,'Cámara, velocidad, carpa y salida')
 partial(85,'EN LS201',island,'Mapa y nombres de destinos')

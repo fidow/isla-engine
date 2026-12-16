@@ -8,6 +8,12 @@ La fuente de evidencia es la copia de MONKEY del usuario. Estos scripts se usan 
 
 Cada fila representa una entrada de verbo. Un objeto puede compartir una misma respuesta entre varios verbos. La columna `bloque` refleja el estado del bloque completo. Una clave vacía puede corresponder a texto construido en C++, anidado o modificado. Una coincidencia tampoco garantiza la interacción. Para la bodega, `python tests/respuestas.py` verifica las siete claves nuevas y la prueba nativa de depuración acciona los objetos. [Detalle de la bodega](bodega.md).
 
+## El camino de la carpa
+
+En la sala 52, EN (0052–0061) inicia LS 202, 201 y 203 además de dos instancias de LS 200 para los banderines. LS 202 comprueba en 0005 la zona 6 y en 0011 la coordenada horizontal mayor de 200. Si se cumplen ambas condiciones detiene al actor y cancela la orden. El bucle 001E–0024 espera a que el actor salga, por lo que un segundo clic puede reanudar la marcha. El motor lo detecta comparando la zona antes y después de cada paso. LS 201 cambia el objetivo de la cámara cuando X supera 228 o baja de 228. La igualdad mantiene el destino anterior.
+
+Las pruebas de `tests/isla.cpp` cubren la parada, el guardado con cámara en tránsito, la continuación y el regreso. `tests/mapa.py` verifica la entrada desde el mapa y la continuación tras recargar en el navegador. Sigue pendiente interpretar la marca 16 de la zona 7 que establece EN en 004E.
+
 ## La cacerola en el circo
 
 `python research/circo.py --check` comprueba los diálogos de la sala 51, los dos puntos de partida de LS 204 y las pistas frontales del traje 40. Sin la opción de comprobación, el programa vuelve a importar los diálogos.
@@ -16,7 +22,7 @@ En LS 200 la rama de entrega distingue a los actores 3 y 4. La respuesta negativ
 
 ## Trazabilidad
 
-De los 1.649 bloques, 980 tienen cobertura parcial y 669 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 172 con lógica por revisar. Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
+De los 1.649 bloques, 982 tienen cobertura parcial y 667 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 170 con lógica por revisar. Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 

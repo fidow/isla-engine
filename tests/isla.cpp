@@ -636,8 +636,40 @@ int main(){
     walk(game,{135,86},Clearing);
     CHECK(!game.circusDiscovered&&game.screen.camera==176);
     checkSave(game);
+    {
+        auto route=loadGame(saveGame(game));
+        CHECK(route);
+        route->click({8,118});
+        for(int i=0;i<300&&!route->hero.path.empty();++i)route->step();
+        auto foot=route->hero.pos;
+        CHECK(foot.x>200&&foot.x<215&&nearest(clearing::scene.map,foot).area==6);
+        CHECK(route->circusDiscovered&&!route->pending&&route->screen.camera>0&&route->screen.camera<176);
+        auto record=saveGame(*route);
+        auto tag=record.find(" @CLEARING ");
+        CHECK(tag!=std::string::npos&&!loadGame(record.substr(0,tag)+" @CLEARING 177 0"));
+        CHECK(!loadGame(record.substr(0,tag)+" @CLEARING 30 176"));
+        auto resumed=loadGame(record);
+        CHECK(resumed&&resumed->hero.pos==foot&&saveGame(*resumed)==record);
+        for(int i=0;i<32;++i){
+            route->step();resumed->step();
+            CHECK(resumed->screen.camera==route->screen.camera&&resumed->hero.pos==foot);
+        }
+        CHECK(resumed->screen.camera==0);
+        walk(*resumed,{184,118},Clearing);
+        CHECK(resumed->hero.pos.x==184);
+        walk(*resumed,{310,94},Clearing);
+        CHECK(resumed->hero.pos.x>228&&resumed->screen.camera==176);
+        CHECK(clearing::cameraTarget(228,176)==176&&clearing::cameraTarget(228,0)==0);
+    }
     walk(game,{39,118},Clearing);
     CHECK(game.circusDiscovered&&game.screen.camera==0);
+    // El extremo x=215 aún pertenece a la zona 4. La primera petición de
+    // mirar la carpa se cancela al cruzar la curva, la siguiente se ejecuta.
+    CHECK(game.hero.pos.x==215);
+    game.key('l');
+    walk(game,{93,60},Clearing,130);
+    CHECK(game.talk.pages.empty()&&game.hero.pos.x>200&&game.hero.pos.x<215);
+    CHECK(game.actions.selected==Verb::Walk&&!game.pending);
     game.key('l');
     walk(game,{93,60},Clearing,130);
     CHECK(!game.talk.pages.empty());
