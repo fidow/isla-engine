@@ -286,6 +286,8 @@ Para las transiciones directas se exige exactamente una carga de sala y la instr
 
 `python research/temas.py --check` comprueba [la tabla de llamadas](temas.json) frente a las asignaciones de SC 1 entre 0485 y 04DF y a los scripts extraídos. Se usan las partituras AD. La rama de 0423 corresponde a otra configuración. El informe localiza instrucciones directas con número o variable conocida. La tabla incluye ramas condicionales y escenas que aún no se ejecutan en el motor.
 
+En [el muelle](muelle.md), SC 140 inicia el tema 117 y lo enlaza con el bucle 118. El control de temas comprueba las llamadas, la repetición de las partituras y su parada al salir de la sala 33. Se mantienen 73 llamadas directas identificadas y 20 temas.
+
 El título de la sala 97 usa la variable 82 (105), el debate de la 19 usa 77 (102) y la entrada del bosque usa 86 (109) salvo durante SC 64, aún pendiente. La variable 94 (115) aparece en la tienda de vudú y durante la preparación de la receta. El motor aproxima el punto de inicio al mareo y al salto hasta el despertar. No reproduce todavía todas las variantes de hardware. Las partituras son las de la copia aportada, con síntesis propia y temporización pendiente de calibración.
 
 ## Efectos del controlador AD

@@ -54,6 +54,12 @@ read(33,'EN','setState(439,0)','Var[195] < 3','Var[101] == 38','startScript(203,
 read(33,'LS_0201','VAR_RESULT == 308','RoomScroll(0,160)','VAR_RESULT < 160',
      'VAR_RESULT > 308','RoomScroll(712,848)','VAR_RESULT < 566','VAR_RESULT > 726',
      'RoomScroll(0,848)')
+read(83,'LS_0201','0415: printEgo','0428: startScript(140,[])','042B: WaitForMessage()')
+read(83,'LS_0203','044E: goto 0703','05A6: unless (Var[276] == 5) goto 0703',
+     '05B4: startScript(140,[],F)','05BB: printEgo','0703: unless (VAR_OVERRIDE)',
+     '070D: unless (Var[276] == 5)','isSoundRunning(Var[97])','071E: startSound(Var[97])')
+read(83,'SC_0140','startSound(Var[96])','isSoundRunning(Var[96])','goto 0003','startSound(Var[97])')
+read(33,'EX','stopScript(140)','stopSound(Var[96])','stopSound(Var[97])','Resource.unlockScript(140)')
 read(83,'LS_0203','Var[193] == 120','Var[193] == 121','Var[193] == 122','Var[193] == 123','pickupObject(940)')
 if '--comparar' in sys.argv:
     expected={}

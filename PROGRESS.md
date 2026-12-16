@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.37 · Música de la reunión y de la promesa
+
+El [tema del muelle](research/muelle.md) empieza con el diálogo tras salir del agua. La introducción 117 da paso al bucle 118. Si el ídolo completa las pruebas, saltar la promesa inicia directamente el bucle. La música continúa en la panorámica y se detiene al salir de la sala 33.
+
+La partida recuerda qué partitura está activa y la reproduce desde el principio al cargar. En la promesa, la entrada musical coincide con la primera frase en lugar de comenzar durante la aproximación. Se mantienen los 914 bloques con cobertura parcial.
+
 ## 0.61.36 · Regreso al muelle y embarque desde el arco
 
 Con las tres pruebas superadas, el barco comprado y los tres compañeros reclutados, el arco de la calle baja permite embarcar igual que la escalera del mirador y el acceso del mapa. Antes se descartaba la compra del barco al llegar desde la calle baja.

@@ -135,6 +135,8 @@ inline std::string saveGame(const Coast& game){
             if(f.active())out<<" FINALE "<<int(f.stage)<<' '<<f.used<<' '<<f.beer<<' '<<(f.stage==departure::Finale::Ready?f.tick:0);
         }
     }
+    if(game.location==Location::Dock&&game.plunge.theme.tick>=0)
+        out<<" PIER "<<(game.plunge.theme.tick<pier::PierMusic::loopAt?117:118);
     if(game.location==Location::Dock&&game.dockCamera.contains(game.hero.pos.x))
         out<<" DOCK "<<game.dockCamera.entry;
     out<<'\n';
@@ -621,6 +623,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         }else if(room==18)return {};
         if(!valid(*findRoom(int(game->landing.atlas.monkeyRoom)),m.tiny.pos))return {};
     }else if(onIsland&&room!=20&&room!=2)return {};
+    if(room==int(Location::Dock)&&!in.eof()&&in.peek()=='P'){
+        std::string tag;
+        int track;
+        if(!(in>>tag>>track)||tag!="PIER"||(track!=117&&track!=118)||!cell.idol)return {};
+        game->plunge.theme.tick=track==117?0:pier::PierMusic::loopAt;
+        in>>std::ws;
+    }
     if(room==int(Location::Dock)&&!in.eof()){
         std::string tag;
         if(!(in>>tag>>game->dockCamera.entry)||tag!="DOCK"||!game->dockCamera.contains(pos.x))return {};

@@ -112,7 +112,6 @@ finale='game/cinematics/desenlace.hpp'
 partial(78,'SC122 SC123 SC124 SC125 SC126 SC129 SC130 SC131 SC133 SC134 SC144 SC148',finale,'Viaje sobre el mapa, astillero, tiempo de reacción, reintento local, repetición y reencuentro')
 partial(59,'OC907 OC924',finale,'Recogida, examen y uso de la cerveza en el astillero')
 partial(89,'EN SC127 SC135 SC142 SC143',finale,'Conversación con Elaine, gestos, Stan y Herman, tarjetas de créditos')
-partial(83,'SC140',finale,'Secuencia musical de los temas 117 y 118')
 home='game/cinematics/raiz.hpp'
 partial(70,'LS205 LS207',home,'Regreso alternativo con Herman y llamada al alejarse')
 partial(70,'LS206 LS208 LS209 SC128',home,'Tripulación, saludo interrumpible de Bob, rótulo y llegada a Mêlée con el barco disponible')
@@ -155,7 +154,7 @@ partial(33,'LS201','game/cinematics/muelle.hpp','Límites de cámara de las dos 
 partial(33,'OC435 OC436 OC437',coast,'Salidas y puerta del bar')
 partial(33,'OC438',coast,'Cartel electoral según las noticias del secuestro, la prueba del ídolo y los relatos sobre LeChuck')
 partial(33,'LS202',coast,'Velocidad del protagonista según la zona del muelle')
-partial(33,'EX',coast,'Fin de la velocidad especial al salir del muelle')
+partial(33,'EX',coast,'Fin del acompañamiento musical de SC 140 y de la velocidad especial al salir del muelle')
 partial(28,'EN LS200 LS204 LS206 LS207 LS208 LS210',town,'Ambiente inicial y animaciones')
 partial(28,'LS201 OC328 OC334',coast,'Cámara y cortina')
 partial(28,'LS205 LS211 LS212 LS216',kitchen,'Ciclo del cocinero')
@@ -285,11 +284,13 @@ meeting='game/cinematics/gobernadora.hpp'
 partial(53,'LS212',meeting,'Persecución, cinco explicaciones y llegada de la gobernadora')
 partial(23,'SC116 LS200',meeting,'Retrato, parpadeos, tres rondas y regreso al vestíbulo')
 pier='game/cinematics/muelle.hpp'
+partial(83,'SC140',pier,'Introducción 117 y bucle 118 en el muelle y en el epílogo de desenlace.hpp')
 partial(53,'LS217',pier,'Intercepción al abrir la puerta, cuatro respuestas y traslado')
 partial(83,'LS202',pier,'Partida del barco y retorno posterior del vigía al mirador')
-partial(83,'LS203',pier,'Encuentro con el vigía en el muelle y entrega de la carta')
+partial(83,'LS203',pier,'Encuentro con el vigía, entrega de la carta y música del juramento al volver del agua')
 partial(83,'OC940',pier,'Lectura de la carta en costa.hpp')
-partial(83,'EN SC62 LS201 OC862 OC863',pier,'Caída, regreso, conversación según pruebas y salidas')
+partial(83,'EN SC62 OC862 OC863',pier,'Caída, regreso, conversación según pruebas y salidas')
+partial(83,'LS201',pier,'Reencuentro tras salir del agua y entrada musical durante el diálogo con la gobernadora')
 partial(42,'EN LS200 LS201 LS203 LS205 LS211 OC585 OC586 OC944 OC945 OC946 OC947 OC948 OC949 OC950',pier,'Cuerda, inspección, límite de aire, recogida del ídolo y ascenso')
 grog='game/puzzles/grog.hpp'
 partial(28,'OC373 OC374 OC375 OC376 OC377',coast,'Recogida e interacción con jarras tras completar las tres pruebas')

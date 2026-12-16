@@ -8,15 +8,16 @@ struct Page {
     std::u32string text;
     int duration;
     int pose=0;
+    int cue=0;
 };
 class Dialogue {
     std::deque<Page> queue;
 public:
     bool empty()const{return queue.empty();}
     const Page& current()const{return queue.front();}
-    void say(Voice voice,std::u32string text,int pose=0,int duration=0){
+    void say(Voice voice,std::u32string text,int pose=0,int duration=0,int cue=0){
         int ticks=30+2*int(text.size());
-        queue.push_back({voice,std::move(text),duration?duration:ticks,pose});
+        queue.push_back({voice,std::move(text),duration?duration:ticks,pose,cue});
     }
     void advance(){if(!empty())queue.pop_front();}
     void clear(){queue.clear();}

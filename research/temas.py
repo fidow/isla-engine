@@ -26,12 +26,20 @@ for room,block,offset,key,name in [
     (97,'SC_0119','0015',82,'voyageTitleMusic'),
     (19,'LS_0200','0009',77,'crewMusic'),
     (58,'EN','004E',86,'forestMusic'),
+    (83,'SC_0140','0000',96,'endingMusic'),
+    (83,'SC_0140','000E',97,'creditsMusic'),
+    (83,'LS_0203','071E',97,'creditsMusic'),
     (29,'LS_0200','0021',94,'mysteryMusic'),
     (14,'SC_0105','00E1',94,'mysteryMusic'),
     (14,'SC_0105','0234',94,'mysteryMusic')]:
     assert dict(sala=room,bloque=block,posicion=offset,accion='startSound',
                 variable=key,partitura=tracks[key]) in calls
     assert f"music('{tracks[key]:04d}','{name}')" in generator
+for key,offset,loop in [(96,'0002',False),(97,'0005',True)]:
+    assert dict(sala=33,bloque='EX',posicion=offset,accion='stopSound',
+                variable=key,partitura=tracks[key]) in calls
+    score=json.loads((root/f'assets/music/{tracks[key]:04d}.json').read_text('utf8'))
+    assert score['loop'] is loop
 for room,block in [(29,'EX'),(14,'OC_0184')]:
     assert any(c['sala']==room and c['bloque']==block and c['accion']=='stopSound'
                and c['variable']==94 for c in calls)

@@ -1631,13 +1631,56 @@ int main(){
         game.skip();CHECK(game.plunge.options().size()==4);game.key('4');
     }
     game.skip();
-    CHECK(game.plunge.phase==Fall::Pier);
+    CHECK(game.plunge.phase==Fall::Pier&&!game.music());
+    {
+        Fall reunion;
+        tavern::Memory progress;
+        reunion.surface(progress);
+        CHECK(reunion.phase==Fall::Reunion&&!reunion.theme.score());
+        Actions actions;
+        while(!reunion.pages.empty()&&!reunion.theme.score())reunion.click({120,70},false,actions);
+        CHECK(!reunion.pages.empty()&&reunion.pages.current().text==pier::lines.at("ohGovernor").front());
+        CHECK(reunion.theme.score()==&endingMusic);
+        reunion.skip();
+        CHECK(reunion.phase==Fall::Pier&&reunion.theme.score()==&endingMusic);
+        Fall oath;
+        oath.kidnapping(true);oath.skip();oath.choose(0);
+        CHECK(oath.phase==Fall::Oath&&!oath.theme.score());
+        for(int i=0;i<5000&&!oath.theme.score();++i)oath.step(progress);
+        CHECK(oath.theme.score()==&endingMusic&&!oath.pages.empty());
+        CHECK(oath.pages.current().text==pier::lines.at("risk").front());
+        oath.skip();
+        CHECK(oath.theme.score()==&creditsMusic&&oath.hasLetter);
+        Fall dry;
+        dry.kidnapping(false);dry.skip();dry.choose(1);dry.skip();
+        CHECK(dry.hasLetter&&!dry.theme.score());
+        game.plunge.theme=reunion.theme;
+    }
     walk(315,120);
     CHECK(game.location==Dock&&!game.plunge.active());
     CHECK(game.hero.pos.x==566&&game.screen.camera==552&&game.dockCamera.entry==566);
     save();
     {
         auto record=saveGame(game);
+        auto intro=loadGame(record);
+        CHECK(intro&&intro->music()==&endingMusic);
+        CHECK(record.find(" PIER 117 DOCK 566")!=std::string::npos);
+        for(int i=1;i<pier::PierMusic::loopAt;++i)intro->step();
+        CHECK(intro->music()==&endingMusic);
+        intro->step();
+        CHECK(intro->music()==&creditsMusic);
+        auto loop=loadGame(saveGame(*intro));
+        CHECK(loop&&loop->music()==&creditsMusic);
+        loop->click({310,131});
+        for(int i=0;i<240;++i)loop->step();
+        CHECK(loop->music()==&creditsMusic);
+        loop->click({310,96});
+        for(int i=0;i<240;++i)loop->step();
+        CHECK(loop->location==Street&&!loop->music()&&!loop->plunge.theme.score());
+        auto plain=record.substr(0,record.find(" PIER "));
+        CHECK(!loadGame(plain+" PIER 119\n"));
+        auto silent=loadGame(plain+" DOCK 566\n");
+        CHECK(silent&&!silent->music());
         auto flag=record.find(" DOCK 566");
         CHECK(flag!=std::string::npos);
         auto old=loadGame(record.substr(0,flag)+"\n");

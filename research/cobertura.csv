@@ -52,7 +52,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0141,parcial,game/dialogues/vigia.hpp,Variaciones del apellido,src/salas/DISK_0001/LE/LF_0010/SC_0141.sc,18f0718f09f895153ca1947d100e986f1587e0113d3c681fb3d9f250091682ab
 10,SC_0149,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0149.sc,842ba525040312821ee8343d137cad8b11b48b1ade99162378ab761683650679
 33,EN,parcial,game/rooms/costa.hpp,Activación del encuadre al volver de la sala 83 y velocidad del protagonista en el muelle,src/salas/DISK_0001/LE/LF_0033/RO/EN.sc,52c9f0f16eeb74a76425269dbd6438edf6209407315c8743c420d297bbad8df8
-33,EX,parcial,game/rooms/costa.hpp,Fin de la velocidad especial al salir del muelle,src/salas/DISK_0001/LE/LF_0033/RO/EX.sc,5ce44bd209307daee1334b9509877b052ead72e3d97bfb5442eb4127777821c0
+33,EX,parcial,game/rooms/costa.hpp,Fin del acompañamiento musical de SC 140 y de la velocidad especial al salir del muelle,src/salas/DISK_0001/LE/LF_0033/RO/EX.sc,5ce44bd209307daee1334b9509877b052ead72e3d97bfb5442eb4127777821c0
 33,LS_0200,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/RO/LS_0200.sc,1f6d3c5a4acb9bf2c8a8523380a7267bea5e745222a5356959502633916b3c4d
 33,LS_0201,parcial,game/cinematics/muelle.hpp,Límites de cámara de las dos salidas del primer plano y liberación al abandonar la franja de entrada,src/salas/DISK_0001/LE/LF_0033/RO/LS_0201.sc,1251393bed817151444032fc5dcb72b5740b544562ffa538a781d42da9538110
 33,LS_0202,parcial,game/rooms/costa.hpp,Velocidad del protagonista según la zona del muelle,src/salas/DISK_0001/LE/LF_0033/RO/LS_0202.sc,7be1d67f2d67239d7d06720449c99d4c87ac87b5a176df20b8f13a6ef378976a
@@ -381,9 +381,9 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 83,EN,parcial,game/cinematics/muelle.hpp,"Caída, regreso, conversación según pruebas y salidas",src/salas/DISK_0002/LE/LF_0083/RO/EN.sc,eb7b43c06efd93c61a2e991a753b97c8e8815726ad2e7debddbc341462c945f3
 83,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0083/RO/EX.sc,b71ca1e7a98e5948213a2d1dd61965e7cbed821897b91312bfad029e38ddc4ec
 83,LS_0200,parcial,game/cinematics/viaje.hpp,"Llegada de Stan y la tripulación, dos elecciones y entrega de folletos. Tiempos aproximados",src/salas/DISK_0002/LE/LF_0083/RO/LS_0200.sc,3ef3352f1119d314661ed9f4ba0d164fe9ac8603852b562bead8d3e51095bc9e
-83,LS_0201,parcial,game/cinematics/muelle.hpp,"Caída, regreso, conversación según pruebas y salidas",src/salas/DISK_0002/LE/LF_0083/RO/LS_0201.sc,c68589f72e86445490a29d7e59220485e7eb090bb1af96ee2a3a7adb8482f456
+83,LS_0201,parcial,game/cinematics/muelle.hpp,Reencuentro tras salir del agua y entrada musical durante el diálogo con la gobernadora,src/salas/DISK_0002/LE/LF_0083/RO/LS_0201.sc,c68589f72e86445490a29d7e59220485e7eb090bb1af96ee2a3a7adb8482f456
 83,LS_0202,parcial,game/cinematics/muelle.hpp,Partida del barco y retorno posterior del vigía al mirador,src/salas/DISK_0002/LE/LF_0083/RO/LS_0202.sc,5134bf2cb8bda438070e02db297d40905d893f076731232f427d2a435f10d721
-83,LS_0203,parcial,game/cinematics/muelle.hpp,Encuentro con el vigía en el muelle y entrega de la carta,src/salas/DISK_0002/LE/LF_0083/RO/LS_0203.sc,5161adde1f143d583d81ce226857080bb7daafe0309d3ed4a5944dbf6676e38f
+83,LS_0203,parcial,game/cinematics/muelle.hpp,"Encuentro con el vigía, entrega de la carta y música del juramento al volver del agua",src/salas/DISK_0002/LE/LF_0083/RO/LS_0203.sc,5161adde1f143d583d81ce226857080bb7daafe0309d3ed4a5944dbf6676e38f
 83,LS_0204,parcial,game/cinematics/boda.hpp,"Muelle de la cuarta parte, cuatro respuestas y desvío de la izquierda",src/salas/DISK_0002/LE/LF_0083/RO/LS_0204.sc,3352867cdac48e21536a8aa4cb7cc6b1a2acb877e2608eb796d0fb32e939fb27
 83,LS_0205,parcial,game/cinematics/boda.hpp,"Muelle de la cuarta parte, cuatro respuestas y desvío de la izquierda",src/salas/DISK_0002/LE/LF_0083/RO/LS_0205.sc,578f92da4e330c215b7a389906c2d3a9bd53f50414cfb89389ea249f3b1cd36f
 83,OC_0859,sin revisar,,,src/salas/DISK_0002/LE/LF_0083/RO/OC_0859.sc,56599eb21306f27bc7a4b258ee0ce77c2122fd516aa82e242e90cab001ed6c59
@@ -395,7 +395,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 83,OC_0940,parcial,game/cinematics/muelle.hpp,Lectura de la carta en costa.hpp,src/salas/DISK_0002/LE/LF_0083/RO/OC_0940.sc,c4e3530d7fc47241d4d2cc76f12f4eeebd0c5ac7ef1867f484d7712f0af8f0be
 83,OC_0966,sin revisar,,,src/salas/DISK_0002/LE/LF_0083/RO/OC_0966.sc,a55dc48e5808a6e4c250c7126023f065b4d23f0d85916604ed79626956fb919e
 83,SC_0062,parcial,game/cinematics/muelle.hpp,"Caída, regreso, conversación según pruebas y salidas",src/salas/DISK_0002/LE/LF_0083/SC_0062.sc,3dc58c8db8f3e421b6f6f723f95ba9d5f196afbabbfff5f0a569fdfb239d7f27
-83,SC_0140,parcial,game/cinematics/desenlace.hpp,Secuencia musical de los temas 117 y 118,src/salas/DISK_0002/LE/LF_0083/SC_0140.sc,0d64f5132b1116f6d4032612346faf00c772460e1e964c19fe9d112b1b611920
+83,SC_0140,parcial,game/cinematics/muelle.hpp,Introducción 117 y bucle 118 en el muelle y en el epílogo de desenlace.hpp,src/salas/DISK_0002/LE/LF_0083/SC_0140.sc,0d64f5132b1116f6d4032612346faf00c772460e1e964c19fe9d112b1b611920
 23,EN,sin revisar,,,src/salas/DISK_0003/LE/LF_0023/RO/EN.sc,b8dc1832c25a81955b29f3ea18ab74e3052520bd045c4cc3a14d924f5d838251
 23,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0023/RO/EX.sc,f33eaadb005cf2b401c7089c04e904d3b18d76cf70493cf58740f67dea62c7e8
 23,LS_0200,parcial,game/cinematics/gobernadora.hpp,"Retrato, parpadeos, tres rondas y regreso al vestíbulo",src/salas/DISK_0003/LE/LF_0023/RO/LS_0200.sc,31ab5116bbf913664d0688e184f9430f3aa391c88adff1cd6f8b27e9b8f471e6

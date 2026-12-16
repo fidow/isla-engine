@@ -31,3 +31,23 @@ La bajada normal del mirador 38 o del capítulo 96 usa la entrada 435 con destin
 [Coast](../game/rooms/costa.hpp) borra el estado anterior al cambiar de sala. Al terminar la salida del primer plano registra la coordenada de llegada en [DockCamera](../game/cinematics/muelle.hpp) y aplica el límite inmediatamente. La [partida](../game/partida.hpp) guarda `DOCK 308` o `DOCK 566` mientras el protagonista siga en la franja. Una partida anterior sin etiqueta usa el seguimiento normal. Se rechazan entradas incompatibles con la posición guardada.
 
 La cobertura de EN y LS 201 es parcial. El motor calcula el encuadre en cada paso y queda por comparar su cadencia con el original. Esta asociación no acredita los cambios de paleta, el reinicio del objeto 439 ni la precarga de LS 203.
+
+## Música del reencuentro y del juramento
+
+En SC 1 de la sala 10, la configuración AD asigna 117 y 118 a las variables 96 y 97 en 04DA y 04DF. La rama de la tarjeta 4 asigna 167 y 168 en 0478 y 047D. El motor usa las partituras AD. SC 140 está archivado en la sala 83 y se utiliza también en [el desenlace](desenlace.md). En 0000 inicia la variable 96, consulta en 0004 si sigue sonando y al terminar inicia la variable 97 en 000E. La [introducción 117](../assets/music/0117.json) dura 29.494 unidades a 448 por segundo. El [tema 118](../assets/music/0118.json) repite sus 23.034 unidades mediante la marca de bucle de la propia partitura.
+
+| Entrada en la sala 83 | Activación | Efecto del salto |
+| --- | --- | --- |
+| Variable 276 en 4, LS 201 | Tras salir del agua con pruebas pendientes, se muestra la frase `ohGovernor` en 0415 y se inicia SC 140 en 0428 antes de esperar el fin de esa frase. | El cierre en 078C–07C0 no fuerza ningún tema. Si se omite la escena antes de 0428, el reencuentro queda sin música. |
+| Variable 276 en 5, LS 203 | Tras completar las tres pruebas al salir del agua, se inicia SC 140 en 05B4 durante el avance a (160,121). En 05BB comienza `risk`. | El salto de 044E a 0703 comprueba en 0714 si el tema 118 está activo y lo inicia en 071E si falta. |
+| Variable 276 en 2, LS 203 | Al llegar desde tierra, 05A6 omite el juramento y la llamada musical. | En 070D se omite también la activación del bucle. |
+
+EX de la sala 83 solo cambia el efecto de transición. Al volver a la sala 33 continúa la música. EX de la sala 33 detiene SC 140 en 0000 y las dos partituras en 0002 y 0005, y libera los recursos en 0008–0010.
+
+[PierMusic](../game/cinematics/muelle.hpp) usa la señal 140 de la primera página de `ohGovernor` y `risk`. En la segunda escena el motor aproxima la entrada musical al inicio del texto. El guion la inicia durante el desplazamiento. Al saltar `Oath` desde el agua se pasa al bucle. [Coast](../game/rooms/costa.hpp) conserva el tema en la sala 33 y lo descarta al cambiar de destino. La [partida](../game/partida.hpp) guarda `PIER 117` para la introducción o `PIER 118` para el bucle. Al cargar se reinicia la partitura guardada desde su comienzo. No se conserva la posición exacta dentro del tema.
+
+## Transeúntes y precarga
+
+LS 200 de la sala 33 describe dos trayectos entre la puerta 437 y el arco 436. Recibe el actor en `Local[0]`. La existencia de esos trayectos por sí sola no determina cuándo se ejecutan. EN llama a LS 203 en algunas entradas, pero este bloque solo carga y reserva el traje 18 y los guiones 46–48 y 50–54.
+
+SC 47 elige un actor libre, llama a SC 46 y en 0035 ejecuta el guion local indicado por la variable 192. En los listados revisados, solo EN de las salas 34 y 35 asignan la variable, con valores 200 y 208 respectivamente. Las llamadas directas a SC 47 proceden de esas mismas dos salas. En la sala 33 no se ha localizado ni el inicio de SC 47 ni una llamada directa al LS 200 local. Por eso [el tránsito de las calles](transeuntes.md) no se extiende al muelle y LS 200 de la sala 33 sigue sin revisar en el índice de cobertura.

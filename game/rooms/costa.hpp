@@ -65,6 +65,7 @@ class Coast : public Mirador {
     }
     void arrive(Location dest,Point start,Point end){
         dockCamera.entry=0;
+        if(dest!=Location::Dock)plunge.theme={};
         if(dest!=location&&town.traffic.started())town.traffic.reset();
         if(dest==Location::Street){town.resetCall();town.ratHover=false;}
         food.selected=food.usingItem=-1;
@@ -1296,6 +1297,7 @@ class Coast : public Mirador {
     }
 public:
     const audio::Score* music()const{
+        if(plunge.active()||location==Location::Dock)return plunge.theme.score();
         if(location==Location::EarlyChurch||location==Location::Church)return &churchMusic;
         if(location==Location::Altar||location==Location::LastYard){
             auto& f=landing.atlas.wedding.finale;
@@ -2064,6 +2066,7 @@ public:
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
     }
     void step(){
+        if(plunge.active()||location==Location::Dock)plunge.theme.step();
         if(location==Location::HighStreet){
             highArch.attendant.step();
             if(reservation.active()){reservation.step();finishReservation();return;}

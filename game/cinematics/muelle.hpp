@@ -34,7 +34,21 @@ struct DockCamera {
         return entry==308?0:std::clamp(normal,552,688);
     }
 };
+// SC 140. Las partituras AD 117 y 118 se usan también durante el epílogo.
+struct PierMusic {
+    static constexpr int loopAt=(endingMusic.length*30+endingMusic.rate-1)/endingMusic.rate;
+    int tick=-1;
+    void step(){if(tick>=0&&tick<loopAt)++tick;}
+    const audio::Score* score()const{
+        if(tick<0)return nullptr;
+        return tick<loopAt?&endingMusic:&creditsMusic;
+    }
+};
 struct Fall {
+    PierMusic theme;
+    void checkMusic(){
+        if(theme.tick<0&&!pages.empty()&&pages.current().cue==140)theme.tick=0;
+    }
     enum class Phase {Idle, Door, Excuse, Reply, Threat, Throw, Farewell, Tied, Drowned,
                       Lift, Sword, Ladder, Climb, Reunion, Sailing, News, Ask, Oath, Pier, Exit};
     using enum Phase;
@@ -53,7 +67,12 @@ struct Fall {
     bool underwater()const{return phase>=Tied&&phase<=Climb;}
     bool inside()const{return phase>=Door&&phase<=Reply;}
     void say(const char* key,bool ego=false){
-        for(const auto& line:lines.at(key))pages.say(ego?Voice::Player:Voice::Other,line);
+        std::string_view id=key;
+        int cue=(id=="ohGovernor"||id=="risk")?140:0;
+        for(const auto& line:lines.at(key)){
+            pages.say(ego?Voice::Player:Voice::Other,line,0,0,cue);
+            cue=0;
+        }
     }
     void start(Town& town,bool sword){
         armed=sword;phase=Door;
@@ -106,6 +125,8 @@ struct Fall {
     }
     void skip(){
         if(phase==Excuse||phase==Ask||phase==Drowned)return;
+        // LS 203, 070D–071E. Solo la variante 5 salta directamente al bucle.
+        if(phase==Oath&&fromWater)theme.tick=PierMusic::loopAt;
         if(phase==Door)phase=Reply;
         else if(phase==Threat)phase=Throw;
         else if(phase==Throw)phase=Farewell;
@@ -146,7 +167,7 @@ struct Fall {
             if(p.x>=100&&p.y>=162)say("phone",true);
             return;
         }
-        if(!pages.empty()){pages.advance();return;}
+        if(!pages.empty()){pages.advance();checkMusic();return;}
         if(phase==Pier){
             if(p.y>143)return;
             if(p.x<16||p.x>=304){phase=Exit;exitX=p.x<16?308:566;player.path={{p.x<16?-25:345,121}};}
@@ -174,6 +195,7 @@ struct Fall {
     void step(tavern::Memory& memory){
         ++ticks;player.step(4,2);sheriff.step();lady.step();lookout.step();
         pages.step();
+        checkMusic();
         if(phase==Tied){
             ++air;
             if(air==8*60*30)say("air",true);
