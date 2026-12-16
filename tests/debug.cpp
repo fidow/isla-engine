@@ -1167,6 +1167,28 @@ int main(){
         if(!travel(211,77,70))return 209;
     }
     if(selector.hit({260,162})!=18)return 210;
+    // OC 995 de la cubierta. El cartel queda fuera del encuadre inicial.
+    for(bool secondary:{true,false}){
+        island=create(destinations[GhostStart]);
+        if(!island)return 41;
+        island->draw();
+        if(!travel(400-island->screen.camera,134,77))return 42;
+        island->draw();
+        const int x=464-island->screen.camera;
+        if(x<0||x>=320)return 43;
+        if(!secondary)island->actions.selected=isla::Verb::Look;
+        island->click({x,88},secondary);
+        auto& text=island->landing.text;
+        for(int tick=0;tick<200&&text.empty();++tick)island->step();
+        if(island->hero.facing!=isla::Right||!island->hero.path.empty())return 44;
+        for(auto page:{U"Pone: \"HERRAMIENTAS Y MAZMORRAS\"",U"\"PROHIBIDO EL PASO\""}){
+            if(text.empty()||text.current().voice!=isla::Voice::Player||text.current().text!=page)return 44;
+            island->draw();
+            island->click({5,5});
+        }
+        if(!text.empty()||island->landing.atlas.ghosts.squeaked)return 45;
+        if(!travel(369-island->screen.camera,124,73))return 46;
+    }
     for(int bird:{174,184,200,215}){
         island=create(destinations[GhostStart]);island->draw();
         if(!travel(258,124,73)||!travel(271,72,75))return 211;

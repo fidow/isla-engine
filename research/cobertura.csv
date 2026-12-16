@@ -864,7 +864,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 19,EN,parcial,game/rooms/costa.hpp,Vista desde cubierta y llegada ante la isla,src/salas/DISK_0005/LE/LF_0019/RO/EN.sc,3763da9aa5b2cabac499546212c0da79385155e729938412094d9778367960f6
 19,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0019/RO/EX.sc,d1de12295fa63d955ed53f564780a87bb4c0287139f98d2c11fa7174439c74ec
 19,LS_0200,parcial,game/cinematics/viaje.hpp,Discusión de la tripulación antes de entrar al camarote,src/salas/DISK_0005/LE/LF_0019/RO/LS_0200.sc,b03e7d32787fdc0e816ed5d24ddccfaa7887024bdfea39127eaf453ce3b71849
-19,LS_0204,sin revisar,,,src/salas/DISK_0005/LE/LF_0019/RO/LS_0204.sc,26867bf557990380362bf765ac7900ed1cbc4fc1ba36f5c8f487e6cc74a5f5a2
+19,LS_0204,parcial,game/puzzles/tripulacion.hpp,Temas y respuestas de la tripulación antes y después de avistar la isla,src/salas/DISK_0005/LE/LF_0019/RO/LS_0204.sc,26867bf557990380362bf765ac7900ed1cbc4fc1ba36f5c8f487e6cc74a5f5a2
 19,LS_0205,parcial,game/rooms/costa.hpp,Descanso de los tripulantes y puerta del camarote,src/salas/DISK_0005/LE/LF_0019/RO/LS_0205.sc,03dea1cb3feb0986c38e4453ec1bc9f54eb247fac9e182262f7b4f908bb1d28b
 19,LS_0206,parcial,game/rooms/costa.hpp,Vista desde cubierta y llegada ante la isla,src/salas/DISK_0005/LE/LF_0019/RO/LS_0206.sc,9ae1e08ee635492cf98c1bb782f7cce19688a79f40143eaca854c192fcdef40d
 19,LS_0250,sin revisar,,,src/salas/DISK_0005/LE/LF_0019/RO/LS_0250.sc,6e17d1fa49632ea6a0cd6b528075304dfc40f30d51b053fae7877278ce033ad6
@@ -876,7 +876,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 19,OC_0264,sin revisar,,,src/salas/DISK_0005/LE/LF_0019/RO/OC_0264.sc,15f551a184af3f63ea70318b91e9542ab79f8faabd2e3d544e824c005e32423a
 19,OC_0265,sin revisar,,,src/salas/DISK_0005/LE/LF_0019/RO/OC_0265.sc,59165b1e12acbebf9667a3c5b6ae34bd8ced17af8626b0b9167dc0cac04a02e9
 19,OC_0266,parcial,game/rooms/costa.hpp,Accesos a la escotilla y al mástil,src/salas/DISK_0005/LE/LF_0019/RO/OC_0266.sc,f2c38424564c629ae5f3ca076db47bc1249fbe1c14fd8cb37b2e6b5ba86c442e
-19,OC_0267,sin revisar,,,src/salas/DISK_0005/LE/LF_0019/RO/OC_0267.sc,0f54696dd68fceef420b00a3ba8e40a27edd01675805355ce8b786cd03fefded
+19,OC_0267,parcial,game/puzzles/tripulacion.hpp,Mirar y hablar con la tripulación amotinada,src/salas/DISK_0005/LE/LF_0019/RO/OC_0267.sc,0f54696dd68fceef420b00a3ba8e40a27edd01675805355ce8b786cd03fefded
 19,OC_0268,parcial,game/rooms/costa.hpp,Vista desde cubierta y llegada ante la isla,src/salas/DISK_0005/LE/LF_0019/RO/OC_0268.sc,6f9aee1738f95401cd44999ab1183a7d2f4da5d0aa2aa8ac1fb958e84d78731c
 19,SC_0104,sin revisar,,,src/salas/DISK_0005/LE/LF_0019/SC_0104.sc,e7bfc109959b158b2d2787ce0d318b441eb744b3dddf7096b5e922e8d73b4d56
 37,EN,parcial,game/rooms/meathook.hpp,"Recepción, diálogo inicial, tatuaje, nota y propuesta de capitán",src/salas/DISK_0005/LE/LF_0037/RO/EN.sc,d2911653af795262d9d0017eb0931a96321f89641caaea74eb71987d7313bef7
@@ -1392,7 +1392,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 77,OC_0816,sin revisar,,,src/salas/DISK_0007/LE/LF_0077/RO/OC_0816.sc,ea01fd405582ed4de798aea14779828b640894fb9e0033e1186b2cf55c0863c4
 77,OC_0817,sin revisar,,,src/salas/DISK_0007/LE/LF_0077/RO/OC_0817.sc,11a9a5dc2206ea6cde5137425e7bdcc3939641241599e414f509556bdf2f05be
 77,OC_0818,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/RO/OC_0818.sc,dbe43083dbe43b444de58239606bcc6f74ad5fa1a6dcdc7de012b3a8fea65fff
-77,OC_0995,sin revisar,,,src/salas/DISK_0007/LE/LF_0077/RO/OC_0995.sc,a1e0431153cd9c08deec4b7350c3b45e78b7087b6fbf93fc05275bc9c27dd26f
+77,OC_0995,parcial,game/cinematics/fantasmas.hpp,Lectura en dos páginas del cartel de la cubierta fantasma,src/salas/DISK_0007/LE/LF_0077/RO/OC_0995.sc,a1e0431153cd9c08deec4b7350c3b45e78b7087b6fbf93fc05275bc9c27dd26f
 77,SC_0069,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/SC_0069.sc,f3903f48fbe4a2948eab2fe78ee8836e08c9a0dd29fa4bfa91a890dc10d37cdd
 77,SC_0073,sin revisar,,,src/salas/DISK_0007/LE/LF_0077/SC_0073.sc,cd75a4f844c379d18ac1a95bb98b134288cdc1d66eb9c8843039bd79285d850c
 77,SC_0074,sin revisar,,,src/salas/DISK_0007/LE/LF_0077/SC_0074.sc,eba2d650c0b595e7cb939686b8bfcc6dc2d8e0fef6d7b60b380ed34f624bbc71

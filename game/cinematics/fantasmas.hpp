@@ -31,7 +31,7 @@ struct GhostVisit {
     }
     static const Hotspot* hit(Point p){
         for(auto& o:ghostDeck::scene.objects)
-            if((o.id==801||o.id==803||o.id==804||o.id==805||o.id==806||o.id==818)&&o.contains(p))return &o;
+            if((o.id==801||o.id==803||o.id==804||o.id==805||o.id==806||o.id==818||o.id==995)&&o.contains(p))return &o;
         return nullptr;
     }
     void click(Point p,bool secondary,Actor& h,Actions& actions,int& pending,Verb& order){
@@ -42,6 +42,15 @@ struct GhostVisit {
         h.walk(ghostDeck::scene.map,o?o->approach:p);
     }
     void finish(Actor& h,L& room,int id,Verb order,Dialogue& d){
+        if(id==995){
+            for(const auto& sign:ghostDeck::scene.objects)if(sign.id==id){
+                auto arrival=nearest(ghostDeck::scene.map,sign.approach);
+                if(arrival.area<0||h.pos!=arrival.point)return;
+                h.facing=Direction(sign.facing);
+                if(order==Verb::Look)VillageVisit::say(d,"ghostSign");
+                return;
+            }
+        }
         if(id==818&&(order==Verb::Walk||order==Verb::Use))leave(h,room,false);
         if(id==801&&(order==Verb::Open||order==Verb::Close))open=order==Verb::Open;
         if(id==805||id==806)VillageVisit::say(d,id==805?"ghostDog":"ghostDrunk",0,order==Verb::Look?0:1);

@@ -89,7 +89,7 @@ struct Supplies {
                 case 95:if(!holdRope)return &obj;break;
                 case 94:case 176:case 82:case 89:case 90:case 93:case 96:case 97:case 98:case 106:case 107:
                 case 109:case 110:case 111:case 112:case 165:case 184:case 250:
-                case 261:case 262:case 266:return &obj;
+                case 261:case 262:case 266:case 267:return &obj;
             }
         }
         return parent;

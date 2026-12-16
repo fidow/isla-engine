@@ -260,6 +260,95 @@
   "tied": [
     "Está amarrada."
   ],
+  "crewLook": [
+    "Vaya pandilla de cerdos perezosos."
+  ],
+  "crewWhat": [
+    "¿Qué?"
+  ],
+  "crewNothing": [
+    "Nada."
+  ],
+  "crewRope": [
+    "Sí, lo que daría por poder colgarlos."
+  ],
+  "crewUse": [
+    "No creo que haciendo eso mejorará la situación."
+  ],
+  "crewAlone": [
+    "Tengo el presentimiento de que no se abusa de ellos, si no de mí."
+  ],
+  "crewPush": [
+    "Creo que la violencia no resolvería nada^",
+    "^aunque le vendría bien a mi ego."
+  ],
+  "crewHey": [
+    "Oye, mira^"
+  ],
+  "crewHere": [
+    "^hemos llegado a Monkey Island™"
+  ],
+  "crewChair": [
+    "Avísanos cuando encuentres a la gobernadora^",
+    "^tenemos una silla de más que podrá usar."
+  ],
+  "crewNoHelp": [
+    "No creo que sean de mucha ayuda."
+  ],
+  "crewTrue": [
+    "Es verdad."
+  ],
+  "crewPardon": [
+    "¿Qué has dicho?"
+  ],
+  "crewGuys": [
+    "Muchachos ¿Qué pasa?"
+  ],
+  "crewHelp": [
+    "¿Hay algo que pueda hacer para que me ayudéis?"
+  ],
+  "crewWeather": [
+    "Tengo entendido que hace buen tiempo en Monkey Island™."
+  ],
+  "crewMap": [
+    "¡Oye! He encontrado un mapa de Monkey Island™."
+  ],
+  "crewMutiny": [
+    "¡Amotinados, os doy cinco minutos para que volváis a la cordura!"
+  ],
+  "crewBack": [
+    "Creo que voy a volver para cuidar del barco."
+  ],
+  "crewEnough": [
+    "Ya está bien, Guybrush."
+  ],
+  "crewTry": [
+    "Buena intentona, pero no ha funcionado."
+  ],
+  "crewBoot": [
+    "Bien, ¡voy a empezar a estampar mi bota en vuestros traseros!"
+  ],
+  "crewKeelhaul": [
+    "Perdón Guybrush^",
+    "^¿Significa algo para ti la palabra 'keelhaul'?"
+  ],
+  "crewThanks": [
+    "Ya entiendo, gracias."
+  ],
+  "crewDefinition": [
+    "Keelhaul /Kê(e)l-hol\n   1: Pasar por debajo de la quilla de un barco como\n       castigo o tortura."
+  ],
+  "crewSun": [
+    "Ejem, Perdona Guybrush^",
+    "^me estás tapando el sol."
+  ],
+  "crewSo": [
+    "¿Y qué?"
+  ],
+  "crewSoToo": [
+    "¡Eso!",
+    "¿Y qué?"
+  ],
   "recipe": [
     "¡DIRECCIONES A MONKEY ISLAND!",
     " ",

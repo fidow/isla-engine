@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.18 · Tripulación y cartel de la cubierta fantasma
+
+En la cubierta del barco puedes examinar a la [tripulación](research/motin.md) o hablar con ella. Los temas disponibles dependen de la conversación anterior, del papel del camarote y de si ya se ha avistado la isla. El guardado de exploración conserva las respuestas vistas. En la cubierta fantasma puedes leer las dos páginas del cartel con Mirar o el botón derecho.
+
+El editor permite ajustar ambas zonas de interacción. El inventario de guiones recoge 870 correspondencias parciales de 1649 bloques. Quedan 282 bloques con lógica por revisar, 466 sin instrucciones y 31 que solo terminan.
+
 ## 0.61.17 · Animación de cocina y vapor de la receta
 
 El [fuego y la olla](research/cocina-barco.md) mantienen un ciclo propio al caminar. El vapor de la receta usa cuatro paletas breves y recupera los colores de la cocina en el quinto paso. Para omitir los destellos, usa `--reduce-flashes` en la versión nativa o activa la preferencia de movimiento reducido antes de abrir la web.

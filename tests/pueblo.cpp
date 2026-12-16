@@ -1313,6 +1313,43 @@ int main(){
         restore();
         sold->click({14,130});settleAboard();CHECK(sold->location==Deck);
         restore();
+        auto addressCrew=[&](char verb){
+            CHECK(sold->location==Deck&&sold->talk.pages.empty()&&!sold->mutiny.choosing);
+            sold->draw();
+            if(verb)sold->key(verb);
+            sold->click({218-sold->screen.camera,118},!verb);
+            for(int i=0;i<200&&sold->talk.pages.empty()&&!sold->mutiny.choosing;++i)sold->step();
+            sold->draw();
+            CHECK(!sold->talk.pages.empty()||sold->mutiny.choosing);
+            CHECK(saveGame(*sold).empty());
+        };
+        auto crewLine=[&](const char* key,int actor=1){
+            auto& pages=sold->talk.pages;
+            for(const auto& line:departure::lines.at(key)){
+                CHECK(!pages.empty()&&pages.current().text==line);
+                CHECK(pages.current().voice==(actor==1?isla::Voice::Player:isla::Voice::Other));
+                if(actor!=1)CHECK(pages.current().pose==actor);
+                sold->draw();
+                sold->click({90,38});
+            }
+        };
+        auto crewMenu=[&](std::initializer_list<const char*> keys){
+            auto options=sold->mutiny.options(sold->supplies.paper);
+            CHECK(options.size()==keys.size());
+            size_t i=0;
+            for(auto key:keys)CHECK(options[i++]==departure::lines.at(key).front());
+        };
+        addressCrew('l');
+        crewLine("crewLook");crewLine("crewWhat",4);crewLine("crewNothing");
+        CHECK(!sold->mutiny.flags);
+        addressCrew(0); // El clic secundario de OC 267 selecciona Hablar.
+        crewMenu({"crewGuys","crewWeather","crewMutiny","crewBack"});
+        sold->key('1');
+        crewLine("crewGuys");crewLine("crewEnough",4);
+        const auto firstTopic=sold->mutiny.flags;
+        CHECK(firstTopic);
+        restore();
+        CHECK(sold->mutiny.flags==firstTopic);
         sold->click({105,60});settleAboard();CHECK(sold->location==Cabin);
         restore();
         auto aboardClick=[&](int x,int y,char key='w'){
@@ -1365,7 +1402,45 @@ int main(){
             CHECK(!path.empty());
             for(auto stop:path)CHECK(nearest(changed,stop).area!=10);
         }
-        through(14,130,Deck);through(109,60,Cabin);
+        through(14,130,Deck);
+        addressCrew('t');
+        crewMenu({"crewHelp","crewWeather","crewMap","crewMutiny","crewBack"});
+        sold->key('3');
+        crewLine("crewMap");crewLine("crewSo",8);crewLine("crewSoToo",4);
+        CHECK(sold->mutiny.flags!=firstTopic);
+        restore();
+        addressCrew(0);
+        crewMenu({"crewHelp","crewWeather","crewMutiny","crewBack"});
+        sold->key('4');
+        crewLine("crewBack");
+        addressCrew('t');
+        sold->key('1');
+        crewLine("crewHelp");crewLine("crewSun",8);
+        addressCrew('t');
+        sold->key('1');
+        crewLine("crewWeather");crewLine("crewTry",4);
+        restore();
+        const auto beforeMutiny=saveGame(*sold);
+        for(char reply:{'1','2'}){
+            sold=loadGame(beforeMutiny);
+            CHECK(sold);
+            addressCrew('t');
+            crewMenu({"crewMutiny","crewBack"});
+            sold->key('1');
+            crewLine("crewMutiny");crewLine("crewBoot");crewLine("crewKeelhaul",8);
+            CHECK(sold->mutiny.choosing&&sold->mutiny.options(true).size()==2);
+            CHECK(saveGame(*sold).empty());
+            sold->draw();
+            sold->key(reply);
+            crewLine("crewThanks");
+        }
+        addressCrew(0);
+        crewLine("crewNoHelp");crewLine("crewPardon",8);crewLine("crewNothing");
+        restore();
+        addressCrew('t');
+        crewLine("crewNoHelp");
+        CHECK(sold->talk.pages.empty());
+        through(109,60,Cabin);
         aboardClick(150,121,'l');CHECK(sold->hero.pos.x==156);
         departure::Supplies invalid;
         CHECK(!invalid.decode("000000010000",true)&&!invalid.decode("010000000000",false));
@@ -1436,6 +1511,13 @@ int main(){
         CHECK(sold->stew.complete()&&sold->stew.seen&&sold->screen.camera==192);
         aboardClick(340,36,'l');
         CHECK(!sold->crossing.busy()&&!sold->music());
+        addressCrew('t');
+        crewLine("crewHey");crewLine("crewHere");crewLine("crewChair",8);
+        restore();
+        addressCrew(0);
+        crewLine("crewNoHelp");
+        if(!sold->talk.pages.empty())crewLine("crewTrue",8);
+        CHECK(sold->talk.pages.empty()&&!sold->mutiny.choosing);
         std::cerr<<"Sopa: ocho ingredientes, pausa, despertar y avistamiento verificados\n";
         std::cerr<<"Barco: diez accesos, dos usos de llave y lectura de la receta verificados\n";
         std::cerr<<"Viaje: dos accesos, reparto, diario y regreso al camarote verificados\n";

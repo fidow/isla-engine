@@ -563,3 +563,11 @@ Desde la versión 0.61.17, la olla y el fuego se animan juntos aunque el persona
 **Al completar la receta, la escena cambia rápidamente de color durante cuatro pasos del motor.** En Windows puedes omitir esos destellos al iniciar el juego desde la carpeta del ejecutable con `.\isla.exe --reduce-flashes`. En Linux y macOS pasa el mismo argumento al ejecutable. En la web, activa la preferencia de movimiento reducido del sistema antes de abrir la página. Si la cambias con la partida abierta, guarda y recarga la página para que el juego vuelva a leerla.
 
 La opción conserva el vapor, los diálogos y el ritmo de la secuencia. Solo afecta a los cambios de paleta de la receta. Los [guiones de la cocina](../research/cocina-barco.md) detallan los colores, los tiempos y las comprobaciones.
+
+## Conversación en cubierta y cartel fantasma
+
+En la cubierta del barco, pulsa con el botón derecho sobre la tripulación para hablar. Elige una frase con el ratón, mediante un toque o pulsando su número. El tema del mapa requiere tener el papel del camarote. Al avistar la isla cambia la conversación. Los [temas y las respuestas](../research/motin.md) se editan en `game/dialogues/camarote.json`.
+
+La partida conserva los temas mediante un sufijo opcional de siete bits tras el inventario del barco. Los guardados anteriores se leen con los temas sin visitar. No se guarda mientras haya opciones o páginas en pantalla.
+
+En la cubierta del barco fantasma, camina hacia la derecha y examina el cartel junto a la puerta. La zona de la sala 77 empieza en (456,80). El personaje se acerca a (441,118) y muestra las dos páginas de `ghostSign` en `game/dialogues/playa.json`. En el editor de salas puedes ajustar la posición y el punto de llegada del objeto 995.

@@ -21,6 +21,7 @@
 #include "game/cinematics/muelle.hpp"
 #include "game/cinematics/viaje.hpp"
 #include "game/puzzles/sopa.hpp"
+#include "game/puzzles/tripulacion.hpp"
 #include "game/cinematics/playa.hpp"
 #include "game/cinematics/callejon.hpp"
 namespace lookout {
@@ -227,6 +228,20 @@ class Coast : public Mirador {
                 break;
             case 268:
                 if(verb==Look||verb==Walk)narrateShip(verb==Look?"bargain":"far");
+                break;
+            case 267:
+                if(verb==Talk){
+                    int reply=(mutiny.flags&departure::Mutiny::Arrival)?town.random(5):0;
+                    mutiny.talk(stew.seen,supplies.paper,talk.pages,reply);
+                }else if(verb==Look)mutiny.look(talk.pages);
+                else if(verb==Push||verb==Pull){
+                    narrateShip("crewPush");
+                    for(auto& text:departure::lines.at("crewWhat"))talk.pages.say(Voice::Other,text,4);
+                    narrateShip("crewNothing");
+                }else if(verb==Use){
+                    narrateShip(food.usingItem==95?"crewRope":food.usingItem>0?"crewUse":"crewAlone");
+                    food.usingItem=-1;
+                }
                 break;
             case 262:if(verb==Walk)visitShip(Location::Passage,departure::passage::approach109);break;
             case 109:if(verb==Walk)visitShip(Location::Deck,departure::deck::approach262);break;
@@ -492,7 +507,7 @@ class Coast : public Mirador {
         if(!secondary&&actions.selected==Verb::Use){
             int object=cargoId(row);
             switch(object){
-                case 88:case 105:case 251:case 182:case 108:case 409:case 391:case 904:
+                case 95:case 88:case 105:case 251:case 182:case 108:case 409:case 391:case 904:
                 case 497:case 800:case 859:case 860:case 861:case 449:case 175:
                     food.selected=object;return;
             }
@@ -1090,6 +1105,7 @@ class Coast : public Mirador {
         }
     }
     std::vector<Choice> choices()const{
+        if(mutiny.choosing)return layoutChoices(screen,talk.pages.empty()?mutiny.options(supplies.paper):std::vector<std::u32string>{});
         std::vector<std::u32string> labels;
         if(location==Location::Fortune&&voodoo.active())return layoutChoices(screen,voodoo.options());
         if(location==Location::Shipyard&&yard.busy())return layoutChoices(screen,yard.options());
@@ -1241,6 +1257,7 @@ public:
     bool onIsland()const{return islandLocation(location);}
     departure::Stew stew;
     departure::PassageScene crossing;
+    departure::Mutiny mutiny;
     struct CabinState {
         bool drawer=false,book=false,bookmark=false,pen=false,ink=false,chest=false,door=false;
         bool arrival=false;
@@ -1296,6 +1313,10 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
+        if(mutiny.choosing){
+            if(talk.pages.empty()&&code>='1'&&code<='9')mutiny.choose(code-'1',supplies.paper,talk.pages);
+            return;
+        }
         if(encounter.busy()){
             if(code>='1'&&code<='3')encounter.choose(code-'1');
             return;
@@ -1397,6 +1418,7 @@ public:
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){
+        if(mutiny.choosing){mutiny.cancel();talk.pages.clear();return;}
         if(encounter.busy()){encounter.skip(hero);return;}
         if(onIsland()){
             auto& home=landing.atlas.home;
@@ -1458,6 +1480,14 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
+        if(mutiny.choosing){
+            if(!talk.pages.empty()){talk.pages.advance();return;}
+            for(const auto& item:choices())if(item.contains(p.y)){
+                mutiny.choose(item.index,supplies.paper,talk.pages);
+                break;
+            }
+            return;
+        }
         if(encounter.busy()){
             if(secondary)encounter.skip(hero);
             else if(!encounter.text.empty())encounter.text.advance();
@@ -1735,6 +1765,7 @@ public:
         if(pending&&secondary){
             if(aboard()){
                 switch(pending->id){
+                    case 267:pendingAction=Verb::Talk;break;
                     case 83:pendingAction=supplies.open?Verb::Close:Verb::Open;break;
                     case 85:pendingAction=supplies.cupboard?Verb::Close:Verb::Open;break;
                     case 87:pendingAction=Verb::Take;break;
@@ -2275,6 +2306,12 @@ public:
         if(location==Location::House)house.speech(screen,hero,house.host,12);
         if(barTalk.active())barTalk.drawSpeech(screen,hero.pos);
         if(hasText){
+            if(location==Location::Deck&&!egoTalking){
+                const auto& page=talk.pages.current();
+                bool hammock=page.pose==8;
+                screen.speech(page.text,(hammock?155:199)-screen.camera,70,hammock?12:14);
+                return;
+            }
             bool lookout=location==Location::Lookout;
             auto who=egoTalking?hero.pos:lookout?guard.pos:replyAt;
             screen.speech(talk.pages.current().text,who.x-screen.camera,who.y-50,egoTalking?15:lookout?7:replyColor);

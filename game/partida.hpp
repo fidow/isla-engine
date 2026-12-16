@@ -5,7 +5,7 @@
 namespace lookout {
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
-    if(game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
+    if(game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
        ||game.voodoo.active()||(game.location==Location::House&&game.house.busy())
        ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
        ||game.location==Location::Ship||game.town.busy()||game.service.warning||game.food.air)return {};
@@ -24,6 +24,7 @@ inline std::string saveGame(const Coast& game){
     out<<' '<<town.shipSeen<<' '<<town.shopOpen<<' '<<town.checkedClock<<' '<<town.clockVisits<<' '<<town.seed;
     for(int exit:town.exits)out<<' '<<exit;
     out<<' '<<game.stew.encode()<<' '<<game.supplies.encode();
+    if(game.mutiny.flags)out<<':'<<std::bitset<7>(game.mutiny.flags);
     auto& cabin=game.cabin;
     out<<' '<<cabin.drawer<<' '<<cabin.book<<' '<<cabin.bookmark<<' '<<cabin.pen<<' '<<cabin.ink<<' '<<cabin.chest<<' '<<cabin.door;
     game.yard.write(out);
@@ -168,7 +169,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(version>=23&&!(in>>ingredients))return {};
     if(version>=22){
         std::string bits;
-        if(!(in>>bits)||!game->supplies.decode(bits,aboard))return {};
+        if(!(in>>bits))return {};
+        if(auto pos=bits.find(':');pos!=bits.npos){
+            auto topics=bits.substr(pos+1);
+            if(!aboard||topics.size()!=7||topics.find_first_not_of("01")!=topics.npos)return {};
+            game->mutiny.flags=unsigned(std::bitset<7>(topics).to_ulong());
+            if(!game->mutiny.flags)return {};
+            bits.resize(pos);
+        }
+        if(!game->supplies.decode(bits,aboard))return {};
     }else if(aboard&&room!=7&&room!=19)return {};
     auto& cabin=game->cabin;
     if(version>=21){
@@ -283,6 +292,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         game->service.open=open;
         if(room==41&&nearest(food.map(),pos).distance>2)return {};
     }
+    using Crew=departure::Mutiny;
+    auto topics=game->mutiny.flags;
+    if((topics&(Crew::allTopics|Crew::Exhausted))&&!(topics&Crew::Visited))return {};
+    if((topics&Crew::Exhausted)&&(topics&Crew::allTopics)!=Crew::allTopics)return {};
+    if((topics&Crew::Map)&&!game->supplies.paper)return {};
+    if((topics&Crew::Arrival)&&!(ingredients&512))return {};
     if(!game->stew.restore(ingredients,onIsland?Location::Deck:Location(room),game->supplies,cabin.ink,v.chicken,game->shop.mintBought))return {};
     if(aboard){
         if(!game->plunge.hasLetter||!game->yard.bought()||!cell.mugs.otisFree||!h.recruited||!c.recruited||
