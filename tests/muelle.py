@@ -1,11 +1,12 @@
 from pathlib import Path
-import io
+import json
 from PIL import Image
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
-    page=browser.new_page(viewport={'width':670,'height':590})
+    # Lienzo de 960 × 600, tres píxeles de navegador por píxel lógico.
+    page=browser.new_page(viewport={'width':1000,'height':750})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:8138/')
@@ -70,10 +71,29 @@ with sync_playwright() as pw:
     click(315,120)
     page.wait_for_timeout(2300)
     result=save(33).split()
-    assert result[-14]=='2' and result[-93]=='1',result
+    assert result[3]=='566' and result[-2:]==['DOCK','566'],result
+    previous=result[:-2]
+    assert previous[-14]=='2' and previous[-93]=='1',result
+    # Franja única del paisaje del muelle. Evita la puerta, el personaje
+    # y los avisos de guardado y distingue el encuadre fijo del centrado.
+    palette=[bytes.fromhex(c) for c in json.loads((root/'assets/palettes/0033.json').read_bytes())]
+    with Image.open(root/'assets/backgrounds/0033.png') as bg:
+        strip=bg.crop((552,52,872,72))
+        reference=b''.join(palette[i] for i in strip.getdata())
+    def check_camera(name):
+        snap('pier-'+name)
+        assert frame(name).crop((0,52,320,72)).tobytes()==reference,(name,errors)
+    check_camera('derecha')
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')
     page.wait_for_timeout(700)
     assert save(33).split()==result and not errors
+    check_camera('derecha-carga')
+    click(98,132)  # Avanzar dentro del intervalo sin cruzar x=726.
+    page.wait_for_timeout(1700)
+    moved=save(33).split()
+    assert moved[3]=='650' and moved[-2:]==['DOCK','566'],moved
+    check_camera('derecha-paseo')
+    assert not errors,errors
     browser.close()

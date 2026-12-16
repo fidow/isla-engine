@@ -64,6 +64,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        dockCamera.entry=0;
         if(dest!=location&&town.traffic.started())town.traffic.reset();
         if(dest==Location::Street){town.resetCall();town.ratHover=false;}
         food.selected=food.usingItem=-1;
@@ -591,7 +592,7 @@ class Coast : public Mirador {
         actions.selected=Verb::Walk;
     }
     bool interceptDock(bool east){
-        auto dest=departure::destination(barTalk.memory.allTrials(),plunge.hasLetter,!east&&yard.bought(),
+        auto dest=departure::destination(barTalk.memory.allTrials(),plunge.hasLetter,yard.bought(),
                                          prison.mugs.otisFree,carla.recruited,house.recruited);
         if(dest==departure::Destination::Town)return false;
         pending=nullptr;hero.path.clear();actions.selected=Verb::Walk;
@@ -1355,6 +1356,7 @@ public:
     estate::Theft theft;
     governor::Meeting meeting;
     pier::Fall plunge;
+    pier::DockCamera dockCamera;
     departure::Voyage voyage;
     bool crewThemeStarted=false;
     departure::Supplies supplies;
@@ -2194,6 +2196,8 @@ public:
             if(!plunge.active()){
                 Point landing{plunge.exitX,132};
                 arrive(Location::Dock,landing,landing);
+                dockCamera.entry=landing.x;
+                screen.camera=dockCamera.target(hero.pos.x,screen.camera);
             }
             return;
         }
@@ -2364,6 +2368,7 @@ public:
         }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::HighStreet||location==Location::Alley||location==Location::Treasure||location==Location::Master||location==Location::Dock||location==Location::Street||location==Location::Bar){
             int goal=location==Location::Bar?(hero.pos.x<320?0:320):std::clamp(hero.pos.x-160,0,room().background.width-320);
             if(location==Location::HighStreet)goal=highArch.camera(hero.pos.x);
+            if(location==Location::Dock)goal=dockCamera.target(hero.pos.x,goal);
             screen.camera+=std::clamp(goal-screen.camera,-6,6);
         }
     }

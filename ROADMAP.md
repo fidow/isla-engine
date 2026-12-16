@@ -4,6 +4,8 @@ Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en
 
 En la mansión, los dos robos comparten los [efectos del despacho](research/despacho.md) y el movimiento de cámara. El segundo robo conserva la salida por la ventana al saltar la búsqueda. Falta comparar la duración de las intervenciones y las animaciones con la edición original y revisar las llamadas restantes de la sala 53.
 
+El [muelle](research/muelle.md) conserva el encuadre al volver del primer plano y permite embarcar desde la calle baja, el mapa y el mirador. Queda integrar los transeúntes de LS 200 y revisar los cambios del objeto 439 al entrar.
+
 El cuadro y el sol admiten [interacción a distancia](research/distancia.md). Se identificaron los once objetos con la clase 8 inicial y se recuperó la franja de suelo de la cortina. Los [pasos del laberinto](research/laberinto.md#pasos-entre-mitades) responden al cursor. Se contrastaron el reloj, los cables y el reenvío de órdenes de la fachada. Falta comparar la orientación y los tiempos de las animaciones en el poste, los cambios dinámicos de clase y las demás combinaciones de Usar en SC 2.
 
 La [bodega](research/bodega.md) permite recoger la cuerda y examinarla antes y después de guardarla. Falta la rama Usar de OC 95. Ya reproduce las dos animaciones de LS 200 y responde al abrir y mirar los barriles vacíos y los baúles oxidados. Falta contrastar los tiempos y la selección de efectos, la reacción de entrada y el reenvío del verbo Usar del vino. Revisar las respuestas pendientes con [el índice de verbos](research/respuestas.csv), comprobando por separado el acceso al objeto y la ejecución de cada acción.

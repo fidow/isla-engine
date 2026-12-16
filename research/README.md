@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 912 tienen cobertura parcial y 737 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 240 con lógica por revisar.
+De los 1.649 bloques, 914 tienen cobertura parcial y 735 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 238 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -206,7 +206,8 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 - OC_0633 de la sala 53 deriva la apertura a LS_0217 si el protagonista lleva el ídolo 884. Tras la elección se retira 884, Var 276 pasa a 1 y se entra en la sala 83 por el objeto 862.
 - EN de la sala 83 inicia SC_0062. Su salida sitúa al protagonista en (150, 130) de la sala 42. Allí se carga el traje 38, se bloquea la zona 0 y se activa el temporizador LS_0205. Las cinco esperas suman 36.000 unidades.
 - El ídolo bajo el agua es 586. Al cogerlo, OC_0586 llama a LS_0203, que para el temporizador, libera la zona y devuelve el objeto al inventario. LS_0200 llama a SC_0068 con el índice 2 y vuelve al muelle. Var 276 elige entre LS_0201 y LS_0203 de la sala 83 según Var 195.
-- Si se completan las tres pruebas en tierra, los objetos 494 de la sala 38, 872 de la 85 y 458 de la 35 comprueban Bit 449. Sin barco visto ni tripulación completa llevan a la sala 83 con Var 276 igual a 2. LS_0202 marca el barco visto, reduce escala y posición. LS_0203 distingue la llegada submarina con Var 276 igual a 5 y termina con la entrega de 940 y Bit 304. OC_0940 contiene el texto de la nota. El motor usa un único indicador de entrega puesto que durante el encuentro no admite guardado. La rama de tripulación completa con Var 276 igual a 3 queda pendiente.
+- Si se completan las tres pruebas en tierra, los objetos 494 de la sala 38, 872 de la 85 y 458 de la 35 comprueban Bit 449. Sin barco visto ni tripulación completa llevan a la sala 83 con Var 276 igual a 2. LS_0202 marca el barco visto, reduce escala y posición. LS_0203 distingue la llegada submarina con Var 276 igual a 5 y termina con la entrega de 940 y Bit 304. OC_0940 contiene el texto de la nota. El motor usa un único indicador de entrega puesto que durante el encuentro no admite guardado. La rama con Var 276 igual a 3 inicia LS_0200 de la sala 83 para el embarque.
+- [El regreso al muelle](muelle.md) distingue las salidas 862 y 863 de la sala 83 de las entradas directas en la sala 33. El control de `research/muelle.py` también verifica los límites de cámara de LS 201.
 
 ### Tripulación y escondrijo
 

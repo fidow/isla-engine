@@ -72,7 +72,8 @@ with sync_playwright() as pw:
         click(4,110)
         page.wait_for_timeout(2400)
         result=save(33).split()
-        assert result[-104]=='1' and result[3]=='308',result
+        assert result[-2:]==['DOCK','308'] and result[3]=='308',result
+        assert result[:-2][-104]=='1',result
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')

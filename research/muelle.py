@@ -43,14 +43,24 @@ read(42,'LS_0203','stopScript(205)','setBoxFlags(0,0)','stopScript(201)','pickup
 read(42,'LS_0200','isScriptRunning(201)','startScript(68,[2])','Var[195] < 3',
      'Var[276] = 4','Var[276] = 5','putActorInRoom(VAR_EGO,83)','putActor(VAR_EGO,300,121)')
 read(10,'SC_0068','Var[195] += 1','Bit[83 + Local[0]] = 1','Var[197 + Local[0]] = 2')
-read(83,'OC_0862','putActorInRoom(VAR_EGO,33)','putActor(VAR_EGO,308,132)')
-read(83,'OC_0863','putActorInRoom(VAR_EGO,33)','putActor(VAR_EGO,566,132)')
+read(10,'SC_0001','VAR_EXIT_SCRIPT = 7;')
+read(10,'SC_0007','Var[101] = VAR_ROOM;')
+for door,x in ((862,308),(863,566)):
+    read(83,f'OC_{door:04}','!Bit[453]','putActorInRoom(VAR_EGO,33)',
+         f'putActor(VAR_EGO,{x},132)','actorFollowCamera(VAR_EGO)')
+read(33,'EN','setState(439,0)','Var[195] < 3','Var[101] == 38','startScript(203,[])',
+     'Var[101] == 96','startScript(203,[])','Var[101] == 83','startScript(203,[])',
+     'Var[101] == 83','startScript(201,[])','startScript(202,[],F)')
+read(33,'LS_0201','VAR_RESULT == 308','RoomScroll(0,160)','VAR_RESULT < 160',
+     'VAR_RESULT > 308','RoomScroll(712,848)','VAR_RESULT < 566','VAR_RESULT > 726',
+     'RoomScroll(0,848)')
 read(83,'LS_0203','Var[193] == 120','Var[193] == 121','Var[193] == 122','Var[193] == 123','pickupObject(940)')
 if '--comparar' in sys.argv:
     expected={}
     def match(block,keys):
         for key,pages in zip(keys.split(),texts[block],strict=True):
             if key!='_':expected[key]=pages
+    match('033:OC#0438','posterRescue posterLove posterChuck posterPirate posterElection _')
     match('083:ON#0940','letter')
     match('083:OC#0940','address warning signature _')
     match('053:LS#0217','where safe friends blocking leave depth happy dip surrender oops')
@@ -74,4 +84,4 @@ else:
     with out.open('x',encoding='utf8') as file:
         json.dump(data,file,ensure_ascii=False,indent=2)
         file.write('\n')
-print('Salas 53, 83, 42 y 83. Temporizador de',sum(delays),'unidades.')
+print('Salas 53, 83, 42, 83 y 33. Temporizador de',sum(delays),'unidades.')

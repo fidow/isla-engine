@@ -56,7 +56,8 @@ with sync_playwright() as pw:
     click(211,90)
     page.wait_for_timeout(2600)
     snap('kitchen')
-    assert save(41).split()[-6]=='1'
+    kitchen=save(41).split()
+    assert kitchen[-1]=='GULL' and kitchen[:-1][-6]=='1',kitchen
     load(28,68,125)
     click(50,85)
     page.wait_for_timeout(4300)

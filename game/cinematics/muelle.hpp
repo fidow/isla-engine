@@ -22,6 +22,18 @@ inline std::u32string nickname(Town& town){
     }
     return name;
 }
+// Sala 33, LS 201. Solo se limita el encuadre al volver de la sala 83.
+struct DockCamera {
+    int entry=0;
+    bool contains(int x)const{
+        return (entry==308&&x>=160&&x<=308)||(entry==566&&x>=566&&x<=726);
+    }
+    int target(int x,int normal){
+        if(!contains(x)){entry=0;return normal;}
+        // RoomScroll expresa el centro, Screen guarda el borde izquierdo.
+        return entry==308?0:std::clamp(normal,552,688);
+    }
+};
 struct Fall {
     enum class Phase {Idle, Door, Excuse, Reply, Threat, Throw, Farewell, Tied, Drowned,
                       Lift, Sword, Ladder, Climb, Reunion, Sailing, News, Ask, Oath, Pier, Exit};

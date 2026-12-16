@@ -135,6 +135,8 @@ inline std::string saveGame(const Coast& game){
             if(f.active())out<<" FINALE "<<int(f.stage)<<' '<<f.used<<' '<<f.beer<<' '<<(f.stage==departure::Finale::Ready?f.tick:0);
         }
     }
+    if(game.location==Location::Dock&&game.dockCamera.contains(game.hero.pos.x))
+        out<<" DOCK "<<game.dockCamera.entry;
     out<<'\n';
     return out.str();
 }
@@ -619,6 +621,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         }else if(room==18)return {};
         if(!valid(*findRoom(int(game->landing.atlas.monkeyRoom)),m.tiny.pos))return {};
     }else if(onIsland&&room!=20&&room!=2)return {};
+    if(room==int(Location::Dock)&&!in.eof()){
+        std::string tag;
+        if(!(in>>tag>>game->dockCamera.entry)||tag!="DOCK"||!game->dockCamera.contains(pos.x))return {};
+        in>>std::ws;
+    }
     if(!in.eof())return {};
     if(weddingRoom(Location(room))){
         auto& atlas=game->landing.atlas;
@@ -676,6 +683,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==70&&game->landing.atlas.home.learned)game->landing.atlas.home.resumeCrew(game->hero);
     if(room==85)game->road.enter(pos,game->training.trained);
     game->screen.camera=std::clamp(pos.x-160,0,here.background.width-320);
+    if(room==int(Location::Dock))game->screen.camera=game->dockCamera.target(pos.x,game->screen.camera);
     if(upperStreet)game->highArch.enter(pos.x,game->screen);
     if(room==19)game->screen.camera=game->stew.seen&&pos.x>=320?192:std::min(game->stew.cameraLimit(),game->screen.camera);
     if(room==29)game->screen.camera=v.inside?176:0;

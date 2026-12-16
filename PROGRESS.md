@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.61.36 · Regreso al muelle y embarque desde el arco
+
+Con las tres pruebas superadas, el barco comprado y los tres compañeros reclutados, el arco de la calle baja permite embarcar igual que la escalera del mirador y el acceso del mapa. Antes se descartaba la compra del barco al llegar desde la calle baja.
+
+Al salir del [primer plano del muelle](research/muelle.md) por cualquiera de los extremos, la cámara conserva el encuadre hasta salir de la franja de entrada. El guardado recuerda el lado y acepta partidas anteriores sin esa información.
+
+El índice registra 914 de 1152 bloques con lógica parcialmente implementados. Quedan 238 por revisar, entre ellos el tránsito ambiental del muelle. Falta comparar la cadencia del desplazamiento con el original.
+
 ## 0.61.35 · Salida por la ventana
 
 Al terminar la búsqueda del ídolo, incluso si se pulsa Esc, se ve y se oye [la rotura de la ventana](research/despacho.md). El jugador puede omitir el resto de la caída con otro Esc. El protagonista conserva el ídolo, pierde la lima y pronuncia sus tres frases antes de que aparezca el sheriff.

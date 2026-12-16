@@ -1634,7 +1634,34 @@ int main(){
     CHECK(game.plunge.phase==Fall::Pier);
     walk(315,120);
     CHECK(game.location==Dock&&!game.plunge.active());
+    CHECK(game.hero.pos.x==566&&game.screen.camera==552&&game.dockCamera.entry==566);
     save();
+    {
+        auto record=saveGame(game);
+        auto flag=record.find(" DOCK 566");
+        CHECK(flag!=std::string::npos);
+        auto old=loadGame(record.substr(0,flag)+"\n");
+        CHECK(old&&!old->dockCamera.entry&&old->screen.camera==406);
+        CHECK(!loadGame(record.substr(0,flag)+" DOCK 308\n"));
+        CHECK(!loadGame(record.substr(0,flag)+" DOCK 0\n"));
+        CHECK(!loadGame(record+" DOCK 566\n"));
+        auto east=loadGame(record);
+        CHECK(east);
+        east->click({230,130});
+        for(int i=0;i<200;++i)east->step();
+        CHECK(east->hero.pos.x>726&&!east->dockCamera.entry);
+        CHECK(east->screen.camera==east->hero.pos.x-160);
+        CHECK(saveGame(*east).find(" DOCK ")==std::string::npos);
+        pier::DockCamera camera{566};
+        CHECK(camera.target(726,566)==566);
+        CHECK(camera.target(565,405)==405&&!camera.entry);
+        CHECK(camera.target(566,406)==406);
+        camera.entry=308;
+        CHECK(camera.target(160,0)==0&&camera.entry==308);
+        CHECK(camera.target(309,149)==149&&!camera.entry);
+        camera.entry=308;
+        CHECK(camera.target(159,0)==0&&!camera.entry);
+    }
     // Final alternativo con la última prueba lejos de la mansión.
     game.barTalk.memory.acquire(tavern::Trial::Sword);
     game.carla.met=true;game.carla.attempts=1;
@@ -1666,6 +1693,7 @@ int main(){
     CHECK(game.plunge.phase==Fall::Pier&&game.plunge.hasLetter);
     walk(4,110);
     CHECK(game.location==Dock&&game.hero.pos.x==308);
+    CHECK(game.screen.camera==0&&game.dockCamera.entry==308);
     save();
     auto withLetter=loadGame(saveGame(game));
     CHECK(withLetter&&withLetter->plunge.hasLetter);
@@ -1792,6 +1820,16 @@ int main(){
         sold->house.met=sold->house.named=sold->house.tattoo=sold->house.seen=sold->house.recruited=true;
         sold->location=Lookout;sold->hero.pos={244,106};sold->screen.camera=0;
         auto lookoutSave=saveGame(*sold);
+        auto arch=loadGame(lookoutSave);
+        CHECK(arch);
+        arch->location=Street;
+        arch->hero.pos={413,131};
+        arch->screen.camera=160;
+        arch->click({277,90});
+        for(int i=0;i<200&&!arch->voyage.active();++i)arch->step();
+        CHECK(arch->voyage.active()&&saveGame(*arch).empty());
+        arch->skip();
+        CHECK(arch->voyage.options().size()==4);
         auto stairs=loadGame(lookoutSave);
         CHECK(stairs);
         stairs->click({242,125});

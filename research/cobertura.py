@@ -150,6 +150,8 @@ partial(96,'LS200',coast,'Tema 104, espera por duración o salto de portada y en
 partial(38,'OC497','game/objects/doblones.hpp','Saldo, siete marcas, nombre y descripción de los doblones')
 partial(38,'OC498',coast,'Mirar al vigía y hablar con él por defecto cuando está presente')
 partial(38,'SC117','game/cinematics/barco.hpp','Primera salida del bar')
+partial(33,'EN',coast,'Activación del encuadre al volver de la sala 83 y velocidad del protagonista en el muelle')
+partial(33,'LS201','game/cinematics/muelle.hpp','Límites de cámara de las dos salidas del primer plano y liberación al abandonar la franja de entrada')
 partial(33,'OC435 OC436 OC437',coast,'Salidas y puerta del bar')
 partial(33,'OC438',coast,'Cartel electoral según las noticias del secuestro, la prueba del ídolo y los relatos sobre LeChuck')
 partial(33,'LS202',coast,'Velocidad del protagonista según la zona del muelle')

@@ -51,10 +51,10 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0115,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0115.sc,b998fe09575884747371aabfdca6e5b8e3bc7ab048e50c4debc7c46748f7c80c
 10,SC_0141,parcial,game/dialogues/vigia.hpp,Variaciones del apellido,src/salas/DISK_0001/LE/LF_0010/SC_0141.sc,18f0718f09f895153ca1947d100e986f1587e0113d3c681fb3d9f250091682ab
 10,SC_0149,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0149.sc,842ba525040312821ee8343d137cad8b11b48b1ade99162378ab761683650679
-33,EN,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/RO/EN.sc,52c9f0f16eeb74a76425269dbd6438edf6209407315c8743c420d297bbad8df8
+33,EN,parcial,game/rooms/costa.hpp,Activación del encuadre al volver de la sala 83 y velocidad del protagonista en el muelle,src/salas/DISK_0001/LE/LF_0033/RO/EN.sc,52c9f0f16eeb74a76425269dbd6438edf6209407315c8743c420d297bbad8df8
 33,EX,parcial,game/rooms/costa.hpp,Fin de la velocidad especial al salir del muelle,src/salas/DISK_0001/LE/LF_0033/RO/EX.sc,5ce44bd209307daee1334b9509877b052ead72e3d97bfb5442eb4127777821c0
 33,LS_0200,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/RO/LS_0200.sc,1f6d3c5a4acb9bf2c8a8523380a7267bea5e745222a5356959502633916b3c4d
-33,LS_0201,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/RO/LS_0201.sc,1251393bed817151444032fc5dcb72b5740b544562ffa538a781d42da9538110
+33,LS_0201,parcial,game/cinematics/muelle.hpp,Límites de cámara de las dos salidas del primer plano y liberación al abandonar la franja de entrada,src/salas/DISK_0001/LE/LF_0033/RO/LS_0201.sc,1251393bed817151444032fc5dcb72b5740b544562ffa538a781d42da9538110
 33,LS_0202,parcial,game/rooms/costa.hpp,Velocidad del protagonista según la zona del muelle,src/salas/DISK_0001/LE/LF_0033/RO/LS_0202.sc,7be1d67f2d67239d7d06720449c99d4c87ac87b5a176df20b8f13a6ef378976a
 33,LS_0203,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/RO/LS_0203.sc,c1f09dedd5056ee8ff135301368b7aabf1766219c3065b8b711ba4f730230bd9
 33,OC_0435,parcial,game/rooms/costa.hpp,Salidas y puerta del bar,src/salas/DISK_0001/LE/LF_0033/RO/OC_0435.sc,7a6b55cd79385ab8fe14ff9cf9ddea102aa9a052d6bbdec880c4024f08f4362e
