@@ -1391,7 +1391,13 @@ public:
                 if(home.bottle)cabin.page=5;
                 if(location==Location::ReturnDock){landing.atlas.caves.progress=0;landing.selectedItem=0;}
             }else if(weddingRoom(location))landing.atlas.wedding.skip(hero,landing.text);
-            else landing.skip();
+            else if(landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide){
+                auto& tribe=landing.atlas.tribe;
+                landing.text.clear();hero.path.clear();
+                hero.pos=nearest(departure::village::scene.map,{405,136}).point;
+                hero.facing=Left;tribe.guide=true;tribe.begin(departure::VillageVisit::Free);
+                cabin.page=3;
+            }else landing.skip();
             return;
         }
         if(crossing.busy()){crossing.advance(true);return;}

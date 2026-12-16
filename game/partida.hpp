@@ -95,6 +95,7 @@ inline std::string saveGame(const Coast& game){
            <<" PLAZA "<<atlas.gate.latched<<' '<<atlas.gate.held<<' '<<atlas.gate.signedArt
            <<" HEAD "<<tribe.key<<' '<<atlas.gate.opened<<' '<<atlas.gate.mushrooms;
         auto& caves=atlas.caves;
+        if(tribe.visitedHall&&!atlas.gate.mushrooms)out<<" HALL";
         out<<" MAZE "<<tribe.guide<<' '<<caves.equipped<<' '<<caves.seed<<' '<<caves.left<<' '<<caves.right
            <<' '<<caves.side<<' '<<caves.entry<<' '<<caves.target<<' '<<caves.progress;
         if(caves.explained||caves.hintDelay||caves.watchHall||caves.emptySearchSeen)
@@ -399,6 +400,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                 in>>std::ws;
                             }
                             if(!in.eof()){
+                                t.visitedHall=atlas.gate.mushrooms||room==65;
+                                if(in.peek()=='H'){
+                                    if(!(in>>tag)||tag!="HALL"||!atlas.gate.opened)return {};
+                                    t.visitedHall=true;
+                                }
                                 auto& c=atlas.caves;
                                 if(!(in>>tag>>t.guide>>c.equipped>>c.seed>>c.left>>c.right>>c.side>>c.entry>>c.target>>c.progress)
                                    ||tag!="MAZE"||(t.guide&&!t.key)||(c.equipped&&!t.guide)||c.progress<0||c.progress>6

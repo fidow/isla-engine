@@ -42,3 +42,13 @@ LS 214 desplaza la cámara hasta el centro X 400. En el motor equivale al borde 
 Al declinar la primera oferta o despedirse en el menú de peticiones, LS 213 converge en 18B3. Los tres se dirigen a (0, 141). Guybrush gira a la izquierda cuando el actor 5 pasa a su izquierda. Cuando el actor 4 baja de X 160, los tres abandonan la sala. El motor bloquea la interacción y el guardado durante esa marcha. Después de la retirada, la llave por sí sola ya no activa el grupo. La siguiente entrada por el norte reabre la oferta y mantiene las preguntas consumidas. Si ya existe la promesa, LS 217 mantiene al grupo disponible para hablar o entregar el folleto.
 
 LS 215 empieza por el actor 3 y elige una duración de dos a cinco segundos. Después sortea uno de los tres actores, con posibilidad de repetición. Se usa una secuencia local de animación que no se guarda. Quedan por contrastar las velocidades, la interpolación del recorrido y de la cámara, la secuencia de números aleatorios y los colores de los trajes con la ejecución original.
+
+## Entrega del navegante en 0.61.9
+
+SC 101 de la sala 25 recibe el folleto II (860). En 0108 Guybrush se acerca al actor 5 y en 0116 cambia al traje 92. El primer plano usa la sala 86, los pares de imágenes 873–877 y 878–882 y los desplazamientos de mirada de LS 200 y 201. Durante la explicación del collar, una elección aleatoria de 2 se sustituye por 0. Después la mirada vuelve a 2. El dibujo se comparte con la inspección y la negociación del collar.
+
+Las quince primeras páginas son comunes. En 03BB y 03C0 el juego omite las seis últimas si ya se visitó el pasillo (bit 450, EN de sala 65 en 004E) o se preguntó por la entrada (bit 512). Si falta esa pista, el grupo se detiene durante la marcha y responde. Después de la retirada, 04FD y 0504 conceden los objetos 311 y 312. El motor representa ambos mediante la posesión de la cabeza y el estado del collar. El folleto deja de estar disponible durante la escena y el inventario se actualiza al terminar. No se guarda a mitad del intercambio.
+
+La marca opcional HALL tras HEAD recuerda una visita sin llegar hasta las setas. En partidas antiguas se puede inferir la visita al estar en la sala 65 o si ya se vieron las setas. No se puede deducir una visita anterior que no dejó ninguna de esas dos señales. La partida conserva el formato 23.
+
+La tecla Esc termina el intercambio en una sola acción. El original distingue varios tramos de salto. Quedan por contrastar esos tramos, los fundidos, la velocidad de los actores y los tiempos de mirada. El motor usa una secuencia pseudoaleatoria local para los ojos.

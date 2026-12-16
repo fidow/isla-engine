@@ -79,7 +79,8 @@ partial(65,'SC171 SC172',coast,'Colores de los verbos y del inventario al entrar
 partial(39,'EN LS200 LS201 LS202 LS203 LS204 LS205 LS206 LS207 LS208 LS209 OC507 OC508 OC509 OC510 OC538 OC905 OC906 SC106',caves,'Composición, cruces, guía, salidas y progreso')
 partial(25,'LS211 LS212 OC957 OC959 OC960 OC961 OC962 OC963 OC164',village,'Chozas vacías, visitas repetidas, puerta reforzada y observación de Herman')
 partial(25,'LS215 LS216 LS217 OC310',village,'Poses de espera, segunda conversación y examen del grupo')
-partial(25,'SC101 SC107 SC108 SC109 OC311 LS213 LS214',village,'Entrega del folleto, indicaciones y uso de la cabeza')
+partial(25,'SC101','game/cinematics/entrega.hpp','Entrega, primer plano, indicaciones opcionales y despedida')
+partial(25,'SC107 SC108 SC109 OC311 LS213 LS214',village,'Favor, indicaciones y uso de la cabeza')
 ghosts='game/cinematics/fantasmas.hpp'
 partial(70,'OC746 OC747 OC748',ghosts,'Examinar el barco y embarcar')
 feather='game/puzzles/pluma.hpp'

@@ -280,6 +280,7 @@ inline std::unique_ptr<Coast> create(const Destination& d){
         atlas.tribe.picker=d.stop==HermanStart;
         atlas.tribe.key=d.stop>=KeyBeach;
         atlas.gate.opened=d.stop>=MouthStart;
+        atlas.tribe.visitedHall=d.stop>=HallStart;
         atlas.dock=d.stop<=KeyBeach?Location::NorthBeach:Location::EastBeach;
     }
     if(d.stop>=GuideStart){

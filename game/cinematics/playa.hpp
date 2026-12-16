@@ -244,7 +244,7 @@ struct Landing {
             if(id==744&&order==Verb::Use&&atlas.tribe.key&&!gate.opened){
                 hero.facing=Right;gate.begin(PlazaGate::Ear);
             }else if(id==138&&walk&&gate.opened){
-                where=Location::HellHall;hero.pos={71,17};gate.begin(PlazaGate::Down);
+                where=Location::HellHall;atlas.tribe.visitedHall=true;hero.pos={71,17};gate.begin(PlazaGate::Down);
             }else if(id==731&&walk){atlas.caves.putAway();gate.begin(PlazaGate::Up);}
             else if(id==732&&walk&&atlas.home.bottle){
                 atlas.caves.progress=6;atlas.home.cliffEntry(hero,where,text);

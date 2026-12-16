@@ -29,12 +29,7 @@ struct NavigatorTalk {
         }else if(gaze<4)++gaze;
     }
     void draw(Screen& s,const Actions& actions,const Dialogue& d)const{
-        auto& r=navigatorView::scene;
-        s.camera=0;s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
-        auto layer=[&](int id){auto& [pic,origin]=navigatorView::layers.at(id);s.tile(pic,origin,0);};
-        int pose=handover?std::max(2,5-handover):gaze;
-        layer(873+pose);layer(878+pose);
-        if(handover>3)layer(883);
+        drawNavigatorPortrait(s,handover?std::max(2,5-handover):gaze,handover>3);
         if(!d.empty())s.speech(d.current().text,160,18,d.current().voice==Voice::Player?15:6);
         else if(active)for(auto& c:layoutChoices(s,options())){
             int y=c.y;

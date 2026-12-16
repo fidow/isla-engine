@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.9 · Entrega del navegante
+
+La entrega del folleto reproduce el primer plano, la mirada, las instrucciones y la pista adicional sobre la entrada para quien aún la desconoce. El inventario recibe la cabeza al terminar. La visita al pasillo queda registrada aunque se vuelva antes de ver las setas. [Condiciones, guardados y diferencias respecto al original](research/favor-aldea.md#entrega-del-navegante-en-0619).
+
+Pasaron las 13 pruebas de Windows y los recorridos de favor y laberinto en Chromium. Se contrastaron las 21 páginas de la entrega. Las pruebas nativas cubren las dos longitudes del diálogo y el salto desde el primer plano. Se generaron los paquetes locales de Windows y web. La cobertura sigue en 864 bloques con correspondencia parcial de 1649.
+
 ## 0.61.8 · Despedida y regreso al poblado
 
 Al rechazar el favor, los tres habitantes se retiran y la conversación se reabre al regresar desde el norte. Las preguntas consumidas permanecen en la partida. Si existe la promesa, el grupo espera el folleto y alterna gestos. [Guiones y límites de la animación](research/favor-aldea.md#entrada-y-despedida-en-0618).

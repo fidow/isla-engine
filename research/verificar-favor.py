@@ -44,3 +44,14 @@ verify_script(214,'panCameraTo(400);','walkActorTo(VAR_EGO,437,136);',
 verify_script(215,'((2 + <VAR_RESULT = getRandomNr(3)>) * 60)','Local[0] = getRandomNr(2);')
 verify_script(217,'setClass(310,[24]);','putActor(5,380,140);','startScript(215,[],F);')
 print('OK condiciones de regreso, posiciones, retirada y selección de gestos')
+
+# SC 101 tiene dos impresiones en blanco para limpiar la pantalla.
+catalog=json.loads((root/'research/textos.json').read_bytes())
+pages=[page.replace('^','…') for group in catalog['025:SC#0101'] for page in group if page.strip()]
+assert pages==book['villageGuide'] and len(pages)==21
+delivery=(base.parent/'SC_0101.sc').read_text('utf8')
+for instruction in ('000C: setOwnerOf(860,0);','01A4: loadRoom(86);',
+                    '03BB: unless (!Bit[450])','03C0: unless (Bit[512])',
+                    '04FD: pickupObject(311);','0504: pickupObject(312);'):
+    assert instruction in delivery,instruction
+print('OK 21 páginas de la entrega y condiciones de la pista')

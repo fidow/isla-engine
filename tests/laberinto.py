@@ -40,7 +40,11 @@ with sync_playwright() as pw:
     key('g')
     tap(166,165)
     tap(78,116)
-    page.wait_for_timeout(800)
+    for i in range(6):
+        if i==4:page.wait_for_timeout(450)
+        tap(158,90)
+    page.wait_for_timeout(420)
+    handoff=snap('navegante-entrega',debug=True)
     key('Escape')
     guide=snap('lava-guia',debug=True)
     assert len(set(guide.crop((157,189,292,198)).getdata()))>1
@@ -48,6 +52,7 @@ with sync_playwright() as pw:
     tap(166,193)
     portrait=snap('navegante-mirar',debug=True)
     assert crop(portrait,(30,40,295,140))!=crop(guide,(30,40,295,140))
+    assert crop(handoff,(12,115,300,140))==crop(portrait,(12,115,300,140))
     for i in range(12):
         eyes=snap('navegante-mirada',debug=True)
         if crop(eyes,(0,20,320,144))!=crop(portrait,(0,20,320,144)):break

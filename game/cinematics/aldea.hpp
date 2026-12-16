@@ -1,13 +1,15 @@
 #pragma once
-#include "game/cinematics/favor.hpp"
+#include "game/cinematics/entrega.hpp"
 #include <bitset>
 
 namespace lookout::departure {
 struct VillageVisit {
     using L=Location;
-    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, ReturnTool, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw };
+    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, ReturnTool, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw, GivingGuide };
+    GuideDelivery delivery;
+    bool visitedHall=false;
     VillageFavor favor;
-    bool hostsPresent()const{return accepted&&!guide&&favor.knows(VillageFavor::Promise);}
+    bool hostsPresent()const{return phase!=GivingGuide&&accepted&&!guide&&favor.knows(VillageFavor::Promise);}
     // Las poses de LS 215 son decorativas. No consumen el azar de los puzles.
     unsigned gestureSeed=25;
     int gesturing=-1,gestureTicks=0;
@@ -23,6 +25,7 @@ struct VillageVisit {
     Point hostPosition(int index)const{
         int x=380-index*25;
         int y=index?136+index*2:135;
+        if(phase==GivingGuide)return {x-delivery.offset(index),index==1?138:140};
         if(phase==Welcome){
             int t=std::min(clock,50);
             return {x-150+3*t,136+(y-136)*t/50};
@@ -170,6 +173,9 @@ struct VillageVisit {
             return busy();
         }
         switch(phase){
+            case GivingGuide:
+                if(delivery.step(hero,text)){guide=true;begin(Free);}
+                break;
             case Welcome:
                 hero.step(8,2);
                 if(clock>=50&&hero.path.empty()){
@@ -266,8 +272,8 @@ struct VillageVisit {
         else if(id==972&&hostsPresent()){
             hero.facing=Left;
             if(order==Verb::Give&&favor.knows(VillageFavor::Promise)){
-                guide=true;
-                for(int i=0;i<15;++i)say(text,"villageGuide",i==4?0:i==2||i==12?4:5,i);
+                begin(GivingGuide);
+                delivery.start(text,!visitedHall&&!favor.knows(VillageFavor::Entrance));
             }else if(look)say(text,"favorLook0042");
             else if(order==Verb::Talk||order==Verb::Give){begin(Favor);favor.start(text,lost);}
         }else if(id==7&&herman()){
@@ -324,10 +330,16 @@ struct VillageVisit {
     void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,int tick,bool note)const{
         auto& room=l==L::Village?village::scene:hut::scene;
         bool escaping=phase==Escape;
+        if(phase==GivingGuide&&delivery.closeUp()){
+            drawNavigatorPortrait(s,delivery.gaze,false);
+            if(!text.empty())s.speech(text.current().text,160,18,12);
+            return;
+        }
         s.camera=l==L::Hut||west?0:std::clamp(hero.pos.x-160,0,320);
         if(phase>=Approach&&phase<=Arrest)s.camera=305;
         if(phase==Welcome)s.camera=std::max(240,s.camera-clock*8);
         if(phase==Withdraw||(phase==Favor&&!favor.knows(VillageFavor::Promise)))s.camera=240;
+        if(phase==GivingGuide&&delivery.stage<=GuideDelivery::Thanks)s.camera=240;
         if(escaping)s.camera=std::clamp((clock-panStart)*panSpeed,0,panEnd);
         s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         auto tile=[&](int id){
@@ -336,7 +348,7 @@ struct VillageVisit {
         };
         if(l==L::Village){
             if(picked)tile(309);
-            if(accepted&&(!busy()||phase==Welcome||phase==Favor||phase==Withdraw))tile(303);
+            if(accepted&&(!busy()||phase==Welcome||phase==Favor||phase==Withdraw||phase==GivingGuide))tile(303);
             else if(encounters&&(!busy()||escaping)){
                 tile(303+std::min(4,encounters));
                 if(reinforced())tile(doorFrame(tick));
@@ -351,14 +363,14 @@ struct VillageVisit {
         int who=text.empty()?-1:text.current().pose;
         Point speaker=hero.pos;
         int ink=15;
-        if(l==L::Village&&(phase==Welcome||phase==Favor||phase==Withdraw||(!busy()&&(hostsPresent()||(guide&&!text.empty()&&who>=3&&who<=5))))){
+        if(l==L::Village&&(phase==Welcome||phase==Favor||phase==Withdraw||phase==GivingGuide||(!busy()&&(hostsPresent()||(guide&&!text.empty()&&who>=3&&who<=5))))){
             for(int i=0;i<3;++i){
                 Point p=hostPosition(i);
-                bool walking=phase==Welcome||phase==Withdraw;
+                bool walking=phase==Welcome||phase==Withdraw||(phase==GivingGuide&&delivery.moving());
                 bool talking=who==5-i||(!busy()&&text.empty()&&gesturing==i);
                 int pose=walking?12-i*5:talking?14-i*5:i==2?5:13-i*5;
                 if(who==5-i){speaker=p;ink=i==0?12:i==1?7:14;}
-                Actor{villagers,p,phase==Withdraw?Left:Right,{},tick,pose}.render(s,0,255,false);
+                Actor{villagers,p,phase==Withdraw||(phase==GivingGuide&&delivery.moving())?Left:Right,{},tick,pose}.render(s,0,255,false);
             }
         }
         if(l==L::Village&&(herman()||phase==Departure)){
@@ -386,7 +398,9 @@ struct VillageVisit {
             }
         }
         int scale=escaping?(hero.pos.x<502?38:75):room.actorScale(room.map.areas.at(nearest(room.map,hero.pos).area),hero.pos.y);
-        hero.render(s,0,scale,false,who==0);
+        if(phase==GivingGuide&&delivery.stage==GuideDelivery::Thanks)
+            hero.render(s,0,scale,false,who==0,&navigator,18);
+        else hero.render(s,0,scale,false,who==0);
         if(choosing()&&text.empty()){
             for(auto& c:layoutChoices(s,options())){
                 int y=c.y;

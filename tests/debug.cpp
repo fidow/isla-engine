@@ -851,6 +851,37 @@ int main(){
         island=lookout::loadGame(saveGame(*island));
         if(!island||!island->landing.atlas.tribe.favor.knows(Favor::Repeated))return 227;
     }
+    for(int variant=0;variant<3;++variant){
+        island=create(destinations[GuideStart]);
+        auto& atlas=island->landing.atlas;
+        atlas.gate.mushrooms=false;
+        atlas.tribe.visitedHall=variant==2;
+        if(variant==1)atlas.tribe.favor.facts|=Favor::Entrance;
+        auto record=saveGame(*island);
+        if((record.find(" HALL ")!=std::string::npos)!=(variant==2))return 228;
+        island=lookout::loadGame(record);
+        if(!island||island->landing.atlas.tribe.visitedHall!=(variant==2))return 228;
+        auto& t=island->landing.atlas.tribe;
+        island->cabin.page=1;island->draw();
+        island->key('g');island->click({166,165});island->click({355-island->screen.camera,116});
+        int pages=0;bool closeUp=false;
+        for(int frame=0;frame<700&&!t.guide;++frame){
+            island->step();
+            if(t.phase!=Tribe::GivingGuide)continue;
+            if(!saveGame(*island).empty()||t.guide||t.hostsPresent())return 229;
+            if(t.delivery.closeUp()){
+                island->draw();closeUp=true;
+                if(variant==2){island->skip();break;}
+            }
+            auto& dialog=island->landing.text;
+            if(!dialog.empty()){
+                if(dialog.current().text!=lookout::departure::lines.at("villageGuide").at(pages++))return 230;
+                dialog.advance();
+            }
+        }
+        if(!closeUp||!t.guide||t.busy()||island->cabin.page!=3||
+           pages!=(variant==0?21:variant==1?15:6)||!lookout::loadGame(saveGame(*island)))return 231;
+    }
     island=create(destinations[GuideStart]);island->draw();
     island->key('g');island->click({166,165});
     if(!travel(355-island->screen.camera,116,25)||!island->landing.atlas.tribe.guide)return 183;

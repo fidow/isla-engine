@@ -22,7 +22,7 @@ LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla 
 
 ## Integración y límites del hito 39
 
-La entrega de 860 (folleto II) a los habitantes del poblado activa la parte inicial de SC101 y añade el objeto 311. Esta versión permite dar el folleto tras el intercambio con Herman. Faltan las ramas completas de LS213, los movimientos de LS214 y las conversaciones con el navegante. El traje 92 aplica las poses de SC109. Las indicaciones de OC311 se consultan desde el inventario. La marca adicional de destino pertenece al menú de depuración.
+La entrega de 860 (folleto II) a los habitantes del poblado activa [SC 101](favor-aldea.md#entrega-del-navegante-en-0619) y añade el objeto 311 al final de la escena. Esta versión permite dar el folleto tras el intercambio con Herman. El encuentro se documenta en el [favor del poblado](favor-aldea.md) y la negociación posterior en [el collar](collar.md). El traje 92 aplica las poses de SC109. Las indicaciones de OC311 se consultan desde el inventario. La marca adicional de destino pertenece al menú de depuración.
 
 El bloque MAZE guarda la posesión y uso del navegante, semilla, variantes, mitad visible, entrada, objetivo y aciertos. La cámara sigue al personaje cuando rebasa el límite de la zona de paso. Al llegar a la sala 70 se animan los objetos 908 a 919 y OC745 devuelve al pasillo. La visita al barco y la vuelta se describen en los informes posteriores. La lógica principal está en game/puzzles/laberinto.hpp.
 
