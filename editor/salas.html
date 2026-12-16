@@ -67,9 +67,19 @@
     <div class="row"><h1 id="object">Objeto</h1><button id="undo" disabled>Restablecer</button></div>
     <canvas id="map" width="320" height="144" aria-label="Fondo con zona interactiva y punto de llegada"></canvas>
     <div id="layerTools" hidden>
+      <div class="layerBar">
+        <label>Nueva capa<select id="newLayer"><option value="">Selecciona una imagen</option></select></label>
+        <button id="removeLayer">Retirar capa</button>
+      </div>
       <div class="coords"><label>Posición X<input id="layerX" type="number"></label><label>Posición Y<input id="layerY" type="number"></label></div>
       <p id="layerInfo"></p>
       <p>Selecciona una capa en la lista y arrástrala dentro del marco amarillo. El cambio se aplicará a todas las combinaciones de esa pieza.</p>
+      <details id="piecePaths">
+        <summary id="areaSummary">Zonas transitables</summary>
+        <p>Selecciona las zonas de esta pieza. El mapa resalta en turquesa las zonas marcadas y en amarillo la que estás revisando. Las zonas comunes y las de la otra mitad se conservan.</p>
+        <div id="pieceAreas" role="group" aria-labelledby="areaSummary"></div>
+        <p id="areaInfo"></p>
+      </details>
       <div class="row settings">
         <label>Grupo de destino
           <select id="pieceGroup">

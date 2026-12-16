@@ -684,7 +684,7 @@ En **F8 → Lava → 3**, pulsa la cueva del extremo derecho. Los verbos y objet
 
 ### Editar el laberinto (0.57.0)
 
-[Salas](http://127.0.0.1:8139/salas) permite componer el laberinto y mover sus capas. Consulta la [guía del editor](../editor/README.md#laberinto). El servidor comprueba las revisiones de ambos JSON. Para una puerta se admite un ajuste de hasta ocho píxeles desde su destino al camino más próximo de cada combinación compatible.
+[Salas](http://127.0.0.1:8139/salas) permite componer el laberinto, añadir o retirar imágenes, desplazarlas y seleccionar las zonas transitables de cada pieza. Consulta la [guía del editor](../editor/README.md#laberinto). El servidor comprueba las revisiones de ambos JSON. Para una puerta se admite un ajuste de hasta ocho píxeles desde su destino al camino más próximo de cada combinación compatible.
 
 Para contrastar la vista previa con el motor desde la raíz en Linux, ejecuta estas órdenes con Python, Playwright, Chromium y un compilador C++20 instalados.
 

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.67 · Capas y caminos del laberinto
+
+En el editor de salas se pueden añadir y retirar capas de una pieza, elegir sus zonas transitables y previsualizar los cambios. Las puertas se pueden mover y se conservan al editar la composición. El editor verifica caminos y puertas con cada pareja compatible antes de guardar las zonas.
+
+En la prueba de 40 combinaciones, las 2.440 filas de rutas y marcas de zona del editor coinciden con el motor C++. La cobertura de la lógica del juego se mantiene en 976 de 1.152 bloques (84,7 %).
+
 ## 0.61.66 · Vuelo a la isla
 
 F8 → Isla → 1 comienza en el mar con el traje 83. La secuencia aplica los veinte pares de altura y escala del listado antes del título de la parte III. Esc salta el vuelo y el título por separado. El inventario visible al levantarse en la playa se compara antes y después de guardar. La transición desde la cubierta hasta el inicio del vuelo sigue pendiente. La duración de cada cuadro y la alternancia de imágenes requieren contraste con DOS.

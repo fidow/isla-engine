@@ -22,6 +22,58 @@ def combinations(layouts):
         (right if east(layouts,number) else west).append(number)
     return [[a,b] for a in west for b in right if layouts[a-1]['group']==layouts[b-1]['group']]
 
+def available_areas(room,layouts,number):
+    require(type(number) is int and 1<=number<=len(layouts),'Pieza desconocida.')
+    # La sala 39 comparte 0, 1 y 3. La 2 pertenece al este y la 29 se usa
+    # en ambos lados del cruce. Las copias heredan la mitad de su original.
+    count=len(room['areas'])
+    if east(layouts,number):
+        return [i for i in range(count) if i in (2,29) or i>=36]
+    return list(range(4,min(36,count)))
+
+def _connections(room,layouts,pair):
+    # rebuild cambia las banderas y las rutas. No modificar la sala del editor.
+    scene={'areas':[a.copy() for a in room['areas']]}
+    rebuild(scene,layouts,pair)
+    return scene['areas'],{i:{i}|{row[0] for row in scene['routes'][i]}
+                           for i,a in enumerate(scene['areas']) if not a['flags']&128}
+
+def edit_areas(room,layouts,number,areas):
+    allowed=set(available_areas(room,layouts,number))
+    require(isinstance(areas,list) and areas and all(type(i) is int and i in allowed for i in areas),
+            'Elige al menos una zona de esta mitad sin incluir zonas comunes.')
+    require(len(areas)==len(set(areas)),'No repitas zonas en la pieza.')
+    candidate=layouts.copy()
+    candidate[number-1]=dict(layouts[number-1],areas=areas.copy())
+    pairs=[p for p in combinations(layouts) if number in p]
+    require(pairs,'La pieza no tiene ninguna pareja compatible.')
+    approaches={o['id']:o['approach'] for o in room['objects'] if 507<=o['id']<=510 or o['id']==538}
+    for pair in pairs:
+        before,old=_connections(room,layouts,pair)
+        after,new=_connections(room,candidate,pair)
+        kept=old.keys() & new.keys()
+        context=f'en las piezas {pair[0]} y {pair[1]}.'
+        for i in kept:
+            lost=(old[i] & kept)-new[i]
+            require(not lost,f'La zona {i} pierde conexiones {context}')
+        for i in new.keys()-old.keys():
+            require(new[i] & kept,f'La zona {i} queda aislada {context}')
+        # Una puerta puede quedar cerca del suelo pero pasar a otro camino.
+        doors=[(538,0,0)]
+        for n in pair:
+            doors.extend(layer for layer in layouts[n-1]['layers'] if 507<=layer[0]<=510)
+        for obj,x,y in doors:
+            dx,dy=approaches[obj]
+            goal=[x+dx,y+dy]
+            source,_=nearest(before,goal)
+            target,point=nearest(after,goal)
+            require(sum((p-q)**2 for p,q in zip(point,goal))<=64,
+                    f'La puerta {obj} queda fuera del camino {context}')
+            require(old[source] & kept <= new[target],
+                    f'La puerta {obj} pierde su conexión {context}')
+    layouts[number-1]['areas']=candidate[number-1]['areas']
+    return number
+
 def edit_piece(room,layouts,request):
     number,group,action=request['piece'],request['group'],request['action']
     require(type(number) is int and 1<=number<=len(layouts),'Pieza desconocida.')

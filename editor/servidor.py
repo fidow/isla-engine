@@ -10,10 +10,10 @@ base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(root/'tools'))
 if __package__:
-    from . import laberinto
+    from . import laberinto,capas
     from .caminos import PathError,apply_paths,connections,preview,nearest
 else:
-    import laberinto
+    import laberinto,capas
     from caminos import PathError,apply_paths,connections,preview,nearest
 from ramas import validate, GraphError, FLAGS, TOPICS
 books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','callejon','astillero','boda','desenlace','creditos')
@@ -259,7 +259,8 @@ class Editor(BaseHTTPRequestHandler):
             if name=='0039':
                 _,_,digest,layouts=laberinto.read_layouts(self.server.rooms)
                 details={o['id']:o for o in objects if 526<=o['id']<=546 and o['id']!=538 and 9 in o['verbs']}
-                result['maze']=dict(revision=digest,layouts=layouts,pairs=laberinto.combinations(layouts),details=details)
+                result['maze']=dict(revision=digest,layouts=layouts,pairs=laberinto.combinations(layouts),details=details,
+                    catalog=capas.AVAILABLE,options=[sorted(laberinto.available_areas(data,layouts,n)) for n in (1,11)])
             return self.send(200,result)
         if self.path in static:
             file=static[self.path]
@@ -303,9 +304,16 @@ class Editor(BaseHTTPRequestHandler):
                         target,old,digest,layouts=laberinto.read_layouts(self.server.rooms)
                         if digest!=request.get('layoutRevision'):raise FileExistsError
                         if self.path=='/save-piece':
-                            piece=laberinto.edit_piece(data,layouts,request)
+                            piece=request['piece']
+                            slot=None
+                            if request['action'] in ('add','remove'):
+                                slot=capas.edit_layers(data,layouts,request,tile_size)
+                            elif request['action']=='areas':
+                                laberinto.edit_areas(data,layouts,piece,request['areas'])
+                            else:
+                                piece=laberinto.edit_piece(data,layouts,request)
                             digest=commit(self.server.rooms,self.server.backups,target,'laberinto',old,digest,layouts)
-                            return self.send(200,dict(revision=digest,piece=piece,layouts=layouts,pairs=laberinto.combinations(layouts)))
+                            return self.send(200,dict(revision=digest,piece=piece,slot=slot,layouts=layouts,pairs=laberinto.combinations(layouts)))
                         if self.path=='/save-layer':
                             laberinto.move_layer(data,layouts,request,tile_size)
                             digest=commit(self.server.rooms,self.server.backups,target,'laberinto',old,digest,layouts)

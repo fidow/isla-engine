@@ -188,6 +188,73 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             assert post('/preview-path',dict(copied.value.request.post_data_json,pair=invalid)).status==400
         assert json.loads((rooms/'0039.json').read_bytes())==scene
         page.click('#layersTab')
+        # Editar las capas de una copia y comprobar las otras combinaciones.
+        page.select_option('#pair','1-11')
+        before=json.loads(source.read_bytes())
+        assert page.locator('#newLayer option').count()==49
+        page.select_option('#newLayer','517')
+        assert page.is_enabled('#save') and page.is_disabled('#clonePiece')
+        page.fill('#layerX','8')
+        page.click('#undo')
+        assert page.input_value('#newLayer')=='' and page.is_disabled('#save')
+        assert json.loads(source.read_bytes())==before
+        page.select_option('#newLayer','517')
+        page.fill('#layerX','8')
+        with page.expect_response('**/save-piece') as added:
+            page.click('#save')
+        assert added.value.ok,added.value.text()
+        page.wait_for_selector('#status:text("Capa añadida")')
+        assert json.loads(source.read_bytes())[0]['layers']==before[0]['layers']+[[517,8,0]]
+        assert post('/save-piece',added.value.request.post_data_json).status==409
+        page.once('dialog',lambda dialog:dialog.accept())
+        with page.expect_response('**/save-piece') as removed:
+            page.click('#removeLayer')
+        assert removed.value.ok
+        page.wait_for_selector('#status:text("Capa retirada")')
+        assert json.loads(source.read_bytes())==before
+        payload=dict(added.value.request.post_data_json,layoutRevision=removed.value.json()['revision'])
+        for bad in [dict(object=507),dict(object=529),dict(object=999),dict(position=[640,0]),
+                    dict(action='remove',slot=7),dict(action='remove',slot=-1),
+                    dict(action='areas',areas=[True]),dict(action='areas',areas=[5,5]),
+                    dict(action='areas',areas=[1,5]),dict(action='areas',areas=[60]),
+                    dict(action='areas',areas=before[0]['areas']+[19]),
+                    dict(action='areas',piece=11,areas=[i for i in before[10]['areas'] if i!=60])]:
+            assert post('/save-piece',dict(payload,**bad)).status==400,bad
+        assert json.loads(source.read_bytes())==before
+        page.locator('#layers button').nth(7).click()
+        assert page.is_disabled('#removeLayer')
+        page.click('#areaSummary')
+        def zone(n):return page.locator(f'#pieceAreas [data-area="{n}"]')
+        zone(12).click()
+        assert page.is_disabled('#layerX') and page.is_disabled('#newLayer')
+        with page.expect_response('**/save-piece') as cut:
+            page.click('#save')
+        assert cut.value.status==400 and json.loads(source.read_bytes())==before
+        page.click('#undo')
+        zone(32).click()
+        with page.expect_response('**/save-piece') as zones:
+            page.keyboard.press('Control+s')
+        assert zones.value.ok,zones.value.text()
+        page.wait_for_selector('#status:text("Zonas guardadas")')
+        changed=deepcopy(before)
+        changed[0]['areas'].append(32)
+        assert json.loads(source.read_bytes())==changed
+        assert page.evaluate('maze.enabled.has(32)')
+        page.reload()
+        page.wait_for_selector('#path:text("0038.json")')
+        open_layers()
+        page.click('#areaSummary')
+        assert zone(32).get_attribute('aria-pressed')=='true'
+        page.select_option('#pair','4-13')
+        page.locator('#layers button').filter(has_text='Este 13').first.click()
+        zone(41).click()
+        with page.expect_response('**/save-piece') as isolated:
+            page.click('#save')
+        assert isolated.value.status==400 and '6 y 13' in isolated.value.json()['error']
+        page.click('#undo')
+        assert json.loads(source.read_bytes())==changed
+        assert json.loads((rooms/'0039.json').read_bytes())==scene
+        assert not errors,errors
         page.set_viewport_size({'width':375,'height':780})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.select_option('#room','0038')
@@ -200,4 +267,4 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         dest.mkdir(parents=True,exist_ok=True)
         subprocess.run([sys.executable,'tools/recursos.py',str(dest/'recursos.hpp')],cwd=temp,check=True)
         (dest/'expected.txt').write_bytes(reference(rooms))
-    print('OK 30 combinaciones originales, 40 tras clonar y cambiar grupos, imagen, puerta, conflicto y caminos')
+    print('OK 30 combinaciones originales, 40 tras clonar y cambiar grupos, alta y baja de capas, zonas, puertas y conflictos')

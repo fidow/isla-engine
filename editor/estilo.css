@@ -117,3 +117,16 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #deleteObject{color:#982536}
 #exitOption{display:grid;margin-bottom:12px}
 #exitRoom{width:100%;min-width:0}
+
+.layerBar{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:12px 0}
+.layerBar label{display:grid;gap:5px;flex:1;min-width:0}
+#newLayer{width:100%}
+#removeLayer{color:#982536}
+#piecePaths{border-block:1px solid var(--line);margin:14px 0;padding:12px 0}
+#piecePaths summary{font-weight:600;cursor:pointer;color:var(--blue)}
+#pieceAreas{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}
+#pieceAreas button{border:1px solid var(--line);font-variant-numeric:tabular-nums}
+#pieceAreas button[aria-pressed=true]{color:white;background:var(--blue)}
+#pieceAreas button:focus-visible,#pieceAreas button:hover{outline:2px solid #efa526}
+#areaInfo{color:var(--muted);font-size:14px}
+@media(max-width:600px){.layerBar label{flex-basis:100%}}
