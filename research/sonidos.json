@@ -148,6 +148,24 @@
     "paradas_locales": []
   },
   {
+    "sala": 48,
+    "bloque": "LS_0204",
+    "accion": "Pasos de la subida al poste",
+    "recurso": "assets/sounds/0009.json",
+    "inicios": [],
+    "paradas_locales": [],
+    "asignacion": "0061",
+    "traje": 35,
+    "pose": 6,
+    "capa": 3,
+    "control": 120,
+    "fotogramas_por_tramo": [
+      3,
+      7
+    ],
+    "tramos": 3
+  },
+  {
     "sala": 53,
     "bloque": "LS_0203",
     "accion": "Impacto durante el primer robo del despacho",

@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 932 tienen cobertura parcial y 717 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 220 con lógica por revisar.
+De los 1.649 bloques, 933 tienen cobertura parcial y 716 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 219 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -230,7 +230,7 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 
 Ejecuta `python research/meathook.py` para contrastar 250 entradas de dos libros con el catálogo, incluidos los doce verbos de la jaula en una sola lista. La imagen 391 cubre el pollo que ya está en el fondo. LS 200 de la tienda cambia la cámara al entrar en zonas superiores a 4 y vuelve al frente por debajo de 4. LS 210 distingue la primera visión del regreso tras el secuestro.
 
-En la costa LS 201 y 202 alternan las zonas 0–5 y 7–8. LS 207 usa el poste 599 o 598 y encadena LS 203. El cable sigue las esquinas de las zonas 10–15. El regreso consulta el indicador 480 para comentar el éxito una vez. La salida 597 comparte la escena 118 con destino 865 del mapa.
+En la costa LS 201 y 202 alternan las zonas 0–5 y 7–8. LS 207 usa el poste 599 o 598 y encadena LS 203. El cable sigue las esquinas de las zonas 10–15. [Los postes y el cable](postes.md) explica cómo LS 206 conserva el clic al bajar y cómo el traje 35 activa el sonido de la subida. El regreso consulta el indicador 480 para comentar el éxito una vez. La salida 597 comparte la escena 118 con destino 865 del mapa.
 
 En la casa SC 60 delega la prueba en LS 201. OC 486 abre la jaula mediante SC 49 y cambia la interacción al aparecer el ave. LS 200 de la sala 50 muestra los objetos 607–612 sólo la primera vez. La [prueba de la jaula](meathook.md) termina al retirarse por LS 207 o al reclutar a Meathook por LS 205.
 
@@ -312,7 +312,7 @@ Los 68 efectos se reconstruyen byte a byte a partir de sus parámetros. Se desco
 
 ## Inventario de audio corregido en 0.27.0
 
-El [registro actual de efectos](sonidos.json) vincula 29 de los 70 efectos a 22 bloques de 10 salas. Para LS 208 del despacho incluye las nueve variantes, sus asignaciones y las paradas de LS 209. LS 215 reutiliza el efecto 34 en la ventana.
+El [registro actual de efectos](sonidos.json) vincula 30 de los 70 efectos a 23 bloques de 10 salas. Para LS 208 del despacho incluye las nueve variantes, sus asignaciones y las paradas de LS 209. LS 215 reutiliza el efecto 34 en la ventana. En la sala 48, LS 204 asigna el efecto 9 al actor y el traje 35 controla su reproducción.
 
 El inventario anterior de 88 recursos procedía del volcado de salas. [El lector del índice](indice_audio.py) parte de 0N en 000.LFL, recorre FO en cada disco y usa el desplazamiento relativo al contenido de LF. Se han contrastado los 88 recursos anteriores byte a byte. El directorio contiene **109 entradas** con sala asignada. De las 90 SO, 20 contienen partituras AD y 70 efectos. Los dos efectos ausentes del primer volcado son 2 y 3 en la sala 10, usados por SC 25 y 26. Las otras 19 entradas son RO de la sala 94.
 

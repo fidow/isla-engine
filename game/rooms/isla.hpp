@@ -1,6 +1,7 @@
 #pragma once
 #include "engine/animation/actor.hpp"
 #include "recursos.hpp"
+#include <optional>
 
 namespace lookout {
 enum class Location { LastYard=159, Altar=45, Church=78, ReturnStreet=135, ReturnHigh=134, ReturnDock=83, Jungle=2, West=3, Center=4, East=5, North=6, Plaza=12, Maze=39, Cliff=70, GhostDeck=77, Bunks=73, Hull=75, HellHall=65, Sanctuary=69, Village=25, Hut=27, Summit=11, Terrace=16, River=15, Pond=40, Fort=80, WestBeach=130, EastBeach=131, NorthBeach=132, Crack=18, Beach=20, Grove=21, Cabin=7, Hold=8, Passage=9, Galley=14, Mast=17, Deck=19, Shipyard=59, Fortune=29, House=37, Jail=31, Mansion=36, Foyer=53, Bridge=57, Gym=43, EarlyChurch=178, Alley=32, HighStreet=34, Store=30, Treasure=64, Master=61, ForkTrail=218, Tent=51, Kitchen=41, Bar=28, Street=35, Ship=272, CaptainRoom=72, Cellar=74, Brig=71, Lookout=38, Chapter=96, Dock=33, Island=85, Shore=48, Clearing=52 };
@@ -140,14 +141,36 @@ struct Pole {
     bool far=false, automatic=false, returned=false, doorOpen=false;
     Point perch()const{return far?Point{153,51}:Point{248,73};}
     bool moving()const{return phase!=Phase::Ground&&phase!=Phase::Perched;}
+    bool onTop()const{return phase==Phase::Up&&tick==25;}
+    // LS 206 intercepta solo los clics sobre la escena y devuelve la orden a SC 4.
+    bool needsDescent(int object,int y)const{
+        if(!object)return y>(far?55:109);
+        return object!=(far?598:599)&&(object<602||object>605);
+    }
+    std::optional<Point> afterDescent;
+    bool footstep=false;
     void start(Actor& hero,bool up,bool cross=false){
-        automatic=cross;tick=0;
+        automatic=cross;tick=0;afterDescent.reset();footstep=false;
         phase=up?Phase::Up:Phase::Down;
         hero.path.clear();
-        hero.facing=Back;
-        hero.pose=up?6:7;
+        hero.facing=up?Back:Left;
+        hero.pose=up?6:4;
         hero.tick=0;
-        hero.pos=far?Point{154,up?66:55}:Point{264,up?128:89};
+        hero.pos=up?(far?Point{154,66}:Point{264,128}):(far?Point{153,51}:Point{248,69});
+    }
+    // LS 204 reproduce ocho imágenes por tramo. Los controles de sonido no ocupan un ciclo.
+    void climbFrame(Actor& hero,int frame){
+        for(const auto& track:ladder.actions.at(4*6+Back)){
+            if(track.layer!=3)continue;
+            int visible=0;
+            for(int i=0;i<int(track.frames.size());++i){
+                if(track.frames[i]==-4){
+                    if(visible==frame)footstep=true;
+                    continue;
+                }
+                if(visible++==frame){hero.tick=i*5;return;}
+            }
+        }
     }
     void attach(Actor& hero){
         phase=Phase::Attach;tick=hero.tick=0;hero.pose=8;
@@ -169,6 +192,7 @@ struct Pole {
                 a.y+(b.y-a.y)*(t-time[i-1])/(time[i]-time[i-1])};
     }
     bool step(Actor& hero){
+        footstep=false;
         ++tick;
         if(phase==Phase::Attach){
             hero.tick=tick;
@@ -183,16 +207,30 @@ struct Pole {
             if(!far&&!returned){returned=true;return true;}
             return false;
         }
-        hero.tick=(tick%16)*5/2;
-        int tier=tick/16;
         bool up=phase==Phase::Up;
-        if(tier<3){
-            hero.pos.y=far?(up?66-4*tier:55+4*tier):(up?128-20*tier:89+20*tier);
+        int local=up?tick:tick-1;
+        if(local<24){
+            int tier=local/8;
+            hero.facing=Back;
+            hero.pose=up?6:7;
+            hero.pos=far?Point{154,up?66-4*tier:55+4*tier}:Point{264,up?128-20*tier:89+20*tier};
+            if(up)climbFrame(hero,local%8);
+            else hero.tick=(local%8)*5;
+            return false;
+        }
+        if(up&&tick==24){
+            hero.pos.y-=far?4:20;
+            hero.pose=4;hero.tick=0;hero.facing=Right;
+            return false;
+        }
+        // LS 204 devuelve el traje normal antes de habilitar los clics sobre el poste.
+        if(onTop()){
+            hero.pos=perch();hero.facing=Left;hero.pose=hero.tick=0;
             return false;
         }
         phase=up?Phase::Perched:Phase::Ground;
-        hero.pos=up?perch():far?Point{154,67}:Point{264,128};
-        hero.facing=up?(far?Right:Left):Front;
+        hero.pos=up?perch():far?Point{154,66}:Point{264,128};
+        hero.facing=up?Left:Front;
         hero.pose=hero.tick=0;
         if(up&&automatic)attach(hero);
         return false;

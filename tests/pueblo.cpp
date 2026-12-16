@@ -2596,6 +2596,57 @@ int main(){
         CHECK(run.hero.facing==Back&&!run.talk.pages.empty());
         CHECK(run.talk.pages.current().text==fortune::lines.at("shoreCable1").front());
         run.skip();
+        // LS 204, 205 y 206. Solo los clics sobre el escenario pueden iniciar la bajada.
+        auto checkPole=[&](bool far){
+            auto copy=loadGame(saveGame(run));CHECK(copy);
+            auto& pole=copy->pole;
+            using Phase=shore::Pole::Phase;
+            pole.far=far;
+            pole.start(copy->hero,true);
+            int steps=0;
+            for(int t=1;t<=26;++t){
+                copy->step();copy->draw();
+                if(pole.footstep){
+                    ++steps;
+                    CHECK((t%8==2||t%8==6)&&copy->effects.playing(sounds::effect0009));
+                }
+                if(t<26)CHECK(saveGame(*copy).empty());
+                if(t==24)CHECK(copy->hero.pose==4);
+                if(t==25)CHECK(pole.onTop()&&copy->hero.pos==pole.perch());
+            }
+            CHECK(steps==6&&pole.phase==Phase::Perched);
+            auto restored=loadGame(saveGame(*copy));CHECK(restored);
+            CHECK(restored->hero.facing==Left);
+            restored->key('l');
+            restored->click(far?Point{155,62}:Point{264,96});
+            CHECK(!restored->talk.pages.empty());
+            CHECK(restored->hero.facing==(far?Left:Right));
+            restored->skip();
+            int limit=far?55:109;
+            for(int id:{602,603,604,605,far?598:599})CHECK(!pole.needsDescent(id,143));
+            CHECK(pole.needsDescent(far?606:600,0));
+            restored->click({132,limit});restored->step();
+            CHECK(restored->pole.phase==Phase::Perched&&!restored->pending);
+            restored->click({101,164}); // Mirar
+            CHECK(restored->pole.phase==Phase::Perched);
+            restored->click({132,limit+1});
+            CHECK(restored->pole.phase==Phase::Down&&!restored->pole.afterDescent);
+            CHECK((restored->hero.pos==(far?Point{153,51}:Point{248,69})));
+            for(int t=1;t<=25;++t){
+                restored->step();restored->draw();
+                CHECK(!restored->pole.footstep);
+                if(t<25)CHECK(restored->hero.pos.y==(far?55:89)+(t-1)/8*(far?4:20));
+            }
+            CHECK((restored->hero.pos==(far?Point{154,66}:Point{264,128})));
+            CHECK(restored->hero.path.empty()&&loadGame(saveGame(*restored)));
+            copy->click(far?Point{220,32}:Point{196,135},far);
+            CHECK(pole.moving()&&pole.afterDescent);
+            copy->skip();copy->click({55,95});
+            for(int t=0;t<120;++t)copy->step();
+            CHECK(!pole.afterDescent&&!copy->pending&&pole.doorOpen==far);
+            CHECK((copy->hero.pos==(far?shore::approach596:Point{196,135})));
+        };
+        checkPole(false);checkPole(true);
         run.click({17,192});go(234,28);
         CHECK(run.pole.far&&run.pole.phase==shore::Pole::Phase::Perched);verify();
         CHECK(run.effects.playing(sounds::effect0012));

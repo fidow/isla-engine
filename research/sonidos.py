@@ -16,6 +16,7 @@ events={
     (41,'LS_0215'):{48:'Vertido de grog del barril en una jarra o en el jarrón'},
     (31,'SC_0067'):{47:'Corrosión de las cerraduras',2:'Apertura de la celda de la rata'},
     (48,'LS_0203'):{10:'Deslizamiento por el cable',12:'Llegada al otro extremo'},
+    (48,'LS_0204'):{9:'Pasos de la subida al poste'},
     (53,'LS_0203'):{34:'Impacto durante el primer robo del despacho'},
     (53,'LS_0208'):{11:'Preludio del efecto 34 en la variante 6 del despacho'},
     (53,'LS_0210'):{34:'Sacudida al pulsar el botón rojo'},
@@ -71,7 +72,21 @@ for key,entries in events.items():
             if effect in (11,26,27):
                 details['paradas_LS_0209']=re.findall(rf'^([\dA-F]+): stopSound\({effect}\);',cleanup,re.M)
                 assert details['paradas_LS_0209']
-        assert starts,(key,effect)
+        if key==(48,'LS_0204') and effect==9:
+            # El evento procede del traje. ActorOps solo asigna el recurso al actor.
+            assert not starts and '0061: ActorOps(VAR_EGO,[Costume(35),Sound(9)])' in text
+            animation=json.loads((root/'assets/animations/0035.json').read_text('utf8'))
+            frames=animation['actions']['27']['3']['frames']
+            steps=[]
+            visible=0
+            for frame in frames:
+                if frame=='control120':steps.append(visible+1)
+                elif isinstance(frame,int):visible+=1
+            assert steps==[3,7] and visible==8
+            details.update(asignacion='0061',traje=35,pose=6,capa=3,control=120,
+                           fotogramas_por_tramo=steps,tramos=3)
+        else:
+            assert starts,(key,effect)
         asset=f'assets/sounds/{effect:04d}.json'
         data=json.loads((root/asset).read_text('utf8'))
         assert data['voices']

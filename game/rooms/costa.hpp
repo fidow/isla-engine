@@ -921,7 +921,9 @@ class Coast : public Mirador {
     }
     void interact(const Hotspot& object,Verb verb){
         using enum Verb;
-        hero.facing=Direction(object.facing);
+        // SC 2 omite la aproximación al poste activo. Solo OC 599 ordena girar al mirarlo.
+        if(!(location==Location::Shore&&pole.phase==shore::Pole::Phase::Perched&&
+             (object.id==598||object.id==599)))hero.facing=Direction(object.facing);
         if(location==Location::EarlyChurch){
             if(object.id==819||object.id==820)arrive(Location::HighStreet,high::approach447,high::approach447);
             return;
@@ -1066,7 +1068,10 @@ class Coast : public Mirador {
         if(object.id==606&&verb==Look){fortuneMessage("shoreHouse");return;}
         if(object.id==600&&verb==Look){fortuneMessage("shoreSign");return;}
         if(object.id==598||object.id==599){
-            if(verb==Look){fortuneMessage("shorePole");return;}
+            if(verb==Look){
+                if(object.id==599&&pole.phase==shore::Pole::Phase::Perched)hero.facing=Right;
+                fortuneMessage("shorePole");return;
+            }
             if(verb==Use||verb==Walk){pole.start(hero,pole.phase==shore::Pole::Phase::Ground);return;}
         }
         if(object.id>=602&&object.id<=605){
@@ -1629,6 +1634,7 @@ public:
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){
+        if(pole.moving())return;
         if(ratBusy()){ratPages.clear();return;}
         if(pirates.active()){pirates.skip();return;}
         if(pourTicks)return;
@@ -2086,13 +2092,13 @@ public:
             pending=nullptr;hero.path.clear();return;
         }
         if(pole.phase==shore::Pole::Phase::Perched){
-            if(pending&&(pending->id==598||pending->id==599||(pending->id>=602&&pending->id<=605))){
+            if(pole.needsDescent(pending?pending->id:0,p.y)){
+                pole.start(hero,false);
+                if(pending||pendingAction==Verb::Walk)pole.afterDescent=p;
+            }else if(pending){
                 const auto target=pending;
                 pending=nullptr;
                 interact(*target,pendingAction);
-            }else if(p.y>(pole.far?51:109)||pending){
-                pending=nullptr;
-                pole.start(hero,false);
             }
             return;
         }
@@ -2396,6 +2402,15 @@ public:
         if(pole.moving()){
             bool sliding=pole.phase==shore::Pole::Phase::Slide;
             if(pole.step(hero))for(auto& t:fortune::lines.at("bothWays"))message(t);
+            if(pole.footstep)effects.play(sounds::effect0009);
+            if(pole.phase==shore::Pole::Phase::Ground&&pole.afterDescent){
+                auto clickPoint=*pole.afterDescent;
+                pole.afterDescent.reset();
+                if(pending&&pending->id==600){
+                    auto target=pending;pending=nullptr;
+                    interact(*target,pendingAction);
+                }else hero.walk(room().map,pending?pending->approach:clickPoint);
+            }
             if(!sliding&&pole.phase==shore::Pole::Phase::Slide)effects.play(sounds::effect0010);
             if(sliding&&pole.phase!=shore::Pole::Phase::Slide){
                 effects.stop(sounds::effect0010);
@@ -2573,7 +2588,7 @@ public:
             reading.render(screen,0,scale,area.depth,false,&pier::reader);
         }else if(town.archStep)hero.render(screen,0,std::clamp(18+4*(460-hero.pos.x),18,110),false);
         else if(town.passage>=2&&town.passage<20){} // Fuera de vista entre las puertas.
-        else if(pole.moving())hero.render(screen,0,pole.scale(),false,false,pole.phase==shore::Pole::Phase::Slide?&shore::pulley:&shore::ladder);
+        else if(pole.moving()&&!pole.onTop())hero.render(screen,0,pole.scale(),false,false,pole.phase==shore::Pole::Phase::Slide?&shore::pulley:&shore::ladder);
         else if(estateState.phase==estate::Estate::Phase::Feed&&estateState.tick<25){
             Actor actor=hero;
             actor.pose=estateState.tick<8?6:7;

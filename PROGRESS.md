@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.47 · Órdenes desde los postes
+
+Guybrush conserva el destino o la acción al bajar de cualquiera de los postes de la costa. Es posible pulsar directamente en la casa desde el extremo lejano del cable. La subida recupera los dos sonidos por tramo del traje 35. El guardado distingue las dos orillas y permite retomar la partida sobre el poste.
+
+El índice registra 933 de 1.152 bloques con lógica parcialmente implementados (81,0 %). Quedan 219 por revisar. El cambio de paleta de LS 200 depende del modo de vídeo 14 y sigue pendiente.
+
 ## 0.61.46 · La jaula de Meathook y el túnel
 
 La revelación del ave activa doce verbos con sus atajos de teclado. El panel habitual vuelve al comenzar el reclutamiento o la retirada. El túnel de la derecha y el retroceso hacia la izquierda dan lugar a la conversación de despedida. Meathook recuerda la huida si llegó a acusar a Guybrush de cobarde.

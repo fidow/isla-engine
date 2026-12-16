@@ -1,0 +1,43 @@
+# Los postes y el cable de la sala 48
+
+Los listados proceden de `src/salas/DISK_0005/LE/LF_0048/RO`. El controlador general SC 4 está en la sala 10 del primer disco. `python research/meathook.py` verifica las instrucciones, las coordenadas del mapa, el recurso CO 35 y los datos de animación del motor. `python research/sonidos.py --check` comprueba la asignación del efecto 9.
+
+## Qué ocurre al pulsar desde arriba
+
+LS 204 y LS 203 instalan LS 206 como controlador de verbos al terminar la subida y el cruce respectivamente. En 0000 LS 206 solo intercepta eventos de tipo 2, que corresponden a clics en la escena. Elige el poste y el límite vertical según la zona del actor.
+
+| Orilla | Zona superior | Poste propio | Clic en el fondo que ordena bajar |
+|---|---|---|---|
+| Cercana | 6 | 599 | y mayor que 109 |
+| Lejana, junto a la casa | 9 | 598 | y mayor que 55 |
+
+El límite es estricto. En y 109 o 55, respectivamente, un clic sobre fondo vacío mantiene al jugador arriba. Si hay objeto, la altura deja de decidir. El poste propio y los cuatro tramos de cable 602–605 se atienden sin bajar previamente. Los demás objetos inician LS 205.
+
+En 0080 se encadena SC 4 con los tres parámetros originales, también cuando LS 206 no ha ordenado bajar. SC 4 entrega al sistema de acciones el verbo y los objetos en 0451. En fondo vacío solo camina con el verbo 10 y evento 2 en 045B–047B. Por ejemplo, al pulsar la casa 606 desde la zona 9, la misma orden puede bajar al protagonista y abrir la puerta 596. En el motor, `Pole::needsDescent` decide el descenso y `costa.hpp` conserva la acción pendiente hasta tocar tierra.
+
+OC 599 gira a Guybrush a la derecha al mirar desde la zona 6. OC 598 no incluye ese giro. SC 2 en 02B2–02BC permite omitir la aproximación por la clase 8 que activa LS 204. En el motor, mirar el poste lejano conserva la orientación previa, que difiere al llegar por el cable y al subir desde el suelo. Las pruebas nativas cubren la subida y `tests/postes.py` comprueba la llegada por el cable.
+
+## Subida y descenso
+
+Caminar al poste o usarlo ejecuta LS 204 desde el suelo y LS 205 si el actor ya está en la zona superior correspondiente. La excepción de LS 206 para el poste evita iniciar dos bajadas. Mirar el poste 599 desde la zona 6 ordena girar a la derecha (245) antes del comentario. El poste 598 usa el mismo texto sin ese giro.
+
+| Poste | Inicio de subida | Desplazamiento por tramo | Final de subida | Inicio de descenso | Final de descenso |
+|---|---|---|---|---|---|
+| 599 | (264,128) | 20 píxeles | (248,73) | (248,69) | (264,128) |
+| 598 | (154,66) | 4 píxeles | (153,51) | (153,51) | (154,66) |
+
+LS 204 repite tres veces la pose 6 del traje 35 con ocho pasos por tramo. Tras el tercer desplazamiento, la pose 4 mira a la derecha durante un paso. Se habilitan las zonas 6 y 9, se restaura el traje 1 y el protagonista queda arriba mirando a la izquierda. Tras otra pausa se ordena la pose 3, se instala LS 206 y se activa la clase 8 del poste.
+
+LS 205 comienza con un paso de la pose 4 y luego reproduce tres tramos de la pose 7. Restablece el traje 1, bloquea las zonas 6 y 9, coloca al protagonista al pie del poste, restaura SC 4 y retira la clase 8. Termina con la orden 246. Ambos destinos del guion están un píxel por encima del borde de sus zonas transitables, en y 129 y 67 respectivamente.
+
+## El efecto 9 y el cruce
+
+EN precarga el traje 35 y el efecto 9. En 0061 de LS 204, `ActorOps` asigna los dos recursos. La capa 3 de la pose 6 tiene ocho imágenes y dos marcas `control120`, que preceden a las imágenes tercera y séptima. El motor reproduce seis pasos sonoros en total. La pose 7 invierte las ocho imágenes sin marcas. La asignación de 0061 figura por separado en `sonidos.json` porque la activación se produce durante la animación.
+
+Al usar el pollo 391 con el cable, OC 602 inicia LS 207. Desde las zonas 0–5 el guion ordena caminar al poste 599 y desde 7–8 al 598. Espera la orden y ejecuta LS 203. Si ya está arriba, pasa directamente a LS 203. La pose 8 del traje 35 prepara la polea. El traje 36 acompaña el trayecto con el efecto 10, que se detiene al llegar. El efecto 12 solo suena al cruzar desde la zona 6. En el otro sentido el bit 480 evita repetir el comentario del regreso.
+
+## Paleta pendiente de LS 200
+
+EN inicia LS 200 en 0041. Su primera condición termina el guion salvo cuando `VAR_VIDEOMODE` vale 14. En esa variante, los verbos de inventario 101–106 pasan al color de resaltado 12. Los índices 13 y 10 alternan entre los colores (14,12) y (12,14) cada dos pasos. EX repone ambos índices y restaura el resaltado 13.
+
+El fondo VGA de la sala y la imagen de puerta 596 no contienen píxeles con índices 10 o 13. Tampoco figuran en las paletas de los trajes 1, 35 y 36. La sala 58 en EN 0757–0773 distingue el modo 14 de la rama que modifica los índices 196 y 197. Para la edición estudiada falta identificar una superficie que deba mostrar este parpadeo. LS 200 permanece pendiente. El seguimiento del clic de LS 206 es parcial y se limita a las acciones conectadas de la costa.

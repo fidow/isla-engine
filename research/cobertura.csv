@@ -915,9 +915,9 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 48,LS_0201,parcial,game/rooms/isla.hpp,"Dos orillas, subida automática, recorrido por el cable y escala",src/salas/DISK_0005/LE/LF_0048/RO/LS_0201.sc,99bbd711f018a90ab90cbacfa65f0873f7821096e9d5f70caf1d86b0f4bd2206
 48,LS_0202,parcial,game/rooms/isla.hpp,"Dos orillas, subida automática, recorrido por el cable y escala",src/salas/DISK_0005/LE/LF_0048/RO/LS_0202.sc,13cb68c77720455827bf620bb997a4e1e77ae1760254c5b2640a5e284bd7151a
 48,LS_0203,parcial,game/rooms/isla.hpp,"Dos orillas, subida automática, recorrido por el cable y escala",src/salas/DISK_0005/LE/LF_0048/RO/LS_0203.sc,5ecf337760137ab9927127fa1cf2ca94f59578323d52d9f061504039a9b97d4f
-48,LS_0204,parcial,game/rooms/isla.hpp,Subida y bajada del poste,src/salas/DISK_0005/LE/LF_0048/RO/LS_0204.sc,6dcdf583ba4b560f03156ea15853181888b5898ac0cbe8e0dfced05dad888782
-48,LS_0205,parcial,game/rooms/isla.hpp,Subida y bajada del poste,src/salas/DISK_0005/LE/LF_0048/RO/LS_0205.sc,7728e64aaa7641a611bc67ee597e98d7636516fa565b58787568e582f5ca4904
-48,LS_0206,sin revisar,,,src/salas/DISK_0005/LE/LF_0048/RO/LS_0206.sc,55d5d8e66f047cf9216576e3b165b855cb5484892ce4e46c2f9af21cb130ec4a
+48,LS_0204,parcial,game/rooms/isla.hpp,"Tres tramos de subida y bajada de los postes, con sonidos del traje 35 al subir",src/salas/DISK_0005/LE/LF_0048/RO/LS_0204.sc,6dcdf583ba4b560f03156ea15853181888b5898ac0cbe8e0dfced05dad888782
+48,LS_0205,parcial,game/rooms/isla.hpp,"Tres tramos de subida y bajada de los postes, con sonidos del traje 35 al subir",src/salas/DISK_0005/LE/LF_0048/RO/LS_0205.sc,7728e64aaa7641a611bc67ee597e98d7636516fa565b58787568e582f5ca4904
+48,LS_0206,parcial,game/rooms/isla.hpp,Descenso al pulsar según la orilla y continuación de la orden original,src/salas/DISK_0005/LE/LF_0048/RO/LS_0206.sc,55d5d8e66f047cf9216576e3b165b855cb5484892ce4e46c2f9af21cb130ec4a
 48,LS_0207,parcial,game/rooms/isla.hpp,"Dos orillas, subida automática, recorrido por el cable y escala",src/salas/DISK_0005/LE/LF_0048/RO/LS_0207.sc,0f018c33c56347555eda62be2a104d0999f8cdfe523858c2685d14d720a44a55
 48,OC_0596,parcial,game/rooms/costa.hpp,"Casa, poste, uso del pollo y cable de vuelta",src/salas/DISK_0005/LE/LF_0048/RO/OC_0596.sc,9cdf028f1f43417f8f79525144b13e5fbe40e3a6c25babfb7de1da93a2045532
 48,OC_0597,parcial,game/rooms/costa.hpp,"Salida, poste, cartel y cable",src/salas/DISK_0005/LE/LF_0048/RO/OC_0597.sc,5ed41abe4c99496a1b862b7d8827b6e65331c7bcd732f40c91a867cf97d8f692

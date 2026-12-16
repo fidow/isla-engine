@@ -4,6 +4,8 @@ Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en
 
 En la [celda de la rata](research/carcel.md) se distinguen el repelente y el grog. Las dos puertas recuperan la imagen de cerradura soldada al cerrarse. La jarra se consume al iniciar el vertido. Falta contrastar en DOS los giros y las distancias entre Otis y Guybrush en las dos despedidas.
 
+En la costa, la orden original se reanuda al [bajar del poste](research/postes.md). Falta comparar la cadencia y los sonidos del ascenso con DOS y estudiar la variante gráfica de LS 200, que solo se ejecuta en modo 14.
+
 En la [casa de Meathook](research/meathook.md) funcionan los doce verbos especiales y la retirada por el túnel. Falta comparar la posición exacta que inicia el retroceso de cámara y revisar las acciones propias de la puerta interior 477.
 
 La [visita del sheriff a la cárcel](research/carcel.md) incluye las cuatro respuestas y la salida anticipada. Falta comparar con DOS las velocidades, el acercamiento a Guybrush y la animación de Otis al recuperar la mirilla.
