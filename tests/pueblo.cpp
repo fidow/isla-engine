@@ -411,6 +411,52 @@ static void checkGullArrival(const Coast& game){
     }
     CHECK(back->food.outside);
 }
+static void checkJailVisit(){
+    using Visit=jail::Prison::Visit;
+    for(int branch=0;branch<5;++branch){
+        auto run=std::make_unique<Coast>();
+        run->key('v');
+        run->location=Location::Jail;
+        run->hero.pos={90,128};run->hero.path.clear();
+        run->shop.mintUnlocked=run->shop.mintBought=true;
+        auto& cell=run->prison;
+        cell.fresh=cell.met=true;
+        run->encounter.met=cell.knownSheriff=branch==3;
+        CHECK(loadGame(saveGame(*run)));
+        cell.begin();cell.skip();
+        CHECK(cell.options(false).at(3)==(branch==3?"mockSheriff":"askSheriff"));
+        run->key('4');cell.skip();
+        if(branch!=3){
+            CHECK(cell.visit==Visit::Questions&&cell.options(false).size()==4);
+            run->key(branch==4?'4':'1'+branch);
+        }
+        bool chosen=false,pardon=false,returned=false,sawReply=false;
+        for(int t=0;t<600&&cell.active();++t){
+            run->step();run->draw();
+            if(!cell.pages.empty()){
+                const auto& text=cell.pages.current().text;
+                if(text==jail::lines.at("pardon").front())pardon=true;
+                if(text==jail::lines.at("troubleOtis").front())returned=true;
+                if(branch<4&&cell.speaking()){
+                    constexpr const char* replies[]={"judge","citizens","privacy","law"};
+                    if(text==jail::lines.at(replies[branch]).front())sawReply=true;
+                }
+                cell.pages.advance();
+            }else if(cell.visit==Visit::Answer){
+                CHECK(!chosen&&cell.options(false).size()==4&&saveGame(*run).empty());
+                run->key('1'+branch);chosen=true;
+            }
+        }
+        CHECK(!cell.active()&&chosen==(branch<4)&&pardon==(branch<3));
+        CHECK(returned==(branch<4)&&sawReply==(branch<4));
+        auto loaded=loadGame(saveGame(*run));
+        CHECK(loaded&&loaded->prison.askedSheriff&&loaded->encounter.met==(branch<4));
+        CHECK(loaded->prison.introducedBySheriff==(branch<4));
+        loaded->prison.begin();loaded->prison.skip();
+        CHECK(loaded->prison.options(false).at(3)=="leave");
+    }
+}
+
 static void checkShipyardPassages(){
     auto visit=std::make_unique<Coast>();
     visit->key('v');
@@ -504,6 +550,7 @@ static void checkMachine(){
     CHECK(!run.purse.balance&&run.purse.name().empty());
 }
 int main(){
+    checkJailVisit();
     checkShipyardPassages();
     checkMachine();
     using enum Location;

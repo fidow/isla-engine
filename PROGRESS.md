@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.43 · Fester en la cárcel
+
+Otis puede revelar sus sospechas sobre Fester. El sheriff entra mientras Otis termina de hablar, se acerca a Guybrush, responde a una de cuatro frases y se marcha por la puerta. La despedida anticipada conserva la presentación posterior de Otis. El guardado recuerda si Guybrush agotó el tema y si Fester llegó a intervenir.
+
+El índice registra 927 de 1.152 bloques con lógica parcialmente implementados (80,5 %). Quedan 225 por revisar. El [contraste de la cárcel](research/carcel.md) documenta las ramas y los puntos de movimiento.
+
 ## 0.61.42 · Pasos entre niveles del astillero
 
 Ya se puede subir a la zona alta y volver al muelle. El personaje se acerca al paso y espera seis ciclos antes de cruzar. Durante esa pausa se bloquean las órdenes y el guardado.

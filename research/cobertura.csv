@@ -438,20 +438,20 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 31,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/EX.sc,a2cd0c816ed94915aaae51a7f1585d654fd3168baf0d44e81a790157a09ba543
 31,LS_0200,parcial,game/rooms/carcel.hpp,Paseo de los presos y luces,src/salas/DISK_0003/LE/LF_0031/RO/LS_0200.sc,0c846ca8611afb836c65eb1f61d3a8e4613992a6254012af9c6d59d138345a73
 31,LS_0201,parcial,game/rooms/carcel.hpp,Paseo de los presos y luces,src/salas/DISK_0003/LE/LF_0031/RO/LS_0201.sc,6439d937ac323315ce315d3e12568daafe3e638d855b481b23133f6566ea8a89
-31,LS_0202,parcial,game/rooms/carcel.hpp,"Primer encuentro, opciones, menta e intercambio del repelente",src/salas/DISK_0003/LE/LF_0031/RO/LS_0202.sc,a976431a6010b60836f291a4ef649e20e76a7de3617bbf86aed933d55c2b86eb
-31,LS_0203,parcial,game/rooms/carcel.hpp,"Primer encuentro, opciones, menta e intercambio del repelente",src/salas/DISK_0003/LE/LF_0031/RO/LS_0203.sc,e605b3423b336ad5c75819ec0cd89cb4eea657eb882d55007c1857aca3aef230
+31,LS_0202,parcial,game/rooms/carcel.hpp,"Conversación con Otis, preguntas sobre Fester y entrada del sheriff",src/salas/DISK_0003/LE/LF_0031/RO/LS_0202.sc,a976431a6010b60836f291a4ef649e20e76a7de3617bbf86aed933d55c2b86eb
+31,LS_0203,parcial,game/rooms/carcel.hpp,"Primer encuentro, menta e intercambio del repelente",src/salas/DISK_0003/LE/LF_0031/RO/LS_0203.sc,e605b3423b336ad5c75819ec0cd89cb4eea657eb882d55007c1857aca3aef230
 31,LS_0204,parcial,game/rooms/carcel.hpp,Paseo de los presos y luces,src/salas/DISK_0003/LE/LF_0031/RO/LS_0204.sc,ffe973ffbab72d391492997780c94fe7265a337ea526e8193d5746327093e3ab
 31,LS_0205,parcial,game/rooms/carcel.hpp,Paseo de los presos y luces,src/salas/DISK_0003/LE/LF_0031/RO/LS_0205.sc,fddece7e966d1dfdfccd3f1c6ef043933fbbbdd3d0368cc7f299f0449d39a988
 31,LS_0206,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/LS_0206.sc,c8aa8ef65389fa7979184e2e2c2f8906827ed2f11d9ad12ee1c842bfbbb07462
 31,LS_0207,parcial,game/rooms/carcel.hpp,Paseo de los presos y luces,src/salas/DISK_0003/LE/LF_0031/RO/LS_0207.sc,d0c389054f209180e28f8536330cbd211520d1c3c88cb757e4d4b87a41b6e680
 31,LS_0208,parcial,game/rooms/carcel.hpp,Dos fugas y desenlaces de la conversación con Otis,src/salas/DISK_0003/LE/LF_0031/RO/LS_0208.sc,40a8a39891c2ce27fb95989c9b83779c5c1d5f3259eb55b942d98eca9be69938
-31,LS_0209,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/LS_0209.sc,8c07cfd34ab6910299fdef6c51c65c6ad46728be547f0c5d98570418fa331d92
+31,LS_0209,parcial,game/rooms/carcel.hpp,"Cuatro respuestas al sheriff, despedida y regreso de Otis a la mirilla",src/salas/DISK_0003/LE/LF_0031/RO/LS_0209.sc,8c07cfd34ab6910299fdef6c51c65c6ad46728be547f0c5d98570418fa331d92
 31,OC_0413,parcial,game/rooms/costa.hpp,"Salida, celdas cerradas y apertura del pastel",src/salas/DISK_0003/LE/LF_0031/RO/OC_0413.sc,48f78ba53a72b54414bf951ca6ecee909287b21128216a88f1188c7e2c009bd7
 31,OC_0414,parcial,game/rooms/costa.hpp,"Salida, celdas cerradas y apertura del pastel",src/salas/DISK_0003/LE/LF_0031/RO/OC_0414.sc,70194d58b3c60afbef802ca493a9506c50bcdf4eb127b2d6dabd9634aa7e01b6
 31,OC_0415,parcial,game/rooms/costa.hpp,"Salida, celdas cerradas y apertura del pastel",src/salas/DISK_0003/LE/LF_0031/RO/OC_0415.sc,4bd25ea87917c15cc4eda2b785a2ec642d09aaeffddddcdac940b39d70370e3d
 31,OC_0416,parcial,game/rooms/costa.hpp,Las dos cerraduras admiten el grog,src/salas/DISK_0003/LE/LF_0031/RO/OC_0416.sc,8f76cfe04bb8d594f4df2ea1140d8fff1d4597ad927983a659fcc23eae6fe06b
 31,OC_0417,parcial,game/rooms/costa.hpp,Las dos cerraduras admiten el grog,src/salas/DISK_0003/LE/LF_0031/RO/OC_0417.sc,9f82608983002a3f44a93ce00cddfbc8bac647664549c6f2c3b5b48ff5847c65
-31,OC_0418,parcial,game/rooms/carcel.hpp,"Primer encuentro, opciones, menta e intercambio del repelente",src/salas/DISK_0003/LE/LF_0031/RO/OC_0418.sc,11885a4f5ab4a82182abd36873abf859aa84724b638dea0b40565c912b4879d2
+31,OC_0418,parcial,game/rooms/carcel.hpp,"Primer encuentro, menta e intercambio del repelente",src/salas/DISK_0003/LE/LF_0031/RO/OC_0418.sc,11885a4f5ab4a82182abd36873abf859aa84724b638dea0b40565c912b4879d2
 31,OC_0419,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/OC_0419.sc,9cbcb0e3f92b06c665251e50dfd0e3495062a5523260c3c9711cb3466466ca4d
 31,OC_0420,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/OC_0420.sc,47bd78d03679714ea23bb1c3acbd1fd376caf5084cde0fb734618bab167ad8da
 31,OC_0421,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/OC_0421.sc,acc93f29ddca5ab34938ca683ff0728a8af20e8328d106bcf730067e24a5d04d

@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 926 tienen cobertura parcial y 723 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 226 con lógica por revisar.
+De los 1.649 bloques, 927 tienen cobertura parcial y 722 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 225 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -182,7 +182,7 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 
 ## Dependencias de la lima
 
-`python research/carcel.py --check` comprueba la ruta e identifica 22 intervenciones en research/carcel.json. El recorrido principal se implementa en game/rooms/carcel.hpp, game/rooms/tienda.hpp y game/rooms/costa.hpp. Faltan ramas de conversación, la liberación del preso y los encuentros posteriores.
+`python research/carcel.py --check --comparar` comprueba la ruta, las 22 intervenciones de research/carcel.json y las 30 entradas de la [visita del sheriff](carcel.md). El recorrido principal se implementa en game/rooms/carcel.hpp, game/rooms/tienda.hpp y game/rooms/costa.hpp. Quedan ramas de la conversación con Otis por contrastar.
 
 1. OC_0443 de la calle alta lleva a la cárcel 31. El primer intento de conversación con 418 activa el bit 420. El final de LS_0203 también permite activarlo al entregar algo.
 2. En la tienda, LS_0211 ofrece la opción 124 si el bit 420 está activo y el 312 está apagado. Exige saldo positivo. Activa 312, entrega la menta 409 y carga un doblón.

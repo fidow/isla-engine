@@ -54,7 +54,7 @@ struct Prison {
             escape=Offer;
             if(pact==2){line("fool");line("laugh");}
             else{
-                if(!named){line("name");named=true;}
+                if(!named&&!introducedBySheriff){line("name");named=true;}
                 line("offer");line("crew",true);line("captive",true);
                 line("see");line("well");line("pirate");line("distraction");
             }
@@ -90,6 +90,67 @@ struct Prison {
     void say(const std::string& key,bool player=false){
         for(auto& t:lines.at(key))pages.say(player?Voice::Player:Voice::Other,t);
     }
+    // LS 202 y 209. La primera pregunta consume el tema aun si se pide un abogado.
+    enum class Visit { None, Questions, Story, Enter, Interrupt, Approach, Answer, Retort,
+                       Reply, Withdraw, Warning, Exit, Return, End };
+    Visit visit=Visit::None;
+    Actor sheriff{estate::foyer::sheriff,{289,116},Left,{}};
+    bool introducedBySheriff=false,askedSheriff=false,knownSheriff=false,hasRemover=false;
+    int pause=0;
+    bool visible()const{return visit>=Visit::Enter&&visit<=Visit::Exit;}
+    bool speaking()const{return !pages.empty()&&pages.current().cue==9;}
+    void fester(const std::string& key){
+        for(auto& text:lines.at(key))pages.say(Voice::Other,text,0,0,9);
+    }
+    void story(){
+        say("wicked");say("oldSheriff");visit=Visit::Story;
+    }
+    void answer(const std::string& key){
+        if(key=="smellsOtis"){
+            prisoner.path={{45,125}};visit=Visit::Retort;return;
+        }
+        fester(key=="innocentOtis"?"judge":key=="privateOtis"?"privacy":"law");
+        if(key!="lateOtis")say("pardon",true);
+        fester("illegal");visit=Visit::Reply;
+    }
+    void advanceVisit(Actor& hero,bool& metSheriff){
+        using enum Visit;
+        if(pause){--pause;return;}
+        sheriff.step();
+        if(visit>=Approach&&visit<=Return)prisoner.step(2,1);
+        if(!pages.empty()||!sheriff.path.empty())return;
+        switch(visit){
+        case Story:
+            introducedBySheriff=metSheriff=true;
+            say("suspicious");pause=3;sheriff.path={{262,120}};visit=Enter;break;
+        case Enter:
+            sheriff.facing=Left;hero.facing=Right;
+            fester("enoughOtis");say("surprised");visit=Interrupt;break;
+        case Interrupt:
+            prisoner.path={{15,118}};sheriff.path={{hero.pos.x+50,hero.pos.y}};
+            visit=Approach;break;
+        case Approach:
+            fester("vagrant");visit=Answer;break;
+        case Retort:
+            if(!prisoner.path.empty())break;
+            say("sarcastic");fester("citizens");say("pardon",true);fester("illegal");visit=Reply;break;
+        case Reply:
+            sheriff.path={{262,120}};visit=Withdraw;break;
+        case Withdraw:
+            sheriff.facing=Left;pause=2;visit=Warning;break;
+        case Warning:
+            fester("watching");visit=Exit;break;
+        case Exit:
+            if(sheriff.pos!=approach413){sheriff.path={approach413};break;}
+            prisoner.path={{54,125}};visit=Return;break;
+        case Return:
+            if(!prisoner.path.empty())break;
+            prisoner.facing=Right;pause=4;visit=End;break;
+        case End:
+            say("foolOtis");say("troubleOtis");conversation=false;visit=None;break;
+        default:break;
+        }
+    }
     void begin(){
         conversation=true;
         say(met?"again":"rescue");
@@ -97,11 +158,15 @@ struct Prison {
     }
     std::vector<std::string> options(bool spray)const{
         if(!conversation||!pages.empty())return {};
+        if(visit==Visit::Questions)return {"festerWhat","festerWhy","festerJail","festerBye"};
+        if(visit==Visit::Answer)return {"innocentOtis","smellsOtis","privateOtis","lateOtis"};
+        if(visit!=Visit::None)return {};
         if(meal)return {"gross","roast"};
         std::vector<std::string> out;
         if(!named)out.push_back("who");
         if(!ate)out.push_back("food");
         if(!asked&&!exchanged)out.push_back(spray?"askFile":"help");
+        if(!hasRemover&&!askedSheriff)out.push_back(knownSheriff?"mockSheriff":"askSheriff");
         if(hasLetter&&pact<2)out.push_back(pact?"enlist":"news");
         out.push_back("leave");
         return out;
@@ -115,6 +180,18 @@ struct Prison {
         }
         if(key=="enlist"){pact=2;line(key,true);line("yes");line("until");conversation=false;return;}
         say(key,true);
+        if(key=="askSheriff"||key=="mockSheriff"){
+            askedSheriff=true;
+            if(knownSheriff){say("dryReply");story();}
+            else{say("warningFester");visit=Visit::Questions;}
+            return;
+        }
+        if(visit==Visit::Questions){
+            if(key=="festerBye"){say("cheapLawyer");visit=Visit::None;conversation=false;return;}
+            if(key=="festerJail")say("denyFester");
+            story();return;
+        }
+        if(visit==Visit::Answer){answer(key);return;}
         if(key=="who"){named=true;say("introduction");say("innocent");}
         if(key=="askFile"){asked=true;say("noFile");say("deal");}
         if(key=="help"){asked=true;say("free");say("vermin");say("trade");}
@@ -124,7 +201,7 @@ struct Prison {
     }
     void skip(){
         if(!pages.empty())pages.clear();
-        else conversation=meal=false;
+        else if(visit==Visit::None)conversation=meal=false;
     }
     void interact(Verb verb,int item,store::Shop& shop){
         if(verb==Verb::Look){say("nervous",true);return;}
@@ -141,12 +218,14 @@ struct Prison {
         else {say("victim");say("breath",true);say("disgust",true);say("rats");}
         shop.mintUnlocked=true;
     }
-    void step(){
+    void step(Actor& hero,bool& metSheriff){
         clock=(clock+1)%3600;
         pages.step();
         if(escape!=Escape::None){
             prisoner.step(3,1);neighbour.step(3,1);advanceEscape();return;
         }
+        if(visit!=Visit::None)advanceVisit(hero,metSheriff);
+        if(visit>=Visit::Approach&&visit<=Visit::Return)return;
         if(active()){
             if(prisoner.pos!=Point{54,125})prisoner.path={{54,125}};
             else {prisoner.path.clear();prisoner.facing=Right;}
@@ -161,7 +240,8 @@ struct Prison {
     void draw(Screen& screen)const{
         const Bitmap flames[]={img424,img425,img426,img427,img428,img429,img430,img431,img432};
         for(int i=0;i<3;++i)screen.tile(flames[3*i+((clock/4+i*2)%3)],{96+96*i,72},0);
-        bool talking=!pages.empty()&&pages.current().voice==Voice::Other;
+        if(visible())sheriff.render(screen,0,255,false,speaking());
+        bool talking=!pages.empty()&&pages.current().voice==Voice::Other&&!speaking();
         if(mugs.ratFree){
             screen.tile(img415,{136,80},0);screen.tile(img422,{168,88},0);screen.tile(img423,{160,96},0);
         }
@@ -175,8 +255,8 @@ struct Prison {
             }
             return;
         }
-        if(!active()||prisoner.pos!=Point{54,125}){
-            prisoner.render(screen,0,255,true);
+        if(!active()||prisoner.pos!=Point{54,125}||(visit>=Visit::Approach&&visit<=Visit::Return)){
+            prisoner.render(screen,0,255,true,talking);
             return;
         }
         // LS 202 abre la mirilla antes de colocar los brazos y la cabeza.

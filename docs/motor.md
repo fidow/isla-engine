@@ -420,6 +420,10 @@ Los dos robos comparten los [efectos del despacho](../research/despacho.md) en `
 
 ### La cárcel, la lima y el ídolo
 
+Para presenciar la visita de Fester, entrega la menta a Otis antes de obtener el quitagrapas en la mansión. Pregunta por el sheriff y elige una de las tres primeras réplicas. La cuarta pide un abogado y termina la charla. Si ya conociste al sheriff en el callejón, Otis reconoce el nombre y pasa directamente a sus sospechas. El salto de depuración «Otis en la cárcel» sitúa la historia después del robo, cuando esta pregunta ya no está disponible.
+
+La prueba `python tests/fester.py` parte de una partida anterior al robo. Comprueba los textos de los tres menús, selecciona el comentario sobre el olor de Otis y recarga la partida tras la salida del sheriff. El campo del pacto admite los sufijos opcionales `:1` para la visita y `:2` para la despedida sin visita. Las partidas anteriores conservan el valor sin sufijo.
+
 1. Desde la calle alta entra por la pequeña entrada a la izquierda de la tienda, en la posición (462, 66) del fondo completo. Habla con el prisionero de la celda izquierda. El primer encuentro habilita una pregunta nueva para el tendero.
 2. En la tienda, habla con el tendero y pide un caramelo de menta. Cuesta un doblón. La opción desaparece después de comprar el paquete.
 3. Vuelve a la cárcel y pulsa **Objetos >**. Selecciona los caramelos en la última fila y pulsa en el prisionero. Puedes preguntarle su nombre, por la comida o por la lima. Esc avanza el diálogo y, cuando se muestran las opciones, termina la conversación.

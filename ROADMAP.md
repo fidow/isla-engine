@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+La [visita del sheriff a la cárcel](research/carcel.md) incluye las cuatro respuestas y la salida anticipada. Falta comparar con DOS las velocidades, el acercamiento a Guybrush y la animación de Otis al recuperar la mirilla.
+
 En la mansión, los dos robos comparten los [efectos del despacho](research/despacho.md) y el movimiento de cámara. El segundo robo conserva la salida por la ventana al saltar la búsqueda. Falta comparar la duración de las intervenciones y las animaciones con la edición original y revisar las llamadas restantes de la sala 53.
 
 En el astillero funcionan los cobros de la máquina de grog y la selección de banderines según la cámara. Los pasos 680 y 681 conectan los dos niveles. Falta contrastar con DOS la cadencia de los banderines y la prioridad de los clics donde coinciden el barco y los accesos.

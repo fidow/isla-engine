@@ -38,6 +38,7 @@ inline std::string saveGame(const Coast& game){
        <<' '<<h.fled<<' '<<h.seen<<' '<<h.recruited<<' '<<(game.location==Location::House&&h.phase==hook::House::Phase::Bird);
     game.prison.mugs.write(out);
     out<<' '<<game.prison.pact;
+    if(game.prison.askedSheriff)out<<(game.prison.introducedBySheriff?":1":":2");
     out<<' '<<game.carla.recruited<<' '<<game.hideoutSeen;
     out<<' '<<game.plunge.hasLetter<<' '<<game.meeting.excuse;
     const auto& cell=game.prison;
@@ -225,6 +226,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         }
     }else if(room==29||room==37)return {};
     if(version>=17&&(!game->prison.mugs.read(in)||!(in>>game->prison.pact)||game->prison.pact<0||game->prison.pact>2))return {};
+    if(version>=23&&in.peek()==':'){
+        in.get();
+        int topic=in.get();
+        if((topic!='1'&&topic!='2')||in.peek()!=' ')return {};
+        game->prison.introducedBySheriff=topic=='1';
+        game->prison.askedSheriff=true;
+    }
     if(version>=16&&!(in>>game->carla.recruited>>game->hideoutSeen))return {};
     if(version>=15&&!(in>>game->plunge.hasLetter))return {};
     auto& meeting=game->meeting;
@@ -238,7 +246,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(!(in>>game->shop.mintUnlocked>>game->shop.mintBought>>cell.fresh>>cell.met
             >>cell.named>>cell.asked>>cell.ate>>cell.exchanged>>cell.file>>cell.idol))return {};
         if((game->shop.mintBought&&!game->shop.mintUnlocked)||(cell.fresh&&!game->shop.mintBought)
-           ||cell.met!=cell.fresh||((cell.named||cell.asked||cell.ate||cell.exchanged)&&!cell.met)
+           ||cell.met!=cell.fresh||((cell.named||cell.asked||cell.askedSheriff||cell.ate||cell.exchanged)&&!cell.met)
            ||((cell.idol||cell.file)&&!cell.exchanged)||(cell.idol&&cell.file))return {};
     }else if(room==31)return {};
     auto& yard=game->estateState;

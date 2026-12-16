@@ -211,5 +211,110 @@
   "take": [
     "Coger",
     "fabuloso ídolo"
+  ],
+  "askSheriff": [
+    "¿Quién es el sheriff?"
+  ],
+  "mockSheriff": [
+    "El sheriff Shinetop es un idiota, ¿Verdad?"
+  ],
+  "dryReply": [
+    "No me digas."
+  ],
+  "warningFester": [
+    "¿Aún no te has encontrado con el sheriff?",
+    "Eres un hombre afortunado.",
+    "Es mejor no toparse con Fester Shinetop."
+  ],
+  "festerWhat": [
+    "¿Fester qué?"
+  ],
+  "festerWhy": [
+    "¿Qué tiene de malo?"
+  ],
+  "festerJail": [
+    "Sólo dices eso porque te ha encarcelado."
+  ],
+  "festerBye": [
+    "Lo tendré en cuenta.  Hasta luego."
+  ],
+  "denyFester": [
+    "¡No!  Pregunta a quien quieras^"
+  ],
+  "cheapLawyer": [
+    "¡Búscame un abogado!",
+    "¡Uno barato!"
+  ],
+  "wicked": [
+    "Fester Shinetop es el hombre más malvado de Mêlée Island.",
+    "Menos mal que la Gobernadora le vigila casi siempre."
+  ],
+  "oldSheriff": [
+    "Antes teníamos a un hombre justo y decente como sheriff--",
+    "--pero murió reciéntemente de forma misteriosa."
+  ],
+  "suspicious": [
+    "Si me pides opinión, creo que el nuevo sheriff tiene algo que ver."
+  ],
+  "enoughOtis": [
+    "¡Creo que ya has hablado más de la cuenta, Otis!"
+  ],
+  "surprised": [
+    "Anda."
+  ],
+  "vagrant": [
+    "Espero que no hayas tomado en serio a este sucio vagabundo. Diría",
+    "lo que fuese por librarse de pagar su deuda con la sociedad."
+  ],
+  "innocentOtis": [
+    "A mi me parece inocente.  ¿Por qué no le dejas en libertad?"
+  ],
+  "smellsOtis": [
+    "Está MUY sucio.  Y huele fatal."
+  ],
+  "privateOtis": [
+    "Si no te importa. Esta es una conversación privada."
+  ],
+  "lateOtis": [
+    "¡Horror! ¡MIRA que hora es ya! Me quedaría a charlar, pero^"
+  ],
+  "judge": [
+    "¿Por qué no te preocupas por ti, forastero?",
+    "Yo decido quién es inocente y quién culpable por aquí."
+  ],
+  "sarcastic": [
+    "Vaya, muchas gracias."
+  ],
+  "citizens": [
+    "Tienes mucha cara al venir al pueblo y juzgar a los ciudadanos.",
+    "Si no te gusta como huelen los ciudadanos de mi pueblo, te puedes marchar cuando gustes."
+  ],
+  "privacy": [
+    "A mí no me levantes la voz, machote.",
+    "O gustosamente te encerraré allí dentro con Otis^",
+    "^y así podríais tener muchas conversaciones privadas."
+  ],
+  "law": [
+    "Ya veo.",
+    "No te falta tiempo para hablar con criminales pero luego huyes de la fuerza de la ley."
+  ],
+  "pardon": [
+    "Perdone."
+  ],
+  "illegal": [
+    "No se lo que pretendes^",
+    "^pero sea lo que sea, seguro que es ilegal.",
+    "Así que ya lo puedes ir olvidando."
+  ],
+  "watching": [
+    "Vayas donde vayas en Mêlée, te estaré vigilando.",
+    "Y si tramas algo, te encerraré para el resto de tus días."
+  ],
+  "foolOtis": [
+    "Ves, ¿Es tonto o qué?",
+    "¿Has visto lo que tengo que aguantar?"
+  ],
+  "troubleOtis": [
+    "Será mejor que te vayas antes de que nos metamos en un lío."
   ]
 }

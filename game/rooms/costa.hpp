@@ -979,6 +979,8 @@ class Coast : public Mirador {
                 if(prison.escape==jail::Prison::Escape::Rat)effects.play(sounds::effect0047);
             }else if(object.id==418){
                 prison.hasLetter=plunge.hasLetter;
+                prison.hasRemover=estateState.raided;
+                prison.knownSheriff=encounter.met;
                 prison.interact(verb,food.usingItem,shop);
                 if(!estateState.raided&&prison.fresh)estateState.showLoot=false;
             }else if(object.id>=414&&object.id<=417)message(jail::lines.at("locked").front());
@@ -2235,7 +2237,7 @@ public:
         if(location==Location::Jail){
             bool busy=prison.active();
             auto before=prison.escape;
-            prison.step();
+            prison.step(hero,encounter.met);
             if(before!=prison.escape&&prison.escape==jail::Prison::Escape::Rust)effects.play(sounds::effect0047);
             if(busy)return;
         }
@@ -2593,8 +2595,8 @@ public:
             screen.speech(line.text,at.x-screen.camera,at.y-50,player?15:12);
         }
         if(!prison.pages.empty()){
-            auto pos=egoTalking?hero.pos:prison.prisoner.pos;
-            screen.speech(prison.pages.current().text,pos.x,pos.y-48,egoTalking?15:14);
+            auto pos=egoTalking?hero.pos:prison.speaking()?prison.sheriff.pos:prison.prisoner.pos;
+            screen.speech(prison.pages.current().text,pos.x,pos.y-48,egoTalking?15:prison.speaking()?12:14);
         }
         if(cookTalk.active()){
             if(!cookTalk.pages.empty()){
