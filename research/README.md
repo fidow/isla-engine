@@ -2,6 +2,12 @@
 
 La fuente de evidencia es la copia de MONKEY del usuario. Estos scripts se usan sólo para investigación y migración. El motor y CMake no dependen de esta carpeta.
 
+## Respuestas directas por objeto y verbo
+
+`python research/respuestas.py --check` comprueba [respuestas.csv](respuestas.csv). Sin esa opción regenera el índice. La herramienta verifica las huellas de los listados OC y sigue las entradas de su tabla de verbos. Selecciona solo respuestas directas de Guybrush formadas por páginas literales y una terminación inmediata. Contrasta el texto CP850 y las pausas con `textos.json`. Busca coincidencias exactas en las listas de cadenas del primer nivel de los JSON de `game/dialogues`.
+
+Cada fila representa una entrada de verbo. Un objeto puede compartir una misma respuesta entre varios verbos. La columna `bloque` refleja el estado del bloque completo. Una clave vacía puede corresponder a texto construido en C++, anidado o modificado. Una coincidencia tampoco garantiza la interacción. Para la bodega, `python tests/respuestas.py` verifica las siete claves nuevas y la prueba nativa de depuración acciona los objetos. [Detalle de la bodega](bodega.md).
+
 ## Trazabilidad
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.

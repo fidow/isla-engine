@@ -62,6 +62,7 @@ class Coast : public Mirador {
             if(barTalk.memory.allTrials())service.reset(0,0);
             else service.start(town);
         }
+        if(dest==Location::Hold)supplies.holdTick=0;
         if(dest==Location::Kitchen){service.open=true;food.air=0;food.bird.pos={252,133};food.bird.pose=8;}
         if(dest==Location::Fortune)voodoo.musicDelay=30;
         location=dest;
@@ -244,6 +245,12 @@ class Coast : public Mirador {
                     narrateShip(!supplies.locker?"oldChest":supplies.wine?"noWine":"wine");
                     if(supplies.locker){supplies.wine=true;cabin.page=4;}
                 }
+                break;
+            case 98:
+                if(verb==Open||verb==Look)narrateShip(verb==Open?"emptyBarrelsOpen":"emptyBarrelsLook");
+                break;
+            case 106:
+                if(verb==Open||verb==Look)narrateShip(verb==Open?"rustedChestsOpen":"rustedChestsLook");
                 break;
             case 97:case 107:
                 if(verb==Look||verb==Open)narrateShip(id==97?(verb==Open?"rustLocked":"rusty"):(verb==Open?"blackLocked":"blackChest"));
@@ -490,6 +497,12 @@ class Coast : public Mirador {
         }else if(cabin.page==4){
             if(row==0)narrateShip(actions.selected==Verb::Use?"wearPan":"saucepan");
             if(row==1)narrateShip("flag");
+            if(row==2){
+                auto verb=secondary?Verb::Look:actions.selected;
+                if(verb==Verb::Open)narrateShip("wineOpen");
+                else if(verb==Verb::Close)narrateShip("wineClose");
+                else if(verb==Verb::Look||verb==Verb::Walk)narrateShip("wineLook");
+            }
         }else if(cabin.page==0){
             if(row==3){
                 cabin.bookmark=true;
@@ -1772,6 +1785,7 @@ public:
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
     }
     void step(){
+        if(location==Location::Hold)supplies.stepHold(effects);
         if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step();
         if(encounter.busy()){encounter.step(hero);return;}
         if(location==Location::HighStreet&&!encounter.met){

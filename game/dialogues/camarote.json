@@ -188,6 +188,28 @@
   "metal": [
     "Parece un baúl metálico muy pesado."
   ],
+  "emptyBarrelsOpen": [
+    "Están vacíos."
+  ],
+  "emptyBarrelsLook": [
+    "Sólo son viejos barriles vacíos."
+  ],
+  "rustedChestsOpen": [
+    "Están todos cerrados y oxidados."
+  ],
+  "rustedChestsLook": [
+    "Sólo son viejos baúles oxidados."
+  ],
+  "wineOpen": [
+    "Umm, buen bouquet."
+  ],
+  "wineClose": [
+    "Creo que necesita estar a temperatura ambiente un poco más."
+  ],
+  "wineLook": [
+    "No soy un enólogo, pero según veo por el color^",
+    "^este sí que es un buen vino."
+  ],
   "wine": [
     "Hay BUEN vino aquí dentro.",
     "Me lo voy a llevar."

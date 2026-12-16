@@ -1,5 +1,11 @@
 # Compilar y jugar con el motor independiente
 
+## Bodega del barco (0.61.3)
+
+En **F8 → Viaje → 3** puedes abrir y examinar los barriles del extremo derecho y el grupo de baúles delante de la escalera. Para probar el vino, abre y mira dentro del baúl de la esquina inferior derecha. Selecciona Abrir, Cerrar o Mirar sobre el vino del inventario. Mirar tiene dos páginas. Los textos se editan en `game/dialogues/camarote.json`.
+
+`python tests/bodega.py` compara las dos zonas animadas con los seis PNG de la sala 8 en Chromium. Requiere el servidor web local y Playwright. La prueba nativa de depuración verifica las respuestas de los dos objetos, la inspección y conservación del vino y la selección de efectos.
+
 ## Máscaras de objeto (0.61.2)
 
 Para cambiar la silueta de un objeto, edita `assets/object-masks/SSSS-OOOO-P.png`. Usa el número de sala, el de objeto y el plano, empezando en 1. Conserva el modo de un bit y el tamaño de la imagen de color. Por ejemplo, el baúl abierto del camarote usa `0007-0084-1.png` y `0007-0084-2.png`. Una zona negra elimina la oclusión anterior de ese plano. Una zona blanca oculta el personaje. Si dos imágenes se solapan, prevalece la última dibujada.

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.61.3 · Bodega del barco
+
+El jugador puede abrir y examinar los barriles vacíos y el segundo grupo de baúles oxidados. El vino tiene tres respuestas editables. Mirar conserva la pausa entre sus dos páginas. La bodega alterna seis imágenes en dos zonas y elige entre tres efectos ambientales. La temporización sigue pendiente de comparación. [Referencias y límites](research/bodega.md).
+
+Pasaron las 13 pruebas de Windows y las 13 de Linux, además de la verificación de los paquetes y del servidor local. Las pruebas de Chromium verificaron las tres parejas sincronizadas, el recorrido del viaje y la presencia de sonido ambiental sin música, que se silencia al abrir F8. La web generada desde el ZIP de fuentes coincide en los cuatro archivos con la local. Después se amplió la prueba de audio y se comprobó que era el único archivo diferente del ZIP final.
+
+El índice registra 860 bloques parciales y 789 sin revisar. Hay 292 con lógica pendiente de revisión, 466 registros de objeto sin instrucciones locales y 31 bloques con solo la instrucción final. El [índice de respuestas](research/respuestas.csv) identifica 239 entradas simples por objeto y verbo. De ellas 150 coinciden en texto y división de páginas con al menos una clave editable. No implica que las 150 rutas se ejecuten correctamente.
+
 ## 0.61.2 · Oclusión de objetos
 
 Las 532 imágenes de objetos distintas que procesa el compilador incluyen 396 con un plano, 70 con dos y 66 en salas sin máscara. Los 536 planos asociados se componen al dibujar la imagen. Se eliminó el repintado aproximado del baúl del camarote. El [análisis de la rutina original](research/planos-vga.md) documenta la escritura por reemplazo y los cinco PNG con 80 píxeles inferidos en total. Los JSON parciales siguen conservando los huecos originales.

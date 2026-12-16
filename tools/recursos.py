@@ -380,7 +380,7 @@ def export():
     for ns,key in [('title','0097'),('sea','0087'),('deck','0019'),('cabin','0007'),('hold','0008'),('passage','0009'),('galley','0014'),('mast','0017'),('recipe','0084'),('partThree','0098'),('partFour','0095'),('church','0078'),('altar','0045'),('nightSky','0010'),('portraitEnd','0089'),('beach','0020'),('jungle','0002'),('grove','0021'),('crack','0018'),('coast','0001'),('west','0003'),('center','0004'),('east','0005'),('north','0006'),('maze','0039'),('cliff','0070'),('ghostDeck','0077'),('bunks','0073'),('captainRoom','0072'),('cellar','0074'),('brig','0071'),('hull','0075'),('navigatorView','0086'),('hall','0065'),('plaza','0012'),('sanctuary','0069'),('village','0025'),('hut','0027'),('summit','0011'),('terrace','0016'),('river','0015'),('pond','0040'),('fort','0080')]:
         emit('namespace '+ns+' {')
         room(key,range(9,18) if ns=='jungle' else ())
-        for obj in {'coast':[18,19,20,21,22,23,293,296],'west':[45],'east':[43],'north':[79],'pond':[297],'fort':[842],'crack':[253,254,255],'grove':[281],'beach':[271,273,278],'jungle':[33],'deck':[261,263],'cabin':[81,82,83,84,85,86,87,88,89],'galley':[177,178,179,180,181,182,183],'hold':[96]}.get(ns,[]):
+        for obj in {'coast':[18,19,20,21,22,23,293,296],'west':[45],'east':[43],'north':[79],'pond':[297],'fort':[842],'crack':[253,254,255],'grove':[281],'beach':[271,273,278],'jungle':[33],'deck':[261,263],'cabin':[81,82,83,84,85,86,87,88,89],'galley':[177,178,179,180,181,182,183],'hold':[96,99,100,101,102,103,104]}.get(ns,[]):
             bitmap('img'+str(obj),f'objects/{key}-{obj:04}.png')
         layouts=read('game/rooms/laberinto.json')
         if ns=='maze':

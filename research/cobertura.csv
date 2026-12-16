@@ -815,13 +815,13 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 7,SC_0145,parcial,game/rooms/costa.hpp,"Entrada, objetos del escritorio, baúl, armario con llave, cama, diario, marcapágina y salida",src/salas/DISK_0005/LE/LF_0007/SC_0145.sc,e1691df5d6de35563ed6b129dd4a226dff3be25c93852246c17e412b8fa534c1
 8,EN,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/EN.sc,5ee7040ecdfa5b54602fb2da4c03feb228f51c336fe96036ff20cc9d555e855c
 8,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/EX.sc,4f45cc47f6e7aa050d9fc4cf11c38cdf1b09adbc77a48e7a9039bcff133294ce
-8,LS_0200,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/LS_0200.sc,238bf433eac0a74f8fcfa397462cc2dda85ae8dd42eb30009c5c1a7c3b86a100
+8,LS_0200,parcial,game/puzzles/receta.hpp,Tres parejas de imágenes animadas y elección de efectos de la bodega,src/salas/DISK_0005/LE/LF_0008/RO/LS_0200.sc,238bf433eac0a74f8fcfa397462cc2dda85ae8dd42eb30009c5c1a7c3b86a100
 8,OC_0093,parcial,game/rooms/costa.hpp,"Escalera y baúles de la bodega, obtención de vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0093.sc,111ccb8e4d3c210cda498eb60054ca50a6e71b8ff9f1e974ce4a985d738bc9f8
 8,OC_0094,parcial,game/rooms/costa.hpp,Recogida de una porción para la olla,src/salas/DISK_0005/LE/LF_0008/RO/OC_0094.sc,2499a3d08cf582ac3e69581e93154dbe71eae84d6d4d3a5a66633c7396f1847b
 8,OC_0095,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0095.sc,efce870e5190f5c7f8004802baa6e6a898930321f9c0774a60827d8d088eb98f
 8,OC_0096,parcial,game/rooms/costa.hpp,"Escalera y baúles de la bodega, obtención de vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0096.sc,eea170e8c113a0d42f30b2d423336eb7fc320f08141aa2d724490c17415e659d
 8,OC_0097,parcial,game/rooms/costa.hpp,"Escalera y baúles de la bodega, obtención de vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0097.sc,5fea35380dfaf3883bbba0bfe0ceb651e799d0c43ea6955b2d26f6111d632905
-8,OC_0098,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0098.sc,b815a9f8f5470a80868fbf7b436f2b676321f6d5f79bf9945dda4131933fe4c9
+8,OC_0098,parcial,game/rooms/costa.hpp,"Barriles vacíos, baúles oxidados y abrir, cerrar e inspeccionar el vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0098.sc,b815a9f8f5470a80868fbf7b436f2b676321f6d5f79bf9945dda4131933fe4c9
 8,OC_0099,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0099.sc,b1f69b24f100f632a8d30a23345e6736fc7d360ecccd80db41aaf081cc54c38c
 8,OC_0100,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0100.sc,6a70a4c28983b5fe5062646fe8a877ffed4b6abe2bd72b758ddcce77d4b2598c
 8,OC_0101,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0101.sc,f6630fee932cb36b93d07e7ac812d601c781209ee7c626a16158bf6f830a05b5
@@ -829,9 +829,9 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 8,OC_0103,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0103.sc,c151d03c3d4cca946685a7542c1258f9f918038ac1ca4a47bb82322c5dc16f0b
 8,OC_0104,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0104.sc,985b94eee6adb1049364115e6b00617e9f9f06a6c6272f5c1368f37677d22351
 8,OC_0105,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0105.sc,c881024c4f3e323bab1cf0eddb7ec999447c61db1805ececaf792a10a529536b
-8,OC_0106,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0106.sc,fdeb12cf399579241ed9cc91dc8058b36150c3c7add12ad11f6068c4a4c55fbb
+8,OC_0106,parcial,game/rooms/costa.hpp,"Barriles vacíos, baúles oxidados y abrir, cerrar e inspeccionar el vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0106.sc,fdeb12cf399579241ed9cc91dc8058b36150c3c7add12ad11f6068c4a4c55fbb
 8,OC_0107,parcial,game/rooms/costa.hpp,"Escalera y baúles de la bodega, obtención de vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0107.sc,35226a52e9c0a3734a5af1c8f2d5df913a2d7f6248897766bd9995bd1fc2d5ed
-8,OC_0108,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0108.sc,8625b52f75bbacb01ca84364ef3c5034f954f77f0eba70d977ecbfba336e5bd5
+8,OC_0108,parcial,game/rooms/costa.hpp,"Barriles vacíos, baúles oxidados y abrir, cerrar e inspeccionar el vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0108.sc,8625b52f75bbacb01ca84364ef3c5034f954f77f0eba70d977ecbfba336e5bd5
 9,EN,sin revisar,,,src/salas/DISK_0005/LE/LF_0009/RO/EN.sc,6e1a369d86e7202ce812c51e8c60ccc268afe410980b49f815f65dd7f17678b6
 9,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0009/RO/EX.sc,29bf95c1516b9b4b005547001a4a8e89aa1e5871322ad1ba74206641b5f3dde7
 9,OC_0109,parcial,game/rooms/costa.hpp,"Escalera, escotilla, puerta y ventana del entrepuente",src/salas/DISK_0005/LE/LF_0009/RO/OC_0109.sc,a0ce1e14db64c25b0b2da0618880cf826c859503abb488b7e1523f0a5fffb439

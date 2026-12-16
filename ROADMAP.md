@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+La [bodega](research/bodega.md) ya reproduce las dos animaciones de LS 200 y responde al abrir y mirar los barriles vacíos y los baúles oxidados. Falta contrastar los tiempos y la selección de efectos, la reacción de entrada y el reenvío del verbo Usar del vino. Revisar las respuestas pendientes con [el índice de verbos](research/respuestas.csv), comprobando por separado el acceso al objeto y la ejecución de cada acción.
+
 El motor compone por reemplazo los planos locales de los objetos dibujados. Queda contrastar el orden de las capas en cada sala, comprobar los trajes especiales y validar con la ejecución original los 80 píxeles inferidos en cinco imágenes de la taberna y el fuerte. [Resultados gráficos](research/planos-vga.md).
 
 La cabeza del navegante da su primera indicación, permite inspección sin diálogo y vuelve al inventario al salir. Queda comparar la animación al sacar y guardar el objeto, y verificar los tiempos de la búsqueda y los cambios de traje con la edición original. [Guiones y pruebas](research/collar.md#inspección-y-orientación-0600).

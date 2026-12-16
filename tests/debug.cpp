@@ -138,6 +138,42 @@ int main(){
     for(auto& d:destinations){
         auto scene=create(d);
         if(!scene||scene->location!=d.room){std::printf("Invalid stop %d\n",int(d.stop));++failed;continue;}
+        if(d.stop==Hold){
+            using isla::Verb;
+            using namespace lookout;
+            auto& g=*scene;
+            auto& pages=g.talk.pages;
+            for(int frame:{0,0,1,1,2,2,0}){
+                g.step();
+                if(g.supplies.holdFrame()!=frame)return 111;
+                if(!g.effects.playing(sounds::effect0063)&&!g.effects.playing(sounds::effect0064)
+                    &&!g.effects.playing(sounds::effect0065))return 112;
+            }
+            auto reply=[&](isla::Point p,Verb verb,const char* key,bool secondary=false){
+                g.draw();
+                g.actions.selected=verb;
+                g.click(p,secondary);
+                for(int tick=0;tick<300&&pages.empty();++tick)g.step();
+                for(auto& line:departure::lines.at(key)){
+                    if(pages.empty()||pages.current().text!=line){
+                        std::printf("Missing hold response %s\n",key);
+                        return false;
+                    }
+                    pages.advance();
+                }
+                return pages.empty();
+            };
+            if(!reply({280,101},Verb::Open,"emptyBarrelsOpen"))return 113;
+            if(!reply({280,101},Verb::Walk,"emptyBarrelsLook",true))return 114;
+            if(!reply({177,101},Verb::Open,"rustedChestsOpen"))return 115;
+            if(!reply({177,101},Verb::Look,"rustedChestsLook"))return 116;
+            g.supplies.wine=true;
+            g.cabin.page=4;
+            if(!reply({170,175},Verb::Open,"wineOpen"))return 117;
+            if(!reply({170,175},Verb::Close,"wineClose"))return 118;
+            if(!reply({170,175},Verb::Walk,"wineLook",true))return 119;
+            if(!g.supplies.wine)return 120;
+        }
         if(d.stop==LookoutStart||d.stop==Cabin||d.stop==BeachStart){
             for(int i=0;i<int(grants(*scene).size());++i){
                 grant(*scene,i);

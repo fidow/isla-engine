@@ -1,0 +1,240 @@
+sala,objeto,verbo,inicio,bloque,claves
+7,81,9,009D,parcial,camarote.pen
+7,83,11,0051,parcial,camarote.heavy
+7,85,9,00AB,parcial,camarote.cupboard
+7,87,9,00BB,parcial,camarote.metal
+7,92,9,0023,parcial,camarote.bookmark
+7,165,8,0061,parcial,camarote.rest
+8,94,9,00C4,parcial,sopa.barrels
+8,97,1,002A,parcial,camarote.rustLocked
+8,97,9,0048,parcial,camarote.rusty
+8,98,1,002C,parcial,camarote.emptyBarrelsOpen
+8,98,9,003D,parcial,camarote.emptyBarrelsLook
+8,105,9,0032,sin revisar,
+8,106,1,0021,parcial,camarote.rustedChestsOpen
+8,106,9,0045,parcial,camarote.rustedChestsLook
+8,107,1,0025,parcial,camarote.blackLocked
+8,107,9,0043,parcial,camarote.blackChest
+8,108,1,0039,parcial,camarote.wineOpen
+8,108,2,004F,parcial,camarote.wineClose
+8,108,9,008E,parcial,camarote.wineLook
+9,112,1,0048,parcial,camarote.shut
+9,112,9,002B,parcial,camarote.sick
+12,62,9,0028,parcial,
+12,138,9,0043,parcial,playa.plazaHead
+12,141,9,002D,parcial,meathook.horror|playa.plazaBones
+12,142,9,002D,parcial,playa.plazaOops
+12,149,6,002A,parcial,
+12,149,9,0045,parcial,mansion.answer|playa.returnGhost0BD1|playa.returnRoot00A6|sopa.wowSoup|tesoro.wow|vudu.wow
+14,179,9,0039,sin revisar,
+14,179,255,022A,sin revisar,
+14,182,9,0049,parcial,camarote.cereal
+14,183,9,0026,parcial,camarote.saucepan
+14,951,9,0032,sin revisar,
+14,969,9,002D,parcial,camarote.cereal
+17,250,9,002C,parcial,camarote.balloon
+17,251,9,0051,parcial,camarote.flag
+18,161,9,0029,parcial,playa.crack161
+18,256,9,006E,parcial,playa.crack256
+18,257,9,006F,parcial,playa.crack257
+19,266,11,002B,parcial,camarote.tied
+19,268,9,0067,parcial,sopa.bargain
+19,268,10,0029,parcial,sopa.far
+20,270,9,0026,parcial,playa.beach270
+20,273,9,002B,parcial,playa.beach273
+20,274,9,0028,sin revisar,playa.beach273
+20,275,9,0028,sin revisar,playa.beach273
+20,277,9,0042,parcial,playa.villageKey
+20,278,9,005A,parcial,playa.beach278
+20,290,7,0039,parcial,playa.beach290
+20,290,11,0039,parcial,playa.beach290
+25,164,4,009F,parcial,playa.hermanNo
+25,164,6,009F,parcial,playa.hermanNo
+25,164,7,009F,parcial,playa.hermanNo
+25,164,11,009F,parcial,playa.hermanNo
+25,298,9,0028,sin revisar,playa.beach273
+25,299,9,0028,sin revisar,playa.beach273
+25,300,1,0056,parcial,
+25,300,9,003C,parcial,
+25,309,9,002C,parcial,playa.villageFruit
+25,310,255,0042,parcial,playa.favorLook0042
+25,311,6,0088,parcial,
+25,311,7,0088,parcial,
+25,312,1,0046,parcial,playa.neck0046
+25,312,6,0075,parcial,playa.neck0075
+25,312,7,0075,parcial,playa.neck0075
+25,972,255,002F,parcial,
+27,313,6,009C,parcial,
+27,313,7,009C,parcial,
+27,313,11,009C,parcial,
+27,317,6,0047,parcial,
+27,317,9,0029,parcial,
+27,320,1,003A,parcial,
+27,320,2,0049,parcial,tienda.closed
+27,320,9,0025,parcial,
+28,329,9,0023,parcial,
+28,353,9,002A,parcial,
+28,353,13,002A,parcial,
+28,356,9,0071,parcial,
+28,356,13,002B,parcial,
+28,365,9,002B,parcial,
+28,365,13,002B,parcial,
+28,368,9,002A,parcial,
+28,368,13,002A,parcial,
+29,382,9,002A,parcial,vudu.hens|vudu.chickens
+29,382,11,003C,parcial,vudu.ritual
+29,382,255,00A2,parcial,vudu.touch
+29,383,9,0027,parcial,vudu.hens|vudu.chickens
+29,383,255,0040,parcial,vudu.salmonella
+29,384,9,0028,parcial,vudu.atlas
+29,384,255,004F,parcial,vudu.touch
+29,385,9,002A,parcial,vudu.baskets
+29,385,255,00CF,parcial,vudu.touch
+29,386,1,0051,parcial,vudu.bites
+29,386,9,0029,parcial,vudu.basket
+29,386,255,009A,parcial,vudu.touch
+29,387,9,002A,parcial,vudu.otherBaskets
+29,387,255,00D7,parcial,vudu.touch
+29,388,255,0112,parcial,vudu.touch
+29,389,8,0052,parcial,vudu.sleep
+29,389,9,0028,parcial,vudu.sofa
+29,389,255,008F,parcial,vudu.touch
+29,390,9,0025,parcial,vudu.trunk
+29,390,255,0050,parcial,vudu.touch
+29,392,9,0027,parcial,vudu.bones
+29,392,255,0053,parcial,vudu.touch
+29,393,9,0026,parcial,vudu.cup
+29,393,255,0060,parcial,vudu.touch
+29,395,255,0031,parcial,vudu.fear
+30,403,2,0149,parcial,tienda.closed
+31,418,9,0083,parcial,carcel.nervous
+32,935,9,0033,sin revisar,
+35,472,9,0020,sin revisar,
+37,482,6,0036,parcial,meathook.stuck
+37,482,7,0036,parcial,meathook.stuck
+37,482,8,0036,parcial,meathook.stuck
+37,483,6,002D,parcial,meathook.stuck
+37,483,7,002D,parcial,meathook.stuck
+37,483,8,002D,parcial,meathook.stuck
+38,498,9,002D,parcial,
+39,509,9,0020,parcial,playa.mazeCave
+39,510,9,0020,parcial,playa.mazeCave
+39,526,255,0036,parcial,playa.mazeLeaveDetail
+39,528,255,0036,parcial,playa.mazeLeaveDetail
+39,529,255,0036,parcial,playa.mazeLeaveDetail
+39,530,255,0033,parcial,playa.mazeLeaveDetail
+39,531,255,0033,parcial,playa.mazeLeaveDetail
+39,532,255,0033,parcial,playa.mazeLeaveDetail
+39,534,255,003B,parcial,playa.mazeLeaveDetail
+39,536,255,0036,parcial,playa.mazeLeaveDetail
+39,537,255,0036,parcial,playa.mazeLeaveDetail
+39,538,9,0024,parcial,playa.mazeCave
+39,539,255,0048,parcial,playa.mazeLeaveDetail
+39,541,255,0043,parcial,playa.mazeLeaveDetail
+39,543,255,0037,parcial,playa.mazeLeaveDetail
+39,544,255,0037,parcial,playa.mazeLeaveDetail
+39,545,9,002B,parcial,playa.mazeMushroomWest
+39,545,255,0046,parcial,playa.mazeLeaveMushroom
+39,546,9,002B,parcial,playa.mazeMushroomEast
+39,546,255,0046,parcial,playa.mazeLeaveMushroom
+40,582,9,0024,parcial,playa.crack582
+40,584,9,003A,parcial,playa.pondBody
+40,584,255,0058,parcial,playa.pondDisgust
+41,331,9,0046,parcial,mansion.meat
+41,333,9,0039,parcial,
+41,378,9,00DF,parcial,
+41,380,9,002A,parcial,grog.barrel
+41,901,4,00F2,parcial,
+41,901,5,0105,parcial,
+41,901,6,004C,parcial,
+41,901,7,004C,parcial,
+42,586,9,0049,parcial,muelle.look586
+43,939,9,0033,sin revisar,
+44,721,9,0030,parcial,carla.read
+48,598,9,0023,parcial,
+48,600,9,001E,parcial,
+48,606,9,0036,parcial,
+52,621,9,0069,parcial,
+53,630,9,002D,parcial,mansion.vase
+53,631,7,0030,parcial,mansion.books
+53,631,8,0030,parcial,mansion.books
+53,631,9,0030,parcial,mansion.books
+53,631,11,0030,parcial,mansion.books
+53,884,9,002F,parcial,carcel.pretty
+53,887,6,0030,sin revisar,carcel.glass
+53,887,7,0030,sin revisar,carcel.glass
+53,887,8,0030,sin revisar,carcel.glass
+53,887,9,0030,sin revisar,carcel.glass
+53,887,10,0030,sin revisar,carcel.glass
+53,889,9,0040,parcial,despacho.sprayLook
+53,890,9,0036,parcial,despacho.manualLook
+53,891,8,0032,parcial,despacho.lipsLook
+53,891,9,0032,parcial,despacho.lipsLook
+53,892,8,0030,parcial,despacho.toolLook
+53,892,9,004E,parcial,
+58,656,9,002B,parcial,bosque.camp
+58,657,9,002E,parcial,bosque.plant
+58,658,9,0027,parcial,bosque.bones
+58,663,9,002E,parcial,bosque.roots
+58,670,9,0033,parcial,bosque.petal
+59,671,1,0141,parcial,
+59,671,4,00FA,parcial,
+59,671,5,0110,parcial,
+59,712,255,019B,parcial,
+59,907,9,003C,parcial,desenlace.beer003C
+59,924,9,0033,parcial,desenlace.rival0033
+61,720,9,0033,parcial,carla.meditating
+61,720,255,0060,parcial,carla.badIdea
+69,738,6,00C2,parcial,
+69,738,7,00C2,parcial,
+69,738,9,0031,parcial,playa.villageIdol
+69,742,9,0034,parcial,
+70,746,9,0029,parcial,playa.ghostShip
+70,923,9,002C,sin revisar,
+71,512,9,002C,parcial,
+71,512,255,0066,parcial,
+71,522,9,002B,parcial,
+71,522,255,0052,parcial,
+71,527,9,0034,parcial,
+71,527,255,0047,parcial,
+71,749,9,005A,parcial,
+72,301,9,002A,sin revisar,
+72,301,255,0061,sin revisar,
+72,758,9,0031,parcial,
+72,758,255,005D,parcial,
+72,759,9,0074,parcial,
+73,760,1,002F,parcial,
+73,760,2,002F,parcial,
+73,761,1,0032,parcial,
+73,761,2,0032,parcial,
+73,762,1,003A,parcial,
+73,762,2,004E,parcial,
+73,762,9,0072,parcial,
+73,763,9,003F,parcial,playa.crewSleeping
+73,764,9,003F,parcial,playa.crewFeet
+73,765,9,002B,parcial,
+73,765,255,0050,parcial,
+74,766,1,0031,parcial,
+74,766,9,0057,parcial,
+74,767,9,0023,parcial,
+74,767,11,0039,parcial,
+74,768,9,0025,parcial,playa.ratCellar768
+74,769,9,0025,parcial,playa.ratCellar768
+74,770,9,002B,parcial,
+74,770,255,00AB,parcial,
+74,775,9,0033,parcial,
+75,776,9,0031,parcial,playa.hullPigs
+75,777,9,0037,parcial,playa.hullBirds
+75,778,9,0037,parcial,playa.hullBirds
+75,779,9,0037,parcial,
+75,784,9,002D,parcial,
+77,805,9,0032,parcial,
+77,805,255,0059,parcial,
+77,806,9,0035,parcial,
+77,806,255,0054,parcial,
+80,842,9,002D,parcial,playa.crack842
+80,844,9,0040,sin revisar,
+80,845,9,003C,sin revisar,
+80,846,9,0047,sin revisar,
+80,848,9,002B,sin revisar,
+83,936,9,0033,sin revisar,

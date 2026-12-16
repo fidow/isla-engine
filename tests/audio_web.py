@@ -159,5 +159,18 @@ with sync_playwright() as pw:
     page.wait_for_function('window.peak()===0',timeout=3000)
     assert level()==0
     print('OK pistas 106 y 116, silencio en la playa')
+    # La bodega tiene efectos de ambiente sin una pista musical propia.
+    page.keyboard.press('F8')
+    page.wait_for_timeout(250)
+    click(100,32)
+    page.wait_for_timeout(250)
+    page.keyboard.press('3')
+    page.wait_for_timeout(1800)
+    status('Sin música en esta escena')
+    assert 0.0001<level()<1
+    page.keyboard.press('F8')
+    page.wait_for_function('window.peak()===0',timeout=3000)
+    assert level()==0
+    print('OK ambiente de bodega y pausa')
     assert not errors,errors
     browser.close()

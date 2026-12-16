@@ -36,5 +36,5 @@ recursos.bitmap=record
 recursos.emit=collect
 recursos.export()
 counts=Counter(images.values())
-assert counts=={0:66,1:396,2:70},counts
+assert counts=={0:66,1:396,2:76},counts
 print(len(images),'imágenes distintas,',sum(images.values()),'planos de objeto,',counts)
