@@ -4,7 +4,7 @@
 #include <ostream>
 
 namespace lookout {
-// LS 208 usa cinco actores independientes de la ruta del jugador.
+// SC 47 alterna los mismos cinco actores entre las rutas de cada calle.
 struct FootTraffic {
     struct Passer {
         enum Phase { Idle, Opening, Emerging, EnterArch, EnterSteps, Crossing,
@@ -15,19 +15,26 @@ struct FootTraffic {
         int scale=255,depth=0,tick=0;
         bool active()const{return phase!=Idle;}
         bool visible()const{return active()&&phase!=Opening&&phase!=Closing;}
+        bool upper=false;
+        static constexpr Point stops[]={{376,110},{584,74},{771,130},{463,79},{544,101},{671,120}};
+        int doorAt(int stop)const{
+            if(upper)return stop==4?447:stop==5?446:0;
+            return stop<=456?stop:0;
+        }
         bool door(int id)const{
-            return ((phase==Opening||phase==Emerging)&&source==id)
-                ||((phase==Leaving||phase==Closing)&&target==id);
+            return ((phase==Opening||phase==Emerging)&&doorAt(source)==id)
+                ||((phase==Leaving||phase==Closing)&&doorAt(target)==id);
         }
         static Point arrival(int id){
             for(const auto& o:street::scene.objects)if(o.id==id)return o.approach;
             return {};
         }
         void ground(){
-            auto area=nearest(street::walkmap,actor.pos).area;
+            const auto& room=upper?high::scene:street::scene;
+            auto area=nearest(room.map,actor.pos).area;
             if(area<0)return;
-            const auto& a=street::walkmap.areas.at(area);
-            scale=street::scene.actorScale(a,actor.pos.y);
+            const auto& a=room.map.areas.at(area);
+            scale=room.actorScale(a,actor.pos.y);
             depth=a.depth;
         }
         void enter(Phase p){phase=p;tick=0;}
@@ -39,7 +46,12 @@ struct FootTraffic {
             actor.tick=actor.pose=depth=0;
             actor.path.clear();
             actor.facing=Front;
-            if(source<=456){
+            if(upper){
+                actor.pos=stops[source];
+                ground();
+                if(doorAt(source))enter(Opening);
+                else cross();
+            }else if(source<=456){
                 actor.pos=nearest(street::walkmap,arrival(source)).point;
                 ground();enter(Opening);
             }else if(source==458){
@@ -50,7 +62,11 @@ struct FootTraffic {
             }
         }
         void cross(){
-            actor.walk(street::walkmap,arrival(target));
+            if(upper){
+                actor.walk(high::walkmap,stops[target]);
+                // El acceso del callejón queda más allá de la última zona transitable.
+                if(target==1)actor.path.push_back(stops[target]);
+            }else actor.walk(street::walkmap,arrival(target));
             ground();enter(Crossing);
         }
         void step(){
@@ -58,7 +74,7 @@ struct FootTraffic {
             ++tick;
             if(phase!=Crossing)++actor.tick;
             switch(phase){
-                case Opening:if(tick>=2)enter(Emerging);break;
+                case Opening:if(tick>=(upper?4:2))enter(Emerging);break;
                 case Emerging:if(tick>=4)cross();break;
                 // LS 202 y 203. Dos pasos de 30 Hz por cada cesión del guion.
                 case EnterArch:
@@ -76,10 +92,11 @@ struct FootTraffic {
                     }
                     break;
                 case Crossing:
-                    actor.step(4,1);
+                    if(upper)actor.step(6,2);else actor.step(4,1);
                     ground();
                     if(actor.path.empty()){
-                        if(target<=456)enter(Leaving);
+                        if(doorAt(target))enter(Leaving);
+                        else if(upper)clear();
                         else if(target==458){
                             actor.pos={437,108};actor.facing=Right;actor.pose=2;
                             scale=110;depth=0;enter(ExitArch);
@@ -89,7 +106,7 @@ struct FootTraffic {
                         }
                     }
                     break;
-                case Leaving:if(tick>=2)enter(Closing);break;
+                case Leaving:if(tick>=(upper?4:2))enter(Closing);break;
                 case Closing:if(tick>=4)clear();break;
                 // LS 204 y 205 invierten la perspectiva al abandonar la calle.
                 case ExitArch:
@@ -109,11 +126,13 @@ struct FootTraffic {
     };
     std::array<Passer,5> walkers{};
     static constexpr unsigned initial=168;
+    bool highStreet=false,avoidAlley=false;
     unsigned seed=initial,anchor=initial,cycle=initial;
     int next=0,delay=0,elapsed=0,cycleTicks=0;
     bool started()const{return delay!=0;}
     void reset(){
         for(auto& walker:walkers)walker.clear();
+        highStreet=avoidAlley=false;
         seed=anchor=cycle=initial;
         next=delay=elapsed=cycleTicks=0;
     }
@@ -123,16 +142,28 @@ struct FootTraffic {
     }
     void spawn(Passer& p){
         p.variant=random(5);p.shirt=random(15);p.trousers=random(4);p.hair=random(17);
-        p.source=453+random(6);
-        do p.target=452+random(7);while(p.source==p.target);
-        if(p.source>456)++p.source;
-        if(p.target>456)++p.target;
+        p.upper=highStreet;
+        if(highStreet){
+            // LS 200 evita la entrada del callejón mientras se oye la llamada.
+            do p.source=random(6);while(avoidAlley&&p.source==1);
+            do p.target=random(6);while(p.target==p.source||(avoidAlley&&p.target==1));
+        }else{
+            p.source=453+random(6);
+            do p.target=452+random(7);while(p.source==p.target);
+            if(p.source>456)++p.source;
+            if(p.target>456)++p.target;
+        }
         p.begin();
     }
-    void step(bool enabled){
+    int interval(){return highStreet?180+30*random(4):300+30*random(7);}
+    void step(bool enabled){advance(enabled,false,false);}
+    void stepHigh(bool enabled,bool occupied){advance(enabled,true,occupied);}
+    void advance(bool enabled,bool upper,bool occupied){
         if(!enabled){if(started())reset();return;}
+        if(upper!=highStreet||occupied!=avoidAlley)reset();
+        highStreet=upper;avoidAlley=occupied;
         for(auto& p:walkers)p.step();
-        if(!started()){delay=300+30*random(7);return;}
+        if(!started()){delay=interval();return;}
         ++elapsed;++cycleTicks;
         if(--delay)return;
         auto& p=walkers[next];
@@ -143,16 +174,16 @@ struct FootTraffic {
             anchor=cycle;elapsed=cycleTicks;
             cycle=seed;cycleTicks=0;
         }
-        delay=300+30*random(7);
+        delay=interval();
     }
     void write(std::ostream& out)const{out<<' '<<anchor<<' '<<elapsed;}
-    bool read(std::istream& in){
+    bool read(std::istream& in,bool upper=false,bool occupied=false){
         unsigned start;
         int ticks;
-        if(!(in>>start>>ticks)||!start||start>=2147483647||ticks<0||ticks>=4800)return false;
+        if(!(in>>start>>ticks)||!start||start>=2147483647||ticks<0||ticks>=(upper?2700:4800))return false;
         reset();seed=anchor=cycle=start;
-        step(true);
-        for(int i=0;i<ticks;++i)step(true);
+        highStreet=upper;avoidAlley=occupied;
+        for(int i=0;i<=ticks;++i)advance(true,upper,occupied);
         return anchor==start&&elapsed==ticks;
     }
     bool visible()const{

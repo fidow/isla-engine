@@ -1,16 +1,16 @@
-# Transeúntes de la calle baja
+# Transeúntes de las calles baja y alta
 
 Los [listados de la edición VGA española](cobertura.csv) identifican cada bloque por su archivo y su número. Los desplazamientos de esta página están en hexadecimal. Los identificadores de actor, objeto y color están en decimal.
 
 ## Activación y retirada
 
-Los guiones globales SC 46–48 y SC 50–52 se conservan en el archivo de la sala 33. Aquí se estudia su uso en **la calle baja, sala 35**. Esta correspondencia no acredita peatones en el muelle ni en la calle alta.
+Los guiones globales SC 46–48 y SC 50–52 se conservan en el archivo de la sala 33. Aquí se estudia su uso en **la calle baja, sala 35**, y **la calle alta, sala 34**. Esta correspondencia no acredita peatones en el muelle.
 
 En la sala 35, EN (00E9–00FF) comprueba que falten pruebas por superar y que la velocidad de máquina sea mayor que cero. Inicia LS 209, asigna el valor 208 a la variable 192 y llama a SC 47 con los parámetros 10 y 6. LS 209 queda separado del recorrido.
 
 SC 47 (0000–004D) se detiene si ya hay tres pruebas superadas. Recorre los actores del 4 al 8 en orden circular. Antes de comprobar cada actor espera `(10 + aleatorio(0…6)) × 60` unidades del guion. Si el actor está libre, llama a SC 46 y después al guion indicado por la variable 192, que en esta calle es LS 208. Si está ocupado, pasa al siguiente turno. EX (001D–0026) detiene SC 47 y llama a SC 48 antes de completar las pruebas. SC 48 retira los cinco actores de la sala.
 
-## Trayecto de cada actor
+## Trayectos de la calle baja
 
 LS 208 elige un origen entre 453 y 458 y un destino entre 452 y 458. Repite el sorteo del destino si ambos coinciden y después incrementa en uno los números mayores que 456 (0000–0034). Así evita el reloj 457 y permite que la puerta 452 sea solo un destino. Las puertas 453–456 sirven en ambos sentidos, al igual que los dos pasos 458 y 459.
 
@@ -24,6 +24,25 @@ Las entradas por puertas usan los guiones 25 y 26 para abrir y cerrar (0040–00
 | 459, salida | LS 205, 001B–006B | Sube por X 160 hasta Y 72 desde la escala 85. Después fija la escala en 18 y camina a (155,72). |
 
 Estos cuatro guiones admiten el identificador de un actor o, en su ausencia, el del protagonista. La correspondencia de los peatones no implica que todos los desplazamientos del protagonista usen ya las mismas fases.
+
+## Trayectos de la calle alta
+
+En la sala 34, EN (004F–0069) carga seis coordenadas X en las variables 163–168 y seis coordenadas Y en 169–174. Después asigna 200 a la variable 192. En la rama de entrada habitual, 0084–0092 comprueba que falten pruebas y que la velocidad de máquina sea positiva antes de iniciar SC 47 con los parámetros 6 y 3. La espera entre turnos es de 6 a 9 segundos. EX (0000–000C) detiene SC 47, solicita a SC 48 la retirada de los actores y restablece la velocidad del protagonista.
+
+| Índice | Posición | Particularidad |
+| --- | --- | --- |
+| 0 | (376,110) | Acceso occidental |
+| 1 | (584,74) | Excluido mientras se ejecuta LS 203 |
+| 2 | (771,130) | Extremo oriental |
+| 3 | (463,79) | Entrada de la cárcel |
+| 4 | (544,101) | Puerta de la iglesia, objetos 447 y 819 |
+| 5 | (671,120) | Puerta de la tienda, objetos 446 y 401 |
+
+LS 200 sortea el origen en 0000–0014 y el destino en 006E–0089. Descarta los destinos iguales al origen. En ambos sorteos consulta si LS 203, la llamada desde el callejón, está activo. Mientras dura la llamada excluye el índice 1. Usa la pareja de coordenadas del origen en 003F y la del destino en 008C. En 0097 espera a que el actor llegue.
+
+Los índices 4 y 5 tienen una apertura y un cierre a cada extremo de la ruta. Los tramos 0017–0065 y 009B–00DE de LS 200 llaman a SC 25 y SC 26 con dos objetos. Se intercalan dos cesiones antes y dos después de colocar o retirar al actor. El motor representa el paso de cada peatón mediante la imagen de la puerta, conservando el estado lógico de las puertas del jugador.
+
+La entrada desde la sala 36 es especial. EN (006E–007B) fija la cámara y omite la llamada inicial a SC 47. El objeto 444 (0023–0037) inicia el tránsito al avanzar hacia el pueblo y el 445 (0039) lo detiene en el trayecto inverso. El guion específico de cámara del arco aún no está implementado.
 
 ## Traje 18 y colores
 
@@ -39,6 +58,8 @@ Las otras dos llamadas de vestuario de SC 46 son SC 53 y SC 54. Ambos listados s
 
 ## Alcance en el motor
 
-[FootTraffic](../game/rooms/transeuntes.hpp) mantiene cinco actores. [Coast](../game/rooms/costa.hpp) activa el ciclo en la calle baja antes de superar las tres pruebas y lo reinicia al abandonar la sala. El motor calcula esperas de 300 a 480 pasos a 30 Hz y usa un generador independiente. [El vestuario](../game/rooms/vestuario.hpp) copia la paleta por actor y selecciona sus animaciones sin alterar el traje compartido. El [guardado](../game/partida.hpp) conserva una semilla y el número de pasos para reconstruir el tránsito.
+[FootTraffic](../game/rooms/transeuntes.hpp) mantiene cinco actores. [Coast](../game/rooms/costa.hpp) activa el ciclo en las dos calles antes de superar las tres pruebas y lo reinicia al abandonar la sala. El motor calcula esperas de 300 a 480 pasos en la calle baja y de 180 a 270 en la alta, a 30 Hz, y usa un generador independiente. [El vestuario](../game/rooms/vestuario.hpp) copia la paleta por actor y selecciona sus animaciones sin alterar el traje compartido. El [guardado](../game/partida.hpp) conserva una semilla y el número de pasos para reconstruir el tránsito.
+
+En la calle alta, el motor usa la posición horizontal del protagonista (X mayor o igual que 309) para activar el tránsito en el sector del pueblo. Es una aproximación al cambio de sector de EN y los objetos 444 y 445. Para excluir el índice 1 se consulta si falta el encuentro del callejón (`!encounter.met`). No se simula la consulta de guiones activos. Cuando cambia esa condición se reinicia el ciclo. Los peatones avanzan con pasos máximos de (6,2) en la calle alta y (4,1) en la baja.
 
 Todas estas correspondencias son parciales. Queda contrastar la cadencia y el orden exacto del azar con el original, el tratamiento de la velocidad de máquina y las pausas de SC 47 durante los diálogos de LS 216 y LS 218. El control de las puertas se basa en las fases del recorrido. No demuestra equivalencia general con SC 25 y SC 26 ni que los transeúntes mantengan diálogos. Las rutas del protagonista en [pueblo.hpp](../game/rooms/pueblo.hpp) y el regreso durante la [boda](../game/cinematics/boda.hpp) se estudian aparte.

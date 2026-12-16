@@ -71,7 +71,7 @@ inline std::string saveGame(const Coast& game){
     if(game.encounter.met&&game.meeting.excuse<0)out<<" ALLEY";
     if(game.churchOpen&&!game.onIsland())out<<" CHURCH";
     if(game.heardAbduction&&!game.plunge.hasLetter)out<<" NEWS";
-    if(game.location==Location::Street&&game.town.traffic.started()){
+    if((game.location==Location::Street||game.location==Location::HighStreet)&&game.town.traffic.started()){
         out<<" TRAFFIC";
         game.town.traffic.write(out);
     }
@@ -330,9 +330,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         game->heardAbduction=true;
     }
     in>>std::ws;
-    if(room==int(Location::Street)&&!in.eof()&&in.peek()=='T'){
+    const bool upperStreet=room==int(Location::HighStreet);
+    if((room==int(Location::Street)||upperStreet)&&!in.eof()&&in.peek()=='T'){
         std::string flag;
-        if(!(in>>flag)||flag!="TRAFFIC"||game->barTalk.memory.allTrials()||!game->town.traffic.read(in))return {};
+        bool occupied=upperStreet&&!game->encounter.met&&meeting.excuse<0;
+        if(!(in>>flag)||flag!="TRAFFIC"||game->barTalk.memory.allTrials()
+           ||!game->town.traffic.read(in,upperStreet,occupied))return {};
     }
     if(room==int(Location::EarlyChurch)&&!game->churchOpen)return {};
     if(meeting.excuse>=0)game->encounter.met=true;

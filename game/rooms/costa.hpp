@@ -60,7 +60,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
-        if(location==Location::Street&&dest!=location)town.traffic.reset();
+        if(dest!=location&&town.traffic.started())town.traffic.reset();
         food.selected=food.usingItem=-1;
         if(dest==Location::Bar&&location!=Location::Kitchen){
             if(barTalk.memory.allTrials())service.reset(0,0);
@@ -1885,6 +1885,8 @@ public:
     }
     void step(){
         if(location==Location::Street)town.traffic.step(!barTalk.memory.allTrials());
+        else if(location==Location::HighStreet)
+            town.traffic.stepHigh(hero.pos.x>=309&&!barTalk.memory.allTrials(),!encounter.met);
         else if(town.traffic.started())town.traffic.reset();
         if(location==Location::Galley)supplies.stepGalley();
         if(location==Location::Hold)supplies.stepHold(effects);
@@ -2276,8 +2278,9 @@ public:
         else if(location==Location::Kitchen)food.draw(screen,service);
         else if(location==Location::Street)town.streetView(screen);
         else if(location==Location::HighStreet){
-            if(shop.open)screen.tile(high::img446,{656,96},0);
-            if(churchOpen)screen.tile(high::img447,{528,80},0);
+            if(shop.open||town.traffic.door(446))screen.tile(high::img446,{656,96},0);
+            if(churchOpen||town.traffic.door(447))screen.tile(high::img447,{528,80},0);
+            town.traffic.draw(screen);
         }
         else if(location==Location::EarlyChurch)landing.atlas.wedding.lights.draw(screen);
         else if(location==Location::Store)shop.draw(screen);

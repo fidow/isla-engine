@@ -106,6 +106,67 @@ static void checkFootTraffic(const Coast& streetGame){
         for(int id=452;id<=456;++id)CHECK(!t->door(id));
     }
 }
+static void checkHighTraffic(const Coast& highStreetGame){
+    for(bool avoidAlley:{true,false}){
+        auto visit=loadGame(saveGame(highStreetGame));
+        CHECK(visit&&visit->location==Location::HighStreet);
+        visit->encounter.met=!avoidAlley;
+        auto& traffic=visit->town.traffic;
+        traffic.reset();
+        visit->step();
+        CHECK(traffic.started());
+        std::array<bool,6> sources{},targets{},exits{};
+        // LS 200 reutiliza los cinco actores. Un trayecto largo puede solaparse con el siguiente.
+        for(int turn=0;turn<80;++turn){
+            int wait=traffic.delay;
+            CHECK(wait>=180&&wait<=270&&wait%30==0);
+            auto& walker=traffic.walkers[turn%5];
+            for(int tick=0;tick<wait;++tick){
+                CHECK(!walker.active());
+                for(auto& other:traffic.walkers){
+                    if((other.phase==FootTraffic::Passer::Leaving||other.phase==FootTraffic::Passer::Closing)
+                        &&(other.target==4||other.target==5)){
+                        CHECK(traffic.door(other.target==4?447:446));
+                        exits[other.target]=true;
+                    }
+                }
+                traffic.stepHigh(true,avoidAlley);
+            }
+            CHECK(walker.active());
+            int from=walker.source,to=walker.target;
+            CHECK(from>=0&&from<6&&to>=0&&to<6&&from!=to);
+            CHECK(!avoidAlley||(from!=1&&to!=1));
+            sources[from]=targets[to]=true;
+            if(from>=4)CHECK(traffic.door(from==4?447:446));
+            if(turn==17){
+                auto data=saveGame(*visit);
+                CHECK(data.find(" TRAFFIC")!=std::string::npos);
+                auto restored=loadGame(data);
+                CHECK(restored&&restored->location==Location::HighStreet);
+                CHECK(restored->encounter.met==!avoidAlley);
+                auto& replay=restored->town.traffic;
+                CHECK(replay.next==traffic.next&&replay.delay==traffic.delay&&replay.seed==traffic.seed);
+                for(size_t i=0;i<traffic.walkers.size();++i){
+                    auto& original=traffic.walkers[i];
+                    auto& copy=replay.walkers[i];
+                    CHECK(copy.phase==original.phase);
+                    if(!original.active())continue;
+                    CHECK(copy.source==original.source&&copy.target==original.target);
+                    CHECK(copy.actor.pos==original.actor.pos&&copy.variant==original.variant);
+                }
+                CHECK(saveGame(*restored)==data);
+            }
+        }
+        for(int i=0;i<6;++i){
+            bool allowed=i!=1||!avoidAlley;
+            CHECK(sources[i]==allowed&&targets[i]==allowed);
+        }
+        CHECK(exits[4]&&exits[5]);
+        traffic.stepHigh(false,avoidAlley);
+        CHECK(!traffic.started()&&!traffic.visible()&&!traffic.door(446)&&!traffic.door(447));
+        for(auto& walker:traffic.walkers)CHECK(!walker.active());
+    }
+}
 int main(){
     using enum Location;
     Coast game;
@@ -336,6 +397,7 @@ int main(){
     walk(25,132);
     walk(160-game.screen.camera,72);
     CHECK(game.location==HighStreet);
+    checkHighTraffic(game);
     for(int side:{9,308}){
         auto early=loadGame(saveGame(game));CHECK(early);
         auto go=[&](int x,int y,bool other=false){

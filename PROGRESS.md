@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.26 · De la tienda a la iglesia
+
+En la [calle alta](research/transeuntes.md#trayectos-de-la-calle-alta), los transeúntes eligen entre seis puntos y evitan el callejón mientras Guybrush aún no conoce a quien lo llama. El guardado reconstruye los recorridos de ambas calles. Queda reproducir la transición de cámara desde el jardín, que se aproxima por la posición del protagonista.
+
+La revisión de EN, EX y LS 200 de la sala 34 eleva el índice a 889 de 1649 bloques parciales. De los 760 pendientes, 263 contienen lógica, 466 están vacíos y 31 solo indican el final.
+
 ## 0.61.25 · Transeúntes en la calle baja
 
 La sala 35 tiene [peatones con rutas y vestuario variables](research/transeuntes.md). El sistema de animación permite usar distintos grupos de acciones y paletas del mismo traje. La partida conserva el recorrido sin depender de un guardado original. En la calle alta aún falta integrar el tránsito.
