@@ -1267,7 +1267,9 @@ class Coast : public Mirador {
                 }
             }
         }else if(!pirates.active()&&!ratBusy()&&!cookTalk.active()&&!reservation.active()&&!conversation()&&!plunge.active()&&!meeting.active()&&!prison.active()&&!training.active()&&!toll.active()&&!shop.active()&&!vendor.active()&&!talk.active()&&!barTalk.active()&&(location!=Location::Tent||show.inventory())){
-            actions.draw(screen,hit(actions.cursor));
+            if(location==Location::House&&house.birdPanel())
+                house.birdActions(screen,actions,hit(actions.cursor));
+            else actions.draw(screen,hit(actions.cursor));
             if(aboard()){
                 screen.label(U"Objetos >",{63,189},14);
                 int y=153;
@@ -1498,6 +1500,13 @@ public:
     Verb pendingAction=Verb::Walk;
     void key(char code){
         if(yard.locked())return;
+        if(location==Location::House&&house.birdPanel()){
+            auto slot=house.birdKeys.find(code);
+            if(slot!=std::string_view::npos){
+                house.birdVerb=int(slot);food.selected=-1;actions.selected=Verb::Walk;
+            }
+            return;
+        }
         if(ratBusy())return;
         if(pirates.active()){
             if(code>='1'&&code<='9')askPirates(code-'1');
@@ -1660,6 +1669,7 @@ public:
             else {theft.land(hero,screen,effects);encounter.met=true;meeting.start();}
             return;
         }
+        if(location==Location::House)house.birdVerb=-1;
         if(prison.active()){prison.skip();return;}
         if(office.active()){finishOffice();return;}
         if(estateState.active()){estateState.skip(food);return;}
@@ -1895,6 +1905,10 @@ public:
         if(p.y>=144){
             spadeSelected=false;
             int index=actions.hit(p);
+            if(location==Location::House&&house.birdPanel()){
+                house.birdVerb=index;food.selected=-1;actions.selected=Verb::Walk;
+                if(index>=0)return;
+            }
             if(index>=0){food.selected=-1;actions.selected=verbs[index].verb;}
             else if(aboard()){readCargo(p,secondary);return;}
             else if(shop.hasCredit()&&estateState.showLoot&&p.x<63&&p.y>=189){
@@ -2056,6 +2070,18 @@ public:
             else pendingAction=Verb::Walk;
         }
         actions.selected=Verb::Walk;
+        if(location==Location::House){
+            if(house.birdPanel()&&house.birdVerb>=0&&!secondary)pendingAction=Verb::Use;
+            house.birdVerb=-1;
+            if(pending&&pending->id==488){
+                pending=nullptr;food.usingItem=-1;
+                if(pendingAction==Verb::Walk){
+                    hero.walk(room().map,{450,113});
+                    house.escape(screen.camera);
+                }
+                return;
+            }
+        }
         if(location==Location::Shore&&pending&&pending->id==603&&pendingAction==Verb::Walk){
             pending=nullptr;hero.path.clear();return;
         }
@@ -2205,12 +2231,19 @@ public:
                 if(house.phase==Phase::Rope||house.phase==Phase::Scream)effects.play(sounds::effect0007);
                 if(house.phase==Phase::Door)effects.play(sounds::effect0006);
             }
-            if(house.phase!=hook::House::Phase::CloseUp){
-                int goal=house.phase>=hook::House::Phase::Lever&&house.phase!=hook::House::Phase::Exit?160:0;
-                if(house.testing()&&hero.pos.x<275&&!house.speaking()){
-                    house.escape();hero.path.clear();pending=nullptr;
-                }
+            using Phase=hook::House::Phase;
+            if(house.phase==Phase::Flee){
+                if(house.retreat==hook::House::Retreat::Open&&!pole.doorOpen)setDoor(pole.doorOpen,true);
+            }else if(house.phase!=Phase::CloseUp){
+                int goal=house.phase>=Phase::Lever&&house.phase!=Phase::Exit?160:0;
+                // LS 201 y SC 49 vigilan el primer desplazamiento de cámara a la izquierda.
+                if(house.testing()&&!house.speaking()&&hero.pos.x<275)goal=std::max(0,hero.pos.x-160);
+                int old=screen.camera;
                 screen.camera+=std::clamp(goal-screen.camera,-6,6);
+                if(house.testing()&&screen.camera<old){
+                    house.escape(screen.camera);pending=nullptr;food.usingItem=-1;
+                    actions.selected=Verb::Walk;
+                }
             }
             if(busy||house.busy())return;
         }

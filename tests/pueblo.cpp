@@ -2615,10 +2615,58 @@ int main(){
             CHECK(run.location!=House||!h.busy());
         };
         finish();CHECK(h.phase==hook::House::Phase::Door);verify();
+        // El cambio de cámara y el túnel arrancan LS 207 en las dos fases de la prueba.
+        auto retreat=[&](bool bird){
+            using HouseType=hook::House;
+            using Retreat=HouseType::Retreat;
+            for(int mode=0;mode<3;++mode){
+                auto copy=loadGame(saveGame(run));CHECK(copy);
+                auto& home=copy->house;
+                home.fled=mode==2;
+                CHECK(home.birdPanel()==bird);
+                CHECK(home.hit({440,105})->id==488&&home.hit({439,75})->id==482);
+                copy->click({305,105});
+                CHECK(home.phase==HouseType::Phase::Flee&&!home.birdPanel()&&!copy->pending);
+                CHECK(!copy->hero.path.empty()&&copy->hero.path.back().x==450);
+                bool reached=false,remembered=false,opened=false;
+                for(int t=0;t<500&&copy->location==Location::House;++t){
+                    copy->step();copy->draw();
+                    if(copy->location!=Location::House)break;
+                    CHECK(saveGame(*copy).empty());
+                    if(home.retreat==Retreat::Open){
+                        opened=copy->pole.doorOpen&&copy->effects.playing(sounds::effect0002);
+                    }
+                    if(copy->hero.pos.x==450)reached=true;
+                    if(!home.speaking())continue;
+                    if(mode==0){copy->skip();continue;}
+                    if(home.retreat==Retreat::Accuse){
+                        CHECK(home.pages.current().text==hook::lines.at(mode==2?"always":"first").front());
+                        remembered=true;
+                    }
+                    if(home.retreat==Retreat::Last)CHECK(copy->hero.pos.x==94&&copy->screen.camera==0);
+                    home.pages.advance();
+                }
+                CHECK(opened&&copy->location==Shore&&copy->pole.doorOpen&&!home.recruited);
+                CHECK(home.fled==(mode!=0)&&remembered==(mode!=0));
+                if(mode)CHECK(reached);
+                CHECK(loadGame(saveGame(*copy)));
+            }
+        };
+        retreat(false);
         go(50,130);finish();
         CHECK(run.location==Shore&&h.fled&&!h.recruited);verify();
         go(238,46);finish();CHECK(h.phase==hook::House::Phase::Door);
         go(215,80,true);finish();CHECK(h.phase==hook::House::Phase::Bird&&h.seen);verify();
+        retreat(true);
+        for(int i=0;i<12;++i){
+            auto copy=loadGame(saveGame(run));CHECK(copy&&copy->house.birdPanel());
+            copy->click(Actions::origin(i));CHECK(copy->house.birdVerb==i);
+            copy->skip();CHECK(copy->house.birdVerb==-1);
+            copy->key(h.birdKeys[i]);CHECK(copy->house.birdVerb==i);
+            copy->click({215,80});
+            for(int t=0;t<60&&copy->house.testing();++t)copy->step();
+            CHECK(copy->house.phase==hook::House::Phase::Join&&!copy->house.birdPanel());
+        }
         go(215,80,true);finish();CHECK(run.location==Shore&&h.recruited);verify();
         run.click({17,192});go(173,51);
         CHECK(!run.pole.far&&run.pole.returned);run.skip();verify();

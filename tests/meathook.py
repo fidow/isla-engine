@@ -1,8 +1,31 @@
 from pathlib import Path
 import io
+import json
+from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
+normal=['Abrir','Cerrar','Empujar','Tirar','Ir a','Coger','Hablar a','Dar','Usar','Mirar','Encender','Apagar']
+lines=json.loads((root/'game/dialogues/meathook.json').read_bytes())
+bird=lines['birdVerbs']
+glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
+atlas=Image.open(root/'assets/fonts/1.png')
+def ink(label,x,y):
+    for char in label:
+        g=glyphs[char]
+        for j in range(g['h']):
+            for i in range(g['w']):
+                if atlas.getpixel((g['u']+i,g['v']+j)):
+                    yield x+g['x']+i,y+g['y']+j
+        x+=g['w']
+
+def verb_pixels(labels):
+    assert len(labels)==12,labels
+    expected=set()
+    for n,label in enumerate(labels):
+        expected.update(ink(label,(2,48,100)[n//4],153+9*(n%4)))
+    return expected
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':670,'height':590})
@@ -22,6 +45,41 @@ with sync_playwright() as pw:
         return record
     def snap(name):
         canvas.screenshot(path=root/'build'/f'{name}.png')
+    def image():
+        with Image.open(io.BytesIO(canvas.screenshot())) as raw:
+            return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+    def wait_speech(text):
+        pattern=list(ink(text,0,0))
+        width=sum(glyphs[c]['w'] for c in text)
+        until=monotonic()+6
+        while monotonic()<until:
+            shot=image()
+            pixels=shot.load()
+            if any(all(pixels[x+i,y+j]==(255,87,87) for i,j in pattern)
+                   for y in range(20,86) for x in range(3,320-width-2)):
+                return
+            page.wait_for_timeout(80)
+        raise AssertionError((text,errors))
+    def check_verbs(labels):
+        # SC 22. Incluir tanto el verbo seleccionado como los disponibles.
+        frame=image()
+        colors={(0,171,0),(87,255,255),(255,255,87)}
+        actual={(x,y) for x in range(150) for y in range(153,189)
+                if frame.getpixel((x,y)) in colors}
+        expected=verb_pixels(labels)
+        assert actual==expected,(labels,len(actual-expected),len(expected-actual),errors)
+    def shore():
+        # Mientras haya diálogo, guardar puede conservar el registro de la casa.
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        until=monotonic()+10
+        while monotonic()<until:
+            page.wait_for_timeout(250)
+            page.click('#save')
+            record=page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
+            if record and record[2]=='48':
+                check_verbs(normal)
+                return record
+        raise AssertionError((record,errors))
     page.wait_for_timeout(500)
     page.keyboard.press('v')
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
@@ -105,22 +163,40 @@ with sync_playwright() as pw:
     snap('hook-door')
     state=save(37).split()
     assert state[-126]=='1' and state[-117]=='0'
+    page.set_viewport_size({'width':1000,'height':750})
+    check_verbs(normal)
     press('o')
     click(215,80)
     page.wait_for_timeout(3600)
     snap('hook-close')
     page.wait_for_timeout(4100)
     snap('hook-bird')
-    state=save(37).split()
-    assert state[-117]=='1'
-    page.click('#load')
-    page.wait_for_timeout(450)
+    check_verbs(bird)
+    bird_save=save(37)
+    assert bird_save.split()[91:95]==['0','1','0','1'],bird_save
+    # LS 207 registra la fuga después de las dos primeras páginas.
+    for early in (True,False):
+        click(305,105)
+        wait_speech(lines['escape'][0])
+        if not early:
+            click(245,30)
+            wait_speech(lines['escape'][1])
+            click(245,30)
+            wait_speech(lines['first'][0])
+        press('Escape')
+        fled=shore()
+        assert fled[91:95]==['0' if early else '1','1','0','0'],fled
+        snap('hook-fled-early' if early else 'hook-fled')
+        page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",bird_save)
+        page.click('#load')
+        page.wait_for_timeout(450)
+        check_verbs(bird)
     press('u')
     click(215,80)
     page.wait_for_timeout(650)
     snap('hook-join')
     press('Escape')
     page.wait_for_timeout(1300)
-    state=save(48).split()
-    assert state[-118]=='1' and not errors,(state,errors)
+    state=shore()
+    assert state[91:95]==['0','1','1','0'] and not errors,(state,errors)
     browser.close()

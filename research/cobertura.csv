@@ -27,12 +27,12 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0013,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0013.sc,f2ae6ba84e69777f44a1afc897fdc7f90bdf0538a6e7ff75027776747804b27f
 10,SC_0014,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0014.sc,00cbb0ba84f7279c6e395b829f2dae44d5d040918eb520c4814fd2a1c19057d6
 10,SC_0016,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0016.sc,2fddc2bf6ccabee0b748e46122c9ca9453a61bd8a4fa0948429d48ff9e41cc12
-10,SC_0017,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0017.sc,cc3bcfd018e599c3ec9278c06b04d373169d2f5afd8120d7787ce82a75cf7a56
+10,SC_0017,parcial,game/rooms/meathook.hpp,"Modo 7 en la casa de Meathook, cambio de verbos normales a especiales",src/salas/DISK_0001/LE/LF_0010/SC_0017.sc,cc3bcfd018e599c3ec9278c06b04d373169d2f5afd8120d7787ce82a75cf7a56
 10,SC_0018,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0018.sc,6c7f33940fc2fe4341854b9284835499a5543d7feaa648c0ba9d647bda354916
 10,SC_0019,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0019.sc,9526f25a1b071b62cfcdccbd79e21c5684f638aa3fcbbb3ab4ffef82e85080c9
 10,SC_0020,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0020.sc,6aec113197ede7b30796ea8032038b39bb32805d14e50e510947c2cc584efe35
 10,SC_0021,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0021.sc,3c9fcfaaac8942b6679b6f71eaa8a7ddba059a89edfec9c2733d19c3aa1cada8
-10,SC_0022,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0022.sc,f8e7101f088e3eedb8a99524abe290c132463a6cf5f261aa03669abec919ebc1
+10,SC_0022,parcial,game/rooms/meathook.hpp,"Doce verbos especiales del ave, posiciones, etiquetas y atajos",src/salas/DISK_0001/LE/LF_0010/SC_0022.sc,f8e7101f088e3eedb8a99524abe290c132463a6cf5f261aa03669abec919ebc1
 10,SC_0023,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0023.sc,2f7873a2c85485531bcbeac7ac8d7d5155b783bc5d7e7f46d5559948309bac4c
 10,SC_0024,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0024.sc,049fcc1caae2619564844c57ed8f0e500f9c38bd6f34e610035d782cb5b9f9c2
 10,SC_0025,parcial,game/rooms/costa.hpp,Cambio de estado y sonido al abrir o cerrar puertas y armarios ya conectados. Pendientes las clases y otras parejas de objetos.,src/salas/DISK_0001/LE/LF_0010/SC_0025.sc,327f7fb8f7f6157a8b0b44bb30c45154d3a64c1a704be04f1d4f66ad4bbd5ddd
@@ -886,10 +886,10 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 37,LS_0202,parcial,game/rooms/meathook.hpp,"Apertura, reacción y descubrimiento del ave",src/salas/DISK_0005/LE/LF_0037/RO/LS_0202.sc,1a9780024c45c4709788feab75ff66ce7a6e468f4c4dc666d96490d87208d87f
 37,LS_0203,parcial,game/rooms/meathook.hpp,"Recepción, diálogo inicial, tatuaje, nota y propuesta de capitán",src/salas/DISK_0005/LE/LF_0037/RO/LS_0203.sc,297879a5c2b4f1ad5d505eccb22aeae701f387719431331ddb25403d3f6374ff
 37,LS_0204,parcial,game/rooms/meathook.hpp,"Mecanismos, capas de la jaula y fuego",src/salas/DISK_0005/LE/LF_0037/RO/LS_0204.sc,c344cb1496da9133fe6f51463fa14d170a93a9af7c1d6ac4c5b769483b80e659
-37,LS_0205,parcial,game/rooms/meathook.hpp,"Reclutamiento, retirada y segundo intento",src/salas/DISK_0005/LE/LF_0037/RO/LS_0205.sc,aed8f9d03b9d592fe6986a3c802d550d1b6afb24b9238d14d778091f6cb65d92
+37,LS_0205,parcial,game/rooms/meathook.hpp,"Reclutamiento, retirada por el túnel o al retroceder la cámara y segundo intento",src/salas/DISK_0005/LE/LF_0037/RO/LS_0205.sc,aed8f9d03b9d592fe6986a3c802d550d1b6afb24b9238d14d778091f6cb65d92
 37,LS_0206,parcial,game/rooms/meathook.hpp,"Mecanismos, capas de la jaula y fuego",src/salas/DISK_0005/LE/LF_0037/RO/LS_0206.sc,0867b8331250d5bcbd6d5a86799eae7d7f7b868dab799750dbe48dfa17467fc7
-37,LS_0207,parcial,game/rooms/meathook.hpp,"Reclutamiento, retirada y segundo intento",src/salas/DISK_0005/LE/LF_0037/RO/LS_0207.sc,748d803376a0df44f6f47ebc7ecbae4c47cd1b37106872e9a92dcfcbaa3a7b62
-37,LS_0208,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/LS_0208.sc,3b592c7853b52bc6b832302a41e2c2c71cd89da195a0a1b98d4fe48835873d95
+37,LS_0207,parcial,game/rooms/meathook.hpp,"Reclutamiento, retirada por el túnel o al retroceder la cámara y segundo intento",src/salas/DISK_0005/LE/LF_0037/RO/LS_0207.sc,748d803376a0df44f6f47ebc7ecbae4c47cd1b37106872e9a92dcfcbaa3a7b62
+37,LS_0208,parcial,game/rooms/meathook.hpp,Restauración de los verbos al reclutar a Meathook o abandonar la prueba,src/salas/DISK_0005/LE/LF_0037/RO/LS_0208.sc,3b592c7853b52bc6b832302a41e2c2c71cd89da195a0a1b98d4fe48835873d95
 37,OC_0477,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0477.sc,fea2143482ad3b5ef1529907f6123df44c76a06735581d9f4a36344a4595b9dc
 37,OC_0478,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0478.sc,1dba50fa8b14ce142b66faf7522de63a32fd9f2e091a6375740a434e76954702
 37,OC_0479,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0479.sc,97e70284366d615a9a9f0c2831546f1b8ea673b57b6487f09f371bfb6dd40a8d
@@ -901,7 +901,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 37,OC_0485,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0485.sc,b23d3ceca08482ed6a05dd3bfc3247ba68772c91583d89de0a3021991711f4c6
 37,OC_0486,parcial,game/rooms/meathook.hpp,"Apertura, reacción y descubrimiento del ave",src/salas/DISK_0005/LE/LF_0037/RO/OC_0486.sc,3efb4cb60c469a6348e1bd73f7bef64bff4f649b5c6a7d6bdbf54d159fa90d78
 37,OC_0487,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0487.sc,55c1a0d820c39761f20a2c06bd865462d7ac057a73ad76aae253af3b01baec8b
-37,OC_0488,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0488.sc,ac9c6ed7c646ff083cbabd9cd5f9325401dfa165c82a00e84549939c2618fa1c
+37,OC_0488,parcial,game/rooms/costa.hpp,Marcha hacia el túnel de la casa e inicio de la retirada,src/salas/DISK_0005/LE/LF_0037/RO/OC_0488.sc,ac9c6ed7c646ff083cbabd9cd5f9325401dfa165c82a00e84549939c2618fa1c
 37,OC_0489,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0489.sc,516e729d085c83897dfbaaacbc285c0d74518a200d9ecddce9df2582c29425aa
 37,OC_0490,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0490.sc,9d4237a8c1a5906bbfcc65b9cb89d9a15b9bf62fb98b314050b5818979505368
 37,OC_0491,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0491.sc,546151aac77bc2de8d5e2428dadf10e4994cb9ca058da17cd3045e0ba7e4980a

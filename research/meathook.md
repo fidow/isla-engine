@@ -1,0 +1,37 @@
+# La prueba de la jaula de Meathook
+
+Los listados del interior están en `src/salas/DISK_0005/LE/LF_0037`. Los controles generales SC 17, SC 22 y SC 25 se encuentran en la sala 10 del primer disco. `python research/meathook.py` comprueba las condiciones, los siete grupos de diálogo de la retirada y las doce etiquetas y teclas del ave. También contrasta los libros de Meathook y la tienda vudú con la extracción.
+
+## Acciones sobre la jaula
+
+Al comenzar la prueba, LS 201 activa las clases 24 y 6 del objeto 486. Al acabar la preparación retira la 24 en 05CF. Si el jugador salta esa parte, LS 204 la retira en 0048. Con la clase 6 presente, el verbo predeterminado de OC 486 es abrir (1). Abrir inicia SC 49. Caminar (10) termina en 005D. En la rama genérica Meathook pide que se abra la puerta.
+
+SC 49 interrumpe LS 201. La primera vez marca el bit 323 y muestra la sala 50. Las dos variantes convergen en 0105, sitúan al actor 5 en (376,76), retiran la clase 6 de 486 y cambian el nombre a «demonio asesino con alas». En 0133 se llama a SC 17 con argumento 7. El verbo predeterminado pasa a 18. Las doce acciones especiales comparten la rama de 005E de OC 486 y llevan al reclutamiento por LS 205.
+
+## Panel especial
+
+SC 22 crea los verbos en 0106–01E8, inicialmente apagados, y define los colores en 01FD–020F. La lista `birdVerbs` de `game/dialogues/meathook.json` sigue el orden de las columnas. Las dos etiquetas «Empujar» tienen identificadores distintos. En cada celda de la tabla figuran el identificador, la etiqueta y la tecla.
+
+| Y | X = 2 | X = 48 | X = 100 |
+|---|---|---|---|
+| 153 | 18 Burlar (O) | 22 Mimar (W) | 26 Sentir (U) |
+| 162 | 19 Divertir (C) | 23 Palmear (P) | 27 Enfadar (L) |
+| 171 | 20 Empujar (S) | 24 Golpear (T) | 21 Palpar (N) |
+| 180 | 28 Molestar (X) | 25 Tocar (G) | 29 Empujar (F) |
+
+El modo 7 de SC 17 (017B–01CC) limpia la selección, apaga los identificadores 1–13 y enciende 18–29. LS 208 invierte ambas operaciones. Se ejecuta al comienzo del reclutamiento en LS 205 y al comienzo de la retirada en LS 207. En el motor, `House::birdPanel` limita el panel especial a la fase del ave. Las acciones conservan botones y teclas individuales y se resuelven como una misma interacción. La cobertura de SC 17 y SC 22 se limita a este cambio de panel.
+
+## Dos formas de abandonar la prueba
+
+1. **Caminar al túnel.** OC 488 solo tiene entrada para el verbo 10. Cubre x 440–479 e y 0–143. Su punto de aproximación en la ficha es (495,89), fuera de la imagen de 480 píxeles. En 001D el guion ordena caminar a (450,113) y en 0024 inicia LS 207 sin esperar a que el protagonista llegue.
+2. **Retroceder hacia la salida.** Antes de abrir, LS 201 guarda el centro de cámara en 0607. Después de abrir, SC 49 lo registra en 013D. Ambos inician LS 207 cuando el nuevo valor es estrictamente menor. En el motor, `costa.hpp` comienza a desplazar la cámara cuando Guybrush baja de x 275 durante la prueba y detecta el primer paso a la izquierda. Ese umbral es una aproximación del seguimiento de cámara.
+
+### Retirada y recuerdo de la huida
+
+LS 207 detiene SC 49 y LS 201, restaura los verbos con LS 208 y espera a la cámara. Si el actor 8 queda a la izquierda de centro menos 150, camina a centro menos 120 sin cambiar de altura. En una vista de 320 píxeles equivale a comparar con el borde izquierdo más 10 y avanzar hasta ese borde más 40.
+
+La opción de saltar de 003E a 018A precede a la primera intervención. El bit 322 se activa en 0074, después de la pregunta inicial. Saltar antes de la acusación evita que se registre la primera huida. Si el bit ya estaba activo, se usa la réplica de 009D y SC 60 reconoce el regreso en 020E.
+
+En el recorrido normal, Guybrush termina su primer trayecto, protesta y camina hacia la puerta 477 en (94,107). Recibe las órdenes 246 y 247 antes y después del intercambio final. En 018C, tanto al saltar como al agotar la conversación, SC 25 recibe la pareja 477 y 596. Tras dos pasos se vuelve a la sala 48 por el objeto 596 en (240,52).
+
+La llamada a SC 25 desde LS 207 no acredita que estén resueltas las acciones propias de OC 477. Ese bloque sigue pendiente. Quedan por cotejar el seguimiento de cámara, los tiempos de los movimientos concurrentes y la selección visual de cada botón en DOS.

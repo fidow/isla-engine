@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.46 · La jaula de Meathook y el túnel
+
+La revelación del ave activa doce verbos con sus atajos de teclado. El panel habitual vuelve al comenzar el reclutamiento o la retirada. El túnel de la derecha y el retroceso hacia la izquierda dan lugar a la conversación de despedida. Meathook recuerda la huida si llegó a acusar a Guybrush de cobarde.
+
+El índice registra 932 de 1.152 bloques con lógica parcialmente implementados (80,9 %). Quedan 220 por revisar. El [contraste de la casa](research/meathook.md) recoge los verbos y las condiciones de salida.
+
 ## 0.61.45 · La salida de Otis
 
 La fuga distingue **Dar** de **Usar** y conserva el ofrecimiento de una jarra vacía. Ambas celdas consumen el recipiente al comenzar el vertido. La puerta de Otis se abre para dejarlo salir y vuelve a mostrar la cerradura corroída después del cierre. La promesa de embarcar determina los recorridos y la despedida.

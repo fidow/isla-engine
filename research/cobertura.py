@@ -319,6 +319,8 @@ partial(31,'SC67',prison,'Fugas con grog, corrosión y cierre de ambas celdas, r
 partial(31,'OC416 OC417',coast,'Las dos cerraduras admiten el grog')
 fortune='game/rooms/vudu.hpp'
 house='game/rooms/meathook.hpp'
+partial(10,'SC17',house,'Modo 7 en la casa de Meathook, cambio de verbos normales a especiales')
+partial(10,'SC22',house,'Doce verbos especiales del ave, posiciones, etiquetas y atajos')
 partial(29,'EN LS200 LS201 LS202 LS205 LS206',fortune,'Cámara por zona, aparición de la adivina y capas de la tienda')
 partial(29,'LS203 LS204 LS210 OC396',fortune,'Conversación, visiones y elevación de la esfera')
 partial(29,'OC381',coast,'Puerta y regreso a la calle')
@@ -328,7 +330,9 @@ partial(48,'OC596 OC598 OC602 OC603 OC606',coast,'Casa, poste, uso del pollo y c
 partial(37,'EN LS200 LS203 SC60',house,'Recepción, diálogo inicial, tatuaje, nota y propuesta de capitán')
 partial(37,'LS201 LS204 LS206 OC482 OC483',house,'Mecanismos, capas de la jaula y fuego')
 partial(37,'OC486 SC49 LS202',house,'Apertura, reacción y descubrimiento del ave')
-partial(37,'LS205 LS207',house,'Reclutamiento, retirada y segundo intento')
+partial(37,'OC488',coast,'Marcha hacia el túnel de la casa e inicio de la retirada')
+partial(37,'LS205 LS207',house,'Reclutamiento, retirada por el túnel o al retroceder la cámara y segundo intento')
+partial(37,'LS208',house,'Restauración de los verbos al reclutar a Meathook o abandonar la prueba')
 partial(50,'EN LS200',house,'Primer plano durante el desafío')
 partial(30,'LS201 LS202 LS203 LS205','game/puzzles/credito.hpp','Combinación, validación de giros y recogida única de la nota')
 partial(30,'OC404 LS207 OC932','game/rooms/tienda.hpp','Manija, vigilancia y vuelta del tendero al tocar la campanilla')

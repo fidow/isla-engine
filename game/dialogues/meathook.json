@@ -460,6 +460,11 @@
   "prompt": [
     "Vamos, ábrela."
   ],
+  "birdVerbs": [
+    "Burlar", "Divertir", "Empujar", "Molestar",
+    "Mimar", "Palmear", "Golpear", "Tocar",
+    "Sentir", "Enfadar", "Palpar", "Empujar"
+  ],
   "stuck": [
     "No se mueve."
   ]
