@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.57 · De la puerta al altar
+
+En la última visita a la iglesia, Guybrush entra por la izquierda y se detiene antes de la lectura. Tras la objeción, el novio se vuelve hacia él y la cámara cambia de plano después de diez ciclos de marcha. En el primer plano los dos avanzan juntos desde sus posiciones de entrada. El novio habla al terminar ambos recorridos.
+
+El [contraste de los guiones](research/iglesia.md) abarca los dos planos, las cuatro opciones y el plazo para contestar. Quedan por medir la duración del giro y la velocidad inicial del novio. Se profundizó en bloques existentes. La cobertura se mantiene en 952 de 1.152 bloques con lógica parcialmente implementados.
+
 ## 0.61.56 · Salida del invitado
 
 El invitado del traje 105 cruza la iglesia al terminar o saltar la lectura de la ceremonia. La respuesta del jugador puede empezar antes de que salga de plano. Se usan las posiciones de los objetos 820 y 819, la máscara de la sala y las cuatro imágenes de la pose 8. Queda medir la cadencia en DOS.

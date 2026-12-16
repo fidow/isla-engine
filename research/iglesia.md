@@ -34,3 +34,32 @@ Se cotejaron las acciones 32 y 33 con la extracción de [vestuario.py](vestuario
 En [boda.hpp](../game/cinematics/boda.hpp), ChurchExit comienza al terminar la lectura o al llegar directamente a la objeción. La marcha avanza incluso mientras se muestra una respuesta. El actor recorre 366 píxeles en 23 pasos. Al llegar a 819 deja de dibujarse y no se reinicia mientras se espera la elección. La escala interpolada a la altura 143 es 252 sobre 255.
 
 [checkChurchExit](../tests/isla.cpp) comprueba el inicio, las cuatro opciones, el avance durante la objeción y el vencimiento del plazo. La [prueba del navegador](../tests/salida_iglesia.py) busca las imágenes en pantalla y comprueba el sentido del movimiento y la retirada. La cobertura es parcial. El motor reproduce la rama de disco fijo y cambia de imagen cada cinco pasos. El listado de LS 203 no especifica ese intervalo.
+
+## Del pasillo al primer plano
+
+[OC 447 de la calle alta](../src/salas/DISK_0003/LE/LF_0034/RO/OC_0447.sc) carga la sala 78 por 819 y ordena caminar a (145,142) en 0056 si la puerta está abierta. La salida de la calle, [EX de 34](../src/salas/DISK_0003/LE/LF_0034/RO/EX.sc), devuelve al protagonista la velocidad (8,2). LS 201 espera a que el protagonista alcance ese punto antes de comenzar la lectura.
+
+Las órdenes de giro y de orientación se distinguen en los listados. Los cuatro sentidos se corresponden con izquierda, derecha, frente y espalda en [actor.hpp](../engine/animation/actor.hpp). La siguiente tabla recoge las órdenes usadas en esta transición.
+
+| Bloque y posición | Actor | Orden | Resultado |
+|---|---|---|---|
+| 78 LS 201, 001F | 9, traje 32 | 251 | De espaldas en (172,101). |
+| 78 LS 201, 0031 | 2, traje 11 | 250 | De frente en (147,101). |
+| 78 LS 201, 0041 | Protagonista | 247 | Se vuelve hacia el altar en (145,142). |
+| 78 LS 201, 0256 | 9 | 246 | Gira al frente al terminar la pregunta de 0231. |
+| 45 LS 200, 0018 | 9 | 248 | Mira a la izquierda tras llegar a (178,132). |
+| 45 LS 200, 0029 | Protagonista | 249 | Mira a la derecha tras llegar a (110,132). |
+
+El área 1 de 78 usa la escala interpolada de 255 en y = 144 a 100 en y = 101. Los dos personajes del altar están en la línea superior y se dibujan a escala 100. Al acabar la pregunta de 0231, la orden de marcha de 0259 fija el destino del protagonista en (145,110). Las diez instrucciones de 0260 a 0269 ceden un ciclo cada una, sin esperar al actor. El motor avanza dos píxeles verticales por paso y corta la marcha en (145,122). Ese valor intermedio procede del movimiento del motor. El listado solo fija el destino y el número de ciclos.
+
+En 026A–027F el protagonista recibe las clases [150,148], pasa a la sala 45, aparece en (140,160) y la cámara lo sigue. La coordenada inicial está por debajo del borde inferior de la zona transitable de [0045.json](../game/rooms/0045.json), que termina en y = 141. Proyectarla sobre el suelo borraría la entrada desde fuera del encuadre.
+
+[EX de 78](../src/salas/DISK_0003/LE/LF_0078/RO/EX.sc) detiene Var[78]. [EN de 45](../src/salas/DISK_0003/LE/LF_0045/RO/EN.sc) inicia Var[76] y sitúa al novio en (184,105) y a la novia en (140,105). El área central de este plano usa escala 255 y profundidad 0. No hay un cambio de traje al entrar.
+
+[LS 200 de 45](../src/salas/DISK_0003/LE/LF_0045/RO/LS_0200.sc) deja un ciclo en 0007 y ordena las dos marchas seguidas, en 0008 y 000F. Espera al novio antes de orientarlo a la izquierda y después espera al protagonista. A este último le devuelve las clases [22,20], lo orienta a la derecha y lo fija en las coordenadas leídas en Var[140] y Var[141]. Solo entonces llega la réplica de 003E y, tras ella, las respuestas 124, 122, 123 y 121 en ese orden.
+
+La implementación en [boda.hpp](../game/cinematics/boda.hpp) representa el giro de 246 con el cambio al frente. El desplazamiento simultáneo se calcula con el caminante del motor. La velocidad inicial exacta del novio y la duración de su giro no constan en estos bloques.
+
+## Comprobación
+
+Ejecuta `python research/iglesia.py` para comprobar los disparadores, los giros y coordenadas, las diez esperas, las posiciones de ambas marchas y los primeros diálogos. El validador también coteja con el recurso original las imágenes del traje 105 y comprueba la máscara a la altura de los pies. Las pruebas de [isla.cpp](../tests/isla.cpp) y [salida_iglesia.py](../tests/salida_iglesia.py) cubren respectivamente el movimiento en el motor y el resultado en pantalla.

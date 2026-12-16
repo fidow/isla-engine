@@ -141,8 +141,15 @@ static void checkChurchExit(){
     Actor hero{guybrush,{145,142},Back,{}};
     Location room=Location::Church;
     Dialogue text;
-    w.start(W::Ceremony);
-    w.say(text,"church004A",1);
+    hero.pos=departure::church::approach819;
+    hero.walk(departure::church::scene.map,{145,142});
+    w.start(W::ChurchEntry);
+    for(int i=0;i<22&&w.phase==W::ChurchEntry;++i){
+        CHECK(text.empty()&&w.options().empty()&&!w.guestExit.visible());
+        w.step(hero,room,text);
+    }
+    CHECK(w.phase==W::Ceremony&&!text.empty()&&hero.facing==Back);
+    CHECK((hero.pos==Point{145,142}));
     w.step(hero,room,text);
     CHECK(!w.guestExit.visible());
     w.skip(hero,text);
@@ -164,6 +171,23 @@ static void checkChurchExit(){
     CHECK(w.phase==W::Ceremony&&w.guestExit.age==23);
     w.step(hero,room,text);
     CHECK(w.phase==W::Objection&&!text.empty());
+    w.skip(hero,text);
+    for(int i=0;i<10;++i){
+        w.step(hero,room,text);
+        CHECK(room==Location::Church&&w.phase==W::Objection&&text.empty());
+    }
+    CHECK((hero.pos==Point{145,122}&&hero.facing==Back));
+    w.step(hero,room,text);
+    CHECK(room==Location::Altar&&w.phase==W::AltarEntry);
+    CHECK((hero.pos==Point{140,160}&&w.groomPos==Point{184,105}));
+    for(int i=0;i<20&&w.phase==W::AltarEntry;++i){
+        CHECK(w.options().empty()&&text.empty());
+        w.step(hero,room,text);
+        if(!i)CHECK(hero.pos.y<160&&w.groomPos.y>105);
+    }
+    CHECK(w.phase==W::Challenge&&hero.pos==W::heroGoal&&hero.facing==Right);
+    CHECK(w.groomPos==W::groomGoal&&w.approachingGroom().facing==Left);
+    CHECK(!text.empty()&&text.current().pose==9);
 }
 static void checkEndingMusic(Coast& game){
     using F=departure::Finale;

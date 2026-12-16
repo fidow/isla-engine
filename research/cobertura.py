@@ -106,9 +106,9 @@ partial(83,'LS204 LS205',wedding,'Muelle de la cuarta parte, cuatro respuestas y
 partial(35,'LS211 LS212 LS213',wedding,'Arco, invitación, preguntas por el disfraz y salida del espectro')
 partial(34,'OC441 OC447',wedding,'Desvíos y paso a la iglesia por la puerta')
 partial(78,'EX OC819 OC820',coast,'Visita temprana a la iglesia, dos salidas y fin de la música')
-partial(78,'EN LS200 LS201 LS202',wedding,'Ceremonia, luces, cuatro respuestas y tiempo de espera')
+partial(78,'EN LS200 LS201 LS202',wedding,'Entrada desde 819, ceremonia, luces, cuatro respuestas, plazo y marcha de diez ciclos')
 partial(78,'LS203',wedding,'Carrera del actor 7 con el traje 105 desde la salida 820 hasta la 819 durante las objeciones')
-partial(45,'EN LS200 LS201',wedding,'Conversación de la boda y continuación en desenlace.hpp')
+partial(45,'EN LS200 LS201',wedding,'Entrada simultánea al altar, conversación de la boda y continuación en desenlace.hpp')
 finale='game/cinematics/desenlace.hpp'
 partial(78,'SC122 SC123 SC124 SC125 SC126 SC129 SC130 SC131 SC133 SC134 SC144 SC148',finale,'Viaje sobre el mapa, astillero, tiempo de reacción, reintento local, repetición y reencuentro')
 partial(78,'SC159 SC160','game/cinematics/fuegos.hpp','Fuegos artificiales del traje 113, efectos 17 a 20, pausas aleatorias y variante fuera de plano')

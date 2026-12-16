@@ -50,11 +50,20 @@ struct ChurchExit {
 struct Wedding {
     using L=Location;
     enum Phase { Free, Stop, PierTalk, PierExit, Invitation, Proof, Skin, VoiceTest, Smell, Cap,
-                 StreetExit, Arch, Ceremony, Objection, Challenge, Unmask, Governor, Dress, Escape, Pursuit, Ending };
+                 StreetExit, Arch, ChurchEntry, Ceremony, Objection, AltarEntry, Challenge, Unmask, Governor, Dress, Escape, Pursuit, Ending };
     Phase phase=Free;
     Finale finale;
     ChurchLights lights;
     ChurchExit guestExit;
+    Point groomPos{184,105};
+    static constexpr Point groomGoal{178,132};
+    static constexpr Point heroGoal{110,132};
+    Actor approachingGroom()const{
+        Actor actor{groom,groomPos,Front,{},tick};
+        if(groomPos!=groomGoal)actor.path.push_back(groomGoal);
+        else actor.facing=Left;
+        return actor;
+    }
     bool pierClear=false,streetClear=false,door=false,revealed=false;
     bool askedEscape=false,askedMarriage=false;
     int tick=0,pending=0;
@@ -195,15 +204,40 @@ struct Wedding {
         case Arch:
             if(tick>=22)enter(h,l,L::ReturnHigh,{750,128},Left);
             return;
+        case ChurchEntry:
+            // La salida de la calle alta (34 EX) restaura esta velocidad.
+            h.step(8,2);
+            if(h.path.empty()){
+                h.facing=Back;
+                start(Ceremony);say(d,"church004A",1);
+            }
+            return;
         case Ceremony:
             if(tick>=300){say(d,"church0231",1);start(Objection);}
             return;
         case Objection:
-            if(tick>=15){
-                enter(h,l,L::Altar,{110,132},Right);
+            // LS 201 cede diez ciclos sin esperar que termine la marcha.
+            if(tick==1){h.path={{145,110}};h.tick=0;}
+            if(tick<=10){h.step(8,2);return;}
+            // La entrada del primer plano queda fuera del área transitable.
+            l=L::Altar;
+            h.pos={140,160};h.path.clear();h.tick=0;h.facing=Back;
+            groomPos={184,105};
+            start(AltarEntry);
+            return;
+        case AltarEntry:{
+            // LS 200 arranca ambas marchas tras el primer fotograma.
+            if(tick==1)h.path.push_back(heroGoal);
+            auto partner=approachingGroom();
+            partner.step(4,2);
+            groomPos=partner.pos;
+            h.step(8,2);
+            if(groomPos==groomGoal&&h.path.empty()){
+                h.facing=Right;
                 start(Challenge);say(d,"altar003E",9);
             }
             return;
+        }
         case Unmask:
             if(tick>=52){
                 revealed=true;start(Governor);
@@ -252,7 +286,8 @@ struct Wedding {
             if(order==Verb::Close)door=false;
             else if(order==Verb::Open||(!door&&order==Verb::Walk))door=true;
             else if(order==Verb::Walk){
-                enter(h,l,L::Church,{145,142},Back);start(Ceremony);say(d,"church004A",1);
+                enter(h,l,L::Church,church::approach819,Right);
+                h.walk(church::scene.map,{145,142});start(ChurchEntry);
             }
         }else {
             say(d,id==442||id==445?"away002C":"wrong0064");
@@ -287,8 +322,12 @@ struct Wedding {
             auto tile=[&](int id){auto& [pic,p]=church::layers.at(id);s.tile(pic,p,0);};
             lights.draw(s);
             tile(973);tile(974);
-            Actor{bride,{147,101},Front,{}}.render(s,0,170,false);
-            Actor{groom,{172,101},Back,{},clock}.render(s,0,170,false);
+            auto distant=[&](const Costume& suit,Point pos,Direction face){
+                auto& area=r.map.areas.at(nearest(r.map,pos).area);
+                Actor{suit,pos,face,{},clock}.render(s,0,r.actorScale(area,pos.y),area.depth);
+            };
+            distant(bride,{147,101},Front);
+            distant(groom,{172,101},phase==Objection&&tick>0?Front:Back);
         }else if(l==L::Altar){
             if(phase!=Free&&phase<Pursuit){
                 int pose=phase==Dress&&tick?(tick<18?6:tick<76?7:tick<89?8:9):phase==Escape?9:0;
@@ -296,7 +335,10 @@ struct Wedding {
                 Actor{bride,{140+dx,105},dx?Right:Front,{},tick,dx?10:pose}.render(s,0,255,false);
             }
             bool present=revealed&&phase!=Free&&phase<Ending;
-            Actor{groom,{178,132},present?Right:Left,{},clock}.render(s,0,255,false,who==9);
+            if(phase==AltarEntry){
+                if(!tick)Actor{groom,groomPos,Front,{}}.render(s,0,255,false);
+                else approachingGroom().render(s,0,255,false);
+            }else Actor{groom,groomGoal,present?Right:Left,{},clock}.render(s,0,255,false,who==9);
             if(present){
                 int dx=phase==Pursuit?tick*4:0;
                 Actor{governor,{220+dx,124-dx/6},dx?Right:Left,{},clock}.render(s,0,255,false,who==10);

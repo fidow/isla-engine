@@ -492,10 +492,10 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 34,OC_0446,parcial,game/rooms/costa.hpp,Regreso y puerta de la tienda,src/salas/DISK_0003/LE/LF_0034/RO/OC_0446.sc,1e66587bf60e068c64b81b7578b68f6d3ab7e0d7af4e4dfc1aac437b86abe703
 34,OC_0447,parcial,game/cinematics/boda.hpp,Desvíos y paso a la iglesia por la puerta,src/salas/DISK_0003/LE/LF_0034/RO/OC_0447.sc,6f933181c3ca29a07e6c7aa8362f21c8304d8bfd0e0e0c1bd6361e9463079619
 34,OC_0968,parcial,game/rooms/costa.hpp,Ir a los caniches desde la calle alta remite al acceso al jardín de la mansión,src/salas/DISK_0003/LE/LF_0034/RO/OC_0968.sc,1377923b78f80cac125f5bd29424d5833682e867044ee65bfd8151f0ab1f6a95
-45,EN,parcial,game/cinematics/boda.hpp,Conversación de la boda y continuación en desenlace.hpp,src/salas/DISK_0003/LE/LF_0045/RO/EN.sc,7f62f20bff2213bdc2b5c4768489dd8e7a3694bb1d23983263034106fb417a16
+45,EN,parcial,game/cinematics/boda.hpp,"Entrada simultánea al altar, conversación de la boda y continuación en desenlace.hpp",src/salas/DISK_0003/LE/LF_0045/RO/EN.sc,7f62f20bff2213bdc2b5c4768489dd8e7a3694bb1d23983263034106fb417a16
 45,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0045/RO/EX.sc,fe1faf63d3c344887cb049fd7eee0fa1b5e265d7de04ac614d240ffa5878bcfc
-45,LS_0200,parcial,game/cinematics/boda.hpp,Conversación de la boda y continuación en desenlace.hpp,src/salas/DISK_0003/LE/LF_0045/RO/LS_0200.sc,74597f7dbcc7237c31a52d636aeabf80d658fa29b6271630148fcc5e31122243
-45,LS_0201,parcial,game/cinematics/boda.hpp,Conversación de la boda y continuación en desenlace.hpp,src/salas/DISK_0003/LE/LF_0045/RO/LS_0201.sc,b649333287f5e3d92c1fddbc16618e9c161db607a6a08e59d8a89185bed868ea
+45,LS_0200,parcial,game/cinematics/boda.hpp,"Entrada simultánea al altar, conversación de la boda y continuación en desenlace.hpp",src/salas/DISK_0003/LE/LF_0045/RO/LS_0200.sc,74597f7dbcc7237c31a52d636aeabf80d658fa29b6271630148fcc5e31122243
+45,LS_0201,parcial,game/cinematics/boda.hpp,"Entrada simultánea al altar, conversación de la boda y continuación en desenlace.hpp",src/salas/DISK_0003/LE/LF_0045/RO/LS_0201.sc,b649333287f5e3d92c1fddbc16618e9c161db607a6a08e59d8a89185bed868ea
 45,OC_0967,sin revisar,,,src/salas/DISK_0003/LE/LF_0045/RO/OC_0967.sc,a7bba471a7d511f8f5cbc34372cb4eefd949724f6a9ba3d16c55d67830e6fd18
 53,EN,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/EN.sc,d4a1b1d9770870366fbb72541022331f7da9e80072909d83ba11b1e9a4fddffe
 53,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/EX.sc,eb68ef130b221bc1e372eb5cbd9f5b67712a9485c54762966d54241dc27cfbf4
@@ -556,11 +556,11 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 57,OC_0636,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, acceso y salidas del puente",src/salas/DISK_0003/LE/LF_0057/RO/OC_0636.sc,a9d08942095525f055b67face5d7652b6412b645eb9e85ddecf6e8a8b91c615b
 57,OC_0637,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, acceso y salidas del puente",src/salas/DISK_0003/LE/LF_0057/RO/OC_0637.sc,55b533941ffd6d9791839bdfb8035eb4f678511f1dc4727439e7674106c9ecf1
 57,SC_0055,parcial,game/rooms/puente.hpp,"Duende, conversación, peaje y cruce",src/salas/DISK_0003/LE/LF_0057/SC_0055.sc,e27deffc2a2514bc8b23e3f0bbd5a31f02d88b8ebeb129d51dc556cf4f9cc14c
-78,EN,parcial,game/cinematics/boda.hpp,"Ceremonia, luces, cuatro respuestas y tiempo de espera",src/salas/DISK_0003/LE/LF_0078/RO/EN.sc,27deea28b8c10128edd47f9a5fdb85111cf4bf2e7a5bf8f367f501ac59bdc485
+78,EN,parcial,game/cinematics/boda.hpp,"Entrada desde 819, ceremonia, luces, cuatro respuestas, plazo y marcha de diez ciclos",src/salas/DISK_0003/LE/LF_0078/RO/EN.sc,27deea28b8c10128edd47f9a5fdb85111cf4bf2e7a5bf8f367f501ac59bdc485
 78,EX,parcial,game/rooms/costa.hpp,"Visita temprana a la iglesia, dos salidas y fin de la música",src/salas/DISK_0003/LE/LF_0078/RO/EX.sc,3775cb427367f5aa227b018839fc49c235937e12cc218a17649beda71220a36d
-78,LS_0200,parcial,game/cinematics/boda.hpp,"Ceremonia, luces, cuatro respuestas y tiempo de espera",src/salas/DISK_0003/LE/LF_0078/RO/LS_0200.sc,e97d017eabb4f78544b51ab42623e8f817b773a345a358eeba242741b1d8d71c
-78,LS_0201,parcial,game/cinematics/boda.hpp,"Ceremonia, luces, cuatro respuestas y tiempo de espera",src/salas/DISK_0003/LE/LF_0078/RO/LS_0201.sc,1e25f6863e6e41c63aca18ce5e7c98b55666ec3fc95d53a42ee317e2acb18379
-78,LS_0202,parcial,game/cinematics/boda.hpp,"Ceremonia, luces, cuatro respuestas y tiempo de espera",src/salas/DISK_0003/LE/LF_0078/RO/LS_0202.sc,d183d47b2918c700a2382668afa31a0220b70b1af799dad9f6383c19c1fe953c
+78,LS_0200,parcial,game/cinematics/boda.hpp,"Entrada desde 819, ceremonia, luces, cuatro respuestas, plazo y marcha de diez ciclos",src/salas/DISK_0003/LE/LF_0078/RO/LS_0200.sc,e97d017eabb4f78544b51ab42623e8f817b773a345a358eeba242741b1d8d71c
+78,LS_0201,parcial,game/cinematics/boda.hpp,"Entrada desde 819, ceremonia, luces, cuatro respuestas, plazo y marcha de diez ciclos",src/salas/DISK_0003/LE/LF_0078/RO/LS_0201.sc,1e25f6863e6e41c63aca18ce5e7c98b55666ec3fc95d53a42ee317e2acb18379
+78,LS_0202,parcial,game/cinematics/boda.hpp,"Entrada desde 819, ceremonia, luces, cuatro respuestas, plazo y marcha de diez ciclos",src/salas/DISK_0003/LE/LF_0078/RO/LS_0202.sc,d183d47b2918c700a2382668afa31a0220b70b1af799dad9f6383c19c1fe953c
 78,LS_0203,parcial,game/cinematics/boda.hpp,Carrera del actor 7 con el traje 105 desde la salida 820 hasta la 819 durante las objeciones,src/salas/DISK_0003/LE/LF_0078/RO/LS_0203.sc,e77c34e2dc84527bb1568c927b5ba7f4d9481d3a21d512427134acbefe7fd96d
 78,OC_0819,parcial,game/rooms/costa.hpp,"Visita temprana a la iglesia, dos salidas y fin de la música",src/salas/DISK_0003/LE/LF_0078/RO/OC_0819.sc,5d584eb630bee5785b7ea9c950e196db956cdd1057fd26f47353359dc74516e7
 78,OC_0820,parcial,game/rooms/costa.hpp,"Visita temprana a la iglesia, dos salidas y fin de la música",src/salas/DISK_0003/LE/LF_0078/RO/OC_0820.sc,a48ab3f7c585b37c7fbf27674e9a129cb0bc89064e5873b4e4e51910d1142b3d

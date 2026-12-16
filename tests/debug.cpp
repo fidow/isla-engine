@@ -1492,7 +1492,7 @@ int main(){
         if(!island->landing.atlas.wedding.streetClear||!travel(160-island->screen.camera,76,134))return 216;
         island->draw();
         if(!travel(544-island->screen.camera,95,134)||!island->landing.atlas.wedding.door)return 217;
-        island->draw();island->click({544-island->screen.camera,95});run(45);
+        island->draw();island->click({544-island->screen.camera,95});run(110);
         if(phase()!=W::Ceremony||island->music()!=&lookout::churchMusic)return 218;
         island->skip();
         if(answer!='4')island->key(answer);

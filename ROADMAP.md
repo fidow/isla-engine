@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-En la [iglesia](research/iglesia.md) el invitado cruza mientras se ofrecen las cuatro respuestas. Falta comparar la cadencia con DOS y recuperar el giro del novio y la aproximación de Guybrush al altar tras la objeción.
+En la [iglesia](research/iglesia.md) el invitado cruza mientras se ofrecen las cuatro respuestas. Se han recuperado las marchas de entrada y el cambio de plano tras la objeción. Falta comparar con DOS la cadencia del invitado, el giro del novio y la duración de su recorrido en el altar.
 
 En el retrato final se han recuperado los cambios de paleta, los gestos ligados al diálogo y las zonas de respuesta. La música comienza con la réplica sobre el romanticismo y la capa 289 se mantiene durante la lectura de la última opción elegida. Falta comparar la mezcla y las colas de las notas al reanudar el bucle de los créditos.
 
