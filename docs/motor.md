@@ -1,12 +1,20 @@
 # Compilar y jugar con el motor independiente
 
+## Composición del laberinto (0.62.0)
+
+Cada capa de `game/rooms/laberinto.json` contiene un identificador de imagen y su posición en la sala. El compilador asocia a cada PNG de la sala 39 una máscara de un bit del mismo tamaño en `assets/object-masks/0039-NNNN-1.png`. Al mover una capa en el editor, la imagen y la máscara se desplazan juntas.
+
+Al dibujar el fondo, `Screen` descarta los planos compuestos del fotograma anterior. La primera pieza copia la máscara base en un búfer de trabajo. Cada pieza reemplaza su rectángulo en coordenadas de sala y se recorta contra los bordes. La cámara se aplica al consultar ese plano durante el dibujo del personaje. Así, una pieza que quede fuera de la vista también conserva su posición durante el desplazamiento.
+
+`tests/debug.cpp` compara la visibilidad de un dibujo opaco en las 30 parejas, con la cámara en 0, 160 y 320. Las huellas corresponden a las posiciones de referencia de [la investigación](../research/planos-vga.md). En estas parejas el reemplazo y la unión de bits coinciden. El criterio no se ha extrapolado al resto de salas.
+
 ## Profundidad y máscaras (0.61.0)
 
 `game/rooms/NNNN.json` enumera las máscaras de la sala en `masks`. Cada archivo de `assets/masks` es un PNG de un bit del mismo tamaño que el fondo. El compilador incorpora los planos en ese orden. En `areas`, `depth` cero dibuja al personaje delante. Los valores 1 y 2 seleccionan respectivamente el primer y el segundo plano. Los bits blancos ocultan al actor. Las coordenadas de la máscara incluyen el desplazamiento de la cámara. Si se solicita un plano superior al último disponible, el motor usa el último. Sin máscara, se dibuja todo el actor.
 
 El camarote (7), la bodega (8), la tienda (30), el astillero (59), el santuario (69) y el acantilado (70) tienen dos planos. El segundo del camarote está vacío en los datos originales. Se conserva para que un actor en profundidad 2 pueda pasar delante de lo que oculta el plano 1. La prueba `tests/debug.cpp` compara las huellas de los planos originales. Si cambias esas imágenes de forma intencionada, revisa las huellas de referencia de la prueba.
 
-Las máscaras locales de objetos se conservan aparte en `assets/object-masks`. Los nombres indican sala, objeto y número de plano. Hay 593 PNG completos y cinco JSON parciales con filas de bits. Cada signo de interrogación representa un píxel sin información. El motor aún no aplica esas máscaras locales al cambiar el estado de cada objeto.
+Las máscaras locales de objetos se conservan aparte en `assets/object-masks`. Los nombres indican sala, objeto y número de plano. Hay 593 PNG completos y cinco JSON parciales con filas de bits. Cada signo de interrogación representa un píxel sin información. Desde 0.62.0 se aplican las máscaras locales de las piezas del laberinto. Queda validar los demás objetos.
 
 ## Música en la web
 

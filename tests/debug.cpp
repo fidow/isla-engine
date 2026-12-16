@@ -41,6 +41,73 @@ int main(){
             }
         }
     }
+    {
+        // Referencias de research/planos_laberinto.py, orden de filas, FNV-1a sobre bits 0/1.
+        using namespace lookout::departure;
+        struct Pair {int left,right;unsigned hash;};
+        constexpr Pair cases[]={
+            {1,11,2001004548u},
+            {1,12,276696964u},
+            {2,11,758396485u},
+            {2,12,1694243645u},
+            {3,11,4290528169u},
+            {3,12,3356885641u},
+            {4,13,896548406u},
+            {4,14,2829573886u},
+            {4,15,344442312u},
+            {4,16,3110711060u},
+            {5,13,3901139514u},
+            {5,14,1441577002u},
+            {5,15,1830419384u},
+            {5,16,1753407332u},
+            {6,13,2069866603u},
+            {6,14,2590056475u},
+            {6,15,800373317u},
+            {6,16,1967491229u},
+            {7,13,2272811919u},
+            {7,14,3422103731u},
+            {7,15,695297741u},
+            {7,16,773334301u},
+            {8,13,1839289993u},
+            {8,14,2476273529u},
+            {8,15,971919283u},
+            {8,16,197297947u},
+            {9,17,4146482971u},
+            {9,18,3762590167u},
+            {10,17,770965350u},
+            {10,18,2111898986u},
+        };
+        auto& room=maze::scene;
+        auto canvas=std::make_unique<isla::Screen>(room.colors,room.mask,lookout::font);
+        std::array<isla::Byte,320> row;
+        row.fill(1);
+        for(auto test:cases){
+            Catacombs cave;
+            cave.left=test.left;cave.right=test.right;cave.rebuild();
+            canvas->camera=0;
+            canvas->background(room.background,0);
+            if(canvas->plane(1)!=room.mask.pixels)return 7;
+            cave.drawPieces(*canvas);
+            unsigned hash=2166136261u;
+            for(int y=0;y<room.mask.height;++y){
+                for(int offset:{0,160,320}){
+                    canvas->camera=offset;
+                    auto dest=canvas->pixels.begin()+320*y;
+                    std::fill_n(dest,320,0);
+                    canvas->draw({320,1,row.data()},{0,0,320,1,0,0},{offset,y},false,255,0,1);
+                    for(int i=0;i<320;++i){
+                        bool hidden=dest[i]==0;
+                        if(hidden!=bool(canvas->plane(1)[y*room.mask.width+offset+i]))return 8;
+                        if(offset!=160)hash=(hash^unsigned(hidden))*16777619u;
+                    }
+                }
+            }
+            if(hash!=test.hash||canvas->plane(0)){
+                std::printf("Maze mask mismatch %d-%d\n",test.left,test.right);
+                return 9;
+            }
+        }
+    }
     int failed=0;
     for(auto& d:destinations){
         auto scene=create(d);

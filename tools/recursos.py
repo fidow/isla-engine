@@ -12,6 +12,10 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
     if im.mode not in ['1','P']:raise ValueError(rel+' debe conservar su paleta')
     if mask_size and (im.mode!='1' or im.size!=mask_size):
         raise ValueError(f'{rel} necesita una máscara de 1 bit de tamaño {mask_size}')
+    local='nullptr'
+    if rel.startswith('objects/0039-'):
+        bitmap(name+'Mask','object-masks/'+Path(rel).stem+'-1.png',mask_size=im.size)
+        local='&'+name+'Mask'
     data=bytes(im.getdata())
     if lut:
         assert max(data)<len(lut)
@@ -20,7 +24,7 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
     for i in range(0,len(data),128):
         emit(','.join(map(str,data[i:i+128]))+',')
     emit('};')
-    emit('inline constexpr Bitmap '+name+seq([im.width,im.height,name+'Data',name+'Colors' if lut else 'nullptr','&'+next_plane if next_plane else 'nullptr'])+';')
+    emit('inline constexpr Bitmap '+name+seq([im.width,im.height,name+'Data',name+'Colors' if lut else 'nullptr','&'+next_plane if next_plane else 'nullptr',local])+';')
 def costume(name,key):
     info=read(f'assets/animations/{key}.json')
     bitmap(name+'Sheet',f'sprites/{key}.png',info['palette'])

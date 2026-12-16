@@ -277,6 +277,10 @@ struct Catacombs {
         int dx=dest.x-from.x,dy=dest.y-from.y;
         return std::abs(dx)>=std::abs(dy)?(dx<0?Left:Right):(dy<0?Back:Front);
     }
+    void drawPieces(Screen& s)const{
+        for(int part:{left,right})for(auto layer:piece(part).layers)
+            s.tile(maze::layers.at(layer.id).first,layer.origin,0);
+    }
     void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,int tick,bool gone,const CaveLighting& lights)const{
         bool cave=l==L::Maze;
         auto& r=cave?maze::scene:cliff::scene;
@@ -286,8 +290,7 @@ struct Catacombs {
         CaveLighting::Frame colorFrame(s,lights,cave);
         s.mask=r.mask;s.background(r.background,0);
         if(cave){
-            for(int part:{left,right})for(auto layer:piece(part).layers)
-                s.tile(maze::layers.at(layer.id).first,layer.origin,0);
+            drawPieces(s);
         }else if(gone){
             for(int id:{746,747,748}){
                 auto& [pic,p]=cliff::layers.at(id);s.tile(pic,p,0);

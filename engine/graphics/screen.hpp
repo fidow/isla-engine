@@ -8,14 +8,43 @@ struct Screen {
     Bitmap mask;
     const Font& font;
     int camera=0;
+    // Copias de trabajo en coordenadas de sala. Nunca se modifica el fondo compartido.
+    std::vector<std::vector<Byte>> composed;
+    void overlayMask(const Bitmap& patch,Point at){
+        const int left=std::max(0,at.x),right=std::min(mask.width,at.x+patch.width);
+        const int first=std::max(0,at.y),end=std::min(mask.height,at.y+patch.height);
+        if(left>=right||first>=end)return;
+        const Bitmap* base=&mask;
+        auto layer=&patch;
+        for(size_t i=0;base&&layer&&base->pixels;++i){
+            if(i==composed.size())composed.emplace_back();
+            auto& dst=composed[i];
+            if(dst.empty())dst.assign(base->pixels,base->pixels+mask.width*mask.height);
+            for(int y=first;y<end;++y){
+                auto src=layer->pixels+(y-at.y)*patch.width+(left-at.x);
+                std::copy_n(src,right-left,dst.data()+y*mask.width+left);
+            }
+            base=base->nextPlane;
+            layer=layer->nextPlane;
+        }
+    }
+    const Byte* plane(int depth)const{
+        if(depth<=0)return nullptr;
+        const Bitmap* base=&mask;
+        size_t i=0;
+        while(--depth&&base->nextPlane){base=base->nextPlane;++i;}
+        return i<composed.size()&&!composed[i].empty()?composed[i].data():base->pixels;
+    }
     Screen(const Color* colors,Bitmap foreground,const Font& f):palette(colors),mask(foreground),font(f){}
     void background(Bitmap bg,int top) {
+        for(auto& plane:composed)plane.clear();
         pixels.fill(0xff000000);
         for(int y=0;y<bg.height && y+top<height;++y)
             for(int x=0;x<std::min(bg.width-camera,width);++x)
                 pixels[(y+top)*width+x]=palette[bg.pixels[y*bg.width+x+camera]];
     }
     void tile(Bitmap src,Point at,int top){
+        if(src.localMask)overlayMask(*src.localMask,at);
         for(int y=0;y<src.height;++y)for(int x=0;x<src.width;++x){
             int sx=at.x+x-camera,sy=at.y+y+top;
             if(sx>=0&&sx<width&&sy>=0&&sy<height)
@@ -23,7 +52,7 @@ struct Screen {
         }
     }
     void draw(Bitmap src,Cell c,Point origin,bool flip,int scale,int top,int depth,int ink=-1){
-        const Byte* occlusion=mask.plane(depth);
+        const Byte* occlusion=plane(depth);
         int w=std::max(1,c.w*scale/255), h=std::max(1,c.h*scale/255);
         int start=origin.x+(flip?-c.x-c.w:c.x)*scale/255-(ink<0?camera:0);
         for(int row=0;row<h;++row){
