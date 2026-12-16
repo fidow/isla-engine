@@ -1771,7 +1771,10 @@ public:
             }
             return;
         }
-        if(pending&&pending->id==334&&pendingAction==Verb::Walk){
+        if(pending&&pending->id==328&&pendingAction!=Verb::Walk){
+            pending=nullptr;hero.path.clear();return;
+        }
+        if(pending&&(pending->id==328||pending->id==334)&&pendingAction==Verb::Walk){
             pending=nullptr;hero.walk(room().map,{hero.pos.x<320?330:310,137});return;
         }
         if(pending&&pending->id==457&&pendingAction==Verb::Look){

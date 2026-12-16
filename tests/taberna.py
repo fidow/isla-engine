@@ -57,6 +57,11 @@ with sync_playwright() as pw:
         page.wait_for_timeout(2350)
         snap(name)
         page.keyboard.press('Escape')
+    load(28,68,125)
+    for x,destination in [(314,330),(6,310)]:
+        click(x,134)
+        page.wait_for_timeout(5500)
+        assert int(save(28).split()[3])==destination
     load(28,330,137)
     talk(120,100)
     wait_choices()

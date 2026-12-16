@@ -1,4 +1,4 @@
-"""Interacciones a distancia en objetos 194 y 301, solo para investigación."""
+"""Interacciones a distancia en el río, el camarote y la taberna, solo para investigación."""
 from pathlib import Path
 import csv,json,struct
 root=Path(__file__).resolve().parents[1]
@@ -37,3 +37,10 @@ play=json.loads((root/'game/dialogues/playa.json').read_bytes())
 assert texts['072:OC#0301']==[[line] for line in play['captainRoom301']]
 assert texts['015:OC#0194']==[play['sunWalk'],play['sunGlare']]
 assert texts['015:EN#0015']==[play['riverHeat']]
+
+# La clase 8 se aplica también a órdenes que inician su propia marcha.
+assert {n for n in range(count) if flags(n)&128}=={194,301,328,334,457,602,603,604,605,905,906}
+script(28,'OC_0328','001B: startObject(334,10,[]);','0021: halt();')
+script(28,'OC_0334','unless (VAR_RESULT < 320)','walkActorTo(VAR_EGO,330,137);','walkActorTo(VAR_EGO,310,137);')
+script(48,'LS_0204','setClass(Local[0],[136]);')
+script(48,'LS_0205','setClass(Local[0],[8]);')

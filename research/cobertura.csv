@@ -157,7 +157,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 28,OC_0325,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/OC_0325.sc,aa4bb3ff6239e477f0b81cde2aa619a1ea430374eb83e033fb4eb32741e08c35
 28,OC_0326,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/OC_0326.sc,9978f54455bd7b673a5fcd0e007e9dceff7f7e47a77320055c24ff3a84f8bf73
 28,OC_0327,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/OC_0327.sc,82173a852703d4b26bb53762f3f516acb5fc2aa9d2a9e29e4a10121136b0f730
-28,OC_0328,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/OC_0328.sc,c006ff8fc2671bf8408d2c9ce807ebfd8b661fffa0fd04c141e3ec52f8957b9a
+28,OC_0328,parcial,game/rooms/costa.hpp,Cámara y cortina,src/salas/DISK_0002/LE/LF_0028/RO/OC_0328.sc,c006ff8fc2671bf8408d2c9ce807ebfd8b661fffa0fd04c141e3ec52f8957b9a
 28,OC_0329,parcial,game/rooms/costa.hpp,Respuestas de la chimenea y mesas,src/salas/DISK_0002/LE/LF_0028/RO/OC_0329.sc,5cee7108f6daf477a633142cf61e634d8eebb110b519e81e01056098dc2122bd
 28,OC_0332,parcial,game/rooms/costa.hpp,Inicio de conversaciones y respuestas tras agotarlas,src/salas/DISK_0002/LE/LF_0028/RO/OC_0332.sc,fd08aeb3576d8176db6d0f59bd184e743081d89b365dff8b05547a0f598c37b6
 28,OC_0334,parcial,game/rooms/costa.hpp,Cámara y cortina,src/salas/DISK_0002/LE/LF_0028/RO/OC_0334.sc,70afbb6fda269f5b807a2e4a1942cef4068e64fabff2ea5160d350a2861d595c

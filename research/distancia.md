@@ -1,4 +1,4 @@
-# Interacciones a distancia en el río y el camarote
+# Interacciones a distancia en el río, el camarote y la taberna
 
 `python research/distancia.py` consulta el directorio de objetos de la copia aportada, las listas de instrucciones y el catálogo de diálogos. Las condiciones reconstruidas están en C++ y los dos indicadores editables en los JSON de las salas. El juego no carga el directorio DOS.
 
@@ -17,3 +17,11 @@ LS 201 activa la alarma al pasar a X menor que 180. La llegada del cuadro está 
 OC 194 muestra una respuesta para Ir a y otra para Mirar. Al interactuar con el sol se activa el bit 542. El guion de entrada de la sala, desde 00BA, comprueba el bit antes del comentario sobre el calor. Se reconstruyó como `RiverState::noticedSun`, con una marca opcional en las partidas. Los accesos directos de F8 eligen un estado de exploración y omiten la frase de entrada.
 
 Queda contrastar la orientación y duración exactas del gesto de Ir a y la interacción de Usar con un segundo objeto. Las pruebas nativas comprueban posición, texto y carga. `tests/distancia.py` observa la aparición y el cierre de las dos descripciones en Chromium. `tests/editor_salas.py` desactiva y guarda ambas opciones sobre una copia aislada.
+
+## Sala 28 y clase 8
+
+Hay once objetos con la clase 8 inicial. Además del sol y el cuadro, aparecen la franja de suelo y la cortina (328 y 334), el reloj (457), los cables (602 a 605) y dos zonas del laberinto (905 y 906). La clase evita el acercamiento automático previo al verbo. El propio verbo puede ordenar un desplazamiento.
+
+El objeto 328 no tiene nombre y ocupa la franja inferior de la cortina en X 304–343 e Y 128–143. Para Ir a, OC 328 en 001B delega en OC 334. Para los demás verbos termina en 0021. OC 334 decide el destino según la posición de Guybrush al hacer clic. Desde X menor que 320 camina hasta (330, 137) y desde el otro lado hasta (310, 137). La selección de la zona sin nombre se limita a este objeto.
+
+La lista inicial no basta para deducir todas las interacciones. En la sala 48, LS 204 y LS 205 activan y desactivan la clase 8 sobre su argumento. Queda revisar las llamadas y los reinicios de clases.

@@ -62,6 +62,14 @@ int main(){
     Coast world;
     world.skip();
     world.location=Location::Bar;
+    for(int x:{280,360}){
+        world.screen.camera=x<320?0:320;
+        world.hero.pos={x,137};
+        world.click({x<320?314:6,134});
+        CHECK(!world.hero.path.empty());
+        CHECK(world.hero.path.back().x==(x<320?330:310));
+    }
+    world.screen.camera=0;
     world.hero.pos={68,125};
     world.hero.path.clear();
     world.service.start(world.town);

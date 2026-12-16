@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.5 · Cruce de la cortina
+
+Ir a sobre el suelo al pie de la cortina de la taberna permite cruzar en ambas direcciones. El [análisis de distancia](research/distancia.md) identifica los once objetos con clase 8 inicial. El índice registra 864 bloques con correspondencia parcial y 785 pendientes, de los que 288 contienen lógica por revisar.
+
+Pasaron las 13 pruebas de Windows x64 y la prueba de la taberna en Chromium. La partida guardada registró (330, 137) a la derecha y (310, 135) a la izquierda tras ajustar el destino al suelo transitable. Se generaron paquetes locales de Windows y web.
+
 ## 0.61.4 · Interacciones a distancia
 
 El cuadro de la habitación del capitán se puede examinar sin que Guybrush camine hacia la alarma. El sol del río admite Mirar e Ir a. La partida conserva el recuerdo de la interacción y puede cargar registros sin esa marca. El editor permite cambiar la opción en ambos objetos y editar las dos zonas adicionales de la bodega. Hay 177 zonas en 32 salas. [Análisis de SC 2, OC 194 y OC 301](research/distancia.md).

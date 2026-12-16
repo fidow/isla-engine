@@ -119,7 +119,7 @@ struct Town {
                 }
             }
             if(obj.id==116||obj.id==449||obj.id==472||(obj.id>=373&&obj.id<=377))continue;
-            if(!obj.name.empty()&&obj.contains(point))return &obj;
+            if((!obj.name.empty()||(loc==Location::Bar&&obj.id==328))&&obj.contains(point))return &obj;
         }
         return nullptr;
     }
