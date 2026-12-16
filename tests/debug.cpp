@@ -1545,7 +1545,14 @@ int main(){
         if(f.stage!=F::Ready)return 229;
         if(path=="1654"){
             run(275);if(f.stage!=F::Retry)return 230;
-            run(120);if(f.stage!=F::Ready)return 231;
+            run(180);if(f.stage!=F::Ready||f.site!=59)return 231;
+            island->click({70,124});run(180);
+            if(f.stage!=F::Ready||f.site!=43)return 239;
+            auto record=saveGame(*island);
+            auto copy=lookout::loadGame(record);
+            if(!copy||copy->landing.atlas.wedding.finale.site!=43||copy->landing.atlas.wedding.finale.seed!=f.seed)return 240;
+            island->click({70,124});run(180);
+            if(f.stage!=F::Ready||f.site!=59||f.initialYard)return 241;
         }
         island->key('p');island->click({151,107});
         if(!f.beer)return 232;

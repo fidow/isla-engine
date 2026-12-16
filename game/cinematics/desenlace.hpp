@@ -26,6 +26,57 @@ struct Finale {
     bool prompt()const{return menu()||(stage==Offer&&!answering)||stage==Lesson;}
     bool resting()const{return prompt()||stage==Trapped||stage==Ready||stage==Complete;}
     void start(Stage next){stage=next;tick=0;selected=false;verb=Verb::Walk;}
+    // SC 125 usa tres puntos de mapa para cuatro escenarios.
+    struct Venue {
+        int room;
+        const Room* scene;
+        Point map,hero,rival,elaine;
+        int target;
+        const char* description;
+        int camera()const{return room==59?120:room==32?24:0;}
+    };
+    static const Venue& venue(int id){
+        static const Venue yard{59,&shipyard::scene,island::approach870,{297,106},{230,105},{511,108},924,"rival0033"};
+        static const Venue gymHall{43,&gym::scene,island::approach871,{186,133},{124,133},{331,96},939,"gymRival"};
+        static const Venue lane{32,&alley::scene,island::approach872,{190,134},{136,134},{370,136},935,"laneRival"};
+        static const Venue dock{83,&pier::scene,island::approach872,{185,121},{140,121},{345,121},936,"dockRival"};
+        return id==43?gymHall:id==32?lane:id==83?dock:yard;
+    }
+    int site=59,destination=59,spin=6;
+    bool initialYard=true;
+    unsigned seed=27;
+    Point opponent()const{return initialYard?Point{243,104}:venue(site).rival;}
+    int roll(int n){
+        seed=1664525u*seed+1013904223u;
+        return int((seed>>16)%n);
+    }
+    void retry(){
+        int point=roll(3);
+        if(site!=59&&!beer)point=1;
+        destination=point==1?59:point==0?43:roll(2)?32:83;
+        spin=roll(3)?6:7;
+        start(Retry);
+    }
+    static constexpr int launchSteps=22,dropSteps=11+30+22+12;
+    int flightSteps()const{
+        auto a=venue(site).map,b=venue(destination).map;
+        return a==b?50:(std::max(std::abs(a.x-b.x),std::abs(a.y-b.y))+7)/8;
+    }
+    int landingTime()const{return tick-launchSteps-flightSteps()-30;}
+    int retryLength()const{return launchSteps+flightSteps()+30+dropSteps+(site!=destination?20:0);}
+    void drawDrop(Screen& s)const{
+        auto& next=venue(destination);
+        int t=landingTime();
+        if(t>=0){
+            int pose=t<11?0:t<41?6:t<63?7:8;
+            int age=std::min(t,dropSteps-1)-(pose==8?63:pose==7?41:pose==6?11:0);
+            Point p=next.hero;
+            p.y-=20*std::max(0,10-t);
+            Actor{fallen,p,Front,{},age*5,pose}.render(s,0,255,false);
+        }
+        if(site==destination)Actor{angry,opponent(),Right,{},tick,11}.render(s,0,255,false);
+        else if(t>=dropSteps)Actor{descending,next.rival,Front,{},(t-dropSteps)*5,6}.render(s,0,255,false);
+    }
     void begin(){used=0;start(Retort);}
     static void say(Dialogue& d,const char* key,int actor=9){RootReturn::page(d,key,actor);}
     static const std::u32string& line(const char* key){return lines.at(key).front();}
@@ -118,16 +169,20 @@ struct Finale {
             if(beer&&p.x>=157&&p.y>=153&&p.y<164){selected=true;verb=Verb::Use;}
             return;
         }
-        int x=p.x+120;
-        if(!beer&&x>=264&&x<280&&p.y>=104&&p.y<112){
+        auto& here=venue(site);
+        int x=p.x+here.camera();
+        bool rivalHit=false;
+        for(auto& obj:here.scene->objects)
+            if(obj.id==here.target&&obj.contains({x,p.y}))rivalHit=true;
+        if(site==59&&!beer&&x>=264&&x<280&&p.y>=104&&p.y<112){
             if(verb==Verb::Look)say(d,"beer003C",0);
             else if(secondary||verb==Verb::Take||verb==Verb::Use)beer=true;
-            else start(Retry);
-        }else if(x>=207&&x<261&&p.y>=54&&p.y<107){
+            else retry();
+        }else if(rivalHit){
             if(beer&&(selected||secondary)){start(Spray);return;}
-            if(verb==Verb::Look)say(d,"rival0033",0);
-            else if(verb==Verb::Walk)start(Retry);
-        }else if(verb==Verb::Walk)start(Retry);
+            if(verb==Verb::Look)say(d,here.description,0);
+            else if(verb==Verb::Walk)retry();
+        }else if(verb==Verb::Walk)retry();
         verb=Verb::Walk;selected=false;
     }
     SkyShow sky;
@@ -180,8 +235,14 @@ struct Finale {
         case Fall:if(tick>=20)start(Inside);break;
         case Inside:if(tick>=175)start(Trapped);break;
         case Rising:if(tick>=14)start(Ready);break;
-        case Ready:if(tick>=270)start(Retry);break;
-        case Retry:if(tick>=114)start(Ready);break;
+        case Ready:if(tick>=272)retry();break;
+        case Retry:
+            if(tick>=retryLength()){
+                if(site!=destination)initialYard=false;
+                site=destination;
+                start(Ready);
+            }
+            break;
         case Spray:
             if(tick==51)say(d,"foam006D");
             if(tick==72)say(d,"foam0096");
@@ -289,9 +350,12 @@ struct Finale {
     }
     void draw(Screen& s,const Actions& a,const Dialogue& d,int clock)const{
         if(stage>=Portrait){endDraw(s,a,d,clock);return;}
-        bool inAir=stage==Map||stage==Aerial||(stage==Retry&&tick>=14&&tick<68);
-        const auto& r=inAir?island::scene:stage==Fireworks?nightSky::scene:stage<Map?altar::scene:shipyard::scene;
-        s.camera=&r==&shipyard::scene?120:0;s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
+        bool arriving=stage==Retry&&tick>=launchSteps+flightSteps();
+        auto& here=venue(arriving?destination:site);
+        auto hero=here.hero,rival=opponent();
+        bool inAir=stage==Map||stage==Aerial||(stage==Retry&&tick>=launchSteps&&!arriving);
+        const auto& r=inAir?island::scene:stage==Fireworks?nightSky::scene:stage<Map?altar::scene:*here.scene;
+        s.camera=&r==here.scene?here.camera():0;s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
         int who=d.empty()?-1:d.current().pose;
         auto actor=[&](const Costume& suit,int x,int y,Direction dir,int pose,int frame,int scale=255,bool talk=false){
             Actor{suit,{x,y},dir,{},frame,pose}.render(s,0,scale,false,talk);
@@ -299,10 +363,13 @@ struct Finale {
         if(inAir){
             if(stage==Aerial){
                 if(tick<66&&(tick%17)<14)s.speech(line("air0056"),160,160,15);
-                if(tick>=66&&tick<96)s.speech(line("air0083"),206,147,11);
-                if(tick>=96)actor(burst,206,147,Front,6,tick-96,std::min(245,5+20*(tick-96)));
+                if(tick>=66&&tick<96)s.speech(line("air0083"),here.map.x,here.map.y,11);
+                if(tick>=96)actor(burst,here.map.x,here.map.y,Front,6,tick-96,std::min(245,5+20*(tick-96)));
             }else if(stage==Retry){
-                int t=tick-14;actor(tumbling,206,147,Front,7,t,5+10*std::min({25,t,54-t}));
+                auto p=venue(site).map,q=venue(destination).map;
+                int t=tick-launchSteps+1,len=flightSteps();
+                int scale=5+10*std::min(t,len-t);
+                actor(tumbling,p.x+(q.x-p.x)*t/len,p.y+(q.y-p.y)*t/len,Front,spin,t,scale);
             }else{
                 auto arc=[&](int from,int len,Point p,Point q,bool ghost){
                     int t=tick-from;if(t<0||t>=len)return;
@@ -347,8 +414,11 @@ struct Finale {
             if(tick>=30)for(auto suit:{&impact,&shards})actor(*suit,270,93,Front,6,(tick-30)*3);
             return;
         }
-        s.tile(shipyard::img926,{256,96},0);s.tile(shipyard::img927,{216,96},0);
-        if(!beer)s.tile(shipyard::img907,{264,104},0);
+        if(here.room==59){
+            s.tile(shipyard::img926,{256,96},0);s.tile(shipyard::img927,{216,96},0);
+            if(!beer)s.tile(shipyard::img907,{264,104},0);
+        }
+        if(arriving){drawDrop(s);return;}
         if(stage<=Fall){
             int x=stage==Stan?std::max(315,460-4*std::max(0,tick-30)):stage==Greeting?std::max(270,315-3*std::max(0,tick-20)):270;
             if(stage==Fall)x+=30*std::max(0,tick-4);
@@ -361,28 +431,30 @@ struct Finale {
             actor(machine,247,102,Back,pose,tick);
             if(stage!=Inside)actor(groom,243,104,Right,0,clock);
         }else if(stage==Ready||stage==Retry){
-            int fly=stage==Retry?std::clamp(tick-3,0,10):0;
-            int rise=stage==Retry?std::clamp(110-tick,0,10):0;
-            actor(fly?flying:guybrush,297+20*fly,106-15*fly-20*rise,fly?Right:Left,fly?6:0,clock,255,who==0);
-            actor(angry,243,104,Right,stage==Retry?10:7+tick/90,clock);
+            if(stage==Retry&&tick>=5){
+                int fly=std::max(0,tick-9);
+                if(tick<20)actor(flying,hero.x+20*fly,hero.y-15*fly,Right,6,tick-5);
+            }else actor(guybrush,hero.x,hero.y,Left,0,clock,255,who==0);
+            int pose=stage==Retry?(tick<20?10:11):tick<2?6:7+(tick-2)/90;
+            actor(angry,rival.x,rival.y,Right,pose,clock);
             if(stage==Ready&&d.empty()){
                 Actions controls=a;controls.selected=verb;
                 const Hotspot* obj=nullptr;
-                for(auto& o:r.objects)if(((o.id==907&&!beer)||o.id==924)&&o.contains({a.cursor.x+120,a.cursor.y}))obj=&o;
+                for(auto& o:r.objects)if(((o.id==907&&!beer)||o.id==here.target)&&o.contains({a.cursor.x+here.camera(),a.cursor.y}))obj=&o;
                 controls.draw(s,obj);
                 if(beer)s.label(U"cerveza de raíz",{157,153},selected?14:11);
             }
         }else if(stage==Spray||stage==Replay){
             int t=stage==Replay?151:tick;
-            actor(bottleHero,297,106,Left,t<9?12:t<39?14:t<43?15:t<51?16:t<63?13:17,t);
-            if(t<51)actor(angry,243,104,Right,8,t);
-            else actor(fizz,243,104,Right,t<72?6:t<117?7:t<132?8:9,t-51,255,who==9);
+            actor(bottleHero,hero.x,hero.y,Left,t<9?12:t<39?14:t<43?15:t<51?16:t<63?13:17,t);
+            if(t<51)actor(angry,rival.x,rival.y,Right,8,t);
+            else actor(fizz,rival.x,rival.y,Right,t<72?6:t<117?7:t<132?8:9,t-51,255,who==9);
             if(stage==Replay&&tick>=30&&tick%12<10)s.speech(line("foam0118"),160,120,15);
         }else{
-            actor(guybrush,297,106,Right,0,clock,255,who==0);
-            actor(governor,std::max(327,511-tick*4),108,Left,0,clock,255,who==10);
+            actor(guybrush,hero.x,hero.y,Right,0,clock,255,who==0);
+            actor(governor,std::max(hero.x+30,here.elaine.x-tick*4),here.elaine.y,Left,0,clock,255,who==10);
         }
-        if(!d.empty())s.speech(d.current().text,who==9?123:who==3?172:who==10?207:177,45,who==9?11:who?13:15);
+        if(!d.empty())s.speech(d.current().text,who==9?rival.x-s.camera:who==3?172:hero.x-s.camera+(who==10?30:0),45,who==9?11:who?13:15);
     }
 };
 }

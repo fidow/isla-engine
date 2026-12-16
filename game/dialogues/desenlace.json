@@ -175,6 +175,9 @@
   "beer003C": [
     "Parece estar lleno de líquido carbónico."
   ],
+  "gymRival": ["Es terrible e insensible y va a pegarme otra vez."],
+  "laneRival": ["Es vil, horrible, asquesoso y va a pegarme otra vez."],
+  "dockRival": ["Es cruel y malvado y va a pegarme otra vez."],
   "rival0033": [
     "Es grande, feo, malvado, y me va a pegar otra vez."
   ],

@@ -108,7 +108,7 @@ sala,objeto,verbo,inicio,bloque,claves
 29,395,255,0031,parcial,vudu.fear
 30,403,2,0149,parcial,tienda.closed
 31,418,9,0083,parcial,carcel.nervous
-32,935,9,0033,sin revisar,
+32,935,9,0033,parcial,desenlace.laneRival
 35,472,9,0020,parcial,grog.minutes0020
 37,482,6,0036,parcial,meathook.stuck
 37,482,7,0036,parcial,meathook.stuck
@@ -149,7 +149,7 @@ sala,objeto,verbo,inicio,bloque,claves
 41,901,6,004C,parcial,
 41,901,7,004C,parcial,
 42,586,9,0049,parcial,muelle.look586
-43,939,9,0033,sin revisar,
+43,939,9,0033,parcial,desenlace.gymRival
 44,721,9,0030,parcial,carla.read
 48,598,9,0023,parcial,vudu.shorePole
 48,600,9,001E,parcial,vudu.shoreSign
@@ -237,4 +237,4 @@ sala,objeto,verbo,inicio,bloque,claves
 80,845,9,003C,sin revisar,
 80,846,9,0047,sin revisar,
 80,848,9,002B,sin revisar,
-83,936,9,0033,sin revisar,
+83,936,9,0033,parcial,desenlace.dockRival

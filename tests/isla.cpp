@@ -135,6 +135,45 @@ static void checkPortrait(Screen& screen){
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
 }
+static void checkRetries(Screen& screen){
+    using F=departure::Finale;
+    Dialogue text;
+    Actions actions;
+    for(int room:{59,32,43,83}){
+        F end;
+        end.beer=true;
+        end.destination=room;
+        end.start(F::Retry);
+        int duration=end.retryLength();
+        for(int i=0;i<duration;++i){
+            CHECK(end.stage==F::Retry);
+            end.draw(screen,actions,text,i);
+            end.step(text);
+        }
+        CHECK(end.stage==F::Ready&&end.site==room&&end.beer);
+        auto& here=F::venue(room);
+        CHECK(end.opponent()==(room==59?Point{243,104}:here.rival));
+        for(auto& obj:here.scene->objects)if(obj.id==here.target){
+            Point p{obj.origin.x+8-here.camera(),obj.origin.y+8};
+            end.verb=Verb::Look;
+            end.click(p,false,screen,text);
+            CHECK(!text.empty()&&text.current().text==F::line(here.description));
+            text.clear();
+            end.click(p,true,screen,text);
+        }
+        CHECK(end.stage==F::Spray);
+    }
+    F end;
+    end.site=43;end.initialYard=false;
+    for(int n=0;n<40;++n){end.retry();CHECK(end.destination==59);}
+    end.beer=true;
+    int seen=0;
+    for(int n=0;n<100;++n){
+        end.retry();
+        seen|=end.destination==59?1:end.destination==32?2:end.destination==43?4:end.destination==83?8:0;
+    }
+    CHECK(seen==15);
+}
 static void checkChurchExit(){
     using W=departure::Wedding;
     W w;
@@ -236,6 +275,7 @@ int main(){
     using enum Location;
     Coast game;
     checkEndingMusic(game);
+    checkRetries(game.screen);
     checkPortrait(game.screen);
     game.key('v');
     auto old=saveGame(game);

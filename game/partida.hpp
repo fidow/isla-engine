@@ -137,6 +137,8 @@ inline std::string saveGame(const Coast& game){
             out<<" WEDDING "<<w.pierClear<<' '<<w.streetClear<<' '<<w.door<<' '<<w.revealed;
             auto& f=w.finale;
             if(f.active())out<<" FINALE "<<int(f.stage)<<' '<<f.used<<' '<<f.beer<<' '<<(f.stage==departure::Finale::Ready?f.tick:0);
+            if(f.stage==departure::Finale::Ready)
+                out<<" @SITE "<<f.site<<' '<<f.initialYard<<' '<<f.seed;
             if(f.stage==departure::Finale::Offer||f.stage==departure::Finale::Lesson)
                 out<<" @CUE "<<std::max(0,f.musicTick);
         }
@@ -638,11 +640,18 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                                                 if(!(in>>tag>>stage>>f.used>>f.beer>>f.tick)||tag!="FINALE")return {};
                                                                 if(stage<F::Retort||stage>F::Complete||f.used<0||f.used>63)return {};
                                                                 f.stage=F::Stage(stage);
-                                                                if(!f.resting()||f.tick<0||f.tick>=270||(f.stage!=F::Ready&&f.tick))return {};
+                                                                if(!f.resting()||f.tick<0||f.tick>=272||(f.stage!=F::Ready&&f.tick))return {};
                                                                 if((f.menu()?45:159)!=room||(f.beer&&stage<F::Ready))return {};
                                                                 if(std::popcount(unsigned(f.used))>(stage==F::Rhymes?2:3))return {};
                                                                 if((stage>=F::Offer&&!f.beer)||(stage==F::Trapped&&f.beer))return {};
                                                                 in>>std::ws;
+                                                                if(stage==F::Ready&&!in.eof()&&data.compare(size_t(in.tellg()),5,"@SITE")==0){
+                                                                    long long seed;
+                                                                    if(!(in>>tag>>f.site>>f.initialYard>>seed)||tag!="@SITE"||seed<0||seed>4294967295LL)return {};
+                                                                    if(F::venue(f.site).room!=f.site||(f.initialYard&&f.site!=59))return {};
+                                                                    f.seed=unsigned(seed);
+                                                                    in>>std::ws;
+                                                                }
                                                                 if(stage==F::Offer||stage==F::Lesson){
                                                                     f.musicTick=0;
                                                                     if(!in.eof()&&data.compare(size_t(in.tellg()),4,"@CUE")==0){

@@ -12,9 +12,9 @@ El código de game/cinematics/desenlace.hpp utiliza recursos generados desde los
 ## Astillero
 
 - SC_0130, 014F–0504. Cámara en x=280. Trajes 117 y 118, objetos 907, 926 y 927. Stan entra por la derecha y el traje 93 de SC_0133 representa la llegada posterior. Los trajes 99 y 125 se superponen en la máquina.
-- SC_0126 devuelve el control en (297,106). SC_0122 vigila los desplazamientos y SC_0123 espera tres tramos de 180 unidades. SC_0124 y SC_0125 permiten reintentar. Se ha implementado el regreso local a 870. Quedan los destinos alternativos 871 y 872 y las animaciones de aterrizaje de SC_0132.
+- SC_0126 devuelve el control en (297,106). SC_0122 vigila los desplazamientos y SC_0123 espera dos ciclos y tres tramos de 180 unidades. Los [reintentos y aterrizajes](caidas.md) de SC_0124 y SC_0125 usan 870, 871 y 872. SC_0132 se ejecuta en cada caída y SC_0133 interviene al cambiar de sala.
 - Disco 4, LF_0059/RO/OC_0907 y OC_0924. La cerveza puede recogerse y examinarse. La combinación de 907 con 924 inicia SC_0129. La repetición usa el bit 537. Los tiempos, los efectos y las áreas táctiles son aproximados.
-- SC_0134 usa el mapa y la sala 10 para la vista aérea. SC_0148 inicia el reencuentro en la sala 59 y pasa a SC_0135. Los fondos que aparecen durante la secuencia son vistas de la misma escena. El guardado distingue el astillero final con el código interno 159.
+- SC_0134 usa el mapa y la sala 10 para la vista aérea. SC_0148 inicia el reencuentro en la última sala del enfrentamiento y pasa a SC_0135. Los fondos que aparecen durante la secuencia son vistas de la misma escena. El guardado distingue el astillero final con el código interno 159 y conserva el destino de los reintentos en el sufijo @SITE.
 
 ## Epílogo
 
@@ -46,7 +46,7 @@ SC 159 elige la coordenada horizontal sumando dos enteros aleatorios de 0 a 160,
 
 Con el argumento cero, SC 159 coloca al actor en la sala actual, lo anima durante once ciclos y lo retira. Con el argumento uno inicia el sonido directamente en 0087 y espera los mismos once ciclos. SC 160 pasa el argumento, espera a que acabe SC 159 y añade de 30 a 60 unidades antes del siguiente lanzamiento. El motor redondea esta espera hacia arriba a 15–30 pasos.
 
-- SC 148 llama a SC 160 con 1 antes de que Elaine camine hacia el protagonista. El listado prevé las salas 43, 59, 83 y 32. El recorrido implementado usa el astillero.
+- SC 148 llama a SC 160 con 1 antes de que Elaine camine hacia el protagonista. Su posición inicial depende de la última sala del enfrentamiento, 43, 59, 83 o 32.
 - SC 135 arranca el modo visible en 0012. En la rama de disco fijo conserva solo el audio en 0391 durante SC 142, la escena de Stan, y recupera la imagen en 03A6. En 0432 detiene la repetición durante SC 143, en la playa o en la choza. En 0443 reinicia los fuegos al volver al retrato.
 - La cobertura es parcial. El motor usa su propio generador aleatorio, reinicia el ciclo al cambiar de modo y silencia los fuegos al entrar en créditos. SC 135 encadena SC 127 sin una orden explícita de parada final de SC 160. Queda por comparar la sincronización de los cambios de plano con la ejecución original.
 

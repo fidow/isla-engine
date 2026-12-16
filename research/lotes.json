@@ -1,12 +1,12 @@
 {
   "resumen": {
-    "pendientes": 697,
+    "pendientes": 693,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 200,
-    "formas_repetidas": 10,
-    "bloques_agrupados": 32,
-    "forma_unica": 168,
+    "con_logica_por_revisar": 196,
+    "formas_repetidas": 9,
+    "bloques_agrupados": 29,
+    "forma_unica": 167,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },
@@ -341,22 +341,6 @@
         "50/EX",
         "98/EX",
         "95/EX"
-      ]
-    },
-    {
-      "forma": [
-        "unless (Local[?] == ?) goto ?;",
-        "startScript(?,[]);",
-        "goto ?;",
-        "startScript(?,[]);",
-        "halt();",
-        "printEgo([Text(?)]);",
-        "halt();"
-      ],
-      "bloques": [
-        "83/OC_0936",
-        "32/OC_0935",
-        "43/OC_0939"
       ]
     },
     {

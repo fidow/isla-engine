@@ -206,11 +206,13 @@ Se puede guardar y cargar entre las dos cosquillas.
 
 1. **F8 → Final → 1** reanuda la conversación después de la marcha de Elaine. La primera respuesta abre seis réplicas que desaparecen a medida que se eligen. Se pueden usar las teclas **1** a **6** o tocar una frase. La cuarta respuesta del menú inicial permite ver la escena de la botella atascada.
 2. Espera al vuelo sobre Mêlée y a la llegada de Stan al astillero. Puedes saltar tramos de estas escenas con **Esc**. La botella de seltz ya no está en el inventario.
-3. Cuando Guybrush se quede atrapado en la máquina, pulsa sobre la escena para levantarte. Tienes unos nueve segundos. Elige **Coger** y pulsa sobre la botella del suelo, delante de la máquina roja. Elige **Usar**, pulsa sobre la cerveza en el inventario y luego sobre LeChuck. Si se agota el tiempo se repite el intento en el astillero. Si ya tenías la cerveza, la conservas.
+3. Cuando Guybrush se quede atrapado en la máquina, pulsa sobre la escena para levantarte. Tienes unos nueve segundos. Elige **Coger** y pulsa sobre la botella del suelo, delante de la máquina roja. Elige **Usar**, pulsa sobre la cerveza en el inventario y luego sobre LeChuck. Si se agota el tiempo o intentas caminar, Guybrush puede caer en el astillero, el gimnasio, el callejón o el muelle. Si ya tenías la cerveza, la conservas.
 4. **F8 → Final → 6** empieza con la cerveza recogida. Tras la repetición y los fuegos artificiales aparecen Elaine y las dos últimas preguntas. Los créditos avanzan automáticamente. Pulsa sobre la imagen o usa **Esc** para adelantar una tarjeta.
 5. Con **F9** puedes salir de la partida de prueba. Las partidas de la versión 0.46 guardadas tras la marcha de Elaine se reanudan con la primera pregunta de LeChuck.
 
-La secuencia usa la ruta de regreso con la tripulación. Los otros destinos tras agotar el tiempo, el epílogo alternativo y los cambios de paleta están pendientes.
+**F8 → Final → 5** permite probar los reintentos. Con la semilla inicial el primer viaje acaba en el astillero y el segundo en el gimnasio. Si sales del astillero sin la cerveza, el siguiente viaje te devuelve allí. Con la cerveza puedes resolver el puzle en los cuatro escenarios. La prueba web `python tests/caidas.py` verifica el descenso y el regreso de los controles.
+
+El campo opcional `@SITE` de la partida guarda la sala, si el rival sigue en su posición inicial y el estado del generador de destinos. Las partidas anteriores se reanudan en el astillero. Las posiciones y los puntos interactivos se definen en `Finale::venue` y los textos en `game/dialogues/desenlace.json`.
 
 ## La boda
 

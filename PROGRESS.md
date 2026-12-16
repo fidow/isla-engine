@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.58 · Cuatro destinos en el desenlace
+
+Los reintentos recuperan el vuelo sobre el mapa, el descenso del traje 102 y la llegada del rival al cambiar de sala. Se puede examinar al rival y resolver el puzle en los cuatro destinos. El guardado conserva el escenario y la secuencia de viajes. Las partidas antiguas siguen en el astillero.
+
+El índice registra 956 de 1.152 bloques con lógica parcialmente implementados (83,0 %). Quedan 196 por revisar. La selección usa un generador propio reproducible. Quedan por contrastar los tiempos del vuelo y la cámara con DOS.
+
 ## 0.61.57 · De la puerta al altar
 
 En la última visita a la iglesia, Guybrush entra por la izquierda y se detiene antes de la lectura. Tras la objeción, el novio se vuelve hacia él y la cámara cambia de plano después de diez ciclos de marcha. En el primer plano los dos avanzan juntos desde sus posiciones de entrada. El novio habla al terminar ambos recorridos.
