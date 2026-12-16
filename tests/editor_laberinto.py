@@ -120,6 +120,74 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         (rooms/'0039.json').write_bytes((root/'game/rooms/0039.json').read_bytes())
         page.click('#objectsTab')
         page.click('#layersTab')
+        # Cada lado del grupo 0 necesita al menos dos alternativas para el sorteo.
+        original=source.read_bytes()
+        edit=dict(room='0039',revision=request['revision'],layoutRevision=request['layoutRevision'],
+                  piece=11,group=1,action='group')
+        assert post('/save-piece',edit).status==400
+        assert source.read_bytes()==original
+        def piece_action(pair,number,group,action):
+            page.select_option('#pair',pair)
+            page.locator('#layers button').filter(has_text=f' {number} ·').first.click()
+            page.select_option('#pieceGroup',str(group))
+            with page.expect_response('**/save-piece') as event:
+                page.click('#clonePiece' if action=='clone' else '#applyGroup')
+            response=event.value
+            assert response.ok,response.text()
+            payload=response.request.post_data_json
+            assert (payload['piece'],payload['group'],payload['action'])==(number,group,action)
+            assert post('/save-piece',payload).status==409
+            data=response.json()
+            assert json.loads(source.read_bytes())==data['layouts']
+            assert data['layouts'][:18]==expected
+            assert data['pairs']==laberinto.combinations(data['layouts'])
+            page.wait_for_function('n=>document.querySelector("#pair").options.length===n',arg=len(data['pairs'])+1)
+            return data
+        west=piece_action('1-11',1,0,'clone')
+        assert west['piece']==19 and west['layouts'][18]==dict(expected[0],east=False)
+        east=piece_action('1-11',11,0,'clone')
+        assert east['piece']==20 and east['layouts'][19]==dict(expected[10],east=True)
+        assert [19,20] in east['pairs'] and len(east['pairs'])==36
+        west=piece_action('19-20',19,1,'group')
+        assert [19,20] not in west['pairs'] and [19,13] in west['pairs']
+        east=piece_action('1-20',20,1,'group')
+        assert east['layouts'][18:]==[dict(expected[0],east=False,group=1),dict(expected[10],east=True,group=1)]
+        assert [19,20] in east['pairs'] and [4,20] in east['pairs'] and len(east['pairs'])==40
+        original=source.read_bytes()
+        for action in ('clone','group'):
+            for group in (-1,3,True,'0'):
+                rejected=dict(edit,piece=19,group=group,action=action,layoutRevision=east['revision'])
+                assert post('/save-piece',rejected).status==400
+                assert source.read_bytes()==original
+        page.reload()
+        page.wait_for_selector('#path:text("0038.json")')
+        open_layers()
+        page.select_option('#pair','19-20')
+        for label in ('Oeste 19','Este 20'):
+            page.locator('#layers button').filter(has_text=label).first.click()
+            assert page.input_value('#pieceGroup')=='1'
+        page.locator('#layers button').filter(has_text='Oeste 19 · Puerta 509').click()
+        for x in (138,137):
+            page.fill('#layerX',str(x))
+            assert page.is_disabled('#clonePiece')
+            with page.expect_response('**/save-layer') as moved:
+                page.click('#save')
+            assert moved.value.ok,moved.value.text()
+            page.wait_for_selector('#status:text("Guardado.")')
+            current=json.loads(source.read_bytes())
+            assert current[:18]==expected and current[18]['layers'][7][1]==x
+        page.click('#pathsTab')
+        page.click('#preview')
+        box=page.locator('#map').bounding_box()
+        page.mouse.click(*screen(43,114))
+        with page.expect_response('**/preview-path') as copied:
+            page.mouse.click(*screen(120,120))
+        assert copied.value.request.post_data_json['pair']==[19,20]
+        assert copied.value.json()['areas']==[0,3,5]
+        for invalid in ([20,19],[19,11],[1,20]):
+            assert post('/preview-path',dict(copied.value.request.post_data_json,pair=invalid)).status==400
+        assert json.loads((rooms/'0039.json').read_bytes())==scene
+        page.click('#layersTab')
         page.set_viewport_size({'width':375,'height':780})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.select_option('#room','0038')
@@ -132,4 +200,4 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         dest.mkdir(parents=True,exist_ok=True)
         subprocess.run([sys.executable,'tools/recursos.py',str(dest/'recursos.hpp')],cwd=temp,check=True)
         (dest/'expected.txt').write_bytes(reference(rooms))
-    print('OK 30 combinaciones, imagen, puerta, copia, conflicto y caminos')
+    print('OK 30 combinaciones originales, 40 tras clonar y cambiar grupos, imagen, puerta, conflicto y caminos')

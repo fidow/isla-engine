@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.21 · Variantes del laberinto
+
+En [Capas](editor/README.md#laberinto) se pueden duplicar piezas y cambiar su grupo. Las 18 originales mantienen sus identificadores y sus 30 parejas. El motor y el lector de partidas admiten las nuevas piezas de ambos lados.
+
+En una copia temporal, Chromium creó dos piezas y modificó sus grupos. El motor sorteó ambas, recuperó una partida con la pareja nueva y rechazó los lados invertidos. Las 2440 filas de zonas y rutas de las 40 combinaciones coincidieron con el editor. Esta ampliación del editor no añade bloques de guion a la cobertura.
+
 ## 0.61.20 · Siete vistas desde la terraza
 
 La [escultura de la terraza](docs/motor.md#cambiar-de-vista) se puede empujar y tirar desde ambos lados. La posición determina qué se ve con el catalejo en la terraza y en la cumbre. Se conservan el ángulo y el último sentido de giro al guardar. La variante de los restos del barco sigue pendiente.

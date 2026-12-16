@@ -111,11 +111,14 @@ struct Catacombs {
     static bool mobile(int id){return id>=507&&id<=510;}
     static bool crossing(int id){return id==905||id==906;}
     static auto& piece(int id){return maze::pieces.at(id-1);}
+    static bool validPiece(int id,bool east){
+        return id>0&&size_t(id)<=maze::pieces.size()&&piece(id).east==east;
+    }
     int pick(int count){seed=seed*1664525u+1013904223u;return (seed>>8)%count;}
     int roll(int group,bool east,int previous=0){
         std::vector<int> choices;
-        for(int i=east?11:1;i<=(east?18:10);++i)
-            if(i!=previous&&piece(i).group==group)choices.push_back(i);
+        for(int i=1;i<=int(maze::pieces.size());++i)
+            if(i!=previous&&piece(i).east==east&&piece(i).group==group)choices.push_back(i);
         return choices.at(pick(int(choices.size())));
     }
     // Sólo las cajas habilitadas y en contacto se comunican. Recalcular

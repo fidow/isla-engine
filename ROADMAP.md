@@ -14,7 +14,7 @@ Los quince detalles del laberinto admiten Mirar. Falta comparar la distancia de 
 
 El pasillo y el laberinto ejecutan los ciclos de color. Queda comparar la cadencia con la edición VGA y revisar las paletas de los actores. [Análisis de los colores](research/laberinto.md#colores-y-regreso).
 
-El editor compone las 30 combinaciones del laberinto. Queda poder crear piezas y cambiar sus grupos de compatibilidad desde la interfaz.
+El editor permite duplicar piezas del laberinto, mover sus capas y cambiar su grupo de compatibilidad. Queda poder añadir y quitar capas y elegir zonas activas sin editar el JSON.
 
 El editor permite cambiar los textos del desenlace y la duración, altura, color y texto de las tarjetas de créditos. El favor del poblado ya permite crear ramas y menús con condiciones desde la interfaz. Falta extenderlo a las demás conversaciones y permitir crear eventos de entrada en otras salas.
 

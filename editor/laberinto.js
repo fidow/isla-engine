@@ -19,11 +19,10 @@ const maze={
     $('pathNote').textContent=this.note
     if(!data)return
     const box=$('pair')
-    box.replaceChildren(new Option('Mapa base',''))
-    for(const pair of data.pairs){
-      const [a,b]=pair
-      box.add(new Option('Oeste '+a+' · Este '+b,pair.join('-')))
-    }
+    this.listPairs()
+    $('pieceGroup').onchange=()=>this.draw()
+    $('clonePiece').onclick=()=>this.savePiece('clone')
+    $('applyGroup').onclick=()=>this.savePiece('group')
     box.onchange=()=>{
       if(this.active&&this.changed()&&!allowed()){box.value=this.pair.join('-');return}
       if(!box.value&&this.active){this.close();paths.load(room);choose(room.objects[0])}
@@ -39,6 +38,12 @@ const maze={
       }
     }
   },
+  listPairs(){
+    const box=$('pair')
+    box.replaceChildren(new Option('Mapa base',''))
+    for(const [a,b] of this.data.pairs)box.add(new Option('Oeste '+a+' · Este '+b,a+'-'+b))
+  },
+  east(piece){return piece>=19?this.data.layouts[piece-1].east:piece>=11},
   setPair(value){
     $('pair').value=value
     this.pair=value?value.split('-').map(Number):null
@@ -69,7 +74,7 @@ const maze={
     $('layers').hidden=$('layerTools').hidden=true
     if(id)$('path').textContent='game/rooms/'+id+'.json'
   },
-  open(){
+  open(index=0){
     paths.active=false;paths.load(room)
     this.active=true
     for(const key of ['list','areas','pathTools','objectTools'])$(key).hidden=true
@@ -82,7 +87,7 @@ const maze={
     $('layers').replaceChildren()
     this.layers.forEach(({piece,layer},i)=>{
       const n=layer[0],button=document.createElement('button')
-      button.textContent=(piece<=10?'Oeste ':'Este ')+piece+' · '+(this.data.details[n]?.name||(n>=507&&n<=510?'Puerta':'Capa'))+' '+n
+      button.textContent=(this.east(piece)?'Este ':'Oeste ')+piece+' · '+(this.data.details[n]?.name||(n>=507&&n<=510?'Puerta':'Capa'))+' '+n
       button.onclick=()=>{if(i!==this.index&&allowed())this.select(i)}
       $('layers').append(button)
     })
@@ -90,11 +95,12 @@ const maze={
       this.position=[$('layerX').valueAsNumber,$('layerY').valueAsNumber]
       this.draw()
     }
-    this.select(0)
+    this.select(index)
   },
   select(i){
     this.index=i
     const {piece,layer}=this.layers[i]
+    $('pieceGroup').value=this.data.layouts[piece-1].group
     this.position=layer.slice(1)
     this.image=this.tiles.get(layer[0])
     this.detail=this.data.details[layer[0]]
@@ -110,11 +116,15 @@ const maze={
     $('layerX').value=this.position[0];$('layerY').value=this.position[1]
     this.draw()
   },
-  changed(){return this.position.some((v,i)=>v!==this.layers[this.index].layer[i+1])},
+  moved(){return this.position.some((v,i)=>v!==this.layers[this.index].layer[i+1])},
+  groupChanged(){return Number($('pieceGroup').value)!==this.data.layouts[this.layers[this.index].piece-1].group},
+  changed(){return this.moved()||this.groupChanged()},
   draw(){
     const [x,y]=this.position,{width,height}=this.image
     const valid=this.position.every(Number.isInteger)&&x>=0&&y>=0&&x+width<=room.width&&y+height<=room.height
-    $('save').disabled=busy||!this.changed()||!valid
+    $('save').disabled=busy||!this.moved()||!valid
+    $('clonePiece').disabled=this.moved()
+    $('applyGroup').disabled=this.moved()||!this.groupChanged()
     $('undo').disabled=!this.changed()
     this.paint()
     ctx.strokeStyle='#ffcd62';ctx.strokeRect(x+.5,y+.5,width-1,height-1)
@@ -129,7 +139,8 @@ const maze={
       }
     }
     $('layerInfo').textContent=note
-    status(!valid?'La capa debe quedar dentro del fondo.':this.changed()?'Cambios sin guardar':'',!valid)
+    status(!valid?'La capa debe quedar dentro del fondo.':this.moved()?'Cambios sin guardar. Guarda la capa antes de modificar la pieza.':
+      this.groupChanged()?'Elige Crear variante o Cambiar de grupo para aplicar el destino.':'',!valid)
   },
   down(x,y){
     const [a,b]=this.position
@@ -140,6 +151,28 @@ const maze={
     this.position=[Math.max(0,Math.min(room.width-this.image.width,x-start.offset[0])),
                    Math.max(0,Math.min(room.height-this.image.height,y-start.offset[1]))]
     this.fields()
+  },
+  async savePiece(action){
+    if(busy||!this.active||this.moved())return
+    const {piece,slot}=this.layers[this.index]
+    const group=Number($('pieceGroup').value)
+    const opposite=this.pair[this.east(piece)?0:1]
+    lock(true)
+    try{
+      const response=await fetch('/save-piece',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({room:id,revision,layoutRevision:this.data.revision,piece,group,action})})
+      const result=await response.json()
+      if(!response.ok)throw Error(result.error||'No se pudo guardar la pieza.')
+      const pairs=result.pairs.filter(p=>p.includes(result.piece))
+      const pair=pairs.find(p=>p.includes(opposite))||pairs[0]
+      if(!pair)throw Error('La pieza no tiene combinaciones disponibles. Recarga el editor.')
+      Object.assign(this.data,{layouts:result.layouts,pairs:result.pairs,revision:result.revision})
+      this.listPairs()
+      this.setPair(pair.join('-'))
+      this.open(this.layers.findIndex(l=>l.piece===result.piece&&l.slot===slot))
+      status(action==='clone'?'Variante '+result.piece+' creada en el grupo '+group+'.':'Pieza '+piece+' guardada en el grupo '+group+'.')
+    }catch(e){status(e.message,true)}
+    finally{lock(false)}
   },
   async save(){
     const {layer,piece,slot}=this.layers[this.index]
@@ -154,6 +187,6 @@ const maze={
       this.draw()
       status('Guardado. Recompila para ver los cambios en el juego.')
     }catch(e){status(e.message,true)}
-    finally{lock(false);$('save').disabled=!this.changed()}
+    finally{lock(false);$('save').disabled=!this.moved()}
   }
 }

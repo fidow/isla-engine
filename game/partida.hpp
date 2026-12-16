@@ -436,7 +436,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                    ||tag!="MAZE"||(t.guide&&!t.key)||(c.equipped&&!t.guide)||c.progress<0||c.progress>6
                                    ||(c.progress&&!t.guide)||((c.progress==6)!=(room==70||aboardGhost(Location(room)))))return {};
                                 if(c.left||c.right){
-                                    if(c.left<1||c.left>10||c.right<11||c.right>18||c.piece(c.left).group!=c.piece(c.right).group)return {};
+                                    if(!c.validPiece(c.left,false)||!c.validPiece(c.right,true)||c.piece(c.left).group!=c.piece(c.right).group)return {};
                                     c.rebuild();
                                 }
                                 if(room==39){

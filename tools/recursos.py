@@ -386,10 +386,18 @@ def export():
             bitmap('img'+str(obj),f'objects/{key}-{obj:04}.png')
         layouts=read('game/rooms/laberinto.json')
         if ns=='maze':
-            emit('struct Layer{int id;Point origin;bool walkToCursor;}; struct Piece{int group;std::vector<Layer> layers;std::vector<int> areas;};')
+            emit('struct Layer{int id;Point origin;bool walkToCursor;}; struct Piece{int group;bool east;std::vector<Layer> layers;std::vector<int> areas;};')
             emit('inline const std::vector<Piece> pieces={')
-            for variant in layouts:
-                emit(seq([variant['group'],seq(seq([obj,seq([x,y]),int(obj in variant.get('walkToCursor',[]))]) for obj,x,y in variant['layers']),seq(variant['areas'])])+',')
+            sides=[]
+            for number,variant in enumerate(layouts,1):
+                east=variant.get('east',11<=number<=18 if number<=18 else None)
+                group=variant['group']
+                if type(east) is not bool or type(group) is not int or group not in range(3):
+                    raise ValueError(f'Pieza {number} del laberinto con lado o grupo inválido')
+                sides.append((group,east))
+                emit(seq([group,int(east),seq(seq([obj,seq([x,y]),int(obj in variant.get('walkToCursor',[]))]) for obj,x,y in variant['layers']),seq(variant['areas'])])+',')
+            if any(sides.count((g,e))<2 for g in range(3) for e in (False,True)):
+                raise ValueError('Cada grupo del laberinto necesita dos piezas por lado como mínimo')
             emit('};')
         layers={'portraitEnd':list(range(283,290)),'church':[*range(821,837),973,974],'maze':sorted({layer[0] for variant in layouts for layer in variant['layers']}),'cliff':[746,747,748,*range(908,920)],'ghostDeck':[801,802,803,*range(805,818)],'bunks':[762],'cellar':[772,773,774],'brig':[749,750,751,752,753],'hull':[777,778,779,780,781,784,*range(785,791)],'navigatorView':list(range(873,884)),'plaza':[145,146,147,148,149,151,152,153,154,155,156],'sanctuary':[738],'village':[303,304,305,306,307,309,964,965],'hut':[294,314,316,317,321],'summit':list(range(128,138)),'terrace':[291],'river':[163,187,188,295,*range(195,246)],'pond':[*range(567,575),*range(576,583),584],'center':[59],'east':[68,69]}.get(ns,[])
         if layers:

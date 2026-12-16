@@ -277,7 +277,7 @@ class Editor(BaseHTTPRequestHandler):
             return self.send(200,result)
         self.send(404,{})
     def do_POST(self):
-        if self.path not in ('/save','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
+        if self.path not in ('/save','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length','0'))
@@ -294,7 +294,7 @@ class Editor(BaseHTTPRequestHandler):
                     if self.path=='/save-graph':
                         report['revision']=commit(folder,self.server.backups,folder/'favor.json','favor',raw,data['revision'],request['graph'])
                     return self.send(200,report)
-                if self.path in ('/save-paths','/path-links','/preview-path','/save-layer'):
+                if self.path in ('/save-paths','/path-links','/preview-path','/save-layer','/save-piece'):
                     name=request['room']
                     path,raw,revision,data=read_room(self.server.rooms,name)
                     if revision!=request['revision']:raise FileExistsError
@@ -302,12 +302,16 @@ class Editor(BaseHTTPRequestHandler):
                     if name=='0039':
                         target,old,digest,layouts=laberinto.read_layouts(self.server.rooms)
                         if digest!=request.get('layoutRevision'):raise FileExistsError
+                        if self.path=='/save-piece':
+                            piece=laberinto.edit_piece(data,layouts,request)
+                            digest=commit(self.server.rooms,self.server.backups,target,'laberinto',old,digest,layouts)
+                            return self.send(200,dict(revision=digest,piece=piece,layouts=layouts,pairs=laberinto.combinations(layouts)))
                         if self.path=='/save-layer':
                             laberinto.move_layer(data,layouts,request,tile_size)
                             digest=commit(self.server.rooms,self.server.backups,target,'laberinto',old,digest,layouts)
                             return self.send(200,dict(revision=digest))
                         before=deepcopy(data)
-                    elif self.path=='/save-layer' or pair is not None:
+                    elif self.path in ('/save-layer','/save-piece') or pair is not None:
                         raise PathError('Selecciona el laberinto.')
                     edits=request.get('links',[])
                     templates=request.get('templates',[])

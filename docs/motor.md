@@ -527,7 +527,9 @@ g++ -std=c++20 -I. -Ibuild/prueba-laberinto tests/mapas_laberinto.cpp -o build/m
 build/mapas > build/mapas.txt && cmp build/prueba-laberinto/expected.txt build/mapas.txt
 ```
 
-La prueba modifica la puerta 509 en una copia. Compara los indicadores de cada zona y la tabla completa de primeros pasos de las 30 combinaciones.
+La prueba modifica la puerta 509 en una copia, duplica las piezas 1 y 11 y pasa las dos variantes al grupo 1. Compara los indicadores de cada zona y la tabla completa de primeros pasos de las 40 combinaciones resultantes.
+
+Desde 0.61.21 el motor sortea las piezas por lado y grupo en el orden de `game/rooms/laberinto.json`. La posición en la lista, numerada desde 1, sigue siendo el identificador de guardado. Las primeras diez piezas se interpretan como oeste y las ocho siguientes como este. Las nuevas se añaden al final con el campo booleano `east`. No reordenes la lista si quieres conservar las partidas. La prueba nativa de variantes comprueba la selección aleatoria, la carga de las piezas nuevas y el rechazo de una pareja con los lados intercambiados.
 
 ### Editar el movimiento (0.56.0)
 

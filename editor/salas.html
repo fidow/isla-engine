@@ -70,6 +70,20 @@
       <div class="coords"><label>Posición X<input id="layerX" type="number"></label><label>Posición Y<input id="layerY" type="number"></label></div>
       <p id="layerInfo"></p>
       <p>Selecciona una capa en la lista y arrástrala dentro del marco amarillo. El cambio se aplicará a todas las combinaciones de esa pieza.</p>
+      <div class="row settings">
+        <label>Grupo de destino
+          <select id="pieceGroup">
+            <option value="0">Grupo 0</option>
+            <option value="1">Grupo 1</option>
+            <option value="2">Grupo 2</option>
+          </select>
+        </label>
+        <div class="tabs">
+          <button id="clonePiece">Crear variante</button>
+          <button id="applyGroup" disabled>Cambiar de grupo</button>
+        </div>
+      </div>
+      <p>Las piezas oeste y este se combinan dentro del mismo grupo. Crear una variante copia la pieza completa. Cambiar de grupo modifica la pieza seleccionada. Ambos botones guardan al pulsarlos.</p>
     </div>
     <p id="customHint" hidden>Guarda y recompila para probar la sala con F7. El punto de llegada de «Entrada» sitúa al personaje.</p>
     <div id="pathTools" hidden>

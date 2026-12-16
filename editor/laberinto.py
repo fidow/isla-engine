@@ -2,6 +2,7 @@
 import hashlib
 import json
 from collections import deque
+from copy import deepcopy
 if __package__:
     from .caminos import gate,require,nearest,valid_point
 else:
@@ -12,9 +13,39 @@ def read_layouts(folder):
     raw=path.read_bytes()
     return path,raw,hashlib.sha256(raw).hexdigest(),json.loads(raw)
 
+def east(layouts,number):
+    return layouts[number-1].get('east',11<=number<=18)
+
 def combinations(layouts):
-    return [[left,right] for left in range(1,11) for right in range(11,19)
-            if layouts[left-1]['group']==layouts[right-1]['group']]
+    west,right=[],[]
+    for number in range(1,len(layouts)+1):
+        (right if east(layouts,number) else west).append(number)
+    return [[a,b] for a in west for b in right if layouts[a-1]['group']==layouts[b-1]['group']]
+
+def edit_piece(room,layouts,request):
+    number,group,action=request['piece'],request['group'],request['action']
+    require(type(number) is int and 1<=number<=len(layouts),'Pieza desconocida.')
+    require(type(group) is int and group in range(3),'Grupo desconocido.')
+    require(action in ('clone','group'),'Acción desconocida.')
+    side=east(layouts,number)
+    piece=layouts[number-1]
+    if action=='clone':
+        piece=deepcopy(piece)
+        piece['east']=side
+        layouts.append(piece)
+        number=len(layouts)
+    else:
+        original=piece['group']
+        require(group!=original,'La pieza ya pertenece a este grupo.')
+        count=sum(p['group']==original and east(layouts,i)==side for i,p in enumerate(layouts,1))
+        require(count>2,'Se necesitan al menos dos piezas por lado en cada grupo para alternarlas.')
+    piece['group']=group
+    # El cambio combina puertas y caminos que antes no se usaban juntos.
+    partners={n for pair in combinations(layouts) if number in pair for n in pair}
+    for i in partners:
+        for obj,x,y in layouts[i-1]['layers']:
+            if 507<=obj<=510:check_door(room,layouts,i,obj,[x,y])
+    return number
 
 def active(room,layouts,pair):
     require(isinstance(pair,list) and all(type(v) is int for v in pair) and pair in combinations(layouts),
@@ -71,7 +102,7 @@ def protect_connections(before,after,layouts,touched):
 def check_door(room,layouts,piece,number,pos):
     dx,dy=next(o['approach'] for o in room['objects'] if o['id']==number)
     goal=[pos[0]+dx,pos[1]+dy]
-    require((goal[0]>=320)==(piece>10),'La puerta debe permanecer en su mitad.')
+    require((goal[0]>=320)==east(layouts,piece),'La puerta debe permanecer en su mitad.')
     for pair in combinations(layouts):
         if piece not in pair:continue
         mask=active(room,layouts,pair)
@@ -82,7 +113,7 @@ def check_door(room,layouts,piece,number,pos):
 
 def move_layer(room,layouts,request,size):
     piece,slot=request['piece'],request['slot']
-    require(type(piece) is int and 1<=piece<=18,'Pieza desconocida.')
+    require(type(piece) is int and 1<=piece<=len(layouts),'Pieza desconocida.')
     layers=layouts[piece-1]['layers']
     require(type(slot) is int and 0<=slot<len(layers),'Capa desconocida.')
     number,x,y=layers[slot]

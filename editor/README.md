@@ -74,7 +74,11 @@ Pulsa **Guardar cambios** o Ctrl+S y recompila. Si otra ventana cambió la sala 
 
 En **Laberinto · fondo** pulsa **Capas**. Elige una pareja de piezas, por ejemplo **Oeste 1 · Este 11**. Selecciona **Oeste 1 · Puerta 509** y arrástrala dentro del marco amarillo o introduce X e Y. El destino se desplaza junto con la puerta. Al guardar se actualiza una posición de `game/rooms/laberinto.json` y se conserva una copia anterior. El cambio se verá en todas las parejas que usan esa pieza después de recompilar.
 
-En **Caminos** puedes probar la ruta de cada combinación. El mapa base conserva las 61 zonas. La vista de cada pareja activa solo las que corresponden a sus piezas y a los pasos fijos. Al guardar un vértice se comprueban las conexiones de las 30 parejas. Las zonas activas y las rutas calculadas para la vista previa son temporales. En **Objetos** se editan los tres puntos fijos 538, 905 y 906.
+Para crear una pieza a partir de otra, selecciona una capa de la mitad que quieres copiar. Elige el grupo de destino y pulsa **Crear variante**. La nueva pieza queda seleccionada. Cambia la posición de una capa y pulsa **Guardar**. La copia conserva el lado, los objetos y las zonas de paso de la plantilla. Las posiciones de las capas son independientes y los vértices del mapa base siguen compartidos.
+
+**Cambiar de grupo** modifica la pieza seleccionada y guarda el cambio al instante. Cada pieza se combina con todas las del lado opuesto de su grupo. Los grupos 0, 1 y 2 necesitan al menos dos piezas por lado para poder alternarlas. Guarda o deshaz cualquier desplazamiento pendiente antes de usar estos botones. Si una partida guardada utiliza una pareja que deja de ser compatible, tendrás que restaurar la combinación para cargarla.
+
+En **Caminos** puedes probar la ruta de cada combinación. El mapa base conserva las 61 zonas. La vista de cada pareja activa solo las que corresponden a sus piezas y a los pasos fijos. Al guardar un vértice se comprueban las conexiones de todas las parejas disponibles. Las zonas activas y las rutas calculadas para la vista previa son temporales. En **Objetos** se editan los tres puntos fijos 538, 905 y 906.
 
 ## Regreso, desenlace y créditos
 
