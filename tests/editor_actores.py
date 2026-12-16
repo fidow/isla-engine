@@ -1,0 +1,179 @@
+"""Crea dos capas para una acción y coloca al personaje en una sala temporal."""
+import json
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+import threading
+
+from PIL import Image
+from playwright.sync_api import expect, sync_playwright
+
+root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root))
+from editor.servidor import server
+
+def send(page,button,path):
+    with page.expect_response('**/'+path) as saved:
+        page.click(button)
+    assert saved.value.ok,saved.value.text()
+    page.wait_for_selector('#animationEditor:not([inert])')
+
+def costume(page,action):
+    page.wait_for_selector('#animationEditor:not([inert])')
+    page.select_option('#costume','0075')
+    expect(page.locator('#path')).to_contain_text('0075.json')
+    page.select_option('#action',action)
+    page.select_option('#layer','0')
+    page.locator('#timeline button').first.click()
+
+def create_track(page,layer):
+    page.click('#newTrack')
+    page.fill('#pose','40')
+    page.select_option('#facing','1')
+    page.select_option('#newLayer',layer)
+    send(page,'#createTrack','create-track')
+    expect(page.locator('#trackDialog')).to_be_hidden()
+    expect(page.locator('#action')).to_have_value('161')
+    expect(page.locator('#layer')).to_have_value(layer)
+    expect(page.locator('#timeline button')).to_have_count(1)
+
+def open_room(page,number):
+    if not page.locator('#placements').evaluate('d=>d.open'):
+        page.click('#placements summary')
+    page.select_option('#actorRoom',number)
+    scene=page.locator('#scene')
+    expect(scene).to_be_visible()
+    page.wait_for_function("""()=>{const c=document.querySelector('#scene');
+        return c.width===320 && c.height===144 && c.getContext('2d').getImageData(10,10,1,1).data[3]===255;
+    }""")
+    return scene
+
+def position(page,x,y):
+    expect(page.locator('#actorX')).to_have_value(str(x))
+    expect(page.locator('#actorY')).to_have_value(str(y))
+    # La capa 1 conserva la celda 7 en ambos pasos. La capa 2 cubre la cabeza.
+    page.wait_for_function("""({x,y,points})=>{
+        const c=document.querySelector('#scene'),ctx=c.getContext('2d');
+        const bytes=ctx.getImageData(0,0,c.width,c.height).data;
+        const matches=points.filter(([u,v,r,g,b])=>{
+            const i=4*((y+v)*c.width+x+u);
+            return bytes[i]===r && bytes[i+1]===g && bytes[i+2]===b;
+        });
+        return matches.length>=points.length*.90;
+    }""",arg={'x':x,'y':y,'points':points})
+
+with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
+    temp=Path(name)
+    for folder in ('assets','game'):
+        shutil.copytree(root/folder,temp/folder)
+    rooms=temp/'game/rooms'
+    source=rooms/'0038.json'
+    old=source.read_bytes()
+    suit=temp/'assets/animations/0075.json'
+    original=json.loads(suit.read_bytes())
+    assert '161' not in original['actions']
+    cell=original['frames'][7]
+    points=[]
+    with Image.open(temp/'assets/sprites/0075.png') as image:
+        sheet=image.convert('RGBA')
+        for j in range(cell['h']):
+            for i in range(cell['w']):
+                r,g,b,a=sheet.getpixel((cell['u']+i,cell['v']+j))
+                dx,dy=cell['x']+i,cell['y']+j
+                if a==255 and -30<=dy<-10:points.append([dx,dy,r,g,b])
+    assert len(points)>100
+
+    with server(0,temp/'game/dialogues',temp/'copies') as http:
+        thread=threading.Thread(target=http.serve_forever,daemon=True)
+        thread.start()
+        browser=pw.chromium.launch()
+        errors=[]
+        def editor(mobile=False):
+            page=browser.new_page(viewport={'width':390,'height':844} if mobile else
+                                  {'width':1280,'height':900},is_mobile=mobile,has_touch=mobile)
+            page.set_default_timeout(8000)
+            page.on('pageerror',lambda e:errors.append(str(e)))
+            page.on('response',lambda r:errors.append((r.status,r.url)) if r.status>=400 else None)
+            return page
+        try:
+            page=editor()
+            revision=page.request.get(http.origin+'/room/0038').json()['revision']
+            result=page.request.post(http.origin+'/create-room',headers={'Origin':http.origin},
+                                     data={'room':'0038','revision':revision,'title':'Mirador con visitante'})
+            assert result.ok,result.text()
+            number=result.json()['id']
+            target=rooms/f'{number}.json'
+            def actors():return json.loads(target.read_bytes()).get('actors',[])
+            assert not actors()
+
+            page.goto(http.origin+'/animaciones')
+            costume(page,'9')
+            expect(page.locator('#timeline button')).to_have_count(6)
+            create_track(page,'0')
+            assert json.loads(suit.read_bytes())['actions']['161']['0']['frames']==[7]
+            page.click('#duplicate')
+            page.click('#cells button[data-frame="12"]')
+            send(page,'#save','save-animation')
+            page.locator('#timeline button').first.click()
+            create_track(page,'1')
+            updated=json.loads(suit.read_bytes())
+            assert updated['actions'].pop('161')=={
+                '0':{'loop':True,'frames':[7,12]},'1':{'loop':True,'frames':[7]}}
+            assert updated==original
+
+            scene=open_room(page,number)
+            empty=scene.evaluate('c=>c.toDataURL()')
+            page.click('#addActor')
+            page.fill('#actorX','160')
+            page.fill('#actorY','120')
+            position(page,160,120)
+            assert not actors()
+            send(page,'#saveActors','save-actors')
+            actor={'costume':'0075','action':'161','x':160,'y':120}
+            assert actors()==[actor]
+
+            scene.scroll_into_view_if_needed()
+            box=scene.bounding_box()
+            def point(x,y):
+                return box['x']+(x+.25)*box['width']/320,box['y']+(y+.25)*box['height']/144
+            page.mouse.move(*point(160,120))
+            page.mouse.down()
+            page.mouse.move(*point(194,106),steps=8)
+            page.mouse.up()
+            position(page,194,106)
+            assert actors()==[actor]
+            send(page,'#saveActors','save-actors')
+            actor.update(x=194,y=106)
+            assert actors()==[actor]
+
+            page.reload()
+            costume(page,'161')
+            expect(page.locator('#timeline button')).to_have_count(2)
+            page.select_option('#layer','1')
+            expect(page.locator('#timeline button')).to_have_count(1)
+            scene=open_room(page,number)
+            position(page,194,106)
+
+            mobile=editor(True)
+            mobile.goto(http.origin+'/animaciones')
+            costume(mobile,'161')
+            small=open_room(mobile,number)
+            position(mobile,194,106)
+            assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth && innerWidth<=391')
+            bounds=small.bounding_box()
+            assert bounds and bounds['x']>=-1 and bounds['x']+bounds['width']<=391,bounds
+            mobile.close()
+
+            page.click('#removeActor')
+            expect(page.locator('#saveActors')).to_be_enabled()
+            page.wait_for_function("image=>document.querySelector('#scene').toDataURL()===image",arg=empty)
+            assert actors()==[actor]
+            send(page,'#saveActors','save-actors')
+            assert not actors()
+            assert source.read_bytes()==old and not errors,errors
+            print('OK pistas, colocación, arrastre, persistencia, móvil y retirada')
+        finally:
+            browser.close()
+            http.shutdown()
+            thread.join()

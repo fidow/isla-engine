@@ -766,3 +766,16 @@ Vuelve a mirar por el catalejo para ver qué ha cambiado. La terraza y la cumbre
 ## Pistas de animación
 
 El [editor de animaciones](../editor/README.md#animaciones) modifica la secuencia de una capa y las posiciones de las imágenes compartidas del traje. El compilador lee las acciones de `assets/animations` y los PNG de `assets/sprites`. La clave de cada acción combina el número de pose multiplicado por cuatro con la orientación (0 izquierda, 1 derecha, 2 frente, 3 espalda). La vista previa se basa en `Actor::renderActions` y compone las capas con su orden numérico. No ejecuta los guiones particulares de cada sala.
+
+### Actores del visor F7
+
+La lista opcional `actors` de una sala personalizada contiene registros como `{"costume":"0075","action":"161","x":160,"y":120}`. El ejemplo requiere crear antes la acción 161 en ese traje. El compilador comprueba que la acción contiene imágenes, valida los límites del fondo y genera una referencia al traje por cada personaje. F7 reinicia el contador de animación al entrar en la sala y cambia de fotograma cada cinco pasos. Las poses 1 a 3 permiten ver la base, la marcha o el reposo. Las demás se superponen al reposo.
+
+Para contrastar los píxeles de la animación con el visor, genera los recursos de prueba en una copia temporal y compila el recorrido con C++20.
+
+```sh
+python3 tests/editor_actores.py
+python3 tests/animaciones.py --cxx
+g++ -std=c++20 -I. -Ibuild/prueba-actores tests/actores.cpp -o build/prueba-actores/actores
+build/prueba-actores/actores
+```

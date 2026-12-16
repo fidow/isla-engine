@@ -146,6 +146,17 @@ Abre [Animaciones](http://127.0.0.1:8139/animaciones) y elige traje, acción y c
 3. **Restablecer** descarta los cambios de la sesión de edición actual. **Guardar cambios** o Ctrl+S guarda la secuencia, la repetición y los desplazamientos en `assets/animations/NNNN.json`. El servidor crea una copia en `build/copias-dialogos`. Si otra ventana guardó ese traje, vuelve a cargar antes de editarlo de nuevo.
 4. Recompila para ver los cambios en las escenas que utilizan ese traje y esa acción. El PNG se conserva. Los trajes extraídos que todavía no usa el motor solo se pueden probar en el editor.
 
-La lista incluye acciones y capas con imágenes editables. Conserva el orden de los controles de la pista y al menos una imagen. La vista usa los colores del PNG y compone el personaje sobre una cuadrícula. El juego puede sustituir la paleta, usar otra cadencia y superponer gestos o máscaras de profundidad. En el editor todavía no se crean acciones, capas ni dibujos nuevos.
+La lista incluye acciones y capas con imágenes editables. Conserva el orden de los controles de la pista y al menos una imagen. La vista usa los colores del PNG y compone el personaje sobre una cuadrícula. El juego puede sustituir la paleta, usar otra cadencia y superponer gestos o máscaras de profundidad. Puedes crear acciones y capas a partir de las imágenes disponibles. Los dibujos nuevos se preparan fuera del editor.
 
 Ejecuta `python tests/editor_animaciones.py` para comprobar los controles y `python tests/animaciones.py` para verificar el guardado y la generación de C++. Ambas pruebas trabajan sobre copias temporales.
+
+### Crear una acción y colocarla en una sala
+
+1. En [Salas](http://127.0.0.1:8139/salas) selecciona el Mirador, pulsa **Nueva sala** y escribe un nombre. La copia no modifica el mirador de la historia.
+2. En [Animaciones](http://127.0.0.1:8139/animaciones) elige el traje 0075 y selecciona el primer paso de la marcha a la derecha. **Nueva pista** propone una pose libre. Elige la orientación y una capa. **Crear y guardar** añade una pista con la imagen seleccionada. No sustituye una pista ocupada.
+3. Pulsa **Duplicar** y elige otra imagen para el segundo paso. Activa **Repetir**, prueba el resultado y pulsa **Guardar cambios**. Para superponer otra capa, vuelve a pulsar **Nueva pista**, introduce la misma pose y orientación y elige otro número de capa. Las capas superiores se dibujan encima de las inferiores.
+4. Abre **Colocar animaciones en una sala**, elige la sala creada y pulsa **Añadir a la sala**. Arrastra la cruz situada a los pies del personaje o cambia X e Y. Para cambiar el traje o la acción de alguien que ya esté en la sala, elígelo en la lista, selecciona el nuevo traje y la acción arriba y pulsa **Usar acción actual**.
+5. Pulsa **Guardar sala**. Puedes colocar hasta 32 personajes por sala. El botón **Retirar** afecta al borrador de la sala. **Restablecer sala** recupera las posiciones guardadas. Si acabas de crear una sala en otra pestaña, vuelve a cargar el editor de animaciones para actualizar la lista.
+6. Recompila el juego y pulsa **F7**. Los personajes se animan en su posición y se dibujan detrás del protagonista. El visor no les asigna por sí solo diálogos, colisiones ni rutas de movimiento.
+
+Las acciones se numeran multiplicando la pose por cuatro y sumando la orientación. Por ejemplo, la pose 40 hacia la derecha crea la acción 161. El editor permite poses de 1 a 255 y capas de 0 a 15. Las posiciones se guardan en la lista `actors` del JSON de la sala personalizada y las pistas en el JSON del traje. Editar el traje puede afectar a otras salas que lo utilicen.

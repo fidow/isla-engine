@@ -32,3 +32,24 @@ p.hint{margin:8px 0 16px}
 #stage{touch-action:none;cursor:grab}
 #stage.dragging{cursor:grabbing}
 #selection{position:absolute;outline:1px dashed #ffcd62;outline-offset:3px;pointer-events:none}
+
+#trackDialog{border:0;border-radius:10px;padding:22px;max-width:min(520px,92vw);color:var(--navy)}
+#trackDialog::backdrop{background:#071d3980}
+.trackFields,.sceneBar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}
+.trackFields label,.sceneBar label{display:grid;min-width:0;flex:1}
+.trackFields label:nth-child(2){flex:1.5}
+#trackInfo,#sceneStatus{color:var(--blue)}
+#trackInfo.error,#sceneStatus.error,#removeActor{color:#982536}
+#newTrack,#createTrack,#addActor,#saveActors{background:var(--blue);color:white}
+#placements{margin:0 0 16px;padding:12px 16px;background:white;border-radius:7px;border:1px solid var(--line)}
+#placements summary{cursor:pointer;color:var(--blue);font-weight:600}
+.sceneBar label:first-child{flex:3;min-width:min(100%,210px)}
+#scene{touch-action:none;cursor:grab}
+#sceneStatus{margin:6px 0}
+@media(max-width:620px){
+ .heading{flex-wrap:wrap}
+ .trackFields label,.trackFields label:nth-child(2){flex-basis:100%}
+ .sceneBar label:first-child{flex-basis:100%}
+ .sceneBar label{min-width:65px}
+ #composition .row{flex-wrap:wrap}
+}

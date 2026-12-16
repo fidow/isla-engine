@@ -33,7 +33,7 @@ struct Actor {
     // Varios personajes pueden compartir un atlas con series de acciones y colores distintos.
     void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
                        int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0,
-                       std::span<const int> extra={})const{
+                       std::span<const int> extra={},bool includeMovement=true)const{
         auto atlas=clothes.atlas;
         if(colors)atlas.colors=colors;
         std::array<int,16> layers;
@@ -51,7 +51,7 @@ struct Actor {
             }
         };
         apply(1);
-        apply(path.empty()?3:2);
+        if(includeMovement)apply(path.empty()?3:2);
         if(talking)apply(4);
         if(pose)apply(pose);
         if(overlay)apply(overlay);

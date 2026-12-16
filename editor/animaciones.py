@@ -22,6 +22,40 @@ def read(assets,name):
     raw=path.read_bytes()
     return path,raw,hashlib.sha256(raw).hexdigest(),json.loads(raw)
 
+def identifier(value,low,high):
+    return (isinstance(value,str) and 1<=len(value)<=len(str(high)) and value.isascii()
+            and value.isdigit() and str(int(value))==value and low<=int(value)<=high)
+
+def reference(data,value):
+    return type(value) is int and 0<=value<len(data['frames'])
+
+def create_track(data,request):
+    action,layer,frame=request.get('action'),request.get('layer'),request.get('frame')
+    require(identifier(action,4,1023),'Elige una acción entre 4 y 1023.')
+    require(identifier(layer,0,15),'Elige una capa entre 0 y 15.')
+    require(reference(data,frame),'Fotograma fuera del atlas.')
+    require(layer not in data['actions'].get(action,{}),'La capa ya existe en esta acción.')
+    data['actions'].setdefault(action,{})[layer]=dict(frames=[frame],loop=True)
+
+def validate_actors(assets,room,actors):
+    require(isinstance(actors,list) and len(actors)<=32,'La sala admite hasta 32 actores.')
+    costumes={}
+    for actor in actors:
+        require(isinstance(actor,dict) and set(actor)=={'costume','action','x','y'},
+                'Indica el traje, la acción y las coordenadas del actor.')
+        name,action=actor['costume'],actor['action']
+        require(isinstance(name,str),'Traje desconocido.')
+        require(identifier(action,4,1023),'Acción desconocida.')
+        require(all(type(actor[k]) is int and 0<=actor[k]<room[dimension]
+                    for k,dimension in (('x','width'),('y','height'))),
+                'La posición del actor debe estar dentro del fondo.')
+        if name not in costumes:
+            costumes[name]=read(assets,name)[3]
+        data=costumes[name]
+        layers=data['actions'].get(action,{})
+        require(any(reference(data,f) for track in layers.values() if track for f in track['frames']),
+                'Elige una acción del traje que contenga imágenes.')
+
 def edit(data,request):
     action,layer=request.get('action'),request.get('layer')
     require(isinstance(action,str) and isinstance(layer,str),'Selecciona una acción y una capa.')
@@ -31,9 +65,7 @@ def edit(data,request):
     require(type(loop) is bool,'Indica si la pista se repite.')
     require(isinstance(frames,list) and 1<=len(frames)<=512,'La pista debe tener de 1 a 512 pasos.')
     cells=data['frames']
-    def reference(value):
-        return type(value) is int and 0<=value<len(cells)
-    require(all(reference(f) or isinstance(f,str) for f in frames),'Fotograma fuera del atlas.')
+    require(all(reference(data,f) or isinstance(f,str) for f in frames),'Fotograma fuera del atlas.')
     # Las pausas, contadores y controles pueden desplazarse al insertar imágenes.
     def commands(sequence):
         return [f for f in sequence if isinstance(f,str)]
@@ -43,7 +75,7 @@ def edit(data,request):
     for item in offsets:
         require(isinstance(item,dict) and set(item)=={'frame','x','y'},'Indica la celda y sus dos coordenadas.')
         frame=item['frame']
-        require(reference(frame) and frame not in changed,'Celda desconocida o repetida.')
+        require(reference(data,frame) and frame not in changed,'Celda desconocida o repetida.')
         require(all(type(item[k]) is int and -1024<=item[k]<=1024 for k in ('x','y')),
                 'Los desplazamientos deben ser enteros de −1024 a 1024.')
         changed.add(frame)

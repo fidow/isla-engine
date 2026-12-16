@@ -105,6 +105,78 @@ def exercise(server, temp):
     return expected
 
 
+def create_tracks(server, temp, data):
+    path = temp / "assets/animations/0075.json"
+    original = path.read_bytes()
+    revision = hashlib.sha256(original).hexdigest()
+    url = "/create-track"
+    create = dict(id="0075", revision=revision, action="161", layer="0", frame=7)
+    request(server, url, create, 403, origin="http://localhost.invalid")
+    for bad in (
+        dict(action="3"), dict(action=4), dict(action="0161"), dict(action="1024"),
+        dict(action="１２"), dict(action="-4"), dict(layer=0), dict(layer="00"),
+        dict(layer="16"), dict(layer="-1"), dict(frame=False), dict(frame=-1),
+        dict(frame=len(data["frames"])), dict(frame="0"), dict(action="4", layer="0"),
+        dict(action="6", layer="1"),  # Pista nula, reservada por el traje.
+    ):
+        request(server, url, dict(create, **bad), 400)
+    assert path.read_bytes() == original
+    for action, layer, frame in [("161", "0", 7), ("4", "15", 0), ("1023", "1", len(data["frames"])-1)]:
+        before = path.read_bytes()
+        change = dict(create, revision=revision, action=action, layer=layer, frame=frame)
+        saved = request(server, url, change)
+        data["actions"].setdefault(action, {})[layer] = {"frames": [frame], "loop": True}
+        assert (temp / "copies" / f"animacion-0075-{revision}.json").read_bytes() == before
+        revision = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert saved == {"revision": revision, "data": data}
+        assert request(server, "/animation/0075") == saved
+        request(server, url, change, 409)
+        request(server, url, dict(change, revision=revision), 400)
+
+
+def save_actors(server, temp):
+    base = request(server, "/room/0038")
+    url = "/save-actors"
+    request(server, url, dict(room="0038", revision=base["revision"], actors=[]), 400)
+    result = request(server, "/create-room", dict(room="0038", revision=base["revision"], title="Escenario"))
+    room = result["id"]
+    path = temp / "game/rooms" / f"{room}.json"
+    original = path.read_bytes()
+    revision = hashlib.sha256(original).hexdigest()
+    scene = json.loads(original)
+    assert scene["actors"] == []
+    width, height = scene["width"], scene["height"]
+    actor = dict(costume="0075", action="161", x=160, y=120)
+    change = dict(room=room, revision=revision, actors=[actor])
+    request(server, url, change, 403, origin="http://localhost.invalid")
+    for bad in (None, {}, [actor]*33, [None], [dict(actor, name="Herman")], [{"costume": "0075"}]):
+        request(server, url, dict(change, actors=bad), 400)
+    for bad in (
+        dict(costume=75), dict(costume="75"), dict(costume="9999"), dict(action=161),
+        dict(action="0161"), dict(action="999"), dict(action="1024"), dict(costume="0015", action="2"),
+        dict(costume="0002", action="27"),  # Todas las capas son nulas.
+        dict(costume="0006", action="34"),  # Solo contiene el comando counter.
+        dict(x=True), dict(y=1.5), dict(x=-1), dict(y=-1), dict(x=width), dict(y=height),
+    ):
+        request(server, url, dict(change, actors=[actor, dict(actor, **bad)]), 400)
+    assert path.read_bytes() == original and not list((temp / "copies").glob("sala-*.json"))
+    actors = [actor, dict(actor, x=0, y=0, action="1023"), dict(actor, x=width-1, y=height-1, action="4")]
+    saved = request(server, url, dict(change, actors=actors))
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert saved == {"revision": digest, "actors": actors}
+    assert (temp / "copies" / f"sala-{room}-{revision}.json").read_bytes() == original
+    request(server, url, change, 409)
+    assert request(server, f"/room/{room}") == {"revision": digest, "room": dict(scene, actors=actors)}
+    copy = request(server, "/create-room", dict(room=room, revision=digest, title="Copia"))
+    clone = request(server, "/room/" + copy["id"])
+    assert clone["room"]["actors"] == []
+    assert json.loads(path.read_bytes())["actors"] == actors
+    many = request(server, url, dict(room=copy["id"], revision=clone["revision"], actors=[actor]*32))
+    assert many["actors"] == [actor]*32
+    cleared = request(server, url, dict(room=copy["id"], revision=many["revision"], actors=[]))
+    assert cleared["actors"] == [] and request(server, "/room/" + copy["id"])["room"]["actors"] == []
+
+
 def check_cpp(temp, data):
     header = temp / "recursos.hpp"
     subprocess.run([sys.executable, "-B", "tools/recursos.py", str(header)], cwd=temp, check=True)
@@ -118,6 +190,7 @@ def check_cpp(temp, data):
         cells = [tuple(map(int, row.split(","))) for row in re.findall(r"\{([^{}]+)\}", next(file))]
         assert cells == [tuple(cell[k] for k in ("u", "v", "w", "h", "x", "y"))
                          for cell in data["frames"]]
+        found = set()
         for line in file:
             if line.strip() == "}};":
                 break
@@ -125,8 +198,18 @@ def check_cpp(temp, data):
                 assert next(file).strip() == "{0,0,{12,8,8,7,10,11,9}},"
                 assert next(file).strip() == "{1,1,{7,-2,8}},"
                 assert next(file).strip() == "{2,1,{-1}},"
-                return
-    raise AssertionError("Falta la acción 8 del traje 0075")
+                found.add(8)
+            if line.strip() == "{161,{":
+                assert next(file).strip() == "{0,1,{7,12}},"
+                found.add(161)
+        assert found == {8, 161}
+        placements = next(line for line in file if "std::vector<std::vector<Placement>> actors=" in line)
+        assert "{&costume0075,161,{160,120}}" in placements
+        assert "{&costume0075,1023,{0,0}}" in placements
+    if "--cxx" in sys.argv:
+        dest=ROOT/"build/prueba-actores"
+        dest.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(header,dest/"recursos.hpp")
 
 
 def main():
@@ -144,11 +227,16 @@ def main():
             worker.start()
             try:
                 data = exercise(http, temp)
+                create_tracks(http, temp, data)
+                current=request(http, "/animation/0075")
+                request(http,"/save-animation",dict(id="0075",revision=current["revision"],
+                        action="161",layer="0",frames=[7,12],loop=True,offsets=[]))
+                save_actors(http, temp)
             finally:
                 http.shutdown()
                 worker.join()
         check_cpp(temp, data)
-    print("OK animaciones · HTTP, validación, conflicto, respaldo y traje 0075 en C++")
+    print("OK animaciones · pistas, actores, copias, conflictos, respaldos y exportación C++")
 
 
 if __name__ == "__main__":

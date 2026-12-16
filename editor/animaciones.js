@@ -41,11 +41,7 @@ async function load(key){
     source=result.data;revision=result.revision;sheet=img;id=key
     $('costume').value=id
     $('path').textContent='assets/animations/'+id+'.json'
-    const actions=Object.keys(source.actions).filter(k=>Object.values(source.actions[k]).some(editable))
-    $('action').replaceChildren(...actions.map(k=>{
-      const pose=Math.floor(k/4)
-      return new Option((names[pose]||'Acción '+pose)+' · '+directions[k%4]+'  ('+k+')',k)
-    }))
+    const actions=listActions()
     setAction(actions.includes('9')?'9':actions[0])
     library()
   }catch(e){
@@ -53,12 +49,12 @@ async function load(key){
     status(e.message,true)
   }finally{lock(false)}
 }
-function setAction(key){
+function setAction(key,slot){
   action=key
   $('action').value=key
   const layers=Object.keys(source.actions[key]).filter(k=>editable(source.actions[key][k]))
   $('layer').replaceChildren(...layers.map(k=>new Option('Capa '+k,k)))
-  reset(layers[0])
+  reset(slot??layers[0])
 }
 function reset(key){
   stop()
@@ -83,9 +79,7 @@ for(const field of ['costume','action','layer']){
   }
 }
 // La misma prioridad de capas que Actor::renderActions. Los controles no son imágenes.
-function draw(){
-  const ctx=$('stage').getContext('2d')
-  ctx.clearRect(0,0,320,200)
+function renderPose(ctx,data,sheet,action,index,x,y){
   ctx.imageSmoothingEnabled=false
   const side=Number(action)%4,pose=Math.floor(Number(action)/4),parts=Array(16).fill(null)
   const apply=k=>{
@@ -102,10 +96,16 @@ function draw(){
   if(pose!==1)apply((pose===2?8:12)+side)
   apply(action)
   ctx.save()
-  ctx.translate(160,120)
+  ctx.translate(x,y)
   if(side===0)ctx.scale(-1,1)
   for(const c of parts)if(c)ctx.drawImage(sheet,c.u,c.v,c.w,c.h,c.x,c.y,c.w,c.h)
   ctx.restore()
+}
+function draw(){
+  const ctx=$('stage').getContext('2d')
+  ctx.clearRect(0,0,320,200)
+  renderPose(ctx,data,sheet,action,index,160,120)
+  const side=Number(action)%4
   const cell=data.frames[current()],marker=$('selection')
   marker.hidden=!cell||!!timer
   if(cell)Object.assign(marker.style,{
@@ -213,7 +213,10 @@ function show(){
 }
 function valid(){return $('offsetX').checkValidity()&&$('offsetY').checkValidity()}
 function update(){
+  cast.images.set(id,{data:source,sheet})
+  cast.controls()
   const changed=dirty()
+  $('newTrack').disabled=changed||!Number.isInteger(current())
   $('undo').disabled=!changed
   $('save').disabled=busy||!changed||!valid()
   status(!valid()?'Introduce coordenadas enteras entre −1024 y 1024.':changed?'Cambios sin guardar.':'',!valid())
@@ -281,10 +284,242 @@ async function save(){
   finally{lock(false)}
 }
 $('save').onclick=save
-window.onbeforeunload=e=>{if(dirty()){e.preventDefault();e.returnValue=true}}
+window.onbeforeunload=e=>{if(dirty()||cast.changed()){e.preventDefault();e.returnValue=true}}
 window.onkeydown=e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}
 }
+function describeAction(key){
+  const pose=Math.floor(Number(key)/4)
+  return (names[pose]||'Acción '+pose)+' · '+directions[key%4]+'  ('+key+')'
+}
+function listActions(){
+  const keys=Object.keys(source.actions).filter(k=>Object.values(source.actions[k]).some(editable))
+  $('action').replaceChildren(...keys.map(k=>new Option(describeAction(k),k)))
+  return keys
+}
+function trackTarget(){
+  return String(4*$('pose').valueAsNumber+Number($('facing').value))
+}
+function trackOptions(){
+  const key=trackTarget(),layers=source.actions[key]
+  const available=Array.from({length:16},(_,i)=>String(i)).filter(n=>!layers||!Object.hasOwn(layers,n))
+  const valid=$('pose').checkValidity()&&available.length>0
+  $('newLayer').replaceChildren(...available.map(n=>new Option(n,n)))
+  $('createTrack').disabled=!valid
+  $('trackInfo').className=valid?'':'error'
+  $('trackInfo').textContent=!$('pose').checkValidity()?'La pose debe ser un entero de 1 a 255.':
+    !available.length?'Esta acción tiene todas las capas ocupadas.':
+    (layers?'Nueva capa en la acción ':'Nueva acción ')+key+' · Imagen '+current()
+}
+$('newTrack').onclick=()=>{
+  stop()
+  const next=Array.from({length:255},(_,n)=>n+1).find(n=>n>=6&&
+    [0,1,2,3].every(d=>!source.actions[n*4+d]))
+  $('pose').value=next??1
+  $('facing').value=action%4
+  trackOptions()
+  $('trackDialog').showModal()
+}
+$('pose').oninput=$('facing').onchange=trackOptions
+$('cancelTrack').onclick=()=>$('trackDialog').close()
+$('trackForm').onsubmit=async e=>{
+  e.preventDefault()
+  const key=trackTarget(),slot=$('newLayer').value
+  $('createTrack').disabled=true
+  $('trackForm').inert=true
+  try{
+    const response=await fetch('/create-track',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id,revision,action:key,layer:slot,frame:current()})})
+    const result=await response.json()
+    if(!response.ok)throw Error(result.error||'No se pudo crear la pista.')
+    revision=result.revision;source=result.data
+    listActions();setAction(key,slot)
+    $('trackDialog').close()
+    status('Pista guardada. Duplica el primer paso y elige las imágenes para animarlo.')
+  }catch(error){
+    $('trackInfo').className='error'
+    $('trackInfo').textContent=error.message
+  }finally{
+    $('trackForm').inert=false
+    $('createTrack').disabled=false
+  }
+}
+$('trackDialog').oncancel=e=>{if($('trackForm').inert)e.preventDefault()}
+
+const cast={
+  room:null,actors:[],selected:-1,loading:false,images:new Map(),pointer:null,
+  changed(){return !!this.room&&JSON.stringify(this.actors)!==JSON.stringify(this.room.actors||[])},
+  selectedActor(){return this.actors[this.selected]},
+  message(text,error=false){
+    $('sceneStatus').className=error?'error':''
+    $('sceneStatus').textContent=text
+  },
+  async rooms(){
+    const response=await fetch('/custom-rooms')
+    if(!response.ok)throw Error('No se pudieron leer las salas.')
+    for(const r of await response.json())$('actorRoom').add(new Option(r.name+' · '+r.id,r.id))
+  },
+  async read(key){
+    if(key===id||this.images.has(key))return
+    const img=new Image()
+    img.src='/sprite/'+key+'.png'
+    const [response]=await Promise.all([fetch('/animation/'+key),img.decode()])
+    if(!response.ok)throw Error('Falta el traje '+key+'.')
+    this.images.set(key,{data:(await response.json()).data,sheet:img})
+  },
+  setBusy(value){
+    this.loading=value
+    $('actorRoom').disabled=value
+    $('composition').inert=value
+    this.controls()
+  },
+  async open(key){
+    if(this.changed()&&!confirm('¿Descartar los cambios de la sala?')){
+      $('actorRoom').value=this.key
+      return
+    }
+    if(!key){
+      this.room=null;this.actors=[];this.selected=-1
+      $('composition').hidden=true
+      this.controls()
+      return
+    }
+    this.setBusy(true)
+    try{
+      const response=await fetch('/room/'+key)
+      if(!response.ok)throw Error('No se pudo abrir la sala.')
+      const result=await response.json()
+      const img=new Image()
+      img.src='/'+result.room.background+'.png'
+      await Promise.all([img.decode(),...[...new Set((result.room.actors||[]).map(a=>a.costume))].map(k=>this.read(k))])
+      this.key=key;this.room=result.room;this.revision=result.revision;this.photo=img
+      $('scene').width=this.room.width;$('scene').height=this.room.height
+      $('actorX').max=this.room.width-1;$('actorY').max=this.room.height-1
+      $('composition').hidden=false
+      this.reset()
+    }catch(error){
+      $('actorRoom').value=this.key||''
+      status(error.message,true)
+    }finally{this.setBusy(false)}
+  },
+  reset(){
+    this.actors=structuredClone(this.room.actors||[])
+    this.select(this.actors.length?0:-1)
+    this.message('')
+  },
+  select(n){
+    this.selected=n
+    const actor=this.selectedActor()
+    $('actorList').replaceChildren(...this.actors.map((a,i)=>new Option((i+1)+' · '+a.costume+' · '+describeAction(a.action),i)))
+    $('actorList').selectedIndex=n
+    $('actorX').value=actor?.x??''
+    $('actorY').value=actor?.y??''
+    this.controls();this.draw()
+  },
+  controls(){
+    const actor=this.selectedActor(),ready=!!this.room&&!this.loading&&!!data&&!dirty()&&Number(action)>=4
+    $('addActor').disabled=!ready||this.actors.length>=32
+    $('replaceActor').disabled=!ready||!actor
+    for(const key of ['actorX','actorY','actorList','removeActor'])$(key).disabled=!actor
+    $('saveActors').disabled=this.loading||!this.changed()||!$('actorX').checkValidity()||!$('actorY').checkValidity()
+    $('resetActors').disabled=!this.changed()
+  },
+  place(replace){
+    let n=this.selected
+    if(replace)Object.assign(this.actors[n],{costume:id,action})
+    else{
+      n=this.actors.length
+      this.actors.push({costume:id,action,x:Math.floor(this.room.width/2),y:Math.floor(this.room.height*0.75)})
+    }
+    this.select(n)
+    this.message('Posiciones sin guardar.')
+  },
+  draw(){
+    if(!this.room||!$('placements').open)return
+    const ctx=$('scene').getContext('2d')
+    ctx.clearRect(0,0,this.room.width,this.room.height)
+    ctx.drawImage(this.photo,0,0)
+    const step=Math.floor(performance.now()*6/1000)
+    for(const a of this.actors){
+      const look=this.images.get(a.costume)
+      if(look)renderPose(ctx,look.data,look.sheet,a.action,step,a.x,a.y)
+    }
+    const a=this.selectedActor()
+    if(a){
+      ctx.fillStyle='#061725';ctx.fillRect(a.x-4,a.y-1,9,3);ctx.fillRect(a.x-1,a.y-4,3,9)
+      ctx.fillStyle='#ffcb53';ctx.fillRect(a.x-3,a.y,7,1);ctx.fillRect(a.x,a.y-3,1,7)
+    }
+  },
+  position(){
+    const a=this.selectedActor()
+    if(!a)return
+    const valid=$('actorX').checkValidity()&&$('actorY').checkValidity()
+    if(valid){
+      a.x=$('actorX').valueAsNumber;a.y=$('actorY').valueAsNumber
+      this.draw()
+    }
+    this.controls()
+    this.message(valid?'Posiciones sin guardar.':'Elige coordenadas enteras dentro de la sala.',!valid)
+  },
+  async save(){
+    this.setBusy(true)
+    try{
+      const response=await fetch('/save-actors',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({room:this.key,revision:this.revision,actors:this.actors})})
+      const result=await response.json()
+      if(!response.ok)throw Error(result.error||'No se pudo guardar la sala.')
+      this.revision=result.revision
+      this.room.actors=result.actors
+      this.message('Sala guardada. Recompila para probarla con F7.')
+    }catch(e){this.message(e.message,true)}
+    finally{this.setBusy(false)}
+  }
+}
+$('actorRoom').onchange=e=>cast.open(e.target.value)
+$('actorList').onchange=e=>cast.select(e.target.selectedIndex)
+$('addActor').onclick=()=>cast.place(false)
+$('replaceActor').onclick=()=>cast.place(true)
+$('removeActor').onclick=()=>{
+  cast.actors.splice(cast.selected,1)
+  cast.select(Math.min(cast.selected,cast.actors.length-1))
+  cast.message('Personaje retirado. Guarda la sala para aplicar el cambio.')
+}
+$('resetActors').onclick=()=>cast.reset()
+$('saveActors').onclick=()=>cast.save()
+$('actorX').oninput=$('actorY').oninput=()=>cast.position()
+$('placements').ontoggle=()=>{
+  clearInterval(cast.timer)
+  if($('placements').open){
+    cast.draw()
+    cast.timer=setInterval(()=>cast.draw(),1000/6)
+  }
+}
+const scene=$('scene')
+function scenePoint(e){
+  const rect=scene.getBoundingClientRect()
+  return [Math.floor((e.clientX-rect.left)*scene.width/rect.width),Math.floor((e.clientY-rect.top)*scene.height/rect.height)]
+}
+scene.onpointerdown=e=>{
+  if(e.button!==0||cast.pointer)return
+  const [x,y]=scenePoint(e)
+  const n=cast.actors.findLastIndex(a=>Math.abs(a.x-x)<=6&&Math.abs(a.y-y)<=6)
+  if(n<0)return
+  cast.select(n)
+  const a=cast.selectedActor()
+  cast.pointer={id:e.pointerId,x:x-a.x,y:y-a.y}
+  scene.setPointerCapture(e.pointerId)
+}
+scene.onpointermove=e=>{
+  if(cast.pointer?.id!==e.pointerId)return
+  const [x,y]=scenePoint(e)
+  $('actorX').value=Math.max(0,Math.min(scene.width-1,x-cast.pointer.x))
+  $('actorY').value=Math.max(0,Math.min(scene.height-1,y-cast.pointer.y))
+  cast.position()
+}
+scene.onpointerup=scene.onpointermove
+scene.onlostpointercapture=()=>{cast.pointer=null}
+cast.rooms().catch(e=>status(e.message,true))
+
 async function init(){
   const keys=await (await fetch('/animations')).json()
   if(!keys.length)throw Error('No se encontraron trajes.')

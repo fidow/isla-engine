@@ -14,13 +14,50 @@
 <main id="animationEditor" inert>
   <div class="row heading">
     <h1>Animaciones</h1>
-    <button id="undo" disabled>Restablecer</button>
+    <div class="toolbar"><button id="newTrack" disabled>Nueva pista</button><button id="undo" disabled>Restablecer</button></div>
   </div>
   <div class="selectors">
     <label>Traje<select id="costume"></select></label>
     <label>Acción y orientación<select id="action"></select></label>
     <label>Capa<select id="layer"></select></label>
   </div>
+  <dialog id="trackDialog">
+    <form id="trackForm">
+      <h2>Nueva pista</h2>
+      <p>Elige una pose nueva o añade una capa libre a una acción existente. La pista empezará con la imagen seleccionada.</p>
+      <div class="trackFields">
+        <label>Pose<input id="pose" type="number" min="1" max="255" required></label>
+        <label>Orientación<select id="facing"><option value="0">Izquierda</option><option value="1">Derecha</option><option value="2">Frente</option><option value="3">Espalda</option></select></label>
+        <label>Capa<select id="newLayer"></select></label>
+      </div>
+      <p id="trackInfo" role="status"></p>
+      <div class="row"><button id="cancelTrack" type="button">Cancelar</button><button id="createTrack">Crear y guardar</button></div>
+    </form>
+  </dialog>
+  <details id="placements">
+    <summary>Colocar animaciones en una sala</summary>
+    <p class="hint">Elige una sala personalizada o <a href="/salas">crea una en Salas</a>. Añade la acción guardada del traje actual. Podrás arrastrar cada personaje desde la cruz de sus pies.</p>
+    <div class="sceneBar">
+      <label>Sala<select id="actorRoom"><option value="">Selecciona una sala</option></select></label>
+      <button id="addActor" disabled>Añadir a la sala</button>
+    </div>
+    <div id="composition" hidden>
+      <canvas id="scene" aria-label="Posiciones de los personajes"></canvas>
+      <div class="sceneBar">
+        <label>Personaje<select id="actorList"></select></label>
+        <label>X<input type="number" id="actorX" min="0" required></label>
+        <label>Y<input type="number" id="actorY" min="0" required></label>
+        <button id="replaceActor">Usar acción actual</button>
+        <button id="removeActor">Retirar</button>
+      </div>
+      <div class="row">
+        <button id="resetActors" disabled>Restablecer sala</button>
+        <button id="saveActors" disabled>Guardar sala</button>
+      </div>
+      <p id="sceneStatus" role="status"></p>
+      <p class="hint">Los personajes se dibujan en el orden de la lista, detrás del protagonista. Guarda la sala y recompila para probarla con F7.</p>
+    </div>
+  </details>
   <div class="studio">
     <section>
       <div class="viewport"><canvas id="stage" width="320" height="200" aria-label="Vista previa del personaje"></canvas><div id="selection" hidden></div></div>

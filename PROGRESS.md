@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.61.69 · Animaciones nuevas y personajes en salas personalizadas
+
+El editor crea acciones y capas a partir de los dibujos de cada traje. La composición de una sala admite hasta 32 personajes con posición y acción propias. El compilador incorpora los trajes utilizados en las salas del visor y F7 reproduce las pistas. Queda incorporar comportamiento e interacción a estos personajes. La cobertura de la lógica se mantiene en 976 de 1.152 bloques (84,7 %).
+
 ## 0.61.68 · Editor de animaciones
 
 El [editor de animaciones](http://127.0.0.1:8139/animaciones) abre los 120 trajes extraídos. Permite reproducir las capas de una acción, sustituir imágenes, duplicar, reordenar y quitar pasos, cambiar la repetición y arrastrar una imagen con el ratón o el dedo. Al guardar se modifica el JSON que usa el compilador y se crea una copia de la versión anterior.

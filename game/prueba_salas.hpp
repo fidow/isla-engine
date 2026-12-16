@@ -7,7 +7,7 @@ namespace lookout::workshop {
 struct Preview {
     Screen screen{palette,foreground,font};
     Actor hero{guybrush,{0,0},Front};
-    int index=-1;
+    int index=-1,ticks=0;
     const Hotspot* target=nullptr;
     bool active()const{return index>=0;}
     const Room& room()const{return *rooms.at(index).second;}
@@ -15,6 +15,7 @@ struct Preview {
     void open(int number=0){
         if(rooms.empty())return;
         index=(number+int(rooms.size()))%int(rooms.size());
+        ticks=0;
         const auto& r=room();
         const auto& entry=r.objects.front();
         hero.pos=nearest(r.map,entry.approach).point;
@@ -41,6 +42,7 @@ struct Preview {
         else hero.walk(room().map,target?target->approach:p);
     }
     void step(){
+        ++ticks;
         hero.step();
         if(target&&hero.path.empty()){
             hero.facing=Direction(target->facing);
@@ -56,9 +58,19 @@ struct Preview {
         int goal=std::clamp(hero.pos.x-160,0,std::max(0,room().background.width-320));
         screen.camera+=std::clamp(goal-screen.camera,-6,6);
     }
+    void drawActors(){
+        for(const auto& actor:actors.at(index)){
+            const auto& suit=*actor.costume;
+            int side=actor.action%4,pose=actor.action/4;
+            // Las poses 1 a 3 ya seleccionan base, marcha o reposo.
+            Actor sample{suit,actor.pos,Direction(side),{},ticks,pose};
+            sample.renderActions(screen,0,255,0,suit,0,nullptr,false,0,0,{},pose>3);
+        }
+    }
     void draw(){
         const auto& r=room();
         screen.palette=r.colors;screen.mask=r.mask;screen.background(r.background,0);
+        drawActors();
         auto area=nearest(r.map,hero.pos).area;
         if(area>=0){
             const auto& a=r.map.areas.at(area);

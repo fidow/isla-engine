@@ -145,6 +145,7 @@ def create_room(folder,request):
     data['background']=data.get('background',source)
     data['objects']=editable_objects(source,data)
     data['transitions']=[]
+    data['actors']=[]
     if not custom_id(source):
         from_point=[data['width']//2,data['height']*3//4]
         _,point=nearest(data['areas'],from_point)
@@ -167,6 +168,19 @@ def read_room(folder,name):
     if path.is_symlink():raise ValueError
     raw=path.read_bytes()
     return path,raw,hashlib.sha256(raw).hexdigest(),json.loads(raw)
+
+def save_actors(folder,assets,backups,request):
+    name=request['room']
+    if not custom_id(name) or not (folder/(name+'.json')).is_file():
+        raise PathError('Selecciona una sala personalizada.')
+    path,raw,revision,data=read_room(folder,name)
+    if data.get('background') not in room_ids:raise PathError('Plantilla de sala desconocida.')
+    if revision!=request['revision']:raise FileExistsError
+    actors=request.get('actors')
+    animaciones.validate_actors(assets,data,actors)
+    data['actors']=actors
+    revision=commit(folder,backups,path,'sala-'+name,raw,revision,data)
+    return dict(revision=revision,actors=actors)
 
 def save_room(folder,backups,request):
     name=request['room']
@@ -293,7 +307,7 @@ class Editor(BaseHTTPRequestHandler):
             return self.send(200,result)
         self.send(404,{})
     def do_POST(self):
-        if self.path not in ('/save','/save-animation','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
+        if self.path not in ('/save','/save-animation','/create-track','/save-actors','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length','0'))
@@ -301,13 +315,16 @@ class Editor(BaseHTTPRequestHandler):
             request=json.loads(self.rfile.read(n))
             if not isinstance(request,dict):raise ValueError
             with self.server.lock:
-                if self.path=='/save-animation':
+                if self.path in ('/save-animation','/create-track'):
                     name=request['id']
                     path,raw,revision,data=animaciones.read(self.server.assets,name)
                     if revision!=request['revision']:raise FileExistsError
-                    animaciones.edit(data,request)
+                    if self.path=='/create-track':animaciones.create_track(data,request)
+                    else:animaciones.edit(data,request)
                     revision=commit(path.parent,self.server.backups,path,'animacion-'+name,raw,revision,data)
                     return self.send(200,dict(revision=revision,data=data))
+                if self.path=='/save-actors':
+                    return self.send(200,save_actors(self.server.rooms,self.server.assets,self.server.backups,request))
                 if self.path=='/create-room':
                     return self.send(200,create_room(self.server.rooms,request))
                 if self.path in ('/save-graph','/check-graph'):

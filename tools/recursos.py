@@ -30,8 +30,8 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
         emit(','.join(map(str,data[i:i+128]))+',')
     emit('};')
     emit('inline constexpr Bitmap '+name+seq([im.width,im.height,name+'Data',name+'Colors' if lut else 'nullptr','&'+next_plane if next_plane else 'nullptr',local])+';')
-def costume(name,key):
-    info=read(f'assets/animations/{key}.json')
+def costume(name,key,info=None):
+    if info is None:info=read(f'assets/animations/{key}.json')
     bitmap(name+'Sheet',f'sprites/{key}.png',info['palette'])
     emit('inline const Costume '+name+'{'+name+'Sheet,')
     emit(seq(cell(c) for c in info['frames'])+',{')
@@ -43,6 +43,37 @@ def costume(name,key):
             emit(seq([layer,int(bool(track and track['loop'])),seq(flags.get(k,k) for k in keys)])+',')
         emit('}},')
     emit('}};')
+def workshop_actors(name,data,costumes):
+    actors=data.get('actors',[])
+    if not isinstance(actors,list) or len(actors)>32:
+        raise ValueError(f'{name}: se admiten hasta 32 personajes por sala')
+    result=[]
+    for i,actor in enumerate(actors,1):
+        error=f'{name}: personaje {i}'
+        if not isinstance(actor,dict) or set(actor)!={'costume','action','x','y'}:
+            raise ValueError(f'{error} inválido')
+        key,action=actor['costume'],actor['action']
+        if not isinstance(key,str) or len(key)!=4 or not key.isascii() or not key.isdigit():
+            raise ValueError(f'{error}: traje inválido')
+        if not (isinstance(action,str) and 1<=len(action)<=4 and action.isascii()
+                and action.isdigit() and action[0]!='0' and 4<=int(action)<=1023):
+            raise ValueError(f'{error}: acción inválida')
+        x,y=actor['x'],actor['y']
+        if type(x)!=int or type(y)!=int or not 0<=x<data['width'] or not 0<=y<data['height']:
+            raise ValueError(f'{error}: posición fuera de la sala')
+        if key not in costumes:
+            path=base/'assets/animations'/(key+'.json')
+            if not path.is_file() or not (base/'assets/sprites'/(key+'.png')).is_file():
+                raise ValueError(f'{error}: traje {key} desconocido')
+            info=json.loads(path.read_bytes())
+            count=len(info['frames'])
+            costumes[key]={a for a,layers in info['actions'].items()
+                           if any(type(f) is int and 0<=f<count for t in layers.values() if t for f in t['frames'])}
+            costume('costume'+key,key,info)
+        if action not in costumes[key]:
+            raise ValueError(f'{error}: el traje {key} no contiene la acción {action}')
+        result.append(seq(['&costume'+key,int(action),seq([x,y])]))
+    return seq(result)
 def room(key,blocked=()):
     info=read(f'game/rooms/{key}.json')
     art=info.get('background',key)
@@ -591,12 +622,15 @@ def export():
     emit('};')
     emit('namespace workshop {')
     entries=[]
+    actors=[]
+    costumes={}
     indices={}
     links={}
     for path in sorted((base/'game/rooms').glob('[1-9][0-9][0-9][0-9].json')):
         data=json.loads(path.read_bytes())
         if 'background' not in data:continue
         indices[path.stem]=len(entries)
+        actors.append(workshop_actors(path.name,data,costumes))
         objects={obj['id'] for obj in data['objects']}
         for link in data.get('transitions',[]):
             obj=link['object']
@@ -616,6 +650,8 @@ def export():
         emit(seq([seq(key),indices[destination]])+',')
     emit('};')
     emit('inline const std::vector<std::pair<std::u32string,const Room*>> rooms='+seq(entries)+';')
+    emit('struct Placement {const Costume* costume;int action;Point pos;};')
+    emit('inline const std::vector<std::vector<Placement>> actors='+seq(actors)+';')
     emit('}\n}')
 if __name__=='__main__':
     with Path(sys.argv[1]).open('w',encoding='utf8') as out:
