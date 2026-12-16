@@ -191,7 +191,7 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 
 ## Segundo robo y encuentro en el vestíbulo
 
-[El vestíbulo y los ruidos del despacho](despacho.md) documenta los cinco actores del primer plano, la selección de efectos y los nueve desplazamientos de cámara de LS 220 repartidos entre los dos robos. Queda conectar el efecto 34 de la ventana en LS 215.
+[El vestíbulo y los ruidos del despacho](despacho.md) documenta los cinco actores del primer plano, la selección de efectos y los nueve desplazamientos de cámara de LS 220 repartidos entre los dos robos. Al romperse la ventana en LS 215, el actor 12 aparece con la pose 13 en (515,20) y se reproduce el efecto 34.
 
 `python research/idolo.py --check --comparar` verifica la ruta de LS_0211 y LS_0215 de la sala 53. Compara los seis mandatos de game/cinematics/idolo.hpp y los textos asociados con la copia de referencia. Los archivos de investigación no se enlazan con el motor.
 
@@ -305,7 +305,7 @@ Los 68 efectos se reconstruyen byte a byte a partir de sus parámetros. Se desco
 
 ## Inventario de audio corregido en 0.27.0
 
-El [registro actual de efectos](sonidos.json) vincula 29 de los 70 efectos a 21 bloques de 10 salas. Para LS 208 del despacho incluye las nueve variantes, sus asignaciones y las paradas de LS 209.
+El [registro actual de efectos](sonidos.json) vincula 29 de los 70 efectos a 22 bloques de 10 salas. Para LS 208 del despacho incluye las nueve variantes, sus asignaciones y las paradas de LS 209. LS 215 reutiliza el efecto 34 en la ventana.
 
 El inventario anterior de 88 recursos procedía del volcado de salas. [El lector del índice](indice_audio.py) parte de 0N en 000.LFL, recorre FO en cada disco y usa el desplazamiento relativo al contenido de LF. Se han contrastado los 88 recursos anteriores byte a byte. El directorio contiene **109 entradas** con sala asignada. De las 90 SO, 20 contienen partituras AD y 70 efectos. Los dos efectos ausentes del primer volcado son 2 y 3 en la sala 10, usados por SC 25 y 26. Las otras 19 entradas son RO de la sala 94.
 

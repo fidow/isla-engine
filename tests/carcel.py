@@ -85,7 +85,10 @@ with sync_playwright() as pw:
             click(60,40)
             page.wait_for_timeout(210)
     else:
+        press('Escape',40)
+        snap('idol-window')
         press('Escape')
+        snap('idol-land')
         press('Escape')
     snap('idol-exit')
     press('3')

@@ -1628,7 +1628,11 @@ public:
         }
         if(plunge.active()){plunge.skip();return;}
         if(meeting.active()){meeting.skip(hero,screen);return;}
-        if(theft.active()){theft.finish(prison,estateState,hero,screen,effects);encounter.met=true;meeting.start();return;}
+        if(theft.active()){
+            if(theft.index<estate::Theft::windowIndex)theft.window(prison,estateState,screen,effects);
+            else {theft.land(hero,screen,effects);encounter.met=true;meeting.start();}
+            return;
+        }
         if(prison.active()){prison.skip();return;}
         if(office.active()){finishOffice();return;}
         if(estateState.active()){estateState.skip(food);return;}

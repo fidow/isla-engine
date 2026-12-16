@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.35 · Salida por la ventana
+
+Al terminar la búsqueda del ídolo, incluso si se pulsa Esc, se ve y se oye [la rotura de la ventana](research/despacho.md). El jugador puede omitir el resto de la caída con otro Esc. El protagonista conserva el ídolo, pierde la lima y pronuncia sus tres frases antes de que aparezca el sheriff.
+
+El índice registra 29 efectos en 22 bloques de diez salas. Continúan los 912 bloques parciales. La duración de cada pausa de animación es aproximada y el aterrizaje se ajusta al punto transitable más cercano, un píxel por debajo de la posición del guion.
+
 ## 0.61.34 · Cámara y sonidos de la mansión
 
 El vestíbulo mueve cinco elementos del primer plano con la cámara. Los dos robos comparten los [ruidos y las marcas animadas](research/despacho.md) durante nueve desplazamientos. Al buscar el jarrón, las marcas se ocultan y el sonido sigue. El botón rojo sacude la imagen. Saltar cualquiera de las dos secuencias corta los efectos.

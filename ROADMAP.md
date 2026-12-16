@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-En la mansión, los dos robos comparten los [efectos del despacho](research/despacho.md) y el movimiento de cámara. Falta comparar la duración de las intervenciones y las animaciones con la edición original y revisar las llamadas restantes de la sala 53.
+En la mansión, los dos robos comparten los [efectos del despacho](research/despacho.md) y el movimiento de cámara. El segundo robo conserva la salida por la ventana al saltar la búsqueda. Falta comparar la duración de las intervenciones y las animaciones con la edición original y revisar las llamadas restantes de la sala 53.
 
 El cuadro y el sol admiten [interacción a distancia](research/distancia.md). Se identificaron los once objetos con la clase 8 inicial y se recuperó la franja de suelo de la cortina. Los [pasos del laberinto](research/laberinto.md#pasos-entre-mitades) responden al cursor. Se contrastaron el reloj, los cables y el reenvío de órdenes de la fachada. Falta comparar la orientación y los tiempos de las animaciones en el poste, los cambios dinámicos de clase y las demás combinaciones de Usar en SC 2.
 

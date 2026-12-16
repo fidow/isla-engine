@@ -65,4 +65,21 @@ En LS 220, la espera inicial de 60 unidades precede a la activación de LS 207 y
 
 En el [segundo robo](../game/cinematics/idolo.hpp), LS 211 inicia el ruido antes del primer desplazamiento (0018). Lo reactiva durante 60 unidades antes del cerrojo (0120–0127) y durante 120 al cerrar la puerta 633 (0184–018B). Al saltar la secuencia, 019F–01A3 interrumpe el movimiento y llama a LS 209. El motor detiene todos los efectos del despacho tanto al terminar como al saltar.
 
-La cobertura es parcial. El motor usa su propio generador y omite el sorteo sin efecto de 0067. Queda comparar la cadencia con la edición original y conectar la aparición del actor 12 en (515,20) y el efecto 34 de LS 215 (002D–0039) al romperse la ventana.
+La cobertura es parcial. El motor usa su propio generador y omite el sorteo sin efecto de 0067. Queda comparar la cadencia con la edición original.
+
+## Rotura de la ventana
+
+En LS 211, la ruta normal y la que omite el robo confluyen en 01DB. Tras cerrar el bloque que admite el salto se inicia LS 215 en 01DD. LS 211 espera a que termine antes de pasar a LS 212 en 01EB.
+
+| Tramo de LS 215 | Acción |
+| --- | --- |
+| 0000–002A | Coloca al actor 8 con traje 88 en (547,28), dibuja la ventana 887, le asigna la clase 24 e inicia la animación 6 del actor. |
+| 002D–0041 | Coloca al actor 12 en (515,20) con la pose 13, reproduce el [efecto 34](../assets/sounds/0034.json) en 0039 y retira al actor tras seis pausas de un fotograma. |
+| 0044–0060 | Tras otras quince pausas y una espera de 45 unidades, cambia al actor 8 a la animación 7 y lo retira seis fotogramas después. |
+| 0063–00A7 | Devuelve al protagonista al vestíbulo en (460,120) y muestra su reacción en tres páginas. |
+
+El efecto 34 se activa directamente, sin pasar por el sorteo de LS 208. La pose 13 usa una posición fija, a diferencia de las apariciones de LS 219. [El control del segundo robo](idolo.py) comprueba el orden de las instrucciones y las seis pausas entre el sonido y la retirada del actor 12.
+
+En [Theft](../game/cinematics/idolo.hpp), la salida normal y el primer Esc durante la búsqueda llevan a `window`. Se detienen los ruidos anteriores, se activa la pose 13 durante seis pasos y se reproduce el efecto 34. La animación de la ventana ocupa 50 pasos de motor, 44 en la pose 6 del actor 8 y seis en la pose 7. El segundo Esc permite omitir el resto de esta animación. Es una opción del motor, ya que el bloque de salto original termina antes de LS 215.
+
+[Coast](../game/rooms/costa.hpp) conserva la ventana rota al regresar al vestíbulo. El protagonista aterriza en (460,121), el punto transitable más cercano al indicado por el guion. [El encuentro](../game/cinematics/gobernadora.hpp) presenta primero las tres páginas del protagonista y muestra al sheriff cuando empieza su intervención.

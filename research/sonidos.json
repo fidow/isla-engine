@@ -313,6 +313,16 @@
     "paradas_locales": []
   },
   {
+    "sala": 53,
+    "bloque": "LS_0215",
+    "accion": "Rotura de la ventana al escapar con el ídolo",
+    "recurso": "assets/sounds/0034.json",
+    "inicios": [
+      "0039"
+    ],
+    "paradas_locales": []
+  },
+  {
     "sala": 37,
     "bloque": "LS_0201",
     "accion": "Mecanismo de la jaula",

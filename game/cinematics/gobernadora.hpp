@@ -49,13 +49,14 @@ struct Meeting {
     void say(Speaker who,const char* key){script.push_back({who,key});}
     void start(){
         phase=Pursuit;
-        visibleSheriff=true;
+        visibleSheriff=false;
         for(auto& text:jail::lines.at("escape"))pages.say(Voice::Player,text);
         script={{Sheriff,"caught"},{Hero,"uh"},{Sheriff,"idol"},{Hero,"explain"},
                 {Sheriff,"meToo"},{Sheriff,"poison"},{Hero,"sleeping"},{Sheriff,"house"},
                 {Hero,"ajar"},{Sheriff,"art"},{Hero,"wrong"},{Sheriff,"really"},{Sheriff,"listen"}};
     }
     void question(Actor& hero,Screen& screen){
+        visibleSheriff=true;
         hero.path.clear();hero.pos={325,131};hero.facing=Right;
         sheriff.path.clear();sheriff.pos={375,131};sheriff.facing=Left;
         screen.camera=cameraGoal=200;
@@ -112,6 +113,7 @@ struct Meeting {
         speaker=line.who;
         std::string_view key=line.key;
         if(phase==Pursuit){
+            if(key=="caught")visibleSheriff=true;
             hero.facing=Right;
             if(key=="idol"){sheriff.path={{510,82}};hero.path={{400,125}};}
             if(key=="meToo")sheriff.path={{487,106}};

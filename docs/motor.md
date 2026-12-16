@@ -412,7 +412,7 @@ Cierra el aviso con Esc. Pulsa O y selecciona la puerta para abrirla. Vuelve a p
 
 La secuencia de `game/cinematics/despacho.hpp` usa las intervenciones de `game/dialogues/despacho.json`. La habitación cambia de mapa al caer el cuadro. El jarrón puede permanecer sobre la mesa, en el inventario o desaparecer durante la acción. Saltar antes de que el personaje regrese a la mesa conserva su ubicación anterior. La página **Objetos >** permite seleccionar el repelente para entregarlo. Usa **Mirar** para leer su etiqueta.
 
-Los dos robos comparten los [efectos del despacho](../research/despacho.md) en `game/cinematics/ruidos.hpp`. A 60 pasos por segundo, cada desplazamiento espera un segundo, mueve la cámara hasta tres píxeles por paso, mantiene los efectos un segundo más y deja otra pausa antes de la orden siguiente. Las marcas visuales y los sonidos se controlan por separado. Saltar la escena cancela ambos.
+Los dos robos comparten los [efectos del despacho](../research/despacho.md) en `game/cinematics/ruidos.hpp`. A 60 pasos por segundo, cada desplazamiento espera un segundo, mueve la cámara hasta tres píxeles por paso, mantiene los efectos un segundo más y deja otra pausa antes de la orden siguiente. Las marcas visuales y los sonidos se controlan por separado. Saltar la búsqueda cancela ambos. En el segundo robo, la ventana se rompe a continuación con su propio sonido.
 
 ### La cárcel, la lima y el ídolo
 
@@ -420,7 +420,7 @@ Los dos robos comparten los [efectos del despacho](../research/despacho.md) en `
 2. En la tienda, habla con el tendero y pide un caramelo de menta. Cuesta un doblón. La opción desaparece después de comprar el paquete.
 3. Vuelve a la cárcel y pulsa **Objetos >**. Selecciona los caramelos en la última fila y pulsa en el prisionero. Puedes preguntarle su nombre, por la comida o por la lima. Esc avanza el diálogo y, cuando se muestran las opciones, termina la conversación.
 4. Selecciona el repelente de ardillas del despacho y pulsa en el preso. Si lo intentas antes de darle la menta, conservas el repelente. Tras el intercambio, el pastel aparece en la misma fila. Usa **Abrir** sobre él para encontrar la lima.
-5. Regresa al vestíbulo y pulsa en el agujero que dejó el cuadro. Durante el robo se consumen el manual, los labios de cera y la lima. La segunda secuencia dura unos 46 segundos antes del encuentro. El ídolo se puede examinar desde **Objetos >**. La secuencia continúa con el encuentro de la gobernadora. La salida hacia el muelle y el reconocimiento de la prueba siguen pendientes.
+5. Regresa al vestíbulo y pulsa en el agujero que dejó el cuadro. Durante el robo se consumen el manual, los labios de cera y la lima. La segunda secuencia dura unos 46 segundos antes del encuentro. Pulsa Esc para pasar directamente a la rotura de la ventana. Otro Esc salta el aterrizaje. El sheriff aparece después de las tres frases del protagonista. El ídolo se puede examinar desde **Objetos >**. La secuencia continúa con el encuentro de la gobernadora. La salida hacia el muelle y el reconocimiento de la prueba siguen pendientes.
 
 El código está en `game/rooms/carcel.hpp`, `game/rooms/tienda.hpp`, `game/cinematics/idolo.hpp` y la integración de `game/rooms/costa.hpp`. Los textos correspondientes se encuentran en `game/dialogues/carcel.json` y `game/dialogues/tienda.json`.
 

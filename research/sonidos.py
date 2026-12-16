@@ -19,6 +19,7 @@ events={
     (53,'LS_0203'):{34:'Impacto durante el primer robo del despacho'},
     (53,'LS_0208'):{11:'Preludio del efecto 34 en la variante 6 del despacho'},
     (53,'LS_0210'):{34:'Sacudida al pulsar el botón rojo'},
+    (53,'LS_0215'):{34:'Rotura de la ventana al escapar con el ídolo'},
     (37,'LS_0201'):{4:'Mecanismo de la jaula',7:'Palanca',6:'Puerta de la jaula'},
     (58,'LS_0205'):{35:'Movimiento del cartel',36:'Giro del cartel'},
     (58,'LS_0203'):{37:'Fin del giro'},

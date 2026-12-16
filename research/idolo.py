@@ -20,7 +20,11 @@ check(theft,'startScript(213,[])','beginOverride()','setOwnerOf(890,14)','setOwn
       'pickupObject(884)','setOwnerOf(893,14)','setState(633,0)','pickupObject(884)',
       'setOwnerOf(890,14)','setOwnerOf(891,14)','setOwnerOf(893,14)','setState(633,0)',
       'startScript(215,[])','startScript(212,[])')
-check(landing,'Costume(88)','drawObject(887,255,255)','putActor(VAR_EGO,460,120)')
+check(landing,'Costume(88)','putActor(8,547,28)','drawObject(887,255,255)','animateCostume(8,6)',
+      'putActorInRoom(12,53)','putActor(12,515,20)','animateCostume(12,13)','startSound(34)',
+      'putActorInRoom(12,0)','delay(45)','animateCostume(8,7)','putActorInRoom(8,0)',
+      'putActor(VAR_EGO,460,120)')
+assert landing.split('startSound(34);',1)[1].split('putActorInRoom(12,0);',1)[0].count('breakHere();')==6
 check(trial,'Costume(23)','Costume(77)','putActor(VAR_EGO,325,131)','putActor(9,375,131)',
       'Bit[419] = 1','putActor(10,540,28)','walkActorTo(10,400,131)','startScript(116,[])')
 check(portrait,'loadRoom(23)','setState(943,0)','putActorInRoom(VAR_EGO,53)','putActor(VAR_EGO,365,131)')
@@ -44,6 +48,8 @@ else:
 if '--comparar' in sys.argv:
     story=json.loads((root/'game/dialogues/carcel.json').read_text('utf8'))
     code=(root/'game/cinematics/idolo.hpp').read_text('utf8')
+    check(code,'void window(','fx.pose=13','fx.pos={515,20}','effects.play(sounds::effect0034)',
+          'void land(','{460,120}','if(tick==5)fx.hide()')
     verbs={3:'Dar',8:'Usar',11:'Coger',60:'Tirar'}
     links={129:'en',130:'con',131:'en',132:'a'}
     names={i:texts[f'053:ON#{i:04}'][0][0].rstrip('@') for i in (890,891,941,942,884)}

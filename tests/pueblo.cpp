@@ -1519,23 +1519,37 @@ int main(){
     for(int i=0;i<500&&!reprise->theft.fx.noisy;++i)reprise->step();
     CHECK(reprise->theft.active()&&reprise->theft.fx.noisy);
     reprise->skip();
+    CHECK(reprise->theft.active()&&reprise->theft.fx.pose==13&&reprise->effects.playing(sounds::effect0034));
+    CHECK(reprise->prison.idol&&!reprise->prison.file&&!reprise->estateState.open&&saveGame(*reprise).empty());
+    reprise->skip();
+    CHECK(!reprise->meeting.visibleSheriff);
     CHECK(!reprise->theft.active()&&reprise->meeting.active()&&reprise->prison.idol&&!reprise->prison.file&&!reprise->theft.fx.noisy);
     for(auto noise:estate::OfficeEffects::noises)CHECK(!reprise->effects.playing(*noise.effect));
     walk(284,63,false,130);
     CHECK(game.theft.active()&&saveGame(game).empty());
     bool theftSound=false,theftPan=false;
+    int windowFrames=0;
     for(int i=0;i<2000&&game.theft.active();++i){
         int camera=game.screen.camera;
         game.step();
         if(i%5==0)game.draw();
+        if(game.theft.index==estate::Theft::windowIndex&&game.theft.fx.pose){
+            CHECK(game.theft.fx.pose==13&&game.theft.fx.pos.x==515&&game.theft.fx.pos.y==20);
+            CHECK(game.screen.camera==320&&game.prison.idol&&!game.prison.file);
+            if(!windowFrames)CHECK(game.effects.playing(sounds::effect0034));
+            ++windowFrames;
+        }
         if(game.theft.fx.noisy&&game.theft.fx.sound)theftSound=true;
         if(game.screen.camera!=camera&&game.theft.fx.running)theftPan=true;
     }
+    CHECK(windowFrames==6);
     CHECK(theftSound&&theftPan&&!game.theft.fx.running&&!game.theft.fx.noisy);
     CHECK(game.prison.idol&&!game.prison.file&&!game.theft.active()&&!game.estateState.open);
-    CHECK(game.meeting.active()&&saveGame(game).empty());
+    CHECK(game.meeting.active()&&!game.meeting.visibleSheriff&&saveGame(game).empty());
+    for(int i=0;i<1000&&!game.meeting.visibleSheriff;++i)game.step();
+    CHECK(game.meeting.visibleSheriff&&game.meeting.speaker==governor::Meeting::Sheriff);
     game.skip();
-    CHECK(game.meeting.options().size()==5);
+    CHECK(game.meeting.options().size()==5&&game.meeting.visibleSheriff);
     for(int i=0;i<5;++i){
         governor::Meeting branch;
         Actor player=game.hero;

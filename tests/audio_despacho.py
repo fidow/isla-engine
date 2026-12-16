@@ -83,6 +83,12 @@ with sync_playwright() as pw:
     page.wait_for_timeout(3200)
     peak=page.wait_for_function('()=>{const p=window.peak();return p>.0001?p:0}',polling=12,timeout=14000)
     print('Pico durante el segundo robo',peak.json_value(),flush=True)
+    # LS 211 corta los ruidos y arranca LS 215 incluso al saltar.
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(100)
+    impact=page.evaluate('window.measure(160)')
+    assert impact>.0001,impact
+    print('Pico de la ventana',impact,flush=True)
     page.keyboard.press('Escape')
     page.wait_for_timeout(200)
     silence()
