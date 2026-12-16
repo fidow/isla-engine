@@ -10,6 +10,38 @@ struct Town {
     Actor rodent{street::rat,{72,135},Left};
     bool shipSeen=false,shopOpen=false,checkedClock=false;
     int clockVisits=0;
+    // LS 201. Reloj independiente para no cambiar las rutas de los peatones.
+    unsigned callSeed=350201;
+    int callDelay=0,callCamera=-1,callTicks=0;
+    void resetCall(){
+        callSeed=callSeed*1664525u+1013904223u;
+        callDelay=(801+int((callSeed>>16)%201))/2;
+        callCamera=-1;
+        callTicks=0;
+        citizen.pose=0;
+    }
+    void citizenCall(int camera,bool talking,bool message){
+        if(talking){
+            if(callTicks||callCamera>=0||--callDelay<=0)resetCall();
+            return;
+        }
+        if(callTicks){
+            if(!--callTicks)resetCall();
+            return;
+        }
+        if(callCamera>=0){
+            if(camera!=callCamera){resetCall();return;}
+            if(message)return;
+            callTicks=10;
+            citizen.pose=9;
+            return;
+        }
+        if(!callDelay){resetCall();return;}
+        if(!--callDelay){
+            if(camera>20)callCamera=camera;
+            else resetCall();
+        }
+    }
     unsigned seed=7919;
     int random(int n){
         seed=unsigned((uint64_t(seed)*48271)%2147483647);

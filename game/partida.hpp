@@ -75,6 +75,7 @@ inline std::string saveGame(const Coast& game){
     if(game.cookTalk.memory&&!game.onIsland())out<<" KITCHEN "<<game.cookTalk.memory;
     if(!game.onIsland()&&food.gullSeen&&!food.jumps&&food.place[Kitchen::Fish]==Kitchen::Counter)out<<" GULL";
     if(!game.onIsland()&&food.spicy)out<<" SPICE";
+    if(!game.onIsland()&&yard.topping)out<<" TOPPING "<<yard.topping;
     if((game.location==Location::Street||game.location==Location::HighStreet)&&game.town.traffic.started()){
         out<<" TRAFFIC";
         game.town.traffic.write(out);
@@ -366,11 +367,28 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         in>>std::ws;
     }
     const bool upperStreet=room==int(Location::HighStreet);
-    if((room==int(Location::Street)||upperStreet)&&!in.eof()&&in.peek()=='T'){
+    if(!onIsland&&!in.eof()&&in.peek()=='T'){
         std::string flag;
-        bool occupied=upperStreet&&!game->encounter.met&&meeting.excuse<0;
-        if(!(in>>flag)||flag!="TRAFFIC"||game->barTalk.memory.allTrials()
-           ||!game->town.traffic.read(in,upperStreet,occupied))return {};
+        if(!(in>>flag))return {};
+        if(flag=="TOPPING"){
+            if(!(in>>yard.topping)||yard.topping<1||yard.topping>3)return {};
+            if((yard.topping&estate::Estate::meatLabel)&&(!yard.seasoned||!kitchen.cooked[Kitchen::Meat]))return {};
+            if((yard.topping&estate::Estate::fishLabel)&&kitchen.place[Kitchen::Fish]==Kitchen::Counter)return {};
+            flag.clear();
+            in>>std::ws;
+            if(!in.eof()&&in.peek()=='T'&&!(in>>flag))return {};
+        }
+        if(!flag.empty()){
+            bool occupied=upperStreet&&!game->encounter.met&&meeting.excuse<0;
+            if(flag!="TRAFFIC"||(!upperStreet&&room!=int(Location::Street))
+               ||game->barTalk.memory.allTrials()||!game->town.traffic.read(in,upperStreet,occupied))return {};
+        }
+    }
+    // Hasta 0.61.31 el mismo indicador representaba el nombre y la clase.
+    if(!onIsland&&yard.fishSeasoned&&(!kitchen.spicy||!kitchen.cooked[Kitchen::Fish])){
+        if(kitchen.place[Kitchen::Fish]==Kitchen::Counter)return {};
+        yard.fishSeasoned=false;
+        yard.topping|=estate::Estate::fishLabel;
     }
     if(room==int(Location::EarlyChurch)&&!game->churchOpen)return {};
     if(meeting.excuse>=0)game->encounter.met=true;

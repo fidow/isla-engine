@@ -10,6 +10,22 @@ En la sala 35, EN (00E9–00FF) comprueba que falten pruebas por superar y que l
 
 SC 47 (0000–004D) se detiene si ya hay tres pruebas superadas. Recorre los actores del 4 al 8 en orden circular. Antes de comprobar cada actor espera `(10 + aleatorio(0…6)) × 60` unidades del guion. Si el actor está libre, llama a SC 46 y después al guion indicado por la variable 192, que en esta calle es LS 208. Si está ocupado, pasa al siguiente turno. EX (001D–0026) detiene SC 47 y llama a SC 48 antes de completar las pruebas. SC 48 retira los cinco actores de la sala.
 
+## El ciudadano de la calle baja
+
+El vendedor del mapa es el actor 3 y tiene un ciclo propio. En la sala 35, EN (0053–0058) inicia LS 200 si el bit 453 está apagado. LS 200 le asigna el traje 14 y el nombre «Ciudadano de Mêlée», lo coloca en (323,117) e inicia LS 201 en 0041.
+
+LS 201 espera entre 800 y 1000 unidades, elegidas mediante `800 + getRandomNr(200)`. En 000C–0022 descarta el intento si está activo el diálogo del mapa (LS 218), la coordenada horizontal de la cámara es menor o igual que 180 o la cámara cambia de posición entre dos fotogramas. Cada descarte vuelve a sortear la espera.
+
+En 0029 activa la animación 9 y espera a que termine el mensaje en curso. En 002E–0039 muestra «¡Braaak!» con el color 10 en (472 − X de cámara, 70). El texto usa el canal 255 en vez del color de diálogo 12 del ciudadano. Tras diez pausas de un fotograma vuelve al sorteo.
+
+[Town](../game/rooms/pueblo.hpp) usa un generador independiente y esperas de 400 a 500 pasos. La cámara del motor mide el borde izquierdo de una vista de 320 píxeles. Al descontar 160 del centro, la condición pasa a ser `camera > 20` y [Coast](../game/rooms/costa.hpp) sitúa el texto en (312 − cámara, 70). El motor espera a que termine el mensaje antes de activar la pose 9 y mantiene la pose y el texto durante diez pasos. El guion separa el inicio de la pose de la espera del mensaje, por lo que la sincronización es parcial.
+
+## Los caniches vistos desde la calle alta
+
+En la sala 34, OC 968 contiene una sola acción, «Ir a» (verbo 10 en SC 22 de la sala 10, 0052). En 0030 reenvía esa acción al objeto 440 de la mansión. OC 440 en 0031 traslada al protagonista a la sala 36 por el objeto 474. El encuentro con los caniches y la entrega de [carne condimentada](estofado.md) pertenecen al objeto 475 del jardín.
+
+EN de la sala 36 asigna la clase 24 al objeto 968 en 000D antes de consultar en 0014 el bit 15 que señala si duermen los caniches. [Coast](../game/rooms/costa.hpp) comparte el destino de 968 y 440. La equivalencia de la selección del objeto cuando los caniches ya duermen queda pendiente de contrastar.
+
 ## Trayectos de la calle baja
 
 LS 208 elige un origen entre 453 y 458 y un destino entre 452 y 458. Repite el sorteo del destino si ambos coinciden y después incrementa en uno los números mayores que 456 (0000–0034). Así evita el reloj 457 y permite que la puerta 452 sea solo un destino. Las puertas 453–456 sirven en ambos sentidos, al igual que los dos pasos 458 y 459.

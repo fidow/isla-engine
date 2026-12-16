@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.32 · Nombres de los alimentos y aviso de la calle baja
+
+El nombre de cada ración depende de la última acción realizada. Al [condimentar el pescado](research/estofado.md) directamente cambia el nombre. Al sacarlo de una olla picante recibe la clase que indica el guion. El guardado distingue los dos casos. Empujar o tirar de la olla muestra el aviso de que está hirviendo.
+
+El [ciudadano de la calle baja](research/transeuntes.md) emite un aviso breve cuando la cámara se detiene cerca de él. En la calle alta, pulsar en los caniches también lleva al jardín. El índice alcanza 899 de 1152 bloques con lógica parcialmente implementados. Quedan 253 con lógica por revisar.
+
 ## 0.61.31 · La llegada de la gaviota y el cocido picante
 
 La [gaviota](research/gaviota.md) entra al cruzar la cocina por primera vez. Las visitas posteriores la encuentran posada si el pescado sigue allí. El tablón queda enganchado al recogerlo. El [pétalo en la olla](research/estofado.md) permite condimentar varias raciones consecutivas. Las marcas opcionales `GULL` y `SPICE` conservan la visita y la receta.

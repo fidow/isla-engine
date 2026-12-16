@@ -203,64 +203,121 @@ void dockPoster(){
     CHECK(scene->plunge.hasLetter);
     inspect("posterRescue",false);
 }
-void seasonStew(){
-    for(int first:{Kitchen::Meat,Kitchen::Fish}){
-        int second=first==Kitchen::Meat?Kitchen::Fish:Kitchen::Meat;
-        auto scene=debug::create(debug::destinations[debug::DockStart]);
-        CHECK(scene);
-        scene->location=Location::Kitchen;
-        scene->hero.pos={51,129};
-        scene->forest.petal=true;
-        scene->food.place[Kitchen::Meat]=scene->food.place[Kitchen::Fish]=Kitchen::Bag;
-        scene->food.outside=true;
-        scene->draw();
-        auto pot=[&]{
-            scene->click({169,94});
-            for(int tick=0;tick<120&&scene->pending;++tick)scene->step();
-            CHECK(!scene->pending);
-        };
-        auto add=[&](int item){
-            scene->click({166,165+9*item});
-            CHECK(scene->food.selected==item);
+enum class Seasoning { Pot,Raw,Cooked };
+void testSeasoning(int first,Seasoning method,bool spicy){
+    int second=first==Kitchen::Meat?Kitchen::Fish:Kitchen::Meat;
+    auto scene=debug::create(debug::destinations[debug::DockStart]);
+    CHECK(scene);
+    scene->location=Location::Kitchen;
+    scene->hero.pos={51,129};
+    scene->forest.petal=true;
+    scene->food.place[Kitchen::Meat]=scene->food.place[Kitchen::Fish]=Kitchen::Bag;
+    scene->food.outside=true;
+    if(method==Seasoning::Raw&&!spicy){
+        auto old=saveGame(*scene);
+        CHECK(!old.empty()&&!loadGame(old+" TOPPING 4")&&!loadGame(old+" TOPPING 1"));
+        scene->estateState.fishSeasoned=true;
+        auto migrated=loadGame(saveGame(*scene));
+        CHECK(migrated&&!migrated->estateState.fishSeasoned);
+        CHECK(migrated->estateState.title(migrated->food,Kitchen::Fish)==estate::lines.at("seasonedFish").front());
+        CHECK(saveGame(*migrated).find(" TOPPING 2")!=std::string::npos);
+        scene->estateState.fishSeasoned=false;
+    }
+    scene->draw();
+    auto pot=[&]{
+        scene->click({169,94});
+        for(int tick=0;tick<120&&scene->pending;++tick)scene->step();
+        CHECK(!scene->pending);
+    };
+    auto add=[&](int item){
+        scene->click({166,165+9*item});
+        CHECK(scene->food.selected==item);
+        pot();
+    };
+    auto take=[&](int item){
+        CHECK(scene->food.contents()==item);
+        scene->key('p');
+        pot();
+        CHECK(scene->food.contents()<0&&scene->food.place[item]==Kitchen::Bag);
+        CHECK(scene->food.cooked[item]);
+        CHECK(scene->estateState.title(scene->food,item)==scene->food.title(item));
+        scene->skip();
+    };
+    auto reload=[&](int topping=0){
+        auto saved=saveGame(*scene);
+        CHECK(!saved.empty()&&(saved.find(" SPICE")!=std::string::npos)==spicy);
+        if(topping)CHECK(saved.find(" TOPPING "+std::to_string(topping))!=std::string::npos);
+        else CHECK(saved.find(" TOPPING")==std::string::npos);
+        scene=loadGame(saved);
+        CHECK(scene&&scene->location==Location::Kitchen&&scene->food.spicy==spicy&&!scene->forest.petal);
+        CHECK(saveGame(*scene)==saved);
+    };
+    CHECK(!scene->food.spicy);
+    if(method==Seasoning::Pot){
+        for(char action:{'s','y'}){
+            scene->key(action);
             pot();
-        };
-        auto take=[&](int item){
-            CHECK(scene->food.contents()==item);
-            scene->key('p');
-            pot();
-            CHECK(scene->food.contents()<0&&scene->food.place[item]==Kitchen::Bag);
-            CHECK(scene->food.cooked[item]);
+            CHECK(!scene->talk.pages.empty()&&scene->talk.pages.current().text==U"Está hirviendo.");
             scene->skip();
-        };
-        auto reload=[&]{
-            auto saved=saveGame(*scene);
-            CHECK(saved.find(" SPICE")!=std::string::npos);
-            scene=loadGame(saved);
-            CHECK(scene&&scene->location==Location::Kitchen&&scene->food.spicy&&!scene->forest.petal);
-            CHECK(saveGame(*scene)==saved);
-        };
-        CHECK(!scene->food.spicy);
+        }
+    }
+    if(method==Seasoning::Cooked){
+        add(first);
+        take(first);
+        CHECK(!scene->estateState.seasoned&&!scene->estateState.fishSeasoned);
+    }
+    if(spicy){
         scene->click({267,165});
         pot();
         CHECK(scene->food.spicy&&!scene->forest.petal);
         scene->skip();
         reload();
+    }
+    if(method!=Seasoning::Pot){
+        if(spicy)scene->forest.petal=true;
+        scene->click({267,165});
+        scene->click({166,165+9*first});
+        auto checkTopping=[&]{
+            CHECK(!scene->forest.petal&&scene->food.cooked[first]==(method==Seasoning::Cooked));
+            CHECK(scene->estateState.seasoned==(first==Kitchen::Meat)&&!scene->estateState.fishSeasoned);
+            auto key=first==Kitchen::Meat?"seasoned":"seasonedFish";
+            CHECK(scene->estateState.title(scene->food,first)==estate::lines.at(key).front());
+        };
+        checkTopping();
+        reload(first==Kitchen::Fish?2:1);
+        checkTopping();
         add(first);
-        CHECK(scene->food.contents()==first);
-        add(second);
-        CHECK(!scene->talk.pages.empty());
-        CHECK(scene->talk.pages.current().text==U"No creo que necesite carne Y pescado.");
-        CHECK(scene->food.contents()==first&&scene->food.place[second]==Kitchen::Bag);
-        CHECK(!scene->estateState.seasoned&&!scene->estateState.fishSeasoned);
-        scene->skip();
         take(first);
+        reload();
+        CHECK(scene->estateState.title(scene->food,first)==scene->food.title(first));
         CHECK(scene->estateState.seasoned==(first==Kitchen::Meat));
-        CHECK(scene->estateState.fishSeasoned==(first==Kitchen::Fish));
-        reload();
-        add(second);
-        take(second);
-        reload();
-        CHECK(scene->estateState.seasoned&&scene->estateState.fishSeasoned);
+        CHECK(scene->estateState.fishSeasoned==(spicy&&first==Kitchen::Fish));
+        return;
+    }
+    add(first);
+    CHECK(scene->food.contents()==first);
+    add(second);
+    CHECK(!scene->talk.pages.empty());
+    CHECK(scene->talk.pages.current().text==U"No creo que necesite carne Y pescado.");
+    CHECK(scene->food.contents()==first&&scene->food.place[second]==Kitchen::Bag);
+    CHECK(!scene->estateState.seasoned&&!scene->estateState.fishSeasoned);
+    scene->skip();
+    take(first);
+    CHECK(scene->estateState.seasoned==(first==Kitchen::Meat));
+    CHECK(scene->estateState.fishSeasoned==(first==Kitchen::Fish));
+    reload();
+    add(second);
+    take(second);
+    reload();
+    CHECK(scene->estateState.seasoned&&scene->estateState.fishSeasoned);
+}
+void seasonStew(){
+    for(int first:{Kitchen::Meat,Kitchen::Fish}){
+        testSeasoning(first,Seasoning::Pot,true);
+        for(bool spicy:{false,true}){
+            if(first==Kitchen::Fish)testSeasoning(first,Seasoning::Raw,spicy);
+            testSeasoning(first,Seasoning::Cooked,spicy);
+        }
     }
 }
 int main(){

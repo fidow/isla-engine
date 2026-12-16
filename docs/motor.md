@@ -274,6 +274,8 @@ Después de las tres pruebas, vuelve a la calle alta e intenta atravesar el arco
 
 ### Transeúntes de las dos calles
 
+En la calle baja camina hacia la derecha y espera con la cámara quieta cerca del vendedor de mapas. Cada 13 a 17 segundos puede aparecer «¡Braaak!» sobre él si está libre. Al hablar con él, las respuestas de la conversación tienen prioridad.
+
 Pulsa **F8** y **4** en la primera pestaña. Deja quieta la cámara unos segundos. En la primera visita el peatón baja las escaleras del fondo, cruza la calle y se aleja hacia el arco del muelle. Puedes seguir caminando mientras pasa. El siguiente recorrido se programa entre 10 y 16 segundos después. Al salir de la calle o completar las tres pruebas se retiran los peatones.
 
 El [recorrido](../game/rooms/transeuntes.hpp) elige seis posibles entradas y siete destinos, sin repetir la entrada como destino. La puerta de la tienda se puede usar como salida. Las aperturas temporales se dibujan independientemente del estado que haya dejado el jugador. [El vestuario](../game/rooms/vestuario.hpp) usa cinco variantes de `assets/animations/0018.json` y la hoja `assets/sprites/0018.png`. Cada actor conserva sus propios colores.
@@ -306,7 +308,9 @@ En la mitad derecha del bar, espera a que el cocinero salga y cruce la cortina. 
 
 Tras recoger el pescado, vuelve a pisar el extremo del tablón. Guybrush comentará que está enganchado.
 
-Para preparar [cocido picante](../research/estofado.md), selecciona el pétalo del bosque y pulsa en la olla. Puedes añadirlo antes o después de poner un ingrediente. Usa **Coger** para sacar la ración y cerrar el diálogo antes de añadir la siguiente. La olla conserva el condimento al guardar y cargar. La carne y el pescado se cuecen por separado.
+Para preparar [cocido picante](../research/estofado.md), selecciona el pétalo del bosque y pulsa en la olla. Puedes añadirlo antes o después de poner un ingrediente. Usa **Coger** para sacar la ración y cerrar el diálogo antes de añadir la siguiente. La olla conserva el condimento al guardar y cargar. La carne y el pescado se cuecen por separado. Pulsa **Empujar** o **Tirar** sobre la olla para comprobar si hierve.
+
+Si aplicas el pétalo al pescado, aparecerá «pescado condimentado» hasta que lo extraigas de la olla. La cocción cambia el nombre a «estofado de pescado». Aplicar el pétalo después de cocinar invierte el orden de los nombres. El campo opcional `TOPPING` conserva el último cambio de nombre y `SPICE` recuerda si condimentaste la olla.
 
 En la cocina se oye un burbujeo intermitente incluso cuando el indicador web muestra «Sin música en esta escena». El botón de silencio afecta tanto a la música como a los efectos. El burbujeo se corta durante el vertido del barril y vuelve al terminar.
 

@@ -241,7 +241,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 35,EN,parcial,game/rooms/pueblo.hpp,"Actores, arco, pasadizos y luces",src/salas/DISK_0002/LE/LF_0035/RO/EN.sc,d593840b3c16d5f7ccf0afcf32be8e1c36885eb3d42129b26c3f4bf19787925d
 35,EX,parcial,game/rooms/costa.hpp,Reloj y memoria entre visitas,src/salas/DISK_0002/LE/LF_0035/RO/EX.sc,d7dea9ad289dfee039d956e82e50298ba32bf21894260ede56ed346d82afdeba
 35,LS_0200,parcial,game/rooms/pueblo.hpp,"Actores, arco, pasadizos y luces",src/salas/DISK_0002/LE/LF_0035/RO/LS_0200.sc,2e80b1215c02575e5a414a6677a3ea154ef1689879dcf802d0003cce079dc73e
-35,LS_0201,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/LS_0201.sc,3bd220043cd2401b1d12a2d77e61be18e52897df010b697722942e4061b188b5
+35,LS_0201,parcial,game/rooms/pueblo.hpp,Grito ocasional del ciudadano con cámara estable y fuera del diálogo del mapa,src/salas/DISK_0002/LE/LF_0035/RO/LS_0201.sc,3bd220043cd2401b1d12a2d77e61be18e52897df010b697722942e4061b188b5
 35,LS_0202,parcial,game/rooms/transeuntes.hpp,Entrada y salida de transeúntes por el arco 458 de la calle baja,src/salas/DISK_0002/LE/LF_0035/RO/LS_0202.sc,ab00fb245cea227804d96495c74c90ba0bd98ca98fddbfc54427e5288d3c7d8d
 35,LS_0203,parcial,game/rooms/transeuntes.hpp,Entrada y salida de transeúntes por el paso 459 de la calle baja,src/salas/DISK_0002/LE/LF_0035/RO/LS_0203.sc,7ec637ab5fa601ff01bdaa9e2b6d32e6aa56fc6895cd00f91aba12788e5d9c43
 35,LS_0204,parcial,game/rooms/transeuntes.hpp,Entrada y salida de transeúntes por el arco 458 de la calle baja,src/salas/DISK_0002/LE/LF_0035/RO/LS_0204.sc,9034a3ee8416fc2b717f6901274a2e768de411be7c11d1035a25f429413f9bcb
@@ -491,7 +491,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 34,OC_0445,parcial,game/rooms/costa.hpp,"Paso al sector del jardín, conversación de reserva y desvío de la cuarta parte en boda.hpp",src/salas/DISK_0003/LE/LF_0034/RO/OC_0445.sc,df4cdb8ad5d4a5f52a7f468982a24302f5e746caf5df09764645bac3469b63b3
 34,OC_0446,parcial,game/rooms/costa.hpp,Regreso y puerta de la tienda,src/salas/DISK_0003/LE/LF_0034/RO/OC_0446.sc,1e66587bf60e068c64b81b7578b68f6d3ab7e0d7af4e4dfc1aac437b86abe703
 34,OC_0447,parcial,game/cinematics/boda.hpp,Desvíos y paso a la iglesia por la puerta,src/salas/DISK_0003/LE/LF_0034/RO/OC_0447.sc,6f933181c3ca29a07e6c7aa8362f21c8304d8bfd0e0e0c1bd6361e9463079619
-34,OC_0968,sin revisar,,,src/salas/DISK_0003/LE/LF_0034/RO/OC_0968.sc,1377923b78f80cac125f5bd29424d5833682e867044ee65bfd8151f0ab1f6a95
+34,OC_0968,parcial,game/rooms/costa.hpp,Ir a los caniches desde la calle alta remite al acceso al jardín de la mansión,src/salas/DISK_0003/LE/LF_0034/RO/OC_0968.sc,1377923b78f80cac125f5bd29424d5833682e867044ee65bfd8151f0ab1f6a95
 45,EN,parcial,game/cinematics/boda.hpp,Conversación de la boda y continuación en desenlace.hpp,src/salas/DISK_0003/LE/LF_0045/RO/EN.sc,7f62f20bff2213bdc2b5c4768489dd8e7a3694bb1d23983263034106fb417a16
 45,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0045/RO/EX.sc,fe1faf63d3c344887cb049fd7eee0fa1b5e265d7de04ac614d240ffa5878bcfc
 45,LS_0200,parcial,game/cinematics/boda.hpp,Conversación de la boda y continuación en desenlace.hpp,src/salas/DISK_0003/LE/LF_0045/RO/LS_0200.sc,74597f7dbcc7237c31a52d636aeabf80d658fa29b6271630148fcc5e31122243

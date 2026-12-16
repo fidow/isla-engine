@@ -503,10 +503,30 @@ int main(){
     walk(310,100);
     CHECK(game.location==Street);
     checkFootTraffic(game);
+    // LS 201 espera un paso para confirmar que la cámara se ha detenido.
+    CHECK(game.screen.camera>20);
+    game.town.callDelay=1;
+    game.step();
+    CHECK(!game.town.callTicks&&game.town.citizen.pose!=9);
+    game.step();
+    for(int left=10;left>0;--left){
+        CHECK(game.town.callTicks==left&&game.town.citizen.pose==9);
+        game.draw();
+        game.step();
+    }
+    CHECK(!game.town.callTicks&&game.town.citizen.pose==0);
+    game.town.callDelay=1;
+    game.step();
+    --game.screen.camera;
+    game.step();
+    CHECK(!game.town.callTicks&&game.town.citizen.pose!=9);
     save();
     walk(5,130);
     walk(10,125);
     CHECK(game.screen.camera==0);
+    game.town.callDelay=1;
+    game.step();game.step();
+    CHECK(!game.town.callTicks&&game.town.citizen.pose!=9);
     auto beforeClock=game.hero.pos;
     game.hero.walk(street::walkmap,{250,130});
     walk(160,34,true,1);
@@ -600,6 +620,10 @@ int main(){
     CHECK(game.vendor.active());
     game.skip();
     CHECK(game.vendor.options(game.purse).size()==4);
+    CHECK(game.screen.camera>20);
+    game.town.callDelay=1;
+    game.step();game.step();
+    CHECK(game.vendor.active()&&!game.town.callTicks&&game.town.citizen.pose!=9);
     game.key('4');game.skip();
     CHECK(game.vendor.options(game.purse).size()==3);
     game.key('2');game.skip();
@@ -1260,7 +1284,9 @@ int main(){
     CHECK(game.location==HighStreet);
     for(int i=0;i<6&&game.screen.camera>0;++i)walk(18,115);
     CHECK(!game.screen.camera);
-    walk(55,40);
+    game.click({60,45});
+    CHECK(game.pending&&game.pending->id==968);
+    step(180);
     CHECK(game.location==Mansion&&game.forest.petal&&game.food.place[0]==Kitchen::Bag);
     save();
     walk(110,90);

@@ -1,5 +1,6 @@
 """Comprueba el primer cruce de la calle del pueblo y el control posterior del jugador."""
 from io import BytesIO
+import json
 from pathlib import Path
 from time import monotonic
 
@@ -65,6 +66,34 @@ with sync_playwright() as pw:
     else:
         moved.save(root/'build/transeuntes-camara-error.png')
         raise AssertionError('No se pudo caminar después del cruce')
+    # LS 201 espera una cámara estable junto al vendedor. Comprobar la
+    # forma de las letras además del color para excluir a los peatones.
+    glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
+    color=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0035.json').read_bytes())[10]))
+    letters=[]
+    x=0
+    with Image.open(root/'assets/fonts/1.png') as atlas:
+        for char in '¡Braaak!':
+            glyph=glyphs[char]
+            for j in range(glyph['h']):
+                for i in range(glyph['w']):
+                    if atlas.getpixel((glyph['u']+i,glyph['v']+j)):
+                        letters.append((x+glyph['x']+i,60+glyph['y']+j))
+            x+=glyph['w']
+    def calling(scene):
+        pixels=scene.load()
+        dx,dy=letters[0]
+        return any(pixels[start+dx,dy]==color and sum(pixels[start+i,j]==color for i,j in letters)>.95*len(letters)
+                   for start in range(3,319-x))
+    until=monotonic()+22
+    while monotonic()<until:
+        scene=frame()
+        if calling(scene):
+            scene.save(root/'build/transeuntes-aviso.png')
+            break
+    else:raise AssertionError(('sin aviso en la calle baja',errors))
+    page.wait_for_timeout(650)
+    assert not calling(frame())
     assert not errors,errors
     browser.close()
     print('OK transeúnte de izquierda a derecha, fondo restaurado y paseo posterior')

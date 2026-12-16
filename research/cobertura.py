@@ -170,6 +170,7 @@ partial(82,'SC90',pub,'Presentación del vendedor')
 for room in [79,81,82]:partial(room,'LS200',faces,'Parpadeo del primer plano')
 partial(82,'LS201',faces,'Animación de la insignia')
 partial(35,'EN LS200 LS206 LS207 LS209',town,'Actores, arco, pasadizos y luces')
+partial(35,'LS201',town,'Grito ocasional del ciudadano con cámara estable y fuera del diálogo del mapa')
 traffic='game/rooms/transeuntes.hpp'
 wardrobe='game/rooms/vestuario.hpp'
 partial(35,'LS202 LS204',traffic,'Entrada y salida de transeúntes por el arco 458 de la calle baja')
@@ -248,6 +249,7 @@ partial(49,'LS200',road,'Conversación en el camino y desafío tras entrenar')
 partial(88,'SC70 SC72 SC85 SC86 SC97',road,'Inicio, ventana de seis opciones, desplazamiento y salida')
 estate='game/rooms/mansion.hpp'
 partial(34,'OC440',coast,'Acceso al jardín de la mansión')
+partial(34,'OC968',coast,'Ir a los caniches desde la calle alta remite al acceso al jardín de la mansión')
 partial(36,'EN OC473 OC474 OC475',coast,'Bloqueo de zonas, puerta, salida y caniches')
 partial(36,'LS200 LS201 LS202 LS203 LS204',estate,'Capas, comida, aviso y ladridos')
 partial(53,'EN OC162 OC631 OC632 OC633 OC634',coast,'Entrada, inspección y puertas del vestíbulo')

@@ -8,6 +8,9 @@ struct Estate {
     bool asleep=false,open=false,vase=false,study=false,upstairs=false;
     bool raided=false,vaseGone=false,showLoot=false;
     bool seasoned=false,fishSeasoned=false;
+    // OC 331 y 378 renombran la ración. Solo OC 331 añade la clase 134.
+    static constexpr int meatLabel=1,fishLabel=2;
+    int topping=0;
     enum class Phase { Idle, Feed, Notice, Bark };
     Phase phase=Phase::Idle;
     int tick=0;
@@ -44,17 +47,18 @@ struct Estate {
         int item=target==petal?food.selected:target;
         if((target!=petal&&food.selected!=petal)||(item!=Kitchen::Meat&&item!=Kitchen::Fish)
            ||food.place[item]!=Kitchen::Bag)return false;
-        bool& changed=item==Kitchen::Meat?seasoned:fishSeasoned;
-        if(changed)return false;
-        changed=true;
+        if(item==Kitchen::Meat){
+            seasoned=true;
+            if(food.cooked[item])topping|=meatLabel;
+        }else topping|=fishLabel;
         forest.petal=false;
         food.selected=food.usingItem=-1;
         return true;
     }
     std::u32string title(const Kitchen& food,int item)const{
-        if(food.cooked[item])return food.title(item);
-        if(item==Kitchen::Meat&&seasoned)return lines.at("seasoned").front();
-        if(item==Kitchen::Fish&&fishSeasoned)return lines.at("seasonedFish").front();
+        if(item==Kitchen::Meat&&seasoned&&(!food.cooked[item]||(topping&meatLabel)))
+            return lines.at("seasoned").front();
+        if(item==Kitchen::Fish&&(topping&fishLabel))return lines.at("seasonedFish").front();
         return food.title(item);
     }
     void start(Phase action){phase=action;tick=0;}
@@ -62,6 +66,7 @@ struct Estate {
         // El propietario 15 deja otra ración disponible en la cocina.
         food.place[Kitchen::Meat]=Kitchen::Counter;
         food.cooked[Kitchen::Meat]=false;
+        topping&=~meatLabel;
         asleep=seasoned;
         seasoned=false;
         start(asleep?Phase::Notice:Phase::Idle);

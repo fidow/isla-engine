@@ -32,4 +32,18 @@ La distinción importa en la mansión. LS 201 de la sala 36 exige el objeto 331 
 
 [Kitchen](../game/rooms/cocina.hpp) representa el propietario 13 mediante `Stew`. La marca `spicy` pertenece a la olla y `cooked` registra la cocción de cada alimento. [Coast](../game/rooms/costa.hpp) consume el pétalo al añadirlo a la olla y transmite el condimento al extraer cada alimento mediante `seasoned` y `fishSeasoned`. La [partida](../game/partida.hpp) conserva la olla condimentada con la etiqueta `SPICE`.
 
-La cobertura es parcial. [Estate](../game/rooms/mansion.hpp) agrupa bajo `fishSeasoned` la aplicación directa al pescado y el condimento transmitido desde la olla. La diferencia de clase entre estas ramas queda documentada arriba.
+[Estate](../game/rooms/mansion.hpp) reserva `seasoned` y `fishSeasoned` para la clase 134 de cada alimento. El pétalo aplicado directamente al pescado cambia su nombre y deja intacta su clase. Al aplicarlo a la carne activa la clase incluso si ya está cocinada. La carne cruda con esa clase se reconoce como condimentada sin guardar información adicional.
+
+## Nombres y compatibilidad de partidas
+
+La etiqueta opcional `TOPPING` guarda una máscara de nombres. Cada bit recuerda una aplicación directa del pétalo que la clase y el estado de cocción por sí solos no permiten reconstruir. Si ambos bits están apagados, se omite la etiqueta.
+
+| Valor | Nombre que se conserva | Condición de carga |
+| --- | --- | --- |
+| 1 | «carne condimentada» al aplicar el pétalo después de cocinar la carne | La carne está cocinada y tiene la clase 134. |
+| 2 | «pescado condimentado» al aplicar el pétalo directamente al pescado crudo o cocinado | El pescado ya se recogió. |
+| 3 | Ambos nombres | Se cumplen las dos condiciones. |
+
+Meter un alimento en la olla conserva su marca de nombre durante la cocción, incluso al guardar y volver a cargar. Al extraerlo, se borra solo su bit y se muestra el nombre de estofado. La clase que ya tuviera se conserva y una olla picante la activa si faltaba. La entrega de carne a los caniches también limpia la marca de nombre de esa ración.
+
+En las partidas antiguas, `fishSeasoned` podía representar una aplicación directa del pétalo. Al cargar una partida de Mêlée con esa marca activa, el motor conserva la clase si el pescado está cocinado y la olla es picante. Es una inferencia porque el formato anterior no indicaba el orden de las acciones. En los demás casos comprueba que el pescado se haya recogido, desactiva `fishSeasoned` y añade el bit de valor 2 a `TOPPING`.

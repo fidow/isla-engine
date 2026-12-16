@@ -64,6 +64,7 @@ class Coast : public Mirador {
     }
     void arrive(Location dest,Point start,Point end){
         if(dest!=location&&town.traffic.started())town.traffic.reset();
+        if(dest==Location::Street)town.resetCall();
         food.selected=food.usingItem=-1;
         if(dest==Location::Bar&&location!=Location::Kitchen){
             if(barTalk.memory.allTrials())service.reset(0,0);
@@ -640,6 +641,9 @@ class Coast : public Mirador {
         if(location==Location::House)return house.hit({p.x+screen.camera,p.y});
         if(location==Location::Shore)return shore::hit(p,pole.far);
         if(location==Location::Kitchen)return food.hit(p);
+        if(location==Location::HighStreet&&!estateState.asleep)
+            for(const auto& obj:high::scene.objects)
+                if(obj.id==968&&obj.contains({p.x+screen.camera,p.y}))return &obj;
         if(location==Location::Street||location==Location::Bar){
             Point world{p.x+screen.camera,p.y};
             if(location==Location::Bar&&barTalk.memory.allTrials())
@@ -753,6 +757,7 @@ class Coast : public Mirador {
             if(verb==Take&&content>=0){
                 food.place[content]=Kitchen::Bag;
                 food.cooked[content]=true;
+                estateState.topping&=~(content==Kitchen::Meat?estate::Estate::meatLabel:estate::Estate::fishLabel);
                 if(food.spicy){
                     if(content==Kitchen::Meat)estateState.seasoned=true;
                     else estateState.fishSeasoned=true;
@@ -760,7 +765,7 @@ class Coast : public Mirador {
                 message(U"¡Ay!");message(U"¡Lo cogí!");
                 return true;
             }
-            if(verb==Take){message(U"Está hirviendo.");return true;}
+            if(verb==Take||verb==Push||verb==Pull){message(U"Está hirviendo.");return true;}
             if(verb==TurnOn||verb==TurnOff){
                 message(verb==TurnOn?U"Ya está puesto.":U"Mejor no.");
                 return true;
@@ -816,7 +821,7 @@ class Coast : public Mirador {
                 return;
             }
             if(action==Walk)switch(id){
-                case 440:arrive(Location::Mansion,estate::approach474,{283,136});break;
+                case 968:case 440:arrive(Location::Mansion,estate::approach474,{283,136});break;
                 case 441:arrive(Location::Alley,alley::approach433,alley::approach433);break;
                 case 443:arrive(Location::Jail,jail::approach413,{262,120});break;
             }
@@ -1989,7 +1994,10 @@ public:
             highArch.attendant.step();
             if(reservation.active()){reservation.step();finishReservation();return;}
         }
-        if(location==Location::Street)town.traffic.step(!barTalk.memory.allTrials());
+        if(location==Location::Street){
+            town.citizenCall(screen.camera,vendor.active(),!talk.pages.empty());
+            town.traffic.step(!barTalk.memory.allTrials());
+        }
         else if(location==Location::HighStreet)
             town.traffic.stepHigh(!highArch.west&&!barTalk.memory.allTrials(),!encounter.met);
         else if(town.traffic.started())town.traffic.reset();
@@ -2180,7 +2188,7 @@ public:
             town.citizen.pose=vendor.pages.empty()?0:vendor.pages.current().pose;
             return;
         }
-        town.citizen.pose=0;
+        if(!town.callTicks)town.citizen.pose=0;
         if(location==Location::Tent){
             if(show.step(hero,screen,town,food,purse)){
                 arrive(Location::Clearing,clearing::approach621,{78,87});
@@ -2450,6 +2458,8 @@ public:
             auto at=player?hero.pos:shop.owner.pos;
             screen.speech(line.text,at.x,at.y-53,player?15:13);
         }
+        if(location==Location::Street&&town.callTicks&&!vendor.active()&&talk.pages.empty())
+            screen.speech(U"¡Braaak!",312-screen.camera,70,10);
         if(!vendor.pages.empty()){
             auto& line=vendor.pages.current();
             bool player=line.voice==Voice::Player;
