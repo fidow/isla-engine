@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.2 · Oclusión de objetos
+
+Las 532 imágenes de objetos distintas que procesa el compilador incluyen 396 con un plano, 70 con dos y 66 en salas sin máscara. Los 536 planos asociados se componen al dibujar la imagen. Se eliminó el repintado aproximado del baúl del camarote. El [análisis de la rutina original](research/planos-vga.md) documenta la escritura por reemplazo y los cinco PNG con 80 píxeles inferidos en total. Los JSON parciales siguen conservando los huecos originales.
+
+La prueba de depuración contrasta los planos del baúl cerrado y abierto, la bodega y el fuerte. En Chromium pasaron `viaje`, `laberinto`, `astillero`, `taberna`, `atlas` y `bosque`. Los recorridos no confirman por sí mismos los bits inferidos. Pasaron las 13 pruebas nativas tanto en Windows como en Linux. La web recompilada desde el paquete de 2.115 archivos coincide byte a byte con los cuatro archivos del paquete web local. Se comprobaron los paquetes y el servidor con `tests/distribucion.py --servidor --compilacion`. El índice de lógica conserva 856 de 1.649 bloques con correspondencia parcial.
+
 ## 0.61.1 · Máscaras del laberinto
 
 El personaje se oculta tras las piezas de la sala 39 según su posición en cada combinación. La prueba nativa de depuración contrasta 30 composiciones de 640 × 144 con las huellas derivadas de los recursos y comprueba el cruce de cámara. El recorrido en Chromium pasó por el laberinto, el cambio de mitad y la carga. Windows x64 y Linux x86_64 superaron las 13 pruebas nativas en cada plataforma. La compilación web aislada desde el ZIP de fuentes produjo cuatro archivos idénticos a los de la compilación local. Se validaron los cuatro paquetes con `python tests/distribucion.py --servidor --compilacion`. Falta comparar la escena con una captura de la ejecución original.

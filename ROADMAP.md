@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-El motor selecciona la máscara de sala por profundidad. El laberinto ya compone los planos locales de sus piezas. Queda verificar la operación de composición en las demás salas al cambiar un objeto de estado, contrastar las posturas especiales y resolver las cinco máscaras incompletas. [Resultados gráficos](research/planos-vga.md).
+El motor compone por reemplazo los planos locales de los objetos dibujados. Queda contrastar el orden de las capas en cada sala, comprobar los trajes especiales y validar con la ejecución original los 80 píxeles inferidos en cinco imágenes de la taberna y el fuerte. [Resultados gráficos](research/planos-vga.md).
 
 La cabeza del navegante da su primera indicación, permite inspección sin diálogo y vuelve al inventario al salir. Queda comparar la animación al sacar y guardar el objeto, y verificar los tiempos de la búsqueda y los cambios de traje con la edición original. [Guiones y pruebas](research/collar.md#inspección-y-orientación-0600).
 

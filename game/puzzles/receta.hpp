@@ -79,17 +79,6 @@ struct Supplies {
             ++i;
         }
     }
-    void foreground(Screen& s,Point actor)const{
-        if(!moved||actor.y>128)return;
-        // Sólo los píxeles del baúl tapan al actor que está detrás.
-        const auto& tile=open?cabin::img84:cabin::img83;
-        const auto& bg=cabin::scene.background;
-        for(int y=0;y<tile.height;++y)for(int x=0;x<tile.width;++x){
-            int at=(112+y)*320+144+x;
-            auto color=tile.pixels[y*tile.width+x];
-            if(color!=bg.pixels[at])s.pixels[at]=s.palette[color];
-        }
-    }
     void draw(Screen& s,Location location,int tick)const{
         using enum Location;
         if(location==Cabin){

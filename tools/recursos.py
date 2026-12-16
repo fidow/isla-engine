@@ -13,9 +13,14 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
     if mask_size and (im.mode!='1' or im.size!=mask_size):
         raise ValueError(f'{rel} necesita una máscara de 1 bit de tamaño {mask_size}')
     local='nullptr'
-    if rel.startswith('objects/0039-'):
-        bitmap(name+'Mask','object-masks/'+Path(rel).stem+'-1.png',mask_size=im.size)
-        local='&'+name+'Mask'
+    if rel.startswith('objects/'):
+        key=Path(rel).stem
+        deeper=None
+        for index in range(len(read(f'game/rooms/{key[:4]}.json')['masks']),0,-1):
+            label=f'{name}Mask{index}'
+            bitmap(label,f'object-masks/{key}-{index}.png',next_plane=deeper,mask_size=im.size)
+            deeper=label
+        if deeper:local='&'+deeper
     data=bytes(im.getdata())
     if lut:
         assert max(data)<len(lut)

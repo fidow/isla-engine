@@ -1,12 +1,20 @@
 # Compilar y jugar con el motor independiente
 
+## Máscaras de objeto (0.61.2)
+
+Para cambiar la silueta de un objeto, edita `assets/object-masks/SSSS-OOOO-P.png`. Usa el número de sala, el de objeto y el plano, empezando en 1. Conserva el modo de un bit y el tamaño de la imagen de color. Por ejemplo, el baúl abierto del camarote usa `0007-0084-1.png` y `0007-0084-2.png`. Una zona negra elimina la oclusión anterior de ese plano. Una zona blanca oculta el personaje. Si dos imágenes se solapan, prevalece la última dibujada.
+
+El compilador exige tantos planos por imagen como máscaras declara la sala. El motor solo lee los PNG compilados. Los cinco JSON parciales conservan la evidencia de los datos que faltan en los bloques originales. Sus PNG usan la [hipótesis de continuidad en disco](../research/planos-vga.md). En el baúl se ha retirado la comparación de colores con el fondo. La visibilidad depende de la profundidad del área del personaje.
+
+Ejecuta `python tests/mascaras_objetos.py` para comprobar los enlaces y dimensiones. La prueba nativa de depuración contrasta los dos estados del baúl, el armario de la bodega y la imagen del fuerte. Las huellas de referencia se deben revisar al cambiar esos recursos intencionadamente.
+
 ## Composición del laberinto (0.61.1)
 
 Cada capa de `game/rooms/laberinto.json` contiene un identificador de imagen y su posición en la sala. El compilador asocia a cada PNG de la sala 39 una máscara de un bit del mismo tamaño en `assets/object-masks/0039-NNNN-1.png`. Al mover una capa en el editor, la imagen y la máscara se desplazan juntas.
 
 Al dibujar el fondo, `Screen` descarta los planos compuestos del fotograma anterior. La primera pieza copia la máscara base en un búfer de trabajo. Cada pieza reemplaza su rectángulo en coordenadas de sala y se recorta contra los bordes. La cámara se aplica al consultar ese plano durante el dibujo del personaje. Así, una pieza que quede fuera de la vista también conserva su posición durante el desplazamiento.
 
-`tests/debug.cpp` compara la visibilidad de un dibujo opaco en las 30 parejas, con la cámara en 0, 160 y 320. Las huellas corresponden a las posiciones de referencia de [la investigación](../research/planos-vga.md). En estas parejas el reemplazo y la unión de bits coinciden. El criterio no se ha extrapolado al resto de salas.
+`tests/debug.cpp` compara la visibilidad de un dibujo opaco en las 30 parejas, con la cámara en 0, 160 y 320. Las huellas corresponden a las posiciones de referencia de [la investigación](../research/planos-vga.md). En estas parejas el reemplazo y la unión de bits coinciden. La versión 0.61.2 extiende el reemplazo al resto de imágenes de objeto tras localizar la rutina de escritura.
 
 ## Profundidad y máscaras (0.61.0)
 
@@ -14,7 +22,7 @@ Al dibujar el fondo, `Screen` descarta los planos compuestos del fotograma anter
 
 El camarote (7), la bodega (8), la tienda (30), el astillero (59), el santuario (69) y el acantilado (70) tienen dos planos. El segundo del camarote está vacío en los datos originales. Se conserva para que un actor en profundidad 2 pueda pasar delante de lo que oculta el plano 1. La prueba `tests/debug.cpp` compara las huellas de los planos originales. Si cambias esas imágenes de forma intencionada, revisa las huellas de referencia de la prueba.
 
-Las máscaras locales de objetos se conservan aparte en `assets/object-masks`. Los nombres indican sala, objeto y número de plano. Hay 593 PNG completos y cinco JSON parciales con filas de bits. Cada signo de interrogación representa un píxel sin información. Desde 0.61.1 se aplican las máscaras locales de las piezas del laberinto. Queda validar los demás objetos.
+Las máscaras locales de objetos se conservan aparte en `assets/object-masks`. Los nombres indican sala, objeto y número de plano. Hay 593 PNG con todos los bits en el bloque y cinco PNG con dos bytes inferidos por imagen. Cada signo de interrogación en los JSON parciales representa un píxel sin información en el bloque.
 
 ## Música en la web
 

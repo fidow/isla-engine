@@ -2184,7 +2184,6 @@ public:
             actor.render(screen,0,scale,false,false,&estate::thrower);
         }else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
         else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
-        if(location==Location::Cabin)supplies.foreground(screen,hero.pos);
         if(estateState.active()){estateState.overlay(screen);return;}
         if(carla.active()){
             if(!carla.pages.empty())screen.speech(carla.pages.current().text,240,40,10);

@@ -108,6 +108,32 @@ int main(){
             }
         }
     }
+    {
+        using namespace lookout::departure;
+        struct State {const isla::Room* room;isla::Bitmap tile;isla::Point at;unsigned hashes[2];};
+        const State states[]={
+            {&cabin::scene,cabin::img83,{144,112},{2301356842u,4227562587u}},
+            {&cabin::scene,cabin::img84,{144,112},{1816405536u,3742611281u}},
+            {&hold::scene,hold::img96,{272,112},{102298484u,2173994672u}},
+            {&fort::scene,fort::img842,{136,120},{3651227877u}},
+        };
+        for(auto& state:states){
+            const auto& room=*state.room;
+            auto canvas=std::make_unique<isla::Screen>(room.colors,room.mask,lookout::font);
+            canvas->background(room.background,0);
+            canvas->tile(state.tile,state.at,0);
+            for(int i=0;i<2&&state.hashes[i];++i){
+                auto plane=canvas->plane(i+1);
+                unsigned hash=2166136261u;
+                for(int p=0;p<room.mask.width*room.mask.height;++p)
+                    hash=(hash^unsigned(plane[p]!=0))*16777619u;
+                if(hash!=state.hashes[i]){
+                    std::printf("Object mask mismatch at %d,%d depth %d\n",state.at.x,state.at.y,i+1);
+                    return 10;
+                }
+            }
+        }
+    }
     int failed=0;
     for(auto& d:destinations){
         auto scene=create(d);

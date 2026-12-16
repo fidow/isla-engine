@@ -17,7 +17,7 @@ patterns = [
     'tests/debug.py', 'tests/atlas.py', 'tests/charca.py', 'tests/cumbre.py', 'tests/aldea.py', 'tests/chozas.py', 'tests/explanada.py', 'tests/llave.py', 'tests/favor.py', 'tests/seguimiento.py', 'tests/laberinto.py', 'tests/pluma.py', 'tests/iman.py', 'tests/raiz.py', 'tests/boda.py', 'tests/desenlace.py', 'tests/viaje.py', 'tests/astillero.py', 'tests/credito.py', 'tests/audio_web.py', 'tests/partituras.py', 'tests/roland.py', 'tests/bosque.py', 'tests/camino.py', 'tests/carcel.py', 'tests/carla.py',
     'tests/circo.py', 'tests/despacho.py', 'tests/gobernadora.py', 'tests/mansion.py', 'tests/mapa.py',
     'tests/menta.py', 'tests/muelle.py', 'tests/pueblo.py', 'tests/puente.py', 'tests/secuestro.py',
-    'tests/taberna.py', 'tests/tienda.py', 'tests/callejon.py', 'tests/iglesia.py', 'tests/tripulacion.py'
+    'tests/taberna.py', 'tests/tienda.py', 'tests/mascaras_objetos.py', 'tests/callejon.py', 'tests/iglesia.py', 'tests/tripulacion.py'
 ]
 paths = sorted({p.relative_to(root).as_posix() for pattern in patterns for p in root.glob(pattern)})
 readme = f"""# Isla {version} · Proyecto editable
