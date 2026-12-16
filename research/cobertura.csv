@@ -818,7 +818,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 8,LS_0200,parcial,game/puzzles/receta.hpp,Tres parejas de imágenes animadas y elección de efectos de la bodega,src/salas/DISK_0005/LE/LF_0008/RO/LS_0200.sc,238bf433eac0a74f8fcfa397462cc2dda85ae8dd42eb30009c5c1a7c3b86a100
 8,OC_0093,parcial,game/rooms/costa.hpp,"Escalera y baúles de la bodega, obtención de vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0093.sc,111ccb8e4d3c210cda498eb60054ca50a6e71b8ff9f1e974ce4a985d738bc9f8
 8,OC_0094,parcial,game/rooms/costa.hpp,Recogida de una porción para la olla,src/salas/DISK_0005/LE/LF_0008/RO/OC_0094.sc,2499a3d08cf582ac3e69581e93154dbe71eae84d6d4d3a5a66633c7396f1847b
-8,OC_0095,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/OC_0095.sc,efce870e5190f5c7f8004802baa6e6a898930321f9c0774a60827d8d088eb98f
+8,OC_0095,parcial,game/rooms/costa.hpp,Recogida de la cuerda y descripción con su nombre en el suelo y en el inventario,src/salas/DISK_0005/LE/LF_0008/RO/OC_0095.sc,efce870e5190f5c7f8004802baa6e6a898930321f9c0774a60827d8d088eb98f
 8,OC_0096,parcial,game/rooms/costa.hpp,"Escalera y baúles de la bodega, obtención de vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0096.sc,eea170e8c113a0d42f30b2d423336eb7fc320f08141aa2d724490c17415e659d
 8,OC_0097,parcial,game/rooms/costa.hpp,"Escalera y baúles de la bodega, obtención de vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0097.sc,5fea35380dfaf3883bbba0bfe0ceb651e799d0c43ea6955b2d26f6111d632905
 8,OC_0098,parcial,game/rooms/costa.hpp,"Barriles vacíos, baúles oxidados y abrir, cerrar e inspeccionar el vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0098.sc,b815a9f8f5470a80868fbf7b436f2b676321f6d5f79bf9945dda4131933fe4c9

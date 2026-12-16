@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.16 · Cuerda de la bodega
+
+La [cuerda](research/bodega.md#cuerda-y-condición-de-entrada) se puede examinar y recoger. Aparece en la última página del inventario del barco y se puede añadir con el grupo de la cacerola en el menú de depuración. El editor de salas permite ajustar su zona y su punto de llegada. Falta la rama «Usar».
+
+En Windows se comprobó la descripción antes y después de recogerla y la carga de partidas con y sin el objeto. En Chromium se compararon los 32 × 24 píxeles del suelo con la imagen extraída y se verificaron las tres fases de la animación. El inventario de guiones recoge 865 correspondencias parciales de 1649 bloques. Quedan 287 bloques con lógica por revisar, 466 sin instrucciones y 31 que solo terminan.
+
 ## 0.61.15 · Objetos interactivos en salas nuevas
 
 El [editor](editor/README.md#crear-un-objeto-interactivo) permite dibujar, nombrar y eliminar zonas interactivas en salas propias. Se puede asignar una salida y decidir si se activa al pulsar o después de caminar. El fondo se conserva.

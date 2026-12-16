@@ -170,6 +170,13 @@ class Coast : public Mirador {
     void narrateShip(const char* key){
         for(auto& text:departure::lines.at(key))message(text);
     }
+    void inspectHoldRope(){
+        for(auto text:departure::lines.at("holdRopeLook")){
+            auto pos=text.find(U"{objeto}");
+            if(pos!=text.npos)text.replace(pos,8,departure::lines.at("holdRopeName").front());
+            message(text);
+        }
+    }
     void enterCabin(){
         arrive(Location::Cabin,departure::cabin::approach90,{160,140});
     }
@@ -245,6 +252,10 @@ class Coast : public Mirador {
                     narrateShip(!supplies.locker?"oldChest":supplies.wine?"noWine":"wine");
                     if(supplies.locker){supplies.wine=true;cabin.page=4;}
                 }
+                break;
+            case 95:
+                if(verb==Look)inspectHoldRope();
+                if(verb==Take){supplies.holdRope=true;cabin.page=4;}
                 break;
             case 98:
                 if(verb==Open||verb==Look)narrateShip(verb==Open?"emptyBarrelsOpen":"emptyBarrelsLook");
@@ -455,7 +466,7 @@ class Coast : public Mirador {
     }
     int cargoId(int row)const{
         static constexpr int ids[][5]={{859,860,861,80,92},{81,88,800,0,449},{391,721,0,940,497},
-                                      {182,175,91,904,409},{183,251,108,105,0}};
+                                      {182,175,91,904,409},{183,251,108,105,95}};
         return ids[cabin.page][row];
     }
     std::array<std::u32string,5> cargo()const{
@@ -467,7 +478,8 @@ class Coast : public Mirador {
             supplies.prize?departure::lines.at(supplies.identified?"keyName":"prize").front():U"",
             supplies.paper?U"trozo de papel":U"",supplies.paper?U"palos de canela":U"",shop.mintBought?U"pastillas de menta":U""};
         if(cabin.page==4)return {supplies.pan?U"cacerola":U"",supplies.flag&&!stew.added[departure::Stew::Flag]?U"Bandera Pirata":U"",
-                              supplies.wine?U"buen vino":U"",stew.portion?U"pólvora":U"",U""};
+                              supplies.wine?U"buen vino":U"",stew.portion?U"pólvora":U"",
+                              supplies.holdRope?departure::lines.at("holdRopeName").front():U""};
         return {voodoo.chicken&&!stew.added[departure::Stew::Chicken]?U"pollo de goma":U"",carla.hasShirt(barTalk.memory)?U"camiseta":U"",
                 forest.petal?U"pétalo":U"",pier::lines.at("letter").front(),purse.balance?purse.name():U""};
     }
@@ -497,6 +509,7 @@ class Coast : public Mirador {
         }else if(cabin.page==4){
             if(row==0)narrateShip(actions.selected==Verb::Use?"wearPan":"saucepan");
             if(row==1)narrateShip("flag");
+            if(row==4&&(secondary||actions.selected==Verb::Look||actions.selected==Verb::Walk))inspectHoldRope();
             if(row==2){
                 auto verb=secondary?Verb::Look:actions.selected;
                 if(verb==Verb::Open)narrateShip("wineOpen");

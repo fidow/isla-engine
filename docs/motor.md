@@ -551,3 +551,7 @@ El editor asigna al objeto nuevo el siguiente número tras el mayor identificado
 En una sala creada por el editor, cada elemento de `transitions` asocia el identificador de un objeto con una sala de destino, por ejemplo `{"object":494,"destination":"1001"}`. El generador comprueba que la salida sea única para ese objeto y resuelve el destino al índice de la sala compilada. El objeto 0 se reserva para la entrada. Los enlaces son unidireccionales. Solo se activan al alcanzar el punto transitable más cercano al destino del objeto o al interactuar a distancia si el objeto lo permite.
 
 El visor de `game/prueba_salas.hpp` usa su propia pantalla y su propio personaje. Mientras está abierto, la partida queda en pausa y se bloquean el guardado y la carga. La interfaz web consulta el número de salas compiladas para mostrar el botón de prueba. Consulta los [pasos de creación](../editor/README.md#crear-y-probar-una-sala).
+
+## Inventario de la bodega
+
+La cuerda ocupa la quinta fila de la última página del inventario del barco. En `Supplies::encode` la cadena de doce indicadores del barco admite un sufijo opcional `1` para la cuerda recogida. Al cargar una partida anterior el campo ausente deja la cuerda en la bodega. El editor de diálogos permite cambiar su nombre y su descripción en **camarote**. Conserva el marcador `{objeto}` para insertar el nombre.

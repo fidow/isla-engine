@@ -156,7 +156,7 @@ inline std::vector<Grant> grants(const Coast& g){
         result.push_back({U"Pluma y tinta",g.cabin.ink});
         result.push_back({U"Cereal y llave",g.supplies.identified});
         result.push_back({U"Receta y canela",g.supplies.paper});
-        result.push_back({U"Cacerola, bandera y vino",g.supplies.pan&&g.supplies.flag&&g.supplies.wine});
+        result.push_back({U"Cacerola, bandera, vino y cuerda",g.supplies.pan&&g.supplies.flag&&g.supplies.wine&&g.supplies.holdRope});
     }else{
         result.push_back({U"Mapa",g.vendor.owns});
         result.push_back({U"Pollo de goma",g.voodoo.chicken});
@@ -209,7 +209,7 @@ inline void grant(Coast& g,int index){
             s.pantry=s.cereal=s.prize=s.identified=true;g.cabin.page=3;
             if(index==4)s.cupboard=s.moved=s.open=s.paper=true;
         }
-        if(index==5){s.pan=s.flag=s.locker=s.wine=true;g.cabin.page=4;}
+        if(index==5){s.pan=s.flag=s.locker=s.wine=s.holdRope=true;g.cabin.page=4;}
     }else{
         if(index==1)g.vendor.met=g.vendor.offered=g.vendor.owns=true;
         if(index==2)g.voodoo.chicken=true;

@@ -203,6 +203,28 @@ int main(){
             if(!reply({170,175},Verb::Close,"wineClose"))return 118;
             if(!reply({170,175},Verb::Walk,"wineLook",true))return 119;
             if(!g.supplies.wine)return 120;
+            auto inspectRope=[&](isla::Point p){
+                g.draw();
+                g.click(p,true);
+                for(int tick=0;tick<300&&pages.empty();++tick)g.step();
+                if(pages.empty()||pages.current().text!=U"Es un enorme trozo de cuerda.")return false;
+                pages.advance();
+                return pages.empty();
+            };
+            const isla::Point rope{216,132};
+            if(!inspectRope(rope)||g.supplies.holdRope)return 148;
+            auto old=saveGame(g);
+            auto earlier=loadGame(old);
+            if(!earlier||earlier->supplies.holdRope)return 149;
+            g.draw();
+            g.actions.selected=Verb::Take;
+            g.click(rope,false);
+            for(int tick=0;tick<300&&!g.supplies.holdRope;++tick)g.step();
+            if(!g.supplies.holdRope||g.cabin.page!=4||!inspectRope({170,193}))return 150;
+            auto restored=loadGame(saveGame(g));
+            if(!restored||!restored->supplies.holdRope)return 151;
+            auto hit=restored->supplies.hit(departure::hold::scene,rope,false,false);
+            if(hit&&hit->id==95)return 152;
         }
         if(d.stop==LookoutStart||d.stop==Cabin||d.stop==BeachStart){
             for(int i=0;i<int(grants(*scene).size());++i){

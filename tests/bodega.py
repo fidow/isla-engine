@@ -37,5 +37,24 @@ with sync_playwright() as pw:
         if len(seen)==3:break
         page.wait_for_timeout(43)
     assert seen=={0,1,2} and not errors,(seen,errors)
+    def click(x,y):
+        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    def floor():
+        with Image.open(BytesIO(canvas.screenshot())) as raw:
+            return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST).crop((200,120,232,144)).tobytes()
+    with Image.open(root/'assets/backgrounds/0008.png') as background:
+        initial=b''.join(palette[p] for p in background.crop((200,120,232,144)).getdata())
+    assert floor()==initial and initial!=tile(95)
+    click(55,165)
+    click(216,132)
+    page.wait_for_timeout(1600)
+    click(155,125)
+    for _ in range(24):
+        if floor()==tile(95):break
+        page.wait_for_timeout(150)
+    else:
+        canvas.screenshot(path=root/'build/bodega-suelo.png')
+        raise AssertionError('No aparece la imagen 95 del suelo tras recoger la cuerda')
+    assert not errors,errors
     browser.close()
-    print('OK tres parejas sincronizadas en la bodega')
+    print('OK animación de bodega y retirada de la cuerda píxel a píxel')

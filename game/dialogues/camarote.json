@@ -1,4 +1,10 @@
 {
+  "holdRopeName": [
+    "enorme trozo de cuerda"
+  ],
+  "holdRopeLook": [
+    "Es un {objeto}."
+  ],
   "first": [
     "Antes de nada^"
   ],
