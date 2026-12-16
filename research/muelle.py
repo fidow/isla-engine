@@ -32,7 +32,8 @@ read(53,'LS_0217','startScript(141,[])','Var[193] == 120','Var[193] == 121',
 read(83,'EN','Var[276] == 1','startScript(62,[])','Var[276] == 4','startScript(201,[])',
      'Var[276] == 5','startScript(203,[])')
 read(83,'SC_0062','putActorInRoom(VAR_EGO,42)','putActor(VAR_EGO,150,130)','actorFollowCamera(VAR_EGO)')
-read(42,'EN','Costume(38)','VAR_VERB_SCRIPT = 204','VAR_MACHINE_SPEED > 0',
+read(42,'EN','Costume(38)','VAR_VERB_SCRIPT = 204','Var[163] = 128',
+     'Costume(39)','Elevation(15)','putActor(11,128,144)','VAR_MACHINE_SPEED > 0',
      'startScript(202,[],F)','startScript(207,[5],F)','VAR_MACHINE_SPEED == 2',
      'Costume(64)','animateCostume(8,250)','putActor(8,220,120)',
      'startScript(206,[3],F,R)','startScript(206,[4],F,R)','startScript(201,[],F)',
@@ -68,9 +69,38 @@ for direction in (0,1):
         assert visible==([] if (pose,direction)==(7,0) else [pose-2])
 assert weed['6']['0']['frames']==[0,1,2,1,2,3,4,3,2,3,2,1]
 assert all(weed[key]['0'] is None for key in ('4','5','7'))
-timer=read(42,'LS_0205')
+
+# Los puntos de aproximación son dos enteros de 16 bits en la cabecera OC.
+for obj in water['objects']:
+    if obj['id'] not in (585,586,*range(944,951)):continue
+    header=bytes.fromhex(read(42,f"OC_{obj['id']:04}").splitlines()[0].removeprefix('header '))
+    assert obj['approach']==[int.from_bytes(header[i:i+2],'little') for i in (13,15)]
+read(42,'LS_0204','Local[0] == 2','findObject(VAR_VIRT_MOUSE_X,VAR_VIRT_MOUSE_Y)',
+     'Var[163] = getActorX(Local[3])','Var[107] == 10','Var[163] = VAR_VIRT_MOUSE_X',
+     'isScriptRunning(201)','startScript(201,[],F)','chainScript(4,[Local[0],Local[1],Local[2]])')
+read(42,'LS_0201','getActorX(VAR_EGO)','Var[163] < Local[0]','VAR_RESULT == 0',
+     'Local[0] -= 6','Var[163] > Local[0]','VAR_RESULT == 1','Local[0] += 6',
+     'Local[0] -= 128','Local[0] / 7','Local[0] < 0','animateCostume(11,248)',
+     'animateCostume(11,249)','Local[1] += 1','Local[1] = 8','animateCostume(11,Local[1])')
+rope=actions(39)
+for pose in range(1,9):
+    for direction in (0,1):
+        assert rope[str(4*pose+direction)]['1']['frames']==[pose-1]
+timer=read(42,'LS_0205','UserputOff()','doSentence(STOP)','Local[0] > 3',
+           'animateCostume(VAR_EGO,250)','animateCostume(VAR_EGO,5)','breakHere()',
+           'animateCostume(VAR_EGO,9)','Var[111] = 1','VAR_VERB_SCRIPT = 211','UserputOn()',
+           'Local[0] = 1','Local[0] > 23','Local[0] = 22','Local[0] < 13','Local[0] = 14',
+           'Local[0] > 23','goto 018F')
 delays=[int(x) for x in re.findall(r'delay\((\d+)\)',timer)]
 assert delays==[28800,3600,1800,900,900]
+assert re.findall(r'Palette\((\d+,\d+)\)',timer)==[
+    '12,11','4,1','12,3','12,9','12,3','12,11','12,3','12,9','4,2','12,10']
+assert timer.split('007B:',1)[1].split('00A3:',1)[0].count('breakHere()')==12
+assert re.findall(r'VerbOps\((\d+),\[Text\(.+?\),SetXY\((\d+,\d+)\)',timer)==[
+    ('1','2,153'),('2','2,162'),('6','2,171'),('10','68,153'),('11','68,162'),('13','68,171')]
+read(42,'LS_0211','startScript(11,[])','startScript(12,[])','Local[0] == 1','Local[1] >= 1',
+     'Local[1] <= 13','Var[107] = Local[1]','VerbOps(100,[Color(11)])','Local[1] == 13',
+     'Color(15),Center(),Pos(160,70)','delay(60)','startScript(11,[])','startScript(12,[])')
 read(42,'OC_0586','getObjectOwner(586)','VAR_RESULT == 15','startScript(203,[])')
 read(42,'LS_0203','stopScript(205)','setBoxFlags(0,0)','stopScript(209)',
      'isScriptRunning(208)','unless (VAR_RESULT) goto 0016','startScript(210,[])',

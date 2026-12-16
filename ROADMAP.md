@@ -4,6 +4,8 @@ Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en
 
 En la mansión, los dos robos comparten los [efectos del despacho](research/despacho.md) y el movimiento de cámara. El segundo robo conserva la salida por la ventana al saltar la búsqueda. Falta comparar la duración de las intervenciones y las animaciones con la edición original y revisar las llamadas restantes de la sala 53.
 
+En la sala 42 se aplican los cambios de paleta y la flotación del [final del contador de aire](research/aire.md). Falta confirmar en la ejecución original qué coordenada devuelve cada objeto al calcular la cuerda y comparar la cadencia con el original.
+
 La sala 42 anima la superficie, los peces y las algas mientras se explora el fondo del mar. Queda comparar la velocidad de los giros y la superposición con el original, y comprobar la duración de las frases de los paseantes que llegan a los 90 segundos.
 
 El [muelle](research/muelle.md) conserva el encuadre al volver del primer plano y permite embarcar desde la calle baja, el mapa y el mirador. El tema musical continúa hasta salir del muelle. Queda precisar la entrada musical durante la promesa y revisar los cambios del objeto 439 al entrar. No se ha identificado una llamada a LS 200 en este muelle. La precarga de los transeúntes por sí sola no muestra que deban aparecer.

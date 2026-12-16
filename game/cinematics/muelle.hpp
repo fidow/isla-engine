@@ -2,6 +2,7 @@
 #include "game/dialogues/taberna.hpp"
 #include "engine/inventory/actions.hpp"
 #include "game/cinematics/fauna.hpp"
+#include "game/cinematics/aire.hpp"
 #include "game/cinematics/paseantes.hpp"
 
 namespace lookout::pier {
@@ -62,7 +63,31 @@ struct Fall {
     Dialogue pages;
     Actor sheriff{estate::foyer::sheriff,{89,94},Right,{}};
     Actor player{guybrush,{100,105},Left,{}};
-    Actor chain{sea::rope,{128,129},Right,{}};
+    int ropeTarget=128;
+    // LS 201 y 204. La cuerda sigue el sentido de la marcha hasta que
+    // se alcanza la coordenada pedida, incluso si queda fuera del área.
+    Actor rope()const{
+        int offset=player.pos.x-128;
+        if(ropeTarget<player.pos.x&&player.facing==Left)offset-=6;
+        if(ropeTarget>player.pos.x&&player.facing==Right)offset+=6;
+        return {sea::rope,{128,129},offset<0?Left:Right,{},0,std::min(8,1+std::abs(offset)/7)};
+    }
+    static constexpr const char* lastVerbs[]={"float","swell","rot","fish","see","hint"};
+    static constexpr Point lastOrigin(int i){return {2+66*(i/3),153+9*(i%3)};}
+    int lastChoice=0,choiceTicks=0;
+    static int lastHit(Point p){
+        for(int i=0;i<6;++i){
+            auto at=lastOrigin(i);
+            if(p.y<at.y||p.y>=at.y+9||p.x<at.x)continue;
+            int right=at.x;
+            for(auto ch:lines.at(lastVerbs[i]).front()){
+                auto glyph=font.glyphs.find(ch);
+                if(glyph!=font.glyphs.end())right+=glyph->second.w;
+            }
+            if(p.x<right)return i;
+        }
+        return -1;
+    }
     Actor lady{governor::elaine,{345,121},Left,{}};
     Actor lookout{watchman,{-25,121},Right,{}};
     static constexpr const char* excuses[]={"safe","friends","blocking","leave"};
@@ -169,7 +194,10 @@ struct Fall {
     }
     void click(Point p,bool secondary,Actions& actions){
         if(phase==Drowned){
-            if(p.x>=100&&p.y>=162)say("phone",true);
+            if(!Air::panel(ticks))return;
+            int pressed=lastHit(p);
+            lastChoice=std::max(0,pressed);
+            choiceTicks=pressed<0?0:30;
             return;
         }
         if(!pages.empty()){pages.advance();checkMusic();return;}
@@ -185,6 +213,8 @@ struct Fall {
         if(p.y>=144)return;
         auto obj=hit(p);
         auto verb=actions.selected;
+        if(obj)ropeTarget=obj->approach.x;
+        else if(verb==Verb::Walk)ropeTarget=p.x;
         actions.selected=Verb::Walk;
         if(obj){
             if(secondary)verb=obj->id==586?Verb::Take:Verb::Look;
@@ -200,6 +230,7 @@ struct Fall {
     }
     void step(tavern::Memory& memory){
         if(underwater()){fauna.step();passers.step();}
+        if(choiceTicks&&!--choiceTicks)lastChoice=0;
         ++ticks;player.step(4,2);sheriff.step();lady.step();lookout.step();
         pages.step();
         checkMusic();
@@ -266,23 +297,20 @@ struct Fall {
             passers.draw(screen);
             if(phase>Lift||(phase==Lift&&ticks>=10))screen.tile(sea::cover586,{120,112},0);
             if(!armed||phase>=Climb||(phase==Ladder&&pages.empty()))screen.tile(sea::cover950,{256,96},0);
-            if(phase==Tied||phase==Drowned){
-                auto cord=chain;
-                cord.facing=player.pos.x<128?Left:Right;
-                cord.pose=std::min(8,1+std::abs(player.pos.x-128)/7);
-                cord.render(screen,0,255,false);
-            }
+            if(phase==Tied||phase==Drowned)rope().render(screen,0,255,false);
             auto diver=player;
             if(phase==Lift&&ticks>0)diver.pose=8;
-            if(phase==Drowned)diver.pos.y-=std::min(23,ticks/2);
             if(phase==Climb){diver.pos.y-=ticks*4;diver.pose=6;diver.tick=ticks;}
-            diver.render(screen,0,255,false,ego,phase==Climb?&shore::ladder:&sea::diver);
+            if(phase==Drowned||phase==Tied)Air::draw(screen,diver,air,ticks,ego);
+            else diver.render(screen,0,255,false,ego,phase==Climb?&shore::ladder:&sea::diver);
             if(phase==Tied)actions.draw(screen,hit(actions.cursor));
-            if(phase==Drowned){
-                int i=0;
-                for(auto key:{"float","swell","rot","fish","see","hint"}){
-                    screen.label(lines.at(key).front(),{2+90*(i/3),153+9*(i%3)},11);++i;
-                }
+            if(phase==Drowned&&Air::panel(ticks)){
+                int hover=lastHit(actions.cursor);
+                for(int i=0;i<6;++i)
+                    screen.label(lines.at(lastVerbs[i]).front(),lastOrigin(i),hover==i?14:lastChoice==i?11:2);
+                const auto& title=lines.at(lastVerbs[lastChoice]).front();
+                screen.label(title,{(320-screen.textWidth(title))/2,144},11);
+                if(lastChoice==5&&choiceTicks)screen.speech(lines.at("phone").front(),160,80,15);
             }
         }else{
             if(phase==Sailing&&ticks<=90){

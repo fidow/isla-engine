@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 920 tienen cobertura parcial y 729 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 232 con lógica por revisar.
+De los 1.649 bloques, 921 tienen cobertura parcial y 728 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 231 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -205,6 +205,7 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 
 - OC_0633 de la sala 53 deriva la apertura a LS_0217 si el protagonista lleva el ídolo 884. Tras la elección se retira 884, Var 276 pasa a 1 y se entra en la sala 83 por el objeto 862.
 - EN de la sala 83 inicia SC_0062. Su salida sitúa al protagonista en (150, 130) de la sala 42. Allí se carga el traje 38, se bloquea la zona 0 y se activa el temporizador LS_0205. Las cinco esperas suman 36.000 unidades.
+- [La cuerda y el aire](aire.md) detalla las coordenadas de los objetos, las ocho poses de la cuerda, los cambios de paleta y el panel final de LS 211. El control de `research/muelle.py` verifica esos guiones y los puntos de aproximación.
 - En la sala 42, [la superficie y la fauna submarina](fauna.md) siguen la rama de velocidad 2 de EN. El control de `research/muelle.py` comprueba las cinco imágenes del agua, los giros del traje 61, las capas del banco de peces y la animación de las algas.
 - [Los dos paseantes sobre el agua](muelle.md#paseantes-en-la-sala-42) aparecen tras 90 segundos si el protagonista aún no ha recogido el ídolo. El control del muelle compara 114 intervenciones, incluidas las diez de LS 208 y las dos despedidas de LS 210.
 - El ídolo bajo el agua es 586. Al cogerlo, OC_0586 llama a LS_0203, que para el temporizador, libera la zona y devuelve el objeto al inventario. LS_0200 llama a SC_0068 con el índice 2 y vuelve al muelle. Var 276 elige entre LS_0201 y LS_0203 de la sala 83 según Var 195.

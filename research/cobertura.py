@@ -300,7 +300,10 @@ walkers='game/cinematics/paseantes.hpp'
 partial(42,'LS208',walkers,'Llegada de dos paseantes al muelle y conversación sobre el agua')
 partial(42,'LS209',walkers,'Espera de 90 segundos antes de la llegada de los paseantes')
 partial(42,'LS210',walkers,'Despedida y salida de los paseantes según el movimiento y la posición del actor 6')
-partial(42,'LS200 LS201 LS203 LS205 LS211 OC585 OC586 OC944 OC945 OC946 OC947 OC948 OC949 OC950',pier,'Cuerda, inspección, límite de aire, recogida del ídolo y ascenso')
+partial(42,'LS201 LS204',pier,'Destino del cursor y ajuste de la cuerda según la posición y la orientación del protagonista')
+partial(42,'LS205','game/cinematics/aire.hpp','Cambios de paleta, destellos, animación y flotación al agotarse el aire')
+partial(42,'LS211',pier,'Selección de los seis verbos finales y mensaje del libro de pistas')
+partial(42,'LS200 LS203 OC585 OC586 OC944 OC945 OC946 OC947 OC948 OC949 OC950',pier,'Inspección, recogida del ídolo y ascenso')
 grog='game/puzzles/grog.hpp'
 partial(28,'OC373 OC374 OC375 OC376 OC377',coast,'Recogida e interacción con jarras tras completar las tres pruebas')
 partial(28,'SC59','game/dialogues/cocinero.hpp','Relato del secuestro, preguntas, despedida y memoria compartida con el cartel y la reserva')

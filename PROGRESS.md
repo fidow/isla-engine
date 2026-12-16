@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.40 · La cuerda y el contador de aire
+
+La [cuerda](research/aire.md) tiene en cuenta el destino y el sentido de marcha. Cuando el protagonista se queda sin aire, cambia su paleta, flota y aparecen los seis verbos especiales. El aviso del libro de pistas dura un segundo. Para los objetos se usa la coordenada de aproximación que figura en su ficha. Queda cotejar esa interpretación en ejecución.
+
+El índice registra 921 de 1152 bloques con lógica parcialmente implementados. Quedan 231 por revisar.
+
 ## 0.61.39 · Conversación sobre el muelle
 
 Tras 90 segundos bajo el agua aparecen dos paseantes. Sus doce intervenciones se reparten en quince páginas. El jugador puede seguir usando los verbos durante la conversación. Si recoge el ídolo, se cancela la espera o se interrumpe la charla. La despedida y la dirección de salida dependen de si los personajes habían llegado al centro del muelle y de cuánto habían avanzado.

@@ -1660,7 +1660,46 @@ int main(){
             CHECK(run.phase==Fall::Drowned);
             run.click({127,120},true,game.actions);
             CHECK(run.phase==Fall::Drowned);
+            CHECK(!pier::Air::panel(run.ticks));
+            run.click({70,174},false,game.actions);
+            CHECK(!run.choiceTicks);
+            for(int i=1;i<=37;++i){
+                run.step(record);run.draw(game.screen,game.actions);
+                CHECK(pier::Air::panel(run.ticks)==(i==37));
+            }
+            CHECK(pier::Air::elevation(37)==1&&pier::Air::elevation(81)==23);
+            CHECK(pier::Air::elevation(101)==13&&pier::Air::elevation(121)==23);
+            for(int i=0;i<6;++i){
+                auto p=Fall::lastOrigin(i);
+                run.click(p,false,game.actions);
+                CHECK(run.lastChoice==i&&run.choiceTicks==30);
+                run.draw(game.screen,game.actions);
+            }
+            for(int i=0;i<29;++i)run.step(record);
+            CHECK(run.choiceTicks==1&&run.lastChoice==5);
+            run.step(record);
+            CHECK(!run.choiceTicks&&!run.lastChoice);
+            run.click({210,176},false,game.actions);
+            CHECK(!run.choiceTicks);
             continue;
+        }
+        if(answer==2){
+            Actions actions;
+            run.click({18,60},false,actions);
+            CHECK(run.ropeTarget==18&&run.player.path.front().x==74);
+            run.step(record);
+            CHECK(run.player.pos.x==146&&run.rope().pose==2&&run.rope().facing==Right);
+            for(int i=0;i<22;++i)run.step(record);
+            CHECK(run.player.pos.x==74&&run.rope().pose==8&&run.rope().facing==Left);
+            run.click({161,60},false,actions);
+            for(int i=0;i<22;++i)run.step(record);
+            CHECK(run.player.pos.x==161&&run.rope().pose==5);
+            actions.selected=Verb::Look;
+            run.click({100,60},false,actions);
+            CHECK(run.ropeTarget==161);
+            run.click({295,83},false,actions);
+            CHECK(run.ropeTarget==292&&!run.pages.empty());
+            run.skip();
         }
         if(answer==1){
             for(int i=0;i<2770;++i)run.step(record);
