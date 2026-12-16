@@ -1,0 +1,82 @@
+{
+  "prisoner": [
+    [
+      "¿Hablar con el aliento de la muerte? No, gracias."
+    ],
+    [
+      "Parece estar nervioso."
+    ]
+  ],
+  "exchange": [
+    [
+      "Pero la necesito para coger el ídolo."
+    ],
+    [
+      "¡Qué bien!",
+      "¡Menta de Grog!",
+      "¡Qué refrescante!",
+      "Gracias."
+    ],
+    [
+      "Vaya, ¡a lo mejor funciona con las ratas!",
+      "¡Gracias!"
+    ],
+    [
+      "Aquí tienes el pastel."
+    ],
+    [
+      "Toma, llévate este pastel a cambio.",
+      "Lo hizo mi tía Tillie."
+    ],
+    [
+      "¡Ya te he dicho que ODIO los pasteles!"
+    ],
+    [
+      "No necesito tu caridad, tío."
+    ],
+    [
+      "Bueno, quizás sólo un pedacito."
+    ],
+    [
+      "¡Sólo quiero mi libertad!"
+    ],
+    [
+      "^y quizás un caramelo de menta."
+    ],
+    [
+      "^y quizás algo para deshacerme de estas ratas."
+    ],
+    [
+      "¡Qué asco! ¡No veas como le huele el aliento!"
+    ]
+  ],
+  "cake": [
+    [
+      "lima"
+    ],
+    [
+      "¡Tiene una lima dentro!"
+    ],
+    [
+      "Pesa mucho."
+    ],
+    [
+      "Es una lima metálica puntiaguda."
+    ]
+  ],
+  "meeting": [
+    [
+      "¡Tienes que sacarme de aquí!",
+      "Soy una víctima de la sociedad."
+    ],
+    [
+      "Y no digamos de halitosis."
+    ],
+    [
+      "¡Qué asco!"
+    ],
+    [
+      "Oye, es difícil mantener mi aliento fresco con sabor a menta cuando no puedo comer más que ratas."
+    ]
+  ]
+}

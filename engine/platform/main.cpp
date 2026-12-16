@@ -1,0 +1,187 @@
+#define SDL_MAIN_USE_CALLBACKS 1
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include "game/debug_menu.hpp"
+#include "engine/savegames/storage.hpp"
+#include "engine/platform/audio.hpp"
+#include <memory>
+
+struct Application {
+    SDL_Window* window=nullptr;
+    SDL_Renderer* renderer=nullptr;
+    SDL_Texture* frame=nullptr;
+    std::unique_ptr<lookout::Coast> scene=std::make_unique<lookout::Coast>();
+    Uint64 last=0;
+    Uint64 elapsed=0;
+    bool paused=false;
+    bool smokeTest=false;
+    isla::audio::Output output;
+    bool muted=false;
+    std::u32string status;
+    Uint64 until=0;
+    void notify(std::u32string text){
+        status=std::move(text);
+        until=SDL_GetTicks()+2400;
+    }
+    lookout::debug::Navigator debug;
+    void toggle(){debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
+    void select(int item){
+        if(item<0)return;
+        if(item==15)debug.changePanel();
+        else if(item<6&&debug.inventory&&debug.active())lookout::debug::grant(*scene,item);
+        else if(item<6)debug.jump(scene,paused,debug.tab*6+item);
+        else if((item>=18&&item<=22)||(item>=6&&item<15)){debug.tab=item>=18?item-9:item-6;debug.row=0;}
+        else if(item==17)toggle();
+        else debug.resume(scene,paused);
+        last=SDL_GetTicks();
+        until=0;
+    }
+    void save(){
+        if(debug.open)return;
+        auto data=lookout::saveGame(*scene);
+        if(data.empty())notify(U"Guarda al terminar el diálogo o el paseo.");
+        else if(debug.active()){debug.slot=data;notify(U"Debug: guardado temporal.");}
+        else notify(isla::storage::write(data)?U"Partida guardada.":U"No se pudo guardar.");
+    }
+    void load(){
+        if(debug.open)return;
+        auto saved=lookout::loadGame(debug.active()?debug.slot:isla::storage::read());
+        if(!saved){notify(U"No hay partida válida.");return;}
+        scene=std::move(saved);
+        paused=false;
+        notify(U"Partida cargada.");
+    }
+    ~Application(){
+        SDL_DestroyTexture(frame);
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+    }
+};
+#ifdef __EMSCRIPTEN__
+static Application* live=nullptr;
+extern "C" EMSCRIPTEN_KEEPALIVE void debug_menu(){if(live)live->toggle();}
+extern "C" EMSCRIPTEN_KEEPALIVE void save_slot(){if(live)live->save();}
+extern "C" EMSCRIPTEN_KEEPALIVE void load_slot(){if(live)live->load();}
+extern "C" EMSCRIPTEN_KEEPALIVE int music_status(){
+    if(!live||!live->output.available())return 0;
+    if(live->muted)return 1;
+    if(live->paused||live->debug.open)return 2;
+    return live->output.playing()?4:3;
+}
+extern "C" EMSCRIPTEN_KEEPALIVE int toggle_music(){
+    if(!live)return 0;
+    live->muted=!live->muted;
+    return !live->muted;
+}
+#endif
+SDL_AppResult SDL_AppInit(void** state,int argc,char** argv){
+    auto* app=new Application();
+    *state=app;
+#ifdef __EMSCRIPTEN__
+    live=app;
+#endif
+    app->smokeTest=argc>1&&std::string_view(argv[1])=="--smoke-test";
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS,"0");
+    if(!SDL_Init(SDL_INIT_VIDEO)
+        ||!SDL_CreateWindowAndRenderer("Isla | Mirador",960,600,SDL_WINDOW_RESIZABLE,&app->window,&app->renderer)
+        ||!SDL_SetRenderLogicalPresentation(app->renderer,320,200,SDL_LOGICAL_PRESENTATION_LETTERBOX))
+        return SDL_APP_FAILURE;
+    app->frame=SDL_CreateTexture(app->renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,320,200);
+    if(!app->frame||!SDL_SetTextureScaleMode(app->frame,SDL_SCALEMODE_NEAREST))return SDL_APP_FAILURE;
+    if(!app->smokeTest&&!app->output.open())SDL_Log("Audio: %s",SDL_GetError());
+    app->last=SDL_GetTicks();
+    return SDL_APP_CONTINUE;
+}
+SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
+    auto& app=*static_cast<Application*>(state);
+    if(event->type==SDL_EVENT_QUIT)return SDL_APP_SUCCESS;
+    if(event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat){
+        auto key=event->key.key;
+        auto& menu=app.debug;
+        if(key==SDLK_F8){app.toggle();return SDL_APP_CONTINUE;}
+        if(key==SDLK_F9&&menu.active()){app.select(16);return SDL_APP_CONTINUE;}
+        if(key==SDLK_I&&menu.active()){
+            if(!menu.open)app.toggle();
+            app.select(15);
+            return SDL_APP_CONTINUE;
+        }
+        if(menu.open){
+            int count=menu.inventory?int(lookout::debug::grants(*app.scene).size()):menu.count();
+            if(key==SDLK_ESCAPE)app.toggle();
+            else if(menu.inventory&&(key==SDLK_LEFT||key==SDLK_RIGHT))app.select(15);
+            else if(key==SDLK_LEFT||key==SDLK_RIGHT){
+                int tab=(menu.tab+(key==SDLK_LEFT?menu.tabs-1:1))%menu.tabs;
+                app.select(tab>=9?tab+9:6+tab);
+            }
+            else if(key==SDLK_UP||key==SDLK_DOWN)menu.row=(menu.row+(key==SDLK_UP?count-1:1))%count;
+            else if(key==SDLK_RETURN)app.select(menu.row);
+            else if(key>=SDLK_1&&key<=SDLK_6)app.select(int(key-SDLK_1));
+            return SDL_APP_CONTINUE;
+        }
+        switch(key){
+#ifndef __EMSCRIPTEN__
+        case SDLK_M:app.muted=!app.muted;app.notify(app.muted?U"Audio desactivado":U"Audio activado");break;
+#endif
+        case SDLK_F2:app.save();break;
+        case SDLK_F4:app.load();break;
+        case SDLK_ESCAPE:app.scene->skip();break;
+        case SDLK_R:if(menu.active()){menu.jump(app.scene,app.paused,menu.current);break;}app.scene=std::make_unique<lookout::Coast>();app.paused=false;break;
+        case SDLK_SPACE:app.paused=!app.paused;break;
+        case SDLK_RETURN:if(!app.paused)app.scene->click({-1,-1});break;
+        default:if(!app.paused&&event->key.key<128)app.scene->key(char(event->key.key));break;
+        }
+    }
+    if(event->type==SDL_EVENT_MOUSE_MOTION){
+        float x,y;
+        SDL_RenderCoordinatesFromWindow(app.renderer,event->motion.x,event->motion.y,&x,&y);
+        if(app.debug.open){
+            int item=app.debug.hit({int(x),int(y)});
+            int count=app.debug.inventory?int(lookout::debug::grants(*app.scene).size()):app.debug.count();
+            if(item>=0&&item<count)app.debug.row=item;
+        }else app.scene->actions.cursor={int(x),int(y)};
+    }
+    if((!app.paused||app.debug.open||app.debug.active())&&(event->type==SDL_EVENT_MOUSE_BUTTON_DOWN||event->type==SDL_EVENT_FINGER_DOWN)){
+        float x,y;
+        if(event->type==SDL_EVENT_FINGER_DOWN){
+            int w,h;
+            SDL_GetWindowSize(app.window,&w,&h);
+            x=event->tfinger.x*w;y=event->tfinger.y*h;
+        }else{x=event->button.x;y=event->button.y;}
+        SDL_RenderCoordinatesFromWindow(app.renderer,x,y,&x,&y);
+        if(app.debug.open)app.select(app.debug.hit({int(x),int(y)}));
+        else if(app.debug.active()&&x>=270&&x<320&&y>=0&&y<11)app.toggle();
+        else if(!app.paused)app.scene->click({int(x),int(y)},event->type==SDL_EVENT_MOUSE_BUTTON_DOWN&&event->button.button==SDL_BUTTON_RIGHT);
+    }
+    return SDL_APP_CONTINUE;
+}
+SDL_AppResult SDL_AppIterate(void* state){
+    auto& app=*static_cast<Application*>(state);
+    auto now=SDL_GetTicks();
+    if(!app.paused&&!app.debug.open)app.elapsed+=std::min<Uint64>(now-app.last,250)*30;
+    app.last=now;
+    while(app.elapsed>=1000){app.scene->step();app.elapsed-=1000;}
+    app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open,app.muted);
+    if(!app.debug.open)app.scene->draw();
+    if(now<app.until){
+        auto& surface=app.scene->screen;
+        std::fill_n(surface.pixels.begin(),320*12,0xff000000);
+        surface.label(app.status,{4,2},15);
+    }
+    if(app.debug.open||app.debug.active())app.debug.draw(*app.scene);
+    if(!SDL_UpdateTexture(app.frame,nullptr,app.scene->screen.pixels.data(),320*4)||
+       !SDL_RenderClear(app.renderer)||
+       !SDL_RenderTexture(app.renderer,app.frame,nullptr,nullptr)||
+       !SDL_RenderPresent(app.renderer))return SDL_APP_FAILURE;
+    if(app.smokeTest)return SDL_APP_SUCCESS;
+#ifndef __EMSCRIPTEN__
+    SDL_Delay(8);
+#endif
+    return SDL_APP_CONTINUE;
+}
+void SDL_AppQuit(void* state,SDL_AppResult result){
+#ifdef __EMSCRIPTEN__
+    live=nullptr;
+#endif
+    if(result==SDL_APP_FAILURE)SDL_Log("Error: %s",SDL_GetError());
+    delete static_cast<Application*>(state);
+}

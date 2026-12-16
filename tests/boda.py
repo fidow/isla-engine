@@ -1,0 +1,129 @@
+"""Recorrido de la cuarta parte desde el muelle hasta el altar."""
+from pathlib import Path
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.add_init_script("""
+        const direct=AudioNode.prototype.connect;
+        AudioNode.prototype.connect=function(destination,...args){
+            if(destination===this.context.destination && !window.meter){
+                window.meter=this.context.createAnalyser();
+                direct.call(this,window.meter);
+            }
+            return direct.call(this,destination,...args);
+        };
+        window.peak=()=>{
+            if(!window.meter)return -1;
+            const data=new Float32Array(window.meter.fftSize);
+            window.meter.getFloatTimeDomainData(data);
+            return Math.max(...data.map(x=>Math.abs(x)));
+        };
+    """)
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_selector('#debug:enabled', timeout=60000)
+    canvas = page.locator('canvas')
+    def key(name):
+        page.keyboard.press(name)
+        page.wait_for_timeout(220)
+    def tap(x, y):
+        box = canvas.bounding_box()
+        canvas.tap(position={'x':x*box['width']/320, 'y':y*box['height']/200})
+        page.wait_for_timeout(300)
+    def snap(name, menu=False, debug=False):
+        page.wait_for_timeout(300)
+        path = root/'build'/f'debug-{name}.png'
+        canvas.screenshot(path=path)
+        with Image.open(path) as raw:
+            frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
+            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            return frame
+    def crop(im,rect):return im.crop(rect).tobytes()
+
+    key('F8')
+    tap(85,160)
+    snap('boda-menu',menu=True)
+    key('1')
+    def view(label,ms=0):
+        page.wait_for_timeout(ms)
+        return snap('boda-'+label,debug=True)
+    def prompt(label,ms=0):
+        im=view(label,ms)
+        assert len(set(im.crop((0,173,300,200)).getdata()))>1,label
+        return im
+    dock=view('muelle')
+    tap(313,98)
+    page.wait_for_timeout(2250)
+    key('Escape')
+    first=prompt('pirata')
+    key('1')
+    key('Escape')
+    view('botella',1250)
+    page.wait_for_timeout(1900)
+    key('Escape')
+    clear=view('libre')
+    assert crop(clear,(208,120,256,136))!=crop(dock,(208,120,256,136))
+    page.click('#save')
+    key('r')
+    page.click('#load')
+    view('recarga')
+    tap(314,101)
+    street=view('calle',1500)
+    tap(80,100)
+    page.wait_for_timeout(1800)
+    key('Escape')
+    prompt('invitacion')
+    for i,k in enumerate('112121'):
+        key(k)
+        key('Escape')
+        if i<5:prompt('pregunta'+str(i))
+    page.wait_for_timeout(2800)
+    key('Escape')
+    free=view('arco')
+    tap(21,77)
+    high=view('alta',6200)
+    assert crop(high,(10,30,260,90))!=crop(free,(10,30,260,90))
+    tap(64,92)
+    view('puerta',5000)
+    tap(160,94)
+    view('iglesia',750)
+    page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso' && window.peak()>0.001",timeout=6000)
+    key('Escape')
+    prompt('votos')
+    key('4')
+    key('Escape')
+    page.wait_for_timeout(900)
+    key('Escape')
+    prompt('altar')
+    key('1')
+    page.wait_for_timeout(8000)
+    view('aparicion',2300)
+    key('Escape')
+    governor=prompt("gobernadora")
+    for k in "111":
+        key(k)
+        key("Escape")
+    key("Escape")
+    done=view('final')
+    page.click('#save')
+    key('r')
+    page.click('#load')
+    restored=view('restaurada')
+    assert crop(governor,(208,67,234,121))!=crop(done,(208,67,234,121))
+    # La cabeza de LeChuck sigue animada tras restaurar la partida.
+    for rect in [(5,18,160,142),(160,18,197,72),(160,106,197,142),(197,18,310,142)]:
+        assert crop(restored,rect)==crop(done,rect),rect
+    for label,key in [('alta','0034'),('iglesia','0078'),('altar','0045')]:
+        with Image.open(root/'assets/backgrounds'/f'{key}.png') as im, Image.open(root/'build'/f'debug-boda-{label}.png') as raw:
+            reference=im.convert('RGB').crop((im.width-320,0,im.width,144))
+            actual=raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+            assert crop(actual,(5,18,55,67))==crop(reference,(5,18,55,67)),label
+    assert not errors,errors
+    browser.close()
+    print('OK muelle, calles, invitación, iglesia y altar')

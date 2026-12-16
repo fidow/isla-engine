@@ -1,0 +1,343 @@
+{
+  "welcome": [
+    "¿En qué te puedo ayudar, muchacho?"
+  ],
+  "again": [
+    "¿Si?"
+  ],
+  "intro": [
+    "Me llamo Guybrush Threepwood y soy un malvado pirata."
+  ],
+  "cost": [
+    "¿Cuánto quieres por este pollo tan chulo?"
+  ],
+  "palm": [
+    "¿Sabes leer las manos?  ¿Voy a ser rico?"
+  ],
+  "changed": [
+    "He cambiado de parecer sobre lo de saber mi futuro^ suéltalo ya."
+  ],
+  "voyage": [
+    "¿Viaje?  ¿Qué puedes decirme sobre mi viaje?"
+  ],
+  "leave": [
+    "Bonito lugar.  Creo que ya me iba."
+  ],
+  "wait": [
+    "Espera^",
+    "^no digas nada.",
+    "Presiento que te llamas^",
+    "^te llamas^",
+    "^Guybrush^",
+    "^Guybrush Pelonariz.",
+    "No^"
+  ],
+  "surname": [
+    "^Threepwood.",
+    "Guybrush Threepwood.",
+    "¿Verdad?"
+  ],
+  "amazing": [
+    "¡Vaya!  Eso es sorprendente.  ¿Sabes hacer más trucos?"
+  ],
+  "luck": [
+    "Sólo suerte."
+  ],
+  "tricks": [
+    "No me gustan los trucos.",
+    "Sólo digo la verdad."
+  ],
+  "friends": [
+    "La mayoría de mis conocidos se llaman Guybrush."
+  ],
+  "mind": [
+    "Sugiero que abras tu mente.  Te ayudará en tu futuro viaje."
+  ],
+  "chickenPrice": [
+    "Ahhh^",
+    "Presiento la culpabilidad de haber robado mi pollo."
+  ],
+  "keep": [
+    "Tómalo.",
+    "Quédatelo."
+  ],
+  "why": [
+    "¿Por qué no lo quieres?",
+    "¿Acaso tiene la negra por un antiguo hechizo vudú?"
+  ],
+  "no": [
+    "No^",
+    "^chirría la polea."
+  ],
+  "ready": [
+    "Bien^",
+    "^mis habilidades de adivina me dicen que estás interesado en tu futuro.",
+    "¿Estás seguro de que realmente quieres conocerlo?"
+  ],
+  "yes": [
+    "¡Sí!  Dime todo lo que me vaya a ocurrir."
+  ],
+  "refuse": [
+    "¡No!  No me digas nada.  La vida debe ser emocionante {espacio}     e inesperada."
+  ],
+  "fine": [
+    "Tú verás."
+  ],
+  "tired": [
+    "Noto que te estás cansando.",
+    "Vete, por favor."
+  ],
+  "see": [
+    "Veo que has cambiado de parecer."
+  ],
+  "journey": [
+    "¿Viaje?  ¿Qué puedes contarme sobre mi viaje?"
+  ],
+  "thought": [
+    "¿Creí que no querías saber tu futuro?"
+  ],
+  "sure": [
+    "¿Has cambiado de parecer?"
+  ],
+  "vision": [
+    "Estoy teniendo una visión^"
+  ],
+  "trip": [
+    "^Te veo en un viaje, un viaje muy largo."
+  ],
+  "captain": [
+    "Te veo de capitán en un barco."
+  ],
+  "good": [
+    "¡Bien!"
+  ],
+  "seeMore": [
+    "Veo^"
+  ],
+  "what": [
+    "¿Qué?",
+    "¿Qué ves?"
+  ],
+  "monkey": [
+    "Veo un mono gigante."
+  ],
+  "wow": [
+    "¡Vaya!"
+  ],
+  "inside": [
+    "Te veo dentro del mono gigante."
+  ],
+  "gross": [
+    "Qué asco."
+  ],
+  "waitAgain": [
+    "Espera^"
+  ],
+  "clear": [
+    "^ahora lo veo más claro."
+  ],
+  "stages": [
+    "Tu viaje tendrá varias etapas.",
+    "Verás cosas que hubiese sido mejor no ver.",
+    "Oirás cosas que hubiese sido mejor no oir."
+  ],
+  "lessons": [
+    "Aprenderás cosas que hubiese sido mejor no aprender."
+  ],
+  "which": [
+    "¿Qué tipo de cosas?",
+    "Odio las sorpresas."
+  ],
+  "stop": [
+    "¡NO!",
+    "No es el momento apropiado."
+  ],
+  "return": [
+    "Cuando sepas tu propósito, ven a verme^",
+    "^sólo entonces te lo diré."
+  ],
+  "horror": [
+    "¡Horror!"
+  ],
+  "gone": [
+    "Creo que ya no va a volver."
+  ],
+  "hello": [
+    "¿Hola?"
+  ],
+  "back": [
+    "¡Oye! He vuelto y ya estoy preparado para saber mi futuro."
+  ],
+  "leaveAgain": [
+    "Creo que me voy a ir."
+  ],
+  "nobody": [
+    "Creo que no hay nadie."
+  ],
+  "help": [
+    "¡Socorro!"
+  ],
+  "returned": [
+    "Has vuelto para conocer tu futuro."
+  ],
+  "governor": [
+    "Sí, debo ir en busca de la Gobernadora.",
+    "¿Podrías decirme algo que me sirva de ayuda?"
+  ],
+  "friendsReady": [
+    "Te veo con otros que desean ayudarte en tu causa."
+  ],
+  "friendsNeeded": [
+    "Antes has de encontrar a otros que te ayuden en tu causa."
+  ],
+  "flash": [
+    "Odio ese destello, me hace ver puntitos."
+  ],
+  "quiet": [
+    "¡Silencio!"
+  ],
+  "second": [
+    "Estoy teniendo otra visión."
+  ],
+  "must": [
+    "Debes^"
+  ],
+  "mustWhat": [
+    "¿Debo qué?"
+  ],
+  "island": [
+    "Debes viajar a Monkey Island™."
+  ],
+  "find": [
+    "Cuando llegues, tendrás que encontrar al pirata fantasma LeChuck."
+  ],
+  "hides": [
+    "Se esconde en las^",
+    "^profundidades de Monkey Island™."
+  ],
+  "only": [
+    "Sólo existe una cosa que pueda destruir a LeChuck."
+  ],
+  "whatNow": [
+    "¿Qué?"
+  ],
+  "root": [
+    "Es una antigua raíz.",
+    "Una vez preparada, la raíz puede destruir a un fantasma con sólo tocarle."
+  ],
+  "right": [
+    "¡Sí!"
+  ],
+  "more": [
+    "Estoy teniendo más^",
+    "^más visiones."
+  ],
+  "tell": [
+    "¡Suéltalo ya!"
+  ],
+  "cannibals": [
+    "Veo los caníbales que viven en el isla.",
+    "Te^",
+    "^están ayudando^",
+    "^o te están zampando^",
+    "No lo puedo determinar, la visión se está perdiendo."
+  ],
+  "great": [
+    "Genial"
+  ],
+  "go": [
+    "Ahora, sal y encuentra a la que te ama.",
+    "Pero ándate con cuidado^"
+  ],
+  "care": [
+    "No te preocupes, cuidaré de LeChuck."
+  ],
+  "careWho": [
+    "No cuides de LeChuck^ si no de tí y de lo que encuentres.",
+    "Lo que encuentres sobre tí mismo y sobre tu mundo."
+  ],
+  "haunt": [
+    "Te aterrorizará."
+  ],
+  "hens": [
+    "Pobres pollos^"
+  ],
+  "ritual": [
+    "Mejor no.  Seguramente estén reservados para un ritual pagano y no me gustaría estropearlo."
+  ],
+  "touch": [
+    "No gracias.  Prefiero no tocar ninguno de estos objetos vudú escalofriantes."
+  ],
+  "chickens": [
+    "Pobres pollos^"
+  ],
+  "salmonella": [
+    "No gracias. ¿No has oído hablar de la salmonella?"
+  ],
+  "atlas": [
+    "Un Atlas un tanto demacrado."
+  ],
+  "baskets": [
+    "Vaya, que habrá en esas cestas."
+  ],
+  "snakes": [
+    "La verdad, NO tengo tanta curiosidad por ver lo que hay dentro.",
+    "Probablemente, serpientes venenosas."
+  ],
+  "basket": [
+    "Hmmm^ Creo que oigo algo deslizarse."
+  ],
+  "bites": [
+    "No gracias.  Seguro que saltará algún animalucho y me morderá."
+  ],
+  "otherBaskets": [
+    "Vaya, qué habrá dentro de estas cestas."
+  ],
+  "jars": [
+    "Veamos, hay un jarro de restos de murciélago^",
+    "^una caja que pone, \"Escamas Variadas\"^",
+    "^una tarrina llena de copos de mono^",
+    "^y nudillos de gato."
+  ],
+  "knuckles": [
+    "¿¡¿Nudillos de Gato?!?",
+    "¡Qué bárbaro!"
+  ],
+  "sofa": [
+    "Parece confortable, pero horripilante."
+  ],
+  "sleep": [
+    "No gracias.  Nunca puedo dormir en sitios extraños"
+  ],
+  "trunk": [
+    "Seguro que hay un cuerpo dentro."
+  ],
+  "inspect": [
+    "Hmmm...",
+    "Un pollo de goma con una polea en el centro^",
+    "¿Para qué podría servir?"
+  ],
+  "rubber": [
+    "pollo de goma"
+  ],
+  "take": [
+    "Si sólo me llevo ésto, a lo mejor no lo echan de menos^"
+  ],
+  "wrong": [
+    "Un pollo con una polea en el medio debe tener un uso, pero seguro que no es éste."
+  ],
+  "bones": [
+    "Porbrecillo^",
+    "Fuese lo que fuese."
+  ],
+  "cup": [
+    "Vaya, ESTE sí que es el cáliz de un carpintero."
+  ],
+  "fear": [
+    "No puedo.  Lo temo."
+  ],
+  "bothWays": [
+    "¡Córcholis! Funciona en ambos sentidos.",
+    "Esto sí que es un pollo."
+  ]
+}

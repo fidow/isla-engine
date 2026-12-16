@@ -1,0 +1,261 @@
+#pragma once
+#include "game/dialogues/taberna.hpp"
+#include "engine/inventory/actions.hpp"
+
+namespace lookout::pier {
+// SC 141 changes three parts of the surname independently, then the final letter.
+inline std::u32string nickname(Town& town){
+    std::u32string name=U"Threepwood";
+    name[5]=U"bdfkmntz"[town.random(8)];
+    auto middle=town.random(6);
+    auto ending=town.random(4);
+    if(ending==1)name[8]='r';
+    if(ending==2)name.replace(7,2,U"al");
+    if(ending==3)name.replace(7,2,U"in");
+    if(!town.random(4))name[9]='k';
+    switch(middle){
+    case 1:name.replace(3,2,U"oo");break;
+    case 2:name.replace(3,2,U"a");break;
+    case 3:name.replace(3,2,U"u");break;
+    case 4:name.erase(5,1);break;
+    case 5:name.replace(2,4,U"ump");break;
+    }
+    return name;
+}
+struct Fall {
+    enum class Phase {Idle, Door, Excuse, Reply, Threat, Throw, Farewell, Tied, Drowned,
+                      Lift, Sword, Ladder, Climb, Reunion, Sailing, News, Ask, Oath, Pier, Exit};
+    using enum Phase;
+    Phase phase=Idle;
+    bool armed=false,abducted=false,fromWater=false,hasLetter=false;
+    int ticks=0,air=0,exitX=0;
+    Dialogue pages;
+    Actor sheriff{estate::foyer::sheriff,{89,94},Right,{}};
+    Actor player{guybrush,{100,105},Left,{}};
+    Actor chain{sea::rope,{128,129},Right,{}};
+    Actor lady{governor::elaine,{345,121},Left,{}};
+    Actor lookout{watchman,{-25,121},Right,{}};
+    static constexpr const char* excuses[]={"safe","friends","blocking","leave"};
+    static constexpr const char* questions[]={"asleep","destination","why","crew"};
+    bool active()const{return phase!=Idle;}
+    bool underwater()const{return phase>=Tied&&phase<=Climb;}
+    bool inside()const{return phase>=Door&&phase<=Reply;}
+    void say(const char* key,bool ego=false){
+        for(const auto& line:lines.at(key))pages.say(ego?Voice::Player:Voice::Other,line);
+    }
+    void start(Town& town,bool sword){
+        armed=sword;phase=Door;
+        auto text=lines.at("where").front();
+        if(auto at=text.find(U"{texto_30}");at!=text.npos)text.replace(at,10,nickname(town));
+        pages.say(Voice::Other,text);
+    }
+    std::vector<std::u32string> options()const{
+        std::vector<std::u32string> result;
+        if(phase==Excuse||phase==Ask)
+            for(int i=0;i<4;++i)result.push_back(lines.at(phase==Ask?questions[i]:excuses[i]).front());
+        return result;
+    }
+    void choose(int i){
+        if(i<0||i>3)return;
+        if(phase==Excuse){
+            phase=Reply;say(excuses[i],true);
+            say(i==0?"depth":i==1?"happy":"dip");
+            if(armed)say("surrender");
+            say("oops",true);
+        }else if(phase==Ask){
+            phase=Oath;say(questions[i],true);
+            if(i==0)say("guard");
+            if(i==3)say("difficult");
+            for(auto key:{"hideout","luck","forgot","note","take"})say(key);
+            if(fromWater)for(auto key:{"risk","love","realize","vow"})say(key,true);
+        }
+    }
+    void next(){
+        pages.clear();ticks=0;
+        switch(phase){
+        case Door:phase=Excuse;break;
+        case Excuse:case Reply:
+            phase=Threat;
+            player.pos={136,121};player.facing=Left;
+            sheriff.pos={176,121};sheriff.facing=Left;
+            for(auto key:{"end","trouble","plans","interfere","goodbye"})say(key);
+            break;
+        case Threat:phase=Throw;player.tick=sheriff.tick=0;break;
+        case Throw:phase=Farewell;say("lucky");break;
+        case Farewell:phase=Tied;player.pos={150,130};player.facing=Front;player.tick=0;break;
+        case Oath:hasLetter=true;[[fallthrough]];
+        case Reunion:phase=Pier;player.path.clear();player.pos={abducted?160:185,121};player.facing=Front;break;
+        case Sailing:case News:
+            phase=Ask;player.path.clear();lookout.path.clear();
+            player.pos={100,121};player.facing=Left;lookout.pos={60,121};lookout.facing=Right;
+            break;
+        default:break;
+        }
+    }
+    void skip(){
+        if(phase==Excuse||phase==Ask||phase==Drowned)return;
+        if(phase==Door)phase=Reply;
+        else if(phase==Threat)phase=Throw;
+        else if(phase==Throw)phase=Farewell;
+        next();
+    }
+    void kidnapping(bool wet,bool east=false){
+        fromWater=wet;abducted=true;
+        phase=Sailing;ticks=0;
+        player.pos={wet?245:east?345:-25,121};
+        player.path={{70,121}};
+        lookout.pos={-25,121};lookout.path.clear();
+    }
+    void surface(tavern::Memory& memory){
+        memory.acquire(tavern::Trial::Idol);
+        if(memory.allTrials())kidnapping(true);
+        else{
+            player.pos={300,121};player.path={{160,121}};
+            phase=Reunion;lady.path={{212,121}};
+            for(auto key:{"easy","pants","leaders","alive","governor","speak","finish","rescue","me","like",
+                          "odd","citizen","nobody","care","cared","ohGovernor","ohThreepwood","ohElaine",
+                          "ohGuybrush","sweet","sugar","lovely","handsome","kiss","no","what","here",
+                          "ashamed","feelings","promise","lied","house","ok","trials","but","hurry"}){
+                std::string_view k=key;
+                bool other=false;
+                for(auto role:{"alive","speak","rescue","odd","cared","ohThreepwood","ohGuybrush","sugar",
+                               "handsome","no","here","feelings","promise","lied","ok","trials"})
+                    if(k==role)other=true;
+                say(key,!other);
+            }
+        }
+    }
+    const Hotspot* hit(Point p)const{
+        auto obj=sea::scene.find(p);
+        return obj&&obj->id==950&&!armed?nullptr:obj;
+    }
+    void click(Point p,bool secondary,Actions& actions){
+        if(phase==Drowned){
+            if(p.x>=100&&p.y>=162)say("phone",true);
+            return;
+        }
+        if(!pages.empty()){pages.advance();return;}
+        if(phase==Pier){
+            if(p.y>143)return;
+            if(p.x<16||p.x>=304){phase=Exit;exitX=p.x<16?308:566;player.path={{p.x<16?-25:345,121}};}
+            else player.path={{p.x,121}};
+            return;
+        }
+        if(phase!=Tied)return;
+        int button=Actions::hit(p);
+        if(button>=0){actions.selected=verbs[button].verb;return;}
+        if(p.y>=144)return;
+        auto obj=hit(p);
+        auto verb=actions.selected;
+        actions.selected=Verb::Walk;
+        if(obj){
+            if(secondary)verb=obj->id==586?Verb::Take:Verb::Look;
+            if(obj->id==586&&verb==Verb::Take){
+                player.path={{137,128}};phase=Lift;ticks=0;return;
+            }
+            if(obj->id==585){say("tied",true);return;}
+            if(verb==Verb::Look){say(("look"+std::to_string(obj->id)).c_str(),true);return;}
+            p=obj->approach;
+        }
+        player.path={{std::clamp(p.x,74,184),128}};
+    }
+    void step(tavern::Memory& memory){
+        ++ticks;player.step(4,2);sheriff.step();lady.step();lookout.step();
+        pages.step();
+        if(phase==Tied){
+            ++air;
+            if(air==8*60*30)say("air",true);
+            if(air>=10*60*30){pages.clear();phase=Drowned;player.path.clear();ticks=0;}
+            return;
+        }
+        if(!pages.empty())return;
+        switch(phase){
+        case Door:case Reply:case Threat:case Farewell:case Reunion:case News:case Oath:next();break;
+        case Throw:if(ticks>=60)next();break;
+        case Lift:
+            if(!player.path.empty()){ticks=0;break;}
+            if(ticks==1){player.tick=0;player.facing=Front;}
+            if(ticks>=45){
+                if(armed){phase=Sword;player.path={{252,128}};}
+                else{phase=Ladder;player.path={{292,128}};}
+            }
+            break;
+        case Sword:
+            if(player.path.empty()){say("replace",true);phase=Ladder;}
+            break;
+        case Ladder:
+            if(player.path.empty()){
+                if(player.pos.x==252)player.path={{292,128}};
+                else{phase=Climb;player.facing=Back;player.path={{297,128}};ticks=0;}
+            }
+            break;
+        case Sailing:
+            if(ticks>=92&&player.path.empty()){
+                phase=News;player.path={{100,121}};lookout.path={{60,121}};
+                say("noise",true);say("confused",true);say("watch");say("kidnapped");say("who",true);
+                say("ship");if(fromWater)say("alone");say("gone");
+            }
+            break;
+        case Climb:if(ticks>=24)surface(memory);break;
+        case Exit:if(player.path.empty())phase=Idle;break;
+        default:break;
+        }
+    }
+    void draw(Screen& screen,const Actions& actions)const{
+        screen.camera=0;
+        auto& current=inside()?estate::foyer::broken:underwater()?sea::scene:scene;
+        screen.palette=current.colors;screen.mask=current.mask;
+        screen.background(current.background,0);
+        bool speaking=!pages.empty(),ego=speaking&&pages.current().voice==Voice::Player;
+        auto pos=player.pos;
+        int color=15;
+        if(inside()||phase==Threat||phase==Throw||phase==Farewell){
+            if(inside()){
+                screen.tile(estate::foyer::img633,{72,48},0);
+                player.render(screen,0,255,false,ego);
+            }else if(phase!=Farewell){
+                auto captive=player;
+                if(phase==Throw){captive.tick=std::max(0,ticks-8);captive.pose=6;}
+                captive.render(screen,0,255,false,false,&bound);
+            }
+            sheriff.render(screen,0,255,false,speaking&&!ego,nullptr,phase==Throw?6:0);
+            if(!ego){pos=sheriff.pos;color=12;}
+        }else if(underwater()){
+            if(phase>Lift||(phase==Lift&&ticks>=10))screen.tile(sea::cover586,{120,112},0);
+            if(!armed||phase>=Climb||(phase==Ladder&&pages.empty()))screen.tile(sea::cover950,{256,96},0);
+            if(phase==Tied||phase==Drowned){
+                auto cord=chain;
+                cord.facing=player.pos.x<128?Left:Right;
+                cord.pose=std::min(8,1+std::abs(player.pos.x-128)/7);
+                cord.render(screen,0,255,false);
+            }
+            auto diver=player;
+            if(phase==Lift&&ticks>0)diver.pose=8;
+            if(phase==Drowned)diver.pos.y-=std::min(23,ticks/2);
+            if(phase==Climb){diver.pos.y-=ticks*4;diver.pose=6;diver.tick=ticks;}
+            diver.render(screen,0,255,false,ego,phase==Climb?&shore::ladder:&sea::diver);
+            if(phase==Tied)actions.draw(screen,hit(actions.cursor));
+            if(phase==Drowned){
+                int i=0;
+                for(auto key:{"float","swell","rot","fish","see","hint"}){
+                    screen.label(lines.at(key).front(),{2+90*(i/3),153+9*(i%3)},11);++i;
+                }
+            }
+        }else{
+            if(phase==Sailing&&ticks<=90){
+                Actor boat{ghostShip,{75-ticks,58},Front,{},ticks,6};
+                boat.render(screen,0,255-ticks,false);
+            }
+            player.render(screen,0,255,false,ego);
+            if(phase!=Pier&&phase!=Exit){
+                const auto& guest=abducted?lookout:lady;
+                guest.render(screen,0,255,false,speaking&&!ego);
+                if(!ego){pos=guest.pos;color=abducted?7:13;}
+            }else if(phase==Pier){
+                screen.label(U"Ir a muelle",{122,150},11);
+            }
+        }
+        if(speaking)screen.speech(pages.current().text,pos.x,pos.y-48,color);
+    }
+};
+}

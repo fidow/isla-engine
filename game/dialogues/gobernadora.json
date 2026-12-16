@@ -1,0 +1,219 @@
+{
+  "caught": [
+    "¡Pero si aún no he acabado contigo!"
+  ],
+  "uh": [
+    "Uh-oh."
+  ],
+  "idol": [
+    "Creíste que podrías largarte con el Idolo de Múltiples Brazos, ¿Verdad?"
+  ],
+  "explain": [
+    "Verás, puedo explicarlo^"
+  ],
+  "meToo": [
+    "Yo también--"
+  ],
+  "poison": [
+    "Has envenenado a los caniches domésticos de la Gobernadora^"
+  ],
+  "sleeping": [
+    "¡Sólo están durmiendo!"
+  ],
+  "house": [
+    "^has irrumpido en su casa^"
+  ],
+  "ajar": [
+    "¡La puerta estaba semiabierta!"
+  ],
+  "art": [
+    "^¡y has robado una de sus más apreciadas piezas de arte!"
+  ],
+  "wrong": [
+    "No, ¡todo es al revés!"
+  ],
+  "really": [
+    "¿No me digas?"
+  ],
+  "listen": [
+    "Bien, oigamos tu explicación."
+  ],
+  "gift": [
+    "¡Me dijo que me lo podía quedar!"
+  ],
+  "loan": [
+    "¡Sólo iba a tomarlo prestado!"
+  ],
+  "museum": [
+    "¡Pertenece a un museo!"
+  ],
+  "leaders": [
+    "¡Los jefes piratas me obligaron a hacerlo!"
+  ],
+  "walk": [
+    "Sólo lo estaba sacando a pasear."
+  ],
+  "laugh": [
+    "¡Ja!"
+  ],
+  "arrival": [
+    "¿Qué ocurre aquí?"
+  ],
+  "charge": [
+    "Gobernadora, he pescado a este gorila llevándose su ídolo."
+  ],
+  "giftCharge": [
+    "¡Dice que se lo has dado!"
+  ],
+  "giftAnswer": [
+    "Así es. Se lo he dado."
+  ],
+  "loanCharge": [
+    "¡Ha dicho que se lo llevaba prestado!"
+  ],
+  "loanAnswer": [
+    "Así es. Se lo he prestado."
+  ],
+  "museumCharge": [
+    "¡Ha dicho que pertenece a un museo!"
+  ],
+  "museumAnswer": [
+    "Así es.  Es cierto."
+  ],
+  "leadersCharge": [
+    "¡Ha dicho que le han obligado los jefes piratas!"
+  ],
+  "leadersAnswer": [
+    "¡No es la primera persona decente a la que llevan por mal camino!"
+  ],
+  "walkCharge": [
+    "Dice que se lo llevaba a pasear."
+  ],
+  "walkAnswer": [
+    "Bien. Qué considerado."
+  ],
+  "what": [
+    "¿Cómo?"
+  ],
+  "heard": [
+    "Ya me has oído, Fester.",
+    "Lo realmente grave es ¿Cómo ha podido entrar estando tú de guardia?"
+  ],
+  "stammer": [
+    "Yo^ Eh^"
+  ],
+  "leave": [
+    "Sal de aquí, Fester.",
+    "Yo me encargo de esto."
+  ],
+  "huff": [
+    "¡Hmpf!"
+  ],
+  "later": [
+    "Me encargaré de ti más tarde."
+  ],
+  "excuse": [
+    "Ruego que le disculpes.",
+    "Es nuevo.",
+    "Soy la Gobernadora Marley^"
+  ],
+  "governor": [
+    "Gobernadora Elaine Marley."
+  ],
+  "giftEcho": [
+    "O sea, que te entregé el ídolo, ¿Eh?"
+  ],
+  "loanEcho": [
+    "O sea, sólo lo pediste prestado, ¿Eh?"
+  ],
+  "museumEcho": [
+    "O sea, mi ídolo debería estar en un museo, ¿Eh?"
+  ],
+  "leadersEcho": [
+    "O sea, te obligaron a hacerlo los jefes pirata, ¿Eh?"
+  ],
+  "walkEcho": [
+    "Estabas sacando a mi ídolo a pasear, ¿no es así?"
+  ],
+  "um": [
+    "Uhm^"
+  ],
+  "wow": [
+    "Vaya^"
+  ],
+  "well": [
+    "Bueno^"
+  ],
+  "this": [
+    "Esto^"
+  ],
+  "relax": [
+    "Relájese Sr. Threepwood.",
+    "Sé porqué está aquí."
+  ],
+  "first": [
+    "Créeme, no eres el primero que lo ha intentado.",
+    "Aunque, lo admito, casi nadie ha llegado tan lejos como tú."
+  ],
+  "em": [
+    "Em^"
+  ],
+  "eh": [
+    "Eh^"
+  ],
+  "wowAgain": [
+    "Vaya^"
+  ],
+  "nuts": [
+    "Narices^"
+  ],
+  "lookout": [
+    "Mi vigía me informó de tu llegada.",
+    "Quise conocerte desde el momento en que oí tu fascinante nombre."
+  ],
+  "pirate": [
+    "Dime, Guybrush, ¿Por qué quieres ser pirata?",
+    "No pareces uno de ellos."
+  ],
+  "face": [
+    "Tu rostro es demasiado^"
+  ],
+  "sweet": [
+    "^dulce."
+  ],
+  "blfft": [
+    "Blfft^"
+  ],
+  "grlpyt": [
+    "Grlpyt^"
+  ],
+  "hmlggd": [
+    "Hmlggd^"
+  ],
+  "rldft": [
+    "Rldft^"
+  ],
+  "see": [
+    "Ya veo^",
+    "Obviamente no tienes ganas de charlar ¿Verdad?"
+  ],
+  "farewell": [
+    "Supongo que tienes otras cosas más emocionantes que hacer.",
+    "Y no voy a malgastar su tiempo, Sr. Threepwood."
+  ],
+  "bgglw": [
+    "¡Bgglw!"
+  ],
+  "mfrnkf": [
+    "¿Mfrnkf?"
+  ],
+  "dmnkly": [
+    "Dmnkly^"
+  ],
+  "gosh": [
+    "--vaya--"
+  ],
+  "regret": [
+    "Ojalá supiese cómo hablar a las mujeres."
+  ]
+}

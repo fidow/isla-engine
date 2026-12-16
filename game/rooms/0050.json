@@ -1,0 +1,134 @@
+{
+  "name": "cu-brush",
+  "width": 320,
+  "height": 200,
+  "areas": [
+    {
+      "corners": [
+        [
+          48,
+          32
+        ],
+        [
+          88,
+          32
+        ],
+        [
+          88,
+          68
+        ],
+        [
+          48,
+          68
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [
+    [
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  ],
+  "objects": [
+    {
+      "id": 607,
+      "name": "",
+      "x": 112,
+      "y": 80,
+      "width": 64,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 608,
+      "name": "",
+      "x": 112,
+      "y": 80,
+      "width": 64,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 609,
+      "name": "",
+      "x": 112,
+      "y": 80,
+      "width": 64,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 610,
+      "name": "",
+      "x": 112,
+      "y": 80,
+      "width": 64,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 611,
+      "name": "",
+      "x": 112,
+      "y": 80,
+      "width": 64,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 612,
+      "name": "",
+      "x": 104,
+      "y": 56,
+      "width": 80,
+      "height": 96,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    }
+  ],
+  "transitions": [],
+  "masks": [],
+  "scaling": []
+}

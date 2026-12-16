@@ -1,0 +1,550 @@
+{
+  "whereGone": [
+    "Oye, ¿Dónde has ido?",
+    "Camino hasta la otra punta de la isla para conseguirte una cita con la Sword Master--",
+    "--quién, por cierto, dice que te tires al río--"
+  ],
+  "goneAgain": [
+    "--y cuando vuelvo, ¡ya no estás!"
+  ],
+  "warning": [
+    "¡Te voy a volver a hacer un favor, ladronzuelo desagradecido!"
+  ],
+  "repeatWarning": [
+    "¡Te voy a volver a hacer un favor!"
+  ],
+  "watching": [
+    "Te he echado el ojo, muchacho.",
+    "Si me robas algo, te rompo las piernas."
+  ],
+  "welcome": [
+    "Hola, muchachote."
+  ],
+  "surprise": [
+    "Vaya^",
+    "Aquí dentro sólo hay esta nota."
+  ],
+  "anotherSurprise": [
+    "Vaya^",
+    "Está vacía."
+  ],
+  "search": [
+    "Estás buscando a un Sword Master, ¿Eh?",
+    "¡A mí me parece que más bien buscas un descuento de pillo!",
+    "¡Ya veremos si vuelvo a fiarme de ti, cacho comadreja!"
+  ],
+  "caughtAgain": [
+    "¡No puedo creer que casi pico otra vez!"
+  ],
+  "keelhaul": [
+    "¡Jóven, necesitas pasar por debajo de la quilla!"
+  ],
+  "cheap": [
+    "¡No es tan caro!",
+    "Cómpralo de una vez, tacaño"
+  ],
+  "heart": [
+    "Te crees que me va a dar un paro cardíaco por andar tanto, ¿Verdad?",
+    "¡Ja!"
+  ],
+  "funny": [
+    "Cada vez es más gracioso, ¿Verdad?"
+  ],
+  "comeHere": [
+    "¡Ven aquí!"
+  ],
+  "aha": [
+    "¡Ah-ha!"
+  ],
+  "thief": [
+    "¡Te pillé, pequeño ladronzuelo!"
+  ],
+  "repeatThief": [
+    "¡Te pillé de nuevo, pequeña rata!",
+    "Nunca aprenderás, ¿Verdad?"
+  ],
+  "payNow": [
+    "Vale, saca la pasta ya."
+  ],
+  "paySingle": [
+    "¿Quizás quieras pagar eso?"
+  ],
+  "payBoth": [
+    "¿Quizás quieras pagar por ello?"
+  ],
+  "whatAbout": [
+    "¿Y qué?"
+  ],
+  "keep": [
+    "Me lo quedo."
+  ],
+  "price": [
+    "¿Cuánto cuesta?"
+  ],
+  "decline": [
+    "No lo quiero."
+  ],
+  "neverFails": [
+    "¡Nunca falla!",
+    "¡Salgo un momentito a la calle y algún idiota toca el timbre de las narices!"
+  ],
+  "youAgain": [
+    "Tenías que ser tú otra vez."
+  ],
+  "masterSays": [
+    "Por cierto, la Sword Master dice que te puedes tirar al río."
+  ],
+  "returnSword": [
+    "No se admiten devoluciones."
+  ],
+  "returnShovel": [
+    "No se admiten devoluciones."
+  ],
+  "refuse": [
+    "No gracias. Me gusta mi aliento tal y como está."
+  ],
+  "purpose": [
+    "¿Para qué es eso?"
+  ],
+  "fool": [
+    "No soy tan tonto."
+  ],
+  "retort": [
+    "No dije que lo fueses.",
+    "Al menos no lo dije en público."
+  ],
+  "cash": [
+    "Sólo pagos en efectivo."
+  ],
+  "ask": [
+    "¿Qué quieres?"
+  ],
+  "sword": [
+    "Preguntar sobre esta espada^"
+  ],
+  "shovel": [
+    "Preguntar sobre esta pala^"
+  ],
+  "master": [
+    "Estoy buscando al Sword Master de Mêlée Island™."
+  ],
+  "practice": [
+    "Ahora que tengo una espada, ¿con quién la puedo usar?"
+  ],
+  "credit": [
+    "Quisiera obtener una carta de crédito."
+  ],
+  "mint": [
+    "Me vendría muy bien un caramelo de menta."
+  ],
+  "spray": [
+    "Me gustaría comprar insecticida."
+  ],
+  "file": [
+    "¿Vende limas?"
+  ],
+  "browse": [
+    "Sólo quiero mirar."
+  ],
+  "justBrowse": [
+    "Por el momento, sólo quiero mirar."
+  ],
+  "swordAgain": [
+    "Ya te lo he dicho, son 100 doblones.",
+    "¿Tienes suficientes doblones esta vez?"
+  ],
+  "swordPrice": [
+    "Son 100 doblones.",
+    "Lo tomas o lo dejas."
+  ],
+  "swordBuy": [
+    "Me la quedo."
+  ],
+  "swordBroke": [
+    "No tengo suficientes doblones."
+  ],
+  "swordDecline": [
+    "No la quiero."
+  ],
+  "swordDeal": [
+    "Fenómeno."
+  ],
+  "swordPraise": [
+    "Los mejores 100 doblones que hayas podido gastar."
+  ],
+  "expected": [
+    "Me lo suponía."
+  ],
+  "waste": [
+    "¿De qué otra forma quieres que pierda mi tiempo?"
+  ],
+  "shovelAgain": [
+    "El mismo precio que la última vez:",
+    "75 doblones."
+  ],
+  "shovelPrice": [
+    "Otro soñador-buscador de tesoros, ¿Eh?",
+    "Eso te costará 75 doblones."
+  ],
+  "shovelBuy": [
+    "Me la llevo."
+  ],
+  "shovelBroke": [
+    "¿75 doblones?  No tengo tantos doblones."
+  ],
+  "shovelDecline": [
+    "No la quiero."
+  ],
+  "shovelDeal": [
+    "Fenómeno.",
+    "Es una inversión segura, créeme.",
+    "Encontrarás 75 doblones bajo tierra en seguida.",
+    "pero recuerda dejar un poco para los demás, ¿Vale?",
+    "¡Ja ja ja!"
+  ],
+  "putBack": [
+    "Entonces vuelve a dejarlo en su sitio."
+  ],
+  "afford": [
+    "¿Hay algo en mi tienda que PUEDAS pagar?"
+  ],
+  "goodFight": [
+    "Bueno, si estás buscando una buena pelea^",
+    "En Mêlee Island™ tenemos la mejor luchadora de espada de todo el Caribe.",
+    "Lógicamente nadie sabe donde está su guarida secreta^"
+  ],
+  "rejected": [
+    "Ya te lo he dicho, no quiere verte."
+  ],
+  "askAgain": [
+    "¿Quizás, si se lo volvieses a preguntar?"
+  ],
+  "trick": [
+    "¡Ya, como si me fuese a dejar engañar otra vez con ese truco!"
+  ],
+  "please": [
+    "Anda, porfa.",
+    "No robaré nada esta vez, te lo prometo."
+  ],
+  "backSoon": [
+    "Vuelvo enseguida."
+  ],
+  "wait": [
+    "¡Un minuto!"
+  ],
+  "weasel": [
+    "Pequeña comadreja, ladronzuelo^",
+    "^casi me convences para que volviese a ir."
+  ],
+  "suspicion": [
+    "No creerás que soy tan estúpido como para intentar el mismo truco tres veces, ¿Verdad?"
+  ],
+  "annoyed": [
+    "Estás empezando a ponerme de mal humor."
+  ],
+  "swordMaster": [
+    "¿El Sword Master de Mêlée Island™?",
+    "Vaya^ No lo  sé^",
+    "Nadie conoce dónde está su guarida secreta^"
+  ],
+  "onlyMe": [
+    "^nadie excepto yo.",
+    "Tendría que preguntarle si está de acuerdo en que te enseñe el camino."
+  ],
+  "well": [
+    "Vaya^"
+  ],
+  "walkThere": [
+    "Imagino que podría caminar hasta allí^"
+  ],
+  "again": [
+    "^OTRA VEZ."
+  ],
+  "onceMore": [
+    "^OTRA VEZ MAS."
+  ],
+  "beBack": [
+    "Vuelvo enseguida."
+  ],
+  "dontTouch": [
+    "¡Y NO TOQUES NADA!"
+  ],
+  "watchingYou": [
+    "¡Te tengo el ojo echado, comadreja!",
+    "¡No intentes nada!"
+  ],
+  "tricks": [
+    "¡Y no intentes usar ningún truco!"
+  ],
+  "cantBelieve": [
+    "¡No puedo creer que vaya a hacer ésto otra vez!"
+  ],
+  "estimate": [
+    "Estaré de vuelta aproximádamente en cinco segundos."
+  ],
+  "handsOff": [
+    "Y NO TOQUES--"
+  ],
+  "fedUp": [
+    "Vaya, estoy harto de esta caca."
+  ],
+  "boredEyes": [
+    "Bla, bla, bla, ojos detrás de mi mente, bla, bla, bla, bla^",
+    "^bla, bla, bla, que te retuerzan el cuello, bla, bla^",
+    "^ya sabes como es el cuento^"
+  ],
+  "bored": [
+    "Esto empieza a aburrirme."
+  ],
+  "really": [
+    "¡Ah sí! ¿No me digas?",
+    "¿Tienes trabajo?"
+  ],
+  "job": [
+    "Por fin has encontrado un trabajo, ¿eh?"
+  ],
+  "yesJob": [
+    "Sí, claro que sí."
+  ],
+  "noJob": [
+    "La verdad es que no tengo trabajo."
+  ],
+  "agreed": [
+    "De acuerdo.",
+    "Cogeré una de mis cartas y la rellenaremos."
+  ],
+  "letsSee": [
+    "Veamos^",
+    "¿Qué trabajo me dijiste que tenías?"
+  ],
+  "pirate": [
+    "Soy pirata, borracho de grog y maloliente."
+  ],
+  "waiter": [
+    "Estoy de camarero en el Scumm Bar."
+  ],
+  "acrobat": [
+    "Soy un acróbata en un circo ambulante."
+  ],
+  "cleaner": [
+    "Limpio barcos en la tienda de segunda mano de Stan."
+  ],
+  "unemployed": [
+    "La verdad es que estoy en paro."
+  ],
+  "smelly": [
+    "Maloliente, sí^",
+    "Borracho, a lo mejor^",
+    "Pero ¿pirata?",
+    "No me hagas reir.",
+    "Vuelve cuando tengas un tatuaje o una pata de madera o un parche en el ojo, por el amor de Dios."
+  ],
+  "queen": [
+    "^y yo soy la Reina de Inglaterra.",
+    "El cocinero sirve sus propias mesas."
+  ],
+  "spitting": [
+    "Disfruta escupiendo personalmente a sus clientes.",
+    "Además de estar parado, ¡eres un mentiroso!"
+  ],
+  "brothers": [
+    "¿Eres uno de los hermanos Fettucini?",
+    "¿Y tu estúpido acento?",
+    "¿Y dónde están tus estúpidas zapatillas?"
+  ],
+  "realJob": [
+    "Vuelve cuando tengas un trabajo en una empresa solvente."
+  ],
+  "cleanBoat": [
+    "No he visto un barco límpio allí desde hace años.",
+    "O bien me estás mintiendo o sólo eres un obrerete.",
+    "De todas formas, no te creo."
+  ],
+  "honest": [
+    "Aprecio tu honestidad.",
+    "Pero no he llegado a los ochenta y tres años por primo."
+  ],
+  "noCredit": [
+    "No hay trabajo, no hay crédito.",
+    "Vuelve a visitarme cuando tengas trabajo y hablaremos."
+  ],
+  "thanks": [
+    "Gracias por decírmelo.",
+    "Aprecio tu honestidad.",
+    "Pero no he llegado a los ochenta y tres años por primo.",
+    "No hay trabajo, no hay crédito."
+  ],
+  "findJob": [
+    "Vuelve cuando tengas trabajo."
+  ],
+  "ofCourse": [
+    "¡Ni que lo digas!"
+  ],
+  "takeOne": [
+    "Toma uno^",
+    "^por favor.",
+    "¡Llévate el paquete entero!",
+    "Te costará un doblón."
+  ],
+  "notFree": [
+    "Sí que tengo, pero no son gratis."
+  ],
+  "laugh": [
+    "¡Ja!",
+    "Seguro que sí.",
+    "pero no tengo ninguna."
+  ],
+  "nailFile": [
+    "¿A qué te refieres, a limas de uña o a limas de fruta?"
+  ],
+  "yes": [
+    "Sí."
+  ],
+  "limes": [
+    "Limas de fruta."
+  ],
+  "nails": [
+    "Limas de uñas."
+  ],
+  "metal": [
+    "No, las que son de metal para abrir cerrojos."
+  ],
+  "ah": [
+    "Ah.",
+    "Perdona, ya no nos quedan."
+  ],
+  "whatElse": [
+    "¿Qué más quieres?"
+  ],
+  "boutique": [
+    "Oye, esto no es una boutique.",
+    "No tardes todo el día."
+  ],
+  "lick": [
+    "Vale, pero no chupes nada."
+  ],
+  "whatever": [
+    "Lo que tú digas."
+  ],
+  "okay": [
+    "Vale.",
+    "Despiértame si necesitas algo."
+  ],
+  "home": [
+    "Estás en tu casa, machote."
+  ],
+  "sale": [
+    "Las palas están de oferta hoy^"
+  ],
+  "hurry": [
+    "¿Podrías darte prisa?",
+    "Hoy quería cerrar pronto."
+  ],
+  "steal": [
+    "Si estabas pensando en robarme lo llevas claro."
+  ],
+  "faster": [
+    "¡Date prisa!"
+  ],
+  "buy": [
+    "¡Vamos!  Compra lo que sea."
+  ],
+  "museum": [
+    "¿Dónde crees que estás?  ¿En un museo?"
+  ],
+  "time": [
+    "No dispongo de todo el día."
+  ],
+  "comeOn": [
+    "¡Vamos, machote!"
+  ],
+  "think": [
+    "No pienses, ¡compra!"
+  ],
+  "shelter": [
+    "¿Has entrado a mi tienda para resguardarte del frío, o necesitas algo?"
+  ],
+  "asleep": [
+    "Estás esperando a que me quede dormido ¿O qué?"
+  ],
+  "help": [
+    "¿Te puedo ayudar?"
+  ],
+  "bargain": [
+    "Las espadas están a precio de ganga^"
+  ],
+  "ugly": [
+    "Parece feo y malvado."
+  ],
+  "mother": [
+    "¿Ah sí?  Pues tu madre también."
+  ],
+  "swordLabel": [
+    "\"SLASHMASTER™ -- Cuando necesitas una espada  tan hábil como tú.\""
+  ],
+  "dogs": [
+    "¿Con esos perros indefensos?"
+  ],
+  "cruel": [
+    "¡Es inhumano!"
+  ],
+  "safeLabel": [
+    "\"Cerrajeros Davey Jones™:\nLo último en cajas de seguridad a prueba de robo, fuego y grog.\""
+  ],
+  "safeProof": [
+    "Esta caja fuerte es a prueba de grog.",
+    "Lo pone aquí mismo."
+  ],
+  "safeFail": [
+    "No creo que eso lo vaya a abrir."
+  ],
+  "locked": [
+    "Está cerrada."
+  ],
+  "closed": [
+    "Ya está cerrada."
+  ],
+  "handleLabel": [
+    "\"Maneja tus ahorros con las manijas GRIPMASTER™.\""
+  ],
+  "stayAway": [
+    "¡Oye!  ¡No te acerques a éso!"
+  ],
+  "hands": [
+    "¡No toques éso con tus sucias pezuñas!"
+  ],
+  "mintLabel": [
+    "BREATHMASTER™  -- Para el pirata al que le importa la primera impresión."
+  ],
+  "refreshing": [
+    "¡Oooo!  ¡Qué refrescante!"
+  ],
+  "shovelLabel": [
+    "\"DIGMASTER™ -- La única pala para los entusiastas- buscadores de tesoros de verdad.\""
+  ],
+  "creditLabel": [
+    "Yo, el honorable tendero, me hago responsable por las deudas ocasionadas por el portador de esta nota por cualquier cantidad siempre que sea inferior a 5000 doblones."
+  ],
+  "ring": [
+    "\"Toque la campanilla.\""
+  ],
+  "leaveBell": [
+    "Mejor no tocarla.",
+    "Ese tendero me quitaría la cabeza de un mordisco."
+  ],
+  "mintOffer": [
+    "Me vendría muy bien un caramelo de menta."
+  ],
+  "mintYes": [
+    "¡Ni que lo digas!"
+  ],
+  "mintSale": [
+    "Toma uno^",
+    "^por favor.",
+    "¡Llévate el paquete entero!",
+    "Te costará un doblón."
+  ],
+  "mintPoor": [
+    "Sí que tengo, pero no son gratis."
+  ]
+}

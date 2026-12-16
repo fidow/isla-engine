@@ -1,0 +1,4749 @@
+{
+  "resumen": {
+    "registros": 466,
+    "salas": 56,
+    "distintos": 0,
+    "sin_datos_imagen": 22,
+    "con_png": 444,
+    "con_referencia_directa": 197
+  },
+  "objetos": [
+    {
+      "sala": 1,
+      "objeto": 19,
+      "nombre": "",
+      "bytes_imagen": 7594,
+      "diferencias": [],
+      "png": "assets/objects/0001-0019.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 1,
+      "objeto": 20,
+      "nombre": "",
+      "bytes_imagen": 2588,
+      "diferencias": [],
+      "png": "assets/objects/0001-0020.png",
+      "referencias": [
+        "EN/drawObject"
+      ]
+    },
+    {
+      "sala": 1,
+      "objeto": 21,
+      "nombre": "",
+      "bytes_imagen": 5552,
+      "diferencias": [],
+      "png": "assets/objects/0001-0021.png",
+      "referencias": []
+    },
+    {
+      "sala": 1,
+      "objeto": 22,
+      "nombre": "",
+      "bytes_imagen": 2342,
+      "diferencias": [],
+      "png": "assets/objects/0001-0022.png",
+      "referencias": []
+    },
+    {
+      "sala": 1,
+      "objeto": 23,
+      "nombre": "",
+      "bytes_imagen": 416,
+      "diferencias": [],
+      "png": "assets/objects/0001-0023.png",
+      "referencias": []
+    },
+    {
+      "sala": 2,
+      "objeto": 33,
+      "nombre": "",
+      "bytes_imagen": 150,
+      "diferencias": [],
+      "png": "assets/objects/0002-0033.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 3,
+      "objeto": 44,
+      "nombre": "fuerte",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": [
+        "EN/setClass"
+      ]
+    },
+    {
+      "sala": 3,
+      "objeto": 45,
+      "nombre": "",
+      "bytes_imagen": 48,
+      "diferencias": [],
+      "png": "assets/objects/0003-0045.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 4,
+      "objeto": 59,
+      "nombre": "cauce seco de río",
+      "bytes_imagen": 5152,
+      "diferencias": [],
+      "png": "assets/objects/0004-0059.png",
+      "referencias": [
+        "EN/getState",
+        "EN/setClass",
+        "EN/setObjectName"
+      ]
+    },
+    {
+      "sala": 5,
+      "objeto": 43,
+      "nombre": "",
+      "bytes_imagen": 128,
+      "diferencias": [],
+      "png": "assets/objects/0005-0043.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 6,
+      "objeto": 79,
+      "nombre": "",
+      "bytes_imagen": 80,
+      "diferencias": [],
+      "png": "assets/objects/0006-0079.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 7,
+      "objeto": 84,
+      "nombre": "baúl",
+      "bytes_imagen": 369,
+      "diferencias": [],
+      "png": "assets/objects/0007-0084.png",
+      "referencias": [
+        "OC_0083/getState",
+        "OC_0083/setState"
+      ]
+    },
+    {
+      "sala": 7,
+      "objeto": 86,
+      "nombre": "",
+      "bytes_imagen": 288,
+      "diferencias": [],
+      "png": "assets/objects/0007-0086.png",
+      "referencias": []
+    },
+    {
+      "sala": 8,
+      "objeto": 99,
+      "nombre": "",
+      "bytes_imagen": 185,
+      "diferencias": [],
+      "png": "assets/objects/0008-0099.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 8,
+      "objeto": 100,
+      "nombre": "",
+      "bytes_imagen": 181,
+      "diferencias": [],
+      "png": "assets/objects/0008-0100.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 8,
+      "objeto": 101,
+      "nombre": "",
+      "bytes_imagen": 186,
+      "diferencias": [],
+      "png": "assets/objects/0008-0101.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 8,
+      "objeto": 102,
+      "nombre": "",
+      "bytes_imagen": 188,
+      "diferencias": [],
+      "png": "assets/objects/0008-0102.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 8,
+      "objeto": 103,
+      "nombre": "",
+      "bytes_imagen": 189,
+      "diferencias": [],
+      "png": "assets/objects/0008-0103.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 8,
+      "objeto": 104,
+      "nombre": "",
+      "bytes_imagen": 188,
+      "diferencias": [],
+      "png": "assets/objects/0008-0104.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 10,
+      "objeto": 113,
+      "nombre": "",
+      "bytes_imagen": 11991,
+      "diferencias": [],
+      "png": "assets/objects/0010-0113.png",
+      "referencias": [
+        "EX/setState",
+        "SC_0149/drawObject"
+      ]
+    },
+    {
+      "sala": 10,
+      "objeto": 117,
+      "nombre": "",
+      "bytes_imagen": 90,
+      "diferencias": [],
+      "png": "assets/objects/0010-0117.png",
+      "referencias": []
+    },
+    {
+      "sala": 10,
+      "objeto": 118,
+      "nombre": "",
+      "bytes_imagen": 90,
+      "diferencias": [],
+      "png": "assets/objects/0010-0118.png",
+      "referencias": []
+    },
+    {
+      "sala": 10,
+      "objeto": 119,
+      "nombre": "",
+      "bytes_imagen": 90,
+      "diferencias": [],
+      "png": "assets/objects/0010-0119.png",
+      "referencias": []
+    },
+    {
+      "sala": 10,
+      "objeto": 120,
+      "nombre": "",
+      "bytes_imagen": 90,
+      "diferencias": [],
+      "png": "assets/objects/0010-0120.png",
+      "referencias": []
+    },
+    {
+      "sala": 10,
+      "objeto": 121,
+      "nombre": "",
+      "bytes_imagen": 90,
+      "diferencias": [],
+      "png": "assets/objects/0010-0121.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 124,
+      "nombre": "",
+      "bytes_imagen": 391,
+      "diferencias": [],
+      "png": "assets/objects/0011-0124.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 125,
+      "nombre": "",
+      "bytes_imagen": 394,
+      "diferencias": [],
+      "png": "assets/objects/0011-0125.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 126,
+      "nombre": "",
+      "bytes_imagen": 354,
+      "diferencias": [],
+      "png": "assets/objects/0011-0126.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0203/walkActorToObject"
+      ]
+    },
+    {
+      "sala": 11,
+      "objeto": 128,
+      "nombre": "",
+      "bytes_imagen": 938,
+      "diferencias": [],
+      "png": "assets/objects/0011-0128.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 129,
+      "nombre": "",
+      "bytes_imagen": 1004,
+      "diferencias": [],
+      "png": "assets/objects/0011-0129.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 130,
+      "nombre": "",
+      "bytes_imagen": 1128,
+      "diferencias": [],
+      "png": "assets/objects/0011-0130.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 131,
+      "nombre": "",
+      "bytes_imagen": 1184,
+      "diferencias": [],
+      "png": "assets/objects/0011-0131.png",
+      "referencias": [
+        "EN/getState"
+      ]
+    },
+    {
+      "sala": 11,
+      "objeto": 132,
+      "nombre": "",
+      "bytes_imagen": 3966,
+      "diferencias": [],
+      "png": "assets/objects/0011-0132.png",
+      "referencias": [
+        "LS_0205/drawObject"
+      ]
+    },
+    {
+      "sala": 11,
+      "objeto": 133,
+      "nombre": "",
+      "bytes_imagen": 255,
+      "diferencias": [],
+      "png": "assets/objects/0011-0133.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 134,
+      "nombre": "",
+      "bytes_imagen": 287,
+      "diferencias": [],
+      "png": "assets/objects/0011-0134.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 135,
+      "nombre": "",
+      "bytes_imagen": 332,
+      "diferencias": [],
+      "png": "assets/objects/0011-0135.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 136,
+      "nombre": "",
+      "bytes_imagen": 309,
+      "diferencias": [],
+      "png": "assets/objects/0011-0136.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 137,
+      "nombre": "",
+      "bytes_imagen": 263,
+      "diferencias": [],
+      "png": "assets/objects/0011-0137.png",
+      "referencias": []
+    },
+    {
+      "sala": 11,
+      "objeto": 952,
+      "nombre": "",
+      "bytes_imagen": 117,
+      "diferencias": [],
+      "png": "assets/objects/0011-0952.png",
+      "referencias": [
+        "LS_0207/drawObject"
+      ]
+    },
+    {
+      "sala": 12,
+      "objeto": 140,
+      "nombre": "",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": [
+        "LS_0203/setState"
+      ]
+    },
+    {
+      "sala": 12,
+      "objeto": 145,
+      "nombre": "",
+      "bytes_imagen": 1131,
+      "diferencias": [],
+      "png": "assets/objects/0012-0145.png",
+      "referencias": [
+        "LS_0203/drawObject",
+        "LS_0203/setState"
+      ]
+    },
+    {
+      "sala": 12,
+      "objeto": 146,
+      "nombre": "",
+      "bytes_imagen": 1056,
+      "diferencias": [],
+      "png": "assets/objects/0012-0146.png",
+      "referencias": [
+        "LS_0203/drawObject"
+      ]
+    },
+    {
+      "sala": 12,
+      "objeto": 147,
+      "nombre": "",
+      "bytes_imagen": 942,
+      "diferencias": [],
+      "png": "assets/objects/0012-0147.png",
+      "referencias": [
+        "EN/getState",
+        "OC_0138/getState"
+      ]
+    },
+    {
+      "sala": 12,
+      "objeto": 148,
+      "nombre": "",
+      "bytes_imagen": 216,
+      "diferencias": [],
+      "png": "assets/objects/0012-0148.png",
+      "referencias": [
+        "LS_0204/drawObject",
+        "LS_0205/drawObject"
+      ]
+    },
+    {
+      "sala": 12,
+      "objeto": 150,
+      "nombre": "",
+      "bytes_imagen": 1924,
+      "diferencias": [],
+      "png": "assets/objects/0012-0150.png",
+      "referencias": []
+    },
+    {
+      "sala": 12,
+      "objeto": 151,
+      "nombre": "",
+      "bytes_imagen": 1915,
+      "diferencias": [],
+      "png": "assets/objects/0012-0151.png",
+      "referencias": []
+    },
+    {
+      "sala": 12,
+      "objeto": 152,
+      "nombre": "",
+      "bytes_imagen": 1906,
+      "diferencias": [],
+      "png": "assets/objects/0012-0152.png",
+      "referencias": []
+    },
+    {
+      "sala": 12,
+      "objeto": 153,
+      "nombre": "",
+      "bytes_imagen": 1074,
+      "diferencias": [],
+      "png": "assets/objects/0012-0153.png",
+      "referencias": []
+    },
+    {
+      "sala": 12,
+      "objeto": 154,
+      "nombre": "",
+      "bytes_imagen": 1064,
+      "diferencias": [],
+      "png": "assets/objects/0012-0154.png",
+      "referencias": []
+    },
+    {
+      "sala": 12,
+      "objeto": 155,
+      "nombre": "",
+      "bytes_imagen": 1109,
+      "diferencias": [],
+      "png": "assets/objects/0012-0155.png",
+      "referencias": []
+    },
+    {
+      "sala": 12,
+      "objeto": 156,
+      "nombre": "",
+      "bytes_imagen": 1113,
+      "diferencias": [],
+      "png": "assets/objects/0012-0156.png",
+      "referencias": [
+        "OC_0138/getState",
+        "OC_0160/getState"
+      ]
+    },
+    {
+      "sala": 14,
+      "objeto": 177,
+      "nombre": "",
+      "bytes_imagen": 437,
+      "diferencias": [],
+      "png": "assets/objects/0014-0177.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 14,
+      "objeto": 178,
+      "nombre": "",
+      "bytes_imagen": 436,
+      "diferencias": [],
+      "png": "assets/objects/0014-0178.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 14,
+      "objeto": 180,
+      "nombre": "",
+      "bytes_imagen": 87,
+      "diferencias": [],
+      "png": "assets/objects/0014-0180.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 15,
+      "objeto": 187,
+      "nombre": "",
+      "bytes_imagen": 1804,
+      "diferencias": [],
+      "png": "assets/objects/0015-0187.png",
+      "referencias": [
+        "EN/getState",
+        "LS_0202/getState",
+        "SC_0044/setState"
+      ]
+    },
+    {
+      "sala": 15,
+      "objeto": 188,
+      "nombre": "",
+      "bytes_imagen": 2588,
+      "diferencias": [],
+      "png": "assets/objects/0015-0188.png",
+      "referencias": [
+        "SC_0044/setState"
+      ]
+    },
+    {
+      "sala": 15,
+      "objeto": 189,
+      "nombre": "",
+      "bytes_imagen": 198,
+      "diferencias": [],
+      "png": "assets/objects/0015-0189.png",
+      "referencias": [
+        "SC_0044/drawObject"
+      ]
+    },
+    {
+      "sala": 15,
+      "objeto": 193,
+      "nombre": "pólvora",
+      "bytes_imagen": 120,
+      "diferencias": [],
+      "png": "assets/objects/0015-0193.png",
+      "referencias": [
+        "LS_0200/classOfIs",
+        "LS_0200/setClass",
+        "OC_0163/classOfIs",
+        "OC_0163/setClass",
+        "OC_0191/drawObject",
+        "OC_0191/setClass",
+        "OC_0192/drawObject",
+        "OC_0192/setClass",
+        "SC_0044/setClass"
+      ]
+    },
+    {
+      "sala": 15,
+      "objeto": 195,
+      "nombre": "",
+      "bytes_imagen": 678,
+      "diferencias": [],
+      "png": "assets/objects/0015-0195.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 196,
+      "nombre": "",
+      "bytes_imagen": 709,
+      "diferencias": [],
+      "png": "assets/objects/0015-0196.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 197,
+      "nombre": "",
+      "bytes_imagen": 683,
+      "diferencias": [],
+      "png": "assets/objects/0015-0197.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 198,
+      "nombre": "",
+      "bytes_imagen": 706,
+      "diferencias": [],
+      "png": "assets/objects/0015-0198.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 199,
+      "nombre": "",
+      "bytes_imagen": 790,
+      "diferencias": [],
+      "png": "assets/objects/0015-0199.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 200,
+      "nombre": "",
+      "bytes_imagen": 692,
+      "diferencias": [],
+      "png": "assets/objects/0015-0200.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 201,
+      "nombre": "",
+      "bytes_imagen": 626,
+      "diferencias": [],
+      "png": "assets/objects/0015-0201.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 202,
+      "nombre": "",
+      "bytes_imagen": 617,
+      "diferencias": [],
+      "png": "assets/objects/0015-0202.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 203,
+      "nombre": "",
+      "bytes_imagen": 626,
+      "diferencias": [],
+      "png": "assets/objects/0015-0203.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 204,
+      "nombre": "",
+      "bytes_imagen": 96,
+      "diferencias": [],
+      "png": "assets/objects/0015-0204.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 205,
+      "nombre": "",
+      "bytes_imagen": 61,
+      "diferencias": [],
+      "png": "assets/objects/0015-0205.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 206,
+      "nombre": "",
+      "bytes_imagen": 93,
+      "diferencias": [],
+      "png": "assets/objects/0015-0206.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 207,
+      "nombre": "",
+      "bytes_imagen": 219,
+      "diferencias": [],
+      "png": "assets/objects/0015-0207.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 208,
+      "nombre": "",
+      "bytes_imagen": 68,
+      "diferencias": [],
+      "png": "assets/objects/0015-0208.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 209,
+      "nombre": "",
+      "bytes_imagen": 60,
+      "diferencias": [],
+      "png": "assets/objects/0015-0209.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 210,
+      "nombre": "",
+      "bytes_imagen": 79,
+      "diferencias": [],
+      "png": "assets/objects/0015-0210.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 211,
+      "nombre": "",
+      "bytes_imagen": 66,
+      "diferencias": [],
+      "png": "assets/objects/0015-0211.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 212,
+      "nombre": "",
+      "bytes_imagen": 77,
+      "diferencias": [],
+      "png": "assets/objects/0015-0212.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 213,
+      "nombre": "",
+      "bytes_imagen": 69,
+      "diferencias": [],
+      "png": "assets/objects/0015-0213.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 214,
+      "nombre": "",
+      "bytes_imagen": 75,
+      "diferencias": [],
+      "png": "assets/objects/0015-0214.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 215,
+      "nombre": "",
+      "bytes_imagen": 71,
+      "diferencias": [],
+      "png": "assets/objects/0015-0215.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 216,
+      "nombre": "",
+      "bytes_imagen": 71,
+      "diferencias": [],
+      "png": "assets/objects/0015-0216.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 217,
+      "nombre": "",
+      "bytes_imagen": 139,
+      "diferencias": [],
+      "png": "assets/objects/0015-0217.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 218,
+      "nombre": "",
+      "bytes_imagen": 104,
+      "diferencias": [],
+      "png": "assets/objects/0015-0218.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 219,
+      "nombre": "",
+      "bytes_imagen": 69,
+      "diferencias": [],
+      "png": "assets/objects/0015-0219.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 220,
+      "nombre": "",
+      "bytes_imagen": 106,
+      "diferencias": [],
+      "png": "assets/objects/0015-0220.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 221,
+      "nombre": "",
+      "bytes_imagen": 232,
+      "diferencias": [],
+      "png": "assets/objects/0015-0221.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 222,
+      "nombre": "",
+      "bytes_imagen": 65,
+      "diferencias": [],
+      "png": "assets/objects/0015-0222.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 223,
+      "nombre": "",
+      "bytes_imagen": 65,
+      "diferencias": [],
+      "png": "assets/objects/0015-0223.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 224,
+      "nombre": "",
+      "bytes_imagen": 79,
+      "diferencias": [],
+      "png": "assets/objects/0015-0224.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 225,
+      "nombre": "",
+      "bytes_imagen": 76,
+      "diferencias": [],
+      "png": "assets/objects/0015-0225.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 226,
+      "nombre": "",
+      "bytes_imagen": 79,
+      "diferencias": [],
+      "png": "assets/objects/0015-0226.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 227,
+      "nombre": "",
+      "bytes_imagen": 77,
+      "diferencias": [],
+      "png": "assets/objects/0015-0227.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 228,
+      "nombre": "",
+      "bytes_imagen": 79,
+      "diferencias": [],
+      "png": "assets/objects/0015-0228.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 229,
+      "nombre": "",
+      "bytes_imagen": 75,
+      "diferencias": [],
+      "png": "assets/objects/0015-0229.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 230,
+      "nombre": "",
+      "bytes_imagen": 79,
+      "diferencias": [],
+      "png": "assets/objects/0015-0230.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 231,
+      "nombre": "",
+      "bytes_imagen": 127,
+      "diferencias": [],
+      "png": "assets/objects/0015-0231.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 232,
+      "nombre": "",
+      "bytes_imagen": 104,
+      "diferencias": [],
+      "png": "assets/objects/0015-0232.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 233,
+      "nombre": "",
+      "bytes_imagen": 73,
+      "diferencias": [],
+      "png": "assets/objects/0015-0233.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 234,
+      "nombre": "",
+      "bytes_imagen": 82,
+      "diferencias": [],
+      "png": "assets/objects/0015-0234.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 235,
+      "nombre": "",
+      "bytes_imagen": 237,
+      "diferencias": [],
+      "png": "assets/objects/0015-0235.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 236,
+      "nombre": "",
+      "bytes_imagen": 70,
+      "diferencias": [],
+      "png": "assets/objects/0015-0236.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 237,
+      "nombre": "",
+      "bytes_imagen": 65,
+      "diferencias": [],
+      "png": "assets/objects/0015-0237.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 238,
+      "nombre": "",
+      "bytes_imagen": 79,
+      "diferencias": [],
+      "png": "assets/objects/0015-0238.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 239,
+      "nombre": "",
+      "bytes_imagen": 58,
+      "diferencias": [],
+      "png": "assets/objects/0015-0239.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 240,
+      "nombre": "",
+      "bytes_imagen": 75,
+      "diferencias": [],
+      "png": "assets/objects/0015-0240.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 241,
+      "nombre": "",
+      "bytes_imagen": 74,
+      "diferencias": [],
+      "png": "assets/objects/0015-0241.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 242,
+      "nombre": "",
+      "bytes_imagen": 66,
+      "diferencias": [],
+      "png": "assets/objects/0015-0242.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 243,
+      "nombre": "",
+      "bytes_imagen": 79,
+      "diferencias": [],
+      "png": "assets/objects/0015-0243.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 244,
+      "nombre": "",
+      "bytes_imagen": 79,
+      "diferencias": [],
+      "png": "assets/objects/0015-0244.png",
+      "referencias": []
+    },
+    {
+      "sala": 15,
+      "objeto": 245,
+      "nombre": "",
+      "bytes_imagen": 126,
+      "diferencias": [],
+      "png": "assets/objects/0015-0245.png",
+      "referencias": []
+    },
+    {
+      "sala": 18,
+      "objeto": 254,
+      "nombre": "",
+      "bytes_imagen": 612,
+      "diferencias": [],
+      "png": "assets/objects/0018-0254.png",
+      "referencias": [
+        "LS_0201/classOfIs",
+        "LS_0201/putActorAtObject",
+        "LS_0201/walkActorToObject",
+        "LS_0203/classOfIs",
+        "LS_0203/putActorAtObject",
+        "LS_0203/walkActorToObject"
+      ]
+    },
+    {
+      "sala": 18,
+      "objeto": 255,
+      "nombre": "",
+      "bytes_imagen": 271,
+      "diferencias": [],
+      "png": "assets/objects/0018-0255.png",
+      "referencias": [
+        "LS_0201/classOfIs",
+        "LS_0201/putActorAtObject",
+        "LS_0201/walkActorToObject",
+        "LS_0203/classOfIs",
+        "LS_0203/putActorAtObject",
+        "LS_0203/walkActorToObject"
+      ]
+    },
+    {
+      "sala": 18,
+      "objeto": 258,
+      "nombre": "",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": [
+        "LS_0201/walkActorToObject",
+        "LS_0202/setClass",
+        "LS_0203/walkActorToObject"
+      ]
+    },
+    {
+      "sala": 18,
+      "objeto": 259,
+      "nombre": "",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": [
+        "LS_0201/walkActorToObject",
+        "LS_0202/setClass",
+        "LS_0203/walkActorToObject"
+      ]
+    },
+    {
+      "sala": 19,
+      "objeto": 263,
+      "nombre": "",
+      "bytes_imagen": 294,
+      "diferencias": [],
+      "png": "assets/objects/0019-0263.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 21,
+      "objeto": 281,
+      "nombre": "",
+      "bytes_imagen": 10579,
+      "diferencias": [],
+      "png": "assets/objects/0021-0281.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 21,
+      "objeto": 282,
+      "nombre": "",
+      "bytes_imagen": 4974,
+      "diferencias": [],
+      "png": "assets/objects/0021-0282.png",
+      "referencias": []
+    },
+    {
+      "sala": 23,
+      "objeto": 943,
+      "nombre": "",
+      "bytes_imagen": 5142,
+      "diferencias": [],
+      "png": "assets/objects/0023-0943.png",
+      "referencias": [
+        "EN/setState",
+        "SC_0116/drawObject",
+        "SC_0116/setState"
+      ]
+    },
+    {
+      "sala": 23,
+      "objeto": 954,
+      "nombre": "",
+      "bytes_imagen": 977,
+      "diferencias": [],
+      "png": "assets/objects/0023-0954.png",
+      "referencias": [
+        "EN/setState",
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 23,
+      "objeto": 955,
+      "nombre": "",
+      "bytes_imagen": 959,
+      "diferencias": [],
+      "png": "assets/objects/0023-0955.png",
+      "referencias": [
+        "EN/setState",
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 23,
+      "objeto": 956,
+      "nombre": "",
+      "bytes_imagen": 932,
+      "diferencias": [],
+      "png": "assets/objects/0023-0956.png",
+      "referencias": [
+        "EN/setState",
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 25,
+      "objeto": 304,
+      "nombre": "",
+      "bytes_imagen": 3014,
+      "diferencias": [],
+      "png": "assets/objects/0025-0304.png",
+      "referencias": [
+        "LS_0205/setState"
+      ]
+    },
+    {
+      "sala": 25,
+      "objeto": 305,
+      "nombre": "",
+      "bytes_imagen": 3016,
+      "diferencias": [],
+      "png": "assets/objects/0025-0305.png",
+      "referencias": [
+        "LS_0205/setState"
+      ]
+    },
+    {
+      "sala": 25,
+      "objeto": 306,
+      "nombre": "",
+      "bytes_imagen": 3100,
+      "diferencias": [],
+      "png": "assets/objects/0025-0306.png",
+      "referencias": [
+        "LS_0205/setState"
+      ]
+    },
+    {
+      "sala": 25,
+      "objeto": 307,
+      "nombre": "",
+      "bytes_imagen": 2184,
+      "diferencias": [],
+      "png": "assets/objects/0025-0307.png",
+      "referencias": [
+        "EN/getState",
+        "LS_0205/setState"
+      ]
+    },
+    {
+      "sala": 25,
+      "objeto": 964,
+      "nombre": "",
+      "bytes_imagen": 282,
+      "diferencias": [],
+      "png": "assets/objects/0025-0964.png",
+      "referencias": [
+        "LS_0205/setState",
+        "LS_0212/drawObject"
+      ]
+    },
+    {
+      "sala": 25,
+      "objeto": 965,
+      "nombre": "",
+      "bytes_imagen": 205,
+      "diferencias": [],
+      "png": "assets/objects/0025-0965.png",
+      "referencias": [
+        "LS_0205/setState",
+        "LS_0212/drawObject"
+      ]
+    },
+    {
+      "sala": 28,
+      "objeto": 325,
+      "nombre": "",
+      "bytes_imagen": 202,
+      "diferencias": [],
+      "png": "assets/objects/0028-0325.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 326,
+      "nombre": "",
+      "bytes_imagen": 203,
+      "diferencias": [],
+      "png": "assets/objects/0028-0326.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 327,
+      "nombre": "",
+      "bytes_imagen": 197,
+      "diferencias": [],
+      "png": "assets/objects/0028-0327.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 335,
+      "nombre": "",
+      "bytes_imagen": 1801,
+      "diferencias": [],
+      "png": "assets/objects/0028-0335.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 336,
+      "nombre": "",
+      "bytes_imagen": 1713,
+      "diferencias": [],
+      "png": "assets/objects/0028-0336.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 337,
+      "nombre": "",
+      "bytes_imagen": 1589,
+      "diferencias": [],
+      "png": "assets/objects/0028-0337.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 338,
+      "nombre": "",
+      "bytes_imagen": 1617,
+      "diferencias": [],
+      "png": "assets/objects/0028-0338.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 339,
+      "nombre": "",
+      "bytes_imagen": 1581,
+      "diferencias": [],
+      "png": "assets/objects/0028-0339.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 340,
+      "nombre": "",
+      "bytes_imagen": 1613,
+      "diferencias": [],
+      "png": "assets/objects/0028-0340.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 342,
+      "nombre": "",
+      "bytes_imagen": 1150,
+      "diferencias": [],
+      "png": "assets/objects/0028-0342.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 343,
+      "nombre": "",
+      "bytes_imagen": 1170,
+      "diferencias": [],
+      "png": "assets/objects/0028-0343.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 345,
+      "nombre": "",
+      "bytes_imagen": 1084,
+      "diferencias": [],
+      "png": "assets/objects/0028-0345.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 346,
+      "nombre": "",
+      "bytes_imagen": 1084,
+      "diferencias": [],
+      "png": "assets/objects/0028-0346.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 348,
+      "nombre": "",
+      "bytes_imagen": 1282,
+      "diferencias": [],
+      "png": "assets/objects/0028-0348.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 349,
+      "nombre": "",
+      "bytes_imagen": 1294,
+      "diferencias": [],
+      "png": "assets/objects/0028-0349.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 351,
+      "nombre": "",
+      "bytes_imagen": 287,
+      "diferencias": [],
+      "png": "assets/objects/0028-0351.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 352,
+      "nombre": "",
+      "bytes_imagen": 286,
+      "diferencias": [],
+      "png": "assets/objects/0028-0352.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 354,
+      "nombre": "",
+      "bytes_imagen": 782,
+      "diferencias": [],
+      "png": "assets/objects/0028-0354.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 355,
+      "nombre": "",
+      "bytes_imagen": 781,
+      "diferencias": [],
+      "png": "assets/objects/0028-0355.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 357,
+      "nombre": "",
+      "bytes_imagen": 1442,
+      "diferencias": [],
+      "png": "assets/objects/0028-0357.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 358,
+      "nombre": "",
+      "bytes_imagen": 1432,
+      "diferencias": [],
+      "png": "assets/objects/0028-0358.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 359,
+      "nombre": "",
+      "bytes_imagen": 649,
+      "diferencias": [],
+      "png": "assets/objects/0028-0359.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 360,
+      "nombre": "",
+      "bytes_imagen": 693,
+      "diferencias": [],
+      "png": "assets/objects/0028-0360.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 361,
+      "nombre": "",
+      "bytes_imagen": 680,
+      "diferencias": [],
+      "png": "assets/objects/0028-0361.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 362,
+      "nombre": "",
+      "bytes_imagen": 899,
+      "diferencias": [],
+      "png": "assets/objects/0028-0362.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 363,
+      "nombre": "",
+      "bytes_imagen": 921,
+      "diferencias": [],
+      "png": "assets/objects/0028-0363.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 364,
+      "nombre": "",
+      "bytes_imagen": 971,
+      "diferencias": [],
+      "png": "assets/objects/0028-0364.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 366,
+      "nombre": "",
+      "bytes_imagen": 1304,
+      "diferencias": [],
+      "png": "assets/objects/0028-0366.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 367,
+      "nombre": "",
+      "bytes_imagen": 1290,
+      "diferencias": [],
+      "png": "assets/objects/0028-0367.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 369,
+      "nombre": "",
+      "bytes_imagen": 570,
+      "diferencias": [],
+      "png": "assets/objects/0028-0369.png",
+      "referencias": [
+        "LS_0207/drawObject"
+      ]
+    },
+    {
+      "sala": 28,
+      "objeto": 370,
+      "nombre": "",
+      "bytes_imagen": 109,
+      "diferencias": [],
+      "png": "assets/objects/0028-0370.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 371,
+      "nombre": "",
+      "bytes_imagen": 89,
+      "diferencias": [],
+      "png": "assets/objects/0028-0371.png",
+      "referencias": []
+    },
+    {
+      "sala": 28,
+      "objeto": 372,
+      "nombre": "",
+      "bytes_imagen": 105,
+      "diferencias": [],
+      "png": "assets/objects/0028-0372.png",
+      "referencias": []
+    },
+    {
+      "sala": 29,
+      "objeto": 394,
+      "nombre": "abalorio vudú de amor",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 29,
+      "objeto": 397,
+      "nombre": "",
+      "bytes_imagen": 1046,
+      "diferencias": [],
+      "png": "assets/objects/0029-0397.png",
+      "referencias": [
+        "EN/setState",
+        "LS_0200/setState",
+        "LS_0206/drawObject"
+      ]
+    },
+    {
+      "sala": 29,
+      "objeto": 398,
+      "nombre": "",
+      "bytes_imagen": 1146,
+      "diferencias": [],
+      "png": "assets/objects/0029-0398.png",
+      "referencias": [
+        "EN/setState",
+        "LS_0200/setState",
+        "LS_0206/drawObject"
+      ]
+    },
+    {
+      "sala": 29,
+      "objeto": 399,
+      "nombre": "",
+      "bytes_imagen": 74,
+      "diferencias": [],
+      "png": "assets/objects/0029-0399.png",
+      "referencias": [
+        "EN/setState",
+        "LS_0200/setState",
+        "LS_0206/drawObject"
+      ]
+    },
+    {
+      "sala": 29,
+      "objeto": 400,
+      "nombre": "",
+      "bytes_imagen": 524,
+      "diferencias": [],
+      "png": "assets/objects/0029-0400.png",
+      "referencias": [
+        "LS_0203/drawObject",
+        "LS_0203/setState",
+        "LS_0204/drawObject",
+        "LS_0204/setState",
+        "LS_0205/setState",
+        "LS_0210/getState"
+      ]
+    },
+    {
+      "sala": 30,
+      "objeto": 405,
+      "nombre": "",
+      "bytes_imagen": 360,
+      "diferencias": [],
+      "png": "assets/objects/0030-0405.png",
+      "referencias": [
+        "LS_0202/setState",
+        "LS_0211/setState"
+      ]
+    },
+    {
+      "sala": 30,
+      "objeto": 406,
+      "nombre": "",
+      "bytes_imagen": 363,
+      "diferencias": [],
+      "png": "assets/objects/0030-0406.png",
+      "referencias": [
+        "LS_0202/setState",
+        "LS_0211/setState"
+      ]
+    },
+    {
+      "sala": 30,
+      "objeto": 407,
+      "nombre": "",
+      "bytes_imagen": 352,
+      "diferencias": [],
+      "png": "assets/objects/0030-0407.png",
+      "referencias": [
+        "LS_0202/setState",
+        "LS_0211/setState"
+      ]
+    },
+    {
+      "sala": 31,
+      "objeto": 419,
+      "nombre": "",
+      "bytes_imagen": 201,
+      "diferencias": [],
+      "png": "assets/objects/0031-0419.png",
+      "referencias": [
+        "LS_0200/setState",
+        "LS_0202/setState",
+        "LS_0203/setState",
+        "LS_0209/setState",
+        "SC_0067/setState"
+      ]
+    },
+    {
+      "sala": 31,
+      "objeto": 420,
+      "nombre": "",
+      "bytes_imagen": 225,
+      "diferencias": [],
+      "png": "assets/objects/0031-0420.png",
+      "referencias": [
+        "SC_0067/setState"
+      ]
+    },
+    {
+      "sala": 31,
+      "objeto": 421,
+      "nombre": "",
+      "bytes_imagen": 110,
+      "diferencias": [],
+      "png": "assets/objects/0031-0421.png",
+      "referencias": [
+        "SC_0067/setState"
+      ]
+    },
+    {
+      "sala": 31,
+      "objeto": 422,
+      "nombre": "",
+      "bytes_imagen": 159,
+      "diferencias": [],
+      "png": "assets/objects/0031-0422.png",
+      "referencias": [
+        "SC_0067/setState"
+      ]
+    },
+    {
+      "sala": 31,
+      "objeto": 423,
+      "nombre": "",
+      "bytes_imagen": 185,
+      "diferencias": [],
+      "png": "assets/objects/0031-0423.png",
+      "referencias": [
+        "SC_0067/setState"
+      ]
+    },
+    {
+      "sala": 31,
+      "objeto": 424,
+      "nombre": "",
+      "bytes_imagen": 183,
+      "diferencias": [],
+      "png": "assets/objects/0031-0424.png",
+      "referencias": []
+    },
+    {
+      "sala": 31,
+      "objeto": 425,
+      "nombre": "",
+      "bytes_imagen": 173,
+      "diferencias": [],
+      "png": "assets/objects/0031-0425.png",
+      "referencias": []
+    },
+    {
+      "sala": 31,
+      "objeto": 426,
+      "nombre": "",
+      "bytes_imagen": 174,
+      "diferencias": [],
+      "png": "assets/objects/0031-0426.png",
+      "referencias": []
+    },
+    {
+      "sala": 31,
+      "objeto": 427,
+      "nombre": "",
+      "bytes_imagen": 94,
+      "diferencias": [],
+      "png": "assets/objects/0031-0427.png",
+      "referencias": []
+    },
+    {
+      "sala": 31,
+      "objeto": 428,
+      "nombre": "",
+      "bytes_imagen": 103,
+      "diferencias": [],
+      "png": "assets/objects/0031-0428.png",
+      "referencias": []
+    },
+    {
+      "sala": 31,
+      "objeto": 429,
+      "nombre": "",
+      "bytes_imagen": 91,
+      "diferencias": [],
+      "png": "assets/objects/0031-0429.png",
+      "referencias": []
+    },
+    {
+      "sala": 31,
+      "objeto": 430,
+      "nombre": "",
+      "bytes_imagen": 102,
+      "diferencias": [],
+      "png": "assets/objects/0031-0430.png",
+      "referencias": []
+    },
+    {
+      "sala": 31,
+      "objeto": 431,
+      "nombre": "",
+      "bytes_imagen": 93,
+      "diferencias": [],
+      "png": "assets/objects/0031-0431.png",
+      "referencias": []
+    },
+    {
+      "sala": 31,
+      "objeto": 432,
+      "nombre": "",
+      "bytes_imagen": 99,
+      "diferencias": [],
+      "png": "assets/objects/0031-0432.png",
+      "referencias": []
+    },
+    {
+      "sala": 33,
+      "objeto": 439,
+      "nombre": "",
+      "bytes_imagen": 2124,
+      "diferencias": [],
+      "png": "assets/objects/0033-0439.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 35,
+      "objeto": 462,
+      "nombre": "",
+      "bytes_imagen": 174,
+      "diferencias": [],
+      "png": "assets/objects/0035-0462.png",
+      "referencias": []
+    },
+    {
+      "sala": 35,
+      "objeto": 463,
+      "nombre": "",
+      "bytes_imagen": 68,
+      "diferencias": [],
+      "png": "assets/objects/0035-0463.png",
+      "referencias": []
+    },
+    {
+      "sala": 35,
+      "objeto": 464,
+      "nombre": "",
+      "bytes_imagen": 99,
+      "diferencias": [],
+      "png": "assets/objects/0035-0464.png",
+      "referencias": []
+    },
+    {
+      "sala": 35,
+      "objeto": 465,
+      "nombre": "",
+      "bytes_imagen": 205,
+      "diferencias": [],
+      "png": "assets/objects/0035-0465.png",
+      "referencias": []
+    },
+    {
+      "sala": 35,
+      "objeto": 466,
+      "nombre": "",
+      "bytes_imagen": 95,
+      "diferencias": [],
+      "png": "assets/objects/0035-0466.png",
+      "referencias": []
+    },
+    {
+      "sala": 35,
+      "objeto": 467,
+      "nombre": "",
+      "bytes_imagen": 96,
+      "diferencias": [],
+      "png": "assets/objects/0035-0467.png",
+      "referencias": []
+    },
+    {
+      "sala": 35,
+      "objeto": 468,
+      "nombre": "",
+      "bytes_imagen": 286,
+      "diferencias": [],
+      "png": "assets/objects/0035-0468.png",
+      "referencias": []
+    },
+    {
+      "sala": 35,
+      "objeto": 469,
+      "nombre": "",
+      "bytes_imagen": 323,
+      "diferencias": [],
+      "png": "assets/objects/0035-0469.png",
+      "referencias": []
+    },
+    {
+      "sala": 35,
+      "objeto": 470,
+      "nombre": "",
+      "bytes_imagen": 55,
+      "diferencias": [],
+      "png": "assets/objects/0035-0470.png",
+      "referencias": []
+    },
+    {
+      "sala": 35,
+      "objeto": 471,
+      "nombre": "",
+      "bytes_imagen": 63,
+      "diferencias": [],
+      "png": "assets/objects/0035-0471.png",
+      "referencias": []
+    },
+    {
+      "sala": 36,
+      "objeto": 476,
+      "nombre": "",
+      "bytes_imagen": 2501,
+      "diferencias": [],
+      "png": "assets/objects/0036-0476.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0203/setState"
+      ]
+    },
+    {
+      "sala": 37,
+      "objeto": 478,
+      "nombre": "",
+      "bytes_imagen": 2510,
+      "diferencias": [],
+      "png": "assets/objects/0037-0478.png",
+      "referencias": [
+        "LS_0201/setState",
+        "LS_0204/setState"
+      ]
+    },
+    {
+      "sala": 37,
+      "objeto": 479,
+      "nombre": "",
+      "bytes_imagen": 2639,
+      "diferencias": [],
+      "png": "assets/objects/0037-0479.png",
+      "referencias": [
+        "LS_0201/setState",
+        "LS_0204/setState"
+      ]
+    },
+    {
+      "sala": 37,
+      "objeto": 480,
+      "nombre": "",
+      "bytes_imagen": 2049,
+      "diferencias": [],
+      "png": "assets/objects/0037-0480.png",
+      "referencias": [
+        "LS_0201/setState",
+        "LS_0204/setState"
+      ]
+    },
+    {
+      "sala": 37,
+      "objeto": 481,
+      "nombre": "",
+      "bytes_imagen": 5185,
+      "diferencias": [],
+      "png": "assets/objects/0037-0481.png",
+      "referencias": [
+        "LS_0201/setState",
+        "LS_0204/setState"
+      ]
+    },
+    {
+      "sala": 37,
+      "objeto": 484,
+      "nombre": "manivela",
+      "bytes_imagen": 301,
+      "diferencias": [],
+      "png": "assets/objects/0037-0484.png",
+      "referencias": [
+        "LS_0201/setState",
+        "LS_0201/walkActorToObject"
+      ]
+    },
+    {
+      "sala": 37,
+      "objeto": 485,
+      "nombre": "",
+      "bytes_imagen": 302,
+      "diferencias": [],
+      "png": "assets/objects/0037-0485.png",
+      "referencias": [
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 37,
+      "objeto": 487,
+      "nombre": "portón de madera",
+      "bytes_imagen": 3902,
+      "diferencias": [],
+      "png": "assets/objects/0037-0487.png",
+      "referencias": [
+        "LS_0200/setClass",
+        "LS_0200/setState",
+        "LS_0201/setClass",
+        "LS_0201/setState",
+        "LS_0204/setClass",
+        "LS_0204/setState"
+      ]
+    },
+    {
+      "sala": 37,
+      "objeto": 489,
+      "nombre": "",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 37,
+      "objeto": 490,
+      "nombre": "",
+      "bytes_imagen": 205,
+      "diferencias": [],
+      "png": "assets/objects/0037-0490.png",
+      "referencias": [
+        "LS_0202/drawObject"
+      ]
+    },
+    {
+      "sala": 37,
+      "objeto": 491,
+      "nombre": "",
+      "bytes_imagen": 409,
+      "diferencias": [],
+      "png": "assets/objects/0037-0491.png",
+      "referencias": []
+    },
+    {
+      "sala": 37,
+      "objeto": 492,
+      "nombre": "",
+      "bytes_imagen": 415,
+      "diferencias": [],
+      "png": "assets/objects/0037-0492.png",
+      "referencias": []
+    },
+    {
+      "sala": 37,
+      "objeto": 493,
+      "nombre": "",
+      "bytes_imagen": 394,
+      "diferencias": [],
+      "png": "assets/objects/0037-0493.png",
+      "referencias": []
+    },
+    {
+      "sala": 39,
+      "objeto": 501,
+      "nombre": "",
+      "bytes_imagen": 1484,
+      "diferencias": [],
+      "png": "assets/objects/0039-0501.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 503,
+      "nombre": "",
+      "bytes_imagen": 2914,
+      "diferencias": [],
+      "png": "assets/objects/0039-0503.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 504,
+      "nombre": "",
+      "bytes_imagen": 1685,
+      "diferencias": [],
+      "png": "assets/objects/0039-0504.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 505,
+      "nombre": "",
+      "bytes_imagen": 1685,
+      "diferencias": [],
+      "png": "assets/objects/0039-0505.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 506,
+      "nombre": "",
+      "bytes_imagen": 1303,
+      "diferencias": [],
+      "png": "assets/objects/0039-0506.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 511,
+      "nombre": "",
+      "bytes_imagen": 4607,
+      "diferencias": [],
+      "png": "assets/objects/0039-0511.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 513,
+      "nombre": "",
+      "bytes_imagen": 4220,
+      "diferencias": [],
+      "png": "assets/objects/0039-0513.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 514,
+      "nombre": "",
+      "bytes_imagen": 4220,
+      "diferencias": [],
+      "png": "assets/objects/0039-0514.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 515,
+      "nombre": "",
+      "bytes_imagen": 4494,
+      "diferencias": [],
+      "png": "assets/objects/0039-0515.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 516,
+      "nombre": "",
+      "bytes_imagen": 4494,
+      "diferencias": [],
+      "png": "assets/objects/0039-0516.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 517,
+      "nombre": "",
+      "bytes_imagen": 3634,
+      "diferencias": [],
+      "png": "assets/objects/0039-0517.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 518,
+      "nombre": "",
+      "bytes_imagen": 3634,
+      "diferencias": [],
+      "png": "assets/objects/0039-0518.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 519,
+      "nombre": "",
+      "bytes_imagen": 3483,
+      "diferencias": [],
+      "png": "assets/objects/0039-0519.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 520,
+      "nombre": "",
+      "bytes_imagen": 3483,
+      "diferencias": [],
+      "png": "assets/objects/0039-0520.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 521,
+      "nombre": "",
+      "bytes_imagen": 3581,
+      "diferencias": [],
+      "png": "assets/objects/0039-0521.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 523,
+      "nombre": "",
+      "bytes_imagen": 602,
+      "diferencias": [],
+      "png": "assets/objects/0039-0523.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 524,
+      "nombre": "",
+      "bytes_imagen": 602,
+      "diferencias": [],
+      "png": "assets/objects/0039-0524.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 525,
+      "nombre": "",
+      "bytes_imagen": 602,
+      "diferencias": [],
+      "png": "assets/objects/0039-0525.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 547,
+      "nombre": "",
+      "bytes_imagen": 649,
+      "diferencias": [],
+      "png": "assets/objects/0039-0547.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 549,
+      "nombre": "",
+      "bytes_imagen": 1588,
+      "diferencias": [],
+      "png": "assets/objects/0039-0549.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 551,
+      "nombre": "",
+      "bytes_imagen": 516,
+      "diferencias": [],
+      "png": "assets/objects/0039-0551.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 553,
+      "nombre": "",
+      "bytes_imagen": 508,
+      "diferencias": [],
+      "png": "assets/objects/0039-0553.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 555,
+      "nombre": "",
+      "bytes_imagen": 3105,
+      "diferencias": [],
+      "png": "assets/objects/0039-0555.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 556,
+      "nombre": "",
+      "bytes_imagen": 3105,
+      "diferencias": [],
+      "png": "assets/objects/0039-0556.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 557,
+      "nombre": "",
+      "bytes_imagen": 4068,
+      "diferencias": [],
+      "png": "assets/objects/0039-0557.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 558,
+      "nombre": "",
+      "bytes_imagen": 4068,
+      "diferencias": [],
+      "png": "assets/objects/0039-0558.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 559,
+      "nombre": "",
+      "bytes_imagen": 2964,
+      "diferencias": [],
+      "png": "assets/objects/0039-0559.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 560,
+      "nombre": "",
+      "bytes_imagen": 2964,
+      "diferencias": [],
+      "png": "assets/objects/0039-0560.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 561,
+      "nombre": "",
+      "bytes_imagen": 2914,
+      "diferencias": [],
+      "png": "assets/objects/0039-0561.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 562,
+      "nombre": "",
+      "bytes_imagen": 1685,
+      "diferencias": [],
+      "png": "assets/objects/0039-0562.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 563,
+      "nombre": "",
+      "bytes_imagen": 1541,
+      "diferencias": [],
+      "png": "assets/objects/0039-0563.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 565,
+      "nombre": "",
+      "bytes_imagen": 1303,
+      "diferencias": [],
+      "png": "assets/objects/0039-0565.png",
+      "referencias": [
+        "LS_0200/drawObject",
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 39,
+      "objeto": 566,
+      "nombre": "",
+      "bytes_imagen": 1303,
+      "diferencias": [],
+      "png": "assets/objects/0039-0566.png",
+      "referencias": [
+        "LS_0201/drawObject",
+        "LS_0201/setState"
+      ]
+    },
+    {
+      "sala": 40,
+      "objeto": 567,
+      "nombre": "",
+      "bytes_imagen": 2094,
+      "diferencias": [],
+      "png": "assets/objects/0040-0567.png",
+      "referencias": [
+        "EN/getState"
+      ]
+    },
+    {
+      "sala": 40,
+      "objeto": 568,
+      "nombre": "",
+      "bytes_imagen": 1358,
+      "diferencias": [],
+      "png": "assets/objects/0040-0568.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 569,
+      "nombre": "",
+      "bytes_imagen": 570,
+      "diferencias": [],
+      "png": "assets/objects/0040-0569.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 570,
+      "nombre": "",
+      "bytes_imagen": 877,
+      "diferencias": [],
+      "png": "assets/objects/0040-0570.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 571,
+      "nombre": "",
+      "bytes_imagen": 1110,
+      "diferencias": [],
+      "png": "assets/objects/0040-0571.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 573,
+      "nombre": "",
+      "bytes_imagen": 2139,
+      "diferencias": [],
+      "png": "assets/objects/0040-0573.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 574,
+      "nombre": "",
+      "bytes_imagen": 1226,
+      "diferencias": [],
+      "png": "assets/objects/0040-0574.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 576,
+      "nombre": "",
+      "bytes_imagen": 1723,
+      "diferencias": [],
+      "png": "assets/objects/0040-0576.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 577,
+      "nombre": "",
+      "bytes_imagen": 1735,
+      "diferencias": [],
+      "png": "assets/objects/0040-0577.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 578,
+      "nombre": "",
+      "bytes_imagen": 1767,
+      "diferencias": [],
+      "png": "assets/objects/0040-0578.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 579,
+      "nombre": "",
+      "bytes_imagen": 699,
+      "diferencias": [],
+      "png": "assets/objects/0040-0579.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 580,
+      "nombre": "",
+      "bytes_imagen": 743,
+      "diferencias": [],
+      "png": "assets/objects/0040-0580.png",
+      "referencias": []
+    },
+    {
+      "sala": 40,
+      "objeto": 581,
+      "nombre": "",
+      "bytes_imagen": 780,
+      "diferencias": [],
+      "png": "assets/objects/0040-0581.png",
+      "referencias": []
+    },
+    {
+      "sala": 41,
+      "objeto": 330,
+      "nombre": "mesa",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 41,
+      "objeto": 898,
+      "nombre": "",
+      "bytes_imagen": 98,
+      "diferencias": [],
+      "png": "assets/objects/0041-0898.png",
+      "referencias": []
+    },
+    {
+      "sala": 41,
+      "objeto": 899,
+      "nombre": "",
+      "bytes_imagen": 100,
+      "diferencias": [],
+      "png": "assets/objects/0041-0899.png",
+      "referencias": []
+    },
+    {
+      "sala": 41,
+      "objeto": 900,
+      "nombre": "",
+      "bytes_imagen": 98,
+      "diferencias": [],
+      "png": "assets/objects/0041-0900.png",
+      "referencias": []
+    },
+    {
+      "sala": 41,
+      "objeto": 902,
+      "nombre": "",
+      "bytes_imagen": 1094,
+      "diferencias": [],
+      "png": "assets/objects/0041-0902.png",
+      "referencias": [
+        "LS_0202/drawObject"
+      ]
+    },
+    {
+      "sala": 41,
+      "objeto": 903,
+      "nombre": "",
+      "bytes_imagen": 1087,
+      "diferencias": [],
+      "png": "assets/objects/0041-0903.png",
+      "referencias": [
+        "LS_0202/drawObject"
+      ]
+    },
+    {
+      "sala": 42,
+      "objeto": 587,
+      "nombre": "",
+      "bytes_imagen": 1559,
+      "diferencias": [],
+      "png": "assets/objects/0042-0587.png",
+      "referencias": []
+    },
+    {
+      "sala": 42,
+      "objeto": 588,
+      "nombre": "",
+      "bytes_imagen": 1524,
+      "diferencias": [],
+      "png": "assets/objects/0042-0588.png",
+      "referencias": []
+    },
+    {
+      "sala": 42,
+      "objeto": 589,
+      "nombre": "",
+      "bytes_imagen": 1500,
+      "diferencias": [],
+      "png": "assets/objects/0042-0589.png",
+      "referencias": []
+    },
+    {
+      "sala": 42,
+      "objeto": 590,
+      "nombre": "",
+      "bytes_imagen": 1531,
+      "diferencias": [],
+      "png": "assets/objects/0042-0590.png",
+      "referencias": []
+    },
+    {
+      "sala": 42,
+      "objeto": 591,
+      "nombre": "",
+      "bytes_imagen": 1515,
+      "diferencias": [],
+      "png": "assets/objects/0042-0591.png",
+      "referencias": []
+    },
+    {
+      "sala": 45,
+      "objeto": 967,
+      "nombre": "",
+      "bytes_imagen": 670,
+      "diferencias": [],
+      "png": "assets/objects/0045-0967.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 50,
+      "objeto": 607,
+      "nombre": "",
+      "bytes_imagen": 845,
+      "diferencias": [],
+      "png": "assets/objects/0050-0607.png",
+      "referencias": []
+    },
+    {
+      "sala": 50,
+      "objeto": 608,
+      "nombre": "",
+      "bytes_imagen": 841,
+      "diferencias": [],
+      "png": "assets/objects/0050-0608.png",
+      "referencias": []
+    },
+    {
+      "sala": 50,
+      "objeto": 609,
+      "nombre": "",
+      "bytes_imagen": 843,
+      "diferencias": [],
+      "png": "assets/objects/0050-0609.png",
+      "referencias": []
+    },
+    {
+      "sala": 50,
+      "objeto": 610,
+      "nombre": "",
+      "bytes_imagen": 842,
+      "diferencias": [],
+      "png": "assets/objects/0050-0610.png",
+      "referencias": []
+    },
+    {
+      "sala": 50,
+      "objeto": 611,
+      "nombre": "",
+      "bytes_imagen": 842,
+      "diferencias": [],
+      "png": "assets/objects/0050-0611.png",
+      "referencias": []
+    },
+    {
+      "sala": 50,
+      "objeto": 612,
+      "nombre": "",
+      "bytes_imagen": 4849,
+      "diferencias": [],
+      "png": "assets/objects/0050-0612.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 51,
+      "objeto": 613,
+      "nombre": "",
+      "bytes_imagen": 226,
+      "diferencias": [],
+      "png": "assets/objects/0051-0613.png",
+      "referencias": []
+    },
+    {
+      "sala": 51,
+      "objeto": 614,
+      "nombre": "",
+      "bytes_imagen": 232,
+      "diferencias": [],
+      "png": "assets/objects/0051-0614.png",
+      "referencias": []
+    },
+    {
+      "sala": 51,
+      "objeto": 615,
+      "nombre": "",
+      "bytes_imagen": 220,
+      "diferencias": [],
+      "png": "assets/objects/0051-0615.png",
+      "referencias": []
+    },
+    {
+      "sala": 52,
+      "objeto": 624,
+      "nombre": "",
+      "bytes_imagen": 194,
+      "diferencias": [],
+      "png": "assets/objects/0052-0624.png",
+      "referencias": []
+    },
+    {
+      "sala": 52,
+      "objeto": 625,
+      "nombre": "",
+      "bytes_imagen": 193,
+      "diferencias": [],
+      "png": "assets/objects/0052-0625.png",
+      "referencias": []
+    },
+    {
+      "sala": 52,
+      "objeto": 626,
+      "nombre": "",
+      "bytes_imagen": 188,
+      "diferencias": [],
+      "png": "assets/objects/0052-0626.png",
+      "referencias": []
+    },
+    {
+      "sala": 52,
+      "objeto": 627,
+      "nombre": "",
+      "bytes_imagen": 249,
+      "diferencias": [],
+      "png": "assets/objects/0052-0627.png",
+      "referencias": []
+    },
+    {
+      "sala": 52,
+      "objeto": 628,
+      "nombre": "",
+      "bytes_imagen": 252,
+      "diferencias": [],
+      "png": "assets/objects/0052-0628.png",
+      "referencias": []
+    },
+    {
+      "sala": 52,
+      "objeto": 629,
+      "nombre": "",
+      "bytes_imagen": 275,
+      "diferencias": [],
+      "png": "assets/objects/0052-0629.png",
+      "referencias": []
+    },
+    {
+      "sala": 53,
+      "objeto": 885,
+      "nombre": "",
+      "bytes_imagen": 3187,
+      "diferencias": [],
+      "png": "assets/objects/0053-0885.png",
+      "referencias": [
+        "EN/getState",
+        "LS_0203/drawObject",
+        "LS_0210/drawObject"
+      ]
+    },
+    {
+      "sala": 53,
+      "objeto": 888,
+      "nombre": "",
+      "bytes_imagen": 980,
+      "diferencias": [],
+      "png": "assets/objects/0053-0888.png",
+      "referencias": [
+        "LS_0212/setState"
+      ]
+    },
+    {
+      "sala": 53,
+      "objeto": 928,
+      "nombre": "silla pesada",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": [
+        "LS_0210/setOwnerOf"
+      ]
+    },
+    {
+      "sala": 53,
+      "objeto": 929,
+      "nombre": "sheriff",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 53,
+      "objeto": 930,
+      "nombre": "enorme yak@@@@@@@@@@@@@@@@@@",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": [
+        "LS_0210/setObjectName"
+      ]
+    },
+    {
+      "sala": 53,
+      "objeto": 931,
+      "nombre": "botón rojo",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 53,
+      "objeto": 933,
+      "nombre": "rinoceronte peleón@@@@",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": [
+        "LS_0211/setObjectName"
+      ]
+    },
+    {
+      "sala": 53,
+      "objeto": 934,
+      "nombre": "ardilla@@@@@@@@@@",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": [
+        "LS_0210/setObjectName"
+      ]
+    },
+    {
+      "sala": 53,
+      "objeto": 941,
+      "nombre": "trituradora",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": [
+        "LS_0211/setObjectName"
+      ]
+    },
+    {
+      "sala": 53,
+      "objeto": 942,
+      "nombre": "payaso bien armado",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 53,
+      "objeto": 996,
+      "nombre": "",
+      "bytes_imagen": 2576,
+      "diferencias": [],
+      "png": "assets/objects/0053-0996.png",
+      "referencias": [
+        "LS_0203/drawObject"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 502,
+      "nombre": "",
+      "bytes_imagen": 2084,
+      "diferencias": [],
+      "png": "assets/objects/0058-0502.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState",
+        "LS_0203/setState",
+        "LS_0204/drawObject"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 638,
+      "nombre": "",
+      "bytes_imagen": 2500,
+      "diferencias": [],
+      "png": "assets/objects/0058-0638.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 639,
+      "nombre": "",
+      "bytes_imagen": 4660,
+      "diferencias": [],
+      "png": "assets/objects/0058-0639.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 640,
+      "nombre": "",
+      "bytes_imagen": 2450,
+      "diferencias": [],
+      "png": "assets/objects/0058-0640.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 641,
+      "nombre": "",
+      "bytes_imagen": 4880,
+      "diferencias": [],
+      "png": "assets/objects/0058-0641.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 642,
+      "nombre": "",
+      "bytes_imagen": 3057,
+      "diferencias": [],
+      "png": "assets/objects/0058-0642.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 643,
+      "nombre": "",
+      "bytes_imagen": 4955,
+      "diferencias": [],
+      "png": "assets/objects/0058-0643.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 644,
+      "nombre": "",
+      "bytes_imagen": 3202,
+      "diferencias": [],
+      "png": "assets/objects/0058-0644.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 645,
+      "nombre": "",
+      "bytes_imagen": 5336,
+      "diferencias": [],
+      "png": "assets/objects/0058-0645.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 646,
+      "nombre": "",
+      "bytes_imagen": 3348,
+      "diferencias": [],
+      "png": "assets/objects/0058-0646.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 647,
+      "nombre": "",
+      "bytes_imagen": 4086,
+      "diferencias": [],
+      "png": "assets/objects/0058-0647.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 648,
+      "nombre": "",
+      "bytes_imagen": 1222,
+      "diferencias": [],
+      "png": "assets/objects/0058-0648.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 649,
+      "nombre": "",
+      "bytes_imagen": 4425,
+      "diferencias": [],
+      "png": "assets/objects/0058-0649.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 650,
+      "nombre": "",
+      "bytes_imagen": 3115,
+      "diferencias": [],
+      "png": "assets/objects/0058-0650.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 651,
+      "nombre": "",
+      "bytes_imagen": 4867,
+      "diferencias": [],
+      "png": "assets/objects/0058-0651.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 652,
+      "nombre": "",
+      "bytes_imagen": 2533,
+      "diferencias": [],
+      "png": "assets/objects/0058-0652.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 653,
+      "nombre": "",
+      "bytes_imagen": 4080,
+      "diferencias": [],
+      "png": "assets/objects/0058-0653.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 654,
+      "nombre": "",
+      "bytes_imagen": 2201,
+      "diferencias": [],
+      "png": "assets/objects/0058-0654.png",
+      "referencias": [
+        "EN/drawObject"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 655,
+      "nombre": "",
+      "bytes_imagen": 4867,
+      "diferencias": [],
+      "png": "assets/objects/0058-0655.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 661,
+      "nombre": "",
+      "bytes_imagen": 512,
+      "diferencias": [],
+      "png": "assets/objects/0058-0661.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState",
+        "LS_0205/drawObject"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 664,
+      "nombre": "",
+      "bytes_imagen": 3436,
+      "diferencias": [],
+      "png": "assets/objects/0058-0664.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 58,
+      "objeto": 665,
+      "nombre": "",
+      "bytes_imagen": 1095,
+      "diferencias": [],
+      "png": "assets/objects/0058-0665.png",
+      "referencias": [
+        "EN/drawObject",
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 59,
+      "objeto": 682,
+      "nombre": "puerta",
+      "bytes_imagen": 1323,
+      "diferencias": [],
+      "png": "assets/objects/0059-0682.png",
+      "referencias": [
+        "LS_0201/setState",
+        "LS_0202/getState"
+      ]
+    },
+    {
+      "sala": 59,
+      "objeto": 684,
+      "nombre": "",
+      "bytes_imagen": 446,
+      "diferencias": [],
+      "png": "assets/objects/0059-0684.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 685,
+      "nombre": "",
+      "bytes_imagen": 444,
+      "diferencias": [],
+      "png": "assets/objects/0059-0685.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 686,
+      "nombre": "",
+      "bytes_imagen": 443,
+      "diferencias": [],
+      "png": "assets/objects/0059-0686.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 687,
+      "nombre": "",
+      "bytes_imagen": 449,
+      "diferencias": [],
+      "png": "assets/objects/0059-0687.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 688,
+      "nombre": "",
+      "bytes_imagen": 448,
+      "diferencias": [],
+      "png": "assets/objects/0059-0688.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 689,
+      "nombre": "",
+      "bytes_imagen": 446,
+      "diferencias": [],
+      "png": "assets/objects/0059-0689.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 690,
+      "nombre": "",
+      "bytes_imagen": 356,
+      "diferencias": [],
+      "png": "assets/objects/0059-0690.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 691,
+      "nombre": "",
+      "bytes_imagen": 356,
+      "diferencias": [],
+      "png": "assets/objects/0059-0691.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 692,
+      "nombre": "",
+      "bytes_imagen": 356,
+      "diferencias": [],
+      "png": "assets/objects/0059-0692.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 693,
+      "nombre": "",
+      "bytes_imagen": 548,
+      "diferencias": [],
+      "png": "assets/objects/0059-0693.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 694,
+      "nombre": "",
+      "bytes_imagen": 513,
+      "diferencias": [],
+      "png": "assets/objects/0059-0694.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 695,
+      "nombre": "",
+      "bytes_imagen": 557,
+      "diferencias": [],
+      "png": "assets/objects/0059-0695.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 696,
+      "nombre": "",
+      "bytes_imagen": 283,
+      "diferencias": [],
+      "png": "assets/objects/0059-0696.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 697,
+      "nombre": "",
+      "bytes_imagen": 298,
+      "diferencias": [],
+      "png": "assets/objects/0059-0697.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 698,
+      "nombre": "",
+      "bytes_imagen": 296,
+      "diferencias": [],
+      "png": "assets/objects/0059-0698.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 699,
+      "nombre": "",
+      "bytes_imagen": 303,
+      "diferencias": [],
+      "png": "assets/objects/0059-0699.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 700,
+      "nombre": "",
+      "bytes_imagen": 303,
+      "diferencias": [],
+      "png": "assets/objects/0059-0700.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 701,
+      "nombre": "",
+      "bytes_imagen": 295,
+      "diferencias": [],
+      "png": "assets/objects/0059-0701.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 702,
+      "nombre": "",
+      "bytes_imagen": 305,
+      "diferencias": [],
+      "png": "assets/objects/0059-0702.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 703,
+      "nombre": "",
+      "bytes_imagen": 296,
+      "diferencias": [],
+      "png": "assets/objects/0059-0703.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 704,
+      "nombre": "",
+      "bytes_imagen": 302,
+      "diferencias": [],
+      "png": "assets/objects/0059-0704.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 705,
+      "nombre": "",
+      "bytes_imagen": 266,
+      "diferencias": [],
+      "png": "assets/objects/0059-0705.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 706,
+      "nombre": "",
+      "bytes_imagen": 266,
+      "diferencias": [],
+      "png": "assets/objects/0059-0706.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 707,
+      "nombre": "",
+      "bytes_imagen": 262,
+      "diferencias": [],
+      "png": "assets/objects/0059-0707.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 708,
+      "nombre": "",
+      "bytes_imagen": 268,
+      "diferencias": [],
+      "png": "assets/objects/0059-0708.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 709,
+      "nombre": "",
+      "bytes_imagen": 261,
+      "diferencias": [],
+      "png": "assets/objects/0059-0709.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 710,
+      "nombre": "",
+      "bytes_imagen": 261,
+      "diferencias": [],
+      "png": "assets/objects/0059-0710.png",
+      "referencias": []
+    },
+    {
+      "sala": 59,
+      "objeto": 711,
+      "nombre": "",
+      "bytes_imagen": 605,
+      "diferencias": [],
+      "png": "assets/objects/0059-0711.png",
+      "referencias": []
+    },
+    {
+      "sala": 60,
+      "objeto": 714,
+      "nombre": "caja llena de espadas",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 60,
+      "objeto": 715,
+      "nombre": "Norbert",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 60,
+      "objeto": 716,
+      "nombre": "Hubert",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 60,
+      "objeto": 717,
+      "nombre": "saco de arena",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 60,
+      "objeto": 718,
+      "nombre": "saco de boxeo",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 61,
+      "objeto": 722,
+      "nombre": "",
+      "bytes_imagen": 173,
+      "diferencias": [],
+      "png": "assets/objects/0061-0722.png",
+      "referencias": [
+        "SC_0058/setState",
+        "SC_0058/walkActorToObject",
+        "SC_0061/setState",
+        "SC_0061/walkActorToObject",
+        "SC_0113/setState",
+        "SC_0113/walkActorToObject",
+        "SC_0136/setState",
+        "SC_0136/walkActorToObject"
+      ]
+    },
+    {
+      "sala": 62,
+      "objeto": 723,
+      "nombre": "",
+      "bytes_imagen": 4308,
+      "diferencias": [],
+      "png": "assets/objects/0062-0723.png",
+      "referencias": []
+    },
+    {
+      "sala": 64,
+      "objeto": 728,
+      "nombre": "",
+      "bytes_imagen": 1689,
+      "diferencias": [],
+      "png": "assets/objects/0064-0728.png",
+      "referencias": [
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 64,
+      "objeto": 730,
+      "nombre": "",
+      "bytes_imagen": 2693,
+      "diferencias": [],
+      "png": "assets/objects/0064-0730.png",
+      "referencias": [
+        "LS_0200/setState"
+      ]
+    },
+    {
+      "sala": 70,
+      "objeto": 908,
+      "nombre": "",
+      "bytes_imagen": 1759,
+      "diferencias": [],
+      "png": "assets/objects/0070-0908.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 909,
+      "nombre": "",
+      "bytes_imagen": 1726,
+      "diferencias": [],
+      "png": "assets/objects/0070-0909.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 910,
+      "nombre": "",
+      "bytes_imagen": 1739,
+      "diferencias": [],
+      "png": "assets/objects/0070-0910.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 911,
+      "nombre": "",
+      "bytes_imagen": 938,
+      "diferencias": [],
+      "png": "assets/objects/0070-0911.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 912,
+      "nombre": "",
+      "bytes_imagen": 948,
+      "diferencias": [],
+      "png": "assets/objects/0070-0912.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 913,
+      "nombre": "",
+      "bytes_imagen": 942,
+      "diferencias": [],
+      "png": "assets/objects/0070-0913.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 914,
+      "nombre": "",
+      "bytes_imagen": 156,
+      "diferencias": [],
+      "png": "assets/objects/0070-0914.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 915,
+      "nombre": "",
+      "bytes_imagen": 161,
+      "diferencias": [],
+      "png": "assets/objects/0070-0915.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 916,
+      "nombre": "",
+      "bytes_imagen": 159,
+      "diferencias": [],
+      "png": "assets/objects/0070-0916.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 917,
+      "nombre": "",
+      "bytes_imagen": 290,
+      "diferencias": [],
+      "png": "assets/objects/0070-0917.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 918,
+      "nombre": "",
+      "bytes_imagen": 292,
+      "diferencias": [],
+      "png": "assets/objects/0070-0918.png",
+      "referencias": []
+    },
+    {
+      "sala": 70,
+      "objeto": 919,
+      "nombre": "",
+      "bytes_imagen": 280,
+      "diferencias": [],
+      "png": "assets/objects/0070-0919.png",
+      "referencias": []
+    },
+    {
+      "sala": 71,
+      "objeto": 751,
+      "nombre": "",
+      "bytes_imagen": 183,
+      "diferencias": [],
+      "png": "assets/objects/0071-0751.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 71,
+      "objeto": 752,
+      "nombre": "",
+      "bytes_imagen": 200,
+      "diferencias": [],
+      "png": "assets/objects/0071-0752.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 71,
+      "objeto": 753,
+      "nombre": "",
+      "bytes_imagen": 189,
+      "diferencias": [],
+      "png": "assets/objects/0071-0753.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 72,
+      "objeto": 756,
+      "nombre": "baúl",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 72,
+      "objeto": 757,
+      "nombre": "baúl",
+      "bytes_imagen": 0,
+      "diferencias": [],
+      "png": null,
+      "referencias": []
+    },
+    {
+      "sala": 74,
+      "objeto": 772,
+      "nombre": "",
+      "bytes_imagen": 234,
+      "diferencias": [],
+      "png": "assets/objects/0074-0772.png",
+      "referencias": [
+        "LS_0202/drawObject"
+      ]
+    },
+    {
+      "sala": 74,
+      "objeto": 773,
+      "nombre": "",
+      "bytes_imagen": 247,
+      "diferencias": [],
+      "png": "assets/objects/0074-0773.png",
+      "referencias": [
+        "LS_0202/drawObject"
+      ]
+    },
+    {
+      "sala": 74,
+      "objeto": 774,
+      "nombre": "",
+      "bytes_imagen": 243,
+      "diferencias": [],
+      "png": "assets/objects/0074-0774.png",
+      "referencias": [
+        "LS_0202/drawObject"
+      ]
+    },
+    {
+      "sala": 75,
+      "objeto": 785,
+      "nombre": "",
+      "bytes_imagen": 166,
+      "diferencias": [],
+      "png": "assets/objects/0075-0785.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 75,
+      "objeto": 786,
+      "nombre": "",
+      "bytes_imagen": 163,
+      "diferencias": [],
+      "png": "assets/objects/0075-0786.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 75,
+      "objeto": 787,
+      "nombre": "",
+      "bytes_imagen": 159,
+      "diferencias": [],
+      "png": "assets/objects/0075-0787.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 75,
+      "objeto": 788,
+      "nombre": "",
+      "bytes_imagen": 221,
+      "diferencias": [],
+      "png": "assets/objects/0075-0788.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 75,
+      "objeto": 789,
+      "nombre": "",
+      "bytes_imagen": 225,
+      "diferencias": [],
+      "png": "assets/objects/0075-0789.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 75,
+      "objeto": 790,
+      "nombre": "",
+      "bytes_imagen": 223,
+      "diferencias": [],
+      "png": "assets/objects/0075-0790.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 75,
+      "objeto": 791,
+      "nombre": "",
+      "bytes_imagen": 412,
+      "diferencias": [],
+      "png": "assets/objects/0075-0791.png",
+      "referencias": []
+    },
+    {
+      "sala": 76,
+      "objeto": 792,
+      "nombre": "",
+      "bytes_imagen": 369,
+      "diferencias": [],
+      "png": "assets/objects/0076-0792.png",
+      "referencias": []
+    },
+    {
+      "sala": 76,
+      "objeto": 793,
+      "nombre": "",
+      "bytes_imagen": 299,
+      "diferencias": [],
+      "png": "assets/objects/0076-0793.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 76,
+      "objeto": 794,
+      "nombre": "",
+      "bytes_imagen": 308,
+      "diferencias": [],
+      "png": "assets/objects/0076-0794.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 76,
+      "objeto": 795,
+      "nombre": "",
+      "bytes_imagen": 309,
+      "diferencias": [],
+      "png": "assets/objects/0076-0795.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 76,
+      "objeto": 796,
+      "nombre": "",
+      "bytes_imagen": 3346,
+      "diferencias": [],
+      "png": "assets/objects/0076-0796.png",
+      "referencias": []
+    },
+    {
+      "sala": 76,
+      "objeto": 797,
+      "nombre": "",
+      "bytes_imagen": 3240,
+      "diferencias": [],
+      "png": "assets/objects/0076-0797.png",
+      "referencias": []
+    },
+    {
+      "sala": 77,
+      "objeto": 802,
+      "nombre": "",
+      "bytes_imagen": 1390,
+      "diferencias": [],
+      "png": "assets/objects/0077-0802.png",
+      "referencias": [
+        "OC_0803/setState"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 807,
+      "nombre": "",
+      "bytes_imagen": 417,
+      "diferencias": [],
+      "png": "assets/objects/0077-0807.png",
+      "referencias": [
+        "LS_0203/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 808,
+      "nombre": "",
+      "bytes_imagen": 409,
+      "diferencias": [],
+      "png": "assets/objects/0077-0808.png",
+      "referencias": [
+        "LS_0203/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 809,
+      "nombre": "",
+      "bytes_imagen": 400,
+      "diferencias": [],
+      "png": "assets/objects/0077-0809.png",
+      "referencias": [
+        "LS_0203/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 810,
+      "nombre": "",
+      "bytes_imagen": 431,
+      "diferencias": [],
+      "png": "assets/objects/0077-0810.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 811,
+      "nombre": "",
+      "bytes_imagen": 401,
+      "diferencias": [],
+      "png": "assets/objects/0077-0811.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 812,
+      "nombre": "",
+      "bytes_imagen": 407,
+      "diferencias": [],
+      "png": "assets/objects/0077-0812.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 813,
+      "nombre": "",
+      "bytes_imagen": 252,
+      "diferencias": [],
+      "png": "assets/objects/0077-0813.png",
+      "referencias": [
+        "LS_0202/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 814,
+      "nombre": "",
+      "bytes_imagen": 249,
+      "diferencias": [],
+      "png": "assets/objects/0077-0814.png",
+      "referencias": [
+        "LS_0202/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 815,
+      "nombre": "",
+      "bytes_imagen": 246,
+      "diferencias": [],
+      "png": "assets/objects/0077-0815.png",
+      "referencias": [
+        "LS_0202/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 816,
+      "nombre": "",
+      "bytes_imagen": 322,
+      "diferencias": [],
+      "png": "assets/objects/0077-0816.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 77,
+      "objeto": 817,
+      "nombre": "",
+      "bytes_imagen": 311,
+      "diferencias": [],
+      "png": "assets/objects/0077-0817.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 78,
+      "objeto": 821,
+      "nombre": "",
+      "bytes_imagen": 120,
+      "diferencias": [],
+      "png": "assets/objects/0078-0821.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 822,
+      "nombre": "",
+      "bytes_imagen": 69,
+      "diferencias": [],
+      "png": "assets/objects/0078-0822.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 823,
+      "nombre": "",
+      "bytes_imagen": 91,
+      "diferencias": [],
+      "png": "assets/objects/0078-0823.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 824,
+      "nombre": "",
+      "bytes_imagen": 41,
+      "diferencias": [],
+      "png": "assets/objects/0078-0824.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 825,
+      "nombre": "",
+      "bytes_imagen": 39,
+      "diferencias": [],
+      "png": "assets/objects/0078-0825.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 826,
+      "nombre": "",
+      "bytes_imagen": 52,
+      "diferencias": [],
+      "png": "assets/objects/0078-0826.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 827,
+      "nombre": "",
+      "bytes_imagen": 66,
+      "diferencias": [],
+      "png": "assets/objects/0078-0827.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 828,
+      "nombre": "",
+      "bytes_imagen": 112,
+      "diferencias": [],
+      "png": "assets/objects/0078-0828.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 829,
+      "nombre": "",
+      "bytes_imagen": 122,
+      "diferencias": [],
+      "png": "assets/objects/0078-0829.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 830,
+      "nombre": "",
+      "bytes_imagen": 69,
+      "diferencias": [],
+      "png": "assets/objects/0078-0830.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 831,
+      "nombre": "",
+      "bytes_imagen": 90,
+      "diferencias": [],
+      "png": "assets/objects/0078-0831.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 832,
+      "nombre": "",
+      "bytes_imagen": 38,
+      "diferencias": [],
+      "png": "assets/objects/0078-0832.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 833,
+      "nombre": "",
+      "bytes_imagen": 38,
+      "diferencias": [],
+      "png": "assets/objects/0078-0833.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 834,
+      "nombre": "",
+      "bytes_imagen": 52,
+      "diferencias": [],
+      "png": "assets/objects/0078-0834.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 835,
+      "nombre": "",
+      "bytes_imagen": 66,
+      "diferencias": [],
+      "png": "assets/objects/0078-0835.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 836,
+      "nombre": "",
+      "bytes_imagen": 119,
+      "diferencias": [],
+      "png": "assets/objects/0078-0836.png",
+      "referencias": []
+    },
+    {
+      "sala": 78,
+      "objeto": 973,
+      "nombre": "",
+      "bytes_imagen": 231,
+      "diferencias": [],
+      "png": "assets/objects/0078-0973.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 78,
+      "objeto": 974,
+      "nombre": "",
+      "bytes_imagen": 1693,
+      "diferencias": [],
+      "png": "assets/objects/0078-0974.png",
+      "referencias": [
+        "EN/setState"
+      ]
+    },
+    {
+      "sala": 79,
+      "objeto": 837,
+      "nombre": "",
+      "bytes_imagen": 5599,
+      "diferencias": [],
+      "png": "assets/objects/0079-0837.png",
+      "referencias": [
+        "EN/setState",
+        "SC_0088/drawObject",
+        "SC_0088/getState",
+        "SC_0088/setState"
+      ]
+    },
+    {
+      "sala": 79,
+      "objeto": 838,
+      "nombre": "",
+      "bytes_imagen": 1483,
+      "diferencias": [],
+      "png": "assets/objects/0079-0838.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 79,
+      "objeto": 839,
+      "nombre": "",
+      "bytes_imagen": 1474,
+      "diferencias": [],
+      "png": "assets/objects/0079-0839.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 79,
+      "objeto": 841,
+      "nombre": "",
+      "bytes_imagen": 1473,
+      "diferencias": [],
+      "png": "assets/objects/0079-0841.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 81,
+      "objeto": 849,
+      "nombre": "",
+      "bytes_imagen": 4492,
+      "diferencias": [],
+      "png": "assets/objects/0081-0849.png",
+      "referencias": [
+        "EN/setState",
+        "LS_0200/getState",
+        "LS_0200/setState",
+        "SC_0089/drawObject",
+        "SC_0089/setState"
+      ]
+    },
+    {
+      "sala": 81,
+      "objeto": 850,
+      "nombre": "",
+      "bytes_imagen": 1218,
+      "diferencias": [],
+      "png": "assets/objects/0081-0850.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 81,
+      "objeto": 851,
+      "nombre": "",
+      "bytes_imagen": 1233,
+      "diferencias": [],
+      "png": "assets/objects/0081-0851.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 81,
+      "objeto": 852,
+      "nombre": "",
+      "bytes_imagen": 1197,
+      "diferencias": [],
+      "png": "assets/objects/0081-0852.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 81,
+      "objeto": 897,
+      "nombre": "",
+      "bytes_imagen": 196,
+      "diferencias": [],
+      "png": "assets/objects/0081-0897.png",
+      "referencias": [
+        "LS_0202/setState"
+      ]
+    },
+    {
+      "sala": 82,
+      "objeto": 853,
+      "nombre": "",
+      "bytes_imagen": 5362,
+      "diferencias": [],
+      "png": "assets/objects/0082-0853.png",
+      "referencias": [
+        "LS_0200/getState",
+        "LS_0200/setState",
+        "SC_0090/drawObject"
+      ]
+    },
+    {
+      "sala": 82,
+      "objeto": 854,
+      "nombre": "",
+      "bytes_imagen": 184,
+      "diferencias": [],
+      "png": "assets/objects/0082-0854.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 82,
+      "objeto": 855,
+      "nombre": "",
+      "bytes_imagen": 900,
+      "diferencias": [],
+      "png": "assets/objects/0082-0855.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 82,
+      "objeto": 856,
+      "nombre": "",
+      "bytes_imagen": 920,
+      "diferencias": [],
+      "png": "assets/objects/0082-0856.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 82,
+      "objeto": 857,
+      "nombre": "",
+      "bytes_imagen": 184,
+      "diferencias": [],
+      "png": "assets/objects/0082-0857.png",
+      "referencias": [
+        "LS_0201/drawObject"
+      ]
+    },
+    {
+      "sala": 82,
+      "objeto": 858,
+      "nombre": "",
+      "bytes_imagen": 921,
+      "diferencias": [],
+      "png": "assets/objects/0082-0858.png",
+      "referencias": [
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 82,
+      "objeto": 970,
+      "nombre": "",
+      "bytes_imagen": 484,
+      "diferencias": [],
+      "png": "assets/objects/0082-0970.png",
+      "referencias": []
+    },
+    {
+      "sala": 82,
+      "objeto": 971,
+      "nombre": "",
+      "bytes_imagen": 588,
+      "diferencias": [],
+      "png": "assets/objects/0082-0971.png",
+      "referencias": []
+    },
+    {
+      "sala": 83,
+      "objeto": 966,
+      "nombre": "",
+      "bytes_imagen": 599,
+      "diferencias": [],
+      "png": "assets/objects/0083-0966.png",
+      "referencias": [
+        "LS_0204/drawObject"
+      ]
+    },
+    {
+      "sala": 86,
+      "objeto": 873,
+      "nombre": "",
+      "bytes_imagen": 499,
+      "diferencias": [],
+      "png": "assets/objects/0086-0873.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 874,
+      "nombre": "",
+      "bytes_imagen": 502,
+      "diferencias": [],
+      "png": "assets/objects/0086-0874.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 875,
+      "nombre": "",
+      "bytes_imagen": 509,
+      "diferencias": [],
+      "png": "assets/objects/0086-0875.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 876,
+      "nombre": "",
+      "bytes_imagen": 501,
+      "diferencias": [],
+      "png": "assets/objects/0086-0876.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 877,
+      "nombre": "",
+      "bytes_imagen": 482,
+      "diferencias": [],
+      "png": "assets/objects/0086-0877.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 878,
+      "nombre": "",
+      "bytes_imagen": 299,
+      "diferencias": [],
+      "png": "assets/objects/0086-0878.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 879,
+      "nombre": "",
+      "bytes_imagen": 298,
+      "diferencias": [],
+      "png": "assets/objects/0086-0879.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 880,
+      "nombre": "",
+      "bytes_imagen": 287,
+      "diferencias": [],
+      "png": "assets/objects/0086-0880.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 881,
+      "nombre": "",
+      "bytes_imagen": 297,
+      "diferencias": [],
+      "png": "assets/objects/0086-0881.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 882,
+      "nombre": "",
+      "bytes_imagen": 310,
+      "diferencias": [],
+      "png": "assets/objects/0086-0882.png",
+      "referencias": []
+    },
+    {
+      "sala": 86,
+      "objeto": 883,
+      "nombre": "",
+      "bytes_imagen": 4741,
+      "diferencias": [],
+      "png": "assets/objects/0086-0883.png",
+      "referencias": [
+        "EN/setState",
+        "LS_0200/drawObject"
+      ]
+    },
+    {
+      "sala": 89,
+      "objeto": 283,
+      "nombre": "",
+      "bytes_imagen": 684,
+      "diferencias": [],
+      "png": "assets/objects/0089-0283.png",
+      "referencias": [
+        "SC_0135/drawObject",
+        "SC_0135/setState"
+      ]
+    },
+    {
+      "sala": 89,
+      "objeto": 284,
+      "nombre": "",
+      "bytes_imagen": 640,
+      "diferencias": [],
+      "png": "assets/objects/0089-0284.png",
+      "referencias": [
+        "SC_0135/drawObject"
+      ]
+    },
+    {
+      "sala": 89,
+      "objeto": 285,
+      "nombre": "",
+      "bytes_imagen": 334,
+      "diferencias": [],
+      "png": "assets/objects/0089-0285.png",
+      "referencias": [
+        "SC_0135/drawObject",
+        "SC_0135/setState"
+      ]
+    },
+    {
+      "sala": 89,
+      "objeto": 286,
+      "nombre": "",
+      "bytes_imagen": 357,
+      "diferencias": [],
+      "png": "assets/objects/0089-0286.png",
+      "referencias": [
+        "SC_0135/drawObject"
+      ]
+    },
+    {
+      "sala": 89,
+      "objeto": 287,
+      "nombre": "",
+      "bytes_imagen": 713,
+      "diferencias": [],
+      "png": "assets/objects/0089-0287.png",
+      "referencias": [
+        "SC_0135/drawObject",
+        "SC_0135/setState"
+      ]
+    },
+    {
+      "sala": 89,
+      "objeto": 288,
+      "nombre": "",
+      "bytes_imagen": 378,
+      "diferencias": [],
+      "png": "assets/objects/0089-0288.png",
+      "referencias": [
+        "SC_0135/drawObject",
+        "SC_0135/setState"
+      ]
+    },
+    {
+      "sala": 89,
+      "objeto": 289,
+      "nombre": "",
+      "bytes_imagen": 278,
+      "diferencias": [],
+      "png": "assets/objects/0089-0289.png",
+      "referencias": [
+        "SC_0135/drawObject",
+        "SC_0135/setState"
+      ]
+    },
+    {
+      "sala": 90,
+      "objeto": 976,
+      "nombre": "",
+      "bytes_imagen": 806,
+      "diferencias": [],
+      "png": "assets/objects/0090-0976.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 977,
+      "nombre": "",
+      "bytes_imagen": 709,
+      "diferencias": [],
+      "png": "assets/objects/0090-0977.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 978,
+      "nombre": "",
+      "bytes_imagen": 817,
+      "diferencias": [],
+      "png": "assets/objects/0090-0978.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 979,
+      "nombre": "",
+      "bytes_imagen": 486,
+      "diferencias": [],
+      "png": "assets/objects/0090-0979.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 980,
+      "nombre": "",
+      "bytes_imagen": 567,
+      "diferencias": [],
+      "png": "assets/objects/0090-0980.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 981,
+      "nombre": "",
+      "bytes_imagen": 594,
+      "diferencias": [],
+      "png": "assets/objects/0090-0981.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 982,
+      "nombre": "",
+      "bytes_imagen": 639,
+      "diferencias": [],
+      "png": "assets/objects/0090-0982.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 983,
+      "nombre": "",
+      "bytes_imagen": 779,
+      "diferencias": [],
+      "png": "assets/objects/0090-0983.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 984,
+      "nombre": "",
+      "bytes_imagen": 823,
+      "diferencias": [],
+      "png": "assets/objects/0090-0984.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 985,
+      "nombre": "",
+      "bytes_imagen": 1107,
+      "diferencias": [],
+      "png": "assets/objects/0090-0985.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 986,
+      "nombre": "",
+      "bytes_imagen": 922,
+      "diferencias": [],
+      "png": "assets/objects/0090-0986.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 987,
+      "nombre": "",
+      "bytes_imagen": 880,
+      "diferencias": [],
+      "png": "assets/objects/0090-0987.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 988,
+      "nombre": "",
+      "bytes_imagen": 682,
+      "diferencias": [],
+      "png": "assets/objects/0090-0988.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 989,
+      "nombre": "",
+      "bytes_imagen": 616,
+      "diferencias": [],
+      "png": "assets/objects/0090-0989.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 990,
+      "nombre": "",
+      "bytes_imagen": 858,
+      "diferencias": [],
+      "png": "assets/objects/0090-0990.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 991,
+      "nombre": "",
+      "bytes_imagen": 679,
+      "diferencias": [],
+      "png": "assets/objects/0090-0991.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 992,
+      "nombre": "",
+      "bytes_imagen": 922,
+      "diferencias": [],
+      "png": "assets/objects/0090-0992.png",
+      "referencias": []
+    },
+    {
+      "sala": 90,
+      "objeto": 993,
+      "nombre": "",
+      "bytes_imagen": 1063,
+      "diferencias": [],
+      "png": "assets/objects/0090-0993.png",
+      "referencias": []
+    }
+  ]
+}

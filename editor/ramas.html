@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isla · Ramas del poblado</title>
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/ramas.css">
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><path fill="#fcb74a" d="M7 1h1v9H1V9h1V8h1V7h1V6h1V5h1V4h1zM9 3h1v1h1v2h1v2h1v2H9z"/><path fill="#a2ecec" d="M0 11h16v1h-1v1h-2v1H3v-1H1v-1H0z"/></svg>Isla</div>
+  <a href="/">Diálogos</a><a href="/salas">Salas</a><span>Ramas</span>
+  <button id="save" disabled>Guardar cambios</button>
+</header>
+<div id="layout">
+  <nav>
+    <h1>El favor del poblado</h1>
+    <label for="topic">Menú de conversación</label>
+    <select id="topic"></select>
+    <div id="options"></div>
+    <button id="add">+ Añadir opción</button>
+    <div id="topics"><input id="name" maxlength="36" placeholder="Nombre del menú" aria-label="Nombre del menú"><button id="create">Crear menú</button></div>
+    <button id="removeTopic" hidden>Eliminar menú</button>
+  </nav>
+  <section id="edit">
+    <div class="bar"><h2>Opción de Guybrush</h2><div><button id="up" aria-label="Subir opción" title="Subir opción">↑</button><button id="down" aria-label="Bajar opción" title="Bajar opción">↓</button><button id="delete">Eliminar</button></div></div>
+    <textarea id="label" aria-label="Frase de Guybrush" maxlength="320" rows="2"></textarea>
+    <label for="next">Continuar en</label><select id="next"></select>
+    <details id="settings"><summary>Condiciones y memoria</summary><div id="conditions"></div></details>
+    <div class="bar"><h2>Respuesta</h2><button id="append">+ Intervención</button></div>
+    <div id="replies"></div>
+  </section>
+  <section id="play">
+    <div class="bar"><h2>Probar conversación</h2><button id="restart">Reiniciar</button></div>
+    <label><input id="lost" type="checkbox">Barco perdido</label>
+    <p id="playing"></p>
+    <div id="scene"><div id="speech"></div></div>
+    <div id="choices"></div>
+    <p id="memory"></p>
+    <div id="history"></div>
+  </section>
+</div>
+<footer><span id="feedback" role="status"></span><button id="check">Comprobar ramas</button><button id="undo" disabled>Restablecer</button></footer>
+<script src="/ramas.js"></script>

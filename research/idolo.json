@@ -1,0 +1,121 @@
+{
+  "branches": [
+    {
+      "choice": [
+        "¡Me dijo que me lo podía quedar!"
+      ],
+      "sheriff": [
+        "¡Dice que se lo has dado!"
+      ],
+      "governor": [
+        "Así es. Se lo he dado."
+      ],
+      "portrait": [
+        "O sea, que te entregé el ídolo, ¿Eh?"
+      ]
+    },
+    {
+      "choice": [
+        "¡Sólo iba a tomarlo prestado!"
+      ],
+      "sheriff": [
+        "¡Ha dicho que se lo llevaba prestado!"
+      ],
+      "governor": [
+        "Así es. Se lo he prestado."
+      ],
+      "portrait": [
+        "O sea, sólo lo pediste prestado, ¿Eh?"
+      ]
+    },
+    {
+      "choice": [
+        "¡Pertenece a un museo!"
+      ],
+      "sheriff": [
+        "¡Ha dicho que pertenece a un museo!"
+      ],
+      "governor": [
+        "Así es.  Es cierto."
+      ],
+      "portrait": [
+        "O sea, mi ídolo debería estar en un museo, ¿Eh?"
+      ]
+    },
+    {
+      "choice": [
+        "¡Los jefes piratas me obligaron a hacerlo!"
+      ],
+      "sheriff": [
+        "¡Ha dicho que le han obligado los jefes piratas!"
+      ],
+      "governor": [
+        "¡No es la primera persona decente a la que llevan por mal camino!"
+      ],
+      "portrait": [
+        "O sea, te obligaron a hacerlo los jefes pirata, ¿Eh?"
+      ]
+    },
+    {
+      "choice": [
+        "Sólo lo estaba sacando a pasear."
+      ],
+      "sheriff": [
+        "Dice que se lo llevaba a pasear."
+      ],
+      "governor": [
+        "Bien. Qué considerado."
+      ],
+      "portrait": [
+        "Estabas sacando a mi ídolo a pasear, ¿no es así?"
+      ]
+    }
+  ],
+  "rounds": [
+    [
+      [
+        "Uhm^"
+      ],
+      [
+        "Vaya^"
+      ],
+      [
+        "Bueno^"
+      ],
+      [
+        "Esto^"
+      ]
+    ],
+    [
+      [
+        "Em^"
+      ],
+      [
+        "Eh^"
+      ],
+      [
+        "Vaya^"
+      ],
+      [
+        "Narices^"
+      ]
+    ],
+    [
+      [
+        "Blfft^"
+      ],
+      [
+        "Grlpyt^"
+      ],
+      [
+        "Hmlggd^"
+      ],
+      [
+        "Rldft^"
+      ]
+    ]
+  ],
+  "returnLine": [
+    "Ojalá supiese cómo hablar a las mujeres."
+  ]
+}

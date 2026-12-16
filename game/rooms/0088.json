@@ -1,0 +1,35 @@
+{
+  "name": "fighting",
+  "width": 1280,
+  "height": 0,
+  "areas": [
+    {
+      "corners": [
+        [
+          123,
+          49
+        ],
+        [
+          163,
+          49
+        ],
+        [
+          163,
+          85
+        ],
+        [
+          123,
+          85
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [],
+  "objects": [],
+  "transitions": [],
+  "masks": [],
+  "scaling": []
+}

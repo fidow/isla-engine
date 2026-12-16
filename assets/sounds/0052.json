@@ -1,0 +1,77 @@
+{
+  "priority": 100,
+  "group": 0,
+  "voices": [
+    {
+      "segments": [
+        {
+          "pitch": [
+            78,
+            30
+          ],
+          "feedback": 14,
+          "modulator": {
+            "characteristics": 35,
+            "level": 0,
+            "attackDecay": 250,
+            "sustainRelease": 10,
+            "wave": 0
+          },
+          "carrier": {
+            "characteristics": 42,
+            "level": 63,
+            "attackDecay": 249,
+            "sustainRelease": 5,
+            "wave": 0
+          },
+          "extra": 0,
+          "changes": [
+            [
+              {
+                "enabled": true,
+                "randomHold": false,
+                "timed": false,
+                "repeat": false,
+                "retrigger": false,
+                "target": 2,
+                "first": {
+                  "time": 7,
+                  "value": 12
+                },
+                "second": {
+                  "time": 8,
+                  "value": 3
+                },
+                "hold": 0,
+                "release": 4,
+                "durationHigh": 0,
+                "durationLow": 7
+              },
+              {
+                "enabled": false,
+                "randomHold": false,
+                "timed": false,
+                "repeat": false,
+                "retrigger": false,
+                "target": 0,
+                "first": {
+                  "time": 6,
+                  "value": 10
+                },
+                "second": {
+                  "time": 4,
+                  "value": 12
+                },
+                "hold": 2,
+                "release": 14,
+                "durationHigh": 8,
+                "durationLow": 8
+              }
+            ]
+          ]
+        }
+      ],
+      "loop": false
+    }
+  ]
+}

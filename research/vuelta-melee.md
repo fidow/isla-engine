@@ -1,0 +1,35 @@
+# Del acantilado al muelle de Mêlée
+
+Registro para continuar a partir de 0.44.0. Las direcciones son desplazamientos de cada guion del disco 6, LF_0070, salvo cuando se indica otro disco.
+
+## Condiciones de salida
+
+- RO/LS_0204, 08EB y 0B11–0C14. Preguntar por la iglesia activa el bit 441. Si no está activo se restauran las órdenes en 0C04. Si lo está, la variable 278 decide si se reproduce la acción adicional con el traje 101. Ambos caminos convergen en 0BDD.
+- En 0BDD, el bit 436 elige el acompañante. Con el bit activo Guybrush camina hasta (87,98) y arranca LS_0205. En caso contrario camina hasta (124,98) y arranca LS_0206. El cambio del bit está en el disco 8, LF_0011/RO/LS_0207, 0031, junto al cambio del objeto 952. Al implementar esta bifurcación hay que conservar el resultado de esa escena en el guardado.
+- RO/LS_0205, 0004–07C0. Herman usa el traje 75, color 14. La escena usa LS_0207 local de la sala 70. RO/LS_0206, 0008–046C, reúne a los actores 8, 4 y 5 con los trajes 2, 13 y 25 y llama a LS_0208. Ambas rutas terminan en SC_0128.
+
+## Llegada
+
+SC_0128, 002F–005B, activa el bit 453, fija la variable 276 en 6 y carga la sala 95. Espera al final del sonido de la variable 84 antes de situar a Guybrush en la sala 83, en (80,121). Tras SC_0172 la cámara sigue al protagonista. El comentario de llegada de 005C es común. A partir de 00A2 la segunda frase depende del bit 436.
+
+## Hito 45
+
+La versión 0.45 conecta la rama de LS_0206 con SC_0128. En LS_0206, 00BF inicia LS_0208 en paralelo con las opciones de respuesta. LS_0209 interrumpe esa charla cuando se selecciona una frase. La invitación a Bob se confirma en LS_0208, 0275 o LS_0206, 03A7. El orden de las preguntas condiciona la segunda vía. Los tiempos de entrada y salida se aproximan a 30 pasos por segundo.
+
+En el disco 1, LF_0010/SC_0001, 04A8 asigna 107 a la variable 84 para la rama de audio usada aquí. El título dura 4924 pulsos a 464 por segundo. En el disco 2, LF_0083/RO/EN, 003D–0081 limita el inventario a los objetos 497, 783 y 907. La vista del muelle presenta los dos primeros si están disponibles. La cerveza de raíz aún no puede obtenerse en este recorrido.
+
+tests/debug.cpp cubre las preguntas en ambos órdenes, esperar al final del saludo, salir sin Bob, omitir la transición, caminar y restaurar el progreso. tests/raiz.py comprueba el trayecto en el navegador, la señal de audio del título y el silencio posterior. Quedan pendientes el estado del barco perdido, LS_0205 y la salida del muelle.
+
+## Salidas pendientes de la sala 83
+
+El disco 2, LF_0083/RO, diferencia las visitas tempranas de la última mediante el bit 453. En la última visita, OC_0862, 0038–003E, ordena caminar hacia 863 y activa LS_0205. El mensaje de la iglesia espera a que la coordenada horizontal supere 5. OC_0863, 0038–0047, ejecuta LS_0204 si 863 conserva la clase 6. En otro caso se entra en la sala 35 por el objeto 458. En la visita inicial se vuelve a la sala 33, comportamiento que debe conservarse por separado.
+
+LS_0204, 0007, presenta al actor 7 con traje 105 y color 11. En 0086–008D las posiciones son (128,121) y (210,121). Las cuatro opciones aparecen en 00BF, 011A, 016B y 01BC. En 03AC se desactiva la clase 6 de 863. El cambio debe persistir al guardar para no repetir el encuentro.
+
+## 0.49.0 · Herman y la tripulación
+
+En la sala 70, LS 205 ofrece dos recorridos según la presencia de Bob. Si está, Herman le ofrece el barco y LS 207 llama al marcharse. La opción 018C anticipa la llamada. En su ausencia se abre el menú 0227 y la explicación del viaje con cuatro respuestas (0326–042D). La pregunta sobre la cabeza se comparte entre ambos menús (bit 444). Las preguntas por el barco y las reglas de rescate consumen las opciones de los bits 443 y 445. La opción 05AE inicia el acuerdo. Los textos rescue y rescueCall proceden de LS 205 y 207, decodificados como CP850 en game/dialogues/playa.json.
+
+El estado RootReturn::withHerman se guarda como HERMAN después de ROOT y del FRUIT opcional. Si falta se conserva la ruta de la tripulación. SC 128 usa 00A7 al llegar. En el disco 3, sala 89, SC 135 03B2 y SC 143 0005–014D cambian el comentario y muestran a los tres compañeros en la sala 27. Se reutilizan las líneas de game/dialogues/desenlace.json.
+
+Las pruebas de tests/debug.cpp cubren llamada manual y automática, las cuatro explicaciones, la llegada, la restauración y la choza. La prueba del epílogo arranca en el corte de Stan con el estado restaurado. La cámara, los pasos de Herman y Bob y las pausas son aproximaciones. El disparador narrativo de la pérdida del barco queda pendiente, por lo que la prueba de este estado usa depuración.

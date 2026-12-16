@@ -1,0 +1,312 @@
+{
+  "where": [
+    "¿A dónde te crees que vas, {texto_30}?"
+  ],
+  "safe": [
+    "Voy a depositar este ídolo en una caja fuerte."
+  ],
+  "friends": [
+    "Sabes, aún no es demasiado tarde para que seamos amigos."
+  ],
+  "blocking": [
+    "Perdone, Sr. Shinetop, pero está bloqueando la salida."
+  ],
+  "leave": [
+    "Lárgate, Fester."
+  ],
+  "depth": [
+    "¿No me digas?",
+    "Conozco una caja fuerte donde puedes depositarlo^",
+    "¡¡¡En el fondo del mar!!!"
+  ],
+  "happy": [
+    "Sí^",
+    "Y no es demasiado tarde para matarte y llegar a tiempo al bar a la \"happy hour\"."
+  ],
+  "dip": [
+    "Creo que necesitas un chapuzón."
+  ],
+  "surrender": [
+    "Dame tu espada."
+  ],
+  "oops": [
+    "Uh-oh."
+  ],
+  "end": [
+    "Este es el final del trayecto, pequeño merluzo."
+  ],
+  "trouble": [
+    "Ya no volverás a causar problemas en Mêlée Island™."
+  ],
+  "plans": [
+    "Mis planes para la Gobernadora son demasiado importantes^",
+    "^y están a punto de cumplirse^"
+  ],
+  "interfere": [
+    "^y no dejaré que un aprendiz de pirata como tú los estropee."
+  ],
+  "goodbye": [
+    "Hasta nunca, Don Caratarta, o Caratorta o como te llames."
+  ],
+  "lucky": [
+    "Vaya^",
+    "Quizás resulte ser un buen día después de todo."
+  ],
+  "replace": [
+    "Creo que voy a necesitar una espada.",
+    "Esta servirá."
+  ],
+  "tied": [
+    "No puedo alcanzarla-- ¡Estoy atado a este estúpido ídolo!"
+  ],
+  "air": [
+    "Vaya,  no sé cuánto tiempo más podré aguantar sin respirar."
+  ],
+  "float": [
+    "Flotar"
+  ],
+  "swell": [
+    "Hinchar"
+  ],
+  "rot": [
+    "Pudrir"
+  ],
+  "fish": [
+    "Pescar"
+  ],
+  "see": [
+    "Mirar"
+  ],
+  "hint": [
+    "Libro de pistas"
+  ],
+  "phone": [
+    "Llame al 900-STARWARS para detalles."
+  ],
+  "easy": [
+    "Bueno, tampoco fue tan difícil."
+  ],
+  "pants": [
+    "Ahora sólo debo echar a estos peces de mis pantalones."
+  ],
+  "leaders": [
+    "Ahora sólo he de enseñar este estúpido ídolo a los jefes piratas y--"
+  ],
+  "alive": [
+    "¡Estás vivo!"
+  ],
+  "governor": [
+    "¡Gobernadora!"
+  ],
+  "speak": [
+    "¡Pero si puedes hablar!",
+    "¿Quién lo diría?"
+  ],
+  "finish": [
+    "¿Qué haces aquí?",
+    "¿Has venido para rematarme?"
+  ],
+  "rescue": [
+    "No, he venido para salvarte.",
+    "Fester no estaba a MIS órdenes cuando te tiró al mar."
+  ],
+  "me": [
+    "¿Has venido a rescatarme?"
+  ],
+  "like": [
+    "Ni siquiera creí que te gustaba."
+  ],
+  "odd": [
+    "Bueno, nuestro primer encuentro fue un poco raro^",
+    "Parecía que te costaba construir frases completas.",
+    "Ocurre lo mismo con la mayoría de mis ciudadanos."
+  ],
+  "citizen": [
+    "Pero yo no soy uno de tus ciudadanos^"
+  ],
+  "nobody": [
+    "^Sólo soy un vagabundo, un don nadie, un aspirante a pirata."
+  ],
+  "care": [
+    "¿Quién se habría enterado o a quién le importaría si me hubiese ahogado?"
+  ],
+  "cared": [
+    "A mí me hubiese importado, Guybrush."
+  ],
+  "ohGovernor": [
+    "Oh, Gobernadora^"
+  ],
+  "ohThreepwood": [
+    "Oh, Threepwood^"
+  ],
+  "ohElaine": [
+    "¡Oh, Elaine!"
+  ],
+  "ohGuybrush": [
+    "¡Oh, Guybrush!"
+  ],
+  "sweet": [
+    "¡Bombón!"
+  ],
+  "sugar": [
+    "¡Terrón de azúcar!"
+  ],
+  "lovely": [
+    "¡Guapísima!"
+  ],
+  "handsome": [
+    "¡Tío bueno!"
+  ],
+  "kiss": [
+    "¡Bésame!"
+  ],
+  "no": [
+    "¡No! ¡No debemos!"
+  ],
+  "what": [
+    "¿Qué?"
+  ],
+  "here": [
+    "No aquí, donde todos nos pueden ver."
+  ],
+  "ashamed": [
+    "¿Por qué?  ¿Estás avergonzada de mí?"
+  ],
+  "feelings": [
+    "No, no, en absoluto^",
+    "Lo que pasa es que muchos de los piratas me han hecho proposiciones."
+  ],
+  "promise": [
+    "Y por no herir sus sentimientos, siempre les conté que mi padre me hizo prometer que nunca me enamoraría de un pirata."
+  ],
+  "lied": [
+    "Si nos viesen juntos, sabrían que les mentí."
+  ],
+  "house": [
+    "En tal caso, vamos a tu casa."
+  ],
+  "ok": [
+    "Vale."
+  ],
+  "trials": [
+    "Pero termina tus pruebas primero.",
+    "No quiero que estés^",
+    "^preocupado."
+  ],
+  "but": [
+    "Pero^"
+  ],
+  "hurry": [
+    "De repente tengo muchas ganas de terminar las pruebas^",
+    "^cuanto antes."
+  ],
+  "noise": [
+    "¿Qué ha sido eso?"
+  ],
+  "confused": [
+    "Estoy tan confuso."
+  ],
+  "watch": [
+    "¡Oiga! ¿Qué hace aquí?"
+  ],
+  "kidnapped": [
+    "¡Han raptado a la Gobernadora!"
+  ],
+  "who": [
+    "¿Qué? ¿Quién lo ha hecho?"
+  ],
+  "ship": [
+    "LeChuck se la ha llevado en el barco que acaba de zarpar."
+  ],
+  "alone": [
+    "La pilló a solas cuando ella bajó a rescatarte."
+  ],
+  "gone": [
+    "Me temo que ya no la volveremos a ver."
+  ],
+  "asleep": [
+    "¿Dónde has estado todo este tiempo? ¿Durmiendo?"
+  ],
+  "destination": [
+    "¿Dónde han ido?"
+  ],
+  "why": [
+    "¿Por qué crees que no la volveremos a ver?"
+  ],
+  "crew": [
+    "¡Reuniré una tripulación y un barco y la rescataré!"
+  ],
+  "guard": [
+    "Oye, soy un vigía, no un guardaespaldas."
+  ],
+  "difficult": [
+    "Eso no va a ser fácil."
+  ],
+  "hideout": [
+    "LeChuck se ha llevado a la Gobernadora a su guarida en Monkey Island™.",
+    "Mucho me temo que no hay pirata lo bastante valiente como para seguirle."
+  ],
+  "luck": [
+    "Aún así, te deseo buena suerte."
+  ],
+  "forgot": [
+    "Ah, sí, casi se me olvidaba^"
+  ],
+  "note": [
+    "Dejaron esta nota."
+  ],
+  "take": [
+    "Toma, pero no creo que te guste lo que pone."
+  ],
+  "risk": [
+    "Oh, Gobernadora^",
+    "¿Por qué tuvistes que arriesgar tu vida por mí?"
+  ],
+  "love": [
+    "A lo mejor te importaba más de lo que creía^"
+  ],
+  "realize": [
+    "^Y ahora me doy cuenta de lo mucho que te quiero."
+  ],
+  "vow": [
+    "La Gobernadora se ha metido en esto por mi culpa ¡Y juro sacarla de este lío^ Aunque",
+    "tenga que navegar yo sólo a Monkey Island™ para rescatarla!"
+  ],
+  "look586": [
+    "Más bien parece un fabuloso tope de puerta."
+  ],
+  "look944": [
+    "Parece afilada."
+  ],
+  "look945": [
+    "Oxidada, pero afilada."
+  ],
+  "look946": [
+    "Microbios.  Pero afilados."
+  ],
+  "look947": [
+    "MUY afiladas."
+  ],
+  "look948": [
+    "Afilado y peligroso."
+  ],
+  "look949": [
+    "Pesada y afilada."
+  ],
+  "look950": [
+    "Está afilada.  Tendré cuidado."
+  ],
+  "address": [
+    "Atención, piratas de Mêlée:",
+    "Vuestra Gobernadora está sana y salva a mi lado tal y como siempre quiso estar."
+  ],
+  "warning": [
+    "Si intentáis encontrarnos, todo acabaría en un horrible desastre."
+  ],
+  "signature": [
+    "Os saluda atentamente, Capitan LeChuck."
+  ],
+  "letter": [
+    "nota"
+  ]
+}

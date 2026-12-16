@@ -1,0 +1,356 @@
+{
+  "discussion1": [
+    "Me metería en el cañón, pero la pólvora me hace estornudar."
+  ],
+  "discussion2": [
+    "Yo no puedo hacerlo, me duele la mano de adiestrar a los leones."
+  ],
+  "discussion3": [
+    "No creo que puedas comparar esa tontería con mi alergia crónica.  Métete en el cañón."
+  ],
+  "discussion4": [
+    "No tienes ninguna alergia, mentiroso.  Métete TU en el cañón."
+  ],
+  "discussion5": [
+    "No, ¡Métete TU en el cañén!"
+  ],
+  "discussion6": [
+    "No, ¡Métete TU en el cañón!"
+  ],
+  "discussion7": [
+    "¡Gandul!"
+  ],
+  "discussion8": [
+    "¡Perdedor!"
+  ],
+  "discussion9": [
+    "¡Canalla!"
+  ],
+  "discussion10": [
+    "¡Petimetre!"
+  ],
+  "attention1": [
+    ". . .ahem. . ."
+  ],
+  "attention2": [
+    "¿Tenéis un servicio aquí?"
+  ],
+  "attention3": [
+    "Estoy vendiendo estas maravillosas chaquetas."
+  ],
+  "attention4": [
+    "¿Me podrías prestar un trampolín?"
+  ],
+  "attention5": [
+    "¿Por qué estáis vestidos con esos trajes tan ridículos?"
+  ],
+  "welcome1": [
+    "Hola de nuevo."
+  ],
+  "welcome2": [
+    "¿Estás listo para realizar el truco del cañón?"
+  ],
+  "pitch1": [
+    "Dime, te gustaría que te diésemos una oportunidad--"
+  ],
+  "pitch2": [
+    "--Una oportunidad única--"
+  ],
+  "pitch3": [
+    "--Para realizar una hazaña espectacular--"
+  ],
+  "pitch4": [
+    "--Un reto a la muerte--"
+  ],
+  "pitch5": [
+    "--Bien, no es que sea un reto a la muerte--"
+  ],
+  "pitch6": [
+    "--Es una hazaña peligrosa--"
+  ],
+  "pitch7": [
+    "--No, realmente no es nada peligrosa--"
+  ],
+  "pitch8": [
+    "--Es una hazaña fácil--"
+  ],
+  "pitch9": [
+    "--¡Pero emocionante!--"
+  ],
+  "pitch10": [
+    "--Con los Increíbles--"
+  ],
+  "pitch11": [
+    "--Aventureros, Acrobáticos--"
+  ],
+  "pitch12": [
+    "--Y Super Famosos--"
+  ],
+  "pitch13": [
+    "--Divinos y Espectaculares--"
+  ],
+  "pitch14": [
+    "--¡Hermanos Fettucini!"
+  ],
+  "pitch15": [
+    "Aquí estamos."
+  ],
+  "pitch16": [
+    "Mi hermano Alfredo^"
+  ],
+  "pitch17": [
+    "^y mi hermano Bill."
+  ],
+  "pitch18": [
+    "¿Ha quedado bien?"
+  ],
+  "pitch19": [
+    "Bien."
+  ],
+  "pitch20": [
+    "Realmente es muy sencillo."
+  ],
+  "pitch21": [
+    "¿Ves ese cañón?"
+  ],
+  "pitch22": [
+    "Sólo tienes que--"
+  ],
+  "pitch23": [
+    "--Meterte dentro del cañón--"
+  ],
+  "pitch24": [
+    "--Y te lanzaremos al otro lado--"
+  ],
+  "pitch25": [
+    "--De la habitación--"
+  ],
+  "pitch26": [
+    "--Realmente no tiene peligro--"
+  ],
+  "pitch27": [
+    "--¿Y bien? ¿Qué dices?"
+  ],
+  "accept": [
+    "Vale, lo haré."
+  ],
+  "price": [
+    "¿Cuánto me váis a pagar?"
+  ],
+  "refuse": [
+    "¡Ni hablar!"
+  ],
+  "payment": [
+    "Te pagaremos {pago} doblones."
+  ],
+  "offer": [
+    "¿Qué te parecen {pago} doblones?"
+  ],
+  "deal": [
+    "Vale, me parece bien"
+  ],
+  "decline": [
+    "¡Ni Hablar!"
+  ],
+  "helmet": [
+    "¿Tienes un casco?"
+  ],
+  "noHelmet": [
+    "Em^ no, no tengo un casco.  ¿Acaso necesito uno?"
+  ],
+  "haveHelmet": [
+    "Claro que tengo un casco.  ¿Qué clase de idiota creéis que soy?"
+  ],
+  "request1": [
+    "A ver, dánoslo."
+  ],
+  "request2": [
+    "Queremos estar seguros--"
+  ],
+  "request3": [
+    "--De que servirá--"
+  ],
+  "request4": [
+    "--No queremos que te hagas daño--"
+  ],
+  "request5": [
+    "--¡Horror!"
+  ],
+  "need1": [
+    "¿No tienes casco?"
+  ],
+  "need2": [
+    "Vaya, Necesitas un casco--"
+  ],
+  "need3": [
+    "--No puedes realizar el truco del cañón sin casco--"
+  ],
+  "need4": [
+    "--¡Horror!"
+  ],
+  "need5": [
+    "Búscate un casco y entonces podremos hacer el truco."
+  ],
+  "follow1": [
+    "Ahora podemos hacer el truco."
+  ],
+  "follow2": [
+    "Pasa por aquí, muchacho."
+  ],
+  "ready1": [
+    "Ahora, ponte el casco--"
+  ],
+  "ready2": [
+    "--y métete en el cañón--"
+  ],
+  "ready3": [
+    "--nosotros haremos lo demás."
+  ],
+  "relief1": [
+    "¡Funciona!"
+  ],
+  "relief2": [
+    "¡Qué alivio!"
+  ],
+  "question1": [
+    "Oye^"
+  ],
+  "question2": [
+    "¿Estás bien?"
+  ],
+  "dazed1": [
+    "?erdam im serE¿  .nibboB yoS"
+  ],
+  "dazed2": [
+    "             ?ocsac im átse ednóD¿"
+  ],
+  "answer1": [
+    "Soy Bobbin.  ¿Eres mi madre?"
+  ],
+  "answer2": [
+    "¿Dónde está mi casco?"
+  ],
+  "reward1": [
+    "¡Está bien!"
+  ],
+  "reward2": [
+    "¡Viva!  ¡Nos hemos librado de una demanda legal costosa y embarazosa!"
+  ],
+  "reward3": [
+    "Aquí tiene su dinero, caballero."
+  ],
+  "reward4": [
+    "Una simple recompensa por habernos ayudado."
+  ],
+  "valid": [
+    "¡Vaya, eso servirá de casco!"
+  ],
+  "invalid": [
+    "Eso no es un casco."
+  ],
+  "echo1": [
+    "ECO"
+  ],
+  "echo2": [
+    "eco"
+  ],
+  "argument1": [
+    "¡Comadreja!"
+  ],
+  "argument2": [
+    "¡Gorgojo!"
+  ],
+  "argument3": [
+    "¡Bellaco!"
+  ],
+  "argument4": [
+    "¡Sapo!"
+  ],
+  "argument5": [
+    "¡Escoria!"
+  ],
+  "argument6": [
+    "¡Cara mono!"
+  ],
+  "argument7": [
+    "¡Cara besugo!"
+  ],
+  "argument8": [
+    "¡Cacho foca!"
+  ],
+  "argument9": [
+    "¡Cara melón!"
+  ],
+  "argument10": [
+    "¡Idiota!"
+  ],
+  "argument11": [
+    "¡Cara queso!"
+  ],
+  "argument12": [
+    "¡Arpía!"
+  ],
+  "argument13": [
+    "¿Qué?"
+  ],
+  "argument14": [
+    "¡Métete ya en el cañón!"
+  ],
+  "argument15": [
+    "¡Tu madre usa zapatillas de combate!"
+  ],
+  "argument16": [
+    "¡No metas a mamá en ésto! ¡Métete en el cañón!"
+  ],
+  "argument17": [
+    "¡Eres una gallina!"
+  ],
+  "argument18": [
+    "¡Y tú una gallina muerta!"
+  ],
+  "argument19": [
+    "Vale, ¡Tú eres una gallina muerta con una polea en el medio!"
+  ],
+  "argument20": [
+    "¿Qué?"
+  ],
+  "argument21": [
+    "Métete ya en el cañón."
+  ],
+  "argument22": [
+    "No, ¡Métete TU en el cañón!"
+  ],
+  "argument23": [
+    "No, ¡Métete TU en el cañón!"
+  ],
+  "farewell1": [
+    "La teoría básica es perfecta."
+  ],
+  "farewell2": [
+    "Sólo tenemos que cambiar ligéramente la puntería."
+  ],
+  "farewell3": [
+    "¡Yo probaré después!"
+  ],
+  "farewell4": [
+    "No, ¡Yo lo haré después!"
+  ],
+  "farewell5": [
+    "No, ¡Yo!"
+  ],
+  "farewell6": [
+    "No, ¡YO!"
+  ],
+  "farewell7": [
+    "¡Gandul!"
+  ],
+  "farewell8": [
+    "¡Perdedor!"
+  ],
+  "farewell9": [
+    "¡Canalla!"
+  ],
+  "farewell10": [
+    "¡Petimetre!"
+  ]
+}

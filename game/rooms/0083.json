@@ -1,0 +1,283 @@
+{
+  "name": "cu-dock",
+  "width": 320,
+  "height": 144,
+  "areas": [
+    {
+      "corners": [
+        [
+          200,
+          121
+        ],
+        [
+          200,
+          121
+        ],
+        [
+          345,
+          121
+        ],
+        [
+          345,
+          121
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    },
+    {
+      "corners": [
+        [
+          -25,
+          121
+        ],
+        [
+          -25,
+          121
+        ],
+        [
+          100,
+          121
+        ],
+        [
+          100,
+          121
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    },
+    {
+      "corners": [
+        [
+          100,
+          121
+        ],
+        [
+          100,
+          121
+        ],
+        [
+          200,
+          121
+        ],
+        [
+          200,
+          121
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [
+    [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        2,
+        2
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ]
+  ],
+  "objects": [
+    {
+      "id": 859,
+      "name": "folleto",
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": [
+        1,
+        8,
+        9,
+        90
+      ]
+    },
+    {
+      "id": 860,
+      "name": "folleto",
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": [
+        1,
+        8,
+        9,
+        90
+      ]
+    },
+    {
+      "id": 861,
+      "name": "folleto",
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": [
+        1,
+        8,
+        9,
+        90
+      ]
+    },
+    {
+      "id": 862,
+      "name": "muelle",
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 144,
+      "parent": 0,
+      "approach": [
+        -25,
+        121
+      ],
+      "facing": 0,
+      "verbs": [
+        90,
+        255
+      ]
+    },
+    {
+      "id": 863,
+      "name": "muelle",
+      "x": 304,
+      "y": 0,
+      "width": 16,
+      "height": 144,
+      "parent": 0,
+      "approach": [
+        345,
+        121
+      ],
+      "facing": 1,
+      "verbs": [
+        90,
+        255
+      ]
+    },
+    {
+      "id": 936,
+      "name": "LeChuck",
+      "x": 104,
+      "y": 72,
+      "width": 40,
+      "height": 48,
+      "parent": 0,
+      "approach": [
+        185,
+        121
+      ],
+      "facing": 0,
+      "verbs": [
+        8,
+        9
+      ]
+    },
+    {
+      "id": 940,
+      "name": "nota",
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": [
+        9
+      ]
+    },
+    {
+      "id": 966,
+      "name": "",
+      "x": 208,
+      "y": 120,
+      "width": 48,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    }
+  ],
+  "transitions": [
+    {
+      "source": "OC_0863",
+      "room": 35,
+      "via": "458"
+    }
+  ],
+  "masks": [
+    "0083-1.png"
+  ],
+  "scaling": []
+}

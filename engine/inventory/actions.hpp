@@ -1,0 +1,38 @@
+#pragma once
+#include "engine/graphics/screen.hpp"
+namespace isla {
+enum class Verb { Open,Close,Push,Pull,Walk,Take,Talk,Give,Use,Look,TurnOn,TurnOff };
+struct Button { Verb verb; const char32_t* label; char key; };
+inline constexpr Button verbs[]={
+    {Verb::Open,U"Abrir",'o'}, {Verb::Close,U"Cerrar",'c'},
+    {Verb::Push,U"Empujar",'s'}, {Verb::Pull,U"Tirar",'y'},
+    {Verb::Walk,U"Ir a",'w'}, {Verb::Take,U"Coger",'p'},
+    {Verb::Talk,U"Hablar a",'t'}, {Verb::Give,U"Dar",'g'},
+    {Verb::Use,U"Usar",'u'}, {Verb::Look,U"Mirar",'l'},
+    {Verb::TurnOn,U"Encender",'n'}, {Verb::TurnOff,U"Apagar",'f'}
+};
+struct ActionColors { int verb=2,selected=11,title=11,hover=14; };
+struct Actions {
+    Verb selected=Verb::Walk;
+    Point cursor{-1,-1};
+    static Point origin(int index){
+        constexpr int x[]={2,48,100};
+        return {x[index/4],153+9*(index%4)};
+    }
+    static int hit(Point p){
+        if(p.x<0||p.x>=150||p.y<153||p.y>=189)return -1;
+        return (p.x>=100?8:p.x>=48?4:0)+(p.y-153)/9;
+    }
+    void draw(Screen& screen,const Hotspot* obj,ActionColors colors={})const{
+        for(int i=0;i<12;++i){
+            auto& btn=verbs[i];
+            screen.label(btn.label,origin(i),hit(cursor)==i?colors.hover:selected==btn.verb?colors.selected:colors.verb);
+            if(selected==btn.verb){
+                std::u32string title=btn.label;
+                if(obj)title+=U" "+obj->name;
+                screen.label(title,{(320-screen.textWidth(title))/2,144},colors.title);
+            }
+        }
+    }
+};
+}

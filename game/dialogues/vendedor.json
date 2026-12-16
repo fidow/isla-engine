@@ -1,0 +1,171 @@
+{
+  "returning": [
+    "Perdone, pero podría--",
+    "Ah, Si eres tú otra vez."
+  ],
+  "unique": [
+    "Ya te he dicho que sólo existe UNO."
+  ],
+  "backWithMoney": [
+    "Has vuelto por el mapa del Legendario Tesoro Perdido de Mêlée Island™, ¿Eh?"
+  ],
+  "hope": [
+    "Espero que esta vez hayas traído suficiente dinero."
+  ],
+  "justMap": [
+    "Sólo quiero un mapa."
+  ],
+  "cousin": [
+    "Mi primo Sven te manda saludos."
+  ],
+  "repeatCode": [
+    "¿Me podrías volver a dar esa clave?"
+  ],
+  "forget": [
+    "Olvídalo. Puedo conseguir un mapa en otro sitio."
+  ],
+  "file": [
+    "¿Tienes una lima?"
+  ],
+  "see": [
+    "Ya veo."
+  ],
+  "bet": [
+    "¿Qué te apuestas?"
+  ],
+  "hush": [
+    "¡Shhhhhh!",
+    "Cállate, ¿Vale?",
+    "Ese horrible sheriff podría estar por aquí.",
+    "Bien, entonces^"
+  ],
+  "sven": [
+    "Perdona, ¿Tienes un primo que se llama Sven?"
+  ],
+  "what": [
+    "¿Qué?"
+  ],
+  "no": [
+    "No."
+  ],
+  "code": [
+    "¿Qué es eso? ¿Alguna clave?"
+  ],
+  "barber": [
+    "No, pero una vez tuve un barbero llamado Dominique."
+  ],
+  "idiot": [
+    "Claro que es una clave, cacho idiota."
+  ],
+  "close": [
+    "Se parece bastante."
+  ],
+  "enough": [
+    "Olvídalo.",
+    "Buenas noches."
+  ],
+  "limes": [
+    "¿Limas pasadas en el muelle de Stan?",
+    "¿Limas maduras en la oficina del sheriff?"
+  ],
+  "tool": [
+    "La verdad es que me refería a las metálicas."
+  ],
+  "ah": [
+    "Ah."
+  ],
+  "business": [
+    "Vayamos al grano."
+  ],
+  "buy": [
+    "¿Quieres comprar un mapa del Legendario Tesoro\nPerdido de Mêlée Island™?"
+  ],
+  "only": [
+    "Sólo existe uno."
+  ],
+  "rare": [
+    "Raro."
+  ],
+  "veryRare": [
+    "Muy raro."
+  ],
+  "hundred": [
+    "Sólo 100 doblones^"
+  ],
+  "broke": [
+    "No gracias.  No tengo suficiente dinero."
+  ],
+  "accept": [
+    "Me lo llevo.  Es un regalo genial."
+  ],
+  "decline": [
+    "No gracias, no lo quiero."
+  ],
+  "goodbye": [
+    "Bien, entonces lárgate de aquí, he de seguir con mi negocio."
+  ],
+  "goodChoice": [
+    "Buena compra. Has tomado una buena decisión."
+  ],
+  "leave": [
+    "Piérdete."
+  ],
+  "noMoney": [
+    "No tienes suficiente dinero ¿Eh?",
+    "Muchacho, vuelve cuando tengas más interés en la búsqueda de tesoros."
+  ],
+  "dance0": [
+    "   ¡BAILA EL MONKEY!"
+  ],
+  "dance1": [
+    "¡Fondo! ¡Dos-tres-cuatro!"
+  ],
+  "dance2": [
+    "¡Izquierda! ¡Dos-tres-cuatro!"
+  ],
+  "dance3": [
+    "¡Derecha! ¡Dos-tres-cuatro!"
+  ],
+  "dance4": [
+    "¡Izquierda! ¡Dos-tres-cuatro!"
+  ],
+  "dance5": [
+    "¡Derecha! ¡Dos-tres-cuatro!"
+  ],
+  "dance6": [
+    "¡Fondo! ¿Dos-tres-cuatro!"
+  ],
+  "dance7": [
+    "¡Derecha! ¡Dos-tres-cuatro!"
+  ],
+  "dance8": [
+    "¡Izquierda!   ¡Dos-tres-cuatro!"
+  ],
+  "dance9": [
+    "¡Fondo! ¡Cha-cha-cha!"
+  ],
+  "dock": [
+    "Creo que me las puedo apañar en el muelle sin tener que usar eso."
+  ],
+  "bar": [
+    "Aquí no lo quiero sacar^",
+    "^me lo podrían robar."
+  ],
+  "shop": [
+    "No necesito mirar el mapa en este momento."
+  ],
+  "wet": [
+    "No quiero que se moje."
+  ],
+  "coast": [
+    "I don't need to look at a map right now."
+  ],
+  "tricked": [
+    "¡Creo que me han timado!",
+    "¡Esto no es un mapa!",
+    "Mas bien parecen^"
+  ],
+  "lessons": [
+    "^¡clases de baile!"
+  ]
+}

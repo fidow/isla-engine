@@ -1,0 +1,710 @@
+{
+  "hey": [
+    "¡Hombre!"
+  ],
+  "returned": [
+    "¡Sabía que volverías!",
+    "¡Sabía que no podrías dejar de pensar en esa pequeña belleza marina!",
+    "¡Venga, vamos a echarle otro vistazo!"
+  ],
+  "glad": [
+    "¡Como me alegro de volverte a ver!",
+    "¡Sabía que ibas a volver!",
+    "¡Todos vuelven!",
+    "¿Y sabes POR QUE?"
+  ],
+  "introduce": [
+    "Soy Stan, de Barcos de Segunda mano Stan.",
+    "y haría hasta el pino para hacerte una buena oferta."
+  ],
+  "type": [
+    "¿Qué tipo de barco estás buscando?"
+  ],
+  "big": [
+    "¿Grande?  "
+  ],
+  "small": [
+    "¿Pequeño?  "
+  ],
+  "fast": [
+    "¿Rápido?  "
+  ],
+  "slow": [
+    "¿Lento?  "
+  ],
+  "anything": [
+    "Busques lo que busques, yo lo tengo."
+  ],
+  "getIt": [
+    "Y si no lo tengo, te lo conseguiré."
+  ],
+  "offer": [
+    "Quiero hacerte una oferta en la que TU salgas ganando."
+  ],
+  "satisfied": [
+    "Porque si a TI no te satisface, no me satisfacerá a MI."
+  ],
+  "happy": [
+    "Pero sé que hoy saldrás contento de aquí.",
+    "¿Y cómo lo sé?"
+  ],
+  "look": [
+    "¡No tienes más que mirar estos barcos!"
+  ],
+  "range": [
+    "¡Tengo un surtido para todos los gustos!"
+  ],
+  "tour": [
+    "¡Vamos a echar un vistazo!"
+  ],
+  "next": [
+    "¿Qué más te puedo enseñar?"
+  ],
+  "tell": [
+    "Dime--",
+    "¿Qué te interesa ver hoy?"
+  ],
+  "best": [
+    "Quiero ver el mejor barco que tengas."
+  ],
+  "bestAgain": [
+    "Em^ ¿Podría ver otra vez ese barco rojizo?"
+  ],
+  "affordable": [
+    "Algo que no sea muy caro, pero que sea duradero."
+  ],
+  "vikingAgain": [
+    "Em^ ¿Podría ver el barco vikingo otra vez?"
+  ],
+  "cheap": [
+    "La verdad es que no dispongo de mucho dinero."
+  ],
+  "cheapAgain": [
+    "Em^ ¿Podría ver ese barco barato otra vez?"
+  ],
+  "blue": [
+    "Ese barco azul al lado de tu oficina es fenómeno."
+  ],
+  "blueAgain": [
+    "Em^ ¿Por cuánto me venderías el tuyo?"
+  ],
+  "leave": [
+    "La verdad es que me gustaría pensarlo un poco más."
+  ],
+  "quality": [
+    "Vaya, me alegra conocer a alguien que aprecie la calidad."
+  ],
+  "affordableReply": [
+    "¿Calidad asequible?",
+    "¡Vaya, pero si ese es mi lema!"
+  ],
+  "fear": [
+    "¡No temas!",
+    "¡Todos los barcos que vendo son una ganga!",
+    "Pero si realmente buscas una ganga^"
+  ],
+  "perfect": [
+    "¡Tengo uno HECHO a tu medida!"
+  ],
+  "knew": [
+    "¡Lo sabía!  ¡Lo sabía!",
+    "No puedes pensar en otra cosa, ¿Verdad?"
+  ],
+  "sure": [
+    "Claro que sí.",
+    "Obviamente eres un tipo educado que desea tomar una sabia decisión."
+  ],
+  "ofCourse": [
+    "¡Claro!",
+    "¡No pasa nada!",
+    "Después de todo,",
+    "¡no tengo nada mejor que hacer que mover mi trasero de un lado a otro del muelle, enseñando barcos a tipos como tú una y otra vez todo el día!"
+  ],
+  "whyNot": [
+    "¿Por qué no?  ¡Si dispongo de todo el día!"
+  ],
+  "follow": [
+    "Ven por aquí."
+  ],
+  "this": [
+    "Este^"
+  ],
+  "ballroomShip": [
+    "¡Este es un barco hecho para un rey!",
+    "Tiene quince camarotes diplomáticos, con chimenea en cada uno de ellos.",
+    "Dos piscinas, una cubierta y la otra exterior."
+  ],
+  "ballroom": [
+    "Con un salón de baile giratorio.",
+    "Con calefacción central en la cofa del vigía.",
+    "Con sesenta y seis metros de decadencia de alta mar.",
+    "Y todo a un precio muy especial."
+  ],
+  "priceLead": [
+    "Hablando de precios^"
+  ],
+  "rebuild": [
+    "Esto sí que es un barco^"
+  ],
+  "rebuildEnd": [
+    "^eso sí que merece ser reconsiderado."
+  ],
+  "dominant": [
+    "Vaya, veo que eres un tipo que va al grano.",
+    "Pero también noto que ante todo buscas calidad.",
+    "Se nota en la forma que vistes."
+  ],
+  "northern": [
+    "Dominante.  Como esta preciosidad.",
+    "Viene de un país situado muy al Norte^",
+    "^donde el mar no perdona y los hombres son de hierro y--"
+  ],
+  "fromThere": [
+    "--oye, no serás de allí, ¿Verdad?",
+    "Tienes un tacto un tanto nórdico al cerrar tratos^"
+  ],
+  "viking": [
+    "Como decía, esto sí que es una buena inversión^"
+  ],
+  "stuck": [
+    "No puedes pensar en otra cosa, ¿Eh?"
+  ],
+  "seaMonkey": [
+    "Aquí tienes el famoso \"Mono del Mar.\"",
+    "--El único barco que ha podido llegar a Monkey Island™^",
+    "^y volver con con una tripulación sana y salva."
+  ],
+  "survivor": [
+    "O más bien, ALGO sano y salvo.",
+    "Verás, los antiguos dueños de este barco eran dos piratas aventureros.",
+    "Emprendieron su viaje, como muchos para buscar el legendario Secreto de Monkey Island™."
+  ],
+  "vanished": [
+    "Y, como muchos antes, desaparecieron para siempre.",
+    "Su destino, un misterio.",
+    "Casi tan misterioso como la forma en la que este barco llegó a Mêlée Island™ sin un solo humano a bordo."
+  ],
+  "chimps": [
+    "Algunos dicen que volvió con una tripulación de chimpancés."
+  ],
+  "monkeys": [
+    "¿Chimpancés?  ¡Si no hay chimpancés en el Caribe!"
+  ],
+  "silence": [
+    "Oh, cállate.  Es un buen cuento."
+  ],
+  "favourite": [
+    "Como iba diciendo, esta es mi preciosidad^"
+  ],
+  "untilBuyer": [
+    "Es decir, hasta que alguien me haga una buena oferta."
+  ],
+  "story": [
+    "Es difícil desviarse de un buen cuento de misterio, ¿Verdad?"
+  ],
+  "notForSale": [
+    "¡Ya te he dicho que no está a la venta!",
+    "Vaya pesado que estás hecho^",
+    "¡Pero oye!",
+    "Yo también lo soy, ¿Verdad?"
+  ],
+  "understand": [
+    "Claro que sí.",
+    "Es mío.",
+    "Y no está a la venta."
+  ],
+  "whatElse": [
+    "¿Qué MAS te puedo enseñar?"
+  ],
+  "budget": [
+    "¿Cuánto te quieres gastar?"
+  ],
+  "doubloons": [
+    "Hablemos de doblones, TUS doblones."
+  ],
+  "spending": [
+    "¿Cuánto pensabas gastarte hoy?"
+  ],
+  "priceRange": [
+    "¿De qué precio lo estabas buscando?"
+  ],
+  "noLimit": [
+    "¡El dinero no es un problema!"
+  ],
+  "credit": [
+    "Verás, esperaba comprarlo a crédito."
+  ],
+  "cash": [
+    "Ah^ no más de {numero_194} doblones."
+  ],
+  "noCash": [
+    "De hecho, no tengo dinero en efectivo."
+  ],
+  "chicken": [
+    "Sólo tengo este pollo de goma."
+  ],
+  "creditNote": [
+    "El tendero me ha dado crédito.  ¿Lo aceptarás?"
+  ],
+  "reconsider": [
+    "Pensándolo mejor, quizás esté barco no esté hecho para mí."
+  ],
+  "howMuch": [
+    "Para mí sí que lo es. ¿Cuánto tienes?"
+  ],
+  "sorry": [
+    "Perdona, muchacho."
+  ],
+  "noLoans": [
+    "Ni dejo ni pido prestado."
+  ],
+  "philosophy": [
+    "Esa es la filosofía del viejo Stan."
+  ],
+  "storeCredit": [
+    "Si tienes un empleo, puede que el tendero del pueblo te dé crédito."
+  ],
+  "thenTalk": [
+    "Entonces podríamos empezar a hablar."
+  ],
+  "otherMeans": [
+    "¿A menos que, claro está, tengas otros medios para financiarlo^?"
+  ],
+  "noMoney": [
+    "¿Sin efectivo?",
+    "¡No pasa nada!"
+  ],
+  "misunderstanding": [
+    "Creo que no nos estamos refiriendo a los mismos barcos.",
+    "Obviamente no estás al día con el mercado de venta de barcos."
+  ],
+  "relieved": [
+    "Me alegra que este barco no tenga oídos.",
+    "Porque si los tuviese, te daría una bofetada."
+  ],
+  "lookHere": [
+    "Mira^",
+    "Este barco tiene un precio muy razonable^",
+    "aunque no tanto."
+  ],
+  "tooLittle": [
+    "Creo que tampoco tienes suficientes doblones para esta transacción.",
+    "Tendrás ALGUN otro medio de pago^",
+    "¿Verdad?"
+  ],
+  "notEnough": [
+    "No creo que lleves encima bastante efectivo para esta transacción."
+  ],
+  "finance": [
+    "No tendrás OTRO medio de financiación ¿Verdad?"
+  ],
+  "pulley": [
+    "¿Es uno de esos pollos con una polea en el medio?",
+    "Ya tengo uno."
+  ],
+  "loveIt": [
+    "Me encantaría.",
+    "En serio.",
+    "SUELO hacerlo.",
+    "Pero no por la cantidad que te va a costar esta preciosidad."
+  ],
+  "otherShip": [
+    "Puede que algún otro barco esté dentro de tu presupuesto."
+  ],
+  "goodCredit": [
+    "¡Oye, claro que sí!",
+    "Tu crédito siempre es válido con Stan^",
+    "No importa si has tenido problemas de crédito en el pasado^"
+  ],
+  "divorce": [
+    "Divorcio^"
+  ],
+  "bankruptcy": [
+    "Bancarrota^"
+  ],
+  "gambling": [
+    "Problemas crónicos con juegos de azar^",
+    "Quién soy yo para poder juzgarte, ¿Verdad?"
+  ],
+  "honest": [
+    "Si el tendero se fía de ti como para darte crédito^",
+    "^entonces serás un hombre honesto con una nómina, ¿Verdad?"
+  ],
+  "yes": [
+    "Eh^ sí."
+  ],
+  "understandPrice": [
+    "Claro que lo puedo entender.",
+    "No pasa nada si eres indeciso.",
+    "Aunque para mí sea una pérdida de tiempo."
+  ],
+  "waiting": [
+    "Vale, pero tengo a otros cinco tipos que quieren ver esta preciosidad",
+    "hoy mismo. No cuentes con ello si cambias de opinión."
+  ],
+  "no": [
+    "¡Claro que no!",
+    "Estás buscando un barco mucho más grande, te lo digo yo."
+  ],
+  "feeling": [
+    "Vale, pero tengo un presentimiento^",
+    "^¡Hoy vas a salir de aquí con una nueva nave de segunda mano!"
+  ],
+  "think": [
+    "Claro, claro.  Piénsatelo.",
+    "No quiero que te sientas presionado ni nada de eso."
+  ],
+  "goodbye": [
+    "Hasta luego."
+  ],
+  "card": [
+    "¿Te he dado ya mi tarjeta de visita?",
+    "Toma",
+    "Te daré otra por si acaso."
+  ],
+  "tooMany": [
+    "No, no, no.  Ya tengo demasiadas, de verdad."
+  ],
+  "suitYourself": [
+    "Tú mismo.",
+    "Y no olvides mi nombre:",
+    "¡¡¡STAN!!!"
+  ],
+  "remember": [
+    "No te preocupes. No lo olvidaré."
+  ],
+  "thanks": [
+    "Gracias."
+  ],
+  "forgot": [
+    "Se me ha olvidado darte mi tarjeta."
+  ],
+  "souvenir": [
+    "^y aquí tienes algo para no olvidarme."
+  ],
+  "compass": [
+    "¿Una brújula?"
+  ],
+  "magnetic": [
+    "Una brújula super magnética--"
+  ],
+  "portrait": [
+    "Con tu retrato en ella^"
+  ],
+  "correct": [
+    "¡Así es!",
+    "Siempre apunta diréctamente hacia aquí, por si buscas una buena oferta ¡Así sabrás dónde dirigirte!"
+  ],
+  "here": [
+    "Estaré aquí mismo cuando vuelvas,",
+    "¡Pero no te puedo garantizar que sigan aquí estos barcos!"
+  ],
+  "okay": [
+    "Vale."
+  ],
+  "selling": [
+    "¡Hoy se están vendiendo como churros!"
+  ],
+  "agree": [
+    "Ni que lo digas^",
+    "Apenas me queda stock."
+  ],
+  "returnPrediction": [
+    "Ya volverá."
+  ],
+  "business": [
+    "Vayamos al grano, ¿Vale?"
+  ],
+  "shortTerm": [
+    "A corto plazo vas a tener que hacerme una buena oferta, ya sabes."
+  ],
+  "wantIt": [
+    "Yo sé qué lo quieres^",
+    "^y tú sabes que lo quieres^",
+    "^y yo sé que tú sabes que yo te lo quiero vender^"
+  ],
+  "shipment": [
+    "Voy a recibir otra partida la semana que viene, y estoy con el agua al cuello.",
+    "TENGO que vender esta preciosidad, aunque salga perdiendo."
+  ],
+  "closeSale": [
+    "Díme, ¿qué he de hacer para conseguir que te lleves este barco^",
+    "HOY MISMO?"
+  ],
+  "noticed": [
+    "Te habrás dado cuenta de que ya no se construyen así."
+  ],
+  "trust": [
+    "Muchacho, puedes confiar en mí.",
+    "Es tu mujer, ¿Verdad?",
+    "Tienes miedo de lo que pueda pasar cuando llegues a casa con un barco nuevo.",
+    "¡No seas tan miedica!"
+  ],
+  "face": [
+    "¡Enfréntate a ella!",
+    "Te respetará por haberlo hecho.",
+    "Y cuando vea este barco^",
+    "^te ADORARA por haberlo comprado^",
+    "Créeme."
+  ],
+  "confused": [
+    "No lo entiendo.  CREIA que estabas interesado en este barco."
+  ],
+  "testRide": [
+    "Te dejaría sacarlo para dar una vuelta por el puerto, pero nos lo ha prohibido la compañía de seguros."
+  ],
+  "withYou": [
+    "Estoy contigo, muchacho.",
+    "Mi jefe es el tacaño."
+  ],
+  "realize": [
+    "Quizás no te has dado cuenta: ésta es la única compra/venta de barcos de la isla."
+  ],
+  "fund": [
+    "Pensaba en el fondo monetario para la educación de mi hijo."
+  ],
+  "options": [
+    "Hablemos de las opciones."
+  ],
+  "makeOffer": [
+    "Me gustaría hacerte una oferta."
+  ],
+  "asking": [
+    "¿Qué pides por el?"
+  ],
+  "forget": [
+    "Olvídalo. De todas formas, no necesito un barco."
+  ],
+  "extras": [
+    "¿Opciones?",
+    "¿Quieres que hablemos de opciones?",
+    "¡Muy bien! ¡Esta preciosidad tiene TODAS las opciones!",
+    "Por ejemplo^"
+  ],
+  "lights": [
+    "¿Te he contado lo de las luces anti-niebla?"
+  ],
+  "anchor": [
+    "¿Te he contado lo del ancla anti-robo?"
+  ],
+  "rudder": [
+    "¿Te he contado lo del timón por piñón y cremallera?"
+  ],
+  "covers": [
+    "¿Te he contado lo de las fundas de terciopelo para las velas?"
+  ],
+  "tachometer": [
+    "¿Te he contado lo del tacómetro?"
+  ],
+  "elevator": [
+    "¿Te he contado lo del ascensor fabricado con madera de cajas de vino de La Rioja?"
+  ],
+  "hull": [
+    "¿Te he contado lo del casco del barco en contrachapado?"
+  ],
+  "soundsGood": [
+    "No me digas, Stan, eso suena útil."
+  ],
+  "remove": [
+    "Creo que podré sobrevivir sin esa basura."
+  ],
+  "doneOptions": [
+    "Ya está bien de opciones."
+  ],
+  "investment": [
+    "Y además es una buena inversión."
+  ],
+  "included": [
+    "¡Por eso ya viene incluído en el precio!"
+  ],
+  "changedMind": [
+    "Sabía que al final pensarías igual que yo."
+  ],
+  "blame": [
+    "Vale, pero no me eches la culpa si encallas con un iceberg o algo por el estilo."
+  ],
+  "safety": [
+    "Claro, y al cuerno con la seguridad."
+  ],
+  "floats": [
+    "Creo que podrá flotar sin él^",
+    "^más o menos."
+  ],
+  "cargo": [
+    "Oye, no viajas cargado, claro que lo entiendo.",
+    "Claro que, ser tacaño es otra cosa^"
+  ],
+  "wife": [
+    "¿Tu esposa sabe que eres tan rata?"
+  ],
+  "excessive": [
+    "Sí, también creo que es algo decadente, ¿Verdad?"
+  ],
+  "warning": [
+    "Vale, pero te aviso:",
+    "Los percebes ODIAN el contrachapado."
+  ],
+  "whereWereWe": [
+    "Vale, por donde íbamos^"
+  ],
+  "more": [
+    "¡Espera! ¡Aún hay más!"
+  ],
+  "great": [
+    "¡Genial!"
+  ],
+  "howMuchOffer": [
+    "¿Cuánto?"
+  ],
+  "two": [
+    "Me gustaría pagar 2000 doblones."
+  ],
+  "repeatTwo": [
+    "Sigo queriendo pagar 2000 doblones."
+  ],
+  "three": [
+    "¿Qué te parece 3000 doblones?"
+  ],
+  "repeatThree": [
+    "¿Suenan mejor 3000 doblones ahora?"
+  ],
+  "four": [
+    "Vale, vale.  4000 doblones."
+  ],
+  "repeatFour": [
+    "¿Ya te había dicho 4000 doblones?"
+  ],
+  "five": [
+    "¡Bueno!  ¡5000!  ¡Pero es mi última oferta!"
+  ],
+  "repeatFive": [
+    "¡5000!  Y es mi ULTIMA oferta."
+  ],
+  "thinkAgain": [
+    "La verdad es que me gustaría verte sufrir un poco más."
+  ],
+  "sureOffer": [
+    "¡Claro que sí!",
+    "Ese es mi trabajo, ¿No es cierto?"
+  ],
+  "insufficient": [
+    "Todavía no es suficiente dinero.",
+    "La inflación va en la otra dirección, sabes."
+  ],
+  "restart": [
+    "Claro, podemos empezar desde el mínimo.",
+    "Tengo todo el día."
+  ],
+  "better": [
+    "Eso está un poco mejor^",
+    "^pero aún falta."
+  ],
+  "working": [
+    "Creo que estamos trabajando en la dirección opuesta."
+  ],
+  "improve": [
+    "Puedes intentar mejorar esa oferta."
+  ],
+  "rejectTwo": [
+    "¡¿¡DOS MIL ASQUEROSOS DOBLONES!?!"
+  ],
+  "rejectThree": [
+    "¡¿¡Tres mil doblones?!?"
+  ],
+  "rejectFour": [
+    "¡¿¡Cuatro mil doblones?!?"
+  ],
+  "rejectFive": [
+    "¡¿¡Cinco mil doblones?!?"
+  ],
+  "price": [
+    "Te puedes llevar esta belleza HOY MISMO, por sólo {numero_202} doblones.",
+    "¿Qué te parece?"
+  ],
+  "fine": [
+    "Bien.",
+    "Tú verás.",
+    "Como si a mi me importase."
+  ],
+  "wait": [
+    "¡Espera un minuto!"
+  ],
+  "bitter": [
+    "No te vayas amargado."
+  ],
+  "agreement": [
+    "Seguro que podemos llegar a un acuerdo."
+  ],
+  "maybe": [
+    "Bueno, quizás tengas razón^"
+  ],
+  "leaving": [
+    "Perdona Stan.  Me largo."
+  ],
+  "agreed": [
+    "Claro que sí.",
+    "¿Dónde estabámos?",
+    "Ah, sí."
+  ],
+  "sold": [
+    "¡Bueno!, ¡Vale!",
+    "¡Me estás matando, pero vale!"
+  ],
+  "presents": [
+    "Y yo que pensaba hacerles regalos de Navidad este año a mis hijos^"
+  ],
+  "takeIt": [
+    "Sácalo de aquí."
+  ],
+  "gladGone": [
+    "Me ALEGRO de quitármelo de encima."
+  ],
+  "handNote": [
+    "Ah, sí, ¿Tiénes esa nota del tendero a mano?"
+  ],
+  "thanksNote": [
+    "Gracias."
+  ],
+  "rememberMe": [
+    "Y aquí tienes algo para que te acuerdes de mí."
+  ],
+  "saleCompass": [
+    "¿Una brújula?"
+  ],
+  "saleMagnetic": [
+    "Una super brújula magnética--"
+  ],
+  "salePortrait": [
+    "Con tu retrato en ella^"
+  ],
+  "saleCorrect": [
+    "¡Así es!",
+    "Siempre apunta directamente aquí y así, si buscas una buena ganga, ¡sabrás donde dirigirte!"
+  ],
+  "inform": [
+    "Tengo que informar a mi jefe de la venta^ ^creerá que estoy loco, pero le convenceré."
+  ],
+  "meet": [
+    "Reúnete conmigo en el muelle con tu tripulación.",
+    "llevaré el barco y los papeles."
+  ],
+  "goodDeal": [
+    "Quería añadir que creo que hemos llegado a conocernos a lo largo del día.",
+    "Y creo que es el inicio de una buena amistad.",
+    "¡Y ésto no se lo digo a cualquiera!"
+  ],
+  "pleasure": [
+    "Ha sido un placer negociar contigo.",
+    "De verdad."
+  ],
+  "sucker": [
+    "(Pringado.)"
+  ],
+  "seeYou": [
+    "Nos vemos en el muelle, y no te olvides de tu tripulación.",
+    "Los tres."
+  ],
+  "shipName": [
+    "El Mono del Mar"
+  ]
+}

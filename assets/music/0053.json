@@ -1,0 +1,260 @@
+{
+  "ticksPerSecond": 461,
+  "tempoByte": 144,
+  "loop": false,
+  "length": 829,
+  "channels": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    0
+  ],
+  "channelCount": 4,
+  "instruments": [
+    {
+      "pitch": [
+        0,
+        18
+      ],
+      "feedback": 14,
+      "modulator": {
+        "characteristics": 50,
+        "level": 30,
+        "attackDecay": 97,
+        "sustainRelease": 27,
+        "wave": 0
+      },
+      "carrier": {
+        "characteristics": 164,
+        "level": 128,
+        "attackDecay": 179,
+        "sustainRelease": 11,
+        "wave": 0
+      },
+      "extra": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pitch": [
+        216,
+        41
+      ],
+      "feedback": 6,
+      "modulator": {
+        "characteristics": 33,
+        "level": 22,
+        "attackDecay": 129,
+        "sustainRelease": 24,
+        "wave": 0
+      },
+      "carrier": {
+        "characteristics": 33,
+        "level": 10,
+        "attackDecay": 165,
+        "sustainRelease": 40,
+        "wave": 0
+      },
+      "extra": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pitch": [
+        0,
+        50
+      ],
+      "feedback": 10,
+      "modulator": {
+        "characteristics": 50,
+        "level": 204,
+        "attackDecay": 146,
+        "sustainRelease": 5,
+        "wave": 1
+      },
+      "carrier": {
+        "characteristics": 50,
+        "level": 128,
+        "attackDecay": 115,
+        "sustainRelease": 6,
+        "wave": 0
+      },
+      "extra": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pitch": [
+        0,
+        46
+      ],
+      "feedback": 14,
+      "modulator": {
+        "characteristics": 178,
+        "level": 32,
+        "attackDecay": 81,
+        "sustainRelease": 31,
+        "wave": 0
+      },
+      "carrier": {
+        "characteristics": 98,
+        "level": 128,
+        "attackDecay": 115,
+        "sustainRelease": 11,
+        "wave": 0
+      },
+      "extra": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pitch": [
+        216,
+        9
+      ],
+      "feedback": 6,
+      "modulator": {
+        "characteristics": 34,
+        "level": 22,
+        "attackDecay": 129,
+        "sustainRelease": 24,
+        "wave": 0
+      },
+      "carrier": {
+        "characteristics": 34,
+        "level": 5,
+        "attackDecay": 165,
+        "sustainRelease": 40,
+        "wave": 0
+      },
+      "extra": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pitch": [
+        0,
+        50
+      ],
+      "feedback": 2,
+      "modulator": {
+        "characteristics": 161,
+        "level": 34,
+        "attackDecay": 132,
+        "sustainRelease": 143,
+        "wave": 0
+      },
+      "carrier": {
+        "characteristics": 161,
+        "level": 128,
+        "attackDecay": 117,
+        "sustainRelease": 42,
+        "wave": 0
+      },
+      "extra": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pitch": [
+        189,
+        53
+      ],
+      "feedback": 14,
+      "modulator": {
+        "characteristics": 10,
+        "level": 0,
+        "attackDecay": 164,
+        "sustainRelease": 3,
+        "wave": 2
+      },
+      "carrier": {
+        "characteristics": 11,
+        "level": 5,
+        "attackDecay": 164,
+        "sustainRelease": 5,
+        "wave": 3
+      },
+      "extra": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pitch": [
+        177,
+        45
+      ],
+      "feedback": 12,
+      "modulator": {
+        "characteristics": 38,
+        "level": 33,
+        "attackDecay": 231,
+        "sustainRelease": 55,
+        "wave": 0
+      },
+      "carrier": {
+        "characteristics": 34,
+        "level": 5,
+        "attackDecay": 148,
+        "sustainRelease": 54,
+        "wave": 0
+      },
+      "extra": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "columns": [
+    "start",
+    "duration",
+    "channel",
+    "key",
+    "velocity"
+  ],
+  "notes": [
+    [0, 110, 0, 70, 85],
+    [0, 110, 1, 70, 85],
+    [0, 110, 2, 70, 85],
+    [0, 110, 3, 70, 85],
+    [183, 45, 0, 71, 85],
+    [183, 45, 1, 71, 85],
+    [183, 45, 2, 71, 85],
+    [183, 45, 3, 71, 85],
+    [244, 55, 0, 70, 85],
+    [244, 55, 0, 73, 85],
+    [244, 55, 1, 70, 85],
+    [244, 55, 1, 73, 85],
+    [244, 55, 2, 70, 85],
+    [244, 55, 2, 73, 85],
+    [244, 55, 3, 70, 85],
+    [244, 55, 3, 73, 85],
+    [388, 440, 0, 70, 85],
+    [388, 440, 1, 70, 85],
+    [388, 440, 2, 70, 85],
+    [388, 440, 3, 70, 85],
+    [389, 440, 0, 78, 92],
+    [389, 440, 1, 78, 92],
+    [389, 440, 2, 78, 92],
+    [389, 440, 3, 78, 92]
+  ]
+}

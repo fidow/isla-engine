@@ -1,0 +1,79 @@
+{
+  "departure": [
+    [
+      "¿A dónde te crees que vas, {texto_30}?"
+    ],
+    [
+      "Voy a depositar este ídolo en una caja fuerte."
+    ],
+    [
+      "Sabes, aún no es demasiado tarde para que seamos amigos."
+    ],
+    [
+      "Perdone, Sr. Shinetop, pero está bloqueando la salida."
+    ],
+    [
+      "Lárgate, Fester."
+    ],
+    [
+      "¿No me digas?",
+      "Conozco una caja fuerte donde puedes depositarlo^",
+      "¡¡¡En el fondo del mar!!!"
+    ],
+    [
+      "Sí^",
+      "Y no es demasiado tarde para matarte y llegar a tiempo al bar a la \"happy hour\"."
+    ],
+    [
+      "Creo que necesitas un chapuzón."
+    ],
+    [
+      "Dame tu espada."
+    ],
+    [
+      "Uh-oh."
+    ]
+  ],
+  "dock": [
+    [
+      "Este es el final del trayecto, pequeño merluzo."
+    ],
+    [
+      "Ya no volverás a causar problemas en Mêlée Island™."
+    ],
+    [
+      "Mis planes para la Gobernadora son demasiado importantes^",
+      "^y están a punto de cumplirse^"
+    ],
+    [
+      "^y no dejaré que un aprendiz de pirata como tú los estropee."
+    ],
+    [
+      "Hasta nunca, Don Caratarta, o Caratorta o como te llames."
+    ],
+    [
+      " "
+    ],
+    [
+      "Vaya^",
+      "Quizás resulte ser un buen día después de todo."
+    ]
+  ],
+  "idol": [
+    [
+      "Más bien parece un fabuloso tope de puerta."
+    ]
+  ],
+  "stairs": [
+    [
+      "No puedo alcanzarla-- ¡Estoy atado a este estúpido ídolo!"
+    ]
+  ],
+  "delays": [
+    28800,
+    3600,
+    1800,
+    900,
+    900
+  ]
+}

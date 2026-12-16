@@ -1,0 +1,109 @@
+{
+  "firstBarrel": [
+    "¡VAYA! ¡Pólvora!",
+    "Voy a coger un poco."
+  ],
+  "moreBarrel": [
+    "Voy a coger un poco más."
+  ],
+  "enoughBarrel": [
+    "De momento tengo suficiente pólvora."
+  ],
+  "barrels": [
+    "Parecen barriles de pólvora."
+  ],
+  "dirty": [
+    "Está llena de porquería. Espero que no me lo tenga que comer."
+  ],
+  "pot": [
+    "Parece la cacerola de los mil desastres."
+  ],
+  "done": [
+    "¡No pienso meter nada más en esa cacerola!"
+  ],
+  "noRecipe": [
+    "No tengo una receta.  No sabría como empezar a cocinar una sopa."
+  ],
+  "drop": [
+    "Sólo una gota."
+  ],
+  "taste": [
+    "Umm^Esto va a saber bien."
+  ],
+  "enough": [
+    "Con esto bastará."
+  ],
+  "mint": [
+    "Menos mal que los tengo a miles."
+  ],
+  "cinnamonSoup": [
+    "Me encanta la canela."
+  ],
+  "discard": [
+    "Ya era hora de librarme de este inútil artefacto."
+  ],
+  "fibre": [
+    "Creo que tengo bastante fibra; me quedaré con esto."
+  ],
+  "coins": [
+    "¡Ni hablar!  ¡Trabajé demasiado para ganarme este dinero!"
+  ],
+  "compass": [
+    "Esta brújula de plástico malucho mola demasiado para tirarla."
+  ],
+  "keepLeaflet": [
+    "Puede que lea esta literatura de aventureros de mar; me lo quedaré."
+  ],
+  "hot": [
+    "Ya está bastante caliente."
+  ],
+  "rejectPan": [
+    "No quiero esta sopa."
+  ],
+  "keepMap": [
+    "Lo he pagado con mis doblones; me lo quedo."
+  ],
+  "wowSoup": [
+    "¡Vaya!"
+  ],
+  "dizzy": [
+    "¡Creo que estoy mareándome!"
+  ],
+  "faint": [
+    "Tras inhalar el humo y la peste, Guybrush pierde el conocimiento rápidamente."
+  ],
+  "courseSoup": [
+    "Poco después, el hechizo vudú surge efecto, guiando al barco en dirección desconocida y a un viaje misterioso."
+  ],
+  "days": [
+    "Días después^"
+  ],
+  "unwell": [
+    "Qué mal me encuentro."
+  ],
+  "sleep1": [
+    "Fsspt."
+  ],
+  "sleep2": [
+    "Grrfk."
+  ],
+  "sleep3": [
+    "Psspert."
+  ],
+  "sleep4": [
+    "Aaak."
+  ],
+  "sleep5": [
+    "Blfftp."
+  ],
+  "land": [
+    "¡Tripas de Mono Sagrado!",
+    "Es Monkey Island™."
+  ],
+  "far": [
+    "Está demasiado lejos para ir andando, además, no se nadar."
+  ],
+  "bargain": [
+    "¡¡VAYA CHOLLO!!  Este juego ha sido toda una inversión"
+  ]
+}

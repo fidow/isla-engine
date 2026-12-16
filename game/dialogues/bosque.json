@@ -1,0 +1,89 @@
+{
+  "camp": [
+    "Parece un campamento viejo y abandonado."
+  ],
+  "plant": [
+    "Qué planta tan bonita."
+  ],
+  "bones": [
+    "Escalofriante."
+  ],
+  "yellow": [
+    "Son de un amarillo un tanto chillón."
+  ],
+  "red": [
+    "Las mismas flores rojas que he visto en todo el bosque."
+  ],
+  "already": [
+    "Ya tengo."
+  ],
+  "flowers": [
+    "No creo que pasear por el bosque recogiendo flores sea un buen sistema para convertirme en pirata."
+  ],
+  "root": [
+    "¡Vaya!",
+    "¡Si hay una entrada en la base de esta raíz!"
+  ],
+  "tunnel": [
+    "¡Anda!  ¡Es un tunel que conecta a un sistema de catacumbas!"
+  ],
+  "enter": [
+    "Creo que podría caber--"
+  ],
+  "disk22": [
+    "Inserta disco 22 y pulsa botón para continuar."
+  ],
+  "disk36": [
+    "Inserta disco 36 y pulse botón para continuar."
+  ],
+  "disk114": [
+    "Inserta disco 114 y pulsa botón para continuar."
+  ],
+  "pity": [
+    "Qué pena.  Creo que no podré bajar por ahí.",
+    "Tendré que saltarme esa parte del juego."
+  ],
+  "ordinary": [
+    "Sólo es una raíz corriente."
+  ],
+  "danger": [
+    "\"PELIGRO: Barranco sin protección.\""
+  ],
+  "roots": [
+    "Parece una raíz del montón con las mismas flores rojas que brotan por todo el bosque."
+  ],
+  "needMap": [
+    "No pienso meterme en este bosque laberíntico sin un mapa o un guía o algo así."
+  ],
+  "petal": [
+    "Es de color amarillo chillón."
+  ],
+  "legend": [
+    "El Legendario Tesoro Perdido de Mêlée Island™",
+    "Esta cuidada reproducción de la historia de Mêlée Island™ ha hecho felices a miles de piratas aprendices y a sus familias durante generaciones."
+  ],
+  "reminder": [
+    "Recuerda, hay otros piratas en esta isla,",
+    "ASI QUE NO TE PASES CON EL TESORO.",
+    "Deja algo para el próximo."
+  ],
+  "plaque": [
+    "Aquí yace un tesoro de valor incalculable^",
+    "^bien, tendrás que cavar para poder creerlo.",
+    "(Pagado por la Cámara de Comercio de Mêlée Island™.)"
+  ],
+  "cross": [
+    "Hmmm^",
+    "^Parece un signo matemático.",
+    "¿A qué se referirá?"
+  ],
+  "twice": [
+    "No soy tan estúpido como para colarme dos veces."
+  ],
+  "shovel": [
+    "Creo que una pala vendría mejor."
+  ],
+  "lost": [
+    "No me voy a meter en este bosque laberíntico sin un mapa o un guía o algo así."
+  ]
+}

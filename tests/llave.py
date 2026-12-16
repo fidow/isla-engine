@@ -1,0 +1,86 @@
+"""Prueba la entrega a Herman y la entrada al pasillo en el navegador."""
+from pathlib import Path
+from PIL import Image
+import json
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_selector('#debug:enabled', timeout=60000)
+    canvas = page.locator('canvas')
+    def key(name):
+        page.keyboard.press(name)
+        page.wait_for_timeout(220)
+    def tap(x, y):
+        box = canvas.bounding_box()
+        canvas.tap(position={'x':x*box['width']/320, 'y':y*box['height']/200})
+        page.wait_for_timeout(300)
+    def snap(name, menu=False, debug=False):
+        page.wait_for_timeout(300)
+        path = root/'build'/f'debug-{name}.png'
+        canvas.screenshot(path=path)
+        with Image.open(path) as raw:
+            frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
+            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            return frame
+    def jump(n):
+        key('F8')
+        tap(258,32)
+        snap('llave-menu',menu=True)
+        key(str(n))
+    def crop(im,rect):return im.crop(rect).tobytes()
+    jump(2)
+    waiting=snap('llave-herman',debug=True)
+    tap(233,115)
+    page.wait_for_timeout(600)
+    choices=snap('llave-hablar',debug=True)
+    assert len(set(choices.crop((14,180,270,198)).getdata()))>1
+    key('1')
+    page.wait_for_timeout(500)
+    key('Escape')
+    page.wait_for_timeout(1700)
+    received=snap('llave-entrega',debug=True)
+    assert len(set(received.crop((157,180,270,189)).getdata()))>1
+    assert len(set(received.crop((157,162,270,171)).getdata()))==1
+    jump(4)
+    key('u')
+    tap(165,182)
+    before=snap('llave-elegida',debug=True)
+    tap(278,58)
+    page.wait_for_timeout(1150)
+    ear=snap('llave-oreja',debug=True)
+    assert crop(ear,(252,55,291,103))!=crop(before,(252,55,291,103))
+    page.wait_for_timeout(4400)
+    opened=snap('llave-abierta',debug=True)
+    page.click('#save')
+    key('r')
+    page.click('#load')
+    restored=snap('llave-carga',debug=True)
+    assert crop(opened,(152,64,200,104))==crop(restored,(152,64,200,104))
+    tap(170,51)
+    page.wait_for_timeout(2200)
+    hall=snap('llave-pasillo',debug=True)
+    assert crop(hall,(0,0,120,110))!=crop(opened,(0,0,120,110))
+    def verb_colors(image):
+        return set(image.crop((0,153,147,189)).getdata())
+    assert (171,0,0) in verb_colors(hall) and (0,171,0) not in verb_colors(hall)
+    tap(308,119)
+    page.wait_for_timeout(1550)
+    snap('llave-setas',debug=True)
+    key('Escape')
+    tap(1,100)
+    page.wait_for_timeout(1350)
+    tap(64,20)
+    page.wait_for_timeout(2300)
+    back=snap('llave-regreso',debug=True)
+    assert crop(opened,(0,0,120,120))==crop(back,(0,0,120,120))
+    assert (0,171,0) in verb_colors(back) and (171,0,0) not in verb_colors(back)
+    assert not errors,errors
+    browser.close()
+    print('OK Herman, llave, oreja, apertura, carga, descenso y regreso')

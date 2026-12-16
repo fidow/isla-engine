@@ -1,0 +1,77 @@
+"""Traza el recorrido entre el vestíbulo, el muelle y el fondo del mar."""
+from pathlib import Path
+import json,re,sys
+
+root=Path(__file__).resolve().parents[1]
+src=root/'src/salas'
+texts=json.loads((root/'research/textos.json').read_text('utf8'))
+def read(room,name,*checks):
+    folder=next(src.rglob(f'LF_{room:04}'))
+    path=(folder if name.startswith('SC') else folder/'RO')/(name+'.sc')
+    code=path.read_text('latin1')
+    pos=0
+    for part in checks:
+        if part not in code[pos:]:raise ValueError((path,part))
+        pos=code.index(part,pos)+len(part)
+    return code
+
+for room,door,entry in ((38,494,862),(85,872,862),(35,458,863)):
+    read(room,f'OC_{door:04}','Var[195] >= 3','Var[276] = 3','!Bit[449]','Var[276] = 2',
+         f'loadRoomWithEgo({entry},83,-1,-1)')
+read(83,'EN','Var[276] == 2','startScript(203,[])')
+read(83,'LS_0202','Bit[449] = 1','Costume(97)','putActor(10,75,58)','animateCostume(10,6)',
+     'Local[0] = 255','Local[0] -= 1','Local[1] -= 1','Local[1] < -15')
+read(83,'LS_0203','startScript(202,[])','walkActorTo(VAR_EGO,70,121)','isScriptRunning(202)',
+     'Var[276] == 5','Var[193] == 120','Var[193] == 123','Var[276] == 5','pickupObject(940)','Bit[304] = 1')
+read(83,'OC_0940','Costume(68)','animateCostume(VAR_EGO,6)','printEgo','printEgo','printEgo',
+     'animateCostume(VAR_EGO,7)','Costume(1)')
+read(53,'OC_0633','getObjectOwner(884)','startScript(217,[])')
+read(53,'LS_0217','startScript(141,[])','Var[193] == 120','Var[193] == 121',
+     'Var[193] == 122','Var[193] == 123','setOwnerOf(884,0)','Var[276] = 1',
+     'loadRoomWithEgo(862,83,-1,-1)')
+read(83,'EN','Var[276] == 1','startScript(62,[])','Var[276] == 4','startScript(201,[])',
+     'Var[276] == 5','startScript(203,[])')
+read(83,'SC_0062','putActorInRoom(VAR_EGO,42)','putActor(VAR_EGO,150,130)','actorFollowCamera(VAR_EGO)')
+read(42,'EN','Costume(38)','VAR_VERB_SCRIPT = 204','startScript(201,[],F)',
+     'startScript(205,[],F)','startScript(209,[],F)','setBoxFlags(0,128)')
+timer=read(42,'LS_0205')
+delays=[int(x) for x in re.findall(r'delay\((\d+)\)',timer)]
+assert delays==[28800,3600,1800,900,900]
+read(42,'OC_0586','getObjectOwner(586)','VAR_RESULT == 15','startScript(203,[])')
+read(42,'LS_0203','stopScript(205)','setBoxFlags(0,0)','stopScript(201)','pickupObject(586)',
+     'walkActorToObject(VAR_EGO,585)','startScript(200,[])')
+read(42,'LS_0200','isScriptRunning(201)','startScript(68,[2])','Var[195] < 3',
+     'Var[276] = 4','Var[276] = 5','putActorInRoom(VAR_EGO,83)','putActor(VAR_EGO,300,121)')
+read(10,'SC_0068','Var[195] += 1','Bit[83 + Local[0]] = 1','Var[197 + Local[0]] = 2')
+read(83,'OC_0862','putActorInRoom(VAR_EGO,33)','putActor(VAR_EGO,308,132)')
+read(83,'OC_0863','putActorInRoom(VAR_EGO,33)','putActor(VAR_EGO,566,132)')
+read(83,'LS_0203','Var[193] == 120','Var[193] == 121','Var[193] == 122','Var[193] == 123','pickupObject(940)')
+if '--comparar' in sys.argv:
+    expected={}
+    def match(block,keys):
+        for key,pages in zip(keys.split(),texts[block],strict=True):
+            if key!='_':expected[key]=pages
+    match('083:ON#0940','letter')
+    match('083:OC#0940','address warning signature _')
+    match('053:LS#0217','where safe friends blocking leave depth happy dip surrender oops')
+    match('083:SC#0062','end trouble plans interfere goodbye _ lucky')
+    match('042:LS#0203','replace')
+    match('042:LS#0200','tied')
+    match('042:LS#0205','air float swell rot fish see hint')
+    match('042:LS#0211','phone')
+    match('083:LS#0201','easy pants leaders alive governor speak finish rescue me like odd citizen nobody care cared ohGovernor ohThreepwood ohElaine ohGuybrush sweet sugar lovely handsome kiss no what here ashamed feelings promise lied house ok trials but hurry _')
+    match('083:LS#0203','_ noise confused watch kidnapped who ship alone gone _ asleep destination why crew guard difficult hideout luck forgot note take risk love realize vow _')
+    for item in (586,*range(944,951)):match(f'042:OC#{item:04}',f'look{item}')
+    actual=json.loads((root/'game/dialogues/muelle.json').read_text('utf8'))
+    assert expected==actual,sorted(k for k in expected.keys()|actual.keys() if expected.get(k)!=actual.get(k))
+    print(len(expected),'intervenciones verificadas')
+data={'departure':texts['053:LS#0217'],'dock':texts['083:SC#0062'],
+      'idol':texts['042:OC#0586'],'stairs':texts['042:LS#0200'],'delays':delays}
+out=root/'research/muelle.json'
+if '--check' in sys.argv:
+    assert data==json.loads(out.read_text('utf8'))
+else:
+    with out.open('x',encoding='utf8') as file:
+        json.dump(data,file,ensure_ascii=False,indent=2)
+        file.write('\n')
+print('Salas 53, 83, 42 y 83. Temporizador de',sum(delays),'unidades.')

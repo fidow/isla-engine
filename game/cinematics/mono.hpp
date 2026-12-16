@@ -1,0 +1,201 @@
+#pragma once
+#include "game/rooms/isla.hpp"
+#include "engine/navigation/grid.hpp"
+#include "engine/inventory/actions.hpp"
+#include "engine/dialogue/dialogue.hpp"
+
+namespace lookout::departure {
+struct GroveVisit {
+    enum Motion { Roam, ToTree, Climb, Waiting, Eat, Refuse, Follow };
+    Motion motion=Roam;
+    Actor tiny{smallMonkey,{141,128},Right,{}};
+    Actor ape{monkey,{214,106},Left,{}};
+    Point entrance{151,126};
+    int pause=0,frame=0,fed=0,extra=0;
+    bool variant=false;
+    // SC 43 vuelve a medir desde el punto de salida del claro.
+    bool following=false;
+    Point trailStart()const{return nearest(jungle::scene.map,{entrance.x-3,entrance.y}).point;}
+    bool outsideTrail()const{
+        auto start=trailStart();
+        int dx=std::abs(start.x-tiny.pos.x),dy=std::abs(start.y-tiny.pos.y);
+        return std::max(dx,dy)+std::min(dx,dy)/2>30;
+    }
+    static void followLarge(Actor& companion,const Actor& hero,const WalkMap& map){
+        int gap=distance(hero.pos,companion.pos);
+        if(gap>96&&(companion.path.empty()||companion.path.back()!=hero.pos))companion.walk(map,hero.pos);
+        if(gap<=36)companion.path.clear();
+        if(companion.path.empty())companion.facing=hero.pos.x<companion.pos.x?Left:Right;
+    }
+    enum Offer { None, Fruit, Other };
+    Offer offer=None;
+    unsigned seed=907;
+    int random(int n){
+        seed=1664525u*seed+1013904223u;
+        return int((seed>>8)%unsigned(n));
+    }
+    static int distance(Point a,Point b){
+        return std::max(std::abs(a.x-b.x),std::abs(a.y-b.y));
+    }
+    bool locked()const{return motion==Waiting||motion==Eat||motion==Refuse;}
+    bool onMap(Point p,const Actor& hero)const{
+        return distance(p,tiny.pos)<=4||(distance(p,hero.pos)<=2&&distance(hero.pos,tiny.pos)<4);
+    }
+    // Al cruzar una arista compartida en el mapa, ir al extremo de la
+    // arista puede suponer un rodeo de media isla para avanzar un píxel.
+    static void mapWalk(Actor& actor,Point goal){
+        auto& map=jungle::scene.map;
+        auto destination=nearest(map,goal).point;
+        Actor probe{actor.costume,actor.pos,actor.facing,{destination}};
+        while(!probe.path.empty()){
+            probe.step(1,1);
+            if(nearest(map,probe.pos).distance>0){
+                static const MapGrid grid(map,320,200);
+                actor.path=grid.path(actor.pos,destination);
+                if(actor.path.empty())actor.walk(map,goal);
+                return;
+            }
+        }
+        actor.path={destination};
+    }
+    void mapStep(const Actor& hero){
+        if(following&&fed<5&&outsideTrail()){
+            following=false;mapWalk(tiny,{151,126});
+        }
+        if(fed==5||following){
+            if(distance(hero.pos,tiny.pos)>4&&(tiny.path.empty()||tiny.path.back()!=hero.pos))mapWalk(tiny,hero.pos);
+            if(distance(hero.pos,tiny.pos)<=2)tiny.path.clear();
+        }else if(tiny.path.empty()){
+            if(pause>0)--pause;
+            else{
+                mapWalk(tiny,{149+random(5),124+random(5)});
+                pause=(40+random(31))/2;
+            }
+        }
+        tiny.step(1,1);
+    }
+    void enter(Actor& hero){
+        entrance=hero.pos;
+        hero.pos=nearest(grove::scene.map,grove::approach279).point;
+        hero.walk(grove::scene.map,{89,101});
+        ape.pos={214,106};ape.facing=Left;ape.path.clear();ape.pose=0;
+        following=fed==5;motion=following?Follow:Roam;
+        pause=16;variant=random(2)!=0;offer=None;
+    }
+    void leave(Actor& hero){
+        hero.pos=entrance;hero.facing=Front;
+        tiny.pos=trailStart();tiny.path.clear();
+        if(!following&&fed<5)mapWalk(tiny,{151,126});
+        pause=0;offer=None;motion=Roam;
+    }
+    int elevation()const{
+        if(motion!=Climb)return 0;
+        return 4*std::clamp(std::min(frame-6,27-frame),0,10);
+    }
+    bool hit(Point p)const{
+        int dy=ape.pos.y-elevation()-p.y;
+        return std::abs(p.x-ape.pos.x)<=14&&dy>=0&&dy<=28;
+    }
+    static void say(Dialogue& text,const char* key){
+        for(auto& page:lines.at(key))text.say(Voice::Player,page);
+    }
+    void click(Point p,bool secondary,Actor& hero,Actions& actions,Dialogue& text,int& pending){
+        if(locked())return;
+        if(int button=Actions::hit(p);button>=0){offer=None;actions.selected=verbs[button].verb;return;}
+        if(p.y>=144)return;
+        auto verb=actions.selected;
+        actions.selected=Verb::Walk;
+        if(hit(p)&&(verb==Verb::Look||secondary||offer!=None)){
+            hero.path.clear();
+            hero.facing=hero.pos.x<ape.pos.x?Right:Left;
+            if(offer==None){
+                say(text,fed<2?"monkeyHungry":fed<5?"monkeyMore":"monkeyHappy");
+            }else if(motion==Climb){
+                say(text,"monkeyWait");offer=None;
+            }else{
+                motion=Waiting;ape.path.clear();ape.pose=8;ape.tick=0;
+                ape.facing=hero.pos.x<ape.pos.x?Left:Right;
+                hero.walk(grove::scene.map,{ape.pos.x+(hero.pos.x<ape.pos.x?-26:26),ape.pos.y});
+            }
+            return;
+        }
+        offer=None;
+        for(auto& obj:grove::scene.objects)if((obj.id==279||obj.id==280)&&obj.contains(p)){
+            pending=obj.id;hero.walk(grove::scene.map,obj.approach);return;
+        }
+        hero.walk(grove::scene.map,p);
+    }
+    void step(Actor& hero,Dialogue& text){
+        hero.step(8,2);ape.step(8,2);++frame;
+        switch(motion){
+            case Roam:
+                if(!ape.path.empty())break;
+                if(pause){--pause;break;}
+                ape.pose=0;
+                if(random(4))ape.walk(grove::scene.map,{100+random(121),100+random(21)});
+                else if(random(2)){ape.facing=random(2)?Left:Right;ape.pose=8;pause=22;}
+                else{motion=ToTree;ape.walk(grove::scene.map,{73,103});}
+                break;
+            case ToTree:
+                if(ape.path.empty()){motion=Climb;frame=0;ape.facing=Left;}
+                break;
+            case Climb:
+                if(frame>=32)motion=Roam;
+                break;
+            case Waiting:
+                if(hero.path.empty()){
+                    hero.facing=hero.pos.x<ape.pos.x?Right:Left;
+                    ape.facing=hero.facing==Left?Right:Left;
+                    frame=ape.tick=0;
+                    if(offer==Fruit&&fed<5){++fed;motion=Eat;ape.pose=9;}
+                    else{motion=Refuse;hero.pose=10;}
+                    offer=None;
+                }
+                break;
+            case Refuse:
+                if(frame>=3){
+                    hero.pose=ape.pose=0;say(text,"monkeyRefuse");
+                    motion=following?Follow:Roam;
+                }
+                break;
+            case Eat:
+                if(frame==4)hero.pose=10;
+                if(frame==7)hero.pose=0;
+                if(frame==13){ape.pose=10;ape.tick=0;}
+                if(frame==34)ape.pose=0;
+                if(frame>=35){following=true;motion=Follow;}
+                break;
+            case Follow:
+                followLarge(ape,hero,grove::scene.map);
+                break;
+        }
+    }
+    void draw(Screen& s,const Actor& hero,const Actions& actions,const Dialogue& text)const{
+        if(variant)s.tile(grove::img281,{88,0},0);
+        auto behind=[](Point p){
+            auto& map=grove::scene.map;
+            return map.areas.at(nearest(map,p).area).depth;
+        };
+        auto drawApe=[&]{
+            if(motion==Climb){
+                Actor climber{climbing,{ape.pos.x,ape.pos.y-elevation()},Left,{},frame,
+                    frame<6?6:frame<17?7:frame<28?11:12};
+                climber.render(s,0,255,behind(ape.pos));
+            }else ape.render(s,0,255,behind(ape.pos));
+        };
+        if(ape.pos.y<=hero.pos.y)drawApe();
+        hero.render(s,0,255,behind(hero.pos),!text.empty());
+        if(ape.pos.y>hero.pos.y)drawApe();
+        if(!text.empty())s.speech(text.current().text,hero.pos.x,hero.pos.y-54,15);
+        else if(!locked()){
+            static const Hotspot target{2,U"mono",{},{},{},0};
+            auto obj=grove::scene.find(actions.cursor);
+            actions.draw(s,hit(actions.cursor)?&target:obj);
+            if(offer!=None){
+                std::fill_n(s.pixels.begin()+320*144,320*9,0xff000000);
+                s.label(offer==Fruit?U"Dar plátano a mono":U"Dar objeto a mono",{100,144},14);
+            }
+        }
+    }
+};
+}

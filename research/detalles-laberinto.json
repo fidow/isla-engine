@@ -1,0 +1,473 @@
+{
+  "objects": {
+    "526": {
+      "name": "cerebro",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 7,
+          "origin": [
+            200,
+            8
+          ],
+          "approach": [
+            224,
+            57
+          ],
+          "walkToCursor": true
+        }
+      ]
+    },
+    "528": {
+      "name": "corazón",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 5,
+          "origin": [
+            200,
+            8
+          ],
+          "approach": [
+            224,
+            58
+          ],
+          "walkToCursor": true
+        }
+      ]
+    },
+    "529": {
+      "name": "corazón",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 12,
+          "origin": [
+            392,
+            8
+          ],
+          "approach": [
+            415,
+            58
+          ],
+          "walkToCursor": false
+        },
+        {
+          "piece": 16,
+          "origin": [
+            456,
+            8
+          ],
+          "approach": [
+            479,
+            58
+          ],
+          "walkToCursor": true
+        }
+      ]
+    },
+    "530": {
+      "name": "ojos",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 1,
+          "origin": [
+            264,
+            8
+          ],
+          "approach": [
+            288,
+            58
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "531": {
+      "name": "ojos",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 11,
+          "origin": [
+            328,
+            8
+          ],
+          "approach": [
+            352,
+            57
+          ],
+          "walkToCursor": true
+        },
+        {
+          "piece": 17,
+          "origin": [
+            328,
+            8
+          ],
+          "approach": [
+            352,
+            57
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "532": {
+      "name": "cara",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 18,
+          "origin": [
+            456,
+            8
+          ],
+          "approach": [
+            477,
+            58
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "534": {
+      "name": "globo ocular",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 7,
+          "origin": [
+            88,
+            104
+          ],
+          "approach": [
+            107,
+            122
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "536": {
+      "name": "cabezas",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 6,
+          "origin": [
+            128,
+            104
+          ],
+          "approach": [
+            147,
+            120
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "537": {
+      "name": "cabezas",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 12,
+          "origin": [
+            464,
+            112
+          ],
+          "approach": [
+            483,
+            128
+          ],
+          "walkToCursor": false
+        },
+        {
+          "piece": 14,
+          "origin": [
+            472,
+            104
+          ],
+          "approach": [
+            491,
+            120
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "539": {
+      "name": "montón de globos oculares",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 8,
+          "origin": [
+            88,
+            104
+          ],
+          "approach": [
+            107,
+            122
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "541": {
+      "name": "manos ensangrentadas",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 4,
+          "origin": [
+            256,
+            104
+          ],
+          "approach": [
+            276,
+            122
+          ],
+          "walkToCursor": false
+        },
+        {
+          "piece": 11,
+          "origin": [
+            536,
+            104
+          ],
+          "approach": [
+            556,
+            122
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "543": {
+      "name": "narizota",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 5,
+          "origin": [
+            88,
+            104
+          ],
+          "approach": [
+            108,
+            121
+          ],
+          "walkToCursor": false
+        },
+        {
+          "piece": 9,
+          "origin": [
+            152,
+            104
+          ],
+          "approach": [
+            172,
+            121
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "544": {
+      "name": "narizota",
+      "look": "LS210",
+      "other": "Prefiero no tocarlo.",
+      "placements": [
+        {
+          "piece": 17,
+          "origin": [
+            464,
+            112
+          ],
+          "approach": [
+            484,
+            131
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "545": {
+      "name": "seta",
+      "look": "Yeeg.  Odio las setas.",
+      "other": "Prefiero no tocarla.",
+      "placements": [
+        {
+          "piece": 3,
+          "origin": [
+            152,
+            104
+          ],
+          "approach": [
+            172,
+            123
+          ],
+          "walkToCursor": false
+        },
+        {
+          "piece": 8,
+          "origin": [
+            128,
+            104
+          ],
+          "approach": [
+            148,
+            123
+          ],
+          "walkToCursor": false
+        }
+      ]
+    },
+    "546": {
+      "name": "seta",
+      "look": "Biaj.  Odio las setas.",
+      "other": "Prefiero no tocarla.",
+      "placements": [
+        {
+          "piece": 13,
+          "origin": [
+            344,
+            104
+          ],
+          "approach": [
+            364,
+            124
+          ],
+          "walkToCursor": false
+        }
+      ]
+    }
+  },
+  "reactions": {
+    "steps": [
+      {
+        "offset": "0016",
+        "text": "Qué asco."
+      },
+      {
+        "offset": "002C",
+        "text": "Baaj."
+      },
+      {
+        "offset": "003E",
+        "text": "Horripilante."
+      },
+      {
+        "offset": "0058",
+        "text": "Satánico."
+      },
+      {
+        "offset": "006E",
+        "text": "Enfermizo."
+      },
+      {
+        "offset": "0085",
+        "text": "Asqueroso."
+      },
+      {
+        "offset": "009C",
+        "text": "Repugnante."
+      },
+      {
+        "offset": "00B4",
+        "text": "Creo que enfermaré si tengo que observar cosas como ésta."
+      },
+      {
+        "offset": "00FA",
+        "text": "Ahhhh."
+      },
+      {
+        "offset": "010D",
+        "text": "Extraño."
+      },
+      {
+        "offset": "0122",
+        "text": "Biajj."
+      },
+      {
+        "offset": "0135",
+        "text": "Esto me recuerda a una imagen de una de mis pesadillas."
+      },
+      {
+        "offset": "0179",
+        "text": "Es casi tan horrible como el olor que desprende."
+      },
+      {
+        "offset": "01B6",
+        "text": "Desagradable."
+      },
+      {
+        "offset": "01D0",
+        "text": "Esto es horrible."
+      },
+      {
+        "offset": "01EE",
+        "text": "Horrible."
+      },
+      {
+        "offset": "0204",
+        "text": "Horroroso."
+      },
+      {
+        "offset": "021B",
+        "text": "Innecesario y morboso."
+      },
+      {
+        "offset": "0272",
+        "text": "Extremadamente desagradable."
+      },
+      {
+        "offset": "029B",
+        "text": "Repugnante, pero aún así, estoy atraído por eso."
+      },
+      {
+        "offset": "02D8",
+        "text": "De hecho, ésto no está tan mal."
+      },
+      {
+        "offset": "0304",
+        "text": "Hmmm^  Sabes, me están cayendo simpáticas algunas de éstas cosas."
+      },
+      {
+        "offset": "0352",
+        "text": "¡Cómo mola!"
+      },
+      {
+        "offset": "036A",
+        "text": "¡Alucinante!"
+      },
+      {
+        "offset": "0383",
+        "text": "¡Guay!"
+      }
+    ],
+    "fallback": "Si no salgo pronto de aquí, creo que voy a perder los estribos.",
+    "unreachable": [
+      {
+        "count": 18,
+        "offset": "023E",
+        "text": "Se me está poniendo la piel de gallina."
+      }
+    ]
+  }
+}

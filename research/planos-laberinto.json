@@ -1,0 +1,122 @@
+{
+  "1-11": {
+    "cambios": 17203,
+    "sha256": "f67666d9938000c12a3eba6e52b652ec3a8ea4a95669f12e51c51a926b5b0706"
+  },
+  "1-12": {
+    "cambios": 7207,
+    "sha256": "6f963eedad59df23a7cf85c535b5acc832f357245913a8bab8b13f71a891ecb5"
+  },
+  "2-11": {
+    "cambios": 16328,
+    "sha256": "cad88c6fee5ca8576db1cc18d08693ea2c611e8eebaca911ad28e4f50f1ee9a7"
+  },
+  "2-12": {
+    "cambios": 6332,
+    "sha256": "d9f7661e8d7f939ec85f9930ccf4d70e10c677befca10839f5d5dd546aec5d2d"
+  },
+  "3-11": {
+    "cambios": 22600,
+    "sha256": "a11e1d14f14ac5451127cb8ebcca4d5d78c981269b405880319bbeebddc1d5b1"
+  },
+  "3-12": {
+    "cambios": 12604,
+    "sha256": "86bd20b5bcff15a55dde4615854ad5f26d03f937177c064c5863d4f7511ae353"
+  },
+  "4-13": {
+    "cambios": 20629,
+    "sha256": "a147ae97e894b7b7fc17a6a825418d8111892f4aeef0002b760565a09905b7aa"
+  },
+  "4-14": {
+    "cambios": 26991,
+    "sha256": "c40198bb24a1819bbd56fa85c43824f687e4a9b0fdc3ec9e0219137d6e477215"
+  },
+  "4-15": {
+    "cambios": 27503,
+    "sha256": "7dd1e1259ee765368cceece74aa706c09e3a101f9d2f1f54ef3da1daf5396acc"
+  },
+  "4-16": {
+    "cambios": 23237,
+    "sha256": "fb943cf833a2a2a0cd505dbfaa6acb1f64e8f40aef1c6faebe4248385db4da85"
+  },
+  "5-13": {
+    "cambios": 12191,
+    "sha256": "29253837f95c29c4a26bf350f2c4191e4941e30642f4b52000091435a5cb3ca5"
+  },
+  "5-14": {
+    "cambios": 18553,
+    "sha256": "c7b5ce3a684d21ae627d89c0294008b79cff5614a75fcfb2e4d44b39bd9f9f14"
+  },
+  "5-15": {
+    "cambios": 19065,
+    "sha256": "a630587ff298dd6d52cd0a44f3b0bc4a4332a8d56432102f9eb6a3114dc417bd"
+  },
+  "5-16": {
+    "cambios": 14799,
+    "sha256": "7c29ba6a4c1341b10ed7851fb85e600235d2be841eb9476df14c54e187882639"
+  },
+  "6-13": {
+    "cambios": 20014,
+    "sha256": "888f1988664b947af8e4b78b195fe395a039d074c1ad163d897a01b41966189e"
+  },
+  "6-14": {
+    "cambios": 26376,
+    "sha256": "59c9142544d1aa9dce71c7be0cadadd0ad778070103b8a6c13382ea81eaebb9a"
+  },
+  "6-15": {
+    "cambios": 26888,
+    "sha256": "ab84c714a8f7d4150ae0e57a6cdb0e3a6bbaee69ee9ef186999f418385fd6455"
+  },
+  "6-16": {
+    "cambios": 22622,
+    "sha256": "03db9c73b1f99cf8d4904c0683479c4d9a2daf2bb0943c36c60272ed63537cb5"
+  },
+  "7-13": {
+    "cambios": 13478,
+    "sha256": "856003bfa25de24974f0a4f9585c0f3b02204b0a7b1a776ec4a1a5a7409dd4b4"
+  },
+  "7-14": {
+    "cambios": 19840,
+    "sha256": "76d40f686aa84fa12f71da20e84fa3e1cf45d8b032486f6a039ad29529d6d6f2"
+  },
+  "7-15": {
+    "cambios": 20352,
+    "sha256": "f638dcd5f5bea81bfd487bd35b61897ffbc56bdd7f16a8f021cef18f40f08f69"
+  },
+  "7-16": {
+    "cambios": 16086,
+    "sha256": "e8bdb39c2e0c2d115b3f469080222af49935b2bd297b440087bf22049a179ea3"
+  },
+  "8-13": {
+    "cambios": 21174,
+    "sha256": "90c548f6b35a81994b7278a994d8e11f0ed867bd90463b585ea4f55690776a7c"
+  },
+  "8-14": {
+    "cambios": 27536,
+    "sha256": "1d955c05ba4809a7af02898613ce0ef8cebdd057319e6ae58fcdc04cd81ce0eb"
+  },
+  "8-15": {
+    "cambios": 28048,
+    "sha256": "6378ca79d76a960e7b984c9ebc5cf092b42fc0b1d5f64b8180152810d2c47417"
+  },
+  "8-16": {
+    "cambios": 23782,
+    "sha256": "d9a71b126109c5e4f6081a2dd7eb85bb716c1e421b7a4891a8ca7bd39a5f3079"
+  },
+  "9-17": {
+    "cambios": 11858,
+    "sha256": "afb0720e8dc77619d2edd8be9c33fcdf4770f7aa86de5db58980258f10f4f4be"
+  },
+  "9-18": {
+    "cambios": 10438,
+    "sha256": "32fd544dde707f0f0317a2fe2912de0d20fcbb96712d0bd6f4baba5346238540"
+  },
+  "10-17": {
+    "cambios": 5639,
+    "sha256": "3799da0258965981f8c8065605e7156abc6f48a6bcf159cfc1f5b94c22e20b19"
+  },
+  "10-18": {
+    "cambios": 4219,
+    "sha256": "44db1945c249cdb4a20cdadcf6e98347f73795c518a3728274db878f1f61cadb"
+  }
+}

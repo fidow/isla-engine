@@ -1,0 +1,96 @@
+{
+  "name": "cu-gov",
+  "width": 320,
+  "height": 144,
+  "areas": [
+    {
+      "corners": [
+        [
+          259,
+          106
+        ],
+        [
+          299,
+          106
+        ],
+        [
+          299,
+          142
+        ],
+        [
+          259,
+          142
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [],
+  "objects": [
+    {
+      "id": 943,
+      "name": "",
+      "x": 56,
+      "y": 40,
+      "width": 96,
+      "height": 80,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 954,
+      "name": "",
+      "x": 72,
+      "y": 56,
+      "width": 80,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 955,
+      "name": "",
+      "x": 72,
+      "y": 56,
+      "width": 80,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 956,
+      "name": "",
+      "x": 72,
+      "y": 56,
+      "width": 80,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    }
+  ],
+  "transitions": [],
+  "masks": [],
+  "scaling": []
+}

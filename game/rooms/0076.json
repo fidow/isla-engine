@@ -1,0 +1,126 @@
+{
+  "name": "cu-traine",
+  "width": 320,
+  "height": 144,
+  "areas": [
+    {
+      "corners": [
+        [
+          162,
+          106
+        ],
+        [
+          202,
+          106
+        ],
+        [
+          202,
+          142
+        ],
+        [
+          162,
+          142
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [],
+  "objects": [
+    {
+      "id": 792,
+      "name": "",
+      "x": 248,
+      "y": 40,
+      "width": 24,
+      "height": 40,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 793,
+      "name": "",
+      "x": 176,
+      "y": 48,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 794,
+      "name": "",
+      "x": 176,
+      "y": 48,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 795,
+      "name": "",
+      "x": 176,
+      "y": 48,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 796,
+      "name": "",
+      "x": 168,
+      "y": 32,
+      "width": 80,
+      "height": 64,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 797,
+      "name": "",
+      "x": 168,
+      "y": 32,
+      "width": 80,
+      "height": 64,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    }
+  ],
+  "transitions": [],
+  "masks": [],
+  "scaling": []
+}

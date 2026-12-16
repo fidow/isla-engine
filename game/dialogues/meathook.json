@@ -1,0 +1,466 @@
+{
+  "hey": [
+    "¡Oye!",
+    "¡No me gustan las visitas!",
+    "¿Quién éres?"
+  ],
+  "captain": [
+    "¡Hola Capitán!",
+    "¿Qué haces de nuevo por aquí?"
+  ],
+  "change": [
+    "No creerías que iba a cambiar de opinión ¿Verdad?"
+  ],
+  "eh": [
+    "Eh^",
+    "No, claro que no.",
+    "Sólo quería decirte que^"
+  ],
+  "um": [
+    "^em^"
+  ],
+  "ship": [
+    "^Tengo un barco^"
+  ],
+  "crew": [
+    "^Tengo una tripulación^"
+  ],
+  "fine": [
+    "^todo va viento en popa."
+  ],
+  "glad": [
+    "Oye, cómo me alegro.",
+    "Vale. Nos veremos en el puerto, ¿De acuerdo?"
+  ],
+  "yes": [
+    "Así es^",
+    "Allí nos veremos."
+  ],
+  "well": [
+    "¿Y bien?",
+    "¿Nos has encontrado un capitán?"
+  ],
+  "actually": [
+    "Verás, no exactamente."
+  ],
+  "back": [
+    "No me dirás que has vuelto hasta aquí para demostrar otra vez lo valiente que eres."
+  ],
+  "coward": [
+    "Te dije que no soy un cobarde."
+  ],
+  "see": [
+    "¡Eso ya lo veremos!"
+  ],
+  "busy": [
+    "Ya te he dicho que no tengo tiempo para enseñarte más trucos de tatuaje."
+  ],
+  "invite": [
+    "Imagino que has venido para invadir la paz de mi casa e insultarme de nuevo, ¿Eh?"
+  ],
+  "already": [
+    "Mira, ya te lo he dicho^",
+    "¡No quiero visitas!"
+  ],
+  "news": [
+    "¡Han RAPTADO a la Gobernadora!"
+  ],
+  "bobbin": [
+    "Soy Bobbin Treadbare.  ¿Eres mi madre?"
+  ],
+  "pirate": [
+    "Soy un pirata, cabeza de ping pong. ¿Quién eres tú?"
+  ],
+  "tattoo": [
+    "¿Puedes volverme a enseñar lo del tatuaje?"
+  ],
+  "name": [
+    "¿Cómo te llamabas?, cabeza de ping pong"
+  ],
+  "sign": [
+    "Perdona, ¿pero no decía el cartel que había servicios aquí?"
+  ],
+  "mistake": [
+    "¡Anda!  Creo que me he equivocado de casa."
+  ],
+  "duck": [
+    "No, pero tu madre era un pato.",
+    "Ahora, lárgate."
+  ],
+  "absurd": [
+    "¿Qué?  ¡Eso es absurdo!"
+  ],
+  "really": [
+    "¿Ah, sí?"
+  ],
+  "note": [
+    "Mira la nota que han dejado."
+  ],
+  "noteAgain": [
+    "Mira la nota que han dejado."
+  ],
+  "horror": [
+    "Horror."
+  ],
+  "awful": [
+    "¡Eso es horrible!"
+  ],
+  "plan": [
+    "¿Y qué vamos a hacer?"
+  ],
+  "ideas": [
+    "Ejem^ Esperaba que aportases alguna idea."
+  ],
+  "wait": [
+    "Podríamos esperar a que volviesen."
+  ],
+  "gather": [
+    "Podríamos reunir una tripulación e ir en su busca."
+  ],
+  "surrender": [
+    "Podríamos desesperarnos y rendirnos."
+  ],
+  "hmm": [
+    "Hmmm...  Veamos."
+  ],
+  "think": [
+    "Hmmm..."
+  ],
+  "could": [
+    "Sí, podríamos hacer eso.",
+    "Pero podría llegar a ser aburrido quedarnos por aquí^"
+  ],
+  "idea": [
+    "¡Vaya idea!"
+  ],
+  "option": [
+    "Bueno, esa es una posibilidad^",
+    "¡Espera!"
+  ],
+  "gotIt": [
+    "¡Ya lo tengo!",
+    "¡Podemos buscar un barco y una tripulación e ir a rescatarla!"
+  ],
+  "good": [
+    "¡Qué buena idea!"
+  ],
+  "captainNeeded": [
+    "Si sólo tuviésemos un capitán^"
+  ],
+  "me": [
+    "¿Y qué tal yo?"
+  ],
+  "you": [
+    "¿TU?",
+    "¡JA JA JA JA!"
+  ],
+  "joke": [
+    "Vaya chiste."
+  ],
+  "serious": [
+    "Oye, lo digo en serio."
+  ],
+  "true": [
+    "¿De verdad?"
+  ],
+  "sure": [
+    "De verdad."
+  ],
+  "prove": [
+    "Vale, demuéstralo."
+  ],
+  "follow": [
+    "Ven por aquí."
+  ],
+  "again": [
+    "Bien^",
+    "Vale, pero sólo una vez más."
+  ],
+  "repeat": [
+    "Mira, ya te he dicho que no me llames eso."
+  ],
+  "called": [
+    "Me llamo Meathook^"
+  ],
+  "still": [
+    "^y sigues teniendo un problema con tu actitud."
+  ],
+  "attitude": [
+    "^y creo que tienes un problema con tu actitud."
+  ],
+  "hairAgain": [
+    "Y tú sigues necesitando un peluquín."
+  ],
+  "hair": [
+    "Verás, creo que necesitas un peluquín."
+  ],
+  "sorry": [
+    "Perdona, no quise llamarte cabeza de ping pong."
+  ],
+  "relax": [
+    "No te preocupes.",
+    "Prefiero tener una cabeza de ping pong que una coleta.",
+    "¡Ja ja ja!"
+  ],
+  "laugh": [
+    "Ja ja ja."
+  ],
+  "meant": [
+    "La verdad es que quería haberte llamado cabeza de buque."
+  ],
+  "funny": [
+    "Oye, tienes un buen sentido del humor.",
+    "¿Quieres ver algo divertido?"
+  ],
+  "refuse": [
+    "Preferiría no verlo."
+  ],
+  "picture": [
+    "¿Como qué?  ¿Una foto de los calvos de tu familia?"
+  ],
+  "show": [
+    "Si, enséñamelo Sr. Meat."
+  ],
+  "come": [
+    "Venga, vamos.",
+    "Sólo tardará un segundo."
+  ],
+  "wow": [
+    "¡Vaya!",
+    "Te estás pasando de la raya. ¿No crees?"
+  ],
+  "barber": [
+    "Creo que tu barbero también se pasó de la raya."
+  ],
+  "kidding": [
+    "Perdona.  Solo quería ser simpático."
+  ],
+  "fun": [
+    "¿Quieres ver algo muy gracioso?"
+  ],
+  "watch": [
+    "¡Fíjate!"
+  ],
+  "greet": [
+    "¡Saluda, calavera!"
+  ],
+  "skull": [
+    "Hola, calavera."
+  ],
+  "notBad": [
+    "No ésta mal, ¿Eh?",
+    "Me sé toda una rutina, pero no tengo tiempo de enseñártelo ahora^",
+    "A lo mejor si coincidimos alguna vez en un viaje transoceánico^",
+    "^pero, hasta entonces, soy un hombre muy ocupado^"
+  ],
+  "old": [
+    "Perdona, pero ese cartel está anticuado.",
+    "Hace tiempo, tuve un próspero negocio de turistas."
+  ],
+  "circus": [
+    "Con acrobacias de animales, demostraciones de tatuajes, souvenires^"
+  ],
+  "accident": [
+    "Pero hubo un pequeño accidente con uno de los animales^ y uno de^",
+    "los huéspedes salió mal parado."
+  ],
+  "broke": [
+    "Y me arruiné, es decir, quebré.",
+    "Desde entonces he vivido sólo en esta isla^"
+  ],
+  "company": [
+    "^y la única compañía que tengo es la misma bestia que hirió al desafortunado turista.",
+    "La misma bestia que me convirtió en un ermitaño."
+  ],
+  "monster": [
+    "Un monstruo que, casualmente, es idéntico al que ME atacó cuando era solo un niño^"
+  ],
+  "hooks": [
+    "^y que me dejó con estos garfios en lugar de manos^"
+  ],
+  "deformed": [
+    "^un hombre deforme."
+  ],
+  "sad": [
+    "Vaya, ahora estoy deprimido.",
+    "Gracias a ti.",
+    "¿No puedes dejarme en paz?"
+  ],
+  "okay": [
+    "Bueno, vale.",
+    "¡Diviértete en Mêlée Island™!"
+  ],
+  "because": [
+    "Porque tú^"
+  ],
+  "bye": [
+    "Despídete, calavera."
+  ],
+  "farewell": [
+    "Adiós, calavera."
+  ],
+  "something": [
+    "Hay algo aquí dentro que quiero mostrarte."
+  ],
+  "horrible": [
+    "^algo horrible."
+  ],
+  "terrible": [
+    "Algo tan horrible que no puedo dormir por las noches sólo de pensar en ello^"
+  ],
+  "scare": [
+    "Pero no quisiera asustarte."
+  ],
+  "brave": [
+    "Seguro que un tipo duro y valiente como tú podrá enfrentarse con este monstruo.",
+    "Además, es mucho más pequeño que la bestia que me arrancó las manos hace muchos años."
+  ],
+  "faster": [
+    "Esperemos que seas más rápido que yo."
+  ],
+  "byWay": [
+    "Ah, a propósito^",
+    "Se me olvidó darle de comer esta semana.",
+    "Qué tontería por mi parte."
+  ],
+  "notice": [
+    "Lógicamente te habrás dado cuenta^",
+    "^de que tendrá más hambre que nunca."
+  ],
+  "leaveDoor": [
+    "Te dejaré que habrás la puerta tú solito.",
+    "Pero espera que me esconda."
+  ],
+  "stop": [
+    "¡Espera!"
+  ],
+  "cold": [
+    "¿Se te está poniendo la piel de gallina?"
+  ],
+  "unsure": [
+    "No, sólo que no sé que es lo que debo hacer."
+  ],
+  "open": [
+    "Has de abrir esa puertecita^",
+    "^y si tienes agallas^",
+    "^tocar la bestia que hay dentro."
+  ],
+  "just": [
+    "Ah,  ¿Sólo eso?"
+  ],
+  "ready": [
+    "Vale.  Vamos allá^"
+  ],
+  "chicken": [
+    "^cobarde."
+  ],
+  "guts": [
+    "^si tienes agallas."
+  ],
+  "scream": [
+    "¡¡¡AAAAAAIIIIIEEEEE!!!"
+  ],
+  "shriek": [
+    "¡¡¡AAAAAAYYYYYYYYYYY!!!"
+  ],
+  "beast": [
+    "demonio asesino con alas"
+  ],
+  "squawk": [
+    "¡Braaaak!"
+  ],
+  "believe": [
+    "No me lo creo."
+  ],
+  "bold": [
+    "Después de todo, eres un valiente.",
+    "Te has enfrentado a la bestia que temí durante años.",
+    "Tienes las agallas de hacer lo que yo nunca pude."
+  ],
+  "ashamed": [
+    "Me siento como un cobarde.",
+    "No me merezco formar parte de tu tripulación.",
+    "Ni siquiera sería capaz de fregar la cubierta."
+  ],
+  "cheer": [
+    "Vamos, venga, Meathook."
+  ],
+  "mister": [
+    "Vamos, venga, Sr^"
+  ],
+  "meathook": [
+    "Meathook."
+  ],
+  "mr": [
+    "^Sr. Meathook."
+  ],
+  "kind": [
+    "Eres un gran tipo, simpático, apuesto y tienes un tatuaje que habla."
+  ],
+  "nice": [
+    "Eres un gran tipo, simpático, apuesto y tienes un tatuaje que mola un montón--"
+  ],
+  "speaks": [
+    "Puedo hacerle hablar. ¿Quieres verlo?"
+  ],
+  "later": [
+    "Vaya, quizás más tarde.",
+    "A lo que iba^"
+  ],
+  "decks": [
+    "¡Puedes fregar las cubiertas cuando quieras!"
+  ],
+  "reallyNow": [
+    "¿En serio?"
+  ],
+  "course": [
+    "Claro."
+  ],
+  "join": [
+    "¿Y puedo formar parte de tu tripulación?"
+  ],
+  "pack": [
+    "Haz tus maletas y reúnete conmigo en el muelle."
+  ],
+  "thanks": [
+    "Vaya. ¡Gracias, gracias!"
+  ],
+  "disappoint": [
+    "No te defraudaré."
+  ],
+  "teach": [
+    "Quién sabe, ¡a lo mejor podría enseñarte mi tatuaje cuando estemos en alta mar!"
+  ],
+  "better": [
+    "Vaya, esto va de mejor a mejor."
+  ],
+  "escape": [
+    "Intentando escapar, ¿Eh?",
+    "Eso pensaba."
+  ],
+  "first": [
+    "Obviamente, eres una gallina."
+  ],
+  "always": [
+    "Gallina una vez, gallina siempre serás."
+  ],
+  "false": [
+    "¡No es verdad!"
+  ],
+  "find": [
+    "¿Por qué no buscas a un capitán de verdad para nuestra tripulación?"
+  ],
+  "leaving": [
+    "Me marcho. ¡Pero no soy una gallina!",
+    "¡Ya lo verás!"
+  ],
+  "sureSure": [
+    "Claro, claro."
+  ],
+  "prompt": [
+    "Vamos, ábrela."
+  ],
+  "stuck": [
+    "No se mueve."
+  ]
+}

@@ -1,0 +1,182 @@
+[
+  {
+    "partitura": 53,
+    "tempo": 144,
+    "intervalos": 413,
+    "espera_inicial_ms": 152,
+    "primer_pase_ms": 1703,
+    "periodo_ms": null,
+    "motor_026_ms": 1798
+  },
+  {
+    "partitura": 100,
+    "tempo": 207,
+    "intervalos": 11374,
+    "espera_inicial_ms": 106,
+    "primer_pase_ms": 29825,
+    "periodo_ms": 29720,
+    "motor_026_ms": 34796
+  },
+  {
+    "partitura": 101,
+    "tempo": 193,
+    "intervalos": 7934,
+    "espera_inicial_ms": 114,
+    "primer_pase_ms": 22347,
+    "periodo_ms": 22235,
+    "motor_026_ms": 26398
+  },
+  {
+    "partitura": 102,
+    "tempo": 200,
+    "intervalos": 27310,
+    "espera_inicial_ms": 110,
+    "primer_pase_ms": 73966,
+    "periodo_ms": null,
+    "motor_026_ms": 86616
+  },
+  {
+    "partitura": 103,
+    "tempo": 210,
+    "intervalos": 22001,
+    "espera_inicial_ms": 104,
+    "primer_pase_ms": 56772,
+    "periodo_ms": 56667,
+    "motor_026_ms": 65714
+  },
+  {
+    "partitura": 104,
+    "tempo": 145,
+    "intervalos": 2422,
+    "espera_inicial_ms": 150,
+    "primer_pase_ms": 9185,
+    "periodo_ms": null,
+    "motor_026_ms": 10612
+  },
+  {
+    "partitura": 105,
+    "tempo": 145,
+    "intervalos": 2422,
+    "espera_inicial_ms": 150,
+    "primer_pase_ms": 9185,
+    "periodo_ms": null,
+    "motor_026_ms": 10612
+  },
+  {
+    "partitura": 106,
+    "tempo": 145,
+    "intervalos": 2422,
+    "espera_inicial_ms": 150,
+    "primer_pase_ms": 9185,
+    "periodo_ms": null,
+    "motor_026_ms": 10612
+  },
+  {
+    "partitura": 107,
+    "tempo": 145,
+    "intervalos": 2422,
+    "espera_inicial_ms": 150,
+    "primer_pase_ms": 9185,
+    "periodo_ms": null,
+    "motor_026_ms": 10612
+  },
+  {
+    "partitura": 108,
+    "tempo": 133,
+    "intervalos": 5653,
+    "espera_inicial_ms": 163,
+    "primer_pase_ms": 23152,
+    "periodo_ms": 22990,
+    "motor_026_ms": 27038
+  },
+  {
+    "partitura": 109,
+    "tempo": 233,
+    "intervalos": 17135,
+    "espera_inicial_ms": 93,
+    "primer_pase_ms": 39871,
+    "periodo_ms": 39777,
+    "motor_026_ms": 46326
+  },
+  {
+    "partitura": 110,
+    "tempo": 193,
+    "intervalos": 32666,
+    "espera_inicial_ms": 114,
+    "primer_pase_ms": 91661,
+    "periodo_ms": null,
+    "motor_026_ms": 107662
+  },
+  {
+    "partitura": 111,
+    "tempo": 225,
+    "intervalos": 10611,
+    "espera_inicial_ms": 97,
+    "primer_pase_ms": 25605,
+    "periodo_ms": 25508,
+    "motor_026_ms": 29997
+  },
+  {
+    "partitura": 112,
+    "tempo": 203,
+    "intervalos": 11354,
+    "espera_inicial_ms": 108,
+    "primer_pase_ms": 30359,
+    "periodo_ms": 30252,
+    "motor_026_ms": 35446
+  },
+  {
+    "partitura": 113,
+    "tempo": 195,
+    "intervalos": 8512,
+    "espera_inicial_ms": 112,
+    "primer_pase_ms": 23723,
+    "periodo_ms": 23610,
+    "motor_026_ms": 27679
+  },
+  {
+    "partitura": 114,
+    "tempo": 233,
+    "intervalos": 17139,
+    "espera_inicial_ms": 93,
+    "primer_pase_ms": 39880,
+    "periodo_ms": 39786,
+    "motor_026_ms": 46307
+  },
+  {
+    "partitura": 115,
+    "tempo": 142,
+    "intervalos": 7594,
+    "espera_inicial_ms": 154,
+    "primer_pase_ms": 29079,
+    "periodo_ms": 28926,
+    "motor_026_ms": 33833
+  },
+  {
+    "partitura": 116,
+    "tempo": 163,
+    "intervalos": 7565,
+    "espera_inicial_ms": 133,
+    "primer_pase_ms": 25238,
+    "periodo_ms": 25103,
+    "motor_026_ms": 29423
+  },
+  {
+    "partitura": 117,
+    "tempo": 140,
+    "intervalos": 14522,
+    "espera_inicial_ms": 156,
+    "primer_pase_ms": 56261,
+    "periodo_ms": null,
+    "motor_026_ms": 65835
+  },
+  {
+    "partitura": 118,
+    "tempo": 140,
+    "intervalos": 11327,
+    "espera_inicial_ms": 156,
+    "primer_pase_ms": 43917,
+    "periodo_ms": 43762,
+    "motor_026_ms": 51415
+  }
+]

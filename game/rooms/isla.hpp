@@ -1,0 +1,213 @@
+#pragma once
+#include "engine/animation/actor.hpp"
+#include "recursos.hpp"
+
+namespace lookout {
+enum class Location { LastYard=159, Altar=45, Church=78, ReturnStreet=135, ReturnHigh=134, ReturnDock=83, Jungle=2, West=3, Center=4, East=5, North=6, Plaza=12, Maze=39, Cliff=70, GhostDeck=77, Bunks=73, Hull=75, HellHall=65, Sanctuary=69, Village=25, Hut=27, Summit=11, Terrace=16, River=15, Pond=40, Fort=80, WestBeach=130, EastBeach=131, NorthBeach=132, Crack=18, Beach=20, Grove=21, Cabin=7, Hold=8, Passage=9, Galley=14, Mast=17, Deck=19, Shipyard=59, Fortune=29, House=37, Jail=31, Mansion=36, Foyer=53, Bridge=57, Gym=43, EarlyChurch=178, Alley=32, HighStreet=34, Store=30, Treasure=64, Master=61, ForkTrail=218, Tent=51, Kitchen=41, Bar=28, Street=35, Ship=272, CaptainRoom=72, Cellar=74, Brig=71, Lookout=38, Chapter=96, Dock=33, Island=85, Shore=48, Clearing=52 };
+inline bool mapRegion(Location l){return int(l)>=2&&int(l)<=6;}
+inline bool remoteBeach(Location l){return int(l)>=130&&int(l)<=132;}
+inline bool aboardGhost(Location l){return l==Location::Brig||l==Location::CaptainRoom||l==Location::Cellar||l==Location::GhostDeck||l==Location::Bunks||l==Location::Hull;}
+inline bool weddingRoom(Location l){return l==Location::LastYard||l==Location::ReturnDock||l==Location::ReturnStreet||l==Location::ReturnHigh||l==Location::Church||l==Location::Altar;}
+inline bool islandLocation(Location l){
+    return weddingRoom(l)||mapRegion(l)||remoteBeach(l)||l==Location::Beach||l==Location::Grove||l==Location::Crack||l==Location::Plaza||l==Location::Maze||l==Location::Cliff||aboardGhost(l)||l==Location::HellHall||l==Location::Sanctuary||l==Location::Village||l==Location::Hut||l==Location::Summit||l==Location::Terrace||l==Location::River||l==Location::Pond||l==Location::Fort;
+}
+namespace woods {
+inline bool contains(int id){return id>=201&&id<=220;}
+struct State {
+    bool ravineOpen=false,eastBank=false,petal=false,rootSeen=false,explored=false;
+    const Clearing& get(int id)const{
+        bool alternate=(id==207&&eastBank)||(id==209&&ravineOpen);
+        return clearings.at(id+(alternate?1000:0));
+    }
+};
+}
+inline const Room* findRoom(int number,woods::State state={}){
+    if(woods::contains(number))return state.get(number).room;
+    switch(Location(number)){
+        case Location::West:return &departure::west::scene;
+        case Location::Center:return &departure::center::scene;
+        case Location::East:return &departure::east::scene;
+        case Location::North:return &departure::north::scene;
+        case Location::Plaza:return &departure::plaza::scene;
+        case Location::Maze:return &departure::maze::scene;
+        case Location::CaptainRoom:return &departure::captainRoom::scene;
+        case Location::Brig:return &departure::brig::scene;
+        case Location::Cellar:return &departure::cellar::scene;
+        case Location::Bunks:return &departure::bunks::scene;
+        case Location::Hull:return &departure::hull::scene;
+        case Location::GhostDeck:return &departure::ghostDeck::scene;
+        case Location::EarlyChurch:case Location::Church:return &departure::church::scene;
+        case Location::Altar:return &departure::altar::scene;
+        case Location::ReturnStreet:return &street::scene;
+        case Location::ReturnHigh:return &high::scene;
+        case Location::ReturnDock:return &pier::scene;
+        case Location::Cliff:return &departure::cliff::scene;
+        case Location::HellHall:return &departure::hall::scene;
+        case Location::Sanctuary:return &departure::sanctuary::scene;
+        case Location::Village:return &departure::village::scene;
+        case Location::Hut:return &departure::hut::scene;
+        case Location::Summit:return &departure::summit::scene;
+        case Location::Terrace:return &departure::terrace::scene;
+        case Location::River:return &departure::river::scene;
+        case Location::Pond:return &departure::pond::scene;
+        case Location::Fort:return &departure::fort::scene;
+        case Location::WestBeach:case Location::EastBeach:case Location::NorthBeach:return &departure::coast::scene;
+        case Location::Crack:return &departure::crack::scene;
+        case Location::Grove:return &departure::grove::scene;
+        case Location::Beach:return &departure::beach::scene;
+        case Location::Jungle:return &departure::jungle::scene;
+        case Location::Hold:return &departure::hold::scene;
+        case Location::Passage:return &departure::passage::scene;
+        case Location::Galley:return &departure::galley::scene;
+        case Location::Mast:return &departure::mast::scene;
+        case Location::Cabin:return &departure::cabin::scene;
+        case Location::Deck:return &departure::deck::scene;
+        case Location::LastYard:
+        case Location::Shipyard:return &shipyard::scene;
+        case Location::Mansion:return &estate::scene;
+        case Location::Foyer:return &estate::foyer::scene;
+        case Location::Fortune:return &fortune::scene;
+        case Location::House:return &hook::scene;
+        case Location::Jail:return &jail::scene;
+        case Location::Alley:return &alley::scene;
+        case Location::HighStreet:return &high::scene;
+        case Location::Bridge:return &bridge::scene;
+        case Location::Gym:return &gym::scene;
+        case Location::Store:return &store::scene;
+        case Location::Treasure:return &treasure::scene;
+        case Location::Master:return &master::scene;
+        case Location::Tent:return &circus::scene;
+        case Location::Kitchen:return &galley::scene;
+        case Location::Bar:return &bar::scene;
+        case Location::Street:return &street::scene;
+        case Location::Lookout:return &scene;
+        case Location::Dock:return &dock::scene;
+        case Location::Island:return &island::scene;
+        case Location::Shore:return &shore::scene;
+        case Location::Clearing:return &clearing::scene;
+        default:return nullptr;
+    }
+}
+
+namespace island {
+enum Landmark { Island=864,Coast=865,Fork=866,Circus=867,Lookout=868,Bridge=869,
+                Lights=870,House=871,Town=872,HiddenTrail=994 };
+inline const Hotspot* landmark(Point p){
+    auto obj=scene.find(p);
+    if(obj&&obj->id==HiddenTrail)return nullptr;
+    return obj;
+}
+inline void render(Screen& screen,const Actor& hero,Point cursor,bool circusDiscovered,int nameTicks){
+    hero.render(screen,0,255,false,false,&traveller);
+    if(auto obj=landmark(cursor)){
+        std::u32string title=obj->id==Circus&&circusDiscovered?U"circo":obj->name;
+        screen.speech(title,std::clamp(cursor.x,40,280),cursor.y-4,15);
+    }else if(nameTicks>0)screen.speech(U"Guybrush",hero.pos.x,hero.pos.y-5,15);
+}
+}
+
+namespace clearing {
+class Flags {
+    struct Pennant {
+        int phase=0,wait=1;
+        unsigned seed;
+        void step(){
+            if(--wait>0)return;
+            phase=(phase+1)%4;
+            seed=seed*1664525u+1013904223u;
+            wait=2+int(seed%3)*2;
+        }
+        int frame()const{return phase==3?1:phase;}
+    };
+    Pennant high{0,2,7},low{0,3,111};
+public:
+    void step(){high.step();low.step();}
+    void draw(Screen& screen)const{
+        constexpr Bitmap top[]={flag624,flag625,flag626};
+        constexpr Bitmap side[]={flag627,flag628,flag629};
+        screen.tile(top[high.frame()],{72,0},0);
+        screen.tile(side[low.frame()],{136,16},0);
+    }
+};
+}
+
+namespace shore {
+// Al subir al poste el jugador sale temporalmente de las cajas de navegación.
+struct Pole {
+    enum class Phase { Ground, Up, Perched, Down, Attach, Slide };
+    Phase phase=Phase::Ground;
+    int tick=0;
+    bool far=false, automatic=false, returned=false, doorOpen=false;
+    Point perch()const{return far?Point{153,51}:Point{248,73};}
+    bool moving()const{return phase!=Phase::Ground&&phase!=Phase::Perched;}
+    void start(Actor& hero,bool up,bool cross=false){
+        automatic=cross;tick=0;
+        phase=up?Phase::Up:Phase::Down;
+        hero.path.clear();
+        hero.facing=Back;
+        hero.pose=up?6:7;
+        hero.tick=0;
+        hero.pos=far?Point{154,up?66:55}:Point{264,up?128:89};
+    }
+    void attach(Actor& hero){
+        phase=Phase::Attach;tick=hero.tick=0;hero.pose=8;
+        hero.facing=far?Front:Back;
+    }
+    int scale()const{
+        if(phase!=Phase::Slide)return far?40:255;
+        return std::clamp(50+(54-pathPoint().y)*205/33,40,255);
+    }
+    Point pathPoint()const{
+        constexpr Point cable[]={{248,21},{236,31},{216,42},{184,54},{163,53},{155,48},{153,43}};
+        constexpr int time[]={0,5,11,18,23,26,29};
+        int t=std::min(tick,29);
+        if(far)t=29-t;
+        int i=1;
+        while(t>time[i])++i;
+        auto a=cable[i-1],b=cable[i];
+        return {a.x+(b.x-a.x)*(t-time[i-1])/(time[i]-time[i-1]),
+                a.y+(b.y-a.y)*(t-time[i-1])/(time[i]-time[i-1])};
+    }
+    bool step(Actor& hero){
+        ++tick;
+        if(phase==Phase::Attach){
+            hero.tick=tick;
+            if(tick==30){phase=Phase::Slide;tick=hero.tick=0;hero.pos=pathPoint();hero.pose=2;}
+            return false;
+        }
+        if(phase==Phase::Slide){
+            hero.pos=pathPoint();hero.tick=tick;
+            if(tick<34)return false;
+            far=!far;automatic=false;
+            phase=Phase::Perched;hero.pos=perch();hero.facing=Front;hero.pose=hero.tick=0;
+            if(!far&&!returned){returned=true;return true;}
+            return false;
+        }
+        hero.tick=(tick%16)*5/2;
+        int tier=tick/16;
+        bool up=phase==Phase::Up;
+        if(tier<3){
+            hero.pos.y=far?(up?66-4*tier:55+4*tier):(up?128-20*tier:89+20*tier);
+            return false;
+        }
+        phase=up?Phase::Perched:Phase::Ground;
+        hero.pos=up?perch():far?Point{154,67}:Point{264,128};
+        hero.facing=up?(far?Right:Left):Front;
+        hero.pose=hero.tick=0;
+        if(up&&automatic)attach(hero);
+        return false;
+    }
+};
+inline const Hotspot* hit(Point p,bool far=false){
+    for(auto& obj:scene.objects){
+        if(!obj.contains(p))continue;
+        switch(obj.id){
+            case 602:case 603:return &obj;
+            case 596:case 598:case 606:if(far)return &obj;break;
+            case 597:case 599:case 600:case 604:case 605:if(!far)return &obj;break;
+        }
+    }
+    return nullptr;
+}
+}
+}

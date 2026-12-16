@@ -1,0 +1,319 @@
+#pragma once
+#include "game/cinematics/luces_cueva.hpp"
+
+namespace lookout::departure {
+struct Catacombs {
+    using L=Location;
+    int left=0,right=0,entry=0,target=0,progress=0,side=0,pan=0;
+    bool equipped=false;
+    // Bit 545 se comparte entre el primer uso (SC107) y la entrada (LS212).
+    bool explained=false,emptySearchSeen=false,watchHall=false;
+    int hintDelay=0,stowDelay=0,searchTicks=0;
+    bool searchSound()const{
+        // SC107 01C1 y el bucle de cinco repeticiones en 01DC.
+        return searchTicks==85||(searchTicks>=93&&searchTicks<=101&&searchTicks%2==1);
+    }
+    bool handlingGuide()const{return stowDelay||searchTicks;}
+    void putAway(){
+        equipped=false;watchHall=false;hintDelay=stowDelay=searchTicks=0;
+    }
+    void explain(Point pos,Dialogue& text){
+        int facing=direction(pos);
+        if(facing>3)return;
+        VillageVisit::say(text,"mazeDirections",0,facing);
+        explained=true;hintDelay=0;
+    }
+    static bool restricted(Point pos){
+        int area=nearest(cliff::scene.map,pos).area;
+        return area==8||area==9||area==12;
+    }
+    void useGuide(L room,Point pos,Dialogue& text){
+        if(room==L::Cliff&&restricted(pos))return;
+        if(equipped){putAway();return;}
+        equipped=true;
+        if(room==L::Maze){
+            if(!explained)explain(pos,text);
+        }else if(room!=L::HellHall&&room!=L::Cliff)searchTicks=1;
+    }
+    // El motor avanza a 30 Hz. Las esperas originales se expresan a 60 Hz.
+    bool guideStep(L room,Actor& hero,Dialogue& text){
+        if(searchTicks){
+            if(!text.empty())return true;
+            if(++searchTicks==61){
+                if(emptySearchSeen)searchTicks=85;
+                else{
+                    emptySearchSeen=true;
+                    VillageVisit::say(text,"navigatorSearch");
+                }
+            }else if(searchTicks==135)VillageVisit::say(text,"navigatorNothing");
+            else if(searchTicks>135)putAway();
+            return true;
+        }
+        if(room==L::Maze&&hintDelay){
+            if(hintDelay>1)--hintDelay;
+            else if(!equipped||explained)hintDelay=0;
+            else if(text.empty()&&!pan)explain(hero.pos,text);
+        }
+        if(watchHall&&room==L::HellHall&&hero.pos.x<900){
+            watchHall=false;
+            stowDelay=30;
+        }
+        if(!stowDelay)return false;
+        if(!hero.path.empty()){hero.step(8,2);return true;}
+        if(!--stowDelay&&!(room==L::Cliff&&restricted(hero.pos)))putAway();
+        return true;
+    }
+
+    unsigned seed=7193;
+    WalkMap map;
+    std::vector<Hotspot> doors;
+    // La identidad persiste aunque dos capas tengan el mismo nombre.
+    enum DetailId { Brain=526, HeartWest=528, HeartEast=529, EyesWest=530, EyesEast=531,
+        Face=532, Eyeball=534, HeadsWest=536, HeadsEast=537, EyesPile=539, Hands=541,
+        NoseWest=543, NoseEast=544, MushroomWest=545, MushroomEast=546 };
+    static bool sharedReaction(int id){
+        switch(id){
+        case Brain:case HeartWest:case HeartEast:case EyesWest:case EyesEast:case Face:
+        case Eyeball:case HeadsWest:case HeadsEast:case EyesPile:case Hands:case NoseWest:case NoseEast:
+            return true;
+        default:return false;
+        }
+    }
+    static bool mushroom(int id){return id==MushroomWest||id==MushroomEast;}
+    struct Detail { Hotspot object; bool walkToCursor; };
+    std::vector<Detail> details;
+    int lastDetail=0,reactions=0;
+    const Detail* detail(int id)const{
+        for(auto& d:details)if(d.object.id==id)return &d;
+        return nullptr;
+    }
+    void inspect(const Detail& d,Verb order,Point from,Dialogue& text){
+        int id=d.object.id;
+        if(!d.walkToCursor&&distance2(from,d.object.approach)>16*16){
+            VillageVisit::say(text,"mazeTooFar");return;
+        }
+        if(order==Verb::Walk)return;
+        if(order!=Verb::Look){
+            VillageVisit::say(text,mushroom(id)?"mazeLeaveMushroom":"mazeLeaveDetail");return;
+        }
+        if(mushroom(id)){
+            VillageVisit::say(text,id==MushroomWest?"mazeMushroomWest":"mazeMushroomEast");return;
+        }
+        // LS 210 responde igual después del cambio número 26.
+        if(lastDetail!=id){
+            lastDetail=id;
+            reactions=std::min(26,reactions+1);
+        }
+        VillageVisit::say(text,"mazeReactions",0,reactions-1);
+    }
+
+    static bool here(L l){return l==L::Maze||l==L::Cliff;}
+    static bool mobile(int id){return id>=507&&id<=510;}
+    static bool crossing(int id){return id==905||id==906;}
+    static auto& piece(int id){return maze::pieces.at(id-1);}
+    int pick(int count){seed=seed*1664525u+1013904223u;return (seed>>8)%count;}
+    int roll(int group,bool east,int previous=0){
+        std::vector<int> choices;
+        for(int i=east?11:1;i<=(east?18:10);++i)
+            if(i!=previous&&piece(i).group==group)choices.push_back(i);
+        return choices.at(pick(int(choices.size())));
+    }
+    // Sólo las cajas habilitadas y en contacto se comunican. Recalcular
+    // el primer salto evita pasar por una rampa de la variante anterior.
+    void connect(){
+        int n=int(map.areas.size());
+        std::vector<std::vector<int>> edges(n);
+        auto touches=[&](int a,int b){
+            for(Point p:map.areas[a].corners)if(nearest(map,p,b).distance<=1)return true;
+            return false;
+        };
+        for(int i=0;i<n;++i)if(!map.areas[i].blocked())
+            for(int j=0;j<i;++j)if(!map.areas[j].blocked()&&(touches(i,j)||touches(j,i))){
+                edges[i].push_back(j);edges[j].push_back(i);
+            }
+        map.routes.assign(n,{});
+        for(int i=0;i<n;++i){
+            std::vector<int> via(n,-1),queue{i};
+            via[i]=i;
+            for(size_t k=0;k<queue.size();++k){
+                int a=queue[k];
+                for(int b:edges[a])if(via[b]<0){
+                    via[b]=a==i?b:via[a];
+                    queue.push_back(b);
+                    map.routes[i].push_back({b,b,via[b]});
+                }
+            }
+        }
+    }
+    static Hotspot original(int id){
+        for(auto& o:maze::scene.objects)if(o.id==id)return o;
+        return {};
+    }
+    void rebuild(){
+        map=maze::scene.map;doors.clear();details.clear();
+        for(int i=0;i<int(map.areas.size());++i)if(i>=4||i==2)map.areas[i].flags|=128;
+        for(int id:{left,right}){
+            for(int i:piece(id).areas)map.areas.at(i).flags&=~128;
+            for(auto layer:piece(id).layers){
+                if(!mobile(layer.id)&&!sharedReaction(layer.id)&&!mushroom(layer.id))continue;
+                auto o=original(layer.id);
+                o.approach.x+=layer.origin.x;o.approach.y+=layer.origin.y;
+                o.origin=layer.origin;
+                if(mobile(layer.id))doors.push_back(o);
+                else details.push_back({o,layer.walkToCursor});
+            }
+        }
+        doors.push_back(original(538));
+        for(int id:{905,906}){
+            auto o=original(id);o.name=U"paso";doors.push_back(o);
+        }
+        connect();
+    }
+    const Hotspot* door(int id)const{
+        for(auto& o:doors)if(o.id==id)return &o;
+        return nullptr;
+    }
+    bool visible(const Hotspot& o)const{return crossing(o.id)||int(o.approach.x>=320)==side;}
+    Point destination(const Hotspot& o)const{
+        Point p=o.approach;
+        if(crossing(o.id))p.x=side?304:336;
+        return nearest(map,p).point;
+    }
+    bool reachable(Point from,const Hotspot& o)const{
+        if(!visible(o))return false;
+        Point p=destination(o);
+        if(crossing(o.id)&&(int(p.x>320)==side||p.x==320||std::abs(p.y-o.approach.y)>14))return false;
+        if(!crossing(o.id)&&distance2(p,o.approach)>64)return false;
+        if(from==p)return true;
+        auto path=route(map,from,p);
+        return !path.empty()&&path.back()==p;
+    }
+    void guide(Point from){
+        target=0;
+        std::vector<int> exits,steps;
+        for(auto& o:doors)if(o.id!=entry&&reachable(from,o))
+            (crossing(o.id)?steps:exits).push_back(o.id);
+        auto& choices=exits.empty()?steps:exits;
+        if(!choices.empty())target=choices[pick(int(choices.size()))];
+        else if(auto o=door(entry);o&&reachable(from,*o))target=entry;
+    }
+    void enter(Actor& hero,L& room){
+        int previous=left?piece(left).group:-1;
+        room=L::Maze;pan=0;lastDetail=0;
+        watchHall=false;stowDelay=0;
+        hintDelay=equipped&&!explained?16:0;
+        do{
+            int g=pick(3);
+            if(g==previous)g=(g+1+pick(2))%3;
+            previous=g;left=roll(g,false);right=roll(g,true);
+            rebuild();
+        }while(doors.size()==3);
+        auto& start=doors.at(pick(int(doors.size())-2));
+        entry=start.id;side=start.approach.x>=320;
+        hero.pos=nearest(map,entry==538?Point{585,53}:start.approach).point;
+        hero.facing=Front;hero.path.clear();guide(hero.pos);
+    }
+    void back(Actor& hero,L& room){
+        room=L::HellHall;hintDelay=stowDelay=0;watchHall=equipped;hero.path.clear();hero.facing=Left;
+        hero.pos=nearest(hall::scene.map,{940,101}).point;
+        progress=target=entry=side=pan=0;
+    }
+    void finish(Actor& hero,L& room,int id,Verb order,Dialogue& text){
+        if(room==L::Cliff){if(id==745)back(hero,room);return;}
+        if(auto d=detail(id)){inspect(*d,order,hero.pos,text);return;}
+        if(crossing(id)){
+            side=1-side;pan=20;
+            int group=piece(left).group;
+            if(side)left=roll(group,false,left);else right=roll(group,true,right);
+            rebuild();hero.pos=nearest(map,hero.pos).point;guide(hero.pos);
+        }else if(order==Verb::Look)VillageVisit::say(text,"mazeCave");
+        else if(equipped&&target==id){
+            if(++progress==6){
+                room=L::Cliff;hintDelay=0;stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
+                hero.facing=Right;target=entry=side=0;
+            }else enter(hero,room);
+        }else if(id==entry)back(hero,room);
+        else{progress=std::max(0,progress-1);enter(hero,room);}
+    }
+    const Hotspot* hit(L l,Point p)const{
+        if(l==L::Cliff){
+            for(auto& o:cliff::scene.objects)if(o.id>=745&&o.id<=748&&o.contains(p))return &o;
+        }else{
+            for(auto& o:doors)if(visible(o)&&o.contains(p))return &o;
+            for(auto& d:details)if(d.object.contains(p))return &d.object;
+        }
+        return nullptr;
+    }
+    void click(Point p,L l,Actor& hero,int& pending,Verb& order,Actions& actions,bool secondary=false){
+        if(pan)return;
+        if(l==L::Maze)p.x+=side*320;
+        auto o=hit(l,p);
+        order=actions.selected;actions.selected=Verb::Walk;pending=0;
+        if(l==L::Cliff){
+            if(!o||o->id==745||order!=Verb::Look)hero.walk(cliff::scene.map,o?o->approach:p);
+            else hero.path.clear();
+            if(o)pending=o->id;
+            return;
+        }
+        if(o)if(auto d=detail(o->id)){
+            if(secondary)order=Verb::Look;
+            pending=o->id;
+            hero.walk(map,d->walkToCursor?p:o->approach);
+            return;
+        }
+        if(o){
+            if(!reachable(hero.pos,*o))return;
+            p=destination(*o);pending=o->id;
+        }else p.x=std::clamp(p.x,side?336:0,side?639:304);
+        hero.walk(map,p);
+    }
+    int direction(Point from)const{
+        auto o=door(target);
+        if(!o)return 4;
+        auto dest=destination(*o);
+        if(!crossing(target)&&distance2(from,dest)<625)return Back;
+        auto path=route(map,from,dest);
+        for(auto next:path)if(distance2(from,next)>25){dest=next;break;}
+        int dx=dest.x-from.x,dy=dest.y-from.y;
+        return std::abs(dx)>=std::abs(dy)?(dx<0?Left:Right):(dy<0?Back:Front);
+    }
+    void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,int tick,bool gone,const CaveLighting& lights)const{
+        bool cave=l==L::Maze;
+        auto& r=cave?maze::scene:cliff::scene;
+        auto& m=cave?map:r.map;
+        s.camera=cave?(side?320-pan*16:pan*16):0;
+        s.palette=r.colors;
+        CaveLighting::Frame colorFrame(s,lights,cave);
+        s.mask=r.mask;s.background(r.background,0);
+        if(cave){
+            for(int part:{left,right})for(auto layer:piece(part).layers)
+                s.tile(maze::layers.at(layer.id).first,layer.origin,0);
+        }else if(gone){
+            for(int id:{746,747,748}){
+                auto& [pic,p]=cliff::layers.at(id);s.tile(pic,p,0);
+            }
+            Actor{sailor,{158,99},Right,{},tick,3}.render(s,0,255,false);
+        }else for(int i:{908,911,914,917}){
+            auto& [pic,origin]=cliff::layers.at(i+(tick/2)%3);s.tile(pic,origin,0);
+        }
+        const auto& area=m.areas.at(nearest(m,hero.pos).area);
+        int scale=r.actorScale(area,hero.pos.y);
+        int facing=cave?direction(hero.pos):Right;
+        int pose=!equipped?0:!hero.path.empty()?17:facing>3?12:13+facing;
+        hero.render(s,0,scale,area.depth,!text.empty(),equipped?&navigator:nullptr,pose);
+        if(pan)return;
+        if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-48,text.current().voice==Voice::Other?6:15);
+        else{
+            actions.draw(s,gone&&!cave&&actions.cursor.x>=24?nullptr:hit(l,{actions.cursor.x+s.camera,actions.cursor.y}),{4,4,4,14});
+        }
+    }
+    void hint(Screen& s)const{
+        auto o=door(target);
+        if(!pan&&equipped&&o){
+            int x=crossing(target)?(side?8:311):o->origin.x+o->size.x/2-s.camera;
+            int y=crossing(target)?o->approach.y:o->origin.y+o->size.y/2;
+            s.label(crossing(target)?(side?U"<":U">"):U"v",{x-2,y-4},14);
+        }
+    }
+};
+}

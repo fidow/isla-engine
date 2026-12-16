@@ -1,0 +1,360 @@
+{
+  "sign": [
+    "Gimnasio para Piratas Musculosos del Capitán Smirk",
+    "Precios:",
+    "Entrenamiento de espada 30 doblones",
+    "Disparo de cañón 160 doblones (+ suplemento bolas)",
+    "Lucha con garfio 130 doblones (+ suplemento garfio)"
+  ],
+  "knock": [
+    "Creo que llamaré.",
+    "Es cuestión de educación."
+  ],
+  "absent": [
+    "No contestan."
+  ],
+  "worm": [
+    "¿Qué quieres pequeño gusano deshuesado\nsin importancia?"
+  ],
+  "what": [
+    "¿Qué quieres?"
+  ],
+  "back": [
+    "Ah, si eres tú."
+  ],
+  "train": [
+    "¿Me podrías entrenar para ser mejor que el Sword Master?"
+  ],
+  "best": [
+    "¿Podrías convertirme en el mejor espadachín de Mêlée™?"
+  ],
+  "cold": [
+    "¿Podría entrar?  Hace un poco de frío aquí fuera."
+  ],
+  "where": [
+    "¿Sabes dónde vive el Sword Master?"
+  ],
+  "cigar": [
+    "Ejem^ ¿Podrías apagar ese cigarro?"
+  ],
+  "pardon": [
+    "¿Qué has dicho?"
+  ],
+  "freezing": [
+    "¡He dicho que hace frío aquí fuera!"
+  ],
+  "hmm": [
+    "Hmmm^",
+    "Tienes razón.  Podría resfriarme."
+  ],
+  "forget": [
+    "Olvídalo, muchacho.",
+    "Te cortaría la cabeza de un golpe.",
+    "A menos, claro está, que te entrenase antes^"
+  ],
+  "health": [
+    "Perjudica la salud y huele horrible."
+  ],
+  "extinguish": [
+    "Claro que me gustaría apagarlo^"
+  ],
+  "face": [
+    "^¡en tu cara!"
+  ],
+  "uh": [
+    "Uh^",
+    "^creo que voy a irme."
+  ],
+  "idea": [
+    "Buena idea."
+  ],
+  "except": [
+    "Dirás, ¿sin contar al Sword Master?"
+  ],
+  "everyone": [
+    "Contando a todo el mundo.  Quiero ser el MEJOR."
+  ],
+  "better": [
+    "¿Mejor que el Sword Master?"
+  ],
+  "you": [
+    "¿Tú?"
+  ],
+  "laugh": [
+    "¡Ja ja ja!",
+    "Nunca llegarías a ser la MITAD de bueno que Carla.",
+    "Incluso con horas de duro trabajo y sudando sangre."
+  ],
+  "carla": [
+    "Recuerdo cuando Carla y yo luchamos mano a mano en Port Royal^"
+  ],
+  "police": [
+    "^¡la policía del pueblo nos había rodeado!"
+  ],
+  "dancing": [
+    "Parecía que estábamos perdidos, pero Carla dijo--"
+  ],
+  "digress": [
+    "--pero me estoy desviando^"
+  ],
+  "guts": [
+    "Simplemente no tienes agallas."
+  ],
+  "yes": [
+    "¡Sí que tengo agallas!"
+  ],
+  "insist": [
+    "¡Sí tengo!"
+  ],
+  "right": [
+    "Creo que tienes razón."
+  ],
+  "voice": [
+    "Por tu voz, creo que deberías de dejar de fumar."
+  ],
+  "no": [
+    "¡No tienes!"
+  ],
+  "force": [
+    "Tendría que obligarte a que te comieses este puro."
+  ],
+  "spirit": [
+    "Me gusta tu espíritu. Haré todo lo que pueda.",
+    "Claro que^",
+    "^te costará."
+  ],
+  "signQuestion": [
+    "¿Has visto mi cartel?",
+    "Suelo cobrar 30 doblones para un trabajo tan DURO como este."
+  ],
+  "offer": [
+    "¿Qué me puedes ofrecer?"
+  ],
+  "more": [
+    "¿Qué MAS me puedes ofrecer?"
+  ],
+  "pay": [
+    "Tengo los 30 doblones."
+  ],
+  "free": [
+    "Creí que lo harías gratis."
+  ],
+  "wait": [
+    "Creo que esperaré.  Gracias de todas formas."
+  ],
+  "chicken": [
+    "Sólo tengo este pollo muerto."
+  ],
+  "enough": [
+    "No digas más, no digas más."
+  ],
+  "wrong": [
+    "Pues creíste mal."
+  ],
+  "coward": [
+    "Bien, sigue siendo una gota de saliva de araña."
+  ],
+  "rubber": [
+    "No será uno de esos pollos de goma\ncon una polea en el medio, ¿Verdad?",
+    "Ya tengo uno."
+  ],
+  "show": [
+    "Veamos tu espada."
+  ],
+  "inspect": [
+    "Vale, échale un vistazo."
+  ],
+  "forgot": [
+    "Se me ha olvidado comprarla."
+  ],
+  "refuse": [
+    "No te la quiero enseñar."
+  ],
+  "dead": [
+    "Tengo este pollo muerto."
+  ],
+  "good": [
+    "Sí, es una buena espada."
+  ],
+  "start": [
+    "Manos a la obra."
+  ],
+  "suggest": [
+    "Sugiero que pongas tu trasero en marcha\ny que vayas a la tienda.",
+    "a comprar una. Nunca presto espadas\na mis estudiantes."
+  ],
+  "maybe": [
+    "Sí, podría llegar a ser peligroso el\nluchar con un pollo con una gran polea\nmetálica en el medio^",
+    "^¡¡¡PERO NO ES UNA ESPADA!!!"
+  ],
+  "choice": [
+    "Tú mismo."
+  ],
+  "should": [
+    "Creo que deberías."
+  ],
+  "louse": [
+    "Muy bien piojo^",
+    "^porque no sacas esa espada y vemos de lo que eres capaz."
+  ],
+  "wow": [
+    "¡Vaya!",
+    "¡Luchas como un granjero!"
+  ],
+  "waste": [
+    "No suelo perder mi tiempo con chusma como tú.",
+    "Pero puesto que LeChuck nos ha dejado en paro, no me queda más remedio^",
+    "^Necesito el dinero."
+  ],
+  "yesCoach": [
+    "Sí^",
+    "^Ya veo que ésto requerirá unas medidas especiales."
+  ],
+  "know": [
+    "Sólo quiero que sepas^",
+    "^que no hago ésto con todo el mundo.",
+    "Es solo porque siento un vínculo especial^",
+    "^por esos doblones de estudiante/mentor^",
+    "^por eso me estoy excediendo."
+  ],
+  "introduce": [
+    "Voy a enfrentarte con^"
+  ],
+  "machine": [
+    "^LA MAQUINA."
+  ],
+  "question": [
+    "¿Máquina?",
+    "¿Me va a doler?"
+  ],
+  "horror": [
+    "¡Horror!"
+  ],
+  "attack": [
+    "Atácame.  No te asustes, no me harás daño."
+  ],
+  "hours": [
+    "Horas más tarde^"
+  ],
+  "improving": [
+    "Ya vas mejorando."
+  ],
+  "later": [
+    "Más horas más tarde^"
+  ],
+  "learned": [
+    "No está mal.  Tienes buena base."
+  ],
+  "secret": [
+    "Ahora te enseñaré el verdadero secreto de la lucha con espada."
+  ],
+  "fighting": [
+    "La lucha con espada se parece a hacer el amor.",
+    "No es siempre lo que hagas, si no lo que digas."
+  ],
+  "anyPirate": [
+    "Cualquier estúpido pirata puede maniobrar una cuchilla afilada y cortar algo^",
+    "^pero los profesionales^"
+  ],
+  "cut": [
+    "^saben cuando cortar a sus oponentes con un insulto^",
+    "^uno que les pille desprevenidos."
+  ],
+  "timing": [
+    "Verás, muchacho, tu mente ha de ser dos veces más rapida que tu espada."
+  ],
+  "practiceNow": [
+    "Probemos unos cuantos insultos, ¿Te parece?"
+  ],
+  "well": [
+    "Bien^",
+    "^imagínate ésto:",
+    "Estamos luchando a muerte^",
+    "^tal y como hicimos Carla ^y yo en Port Royal.",
+    "Hay un inciso en la pelea y te digo^"
+  ],
+  "farmer": [
+    "'Luchas como un granjero.'",
+    "¿Y tú me dirías?"
+  ],
+  "really": [
+    "¿Ah sí?"
+  ],
+  "mother": [
+    "Tu madre."
+  ],
+  "glue": [
+    "Yo soy cola, tú pegamento^"
+  ],
+  "thinking": [
+    "Estarás pensando en otra persona, yo no soy un granjero."
+  ],
+  "work": [
+    "Ya veo que aún nos queda mucho trabajo."
+  ],
+  "cow": [
+    "Tenías que haber respondido con algo como^",
+    "^'Qué apropiado. Tu peleas como una vaca.'"
+  ],
+  "see": [
+    "Lo ves^",
+    "Es esa mente tan afilada la que gana peleas."
+  ],
+  "another": [
+    "Probemos otro."
+  ],
+  "imagine": [
+    "Imagínate ésto:",
+    "Estás contra la pared^",
+    "^mi espada te acaba de cruzar la cara dos veces.",
+    "y te digo^"
+  ],
+  "skewer": [
+    "^'¡Llevarás mi espada como si fueras un pincho moruno!'"
+  ],
+  "answer": [
+    "¿Y tú dirías?"
+  ],
+  "reallyAgain": [
+    "¿Ah sí?"
+  ],
+  "motherAgain": [
+    "Tu madre."
+  ],
+  "glueAgain": [
+    "Yo soy cola, tu pegamento^"
+  ],
+  "cowAgain": [
+    "Qué apropiado. Tu peleas como una vaca."
+  ],
+  "trouble": [
+    "Veo que tenemos serios problemas."
+  ],
+  "incorrect": [
+    "¡No! ¡No! ¡No!",
+    "Esa era la respuesta del último insulto.",
+    "¡Ni siquiera tiene sentido en esta frase!"
+  ],
+  "sigh": [
+    "<vaya>"
+  ],
+  "valid": [
+    "Una respuesta válida para^",
+    "^'¡Llevarás mi espada como si fueras un pincho moruno!'^",
+    "^hubiese sido algo como^"
+  ],
+  "duster": [
+    "^'Primero deberías dejar de usarla como un plumero.'"
+  ],
+  "understand": [
+    "Lo ves^",
+    "^¡Directo!"
+  ],
+  "practice": [
+    "Ahora sugiero que salgas allí fuera y que aprendas unos insultos."
+  ],
+  "feeling": [
+    "Tengo el presentimiento de que me han timado.",
+    "Seguramente estés sintiendo algo parecido."
+  ]
+}

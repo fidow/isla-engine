@@ -1,0 +1,80 @@
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace isla {
+using Byte = unsigned char;
+using Color = std::uint32_t;
+struct Point {
+    int x=0, y=0;
+    bool operator==(const Point&) const = default;
+};
+struct Area {
+    std::array<Point,4> corners;
+    int depth, scale, flags=0;
+    bool blocked()const{return (flags&128)!=0;}
+};
+struct Range { int first,last,next; };
+struct WalkMap {
+    std::vector<Area> areas;
+    std::vector<std::vector<Range>> routes;
+};
+struct Bitmap {
+    int width,height;
+    const Byte* pixels;
+    const Byte* colors=nullptr;
+    const Bitmap* nextPlane=nullptr;
+    // Profundidad cero deja al actor delante de toda la escena.
+    const Byte* plane(int depth)const{
+        if(depth<=0)return nullptr;
+        const Bitmap* current=this;
+        while(--depth&&current->nextPlane)current=current->nextPlane;
+        return current->pixels;
+    }
+};
+struct Cell { int u,v,w,h,x,y; };
+struct Track {
+    int layer;
+    bool loop;
+    std::vector<int> frames;
+};
+struct Costume {
+    Bitmap atlas;
+    std::vector<Cell> cells;
+    std::map<int,std::vector<Track>> actions;
+};
+struct Font {
+    Bitmap atlas;
+    std::map<char32_t,Cell> glyphs;
+};
+struct Hotspot {
+    int id;
+    std::u32string name;
+    Point origin, size, approach;
+    int facing;
+    bool contains(Point p)const{
+        return p.x>=origin.x && p.y>=origin.y && p.x<origin.x+size.x && p.y<origin.y+size.y;
+    }
+};
+struct Room {
+    Bitmap background,mask;
+    const Color* colors;
+    const WalkMap& map;
+    std::vector<std::array<int,4>> scaling;
+    std::vector<Hotspot> objects;
+    const Hotspot* find(Point p)const{
+        for(auto& obj:objects)if(obj.contains(p)&&!obj.name.empty())return &obj;
+        return nullptr;
+    }
+    int actorScale(const Area& area,int y)const{
+        if(!(area.scale&32768))return area.scale;
+        const auto& [a,low,b,high]=scaling.at(area.scale&32767);
+        return low==high?a:std::clamp(a+(y-low)*(b-a)/(high-low),1,255);
+    }
+};
+}

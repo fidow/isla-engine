@@ -1,0 +1,377 @@
+#pragma once
+#include "game/cinematics/favor.hpp"
+#include <bitset>
+
+namespace lookout::departure {
+struct VillageVisit {
+    using L=Location;
+    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, ReturnTool, Escape, HermanTalk, Exchange, Departure, Welcome, Favor };
+    VillageFavor favor;
+    bool hostsPresent()const{return accepted&&!guide&&(key||favor.knows(VillageFavor::Promise));}
+    void welcome(Actor& hero,bool lost){
+        if(!accepted||guide||favor.knows(VillageFavor::Promise))return;
+        favor.shipLost=lost;begin(Welcome);
+        hero.walk(village::scene.map,{437,136});
+    }
+    bool key=false,guide=false;
+    int farewell=0;
+    std::bitset<5> inspected;
+    static constexpr int distant=963;
+    static int hutIndex(int id){
+        if(id==957)return 0;
+        return id>=959&&id<=962?id-958:-1;
+    }
+    void inspectHut(int id,Verb order,Actor& hero,Dialogue& text){
+        if(order!=Verb::Look&&order!=Verb::Walk)return;
+        for(auto& o:village::scene.objects)if(o.id==id)hero.facing=Direction(o.facing);
+        if(id==distant){
+            say(text,"hutDistant");
+            if(inspected.any())say(text,"hutProbably");
+            return;
+        }
+        int index=hutIndex(id);
+        if(inspected.test(index))say(text,order==Verb::Walk?"hutKnown":"hutAgain");
+        else{
+            inspected.set(index);
+            say(text,"hutEmpty"+std::to_string(inspected.count()));
+        }
+    }
+    bool reinforced()const{return encounters>=4&&!accepted;}
+    static int doorFrame(int tick){return 964+(tick/30)%2;}
+    bool herman()const{return accepted&&picker&&!key;}
+    bool choosing()const{return phase==Choose||phase==HermanTalk||(phase==Favor&&favor.topic!=VillageFavor::Finished);}
+    auto options()const{if(phase==Favor)return favor.options();return lines.at(phase==HermanTalk?"villageHermanChoices":"villageChoices");}
+    void exchange(Dialogue& text){
+        begin(Exchange);
+        for(int i=0;i<5;++i)say(text,"villageExchange",i<3?7:0,i);
+    }
+    Phase phase=Free;
+    int encounters=0,replies=0,clock=0;
+    bool idol=false,accepted=false,warned=false;
+    bool picked=false,west=false,skull=false,hole=false,picker=false,escaped=false;
+    bool busy()const{return phase!=Free;}
+    bool items()const{return skull||picker||idol||key||guide;}
+    static bool here(L l){return l==L::Village||l==L::Hut;}
+    static void say(Dialogue& text,const std::string& key,int who=0,int index=-1){
+        const auto& pages=lines.at(key);
+        for(int i=0;i<int(pages.size());++i)if(index<0||index==i)
+            text.say(who?Voice::Other:Voice::Player,pages[i],who);
+    }
+    void begin(Phase next){phase=next;clock=0;}
+    void intro(Dialogue& text){
+        begin(Intro);
+        encounters=std::min(encounters+1,6);
+        static const char* speakers[]={"","540554455","5455","554","54","5","5"};
+        auto key="villageIntro"+std::to_string(encounters);
+        std::string_view actors=speakers[encounters];
+        for(int i=0;i<int(lines.at(key).size());++i)
+            say(text,key,i<int(actors.size())?actors[i]-'0':5,i);
+    }
+    void choose(int i,Dialogue& text){
+        if(phase==Favor){favor.choose(i,text);return;}
+        if(phase==HermanTalk){
+            if(i<0||i>1)return;
+            say(text,"villageHermanChoices",0,i);
+            if(i==0)exchange(text);else begin(Free);
+            return;
+        }
+        if(phase!=Choose||i<0||i>3)return;
+        say(text,"villageChoices",0,i);
+        bool repeated=replies&(1<<i);
+        bool asked=replies!=0;
+        replies|=1<<i;
+        auto reply=[&](const char* id){say(text,std::string("villageReply")+id,5);};
+        if(i==2){reply("0772");begin(Arrest);return;}
+        if(i==0){
+            reply(repeated?"06F3":"0658");
+            if(!asked)reply("06B2");
+        }
+        if(i==1)reply(repeated?"0740":"0726");
+        if(i==3){
+            if(repeated)reply("07A0");
+            else{reply("0814");reply("0824");reply("086A");}
+            if(!asked)reply("08B7");
+        }
+        reply(asked?"09AB":"08FE");
+        reply("0A09");
+        begin(Reply);
+    }
+    bool offering()const{return phase==WaitGift;}
+    void offer(int page,int row,Dialogue& text){
+        if(!offering()||!text.empty())return;
+        if(page==3&&row==2&&idol){
+            idol=false;accepted=true;begin(Thanks);
+            for(int i=0;i<int(lines.at("villageThanks").size());++i)
+                say(text,"villageThanks",i>=4&&i<10?3:5,i);
+        }else if(page==3&&row==0)say(text,"villageRejectSkull",5);
+        else if(page==1&&row==4)say(text,"villageRejectMoney",5);
+        else if(page==0&&row==0)say(text,"villageRejectFruit",5);
+        else if(page==0&&row==3)say(text,"villageRejectFiber",5);
+        else say(text,"villageReject",5,clock%7);
+    }
+    void escape(Actor& hero,L& room,Dialogue& text){
+        if(escaped){leave(hero,room);return;}
+        escaped=true;room=L::Village;west=false;
+        hero.pos={299,102};hero.facing=Right;
+        hero.path={{310,102},{376,102},{439,106},{502,107},{545,112},{559,107}};
+        begin(Escape);
+    }
+    static constexpr int panStart=45, panSpeed=8, panEnd=264;
+    static constexpr int panFinished=panStart+(panEnd+panSpeed-1)/panSpeed;
+    static void escapeDialogue(Dialogue& text){
+        for(int i=0;i<int(lines.at("villageEscape").size());++i)
+            say(text,"villageEscape",i==2||i==4||i>=6?4:5,i);
+    }
+    void leave(Actor& hero,L& room){
+        begin(Free);room=L::North;hero.path.clear();west=false;
+        hero.pos=nearest(north::scene.map,{126,64}).point;
+        hero.facing=Front;
+    }
+    bool step(Actor& hero,L& l,Dialogue& text,int& pending){
+        if(!here(l))return false;
+        ++clock;
+        if(!busy()){
+            if(l==L::Village){
+                if(hero.pos.x<260)west=true;
+                if(west&&hero.pos.x>268){
+                    west=false;
+                    if(picked&&!accepted){
+                        pending=0;begin(Approach);
+                        hero.walk(village::scene.map,{405,138});
+                    }
+                }
+            }
+            return busy();
+        }
+        switch(phase){
+            case Welcome:
+                hero.step(8,2);
+                if(clock>=50&&hero.path.empty()){
+                    hero.facing=Left;begin(Favor);favor.start(text,favor.shipLost);
+                }
+                break;
+            case Favor:
+                if(text.empty()&&favor.topic==VillageFavor::Finished)begin(Free);
+                break;
+            case Approach:
+                hero.step(8,2);
+                if(hero.path.empty()){hero.facing=Right;intro(text);}
+                break;
+            case Intro:if(text.empty())begin(Choose);break;
+            case Reply:if(text.empty()){warned=false;begin(WaitGift);}break;
+            case Thanks:if(text.empty())begin(Free);break;
+            case WaitGift:
+                if(clock>=600){say(text,"villageWait",5);begin(Arrest);}
+                break;
+            case Arrest:
+                if(text.empty()){
+                    if(encounters==1)say(text,"villageArrest",5);
+                    begin(March);
+                }
+                break;
+            case March:
+                if(!text.empty())break;
+                if(hero.pos.x>200&&hero.path.empty())hero.walk(village::scene.map,village::approach303);
+                hero.step(8,2);
+                if(hero.path.empty()){
+                    l=L::Hut;hero.pos=nearest(hut::scene.map,{230,140}).point;
+                    hero.facing=Left;begin(Free);
+                }
+                break;
+            case Exchange:
+                if(text.empty()){
+                    picker=false;key=true;farewell=521;begin(Departure);
+                }
+                break;
+            case Departure:
+                farewell+=4;
+                if(farewell>=640)begin(Free);
+                break;
+            case ReturnTool:
+                if(text.empty()){picker=false;escape(hero,l,text);}
+                break;
+            case Escape:
+                if(clock==panFinished)escapeDialogue(text);
+                if(clock>30)hero.step(2,1);
+                if(hero.path.empty()){text.clear();leave(hero,l);}
+                break;
+            default:break;
+        }
+        return true;
+    }
+    const Hotspot* hit(L l,Point p)const{
+        auto& room=l==L::Village?village::scene:hut::scene;
+        static const Hotspot hosts{972,U"caníbales",{316,82},{78,60},{425,136},0};
+        if(l==L::Village&&hostsPresent()&&hosts.contains(p))return &hosts;
+        static const Hotspot guest{7,U"Herman Toothrot",{503,81},{37,62},{480,139},1};
+        if(l==L::Village&&herman()&&guest.contains(p))return &guest;
+        const Hotspot* fallback=nullptr;
+        for(auto& o:room.objects){
+            if(!o.contains(p))continue;
+            int id=o.id;
+            if(l==L::Village){
+                if(id==309&&!picked)return &o;
+                if(id==300||id==303||id==308||id==975||hutIndex(id)>=0||id==distant)fallback=&o;
+            }else{
+                if(id==317&&skull)continue;
+                if(id==316&&!skull)continue;
+                if(id==321&&(picker||key))continue;
+                if(id==294||id==317)return &o;
+                if(id>=313&&id<=321)fallback=&o;
+            }
+        }
+        return fallback;
+    }
+    Verb prefer(int id)const{
+        if(id==7||id==972)return Verb::Talk;
+        if(id==308||(accepted&&(id==303||id==314)))return Verb::Walk;
+        if(id==309||id==317)return Verb::Take;
+        if(id==316)return hole?Verb::Walk:Verb::Open;
+        return Verb::Look;
+    }
+    void interact(int id,Verb order,Actor& hero,L& l,Dialogue& text,GroveVisit& visit,bool lost=false){
+        bool take=order==Verb::Take,look=order==Verb::Look;
+        if(l==L::Village&&(hutIndex(id)>=0||id==distant))inspectHut(id,order,hero,text);
+        else if(id==972&&hostsPresent()){
+            hero.facing=Left;
+            if(order==Verb::Give&&favor.knows(VillageFavor::Promise)){
+                guide=true;
+                for(int i=0;i<15;++i)say(text,"villageGuide",i==4?0:i==2||i==12?4:5,i);
+            }else if(look)say(text,"favorLook0042");
+            else if(order==Verb::Talk||order==Verb::Give){begin(Favor);favor.start(text,lost);}
+        }else if(id==7&&herman()){
+            hero.facing=Right;
+            if(order==Verb::Give)exchange(text);
+            else if(look)say(text,"hermanMuttering");
+            else if(order==Verb::Walk||order==Verb::Talk)begin(HermanTalk);
+            else say(text,"hermanNo");
+        }else if(id==308&&order==Verb::Walk)leave(hero,l);
+        else if(id==309||id==975){
+            if(look){
+                if(id==309)say(text,"villageFruit");
+                else say(text,"villageBowl",0,picked?1:0);
+            }else if(take){
+                if(id==975)say(text,"villageBowl",0,picked?3:2);
+                if(!picked){picked=true;visit.extra=std::min(4,visit.extra+2);}
+            }
+        }else if(id==300){
+            if(look||order==Verb::Open)say(text,"villageHead",0,look?0:1);
+            else{say(text,"villageHead",0,2);say(text,"villageHead",0,3);}
+        }else if(id==303||id==314){
+            if(accepted&&(order==Verb::Walk||order==Verb::Use||order==Verb::Open)){
+                l=id==303?L::Hut:L::Village;
+                west=l==L::Village;
+                hero.path.clear();
+                hero.pos=west?nearest(village::scene.map,village::approach303).point
+                             :nearest(hut::scene.map,hut::approach314).point;
+                hero.facing=west?Front:Left;
+            }else say(text,"villageDoor",0,accepted?1:0);
+        }
+        else if(id==317){
+            if(look)say(text,"hutSkull",0,0);
+            else if(take||order==Verb::Pull)skull=true;
+            else if(order==Verb::Push)say(text,"hutSkull",0,1);
+        }else if(id==316){
+            if(look)say(text,"hutBoard",0,hole?0:1);
+            else if(order==Verb::Close||(order==Verb::Pull&&hole)){
+                if(!hole)say(text,"hutBoard",0,3);
+                hole=false;
+            }else if(hole&&(order==Verb::Walk||order==Verb::Use)){
+                if(picker){say(text,"hutTooBig");begin(ReturnTool);}
+                else escape(hero,l,text);
+            }else if(order==Verb::Open||order==Verb::Push||order==Verb::Pull||order==Verb::Use||take){
+                if(hole)say(text,"hutBoard",0,2);
+                hole=true;
+            }
+        }else if(id==321){
+            if(take)picker=true;
+            else if(look)say(text,"hutPicker",0,4);
+        }else if(id==313)say(text,"hutBones",0,look?0:2);
+        else if(id==320)say(text,"hutWindow",0,order==Verb::Open?1:order==Verb::Close?2:0);
+        else if(id==315||id==318||id==319)say(text,"hutVines");
+    }
+    void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,int tick,bool note)const{
+        auto& room=l==L::Village?village::scene:hut::scene;
+        bool escaping=phase==Escape;
+        s.camera=l==L::Hut||west?0:std::clamp(hero.pos.x-160,0,320);
+        if(phase>=Approach&&phase<=Arrest)s.camera=305;
+        if(escaping)s.camera=std::clamp((clock-panStart)*panSpeed,0,panEnd);
+        s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
+        auto tile=[&](int id){
+            auto& [pic,origin]=(l==L::Village?village::layers:hut::layers).at(id);
+            s.tile(pic,origin,0);
+        };
+        if(l==L::Village){
+            if(picked)tile(309);
+            if(accepted&&(!busy()||phase==Welcome||phase==Favor))tile(303);
+            else if(encounters&&(!busy()||escaping)){
+                tile(303+std::min(4,encounters));
+                if(reinforced())tile(doorFrame(tick));
+            }
+        }else{
+            if(accepted)tile(314);
+            if(note)tile(294);
+            if(skull)tile(317);
+            if(hole)tile(316);
+            if(picker||key)tile(321);
+        }
+        int who=text.empty()?-1:text.current().pose;
+        Point speaker=hero.pos;
+        int ink=15;
+        if(l==L::Village&&(phase==Welcome||phase==Favor||(!busy()&&(hostsPresent()||(guide&&!text.empty()&&who>=3&&who<=5))))){
+            for(int i=0;i<3;++i){
+                int offset=phase==Welcome?std::max(0,150-clock*3):0;
+                Point p{380-i*25-offset,i?136+i*2:135};
+                int idle=(!busy()&&text.empty()&&favor.knows(VillageFavor::Promise))?2-(tick/180)%3:-1;
+                int pose=i==2?5:13-i*5;
+                if(who==5-i||idle==i)pose=i==2?4:pose+1;
+                if(who==5-i){speaker=p;ink=i==0?12:7;}
+                Actor{villagers,p,Right,{},tick,pose}.render(s,0,255,false);
+            }
+        }
+        if(l==L::Village&&(herman()||phase==Departure)){
+            Point p{phase==Departure?farewell:521,140};
+            static constexpr int gestures[]={8,9,6,7,9,6};
+            int line=tick/117%6;
+            Actor guest{castaway,p,phase==Departure?Right:Left,{},tick,phase==Departure?2:gestures[line]};
+            guest.render(s,0,255,false,who==7);
+            if(who==7){speaker=p;ink=14;}
+            if(!busy()&&text.empty()&&s.camera>=192&&tick%117<94)
+                s.speech(lines.at("villageHerman")[line],521-s.camera,81,14);
+        }
+        if(l==L::Village&&busy()&&phase<HermanTalk){
+            for(int i=0;i<3;++i){
+                Point normal[]={{445,138},{468,136},{496,134}};
+                Point back[]={{405,138},{445,138},{468,136}};
+                Point p=escaping?back[i]:normal[i];
+                int pose=13-i*5;
+                if(phase==March&&text.empty()){
+                    p.x-=std::max(0,405-hero.pos.x);
+                    --pose;
+                }
+                if(who==5-i){speaker=p;ink=i==0?12:i==1?7:14;++pose;}
+                Actor{villagers,p,Left,{},tick,pose}.render(s,0,255,false);
+            }
+        }
+        int scale=escaping?(hero.pos.x<502?38:75):room.actorScale(room.map.areas.at(nearest(room.map,hero.pos).area),hero.pos.y);
+        hero.render(s,0,scale,false,who==0);
+        if(choosing()&&text.empty()){
+            for(auto& c:layoutChoices(s,options())){
+                int y=c.y;
+                s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
+                for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}
+            }
+        }else if(!text.empty())s.speech(text.current().text,speaker.x-s.camera,speaker.y-54,ink);
+        else if(offering()){
+            s.label(U"Dar a los caníbales",{5,154},14);
+            s.label(U"Elige un objeto",{5,165},11);
+            s.label(U"Esc: esperar",{5,176},11);
+        }else if(!busy()){
+            auto o=hit(l,{actions.cursor.x+s.camera,actions.cursor.y});
+            if(o&&o->id==294&&note)o=nullptr;
+            if(o&&o->id==316&&hole){auto copy=*o;copy.name=U"agujero";actions.draw(s,&copy);}
+            else actions.draw(s,o);
+        }
+    }
+};
+}

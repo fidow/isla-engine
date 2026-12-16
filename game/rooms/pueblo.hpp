@@ -1,0 +1,127 @@
+#pragma once
+#include "game/rooms/isla.hpp"
+namespace lookout {
+struct Town {
+    Actor pirates{bar::leaders,{440,132},Front};
+    Actor citizen{street::seller,{323,117},Front};
+    Actor gang{street::men,{50,123},Front};
+    Actor rodent{street::rat,{72,135},Left};
+    bool shipSeen=false,shopOpen=false,checkedClock=false;
+    int clockVisits=0;
+    unsigned seed=7919;
+    int random(int n){
+        seed=unsigned((uint64_t(seed)*48271)%2147483647);
+        return int(seed%unsigned(n));
+    }
+    std::array<int,4> exits{};
+    // LS_0206 asigna destinos 3, 2 y 1. El hueco restante conserva el cero.
+    void shuffle(){
+        if(exits[1]||exits[2]||exits[3])return;
+        for(int dest=3;dest>0;--dest){
+            int index;
+            do index=random(4);while(index==dest||exits[index]);
+            exits[index]=dest;
+        }
+    }
+    int passage=0,source=0,target=0,archStep=0;
+    bool busy()const{return passage||archStep;}
+    void through(int id){
+        shuffle();
+        source=id;
+        target=453+exits[id-453];
+        passage=1;
+    }
+    static Point approach(int id){
+        for(auto& obj:street::scene.objects)if(obj.id==id)return obj.approach;
+        return {};
+    }
+    void enter(){archStep=1;checkedClock=false;}
+    void leave(){archStep=-1;}
+    bool transition(Actor& hero,Screen& screen){
+        if(archStep){
+            int i=archStep>0?archStep-1:24+archStep;
+            hero.pos={460-i,108};
+            hero.facing=archStep>0?Left:Right;
+            ++hero.tick;
+            if(archStep==-24){archStep=0;return true;}
+            if(archStep==24){
+                archStep=0;
+                hero.walk(street::walkmap,{413,131});
+            }else archStep+=archStep>0?1:-1;
+        }else if(passage){
+            auto dest=approach(target);
+            int camera=std::clamp(dest.x-160,0,street::background.width-320);
+            if(passage>=4)screen.camera+=std::clamp(camera-screen.camera,-8,8);
+            if(passage>=19&&screen.camera!=camera)return false;
+            if(passage==20){
+                hero.pos=nearest(street::walkmap,dest).point;
+                hero.facing=Front;
+            }
+            if(++passage>22)passage=0;
+        }
+        return false;
+    }
+    static void tile(Screen& screen,const Room& room,const std::map<int,Bitmap>& tiles,int id){
+        for(auto& obj:room.objects)if(obj.id==id){
+            screen.tile(tiles.at(id),obj.origin,0);
+            return;
+        }
+    }
+    int fire=325,guest=0,frame=0,wait=1,lightsWait=300;
+    std::array<bool,10> lights{};
+    void tick(Location location){
+        if(location==Location::Bar){
+            pirates.step();
+            if(pirates.tick%3==0)fire=325+random(3);
+            if(--wait<=0){guest=random(9);frame=12;wait=12+random(10);}
+            if(frame>0)--frame;
+        }else if(location==Location::Street){
+            citizen.step();gang.step();rodent.step();
+            if(--lightsWait<=0){
+                int n=random(10);
+                lights[n]=!lights[n];
+                lightsWait=300+random(151);
+            }
+        }
+    }
+    void barView(Screen& screen,bool doorOpen,bool kitchen,bool deserted=false)const{
+        auto draw=[&](int id){tile(screen,bar::scene,bar::tiles,id);};
+        if(doorOpen)draw(322);
+        if(kitchen)draw(323);
+        draw(fire);
+        if(deserted)return;
+        constexpr int sequence[]={0,1,2,2,1,0};
+        for(int i=0;i<9;++i)draw(341+3*i+(guest==i?sequence[frame/2]:0));
+        draw(335+(pirates.tick/3)%6);
+        draw(370+(pirates.tick/3)%3);
+        draw(pirates.tick%90<30?369:368);
+        pirates.render(screen,0,255,false);
+    }
+    void streetView(Screen& screen)const{
+        auto draw=[&](int id){tile(screen,street::scene,street::tiles,id);};
+        if(shopOpen)draw(452);
+        if(passage>0&&passage<=3)draw(source);
+        if(passage>=19)draw(target);
+        for(int i=0;i<10;++i)if(lights[i])draw(462+i);
+        citizen.render(screen,0,255,false);
+        gang.render(screen,0,255,false);
+        rodent.render(screen,0,255,false);
+    }
+    const Hotspot* hit(Location loc,Point point,bool deserted=false)const{
+        if(loc==Location::Street)for(auto& obj:street::scene.objects)
+            if(obj.id==461&&obj.contains(point))return &obj;
+        for(auto& obj:findRoom(int(loc))->objects){
+            if(deserted&&loc==Location::Bar){
+                if(obj.id>=335&&obj.id<=372)continue;
+                if(obj.id==332&&obj.contains(point)){
+                    static const Hotspot chef=[](Hotspot h){h.name=U"cocinero";return h;}(obj);
+                    return &chef;
+                }
+            }
+            if(obj.id==116||obj.id==449||obj.id==472||(obj.id>=373&&obj.id<=377))continue;
+            if(!obj.name.empty()&&obj.contains(point))return &obj;
+        }
+        return nullptr;
+    }
+};
+}

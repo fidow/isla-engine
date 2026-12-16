@@ -1,0 +1,146 @@
+{
+  "hypnotize": [
+    "Hipnotizar",
+    "rinoceronte peleón"
+  ],
+  "button": [
+    "Empujar",
+    "botón rojo"
+  ],
+  "yak": [
+    "Mirar",
+    "enorme yak"
+  ],
+  "push": [
+    "Empujar",
+    "tremendo y peligroso yak"
+  ],
+  "pull": [
+    "Tirar",
+    "tremendo y peligroso yak"
+  ],
+  "takeTool": [
+    "Coger",
+    "quita grapas"
+  ],
+  "useTool": [
+    "Usar",
+    "quita grapas",
+    "en tremendo y peligroso yak"
+  ],
+  "lips": [
+    "Coger",
+    "labios de cera"
+  ],
+  "repellent": [
+    "Coger",
+    "repelente de ardillas"
+  ],
+  "first": [
+    "Usar",
+    "repelente de ardillas",
+    "con ardilla"
+  ],
+  "second": [
+    "Usar",
+    "repelente de ardillas",
+    "con otra ardilla"
+  ],
+  "group": [
+    "Usar",
+    "repelente de ardillas",
+    "con horda de ardillas"
+  ],
+  "man": [
+    "Usar",
+    "repelente de ardillas",
+    "con hombrecillo raro"
+  ],
+  "idol": [
+    "Mirar",
+    "fabuloso ídolo"
+  ],
+  "lock": [
+    "Abrir",
+    "cerrojo"
+  ],
+  "chair": [
+    "Coger",
+    "silla pesada"
+  ],
+  "sheriff": [
+    "Usar",
+    "silla pesada",
+    "con sheriff"
+  ],
+  "walkBooks": [
+    "Ir a",
+    "libros"
+  ],
+  "takeBook": [
+    "Coger",
+    "Manual de Estilo"
+  ],
+  "items": [
+    "quita grapas",
+    "Manual de Estilo",
+    "labios de cera",
+    "repelente de ardillas"
+  ],
+  "exit": [
+    "¡Eso le entretendrá un buen rato!",
+    "¡Si tuviese una lima, podría sacar el ídolo!"
+  ],
+  "fester": [
+    "¡Esto parece una tarea para Fester Shinetop!"
+  ],
+  "returnVase": [
+    "Prefiero dejar ésto aquí."
+  ],
+  "need": [
+    "Necesitaré ésto."
+  ],
+  "mad": [
+    "¡Debo estar como una cabra!"
+  ],
+  "file": [
+    "Aún no tengo la lima."
+  ],
+  "toolLook": [
+    "No hay grapas para quitar."
+  ],
+  "manualLook": [
+    "Creo que es algún tipo de texto religioso."
+  ],
+  "lipsLook": [
+    "Son del tamaño de un yak y están cubiertos de babas. NO pienso ponérmelos en la boca."
+  ],
+  "sprayLook": [
+    "Dice: no se te acercará ni una sola ardilla con este insecticida."
+  ],
+  "red": [
+    "¡No!",
+    "¡No el botón rojo!"
+  ],
+  "description": [
+    "Es un yak. Grande, feo, peludo y con labios de cera."
+  ],
+  "stuck": [
+    "No puedo moverlo."
+  ],
+  "moo": [
+    "¡Muuu!"
+  ],
+  "nuts": [
+    "^¡Castañas!"
+  ],
+  "beautiful": [
+    "¡Es precioso!"
+  ],
+  "closed": [
+    "No puedo abrirlo."
+  ],
+  "oops": [
+    "¡Uh, oh!"
+  ]
+}

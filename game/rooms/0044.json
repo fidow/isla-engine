@@ -1,0 +1,79 @@
+{
+  "name": "masters-h",
+  "width": 320,
+  "height": 144,
+  "areas": [
+    {
+      "corners": [
+        [
+          1,
+          89
+        ],
+        [
+          318,
+          89
+        ],
+        [
+          318,
+          142
+        ],
+        [
+          1,
+          142
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [],
+  "objects": [
+    {
+      "id": 721,
+      "name": "Camiseta 100% Algodón",
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": [
+        8,
+        9
+      ]
+    }
+  ],
+  "transitions": [],
+  "masks": [],
+  "scaling": [
+    [
+      88,
+      109,
+      61,
+      67
+    ],
+    [
+      126,
+      139,
+      88,
+      109
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ]
+  ]
+}

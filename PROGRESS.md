@@ -1,0 +1,555 @@
+# Estado del motor independiente
+
+## 0.61.0 · Profundidad y comprobación gráfica
+
+Se compilan los dos planos en las seis salas con doble máscara. Se verificaron 81 fondos, 606 imágenes de objetos, 83 paletas y 63 máscaras de sala contra los bloques extraídos. Se recuperaron 593 máscaras completas de objetos. Quedan 80 píxeles indeterminados en cinco máscaras adicionales. [Informe](research/planos-vga.md).
+
+Siguen registrados 856 bloques parciales. De los 793 sin revisar, 466 son registros de objeto sin instrucciones locales, 31 contienen solo una terminación y 296 tienen otras instrucciones. Estas cifras no miden el porcentaje de aventura jugable.
+
+## 0.60.0 · Cabeza del navegante
+
+El primer plano de Mirar conserva la conversación para Hablar. La primera indicación se comparte entre la entrada al laberinto y el uso de la cabeza dentro. Se guardan también la primera búsqueda sin resultado y la espera del pasillo. El efecto 22 se ha enlazado a la búsqueda. [Alcance y limitaciones](research/collar.md#inspección-y-orientación-0600). Hay 856 bloques parciales y 793 sin revisar de un total de 1.649.
+
+## 0.59.0 · Objetos del laberinto
+
+Se incorporan quince objetos examinables en veintiuna posiciones y una secuencia de reacciones que se conserva al guardar. El editor identifica las capas interactivas y su destino. [Registro técnico](research/laberinto.md#detalles-examinables-0590). El índice suma 850 bloques parciales y 799 sin revisar de 1.649.
+
+## 0.58.0 · Colores de las cuevas
+
+Se han vinculado siete bloques más al código propio. Hay 834 bloques parcialmente reconstruidos y 815 sin revisar de un total de 1.649. Se verifican el umbral de cámara del pasillo, los ciclos, la restauración de la paleta y las dos salidas de la cueva 732. [Alcance de las pruebas](research/laberinto.md#colores-y-regreso).
+
+## 0.57.0 · Laberinto editable
+
+El editor compone 30 variantes con 18 piezas y permite mover 146 capas. Se comprobaron los 1.830 registros de navegación contra el motor C++ y el desplazamiento del destino de una puerta en una copia compilada. La cobertura de la lógica se mantiene en 827 bloques parciales y 822 pendientes.
+
+## 0.56.0 · Caminos editables
+
+[Salas](http://127.0.0.1:8139/salas) permite desplazar vértices de las 300 zonas de movimiento de 32 mapas base. Se conservan las conexiones, el tamaño de las tablas y los estados de bloqueo. La vista previa se contrastó con 1.920 rutas del motor. El cambio del mirador se verificó en una copia temporal. La cobertura de scripts se mantiene en 827 bloques parciales y 822 pendientes.
+
+## 0.55.0 · Chozas del poblado
+
+Seis zonas nuevas en la sala 25. Las cinco chozas bajas recuerdan las visitas y la elevada responde según lo que ya ha descubierto Guybrush. La puerta reforzada alterna sus dos imágenes. Mirar a Herman cuando espera el recogeplátanos muestra su descripción. [Evidencia](research/chozas.md). El editor permite ajustar 174 zonas de 32 salas. El inventario contabiliza 827 bloques parciales y 822 pendientes.
+
+## 0.54.0 · Editor de ramas del poblado
+
+[Editar y probar el favor](http://127.0.0.1:8139/ramas). Las 28 opciones, sus condiciones, los destinos, las marcas de memoria y el orden de las intervenciones se compilan desde game/dialogues/favor.json. El editor permite crear menús adicionales enlazados a esta conversación y probarlos en ambas variantes del barco. Los guiones del resto de la aventura conservan su lógica anterior. La cobertura se mantiene en 818 bloques parciales y 831 pendientes.
+
+## 0.53.0 · Seguimiento del mono entre salas
+
+El mono sigue brevemente al jugador después de recibir fruta y lo acompaña de forma continuada después de la quinta pieza. Guarda la posición y la espera al entrar en la explanada. [Evidencia y ruta de prueba](research/fruta-playa.md). La caída inicial de fruta sigue requiriendo depuración. Se amplía SC 43, que ya se contaba entre los 818 bloques parciales. Quedan 831 sin revisar.
+
+## 0.52.0 · El favor del poblado
+
+[Análisis y límites](research/favor-aldea.md). Siete menús permiten pedir ayuda, hablar del barco o del dinero, descubrir dónde está la raíz y preguntar por la cabeza de navegante. La conversación conserva los temas agotados al guardar. El intercambio requiere dar el segundo folleto. La cobertura registra 818 de 1.649 bloques parciales y 831 pendientes. No mide la proporción de aventura jugable.
+
+## 0.51.0 · Primera visita a la iglesia
+
+[Notas y límites](research/iglesia-temprana.md). La iglesia permite entrar, caminar, guardar, cargar y salir por cualquiera de los lados antes de la boda. Ambas visitas comparten velas y música. El editor incorpora la calle principal y la iglesia, con 168 zonas en 32 salas. El informe de scripts registra 814 de 1.649 bloques parcialmente implementados y 835 sin revisar.
+
+## 0.50.0 · Callejón de Mêlée
+
+La sala 32 conecta con la 34 por los objetos 433 y 441. [Detalle del encuentro, pruebas y límites](research/callejon.md). El informe registra 811 de 1.649 bloques parcialmente implementados y 838 sin revisar. Las 26 transiciones directas reconocidas por el analizador tienen al menos una implementación parcial. El análisis no cubre todas las conexiones condicionales.
+
+## 0.49.0 · Regreso con Herman
+
+[Web](dist/nativo/Isla-0.49.0-web-wasm32.zip) y [análisis](research/vuelta-melee.md). El regreso alternativo incluye el diálogo con o sin Bob, la llegada al muelle y la tripulación en la choza. La pérdida del barco se selecciona en depuración. Sigue pendiente conectar su causa en la aventura. Hay 805 de 1.649 bloques parcialmente implementados y 844 sin revisar.
+
+## Editor de 0.48.0 · Composición de créditos
+
+Se pueden arrastrar las líneas de cada tarjeta, cambiar su altura y color y ajustar su duración. Las pruebas tests/editor.py y tests/editor_salas.py verifican la restauración, el rechazo de valores inválidos, la edición en copias temporales y la presencia de los nuevos valores en recursos.hpp. La vista previa es estática. Se conserva el número de tarjetas y de líneas.
+
+## Editor de 0.48.0 · Regreso y créditos
+
+Hay 32 apartados de texto y 157 zonas de interacción en 29 salas. Se incorporan los objetos del astillero, la boda, el desenlace y las 16 tarjetas de créditos. El editor de salas incluye los plátanos caídos (278). Las pruebas de navegador modifican copias temporales y verifican los metadatos de las tarjetas. Sin cambios en la lógica jugable ni en el recuento de scripts.
+
+## 0.48.0 · Fruta de la playa
+
+[Web](dist/nativo/Isla-0.48.0-web-wasm32.zip) y [análisis de la recogida](research/fruta-playa.md). F8 → Isla → 3 → I → 6 → F8 activa la caída en la playa. Coger añade dos o tres piezas según la visita anterior. La caída automática durante la historia sigue pendiente. El registro incluye 803 de 1.649 bloques con implementación parcial y 846 sin revisar.
+
+## 0.47.1 · Conversaciones de la aldea
+
+El número del personaje se usaba por error como duración. Ahora cada intervención activa el personaje y el color correspondientes y dura según la longitud de la frase. La conversación de la fuga empieza al terminar el desplazamiento de cámara. La prueba nativa de depuración comprueba los nueve turnos de la primera visita y a Herman. [Evidencia y límites](research/aldea.md). La cobertura de bloques no cambia.
+
+## Hito 47 · El desenlace
+
+[Web](dist/nativo/Isla-0.47.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.47.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.47.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.47.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.47.0-verificacion.json).
+
+- [Guía](docs/motor.md#el-desenlace) y [evidencias](research/desenlace.md). Tras la boda se puede recorrer el diálogo de LeChuck, la secuencia del mapa, el astillero y el epílogo hasta los créditos.
+- F8 → Final añade seis destinos. Hay 84 puntos de prueba. Los diálogos se editan en game/dialogues/desenlace.json y los créditos en game/creditos.json.
+- 802 de 1.649 bloques con implementación parcial (48,6 %). Quedan 847 sin revisar, incluidos 466 sin instrucciones locales. La ruta continua desde el comienzo sigue incompleta. Quedan variantes del desenlace, efectos y tiempos por contrastar.
+
+## Hito 46 · La boda
+
+[Web](dist/nativo/Isla-0.46.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.46.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.46.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.46.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.46.0-verificacion.json).
+
+- [Guía](docs/motor.md#la-boda) y [evidencias](research/boda.md). Desde el muelle se puede atravesar el pueblo, interrumpir la ceremonia y hablar con LeChuck y Elaine. El tramo termina al salir Elaine.
+- F8 → Boda añade seis destinos. Hay 78 puntos de prueba. Las calles conservan el estado de la cuarta parte al guardar.
+- 782 de 1.649 bloques con implementación parcial (47,4 %). Quedan 867 sin revisar, incluidos 466 sin instrucciones locales. Faltan las réplicas posteriores, el desenlace, el viaje con Herman y validar la sincronización de las escenas.
+
+## Hito 45 · Regreso a Mêlée
+
+[Web](dist/nativo/Isla-0.45.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.45.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.45.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.45.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.45.0-verificacion.json).
+
+- [Guía](docs/motor.md#regreso-a-mêlée) y [evidencias](research/vuelta-melee.md). El diálogo con Bob enlaza con la llegada de la tripulación, una conversación que el jugador puede interrumpir y el viaje de vuelta. El rótulo de la parte cuatro usa el tema 107. Se puede pasear y guardar en el muelle.
+- F8 → Raíz → 6 permite probar el tramo. En la entrega de la raíz y la conversación del acantilado se corrigen la posición y duración de los subtítulos.
+- 766 de 1.649 bloques con implementación parcial (46,5 %). Quedan 883 sin revisar, incluidos 466 sin instrucciones locales. Faltan la alternativa con Herman, las salidas del muelle y ajustar animaciones y tiempos de la tripulación.
+
+## Hito 44 · La botella de seltz
+
+[Web](dist/nativo/Isla-0.44.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.44.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.44.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.44.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.44.0-verificacion.json).
+
+- [Guía](docs/motor.md#la-botella-de-seltz) y [evidencias](research/regreso-raiz.md). La salida de la cueva con la raíz lleva a la entrega, la conversación con el mono y el regreso al acantilado sin barco. El fantasma explica lo de la boda.
+- F8 → Raíz añade seis puntos con su inventario. Hay 72 destinos y el editor permite cambiar 156 objetos en 29 salas.
+- 762 de 1.649 bloques con implementación parcial (46,2 %). Quedan 887 sin revisar, incluidos 466 sin instrucciones locales. Quedan pendientes el viaje a Mêlée, la sincronización de las animaciones y la selección original de algunas réplicas.
+
+## Hito 43 · La llave y la raíz vudú
+
+[Web](dist/nativo/Isla-0.43.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.43.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.43.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.43.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.43.0-verificacion.json).
+
+- [Guía](docs/motor.md#la-llave-y-la-raíz-vudú) y [evidencias](research/llave-fantasma.md). El camarote jugable se distingue de la cinemática. Se pueden conseguir la llave, la manteca, las herramientas y la raíz.
+- F8 → Capitán añade seis puntos de partida con inventario. Hay 66 destinos y el editor permite cambiar 156 objetos en 29 salas.
+- 755 de 1.649 bloques con implementación parcial (45,8 %). Quedan 894 sin revisar, incluidos 466 sin instrucciones locales. Falta continuar desde la salida del barco con la raíz y verificar los efectos y tiempos originales.
+
+## Hito 42 · La pluma y la jarra
+
+[Web](dist/nativo/Isla-0.42.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.42.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.42.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.42.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.42.0-verificacion.json).
+
+- [Guía](docs/motor.md#la-pluma-y-la-jarra) y [evidencias](research/pluma.md). Las salas 73 y 75 conectan con la cubierta. La pluma permite conseguir la jarra de grog del fantasma dormido.
+- F8 → Fantasmas añade seis puntos de partida con inventario. Hay 60 destinos y el editor permite cambiar 137 objetos en 26 salas.
+- 723 de 1.649 bloques con implementación parcial (43,8 %). Quedan 926 sin revisar, incluidos 466 sin instrucciones locales. Falta conectar la llave de la escotilla, las herramientas y la raíz.
+
+## Hito 41 · El barco fantasma
+
+[Web](dist/nativo/Isla-0.41.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.41.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.41.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.41.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.41.0-verificacion.json).
+
+- [Guía de la cubierta](docs/motor.md#la-cubierta-del-barco-fantasma). F8 → Lava → 6. Embarque, primera conversación y huida, segunda visita, efecto del collar, música, regreso por la cueva y guardado. [Evidencias](research/collar.md).
+- El editor de salas permite ajustar 122 objetos en 24 salas. La vista de diálogos ya distingue el primer plano del navegante y la cubierta.
+- 700 de 1.649 bloques con implementación parcial (42,4 %). Quedan 949 sin revisar, incluidos 466 sin instrucciones locales. Faltan las conexiones con los interiores del barco y la progresión completa.
+
+## Hito 40 · El collar del navegante
+
+[Web](dist/nativo/Isla-0.40.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.40.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.40.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.40.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.40.0-verificacion.json).
+
+- F8 → Lava → 6. Conversación en primer plano, dos vías de negociación, reanudación, guardado y equipamiento. [Guía](docs/motor.md#el-collar-del-navegante) y [evidencias](research/collar.md).
+- 682 de 1.649 bloques con implementación parcial (41,4 %). Quedan 967 sin revisar, incluidos 466 sin instrucciones locales. El aspecto de Guybrush al equipar el collar y el embarque siguen pendientes.
+
+## Hito 39 · El laberinto de lava
+
+[Web](dist/nativo/Isla-0.39.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.39.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.39.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.39.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.39.0-verificacion.json).
+
+- El segundo folleto de Stan se puede entregar en el poblado para conseguir la cabeza del navegante. El pasillo lleva a las cuevas. Tras seis aciertos se llega al acantilado del barco fantasma.
+- **F8 → Lava** añade seis destinos. El editor permite ajustar 115 objetos en 23 salas. Las variantes del laberinto se modifican en game/rooms/laberinto.json.
+- [Guía](docs/motor.md#el-laberinto-de-lava) y [referencias](research/laberinto.md). 676 de 1.649 bloques con implementación parcial (41,0 %). Quedan 973 sin revisar, incluidos 466 sin instrucciones locales. Falta subir al barco fantasma.
+
+## Hito 38 · La llave de Herman
+
+[Web](dist/nativo/Isla-0.38.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.38.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.38.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.38.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.38.0-verificacion.json).
+
+- Se puede devolver el recogeplátanos a Herman, recibir su llave, abrir la Cabeza de Mono, bajar al pasillo y volver a la explanada. El estado se conserva al guardar.
+- **F8 → Llave** añade seis destinos. El editor permite ajustar 111 objetos en 21 salas. La salida de la cueva al laberinto está pendiente.
+- [Guía](docs/motor.md#la-llave-de-herman) y [referencias](research/aldea.md). 646 de 1.649 bloques con implementación parcial (39,2 %). Quedan 1.003 sin revisar, incluidos 466 sin instrucciones locales.
+
+## Hito 37 · La explanada y el mini-ídolo
+
+[Web](dist/nativo/Isla-0.37.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.37.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.37.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.37.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.37.0-verificacion.json).
+
+- Desde el mapa este se llega a los tótems y a la cabeza gigante. El mono puede imitar el gesto de tirar de la nariz. El paso abierto permite acercarse al mini-ídolo y cogerlo.
+- **F8 → Ídolo** añade seis destinos. El editor permite ajustar 109 objetos en 20 salas.
+- [Guía](docs/motor.md#la-explanada) y [referencias](research/aldea.md). 635 de 1.649 bloques con implementación parcial (38,5 %). Quedan 1.014 sin revisar, incluidos 466 sin instrucciones locales. Sigue pendiente obtener los dos últimos plátanos sin depuración.
+
+## Hito 36 · La ofrenda del poblado
+
+[Web](dist/nativo/Isla-0.36.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.36.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.36.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.36.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.36.0-verificacion.json).
+
+- Elige **F8 → Aldea → 4**, añade el mini-ídolo con **I → 6 → F8** y selecciona la primera respuesta. Tras la petición puedes ofrecer objetos. La entrega del mini-ídolo desbloquea la choza y permite salir con el recogeplátanos.
+- El inventario y las puertas se conservan al guardar. Las partidas anteriores a la ofrenda siguen siendo compatibles.
+- [Evidencia y límites](research/aldea.md). Hay 600 de 1.649 bloques con implementación parcial (36,4 %). Quedan 1.049 sin revisar, incluidos 466 sin instrucciones locales. Sigue pendiente recoger el mini-ídolo en la sala 69.
+
+## Hito 35 · El poblado y la fuga
+
+[Web](dist/nativo/Isla-0.35.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.35.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.35.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.35.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.35.0-verificacion.json).
+
+- Desde el mapa norte se puede entrar al poblado, coger dos plátanos, contestar a los habitantes y escapar de la choza. El guardado conserva la fruta, la calavera y la apertura del suelo.
+- F8 incluye seis destinos de Aldea. El editor permite ajustar 15 objetos más entre las dos salas.
+- [Reconstrucción del poblado](research/aldea.md). Hay 595 de 1.649 bloques con implementación parcial (36,1 %). Quedan 1.054 sin revisar, incluidos 466 sin instrucciones locales. El porcentaje mide cobertura parcial de bloques. El juego sigue sin poder completarse.
+
+## Hito 34 · Los peldaños y la cima
+
+[Web](dist/nativo/Isla-0.34.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.34.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.34.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.34.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.34.0-verificacion.json).
+
+- Los peldaños del cauce suben a la terraza y a la cima. Se puede leer la primera nota de la terraza, examinar la escultura, caminar hasta el borde y regresar al cauce. Dos aves recorren la playa sur, el fuerte, el cauce y la cima.
+- **F8 → Rutas** añade seis destinos con inventario de prueba. En el destino 4 camina a la derecha hasta el saliente. Tras el rebote, el borde queda cerrado y se conserva al cargar. La [comparación de la trayectoria](research/cumbre.md) verificó 245 pasos frente a los bucles recuperados. Sigue pendiente medir los tiempos reales en DOS.
+- El editor de salas admite 69 objetos en 16 habitaciones. La prueba guarda un punto de llegada de los peldaños en una copia y comprueba su uso al generar C++. La prueba de diálogos detectó una recarga innecesaria del fondo al cambiar de frase. Se corrigió y las dos pruebas de editor pasaron.
+- Pasaron las pruebas web de apertura, audio, viaje, depuración, fuerte, charca y [cima](tests/cumbre.py), además de las 13 pruebas de Windows y las 13 de Linux. Se verificaron el arranque en X11 sobre WSL, el contenido servido por HTTP y la reproducción byte a byte de la web desde el paquete de 1.463 archivos. macOS sigue sin verificar.
+- Hay 569 bloques con correspondencia parcial y 1.080 sin revisar. Siguen pendientes los encuentros con Herman, los cambios posteriores de la terraza, el desencadenante jugable del agua y el acceso normal desde el barco, entre otras escenas.
+
+## Hito 33 · El cauce y la charca
+
+[Web](dist/nativo/Isla-0.33.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.33.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.33.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.33.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.33.0-verificacion.json).
+
+- La [sala del cauce](docs/motor.md#el-cauce-y-la-charca) permite entrar desde el centro, recorrer el fondo panorámico, mirar la roca, obtener la nota y volver al mapa. La charca cambia de terreno, animaciones, zonas de interacción y objetos al volver el agua.
+- En **F8 → Isla Mono → 4**, pulsa el borde de arriba y elige la charca al sureste. **I → 5 → F8** activa el agua en depuración. Para obtener la cuerda, usa Coger en el suelo. El desencadenante jugable sigue pendiente, igual que los peldaños y los encuentros con Herman.
+- La [prueba de la charca](tests/charca.py) contrasta los fotogramas de la cascada y el suelo tras recoger la cuerda con los PNG extraídos. Pasaron también las pruebas web de apertura, mapa, depuración, música y viaje, los dos editores y las 13 pruebas de cada plataforma nativa comprobada (Windows y Linux). El ejecutable Linux arrancó en X11 sobre WSL. El ZIP de 1.461 archivos reprodujo la web byte a byte en un directorio aislado. Se comprobó el contenido servido por HTTP. macOS sigue sin verificar.
+- [Comparación de guiones](research/cauce.md). La nueva herramienta de análisis encuentra 84 rutas indirectas entre 222 candidatos. Las rutas candidatas no suman cobertura. El registro recoge 553 bloques parciales y 1.096 sin revisar, incluidos 466 sin instrucciones.
+
+## Hito 32 · Los cinco mapas de Isla Mono
+
+[Web](dist/nativo/Isla-0.32.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.32.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.32.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.32.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.32.0-verificacion.json).
+
+- [Atlas](game/rooms/archipielago.hpp) conecta los cinco mapas y las playas 130, 131 y 132. La barca se queda en el último amarre. El guardado distingue el sector actual y la posición del mono. El desplazamiento del mono entre regiones aún es aproximado.
+- En **F8 → Isla Mono → 4** pulsa la esquina superior izquierda y luego el fuerte. Coge la cuerda entre las piedras. La segunda cuerda continúa fuera de alcance en la charca seca. **I → 4 → F8** añade las cuerdas que faltan durante la prueba.
+- Las tres notas de las playas y la charca se asignan por orden de visita. El mensaje de la botella es independiente. Los memos pueden releerse desde el inventario.
+- Las pruebas web de apertura, música, viaje, depuración y [recogida de la cuerda](tests/atlas.py) pasaron. Las 13 pruebas de Windows y las 13 de Linux pasaron. Se verificó el arranque en X11 sobre WSL y el contenido servido por HTTP. La prueba independiente de los 29 bordes pasó. El paquete de 1.459 archivos reprodujo los archivos de la web byte a byte sin originales DOS.
+- [Comparación con los guiones](research/atlas.md). Hay 537 bloques con correspondencia parcial y 1.112 sin revisar. Quedan pendientes el acceso normal desde el barco, la restitución del agua, los encuentros con Herman, el pueblo y la explanada, entre otras escenas.
+
+## Hito 31 · La grieta y los remos
+
+[Web](dist/nativo/Isla-0.31.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.31.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.31.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.31.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.31.0-verificacion.json).
+
+La primera prueba nativa de embarque comprobaba la posición antes de que terminara el diálogo. Se corrigió para esperar el cambio de estado con límite temporal. Pasaron las 13 pruebas de Windows y las 13 de Linux. El paquete Linux arrancó en X11 sobre WSL. El ZIP de fuentes con 1.457 archivos reprodujo la compilación web byte a byte en un directorio aislado.
+
+- La [grieta](game/puzzles/grieta.hpp) se abre desde el mapa sur. El destino 24 de debug prepara las dos cuerdas. Pueden colocarse en cualquier orden de inventario. La rama permite bajar a la raíz y la raíz da acceso a los remos. El personaje puede regresar al mapa, volver a la playa, equipar la barca y remar por el sur.
+- El guardado registra la colocación de cada cuerda, los remos, la navegación y el punto de regreso. Conserva la lectura de las partidas antiguas. Las partidas incompatibles con la altura del personaje se rechazan.
+- [MapGrid](engine/navigation/grid.hpp) evita los rodeos por los extremos de las zonas transitables. La ruta de prueba de (149,136) al acceso proyectado de la grieta (151,98) necesita 133 pasos. Se separa la navegación del desplazamiento a pie. El seguimiento del mono ya empieza tras las esperas de 4, 3, 6, 21 y 1 pasos registradas en LS 203.
+- Pasaron las pruebas web de apertura, audio, viaje y depuración, además del editor. La prueba web recoge los remos, guarda, reinicia, carga, sale de la grieta y comprueba el regreso a tierra. La prueba nativa adicional comprueba el rechazo sin cuerdas y el guardado en mitad de la grieta y en la barca.
+- La [comparación de guiones](research/grieta.md) recoge los límites. Las cuerdas aún requieren depuración. Siguen pendientes los recorridos de obtención en las salas 40 y 80, los demás mapas y el acceso normal desde el barco. Hay 478 bloques parciales y 1.171 sin revisar.
+
+## Hito 30 · El mono de la jungla
+
+[Web](dist/nativo/Isla-0.30.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.30.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.30.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.30.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.30.0-verificacion.json).
+
+Pasaron las 13 pruebas de Windows, las 13 de Linux y el arranque en X11 sobre WSL. El navegador completó las cinco entregas, la carga temporal y el regreso al mapa. Pasaron también apertura, audio, viaje y editor. El paquete de 1.455 archivos se recompiló para web en un directorio aislado y los archivos resultantes coinciden byte por byte con los publicados en el servidor local. La [comparación de guiones](research/mono.md) detalla las limitaciones.
+
+- El [encuentro del claro](game/cinematics/mono.hpp) enlaza el mapa sur y la sala 21 en ambos sentidos. El mono se desplaza, cambia de postura y trepa. Recuerda cuántos plátanos ha comido. Después del quinto sigue al personaje en el mapa sur. El recorrido usa una trayectoria directa si cada paso es transitable y conserva la búsqueda de ruta para rodear obstáculos.
+- La primera fruta se recoge en la playa. Las otras cuatro solo están disponibles en depuración. Para probar el encuentro usa **F8 → Isla Mono → 5**. Para añadir las otras cuatro pulsa **I → 3 → F8**. Hay 23 destinos en total.
+- Se mantiene la lectura de los guardados anteriores de la isla. El guardado ampliado valida las cantidades y las posiciones. Recupera el estado del puzle y reinicia el movimiento del mono. El editor muestra las cinco respuestas sobre el fondo del claro.
+- La [prueba nativa](tests/debug.cpp) recorre las entregas, el rechazo de otro objeto, la espera durante la subida, las dos salidas, el regreso al punto del mapa y el seguimiento. La temporización de la animación y los recorridos siguen pendientes de comparación con la ejecución original.
+- La cobertura registra 463 bloques parciales y 1.186 sin revisar de 1.649. Aún faltan las demás fuentes de fruta, la continuidad entre mapas y el paso normal desde el barco.
+
+## Hito 29 · Inventario por etapa
+
+[Web](dist/nativo/Isla-0.29.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.29.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.29.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.29.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.29.0-verificacion.json).
+
+- Tras un salto, **I** abre el [inventario de prueba](docs/motor.md#objetos-de-prueba). Las opciones de Mêlée, barco e isla cambian los estados reales. Los saltos posteriores a las pruebas suponen que Guybrush compró el mapa. Los saltos parten de un recorrido preparado, sin copiar las decisiones de una partida en curso. F9 devuelve la partida original.
+- La playa muestra dos páginas de objetos. Permite consultar la brújula, tarjeta, camiseta, nota, folletos, diario y saldo. El inventario omite objetos retirados por SC 104 y conserva en el guardado el historial de la receta. Falta completar la revisión de todas las variantes de equipaje.
+- Pasaron las 13 pruebas de Windows y las 13 de Linux, el arranque en X11 sobre WSL, la apertura web, el recorrido del viaje, las mediciones de audio y los saltos con teclado y pantalla táctil. Las pruebas de inventario cubren los tres grupos de objetos en C++ y en navegador comprueban la copia temporal, la recuperación del plátano y el acceso a la receta. El paquete de fuentes contiene 1.454 archivos.
+
+## Hito 28 · Llegada a la playa
+
+- [La llegada](game/cinematics/playa.hpp) incluye el título, las visitas del mono y de Herman, el despertar al hacer clic, la recogida del plátano, el aviso, la barca sin remos y la transición de ida y vuelta al mapa sur. **F8 → Isla Mono** ofrece cuatro destinos de prueba. El acceso normal desde cubierta queda pendiente. También faltan los otros destinos del mapa, el movimiento del mono por la jungla y las interacciones posteriores.
+- El editor permite previsualizar y modificar [los diálogos](game/dialogues/playa.json). El título y el mapa usan las pistas 106 y 116. La prueba web mide la señal de ambas y el silencio en la playa. Se corrigió la imagen del plátano y se comprueba la arena después de recogerlo.
+- [Cobertura](research/cobertura.csv) de 448 bloques con implementación parcial y 1.201 sin revisar de 1.649. Son cifras de trazabilidad. No miden la fracción terminada de la aventura.
+
+## Hito 27 · Efectos y conexiones compartidas
+
+[Web](dist/nativo/Isla-0.27.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.27.0-Windows-x64.zip), [Linux](dist/nativo/x86_64/Isla-0.27.0-Linux-x86_64.tar.gz), [fuentes](dist/nativo/Isla-0.27.0-fuentes.zip) y [control de paquetes](dist/nativo/Isla-0.27.0-verificacion.json).
+
+- [El sintetizador de efectos](engine/audio/effects.hpp) usa grupos de tres voces, prioridades, operadores, cambios, bucles y dos modulaciones por cambio. Los 70 efectos producen señal. Hay [16 efectos conectados](research/sonidos.json) a acciones del juego. Entre ellas están las puertas, el armario, la caja fuerte, la campanilla, el paso por el cable, la jaula, las celdas, el cartel del bosque, el tablón de la cocina y la olla. La mezcla, el timbre y algunos instantes de disparo son aproximados.
+- El [índice original de audio](research/indice_audio.py) permitió recuperar los dos efectos de puerta que faltaban en la extracción anterior y las 19 versiones alternativas [Roland](assets/music/roland). Las 109 entradas se han localizado. El juego reproduce las partituras AD. La variante RO se ha convertido a JSON y MIDI para análisis y edición.
+- El [catálogo](research/objetos.json) cruza los 939 objetos con sus salas. Se identificaron 117 llamadas compartidas para abrir y cerrar y [296 transiciones](research/conexiones.json). Los 466 objetos sin entradas locales pueden intervenir en otras reglas. La cobertura registra SC 25 y SC 26 como parciales. Hay 433 bloques parciales y 1.216 sin revisar.
+- Pruebas web de señal, silencio, pausa, regreso, activación de audio, olla, armario y repetición sin cambio. Pasaron los recorridos de apertura, debug, bosque, taberna, crédito, grog, Meathook y viaje. Una primera prueba nativa detectó que el uso de una jarra también activaba la interacción del personaje. Se corrigió el alcance del condicional y se repitió el recorrido.
+- Pasaron las 13 pruebas de Windows y las 13 de Linux. El paquete Linux arrancó en Ubuntu sobre WSL con pantalla virtual X11. El ZIP de 1.452 archivos se compiló en un directorio aislado para web y Windows. Los archivos servidos y el ejecutable de Windows coinciden byte a byte con esa reconstrucción. El manifiesto de distribución verifica los 109 recursos de audio editables.
+- Queda integrar los demás efectos, validar la fidelidad acústica y continuar la aventura más allá del avistamiento. Sigue pendiente macOS.
+
+## Hito 26 · Música por escena y efectos editables
+
+Versión 0.26.0 para [web](dist/nativo/Isla-0.26.0-web-wasm32.zip), [Windows](dist/nativo/Isla-0.26.0-Windows-x64.zip) y [Linux](dist/nativo/x86_64/Isla-0.26.0-Linux-x86_64.tar.gz). [Proyecto editable](dist/nativo/Isla-0.26.0-fuentes.zip) y [verificación](dist/nativo/Isla-0.26.0-verificacion.json).
+
+- La cabecera del segundo capítulo usa la partitura 105 en lugar de la 104. El debate de la tripulación inicia la 102, el bosque comparte la 109 entre sus 20 variantes y la tienda de vudú y la secuencia de la olla usan la 115. La [tabla de sonido](research/temas.json) vincula 73 llamadas de inicio o parada a 20 partituras. Diez están conectadas al motor.
+- [Indicador de música](docs/motor.md#música-en-la-web) y reactivación de audio suspendido. Chromium comprobó señal, silencio, pausa, regreso, reactivación y la transición entre escenas. Pasaron las pruebas web de apertura, debug, bosque y viaje y las 12 pruebas de cada compilación de Windows y Linux. El paquete Linux arrancó en Ubuntu sobre WSL con X11 virtual.
+- [Efectos AD](assets/sounds) con 68 JSON editables, 109 voces, 121 segmentos de instrumento y 124 cambios. [Prueba de edición y reconstrucción](tests/efectos.py). El [análisis del controlador](research/controlador_ad.py) identifica prioridad, grupos, bucles y modulación. Falta reproducir estos efectos y contrastar el [modelo de tiempos](research/reloj_ad.json) con audio de la copia original.
+- La cobertura sigue en 431 bloques parciales y 1.218 sin revisar. Las pruebas de sonido y los recursos extraídos no equivalen a nuevos puzles jugables. Continúan pendientes el desembarco, las siguientes zonas, la fidelidad al original y las compilaciones de macOS.
+
+## Hito 25 · Selector de escenas y llegada a la isla
+
+Versión 0.25.0 para [Windows](dist/nativo/Isla-0.25.0-Windows-x64.zip), [web](dist/nativo/Isla-0.25.0-web-wasm32.zip) y [Linux](dist/nativo/x86_64/Isla-0.25.0-Linux-x86_64.tar.gz). [Proyecto editable](dist/nativo/Isla-0.25.0-fuentes.zip).
+
+- **F8** abre el [selector de escenas](docs/motor.md#modo-debug) con 18 destinos. La web añade un botón accesible por tacto. Las [partidas preparadas](game/debug.hpp) pasan por el lector habitual antes de reemplazar la escena. La partida anterior permanece en memoria hasta pulsar F9. El guardado temporal se descarta al volver. [Prueba nativa](tests/debug.cpp) y [prueba del navegador](tests/debug.py).
+- La [olla](game/puzzles/sopa.hpp) reconoce ocho grupos, permite guardar a mitad de la mezcla y da paso a la secuencia del viaje, el despertar y la vista de la isla desde cubierta. El guardado ISLA 23 sigue leyendo las versiones 1 a 22. El [editor](editor/README.md) permite modificar los 35 textos de esta secuencia.
+- [Pruebas de la receta](tests/sopa.cpp), [recorrido web](tests/viaje.py) y [contraste de scripts](research/sopa.py). La [cobertura](research/cobertura.py) registra 431 bloques parciales y 1.218 sin revisar. Los puntos de depuración no cuentan como bloques reconstruidos.
+- Pasaron las 12 pruebas nativas en Windows y Linux (Ubuntu sobre WSL), el arranque en X11 virtual y las pruebas web de debug, viaje, apertura, crédito, puente, gobernadora, astillero y Meathook. En Chromium se comprobaron también los 18 destinos a 390 px de ancho. La música se pausa en el selector. El mirador solo tiene música durante la introducción. El bar y el mapa permiten comprobar la señal de audio.
+- [Análisis por lotes](research/lotes.py) de 1.218 bloques pendientes. Hay 466 sin instrucciones visibles, 227 agrupados en 54 formas repetidas y 525 de forma única. Se contrastaron 26 transiciones directas con el inventario, incluidas 10 pendientes. La prueba detectó la referencia del mapa a la variante 218 del bosque, que comparte los objetos de la sala 58.
+- Pendientes el desembarco, conversaciones, combinaciones adicionales, fidelidad de animaciones y sonido, el resto de capítulos y validar macOS.
+
+## Hito 24 · El barco y el pergamino
+
+Versión 0.24.0 para [Windows](dist/nativo/Isla-0.24.0-Windows-x64.zip), [web](dist/nativo/Isla-0.24.0-web-wasm32.zip) y [Linux](dist/nativo/x86_64/Isla-0.24.0-Linux-x86_64.tar.gz). [Proyecto editable](dist/nativo/Isla-0.24.0-fuentes.zip) y [recorrido de la llave](docs/motor.md#encontrar-la-receta).
+
+- [La navegación](game/rooms/costa.hpp) conecta camarote, cubierta, mástil, entrepuente, cocina y bodega. Se pueden recoger la bandera, el vino y la cacerola. Abrir la caja de cereales da un premio que sirve como llave incluso sin examinarlo. Permite sacar el baúl del armario, abrirlo, conseguir la canela y leer la receta. [El estado de los objetos](game/puzzles/receta.hpp) se conserva en ISLA 22. Se admiten partidas 1 a 21.
+- [La prueba nativa](tests/pueblo.cpp) atraviesa los cinco pares de accesos en ambos sentidos, guarda y carga en todas las salas y abre el armario con y sin identificar el premio. Se mantienen los resultados de las pruebas de pirata. Se usan marcas preparadas para el reclutamiento. Siguen pendientes una partida seguida desde el inicio, la preparación de la receta, la tripulación, otros objetos de la bodega, sonidos, tiempos, los gestos del traslado del baúl y el resto de capítulos.
+- Pasaron diez pruebas en Windows y diez en Ubuntu 24.04 sobre WSL. El paquete Linux arrancó en X11 virtual. Windows se recompiló desde el ZIP de fuentes en un directorio temporal con el SDK y SDL. Las diez pruebas pasaron y el ejecutable y la licencia fueron idénticos a los del paquete normal. SHA-256 de isla.exe `75fa06a277b387dd60b82f320d5f62887bfc54b9c1afca9fe1ea3d1259870c6d`. El ZIP aislado contiene los mismos 1.333 archivos que el entregable. macOS sigue sin verificar.
+- [La investigación](research/zarpar.py) contrasta las 68 entradas de cubierta y camarote y las 51 del embarque. El [inventario de cobertura](research/cobertura.csv) registra 423 bloques con implementación parcial y 1.226 sin revisar. Ninguno está certificado.
+- [El editor de salas](http://127.0.0.1:8139/salas) permite cambiar el rectángulo de clic, el destino y la orientación de 30 objetos del mirador y el barco. No mueve los dibujos ni modifica los polígonos de movimiento. [La prueba](tests/editor_salas.py) usa una copia temporal, modifica el cajón, comprueba los datos, el respaldo y el conflicto entre revisiones, recarga y verifica que el nuevo rectángulo y destino aparecen en el C++ generado. La prueba de diálogos comprueba las nuevas vistas y la edición del pergamino.
+- El cotejo de capturas reveló que el baúl aparecía dentro del armario después de retirarlo. Se corrigieron las capas 86 y 87 y se añadió una comprobación de píxeles antes y después del traslado. Al dejar el baúl se bloquea el paso 10. Ahora se rodea por 8 y 9. El recorrido nativo prueba el desvío tras cargar y volver desde cubierta.
+- El [manifiesto de distribución](dist/nativo/Isla-0.24.0-verificacion.json) registra los SHA-256 de los cuatro paquetes y los binarios. [La comprobación](tests/distribucion.py) compara el ZIP editable con las fuentes, los ficheros web servidos con el paquete y los ejecutables de Windows y WebAssembly con sus compilaciones locales.
+- En Chromium pasaron viaje, puente, gobernadora, astillero, meathook, web y credito sobre el paquete final. [Viaje](tests/viaje.py) comprueba las capas del armario, recorre los diez accesos, lee el papel y recarga un guardado de cocina para abrir directamente el cereal en el estante. [La comparación del pergamino](research/pergamino.py) no encontró diferencias en los 64.000 píxeles del editor ni en los 256.000 de la web a doble escala respecto a la composición calculada con EN 84 y los recursos extraídos. Falta comparar con una ejecución DOS para confirmar el redondeo del centrado.
+
+## Hito 23 · Salida de Mêlée y diario de navegación
+
+Versión 0.23.0 para [Windows](dist/nativo/Isla-0.23.0-Windows-x64.zip), [web](dist/nativo/Isla-0.23.0-web-wasm32.zip) y [Linux](dist/nativo/x86_64/Isla-0.23.0-Linux-x86_64.tar.gz). [Proyecto editable](dist/nativo/Isla-0.23.0-fuentes.zip) y [recorrido](docs/motor.md#zarpar-y-leer-el-diario).
+
+- El mapa y las escaleras del mirador activan [el embarque](game/cinematics/viaje.hpp) si se han completado las tres pruebas, se ha comprado el barco y están reclutados Otis, Carla y Meathook. Hay dos decisiones con cuatro opciones cada una, una transición de capítulo y una discusión en cubierta. El control vuelve al jugador en el camarote. Allí se puede abrir el cajón, examinarlo, leer el libro y obtener el marcapágina. El inventario cambia al embarcar. ISLA 21 conserva el estado de los objetos del camarote y lee las versiones 1 a 20.
+- [La prueba de integración](tests/pueblo.cpp) continúa desde la compra. Prepara las marcas de reclutamiento y reposiciona al personaje para comprobar las dos rutas. Comprueba también que Esc respeta las elecciones, se muestra el título con música, se pasa por la travesía, hay diálogo en cubierta y se recuperan los objetos al cargar en las dos salas. Este recorrido no certifica una partida completa.
+- [La investigación](research/zarpar.py) contrasta las 51 entradas de la salida y las 37 del viaje y camarote con los textos extraídos. Verifica los accesos del barco en ambos sentidos en los listados. El editor ya admite 26 libros. La prueba verifica la carga de los cuatro fondos de esta secuencia en el editor.
+- [Cobertura](research/cobertura.csv) de 1.649 bloques. Hay 398 con implementación parcial y 1.251 sin revisar. Ninguno está certificado. Faltan el resto del barco, la receta, la conversación libre con la tripulación, usos y objetos del inventario, sonido y cotejo de las animaciones y tiempos. La cubierta solo está habilitada en su tramo inicial. macOS sigue sin verificar.
+- Pasaron diez pruebas en Windows y diez en Ubuntu 24.04 sobre WSL. El paquete Linux arrancó en X11 virtual. Windows se recompiló desde el ZIP de fuentes en un directorio temporal con el SDK y SDL. Repitió las diez pruebas y la comparación de paquetes devolvió idénticos binario y licencia. SHA-256 de isla.exe `541ad2d15d53a885da9a9c65866a78f49cfc2cd42296d46ea5e4417fedc005d7`. Después solo se actualizaron el editor y las pruebas Python del ZIP. El paquete final contiene 1.329 archivos y genera los mismos recursos que Windows y web.
+- En Chromium pasaron [viaje](tests/viaje.py), web, puente, gobernadora, astillero, meathook y credito. La prueba de viaje carga una partida preparada en el mapa en (76,120), comprueba las cuatro filas de cada elección, la pantalla de título, texto del diario y estado guardado en las salas 7 y 19. Se revisaron las capturas del embarque, debate, camarote, diario y cubierta. Se compararon el HTML, JavaScript y WebAssembly servidos por 8138 con el ZIP. SHA-256 de isla.wasm `1c35e3ba82922c19bf03b3ac2b84b8b358ef922502154f045c7425630db6395b`.
+
+## Hito 22 · Stan y el Mono del Mar
+
+Versión 0.22.0 para [Windows](dist/nativo/Isla-0.22.0-Windows-x64.zip), [web](dist/nativo/Isla-0.22.0-web-wasm32.zip) y [Linux](dist/nativo/x86_64/Isla-0.22.0-Linux-x86_64.tar.gz). [Proyecto editable](dist/nativo/Isla-0.22.0-fuentes.zip) y [ruta de compra](docs/motor.md#comprar-el-mono-del-mar).
+
+- Las luces del mapa llevan a la sala 59. Tras las tres pruebas, [Stan](game/rooms/astillero.hpp) permite elegir barco y preguntar por el crédito. La petición desbloquea las dos demostraciones en la tienda. El tendero usa su propia ruta detrás del mostrador y la escala de la planta superior. Al volver al astillero se puede entregar la carta por el Mono del Mar, rechazar extras, consultar el precio, hacer ofertas o marcharse. ISLA 20 conserva el regateo, la tarjeta, la brújula y la venta. La carta se consume al cerrar el trato.
+- El [recorrido nativo](tests/pueblo.cpp) parte de una partida con las tres pruebas y la noticia del secuestro. Reposiciona al personaje entre el mapa y la tienda. Obtiene la recomendación de Stan, lee los cambios de orientación del tendero, reproduce los giros y prueba que otro barco rechaza la carta. Regatea, sale, comprueba los datos guardados, vuelve, compra y verifica la recarga y una visita posterior. Se conserva el dinero en efectivo.
+- Pasaron diez pruebas en Windows. En Ubuntu 24.04 sobre WSL pasaron nueve en la compilación aislada y la prueba de salida se compiló y pasó por separado. El paquete Linux arrancó en X11 virtual. La prueba del editor pasó con 25 libros. macOS sigue sin verificar.
+- Se extrajo el ZIP de 1.326 archivos con [la prueba aislada](tests/aislado.py), definiendo ISLA_SOURCE_ZIP como dist/nativo/Isla-0.22.0-fuentes.zip e ISLA_VERIFY_DIR como verificacion22. Windows compiló desde esa copia, volvió a pasar las diez pruebas y produjo el mismo ejecutable y licencia al [comparar los paquetes](tests/comparar.py). SHA-256 de isla.exe `8a383c1e4d2a6c679ccb4991c33e7fb0d4bffcf9ffd5ec15368a70a7fdc6e03c`.
+- Seis pruebas de Chromium pasaron sobre el paquete final. Se ejecutaron astillero, credito, web, meathook, puente y gobernadora. [Astillero](tests/astillero.py) fija la combinación y las posiciones del mapa y de la tienda. Comprueba en pantalla las dos direcciones de la manija, la venta y la recuperación del inventario tras cargar. Los archivos servidos en 8138 coinciden con el paquete web. SHA-256 de isla.wasm `cebdb06cf9f9f8d13f394a2582b789d0ffe2aaeef5578e81b7f4be7aae037a3b`.
+- Se contrastaron 203 entradas de Stan y 19 descripciones. El [inventario de cobertura](research/cobertura.csv) registra 384 bloques parciales y 1.265 sin revisar. Ninguno está certificado. Faltan respuestas alternativas, algunas interacciones, sincronización, gestos y sonidos. El coste inicial de las luces se supone cero a falta de contrastarlo en DOS.
+- El [modelo de la salida](game/cinematics/zarpar.hpp) se prueba por separado con las 64 combinaciones de condiciones y las 16 parejas de respuestas. Se han contrastado 51 entradas en [el guion](game/dialogues/zarpar.json). El juego aún no inicia el embarque. Falta integrar los dos accesos al muelle, la puesta en escena, la transferencia del inventario y el paso a la sala 19.
+
+## Hito 21 · La caja fuerte y la carta de crédito
+
+Versión 0.21.0 para [Windows](dist/nativo/Isla-0.21.0-Windows-x64.zip), [web](dist/nativo/Isla-0.21.0-web-wasm32.zip) y [Linux](dist/nativo/x86_64/Isla-0.21.0-Linux-x86_64.tar.gz). [Proyecto editable](dist/nativo/Isla-0.21.0-fuentes.zip) y [controles](docs/motor.md#la-caja-fuerte).
+
+- El [tendero](game/rooms/tienda.hpp) vigila la manija. Al preguntar por la Sword Master se ausenta. Se puede girar la manija, abrir la caja, leer la carta y llamarlo con la campanilla. ISLA 19 guarda los cuatro tramos de la combinación, el historial de giros parciales y el estado de la tienda. Las partidas anteriores generan la combinación en la tienda.
+- El [recorrido nativo](tests/pueblo.cpp) compra la espada y comprueba que la petición de crédito está oculta. En una copia prepara el aviso de Stan, elige la petición y compara los fotogramas de las dos demostraciones. Comprueba la salida, la carga a mitad de combinación, la nota y el regreso. Pasaron nueve pruebas en Windows y nueve en Ubuntu 24.04 sobre WSL. El paquete Linux arrancó en X11 virtual. Falta validar macOS.
+- Pasaron seis pruebas en Chromium (credito, tienda, web, gobernadora, puente y meathook). La [prueba de la caja en Chromium](tests/credito.py) empieza en la tienda con el tendero fuera y una combinación conocida. Recarga tras el primer giro y tras obtener la nota. Compara los píxeles de la manija, la apertura y el texto. El ZIP de fuentes regeneró los recursos de Windows y web sin diferencias. El servidor entregó los mismos archivos que el paquete web. SHA-256 de isla.wasm `760b499b0346a4bc9ecbeac3f91d8eb8ff36809ad0c1ba866a3154ac81fe6570`.
+- Se verificaron [203 entradas de Stan](game/dialogues/stan.json) contra la extracción. El editor permite cambiarlas y previsualizarlas en el astillero. Su prueba pasó con 24 libros. La cobertura registra 366 bloques parciales y 1.283 sin revisar, sin bloques certificados.
+- La sala 59 sigue pendiente. Desde una partida nueva aún no se puede pedir a Stan que indique dónde obtener financiación. El modelo de regateo se prueba por separado. Faltan la compra del barco, el recorrido del tendero hasta Carla, reacciones a los hurtos, variantes de visitas, sonido y comparación de posiciones y tiempos con DOS.
+
+## Hito 20 · La tienda vudú y Meathook
+
+Versión 0.20.0 para [Windows](dist/nativo/Isla-0.20.0-Windows-x64.zip), [web](dist/nativo/Isla-0.20.0-web-wasm32.zip) y [Linux](dist/nativo/x86_64/Isla-0.20.0-Linux-x86_64.tar.gz). [Proyecto editable](dist/nativo/Isla-0.20.0-fuentes.zip) y [controles](docs/motor.md#reclutar-a-meathook).
+
+- Se puede entrar a la tienda vudú desde la calle, coger el pollo y consultar a la adivina. El pollo permite cruzar el cable en los dos sentidos. En casa de Meathook se puede hablar, aceptar el desafío, retirarse, volver a intentarlo y reclutarlo. La salida comprueba si corresponde mostrar el escondrijo. El formato ISLA 18 conserva estos estados y admite partidas anteriores.
+- [Recorrido nativo](tests/pueblo.cpp) con las pruebas y la nota preparadas. Comprueba la tienda desde la calle y, tras situar al personaje en la costa, la ida y vuelta hasta el mapa. [Pruebas de sala](tests/isla.cpp) cubren también la visibilidad del pollo. Pasaron nueve pruebas en Windows y siete en Ubuntu 24.04 sobre WSL. El paquete Linux arrancó con X11 virtual. Faltan audio e interacción en escritorio y validar macOS.
+- La compilación web aislada y la normal dieron archivos idénticos al [comparar los paquetes](tests/comparar.py). El servidor local entregó el mismo WebAssembly con SHA-256 `8ac196ef9687cc714abb7a05e5d37533916b6f7ff6b21fc005075f39d0e2bd7c`. El ZIP de fuentes regeneró los recursos de Windows y web. El editor pasó su prueba con 23 libros de diálogos.
+- Pasaron once pruebas en Chromium sobre la web empaquetada. Se ejecutaron meathook, web, taberna, grog, gobernadora, puente, carcel, tripulacion, carla, secuestro y muelle. [Meathook](tests/meathook.py) usa partidas preparadas en la tienda y en la costa. Comprueba el cruce, la recarga durante el desafío y la incorporación a la tripulación. En la captura hook-bird.png Guybrush tapa parte del pájaro. Queda ajustar su posición.
+- Los modelos de [caja fuerte](game/puzzles/credito.hpp) y [regateo](game/puzzles/stan.hpp) se probaron por separado en Windows y Linux con 256 combinaciones de giros y 128 selecciones de extras. Falta integrarlos con la tienda, la carta de crédito y Stan. El precio de las luces sigue pendiente de confirmar.
+- [Cobertura](research/cobertura.csv) registra 361 bloques parciales, incluidos los modelos aislados, 1.288 sin revisar y ninguno certificado. Faltan ramas de conversación, poses, tiempos, sonido y comparación audiovisual con DOS. La compra del barco y la aventura completa siguen pendientes.
+
+## Hito 19 · Las jarras y la liberación de Otis
+
+Versión 0.19.0 para [Windows](dist/nativo/Isla-0.19.0-Windows-x64.zip), [web](dist/nativo/Isla-0.19.0-web-wasm32.zip) y [Linux](dist/nativo/x86_64/Isla-0.19.0-Linux-x86_64.tar.gz). [Proyecto editable](dist/nativo/Isla-0.19.0-fuentes.zip) y [controles](docs/motor.md#liberar-a-otis).
+
+- El bar cambia al completar las tres pruebas. Se pueden coger cinco jarras, llenar una en la cocina, trasvasar el grog y abrir cada celda por separado. La conversación sobre la nota permite obtener la promesa de Otis. La primera salida tras reclutarlo muestra el escondrijo si no se vio con Carla. ISLA 17 guarda el estado y la corrosión de cada partida. Se comprobó la migración desde ISLA 16.
+- [Recorrido nativo](tests/pueblo.cpp) desde un estado preparado con las tres pruebas y la nota. La prueba entra en la cocina desde el bar, sale por el muelle, cruza ambas calles y comprueba las dos celdas en ramas separadas. Siete pruebas pasaron en Windows y siete en Linux. Linux se compiló con una copia aislada de las fuentes en Ubuntu 24.04 sobre WSL. El paquete extraído arrancó en X11 virtual.
+- Diez pruebas en Chromium pasaron sobre WebAssembly. Se ejecutaron grog, tripulacion, carla, web, secuestro, muelle, taberna, carcel, gobernadora y puente. [Grog](tests/grog.py) usa posiciones preparadas para comprobar recogida, trasvase, carga en la cárcel y los dos desenlaces con Otis. La prueba del editor también pasó en una copia temporal.
+- [Empaquetado de fuentes](tools/fuentes.py) extrae el ZIP en una carpeta temporal y regenera recursos.hpp. El resultado coincide byte a byte con los de Windows y web. No se repitió la compilación aislada completa de esas dos plataformas en este hito. macOS sigue sin verificar.
+- Se contrastaron 54 entradas del libro de grog. [Cobertura](research/cobertura.csv) registra 306 bloques parciales y 1.343 sin revisar, sin bloques certificados como completos. Faltan ramas del cocinero, la reacción del jarrón, poses, ajuste de puertas y tiempos, y la comparación audiovisual con DOS. Quedan Meathook, la compra del barco y el resto de la aventura.
+
+## Hito 18 · Carla se une a la tripulación
+
+La versión 0.18.0 para [Windows](dist/nativo/Isla-0.18.0-Windows-x64.zip), [Linux x64](dist/nativo/x86_64/Isla-0.18.0-Linux-x86_64.tar.gz) y [web](dist/nativo/Isla-0.18.0-web-wasm32.zip) permite [reclutar a Carla](game/rooms/carla.hpp) por conversación o entregándole la nota. La primera salida tras reclutarla da paso al [escondrijo de LeChuck](game/cinematics/barco.hpp). ISLA 16 conserva ambos sucesos y permite cargar las versiones anteriores.
+
+- tests/pueblo.cpp cubre ambas rutas desde un guardado con nota, agota las preguntas opcionales, reproduce la secuencia completa y la salta en otra ejecución. Confirma la ausencia de Carla tras regresar y que el escondrijo no se repite. tests/isla.cpp comprueba migración desde ISLA 15 y rechazo del reclutamiento sin nota.
+- En Chromium, tests/tripulacion.py parte de una partida preparada, recluta por ambas vías, recarga y sale por el camino. [Entrega](build/crew-note.png) · [Conversación](build/crew-options.png) · [Camarote](build/crew-cabin.png). La revisión visual reveló una orden visible en el título y el traje de duelo durante la lectura. Se corrigieron y se repitieron las pruebas. Pasaron también Carla, mirador, secuestro, muelle, taberna, cárcel, gobernadora y puente. La primera prueba de la cárcel agotó el tiempo de recarga durante la recompilación.
+- tests/aislado.py compiló los paquetes corregidos sin los archivos originales, en una carpeta temporal con fuentes, recursos, pruebas y SDL. Se usó ISLA_VERIFY_DIR=verificacion18 para separar las dos revisiones. Se copiaron los ZIP finales a build/verificacion. tests/comparar.py confirmó la igualdad SHA-256 de cada archivo. isla.exe tiene la huella `44d1d5da4404a9c6f921bccd663d874ee258252ecd39e11099863e8ab577d06b` e isla.wasm `5b93f318294ff81d54b854446b021f3f8d966e23a953a2c073099292bf67fdd7`.
+- Linux x64 se compiló con GCC 13.3 y SDL 3.2.20 en Ubuntu 24.04 sobre WSL, en una carpeta temporal sin originales. Pasaron las siete pruebas de CTest. tests/paquete-linux.py extrajo el binario, comprobó la arquitectura y el enlace de SDL y presentó el primer fotograma por X11 con Xvfb sin usar la ruta de bibliotecas de compilación. SHA-256 del ejecutable `61fdd83f43a303abaa5a46303f1d5c0b0c863fddb21e14b8ef64a2e01a6b60b7`. Faltan audio, partida interactiva en un escritorio Linux, una segunda compilación para comparar el resultado y ambas arquitecturas de macOS.
+- research/tripulacion.py --comparar contrastó 25 intervenciones de los dos guiones de Carla y 21 del escondrijo. El editor pasó las pruebas con 21 libros. El diálogo y los trajes son editables, pero aún faltan ajustes de animación, posiciones y música de la escena.
+- Como trabajo previo a Otis, [el modelo de las jarras](game/puzzles/grog.hpp) y [sus pruebas](tests/grog.cpp) cubren el desgaste por sala, trasvase, pérdida del recipiente, dos celdas y persistencia aislada. Pasaron las siete pruebas de Windows, seis de la versión jugable y una del modelo independiente. El puzle aún no está conectado a la interfaz, el inventario ni la partida de la aventura. [Cobertura](research/cobertura.csv) registra 296 bloques parciales, incluidos tres de ese modelo, y 1.353 sin revisar. Ninguno está certificado como completo.
+
+## Hito 17 · La noticia del secuestro y la nota de LeChuck
+
+La versión 0.17.0 para [Windows](dist/nativo/Isla-0.17.0-Windows-x64.zip) y [web](dist/nativo/Isla-0.17.0-web-wasm32.zip) activa la partida del barco y la conversación con el vigía al completar las pruebas. [Secuencia](game/cinematics/muelle.hpp) · [Entradas e inventario](game/rooms/costa.hpp) · [Guion](game/dialogues/muelle.json).
+
+- Si el robo es la última prueba, la escena sigue al ascenso desde el fondo del mar. En los demás casos se activa al volver desde el mapa, el mirador o el arco de la calle. El vigía da la nota tras una de cuatro respuestas. ISLA 15 conserva la entrega y evita repetir la secuencia. ISLA 14 y anteriores no guardaban esta información y se cargan sin nota.
+- Pasaron las seis pruebas de Windows. tests/pueblo.cpp simula las dos variantes, contrasta las cuatro respuestas, comprueba la entrega con y sin salto, lee las cuatro páginas tras recargar y verifica que volver por las escaleras no repite el secuestro. Combina recorrido jugable con preparación de estados para el final alternativo. tests/isla.cpp comprueba migración y rechazo de una nota sin pruebas completadas.
+- En Chromium, tests/secuestro.py partió de estados preparados con las tres pruebas y sin nota, recorrió los tres accesos y verificó el guardado y la recarga. Se inspeccionaron [el barco](build/kidnap-ship-85.png), [la nota](build/kidnap-letter.png) y [la firma](build/kidnap-signature.png). También pasaron editor, web, muelle, taberna, cárcel y puente. Se corrigieron los datos de migración de ISLA 8 y la espera hasta el inicio de la cinemática.
+- research/muelle.py --check --comparar verificó 97 intervenciones y las condiciones de entrada. [Cobertura](research/cobertura.csv) registra 291 bloques parciales y 1.358 sin revisar. Ninguno está certificado como completo.
+- Se verificó la integridad de ambos ZIP y la igualdad con los archivos compilados. SHA-256 de isla.exe `9c0c6191649aa247dac1fecb4e70610e842d98f0efa784c8ef7a7d37cc1edd11` y de isla.wasm `9067246d6a6043542c0187fa53ceab601a6013cfbbafb231e7f19b6998b5a1ce`. Falta recompilar esta versión en aislamiento y validar macOS y Linux.
+- La posición de los actores, los tiempos y la lectura son aproximados. Faltan efectos y sincronización de sonido. El indicador de la nota agrupa la partida del barco y la noticia del secuestro. Quedan los cambios en el resto de la isla, el reclutamiento, la compra del barco y la partida con la tripulación.
+
+## Hito 16 · El muelle y el fondo del mar
+
+La versión 0.16.0 para [Windows](dist/nativo/Isla-0.16.0-Windows-x64.zip) y [web](dist/nativo/Isla-0.16.0-web-wasm32.zip) conecta la puerta 633 con el muelle y el fondo del mar. [Secuencia C++](game/cinematics/muelle.hpp) · [Guion editable](game/dialogues/muelle.json) · [Guía](docs/motor.md).
+
+- El sheriff acepta cuatro respuestas. Guybrush queda sujeto al ídolo y puede examinar objetos. Coger el ídolo detiene el temporizador, permite recuperar la espada si la llevaba y da paso al ascenso. La prueba de robo pasa al estado adquirido al volver a la superficie. La conversación posterior depende de las otras dos pruebas.
+- Pasaron las seis pruebas de Windows. La prueba ampliada tests/pueblo.cpp recorre la puerta, comprueba los cuatro desvíos de diálogo, el aviso a los ocho minutos y el ahogamiento a los diez mediante pasos de simulación. También comprueba el rescate con y sin espada, la escalera bloqueada, el regreso a la sala 33 y el guardado.
+- En Chromium, tests/muelle.py cargó una partida preparada en el vestíbulo, eligió la primera respuesta y saltó parte de la cinemática. Comprobó la aparición de texto al intentar subir atado, recuperó el ídolo y verificó que se conserva la prueba tras recargar en el muelle. [Captura del aviso](build/pier-tied.png). tests/editor.py pasó con los diecinueve guiones.
+- research/muelle.py --check --comparar contrastó 93 intervenciones. [Cobertura](research/cobertura.csv) registra 289 bloques parciales y 1.360 sin revisar. Ninguno está certificado como completo.
+- Se verificó la integridad de ambos ZIP y la igualdad de los binarios empaquetados con los compilados. SHA-256 de isla.exe `a061e3d19a2f1dd58a6356399672377733733a19f26fa3fa6fa074aabe3f1ed0` y de isla.wasm `0b92fc88f9d4b3ab25230e7ea6d3fcf4c828f81f52d3371d4c13f3cfce6a3cd9`. Falta repetir la compilación aislada de esta versión y probar macOS y Linux.
+- La secuencia suspende el guardado y usa el inventario previo junto con el estado de la prueba. Faltan la identidad independiente del ídolo recuperado, la nota 940, el secuestro cuando otra prueba sea la última y la progresión posterior. Las animaciones, el ahogamiento y los tiempos son aproximados. Faltan la conversación ambiental, cambios de paleta, sonidos y más validación de la rama del vigía.
+
+## Hito 15 · El sheriff y la gobernadora
+
+La versión 0.15.0 para [Windows](dist/nativo/Isla-0.15.0-Windows-x64.zip) y [web](dist/nativo/Isla-0.15.0-web-wasm32.zip) enlaza el robo del ídolo con la intervención del sheriff, cinco explicaciones posibles y tres rondas de conversación en primer plano. La [secuencia en C++](game/cinematics/gobernadora.hpp) usa [69 intervenciones editables](game/dialogues/gobernadora.json). ISLA 14 guarda la explicación elegida. Una partida ISLA 13 con el ídolo permite iniciar el encuentro en el vestíbulo.
+
+- tests/aislado.py recompiló ambas versiones en un directorio temporal sin los originales DOS. tests/comparar.py confirmó que todos los archivos descomprimidos son idénticos a los de la compilación normal. SHA-256 de isla.exe `f49f68249688b78cab79816ee34761d24b3654caac68ff27f9312822f60e7843` y de isla.wasm `93cf17da3db20d8dd099f33f96a4c658c81857117cc9eb0570e8ca76db05f835`.
+- Pasaron las seis pruebas de Windows y las dieciséis pruebas del juego en Chromium. Se probó la cárcel con reproducción completa y con salto. tests/gobernadora.py comprobó la migración, la ruta del museo, la recarga y cinco réplicas visualmente distintas con sus correspondientes valores guardados. La prueba espera a que desaparezca el aviso de carga, que puede tapar el diálogo durante 2,4 segundos. tests/editor.py pasó con los dieciocho guiones.
+- research/idolo.py contrastó las seis órdenes del robo y las 69 intervenciones con los datos aportados. También pasaron las comprobaciones de cárcel, muelle y [cobertura](research/cobertura.csv). Hay 267 bloques parciales y 1.382 sin revisar. Ninguno está certificado como completo.
+- [El análisis del muelle](research/muelle.json) identifica la ruta desde la puerta 633 hasta las salas 83 y 42 y el regreso. En esta versión la puerta todavía lleva al jardín. Faltan la caída al agua, el temporizador, la recuperación del ídolo y el reconocimiento de la tercera prueba. Los recorridos, el parpadeo y los tiempos del encuentro son aproximados. Faltan sonidos, sincronización musical y validación en macOS y Linux.
+
+## Hito 14 · La cárcel, la lima y el ídolo
+
+La versión 0.14.0 para [Windows](dist/nativo/Isla-0.14.0-Windows-x64.zip) y [web](dist/nativo/Isla-0.14.0-web-wasm32.zip) conecta la cárcel con la calle alta. Hablar con el preso habilita la compra de menta por un doblón. El intercambio del repelente por el pastel permite conseguir la lima y volver al vestíbulo para robar el ídolo. [Guía](docs/motor.md) · [Cárcel](game/rooms/carcel.hpp) · [Segundo robo](game/cinematics/idolo.hpp) · [Textos](game/dialogues/carcel.json).
+
+- tests/aislado.py recompiló los paquetes finales en una carpeta temporal sin originales DOS. Las salidas de build/verificacion14 se copiaron a build/verificacion. tests/comparar.py confirmó la igualdad SHA-256 de todos los archivos de los dos paquetes. El ejecutable de Windows tiene la huella `318d410988ae58908192d6a6bfef165bb729aefcf7dde509a7467ce84a9ef529` y el módulo web `62a751a57eed3b8717cf971d64d9ec6fc87589ff258ca12aaa6ef96df50d64f5`.
+- Pasaron las seis pruebas de Windows. tests/pueblo.cpp recorre desde el mirador la ruta del despacho, el rechazo inicial del repelente, la compra, la entrega de menta, la pregunta por la lima y el segundo robo. Comprueba el saldo, los cambios de objetos y el guardado. tests/isla.cpp incluye la migración de ISLA 12 a ISLA 13.
+- En Chromium, tests/menta.py comprobó el menú antes de conocer al preso, el rechazo sin dinero, el pago de un doblón y la ausencia de cobros repetidos. tests/carcel.py pasó con reproducción completa y con salto. Inicia en la cárcel con menta y repelente, recarga la partida con la lima, sitúa al jugador en el vestíbulo y confirma la persistencia del ídolo después de recargar. tests/editor.py pasó con copias temporales de los diecisiete guiones.
+- Pasaron también las pruebas web de tienda, pueblo, Carla, camino, puente, taberna, mirador, despacho, mansión, audio, bosque, circo y mapa. La primera recarga en la prueba del puente agotó el tiempo de espera durante la compilación. Se repitió con el paquete final y pasó.
+- [Cobertura](research/cobertura.csv) registra 264 bloques parciales y 1.385 sin revisar. research/idolo.py contrasta las seis órdenes del robo y documenta las cinco explicaciones del vestíbulo y las tres rondas de la sala 23. Estas conversaciones posteriores aún no cuentan como implementadas.
+- La versión permite examinar el ídolo. Falta la intervención del sheriff y la gobernadora, la salida con el ídolo y el reconocimiento de la tercera prueba. También quedan ramas de conversación, la liberación del preso y el resto de la aventura. Los tiempos, los movimientos y la iluminación son aproximados. Faltan sonidos y validación en macOS y Linux.
+
+## Hito 13 · Primer intento de robo
+
+La versión 0.13.0 para [Windows](dist/nativo/Isla-0.13.0-Windows-x64.zip) y [web](dist/nativo/Isla-0.13.0-web-wasm32.zip) permite entrar al despacho desde la segunda puerta de la planta baja. El sheriff entra, el cuadro cae, el protagonista recoge el manual y reaparece en la planta superior. [Secuencia C++](game/cinematics/despacho.hpp) · [Textos editables](game/dialogues/despacho.json) · [Guía](docs/motor.md).
+
+- Las compilaciones aisladas sin los archivos DOS produjeron archivos idénticos según tests/comparar.py. En Windows hubo que desactivar el encabezado precompilado y la optimización en SDL_rawinputjoystick.c. La compilación aislada final se generó en build/verificacion13 y se incorporó a build/verificacion para compararla. SHA-256 de isla.exe `ae7b70e551d2255519a663aacc67d7f4eb249ee688306a391365d9fe5d8d71fa`. SHA-256 de isla.wasm `23acd298118e7b4efff776052eeeab255a70ebb44199f4018ea74a610abe3a9f`.
+- Pasaron las seis pruebas de Windows. tests/pueblo.cpp recorre la escena completa desde la partida del mirador, prueba el salto antes y después de la intervención del jarrón, comprueba los estados de la mesa y vuelve al jardín. tests/isla.cpp comprueba la lectura del formato anterior ISLA 11.
+- En Chromium pasaron tests/despacho.py con y sin `--completa`, mansion.py, web.py, puente.py, taberna.py, carla.py, camino.py, audio_web.py, bosque.py, circo.py, mapa.py, tienda.py y pueblo.py. El ensayo del despacho parte de un guardado preparado. Comprueba el estado persistente, el regreso al piso superior y la recarga. Se revisaron capturas de la entrada del sheriff, las órdenes, la caída, el manual y el inventario.
+- tests/editor.py pasó con copias temporales de los dieciséis guiones. La vista del despacho acumula los fragmentos de una orden y adapta la cámara y el estado del cuadro.
+- `python research/despacho.py --check --comparar` confirmó la correspondencia de las 19 órdenes, las cinco posiciones de cámara, el inventario y los textos de la secuencia con los datos recuperados.
+- [Cobertura](research/cobertura.csv) registra 246 bloques con implementación parcial y 1.403 sin revisar. Los archivos de investigación sobre la cárcel no suman bloques implementados.
+- Los diálogos, el ritmo, el desplazamiento de personajes y la caída siguen sujetos a comparación con DOS. Faltan efectos de sonido y vibración. La posición de salida se ajusta al punto transitable cercano (544, 57). La nueva página del inventario agrupa cuatro objetos y permite examinarlos. Queda separar sus estados para los intercambios, implementar la cárcel y la venta de menta, conseguir la lima y volver a por el ídolo. No se han validado macOS ni Linux.
+
+## Hito 12 · Los caniches y el vestíbulo
+
+La versión 0.12.0 para [Windows](dist/nativo/Isla-0.12.0-Windows-x64.zip) y [web](dist/nativo/Isla-0.12.0-web-wasm32.zip) conecta la calle alta con el jardín y el vestíbulo. Se puede combinar el pétalo con la carne en ambos órdenes, alimentar a los caniches, leer el aviso, entrar, recoger el jarrón y volver. Sin condimento, los perros siguen vigilando y hay otra ración en la cocina. [Guía](docs/motor.md) · [Lógica](game/rooms/mansion.hpp) · [Textos](game/dialogues/mansion.json).
+
+- tests/aislado.py recompiló los paquetes en una carpeta temporal sin originales DOS. tests/comparar.py confirmó la igualdad SHA-256 de cada archivo extraído de ambos paquetes, incluidos isla.exe e isla.wasm.
+- Las doce pruebas del juego en Chromium pasaron con la versión empaquetada para web (mansión, audio, bosque, tienda, pueblo, circo, mapa, puente, camino, Carla, mirador y taberna).
+- Las seis pruebas de Windows pasaron. tests/pueblo.cpp recorre desde el mirador las rutas con carne normal y condimentada y comprueba la reposición en la cocina. tests/mansion.py parte de una partida preparada en la calle alta y verifica la postura de los perros, el aviso, las puertas y la recarga del vestíbulo con la cámara desplazada.
+- El formato ISLA 11 conserva siete datos nuevos. El editor permite modificar los quince guiones disponibles y previsualizar el aviso. tests/editor.py pasó con copias temporales.
+- research/mansion.py contrasta 27 intervenciones, cinco pistas y ocho rótulos. [Cobertura](research/cobertura.csv) registra 231 bloques parciales y 1.418 sin revisar de 1.649. No se certifica ningún bloque completo.
+- Siguen pendientes la secuencia del despacho, el sheriff, la obtención del ídolo y el resto de la aventura. [La investigación del despacho](research/despacho.json) documenta 17 acciones automáticas, aún sin ejecución en C++. Faltan la comparación con DOS de los tiempos y las animaciones, el sonido de la escena y la validación en macOS y Linux.
+
+## Hito 11 · La prueba de esgrima
+
+La versión 0.11.0 para [Windows](dist/nativo/Isla-0.11.0-Windows-x64.zip) y [web](dist/nativo/Isla-0.11.0-web-wasm32.zip) permite visitar a Carla, desafiarla, obtener la camiseta 721 y enseñar la prueba a los piratas del bar. Se conservan las dos camisetas por separado. [Guía](docs/motor.md), [encuentro](game/rooms/carla.hpp) y [reglas](game/dialogues/duelos.hpp).
+
+- tests/aislado.py recompiló el juego en una carpeta temporal sin los archivos DOS. tests/comparar.py verificó los SHA-256 de todos los archivos de ambos paquetes, incluido el ejecutable nativo y el módulo WebAssembly.
+- Pasaron once pruebas del juego en Chromium (Carla, puente, camino, web, taberna, audio, bosque, tienda, pueblo, circo y mapa) y la del editor en copias temporales.
+- Seis pruebas nativas superadas en ambos directorios. En tests/pueblo.cpp se continúa desde una partida del recorrido del mirador, migrada desde ISLA 8 tras la clase. Se ganaron tres duelos del camino y se perdieron cuatro. Con las siete réplicas aprendidas, el jugador perdió dos veces contra Carla antes de vencerla. La prueba atraviesa otra vez el bosque en cada revancha. Comprueba el guardado al salir, lee la camiseta, vuelve a la taberna y verifica la aceptación. También prueba los rechazos sin espada, sin entrenamiento y con menos de tres victorias.
+- tests/carla.py empieza junto a la casa con todas las respuestas conocidas. Comprueba el rechazo con dos victorias, el acceso con tres, los cinco aciertos mediante el menú desplazable, la recompensa y la recarga. [Duelo](build/carla-options1.png) y [lectura de la camiseta](build/carla-read.png). La prueba de navegador no sustituye al recorrido nativo.
+- El guardado ISLA 10 añade la memoria de Carla y lee las versiones 1 a 9. La prueba aislada de la taberna ahora prepara también los requisitos de esgrima correspondientes a la recompensa.
+- [Trazabilidad](research/cobertura.csv) de 1.649 bloques con 214 vínculos parciales y 1.435 sin revisar. Las poses, tiempos y retirada a la casa siguen aproximados. Faltan efectos de sonido, la visita del tendero, el reclutamiento, la respuesta sin confirmar al ataque 33 y la comprobación completa frente al original. El acceso a la mansión está investigado, pendiente de implementación.
+
+## Hito 10 · Duelos en los caminos
+
+La versión 0.10.0 para [Windows](dist/nativo/Isla-0.10.0-Windows-x64.zip) y [web](dist/nativo/Isla-0.10.0-web-wasm32.zip) conecta el mapa con la sala 49. Tras entrenar, selecciona a un viajero o espera en el cruce. [Controles](docs/motor.md) y [código del encuentro](game/rooms/camino.hpp).
+
+- tests/aislado.py reconstruyó ambas plataformas en una carpeta temporal sin los ejecutables y archivos de datos DOS. tests/comparar.py verificó que el contenido de cada paquete coincide por SHA-256 con la compilación local. La carpeta se creó antes de añadir carla.json, archivo que 0.10.0 solo usa en el editor.
+- Seis pruebas nativas superadas en ambos directorios. En tests/pueblo.cpp una partida con las dos respuestas iniciales sale de la escuela y elige las frases con el ratón y las teclas de desplazamiento. Consiguió tres victorias después de cuatro derrotas y aprendió cinco respuestas más. Comprueba el guardado tras cada duelo. Otra rama prueba la rendición, bloquea el guardado durante el encuentro y retorna al punto inicial.
+- En Chromium pasaron camino, puente y mapa. tests/camino.py prepara la partida a la salida del curso, espera a un viajero en el cruce, desafía al rival, usa un insulto genérico, aprende otro, se rinde y verifica el guardado tras recargar. Se inspeccionaron las capturas del [intercambio](build/road-animation.png) y de ambos menús.
+- El editor pasó las pruebas con catorce guiones. Las 45 intervenciones nuevas de Carla están preparadas para el siguiente hito y todavía no forman parte del juego compilado.
+- [Trazabilidad](research/cobertura.csv) de 1.649 bloques con 206 vínculos parciales y 1.443 sin revisar. Las poses, pausas, recorridos y tiempos son aproximados. Faltan los sonidos del duelo y la persistencia de los viajeros y de las conversaciones del camino. La maestra y la entrega de la camiseta 721 siguen pendientes.
+
+## Desarrollo tras 0.9.0 · Memoria de esgrima
+
+La escuela ahora escribe las dos parejas iniciales directamente en [el registro de esgrima](game/dialogues/duelos.hpp). ISLA 9 guarda por separado los ataques comunes, las réplicas, las frases de la maestra y los totales de victorias y derrotas. Los guardados ISLA 8 con la lección superada recuperan los dos pares. Una partida ISLA 9 requiere el ejecutable de desarrollo o la web recompilada. Los ZIP 0.9.0 siguen siendo la entrega anterior.
+
+- Se recompilaron Windows x64 y WebAssembly. Pasaron las seis pruebas nativas. tests/pueblo.cpp comprueba aprendizaje, repetición, rendición, exclusión de frases ya usadas, cambio de turno, tres victorias y cinco respuestas a la maestra. Ejecuta las reglas directamente después de la clase. Los encuentros aún no son jugables.
+- En Chromium se comprobó la migración de ISLA 8 con recarga y saldo de 173, el guardado del muelle, la conservación de las opciones de la taberna y el recorrido del bosque hasta el claro del tesoro. El editor pasó las pruebas con trece guiones y 58 frases de duelo sin duplicar la petición de repetición. Al regenerar recursos.hpp se obtuvo el mismo SHA-256 que en ambas compilaciones.
+- [Trazabilidad](research/cobertura.csv) de 1.649 bloques con 198 vínculos parciales y 1.451 sin revisar. research/duelos.py comprueba las condiciones de aprendizaje y los umbrales contra los guiones extraídos. Faltan la respuesta al ataque 33, los viajeros de la isla, los menús, las escenas de los duelos y la entrega del objeto 721. [Evidencias](research/README.md).
+
+## Hito 9 · El puente y la escuela de esgrima
+
+En la [versión 0.9.0](dist/nativo/) se puede entregar el arenque al duende, visitar la casa, pagar una clase, mostrar la espada y entrenar en el gimnasio. [Guía de juego](docs/motor.md). El código está en [puente.hpp](game/rooms/puente.hpp) y [gimnasio.hpp](game/rooms/gimnasio.hpp). El formato ISLA 8 conserva el peaje y el entrenamiento y lee las versiones 1 a 7.
+
+- tests/pueblo.cpp recorre desde el mirador la cocina, el circo, la compra del mapa, la pala y la espada, la excavación, el puente, la escuela y el regreso al bar. Verifica que ofrecer dinero al duende no reduce el saldo, que el arenque se consume una vez y que tras la clase quedan 173 de los 203 doblones. Comprueba también el umbral de pago con 30 y 31 y la falta de espada.
+- Pasaron seis pruebas nativas tanto en el proyecto como en una reconstrucción aislada. tests/comparar.py confirmó la igualdad de los archivos de Windows x64 y WebAssembly por SHA-256. Los perfiles y textos de encuentros añadidos después de iniciar la prueba aislada aún no intervienen en la compilación.
+- Pasaron las nueve pruebas de navegador en serie tras compilar la web (puente, taberna, circo, mapa, pueblo, audio, bosque, tienda y web). La repetición de taberna resolvió el tiempo de espera al recargar durante la compilación.
+- tests/puente.py parte de un guardado preparado en el mapa con el inventario necesario. Verifica el peaje, la clase y la recarga en Chromium. tests/editor.py pasó con los trece guiones sobre copias temporales, incluida la edición independiente de la respuesta del granjero.
+- [Trazabilidad](research/cobertura.csv) de 1.649 bloques con 194 vínculos parciales y 1.455 sin revisar. Las comprobaciones de puente, rivales y duelos validaron 53 y 104 intervenciones del puente y la escuela, seis perfiles, 68 intervenciones de esgrima y 32 asociaciones de insultos y respuestas. Queda por resolver el ataque 33.
+
+La clase enseña dos parejas de frases. Las reglas de aprendizaje y puntuación tienen pruebas unitarias, pero aún faltan los encuentros en el mapa, el combate interactivo y el desafío a la maestra. Faltan también el corte a la sala 76, gestos, efectos y ajustes de tiempo. El umbral de pago procede del guion y queda por contrastar con el juego original. Siguen pendientes la progresión completa, la edición de salas y la validación en macOS y Linux.
+
+## Hito 8 · Prueba del tesoro
+
+La [versión 0.8.0](dist/nativo/) permite pasar bajo el reloj a la calle alta, comprar la pala y la espada, excavar en la X y presentar la camiseta a los tres piratas del bar. El guardado ISLA 7 conserva las compras y la recompensa y acepta versiones 1 a 6. [Guía paso a paso](docs/motor.md).
+
+- En tests/pueblo.cpp el jugador parte del mirador, gana 478 en el circo, paga 100 por el mapa y 75 por la pala. Intenta salir sin pagar, devuelve el artículo, lo recoge de nuevo y lo compra. Llega al claro, recibe la camiseta, intenta repetir la excavación y regresa al bar. La prueba comprueba que la conversación cambia el estado del tesoro de conseguido a aceptado y que se mantiene al guardar y cargar.
+- Pasaron seis pruebas nativas en el proyecto y en una copia aislada. tests/comparar.py verificó los SHA-256 de los archivos de los dos paquetes. La compilación aislada se hizo antes de crear game/duelos.json, un archivo que todavía no utiliza el motor.
+- En navegador pasaron tienda, bosque, web, pueblo, taberna, circo, mapa y audio. Se repitió tienda tras ajustar la oclusión del agujero y conectar la prueba con el bar. tests/tienda.py prepara el saldo inicial en la calle alta y traslada la partida al claro tras la compra. Comprueba el cobro y la obtención de la camiseta, sin sustituir el recorrido nativo. También pasó tests/editor.py.
+- [Trazabilidad](research/cobertura.csv) de 1.649 bloques con 166 vínculos parciales y 1.483 sin revisar. Los diálogos de los duelos están extraídos pero no son jugables.
+
+Falta completar las demás ramas del tendero, sus ausencias, la devolución animada, efectos y tiempos de excavación, y las otras salidas de la calle alta. Quedan pendientes las pruebas de esgrima y robo, la progresión posterior y la validación en macOS y Linux.
+
+## Hito 7 · Del cruce a la X
+
+[Paquetes 0.7.0 de Windows y WebAssembly](dist/nativo/) y [recorrido](docs/motor.md). El bosque compone 20 escenarios con 47 salidas posibles. El mapa se puede consultar dentro del bosque. Se puede coger el pétalo, inspeccionar la raíz, mover el cartel del barranco, visitar el exterior de la casa y leer las pistas del claro. Las partidas ISLA 6 conservan estas decisiones y admiten las cinco versiones anteriores.
+
+- Las seis pruebas de Windows pasaron en el proyecto y en la reconstrucción aislada. tests/comparar.py verificó los SHA-256 de los archivos de ambos paquetes. La compilación no necesitó MONKEY.EXE ni los guiones recuperados en src.
+- tests/pueblo.cpp cubre el recorrido continuo desde el mirador, la compra del mapa, los veinte escenarios con desvíos, el regreso desde la X y la ruta del barranco. Verifica rutas entre las salidas visibles y guardado y carga. tests/bosque.py parte de una partida preparada con el mapa y comprueba la secuencia directa hasta la sala 64 en Chromium.
+- Pasaron las siete pruebas web de bosque, arranque, taberna, circo, mapa, pueblo y audio. El editor local pasó tests/editor.py con nueve guiones. Los dos últimos son textos preparados para la tienda y la excavación. Aún no están conectados a la lógica de juego.
+- [Inventario](research/cobertura.csv) de 1.649 bloques con 148 vínculos parciales y 1.501 sin revisar. Los diálogos preparados para la tienda no cuentan como lógica migrada.
+
+Aún no se puede comprar la pala ni excavar. Faltan el guía, el encuentro con la maestra, el uso del pétalo, fauna, música y efectos del bosque, y afinar animaciones y oclusión. La navegación de 201 incorpora una conexión inferida, documentada en [investigación](research/README.md). La validación no cubre aún macOS y Linux.
+
+## Hito 6 · El circo y el mapa del tesoro
+
+La [versión 0.6.0](dist/nativo/) permite coger la cacerola, negociar con los hermanos, usarla como casco y cobrar una vez los 478 doblones. El ciudadano del pueblo vende el mapa por 100. El inventario permite volver a leer el pergamino. Las partidas ISLA 5 conservan las decisiones y admiten versiones anteriores. [Recorrido y controles](docs/motor.md).
+
+- Las seis pruebas nativas pasaron en el proyecto y en la compilación aislada. tests/aislado.py reconstruyó ambos paquetes sin los archivos DOS ni src. tests/comparar.py confirmó la igualdad SHA-256 de cada archivo de los ZIP frente a la compilación normal.
+- En Windows, tests/pueblo.cpp recorre desde el mirador hasta el mapa comprado sin inyectar una partida. Comprueba los rechazos, el objeto incorrecto, el pago único, la vuelta al pueblo, el saldo de 378, la segunda lectura y el rechazo de la compra sin fondos.
+- En navegador pasaron web.py, mapa.py, pueblo.py, taberna.py, circo.py y audio_web.py. La prueba del circo parte de una partida preparada y cambia la posición para comprobar la venta. No acredita por sí sola el recorrido continuo. El editor pasó tests/editor.py con los seis guiones.
+- [Trazabilidad](research/cobertura.csv) de 1.649 bloques. Hay 125 vínculos parciales con C++ y 1.524 pendientes de revisar. Ninguna de estas cifras mide el porcentaje jugable.
+- El bosque tiene 20 configuraciones y 47 salidas registradas en game/rooms/bosque.json. La ruta del pergamino se verificó sobre los datos. El cruce del mapa aún no permite recorrerlo en el juego.
+
+Faltan los efectos 61 y 62, afinar tiempos y gestos de los hermanos, completar la conversación sobre la lima y comprobar la fidelidad respecto al original. Siguen pendientes el resto de la aventura, el editor de escenas y la validación en macOS y Linux.
+
+## Hito 5 · Conversaciones del bar y edición de textos
+
+Los [paquetes 0.5.0](dist/nativo/) de Windows x64 y WebAssembly se reconstruyeron desde una copia aislada de las fuentes y los recursos. Los hashes SHA-256 de los archivos de ambos paquetes coinciden con los del proyecto. Las seis pruebas de Windows pasaron en ambos directorios.
+
+- Las conversaciones con los tres jefes, Mancomb, Esteban, el vendedor y el perro tienen opciones y memoria en C++. Hay tres primeros planos y 228 entradas editables en game/dialogues/taberna.json. La partida ISLA 4 conserva las preguntas y los estados de las tres pruebas. Se mantiene la lectura de versiones 1 a 3.
+- La prueba taberna recorre 402 estados de menú y 67 opciones distintas en los escenarios preparados. Incluye la primera visita, preguntas repetidas, la información compartida entre piratas, la música, el guardado y la restauración. Se inyectaron las tres recompensas sólo en la prueba de las respuestas de entrega. Aún no se pueden obtener jugando. Falta integrar los puzles, el inventario general, la entrega de objetos y la progresión posterior. Los tiempos, los coros y los gestos son aproximados.
+- Pasaron en Chromium tests/taberna.py, tests/web.py, tests/pueblo.py, tests/mapa.py y tests/audio_web.py. El panel de opciones tras recargar coincidió píxel a píxel con el de la segunda visita y difería del de la primera. Se revisaron las capturas de los tres primeros planos.
+- El [editor de diálogos](editor/README.md) edita cuatro guiones. tests/editor.py verificó escritura y respaldo con copias temporales y detectó una modificación concurrente. Se revisaron vistas de escritorio y móvil. Queda la edición visual de ramificaciones, habitaciones, animaciones, zonas, variables y puzles.
+- El [registro](research/cobertura.csv) contiene 110 correspondencias parciales y 1.539 bloques pendientes de revisar. La aventura continúa incompleta. Siguen pendientes las otras plataformas, las comparaciones sistemáticas y las tareas del [plan](ROADMAP.md).
+
+## Hito 4 · Bar, cocina y calle baja
+
+Se han generado los paquetes 0.4.0 de Windows x64 y WebAssembly en dist/nativo. El juego sigue incompleto. Véanse [controles y compilación](docs/motor.md) y [evidencias de los guiones](research/README.md).
+
+La compilación aislada de 0.4.0 superó también las cinco pruebas de Windows. Los archivos internos de ambos paquetes coincidieron por SHA-256 con los del proyecto. El proceso se ejecutó en una carpeta temporal sin los originales, src ni research. Se usaron el mismo SDK y la misma versión de SDL.
+
+El [catálogo de textos](research/textos.json) contiene 4.437 entradas agrupadas por origen, entre ellas nombres de objetos, mensajes del sistema y diálogos. Las páginas se han separado para facilitar su revisión. El catálogo no determina qué opciones aparecen ni ejecuta conversaciones.
+
+- El muelle da acceso al bar (28) y a la calle (35). La primera salida del bar activa una secuencia entre las salas 70 y 72. Las 17 intervenciones están en game/dialogues/barco.json. El bar y el barco utilizan las partituras 101 y 100.
+- El cocinero se desplaza entre la cocina y las mesas. Cuando cruza la cortina, se puede entrar en la cocina (41). El inventario permite recoger tres objetos, usar carne o pescado en la olla y recuperar el estofado. El tablón permite apartar a la gaviota. El vuelo, las duraciones y los avisos del cocinero son aproximados.
+- La calle incluye el arco del muelle, el reloj, el cartel, las luces, los personajes iniciales y cuatro puertas con destinos persistentes. Se han añadido partidas ISLA 3 con lectura de versiones anteriores.
+- CTest en Windows superó mirador, costa, isla_mapa, pueblo y render. La prueba pueblo recorre desde el mirador hasta la cocina pasando por el mapa y el muelle. Verifica el aviso del cocinero, el acceso, la recogida, el estofado, el pescado, el regreso, las intervenciones del barco, la siguiente salida directa, las puertas y la memoria del reloj. Comprueba también que se conservan los estados serializados en varios puntos del recorrido.
+- Pasaron tests/web.py, tests/mapa.py, tests/audio_web.py y tests/pueblo.py en Chromium. La prueba de pueblo carga posiciones de exploración prefijadas para verificar tramos individuales. Se revisaron las capturas de las dos mitades del bar, el barco, la cocina y ambos extremos de la calle. Las capturas todavía no tienen una comparación automática con el original.
+- [Registro de bloques](research/cobertura.csv) con 1.649 entradas. Hay 95 relaciones parciales con código C++ y 1.554 bloques sin revisar en el registro. Ningún bloque se certifica como equivalente por la mera existencia del código.
+
+Siguen pendientes las conversaciones de los piratas, el vendedor y el perro, los condimentos y demás objetos, el acceso a las salas 29 y 34, las variantes posteriores de las escenas y el resto de la aventura. El inventario actual es específico de la cocina. Faltan efectos de sonido, editor visual y validación nativa en Linux y macOS. Los hitos inferiores describen versiones anteriores.
+
+## Hito 3 · Mapa, música y compilación aislada
+
+En Chromium pasaron tests/web.py, tests/mapa.py y tests/audio_web.py. Tras descubrir el circo, guardar y recargar la página, la partida volvió a producir el mismo registro de estado en la sala 52, posición (215, 118).
+
+- Desde el mirador (38) se accede al mapa (85). Hay rutas al mirador, al muelle (33), a la explanada (52) y a la costa (48). La cámara descubre el exterior del circo y cambia el nombre del destino. En la costa se puede examinar el cartel y subir y bajar del poste. El formato de guardado 2 conserva el descubrimiento y la posición en el poste y acepta partidas de la versión 1.
+- Se han convertido 20 partituras con 10.557 notas a JSON y MIDI. Se reproducen tres en el juego mediante síntesis FM propia y SDL3. La tarjeta del capítulo sigue la duración de la pista 104. El tempo y el timbre son aproximados. Faltan los demás efectos de sonido.
+- Las cuatro pruebas CTest de Windows x64 pasaron en el proyecto y en la copia aislada. La prueba isla cubre las cuatro rutas, cámara, observaciones, poste y guardado. La prueba de audio en Chromium midió picos de 0,151, cero y 0,207 al reproducir, silenciar y reanudar.
+- Los paquetes 0.3.0 de Windows x64 y web se reconstruyeron sin MONKEY, src, research, DOSBox ni ScummVM. Con la misma cadena de herramientas, `python tests/comparar.py` verificó igualdad SHA-256 de cada archivo de los paquetes normales y aislados. Se excluyen fechas y metadatos del contenedor ZIP. Registros en build/verificacion. Ver [instrucciones](docs/motor.md).
+
+Faltan el interior del circo, el cruce por cable, los encuentros del mapa, las salidas del muelle a 28 y 35 y la mayor parte del juego. Tampoco se ha completado el editor, la validación de fidelidad ni las pruebas en Linux y macOS. Los hitos inferiores describen versiones anteriores.
+
+## Hito 2 · Conversación y muelle
+
+- La entrada se conecta con la tarjeta de la primera parte (96), el muelle (33) y el regreso al mirador (38). La tarjeta usa una duración provisional de 105 pasos porque el audio todavía no está implementado. El muelle incorpora cámara, velocidades distintas en el barranco, lectura del cartel y apertura y cierre de la puerta. Las salidas a 28, 35 y 85 se identifican como pendientes.
+- El panel ofrece los doce verbos de SC_0022. Hay acciones específicas y respuestas genéricas, pero aún no se encadenan acciones de dos objetos. Se ha programado el saldo y el nombre de los doblones según OC_0497. Se comprueba con saldo simulado en la prueba de unidad. Queda conectar los intercambios reales de los puzles y el inventario general.
+- La conversación del vigía usa frases procedentes de LS_0202 y condiciones en C++. Se ha reescrito la deformación del apellido de SC_0141 y se conservan las preguntas anteriores. El estado posterior al secuestro se prueba en aislamiento, pendiente de la progresión. El generador de números y los tiempos son aproximados.
+- Se guarda una posición de exploración, orientación, saldo, marcas de conversación y puerta. No se convierte el formato de DOS. No se guardan secuencias en curso.
+- CTest en Windows x64 superó mirador, costa y render. costa comprueba transición inicial, cámara, cartel, puerta, regreso, opciones, memoria, dinero y serialización, incluido rechazo de datos no válidos. Chromium con tests/web.py mostró la conversación por teclado y ratón, avanzó al muelle y recuperó tras recargar el mismo encuadre y posición. La comparación cubre una región de 960 × 340 píxeles. La escritura a disco con SDL en el perfil de Windows no se ha probado aún.
+
+Quedan pendientes las demás salas y la totalidad de la aventura, sonido, editor, plataformas adicionales, fidelidad y comprobación de compilación aislada. El motor sólo usa recursos de las tres escenas indicadas. Los datos de investigación no se enlazan al producto.
+
+## Hito 1 · Entrada al mirador
+
+El producto nuevo está separado del prototipo DOS. Las fuentes del motor viven en engine y la escena en game/rooms/mirador.hpp. CMake genera recursos.hpp con tools/recursos.py a partir de datos abiertos. No invoca el ensamblador anterior, ejecutables del juego, emuladores ni otros motores. Se utilizan SDL3, el compilador de C++ y Python con Pillow.
+
+### Pruebas ejecutadas
+
+- Windows x64, Visual Studio 2022. CTest mirador recorre la presentación del vigía y Guybrush hasta la posición de las escaleras. Resultado actual de la prueba de lógica de la escena, 25 páginas y 2.034 pasos de simulación. También se prueba una ruta desde la derecha hasta el vigía. CTest render arranca el ejecutable real con SDL en modo de vídeo de prueba y presenta un fotograma.
+- WebAssembly, Emscripten 4.0.10. tests/web.py abre Chromium, comprueba los recursos solicitados, genera capturas en build y prueba entrada con teclado y ratón. En la sesión observada se solicitaron únicamente /, /isla.js e /isla.wasm. Verificación visual de la escena de presentación en build/dialogue.png.
+- research/analizar.py y research/dispatch.py extraen la imagen de programa y localizan 256 entradas de despacho. Los listados son parciales. Ver [evidencias](research/README.md).
+- Migración inicial de 83 fichas de sala con 939 registros de objetos. 81 fondos, 606 imágenes de objetos, 83 paletas, 63 máscaras de fondo, 120 hojas de sprites con 3.052 celdas referenciadas y 4 tipografías. Se ha inspeccionado una muestra de los gráficos. El motor sólo integra los elementos necesarios para el mirador.
+
+### Limitaciones al cierre del primer hito
+
+La presentación del mirador es la primera secuencia reescrita. La última acción del guion LS_0203, activar el objeto de las escaleras, aún no abre la escena siguiente. Esc habilita exploración a pie en la sala actual. No hay un juego completo. Faltan, entre otros, verbos, conversación interactiva LS_0202, música, efectos, inventario, guardado, editor, demás salas y puzles. La cadencia, posición de los textos, escalado y animación son aproximados. No se ha certificado fidelidad fotograma a fotograma ni se han probado Mac o Linux con el motor propio. No se ha completado la decompilación ni la verificación de una compilación aislada desde un directorio limpio.
+
+El material previo en web, dist y motor permanece separado como referencia. Las compilaciones nuevas se encuentran en build/isla-windows y build/isla-web. Ver [plan](ROADMAP.md).

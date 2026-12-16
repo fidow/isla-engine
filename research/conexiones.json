@@ -1,0 +1,3789 @@
+[
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "07A3",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0820",
+    "tipo": "cambio de escena",
+    "destino": 38
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0854",
+    "tipo": "cambio de escena",
+    "destino": 59
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0859",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "085E",
+    "tipo": "cambio de escena",
+    "destino": 29
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0863",
+    "tipo": "cambio de escena",
+    "destino": 83
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "086E",
+    "tipo": "cambio de escena",
+    "destino": 35
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "087A",
+    "tipo": "cambio de escena",
+    "destino": 44
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "087F",
+    "tipo": "cambio de escena",
+    "destino": 64
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "08CD",
+    "tipo": "cambio de escena",
+    "destino": 25
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "08DC",
+    "tipo": "cambio de escena",
+    "destino": 75
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "091B",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0920",
+    "tipo": "cambio de escena",
+    "destino": 29
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "094A",
+    "tipo": "cambio de escena",
+    "destino": 7
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0955",
+    "tipo": "cambio de escena",
+    "destino": 8
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0960",
+    "tipo": "cambio de escena",
+    "destino": 17
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0965",
+    "tipo": "cambio de escena",
+    "destino": 14
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0988",
+    "tipo": "cambio de escena",
+    "destino": 8
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0990",
+    "tipo": "cambio de escena",
+    "destino": 14
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "09AE",
+    "tipo": "cambio de escena",
+    "destino": 20
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "09B9",
+    "tipo": "cambio de escena",
+    "destino": 25
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "09CD",
+    "tipo": "cambio de escena",
+    "destino": 20
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "09F3",
+    "tipo": "cambio de escena",
+    "destino": 20
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0A08",
+    "tipo": "cambio de escena",
+    "destino": 18
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0A2A",
+    "tipo": "cambio de escena",
+    "destino": 75
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0A55",
+    "tipo": "cambio de escena",
+    "destino": 75
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0A8A",
+    "tipo": "cambio de escena",
+    "destino": 75
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0A9B",
+    "tipo": "cambio de escena",
+    "destino": 25
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0AC9",
+    "tipo": "cambio de escena",
+    "destino": 80
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0ADD",
+    "tipo": "cambio de escena",
+    "destino": 80
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0AE2",
+    "tipo": "cambio de escena",
+    "destino": 40
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0AF3",
+    "tipo": "cambio de escena",
+    "destino": 41
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0B15",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0B2B",
+    "tipo": "cambio de escena",
+    "destino": 20
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0B30",
+    "tipo": "cambio de escena",
+    "destino": 83
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0B35",
+    "tipo": "cambio de escena",
+    "destino": 69
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0B70",
+    "tipo": "cambio de escena",
+    "destino": 41
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0B75",
+    "tipo": "cambio de escena",
+    "destino": 215
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0B7A",
+    "tipo": "cambio de escena",
+    "destino": 36
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0BA5",
+    "tipo": "cambio de escena",
+    "destino": 28
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0BAA",
+    "tipo": "cambio de escena",
+    "destino": 41
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0BB4",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0BCF",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0C03",
+    "tipo": "cambio de escena",
+    "destino": 41
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0C22",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0C44",
+    "tipo": "cambio de escena",
+    "destino": 29
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0C5F",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0C7F",
+    "tipo": "cambio de escena",
+    "destino": 17
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0C9E",
+    "tipo": "cambio de escena",
+    "destino": 8
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0CBC",
+    "tipo": "cambio de escena",
+    "destino": 7
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0CD3",
+    "tipo": "cambio de escena",
+    "destino": 14
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0CF9",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0CFE",
+    "tipo": "cambio de escena",
+    "destino": 83
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0D14",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0D2A",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0D40",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0D76",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0D96",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0DBB",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0DC0",
+    "tipo": "cambio de escena",
+    "destino": 31
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0DCC",
+    "tipo": "cambio de escena",
+    "destino": 53
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0DF9",
+    "tipo": "cambio de escena",
+    "destino": 89
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0E05",
+    "tipo": "cambio de escena",
+    "destino": 7
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0001",
+    "posicion": "0E16",
+    "tipo": "cambio de escena",
+    "destino": 30
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0004",
+    "posicion": "01D4",
+    "tipo": "cambio de escena",
+    "destino": 89
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0149",
+    "posicion": "0014",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 10,
+    "origen": 10,
+    "bloque": "SC_0149",
+    "posicion": "0051",
+    "tipo": "cambio de escena",
+    "destino": 10
+  },
+  {
+    "archivo": 33,
+    "origen": 33,
+    "bloque": "OC_0435",
+    "posicion": "0020",
+    "objeto": 435,
+    "nombre": "barranco",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 38,
+    "entrada": 494,
+    "caminar": [
+      244,
+      106
+    ],
+    "directo": true,
+    "nombre_entrada": "escaleras"
+  },
+  {
+    "archivo": 33,
+    "origen": 33,
+    "bloque": "OC_0436",
+    "posicion": "001C",
+    "objeto": 436,
+    "nombre": "arco",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 35,
+    "entrada": 458,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "arco"
+  },
+  {
+    "archivo": 33,
+    "origen": 33,
+    "bloque": "OC_0437",
+    "posicion": "0041",
+    "objeto": 437,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 28,
+    "entrada": 322,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "OC_0494",
+    "posicion": "0045",
+    "objeto": 494,
+    "nombre": "escaleras",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 83,
+    "entrada": 862,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "muelle"
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "OC_0494",
+    "posicion": "0057",
+    "objeto": 494,
+    "nombre": "escaleras",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 83,
+    "entrada": 862,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "muelle"
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "OC_0494",
+    "posicion": "0069",
+    "objeto": 494,
+    "nombre": "escaleras",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "cambio de escena",
+    "destino": 96
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "OC_0494",
+    "posicion": "006E",
+    "objeto": 494,
+    "nombre": "escaleras",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 33,
+    "entrada": 435,
+    "caminar": [
+      346,
+      133
+    ],
+    "directo": false,
+    "nombre_entrada": "barranco"
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "OC_0496",
+    "posicion": "0022",
+    "objeto": 496,
+    "nombre": "camino",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 868,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puesto de vigía"
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "SC_0117",
+    "posicion": "0005",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "SC_0117",
+    "posicion": "0034",
+    "tipo": "cambio de escena",
+    "destino": 70
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "SC_0117",
+    "posicion": "00B8",
+    "tipo": "cambio de escena",
+    "destino": 72
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "SC_0117",
+    "posicion": "058E",
+    "tipo": "viaje",
+    "destino": 33,
+    "entrada": 437,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "SC_0118",
+    "posicion": "0005",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "SC_0118",
+    "posicion": "0037",
+    "tipo": "cambio de escena",
+    "destino": 70
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "SC_0118",
+    "posicion": "00EE",
+    "tipo": "cambio de escena",
+    "destino": 72
+  },
+  {
+    "archivo": 38,
+    "origen": 38,
+    "bloque": "SC_0118",
+    "posicion": "062A",
+    "tipo": "viaje",
+    "destino": "Local[1]",
+    "entrada": "Local[0]",
+    "caminar": null,
+    "directo": false
+  },
+  {
+    "archivo": 61,
+    "origen": 61,
+    "bloque": "OC_0719",
+    "posicion": "0049",
+    "objeto": 719,
+    "nombre": "camino",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 866,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "cruce"
+  },
+  {
+    "archivo": 61,
+    "origen": 61,
+    "bloque": "SC_0058",
+    "posicion": "000C",
+    "tipo": "cambio de escena",
+    "destino": 62
+  },
+  {
+    "archivo": 61,
+    "origen": 61,
+    "bloque": "SC_0061",
+    "posicion": "0025",
+    "tipo": "cambio de escena",
+    "destino": 62
+  },
+  {
+    "archivo": 61,
+    "origen": 61,
+    "bloque": "SC_0113",
+    "posicion": "000B",
+    "tipo": "cambio de escena",
+    "destino": 44
+  },
+  {
+    "archivo": 61,
+    "origen": 61,
+    "bloque": "SC_0121",
+    "posicion": "0079",
+    "tipo": "cambio de escena",
+    "destino": 44
+  },
+  {
+    "archivo": 61,
+    "origen": 61,
+    "bloque": "SC_0121",
+    "posicion": "0364",
+    "tipo": "cambio de escena",
+    "destino": 61
+  },
+  {
+    "archivo": 61,
+    "origen": 61,
+    "bloque": "SC_0136",
+    "posicion": "0033",
+    "tipo": "cambio de escena",
+    "destino": 44
+  },
+  {
+    "archivo": 63,
+    "origen": 63,
+    "bloque": "SC_0120",
+    "posicion": "01F8",
+    "tipo": "cambio de escena",
+    "destino": 63
+  },
+  {
+    "archivo": 90,
+    "origen": 90,
+    "bloque": "SC_0152",
+    "posicion": "0030",
+    "tipo": "cambio de escena",
+    "destino": 90
+  },
+  {
+    "archivo": 96,
+    "origen": 96,
+    "bloque": "LS_0200",
+    "posicion": "0020",
+    "tipo": "viaje",
+    "destino": 33,
+    "entrada": 435,
+    "caminar": [
+      346,
+      133
+    ],
+    "directo": false,
+    "nombre_entrada": "barranco"
+  },
+  {
+    "archivo": 28,
+    "origen": 28,
+    "bloque": "LS_0218",
+    "posicion": "0018",
+    "tipo": "viaje",
+    "destino": 41,
+    "entrada": 894,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 28,
+    "origen": 28,
+    "bloque": "OC_0322",
+    "posicion": "0091",
+    "objeto": 322,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 33,
+    "entrada": 437,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 29,
+    "origen": 29,
+    "bloque": "OC_0381",
+    "posicion": "007E",
+    "objeto": 381,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 35,
+    "entrada": 452,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 35,
+    "origen": 35,
+    "bloque": "OC_0452",
+    "posicion": "0074",
+    "objeto": 452,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 29,
+    "entrada": 381,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 35,
+    "origen": 35,
+    "bloque": "OC_0458",
+    "posicion": "0088",
+    "objeto": 458,
+    "nombre": "arco",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 83,
+    "entrada": 863,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "muelle"
+  },
+  {
+    "archivo": 35,
+    "origen": 35,
+    "bloque": "OC_0458",
+    "posicion": "009A",
+    "objeto": 458,
+    "nombre": "arco",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 83,
+    "entrada": 863,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "muelle"
+  },
+  {
+    "archivo": 35,
+    "origen": 35,
+    "bloque": "OC_0458",
+    "posicion": "00A2",
+    "objeto": 458,
+    "nombre": "arco",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 33,
+    "entrada": 436,
+    "caminar": [
+      992,
+      114
+    ],
+    "directo": false,
+    "nombre_entrada": "arco"
+  },
+  {
+    "archivo": 35,
+    "origen": 35,
+    "bloque": "OC_0459",
+    "posicion": "002F",
+    "objeto": 459,
+    "nombre": "arco",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 34,
+    "entrada": 442,
+    "caminar": [
+      750,
+      128
+    ],
+    "directo": false,
+    "nombre_entrada": "arco"
+  },
+  {
+    "archivo": 41,
+    "origen": 41,
+    "bloque": "OC_0894",
+    "posicion": "0048",
+    "objeto": 894,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 28,
+    "entrada": 323,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 79,
+    "origen": 79,
+    "bloque": "SC_0088",
+    "posicion": "0009",
+    "tipo": "cambio de escena",
+    "destino": 79
+  },
+  {
+    "archivo": 79,
+    "origen": 79,
+    "bloque": "SC_0088",
+    "posicion": "12F6",
+    "tipo": "cambio de escena",
+    "destino": 28
+  },
+  {
+    "archivo": 81,
+    "origen": 81,
+    "bloque": "SC_0089",
+    "posicion": "0009",
+    "tipo": "cambio de escena",
+    "destino": 81
+  },
+  {
+    "archivo": 81,
+    "origen": 81,
+    "bloque": "SC_0089",
+    "posicion": "0EC6",
+    "tipo": "cambio de escena",
+    "destino": 28
+  },
+  {
+    "archivo": 82,
+    "origen": 82,
+    "bloque": "SC_0090",
+    "posicion": "0009",
+    "tipo": "cambio de escena",
+    "destino": 82
+  },
+  {
+    "archivo": 82,
+    "origen": 82,
+    "bloque": "SC_0090",
+    "posicion": "05CD",
+    "tipo": "cambio de escena",
+    "destino": 28
+  },
+  {
+    "archivo": 83,
+    "origen": 83,
+    "bloque": "OC_0863",
+    "posicion": "0047",
+    "objeto": 863,
+    "nombre": "muelle",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 35,
+    "entrada": 458,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "arco"
+  },
+  {
+    "archivo": 23,
+    "origen": 23,
+    "bloque": "SC_0116",
+    "posicion": "000E",
+    "tipo": "cambio de escena",
+    "destino": 23
+  },
+  {
+    "archivo": 30,
+    "origen": 30,
+    "bloque": "LS_0204",
+    "posicion": "003E",
+    "tipo": "viaje",
+    "destino": 34,
+    "entrada": 446,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 31,
+    "origen": 31,
+    "bloque": "OC_0413",
+    "posicion": "0049",
+    "objeto": 413,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 34,
+    "entrada": 443,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "entrada"
+  },
+  {
+    "archivo": 32,
+    "origen": 32,
+    "bloque": "OC_0433",
+    "posicion": "001D",
+    "objeto": 433,
+    "nombre": "calle",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 34,
+    "entrada": 441,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "callejón"
+  },
+  {
+    "archivo": 34,
+    "origen": 34,
+    "bloque": "OC_0440",
+    "posicion": "0031",
+    "objeto": 440,
+    "nombre": "mansión de la Gobernadora",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 36,
+    "entrada": 474,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "senda"
+  },
+  {
+    "archivo": 34,
+    "origen": 34,
+    "bloque": "OC_0441",
+    "posicion": "0025",
+    "objeto": 441,
+    "nombre": "callejón",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 32,
+    "entrada": 433,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "calle"
+  },
+  {
+    "archivo": 34,
+    "origen": 34,
+    "bloque": "OC_0442",
+    "posicion": "0021",
+    "objeto": 442,
+    "nombre": "arco",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 35,
+    "entrada": 459,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "arco"
+  },
+  {
+    "archivo": 34,
+    "origen": 34,
+    "bloque": "OC_0443",
+    "posicion": "0024",
+    "objeto": 443,
+    "nombre": "entrada",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 31,
+    "entrada": 413,
+    "caminar": [
+      262,
+      120
+    ],
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 34,
+    "origen": 34,
+    "bloque": "OC_0446",
+    "posicion": "0059",
+    "objeto": 446,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 30,
+    "entrada": 401,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 34,
+    "origen": 34,
+    "bloque": "OC_0447",
+    "posicion": "0056",
+    "objeto": 447,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 78,
+    "entrada": 819,
+    "caminar": [
+      145,
+      142
+    ],
+    "directo": false,
+    "nombre_entrada": "salida"
+  },
+  {
+    "archivo": 53,
+    "origen": 53,
+    "bloque": "LS_0217",
+    "posicion": "0372",
+    "tipo": "viaje",
+    "destino": 83,
+    "entrada": 862,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "muelle"
+  },
+  {
+    "archivo": 53,
+    "origen": 53,
+    "bloque": "OC_0633",
+    "posicion": "006E",
+    "objeto": 633,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 36,
+    "entrada": 473,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "OC_0819",
+    "posicion": "0022",
+    "objeto": 819,
+    "nombre": "salida",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 34,
+    "entrada": 447,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "OC_0820",
+    "posicion": "0022",
+    "objeto": 820,
+    "nombre": "salida",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 34,
+    "entrada": 447,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "SC_0125",
+    "posicion": "00BC",
+    "tipo": "cambio de escena",
+    "destino": 85
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "SC_0125",
+    "posicion": "00DE",
+    "tipo": "cambio de escena",
+    "destino": "Local[3]"
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "SC_0130",
+    "posicion": "0005",
+    "tipo": "cambio de escena",
+    "destino": 85
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "SC_0130",
+    "posicion": "00ED",
+    "tipo": "cambio de escena",
+    "destino": 59
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "SC_0134",
+    "posicion": "004B",
+    "tipo": "cambio de escena",
+    "destino": 85
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "SC_0134",
+    "posicion": "00E3",
+    "tipo": "cambio de escena",
+    "destino": 10
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "SC_0134",
+    "posicion": "017F",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 78,
+    "origen": 78,
+    "bloque": "SC_0148",
+    "posicion": "00F3",
+    "tipo": "cambio de escena",
+    "destino": 89
+  },
+  {
+    "archivo": 89,
+    "origen": 89,
+    "bloque": "SC_0127",
+    "posicion": "0005",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 89,
+    "origen": 89,
+    "bloque": "SC_0135",
+    "posicion": "03A4",
+    "tipo": "cambio de escena",
+    "destino": 89
+  },
+  {
+    "archivo": 89,
+    "origen": 89,
+    "bloque": "SC_0135",
+    "posicion": "0441",
+    "tipo": "cambio de escena",
+    "destino": 89
+  },
+  {
+    "archivo": 89,
+    "origen": 89,
+    "bloque": "SC_0142",
+    "posicion": "0000",
+    "tipo": "cambio de escena",
+    "destino": 83
+  },
+  {
+    "archivo": 89,
+    "origen": 89,
+    "bloque": "SC_0143",
+    "posicion": "0005",
+    "tipo": "cambio de escena",
+    "destino": 27
+  },
+  {
+    "archivo": 89,
+    "origen": 89,
+    "bloque": "SC_0143",
+    "posicion": "0150",
+    "tipo": "cambio de escena",
+    "destino": 130
+  },
+  {
+    "archivo": 36,
+    "origen": 36,
+    "bloque": "OC_0473",
+    "posicion": "0048",
+    "objeto": 473,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 53,
+    "entrada": 633,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 36,
+    "origen": 36,
+    "bloque": "OC_0474",
+    "posicion": "001D",
+    "objeto": 474,
+    "nombre": "senda",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 34,
+    "entrada": 440,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "mansión de la Gobernadora"
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "OC_0593",
+    "posicion": "001E",
+    "objeto": 593,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 871,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "casa"
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "OC_0595",
+    "posicion": "001E",
+    "objeto": 595,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 871,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "casa"
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "SC_0057",
+    "posicion": "0578",
+    "tipo": "cambio de escena",
+    "destino": 76
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "SC_0057",
+    "posicion": "076A",
+    "tipo": "cambio de escena",
+    "destino": 43
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "SC_0057",
+    "posicion": "100F",
+    "tipo": "cambio de escena",
+    "destino": 60
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "SC_0057",
+    "posicion": "1405",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "SC_0057",
+    "posicion": "142C",
+    "tipo": "cambio de escena",
+    "destino": 60
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "SC_0057",
+    "posicion": "1478",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "SC_0057",
+    "posicion": "14A3",
+    "tipo": "cambio de escena",
+    "destino": 60
+  },
+  {
+    "archivo": 43,
+    "origen": 43,
+    "bloque": "SC_0057",
+    "posicion": "1DC9",
+    "tipo": "cambio de escena",
+    "destino": 43
+  },
+  {
+    "archivo": 58,
+    "origen": 201,
+    "bloque": "OC_0666",
+    "posicion": "002B",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 64,
+    "entrada": 727,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino del bosque"
+  },
+  {
+    "archivo": 58,
+    "origen": 203,
+    "bloque": "OC_0666",
+    "posicion": "003D",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 215,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 204,
+    "bloque": "OC_0666",
+    "posicion": "004F",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 211,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 215,
+    "bloque": "OC_0666",
+    "posicion": "00D8",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 203,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 207,
+    "bloque": "OC_0666",
+    "posicion": "00EA",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 211,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 211,
+    "bloque": "OC_0666",
+    "posicion": "00FC",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 207,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 212,
+    "bloque": "OC_0666",
+    "posicion": "010E",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 207,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 213,
+    "bloque": "OC_0666",
+    "posicion": "0120",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 205,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 214,
+    "bloque": "OC_0666",
+    "posicion": "0132",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 208,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 205,
+    "bloque": "OC_0666",
+    "posicion": "0144",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 202,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 216,
+    "bloque": "OC_0666",
+    "posicion": "0156",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 211,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 217,
+    "bloque": "OC_0666",
+    "posicion": "0168",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 209,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 218,
+    "bloque": "OC_0666",
+    "posicion": "017A",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 215,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 219,
+    "bloque": "OC_0666",
+    "posicion": "018C",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 207,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 220,
+    "bloque": "OC_0666",
+    "posicion": "019E",
+    "objeto": 666,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 210,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 201,
+    "bloque": "OC_0668",
+    "posicion": "002B",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 216,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 202,
+    "bloque": "OC_0668",
+    "posicion": "003D",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 205,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 203,
+    "bloque": "OC_0668",
+    "posicion": "004F",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 202,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 215,
+    "bloque": "OC_0668",
+    "posicion": "0061",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 218,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 206,
+    "bloque": "OC_0668",
+    "posicion": "0073",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 201,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 207,
+    "bloque": "OC_0668",
+    "posicion": "0085",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 212,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 208,
+    "bloque": "OC_0668",
+    "posicion": "0097",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 214,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 209,
+    "bloque": "OC_0668",
+    "posicion": "00A9",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 61,
+    "entrada": 719,
+    "caminar": [
+      13,
+      125
+    ],
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 210,
+    "bloque": "OC_0668",
+    "posicion": "00BB",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 220,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 211,
+    "bloque": "OC_0668",
+    "posicion": "00CD",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 216,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 212,
+    "bloque": "OC_0668",
+    "posicion": "00DF",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 204,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 213,
+    "bloque": "OC_0668",
+    "posicion": "00F1",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 220,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 214,
+    "bloque": "OC_0668",
+    "posicion": "0103",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 210,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 205,
+    "bloque": "OC_0668",
+    "posicion": "0115",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 213,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 218,
+    "bloque": "OC_0668",
+    "posicion": "0127",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 866,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "cruce"
+  },
+  {
+    "archivo": 58,
+    "origen": 219,
+    "bloque": "OC_0668",
+    "posicion": "0139",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 208,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 220,
+    "bloque": "OC_0668",
+    "posicion": "014B",
+    "objeto": 668,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 213,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 201,
+    "bloque": "OC_0669",
+    "posicion": "002B",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 206,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 202,
+    "bloque": "OC_0669",
+    "posicion": "003D",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 203,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 204,
+    "bloque": "OC_0669",
+    "posicion": "004F",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 212,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 215,
+    "bloque": "OC_0669",
+    "posicion": "007D",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 220,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 207,
+    "bloque": "OC_0669",
+    "posicion": "008F",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 219,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 208,
+    "bloque": "OC_0669",
+    "posicion": "00A1",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 219,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 209,
+    "bloque": "OC_0669",
+    "posicion": "00B3",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 217,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 210,
+    "bloque": "OC_0669",
+    "posicion": "00C5",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 214,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 211,
+    "bloque": "OC_0669",
+    "posicion": "00D7",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 204,
+    "entrada": 666,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 212,
+    "bloque": "OC_0669",
+    "posicion": "00E9",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 213,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 213,
+    "bloque": "OC_0669",
+    "posicion": "00FB",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 212,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 205,
+    "bloque": "OC_0669",
+    "posicion": "010D",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 217,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 216,
+    "bloque": "OC_0669",
+    "posicion": "011F",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 201,
+    "entrada": 668,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 217,
+    "bloque": "OC_0669",
+    "posicion": "0131",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 205,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 58,
+    "origen": 220,
+    "bloque": "OC_0669",
+    "posicion": "0143",
+    "objeto": 669,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 215,
+    "entrada": 669,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 59,
+    "origen": 59,
+    "bloque": "OC_0679",
+    "posicion": "0022",
+    "objeto": 679,
+    "nombre": "camino",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 870,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "luces@@@@@@@@@@@@@"
+  },
+  {
+    "archivo": 59,
+    "origen": 59,
+    "bloque": "SC_0056",
+    "posicion": "2535",
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 870,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "luces@@@@@@@@@@@@@"
+  },
+  {
+    "archivo": 60,
+    "origen": 60,
+    "bloque": "OC_0713",
+    "posicion": "0041",
+    "objeto": 713,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 43,
+    "entrada": 592,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "LS_0200",
+    "posicion": "0011",
+    "tipo": "viaje",
+    "destino": 57,
+    "entrada": 635,
+    "caminar": [
+      78,
+      136
+    ],
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0865",
+    "posicion": "001D",
+    "objeto": 865,
+    "nombre": "costa",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 48,
+    "entrada": 597,
+    "caminar": [
+      22,
+      134
+    ],
+    "directo": true,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0866",
+    "posicion": "001D",
+    "objeto": 866,
+    "nombre": "cruce",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 218,
+    "entrada": 668,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0867",
+    "posicion": "0021",
+    "objeto": 867,
+    "nombre": "esplanada",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 52,
+    "entrada": 623,
+    "caminar": [
+      430,
+      130
+    ],
+    "directo": true,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0868",
+    "posicion": "0027",
+    "objeto": 868,
+    "nombre": "puesto de vigía",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 38,
+    "entrada": 496,
+    "caminar": [
+      228,
+      141
+    ],
+    "directo": true,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0869",
+    "posicion": "002A",
+    "objeto": 869,
+    "nombre": "puente",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 57,
+    "entrada": 635,
+    "caminar": [
+      78,
+      136
+    ],
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0869",
+    "posicion": "0035",
+    "objeto": 869,
+    "nombre": "puente",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 57,
+    "entrada": 636,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0870",
+    "posicion": "002A",
+    "objeto": 870,
+    "nombre": "luces@@@@@@@@@@@@@",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 59,
+    "entrada": 679,
+    "caminar": [
+      53,
+      121
+    ],
+    "directo": true,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0871",
+    "posicion": "001C",
+    "objeto": 871,
+    "nombre": "casa",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 43,
+    "entrada": 593,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0872",
+    "posicion": "003E",
+    "objeto": 872,
+    "nombre": "pueblo",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 83,
+    "entrada": 862,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "muelle"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0872",
+    "posicion": "0050",
+    "objeto": 872,
+    "nombre": "pueblo",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 83,
+    "entrada": 862,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "muelle"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0872",
+    "posicion": "0058",
+    "objeto": 872,
+    "nombre": "pueblo",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 33,
+    "entrada": 435,
+    "caminar": [
+      307,
+      133
+    ],
+    "directo": false,
+    "nombre_entrada": "barranco"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "OC_0994",
+    "posicion": "0059",
+    "objeto": 994,
+    "nombre": "Sword Master",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 61,
+    "entrada": 719,
+    "caminar": [
+      13,
+      125
+    ],
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 85,
+    "origen": 85,
+    "bloque": "SC_0111",
+    "posicion": "0035",
+    "tipo": "cambio de escena",
+    "destino": 49
+  },
+  {
+    "archivo": 7,
+    "origen": 7,
+    "bloque": "OC_0090",
+    "posicion": "0022",
+    "objeto": 90,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 19,
+    "entrada": 261,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 7,
+    "origen": 7,
+    "bloque": "OC_0091",
+    "posicion": "002F",
+    "objeto": 91,
+    "nombre": "trozo de papel",
+    "acciones_posibles": [
+      "Usar",
+      "Mirar"
+    ],
+    "tipo": "cambio de escena",
+    "destino": 84
+  },
+  {
+    "archivo": 8,
+    "origen": 8,
+    "bloque": "OC_0093",
+    "posicion": "002F",
+    "objeto": 93,
+    "nombre": "escalera",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 9,
+    "entrada": 110,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "escotilla"
+  },
+  {
+    "archivo": 9,
+    "origen": 9,
+    "bloque": "OC_0109",
+    "posicion": "002F",
+    "objeto": 109,
+    "nombre": "escalera",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 19,
+    "entrada": 262,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "escotilla"
+  },
+  {
+    "archivo": 9,
+    "origen": 9,
+    "bloque": "OC_0110",
+    "posicion": "0030",
+    "objeto": 110,
+    "nombre": "escotilla",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 8,
+    "entrada": 93,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "escalera"
+  },
+  {
+    "archivo": 9,
+    "origen": 9,
+    "bloque": "OC_0111",
+    "posicion": "001E",
+    "objeto": 111,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 14,
+    "entrada": 184,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "escalera"
+  },
+  {
+    "archivo": 14,
+    "origen": 14,
+    "bloque": "OC_0184",
+    "posicion": "0032",
+    "objeto": 184,
+    "nombre": "escalera",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 9,
+    "entrada": 111,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 14,
+    "origen": 14,
+    "bloque": "SC_0105",
+    "posicion": "0111",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 14,
+    "origen": 14,
+    "bloque": "SC_0105",
+    "posicion": "0117",
+    "tipo": "cambio de escena",
+    "destino": 87
+  },
+  {
+    "archivo": 14,
+    "origen": 14,
+    "bloque": "SC_0105",
+    "posicion": "01FD",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 14,
+    "origen": 14,
+    "bloque": "SC_0105",
+    "posicion": "023A",
+    "tipo": "cambio de escena",
+    "destino": 14
+  },
+  {
+    "archivo": 17,
+    "origen": 17,
+    "bloque": "OC_0250",
+    "posicion": "009A",
+    "objeto": 250,
+    "nombre": "cubierta",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 19,
+    "entrada": 266,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "escala de cuerda"
+  },
+  {
+    "archivo": 19,
+    "origen": 19,
+    "bloque": "OC_0261",
+    "posicion": "0076",
+    "objeto": 261,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 7,
+    "entrada": 90,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 19,
+    "origen": 19,
+    "bloque": "OC_0262",
+    "posicion": "0030",
+    "objeto": 262,
+    "nombre": "escotilla",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 9,
+    "entrada": 109,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "escalera"
+  },
+  {
+    "archivo": 19,
+    "origen": 19,
+    "bloque": "OC_0266",
+    "posicion": "004C",
+    "objeto": 266,
+    "nombre": "escala de cuerda",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 17,
+    "entrada": 250,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "cubierta"
+  },
+  {
+    "archivo": 19,
+    "origen": 19,
+    "bloque": "SC_0104",
+    "posicion": "005E",
+    "tipo": "cambio de escena",
+    "destino": 87
+  },
+  {
+    "archivo": 19,
+    "origen": 19,
+    "bloque": "SC_0104",
+    "posicion": "00E4",
+    "tipo": "cambio de escena",
+    "destino": 98
+  },
+  {
+    "archivo": 19,
+    "origen": 19,
+    "bloque": "SC_0104",
+    "posicion": "00F4",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 19,
+    "origen": 19,
+    "bloque": "SC_0104",
+    "posicion": "00F6",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 37,
+    "origen": 37,
+    "bloque": "LS_0205",
+    "posicion": "0508",
+    "tipo": "viaje",
+    "destino": 48,
+    "entrada": 596,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 37,
+    "origen": 37,
+    "bloque": "LS_0207",
+    "posicion": "0198",
+    "tipo": "viaje",
+    "destino": 48,
+    "entrada": 596,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 37,
+    "origen": 37,
+    "bloque": "OC_0477",
+    "posicion": "0041",
+    "objeto": 477,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 48,
+    "entrada": 596,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 37,
+    "origen": 37,
+    "bloque": "SC_0049",
+    "posicion": "0090",
+    "tipo": "cambio de escena",
+    "destino": 50
+  },
+  {
+    "archivo": 37,
+    "origen": 37,
+    "bloque": "SC_0060",
+    "posicion": "17BB",
+    "tipo": "viaje",
+    "destino": 48,
+    "entrada": 596,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 37,
+    "origen": 37,
+    "bloque": "SC_0060",
+    "posicion": "1809",
+    "tipo": "viaje",
+    "destino": 48,
+    "entrada": 596,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 48,
+    "origen": 48,
+    "bloque": "OC_0596",
+    "posicion": "0055",
+    "objeto": 596,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 37,
+    "entrada": 477,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 48,
+    "origen": 48,
+    "bloque": "OC_0597",
+    "posicion": "0049",
+    "objeto": 597,
+    "nombre": "camino",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 865,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "costa"
+  },
+  {
+    "archivo": 51,
+    "origen": 51,
+    "bloque": "OC_0616",
+    "posicion": "001D",
+    "objeto": 616,
+    "nombre": "fuera",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 52,
+    "entrada": 621,
+    "caminar": [
+      78,
+      87
+    ],
+    "directo": true,
+    "nombre_entrada": "carpa del circo"
+  },
+  {
+    "archivo": 52,
+    "origen": 52,
+    "bloque": "OC_0621",
+    "posicion": "002F",
+    "objeto": 621,
+    "nombre": "carpa del circo",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "cambio de escena",
+    "destino": 51
+  },
+  {
+    "archivo": 52,
+    "origen": 52,
+    "bloque": "OC_0623",
+    "posicion": "001E",
+    "objeto": 623,
+    "nombre": "camino",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 867,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "esplanada"
+  },
+  {
+    "archivo": 64,
+    "origen": 64,
+    "bloque": "OC_0727",
+    "posicion": "0029",
+    "objeto": 727,
+    "nombre": "camino del bosque",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 85,
+    "entrada": 866,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "cruce"
+  },
+  {
+    "archivo": 74,
+    "origen": 74,
+    "bloque": "OC_0771",
+    "posicion": "0023",
+    "objeto": 771,
+    "nombre": "escalera",
+    "acciones_posibles": [
+      "Usar",
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 75,
+    "entrada": 784,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "escotilla"
+  },
+  {
+    "archivo": 97,
+    "origen": 97,
+    "bloque": "SC_0119",
+    "posicion": "0005",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 97,
+    "origen": 97,
+    "bloque": "SC_0119",
+    "posicion": "0013",
+    "tipo": "cambio de escena",
+    "destino": 97
+  },
+  {
+    "archivo": 97,
+    "origen": 97,
+    "bloque": "SC_0119",
+    "posicion": "0023",
+    "tipo": "cambio de escena",
+    "destino": 87
+  },
+  {
+    "archivo": 97,
+    "origen": 97,
+    "bloque": "SC_0119",
+    "posicion": "011E",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 97,
+    "origen": 97,
+    "bloque": "SC_0119",
+    "posicion": "0151",
+    "tipo": "cambio de escena",
+    "destino": 19
+  },
+  {
+    "archivo": 12,
+    "origen": 12,
+    "bloque": "OC_0138",
+    "posicion": "0097",
+    "objeto": 138,
+    "nombre": "gigantesca cabeza de mono",
+    "acciones_posibles": [
+      "Usar",
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 65,
+    "entrada": 731,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "cabeza de mono"
+  },
+  {
+    "archivo": 12,
+    "origen": 12,
+    "bloque": "OC_0139",
+    "posicion": "0030",
+    "objeto": 139,
+    "nombre": "jungla",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 5,
+    "entrada": 64,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "explanada"
+  },
+  {
+    "archivo": 39,
+    "origen": 39,
+    "bloque": "LS_0205",
+    "posicion": "0025",
+    "tipo": "viaje",
+    "destino": 70,
+    "entrada": 745,
+    "caminar": [
+      110,
+      96
+    ],
+    "directo": false,
+    "nombre_entrada": "cueva"
+  },
+  {
+    "archivo": 39,
+    "origen": 39,
+    "bloque": "LS_0205",
+    "posicion": "003C",
+    "tipo": "viaje",
+    "destino": 65,
+    "entrada": 732,
+    "caminar": [
+      940,
+      101
+    ],
+    "directo": false,
+    "nombre_entrada": "cueva"
+  },
+  {
+    "archivo": 39,
+    "origen": 39,
+    "bloque": "SC_0106",
+    "posicion": "000A",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 39,
+    "origen": 39,
+    "bloque": "SC_0106",
+    "posicion": "000E",
+    "tipo": "cambio de escena",
+    "destino": "Local[0]"
+  },
+  {
+    "archivo": 65,
+    "origen": 65,
+    "bloque": "LS_0201",
+    "posicion": "007D",
+    "tipo": "viaje",
+    "destino": 12,
+    "entrada": 138,
+    "caminar": [
+      808,
+      92
+    ],
+    "directo": false,
+    "nombre_entrada": "gigantesca cabeza de mono"
+  },
+  {
+    "archivo": 65,
+    "origen": 65,
+    "bloque": "OC_0732",
+    "posicion": "0026",
+    "objeto": 732,
+    "nombre": "cueva",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "viaje",
+    "destino": 70,
+    "entrada": 745,
+    "caminar": [
+      110,
+      96
+    ],
+    "directo": false,
+    "nombre_entrada": "cueva"
+  },
+  {
+    "archivo": 65,
+    "origen": 65,
+    "bloque": "OC_0732",
+    "posicion": "0031",
+    "objeto": 732,
+    "nombre": "cueva",
+    "acciones_posibles": [
+      255
+    ],
+    "tipo": "cambio de escena",
+    "destino": 39
+  },
+  {
+    "archivo": 69,
+    "origen": 69,
+    "bloque": "OC_0733",
+    "posicion": "0027",
+    "objeto": 733,
+    "nombre": "tierra de monos",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 12,
+    "entrada": 160,
+    "caminar": [
+      790,
+      104
+    ],
+    "directo": true,
+    "nombre_entrada": ""
+  },
+  {
+    "archivo": 70,
+    "origen": 70,
+    "bloque": "OC_0745",
+    "posicion": "0040",
+    "objeto": 745,
+    "nombre": "cueva",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 65,
+    "entrada": 732,
+    "caminar": [
+      940,
+      101
+    ],
+    "directo": false,
+    "nombre_entrada": "cueva"
+  },
+  {
+    "archivo": 70,
+    "origen": 70,
+    "bloque": "OC_0746",
+    "posicion": "0082",
+    "objeto": 746,
+    "nombre": "barco fantasma",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 77,
+    "entrada": 818,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "cueva"
+  },
+  {
+    "archivo": 70,
+    "origen": 70,
+    "bloque": "SC_0128",
+    "posicion": "0039",
+    "tipo": "cambio de escena",
+    "destino": 95
+  },
+  {
+    "archivo": 70,
+    "origen": 70,
+    "bloque": "SC_0167",
+    "posicion": "0010",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 70,
+    "origen": 70,
+    "bloque": "SC_0167",
+    "posicion": "0079",
+    "tipo": "viaje",
+    "destino": 25,
+    "entrada": 308,
+    "caminar": [
+      506,
+      133
+    ],
+    "directo": false,
+    "nombre_entrada": "jungla"
+  },
+  {
+    "archivo": 71,
+    "origen": 71,
+    "bloque": "OC_0750",
+    "posicion": "0041",
+    "objeto": 750,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 77,
+    "entrada": 803,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta@@@@@@@@@@@"
+  },
+  {
+    "archivo": 72,
+    "origen": 72,
+    "bloque": "OC_0754",
+    "posicion": "0025",
+    "objeto": 754,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 77,
+    "entrada": 801,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 73,
+    "origen": 73,
+    "bloque": "OC_0760",
+    "posicion": "0026",
+    "objeto": 760,
+    "nombre": "pasadizo",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 75,
+    "entrada": 782,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "pasadizo"
+  },
+  {
+    "archivo": 73,
+    "origen": 73,
+    "bloque": "OC_0761",
+    "posicion": "0029",
+    "objeto": 761,
+    "nombre": "escalera",
+    "acciones_posibles": [
+      "Usar",
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 77,
+    "entrada": 804,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "escotilla"
+  },
+  {
+    "archivo": 2,
+    "origen": 2,
+    "bloque": "LS_0201",
+    "posicion": "0015",
+    "tipo": "viaje",
+    "destino": 21,
+    "entrada": 279,
+    "caminar": [
+      89,
+      101
+    ],
+    "directo": false,
+    "nombre_entrada": "jungla"
+  },
+  {
+    "archivo": 3,
+    "origen": 3,
+    "bloque": "LS_0200",
+    "posicion": "0011",
+    "tipo": "viaje",
+    "destino": 80,
+    "entrada": 847,
+    "caminar": [
+      225,
+      127
+    ],
+    "directo": false,
+    "nombre_entrada": "camino"
+  },
+  {
+    "archivo": 4,
+    "origen": 4,
+    "bloque": "OC_0052",
+    "posicion": "0025",
+    "objeto": 52,
+    "nombre": "cauce del río",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 15,
+    "entrada": 186,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "camino a la jungla"
+  },
+  {
+    "archivo": 4,
+    "origen": 4,
+    "bloque": "OC_0061",
+    "posicion": "001E",
+    "objeto": 61,
+    "nombre": "charca",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 40,
+    "entrada": 575,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "jungla"
+  },
+  {
+    "archivo": 5,
+    "origen": 5,
+    "bloque": "OC_0064",
+    "posicion": "0021",
+    "objeto": 64,
+    "nombre": "explanada",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 12,
+    "entrada": 139,
+    "caminar": [
+      224,
+      136
+    ],
+    "directo": true,
+    "nombre_entrada": "jungla"
+  },
+  {
+    "archivo": 5,
+    "origen": 5,
+    "bloque": "OC_0069",
+    "posicion": "0030",
+    "objeto": 69,
+    "nombre": "charca",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 40,
+    "entrada": 575,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "jungla"
+  },
+  {
+    "archivo": 6,
+    "origen": 6,
+    "bloque": "OC_0078",
+    "posicion": "001E",
+    "objeto": 78,
+    "nombre": "pueblo",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 25,
+    "entrada": 308,
+    "caminar": [
+      506,
+      133
+    ],
+    "directo": true,
+    "nombre_entrada": "jungla"
+  },
+  {
+    "archivo": 75,
+    "origen": 75,
+    "bloque": "OC_0782",
+    "posicion": "0027",
+    "objeto": 782,
+    "nombre": "pasadizo",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 73,
+    "entrada": 760,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "pasadizo"
+  },
+  {
+    "archivo": 75,
+    "origen": 75,
+    "bloque": "OC_0784",
+    "posicion": "00BC",
+    "objeto": 784,
+    "nombre": "escotilla",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 74,
+    "entrada": 771,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "escalera"
+  },
+  {
+    "archivo": 77,
+    "origen": 77,
+    "bloque": "OC_0801",
+    "posicion": "0041",
+    "objeto": 801,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 72,
+    "entrada": 754,
+    "caminar": [
+      249,
+      117
+    ],
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 77,
+    "origen": 77,
+    "bloque": "OC_0803",
+    "posicion": "016E",
+    "objeto": 803,
+    "nombre": "puerta@@@@@@@@@@@",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 71,
+    "entrada": 750,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 77,
+    "origen": 77,
+    "bloque": "OC_0804",
+    "posicion": "0021",
+    "objeto": 804,
+    "nombre": "escotilla",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 73,
+    "entrada": 761,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "escalera"
+  },
+  {
+    "archivo": 77,
+    "origen": 77,
+    "bloque": "OC_0818",
+    "posicion": "001D",
+    "objeto": 818,
+    "nombre": "cueva",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 70,
+    "entrada": 748,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "barco fantasma"
+  },
+  {
+    "archivo": 77,
+    "origen": 77,
+    "bloque": "SC_0075",
+    "posicion": "0273",
+    "tipo": "viaje",
+    "destino": 70,
+    "entrada": 748,
+    "caminar": [
+      114,
+      111
+    ],
+    "directo": false,
+    "nombre_entrada": "barco fantasma"
+  },
+  {
+    "archivo": 11,
+    "origen": 11,
+    "bloque": "OC_0122",
+    "posicion": "0024",
+    "objeto": 122,
+    "nombre": "camino abajo",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 16,
+    "entrada": 246,
+    "caminar": null,
+    "directo": true,
+    "nombre_entrada": "peldaños"
+  },
+  {
+    "archivo": 15,
+    "origen": 15,
+    "bloque": "LS_0203",
+    "posicion": "001E",
+    "tipo": "viaje",
+    "destino": 16,
+    "entrada": 247,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino abajo"
+  },
+  {
+    "archivo": 16,
+    "origen": 16,
+    "bloque": "LS_0201",
+    "posicion": "0022",
+    "tipo": "viaje",
+    "destino": 11,
+    "entrada": 122,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "camino abajo"
+  },
+  {
+    "archivo": 16,
+    "origen": 16,
+    "bloque": "OC_0247",
+    "posicion": "0027",
+    "objeto": 247,
+    "nombre": "camino abajo",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 15,
+    "entrada": 185,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "peldaños"
+  },
+  {
+    "archivo": 25,
+    "origen": 25,
+    "bloque": "OC_0303",
+    "posicion": "0065",
+    "objeto": 303,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 27,
+    "entrada": 314,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  },
+  {
+    "archivo": 25,
+    "origen": 25,
+    "bloque": "SC_0099",
+    "posicion": "0044",
+    "tipo": "cambio de escena",
+    "destino": 25
+  },
+  {
+    "archivo": 25,
+    "origen": 25,
+    "bloque": "SC_0100",
+    "posicion": "0006",
+    "tipo": "cambio de escena",
+    "destino": 86
+  },
+  {
+    "archivo": 25,
+    "origen": 25,
+    "bloque": "SC_0101",
+    "posicion": "01A4",
+    "tipo": "cambio de escena",
+    "destino": 86
+  },
+  {
+    "archivo": 25,
+    "origen": 25,
+    "bloque": "SC_0137",
+    "posicion": "0140",
+    "tipo": "cambio de escena",
+    "destino": 86
+  },
+  {
+    "archivo": 25,
+    "origen": 25,
+    "bloque": "SC_0137",
+    "posicion": "0C26",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 25,
+    "origen": 25,
+    "bloque": "SC_0168",
+    "posicion": "000D",
+    "tipo": "cambio de escena",
+    "destino": 0
+  },
+  {
+    "archivo": 25,
+    "origen": 25,
+    "bloque": "SC_0168",
+    "posicion": "004C",
+    "tipo": "viaje",
+    "destino": 70,
+    "entrada": 745,
+    "caminar": [
+      110,
+      96
+    ],
+    "directo": false,
+    "nombre_entrada": "cueva"
+  },
+  {
+    "archivo": 27,
+    "origen": 27,
+    "bloque": "OC_0314",
+    "posicion": "005C",
+    "objeto": 314,
+    "nombre": "puerta",
+    "acciones_posibles": [
+      "Ir a"
+    ],
+    "tipo": "viaje",
+    "destino": 25,
+    "entrada": 303,
+    "caminar": null,
+    "directo": false,
+    "nombre_entrada": "puerta"
+  }
+]

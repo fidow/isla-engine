@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isla · Editor de salas</title>
+<link rel="stylesheet" href="/estilo.css">
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><path fill="#fcb74a" d="M7 1h1v9H1V9h1V8h1V7h1V6h1V5h1V4h1zM9 3h1v1h1v2h1v2h1v2H9z"/><path fill="#a2ecec" d="M0 11h16v1h-1v1h-2v1H3v-1H1v-1H0z"/></svg>Isla</div>
+  <a href="/">Diálogos</a><span>Salas</span>
+  <a href="/ramas">Ramas</a>
+  <button id="save" disabled>Guardar cambios</button>
+</header>
+<div id="workspace">
+  <aside>
+    <div class="filters">
+      <select aria-label="Sala" id="room">
+        <option value="0038">Mirador</option>
+        <option value="0034">Calle principal</option>
+        <option value="0078">Iglesia</option>
+        <option value="0032">Callejón</option>
+        <option value="0007">Camarote</option>
+        <option value="0019">Cubierta</option>
+        <option value="0017">Mástil</option>
+        <option value="0009">Entrepuente</option>
+        <option value="0014">Cocina del barco</option>
+        <option value="0008">Bodega</option>
+        <option value="0001">Playas de la isla</option>
+        <option value="0011">Cima</option>
+        <option value="0015">Cauce del río</option>
+        <option value="0016">Terraza</option>
+        <option value="0040">Charca</option>
+        <option value="0039">Laberinto · fondo</option>
+        <option value="0072">Camarote del capit&#225;n</option><option value="0074">Bodega inferior</option>
+        <option value="0071">Guardia dormido</option>
+        <option value="0073">Literas fantasma</option><option value="0075">Bodega fantasma</option>
+        <option value="0077">Cubierta fantasma</option>
+        <option value="0070">Acantilado</option>
+        <option value="0065">Pasillo de las setas</option>
+        <option value="0012">Explanada</option>
+        <option value="0069">Ídolos</option>
+        <option value="0025">Poblado</option>
+        <option value="0027">Choza</option>
+        <option value="0080">Fuerte</option>
+        <option value="0018">Grieta</option>
+        <option value="0020">Playa del sur</option>
+        <option value="0021">Claro del mono</option>
+      </select>
+      <div class="tabs"><button id="objectsTab" aria-pressed="true">Objetos</button><button id="pathsTab" aria-pressed="false">Caminos</button><button id="layersTab" aria-pressed="false" hidden>Capas</button></div>
+      <select id="pair" aria-label="Piezas del laberinto" hidden></select>
+      <div id="count"></div>
+    </div>
+    <nav id="list" aria-label="Objetos interactivos"></nav>
+    <nav id="layers" hidden aria-label="Capas del laberinto"></nav>
+    <nav id="areas" hidden aria-label="Zonas de movimiento"></nav>
+  </aside>
+  <main><article>
+    <div class="row"><h1 id="object">Objeto</h1><button id="undo" disabled>Restablecer</button></div>
+    <canvas id="map" width="320" height="144" aria-label="Fondo con zona interactiva y punto de llegada"></canvas>
+    <div id="layerTools" hidden>
+      <div class="coords"><label>Posición X<input id="layerX" type="number"></label><label>Posición Y<input id="layerY" type="number"></label></div>
+      <p id="layerInfo"></p>
+      <p>Selecciona una capa en la lista y arrástrala dentro del marco amarillo. El cambio se aplicará a todas las combinaciones de esa pieza.</p>
+    </div>
+    <div id="pathTools" hidden>
+      <div class="tabs"><button id="vertices" aria-pressed="true">Mover vértices</button><button id="preview" aria-pressed="false">Probar ruta</button></div>
+      <p id="guide"></p>
+      <div id="corners"></div>
+      <p id="pathNote">Los vértices compartidos se mueven juntos. Las líneas discontinuas son zonas inactivas. La prueba usa el mapa base, sin los cambios temporales de la historia.</p>
+    </div>
+    <div id="objectTools">
+    <div id="tools">
+      <button id="target" aria-pressed="true">Punto de llegada</button>
+      <button id="bounds" aria-pressed="false">Zona de clic</button>
+      <label><input id="walk" type="checkbox" checked> Mostrar caminos</label>
+    </div>
+    <p id="mapInfo"></p>
+    <div class="coords" id="fields"></div>
+    <label>Orientación al llegar <select id="face">
+      <option>Izquierda</option><option>Derecha</option><option>Frente</option><option>Espalda</option>
+    </select></label>
+    <p>La zona amarilla responde al clic. El motor ajusta el destino turquesa al camino más cercano. El dibujo de fondo se conserva al mover la zona.</p>
+    </div>
+    <div id="status" role="status"></div><footer id="path"></footer>
+  </article></main>
+</div>
+<script src="/laberinto.js"></script>
+<script src="/caminos.js"></script>
+<script src="/salas.js"></script>
+</html>

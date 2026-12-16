@@ -1,0 +1,2239 @@
+#pragma once
+#include "game/rooms/mirador.hpp"
+#include "game/rooms/meathook.hpp"
+#include "game/rooms/circo.hpp"
+#include "game/rooms/tienda.hpp"
+#include "game/rooms/astillero.hpp"
+#include "game/rooms/puente.hpp"
+#include "game/rooms/gimnasio.hpp"
+#include "game/rooms/carla.hpp"
+#include "game/cinematics/despacho.hpp"
+#include "game/cinematics/idolo.hpp"
+#include "game/cinematics/gobernadora.hpp"
+#include "game/cinematics/tesoro.hpp"
+#include "game/dialogues/vendedor.hpp"
+#include "game/dialogues/mesas.hpp"
+#include "game/cinematics/barco.hpp"
+#include "game/dialogues/vigia.hpp"
+#include "game/objects/doblones.hpp"
+#include "engine/inventory/actions.hpp"
+
+#include "game/cinematics/muelle.hpp"
+#include "game/cinematics/viaje.hpp"
+#include "game/puzzles/sopa.hpp"
+#include "game/cinematics/playa.hpp"
+#include "game/cinematics/callejon.hpp"
+namespace lookout {
+class Coast : public Mirador {
+    static constexpr int watchmanId=498, stairs=494, path=496, cliff=435, arch=436, door=437, poster=438;
+    bool haveCrew()const{return carla.recruited||prison.mugs.otisFree||house.recruited;}
+    BranchDialogue* conversation(){
+        if(location==Location::Shipyard&&yard.busy())return &yard;
+        if(location==Location::Fortune&&voodoo.active())return &voodoo;
+        if(location==Location::House&&house.busy())return &house;
+        return nullptr;
+    }
+    void selectTopic(int index){
+        if(location==Location::Fortune)voodoo.choose(index);
+        else if(location==Location::Shipyard)yard.choose(index,hero,shop);
+        else house.choose(index);
+    }
+    const Room& room()const{
+        if(location==Location::Cabin&&supplies.moved)return departure::cabinWithChest();
+        if(location==Location::Shore&&pole.far)return shore::farSide;
+        if(location==Location::Foyer&&estateState.raided)return estate::foyer::broken;
+        if(location==Location::Bridge&&!toll.paid)return bridge::closed;
+        if(location==Location::Mansion&&!estateState.asleep)return estate::guarded;
+        return *findRoom(int(location),forest);
+    }
+    bool knowsMaster()const{return barTalk.memory.trials[0]!=tavern::Progress::Unknown;}
+    void selectEast(int index){
+        if(toll.active())toll.select(index,purse.balance,food);
+        else training.select(index,purse,shop.blade.paid,knowsMaster());
+    }
+    void enterBridge(bool east){
+        toll.enter();
+        if(east&&toll.paid)arrive(Location::Bridge,bridge::approach636,bridge::approach636);
+        else arrive(Location::Bridge,bridge::approach635,{78,136});
+    }
+    void arrive(Location dest,Point start,Point end){
+        food.selected=food.usingItem=-1;
+        if(dest==Location::Bar&&location!=Location::Kitchen){
+            if(barTalk.memory.allTrials())service.reset(0,0);
+            else service.start(town);
+        }
+        if(dest==Location::Kitchen){service.open=true;food.air=0;food.bird.pos={252,133};food.bird.pose=8;}
+        if(dest==Location::Fortune)voodoo.musicDelay=30;
+        location=dest;
+        carla.inside=false;
+        pending=nullptr;
+        actions.selected=Verb::Walk;
+        missingRoom=0;
+        hero.pos=nearest(room().map,start).point;
+        hero.walk(room().map,end);
+        screen.camera=std::clamp(hero.pos.x-160,0,room().background.width-320);
+        if(dest==Location::Alley)encounter.enter(hero);
+        if(dest==Location::HighStreet)encounter.callTimer=0;
+        if(dest==Location::Deck&&stew.complete()&&!stew.seen){
+            stew.seen=true;
+            crossing.sight(hero);
+        }
+        if(dest==Location::Foyer&&prison.idol&&meeting.excuse<0){hero.path.clear();encounter.met=true;meeting.start();}
+        if(dest==Location::Island){nameTicks=60;road.enter(hero.pos,training.trained);}
+    }
+    void toMap(Point point){arrive(Location::Island,point,point);}
+    void enterForest(int dest,int entry){
+        forest.eastBank=dest==207&&int(location)==212;
+        for(auto& obj:forest.get(dest).room->objects)if(obj.id==entry){
+            auto end=obj.approach;
+            if(entry==669)end.x=27;
+            if(entry==668)end.x=294;
+            arrive(Location(dest),obj.approach,end);
+            return;
+        }
+        missingRoom=dest;
+    }
+    void narrate(woods::Line id){
+        for(const auto& page:woods::lines.at(id))message(page);
+    }
+    void forestAction(int id,Verb verb){
+        using enum woods::Line;
+        int here=int(location);
+        if(verb==Verb::Walk){
+            if(id==719&&carla.recruited&&!hideoutSeen){
+                hideoutSeen=true;location=Location::Ship;showHideout=true;return;
+            }
+            if(id==727||id==719){toMap(island::approach866);return;}
+            if(!woods::contains(here))return;
+            for(const auto& exit:forest.get(here).exits)if(exit.id==id){
+                if(here==215&&id!=668){
+                    if(!vendor.owns&&!forest.explored){narrate(id==669?lost:needMap);return;}
+                    forest.explored=true;
+                }
+                if(exit.destination==85)toMap(island::approach866);
+                else if(exit.destination==64)arrive(Location::Treasure,treasure::approach727,treasure::approach727);
+                else if(exit.destination==61)arrive(Location::Master,master::approach719,exit.walk);
+                else enterForest(exit.destination,exit.entry);
+                return;
+            }
+        }
+        if(id==662&&(verb==Verb::Push||verb==Verb::Pull||verb==Verb::Use||verb==Verb::Open||verb==Verb::Close)){
+            signTicks=110;
+            effects.play(sounds::effect0035);
+        }else if(id==659&&verb==Verb::Take){
+            if(here!=215)narrate(flowers);
+            else if(forest.petal)narrate(already);
+            else forest.petal=true;
+        }else if(id==726&&verb==Verb::Use)narrate(shovel);
+        else if(verb==Verb::Look)switch(id){
+            case 656:narrate(camp);break;
+            case 657:narrate(plant);break;
+            case 658:narrate(bones);break;
+            case 659:narrate(here==215?yellow:red);break;
+            case 660:
+                if(forest.rootSeen)narrate(ordinary);
+                else{
+                    forest.rootSeen=true;
+                    for(auto line:{root,tunnel,enter,disk22,disk36,disk114,pity})narrate(line);
+                }
+                break;
+            case 662:narrate(danger);break;
+            case 663:narrate(roots);break;
+            case 724:narrate(legend);narrate(reminder);break;
+            case 725:narrate(plaque);break;
+            case 726:narrate(cross);break;
+        }
+    }
+    void visit(int id){
+        switch(id){
+        case island::Town:if(!interceptDock(false))arrive(Location::Dock,dock::approach435,{307,133});break;
+        case island::Lookout:arrive(Location::Lookout,approach496,{228,141});break;
+        case island::Circus:arrive(Location::Clearing,clearing::approach623,{430,130});break;
+        case island::Island:case island::Coast:
+            arrive(Location::Shore,shore::approach597,{22,134});break;
+        case island::Bridge:enterBridge(hero.pos.x>=170);break;
+        case island::Lights:
+            arrive(Location::Shipyard,shipyard::approach679,{53,121});
+            yard.enter(hero,barTalk.memory.allTrials(),purse.balance,voodoo.chicken);break;
+        case island::House:
+            if(!toll.paid)enterBridge(false);
+            else arrive(Location::Gym,gym::approach593,{96,132});
+            break;
+        case island::Fork:enterForest(218,668);break;
+        }
+    }
+    bool inIntro()const{return !freeWalk&&!openingScene.done();}
+    void message(std::u32string text){talk.pages.say(Voice::Player,std::move(text));}
+    void enterDock(){arrive(Location::Dock,dock::approach435,{346,133});}
+    bool aboard()const{return departure::onShip(location);}
+    void narrateShip(const char* key){
+        for(auto& text:departure::lines.at(key))message(text);
+    }
+    void enterCabin(){
+        arrive(Location::Cabin,departure::cabin::approach90,{160,140});
+    }
+    void setSail(){
+        voyage.mode=departure::Voyage::Mode::Idle;
+        shop.spade.held=shop.blade.held=estateState.vase=prison.idol=false;
+        if(food.place[Kitchen::Meat]==Kitchen::Bag)food.place[Kitchen::Meat]=Kitchen::Consumed;
+        prison.mugs.leaveBehind();
+        enterCabin();
+        cabin.arrival=true;
+    }
+    void useCereal(){
+        if(supplies.prize)narrateShip("full");
+        else supplies.eat();
+    }
+    void visitShip(Location dest,Point pos){arrive(dest,pos,pos);}
+    void shipAction(int id,Verb verb){
+        using enum Verb;
+        if(id==176){
+            if(verb==Look)narrateShip(stew.stirred?"dirty":"pot");
+            if(verb==Use){
+                bool before=stew.complete();
+                auto item=food.usingItem;
+                bool valid=!before&&supplies.paper&&
+                    std::find(std::begin(departure::Stew::objects),std::end(departure::Stew::objects),item)!=std::end(departure::Stew::objects);
+                if(auto reply=stew.mix(item,supplies.paper))narrateShip(reply);
+                if(valid)effects.play(sounds::effect0031);
+                food.usingItem=-1;
+                if(!before&&stew.complete()){
+                    effects.stop(sounds::effect0031);
+                    effects.play(sounds::effect0028);
+                    talk.pages.clear();crossing.start(hero);
+                }
+            }
+            return;
+        }
+        if(verb==Use&&food.usingItem==175&&supplies.prize){
+            if(id==85)setDoor(supplies.cupboard,true);
+            else if(supplies.identified)narrateShip("wrongKey");
+            food.usingItem=-1;
+            return;
+        }
+        switch(id){
+            case 94:
+                if(verb==Look)narrateShip("barrels");
+                if(verb==Take||verb==Open){narrateShip(stew.takePortion());cabin.page=4;}
+                break;
+            case 268:
+                if(verb==Look||verb==Walk)narrateShip(verb==Look?"bargain":"far");
+                break;
+            case 262:if(verb==Walk)visitShip(Location::Passage,departure::passage::approach109);break;
+            case 109:if(verb==Walk)visitShip(Location::Deck,departure::deck::approach262);break;
+            case 110:if(verb==Walk)visitShip(Location::Hold,departure::hold::approach93);break;
+            case 93:if(verb==Walk)visitShip(Location::Passage,departure::passage::approach110);break;
+            case 111:if(verb==Walk)visitShip(Location::Galley,departure::galley::approach184);break;
+            case 184:if(verb==Walk)visitShip(Location::Passage,departure::passage::approach111);break;
+            case 266:
+                if(verb==Walk)visitShip(Location::Mast,departure::mast::approach250);
+                if(verb==Take)narrateShip("tied");
+                break;
+            case 250:
+                if(verb==Look)narrateShip("balloon");
+                else visitShip(Location::Deck,departure::deck::approach266);
+                break;
+            case 251:
+                if(verb==Look)narrateShip("flag");
+                if(verb==Take){supplies.flag=true;cabin.page=4;}
+                break;
+            case 112:if(verb==Look||verb==Open)narrateShip(verb==Look?"sick":"shut");break;
+            case 96:
+                if(verb==Open||verb==Close)setDoor(supplies.locker,verb==Open);
+                if(verb==Look){
+                    narrateShip(!supplies.locker?"oldChest":supplies.wine?"noWine":"wine");
+                    if(supplies.locker){supplies.wine=true;cabin.page=4;}
+                }
+                break;
+            case 97:case 107:
+                if(verb==Look||verb==Open)narrateShip(id==97?(verb==Open?"rustLocked":"rusty"):(verb==Open?"blackLocked":"blackChest"));
+                break;
+            case 181:if(verb==Open||verb==Close)setDoor(supplies.pantry,verb==Open);break;
+            case 182:case 969:
+                if(verb==Look)narrateShip("cereal");
+                if(verb==Take||verb==Open){
+                    supplies.cereal=true;cabin.page=3;
+                    if(verb==Open)useCereal();
+                }
+                break;
+            case 183:
+                if(verb==Take){supplies.pan=true;cabin.page=4;}
+                if(verb==Look||verb==Use)narrateShip(verb==Look?"saucepan":"wearPan");
+                break;
+            case 87:
+                if(verb==Look)narrateShip("metal");
+                if(verb==Take||verb==Open){
+                    supplies.carryingBox=true;
+                    hero.walk(room().map,{156,123});
+                }
+                break;
+            case 83:
+                if(verb==Open||verb==Close)supplies.open=verb==Open;
+                if(verb==Take)narrateShip("heavy");
+                if(verb==Look){
+                    if(!supplies.open)narrateShip("moved");
+                    else if(supplies.paper)narrateShip("noLoot");
+                    else{
+                        supplies.paper=true;cabin.page=3;
+                        narrateShip("paper");narrateShip("cinnamon");
+                    }
+                }
+                break;
+            case 81:
+                if(verb==Take)cabin.pen=true;
+                else if(verb==Look||verb==Use)narrateShip(verb==Look?"pen":"write");
+                break;
+            case 88:if(verb==Take)cabin.ink=true;break;
+            case 82:
+                if(verb==Open||verb==Close)cabin.chest=verb==Open;
+                if(verb==Look)narrateShip(cabin.chest?"chestEmpty":"chest");
+                break;
+            case 85:
+                if(verb==Look)narrateShip("cupboard");
+                if(verb==Open)narrateShip(supplies.cupboard?"already":"locked");
+                if(verb==Close)setDoor(supplies.cupboard,false);
+                break;
+            case 89:
+                if(verb==Open||verb==Close)cabin.drawer=verb==Open;
+                if(verb==Look){
+                    narrateShip(!cabin.drawer?"drawer":cabin.book?"empty":"book");
+                    if(cabin.drawer)cabin.book=true;
+                }
+                break;
+            case 90:
+                if(verb==Walk||verb==Open){
+                    cabin.door=true;
+                    arrive(Location::Deck,departure::deck::approach261,departure::deck::approach261);
+                }
+                break;
+            case 261:
+                if(verb==Open||verb==Close)setDoor(cabin.door,verb==Open);
+                if(verb==Walk&&cabin.door)enterCabin();
+                break;
+            case 165:if(verb==Look||verb==Use)narrateShip(verb==Look?"sheets":"rest");break;
+        }
+    }
+    // SC 104 retira parte del equipaje al terminar el viaje. Conservar
+    // el historial de la receta en el guardado, sin ofrecer esos objetos.
+    int lastIslandPage()const{return landing.atlas.magnet.tools?5:landing.atlas.tribe.guide?4:landing.atlas.tribe.items()?3:landing.gear()?2:1;}
+    std::array<std::u32string,5> islandBag()const{
+        if(weddingRoom(location))return {purse.balance?purse.name():U"",U"botella mágica de seltz",U"",U"",U""};
+        if(cabin.page==5)return {U"herramientas fantasma",landing.atlas.home.bottle?U"botella m\u00e1gica de seltz":landing.atlas.cargo.root?U"ra\u00edz vud\u00fa":U"",U"",U"",U""};
+        if(cabin.page==4)return {landing.atlas.navigatorTalk.worn?U"collar en Guybrush":U"collar en navegante",landing.atlas.cargo.feather?U"pluma fantasma":U"",landing.atlas.cargo.jug?U"jarra de grog":U"",landing.atlas.magnet.key?U"llave fantasma":U"",landing.atlas.magnet.grease?U"masa de manteca":U""};
+        if(cabin.page==3)return {landing.atlas.tribe.skull?U"calavera":U"",landing.atlas.tribe.picker?U"recoge-plátanos":U"",landing.atlas.tribe.idol?U"mini-ídolo":U"",landing.atlas.tribe.key?U"llave de Cabeza de Mono":U"",landing.atlas.tribe.guide?U"cabeza de navegante":U""};
+        if(cabin.page==2)return {(landing.gap.held&1)?U"cuerda":U"",(landing.gap.held&2)?U"cuerda":U"",
+                                landing.gap.oars?U"remos":U"",landing.atlas.title(),landing.atlas.rockName()};
+        if(!cabin.page)return {landing.fruitName(),yard.compass?U"brújula magnética":U"",
+            yard.card?U"tarjeta de visita":U"",carla.hasShirt(barTalk.memory)?U"camiseta":U"",
+            plunge.hasLetter?pier::lines.at("letter").front():U""};
+        return {U"folleto de Stan I",landing.atlas.tribe.guide?U"":U"folleto de Stan II",U"folleto de Stan III",
+                cabin.book?U"libro polvoriento":U"",purse.name()};
+    }
+    void inspectIsland(Point p){
+        if(weddingRoom(location)){
+            if(p.x>=157&&p.y>=153&&p.y<171){
+                int row=(p.y-153)/9;
+                if(!islandBag()[row].empty())landing.text.say(Voice::Player,islandBag()[row]);
+            }
+            return;
+        }
+        if(p.x>=63&&p.x<150&&p.y>=189){cabin.page=(cabin.page+1)%(lastIslandPage()+1);return;}
+        if(p.x<157||p.y<153||p.y>=198)return;
+        int row=(p.y-153)/9;
+        if(islandBag()[row].empty())return;
+        if(cabin.page==1&&row==1&&location==Location::Village&&landing.atlas.tribe.hostsPresent()&&actions.selected==Verb::Give){
+            landing.selectedItem=860;return;
+        }
+        if(landing.atlas.tribe.offering()){
+            landing.atlas.tribe.offer(cabin.page,row,landing.text);
+            if(cabin.page==3&&!landing.atlas.tribe.items())cabin.page=0;
+            return;
+        }
+        if(location==Location::Grove&&actions.selected==Verb::Give){
+            landing.visit.offer=(!cabin.page&&!row)?departure::GroveVisit::Fruit:departure::GroveVisit::Other;
+            return;
+        }
+        if(!cabin.page&&row==1&&location==Location::CaptainRoom&&actions.selected==Verb::Use&&!landing.atlas.magnet.key){
+            if(landing.selectedItem==759){
+                landing.selectedItem=800;landing.order=Verb::Use;landing.pending=759;
+                hero.walk(departure::captainRoom::scene.map,{181,116});
+                actions.selected=Verb::Walk;
+            }else landing.selectedItem=800;
+            return;
+        }
+        if(cabin.page==5){
+            if(row==0&&location==Location::Hull&&actions.selected==Verb::Use){landing.selectedItem=749;return;}
+            landing.atlas.tribe.say(landing.text,row?"brig783":"brig749",0,row?int(landing.atlas.home.bottle):1);
+            actions.selected=Verb::Walk;return;
+        }
+        if(cabin.page==4){
+            if(row==4&&location==Location::GhostDeck&&actions.selected==Verb::Use){landing.selectedItem=775;return;}
+            if(row==2&&location==Location::Cellar&&(actions.selected==Verb::Use||actions.selected==Verb::Give)){
+                landing.selectedItem=762;return;
+            }
+            if(row==3&&location==Location::Hull&&actions.selected==Verb::Use){
+                landing.selectedItem=759;return;
+            }
+            if(row>=3){
+                landing.atlas.tribe.say(landing.text,row==3?"captainRoom759":"ratCellar775",0,row==3?1:0);
+                actions.selected=Verb::Walk;return;
+            }
+            if(row==1||row==2){
+                if(row==1&&actions.selected==Verb::Use&&location==Location::Bunks){
+                    landing.selectedItem=780;return;
+                }
+                landing.atlas.tribe.say(landing.text,row==1?"hullFeather":"crewJug",0,row==1?1:2);
+                actions.selected=Verb::Walk;return;
+            }
+            auto& nav=landing.atlas.navigatorTalk;
+            bool worn=nav.worn;
+            if(aboardGhost(location)&&actions.selected!=Verb::Look)
+                nav.say(landing.text,"neck01AB",Voice::Player);
+            else nav.interact(landing.text,location,actions.selected,landing.atlas.caves.equipped);
+            if(!worn&&nav.worn){
+                landing.atlas.ghosts.flash=19;
+                landing.atlas.tribe.say(landing.text,"ghostWear",0,1);
+            }
+            actions.selected=Verb::Walk;return;
+        }
+        if(cabin.page==3){
+            if(row==4){
+                if(actions.selected==Verb::Talk){
+                    landing.atlas.navigatorTalk.begin(landing.text,location);
+                    actions.selected=Verb::Walk;return;
+                }
+                if(aboardGhost(location)){actions.selected=Verb::Walk;return;}
+                auto& caves=landing.atlas.caves;
+                if(actions.selected==Verb::Look&&!caves.equipped&&location!=Location::Maze)
+                    landing.atlas.navigatorTalk.examine();
+                else if(actions.selected==Verb::Use||!caves.equipped)
+                    caves.useGuide(location,hero.pos,landing.text);
+                else landing.atlas.tribe.say(landing.text,"mazeDirections",0,
+                    location==Location::Maze?caves.direction(hero.pos):
+                    location==Location::Cliff&&landing.atlas.cargo.root?Left:Right);
+                actions.selected=Verb::Walk;return;
+            }
+            if(row==1&&actions.selected==Verb::Give&&location==Location::Village){
+                landing.selectedItem=321;return;
+            }
+            if(row==3&&actions.selected==Verb::Use&&location==Location::Sanctuary){
+                landing.selectedItem=277;return;
+            }
+            if(row==3)landing.atlas.tribe.say(landing.text,"villageKey");
+            else if(row==2)landing.atlas.tribe.say(landing.text,"villageIdol");
+            else landing.atlas.tribe.say(landing.text,row?"hutPicker":"hutSkull",0,row?4:0);
+            actions.selected=Verb::Walk;return;
+        }
+        if(cabin.page==2){
+            if(actions.selected==Verb::Use&&row<2&&location==Location::Crack){
+                landing.gap.selected=1<<row;return;
+            }
+            if(actions.selected==Verb::Use&&row==2&&location==Location::Beach)return;
+            if(row==4)landing.atlas.water.examine(landing.text);
+            else if(row==3)landing.atlas.reread(landing.text);
+            else landing.say(row==0?"crack582":row==1?"crack842":"crack253");
+            actions.selected=Verb::Walk;return;
+        }
+        auto say=[&](auto& pages){for(auto& t:pages)landing.text.say(Voice::Player,t);};
+        if(!cabin.page){
+            if(!row)landing.say("beach273");
+            if(row==1||row==2)say(shipyard::lines.at(row==1?"readCompass":"readCard"));
+            if(row==3)say(duel::carla::lines.at("read"));
+            if(row==4)for(auto key:{"address","warning","signature"})say(pier::lines.at(key));
+        }else if(row<3)landing.say(row==0?"leaflet1":row==1?"leaflet2":"leaflet3");
+        else if(row==3)for(auto key:{"intro","directions","march12","march17","march23","april2","april3",
+                              "april4","hope","april5","end"})landing.say(key);
+        else landing.text.say(Voice::Player,purse.look());
+        actions.selected=Verb::Walk;
+    }
+    int cargoId(int row)const{
+        static constexpr int ids[][5]={{859,860,861,80,92},{81,88,800,0,449},{391,721,0,940,497},
+                                      {182,175,91,904,409},{183,251,108,105,0}};
+        return ids[cabin.page][row];
+    }
+    std::array<std::u32string,5> cargo()const{
+        if(!cabin.page)return {U"folleto de Stan I",U"folleto de Stan II",U"folleto de Stan III",
+                              cabin.book?U"libro polvoriento":U"",cabin.bookmark?U"marcapágina":U""};
+        if(cabin.page==1)return {cabin.pen?U"pluma":U"",cabin.ink?U"tinta":U"",yard.compass?U"brújula magnética":U"",
+                                yard.card?U"tarjeta de visita":U"",vendor.owns?U"mapa":U""};
+        if(cabin.page==3)return {supplies.cereal?U"cereal":U"",
+            supplies.prize?departure::lines.at(supplies.identified?"keyName":"prize").front():U"",
+            supplies.paper?U"trozo de papel":U"",supplies.paper?U"palos de canela":U"",shop.mintBought?U"pastillas de menta":U""};
+        if(cabin.page==4)return {supplies.pan?U"cacerola":U"",supplies.flag&&!stew.added[departure::Stew::Flag]?U"Bandera Pirata":U"",
+                              supplies.wine?U"buen vino":U"",stew.portion?U"pólvora":U"",U""};
+        return {voodoo.chicken&&!stew.added[departure::Stew::Chicken]?U"pollo de goma":U"",carla.hasShirt(barTalk.memory)?U"camiseta":U"",
+                forest.petal?U"pétalo":U"",pier::lines.at("letter").front(),purse.balance?purse.name():U""};
+    }
+    void readCargo(Point p,bool secondary){
+        if(p.x>=63&&p.x<150&&p.y>=189)cabin.page=(cabin.page+1)%5;
+        if(p.x<157||p.y<153||p.y>=198)return;
+        int row=(p.y-153)/9;
+        if(cargo()[row].empty())return;
+        if(!secondary&&actions.selected==Verb::Use){
+            int object=cargoId(row);
+            switch(object){
+                case 88:case 105:case 251:case 182:case 108:case 409:case 391:case 904:
+                case 497:case 800:case 859:case 860:case 861:case 449:case 175:
+                    food.selected=object;return;
+            }
+        }
+        food.selected=-1;
+        if(cabin.page==3){
+            if(row==0){
+                if(actions.selected==Verb::Open&&!secondary)useCereal();
+                else narrateShip("cereal");
+            }
+            if(row==1){
+                narrateShip(supplies.identified?"smallKey":"identify");supplies.identified=true;
+            }
+            if(row==2)supplies.reading=true;
+        }else if(cabin.page==4){
+            if(row==0)narrateShip(actions.selected==Verb::Use?"wearPan":"saucepan");
+            if(row==1)narrateShip("flag");
+        }else if(cabin.page==0){
+            if(row==3){
+                cabin.bookmark=true;
+                for(auto key:{"intro","directions","march12","march17","march23","april2","april3",
+                              "april4","hope","april5","end"})narrateShip(key);
+            }else narrateShip(row==0?"leaflet1":row==1?"leaflet2":row==2?"leaflet3":"bookmark");
+        }else if(cabin.page==1){
+            if(!row)narrateShip(!secondary&&actions.selected==Verb::Use?"write":"pen");
+            if(row==2||row==3)for(auto& t:shipyard::lines.at(row==2?"readCompass":"readCard"))message(t);
+            if(row==4)vendor.viewing=true;
+        }else{
+            if(row==0)for(auto& t:fortune::lines.at("inspect"))message(t);
+            if(row==1)for(auto& t:duel::carla::lines.at("read"))message(t);
+            if(row==3)for(auto key:{"address","warning","signature"})for(auto& t:pier::lines.at(key))talk.pages.say(Voice::Player,t,940);
+            if(row==4)message(purse.look());
+        }
+        actions.selected=Verb::Walk;
+    }
+    bool interceptDock(bool east){
+        auto dest=departure::destination(barTalk.memory.allTrials(),plunge.hasLetter,!east&&yard.bought(),
+                                         prison.mugs.otisFree,carla.recruited,house.recruited);
+        if(dest==departure::Destination::Town)return false;
+        pending=nullptr;hero.path.clear();actions.selected=Verb::Walk;
+        if(dest==departure::Destination::Boarding)voyage.begin();
+        else plunge.kidnapping(false,east);
+        return true;
+    }
+    void descend(){
+        if(interceptDock(false))return;
+        if(chapterShown)enterDock();
+        else {
+            chapterShown=true;
+            location=Location::Chapter;
+            chapterTicks=(chapterMusic.length*30+chapterMusic.rate-1)/chapterMusic.rate;
+        }
+    }
+    void enterLookout(){
+        arrive(Location::Lookout,approach494,{244,106});
+        guard.facing=Left;
+    }
+    const Hotspot* hit(Point p)const{
+        if(location==Location::Island)return island::landmark(p);
+        if(p.x<0||p.x>=320||p.y<0||p.y>=144)return nullptr;
+        if(location==Location::Deck&&stew.seen){
+            for(auto& obj:room().objects)
+                if(obj.id==268&&obj.contains({p.x+screen.camera,p.y}))return &obj;
+        }
+        if(aboard())return supplies.hit(room(),{p.x+screen.camera,p.y},cabin.pen,cabin.ink);
+        if(location==Location::Bridge){
+            if(!toll.paid&&p.x>=132&&p.y<=119)return bridge::scene.find({130,95});
+            auto obj=bridge::scene.find(p);
+            if(obj&&obj->id==637&&toll.paid)return nullptr;
+            return obj;
+        }
+        if(location==Location::Gym){
+            for(auto& obj:gym::scene.objects)if(obj.id!=939&&obj.contains(p))return &obj;
+            return nullptr;
+        }
+        if(location==Location::Shipyard){
+            Point world{p.x+screen.camera,p.y};
+            for(auto& obj:shipyard::scene.objects)if(obj.id==712&&obj.contains(world))return &obj;
+            for(auto& obj:shipyard::scene.objects)if(obj.id<=682&&!obj.name.empty()&&obj.contains(world))return &obj;
+            return nullptr;
+        }
+        if(location==Location::Jail)return prison.hit(p);
+        if(location==Location::Store)return shop.hit(p);
+        if(location==Location::Fortune)return voodoo.hit({p.x+screen.camera,p.y});
+        if(location==Location::House)return house.hit({p.x+screen.camera,p.y});
+        if(location==Location::Shore)return shore::hit(p,pole.far);
+        if(location==Location::Kitchen)return food.hit(p);
+        if(location==Location::Street||location==Location::Bar){
+            Point world{p.x+screen.camera,p.y};
+            if(location==Location::Bar&&barTalk.memory.allTrials())
+                for(auto& obj:bar::scene.objects)if(prison.mugs.available(obj.id,true)&&obj.contains(world))return &obj;
+            return town.hit(location,world,barTalk.memory.allTrials());
+        }
+        if(location==Location::Mansion)return estateState.hit(p);
+        if(location==Location::Foyer)return estateState.foyerHit({p.x+screen.camera,p.y});
+        auto target=room().find({p.x+screen.camera,p.y});
+        if(location==Location::Alley&&target&&target->id==935)return nullptr;
+        if(location==Location::EarlyChurch&&target&&target->id!=819&&target->id!=820)return nullptr;
+        if(location==Location::Master&&(carla.inside||carla.recruited)&&target&&target->id==720)return nullptr;
+        return target;
+    }
+    void backFromBar(){
+        arrive(Location::Dock,dock::approach437,dock::approach437);
+        hero.facing=Front;
+    }
+    void mugMessage(const char* key){
+        for(auto& t:grog::lines.at(key))message(t);
+    }
+    void selectMug(int id,bool inspect){
+        auto& mugs=prison.mugs;
+        if(mugs.state(id)==grog::State::Bar)return;
+        if(inspect)mugMessage(mugs.state(id)==grog::State::Empty?"fragile":"beer");
+        else if(grog::Mugs::isMug(food.selected)){
+            using enum grog::Result;
+            switch(mugs.transfer(food.selected,id)){
+            case EmptyPair:mugMessage("bothEmpty");break;
+            case CannotPour:mugMessage("cannotPour");break;
+            case CannotReceive:mugMessage("cannotReceive");break;
+            default:break;
+            }
+        }else{
+            food.selected=id;
+            if(actions.selected!=Verb::Give)actions.selected=Verb::Use;
+            return;
+        }
+        food.selected=-1;actions.selected=Verb::Walk;
+    }
+    void examine(int item){
+        if(item==Kitchen::Meat)message(U"Es una especie de carne o algo parecido^");
+        if(item==Kitchen::Pan)message(U"Alguién ha cocinado un trozo de queso aquí dentro.");
+        if(item==Kitchen::Fish)message(U"Creo que es un arenque.");
+    }
+    bool kitchenAction(int id,Verb verb){
+        using enum Verb;
+        int item=Kitchen::item(id),held=food.usingItem;
+        food.usingItem=-1;
+        if(id==894){
+            if(verb==Open||verb==Close){setDoor(service.open,verb==Open);return true;}
+            if(verb==Walk){
+                if(service.open){
+                    arrive(Location::Bar,bar::approach323,bar::approach323);
+                    hero.facing=Left;
+                    service.open=true;
+                }
+                return true;
+            }
+        }
+        if(id==324&&(verb==Use||verb==Open)){setDoor(food.outside,true);return true;}
+        if(item>=0){
+            if(verb==Look){examine(item);return true;}
+            if(verb==Take){
+                if(item==Kitchen::Fish&&!food.air)message(U"Creo que ese pájaro me sacará un ojo de un picotazo^");
+                else food.place[item]=Kitchen::Bag;
+                return true;
+            }
+        }
+        if(id==380&&verb==Use&&grog::Mugs::isMug(held)){
+            bool warn=!prison.mugs.warned;
+            auto result=prison.mugs.fill(held);
+            if(result==grog::Result::AlreadyFull)mugMessage("enough");
+            if(result==grog::Result::Filled&&warn)mugMessage("warning");
+            return true;
+        }
+        if(id==380&&verb==Look){mugMessage("barrel");return true;}
+        if(id==380&&held==Kitchen::Pan){mugMessage("tooMuch");return true;}
+        if(id==901){
+            int content=food.contents();
+            if(verb==Look){
+                message(content<0?U"Está hirviendo.":content==Kitchen::Meat?U"Vaya. Estofado de carne.":U"Vaya. Estofado de pescado.");
+                return true;
+            }
+            if(verb==Take&&content>=0){
+                food.place[content]=Kitchen::Bag;
+                food.cooked[content]=true;
+                message(U"¡Ay!");message(U"¡Lo cogí!");
+                return true;
+            }
+            if(verb==Use&&(held==Kitchen::Meat||held==Kitchen::Fish)&&food.place[held]==Kitchen::Bag){
+                if(content>=0)message(U"No creo que necesite carne Y pescado.");
+                else food.place[held]=Kitchen::Stew;
+                return true;
+            }
+        }
+        return false;
+    }
+    void readLabel(store::Cue key){
+        for(const auto& text:store::lines.at(key))message(text);
+    }
+    void shopAction(int id,Verb action){
+        using enum Verb;
+        if(id==442&&action==Walk){
+            arrive(Location::Street,street::approach459,{160,108});return;
+        }
+        if(id==446||id==401){
+            if(action==Open||action==Close)setDoor(shop.open,action==Open);
+            if(action!=Walk||!shop.open)return;
+            if(id==446){
+                shop.enter([&](int n){return town.random(n);});
+                arrive(Location::Store,store::approach401,{104,135});
+            }
+            else if(shop.owes()){if(shop.away)ringBell();else shop.begin(true);}
+            else arrive(Location::HighStreet,high::approach446,{675,131});
+            return;
+        }
+        if(location==Location::HighStreet){
+            if(id==447){
+                if(action==Open||action==Close)setDoor(churchOpen,action==Open);
+                else if(action==Walk&&churchOpen)arrive(Location::EarlyChurch,departure::church::approach819,{145,142});
+                return;
+            }
+            if(action==Walk)switch(id){
+                case 440:arrive(Location::Mansion,estate::approach474,{283,136});break;
+                case 441:arrive(Location::Alley,alley::approach433,alley::approach433);break;
+                case 443:arrive(Location::Jail,jail::approach413,{262,120});break;
+            }
+            return;
+        }
+        if(id==408&&action==Talk){shop.masterKnown=knowsMaster();shop.begin();return;}
+        if(id==404){
+            if(action==Look)readLabel(store::Cue::handleLabel);
+            if(action==Push||action==Pull||action==Use){
+                bool turn=shop.away&&shop.safe.has_value();
+                shop.handle(action);
+                if(turn){
+                    effects.stop(sounds::effect0007);
+                    if(shop.turns!="-")effects.play(sounds::effect0007);
+                    else effects.play(shop.menu==store::Shop::Menu::OpenSafe?sounds::effect0006:sounds::effect0005);
+                }
+            }
+            return;
+        }
+        if(id==403&&(action==Open||action==Close||action==Push||action==Pull||action==Use)){
+            readLabel(action==Close?store::Cue::closed:store::Cue::locked);return;
+        }
+        if(id==412&&action==Look)readLabel(store::Cue::ring);
+        if(id==932&&(action==Push||action==Use||action==Take))ringBell();
+        if(action==Take){
+            if(id==410)shop.spade.held=true;
+            if(id==402)shop.blade.held=true;
+        }
+        if(action==Look)switch(id){
+            case 410:readLabel(store::Cue::shovelLabel);break;
+            case 402:readLabel(store::Cue::swordLabel);break;
+            case 403:readLabel(store::Cue::safeLabel);break;
+            case 408:shop.say(store::Cue::ugly,true);shop.say(store::Cue::mother);shop.menu=store::Shop::Menu::Done;break;
+        }
+    }
+    void estateAction(int id,Verb action){
+        using enum Verb;
+        auto& yard=estateState;
+        auto say=[&](const char* key){for(auto& page:estate::lines.at(key))message(page);};
+        if(id==474&&action==Walk)arrive(Location::HighStreet,high::approach440,{113,62});
+        if(id==475){
+            int item=food.usingItem;
+            food.usingItem=-1;
+            if(action==Look)say(yard.asleep?"sleeping":"blocked");
+            else if(action==Talk){
+                if(yard.asleep)say("quiet");
+                else yard.start(estate::Estate::Phase::Bark);
+            }else if(action==Give||action==Use){
+                if(yard.asleep)say("letSleep");
+                else if(item==Kitchen::Meat&&food.place[item]==Kitchen::Bag){
+                    hero.facing=Left;
+                    yard.start(estate::Estate::Phase::Feed);
+                }else say(item==Kitchen::Fish?"fish":item==estate::Estate::petal?"petal":"other");
+            }else if(action==Walk&&!yard.asleep)say("keepAway");
+        }
+        if(id==633&&prison.idol&&barTalk.memory.trials[1]<tavern::Progress::Acquired
+           &&(action==Open||(action==Walk&&yard.open))){
+            yard.open=true;
+            plunge.start(town,shop.blade.held);
+            return;
+        }
+        if(id==473||id==633){
+            if(action==Open||action==Close)setDoor(yard.open,action==Open);
+            if(action==Walk&&yard.open){
+                if(id==473)arrive(Location::Foyer,estate::foyer::approach633,{114,108});
+                else arrive(Location::Mansion,estate::approach473,{101,104});
+            }
+        }
+        if(id==886){
+            if(action!=Walk&&action!=Use)return;
+            if(prison.file)theft.start();
+            else if(!prison.idol)message(estate::foyer::script.at("file").front());
+            return;
+        }
+        if(id==632||id==634){
+            if(yard.raided){
+                if(id==634&&action==Open&&!prison.idol)message(jail::lines.at("sheriff").front());
+                return;
+            }
+            bool& open=id==632?yard.study:yard.upstairs;
+            if(action==Open||action==Close)open=action==Open;
+            if(id==632&&open&&action==Walk)office.start();
+        }
+        if(id==630&&action==Take)yard.vase=true;
+        if(action==Look){
+            if(id==630)say("vase");
+            if(id==631)say("books");
+            if(id==162)say(barTalk.memory.dogStory?"dogPainting":"hatPainting");
+        }
+    }
+    void interact(const Hotspot& object,Verb verb){
+        using enum Verb;
+        hero.facing=Direction(object.facing);
+        if(location==Location::EarlyChurch){
+            if(object.id==819||object.id==820)arrive(Location::HighStreet,high::approach447,high::approach447);
+            return;
+        }
+        if(location==Location::Alley){
+            if(object.id==433&&verb==Walk)arrive(Location::HighStreet,high::approach441,high::approach441);
+            if((object.id==434||object.id==953)&&verb==Look)
+                for(auto& line:alley::lines.at(object.id==434?"poster0031":"sign0027"))message(line);
+            return;
+        }
+        if(aboard()){shipAction(object.id,verb);return;}
+        if(location==Location::Fortune){
+            if(object.id==381){
+                if(verb==Open||verb==Close)setDoor(town.shopOpen,verb==Open);
+                else if(verb==Walk&&town.shopOpen)arrive(Location::Street,street::approach452,street::approach452);
+            }else if(object.id==396){
+                voodoo.inside=true;voodoo.start(plunge.hasLetter,haveCrew());
+            }else voodoo.interact(object.id,verb);
+            return;
+        }
+        if(location==Location::Shipyard){
+            if(object.id==679){toMap(island::approach870);return;}
+            if(verb==Look&&object.id>=672&&object.id<=678){
+                static constexpr const char* names[]={"blue","small","viking","seaMonkey","wreck","plain","luxury"};
+                auto label=std::string(yard.bought()?"after_":"before_")+names[object.id-672];
+                for(auto& text:shipyard::lines.at(label))message(text);
+            }
+            if(verb==Look&&(object.id==671||object.id==712)){
+                auto key=object.id==671?"machine":yard.bought()?"vacation":"away";
+                for(auto& text:shipyard::lines.at(key))message(text);
+            }
+            return;
+        }
+        if(location==Location::House){house.interact(object.id,verb,hero);return;}
+        if(location==Location::Jail){
+            if((object.id==413||object.id==925)&&verb==Walk){
+                if(prison.mugs.otisFree&&!hideoutSeen){
+                    hideoutSeen=showHideout=fromJail=true;location=Location::Ship;
+                }else arrive(Location::HighStreet,high::approach443,high::approach443);
+            }else if(grog::Mugs::isMug(food.usingItem)&&(verb==Give||verb==Use)){
+                prison.pour(food.usingItem,object.id);
+                if(prison.escape==jail::Prison::Escape::Rat)effects.play(sounds::effect0047);
+            }else if(object.id==418){
+                prison.hasLetter=plunge.hasLetter;
+                prison.interact(verb,food.usingItem,shop);
+                if(!estateState.raided&&prison.fresh)estateState.showLoot=false;
+            }else if(object.id>=414&&object.id<=417)message(jail::lines.at("locked").front());
+            food.usingItem=-1;return;
+        }
+        if(location==Location::Mansion||location==Location::Foyer){estateAction(object.id,verb);return;}
+        if(location==Location::Master&&object.id==720){
+            if(verb==Walk||verb==Talk||verb==Use){
+                hero.facing=Left;
+                carla.begin(shop.blade.paid,training.trained,carla.hasShirt(barTalk.memory),plunge.hasLetter);
+            }else if(verb==Give){
+                if(food.usingItem==940&&plunge.hasLetter)carla.recruit(true);
+                else message(duel::carla::lines.at("reject").front());
+                food.usingItem=-1;
+            }else for(auto& text:duel::carla::lines.at(verb==Look?"meditating":"badIdea"))message(text);
+            return;
+        }
+        if(location==Location::Bridge){
+            if(object.id==635&&verb==Walk)toMap({166,131});
+            else if(object.id==636&&toll.paid&&verb==Walk)toMap({171,135});
+            else if(!toll.paid&&(object.id==637||object.id==636)){
+                if((verb==Use||verb==Give)&&food.usingItem>=0)toll.give(food.usingItem,food);
+                else toll.begin();
+            }
+            return;
+        }
+        if(location==Location::Gym){
+            if((object.id==593||object.id==595)&&verb==Walk)toMap(island::approach871);
+            else if(object.id==594&&verb==Look){
+                for(auto& text:gym::lines.at(gym::Cue::sign))message(text);
+            }else if(object.id==592&&(verb==Walk||verb==Open)){
+                hero.facing=Right;training.begin();
+            }
+            return;
+        }
+        if(location==Location::Store||location==Location::HighStreet){shopAction(object.id,verb);return;}
+        if(object.id==726&&verb==Use&&usingSpade&&shop.spade.paid){
+            if(excavation.complete)narrate(woods::Line::twice);
+            else excavation.begin();
+            return;
+        }
+        if(woods::contains(int(location))||location==Location::Treasure||location==Location::Master){
+            forestAction(object.id,verb);return;
+        }
+        if(location==Location::Kitchen&&kitchenAction(object.id,verb))return;
+        if(location==Location::Island){visit(object.id);return;}
+        if(object.id==path){toMap(island::approach868);return;}
+        if(object.id==623&&verb==Walk){toMap(island::approach867);return;}
+        if(object.id==621){
+            if(verb==Look){message(U"Creo que está pasando algo allá dentro.");return;}
+            if(verb==Walk){
+                if(show.paid)message(U"Esos locos hermanos Spaguetti siguen allí dentro.");
+                else{
+                    location=Location::Tent;
+                    show.start(hero,screen);
+                    food.selected=food.usingItem=-1;
+                    actions.selected=Walk;
+                }
+                return;
+            }
+        }
+        if(object.id==597){
+            if(haveCrew()&&!hideoutSeen){
+                hideoutSeen=showHideout=fromShore=true;location=Location::Ship;
+            }else toMap(island::approach865);
+            return;
+        }
+        if(object.id==596){
+            if(verb==Open||verb==Close)setDoor(pole.doorOpen,verb==Open);
+            if(verb==Walk&&pole.doorOpen){
+                pole.doorOpen=false;
+                arrive(Location::House,hook::approach477,hook::approach477);
+                house.enter(hero,plunge.hasLetter);
+            }
+            return;
+        }
+        if(object.id==606&&verb==Look){message(U"Sombría.");return;}
+        if(object.id==600&&verb==Look){message(U"Recargado, pero de forma alegre.");return;}
+        if(object.id==598||object.id==599){
+            if(verb==Look){message(U"Es igual al del otro lado.");return;}
+            if(verb==Use||verb==Walk){pole.start(hero,pole.phase==shore::Pole::Phase::Ground);return;}
+        }
+        if(object.id>=602&&object.id<=605){
+            if(verb==Use&&food.usingItem==391&&voodoo.chicken){
+                food.usingItem=-1;
+                if(pole.phase==shore::Pole::Phase::Perched)pole.attach(hero);
+                else pole.start(hero,true,true);
+                return;
+            }
+            if(verb==Look){message(U"Vaya^  Creo que podrá con mi peso^");return;}
+            if(verb==Use){message(U"No creo que eso me lleve a ninguna parte.");return;}
+        }
+        if(object.id==watchmanId){
+            hero.facing=Left;
+            if(verb==Talk){talk.begin();return;}
+            if(verb==Look){message(U"No estoy seguro, pero creo que está dormido.");return;}
+        }
+        if(object.id==stairs){descend();return;}
+        if(object.id==cliff&&verb==Walk){enterLookout();return;}
+        if(object.id==322&&verb==Walk){
+            if(doorOpen){
+                if(town.shipSeen)backFromBar();
+                else {town.shipSeen=true;location=Location::Ship;}
+            }
+            return;
+        }
+        if(object.id==door||object.id==322){
+            if(verb==Open){setDoor(doorOpen,true);return;}
+            if(verb==Close){setDoor(doorOpen,false);return;}
+            if(verb==Walk&&!doorOpen)return;
+        }
+        if(object.id==poster&&verb==Look){
+            message(U"Re-eliga a la Gobernadora Marley.");
+            message(U"\"Cuando sólo hay un candidato, sólo hay una elección.\"");
+            return;
+        }
+        if(object.id==door&&doorOpen&&verb==Walk){
+            arrive(Location::Bar,bar::approach322,bar::approach322);
+            hero.facing=Right;
+            return;
+        }
+        if(object.id==arch&&verb==Walk){
+            arrive(Location::Street,street::approach458,street::approach458);
+            town.enter();
+            return;
+        }
+        if(location==Location::Bar&&barTalk.memory.allTrials()){
+            if(grog::Mugs::isMug(object.id)){
+                if(verb==Take){prison.mugs.take(object.id,true);showStan=false;showMugs=estateState.showLoot=true;}
+                if(verb==Look)mugMessage("fragile");
+                return;
+            }
+            if(object.id==332){
+                replyAt=seated.pos;replyColor=11;
+                for(auto key:{"gone","ghost","kind","business"})
+                    for(auto& t:grog::lines.at(key))talk.pages.say(Voice::Other,t);
+                return;
+            }
+        }
+        if((verb==Talk||verb==Look)&&location==Location::Bar){
+            using enum tavern::Guest;
+            switch(object.id){
+            case 332:barTalk.begin(Leaders,town);return;
+            case 350:barTalk.begin(Dog,town);return;
+            case 341:
+                if(barTalk.memory.finishedMancomb)message(U"No quiero meterme entre un pirata y su grog.");
+                else barTalk.begin(Mancomb,town);
+                return;
+            case 344:
+                if(barTalk.memory.heardPitch)message(U"Para nada. No aguanto a los vendedores.");
+                else barTalk.begin(Vendor,town);
+                return;
+            case 347:
+                if(barTalk.memory.finishedEstevan){
+                    message(U"Parece estar un tanto alterado^");message(U"Mejor será que no le moleste.");
+                }else barTalk.begin(Estevan,town);
+                return;
+            default:break;
+            }
+        }
+        if(verb==Talk&&object.id==448){vendor.begin();return;}
+        if(verb==Talk&&object.id==460){
+            pendingDialogue=true;
+            return;
+        }
+        if(location==Location::Street){
+            if(object.id==458&&verb==Walk){town.leave();return;}
+            if(object.id==459&&verb==Walk){arrive(Location::HighStreet,high::approach442,{750,128});return;}
+            if(object.id==452){
+                if(verb==Open||verb==Close){setDoor(town.shopOpen,verb==Open);return;}
+                if(verb==Walk){if(town.shopOpen){
+                    voodoo.inside=town.shopOpen=false;
+                    arrive(Location::Fortune,fortune::approach381,{122,106});
+                }return;}
+            }
+            if(object.id>=453&&object.id<=456&&(verb==Open||verb==Use)){
+                town.through(object.id);return;
+            }
+            if(object.id==451&&verb==Look){
+                message(U"`La Vieja Tienda del Pollo-Goma- Con-Polea-en-Medio^`");
+                message(U"`^Cubriendo sus necesidades de pollo-con-polea-en-el-medio durante más de 50 años.`");
+                return;
+            }
+            if(object.id==457&&verb==Look){
+                hero.facing=hero.pos.x<257?Back:Left;
+                town.checkedClock=true;
+                if(!town.clockVisits)message(U"Las diez.");
+                else if(town.clockVisits==1)message(U"Veamos.  Siguen siendo las diez.");
+                else{
+                    message(U"Vaya, en esta isla SIEMPRE son las diez.");
+                    if(!town.random(6))message(U"¡Horripilante!");
+                }
+                return;
+            }
+            if((object.id==448||object.id==460)&&verb==Look){
+                replyAt=object.id==448?town.citizen.pos:town.gang.pos;
+                replyColor=object.id==448?12:7;
+                talk.pages.say(Voice::Other,U"¿Qué MIRAS?");
+                return;
+            }
+        }
+        if(location==Location::Bar){
+            if(object.id==323&&(verb==Open||verb==Close||verb==Walk)){
+                if(barTalk.memory.allTrials()||service.behind()){
+                    if(verb==Walk&&service.open)arrive(Location::Kitchen,galley::approach894,galley::approach894);
+                    else if(verb!=Walk)setDoor(service.open,verb==Open);
+                }else if(service.phase||verb==Open){
+                    service.warning=true;
+                    replyAt=service.phase?service.cook.pos:Point{600,130};replyColor=11;
+                    if(!service.phase)setDoor(service.open,true);
+                    talk.pages.say(Voice::Other,service.phase?U"¡Oye!":U"¡Oiga!");
+                    talk.pages.say(Voice::Other,service.phase?U"¡No entres en la cocina!":U"¡No puedes volver aquí!");
+                }
+                return;
+            }
+            if(object.id==329&&verb==Look){message(U"Acogedor.");return;}
+            if(object.id==329&&verb==Use){message(U"¿Para qué?");return;}
+            if(verb==Talk||verb==Look){
+                if(object.id==353||object.id==368){message(U"No es una buena idea despertar a un pirata dormido.");return;}
+                if(object.id==356){
+                    if(verb==Talk)message(U"No les quiero molestar.");
+                    message(U"Están escuchando al tipo de la izquierda.");return;
+                }
+                if(object.id==365){message(U"Creo que están ocupados.");return;}
+            }
+        }
+        switch(verb){
+        case Walk:break;
+        case Look:message(U"No veo que tenga nada especial.");break;
+        case Open:message(U"No parece que se abra.");break;
+        case Push:case Pull:message(U"No lo puedo mover.");break;
+        case Take:message(U"No puedo coger eso.");break;
+        default:message(U"Eso no parece funcionar.");break;
+        }
+    }
+    std::vector<Choice> choices()const{
+        std::vector<std::u32string> labels;
+        if(location==Location::Fortune&&voodoo.active())return layoutChoices(screen,voodoo.options());
+        if(location==Location::Shipyard&&yard.busy())return layoutChoices(screen,yard.options());
+        if(location==Location::House&&house.busy())return layoutChoices(screen,house.options());
+        if(voyage.active())return layoutChoices(screen,voyage.options());
+        if(plunge.active())return layoutChoices(screen,plunge.options());
+        if(meeting.active())return layoutChoices(screen,meeting.options());
+        if(prison.active())for(auto key:prison.options(estateState.raided&&!prison.exchanged))labels.push_back((grog::lines.contains(key)?grog::lines:jail::lines).at(key).front());
+        else if(toll.active())for(auto key:toll.options(purse.balance,food))labels.push_back(toll.title(key,purse.balance));
+        else if(training.active())for(auto key:training.options(purse.balance,shop.blade.paid,knowsMaster()))labels.push_back(gym::lines.at(key).front());
+        else if(shop.active())for(auto key:shop.options(purse))labels.push_back(store::lines.at(key).front());
+        else if(vendor.active())for(auto key:vendor.options(purse))labels.push_back(merchant::lines.at(key).front());
+        else if(location==Location::Tent)for(auto cue:show.options())labels.push_back(circus::script.at(cue).front());
+        else if(barTalk.active())for(auto key:barTalk.options())labels.push_back(tavern::script.at(key).front());
+        else for(auto key:talk.options())labels.push_back(phrases.at(key).front());
+        return layoutChoices(screen,labels);
+    }
+    void drawPanel(){
+        const auto layout=choices();
+        if(!layout.empty()){
+            auto start=std::max(0,layout.front().y-1);
+            std::fill(screen.pixels.begin()+320*start,screen.pixels.end(),0xff000000);
+            for(const auto& item:layout){
+                int y=item.y;
+                int color=item.contains(actions.cursor.y)?14:11;
+                screen.label(std::u32string(1,U'1'+item.index),{1,y},color);
+                for(const auto& row:item.rows){
+                    screen.label(row,{13,y},color);
+                    y+=9;
+                }
+            }
+        }else if(!conversation()&&!plunge.active()&&!meeting.active()&&!prison.active()&&!training.active()&&!toll.active()&&!shop.active()&&!vendor.active()&&!talk.active()&&!barTalk.active()&&(location!=Location::Tent||show.inventory())){
+            actions.draw(screen,hit(actions.cursor));
+            if(aboard()){
+                screen.label(U"Objetos >",{63,189},14);
+                int y=153;
+                for(auto& item:cargo()){
+                    if(!item.empty())screen.label(item,{157,y},food.selected==cargoId((y-153)/9)?14:11);
+                    y+=9;
+                }
+                return;
+            }
+            for(int i=0;i<3;++i)if(food.place[i]==Kitchen::Bag)
+                screen.label(estateState.title(food,i),{157,162+i*9},food.selected==i?14:11);
+            if(purse.balance>0)screen.label(purse.name(),{157,153},11);
+            if(forest.petal)screen.label(U"pétalo",{261,162},food.selected==estate::Estate::petal?14:11);
+            if(shop.hasCredit()&&estateState.showLoot)screen.label(U"nota",{3,189},food.selected==411?14:11);
+            else if(voodoo.chicken&&!estateState.showLoot)screen.label(U"pollo",{3,189},food.selected==391?14:11);
+            else if(estateState.vase)screen.label(U"jarrón",{3,189},11);
+            if(yard.compass||shop.hasCredit()||estateState.raided||(voodoo.chicken&&estateState.vase)||(shop.mintBought&&!prison.fresh))screen.label(!estateState.showLoot?U"Objetos >":showStan?U"< Volver":barTalk.memory.allTrials()&&!showMugs?U"Jarras >":yard.compass?U"Stan >":U"< Volver",{63,189},14);
+            if(shop.spade.held)screen.label(U"pala",{261,171},spadeSelected?14:11);
+            if(shop.blade.held)screen.label(U"espada",{261,180},11);
+            if(carla.hasShirt(barTalk.memory))screen.label(U"camiseta Carla",{157,189},11);
+            if(excavation.complete)screen.label(U"camiseta",{261,189},11);
+            if(vendor.owns)screen.label(U"mapa",{261,153},11);
+            if(estateState.showLoot){
+                for(int y=152;y<200;++y)std::fill_n(screen.pixels.begin()+320*y+155,165,0xff000000);
+                if(showStan){
+                    screen.label(U"brújula magnética",{157,153},11);
+                    if(yard.card)screen.label(U"tarjeta de visita",{157,162},11);
+                    return;
+                }
+                if(showMugs){
+                    constexpr const char* names[]={"","mug","full","melting","dying","scrap"};
+                    for(int i=0;i<5;++i){
+                        auto state=prison.mugs.state(373+i);
+                        if(state!=grog::State::Bar)screen.label(grog::lines.at(names[int(state)]).front(),
+                            {157,153+9*i},food.selected==373+i?14:11);
+                    }
+                    return;
+                }
+                auto items=prison.inventory(estateState.raided,shop);
+                if(plunge.hasLetter)screen.label(pier::lines.at("letter").front(),{157,162},food.selected==940?14:11);
+                for(int i=0;i<5;++i)if(items[i])screen.label(prison.title(items[i]),{157,153+9*i},food.selected==items[i]?14:11);
+            }
+            if(pendingDialogue)screen.label(U"Diálogo pendiente",{155,190},8);
+            if(missingRoom){
+                auto id=std::to_string(missingRoom);
+                screen.label(U"Sala "+std::u32string(id.begin(),id.end())+U" pendiente",{155,182},8);
+            }
+        }
+    }
+public:
+    const audio::Score* music()const{
+        if(location==Location::EarlyChurch||location==Location::Church)return &churchMusic;
+        if(location==Location::Altar||location==Location::LastYard){
+            auto& f=landing.atlas.wedding.finale;
+            if(f.stage>=departure::Finale::Offer){
+                if(f.stage==departure::Finale::Complete)return nullptr;
+                if(f.stage==departure::Finale::Credits&&f.card>=int(departure::cards.size())-4)return &shipMusic;
+                return f.musicTick*endingMusic.rate<endingMusic.length*30?&endingMusic:&creditsMusic;
+            }
+            return f.stage>departure::Finale::Spray||(f.stage==departure::Finale::Spray&&f.tick>=51)?nullptr:&shipMusic;
+        }
+        if(landing.atlas.home.phase==departure::RootReturn::PartFour)return &returnMusic;
+        if(mapRegion(location)||location==Location::Grove)return &jungleMusic;
+        if(location==Location::GhostDeck)return landing.atlas.ghosts.quiet()?nullptr:&ghostMusic;
+        if(location==Location::Beach)return landing.stage==departure::Landing::Title?&landingMusic:nullptr;
+        if(voyage.active()){
+            if(voyage.titleCard())return &voyageTitleMusic;
+            return voyage.onDeck()?&crewMusic:nullptr;
+        }
+        if(woods::contains(int(location)))return signTicks>39?nullptr:&forestMusic;
+        if(location==Location::Fortune&&!voodoo.musicDelay)return &mysteryMusic;
+        // SC 105 inicia el tema al marearse. OC 184 lo detiene al salir de la cocina.
+        if(location==Location::Galley&&stew.complete()&&!stew.seen&&
+           crossing.stage!=departure::PassageScene::Vapour)return &mysteryMusic;
+        // LS 200 no detiene la pieza al entrar al camarote. Dejar que termine una vez.
+        if(aboard()&&crewThemeStarted)return &crewMusic;
+        if(location==Location::Tent&&show.music)return &circusMusic;
+        if(location==Location::Bar&&!barTalk.memory.allTrials()&&!barTalk.quiet)return &barMusic;
+        if(location==Location::Ship&&(showHideout?hideout.turn:interlude.turn)>=1)return &shipMusic;
+        if(location==Location::Chapter)return &chapterMusic;
+        if(location==Location::Island)return &islandMusic;
+        if(location==Location::Lookout&&inIntro()&&openingStarted)return &openingMusic;
+        return nullptr;
+    }
+    fortune::Shop voodoo;
+    hook::House house;
+    bool fromShore=false;
+    Town town;
+    ship::Interlude interlude;
+    ship::Hideout hideout;
+    Actor seated{bar::seated,{428,125},Front,{},0,7};
+    bool showMugs=false,showStan=false,fromJail=false;
+    bool hideoutSeen=false,showHideout=false;
+    void finishShip(){
+        if(showHideout){
+            showHideout=false;
+            if(fromJail){fromJail=false;arrive(Location::HighStreet,high::approach443,high::approach443);}
+            else if(fromShore){fromShore=false;toMap(island::approach865);}
+            else toMap(island::approach866);
+        }
+        else backFromBar();
+    }
+    Point replyAt{};
+    int replyColor=7;
+    Kitchen food;
+    estate::Estate estateState;
+    estate::Office office;
+    jail::Prison prison;
+    estate::Theft theft;
+    governor::Meeting meeting;
+    pier::Fall plunge;
+    departure::Voyage voyage;
+    bool crewThemeStarted=false;
+    departure::Supplies supplies;
+    departure::Landing landing;
+    bool onIsland()const{return islandLocation(location);}
+    departure::Stew stew;
+    departure::PassageScene crossing;
+    struct CabinState {
+        bool drawer=false,book=false,bookmark=false,pen=false,ink=false,chest=false,door=false;
+        bool arrival=false;
+        int page=0;
+    } cabin;
+    void finishOffice(){
+        office.finish(estateState,hero,screen);
+        for(auto& text:estate::foyer::script.at("exit"))message(text);
+    }
+    circus::Show show;
+    merchant::Seller vendor;
+    Service service;
+    woods::State forest;
+    store::Shop shop;
+    shipyard::Yard yard;
+    bridge::Toll toll;
+    gym::Training training;
+    duel::Encounter road;
+    duel::carla::Visit carla;
+    dig::Excavation excavation;
+    bool spadeSelected=false,usingSpade=false;
+    audio::Effects effects;
+    int signTicks=0;
+    // SC 25 y 26. La misma puerta puede tener dos objetos en salas distintas.
+    void setDoor(bool& state,bool open){
+        if(state==open)return;
+        state=open;
+        effects.play(open?sounds::effect0002:sounds::effect0003);
+    }
+    void ringBell(){
+        effects.play(sounds::effect0021);
+        shop.bell();
+    }
+    void shopStep(){
+        int previous=shop.display;
+        shop.step();
+        if(shop.display!=previous)effects.play(sounds::effect0007);
+    }
+    Location location=Location::Lookout;
+    Conversation talk;
+    tavern::Session barTalk;
+    Actions actions;
+    Purse purse;
+    bool doorOpen=false, chapterShown=false;
+    int nameTicks=0;
+    bool circusDiscovered=false;
+    clearing::Flags flags;
+    shore::Pole pole;
+    bool pendingDialogue=false;
+    alley::Encounter encounter;
+    bool churchOpen=false;
+    int missingRoom=0,chapterTicks=0;
+    const Hotspot* pending=nullptr;
+    Verb pendingAction=Verb::Walk;
+    void key(char code){
+        if(encounter.busy()){
+            if(code>='1'&&code<='3')encounter.choose(code-'1');
+            return;
+        }
+        if(onIsland()){
+            auto& finale=landing.atlas.wedding.finale;
+            if(finale.active()){finale.key(code,landing.text);return;}
+            if(landing.atlas.wedding.phase!=departure::Wedding::Free){
+                if(code>='1'&&code<='4')landing.atlas.wedding.choose(code-'1',landing.text);
+                return;
+            }
+            if(landing.atlas.home.active()){
+                if(code>='1'&&code<='4')landing.atlas.home.choose(code-'1',landing.text);
+                return;
+            }
+            if(landing.atlas.magnet.busy())return;
+            if(landing.atlas.ghosts.busy()){
+                if(code>='1'&&code<='4')landing.atlas.ghosts.choose(code-'1',landing.text);
+                return;
+            }
+            if(landing.atlas.caves.handlingGuide())return;
+            if(landing.atlas.navigatorTalk.portrait){
+                if(code>='1'&&code<='4')landing.atlas.navigatorTalk.choose(code-'1',landing.text);
+                return;
+            }
+            if(landing.atlas.tribe.busy()){
+                if(code>='1'&&code<='4')landing.atlas.tribe.choose(code-'1',landing.text);
+                return;
+            }
+            if(!landing.atlas.gate.busy()&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.text.empty())for(auto& b:verbs)if(b.key==code){
+                landing.gap.selected=0;
+                landing.selectedItem=0;landing.visit.offer=departure::GroveVisit::None;actions.selected=b.verb;
+            }
+            return;
+        }
+        if(crossing.busy())return;
+        if(voyage.active()){if(code>='1'&&code<='4')voyage.choose(code-'1');return;}
+        if(supplies.reading){supplies.reading=false;return;}
+        if(cabin.arrival||supplies.carryingBox)return;
+        if(supplies.chewing){supplies.chewing=1;return;}
+        if(conversation()){if(code>='1'&&code<='9')selectTopic(code-'1');return;}
+        if(plunge.active()){
+            if(code>='1'&&code<='4')plunge.choose(code-'1');
+            if(plunge.phase==pier::Fall::Tied)for(auto& btn:verbs)if(btn.key==code)actions.selected=btn.verb;
+            return;
+        }
+        if(meeting.active()){
+            if(code>='1'&&code<='5')meeting.choose(code-'1');
+            return;
+        }
+        if(theft.active()||office.active())return;
+        if(prison.active()){
+            if(code>='1'&&code<='9')prison.select(code-'1',estateState.raided&&!prison.exchanged);
+            return;
+        }
+        if(estateState.active()){
+            if(estateState.phase!=estate::Estate::Phase::Notice)return;
+            estateState.skip(food);
+        }
+        if(carla.active()){
+            if(code>='1'&&code<='8')carla.choose(code-'1',training.record);
+            return;
+        }
+        if(road.active()){
+            if(code>='1'&&code<='8')road.choose(code-'1',training.record);
+            return;
+        }
+        if(toll.active()||training.active()){
+            if(code>='1'&&code<='9')selectEast(code-'1');
+            return;
+        }
+        if(excavation.active())return;
+        if(shop.active()){
+            if(code>='1'&&code<='9')shop.select(code-'1',purse);
+            return;
+        }
+        spadeSelected=false;
+        if(vendor.active()){
+            if(code>='1'&&code<='9')vendor.select(code-'1',purse);
+            return;
+        }
+        if(location==Location::Tent){
+            if(code>='1'&&code<='9')show.select(code-'1');
+            else if(show.inventory())for(auto& btn:verbs)if(btn.key==code){food.selected=-1;actions.selected=btn.verb;}
+            return;
+        }
+        if(barTalk.active()){
+            if(code>='1'&&code<='9')barTalk.select(code-'1');
+            return;
+        }
+        if(town.busy()||location==Location::Ship)return;
+        if(inIntro()||location==Location::Chapter||location==Location::Island||pole.moving()||!talk.pages.empty())return;
+        if(talk.active()){
+            if(code>='1'&&code<='9')talk.select(code-'1');
+        }else for(auto& btn:verbs)if(btn.key==code){food.selected=-1;actions.selected=btn.verb;}
+    }
+    void updateBarPose(){
+        town.pirates.pose=barTalk.guest==tavern::Guest::Leaders&&!barTalk.pages.empty()?barTalk.pages.current().pose:0;
+        if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
+    }
+    void skip(){
+        if(encounter.busy()){encounter.skip(hero);return;}
+        if(onIsland()){
+            auto& home=landing.atlas.home;
+            if(home.active()){
+                home.skip(hero,location,landing.text);
+                if(home.bottle)cabin.page=5;
+                if(location==Location::ReturnDock){landing.atlas.caves.progress=0;landing.selectedItem=0;}
+            }else if(weddingRoom(location))landing.atlas.wedding.skip(hero,landing.text);
+            else landing.skip();
+            return;
+        }
+        if(crossing.busy()){crossing.advance(true);return;}
+        if(voyage.active()){voyage.skip();return;}
+        if(supplies.reading){supplies.reading=false;return;}
+        if(cabin.arrival||supplies.carryingBox)return;
+        if(supplies.chewing){supplies.chewing=1;return;}
+        if(conversation()){
+            if(location==Location::Shipyard)yard.pages.clear();
+            else if(location==Location::House)house.skip();
+            else if(voodoo.speaking())voodoo.pages.clear();
+            else voodoo.menu.clear();
+            return;
+        }
+        if(plunge.active()){plunge.skip();return;}
+        if(meeting.active()){meeting.skip(hero,screen);return;}
+        if(theft.active()){theft.finish(prison,estateState,hero,screen);encounter.met=true;meeting.start();return;}
+        if(prison.active()){prison.skip();return;}
+        if(office.active()){finishOffice();return;}
+        if(estateState.active()){estateState.skip(food);return;}
+        if(carla.active()){carla.skip(training.record,barTalk.memory);return;}
+        if(road.active()){road.skip(training.record);return;}
+        if(toll.active()){toll.skip();return;}
+        if(training.active()){training.skip();return;}
+        spadeSelected=false;
+        if(excavation.active()){
+            excavation.finish(screen);
+            barTalk.memory.acquire(tavern::Trial::Treasure);
+            return;
+        }
+        if(shop.active()){shop.skip();return;}
+        if(vendor.active()){vendor.skip();return;}
+        if(location==Location::Tent){show.skip();return;}
+        if(barTalk.active()){
+            if(barTalk.pages.empty())barTalk.close();
+            else {barTalk.pages.clear();barTalk.step();}
+            updateBarPose();
+            return;
+        }
+        if(town.busy())return;
+        if(location==Location::Ship){finishShip();return;}
+        if(inIntro()){Mirador::skip();return;}
+        if(location==Location::Chapter){enterDock();return;}
+        if(talk.active())talk.cancel();
+        else talk.pages.clear();
+        actions.selected=Verb::Walk;
+        food.selected=food.usingItem=-1;
+        pending=nullptr;
+    }
+    void click(Point p,bool secondary=false){
+        if(encounter.busy()){
+            if(secondary)encounter.skip(hero);
+            else if(!encounter.text.empty())encounter.text.advance();
+            else for(auto& option:layoutChoices(screen,encounter.options()))
+                if(option.contains(p.y)){encounter.choose(option.index);break;}
+            return;
+        }
+        if(onIsland()){
+            auto& tribe=landing.atlas.tribe;
+            auto& nav=landing.atlas.navigatorTalk;
+            auto& home=landing.atlas.home;
+            if(home.active()){
+                if(!landing.text.empty()&&(!home.chatter()||p.y<144))landing.text.advance();
+                else for(auto& c:layoutChoices(screen,home.options()))
+                    if(c.contains(p.y)){home.choose(c.index,landing.text);break;}
+                return;
+            }
+            auto& wedding=landing.atlas.wedding;
+            if(wedding.finale.active()){wedding.finale.click(p,secondary,screen,landing.text);return;}
+            if(wedding.phase!=departure::Wedding::Free){
+                if(!landing.text.empty())landing.text.advance();
+                else for(auto& c:layoutChoices(screen,wedding.options()))
+                    if(c.contains(p.y)){wedding.choose(c.index,landing.text);break;}
+                return;
+            }
+            if(landing.atlas.ghosts.phase==departure::GhostVisit::Excuse){
+                for(auto& c:layoutChoices(screen,departure::GhostVisit::options()))
+                    if(c.contains(p.y)){landing.atlas.ghosts.choose(c.index,landing.text);break;}
+                return;
+            }
+            if(nav.examining){nav.closeView();return;}
+            if(landing.atlas.caves.handlingGuide()){
+                if(!landing.text.empty())landing.text.advance();
+                return;
+            }
+            if(nav.portrait){
+                if(!landing.text.empty())landing.text.advance();
+                else for(auto& c:layoutChoices(screen,nav.options()))
+                    if(c.contains(p.y)){nav.choose(c.index,landing.text);break;}
+                return;
+            }
+            if(tribe.offering()&&landing.text.empty()){
+                if(p.y>=153)inspectIsland(p);
+                else if(p.y<144&&!tribe.warned){
+                    tribe.warned=true;tribe.say(landing.text,"villageBlock",5);
+                }
+                return;
+            }
+            if(tribe.choosing()&&landing.text.empty()){
+                for(auto& c:layoutChoices(screen,tribe.options()))
+                    if(c.contains(p.y))landing.atlas.tribe.choose(c.index,landing.text);
+                return;
+            }
+            if(!mapRegion(location)&&p.y>=153&&Actions::hit(p)<0&&!landing.busy())inspectIsland(p);
+            else landing.click(p,secondary,hero,actions,screen.camera,location);
+            return;
+        }
+        if(crossing.busy()){crossing.advance(secondary);return;}
+        if(supplies.reading){supplies.reading=false;return;}
+        if(cabin.arrival||supplies.carryingBox)return;
+        if(supplies.chewing){supplies.chewing=1;return;}
+        if(voyage.active()){
+            if(secondary){voyage.skip();return;}
+            for(const auto& item:choices())if(item.contains(p.y)){voyage.choose(item.index);return;}
+            voyage.click();return;
+        }
+        if(auto dialog=conversation()){
+            if(secondary){skip();return;}
+            if(dialog->speaking()){dialog->pages.advance();return;}
+            for(const auto& item:choices())if(item.contains(p.y)){selectTopic(item.index);return;}
+            return;
+        }
+        if(plunge.active()){
+            for(const auto& item:choices())if(item.contains(p.y)){plunge.choose(item.index);return;}
+            plunge.click(p,secondary,actions);return;
+        }
+        if(meeting.active()){
+            if(secondary){skip();return;}
+            if(!meeting.pages.empty()){meeting.pages.advance();return;}
+            for(const auto& item:choices())if(item.contains(p.y)){meeting.choose(item.index);return;}
+            return;
+        }
+        if(theft.active()){if(secondary)skip();return;}
+        if(prison.active()){
+            if(!prison.pages.empty()){prison.pages.advance();return;}
+            if(secondary){prison.skip();return;}
+            for(const auto& item:choices())if(item.contains(p.y)){prison.select(item.index,estateState.raided&&!prison.exchanged);return;}
+            return;
+        }
+        if(office.active()){if(secondary)finishOffice();return;}
+        if(estateState.active()){
+            if(estateState.phase!=estate::Estate::Phase::Notice){
+                if(secondary)estateState.skip(food);
+                return;
+            }
+            estateState.skip(food);
+        }
+        if(carla.active()){
+            if(secondary)skip();
+            else carla.click(p,screen,training.record,barTalk.memory);
+            return;
+        }
+        if(road.active()){
+            if(secondary)road.skip(training.record);
+            else road.click(p,screen,training.record);
+            return;
+        }
+        if(signTicks)return;
+        if(toll.active()||training.active()){
+            if(secondary){skip();return;}
+            auto& pages=toll.active()?toll.pages:training.pages;
+            if(!pages.empty()){pages.advance();if(training.active())training.advance();return;}
+            for(const auto& item:choices())if(item.contains(p.y)){selectEast(item.index);return;}
+            return;
+        }
+        if(excavation.active()){excavation.pages.advance();return;}
+        if(shop.active()){
+            if(!shop.pages.empty()){shop.pages.advance();shopStep();return;}
+            if(secondary){shop.skip();return;}
+            for(const auto& item:choices())if(item.contains(p.y)){shop.select(item.index,purse);return;}
+            return;
+        }
+        if(vendor.active()){
+            if(vendor.viewing){vendor.viewing=false;return;}
+            if(!vendor.pages.empty()){vendor.pages.advance();vendor.step();return;}
+            if(secondary){vendor.skip();return;}
+            for(const auto& item:choices())if(item.contains(p.y)){vendor.select(item.index,purse);return;}
+            return;
+        }
+        if(location==Location::Tent){
+            actions.cursor=p;
+            for(auto& c:choices())if(c.contains(p.y)){show.select(c.index);return;}
+            show.click(p,screen,actions,food,hero,secondary);
+            return;
+        }
+        if(barTalk.active()){
+            if(!barTalk.pages.empty()){barTalk.pages.advance();barTalk.step();updateBarPose();return;}
+            if(secondary){barTalk.close();updateBarPose();return;}
+            for(const auto& item:choices())if(item.contains(p.y)){barTalk.select(item.index);return;}
+            return;
+        }
+        if(town.busy())return;
+        if(location==Location::Ship){(showHideout?hideout.remaining:interlude.remaining)=0;return;}
+        if(inIntro()){Mirador::click(p);return;}
+        if(location==Location::Chapter){enterDock();return;}
+        if(!talk.pages.empty()){talk.pages.advance();return;}
+        if(talk.active()){
+            if(secondary){talk.cancel();return;}
+            for(const auto& c:choices())if(c.contains(p.y)){talk.select(c.index);return;}
+            return;
+        }
+        if(p.x<0||p.x>=320||p.y<0||p.y>=200)return;
+        if(pole.moving())return;
+        actions.cursor=p;
+        pendingDialogue=false;
+        missingRoom=0;
+        if(location==Location::Island){
+            road.following=road.hit(p);
+            if(road.following>=0){
+                pending=nullptr;
+                hero.walk(room().map,road.walkers[road.following].actor.pos);
+                return;
+            }
+            pending=hit(p);
+            auto goal=pending?pending->approach:p;
+            if(pending&&pending->id==island::Bridge&&hero.pos.x>=133)goal={170,134};
+            hero.walk(room().map,goal);
+            pendingAction=Verb::Walk;
+            return;
+        }
+        if(p.y>=144){
+            spadeSelected=false;
+            int index=actions.hit(p);
+            if(index>=0){food.selected=-1;actions.selected=verbs[index].verb;}
+            else if(aboard()){readCargo(p,secondary);return;}
+            else if(shop.hasCredit()&&estateState.showLoot&&p.x<63&&p.y>=189){
+                if(!secondary&&actions.selected==Verb::Give)food.selected=411;
+                else{readLabel(store::Cue::creditLabel);food.selected=-1;actions.selected=Verb::Walk;}
+            }
+            else if(voodoo.chicken&&!estateState.showLoot&&p.x<63&&p.y>=189){
+                if(secondary||actions.selected==Verb::Look){
+                    voodoo.identified=true;
+                    for(auto& text:fortune::lines.at("inspect"))message(text);
+                    food.selected=-1;actions.selected=Verb::Walk;
+                }else{food.selected=391;actions.selected=Verb::Use;}
+            }
+            else if((yard.compass||shop.hasCredit()||estateState.raided||(voodoo.chicken&&estateState.vase)||(shop.mintBought&&!prison.fresh))&&p.x>=63&&p.x<150&&p.y>=189){
+                if(estateState.showLoot&&!showStan&&!showMugs&&barTalk.memory.allTrials())showMugs=true;
+                else if(estateState.showLoot&&!showStan&&yard.compass){showStan=true;showMugs=false;}
+                else{showStan=showMugs=false;estateState.showLoot=!estateState.showLoot;}
+                food.selected=-1;actions.selected=Verb::Walk;
+            }
+            else if(estateState.showLoot&&p.x>=155){
+                constexpr const char* names[]={"toolLook","manualLook","lipsLook","sprayLook"};
+                if(p.y<153||p.y>=198)return;
+                int row=(p.y-153)/9;
+                if(showStan){
+                    if(row==0||(row==1&&yard.card))for(auto& text:shipyard::lines.at(row?"readCard":"readCompass"))message(text);
+                    return;
+                }
+                if(showMugs){selectMug(373+row,secondary||actions.selected==Verb::Look);return;}
+                if(row==1&&plunge.hasLetter){
+                    if(actions.selected==Verb::Give&&!secondary){food.selected=940;return;}
+                    for(auto key:{"address","warning","signature"})
+                        for(auto& text:pier::lines.at(key))talk.pages.say(Voice::Player,text,940);
+                    hero.tick=0;food.selected=-1;actions.selected=Verb::Walk;
+                    return;
+                }
+                int id=prison.inventory(estateState.raided,shop)[row];
+                if(!id)return;
+                if((id==409||id==889)&&actions.selected!=Verb::Look){
+                    food.selected=id;actions.selected=Verb::Give;return;
+                }
+                if(id==893){
+                    if(!prison.file&&actions.selected!=Verb::Look){
+                        prison.file=true;message(jail::lines.at("found").front());
+                    }else message(jail::lines.at(prison.file?"metal":"heavy").front());
+                }else if(id==409||id==884)message(jail::lines.at(id==409?"label":"pretty").front());
+                else message(estate::foyer::script.at(names[row]).front());
+                actions.selected=Verb::Walk;food.selected=-1;
+            }
+            else if(p.x<150&&p.y>=189&&estateState.vase){
+                for(auto& text:estate::lines.at("vase"))message(text);
+                actions.selected=Verb::Walk;food.selected=-1;
+            }
+            else if(p.x>=157&&p.x<255&&p.y>=189&&p.y<198&&carla.hasShirt(barTalk.memory)){
+                for(auto& text:duel::carla::lines.at(actions.selected==Verb::Use?"care":"read"))message(text);
+                actions.selected=Verb::Walk;food.selected=-1;
+            }
+            else if(p.x>=255&&p.y>=171&&p.y<180&&shop.spade.held){
+                food.selected=-1;
+                if(secondary||actions.selected==Verb::Look){
+                    readLabel(store::Cue::shovelLabel);actions.selected=Verb::Walk;
+                }else{spadeSelected=true;actions.selected=Verb::Use;}
+            }else if(p.x>=255&&p.y>=180&&p.y<189&&shop.blade.held){
+                readLabel(store::Cue::swordLabel);actions.selected=Verb::Walk;
+            }else if(p.x>=255&&p.y>=189&&p.y<198&&excavation.complete){
+                for(auto key:{dig::Cue::inscription,dig::Cue::tooSmall})
+                    for(auto& text:dig::lines.at(key))message(text);
+                actions.selected=Verb::Walk;
+            }
+            else if(forest.petal&&p.x>=255&&p.y>=162&&p.y<171){
+                if(secondary||actions.selected==Verb::Look){
+                    narrate(woods::Line::petal);
+                    actions.selected=Verb::Walk;food.selected=-1;
+                }else if(estateState.combine(estate::Estate::petal,food,forest))actions.selected=Verb::Walk;
+                else{food.selected=estate::Estate::petal;actions.selected=Verb::Use;}
+            }
+            else if(p.x>=157&&p.y>=162&&p.y<189){
+                int item=(p.y-162)/9;
+                if(food.place[item]==Kitchen::Bag){
+                    if(secondary||actions.selected==Verb::Look){
+                        examine(item);food.selected=-1;actions.selected=Verb::Walk;
+                    }else if(estateState.combine(item,food,forest))actions.selected=Verb::Walk;
+                    else{food.selected=item;actions.selected=Verb::Use;}
+                }
+            }
+            else if(vendor.owns&&p.x>=255&&p.y>=153&&p.y<162){
+                if(!pending&&hero.path.empty()){
+                    vendor.inspect(location);food.selected=-1;actions.selected=Verb::Walk;
+                }
+            }
+            else if(purse.balance>0&&p.x>=157&&p.y>=153&&p.y<162){
+                if(secondary||actions.selected==Verb::Look)message(purse.look());
+                else if(location==Location::Bridge){food.selected=497;actions.selected=Verb::Give;}
+            }
+            return;
+        }
+        pending=hit(p);
+        food.usingItem=food.selected;
+        food.selected=-1;
+        pendingAction=actions.selected;
+        usingSpade=spadeSelected;
+        spadeSelected=false;
+        if(pending&&secondary){
+            if(aboard()){
+                switch(pending->id){
+                    case 83:pendingAction=supplies.open?Verb::Close:Verb::Open;break;
+                    case 85:pendingAction=supplies.cupboard?Verb::Close:Verb::Open;break;
+                    case 87:pendingAction=Verb::Take;break;
+                    case 96:pendingAction=supplies.locker?Verb::Close:Verb::Open;break;
+                    case 181:pendingAction=supplies.pantry?Verb::Close:Verb::Open;break;
+                    case 93:case 109:case 110:case 111:case 184:case 250:case 262:case 266:pendingAction=Verb::Walk;break;
+                    case 89:pendingAction=cabin.drawer?Verb::Close:Verb::Open;break;
+                    case 82:pendingAction=cabin.chest?Verb::Close:Verb::Open;break;
+                    case 261:pendingAction=cabin.door?Verb::Close:Verb::Open;break;
+                    case 90:pendingAction=Verb::Walk;break;
+                    default:pendingAction=Verb::Look;
+                }
+            }else if(location==Location::Shipyard)pendingAction=pending->id==679?Verb::Walk:Verb::Look;
+            else if(pending->id==447)pendingAction=churchOpen?Verb::Close:Verb::Open;
+            else if(pending->id==381)pendingAction=town.shopOpen?Verb::Close:Verb::Open;
+            else if(pending->id==596)pendingAction=pole.doorOpen?Verb::Close:Verb::Open;
+            else if(pending->id==486)pendingAction=house.phase==hook::House::Phase::Bird?Verb::Use:Verb::Open;
+            else if(pending->id==396)pendingAction=Verb::Talk;
+            else if(location==Location::Fortune)pendingAction=Verb::Look;
+            else if(pending->id>=602&&pending->id<=605)pendingAction=food.usingItem==391?Verb::Use:Verb::Look;
+            else if(grog::Mugs::isMug(pending->id))pendingAction=Verb::Take;
+            else if(grog::Mugs::isMug(food.usingItem)&&(pending->id==380||(pending->id>=414&&pending->id<=418)))pendingAction=Verb::Use;
+            else if(pending->id==418||pending->id==720)pendingAction=food.usingItem>0?Verb::Give:Verb::Talk;
+            else if(pending->id==473||pending->id==633)pendingAction=estateState.open?Verb::Close:Verb::Open;
+            else if(pending->id==632)pendingAction=estateState.study?Verb::Close:Verb::Open;
+            else if(pending->id==634)pendingAction=estateState.upstairs?Verb::Close:Verb::Open;
+            else if(pending->id==475||pending->id==630||pending->id==631||pending->id==162)pendingAction=Verb::Look;
+            else if(pending->id==637)pendingAction=Verb::Talk;
+            else if(pending->id==592)pendingAction=Verb::Open;
+            else if(pending->id==594)pendingAction=Verb::Look;
+            else if(pending->id==446||pending->id==401)pendingAction=shop.open?Verb::Close:Verb::Open;
+            else if(pending->id==404||pending->id==932)pendingAction=Verb::Use;
+            else if(pending->id==412||pending->id==402||pending->id==403||pending->id==410)pendingAction=Verb::Look;
+            else if(pending->id==408||pending->id==watchmanId||pending->id==448||pending->id==460||pending->id==332||
+               (pending->id>=341&&pending->id<=368))pendingAction=Verb::Talk;
+            else if((pending->id>=656&&pending->id<=663)||(pending->id>=724&&pending->id<=726))pendingAction=Verb::Look;
+            else if(pending->id==434||pending->id==953||pending->id==poster||pending->id==600||pending->id==621)pendingAction=Verb::Look;
+            else if(pending->id==451||pending->id==457||pending->id==329)pendingAction=Verb::Look;
+            else if(pending->id==452)pendingAction=town.shopOpen?Verb::Close:Verb::Open;
+            else if(pending->id==323||pending->id==894)pendingAction=service.open?Verb::Close:Verb::Open;
+            else if(pending->id==324||(pending->id>=453&&pending->id<=456))pendingAction=Verb::Open;
+            else if(location==Location::Kitchen)pendingAction=Verb::Look;
+            else if(pending->id==door||pending->id==322)pendingAction=doorOpen?Verb::Close:Verb::Open;
+            else pendingAction=Verb::Walk;
+        }
+        actions.selected=Verb::Walk;
+        if(pole.phase==shore::Pole::Phase::Perched){
+            if(pending&&(pending->id==598||pending->id==599||(pending->id>=602&&pending->id<=605))){
+                const auto target=pending;
+                pending=nullptr;
+                interact(*target,pendingAction);
+            }else if(p.y>(pole.far?51:109)||pending){
+                pending=nullptr;
+                pole.start(hero,false);
+            }
+            return;
+        }
+        if(pending&&pending->id==334&&pendingAction==Verb::Walk){
+            pending=nullptr;hero.walk(room().map,{hero.pos.x<320?330:310,137});return;
+        }
+        if(pending&&pending->id==457&&pendingAction==Verb::Look){
+            interact(*pending,pendingAction);pending=nullptr;return;
+        }
+        if(pending&&pending->id==600){interact(*pending,pendingAction);pending=nullptr;return;}
+        if(location==Location::Shore&&pending&&pending->id>=602&&pending->id<=605){
+            hero.walk(room().map,pole.far?shore::approach598:shore::approach599);return;
+        }
+        if(location==Location::Deck)p.x=std::min(p.x,319+stew.cameraLimit()-screen.camera);
+        hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
+    }
+    void step(){
+        if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step();
+        if(encounter.busy()){encounter.step(hero);return;}
+        if(location==Location::HighStreet&&!encounter.met){
+            if(encounter.callTimer>0)--encounter.callTimer;
+            else if(std::abs(hero.pos.x-high::approach441.x)<150&&talk.pages.empty()){
+                encounter.callVariant=town.random(5);
+                encounter.callTimer=90+30*town.random(6);
+                encounter.callLength=encounter.callTimer;
+            }
+        }
+        if(onIsland()){
+            bool hadOars=landing.gap.oars;int held=landing.gap.held,notes=landing.atlas.notes;
+            auto& tribe=landing.atlas.tribe;
+            bool guide=tribe.guide,idol=tribe.idol,picked=tribe.picked,skull=tribe.skull,picker=tribe.picker;
+            auto& magnet=landing.atlas.magnet;
+            bool hadKey=magnet.key,hadGrease=magnet.grease,hadTools=magnet.tools,hadRoot=landing.atlas.cargo.root,hadBottle=landing.atlas.home.bottle;
+            auto lastRoom=location;
+            bool feather=landing.atlas.cargo.feather,jug=landing.atlas.cargo.jug;
+            int search=landing.atlas.caves.searchTicks;
+            landing.step(hero,location);
+            if(search!=landing.atlas.caves.searchTicks&&landing.atlas.caves.searchSound())
+                effects.play(sounds::effect0022);
+            if(lastRoom!=location&&location==Location::CaptainRoom)cabin.page=0;
+            if((!hadKey&&magnet.key)||(!hadGrease&&magnet.grease)||(lastRoom!=location&&(location==Location::Hull||location==Location::Cellar)))cabin.page=4;
+            if((!hadBottle&&landing.atlas.home.bottle)||(!hadTools&&magnet.tools)||(!hadRoot&&landing.atlas.cargo.root)||(magnet.tools&&lastRoom!=location&&location==Location::Hull))cabin.page=5;
+            if((!feather&&landing.atlas.cargo.feather)||(!jug&&landing.atlas.cargo.jug))cabin.page=4;
+            if(!picked&&tribe.picked)cabin.page=0;
+            if((!guide&&tribe.guide)||(!idol&&tribe.idol)||(!skull&&tribe.skull)||(!picker&&tribe.picker))cabin.page=3;
+            if(cabin.page==3&&!tribe.items())cabin.page=0;
+            if((!hadOars&&landing.gap.oars)||landing.gap.held>held||notes!=landing.atlas.notes)cabin.page=2;
+            if(cabin.page==2&&!landing.gear())cabin.page=0;
+            return;
+        }
+        if(voyage.active()){
+            voyage.step();
+            if(voyage.onDeck())crewThemeStarted=true;
+            if(voyage.mode==departure::Voyage::Mode::EnterCabin)setSail();
+            return;
+        }
+        if(crossing.busy()){
+            crossing.step(hero,screen);
+            if(crossing.stage!=departure::PassageScene::Vapour)crewThemeStarted=false;
+            return;
+        }
+        if(supplies.reading)return;
+        if(supplies.chewing){
+            if(!--supplies.chewing){supplies.prize=true;narrateShip("found");}
+            return;
+        }
+        if(supplies.carryingBox){
+            hero.step(2,1);
+            if(hero.path.empty()){
+                supplies.carryingBox=false;supplies.moved=true;
+                hero.facing=Front;narrateShip("jewels");
+            }
+            return;
+        }
+        if(cabin.arrival){
+            hero.step();
+            if(hero.path.empty()){cabin.arrival=false;narrateShip("lost");}
+            return;
+        }
+        if(location==Location::Deck)screen.camera=stew.seen&&hero.pos.x>=320?192:std::clamp(hero.pos.x-160,0,stew.cameraLimit());
+        if(location==Location::Shipyard){
+            yard.tick=(yard.tick+1)%120;
+            if(yard.busy()){
+                if(yard.step(hero,screen,shop))toMap(island::approach870);
+                return;
+            }
+        }
+        if(location==Location::Fortune){
+            if(voodoo.musicDelay&&hero.path.empty())--voodoo.musicDelay;
+            bool busy=voodoo.active();
+            voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),pending||!hero.path.empty());
+            if(busy||voodoo.active())return;
+        }
+        if(location==Location::House){
+            bool busy=house.busy();
+            auto previous=house.phase;
+            if(house.step(hero,screen,carla.recruited&&prison.mugs.otisFree)){
+                effects.stop(sounds::effect0004);
+                pole.doorOpen=true;
+                arrive(Location::Shore,shore::approach596,shore::approach596);return;
+            }
+            if(previous!=house.phase){
+                using Phase=hook::House::Phase;
+                if(previous==Phase::Crank)effects.stop(sounds::effect0004);
+                if(house.phase==Phase::Crank)effects.play(sounds::effect0004);
+                if(house.phase==Phase::Rope||house.phase==Phase::Scream)effects.play(sounds::effect0007);
+                if(house.phase==Phase::Door)effects.play(sounds::effect0006);
+            }
+            if(house.phase!=hook::House::Phase::CloseUp){
+                int goal=house.phase>=hook::House::Phase::Lever&&house.phase!=hook::House::Phase::Exit?160:0;
+                if(house.testing()&&hero.pos.x<275&&!house.speaking()){
+                    house.escape();hero.path.clear();pending=nullptr;
+                }
+                screen.camera+=std::clamp(goal-screen.camera,-6,6);
+            }
+            if(busy||house.busy())return;
+        }
+        int activeMug=prison.mugs.active();
+        if(prison.mugs.step(int(location))==grog::Change::Removed&&food.selected==activeMug){
+            food.selected=-1;actions.selected=Verb::Walk;
+        }
+        if(location==Location::Bar&&barTalk.memory.allTrials())seated.step();
+        if(plunge.active()){
+            plunge.step(barTalk.memory);
+            if(!plunge.active()){
+                Point landing{plunge.exitX,132};
+                arrive(Location::Dock,landing,landing);
+            }
+            return;
+        }
+        if(meeting.active()){meeting.step(hero,screen);return;}
+        if(theft.active()){
+            theft.step(prison,estateState,hero,screen);
+            if(!theft.active()){encounter.met=true;meeting.start();}
+            return;
+        }
+        if(location==Location::Jail){
+            bool busy=prison.active();
+            auto before=prison.escape;
+            prison.step();
+            if(before!=prison.escape&&prison.escape==jail::Prison::Escape::Rust)effects.play(sounds::effect0047);
+            if(busy)return;
+        }
+        if(office.active()){
+            for(int i=0;i<2;++i){
+                office.step(estateState,hero,screen);
+                if(!office.active()){
+                    for(auto& text:estate::foyer::script.at("exit"))message(text);
+                    break;
+                }
+            }
+            return;
+        }
+        if(location==Location::Mansion){
+            bool busy=estateState.active();
+            estateState.step(food);
+            if(busy)return;
+        }
+        if(carla.active()){carla.step(training.record,barTalk.memory);return;}
+        if(road.active()){road.step(training.record);return;}
+        if(toll.active()){
+            if(toll.step(hero))toMap({171,135});
+            return;
+        }
+        if(training.active()){training.step();return;}
+        if(location==Location::Bridge&&!toll.paid){
+            toll.guard.step();
+            if(--toll.idle<=0){
+                toll.idle=165+30*town.random(4);
+            }
+        }
+        if(excavation.active()){
+            excavation.step(screen);
+            if(excavation.complete)barTalk.memory.acquire(tavern::Trial::Treasure);
+            return;
+        }
+        if(shop.active()){shopStep();return;}
+        if(signTicks){
+            --signTicks;
+            if(signTicks==95)effects.play(sounds::effect0035);
+            if(signTicks==94)effects.play(sounds::effect0036);
+            if(signTicks==54){
+                effects.stop(sounds::effect0036);
+                effects.play(sounds::effect0037);
+            }
+            if(!signTicks)forest.ravineOpen=!forest.ravineOpen;
+            return;
+        }
+        if(vendor.active()){
+            vendor.step();
+            town.citizen.step();
+            town.citizen.pose=vendor.pages.empty()?0:vendor.pages.current().pose;
+            return;
+        }
+        town.citizen.pose=0;
+        if(location==Location::Tent){
+            if(show.step(hero,screen,town,food,purse)){
+                arrive(Location::Clearing,clearing::approach621,{78,87});
+                screen.camera=0;
+            }
+            return;
+        }
+        if(barTalk.active()){
+            barTalk.step();
+            if(!barTalk.portrait())town.tick(location);
+            updateBarPose();
+            if(barTalk.guest==tavern::Guest::Dog)screen.camera+=std::clamp(80-screen.camera,-6,6);
+            else screen.camera=hero.pos.x<320?0:320;
+            return;
+        }
+        if(location==Location::Ship){
+            if(showHideout){
+                hideout.step();
+                if(hideout.sequence.done())finishShip();
+            }else{
+                interlude.step();
+                if(interlude.sequence.done())finishShip();
+            }
+            return;
+        }
+        town.tick(location);
+        if(location==Location::Kitchen){
+            bool grounded=!food.air;
+            food.tick(hero);
+            if(grounded&&food.air)effects.play(sounds::effect0069);
+        }
+        if(location==Location::Bar&&!barTalk.memory.allTrials()){
+            if(service.warning){
+                if(talk.pages.empty()){
+                    service.warning=false;
+                    if(!service.phase)service.reset(300,town.random(29));
+                }
+            }else if(!(pending&&pending->id==323&&service.behind())){
+                service.step();
+                if(!service.phase&&!service.delay&&!service.open&&service.elapsed)service.start(town);
+            }
+        }
+        if(town.busy()){
+            if(town.transition(hero,screen)){
+                if(town.checkedClock&&town.clockVisits<2)++town.clockVisits;
+                town.checkedClock=false;
+                if(!interceptDock(true))arrive(Location::Dock,dock::approach436,{992,114});
+            }
+            return;
+        }
+        if(inIntro()){
+            Mirador::step();
+            if(openingScene.done())descend();
+            return;
+        }
+        if(location==Location::Chapter){
+            if(--chapterTicks<=0)enterDock();
+            return;
+        }
+        if(pole.moving()){
+            bool sliding=pole.phase==shore::Pole::Phase::Slide;
+            if(pole.step(hero))for(auto& t:fortune::lines.at("bothWays"))message(t);
+            if(!sliding&&pole.phase==shore::Pole::Phase::Slide)effects.play(sounds::effect0010);
+            if(sliding&&pole.phase!=shore::Pole::Phase::Slide){
+                effects.stop(sounds::effect0010);
+                if(pole.far)effects.play(sounds::effect0012);
+            }
+            return;
+        }
+        int areaId=nearest(room().map,hero.pos).area;
+        if(location==Location::Island){
+            if(nameTicks>0)--nameTicks;
+            hero.step(1,1);
+            if(!pending||!hero.path.empty())road.travel(hero,purse.balance);
+            if(road.active())return;
+            if(!toll.paid&&distance2(hero.pos,island::approach869)<=4){enterBridge(false);return;}
+        }else if(location==Location::Dock&&areaId<=5)hero.step(6,2);
+        else if(location==Location::Clearing&&areaId>7)hero.step(8,4);
+        else hero.step();
+        guard.step();fire.step();
+        bool talking=talk.active();
+        talk.step();
+        if(talking&&!talk.active())guard.facing=Left;
+        else if(talk.active())guard.facing=talk.facePlayer?Right:Front;
+        if(pending&&hero.path.empty()){
+            auto target=pending;
+            pending=nullptr;
+            interact(*target,pendingAction);
+        }
+        if(location==Location::Clearing){
+            flags.step();
+            int goal=hero.pos.x>228?clearing::background.width-320:0;
+            if(hero.pos.x<228)circusDiscovered=true;
+            screen.camera+=std::clamp(goal-screen.camera,-6,6);
+        }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::HighStreet||location==Location::Alley||location==Location::Treasure||location==Location::Master||location==Location::Dock||location==Location::Street||location==Location::Bar){
+            int goal=location==Location::Bar?(hero.pos.x<320?0:320):std::clamp(hero.pos.x-160,0,room().background.width-320);
+            screen.camera+=std::clamp(goal-screen.camera,-6,6);
+        }
+    }
+    void draw(){
+        if(encounter.busy()){encounter.draw(screen,hero,actions.cursor.y);return;}
+        if(onIsland()){
+            landing.draw(screen,hero,actions,location);
+            if(location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&landing.text.empty()){
+                bool cave=departure::CaveLighting::underground(location);
+                if(!weddingRoom(location))screen.label(cabin.page==lastIslandPage()?U"< Volver":U"Objetos >",{63,189},
+                    cave?(actions.cursor.y>=189&&actions.cursor.x>=63&&actions.cursor.x<150?6:12):14);
+                int y=153;
+                for(auto& item:islandBag()){
+                    if(!item.empty()){
+                        bool chosen=(cabin.page==5&&landing.selectedItem==749&&y==153)||(cabin.page==4&&landing.selectedItem==775&&y==189)||(!cabin.page&&landing.selectedItem==800&&y==162)
+                                  ||(cabin.page==4&&((landing.selectedItem==780&&y==162)||(landing.selectedItem==762&&y==171)||(landing.selectedItem==759&&y==180)))||(cabin.page==3&&((landing.selectedItem==321&&y==162)||(landing.selectedItem==277&&y==180)||(landing.atlas.caves.equipped&&y==189)))
+                                  ||(cabin.page==1&&landing.selectedItem==860&&y==162);
+                        bool active=chosen||(cabin.page==2&&landing.gap.selected==(1<<((y-153)/9)));
+                        bool hover=actions.cursor.x>=157&&actions.cursor.y>=y&&actions.cursor.y<y+9;
+                        screen.label(item,{157,y},cave?(active||hover?12:4):(active?14:11));
+                    }
+                    y+=9;
+                }
+            }
+            return;
+        }
+        if(crossing.busy()){crossing.draw(screen,hero,supplies);return;}
+        if(supplies.reading){supplies.scroll(screen);return;}
+        if(voyage.active()){voyage.draw(screen);if(!voyage.options().empty())drawPanel();return;}
+        if(plunge.active()){plunge.draw(screen,actions);drawPanel();return;}
+        if(carla.fullScreen()){carla.draw(screen,actions.cursor,training.record);return;}
+        if(location==Location::Master)screen.camera=std::clamp(hero.pos.x-160,0,144);
+        if(road.active()){road.draw(screen,actions.cursor,training.record);return;}
+        if(training.active()){training.draw(screen,hero);drawPanel();return;}
+        if(excavation.active()){excavation.draw(screen);return;}
+        if(vendor.viewing){vendor.drawMap(screen);return;}
+        if(location==Location::Tent){show.draw(screen,hero);drawPanel();return;}
+        if(location==Location::Ship){if(showHideout)hideout.draw(screen);else interlude.draw(screen);return;}
+        if(inIntro()){Mirador::draw();return;}
+        if(location==Location::Chapter){
+            screen.palette=chapterPalette;
+            screen.camera=0;
+            screen.background(chapter,0);
+            return;
+        }
+        if(barTalk.portrait()){
+            barTalk.drawPortrait(screen);
+            drawPanel();
+            barTalk.drawSpeech(screen,hero.pos);
+            return;
+        }
+        if(location==Location::House&&house.phase==hook::House::Phase::CloseUp){house.closeUp(screen);return;}
+        const auto& current=room();
+        screen.palette=current.colors;
+        screen.mask=current.mask;
+        screen.background(current.background,0);
+        if(aboard())supplies.draw(screen,location,hero.tick);
+        if(location==Location::Cabin){
+            using namespace departure::cabin;
+            if(cabin.pen)screen.tile(img81,{152,64},0);
+            if(cabin.ink)screen.tile(img88,{144,80},0);
+            if(cabin.drawer)screen.tile(img89,{112,96},0);
+            if(cabin.chest)screen.tile(img82,{40,96},0);
+        }else if(location==Location::Deck){
+            if(cabin.door)screen.tile(departure::deck::img261,{88,32},0);
+            if(!stew.seen)screen.tile(departure::deck::img263,{304,32},0);
+            departure::restingCrew(screen,hero.tick);
+        }
+        if(location==Location::Mansion)estateState.drawDogs(screen);
+        if(location==Location::Foyer)estateState.drawFoyer(screen);
+        if(location==Location::Jail)prison.draw(screen);
+        if(location==Location::Fortune)voodoo.draw(screen,town.shopOpen);
+        if(location==Location::House)house.draw(screen);
+        if(location==Location::Shipyard)yard.draw(screen);
+        if(location==Location::Shore&&pole.doorOpen)screen.tile(shore::door,{232,40},0);
+        if(location==Location::Foyer&&prison.idol)screen.tile(estate::foyer::img887,{544,16},0);
+        if(meeting.active()){meeting.draw(screen,hero);drawPanel();return;}
+        if(theft.active()){theft.draw(screen,hero);return;}
+        if(office.active()){office.draw(screen,hero,estateState);return;}
+        if(location==Location::Master)carla.exterior(screen,hero.tick);
+        if(woods::contains(int(location))){
+            for(const auto& layer:forest.get(int(location)).layers)screen.tile(layer.image,layer.pos,0);
+            if(signTicks>80)screen.tile(woods::turningSign,{160,96},0);
+        }
+        if(location==Location::Island){
+            island::render(screen,hero,actions.cursor,circusDiscovered,nameTicks);
+            road.drawMap(screen,actions.cursor);
+            if(missingRoom){
+                auto id=std::to_string(missingRoom);
+                screen.label(U"Sala "+std::u32string(id.begin(),id.end())+U" pendiente",{4,190},15);
+            }
+            return;
+        }
+        auto& area=current.map.areas.at(nearest(current.map,hero.pos).area);
+        bool hasText=!talk.pages.empty();
+        bool egoTalking=(hasText&&talk.pages.current().voice==Voice::Player)||
+                        (!barTalk.pages.empty()&&barTalk.pages.current().voice==Voice::Player);
+        if(location==Location::Lookout){
+            fire.render(screen,0,128,false);
+            guard.render(screen,0,239,true,hasText&&!egoTalking);
+        }else if(location==Location::Dock&&doorOpen)screen.tile(dock::openDoor,{696,80},0);
+        else if(location==Location::Clearing)flags.draw(screen);
+        else if(location==Location::Bar){
+            town.barView(screen,doorOpen,service.open,barTalk.memory.allTrials());
+            if(barTalk.memory.allTrials()){
+                seated.render(screen,0,255,false);
+                for(int id=373;id<=377;++id)if(prison.mugs.available(id,true))Town::tile(screen,bar::scene,bar::tiles,id);
+            }else if(service.phase)service.cook.render(screen,0,255,true);
+        }
+        else if(location==Location::Kitchen)food.draw(screen,service);
+        else if(location==Location::Street)town.streetView(screen);
+        else if(location==Location::HighStreet){
+            if(shop.open)screen.tile(high::img446,{656,96},0);
+            if(churchOpen)screen.tile(high::img447,{528,80},0);
+        }
+        else if(location==Location::EarlyChurch)landing.atlas.wedding.lights.draw(screen);
+        else if(location==Location::Store)shop.draw(screen);
+        else if(location==Location::Bridge&&(!toll.paid||toll.active()))
+            toll.guard.render(screen,0,255,false,!toll.pages.empty()&&toll.pages.current().voice==Voice::Other);
+        int scale=current.actorScale(area,hero.pos.y);
+        if(auto dialog=conversation();dialog&&dialog->speaking())egoTalking=dialog->pages.current().voice==Voice::Player;
+        if(!toll.pages.empty())egoTalking=toll.pages.current().voice==Voice::Player;
+        if(!prison.pages.empty())egoTalking=prison.pages.current().voice==Voice::Player;
+        if(!shop.pages.empty())egoTalking=shop.pages.current().voice==Voice::Player;
+        if(hasText&&talk.pages.current().pose==940){
+            auto reading=hero;
+            reading.facing=Right;reading.pose=6;
+            reading.render(screen,0,scale,area.depth,false,&pier::reader);
+        }else if(town.archStep)hero.render(screen,0,std::clamp(18+4*(460-hero.pos.x),18,110),false);
+        else if(town.passage>=2&&town.passage<20){} // Fuera de vista entre las puertas.
+        else if(pole.moving())hero.render(screen,0,pole.scale(),false,false,pole.phase==shore::Pole::Phase::Slide?&shore::pulley:&shore::ladder);
+        else if(estateState.phase==estate::Estate::Phase::Feed&&estateState.tick<25){
+            Actor actor=hero;
+            actor.pose=estateState.tick<8?6:7;
+            actor.tick=(estateState.tick<8?estateState.tick:estateState.tick-8)*4;
+            actor.render(screen,0,scale,false,false,&estate::thrower);
+        }else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
+        else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
+        if(location==Location::Cabin)supplies.foreground(screen,hero.pos);
+        if(estateState.active()){estateState.overlay(screen);return;}
+        if(carla.active()){
+            if(!carla.pages.empty())screen.speech(carla.pages.current().text,240,40,10);
+            return;
+        }
+        if(supplies.chewing){
+            int n=(65-supplies.chewing)/5;
+            if(n<10)screen.speech(departure::lines.at("crunch").front(),
+                hero.pos.x-screen.camera+(13*n)%21-10,hero.pos.y-60+(17*n)%21,15);
+            return;
+        }
+        drawPanel();
+        if(location==Location::Bridge&&!toll.paid&&!toll.active()&&toll.idle<45)
+            screen.speech(bridge::lines.at(bridge::Cue::none).front(),135,65,2);
+        if(!toll.pages.empty()){
+            auto& line=toll.pages.current();
+            bool player=line.voice==Voice::Player;
+            screen.speech(line.text,player?hero.pos.x:135,player?hero.pos.y-50:65,player?15:2);
+        }
+        if(!shop.pages.empty()){
+            const auto& line=shop.pages.current();
+            bool player=line.voice==Voice::Player;
+            auto at=player?hero.pos:shop.owner.pos;
+            screen.speech(line.text,at.x,at.y-53,player?15:13);
+        }
+        if(!vendor.pages.empty()){
+            auto& line=vendor.pages.current();
+            bool player=line.voice==Voice::Player;
+            auto at=player?hero.pos:town.citizen.pos;
+            screen.speech(line.text,at.x-screen.camera,at.y-50,player?15:12);
+        }
+        if(!prison.pages.empty()){
+            auto pos=egoTalking?hero.pos:prison.prisoner.pos;
+            screen.speech(prison.pages.current().text,pos.x,pos.y-48,egoTalking?15:14);
+        }
+        if(location==Location::HighStreet&&!encounter.met&&encounter.callTimer>0&&talk.pages.empty()){
+            int elapsed=encounter.callLength-encounter.callTimer;
+            static constexpr const char* calls[]={"call0028","call0043","call005F","call007C","call009A"};
+            if(elapsed<60)screen.speech(alley::lines.at(encounter.callVariant?calls[std::min(4,elapsed)]:elapsed<30?"call00BC":"call00DD").front(),761-screen.camera,78,12);
+        }
+        if(location==Location::Fortune)voodoo.speech(screen,hero,voodoo.lady,2);
+        if(location==Location::Shipyard)yard.speech(screen,hero,yard.stan,13);
+        if(location==Location::House)house.speech(screen,hero,house.host,12);
+        if(barTalk.active())barTalk.drawSpeech(screen,hero.pos);
+        if(hasText){
+            bool lookout=location==Location::Lookout;
+            auto who=egoTalking?hero.pos:lookout?guard.pos:replyAt;
+            screen.speech(talk.pages.current().text,who.x-screen.camera,who.y-50,egoTalking?15:lookout?7:replyColor);
+        }
+    }
+};
+}

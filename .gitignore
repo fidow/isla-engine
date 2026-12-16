@@ -1,0 +1,33 @@
+# Compilaciones y entornos locales
+/build/
+/dist/
+.venv/
+__pycache__/
+*.py[cod]
+.vs/
+.DS_Store
+.env
+*.tgz
+# Datos DOS, extracciones y herramientas externas
+/MONKEY/
+/src/
+/tools/*/
+# Prototipos locales anteriores al motor independiente
+/motor/
+/web/
+/node_modules/
+/package*.json
+/*.mjs
+/*.cjs
+/Compilar y jugar.bat
+/Jugar.bat
+/Mirador.bat
+/MODIFICAR.md
+/check.py
+/compilar.py
+/extraer.py
+/fuentes.py
+/graficos.py
+/jugar.py
+/mac.py
+/scumm.py

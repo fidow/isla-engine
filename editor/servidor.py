@@ -1,0 +1,262 @@
+"""Editor local de texto. Ejecutar python editor/servidor.py."""
+from pathlib import Path
+from copy import deepcopy
+from struct import unpack
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Lock
+import hashlib,json,os,tempfile,webbrowser,sys
+
+base=Path(__file__).resolve().parent
+root=base.parent
+sys.path.insert(0,str(root/'tools'))
+if __package__:
+    from . import laberinto
+    from .caminos import PathError,apply_geometry,preview
+else:
+    import laberinto
+    from caminos import PathError,apply_geometry,preview
+from ramas import validate, GraphError, FLAGS, TOPICS
+books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','callejon','astillero','boda','desenlace','creditos')
+static={f'/{p}':base/p for p in ['editor.js','estilo.css']}
+static['/']=base/'index.html'
+static['/ramas']=base/'ramas.html'
+static['/ramas.js']=base/'ramas.js'
+static['/ramas.css']=base/'ramas.css'
+static['/salas']=base/'salas.html'
+static['/salas.js']=base/'salas.js'
+static['/caminos.js']=base/'caminos.js'
+static['/laberinto.js']=base/'laberinto.js'
+for tile in (root/'assets/objects').glob('0039-*.png'):
+    static['/'+tile.name]=tile
+
+def tile_size(number):
+    with static[f'/0039-{number:04}.png'].open('rb') as image:
+        return unpack('>II',image.read(24)[16:24])
+
+room_ids={'0078':(819,820),'0034':(440,441,442,443,446,447),'0032':(433,434,953),'0038':(494,496,498),'0007':(81,82,83,85,87,88,89,90,165),'0008':(93,96,97,107),
+          '0009':(109,110,111,112),'0014':(181,182,183,184,969),'0017':(250,251),'0019':(261,262,266)}
+room_ids.update({'0039': (538,905,906), '0070': (745,746,747,748), '0077': (801,803,804,805,806,818), '0071':(512,522,527,749,750), '0072':(301,754,755,756,757,758,759), '0074':tuple(range(766,772)), '0073':tuple(range(760,766)), '0075':(*range(776,783),784), '0065': (731,732), '0012': (62,138,139,141,142,143,144,149,157,158,159,160,958), '0069': tuple(range(733,745)), '0025': (300,303,308,309,957,959,960,961,962,963,975), '0027': (294,*range(313,322)), '0001': (17, 18, 46, 71, 72, 293, 296), '0011': (122, 123), '0015': (163, 185, 186, 190, 295), '0016': (246, 247, 248, 249, 291), '0040': (297, 572, 575, 582, 583, 584), '0080': (842, 847), '0018': (253, 256, 257), '0020': (269, 270, 271, 272, 273, 276, 278, 290), '0021': (279, 280)})
+static['/font.png']=root/'assets/fonts/1.png'
+static['/font.json']=root/'assets/fonts/1.json'
+for code in ('0032','0034','0045','0078','0089','0085','0071','0074','0073','0075','0077','0086','0039','0065','0012','0069','0025','0027','0001','0011','0015','0016','0040','0080','0018','0021','0020','0008','0009','0014','0017','0084','0007','0019','0087','0028','0038','0070','0072','0079','0081','0082','0051','0035','0063','0064','0030','0043','0057','0060','0049','0061','0044','0062','0036','0053','0031','0023','0083','0042','0041','0029','0037','0048','0059'):
+    static[f'/{code}.png']=root/f'assets/backgrounds/{code}.png'
+
+static['/0023-0943.png']=root/'assets/objects/0023-0943.png'
+static['/0053-0885.png']=root/'assets/objects/0053-0885.png'
+static['/0036-0476.png']=root/'assets/objects/0036-0476.png'
+static['/0062-0723.png']=root/'assets/objects/0062-0723.png'
+static['/bosque-palette.json']=root/'assets/palettes/0058.json'
+static['/bosque.json']=root/'game/rooms/bosque.json'
+for tile in (root/'assets/objects').glob('0058-*.png'):
+    static['/'+tile.name]=tile
+
+def read_book(folder,name):
+    if name not in books:raise ValueError
+    path=(folder.parent if name in ('duelos','creditos') else folder)/(name+'.json')
+    raw=path.read_bytes()
+    version=hashlib.sha256(raw).hexdigest()
+    data=json.loads(raw)
+    return path,raw,version,data
+
+def entries(data):
+    if isinstance(data,list) and data and isinstance(data[0],dict) and 'ticks' in data[0] and 'lines' in data[0]:
+        return {str(i):[line[2] for line in card['lines']] for i,card in enumerate(data,1)}
+    if isinstance(data,dict) and 'pairs' in data:
+        flat={}
+        for name,group in data['pairs'].items():
+            for kind,label in [('pirate','Pirata'),('master','Maestra'),('reply','Respuesta')]:
+                flat[name+' · '+label]=group[kind]
+        for kind in ('defaultAttacks','defaultReplies'):
+            for index,page in enumerate(data[kind],1):
+                flat[f'{kind} {index}']=page
+        for key in ('unresolvedMaster','yieldAttack','yieldReply'):
+            flat[key]=data[key]
+        return flat
+    if isinstance(data,dict):return data
+    return {str(i+1):part['pages'] if isinstance(part,dict) else part for i,part in enumerate(data)}
+
+def save(folder,backups,request):
+    name=request['book']
+    path,raw,revision,data=read_book(folder,name)
+    if revision!=request['revision']:raise FileExistsError
+    key=request['key']
+    old=entries(data)[key]
+    pages=request['pages']
+    if not isinstance(pages,list) or not 1<=len(pages)<=100:raise ValueError
+    recipe=name=='camarote' and key=='recipe'
+    if name=='playa' and key=='beachVisit0' and len(pages)!=5:raise ValueError
+    if name=='playa' and key=='mazeReactions' and len(pages)!=26:raise ValueError
+    if recipe and (len(pages)!=19 or any(pages[i]!=' ' for i in (1,4,16))):raise ValueError
+    if recipe and any(not isinstance(s,str) or not s.isprintable() for s in pages):raise ValueError
+    if not all(isinstance(s,str) and len(s)<=600 and all((line.strip() or (recipe and line==' ')) and line.isprintable() for line in s.split('\n')) for s in pages):raise ValueError
+    if name in ('despacho','carcel','callejon','boda','desenlace','creditos') and len(pages)!=len(old):raise ValueError
+    if (name=='duelos' or (name=='mansion' and key not in ('vase','books','dogPainting','hatPainting'))) and len(pages)!=1:raise ValueError
+    for marker in ('{apellido}','{pago}','{saldo}','{victorias}'):
+        if ''.join(old).count(marker)!=''.join(pages).count(marker):raise ValueError
+    if name=='creditos':
+        if any('\n' in text for text in pages):raise ValueError
+        card=data[int(key)-1]
+        if 'card' in request:
+            changes=request['card']
+            if not isinstance(changes,dict):raise ValueError
+            ticks,layout=changes['ticks'],changes['layout']
+            if type(ticks)!=int or not 1<=ticks<=2147483632:raise ValueError
+            if not isinstance(layout,list) or len(layout)!=len(pages):raise ValueError
+            for pair in layout:
+                if not isinstance(pair,list) or len(pair)!=2 or any(type(n)!=int for n in pair):raise ValueError
+                if not 0<=pair[0]<200 or not 0<=pair[1]<256:raise ValueError
+            card['ticks']=ticks
+            card['lines']=[[y,ink,text] for (y,ink),text in zip(layout,pages,strict=True)]
+        else:
+            for line,text in zip(card['lines'],pages,strict=True):line[2]=text
+    else:old[:]=pages
+    if name=='playa' and (folder/'favor.json').exists():
+        validate(json.loads((folder/'favor.json').read_bytes()),data)
+    return commit(folder,backups,path,name,raw,revision,data)
+
+def read_room(folder,name):
+    if name not in room_ids:raise ValueError
+    path=folder/(name+'.json')
+    raw=path.read_bytes()
+    return path,raw,hashlib.sha256(raw).hexdigest(),json.loads(raw)
+
+def save_room(folder,backups,request):
+    name=request['room']
+    path,raw,revision,data=read_room(folder,name)
+    if revision!=request['revision']:raise FileExistsError
+    number=request['id']
+    if type(number)!=int or number not in room_ids[name]:raise ValueError
+    obj=next(o for o in data['objects'] if o['id']==number)
+    coords=request['coords']
+    if not isinstance(coords,list) or len(coords)!=7 or any(type(n)!=int for n in coords):raise ValueError
+    x,y,w,h,ax,ay,facing=coords
+    if not (0<=x<x+w<=data['width'] and 0<=y<y+h<=data['height'] and 0<=facing<=3):raise ValueError
+    if [ax,ay]!=obj['approach'] and not (0<=ax<data['width'] and 0<=ay<data['height']):raise ValueError
+    obj.update(x=x,y=y,width=w,height=h,approach=[ax,ay],facing=facing)
+    return commit(folder,backups,path,'sala-'+name,raw,revision,data)
+
+def commit(folder,backups,path,name,raw,revision,data):
+    updated=(json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode()
+    backups.mkdir(parents=True,exist_ok=True)
+    backup=backups/f'{name}-{revision}.json'
+    if not backup.exists():backup.write_bytes(raw)
+    with tempfile.NamedTemporaryFile(dir=folder,delete=False) as tmp:
+        tmp.write(updated)
+    try:
+        if path.read_bytes()!=raw:raise FileExistsError
+        os.replace(tmp.name,path)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+    return hashlib.sha256(updated).hexdigest()
+
+def graph_data(folder):
+    raw=(folder/'favor.json').read_bytes()
+    _,_,book_revision,book=read_book(folder,'playa')
+    return raw,dict(graph=json.loads(raw),revision=hashlib.sha256(raw).hexdigest(),
+                    bookRevision=book_revision,book=book,flags=FLAGS,topics=TOPICS)
+
+class Editor(BaseHTTPRequestHandler):
+    def send(self,status,data,mime='application/json'):
+        payload=data if isinstance(data,bytes) else json.dumps(data).encode()
+        self.send_response(status)
+        self.send_header('Content-Type',mime)
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Content-Length',str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+    def do_GET(self):
+        if self.path=='/graph':
+            with self.server.lock:
+                _,data=graph_data(self.server.folder)
+            return self.send(200,data)
+        if self.path in ['/room/'+name for name in room_ids]:
+            name=self.path.split('/')[-1]
+            _,_,revision,data=read_room(self.server.rooms,name)
+            objects=data['objects']
+            data['objects']=[o for o in objects if o['id'] in room_ids[name]]
+            result=dict(revision=revision,room=data)
+            if name=='0039':
+                _,_,digest,layouts=laberinto.read_layouts(self.server.rooms)
+                details={o['id']:o for o in objects if 526<=o['id']<=546 and o['id']!=538 and 9 in o['verbs']}
+                result['maze']=dict(revision=digest,layouts=layouts,pairs=laberinto.combinations(layouts),details=details)
+            return self.send(200,result)
+        if self.path in static:
+            file=static[self.path]
+            mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.json':'application/json'}
+            return self.send(200,file.read_bytes(),mime[file.suffix])
+        if self.path in ['/book/'+name for name in books]:
+            _,_,revision,data=read_book(self.server.folder,self.path.split('/')[-1])
+            result=dict(revision=revision,lines=entries(data))
+            if self.path=='/book/creditos':
+                result['cards']=[dict(ticks=c['ticks'],layout=[line[:2] for line in c['lines']]) for c in data]
+                result['palette']=json.loads((root/'assets/palettes/0089.json').read_text('utf8'))
+            if self.path=='/book/mansion':
+                result['notice']=json.loads((root/'game/rooms/caniches.json').read_text('utf8'))['notice']
+                result['palette']=json.loads((root/'assets/palettes/0036.json').read_text('utf8'))
+            return self.send(200,result)
+        self.send(404,{})
+    def do_POST(self):
+        if self.path not in ('/save','/save-room','/save-paths','/preview-path','/save-layer','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
+            return self.send(403,{})
+        try:
+            n=int(self.headers.get('Content-Length','0'))
+            if not 0<n<=256000:raise ValueError
+            request=json.loads(self.rfile.read(n))
+            with self.server.lock:
+                if self.path in ('/save-graph','/check-graph'):
+                    folder=self.server.folder
+                    raw,data=graph_data(folder)
+                    if any(data[k]!=request[k] for k in ('revision','bookRevision')):raise FileExistsError
+                    report=validate(request['graph'],data['book'])
+                    if self.path=='/save-graph':
+                        report['revision']=commit(folder,self.server.backups,folder/'favor.json','favor',raw,data['revision'],request['graph'])
+                    return self.send(200,report)
+                if self.path in ('/save-paths','/preview-path','/save-layer'):
+                    name=request['room']
+                    path,raw,revision,data=read_room(self.server.rooms,name)
+                    if revision!=request['revision']:raise FileExistsError
+                    pair=request.get('pair')
+                    if name=='0039':
+                        target,old,digest,layouts=laberinto.read_layouts(self.server.rooms)
+                        if digest!=request.get('layoutRevision'):raise FileExistsError
+                        if self.path=='/save-layer':
+                            laberinto.move_layer(data,layouts,request,tile_size)
+                            digest=commit(self.server.rooms,self.server.backups,target,'laberinto',old,digest,layouts)
+                            return self.send(200,dict(revision=digest))
+                        before=deepcopy(data)
+                    elif self.path=='/save-layer' or pair is not None:
+                        raise PathError('Selecciona el laberinto.')
+                    changed=apply_geometry(data,request['shapes'])
+                    if name=='0039':
+                        if changed:laberinto.protect_connections(before,data,layouts,changed)
+                        if pair is not None:laberinto.rebuild(data,layouts,pair)
+                    if self.path=='/preview-path':
+                        return self.send(200,preview(data,request['points']))
+                    if not changed:raise PathError('No hay cambios en los caminos.')
+                    if name=='0039' and pair is not None:
+                        for i in changed:before['areas'][i]['corners']=data['areas'][i]['corners']
+                        data=before
+                    revision=commit(self.server.rooms,self.server.backups,path,'sala-'+name,raw,revision,data)
+                    return self.send(200,dict(revision=revision,changed=changed))
+                if self.path=='/save-room':
+                    revision=save_room(self.server.rooms,self.server.backups,request)
+                else:revision=save(self.server.folder,self.server.backups,request)
+            self.send(200,dict(revision=revision))
+        except (GraphError,PathError) as e:self.send(400,dict(error=str(e)))
+        except FileExistsError:self.send(409,dict(error='El archivo cambió. Copia tus cambios y recarga la página.'))
+        except (ValueError,TypeError,KeyError):self.send(400,dict(error='Revisa el texto y conserva las variables entre llaves.'))
+        except OSError:self.send(500,dict(error='No se pudo escribir el archivo. Comprueba los permisos.'))
+
+def server(port=8139,folder=root/'game/dialogues',backups=root/'build/copias-dialogos'):
+    http=ThreadingHTTPServer(('127.0.0.1',port),Editor)
+    http.origin=f'http://127.0.0.1:{http.server_port}'
+    http.lock=Lock()
+    http.folder=folder
+    http.rooms=folder.parent/'rooms'
+    http.backups=backups
+    return http
+if __name__=='__main__':
+    with server() as http:
+        print(http.origin,flush=True)
+        if '--abrir' in sys.argv:webbrowser.open(http.origin)
+        http.serve_forever()

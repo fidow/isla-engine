@@ -1,0 +1,157 @@
+from pathlib import Path
+import io
+from PIL import Image
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    page=browser.new_page(viewport={'width':670,'height':590})
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_function("!document.querySelector('#save').disabled")
+    canvas=page.locator('canvas')
+    def click(x,y):
+        box=canvas.bounding_box()
+        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    def save(room):
+        page.click('#save')
+        record=page.evaluate("localStorage.getItem('isla.coast.save')")
+        assert record and record.split()[2]==str(room),record
+        print(record)
+        return record
+    def snap(name):
+        canvas.screenshot(path=root/'build'/f'{name}.png')
+    page.wait_for_timeout(500)
+    page.keyboard.press('Escape')
+    # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
+    state=save(38).split()
+    def load(room,x,y):
+        state[2:5]=map(str,(room,x,y))
+        state[7]='1'
+        page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(state)+'\n')
+        page.click('#load')
+        page.wait_for_timeout(150 if room==85 else 2400)
+        save(room)
+    def press(key,delay=350):
+        page.keyboard.press(key)
+        page.wait_for_timeout(delay)
+    state[-102:-92]='1111010101'
+    state[-92]=state[-90]='1'
+    state[-103]='2'
+    assert state[1]=='23'
+    # Partida preparada con las tres pruebas, con nota.
+    state[-44:-42]=['1','1']
+    state[-47:-45]=['1','1']
+    state[-41]='1'
+    state[-10]='3'
+    state[-6]='1'
+    state[-60]='1'
+    state[-54:-49]=['1']*5
+    state[-65:-60]=['65535','65535','0','4','0']
+    state[-83]=state[-80]='1'
+    state[-15:-12]=['2','2','2']
+    state[8]='1'
+    state[-104]='1'
+
+    # Una visita desde el mapa. Ninguna oferta ni derivación a la tienda preparada.
+    def go():
+        load(85,206,147)
+        click(204,142)
+        page.wait_for_timeout(2900)
+        press('Escape')
+        press('Escape')
+        snap('stan-tour')
+        press('3')
+        page.wait_for_timeout(6000)
+        press('Escape')
+        press('Escape')
+        snap('stan-budget')
+    def wait_menu(name):
+        # Esperar las respuestas cian. Escape con el menú abierto cancela la conversación.
+        for _ in range(90):
+            frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
+            frame=frame.resize((320,200),Image.Resampling.NEAREST)
+            colors=frame.crop((0,157,150,199)).getcolors(9999)
+            if sum(n for n,c in colors if c==(87,255,255))>450:
+                snap(name)
+                return
+            page.wait_for_timeout(250)
+        snap(name)
+        raise AssertionError(name)
+    def choose(key):
+        press(key,160)
+        press('Escape',180)
+    go()
+    choose('2') # financiación
+    choose('3') # reconsiderar
+    choose('5') # dejar la tienda
+    page.wait_for_timeout(5500)
+    state=save(85).split()
+    assert state[-149]=='1' and state[-164:-161]==['1']*3,state
+    # Fijar la combinación para que los clics sean reproducibles.
+    state[-144:-140]=['1','2','3','1']
+    load(30,232,135)
+    press('t');click(290,110)
+    page.wait_for_timeout(400)
+    press('Escape')
+    snap('stan-credit')
+    choose('2');choose('1')
+    page.wait_for_timeout(2200)
+    # Puntas de la manija en los sprites 407 y 405. A ambos lados se debe
+    # ver el mango oscuro, incluso con el tendero delante de la caja.
+    visible=set()
+    for _ in range(180):
+        frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
+        frame=frame.resize((320,200),Image.Resampling.NEAREST)
+        for side,x in [('left',185),('right',196)]:
+            if side not in visible and frame.getpixel((x,64))==(39,27,31):
+                visible.add(side)
+                snap('stan-safe-'+side)
+        if len(visible)==2:break
+    assert visible=={'left','right'},visible
+    wait_menu('stan-job')
+    choose('1')
+    wait_menu('stan-return')
+    choose('1')
+    page.wait_for_timeout(4200)
+    state=save(30).split()
+    assert state[-147]=='1' and state[-148]=='1',state
+    for i,key in enumerate('yssyyys'):
+        press(key,80);click(190,66)
+        page.wait_for_timeout(4500 if not i else 300)
+    press('Escape')
+    state=save(30).split()
+    assert state[-145]=='1',state
+    go()
+    choose('3')
+    snap('stan-negotiate')
+    choose('1')
+    for _ in range(5):choose('2')
+    snap('stan-extras')
+    choose('3')
+    press('3')
+    click(180,112)
+    snap('stan-quote')
+    press('Escape')
+    choose('2');choose('3')
+    choose('4')
+    snap('stan-discount')
+    choose('1')
+    choose('2');choose('4')
+    choose('2');press('4')
+    snap('stan-deal')
+    press('Escape')
+    state=save(59).split()
+    assert state[-150]=='1' and state[-155]=='4700',state
+    page.click('#load')
+    page.wait_for_timeout(2600)
+    snap('stan-sold')
+    for i in range(3):click(80,193)
+    snap('stan-compass')
+    compass=Image.open(root/'build/stan-compass.png').convert('RGB')
+    compass=compass.resize((320,200),Image.Resampling.NEAREST)
+    for y in (153,162):
+        assert sum(n for n,c in compass.crop((157,y,320,y+9)).getcolors(9999) if c==(87,255,255))>100
+    assert save(59).split()==state and not errors,errors
+    browser.close()

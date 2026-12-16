@@ -1,0 +1,449 @@
+#pragma once
+#include "game/cinematics/mono.hpp"
+#include "game/rooms/archipielago.hpp"
+#include "engine/inventory/actions.hpp"
+
+namespace lookout::departure {
+struct Landing {
+    CaveLighting lights;
+    enum Stage { Free, Title, Approach, Dance, Calls, Retreat, Arrival, Wait, Speech, Exit, Buried, Rise };
+    Stage stage=Free;
+    int tick=0,speech=0,pending=0,selectedItem=0;
+    bool banana=false;
+    enum class Bunch { OnPalm, OnSand, Taken };
+    Bunch bunch=Bunch::OnPalm;
+    void dropFruit(){
+        if(bunch==Bunch::OnPalm)bunch=Bunch::OnSand;
+    }
+    GroveVisit visit;
+    CrackPuzzle gap;
+    Atlas atlas;
+    bool gear()const{return gap.gear()||atlas.notes||atlas.tribe.items();}
+    int fruit()const{return int(banana)+visit.extra-visit.fed;}
+    std::u32string fruitName()const{
+        if(!fruit())return {};
+        if(fruit()==1)return U"plátano";
+        return std::u32string(1,char32_t(U'0'+fruit()))+U" plátanos";
+    }
+    Verb order=Verb::Walk;
+    Dialogue text;
+    Actor animal{monkey,{90,90},Right,{}};
+    Actor guest{castaway,{90,90},Right,{}};
+    bool busy()const{return atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
+    void say(std::string key){
+        for(auto& page:lines.at(key))text.say(Voice::Other,page);
+    }
+    void enter(Stage next){
+        stage=next;tick=0;text.clear();
+        switch(next){
+            case Approach:animal.path={{294,109}};break;
+            case Dance:animal.pose=7;animal.path={{234,109},{294,109},{234,109},{294,109}};break;
+            case Calls:animal.pose=0;break;
+            case Retreat:animal.path={{376,71}};break;
+            case Arrival:guest.path={{294,109}};break;
+            case Speech:
+                ++speech;
+                guest.pose=speech==2?6:speech==3?8:speech==4?7:0;
+                guest.tick=0;
+                say("beachVisit"+std::to_string(speech));
+                break;
+            case Exit:guest.pose=0;guest.path={{416,71}};break;
+            default:break;
+        }
+    }
+    void skip(){
+        if(!atlas.navigatorTalk.active)atlas.navigatorTalk.closeView();
+        if(atlas.caves.searchTicks)atlas.caves.putAway();
+        selectedItem=0;
+        if(atlas.tribe.phase==VillageVisit::WaitGift)atlas.tribe.clock=600;
+        if(atlas.tribe.phase==VillageVisit::Escape)atlas.tribe.clock=300;
+        if(!gap.busy())gap.selected=0;
+        if(!visit.locked())visit.offer=GroveVisit::None;
+        if(stage==Title)enter(Approach);
+        else if(stage>=Approach&&stage<=Retreat)enter(Arrival);
+        else if(stage>=Arrival&&stage<=Exit)enter(Buried);
+        else if(stage==Rise)enter(Free);
+        else text.clear();
+    }
+    const Hotspot* hit(Point p,int camera)const{
+        if(p.y<0||p.y>=144)return nullptr;
+        p.x+=camera;
+        for(int id:{290,278,273,272,271,270,276,269}){
+            if(id==278&&bunch!=Bunch::OnSand)continue;
+            if(id==273&&(banana||bunch==Bunch::OnSand))continue;
+            if(id==271&&atlas.dock!=Location::Beach)continue;
+            for(auto& obj:beach::scene.objects)if(obj.id==id&&obj.contains(p))return &obj;
+        }
+        return nullptr;
+    }
+    void click(Point p,bool secondary,Actor& hero,Actions& actions,int camera,Location where){
+        if(!text.empty()){text.advance();return;}
+        if(atlas.magnet.busy()||atlas.ghosts.busy()||atlas.cargo.busy())return;
+        if(stage==Buried&&p.x>=0){enter(Rise);return;}
+        if(stage!=Free||p.x<0)return;
+        if(gap.busy()||atlas.gate.busy()||atlas.peak.busy()||atlas.tribe.busy())return;
+        pending=0;
+        if(weddingRoom(where)){atlas.wedding.click(p,camera,secondary,hero,actions,where);return;}
+        if(where==Location::Crack){gap.click(p,secondary,hero,actions);return;}
+        if(where==Location::Grove){visit.click(p,secondary,hero,actions,text,pending);return;}
+        if(mapRegion(where)){
+            auto obj=atlas.hit(where,p,gap);
+            if(obj||where!=Location::Jungle){
+                Point dest=obj&&!atlas.edge(obj->id)?obj->approach:p;
+                if(atlas.walk(hero,where,dest)&&obj)pending=obj->id;
+                return;
+            }
+            if(gap.rowing){
+                for(auto& obj:jungle::scene.objects)if((obj.id==26||obj.id==27)&&obj.contains(p)){
+                    pending=obj.id;gap.row(hero,{156,168});return;
+                }
+                gap.row(hero,p);return;
+            }
+            if(visit.fed<5&&visit.onMap(p,hero)){
+                pending=2;GroveVisit::mapWalk(hero,p);return;
+            }
+            for(auto& obj:jungle::scene.objects)if((obj.id==26||obj.id==27||obj.id==32)&&obj.contains(p)){
+                pending=obj.id;GroveVisit::mapWalk(hero,obj.approach);return;
+            }
+            GroveVisit::mapWalk(hero,p);return;
+        }
+        if(int button=Actions::hit(p);button>=0){selectedItem=0;actions.selected=verbs[button].verb;return;}
+        if(p.y>=144)return;
+        if(Catacombs::here(where)){
+            if(where==Location::Cliff&&atlas.home.bottle){
+                if(p.x<24){pending=745;hero.walk(cliff::scene.map,cliff::approach745);}
+                else hero.walk(cliff::scene.map,p);
+                actions.selected=Verb::Walk;return;
+            }
+            atlas.caves.click(p,where,hero,pending,order,actions,secondary);return;
+        }
+        if(FeatherPuzzle::here(where)){
+            atlas.cargo.click({p.x+camera,p.y},where,secondary,hero,actions,pending,order,selectedItem);
+            if(secondary&&pending==784&&atlas.magnet.hatch)order=Verb::Close;
+            return;
+        }
+        if(MagnetPuzzle::here(where)){
+            atlas.magnet.click(p,where,secondary,hero,actions,pending,order,selectedItem);return;
+        }
+        if(where==Location::GhostDeck){
+            atlas.ghosts.click({p.x+camera,p.y},secondary,hero,actions,pending,order);
+            if(order!=Verb::Use||pending!=803)selectedItem=0;
+            return;
+        }
+        if(PlazaGate::here(where)){
+            p.x+=camera;
+            auto& gate=atlas.gate;
+            auto obj=gate.hit(where,p,atlas.tribe);
+            order=obj&&secondary?gate.prefer(obj->id):actions.selected;
+            if(obj&&obj->id==744&&order==Verb::Use&&selectedItem!=277)order=Verb::Look;
+            selectedItem=0;
+            actions.selected=Verb::Walk;
+            if(obj)pending=obj->id;
+            atlas.walk(hero,where,obj?obj->approach:p);
+            return;
+        }
+        if(VillageVisit::here(where)){
+            p.x+=camera;
+            auto obj=atlas.tribe.hit(where,p);
+            if(obj&&obj->id==294&&(atlas.notes&64))obj=nullptr;
+            order=obj&&secondary?atlas.tribe.prefer(obj->id):actions.selected;
+            if(obj&&obj->id==972&&order==Verb::Give&&selectedItem!=860)order=Verb::Talk;
+            if(obj&&obj->id==7&&order==Verb::Give&&selectedItem!=321)order=Verb::Talk;
+            selectedItem=0;
+            actions.selected=Verb::Walk;
+            if(obj)pending=obj->id;
+            atlas.walk(hero,where,obj?obj->approach:p);
+            return;
+        }
+        if(where!=Location::Beach){
+            p.x+=camera;
+            auto obj=atlas.hit(where,p,gap);
+            order=actions.selected;actions.selected=Verb::Walk;
+            if(obj){
+                if(secondary){
+                    if(obj->id==291||obj->id==248||obj->id==249||obj->id==123)order=Verb::Look;
+                    else if(obj->id==842||obj->id==582)order=Verb::Take;
+                    else if(obj->id==18)order=Verb::Use;
+                    else if(obj->id==163||obj->id==295||obj->id==572||obj->id==584)order=Verb::Look;
+                    else order=Verb::Walk;
+                }
+                if(order==Verb::Walk||(order==Verb::Use&&Atlas::staircase(obj->id))||obj->id==291||obj->id==248||obj->id==249||obj->id==123||obj->id==582||obj->id==584||obj->id==163||obj->id==295||obj->id==842||obj->id==583||obj->id==572||obj->id==18||obj->id==293||obj->id==296||obj->id==297)pending=obj->id;
+            }
+            atlas.walk(hero,where,obj?obj->approach:p);
+            return;
+        }
+        auto obj=hit(p,camera);
+        order=actions.selected;actions.selected=Verb::Walk;
+        if(obj){
+            pending=obj->id;
+            if(secondary)order=(pending==273||pending==278)?Verb::Take:pending==271?Verb::Use:pending==269?Verb::Walk:Verb::Look;
+        }
+        Point goal{p.x+camera,p.y};
+        if(obj&&pending!=269)goal=obj->approach;
+        hero.walk(beach::scene.map,goal);
+    }
+    void finish(Actor& hero,Location& where){
+        int id=pending;pending=0;
+        if(Catacombs::here(where)){
+            if(where==Location::Cliff&&id==745&&atlas.cargo.root&&!atlas.home.bottle){
+                atlas.caves.equipped=false;atlas.caves.progress=0;
+                atlas.tribe.west=false;atlas.dock=Location::NorthBeach;
+                atlas.home.title(false,text);return;
+            }
+            if(where==Location::Cliff&&id>=746&&id<=748){
+                if(order==Verb::Look)VillageVisit::say(text,"ghostShip");
+                else if(order==Verb::Walk||order==Verb::Use){
+                    atlas.caves.equipped=false;atlas.ghosts.board(hero,where);
+                }
+            }else atlas.caves.finish(hero,where,id,order,text);
+            return;
+        }
+        if(where==Location::GhostDeck){
+            if(id==804&&(order==Verb::Walk||order==Verb::Use))
+                FeatherPuzzle::enter(hero,where,Location::Bunks,{53,102},Right);
+            else if(id==801&&atlas.ghosts.open&&order==Verb::Walk)
+                FeatherPuzzle::enter(hero,where,Location::CaptainRoom,{249,117},Left);
+            else if(id==803){
+                auto& g=atlas.ghosts;
+                if(order==Verb::Use&&selectedItem==775&&atlas.magnet.grease){
+                    VillageVisit::say(text,"ratCellar775",0,g.oiled?1:2);g.oiled=true;
+                }else if(order==Verb::Open&&!g.oiled){
+                    g.squeaked=true;
+                    auto& sounds=lines.at("brig803");
+                    for(int i=0;i<8;++i)text.say(Voice::Other,sounds.at(i),0,i==7?65:3);
+                }else if(order==Verb::Open)g.rightOpen=true;
+                else if(order==Verb::Close)g.rightOpen=false;
+                else if(order==Verb::Walk&&g.rightOpen)FeatherPuzzle::enter(hero,where,Location::Brig,{237,107},Left);
+                selectedItem=0;
+            }else atlas.ghosts.finish(hero,where,id,order,text);
+            return;
+        }
+        if(FeatherPuzzle::here(where)){
+            auto& m=atlas.magnet;
+            if(id==784&&selectedItem==759&&m.key&&order==Verb::Use)m.unlocked=m.hatch=true;
+            else if(id==784&&m.unlocked&&order==Verb::Open)m.hatch=true;
+            else if(id==784&&order==Verb::Close)m.hatch=false;
+            else if(id==784&&m.hatch&&(order==Verb::Walk||order==Verb::Use))
+                FeatherPuzzle::enter(hero,where,Location::Cellar,{63,117},Right);
+            else atlas.cargo.finish(hero,where,id,order,selectedItem,text);
+            selectedItem=0;return;
+        }
+        if(MagnetPuzzle::here(where)){
+            if(id==750){
+                if(order==Verb::Open||order==Verb::Close)atlas.ghosts.rightOpen=order==Verb::Open;
+                else if(order==Verb::Walk&&atlas.ghosts.rightOpen)FeatherPuzzle::enter(hero,where,Location::GhostDeck,{421,113},Left);
+            }else atlas.magnet.finish(hero,where,id,order,selectedItem,text);
+            selectedItem=0;return;
+        }
+        if(PlazaGate::here(where)){
+            auto& gate=atlas.gate;
+            bool walk=order==Verb::Walk||order==Verb::Use;
+            if(id==744&&order==Verb::Use&&atlas.tribe.key&&!gate.opened){
+                hero.facing=Right;gate.begin(PlazaGate::Ear);
+            }else if(id==138&&walk&&gate.opened){
+                where=Location::HellHall;hero.pos={71,17};gate.begin(PlazaGate::Down);
+            }else if(id==731&&walk){atlas.caves.putAway();gate.begin(PlazaGate::Up);}
+            else if(id==732&&walk&&atlas.home.bottle){
+                atlas.caves.progress=6;atlas.home.cliffEntry(hero,where,text);
+            }else if(id==732&&walk)atlas.caves.enter(hero,where);
+            else if(id==139&&walk)atlas.enter(hero,where,Location::East,Atlas::Foot,east::approach64,visit);
+            else if((id==138||id==160)&&walk&&gate.latched&&!gate.opened)
+                atlas.enter(hero,where,Location::Sanctuary,Atlas::Foot,{186,120},visit);
+            else if(id==733&&walk)atlas.enter(hero,where,Location::Plaza,Atlas::Foot,{790,104},visit);
+            else gate.interact(id,order,hero,text,atlas.tribe);
+            return;
+        }
+        if(VillageVisit::here(where)){
+            if(id==308&&order==Verb::Walk&&atlas.home.bottle){
+                atlas.caves.progress=6;atlas.dock=Location::EastBeach;atlas.tribe.west=false;
+                atlas.home.title(true,text);return;
+            }
+            if(id==294&&(order==Verb::Look||order==Verb::Take)){
+                if(!(atlas.notes&64))atlas.collect(where,text);
+            }else atlas.tribe.interact(id,order,hero,where,text,visit,atlas.home.withHerman);
+            return;
+        }
+        if(atlas.edge(id)||Atlas::handles(where)){
+            atlas.finish(hero,where,id,order,gap,visit,text);return;
+        }
+        if(id==32){
+            where=Location::Crack;gap.enter(hero);
+        }else if(id==2){
+            where=Location::Grove;visit.enter(hero);
+        }else if(id==279||id==280){
+            where=Location::Jungle;visit.leave(hero);
+        }else if(id==26||id==27){
+            where=Location::Beach;
+            hero.pos=nearest(beach::scene.map,gap.rowing?beach::approach271:Point{(hero.pos.x-128)*10,72}).point;
+            if(gap.rowing)atlas.dock=Location::Beach;
+            gap.rowing=false;atlas.sector=Atlas::Foot;
+            hero.facing=Front;
+        }else if(id==269&&order==Verb::Walk){
+            where=Location::Jungle;
+            hero.pos=nearest(jungle::scene.map,{115+hero.pos.x/10,150-hero.pos.x/24}).point;
+            hero.facing=Back;
+            if(visit.fed<5){visit.following=false;GroveVisit::mapWalk(visit.tiny,{151,126});}
+        }else{
+            for(auto& obj:beach::scene.objects)if(obj.id==id)hero.facing=Direction(obj.facing);
+            if(id==278&&bunch==Bunch::OnSand&&order==Verb::Take){
+                banana=true;
+                visit.extra=std::min(4,visit.extra+2);
+                bunch=Bunch::Taken;
+            }else if(id==278&&order==Verb::Look)text.say(Voice::Player,lines.at("beach278").front());
+            else if(id==273&&order==Verb::Take)banana=true;
+            else if(id==271&&order==Verb::Use){
+                if(gap.oars){
+                    gap.oars=false;gap.equipped=true;gap.boarding=true;say("rowing");
+                }else if(gap.equipped)gap.boarding=true;
+                else say("beachOars");
+            }
+            else if(id==290&&order==Verb::Take)say("beach290");
+            else if(order==Verb::Look){
+                if(id==276)text.say(Voice::Player,lines.at("beach276").front());
+                else say(id==290?"beachNotice":"beach"+std::to_string(id));
+            }
+        }
+    }
+    void step(Actor& hero,Location& where){
+        ++tick;text.step();
+        lights.step(where,hero.pos.x);
+        if(atlas.home.active()){
+            atlas.home.step(hero,where,text);
+            if(where==Location::ReturnDock){atlas.caves.progress=0;selectedItem=0;}
+            return;
+        }
+        if(weddingRoom(where)){atlas.wedding.finale.crewStranded=atlas.home.withHerman;atlas.wedding.step(hero,where,text);return;}
+        if(atlas.magnet.step(hero,text))return;
+        if(atlas.cargo.step(text))return;
+        if(atlas.ghosts.step(hero,where,atlas.navigatorTalk.worn,text))return;
+        if(atlas.navigatorTalk.portrait){atlas.navigatorTalk.step(text);return;}
+        if(text.empty())atlas.reading=false;
+        atlas.sky.step(where,hero);
+        if(stage>=Approach&&stage<=Retreat)animal.step();
+        if(stage>=Arrival&&stage<=Exit)guest.step();
+        switch(stage){
+            case Title:if(tick*landingMusic.rate>=landingMusic.length*30)enter(Approach);break;
+            case Approach:if(animal.path.empty())enter(Dance);break;
+            case Dance:if(animal.path.empty())enter(Calls);break;
+            case Calls:if(tick>=50)enter(Retreat);break;
+            case Retreat:if(animal.path.empty())enter(Arrival);break;
+            case Arrival:if(guest.path.empty())enter(Wait);break;
+            case Wait:if(tick>=60)enter(Speech);break;
+            case Speech:if(text.empty())enter(speech<3?Wait:speech==3?Speech:Exit);break;
+            case Exit:if(guest.path.empty())enter(Buried);break;
+            case Rise:if(tick>=20)enter(Free);break;
+            case Free:
+                if(gap.boarding){
+                    if(text.empty()){
+                        gap.boarding=false;gap.rowing=true;atlas.sector=Atlas::Sea;where=Location::Jungle;
+                        hero.pos={156,168};hero.facing=Front;
+                    }
+                    break;
+                }
+                if(where==Location::Crack){
+                    if(gap.step(hero,text))where=Location::Jungle;
+                    break;
+                }
+                if(atlas.caves.guideStep(where,hero,text))break;
+                if(atlas.caves.pan){--atlas.caves.pan;break;}
+                if(atlas.tribe.step(hero,where,text,pending))break;
+                if(atlas.gate.passage(where,hero,pending,text))break;
+                if(where==Location::Plaza&&atlas.gate.step(hero,pending,visit.fed==5,atlas.terrain(where)))break;
+                if(atlas.peak.stairTicks){
+                    if(--atlas.peak.stairTicks==0)finish(hero,where);
+                    break;
+                }
+                if(where==Location::Summit&&atlas.peak.step(hero,text)){pending=0;break;}
+                if(where==Location::Grove)visit.step(hero,text);
+                else if(where==Location::Jungle){hero.step(1,1);if(!gap.rowing&&!atlas.gate.latched&&atlas.monkeyRoom==where)visit.mapStep(hero);}
+                else if(mapRegion(where)){
+                    hero.step(1,1);
+                    if(!gap.rowing&&!atlas.gate.latched&&atlas.monkeyRoom==where){
+                        auto& tiny=visit.tiny;
+                        int gapToHero=GroveVisit::distance(hero.pos,tiny.pos);
+                        if(gapToHero>4&&(tiny.path.empty()||tiny.path.back()!=hero.pos))atlas.walk(tiny,where,hero.pos);
+                        if(gapToHero<=2)tiny.path.clear();
+                        tiny.step(1,1);
+                    }
+                }
+                else hero.step(8,2);
+                if(atlas.magnet.interrupt(hero,where,text)){pending=selectedItem=0;break;}
+                if(pending&&hero.path.empty()){
+                    if(Atlas::staircase(pending))atlas.peak.stairTicks=3;
+                    else finish(hero,where);
+                }
+                break;
+            default:break;
+        }
+    }
+    void draw(Screen& s,const Actor& hero,const Actions& actions,Location where)const{
+        if(atlas.home.active()){atlas.home.draw(s,hero,actions,text);return;}
+        if(weddingRoom(where)){atlas.wedding.draw(s,hero,where,text,actions,tick);return;}
+        if(atlas.navigatorTalk.portrait){atlas.navigatorTalk.draw(s,actions,text);return;}
+        if(Catacombs::here(where)){
+            atlas.caves.draw(s,where,hero,actions,text,tick,atlas.home.bottle,lights);atlas.ghosts.effect(s,hero);
+            return;
+        }
+        if(where==Location::GhostDeck){
+            atlas.ghosts.draw(s,hero,actions,text,tick);
+            return;
+        }
+        if(FeatherPuzzle::here(where)){
+            atlas.cargo.draw(s,where,hero,actions,text,tick,atlas.magnet.hatch);
+            return;
+        }
+        if(MagnetPuzzle::here(where)){
+            atlas.magnet.draw(s,where,hero,actions,text,tick,atlas.ghosts.rightOpen);
+            return;
+        }
+        if(PlazaGate::here(where)){
+            atlas.gate.draw(s,where,hero,actions,text,atlas.tribe,visit.fed==5,lights,atlas.caves.equipped);return;
+        }
+        if(VillageVisit::here(where)){
+            atlas.tribe.draw(s,where,hero,actions,text,tick,atlas.notes&64);return;
+        }
+        if(Atlas::handles(where)){
+            atlas.draw(s,hero,where,actions,gap,visit,text,tick);return;
+        }
+        auto& room=stage==Title?partThree::scene:where==Location::Crack?crack::scene:where==Location::Grove?grove::scene:where==Location::Jungle?jungle::scene:beach::scene;
+        s.camera=&room==&beach::scene?std::clamp(hero.pos.x-160,0,320):0;
+        s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
+        if(stage==Title)return;
+        if(where==Location::Crack){gap.draw(s,hero,actions,text);return;}
+        if(where==Location::Grove){visit.draw(s,hero,actions,text);return;}
+        if(mapRegion(where)){
+            if(atlas.hit(where,actions.cursor,gap))s.label(U"Continuar",{130,12},14);
+            if(gap.rowing){hero.render(s,0,255,false,false,&rowboat);return;}
+            for(auto& obj:room.objects)if(obj.id==32&&obj.contains(actions.cursor))s.label(obj.name,{135,85},14);
+            if(atlas.dock==Location::Beach)s.tile(jungle::img33,{160,152},0);
+            if(!atlas.gate.latched&&atlas.monkeyRoom==where)visit.tiny.render(s,0,255,false);
+            if(visit.fed<5&&visit.onMap(actions.cursor,hero))s.label(U"mono",{visit.tiny.pos.x-10,visit.tiny.pos.y-14},14);
+            hero.render(s,0,255,false,false,&hiker);
+            return;
+        }
+        atlas.sky.draw(s,where);
+        if(atlas.dock==Location::Beach)s.tile(beach::img271,{80,104},0);
+        if(bunch==Bunch::OnSand)s.tile(beach::img278,{200,88},0);
+        else if(banana)s.tile(beach::img273,{200,88},0);
+        auto scale=[](Point p){
+            auto& room=beach::scene;
+            return room.actorScale(room.map.areas.at(nearest(room.map,p).area),p.y);
+        };
+        if(stage==Free){
+            hero.render(s,0,scale(hero.pos),false,!text.empty());
+            if(text.empty()){
+                actions.draw(s,hit(actions.cursor,s.camera));
+            }else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+            return;
+        }
+        Actor{buried,hero.pos,Front,{},tick,stage==Rise?7:6}.render(s,0,255,false);
+        if(stage>=Approach&&stage<=Retreat)animal.render(s,0,scale(animal.pos),false);
+        if(stage==Calls){
+            constexpr Point positions[]={{130,60},{120,65},{125,62},{122,57},{130,60}};
+            s.label(lines.at("beachVisit0").at(tick/10),positions[tick/10],7);
+        }
+        if(stage>=Arrival&&stage<=Exit)guest.render(s,0,scale(guest.pos),false,!text.empty());
+        if(!text.empty())s.speech(text.current().text,guest.pos.x-s.camera,guest.pos.y-52,14);
+    }
+};
+}

@@ -1,0 +1,79 @@
+from pathlib import Path
+import io
+from PIL import Image
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    page=browser.new_page(viewport={'width':670,'height':590})
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_function("!document.querySelector('#save').disabled")
+    canvas=page.locator('canvas')
+    def click(x,y):
+        box=canvas.bounding_box()
+        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    def save(room):
+        page.click('#save')
+        record=page.evaluate("localStorage.getItem('isla.coast.save')")
+        assert record and record.split()[2]==str(room),record
+        print(record)
+        return record
+    def snap(name):
+        canvas.screenshot(path=root/'build'/f'{name}.png')
+    page.wait_for_timeout(500)
+    page.keyboard.press('Escape')
+    # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
+    state=save(38).split()
+    def load(room,x,y):
+        state[2:5]=map(str,(room,x,y))
+        state[7]='1'
+        page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(state)+'\n')
+        page.click('#load')
+        page.wait_for_timeout(2400)
+        save(room)
+    def press(key,delay=350):
+        page.keyboard.press(key)
+        page.wait_for_timeout(delay)
+    state[-102:-92]='1111010101'
+    state[-92]=state[-90]='1'
+    state[-103]='2'
+    load(53,114,108)
+    press('o')
+    click(87,66)
+    page.wait_for_timeout(5400)
+    snap('pier-door')
+    press('1')
+    page.wait_for_timeout(400)
+    snap('pier-reply')
+    press('Escape')
+    snap('pier-threat')
+    press('Escape')
+    press('Escape')
+    page.wait_for_timeout(600)
+    snap('pier-sea')
+    click(295,83)
+    page.wait_for_timeout(300)
+    snap('pier-tied')
+    def frame(name):
+        return Image.open(root/'build'/f'pier-{name}.png').convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+    def caption(image):
+        return sum(min(image.getpixel((x,y)))>220 for x in range(320) for y in range(16,87))
+    assert caption(frame('tied'))>caption(frame('sea'))+60
+    press('Escape')
+    press('p')
+    click(126,120)
+    page.wait_for_timeout(4700)
+    snap('pier-return')
+    press('Escape')
+    click(315,120)
+    page.wait_for_timeout(2300)
+    result=save(33).split()
+    assert result[-14]=='2' and result[-93]=='1',result
+    page.reload()
+    page.wait_for_function("!document.querySelector('#load').disabled")
+    page.click('#load')
+    page.wait_for_timeout(700)
+    assert save(33).split()==result and not errors
+    browser.close()

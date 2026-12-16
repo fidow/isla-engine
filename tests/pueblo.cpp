@@ -1,0 +1,1661 @@
+#include "game/partida.hpp"
+#include <iostream>
+#include <cstdlib>
+using namespace lookout;
+#define CHECK(x) do{if(!(x)){std::cerr<<"Error "<<__LINE__<<" "<<#x<<"\n";std::exit(1);}}while(0)
+int main(){
+    using enum Location;
+    Coast game;
+    game.skip();
+    auto step=[&](int count){
+        for(int i=0;i<count;++i){
+            game.step();
+            if(i%5==0)game.draw();
+        }
+        if(game.road.active()){
+            CHECK(game.road.phase==duel::Encounter::Phase::Talk);
+            game.skip();
+            auto options=game.road.topics();
+            CHECK(options.back()=="sorry");
+            game.key(char('0'+options.size()));
+            game.skip();
+            CHECK(!game.road.active());
+        }
+        game.draw();
+        std::cout<<int(game.location)<<" "<<game.hero.pos.x<<","<<game.hero.pos.y<<" camera "<<game.screen.camera<<"\n";
+    };
+    auto walk=[&](int x,int y,bool secondary=false,int ticks=180){
+        CHECK(x>=0&&x<320);
+        game.click({x,y},secondary);
+        step(ticks);
+        CHECK(!game.missingRoom);
+    };
+    auto save=[&](){
+        auto data=saveGame(game);
+        auto loaded=loadGame(data);
+        CHECK(loaded&&data==saveGame(*loaded));
+        CHECK(loaded->screen.camera==game.screen.camera);
+        loaded->draw();
+    };
+    walk(300,72);
+    walk(66,124,false,560);
+    CHECK(game.location==Dock);
+    for(int i=0;i<3;++i)walk(305,138);
+    walk(715-game.screen.camera,105,true);
+    CHECK(game.doorOpen);
+    walk(715-game.screen.camera,105);
+    CHECK(game.location==Bar&&game.music()==&barMusic);
+    save();
+    walk(313,65);
+    CHECK(game.screen.camera==320);
+    save();
+    walk(210,69,true,75);
+    CHECK(!game.talk.pages.empty()&&game.talk.pages.current().text==U"Acogedor.");
+    game.skip();
+    walk(285,91,true,50);
+    CHECK(game.service.warning&&!game.talk.pages.empty());
+    game.skip();
+    step(1);
+    CHECK(!game.service.open);
+    for(int tick=0;tick<600&&!game.service.behind();++tick)game.step();
+    CHECK(game.service.behind()&&game.service.open);
+    save();
+    walk(284,92,false,90);
+    CHECK(game.location==Kitchen);
+    save();
+    game.key('p');walk(80,100);
+    CHECK(game.food.place[0]==1);
+    game.key('p');walk(111,115);
+    CHECK(game.food.place[1]==1);
+    walk(161,164);
+    walk(169,94);
+    CHECK(game.food.contents()==0);
+    game.key('p');walk(165,94,false,30);
+    CHECK(game.food.cooked[0]&&game.food.place[0]==1);
+    game.skip();
+    walk(211,90,true);
+    CHECK(game.food.outside);
+    game.key('p');walk(239,131,false,48);
+    CHECK(game.food.place[2]==0&&!game.talk.pages.empty());
+    game.skip();
+    for(int j=0;j<3;++j){
+        CHECK(game.food.jumps==j);
+        walk(301,134,false,1);
+        for(int i=0;i<35&&!game.food.air;++i)game.step();
+        CHECK(game.food.air&&game.effects.playing(sounds::effect0069));
+        if(j<2)step(34);
+    }
+    game.key('p');walk(239,131,false,45);
+    CHECK(game.food.place[2]==1);
+    save();
+    walk(37,100);
+    CHECK(game.location==Bar);
+    walk(4,64);
+    CHECK(game.screen.camera==0);
+    walk(51,85,false,100);
+    CHECK(game.location==Ship&&saveGame(game).empty());
+    CHECK(game.interlude.turn==0);
+    step(220);
+    CHECK(game.music()==&shipMusic);
+    int turns=1;
+    for(int tick=0;game.location==Ship&&tick<7000;++tick){
+        game.step();
+        if(tick%8==0)game.draw();
+        if(!game.interlude.line.empty())turns|=1<<game.interlude.turn;
+    }
+    CHECK(turns==131071&&game.location==Dock);
+    step(30);
+    save();
+    walk(715-game.screen.camera,105);
+    CHECK(game.location==Bar);
+    walk(51,85);
+    CHECK(game.location==Dock);
+    walk(300,135);
+    walk(300,135);
+    walk(310,100);
+    CHECK(game.location==Street);
+    save();
+    walk(5,130);
+    walk(10,125);
+    CHECK(game.screen.camera==0);
+    walk(160,34,true,1);
+    CHECK(game.talk.pages.current().text==U"Las diez.");
+    game.skip();
+    for(int id=453;id<=456;++id){
+        auto point=Town::approach(id);
+        if(point.x-game.screen.camera>=320)walk(295,125);
+        if(point.x<game.screen.camera)walk(5,130);
+        walk(point.x-game.screen.camera,id==456?90:70,true,330);
+        CHECK(game.town.source==id&&!game.town.busy());
+        auto dest=Town::approach(game.town.target);
+        CHECK(game.hero.pos==nearest(street::walkmap,dest).point);
+        save();
+    }
+    if(game.screen.camera<145)walk(313,132);
+    walk(437-game.screen.camera,85);
+    CHECK(game.location==Dock&&game.town.clockVisits==1);
+    save();
+    walk(309,96);
+    CHECK(game.location==Street);
+    walk(160-game.screen.camera,34,true,1);
+    CHECK(game.talk.pages.current().text==U"Veamos.  Siguen siendo las diez.");
+    game.skip();
+    walk(437-game.screen.camera,85);
+    for(int i=0;i<8&&game.screen.camera>0;++i)walk(10,137);
+    if(game.location==Dock)walk(15,75,false,260);
+    CHECK(game.location==Lookout);
+    walk(300,72,false,500);
+    walk(135,86,false,500);
+    walk(39,118,false,450);
+    CHECK(game.location==Clearing);
+    auto waitFor=[&](circus::Phase target){
+        for(int i=0;i<8000;++i){
+            if(game.location==Tent&&game.show.phase==target&&game.show.lines.empty())return;
+            game.step();
+            if(i%20==0)game.draw();
+        }
+        std::cerr<<"phase "<<int(game.show.phase)<<" wanted "<<int(target)<<"\n";
+        CHECK(false);
+    };
+    using enum circus::Phase;
+    walk(93,60);
+    CHECK(game.music()==&circusMusic);
+    waitFor(Interrupt);
+    CHECK(game.show.options().size()==5&&saveGame(game).empty());
+    game.key('2');
+    waitFor(Offer);
+    game.key('2');
+    waitFor(Price);
+    game.key('2');
+    step(400);
+    CHECK(game.location==Clearing&&game.show.heard&&!game.show.agreed);
+    save();
+    walk(93,60);
+    waitFor(Interrupt);game.key('1');waitFor(Offer);game.key('1');
+    waitFor(Helmet);game.key('1');
+    step(1200);
+    CHECK(game.location==Clearing&&game.show.agreed&&!game.show.paid);
+    save();
+    walk(93,60);
+    waitFor(Interrupt);game.key('1');waitFor(Helmet);game.key('2');
+    waitFor(Give);
+    game.key('u');game.click({170,164});
+    CHECK(!game.show.lines.empty()&&game.show.phase==Give);
+    game.skip();
+    game.key('g');game.click({170,175});
+    game.click({148,105});
+    waitFor(Flight);
+    CHECK(!game.music());
+    waitFor(Answer);
+    CHECK(game.food.place[Kitchen::Pan]==Kitchen::Consumed&&game.purse.balance==0);
+    game.key('2');
+    for(int tick=0;tick<2000&&game.location==Tent;++tick)game.step();
+    step(90);
+    CHECK(game.show.paid&&game.purse.balance==478&&game.location==Clearing);
+    save();
+    walk(93,60,false,45);
+    CHECK(game.location==Clearing&&game.purse.balance==478&&!game.talk.pages.empty());
+    game.skip();
+    walk(310,94,false,500);
+    walk(300,115,false,500);
+    CHECK(game.location==Island);
+    walk(66,124,false,560);
+    CHECK(game.location==Dock);
+    for(int i=0;i<5&&game.screen.camera<688;++i)walk(305,138);
+    walk(309,96);
+    CHECK(game.location==Street);
+    walk(164,93,true,80);
+    CHECK(game.vendor.active());
+    game.skip();
+    CHECK(game.vendor.options(game.purse).size()==4);
+    game.key('4');game.skip();
+    CHECK(game.vendor.options(game.purse).size()==3);
+    game.key('2');game.skip();
+    CHECK(game.vendor.owns&&game.purse.balance==378);
+    save();
+    walk(164,93,true,50);
+    game.skip();
+    CHECK(!game.vendor.active()&&game.purse.balance==378);
+    game.click({270,155});
+    CHECK(game.vendor.read&&!game.vendor.pages.empty());
+    game.skip();game.draw();
+    CHECK(game.vendor.viewing&&saveGame(game).empty());
+    game.click({180,45});
+    save();
+    game.click({270,155});
+    CHECK(game.vendor.viewing);
+    game.skip();
+    CHECK(!game.vendor.active());
+    walk(25,132);
+    walk(160-game.screen.camera,72);
+    CHECK(game.location==HighStreet);
+    for(int side:{9,308}){
+        auto early=loadGame(saveGame(game));CHECK(early);
+        auto go=[&](int x,int y,bool other=false){
+            early->click({x-early->screen.camera,y},other);
+            for(int step=0;step<220;++step)early->step();
+            early->draw();
+            CHECK(!early->missingRoom);
+        };
+        go(540,93);
+        CHECK(early->location==HighStreet&&!early->churchOpen);
+        go(540,93,true);
+        CHECK(early->churchOpen);
+        early=loadGame(saveGame(*early));CHECK(early&&early->churchOpen);
+        go(540,93);
+        CHECK(early->location==EarlyChurch&&early->music()==&churchMusic);
+        CHECK(early->hero.pos.x==145&&early->hero.pos.y==142);
+        CHECK(early->landing.atlas.wedding.phase==departure::Wedding::Free);
+        auto saved=saveGame(*early);
+        CHECK(saved.find(" CHURCH")!=std::string::npos&&!loadGame(saved.substr(0,saved.find(" CHURCH"))));
+        early=loadGame(saved);CHECK(early&&early->location==EarlyChurch);
+        auto first=early->landing.atlas.wedding.lights.flames;
+        for(int i=0;i<30&&first==early->landing.atlas.wedding.lights.flames;++i)early->step();
+        CHECK(early->landing.atlas.wedding.lights.flames!=first);
+        go(155,104);
+        CHECK(early->location==EarlyChurch&&early->hero.pos.y<=106);
+        go(side,118);
+        CHECK(early->location==HighStreet&&early->churchOpen&&early->music()!=&churchMusic);
+        go(540,93,true);
+        CHECK(!early->churchOpen&&early->location==HighStreet);
+    }
+    for(int branch=0;branch<3;++branch){
+        auto visit=loadGame(saveGame(game));CHECK(visit);
+        auto advance=[&](int n){while(n-->0)visit->step();visit->draw();};
+        auto go=[&](int x,int y,int ticks=125){
+            visit->click({x-visit->screen.camera,y},true);advance(ticks);
+        };
+        go(604,85);
+        CHECK(visit->location==Alley&&visit->encounter.busy()&&saveGame(*visit).empty());
+        if(branch==0)advance(1600);else visit->skip();
+        CHECK(visit->encounter.options().size()==3);
+        if(branch==2)visit->click({40,197});else visit->key(char('1'+branch));
+        advance(600);
+        CHECK(visit->encounter.phase==alley::Encounter::Name&&visit->encounter.options().size()==3);
+        visit->key(char('1'+branch));
+        if(branch==2)visit->skip();
+        advance(2100);
+        CHECK(!visit->encounter.busy()&&visit->encounter.met);
+        visit=loadGame(saveGame(*visit));CHECK(visit&&visit->location==Alley&&visit->encounter.met);
+        go(145,62,34);
+        CHECK(!visit->talk.pages.empty()&&visit->talk.pages.current().text==alley::lines.at("poster0031").front());
+        advance(400);
+        go(243,60,1);
+        for(int i=0;i<200&&visit->talk.pages.empty();++i)advance(1);
+        CHECK(!visit->talk.pages.empty()&&visit->talk.pages.current().text==alley::lines.at("sign0027").front());
+        advance(250);
+        go(45,99,240);
+        CHECK(visit->location==HighStreet&&visit->hero.pos.x==612);
+        go(604,85);
+        CHECK(visit->location==Alley&&!visit->encounter.busy());
+    }
+    walk(188,111,true);
+    CHECK(game.shop.open);
+    walk(188,111);
+    CHECK(game.location==Store);
+    game.key('p');walk(143,60);
+    CHECK(game.shop.spade.due()&&game.hero.pos.y==77);
+    save();
+    walk(75,109);
+    CHECK(game.location==Store&&game.shop.active()&&saveGame(game).empty());
+    game.skip();
+    game.key('1');game.skip();
+    game.key('3');game.skip();
+    CHECK(!game.shop.spade.held&&game.purse.balance==378);
+    game.skip();
+    game.key('p');walk(143,60);
+    CHECK(game.shop.spade.due());
+    walk(290,110,true);
+    if(!game.shop.pages.empty())game.skip();
+    CHECK(game.shop.options(game.purse).size()==2);
+    game.key('1');game.skip();
+    game.key('2');game.skip();
+    CHECK(game.shop.spade.quoted&&game.shop.options(game.purse).size()==3);
+    game.key('1');game.skip();
+    CHECK(game.shop.spade.paid&&game.purse.balance==303);
+    game.key('p');walk(226,95);
+    CHECK(game.shop.blade.due());
+    walk(290,110,true);
+    if(!game.shop.pages.empty())game.skip();
+    game.key('1');game.skip();
+    game.key('1');game.skip();
+    CHECK(game.shop.blade.paid&&game.purse.balance==203);
+    {
+        // SC 56 de Stan habilita la pregunta. El resto se juega en la tienda.
+        auto run=loadGame(saveGame(game));
+        CHECK(run&&run->shop.safe);
+        using enum store::Cue;
+        auto tick=[&](int count){
+            for(int i=0;i<count;++i){run->step();if(i%10==0)run->draw();}
+        };
+        auto choose=[&](store::Cue cue){
+            if(!run->shop.pages.empty())run->skip();
+            auto choices=run->shop.options(run->purse);
+            auto it=std::find(choices.begin(),choices.end(),cue);
+            CHECK(it!=choices.end());
+            run->key('1'+int(it-choices.begin()));run->skip();
+        };
+        run->key('s');run->click({190,66});tick(220);
+        CHECK(run->shop.turns=="-");
+        if(run->shop.active())run->skip();
+        run->click({290,110},true);tick(220);
+        if(!run->shop.pages.empty())run->skip();
+        auto before=run->shop.options(run->purse);
+        CHECK(std::find(before.begin(),before.end(),credit)==before.end());
+        run->shop.referred=true;
+        choose(credit);choose(yesJob);
+        auto observe=[&](){
+            std::vector<int> frames;
+            int last=404;
+            for(int i=0;i<800&&run->shop.motion!=store::Shop::Motion::Waiting;++i){
+                tick(1);
+                if(run->shop.motion==store::Shop::Motion::Returning)break;
+                if(run->shop.display!=last)frames.push_back(last=run->shop.display);
+            }
+            tick(220);
+            CHECK(!frames.empty());
+            return frames;
+        };
+        auto first=observe();
+        choose(unemployed);
+        CHECK(first==observe());
+        CHECK((run->shop.owner.pos==Point{289,135}));
+        choose(run->shop.masterKnown?master:practice);
+        tick(220);
+        CHECK(run->shop.away&&!run->shop.active()&&!run->shop.hit({290,110}));
+        for(int i=0;i<4;++i){
+            auto part=run->shop.safe->demonstration(i);
+            for(int j=0;j<part.count;++j){
+                run->key(i%2?'s':'y');run->click({190,66});tick(i||j?8:220);
+                if(!i&&!j){
+                    auto state=saveGame(*run);
+                    run=loadGame(state);
+                    CHECK(run&&run->shop.turns=="-T"&&run->shop.display==407);
+                    CHECK(saveGame(*run)==state);
+                }
+            }
+        }
+        CHECK(run->shop.hasCredit());
+        if(run->shop.active())run->skip();
+        run->draw();
+        run->click({268,117},true);tick(500);
+        CHECK(!run->shop.away&&run->shop.rang&&run->shop.hasCredit());
+        CHECK(run->effects.playing(sounds::effect0021));
+        CHECK((run->shop.owner.pos==Point{289,135}));
+        auto restored=loadGame(saveGame(*run));
+        CHECK(restored&&restored->shop.hasCredit());
+    }
+    save();
+    walk(75,109);
+    CHECK(game.location==HighStreet);
+    walk(300,112);
+    CHECK(game.location==Street);
+    walk(299,130);
+    if(game.screen.camera<145)walk(313,132);
+    walk(437-game.screen.camera,85);
+    for(int i=0;i<8&&game.screen.camera>0;++i)walk(10,137);
+    if(game.location==Dock)walk(15,75,false,260);
+    CHECK(game.location==Lookout);
+    walk(300,72,false,500);
+    walk(70,87,false,500);
+    CHECK(game.location==ForkTrail);
+    auto trail=[&](int object,int destination){
+        auto& current=*game.forest.get(int(game.location)).room;
+        for(auto& o:current.objects)if(o.id==object){
+            int x=o.origin.x+o.size.x/2,y=o.origin.y+o.size.y/2;
+            auto goal=nearest(current.map,o.approach).point;
+            CHECK(game.hero.pos==goal||!route(current.map,game.hero.pos,goal).empty());
+            walk(x,y,false,280);
+            CHECK(int(game.location)==destination);
+            save();
+            return;
+        }
+        CHECK(false);
+    };
+    trail(666,215);
+    game.click({270,155});
+    CHECK(game.vendor.viewing);
+    game.skip();
+    game.key('p');
+    trail(659,215);
+    CHECK(game.forest.petal);
+    trail(669,220);
+    trail(668,213);
+    trail(669,212);
+    trail(666,207);
+    CHECK(game.forest.eastBank);
+    trail(668,212);
+    trail(668,204);
+    trail(666,211);
+    trail(666,207);
+    CHECK(!game.forest.eastBank);
+    trail(669,219);
+    trail(668,208);
+    trail(668,214);
+    trail(668,210);
+    trail(669,214);
+    trail(666,208);
+    trail(669,219);
+    trail(666,207);
+    trail(666,211);
+    trail(668,216);
+    trail(669,201);
+    trail(669,206);
+    trail(668,201);
+    trail(666,64);
+    walk(300,110);
+    walk(392-game.screen.camera,110,true,100);
+    CHECK(!game.talk.pages.empty());
+    game.skip();
+    save();
+    game.click({270,175});
+    CHECK(game.spadeSelected);
+    walk(392-game.screen.camera,110,false,40);
+    CHECK(game.excavation.active()&&saveGame(game).empty());
+    CHECK(game.barTalk.memory.trials[2]!=tavern::Progress::Acquired);
+    step(1800);
+    CHECK(game.excavation.complete&&!game.excavation.active());
+    CHECK(game.barTalk.memory.trials[2]==tavern::Progress::Acquired);
+    save();
+    game.click({270,193});
+    CHECK(!game.talk.pages.empty());
+    game.skip();
+    game.click({270,175});
+    walk(392-game.screen.camera,110,false,10);
+    CHECK(!game.excavation.active()&&!game.talk.pages.empty());
+    game.skip();
+    for(int i=0;i<5&&game.screen.camera>90;++i)walk(32,120);
+    walk(119-game.screen.camera,50);
+    CHECK(game.location==Island&&game.hero.pos==nearest(island::walkmap,island::approach866).point);
+    save();
+    walk(70,87,false,500);
+    trail(666,215);
+    trail(666,203);
+    trail(668,202);
+    trail(668,205);
+    trail(669,217);
+    trail(666,209);
+    CHECK(!game.forest.get(209).room->find({308,60}));
+    game.key('s');
+    trail(662,209);
+    CHECK(game.forest.ravineOpen&&game.forest.get(209).room->find({308,60}));
+    trail(668,61);
+    walk(8,110);
+    CHECK(game.location==Island);
+    walk(271,104,false,640);
+    CHECK(game.location==Bridge&&!game.toll.paid);
+    save();
+    walk(204,70);
+    if(!game.toll.pages.empty())game.skip();
+    CHECK(game.toll.menu==bridge::Toll::Menu::First);
+    game.key('3');game.skip();
+    CHECK(game.toll.menu==bridge::Toll::Menu::Offer);
+    game.key('1');game.skip();
+    CHECK(game.toll.menu==bridge::Toll::Menu::Guess);
+    game.key('5');game.skip();
+    CHECK(!game.toll.active());
+    game.click({170,155});walk(135,99,false,15);game.skip();
+    CHECK(game.purse.balance==203&&!game.toll.paid&&game.toll.attempts==1);
+    save();
+    walk(9,115);CHECK(game.location==Island);
+    walk(166,132,false,360);CHECK(game.location==Bridge);
+    game.key('g');game.click({170,181});walk(135,99,false,18);
+    CHECK(game.toll.paid&&game.food.place[2]==Kitchen::Consumed&&saveGame(game).empty());
+    step(420);
+    CHECK(game.location==Island);
+    save();
+    walk(271,104,false,540);
+    CHECK(game.location==Gym);
+    walk(61,101,true,50);
+    CHECK(!game.talk.pages.empty());game.skip();
+    walk(135,73,true,90);
+    CHECK(game.training.active());
+    game.skip();
+    auto choose=[&](gym::Cue key){
+        auto options=game.training.options(game.purse.balance,game.shop.blade.paid,
+            game.barTalk.memory.trials[0]!=tavern::Progress::Unknown);
+        auto it=std::find(options.begin(),options.end(),key);
+        CHECK(it!=options.end());
+        game.key(char('1'+(it-options.begin())));
+        game.skip();game.draw();
+    };
+    using G=gym::Cue;
+    choose(G::best);choose(G::yes);choose(G::insist);choose(G::insist);
+    choose(G::pay);
+    CHECK(game.purse.balance==173&&game.training.paid);
+    choose(G::inspect);
+    CHECK(game.training.insideGym());
+    step(5100);
+    CHECK(game.training.pages.empty());
+    choose(G::mother);choose(G::cowAgain);
+    CHECK(game.training.trained);
+    auto& record=game.training.record;
+    auto& learned=record.known;
+    CHECK(learned.attacks.count()==2&&learned.replies.count()==2);
+    using Word=duel::Topic;
+    CHECK(learned.attacks.test(int(Word::plumero))&&learned.replies.test(int(Word::granjero)));
+    CHECK(duel::pairs.at(int(Word::granjero)).reply.find(U"vaca")!=std::u32string::npos);
+    game.skip();
+    save();
+    auto old=saveGame(game);
+    auto endMeeting=old.size()-1;
+    for(int i=0;i<102;++i)endMeeting=old.rfind(' ',endMeeting-1);
+    auto startMeeting=old.rfind(' ',endMeeting-1);
+    startMeeting=old.rfind(' ',startMeeting-1);
+    for(int i=0;i<69;++i)startMeeting=old.rfind(' ',startMeeting-1);
+    old.erase(startMeeting,endMeeting-startMeeting);
+    old.replace(5,2,"13");
+    CHECK(loadGame(old));
+    auto endJail=old.size()-1;
+    for(int i=0;i<92;++i)endJail=old.rfind(' ',endJail-1);
+    auto startJail=endJail;
+    for(int i=0;i<10;++i)startJail=old.rfind(' ',startJail-1);
+    old.erase(startJail,endJail-startJail);
+    old.replace(5,2,"12");
+    CHECK(loadGame(old));
+    auto endOffice=old.size()-1;
+    for(int i=0;i<90;++i)endOffice=old.rfind(' ',endOffice-1);
+    auto startOffice=old.rfind(' ',old.rfind(' ',endOffice-1)-1);
+    old.erase(startOffice,endOffice-startOffice);
+    old.replace(5,2,"11");
+    CHECK(loadGame(old));
+    auto afterYard=old.size()-1;
+    for(int i=0;i<83;++i)afterYard=old.rfind(' ',afterYard-1);
+    auto beforeYard=afterYard;
+    for(int i=0;i<7;++i)beforeYard=old.rfind(' ',beforeYard-1);
+    old.erase(beforeYard,afterYard-beforeYard);
+    old.replace(5,2,"10");
+    CHECK(loadGame(old));
+    auto afterCarla=old.size()-1;
+    for(int i=0;i<78;++i)afterCarla=old.rfind(' ',afterCarla-1);
+    auto beforeCarla=afterCarla;
+    for(int i=0;i<5;++i)beforeCarla=old.rfind(' ',beforeCarla-1);
+    old.erase(beforeCarla,afterCarla-beforeCarla);
+    old.replace(5,2,"9");
+    CHECK(loadGame(old));
+    auto slot=old.find(" 130 130 0 0 0 ");
+    CHECK(slot!=std::string::npos);
+    auto damaged=old;
+    damaged.replace(slot,14," 130 65536 0 0 0");
+    CHECK(!loadGame(damaged));
+    old.erase(slot,14);
+    old[5]='8';
+    auto previous=loadGame(old);
+    // ISLA 8 nunca guardaba la combinación. Se genera en la próxima visita.
+    CHECK(previous&&!previous->shop.safe&&game.shop.safe);
+    auto combination=game.shop.safe;
+    game.shop.safe.reset();
+    CHECK(saveGame(*previous)==saveGame(game));
+    game.shop.safe=combination;
+    // Entrar al mapa desde la escuela con solo las dos parejas iniciales.
+    // Jugar mediante las opciones expuestas en pantalla, sin regalar vocabulario.
+    {
+        auto& player=*previous;
+        player.click({95,139});
+        auto& rival=player.road;
+        auto& history=player.training.record;
+        for(int i=0;i<200&&player.location!=Island;++i)player.step();
+        CHECK(player.location==Island&&history.known.replies.count()==2);
+        for(int match=0;match<100&&!history.eligible();++match){
+            for(int i=0;i<700&&!rival.active();++i){
+                if(player.hero.path.empty()&&rival.following<0){
+                    for(auto& t:rival.walkers)if(!t.wait){
+                        player.click({t.actor.pos.x,t.actor.pos.y-3});break;
+                    }
+                }
+                player.step();
+            }
+            CHECK(rival.active()&&rival.phase==duel::Encounter::Phase::Talk);
+            player.skip();
+            auto list=rival.topics();
+            auto it=std::find(list.begin(),list.end(),"challenge");
+            CHECK(it!=list.end());
+            player.key(char('1'+(it-list.begin())));
+            player.skip();
+            int played=history.victories+history.defeats;
+            for(int round=0;round<6&&rival.active();++round){
+                auto& duel=rival.fight;
+                auto moves=duel.choices(history.known);
+                CHECK(!moves.empty());
+                auto choice=moves.begin();
+                if(duel.playerStarts){
+                    auto novel=std::find_if(moves.begin(),moves.end(),[&](int m){
+                        return m<16&&!history.known.replies.test(m);
+                    });
+                    if(novel!=moves.end())choice=novel;
+                }else if(history.known.replies.test(duel.pending)){
+                    choice=std::find(moves.begin(),moves.end(),duel.pending);
+                }
+                CHECK(choice!=moves.end());
+                int row=int(choice-moves.begin());
+                while(rival.scroll()>row)player.key('7');
+                while(rival.scroll()+6<=row)player.key('8');
+                auto layout=layoutChoices(player.screen,rival.labels(history));
+                auto button=layout.at(row-rival.scroll());
+                player.click({20,button.y-11});
+                CHECK(!rival.pages.empty());
+                for(int i=0;i<1500&&rival.active()&&!rival.ready();++i){
+                    player.step();
+                    if(i%30==0)player.draw();
+                }
+            }
+            CHECK(!rival.active()&&history.victories+history.defeats==played+1);
+            auto copy=loadGame(saveGame(player));
+            CHECK(copy&&copy->training.record.victories==history.victories
+                  &&copy->training.record.known.replies==history.known.replies);
+        }
+        CHECK(history.eligible()&&history.known.replies.count()>2);
+        std::cout<<"Victorias "<<history.victories<<" derrotas "<<history.defeats
+                 <<" respuestas "<<history.known.replies.count()<<"\n";
+        auto travel=[&](Point point,int room){
+            for(int tryWalk=0;tryWalk<6;++tryWalk){
+                player.click(point);
+                for(int t=0;t<620;++t)player.step();
+                if(rival.active()){
+                    player.skip();player.key(char('0'+rival.topics().size()));player.skip();
+                }
+                if(int(player.location)==room||player.location!=Island)break;
+            }
+            player.draw();
+            std::cout<<"travel "<<int(player.location)<<" "<<player.hero.pos.x<<","<<player.hero.pos.y<<" camera "<<player.screen.camera<<"\n";
+            CHECK(int(player.location)==room);
+        };
+        auto visit=[&](){
+            travel({70,87},218);
+            for(auto [id,room]:std::array<std::pair<int,int>,7>{{{666,215},{666,203},{668,202},
+                    {668,205},{669,217},{666,209},{668,61}}}){
+                const auto& objects=player.forest.get(int(player.location)).room->objects;
+                auto obj=std::find_if(objects.begin(),objects.end(),[&](auto& o){return o.id==id;});
+                CHECK(obj!=objects.end());
+                travel({obj->origin.x+obj->size.x/2,obj->origin.y+obj->size.y/2},room);
+            }
+            travel({315,95},61);
+            CHECK(player.screen.camera==144);
+            player.click({240,66},true);
+            for(int t=0;t<300&&!player.carla.active();++t)player.step();
+            CHECK(player.carla.active()&&saveGame(player).empty());
+            player.draw();
+        };
+        auto exitHouse=[&](){
+            travel({15,118},61);
+            if(player.screen.camera)travel({20,118},61);
+            travel({9,119},85);
+        };
+        auto& carla=player.carla;
+        using Visit=duel::carla::Visit;
+        for(int tries=0;tries<24&&!Visit::hasShirt(player.barTalk.memory);++tries){
+            visit();
+            if(!tries){
+                player.skip();CHECK(carla.options().size()==3);
+                player.key('2');
+            }
+            player.skip();
+            CHECK(carla.phase==Visit::Phase::Duel);
+            for(int round=0;round<9&&carla.phase==Visit::Phase::Duel;++round){
+                auto& battle=carla.battle;
+                player.skip();player.draw();
+                int topic=battle.fight.pending;
+                CHECK(topic>=0&&topic<=16&&!battle.fight.playerStarts);
+                auto moves=battle.fight.choices(history.known);
+                int row=0;
+                if(topic<16&&history.known.replies.test(topic))
+                    row=int(std::find(moves.begin(),moves.end(),topic)-moves.begin());
+                for(int j=0;j<20&&battle.scroll()>row;++j)player.key('7');
+                for(int j=0;j<20&&battle.scroll()+6<=row;++j)player.key('8');
+                player.key(char('1'+row-battle.scroll()));
+                CHECK(!battle.pages.empty());
+                player.skip();
+                if(battle.fight.finished())player.skip();
+            }
+            CHECK(carla.phase==Visit::Phase::Reward||carla.phase==Visit::Phase::Defeat);
+            player.skip();player.skip();player.draw();
+            CHECK(!carla.active()&&carla.inside);
+            auto copy=loadGame(saveGame(player));
+            CHECK(copy&&saveGame(*copy)==saveGame(player));
+            if(!Visit::hasShirt(player.barTalk.memory))exitHouse();
+        }
+        CHECK(Visit::hasShirt(player.barTalk.memory)&&history.victories==4);
+        CHECK(player.excavation.complete&&player.barTalk.memory.trials[2]==tavern::Progress::Acquired);
+        player.click({171,191});
+        CHECK(player.talk.pages.current().text==duel::carla::lines.at("read").front());
+        player.skip();
+        exitHouse();
+        travel({66,124},33);
+        for(int i=0;i<3;++i)travel({305,138},33);
+        if(!player.doorOpen){player.click({715-player.screen.camera,105},true);for(int i=0;i<180;++i)player.step();}
+        CHECK(player.doorOpen);
+        travel({715-player.screen.camera,105},28);
+        travel({313,65},28);
+        player.click({120,100},true);
+        for(int t=0;t<200;++t)player.step();
+        CHECK(player.barTalk.active());
+        if(!player.barTalk.pages.empty())player.skip();
+        auto menu=player.barTalk.options();
+        auto proof=std::find(menu.begin(),menu.end(),tavern::Line::showSword);
+        CHECK(proof!=menu.end());
+        player.key(char('1'+(proof-menu.begin())));player.skip();
+        CHECK(player.barTalk.memory.trials[0]==tavern::Progress::Accepted);
+        player.skip();
+        CHECK(loadGame(saveGame(player)));
+        std::cout<<"Carla vencida y prueba aceptada, derrotas totales "<<history.defeats<<"\n";
+    }
+    {
+        duel::carla::Visit gate;
+        duel::Record novice;
+        tavern::Memory memory;
+        auto approach=[&](bool sword,bool trained,int topic){
+            gate.begin(sword,trained,false);
+            gate.skip(novice,memory);
+            CHECK(gate.options().size()==3);
+            gate.choose(topic,novice);
+            gate.skip(novice,memory);
+        };
+        approach(true,false,0);
+        CHECK(gate.warned&&!gate.active()&&!gate.inside);
+        approach(true,false,2);
+        CHECK(!gate.active()&&!gate.attempts);
+        approach(false,false,1);
+        CHECK(gate.phase==duel::carla::Visit::Phase::Depart);
+        gate.skip(novice,memory);
+        CHECK(gate.inside&&!gate.active());
+        gate.inside=false;
+        for(int wins=0;wins<3;++wins){
+            novice.victories=wins;
+            approach(true,true,1);
+            CHECK(!gate.active()&&!gate.attempts);
+        }
+        novice.victories=3;
+        approach(true,true,1);
+        CHECK(gate.phase==duel::carla::Visit::Phase::Duel);
+        gate.skip(novice,memory);
+        gate.choose(4,novice);
+        gate.skip(novice,memory);
+        CHECK(gate.phase==duel::carla::Visit::Phase::Defeat&&novice.defeats==1);
+        CHECK(!gate.hasShirt(memory));
+    }
+    duel::Contest first{false};
+    CHECK(first.prompt(learned,[](int){return int(Word::saludo);}));
+    CHECK(!first.respond(learned,int(Word::saludo)));
+    CHECK(first.respond(learned,19)&&first.pending==0&&first.rival==0);
+    CHECK(first.respond(learned,16)&&first.rival==1);
+    int attempts=0;
+    CHECK(first.prompt(learned,[&](int){return ++attempts==20?1:0;}));
+    CHECK(attempts==20&&first.respond(learned,1)&&first.playerStarts);
+    CHECK(!first.challenge(learned,0,2,7));
+    CHECK(first.challenge(learned,1,2,7)&&!first.challenge(learned,1,2,7));
+    CHECK(first.challenge(learned,36,2,7)&&first.commit(record)&&!first.commit(record));
+    CHECK(record.defeats==1&&learned.attacks.test(0)&&!learned.replies.test(0));
+    save();
+    for(int n=0;n<3;++n){
+        duel::Contest next{false};
+        next.playerStarts=true;
+        CHECK(next.challenge(learned,0,2,6)&&learned.replies.test(0));
+        CHECK(next.prompt(learned,[](int){return 0;})&&next.respond(learned,0));
+        CHECK(next.challenge(learned,1,2,7)&&next.challenge(learned,7,2,7));
+        CHECK(next.finished()&&next.commit(record)&&record.eligible()==(n==2));
+    }
+    duel::Contest master{true};
+    int draws=0;
+    for(int i=0;i<5;++i){
+        CHECK(master.prompt(learned,[&](int maximum){CHECK(maximum==17);++draws;return 7;}));
+        CHECK(master.respond(learned,7)&&!master.playerStarts);
+    }
+    CHECK(draws==81&&master.finished()&&master.commit(record)&&record.victories==4);
+    save();
+    walk(135,73,true,10);
+    CHECK(game.training.menu==gym::Training::Menu::Done);
+    game.skip();CHECK(game.purse.balance==173);
+    walk(95,139);
+    CHECK(game.location==Island);
+    CHECK(game.road.count==3);
+    auto visible=[&](){
+        for(auto& t:game.road.walkers)if(!t.wait)return &t;
+        return static_cast<duel::Encounter::Traveller*>(nullptr);
+    };
+    for(int i=0;i<130&&!visible();++i)game.step();
+    CHECK(visible());
+    auto traveler=visible()->actor.pos;
+    game.click({traveler.x,traveler.y-3});
+    CHECK(game.road.following>=0);
+    for(int i=0;i<650&&!game.road.active();++i)game.step();
+    std::cout<<"road "<<traveler.x<<","<<traveler.y<<" stopped "<<game.hero.pos.x<<","<<game.hero.pos.y<<"\n";
+    CHECK(game.road.active()&&saveGame(game).empty());
+    auto stopped=game.hero.pos;
+    game.skip();
+    auto challenge=game.road.topics();
+    auto option=std::find(challenge.begin(),challenge.end(),"challenge");
+    CHECK(option!=challenge.end());
+    game.key(char('1'+(option-challenge.begin())));
+    game.skip();game.draw();
+    CHECK(game.road.fight.playerStarts);
+    game.key('1');game.draw();
+    game.skip();game.draw();
+    CHECK(game.road.fight.rival+game.road.fight.player==1);
+    game.skip();
+    for(int i=0;i<40;++i)game.key('8');
+    auto last=game.road.labels(record);
+    CHECK(!last.empty()&&last.back()==(game.road.fight.playerStarts?duel::yieldAttack:duel::yieldReply));
+    int losses=record.defeats;
+    game.key(char('0'+last.size()));game.skip();
+    CHECK(!game.road.active()&&record.defeats==losses+1&&game.hero.pos==stopped);
+    save();
+    walk(66,124,false,560);
+    CHECK(game.location==Dock);
+    for(int i=0;i<3;++i)walk(305,138);
+    if(!game.doorOpen)walk(715-game.screen.camera,105,true);
+    walk(715-game.screen.camera,105);
+    CHECK(game.location==Bar);
+    walk(313,65);
+    walk(120,100,true);
+    if(!game.barTalk.pages.empty())game.skip();
+    auto topics=game.barTalk.options();
+    auto proof=std::find(topics.begin(),topics.end(),tavern::Line::showGold);
+    CHECK(proof!=topics.end());
+    game.key(char('1'+(proof-topics.begin())));
+    game.skip();
+    CHECK(game.barTalk.memory.trials[2]==tavern::Progress::Accepted);
+    game.skip();
+    save();
+    // Las dos ramas parten del inventario ganado en el recorrido del mirador.
+    walk(4,64);walk(51,85);
+    CHECK(game.location==Dock);
+    walk(300,135);walk(300,135);walk(310,100);
+    CHECK(game.location==Street);
+    walk(5,130);walk(10,125);
+    walk(160-game.screen.camera,72);
+    CHECK(game.location==HighStreet);
+    for(int i=0;i<6&&game.screen.camera>0;++i)walk(18,115);
+    CHECK(!game.screen.camera);
+    walk(55,40);
+    CHECK(game.location==Mansion&&game.forest.petal&&game.food.place[0]==Kitchen::Bag);
+    save();
+    walk(110,90);
+    CHECK(game.hero.pos.x>=191&&!game.estateState.open);
+    auto raw=loadGame(saveGame(game));
+    CHECK(raw);
+    raw->click({165,165});raw->click({70,128});
+    for(int i=0;i<310;++i)raw->step();
+    CHECK(!raw->estateState.asleep&&raw->food.place[0]==Kitchen::Counter&&!raw->food.cooked[0]);
+    CHECK(raw->forest.petal&&loadGame(saveGame(*raw)));
+    auto retry=[&](Point point,int count=360){
+        raw->click(point);
+        for(int i=0;i<count;++i)raw->step();
+        raw->draw();
+        std::cout<<"retry "<<int(raw->location)<<" "<<raw->hero.pos.x<<" "<<raw->screen.camera<<"\n";
+    };
+    retry({305,110});
+    CHECK(raw->location==HighStreet);
+    for(int i=0;i<8&&raw->location==HighStreet;++i)retry({311,138});
+    CHECK(raw->location==Street);
+    for(int i=0;i<3&&raw->screen.camera<140;++i)retry({313,132});
+    retry({437-raw->screen.camera,85});
+    CHECK(raw->location==Dock);
+    retry({715-raw->screen.camera,105});
+    CHECK(raw->location==Bar);
+    retry({313,65},180);
+    for(int i=0;i<2000&&!raw->service.behind();++i)raw->step();
+    CHECK(raw->service.behind());
+    retry({284,92},100);
+    CHECK(raw->location==Kitchen);
+    raw->key('p');retry({80,100});
+    CHECK(raw->food.place[0]==Kitchen::Bag&&raw->forest.petal);
+    auto reverse=loadGame(saveGame(game));
+    reverse->click({166,165});reverse->click({267,165});
+    CHECK(reverse->estateState.seasoned&&!reverse->forest.petal);
+    game.click({267,165});game.click({166,165});
+    CHECK(game.estateState.seasoned&&!game.forest.petal&&game.food.cooked[0]);
+    save();
+    game.click({166,165});walk(70,128,false,35);
+    CHECK(game.estateState.active()&&saveGame(game).empty());
+    step(220);
+    CHECK(game.estateState.asleep&&game.estateState.phase==estate::Estate::Phase::Notice);
+    game.skip();save();
+    walk(110,90,true);
+    CHECK(game.estateState.open);
+    walk(110,90);
+    CHECK(game.location==Foyer);
+    save();
+    auto bare=loadGame(saveGame(game));
+    CHECK(bare);
+    bare->click({178,76},true);
+    for(int i=0;i<180;++i)bare->step();
+    bare->click({178-bare->screen.camera,76});
+    for(int i=0;i<480;++i)bare->step();
+    CHECK(bare->office.active()&&bare->estateState.vaseGone);
+    bare->skip();
+    CHECK(bare->estateState.raided&&!bare->estateState.vase);
+    bare->talk.pages.clear();
+    CHECK(loadGame(saveGame(*bare)));
+    game.key('p');walk(215,75);
+    CHECK(game.estateState.vase);
+    save();
+    walk(178-game.screen.camera,76,true);
+    CHECK(game.estateState.study);
+    auto quick=loadGame(saveGame(game));
+    CHECK(quick);
+    quick->click({178-quick->screen.camera,76});
+    for(int i=0;i<120&&!quick->office.active();++i)quick->step();
+    CHECK(quick->office.active()&&saveGame(*quick).empty());
+    quick->skip();
+    CHECK(quick->estateState.raided&&quick->estateState.vase&&!quick->estateState.study);
+    walk(178-game.screen.camera,76,false,80);
+    CHECK(game.office.active());
+    step(3400);
+    CHECK(!game.office.active()&&game.estateState.raided&&!game.estateState.vase&&!game.estateState.vaseGone);
+    CHECK(game.hero.pos.x>500);
+    while(!game.talk.pages.empty())game.click({30,35});
+    save();
+    game.click({82,192});
+    CHECK(game.estateState.showLoot);
+    game.click({170,164});
+    CHECK(!game.talk.pages.empty());
+    game.click({10,10});
+    game.click({82,192});
+    CHECK(!game.estateState.showLoot);
+    walk(50,130,false,400);
+    walk(22,130,false,400);
+    walk(91-game.screen.camera,75,false,400);
+    CHECK(game.location==Mansion);
+    walk(305,100,false,340);
+    CHECK(game.location==HighStreet);
+    save();
+    auto visitJail=[&](){
+        for(int i=0;i<5&&game.screen.camera<160;++i)walk(300,130,false,350);
+        for(int i=0;i<5&&game.screen.camera>455;++i)walk(18,115,false,350);
+        walk(462-game.screen.camera,66,false,400);
+        CHECK(game.location==Jail);
+    };
+    visitJail();
+    save();
+    walk(53,92,true,100);
+    CHECK(game.shop.mintUnlocked&&!game.prison.fresh);
+    game.skip();
+    game.click({82,192});
+    game.click({174,183});
+    walk(53,92,false,18);
+    CHECK(!game.prison.exchanged);
+    game.skip();
+    game.click({82,192});
+    walk(265,95,false,350);
+    CHECK(game.location==HighStreet);
+    walk(303,130,false,350);
+    walk(668-game.screen.camera,110,false,350);
+    CHECK(game.location==Store);
+    auto cash=game.purse.balance;
+    walk(290,110,true,100);
+    if(!game.shop.pages.empty())game.skip();
+    CHECK(game.shop.options(game.purse).front()==store::Cue::mintOffer);
+    game.key('1');game.skip();
+    CHECK(game.shop.mintBought&&game.purse.balance==cash-1);
+    save();
+    walk(75,109,false,350);
+    visitJail();
+    game.click({82,192});
+    game.click({170,192});
+    walk(53,92,false,110);
+    CHECK(game.prison.fresh&&game.prison.conversation);
+    game.skip();
+    CHECK(game.prison.options(true).at(2)=="askFile");
+    game.key('3');game.skip();game.skip();
+    CHECK(game.prison.asked&&!game.prison.active());
+    save();
+    game.click({170,184});
+    walk(53,92,false,15);
+    CHECK(game.prison.exchanged&&!game.prison.file);
+    game.skip();
+    save();
+    game.key('o');game.click({170,184});
+    CHECK(game.prison.file);
+    game.skip();
+    save();
+    walk(265,95,false,350);
+    CHECK(game.location==HighStreet);
+    for(int i=0;i<6&&game.screen.camera>0;++i)walk(18,115);
+    walk(55,40,false,350);
+    CHECK(game.location==Mansion);
+    walk(110,90,false,350);
+    CHECK(game.location==Foyer);
+    walk(284,63,false,130);
+    CHECK(game.theft.active()&&saveGame(game).empty());
+    step(1200);
+    CHECK(game.prison.idol&&!game.prison.file&&!game.theft.active()&&!game.estateState.open);
+    CHECK(game.meeting.active()&&saveGame(game).empty());
+    game.skip();
+    CHECK(game.meeting.options().size()==5);
+    for(int i=0;i<5;++i){
+        governor::Meeting branch;
+        Actor player=game.hero;
+        branch.start();
+        branch.skip(player,game.screen);
+        branch.choose(i);
+        CHECK(branch.excuse==i);
+        CHECK(std::string_view(branch.script.at(4).key)==governor::excuses[i].charge);
+        CHECK(std::string_view(branch.script.at(5).key)==governor::excuses[i].answer);
+        branch.skip(player,game.screen);
+        CHECK(std::string_view(branch.script.at(1).key)==governor::excuses[i].echo);
+        branch.skip(player,game.screen);
+        branch.skip(player,game.screen);
+        CHECK(!branch.active());
+    }
+    game.key('3');
+    CHECK(game.meeting.excuse==2);
+    step(3300);
+    for(int round=0;round<3;++round){
+        CHECK(game.meeting.options().size()==4);
+        CHECK(game.meeting.round==round);
+        game.key(char('1'+round));
+        step(2200);
+    }
+    CHECK(!game.meeting.active()&&game.meeting.excuse==2);
+    save();
+    auto oldIdol=saveGame(game);
+    auto endChoice=oldIdol.size()-1;
+    for(int i=0;i<102;++i)endChoice=oldIdol.rfind(' ',endChoice-1);
+    auto beginChoice=oldIdol.rfind(' ',endChoice-1);
+    beginChoice=oldIdol.rfind(' ',beginChoice-1);
+    for(int i=0;i<69;++i)beginChoice=oldIdol.rfind(' ',beginChoice-1);
+    oldIdol.erase(beginChoice,endChoice-beginChoice);
+    oldIdol.replace(5,2,"13");
+    auto migrated=loadGame(oldIdol);
+    CHECK(migrated&&migrated->meeting.active());
+    using Fall=pier::Fall;
+    for(int answer=0;answer<4;++answer){
+        Fall run;
+        run.start(game.town,answer%2==0);
+        run.next();
+        CHECK(run.options().size()==4);
+        run.choose(answer);
+        run.pages.advance();
+        CHECK(run.pages.current().text==pier::lines.at(answer==0?"depth":answer==1?"happy":"dip").front());
+        run.skip();run.skip();run.skip();
+        CHECK(run.phase==Fall::Tied);
+        tavern::Memory record;
+        if(!answer){
+            for(int i=0;i<14400;++i)run.step(record);
+            CHECK(!run.pages.empty()&&run.pages.current().text==pier::lines.at("air").front());
+            for(int i=0;i<3600;++i)run.step(record);
+            CHECK(run.phase==Fall::Drowned);
+            run.click({127,120},true,game.actions);
+            CHECK(run.phase==Fall::Drowned);
+            continue;
+        }
+        run.click({127,120},true,game.actions);
+        bool replaced=false;
+        for(int i=0;i<480;++i){
+            run.step(record);
+            if(run.phase==Fall::Ladder&&!run.pages.empty())replaced=true;
+        }
+        CHECK(replaced==run.armed&&run.phase==Fall::Reunion);
+        CHECK(record.trials[1]==tavern::Progress::Acquired);
+    }
+    walk(12,120);
+    walk(86-game.screen.camera,65,true,210);
+    CHECK(game.plunge.phase==Fall::Excuse&&saveGame(game).empty());
+    game.key('2');
+    step(2800);
+    CHECK(game.plunge.phase==Fall::Tied);
+    walk(297,88,false,1);
+    CHECK(!game.plunge.pages.empty()&&game.plunge.pages.current().text==pier::lines.at("tied").front());
+    game.skip();
+    game.key('p');walk(127,120,false,480);
+    CHECK(game.barTalk.memory.trials[1]==tavern::Progress::Acquired);
+    if(game.plunge.phase==Fall::News){
+        game.skip();CHECK(game.plunge.options().size()==4);game.key('4');
+    }
+    game.skip();
+    CHECK(game.plunge.phase==Fall::Pier);
+    walk(315,120);
+    CHECK(game.location==Dock&&!game.plunge.active());
+    save();
+    // Final alternativo con la última prueba lejos de la mansión.
+    game.barTalk.memory.acquire(tavern::Trial::Sword);
+    game.carla.met=true;game.carla.attempts=1;
+    game.training.record.victories=4;
+    CHECK(game.barTalk.memory.allTrials()&&!game.plunge.hasLetter);
+    for(int branch=0;branch<4;++branch){
+        Fall scene;
+        scene.kidnapping(branch==0,branch==1);
+        for(int tick=0;tick<95;++tick)scene.step(game.barTalk.memory);
+        CHECK(scene.phase==Fall::News);
+        bool rescued=false;
+        while(!scene.pages.empty()){
+            rescued|=scene.pages.current().text==pier::lines.at("alone").front();
+            scene.pages.advance();
+        }
+        CHECK(rescued==(branch==0));
+        scene.step(game.barTalk.memory);
+        CHECK(scene.options().size()==4);
+        scene.choose(branch);
+        CHECK(!scene.hasLetter);
+        scene.pages.advance();
+        CHECK(scene.pages.current().text==pier::lines.at(branch==0?"guard":branch==3?"difficult":"hideout").front());
+        scene.skip();CHECK(scene.hasLetter&&scene.phase==Fall::Pier);
+    }
+    game.location=Lookout;game.hero.pos={244,106};game.screen.camera=0;
+    walk(242,125,false,200);
+    CHECK(game.plunge.phase==Fall::News&&saveGame(game).empty());
+    game.skip();game.key('3');step(3000);
+    CHECK(game.plunge.phase==Fall::Pier&&game.plunge.hasLetter);
+    walk(4,110);
+    CHECK(game.location==Dock&&game.hero.pos.x==308);
+    save();
+    auto withLetter=loadGame(saveGame(game));
+    CHECK(withLetter&&withLetter->plunge.hasLetter);
+    withLetter->click({87,192});withLetter->click({167,165});
+    CHECK(saveGame(*withLetter).empty());
+    for(auto key:{"address","warning","signature"})for(auto& page:pier::lines.at(key)){
+        CHECK(!withLetter->talk.pages.empty()&&withLetter->talk.pages.current().text==page);
+        withLetter->draw();withLetter->click({-1,-1});
+    }
+    CHECK(withLetter->talk.pages.empty());
+    game.location=Lookout;game.hero.pos={244,106};game.screen.camera=0;
+    walk(242,125,false,320);
+    // El recorrido inicial tomó el mapa, por lo que queda el título de la primera parte.
+    CHECK(game.location==Chapter&&!game.plunge.active());
+    game.skip();step(150);
+    CHECK(game.location==Dock&&!game.plunge.active());
+    {
+        // Tras las pruebas y el secuestro. Se cambia la posición entre zonas,
+        // pero se conservan el dinero, los objetos y todos los resultados.
+        auto action=loadGame(saveGame(game));
+        CHECK(action);
+        auto& run=*action;
+        auto& market=run.yard;
+        auto tick=[&](int count){
+            for(int i=0;i<count;++i){run.step();if(i%10==0)run.draw();}
+        };
+        auto map=[&](){
+            run.location=Island;run.screen.camera=0;
+            run.hero.pos=island::approach870;run.road.enter(run.hero.pos,false);
+            run.click({204,142});tick(180);
+            CHECK(run.location==Shipyard&&market.busy()&&saveGame(run).empty());
+        };
+        auto settle=[&](){
+            for(int t=0;t<1000&&market.busy();++t){
+                if(market.speaking())run.skip();
+                if(!market.menu.empty())return;
+                tick(1);
+            }
+            CHECK(!market.busy());
+        };
+        auto choose=[&](std::string key){
+            settle();
+            auto it=std::find(market.menu.begin(),market.menu.end(),key);
+            if(it==market.menu.end()){
+                std::cerr<<"Falta "<<key<<" en ";
+                for(auto& k:market.menu)std::cerr<<k<<" ";
+                std::cerr<<"\n";
+            }
+            CHECK(it!=market.menu.end());
+            run.key('1'+int(it-market.menu.begin()));settle();
+        };
+        int money=run.purse.balance;
+        map();choose("cheap");choose("credit");
+        CHECK(run.shop.referred);
+        choose("reconsider");choose("leave");
+        CHECK(run.location==Island&&market.compass&&market.card&&!market.bought());
+        auto saved=saveGame(run);
+        auto firstVisit=loadGame(saved);
+        CHECK(firstVisit&&saveGame(*firstVisit)==saved&&firstVisit->shop.referred);
+        run.location=Store;run.hero.pos={232,135};run.screen.camera=0;
+        run.click({290,110},true);tick(18);
+        auto ask=[&](store::Cue cue){
+            if(!run.shop.pages.empty())run.skip();
+            auto list=run.shop.options(run.purse);
+            auto it=std::find(list.begin(),list.end(),cue);
+            CHECK(it!=list.end());
+            run.key('1'+int(it-list.begin()));run.skip();
+        };
+        ask(store::Cue::credit);ask(store::Cue::yesJob);
+        std::vector<char> sequence;
+        int previous=404;
+        for(int i=0;i<800&&run.shop.motion!=store::Shop::Motion::Waiting;++i){
+            tick(1);
+            if(run.shop.motion==store::Shop::Motion::Returning)break;
+            if(previous!=run.shop.display){
+                sequence.push_back((run.shop.display-previous+4)%4==1?'s':'y');
+                previous=run.shop.display;
+            }
+        }
+        CHECK(sequence.size()>=4&&sequence.size()<=16);
+        tick(240);ask(store::Cue::pirate);tick(670);
+        ask(store::Cue::master);tick(220);
+        CHECK(run.shop.away);
+        for(char key:sequence){
+            run.key(key);run.click({190,66});tick(180);
+        }
+        CHECK(run.shop.hasCredit());
+        if(run.shop.active())run.skip();
+        map();choose("best");choose("creditNote");
+        CHECK(run.shop.hasCredit()&&!market.bought());
+        choose("cheapAgain");choose("creditNote");
+        choose("options");
+        for(int i=0;i<5;++i)choose("remove");
+        choose("doneOptions");choose("asking");CHECK(market.trade.quote()==8200);
+        choose("makeOffer");choose("four");
+        choose("forget");choose("leaving");
+        CHECK(run.location==Island&&market.trade.quote()==7200);
+        auto negotiation=loadGame(saveGame(run));
+        CHECK(negotiation&&negotiation->yard.trade.quote()==7200&&negotiation->shop.hasCredit());
+        CHECK(negotiation->yard.trade.lastOffer()==4000);
+        CHECK(negotiation->yard.trade.current()==shipyard::Bargain::Extra::Elevator);
+        CHECK(!negotiation->yard.trade.has(shipyard::Bargain::Extra::Anchor));
+        CHECK(negotiation->yard.trade.has(shipyard::Bargain::Extra::Hull));
+        map();choose("makeOffer");choose("five");
+        CHECK(!market.bought()&&market.trade.quote()==6700);
+        choose("makeOffer");choose("repeatFive");
+        CHECK(run.location==Shipyard&&market.bought()&&!run.shop.hasCredit()&&run.shop.redeemed);
+        CHECK(run.purse.balance==money&&market.compass);
+        saved=saveGame(run);
+        auto sold=loadGame(saved);
+        CHECK(sold&&saveGame(*sold)==saved&&sold->yard.bought()&&!sold->shop.hasCredit());
+        sold->draw();
+        for(int i=0;i<4&&sold->screen.camera>0;++i){
+            sold->click({12,121});
+            for(int j=0;j<320;++j)sold->step();
+        }
+        sold->click({12,121});
+        for(int j=0;j<180;++j)sold->step();
+        CHECK(sold->location==Island);
+        sold->click({204,142});
+        for(int j=0;j<180;++j)sold->step();
+        CHECK(sold->location==Shipyard&&!sold->yard.busy()&&sold->yard.bought());
+        sold->carla.recruited=sold->prison.mugs.otisFree=sold->voodoo.chicken=true;
+        sold->house.met=sold->house.named=sold->house.tattoo=sold->house.seen=sold->house.recruited=true;
+        sold->location=Lookout;sold->hero.pos={244,106};sold->screen.camera=0;
+        auto lookoutSave=saveGame(*sold);
+        auto stairs=loadGame(lookoutSave);
+        CHECK(stairs);
+        stairs->click({242,125});
+        for(int i=0;i<80;++i)stairs->step();
+        CHECK(stairs->voyage.active()&&saveGame(*stairs).empty());
+        stairs->skip();stairs->draw();
+        CHECK(stairs->voyage.options().size()==4);
+        stairs->skip();CHECK(stairs->voyage.options().size()==4);
+        sold->location=Island;sold->hero.pos=island::approach872;
+        sold->road.enter(sold->hero.pos,false);
+        sold->click({70,126});
+        int prompts=0;
+        bool title=false,crossing=false,debate=false;
+        for(int i=0;i<6000&&sold->location!=Cabin;++i){
+            sold->step();
+            auto& seq=sold->voyage;
+            if(!seq.active())continue;
+            if(i%5==0||seq.titleCard()||!seq.options().empty())sold->draw();
+            title|=seq.titleCard()&&sold->music()==&voyageTitleMusic;
+            crossing|=seq.scene.phase==departure::Boarding::Phase::Crossing;
+            debate|=seq.onDeck()&&!seq.pages.empty()&&sold->music()==&crewMusic;
+            if(!seq.options().empty()){sold->key('4');++prompts;}
+            else if(!seq.pages.empty()||seq.wait)sold->click({90,38});
+        }
+        CHECK(prompts==2&&title&&crossing&&debate&&sold->location==Cabin);
+        auto settleAboard=[&](){
+            for(int i=0;i<150;++i){sold->step();if(i%10==0)sold->draw();}
+            while(!sold->talk.pages.empty())sold->click({90,38});
+        };
+        settleAboard();
+        CHECK(!sold->prison.idol&&!sold->shop.blade.held&&!sold->shop.spade.held&&sold->shop.spade.paid);
+        sold->click({118,104},true);settleAboard();CHECK(sold->cabin.drawer);
+        sold->key('l');sold->click({118,104});settleAboard();CHECK(sold->cabin.book);
+        sold->click({166,182});CHECK(sold->cabin.bookmark&&!sold->talk.pages.empty());settleAboard();
+        sold->key('p');sold->click({157,74});settleAboard();CHECK(sold->cabin.pen);
+        sold->key('p');sold->click({149,86});settleAboard();CHECK(sold->cabin.ink);
+        sold->click({50,107},true);settleAboard();CHECK(sold->cabin.chest);
+        auto restore=[&](){
+            auto record=saveGame(*sold);
+            sold=loadGame(record);
+            if(!sold)std::cerr<<record<<"\n";
+            CHECK(sold&&saveGame(*sold)==record&&sold->cabin.bookmark&&sold->cabin.ink);
+        };
+        restore();
+        sold->click({14,130});settleAboard();CHECK(sold->location==Deck);
+        restore();
+        sold->click({105,60});settleAboard();CHECK(sold->location==Cabin);
+        restore();
+        auto aboardClick=[&](int x,int y,char key='w'){
+            sold->key(key);sold->click({x-sold->screen.camera,y});settleAboard();
+        };
+        auto through=[&](int x,int y,Location destination){
+            aboardClick(x,y);
+            if(sold->location!=destination)std::cerr<<"Paso "<<x<<","<<y<<" desde "<<int(sold->location)<<"\n";
+            CHECK(sold->location==destination);
+            restore();
+        };
+        aboardClick(270,89,'o');CHECK(!sold->supplies.cupboard);
+        through(14,130,Deck);
+        through(192,35,Mast);
+        aboardClick(155,20,'p');CHECK(sold->supplies.flag);
+        through(145,130,Deck);
+        through(158,71,Passage);
+        through(205,124,Hold);
+        aboardClick(285,123,'o');aboardClick(285,123,'l');CHECK(sold->supplies.wine);
+        through(201,56,Passage);
+        through(235,78,Galley);
+        aboardClick(96,99,'p');CHECK(sold->supplies.pan);
+        aboardClick(59,64,'o');CHECK(sold->supplies.pantry);
+        aboardClick(78,75,'p');CHECK(sold->supplies.cereal&&!sold->supplies.prize);
+        sold->key('o');sold->click({166,156});CHECK(saveGame(*sold).empty());
+        settleAboard();CHECK(sold->supplies.prize&&!sold->supplies.identified);
+        through(25,92,Passage);
+        through(271,55,Deck);
+        through(109,60,Cabin);
+        auto beforeKey=saveGame(*sold);
+        for(bool reveal:{false,true}){
+            sold=loadGame(beforeKey);
+            CHECK(sold&&sold->supplies.prize);
+            for(int i=0;i<3;++i)sold->click({86,193});
+            if(reveal){sold->key('l');sold->click({175,165});settleAboard();}
+            CHECK(sold->supplies.identified==reveal);
+            sold->key('u');sold->click({175,165});CHECK(sold->food.selected==175);
+            sold->click({272,92});settleAboard();CHECK(sold->supplies.cupboard);
+        }
+        aboardClick(287,110,'p');CHECK(sold->supplies.moved);
+        aboardClick(150,121,'o');CHECK(sold->supplies.open);
+        aboardClick(150,121,'l');CHECK(sold->supplies.paper);
+        sold->click({165,174});CHECK(sold->supplies.reading&&saveGame(*sold).empty());
+        sold->draw();sold->skip();restore();
+        CHECK(sold->supplies.flag&&sold->supplies.wine&&sold->supplies.paper&&sold->supplies.pan);
+        const auto& changed=departure::cabinWithChest().map;
+        CHECK(changed.areas[10].blocked()&&!departure::cabin::scene.map.areas[10].blocked());
+        for(auto point:{Point{156,123},Point{161,139}}){
+            auto path=route(changed,point,point.y<130?Point{161,139}:Point{156,123});
+            CHECK(!path.empty());
+            for(auto stop:path)CHECK(nearest(changed,stop).area!=10);
+        }
+        through(14,130,Deck);through(109,60,Cabin);
+        aboardClick(150,121,'l');CHECK(sold->hero.pos.x==156);
+        departure::Supplies invalid;
+        CHECK(!invalid.decode("000000010000",true)&&!invalid.decode("010000000000",false));
+        CHECK(!invalid.decode("000000000002",true)&&!invalid.decode("111",true));
+        departure::Stew emptyPot;
+        CHECK(std::string_view(emptyPot.mix(88,false))=="noRecipe"&&!emptyPot.stirred);
+        CHECK(!emptyPot.restore(2048,Cabin,sold->supplies,true,true,true));
+        CHECK(!emptyPot.restore(512,Deck,sold->supplies,true,true,true));
+        through(14,130,Deck);
+        through(158,71,Passage);
+        through(205,124,Hold);
+        aboardClick(102,105,'p');CHECK(sold->stew.portion);
+        through(201,56,Passage);
+        through(235,78,Galley);
+        // El recorrido sin SDL no tiene dispositivo que consuma las colas.
+        for(int i=0;i<isla::audio::sampleRate*4&&sold->effects.active();++i)sold->effects.sample();
+        CHECK(!sold->effects.active());
+        auto cook=[&](int page,int row){
+            for(int n=0;n<5&&sold->cabin.page!=page;++n)sold->click({85,193});
+            sold->key('u');sold->click({176,156+9*row});
+            CHECK(sold->food.selected>0);
+            sold->click({196,94});
+            for(int i=0;i<200&&!sold->crossing.busy();++i)sold->step();
+            while(!sold->talk.pages.empty())sold->click({3,6});
+        };
+        cook(1,1);cook(1,1);CHECK(sold->stew.added.count()==1);
+        CHECK(sold->effects.playing(sounds::effect0031));
+        cook(4,3);CHECK(!sold->stew.portion);
+        cook(4,1);cook(3,0);
+        restore();
+        CHECK(sold->stew.added.count()==4);
+        cook(4,2);cook(3,4);cook(2,0);
+        CHECK(sold->stew.added.count()==7&&!sold->crossing.busy());
+        auto almost=saveGame(*sold);
+        CHECK(!almost.empty());
+        using Trip=departure::PassageScene;
+        cook(3,3);CHECK(sold->crossing.stage==Trip::Vapour&&saveGame(*sold).empty());
+        CHECK(sold->effects.playing(sounds::effect0028));
+        sold->skip();sold->step();
+        CHECK(sold->crossing.stage==Trip::Sleeping&&sold->music()==&mysteryMusic);
+        sold=loadGame(almost);
+        CHECK(sold&&!sold->stew.complete());
+        cook(3,3);
+        bool seaScene=false,days=false,sleeping=false;
+        for(int tick=0;tick<1400&&sold->crossing.busy();++tick){
+            sold->step();
+            if(tick%5==0)sold->draw();
+            seaScene|=sold->crossing.stage==Trip::Sea&&sold->music()==&mysteryMusic;
+            days|=sold->crossing.stage==Trip::Days;
+            if(sold->crossing.stage==Trip::Sleeping&&sold->crossing.tick>=20){
+                CHECK(!sold->crossing.text.empty()&&saveGame(*sold).empty());
+                sold->click({123,93});sleeping=true;
+            }
+        }
+        CHECK(seaScene&&days&&sleeping&&!sold->crossing.busy());
+        restore();
+        CHECK(sold->stew.complete()&&!sold->stew.seen);
+        through(25,92,Passage);
+        sold->click({271,55});
+        bool spotted=false;
+        for(int tick=0;tick<520;++tick){
+            sold->step();
+            if(tick%4==0)sold->draw();
+            spotted|=sold->crossing.stage==Trip::Land&&sold->screen.camera==192;
+        }
+        CHECK(spotted&&sold->stew.seen&&sold->location==Deck);
+        restore();
+        CHECK(sold->stew.complete()&&sold->stew.seen&&sold->screen.camera==192);
+        aboardClick(340,36,'l');
+        CHECK(!sold->crossing.busy()&&!sold->music());
+        std::cerr<<"Sopa: ocho ingredientes, pausa, despertar y avistamiento verificados\n";
+        std::cerr<<"Barco: diez accesos, dos usos de llave y lectura de la receta verificados\n";
+        std::cerr<<"Viaje: dos accesos, reparto, diario y regreso al camarote verificados\n";
+        std::cerr<<"Stan: carta, regateo, compra y regreso verificados\n";
+    }
+    {
+        auto prepared=loadGame(saveGame(game));
+        CHECK(prepared);
+        auto& run=*prepared;
+        auto& mugs=run.prison.mugs;
+        run.location=Bar;run.hero.pos=bar::approach322;run.screen.camera=0;
+        run.doorOpen=run.town.shipSeen=true;
+        auto go=[&](int x,int y,bool secondary=false){
+            CHECK(x>=0&&x<320);
+            run.click({x,y},secondary);
+            int steps=0;
+            do{run.step();++steps;}while(steps<500&&(run.pending||!run.hero.path.empty()||run.town.busy()||(run.location==Bar&&run.screen.camera!=(run.hero.pos.x<320?0:320))));
+            run.draw();
+            std::cerr<<"grog "<<int(run.location)<<" "<<run.hero.pos.x<<" camera "<<run.screen.camera<<" mug "<<mugs.active()<<" ticks "<<mugs.left()<<"\n";
+            CHECK(steps<500);
+        };
+        go(110,102,true);go(180,118,true);go(270,102,true);
+        go(313,65);go(70,110,true);go(160,110,true);
+        for(int id=373;id<=377;++id)CHECK(mugs.state(id)==grog::State::Empty);
+        if(!run.service.open)go(285,91,true);
+        go(285,91);CHECK(run.location==Kitchen);
+        run.click({171,155});go(17,124);
+        CHECK(mugs.active()==373&&mugs.warned);
+        run.skip();
+        auto filled=loadGame(saveGame(run));
+        CHECK(filled&&filled->prison.mugs.left()==mugs.left());
+        go(37,100);go(4,64);go(51,85);
+        CHECK(run.location==Dock);
+        auto pour=[&](int row){
+            run.click({170,155+9*row});run.click({170,164+9*row});
+            CHECK(mugs.active()==374+row);
+        };
+        pour(0);
+        go(300,135);go(300,135);go(310,100);
+        CHECK(run.location==Street);
+        go(5,130);go(10,125);
+        pour(1);
+        go(160-run.screen.camera,72);
+        CHECK(run.location==HighStreet);
+        for(int i=0;i<5&&run.screen.camera>455;++i)go(18,115);
+        pour(2);
+        go(462-run.screen.camera,66);
+        CHECK(run.location==Jail);
+        auto branch=loadGame(saveGame(run));
+        CHECK(branch);
+        branch->click({85,192});branch->click({85,192});branch->click({170,182});branch->click({178,94});
+        for(int i=0;i<1500;++i)branch->step();
+        CHECK(branch->prison.mugs.ratFree&&!branch->prison.mugs.otisFree);
+        CHECK(loadGame(saveGame(*branch)));
+        run.click({170,182});go(77,95);
+        CHECK(mugs.otisFree&&!mugs.ratFree&&saveGame(run).empty());
+        for(int i=0;i<5000&&run.prison.active();++i){run.step();if(i%10==0)run.draw();}
+        CHECK(!run.prison.active()&&loadGame(saveGame(run)));
+        go(265,95);CHECK(run.location==Ship&&run.showHideout);
+        run.skip();CHECK(run.location==HighStreet&&run.hideoutSeen);
+        run.step();CHECK(loadGame(saveGame(run)));
+    }
+    {
+        auto prepared=loadGame(saveGame(game));CHECK(prepared);
+        auto& run=*prepared;
+        auto& h=run.house;
+        auto& v=run.voodoo;
+        auto ticks=[&](int count){
+            for(int i=0;i<count;++i){run.step();if(i%10==0)run.draw();}
+            run.draw();
+        };
+        auto go=[&](int x,int y,bool secondary=false){
+            run.click({x,y},secondary);ticks(190);
+            std::cerr<<"hook "<<int(run.location)<<" at "<<run.hero.pos.x<<","<<run.hero.pos.y<<" camera "<<run.screen.camera<<" phase "<<int(h.phase)<<"\n";
+        };
+        auto verify=[&](){
+            auto data=saveGame(run);
+            auto copy=loadGame(data);
+            CHECK(copy&&data==saveGame(*copy));copy->draw();
+        };
+        run.location=Street;run.hero.pos={165,131};run.screen.camera=0;
+        run.town.shopOpen=false;
+        go(231,76,true);CHECK(run.town.shopOpen);
+        go(231-run.screen.camera,76);CHECK(run.location==Fortune);
+        run.key('p');go(244,111);CHECK(v.chicken);
+        run.skip();verify();
+        go(290,116);CHECK(v.inside&&v.active());
+        if(v.speaking())run.skip();CHECK(v.menu.size()==4);
+        run.key('2');run.skip();CHECK(v.askedPrice);
+        run.key('2');run.skip();CHECK(v.menu.front()=="yes");
+        run.key('1');CHECK(v.vision==2);run.skip();
+        go(18,115);CHECK(!v.inside);
+        go(101,76,true);go(101,76);CHECK(run.location==Street);
+        run.location=Shore;run.hero.pos={22,134};run.screen.camera=0;
+        run.click({17,192});go(234,28);
+        CHECK(run.pole.far&&run.pole.phase==shore::Pole::Phase::Perched);verify();
+        CHECK(run.effects.playing(sounds::effect0012));
+        go(155,62);CHECK(run.pole.phase==shore::Pole::Phase::Ground);verify();
+        go(238,46,true);CHECK(run.pole.doorOpen);
+        go(238,46);CHECK(run.location==House&&h.menu.front()=="news");
+        run.skip();run.key('1');run.skip();
+        CHECK(h.menu.size()==4);
+        run.key('3');
+        auto finish=[&](){
+            for(int i=0;i<2000&&run.location==House&&h.busy();++i){
+                if(h.speaking())run.skip();
+                ticks(1);
+            }
+            CHECK(run.location!=House||!h.busy());
+        };
+        finish();CHECK(h.phase==hook::House::Phase::Door);verify();
+        go(50,130);finish();
+        CHECK(run.location==Shore&&h.fled&&!h.recruited);verify();
+        go(238,46);finish();CHECK(h.phase==hook::House::Phase::Door);
+        go(215,80,true);finish();CHECK(h.phase==hook::House::Phase::Bird&&h.seen);verify();
+        go(215,80,true);finish();CHECK(run.location==Shore&&h.recruited);verify();
+        run.click({17,192});go(173,51);
+        CHECK(!run.pole.far&&run.pole.returned);run.skip();verify();
+        go(264,122);go(8,138);
+        CHECK(run.location==Ship&&run.showHideout);
+        run.skip();ticks(2);CHECK(run.location==Island&&run.hideoutSeen);verify();
+    }
+    // Las dos rutas de reclutamiento parten del mismo guardado con nota.
+    for(bool direct:{false,true}){
+        auto team=loadGame(saveGame(game));
+        CHECK(team&&team->plunge.hasLetter&&!team->carla.recruited);
+        auto& run=*team;
+        run.location=Master;run.hero.pos={370,75};run.screen.camera=144;
+        auto move=[&](Point point,int count){
+            run.click(point);
+            for(int i=0;i<count;++i)run.step();
+            run.draw();
+        };
+        if(direct){
+            run.click({87,192});run.key('g');run.click({167,165});
+            CHECK(run.food.selected==940);
+        }
+        move({240,66},10);
+        if(!direct){
+            run.skip();
+            CHECK(run.carla.options().size()==4);
+            run.key('1');run.skip();run.key('1');run.skip();
+            CHECK(run.carla.options()==std::vector<std::string>({"abducted","go"}));
+            run.key('1');
+        }
+        CHECK(run.carla.recruited&&saveGame(run).empty());
+        CHECK(run.carla.pages.current().text==duel::carla::lines.at(direct?"show":"abducted").front());
+        if(direct){run.skip();run.skip();}
+        else for(int t=0;t<2200;++t)run.step();
+        CHECK(!run.carla.active()&&run.carla.inside);
+        auto recruited=loadGame(saveGame(run));
+        CHECK(recruited&&recruited->carla.recruited&&!recruited->hideoutSeen);
+        move({15,118},250);
+        if(run.screen.camera)move({20,118},250);
+        move({9,119},250);
+        CHECK(run.location==Ship&&run.showHideout&&run.hideoutSeen&&saveGame(run).empty());
+        if(direct)run.skip();
+        else{
+            int last=-1;
+            for(int t=0;t<8500&&run.location==Ship;++t){
+                run.step();
+                if(run.hideout.turn!=last){last=run.hideout.turn;run.draw();}
+            }
+            CHECK(last==int(ship::hideout.size()));
+        }
+        CHECK(run.location==Island&&!run.showHideout);
+        auto after=loadGame(saveGame(run));
+        CHECK(after&&after->carla.recruited&&after->hideoutSeen);
+        run.location=Master;run.hero.pos={370,75};run.screen.camera=144;
+        move({240,66},40);
+        CHECK(!run.carla.active());
+        move({15,118},250);
+        if(run.screen.camera)move({20,118},250);
+        move({9,119},250);
+        CHECK(run.location==Island&&!run.showHideout);
+    }
+    Coast lost;
+    lost.skip();
+    auto go=[&](Point point,int expected){
+        lost.click(point);
+        for(int i=0;i<400;++i)lost.step();
+        CHECK(int(lost.location)==expected);
+    };
+    go({300,72},85);go({70,87},218);go({240,55},215);
+    go({7,62},215);
+    CHECK(!lost.forest.explored&&!lost.vendor.owns);
+    go({307,50},218);go({307,50},85);
+    for(auto& [key,clearing]:woods::clearings){
+        const auto& room=*clearing.room;
+        for(auto& a:room.objects)for(auto& b:room.objects){
+            if(a.id<666||b.id<666)continue;
+            Point from=nearest(room.map,a.approach).point,to=nearest(room.map,b.approach).point;
+            CHECK(from==to||!route(room.map,from,to).empty());
+        }
+    }
+    gym::Training tuition;
+    Purse savings;
+    savings.balance=30;
+    tuition.knocked=tuition.challenged=tuition.persuaded=true;
+    tuition.begin();tuition.skip();
+    CHECK(tuition.options(30,false,false).front()==G::free);
+    savings.balance=31;
+    tuition.select(0,savings,false,false);tuition.skip();
+    CHECK(savings.balance==1&&tuition.options(1,false,false).front()==G::forgot);
+    tuition.select(0,savings,false,false);tuition.skip();
+    CHECK(!tuition.active());
+    tuition.begin();tuition.skip();
+    CHECK(tuition.options(1,true,false).front()==G::inspect);
+    store::Shop broke;
+    Purse wallet;
+    wallet.balance=74;
+    broke.spade.held=true;
+    broke.begin();broke.skip();broke.select(0,wallet);broke.skip();broke.select(0,wallet);broke.skip();
+    CHECK(broke.options(wallet).size()==2&&!broke.spade.paid);
+    broke.select(0,wallet);
+    CHECK(!broke.spade.held&&wallet.balance==74);
+    wallet.balance=100;broke.blade.held=true;broke.skip();
+    broke.select(0,wallet);broke.skip();broke.select(0,wallet);broke.skip();
+    CHECK(broke.blade.paid&&wallet.balance==0&&!broke.owes());
+    merchant::Seller poor;
+    Purse empty;
+    poor.begin();poor.skip();poor.select(3,empty);poor.skip();
+    CHECK(poor.options(empty).size()==2);
+    poor.select(1,empty);poor.skip();
+    CHECK(!poor.owns&&!empty.balance);
+}

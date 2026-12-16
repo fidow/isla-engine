@@ -1,0 +1,154 @@
+{
+  "estado": 567,
+  "caja_bloqueada": 2,
+  "capas": [
+    {
+      "objeto": 567,
+      "imagen": "assets/objects/0040-0567.png",
+      "origen": [
+        0,
+        24
+      ]
+    },
+    {
+      "objeto": 568,
+      "imagen": "assets/objects/0040-0568.png",
+      "origen": [
+        24,
+        56
+      ]
+    },
+    {
+      "objeto": 569,
+      "imagen": "assets/objects/0040-0569.png",
+      "origen": [
+        40,
+        96
+      ]
+    },
+    {
+      "objeto": 570,
+      "imagen": "assets/objects/0040-0570.png",
+      "origen": [
+        80,
+        80
+      ]
+    },
+    {
+      "objeto": 571,
+      "imagen": "assets/objects/0040-0571.png",
+      "origen": [
+        136,
+        72
+      ]
+    },
+    {
+      "objeto": 572,
+      "imagen": "assets/objects/0040-0572.png",
+      "origen": [
+        184,
+        0
+      ]
+    },
+    {
+      "objeto": 573,
+      "imagen": "assets/objects/0040-0573.png",
+      "origen": [
+        200,
+        48
+      ]
+    },
+    {
+      "objeto": 574,
+      "imagen": "assets/objects/0040-0574.png",
+      "origen": [
+        288,
+        48
+      ]
+    }
+  ],
+  "ciclos": [
+    {
+      "guion": 200,
+      "esperas_por_fotograma": 1,
+      "fotogramas": [
+        {
+          "objeto": 579,
+          "imagen": "assets/objects/0040-0579.png",
+          "origen": [
+            120,
+            56
+          ]
+        },
+        {
+          "objeto": 580,
+          "imagen": "assets/objects/0040-0580.png",
+          "origen": [
+            120,
+            56
+          ]
+        },
+        {
+          "objeto": 581,
+          "imagen": "assets/objects/0040-0581.png",
+          "origen": [
+            120,
+            56
+          ]
+        }
+      ]
+    },
+    {
+      "guion": 201,
+      "esperas_por_fotograma": 1,
+      "fotogramas": [
+        {
+          "objeto": 576,
+          "imagen": "assets/objects/0040-0576.png",
+          "origen": [
+            120,
+            24
+          ]
+        },
+        {
+          "objeto": 577,
+          "imagen": "assets/objects/0040-0577.png",
+          "origen": [
+            120,
+            24
+          ]
+        },
+        {
+          "objeto": 578,
+          "imagen": "assets/objects/0040-0578.png",
+          "origen": [
+            120,
+            24
+          ]
+        }
+      ]
+    }
+  ],
+  "ocultos": [
+    583,
+    572
+  ],
+  "visibles": [
+    {
+      "objeto": 584,
+      "imagen": "assets/objects/0040-0584.png",
+      "origen": [
+        144,
+        120
+      ]
+    }
+  ],
+  "al_recoger": {
+    "objeto": 582,
+    "imagen": "assets/objects/0040-0582.png",
+    "origen": [
+      168,
+      128
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "sleeping": [
+    "Están durmiendo pacíficamente."
+  ],
+  "blocked": [
+    "Creo que no puedo pasar por allí."
+  ],
+  "keepAway": [
+    "¡No pienso acercarme a ellos!"
+  ],
+  "quiet": [
+    "No los quiero despertar."
+  ],
+  "letSleep": [
+    "\"Dejar que duerman los perros.\""
+  ],
+  "asleep": [
+    "caniches piraña dormidos"
+  ],
+  "notice": [
+    "AVISO IMPORTANTE"
+  ],
+  "dogs": [
+    "Estos perros no están"
+  ],
+  "alive": [
+    "muertos, sólo están"
+  ],
+  "sleepingWord": [
+    "DURMIENDO"
+  ],
+  "period": [
+    "."
+  ],
+  "animals": [
+    "Ningún animal dañado"
+  ],
+  "production": [
+    "durante la producción"
+  ],
+  "game": [
+    "de este juego."
+  ],
+  "fish": [
+    "Los caniches piraña no comen pescado."
+  ],
+  "petal": [
+    "No creo que estos perros sean vegetarianos."
+  ],
+  "other": [
+    "Dudo que los perros quieran esto."
+  ],
+  "bark": [
+    "Woof."
+  ],
+  "answer": [
+    "¡Vaya!"
+  ],
+  "meat": [
+    "Es una especie de carne o algo parecido^"
+  ],
+  "seasoned": [
+    "carne condimentada"
+  ],
+  "awake": [
+    "caniches piraña asesinos"
+  ],
+  "seasonedFish": [
+    "pescado condimentado"
+  ],
+  "vase": [
+    "¡Un Ming de incalculable valor!"
+  ],
+  "books": [
+    "No tengo tiempo ahora para la lectura."
+  ],
+  "dogPainting": [
+    "No reconozco al hombre, pero ese parece el perro del bar."
+  ],
+  "hatPainting": [
+    "No reconozco al hombre pero tiene puesto un buen sombrero."
+  ]
+}

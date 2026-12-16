@@ -1,0 +1,105 @@
+# Editor de diálogos y salas
+
+Ejecuta `python editor/servidor.py --abrir` desde la raíz con Python 3.12. En Windows puedes abrir **Editar diálogos.bat**. Si ya está en marcha, visita [el editor local](http://127.0.0.1:8139/). El servidor sólo escucha en la dirección local. Ciérralo con Ctrl+C en su consola.
+
+1. Selecciona un guion y busca una clave o parte de una frase. La búsqueda ignora mayúsculas y acentos.
+2. Selecciona la intervención y modifica sus páginas. Al situar el cursor en cada campo verás el texto sobre el fondo. El editor usa el atlas y las métricas de la fuente del juego. La previsualización aproxima la posición y no incluye la composición de actores. El fondo y la tinta sólo sirven para la vista previa.
+3. Usa **Añadir página** para introducir una pausa. El editor conserva las claves de cada intervención y los actores de la cinemática. En las opciones de diálogo, la primera página es el rótulo que verá el jugador. Respeta las variables como `{apellido}` y `{pago}`.
+4. Guarda con Ctrl+S o **Guardar cambios**. Cada operación modifica una intervención del archivo en game/dialogues o de game/duelos.json o game/creditos.json. Se conserva la versión previa en build/copias-dialogos con el nombre del archivo y su SHA-256. Si otra ventana cambió el guion, copia tu texto antes de recargar. **Restablecer** descarta la edición sin guardar.
+5. [Recompila el juego](../docs/motor.md). El servidor del editor funciona por separado del juego. No se distribuye con el ejecutable.
+
+Los guiones **Tienda** y **Excavación** alimentan el diálogo de compraventa y la secuencia del tesoro. La tienda también incluye textos recuperados de ramas pendientes, como la carta de crédito. Cambiar esas intervenciones no habilita su lógica.
+
+**Duelos** permite cambiar por separado cada insulto y su respuesta, con una página por entrada. **Esgrima** contiene las conversaciones de los encuentros y la maestra. Conserva la variable `{victorias}`. Las frases de los viajeros se usan en el camino. **Carla** reúne las intervenciones de la residencia, la recompensa y la tripulación. Se previsualizan el exterior de la sala 61, el primer plano de la 62 con el cambio de expresión del objeto 723 y el duelo de la 44. Los textos de la visita del tendero y del reclutamiento solo se pueden previsualizar. La conversación inicial, los requisitos, el duelo y la recompensa ya se usan en la aventura.
+
+Los guiones **Puente** y **Gimnasio** previsualizan el peaje, la casa y el interior de la escuela. Conserva `{saldo}` para mostrar el dinero del jugador. Dentro de una página puedes pulsar Intro para separar líneas. Una página nueva añade otra pausa. No dejes líneas vacías.
+
+El guion **Bosque y tesoro** permite elegir entre los veinte fondos del bosque y el claro del tesoro. El editor monta las capas de `game/rooms/bosque.json` y aplica los colores de las flores de la sala 215. La vista del barranco muestra el paso cerrado. No simula el movimiento del cartel ni de los personajes.
+
+En **Mansión**, elige la clave `notice` para previsualizar los ocho fragmentos del aviso sobre el jardín. La posición y la tinta de cada fragmento se definen en `game/rooms/caniches.json`. El aviso y los nombres de inventario ocupan una sola página. Comprueba también las frases del vestíbulo con el fondo de la sala 53.
+
+En **Mansión · Despacho**, las órdenes se forman sumando fragmentos. Por ejemplo, en `useTool` selecciona el tercer campo para ver juntos el verbo, el objeto y el destino. Cada campo de `items` corresponde a un objeto distinto. Puedes cambiar los textos manteniendo la cantidad y el orden de los campos que utiliza la secuencia.
+
+En **Cárcel y robo del ídolo** se muestran los fondos de la cárcel y del vestíbulo. Los campos conservan el orden y la cantidad de fragmentos de cada acción. Las frases de venta de menta se encuentran en **Tienda**, en las claves que empiezan por `mint`.
+
+En **Encuentro con la gobernadora**, el fondo cambia entre el vestíbulo y el primer plano. Las explicaciones se agrupan por prefijo. Por ejemplo, `museum` es la elección, `museumCharge` la acusación, `museumAnswer` la réplica y `museumEcho` la pregunta posterior. La primera página de cada opción es su rótulo. El editor muestra la sonrisa durante la tercera ronda. Los parpadeos se reproducen en el juego.
+
+La edición se limita al texto de las intervenciones existentes y a sus páginas. Para cambiar qué opciones aparecen aún hace falta modificar las condiciones C++. Sigue pendiente crear conversaciones completas desde la interfaz, editar salas y puzles y consultar el estado del juego en ejecución.
+
+En **El muelle y el fondo del mar**, la vista cambia entre las salas 53, 83 y 42. Conserva el marcador `{texto_30}` en la pregunta del sheriff para que el nombre varíe. El texto de la nota de LeChuck está en `address`, `warning` y `signature`. El nombre del objeto está en `letter`.
+
+El libro **El escondrijo de LeChuck** muestra el río y el camarote. En el libro de Carla, `abducted` abre la opción de conversación y `show` inicia la respuesta al entregar la nota.
+
+El libro **El grog y Otis** permite preparar los textos de la taberna, la cocina y la cárcel. Al recompilar se aplican los textos del puzle, la promesa y la fuga.
+
+Los libros **Tienda vudú y cruce** y **Meathook y la prueba de valor** editan la consulta, las visiones y el reclutamiento. La entrada `bothWays` usa el fondo del cable.
+
+La prueba `python tests/editor.py` requiere Playwright con Chromium y trabaja sobre copias temporales. Comprueba los veintisiete guiones, relectura, respaldo, cambios simultáneos y anchura en móvil.
+
+El libro de Stan permite editar sus 203 entradas sobre el fondo del astillero. La sala 59 utiliza el libro al recompilar. Aún faltan variantes de las respuestas. Conserva los marcadores numéricos al cambiar los precios.
+
+El libro de la salida desde Mêlée contiene las respuestas a Otis y Carla, los tres folletos y la narración inicial del viaje. El libro de cubierta y camarote contiene la discusión de la tripulación, los objetos y el diario. Tras guardar, vuelve a compilar el juego para incorporar los cambios.
+
+En **Cubierta y camarote**, busca `recipe`. El editor muestra las líneas sobre el pergamino completo de 320 × 200. Los tres espacios en blanco se conservan automáticamente. Comprueba que cada frase cabe en su línea antes de guardar. La posición del texto sigue el guion de la sala 84.
+
+## Isla Mono
+
+En el libro **Isla Mono**, elige una intervención para ver el fondo correspondiente. Puedes cambiar el fondo para previsualizar un memo en otra sala. La vista usa el escenario base, sin reproducir la acción ni los cambios de estado.
+
+## Zonas de clic y puntos de llegada
+
+El editor incluye 32 salas y 174 zonas. En el poblado, 957 y 959 a 962 son las cinco chozas que Guybrush puede examinar de cerca. La 963 es la elevada. Puedes ajustar su zona, destino y orientación. Al cambiar las coordenadas se conserva la identidad de cada choza en los guardados. En la calle principal se pueden ajustar seis accesos. En la iglesia se pueden desplazar las dos zonas de salida. Sus puntos de destino originales están fuera del fondo para que el personaje salga de la pantalla. El callejón de Mêlée permite editar la salida, el póster y el cartel. En Isla Mono puedes editar las playas, el claro, la grieta, el fuerte, el cauce, la charca, la terraza, la cima, el poblado, la choza, la explanada, los ídolos, el pasillo de las setas, el fondo del laberinto, el acantilado, la cubierta fantasma, las literas, la bodega de los fantasmas, el camarote del capitán, la bodega inferior y la sala del guardia. Por ejemplo, en **Terraza** selecciona el objeto 246 para cambiar el punto de llegada de los peldaños. Las tres playas secundarias comparten la sala 1. La posición de algunos recortes, como el de la nota de la terraza, se genera a partir del origen de la zona de clic. Conserva ese origen cuando solo quieras cambiar la anchura o la altura.
+
+Abre [Salas](http://127.0.0.1:8139/salas) y elige una habitación y un objeto. En **Punto de llegada**, toca el suelo para indicar el destino de Guybrush. En **Zona de clic**, arrastra entre dos esquinas para delimitar el rectángulo interactivo. Los campos permiten ajustar un píxel cada vez. También se puede elegir la orientación inicial al llegar. Algunos guiones cambian la orientación durante la acción.
+
+En **Objetos**, activa **Mostrar caminos** para superponer la geometría base. El motor ajusta el destino al camino accesible más próximo. Los destinos originales fuera de la imagen, como el de la escalera del mirador, se mantienen hasta cambiarlos.
+
+### Modificar caminos en una sala
+
+1. Abre [Salas](http://127.0.0.1:8139/salas), elige la sala y pulsa **Caminos**. Se indica si cada zona es un polígono, un triángulo, un tramo lineal o un punto. Las zonas inactivas aparecen con líneas discontinuas.
+2. Elige una zona y arrastra uno de sus puntos amarillos. También puedes escribir las coordenadas X e Y bajo el fondo. Los vértices que coinciden en el mapa guardado se desplazan juntos. Puedes editar varias zonas antes de guardar.
+3. Pulsa **Probar ruta** y marca dos puntos en el fondo. Los puntos blancos son tus clics. El origen ajustado aparece en turquesa y el destino en amarillo. El editor muestra las zonas atravesadas. Un tercer clic inicia otra prueba.
+4. **Restablecer** recupera toda la geometría de la sala desde el último guardado. **Guardar cambios** o Ctrl+S conserva los cambios en game/rooms y guarda una copia de la versión anterior en build/copias-dialogos. Recompila para jugar.
+
+El editor mantiene la cantidad de vértices distintos de cada zona. Al modificar un polígono debe quedar convexo y conservar superficie. Las conexiones existentes no pueden quedar más separadas según la distancia de paso del motor. Estas restricciones se aplican al guardar y probar. Los vértices originales fuera de la imagen pueden conservar sus coordenadas. Las rutas y los indicadores de bloqueo se conservan. La prueba representa el mapa base, sin los cambios de estado de la historia, las rutas especiales sobre cuadrícula ni las animaciones de los actores. El laberinto usa geometría adicional durante la partida.
+
+
+Pulsa **Guardar cambios** o Ctrl+S y recompila. Si otra ventana cambió la sala se rechaza la edición. La copia anterior se conserva en `build/copias-dialogos/sala-NNNN-HASH.json`. La prueba `python tests/editor_salas.py` ejecuta la edición en un directorio temporal, comprueba los datos guardados y verifica que el generador los transforma en una definición C++.
+
+### Laberinto
+
+En **Laberinto · fondo** pulsa **Capas**. Elige una pareja de piezas, por ejemplo **Oeste 1 · Este 11**. Selecciona **Oeste 1 · Puerta 509** y arrástrala dentro del marco amarillo o introduce X e Y. El destino se desplaza junto con la puerta. Al guardar se actualiza una posición de `game/rooms/laberinto.json` y se conserva una copia anterior. El cambio se verá en todas las parejas que usan esa pieza después de recompilar.
+
+En **Caminos** puedes probar la ruta de cada combinación. El mapa base conserva las 61 zonas. La vista de cada pareja activa solo las que corresponden a sus piezas y a los pasos fijos. Al guardar un vértice se comprueban las conexiones de las 30 parejas. Las zonas activas y las rutas calculadas para la vista previa son temporales. En **Objetos** se editan los tres puntos fijos 538, 905 y 906.
+
+## Regreso, desenlace y créditos
+
+El selector incluye 33 apartados. **Callejón y sheriff** reúne los diálogos de la sala 32 y las llamadas desde la calle principal. **Astillero · objetos y barcos** agrupa los textos de los objetos y las descripciones de los barcos. Las conversaciones de Stan se mantienen en el apartado de Stan. **Regreso a Mêlée y boda** y **Desenlace y epílogo** conservan el número de páginas por intervención para respetar las referencias del juego. La previsualización usa el fondo de la escena sin reproducir sus actores ni el movimiento de cámara.
+
+En **Créditos**, selecciona una de las 16 tarjetas y edita el texto de cada línea. Se muestran juntas sobre fondo negro con el color y la altura del juego. No introduzcas saltos de línea en los campos. Arrastra las líneas en la vista previa o elige una línea y ajusta **Altura Y** entre 0 y 199. El valor indica el inicio del texto en píxeles desde arriba. Cerca del borde inferior puede quedar recortado. Elige un color entre las 256 entradas de la paleta. Ajusta la duración de la tarjeta en fotogramas (30 por segundo). El juego añade 15 fotogramas de pausa antes de la siguiente. La última tarjeta reaparece después de la pausa y parpadea hasta salir. Restablecer recupera los últimos valores guardados. Los cambios se escriben en game/creditos.json. Guarda y recompila para ver los cambios en el juego.
+
+En el editor de salas, la playa incluye el área de los plátanos caídos (278). Su zona de interacción puede solaparse con el primer plátano (273). El estado de la fruta determina cuál se activa. Cambiar la zona no mueve la imagen.
+
+## Ramas del favor (0.54.0)
+
+Abre [Ramas](http://127.0.0.1:8139/ramas). Esta pantalla controla la conversación principal del poblado. El saludo, las insistencias tras prometer ayuda y el intercambio del folleto siguen en la lógica de la sala. El panel derecho simula las decisiones y las intervenciones sin alterar la partida. El fondo es una referencia visual y el historial sitúa la frase más reciente arriba.
+
+Para añadir una conversación secundaria sigue este recorrido.
+
+1. Escribe un nombre nuevo, por ejemplo «Puerto», y pulsa **Crear menú**. Escribe una frase de Guybrush y una respuesta. Elige **Petición** en **Continuar en**.
+2. Vuelve al menú **Inicio**. Pulsa **Añadir opción**, escribe una pregunta y una respuesta y elige **Puerto** como destino. Las flechas cambian el orden de las opciones.
+3. En **Condiciones y memoria**, elige **Se cumple** en la fila **Barco perdido**. Marca **Recordar** junto a **Dinero** para que el personaje ya conozca ese tema al regresar a Petición.
+4. En la prueba activa y desactiva **Barco perdido**. Comprueba que la pregunta aparece solo en una variante. Elige la pregunta, pasa por Puerto y comprueba que ya no se ofrece pedir dinero.
+5. Pulsa **Comprobar ramas**. Guarda con Ctrl+S y recompila para jugar. Para descartar el ejemplo sin guardar, pulsa **Restablecer**.
+
+Cada opción tiene un destino, una o más intervenciones y tres máscaras de bits. require exige hechos, exclude oculta la opción si se cumple cualquiera de sus hechos y mark recuerda hechos al elegir. Las referencias que empiezan por @ se resuelven desde playa.json. En @villageFavor:1 el índice cuenta desde cero. Si editas el texto en Ramas, la copia local sustituye la referencia para esa rama. En una intervención de varias páginas se separan las páginas conservando el hablante. Para cambiar el texto en todos sus usos compartidos, usa Diálogos.
+
+El validador admite hasta 24 menús y 16 ramas por menú, con una a cuatro visibles en cada estado alcanzable. Debe ser posible llegar a la promesa en los dos escenarios del barco. Se comprueba cada regreso con memoria y se rechazan opciones inaccesibles, ciclos sin cambio y hechos contradictorios. Los límites de tamaño y las marcas de la partida son específicos de este diálogo. Las pruebas del recorrido original presuponen sus opciones y su orden. Si cambias la historia, actualiza esas expectativas.
+
+El servidor guarda favor.json de forma atómica, conserva la versión anterior en build/copias-dialogos y rechaza escrituras si otra ventana cambió favor.json o playa.json. Ejecuta `python tests/editor_ramas.py` con Playwright y Chromium para probar el ejemplo en una copia temporal.
+
+### Objetos examinables del laberinto
+
+En **Capas** elige **Oeste 1 · Este 12** y selecciona **corazón 529**. La cruz turquesa indica el destino solicitado antes de ajustarlo al camino. Se desplaza al mover la capa. En cuatro posiciones se camina hacia el punto pulsado en lugar de usar un destino fijo. El panel lo indica al seleccionar la capa.
+
+En **Diálogos** busca `mazeReactions` en el guion de la playa. Las primeras 25 páginas corresponden a respuestas consecutivas y la 26 se repite. Puedes editar cada respuesta sin cambiar su número. Las dos setas tienen entradas independientes, `mazeMushroomWest` y `mazeMushroomEast`.

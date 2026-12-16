@@ -1,0 +1,162 @@
+{
+  "askGovernor": [
+    "¿Sabes algo de la Gobernadora?"
+  ],
+  "lostGovernor": [
+    "No.",
+    "Como ya dije, creo que no la volveremos a ver jamás."
+  ],
+  "alreadyAnswered": [
+    "Ya te he dicho--",
+    "No he visto nada.",
+    "Si estás preocupado por ella, sal en su busca."
+  ],
+  "busy": [
+    "Escucha, ahora estoy ocupado.",
+    "Ya hablaremos más tarde."
+  ],
+  "party": [
+    "He oído que iban a dar un guateque por aquí."
+  ],
+  "nightlife": [
+    "Busco mucha marcha. ¿Hay marcha por aquí?"
+  ],
+  "riddle": [
+    "¿Qué es verde, peludo y tiene mil patas?"
+  ],
+  "novel": [
+    "¿Alguna vez te preguntaste si sólo somos figuras de novela?"
+  ],
+  "joke": [
+    "¡Vigía!  Ja Ja.  ...roca, ¿Lo coges?"
+  ],
+  "help": [
+    "¡Socorro!"
+  ],
+  "familiar": [
+    "Ah, tú de nuevo, {apellido}."
+  ],
+  "frightened": [
+    "Casi me matas del susto.",
+    "Creí que eras un--"
+  ],
+  "askName": [
+    "--olvídalo.",
+    "¿Cómo me habías dicho que te llamabas?"
+  ],
+  "introduce": [
+    "Me llamo Guybrush Threepwood."
+  ],
+  "correctName": [
+    "Verás, me llamo Guybrush Threepwood."
+  ],
+  "complain": [
+    "¿Qué demonios pasa con \"Guybrush Threepwood\"?"
+  ],
+  "alias": [
+    "Llámame El Tuerto."
+  ],
+  "here": [
+    "Estoy aquí."
+  ],
+  "profession": [
+    "¿Quién eres?"
+  ],
+  "askVisitors": [
+    "¿Por qué la Gobernadora se preocupa de las visitas?"
+  ],
+  "leave": [
+    "Me iré en busca de mi fortuna."
+  ],
+  "ambition": [
+    "He venido a Mêlée Island™ porque quiero ser pirata."
+  ],
+  "goodPlace": [
+    "Bueno, has tenido buen ojo con el sitio.",
+    "Pero quizá no sea buen momento."
+  ],
+  "stupidName": [
+    "Y no hablemos de tu buen nombre.",
+    "Tienes el nombre más estúpido que haya oído jamás."
+  ],
+  "worseName": [
+    "Es el único nombre que he oído que sea más ridículo que \"Tuerto\"."
+  ],
+  "agreeAlias": [
+    "Vale, Tuerto."
+  ],
+  "wrongName": [
+    "Acabas de decir que te llamas Guirigay Trequewood, o algo por el estilo."
+  ],
+  "shoutName": [
+    "GUYBRUSH THREEPwood."
+  ],
+  "whatever": [
+    "Si, lo que tú digas."
+  ],
+  "hereReply": [
+    "¿Eh?",
+    "Ah."
+  ],
+  "occupation": [
+    "Soy el vigía de Mêlée Island™."
+  ],
+  "duties": [
+    "Vigilo el oceano por si se acercan tormentas y barcos, e informo directamente a la Gobernadora."
+  ],
+  "visitors": [
+    "No le gustan las visitas inesperadas^",
+    "^especialmente ahora."
+  ],
+  "askIdentity": [
+    "A próposito, ¿tú quién eres?"
+  ],
+  "spellName": [
+    "Es THREEPWOOD."
+  ],
+  "complainAgain": [
+    "¿Qué demonios le pasa a \"Guybrush Threepwood\"?"
+  ],
+  "visitorsQuestion": [
+    "¿Por qué la Gobernadora se preocupa de las visitas?"
+  ],
+  "blind": [
+    "¿Cómo llegaste a ser vigía, si es obvio que estás más ciego que un topo?"
+  ],
+  "hereAgain": [
+    "Estoy aquí."
+  ],
+  "farewell": [
+    "Me voy en busca de mi fortuna."
+  ],
+  "expected": [
+    "De hecho, estamos preocupados por los visitantes ESPERADOS.",
+    "Un capitán pirata en particular^",
+    "Uno muy peligroso a pesar de estar muerto."
+  ],
+  "sheriff": [
+    "Vigila tu lengua.",
+    "¡He sido desvalijado por el Sheriff Shinetop!"
+  ],
+  "hereReplyAgain": [
+    "¿Eh?",
+    "Ah."
+  ],
+  "oh": [
+    "Ah, sí."
+  ],
+  "saidThat": [
+    "¿No dije eso mismo?"
+  ],
+  "shoes": [
+    "Nada, si quieres vender zapatos.",
+    "Chico, si quieres ser pirata sigue mi consejo:",
+    "Cambia de nombre."
+  ],
+  "suggestions": [
+    "Prueba con algo como \"Barbafatal\" o \"Pete Seis Dedos\"."
+  ],
+  "luck": [
+    "Buena suerte."
+  ]
+}

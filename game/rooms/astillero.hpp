@@ -1,0 +1,216 @@
+#pragma once
+#include "game/rooms/vudu.hpp"
+#include "game/rooms/tienda.hpp"
+#include "game/puzzles/stan.hpp"
+
+namespace lookout::shipyard {
+// Sala 59, EN, LS 201 y SC 56. Los objetos que admite Stan se comprueban en cada oferta.
+struct Yard:BranchDialogue {
+    Yard():BranchDialogue(lines){}
+    Actor stan{seller,{325,118},Left,{}};
+    Bargain trade;
+    bool met=false,card=false,compass=false,unlimited=false;
+    int seen=0,cashShown=0,chickenShown=0,noteShown=0,pitches=0;
+    int boat=0,coins=0;
+    bool chicken=false;
+    enum class Phase { Idle, Greeting, Tour, Inspect, Budget, Negotiate, Extras, Offers,
+                       LastChance, Departure, Sale, Resume };
+    Phase phase=Phase::Idle;
+    bool busy()const{return phase!=Phase::Idle;}
+    bool bought()const{return trade.purchased();}
+    void write(std::ostream& out)const{
+        out<<' '<<met<<' '<<card<<' '<<compass<<' '<<unlimited<<' '<<seen
+           <<' '<<cashShown<<' '<<chickenShown<<' '<<noteShown<<' '<<pitches;
+        trade.write(out);
+    }
+    bool read(std::istream& in){
+        if(!(in>>met>>card>>compass>>unlimited>>seen>>cashShown>>chickenShown>>noteShown>>pitches)
+           ||!trade.read(in)||seen<0||seen>15||pitches<0||pitches>11)return false;
+        if((cashShown|chickenShown|noteShown)&~(seen&7))return false;
+        if(!met&&(seen||card||compass||unlimited||pitches))return false;
+        if((card&&!compass)||(bought()&&!compass)|| (pitches&&!(seen&4)) || (bought()&&!pitches))return false;
+        return true;
+    }
+    static std::u32string amount(std::u32string text,int number){
+        auto digits=std::to_string(number);
+        for(auto tag:{std::u32string(U"{numero_194}"),std::u32string(U"{numero_202}")}){
+            auto at=text.find(tag);
+            if(at!=text.npos)text.replace(at,tag.size(),std::u32string(digits.begin(),digits.end()));
+        }
+        return text;
+    }
+    std::vector<std::u32string> options()const{
+        auto result=BranchDialogue::options();
+        for(auto& text:result)text=amount(text,coins);
+        return result;
+    }
+    void enter(Actor& hero,bool eligible,int balance,bool hasChicken){
+        if(!eligible||bought())return;
+        coins=balance;chicken=hasChicken;
+        stan.pos={325,118};stan.walk(scene.map,{98,122});
+        hero.walk(scene.map,{61,122});
+        phase=Phase::Greeting;
+        say("hey");
+    }
+    void tour(){
+        phase=Phase::Tour;
+        menu={seen&1?"bestAgain":"best",seen&2?"vikingAgain":"affordable",
+              seen&4?"cheapAgain":"cheap",seen&8?"blueAgain":"blue","leave"};
+    }
+    void finance(const store::Shop& shop){
+        phase=Phase::Budget;
+        int flag=1<<boat;
+        if(!unlimited)menu.push_back("noLimit");
+        if(!shop.referred)menu.push_back("credit");
+        if(!(cashShown&flag))menu.push_back(coins?"cash":"noCash");
+        if(chicken&&!(chickenShown&flag))menu.push_back("chicken");
+        if(shop.hasCredit()&&!(noteShown&flag))menu.push_back("creditNote");
+        menu.push_back("reconsider");
+    }
+    void inspect(Actor& hero,int index,bool resume=false){
+        constexpr Point positions[]={{550,105},{370,65},{430,45}};
+        constexpr Point targets[]={approach678,approach674,approach675};
+        boat=index;
+        phase=resume?Phase::Resume:Phase::Inspect;
+        stan.walk(scene.map,targets[index]);
+        hero.walk(scene.map,positions[index]);
+    }
+    void present(const store::Shop& shop){
+        if(seen&(1<<boat))say(boat==0?"rebuild":boat==1?"stuck":"story");
+        else if(boat==0)tell({"this","ballroomShip","ballroom","priceLead"});
+        else if(boat==1)tell({"dominant","northern","fromThere","viking"});
+        else{
+            tell({"seaMonkey","survivor","vanished","chimps"});
+            say("monkeys",true);tell({"silence","favourite","untilBuyer"});
+        }
+        seen|=1<<boat;
+        say("budget");finance(shop);
+    }
+    void pitch(bool advance=true){
+        static constexpr const char* sales[]={"shortTerm","wantIt","shipment","closeSale","noticed",
+            "trust","face","confused","testRide","withYou","realize","fund"};
+        if(advance){pitches=std::min(11,pitches+1);say(sales[pitches==11?0:pitches]);}
+        phase=Phase::Negotiate;
+        menu={"options","makeOffer","asking","forget"};
+    }
+    void extra(){
+        static constexpr const char* equipment[]={"lights","anchor","rudder","covers","tachometer","elevator","hull"};
+        say(equipment[int(trade.current())]);
+        phase=Phase::Extras;menu={"soundsGood","remove","doneOptions"};
+    }
+    void leave(Actor& hero){
+        phase=Phase::Departure;
+        tell({"think","goodbye"});
+        if(card){say("card");say("tooMany",true);say("suitYourself");say("remember",true);}
+        else{
+            tell({"forgot","souvenir"});say("compass",true);say("magnetic");
+            say("portrait",true);tell({"correct","here"});say("okay",true);tell({"selling","agree","returnPrediction"});
+        }
+        hero.walk(scene.map,{94,121});stan.walk(scene.map,{57,122});
+    }
+    void choose(int n,Actor& hero,store::Shop& shop){
+        if(speaking()||n<0||n>=int(menu.size()))return;
+        auto key=menu[n];menu.clear();
+        for(auto& text:lines.at(key))pages.say(Voice::Player,amount(text,coins));
+        if(phase==Phase::Tour){
+            if(n==4){leave(hero);return;}
+            if(n==3){say(seen&8?"notForSale":"understand");seen|=8;say("whatElse");tour();return;}
+            if(seen&(1<<n))say("sure");
+            else if(n==0)say("quality");
+            else if(n==1)tell({"affordableReply","fear","perfect"});
+            else say("knew");
+            inspect(hero,n);return;
+        }
+        if(phase==Phase::Budget){
+            int flag=1<<boat;
+            if(key=="reconsider"){say("understandPrice");say("next");tour();return;}
+            if(key=="creditNote"){
+                if(boat!=2){noteShown|=flag;tell({"loveIt","otherShip"});tour();return;}
+                tell({"goodCredit","divorce","bankruptcy","gambling","honest","business"});
+                pitch();return;
+            }
+            if(key=="credit"){shop.referred=true;tell({"sorry","noLoans","philosophy","storeCredit","thenTalk","otherMeans"});}
+            else if(key=="noLimit"){unlimited=true;say("howMuch");}
+            else if(key=="chicken"){chickenShown|=flag;say("pulley");say("finance");}
+            else{
+                cashShown|=flag;
+                if(!coins)say("noMoney");
+                say(boat==0?"misunderstanding":boat==1?"relieved":"lookHere");tell({"notEnough","finance"});
+            }
+            finance(shop);return;
+        }
+        if(phase==Phase::Negotiate){
+            if(key=="options"){say("extras");extra();}
+            else if(key=="asking"){
+                for(auto& text:lines.at("price"))pages.say(Voice::Other,amount(text,trade.quote()));
+                pitch(false);
+            }else if(key=="makeOffer"){
+                phase=Phase::Offers;tell({"great","howMuchOffer"});
+                int last=trade.lastOffer();
+                menu={last==2000?"repeatTwo":"two",last==3000?"repeatThree":"three",
+                      last==4000?"repeatFour":"four",last==5000?"repeatFive":"five","thinkAgain"};
+            }else if(trade.walkAway()){
+                tell({"wait","bitter","agreement"});phase=Phase::LastChance;menu={"maybe","leaving"};
+            }else{say("fine");leave(hero);}
+            return;
+        }
+        if(phase==Phase::LastChance){
+            if(n){leave(hero);return;}
+            say("agreed");pitch();return;
+        }
+        if(phase==Phase::Extras){
+            if(n==2){say("whereWereWe");pitch(false);return;}
+            static constexpr const char* objections[]={"blame","safety","floats","cargo","wife","excessive","warning"};
+            if(n==1)say(objections[int(trade.current())]);
+            else say(trade.has(trade.current())?"included":"changedMind");
+            trade.chooseExtra(n==0);say("more");extra();return;
+        }
+        if(phase!=Phase::Offers)return;
+        if(n==4){say("sureOffer");pitch();return;}
+        using enum Bargain::Reply;
+        auto result=trade.offer(2000+1000*n);
+        if(result!=Sold){
+            say(result==First?"restart":result==Repeated?"insufficient":result==Raised?"better":"working");
+            pitch();return;
+        }
+        static constexpr const char* reactions[]={"rejectTwo","rejectThree","rejectFour","rejectFive"};
+        say(reactions[n]);tell({"sold","presents","takeIt","gladGone","handNote","thanksNote"});
+        if(!compass){
+            say("rememberMe");say("saleCompass",true);say("saleMagnetic");say("salePortrait",true);say("saleCorrect");
+        }
+        tell({"inform","meet","goodDeal","pleasure","sucker","seeYou"});
+        phase=Phase::Sale;
+    }
+    bool step(Actor& hero,Screen& screen,store::Shop& shop){
+        stan.step();hero.step();pages.step();
+        int goal=std::clamp(hero.pos.x-160,0,320);
+        screen.camera+=std::clamp(goal-screen.camera,-8,8);
+        if(!hero.path.empty()||!stan.path.empty()||speaking()||screen.camera!=goal)return false;
+        hero.facing=Right;stan.facing=Left;
+        if(phase==Phase::Greeting){
+            if(pitches){say("returned");inspect(hero,2,true);}
+            else{
+                if(met)say("glad");
+                else tell({"introduce","type","big","small","fast","slow","anything","getIt","offer","satisfied","happy"});
+                tell({"look","range","tour"});tour();
+            }
+            met=true;
+        }else if(phase==Phase::Inspect)present(shop);
+        else if(phase==Phase::Resume){say("business");pitch();}
+        else if(phase==Phase::Departure){card=compass=true;phase=Phase::Idle;return true;}
+        else if(phase==Phase::Sale){shop.redeemed=compass=true;phase=Phase::Idle;}
+        return false;
+    }
+    int tick=0;
+    void draw(Screen& screen)const{
+        auto tile=[&](int id){Town::tile(screen,scene,tiles,id);};
+        if(!busy())tile(712);
+        else tile(682);
+        for(int start=693;start<=708;start+=3)tile(start+((tick/4+start/3)%3));
+        if(!busy())return;
+        auto index=nearest(scene.map,stan.pos).area;
+        auto& area=scene.map.areas[index];
+        stan.render(screen,0,scene.actorScale(area,stan.pos.y),area.depth,speaking()&&pages.current().voice==Voice::Other);
+    }
+};
+}

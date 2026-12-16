@@ -1,0 +1,276 @@
+#pragma once
+#include "game/cinematics/mono.hpp"
+#include "game/puzzles/charca.hpp"
+#include "game/cinematics/cumbre.hpp"
+#include "game/puzzles/explanada.hpp"
+#include "game/puzzles/laberinto.hpp"
+#include "game/dialogues/navegante.hpp"
+#include "game/cinematics/fantasmas.hpp"
+#include "game/puzzles/iman.hpp"
+#include "game/cinematics/boda.hpp"
+
+namespace lookout::departure {
+struct Atlas {
+    using L=Location;
+    L dock=L::Beach,monkeyRoom=L::Jungle;
+    // Cada sector contiene solo las cajas habilitadas al entrar en la sala.
+    enum Sector { Foot, Upper, Sea, Northwest, Northeast, Southeast };
+    int sector=Foot;
+    int notes=0;
+    RiverState water;
+    SeaBirds sky;
+    SummitScene peak;
+    VillageVisit tribe;
+    PlazaGate gate;
+    Catacombs caves;
+    NavigatorTalk navigatorTalk;
+    GhostVisit ghosts;
+    FeatherPuzzle cargo;
+    RootReturn home;
+    Wedding wedding;
+    MagnetPuzzle magnet;
+    bool reading=false;
+    static bool handles(L l){
+        return l==L::Summit||l==L::Terrace||l==L::Fort||l==L::River||l==L::Pond||remoteBeach(l)||(mapRegion(l)&&l!=L::Jungle);
+    }
+    static bool staircase(int id){return id==185||id==246;}
+    std::u32string rockName()const{
+        if(!(notes&16))return {};
+        return water.identified?U"piedra de mechero":U"roca sujeta notas";
+    }
+    static int paper(L l){return l==L::WestBeach?1:l==L::NorthBeach?2:l==L::Pond?4:l==L::River?16:l==L::Hut?64:8;}
+    int papers()const{return int(bool(notes&1))+int(bool(notes&2))+int(bool(notes&4))+int(bool(notes&16))+int(bool(notes&64));}
+    std::u32string title()const{
+        static constexpr const char32_t* names[]={U"",U"memo",U"memos",U"pocos memos",U"varios memos",U"un taco de memos",U"una pila de memos",U"mogollón de memos"};
+        return names[papers()+int(bool(notes&8))+int(bool(notes&32))];
+    }
+    static void memo(Dialogue& text,int index){
+        static const char* keys[]={"memo2","memo3","memo5","memo6","memo4","memo7"};
+        CrackPuzzle::say(text,keys[index]);
+    }
+    void reread(Dialogue& text)const{
+        if(notes&32)CrackPuzzle::say(text,"memo0");
+        if(papers()==5){for(int i:{0,1,4,2,3})memo(text,i);}
+        else for(int i=0;i<papers();++i)memo(text,i);
+        if(notes&8)memo(text,5);
+    }
+    void collect(L l,Dialogue& text){
+        if(l==L::EastBeach){
+            if(notes&8){CrackPuzzle::say(text,"bottleOld");return;}
+            CrackPuzzle::say(text,"bottleOpen");
+        }
+        if(!notes)CrackPuzzle::say(text,"memoFirst");
+        memo(text,l==L::EastBeach?5:papers());
+        if(l==L::EastBeach)CrackPuzzle::say(text,"bottleEnd");
+        notes|=paper(l);
+    }
+    struct Edge { int id,from; L to; int next,dx,dy; };
+    static constexpr Edge edges[]={
+        {24,Foot,L::West,Foot,246,128},{25,Foot,L::Center,Foot,-26,176},
+        {29,Sea,L::West,Sea,246,128},{30,Sea,L::East,Sea,-226,176},{31,Sea,L::East,Sea,0,0},
+        {34,Foot,L::Jungle,Foot,-246,-128},{35,Foot,L::Jungle,Foot,-246,-128},
+        {36,Foot,L::Center,Foot,-272,54},{37,Upper,L::Center,Upper,-272,54},
+        {38,Sea,L::Center,Northwest,-272,54},{40,Sea,L::Jungle,Sea,-246,-128},
+        {47,Foot,L::Jungle,Foot,26,-176},{48,Foot,L::East,Foot,-200,0},
+        {49,Upper,L::West,Upper,272,-54},{50,Foot,L::West,Foot,272,-54},
+        {51,Upper,L::North,Foot,39,192},{53,Northwest,L::North,Sea,39,192},
+        {54,Northeast,L::North,Sea,39,192},{55,Northwest,L::West,Sea,272,-54},
+        {56,Northeast,L::East,Sea,-200,0},{57,Southeast,L::East,Sea,-200,0},
+        {58,Southeast,L::Jungle,Sea,26,-176},{63,Foot,L::Center,Foot,200,0},
+        {65,Sea,L::North,Sea,239,192},{66,Sea,L::Jungle,Sea,226,-176},
+        {68,Foot,L::Center,Foot,200,0},{70,Foot,L::Center,Upper,-39,-192},
+        {75,Sea,L::Center,Northwest,-39,-192},{76,Sea,L::East,Sea,-239,-192}
+    };
+    const Edge* edge(int id)const{
+        for(auto& e:edges)if(e.id==id&&e.from==sector)return &e;
+        return nullptr;
+    }
+    static bool valid(L l,int b,bool rowing){
+        if(!rowing)return b==Foot||(b==Upper&&(l==L::West||l==L::Center));
+        return mapRegion(l)&&(l==L::Center?b>=Northwest&&b<=Southeast:b==Sea);
+    }
+    const WalkMap& terrain(L l)const{if(l==L::Maze)return caves.map;return mask(l,sector,l==L::Plaza?gate.latched:l==L::Summit?peak.broken:water.flowing);}
+    static const WalkMap& mask(L l,int b,bool flowing=false){
+        static std::map<int,WalkMap> cache;
+        auto& m=cache[int(l)*10+b+(flowing?2000:0)];
+        if(!m.areas.empty())return m;
+        m=findRoom(int(l))->map;
+        for(int i=0;i<int(m.areas.size());++i){
+            bool open=true;
+            switch(l){
+                case L::Plaza:open=flowing||i<9||i>12;break;
+                case L::Summit:open=!flowing||i<6;break;
+                case L::River:open=!flowing||i>3;break;
+                case L::Pond:open=!flowing||i!=2;break;
+                case L::Jungle:open=(i<9)==(b==Foot);break;
+                case L::West:open=b==(i<19?Foot:i<25?Upper:Sea);break;
+                case L::Center:open=b==(i<12?Upper:i<19?Foot:Northwest+i-19);break;
+                case L::East:open=(i<7)==(b==Foot);break;
+                case L::North:open=(i<11)==(b==Foot);break;
+                case L::WestBeach:open=i!=2;break;
+                case L::EastBeach:open=i!=4;break;
+                case L::NorthBeach:open=i!=1;break;
+                default:continue;
+            }
+            if(open)m.areas[i].flags&=~128;else m.areas[i].flags|=128;
+        }
+        return m;
+    }
+    bool walk(Actor& a,L l,Point p)const{
+        auto& m=terrain(l);
+        if(!mapRegion(l)){a.walk(m,p);return true;}
+        static std::map<int,MapGrid> grids;
+        auto& grid=grids.try_emplace(int(l)*10+sector,m,320,200).first->second;
+        auto goal=nearest(m,p).point;
+        a.path=grid.path(a.pos,goal);a.tick=0;
+        if(a.path.empty()&&goal!=a.pos)a.walk(m,goal);
+        return a.pos==goal||(!a.path.empty()&&a.path.back()==goal);
+    }
+    const Hotspot* hit(L l,Point p,const CrackPuzzle& gap)const{
+        const Hotspot* exit=nullptr;
+        for(auto& o:findRoom(int(l))->objects){
+            if(!o.contains(p))continue;
+            int id=o.id;
+            if(mapRegion(l)){
+                if(edge(id))exit=&o;
+                if((sector==Foot||sector==Sea)&&(id==41||id==42||id==77))return &o;
+                if(sector==Foot&&(id==64||id==78||id==44||id==52||id==61||id==69))return &o;
+            }else if(l==L::Fort){
+                if(id==847||(id==842&&!(gap.acquired()&2)))return &o;
+            }else if(l==L::River){
+                if(id==185||id==186||id==190||((id==163||id==295)&&!(notes&16)))return &o;
+            }else if(l==L::Terrace){
+                if(id==291&&!(notes&32))return &o;
+                if(id==246||id==247)return &o;
+                if(id==248||id==249)exit=&o;
+            }else if(l==L::Summit){
+                if(id==122||id==123)return &o;
+            }else if(l==L::Pond){
+                if(id==297&&!(notes&4))return &o;
+                if(water.flowing){
+                    if(id==582&&!(gap.acquired()&1))return &o;
+                    if(id==584)return &o;
+                }else if(id==583||id==572)return &o;
+                if(id==575)exit=&o;
+            }else if(remoteBeach(l)){
+                if(id==18&&dock==l)return &o;
+                if(l==L::EastBeach?id==293:id==296&&!(notes&paper(l)))return &o;
+                if(l==L::EastBeach?(id==71||id==72):(id==17||id==46))exit=&o;
+            }
+        }
+        return exit;
+    }
+    void enter(Actor& hero,L& l,L next,int b,Point dest,GroveVisit& visit){
+        sector=b;l=next;
+        hero.pos=nearest(terrain(l),dest).point;hero.path.clear();hero.tick=0;
+        if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){
+            monkeyRoom=l;visit.tiny.pos=hero.pos;visit.tiny.path.clear();
+        }
+    }
+    void finish(Actor& hero,L& l,int id,Verb order,CrackPuzzle& gap,GroveVisit& visit,Dialogue& text){
+        Point p=hero.pos;
+        if(id==293||id==296||id==297){collect(l,text);return;}
+        if(auto e=edge(id)){
+            enter(hero,l,e->to,e->next,id==31?Point{66,196}:Point{p.x+e->dx,p.y+e->dy},visit);
+        }else if(id==44)enter(hero,l,L::Fort,Foot,{225,127},visit);
+        else if(id==847)enter(hero,l,L::West,Foot,{115,58},visit);
+        else if(id==185||id==122)enter(hero,l,L::Terrace,Foot,id==185?terrace::approach247:terrace::approach246,visit);
+        else if(id==247)enter(hero,l,L::River,Foot,river::approach185,visit);
+        else if(id==246)enter(hero,l,L::Summit,Foot,summit::approach122,visit);
+        else if(id==291&&(order==Verb::Look||order==Verb::Take)){
+            if(!notes)CrackPuzzle::say(text,"memoFirst");
+            CrackPuzzle::say(text,"memo0");
+            notes|=32;reading=true;
+        }
+        else if((id==248||id==249)&&order==Verb::Look)CrackPuzzle::say(text,"terraceArt");
+        else if(id==123&&order==Verb::Look)CrackPuzzle::say(text,"summitRock");
+        else if(id==64){
+            enter(hero,l,L::Plaza,Foot,{224,136},visit);
+            gate.arrival=visit.fed==5&&!gate.latched?8:0;
+            gate.ape.pos=nearest(terrain(l),plaza::approach139).point;
+            gate.ape.path.clear();gate.ape.facing=Right;
+        }
+        else if(id==78){
+            enter(hero,l,L::Village,Foot,village::approach308,visit);
+            tribe.west=false;
+            hero.walk(village::scene.map,{506,133});
+            tribe.welcome(hero,home.withHerman);
+        }
+        else if(id==52)enter(hero,l,L::River,Foot,{164,137},visit);
+        else if(id==186||id==190)enter(hero,l,L::Center,Foot,id==186?Point{116,134}:Point{120,135},visit);
+        else if(id==163&&order==Verb::Look)water.examine(text);
+        else if((id==163&&order==Verb::Take)||(id==295&&(order==Verb::Look||order==Verb::Take))){
+            CrackPuzzle::say(text,id==163?"rockTake":water.identified?"rockKnown":"rockUnknown");
+            collect(l,text);
+        }
+        else if(id==61||id==69)enter(hero,l,L::Pond,Foot,{150,143},visit);
+        else if(id==575)enter(hero,l,L::Center,Foot,{227,162},visit);
+        else if(id==842){
+            if(order==Verb::Take)gap.held|=2;
+            if(order==Verb::Look)CrackPuzzle::say(text,"crack842");
+        }else if(id==583)CrackPuzzle::say(text,"crackReach");
+        else if(id==572||id==584)water.body(order,text,order==Verb::Talk?visit.random(6):0);
+        else if(id==582){
+            if(order==Verb::Take)gap.held|=1;
+            if(order==Verb::Look)CrackPuzzle::say(text,"crack582");
+        }
+        else if(id==41||id==42||id==77){
+            L next=id==41?L::WestBeach:id==42?L::EastBeach:L::NorthBeach;
+            int x=id==41?(p.x-82)*4:id==42?(gap.rowing?160:(p.x-103)*5):320-4*(p.y-112);
+            enter(hero,l,next,Foot,{x,gap.rowing?112:74},visit);
+            if(gap.rowing)dock=l;
+            gap.rowing=false;hero.facing=Front;
+        }else if(remoteBeach(l)){
+            if(id==18&&order!=Verb::Use&&order!=Verb::Walk)return;
+            gap.rowing=id==18;
+            bool west=l==L::WestBeach,east=l==L::EastBeach;
+            Point land=west?Point{83+p.x/4,161}:east?Point{id==72?167:97,id==72?116:132}:Point{250,186-p.x/5};
+            Point water=west?Point{136,191}:east?Point{137,137}:Point{291,141};
+            enter(hero,l,west?L::West:east?L::East:L::North,gap.rowing?Sea:Foot,gap.rowing?water:land,visit);
+        }
+    }
+    void draw(Screen& s,const Actor& hero,L l,const Actions& actions,const CrackPuzzle& gap,const GroveVisit& visit,const Dialogue& text,int tick)const{
+        auto& room=*findRoom(int(l));
+        s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
+        water.draw(s,l,tick,gap.acquired()&1,notes&16);
+        sky.draw(s,l);
+        auto obj=hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gap);
+        if(mapRegion(l)){
+            if(!gap.rowing){
+                if(l==L::West&&dock==L::WestBeach)s.tile(west::img45,{128,184},0);
+                if(l==L::East&&dock==L::EastBeach)s.tile(east::img43,{128,120},0);
+                if(l==L::North&&dock==L::NorthBeach)s.tile(north::img79,{264,152},0);
+                if(!gate.latched&&monkeyRoom==l)visit.tiny.render(s,0,255,false);
+            }
+            hero.render(s,0,255,false,false,gap.rowing?&rowboat:&hiker);
+            if(obj)s.label(obj->name.empty()?U"Continuar":obj->name,{130,12},14);
+            return;
+        }
+        if(l==L::Terrace){
+            if(notes&32){
+                auto& [pixels,at]=terrace::layers.at(291);
+                s.tile(pixels,at,0);
+            }
+            Actor{sculpture,{256,110},Front,{},tick,2}.render(s,0,255,false);
+        }
+        if(l==L::Fort&&!(gap.acquired()&2))s.tile(fort::img842,{136,120},0);
+        if(l==L::WestBeach){
+            s.tile(coast::img21,{0,0},0);s.tile(coast::img22,{0,64},0);s.tile(coast::img23,{56,80},0);
+        }
+        if(l==L::EastBeach)s.tile(coast::img20,{176,112},0);
+        if(l==L::NorthBeach)s.tile(coast::img19,{56,0},0);
+        if(l==L::Pond&&(notes&4))s.tile(pond::img297,{72,128},0);
+        if(l==L::EastBeach&&!(notes&8))s.tile(coast::img293,{64,104},0);
+        if((l==L::WestBeach||l==L::NorthBeach)&&!(notes&paper(l)))s.tile(coast::img296,{280,112},0);
+        if(remoteBeach(l)&&dock==l)s.tile(coast::img18,{88,104},0);
+        auto& m=terrain(l);
+        if(l==L::Summit)peak.draw(s,hero,!text.empty());
+        else if(peak.stairTicks)Actor{stairs,hero.pos,Front,{},(3-peak.stairTicks)*5,5}.render(s,0,255,false);
+        else if(reading&&!text.empty())Actor{reader,hero.pos,Front,{},tick,5}.render(s,0,255,false);
+        else hero.render(s,0,room.actorScale(m.areas.at(nearest(m,hero.pos).area),hero.pos.y),false,!text.empty());
+        if(peak.busy())return;
+        if(text.empty())actions.draw(s,obj);
+        else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+    }
+};
+}

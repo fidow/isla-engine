@@ -1,0 +1,186 @@
+'use strict'
+// Estado temporal de la edición geométrica. room.areas solo cambia después de guardar.
+const paths={
+  active:false,
+  serial:0,
+  load(scene){
+    this.serial++
+    this.index=0
+    this.testing=false
+    this.points=[]
+    this.result=null
+    this.shapes=scene.areas.map(a=>structuredClone(a.corners))
+    for(const key of ['areas','pathTools'])$(key).hidden=!this.active
+    for(const key of ['list','objectTools'])$(key).hidden=this.active
+    $('pathsTab').setAttribute('aria-pressed',this.active)
+    $('objectsTab').setAttribute('aria-pressed',!this.active)
+    $('pathsTab').disabled=!scene.areas.length
+    $('map').setAttribute('aria-label',this.active?'Zonas de movimiento y vértices':'Fondo con zona interactiva y punto de llegada')
+    $('count').textContent=(this.active?scene.areas.length+' zonas':scene.objects.length+' objetos')+' · '+scene.width+' × '+scene.height
+  },
+  changed(){return this.shapes.some((v,i)=>JSON.stringify(v)!==JSON.stringify(room.areas[i].corners))},
+  restore(){this.load(room);this.show()},
+  show(){
+    const list=$('areas')
+    list.replaceChildren()
+    room.areas.forEach((a,i)=>{
+      const b=document.createElement('button')
+      const count=new Set(a.corners.map(String)).size
+      b.textContent='Zona '+i+' · '+['','Punto','Tramo','Triángulo','Polígono'][count]+(maze.blocked(i)?' · Inactiva':'')
+      b.value=i
+      b.onclick=()=>{this.index=i;this.test(false)}
+      list.append(b)
+    })
+    $('vertices').onclick=()=>this.test(false)
+    $('preview').onclick=()=>this.test(true)
+    this.test(false)
+  },
+  test(value){
+    this.serial++
+    this.testing=value;this.points=[];this.result=null
+    $('vertices').setAttribute('aria-pressed',!value)
+    $('preview').setAttribute('aria-pressed',value)
+    $('guide').textContent=value?'Marca primero el origen y luego el destino sobre el fondo.':
+      'Elige una zona y arrastra sus puntos amarillos o escribe las coordenadas X e Y.'
+    $('corners').hidden=value
+    $('object').textContent=value?'Probar ruta':'Zona '+this.index+' · Movimiento'
+    for(const b of $('areas').children)b.setAttribute('aria-current',!value&&Number(b.value)===this.index)
+    this.fields()
+    this.draw()
+  },
+  fields(){
+    const holder=$('corners')
+    holder.replaceChildren()
+    this.vertices=[]
+    const seen=new Set()
+    room.areas[this.index].corners.forEach((p,j)=>{
+      if(seen.has(String(p)))return
+      seen.add(String(p))
+      const marker=String.fromCharCode(65+this.vertices.length)
+      this.vertices.push(j)
+      const row=document.createElement('label'),letter=document.createElement('b')
+      letter.textContent=marker;row.append(letter)
+      for(let k=0;k<2;k++){
+        const field=document.createElement('input')
+        field.type='number';field.step=1
+        field.id='vertex'+j+'-'+k
+        field.value=this.shapes[this.index][j][k]
+        field.setAttribute('aria-label','Vértice '+marker+' '+(k?'Y':'X'))
+        field.oninput=()=>{
+          const next=[...this.shapes[this.index][j]]
+          next[k]=field.valueAsNumber
+          this.move(j,next)
+        }
+        row.append(field)
+      }
+      holder.append(row)
+    })
+  },
+  move(j,next){
+    const origin=room.areas[this.index].corners[j]
+    room.areas.forEach((a,i)=>a.corners.forEach((p,k)=>{
+      if(p[0]===origin[0]&&p[1]===origin[1])this.shapes[i][k]=[...next]
+    }))
+    this.draw()
+  },
+  down(p){
+    if(this.testing){
+      if(this.points.length===2){this.points=[];this.result=null}
+      this.serial++;this.points.push(p)
+      this.draw()
+      if(this.points.length===1)$('guide').textContent='Marca el destino.'
+      else this.preview()
+      return
+    }
+    let distance=Infinity
+    for(const j of this.vertices){
+      const q=this.shapes[this.index][j]
+      const d=Math.hypot(p[0]-q[0],p[1]-q[1])
+      if(d<distance){distance=d;start.vertex=j}
+    }
+    if(distance*map.clientWidth/map.width>14)delete start.vertex
+  },
+  drag(p){
+    if(this.testing||start.vertex===undefined)return
+    if(!start.moved&&p[0]===start.x&&p[1]===start.y)return
+    start.moved=true
+    const j=start.vertex
+    this.move(j,p)
+    p.forEach((v,k)=>$('vertex'+j+'-'+k).value=v)
+  },
+  draw(){
+    const valid=this.shapes.every((corners,i)=>corners.every((p,j)=>p.every((v,k)=>
+      Number.isInteger(v)&&(v===room.areas[i].corners[j][k]||(v>=0&&v<(k?room.height:room.width))))))
+    const dirty=this.changed()
+    $('save').disabled=busy||!dirty||!valid
+    $('undo').disabled=!dirty
+    status(!valid?'Revisa las coordenadas de los vértices.':dirty?'Cambios sin guardar':'',!valid)
+    maze.paint()
+    ctx.save()
+    const size=Math.max(1,map.width/map.clientWidth)
+    this.shapes.forEach((corners,i)=>{
+      const active=!this.testing&&i===this.index
+      ctx.strokeStyle=active?'#ffcd62':'#6fffea'
+      ctx.fillStyle=active?'#ffb33665':'#00deba20'
+      if(maze.pair&&maze.blocked(i)&&!active)return
+      ctx.setLineDash(maze.blocked(i)?[3,3]:[])
+      ctx.beginPath()
+      for(const [x,y] of corners)ctx.lineTo(x+.5,y+.5)
+      ctx.closePath();ctx.fill();ctx.stroke()
+    })
+    ctx.setLineDash([])
+    const mark=(p,color)=>{
+      ctx.beginPath();ctx.arc(p[0]+.5,p[1]+.5,3*size,0,2*Math.PI)
+      ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#071d39';ctx.stroke()
+    }
+    if(!this.testing){
+      this.vertices.forEach((j,i)=>{
+        const p=this.shapes[this.index][j]
+        if(!p.every(Number.isFinite))return
+        mark(p,'#ffcd62')
+        const x=Math.min(map.width-10*size,Math.max(1,p[0]+4*size))
+        const y=Math.min(map.height-1,Math.max(10*size,p[1]-4*size))
+        ctx.fillStyle='#132e4a';ctx.fillRect(x,y-9*size,9*size,10*size)
+        ctx.fillStyle='white';ctx.font='bold '+9*size+'px sans-serif'
+        ctx.fillText(String.fromCharCode(65+i),x+size,y)
+      })
+    }else{
+      this.points.forEach(p=>mark(p,'white'))
+      if(this.result){
+        const path=this.result.path
+        ctx.strokeStyle='#ffcd62';ctx.lineWidth=2*size;ctx.beginPath()
+        for(const [x,y] of path)ctx.lineTo(x+.5,y+.5)
+        ctx.stroke();mark(path[0],'#65ffe3');mark(path.at(-1),'#ffcd62')
+      }
+    }
+    ctx.restore()
+  },
+  async request(endpoint){
+    const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({room:id,revision,shapes:this.shapes,points:this.points,pair:maze.pair,layoutRevision:maze.data?.revision})})
+    const data=await res.json()
+    if(!res.ok)throw Error(data.error||'No se pudo procesar el mapa.')
+    return data
+  },
+  async preview(){
+    const ticket=++this.serial
+    if(!this.shapes.flat(2).every(Number.isInteger))return status('Revisa las coordenadas antes de probar la ruta.',true)
+    try{
+      const data=await this.request('/preview-path')
+      if(ticket!==this.serial)return
+      this.result=data;this.draw()
+      $('guide').textContent='Zonas '+data.areas.join(' → ')+' · Destino ajustado ('+data.path.at(-1).join(', ')+'). Pulsa para repetir.'
+    }catch(e){if(ticket===this.serial)status(e.message,true)}
+  },
+  async save(){
+    lock(true)
+    try{
+      const data=await this.request('/save-paths')
+      revision=data.revision
+      this.shapes.forEach((c,i)=>room.areas[i].corners=structuredClone(c))
+      this.draw()
+      status('Guardado. Recompila el juego para aplicar los cambios.')
+    }catch(e){status(e.message,true)}
+    finally{lock(false);$('save').disabled=!this.changed()}
+  }
+}

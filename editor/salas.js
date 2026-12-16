@@ -1,0 +1,164 @@
+'use strict'
+const $=id=>document.getElementById(id)
+const map=$('map'),ctx=map.getContext('2d')
+let id,room,revision,selected,original,photo,start,mode='target',busy=false
+const inputs=['Zona X','Zona Y','Ancho','Alto','Llegada X','Llegada Y'].map((title,i)=>{
+  const label=document.createElement('label'),input=document.createElement('input')
+  label.textContent=title
+  input.id='coord'+i
+  input.type='number'
+  input.oninput=refresh
+  label.append(input)
+  $('fields').append(label)
+  return input
+})
+function coords(){return [...inputs.map(input=>input.valueAsNumber),$('face').selectedIndex]}
+function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&coords().some((v,i)=>v!==original[i])}
+function allowed(){return !busy&&(!changed()||confirm('¿Descartar los cambios sin guardar?'))}
+function status(text,error=false){
+  $('status').className=error?'error':''
+  $('status').textContent=text
+}
+function lock(value){
+  busy=value
+  $('workspace').inert=value
+  $('save').disabled=true
+}
+function refresh(){
+  if(maze.active)return maze.draw()
+  if(paths.active)return paths.draw()
+  const values=coords(),[x,y,w,h,ax,ay]=values
+  const destination=(ax===original[4]&&ay===original[5])||
+    (ax>=0&&ax<room.width&&ay>=0&&ay<room.height)
+  const valid=values.every(Number.isInteger)&&x>=0&&y>=0&&w>0&&h>0&&x+w<=room.width&&y+h<=room.height&&destination
+  $('undo').disabled=!changed()
+  $('save').disabled=busy||!changed()||!valid
+  status(!valid?'Revisa las coordenadas y el tamaño de la zona.':changed()?'Cambios sin guardar':
+    ay>=room.height?'El destino original queda fuera de la imagen. Se conserva al editar la zona.':'',!valid)
+  maze.paint()
+  if($('walk').checked){
+    ctx.strokeStyle='#71e7d6a0'
+    ctx.fillStyle='#00deba20'
+    for(const area of room.areas){
+      if(maze.blocked(room.areas.indexOf(area)))continue
+      ctx.beginPath()
+      for(const [a,b] of area.corners)ctx.lineTo(a+.5,b+.5)
+      ctx.closePath()
+      ctx.fill()
+      ctx.stroke()
+    }
+  }
+  ctx.fillStyle='#ffbc532b'
+  ctx.fillRect(x,y,w,h)
+  ctx.strokeStyle='#ffcd62'
+  ctx.strokeRect(x+.5,y+.5,w-1,h-1)
+  if(Number.isFinite(ax)&&Number.isFinite(ay)){
+    ctx.beginPath()
+    ctx.arc(ax+.5,ay+.5,3,0,2*Math.PI)
+    ctx.fillStyle='#55ffe2'
+    ctx.fill()
+    ctx.strokeStyle='#05273c'
+    ctx.stroke()
+  }
+}
+function write(values){
+  inputs.forEach((field,i)=>field.value=values[i])
+  $('face').selectedIndex=values[6]
+  refresh()
+}
+function choose(obj){
+  selected=obj.id
+  original=[obj.x,obj.y,obj.width,obj.height,...obj.approach,obj.facing]
+  $('object').textContent=obj.name+' · '+selected
+  for(const button of $('list').children)button.setAttribute('aria-current',Number(button.value)===selected)
+  write(original)
+}
+async function load(){
+  const next=$('room').value
+  if(!allowed()){$('room').value=id;return}
+  lock(true)
+  try{
+    const response=await fetch('/room/'+next)
+    if(!response.ok)throw Error()
+    const result=await response.json(),image=new Image()
+    image.src='/'+next+'.png'
+    await image.decode()
+    await maze.load(result.maze)
+    id=next;room=result.room;revision=result.revision;photo=image
+    map.width=room.width;map.height=room.height
+    $('path').textContent='game/rooms/'+id+'.json'
+    paths.load(room)
+    $('list').replaceChildren()
+    for(const obj of room.objects){
+      const button=document.createElement('button')
+      button.value=obj.id
+      button.textContent=obj.id+' · '+obj.name
+      button.onclick=()=>{if(!paths.active&&obj.id!==selected&&allowed())choose(obj)}
+      $('list').append(button)
+    }
+    if(paths.active)paths.show();else choose(room.objects[0])
+  }catch(e){if(id)$('room').value=id;status('No se pudo cargar la sala.',true)}
+  finally{lock(false)}
+}
+function tool(name){
+  mode=name
+  for(const key of ['target','bounds'])$(key).setAttribute('aria-pressed',mode===key)
+  $('mapInfo').textContent=mode==='target'?'Pulsa en el fondo para situar al personaje.':'Arrastra de una esquina a la opuesta para definir el área.'
+}
+function point(e){
+  const box=map.getBoundingClientRect()
+  return [[e.clientX-box.left,box.width,map.width],[e.clientY-box.top,box.height,map.height]]
+    .map(([offset,size,n])=>Math.max(0,Math.min(n-1,Math.floor(offset*n/size))))
+}
+function drag(e){
+  if(!start||start.pointer!==e.pointerId)return
+  if(maze.active)return maze.drag(point(e))
+  if(paths.active)return paths.drag(point(e))
+  const [x,y]=point(e),values=coords()
+  if(mode==='target')values.splice(4,2,x,y)
+  else values.splice(0,4,Math.min(x,start.x),Math.min(y,start.y),Math.abs(x-start.x)+1,Math.abs(y-start.y)+1)
+  write(values)
+}
+map.onpointerdown=e=>{
+  if(!room||busy||e.button!==0||start)return
+  const [x,y]=point(e)
+  start={x,y,pointer:e.pointerId}
+  map.setPointerCapture(e.pointerId)
+  if(maze.active)maze.down(x,y);else if(paths.active)paths.down([x,y]);else if(mode==='target')drag(e)
+}
+map.onpointermove=drag
+map.onpointerup=e=>{if(start?.pointer===e.pointerId){drag(e);start=null}}
+map.onpointercancel=()=>{start=null}
+async function save(){
+  if($('save').disabled||busy)return
+  if(maze.active)return maze.save()
+  if(paths.active)return paths.save()
+  const values=coords()
+  lock(true)
+  try{
+    const response=await fetch('/save-room',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({room:id,revision,id:selected,coords:values})})
+    if(!response.ok)throw Error(response.status===409?'La sala cambió. Recarga antes de continuar.':'No se pudo guardar la sala.')
+    revision=(await response.json()).revision
+    const [x,y,width,height,ax,ay,facing]=values
+    Object.assign(room.objects.find(o=>o.id===selected),{x,y,width,height,facing,approach:[ax,ay]})
+    original=values
+    refresh()
+    status('Guardado. Recompila el juego para aplicar los cambios.')
+  }catch(e){status(e.message,true)}
+  finally{lock(false);$('save').disabled=!changed()}
+}
+$('target').onclick=()=>tool('target')
+$('bounds').onclick=()=>tool('bounds')
+$('room').onchange=load
+$('undo').onclick=()=>maze.active?maze.select(maze.index):paths.active?paths.restore():write(original)
+$('pathsTab').onclick=()=>{if(room&&!paths.active&&allowed()){maze.close();paths.active=true;paths.load(room);paths.show()}}
+$('objectsTab').onclick=()=>{if(room&&(paths.active||maze.active)&&allowed()){
+  maze.close();paths.active=false;paths.load(room);choose(room.objects.find(o=>o.id===selected)||room.objects[0])
+}}
+$('face').onchange=$('walk').onchange=refresh
+$('save').onclick=save
+window.onbeforeunload=e=>{if(changed()){e.preventDefault();e.returnValue=true}}
+window.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}}
+tool('target')
+load()

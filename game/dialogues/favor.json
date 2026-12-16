@@ -1,0 +1,816 @@
+{
+  "Inicio": [
+    {
+      "label": "@villageFavor:1",
+      "next": "Petición",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@villageFavor:6"
+        ]
+      ]
+    },
+    {
+      "label": "@villageFavor:2",
+      "next": "Fin",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@villageFavor:3"
+        ],
+        [
+          0,
+          "@villageFavor:4"
+        ],
+        [
+          5,
+          "@villageFavor:5"
+        ]
+      ]
+    }
+  ],
+  "Petición": [
+    {
+      "label": "@favor01BE",
+      "next": "Búsqueda",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor0552"
+        ],
+        [
+          4,
+          "@favor0573"
+        ],
+        [
+          5,
+          "@favor05AE"
+        ]
+      ]
+    },
+    {
+      "label": "@favor0213",
+      "next": "Petición",
+      "require": 256,
+      "exclude": 1,
+      "mark": 1,
+      "reply": [
+        [
+          5,
+          "@favor0397"
+        ],
+        [
+          0,
+          "@favor03C8"
+        ],
+        [
+          5,
+          "@favor03F4"
+        ],
+        [
+          5,
+          "@favor0515"
+        ]
+      ]
+    },
+    {
+      "label": "@favor025A",
+      "next": "Petición",
+      "require": 0,
+      "exclude": 257,
+      "mark": 1,
+      "reply": [
+        [
+          5,
+          "@favor0449"
+        ],
+        [
+          5,
+          "@favor0515"
+        ]
+      ]
+    },
+    {
+      "label": "@favor02AA",
+      "next": "Petición",
+      "require": 0,
+      "exclude": 2,
+      "mark": 2,
+      "reply": [
+        [
+          5,
+          "@favor04DE"
+        ],
+        [
+          5,
+          "@favor0515"
+        ]
+      ]
+    },
+    {
+      "label": "@favor02F3",
+      "next": "Fin",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@villageFavor:3"
+        ],
+        [
+          0,
+          "@villageFavor:4"
+        ],
+        [
+          5,
+          "@villageFavor:5"
+        ]
+      ]
+    }
+  ],
+  "Búsqueda": [
+    {
+      "label": "@favor05F1",
+      "next": "Pócima",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor0825"
+        ],
+        [
+          0,
+          "@favor083E"
+        ],
+        [
+          4,
+          "@favor0889"
+        ],
+        [
+          5,
+          "@favor08B5"
+        ],
+        [
+          4,
+          "@favor0929"
+        ],
+        [
+          5,
+          "@favor0958"
+        ]
+      ]
+    },
+    {
+      "label": "@favor0654",
+      "next": "Pócima",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor0825"
+        ],
+        [
+          0,
+          "@favor083E"
+        ],
+        [
+          4,
+          "@favor0889"
+        ],
+        [
+          5,
+          "@favor08B5"
+        ],
+        [
+          4,
+          "@favor0929"
+        ],
+        [
+          5,
+          "@favor0958"
+        ]
+      ]
+    },
+    {
+      "label": "@favor06B9",
+      "next": "Pócima",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          4,
+          "@favor07E2"
+        ],
+        [
+          5,
+          "@favor0825"
+        ],
+        [
+          0,
+          "@favor083E"
+        ],
+        [
+          4,
+          "@favor0889"
+        ],
+        [
+          5,
+          "@favor08B5"
+        ],
+        [
+          4,
+          "@favor0929"
+        ],
+        [
+          5,
+          "@favor0958"
+        ]
+      ]
+    },
+    {
+      "label": "@favor071F",
+      "next": "Pócima",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor07AA"
+        ],
+        [
+          4,
+          "@favor07E2"
+        ],
+        [
+          5,
+          "@favor0825"
+        ],
+        [
+          0,
+          "@favor083E"
+        ],
+        [
+          4,
+          "@favor0889"
+        ],
+        [
+          5,
+          "@favor08B5"
+        ],
+        [
+          4,
+          "@favor0929"
+        ],
+        [
+          5,
+          "@favor0958"
+        ]
+      ]
+    }
+  ],
+  "Pócima": [
+    {
+      "label": "@favor09E5",
+      "next": "Detalles",
+      "require": 0,
+      "exclude": 0,
+      "mark": 4,
+      "reply": [
+        [
+          5,
+          "@favor0BA7"
+        ],
+        [
+          4,
+          "@favor0C12"
+        ],
+        [
+          5,
+          "@favor0C3B"
+        ]
+      ]
+    },
+    {
+      "label": "@favor0A2F",
+      "next": "Detalles",
+      "require": 0,
+      "exclude": 0,
+      "mark": 4,
+      "reply": [
+        [
+          5,
+          "@favor0BA7"
+        ],
+        [
+          4,
+          "@favor0C12"
+        ],
+        [
+          5,
+          "@favor0C3B"
+        ]
+      ]
+    },
+    {
+      "label": "@favor0A8F",
+      "next": "Detalles",
+      "require": 0,
+      "exclude": 0,
+      "mark": 4,
+      "reply": [
+        [
+          5,
+          "@favor0B6B"
+        ],
+        [
+          0,
+          "@favor0B7C"
+        ],
+        [
+          5,
+          "@favor0BA7"
+        ],
+        [
+          4,
+          "@favor0C12"
+        ],
+        [
+          5,
+          "@favor0C3B"
+        ]
+      ]
+    },
+    {
+      "label": "@favor0AEC",
+      "next": "Cuevas",
+      "require": 0,
+      "exclude": 0,
+      "mark": 8,
+      "reply": [
+        [
+          5,
+          "@favor0F2A"
+        ],
+        [
+          5,
+          "@favor0F7C"
+        ],
+        [
+          4,
+          "@favor1035"
+        ]
+      ]
+    }
+  ],
+  "Detalles": [
+    {
+      "label": "@favor0C81",
+      "next": "Cuevas",
+      "require": 0,
+      "exclude": 8,
+      "mark": 8,
+      "reply": [
+        [
+          5,
+          "@favor0F2A"
+        ],
+        [
+          5,
+          "@favor0F7C"
+        ],
+        [
+          4,
+          "@favor1035"
+        ]
+      ]
+    },
+    {
+      "label": "@favor0CCD",
+      "next": "Detalles",
+      "require": 8,
+      "exclude": 16,
+      "mark": 16,
+      "reply": [
+        [
+          5,
+          "@favor0ED6"
+        ]
+      ]
+    },
+    {
+      "label": "@favor0D29",
+      "next": "Detalles",
+      "require": 0,
+      "exclude": 4,
+      "mark": 4,
+      "reply": [
+        [
+          5,
+          "@favor0BA7"
+        ],
+        [
+          4,
+          "@favor0C12"
+        ],
+        [
+          5,
+          "@favor0C3B"
+        ]
+      ]
+    },
+    {
+      "label": "@favor0D8B",
+      "next": "Detalles",
+      "require": 4,
+      "exclude": 64,
+      "mark": 64,
+      "reply": [
+        [
+          4,
+          "@favor0E8D"
+        ]
+      ]
+    },
+    {
+      "label": "@favor0E02",
+      "next": "Secreto",
+      "require": 12,
+      "exclude": 32,
+      "mark": 32,
+      "reply": [
+        [
+          5,
+          "@favor12D9"
+        ],
+        [
+          4,
+          "@favor1323"
+        ],
+        [
+          5,
+          "@favor1365"
+        ],
+        [
+          0,
+          "@favor13A1"
+        ],
+        [
+          5,
+          "@favor13B2"
+        ],
+        [
+          4,
+          "@favor13C5"
+        ]
+      ]
+    }
+  ],
+  "Cuevas": [
+    {
+      "label": "@favor107E",
+      "next": "Detalles",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor11E5"
+        ],
+        [
+          4,
+          "@favor1206"
+        ],
+        [
+          5,
+          "@favor121C"
+        ],
+        [
+          4,
+          "@favor125B"
+        ]
+      ]
+    },
+    {
+      "label": "@favor10D2",
+      "next": "Detalles",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor11E5"
+        ],
+        [
+          4,
+          "@favor1206"
+        ],
+        [
+          5,
+          "@favor121C"
+        ],
+        [
+          4,
+          "@favor125B"
+        ]
+      ]
+    },
+    {
+      "label": "@favor1130",
+      "next": "Detalles",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor11E5"
+        ],
+        [
+          4,
+          "@favor1206"
+        ],
+        [
+          5,
+          "@favor121C"
+        ],
+        [
+          4,
+          "@favor125B"
+        ]
+      ]
+    },
+    {
+      "label": "@favor118E",
+      "next": "Detalles",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor11E5"
+        ],
+        [
+          4,
+          "@favor1206"
+        ],
+        [
+          5,
+          "@favor121C"
+        ],
+        [
+          4,
+          "@favor125B"
+        ]
+      ]
+    }
+  ],
+  "Secreto": [
+    {
+      "label": "@favor13EC",
+      "next": "Fin",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor15CB"
+        ],
+        [
+          4,
+          "@favor160E"
+        ],
+        [
+          5,
+          "@favor164A"
+        ],
+        [
+          4,
+          "@favor1678"
+        ],
+        [
+          5,
+          "@favor16B7"
+        ],
+        [
+          5,
+          "@favor171A"
+        ],
+        [
+          4,
+          "@favor1754"
+        ],
+        [
+          5,
+          "@favor1788"
+        ],
+        [
+          3,
+          "@favor17B2"
+        ],
+        [
+          5,
+          "@favor17E5"
+        ],
+        [
+          5,
+          "@favor184C"
+        ],
+        [
+          3,
+          "@favor1889"
+        ]
+      ]
+    },
+    {
+      "label": "@favor1447",
+      "next": "Fin",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor15CB"
+        ],
+        [
+          4,
+          "@favor160E"
+        ],
+        [
+          5,
+          "@favor164A"
+        ],
+        [
+          4,
+          "@favor1678"
+        ],
+        [
+          5,
+          "@favor16B7"
+        ],
+        [
+          5,
+          "@favor171A"
+        ],
+        [
+          4,
+          "@favor1754"
+        ],
+        [
+          5,
+          "@favor1788"
+        ],
+        [
+          3,
+          "@favor17B2"
+        ],
+        [
+          5,
+          "@favor17E5"
+        ],
+        [
+          5,
+          "@favor184C"
+        ],
+        [
+          3,
+          "@favor1889"
+        ]
+      ]
+    },
+    {
+      "label": "@favor14A2",
+      "next": "Fin",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          5,
+          "@favor157A"
+        ],
+        [
+          4,
+          "@favor160E"
+        ],
+        [
+          5,
+          "@favor164A"
+        ],
+        [
+          4,
+          "@favor1678"
+        ],
+        [
+          5,
+          "@favor16B7"
+        ],
+        [
+          5,
+          "@favor171A"
+        ],
+        [
+          4,
+          "@favor1754"
+        ],
+        [
+          5,
+          "@favor1788"
+        ],
+        [
+          3,
+          "@favor17B2"
+        ],
+        [
+          5,
+          "@favor17E5"
+        ],
+        [
+          5,
+          "@favor184C"
+        ],
+        [
+          3,
+          "@favor1889"
+        ]
+      ]
+    },
+    {
+      "label": "@favor14F6",
+      "next": "Fin",
+      "require": 0,
+      "exclude": 0,
+      "mark": 0,
+      "reply": [
+        [
+          3,
+          "@favor159E"
+        ],
+        [
+          4,
+          "@favor160E"
+        ],
+        [
+          5,
+          "@favor164A"
+        ],
+        [
+          4,
+          "@favor1678"
+        ],
+        [
+          5,
+          "@favor16B7"
+        ],
+        [
+          5,
+          "@favor171A"
+        ],
+        [
+          4,
+          "@favor1754"
+        ],
+        [
+          5,
+          "@favor1788"
+        ],
+        [
+          3,
+          "@favor17B2"
+        ],
+        [
+          5,
+          "@favor17E5"
+        ],
+        [
+          5,
+          "@favor184C"
+        ],
+        [
+          3,
+          "@favor1889"
+        ]
+      ]
+    }
+  ]
+}

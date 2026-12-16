@@ -1,0 +1,163 @@
+"""Mide la señal enviada por la aplicación web al destino de audio de Chromium."""
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    page=browser.new_page()
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.on('console',lambda msg: print(msg.text[:240]) if msg.type=='error' else None)
+    page.add_init_script("""
+        const direct=AudioNode.prototype.connect;
+        AudioNode.prototype.connect=function(destination,...args){
+            if(destination===this.context.destination && !window.meter){
+                window.meter=this.context.createAnalyser();
+                direct.call(this,window.meter);
+            }
+            return direct.call(this,destination,...args);
+        };
+        window.peak=()=>{
+            if(!window.meter)return -1;
+            const data=new Float32Array(window.meter.fftSize);
+            window.meter.getFloatTimeDomainData(data);
+            return Math.max(...data.map(x=>Math.abs(x)));
+        };
+    """)
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_function("!document.querySelector('#music').disabled")
+    page.click('canvas')
+    page.wait_for_timeout(2400)
+    def level():
+        samples=[]
+        for _ in range(10):
+            samples.append(page.evaluate('window.peak()'))
+            page.wait_for_timeout(50)
+        print('peak',max(samples))
+        return max(samples)
+    assert 0.0001<level()<1,errors
+    page.click('#music')
+    page.wait_for_timeout(550)
+    # El analizador incluye muestras en cola anteriores al cambio de estado.
+    page.wait_for_function("window.peak()===0",timeout=3000)
+    assert level()==0
+    page.click('#music')
+    page.wait_for_timeout(450)
+    assert 0.0001<level()<1
+    def status(expected):
+        page.wait_for_function("value=>document.querySelector('#audio').textContent===value",arg=expected,timeout=9000)
+    status('Música en curso')
+    page.keyboard.press('F8')
+    status('Música en pausa')
+    # El analizador incluye muestras en cola anteriores al cambio de estado.
+    page.wait_for_function("window.peak()===0",timeout=3000)
+    assert level()==0
+    page.keyboard.press('Escape')
+    status('Música en curso')
+    assert level()>0.0001
+    page.keyboard.press('Escape')
+    status('Sin música en esta escena')
+    # El analizador incluye muestras en cola anteriores al cambio de estado.
+    page.wait_for_function("window.peak()===0",timeout=3000)
+    assert level()==0
+    page.keyboard.press('F8')
+    page.keyboard.press('ArrowRight')
+    page.keyboard.press('3')
+    status('Música en curso')
+    assert 0.0001<level()<1
+    page.keyboard.press('Space')
+    status('Música en pausa')
+    # El analizador incluye muestras en cola anteriores al cambio de estado.
+    page.wait_for_function("window.peak()===0",timeout=3000)
+    assert level()==0
+    page.keyboard.press('Space')
+    status('Música en curso')
+    assert level()>0.0001
+    page.keyboard.press('F9')
+    status('Sin música en esta escena')
+    # El analizador incluye muestras en cola anteriores al cambio de estado.
+    page.wait_for_function("window.peak()===0",timeout=3000)
+    assert level()==0
+    audio=page.evaluate("typeof Module.SDL3?.audioContext?.suspend")
+    assert audio=='function',audio
+    page.evaluate("Module.SDL3.audioContext.suspend()")
+    status('Pulsa para activar audio')
+    page.click('#music')
+    status('Sin música en esta escena')
+    assert page.evaluate("Module.SDL3.audioContext.state")=='running'
+    # La cocina del barco no tiene música antes de terminar la receta.
+    # Medir la mezcla real que llega al destino, incluido el silencio posterior.
+    canvas=page.locator('canvas')
+    def click(x,y):
+        box=canvas.bounding_box()
+        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    page.keyboard.press('F8')
+    page.keyboard.press('ArrowRight')
+    page.keyboard.press('5')
+    page.wait_for_timeout(450)
+    status('Sin música en esta escena')
+    assert level()==0
+    click(85,193)
+    def mix():
+        page.keyboard.press('u')
+        click(176,165)
+        click(196,94)
+    mix()
+    page.wait_for_function('window.peak()>0.001',timeout=6500)
+    assert 0.001<level()<1
+    page.wait_for_function('window.peak()===0',timeout=5000)
+    assert level()==0
+    page.keyboard.press('Escape')
+    page.click('#music')
+    status('Audio silenciado')
+    mix()
+    assert level()==0
+    page.click('#music')
+    status('Sin música en esta escena')
+    assert level()==0
+    page.keyboard.press('Escape')
+    mix()
+    page.wait_for_function('window.peak()>0.001',timeout=6500)
+    page.keyboard.press('F9')
+    page.wait_for_function('window.peak()===0',timeout=3000)
+    assert level()==0
+    # La despensa usa SC 25 y 26. Abrir dos veces no debe repetir el sonido.
+    page.keyboard.press('F8')
+    page.keyboard.press('2')
+    page.wait_for_timeout(500)
+    status('Sin música en esta escena')
+    def pantry(verb):
+        page.keyboard.press(verb)
+        click(96,64)  # Evitar la caja visible dentro del armario abierto.
+    pantry('o')
+    page.wait_for_function('window.peak()>0.001',timeout=6500)
+    page.wait_for_function('window.peak()===0',timeout=5000)
+    assert level()==0
+    pantry('o')
+    assert level()==0
+    pantry('c')
+    page.wait_for_function('window.peak()>0.001',timeout=5000)
+    page.wait_for_function('window.peak()===0',timeout=5000)
+    assert level()==0
+    print('OK olla, silencio, apertura y cierre de la despensa')
+    # Desde Viaje, avanzar al cuarto grupo y medir el título y el mapa.
+    page.keyboard.press('F8')
+    page.keyboard.press('ArrowRight')
+    page.keyboard.press('1')
+    status('Música en curso')
+    page.wait_for_function('window.peak()>0.001',timeout=6500)
+    assert 0.0001<level()<1
+    page.keyboard.press('Escape')
+    status('Sin música en esta escena')
+    page.wait_for_function('window.peak()===0',timeout=3000)
+    assert level()==0
+    page.keyboard.press('F8')
+    page.keyboard.press('4')
+    status('Música en curso')
+    page.wait_for_function('window.peak()>0.001',timeout=6500)
+    assert 0.0001<level()<1
+    click(153,148)
+    status('Sin música en esta escena')
+    page.wait_for_function('window.peak()===0',timeout=3000)
+    assert level()==0
+    print('OK pistas 106 y 116, silencio en la playa')
+    assert not errors,errors
+    browser.close()

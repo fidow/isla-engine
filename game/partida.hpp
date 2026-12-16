@@ -1,0 +1,564 @@
+#pragma once
+#include "game/rooms/costa.hpp"
+#include <memory>
+#include <sstream>
+namespace lookout {
+// Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
+inline std::string saveGame(const Coast& game){
+    if(game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
+       ||game.voodoo.active()||(game.location==Location::House&&game.house.busy())
+       ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
+       ||game.location==Location::Ship||game.town.busy()||game.service.warning||game.food.air)return {};
+    std::ostringstream out;
+    auto& m=game.talk.memory;
+    out<<"ISLA 23 "<<int(game.location)<<' '
+       <<game.hero.pos.x<<' '<<game.hero.pos.y<<' '<<game.hero.facing<<' '
+       <<game.guard.facing<<' '<<game.doorOpen<<' '<<game.chapterShown<<' '
+       <<game.purse.balance<<' '<<m.met<<' '<<m.realName<<' '<<m.alias<<' '
+       <<m.occupation<<' '<<m.busy<<' '<<m.visitors<<' '<<m.blind<<' '
+       <<m.identityAsked<<' '<<m.governorAsked;
+    for(bool spent:game.purse.spentFlags)out<<' '<<spent;
+    out<<' '<<game.talk.randomState()<<' '<<game.circusDiscovered<<' '
+       <<(game.pole.phase==shore::Pole::Phase::Perched);
+    const auto& town=game.town;
+    out<<' '<<town.shipSeen<<' '<<town.shopOpen<<' '<<town.checkedClock<<' '<<town.clockVisits<<' '<<town.seed;
+    for(int exit:town.exits)out<<' '<<exit;
+    out<<' '<<game.stew.encode()<<' '<<game.supplies.encode();
+    auto& cabin=game.cabin;
+    out<<' '<<cabin.drawer<<' '<<cabin.book<<' '<<cabin.bookmark<<' '<<cabin.pen<<' '<<cabin.ink<<' '<<cabin.chest<<' '<<cabin.door;
+    game.yard.write(out);
+    game.shop.write(out);
+    const auto& v=game.voodoo;
+    const auto& h=game.house;
+    out<<' '<<v.chicken<<' '<<v.identified<<' '<<v.inside<<' '<<v.met<<' '<<v.introduced
+       <<' '<<v.askedPrice<<' '<<v.askedPalm<<' '<<v.refused<<' '<<v.curious<<' '<<v.vision
+       <<' '<<game.pole.far<<' '<<game.pole.returned<<' '<<game.pole.doorOpen
+       <<' '<<h.met<<' '<<h.bobbin<<' '<<h.named<<' '<<h.insulted<<' '<<h.tattoo<<' '<<h.sign
+       <<' '<<h.fled<<' '<<h.seen<<' '<<h.recruited<<' '<<(game.location==Location::House&&h.phase==hook::House::Phase::Bird);
+    game.prison.mugs.write(out);
+    out<<' '<<game.prison.pact;
+    out<<' '<<game.carla.recruited<<' '<<game.hideoutSeen;
+    out<<' '<<game.plunge.hasLetter<<' '<<game.meeting.excuse;
+    const auto& cell=game.prison;
+    out<<' '<<game.shop.mintUnlocked<<' '<<game.shop.mintBought<<' '<<cell.fresh<<' '<<cell.met
+       <<' '<<cell.named<<' '<<cell.asked<<' '<<cell.ate<<' '<<cell.exchanged<<' '<<cell.file<<' '<<cell.idol;
+    const auto& yard=game.estateState;
+    out<<' '<<yard.raided<<' '<<yard.vaseGone<<' '<<yard.asleep<<' '<<yard.open<<' '<<yard.vase<<' '<<yard.study<<' '<<yard.upstairs
+       <<' '<<yard.seasoned<<' '<<yard.fishSeasoned;
+    const auto& c=game.carla;
+    out<<' '<<c.met<<' '<<c.warned<<' '<<c.inside<<' '<<c.attempts<<' '<<c.battle.seed;
+    const auto& seller=game.vendor;
+    out<<' '<<seller.met<<' '<<seller.offered<<' '<<seller.owns<<' '<<seller.read<<' '<<seller.askedFile;
+    out<<' '<<game.show.heard<<' '<<game.show.agreed<<' '<<game.show.paid;
+    auto& forest=game.forest;
+    out<<' '<<forest.ravineOpen<<' '<<forest.eastBank<<' '<<forest.petal<<' '<<forest.rootSeen<<' '<<forest.explored;
+    const auto& t=game.toll;
+    const auto& g=game.training;
+    g.record.write(out);
+    out<<' '<<t.paid<<' '<<t.greeted<<' '<<t.heardDog<<' '<<t.guessed<<' '<<t.asked<<' '<<t.attempts;
+    out<<' '<<g.knocked<<' '<<g.challenged<<' '<<g.persuaded<<' '<<g.paid<<' '<<g.trained<<' '<<g.topics;
+    out<<' '<<game.shop.open;
+    for(auto item:{game.shop.spade,game.shop.blade})out<<' '<<item.held<<' '<<item.paid<<' '<<item.quoted;
+    out<<' '<<game.excavation.complete;
+    game.barTalk.memory.write(out);
+    const auto& food=game.food;
+    for(int item:food.place)out<<' '<<item;
+    for(bool cooked:food.cooked)out<<' '<<cooked;
+    const auto& service=game.service;
+    out<<' '<<food.outside<<' '<<food.jumps<<' '<<service.delay<<' '<<service.table
+       <<' '<<service.elapsed<<' '<<service.open;
+    if(game.encounter.met&&game.meeting.excuse<0)out<<" ALLEY";
+    if(game.churchOpen&&!game.onIsland())out<<" CHURCH";
+    if(game.onIsland()){
+        auto& m=game.landing.visit;
+        out<<' '<<game.landing.banana<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
+           <<' '<<m.variant<<' '<<m.ape.pos.x<<' '<<m.ape.pos.y<<' '<<m.tiny.pos.x<<' '<<m.tiny.pos.y;
+        auto& gap=game.landing.gap;
+        if(m.following&&m.fed<5)out<<" FOLLOW 1";
+        if(game.location==Location::Plaza&&m.fed==5&&!game.landing.atlas.gate.latched){
+            const auto& gate=game.landing.atlas.gate;
+            out<<" COMPANION "<<gate.arrival<<' '<<gate.ape.pos.x<<' '<<gate.ape.pos.y;
+        }
+        out<<" GAP "<<gap.held<<' '<<gap.first<<' '<<gap.second<<' '<<gap.oars<<' '<<gap.equipped
+           <<' '<<gap.rowing<<' '<<gap.entrance.x<<' '<<gap.entrance.y;
+        auto& atlas=game.landing.atlas;
+        out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
+        out<<" RIVER "<<atlas.water.flowing<<' '<<atlas.water.identified<<' '<<atlas.water.talks<<" PEAK "<<atlas.peak.broken;
+        auto& tribe=atlas.tribe;
+        out<<" VILLAGE "<<tribe.picked<<' '<<tribe.west<<' '<<tribe.encounters<<' '<<tribe.replies
+           <<' '<<tribe.skull<<' '<<tribe.hole<<' '<<tribe.picker<<' '<<tribe.escaped
+           <<" GIFT "<<tribe.idol<<' '<<tribe.accepted
+           <<" HUTS "<<tribe.inspected.to_ulong()
+           <<" FAVOR "<<tribe.favor.facts
+           <<" PLAZA "<<atlas.gate.latched<<' '<<atlas.gate.held<<' '<<atlas.gate.signedArt
+           <<" HEAD "<<tribe.key<<' '<<atlas.gate.opened<<' '<<atlas.gate.mushrooms;
+        auto& caves=atlas.caves;
+        out<<" MAZE "<<tribe.guide<<' '<<caves.equipped<<' '<<caves.seed<<' '<<caves.left<<' '<<caves.right
+           <<' '<<caves.side<<' '<<caves.entry<<' '<<caves.target<<' '<<caves.progress;
+        if(caves.explained||caves.hintDelay||caves.watchHall||caves.emptySearchSeen)
+            out<<" NAVIGATOR "<<caves.explained<<' '<<caves.hintDelay<<' '<<caves.watchHall<<' '<<caves.emptySearchSeen;
+        if(caves.reactions)out<<" DETAILS "<<caves.reactions<<' '<<caves.lastDetail;
+        auto& nav=atlas.navigatorTalk;
+        out<<" COLLAR "<<nav.memory<<' '<<nav.pleas<<' '<<nav.threats<<' '<<nav.worn;
+        out<<" GHOST "<<atlas.ghosts.caught<<' '<<atlas.ghosts.open;
+        out<<" CARGO "<<atlas.cargo.feather<<' '<<atlas.cargo.tickles<<' '<<atlas.cargo.jug;
+        auto& magnet=atlas.magnet;
+        out<<" MAGNET "<<magnet.key<<' '<<magnet.unlocked<<' '<<magnet.hatch<<' '<<magnet.fed<<' '<<magnet.grease;
+        auto& deck=atlas.ghosts;
+        out<<" BRIG "<<deck.squeaked<<' '<<deck.oiled<<' '<<deck.rightOpen<<' '<<magnet.tools<<' '<<atlas.cargo.crate<<' '<<atlas.cargo.root;
+        out<<" ROOT "<<atlas.home.bottle<<' '<<atlas.home.learned;
+        if(game.landing.bunch!=departure::Landing::Bunch::OnPalm)
+            out<<" FRUIT "<<int(game.landing.bunch);
+        if(atlas.home.withHerman)out<<" HERMAN";
+        if(weddingRoom(game.location)){
+            auto& w=atlas.wedding;
+            out<<" WEDDING "<<w.pierClear<<' '<<w.streetClear<<' '<<w.door<<' '<<w.revealed;
+            auto& f=w.finale;
+            if(f.active())out<<" FINALE "<<int(f.stage)<<' '<<f.used<<' '<<f.beer<<' '<<(f.stage==departure::Finale::Ready?f.tick:0);
+        }
+    }
+    out<<'\n';
+    return out.str();
+}
+inline std::unique_ptr<Coast> loadGame(const std::string& data){
+    if(data.empty()||data.size()>4095)return {};
+    std::istringstream in(data);
+    auto game=std::make_unique<Coast>();
+    auto& m=game->talk.memory;
+    std::string magic;
+    int version,room,face,guard;
+    Point pos;
+    if(!(in>>magic>>version>>room>>pos.x>>pos.y>>face>>guard
+         >>game->doorOpen>>game->chapterShown>>game->purse.balance
+         >>m.met>>m.realName>>m.alias>>m.occupation>>m.busy>>m.visitors>>m.blind
+         >>m.identityAsked>>m.governorAsked))return {};
+    if(magic!="ISLA"||(version<1||version>23)||room==51||!findRoom(room)||face<0||face>3||guard<0||guard>3)return {};
+    if(version==1&&room!=33&&room!=38)return {};
+    if(game->purse.balance<0||game->purse.balance>32767)return {};
+    for(auto& spent:game->purse.spentFlags)if(!(in>>spent))return {};
+    unsigned seed;
+    if(!(in>>seed)||!seed||seed>=2147483647u)return {};
+    bool perched=false;
+    if(version>=2&&!(in>>game->circusDiscovered>>perched))return {};
+    if(version<3&&(room==28||room==35||room==41))return {};
+    if(version>=3){
+        auto& town=game->town;
+        if(!(in>>town.shipSeen>>town.shopOpen>>town.checkedClock>>town.clockVisits>>town.seed)
+            ||town.clockVisits<0||town.clockVisits>2||!town.seed||town.seed>=2147483647u
+            ||(town.checkedClock&&room!=35))return {};
+        for(int& dest:town.exits)if(!(in>>dest)||dest<0||dest>3)return {};
+        if(town.exits!=std::array<int,4>{}){
+            int mask=0;
+            for(int i=0;i<4;++i){
+                if(i&&town.exits[i]==i)return {};
+                mask|=1<<town.exits[i];
+            }
+            if(mask!=15)return {};
+        }
+    }
+    auto& h=game->house;
+    auto& v=game->voodoo;
+    auto& pole=game->pole;
+    const bool onIsland=islandLocation(Location(room));
+    const bool aboard=onIsland||departure::onShip(Location(room));
+    unsigned ingredients=0;
+    if(version>=23&&!(in>>ingredients))return {};
+    if(version>=22){
+        std::string bits;
+        if(!(in>>bits)||!game->supplies.decode(bits,aboard))return {};
+    }else if(aboard&&room!=7&&room!=19)return {};
+    auto& cabin=game->cabin;
+    if(version>=21){
+        if(!(in>>cabin.drawer>>cabin.book>>cabin.bookmark>>cabin.pen>>cabin.ink>>cabin.chest>>cabin.door)
+           ||(cabin.bookmark&&!cabin.book)||(cabin.ink&&!cabin.pen)
+           ||(!aboard&&(cabin.drawer||cabin.book||cabin.pen||cabin.chest||cabin.door)))return {};
+    }else if(aboard)return {};
+    if(version>=20&&!game->yard.read(in))return {};
+    if(version>=19&&!game->shop.read(in))return {};
+    if(game->yard.pitches&&!game->shop.hasCredit())return {};
+    game->shop.redeemed=game->yard.bought();
+    if(room==30)game->shop.enter([&](int n){return game->town.random(n);});
+    if(version>=18){
+        bool bird;
+        if(!(in>>v.chicken>>v.identified>>v.inside>>v.met>>v.introduced>>v.askedPrice>>v.askedPalm
+           >>v.refused>>v.curious>>v.vision>>pole.far>>pole.returned>>pole.doorOpen
+           >>h.met>>h.bobbin>>h.named>>h.insulted>>h.tattoo>>h.sign>>h.fled>>h.seen>>h.recruited>>bird))return {};
+        if(v.vision<0||v.vision>2||(v.vision&&!v.met)||(v.askedPrice&&!v.chicken)
+           ||(v.refused&&!v.askedPalm)||(v.curious&&!v.introduced))return {};
+        if((pole.far&&room!=48&&room!=37)||(!v.chicken&&(pole.far||pole.returned||h.met))
+           ||(bird&&(room!=37||!h.seen))||(h.recruited&&(!h.met||!h.seen||!h.named||!h.tattoo)))return {};
+        if(room==37){
+            if(!pole.far||!h.met||h.recruited)return {};
+            h.phase=bird?hook::House::Phase::Bird:hook::House::Phase::Door;
+            h.host.pos=bird?Point{137,139}:Point{201,129};
+            h.birdDoor.pos.y=bird?76:100;
+        }
+    }else if(room==29||room==37)return {};
+    if(version>=17&&(!game->prison.mugs.read(in)||!(in>>game->prison.pact)||game->prison.pact<0||game->prison.pact>2))return {};
+    if(version>=16&&!(in>>game->carla.recruited>>game->hideoutSeen))return {};
+    if(version>=15&&!(in>>game->plunge.hasLetter))return {};
+    auto& meeting=game->meeting;
+    if(version>=14&&(!(in>>meeting.excuse)||meeting.excuse< -1||meeting.excuse>4))return {};
+    auto& cell=game->prison;
+    if(!game->plunge.hasLetter){
+        if(h.recruited||h.fled||h.seen||room==37||v.vision==2||cell.pact||cell.mugs.warned||cell.mugs.otisFree||cell.mugs.ratFree)return {};
+        for(int id=373;id<=377;++id)if(cell.mugs.state(id)!=grog::State::Bar)return {};
+    }
+    if(version>=13){
+        if(!(in>>game->shop.mintUnlocked>>game->shop.mintBought>>cell.fresh>>cell.met
+            >>cell.named>>cell.asked>>cell.ate>>cell.exchanged>>cell.file>>cell.idol))return {};
+        if((game->shop.mintBought&&!game->shop.mintUnlocked)||(cell.fresh&&!game->shop.mintBought)
+           ||cell.met!=cell.fresh||((cell.named||cell.asked||cell.ate||cell.exchanged)&&!cell.met)
+           ||((cell.idol||cell.file)&&!cell.exchanged)||(cell.idol&&cell.file))return {};
+    }else if(room==31)return {};
+    auto& yard=game->estateState;
+    if(version>=12&&!(in>>yard.raided>>yard.vaseGone))return {};
+    if(cell.exchanged&&!yard.raided)return {};
+    if(!aboard&&!cell.idol&&meeting.excuse!=-1)return {};
+    if(version>=11){
+        if(!(in>>yard.asleep>>yard.open>>yard.vase>>yard.study>>yard.upstairs
+             >>yard.seasoned>>yard.fishSeasoned))return {};
+        if((yard.vaseGone&&(!yard.raided||yard.vase))||(yard.raided&&(!yard.asleep||yard.study||yard.upstairs)))return {};
+        if(!yard.asleep&&(yard.open||yard.vase||yard.study||yard.upstairs||room==53))return {};
+    }else if(room==36||room==53)return {};
+    auto& c=game->carla;
+    if(version>=10){
+        long long rng;
+        if(!(in>>c.met>>c.warned>>c.inside>>c.attempts>>rng)||rng<0||rng>4294967295LL
+           ||c.attempts<0||c.attempts>4||(c.inside&&room!=61)||(!c.met&&(c.inside||c.attempts||c.warned)))return {};
+        c.battle.seed=unsigned(rng);
+    }
+    if(version>=5){
+        auto& seller=game->vendor;
+        if(!(in>>seller.met>>seller.offered>>seller.owns>>seller.read>>seller.askedFile)
+          ||(seller.offered&&!seller.met)||(seller.owns&&!seller.offered)||(seller.read&&!seller.owns))return {};
+        auto& show=game->show;
+        if(!(in>>show.heard>>show.agreed>>show.paid)||(show.agreed&&!show.heard)||(show.paid&&!show.agreed))return {};
+    }
+    auto& forest=game->forest;
+    if(version>=6&&!(in>>forest.ravineOpen>>forest.eastBank>>forest.petal>>forest.rootSeen>>forest.explored))return {};
+    if(version>=8){
+        auto& t=game->toll;
+        auto& g=game->training;
+        if(version>=9&&!g.record.read(in))return {};
+        if(!(in>>t.paid>>t.greeted>>t.heardDog>>t.guessed>>t.asked>>t.attempts
+              >>g.knocked>>g.challenged>>g.persuaded>>g.paid>>g.trained>>g.topics)
+            ||t.asked<0||t.asked>31||t.attempts<0||t.attempts>10||g.topics<0||g.topics>15
+            ||(g.trained&&!g.paid)||(g.paid&&!g.persuaded)||(g.persuaded&&!g.challenged)
+            ||(g.challenged&&!g.knocked)||((room==43||g.knocked)&&!t.paid))return {};
+        if(version==8&&g.trained)g.record.known.lesson();
+        if(!g.record.valid(g.trained))return {};
+    }else if(room==43||room==57)return {};
+    if(version>=7){
+        auto& store=game->shop;
+        if(!(in>>store.open))return {};
+        for(auto item:{&store.spade,&store.blade}){
+            if(!(in>>item->held>>item->paid>>item->quoted)||(!aboard&&item->paid&&!item->held))return {};
+        }
+        if(!(in>>game->excavation.complete)||(game->excavation.complete&&!store.spade.paid)
+           ||(store.owes()&&room!=30))return {};
+    }
+    if(version>=4&&!game->barTalk.memory.read(in))return {};
+    if((c.recruited&&!game->plunge.hasLetter)||(game->hideoutSeen&&!c.recruited&&!cell.mugs.otisFree&&!h.recruited))return {};
+    if(game->plunge.hasLetter&&(!game->barTalk.memory.allTrials()||(!aboard&&!cell.idol)||meeting.excuse<0))return {};
+    if(version>=3){
+        auto& food=game->food;
+        for(int& item:food.place)if(!(in>>item)||item<0||item>Kitchen::Consumed)return {};
+        if((food.place[Kitchen::Pan]==Kitchen::Consumed)!=game->show.paid||
+           (aboard?food.place[Kitchen::Meat]==Kitchen::Bag:food.place[Kitchen::Meat]==Kitchen::Consumed)||(food.place[Kitchen::Fish]==Kitchen::Consumed)!=game->toll.paid)return {};
+        for(bool& value:food.cooked)if(!(in>>value))return {};
+        int delay,table,elapsed;
+        bool open;
+        if(!(in>>food.outside>>food.jumps>>delay>>table>>elapsed>>open)
+            ||food.jumps<0||food.jumps>2||delay<0||delay>1500||table<0||table>28
+            ||elapsed<0||elapsed>1000||(delay&&elapsed)||food.place[Kitchen::Pan]==Kitchen::Stew
+            ||food.cooked[Kitchen::Pan]||(food.place[0]==Kitchen::Stew&&food.place[2]==Kitchen::Stew)
+            ||(!food.outside&&food.place[Kitchen::Fish]!=Kitchen::Counter))return {};
+        game->service.reset(delay,table);
+        for(int i=0;i<elapsed;++i)game->service.step();
+        if(game->service.elapsed!=elapsed)return {};
+        game->service.open=open;
+        if(room==41&&nearest(food.map(),pos).distance>2)return {};
+    }
+    if(!game->stew.restore(ingredients,onIsland?Location::Deck:Location(room),game->supplies,cabin.ink,v.chicken,game->shop.mintBought))return {};
+    if(aboard){
+        if(!game->plunge.hasLetter||!game->yard.bought()||!cell.mugs.otisFree||!h.recruited||!c.recruited||
+           game->shop.spade.held||game->shop.blade.held||cell.idol||!cell.exchanged||cell.file||yard.vase)return {};
+        for(int id=373;id<=377;++id)if(cell.mugs.state(id)!=grog::State::Bar)return {};
+    }
+    in>>std::ws;
+    if(!in.eof()&&in.peek()=='A'){
+        std::string flag;
+        if(!(in>>flag)||flag!="ALLEY")return {};
+        game->encounter.met=true;
+    }
+    in>>std::ws;
+    if(!onIsland&&!in.eof()&&in.peek()=='C'){
+        std::string flag;
+        if(!(in>>flag)||flag!="CHURCH")return {};
+        game->churchOpen=true;
+    }
+    if(room==int(Location::EarlyChurch)&&!game->churchOpen)return {};
+    if(meeting.excuse>=0)game->encounter.met=true;
+    if(room==32&&!game->encounter.met)return {};
+    if(onIsland&&(version<23||!game->stew.seen||!(in>>game->landing.banana)))return {};
+    in>>std::ws;
+    bool hasAtlas=false,hasRiver=false,hasPeak=false,hasVillage=false,hasPlaza=false;
+    if(onIsland&&!in.eof()){
+        auto& m=game->landing.visit;
+        std::string tag;
+        if(!(in>>tag>>m.extra>>m.fed>>m.entrance.x>>m.entrance.y>>m.variant
+             >>m.ape.pos.x>>m.ape.pos.y>>m.tiny.pos.x>>m.tiny.pos.y)||tag!="MONO")return {};
+        if(m.extra<0||m.extra>4||m.fed<0||m.fed>5||game->landing.fruit()<0)return {};
+        auto valid=[](const Room& scene,Point p){
+            return p.x>=0&&p.y>=0&&p.x<scene.background.width&&p.y<scene.background.height&&nearest(scene.map,p).distance<=2;
+        };
+        if(!valid(departure::jungle::scene,m.entrance)
+           ||!valid(departure::grove::scene,m.ape.pos))return {};
+        in>>std::ws;
+        m.following=m.fed==5;
+        if(!in.eof()&&in.peek()=='F'){
+            if(!(in>>tag>>m.following)||tag!="FOLLOW"||!m.following||m.fed<1||m.fed>=5)return {};
+            in>>std::ws;
+        }
+        if(room==21&&m.following)m.motion=departure::GroveVisit::Follow;
+        bool companion=!in.eof()&&in.peek()=='C';
+        if(companion){
+            auto& gate=game->landing.atlas.gate;
+            if(room!=12||m.fed!=5||!(in>>tag>>gate.arrival>>gate.ape.pos.x>>gate.ape.pos.y)
+               ||tag!="COMPANION"||gate.arrival<0||gate.arrival>8||!valid(departure::plaza::scene,gate.ape.pos))return {};
+            in>>std::ws;
+        }
+        if(!in.eof()){
+            auto& gap=game->landing.gap;
+            if(!(in>>tag>>gap.held>>gap.first>>gap.second>>gap.oars>>gap.equipped>>gap.rowing
+                   >>gap.entrance.x>>gap.entrance.y)||tag!="GAP")return {};
+            if(gap.held<0||gap.held>3||gap.first<0||gap.first>2||gap.second<0||gap.second>2
+               ||(gap.held&(gap.first|gap.second))||(gap.first&gap.second)||(gap.second&&!gap.first)
+               ||((gap.oars||gap.equipped)&&!gap.second)||(gap.oars&&gap.equipped)
+               ||(gap.rowing&&(!gap.equipped||!mapRegion(Location(room))))||!valid(departure::jungle::scene,gap.entrance))return {};
+            auto& atlas=game->landing.atlas;
+            in>>std::ws;
+            if(!in.eof()){
+                int dock,monkey;
+                if(!(in>>tag>>dock>>atlas.sector>>monkey>>atlas.notes)||atlas.notes<0||atlas.notes>127||tag!="ATLAS")return {};
+                hasAtlas=true;atlas.dock=Location(dock);atlas.monkeyRoom=Location(monkey);
+                if((dock!=20&&(!remoteBeach(atlas.dock)||!gap.equipped))||!mapRegion(atlas.monkeyRoom)
+                    ||(m.fed<5&&monkey!=2))return {};
+                in>>std::ws;
+                if(!in.eof()){
+                    auto& water=atlas.water;
+                    if(!(in>>tag>>water.flowing>>water.identified>>water.talks)||tag!="RIVER"
+                        ||water.talks<0||water.talks>8)return {};
+                    hasRiver=true;in>>std::ws;
+                    if(!in.eof()){
+                        if(!(in>>tag>>atlas.peak.broken)||tag!="PEAK")return {};
+                        hasPeak=true;in>>std::ws;
+                        if(!in.eof()){
+                            auto& t=atlas.tribe;
+                            if(!(in>>tag>>t.picked>>t.west>>t.encounters>>t.replies>>t.skull>>t.hole>>t.picker>>t.escaped)
+                                ||tag!="VILLAGE"||t.encounters<0||t.encounters>6||t.replies<0||t.replies>15
+                                ||(t.picked&&m.extra<2)||(t.west&&room!=25)||(t.hole&&!t.skull)
+                                ||(t.encounters&&!t.picked)
+                                ||(!t.encounters&&(room==27||t.skull||t.escaped||t.replies||(atlas.notes&64)))
+                                ||(t.escaped&&!t.skull))return {};
+                            hasVillage=true;in>>std::ws;
+                            if(!in.eof()){
+                                if(!(in>>tag>>t.idol>>t.accepted)||tag!="GIFT"
+                                   ||(t.accepted&&(t.idol||!t.encounters||!(t.replies&11))))return {};
+                                in>>std::ws;
+                            }
+                            if(!in.eof()){
+                                if(in.peek()=='H'){
+                                    int huts;
+                                    if(!(in>>tag>>huts)||tag!="HUTS"||huts<0||huts>31)return {};
+                                    t.inspected=huts;in>>std::ws;
+                                }
+                                if(in.peek()=='F'){
+                                    if(!(in>>tag>>t.favor.facts)||tag!="FAVOR"||!t.favor.valid()||(t.favor.facts&&!t.accepted))return {};
+                                    in>>std::ws;
+                                }
+                                auto& gate=atlas.gate;
+                                if(!(in>>tag>>gate.latched>>gate.held>>gate.signedArt)||tag!="PLAZA"
+                                   ||(gate.latched&&m.fed!=5)||(room==69&&!gate.latched)
+                                   ||(gate.held&&(room!=12||gate.latched||pos!=nearest(atlas.terrain(Location::Plaza),departure::plaza::approach149).point)))return {};
+                                hasPlaza=true;
+                                if(companion&&gate.latched)return {};
+                                if(room==12&&!companion)gate.ape.pos=nearest(atlas.terrain(Location::Plaza),{pos.x-18,pos.y}).point;
+                                in>>std::ws;
+                            }
+                            if(!in.eof()){
+                                auto& gate=atlas.gate;
+                                if(!(in>>tag>>t.key>>gate.opened>>gate.mushrooms)||tag!="HEAD"
+                                  ||(t.key&&(!t.accepted||t.picker))||(gate.opened&&(!t.key||!gate.latched||room==69))
+                                  ||(gate.mushrooms&&!gate.opened))return {};
+                                in>>std::ws;
+                            }
+                            if(!in.eof()){
+                                auto& c=atlas.caves;
+                                if(!(in>>tag>>t.guide>>c.equipped>>c.seed>>c.left>>c.right>>c.side>>c.entry>>c.target>>c.progress)
+                                   ||tag!="MAZE"||(t.guide&&!t.key)||(c.equipped&&!t.guide)||c.progress<0||c.progress>6
+                                   ||(c.progress&&!t.guide)||((c.progress==6)!=(room==70||aboardGhost(Location(room)))))return {};
+                                if(c.left||c.right){
+                                    if(c.left<1||c.left>10||c.right<11||c.right>18||c.piece(c.left).group!=c.piece(c.right).group)return {};
+                                    c.rebuild();
+                                }
+                                if(room==39){
+                                    if(c.left==0||c.side<0||c.side>1||((pos.x>=320)!=bool(c.side))||(!c.mobile(c.entry)&&c.entry!=538))return {};
+                                    if(c.target&&(!c.door(c.target)||!c.reachable(pos,*c.door(c.target))))return {};
+                                }else if(c.side||c.target||c.entry||(room!=70&&!aboardGhost(Location(room))&&c.progress))return {};
+                                in>>std::ws;
+                                if(!in.eof()&&in.peek()=='N'){
+                                    if(!(in>>tag>>c.explained>>c.hintDelay>>c.watchHall>>c.emptySearchSeen)
+                                       ||tag!="NAVIGATOR"||!t.guide||c.hintDelay<0||c.hintDelay>16
+                                       ||(c.hintDelay&&(room!=39||!c.equipped||c.explained))
+                                       ||(c.watchHall&&(room!=65||!c.equipped)))return {};
+                                    in>>std::ws;
+                                }
+                                if(!in.eof()&&in.peek()=='D'){
+                                    if(!(in>>tag>>c.reactions>>c.lastDetail)||tag!="DETAILS"
+                                       ||c.reactions<1||c.reactions>26||(c.lastDetail&&!c.sharedReaction(c.lastDetail)))return {};
+                                    in>>std::ws;
+                                }
+                                if(!in.eof()){
+                                    auto& nav=atlas.navigatorTalk;
+                                    if(!(in>>tag>>nav.memory>>nav.pleas>>nav.threats>>nav.worn)
+                                        ||tag!="COLLAR"||!nav.valid(t.guide))return {};
+                                    in>>std::ws;
+                                    if(!in.eof()){
+                                        auto& g=atlas.ghosts;
+                                        if(!(in>>tag>>g.caught>>g.open)||tag!="GHOST"||(g.caught&&!t.guide)||(g.open&&!nav.allowed()))return {};
+                                        in>>std::ws;
+                                        if(!in.eof()){
+                                            auto& cargo=atlas.cargo;
+                                            if(!(in>>tag>>cargo.feather>>cargo.tickles>>cargo.jug)||tag!="CARGO"||
+                                               !cargo.valid()||(cargo.feather&&!nav.allowed()))return {};
+                                            in>>std::ws;
+                                            if(!in.eof()){
+                                                auto& a=atlas.magnet;
+                                                if(!(in>>tag>>a.key>>a.unlocked>>a.hatch>>a.fed>>a.grease)||tag!="MAGNET"
+                                                   ||(a.key&&(!nav.allowed()||!game->yard.compass))||(a.unlocked&&!a.key)
+                                                   ||(a.hatch&&!a.unlocked)||(a.fed&&(!cargo.jug||!a.unlocked))||(a.grease&&!a.fed))return {};
+                                                in>>std::ws;
+                                                if(!in.eof()){
+                                                    if(!(in>>tag>>g.squeaked>>g.oiled>>g.rightOpen>>a.tools>>cargo.crate>>cargo.root)
+                                                       ||tag!="BRIG"||(g.squeaked&&!nav.allowed())||(g.oiled&&!a.grease)
+                                                       ||((g.rightOpen||a.tools)&&!g.oiled)||((cargo.crate||cargo.root)&&!a.tools))return {};
+                                                    in>>std::ws;
+                                                    if(!in.eof()){
+                                                        auto& ret=atlas.home;
+                                                        if(!(in>>tag>>ret.bottle>>ret.learned)||tag!="ROOT"
+                                                            ||(ret.bottle&&(!cargo.root||aboardGhost(Location(room))||room==39))
+                                                            ||(ret.learned&&!ret.bottle))return {};
+                                                        in>>std::ws;
+                                                        if(!in.eof()&&in.peek()=='F'){
+                                                            int fruitState;
+                                                            if(!(in>>tag>>fruitState)||tag!="FRUIT"||fruitState<1||fruitState>2)return {};
+                                                            if(fruitState==2&&(!game->landing.banana||m.extra<(t.picked?4:2)))return {};
+                                                            game->landing.bunch=departure::Landing::Bunch(fruitState);
+                                                            in>>std::ws;
+                                                        }
+                                                        if(!in.eof()&&in.peek()=='H'){
+                                                            if(!(in>>tag)||tag!="HERMAN")return {};
+                                                            ret.withHerman=true;
+                                                            in>>std::ws;
+                                                        }
+                                                        if(weddingRoom(Location(room))&&!in.eof()){
+                                                            auto& w=atlas.wedding;
+                                                            if(!(in>>tag>>w.pierClear>>w.streetClear>>w.door>>w.revealed)||tag!="WEDDING")return {};
+                                                            in>>std::ws;
+                                                            if(!in.eof()){
+                                                                using F=departure::Finale;
+                                                                int stage;
+                                                                auto& f=w.finale;
+                                                                if(!(in>>tag>>stage>>f.used>>f.beer>>f.tick)||tag!="FINALE")return {};
+                                                                if(stage<F::Retort||stage>F::Complete||f.used<0||f.used>63)return {};
+                                                                f.stage=F::Stage(stage);
+                                                                if(!f.resting()||f.tick<0||f.tick>=270||(f.stage!=F::Ready&&f.tick))return {};
+                                                                if((f.menu()?45:159)!=room||(f.beer&&stage<F::Ready))return {};
+                                                                if(std::popcount(unsigned(f.used))>(stage==F::Rhymes?2:3))return {};
+                                                                if((stage>=F::Offer&&!f.beer)||(stage==F::Trapped&&f.beer))return {};
+                                                                in>>std::ws;
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }else if(room==73||room==75)return {};
+                                    }else if(aboardGhost(Location(room)))return {};
+                                }
+                            }
+                            if(t.picker&&room!=27&&!t.accepted)return {};
+                        }
+                    }else if(atlas.notes>31)return {};
+                }else if(room==15||atlas.notes>15)return {};
+            }else if(gap.rowing)atlas.sector=departure::Atlas::Sea;
+            if(!atlas.valid(Location(room),atlas.sector,gap.rowing))return {};
+        }else if(room==18)return {};
+        if(!valid(*findRoom(int(game->landing.atlas.monkeyRoom)),m.tiny.pos))return {};
+    }else if(onIsland&&room!=20&&room!=2)return {};
+    if(!in.eof())return {};
+    if(weddingRoom(Location(room))){
+        auto& atlas=game->landing.atlas;
+        const auto& w=atlas.wedding;
+        if(!atlas.home.learned||!atlas.home.bottle||room==78)return {};
+        if(room!=83&&!w.pierClear)return {};
+        if((room==134||room==45)&&!w.streetClear)return {};
+        if((room==83&&w.streetClear)||((room==83||room==135)&&w.door))return {};
+        if(w.revealed!=(room==45||room==159)||(w.revealed&&(!w.door||!w.streetClear)))return {};
+        if(room==159&&!w.finale.active())return {};
+        if(room==45&&!w.finale.active())atlas.wedding.finale.begin();
+    }
+    if((room==65||room==39||room==70||aboardGhost(Location(room)))&&!game->landing.atlas.gate.opened)return {};
+    if(room==39&&game->landing.atlas.caves.map.areas.empty())return {};
+    if(room==71&&!game->landing.atlas.ghosts.oiled)return {};
+    if(room==72&&(!game->landing.atlas.ghosts.open||pos.x<180))return {};
+    if(room==74&&(!game->landing.atlas.magnet.hatch||(!game->landing.atlas.magnet.fed&&pos.x>150)))return {};
+    if(aboardGhost(Location(room))&&(!game->landing.atlas.navigatorTalk.worn||game->landing.atlas.caves.equipped))return {};
+    if((room==70||aboardGhost(Location(room)))&&game->landing.atlas.caves.progress!=6)return {};
+    if((room==12||room==69)&&!hasPlaza)return {};
+    if((room==25||room==27||game->landing.atlas.notes>63)&&!hasVillage)return {};
+    if((room==11||room==16)&&!hasPeak)return {};
+    if(room==15&&!hasRiver)return {};
+    if(onIsland&&room!=2&&room!=18&&room!=20&&room!=21&&!hasAtlas)return {};
+    if(game->training.trained&&!game->shop.blade.paid)return {};
+    if(version>=10&&((c.attempts&&!game->training.record.eligible())
+       ||(c.hasShirt(game->barTalk.memory)&&(!c.attempts||game->training.record.victories<4))))return {};
+    if((yard.seasoned&&game->food.place[Kitchen::Meat]==Kitchen::Counter)
+        ||(yard.fishSeasoned&&game->food.place[Kitchen::Fish]==Kitchen::Counter))return {};
+    const auto& here=room==7&&game->supplies.moved?departure::cabinWithChest():room==48&&pole.far?shore::farSide:room==53&&yard.raided?estate::foyer::broken:room==36&&!yard.asleep?estate::guarded:room==57&&!game->toll.paid?bridge::closed:*findRoom(room,forest);
+    if(pos.x< -64||pos.y<0||pos.x>here.background.width+32||pos.y>here.background.height+32)return {};
+    if(perched){
+        if(room!=48||pos!=pole.perch())return {};
+        game->pole.phase=shore::Pole::Phase::Perched;
+    }else if(nearest(onIsland?game->landing.atlas.terrain(Location(room)):here.map,pos).distance>2)return {};
+    if(room==18){
+        auto& gap=game->landing.gap;
+        gap.level=departure::CrackPuzzle::floorOf(nearest(here.map,pos).area);
+        if((gap.level>=1&&!gap.first)||(gap.level==2&&!gap.second))return {};
+    }
+    game->skip();
+    game->talk.restoreRandom(seed);
+    if((room==39||room==70||aboardGhost(Location(room)))&&game->landing.atlas.tribe.guide)game->cabin.page=3;
+    if(room==73||room==75||room==74)game->cabin.page=4;
+    if(room==77&&game->landing.atlas.magnet.grease)game->cabin.page=4;
+    if((room==75||room==71)&&game->landing.atlas.magnet.tools)game->cabin.page=5;
+    if(room==72)game->cabin.page=game->landing.atlas.magnet.key?4:0;
+    if(game->landing.atlas.cargo.root)game->cabin.page=5;
+    game->hero.pos=pos;
+    game->hero.facing=Direction(face);
+    game->guard.facing=Direction(guard);
+    game->location=Location(room);
+    // Las partidas de 0.44 podían terminar justo después de la despedida.
+    if(room==70&&game->landing.atlas.home.learned)game->landing.atlas.home.resumeCrew(game->hero);
+    if(room==85)game->road.enter(pos,game->training.trained);
+    game->screen.camera=std::clamp(pos.x-160,0,here.background.width-320);
+    if(room==19)game->screen.camera=game->stew.seen&&pos.x>=320?192:std::min(game->stew.cameraLimit(),game->screen.camera);
+    if(room==29)game->screen.camera=v.inside?176:0;
+    if(room==37)game->screen.camera=160;
+    if(room==28)game->screen.camera=pos.x<320?0:320;
+    if(room==52)game->screen.camera=pos.x>228?here.background.width-320:0;
+    if(room==53&&cell.idol&&meeting.excuse<0)meeting.start();
+    return game;
+}
+}

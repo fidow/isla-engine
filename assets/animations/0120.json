@@ -1,0 +1,297 @@
+{
+  "palette": [
+    5,
+    52,
+    51,
+    49,
+    48,
+    53,
+    57,
+    56,
+    55,
+    57,
+    58,
+    59,
+    60,
+    62,
+    63,
+    121
+  ],
+  "mirrorFlag": false,
+  "frames": [
+    {
+      "x": 22,
+      "y": -1,
+      "dx": 0,
+      "dy": 0,
+      "u": 0,
+      "v": 0,
+      "w": 2,
+      "h": 1
+    },
+    {
+      "x": -38,
+      "y": -59,
+      "dx": 0,
+      "dy": 0,
+      "u": 2,
+      "v": 0,
+      "w": 72,
+      "h": 77
+    },
+    {
+      "x": -28,
+      "y": -51,
+      "dx": 0,
+      "dy": 0,
+      "u": 74,
+      "v": 0,
+      "w": 46,
+      "h": 65
+    },
+    {
+      "x": -22,
+      "y": -51,
+      "dx": 0,
+      "dy": 0,
+      "u": 120,
+      "v": 0,
+      "w": 48,
+      "h": 66
+    }
+  ],
+  "actions": {
+    "2": {
+      "0": {
+        "loop": true,
+        "frames": [
+          0
+        ]
+      }
+    },
+    "4": {
+      "0": {
+        "loop": true,
+        "frames": [
+          0
+        ]
+      }
+    },
+    "5": {
+      "0": {
+        "loop": true,
+        "frames": [
+          0
+        ]
+      }
+    },
+    "6": {
+      "0": {
+        "loop": true,
+        "frames": [
+          0
+        ]
+      }
+    },
+    "7": {
+      "0": {
+        "loop": true,
+        "frames": [
+          0
+        ]
+      }
+    },
+    "24": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "25": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "26": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "27": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "28": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "29": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "30": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "31": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "32": {
+      "0": {
+        "loop": true,
+        "frames": [
+          1
+        ]
+      }
+    },
+    "33": {
+      "0": {
+        "loop": true,
+        "frames": [
+          1
+        ]
+      }
+    },
+    "34": {
+      "0": {
+        "loop": true,
+        "frames": [
+          1
+        ]
+      }
+    },
+    "35": {
+      "0": {
+        "loop": true,
+        "frames": [
+          1
+        ]
+      }
+    },
+    "36": {
+      "0": {
+        "loop": true,
+        "frames": [
+          2
+        ]
+      }
+    },
+    "37": {
+      "0": {
+        "loop": true,
+        "frames": [
+          2
+        ]
+      }
+    },
+    "38": {
+      "0": {
+        "loop": true,
+        "frames": [
+          2
+        ]
+      }
+    },
+    "39": {
+      "0": {
+        "loop": true,
+        "frames": [
+          2
+        ]
+      }
+    },
+    "40": {
+      "0": {
+        "loop": true,
+        "frames": [
+          3
+        ]
+      }
+    },
+    "41": {
+      "0": {
+        "loop": true,
+        "frames": [
+          3
+        ]
+      }
+    },
+    "42": {
+      "0": {
+        "loop": true,
+        "frames": [
+          3
+        ]
+      }
+    },
+    "43": {
+      "0": {
+        "loop": true,
+        "frames": [
+          3
+        ]
+      }
+    },
+    "44": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "45": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "46": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    },
+    "47": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "counter"
+        ]
+      }
+    }
+  }
+}

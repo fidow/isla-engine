@@ -1,0 +1,124 @@
+from pathlib import Path
+import io
+from PIL import Image
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    page=browser.new_page(viewport={'width':670,'height':590})
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_function("!document.querySelector('#save').disabled")
+    canvas=page.locator('canvas')
+    def click(x,y):
+        box=canvas.bounding_box()
+        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    def save(room):
+        page.click('#save')
+        record=page.evaluate("localStorage.getItem('isla.coast.save')")
+        assert record and record.split()[2]==str(room),record
+        print(record)
+        return record
+    def snap(name):
+        canvas.screenshot(path=root/'build'/f'{name}.png')
+    page.wait_for_timeout(500)
+    page.keyboard.press('Escape')
+    # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
+    state=save(38).split()
+    def load(room,x,y):
+        state[2:5]=map(str,(room,x,y))
+        state[7]='1'
+        page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(state)+'\n')
+        page.click('#load')
+        page.wait_for_timeout(150 if room==85 else 2400)
+        save(room)
+    def press(key,delay=350):
+        page.keyboard.press(key)
+        page.wait_for_timeout(delay)
+    state[-102:-92]='1111010101'
+    state[-92]=state[-90]='1'
+    state[-103]='2'
+    assert state[1]=='23'
+    # Partida preparada con las tres pruebas, con nota.
+    state[-44:-42]=['1','1']
+    state[-47:-45]=['1','1']
+    state[-41]='1'
+    state[-10]='3'
+    state[-6]='1'
+    state[-60]='1'
+    state[-54:-49]=['1']*5
+    state[-65:-60]=['65535','65535','0','4','0']
+    state[-83]=state[-80]='1'
+    state[-15:-12]=['2','2','2']
+    state[8]='1'
+    state[-104]='1'
+    load(28,68,125)
+    snap('grog-bar')
+    press('p')
+    click(110,102)
+    page.wait_for_timeout(1300)
+    snap('grog-bag')
+    state=save(28).split()
+    assert state[-116]=='1'
+    state[-115]='1'
+    load(41,51,129)
+    click(87,192)
+    click(87,192)
+    click(170,155)
+    click(17,124)
+    page.wait_for_timeout(500)
+    snap('grog-fill')
+    press('Escape')
+    click(170,155)
+    click(170,164)
+    page.wait_for_timeout(350)
+    state=save(41).split()
+    assert state[-116:-114]==['0','2'] and 0<int(state[-111])<150
+    before=state.copy()
+    load(31,90,128)
+    click(87,192)
+    click(87,192)
+    click(170,164)
+    click(77,95)
+    page.wait_for_timeout(650)
+    snap('grog-drink')
+    for i in range(24):
+        press('Escape',240)
+        if i==4:snap('grog-door')
+    snap('grog-out')
+    state=save(31).split()
+    assert state[-109:-107]==['1','0'] and not errors,(state,errors)
+    page.click('#load')
+    page.wait_for_timeout(500)
+    snap('grog-reload')
+    assert save(31).split()[-109]=='1'
+    # Volver sin grog y pedir a Otis su palabra antes de abrirle.
+    state=before
+    state[-115]='1'
+    state[-111]='0'
+    load(31,90,128)
+    press('t')
+    click(54,91)
+    page.wait_for_timeout(600)
+    press('Escape')
+    snap('grog-news')
+    press('3')
+    press('Escape')
+    snap('grog-promise')
+    press('3')
+    press('Escape')
+    state=save(31).split()
+    assert state[-107]=='2',state
+    state[-115]='2'
+    state[-111]='150'
+    load(31,90,128)
+    click(87,192)
+    click(87,192)
+    click(170,164)
+    click(54,91)
+    page.wait_for_timeout(650)
+    for i in range(24):press('Escape',240)
+    state=save(31).split()
+    assert state[-109:-106]==['1','0','2'] and not errors,(state,errors)
+    browser.close()

@@ -1,0 +1,59 @@
+{
+  "name": "cu-sword",
+  "width": 320,
+  "height": 144,
+  "areas": [
+    {
+      "corners": [
+        [
+          34,
+          116
+        ],
+        [
+          39,
+          116
+        ],
+        [
+          39,
+          120
+        ],
+        [
+          33,
+          120
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [
+    [
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  ],
+  "objects": [
+    {
+      "id": 723,
+      "name": "",
+      "x": 184,
+      "y": 40,
+      "width": 88,
+      "height": 80,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    }
+  ],
+  "transitions": [],
+  "masks": [],
+  "scaling": []
+}

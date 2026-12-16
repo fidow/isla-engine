@@ -1,0 +1,83 @@
+"""Escotilla, pluma, dos cosquillas, partida y jarra de grog."""
+from pathlib import Path
+from PIL import Image
+import json
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_selector('#debug:enabled', timeout=60000)
+    canvas = page.locator('canvas')
+    def key(name):
+        page.keyboard.press(name)
+        page.wait_for_timeout(220)
+    def tap(x, y):
+        box = canvas.bounding_box()
+        canvas.tap(position={'x':x*box['width']/320, 'y':y*box['height']/200})
+        page.wait_for_timeout(300)
+    def snap(name, menu=False, debug=False):
+        page.wait_for_timeout(300)
+        path = root/'build'/f'debug-{name}.png'
+        canvas.screenshot(path=path)
+        with Image.open(path) as raw:
+            frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
+            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            return frame
+    def jump(n):
+        key('F8')
+        tap(291,32)
+        snap('lava-menu',menu=True)
+        key(str(n))
+    def crop(im,rect):return im.crop(rect).tobytes()
+    key('F8')
+    tap(258,162)
+    snap('bodega-menu',menu=True)
+    key('1')
+    deck=snap('bodega-cubierta',debug=True)
+    tap(258,124)
+    page.wait_for_timeout(1600)
+    bunks=snap('bodega-literas',debug=True)
+    assert crop(bunks,(5,26,118,65))!=crop(deck,(5,26,118,65))
+    tap(270,72)
+    page.wait_for_timeout(1900)
+    hull=snap('bodega-pollos',debug=True)
+    assert crop(hull,(5,26,118,65))!=crop(bunks,(5,26,118,65))
+    key('p')
+    tap(174,115)
+    page.wait_for_timeout(1600)
+    key('Escape')
+    feather=snap('bodega-pluma',debug=True)
+    assert len(set(feather.crop((157,162,291,171)).getdata()))>1
+    tap(34,77)
+    page.wait_for_timeout(1400)
+    for n in (1,2):
+        key('u')
+        tap(166,165)
+        tap(135,55)
+        page.wait_for_timeout(1650)
+        if n==1:
+            page.click('#save')
+            key('r')
+            page.click('#load')
+            page.wait_for_timeout(500)
+            first=snap('bodega-primera',debug=True)
+    second=snap('bodega-segunda',debug=True)
+    assert crop(first,(56,88,72,112))!=crop(second,(56,88,72,112))
+    key('p')
+    tap(63,95)
+    page.wait_for_timeout(850)
+    jug=snap('bodega-jarra',debug=True)
+    assert len(set(jug.crop((157,171,291,180)).getdata()))>1
+    tap(39,70)
+    page.wait_for_timeout(1200)
+    aboard=snap('bodega-regreso',debug=True)
+    assert crop(aboard,(5,26,118,65))!=crop(bunks,(5,26,118,65))
+    assert not errors,errors
+    browser.close()
+    print('OK escotilla, pluma, carga, cosquillas, jarra y cubierta')

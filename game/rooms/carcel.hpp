@@ -1,0 +1,202 @@
+#pragma once
+#include "game/rooms/tienda.hpp"
+#include "game/puzzles/grog.hpp"
+#include "engine/inventory/actions.hpp"
+
+namespace lookout::jail {
+struct Prison {
+    bool fresh=false,met=false,named=false,asked=false,ate=false;
+    bool exchanged=false,file=false,idol=false;
+    int clock=0;
+    grog::Mugs mugs;
+    int pact=0; // 0 sin noticias, 1 nota leída, 2 promesa de embarcar
+    bool hasLetter=false;
+    enum class Escape { None, Drink, Rust, Open, Offer, Run, Rat };
+    Escape escape=Escape::None;
+    bool direct=false;
+    void line(const std::string& key,bool player=false){
+        for(auto& text:grog::lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
+    }
+    void pour(int mug,int target){
+        using enum grog::Result;
+        switch(mugs.unlock(mug,target)){
+        case EmptyMug:line("empty",true);break;
+        case Ruined:line("ruined",true);break;
+        case FreedOtis:
+            direct=target==418;
+            escape=Escape::Drink;
+            prisoner.path={{54,125}};
+            line("drink");line("darn");break;
+        case FreedRat:
+            escape=Escape::Rat;
+            neighbour.path={{126,112},{173,125},approach413};break;
+        default:break;
+        }
+    }
+    void advanceEscape(){
+        using enum Escape;
+        if(escape==Rat){
+            if(!neighbour.path.empty())return;
+            if(!mugs.otisFree){line("sarcasm");line("lawyer");}
+            escape=None;
+            return;
+        }
+        if(!pages.empty()||!prisoner.path.empty())return;
+        switch(escape){
+        case Drink:
+            escape=Rust;prisoner.path={{15,118},{54,125}};
+            if(direct)line("oops",true);
+            line("usedTo");break;
+        case Rust:
+            escape=Open;prisoner.path={{72,136},{150,136}};
+            line("free");line("thanks");break;
+        case Open:
+            escape=Offer;
+            if(pact==2){line("fool");line("laugh");}
+            else{
+                if(!named){line("name");named=true;}
+                line("offer");line("crew",true);line("captive",true);
+                line("see");line("well");line("pirate");line("distraction");
+            }
+            break;
+        case Offer:
+            escape=Run;prisoner.path={approach413};break;
+        case Run:
+            escape=None;
+            if(pact==2){line("but",true);line("deal",true);line("return",true);}
+            else{line("trick",true);line("clever",true);}
+            break;
+        default:break;
+        }
+    }
+    Dialogue pages;
+    bool conversation=false,meal=false;
+    Actor prisoner{otis,{21,122},Right,{}};
+    Actor neighbour{cellmate,{126,112},Left,{}};
+    bool active()const{return escape!=Escape::None||conversation||!pages.empty();}
+    const Hotspot* hit(Point p)const{
+        for(int id:{418,416,417,413,414,415,925})
+            for(auto& obj:scene.objects)if(obj.id==id&&obj.contains(p)){
+                if(mugs.otisFree&&(id==414||id==416||id==418))continue;
+                if(mugs.ratFree&&(id==415||id==417))continue;
+                if(id==418&&named){
+                    static const Hotspot known=[](Hotspot h){h.name=lines.at("name").front();return h;}(obj);
+                    return &known;
+                }
+                return &obj;
+            }
+        return nullptr;
+    }
+    void say(const std::string& key,bool player=false){
+        for(auto& t:lines.at(key))pages.say(player?Voice::Player:Voice::Other,t);
+    }
+    void begin(){
+        conversation=true;
+        say(met?"again":"rescue");
+        met=true;
+    }
+    std::vector<std::string> options(bool spray)const{
+        if(!conversation||!pages.empty())return {};
+        if(meal)return {"gross","roast"};
+        std::vector<std::string> out;
+        if(!named)out.push_back("who");
+        if(!ate)out.push_back("food");
+        if(!asked&&!exchanged)out.push_back(spray?"askFile":"help");
+        if(hasLetter&&pact<2)out.push_back(pact?"enlist":"news");
+        out.push_back("leave");
+        return out;
+    }
+    void select(int n,bool spray){
+        auto list=options(spray);
+        if(n<0||n>=int(list.size()))return;
+        auto key=list[n];
+        if(key=="news"){
+            pact=1;line(key,true);line("what");line("note",true);line("kidnapped");line("anger");line("door");return;
+        }
+        if(key=="enlist"){pact=2;line(key,true);line("yes");line("until");conversation=false;return;}
+        say(key,true);
+        if(key=="who"){named=true;say("introduction");say("innocent");}
+        if(key=="askFile"){asked=true;say("noFile");say("deal");}
+        if(key=="help"){asked=true;say("free");say("vermin");say("trade");}
+        if(key=="food"){ate=meal=true;say("menu");if(!exchanged)say("aunt");say("leftovers");}
+        if(key=="gross"||key=="roast"){meal=false;say(key=="gross"?"asked":"tail");}
+        if(key=="leave")conversation=false;
+    }
+    void skip(){
+        if(!pages.empty())pages.clear();
+        else conversation=meal=false;
+    }
+    void interact(Verb verb,int item,store::Shop& shop){
+        if(verb==Verb::Look){say("nervous",true);return;}
+        if(verb==Verb::Give||verb==Verb::Use){
+            if(item==409&&shop.mintBought&&!fresh){
+                fresh=true;say("fresh");begin();
+            }else if(item==889&&fresh&&!exchanged){
+                exchanged=true;say("thanks");say(asked?"promised":"gift");
+            }else if(item==893)say(file?"needFile":"hate",file);
+            else {say("freedom");if(!fresh)say("mintHint");else if(asked&&!exchanged)say("ratHint");}
+            if(!shop.mintUnlocked)say("smell",true);
+        }else if(fresh)begin();
+        else if(shop.mintUnlocked)say("refuse",true);
+        else {say("victim");say("breath",true);say("disgust",true);say("rats");}
+        shop.mintUnlocked=true;
+    }
+    void step(){
+        clock=(clock+1)%3600;
+        pages.step();
+        if(escape!=Escape::None){
+            prisoner.step(3,1);neighbour.step(3,1);advanceEscape();return;
+        }
+        if(active()){
+            if(prisoner.pos!=Point{54,125})prisoner.path={{54,125}};
+            else {prisoner.path.clear();prisoner.facing=Right;}
+        }else if(prisoner.path.empty())prisoner.path.push_back(prisoner.pos.x<50?Point{73,118}:Point{21,122});
+        prisoner.step(2,1);
+        if(clock%60==1){
+            constexpr int x[]={150,166,126,166,150,126};
+            neighbour.path.push_back({x[(clock/60)%6],112});
+        }
+        neighbour.step(2,1);
+    }
+    void draw(Screen& screen)const{
+        const Bitmap flames[]={img424,img425,img426,img427,img428,img429,img430,img431,img432};
+        for(int i=0;i<3;++i)screen.tile(flames[3*i+((clock/4+i*2)%3)],{96+96*i,72},0);
+        bool talking=!pages.empty()&&pages.current().voice==Voice::Other;
+        if(mugs.ratFree){
+            screen.tile(img415,{136,80},0);screen.tile(img422,{168,88},0);screen.tile(img423,{160,96},0);
+        }
+        if(!mugs.ratFree||escape==Escape::Rat)neighbour.render(screen,0,255,true);
+        if(mugs.otisFree&&escape!=Escape::Drink){
+            if(escape==Escape::Rust){screen.tile(img420,{72,88},0);prisoner.render(screen,0,255,true);}
+            else{
+                screen.tile(img421,{56,96},0);
+                if(escape==Escape::Open||escape==Escape::Offer||escape==Escape::Run)
+                    prisoner.render(screen,0,255,false);
+            }
+            return;
+        }
+        if(!active()||prisoner.pos!=Point{54,125}){
+            prisoner.render(screen,0,255,true);
+            return;
+        }
+        // LS 202 abre la mirilla antes de colocar los brazos y la cabeza.
+        screen.tile(img419,{48,80},0);
+        const auto& tracks=otis.actions.at(4*(talking?12:13)+Right);
+        for(auto& layer:tracks){
+            if(layer.frames.empty()||layer.layer<2)continue;
+            int frame=layer.frames[(prisoner.tick/5)%layer.frames.size()];
+            if(frame>=0)screen.draw(otis.atlas,otis.cells.at(frame),prisoner.pos,false,255,0,layer.layer==2);
+        }
+    }
+    std::array<int,5> inventory(bool raided,const store::Shop& shop)const{
+        return {raided?892:0,raided&&!idol?890:0,raided&&!idol?891:0,
+                idol?884:exchanged?893:raided?889:0,shop.mintBought&&!fresh?409:0};
+    }
+    const std::u32string& title(int id)const{
+        if(id==409)return lines.at("mint").front();
+        if(id==893)return lines.at(file?"file":"cake").front();
+        if(id==884)return lines.at("idol").front();
+        return estate::foyer::script.at("items").at(id==892?0:id==890?1:id==891?2:3);
+    }
+};
+}

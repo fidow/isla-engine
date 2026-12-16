@@ -1,0 +1,3305 @@
+{
+  "resumen": {
+    "acciones_con_viaje": 108,
+    "rutas": 222,
+    "directas": 138,
+    "delegadas": 84,
+    "con_retorno": 76
+  },
+  "rutas": [
+    {
+      "archivo": 33,
+      "objeto": 435,
+      "nombre": "barranco",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0435@0020"
+      ],
+      "destino": 38,
+      "entrada": 494,
+      "caminar": [
+        244,
+        106
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 33,
+      "objeto": 436,
+      "nombre": "arco",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0436@001C"
+      ],
+      "destino": 35,
+      "entrada": 458,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 33,
+      "objeto": 437,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0437@0041"
+      ],
+      "destino": 28,
+      "entrada": 322,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 38,
+      "objeto": 494,
+      "nombre": "escaleras",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0494@0045"
+      ],
+      "destino": 83,
+      "entrada": 862,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 38,
+      "objeto": 494,
+      "nombre": "escaleras",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0494@0057"
+      ],
+      "destino": 83,
+      "entrada": 862,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 38,
+      "objeto": 494,
+      "nombre": "escaleras",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0494@006E"
+      ],
+      "destino": 33,
+      "entrada": 435,
+      "caminar": [
+        346,
+        133
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 38,
+      "objeto": 496,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0496@0022"
+      ],
+      "destino": 85,
+      "entrada": 868,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 61,
+      "objeto": 719,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0719@0049"
+      ],
+      "destino": 85,
+      "entrada": 866,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 28,
+      "objeto": 322,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0322@0091"
+      ],
+      "destino": 33,
+      "entrada": 437,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 28,
+      "objeto": 323,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0323@0057",
+        "LS_0218@0018"
+      ],
+      "destino": 41,
+      "entrada": 894,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 29,
+      "objeto": 381,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0381@007E"
+      ],
+      "destino": 35,
+      "entrada": 452,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 35,
+      "objeto": 452,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0452@0074"
+      ],
+      "destino": 29,
+      "entrada": 381,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 35,
+      "objeto": 458,
+      "nombre": "arco",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0458@0088"
+      ],
+      "destino": 83,
+      "entrada": 863,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 35,
+      "objeto": 458,
+      "nombre": "arco",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0458@009A"
+      ],
+      "destino": 83,
+      "entrada": 863,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 35,
+      "objeto": 458,
+      "nombre": "arco",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0458@00A2"
+      ],
+      "destino": 33,
+      "entrada": 436,
+      "caminar": [
+        992,
+        114
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 35,
+      "objeto": 459,
+      "nombre": "arco",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0459@002F"
+      ],
+      "destino": 34,
+      "entrada": 442,
+      "caminar": [
+        750,
+        128
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 41,
+      "objeto": 894,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0894@0048"
+      ],
+      "destino": 28,
+      "entrada": 323,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 83,
+      "objeto": 863,
+      "nombre": "muelle",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0863@0047"
+      ],
+      "destino": 35,
+      "entrada": 458,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 30,
+      "objeto": 401,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0401@0092",
+        "LS_0204@003E"
+      ],
+      "destino": 34,
+      "entrada": 446,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 31,
+      "objeto": 413,
+      "nombre": "puerta",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0413@0049"
+      ],
+      "destino": 34,
+      "entrada": 443,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 32,
+      "objeto": 433,
+      "nombre": "calle",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0433@001D"
+      ],
+      "destino": 34,
+      "entrada": 441,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 34,
+      "objeto": 440,
+      "nombre": "mansión de la Gobernadora",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0440@0031"
+      ],
+      "destino": 36,
+      "entrada": 474,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 34,
+      "objeto": 441,
+      "nombre": "callejón",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0441@0025"
+      ],
+      "destino": 32,
+      "entrada": 433,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 34,
+      "objeto": 442,
+      "nombre": "arco",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0442@0021"
+      ],
+      "destino": 35,
+      "entrada": 459,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 34,
+      "objeto": 443,
+      "nombre": "entrada",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0443@0024"
+      ],
+      "destino": 31,
+      "entrada": 413,
+      "caminar": [
+        262,
+        120
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 34,
+      "objeto": 446,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0446@0059"
+      ],
+      "destino": 30,
+      "entrada": 401,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 34,
+      "objeto": 447,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0447@0056"
+      ],
+      "destino": 78,
+      "entrada": 819,
+      "caminar": [
+        145,
+        142
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 34,
+      "objeto": 968,
+      "nombre": "caniches piraña asesinos",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0968@0030",
+        "OC_0440@0031"
+      ],
+      "destino": 36,
+      "entrada": 474,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 53,
+      "objeto": 633,
+      "nombre": "puerta",
+      "verbo": 1,
+      "accion": "Abrir",
+      "ruta": [
+        "OC_0633@0036",
+        "LS_0217@0372"
+      ],
+      "destino": 83,
+      "entrada": 862,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 53,
+      "objeto": 633,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0633@006E"
+      ],
+      "destino": 36,
+      "entrada": 473,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 78,
+      "objeto": 819,
+      "nombre": "salida",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0819@0022"
+      ],
+      "destino": 34,
+      "entrada": 447,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 78,
+      "objeto": 820,
+      "nombre": "salida",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0820@0022"
+      ],
+      "destino": 34,
+      "entrada": 447,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 36,
+      "objeto": 473,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0473@0048"
+      ],
+      "destino": 53,
+      "entrada": 633,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 36,
+      "objeto": 474,
+      "nombre": "senda",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0474@001D"
+      ],
+      "destino": 34,
+      "entrada": 440,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 43,
+      "objeto": 593,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0593@001E"
+      ],
+      "destino": 85,
+      "entrada": 871,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 43,
+      "objeto": 595,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0595@001E"
+      ],
+      "destino": 85,
+      "entrada": 871,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@002B"
+      ],
+      "destino": 64,
+      "entrada": 727,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@003D"
+      ],
+      "destino": 215,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@004F"
+      ],
+      "destino": 211,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@00D8"
+      ],
+      "destino": 203,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@00EA"
+      ],
+      "destino": 211,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@00FC"
+      ],
+      "destino": 207,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@010E"
+      ],
+      "destino": 207,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@0120"
+      ],
+      "destino": 205,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@0132"
+      ],
+      "destino": 208,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@0144"
+      ],
+      "destino": 202,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@0156"
+      ],
+      "destino": 211,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@0168"
+      ],
+      "destino": 209,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@017A"
+      ],
+      "destino": 215,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@018C"
+      ],
+      "destino": 207,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0666@019E"
+      ],
+      "destino": 210,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@002B"
+      ],
+      "destino": 64,
+      "entrada": 727,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@003D"
+      ],
+      "destino": 215,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@004F"
+      ],
+      "destino": 211,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@00D8"
+      ],
+      "destino": 203,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@00EA"
+      ],
+      "destino": 211,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@00FC"
+      ],
+      "destino": 207,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@010E"
+      ],
+      "destino": 207,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@0120"
+      ],
+      "destino": 205,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@0132"
+      ],
+      "destino": 208,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@0144"
+      ],
+      "destino": 202,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@0156"
+      ],
+      "destino": 211,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@0168"
+      ],
+      "destino": 209,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@017A"
+      ],
+      "destino": 215,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@018C"
+      ],
+      "destino": 207,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 666,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0666@01AB",
+        "OC_0666@019E"
+      ],
+      "destino": 210,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@002B"
+      ],
+      "destino": 64,
+      "entrada": 727,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@003D"
+      ],
+      "destino": 215,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@004F"
+      ],
+      "destino": 211,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@00D8"
+      ],
+      "destino": 203,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@00EA"
+      ],
+      "destino": 211,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@00FC"
+      ],
+      "destino": 207,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@010E"
+      ],
+      "destino": 207,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@0120"
+      ],
+      "destino": 205,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@0132"
+      ],
+      "destino": 208,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@0144"
+      ],
+      "destino": 202,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@0156"
+      ],
+      "destino": 211,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@0168"
+      ],
+      "destino": 209,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@017A"
+      ],
+      "destino": 215,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@018C"
+      ],
+      "destino": 207,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 667,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0667@0022",
+        "OC_0666@019E"
+      ],
+      "destino": 210,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@002B"
+      ],
+      "destino": 216,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@003D"
+      ],
+      "destino": 205,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@004F"
+      ],
+      "destino": 202,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@0061"
+      ],
+      "destino": 218,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@0073"
+      ],
+      "destino": 201,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@0085"
+      ],
+      "destino": 212,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@0097"
+      ],
+      "destino": 214,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@00A9"
+      ],
+      "destino": 61,
+      "entrada": 719,
+      "caminar": [
+        13,
+        125
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@00BB"
+      ],
+      "destino": 220,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@00CD"
+      ],
+      "destino": 216,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@00DF"
+      ],
+      "destino": 204,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@00F1"
+      ],
+      "destino": 220,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@0103"
+      ],
+      "destino": 210,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@0115"
+      ],
+      "destino": 213,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@0127"
+      ],
+      "destino": 85,
+      "entrada": 866,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@0139"
+      ],
+      "destino": 208,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0668@014B"
+      ],
+      "destino": 213,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@002B"
+      ],
+      "destino": 216,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@003D"
+      ],
+      "destino": 205,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@004F"
+      ],
+      "destino": 202,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@0061"
+      ],
+      "destino": 218,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@0073"
+      ],
+      "destino": 201,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@0085"
+      ],
+      "destino": 212,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@0097"
+      ],
+      "destino": 214,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@00A9"
+      ],
+      "destino": 61,
+      "entrada": 719,
+      "caminar": [
+        13,
+        125
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@00BB"
+      ],
+      "destino": 220,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@00CD"
+      ],
+      "destino": 216,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@00DF"
+      ],
+      "destino": 204,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@00F1"
+      ],
+      "destino": 220,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@0103"
+      ],
+      "destino": 210,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@0115"
+      ],
+      "destino": 213,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@0127"
+      ],
+      "destino": 85,
+      "entrada": 866,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@0139"
+      ],
+      "destino": 208,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 668,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0668@0158",
+        "OC_0668@014B"
+      ],
+      "destino": 213,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@002B"
+      ],
+      "destino": 206,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@003D"
+      ],
+      "destino": 203,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@004F"
+      ],
+      "destino": 212,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@007D"
+      ],
+      "destino": 220,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@008F"
+      ],
+      "destino": 219,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@00A1"
+      ],
+      "destino": 219,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@00B3"
+      ],
+      "destino": 217,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@00C5"
+      ],
+      "destino": 214,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@00D7"
+      ],
+      "destino": 204,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@00E9"
+      ],
+      "destino": 213,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@00FB"
+      ],
+      "destino": 212,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@010D"
+      ],
+      "destino": 217,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@011F"
+      ],
+      "destino": 201,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@0131"
+      ],
+      "destino": 205,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0669@0143"
+      ],
+      "destino": 215,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@002B"
+      ],
+      "destino": 206,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@003D"
+      ],
+      "destino": 203,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@004F"
+      ],
+      "destino": 212,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@007D"
+      ],
+      "destino": 220,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@008F"
+      ],
+      "destino": 219,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@00A1"
+      ],
+      "destino": 219,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@00B3"
+      ],
+      "destino": 217,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@00C5"
+      ],
+      "destino": 214,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@00D7"
+      ],
+      "destino": 204,
+      "entrada": 666,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@00E9"
+      ],
+      "destino": 213,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@00FB"
+      ],
+      "destino": 212,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@010D"
+      ],
+      "destino": 217,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@011F"
+      ],
+      "destino": 201,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@0131"
+      ],
+      "destino": 205,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 58,
+      "objeto": 669,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0669@0150",
+        "OC_0669@0143"
+      ],
+      "destino": 215,
+      "entrada": 669,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 59,
+      "objeto": 679,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0679@0022"
+      ],
+      "destino": 85,
+      "entrada": 870,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 60,
+      "objeto": 713,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0713@0041"
+      ],
+      "destino": 43,
+      "entrada": 592,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 85,
+      "objeto": 864,
+      "nombre": "isla",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0864@001C",
+        "OC_0865@001D"
+      ],
+      "destino": 48,
+      "entrada": 597,
+      "caminar": [
+        22,
+        134
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 85,
+      "objeto": 865,
+      "nombre": "costa",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0865@001D"
+      ],
+      "destino": 48,
+      "entrada": 597,
+      "caminar": [
+        22,
+        134
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 85,
+      "objeto": 866,
+      "nombre": "cruce",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0866@001D"
+      ],
+      "destino": 218,
+      "entrada": 668,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 85,
+      "objeto": 867,
+      "nombre": "esplanada",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0867@0021"
+      ],
+      "destino": 52,
+      "entrada": 623,
+      "caminar": [
+        430,
+        130
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 85,
+      "objeto": 868,
+      "nombre": "puesto de vigía",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0868@0027"
+      ],
+      "destino": 38,
+      "entrada": 496,
+      "caminar": [
+        228,
+        141
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 85,
+      "objeto": 869,
+      "nombre": "puente",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0869@002A"
+      ],
+      "destino": 57,
+      "entrada": 635,
+      "caminar": [
+        78,
+        136
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 85,
+      "objeto": 869,
+      "nombre": "puente",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0869@0035"
+      ],
+      "destino": 57,
+      "entrada": 636,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 85,
+      "objeto": 870,
+      "nombre": "luces@@@@@@@@@@@@@",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0870@002A"
+      ],
+      "destino": 59,
+      "entrada": 679,
+      "caminar": [
+        53,
+        121
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 85,
+      "objeto": 871,
+      "nombre": "casa",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0871@001C"
+      ],
+      "destino": 43,
+      "entrada": 593,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 85,
+      "objeto": 872,
+      "nombre": "pueblo",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0872@003E"
+      ],
+      "destino": 83,
+      "entrada": 862,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 85,
+      "objeto": 872,
+      "nombre": "pueblo",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0872@0050"
+      ],
+      "destino": 83,
+      "entrada": 862,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 85,
+      "objeto": 872,
+      "nombre": "pueblo",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0872@0058"
+      ],
+      "destino": 33,
+      "entrada": 435,
+      "caminar": [
+        307,
+        133
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 85,
+      "objeto": 994,
+      "nombre": "Sword Master",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0994@0059"
+      ],
+      "destino": 61,
+      "entrada": 719,
+      "caminar": [
+        13,
+        125
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 7,
+      "objeto": 90,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0090@0022"
+      ],
+      "destino": 19,
+      "entrada": 261,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 8,
+      "objeto": 93,
+      "nombre": "escalera",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0093@002F"
+      ],
+      "destino": 9,
+      "entrada": 110,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 9,
+      "objeto": 109,
+      "nombre": "escalera",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0109@002F"
+      ],
+      "destino": 19,
+      "entrada": 262,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 9,
+      "objeto": 110,
+      "nombre": "escotilla",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0110@0030"
+      ],
+      "destino": 8,
+      "entrada": 93,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 9,
+      "objeto": 111,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0111@001E"
+      ],
+      "destino": 14,
+      "entrada": 184,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 14,
+      "objeto": 184,
+      "nombre": "escalera",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0184@0032"
+      ],
+      "destino": 9,
+      "entrada": 111,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 17,
+      "objeto": 250,
+      "nombre": "cubierta",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0250@009A"
+      ],
+      "destino": 19,
+      "entrada": 266,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 19,
+      "objeto": 261,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0261@0076"
+      ],
+      "destino": 7,
+      "entrada": 90,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 19,
+      "objeto": 262,
+      "nombre": "escotilla",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0262@0030"
+      ],
+      "destino": 9,
+      "entrada": 109,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 19,
+      "objeto": 266,
+      "nombre": "escala de cuerda",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0266@004C"
+      ],
+      "destino": 17,
+      "entrada": 250,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 37,
+      "objeto": 477,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0477@0041"
+      ],
+      "destino": 48,
+      "entrada": 596,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 37,
+      "objeto": 486,
+      "nombre": "puerta@@@@@@@@@@@@@@@@@@",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0486@0067",
+        "LS_0205@0508"
+      ],
+      "destino": 48,
+      "entrada": 596,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 37,
+      "objeto": 488,
+      "nombre": "tunel",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0488@0024",
+        "LS_0207@0198"
+      ],
+      "destino": 48,
+      "entrada": 596,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 48,
+      "objeto": 596,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0596@0055"
+      ],
+      "destino": 37,
+      "entrada": 477,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 48,
+      "objeto": 597,
+      "nombre": "camino",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0597@0049"
+      ],
+      "destino": 85,
+      "entrada": 865,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 51,
+      "objeto": 616,
+      "nombre": "fuera",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0616@001D"
+      ],
+      "destino": 52,
+      "entrada": 621,
+      "caminar": [
+        78,
+        87
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 52,
+      "objeto": 623,
+      "nombre": "camino",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0623@001E"
+      ],
+      "destino": 85,
+      "entrada": 867,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 64,
+      "objeto": 727,
+      "nombre": "camino del bosque",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0727@0029"
+      ],
+      "destino": 85,
+      "entrada": 866,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 74,
+      "objeto": 771,
+      "nombre": "escalera",
+      "verbo": 8,
+      "accion": "Usar",
+      "ruta": [
+        "OC_0771@0023"
+      ],
+      "destino": 75,
+      "entrada": 784,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 74,
+      "objeto": 771,
+      "nombre": "escalera",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0771@0023"
+      ],
+      "destino": 75,
+      "entrada": 784,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 12,
+      "objeto": 138,
+      "nombre": "gigantesca cabeza de mono",
+      "verbo": 8,
+      "accion": "Usar",
+      "ruta": [
+        "OC_0138@0097"
+      ],
+      "destino": 65,
+      "entrada": 731,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 12,
+      "objeto": 138,
+      "nombre": "gigantesca cabeza de mono",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0138@0097"
+      ],
+      "destino": 65,
+      "entrada": 731,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 12,
+      "objeto": 139,
+      "nombre": "jungla",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0139@0030"
+      ],
+      "destino": 5,
+      "entrada": 64,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 39,
+      "objeto": 507,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0507@001D",
+        "LS_0205@0025"
+      ],
+      "destino": 70,
+      "entrada": 745,
+      "caminar": [
+        110,
+        96
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 39,
+      "objeto": 507,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0507@001D",
+        "LS_0205@003C"
+      ],
+      "destino": 65,
+      "entrada": 732,
+      "caminar": [
+        940,
+        101
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 39,
+      "objeto": 508,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0508@001D",
+        "LS_0205@0025"
+      ],
+      "destino": 70,
+      "entrada": 745,
+      "caminar": [
+        110,
+        96
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 39,
+      "objeto": 508,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0508@001D",
+        "LS_0205@003C"
+      ],
+      "destino": 65,
+      "entrada": 732,
+      "caminar": [
+        940,
+        101
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 39,
+      "objeto": 509,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0509@0037",
+        "LS_0205@0025"
+      ],
+      "destino": 70,
+      "entrada": 745,
+      "caminar": [
+        110,
+        96
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 39,
+      "objeto": 509,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0509@0037",
+        "LS_0205@003C"
+      ],
+      "destino": 65,
+      "entrada": 732,
+      "caminar": [
+        940,
+        101
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 39,
+      "objeto": 510,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0510@0037",
+        "LS_0205@0025"
+      ],
+      "destino": 70,
+      "entrada": 745,
+      "caminar": [
+        110,
+        96
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 39,
+      "objeto": 510,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0510@0037",
+        "LS_0205@003C"
+      ],
+      "destino": 65,
+      "entrada": 732,
+      "caminar": [
+        940,
+        101
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 39,
+      "objeto": 538,
+      "nombre": "cueva",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0538@003B",
+        "LS_0205@0025"
+      ],
+      "destino": 70,
+      "entrada": 745,
+      "caminar": [
+        110,
+        96
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 39,
+      "objeto": 538,
+      "nombre": "cueva",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0538@003B",
+        "LS_0205@003C"
+      ],
+      "destino": 65,
+      "entrada": 732,
+      "caminar": [
+        940,
+        101
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 65,
+      "objeto": 731,
+      "nombre": "cabeza de mono",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0731@0026",
+        "LS_0201@007D"
+      ],
+      "destino": 12,
+      "entrada": 138,
+      "caminar": [
+        808,
+        92
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 65,
+      "objeto": 732,
+      "nombre": "cueva",
+      "verbo": 255,
+      "accion": null,
+      "ruta": [
+        "OC_0732@0026"
+      ],
+      "destino": 70,
+      "entrada": 745,
+      "caminar": [
+        110,
+        96
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 69,
+      "objeto": 733,
+      "nombre": "tierra de monos",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0733@0027"
+      ],
+      "destino": 12,
+      "entrada": 160,
+      "caminar": [
+        790,
+        104
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 70,
+      "objeto": 745,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0745@0040"
+      ],
+      "destino": 65,
+      "entrada": 732,
+      "caminar": [
+        940,
+        101
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 70,
+      "objeto": 746,
+      "nombre": "barco fantasma",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0746@0082"
+      ],
+      "destino": 77,
+      "entrada": 818,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 71,
+      "objeto": 750,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0750@0041"
+      ],
+      "destino": 77,
+      "entrada": 803,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 72,
+      "objeto": 754,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0754@0025"
+      ],
+      "destino": 77,
+      "entrada": 801,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 73,
+      "objeto": 760,
+      "nombre": "pasadizo",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0760@0026"
+      ],
+      "destino": 75,
+      "entrada": 782,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 73,
+      "objeto": 761,
+      "nombre": "escalera",
+      "verbo": 8,
+      "accion": "Usar",
+      "ruta": [
+        "OC_0761@0029"
+      ],
+      "destino": 77,
+      "entrada": 804,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 73,
+      "objeto": 761,
+      "nombre": "escalera",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0761@0029"
+      ],
+      "destino": 77,
+      "entrada": 804,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 4,
+      "objeto": 52,
+      "nombre": "cauce del río",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0052@0025"
+      ],
+      "destino": 15,
+      "entrada": 186,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 4,
+      "objeto": 61,
+      "nombre": "charca",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0061@001E"
+      ],
+      "destino": 40,
+      "entrada": 575,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 5,
+      "objeto": 64,
+      "nombre": "explanada",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0064@0021"
+      ],
+      "destino": 12,
+      "entrada": 139,
+      "caminar": [
+        224,
+        136
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 5,
+      "objeto": 69,
+      "nombre": "charca",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0069@0030"
+      ],
+      "destino": 40,
+      "entrada": 575,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 6,
+      "objeto": 78,
+      "nombre": "pueblo",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0078@001E"
+      ],
+      "destino": 25,
+      "entrada": 308,
+      "caminar": [
+        506,
+        133
+      ],
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 75,
+      "objeto": 782,
+      "nombre": "pasadizo",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0782@0027"
+      ],
+      "destino": 73,
+      "entrada": 760,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 75,
+      "objeto": 784,
+      "nombre": "escotilla",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0784@00BC"
+      ],
+      "destino": 74,
+      "entrada": 771,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 77,
+      "objeto": 801,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0801@0041"
+      ],
+      "destino": 72,
+      "entrada": 754,
+      "caminar": [
+        249,
+        117
+      ],
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 77,
+      "objeto": 803,
+      "nombre": "puerta@@@@@@@@@@@",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0803@016E"
+      ],
+      "destino": 71,
+      "entrada": 750,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 77,
+      "objeto": 804,
+      "nombre": "escotilla",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0804@0021"
+      ],
+      "destino": 73,
+      "entrada": 761,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 77,
+      "objeto": 818,
+      "nombre": "cueva",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0818@001D"
+      ],
+      "destino": 70,
+      "entrada": 748,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": false
+    },
+    {
+      "archivo": 11,
+      "objeto": 122,
+      "nombre": "camino abajo",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0122@0024"
+      ],
+      "destino": 16,
+      "entrada": 246,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 15,
+      "objeto": 185,
+      "nombre": "peldaños",
+      "verbo": 8,
+      "accion": "Usar",
+      "ruta": [
+        "OC_0185@0023",
+        "LS_0203@001E"
+      ],
+      "destino": 16,
+      "entrada": 247,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 15,
+      "objeto": 185,
+      "nombre": "peldaños",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0185@0023",
+        "LS_0203@001E"
+      ],
+      "destino": 16,
+      "entrada": 247,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 16,
+      "objeto": 246,
+      "nombre": "peldaños",
+      "verbo": 8,
+      "accion": "Usar",
+      "ruta": [
+        "OC_0246@0023",
+        "LS_0201@0022"
+      ],
+      "destino": 11,
+      "entrada": 122,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 16,
+      "objeto": 246,
+      "nombre": "peldaños",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0246@0023",
+        "LS_0201@0022"
+      ],
+      "destino": 11,
+      "entrada": 122,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 16,
+      "objeto": 247,
+      "nombre": "camino abajo",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0247@0027"
+      ],
+      "destino": 15,
+      "entrada": 185,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 25,
+      "objeto": 303,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0303@0065"
+      ],
+      "destino": 27,
+      "entrada": 314,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    },
+    {
+      "archivo": 27,
+      "objeto": 314,
+      "nombre": "puerta",
+      "verbo": 10,
+      "accion": "Ir a",
+      "ruta": [
+        "OC_0314@005C"
+      ],
+      "destino": 25,
+      "entrada": 303,
+      "caminar": null,
+      "retorno_por_la_misma_entrada": true
+    }
+  ]
+}

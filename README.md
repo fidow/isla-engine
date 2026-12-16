@@ -1,0 +1,93 @@
+# Isla Engine
+
+Motor de aventuras gráficas en **C++20 y SDL3** y reconstrucción en curso de *The Secret of Monkey Island* en español. El mismo código se compila para escritorio y para la web mediante WebAssembly. Puedes cambiar una conversación, editar una sala o reprogramar un puzle y volver a compilar sin instalar DOSBox ni ejecutar `MONKEY.EXE`.
+
+**Versión 0.61.0** · [Estado del juego](PROGRESS.md) · [Próximos pasos](ROADMAP.md) · [Guía del motor](docs/motor.md) · [Editor visual](editor/README.md)
+
+La aventura aún no se puede completar de principio a fin. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado. Se han verificado las compilaciones de Windows x64, Linux x86_64 y web. La compilación de macOS está pendiente de validación.
+
+## Empezar por el editor
+
+Con Git y Python 3.12 puedes abrir los diálogos y las salas antes de compilar el juego.
+
+```sh
+git clone https://github.com/fidow/isla-engine.git
+cd isla-engine
+python -m pip install Pillow==10.2.0
+python editor/servidor.py --abrir
+```
+
+Abre [diálogos](http://127.0.0.1:8139/) o [salas](http://127.0.0.1:8139/salas). El editor guarda los cambios en el proyecto. Revisa los archivos con `git diff` y recompila para verlos en el juego.
+
+## Compilar en Windows
+
+Instala Visual Studio 2022 con **Desarrollo para el escritorio con C++**, las herramientas de CMake y Ninja, Git y Python 3.12. Ejecuta los comandos desde la raíz en PowerShell. CMake 3.24 o superior descarga SDL 3.2.20 y comprueba su SHA-256 en la primera configuración.
+
+### Web
+
+```powershell
+./tools/preparar.ps1 -Web -Pruebas
+./build/venv/Scripts/Activate.ps1
+./tools/motor.ps1 web -Package
+python tools/jugar.py
+```
+
+Abre [el juego local](http://127.0.0.1:8138/) e interactúa con la página para activar el audio. El servidor usa el ZIP web de `dist/nativo/`. Vuelve a generar el paquete después de cada cambio. La preparación instala Emscripten 4.0.10 y, con `-Pruebas`, Playwright y Chromium.
+
+### Windows x64
+
+Si ya tienes activo el entorno del paso anterior, empieza en la tercera línea.
+
+```powershell
+./tools/preparar.ps1
+./build/venv/Scripts/Activate.ps1
+./tools/motor.ps1 windows -Package
+./build/isla-windows-x64/Release/isla.exe
+```
+
+### Linux y macOS
+
+Instala un compilador C++20, CMake y las dependencias de desarrollo de SDL para tu sistema. Consulta la [guía de compilación](docs/motor.md) para los detalles de cada plataforma.
+
+```sh
+python3 -m venv build/venv
+source build/venv/bin/activate
+python3 -m pip install Pillow==10.2.0
+bash tools/nativo.sh
+```
+
+## Probar una escena
+
+Abre **F8** o pulsa **Debug** en la web. Elige un destino y pulsa **I** para añadir objetos al inventario. Cierra el menú con **F8**. Usa **F9** para volver al modo normal. **F2** guarda y **F4** carga la partida.
+
+## Dónde hacer cambios
+
+| Directorio | Contenido |
+| --- | --- |
+| [engine/](engine/) | Renderizado, animación, audio, navegación, inventario, guardado y [entrada de la aplicación](engine/platform/main.cpp). |
+| [game/](game/) | [Estado de partida](game/partida.hpp), [salas](game/rooms/), [diálogos](game/dialogues/), [puzles](game/puzzles/), cinemáticas e interfaz web. |
+| [assets/](assets/) | Fondos, máscaras, sprites, fuentes, paletas, música y sonidos editables. |
+| [editor/](editor/) | Servidor local en Python e interfaz en HTML, CSS y JavaScript. |
+| [tools/](tools/) | Conversión de recursos, compilación, empaquetado y servidor web. |
+| [tests/](tests/) | Pruebas nativas, recorridos en Chromium y validación de paquetes. |
+| [docs/](docs/) | Objetivo, instrucciones técnicas y recorridos de prueba. |
+| [research/](research/) | Análisis de la edición VGA española y comparaciones con los datos originales. |
+
+Por ejemplo, para modificar el puzle del grog, empieza por [su lógica](game/puzzles/grog.hpp) y sigue con las interacciones en [la costa](game/rooms/costa.hpp) y [la cárcel](game/rooms/carcel.hpp). Al compilar, [recursos.py](tools/recursos.py) convierte los datos editables en una cabecera de C++ dentro de `build/`.
+
+## Verificar los cambios
+
+Los scripts nativos ejecutan CTest al compilar. Con el entorno de pruebas activo puedes comprobar el editor y, con el servidor web del juego abierto en otra terminal, recorrer el laberinto.
+
+```sh
+python tests/editor_laberinto.py
+python tests/laberinto.py
+```
+
+Para generar un ZIP de fuentes con el motor, el editor y los recursos ejecuta `python tools/fuentes.py`. Los paquetes se escriben en `dist/nativo/`.
+
+## Recursos y alcance
+
+El repositorio incluye los recursos editables utilizados por el juego. Algunas comprobaciones históricas en `research/` requieren una copia local de la edición DOS o extracciones intermedias que no se distribuyen aquí. La compilación del juego es independiente de esos archivos.
+
+Proyecto independiente. Los derechos sobre el juego original, sus personajes, textos, música e imágenes corresponden a sus respectivos titulares.

@@ -1,0 +1,231 @@
+{
+  "name": "gh-room",
+  "width": 320,
+  "height": 144,
+  "areas": [
+    {
+      "corners": [
+        [
+          207,
+          108
+        ],
+        [
+          267,
+          108
+        ],
+        [
+          282,
+          137
+        ],
+        [
+          207,
+          137
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    },
+    {
+      "corners": [
+        [
+          81,
+          123
+        ],
+        [
+          207,
+          108
+        ],
+        [
+          207,
+          137
+        ],
+        [
+          82,
+          137
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [
+    [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ]
+  ],
+  "objects": [
+    {
+      "id": 512,
+      "name": "mazmorra",
+      "x": 48,
+      "y": 48,
+      "width": 40,
+      "height": 64,
+      "parent": 0,
+      "approach": [
+        71,
+        114
+      ],
+      "facing": 3,
+      "verbs": [
+        9,
+        90,
+        255
+      ]
+    },
+    {
+      "id": 522,
+      "name": "cerrojo",
+      "x": 80,
+      "y": 80,
+      "width": 16,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        99,
+        111
+      ],
+      "facing": 0,
+      "verbs": [
+        9,
+        90,
+        255
+      ]
+    },
+    {
+      "id": 527,
+      "name": "guardia fantasma",
+      "x": 56,
+      "y": 88,
+      "width": 48,
+      "height": 32,
+      "parent": 0,
+      "approach": [
+        121,
+        113
+      ],
+      "facing": 0,
+      "verbs": [
+        9,
+        90,
+        255
+      ]
+    },
+    {
+      "id": 749,
+      "name": "herramientas fantasma",
+      "x": 104,
+      "y": 56,
+      "width": 40,
+      "height": 48,
+      "parent": 0,
+      "approach": [
+        136,
+        112
+      ],
+      "facing": 0,
+      "verbs": [
+        8,
+        9,
+        11
+      ]
+    },
+    {
+      "id": 750,
+      "name": "puerta",
+      "x": 216,
+      "y": 48,
+      "width": 48,
+      "height": 56,
+      "parent": 0,
+      "approach": [
+        237,
+        107
+      ],
+      "facing": 3,
+      "verbs": [
+        1,
+        2,
+        10,
+        90
+      ]
+    },
+    {
+      "id": 751,
+      "name": "",
+      "x": 168,
+      "y": 56,
+      "width": 16,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 752,
+      "name": "",
+      "x": 168,
+      "y": 56,
+      "width": 16,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 753,
+      "name": "",
+      "x": 168,
+      "y": 56,
+      "width": 16,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    }
+  ],
+  "transitions": [
+    {
+      "source": "OC_0750",
+      "room": 77,
+      "via": "803"
+    }
+  ],
+  "masks": [],
+  "scaling": []
+}

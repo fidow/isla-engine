@@ -1,0 +1,185 @@
+{
+  "rates": {
+    "33": "2",
+    "35": "3",
+    "34": "5",
+    "other": "1"
+  },
+  "delays": [
+    300,
+    300,
+    300
+  ],
+  "strength": 500,
+  "targets": {
+    "414": "414",
+    "416": "414",
+    "418": "414",
+    "415": "415",
+    "417": "415"
+  },
+  "dialogue": {
+    "028:OC#0373": [
+      [
+        "No creo que aguante mucho."
+      ],
+      [
+        "Parece una buena jarra de cerveza."
+      ]
+    ],
+    "041:OC#0380": [
+      [
+        "Creo que está lleno de esa horrible bebida de piratas."
+      ],
+      [
+        "Creo que ya tengo suficiente."
+      ],
+      [
+        "No quiero TANTO."
+      ]
+    ],
+    "041:LS#0215": [
+      [
+        "¡Vaya!",
+        "¡La ha pulverizado complétamente!"
+      ],
+      [
+        "jarra de grog"
+      ]
+    ],
+    "041:SC#0065": [
+      [
+        "¡Esto esta fundiendo la jarra!"
+      ],
+      [
+        "jarra fundiéndose"
+      ],
+      [
+        "jarra casi muerta"
+      ],
+      [
+        "chatarra"
+      ],
+      [
+        "jarra"
+      ]
+    ],
+    "041:SC#0066": [
+      [
+        "Ambas están vacías."
+      ],
+      [
+        "No puedo obtener nada de esa jarra.",
+        "Ya no se la podría definir como una jarra."
+      ],
+      [
+        "¡No puedo meter nada en esa jarra!"
+      ],
+      [
+        "jarra de grog@@@@"
+      ],
+      [
+        "chatarra@@@@@@"
+      ],
+      [
+        "¡Eso no podría con este líquido!"
+      ],
+      [
+        "¡Eso no podría con este líquido!"
+      ]
+    ],
+    "031:SC#0067": [
+      [
+        "Esta jarra ya no sirve para nada."
+      ],
+      [
+        "Aquí, una jarra vacía no sirve para nada."
+      ],
+      [
+        "Mira que bien. ¡Un trago!",
+        "Tengo muchísima sed."
+      ],
+      [
+        "¡Narices!"
+      ],
+      [
+        "¡Uy!"
+      ],
+      [
+        "Anda.",
+        "Y pensar que yo antes bebía esa cosa^"
+      ],
+      [
+        "¡Estoy libre!"
+      ],
+      [
+        "Ah sí, gracias."
+      ],
+      [
+        "¡¡Bobo!!"
+      ],
+      [
+        "¡¡¡JA JA JA!!!"
+      ],
+      [
+        "Pero^"
+      ],
+      [
+        "¿Pero no teníamos un trato?"
+      ],
+      [
+        "Estoy convencido de que volverá^",
+        "Me dió su palabra de pirata."
+      ],
+      [
+        "Muy agudo, pero que muy agudo.",
+        "Salvas a la rata y dejas que me pudra aquí.",
+        "Vaya samaritano que estás hecho."
+      ],
+      [
+        "Creo que mi abogado tenía razón^",
+        "Tenía que haber cantado."
+      ],
+      [
+        " "
+      ]
+    ],
+    "031:LS#0208": [
+      [
+        "A propósito, me llamo Otis."
+      ],
+      [
+        "Si alguna vez puedo hacer algo por ti--"
+      ],
+      [
+        "Bueno, de hecho sí que puedes^",
+        "Estoy buscando marineros valientes para mi tripulación para viajar a Monkey Island™ y rescatar a la Gobernadora."
+      ],
+      [
+        "La ha raptado el temible pirata LeChuck, y está prisionera en contra de su voluntad en su guarida secreta."
+      ],
+      [
+        "Ya veo^"
+      ],
+      [
+        "Pues, sí, vaya^"
+      ],
+      [
+        "¿Has dicho LeChuck?",
+        "Pues sí, sí.  Claro que sí.  Hemos de navegar a Monkey Island™ para--"
+      ],
+      [
+        "¿OYE?  ¡MIRA DETRAS DE TI!  ¡UN MONO CON TRES CABEZAS!"
+      ],
+      [
+        "No puedo creer que me haya engañado con eso."
+      ],
+      [
+        "Pero era un buen truco."
+      ],
+      [
+        " "
+      ]
+    ]
+  }
+}

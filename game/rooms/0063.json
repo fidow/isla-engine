@@ -1,0 +1,43 @@
+{
+  "name": "map",
+  "width": 320,
+  "height": 200,
+  "areas": [
+    {
+      "corners": [
+        [
+          105,
+          65
+        ],
+        [
+          146,
+          65
+        ],
+        [
+          146,
+          101
+        ],
+        [
+          106,
+          101
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [
+    [
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  ],
+  "objects": [],
+  "transitions": [],
+  "masks": [],
+  "scaling": []
+}

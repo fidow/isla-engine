@@ -1,0 +1,215 @@
+{
+  "victim": [
+    "¡Tienes que sacarme de aquí!",
+    "Soy una víctima de la sociedad."
+  ],
+  "breath": [
+    "Y no digamos de halitosis."
+  ],
+  "disgust": [
+    "¡Qué asco!"
+  ],
+  "rats": [
+    "Oye, es difícil mantener mi aliento fresco con sabor a menta cuando no puedo comer más que ratas."
+  ],
+  "file": [
+    "lima"
+  ],
+  "found": [
+    "¡Tiene una lima dentro!"
+  ],
+  "heavy": [
+    "Pesa mucho."
+  ],
+  "metal": [
+    "Es una lima metálica puntiaguda."
+  ],
+  "refuse": [
+    "¿Hablar con el aliento de la muerte? No, gracias."
+  ],
+  "nervous": [
+    "Parece estar nervioso."
+  ],
+  "needFile": [
+    "Pero la necesito para coger el ídolo."
+  ],
+  "fresh": [
+    "¡Qué bien!",
+    "¡Menta de Grog!",
+    "¡Qué refrescante!",
+    "Gracias."
+  ],
+  "thanks": [
+    "Vaya, ¡a lo mejor funciona con las ratas!",
+    "¡Gracias!"
+  ],
+  "promised": [
+    "Aquí tienes el pastel."
+  ],
+  "gift": [
+    "Toma, llévate este pastel a cambio.",
+    "Lo hizo mi tía Tillie."
+  ],
+  "hate": [
+    "¡Ya te he dicho que ODIO los pasteles!"
+  ],
+  "charity": [
+    "No necesito tu caridad, tío."
+  ],
+  "bite": [
+    "Bueno, quizás sólo un pedacito."
+  ],
+  "freedom": [
+    "¡Sólo quiero mi libertad!"
+  ],
+  "mintHint": [
+    "^y quizás un caramelo de menta."
+  ],
+  "ratHint": [
+    "^y quizás algo para deshacerme de estas ratas."
+  ],
+  "smell": [
+    "¡Qué asco! ¡No veas como le huele el aliento!"
+  ],
+  "rescue": [
+    "Bueno, ¿Has venido para rescatarme?"
+  ],
+  "again": [
+    "Has venido para interrogarme otra vez, ¿eh?"
+  ],
+  "who": [
+    "¿Quién eres?"
+  ],
+  "food": [
+    "Dime, ¿qué tal la comida ahí dentro?"
+  ],
+  "askFile": [
+    "¿No tendrás una lima? ¿Verdad?"
+  ],
+  "help": [
+    "¿Te puedo traer algo?"
+  ],
+  "leave": [
+    "Bueno. Anímate.  Tengo que irme."
+  ],
+  "name": [
+    "Otis"
+  ],
+  "introduction": [
+    "Me llamo Otis.",
+    "Al menos, eso creo.",
+    "Llevo tanto tiempo aquí dentro que casi no me acuerdo."
+  ],
+  "innocent": [
+    "¡Tienes que sacarme de aquí antes de que me vuelva totalmente loco!",
+    "¿No ves que soy inocente?"
+  ],
+  "free": [
+    "Sí^",
+    "¡ME PUEDES SACAR DE AQUI!"
+  ],
+  "vermin": [
+    "Sí, algo para deshacerme de estas ratas sería un detallazo."
+  ],
+  "trade": [
+    "Te lo cambiaría por este pastel que hizo mi tía Tillie.",
+    "Odio los pasteles."
+  ],
+  "noFile": [
+    "¿Crees que estaría aquí dentro si fuese así?",
+    "Lo único que tengo es este pastel de mi tía Tillie."
+  ],
+  "deal": [
+    "Puedes quedarte con ESO si me traes algo para librarme de estas ratas.",
+    "No soporto los pasteles."
+  ],
+  "menu": [
+    "Ya sabes, lo de siempre^",
+    "agua sucia, grog, gachas^",
+    "ratas, bichos y piojos, si los puedo coger."
+  ],
+  "aunt": [
+    "Tengo un pastel de la tía Tillie, aunque ella ya sabía que detesto los pasteles."
+  ],
+  "leftovers": [
+    "De hecho, el cocinero del bar es un buen amigo y a veces me da comida a escondidas.",
+    "Como restos de cerdo--sobre todo los morros y los pies--y, de vez",
+    "en cuando,^  ^este extraño asado^"
+  ],
+  "gross": [
+    "Eso es asqueroso.  No quiero oir ni una palabra más."
+  ],
+  "roast": [
+    "¿Qué tiene de malo el asado?"
+  ],
+  "asked": [
+    "Oye, tú preguntaste."
+  ],
+  "tail": [
+    "Verás, es el único asado que he visto con una cola prensil."
+  ],
+  "mint": [
+    "caramelos de menta"
+  ],
+  "label": [
+    "BREATHMASTER™  -- Para el pirata al que le importa la primera impresión."
+  ],
+  "cake": [
+    "pastel"
+  ],
+  "locked": [
+    "Está cerrada con llave."
+  ],
+  "sheriff": [
+    "¡He encerrado al sheriff allí dentro!"
+  ],
+  "idol": [
+    "fabuloso ídolo"
+  ],
+  "pretty": [
+    "Es precioso."
+  ],
+  "escape": [
+    "¡Por poco!",
+    "Por los pelos.",
+    "Al menos tengo el ídolo."
+  ],
+  "fileReady": [
+    "Tengo la lima^"
+  ],
+  "cheer": [
+    "¡¡Yupiiiii!!"
+  ],
+  "glass": [
+    "Tendré cuidado de no cortarme."
+  ],
+  "shred": [
+    "Usar",
+    "Manual de Estilo",
+    "con trituradora"
+  ],
+  "clown": [
+    "Dar",
+    "confetti con clase",
+    "a payaso bien armado"
+  ],
+  "fire": [
+    "Tirar",
+    "labios de cera",
+    "en fuego"
+  ],
+  "hooves": [
+    "Usar",
+    "lima",
+    "en pezuñas de rinoceronte"
+  ],
+  "lock": [
+    "Usar",
+    "lima",
+    "en cerrojo"
+  ],
+  "take": [
+    "Coger",
+    "fabuloso ídolo"
+  ]
+}

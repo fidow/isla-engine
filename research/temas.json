@@ -1,0 +1,609 @@
+{
+  "variables": {
+    "75": 101,
+    "76": 100,
+    "77": 102,
+    "78": 103,
+    "81": 104,
+    "82": 105,
+    "83": 106,
+    "84": 107,
+    "85": 108,
+    "86": 109,
+    "87": 110,
+    "88": 111,
+    "89": 112,
+    "92": 113,
+    "93": 114,
+    "94": 115,
+    "95": 116,
+    "96": 117,
+    "97": 118
+  },
+  "llamadas": [
+    {
+      "sala": 10,
+      "bloque": "SC_0149",
+      "posicion": "001D",
+      "accion": "startSound",
+      "variable": 87,
+      "partitura": 110
+    },
+    {
+      "sala": 10,
+      "bloque": "SC_0149",
+      "posicion": "019E",
+      "accion": "startSound",
+      "variable": 87,
+      "partitura": 110
+    },
+    {
+      "sala": 10,
+      "bloque": "SC_0149",
+      "posicion": "0A2E",
+      "accion": "stopSound",
+      "variable": 87,
+      "partitura": 110
+    },
+    {
+      "sala": 33,
+      "bloque": "EX",
+      "posicion": "0002",
+      "accion": "stopSound",
+      "variable": 96,
+      "partitura": 117
+    },
+    {
+      "sala": 33,
+      "bloque": "EX",
+      "posicion": "0005",
+      "accion": "stopSound",
+      "variable": 97,
+      "partitura": 118
+    },
+    {
+      "sala": 38,
+      "bloque": "LS_0203",
+      "posicion": "000E",
+      "accion": "startSound",
+      "variable": 85,
+      "partitura": 108
+    },
+    {
+      "sala": 38,
+      "bloque": "SC_0117",
+      "posicion": "0036",
+      "accion": "startSound",
+      "variable": 76,
+      "partitura": 100
+    },
+    {
+      "sala": 38,
+      "bloque": "SC_0117",
+      "posicion": "058B",
+      "accion": "stopSound",
+      "variable": 76,
+      "partitura": 100
+    },
+    {
+      "sala": 38,
+      "bloque": "SC_0118",
+      "posicion": "0007",
+      "accion": "startSound",
+      "variable": 76,
+      "partitura": 100
+    },
+    {
+      "sala": 38,
+      "bloque": "SC_0118",
+      "posicion": "0627",
+      "accion": "stopSound",
+      "variable": 76,
+      "partitura": 100
+    },
+    {
+      "sala": 61,
+      "bloque": "EN",
+      "posicion": "0000",
+      "accion": "stopSound",
+      "variable": 86,
+      "partitura": 109
+    },
+    {
+      "sala": 61,
+      "bloque": "SC_0121",
+      "posicion": "0005",
+      "accion": "stopSound",
+      "variable": 93,
+      "partitura": 114
+    },
+    {
+      "sala": 96,
+      "bloque": "LS_0200",
+      "posicion": "0009",
+      "accion": "startSound",
+      "variable": 81,
+      "partitura": 104
+    },
+    {
+      "sala": 96,
+      "bloque": "LS_0200",
+      "posicion": "0017",
+      "accion": "stopSound",
+      "variable": 81,
+      "partitura": 104
+    },
+    {
+      "sala": 28,
+      "bloque": "EN",
+      "posicion": "008E",
+      "accion": "startSound",
+      "variable": 75,
+      "partitura": 101
+    },
+    {
+      "sala": 28,
+      "bloque": "LS_0218",
+      "posicion": "0015",
+      "accion": "stopSound",
+      "variable": 75,
+      "partitura": 101
+    },
+    {
+      "sala": 28,
+      "bloque": "LS_0220",
+      "posicion": "1634",
+      "accion": "stopSound",
+      "variable": 75,
+      "partitura": 101
+    },
+    {
+      "sala": 28,
+      "bloque": "LS_0220",
+      "posicion": "169A",
+      "accion": "startSound",
+      "variable": 75,
+      "partitura": 101
+    },
+    {
+      "sala": 28,
+      "bloque": "OC_0322",
+      "posicion": "007E",
+      "accion": "stopSound",
+      "variable": 75,
+      "partitura": 101
+    },
+    {
+      "sala": 29,
+      "bloque": "EX",
+      "posicion": "0000",
+      "accion": "stopSound",
+      "variable": 94,
+      "partitura": 115
+    },
+    {
+      "sala": 29,
+      "bloque": "LS_0200",
+      "posicion": "0021",
+      "accion": "startSound",
+      "variable": 94,
+      "partitura": 115
+    },
+    {
+      "sala": 83,
+      "bloque": "LS_0203",
+      "posicion": "071E",
+      "accion": "startSound",
+      "variable": 97,
+      "partitura": 118
+    },
+    {
+      "sala": 83,
+      "bloque": "SC_0140",
+      "posicion": "0000",
+      "accion": "startSound",
+      "variable": 96,
+      "partitura": 117
+    },
+    {
+      "sala": 83,
+      "bloque": "SC_0140",
+      "posicion": "000E",
+      "accion": "startSound",
+      "variable": 97,
+      "partitura": 118
+    },
+    {
+      "sala": 30,
+      "bloque": "EN",
+      "posicion": "0075",
+      "accion": "stopSound",
+      "variable": 93,
+      "partitura": 114
+    },
+    {
+      "sala": 30,
+      "bloque": "SC_0064",
+      "posicion": "0360",
+      "accion": "stopSound",
+      "variable": 93,
+      "partitura": 114
+    },
+    {
+      "sala": 34,
+      "bloque": "EN",
+      "posicion": "004C",
+      "accion": "startSound",
+      "variable": 78,
+      "partitura": 103
+    },
+    {
+      "sala": 34,
+      "bloque": "EX",
+      "posicion": "001C",
+      "accion": "stopSound",
+      "variable": 93,
+      "partitura": 114
+    },
+    {
+      "sala": 34,
+      "bloque": "LS_0201",
+      "posicion": "001B",
+      "accion": "stopSound",
+      "variable": 93,
+      "partitura": 114
+    },
+    {
+      "sala": 34,
+      "bloque": "LS_0202",
+      "posicion": "0013",
+      "accion": "startSound",
+      "variable": 93,
+      "partitura": 114
+    },
+    {
+      "sala": 45,
+      "bloque": "EN",
+      "posicion": "000D",
+      "accion": "startSound",
+      "variable": 76,
+      "partitura": 100
+    },
+    {
+      "sala": 78,
+      "bloque": "EN",
+      "posicion": "004E",
+      "accion": "startSound",
+      "variable": 78,
+      "partitura": 103
+    },
+    {
+      "sala": 78,
+      "bloque": "EX",
+      "posicion": "0000",
+      "accion": "stopSound",
+      "variable": 78,
+      "partitura": 103
+    },
+    {
+      "sala": 78,
+      "bloque": "SC_0129",
+      "posicion": "0060",
+      "accion": "stopSound",
+      "variable": 76,
+      "partitura": 100
+    },
+    {
+      "sala": 89,
+      "bloque": "SC_0127",
+      "posicion": "0024",
+      "accion": "startSound",
+      "variable": 92,
+      "partitura": 113
+    },
+    {
+      "sala": 89,
+      "bloque": "SC_0127",
+      "posicion": "0A94",
+      "accion": "startSound",
+      "variable": 76,
+      "partitura": 100
+    },
+    {
+      "sala": 58,
+      "bloque": "EN",
+      "posicion": "004E",
+      "accion": "startSound",
+      "variable": 86,
+      "partitura": 109
+    },
+    {
+      "sala": 85,
+      "bloque": "EN",
+      "posicion": "004E",
+      "accion": "stopSound",
+      "variable": 86,
+      "partitura": 109
+    },
+    {
+      "sala": 85,
+      "bloque": "EN",
+      "posicion": "00D5",
+      "accion": "startSound",
+      "variable": 89,
+      "partitura": 112
+    },
+    {
+      "sala": 85,
+      "bloque": "EX",
+      "posicion": "0038",
+      "accion": "stopSound",
+      "variable": 89,
+      "partitura": 112
+    },
+    {
+      "sala": 14,
+      "bloque": "OC_0184",
+      "posicion": "002F",
+      "accion": "stopSound",
+      "variable": 94,
+      "partitura": 115
+    },
+    {
+      "sala": 14,
+      "bloque": "SC_0105",
+      "posicion": "00E1",
+      "accion": "startSound",
+      "variable": 94,
+      "partitura": 115
+    },
+    {
+      "sala": 14,
+      "bloque": "SC_0105",
+      "posicion": "0234",
+      "accion": "startSound",
+      "variable": 94,
+      "partitura": 115
+    },
+    {
+      "sala": 19,
+      "bloque": "LS_0200",
+      "posicion": "0009",
+      "accion": "startSound",
+      "variable": 77,
+      "partitura": 102
+    },
+    {
+      "sala": 19,
+      "bloque": "SC_0104",
+      "posicion": "00E6",
+      "accion": "startSound",
+      "variable": 83,
+      "partitura": 106
+    },
+    {
+      "sala": 51,
+      "bloque": "EN",
+      "posicion": "006F",
+      "accion": "startSound",
+      "variable": 92,
+      "partitura": 113
+    },
+    {
+      "sala": 51,
+      "bloque": "EX",
+      "posicion": "000E",
+      "accion": "stopSound",
+      "variable": 92,
+      "partitura": 113
+    },
+    {
+      "sala": 51,
+      "bloque": "LS_0203",
+      "posicion": "0052",
+      "accion": "stopSound",
+      "variable": 92,
+      "partitura": 113
+    },
+    {
+      "sala": 51,
+      "bloque": "LS_0207",
+      "posicion": "10B2",
+      "accion": "startSound",
+      "variable": 92,
+      "partitura": 113
+    },
+    {
+      "sala": 64,
+      "bloque": "EN",
+      "posicion": "000D",
+      "accion": "stopSound",
+      "variable": 86,
+      "partitura": 109
+    },
+    {
+      "sala": 97,
+      "bloque": "SC_0119",
+      "posicion": "0015",
+      "accion": "startSound",
+      "variable": 82,
+      "partitura": 105
+    },
+    {
+      "sala": 12,
+      "bloque": "EN",
+      "posicion": "0034",
+      "accion": "startSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 65,
+      "bloque": "EN",
+      "posicion": "0077",
+      "accion": "startSound",
+      "variable": 94,
+      "partitura": 115
+    },
+    {
+      "sala": 70,
+      "bloque": "EN",
+      "posicion": "002C",
+      "accion": "stopSound",
+      "variable": 88,
+      "partitura": 111
+    },
+    {
+      "sala": 70,
+      "bloque": "EN",
+      "posicion": "002F",
+      "accion": "stopSound",
+      "variable": 94,
+      "partitura": 115
+    },
+    {
+      "sala": 70,
+      "bloque": "SC_0128",
+      "posicion": "003B",
+      "accion": "startSound",
+      "variable": 84,
+      "partitura": 107
+    },
+    {
+      "sala": 1,
+      "bloque": "EN",
+      "posicion": "0000",
+      "accion": "stopSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 2,
+      "bloque": "EN",
+      "posicion": "001A",
+      "accion": "startSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 3,
+      "bloque": "EN",
+      "posicion": "0183",
+      "accion": "startSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 4,
+      "bloque": "EN",
+      "posicion": "01F5",
+      "accion": "startSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 5,
+      "bloque": "EN",
+      "posicion": "0130",
+      "accion": "startSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 6,
+      "bloque": "EN",
+      "posicion": "00DF",
+      "accion": "startSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 20,
+      "bloque": "EN",
+      "posicion": "003F",
+      "accion": "stopSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 75,
+      "bloque": "OC_0781",
+      "posicion": "01A9",
+      "accion": "startSound",
+      "variable": null,
+      "partitura": 53
+    },
+    {
+      "sala": 77,
+      "bloque": "EN",
+      "posicion": "0027",
+      "accion": "stopSound",
+      "variable": 94,
+      "partitura": 115
+    },
+    {
+      "sala": 77,
+      "bloque": "EN",
+      "posicion": "006D",
+      "accion": "startSound",
+      "variable": 88,
+      "partitura": 111
+    },
+    {
+      "sala": 77,
+      "bloque": "EX",
+      "posicion": "0003",
+      "accion": "stopSound",
+      "variable": 88,
+      "partitura": 111
+    },
+    {
+      "sala": 77,
+      "bloque": "SC_0075",
+      "posicion": "007D",
+      "accion": "stopSound",
+      "variable": 88,
+      "partitura": 111
+    },
+    {
+      "sala": 15,
+      "bloque": "EN",
+      "posicion": "0027",
+      "accion": "stopSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 18,
+      "bloque": "EN",
+      "posicion": "000D",
+      "accion": "stopSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 25,
+      "bloque": "EN",
+      "posicion": "002C",
+      "accion": "stopSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 40,
+      "bloque": "EN",
+      "posicion": "004E",
+      "accion": "stopSound",
+      "variable": 95,
+      "partitura": 116
+    },
+    {
+      "sala": 80,
+      "bloque": "EN",
+      "posicion": "0045",
+      "accion": "stopSound",
+      "variable": 95,
+      "partitura": 116
+    }
+  ]
+}

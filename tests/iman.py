@@ -1,0 +1,135 @@
+"""Visita al camarote, llave y sala de las ratas."""
+from pathlib import Path
+from PIL import Image
+import json
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_selector('#debug:enabled', timeout=60000)
+    canvas = page.locator('canvas')
+    def key(name):
+        page.keyboard.press(name)
+        page.wait_for_timeout(220)
+    def tap(x, y):
+        box = canvas.bounding_box()
+        canvas.tap(position={'x':x*box['width']/320, 'y':y*box['height']/200})
+        page.wait_for_timeout(300)
+    def snap(name, menu=False, debug=False):
+        page.wait_for_timeout(300)
+        path = root/'build'/f'debug-{name}.png'
+        canvas.screenshot(path=path)
+        with Image.open(path) as raw:
+            frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
+            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            return frame
+    def jump(n):
+        key('F8')
+        tap(291,32)
+        snap('lava-menu',menu=True)
+        key(str(n))
+    def crop(im,rect):return im.crop(rect).tobytes()
+    key('F8')
+    tap(192,162)
+    snap('iman-menu',menu=True)
+    key('1')
+    key('o')
+    tap(70,80)
+    tap(70,80)
+    page.wait_for_timeout(600)
+    cabin=snap('iman-camarote',debug=True)
+    assert len(set(cabin.crop((265,49,295,119)).getdata()))>1
+    key('p')
+    tap(149,63)
+    page.wait_for_timeout(1200)
+    snap('iman-alarma',debug=True)
+    key('Escape')
+    page.wait_for_timeout(1400)
+    key('Escape')
+    page.wait_for_timeout(1100)
+    key('u')
+    tap(166,165)
+    tap(149,63)
+    page.wait_for_timeout(1600)
+    picked=snap('iman-llave',debug=True)
+    assert crop(cabin,(145,54,157,73))!=crop(picked,(145,54,157,73))
+    assert len(set(picked.crop((157,180,291,189)).getdata()))>1
+    page.click('#save')
+    key('r')
+    page.click('#load')
+    loaded=snap('iman-carga',debug=True)
+    assert crop(picked,(145,54,157,73))==crop(loaded,(145,54,157,73))
+    tap(280,80)
+    page.wait_for_timeout(1000)
+    key('F8')
+    tap(192,162)
+    key('4')
+    key('u')
+    tap(166,182)
+    tap(194,99)
+    page.wait_for_timeout(800)
+    snap('iman-escotilla',debug=True)
+    tap(159,99)
+    page.wait_for_timeout(850)
+    cellar=snap('iman-rata',debug=True)
+    key('u')
+    tap(166,174)
+    tap(114,131)
+    page.wait_for_timeout(6500)
+    fed=snap('iman-plato',debug=True)
+    assert crop(cellar,(153,102,192,132))!=crop(fed,(153,102,192,132))
+    key('p')
+    tap(270,114)
+    page.wait_for_timeout(1500)
+    key('Escape')
+    grease=snap('iman-manteca',debug=True)
+    assert len(set(grease.crop((157,189,291,198)).getdata()))>1
+    def cross(x,y,ms=1750):
+        tap(x,y)
+        page.wait_for_timeout(ms)
+    cross(54,80,2050)
+    cross(10,65)
+    cross(35,60,2200)
+    key('o')
+    cross(270,86,900)
+    key('Escape')
+    key('u')
+    tap(166,193)
+    cross(270,86,650)
+    key('Escape')
+    key('o')
+    cross(270,86,500)
+    cross(270,86,650)
+    guard=snap('iman-guardia',debug=True)
+    key('p')
+    cross(120,72,1250)
+    key('Escape')
+    tools=snap('iman-herramientas',debug=True)
+    # El fondo incluye las herramientas. La capa 749 muestra el soporte vacío.
+    def blue(frame):
+        return sum(b>100 for r,g,b in frame.crop((104,56,144,104)).getdata())
+    assert blue(guard)>blue(tools)
+    assert len(set(tools.crop((157,153,291,162)).getdata()))>1
+    cross(230,81,1200)
+    cross(200,124,1200)
+    cross(270,72,1800)
+    key('u')
+    tap(166,157)
+    cross(312,88,2100)
+    key('Escape')
+    page.wait_for_timeout(4500)
+    snap('iman-cajon',debug=True)
+    key('l')
+    cross(233,88,700)
+    key('Escape')
+    rootItem=snap('iman-raiz',debug=True)
+    assert len(set(rootItem.crop((157,162,291,171)).getdata()))>1
+    assert not errors,errors
+    browser.close()
+    print('OK camarote, alarma, llave, guardado, escotilla, rata, manteca, herramientas y raiz')

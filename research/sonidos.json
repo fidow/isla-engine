@@ -1,0 +1,218 @@
+[
+  {
+    "sala": 10,
+    "bloque": "SC_0025",
+    "accion": "Abrir una puerta o un armario",
+    "recurso": "assets/sounds/0002.json",
+    "inicios": [
+      "0034"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 10,
+    "bloque": "SC_0026",
+    "accion": "Cerrar una puerta o un armario",
+    "recurso": "assets/sounds/0003.json",
+    "inicios": [
+      "002B"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 30,
+    "bloque": "LS_0201",
+    "accion": "Giro de la caja fuerte",
+    "recurso": "assets/sounds/0007.json",
+    "inicios": [
+      "001F"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 30,
+    "bloque": "LS_0202",
+    "accion": "Reinicio de la combinación",
+    "recurso": "assets/sounds/0005.json",
+    "inicios": [
+      "003A"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 30,
+    "bloque": "LS_0202",
+    "accion": "Apertura de la caja",
+    "recurso": "assets/sounds/0006.json",
+    "inicios": [
+      "005D"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 30,
+    "bloque": "LS_0207",
+    "accion": "Campanilla del tendero",
+    "recurso": "assets/sounds/0021.json",
+    "inicios": [
+      "0004"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 41,
+    "bloque": "LS_0202",
+    "accion": "Tablón bajo la gaviota",
+    "recurso": "assets/sounds/0069.json",
+    "inicios": [
+      "001A"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 31,
+    "bloque": "SC_0067",
+    "accion": "Apertura de las celdas",
+    "recurso": "assets/sounds/0047.json",
+    "inicios": [
+      "0135",
+      "037A"
+    ],
+    "paradas_locales": [
+      "0146",
+      "038B"
+    ]
+  },
+  {
+    "sala": 48,
+    "bloque": "LS_0203",
+    "accion": "Deslizamiento por el cable",
+    "recurso": "assets/sounds/0010.json",
+    "inicios": [
+      "00D7"
+    ],
+    "paradas_locales": [
+      "00E4"
+    ]
+  },
+  {
+    "sala": 48,
+    "bloque": "LS_0203",
+    "accion": "Llegada al otro extremo",
+    "recurso": "assets/sounds/0012.json",
+    "inicios": [
+      "00ED"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 37,
+    "bloque": "LS_0201",
+    "accion": "Mecanismo de la jaula",
+    "recurso": "assets/sounds/0004.json",
+    "inicios": [
+      "0214"
+    ],
+    "paradas_locales": [
+      "023F"
+    ]
+  },
+  {
+    "sala": 37,
+    "bloque": "LS_0201",
+    "accion": "Palanca",
+    "recurso": "assets/sounds/0007.json",
+    "inicios": [
+      "01CD",
+      "01D5",
+      "0286",
+      "028E",
+      "0394"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 37,
+    "bloque": "LS_0201",
+    "accion": "Puerta de la jaula",
+    "recurso": "assets/sounds/0006.json",
+    "inicios": [
+      "040B"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 58,
+    "bloque": "LS_0205",
+    "accion": "Movimiento del cartel",
+    "recurso": "assets/sounds/0035.json",
+    "inicios": [
+      "0027",
+      "0034"
+    ],
+    "paradas_locales": [
+      "001A"
+    ]
+  },
+  {
+    "sala": 58,
+    "bloque": "LS_0205",
+    "accion": "Giro del cartel",
+    "recurso": "assets/sounds/0036.json",
+    "inicios": [
+      "0037"
+    ],
+    "paradas_locales": [
+      "001C",
+      "003D"
+    ]
+  },
+  {
+    "sala": 58,
+    "bloque": "LS_0203",
+    "accion": "Fin del giro",
+    "recurso": "assets/sounds/0037.json",
+    "inicios": [
+      "0028"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 58,
+    "bloque": "LS_0204",
+    "accion": "Fin del giro inverso",
+    "recurso": "assets/sounds/0037.json",
+    "inicios": [
+      "002B"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 14,
+    "bloque": "OC_0176",
+    "accion": "Ingrediente en la olla",
+    "recurso": "assets/sounds/0031.json",
+    "inicios": [
+      "0158",
+      "0171",
+      "0186",
+      "01B3",
+      "01D8",
+      "020C",
+      "0235",
+      "027E",
+      "044B"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 14,
+    "bloque": "SC_0105",
+    "accion": "Nube en la cocina",
+    "recurso": "assets/sounds/0028.json",
+    "inicios": [
+      "0034"
+    ],
+    "paradas_locales": []
+  }
+]

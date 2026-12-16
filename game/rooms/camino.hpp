@@ -1,0 +1,256 @@
+#pragma once
+#include "game/rooms/isla.hpp"
+#include "game/dialogues/duelos.hpp"
+#include "engine/dialogue/dialogue.hpp"
+
+namespace lookout::duel {
+struct Encounter {
+    struct Traveller {
+        Actor actor{island::traveller,{},Right,{}};
+        int wait=0,name=0,color=3;
+    };
+    std::array<Traveller,3> walkers;
+    unsigned seed=19687;
+    int random(int count){
+        seed=1664525u*seed+1013904223u;
+        return int((seed>>8)%count);
+    }
+    int visits=0,count=0,meetings=0,opponent=-1,following=-1;
+    bool askedSpeech=false,night=false,trained=false,poor=false;
+    enum class Phase { Map, Talk, Exchange, Leave };
+    Phase phase=Phase::Map;
+    Dialogue pages;
+    Contest fight{false};
+    int offset=0,replyOffset=0,animation=0;
+    int shift=0,direction=0,gesture=0;
+    int drawing=0;
+    bool playerPoint=false;
+    bool active()const{return phase!=Phase::Map;}
+    void route(Traveller& t,Point hero,bool first){
+        const Point stops[]={island::approach868,island::approach866,island::approach867,
+                             island::approach865,island::approach871};
+        auto& a=t.actor;
+        for(int i=0;i<32;++i){
+            auto p=first?Point{random(65),random(201)}:stops[random(5)];
+            a.pos=nearest(island::walkmap,p).point;
+            if(distance2(a.pos,hero)>400)break;
+        }
+        int end=random(4);
+        if(nearest(island::walkmap,stops[end]).point==a.pos)end=(end+1)%4;
+        a.walk(island::walkmap,stops[end]);
+    }
+    void enter(Point hero,bool learned){
+        trained=learned;following=-1;
+        if(visits<3)++visits;
+        count=trained?3:visits>=3?1:0;
+        for(int i=0;i<count;++i){
+            auto& t=walkers[i];
+            constexpr int inks[]={3,9,12,14};
+            t.color=inks[random(4)];t.name=random(4);t.wait=0;
+            route(t,hero,true);
+        }
+    }
+    int hit(Point p)const{
+        for(int i=0;i<count;++i){
+            auto& t=walkers[i];
+            if(!t.wait&&distance2({p.x,p.y+3},t.actor.pos)<=36)return i;
+        }
+        return -1;
+    }
+    void drawMap(Screen& screen,Point cursor)const{
+        int hovered=hit(cursor);
+        for(int i=0;i<count;++i){
+            const auto& t=walkers[i];
+            if(t.wait)continue;
+            Costume clothes=island::traveller;
+            std::array<Byte,16> colors;
+            std::copy_n(clothes.atlas.colors,16,colors.begin());
+            colors[4]=Byte(t.color);
+            clothes.atlas.colors=colors.data();
+            t.actor.render(screen,0,255,false,false,&clothes);
+            if(i==hovered){
+                constexpr const char* names[]={"dirty","smelly","bloody","ugly"};
+                screen.speech(road::lines.at(names[t.name]).front(),cursor.x,cursor.y-6,15);
+            }
+        }
+    }
+    void say(const std::string& key,Voice voice=Voice::Other){
+        for(auto& text:road::lines.at(key))pages.say(voice,text);
+    }
+    void begin(int balance){
+        int next=0;
+        for(int i=0;i<20;++i){next=random(6);if(next!=opponent)break;}
+        opponent=next;
+        if(meetings<3)++meetings;
+        phase=Phase::Talk;night=false;poor=balance<2;
+        offset=replyOffset=animation=shift=direction=drawing=0;
+        fight=Contest{false};
+        constexpr const char* greetings[]={"gutter","risk","leaveRoad","important"};
+        say(greetings[random(4)]);
+    }
+    void travel(Actor& hero,int balance){
+        for(int i=0;i<count;++i){
+            auto& t=walkers[i];
+            if(t.wait){if(!--t.wait)route(t,hero.pos,false);continue;}
+            if(i!=following)t.actor.step(1,1);
+            if(hero.path.empty()&&distance2(t.actor.pos,hero.pos)<4){
+                following=-1;t.wait=1+30*random(5);begin(balance);return;
+            }
+            if(t.actor.path.empty()&&i!=following)t.wait=1+30*random(5);
+        }
+    }
+    std::vector<std::string> topics()const{
+        std::vector<std::string> result;
+        if(!night)result.push_back("night");
+        else if(!askedSpeech)result.push_back("speech");
+        if(meetings==3)result.push_back("roads");
+        if(trained)result.push_back("challenge");
+        else if(poor)result.push_back("coins");
+        result.push_back("sorry");
+        return result;
+    }
+    void advance(Record& record){
+        if(!pages.empty()||animation)return;
+        if(phase==Phase::Leave){phase=Phase::Map;return;}
+        if(phase!=Phase::Exchange)return;
+        if(fight.commit(record)){
+            phase=Phase::Leave;
+            if(fight.yielded){phase=Phase::Map;return;}
+            if(fight.master)say(fight.player>=5?"win":"yieldFirst",fight.player>=5?Voice::Other:Voice::Player);
+            else if(fight.player>=3)say(record.eligible()?"ready":"surrender");
+            else{
+                constexpr const char* lines[]={"yieldAgain","uncle","trick","lostSword","monkey"};
+                say(record.defeats==1?"yieldFirst":lines[random(5)],Voice::Player);
+            }
+        }else if(fight.prompt(record.known,[this](int n){return random(n);})){
+            pages.say(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));
+        }
+    }
+    bool ready()const{return pages.empty()&&!animation&&active();}
+    int& scroll(){return fight.playerStarts?offset:replyOffset;}
+    std::vector<std::u32string> labels(const Record& record){
+        std::vector<std::u32string> rows;
+        if(!ready())return rows;
+        if(phase==Phase::Talk){
+            for(auto& key:topics())rows.push_back(road::lines.at(key).front());
+        }else{
+            auto options=fight.choices(record.known);
+            int& first=scroll();
+            first=std::clamp(first,0,std::max(0,int(options.size())-6));
+            for(int i=first;i<int(options.size())&&i<first+6;++i)
+                rows.push_back(fight.playerStarts?fight.attack(options[i]):fight.reply(options[i]));
+        }
+        return rows;
+    }
+    void choose(int index,Record& record){
+        if(!ready())return;
+        if(phase==Phase::Exchange&&(index==6||index==7)){
+            scroll()+=index==6?-1:1;labels(record);return;
+        }
+        auto rows=labels(record);
+        if(index<0||index>=int(rows.size()))return;
+        pages.say(Voice::Player,rows[index]);
+        if(phase==Phase::Talk){
+            auto key=topics()[index];
+            if(key=="night"){night=true;say("hope");}
+            else if(key=="speech"){askedSpeech=true;say("pirateTalk");}
+            else if(key=="roads"){meetings=4;say("tired");}
+            else if(key=="challenge"){phase=Phase::Exchange;fight.playerStarts=true;drawing=30;}
+            else{
+                if(key=="coins"){
+                    say("spare",Voice::Player);
+                    constexpr const char* excuses[]={"liar","never","apprentice","lastCoin"};
+                    say(excuses[random(4)]);
+                }
+                phase=Phase::Leave;
+            }
+            return;
+        }
+        drawing=0;
+        int move=fight.choices(record.known)[scroll()+index];
+        int prior=fight.player;
+        if(fight.playerStarts){
+            int roll=random(11);
+            fight.challenge(record.known,move,opponent+2,roll);
+            if(fight.yielded)return;
+            if(move>=33){
+                constexpr const char* taunts[]={"rookie","laugh","classes","repeated"};
+                say(taunts[random(4)]);
+            }else if(move>=16)say("invalid");
+            else pages.say(Voice::Other,fight.reply(roll<skill[opponent]?move:16+random(3)));
+        }else{
+            fight.respond(record.known,move);
+            if(move==19){pages.say(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));return;}
+            if(fight.yielded)return;
+        }
+        playerPoint=fight.player>prior;
+        direction=fight.finished()?0:playerPoint?1:-1;
+        gesture=random(6);
+        shift+=direction*16;
+        animation=35;
+    }
+    void step(Record& record){
+        if(!pages.empty())pages.step();
+        else if(animation)--animation;
+        else if(drawing)--drawing;
+        advance(record);
+    }
+    void skip(Record& record){
+        pages.clear();animation=drawing=0;advance(record);
+    }
+    void click(Point p,Screen& screen,Record& record){
+        if(!pages.empty()){pages.advance();advance(record);return;}
+        if(animation){animation=0;advance(record);return;}
+        if(p.y>=188&&phase==Phase::Exchange){choose(p.x<160?6:7,record);return;}
+        for(auto& item:layoutChoices(screen,labels(record)))
+            if(item.contains(p.y+12)){choose(item.index,record);return;}
+    }
+    void draw(Screen& screen,Point cursor,const Record& record){
+        auto& scene=fight.master?carla::scene:road::scene;
+        screen.palette=scene.colors;screen.mask=scene.mask;screen.camera=0;
+        screen.background(scene.background,0);
+        bool talking=!pages.empty(),player=talking&&pages.current().voice==Voice::Player;
+        bool moving=!talking&&animation;
+        auto variant=fight.master?carla::fighter:road::rival;
+        if(!fight.master)variant.atlas.colors=road::colors[opponent];
+        // SC85 desplaza a ambos personajes ocho píxeles dos veces por punto.
+        int x=shift;
+        if(animation)x-=direction*(animation>30?16:animation>15?8:0);
+        Actor pupil{gym::student,{134+x,123},Left,{}},pirate{variant,{184+x,123},Right,{}};
+        pupil.tick=pirate.tick=talking?pages.current().duration:0;
+        int leftLayer=0,rightLayer=0;
+        if(moving){
+            constexpr int arms[][2]={{14,15},{16,14},{16,15},{14,16},{17,17},{17,17}};
+            pupil.tick=pirate.tick=35-animation;
+            if(fight.finished()){
+                pupil.pose=playerPoint?6:7;pirate.pose=playerPoint?7:6;
+                leftLayer=playerPoint?16:13;rightLayer=playerPoint?13:16;
+            }else{
+                pupil.pose=pirate.pose=2;
+                leftLayer=arms[gesture][0];rightLayer=arms[gesture][1];
+            }
+        }else if(phase==Phase::Exchange&&!fight.yielded){
+            pupil.pose=pirate.pose=12;
+            pupil.tick=pirate.tick=30-drawing;
+        }
+        pupil.render(screen,0,255,false,player,nullptr,leftLayer);
+        pirate.render(screen,0,255,false,fight.master&&talking&&!player,nullptr,rightLayer,fight.master?0:talking&&!player?road::talk[opponent]:road::idle[opponent]);
+        if(talking)screen.speech(pages.current().text,(player?112:206)+x,60,player?15:fight.master?10:road::ink[opponent]);
+        auto layout=layoutChoices(screen,labels(record));
+        if(layout.empty())return;
+        std::fill(screen.pixels.begin()+320*std::max(0,layout.front().y-13),screen.pixels.end(),0xff000000);
+        for(auto& item:layout){
+            int y=item.y-12,ink=item.contains(cursor.y+12)?14:11;
+            screen.label(std::u32string(1,U'1'+item.index),{1,y},ink);
+            for(auto& row:item.rows){screen.label(row,{12,y},ink);y+=9;}
+        }
+        if(phase==Phase::Exchange){
+            if(scroll()>0)screen.label(U"7 Anterior",{3,190},14);
+            if(scroll()+6<int(fight.choices(record.known).size()))screen.label(U"8 Siguiente",{248,190},14);
+            std::u32string score=U"0 - 0";
+            score[0]+=fight.player;score[4]+=fight.rival;
+            screen.label(score,{146,190},15);
+        }
+    }
+};
+}

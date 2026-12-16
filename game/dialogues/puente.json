@@ -1,0 +1,176 @@
+{
+  "stop": [
+    "¡¡ALTO!!"
+  ],
+  "toll": [
+    "¡Tienes que pagar el peaje!"
+  ],
+  "again": [
+    "¡No podrás pasar hasta que no pagues el peaje!"
+  ],
+  "boast": [
+    "A un lado, duende, soy un malvado pirata."
+  ],
+  "please": [
+    "Oh, porfa, déjame pasar"
+  ],
+  "price": [
+    "¿Cuánto cuesta el peaje?"
+  ],
+  "repeat": [
+    "¿Cuánto has dicho que costaba el peaje?"
+  ],
+  "eaten": [
+    "¿No me tenías que haber comido ya?"
+  ],
+  "mouse": [
+    "¡Mira detrás!  ¡Un ratón!"
+  ],
+  "leave": [
+    "Uyyy, perdona.  Tomaré el camino que rodea la isla."
+  ],
+  "tease": [
+    "Pareces mariquita.",
+    "No me gustan los mariquitas."
+  ],
+  "trick": [
+    "¡A mí no me la das!",
+    "¡Despeja la zona, babosa de mar!"
+  ],
+  "hungry": [
+    "No tengo hambre."
+  ],
+  "laugh": [
+    "¡Jaa!"
+  ],
+  "pirate": [
+    "¡No eres ningún pirata!",
+    "¡El borracho del pueblo podría insultar mejor que tú!",
+    "(^incluso con la boca tapada.)"
+  ],
+  "really": [
+    "¿Ah, sí?"
+  ],
+  "insult": [
+    "¡Insulto mejor que nadie, cacho cachimolis insectidus acuático!"
+  ],
+  "ear": [
+    "¡Métetelo por la oreja, gusano de guacamole podrido!"
+  ],
+  "bye": [
+    "Iré a enterarme de eso.  Buenas tardes."
+  ],
+  "yes": [
+    "¡Sí!",
+    "Sabes, te vendrían bien unas cuantas clases de insultos."
+  ],
+  "fool": [
+    "Conmigo no podrás, ¡estúpido monigote sin sesos!"
+  ],
+  "dog": [
+    "Una vez tuve un perro más listo que tú.",
+    "¡Toma ESTO, y mételo en tu repertorio!"
+  ],
+  "hesitation": [
+    "Eh^",
+    "^emmmm^",
+    "^ummm^",
+    "¿Qué oreja?, aliento de queso"
+  ],
+  "chuckle": [
+    "^jee^"
+  ],
+  "good": [
+    "¿Qué tiene de bueno?"
+  ],
+  "offer": [
+    "Dime, ¿qué tienes?"
+  ],
+  "meat": [
+    "¿Carne semi-rancia?"
+  ],
+  "pan": [
+    "¿Una cacerola?"
+  ],
+  "chicken": [
+    "¿Un pollo de goma con una polea en el medio?"
+  ],
+  "threaten": [
+    "¡No te metas conmigo, duende, soy un malvado pirata!"
+  ],
+  "thirty": [
+    "¿30 doblones?"
+  ],
+  "money": [
+    "¿{saldo} doblones?"
+  ],
+  "coin": [
+    "¿Un doblón?"
+  ],
+  "nothing": [
+    "Nada importante."
+  ],
+  "forget": [
+    "Olvídalo, tengo que irme."
+  ],
+  "fine": [
+    "Bien.",
+    "Fuera de aquí."
+  ],
+  "want": [
+    "Quiero algo que atraiga la atención pero que no tenga mayor importancia."
+  ],
+  "diapers": [
+    "¿Unos pañales rositas con lunares?"
+  ],
+  "necklace": [
+    "¿Un collar para un mono de tres cabezas?"
+  ],
+  "rubber": [
+    "¿Un pollo de goma con una polea en el medio?"
+  ],
+  "album": [
+    "¿Mi álbum de fotos familiares, cubierto de musgo?"
+  ],
+  "similar": [
+    "Intentaré conseguir algo parecido.  Adiós."
+  ],
+  "silly": [
+    "No seas tonto."
+  ],
+  "chances": [
+    "Te doy tres oportunidades para que me des lo que busco.^",
+    "^¡Luego, te como!"
+  ],
+  "herring": [
+    "¡Ah! ¡Un arenque!"
+  ],
+  "pass": [
+    "Pasa."
+  ],
+  "small": [
+    "¿Osas ofenderme con una cantidad tan pequeña?"
+  ],
+  "attractive": [
+    "Sin lugar a dudas, eso es atractivo^",
+    "y no tiene valor^",
+    "pero no es lo que busco."
+  ],
+  "wrong": [
+    "Eso no sirve para nada.",
+    "Pero no es lo que quiero."
+  ],
+  "distraction": [
+    "Quiero algo que me distraiga de las cosas REALMENTE importantes."
+  ],
+  "salty": [
+    "¿Qué tal algo más salado?"
+  ],
+  "food": [
+    "Me estoy muriendo de hambre esperándote.",
+    "¿Qué tal algo para comer?"
+  ],
+  "none": [
+    "¡¡NADIE PASARA!!"
+  ]
+}

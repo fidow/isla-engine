@@ -1,0 +1,238 @@
+{
+  "dirty": [
+    "Podrido y sucio pirata"
+  ],
+  "smelly": [
+    "Pirata maloliente"
+  ],
+  "bloody": [
+    "Pirata sanguinario"
+  ],
+  "ugly": [
+    "Pirata feo"
+  ],
+  "gutter": [
+    "¿Qué quieres? Canalla de las cloacas."
+  ],
+  "risk": [
+    "Parar a un pirata podría dañar seriamente tu salud."
+  ],
+  "leaveRoad": [
+    "¡Quítate del medio o te rajo con mi espada!"
+  ],
+  "important": [
+    "Oye, espero que sea importante, porque si no^"
+  ],
+  "night": [
+    "Qué buena noche hace, ¿Verdad?"
+  ],
+  "speech": [
+    "¿Por qué os expresáis tan mal?"
+  ],
+  "roads": [
+    "¿Te has dado cuenta que todos los caminos llevan a Roma?"
+  ],
+  "challenge": [
+    "Me llamo Guybrush Threepwood.  ¡Ha llegado tu hora!"
+  ],
+  "coins": [
+    "No tendrías a mano un par de doblones^"
+  ],
+  "sorry": [
+    "Perdona por las molestias.  Ya me iba."
+  ],
+  "hope": [
+    "Por tu bien, espero que me hayas parado para algo más importante"
+  ],
+  "pirateTalk": [
+    "¡La lengua pirata!",
+    "Así hablaban todos en aquella época.",
+    "Vamos Guybrush, sígueles el juego."
+  ],
+  "tired": [
+    "¡Sí!  Ahora que lo dices, así es.",
+    "Será porque estamos cansados."
+  ],
+  "spare": [
+    "^Podías prestarme unos."
+  ],
+  "mints": [
+    "Tengo que comprar caramelos de menta."
+  ],
+  "obvious": [
+    "Ni que lo digas."
+  ],
+  "liar": [
+    "Lárgate de aquí, embustero, antes de que te corte en mil pedazos."
+  ],
+  "never": [
+    "No presto doblones a nadie y NUNCA a embusteros como tú."
+  ],
+  "apprentice": [
+    "Aprendiz de poca monta. Tendrás que salir a robarlo como un pirata de verdad."
+  ],
+  "lastCoin": [
+    "Acabo de dar mi último doblón al pirata principiante camino abajo.",
+    "Necesitaba unos caramelos de menta.",
+    "Malo."
+  ],
+  "yieldFirst": [
+    "¡Me rindo!  ¡Tú ganas!"
+  ],
+  "yieldAgain": [
+    "¡Me rindo!  ¡Tú ganas!"
+  ],
+  "uncle": [
+    "¡TIO! ¡TIO!"
+  ],
+  "trick": [
+    "¡Vaya!  Buen truco."
+  ],
+  "lostSword": [
+    "¿Dónde ha ido mi espada?"
+  ],
+  "monkey": [
+    "Mira detrás de ti^ ¡Un mono con tres cabezas!"
+  ],
+  "win": [
+    "Vale, tú ganas."
+  ],
+  "ready": [
+    "¡Que tío! Eres tan bueno que podrías luchar con el Sword Master."
+  ],
+  "surrender": [
+    "¡Me rindo!  ¡Tú ganas!"
+  ],
+  "rookie": [
+    "¡Vaya insulto de aprendiz!"
+  ],
+  "laugh": [
+    "¡JA!  ¿Eso es lo único que se te ocurre?"
+  ],
+  "classes": [
+    "¿Qué pasa?",
+    "¿Acabas de salir de las clases de esgrima?"
+  ],
+  "repeated": [
+    "¡Ya me has insultado con esa porquería de insulto!"
+  ],
+  "invalid": [
+    "Eso no vale. Veo que estás usando los insultos del Sword Master."
+  ],
+  "dare": [
+    "Te atreves a acercarte al Sword Master sin permiso^"
+  ],
+  "denied": [
+    "Y yo no te lo he concedido."
+  ],
+  "return": [
+    "Te atreves a venir al Sword Master con--"
+  ],
+  "again": [
+    "Ah, eres tú otra vez."
+  ],
+  "speak": [
+    "Perdona, tengo que hablar contigo."
+  ],
+  "name": [
+    "Me llamo Guybrush Threepwood.  Prepárate para morir."
+  ],
+  "jackets": [
+    "Hola, vendo estas cazadoras de cuero."
+  ],
+  "retry": [
+    "He vuelto, y esta vez sí que te espera una buena."
+  ],
+  "understood": [
+    "Vale, esta vez lo he entendido."
+  ],
+  "fresh": [
+    "Ya he vuelto, ¡fresco como una rosa!"
+  ],
+  "remember": [
+    "Hola, ¿Te acuerdas de mí?"
+  ],
+  "doubt": [
+    "Lo dudo.",
+    "Todo el que viene aquí, viene para pelear."
+  ],
+  "honest": [
+    "Seamos francos: Estás aquí para demostrar tus dotes a los piratas jefe, con la ilusión de poder ser un inmoral como ellos."
+  ],
+  "yes": [
+    "Si, acertaste de pleno^ qué lista eres."
+  ],
+  "unarmed": [
+    "Pero, como no tienes espada^",
+    "^dudo mucho que vayas en serio."
+  ],
+  "face": [
+    "Puedo ver por esa expresión tan sarcástica que has sido entrenado a fondo por el Capitán Smirk."
+  ],
+  "newspaper": [
+    "Y también deduzco de la página deportiva del Mêlée Times que no has ganado ni una sola pelea."
+  ],
+  "hopeless": [
+    "Esto no sería más que una gran pérdida de mi tiempo."
+  ],
+  "one": [
+    "También deduzco de la página deportiva del Mêlée Times que sólo has ganado una pelea."
+  ],
+  "barely": [
+    "Apenas lo suficiente como para perder mi tiempo."
+  ],
+  "wins": [
+    "También deduzco de la página deportiva del Mêlée Times que sólo has ganado {victorias} peleas."
+  ],
+  "enough": [
+    "Apenas lo suficiente como para perder mi tiempo."
+  ],
+  "finish": [
+    "Acabemos con ésto."
+  ],
+  "score": [
+    "¿Qué puntuación obtuviste en las clases de sables del Capitán Smirk?"
+  ],
+  "uh": [
+    "Eh...",
+    "¿Puntuación?",
+    "¿Clases?"
+  ],
+  "really": [
+    "¿No me dirás que has venido a retar al Sword Master de Mêlée Island™^",
+    "^posiblemente la mejor luchadora de espada de todo el Caribe^",
+    "^sin una sola lección en el arte del esgrima?"
+  ],
+  "agree": [
+    "Si."
+  ],
+  "defend": [
+    "¿Cómo esperabas defenderte?"
+  ],
+  "well": [
+    "Vaya^",
+    "No lo sé."
+  ],
+  "see": [
+    "Ya veo^",
+    "^obviamente no lo ibas a hacer con tu sabiduría.",
+    "Te aconsejo que salgas en busca del Capitán Smirk para un entrenamiento de verdad."
+  ],
+  "ethics": [
+    "Apenas sería ético ni deportivo, no sería interesante pelear con alguien tan poco preparado como tú.",
+    "Por lo tanto, lárgate."
+  ],
+  "refuse": [
+    "Ya te he dicho que no pienso pelear contigo hasta que te entrenen."
+  ],
+  "truth": [
+    "Nada como ser honesto."
+  ],
+  "size": [
+    "¿Tienes una de la talla 3?"
+  ],
+  "stock": [
+    "¡Claro que no la tienes!",
+    "¡Porque no eres un vendedor de cazadoras!"
+  ]
+}

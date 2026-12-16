@@ -1,0 +1,247 @@
+#pragma once
+#include "engine/inventory/actions.hpp"
+#include "game/puzzles/credito.hpp"
+#include <istream>
+#include <ostream>
+#include <optional>
+#include "game/rooms/isla.hpp"
+#include "game/objects/doblones.hpp"
+#include "engine/dialogue/dialogue.hpp"
+
+namespace lookout::store {
+struct Article {
+    bool held=false,paid=false,quoted=false;
+    bool due()const{return held&&!paid;}
+};
+struct Shop {
+    Article spade,blade;
+    bool open=false,mintUnlocked=false,mintBought=false;
+    Actor owner{keeper,{289,135},Left,{}};
+    Dialogue pages;
+    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe };
+    Menu menu=Menu::Closed;
+    bool redeemed=false;
+    bool referred=false,askedJob=false,away=false,rang=false,masterKnown=false;
+    std::optional<CreditPuzzle> safe;
+    std::string turns="-";
+    int group=0,remaining=0,pause=0,display=404;
+    enum class Motion { Waiting, Walking, Turning, Showing, Returning };
+    Motion motion=Motion::Waiting;
+    bool hasCredit()const{return !redeemed&&safe&&safe->claimed();}
+    template<class Random> void enter(Random random){
+        if(!safe)safe=CreditPuzzle::generate(random);
+    }
+    void write(std::ostream& out)const{
+        out<<' '<<referred<<' '<<askedJob<<' '<<away<<' '<<rang<<' '<<(safe&&safe->claimed());
+        for(int i=0;i<4;++i)out<<' '<<(safe?safe->demonstration(i).count:0);
+        out<<' '<<turns;
+    }
+    bool read(std::istream& in){
+        bool claimed;
+        CreditPuzzle::Sequence code;
+        if(!(in>>referred>>askedJob>>away>>rang>>claimed))return false;
+        for(auto& n:code)if(!(in>>n)||n<0||n>4)return false;
+        if(!(in>>turns)||turns.size()>17||turns.front()!='-'||(askedJob&&!referred))return false;
+        if(code==CreditPuzzle::Sequence{})return !claimed&&!away&&!rang&&!askedJob&&turns=="-";
+        for(int n:code)if(!n)return false;
+        safe.emplace(code,claimed);
+        for(char c:turns.substr(1)){
+            if(c!='P'&&c!='T')return false;
+            if(safe->move(c=='P'?CreditPuzzle::Turn::Push:CreditPuzzle::Turn::Pull)!=CreditPuzzle::Result::Turning)return false;
+        }
+        display=safe->handle();
+        return true;
+    }
+    void handle(Verb action){
+        using enum CreditPuzzle::Turn;
+        if(!safe)return;
+        auto direction=action==Verb::Use?safe->suggested():action==Verb::Push?Push:Pull;
+        if(!away){
+            say(direction==Push?Cue::stayAway:Cue::hands);
+            menu=Menu::Done;return;
+        }
+        auto result=safe->move(direction);
+        display=safe->handle();
+        if(result==CreditPuzzle::Result::Turning){turns+=direction==Push?'P':'T';return;}
+        turns="-";
+        if(result==CreditPuzzle::Result::Reset)return;
+        say(result==CreditPuzzle::Result::Note?Cue::surprise:Cue::anotherSurprise,true);
+        menu=Menu::OpenSafe;
+    }
+    void bell(){
+        if(!away){say(Cue::leaveBell,true);menu=Menu::Done;return;}
+        open=true;away=false;owner.pos={80,126};owner.facing=Right;
+        say(rang?Cue::youAgain:Cue::neverFails);rang=true;menu=Menu::ComeBack;
+    }
+    static const WalkMap& keeperMap(){
+        // Las zonas detrás del mostrador están cerradas para el jugador.
+        static const WalkMap map=[](){
+            WalkMap result=scene.map;
+            for(int index:{2,3,7})result.areas.at(index).flags&=~128;
+            return result;
+        }();
+        return map;
+    }
+    void demonstrate(){
+        if(motion==Motion::Waiting){
+            CreditPuzzle::Sequence code;
+            for(int i=0;i<4;++i)code[i]=safe->demonstration(i).count;
+            safe.emplace(code,hasCredit());turns="-";display=404;
+            owner.walk(keeperMap(),{173,78});motion=Motion::Walking;return;
+        }
+        if(!owner.path.empty())return;
+        if(pause){--pause;return;}
+        if(motion==Motion::Walking){
+            owner.facing=Back;group=remaining=0;motion=Motion::Turning;
+        }
+        if(motion==Motion::Turning){
+            auto run=safe->demonstration(group);
+            if(!remaining)remaining=run.count;
+            display=404+(display-404+(run.turn==CreditPuzzle::Turn::Push?1:3))%4;
+            pause=2;
+            if(!--remaining){
+                pause+=8;
+                if(++group==4){motion=Motion::Showing;pause=18;}
+            }
+        }else if(motion==Motion::Showing){
+            display=404;owner.walk(keeperMap(),{289,135});motion=Motion::Returning;
+        }else{
+            owner.facing=Left;motion=Motion::Waiting;
+            if(menu==Menu::Fetch){say(Cue::letsSee);menu=Menu::Profession;}
+            else{say(Cue::whatElse);menu=Menu::Ask;}
+        }
+    }
+    bool sellingSpade=false;
+    bool active()const{return menu!=Menu::Closed;}
+    bool owes()const{return spade.due()||blade.due();}
+    const Hotspot* hit(Point p)const{
+        for(auto& obj:scene.objects)if((obj.id==404||(away&&obj.id==932))&&obj.contains(p))return &obj;
+        for(auto& obj:scene.objects){
+            if((away&&obj.id==408)||(!away&&obj.id==412))continue;
+            if((obj.id==410&&spade.held)||(obj.id==402&&blade.held)||obj.id==932||obj.id==411)continue;
+            if(!obj.name.empty()&&obj.contains(p))return &obj;
+        }
+        return nullptr;
+    }
+    void say(Cue key,bool player=false){
+        for(auto& text:lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
+    }
+    void begin(bool atDoor=false){
+        using enum Cue;
+        say(atDoor?(spade.due()&&blade.due()?payBoth:paySingle):ask);
+        menu=Menu::Ask;
+    }
+    int cost()const{return sellingSpade?75:100;}
+    std::vector<Cue> options(const Purse& purse)const{
+        using enum Cue;
+        std::vector<Cue> result;
+        if(!pages.empty())return result;
+        if(menu==Menu::Ask){
+            if(blade.due())result.push_back(sword);
+            if(spade.due())result.push_back(shovel);
+            if(mintUnlocked&&!mintBought)result.push_back(mintOffer);
+            if(masterKnown||blade.paid)result.push_back(masterKnown?master:practice);
+            if(referred&&!redeemed&&!hasCredit()&&safe)result.push_back(credit);
+            result.push_back(browse);
+        }else if(menu==Menu::Employment)result={yesJob,noJob};
+        else if(menu==Menu::Profession)result={pirate,waiter,acrobat,cleaner,unemployed};
+        else if(menu==Menu::Item)result={keep,price,decline};
+        else if(menu==Menu::Offer){
+            if(purse.balance>=cost())result.push_back(sellingSpade?shovelBuy:swordBuy);
+            result.push_back(sellingSpade?shovelBroke:swordBroke);
+            result.push_back(sellingSpade?shovelDecline:swordDecline);
+        }
+        return result;
+    }
+    void select(int n,Purse& purse){
+        using enum Cue;
+        auto items=options(purse);
+        if(n<0||n>=int(items.size()))return;
+        auto chosen=items[n];
+        say(chosen,true);
+        if(chosen==credit){
+            say(askedJob?job:really);askedJob=true;menu=Menu::Employment;return;
+        }
+        if(chosen==yesJob){say(agreed);menu=Menu::Fetch;return;}
+        if(chosen==noJob){say(noCredit);menu=Menu::Ask;return;}
+        if(menu==Menu::Profession){
+            if(chosen==pirate)say(smelly);
+            if(chosen==waiter){say(queen);say(spitting);}
+            if(chosen==acrobat){say(brothers);say(realJob);}
+            if(chosen==cleaner)say(cleanBoat);
+            if(chosen==unemployed){say(honest);say(noCredit);}
+            menu=Menu::ReturnNote;return;
+        }
+        if(chosen==master||chosen==practice){
+            if(chosen==practice)say(goodFight);
+            else say(swordMaster);
+            say(onlyMe);say(walkThere);say(beBack);say(dontTouch);
+            menu=Menu::Leave;return;
+        }
+        if(chosen==mintOffer){
+            say(mintYes);
+            if(purse.balance>0){
+                say(mintSale);
+                mintBought=true;
+                purse.change(0,1);
+            }else say(mintPoor);
+            menu=Menu::Done;return;
+        }
+        if(chosen==browse){say(lick);menu=Menu::Done;return;}
+        if(chosen==sword||chosen==shovel){
+            sellingSpade=chosen==shovel;
+            say(whatAbout);menu=Menu::Item;return;
+        }
+        auto& article=sellingSpade?spade:blade;
+        if(!article.due()){menu=Menu::Done;return;}
+        if(chosen==price||(chosen==keep&&purse.balance<cost())){
+            say(sellingSpade?(article.quoted?shovelAgain:shovelPrice):(article.quoted?swordAgain:swordPrice));
+            article.quoted=true;menu=Menu::Offer;
+        }else if(chosen==keep||chosen==swordBuy||chosen==shovelBuy){
+            purse.change(0,cost());
+            article.paid=true;
+            say(sellingSpade?shovelDeal:swordDeal);
+            if(!sellingSpade)say(swordPraise);
+            menu=Menu::Done;
+        }else{
+            say(sellingSpade?putBack:expected);
+            article.held=false;
+            say(sellingSpade?afford:waste);
+            menu=Menu::Ask;
+        }
+    }
+    void step(){
+        owner.step();
+        pages.step();
+        if(!pages.empty())return;
+        if(menu==Menu::Fetch||menu==Menu::ReturnNote){demonstrate();return;}
+        if(menu==Menu::Leave||menu==Menu::ComeBack){
+            if(motion==Motion::Waiting){
+                owner.walk(keeperMap(),menu==Menu::Leave?Point{80,126}:Point{289,135});
+                motion=Motion::Walking;
+            }else if(owner.path.empty()){
+                away=menu==Menu::Leave;open=false;owner.facing=Left;
+                motion=Motion::Waiting;menu=Menu::Closed;
+            }
+        }else if(menu==Menu::Done||menu==Menu::OpenSafe)menu=Menu::Closed;
+    }
+    void skip(){
+        if(motion!=Motion::Waiting)return;
+        if(pages.empty()&&menu==Menu::Profession)return;
+        if(pages.empty())menu=Menu::Closed;
+        else{pages.clear();step();}
+    }
+    void draw(Screen& screen)const{
+        if(open)screen.tile(img401,{56,72},0);
+        if(blade.held)screen.tile(img402,{216,88},0);
+        if(spade.held)screen.tile(img410,{136,48},0);
+        if(menu==Menu::OpenSafe||motion==Motion::Showing)screen.tile(img403,{160,40},0);
+        else screen.tile(display==405?img405:display==406?img406:display==407?img407:img404,{176,56},0);
+        if(away)return;
+        screen.tile(img412,{248,104},0);
+        screen.tile(img932,{264,112},0);
+        const auto& area=keeperMap().areas.at(nearest(keeperMap(),owner.pos).area);
+        owner.render(screen,0,scene.actorScale(area,owner.pos.y),area.depth,!pages.empty()&&pages.current().voice==Voice::Other);
+    }
+};
+}

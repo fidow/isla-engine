@@ -1,0 +1,256 @@
+{
+  "first": [
+    "Antes de nada^"
+  ],
+  "pleasure": [
+    "Me gustaría decir que ha sido un placer trabajar con una tripulación tan capacitada."
+  ],
+  "journey": [
+    "El viaje que nos espera no va a ser fácil.",
+    "Nos hará falta habilidad, resistencia, y sobre todo^",
+    "COOPERACION."
+  ],
+  "duties": [
+    "Os he preparado estas responsabilidades."
+  ],
+  "kidding": [
+    "¿Con qué nos quieres tomar el pelo esta vez?"
+  ],
+  "list": [
+    "He hecho una lista."
+  ],
+  "joke": [
+    "'Tomadura de pelo', nunca mejor dicho."
+  ],
+  "rescue": [
+    "No veo a que viene esto de rescatar a la Gobernadora.",
+    "Obviamente, sabe cuidarse ella solita."
+  ],
+  "think": [
+    "Según lo veo yo^",
+    "Tenemos esta MARAVILLA de barco^"
+  ],
+  "ship": [
+    "^bien^",
+    "^tenemos un barco cualquiera.",
+    "Pero en fin, ¿Por qué no nos relajamos, atamos una cuerda al timón y navegamos un rato?",
+    "Me vendría bien un poco de sol."
+  ],
+  "tired": [
+    "La verdad es que estoy un tanto estresado últimamente.",
+    "Me vendría bien un descanso."
+  ],
+  "decided": [
+    "Está decidido^",
+    "^navegaremos por el Caribe."
+  ],
+  "wow": [
+    "--vaya--"
+  ],
+  "lost": [
+    "Estoy perdido."
+  ],
+  "book": [
+    "Dentro hay un viejo libro polvoriento.",
+    "A ver lo que es."
+  ],
+  "empty": [
+    "Está vacío."
+  ],
+  "drawer": [
+    "Parece el cajón del Capitán."
+  ],
+  "write": [
+    "No se me ocurre nada importante que escribir.",
+    "Nunca se me ocurre."
+  ],
+  "pen": [
+    "Parece una pluma de escribir."
+  ],
+  "chestEmpty": [
+    "Parece un baúl vacío."
+  ],
+  "chest": [
+    "Parece un antiguo baúl de tesoros."
+  ],
+  "already": [
+    "El armario ya está abierto."
+  ],
+  "locked": [
+    "Parece estar bien cerrado."
+  ],
+  "cupboard": [
+    "Es el armario de roble del capitán."
+  ],
+  "bookmark": [
+    "Es la tapa de una caja de cereales usada como un marcapágina."
+  ],
+  "sheets": [
+    "¡Tiene sábanas!",
+    "Vendrá así \"de fábrica.\""
+  ],
+  "rest": [
+    "Ya tendré tiempo para eso más tarde."
+  ],
+  "intro": [
+    "Dice:",
+    "\"Diario de navegación, 10 de Marzo.\"",
+    "\"Mi compañero Toothrot y yo hemos estado buscando Monkey Island™ durante un mes, sin éxito.\""
+  ],
+  "directions": [
+    "\"Las direcciones que compramos en Mêlée Island eran una receta, y no un mapa como pensamos.\""
+  ],
+  "march12": [
+    "\"Diario de navegación, 12 de Marzo.\"",
+    "\"Ojalá Toothrot se lavase de vez en cuando.\""
+  ],
+  "march17": [
+    "\"Diario de navegación, 17 de Marzo.\"",
+    "\"Ojalá Toothrot dejase de roncar.\""
+  ],
+  "march23": [
+    "\"Diario de navegación, 23 de Marzo.\"",
+    "\"Toothrot está empezando a sacarme de quicio. Creo que sólo es cuestion de tiempo que lleguemos a las manos.\""
+  ],
+  "april2": [
+    "\"Diario de navegación, 2 de Abril.\"",
+    "\"Como gesto de reconciliación, Toothrot se ha ofrecido hoy para preparar la cena.\""
+  ],
+  "april3": [
+    "\"Diario de navegación, 3 de Abril.\"",
+    "\"No sé cómo, pero hemos llegado a Monkey Island™.\"",
+    "\"Toothrot y yo nos quedamos dormidos gracias a la sopa que preparó anoche. Al despertar, Monkey Island™ estaba a proa.\""
+  ],
+  "april4": [
+    "\"Diario de navegación, 4 de Abril.\"",
+    "\"Toothrot y yo hemos llenado una barcaza con provisiones y estamos a punto de partir hacia Monkey Island™.\""
+  ],
+  "hope": [
+    "\"Ambos estamos excitados con el hecho de que seamos los primeros hombres en poder conocer el secreto de Monkey Island™.\""
+  ],
+  "april5": [
+    "\"Diario de navegación, 5 de Abril.\"",
+    "\"Hemos tenido que dar la vuelta y volver al barco. Toothrot olvidó ir al servicio antes de salir.\"",
+    "Volveremos a intentarlo mañana.\""
+  ],
+  "end": [
+    "Esa es la última nota."
+  ],
+  "cereal": [
+    "Hmmmm^",
+    "De niño me gustaban estos cereales.",
+    "Me encantaba como se quedaban pegados al paladar."
+  ],
+  "crunch": [
+    "Crunch"
+  ],
+  "found": [
+    "¡GENIAL!",
+    "Tiene premio."
+  ],
+  "prize": [
+    "premio"
+  ],
+  "full": [
+    "Estoy harto de comer, ya no puedo más."
+  ],
+  "identify": [
+    "¡Esto no es un premio!",
+    "Es una pequeña llave con un mono tallado en ella."
+  ],
+  "smallKey": [
+    "Es una pequeña llave con un mono tallado en ella."
+  ],
+  "keyName": [
+    "pequeña llave"
+  ],
+  "wrongKey": [
+    "Esta llave no cabe ahí dentro."
+  ],
+  "heavy": [
+    "Pesa demasiado para llevarlo a otro sitio."
+  ],
+  "paper": [
+    "¡Fíjate!  Una hoja de papel."
+  ],
+  "cinnamon": [
+    "Y unas ramas de canela."
+  ],
+  "noLoot": [
+    "El baúl está vacío."
+  ],
+  "moved": [
+    "Es el baúl ese tan pesado que dejé aquí."
+  ],
+  "jewels": [
+    "No veas como pesa.  Lleno, sin duda, de joyas y oro."
+  ],
+  "metal": [
+    "Parece un baúl metálico muy pesado."
+  ],
+  "wine": [
+    "Hay BUEN vino aquí dentro.",
+    "Me lo voy a llevar."
+  ],
+  "noWine": [
+    "Está vacío."
+  ],
+  "oldChest": [
+    "Parece un viejo baúl de pirata."
+  ],
+  "rustLocked": [
+    "Están cerrados y oxidados."
+  ],
+  "rusty": [
+    "Sólo son baúles oxidados."
+  ],
+  "blackLocked": [
+    "Está cerrado por el óxido."
+  ],
+  "blackChest": [
+    "Sólo es un viejo baúl oxidado."
+  ],
+  "sick": [
+    "Creo que me voy a marear."
+  ],
+  "shut": [
+    "Está bien cerrada."
+  ],
+  "saucepan": [
+    "Es del mismo tamaño que mi cabeza."
+  ],
+  "wearPan": [
+    "Sólo pienso ponerme ésto si es REALMENTE necesario."
+  ],
+  "balloon": [
+    "Lo que daría en estos momentos por un gran globo de agua."
+  ],
+  "flag": [
+    "Qué bandera más bonita.",
+    "Me entran escalofríos sólo de mirarla."
+  ],
+  "tied": [
+    "Está amarrada."
+  ],
+  "recipe": [
+    "¡DIRECCIONES A MONKEY ISLAND!",
+    " ",
+    "Calentar el cazo a 450 grados",
+    "Añada los siguientes ingredientes:",
+    " ",
+    "     1 rama de canela",
+    "     4 hojas de menta",
+    "     1 calavera humana (prensada)",
+    "     1 poco de tinta de calamar",
+    "     2 litros de sangre de mono",
+    "     1 pollo vivo",
+    "     3 gramos de azafrán",
+    "     1 o más de lo siguiente:",
+    "       clorhidrato de piridoxina,",
+    "       oxido de zinc, azufre,",
+    "       monohidrato mineral.",
+    " ",
+    "Hervir a fuego lento hasta que se ponga espeso.",
+    "Ración para 4 tripulantes."
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "acciones": [
+    {
+      "origen": "0092",
+      "verbo": "hipnotizar",
+      "objeto": "rinoceronte peleón"
+    },
+    {
+      "origen": "00B5",
+      "verbo": "empujar",
+      "objeto": "botón rojo"
+    },
+    {
+      "origen": "0111",
+      "verbo": "mirar",
+      "objeto": "enorme yak"
+    },
+    {
+      "origen": "017F",
+      "verbo": "empujar",
+      "objeto": "tremendo y peligroso yak"
+    },
+    {
+      "origen": "01AE",
+      "verbo": "tirar",
+      "objeto": "tremendo y peligroso yak"
+    },
+    {
+      "origen": "01E1",
+      "verbo": "coger",
+      "objeto": "quita grapas"
+    },
+    {
+      "origen": "01FB",
+      "verbo": "usar",
+      "objeto": "quita grapas",
+      "enlace": 131,
+      "destino": "tremendo y peligroso yak"
+    },
+    {
+      "origen": "024C",
+      "verbo": "coger",
+      "objeto": "labios de cera"
+    },
+    {
+      "origen": "029F",
+      "verbo": "coger",
+      "objeto": "repelente de ardillas"
+    },
+    {
+      "origen": "02B5",
+      "verbo": "usar",
+      "objeto": "repelente de ardillas",
+      "enlace": 130,
+      "destino": "ardilla"
+    },
+    {
+      "origen": "02DE",
+      "verbo": "usar",
+      "objeto": "repelente de ardillas",
+      "enlace": 130,
+      "destino": "otra ardilla"
+    },
+    {
+      "origen": "030C",
+      "verbo": "usar",
+      "objeto": "repelente de ardillas",
+      "enlace": 130,
+      "destino": "horda de ardillas"
+    },
+    {
+      "origen": "0339",
+      "verbo": "usar",
+      "objeto": "repelente de ardillas",
+      "enlace": 130,
+      "destino": "hombrecillo raro"
+    },
+    {
+      "origen": "0362",
+      "verbo": "mirar",
+      "objeto": "fabuloso ídolo"
+    },
+    {
+      "origen": "0398",
+      "verbo": "abrir",
+      "objeto": "cerrojo"
+    },
+    {
+      "origen": "03DE",
+      "verbo": "coger",
+      "objeto": "silla pesada"
+    },
+    {
+      "origen": "03F8",
+      "verbo": "usar",
+      "objeto": "silla pesada",
+      "enlace": 130,
+      "destino": "sheriff"
+    }
+  ],
+  "camara": [
+    240,
+    290,
+    360,
+    440,
+    480
+  ],
+  "inventario": [
+    "quita grapas",
+    "Manual de Estilo",
+    "labios de cera",
+    "repelente de ardillas"
+  ],
+  "salida": [
+    "¡Eso le entretendrá un buen rato!",
+    "¡Si tuviese una lima, podría sacar el ídolo!"
+  ]
+}

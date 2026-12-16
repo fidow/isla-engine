@@ -1,0 +1,105 @@
+"""Prueba la fruta, las respuestas y la fuga del poblado en la compilación web con un perfil desechable."""
+from pathlib import Path
+from PIL import Image
+import json
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_selector('#debug:enabled', timeout=60000)
+    canvas = page.locator('canvas')
+    def key(name):
+        page.keyboard.press(name)
+        page.wait_for_timeout(220)
+    def tap(x, y):
+        box = canvas.bounding_box()
+        canvas.tap(position={'x':x*box['width']/320, 'y':y*box['height']/200})
+        page.wait_for_timeout(300)
+    def snap(name, menu=False, debug=False):
+        page.wait_for_timeout(300)
+        path = root/'build'/f'debug-{name}.png'
+        canvas.screenshot(path=path)
+        with Image.open(path) as raw:
+            frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
+            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            return frame
+    key('F8')
+    tap(194,32)
+    snap('aldea-menu',menu=True)
+    key('3')
+    bowl=snap('aldea-fruta',debug=True)
+    key('p')
+    tap(103,131)
+    page.wait_for_timeout(800)
+    picked=snap('aldea-recogida',debug=True)
+    def crop(im,rect):return im.crop(rect).tobytes()
+    assert crop(bowl,(96,128,112,136))!=crop(picked,(96,128,112,136))
+    assert crop(bowl,(157,153,227,162))!=crop(picked,(157,153,227,162))
+    tap(301,139)
+    page.wait_for_timeout(3500)
+    snap('aldea-encuentro',debug=True)
+    key('Escape')
+    options=snap('aldea-respuestas',debug=True)
+    assert len(set(options.crop((10,164,309,194)).getdata()))>1
+    key('3')
+    for _ in range(3):key('Escape')
+    page.wait_for_timeout(2600)
+    hut=snap('aldea-choza',debug=True)
+    key('p')
+    tap(96,128)
+    page.wait_for_timeout(2000)
+    skull=snap('aldea-calavera',debug=True)
+    assert crop(hut,(88,120,104,136))!=crop(skull,(88,120,104,136))
+    key('o')
+    tap(112,126)
+    opened=snap('aldea-agujero',debug=True)
+    assert crop(opened,(80,120,128,136))!=crop(skull,(80,120,128,136))
+    page.click('#save')
+    key('r')
+    page.click('#load')
+    restored=snap('aldea-restaurada',debug=True)
+    assert crop(opened,(80,120,128,136))==crop(restored,(80,120,128,136))
+    tap(112,126)
+    page.wait_for_timeout(2600)
+    snap('aldea-fuga',debug=True)
+    page.wait_for_timeout(5200)
+    north=snap('aldea-norte',debug=True)
+    assert len(set(north.crop((0,160,150,198)).getdata()))>20
+    key('F8')
+    tap(194,32)
+    key('4')
+    key('i')
+    key('6')
+    key('F8')
+    page.wait_for_timeout(1700)
+    key('Escape')
+    key('1')
+    key('Escape')
+    offer=snap('aldea-ofrenda',debug=True)
+    assert len(set(offer.crop((157,171,275,180)).getdata()))>1
+    tap(165,174)
+    snap('aldea-gracias',debug=True)
+    key('Escape')
+    page.wait_for_timeout(500)
+    tap(1,135)
+    page.wait_for_timeout(2400)
+    door=snap('aldea-puerta',debug=True)
+    page.click('#save')
+    key('r')
+    page.click('#load')
+    loaded=snap('aldea-puerta-carga',debug=True)
+    assert crop(door,(168,88,200,120))==crop(loaded,(168,88,200,120))
+    tap(181,110)
+    page.wait_for_timeout(1300)
+    unlocked=snap('aldea-interior',debug=True)
+    assert crop(unlocked,(0,40,70,111))==crop(hut,(0,40,70,111))
+    assert crop(unlocked,(224,80,248,112))!=crop(hut,(224,80,248,112))
+    assert not errors,errors
+    browser.close()
+    print('OK plátanos, encuentro, choza, partida y fuga')

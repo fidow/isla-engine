@@ -1,0 +1,716 @@
+{
+  "palette": [
+    13,
+    1,
+    245,
+    3,
+    244,
+    5,
+    243,
+    229,
+    224,
+    9,
+    246,
+    11,
+    221,
+    0,
+    225,
+    222
+  ],
+  "mirrorFlag": false,
+  "frames": [
+    {
+      "x": 2,
+      "y": -2,
+      "dx": 0,
+      "dy": 0,
+      "u": 0,
+      "v": 0,
+      "w": 12,
+      "h": 6
+    },
+    {
+      "x": 2,
+      "y": -2,
+      "dx": 0,
+      "dy": 0,
+      "u": 12,
+      "v": 0,
+      "w": 12,
+      "h": 5
+    },
+    {
+      "x": 2,
+      "y": -3,
+      "dx": 0,
+      "dy": 0,
+      "u": 24,
+      "v": 0,
+      "w": 12,
+      "h": 7
+    },
+    {
+      "x": -12,
+      "y": 3,
+      "dx": 0,
+      "dy": 0,
+      "u": 36,
+      "v": 0,
+      "w": 12,
+      "h": 5
+    },
+    {
+      "x": -12,
+      "y": 2,
+      "dx": 0,
+      "dy": 0,
+      "u": 48,
+      "v": 0,
+      "w": 12,
+      "h": 7
+    },
+    {
+      "x": -12,
+      "y": 3,
+      "dx": 0,
+      "dy": 0,
+      "u": 60,
+      "v": 0,
+      "w": 12,
+      "h": 6
+    },
+    {
+      "x": -16,
+      "y": -8,
+      "dx": 0,
+      "dy": 0,
+      "u": 72,
+      "v": 0,
+      "w": 12,
+      "h": 7
+    },
+    {
+      "x": -16,
+      "y": -7,
+      "dx": 0,
+      "dy": 0,
+      "u": 84,
+      "v": 0,
+      "w": 12,
+      "h": 5
+    },
+    {
+      "x": -16,
+      "y": -7,
+      "dx": 0,
+      "dy": 0,
+      "u": 96,
+      "v": 0,
+      "w": 12,
+      "h": 6
+    },
+    {
+      "x": -30,
+      "y": -13,
+      "dx": 0,
+      "dy": 0,
+      "u": 108,
+      "v": 0,
+      "w": 12,
+      "h": 6
+    },
+    {
+      "x": -30,
+      "y": -14,
+      "dx": 0,
+      "dy": 0,
+      "u": 120,
+      "v": 0,
+      "w": 12,
+      "h": 7
+    },
+    {
+      "x": -30,
+      "y": -13,
+      "dx": 0,
+      "dy": 0,
+      "u": 132,
+      "v": 0,
+      "w": 12,
+      "h": 5
+    },
+    {
+      "x": -32,
+      "y": -4,
+      "dx": 0,
+      "dy": 0,
+      "u": 144,
+      "v": 0,
+      "w": 12,
+      "h": 7
+    },
+    {
+      "x": -32,
+      "y": -3,
+      "dx": 0,
+      "dy": 0,
+      "u": 156,
+      "v": 0,
+      "w": 12,
+      "h": 6
+    },
+    {
+      "x": -32,
+      "y": -3,
+      "dx": 0,
+      "dy": 0,
+      "u": 168,
+      "v": 0,
+      "w": 12,
+      "h": 5
+    },
+    {
+      "x": -28,
+      "y": 7,
+      "dx": 0,
+      "dy": 0,
+      "u": 180,
+      "v": 0,
+      "w": 12,
+      "h": 5
+    },
+    {
+      "x": -28,
+      "y": 6,
+      "dx": 0,
+      "dy": 0,
+      "u": 192,
+      "v": 0,
+      "w": 12,
+      "h": 7
+    },
+    {
+      "x": -28,
+      "y": 7,
+      "dx": 0,
+      "dy": -1,
+      "u": 204,
+      "v": 0,
+      "w": 12,
+      "h": 6
+    }
+  ],
+  "actions": {
+    "4": {
+      "0": null,
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null,
+      "5": null
+    },
+    "5": {
+      "0": null,
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null,
+      "5": null
+    },
+    "6": {
+      "0": null,
+      "1": null,
+      "2": null
+    },
+    "7": {
+      "0": null,
+      "1": null,
+      "2": null
+    },
+    "8": {
+      "0": {
+        "loop": true,
+        "frames": [
+          0,
+          1,
+          2,
+          1
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "9": {
+      "0": {
+        "loop": true,
+        "frames": [
+          0,
+          1,
+          2,
+          1
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "12": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          3,
+          4,
+          5
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "13": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          3,
+          4,
+          5
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "16": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          6,
+          7,
+          8,
+          7,
+          7
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "17": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          6,
+          7,
+          8,
+          7,
+          7
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "20": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          9,
+          10,
+          11,
+          10
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "21": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          9,
+          10,
+          11,
+          10
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "24": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          12,
+          13,
+          14,
+          14
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "25": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          12,
+          13,
+          14,
+          14
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "28": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      }
+    },
+    "29": {
+      "0": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "1": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "2": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "3": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "4": {
+        "loop": true,
+        "frames": [
+          "resume"
+        ]
+      },
+      "5": {
+        "loop": true,
+        "frames": [
+          15,
+          16,
+          16,
+          15,
+          17,
+          17
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,272 @@
+from pathlib import Path
+from PIL import Image
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    page=browser.new_page(viewport={'width':670,'height':590})
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_function("!document.querySelector('#save').disabled")
+    canvas=page.locator('canvas')
+    def click(x,y):
+        box=canvas.bounding_box()
+        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    def save(room):
+        page.click('#save')
+        record=page.evaluate("localStorage.getItem('isla.coast.save')")
+        assert record and record.split()[2]==str(room),record
+        if room==85:assert record.split()[3:5]==['76','120']
+        print(record)
+        return record
+    def snap(name):
+        if name in ('viaje-titulo','viaje-debate','viaje-camarote','sopa-despertar'):
+            assert page.evaluate("Module._music_status()")==4,name
+        if name=='sopa-isla':
+            assert page.evaluate("Module._music_status()")==3,name
+        path=root/'build'/f'{name}.png'
+        canvas.screenshot(path=path)
+        with Image.open(path) as raw:
+            frame=raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+        if name in ('viaje-otis','viaje-carla'):
+            for y in range(164,200,9):
+                assert frame.crop((0,y,320,y+8)).getcolors(9999) and any(
+                    count>65 and color==(87,255,255)
+                    for count,color in frame.crop((0,y,320,y+8)).getcolors(9999)),(name,y)
+        if name=='viaje-titulo':
+            assert sum(n for n,(r,g,b) in frame.getcolors(100000) if b>r+45 and b>g+45)>800
+        if name=='viaje-diario':
+            assert sum(n for n,c in frame.crop((0,0,320,78)).getcolors(9999) if c==(255,255,255))>90
+    page.wait_for_timeout(500)
+    page.keyboard.press('Escape')
+    # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
+    state=save(38).split()
+    def load(room,x,y):
+        state[2:5]=map(str,(room,x,y))
+        state[7]='1'
+        page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(state)+'\n')
+        page.click('#load')
+        page.wait_for_timeout(150 if room==85 else 2400)
+        save(room)
+    def press(key,delay=350):
+        page.keyboard.press(key)
+        page.wait_for_timeout(delay)
+    state[-102:-92]='1111010101'
+    state[-92]=state[-90]='1'
+    state[-103]='2'
+    assert state[1]=='23'
+    # Partida preparada con las tres pruebas, con nota.
+    state[-44:-42]=['1','1']
+    state[-47:-45]=['1','1']
+    state[-41]='1'
+    state[-10]='3'
+    state[-6]='1'
+    state[-60]='1'
+    state[-54:-49]=['1']*5
+    state[-65:-60]=['65535','65535','0','4','0']
+    state[-83]=state[-80]='1'
+    state[-15:-12]=['2','2','2']
+    state[8]='1'
+    state[-104]='1'
+    # Barco comprado con la carta y los tres tripulantes reclutados.
+    state[-164:-149]='1 1 1 0 4 0 0 0 4 4700 5000 5 1 96 1'.split()
+    state[-149:-139]='1 1 0 0 1 1 2 3 1 -'.split()
+    for i in (-139,-126,-124,-122,-119,-118,-109,-106):
+        state[i]='1'
+    load(85,76,120)
+    click(70,126)
+    page.wait_for_timeout(2800)
+    snap('viaje-stan')
+    press('Escape')
+    snap('viaje-otis')
+    press('4')
+    press('Escape',1300)
+    press('Escape')
+    press('Escape')
+    snap('viaje-carla')
+    press('4')
+    press('Escape')
+    snap('viaje-titulo')
+    press('Escape',700)
+    snap('viaje-debate')
+    press('Escape',2800)
+    press('Escape')
+    snap('viaje-camarote')
+    save(7)
+    press('o')
+    click(118,104)
+    page.wait_for_timeout(1200)
+    press('l')
+    click(118,104)
+    page.wait_for_timeout(600)
+    press('Escape')
+    snap('viaje-cajon')
+    click(166,182)
+    page.wait_for_timeout(350)
+    click(166,182)
+    page.wait_for_timeout(250)
+    snap('viaje-diario')
+    press('Escape')
+    for x,y in [(157,74),(149,86)]:
+        press('p')
+        click(x,y)
+        page.wait_for_timeout(1050)
+    record=save(7)
+    assert record.split()[-171:-166]==['1']*5,record
+    page.click('#load')
+    page.wait_for_timeout(500)
+    click(14,130)
+    page.wait_for_timeout(3000)
+    snap('viaje-cubierta')
+    save(19)
+    click(105,60)
+    page.wait_for_timeout(3300)
+    assert save(7).split()[-171:-166]==['1']*5
+    # Desde aquí no se modifica la partida ni la posición. Se espera un guardado nuevo.
+    def checkpoint(room):
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        for _ in range(70):
+            page.wait_for_timeout(150)
+            page.click('#save')
+            record=page.evaluate("localStorage.getItem('isla.coast.save')")
+            if record and record.split()[2]==str(room):
+                print('Sala',room,record.split()[3:5],record.split()[-172],flush=True)
+                return record.split()
+        snap('barco-fallo')
+        raise AssertionError((room,record))
+    def move(x,y,room,verb='w'):
+        press(verb,80)
+        click(x,y)
+        return checkpoint(room)
+    move(14,130,19)
+    move(192,35,17)
+    snap('barco-mastil')
+    assert move(155,20,17,'p')[-172][8]=='1'
+    record=move(145,130,19)
+    camera=max(0,min(32,int(record[3])-160))
+    move(158-camera,71,9)
+    snap('barco-entrepuente')
+    move(205,124,8)
+    move(285,123,8,'o')
+    snap('barco-bodega')
+    assert move(285,123,8,'l')[-172][-1]=='1'
+    move(201,56,9)
+    move(235,78,14)
+    move(96,99,14,'p')
+    pantry=move(59,64,14,'o')
+    snap('barco-cocina')
+    move(78,75,14,'p')
+    assert move(166,156,14,'o')[-172][:4]=='1110'
+    move(170,165,14,'l')
+    snap('barco-llave')
+    move(25,92,9)
+    record=move(271,55,19)
+    move(109-max(0,int(record[3])-160),60,7)
+    press('u')
+    click(175,165)
+    click(272,92)
+    assert checkpoint(7)[-172][4]=='1'
+    def check_chest(name,inside):
+        with Image.open(root/f'build/{name}.png') as image:
+            frame=image.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+        def tile(number):
+            with Image.open(root/f'assets/objects/0007-{number:04}.png') as resource:
+                return resource.convert('RGB')
+        # La derecha del armario queda fuera de la silueta de Guybrush.
+        expected=tile(86 if inside else 87)
+        top=80 if inside else 96
+        for y in range(104,120):
+            for x in range(282,296):
+                assert frame.getpixel((x,y))==expected.getpixel((x-280,y-top)),(name,x,y)
+        if not inside:
+            chest=tile(84)
+            with Image.open(root/'assets/backgrounds/0007.png') as image:
+                room=image.convert('RGB')
+            for j in range(chest.height):
+                for i in range(chest.width):
+                    pixel=chest.getpixel((i,j))
+                    at=(144+i,112+j)
+                    if pixel!=room.getpixel(at):
+                        assert frame.getpixel(at)==pixel,(name,at)
+    snap('barco-armario')
+    check_chest('barco-armario',True)
+    move(287,110,7,'p')
+    move(150,121,7,'o')
+    assert move(150,121,7,'l')[-172]=='111111111111'
+    snap('barco-baul')
+    check_chest('barco-baul',False)
+    page.wait_for_timeout(2500)  # Dejar que desaparezca el aviso de guardado.
+    page.set_viewport_size({'width':750,'height':590})
+    page.add_style_tag(content='main {width:640px} body {align-items:start} header {height:80px}')
+    click(165,174)
+    page.wait_for_timeout(300)
+    snap('barco-receta')
+    with Image.open(root/'build/barco-receta.png') as image:
+        recipe=image.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+    for y in (25,65,161,169):
+        assert sum(count for count,color in recipe.crop((40,y,280,y+8)).getcolors(9999) if color==(0,0,0))>60,y
+    press('Escape')
+    page.click('#load')
+    page.wait_for_timeout(500)
+    assert checkpoint(7)[-172]=='111111111111'
+    # Desde el papel hasta el primer avistamiento. El guardado de cocina anterior
+    # sigue disponible para comprobar la otra ruta al premio al final.
+    move(14,130,19)
+    move(158,71,9)
+    move(205,124,8)
+    assert int(move(102,105,8,'p')[-173])==256
+    move(201,56,9)
+    move(235,78,14)
+    inventory=4
+    def select_item(number,row):
+        global inventory
+        while inventory!=number:
+            click(85,193)
+            inventory=(inventory+1)%5
+        press('u',100)
+        click(176,156+9*row)
+    def mix(number,row,expected):
+        select_item(number,row)
+        click(196,94)
+        record=checkpoint(14)
+        assert int(record[-173])==expected,record[-173]
+        return record
+    mix(1,1,1281)
+    mix(1,1,1281)
+    mix(4,3,1027)
+    mix(4,1,1031)
+    half=mix(3,0,1039)
+    page.click('#load')
+    page.wait_for_timeout(450)
+    inventory=0
+    assert checkpoint(14)==half
+    mix(4,2,1055)
+    mix(3,4,1087)
+    mix(2,0,1151)
+    select_item(3,3)
+    click(196,94)
+    page.wait_for_timeout(1300)
+    snap('sopa-nube')
+    press('Escape',900)
+    snap('sopa-despertar')
+    click(135,99)
+    assert int(checkpoint(14)[-173])==1279
+    move(25,92,9)
+    sight=move(271,55,19)
+    assert int(sight[-173])==1791 and int(sight[3])>=320
+    page.wait_for_timeout(2600)
+    snap('sopa-isla')
+    page.click('#load')
+    page.wait_for_timeout(500)
+    assert checkpoint(19)==sight
+    # Segundo recorrido desde el guardado real de la cocina. Se abre la caja en el estante.
+    page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(pantry))
+    page.click('#load')
+    page.wait_for_timeout(450)
+    assert checkpoint(14)==pantry
+    assert move(77,74,14,'o')[-172][:4]=='1110'
+    assert move(165,156,14,'o')[-172][:4]=='1110'
+    assert not errors,errors
+    browser.close()
+    print('OK viaje')

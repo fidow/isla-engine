@@ -1,0 +1,56 @@
+"""Crea y comprueba el paquete editable sin los prototipos ni la copia DOS."""
+from pathlib import Path
+import hashlib, re, subprocess, sys, tempfile, zipfile
+
+root = Path(__file__).resolve().parents[1]
+version = re.search(r'set\(CPACK_PACKAGE_VERSION ([\d.]+)\)', (root/'CMakeLists.txt').read_text('utf8'))[1]
+folder = f'Isla-{version}-fuentes'
+output = root/'dist/nativo'/f'{folder}.zip'
+output.parent.mkdir(parents=True, exist_ok=True)
+patterns = [
+    'CMakeLists.txt', 'docs/motor.md', 'engine/**/*.cpp', 'engine/**/*.hpp',
+    'game/**/*.hpp', 'game/**/*.json', 'game/web/index.html',
+    'assets/**/*.json', 'assets/**/*.png', 'assets/**/*.mid',
+    'tools/ramas.py','tools/recursos.py', 'tools/jugar.py', 'tools/preparar.ps1', 'tools/motor.ps1', 'tools/nativo.sh',
+    'tools/fuentes.py', 'editor/*.js', 'editor/*.css', 'editor/*.html', 'editor/*.py',
+    'editor/README.md', 'tests/*.cpp', 'tests/editor.py', 'tests/editor_ramas.py', 'tests/editor_salas.py', 'tests/editor_caminos.py', 'tests/editor_laberinto.py', 'tests/contrastar_caminos.py', 'tests/grog.py', 'tests/meathook.py', 'tests/web.py',
+    'tests/debug.py', 'tests/atlas.py', 'tests/charca.py', 'tests/cumbre.py', 'tests/aldea.py', 'tests/chozas.py', 'tests/explanada.py', 'tests/llave.py', 'tests/favor.py', 'tests/seguimiento.py', 'tests/laberinto.py', 'tests/pluma.py', 'tests/iman.py', 'tests/raiz.py', 'tests/boda.py', 'tests/desenlace.py', 'tests/viaje.py', 'tests/astillero.py', 'tests/credito.py', 'tests/audio_web.py', 'tests/partituras.py', 'tests/roland.py', 'tests/bosque.py', 'tests/camino.py', 'tests/carcel.py', 'tests/carla.py',
+    'tests/circo.py', 'tests/despacho.py', 'tests/gobernadora.py', 'tests/mansion.py', 'tests/mapa.py',
+    'tests/menta.py', 'tests/muelle.py', 'tests/pueblo.py', 'tests/puente.py', 'tests/secuestro.py',
+    'tests/taberna.py', 'tests/tienda.py', 'tests/callejon.py', 'tests/iglesia.py', 'tests/tripulacion.py'
+]
+paths = sorted({p.relative_to(root).as_posix() for pattern in patterns for p in root.glob(pattern)})
+readme = f"""# Isla {version} · Proyecto editable
+
+Reconstrucción parcial. La aventura todavía no se puede terminar. Los recursos artísticos proceden de la copia original y conservan su autoría. El motor y la lógica reconstruida están en C++20. SDL3 es una biblioteca externa que CMake descarga y verifica.
+
+Consulta [la guía](docs/motor.md) para compilar en Windows, web, Linux y macOS. El paquete contiene las fuentes de la versión jugable, una selección de pruebas web y las pruebas nativas. Las referencias de la guía a investigación y otras pruebas corresponden al espacio de trabajo completo.
+
+- El motor está en engine y la lógica en game.
+- Para cambiar el grog, abre game/puzzles/grog.hpp, game/rooms/costa.hpp y game/rooms/carcel.hpp.
+- Para editar textos, ejecuta python editor/servidor.py y abre http://127.0.0.1:8139/. Vuelve a compilar después de guardar.
+- Los recursos editables están en assets. La compilación no lee los archivos DOS.
+"""
+with tempfile.TemporaryDirectory() as name:
+    temp = Path(name)
+    archive = temp/output.name
+    with zipfile.ZipFile(archive, 'w') as package:
+        for path in sorted(paths+['README.md']):
+            data = readme.encode() if path=='README.md' else (root/path).read_bytes()
+            info = zipfile.ZipInfo(folder+'/'+path)
+            info.create_system = 3
+            info.external_attr = (0o100755 if path.endswith('.sh') else 0o100644)<<16
+            package.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
+    with zipfile.ZipFile(archive) as package:
+        if package.testzip():
+            raise ValueError('Archivo dañado')
+        package.extractall(temp)
+    project = temp/folder
+    header = project/'recursos.hpp'
+    subprocess.run([sys.executable,'tools/recursos.py',str(header)], cwd=project, check=True)
+    for platform in ['windows-x64','web']:
+        built = root/f'build/isla-{platform}/recursos.hpp'
+        if built.exists() and built.read_bytes()!=header.read_bytes():
+            raise ValueError(f'Los recursos compilados para {platform} difieren. Recompila antes de empaquetar.')
+    output.write_bytes(archive.read_bytes())
+print(output, len(paths)+1, 'archivos', hashlib.sha256(output.read_bytes()).hexdigest())

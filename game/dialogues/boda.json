@@ -1,0 +1,299 @@
+{
+  "pier003A": [
+    "¡Anda!"
+  ],
+  "pier004E": [
+    "¡Oye!"
+  ],
+  "pier006C": [
+    "¡Un minuto!"
+  ],
+  "pier00BF": [
+    "¿Le apetece una cerveza de raíces, señor?"
+  ],
+  "pier011A": [
+    "Estoy vendiendo estas gárgaras."
+  ],
+  "pier016B": [
+    "¿Quires ver un truco muy chulo?"
+  ],
+  "pier01BC": [
+    "¡Toma ESTO, cacho cucaracha!"
+  ],
+  "pier0211": [
+    "¿Cerveza de raíces?",
+    "¡Qué bien!",
+    "¡Me encanta la cerveza de raíces!"
+  ],
+  "pier0261": [
+    "¿Tienen sabor a menta?",
+    "Sólo me gustan las de menta."
+  ],
+  "pier02A3": [
+    "¡Claro que sí!",
+    "¡Me encantan los trucos!",
+    "¿Paloma incluida?"
+  ],
+  "pier02EC": [
+    "¿Bazofia maloliente de grog?",
+    "¡Divino!"
+  ],
+  "pier03A1": [
+    "¡Genial!"
+  ],
+  "left000D": [
+    "¡La iglesia está por allí!"
+  ],
+  "guest0013": [
+    "Perdone."
+  ],
+  "guest003A": [
+    "¿Tiene invitación para la boda?"
+  ],
+  "guest0072": [
+    "Pues sí que la tengo."
+  ],
+  "guest00B9": [
+    "No, pensaba colarme."
+  ],
+  "guest00FF": [
+    "No, pero tengo esta mortífera cerveza de raíz."
+  ],
+  "guest015F": [
+    "Debo habérla olvidado en mis otros pantalones."
+  ],
+  "guest0205": [
+    "¿Podría verla?"
+  ],
+  "guest022B": [
+    "No."
+  ],
+  "guest0260": [
+    "Claro que sí, está dentro de esta botella de seltz."
+  ],
+  "guest02C5": [
+    "Ejem, creo que la he olvidado en mis otros pantalones."
+  ],
+  "guest0366": [
+    "Hasta luego."
+  ],
+  "guest0382": [
+    "¡No tan rápido, muchacho!"
+  ],
+  "guest03AC": [
+    "A mí no me parece que seas muy fantasmal.",
+    "Tienes la piel rosada…"
+  ],
+  "guest0405": [
+    "Es de tomar el sol."
+  ],
+  "guest044A": [
+    "Sufro un extraño síndrome de eficiencia de pigmentación."
+  ],
+  "guest04B4": [
+    "No te tomes muy a pecho esta cerveza de raíz."
+  ],
+  "guest0532": [
+    "Tampoco HABLAS como un fantasma.",
+    "¿Podrías lamentar y gemir, o arrastrar cadenas, o algo así?"
+  ],
+  "guest05A7": [
+    "aaAAOOOOOOoooooo…"
+  ],
+  "guest05EA": [
+    "Mis cadenas están siendo desengrasadas en la tintorería."
+  ],
+  "guest0654": [
+    "No te tomes muy a pecho esta cerveza de raíz."
+  ],
+  "guest06CC": [
+    "Oye, haces el mismo ruido que mi perro."
+  ],
+  "guest0703": [
+    "Bueno, vale."
+  ],
+  "guest0725": [
+    "Pero ¿dónde está ese olor espectral mohoso, húmedo y malsano?"
+  ],
+  "guest077A": [
+    "TU propio hedor lo ha mandado directamente de vacaciones."
+  ],
+  "guest07E5": [
+    "¡Ah, eso!, Espera a que me quite las botas…"
+  ],
+  "guest0842": [
+    "Es una nueva colonia de cerveza de raíz.  ¿Quieres probarla?"
+  ],
+  "guest08B7": [
+    "Cuidado…"
+  ],
+  "guest08CF": [
+    "No, olvídalo."
+  ],
+  "guest08F2": [
+    "Si de verdad eres un fantasma, pruébalo.",
+    "Quítate la tapa de tus sesos."
+  ],
+  "guest0951": [
+    "Ejem…"
+  ],
+  "guest0988": [
+    "Vaya…"
+  ],
+  "guest09BF": [
+    "Verás…"
+  ],
+  "guest09F7": [
+    "¿Te refieres al tapón de esta cerveza de raíz?"
+  ],
+  "guest0A61": [
+    "¡Olvídalo!"
+  ],
+  "free0075": [
+    "¡Esto es divino!",
+    "¡Cuidado LeChuck!",
+    "Hay un nuevo sheriff en el pueblo, y su nombre--",
+    "--¡Hey! ¡Me voy corriendo a la iglesia!"
+  ],
+  "back0021": [
+    "¡La iglesia está en la otra dirección!"
+  ],
+  "shop0047": [
+    "¡Tengo que llegar a la iglesia!"
+  ],
+  "away002C": [
+    "Ese no es el camino a la iglesia."
+  ],
+  "wrong0064": [
+    "Eso no es la iglesia."
+  ],
+  "church004A": [
+    "…Si hubiese alguna causa por la que esta…",
+    "…er…",
+    "pareja no pueda unirse en sagrado matrimonio…",
+    "…que hable ahora o calle para siempre…"
+  ],
+  "church0109": [
+    "¡El novio no es un caballero!"
+  ],
+  "church0158": [
+    "¡El novio no es humano!"
+  ],
+  "church01A1": [
+    "¡Elaine!"
+  ],
+  "church01DB": [
+    "¡¡PARAD LA BODA!!"
+  ],
+  "church0231": [
+    "¡¡Eh!! ¿Quién está ahí?"
+  ],
+  "altar003E": [
+    "¡Tú!"
+  ],
+  "altar005B": [
+    "He venido a detener tu boda con la Gobernadora Marley."
+  ],
+  "altar00C3": [
+    "Por favor, no me mates."
+  ],
+  "altar010C": [
+    "¡Toma ESTO, rata vudú de las cloacas!"
+  ],
+  "altar0163": [
+    "Acabo de recordar que tengo una cita con el dentista."
+  ],
+  "altar01E3": [
+    "¿Cómo planeas hacer eso?"
+  ],
+  "altar0209": [
+    "Dame una sola razón por la que no he de matarte."
+  ],
+  "altar0247": [
+    "¿Tomar QUE? ¿Estás intentando sobornarme?"
+  ],
+  "altar027E": [
+    "¡Necesitarás uno cuando acabe contigo!"
+  ],
+  "altar030D": [
+    "¡Gobernadora!"
+  ],
+  "altar0327": [
+    "¡Gobernadora!"
+  ],
+  "altar033A": [
+    "¿Gobernadora?"
+  ],
+  "altar0355": [
+    "¿Qué ocurre?"
+  ],
+  "altar0367": [
+    "¡Oh, Guybrush, loco mío!",
+    "Me ha impresionado que hayas venido a rescatarme, pero no era necesario.",
+    "Lo tenía todo controlado."
+  ],
+  "altar03EA": [
+    "Por desgracia, tu llegada me ha obligado a delatarme antes de tiempo."
+  ],
+  "altar0461": [
+    "¿Cómo lograstes escapar?"
+  ],
+  "altar04B5": [
+    "Creía que LeChuck se iba a casar contigo."
+  ],
+  "altar0510": [
+    "Si tú estás aquí, ¿Quién está en el vestido?"
+  ],
+  "altar0573": [
+    "…cómo…",
+    "…quién…",
+    "…pero…",
+    "…qué…",
+    "…yo…",
+    "…em…"
+  ],
+  "altar05C1": [
+    "Bueno, eso fue fácil.",
+    "LeChuck es un bobo,"
+  ],
+  "altar05F1": [
+    "¡Oye!"
+  ],
+  "altar05FC": [
+    "y muchos de sus tripulantes eran amigos míos cuando aún vivían."
+  ],
+  "altar0657": [
+    "Sí, ¡Yo también!"
+  ],
+  "altar066D": [
+    "Sí, ¡El también!",
+    "Pero preparé una pequeña sorpresa para cuando fueras a besar a la novia."
+  ],
+  "altar0734": [
+    "¿Qué?"
+  ],
+  "altar0740": [
+    "¡No les asustes!",
+    "¡Tienen mi botella de cerveza de raíces mata-fantasmas!"
+  ],
+  "altar078F": [
+    "Ah, ¡Ya la cojo yo!"
+  ],
+  "altar07DC": [
+    "…anda…"
+  ],
+  "altar07F3": [
+    "Bien hecho, Guybrush.",
+    "Ahora sólo tendré que perseguirles para recuperar la botella."
+  ],
+  "altar085C": [
+    "…pero…",
+    "…yo…",
+    "…em…",
+    "…oye…"
+  ],
+  "altar08B0": [
+    "¡Te atreves a enfrentarte conmigo!",
+    "¡No puedo creer tu audacia!"
+  ]
+}

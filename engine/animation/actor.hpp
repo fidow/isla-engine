@@ -1,0 +1,55 @@
+#pragma once
+#include "engine/graphics/screen.hpp"
+#include "engine/navigation/path.hpp"
+namespace isla {
+enum Direction { Left,Right,Front,Back };
+struct Actor {
+    const Costume& costume;
+    Point pos;
+    Direction facing;
+    std::deque<Point> path;
+    int tick=0;
+    int pose=0;
+    void walk(const WalkMap& map,Point goal){
+        path=route(map,pos,goal);
+        tick=0;
+        pose=0;
+    }
+    void step(int speedX=4,int speedY=1){
+        ++tick;
+        if(path.empty())return;
+        auto goal=path.front();
+        int dx=goal.x-pos.x,dy=goal.y-pos.y;
+        facing=std::abs(dx)>=std::abs(dy)?(dx<0?Left:Right):(dy<0?Back:Front);
+        int steps=std::max({1,(std::abs(dx)+speedX-1)/speedX,(std::abs(dy)+speedY-1)/speedY});
+        pos.x+=int(std::round(double(dx)/steps));
+        pos.y+=int(std::round(double(dy)/steps));
+        if(pos==goal)path.pop_front();
+    }
+    void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,int overlay=0,int expression=0)const{
+        const auto& clothes=alternate?*alternate:costume;
+        std::array<int,16> layers;
+        layers.fill(-1);
+        auto apply=[&](int action){
+            auto anim=clothes.actions.find(action*4+int(facing));
+            if(anim==clothes.actions.end())return;
+            for(auto& track:anim->second){
+                int n=int(track.frames.size());
+                if(!n)continue;
+                int at=track.loop?(tick/5)%n:std::min(tick/5,n-1);
+                while(at>0&&track.frames[at]<-2)--at;
+                int frame=track.frames[at];
+                if(frame>=-1)layers.at(track.layer)=frame;
+            }
+        };
+        apply(1);
+        apply(path.empty()?3:2);
+        if(talking)apply(4);
+        if(pose)apply(pose);
+        if(overlay)apply(overlay);
+        if(expression)apply(expression);
+        for(int index:layers)if(index>=0)
+            screen.draw(clothes.atlas,clothes.cells.at(index),pos,facing==Left,scale,top,depth);
+    }
+};
+}

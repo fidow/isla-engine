@@ -1,0 +1,251 @@
+#pragma once
+#include "game/rooms/cocina.hpp"
+#include "game/objects/doblones.hpp"
+#include "engine/dialogue/dialogue.hpp"
+#include "engine/inventory/actions.hpp"
+
+namespace lookout::circus {
+enum class Phase {
+    Enter, Interrupt, Approach, Offer, Price, Helmet, Give, TryOn, Follow, WalkAcross,
+    Echo, Prepare, Perform, Flight, Landed, Check, Answer, Pay, Farewell, Exit
+};
+struct Show {
+    static constexpr int fee=478;
+    bool heard=false,agreed=false,paid=false;
+    Phase phase=Phase::Enter;
+    Actor bill{brothers,{100,110},Right},alfredo{brothers,{115,110},Left};
+    Actor airborne{stunt,{239,36},Front};
+    Dialogue lines,argument;
+    int ticks=0,flame=0,flicker=0,dispute=0;
+    bool music=true;
+    void change(Phase next){phase=next;ticks=0;}
+    void say(Cue cue,int who=3){
+        for(auto text:script.at(cue)){
+            auto at=text.find(U"{pago}");
+            if(at!=text.npos){
+                auto amount=std::to_string(fee);
+                text.replace(at,6,std::u32string(amount.begin(),amount.end()));
+            }
+            lines.say(who==1?Voice::Player:Voice::Other,std::move(text),who);
+        }
+    }
+    void exchange(Cue first,Cue last,int actor=3){
+        for(int i=int(first);i<=int(last);++i){
+            say(Cue(i),actor);
+            actor=7-actor;
+        }
+    }
+    void start(Actor& hero,Screen& screen){
+        change(Phase::Enter);
+        music=true;dispute=0;
+        lines.clear();argument.clear();
+        bill.path.clear();alfredo.path.clear();
+        bill.pos={100,110};alfredo.pos={115,110};
+        bill.facing=Right;alfredo.facing=Left;
+        hero.pos=approach616;hero.walk(walkmap,{243,135});
+        screen.camera=64;
+        if(!heard)exchange(Cue::discussion1,Cue::discussion10);
+    }
+    std::vector<Cue> options()const{
+        using enum Cue;
+        if(!lines.empty())return {};
+        switch(phase){
+        case Phase::Interrupt:return {attention1,attention2,attention3,attention4,attention5};
+        case Phase::Offer:return {accept,price,refuse};
+        case Phase::Price:return {deal,decline};
+        case Phase::Helmet:return {noHelmet,haveHelmet};
+        case Phase::Answer:return {dazed1,dazed2};
+        default:return {};
+        }
+    }
+    void select(int n){
+        using enum Cue;
+        auto items=options();
+        if(n<0||n>=int(items.size()))return;
+        auto choice=items[n];
+        if(phase==Phase::Answer){
+            say(n?answer2:answer1,1);
+            exchange(reward1,reward4);
+            change(Phase::Pay);
+            return;
+        }
+        say(choice,1);
+        switch(phase){
+        case Phase::Interrupt:argument.clear();change(Phase::Approach);break;
+        case Phase::Offer:case Phase::Price:
+            if(choice==price){say(offer);change(Phase::Price);}
+            else if(choice==refuse||choice==decline)change(Phase::Exit);
+            else{
+                agreed=true;
+                if(choice==accept)say(payment);
+                say(helmet);change(Phase::Helmet);
+            }
+            break;
+        case Phase::Helmet:
+            if(choice==haveHelmet){exchange(request1,request5,4);change(Phase::Give);}
+            else{exchange(need1,need5,4);change(Phase::Exit);}
+            break;
+        default:break;
+        }
+    }
+    void skip(){
+        lines.clear();
+        if(phase==Phase::Enter)argument.clear();
+    }
+    bool inventory()const{return phase==Phase::Give&&lines.empty();}
+    void give(int item,Kitchen& food,Actor& hero){
+        if(!inventory()||item<0||item>2||food.place[item]!=Kitchen::Bag)return;
+        food.selected=food.usingItem=-1;
+        if(item!=Kitchen::Pan){say(Cue::invalid);return;}
+        hero.facing=Front;hero.tick=0;hero.pose=6;
+        change(Phase::TryOn);
+    }
+    void click(Point p,Screen& screen,Actions& actions,Kitchen& food,Actor& hero,bool secondary){
+        if(!lines.empty()){lines.advance();return;}
+        if(!inventory())return;
+        auto button=Actions::hit(p);
+        if(button>=0){actions.selected=verbs[button].verb;food.selected=-1;return;}
+        if(p.x>=157&&p.y>=162&&p.y<189){
+            int index=(p.y-162)/9;
+            if(food.place[index]!=Kitchen::Bag)return;
+            if(actions.selected==Verb::Use||secondary){
+                give(index,food,hero);actions.selected=Verb::Walk;return;
+            }
+            actions.selected=Verb::Give;food.selected=index;
+            return;
+        }
+        if(p.y<0||p.y>=144||p.x<0||p.x>=320)return;
+        Point world{p.x+screen.camera,p.y};
+        if(scene.find(world)&&actions.selected==Verb::Walk){change(Phase::Exit);return;}
+        for(auto pos:{bill.pos,alfredo.pos})if(std::abs(world.x-pos.x)<20&&world.y>=pos.y-55&&world.y<=pos.y){
+            give(food.selected,food,hero);actions.selected=Verb::Walk;return;
+        }
+    }
+    bool step(Actor& hero,Screen& screen,Town& town,Kitchen& food,Purse& purse){
+        using enum Cue;
+        if(--flicker<=0){flame=town.random(3);flicker=3+town.random(6);}
+        hero.step();bill.step();alfredo.step();
+        lines.step();
+        if(phase==Phase::Interrupt){
+            argument.step();
+            if(argument.empty()){
+                for(auto& text:script.at(Cue(int(argument1)+dispute)))
+                    argument.say(Voice::Other,text,3+dispute%2);
+                dispute=(dispute+1)%23;
+            }
+        }
+        if(phase>=Phase::WalkAcross)screen.camera+=std::clamp(112-screen.camera,-4,4);
+        if(phase==Phase::Pay&&!lines.empty()&&lines.current().pose==4)music=true;
+        if(!lines.empty())return false;
+        ++ticks;
+        switch(phase){
+        case Phase::Enter:
+            if(hero.path.empty()){hero.facing=Front;change(Phase::Interrupt);}
+            break;
+        case Phase::Approach:
+            bill.facing=alfredo.facing=Front;
+            bill.pos={100+8*ticks,110+2*ticks};
+            alfredo.pos={115+12*ticks,110+2*ticks};
+            if(ticks==14){
+                bill.facing=Right;alfredo.facing=Left;hero.facing=Front;
+                if(heard)exchange(welcome1,welcome2);
+                else {exchange(pitch1,pitch21);exchange(pitch22,pitch27);}
+                heard=true;
+                if(agreed){say(helmet);change(Phase::Helmet);}
+                else change(Phase::Offer);
+            }
+            break;
+        case Phase::TryOn:
+            if(ticks==25){say(valid,4);hero.pose=7;hero.tick=0;}
+            if(ticks==50){hero.pose=0;exchange(follow1,follow2);change(Phase::Follow);}
+            break;
+        case Phase::Follow:
+            alfredo.walk(walkmap,{360,125});bill.walk(walkmap,{396,143});
+            hero.walk(walkmap,{315,120});change(Phase::WalkAcross);break;
+        case Phase::WalkAcross:
+            if(hero.path.empty()&&bill.path.empty()&&alfredo.path.empty()){
+                bill.facing=Back;alfredo.facing=Left;hero.facing=Front;
+                exchange(ready1,ready3);change(Phase::Echo);
+            }
+            break;
+        case Phase::Echo:
+            if(ticks==1)hero.walk(walkmap,{327,121});
+            else if(hero.path.empty()){
+                hero.facing=Right;say(echo1,1);say(echo2,1);change(Phase::Prepare);
+            }
+            break;
+        case Phase::Prepare:
+            if(ticks==1)hero.walk(walkmap,{318,122});
+            else if(hero.path.empty()){
+                hero.pos={318,122};hero.facing=Front;hero.tick=0;hero.pose=8;change(Phase::Perform);
+            }
+            break;
+        case Phase::Perform:
+            if(ticks==90){hero.tick=0;hero.pose=9;music=false;}
+            if(ticks==105){
+                airborne.tick=0;airborne.pos={239,36};airborne.pose=10;change(Phase::Flight);
+            }
+            break;
+        case Phase::Flight:{
+            constexpr Point arc[]={{239,36},{225,36},{209,39},{188,44},{170,48}};
+            airborne.tick+=2;
+            if(ticks<5)airborne.pos=arc[ticks];
+            else if(ticks<=9){int t=ticks-4;airborne.pos={170,50+t*(t+1)/2};}
+            else if(ticks<=17)airborne.pos.y+=5;
+            else{
+                airborne.pose=11;airborne.tick=0;
+                food.place[Kitchen::Pan]=Kitchen::Consumed;
+                exchange(relief1,relief2);
+                change(Phase::Landed);
+            }
+            break;
+        }
+        case Phase::Landed:
+            bill.walk(walkmap,{150,115});alfredo.walk(walkmap,{190,115});change(Phase::Check);break;
+        case Phase::Check:
+            if(bill.path.empty()&&alfredo.path.empty()){
+                bill.facing=Right;alfredo.facing=Left;
+                exchange(question1,question2);change(Phase::Answer);
+            }
+            break;
+        case Phase::Pay:
+            if(!paid){purse.change(fee,0);paid=true;}
+            music=true;exchange(farewell1,farewell10);change(Phase::Farewell);break;
+        case Phase::Farewell:case Phase::Exit:hero.pose=0;return true;
+        default:break;
+        }
+        return false;
+    }
+    void draw(Screen& screen,const Actor& hero){
+        screen.palette=scene.colors;screen.mask=scene.mask;
+        screen.background(background,0);
+        const Bitmap flames[]={flame613,flame614,flame615};
+        screen.tile(flames[flame],{72,48},0);
+        auto& current=phase==Phase::Interrupt?argument:lines;
+        int who=current.empty()?0:current.current().pose;
+        bool approaching=phase==Phase::Approach&&ticks>0;
+        bill.pose=approaching?2:0;
+        alfredo.pose=approaching||!alfredo.path.empty()?7:who==4?9:8;
+        bill.render(screen,0,255,false,who==3);
+        auto colors=std::array<Color,256>{};
+        std::copy_n(scene.colors,256,colors.begin());
+        colors[brothersSheet.colors[5]]=scene.colors[2];
+        colors[brothersSheet.colors[13]]=scene.colors[10];
+        screen.palette=colors.data();
+        alfredo.render(screen,0,255,false);
+        screen.palette=scene.colors;
+        if(phase>=Phase::Flight&&phase<=Phase::Farewell)
+            airborne.render(screen,0,255,false);
+        if(phase==Phase::Perform||phase==Phase::TryOn||(phase==Phase::Flight&&ticks<20))
+            hero.render(screen,0,255,false,false,&stunt);
+        else if(phase<Phase::Flight||phase==Phase::Exit){
+            auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
+            hero.render(screen,0,scene.actorScale(area,hero.pos.y),area.depth,who==1);
+        }
+        if(who){
+            Point foot=who==3?bill.pos:who==4?alfredo.pos:phase==Phase::Pay?airborne.pos:hero.pos;
+            screen.speech(current.current().text,foot.x-screen.camera,foot.y-50,who==3?13:who==4?10:15);
+        }
+    }
+};
+}

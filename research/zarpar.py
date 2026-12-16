@@ -1,0 +1,85 @@
+"""Verifica las condiciones, diálogos e inventario del cambio a la segunda parte."""
+from pathlib import Path
+import json,re
+root=Path(__file__).resolve().parents[1]
+def script(disk,room,block):
+    path=root/f'src/salas/DISK_{disk:04}/LE/LF_{room:04}/{block}.sc'
+    return path.read_text('latin1')
+for source in (script(1,38,'RO/OC_0494'),script(4,85,'RO/OC_0872')):
+    part=source.split('Var[276] = 3;',1)
+    assert 'Var[195] >= 3' in part[0]
+    assert re.findall(r'unless \(Bit\[(\d+)\]\)',part[0])==['88','89','76','51']
+    assert 'loadRoomWithEgo(862,83' in part[1].split('Var[276] = 2;')[0]
+entry=script(2,83,'RO/EN')
+assert 'startScript(200,[])' in entry.split('Var[276] == 3')[1].split('Var[276] == 2')[0]
+scene=script(2,83,'RO/LS_0200')
+assert len(re.findall(r'VerbOps\(',scene))==8
+assert '0788: goto 07A2;' in scene and '0795: goto 07ED;' in scene
+assert '0A2C: unless (Var[193] == 123) goto 0A5C;' in scene
+assert re.findall(r'pickupObject\((\d+)\)',scene)==['859','860','861']
+assert 'startScript(119,[])' in scene
+transition=script(5,97,'SC_0119')
+assert re.findall(r'loadRoom\((\d+)\)',transition)==['0','97','87','0','19']
+assert [int(i) for i in re.findall(r'setOwnerOf\((\d+),0\)',transition)]==[402,410,630,586,331,*range(373,378)]
+source=json.loads((root/'research/textos.json').read_text('utf8'))
+names="""welcome offers noDeal course beauty elegant floating moment changedMind keep refund sell deal right bye
+luck enjoy leaving manual gift stans warranty otis _
+friend liar join tillie stop help opportunity money pay attitude carla store cow retort
+warning junk berth boy luggage happening whereShip whereCrew hard""".split()
+lines=source['083:LS#0200']
+assert len(names)==len(lines)==47 and lines[names.index('_')]==[' ']
+book={name:pages for name,pages in zip(names,lines) if name!='_'}
+book['sailing'],book['plan']=source['097:SC#0119'][:2]
+for item in range(859,862):
+    book['leaflet'+str(item-858)]=source[f'083:OC#{item:04}'][0]
+assert len(book)==51
+output=root/'game/dialogues/zarpar.json'
+if not output.exists():output.write_text(json.dumps(book,indent=2,ensure_ascii=False)+'\n','utf8')
+assert json.loads(output.read_text('utf8'))==book
+model=(root/'game/cinematics/zarpar.hpp').read_text('utf8')
+assert set(re.findall(r'"([a-zA-Z0-9]+)"',model))==set(book)-{'leaflet1','leaflet2','leaflet3'}
+print('OC 494 y 872, LS 200, SC 119 y 51 entradas contrastados')
+
+assert 'putActorInRoom(VAR_EGO,7)' in script(5,19,'RO/LS_0200')
+assert 'walkActorTo(VAR_EGO,160,140)' in script(5,7,'RO/LS_0200')
+assert 'pickupObject(80)' in script(5,7,'RO/OC_0089')
+book=script(5,7,'RO/OC_0080')
+assert book.index('pickupObject(92)')<book.index('startScript(145,[])')
+assert 'loadRoomWithEgo(261,19,-1,-1)' in script(5,7,'RO/OC_0090')
+assert 'loadRoomWithEgo(90,7,-1,-1)' in script(5,19,'RO/OC_0261')
+expected={}
+for key,labels in [('019:LS#0200','first pleasure journey duties kidding list joke rescue think ship tired decided wow'),('007:LS#0200','lost'),('007:OC#0089','book empty drawer'),('007:OC#0081','write pen'),('007:OC#0082','chestEmpty chest'),('007:OC#0085','already locked cupboard'),('007:OC#0092','bookmark'),('007:OC#0165','sheets rest'),('007:SC#0145','intro directions march12 march17 march23 april2 april3 april4 hope april5 end')]:
+ assert len(labels.split())==len(source[key])
+ expected.update(zip(labels.split(),source[key]))
+
+groups={'014:OC#0182':'cereal crunch found prize full','014:OC#0175':'identify smallKey keyName wrongKey','007:OC#0083':'heavy paper cinnamon noLoot moved','007:OC#0087':'_ jewels metal','008:OC#0096':'wine _ noWine oldChest','008:OC#0097':'rustLocked rusty','008:OC#0107':'blackLocked blackChest','009:OC#0112':'sick shut','014:OC#0183':'saucepan wearPan','017:OC#0250':'balloon','017:OC#0251':'flag','019:OC#0266':'tied'}
+data=json.loads((root/'research/textos.json').read_text('utf8'))
+entries={k:v for source,keys in groups.items() for k,v in zip(keys.split(),data[source],strict=True) if k!='_'}
+entries['recipe']=[v[0] for v in data['084:EN#0084']]
+expected.update(entries)
+assert expected==json.loads((root/'game/dialogues/camarote.json').read_text('utf8'))
+print('Cubierta, camarote, libro 80, marcapágina 92 y 68 entradas contrastados')
+
+# Pares de accesos contrastados en los listados. La prueba de pueblo recorre cada enlace.
+for a,door_a,b,door_b in [(7,90,19,261),(19,262,9,109),(19,266,17,250),(9,110,8,93),(9,111,14,184)]:
+    for room,door,dest,target in [(a,door_a,b,door_b),(b,door_b,a,door_a)]:
+        assert f'loadRoomWithEgo({target},{dest},-1,-1)' in script(5,room,f'RO/OC_{door:04}')
+cereal=script(5,14,'RO/OC_0182')
+assert 'setOwnerOf(175,VAR_EGO)' in cereal and 'setObjectName(175,"premio")' in cereal
+cupboard=script(5,7,'RO/OC_0085')
+assert 'Local[0] == 175' in cupboard and 'startScript(25,[86])' in cupboard
+assert 'loadRoom(84)' in script(5,7,'RO/OC_0091')
+print('Diez accesos y dependencia del armario verificados solo en los listados')
+
+carry=script(5,7,'RO/OC_0087')
+assert 'setBoxFlags(10,128)' in carry and 'createBoxMatrix()' in carry
+entry=script(5,7,'RO/EN')
+assert 'setBoxFlags(10,128)' in entry and 'setBoxFlags(10,0)' in entry
+assert 'walkActorTo(VAR_EGO,156,123)' in carry and 'setState(83,1)' in carry
+chest=script(5,7,'RO/OC_0083')
+assert re.findall(r'pickupObject\((\d+)\)',chest)==['91','904']
+paper=script(5,84,'RO/EN')
+positions=[(int(x),int(y)) for x,y in re.findall(r'Pos\((\d+),(\d+)\)',paper)]
+assert positions==[(74 if 4<=i<=16 else 160,25+8*i) for i in range(19)]
+assert 'pickupObject(108)' in script(5,8,'RO/OC_0096')
+print('Baúl, papel, canela, vino y coordenadas del pergamino contrastados')

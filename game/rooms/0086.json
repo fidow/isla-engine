@@ -1,0 +1,201 @@
+{
+  "name": "cu-naviga",
+  "width": 320,
+  "height": 200,
+  "areas": [
+    {
+      "corners": [
+        [
+          123,
+          49
+        ],
+        [
+          163,
+          49
+        ],
+        [
+          163,
+          85
+        ],
+        [
+          123,
+          85
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [],
+  "objects": [
+    {
+      "id": 873,
+      "name": "",
+      "x": 152,
+      "y": 64,
+      "width": 32,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 874,
+      "name": "",
+      "x": 152,
+      "y": 64,
+      "width": 32,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 875,
+      "name": "",
+      "x": 152,
+      "y": 64,
+      "width": 32,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 876,
+      "name": "",
+      "x": 152,
+      "y": 64,
+      "width": 32,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 877,
+      "name": "",
+      "x": 152,
+      "y": 64,
+      "width": 32,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 878,
+      "name": "",
+      "x": 112,
+      "y": 88,
+      "width": 24,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 879,
+      "name": "",
+      "x": 112,
+      "y": 88,
+      "width": 24,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 880,
+      "name": "",
+      "x": 112,
+      "y": 88,
+      "width": 24,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 881,
+      "name": "",
+      "x": 112,
+      "y": 88,
+      "width": 24,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 882,
+      "name": "",
+      "x": 112,
+      "y": 88,
+      "width": 24,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 883,
+      "name": "",
+      "x": 112,
+      "y": 64,
+      "width": 104,
+      "height": 80,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    }
+  ],
+  "transitions": [],
+  "masks": [],
+  "scaling": []
+}

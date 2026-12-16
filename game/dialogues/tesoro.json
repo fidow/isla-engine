@@ -1,0 +1,33 @@
+{
+  "quick": [
+    "Esto no tardará demasiado."
+  ],
+  "later": [
+    "Horas más tarde^"
+  ],
+  "bottom": [
+    "¡Oye!  Creo que he tocado fondo!"
+  ],
+  "wow": [
+    "¡Vaya!"
+  ],
+  "shirt": [
+    "¡Es una camiseta!"
+  ],
+  "size": [
+    "No es de mi talla, pero es bonita."
+  ],
+  "refill": [
+    "Bueno, creo que debería de volver a tapar el agujero."
+  ],
+  "muchLater": [
+    "Más horas más tarde^"
+  ],
+  "inscription": [
+    "\"¡He encontrado el tesoro de Mêlée Island™ y sólo he conseguido esta estúpida camiseta!\""
+  ],
+  "tooSmall": [
+    "Y para colmo no me cabe.",
+    "No es de extrañar."
+  ]
+}

@@ -1,0 +1,55 @@
+"""Migración inicial de la tienda y del premio del tesoro. No interviene al compilar."""
+import json,sys
+from pathlib import Path
+
+root=Path(__file__).resolve().parents[1]
+catalog=json.loads((root/'research/textos.json').read_text('utf8'))
+def export(name,groups):
+    result={}
+    for source,labels in groups.items():
+        phrases=catalog[source]
+        for label,pages in zip(labels.split(),phrases,strict=True):
+            if label=='-':
+                assert all(not p.strip() for p in pages)
+                continue
+            assert label not in result and all(p.strip() for p in pages)
+            result[label]=pages
+    path=root/f'game/dialogues/{name}.json'
+    if '--check' in sys.argv:
+        assert json.loads(path.read_text('utf8')).keys()==result.keys()
+    else:
+        with path.open('x',encoding='utf8') as file:
+            json.dump(result,file,ensure_ascii=False,indent=2)
+            file.write('\n')
+    print(name,len(result))
+
+export('tienda',{
+    '030:LS#0200':'whereGone goneAgain warning repeatWarning watching welcome',
+    '030:LS#0202':'surprise anotherSurprise',
+    '030:LS#0204':'''search caughtAgain keelhaul cheap heart funny comeHere aha thief repeatThief payNow paySingle payBoth''',
+    '030:LS#0206':'whatAbout keep price decline',
+    '030:LS#0207':'neverFails youAgain masterSays -',
+    '030:LS#0210':'returnSword returnShovel refuse purpose fool retort cash',
+    '030:LS#0211':'''ask sword shovel master practice credit mint spray file browse justBrowse
+        swordAgain swordPrice swordBuy swordBroke swordDecline swordDeal swordPraise expected waste
+        shovelAgain shovelPrice - shovelBuy shovelBroke shovelDecline shovelDeal - putBack afford
+        goodFight rejected askAgain trick please backSoon wait weasel suspicion annoyed
+        swordMaster onlyMe well walkThere again onceMore beBack dontTouch watchingYou tricks
+        cantBelieve estimate handsOff fedUp boredEyes bored
+        really job yesJob noJob agreed - letsSee pirate waiter acrobat cleaner unemployed
+        smelly - queen spitting - brothers realJob - cleanBoat honest noCredit - - thanks findJob
+        ofCourse takeOne - notFree laugh nailFile yes limes nails metal ah whatElse boutique lick whatever okay home -''',
+    '030:LS#0212':'sale hurry steal faster buy museum time comeOn think shelter asleep help bargain',
+    '030:LS#0213':'ugly mother',
+    '030:OC#0402':'swordLabel dogs cruel',
+    '030:OC#0403':'safeLabel - safeProof safeFail locked closed',
+    '030:OC#0404':'handleLabel stayAway hands',
+    '030:OC#0409':'mintLabel refreshing',
+    '030:OC#0410':'shovelLabel',
+    '030:OC#0411':'creditLabel',
+    '030:OC#0412':'ring leaveBell',
+})
+export('tesoro',{
+    '064:LS#0200':'quick later bottom wow shirt size refill muchLater -',
+    '064:OC#0729':'inscription tooSmall',
+})

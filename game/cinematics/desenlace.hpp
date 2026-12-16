@@ -1,0 +1,345 @@
+#pragma once
+#include "game/cinematics/raiz.hpp"
+#include <bit>
+
+namespace lookout::departure {
+// LS 200 de la sala 45, desde 08F5. SC 130 conecta el altar y el astillero.
+struct Finale {
+    enum Stage { Inactive, Retort, Rhymes, Plan, Mercy, Jam, Launch, Map, Crash, Stan,
+        Greeting, Pitch, Fall, Inside, Trapped, Rising, Ready, Retry, Spray, Replay,
+        Aerial, Fireworks, Reunion, Portrait, Offer, StanCut, Worry, HermanCut, Lesson, LastWords, Credits, Complete };
+    Stage stage=Inactive;
+    int tick=0,used=0,card=0,musicTick=0;
+    bool beer=false,selected=false,repeated=false,crewStranded=false;
+    Verb verb=Verb::Walk;
+    bool active()const{return stage!=Inactive;}
+    bool menu()const{return stage>=Retort&&stage<=Mercy;}
+    bool prompt()const{return menu()||stage==Offer||stage==Lesson;}
+    bool resting()const{return prompt()||stage==Trapped||stage==Ready||stage==Complete;}
+    void start(Stage next){stage=next;tick=0;selected=false;verb=Verb::Walk;}
+    void begin(){used=0;start(Retort);}
+    static void say(Dialogue& d,const char* key,int actor=9){RootReturn::page(d,key,actor);}
+    static const std::u32string& line(const char* key){return lines.at(key).front();}
+    std::vector<std::u32string> options()const{
+        std::vector<std::u32string> result;
+        auto add=[&](std::initializer_list<const char*> names){
+            int index=0;
+            for(auto name:names){
+                if(stage!=Rhymes||!(used&(1<<index)))result.push_back(line(name));
+                ++index;
+            }
+        };
+        switch(stage){
+        case Offer:add({"end021F","end0263"});break;
+        case Lesson:add({"end04C3","end059D","end05F4"});break;
+        case Retort:add({"duel0907","duel095F","duel09C5","duel0A0E","duel0A65"});break;
+        case Rhymes:add({"duel0BE0","duel0C3C","duel0C98","duel0CF2","duel0D4E","duel0DAC"});break;
+        case Plan:add({"duel0E82","duel0EDC","duel0F39","duel0F8B","duel0FDE"});break;
+        case Mercy:add({"duel1137","duel1179","duel11E3","duel122E"});break;
+        default:break;
+        }
+        return result;
+    }
+    void choose(int i,Dialogue& d){
+        auto list=options();
+        if(!d.empty()||i<0||i>=int(list.size()))return;
+        d.say(Voice::Player,list[i]);
+        if(stage==Offer){
+            say(d,i==0?"end02D4":"end030A",0);say(d,"end0362",0);start(StanCut);return;
+        }
+        if(stage==Lesson){
+            if(i==0){say(d,"end0669",10);say(d,"end06A4",0);}
+            if(i==1)say(d,"end06CD",10);
+            if(i==2){say(d,"end06F7",10);say(d,"end071B",0);}
+            start(LastWords);return;
+        }
+        if(stage==Rhymes||(stage==Retort&&i==0)){
+            if(stage==Rhymes){
+                for(int bit=1;bit<=32;bit<<=1)if(!(used&bit)&&i--==0){used|=bit;break;}
+            }
+            int round=std::popcount(unsigned(used));
+            if(round<3){
+                say(d,"duel0B1E");say(d,round==0?"duel0B32":round==1?"duel0B64":"duel0B95");
+                start(Rhymes);return;
+            }
+        }else if(stage==Retort&&i==1){say(d,"duel0E37");start(Plan);return;}
+        else if(stage==Retort&&i==2){say(d,"duel10EF");start(Mercy);return;}
+        else if((stage==Retort&&i==3)||(stage==Plan&&i==1)||(stage==Mercy&&i==3)){
+            say(d,"duel12FC",0);start(Jam);return;
+        }else if(stage==Plan&&i==0)say(d,"duel109A");
+        else if(stage==Plan&&i==2)say(d,"duel1064");
+        else if(stage==Mercy&&i==2)say(d,"duel1296",10);
+        else if(stage==Mercy||(stage==Plan&&i==3))say(d,"duel12D2");
+        if(stage!=Retort) say(d,"duel12DC");
+        start(Launch);
+    }
+    void skip(Dialogue& d){
+        d.clear();
+        switch(stage){
+        case Credits:nextCard();break;
+        case Jam:start(Launch);break;
+        case Launch:start(Map);break;
+        case Map:start(Crash);break;
+        case Stan:case Greeting:start(Pitch);break;
+        case Pitch:start(Fall);break;
+        case Fall:case Inside:start(Trapped);break;
+        default:break;
+        }
+    }
+    void key(char code,Dialogue& d){
+        if(prompt()&&code>='1'&&code<='6')choose(code-'1',d);
+        else if(stage==Trapped)start(Rising);
+        else if(stage==Ready)for(auto& b:verbs)if(b.key==code){verb=b.verb;selected=false;}
+    }
+    void click(Point p,bool secondary,const Screen& screen,Dialogue& d){
+        if(!d.empty()){d.advance();return;}
+        if(stage==Credits){nextCard();return;}
+        if(prompt()){
+            for(auto& c:layoutChoices(screen,options()))if(c.contains(p.y)){choose(c.index,d);return;}
+            return;
+        }
+        if(stage==Trapped){start(Rising);return;}
+        if(stage!=Ready||p.x<0)return;
+        if(int b=Actions::hit(p);b>=0){verb=verbs[b].verb;selected=false;return;}
+        if(p.y>=144){
+            if(beer&&p.x>=157&&p.y>=153&&p.y<164){selected=true;verb=Verb::Use;}
+            return;
+        }
+        int x=p.x+120;
+        if(!beer&&x>=264&&x<280&&p.y>=104&&p.y<112){
+            if(verb==Verb::Look)say(d,"beer003C",0);
+            else if(secondary||verb==Verb::Take||verb==Verb::Use)beer=true;
+            else start(Retry);
+        }else if(x>=207&&x<261&&p.y>=54&&p.y<107){
+            if(beer&&(selected||secondary)){start(Spray);return;}
+            if(verb==Verb::Look)say(d,"rival0033",0);
+            else if(verb==Verb::Walk)start(Retry);
+        }else if(verb==Verb::Walk)start(Retry);
+        verb=Verb::Walk;selected=false;
+    }
+    void step(Dialogue& d){
+        if(stage>=Offer&&stage<Complete&&musicTick<1000000)++musicTick;
+        if(!d.empty())return;
+        ++tick;
+        switch(stage){
+        case Jam:
+            if(tick==12)say(d,"duel1389");
+            if(tick==218)say(d,"duel144B",0);
+            if(tick==248)start(Launch);
+            break;
+        case Launch:
+            if(tick==2)say(d,"duel14A3",0);
+            if(tick>=119)start(Map);
+            break;
+        case Map:if(tick>=247)start(Crash);break;
+        case Crash:if(tick>=54)start(Stan);break;
+        case Stan:
+            if(tick==69){say(d,"yard0238",3);say(d,"yard026E",3);}
+            if(tick>=129)start(Greeting);
+            break;
+        case Greeting:
+            if(tick==36){say(d,"yard0302",3);say(d,"yard0318",3);start(Pitch);}
+            break;
+        case Pitch:
+            if(tick==5)say(d,"yard0374",3);
+            if(tick==35)say(d,"yard039F",3);
+            if(tick==80)start(Fall);
+            break;
+        case Fall:if(tick>=20)start(Inside);break;
+        case Inside:if(tick>=175)start(Trapped);break;
+        case Rising:if(tick>=14)start(Ready);break;
+        case Ready:if(tick>=270)start(Retry);break;
+        case Retry:if(tick>=114)start(Ready);break;
+        case Spray:
+            if(tick==51)say(d,"foam006D");
+            if(tick==72)say(d,"foam0096");
+            if(tick==102)say(d,"foam00B8");
+            if(tick>=151){start(repeated?Aerial:Replay);repeated=true;}
+            break;
+        case Replay:if(tick>=87){start(Spray);tick=50;}break;
+        case Aerial:if(tick>=138)start(Fireworks);break;
+        case Fireworks:if(tick>=215)start(Reunion);break;
+        case Reunion:
+            if(tick==47){say(d,"back0084",10);say(d,"back0096",0);say(d,"back00BE",10);say(d,"back00CC",0);}
+            if(tick>=62)start(Portrait);
+            break;
+        case Portrait:
+            if(tick==40){say(d,"end003C",0);say(d,"end00AA",10);say(d,"end00C7",0);say(d,"end0110",10);}
+            if(tick==56){say(d,"end0183",10);start(Offer);}
+            break;
+        case StanCut:if(tick>=83){say(d,crewStranded?"end03B2":"end03ED",0);start(Worry);}break;
+        case Worry:
+            if(tick>=8){
+                if(!crewStranded){say(d,"hermit016A",7);say(d,"hermit0199",7);}
+                start(HermanCut);
+            }
+            break;
+        case HermanCut:
+            if(crewStranded&&tick==30){say(d,"hermit0057",4);say(d,"hermit00C0",5);}
+            if(crewStranded&&tick==90)say(d,"hermit0128",4);
+            if(tick>=(crewStranded?120:20)){say(d,"end0451",0);say(d,"end0484",10);start(Lesson);}break;
+        case LastWords:if(tick>=30)start(Credits);break;
+        case Credits:if(tick>=cards[card].ticks+15)nextCard();
+            break;
+        default:break;
+        }
+    }
+    void nextCard(){
+        if(card+1<int(cards.size())){++card;tick=0;}
+        else start(Complete);
+    }
+    void endDraw(Screen& s,const Actions& actions,const Dialogue& d,int clock)const{
+        auto& r=stage==StanCut?pier::scene:stage==HermanCut?(crewStranded?hut::scene:beach::scene):portraitEnd::scene;
+        s.camera=0;s.palette=r.colors;s.mask=r.mask;
+        if(stage>=Credits){
+            s.pixels.fill(0xff000000);
+            auto& current=stage==Complete?cards.back():cards.at(card);
+            if(stage==Complete&&tick%90>=45)return;
+            if(stage==Credits&&tick>=current.ticks)return;
+            for(auto& text:current.lines){
+                int width=s.textWidth(text.label);
+                if(width>312)s.speech(text.label,160,text.y+14,text.color);
+                else s.label(text.label,{(320-width)/2,text.y},text.color);
+            }
+            return;
+        }
+        s.background(r.background,0);
+        if(stage==StanCut){
+            if(tick<44)Actor{shipyard::seller,{138,std::max(0,tick-30)*5},Front,{},clock,4}.render(s,0,50,false);
+            else if(tick<53)Actor{splashStan,{138,70},Front,{},(tick-44)*4,6}.render(s,0,128,false);
+        }else if(stage==HermanCut){
+            if(crewStranded){
+                auto& [pic,origin]=hut::layers.at(321);
+                s.tile(pic,origin,0);
+                int who=d.empty()?-1:d.current().pose;
+                Actor{hook::owner,{133,127},Right,{},clock}.render(s,0,255,false);
+                Actor{jail::otis,{178,125},Front,{},clock}.render(s,0,255,false,who==4);
+                Actor{duel::carla::resident,{208,120},Left,{},clock}.render(s,0,255,false,who==5);
+                if(!d.empty())s.speech(d.current().text,who==4?178:208,64,who==4?14:10);
+                return;
+            }
+            Actor{castaway,{168,120},Right,{},clock}.render(s,0,255,false,!d.empty());
+        }else{
+            auto tile=[&](int id){auto& [pic,p]=portraitEnd::layers.at(id);s.tile(pic,p,0);};
+            int blink=clock%127;
+            if(blink<7)tile(blink<2||blink>=5?283:284);
+            if(blink>=32&&blink<39)tile(blink<34||blink>=37?285:286);
+            if(stage==Offer||stage==Lesson)tile(288);
+            if(stage==Lesson)tile(289);
+            if(stage==LastWords&&tick<10)tile(287);
+            if(d.empty()&&(stage==Offer||stage==Lesson)){
+                std::fill(s.pixels.begin()+320*144,s.pixels.end(),0xff000000);
+                for(auto& c:layoutChoices(s,options())){
+                    int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
+                    for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}
+                }
+            }
+        }
+        if(!d.empty()){
+            int actor=d.current().pose;
+            s.speech(d.current().text,actor==10?92:actor==7?168:220,actor==7?64:32,actor==10?13:actor==7?14:15);
+        }
+    }
+    void draw(Screen& s,const Actions& a,const Dialogue& d,int clock)const{
+        if(stage>=Portrait){endDraw(s,a,d,clock);return;}
+        bool inAir=stage==Map||stage==Aerial||(stage==Retry&&tick>=14&&tick<68);
+        const auto& r=inAir?island::scene:stage==Fireworks?nightSky::scene:stage<Map?altar::scene:shipyard::scene;
+        s.camera=&r==&shipyard::scene?120:0;s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
+        int who=d.empty()?-1:d.current().pose;
+        auto actor=[&](const Costume& suit,int x,int y,Direction dir,int pose,int frame,int scale=255,bool talk=false){
+            Actor{suit,{x,y},dir,{},frame,pose}.render(s,0,scale,false,talk);
+        };
+        if(inAir){
+            if(stage==Aerial){
+                if(tick<66&&(tick%17)<14)s.speech(line("air0056"),160,160,15);
+                if(tick>=66&&tick<96)s.speech(line("air0083"),206,147,11);
+                if(tick>=96)actor(burst,206,147,Front,6,tick-96,std::min(245,5+20*(tick-96)));
+            }else if(stage==Retry){
+                int t=tick-14;actor(tumbling,206,147,Front,7,t,5+10*std::min({25,t,54-t}));
+            }else{
+                auto arc=[&](int from,int len,Point p,Point q,bool ghost){
+                    int t=tick-from;if(t<0||t>=len)return;
+                    int x=p.x+(q.x-p.x)*t/len,y=p.y+(q.y-p.y)*t/len;
+                    int scale=std::min(255,5+10*std::min(t,len-t));
+                    actor(ghost?chasing:tumbling,x,y,ghost&&q.y<p.y?Back:Front,ghost||from==0?6:7,t,scale);
+                };
+                Point churchPoint{70,126},hill{179,19},bend{260,73},yard{206,147};
+                arc(0,40,churchPoint,hill,false);
+                if(tick<40)actor(debrisAir,70+6*tick,126-3*tick,Front,6,tick,std::min(255,5+7*tick));
+                arc(55,40,churchPoint,hill,true);
+                if(tick>=125&&tick<140)s.speech(line("yard0072"),179,16,10);
+                arc(125,29,hill,bend,false);arc(154,29,hill,bend,true);
+                if(tick>=213&&tick<228)s.speech(line("yard00BD"),260,70,14);
+                arc(213,34,bend,yard,false);
+            }
+            return;
+        }
+        if(stage==Fireworks){
+            if(tick>=15){
+                int t=tick-15;
+                if(t<45)actor(spark,t<22?190:t<33?200:180,t<22?50:t<33?45:60,Right,t<11?6:t<22?7:t<33?9:8,t%11);
+                else if(t>=60)actor(spark,40+(t/18*73)%242,36+(t/18*31)%81,Right,6+(t/18)%4,t%18);
+            }
+            return;
+        }
+        if(stage<Map){
+            int fly=stage==Launch?std::clamp(tick-95,0,10):0;
+            if(fly<10){
+                int pose=0;
+                if(stage==Jam&&tick>0&&tick<218){
+                    int t=(tick-12)%60;pose=tick<12?6:tick>=192?11:t<30?9:t<45?7:8;
+                }
+                actor(fly?flying:pose?bottleHero:guybrush,136-fly*20,132-fly*15,fly?Left:Right,fly?6:pose,clock,255,who==0);
+            }
+            int pose=stage!=Launch||!tick?0:tick<32?7:tick<62?8:tick<92?9:tick<105?10:11;
+            actor(pose?angry:groom,178,132,Left,pose,clock,255,who==9);
+            if(!d.empty())s.speech(d.current().text,who==10?280:who==9?178:136,who==10?40:71,who==10?13:who==9?11:15);
+            else for(auto& c:layoutChoices(s,options())){
+                int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
+                for(auto& row:c.rows){s.label(row,{12,y},c.contains(a.cursor.y)?14:11);y+=9;}
+            }
+            return;
+        }
+        if(stage==Crash){
+            if(tick>=30)for(auto suit:{&impact,&shards})actor(*suit,270,93,Front,6,(tick-30)*3);
+            return;
+        }
+        s.tile(shipyard::img926,{256,96},0);s.tile(shipyard::img927,{216,96},0);
+        if(!beer)s.tile(shipyard::img907,{264,104},0);
+        if(stage<=Fall){
+            int x=stage==Stan?std::max(315,460-4*std::max(0,tick-30)):stage==Greeting?std::max(270,315-3*std::max(0,tick-20)):270;
+            if(stage==Fall)x+=30*std::max(0,tick-4);
+            actor(shipyard::seller,x,stage==Fall?120-15*std::max(0,tick-4):100,Left,stage==Fall?7:0,clock,255,who==3);
+            if(stage==Greeting&&tick<20)actor(descending,225,105,Front,6,tick);
+            else if(stage>=Greeting)actor(stage==Greeting?groom:angry,225,105,Right,stage==Greeting?0:stage==Fall?10:tick<35?7:tick<69?8:9,clock);
+        }else if(stage<=Rising){
+            int pose=stage==Trapped?10:stage==Rising?11:tick<20?6:tick<130?(tick/12%2?7:8):tick<165?9:10;
+            actor(trapped,247,102,Back,pose,tick);
+            actor(machine,247,102,Back,pose,tick);
+            if(stage!=Inside)actor(groom,243,104,Right,0,clock);
+        }else if(stage==Ready||stage==Retry){
+            int fly=stage==Retry?std::clamp(tick-3,0,10):0;
+            int rise=stage==Retry?std::clamp(110-tick,0,10):0;
+            actor(fly?flying:guybrush,297+20*fly,106-15*fly-20*rise,fly?Right:Left,fly?6:0,clock,255,who==0);
+            actor(angry,243,104,Right,stage==Retry?10:7+tick/90,clock);
+            if(stage==Ready&&d.empty()){
+                Actions controls=a;controls.selected=verb;
+                const Hotspot* obj=nullptr;
+                for(auto& o:r.objects)if(((o.id==907&&!beer)||o.id==924)&&o.contains({a.cursor.x+120,a.cursor.y}))obj=&o;
+                controls.draw(s,obj);
+                if(beer)s.label(U"cerveza de raíz",{157,153},selected?14:11);
+            }
+        }else if(stage==Spray||stage==Replay){
+            int t=stage==Replay?151:tick;
+            actor(bottleHero,297,106,Left,t<9?12:t<39?14:t<43?15:t<51?16:t<63?13:17,t);
+            if(t<51)actor(angry,243,104,Right,8,t);
+            else actor(fizz,243,104,Right,t<72?6:t<117?7:t<132?8:9,t-51,255,who==9);
+            if(stage==Replay&&tick>=30&&tick%12<10)s.speech(line("foam0118"),160,120,15);
+        }else{
+            actor(guybrush,297,106,Right,0,clock,255,who==0);
+            actor(governor,std::max(327,511-tick*4),108,Left,0,clock,255,who==10);
+        }
+        if(!d.empty())s.speech(d.current().text,who==9?123:who==3?172:who==10?207:177,45,who==9?11:who?13:15);
+    }
+};
+}

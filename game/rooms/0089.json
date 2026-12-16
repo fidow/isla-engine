@@ -1,0 +1,143 @@
+{
+  "name": "cu-works",
+  "width": 320,
+  "height": 200,
+  "areas": [
+    {
+      "corners": [
+        [
+          136,
+          48
+        ],
+        [
+          176,
+          48
+        ],
+        [
+          176,
+          84
+        ],
+        [
+          136,
+          84
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [],
+  "objects": [
+    {
+      "id": 283,
+      "name": "",
+      "x": 192,
+      "y": 64,
+      "width": 56,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 284,
+      "name": "",
+      "x": 192,
+      "y": 64,
+      "width": 56,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 285,
+      "name": "",
+      "x": 80,
+      "y": 80,
+      "width": 56,
+      "height": 8,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 286,
+      "name": "",
+      "x": 80,
+      "y": 80,
+      "width": 56,
+      "height": 8,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 287,
+      "name": "",
+      "x": 192,
+      "y": 64,
+      "width": 56,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 288,
+      "name": "",
+      "x": 80,
+      "y": 80,
+      "width": 56,
+      "height": 8,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 289,
+      "name": "",
+      "x": 96,
+      "y": 104,
+      "width": 32,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    }
+  ],
+  "transitions": [],
+  "masks": [
+    "0089-1.png"
+  ],
+  "scaling": []
+}

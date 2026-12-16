@@ -1,0 +1,106 @@
+"""Vista previa del mapa base. Sigue engine/navigation/path.hpp, sin guiones de sala."""
+from math import floor, ceil
+
+class PathError(ValueError):
+    pass
+
+def require(test, message):
+    if not test:
+        raise PathError(message)
+
+def valid_point(p):
+    return isinstance(p,list) and len(p)==2 and all(type(n) is int for n in p)
+
+def cross(a,b,p):
+    return (b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])
+
+def rounded(x):
+    return floor(x+.5) if x>=0 else ceil(x-.5)
+
+def project(corners, p):
+    pos=neg=False
+    best=float('inf')
+    for a,b in zip(corners,corners[1:]+corners[:1]):
+        side=cross(a,b,p)
+        pos |= side>0
+        neg |= side<0
+        dx,dy=b[0]-a[0],b[1]-a[1]
+        f=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/max(1,dx*dx+dy*dy)
+        f=min(1,max(0,f))
+        q=[a[0]+rounded(f*dx),a[1]+rounded(f*dy)]
+        d=(p[0]-q[0])**2+(p[1]-q[1])**2
+        if d<best:
+            best,point=d,q
+    return (0,p,True) if pos!=neg else (best,point,False)
+
+def nearest(areas,p):
+    best=float('inf')
+    result=None
+    for i,area in enumerate(areas):
+        if area['flags']&128:continue
+        d,q,inside=project(area['corners'],p)
+        if inside:return i,q
+        if d<best:
+            best,result=d,(i,q)
+    require(result is not None,'No hay zonas activas en este mapa base.')
+    return result
+
+def gate(a,b):
+    candidates=[project(b,p) for p in a]+[project(a,p) for p in b]
+    return min(candidates,key=lambda v:v[0])
+
+def preview(room,points):
+    require(isinstance(points,list) and len(points)==2 and all(valid_point(p) and
+            0<=p[0]<room['width'] and 0<=p[1]<room['height'] for p in points),'Marca dos puntos en el fondo.')
+    areas=room['areas']
+    _,start=nearest(areas,points[0])
+    # El actor parte de la coordenada ajustada. En una frontera puede pertenecer a otra zona.
+    current,_=nearest(areas,start)
+    target,end=nearest(areas,points[1])
+    path=[start]
+    visited=[current]
+    while current!=target:
+        require(current<len(room['routes']),'Faltan rutas para esta zona.')
+        step=-1
+        for first,last,n in room['routes'][current]:
+            if first<=target<=last:step=n
+        require(0<=step<len(areas) and step not in visited and not areas[step]['flags']&128,
+                'No hay paso entre estos puntos en el mapa base.')
+        _,q,_=gate(areas[current]['corners'],areas[step]['corners'])
+        if q!=path[-1]:path.append(q)
+        current=step
+        visited.append(current)
+    if path[-1]!=end:path.append(end)
+    return dict(path=path,areas=visited)
+
+def apply_geometry(room,shapes):
+    areas=room['areas']
+    require(isinstance(shapes,list) and len(shapes)==len(areas),'La cantidad de zonas ha cambiado.')
+    moves={}
+    touched=set()
+    for i,(area,shape) in enumerate(zip(areas,shapes)):
+        require(isinstance(shape,list) and len(shape)==4 and all(valid_point(p) for p in shape),
+                f'La zona {i} necesita cuatro pares de coordenadas enteras.')
+        old=area['corners']
+        for before,after in zip(old,shape):
+            if before!=after:
+                require(all(x==y or 0<=y<n for x,y,n in zip(before,after,(room['width'],room['height']))),
+                        f'Hay un vértice fuera del fondo en la zona {i}.')
+            require(moves.setdefault(tuple(before),after)==after,'No se pueden separar vértices compartidos.')
+        if old==shape:continue
+        touched.add(i)
+        count=len(set(map(tuple,shape)))
+        require(count==len(set(map(tuple,old))),f'No superpongas vértices en la zona {i}.')
+        if count>=3:
+            turns=[cross(shape[j-2],shape[j-1],shape[j]) for j in range(4)]
+            require((min(turns)>=0 or max(turns)<=0) and sum(x!=0 for x in turns)>=count-2,
+                    f'La zona {i} debe ser convexa y tener superficie.')
+    for i,row in enumerate(room['routes']):
+        for _,_,j in row:
+            if i==j or not 0<=j<len(areas) or not ({i,j}&touched):continue
+            was=gate(areas[i]['corners'],areas[j]['corners'])[0]
+            now=gate(shapes[i],shapes[j])[0]
+            require(now<=was,f'El cambio separa las zonas {i} y {j}. Ajusta sus bordes antes de guardar.')
+    for i in touched:
+        areas[i]['corners']=shapes[i]
+    return sorted(touched)

@@ -1,0 +1,261 @@
+#pragma once
+#include "engine/dialogue/dialogue.hpp"
+#include "game/rooms/pueblo.hpp"
+#include <sstream>
+
+namespace lookout::tavern {
+enum class Guest { None, Leaders, Dog, Mancomb, Estevan, Vendor };
+enum class Menu { End, Ambition, Trials, Bark, Translate, Introduce, Authority, Name, Governor,
+                  Rumors, Reason, Interview, Death, Ghost, Sales };
+enum class Trial { Sword, Idol, Treasure };
+enum class Progress { Unknown, Explained, Acquired, Accepted };
+struct Memory {
+    std::array<Progress,3> trials{};
+    bool applicant=false,insulted=false,heardRecipe=false,heardChuck=false,dogStory=false;
+    bool metMancomb=false,knowsLeaders=false,knowsGovernor=false,exchangedNames=false;
+    bool defendedName=false,offended=false,knowsRejection=false,finishedMancomb=false;
+    bool metEstevan=false,hasStory=false,introduced=false,askedTarget=false,askedDrink=false;
+    bool heardDeath=false,askedFace=false,finishedEstevan=false;
+    bool answered=false,complimented=false,heardPitch=false,calledAd=false;
+    auto flags(){
+        return std::array{&applicant,&insulted,&heardRecipe,&heardChuck,&dogStory,
+            &metMancomb,&knowsLeaders,&knowsGovernor,&exchangedNames,&defendedName,&offended,&knowsRejection,&finishedMancomb,
+            &metEstevan,&hasStory,&introduced,&askedTarget,&askedDrink,&heardDeath,&askedFace,&finishedEstevan,
+            &answered,&complimented,&heardPitch,&calledAd};
+    }
+    void write(std::ostream& out)const{
+        auto copy=*this;
+        for(auto flag:copy.flags())out<<' '<<*flag;
+        for(auto stage:trials)out<<' '<<int(stage);
+    }
+    bool read(std::istream& in){
+        for(auto flag:flags())if(!(in>>*flag))return false;
+        for(auto& stage:trials){
+            int n;
+            if(!(in>>n)||n<0||n>3)return false;
+            stage=Progress(n);
+        }
+        return true;
+    }
+    bool allTrials()const{
+        return std::all_of(trials.begin(),trials.end(),[](auto stage){return stage>=Progress::Acquired;});
+    }
+    void acquire(Trial trial){
+        auto& current=trials.at(int(trial));
+        if(current!=Progress::Accepted)current=Progress::Acquired;
+    }
+};
+class Session {
+    void say(Line key,int pose=0){
+        for(auto& text:script.at(key))pages.say(Voice::Other,text,pose);
+    }
+    void player(Line key){
+        for(auto& text:script.at(key))pages.say(Voice::Player,text);
+    }
+    void chant(Line key,int repeats=3){
+        for(int i=0;i<repeats;++i)pages.say(Voice::Other,script.at(key).front(),9,30);
+    }
+    void leaders(){
+        using enum Line;
+        auto& stages=memory.trials;
+        if(!memory.applicant){
+            if(std::find(stages.begin(),stages.end(),Progress::Acquired)==stages.end()){
+                say(boy,7);menu=Menu::Ambition;return;
+            }
+            say(rumor,7);
+        }else{
+            int count=int(std::count(stages.begin(),stages.end(),Progress::Accepted));
+            if(count==0)say(welcome,7);
+            if(count==1)say(stages[0]==Progress::Accepted?swordsman:stages[1]==Progress::Accepted?thief:hunter,7);
+            if(count==2){
+                say(young,7);
+                say(stages[0]!=Progress::Accepted?beatMaster:stages[1]!=Progress::Accepted?stealIdol:findTreasure,7);
+            }
+        }
+        menu=Menu::Trials;
+    }
+    void council(Line choice){
+        using enum Line;
+        using enum Progress;
+        menu=Menu::Trials;
+        auto& stages=memory.trials;
+        switch(choice){
+        case fireman:case threat:say(dismissed,10);menu=Menu::End;break;
+        case pirate:
+            memory.heardChuck=true;memory.applicant=true;
+            say(soWhat,6);say(bother,7);say(shortStaff,8);say(soAgain,6);say(noGrog,8);
+            say(hmm,6);say(special,6);player(holdBreath);say(fine,6);say(pass,8);
+            chant(three,1);player(which);say(tests,7);say(sword,6);say(theft,7);say(seeking,8);
+            say(what,7);say(treasure,8);say(demonstrate,7);say(returnProof,7);say(drink,6);chant(chorus);
+            break;
+        case askSword:case repeatSword:
+            if(!ownsSword)say(firstSword,6);
+            say(findMaster,10);say(directions,6);
+            if(stages[0]==Unknown){say(trainer,6);say(mocking,11);chant(laugh);}
+            else say(practice,8);
+            stages[0]=Explained;break;
+        case askIdol:case repeatIdol:
+            if(stages[1]==Unknown){say(favor,7);say(manyArms,6);say(mansion,11);}
+            say(governorKeeps,7);say(avoid,6);say(hardest,8);say(breed,6);
+            stages[1]=Explained;break;
+        case askGold:case repeatGold:
+            if(stages[2]==Unknown)say(legend,11);
+            say(locate,6);
+            if(stages[2]==Unknown){player(needMap);say(mapAnswer,6);}
+            say(cross,7);chant(laugh);stages[2]=Explained;break;
+        case showSword:case showIdol:case showGold:{
+            int i=choice==showSword?0:choice==showIdol?1:2;
+            if(stages[i]!=Acquired)break;
+            say(i==0?acceptSword:i==1?acceptIdol:acceptGold,6);
+            stages[i]=Accepted;memory.applicant=true;break;
+        }
+        case insult:memory.insulted=true;quiet=true;say(rude,6);break;
+        case recipe:
+            memory.heardRecipe=true;
+            say(mixture,7);say(fuel,6);say(glycol,7);say(sweetener,8);say(acid,6);say(rum,7);
+            say(acetone,8);say(dye,6);say(scumm,7);say(grease,8);say(battery,6);
+            say(pepperoni,7);say(melts,6);chant(laugh);break;
+        case leave:say(alone,10);say(comeBack,7);menu=Menu::End;break;
+        default:break;
+        }
+    }
+    void dog(Line choice){
+        using enum Line;
+        if(menu==Menu::Bark){
+            if(choice==snarl){say(furious);menu=Menu::End;return;}
+            say(choice==guau?replyGuau:choice==woof?replyWoof:replyRuff);
+            say(dogIsland);memory.heardChuck=true;menu=Menu::Translate;
+        }else{
+            if(choice==wuf){
+                say(dogMarley);say(dogSong);say(dogGhost);memory.dogStory=true;
+            }else say(choice==worf?replyWorf:choice==aroof?replyRoof:replyYip);
+            menu=Menu::End;
+        }
+    }
+    bool allAsked()const{return memory.exchangedNames&&memory.knowsGovernor&&memory.knowsLeaders;}
+    void regularMenu(){
+        if(allAsked()){
+            memory.finishedMancomb=true;say(Line::thirsty);farewell();
+        }else menu=Menu::Introduce;
+    }
+    void farewell(){
+        say(Line::nice);say(Line::enjoy);menu=Menu::End;
+        if(allAsked()&&!memory.finishedMancomb){memory.finishedMancomb=true;say(Line::cold);}
+    }
+    void regular(Line selected){
+        using enum Line;
+        switch(selected){
+        case myName:say(guybrush);say(ha,837);menu=Menu::Name;break;
+        case likeName:memory.defendedName=true;say(notYet);break;
+        case offended:memory.offended=true;say(sorry);say(strangerBye);menu=Menu::End;break;
+        case whoAreYou:case yourName:case stupid:
+            memory.exchangedNames=true;say(selected==stupid?veryWell:mancomb);
+            if(!memory.knowsLeaders){say(purpose);menu=Menu::Reason;}else regularMenu();
+            break;
+        case none:say(excuse);menu=Menu::End;break;
+        case arePirate:case become:case adventure:case unsure:case speakLeaders:case talkLeaders:
+            if(selected==arePirate)say(realPirate);
+            if(selected==become)say(really);
+            if(selected==adventure)say(adventureReply);
+            if(selected==unsure)say(money);
+            memory.knowsLeaders=true;say(shouldTalk);say(pointOut);regularMenu();break;
+        case inCharge:say(twoLeaders);menu=Menu::Authority;break;
+        case whereGovernor:case locateGovernor:
+            memory.knowsGovernor=true;say(marley);say(notBefore);menu=Menu::Governor;break;
+        case welcomeEverywhere:say(Line::retort);say(careful);regularMenu();break;
+        case visit:say(beware);farewell();break;
+        case whyNot:memory.knowsRejection=true;say(lastTime);menu=Menu::Rumors;break;
+        case why:case pirateName:
+            if(selected==pirateName){memory.heardChuck=true;say(wasChuck);}
+            say(history);say(askEstevan);say(serious,837);regularMenu();break;
+        default:farewell();break;
+        }
+    }
+    void interview(){
+        if(memory.hasStory&&memory.introduced&&memory.askedTarget&&memory.askedDrink){
+            memory.finishedEstevan=true;say(Line::upset);menu=Menu::End;
+        }else menu=Menu::Interview;
+    }
+    void sailor(Line choice){
+        using enum Line;
+        switch(choice){
+        case introduce:memory.introduced=true;say(so);interview();break;
+        case target:memory.askedTarget=true;say(bullseye);say(accident);interview();break;
+        case drinkWhere:memory.askedDrink=true;say(aDrink);say(mug);say(everyone);interview();break;
+        case face:memory.askedFace=true;say(putting);interview();break;
+        case tellStory:case whoPirate:case unwelcome:case meansChuck:
+            say(memory.knowsRejection?chuck:memory.knowsGovernor?becauseChuck:chuckAgain,849);
+            memory.heardChuck=memory.knowsGovernor=memory.knowsRejection=memory.heardDeath=true;
+            say(once,849);say(love);say(did);menu=Menu::Death;break;
+        case afraid:case worse:case howDied:case whatChuck:
+            if(choice==afraid||choice==worse)say(usedTo);
+            say(impress);say(rid);say(wrong,849);memory.hasStory=true;menu=Menu::Ghost;break;
+        case next:case secret:case tale:
+            if(choice==secret)say(onlyOne);
+            if(choice==tale)say(notHere);
+            say(sails,849);say(stuck);interview();break;
+        default:say(well);menu=Menu::End;break;
+        }
+    }
+    void sales(Line choice){
+        using enum Line;
+        switch(choice){
+        case yourself:memory.answered=true;say(yes);break;
+        case hat:memory.complimented=true;say(yes);break;
+        case game:
+            memory.heardPitch=memory.calledAd=true;
+            for(auto line:{latest,adventureGame,screens,more,wait,never,getIt})say(line,853);
+            break;
+        case advert:memory.calledAd=false;say(sorryAd);break;
+        default:say(yesAgain);menu=Menu::End;break;
+        }
+    }
+public:
+    Memory memory;
+    Guest guest=Guest::None;
+    Menu menu=Menu::End;
+    Dialogue pages;
+    bool quiet=false,ownsSword=false;
+    int tick=0;
+    bool active()const{return guest!=Guest::None;}
+    bool portrait()const{return guest==Guest::Mancomb||guest==Guest::Estevan||guest==Guest::Vendor;}
+    void begin(Guest who,Town& town){
+        using enum Line;
+        guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
+        switch(who){
+        case Guest::Leaders:leaders();break;
+        case Guest::Dog:
+            if(memory.dogStory){constexpr Line barkList[]={roof,bark,sniff,arf,howl,growl};say(barkList[town.random(6)]);}
+            else{say(dogHello);menu=Menu::Bark;}
+            break;
+        case Guest::Mancomb:
+            say(memory.metMancomb?glad:stranger);memory.metMancomb=true;regularMenu();break;
+        case Guest::Estevan:
+            say(memory.metEstevan?wantNow:staring);memory.metEstevan=true;interview();break;
+        case Guest::Vendor:say(yes);menu=Menu::Sales;break;
+        default:break;
+        }
+    }
+    std::vector<Line> options()const;
+    void select(int index){
+        auto items=options();
+        if(index<0||index>=int(items.size()))return;
+        auto key=items[index];player(key);
+        switch(guest){
+        case Guest::Leaders:council(key);break;
+        case Guest::Dog:dog(key);break;
+        case Guest::Mancomb:regular(key);break;
+        case Guest::Estevan:sailor(key);break;
+        case Guest::Vendor:sales(key);break;
+        default:break;
+        }
+    }
+    void close(){guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;}
+    void step(){
+        ++tick;pages.step();
+        if(pages.empty()){quiet=false;if(menu==Menu::End)close();}
+    }
+    void drawPortrait(Screen& screen)const;
+    void drawSpeech(Screen& screen,Point hero)const;
+};
+}

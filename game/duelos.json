@@ -1,0 +1,214 @@
+{
+  "pairs": {
+    "saludo": {
+      "pirate": [
+        "¡Ha llegado tu HORA, palurdo de ocho patas!"
+      ],
+      "master": [
+        "Hoy te tengo preparada una larga y dura lección."
+      ],
+      "reply": [
+        "Y yo tengo un SALUDO para tí. ¿Te enteras?"
+      ]
+    },
+    "plumero": {
+      "pirate": [
+        "¡Llevarás mi espada como si fueras un pincho moruno!"
+      ],
+      "master": [
+        "Mi lengua es más hábil que cualquier espada."
+      ],
+      "reply": [
+        "Primero deberías dejar de usarla como un plumero."
+      ]
+    },
+    "portero": {
+      "pirate": [
+        "¡Mi pañuelo limpiará tu sangre!"
+      ],
+      "master": [
+        "¡Mi nombre es temido en cada sucio rincón de esta isla!"
+      ],
+      "reply": [
+        "Ah, ¿ya has obtenido ese trabajo de portero?"
+      ]
+    },
+    "aliento": {
+      "pirate": [
+        "La gente cae a mis pies al verme llegar."
+      ],
+      "master": [
+        "¡Mis enemigos más sabios corren al verme llegar!"
+      ],
+      "reply": [
+        "¿Incluso ANTES de que huelan tu aliento?"
+      ]
+    },
+    "perro": {
+      "pirate": [
+        "Una vez tuve un perro más listo que tú."
+      ],
+      "master": [
+        "¡Sólo he conocido a uno tan cobarde como tú!"
+      ],
+      "reply": [
+        "Te habrá enseñado todo lo que sabes."
+      ]
+    },
+    "vomito": {
+      "pirate": [
+        "Me das ganas de vomitar."
+      ],
+      "master": [
+        "Si tu hermano es como tú, mejor casarse con un cerdo."
+      ],
+      "reply": [
+        "Me haces pensar que alguien ya lo ha hecho."
+      ]
+    },
+    "carrera": {
+      "pirate": [
+        "¡Nadie me han sacado sangre jamás, y nadie lo hará!"
+      ],
+      "master": [
+        "Nunca me verán luchar tan mal como tú lo haces."
+      ],
+      "reply": [
+        "¿TAN rápido corres?"
+      ]
+    },
+    "granjero": {
+      "pirate": [
+        "Luchas como un granjero."
+      ],
+      "master": [
+        "¡Ordeñaré hasta la última gota de sangre de tu cuerpo!"
+      ],
+      "reply": [
+        "Qué apropiado. Tú peleas como una vaca."
+      ]
+    },
+    "cicatriz": {
+      "pirate": [
+        "¡Obtuve esta cicatriz en mi cara en una lucha a muerte!"
+      ],
+      "master": [
+        "Acabé mi última pelea con las manos ensangrentadas."
+      ],
+      "reply": [
+        "Espero que ya hayas aprendido a no tocarte la nariz."
+      ]
+    },
+    "panales": {
+      "pirate": [
+        "¿Has dejado ya de usar pañales?"
+      ],
+      "master": [
+        "Espero que tengas un barco para una rápida huída."
+      ],
+      "reply": [
+        "¿Por qué?  ¿Acaso querías pedir uno prestado?"
+      ]
+    },
+    "soplon": {
+      "pirate": [
+        "He oído que eres un soplón despreciable."
+      ],
+      "master": [
+        "¡Mi espada es famosa en todo el Caribe!"
+      ],
+      "reply": [
+        "Qué pena me da que nadie haya oído hablar de tí."
+      ]
+    },
+    "inteligencia": {
+      "pirate": [
+        "Demasiado bobo para mi nivel de inteligencia."
+      ],
+      "master": [
+        "¡Tengo el coraje y la técnica de un maestro!"
+      ],
+      "reply": [
+        "Estaría acabado si la usases alguna vez."
+      ]
+    },
+    "modales": {
+      "pirate": [
+        "Tienes los modales de un mendigo."
+      ],
+      "master": [
+        "Cada palabra que sale de tu boca es una estupidez."
+      ],
+      "reply": [
+        "Quería asegurarme de que estuvieras a gusto conmigo."
+      ]
+    },
+    "asiento": {
+      "pirate": [
+        "¡No pienso aguantar tu insolencia aquí sentado!"
+      ],
+      "master": [
+        "¡Eres como un dolor en la parte baja de la espalda!"
+      ],
+      "reply": [
+        "Ya te están fastidiando otra vez las almorranas, ¿Eh?"
+      ]
+    },
+    "palabras": {
+      "pirate": [
+        "No hay palabras para describir lo asqueroso que eres."
+      ],
+      "master": [
+        "Ya no hay técnicas que te puedan salvar."
+      ],
+      "reply": [
+        "Sí que las hay, solo que nunca las has aprendido."
+      ]
+    },
+    "simios": {
+      "pirate": [
+        "He hablado con simios más educados que tú."
+      ],
+      "master": [
+        "Ahora entiendo lo que significan basura y estupidez."
+      ],
+      "reply": [
+        "Me alegra que asistieras a tu reunión familiar diaria."
+      ]
+    }
+  },
+  "unresolvedMaster": [
+    "Veo gente como tú arrastrándose por el suelo de los bares."
+  ],
+  "defaultAttacks": [
+    [
+      "¡Qué feo eres!"
+    ],
+    [
+      "¡Vaya idiota!"
+    ],
+    [
+      "¡Y te crees que eres un pirata!"
+    ]
+  ],
+  "defaultReplies": [
+    [
+      "¿Ah sí?"
+    ],
+    [
+      "Yo soy cola, tú pegamento."
+    ],
+    [
+      "Mira como tiemblo."
+    ],
+    [
+      "Umm^ ¿Podrías repetirlo? No lo he entendido."
+    ]
+  ],
+  "yieldAttack": [
+    "¡Me rindo, tú ganas!"
+  ],
+  "yieldReply": [
+    "Me rindo, ¡tú ganas!"
+  ]
+}

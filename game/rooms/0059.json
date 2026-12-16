@@ -1,0 +1,1166 @@
+{
+  "name": "stans",
+  "width": 640,
+  "height": 144,
+  "areas": [
+    {
+      "corners": [
+        [
+          -26,
+          99
+        ],
+        [
+          82,
+          99
+        ],
+        [
+          82,
+          136
+        ],
+        [
+          -26,
+          136
+        ]
+      ],
+      "depth": 1,
+      "flags": 0,
+      "scale": 255
+    },
+    {
+      "corners": [
+        [
+          252,
+          95
+        ],
+        [
+          305,
+          95
+        ],
+        [
+          305,
+          99
+        ],
+        [
+          252,
+          99
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    },
+    {
+      "corners": [
+        [
+          305,
+          96
+        ],
+        [
+          510,
+          96
+        ],
+        [
+          510,
+          136
+        ],
+        [
+          305,
+          136
+        ]
+      ],
+      "depth": 1,
+      "flags": 0,
+      "scale": 255
+    },
+    {
+      "corners": [
+        [
+          510,
+          105
+        ],
+        [
+          654,
+          114
+        ],
+        [
+          654,
+          119
+        ],
+        [
+          510,
+          128
+        ]
+      ],
+      "depth": 1,
+      "flags": 0,
+      "scale": 255
+    },
+    {
+      "corners": [
+        [
+          381,
+          56
+        ],
+        [
+          386,
+          56
+        ],
+        [
+          358,
+          96
+        ],
+        [
+          315,
+          96
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 32768
+    },
+    {
+      "corners": [
+        [
+          382,
+          56
+        ],
+        [
+          382,
+          56
+        ],
+        [
+          439,
+          39
+        ],
+        [
+          439,
+          39
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 32768
+    },
+    {
+      "corners": [
+        [
+          512,
+          52
+        ],
+        [
+          512,
+          52
+        ],
+        [
+          386,
+          56
+        ],
+        [
+          386,
+          56
+        ]
+      ],
+      "depth": 2,
+      "flags": 0,
+      "scale": 32768
+    },
+    {
+      "corners": [
+        [
+          82,
+          99
+        ],
+        [
+          305,
+          99
+        ],
+        [
+          305,
+          136
+        ],
+        [
+          82,
+          136
+        ]
+      ],
+      "depth": 1,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [
+    [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        7,
+        7
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        7
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        6,
+        2
+      ],
+      [
+        7,
+        7,
+        7
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        7
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        3,
+        3,
+        3
+      ],
+      [
+        4,
+        6,
+        4
+      ],
+      [
+        7,
+        7,
+        7
+      ]
+    ],
+    [
+      [
+        0,
+        2,
+        2
+      ],
+      [
+        3,
+        3,
+        3
+      ],
+      [
+        4,
+        7,
+        2
+      ]
+    ],
+    [
+      [
+        0,
+        3,
+        2
+      ],
+      [
+        4,
+        4,
+        4
+      ],
+      [
+        5,
+        5,
+        5
+      ],
+      [
+        6,
+        6,
+        6
+      ],
+      [
+        7,
+        7,
+        2
+      ]
+    ],
+    [
+      [
+        0,
+        4,
+        4
+      ],
+      [
+        5,
+        5,
+        5
+      ],
+      [
+        6,
+        7,
+        4
+      ]
+    ],
+    [
+      [
+        0,
+        5,
+        4
+      ],
+      [
+        6,
+        6,
+        6
+      ],
+      [
+        7,
+        7,
+        4
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        6,
+        2
+      ],
+      [
+        7,
+        7,
+        7
+      ]
+    ]
+  ],
+  "objects": [
+    {
+      "id": 671,
+      "name": "máquina de grog",
+      "x": 256,
+      "y": 48,
+      "width": 32,
+      "height": 40,
+      "parent": 0,
+      "approach": [
+        268,
+        97
+      ],
+      "facing": 3,
+      "verbs": [
+        1,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        90
+      ]
+    },
+    {
+      "id": 672,
+      "name": "barco",
+      "x": 120,
+      "y": 16,
+      "width": 32,
+      "height": 80,
+      "parent": 0,
+      "approach": [
+        138,
+        99
+      ],
+      "facing": 3,
+      "verbs": [
+        9,
+        90
+      ]
+    },
+    {
+      "id": 673,
+      "name": "barco",
+      "x": 112,
+      "y": 120,
+      "width": 88,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        155,
+        136
+      ],
+      "facing": 2,
+      "verbs": [
+        9,
+        90
+      ]
+    },
+    {
+      "id": 674,
+      "name": "barco",
+      "x": 328,
+      "y": 40,
+      "width": 56,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        379,
+        57
+      ],
+      "facing": 0,
+      "verbs": [
+        9,
+        90
+      ]
+    },
+    {
+      "id": 675,
+      "name": "barco@@@@@@@@@",
+      "x": 328,
+      "y": 0,
+      "width": 160,
+      "height": 48,
+      "parent": 0,
+      "approach": [
+        437,
+        40
+      ],
+      "facing": 3,
+      "verbs": [
+        9,
+        90
+      ]
+    },
+    {
+      "id": 676,
+      "name": "barco",
+      "x": 448,
+      "y": 56,
+      "width": 24,
+      "height": 32,
+      "parent": 0,
+      "approach": [
+        462,
+        56
+      ],
+      "facing": 2,
+      "verbs": [
+        9,
+        90
+      ]
+    },
+    {
+      "id": 677,
+      "name": "barco",
+      "x": 384,
+      "y": 120,
+      "width": 184,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        460,
+        134
+      ],
+      "facing": 2,
+      "verbs": [
+        9,
+        90
+      ]
+    },
+    {
+      "id": 678,
+      "name": "barco",
+      "x": 520,
+      "y": 32,
+      "width": 120,
+      "height": 56,
+      "parent": 0,
+      "approach": [
+        576,
+        105
+      ],
+      "facing": 3,
+      "verbs": [
+        9,
+        90
+      ]
+    },
+    {
+      "id": 679,
+      "name": "camino",
+      "x": 0,
+      "y": 0,
+      "width": 32,
+      "height": 144,
+      "parent": 0,
+      "approach": [
+        0,
+        128
+      ],
+      "facing": 0,
+      "verbs": [
+        90,
+        255
+      ]
+    },
+    {
+      "id": 680,
+      "name": "",
+      "x": 608,
+      "y": 0,
+      "width": 32,
+      "height": 144,
+      "parent": 0,
+      "approach": [
+        655,
+        115
+      ],
+      "facing": 1,
+      "verbs": [
+        90,
+        255
+      ]
+    },
+    {
+      "id": 681,
+      "name": "",
+      "x": 472,
+      "y": 0,
+      "width": 168,
+      "height": 64,
+      "parent": 0,
+      "approach": [
+        516,
+        53
+      ],
+      "facing": 0,
+      "verbs": [
+        90,
+        255
+      ]
+    },
+    {
+      "id": 682,
+      "name": "puerta",
+      "x": 192,
+      "y": 40,
+      "width": 40,
+      "height": 56,
+      "parent": 0,
+      "approach": [
+        214,
+        100
+      ],
+      "facing": 3,
+      "verbs": []
+    },
+    {
+      "id": 683,
+      "name": "tarjeta de visita",
+      "x": 0,
+      "y": 0,
+      "width": 0,
+      "height": 0,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": [
+        8,
+        9,
+        90
+      ]
+    },
+    {
+      "id": 684,
+      "name": "",
+      "x": 192,
+      "y": 40,
+      "width": 40,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 685,
+      "name": "",
+      "x": 192,
+      "y": 40,
+      "width": 40,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 686,
+      "name": "",
+      "x": 192,
+      "y": 40,
+      "width": 40,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 687,
+      "name": "",
+      "x": 192,
+      "y": 40,
+      "width": 40,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 688,
+      "name": "",
+      "x": 192,
+      "y": 40,
+      "width": 40,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 689,
+      "name": "",
+      "x": 192,
+      "y": 40,
+      "width": 40,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 690,
+      "name": "",
+      "x": 160,
+      "y": 40,
+      "width": 32,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 691,
+      "name": "",
+      "x": 160,
+      "y": 40,
+      "width": 32,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 692,
+      "name": "",
+      "x": 160,
+      "y": 40,
+      "width": 32,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 693,
+      "name": "",
+      "x": 8,
+      "y": 16,
+      "width": 24,
+      "height": 32,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 694,
+      "name": "",
+      "x": 8,
+      "y": 16,
+      "width": 24,
+      "height": 32,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 695,
+      "name": "",
+      "x": 8,
+      "y": 16,
+      "width": 24,
+      "height": 32,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 696,
+      "name": "",
+      "x": 56,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 697,
+      "name": "",
+      "x": 56,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 698,
+      "name": "",
+      "x": 56,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 699,
+      "name": "",
+      "x": 304,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 700,
+      "name": "",
+      "x": 304,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 701,
+      "name": "",
+      "x": 304,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 702,
+      "name": "",
+      "x": 504,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 703,
+      "name": "",
+      "x": 504,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 704,
+      "name": "",
+      "x": 504,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 705,
+      "name": "",
+      "x": 600,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 706,
+      "name": "",
+      "x": 600,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 707,
+      "name": "",
+      "x": 600,
+      "y": 0,
+      "width": 24,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 708,
+      "name": "",
+      "x": 624,
+      "y": 8,
+      "width": 16,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 709,
+      "name": "",
+      "x": 624,
+      "y": 8,
+      "width": 16,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 710,
+      "name": "",
+      "x": 624,
+      "y": 8,
+      "width": 16,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 711,
+      "name": "",
+      "x": 168,
+      "y": 96,
+      "width": 64,
+      "height": 16,
+      "parent": 16,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": []
+    },
+    {
+      "id": 712,
+      "name": "cartel",
+      "x": 208,
+      "y": 56,
+      "width": 16,
+      "height": 24,
+      "parent": 16,
+      "approach": [
+        214,
+        100
+      ],
+      "facing": 3,
+      "verbs": [
+        9,
+        10,
+        90,
+        255
+      ]
+    },
+    {
+      "id": 800,
+      "name": "brújula magnética",
+      "x": 232,
+      "y": 16,
+      "width": 8,
+      "height": 8,
+      "parent": 0,
+      "approach": [
+        0,
+        0
+      ],
+      "facing": 0,
+      "verbs": [
+        8,
+        9,
+        90
+      ]
+    },
+    {
+      "id": 907,
+      "name": "cerveza de raíz",
+      "x": 264,
+      "y": 104,
+      "width": 16,
+      "height": 8,
+      "parent": 0,
+      "approach": [
+        297,
+        106
+      ],
+      "facing": 0,
+      "verbs": [
+        8,
+        9,
+        11
+      ]
+    },
+    {
+      "id": 924,
+      "name": "LeChuck",
+      "x": 208,
+      "y": 56,
+      "width": 32,
+      "height": 48,
+      "parent": 0,
+      "approach": [
+        297,
+        106
+      ],
+      "facing": 0,
+      "verbs": [
+        8,
+        9
+      ]
+    },
+    {
+      "id": 926,
+      "name": "doblones",
+      "x": 256,
+      "y": 96,
+      "width": 24,
+      "height": 8,
+      "parent": 0,
+      "approach": [
+        297,
+        106
+      ],
+      "facing": 0,
+      "verbs": [
+        11
+      ]
+    },
+    {
+      "id": 927,
+      "name": "doblones",
+      "x": 216,
+      "y": 96,
+      "width": 32,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        232,
+        111
+      ],
+      "facing": 3,
+      "verbs": [
+        11
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "source": "OC_0679",
+      "room": 85,
+      "via": "870"
+    }
+  ],
+  "masks": [
+    "0059-1.png",
+    "0059-2.png"
+  ],
+  "scaling": [
+    [
+      255,
+      95,
+      50,
+      39
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ]
+  ]
+}

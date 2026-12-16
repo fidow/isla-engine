@@ -1,0 +1,72 @@
+{
+  "readCard": [
+    "BARCOS DE SEGUNDA MANO STAN",
+    "\"¡No me callaré hasta que no hagamos un trato!\"\n           -Stan"
+  ],
+  "readCompass": [
+    "\"¡Cuándo ices la vela, los cuatro vientos soplarán a toda vela hacia Stans!\"",
+    "(AVISO: Contiene potente imán que podría interferir con el equipo de navegación.)"
+  ],
+  "vacation": [
+    "\"¡He vendido un barco! ¿Puedes creerlo?",
+    "¡Me voy a tomar unas largas vacaciones para gastar el dinero de un pringado! ¡Arrivederci!\"",
+    "-Stan"
+  ],
+  "away": [
+    "¡BIENVENIDO A BARCOS DE SEGUNDA MANO STAN!",
+    "Estoy recorriendo mundo en busca de tecnología de última generación en transporte marino de",
+    "segunda mano. Echa un vistazo, ¡vuelvo enseguida!",
+    "-Stan"
+  ],
+  "machine": [
+    "Grog^",
+    "Grog Light^",
+    "Grog Sin Alcohol^",
+    "Grog Classic^",
+    "Grog Sin Cafeína^",
+    "^y Cerveza de Raíz."
+  ],
+  "after_blue": [
+    "Vaya, ojalá hubiese comprado este barco."
+  ],
+  "before_blue": [
+    "Fenómeno."
+  ],
+  "after_small": [
+    "Vaya, tenía que haberme comprado este barco^"
+  ],
+  "before_small": [
+    "Bonito, pero pequeño."
+  ],
+  "after_viking": [
+    "Vaya, tenía que haberme comprado este barco^"
+  ],
+  "before_viking": [
+    "Parece un buen barco de importación con tecnología punta."
+  ],
+  "after_seaMonkey": [
+    "No será gran cosa, pero es mío."
+  ],
+  "before_seaMonkey": [
+    "Me sorprende que éste aún siga a flote."
+  ],
+  "after_wreck": [
+    "Vaya, tenía que haberme comprado ese barco^",
+    "^que va."
+  ],
+  "before_wreck": [
+    "Anda, vaya apaño."
+  ],
+  "after_plain": [
+    "Vaya, tenía que haberme comprado este barco^"
+  ],
+  "before_plain": [
+    "Soso, soso, soso."
+  ],
+  "after_luxury": [
+    "Vaya, tenía que haberme comprado este barco^"
+  ],
+  "before_luxury": [
+    "¡Vaya barco más bonito!"
+  ]
+}

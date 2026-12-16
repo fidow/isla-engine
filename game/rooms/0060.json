@@ -1,0 +1,210 @@
+{
+  "name": "gym",
+  "width": 320,
+  "height": 144,
+  "areas": [
+    {
+      "corners": [
+        [
+          81,
+          103
+        ],
+        [
+          171,
+          103
+        ],
+        [
+          171,
+          139
+        ],
+        [
+          44,
+          139
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    },
+    {
+      "corners": [
+        [
+          171,
+          93
+        ],
+        [
+          507,
+          93
+        ],
+        [
+          507,
+          139
+        ],
+        [
+          171,
+          139
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    },
+    {
+      "corners": [
+        [
+          212,
+          83
+        ],
+        [
+          236,
+          83
+        ],
+        [
+          239,
+          93
+        ],
+        [
+          206,
+          93
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [
+    [
+      [
+        1,
+        2,
+        1
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    [
+      [
+        0,
+        1,
+        1
+      ]
+    ]
+  ],
+  "objects": [
+    {
+      "id": 713,
+      "name": "puerta",
+      "x": 24,
+      "y": 56,
+      "width": 32,
+      "height": 64,
+      "parent": 0,
+      "approach": [
+        58,
+        115
+      ],
+      "facing": 0,
+      "verbs": [
+        1,
+        2,
+        10,
+        90
+      ]
+    },
+    {
+      "id": 714,
+      "name": "caja llena de espadas",
+      "x": 64,
+      "y": 72,
+      "width": 56,
+      "height": 24,
+      "parent": 0,
+      "approach": [
+        92,
+        102
+      ],
+      "facing": 3,
+      "verbs": []
+    },
+    {
+      "id": 715,
+      "name": "Norbert",
+      "x": 120,
+      "y": 48,
+      "width": 32,
+      "height": 48,
+      "parent": 0,
+      "approach": [
+        143,
+        100
+      ],
+      "facing": 3,
+      "verbs": []
+    },
+    {
+      "id": 716,
+      "name": "Hubert",
+      "x": 176,
+      "y": 40,
+      "width": 32,
+      "height": 48,
+      "parent": 0,
+      "approach": [
+        181,
+        90
+      ],
+      "facing": 3,
+      "verbs": []
+    },
+    {
+      "id": 717,
+      "name": "saco de arena",
+      "x": 224,
+      "y": 32,
+      "width": 16,
+      "height": 40,
+      "parent": 0,
+      "approach": [
+        227,
+        89
+      ],
+      "facing": 3,
+      "verbs": []
+    },
+    {
+      "id": 718,
+      "name": "saco de boxeo",
+      "x": 288,
+      "y": 40,
+      "width": 16,
+      "height": 16,
+      "parent": 0,
+      "approach": [
+        290,
+        91
+      ],
+      "facing": 3,
+      "verbs": []
+    }
+  ],
+  "transitions": [
+    {
+      "source": "OC_0713",
+      "room": 43,
+      "via": "592"
+    }
+  ],
+  "masks": [],
+  "scaling": []
+}

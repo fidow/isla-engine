@@ -1,0 +1,1145 @@
+#include "game/debug_menu.hpp"
+#include <cstdio>
+int main(){
+    using namespace lookout::debug;
+    {
+        // Huellas de los planos VGA, en orden de filas y con un byte 0/1 por píxel.
+        struct Sample {int room;unsigned masks[2];};
+        constexpr Sample cases[]={
+            {7,{139828372u,2066034117u}},
+            {8,{1465406515u,4019640223u}},
+            {30,{2858278252u,265520167u}},
+            {59,{545181707u,2789175755u}},
+            {69,{411714186u,640844277u}},
+            {70,{3826925483u,2521822000u}},
+        };
+        std::array<isla::Byte,320> row;
+        row.fill(1);
+        for(auto test:cases){
+            auto room=lookout::findRoom(test.room);
+            if(!room||!room->mask.nextPlane)return 4;
+            auto canvas=std::make_unique<isla::Screen>(room->colors,room->mask,lookout::font);
+            for(int depth=0;depth<=2;++depth){
+                unsigned hash=2166136261u;
+                for(int y=0;y<room->mask.height;++y){
+                    for(int x=0;x<room->mask.width;x+=320){
+                        int width=std::min(320,room->mask.width-x);
+                        canvas->camera=x;
+                        auto dest=canvas->pixels.begin()+320*y;
+                        std::fill_n(dest,width,0);
+                        canvas->draw({320,1,row.data()},{0,0,width,1,0,0},{x,y},false,255,0,depth);
+                        for(int i=0;i<width;++i){
+                            if(!depth&&dest[i]!=room->colors[1])return 5;
+                            hash=(hash^unsigned(dest[i]==0))*16777619u;
+                        }
+                    }
+                }
+                if(depth&&hash!=test.masks[depth-1]){
+                    std::printf("Mask mismatch room %d depth %d\n",test.room,depth);
+                    return 6;
+                }
+            }
+        }
+    }
+    int failed=0;
+    for(auto& d:destinations){
+        auto scene=create(d);
+        if(!scene||scene->location!=d.room){std::printf("Invalid stop %d\n",int(d.stop));++failed;continue;}
+        if(d.stop==LookoutStart||d.stop==Cabin||d.stop==BeachStart){
+            for(int i=0;i<int(grants(*scene).size());++i){
+                grant(*scene,i);
+                if(i&&!grants(*scene)[i].owned)return 74;
+                if(!lookout::loadGame(saveGame(*scene)))return 75;
+            }
+        }
+        scene->draw();
+        scene->step();
+        scene->draw();
+    }
+    {
+        using L=lookout::Location;
+        using Lights=lookout::departure::CaveLighting;
+        Lights lights;
+        auto colors=[](const Lights& state){
+            auto palette=std::to_array(lookout::departure::hall::palette);
+            state.apply(palette.data());
+            return palette;
+        };
+        const auto& base=lookout::departure::hall::palette;
+        lights.step(L::HellHall,64);
+        auto first=colors(lights);
+        if(first[1]!=base[1]||first[2]!=base[12]||first[10]!=base[6])return 31;
+        lights.step(L::HellHall,304);
+        if(colors(lights)!=first)return 32;
+        lights.step(L::HellHall,305);
+        auto next=colors(lights);
+        if(next[3]!=base[6]||next[1]!=base[4]||next[11]!=base[12])return 33;
+        lights.step(L::HellHall,304);
+        if(colors(lights)[1]!=base[12])return 34;
+        lights.step(L::HellHall,305);
+        if(colors(lights)[9]!=base[12]||colors(lights)[2]!=base[6])return 35;
+        lights.step(L::HellHall,303);
+        if(colors(lights)[11]!=base[11]||colors(lights)[9]!=base[9])return 36;
+        lights.step(L::Maze,32);
+        if(colors(lights)[11]!=base[12])return 37;
+        auto hall=create(destinations[MazeStart]);
+        hall->step();hall->draw();
+        if(hall->screen.palette!=base)return 38;
+        auto verbInk=[&](isla::Color ink){
+            auto& pixels=hall->screen.pixels;
+            for(int y=153;y<189;++y)
+                for(int x=0;x<147;++x)if(pixels[y*320+x]==ink)return true;
+            return false;
+        };
+        if(!verbInk(base[4])||verbInk(base[2]))return 39;
+        hall->click({304,85},true);
+        for(int i=0;i<100&&hall->location==L::HellHall;++i)hall->step();
+        if(hall->location!=L::Maze)return 40;
+        hall->step();hall->draw();
+        if(!verbInk(base[4])||hall->screen.palette!=lookout::departure::maze::palette)return 41;
+        hall=create(destinations[MazeStart]);
+        hall->landing.atlas.home.bottle=true;
+        hall->draw();hall->click({304,85},true);
+        for(int i=0;i<100&&hall->location==L::HellHall;++i)hall->step();
+        if(hall->location!=L::Cliff||!hall->landing.atlas.home.active())return 42;
+        hall=create(destinations[HallStart]);
+        hall->draw();hall->click({64,20},true);
+        for(int i=0;i<150&&hall->location==L::HellHall;++i)hall->step();
+        hall->step();hall->draw();
+        if(hall->location!=L::Plaza||!verbInk(base[2])||verbInk(base[4]))return 43;
+    }
+    Navigator selector;
+    if(selector.hit({290,30})!=14||selector.hit({258,30})!=13||selector.hit({226,30})!=12||selector.hit({194,30})!=11||selector.hit({160,30})!=10||selector.hit({130,30})!=9||selector.hit({142,180})!=16)return 136;
+    auto scene=std::make_unique<lookout::Coast>();
+    auto* intro=scene.get();
+    bool door=false;
+    using namespace lookout::sounds;
+    scene->setDoor(door,true);
+    if(!scene->effects.playing(effect0002))return 58;
+    scene->effects.stop(effect0002);
+    scene->setDoor(door,true);
+    if(scene->effects.active())return 59;
+    scene->setDoor(door,false);
+    if(!scene->effects.playing(effect0003))return 60;
+    Navigator menu;
+    bool paused=true;
+    for(int i=0;i<int(std::size(destinations));++i){
+        menu.open=true;
+        menu.draw(*scene);
+        if(!menu.jump(scene,paused,i)||menu.open||paused||menu.original.get()!=intro)return 30+i;
+        menu.draw(*scene);
+        if(i==Recipe&&(!scene->stew.portion||!scene->supplies.paper))return 50;
+        if(i==Boarding&&!scene->voyage.active())return 51;
+        if(i==Land&&(!scene->stew.seen||scene->music()))return 52;
+        if(i==Fortune){
+            if(scene->music())return 54;
+            for(int t=0;t<30;++t)scene->step();
+            if(scene->music()!=&lookout::mysteryMusic)return 55;
+        }
+        if(i==Map){
+            if(scene->music()!=&lookout::islandMusic)return 56;
+            for(int room=201;room<=220;++room){
+                scene->location=lookout::Location(room);
+                if(scene->music()!=&lookout::forestMusic)return 57;
+            }
+        }
+    }
+    menu.slot="test";
+    menu.resume(scene,paused);
+    if(!paused||scene.get()!=intro||menu.active()||!menu.slot.empty())return 53;
+    using Landing=lookout::departure::Landing;
+    auto island=create(destinations[PartThree]);
+    if(!island||island->music()!=&lookout::landingMusic||!saveGame(*island).empty())return 61;
+    island->skip();
+    if(island->landing.stage!=Landing::Approach||island->music())return 62;
+    island->skip();
+    if(island->landing.stage!=Landing::Arrival)return 63;
+    island->skip();
+    if(island->landing.stage!=Landing::Buried)return 64;
+    island=create(destinations[Arrival]);
+    for(int t=0;t<4000&&island->landing.stage!=Landing::Buried;++t){
+        island->step();
+        if(t%10==0)island->draw();
+    }
+    if(island->landing.stage!=Landing::Buried||island->landing.speech!=4)return 65;
+    island->click({160,100});
+    auto run=[&](int n){while(n-->0)island->step();island->draw();};
+    run(20);
+    if(island->landing.busy())return 66;
+    island->click({165,165});
+    if(island->landing.text.empty())return 76;
+    island->skip();
+    island->click({85,193});
+    island->click({165,181});
+    if(island->landing.text.empty())return 77;
+    island->skip();
+    island->click({85,193});
+    auto sand=[&](int x,int y){return island->screen.pixels.at(y*320+x-island->screen.camera);};
+    auto beforeFruit=saveGame(*island);
+    for(bool single:{false,true}){
+        using Bunch=Landing::Bunch;
+        if(single){
+            island->click({208-island->screen.camera,92},true);run(90);
+            if(island->landing.fruit()!=1)return 242;
+        }
+        island->landing.dropFruit();
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||island->landing.bunch!=Bunch::OnSand)return 243;
+        run(1);
+        auto bunch=island->landing.hit({208,92},0);
+        if(!bunch||bunch->id!=278)return 244;
+        island->click({208-island->screen.camera,92},true);run(90);
+        if(island->landing.fruit()!=3||island->landing.bunch!=Bunch::Taken)return 245;
+        island=lookout::loadGame(saveGame(*island));
+        if(!island)return 246;
+        island->landing.dropFruit();
+        if(island->landing.bunch!=Bunch::Taken||island->landing.fruit()!=3)return 247;
+        auto& state=island->landing;
+        auto village=lookout::Location::Village;
+        state.atlas.tribe.interact(309,isla::Verb::Take,island->hero,village,state.text,state.visit);
+        if(state.fruit()!=5)return 248;
+        island=lookout::loadGame(beforeFruit);
+        if(!island)return 249;
+        run(1);
+    }
+    auto pixel=sand(208,91);
+    island->click({208-island->screen.camera,92},true);
+    run(90);
+    if(!island->landing.banana)return 67;
+    island->click({300-island->screen.camera,120});
+    run(60);
+    if(sand(208,91)==pixel)return 73;
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||!island->landing.banana)return 68;
+    island->click({263-island->screen.camera,69},true);
+    run(30);
+    if(island->landing.text.empty()||!saveGame(*island).empty())return 69;
+    island->skip();
+    island->click({300-island->screen.camera,50});
+    run(90);
+    if(island->music()!=&lookout::jungleMusic)return 70;
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||!island->landing.banana)return 71;
+    island->click({153,148});
+    run(130);
+    if(island->location!=lookout::Location::Beach||!island->landing.banana)return 72;
+    auto old=saveGame(*island);
+    old.resize(old.find(" MONO "));
+    if(!lookout::loadGame(old)||lookout::loadGame(old+" MONO 0 2 151 126 0 214 106 141 128"))return 78;
+    island=create(destinations[JungleStart]);
+    if(!island)return 79;
+    grant(*island,1);
+    auto start=island->landing.visit.tiny.pos;
+    run(10);
+    if(island->landing.visit.tiny.pos==start)return 80;
+    island->click(island->landing.visit.tiny.pos);
+    run(28);
+    if(island->location!=lookout::Location::Grove)return 81;
+    auto target=[&](){
+        auto& m=island->landing.visit;
+        return lookout::Point{m.ape.pos.x,m.ape.pos.y-9-m.elevation()};
+    };
+    auto look=[&](const char* key){
+        island->key('l');island->click(target());
+        auto& text=island->landing.text;
+        if(text.empty()||text.current().text!=lookout::departure::lines.at(key).front())return false;
+        island->skip();
+        return true;
+    };
+    auto offer=[&](int row){
+        island->key('g');
+        island->click({166,156+row*9});
+        island->click(target());
+        for(int ticks=0;ticks<180&&island->landing.visit.locked();++ticks)run(1);
+    };
+    auto& m=island->landing.visit;
+    using Visit=lookout::departure::GroveVisit;
+    if(!look("monkeyHungry"))return 82;
+    for(int i=0;i<32&&m.motion==Visit::Climb;++i)run(1);
+    offer(1);
+    if(island->landing.text.empty()||island->landing.fruit()!=1||
+        island->landing.text.current().text!=lookout::departure::lines.at("monkeyRefuse").front())return 83;
+    island->skip();
+    for(int i=0;i<2000&&(m.motion!=Visit::Climb||m.frame!=0);++i)run(1);
+    if(m.motion!=Visit::Climb)return 84;
+    run(13);
+    if(!m.elevation())return 85;
+    island->key('g');island->click({166,156});island->click(target());
+    if(island->landing.text.empty()||m.fed||
+        island->landing.text.current().text!=lookout::departure::lines.at("monkeyWait").front())return 86;
+    island->skip();run(19);
+    offer(0);
+    if(island->landing.fruit()||m.fed!=1)return 87;
+    auto entry=m.entrance;
+    island->click({304,98});run(65);
+    if(island->location!=lookout::Location::Jungle||island->hero.pos!=entry)return 88;
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||island->landing.visit.fed!=1||island->landing.fruit())return 89;
+    {
+        if(!island->landing.visit.following)return 228;
+        auto temporary=lookout::loadGame(saveGame(*island));
+        if(!temporary||!temporary->landing.visit.following)return 229;
+        temporary->click({105,101});
+        bool moved=false,returned=false;
+        for(int i=0;i<180;++i){
+            temporary->step();
+            auto& v=temporary->landing.visit;
+            if(v.following&&Visit::distance(v.trailStart(),v.tiny.pos)>10)moved=true;
+            if(!v.following&&Visit::distance(v.tiny.pos,{151,126})<4)returned=true;
+        }
+        if(!moved||!returned||temporary->landing.visit.fed!=1)return 230;
+    }
+    island->click(island->landing.visit.tiny.pos);
+    for(int t=0;t<10&&island->location==lookout::Location::Jungle;++t)run(1);
+    if(island->location!=lookout::Location::Grove)return 90;
+    grant(*island,2);
+    for(int i=2;i<=5;++i){
+        offer(0);
+        if(island->landing.visit.fed!=i||island->landing.fruit()!=5-i)return 91;
+        if(!look(i<5?"monkeyMore":"monkeyHappy"))return 92;
+    }
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||island->landing.visit.fed!=5)return 93;
+    island->click({25,94});run(65);
+    if(island->location!=lookout::Location::Jungle)return 94;
+    island->click({105,101});run(95);
+    if(Visit::distance(island->hero.pos,island->landing.visit.tiny.pos)>4)return 95;
+    island=create(destinations[JungleStart]);
+    island->click({148,100});run(150);
+    if(island->location!=lookout::Location::Crack||island->music())return 96;
+    auto arrival=island->landing.gap.entrance;
+    island->key('p');island->click({180,54});run(34);
+    if(island->landing.gap.oars||island->landing.gap.level||island->landing.text.empty())return 97;
+    island->skip();
+    grant(*island,3);
+    auto tie=[&](int row,int x,int y){
+        island->key('u');island->click({170,157+row*9});island->click({x,y});
+    };
+    tie(1,106,100);
+    run(15);
+    if(!saveGame(*island).empty())return 98;
+    run(55);
+    if(island->landing.gap.first!=2||island->landing.gap.held!=1)return 99;
+    island->click({132,85});run(65);
+    if(island->landing.gap.level!=1)return 100;
+    auto mid=saveGame(*island);
+    island=lookout::loadGame(mid);
+    if(!island||island->landing.gap.level!=1)return 101;
+    auto bad=mid;
+    bad.replace(bad.find(" GAP "),std::string::npos," GAP 3 2 0 0 0 0 148 100");
+    if(lookout::loadGame(bad))return 102;
+    island->click({85,193});island->click({85,193});
+    tie(0,139,71);run(70);
+    if(island->landing.gap.second!=1||island->landing.gap.held)return 103;
+    grant(*island,3);
+    if(island->landing.gap.held)return 104;
+    island->key('p');island->click({180,54});run(90);
+    if(island->landing.gap.level!=2||!island->landing.gap.oars)return 105;
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||island->landing.gap.level!=2)return 106;
+    island->click({16,137});run(200);
+    if(island->location!=lookout::Location::Jungle||island->hero.pos!=arrival)return 107;
+    island->click({151,148});run(150);
+    if(island->location!=lookout::Location::Beach)return 108;
+    island->click({145-island->screen.camera,116},true);
+    for(int t=0;t<240&&!island->landing.gap.rowing;++t)run(1);
+    if(!island->landing.gap.rowing||island->landing.gap.oars||island->hero.pos!=lookout::Point{156,168})return 109;
+    island->click({212,173});run(180);
+    if(island->hero.pos!=lookout::Point{212,173})return 110;
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||!island->landing.gap.rowing)return 111;
+    auto travel=[&](int x,int y,int room,bool right=false){
+        island->click({x,y},right);
+        for(int t=0;t<2000;++t){
+            island->step();
+            if(!island->landing.busy()&&island->hero.path.empty())break;
+        }
+        island->draw();
+        auto copy=lookout::loadGame(saveGame(*island));
+        if(int(island->location)!=room||!copy||copy->location!=island->location){
+            std::printf("travel %d,%d expected %d got %d at %d,%d save %d\\n",x,y,room,int(island->location),island->hero.pos.x,island->hero.pos.y,int(bool(copy)));
+            return false;
+        }
+        island=std::move(copy);return true;
+    };
+    if(!travel(3,83,3)||!travel(106,174,130)||!travel(289,118,130,true)||island->landing.atlas.notes!=1||!travel(100,111,3,true)||!travel(218,196,2))return 116;
+    if(!travel(302,2,5)||!travel(128,117,131)||!travel(69,106,131,true)||island->landing.atlas.notes!=9||!travel(105,111,5,true)||!travel(61,3,6)
+       ||!travel(266,157,132)||!travel(289,118,132,true)||island->landing.atlas.notes!=11||!travel(100,111,6,true)||!travel(300,196,5)||!travel(76,197,2))return 117;
+    island->click({151,148});run(180);
+    if(island->location!=lookout::Location::Beach||island->landing.gap.rowing||!island->landing.gap.equipped)return 112;
+    // La barca está equipada tras el recorrido anterior. Solo se prepara la caída de la fruta.
+    island->landing.dropFruit();island->draw();
+    if(!travel(208-island->screen.camera,92,20,true)||island->landing.fruit()!=3)return 250;
+    island->draw();
+    if(!travel(145-island->screen.camera,116,2,true)||!travel(302,2,5)||!travel(61,3,6)
+       ||!travel(266,157,132)||!travel(100,40,6,true)||!travel(116,51,25))return 251;
+    for(int n=0;n<4&&!island->landing.atlas.tribe.west;++n){
+        island->draw();if(!travel(8,137,25))return 252;
+    }
+    island->draw();
+    if(!travel(100,132,25,true)||island->landing.fruit()!=5)return 253;
+    island->draw();island->click({300,139});run(1300);
+    island->key('3');run(900);
+    if(!travel(95,128,27,true)||!travel(115,130,27,true)||!travel(115,130,6,true)
+       ||!travel(266,157,132)||!travel(100,111,6,true)||!travel(300,196,5)||!travel(76,197,2)
+       ||!travel(151,148,20))return 254;
+    island->draw();
+    if(!travel(300-island->screen.camera,50,2)||island->landing.fruit()!=5)return 255;
+    run(60);island->click(island->landing.visit.tiny.pos);run(45);
+    if(island->location!=lookout::Location::Grove)return 41;
+    for(int i=1;i<=5;++i){
+        auto& companion=island->landing.visit;
+        for(int t=0;t<40&&companion.motion==Visit::Climb;++t)run(1);
+        offer(0);
+        if(companion.fed!=i||island->landing.fruit()!=5-i)return 42;
+    }
+    if(!travel(25,94,2)||!travel(124,3,4)||!travel(308,132,5)
+       ||island->landing.atlas.monkeyRoom!=lookout::Location::East||!travel(231,96,12))return 43;
+    island=create(destinations[CrackStart]);
+    if(!island)return 113;
+    tie(0,31,76);run(50);
+    if(island->landing.text.empty())return 114;
+    island->skip();run(100);
+    if(island->landing.gap.first!=1||island->landing.gap.held!=2)return 115;
+    island=create(destinations[JungleStart]);
+    if(!travel(28,27,3)||!travel(119,59,80)||!travel(146,127,80,true)
+       ||island->landing.gap.held!=2||!travel(315,120,3)||!travel(316,161,2))return 118;
+    if(!travel(124,3,4)||!travel(221,157,40)||!travel(81,132,40,true)||island->landing.atlas.notes!=4||!travel(156,139,4)||!travel(308,132,5)
+       ||!travel(14,167,4)||!travel(132,196,2))return 119;
+    if(!travel(121,3,4)||!travel(116,131,15)||!travel(116,124,15,true)
+       ||!island->landing.atlas.water.identified||!travel(117,131,15,true)
+       ||island->landing.atlas.notes!=20||!travel(162,139,4)||!travel(221,157,40))return 120;
+    island->key('p');
+    if(!travel(207,45,40)||island->landing.gap.held!=2)return 121;
+    island->key('t');
+    if(!travel(192,24,40)||island->landing.atlas.water.talks!=1)return 122;
+    grant(*island,4);
+    if(!island->landing.atlas.water.flowing||island->landing.gap.held!=2)return 123;
+    auto wet=saveGame(*island);
+    if(!lookout::loadGame(wet)||lookout::loadGame(wet+" extra"))return 124;
+    auto legacy=wet.substr(0,wet.find(" RIVER "));
+    if(lookout::loadGame(legacy))return 125;
+    if(!travel(178,132,40,true)||island->landing.gap.held!=3)return 126;
+    if(!travel(110,139,4)||!travel(116,131,15)||!travel(164,139,4)
+        ||!travel(221,157,40)||!island->landing.atlas.water.flowing)return 127;
+    auto remaining=island->landing.atlas.hit(island->location,{178,132},island->landing.gap);
+    if(!remaining||remaining->id!=584)return 128;
+    island=create(destinations[JungleStart]);
+    if(!travel(121,3,4)||!travel(116,131,15))return 129;
+    island->draw();island->key('u');
+    if(!travel(125-island->screen.camera,40,16)||!travel(225,114,16,true)
+        ||island->landing.atlas.notes!=32||!travel(269,45,11))return 130;
+    island->draw();
+    island->click({292,135});run(120);
+    island->click({344-island->screen.camera,121});
+    bool sawWindow=false,sawFall=false;
+    for(int t=0;t<380;++t){
+        island->step();
+        auto& peak=island->landing.atlas.peak;
+        if(peak.frame==70){
+            island->draw();
+            sawWindow=true;
+            if(!saveGame(*island).empty())return 131;
+            island->click({80,100});
+        }
+        if(peak.frame==64)sawFall=peak.position(island->hero.pos).y==241;
+    }
+    auto summitSave=saveGame(*island);
+    if(summitSave.empty()||lookout::loadGame(summitSave.substr(0,summitSave.find(" PEAK "))))return 135;
+    if(!sawWindow||!sawFall||!island->landing.atlas.peak.broken||island->hero.pos!=lookout::Point{313,121})return 132;
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||!island->landing.atlas.peak.broken)return 133;
+    island->draw();island->click({15,132});run(180);
+    if(!travel(90-island->screen.camera,140,16)||!travel(260,138,15))return 134;
+    using Tribe=lookout::departure::VillageVisit;
+    {
+        Tribe village;
+        isla::Dialogue speech;
+        village.intro(speech);
+        for(int speaker:{5,4,0,5,5,4,4,5,5}){
+            if(speech.empty()||speech.current().pose!=speaker||
+               speech.current().voice!=(speaker?isla::Voice::Other:isla::Voice::Player))return 238;
+            int ticks=30+2*int(speech.current().text.size());
+            if(speech.current().duration!=ticks)return 239;
+            for(int t=0;t<ticks;++t)speech.step();
+        }
+        if(!speech.empty())return 240;
+        village.exchange(speech);
+        if(speech.empty()||speech.current().pose!=7)return 241;
+    }
+    {
+        island=create(destinations[VillageStart]);
+        auto inspect=[&](int x,int y,bool right,const std::string& phrase){
+            island->draw();
+            island->click({x-island->screen.camera,y},right);
+            auto& d=island->landing.text;
+            for(int t=0;t<200&&d.empty();++t)run(1);
+            if(d.empty()||d.current().text!=lookout::departure::lines.at(phrase).front())return false;
+            if(!saveGame(*island).empty())return false;
+            d.advance();return true;
+        };
+        if(!inspect(390,40,true,"hutDistant")||!island->landing.text.empty())return 44;
+        if(!inspect(486,90,true,"hutEmpty1")||!inspect(486,90,true,"hutAgain")
+           ||!inspect(486,90,false,"hutKnown")||!inspect(450,93,false,"hutEmpty2"))return 45;
+        auto saved=saveGame(*island);
+        auto at=saved.find(" HUTS 24 ");
+        if(at==std::string::npos||lookout::loadGame(std::string(saved).replace(at,8," HUTS 32")))return 46;
+        auto oldHuts=lookout::loadGame(std::string(saved).erase(at,8));
+        if(!oldHuts||oldHuts->landing.atlas.tribe.inspected.any())return 47;
+        island=lookout::loadGame(saved);
+        if(!island||!inspect(486,90,true,"hutAgain")||!inspect(390,40,true,"hutDistant"))return 48;
+        auto& d=island->landing.text;
+        if(d.empty()||d.current().text!=lookout::departure::lines.at("hutProbably").front())return 49;
+        d.advance();
+        if(!inspect(370,93,true,"hutEmpty3")||!inspect(344,93,true,"hutEmpty4")
+           ||!inspect(279,93,true,"hutEmpty5")||!island->landing.atlas.tribe.inspected.all())return 50;
+        island=create(destinations[HermanStart]);island->key('l');
+        if(!inspect(520,115,false,"hermanMuttering")||island->landing.atlas.tribe.busy())return 51;
+        island=create(destinations[BowlStart]);
+        auto& t=island->landing.atlas.tribe;
+        t.encounters=3;
+        if(t.reinforced())return 52;
+        t.encounters=4;
+        if(!t.reinforced()||Tribe::doorFrame(29)!=964||Tribe::doorFrame(30)!=965||Tribe::doorFrame(60)!=964)return 53;
+        auto frame=[&](int tick){
+            island->landing.tick=tick;island->draw();
+            std::vector<unsigned> pixels;
+            for(int y=96;y<112;++y)for(int x=160;x<192;++x)pixels.push_back(island->screen.pixels[y*320+x]);
+            return pixels;
+        };
+        if(frame(0)==frame(30)||frame(0)!=frame(60))return 54;
+        t.accepted=true;
+        if(t.reinforced()||frame(0)!=frame(30))return 55;
+    }
+    island=create(destinations[NorthStart]);
+    if(!travel(116,51,25))return 137;
+    island=create(destinations[BowlStart]);
+    island->draw();
+    if(!travel(100,132,25,true)||island->landing.fruit()!=3||!island->landing.atlas.tribe.picked)return 138;
+    island->draw();island->click({300,139});run(1200);
+    if(island->landing.atlas.tribe.phase!=Tribe::Choose||!saveGame(*island).empty())return 139;
+    island->key('3');run(900);
+    if(island->location!=lookout::Location::Hut||island->landing.fruit()!=3)return 140;
+    if(!travel(95,128,27,true)||!island->landing.atlas.tribe.skull)return 141;
+    island->key('p');
+    if(!travel(130,105,27)||!island->landing.atlas.tribe.picker)return 142;
+    if(!travel(115,130,27,true)||!island->landing.atlas.tribe.hole)return 143;
+    if(!travel(115,130,6,true)||!island->landing.atlas.tribe.escaped
+        ||island->landing.atlas.tribe.picker||island->landing.fruit()!=3)return 144;
+    for(char digit:{'1','2','4'}){
+        island=create(destinations[CaughtStart]);run(1300);
+        if(island->landing.atlas.tribe.phase!=Tribe::Choose)return 145;
+        island->key(digit);run(3000);
+        if(island->location!=lookout::Location::Hut)return 146;
+    }
+    island=create(destinations[CaughtStart]);
+    grant(*island,5);
+    run(1300);island->key('1');
+    for(int i=0;i<2000&&!island->landing.atlas.tribe.offering();++i)run(1);
+    auto& gift=island->landing.atlas.tribe;
+    if(!gift.offering()||!gift.idol||island->cabin.page!=3)return 147;
+    island->click({85,193});island->click({165,156});
+    if(island->landing.text.empty()||island->landing.fruit()!=3||gift.accepted)return 148;
+    while(!island->landing.text.empty())island->step();
+    for(int i=0;i<3;++i)island->click({85,193});
+    island->click({165,174});run(1800);
+    if(!gift.accepted||gift.idol||gift.busy()||island->location!=lookout::Location::Village)return 149;
+    auto restoredGift=lookout::loadGame(saveGame(*island));
+    if(!restoredGift||!restoredGift->landing.atlas.tribe.accepted)return 150;
+    island->click({1,135});run(150);
+    if(!travel(181,110,27,true))return 151;
+    island->key('p');
+    if(!travel(130,105,27)||!island->landing.atlas.tribe.picker||!travel(230,110,25,true)||!island->landing.atlas.tribe.picker)return 152;
+    auto outside=lookout::loadGame(saveGame(*island));
+    if(!outside||!outside->landing.atlas.tribe.picker)return 153;
+    island=create(destinations[AloneStart]);island->draw();
+    if(!travel(660-island->screen.camera,55,12,true)||!island->landing.atlas.gate.held)return 154;
+    if(!travel(204,132,12)||island->landing.atlas.gate.held||island->landing.atlas.gate.latched)return 155;
+    island=create(destinations[EastStart]);island->draw();
+    if(!travel(231,96,12))return 156;
+    {
+        auto& gate=island->landing.atlas.gate;
+        if(gate.arrival!=8)return 231;
+        auto original=gate.ape.pos;
+        run(3);
+        auto saved=saveGame(*island);
+        auto copy=lookout::loadGame(saved);
+        if(!copy||copy->landing.atlas.gate.arrival!=5||copy->landing.atlas.gate.ape.pos!=original)return 232;
+        auto at=saved.find(" COMPANION 5 ");
+        if(at==std::string::npos||lookout::loadGame(std::string(saved).replace(at+11,1,"9")))return 233;
+        run(5);
+        if(gate.arrival||gate.ape.pos!=original)return 234;
+    }
+    for(int n=0;n<5&&island->hero.pos.x<550;++n){
+        island->draw();if(!travel(315,129,12))return 157;
+    }
+    island->draw();
+    if(!travel(660-island->screen.camera,55,12,true)||!island->landing.atlas.gate.held)return 158;
+    if(!travel(204,132,12)||!island->landing.atlas.gate.latched)return 159;
+    island->draw();
+    if(!travel(810-island->screen.camera,52,69))return 160;
+    island->draw();
+    if(!travel(216-island->screen.camera,112,69,true)||!island->landing.atlas.tribe.idol)return 161;
+    island->draw();
+    if(!travel(1,134,69))return 162;
+    island->draw();
+    if(!travel(6,130,12))return 163;
+    for(int n=0;n<6&&island->location==lookout::Location::Plaza;++n){
+        island->draw();int room=island->screen.camera<175?5:12;
+        if(!travel(2,129,room))return 164;
+    }
+    if(island->location!=lookout::Location::East||!island->landing.atlas.tribe.idol)return 165;
+    // Sin saltar ni añadir objetos desde la recogida, volver en barca al poblado.
+    if(!travel(128,117,131)||!travel(111,115,5,true)||!island->landing.gap.rowing
+       ||!travel(61,3,6)||!travel(266,157,132)||!travel(100,40,6,true)||island->landing.gap.rowing
+       ||!travel(116,51,25))return 166;
+    for(int n=0;n<3&&!island->landing.atlas.tribe.west;++n){
+        island->draw();if(!travel(8,137,25))return 167;
+    }
+    island->draw();island->click({301,139});run(1300);
+    if(island->landing.atlas.tribe.phase!=Tribe::Choose)return 168;
+    island->key('1');
+    for(int i=0;i<2000&&!island->landing.atlas.tribe.offering();++i)island->step();
+    if(!island->landing.atlas.tribe.offering())return 169;
+    for(int i=0;i<4&&island->cabin.page!=3;++i)island->click({85,193});
+    island->click({165,174});run(1800);
+    if(!island->landing.atlas.tribe.accepted||island->landing.atlas.tribe.idol)return 170;
+    island->click({1,135});run(150);
+    if(!travel(181,110,27,true))return 171;
+    island->key('p');
+    if(!travel(130,105,27)||!travel(230,110,25,true))return 172;
+    island->draw();island->click({307,136});run(90);
+    island->click({310,135});run(90);
+    island->click({521-island->screen.camera,119},true);run(100);
+    if(island->landing.atlas.tribe.phase!=Tribe::HermanTalk)return 173;
+    island->key('2');run(200);
+    if(!island->landing.atlas.tribe.picker)return 174;
+    island->key('g');
+    for(int i=0;i<4&&island->cabin.page!=3;++i)island->click({85,193});
+    island->click({166,165});
+    if(!travel(521-island->screen.camera,110,25)||!island->landing.atlas.tribe.key||island->landing.atlas.tribe.picker)return 175;
+    island=create(destinations[HermanStart]);island->draw();
+    island->click({521-island->screen.camera,115});run(120);
+    island->key('1');run(1100);
+    if(!island->landing.atlas.tribe.key||island->landing.atlas.tribe.picker)return 176;
+    island=create(destinations[EarStart]);island->draw();
+    island->key('u');island->click({165,182});
+    if(island->landing.selectedItem!=277)return 177;
+    if(!travel(366-island->screen.camera,58,12)||!island->landing.atlas.gate.opened)return 178;
+    island->draw();
+    if(!travel(810-island->screen.camera,51,65))return 179;
+    island->draw();
+    if(!travel(310,118,65)||!island->landing.atlas.gate.mushrooms)return 180;
+    island->draw();
+    if(!travel(1,100,65))return 181;
+    island->draw();
+    if(!travel(64,20,12)||!island->landing.atlas.gate.opened)return 182;
+    using Favor=lookout::departure::VillageFavor;
+    for(int path=0;path<4;++path){
+        island=create(destinations[GuideStart]);
+        island->landing.atlas.home.withHerman=path%2;
+        grant(*island,5);run(60);
+        auto& t=island->landing.atlas.tribe;
+        auto& d=island->landing.text;
+        if(!t.choosing()||d.empty())return 211;
+        island->key('1');
+        if(t.favor.topic!=Favor::Opening)return 212;
+        auto answer=[&](int n){
+            d.clear();island->step();island->draw();
+            if(n<1||n>int(t.options().size()))return false;
+            island->key('0'+n);
+            return !d.empty();
+        };
+        if(!answer(1)||t.options().size()!=4||t.favor.shipLost!=bool(path%2))return 213;
+        if(!answer(2)||!answer(2)||t.options().size()!=2)return 214;
+        if(path==0){
+            if(!answer(2))return 215;
+            d.clear();run(2);
+            auto saved=saveGame(*island);
+            auto copy=lookout::loadGame(saved);
+            if(!copy||copy->landing.atlas.tribe.favor.facts!=3)return 216;
+            auto at=saved.find(" FAVOR 3 ");
+            if(at==std::string::npos||lookout::loadGame(std::string(saved).replace(at,8," FAVOR 32"))
+               ||!lookout::loadGame(std::string(saved).erase(at,8)))return 217;
+            island->click({355-island->screen.camera,116},true);run(100);
+            if(!answer(1)||t.options().size()!=2)return 218;
+        }
+        if(!answer(1)||!answer(path+1)||!answer(path+1))return 219;
+        if(path==3){
+            if(!answer(4)||!answer(2))return 220;
+        }else if(!answer(1)||!answer(path+1))return 221;
+        if(!t.favor.ready()||t.options().size()!=3||!answer(1)||!answer(1)||!answer(1))return 222;
+        if(t.favor.topic!=Favor::Secret||!answer(path+1))return 223;
+        d.clear();run(2);
+        if(t.guide||t.busy()||!t.favor.knows(Favor::Promise))return 224;
+        for(int repeat=0;repeat<2;++repeat){
+            island->draw();island->click({355-island->screen.camera,116},true);run(20);
+            if(d.empty()||!t.favor.knows(Favor::Repeated))return 225;
+            d.advance();
+            if(d.empty()||d.current().text!=lookout::departure::lines.at(repeat?"favorAgain0102":"favorAgain0033")[0])return 226;
+            d.clear();run(2);
+        }
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||!island->landing.atlas.tribe.favor.knows(Favor::Repeated))return 227;
+    }
+    island=create(destinations[GuideStart]);island->draw();
+    island->key('g');island->click({166,165});
+    if(!travel(355-island->screen.camera,116,25)||!island->landing.atlas.tribe.guide)return 183;
+    {
+        auto useHead=[&](char verb){
+            island->cabin.page=3;
+            island->key(verb);island->click({166,193});
+        };
+        useHead('l');
+        int changes=0;
+        for(int i=0;i<120;++i){
+            auto& view=island->landing.atlas.navigatorTalk;
+            int previous=view.gaze;
+            island->step();
+            if(std::abs(previous-view.gaze)>1)return 9;
+            changes+=previous!=view.gaze;
+        }
+        if(changes<2)return 10;
+        island->draw();
+        if(!island->landing.atlas.navigatorTalk.examining||!saveGame(*island).empty())return 11;
+        island->click({120,70});
+        if(island->landing.atlas.navigatorTalk.portrait||island->landing.atlas.navigatorTalk.memory)return 12;
+        useHead('u');run(60);
+        if(island->landing.text.empty()||!island->landing.atlas.caves.emptySearchSeen)return 13;
+        int sounds=0;
+        for(int i=0;i<600;++i){
+            island->step();
+            if(island->effects.playing(effect0022)){
+                ++sounds;island->effects.stop(effect0022);
+            }
+        }
+        if(sounds!=6)return 8;
+        if(island->landing.atlas.caves.equipped||island->landing.busy())return 14;
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||!island->landing.atlas.caves.emptySearchSeen)return 15;
+        useHead('u');run(60);
+        if(!island->landing.text.empty())return 16;
+        island->skip();
+        island=create(destinations[MazeStart]);island->draw();
+        if(!travel(304,85,39))return 17;
+        run(10);
+        auto state=saveGame(*island);
+        if(state.find(" NAVIGATOR 0 6 0 0")==std::string::npos)return 18;
+        island=lookout::loadGame(state);
+        if(!island)return 19;
+        run(5);
+        if(!island->landing.text.empty())return 20;
+        run(1);
+        auto& m=island->landing.atlas.caves;
+        if(!m.explained||island->landing.text.empty()||
+           island->landing.text.current().text!=lookout::departure::lines.at("mazeDirections")[m.direction(island->hero.pos)])return 21;
+        island->skip();
+        useHead('u');useHead('u');
+        if(!m.equipped||!island->landing.text.empty())return 22;
+        m.back(island->hero,island->location);
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||!island->landing.atlas.caves.watchHall)return 23;
+        run(35);
+        if(!island->landing.atlas.caves.equipped)return 24;
+        island->click({200,136});
+        for(int i=0;i<120&&!island->landing.atlas.caves.stowDelay;++i)island->step();
+        if(!island->landing.atlas.caves.stowDelay||!saveGame(*island).empty())return 25;
+        run(80);
+        if(island->landing.atlas.caves.equipped||island->hero.pos.x>=900)return 26;
+        island=create(destinations[CrossingStart]);
+        useHead('u');useHead('l');
+        if(!island->landing.atlas.caves.explained||island->landing.text.empty())return 27;
+        island->skip();
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||!island->landing.atlas.caves.explained)return 28;
+    }
+    island=create(destinations[LostStart]);island->draw();
+    if(!travel(304,85,39))return 184;
+    auto mazeClick=[&](int id,int room){
+        island->draw();
+        auto& m=island->landing.atlas.caves;
+        auto o=m.door(id);
+        if(!o)return false;
+        int x=m.crossing(id)?(m.side?3:316):o->origin.x+o->size.x/2-m.side*320;
+        int y=m.crossing(id)?o->approach.y:o->origin.y+o->size.y/2;
+        return travel(x,y,room);
+    };
+    if(!mazeClick(island->landing.atlas.caves.entry,65))return 185;
+    island=create(destinations[CrossingStart]);
+    if(island->landing.atlas.caves.target!=905||!mazeClick(905,39)||island->landing.atlas.caves.side!=1)return 191;
+    {
+        using Caves=lookout::departure::Catacombs;
+        auto& lines=lookout::departure::lines;
+        const int hint=island->landing.atlas.caves.target;
+        auto examine=[&](int x,int y,int step,bool right){
+            if(!right)island->actions.selected=isla::Verb::Look;
+            island->click({x,y},right);
+            for(int t=0;t<200&&island->landing.text.empty();++t)island->step();
+            auto& text=island->landing.text;
+            auto& m=island->landing.atlas.caves;
+            if(text.empty()||text.current().text!=lines.at("mazeReactions")[step-1]||
+               m.reactions!=step||m.target!=hint||m.progress||m.side!=1)return false;
+            text.clear();
+            return true;
+        };
+        if(!examine(96,28,1,true))return 44;
+        auto after=saveGame(*island);
+        auto pos=after.find(" DETAILS 1 529");
+        if(pos==std::string::npos||lookout::loadGame(after.substr(0,pos)+" DETAILS 27 529")||
+           lookout::loadGame(after.substr(0,pos)+" DETAILS 1 509"))return 45;
+        island=lookout::loadGame(after);
+        if(!island||!examine(96,28,1,false)||!examine(164,124,2,true))return 46;
+        for(int i=3;i<=27;++i)
+            if(!examine(i%2?96:164,i%2?28:124,std::min(i,26),true))return 47;
+        auto& m=island->landing.atlas.caves;
+        m.enter(island->hero,island->location);
+        if(m.lastDetail||m.reactions!=26)return 48;
+        std::array<bool,547> observed{};
+        int count=0;
+        for(int west=1;west<=10;++west)for(int east=11;east<=18;++east){
+            if(m.piece(west).group!=m.piece(east).group)continue;
+            m.left=west;m.right=east;m.rebuild();
+            for(auto& d:m.details){
+                const auto& o=d.object;
+                m.side=o.origin.x>=320;
+                auto hit=m.hit(island->location,{o.origin.x+o.size.x/2,o.origin.y+o.size.y/2});
+                if(!hit||hit->id!=o.id||m.door(o.id))return 49;
+                if(!observed.at(o.id)){observed[o.id]=true;++count;}
+                auto& text=island->landing.text;
+                m.inspect(d,isla::Verb::Walk,o.approach,text);
+                if(!text.empty())return 50;
+                m.inspect(d,isla::Verb::Take,o.approach,text);
+                if(text.empty()||text.current().text!=lines.at(m.mushroom(o.id)?"mazeLeaveMushroom":"mazeLeaveDetail")[0])return 51;
+                text.clear();
+                m.inspect(d,isla::Verb::Look,{0,0},text);
+                if(text.empty()||((text.current().text==lines.at("mazeTooFar")[0])==d.walkToCursor))return 52;
+                text.clear();
+                int before=m.lastDetail;
+                m.inspect(d,isla::Verb::Look,o.approach,text);
+                if(text.empty())return 53;
+                if(m.mushroom(o.id)&&(before!=m.lastDetail||text.current().text!=
+                    lines.at(o.id==Caves::MushroomWest?"mazeMushroomWest":"mazeMushroomEast")[0]))return 54;
+                text.clear();
+            }
+        }
+        if(count!=15)return 55;
+    }
+    int pairs=0,starts=0;
+    for(int a=1;a<=10;++a)for(int b=11;b<=18;++b){
+        auto& m=island->landing.atlas.caves;
+        if(m.piece(a).group!=m.piece(b).group)continue;
+        m.left=a;m.right=b;m.rebuild();++pairs;
+        if(m.doors.size()==3)continue;
+        for(auto& o:m.doors){
+            if(m.crossing(o.id))continue;
+            ++starts;
+            m.entry=o.id;m.side=o.approach.x>=320;
+            auto p=lookout::nearest(m.map,o.id==538?lookout::Point{585,53}:o.approach).point;
+            m.guide(p);
+            if(!m.target||!m.reachable(p,o)){
+                std::printf("bad pair %d %d entrance %d target %d at %d,%d\\n",a,b,o.id,m.target,p.x,p.y);return 192;
+            }
+        }
+    }
+    if(pairs!=30||starts<48)return 193;
+    for(int n=0;n<48;++n){
+        island=create(destinations[MazeStart]);island->draw();island->landing.atlas.caves.seed+=n;
+        if(!travel(304,85,39))return 186;
+        for(int i=0;i<60&&island->location==lookout::Location::Maze;++i){
+            auto& m=island->landing.atlas.caves;
+            int id=m.target;
+            if(!id||!m.door(id)||!m.reachable(island->hero.pos,*m.door(id))){
+                std::printf("lost %d,%d at %d,%d entry %d target %d\n",m.left,m.right,island->hero.pos.x,island->hero.pos.y,m.entry,id);return 187;
+            }
+            int next=m.progress+int(!m.crossing(id));
+            if(!mazeClick(id,next==6?70:39)||island->landing.atlas.caves.progress!=next)return 188;
+        }
+        if(island->location!=lookout::Location::Cliff||island->landing.atlas.caves.equipped)return 189;
+        if(!travel(10,95,65))return 190;
+    }
+    for(char route:{'2','3'}){
+        island=create(destinations[CliffStart]);
+        auto speak=[&](){island->key('t');island->click({166,193});island->skip();island->draw();};
+        auto reply=[&](char n){island->key(n);island->skip();island->draw();};
+        auto original=saveGame(*island);
+        if(!lookout::loadGame(original.substr(0,original.find(" COLLAR "))))return 194;
+        speak();
+        if(!island->landing.atlas.navigatorTalk.active||!saveGame(*island).empty())return 195;
+        for(char key:std::string("113342")){if(!island->landing.atlas.navigatorTalk.active)speak();reply(key);}
+        for(char key:std::string("1123234"))reply(key);
+        auto mid=saveGame(*island);
+        if(mid.empty()||lookout::loadGame(mid.substr(0,mid.find(" COLLAR "))+" COLLAR 17 2 2 1"))return 196;
+        island=lookout::loadGame(mid);
+        if(!island)return 197;
+        auto& nav=island->landing.atlas.navigatorTalk;
+        if(nav.pleas!=2||nav.threats!=2||nav.allowed())return 198;
+        speak();reply(route);reply(route);
+        if(!nav.allowed()||nav.active||nav.worn)return 199;
+        island->click({85,193});island->key('u');island->click({166,157});
+        if(nav.worn||island->landing.text.empty())return 200;
+        island->skip();
+        for(int i=0;i<4;++i)island->click({85,193});
+        island->key('u');island->click({166,193});
+        island->click({85,193});island->key('u');island->click({166,157});
+        if(!nav.worn)return 201;
+        island->skip();
+        auto loaded=lookout::loadGame(saveGame(*island));
+        if(!loaded||!loaded->landing.atlas.navigatorTalk.worn)return 202;
+        if(!travel(211,77,77)||!island->music())return 203;
+        island=lookout::loadGame(saveGame(*island));island->draw();
+        island->key('u');island->click({85,193});island->click({166,157});
+        if(!island->landing.atlas.navigatorTalk.worn||island->landing.text.empty())return 204;
+        island->skip();
+        if(!travel(160,63,70))return 205;
+    }
+    for(char excuse:std::string("1234")){
+        island=create(destinations[CliffStart]);island->draw();
+        island->click({211,77});run(360);
+        auto& deck=island->landing.atlas.ghosts;
+        if(deck.phase!=lookout::departure::GhostVisit::Excuse||!saveGame(*island).empty())return 206;
+        island->key(excuse);run(360);
+        if(int(island->location)!=70||!deck.caught||island->hero.pos.x!=114||island->hero.pos.y!=111)return 207;
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||!island->landing.atlas.ghosts.caught)return 208;
+        if(!travel(211,77,70))return 209;
+    }
+    if(selector.hit({260,162})!=18)return 210;
+    for(int bird:{174,184,200,215}){
+        island=create(destinations[GhostStart]);island->draw();
+        if(!travel(258,124,73)||!travel(271,72,75))return 211;
+        island->key('p');
+        if(!travel(bird,bird==184?126:115,75)||!island->landing.atlas.cargo.feather)return 212;
+        if(!travel(67-island->screen.camera,77,73))return 213;
+        for(int n=1;n<=2;++n){
+            island->key('u');island->click({166,165});
+            if(island->landing.selectedItem!=780)return 214;
+            if(!travel(135,55,73)||island->landing.atlas.cargo.tickles!=n)return 215;
+        }
+        island->key('p');
+        if(!travel(63,95,73)||!island->landing.atlas.cargo.jug)return 216;
+        auto good=saveGame(*island);
+        if(lookout::loadGame(good.substr(0,good.find(" CARGO "))+" CARGO 1 1 1"))return 217;
+        if(!travel(39,70,77)||!island->landing.atlas.cargo.jug)return 218;
+    }
+    if(selector.hit({195,162})!=19)return 219;
+    for(bool reverse:{false,true}){
+        island=create(destinations[CaptainDoor]);if(!island)return 220;
+        island->draw();island->key('o');
+        if(!travel(70,80,77)||!travel(70,80,72))return 221;
+        island->key('p');
+        if(!travel(149,63,72)||island->hero.pos.x<240||island->landing.atlas.magnet.key)return 222;
+        island->key('u');
+        if(reverse){island->click({149,63});if(!travel(166,165,72))return 223;}
+        else {island->click({166,165});if(!travel(149,63,72))return 224;}
+        if(!island->landing.atlas.magnet.key||island->hero.pos.x!=181)return 225;
+        if(!travel(280,80,77)||!travel(70,80,72)||!island->landing.atlas.magnet.key)return 226;
+        if(!travel(280,80,77)||!travel(273,115,77)||!travel(360-island->screen.camera,124,73)||!travel(270,72,75))return 227;
+        island->key('u');island->click({166,182});
+        if(!travel(226,99,75)||!island->landing.atlas.magnet.hatch)return 228;
+        if(!travel(226-island->screen.camera,99,74))return 229;
+        island->key('p');
+        if(!travel(270,114,74)||island->landing.atlas.magnet.grease||island->hero.pos.x>70)return 230;
+        island->key('u');island->click({166,174});
+        if(!travel(reverse?176:114,reverse?118:131,74)||!island->landing.atlas.magnet.fed)return 231;
+        island->key('p');
+        if(!travel(270,114,74)||!island->landing.atlas.magnet.grease)return 232;
+        if(!travel(53,78,75)||!island->landing.atlas.magnet.grease)return 233;
+        if(!travel(78-island->screen.camera,65,73)||!travel(35,60,77))return 234;
+        island->key('o');
+        if(!travel(270,86,77)||!island->landing.atlas.ghosts.squeaked||island->landing.atlas.ghosts.rightOpen)return 235;
+        island->key('u');island->click({166,193});
+        if(!travel(270,86,77)||!island->landing.atlas.ghosts.oiled)return 236;
+        island->key('o');
+        if(!travel(270,86,77)||!travel(270,86,71))return 237;
+        island->key('p');
+        if(!travel(120,72,71)||!island->landing.atlas.magnet.tools)return 238;
+        if(!travel(230,81,77)||!travel(200,124,73)||!travel(270,72,75))return 239;
+        island->key('u');island->click({166,157});
+        if(!travel(312,88,75)||!island->landing.atlas.cargo.crate)return 240;
+        island->key('l');
+        if(!travel(321-island->screen.camera,88,75)||!island->landing.atlas.cargo.root)return 241;
+        auto good=saveGame(*island);
+        if(lookout::loadGame(good.substr(0,good.find(" BRIG "))+" BRIG 1 1 1 0 1 1"))return 242;
+    }
+    if(selector.hit({132,162})!=20)return 243;
+    using Home=lookout::departure::RootReturn;
+    for(int path=0;path<6;++path){
+        island=create(destinations[GhostTalk]);
+        grant(*island,5);
+        auto& home=island->landing.atlas.home;
+        auto& text=island->landing.text;
+        if(!home.withHerman)return 181;
+        auto answer=[&](char n){island->key(n);run(1050);};
+        run(500);
+        if(path>=2){answer('2');answer('2');answer('1');answer('1');}
+        else answer('3');
+        if(home.phase!=Home::Wedding)return 182;
+        answer('1');answer('1');
+        island->key('1');
+        for(int n=0;n<2000&&home.phase!=Home::CallHerman&&home.phase!=Home::NeedShip;++n)island->step();
+        if(path>=2){
+            if(home.phase!=Home::NeedShip)return 183;
+            run(800);answer('2');
+            if(home.options().size()!=1)return 184;
+            answer('1');
+            if(home.phase!=Home::ExplainShip||home.options().size()!=4)return 185;
+            answer(char('1'+path-2));
+        }else{
+            if(home.phase!=Home::CallHerman)return 186;
+            if(path==0)answer('1');else run(500);
+        }
+        if(home.phase!=Home::Rescue)return 187;
+        if(!home.askedGuide)answer('3');
+        answer('1');answer('1');
+        if(home.options().size()!=1||!home.askedShip||!home.askedRescue||!home.askedGuide)return 188;
+        island->key('1');
+        if(home.phase!=Home::Depart)return 189;
+        island->skip();island->skip();
+        if(home.phase!=Home::Arrival||text.empty())return 190;
+        text.advance();
+        if(text.empty()||text.current().text!=lookout::departure::lines.at("dockReturn00A7").front())return 191;
+        run(800);
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||!island->landing.atlas.home.withHerman)return 192;
+    }
+    for(char choice:std::string("1234")){
+        island=create(destinations[RootCliff]);if(!island)return 244;
+        island->draw();island->click({8,90});run(2000);
+        if(island->landing.atlas.home.phase!=Home::Monkey||!saveGame(*island).empty())return 245;
+        island->key(choice);run(2200);
+        if(!island->landing.atlas.home.bottle||int(island->location)!=25)return 246;
+        island=lookout::loadGame(saveGame(*island));if(!island||!island->landing.atlas.home.bottle)return 247;
+        island->draw();island->click({229,90});run(550);
+        if(island->landing.atlas.home.phase!=Home::Greeting||int(island->location)!=70)return 248;
+        auto reply=[&](char n){island->key(n);run(1050);};
+        if(choice=='1'){reply('1');reply('3');reply('2');}
+        if(choice=='2'){reply('2');reply('2');reply('1');reply('2');reply('3');reply('1');}
+        if(choice=='3'){reply('2');reply('1');reply('3');reply('3');reply('1');}
+        if(choice=='4')reply('3');
+        if(island->landing.atlas.home.phase!=Home::Wedding)return 249;
+        reply('2');reply('1');reply('1');reply(choice=='4'?'2':'1');
+        auto& home=island->landing.atlas.home;
+        if(!home.learned||home.phase!=Home::CrewMenu||!saveGame(*island).empty())return 250;
+        if(choice=='1'){
+            if(!home.chatter())return 252;
+            reply('3');
+            if(home.chatter()||!home.invited||home.options().size()!=2)return 253;
+        }
+        if(choice=='2'){
+            if(home.chatter()||home.options().size()!=2)return 254;
+            reply('2');
+            if(home.options().size()!=1)return 255;
+        }
+        if(choice=='3'){
+            reply('2');reply('2');
+            if(home.invited||home.options().size()!=1)return 201;
+        }
+        if(choice=='4'){run(4500);if(!home.invited||home.chatter())return 202;}
+        island->key('1');
+        if(choice=='4'){
+            island->skip();
+            if(island->music()!=&lookout::returnMusic)return 206;
+            island->skip();
+            if(island->music())return 207;
+        }
+        run(2000);
+        if(int(island->location)!=83||home.active()||island->hero.pos.x!=80)return 203;
+        if(!travel(173,110,83)||island->hero.pos.x!=173)return 204;
+        auto arrival=saveGame(*island);
+        if(arrival.empty()||lookout::loadGame(arrival.substr(0,arrival.find(" ROOT "))))return 205;
+    }
+    island=create(destinations[RootCliff]);island->draw();island->click({8,90});run(40);
+    island->skip();island->skip();
+    if(!island->landing.atlas.home.bottle||!lookout::loadGame(saveGame(*island)))return 251;
+    using W=lookout::departure::Wedding;
+    if(selector.hit({82,161})!=21)return 208;
+    for(char answer:std::string("1234")){
+        island=create(destinations[WeddingDock]);if(!island)return 209;
+        island->draw();island->click({answer=='1'?4:315,92});run(450);
+        auto phase=[&]{return island->landing.atlas.wedding.phase;};
+        if(phase()!=W::PierTalk||!saveGame(*island).empty())return 210;
+        island->key(answer);run(800);
+        if(!island->landing.atlas.wedding.pierClear||!travel(313,90,135))return 211;
+        island->draw();island->click({80,100});run(500);
+        if(phase()!=W::Invitation)return 212;
+        auto reply=[&](char n){island->key(n);run(1100);};
+        reply(answer);
+        if(answer=='1'){if(phase()!=W::Proof)return 213;reply('1');}
+        if(answer!='3'){
+            if(phase()!=W::Skin)return 214;
+            if(answer=='4')reply('3');
+            else {reply(answer);reply(answer);reply(answer);if(phase()!=W::Cap)return 215;reply(answer);}
+        }
+        if(!island->landing.atlas.wedding.streetClear||!travel(160-island->screen.camera,76,134))return 216;
+        island->draw();
+        if(!travel(544-island->screen.camera,95,134)||!island->landing.atlas.wedding.door)return 217;
+        island->draw();island->click({544-island->screen.camera,95});run(45);
+        if(phase()!=W::Ceremony||island->music()!=&lookout::churchMusic)return 218;
+        island->skip();
+        if(answer!='4')island->key(answer);
+        run(620);
+        if(phase()!=W::Challenge||island->music()!=&lookout::shipMusic)return 219;
+        reply(answer);
+        if(phase()!=W::Governor)return 221;
+        if(answer=='1')reply('1');
+        reply(answer=='1'?'1':'2');
+        if(!island->landing.atlas.wedding.askedMarriage)return 222;
+        if(answer=='2')reply('1');
+        reply(answer=='1'||answer=='2'?'1':'2');
+        run(1500);
+        if(phase()!=W::Free||!island->landing.atlas.wedding.revealed||!lookout::loadGame(saveGame(*island)))return 220;
+    }
+    using F=lookout::departure::Finale;
+    {
+        island=create(destinations[FinalBeer]);
+        grant(*island,1);
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||!island->landing.atlas.home.withHerman)return 193;
+        auto& ending=island->landing.atlas.wedding.finale;
+        ending.start(F::StanCut);
+        run(83);
+        auto& speech=island->landing.text;
+        if(speech.empty()||speech.current().text!=lookout::departure::lines.at("end03B2").front())return 194;
+        island->skip();run(38);
+        if(ending.stage!=F::HermanCut||speech.empty()||speech.current().pose!=4)return 195;
+        run(1300);
+        if(ending.stage!=F::Lesson)return 196;
+    }
+    if(selector.hit({31,162})!=22)return 223;
+    for(std::string path:{"1654","21","22","23","24","25","31","32","33","34","4","5"}){
+        island=create(destinations[FinalTalk]);if(!island)return 224;
+        auto& f=island->landing.atlas.wedding.finale;
+        auto old=saveGame(*island);
+        auto restored=lookout::loadGame(old.substr(0,old.find(" FINALE ")));
+        if(!restored||restored->landing.atlas.wedding.finale.stage!=F::Retort)return 225;
+        for(char key:path){
+            if(!f.menu()||key-'1'>=int(f.options().size()))return 226;
+            island->key(key);run(900);
+            if(f.menu()){
+                auto reload=lookout::loadGame(saveGame(*island));
+                if(!reload||reload->landing.atlas.wedding.finale.options()!=f.options())return 227;
+            }
+        }
+        run(5000);
+        if(f.stage!=F::Trapped||!lookout::loadGame(saveGame(*island)))return 228;
+        island->click({70,75});run(19);
+        if(f.stage!=F::Ready)return 229;
+        if(path=="1654"){
+            run(275);if(f.stage!=F::Retry)return 230;
+            run(120);if(f.stage!=F::Ready)return 231;
+        }
+        island->key('p');island->click({151,107});
+        if(!f.beer)return 232;
+        island=lookout::loadGame(saveGame(*island));if(!island)return 233;
+        auto& last=island->landing.atlas.wedding.finale;
+        island->key('u');island->click({170,157});island->click({117,91});
+        if(last.stage!=F::Spray||!saveGame(*island).empty())return 234;
+        for(int i=0;i<3200;i++){island->step();if(path=="1654"&&i%4==0)island->draw();}
+        if(!last.repeated||last.stage!=F::Offer||!lookout::loadGame(saveGame(*island)))return 235;
+        island->key(path=="4"?'2':'1');run(2100);
+        if(last.stage!=F::Lesson||!lookout::loadGame(saveGame(*island)))return 236;
+        island->key(path=="4"?'2':path=="5"?'3':'1');run(6500);
+        if(last.stage!=F::Complete||!lookout::loadGame(saveGame(*island)))return 237;
+    }
+    return failed;
+}

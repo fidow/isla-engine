@@ -1,0 +1,745 @@
+{
+  "alreadyKnows": [
+    "Veo que sabes algo sobre las tres pruebas para ser pirata^"
+  ],
+  "shown": [
+    "Sí, sí, ya lo hemos visto."
+  ],
+  "welcome": [
+    "Vaya. Mira, el chico que quería ser pirata.",
+    "¿Cómo han ido las pruebas?"
+  ],
+  "swordsman": [
+    "¿Cómo te ha ido, espadachín?"
+  ],
+  "thief": [
+    "¿Cómo te ha ido, ladrón?"
+  ],
+  "hunter": [
+    "¿Cómo te ha ido, buscador de oro?"
+  ],
+  "young": [
+    "Bienvenido, joven amigo."
+  ],
+  "beatMaster": [
+    "¿Ya has vencido al Sword Master?"
+  ],
+  "stealIdol": [
+    "¿Ya has robado el ídolo?"
+  ],
+  "findTreasure": [
+    "¿Ya has encontrado el tesoro?"
+  ],
+  "rumor": [
+    "Habrás oído algo sobre las tres pruebas de los piratas^"
+  ],
+  "boy": [
+    "¿Qué quieres, muchacho?"
+  ],
+  "threat": [
+    "¡Os voy a matar a todos!"
+  ],
+  "pirate": [
+    "Quiero ser un pirata."
+  ],
+  "fireman": [
+    "Quiero ser bombero."
+  ],
+  "soWhat": [
+    "¿Y qué?"
+  ],
+  "bother": [
+    "¿Por qué nos molestas?"
+  ],
+  "shortStaff": [
+    "Oye, no olvides que estamos casi sin personal  debido a lo de LeChuck."
+  ],
+  "soAgain": [
+    "¿Y qué?"
+  ],
+  "noGrog": [
+    "Pues que si no hay piratas, no hay botín, y si no hay  botín, no hay grog, y apenas nos queda grog^"
+  ],
+  "hmm": [
+    "Hmm^"
+  ],
+  "special": [
+    "¿Tienes algún don especial?"
+  ],
+  "holdBreath": [
+    "¡Puedo aguantar diez minutos sin respirar!"
+  ],
+  "fine": [
+    "Bien^",
+    "Vale, pero no llegarás a ser un pirata ASI POR LAS BUENAS."
+  ],
+  "pass": [
+    "Tendrás que superar^"
+  ],
+  "three": [
+    "¡Las tres pruebas!"
+  ],
+  "which": [
+    "Eh^",
+    "¿Y cuáles son?"
+  ],
+  "tests": [
+    "Hay tres pruebas que ha de superar cada pirata."
+  ],
+  "sword": [
+    "Debes dominar la espada^"
+  ],
+  "theft": [
+    "^y el arte del robo^"
+  ],
+  "seeking": [
+    "^y la búsqueda."
+  ],
+  "what": [
+    "¿La qué?"
+  ],
+  "treasure": [
+    "La búsqueda de tesoros, ¡Golfo de mar!"
+  ],
+  "demonstrate": [
+    "Bien.",
+    "Has de demostrar tu sabiduría en cada campo:"
+  ],
+  "returnProof": [
+    "dominio de la espada, robo y búsqueda de tesoros;",
+    "y volver con pruebas de que lo has logrado."
+  ],
+  "drink": [
+    "¡¡Y luego deberás beber grog con nosotros!!"
+  ],
+  "chorus": [
+    "¡¡¡GROG!!!"
+  ],
+  "dismissed": [
+    "Piérdete, muchacho. Nos estás molestando."
+  ],
+  "askSword": [
+    "Contarme más sobre el dominio de la espada."
+  ],
+  "repeatSword": [
+    "Volver a contarme lo del dominio de la espada."
+  ],
+  "showSword": [
+    "Soy el espadachín más chapuzas que jamás hayáis visto!"
+  ],
+  "askIdol": [
+    "Contarme más sobre el arte del robo."
+  ],
+  "repeatIdol": [
+    "Volver a contarme lo del hurto del ídolo."
+  ],
+  "showIdol": [
+    "¡Soy el ratero más indeseable de estas islas!"
+  ],
+  "askGold": [
+    "Contarme más sobre la búsqueda de tesoros."
+  ],
+  "repeatGold": [
+    "Volver a contarme lo del tesoro perdido."
+  ],
+  "showGold": [
+    "He encontrado vuestro legendario tesoro perdido."
+  ],
+  "insult": [
+    "¡Sois una panda de puercos borrachos y malolientes!"
+  ],
+  "recipe": [
+    "A propósito, ¿Qué lleva el grog ese?"
+  ],
+  "leave": [
+    "Pues yo me largo."
+  ],
+  "firstSword": [
+    "Primero, consigue una espada."
+  ],
+  "findMaster": [
+    "Has de encontrar y vencer al Sword Master."
+  ],
+  "directions": [
+    "Alguien del pueblo puede indicarte el camino."
+  ],
+  "trainer": [
+    "¡Oh!",
+    "Primero tendrás que buscar un entrenador."
+  ],
+  "mocking": [
+    "Ja Ja.",
+    "¡Os le imagináis intentando derrotar al Sword Master sin entrenarse!"
+  ],
+  "laugh": [
+    "Ja Ja Ja"
+  ],
+  "practice": [
+    "Y entrénate antes."
+  ],
+  "favor": [
+    "Queremos que nos consigas un pequeño artículo^"
+  ],
+  "manyArms": [
+    "El Idolo de Múltiples Brazos^"
+  ],
+  "mansion": [
+    "^¡en la mansión del gobernador!"
+  ],
+  "governorKeeps": [
+    "El gobernador guarda el Idolo de Múltiples Brazos  en un expositor en su mansión, en las afueras."
+  ],
+  "avoid": [
+    "Obviamente, tendrás que evitar a los guardas."
+  ],
+  "hardest": [
+    "Lo más difícil será dar esquinazo a los perros del jardín."
+  ],
+  "breed": [
+    "Son de una raza particularmente rabiosa^",
+    "^quizás puedas drogarles o algo parecido."
+  ],
+  "legend": [
+    "La leyenda dice que hay un tesoro enterrado aquí en la isla^"
+  ],
+  "locate": [
+    "Sólo tendrás que encontrar el Legendario Tesoro Perdido de Mêlée Island™ y traerlo aquí."
+  ],
+  "needMap": [
+    "¿He de conseguir un mapa o alguna cosa?"
+  ],
+  "mapAnswer": [
+    "¡No esperarás encontrar un tesoro sin un mapa!"
+  ],
+  "cross": [
+    "^y no olvides:",
+    "¡la X señala el lugar!"
+  ],
+  "acceptSword": [
+    "¿Y bien?, ¿Has vencido al Sword Master?",
+    "¡Eres un tio duro!",
+    "Puedes quedarte con la camiseta.  Nos sobran."
+  ],
+  "acceptIdol": [
+    "¡Ah, el Idolo de Múltiples Brazos!",
+    "¡Eres un tipo valiente!",
+    "Y gracias por habérnoslo robado."
+  ],
+  "acceptGold": [
+    "Descubriste el Tesoro Perdido, ¿Eh?",
+    "¡Eres un tipo inteligente!",
+    "Puedes quedarte con esa camiseta tan guay.  Tenemos muchas."
+  ],
+  "rude": [
+    "Para ser pirata también deberás ser  un puerco borracho y maloliente."
+  ],
+  "mixture": [
+    "Grog es una mezcla secreta que contiene uno o más de lo siguiente:"
+  ],
+  "fuel": [
+    "queroseno"
+  ],
+  "glycol": [
+    "glicol propílico"
+  ],
+  "sweetener": [
+    "endulzantes artificiales"
+  ],
+  "acid": [
+    "ácido sulfúrico"
+  ],
+  "rum": [
+    "ron"
+  ],
+  "acetone": [
+    "acetona"
+  ],
+  "dye": [
+    "tinte rojo n.2"
+  ],
+  "scumm": [
+    "scumm"
+  ],
+  "grease": [
+    "grasa para ejes"
+  ],
+  "battery": [
+    "ácido para baterías"
+  ],
+  "pepperoni": [
+    "y/o pepperoni",
+    "Como podrás imaginarte, es una de las sustancias más  cáusticas y volátiles conocida por la humanidad."
+  ],
+  "melts": [
+    "La sustancia desintegra estas jarras y el dueño está perdiendo  una fortuna reemplazándolas."
+  ],
+  "alone": [
+    "Déjanos con nuestro grog."
+  ],
+  "comeBack": [
+    "Vuelve más tarde y cuéntanos cómo te ha ido."
+  ],
+  "roof": [
+    "¡Waroof! Roof."
+  ],
+  "bark": [
+    "¿Baroof, ruff?"
+  ],
+  "sniff": [
+    "*sniff*  *sniff*"
+  ],
+  "arf": [
+    "Arf-farf^",
+    "^¿Guau?"
+  ],
+  "howl": [
+    "¡A-oooooooo!"
+  ],
+  "growl": [
+    "Grrrrrrrrr."
+  ],
+  "dogHello": [
+    "Grrrrr."
+  ],
+  "guau": [
+    "Guau."
+  ],
+  "woof": [
+    "Arf."
+  ],
+  "ruff": [
+    "Ruff."
+  ],
+  "snarl": [
+    "Grrrrrr."
+  ],
+  "replyGuau": [
+    "¿GUAU?",
+    "¡Aruff roof!"
+  ],
+  "replyWoof": [
+    "¡Guau ARF!",
+    "^¿arf?"
+  ],
+  "replyRuff": [
+    "Ruff, ¡a-roof arf!"
+  ],
+  "furious": [
+    "¡¡¡GRRRRRRRRRR!!!"
+  ],
+  "dogIsland": [
+    "Guau-Guau arf Guau^",
+    "^¡warroof, Mêlée Island™!",
+    "^a-roof wuf:",
+    "^¡LeChuck!",
+    "¡Grrrrrrr!"
+  ],
+  "worf": [
+    "Worf."
+  ],
+  "aroof": [
+    "¡A-ROOF!"
+  ],
+  "wuf": [
+    "¿Wuf, 'LeChuck?'"
+  ],
+  "yip": [
+    "¡Yip!  ¡Yip!  ¡Yip!"
+  ],
+  "replyWorf": [
+    "Worf, worf."
+  ],
+  "replyRoof": [
+    "¿A-roof?",
+    "Ruff."
+  ],
+  "replyYip": [
+    "¡Grrrrrrrr!"
+  ],
+  "dogMarley": [
+    "Worf guau guau ruff-ruff^",
+    "¿Wor-roof wuf?",
+    "Ruff arf-arf, bow-ruff^",
+    "^¡Gobernadora Marley!"
+  ],
+  "dogSong": [
+    "¡A-OOOOOOO! ¡A-OOOOOOO!",
+    "(ruff ruff ruff)",
+    "Bow-roo wuf rowwf--",
+    "--Arrooof--"
+  ],
+  "dogGhost": [
+    "--¡LeChuck!",
+    "¡GRRRRRRRRR!",
+    "¡Arf, oof-oof, Monkey Island™!",
+    "*sniff*  *sniff*"
+  ],
+  "stranger": [
+    "Hola forastero.",
+    "¿Estás de paso?"
+  ],
+  "glad": [
+    "Oye, me alegra verte de nuevo."
+  ],
+  "thirsty": [
+    "Vaya, parece que mi grog se ha quedado soso, tendrás que perdonarme."
+  ],
+  "yourName": [
+    "A todo esto, ¿Cómo te llamas?"
+  ],
+  "myName": [
+    "Me llamo Guybrush Threepwood. Acabo de llegar al pueblo."
+  ],
+  "arePirate": [
+    "¿Eres un pirata? ¿Puedo formar parte de tu tripulación?"
+  ],
+  "inCharge": [
+    "¿Quién está al mando aquí?"
+  ],
+  "speakLeaders": [
+    "Quiero hablar con los jefes de los piratas."
+  ],
+  "whereGovernor": [
+    "¿Dónde puedo encontrar al gobernador?"
+  ],
+  "pleasure": [
+    "Ha sido un placer."
+  ],
+  "realPirate": [
+    "Bueno, soy un pirata.",
+    "Pero, por desgracia, no un capitán."
+  ],
+  "twoLeaders": [
+    "Bueno, esta isla tiene un gobernador...",
+    "^pero los piratas tenemos nuestros propios jefes."
+  ],
+  "talkLeaders": [
+    "Quiero hablar con los jefes de los piratas."
+  ],
+  "locateGovernor": [
+    "¿Dónde puedo encontrar al gobernador de la isla?"
+  ],
+  "greatBye": [
+    "Qué bien. Hasta la vista."
+  ],
+  "pardon": [
+    "Perdón."
+  ],
+  "guybrush": [
+    "¿Guybrush Threepwood?"
+  ],
+  "ha": [
+    "¡¡¡Ja ja ja!!!",
+    "¡Ese es el nombre más estúpido que he oído!"
+  ],
+  "likeName": [
+    "No sé^ A mí me gusta Guybrush."
+  ],
+  "whoAreYou": [
+    "Y bien, ¿Cuál es TU nombre?"
+  ],
+  "stupid": [
+    "Si, es bastante estúpido, ¿Verdad?"
+  ],
+  "offended": [
+    "Estoy indignado. Adiós."
+  ],
+  "notYet": [
+    "¡Pero si ni siquiera es un nombre!"
+  ],
+  "mancomb": [
+    "Mi nombre es Mancomb Seepgood."
+  ],
+  "veryWell": [
+    "Muy bien.",
+    "El mío es Mancomb Seepgood."
+  ],
+  "sorry": [
+    "Siento que te vayas enfadado."
+  ],
+  "strangerBye": [
+    "No seas un forastero."
+  ],
+  "shouldTalk": [
+    "Deberías hablar con los piratas jefe en el otro cuarto.",
+    "Son los más importantes de la zona."
+  ],
+  "pointOut": [
+    "Te podrán indicar dónde debes ir y qué debes hacer."
+  ],
+  "marley": [
+    "¿Gobernador Marley?",
+    "Su mansión está en la otra punta del pueblo."
+  ],
+  "notBefore": [
+    "Pero no es como antes. Los piratas no son bien recibidos en su casa."
+  ],
+  "whyNot": [
+    "¿Por qué no?"
+  ],
+  "welcomeEverywhere": [
+    "Yo soy bienvenido vaya donde vaya."
+  ],
+  "visit": [
+    "Creo que voy a ir ahora mismo.  Adiós."
+  ],
+  "retort": [
+    "Lo que tú digas."
+  ],
+  "careful": [
+    "¡Ten cuidado con los perros guardianes!"
+  ],
+  "beware": [
+    "Vale, ¡Pero cuidado con los perros guardianes!"
+  ],
+  "lastTime": [
+    "Verás, la última vez que invitó a un pirata a cenar, se enamoró de ella. Nos",
+    "ha puesto a todos en una situación un tanto delicada."
+  ],
+  "why": [
+    "¿Y eso?"
+  ],
+  "pirateName": [
+    "¿Quién es ese pirata?"
+  ],
+  "badLuck": [
+    "Mala suerte.  Hasta luego."
+  ],
+  "wasChuck": [
+    "No fue otro que el temido pirata LeChuck."
+  ],
+  "history": [
+    "Verás, existe una historia de lo que pasó a continuación^",
+    "Pero no me creo ni una palabra."
+  ],
+  "askEstevan": [
+    "Quizás Esteban, allí en la otra mesa pueda contártelo todo.",
+    "Se lo toma muy en serio."
+  ],
+  "serious": [
+    "MUY en serio."
+  ],
+  "purpose": [
+    "A propósito, ¿Qué te trae por Mêlée Island™?"
+  ],
+  "become": [
+    "¡Quiero ser un pirata!"
+  ],
+  "adventure": [
+    "He venido en busca de fortuna."
+  ],
+  "unsure": [
+    "Realmente, no lo sé."
+  ],
+  "none": [
+    "Y a ti qué te importa.  Adiós."
+  ],
+  "really": [
+    "Ah, ¿No me digas?"
+  ],
+  "adventureReply": [
+    "Ah, así fue, ¿No me digas?"
+  ],
+  "money": [
+    "Seguro que no fue por el buen tiempo.",
+    "Creo que necesitas unos consejos."
+  ],
+  "excuse": [
+    "Vaya, discúlpeme Sr. Secretos."
+  ],
+  "nice": [
+    "Ha sido un placer."
+  ],
+  "enjoy": [
+    "Diviértete en Mêlée Island™."
+  ],
+  "cold": [
+    "Mi grog se está poniendo soso, tendrás que disculparme."
+  ],
+  "staring": [
+    "¿Por qué me estás mirando?"
+  ],
+  "wantNow": [
+    "¿Y ahora qué quieres?"
+  ],
+  "upset": [
+    "Verás, me ha puesto nervioso el tema de LeChuck.",
+    "Si me disculpas^"
+  ],
+  "introduce": [
+    "Me gustaría presentarme... me llamo Guybrush."
+  ],
+  "whatChuck": [
+    "¿Qué fue de LeChuck y la Gobernadora?"
+  ],
+  "tellStory": [
+    "¿Me podrías contar algo sobre LeChuck?"
+  ],
+  "whoPirate": [
+    "¿Quién es el pirata que está molestando a la Gobernadora?"
+  ],
+  "unwelcome": [
+    "¿Por qué no sois bienvenidos en la casa de la Gobernadora?"
+  ],
+  "meansChuck": [
+    "¿'LeChuck' significa algo para ti?"
+  ],
+  "target": [
+    "Perdona, pero estaba buscando una diana."
+  ],
+  "drinkWhere": [
+    "¿Dónde puedo conseguir un trago?"
+  ],
+  "face": [
+    "¿Qué te ha pasado en el ojo?"
+  ],
+  "disturb": [
+    "Siento haberte molestado. Adiós."
+  ],
+  "putting": [
+    "Verás, me estaba poniendo las lentillas cuando--",
+    "¡Oye, espera un minuto!",
+    "¡Eso no es de tu incumbencia!"
+  ],
+  "bullseye": [
+    "¿Diana?",
+    "Ya no la tenemos."
+  ],
+  "accident": [
+    "Hubo un accidente escalofriante.",
+    "Beber y los dardos no son compatibles."
+  ],
+  "aDrink": [
+    "¿Un trago?",
+    "Puedes esperar a que el cocinero se fije en ti^",
+    "^pero podría tardar una eternidad."
+  ],
+  "mug": [
+    "Búscate una jarra y métete a escondidas en la cocina."
+  ],
+  "everyone": [
+    "Eso es lo que hacemos todos."
+  ],
+  "so": [
+    "¿Y qué?"
+  ],
+  "chuck": [
+    "¿LeChuck?"
+  ],
+  "becauseChuck": [
+    "¡Por culpa de LeChuck, por eso!"
+  ],
+  "chuckAgain": [
+    "¿LeChuck?"
+  ],
+  "once": [
+    "Es el tipo que fue a cenar a la casa de la Gobernadora y no quiso marcharse."
+  ],
+  "love": [
+    "No veas como se enamoró de ella, pero le dijo que se tirase a un pozo."
+  ],
+  "did": [
+    "Y lo hizo.",
+    "Y las cosas se pusieron aún peor."
+  ],
+  "afraid": [
+    "¿Por qué le tenéis tanto miedo a LeChuck?"
+  ],
+  "worse": [
+    "¿Cómo empeoraron las cosas?"
+  ],
+  "howDied": [
+    "¿Cómo murió?"
+  ],
+  "sinister": [
+    "Qué siniestro.  Bueno, ya me iba."
+  ],
+  "usedTo": [
+    "LeChuck era un pirata temible."
+  ],
+  "impress": [
+    "Intentó impresionar a la Gobernadora izando velas para buscar el secreto de Monkey Island™.",
+    "Pero una tormenta misteriosa hundió su barco, sin dejar supervivientes."
+  ],
+  "rid": [
+    "Creímos que le había llegado la hora al pirata LeChuck."
+  ],
+  "wrong": [
+    "Pero nos equivocamos."
+  ],
+  "next": [
+    "¿Y qué pasó entonces?"
+  ],
+  "secret": [
+    "¿Cuál ES el secreto de Monkey Island™?"
+  ],
+  "tale": [
+    "Vaya cuento.  Ya nos veremos."
+  ],
+  "onlyOne": [
+    "LeChuck es el único que lo sabe."
+  ],
+  "notHere": [
+    "Pero éste no es el final--"
+  ],
+  "sails": [
+    "Sigue surcando los mares entre esta isla y Monkey Island™.",
+    "Su barco fantasma es terrorífico en el mar."
+  ],
+  "stuck": [
+    "Y por eso estamos todos aquí en vez de estar al abordaje."
+  ],
+  "well": [
+    "Bien."
+  ],
+  "yes": [
+    "Sí."
+  ],
+  "yourself": [
+    "Sí, tú mismo."
+  ],
+  "hat": [
+    "Bonito sombrero."
+  ],
+  "game": [
+    "Y bien, cuéntame algo sobre LOOM."
+  ],
+  "advert": [
+    "Vaya publicidad más obvia."
+  ],
+  "goodbye": [
+    "Ha sido un placer."
+  ],
+  "latest": [
+    "¿Dices la última obra maestra de cuentos de fantasía de Brian Moriarty™ de Lucasfilm™?"
+  ],
+  "adventureGame": [
+    "Pero si es una aventura extraordinaria relacionada con magia^"
+  ],
+  "screens": [
+    "^Con alucinantes paisajes en 3D y alta resolución^",
+    "^y sofisticados efectos musicales y sonoros."
+  ],
+  "more": [
+    "Y lo que es más, la animación detallada, los efectos especiales,",
+    "elegante control tipo point 'n' click de, personajes, objetos y hechizos mágicos."
+  ],
+  "wait": [
+    "Pero espera, ¡aún hay más!"
+  ],
+  "never": [
+    "En Loom™ no tienes que teclear, mapear, o manejar el inventario.",
+    "Y, a diferencia de otras aventuras, la pueden disfrutar los principiantes.",
+    "Una revista líder dice que es 'Alucinante^compleja^y fascinante.'"
+  ],
+  "getIt": [
+    "¡Llega antes que los demás!",
+    "¡Compra Loom™ hoy mismo!"
+  ],
+  "sorryAd": [
+    "Perdona, pero me dejo llevar por algunos temas."
+  ],
+  "yesAgain": [
+    "Sí."
+  ]
+}

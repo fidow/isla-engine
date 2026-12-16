@@ -1,0 +1,84 @@
+{
+  "name": "sh-crows",
+  "width": 320,
+  "height": 144,
+  "areas": [
+    {
+      "corners": [
+        [
+          140,
+          98
+        ],
+        [
+          140,
+          98
+        ],
+        [
+          140,
+          98
+        ],
+        [
+          140,
+          98
+        ]
+      ],
+      "depth": 1,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [],
+  "objects": [
+    {
+      "id": 250,
+      "name": "cubierta",
+      "x": 0,
+      "y": 112,
+      "width": 320,
+      "height": 32,
+      "parent": 0,
+      "approach": [
+        141,
+        95
+      ],
+      "facing": 2,
+      "verbs": [
+        9,
+        90,
+        255
+      ]
+    },
+    {
+      "id": 251,
+      "name": "Bandera Pirata",
+      "x": 128,
+      "y": 8,
+      "width": 80,
+      "height": 32,
+      "parent": 0,
+      "approach": [
+        141,
+        79
+      ],
+      "facing": 3,
+      "verbs": [
+        7,
+        8,
+        9,
+        11,
+        90
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "source": "OC_0250",
+      "room": 19,
+      "via": "266"
+    }
+  ],
+  "masks": [
+    "0017-1.png"
+  ],
+  "scaling": []
+}

@@ -1,0 +1,35 @@
+{
+  "name": "recipe",
+  "width": 320,
+  "height": 200,
+  "areas": [
+    {
+      "corners": [
+        [
+          18,
+          10
+        ],
+        [
+          18,
+          10
+        ],
+        [
+          18,
+          10
+        ],
+        [
+          18,
+          10
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [],
+  "objects": [],
+  "transitions": [],
+  "masks": [],
+  "scaling": []
+}

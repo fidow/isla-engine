@@ -1,0 +1,181 @@
+{
+  "fragile": [
+    "No creo que aguante mucho."
+  ],
+  "beer": [
+    "Parece una buena jarra de cerveza."
+  ],
+  "barrel": [
+    "Creo que está lleno de esa horrible bebida de piratas."
+  ],
+  "enough": [
+    "Creo que ya tengo suficiente."
+  ],
+  "tooMuch": [
+    "No quiero TANTO."
+  ],
+  "shattered": [
+    "¡Vaya!",
+    "¡La ha pulverizado complétamente!"
+  ],
+  "full": [
+    "jarra de grog"
+  ],
+  "warning": [
+    "¡Esto esta fundiendo la jarra!"
+  ],
+  "melting": [
+    "jarra fundiéndose"
+  ],
+  "dying": [
+    "jarra casi muerta"
+  ],
+  "scrap": [
+    "chatarra"
+  ],
+  "mug": [
+    "jarra"
+  ],
+  "bothEmpty": [
+    "Ambas están vacías."
+  ],
+  "cannotPour": [
+    "No puedo obtener nada de esa jarra.",
+    "Ya no se la podría definir como una jarra."
+  ],
+  "cannotReceive": [
+    "¡No puedo meter nada en esa jarra!"
+  ],
+  "unsuitable": [
+    "¡Eso no podría con este líquido!"
+  ],
+  "ruined": [
+    "Esta jarra ya no sirve para nada."
+  ],
+  "empty": [
+    "Aquí, una jarra vacía no sirve para nada."
+  ],
+  "drink": [
+    "Mira que bien. ¡Un trago!",
+    "Tengo muchísima sed."
+  ],
+  "darn": [
+    "¡Narices!"
+  ],
+  "oops": [
+    "¡Uy!"
+  ],
+  "usedTo": [
+    "Anda.",
+    "Y pensar que yo antes bebía esa cosa^"
+  ],
+  "free": [
+    "¡Estoy libre!"
+  ],
+  "thanks": [
+    "Ah sí, gracias."
+  ],
+  "fool": [
+    "¡¡Bobo!!"
+  ],
+  "laugh": [
+    "¡¡¡JA JA JA!!!"
+  ],
+  "but": [
+    "Pero^"
+  ],
+  "deal": [
+    "¿Pero no teníamos un trato?"
+  ],
+  "return": [
+    "Estoy convencido de que volverá^",
+    "Me dió su palabra de pirata."
+  ],
+  "sarcasm": [
+    "Muy agudo, pero que muy agudo.",
+    "Salvas a la rata y dejas que me pudra aquí.",
+    "Vaya samaritano que estás hecho."
+  ],
+  "lawyer": [
+    "Creo que mi abogado tenía razón^",
+    "Tenía que haber cantado."
+  ],
+  "name": [
+    "A propósito, me llamo Otis."
+  ],
+  "offer": [
+    "Si alguna vez puedo hacer algo por ti--"
+  ],
+  "crew": [
+    "Bueno, de hecho sí que puedes^",
+    "Estoy buscando marineros valientes para mi tripulación para viajar a Monkey Island™ y rescatar a la Gobernadora."
+  ],
+  "captive": [
+    "La ha raptado el temible pirata LeChuck, y está prisionera en contra de su voluntad en su guarida secreta."
+  ],
+  "see": [
+    "Ya veo^"
+  ],
+  "well": [
+    "Pues, sí, vaya^"
+  ],
+  "pirate": [
+    "¿Has dicho LeChuck?",
+    "Pues sí, sí.  Claro que sí.  Hemos de navegar a Monkey Island™ para--"
+  ],
+  "distraction": [
+    "¿OYE?  ¡MIRA DETRAS DE TI!  ¡UN MONO CON TRES CABEZAS!"
+  ],
+  "trick": [
+    "No puedo creer que me haya engañado con eso."
+  ],
+  "clever": [
+    "Pero era un buen truco."
+  ],
+  "news": [
+    "¡Han raptado a la Gobernadora!"
+  ],
+  "enlist": [
+    "Si te libero, ¿te unirás a mi tripulación?"
+  ],
+  "yes": [
+    "¡Claro!",
+    "¡Claro que sí!",
+    "Estaré endeudado eternamente a quién me libere."
+  ],
+  "until": [
+    "Hasta entonces, aquí estoy."
+  ],
+  "what": [
+    "¿Qué?"
+  ],
+  "note": [
+    "Toma, mira esta nota."
+  ],
+  "kidnapped": [
+    "¿Han raptado a la Gobernadora?"
+  ],
+  "anger": [
+    "Eso me hierve la sangre.",
+    "Me apetece patearle el trasero a alguien."
+  ],
+  "door": [
+    "Vaya^",
+    "Me pregunto si habrá dejado la puerta abierta^"
+  ],
+  "gone": [
+    "¡La gobernadora no está!"
+  ],
+  "ghost": [
+    "¡LeChuck y su tripulación fantasma vinieron y se la llevaron!",
+    "¡Se fueron con el viento espiritual en el barco fantasma!"
+  ],
+  "kind": [
+    "Siempre fue buena conmigo^",
+    "^perdía convenientemente los informes de Sanidad^",
+    "^lógicamente, a cambio de pequeños favores."
+  ],
+  "business": [
+    "¿Qué pasará con mi negocio?\nAy, qué desafortunado soy."
+  ]
+}

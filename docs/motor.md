@@ -1,0 +1,513 @@
+# Compilar y jugar con el motor independiente
+
+## Profundidad y máscaras (0.61.0)
+
+`game/rooms/NNNN.json` enumera las máscaras de la sala en `masks`. Cada archivo de `assets/masks` es un PNG de un bit del mismo tamaño que el fondo. El compilador incorpora los planos en ese orden. En `areas`, `depth` cero dibuja al personaje delante. Los valores 1 y 2 seleccionan respectivamente el primer y el segundo plano. Los bits blancos ocultan al actor. Las coordenadas de la máscara incluyen el desplazamiento de la cámara. Si se solicita un plano superior al último disponible, el motor usa el último. Sin máscara, se dibuja todo el actor.
+
+El camarote (7), la bodega (8), la tienda (30), el astillero (59), el santuario (69) y el acantilado (70) tienen dos planos. El segundo del camarote está vacío en los datos originales. Se conserva para que un actor en profundidad 2 pueda pasar delante de lo que oculta el plano 1. La prueba `tests/debug.cpp` compara las huellas de los planos originales. Si cambias esas imágenes de forma intencionada, revisa las huellas de referencia de la prueba.
+
+Las máscaras locales de objetos se conservan aparte en `assets/object-masks`. Los nombres indican sala, objeto y número de plano. Hay 593 PNG completos y cinco JSON parciales con filas de bits. Cada signo de interrogación representa un píxel sin información. El motor aún no aplica esas máscaras locales al cambiar el estado de cada objeto.
+
+## Música en la web
+
+En la versión 0.31.0 el indicador junto al botón de música distingue reproducción, pausa, silencio, falta de dispositivo y escenas sin tema activo. Si el navegador bloquea el audio, pulsa **Activar audio** o toca el lienzo. Para comprobar la salida abre **Debug → Mêlée → Bar SCUMM**. Vuelve con F9. El menú y la pausa detienen la reproducción. El indicador refleja el sintetizador y el contexto web, no el volumen del sistema ni de la pestaña.
+
+La apertura suena hasta que se salta o termina. El mapa y el bosque tienen piezas distintas. La tienda de vudú espera a que el personaje entre. La segunda parte tiene su propia cabecera y el debate de la tripulación inicia una pieza que puede continuar en el camarote. Entrar al camarote desde debug no inicia el debate. La secuencia de la olla usa el tema de misterio y lo detiene al salir de la cocina. Las partidas no almacenan la posición de reproducción de las notas.
+
+Las partituras de **assets/music** alimentan el sintetizador. Los 70 archivos de **assets/sounds** contienen efectos AD editables. El sintetizador acepta los 70. Hay 16 conectados a acciones del juego, incluidas las rutinas compartidas de apertura y cierre de puertas. Para escuchar uno, abre **Debug → Viaje → Receta con ingredientes**, pulsa **Objetos >** una vez y usa la tinta con la olla. No hay música de fondo en ese momento. El indicador se refiere a la música. **Silenciar audio** y la tecla M en escritorio silencian también los efectos.
+
+La subcarpeta **assets/music/roland** contiene las 19 versiones alternativas RO en MIDI y JSON. El juego usa las partituras AD. El archivo MIDI representa una pasada y conserva los marcadores de sincronización. La repetición está indicada en el JSON. Comprueba los eventos con `python tests/roland.py` y las partituras AD con `python tests/partituras.py`.
+
+Cada archivo de efecto define la prioridad, el grupo, las voces, los instrumentos y sus cambios. Por ejemplo, **0021.json** corresponde a la campanilla de la tienda. Tras modificarlo recompila el juego. La síntesis es aproximada y el avance actual de las modulaciones usa el reloj nominal del controlador. Las herramientas de investigación y comparación con el original se mantienen fuera del paquete jugable.
+
+## Modo debug
+
+Abre el selector con **F8** o **Debug** en la web. El juego se detiene mientras el menú muestra la sala y las coordenadas del personaje. Haz clic o toca una pestaña y una fila. Con teclado cambia de grupo con izquierda y derecha y pulsa **1–6**. También puedes elegir con arriba y abajo y confirmar con Intro.
+
+| Tecla | Mêlée | Equipo | Viaje | Isla | Rutas | Aldea | Ídolo | Llave | Lava | Fantasmas | Capitán | Raíz | Boda | Final |
+|---|---|---|---| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Mirador | Otis en la cárcel | Camarote | Parte III | El fuerte | Mapa norte | Mapa este | Choza abierta | El segundo folleto | Cubierta con collar | Puerta izquierda | Raíz en la bodega | El muelle de Mêlée | LeChuck en el altar |
+| 2 | Muelle | Reclutar a Carla | Cocina | Llegada a la playa | Cauce del río | Entrada al poblado | La nariz sin el mono | Devolver el recoge-plátanos | Entrada sin guía | Tripulación dormida | Brújula y llave | Salida con la raíz | El muelle despejado | Las seis réplicas |
+| 3 | Bar SCUMM | Tienda de vudú | Bodega | Explorar la playa | Terraza | Cuenco de fruta | Imitación del mono | La llave y la barca | Entrada con guía | Pollos fantasma | Llave recogida | Regreso al poblado | Camino de la iglesia | Vuelo sobre Mêlée |
+| 4 | Calles del pueblo | Pedir crédito | Camarote con llave | Mapa de la jungla | Cima | Encuentro al salir | Paso abierto | Oreja gigante | Cruce de las cuevas | Con la pluma | Escotilla cerrada | Charla con el mono | El arco de la calle | La máquina de grog |
+| 5 | Mapa | Negociar con Stan | Receta con ingredientes | El mono y los plátanos | Charca con agua | Choza de invitados | Los ídolos | Boca abierta | Sexta cueva | Segundas cosquillas | Plato de las ratas | Botella de seltz | Puerta de la iglesia | Cerveza en el suelo |
+| 6 | Mansión | Embarque | Isla a la vista | La grieta y los remos | Remar desde el sur | Agujero en el suelo | Regreso con el mini-ídolo | Pasillo de las setas | El acantilado | Con la jarra | Tinaja de manteca | El barco ha partido | Interrumpir la boda | Cerveza en la mano |
+
+### Objetos de prueba
+
+Salta primero a un destino. Pulsa **I** o abre **F8 → Objetos**. Elige un número o toca una fila. Puedes añadir varios objetos seguidos. Cierra con **F8** para probarlos. La fila 1 añade 100 doblones cada vez, hasta el límite del guardado. Las demás opciones dependen de la etapa.
+
+- En Mêlée puedes añadir el mapa, el pollo de goma, el pétalo, las pastillas de menta o la pala pagada.
+- A bordo puedes conseguir el diario con su marcapágina, la pluma y la tinta, el cereal con la llave, la receta con canela o el lote de cacerola, bandera y vino. La receta también prepara el cereal, la llave y el baúl abierto.
+- En la isla puedes añadir el plátano de la playa, los otros cuatro plátanos o las dos cuerdas. En la playa pulsa **Objetos >** para pasar de una página del inventario a otra. El mapa de la jungla se muestra a pantalla completa.
+
+Los saltos usan una ruta preparada. Un salto nuevo o **R** vuelve al inventario inicial de ese destino. **F2** y **F4** guardan y recuperan una copia temporal mientras sigues en depuración. **F9** descarta la prueba y recupera la partida normal.
+
+**Isla** permite probar la parte III independientemente del viaje. Elige **1** para ver el título y escuchar la pista 106. Esc avanza a la playa y luego permite saltar por separado al mono y a Herman. Cuando estés solo, haz clic para levantarte. Con **3** puedes empezar a explorar directamente. Prueba a coger el plátano del suelo, mirar el papel del árbol, usar la barca o caminar hacia la jungla. La pista 116 suena en el mapa. Pulsa en la playa del sur para regresar.
+
+### Los cinco mapas y el fuerte
+
+En **F8 → Isla → 4** empiezas en el mapa sur. Pulsa en la esquina superior izquierda para ir al oeste. Espera a que termine el trayecto y pulsa el fuerte, al final del camino de la montaña. Elige **Coger** y pulsa la cuerda entre las piedras, abajo en el centro. Sal por el camino de la derecha y pulsa la esquina inferior derecha del mapa oeste para volver al sur. La cuerda permanece en el inventario hasta que la ates.
+
+El borde superior del mapa sur da acceso al centro. La charca está al sureste. La cuerda que cuelga en la charca seca está fuera de alcance. Con agua puedes recogerla en el suelo. Desde el centro puedes continuar a pie hacia el este. La costa norte se puede alcanzar en barca desde el este o el oeste.
+
+Al desembarcar puedes leer las notas de las playas oeste y norte, mirar la botella de la playa este y volver a leer los memos en la tercera página del inventario. Hay otra nota en la charca. El guardado ATLAS conserva el sector, el último embarcadero, la región del mono y las notas. El pueblo y la explanada siguen pendientes. El seguimiento del mono al cambiar de mapa es aproximado.
+
+### El cauce y la charca
+
+Desde **F8 → Isla → 4**, pulsa arriba en el mapa sur para ir al centro. En la mitad izquierda, pulsa el cauce del río. Puedes examinar la roca y leer la nota que hay debajo. Ambos objetos se guardan en la tercera página del inventario. Vuelve al mapa por el camino inferior, junto a los pies de Guybrush.
+
+Pulsa la charca en el sureste del mapa central. Con la charca seca prueba a coger la cuerda colgada. Puedes usar **Mirar** y **Hablar a** con el personaje de la charca.
+
+En la sesión de depuración, **I → 5 → F8** activa el estado con agua. Cambian el cauce, dos mapas, la charca, las animaciones y los caminos transitables. La opción deja la cuerda en el suelo. Elige **Coger** y pulsa sobre la cuerda junto al cuerpo. Se puede guardar con F2 y cargar con F4 en ambos estados. La secuencia original que inicia la restitución del agua está pendiente. Para volver a la charca seca reinicia el destino de depuración.
+
+### La terraza y la cima
+
+En el cauce, pulsa los peldaños de la izquierda o elige **Usar** y pulsa sobre ellos. En la terraza puedes examinar el arte primitivo y leer la nota del suelo. Los peldaños de la derecha llevan a la cima. Para volver, pulsa el camino inferior de la izquierda en la cima y después la salida inferior de la terraza.
+
+Avanza hacia la derecha de la cima hasta que la cámara se desplace. Camina hasta el extremo del saliente. La ventana que aparece forma parte de la escena. Espera al rebote y a la frase de Guybrush. Después se puede guardar. El estado PEAK mantiene cerrado el borde roto al volver y al cargar.
+
+**F8 → Rutas** permite probar las zonas nuevas por separado. Los destinos 2 a 5 incluyen la cuerda del fuerte. El destino 5 activa el agua y deja la otra cuerda en el suelo. El 6 prepara las dos cuerdas atadas, los remos instalados y la barca en el sur. La nota inicial de la terraza funciona. Quedan pendientes sus cambios posteriores, las acciones sobre la escultura y los encuentros de la cima.
+
+### La grieta y los remos
+
+Pulsa la grieta en el centro del mapa sur para llegar hasta el borde. La cuerda del fuerte ya se recoge jugando. La segunda se recoge en la charca tras activar el agua desde depuración. En una sesión de prueba pulsa **I → 4 → F8** para obtenerlas o ve directamente a **F8 → Isla → 6**. Las cuerdas y los remos tienen una página propia de inventario. Usa **Objetos >** para pasar de página.
+
+1. Elige **Usar**, pulsa una cuerda y después la rama gruesa del borde izquierdo de la grieta.
+2. Elige **Usar** otra vez, pulsa la otra cuerda y después la raíz robusta del nivel intermedio. El personaje bajará por la primera cuerda.
+3. Pulsa **Coger** y elige los remos del fondo. Para subir pulsa la salida **jungla** de la esquina inferior izquierda.
+4. Camina hasta la playa del sur del mapa y usa la barca. Los remos quedan en ella. Para ir al oeste pulsa el borde izquierdo a media altura. Para ir al este pulsa la esquina superior derecha. Pulsa una playa para desembarcar. Si vuelves andando, la barca se queda en la última playa donde atracaste.
+
+Puedes guardar en cada nivel al terminar el movimiento. La extensión GAP conserva las dos cuerdas, los remos, la navegación y el punto de regreso. Al cargar, el nivel se deduce de la posición. Se admiten las partidas anteriores sin esa extensión.
+
+### El poblado y la choza
+
+Desde **F8 → Aldea → 2**, pulsa con el botón derecho sobre las chozas del fondo o usa **Mirar**. Prueba la choza elevada antes y después de visitar una de las cinco bajas. Para las que ya conoces, **Ir a** produce una respuesta distinta de **Mirar**. La memoria se conserva al guardar. Puedes cambiar las zonas en [Salas](http://127.0.0.1:8139/salas) y los textos en el guion de la isla, buscando `hutEmpty`, `hutAgain`, `hutKnown`, `hutDistant` y `hutProbably`.
+
+Pulsa **F8 → Aldea → 3** para empezar junto al cuenco. El salto prepara la barca con remos en la playa norte y el plátano de la playa en el inventario.
+
+1. Elige **Coger** y pulsa sobre los dos plátanos. Camina hacia la derecha.
+2. Espera al final de la presentación o pulsa **Esc**. Elige la tercera respuesta para ir directamente a la choza. Las otras opciones permiten ofrecer un objeto o esperar a la captura.
+3. En la choza, coge la calavera del suelo. Elige **Abrir** y pulsa en la tabla que queda a la vista. Puedes guardar aquí y cargar para comprobar que sigue abierta.
+4. Pulsa en el agujero y espera a que termine la fuga. Si llevas el utensilio largo, Guybrush lo dejará allí. Al volver al mapa norte conservas los plátanos.
+
+Usa el destino 4 para repetir el encuentro, el 5 para explorar la choza y el 6 para probar la salida. **F9** vuelve a la partida anterior al salto.
+
+### La explanada
+
+Con **F8 → Ídolo → 1** empiezas en el mapa este. El mono ya ha comido cinco plátanos, la barca espera en la playa este y la fruta del poblado ya está recogida. Todavía faltan las dos últimas piezas de fruta en la ruta normal.
+
+1. Pulsa en la explanada, en la parte derecha del mapa. Avanza hacia la derecha hasta los tótems. El destino 3 te deja directamente junto a ellos.
+2. Elige **Tirar** y pulsa la nariz que sobresale del tótem izquierdo. Cuando se abra el paso, camina unos pasos a la derecha. Si vienes con el mono, espera a que imite la maniobra. Con el destino 2 puedes comprobar qué ocurre sin él.
+3. Pulsa en la cabeza gigante. Entre los ídolos, busca el pequeño justo a la derecha del protagonista. Usa **Coger**. El mini-ídolo aparece en la misma página de inventario que la calavera.
+4. Camina hacia la izquierda hasta el borde y sal. Sigue hacia la izquierda por la explanada hasta la jungla. En la playa este usa la barca y rema hacia el norte. Desembarca en la playa norte y ve al poblado.
+5. Camina hacia el cuenco y vuelve hacia la salida. Elige la primera respuesta. Cuando te pidan una ofrenda, pulsa el mini-ídolo. Si has cambiado de página, búscalo con **Objetos >**. El destino 6 prepara este último encuentro directamente.
+
+### La ofrenda
+
+Desde **F8 → Aldea → 4**, pulsa **I → 6 → F8** para añadir el mini-ídolo. Para recogerlo jugando, sigue la ruta de [la explanada](#la-explanada). Espera al encuentro o pulsa Esc una vez cuando hablen. Elige la primera respuesta. Tras escuchar la petición, pulsa **mini-ídolo** en el inventario. Si tienes otra página abierta, usa **Objetos >** hasta verlo. También puedes probar otros objetos. Si los rechazan, los conservas. Tendrás unos veinte segundos desde la petición antes de que te lleven a la choza.
+
+Tras el agradecimiento, camina hacia la izquierda y entra por la puerta abierta. Usa **Coger** con el recogeplátanos y sal por esa misma puerta. El utensilio cabe por la puerta, pero no por el agujero. Al volver al poblado, la ofrenda sigue entregada.
+
+### La llave de Herman
+
+**F8 → Llave → 1** empieza en la choza después de la ofrenda. Coge el recogeplátanos de la pared. Sal por la puerta, camina hacia la derecha y habla con Herman. Elige «Tengo tu recoge-plátanos». También puedes elegir **Dar**, pulsar el recogeplátanos del inventario y después a Herman. A cambio recibes la llave de la Cabeza de Mono.
+
+Desde el poblado, ve a la playa norte. Usa la barca y rema hacia el sureste hasta el mapa este. Desembarca y ve a la explanada. Si el mono ya sujeta la nariz, pulsa en la cabeza gigante para acercarte. Si la puerta está cerrada, primero resuelve [el puzle del tótem](#la-explanada).
+
+**F8 → Llave → 4** empieza en la vista de los ídolos con la llave. Elige **Usar**, pulsa la llave y después la oreja gigante de la derecha. Si la llave no está a la vista, cambia de página con **Objetos >**. Tras la animación, pulsa la cabeza abierta. Guybrush baja al pasillo. Camina hacia la derecha para ver las setas. Para volver, pulsa la abertura superior de la izquierda, sobre la escalera. La cueva del extremo derecho lleva al laberinto.
+
+### El laberinto de lava
+
+### El favor del poblado (0.52.0)
+
+Tras entregar el mini-ídolo, vuelve al poblado desde el mapa norte. Si te despides antes de pedir ayuda, puedes volver a entrar. Puedes preguntar por el dinero y el barco una vez. Busca a alguien y pregunta por la pócima y las cuevas, en cualquier orden. Entonces podrás ofrecerte a recuperar la raíz. El grupo te explicará para qué sirve la cabeza de navegante. Aún tienes que darles el folleto.
+
+Para repetir la conversación desde **F8 → Lava → 1**, pulsa **I → 6 → F8**. Usa las cifras o pulsa una frase. Esc adelanta las respuestas hasta el menú siguiente. F9 restaura tu partida anterior. El salto sin repetir el favor deja el intercambio disponible directamente.
+
+Desde 0.54.0 abre [Ramas](http://127.0.0.1:8139/ramas) para cambiar las opciones y probar los resultados antes de compilar. Elige un menú a la izquierda y edita una respuesta. En **Condiciones y memoria**, selecciona cuándo se ofrece y qué hechos se recordarán. La columna de prueba conserva su propio recorrido. **Reiniciar** borra la memoria de prueba. **Volver a hablar** conserva los temas agotados al despedirte. Cambiar **Barco perdido** reinicia la simulación.
+
+El motor aplica las decisiones en `game/cinematics/favor.hpp`. Las ramas están en `game/dialogues/favor.json` y se validan en `tools/ramas.py` antes de generar la tabla en C++. Consulta la [guía del editor](../editor/README.md) para añadir un menú. En `game/dialogues/playa.json` puedes editar la apertura en `villageFavor`, las preguntas y respuestas en `favor…` y la entrega en `villageGuide`. Las pruebas son `tests/debug.cpp` y `tests/favor.py`.
+
+**F8 → Lava → 1** empieza en el poblado con el folleto de Stan II a la vista. Tras conseguir la llave de Herman, pulsa **Dar**, selecciona el segundo folleto y pulsa sobre los caníbales. Recibirás la cabeza de navegante. Vuelve al pasillo por la boca abierta y camina hasta la cueva del extremo derecho. Usa **Objetos >** para encontrar la cabeza junto a la llave. En el pasillo, pulsa sobre ella para llevarla en la mano. Con **Usar** puedes guardarla y volver a sacarla.
+
+Con la cabeza guardada, **Mirar** fuera del laberinto abre un primer plano. Pulsa en la imagen o usa Esc para volver a la sala. **Hablar** mantiene su propia conversación. En el poblado, **Usar** hace una búsqueda sin resultado. Las frases de la primera búsqueda se editan en `navigatorSearch` y la conclusión en `navigatorNothing` dentro de `game/dialogues/playa.json`.
+
+**F8 → Lava → 3** empieza en el extremo del pasillo con el navegante equipado. Entra por la derecha. Sigue la dirección de la cabeza. La primera indicación aparece automáticamente una vez. Para volver a leerla pulsa en el nombre del navegante mientras lo llevas en la mano. En depuración hay una marca amarilla sobre la cueva o el paso recomendado. Pulsa cerca del borde central del laberinto, arriba o abajo según la indicación, para cruzar de una mitad a otra. Al cambiar de lado se recompone el lado que queda fuera de vista.
+
+Cada cueva acertada suma un paso. Un fallo resta uno y volver por la entrada permite regresar al pasillo. El sexto acierto conduce al acantilado. Allí se ve el barco fantasma y puedes regresar por la cueva izquierda. Pulsa sobre el barco para embarcar.
+
+Al completar las seis salidas, Guybrush espera un segundo y guarda la cabeza. Si vuelves al pasillo con ella en la mano, se guarda cuando te alejas de la cueva y terminas de caminar. El bloque opcional `NAVIGATOR` conserva la primera indicación, la espera pendiente, la vigilancia del pasillo y la primera búsqueda. Las partidas anteriores no conservan esos cuatro datos.
+
+El destino 2 permite probar la entrada sin el navegante. El 4 empieza junto al cruce superior, el 5 tiene cinco aciertos y el 6 muestra el acantilado. Puedes guardar antes o después del desplazamiento de la cámara.
+
+## El collar del navegante
+
+Con **F8 → Lava → 6** empiezas en el acantilado. Pulsa **T** y selecciona la cabeza de navegante en el inventario. Elige la segunda frase para pedirle el collar. Puedes pulsar las teclas 1 a 4 o tocar las respuestas. Esc abrevia la intervención en curso.
+
+Para obtener permiso, completa cuatro súplicas o cuatro amenazas. Las dos series se cuentan por separado. Puedes despedirte con la cuarta respuesta, guardar y retomar el diálogo más tarde. Las partidas anteriores empiezan sin respuestas registradas.
+
+Usa **U** sobre la cabeza para guardarla si la llevas en las manos. Pulsa **Objetos >** para pasar a la página del collar. Usa **U** sobre el collar y comprueba que cambia a «collar en Guybrush». Puedes quitártelo antes de embarcar.
+
+## La cubierta del barco fantasma
+
+Para probar la llegada sin collar pulsa **F8 → Lava → 6** y haz clic en el barco. Guybrush se acerca a los fantasmas. Escoge una de las cuatro excusas con el ratón, el dedo o el teclado. Todas conducen de vuelta al acantilado. En la siguiente visita sin collar la huida es automática.
+
+Si llevas puesto el collar, Guybrush se vuelve invisible en cubierta. Puedes caminar, mirar al perro y al fantasma borracho, abrir y cerrar la puerta izquierda, guardar y cargar. Para volver pulsa en la cueva sobre la barandilla central. La música se interrumpe cuando te descubre la tripulación.
+
+La animación de la llegada, la mirada de los personajes y los tiempos son aproximados.
+
+## La pluma y la jarra
+
+En **F8** pulsa **Fantasmas** abajo a la derecha. También puedes pasar de Lava a Fantasmas con la flecha derecha. El destino 1 empieza en cubierta con el collar puesto. Pulsa en la escotilla del suelo a la derecha de la tripulación y cruza el pasadizo de la derecha para llegar a la bodega.
+
+En el destino 3 puedes **Coger** un pollo o recoger directamente la pluma. Vuelve por la puerta izquierda. Pulsa **Usar**, selecciona la pluma junto al collar y haz clic en los pies del fantasma, justo a la derecha del poste de su litera. Repite la acción. El destino 5 empieza después de las primeras cosquillas. Usa **Coger** en la jarra que cae al suelo. La escalera izquierda regresa a cubierta.
+
+Se puede guardar y cargar entre las dos cosquillas. 
+
+## La botella de seltz
+
+1. Abre **F8 → Raíz → 2**. Guybrush ya tiene la raíz. Haz clic en la cueva del extremo izquierdo del acantilado. El rótulo da paso al poblado.
+2. Espera a que aparezca el mono y elige una de las cuatro frases. Los habitantes regresan con la botella. **Esc** permite saltar el rótulo y, por separado, la entrega. La botella ocupa el lugar de la raíz en la última página del inventario y se conserva al guardar.
+3. En el poblado, pulsa en el camino bajo el arco, a la derecha de Guybrush. La salida se llama «jungla». El barco ya se ha marchado.
+4. En la primera conversación, elige **3 → 1 → 1 → 1** para preguntar por el barco, averiguar dónde se celebra la boda y despedirte. Puedes repetir el diálogo desde **F8 → Raíz → 6**. La tripulación llega al acantilado.
+
+## El desenlace
+
+1. **F8 → Final → 1** reanuda la conversación después de la marcha de Elaine. La primera respuesta abre seis réplicas que desaparecen a medida que se eligen. Se pueden usar las teclas **1** a **6** o tocar una frase. La cuarta respuesta del menú inicial permite ver la escena de la botella atascada.
+2. Espera al vuelo sobre Mêlée y a la llegada de Stan al astillero. Puedes saltar tramos de estas escenas con **Esc**. La botella de seltz ya no está en el inventario.
+3. Cuando Guybrush se quede atrapado en la máquina, pulsa sobre la escena para levantarte. Tienes unos nueve segundos. Elige **Coger** y pulsa sobre la botella del suelo, delante de la máquina roja. Elige **Usar**, pulsa sobre la cerveza en el inventario y luego sobre LeChuck. Si se agota el tiempo se repite el intento en el astillero. Si ya tenías la cerveza, la conservas.
+4. **F8 → Final → 6** empieza con la cerveza recogida. Tras la repetición y los fuegos artificiales aparecen Elaine y las dos últimas preguntas. Los créditos avanzan automáticamente. Pulsa sobre la imagen o usa **Esc** para adelantar una tarjeta.
+5. Con **F9** puedes salir de la partida de prueba. Las partidas de la versión 0.46 guardadas tras la marcha de Elaine se reanudan con la primera pregunta de LeChuck.
+
+La secuencia usa la ruta de regreso con la tripulación. Los otros destinos tras agotar el tiempo, el epílogo alternativo y los cambios de paleta están pendientes.
+
+## La boda
+
+1. **F8 → Boda → 1** empieza en el muelle de la parte cuatro con la botella. Camina al extremo derecho. Elige una de las cuatro frases y, cuando el fantasma se marche, vuelve a pulsar en el borde derecho.
+2. En la calle baja acércate al espectro. Puedes responder **3** para pasar directamente o probar **1 → 1 → 2 → 1 → 2 → 1** para oír el interrogatorio. Tras el encuentro, pulsa en el arco bajo el reloj. Espera al cambio de calle antes de seguir.
+3. En la calle alta, abre la puerta de la iglesia entre las dos vidrieras de colores y entra. **F8 → Boda → 5** permite empezar aquí.
+4. Escucha la ceremonia o pulsa **Esc**. Después tienes unos diez segundos para elegir una de cuatro frases. Si dejas pasar el tiempo, la escena sigue igualmente. **F8 → Boda → 6** abre directamente la ceremonia.
+5. Responde a LeChuck. Cuando aparezca Elaine, puedes preguntar por su fuga y por el vestido. Cuando Elaine se marche vuelve a hablar con LeChuck. Puedes guardar mientras eliges tu respuesta.
+
+Los encuentros guardan su estado en la misma partida. En el modo de prueba la ranura es temporal y **F9** restaura la partida normal.
+
+## Regreso a Mêlée
+
+En **F8 → Raíz → 6**, avanza el saludo y elige **3 → 1 → 1 → 1**. Espera a que lleguen los tres tripulantes. Si Bob sigue allí, puedes escuchar su conversación o interrumpirla al elegir una respuesta. Preguntar por Bob antes de hablar de la cabeza cambia la reacción de la tripulación.
+
+Elige **1** para viajar. Durante la salida, **Esc** salta al rótulo de la parte cuatro. El tema 107 dura unos 10,6 segundos. Otra pulsación salta el rótulo. Cuando termine la narración podrás recorrer el muelle y guardar o cargar allí. La botella y los doblones que conserves aparecen en el inventario. La salida de la derecha lleva al pueblo.
+
+Las partidas de 0.44 guardadas en el acantilado después de la despedida se reanudan con la entrada de la tripulación. El viaje con Herman se puede probar con el estado de pérdida del barco desde depuración. Falta activar esa pérdida durante la aventura.
+
+## La llave y la raíz vudú
+
+**F8 → Capitán** abre seis puntos con los objetos necesarios, incluida la jarra. En una partida normal puedes hacer primero el puzle de la pluma o visitar al capitán antes de bajar por la escotilla.
+
+1. Abre la puerta izquierda de cubierta y entra. Si intentas coger la llave, el capitán oye el ruido. Usa la brújula magnética de Stan con la llave de la pared. También puedes pulsar **Usar**, la llave y luego la brújula.
+2. Vuelve a cubierta, baja por la escotilla y cruza el dormitorio. Usa la llave fantasma con la escotilla del suelo en la bodega. Pulsa en la abertura.
+3. Usa la jarra de grog con el plato. Cuando la rata deje libre el paso, coge manteca de la tinaja derecha. Vuelve a cubierta por las escaleras.
+4. Usa la manteca con la puerta derecha. Ábrela, entra y coge las herramientas de la pared junto al guardia dormido.
+5. Regresa a la bodega de los pollos. Usa las herramientas en el cajón reluciente. Cuando termine la animación pulsa **Mirar** en el cajón abierto para recoger la raíz vudú.
+
+Puedes guardar entre acciones. El efecto de sonido del cajón, los ronquidos y algunos tiempos y gestos siguen pendientes de ajuste. Falta continuar la historia al salir con la raíz.
+
+### El mono de la jungla
+
+En la playa coge el plátano que hay junto a la palmera. Camina hacia la jungla y pulsa en el mono que se mueve cerca de la costa sur. Si usas ratón, aparece su nombre al pasar por encima. Para entrar directamente al claro con un plátano pulsa **F8 → Isla → 5**.
+
+Usa **Mirar** sobre el mono. Para alimentarlo elige **Dar**, pulsa el plátano en el inventario y luego al mono. Cuando está trepando hay que esperar a que vuelva al suelo. Si le ofreces la brújula, por ejemplo, Guybrush la conserva. Puedes salir por cualquiera de los lados del claro.
+
+En la versión 0.53.0 puedes probar el seguimiento con **F8 → Isla → 5**. Dale el plátano, sal a la derecha y camina un poco hacia el oeste. El mono te acompañará. Si sigues alejándote del claro sin completar las cinco entregas, regresará a su zona habitual. Puedes guardar y cargar durante el trayecto. Para probar el seguimiento completo en esa misma partida de depuración, usa **I → 3 → F8** después de entregar el primer plátano. Dale los cuatro restantes. Al salir, dirígete al norte y luego al este hasta la explanada. Allí el mono aparece unos instantes después de Guybrush.
+
+La prueba nativa de este recorrido prepara el evento de caída de fruta en la playa. La recogida, el viaje al poblado, la fuga, la vuelta en barca, las cinco entregas y la llegada a la explanada pasan por los controles del juego. En Chromium se puede repetir la prueba de seguimiento breve con `python tests/seguimiento.py`.
+
+En el poblado hay dos plátanos además del de la playa. Para probar el encuentro completo, los cuatro adicionales se pueden añadir para pruebas con **I → 3 → F8** después de saltar. Solo se pueden añadir una vez por sesión de prueba en ese destino. El mono cambia de respuesta después del segundo y el quinto plátano. Tras comer cinco, sigue al personaje en el mapa sur.
+
+El guardado ISLA 23 en las salas 20, 2 y 21 incluye el plátano recogido y un bloque MONO con las entregas, la fruta adicional, el punto de regreso, el aspecto del claro y las posiciones del mono. Los guardados anteriores de playa y mapa se aceptan sin este bloque. Se reinicia el ciclo de animación al cargar. No se puede guardar durante la visita, un diálogo o una acción pendiente. Los demás registros conservan el formato previo. La transición normal desde el barco, los demás usos de los objetos de la isla, la obtención normal de los demás plátanos, los otros destinos y el seguimiento entre mapas siguen pendientes.
+
+Desde el menú inicial pulsa **→ → 5** para probar la receta. Los saltos crean partidas de prueba con inventario y progreso preparados. El indicador **DBG F8** abre el selector al tocarlo. F8 o Esc cierran el menú sin cambiar de escena. **R** repite el último destino elegido. **F9** o **Volver a mi partida** recuperan la sesión anterior al primer salto, incluso durante una conversación.
+
+En debug, Guardar y Cargar (F2 y F4) usan una ranura temporal en memoria que se borra al volver o cerrar el juego. Guarda la partida normal antes de recargar la página o cerrar la ventana si quieres conservarla. Los destinos están definidos en [game/debug.hpp](../game/debug.hpp) y el menú en [game/debug_menu.hpp](../game/debug_menu.hpp). Para verificar la web con el servidor en el puerto 8138, ejecuta `python tests/debug.py` con Playwright y Chromium.
+
+## Inicio
+
+## Controles
+
+Espera al final de la presentación para bajar al muelle, o pulsa Esc durante la entrada para explorar el mirador. Selecciona «Hablar a» y pulsa sobre el vigía, o usa el clic derecho. En el menú de conversación elige una frase con el ratón o con su número. Clic e Intro avanzan el diálogo. En el muelle, pulsa cerca de los márgenes para caminar y desplazar la cámara. «Mirar» sobre el cartel permite leerlo. Puedes abrir y cerrar la puerta del bar. Pulsa sobre el barranco de la izquierda para regresar. Con la puerta abierta, pulsa de nuevo con «Ir a». En el bar, pulsa en la cortina para pasar de una mitad a la otra. Al salir por primera vez se muestra la historia del barco. Intro avanza los textos y Esc salta la secuencia. Para entrar en la calle, camina hasta el extremo derecho del muelle y pulsa sobre el arco.
+
+En la primera mitad del bar usa clic derecho o «Hablar a» sobre Mancomb, Esteban, el vendedor y el perro. En la otra mitad, habla con los tres piratas de la mesa y elige «Quiero ser un pirata». Pulsa un número o haz clic en la frase. Intro o clic avanza una página. Esc salta las páginas restantes de la respuesta en curso. Si ya hay opciones en pantalla, Esc cierra la conversación. Para guardar, termina de hablar y espera a que el personaje se detenga.
+
+En la calle usa «Abrir» en las puertas pequeñas para atravesar los pasadizos. Prueba «Mirar» sobre el reloj antes y después de volver por el arco del muelle. El arco bajo el reloj lleva a la calle alta. La tienda vudú se abre desde la puerta que hay a la derecha del reloj. El indicador «Diálogo pendiente» señala conversaciones aún sin portar.
+
+En la mitad derecha del bar, espera a que el cocinero salga y cruce la cortina. Mientras está en el otro lado, camina hacia la puerta abierta de la cocina. Con «Coger» (P) puedes recoger la carne y la cacerola. Para cocinar, pulsa en la carne del inventario y luego sobre el estofado. Vuelve a usar «Coger» sobre la olla. Abre la puerta trasera y camina sobre el extremo del tablón. Cada salto de la gaviota deja tiempo para intentar coger el pescado. Los tiempos y trayectorias son aproximados.
+
+En el mirador, pulsa sobre el camino que atraviesa el arco de piedra de la derecha. El mapa muestra el nombre de cada destino al pasar el ratón. El pueblo conduce al muelle. El puesto de vigía lleva al mirador. Elige la explanada para llegar al circo y camina hacia la izquierda para descubrir la carpa. Elige la costa o la isla pequeña para ver el poste y el cable. Pulsa sobre el poste para subir y otra vez para bajar. Las salidas sin implementar muestran un número de sala pendiente. El cruce conduce a la primera bifurcación del bosque.
+
+### Cómo conseguir y leer el mapa del tesoro
+
+1. Coge la cacerola en la cocina. Regresa por el muelle hasta el mirador y elige la explanada en el mapa de la isla. Entra por la abertura de la carpa.
+2. Interrumpe a los hermanos. Puedes pedir el precio con 2 y aceptar con 1. Cuando pregunten por el casco, responde con 2. Usa la cacerola con U o dásela a uno de ellos con G. Al terminar el número, responde a la pregunta. La cacerola desaparece y recibes 478 doblones una sola vez.
+3. Sal por la derecha de la explanada, vuelve al pueblo y cruza el arco del muelle. Habla con el ciudadano. La primera vez elige 4 y luego 2 para pagar 100. Pulsa sobre el mapa del inventario y avanza el comentario inicial. Cierra el pergamino con un clic o Esc.
+4. Edita el espectáculo en `game/rooms/circo.hpp` y la venta en `game/dialogues/vendedor.hpp`. Los textos correspondientes se encuentran en `game/dialogues/circo.json` y `game/dialogues/vendedor.json`. Conserva la variable `{pago}` para mostrar el importe.
+
+### Comprar la pala
+
+Tras comprar el mapa, vuelve a la izquierda por la calle y entra por el arco que hay bajo el reloj. En la calle alta abre la puerta de la tienda, a la izquierda del arco por el que acabas de llegar. Pulsa de nuevo para entrar. En el interior se ve una escalera que sube al altillo.
+
+Pulsa P y selecciona la pala apoyada a la izquierda de la caja fuerte. El tendero te detendrá si intentas salir sin pagar. Habla con él con clic derecho. Pregunta por la pala, elige «¿Cuánto cuesta?» y luego «Me la llevo». La pala cuesta 75 y quedan 303 doblones si has cobrado el circo y comprado el mapa. También puedes devolverla o comprar la espada por 100. Para volver, atraviesa la puerta de la izquierda y el arco del extremo derecho de la calle alta.
+
+### La caja fuerte
+
+Tras comprar la espada, pregunta al tendero con quién puedes practicar o por la Sword Master. Cuando salga podrás usar la manija de la caja del piso superior. Pulsa **Y** para tirar o **S** para empujar y haz clic en la manija una vez por giro. El clic derecho repite la última dirección. La combinación tiene cuatro tramos de uno a cuatro giros, empezando por tirar y alternando la dirección. Cinco giros seguidos en la misma dirección reinician el mecanismo al superar el cuarto. Si aciertas, abre **Objetos >** y pulsa **nota** en la esquina inferior izquierda para leer la carta. La campanilla del mostrador permite llamar al tendero.
+
+La primera apertura entrega una sola nota. La prueba de navegador `python tests/credito.py` comienza con el tendero ausente y una combinación conocida. La prueba del astillero recorre también la petición de financiación.
+
+### Zarpar y leer el diario
+
+Tras comprar el barco y reclutar a Carla, Otis y Meathook, baja por las escaleras del mirador o elige el pueblo en el mapa. En el muelle, pulsa sobre una respuesta o usa las teclas 1 a 4. Esc permite acortar la escena y mantiene las decisiones. La travesía termina con la discusión en cubierta y la llegada al camarote.
+
+1. Abre el cajón bajo el escritorio. Elige **Mirar** y pulsa en el cajón abierto. El libro aparece debajo de los folletos.
+2. Pulsa en el libro para leer el diario y obtener el marcapágina. Avanza con clics o termina con Esc.
+3. Usa **Coger** en la pluma y luego en el tintero. **Objetos >** cambia de página.
+4. Sal por la izquierda para volver a cubierta. Para regresar, pulsa en la puerta abierta a la izquierda de la tripulación.
+
+## Encontrar la receta
+
+1. Desde cubierta, pulsa la escotilla situada a la derecha de la puerta del camarote. En el entrepuente, la puerta de la izquierda de la escalera lleva a la cocina. La escotilla del suelo baja a la bodega.
+2. En la cocina, abre el armario de la izquierda. Usa **Coger** sobre los cereales y luego **Abrir** sobre la caja del inventario. También se puede abrir directamente en el estante. Guybrush encuentra un premio. **Mirar** revela la pequeña llave.
+3. Vuelve por las dos escaleras al camarote. Selecciona **Usar**, pulsa el premio o la llave y después el armario de la derecha. Si has cargado una partida, pulsa **Objetos >** tres veces para ver el premio.
+4. Usa **Coger** sobre el baúl que hay dentro del armario. Guybrush lo deja en el centro de la sala. Ábrelo y usa **Mirar**. En el inventario aparecen el papel y la canela. Pulsa el papel para leer la receta y haz clic para cerrarla.
+5. Puedes recoger la bandera subiendo por la escala de cuerda desde cubierta. En la bodega abre y examina el baúl del extremo derecho para obtener vino. La cacerola pequeña está en la cocina, debajo del armario. Estos tres objetos aparecen en la quinta página.
+
+En la cocina del barco, elige **Usar**, selecciona un ingrediente del inventario y pulsa sobre la olla. La receta contabiliza ocho grupos en cualquier orden. Puedes guardar entre aportaciones mientras el personaje esté quieto. Tras la secuencia pulsa para despertar y vuelve a cubierta para avistar la isla.
+
+Todavía faltan el desembarco, la conversación libre con la tripulación y otras interacciones del barco. Para probar el inicio de la segunda parte con un estado preparado, ejecuta `python tests/viaje.py` con el servidor web en 8138 y Playwright con Chromium instalado.
+
+## Comprar el Mono del Mar
+
+1. Completa las tres pruebas y elige las **luces** al sureste del mapa. Antes de las pruebas hay un cartel en lugar de Stan. Si necesitas salir, pulsa el camino del extremo izquierdo.
+2. Dile que no dispones de mucho dinero. Cuando enseñe el Mono del Mar, pregunta si puedes comprarlo a crédito. Reconsidera la compra y dile que quieres pensarlo. Recibes su tarjeta y una brújula.
+3. En la tienda de la calle alta pide una carta de crédito y afirma que tienes empleo. Observa los giros de la manija. El tendero repite la combinación después de que contestes a la pregunta sobre el oficio. Pídele que vaya a ver a la Sword Master y abre la caja como se indica arriba.
+4. Regresa a las luces. Pide volver a ver el barco barato y ofrece la carta del tendero. Puedes preguntar el precio, quitar extras, hacer ofertas o amagar con marcharte.
+5. Una solución comprobada consiste en rechazar los cinco primeros extras y terminar la lista. Ofrece 4.000 doblones, intenta marcharte y acepta seguir hablando. Ofrece 5.000 y repite esa oferta. Stan entrega el barco y consume la carta de crédito. El dinero en efectivo no cambia.
+6. Para leer la tarjeta y la brújula, pulsa **Objetos >**, **Jarras >** y **Stan >**. Puedes guardar al terminar la venta o al volver al mapa. La partida conserva los extras, la oferta anterior y las rebajas si sales sin comprar. La salida con la tripulación aún está pendiente.
+
+La prueba `python tests/astillero.py` utiliza un perfil temporal con las tres pruebas completadas. Fija las cuatro cantidades para poder reproducir los clics y comprueba la visibilidad de la manija en ambas direcciones. El recorrido de `tests/pueblo.cpp` lee los cambios de orientación durante la demostración y los reproduce.
+
+### Recorrer el bosque
+
+En el mapa de la isla, pulsa en el cruce al norte del pueblo. Para ir al fondo, pulsa en el hueco entre árboles en la parte superior de la escena. Para ir a izquierda o derecha, pulsa en el borde correspondiente. Entra por el fondo y usa «Coger» sobre las flores amarillas si quieres guardar un pétalo. Sin un mapa o guía el protagonista se niega a continuar desde este punto. El guía aún no está implementado.
+
+El mapa del inventario se puede consultar sin salir del bosque. La ruta completa es fondo, izquierda, derecha, izquierda, derecha, fondo, derecha, izquierda y fondo. En el claro, camina a la derecha y usa clic derecho para examinar el cartel, la placa y la X. Vuelve por el camino del fondo a la izquierda para regresar al mapa de la isla. Para cavar pulsa en la pala del inventario y luego sobre la X. La cámara se aparta mientras pasan las horas. Esc permite saltar la secuencia y recibir la camiseta. Puedes leerla desde el inventario. Vuelve al bar, cruza la cortina y habla con los tres piratas de la mesa. Elige la opción de mostrarles la recompensa para que reconozcan la prueba del tesoro.
+
+Edita la tienda en `game/rooms/tienda.hpp`, la excavación en `game/cinematics/tesoro.hpp` y los textos en `game/dialogues/tienda.json` y `game/dialogues/tesoro.json`. La prueba del tesoro pasa de conseguida a aceptada en `game/dialogues/taberna.hpp`.
+
+Para encontrar el barranco desde el cruce, sigue fondo, fondo, derecha, derecha, izquierda y fondo. Empuja el cartel con S y pulsa en el borde derecho para cruzar. Camina hacia la derecha hasta ver a Carla junto a la puerta.
+
+Los datos de las veinte variantes están en `game/rooms/bosque.json`. Cada una define las capas con posiciones en píxeles, los índices de las zonas transitables y las conexiones con sus puntos de entrada. Las imágenes están en `assets/objects/0058-*.png`. El compilador de recursos genera las rutas locales a partir de las zonas activas. La lógica de las interacciones está en `game/rooms/costa.hpp` y los textos en `game/dialogues/bosque.json`.
+
+### Peaje y escuela de esgrima
+
+1. Coge el pescado en la cocina y compra la espada en la tienda por 100 doblones. Reserva al menos 31 para que aparezca la opción de pago de la clase. El guion recuperado exige más de 30, aunque solo descuenta 30.
+2. En el mapa, elige la casa del este. En el puente pulsa G, selecciona el pescado en el inventario y pulsa sobre el duende. Una vez cruzado el puente vuelve a elegir la casa.
+3. Pulsa O y selecciona la puerta. Pide entrenar, insiste en que tienes agallas, paga y muestra la espada. Con una partida nueva puedes seguir la primera opción en cada una de las seis decisiones.
+4. Contesta las dos preguntas de la clase. Al regresar al exterior puedes guardar. El juego conserva el pago y los dos pares aprendidos. En el mapa aparecen tres viajeros cuando ya has entrenado.
+
+### Duelos en el camino
+
+Pulsa sobre un viajero para que te espere o permanece quieto en un cruce hasta que pase cerca. Elige «Me llamo Guybrush Threepwood» para desafiarlo. Con las teclas 1 a 6 o un clic puedes seleccionar una frase. Usa 7 y 8 o los rótulos inferiores para desplazar la lista. Intro avanza una página y Esc salta la intervención. El marcador muestra tus puntos a la izquierda.
+
+Gana quien consiga tres puntos. Escucha insultos nuevos y úsalos en encuentros posteriores para aprender las respuestas de otros piratas. Puedes pedir que repitan o rendirte. Al regresar al mapa se permite volver a guardar. La maestra exige tres victorias.
+
+### La prueba de Carla
+
+Lleva la espada, termina la clase y gana al menos tres duelos. Ve a la casa cruzando el barranco y pulsa sobre Carla. Si rechaza el desafío, su respuesta indica qué falta. Si se retira, sal por el camino de la izquierda y vuelve a entrar desde el bosque.
+
+Carla plantea insultos distintos. Busca entre las respuestas aprendidas la que encaje con cada frase. Ella inicia todos los intercambios, incluso después de un acierto. Gana quien llegue antes a cinco puntos. Si te faltan réplicas, sigue practicando con los viajeros. Tras vencer, termina la conversación y lee «camiseta Carla» en el inventario. En la otra columna puedes conservar a la vez la camiseta del tesoro. Habla con los tres piratas de la mesa de la taberna y elige la opción de presentar la prueba de esgrima.
+
+### Jardín y vestíbulo de la mansión
+
+Desde la calle alta pulsa en el camino de arriba a la izquierda. Los caniches cortan el paso a la puerta. Coge carne en la cocina y el pétalo amarillo en la sala 215 del bosque. Pulsa en uno y después en el otro en el inventario. Puedes hacerlo en ambos órdenes. Selecciona la carne condimentada y pulsa sobre los perros. Si les das carne sin condimentar tendrás que volver a la cocina por otra ración.
+
+Cierra el aviso con Esc. Pulsa O y selecciona la puerta para abrirla. Vuelve a pulsar para entrar. En el vestíbulo puedes mirar el retrato y los libros, recoger el jarrón con P y salir por la izquierda. La segunda puerta de la planta baja conduce al despacho. Ábrela y pulsa otra vez para entrar. El sheriff entra y la escena muestra automáticamente las acciones. Dura aproximadamente 100 segundos y se puede saltar con Esc o clic derecho. Al salir por la planta superior, avanza las dos frases y pulsa **Objetos >** en la fila inferior. Pulsa sobre cada objeto para examinarlo y sobre **< Volver** para recuperar el inventario anterior.
+
+La secuencia de `game/cinematics/despacho.hpp` usa las intervenciones de `game/dialogues/despacho.json`. La habitación cambia de mapa al caer el cuadro. El jarrón puede permanecer sobre la mesa, en el inventario o desaparecer durante la acción. Saltar antes de que el personaje regrese a la mesa conserva su ubicación anterior. La página **Objetos >** permite seleccionar el repelente para entregarlo. Usa **Mirar** para leer su etiqueta.
+
+### La cárcel, la lima y el ídolo
+
+1. Desde la calle alta entra por la pequeña entrada a la izquierda de la tienda, en la posición (462, 66) del fondo completo. Habla con el prisionero de la celda izquierda. El primer encuentro habilita una pregunta nueva para el tendero.
+2. En la tienda, habla con el tendero y pide un caramelo de menta. Cuesta un doblón. La opción desaparece después de comprar el paquete.
+3. Vuelve a la cárcel y pulsa **Objetos >**. Selecciona los caramelos en la última fila y pulsa en el prisionero. Puedes preguntarle su nombre, por la comida o por la lima. Esc avanza el diálogo y, cuando se muestran las opciones, termina la conversación.
+4. Selecciona el repelente de ardillas del despacho y pulsa en el preso. Si lo intentas antes de darle la menta, conservas el repelente. Tras el intercambio, el pastel aparece en la misma fila. Usa **Abrir** sobre él para encontrar la lima.
+5. Regresa al vestíbulo y pulsa en el agujero que dejó el cuadro. Durante el robo se consumen el manual, los labios de cera y la lima. El ídolo se puede examinar desde **Objetos >**. La secuencia continúa con el encuentro de la gobernadora. La salida hacia el muelle y el reconocimiento de la prueba siguen pendientes.
+
+El código está en `game/rooms/carcel.hpp`, `game/rooms/tienda.hpp`, `game/cinematics/idolo.hpp` y la integración de `game/rooms/costa.hpp`. Los textos correspondientes se encuentran en `game/dialogues/carcel.json` y `game/dialogues/tienda.json`.
+
+La lógica está en `game/rooms/mansion.hpp` y en `estateAction` de `game/rooms/costa.hpp`. Los textos se editan en `game/dialogues/mansion.json`. Las cinco pistas de los perros y la composición del aviso están en `game/rooms/caniches.json`.
+
+### El sheriff y la gobernadora
+
+Después del robo, el sheriff avanza desde la escalera. Usa clic para pasar las frases o Esc para llegar a la elección. Responde con el ratón o con las teclas 1 a 5. La explicación afecta a las dos réplicas en el vestíbulo y a una pregunta posterior. Esc durante las réplicas abre directamente el primer plano. Allí hay tres rondas con cuatro opciones cada una. Esc sale del primer plano. Al terminar, vuelve a estar disponible el guardado.
+
+La conversación se controla desde `game/cinematics/gobernadora.hpp`. En `game/dialogues/gobernadora.json` están las frases y las opciones de ambos escenarios. La sala 23 se dibuja durante el diálogo y no es una zona de exploración libre. 
+### Del vestíbulo al fondo del mar
+
+Guarda en el vestíbulo antes de abrir la puerta de la izquierda. Pulsa **Abrir** sobre la puerta y elige una de las cuatro respuestas. Bajo el agua puedes examinar el fondo. Elige **Coger** sobre el ídolo amarillo, a la izquierda de Guybrush. Si el sheriff se llevó la espada, Guybrush toma otra antes de subir. El aviso aparece a los ocho minutos de simulación. A los diez, Guybrush se ahoga y puedes recuperar la partida con F4.
+
+Al subir se registra la prueba del robo. Si ya tienes las otras dos pruebas aparece el vigía. En caso contrario viene la gobernadora. Pulsa junto al borde izquierdo o derecho del muelle para volver a la sala 33 y guardar. La secuencia de las salas 83 y 42 se gestiona desde `game/cinematics/muelle.hpp` y `game/dialogues/muelle.json`. El guardado queda desactivado durante la secuencia. Los movimientos, la caída, los tiempos de las frases y el ahogamiento son aproximados. Faltan la conversación ambiental y parte de los efectos de la caída.
+
+### El secuestro
+
+Si terminaste el duelo o encontraste el tesoro en último lugar, vuelve al pueblo por el mapa, baja las escaleras del mirador o cruza el arco hacia el muelle. Verás el barco alejarse. Elige una de las cuatro respuestas al vigía. Si tu última prueba fue el ídolo, el vigía explica además por qué la gobernadora estaba sola y Guybrush promete rescatarla.
+
+Al terminar, sal por el borde del muelle. Pulsa **Objetos >** y selecciona **nota** en la segunda fila. Pulsa Intro o haz clic para pasar las cuatro páginas. Puedes volver a leerla. El efecto de lectura y la marcha del barco son aproximados. Quedan la compra del barco y la salida de la isla.
+
+### Reclutar a Carla
+
+Después de recibir la nota del vigía vuelve a la casa de Carla. Si ya se ha metido en casa, sal al mapa y vuelve a entrar. Hay dos rutas.
+
+- Habla con ella y elige «¡Han RAPTADO a la Gobernadora!». Esa opción sigue disponible aunque agotes las otras preguntas.
+- Abre **Objetos >**, pulsa **Dar**, selecciona **nota** y haz clic sobre Carla. Ella lee el mensaje y acepta reunirse contigo en el muelle. Conservas la nota.
+
+Puedes saltar la conversación con Esc. Una vez que Carla entra en casa, sal por el camino de la izquierda. Se reproduce la segunda escena de LeChuck. Pulsa Intro para avanzar el texto o Esc para volver al mapa. El motor conserva el reclutamiento y si ya viste la escena. El guion editable está en `game/dialogues/escondrijo.json`. La secuencia aún comparte la música de la primera escena y sus tiempos y movimientos son aproximados.
+
+
+### Liberar a Otis
+
+Después de recibir la nota, entra en el bar. Hay tres jarras en la mitad izquierda y otras dos junto al cocinero. Usa **Coger** o el botón derecho en cada una. El inventario cambia a la página de jarras. Si la cierras, puedes recuperarla pulsando **Objetos >** y luego **Jarras >**.
+
+Abre la puerta a la derecha del bar, entra y selecciona una jarra y el barril de la izquierda. En cuanto la llenes empieza a corroerse. Para trasvasar el grog, pulsa en la jarra llena y en una vacía. La jarra usada desaparece. El desgaste se acelera en el muelle, la calle y sobre todo la calle alta. Si solo queda chatarra, vuelve al bar a por otra jarra.
+
+En la cárcel pulsa en la jarra con grog y luego en el prisionero o en la cerradura de la izquierda. La derecha libera a la rata y consume también el grog. Puedes cambiar la despedida de Otis si hablas con él antes de ir a por las jarras, le cuentas el secuestro y le pides que se una a tu tripulación. Si aún no has visto el escondrijo de LeChuck, la escena aparece al salir tras liberar a Otis.
+
+La conversación del cocinero está incompleta. Faltan la reacción del jarrón y el ajuste de los tiempos y las animaciones de las fugas con la versión DOS.
+
+### Reclutar a Meathook
+
+1. Abre la tienda vudú de la calle y entra. Usa **Coger** sobre el pollo de la mesa inferior derecha. Camina hacia el fondo a la derecha para hablar con la adivina. Puedes preguntarle por el pollo o por tu futuro. Sus respuestas dependen de si ya has recibido la nota del secuestro. Regresa a la izquierda, abre la puerta y sal.
+2. En el mapa elige la costa. En la primera página del inventario pulsa **pollo**, abajo a la izquierda, y después en el cable. Guybrush sube al poste y cruza. Pulsa sobre el poste pequeño para bajar. Abre la puerta de la casa y entra.
+3. Tras recibir la nota del secuestro, cuéntale a Meathook lo sucedido y elige una de las cuatro propuestas. Cuando termine de retirar las protecciones, abre la puerta pequeña del centro de la jaula. Después del primer plano, usa el ave. El botón derecho permite realizar ambas acciones. Si retrocedes hacia la izquierda, tendrás que volver a entrar y repetir el desafío.
+4. Al salir, selecciona el pollo y el tramo de cable más cercano al poste pequeño. Baja del poste grande y sal por la izquierda para volver al mapa. El escondrijo se muestra una sola vez, independientemente de a quién hayas reclutado primero.
+
+Los textos se editan en los libros de la tienda vudú y Meathook. Las animaciones, sonidos, cámaras y tiempos todavía requieren comparación con la edición DOS.
+
+### Partidas y controles
+
+Guarda en exploración con el personaje parado y sin texto activo. F2 reemplaza el único guardado y F4 lo carga. La web también tiene botones y almacena el estado en la clave isla.coast.save del navegador para ese origen. Windows escribe partida.txt en la carpeta de preferencias de SDL de Isla/Costa. La versión 0.25.0 escribe ISLA 23 y admite partidas 1 a 22. Conserva el progreso de la olla, la porción, el estado de la mezcla y el avistamiento. ISLA 22 añade doce indicadores para el armario de cocina, cereal, premio, identificación, armario del capitán, traslado y apertura del baúl, papel y canela, bandera, cacerola, baúl de bodega y vino. La versión 0.23.0 escribe ISLA 21 y admite las versiones 1 a 20. Conserva cajón, libro, marcapágina, pluma, tinta, baúl y puerta. Guarda al recuperar el control en el camarote o la cubierta. La versión 0.22.0 escribe ISLA 20 y lee las versiones 1 a 19. Añade barcos vistos, temas de financiación, condiciones de negociación, tarjeta, brújula y venta. La versión 0.21.0 escribe ISLA 19 y lee las versiones 1 a 18. Conserva el aviso de Stan, la petición de crédito, la ausencia del tendero, el uso de la campanilla, la carta, la combinación y los giros parciales. Las partidas anteriores generan la combinación al visitar la tienda. La versión 0.20.0 escribe ISLA 18 y lee las versiones 1 a 17. Conserva la visita a la adivina, el pollo, la orilla, la prueba de valor y el reclutamiento. La versión 0.19.0 escribe ISLA 17 y lee las versiones 1 a 16. Añade las cinco jarras, el tiempo restante, el aviso de corrosión, las dos celdas y el trato con Otis. La versión 0.18.0 escribe ISLA 16 y lee las versiones 1 a 15. Los dos campos anteriores a la nota conservan el reclutamiento de Carla y la escena del escondrijo. La versión 0.17.0 escribe ISLA 15 y lee las versiones 1 a 14. Guarda la entrega de la nota antes del campo de la explicación. En guardados anteriores no se registraba la entrega. Con las tres pruebas superadas el encuentro vuelve a activarse en el siguiente acceso al muelle. La versión 0.15.0 escribe ISLA 14 y lee las versiones 1 a 13. El nuevo campo conserva la explicación elegida (0 a 4) o el valor -1 si está pendiente. Las partidas anteriores con el ídolo activan el encuentro al cargar en el vestíbulo o al volver a él. La versión 0.14.0 escribe ISLA 13 y admite las versiones 1 a 12. Los diez campos nuevos conservan la disponibilidad y la compra de la menta, la entrega, el saludo, el nombre, las preguntas por el intercambio y la comida, la entrega del repelente, la lima y el ídolo. La versión 0.13.0 escribe ISLA 12 y lee las versiones 1 a 11. Añade dos indicadores antes de los siete campos del jardín. Uno registra el primer intento de robo y el otro la retirada del jarrón de la partida. El guardado queda bloqueado durante la secuencia. La versión 0.12.0 escribe ISLA 11 y admite las versiones 1 a 10. Añade el sueño de los caniches, la puerta exterior, el jarrón, las dos puertas interiores y el condimento de la carne y el pescado. Haz una copia si quieres conservar el formato anterior. La versión 0.11.0 escribe ISLA 10. Guarda los encuentros con Carla, sus advertencias, los intentos y la secuencia aleatoria del duelo. La camiseta se conserva junto con el estado de la prueba de esgrima. La versión 0.10.0 escribe ISLA 9 con las frases aprendidas y el historial de duelos. Al cargar una partida ISLA 8 con la clase superada se restauran las dos parejas iniciales. Los paquetes 0.9.0 solo pueden leer hasta ISLA 8. ISLA 8 añade el peaje, el pago de la clase y la formación. ISLA 7 incorporó el estado de la puerta de la tienda, los artículos recogidos, el precio consultado, los pagos y la excavación. También conserva la configuración del barranco, la entrada a la sala dividida, el pétalo, el recuerdo de la raíz y el acceso al bosque. La versión 0.11.0 admite partidas 1 a 9. No abras un guardado ISLA 10 con versiones anteriores. Termina la actuación o la conversación y cierra el pergamino antes de guardar. Conserva el inventario de la cocina, la fase del cocinero, las puertas y la primera salida del bar. Guarda con la gaviota en reposo y fuera de las transiciones. No importa partidas DOS. R reinicia la escena sin borrar el guardado. Espacio pausa y reanuda. M silencia el audio en escritorio. En el navegador usa el botón de audio. El navegador puede requerir un clic antes de reproducir sonido.
+
+## Preparación
+
+Desde la raíz del proyecto, en PowerShell, con Visual Studio 2022 y su componente C++ de escritorio, CMake 3.24 o superior, Ninja y Python 3.12 con Pillow 10.2.0.
+
+Para preparar un entorno local con Python 3.12 disponible como python y con Git instalado, ejecuta `./tools/preparar.ps1 -Web -Pruebas` y luego `./build/venv/Scripts/Activate.ps1`. Las opciones añaden Emscripten y las herramientas de pruebas de navegador, respectivamente.
+
+```powershell
+./tools/motor.ps1 windows
+./build/isla-windows-x64/Release/isla.exe
+ctest --test-dir build/isla-windows-x64 -C Release --output-on-failure
+```
+
+Para la web se instaló emsdk 4.0.10 localmente bajo build. Si no está instalado, ejecuta una sola vez lo siguiente.
+
+```powershell
+git clone --branch 4.0.10 --depth 1 https://github.com/emscripten-core/emsdk.git build/emsdk
+Push-Location build/emsdk
+python emsdk.py install 4.0.10
+python emsdk.py activate 4.0.10
+Pop-Location
+```
+
+Para generar y servir la versión web, usa estos comandos. El servidor local del puerto 8138 usa el último ZIP web completo de dist/nativo. Si ya está activo, vuelve a generar el paquete y recarga la página.
+
+```powershell
+./tools/motor.ps1 web -Package
+python tools/jugar.py
+```
+
+En otra consola usa `python tests/web.py`, `python tests/mapa.py`, `python tests/pueblo.py`, `python tests/taberna.py`, `python tests/circo.py`, `python tests/bosque.py`, `python tests/tienda.py`, `python tests/puente.py`, `python tests/camino.py`, `python tests/carla.py`, `python tests/mansion.py`, `python tests/despacho.py`, `python tests/despacho.py --completa`, `python tests/menta.py`, `python tests/carcel.py`, `python tests/carcel.py --completa`, `python tests/gobernadora.py` y `python tests/audio_web.py` con Playwright para Python y Chromium instalados. Las pruebas web utilizan el servidor local del puerto 8138. La web y el programa nativo comparten las mismas fuentes. SDL 3.2.20 se compila como biblioteca estática. CMake comprueba el SHA-256 del archivo, que se descarga si no existe la copia en build. Pillow se usa al compilar para leer PNG indexados. Los scripts de investigación y sus dependencias son independientes de la compilación.
+
+## Paquetes y reproducción desde fuentes
+
+Usa `./tools/motor.ps1 windows -Package` o `./tools/motor.ps1 web -Package` para escribir el ZIP en dist/nativo. La prueba `python tests/aislado.py` crea un directorio temporal con CMakeLists.txt, engine, game, assets, las pruebas C++, el compilador de recursos y el lanzador de CMake. Usa el SDK instalado y la biblioteca SDL de la caché o de su URL de descarga. Genera los paquetes y conserva los registros en build/verificacion.
+
+En Linux x64 y macOS se ha preparado `bash tools/nativo.sh`. Ejecuta en la plataforma de destino con Python y Pillow, CMake y un compilador C++20. En Linux se necesitan las bibliotecas de desarrollo de vídeo y audio de SDL. En Mac puede indicarse arm64 o x86_64 como argumento. La ejecución de CTest requiere poder ejecutar esa arquitectura. Las compilaciones de macOS aún no se han probado.
+
+En Ubuntu 24.04 x64 también se puede ejecutar `python3 tools/linux-local.py`. Se necesitan CMake 3.24 o superior, Ninja, Python 3, APT con los índices de Ubuntu, dpkg-deb y las herramientas básicas del sistema. El script consulta los paquetes que faltan para GCC, Pillow, X11 y ALSA. Comprueba los archivos con las huellas SHA del índice local, los extrae en `~/.cache/isla/ubuntu-24.04` y crea una copia temporal del proyecto sin datos DOS. Si un paquete actualizado ya no está en el espejo, intenta usar la revisión base de Ubuntu 24.04 del índice. No instala paquetes globales. La caché depende de la distribución y de las bibliotecas presentes en el equipo.
+
+El paquete se genera en `dist/nativo/x86_64`. Para probar el archivo comprimido ejecuta `python3 tests/paquete-linux.py` con Xvfb, xauth y readelf. Usa un directorio temporal, exige ELF x86-64, comprueba que no hay rutas de búsqueda incrustadas ni dependencia de SDL compartida y ejecuta el primer fotograma por X11. La prueba omite el audio. Para jugar, extrae el archivo y ejecuta `./isla` desde la carpeta extraída. El equipo de destino necesita las bibliotecas de ejecución correspondientes, como X11 y ALSA para el sonido.
+
+Tras generar los paquetes normales y aislados, ejecuta `python tests/comparar.py` para comparar el contenido de cada archivo por SHA-256. Para validar las exportaciones MIDI frente a las partituras JSON, ejecuta `python tests/partituras.py`.
+
+## Editar
+
+Cambia los textos en game/dialogues/mirador.json manteniendo los doce turnos, o actualiza el guion en game/rooms/mirador.hpp si cambias la estructura. Las opciones y respuestas del vigía están en game/dialogues/vigia.json y las condiciones en vigia.hpp. Los puntos de aproximación y zonas se encuentran en game/rooms/0038.json y 0033.json. Las interacciones y transiciones están en game/rooms/costa.hpp. Los PNG se editan conservando los índices. Tras editar, recompila el destino deseado. Los datos se incluyen en el binario. No hace falta copiar las carpetas de fuentes ni datos para ejecutar la aplicación.
+
+El mapa y las salas nuevas usan las fichas 0085, 0048 y 0052. Los archivos JSON de assets/music contienen notas ordenadas por inicio, en pulsos, y parámetros de síntesis. Los MIDI son exportaciones de consulta y no se leen al compilar. El compilador de recursos incorpora las pistas 0100, 0101, 0104, 0108 y 0112.
+
+Las fichas 0028, 0035 y 0041 corresponden al bar, la calle y la cocina. Las animaciones ambientales y los pasadizos están en game/rooms/pueblo.hpp. El recorrido del cocinero, las pertenencias y la gaviota están en game/rooms/cocina.hpp. Las acciones y transiciones se coordinan en game/rooms/costa.hpp. Para editar la secuencia del barco, modifica game/dialogues/barco.json y game/cinematics/barco.hpp conjuntamente. Las acciones de la secuencia dependen del orden de sus 17 intervenciones.
+
+Para editar las frases del bar, cambia las páginas de game/dialogues/taberna.json. Cada clave identifica una intervención o una opción. game/dialogues/taberna.hpp contiene las condiciones y respuestas. game/dialogues/mesas.hpp decide qué opciones mostrar y dibuja los primeros planos de las fichas 0079, 0081 y 0082. Si añades una clave nueva, referencia su nombre en el C++ y recompila. El importador de investigación sobrescribe el JSON y no es necesario al compilar.
+
+La página se sirve únicamente en localhost. Los contenidos artísticos proceden de la copia local. Conserva el proyecto y las compilaciones en privado.
+
+### Reproducibilidad en Windows
+
+Con Visual Studio 2022 y MSVC 19.44, la optimización del archivo SDL_rawinputjoystick.c de SDL 3.2.20 produjo dos instrucciones con distinta anchura de registro en compilaciones independientes. Se detectó al comparar los SHA-256 de isla.exe. Para este archivo CMake desactiva la optimización y el encabezado precompilado. El encabezado precompilado imponía las opciones del resto de SDL y producía el aviso C4653. El cambio conserva el controlador Raw Input. Las demás unidades mantienen las opciones normales de Release.
+
+Usa `python tests/aislado.py windows` tras generar el paquete normal y `python tests/comparar.py Windows` para comparar el contenido extraído. La prueba incluye el ejecutable y la licencia. Las fechas y la compresión del ZIP no intervienen en el resultado.
+
+### Prueba de la fruta caída (0.48.0)
+
+Pulsa F8, selecciona Isla y pulsa 3. Abre Objetos con I, pulsa 6 y vuelve con F8. Esta opción de la playa hace caer la fruta sin añadirla al inventario. Usa Coger sobre los plátanos. La partida guarda la caída y la recogida por separado. F9 devuelve la partida anterior. El desencadenante automático de la aventura está pendiente.
+
+### Regreso con Herman (0.49.0)
+
+En F8 selecciona Raíz y pulsa 6. Pulsa I, 6 y F8 para elegir el regreso con Herman. Tras hablar con Bob, llama a Herman o espera a que Guybrush lo haga. Pídele que te lleve a Mêlée. La elección se guarda y cambia la escena posterior a la caída de Stan. Si saltas directamente a Boda o Final, usa I, 2 y F8 después del salto para marcar la misma variante. F9 vuelve a la partida anterior. La pérdida del barco todavía no se activa de forma natural.
+
+### Callejón de Mêlée (0.50.0)
+
+Antes de volver para la boda, atraviesa el arco desde la calle del vendedor. En la calle principal entra en el callejón situado a la izquierda de la tienda. La primera visita activa al sheriff si aún no le conoces. Pulsa una respuesta, usa 1 a 3 o haz clic en la línea. Esc permite adelantar la presentación y la despedida. Tras la conversación, mira el póster del circo y el cartel de la puerta. Sal por el borde izquierdo. La bandera ALLEY conserva el encuentro hasta que el estado de la mansión ya permite deducirlo.
+
+La prueba tests/callejon.py usa una posición de partida en la calle principal para comprobar ambas visitas. tests/pueblo.cpp recorre el camino desde el mirador y comprueba los carteles y las tres ramas.
+
+### Primera visita a la iglesia (0.51.0)
+
+Desde la calle principal de Mêlée, abre la puerta de la iglesia a la izquierda del callejón. Haz clic con el botón izquierdo para entrar. En la primera parte puedes caminar hasta el altar y guardar dentro. Pulsa en un borde lateral para salir. El botón derecho abre o cierra la puerta. La visita de la boda conserva su propia secuencia. La prueba tests/iglesia.py verifica la música, el guardado y ambas salidas.
+
+### Examinar objetos del laberinto (0.59.0)
+
+En **F8 → Lava → 4** pulsa el paso a la derecha a media altura de la plataforma superior (316, 53). Tras cruzar, usa **Mirar** en el corazón (96, 28). Vuelve a mirarlo y después prueba con las cabezas (164, 124). También sirve el botón derecho. El texto se repite hasta cambiar de objeto. Las setas tienen sus propias respuestas.
+
+La partida admite el campo opcional `DETAILS` después de `MAZE`. Guarda el avance de las reacciones y el último objeto examinado de la serie. Las partidas anteriores empiezan sin reacciones. La entrada a una nueva sala 39 olvida el último objeto, pero conserva el avance. El cambio de mitad mantiene ambos datos.
+
+### Colores de las cuevas (0.58.0)
+
+En **F8 → Lava → 3**, pulsa la cueva del extremo derecho. Los verbos y objetos se muestran en rojo en el pasillo y el laberinto. Al subir a la explanada se restablecen los colores habituales. Los ciclos de paleta se definen en `game/cinematics/luces_cueva.hpp`. Los fondos VGA extraídos no utilizan los seis índices animados.
+
+### Editar el laberinto (0.57.0)
+
+[Salas](http://127.0.0.1:8139/salas) permite componer el laberinto y mover sus capas. Consulta la [guía del editor](../editor/README.md#laberinto). El servidor comprueba las revisiones de ambos JSON. Para una puerta se admite un ajuste de hasta ocho píxeles desde su destino al camino más próximo de cada combinación compatible.
+
+Para contrastar la vista previa con el motor desde la raíz en Linux, ejecuta estas órdenes con Python, Playwright, Chromium y un compilador C++20 instalados.
+
+```sh
+python3 tests/editor_laberinto.py --cxx
+g++ -std=c++20 -I. -Ibuild/prueba-laberinto tests/mapas_laberinto.cpp -o build/mapas
+build/mapas > build/mapas.txt && cmp build/prueba-laberinto/expected.txt build/mapas.txt
+```
+
+La prueba modifica la puerta 509 en una copia. Compara los indicadores de cada zona y la tabla completa de primeros pasos de las 30 combinaciones.
+
+### Editar el movimiento (0.56.0)
+
+En [Salas](http://127.0.0.1:8139/salas) pulsa **Caminos**. Los puntos amarillos se pueden arrastrar. **Probar ruta** muestra cómo el algoritmo base ajusta dos clics al mapa. La [guía del editor](../editor/README.md) explica cómo guardar y qué estados de la historia quedan fuera de la vista previa.
+
+El servidor usa editor/caminos.py para traducir al editor las operaciones nearest y route de engine/navigation/path.hpp. La tabla de rutas y las propiedades de escala, profundidad y bloqueo se conservan al editar. tools/recursos.py incorpora los vértices al mapa C++ de cada escena. El juego sigue funcionando sin Python durante la partida.
+
+Pruebas con Python, Playwright, Chromium y un compilador C++20. Ejecuta desde la raíz en Linux. La primera prueba crea una copia temporal del mirador, arrastra un vértice compartido y comprueba el rechazo de cambios inválidos, la recarga, el respaldo y la detección de escrituras simultáneas. La segunda compara el movimiento del motor con el camino esperado en esa copia. La última contrasta 60 pares de puntos por mapa base con una semilla fija.
+
+    python3 tests/editor_caminos.py --cxx
+    c++ -std=c++20 -I. -Ibuild/prueba-caminos tests/ruta_editor.cpp -o /tmp/ruta-editor
+    /tmp/ruta-editor
+    python3 tests/contrastar_caminos.py

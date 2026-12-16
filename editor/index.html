@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isla · Editor de diálogos</title>
+<link rel="stylesheet" href="/estilo.css">
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><path fill="#fcb74a" d="M7 1h1v9H1V9h1V8h1V7h1V6h1V5h1V4h1zM9 3h1v1h1v2h1v2h1v2H9z"/><path fill="#a2ecec" d="M0 11h16v1h-1v1h-2v1H3v-1H1v-1H0z"/></svg>Isla</div>
+  <span>Diálogos</span><a href="/salas">Salas</a>
+  <a href="/ramas">Ramas</a>
+  <button id="save" disabled>Guardar cambios</button>
+</header>
+<div id="workspace">
+  <aside>
+    <div class="filters">
+      <select aria-label="Guion" id="book">
+        <option value="taberna">Bar · Piratas</option>
+        <option value="circo">Circo · Hermanos</option>
+        <option value="muelle">El muelle y el fondo del mar</option>
+        <option value="gobernadora">Encuentro con la gobernadora</option>
+        <option value="carcel">Cárcel y robo del ídolo</option>
+        <option value="despacho">Mansión · Despacho</option>
+        <option value="mansion">Mansión · Jardín y vestíbulo</option>
+        <option value="carla">Carla · Residencia y recompensa</option>
+        <option value="duelos">Duelos · Insultos y respuestas</option>
+        <option value="esgrima">Encuentros · Camino y maestra</option>
+        <option value="puente">Puente · Duende</option>
+        <option value="gimnasio">Gimnasio · Capitán Smirk</option>
+        <option value="tienda">Tienda · Tendero</option>
+        <option value="tesoro">Excavación · Tesoro</option>
+        <option value="bosque">Bosque y tesoro</option>
+        <option value="vendedor">Calle · Vendedor de mapas</option>
+        <option value="vigia">Mirador · Vigía</option>
+        <option value="mirador">Mirador · Presentación</option>
+        <option value="vudu">Tienda vudú y cruce</option>
+        <option value="zarpar">Salida de Mêlée</option>
+        <option value="callejon">Callejón y sheriff</option>
+        <option value="astillero">Astillero · objetos y barcos</option>
+        <option value="boda">Regreso a Mêlée y boda</option>
+        <option value="desenlace">Desenlace y epílogo</option>
+        <option value="creditos">Créditos</option>
+        <option value="playa">Isla Mono</option>
+        <option value="sopa">La sopa y el avistamiento</option>
+        <option value="camarote">Cubierta y camarote</option>
+        <option value="stan">Stan y el astillero</option>
+        <option value="meathook">Meathook y la prueba de valor</option>
+        <option value="grog">El grog y Otis</option>
+        <option value="escondrijo">El escondrijo de LeChuck</option>
+        <option value="barco">Barco · Cinemática</option>
+      </select>
+      <input id="query" type="search" placeholder="Buscar frase o clave" aria-label="Buscar frase o clave">
+      <div id="count"></div>
+    </div>
+    <nav id="list" aria-label="Intervenciones"></nav>
+  </aside>
+  <main>
+    <article>
+      <div class="row"><h1 id="key">Guion</h1><button id="undo" disabled>Restablecer</button></div>
+      <canvas width="320" height="144" aria-label="Composición de texto sobre el fondo"></canvas>
+      <section id="cardTools" hidden>
+        <div class="cardControls">
+          <label>Fotogramas <input id="ticks" type="number" min="1" max="2147483632"></label>
+          <output id="seconds" for="ticks"></output>
+          <label>Línea <select id="creditLine"></select></label>
+          <label>Altura Y <input id="creditY" type="number" min="0" max="199"></label>
+          <label>Color <span id="swatch"></span><select id="creditInk"></select></label>
+        </div>
+        <p>Arrastra una línea para moverla. La tarjeta se muestra a 30 fotogramas por segundo y después hay medio segundo de pausa.</p>
+      </section>
+      <div class="row settings">
+        <label>Fondo <select id="scene">
+          <option value="0032">Callejón</option><option value="0034">Calle principal</option><option value="0078">Iglesia</option>
+          <option value="0045">Altar</option><option value="0085">Mapa de Mêlée</option>
+          <option value="0089">Epílogo</option>
+          <option value="0079">Mancomb</option><option value="0081">Esteban</option><option value="0082">Vendedor</option>
+          <option value="0029">Tienda vudú</option><option value="0048">Cruce</option><option value="0059">Astillero</option><option value="0037">Casa de Meathook</option>
+          <option value="0041">Cocina</option><option value="0028">Bar</option><option value="0038">Mirador</option>
+          <option value="0008">Bodega</option><option value="0009">Entrepuente</option><option value="0014">Cocina del barco</option><option value="0017">Mástil</option><option value="0084">Receta</option>
+        <option value="0001">Playas de la isla</option>
+        <option value="0011">Cima</option>
+        <option value="0015">Cauce del río</option>
+        <option value="0016">Terraza</option>
+        <option value="0040">Charca</option>
+        <option value="0074">Bodega inferior</option>
+        <option value="0071">Guardia dormido</option>
+        <option value="0073">Literas fantasma</option><option value="0075">Bodega fantasma</option>
+        <option value="0086">Navegante</option><option value="0077">Cubierta fantasma</option>
+        <option value="0039">Laberinto · fondo</option>
+        <option value="0065">Pasillo de las setas</option>
+        <option value="0012">Explanada</option>
+        <option value="0069">Ídolos</option>
+        <option value="0025">Poblado</option>
+        <option value="0027">Choza</option>
+        <option value="0080">Fuerte</option>
+          <option value="0018">Grieta</option><option value="0021">Claro del mono</option><option value="0020">Playa de Isla Mono</option>
+          <option value="0007">Camarote</option><option value="0019">Cubierta</option><option value="0087">Travesía</option>
+          <option value="0083">Muelle</option><option value="0042">Fondo del mar</option><option value="0036">Jardín</option><option value="0023">Primer plano de la gobernadora</option><option value="0031">Cárcel</option><option value="0053">Vestíbulo</option><option value="0044">Duelo con Carla</option><option value="0062">Presentación de Carla</option><option value="0049">Camino</option><option value="0061">Casa de la maestra</option><option value="0057">Puente</option><option value="0043">Casa</option><option value="0060">Gimnasio</option><option value="0030">Tienda</option><option value="0064">Tesoro</option><option value="0051">Carpa</option><option value="0035">Calle</option><option value="0063">Mapa</option>
+          <option value="0070">Río</option><option value="0072">Barco</option>
+        </select></label>
+        <label>Tinta <select id="ink"><option value="#ffffff">Blanca</option><option value="#ffe43e">Amarilla</option><option value="#59fbff">Cian</option><option value="#ff6655">Roja</option></select></label>
+      </div>
+      <div class="row"><h2>Texto</h2><button id="add">+ Añadir página</button></div>
+      <section id="pages"></section>
+      <div id="status" role="status"></div>
+      <footer id="path"></footer>
+    </article>
+  </main>
+</div>
+<script src="/editor.js"></script>
+</html>

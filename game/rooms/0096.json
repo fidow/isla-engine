@@ -1,0 +1,41 @@
+{
+  "name": "part1",
+  "width": 320,
+  "height": 200,
+  "areas": [
+    {
+      "corners": [
+        [
+          4,
+          5
+        ],
+        [
+          44,
+          5
+        ],
+        [
+          44,
+          41
+        ],
+        [
+          4,
+          41
+        ]
+      ],
+      "depth": 0,
+      "flags": 0,
+      "scale": 255
+    }
+  ],
+  "routes": [],
+  "objects": [],
+  "transitions": [
+    {
+      "source": "LS_0200",
+      "room": 33,
+      "via": "435"
+    }
+  ],
+  "masks": [],
+  "scaling": []
+}
