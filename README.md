@@ -90,7 +90,7 @@ Para generar un ZIP de fuentes con el motor, el editor y los recursos ejecuta `p
 
 En [GitHub Actions](https://github.com/fidow/isla-engine/actions/workflows/release.yml), usa **Run workflow** para compilar y comprobar Windows, Linux y web sin publicar. El artefacto `release` reúne los paquetes, las fuentes editables, el informe y las huellas SHA-256.
 
-Para publicar, actualiza `CPACK_PACKAGE_VERSION` en [CMakeLists.txt](CMakeLists.txt) y sube el commit a GitHub. Crea una etiqueta `vX.Y.Z` sobre ese commit y súbela con `git push origin vX.Y.Z`, sustituyendo X.Y.Z por la versión elegida. El flujo comprueba que la etiqueta coincida con CMake y publica tras superar las pruebas.
+La compilación en GitHub es exclusivamente manual. Los commits, los cambios de versión y las etiquetas no la inician. Para publicar, revisa `CPACK_PACKAGE_VERSION` en [CMakeLists.txt](CMakeLists.txt), selecciona la rama `main` en **Run workflow** y marca la opción de publicación. Está desactivada por defecto. El flujo publica los paquetes verificados con la etiqueta `vX.Y.Z` y conserva las releases anteriores.
 
 ## Recursos y alcance
 

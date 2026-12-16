@@ -1,8 +1,12 @@
 name: Build and release
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*.*.*']
+    inputs:
+      publish:
+        description: Publicar la versión de CMake como release desde main
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -68,6 +72,8 @@ jobs:
 
   packages:
     needs: build
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -79,10 +85,11 @@ jobs:
           path: dist/nativo
           merge-multiple: true
       - name: Verificar versión, fuentes y binarios
+        id: verify
         run: |
           version=$(sed -nE 's/^set\(CPACK_PACKAGE_VERSION ([0-9.]+)\)$/\1/p' CMakeLists.txt)
           test -n "$version"
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           python -m pip install Pillow==10.2.0
           python tools/fuentes.py
           python tests/distribucion.py
@@ -98,7 +105,7 @@ jobs:
 
   publish:
     needs: packages
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: inputs.publish && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -109,8 +116,13 @@ jobs:
           path: release
       - name: Publicar los paquetes verificados
         env:
+          TAG: v${{ needs.packages.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
           cd release
           sha256sum --check SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Isla Engine $GITHUB_REF_NAME" Isla-* SHA256SUMS.txt
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "La release $TAG ya existe"
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --title "Isla Engine $TAG" Isla-* SHA256SUMS.txt
