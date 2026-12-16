@@ -2,7 +2,7 @@
 #include "game/rooms/mirador.hpp"
 #include "game/rooms/meathook.hpp"
 #include "game/rooms/circo.hpp"
-#include "game/rooms/seguimiento.hpp"
+#include "game/rooms/visita.hpp"
 #include "game/rooms/astillero.hpp"
 #include "game/rooms/puente.hpp"
 #include "game/rooms/gimnasio.hpp"
@@ -1430,6 +1430,7 @@ public:
         effects.play(open?sounds::effect0002:sounds::effect0003);
     }
     store::Trail trail;
+    store::Visit visitAtHouse;
     void ringBell(){
         trail.stop();
         effects.play(sounds::effect0021);
@@ -1512,6 +1513,7 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
+        if(visitAtHouse.active())return;
         if(yard.locked())return;
         if(location==Location::House&&house.birdPanel()){
             auto slot=house.birdKeys.find(code);
@@ -1642,6 +1644,7 @@ public:
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){
+        if(visitAtHouse.active()){visitAtHouse.skip();return;}
         if(pole.moving())return;
         if(ratBusy()){ratPages.clear();return;}
         if(pirates.active()){pirates.skip();return;}
@@ -1716,6 +1719,10 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
+        if(visitAtHouse.active()){
+            if(secondary)visitAtHouse.skip();else visitAtHouse.pages.advance();
+            return;
+        }
         if(yard.locked())return;
         if(ratBusy()){ratPages.advance();return;}
         if(pirates.active()){
@@ -2134,9 +2141,17 @@ public:
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
     }
     void step(){
+        if(location==Location::Master&&trail.room()&&!visitAtHouse.active()){
+            trail.music=false;
+            visitAtHouse.begin(hero);
+        }
         if(!signTicks&&trail.step(int(location),forest)){
             signTicks=110;
             effects.play(sounds::effect0035);
+        }
+        if(visitAtHouse.active()){
+            visitAtHouse.step(hero,screen,trail.room()!=0);
+            return;
         }
         if(plunge.active()||location==Location::Dock)plunge.theme.step();
         if(location==Location::HighStreet){
@@ -2495,7 +2510,9 @@ public:
         if(voyage.active()){voyage.draw(screen);if(!voyage.options().empty())drawPanel();return;}
         if(plunge.active()){plunge.draw(screen,actions);drawPanel();return;}
         if(carla.fullScreen()){carla.draw(screen,actions.cursor,training.record);return;}
-        if(location==Location::Master)screen.camera=std::clamp(hero.pos.x-160,0,144);
+        if(visitAtHouse.indoors()){visitAtHouse.interior(screen);return;}
+        if(visitAtHouse.phase==store::Visit::Leaving)screen.camera=128;
+        else if(location==Location::Master&&!visitAtHouse.active())screen.camera=std::clamp(hero.pos.x-160,0,144);
         if(road.active()){road.draw(screen,actions.cursor,training.record);return;}
         if(training.active()){training.draw(screen,hero);drawPanel();return;}
         if(excavation.active()){excavation.draw(screen);return;}
@@ -2548,7 +2565,7 @@ public:
             return;
         }
         if(office.active()){office.draw(screen,hero,estateState);return;}
-        if(location==Location::Master)carla.exterior(screen,hero.tick);
+        if(location==Location::Master)carla.exterior(screen,visitAtHouse.active()?visitAtHouse.ticks:hero.tick);
         if(woods::contains(int(location))){
             for(const auto& layer:forest.get(int(location)).layers)screen.tile(layer.image,layer.pos,0);
             if(signTicks>80)screen.tile(woods::turningSign,{160,96},0);
@@ -2615,6 +2632,7 @@ public:
         }else if(location==Location::Jail&&prison.pouring())prison.drawPour(screen,hero,scale);
         else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
         else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
+        if(visitAtHouse.active()){visitAtHouse.exterior(screen,hero,trail.room()!=0);return;}
         if(location==Location::Foyer)estate::Estate::foreground(screen);
         if(estateState.active()){estateState.overlay(screen);return;}
         if(carla.active()){

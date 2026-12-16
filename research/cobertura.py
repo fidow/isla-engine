@@ -227,6 +227,7 @@ partial(64,'OC724 OC725 OC726 OC727',coast,'Cartel, placa, X y regreso al mapa')
 carla='game/rooms/carla.hpp'
 partial(61,'EN LS200 LS201 SC58 SC61 SC113 SC136',carla,'Residencia, presentación, requisitos, combate, recompensa y reclutamiento por conversación o nota')
 partial(61,'OC720',coast,'Examinar o hablar con la maestra')
+partial(61,'SC121','game/rooms/visita.hpp','Escondite, visita del tendero a Carla, repetición, salto y salida de la residencia')
 partial(44,'OC721',coast,'Lectura y uso de la camiseta de esgrima')
 partial(38,'SC118','game/cinematics/barco.hpp','Escondrijo de LeChuck tras reclutar al primer tripulante')
 partial(61,'OC719',coast,'Regreso al cruce desde la casa')

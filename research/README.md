@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 941 tienen cobertura parcial y 708 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 211 con lógica por revisar.
+De los 1.649 bloques, 942 tienen cobertura parcial y 707 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 210 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -151,7 +151,7 @@ En LS_0200 la opción 127 de desafío pone el turno en el protagonista. SC_0072 
 
 `python research/carla.py --check` comprueba la estructura de 45 intervenciones en game/dialogues/carla.json. Se omiten tres textos compuestos solo de espacios. La sala 61 inicia el actor 5 en (384,75), con traje 25 y tinta 10. OC_0720 remite a SC_0113. SC_0058 comienza en la sala 62, alterna el objeto 723 y vuelve a la sala 44 para la conversación. El bit 21 controla la bienvenida y el 518 recuerda la advertencia de entrenamiento. Sin espada, la maestra se retira. Si faltan entrenamiento o victorias vuelve a meditar. Var 283 identifica los intentos tras alcanzar los requisitos.
 
-SC_0113 comprueba Var 282 igual a 1 antes de activar el bit 20 y entregar la camiseta 721. Es distinta de la que se obtiene al excavar. Las siguientes visitas con el bit 20 activo derivan en SC_0061. SC_0121 describe la conversación con el tendero y SC_0136 permite enseñarle un objeto para reclutarla. game/rooms/carla.hpp resuelve las tres respuestas iniciales, la comprobación de requisitos, las revanchas y los diálogos posteriores sin la tripulación. SC_0121 y SC_0136 siguen pendientes de ejecución interactiva.
+SC_0113 comprueba Var 282 igual a 1 antes de activar el bit 20 y entregar la camiseta 721. Es distinta de la que se obtiene al excavar. Las siguientes visitas con el bit 20 activo derivan en SC_0061. SC_0121 describe la conversación con el tendero y SC_0136 permite enseñarle un objeto para reclutarla. game/rooms/carla.hpp resuelve las tres respuestas iniciales, la comprobación de requisitos, las revanchas y los diálogos posteriores sin la tripulación. La [visita del tendero](seguimiento.md#visita-a-carla) de SC_0121 se representa en game/rooms/visita.hpp. El control de carla.py también coteja con el listado las 19 páginas de esta escena.
 
 La partida ISLA 10 añade cinco valores antes de la memoria del vendedor. Son la primera visita, la advertencia de entrenamiento, la retirada de Carla, el tramo de reintento (0 a 4) y la semilla del duelo. El estado de la primera prueba ya distingue una recompensa adquirida de una aceptada. Ambas conservan la camiseta 721 y permiten examinarla sin afectar a la camiseta del tesoro. La última pregunta de la maestra no está predeterminada. Se sortea con el resto de la serie y el ataque 33 carece de respuesta demostrada.
 

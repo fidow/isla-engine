@@ -36,6 +36,34 @@ SC 1 de la sala 10 asigna a Var[93] la partitura 114 en 04CB y 164 en la rama al
 
 ## Alcance y controles
 
-La cobertura parcial incluye SC 64 y LS 201–202 de 34. En game/rooms/seguimiento.hpp, Trail traduce los plazos a 900 o 1.800 pasos de simulación y reconstruye el avance al cargar. En game/rooms/costa.hpp la selección musical depende del destino y de la fase del cartel. La orientación y el recorrido usan el caminante del motor. Quedan fuera de esta comprobación las órdenes de traje al girarse, las clases exactas, la rama de SC 120, el atajo de OC 994 y la conversación de SC 121.
+La cobertura parcial incluye SC 64 y LS 201–202 de 34. En game/rooms/seguimiento.hpp, Trail traduce los plazos a 900 o 1.800 pasos de simulación y reconstruye el avance al cargar. En game/rooms/costa.hpp la selección musical depende del destino y de la fase del cartel. La orientación y el recorrido usan el caminante del motor. Quedan fuera de esta comprobación las órdenes de traje al girarse, las clases exactas, la rama de SC 120 y el atajo de OC 994.
 
 Ejecutar `python research/seguimiento.py` para cotejar las doce ramas con los listados y las salas, orígenes y salidas con la tabla de C++. `python research/temas.py --check` comprueba la partitura, el bucle, el inicio directo y los cinco cortes directos.
+
+## Visita a Carla
+
+En la sala 61, EN comprueba dos veces si corre SC 64. La primera sirve para cargar SC 121 y la segunda lo inicia en 007C. No exige conversación previa con la maestra ni comprueba en qué etapa está el tendero. LS 201 coloca a Carla en (384,75), con traje 25 y tinta 10. Si no está en marcha SC 58 ni SC 61, arranca LS 200. Este bucle ordena 249, 250, 248 y 251 al actor 5, con una espera de un ciclo tras cada orden. En el exterior, carla.hpp recorre derecha, frente, izquierda y espalda.
+
+SC 121 comienza cortando la partitura de seguimiento. El protagonista camina a (202,137) mientras la cámara se centra en 304. Tras esperar a ambos, ejecuta la orden 246, habla y se gira con 247. Hasta que acaba SC 64, el guion vuelve a 004C. Solo después empieza la zona que se puede saltar, desde 0056 hasta 0350. Hay cinco esperas de un ciclo antes de detener LS 200 y otras dos después de la orden 244 a Carla.
+
+### Interior y memoria
+
+En la sala 44, Carla queda en (184,123) y el tendero en (134,123). Conservan los trajes 25 y 28 y las tintas 10 y 13. EN de 44 carga el traje 68 solo cuando está activo SC 136 y hay instalación en disco fijo. EX lo libera. La visita usa el fondo y la paleta de 44 y no requiere dicho traje. SC 17 en modo 1 guarda los verbos y detiene SC 23. Dos ciclos después empieza el saludo.
+
+| Momento | Claves de carla.json | Páginas |
+|---|---|---|
+| Escondite exterior | hide | 1 |
+| Saludos comunes | hello, goAway | 2 |
+| Primera visita | business, excuse, true, tired, loss | 9 |
+| Visitas posteriores | boy, look, love | 5 |
+| Despedida común | really | 2 |
+
+SC 121 consulta el bit 325 en 00C7 tras esperar el segundo saludo. Si estaba a cero lo activa en 00CC. Un salto antes de esa escritura deja disponible la rama inicial. La segunda visita salta a 0265 y ambas ramas confluyen en 032C. El motor guarda este recuerdo como `@VISIT`. Es independiente del bit 21 de presentación del protagonista en SC 58.
+
+### Regreso y alcance
+
+En 0350 ambas rutas de salida recolocan a Carla en (384,75) y al tendero en (370,75), el punto de aproximación del objeto 720. Tras volver a 61, SC 17 en modo 2 restaura los verbos. La cámara se centra en 288, vuelve LS 200 y acaba la escena. El guion espera 60 unidades, aplica las clases [150,148] al tendero, le ordena caminar a (475,83) y espera otras 60 antes de devolver la cámara al protagonista. El destino queda fuera del fondo de 464 píxeles.
+
+La implementación parcial en game/rooms/visita.hpp usa desplazamientos de cámara 144 y 128 para una vista de 320 píxeles. Dibuja el interior como una fase de la visita, sin cambiar la sala lógica. Agrupa la pausa previa en siete pasos y omite la espera separada de dos ciclos tras cambiar los verbos. Mantiene bloqueada la interacción durante los 60 pasos finales aunque el listado termina la escena antes de las dos esperas. No reproduce la gestión de caché de trajes de 44.
+
+`python research/carla.py --check` comprueba la secuencia del guion, las condiciones de carga de 44, los giros de LS 200, los interlocutores y las 19 páginas. Compara los textos CP850 del listado con textos.json y game/dialogues/carla.json conservando pausas, puntuación, espacios y la marca del carácter 0F.

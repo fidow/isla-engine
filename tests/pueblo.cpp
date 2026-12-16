@@ -1015,6 +1015,54 @@ int main(){
         CHECK(run->shop.away&&!run->shop.active()&&!run->shop.hit({290,110}));
         CHECK(run->trail.room()==34&&!run->trail.music);
         {
+            auto house=loadGame(saveGame(*run));
+            CHECK(house);
+            using VisitScene=store::Visit;
+            auto enter=[&](){
+                house->location=Location::Master;
+                house->hero.pos={78,129};house->screen.camera=0;
+                house->trail.start();house->trail.index=11;
+                for(int i=0;i<400&&!house->visitAtHouse.indoors();++i)house->step();
+                CHECK(house->visitAtHouse.phase==VisitScene::Greetings&&!house->trail.room());
+                CHECK(saveGame(*house).empty());
+                house->draw();
+                CHECK(house->screen.palette==duel::carla::scene.colors);
+            };
+            auto exitHouse=[&](){
+                CHECK(house->visitAtHouse.phase==VisitScene::Leaving);
+                house->draw();
+                CHECK(house->screen.camera==128);
+                for(int i=0;i<60;++i)house->step();
+                CHECK(!house->visitAtHouse.active()&&!house->carla.met);
+                CHECK((house->visitAtHouse.keeperAtHouse.pos==Point{475,83}));
+                auto saved=saveGame(*house);
+                CHECK(!saved.empty());
+                bool heard=house->visitAtHouse.heard;
+                house=loadGame(saved);
+                CHECK(house&&house->visitAtHouse.heard==heard);
+            };
+            enter();house->skip();exitHouse();
+            CHECK(!house->visitAtHouse.heard);
+            for(bool repeat:{false,true}){
+                enter();
+                auto checkLine=[&](const char* key,int actor){
+                    for(auto& text:duel::carla::lines.at(key)){
+                        auto& pages=house->visitAtHouse.pages;
+                        CHECK(!pages.empty()&&pages.current().text==text&&pages.current().pose==actor);
+                        house->click({70,88});house->step();
+                    }
+                };
+                checkLine("hello",11);checkLine("goAway",5);
+                CHECK(house->visitAtHouse.heard);
+                if(repeat){checkLine("boy",11);checkLine("look",5);checkLine("love",11);}
+                else{
+                    checkLine("business",11);checkLine("excuse",5);checkLine("true",11);
+                    checkLine("tired",5);checkLine("loss",11);
+                }
+                checkLine("really",5);exitHouse();
+            }
+        }
+        {
             auto state=saveGame(*run);
             auto copy=loadGame(state);
             CHECK(copy&&copy->trail.room()==34&&copy->trail.wait==run->trail.wait);

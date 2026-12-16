@@ -4,7 +4,7 @@ Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en
 
 En la [celda de la rata](research/carcel.md) se distinguen el repelente y el grog. Las dos puertas recuperan la imagen de cerradura soldada al cerrarse. La jarra se consume al iniciar el vertido. Falta contrastar en DOS los giros y las distancias entre Otis y Guybrush en las dos despedidas.
 
-El [recorrido del tendero](game/rooms/seguimiento.hpp) atraviesa doce salas hasta la casa de Carla. Falta reproducir el encuentro de SC 121, confirmar las pausas de cada salida y cotejar el seguimiento si Guybrush abandona la ruta y vuelve a ella.
+El [recorrido del tendero](game/rooms/seguimiento.hpp) atraviesa doce salas hasta la casa de Carla. El encuentro de SC 121 distingue dos conversaciones y conserva la visita en la partida. Falta confirmar las pausas de cada salida, el momento en que vuelve el control y el seguimiento si Guybrush abandona la ruta y vuelve a ella.
 
 En la taberna quedan por contrastar la distancia que hace cambiar de ruta al cocinero y sus pausas al hablar con los piratas. Las nueve mesas ya distinguen los gestos de ida y vuelta de las posturas que se mantienen hasta el siguiente turno.
 

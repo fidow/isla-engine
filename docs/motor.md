@@ -312,6 +312,14 @@ La tabla `store::Trail::legs` en `game/rooms/seguimiento.hpp` define las doce et
 
 Las marcas opcionales `@THEME`, `@CROSS` y `@TRAIL` guardan la música, el cruce del barranco y los contadores de la etapa. Al cargar se vuelve a calcular la ruta y se reproducen los pasos transcurridos. La prueba nativa de pueblo recorre la tabla y comprueba la reconstrucción en cada paso. Con la web en el puerto 8138, `python tests/tendero.py` prueba la salida desde la tienda.
 
+### La visita a casa de Carla
+
+Al entrar en la sala 61 con el seguimiento activo, Guybrush se acerca al escondite y espera al tendero. La sala 44 muestra el encuentro. Un clic adelanta una página. Escape permite saltar el encuentro después del comentario de Guybrush y de la llegada del tendero.
+
+La secuencia está en `game/rooms/visita.hpp` y los textos en `game/dialogues/carla.json`. La marca opcional `@VISIT` se guarda al haber completado los dos saludos. Es independiente del primer diálogo personal de Guybrush con Carla. El motor mantiene el control de la cámara y la entrada durante los 60 pasos finales de la despedida. En el listado original la escena termina antes de esas dos esperas.
+
+La prueba nativa de pueblo recorre las dos conversaciones y la interrupción temprana. `python tests/visita.py` adelanta el recorrido del tendero hasta la casa, reconoce los dos fondos en Chromium y comprueba la vuelta al exterior tras recargar.
+
 ### Taberna
 
 En `game/rooms/pueblo.hpp`, `Town::Diners` guarda una postura por mesa. El modo rápido elige entre nueve grupos cada 12 a 21 pasos. Los grupos 344, 350, 356 y 365 alternan entre dos extremos. Los cinco restantes hacen un recorrido de seis imágenes. Para comprobar los gestos sobre el lienzo usa `python tests/comensales.py` con la web en el puerto 8138.

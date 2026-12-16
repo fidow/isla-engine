@@ -1,0 +1,95 @@
+#pragma once
+#include "game/rooms/seguimiento.hpp"
+
+namespace lookout::store {
+// SC 121. El encuentro del tendero no cuenta como presentación de Guybrush.
+struct Visit {
+    enum Phase { Idle, Approach, Hide, Wait, Pause, Greetings, Conversation, Leaving };
+    Phase phase=Idle;
+    bool heard=false;
+    int ticks=0;
+    Dialogue pages;
+    Actor keeperAtHouse{keeper,{370,75},Right};
+    bool active()const{return phase!=Idle;}
+    bool indoors()const{return phase==Greetings||phase==Conversation;}
+    void begin(Actor& hero){
+        phase=Approach;ticks=0;
+        keeperAtHouse.pos={370,75};keeperAtHouse.path.clear();keeperAtHouse.tick=0;
+        hero.walk(master::scene.map,{202,137});
+    }
+    void say(const std::string& key,bool owner){
+        for(auto& text:duel::carla::lines.at(key))
+            pages.say(Voice::Other,text,owner?11:5);
+    }
+    void leave(){
+        phase=Leaving;ticks=0;pages.clear();
+        keeperAtHouse.pos={370,75};keeperAtHouse.path.clear();
+        keeperAtHouse.facing=Right;keeperAtHouse.tick=0;
+    }
+    void skip(){
+        if(indoors()||phase==Pause)leave();
+        else if(phase==Hide)pages.clear();
+    }
+    void step(Actor& hero,Screen& screen,bool following){
+        ++ticks;
+        pages.step();
+        switch(phase){
+        case Approach:
+            hero.step();
+            screen.camera+=std::clamp(144-screen.camera,-6,6);
+            if(hero.path.empty()&&screen.camera==144){
+                hero.facing=Front;
+                for(auto& text:duel::carla::lines.at("hide"))pages.say(Voice::Player,text);
+                phase=Hide;
+            }
+            break;
+        case Hide:
+            if(pages.empty()){hero.facing=Back;phase=Wait;}
+            break;
+        case Wait:
+            if(!following){phase=Pause;ticks=0;}
+            break;
+        case Pause:
+            if(ticks>=7){phase=Greetings;say("hello",true);say("goAway",false);}
+            break;
+        case Greetings:
+            if(!pages.empty())break;
+            if(heard){
+                say("boy",true);say("look",false);say("love",true);
+            }else{
+                heard=true;
+                say("business",true);say("excuse",false);say("true",true);
+                say("tired",false);say("loss",true);
+            }
+            say("really",false);phase=Conversation;
+            break;
+        case Conversation:
+            if(pages.empty())leave();
+            break;
+        case Leaving:
+            if(ticks==30)keeperAtHouse.path.push_back({475,83});
+            keeperAtHouse.step(8,2);
+            if(ticks>=60)phase=Idle;
+            break;
+        case Idle:break;
+        }
+    }
+    void interior(Screen& s)const{
+        auto& room=duel::carla::scene;
+        s.camera=0;s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
+        Actor owner{keeper,{134,123},Right},host{duel::carla::resident,{184,123},Left};
+        owner.tick=host.tick=ticks;
+        bool speaking=!pages.empty(),shopkeeper=speaking&&pages.current().pose==11;
+        owner.render(s,0,255,0,shopkeeper);
+        host.render(s,0,255,0,speaking&&!shopkeeper);
+        if(speaking)s.speech(pages.current().text,shopkeeper?112:206,60,shopkeeper?13:10);
+    }
+    void exterior(Screen& s,const Actor& hero,bool following)const{
+        if(!pages.empty())s.speech(pages.current().text,hero.pos.x-s.camera,hero.pos.y-60,15);
+        if(following)return;
+        auto& actor=keeperAtHouse;
+        auto& area=master::scene.map.areas.at(nearest(master::scene.map,actor.pos).area);
+        actor.render(s,0,master::scene.actorScale(area,actor.pos.y),area.depth);
+    }
+};
+}

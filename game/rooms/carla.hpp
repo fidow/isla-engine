@@ -170,7 +170,7 @@ struct Visit {
         if(n){actor.path.push_back({368,67});actor.facing=Left;}
         else if(phase==Phase::Outside){
             constexpr Direction turns[]={Right,Front,Left,Back};
-            actor.facing=turns[(tick/5)%4];
+            actor.facing=turns[tick%4];
         }
         actor.render(screen,0,master::scene.actorScale(master::scene.map.areas.at(
             nearest(master::scene.map,actor.pos).area),actor.pos.y),false,phase==Phase::Defeat);

@@ -95,7 +95,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 61,SC_0058,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate, recompensa y reclutamiento por conversación o nota",src/salas/DISK_0001/LE/LF_0061/SC_0058.sc,28ef2a34ad5dc02c6cb5a22420b86dbbd0a4f82676b271cad218d947eee38f06
 61,SC_0061,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate, recompensa y reclutamiento por conversación o nota",src/salas/DISK_0001/LE/LF_0061/SC_0061.sc,4b43855562f9e2fcc3710c9f1334a01db4a0e515b1976d771f419950b98ac2e6
 61,SC_0113,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate, recompensa y reclutamiento por conversación o nota",src/salas/DISK_0001/LE/LF_0061/SC_0113.sc,1626f5fcf5e21aa1009a1de0154cc2efacd183011734429de026c163db3020d9
-61,SC_0121,sin revisar,,,src/salas/DISK_0001/LE/LF_0061/SC_0121.sc,c8a8728c9f7b3c54918b609e628a3ee5603487e8341fa0a58c7f87d394d61624
+61,SC_0121,parcial,game/rooms/visita.hpp,"Escondite, visita del tendero a Carla, repetición, salto y salida de la residencia",src/salas/DISK_0001/LE/LF_0061/SC_0121.sc,c8a8728c9f7b3c54918b609e628a3ee5603487e8341fa0a58c7f87d394d61624
 61,SC_0136,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate, recompensa y reclutamiento por conversación o nota",src/salas/DISK_0001/LE/LF_0061/SC_0136.sc,eb7f89ccba599ba87e27f2d6bf3442000dd8bda80488157d672e7a8500cbd932
 63,EN,parcial,game/dialogues/vendedor.hpp,Lectura del pergamino y pistas de baile,src/salas/DISK_0001/LE/LF_0063/RO/EN.sc,5c0f523b794477aeafc2581cbf927c984754d9e662b2307b740fd127aac0b1de
 63,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0063/RO/EX.sc,96005a3d61b6bea11ef147ce482b269e9ecda6f26314d1a35fa72dfa444831e9

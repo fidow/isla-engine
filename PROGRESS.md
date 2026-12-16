@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.51 · La visita a Carla
+
+Al seguir al tendero hasta casa de Carla, Guybrush se esconde y la cámara pasa al interior. La primera visita y la siguiente tienen conversaciones distintas. Si se interrumpe antes de terminar los dos saludos, se conserva la primera rama. Al volver al exterior, el tendero sale por el lado derecho.
+
+El índice registra 942 de 1.152 bloques con lógica parcialmente implementados (81,8 %). Quedan 210 por revisar. Falta comparar la cadencia y la recuperación del control durante la salida con la versión DOS.
+
 ## 0.61.50 · Seguir al tendero
 
 Al salir el tendero de la tienda, Guybrush puede seguirlo por la calle alta, el pueblo, el muelle, el mapa y el bosque. Ir al arco 442 activa el tema 114 durante el seguimiento. El guía permite pasar por la salida del fondo del claro 215 sin comprar el mapa y acciona el cartel del barranco. La partida conserva el tramo y el tiempo de espera.
