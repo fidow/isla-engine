@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.12 · Creación de zonas transitables
+
+En [Caminos](editor/README.md#modificar-caminos-en-una-sala) se pueden dibujar zonas de cuatro vértices en 31 salas. La zona hereda profundidad y escala de la seleccionada. Los índices anteriores permanecen intactos. Las piezas dinámicas del laberinto quedan fuera de esta edición.
+
+En Chromium se creó, conectó, ajustó y guardó una sexta zona del mirador sobre una copia. Tras recompilar los recursos, C++ comprobó la ruta de ida y vuelta. El editor y C++ coincidieron en 5760 rutas de 32 salas con variantes de geometría y conexiones. Pasaron las pruebas del editor de salas y laberinto y las 13 pruebas de Windows. Se generaron los paquetes locales de Windows y web.
+
 ## 0.61.11 · Conexiones de movimiento
 
 El [editor de salas](editor/README.md#modificar-caminos-en-una-sala) permite abrir y cerrar pasos bidireccionales entre zonas contiguas, previsualizar el recorrido y guardar la tabla que se compila en C++. Se aplica a 30 salas. El mástil solo tiene una zona y el laberinto usa la combinación de piezas.

@@ -40,6 +40,15 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         try:apply_paths(deepcopy(scene),shapes(scene),edits)
         except PathError:continue
         raise AssertionError(edits)
+    rectangle=[[280,55],[312,55],[312,73],[280,73]]
+    for template,corners in [(True,rectangle),(5,rectangle),(0,[[280,55]]*4),
+            (0,[[-1,55],*rectangle[1:]]),(0,[rectangle[i] for i in (0,2,1,3)])]:
+        try:apply_paths(deepcopy(scene),shapes(scene)+[corners],[],[template])
+        except PathError:continue
+        raise AssertionError((template,corners))
+    mast=json.loads((rooms/'0017.json').read_bytes())
+    apply_paths(mast,shapes(mast)+[rectangle],[],[0])
+    assert mast['routes']==[[[0,0,0]],[[1,1,1]]]
     hold=json.loads((rooms/'0008.json').read_bytes())
     original=direct_links(hold)
     assert (1,2) not in original
@@ -136,6 +145,40 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         page.fill('#vertex2-0','144')
         page.click('#undo')
         assert page.input_value('#vertex2-0')=='145'
+        page.locator('#areas button').nth(4).click()
+        page.click('#addArea')
+        page.mouse.click(*screen(312,73))
+        page.mouse.click(*screen(280,55))
+        page.wait_for_selector('#link-4')
+        assert page.locator('#areas button').count()==6
+        page.check('#link-4')
+        page.click('#vertices')
+        page.fill('#vertex0-0','278')
+        page.click('#preview')
+        page.mouse.click(*screen(155,105))
+        with page.expect_response('**/preview-path') as extended:
+            page.mouse.click(*screen(300,65))
+        path=extended.value.json()
+        assert path['areas']==[0,2,1,4,5] and path['path'][-1]==[300,65],path
+        assert json.loads(source.read_bytes())==updated
+        page.screenshot(path=root/'build/editor-zona-nueva.png',full_page=True)
+        page.click('#save')
+        page.wait_for_selector('#status:text("Guardado.")')
+        extended=json.loads(source.read_bytes())
+        assert extended['areas'][:5]==updated['areas']
+        assert extended['areas'][5]==dict(corners=[[278,55],*rectangle[1:]],flags=0,depth=1,scale=32768)
+        assert direct_links(extended)==direct_links(updated)|{(4,5)}
+        page.reload()
+        page.wait_for_selector('#path:text("0038.json")')
+        page.click('#pathsTab')
+        page.locator('#areas button').nth(5).click()
+        assert page.input_value('#vertex0-0')=='278'
+        page.click('#addArea')
+        page.mouse.click(*screen(278,55))
+        page.mouse.click(*screen(239,34))
+        page.wait_for_selector('#link-5')
+        page.click('#undo')
+        assert page.locator('#areas button').count()==6
         page.set_viewport_size({'width':375,'height':780})
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth') and not errors,errors
         page.fill('#vertex2-0','146')

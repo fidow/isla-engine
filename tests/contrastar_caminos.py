@@ -12,12 +12,23 @@ def maps():
     for room in room_ids:
         scene=json.loads((root/'game/rooms'/f'{room}.json').read_text('utf8'))
         yield room,scene
-        if room=='0039' or len(scene['areas'])<2:continue
+        if room=='0039':continue
+        shapes=[a['corners'] for a in scene['areas']]
+        source,x,y=next((i,x,y) for i,a in enumerate(scene['areas']) if not a['flags']&128
+                        for x,y in a['corners'] if 0<=x<scene['width'] and 0<=y<scene['height'])
+        u=x+9 if x+9<scene['width'] else x-9
+        v=y+7 if y+7<scene['height'] else y-7
+        rectangle=[[x,y],[u,y],[u,v],[x,v]]
+        extended=deepcopy(scene)
+        apply_paths(extended,shapes+[rectangle],[[source,len(shapes),True]],[source])
+        assert extended['areas'][:-1]==scene['areas']
+        assert direct_links(extended)==direct_links(scene)|{(source,len(shapes))}
+        yield room,extended
+        if len(scene['areas'])<2:continue
         original=direct_links(scene)
         copy=deepcopy(scene)
         rebuild_routes(copy,original)
         assert scene['routes']==copy['routes'],room
-        shapes=[a['corners'] for a in scene['areas']]
         for opened in (True,False):
             candidate=next(((a,b) for a,b,state in connections(scene,shapes) if state!=opened),None)
             if candidate is None:continue

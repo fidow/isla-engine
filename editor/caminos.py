@@ -154,8 +154,30 @@ def rebuild_routes(room,links):
     room['routes']=[old if expand(old)==expand(new) else new
                     for old,new in zip(room['routes'],rows,strict=True)]
 
-def apply_paths(room,shapes,edits):
-    count=len(room['areas'])
+def append_areas(room,shapes,templates):
+    areas=room['areas']
+    for corners,source in zip(shapes,templates,strict=True):
+        i=len(areas)
+        require(type(source) is int and 0<=source<i,'Selecciona una zona de referencia válida.')
+        require(isinstance(corners,list) and len(corners)==4 and
+                all(valid_point(p) and 0<=p[0]<room['width'] and 0<=p[1]<room['height'] for p in corners),
+                f'La zona {i} necesita cuatro vértices dentro del fondo.')
+        turns=[cross(corners[j-2],corners[j-1],corners[j]) for j in range(4)]
+        require(min(turns)>0 or max(turns)<0,f'La zona {i} debe tener cuatro esquinas y ser convexa.')
+        require(all(set(map(tuple,corners))!=set(map(tuple,a['corners'])) for a in areas),
+                f'La zona {i} coincide con otra existente.')
+        template=areas[source]
+        areas.append(dict(corners=corners,depth=template['depth'],scale=template['scale'],flags=0))
+        # El mástil solo tiene una zona y su tabla original está vacía.
+        while len(room['routes'])<len(areas):
+            n=len(room['routes'])
+            room['routes'].append([[n,n,n]])
+
+def apply_paths(room,shapes,edits,templates=()):
+    base=len(room['areas'])
+    require(isinstance(templates,(list,tuple)) and isinstance(shapes,list) and
+            len(shapes)==base+len(templates),'La cantidad de zonas ha cambiado.')
+    count=len(shapes)
     require(isinstance(edits,list) and len(edits)<=count*(count-1)//2,'Lista de pasos incorrecta.')
     original=direct_links(room)
     links=original.copy()
@@ -168,7 +190,10 @@ def apply_paths(room,shapes,edits):
         seen.add((a,b))
         if enabled:links.add((a,b))
         else:links.discard((a,b))
-    changed=apply_geometry(room,shapes,original-links)
+    changed=apply_geometry(room,shapes[:base],original-links)
+    if templates:
+        append_areas(room,shapes[base:],templates)
+        changed.extend(range(base,count))
     if links!=original:
         for a,b in links-original:
             require(touching(shapes,a,b),f'Las zonas {a} y {b} no se tocan.')

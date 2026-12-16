@@ -8,7 +8,10 @@ const paths={
     this.index=0
     this.testing=false
     this.linking=false
+    this.templates=[]
+    this.baseShapes=scene.areas.map(a=>structuredClone(a.corners))
     this.edits=new Map()
+    $('addArea').hidden=id==='0039'
     this.pairs=[]
     $('links').hidden=id==='0039'||scene.areas.length<2
     this.points=[]
@@ -22,37 +25,42 @@ const paths={
     $('map').setAttribute('aria-label',this.active?'Zonas de movimiento y vértices':'Fondo con zona interactiva y punto de llegada')
     $('count').textContent=(this.active?scene.areas.length+' zonas':scene.objects.length+' objetos')+' · '+scene.width+' × '+scene.height
   },
-  changed(){return this.edits.size>0||this.shapes.some((v,i)=>JSON.stringify(v)!==JSON.stringify(room.areas[i].corners))},
+  changed(){return this.templates.length>0||this.edits.size>0||this.shapes.some((v,i)=>JSON.stringify(v)!==JSON.stringify(room.areas[i].corners))},
   restore(){this.load(room);this.show()},
   show(){
     const list=$('areas')
     list.replaceChildren()
-    room.areas.forEach((a,i)=>{
+    $('links').hidden=id==='0039'||this.shapes.length<2
+    $('count').textContent=this.shapes.length+' zonas · '+room.width+' × '+room.height
+    this.baseShapes.forEach((corners,i)=>{
       const b=document.createElement('button')
-      const count=new Set(a.corners.map(String)).size
-      b.textContent='Zona '+i+' · '+['','Punto','Tramo','Triángulo','Polígono'][count]+(maze.blocked(i)?' · Inactiva':'')
+      const count=new Set(corners.map(String)).size
+      b.textContent='Zona '+i+' · '+['','Punto','Tramo','Triángulo','Polígono'][count]+(i>=room.areas.length?' · Nueva':maze.blocked(i)?' · Inactiva':'')
       b.value=i
       b.onclick=()=>{this.index=i;this.test(false,this.linking)}
       list.append(b)
     })
     $('vertices').onclick=()=>this.test(false)
+    $('addArea').onclick=()=>this.test(false,false,!this.creating)
     $('links').onclick=()=>this.test(false,true)
     $('preview').onclick=()=>this.test(true)
     this.test(false)
   },
-  test(value,linking=false){
+  test(value,linking=false,creating=false){
+    this.creating=creating
+    $('addArea').setAttribute('aria-pressed',creating)
     this.linking=linking
     $('neighbors').hidden=!linking
     $('pathNote').hidden=linking
     $('links').setAttribute('aria-pressed',linking)
     this.serial++
     this.testing=value;this.points=[];this.result=null
-    $('vertices').setAttribute('aria-pressed',!value&&!linking)
+    $('vertices').setAttribute('aria-pressed',!value&&!linking&&!creating)
     $('preview').setAttribute('aria-pressed',value)
-    $('guide').textContent=linking?'Marca los pasos que se pueden recorrer en ambos sentidos. Las líneas discontinuas indican pasos cerrados.':value?'Marca primero el origen y luego el destino sobre el fondo.':
+    $('guide').textContent=creating?'Marca dos esquinas opuestas. La zona nueva usará la escala y profundidad de la zona '+this.index+'.':linking?'Marca los pasos que se pueden recorrer en ambos sentidos. Las líneas discontinuas indican pasos cerrados.':value?'Marca primero el origen y luego el destino sobre el fondo.':
       'Elige una zona y arrastra sus puntos amarillos o escribe las coordenadas X e Y.'
-    $('corners').hidden=value||linking
-    $('object').textContent=value?'Probar ruta':'Zona '+this.index+(linking?' · Pasos directos':' · Movimiento')
+    $('corners').hidden=value||linking||creating
+    $('object').textContent=creating?'Nueva zona':value?'Probar ruta':'Zona '+this.index+(linking?' · Pasos directos':' · Movimiento')
     for(const b of $('areas').children)b.setAttribute('aria-current',!value&&Number(b.value)===this.index)
     this.fields()
     if(linking)this.showLinks()
@@ -125,7 +133,7 @@ const paths={
     holder.replaceChildren()
     this.vertices=[]
     const seen=new Set()
-    room.areas[this.index].corners.forEach((p,j)=>{
+    this.baseShapes[this.index].forEach((p,j)=>{
       if(seen.has(String(p)))return
       seen.add(String(p))
       const marker=String.fromCharCode(65+this.vertices.length)
@@ -149,13 +157,34 @@ const paths={
     })
   },
   move(j,next){
-    const origin=room.areas[this.index].corners[j]
-    room.areas.forEach((a,i)=>a.corners.forEach((p,k)=>{
+    const origin=this.baseShapes[this.index][j]
+    this.baseShapes.forEach((corners,i)=>corners.forEach((p,k)=>{
+      if(i!==this.index&&(i>=room.areas.length||this.index>=room.areas.length))return
       if(p[0]===origin[0]&&p[1]===origin[1])this.shapes[i][k]=[...next]
     }))
     this.draw()
   },
   down(p){
+    if(this.creating){
+      if(!this.points.length){
+        this.points.push(p)
+        this.draw()
+        $('guide').textContent='Marca la esquina opuesta. Pulsa Nueva zona para cancelar.'
+        return
+      }
+      const [x,y]=this.points[0],[u,v]=p
+      if(x===u||y===v)return status('El rectángulo necesita ancho y altura.',true)
+      const left=Math.min(x,u),right=Math.max(x,u),top=Math.min(y,v),bottom=Math.max(y,v)
+      const corners=[[left,top],[right,top],[right,bottom],[left,bottom]]
+      this.templates.push(this.index)
+      this.index=this.shapes.length
+      this.baseShapes.push(corners)
+      this.shapes.push(structuredClone(corners))
+      this.show()
+      this.test(false,true)
+      $('areas').lastElementChild.scrollIntoView({block:'nearest'})
+      return
+    }
     if(this.linking){
       const i=this.shapes.findIndex((_,j)=>{
         const [x,y]=this.center(j)
@@ -181,7 +210,7 @@ const paths={
     if(distance*map.clientWidth/map.width>14)delete start.vertex
   },
   drag(p){
-    if(this.linking||this.testing||start.vertex===undefined)return
+    if(this.creating||this.linking||this.testing||start.vertex===undefined)return
     if(!start.moved&&p[0]===start.x&&p[1]===start.y)return
     start.moved=true
     const j=start.vertex
@@ -190,7 +219,7 @@ const paths={
   },
   draw(){
     const valid=this.shapes.every((corners,i)=>corners.every((p,j)=>p.every((v,k)=>
-      Number.isInteger(v)&&(v===room.areas[i].corners[j][k]||(v>=0&&v<(k?room.height:room.width))))))
+      Number.isInteger(v)&&(v===this.baseShapes[i][j][k]||(v>=0&&v<(k?room.height:room.width))))))
     const dirty=this.changed()
     $('save').disabled=busy||!dirty||!valid
     $('undo').disabled=!dirty
@@ -203,7 +232,7 @@ const paths={
       ctx.strokeStyle=active?'#ffcd62':'#6fffea'
       ctx.fillStyle=active?'#ffb33665':'#00deba20'
       if(maze.pair&&maze.blocked(i)&&!active)return
-      ctx.setLineDash(maze.blocked(i)?[3,3]:[])
+      ctx.setLineDash(i<room.areas.length&&maze.blocked(i)?[3,3]:[])
       ctx.beginPath()
       for(const [x,y] of corners)ctx.lineTo(x+.5,y+.5)
       ctx.closePath();ctx.fill();ctx.stroke()
@@ -214,7 +243,7 @@ const paths={
       ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#071d39';ctx.stroke()
     }
     if(this.linking&&valid)this.drawLinks(size)
-    else if(!this.testing){
+    else if(!this.testing&&!this.creating){
       this.vertices.forEach((j,i)=>{
         const p=this.shapes[this.index][j]
         if(!p.every(Number.isFinite))return
@@ -238,7 +267,7 @@ const paths={
   },
   async request(endpoint){
     const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({room:id,revision,shapes:this.shapes,links:[...this.edits.values()],points:this.points,pair:maze.pair,layoutRevision:maze.data?.revision})})
+      body:JSON.stringify({room:id,revision,shapes:this.shapes,templates:this.templates,links:[...this.edits.values()],points:this.points,pair:maze.pair,layoutRevision:maze.data?.revision})})
     const data=await res.json()
     if(!res.ok)throw Error(data.error||'No se pudo procesar el mapa.')
     return data
@@ -262,7 +291,10 @@ const paths={
       this.pairs=this.pairs.map(([a,b,old])=>[a,b,this.edits.get(a+','+b)?.[2]??old])
       this.edits.clear()
       if(this.linking)this.linkFields()
-      this.shapes.forEach((c,i)=>room.areas[i].corners=structuredClone(c))
+      room.areas=data.areas
+      this.templates=[]
+      this.baseShapes=room.areas.map(a=>structuredClone(a.corners))
+      for(const b of $('areas').children)b.textContent=b.textContent.replace(' · Nueva','')
       this.draw()
       status('Guardado. Recompila el juego para aplicar los cambios.')
     }catch(e){status(e.message,true)}

@@ -11,10 +11,10 @@ root=base.parent
 sys.path.insert(0,str(root/'tools'))
 if __package__:
     from . import laberinto
-    from .caminos import PathError,apply_geometry,apply_paths,connections,preview
+    from .caminos import PathError,apply_paths,connections,preview
 else:
     import laberinto
-    from caminos import PathError,apply_geometry,apply_paths,connections,preview
+    from caminos import PathError,apply_paths,connections,preview
 from ramas import validate, GraphError, FLAGS, TOPICS
 books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','callejon','astillero','boda','desenlace','creditos')
 static={f'/{p}':base/p for p in ['editor.js','estilo.css']}
@@ -231,13 +231,14 @@ class Editor(BaseHTTPRequestHandler):
                     elif self.path=='/save-layer' or pair is not None:
                         raise PathError('Selecciona el laberinto.')
                     edits=request.get('links',[])
-                    if name=='0039' and (edits or self.path=='/path-links'):
+                    templates=request.get('templates',[])
+                    if name=='0039' and (templates or edits or self.path=='/path-links'):
                         raise PathError('El laberinto calcula los pasos al combinar las piezas.')
                     if self.path=='/path-links':
                         # Mostrar también las conexiones que se pueden volver a activar.
-                        apply_geometry({**deepcopy(data),'routes':[]},request['shapes'])
+                        apply_paths({**deepcopy(data),'routes':[]},request['shapes'],[],templates)
                         return self.send(200,dict(links=connections(data,request['shapes'])))
-                    changed=apply_paths(data,request['shapes'],edits)
+                    changed=apply_paths(data,request['shapes'],edits,templates)
                     if name=='0039':
                         if changed:laberinto.protect_connections(before,data,layouts,changed)
                         if pair is not None:laberinto.rebuild(data,layouts,pair)
@@ -248,7 +249,7 @@ class Editor(BaseHTTPRequestHandler):
                         for i in changed:before['areas'][i]['corners']=data['areas'][i]['corners']
                         data=before
                     revision=commit(self.server.rooms,self.server.backups,path,'sala-'+name,raw,revision,data)
-                    return self.send(200,dict(revision=revision,changed=changed,routes=data["routes"]))
+                    return self.send(200,dict(revision=revision,changed=changed,routes=data["routes"],areas=data["areas"]))
                 if self.path=='/save-room':
                     revision=save_room(self.server.rooms,self.server.backups,request)
                 else:revision=save(self.server.folder,self.server.backups,request)
