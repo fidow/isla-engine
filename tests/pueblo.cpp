@@ -594,6 +594,45 @@ int main(){
     CHECK(game.doorOpen);
     walk(715-game.screen.camera,105);
     CHECK(game.location==Bar&&game.music()==&barMusic);
+    {
+        Town::Diners guests;
+        for(int i=0;i<9;++i){
+            bool hold=i==1||i==3||i==5||i==8;
+            for(int visit=0;visit<2;++visit){
+                guests.begin(i,12);
+                for(int t=0;t<12;++t){
+                    guests.advance();
+                    constexpr int normal[]={0,1,2,2,1,0};
+                    int expected=hold?(visit?2-std::min(t,2):std::min(t,2)):normal[std::min(t,5)];
+                    CHECK(guests.poses[i]==expected);
+                }
+            }
+        }
+        auto tavern=loadGame(saveGame(game));
+        CHECK(tavern);
+        auto& service=tavern->service;
+        for(int table=0;table<29;++table){
+            service.reset(0,table);
+            for(int i=0;i<60&&service.phase!=2;++i)service.step();
+            CHECK(service.phase==2&&!service.cook.path.empty());
+            for(int i=0;i<25;++i)service.step();
+            auto goal=service.cook.path.back();
+            auto before=service.cook.pos;
+            service.watchTable({goal.x+5,goal.y},tavern->town);
+            CHECK(!service.departure.x);
+            service.watchTable({goal.x+4,goal.y},tavern->town);
+            CHECK(service.departure==before&&service.cook.pos==before&&service.elapsed==0);
+            for(int i=0;i<10;++i)service.step();
+            auto record=saveGame(*tavern);
+            auto tag=record.find("@DETOUR");
+            CHECK(tag!=std::string::npos);
+            auto restored=loadGame(record);
+            CHECK(restored&&restored->service.table==service.table);
+            CHECK(restored->service.cook.pos==service.cook.pos&&restored->service.cook.path==service.cook.path);
+            record.replace(tag+8,record.find(' ',tag+8)-tag-8,"999");
+            CHECK(!loadGame(record));
+        }
+    }
     save();
     walk(313,65);
     CHECK(game.screen.camera==320);

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.49 · Las mesas de la taberna
+
+Cuatro grupos de comensales alternan entre dos posturas y otros cinco vuelven al reposo en el mismo turno. El fuego y los dos grupos de imágenes del fondo avanzan con cada paso. Si Guybrush ocupa el destino del cocinero, este elige otra vez entre los 29 objetos de servicio. Se conserva el desvío al guardar la partida.
+
+El índice registra 938 de 1.152 bloques con lógica parcialmente implementados (81,4 %). Quedan 214 por revisar. La distancia al destino se mide sobre el mapa transitable y falta cotejarla con DOS.
+
 ## 0.61.48 · Las visiones de la tienda vudú
 
 La esfera sube y baja con dos destellos azules por movimiento. El verde marca la aparición o la despedida de la vidente. Si Guybrush ya pasó las tres pruebas en la primera consulta, la segunda profecía continúa sin una nueva aparición. Escape restaura la paleta de la tienda.

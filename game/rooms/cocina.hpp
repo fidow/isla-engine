@@ -6,7 +6,27 @@ struct Service {
     Actor cook{bar::chef,{595,125},Left};
     int delay=0,table=0,phase=0,elapsed=0;
     bool open=false,warning=false;
+    // LS 217 vigila la mesa durante la ida. El último desvío sirve
+    // de origen para repetir solo la parte pendiente al cargar.
+    Point departure{};
+    Direction heading=Left;
+    Point target()const{
+        for(auto& obj:bar::scene.objects)if(obj.id==341+table)return obj.approach;
+        return bar::approach323;
+    }
+    void redirect(int index,Point from,Direction facing){
+        departure=from;heading=facing;table=index;elapsed=0;phase=2;
+        cook.pos=from;cook.facing=facing;
+        cook.walk(bar::walkmap,target());
+    }
+    void watchTable(Point hero,Town& town){
+        if(phase!=2||cook.path.empty())return;
+        auto at=cook.path.back();
+        if(std::max(std::abs(hero.x-at.x),std::abs(hero.y-at.y))<5)
+            redirect(town.random(29),cook.pos,cook.facing);
+    }
     void reset(int ticks,int index){
+        departure={};heading=Left;
         delay=ticks;table=index;phase=elapsed=0;
         open=warning=false;
         cook.path.clear();
@@ -28,7 +48,7 @@ struct Service {
         cook.step(4,2);
         if(!cook.path.empty())return;
         if(phase==1){
-            for(auto& obj:bar::scene.objects)if(obj.id==341+table) cook.walk(bar::walkmap,obj.approach);
+            cook.walk(bar::walkmap,target());
             phase=2;
         }else if(phase==2){
             cook.walk(bar::walkmap,bar::approach323);

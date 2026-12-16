@@ -69,6 +69,7 @@ inline std::string saveGame(const Coast& game){
     const auto& service=game.service;
     out<<' '<<food.outside<<' '<<food.jumps<<' '<<service.delay<<' '<<service.table
        <<' '<<service.elapsed<<' '<<service.open;
+    if(service.departure.x)out<<" @DETOUR "<<service.departure.x<<' '<<service.departure.y<<' '<<int(service.heading);
     if(cell.offeredMug&&!cell.mugs.otisFree)out<<" OFFERED";
     if(game.location==Location::Jail&&cell.repelled&&!cell.mugs.ratFree)out<<" SPRAY";
     if(game.encounter.met&&game.meeting.excuse<0)out<<" ALLEY";
@@ -315,6 +316,16 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||food.cooked[Kitchen::Pan]||(food.place[0]==Kitchen::Stew&&food.place[2]==Kitchen::Stew)
             ||(!food.outside&&food.place[Kitchen::Fish]!=Kitchen::Counter))return {};
         game->service.reset(delay,table);
+        in>>std::ws;
+        if(version>=23&&!in.eof()&&in.peek()=='@'){
+            std::string tag;
+            Point from{};
+            int heading;
+            if(!(in>>tag>>from.x>>from.y>>heading)||tag!="@DETOUR"||delay||!elapsed
+                ||from.x<1||from.x>595||from.y<1||from.y>144||heading<0||heading>3
+                ||nearest(bar::walkmap,from).distance>2)return {};
+            game->service.redirect(table,from,Direction(heading));
+        }
         for(int i=0;i<elapsed;++i)game->service.step();
         if(game->service.elapsed!=elapsed)return {};
         game->service.open=open;

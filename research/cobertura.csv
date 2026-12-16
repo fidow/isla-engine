@@ -129,25 +129,25 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 96,EN,parcial,game/rooms/costa.hpp,Entrada al primer capítulo y presentación de la portada a pantalla completa,src/salas/DISK_0001/LE/LF_0096/RO/EN.sc,ae524b84fd382965cb5669c5090ad9176cea12b3a7dc3f72102d18ef4e964f7f
 96,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0096/RO/EX.sc,752d7b19c5906cf34ab2016f5f32de5b9c7858b5fb9a27a598985c651475bf1f
 96,LS_0200,parcial,game/rooms/costa.hpp,"Tema 104, espera por duración o salto de portada y entrada al muelle",src/salas/DISK_0001/LE/LF_0096/RO/LS_0200.sc,dd3d8f3918a147b2986c374e160e520cb5740e948f8f5ec698c69c4801e24714
-28,EN,parcial,game/rooms/pueblo.hpp,Ambiente inicial y animaciones,src/salas/DISK_0002/LE/LF_0028/RO/EN.sc,8433bb43ba88a7b155b4770a6888943af143405c1a08a3864c00bdb491d28ad0
+28,EN,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/EN.sc,8433bb43ba88a7b155b4770a6888943af143405c1a08a3864c00bdb491d28ad0
 28,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/EX.sc,9e1ddd5eb26fa9eab66adfc5b86f831a9b4cb4e2aa655d2d83211686477cf4d9
-28,LS_0200,parcial,game/rooms/pueblo.hpp,Ambiente inicial y animaciones,src/salas/DISK_0002/LE/LF_0028/RO/LS_0200.sc,be8cc387bf5afee5ac8ee1413ce26402e909c5c43685df71a277ed3e4273f241
+28,LS_0200,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/LS_0200.sc,be8cc387bf5afee5ac8ee1413ce26402e909c5c43685df71a277ed3e4273f241
 28,LS_0201,parcial,game/rooms/costa.hpp,Cámara y cortina,src/salas/DISK_0002/LE/LF_0028/RO/LS_0201.sc,3d36b42d771f4ec4335ae5ea130a2fdecd1e8a361c86b6885501dc894af6eb18
 28,LS_0202,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/LS_0202.sc,b5e6631a07d0660ef8538e5af6914d5ca7465ab2390a1c63a12a626680231146
 28,LS_0203,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/LS_0203.sc,537ffd2bcc78e051f80e1e9787d934b7ecf0e27cd9f0732f0c587413fef1e107
-28,LS_0204,parcial,game/rooms/pueblo.hpp,Ambiente inicial y animaciones,src/salas/DISK_0002/LE/LF_0028/RO/LS_0204.sc,82f08698c7492987abc2e382bc4398f70d3022397fa0627c82aac9db05127a29
-28,LS_0205,parcial,game/rooms/cocina.hpp,Ciclo del cocinero,src/salas/DISK_0002/LE/LF_0028/RO/LS_0205.sc,8424f32ab836d3e75730e5bf6004ead0226765dd3427f84551410af849a1ded4
-28,LS_0206,parcial,game/rooms/pueblo.hpp,Ambiente inicial y animaciones,src/salas/DISK_0002/LE/LF_0028/RO/LS_0206.sc,a972b9f687de8af7102b619e8d4dc0798ef6e852e5ac76e1d2c490011106787b
-28,LS_0207,parcial,game/rooms/pueblo.hpp,Ambiente inicial y animaciones,src/salas/DISK_0002/LE/LF_0028/RO/LS_0207.sc,66dde8809d37385c8a5c68dd4a4fe10d72d1db62c2389431334a6616a63c979f
-28,LS_0208,parcial,game/rooms/pueblo.hpp,Ambiente inicial y animaciones,src/salas/DISK_0002/LE/LF_0028/RO/LS_0208.sc,5dd76a520793644436b4e23d1007566b183f99308d4c72699ab18474c97a5223
-28,LS_0209,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/LS_0209.sc,bf8b96c046e0dbc294eab1e6c3038080b97477e4075c467f831f52d154b3bd69
-28,LS_0210,parcial,game/rooms/pueblo.hpp,Ambiente inicial y animaciones,src/salas/DISK_0002/LE/LF_0028/RO/LS_0210.sc,97556faf21894389abb155611a2e98ce5bbf1dff113603dc005195c3ca407113
-28,LS_0211,parcial,game/rooms/cocina.hpp,Ciclo del cocinero,src/salas/DISK_0002/LE/LF_0028/RO/LS_0211.sc,51e16be5c083cb6a31959c55d03dccbf7fc1f955924abef2cd5a58fa237aa8a5
-28,LS_0212,parcial,game/rooms/cocina.hpp,Ciclo del cocinero,src/salas/DISK_0002/LE/LF_0028/RO/LS_0212.sc,309795aee0f5768f3c4bf91a9a918bdf111fd6f362a53f302894ec9579c23e2c
+28,LS_0204,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/LS_0204.sc,82f08698c7492987abc2e382bc4398f70d3022397fa0627c82aac9db05127a29
+28,LS_0205,parcial,game/rooms/cocina.hpp,Aparición y esperas del cocinero,src/salas/DISK_0002/LE/LF_0028/RO/LS_0205.sc,8424f32ab836d3e75730e5bf6004ead0226765dd3427f84551410af849a1ded4
+28,LS_0206,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/LS_0206.sc,a972b9f687de8af7102b619e8d4dc0798ef6e852e5ac76e1d2c490011106787b
+28,LS_0207,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/LS_0207.sc,66dde8809d37385c8a5c68dd4a4fe10d72d1db62c2389431334a6616a63c979f
+28,LS_0208,parcial,game/rooms/pueblo.hpp,"Selección de los comensales, ciclo de seis imágenes y alternancia según clase y estado",src/salas/DISK_0002/LE/LF_0028/RO/LS_0208.sc,5dd76a520793644436b4e23d1007566b183f99308d4c72699ab18474c97a5223
+28,LS_0209,parcial,game/rooms/pueblo.hpp,"Selección de los comensales, ciclo de seis imágenes y alternancia según clase y estado",src/salas/DISK_0002/LE/LF_0028/RO/LS_0209.sc,bf8b96c046e0dbc294eab1e6c3038080b97477e4075c467f831f52d154b3bd69
+28,LS_0210,parcial,game/rooms/pueblo.hpp,"Selección de los comensales, ciclo de seis imágenes y alternancia según clase y estado",src/salas/DISK_0002/LE/LF_0028/RO/LS_0210.sc,97556faf21894389abb155611a2e98ce5bbf1dff113603dc005195c3ca407113
+28,LS_0211,parcial,game/rooms/cocina.hpp,Aparición y esperas del cocinero,src/salas/DISK_0002/LE/LF_0028/RO/LS_0211.sc,51e16be5c083cb6a31959c55d03dccbf7fc1f955924abef2cd5a58fa237aa8a5
+28,LS_0212,parcial,game/rooms/cocina.hpp,Aparición y esperas del cocinero,src/salas/DISK_0002/LE/LF_0028/RO/LS_0212.sc,309795aee0f5768f3c4bf91a9a918bdf111fd6f362a53f302894ec9579c23e2c
 28,LS_0214,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/LS_0214.sc,be4242b76e62a43c556251b9b439d4a40410b95271a6443ee17e178229a55fd9
 28,LS_0215,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/LS_0215.sc,15d250fe29e14dd60d7c9fcd6856369a1a0a533b04b52323b4fbfd96ad5ac930
-28,LS_0216,parcial,game/rooms/cocina.hpp,Ciclo del cocinero,src/salas/DISK_0002/LE/LF_0028/RO/LS_0216.sc,8747e2553cbd3d772b34ef43cd57cd1b0e5a645122cdb32399169d31024de979
-28,LS_0217,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/LS_0217.sc,362e8a38fdfb545da55e52afc45acaac21c2d76aade6c38b82ae6a3f74166678
+28,LS_0216,parcial,game/rooms/cocina.hpp,Recorrido del cocinero y cambio de mesa si Guybrush ocupa el destino,src/salas/DISK_0002/LE/LF_0028/RO/LS_0216.sc,8747e2553cbd3d772b34ef43cd57cd1b0e5a645122cdb32399169d31024de979
+28,LS_0217,parcial,game/rooms/cocina.hpp,Recorrido del cocinero y cambio de mesa si Guybrush ocupa el destino,src/salas/DISK_0002/LE/LF_0028/RO/LS_0217.sc,362e8a38fdfb545da55e52afc45acaac21c2d76aade6c38b82ae6a3f74166678
 28,LS_0218,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/LS_0218.sc,cd95ccc1191baeb5c8e222aa1d9e1c7275ee1017063c28017a1b4ead46070862
 28,LS_0220,parcial,game/dialogues/taberna.hpp,"Jefes, tres pruebas y perro",src/salas/DISK_0002/LE/LF_0028/RO/LS_0220.sc,4aeb4f6ca420c2719fe7e1fa9002b7cd7068625dcf90be882cbe90d75e55dfa4
 28,LS_0221,parcial,game/dialogues/mesas.hpp,Colores de los tres interlocutores,src/salas/DISK_0002/LE/LF_0028/RO/LS_0221.sc,73d0497829cc9f58f427c359005bdc0ed74670f47b73fa5acbd44669da4f59cd

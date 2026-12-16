@@ -306,6 +306,10 @@ En el editor de diálogos, selecciona **Mirador · Vigía**. Las tres claves de 
 
 ### Taberna
 
+En `game/rooms/pueblo.hpp`, `Town::Diners` guarda una postura por mesa. El modo rápido elige entre nueve grupos cada 12 a 21 pasos. Los grupos 344, 350, 356 y 365 alternan entre dos extremos. Los cinco restantes hacen un recorrido de seis imágenes. Para comprobar los gestos sobre el lienzo usa `python tests/comensales.py` con la web en el puerto 8138.
+
+Durante la ida, `Service::watchTable` compara la posición de Guybrush con el punto de llegada de la ruta. Si ambos ejes difieren en menos de cinco píxeles, vuelve a sortear el destino sin desplazar al cocinero. Las partidas con desvíos añaden `@DETOUR` seguido de las coordenadas y la orientación al iniciar la última ruta. El tiempo de marcha cuenta desde ese cambio. Las partidas anteriores se reproducen desde la cocina.
+
 En la primera mitad del bar usa clic derecho o «Hablar a» sobre Mancomb, Esteban, el vendedor y el perro. En la otra mitad, habla con los tres piratas de la mesa y elige «Quiero ser un pirata». Pulsa un número o haz clic en la frase. Intro o clic avanza una página. Esc salta las páginas restantes de la respuesta en curso. Si ya hay opciones en pantalla, Esc cierra la conversación. Para guardar, termina de hablar y espera a que el personaje se detenga.
 
 En la calle usa «Abrir» en las puertas pequeñas para atravesar los pasadizos. Prueba «Mirar» sobre el reloj antes y después de volver por el arco del muelle. El arco bajo el reloj lleva a la calle alta. La tienda vudú se abre desde la puerta que hay a la derecha del reloj. El indicador «Diálogo pendiente» señala conversaciones aún sin portar.

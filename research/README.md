@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 936 tienen cobertura parcial y 713 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 216 con lógica por revisar.
+De los 1.649 bloques, 938 tienen cobertura parcial y 711 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 214 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -42,7 +42,7 @@ Las referencias siguientes son locales a cada LF salvo los SC globales. La migra
 |---|---|
 | 33 OC_0436 y OC_0437, 28 OC_0322 | 436 lleva a la entrada 458. Las dos caras de la puerta 437 y 322 comparten estado. Bit 446 activa SC_0117 una única vez. |
 | SC_0117, SC_0001 | El río y el camarote usan 70 y 72. Actores 9 y 6 con vestuarios 32 y 54. Se separaron 17 intervenciones de texto en barco.json, con los cortes de espera. Pistas 100 y 101 para barco y bar. Cronología en pasos de 30 Hz y fuente de la introducción aproximadas. |
-| 28 EN, LS_0200 a 0212, LS_0214 a 0218 | La cámara elige entre centros 160 y 480 al cruzar x=320. El cocinero sale con un retardo de 30 a 50 segundos. Si el jugador intenta entrar cuando está dentro, la espera posterior al aviso es de unos 10 segundos. El acceso depende de que cruce x=310. Faltan variaciones de los avisos y la reelección de mesa cuando se interpone Guybrush. |
+| 28 EN, LS_0200 a 0212, LS_0214 a 0218 | La cámara elige entre centros 160 y 480 al cruzar x=320. El cocinero sale con un retardo de 30 a 50 segundos y vuelve a elegir mesa si Guybrush ocupa su destino. El acceso depende de que cruce x=310. Quedan variantes de los avisos. [Comensales y selección de mesa](comensales.md). |
 | 41 EN, OC_0324, OC_0331, OC_0333, OC_0378, OC_0894, OC_0901 | La puerta trasera activa las zonas 3 y 4. La carne y el pescado pasan de la sala al inventario y al dueño 13, que representa el interior de la olla. LS_0213 y LS_0214 cambian el nombre tras cocinar. Faltan los condimentos. |
 | 41 EN, EX, LS_0201 a 0212 | La primera llegada de la gaviota depende de la posición del protagonista. El bit 424 recuerda esa visita y el bit 100 bloquea el tablón tras recoger el pescado. Véase [Sonidos de la cocina y vuelos de la gaviota](gaviota.md). |
 | 41 OC_0901, LS_0213 y 0214 | La olla conserva el condimento y lo transmite a la carne y al pescado al retirarlos por separado. Véase [Estofado y pétalo](estofado.md). |

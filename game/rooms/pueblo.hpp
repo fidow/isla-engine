@@ -115,14 +115,34 @@ struct Town {
             return;
         }
     }
-    int fire=325,guest=0,frame=0,wait=1,lightsWait=300;
+    // LS 204, 208–210. Las cuatro mesas de clase 6 alternan sus extremos.
+    struct Diners {
+        std::array<int,9> poses{};
+        int seat=0,frame=0,wait=1,direction=0;
+        static bool alternating(int i){return i==1||i==3||i==5||i==8;}
+        void begin(int index,int ticks){
+            seat=index;wait=ticks;frame=0;
+            direction=alternating(index)?(poses[index]==0?1:-1):0;
+        }
+        void advance(){
+            constexpr int cycle[]={0,1,2,2,1,0};
+            if(direction){
+                if(frame<3)poses[seat]=direction>0?frame:2-frame;
+            }else if(frame<6)poses[seat]=cycle[frame];
+            if(frame<6)++frame;
+        }
+    } diners;
+    int fire=325,lightsWait=300;
     std::array<bool,10> lights{};
     void tick(Location location){
         if(location==Location::Bar){
             pirates.step();
-            if(pirates.tick%3==0)fire=325+random(3);
-            if(--wait<=0){guest=random(9);frame=12;wait=12+random(10);}
-            if(frame>0)--frame;
+            fire=325+random(3);
+            if(--diners.wait<=0){
+                int seat=random(9);
+                diners.begin(seat,(25+random(19))/2);
+            }
+            diners.advance();
         }else if(location==Location::Street){
             citizen.step();gang.step();rodent.step();
             if(--lightsWait<=0){
@@ -138,10 +158,9 @@ struct Town {
         if(kitchen)draw(323);
         draw(fire);
         if(deserted)return;
-        constexpr int sequence[]={0,1,2,2,1,0};
-        for(int i=0;i<9;++i)draw(341+3*i+(guest==i?sequence[frame/2]:0));
-        draw(335+(pirates.tick/3)%6);
-        draw(370+(pirates.tick/3)%3);
+        for(int i=0;i<9;++i)draw(341+3*i+diners.poses[i]);
+        draw(335+pirates.tick%6);
+        draw(370+pirates.tick%3);
         draw(pirates.tick%90<30?369:368);
         pirates.render(screen,0,255,false);
     }

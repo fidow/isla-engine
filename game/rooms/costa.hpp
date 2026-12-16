@@ -69,6 +69,7 @@ class Coast : public Mirador {
         if(dest!=location&&town.traffic.started())town.traffic.reset();
         if(dest==Location::Street){town.resetCall();town.ratHover=false;}
         food.selected=food.usingItem=-1;
+        if(dest==Location::Bar)town.diners={};
         if(dest==Location::Bar&&location!=Location::Kitchen){
             if(barTalk.memory.allTrials())service.reset(0,0);
             else service.start(town);
@@ -2380,6 +2381,7 @@ public:
                     if(!service.phase)service.reset(300,town.random(29));
                 }
             }else if(!(pending&&pending->id==323&&service.behind())){
+                service.watchTable(hero.pos,town);
                 service.step();
                 if(!service.phase&&!service.delay&&!service.open&&service.elapsed)service.start(town);
             }
