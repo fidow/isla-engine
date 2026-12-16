@@ -9,6 +9,7 @@
 #include "game/cinematics/fantasmas.hpp"
 #include "game/puzzles/iman.hpp"
 #include "game/cinematics/boda.hpp"
+#include "game/cinematics/visita_herman.hpp"
 
 namespace lookout::departure {
 // Sala 16, OC 248/249 y LS 200. Las dos mitades comparten el eje.
@@ -69,6 +70,7 @@ struct Atlas {
     RiverState water;
     SeaBirds sky;
     SummitScene peak;
+    HermanVisit visitor;
     VillageVisit tribe;
     PlazaGate gate;
     Catacombs caves;
@@ -216,6 +218,7 @@ struct Atlas {
         return exit;
     }
     void enter(Actor& hero,L& l,L next,int b,Point dest,GroveVisit& visit){
+        if(HermanVisit::here(l)&&l!=next)visitor.exit();
         sector=b;l=next;
         hero.pos=nearest(terrain(l),dest).point;hero.path.clear();hero.tick=0;
         if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){
@@ -342,10 +345,19 @@ struct Atlas {
             if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
             return;
         }
-        if(l==L::Summit)peak.draw(s,hero,!text.empty());
+        bool visiting=HermanVisit::here(l)&&visitor.phase!=HermanVisit::Waiting;
+        bool heroTalking=!text.empty()&&(!visiting||text.current().pose!=7);
+        if(l==L::Summit)peak.draw(s,hero,heroTalking);
         else if(peak.stairTicks)Actor{stairs,hero.pos,Front,{},(3-peak.stairTicks)*5,5}.render(s,0,255,false);
         else if(reading&&!text.empty())Actor{reader,hero.pos,Front,{},tick,5}.render(s,0,255,false);
-        else hero.render(s,0,room.actorScale(m.areas.at(nearest(m,hero.pos).area),hero.pos.y),false,!text.empty());
+        else hero.render(s,0,room.actorScale(m.areas.at(nearest(m,hero.pos).area),hero.pos.y),false,heroTalking);
+        if(visiting){
+            visitor.draw(s,l==L::Summit,text,actions);
+            if(visitor.busy()){
+                if(heroTalking)s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-(l==L::Summit?30:54),15);
+                return;
+            }
+        }
         if(peak.busy()||(art.busy()&&text.empty()))return;
         if(text.empty())actions.draw(s,obj);
         else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);

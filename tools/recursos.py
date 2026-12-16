@@ -428,6 +428,7 @@ def export():
     if len(beach['beachVisit0'])!=5:raise ValueError('Se esperan cinco llamadas del mono')
     if len(beach['mazeReactions'])!=26:raise ValueError('Se esperan 26 respuestas del laberinto')
     chapter.update(beach)
+    chapter.update(read('game/dialogues/herman.json'))
     chapter.update(read('game/dialogues/boda.json'))
     chapter.update(read('game/dialogues/desenlace.json'))
     if content.keys() & chapter.keys():raise ValueError('Claves de diálogo repetidas')

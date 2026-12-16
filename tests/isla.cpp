@@ -135,6 +135,59 @@ static void checkPortrait(Screen& screen){
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
 }
+static void checkHerman(){
+    using V=departure::HermanVisit;
+    using H=departure::HermanTalk;
+    for(bool pond:{false,true}){
+        V visitor;
+        Dialogue text;
+        departure::VillageVisit tribe;
+        Actor hero{guybrush,{182,132},Right,{}};
+        for(int pass=0;pass<2;++pass){
+            auto room=pond?Location::Pond:Location::Summit;
+            auto step=[&]{return visitor.step(room,hero,text,tribe,false);};
+            for(int i=0;i<100;++i)CHECK(!step());
+            hero.path={{190,132}};
+            CHECK(!step()&&visitor.delay==60);
+            for(int i=0;i<65;++i)CHECK(!step());
+            hero.path.clear();
+            CHECK(visitor.step(room,hero,text,tribe,true)==false);
+            for(int i=0;i<150&&!visitor.talk.active;++i)CHECK(step());
+            CHECK(visitor.talk.active&&visitor.talk.options().size()==3);
+            CHECK(text.current().text==departure::lines.at(pond?"herman00D7":"herman0050").front());
+            text.clear();visitor.talk.choose(0,text);
+            CHECK(visitor.talk.encounters==pass+1);
+            if(pass){
+                CHECK(visitor.talk.menu==H::Introduction&&visitor.talk.options().size()==4);
+                text.clear();visitor.talk.choose(1,text);
+            }
+            text.clear();
+            for(int i=0;i<150&&visitor.busy();++i)step();
+            CHECK(visitor.phase==V::Waiting);
+            visitor.exit();
+            hero.path={{182,132}};
+            CHECK(!step()&&visitor.delay==-1);
+            hero.path.clear();pond=!pond;
+        }
+        CHECK(visitor.summitSeen&&visitor.pondSeen);
+        tribe.picker=tribe.accepted=true;
+        visitor.pos={120,131};
+        visitor.begin(hero,text,Location::Summit,tribe);
+        auto pick=[&](const std::string& id){
+            text.clear();
+            auto ids=visitor.talk.topics();
+            auto at=std::find(ids.begin(),ids.end(),id);
+            CHECK(at!=ids.end());
+            visitor.talk.choose(int(at-ids.begin()),text);
+        };
+        pick("0350");pick("0F18");pick("0F6C");pick("10B0");
+        text.clear();visitor.step(Location::Summit,hero,text,tribe,false);
+        CHECK(tribe.key&&!tribe.picker);
+        pick("11D1");text.clear();
+        for(int i=0;i<=450;++i)visitor.step(Location::Summit,hero,text,tribe,false);
+        CHECK(visitor.phase==V::Return);
+    }
+}
 static void checkFlights(Screen& screen){
     using F=departure::Finale;
     using Flight=departure::MapFlight;
@@ -320,6 +373,7 @@ int main(){
     using enum Location;
     Coast game;
     checkEndingMusic(game);
+    checkHerman();
     checkFlights(game.screen);
     checkRetries(game.screen);
     checkPortrait(game.screen);

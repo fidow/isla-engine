@@ -139,6 +139,14 @@ Desde **F8 → Aldea → 4**, pulsa **I → 6 → F8** para añadir el mini-ído
 
 Tras el agradecimiento, camina hacia la izquierda y entra por la puerta abierta. Usa **Coger** con el recogeplátanos y sal por esa misma puerta. El utensilio cabe por la puerta, pero no por el agujero. Al volver al poblado, la ofrenda sigue entregada.
 
+### Encuentros con Herman
+
+En **F8 → Rutas → 4** camina hacia el centro de la cima y espera. Herman entra desde abajo. La tecla **5** en la pestaña Rutas lleva a la charca. Para probar cómo cambia su presentación visita ambos lugares en la misma partida sin volver a elegir un destino de depuración.
+
+Los saludos, respuestas y preguntas se editan en `game/dialogues/herman.json`. Las claves conservan el desplazamiento del texto para cotejarlo con SC 92. Las ramas se encuentran en `game/cinematics/charla_herman.hpp` y los recorridos en `game/cinematics/visita_herman.hpp`. El campo opcional `VISITOR` conserva las visitas a los dos lugares y el progreso de la charla. Las partidas antiguas parten sin esas marcas. El guardado durante la conversación queda deshabilitado hasta recuperar el control.
+
+Ejecuta `python research/herman.py` para contrastar los textos y los recorridos con los originales. Con el servidor web en el puerto 8138, `python tests/herman.py` comprueba la primera visita a la cima y `python tests/cumbre.py` continúa hasta el saliente.
+
 ### La llave de Herman
 
 **F8 → Llave → 1** empieza en la choza después de la ofrenda. Coge el recogeplátanos de la pared. Sal por la puerta, camina hacia la derecha y habla con Herman. Elige «Tengo tu recoge-plátanos». También puedes elegir **Dar**, pulsar el recogeplátanos del inventario y después a Herman. A cambio recibes la llave de la Cabeza de Mono.

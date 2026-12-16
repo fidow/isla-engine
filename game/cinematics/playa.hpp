@@ -29,7 +29,7 @@ struct Landing {
     Dialogue text;
     Actor animal{monkey,{90,90},Right,{}};
     Actor guest{castaway,{90,90},Right,{}};
-    bool busy()const{return atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
+    bool busy()const{return atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
     void say(std::string key){
         for(auto& page:lines.at(key))text.say(Voice::Other,page);
     }
@@ -363,6 +363,8 @@ struct Landing {
                     if(--atlas.peak.stairTicks==0)finish(hero,where);
                     break;
                 }
+                if(where==Location::Cliff)atlas.visitor.talk.sanctuary=true;
+                if(atlas.visitor.step(where,hero,text,atlas.tribe,atlas.peak.busy()||pending))break;
                 if(where==Location::Summit&&atlas.peak.step(hero,text)){pending=0;break;}
                 if(where==Location::Grove)visit.step(hero,text);
                 else if(where==Location::Jungle){hero.step(1,1);if(!gap.rowing&&!atlas.gate.latched&&atlas.monkeyRoom==where)visit.mapStep(hero);}

@@ -1,12 +1,12 @@
 {
   "resumen": {
-    "pendientes": 693,
+    "pendientes": 688,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 196,
+    "con_logica_por_revisar": 191,
     "formas_repetidas": 9,
     "bloques_agrupados": 29,
-    "forma_unica": 167,
+    "forma_unica": 162,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },

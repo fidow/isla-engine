@@ -34,6 +34,10 @@ grove='game/cinematics/mono.hpp'
 atlas='game/rooms/archipielago.hpp'
 river='game/puzzles/charca.hpp'
 peak='game/cinematics/cumbre.hpp'
+visitor='game/cinematics/visita_herman.hpp'
+partial(11,'LS206 EX',visitor,'Movimiento, espera del saliente, entrada de Herman y limpieza al salir')
+partial(40,'LS202 EX',visitor,'Aparición de Herman desde la orilla y retirada al salir')
+partial(20,'SC95',visitor,'Espera tras la despedida y salida por la cima o la charca')
 partial(15,'OC185 LS203',atlas,'Subida a la terraza por los peldaños')
 partial(16,'EN',atlas,'Entrada en la terraza y representación de la escultura según la orientación actual')
 partial(16,'OC246 OC247 OC291 LS201 LS202',atlas,'Terraza, primera nota, lectura y enlaces')

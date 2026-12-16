@@ -22,4 +22,4 @@ python3 research/cumbre.py build/34-peak.csv
 
 ## Ambiente y límites
 
-SC 45 mueve dos aves en las salas 11, 15, 20 y 80. La versión C++ utiliza el traje 17, el rectángulo de cada sala y la corrección por distancia al centro de cámara salvo en el cauce. La semilla es independiente de la del mono. El estado ambiental se reinicia al cargar. Faltan las visitas de Herman, la interacción completa con las rocas y los cambios posteriores del paisaje. Las entradas nuevas siguen marcadas como parciales.
+SC 45 mueve dos aves en las salas 11, 15, 20 y 80. La versión C++ utiliza el traje 17, el rectángulo de cada sala y la corrección por distancia al centro de cámara salvo en el cauce. La semilla es independiente de la del mono. El estado ambiental se reinicia al cargar. La [visita de Herman](herman.md) comienza al caminar. Faltan la interacción completa con las rocas y los cambios posteriores del paisaje. Las entradas nuevas siguen marcadas como parciales.

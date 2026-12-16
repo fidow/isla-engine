@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.60 · Herman en la cima y en la charca
+
+Herman espera a que Guybrush empiece a caminar y se detenga antes de acercarse. En la cima espera también al final del rebote. Cada lugar conserva su propia visita. El orden de los encuentros determina si Herman se despide enseguida o se presenta. El guardado recuerda las preguntas, las visitas y las esperas pendientes.
+
+El índice registra 961 de 1.152 bloques con lógica parcialmente implementados (83,4 %). Quedan 191 por revisar. El guion común ya tiene textos editables. Falta integrar sus apariciones en otras salas y cotejar las rutas y gestos con DOS.
+
 ## 0.61.59 · Persecución sobre Mêlée
 
 La descripción del rival ya no detiene los 272 pasos de reacción. Al perder el turno la frase desaparece en el quinto paso del reintento. Los cinco vuelos del mapa y los reintentos comparten un cálculo de distancia y escala. La persecución espera a que salgan de pantalla los restos de la iglesia.

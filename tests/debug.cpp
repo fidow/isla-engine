@@ -719,7 +719,15 @@ int main(){
     island=create(destinations[JungleStart]);
     if(!travel(28,27,3)||!travel(119,59,80)||!travel(146,127,80,true)
        ||island->landing.gap.held!=2||!travel(315,120,3)||!travel(316,161,2))return 118;
-    if(!travel(124,3,4)||!travel(221,157,40)||!travel(81,132,40,true)||island->landing.atlas.notes!=4||!travel(156,139,4)||!travel(308,132,5)
+    if(!travel(124,3,4)||!travel(221,157,40))return 119;
+    island->click({81,132},true);
+    for(int t=0;t<2000&&!island->landing.atlas.visitor.talk.active;++t)island->step();
+    if(island->landing.atlas.notes!=4||island->landing.text.empty()||
+       island->landing.text.current().text!=lookout::departure::lines.at("herman00D7").front())return 365;
+    island->skip();island->key('1');island->skip();run(150);
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||!island->landing.atlas.visitor.pondSeen||island->landing.atlas.visitor.talk.encounters!=1)return 366;
+    if(!travel(156,139,4)||!travel(308,132,5)
        ||!travel(14,167,4)||!travel(132,196,2))return 119;
     if(!travel(121,3,4)||!travel(116,131,15)||!travel(116,124,15,true)
        ||!island->landing.atlas.water.identified||!travel(117,131,15,true)
@@ -745,7 +753,16 @@ int main(){
     if(!travel(125-island->screen.camera,40,16)||!travel(225,114,16,true)
         ||island->landing.atlas.notes!=32||!travel(269,45,11))return 130;
     island->draw();
-    island->click({292,135});run(120);
+    island->click({292,135});run(180);
+    auto& visitor=island->landing.atlas.visitor;
+    if(!visitor.summitSeen||!visitor.talk.active||!saveGame(*island).empty())return 361;
+    island->skip();
+    if(visitor.talk.options().size()!=3)return 362;
+    island->key('3');island->skip();run(150);
+    if(visitor.busy()||visitor.talk.encounters!=1)return 363;
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||!island->landing.atlas.visitor.summitSeen)return 364;
+    island->draw();
     island->click({344-island->screen.camera,121});
     bool sawWindow=false,sawFall=false;
     for(int t=0;t<380;++t){

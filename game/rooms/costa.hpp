@@ -1565,6 +1565,11 @@ public:
             return;
         }
         if(onIsland()){
+            auto& visitor=landing.atlas.visitor;
+            if(visitor.busy()){
+                if(visitor.talk.active&&code>='1'&&code<='9')visitor.talk.choose(code-'1',landing.text);
+                return;
+            }
             auto& finale=landing.atlas.wedding.finale;
             if(finale.active()){finale.key(code,landing.text);return;}
             if(landing.atlas.wedding.phase!=departure::Wedding::Free){
@@ -1782,6 +1787,7 @@ public:
         if(onIsland()){
             auto& tribe=landing.atlas.tribe;
             auto& nav=landing.atlas.navigatorTalk;
+            if(landing.text.empty()&&landing.atlas.visitor.click(p,screen,hero,location,landing.text,tribe))return;
             auto& home=landing.atlas.home;
             if(home.active()){
                 if(!landing.text.empty()&&(!home.chatter()||p.y<144))landing.text.advance();
@@ -2513,7 +2519,7 @@ public:
         if(encounter.busy()){encounter.draw(screen,hero,actions.cursor.y);return;}
         if(onIsland()){
             landing.draw(screen,hero,actions,location);
-            if(!landing.atlas.art.busy()&&!landing.atlas.telescope.busy()&&location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&landing.text.empty()){
+            if(!landing.atlas.visitor.busy()&&!landing.atlas.art.busy()&&!landing.atlas.telescope.busy()&&location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&landing.text.empty()){
                 bool cave=departure::CaveLighting::underground(location);
                 if(!weddingRoom(location))screen.label(cabin.page==lastIslandPage()?U"< Volver":U"Objetos >",{63,189},
                     cave?(actions.cursor.y>=189&&actions.cursor.x>=63&&actions.cursor.x<150?6:12):14);

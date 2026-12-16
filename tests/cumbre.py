@@ -53,7 +53,11 @@ with sync_playwright() as pw:
     page.wait_for_timeout(5500)
     peak=snap('cima',debug=True)
     tap(292,135)
-    page.wait_for_timeout(4200)
+    page.wait_for_timeout(5400)
+    key('Escape')
+    key('3')
+    key('Escape')
+    page.wait_for_timeout(2700)
     snap('saliente',debug=True)
     tap(212,121)
     palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0011.json').read_bytes())]

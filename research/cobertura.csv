@@ -1321,7 +1321,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 20,SC_0092,parcial,game/cinematics/aldea.hpp,"Conversación, intercambio del recogeplátanos, salida y examen de la llave",src/salas/DISK_0007/LE/LF_0020/SC_0092.sc,ed0da7ce1a21a067766e72c9ba6f88709737756eafe07887179a650a55cab1bf
 20,SC_0093,parcial,game/cinematics/aldea.hpp,"Conversación, intercambio del recogeplátanos, salida y examen de la llave",src/salas/DISK_0007/LE/LF_0020/SC_0093.sc,17ec537d3a07daa3b9294d1471fb6ccc491581babbab153232191f36fa9aa6b7
 20,SC_0094,parcial,game/cinematics/aldea.hpp,"Conversación, intercambio del recogeplátanos, salida y examen de la llave",src/salas/DISK_0007/LE/LF_0020/SC_0094.sc,4c14a0453b340a8645fc31eddc3869d91b7d929fded550d00252e776bd63bdf8
-20,SC_0095,sin revisar,,,src/salas/DISK_0007/LE/LF_0020/SC_0095.sc,43f38f2a5c6948e9816f9dfd8d6d7ff0f3d3a1175a29cd1eea96ff8e47c308af
+20,SC_0095,parcial,game/cinematics/visita_herman.hpp,Espera tras la despedida y salida por la cima o la charca,src/salas/DISK_0007/LE/LF_0020/SC_0095.sc,43f38f2a5c6948e9816f9dfd8d6d7ff0f3d3a1175a29cd1eea96ff8e47c308af
 20,SC_0161,parcial,game/rooms/archipielago.hpp,Lectura de notas y archivo de memos,src/salas/DISK_0007/LE/LF_0020/SC_0161.sc,13e7e9cedbb36835bd0ffc4b6cd919d426eae57aa75a57fffd8f9ceb05bec712
 20,SC_0162,parcial,game/rooms/archipielago.hpp,Lectura de notas y archivo de memos,src/salas/DISK_0007/LE/LF_0020/SC_0162.sc,0ca618e9e0b87e0f82f2d1577d5e14feda995ee0571155d4faaf7e7d9427ef1d
 20,SC_0163,parcial,game/rooms/archipielago.hpp,Lectura de notas y archivo de memos,src/salas/DISK_0007/LE/LF_0020/SC_0163.sc,788db1da4039fd6b972028b1ea5809dbff50f6edd8b015287a253fd6ea6690de
@@ -1400,14 +1400,14 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 95,EN,sin revisar,,,src/salas/DISK_0007/LE/LF_0095/RO/EN.sc,bd12743812857a115c472471e38dfb4101d8d8092a713a2fc4435200b9faf773
 95,EX,sin revisar,,,src/salas/DISK_0007/LE/LF_0095/RO/EX.sc,ca2b7f5b101b847c4016fa0959648d63fb87652836aa2b0f0e7cc552cf4470c7
 11,EN,parcial,game/cinematics/cumbre.hpp,"Cajas de paso, caída, falsa ventana, rebote y cierre del saliente",src/salas/DISK_0008/LE/LF_0011/RO/EN.sc,3af2f98769bebb5610ba6757604a1a7745e1917ea19faa01b17aa2f0ed714bc1
-11,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/EX.sc,2d55eba3d7712c99131a8c42602d630e36e99f290eee6d616f88cd1cb62357d1
+11,EX,parcial,game/cinematics/visita_herman.hpp,"Movimiento, espera del saliente, entrada de Herman y limpieza al salir",src/salas/DISK_0008/LE/LF_0011/RO/EX.sc,2d55eba3d7712c99131a8c42602d630e36e99f290eee6d616f88cd1cb62357d1
 11,LS_0200,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0200.sc,e4e290bef4f80a5cf79aa6453c80b4e180d2869027c249e27b819e11b9737bcf
 11,LS_0201,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0201.sc,7bb5e9e90a06d2f4c4baa727b023bbf6f03da2d140169f8b56fd66a4f6c74793
 11,LS_0202,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0202.sc,8e3e2c35c56e88774bce10a111cdb59a7878a6ed3a92c24c0672c11b6fe72296
 11,LS_0203,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0203.sc,7ea083a9730e26b532ad846b8884791cd69ac3c474277dea41d4dda0f48ae3a9
 11,LS_0204,parcial,game/cinematics/cumbre.hpp,"Cajas de paso, caída, falsa ventana, rebote y cierre del saliente",src/salas/DISK_0008/LE/LF_0011/RO/LS_0204.sc,e516411886449753e9e132e11c17a51dab3bd483203a54f83ee575511928cc4a
 11,LS_0205,parcial,game/cinematics/cumbre.hpp,"Cajas de paso, caída, falsa ventana, rebote y cierre del saliente",src/salas/DISK_0008/LE/LF_0011/RO/LS_0205.sc,46507286c96b057ee6076c074abb6306056a6f6e4ecdb7fdcd90bde74d67551f
-11,LS_0206,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0206.sc,967510c40bb6d150b2860f65a71037c4331cb0b4b9c7e9b8e1fc7d60cd7ee528
+11,LS_0206,parcial,game/cinematics/visita_herman.hpp,"Movimiento, espera del saliente, entrada de Herman y limpieza al salir",src/salas/DISK_0008/LE/LF_0011/RO/LS_0206.sc,967510c40bb6d150b2860f65a71037c4331cb0b4b9c7e9b8e1fc7d60cd7ee528
 11,LS_0207,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0207.sc,3ceabdd522f482f525826d2de833ceb890d055419e1c32cff16d6ff1c9eb93e1
 11,OC_0122,parcial,game/rooms/archipielago.hpp,Camino de vuelta y examen de la roca inicial,src/salas/DISK_0008/LE/LF_0011/RO/OC_0122.sc,6f9ebf060685812512daeccd7b138bc69dd1343cc08a7346d846e7c81b7cd44e
 11,OC_0123,parcial,game/rooms/archipielago.hpp,Camino de vuelta y examen de la roca inicial,src/salas/DISK_0008/LE/LF_0011/RO/OC_0123.sc,46828e8a5c96900486638db39943e8a279f2e50cfd92bae5b6b62ee36118352f
@@ -1595,10 +1595,10 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 27,OC_0320,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0320.sc,3acc5ea0f4d513a2b5a31aecded8e059dded229e35c8849d5a18a09604ba95f0
 27,OC_0321,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0321.sc,2dadda74a4bbc3bd9ec69b62aa460d25b53b68d5fdc29858dc41a147dc644655
 40,EN,parcial,game/puzzles/charca.hpp,"Terreno, agua animada y respuestas en la charca",src/salas/DISK_0008/LE/LF_0040/RO/EN.sc,bdb473ab9892b0f7a9efca8d9e9d971751ebd2dd5b0617d2bf904f938200070c
-40,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0040/RO/EX.sc,a804ead90a1d4e8946d3c6723a62c029cb564deddf0baa732b152e7bfd5bd4f9
+40,EX,parcial,game/cinematics/visita_herman.hpp,Aparición de Herman desde la orilla y retirada al salir,src/salas/DISK_0008/LE/LF_0040/RO/EX.sc,a804ead90a1d4e8946d3c6723a62c029cb564deddf0baa732b152e7bfd5bd4f9
 40,LS_0200,parcial,game/puzzles/charca.hpp,"Terreno, agua animada y respuestas en la charca",src/salas/DISK_0008/LE/LF_0040/RO/LS_0200.sc,815c0985ab54f069700a275b1526a489dd4617b189604adb80c6e13b21ffa6b5
 40,LS_0201,parcial,game/puzzles/charca.hpp,"Terreno, agua animada y respuestas en la charca",src/salas/DISK_0008/LE/LF_0040/RO/LS_0201.sc,1207f27ca53396c17515a532508a3f00b908d8691a252f8b12659ed5b3807e73
-40,LS_0202,sin revisar,,,src/salas/DISK_0008/LE/LF_0040/RO/LS_0202.sc,0959bc0dafe871c6f857bef248b380764c3f708a6ad93f4df18c284540f6d60c
+40,LS_0202,parcial,game/cinematics/visita_herman.hpp,Aparición de Herman desde la orilla y retirada al salir,src/salas/DISK_0008/LE/LF_0040/RO/LS_0202.sc,0959bc0dafe871c6f857bef248b380764c3f708a6ad93f4df18c284540f6d60c
 40,OC_0297,parcial,game/rooms/archipielago.hpp,"Nota en la charca seca, cuerda fuera de alcance y regreso",src/salas/DISK_0008/LE/LF_0040/RO/OC_0297.sc,e8ccfe44fea5562ef737ed9e4b0fbd07ab0c5167985f796f0b5848ac9513780c
 40,OC_0567,sin revisar,,,src/salas/DISK_0008/LE/LF_0040/RO/OC_0567.sc,c8c75d1941f5da9578a8d7ec6fc439f8e179a4005e3f64b6c4a2126cfc30631f
 40,OC_0568,sin revisar,,,src/salas/DISK_0008/LE/LF_0040/RO/OC_0568.sc,7def844d3c5ede824918d111cdd818d4c36038ee2d7eee7331c56aff17661833
