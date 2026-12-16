@@ -62,9 +62,10 @@
       <p>Selecciona una capa en la lista y arrástrala dentro del marco amarillo. El cambio se aplicará a todas las combinaciones de esa pieza.</p>
     </div>
     <div id="pathTools" hidden>
-      <div class="tabs"><button id="vertices" aria-pressed="true">Mover vértices</button><button id="preview" aria-pressed="false">Probar ruta</button></div>
+      <div class="tabs"><button id="vertices" aria-pressed="true">Mover vértices</button><button id="links" aria-pressed="false">Conexiones</button><button id="preview" aria-pressed="false">Probar ruta</button></div>
       <p id="guide"></p>
       <div id="corners"></div>
+      <div id="neighbors" hidden aria-label="Pasos directos"></div>
       <p id="pathNote">Los vértices compartidos se mueven juntos. Las líneas discontinuas son zonas inactivas. La prueba usa el mapa base, sin los cambios temporales de la historia.</p>
     </div>
     <div id="objectTools">

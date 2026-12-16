@@ -7,6 +7,10 @@ const paths={
     this.serial++
     this.index=0
     this.testing=false
+    this.linking=false
+    this.edits=new Map()
+    this.pairs=[]
+    $('links').hidden=id==='0039'||scene.areas.length<2
     this.points=[]
     this.result=null
     this.shapes=scene.areas.map(a=>structuredClone(a.corners))
@@ -18,7 +22,7 @@ const paths={
     $('map').setAttribute('aria-label',this.active?'Zonas de movimiento y vértices':'Fondo con zona interactiva y punto de llegada')
     $('count').textContent=(this.active?scene.areas.length+' zonas':scene.objects.length+' objetos')+' · '+scene.width+' × '+scene.height
   },
-  changed(){return this.shapes.some((v,i)=>JSON.stringify(v)!==JSON.stringify(room.areas[i].corners))},
+  changed(){return this.edits.size>0||this.shapes.some((v,i)=>JSON.stringify(v)!==JSON.stringify(room.areas[i].corners))},
   restore(){this.load(room);this.show()},
   show(){
     const list=$('areas')
@@ -28,25 +32,93 @@ const paths={
       const count=new Set(a.corners.map(String)).size
       b.textContent='Zona '+i+' · '+['','Punto','Tramo','Triángulo','Polígono'][count]+(maze.blocked(i)?' · Inactiva':'')
       b.value=i
-      b.onclick=()=>{this.index=i;this.test(false)}
+      b.onclick=()=>{this.index=i;this.test(false,this.linking)}
       list.append(b)
     })
     $('vertices').onclick=()=>this.test(false)
+    $('links').onclick=()=>this.test(false,true)
     $('preview').onclick=()=>this.test(true)
     this.test(false)
   },
-  test(value){
+  test(value,linking=false){
+    this.linking=linking
+    $('neighbors').hidden=!linking
+    $('pathNote').hidden=linking
+    $('links').setAttribute('aria-pressed',linking)
     this.serial++
     this.testing=value;this.points=[];this.result=null
-    $('vertices').setAttribute('aria-pressed',!value)
+    $('vertices').setAttribute('aria-pressed',!value&&!linking)
     $('preview').setAttribute('aria-pressed',value)
-    $('guide').textContent=value?'Marca primero el origen y luego el destino sobre el fondo.':
+    $('guide').textContent=linking?'Marca los pasos que se pueden recorrer en ambos sentidos. Las líneas discontinuas indican pasos cerrados.':value?'Marca primero el origen y luego el destino sobre el fondo.':
       'Elige una zona y arrastra sus puntos amarillos o escribe las coordenadas X e Y.'
-    $('corners').hidden=value
-    $('object').textContent=value?'Probar ruta':'Zona '+this.index+' · Movimiento'
+    $('corners').hidden=value||linking
+    $('object').textContent=value?'Probar ruta':'Zona '+this.index+(linking?' · Pasos directos':' · Movimiento')
     for(const b of $('areas').children)b.setAttribute('aria-current',!value&&Number(b.value)===this.index)
     this.fields()
+    if(linking)this.showLinks()
     this.draw()
+  },
+  async showLinks(){
+    const ticket=this.serial
+    this.pairs=[]
+    $('neighbors').textContent='Buscando zonas contiguas…'
+    try{
+      const data=await this.request('/path-links')
+      if(ticket!==this.serial)return
+      this.pairs=data.links
+      for(const [a,b] of this.edits.values())
+        if(!this.pairs.some(([i,j])=>i===a&&j===b))this.pairs.push([a,b,false])
+      this.linkFields()
+      this.draw()
+    }catch(e){if(ticket===this.serial)$('neighbors').textContent=e.message}
+  },
+  linkFields(){
+    const list=$('neighbors')
+    list.replaceChildren()
+    const targets=this.pairs.filter(([a,b])=>a===this.index||b===this.index)
+    if(!targets.length)list.textContent='Esta zona no toca ninguna otra.'
+    for(const [a,b,original] of targets){
+      const other=this.index===a?b:a,key=a+','+b
+      const label=document.createElement('label'),box=document.createElement('input')
+      box.type='checkbox';box.id='link-'+other
+      box.checked=this.edits.get(key)?.[2]??original
+      box.onchange=()=>{
+        if(box.checked===original)this.edits.delete(key)
+        else this.edits.set(key,[a,b,box.checked])
+        this.draw()
+      }
+      label.append(box,' Zona '+other)
+      list.append(label)
+    }
+  },
+  center(i){
+    const corners=this.shapes[i]
+    const padding=9*Math.max(1,map.width/map.clientWidth)
+    return [0,1].map(k=>Math.max(padding,Math.min((k?map.height:map.width)-padding,
+      Math.round(corners.reduce((sum,p)=>sum+p[k],0)/4))))
+  },
+  drawLinks(size){
+    const connected=new Set()
+    for(const [a,b,original] of this.pairs){
+      if(a!==this.index&&b!==this.index)continue
+      const other=a===this.index?b:a
+      const open=this.edits.get(a+','+b)?.[2]??original
+      if(open)connected.add(other)
+      ctx.strokeStyle=open?'#65ffe3':'#ffb3a3'
+      ctx.setLineDash(open?[]:[3,3])
+      ctx.lineWidth=2*size
+      ctx.beginPath();ctx.moveTo(...this.center(a));ctx.lineTo(...this.center(b));ctx.stroke()
+    }
+    ctx.setLineDash([])
+    ctx.textAlign='center';ctx.textBaseline='middle'
+    ctx.font='bold '+10*size+'px sans-serif'
+    this.shapes.forEach((_,i)=>{
+      const [x,y]=this.center(i)
+      ctx.fillStyle=i===this.index?'#ffcd62':connected.has(i)?'#65ffe3':'#152b44'
+      ctx.beginPath();ctx.arc(x,y,8*size,0,Math.PI*2);ctx.fill()
+      ctx.fillStyle=i===this.index||connected.has(i)?'#152b44':'white'
+      ctx.fillText(String(i),x,y)
+    })
   },
   fields(){
     const holder=$('corners')
@@ -84,6 +156,14 @@ const paths={
     this.draw()
   },
   down(p){
+    if(this.linking){
+      const i=this.shapes.findIndex((_,j)=>{
+        const [x,y]=this.center(j)
+        return Math.hypot(p[0]-x,p[1]-y)<=9*Math.max(1,map.width/map.clientWidth)
+      })
+      if(i>=0){this.index=i;this.test(false,true)}
+      return
+    }
     if(this.testing){
       if(this.points.length===2){this.points=[];this.result=null}
       this.serial++;this.points.push(p)
@@ -101,7 +181,7 @@ const paths={
     if(distance*map.clientWidth/map.width>14)delete start.vertex
   },
   drag(p){
-    if(this.testing||start.vertex===undefined)return
+    if(this.linking||this.testing||start.vertex===undefined)return
     if(!start.moved&&p[0]===start.x&&p[1]===start.y)return
     start.moved=true
     const j=start.vertex
@@ -133,7 +213,8 @@ const paths={
       ctx.beginPath();ctx.arc(p[0]+.5,p[1]+.5,3*size,0,2*Math.PI)
       ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#071d39';ctx.stroke()
     }
-    if(!this.testing){
+    if(this.linking&&valid)this.drawLinks(size)
+    else if(!this.testing){
       this.vertices.forEach((j,i)=>{
         const p=this.shapes[this.index][j]
         if(!p.every(Number.isFinite))return
@@ -157,7 +238,7 @@ const paths={
   },
   async request(endpoint){
     const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({room:id,revision,shapes:this.shapes,points:this.points,pair:maze.pair,layoutRevision:maze.data?.revision})})
+      body:JSON.stringify({room:id,revision,shapes:this.shapes,links:[...this.edits.values()],points:this.points,pair:maze.pair,layoutRevision:maze.data?.revision})})
     const data=await res.json()
     if(!res.ok)throw Error(data.error||'No se pudo procesar el mapa.')
     return data
@@ -177,6 +258,10 @@ const paths={
     try{
       const data=await this.request('/save-paths')
       revision=data.revision
+      room.routes=data.routes
+      this.pairs=this.pairs.map(([a,b,old])=>[a,b,this.edits.get(a+','+b)?.[2]??old])
+      this.edits.clear()
+      if(this.linking)this.linkFields()
       this.shapes.forEach((c,i)=>room.areas[i].corners=structuredClone(c))
       this.draw()
       status('Guardado. Recompila el juego para aplicar los cambios.')

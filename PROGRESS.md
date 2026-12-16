@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.11 · Conexiones de movimiento
+
+El [editor de salas](editor/README.md#modificar-caminos-en-una-sala) permite abrir y cerrar pasos bidireccionales entre zonas contiguas, previsualizar el recorrido y guardar la tabla que se compila en C++. Se aplica a 30 salas. El mástil solo tiene una zona y el laberinto usa la combinación de piezas.
+
+Se compararon 3900 rutas de 32 salas con el motor C++ en Windows, incluidas variantes modificadas. En Chromium se cerró y volvió a abrir un paso del mirador sobre una copia. Pasaron las pruebas del editor de caminos, salas y laberinto y las 13 pruebas de Windows. Se generaron los paquetes locales de Windows y web.
+
 ## 0.61.10 · Saltos durante la entrega
 
 Esc avanza por separado la oferta, el primer plano y las indicaciones. Guybrush se acerca y levanta la cabeza aunque se omita el primer diálogo. El grupo termina de retirarse antes de que aparezca la cabeza en el inventario. La pausa del collar comienza al finalizar la explicación. [Contraste de los tres tramos](research/favor-aldea.md#saltos-por-tramos-en-06110).

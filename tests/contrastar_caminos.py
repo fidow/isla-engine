@@ -5,14 +5,33 @@ from tempfile import TemporaryDirectory
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
 from editor.servidor import room_ids
-from editor.caminos import preview,PathError
+from editor.caminos import preview,PathError,connections,apply_paths,direct_links,rebuild_routes
+from copy import deepcopy
+
+def maps():
+    for room in room_ids:
+        scene=json.loads((root/'game/rooms'/f'{room}.json').read_text('utf8'))
+        yield room,scene
+        if room=='0039' or len(scene['areas'])<2:continue
+        original=direct_links(scene)
+        copy=deepcopy(scene)
+        rebuild_routes(copy,original)
+        assert scene['routes']==copy['routes'],room
+        shapes=[a['corners'] for a in scene['areas']]
+        for opened in (True,False):
+            candidate=next(((a,b) for a,b,state in connections(scene,shapes) if state!=opened),None)
+            if candidate is None:continue
+            a,b=candidate
+            changed=deepcopy(scene)
+            apply_paths(changed,shapes,[[a,b,opened]])
+            assert direct_links(changed)==original^{candidate}
+            yield room,changed
 
 def prepare():
     rng=random.Random(560)
     data=[]
     cases=[]
-    for room in room_ids:
-        scene=json.loads((root/'game/rooms'/f'{room}.json').read_text('utf8'))
+    for room,scene in maps():
         areas=scene['areas']
         if not any(not a['flags']&128 for a in areas):continue
         data.append(len(areas))

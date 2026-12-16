@@ -73,7 +73,7 @@ def preview(room,points):
     if path[-1]!=end:path.append(end)
     return dict(path=path,areas=visited)
 
-def apply_geometry(room,shapes):
+def apply_geometry(room,shapes,removed=()):
     areas=room['areas']
     require(isinstance(shapes,list) and len(shapes)==len(areas),'La cantidad de zonas ha cambiado.')
     moves={}
@@ -98,9 +98,80 @@ def apply_geometry(room,shapes):
     for i,row in enumerate(room['routes']):
         for _,_,j in row:
             if i==j or not 0<=j<len(areas) or not ({i,j}&touched):continue
+            if (min(i,j),max(i,j)) in removed:continue
             was=gate(areas[i]['corners'],areas[j]['corners'])[0]
             now=gate(shapes[i],shapes[j])[0]
             require(now<=was,f'El cambio separa las zonas {i} y {j}. Ajusta sus bordes antes de guardar.')
     for i in touched:
         areas[i]['corners']=shapes[i]
     return sorted(touched)
+
+def direct_links(room):
+    """Una ruta al vecino tiene como primer paso el propio vecino."""
+    return {(i,j) for i,row in enumerate(room['routes']) for lo,hi,j in row
+            if i<j and lo<=j<=hi}
+
+def touching(shapes,a,b):
+    return gate(shapes[a],shapes[b])[0]<=1
+
+def connections(room,shapes):
+    links=direct_links(room)
+    return [[a,b,(a,b) in links] for a in range(len(shapes)) for b in range(a+1,len(shapes))
+            if (a,b) in links or touching(shapes,a,b)]
+
+def rebuild_routes(room,links):
+    # Búsqueda desde cada destino. Conservar el primer paso anterior en los empates.
+    count=len(room['areas'])
+    adjacent=[set() for _ in range(count)]
+    for a,b in links:
+        adjacent[a].add(b)
+        adjacent[b].add(a)
+    rows=[[] for _ in range(count)]
+    for target in range(count):
+        distance={target:0}
+        queue=[target]
+        for current in queue:
+            for neighbor in adjacent[current]:
+                if neighbor not in distance:
+                    distance[neighbor]=distance[current]+1
+                    queue.append(neighbor)
+        for origin in queue:
+            step=origin
+            if origin==target and not any(lo<=target<=hi for lo,hi,_ in room['routes'][origin]):
+                continue
+            if origin!=target:
+                choices=[j for j in adjacent[origin] if distance[j]==distance[origin]-1]
+                old=next((j for lo,hi,j in reversed(room['routes'][origin]) if lo<=target<=hi),None)
+                step=old if old in choices else min(choices)
+            row=rows[origin]
+            if row and row[-1][1]==target-1 and row[-1][2]==step:
+                row[-1][1]=target
+            else:
+                row.append([target,target,step])
+    # En el río hay intervalos superpuestos. Como en C++, gana la última regla.
+    def expand(row):
+        return {target:step for lo,hi,step in row for target in range(lo,hi+1)}
+    room['routes']=[old if expand(old)==expand(new) else new
+                    for old,new in zip(room['routes'],rows,strict=True)]
+
+def apply_paths(room,shapes,edits):
+    count=len(room['areas'])
+    require(isinstance(edits,list) and len(edits)<=count*(count-1)//2,'Lista de pasos incorrecta.')
+    original=direct_links(room)
+    links=original.copy()
+    seen=set()
+    for change in edits:
+        require(isinstance(change,list) and len(change)==3,'Paso incorrecto.')
+        a,b,enabled=change
+        require(type(a) is int and type(b) is int and type(enabled) is bool and
+                0<=a<b<count and (a,b) not in seen,'Revisa las zonas de cada paso.')
+        seen.add((a,b))
+        if enabled:links.add((a,b))
+        else:links.discard((a,b))
+    changed=apply_geometry(room,shapes,original-links)
+    if links!=original:
+        for a,b in links-original:
+            require(touching(shapes,a,b),f'Las zonas {a} y {b} no se tocan.')
+        rebuild_routes(room,links)
+        changed=sorted(set(changed)|{i for pair in links^original for i in pair})
+    return changed

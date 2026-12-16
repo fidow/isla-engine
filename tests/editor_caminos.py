@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
 from editor.servidor import server,room_ids
-from editor.caminos import apply_geometry,preview,PathError
+from editor.caminos import apply_geometry,apply_paths,direct_links,preview,PathError
 from copy import deepcopy
 
 def shapes(scene):return [deepcopy(a['corners']) for a in scene['areas']]
@@ -36,6 +36,17 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     check_rejected(scene,lambda s:s[2][2].__setitem__(0,330))
     check_rejected(scene,lambda s:s[2][2].__setitem__(1,False))
     check_rejected(scene,lambda s:s[2][2].__setitem__(0,210))
+    for edits in ([[0,4,True]],[[0,0,False]],[[0,2,1]],[[0,2,False],[0,2,True]],[[0,5,False]]):
+        try:apply_paths(deepcopy(scene),shapes(scene),edits)
+        except PathError:continue
+        raise AssertionError(edits)
+    hold=json.loads((rooms/'0008.json').read_bytes())
+    original=direct_links(hold)
+    assert (1,2) not in original
+    apply_paths(hold,shapes(hold),[[1,2,True]])
+    assert direct_links(hold)==original|{(1,2)}
+    for a,b in [(1,2),(2,1)]:
+        assert any(lo<=b<=hi and step==b for lo,hi,step in hold['routes'][a])
     with server(0,temp/'game/dialogues',temp/'copies') as http:
         threading.Thread(target=http.serve_forever,daemon=True).start()
         browser=pw.chromium.launch()
@@ -90,6 +101,38 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         page.wait_for_selector('#path:text("0038.json")')
         page.click('#pathsTab')
         assert page.input_value('#vertex2-0')=='145'
+        page.click('#links')
+        page.wait_for_selector('#link-2')
+        assert page.is_checked('#link-2')
+        page.uncheck('#link-2')
+        page.locator('#areas button').nth(2).click()
+        page.wait_for_selector('#link-0')
+        assert not page.is_checked('#link-0')
+        page.screenshot(path=root/'build/editor-conexiones.png',full_page=True)
+        page.click('#preview')
+        page.mouse.click(*screen(100,90))
+        page.mouse.click(*screen(260,90))
+        page.wait_for_selector('#status:text("No hay paso")')
+        assert json.loads(source.read_bytes())==updated
+        page.click('#save')
+        page.wait_for_selector('#status:text("Guardado.")')
+        closed=json.loads(source.read_bytes())
+        assert direct_links(closed)==direct_links(updated)-{(0,2)}
+        assert closed['routes'][0]==[[0,0,0]]
+        page.reload()
+        page.wait_for_selector('#path:text("0038.json")')
+        page.click('#pathsTab')
+        page.click('#links')
+        page.check('#link-2')
+        page.click('#preview')
+        page.mouse.click(*screen(100,90))
+        with page.expect_response('**/preview-path') as restored:
+            page.mouse.click(*screen(260,90))
+        assert restored.value.json()['path']==expected
+        page.click('#save')
+        page.wait_for_selector('#status:text("Guardado.")')
+        assert json.loads(source.read_bytes())==updated
+        page.click('#vertices')
         page.fill('#vertex2-0','144')
         page.click('#undo')
         assert page.input_value('#vertex2-0')=='145'
