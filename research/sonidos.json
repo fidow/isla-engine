@@ -470,5 +470,126 @@
       "01DC"
     ],
     "paradas_locales": []
+  },
+  {
+    "sala": 78,
+    "bloque": "SC_0134",
+    "accion": "Explosión sobre el mapa y primera explosión del cielo",
+    "recurso": "assets/sounds/0020.json",
+    "inicios": [
+      "0095"
+    ],
+    "paradas_locales": [],
+    "asignacion": "010B",
+    "traje": 113,
+    "pose": 7,
+    "capa": 0,
+    "control": 120
+  },
+  {
+    "sala": 78,
+    "bloque": "SC_0134",
+    "accion": "Segunda explosión del cielo",
+    "recurso": "assets/sounds/0017.json",
+    "inicios": [],
+    "paradas_locales": [],
+    "asignacion": "0139",
+    "traje": 113,
+    "pose": 9,
+    "capa": 0,
+    "control": 120
+  },
+  {
+    "sala": 78,
+    "bloque": "SC_0134",
+    "accion": "Tercera explosión del cielo",
+    "recurso": "assets/sounds/0019.json",
+    "inicios": [],
+    "paradas_locales": [],
+    "asignacion": "0155",
+    "traje": 113,
+    "pose": 8,
+    "capa": 0,
+    "control": 120
+  },
+  {
+    "sala": 78,
+    "bloque": "SC_0159",
+    "accion": "Fuego artificial visible o fuera de plano",
+    "recurso": "assets/sounds/0017.json",
+    "inicios": [
+      "0087"
+    ],
+    "paradas_locales": [],
+    "asignacion": "005D",
+    "traje": 113,
+    "poses": [
+      7,
+      8,
+      9
+    ],
+    "capa": 0,
+    "control": 120,
+    "inicio_directo": "solo fuera de plano"
+  },
+  {
+    "sala": 78,
+    "bloque": "SC_0159",
+    "accion": "Fuego artificial visible o fuera de plano",
+    "recurso": "assets/sounds/0018.json",
+    "inicios": [
+      "0087"
+    ],
+    "paradas_locales": [],
+    "asignacion": "005D",
+    "traje": 113,
+    "poses": [
+      7,
+      8,
+      9
+    ],
+    "capa": 0,
+    "control": 120,
+    "inicio_directo": "solo fuera de plano"
+  },
+  {
+    "sala": 78,
+    "bloque": "SC_0159",
+    "accion": "Fuego artificial visible o fuera de plano",
+    "recurso": "assets/sounds/0019.json",
+    "inicios": [
+      "0087"
+    ],
+    "paradas_locales": [],
+    "asignacion": "005D",
+    "traje": 113,
+    "poses": [
+      7,
+      8,
+      9
+    ],
+    "capa": 0,
+    "control": 120,
+    "inicio_directo": "solo fuera de plano"
+  },
+  {
+    "sala": 78,
+    "bloque": "SC_0159",
+    "accion": "Fuego artificial visible o fuera de plano",
+    "recurso": "assets/sounds/0020.json",
+    "inicios": [
+      "0087"
+    ],
+    "paradas_locales": [],
+    "asignacion": "005D",
+    "traje": 113,
+    "poses": [
+      7,
+      8,
+      9
+    ],
+    "capa": 0,
+    "control": 120,
+    "inicio_directo": "solo fuera de plano"
   }
 ]

@@ -18,8 +18,39 @@ El código de game/cinematics/desenlace.hpp utiliza recursos generados desde los
 
 ## Epílogo
 
-- LF_0089/SC_0135, SC_0142 y SC_0143. El retrato utiliza las capas 283 a 289. Las dos opciones sobre la cerveza se enlazan con Stan y la rama de Herman en la playa. Las tres últimas respuestas desembocan en SC_0127. Falta la variante con los tripulantes en la choza y los cambios de paleta de LS_0200–0202.
+- LF_0089/SC_0135, SC_0142 y SC_0143. El retrato utiliza las capas 283 a 289. Las dos opciones sobre la cerveza se enlazan con Stan y la rama de Herman en la playa. Las tres últimas respuestas desembocan en SC_0127. La variante con los tripulantes en la choza se detalla en [la vuelta a Mêlée](vuelta-melee.md). Quedan por cotejar los cambios de paleta de LS_0200–0202.
 - Disco 2, LF_0083/SC_0140. Los temas 117 y 118 se reproducen en secuencia. Las tarjetas de SC_0127 se almacenan en game/creditos.json. Se omite la introducción opcional de puntos porque SC_0135 llama a SC_0127 sin argumentos. Se mantienen los nombres y los avisos originales. La tipografía y los tiempos son aproximados.
+
+## Fuegos artificiales
+
+SC 134, 148, 159 y 160 están en el archivo de la sala 78. Los fuegos se ven sobre el cielo de la sala 10 y el retrato de la 89. El recurso CO_0113 está en el disco 1, LF_0010. El actor 12 usa ese traje con las clases [150,148] en SC 134. SC 135 las ajusta mediante [150,20,149] al comenzar el retrato.
+
+### Secuencia inicial
+
+En la rama de disco fijo, SC 134 reproduce el efecto 20 directamente sobre el mapa en 0095. Después carga la sala 10, prepara el traje y los dos guiones de repetición y espera 30 unidades. Los tiempos siguientes separan los ciclos de `breakHere` de las esperas `delay`, que están en unidades de 1/60 s. La simulación usa 30 pasos por segundo.
+
+| Paso en el cielo | Posición | Pose | Ciclos | Imágenes | Efecto |
+|---|---|---|---|---|---|
+| 15 | 190,50 | 6 | 7 | 0–4 | ninguno |
+| 22 | 190,50 | 7 | 10 | 5–12 | 20 |
+| 32 | 200,45 | 9 | 8 | 22–27 | 17 |
+| 40 | 180,60 | 8 | 11 | 13–21 | 19 |
+
+La orden 249 orienta al actor a la derecha. La pose 9 remapea 9 a 2 y 11 a 10. La pose 8 recupera la paleta. La asignación de sonido en 010B precede a la pose 6, pero su acción carece del control 120. Este control aparece antes de la primera imagen de las poses 7, 8 y 9. Por eso el motor reproduce el efecto al iniciar cada explosión. Los marcadores de contador no se dibujan y el último cuadro se mantiene hasta cambiar de pose o retirar al actor.
+
+En el paso 51 se retira el actor. Tras otras 30 unidades, SC 134 arranca SC 160 en modo visible. La repetición dura 300 unidades, del paso 66 al 215 inclusive. SC 134 detiene SC 160 en 017C.
+
+### Repetición y cambios de plano
+
+SC 159 elige la coordenada horizontal sumando dos enteros aleatorios de 0 a 160, de modo que el centro es más probable. La vertical va de 0 a 50, la pose de 7 a 9 y el efecto de 17 a 20. Las órdenes 249 y 248 son equiprobables. El cambio de paleta ocurre si el sorteo de 0 a 2 da cero.
+
+Con el argumento cero, SC 159 coloca al actor en la sala actual, lo anima durante once ciclos y lo retira. Con el argumento uno inicia el sonido directamente en 0087 y espera los mismos once ciclos. SC 160 pasa el argumento, espera a que acabe SC 159 y añade de 30 a 60 unidades antes del siguiente lanzamiento. El motor redondea esta espera hacia arriba a 15–30 pasos.
+
+- SC 148 llama a SC 160 con 1 antes de que Elaine camine hacia el protagonista. El listado prevé las salas 43, 59, 83 y 32. El recorrido implementado usa el astillero.
+- SC 135 arranca el modo visible en 0012. En la rama de disco fijo conserva solo el audio en 0391 durante SC 142, la escena de Stan, y recupera la imagen en 03A6. En 0432 detiene la repetición durante SC 143, en la playa o en la choza. En 0443 reinicia los fuegos al volver al retrato.
+- La cobertura es parcial. El motor usa su propio generador aleatorio, reinicia el ciclo al cambiar de modo y silencia los fuegos al entrar en créditos. SC 135 encadena SC 127 sin una orden explícita de parada final de SC 160. Queda por comparar la sincronización de los cambios de plano con la ejecución original.
+
+`python research/fuegos.py` contrasta los cinco guiones y compara las ocho acciones de ambas orientaciones con el recurso original y assets/animations/0113.json. `python research/sonidos.py --check` distingue las llamadas directas de las asignaciones al traje y comprueba los cuatro efectos.
 
 ## Verificación
 

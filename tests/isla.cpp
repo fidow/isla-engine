@@ -24,7 +24,62 @@ static void checkSave(Coast& game){
     CHECK(restored&&saveGame(*restored)==encoded);
     restored->draw();
 }
+static void checkSkyShow(){
+    using F=departure::Finale;
+    using Sky=departure::SkyShow;
+    F story;
+    Dialogue text;
+    audio::Effects audio;
+    auto& show=story.sky;
+    story.start(F::Aerial);
+    for(int t=1;t<=138;++t){
+        story.step(text);
+        CHECK(show.sound==(t==66?20:0));
+    }
+    CHECK(story.stage==F::Fireworks);
+    int last=-1,bursts=0;
+    for(int t=1;t<=216;++t){
+        story.step(text);
+        if(t<66){
+            int pose=t<15?0:t<22?6:t<32?7:t<40?9:t<51?8:0;
+            CHECK(show.pose==pose);
+            if(pose){
+                Point origin=t<32?Point{190,50}:t<40?Point{200,45}:Point{180,60};
+                CHECK(show.at==origin&&show.green==(pose==9)&&!show.left);
+            }
+            CHECK(show.sound==(t==22?20:t==32?17:t==40?19:0));
+        }else if(t<216){
+            if(show.sound){
+                CHECK(show.sound>=17&&show.sound<=20&&show.age==0);
+                CHECK(show.pose>=7&&show.pose<=9&&show.at.x>=0&&show.at.x<=320&&show.at.y>=0&&show.at.y<=50);
+                CHECK(last<0?t==66:t-last>=26&&t-last<=41);
+                last=t;++bursts;
+            }
+            CHECK(bool(show.pose)==(t-last<11));
+        }
+        show.play(audio);
+        if(t==22)CHECK(audio.playing(sounds::effect0020));
+        if(t==32)CHECK(audio.playing(sounds::effect0017));
+        if(t==40)CHECK(audio.playing(sounds::effect0019));
+    }
+    CHECK(bursts>=4&&story.stage==F::Reunion&&show.mode==Sky::Offscreen);
+    text.say(Voice::Other,U"…");
+    int count=0;
+    for(int i=0;i<120;++i){story.step(text);if(show.sound)++count;}
+    CHECK(count>=2&&story.tick==0);
+    story.start(F::Offer);story.step(text);
+    CHECK(show.mode==Sky::Visible&&show.sound);
+    story.start(F::StanCut);story.step(text);
+    CHECK(show.mode==Sky::Offscreen&&show.sound);
+    story.start(F::HermanCut);story.step(text);
+    CHECK(show.mode==Sky::Quiet&&!show.sound&&!show.pose);
+    story.start(F::Lesson);story.step(text);
+    CHECK(show.mode==Sky::Visible&&show.sound);
+    story.start(F::Credits);story.step(text);
+    CHECK(show.mode==Sky::Quiet&&!show.sound&&!show.pose);
+}
 int main(){
+    checkSkyShow();
     using enum Location;
     Coast game;
     game.key('v');

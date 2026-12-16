@@ -1,5 +1,6 @@
 #pragma once
 #include "game/cinematics/raiz.hpp"
+#include "game/cinematics/fuegos.hpp"
 #include <bit>
 
 namespace lookout::departure {
@@ -117,7 +118,17 @@ struct Finale {
         }else if(verb==Verb::Walk)start(Retry);
         verb=Verb::Walk;selected=false;
     }
+    SkyShow sky;
     void step(Dialogue& d){
+        advanceStory(d);
+        auto mode=SkyShow::Quiet;
+        if(stage==Fireworks)mode=tick<66?SkyShow::Opening:SkyShow::Visible;
+        else if(stage==Reunion||stage==StanCut)mode=SkyShow::Offscreen;
+        else if(stage>=Portrait&&stage<Credits&&stage!=HermanCut)mode=SkyShow::Visible;
+        sky.update(mode,tick);
+        if(stage==Aerial&&tick==66)sky.sound=20;
+    }
+    void advanceStory(Dialogue& d){
         if(stage>=Offer&&stage<Complete&&musicTick<1000000)++musicTick;
         if(!d.empty())return;
         ++tick;
@@ -158,7 +169,7 @@ struct Finale {
             break;
         case Replay:if(tick>=87){start(Spray);tick=50;}break;
         case Aerial:if(tick>=138)start(Fireworks);break;
-        case Fireworks:if(tick>=215)start(Reunion);break;
+        case Fireworks:if(tick>=216)start(Reunion);break;
         case Reunion:
             if(tick==47){say(d,"back0084",10);say(d,"back0096",0);say(d,"back00BE",10);say(d,"back00CC",0);}
             if(tick>=62)start(Portrait);
@@ -204,6 +215,7 @@ struct Finale {
             return;
         }
         s.background(r.background,0);
+        sky.draw(s);
         if(stage==StanCut){
             if(tick<44)Actor{shipyard::seller,{138,std::max(0,tick-30)*5},Front,{},clock,4}.render(s,0,50,false);
             else if(tick<53)Actor{splashStan,{138,70},Front,{},(tick-44)*4,6}.render(s,0,128,false);
@@ -275,11 +287,7 @@ struct Finale {
             return;
         }
         if(stage==Fireworks){
-            if(tick>=15){
-                int t=tick-15;
-                if(t<45)actor(spark,t<22?190:t<33?200:180,t<22?50:t<33?45:60,Right,t<11?6:t<22?7:t<33?9:8,t%11);
-                else if(t>=60)actor(spark,40+(t/18*73)%242,36+(t/18*31)%81,Right,6+(t/18)%4,t%18);
-            }
+            sky.draw(s);
             return;
         }
         if(stage<Map){

@@ -28,6 +28,9 @@ events={
     (14,'OC_0176'):{31:'Ingrediente en la olla'},
     (14,'SC_0105'):{28:'Nube en la cocina'},
     (25,'SC_0107'):{22:'Búsqueda con la cabeza del navegante'},
+    (78,'SC_0134'):{20:'Explosión sobre el mapa y primera explosión del cielo',
+                    17:'Segunda explosión del cielo',19:'Tercera explosión del cielo'},
+    (78,'SC_0159'):{n:'Fuego artificial visible o fuera de plano' for n in range(17,21)},
 }
 with (base/'cobertura.csv').open(encoding='utf8') as file:
     rows={(int(r['sala_de_archivo']),r['bloque']):r for r in csv.DictReader(file)}
@@ -54,6 +57,13 @@ for effect,_ in variants.values():
     events[office][effect]='Ruido aleatorio del despacho'
 cleanup=source((53,'LS_0209'))
 
+spark=json.loads((root/'assets/animations/0113.json').read_bytes())['actions']
+for pose in range(6,10):
+    for direction in (0,1):
+        sequence=spark[str(pose*4+direction)]['0']['frames']
+        assert sequence.count('control120')==(0 if pose==6 else 1)
+        if pose!=6:assert sequence[:2]==['counter','control120']
+
 linked=set()
 triggers=[]
 for key,entries in events.items():
@@ -64,6 +74,12 @@ for key,entries in events.items():
         if key==office and effect!=11:
             operand=r'Local\[2\]'
             details['asignaciones']=[dict(variante=i,origen=addr) for i,(sound,addr) in variants.items() if sound==effect]
+        if key==(78,'SC_0159'):
+            operand=r'Local\[4\]'
+            assert '0050: Exprmode Local[4] = (17 + <VAR_RESULT = getRandomNr(3)>)' in text
+            assert '005D: ActorOps(12,[Sound(Local[4])])' in text
+            details.update(asignacion='005D',traje=113,poses=[7,8,9],capa=0,control=120,
+                           inicio_directo='solo fuera de plano')
         starts=re.findall(rf'^([\dA-F]+): startSound\({operand}\);',text,re.M)
         stops=re.findall(rf'^([\dA-F]+): stopSound\({operand}\);',text,re.M)
         if key==office:
@@ -72,7 +88,13 @@ for key,entries in events.items():
             if effect in (11,26,27):
                 details['paradas_LS_0209']=re.findall(rf'^([\dA-F]+): stopSound\({effect}\);',cleanup,re.M)
                 assert details['paradas_LS_0209']
-        if key==(48,'LS_0204') and effect==9:
+        if key==(78,'SC_0134'):
+            addr,pose={20:('010B',7),17:('0139',9),19:('0155',8)}[effect]
+            assert re.search(rf'^{addr}: ActorOps\(12,.*Sound\({effect}\)',text,re.M)
+            assert f'animateCostume(12,{pose})' in text
+            assert starts==(['0095'] if effect==20 else [])
+            details.update(asignacion=addr,traje=113,pose=pose,capa=0,control=120)
+        elif key==(48,'LS_0204') and effect==9:
             # El evento procede del traje. ActorOps solo asigna el recurso al actor.
             assert not starts and '0061: ActorOps(VAR_EGO,[Costume(35),Sound(9)])' in text
             animation=json.loads((root/'assets/animations/0035.json').read_text('utf8'))
@@ -93,7 +115,7 @@ for key,entries in events.items():
         linked.add(effect)
         triggers.append(dict(sala=key[0],bloque=key[1],accion=description,recurso=asset,
                              inicios=starts,paradas_locales=stops,**details))
-sources=('game/rooms/costa.hpp','game/rooms/carcel.hpp','game/cinematics/ruidos.hpp','game/cinematics/despacho.hpp','game/cinematics/idolo.hpp')
+sources=('game/rooms/costa.hpp','game/rooms/carcel.hpp','game/cinematics/ruidos.hpp','game/cinematics/despacho.hpp','game/cinematics/idolo.hpp','game/cinematics/fuegos.hpp')
 used={int(s) for path in sources for s in re.findall(r'sounds::effect(\d+)',(root/path).read_text('utf8'))}
 assert used==linked,(used-linked,linked-used)
 report=base/'sonidos.json'

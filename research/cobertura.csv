@@ -595,8 +595,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 78,SC_0134,parcial,game/cinematics/desenlace.hpp,"Viaje sobre el mapa, astillero, tiempo de reacción, reintento local, repetición y reencuentro",src/salas/DISK_0003/LE/LF_0078/SC_0134.sc,48c717923179d0ba613068ac3d1ff454991a1b7b8f7db7b43e2d0d9efaa26198
 78,SC_0144,parcial,game/cinematics/desenlace.hpp,"Viaje sobre el mapa, astillero, tiempo de reacción, reintento local, repetición y reencuentro",src/salas/DISK_0003/LE/LF_0078/SC_0144.sc,81e5c46437a46aab290e4febeaa3ba8bc8b56df85e632072d03acf04731c41a3
 78,SC_0148,parcial,game/cinematics/desenlace.hpp,"Viaje sobre el mapa, astillero, tiempo de reacción, reintento local, repetición y reencuentro",src/salas/DISK_0003/LE/LF_0078/SC_0148.sc,f8dbf4ee76fd3fd8f480a7b1d3e6ba5aa0c394f7c1e8f0d110b790e510914eb2
-78,SC_0159,sin revisar,,,src/salas/DISK_0003/LE/LF_0078/SC_0159.sc,4f91aa4e0ed37f176e0ca3e0d1cb8dc9be369219aad38a2efa90fa2380a2b382
-78,SC_0160,sin revisar,,,src/salas/DISK_0003/LE/LF_0078/SC_0160.sc,b48e5fcd450c71c1609b4a78542c7e08564ee14ed1c9236ca70e4e9e97b6b02d
+78,SC_0159,parcial,game/cinematics/fuegos.hpp,"Fuegos artificiales del traje 113, efectos 17 a 20, pausas aleatorias y variante fuera de plano",src/salas/DISK_0003/LE/LF_0078/SC_0159.sc,4f91aa4e0ed37f176e0ca3e0d1cb8dc9be369219aad38a2efa90fa2380a2b382
+78,SC_0160,parcial,game/cinematics/fuegos.hpp,"Fuegos artificiales del traje 113, efectos 17 a 20, pausas aleatorias y variante fuera de plano",src/salas/DISK_0003/LE/LF_0078/SC_0160.sc,b48e5fcd450c71c1609b4a78542c7e08564ee14ed1c9236ca70e4e9e97b6b02d
 89,EN,parcial,game/cinematics/desenlace.hpp,"Conversación con Elaine, gestos, Stan y Herman, tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/RO/EN.sc,7a2b6458f4db8a9e6eec2a755df3e25d51b13ab0824027b03b66285ebdb93cdd
 89,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/EX.sc,281d5944499b289bb0019ebcd0a6bc6cfdb5f08a4ea5b245449429dea3136411
 89,LS_0200,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/LS_0200.sc,347178656f52aa511542ed59d109e6daedefe4d67fd9cbb1fe4a60e4f3592596

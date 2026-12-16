@@ -230,6 +230,14 @@ Elige **1** para viajar. Durante la salida, **Esc** salta al rótulo de la parte
 
 Las partidas de 0.44 guardadas en el acantilado después de la despedida se reanudan con la entrada de la tripulación. El viaje con Herman se puede probar con el estado de pérdida del barco desde depuración. Falta activar esa pérdida durante la aventura.
 
+### Fuegos artificiales
+
+Desde **F8 → Final → 6**, avanza hasta el cielo nocturno. El traje 113 muestra las acciones 6 y 7 en la primera posición, la 9 con paleta verde en la segunda y la 8 con los colores originales en la tercera. Después, la posición horizontal se calcula sumando dos valores aleatorios entre 0 y 160. Es más probable ver fuegos cerca del centro.
+
+En `game/cinematics/fuegos.hpp`, `SkyShow` cuenta once pasos por figura y espera entre 15 y 30 pasos antes de la siguiente. La semilla fija permite repetir las pruebas. Los efectos 17 a 20 se activan al empezar el estallido. Durante el reencuentro y el plano de Stan solo se oye el sonido. Los créditos detienen la secuencia.
+
+Con la web en el puerto 8138, `python tests/fuegos.py` compara los fotogramas del cielo con el atlas de sprites. La prueba nativa de isla comprueba las posiciones iniciales, los límites del sorteo y la continuidad de los efectos durante los diálogos.
+
 ## La llave y la raíz vudú
 
 **F8 → Capitán** abre seis puntos con los objetos necesarios, incluida la jarra. En una partida normal puedes hacer primero el puzle de la pluma o visitar al capitán antes de bajar por la escotilla.

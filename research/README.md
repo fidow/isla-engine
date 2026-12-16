@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 944 tienen cobertura parcial y 705 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 208 con lógica por revisar.
+De los 1.649 bloques, 946 tienen cobertura parcial y 703 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 206 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -314,7 +314,7 @@ Los 68 efectos se reconstruyen byte a byte a partir de sus parámetros. Se desco
 
 ## Inventario de audio corregido en 0.27.0
 
-El [registro actual de efectos](sonidos.json) vincula 30 de los 70 efectos a 23 bloques de 10 salas. Para LS 208 del despacho incluye las nueve variantes, sus asignaciones y las paradas de LS 209. LS 215 reutiliza el efecto 34 en la ventana. En la sala 48, LS 204 asigna el efecto 9 al actor y el traje 35 controla su reproducción.
+El [registro actual de efectos](sonidos.json) vincula 34 de los 70 efectos a 25 bloques de 11 salas. Para los [fuegos artificiales del final](desenlace.md#fuegos-artificiales), `python research/fuegos.py` verifica las poses del traje 113, las esperas y los dos modos de reproducción de los efectos 17 a 20. Para LS 208 del despacho incluye las nueve variantes, sus asignaciones y las paradas de LS 209. LS 215 reutiliza el efecto 34 en la ventana. En la sala 48, LS 204 asigna el efecto 9 al actor y el traje 35 controla su reproducción.
 
 El inventario anterior de 88 recursos procedía del volcado de salas. [El lector del índice](indice_audio.py) parte de 0N en 000.LFL, recorre FO en cada disco y usa el desplazamiento relativo al contenido de LF. Se han contrastado los 88 recursos anteriores byte a byte. El directorio contiene **109 entradas** con sala asignada. De las 90 SO, 20 contienen partituras AD y 70 efectos. Los dos efectos ausentes del primer volcado son 2 y 3 en la sala 10, usados por SC 25 y 26. Las otras 19 entradas son RO de la sala 94.
 

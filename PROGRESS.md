@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.53 · Fuegos artificiales del final
+
+La secuencia del cielo utiliza el traje 113 y los efectos 17 a 20. Tras los tres estallidos iniciales cambian la posición, el dibujo, la orientación, la paleta y la pausa. El sonido continúa fuera de plano durante el reencuentro y la escena de Stan. La animación avanza durante los diálogos y las preguntas finales.
+
+El índice registra 946 de 1.152 bloques con lógica parcialmente implementados (82,1 %). Quedan 206 por revisar. Falta comparar la cadencia y la mezcla de los efectos con DOS.
+
 ## 0.61.52 · El sendero de Carla
 
 Al llegar a la residencia de Carla se descubre el atajo del mapa. Desde el cruce se puede volver directamente a la casa, también durante el seguimiento del tendero. Los regresos desde la casa y desde el tesoro recorren el sendero hasta el cruce. Al salir de la residencia, cualquiera de los tres tripulantes puede activar la primera escena del escondrijo.

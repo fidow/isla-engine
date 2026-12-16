@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+Los fuegos del final distinguen los planos visibles de los que solo llevan sonido. Queda comparar con DOS los tiempos de cada figura y el volumen de los efectos 17 a 20 durante la conversación.
+
 En la [celda de la rata](research/carcel.md) se distinguen el repelente y el grog. Las dos puertas recuperan la imagen de cerradura soldada al cerrarse. La jarra se consume al iniciar el vertido. Falta contrastar en DOS los giros y las distancias entre Otis y Guybrush en las dos despedidas.
 
 El [recorrido del tendero](game/rooms/seguimiento.hpp) atraviesa doce salas hasta la casa de Carla. El encuentro de SC 121 distingue dos conversaciones y conserva la visita en la partida. Al descubrir la casa se habilita el atajo 994 del mapa. El tendero puede retomar el último tramo y Guybrush recupera el control al volver al exterior. Falta comparar la cadencia y los giros durante el seguimiento con DOS.

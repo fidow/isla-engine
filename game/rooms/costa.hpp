@@ -2207,6 +2207,7 @@ public:
             int search=landing.atlas.caves.searchTicks;
             bool hadOptic=landing.atlas.hasOptic();
             landing.step(hero,location);
+            landing.atlas.wedding.finale.sky.play(effects);
             if(!hadOptic&&landing.atlas.hasOptic())cabin.page=6;
             if(search!=landing.atlas.caves.searchTicks&&landing.atlas.caves.searchSound())
                 effects.play(sounds::effect0022);
