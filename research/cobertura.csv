@@ -62,12 +62,12 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 33,OC_0437,parcial,game/rooms/costa.hpp,Salidas y puerta del bar,src/salas/DISK_0001/LE/LF_0033/RO/OC_0437.sc,0a8d8a5871e5f4730d5a996c63330ac33db46910c3bcb0a4635c812afdf4b227
 33,OC_0438,parcial,game/rooms/costa.hpp,"Cartel electoral según las noticias del secuestro, la prueba del ídolo y los relatos sobre LeChuck",src/salas/DISK_0001/LE/LF_0033/RO/OC_0438.sc,6fd68f42c5d9bc466c1d7f039d2395014279c9f59cd4169914b1eddaeb18c14e
 33,OC_0439,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/RO/OC_0439.sc,b422e1b2d510f30c133c9dca29e150d6a291c6f676a3492f65192da03186d827
-33,SC_0046,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/SC_0046.sc,e5f73437f253ce0d56e518b1b0133bcfa8d55f3baf6ea47cda6e47c2a3f12b6f
-33,SC_0047,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/SC_0047.sc,fa774a736dfa3d54eb5755a73829b8414323301373cc999589084f8de8ecb75a
-33,SC_0048,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/SC_0048.sc,95f61f25c980501d9df6dafa729f1ee0a8b89bc57c7f32f1fa96ea31757bd932
-33,SC_0050,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/SC_0050.sc,0c7dd5aac961382e727f04049900db2577360cae91ec9167b124c34b507f2fec
-33,SC_0051,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/SC_0051.sc,d621b07e3bbcd6405b4765166f3d11208500ccafbf3a504f76c703cc8f04a4fc
-33,SC_0052,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/SC_0052.sc,724848553f706ba913fe988117154b77f64da95851ffd25ba27151606f8b2222
+33,SC_0046,parcial,game/rooms/vestuario.hpp,Cinco variantes del traje 18 para transeúntes de la calle baja,src/salas/DISK_0001/LE/LF_0033/SC_0046.sc,e5f73437f253ce0d56e518b1b0133bcfa8d55f3baf6ea47cda6e47c2a3f12b6f
+33,SC_0047,parcial,game/rooms/transeuntes.hpp,Turnos de cinco actores e intervalos de aparición en la calle baja,src/salas/DISK_0001/LE/LF_0033/SC_0047.sc,fa774a736dfa3d54eb5755a73829b8414323301373cc999589084f8de8ecb75a
+33,SC_0048,parcial,game/rooms/transeuntes.hpp,Retirada de los cinco actores al salir de la calle baja,src/salas/DISK_0001/LE/LF_0033/SC_0048.sc,95f61f25c980501d9df6dafa729f1ee0a8b89bc57c7f32f1fa96ea31757bd932
+33,SC_0050,parcial,game/rooms/vestuario.hpp,Selección ponderada del color 14 del traje en la calle baja,src/salas/DISK_0001/LE/LF_0033/SC_0050.sc,0c7dd5aac961382e727f04049900db2577360cae91ec9167b124c34b507f2fec
+33,SC_0051,parcial,game/rooms/vestuario.hpp,"Colores 13, 6 y 5 en cuatro variantes de la calle baja",src/salas/DISK_0001/LE/LF_0033/SC_0051.sc,d621b07e3bbcd6405b4765166f3d11208500ccafbf3a504f76c703cc8f04a4fc
+33,SC_0052,parcial,game/rooms/vestuario.hpp,"Cuatro combinaciones de los colores 9, 10 y 8 en la calle baja",src/salas/DISK_0001/LE/LF_0033/SC_0052.sc,724848553f706ba913fe988117154b77f64da95851ffd25ba27151606f8b2222
 33,SC_0053,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/SC_0053.sc,6c24d2b2e27d215a0e069a6b0f3a6156d9baa071959f6471f4085e8f63d20a88
 33,SC_0054,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/SC_0054.sc,76f56195a82fe91574b24c1412c1479de0c90f67a5c9f392f4217db9db5a0fbc
 38,EN,parcial,game/rooms/mirador.hpp,Primera entrada y presentación,src/salas/DISK_0001/LE/LF_0038/RO/EN.sc,8a6259ce2c6624acb365ca49f2ce1c7149df7fab7f62f371b5fc41e84f371ffb
@@ -242,13 +242,13 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 35,EX,parcial,game/rooms/costa.hpp,Reloj y memoria entre visitas,src/salas/DISK_0002/LE/LF_0035/RO/EX.sc,d7dea9ad289dfee039d956e82e50298ba32bf21894260ede56ed346d82afdeba
 35,LS_0200,parcial,game/rooms/pueblo.hpp,"Actores, arco, pasadizos y luces",src/salas/DISK_0002/LE/LF_0035/RO/LS_0200.sc,2e80b1215c02575e5a414a6677a3ea154ef1689879dcf802d0003cce079dc73e
 35,LS_0201,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/LS_0201.sc,3bd220043cd2401b1d12a2d77e61be18e52897df010b697722942e4061b188b5
-35,LS_0202,parcial,game/rooms/pueblo.hpp,"Actores, arco, pasadizos y luces",src/salas/DISK_0002/LE/LF_0035/RO/LS_0202.sc,ab00fb245cea227804d96495c74c90ba0bd98ca98fddbfc54427e5288d3c7d8d
-35,LS_0203,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/LS_0203.sc,7ec637ab5fa601ff01bdaa9e2b6d32e6aa56fc6895cd00f91aba12788e5d9c43
-35,LS_0204,parcial,game/rooms/pueblo.hpp,"Actores, arco, pasadizos y luces",src/salas/DISK_0002/LE/LF_0035/RO/LS_0204.sc,9034a3ee8416fc2b717f6901274a2e768de411be7c11d1035a25f429413f9bcb
-35,LS_0205,parcial,game/cinematics/boda.hpp,"Arco, invitación, preguntas por el disfraz y salida del espectro",src/salas/DISK_0002/LE/LF_0035/RO/LS_0205.sc,ffa5201d4f8af943faaeed51d06f36709ca60c92bf09c9f8e1559b263c77306e
+35,LS_0202,parcial,game/rooms/transeuntes.hpp,Entrada y salida de transeúntes por el arco 458 de la calle baja,src/salas/DISK_0002/LE/LF_0035/RO/LS_0202.sc,ab00fb245cea227804d96495c74c90ba0bd98ca98fddbfc54427e5288d3c7d8d
+35,LS_0203,parcial,game/rooms/transeuntes.hpp,Entrada y salida de transeúntes por el paso 459 de la calle baja,src/salas/DISK_0002/LE/LF_0035/RO/LS_0203.sc,7ec637ab5fa601ff01bdaa9e2b6d32e6aa56fc6895cd00f91aba12788e5d9c43
+35,LS_0204,parcial,game/rooms/transeuntes.hpp,Entrada y salida de transeúntes por el arco 458 de la calle baja,src/salas/DISK_0002/LE/LF_0035/RO/LS_0204.sc,9034a3ee8416fc2b717f6901274a2e768de411be7c11d1035a25f429413f9bcb
+35,LS_0205,parcial,game/rooms/transeuntes.hpp,Entrada y salida de transeúntes por el paso 459 de la calle baja,src/salas/DISK_0002/LE/LF_0035/RO/LS_0205.sc,ffa5201d4f8af943faaeed51d06f36709ca60c92bf09c9f8e1559b263c77306e
 35,LS_0206,parcial,game/rooms/pueblo.hpp,"Actores, arco, pasadizos y luces",src/salas/DISK_0002/LE/LF_0035/RO/LS_0206.sc,66b420582a9ffaf9e71e3f8e988b17e87fae921f1e2f021dffe5ccbb039c96cf
 35,LS_0207,parcial,game/rooms/pueblo.hpp,"Actores, arco, pasadizos y luces",src/salas/DISK_0002/LE/LF_0035/RO/LS_0207.sc,9782bbfdfdaf519f687f6efbd526a191db42cf704b9c9a73cb3325a827a88c5d
-35,LS_0208,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/LS_0208.sc,7b15ebd96ee07b3585287b1415e7068b80029ad08b9399f1ded368a4e285469a
+35,LS_0208,parcial,game/rooms/transeuntes.hpp,"Origen, destino, puertas y recorrido de los transeúntes de la calle baja",src/salas/DISK_0002/LE/LF_0035/RO/LS_0208.sc,7b15ebd96ee07b3585287b1415e7068b80029ad08b9399f1ded368a4e285469a
 35,LS_0209,parcial,game/rooms/pueblo.hpp,"Actores, arco, pasadizos y luces",src/salas/DISK_0002/LE/LF_0035/RO/LS_0209.sc,f160d1312c28784cd54826a8ed8ed163ab88c2987b1866b8ebb10966d35db7cf
 35,LS_0210,parcial,game/rooms/costa.hpp,Reloj y memoria entre visitas,src/salas/DISK_0002/LE/LF_0035/RO/LS_0210.sc,ef99f525dfe798ea4ce624ecfcd8ba4de5b68e277b09a006ff169679af2ccaae
 35,LS_0211,parcial,game/cinematics/boda.hpp,"Arco, invitación, preguntas por el disfraz y salida del espectro",src/salas/DISK_0002/LE/LF_0035/RO/LS_0211.sc,5257fb9380461ee138c51f859695833a99f2f37f7bf5d17acdd44d0d7dbe848b

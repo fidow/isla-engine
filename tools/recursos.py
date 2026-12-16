@@ -246,6 +246,7 @@ def export():
             costume('seated','0037')
         elif name=='galley':costume('gull','0031')
         else:
+            costume('pedestrian','0018')
             costume('seller','0014')
             costume('men','0041')
             costume('rat','0042')

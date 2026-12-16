@@ -27,11 +27,17 @@ struct Actor {
         if(pos==goal)path.pop_front();
     }
     void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,int overlay=0,int expression=0)const{
-        const auto& clothes=alternate?*alternate:costume;
+        renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,overlay,expression);
+    }
+    // Varios personajes pueden compartir un atlas con series de acciones y colores distintos.
+    void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
+                       int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0)const{
+        auto atlas=clothes.atlas;
+        if(colors)atlas.colors=colors;
         std::array<int,16> layers;
         layers.fill(-1);
         auto apply=[&](int action){
-            auto anim=clothes.actions.find(action*4+int(facing));
+            auto anim=clothes.actions.find((first+action)*4+int(facing));
             if(anim==clothes.actions.end())return;
             for(auto& track:anim->second){
                 int n=int(track.frames.size());
@@ -49,7 +55,7 @@ struct Actor {
         if(overlay)apply(overlay);
         if(expression)apply(expression);
         for(int index:layers)if(index>=0)
-            screen.draw(clothes.atlas,clothes.cells.at(index),pos,facing==Left,scale,top,depth);
+            screen.draw(atlas,clothes.cells.at(index),pos,facing==Left,scale,top,depth);
     }
 };
 }

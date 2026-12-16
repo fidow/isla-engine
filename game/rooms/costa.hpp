@@ -60,6 +60,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        if(location==Location::Street&&dest!=location)town.traffic.reset();
         food.selected=food.usingItem=-1;
         if(dest==Location::Bar&&location!=Location::Kitchen){
             if(barTalk.memory.allTrials())service.reset(0,0);
@@ -1883,6 +1884,8 @@ public:
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
     }
     void step(){
+        if(location==Location::Street)town.traffic.step(!barTalk.memory.allTrials());
+        else if(town.traffic.started())town.traffic.reset();
         if(location==Location::Galley)supplies.stepGalley();
         if(location==Location::Hold)supplies.stepHold(effects);
         if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step();

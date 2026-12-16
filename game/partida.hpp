@@ -71,6 +71,10 @@ inline std::string saveGame(const Coast& game){
     if(game.encounter.met&&game.meeting.excuse<0)out<<" ALLEY";
     if(game.churchOpen&&!game.onIsland())out<<" CHURCH";
     if(game.heardAbduction&&!game.plunge.hasLetter)out<<" NEWS";
+    if(game.location==Location::Street&&game.town.traffic.started()){
+        out<<" TRAFFIC";
+        game.town.traffic.write(out);
+    }
     if(game.onIsland()){
         auto& m=game.landing.visit;
         out<<' '<<game.landing.banana<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
@@ -324,6 +328,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string flag;
         if(!(in>>flag)||flag!="NEWS"||game->plunge.hasLetter||!game->barTalk.memory.allTrials())return {};
         game->heardAbduction=true;
+    }
+    in>>std::ws;
+    if(room==int(Location::Street)&&!in.eof()&&in.peek()=='T'){
+        std::string flag;
+        if(!(in>>flag)||flag!="TRAFFIC"||game->barTalk.memory.allTrials()||!game->town.traffic.read(in))return {};
     }
     if(room==int(Location::EarlyChurch)&&!game->churchOpen)return {};
     if(meeting.excuse>=0)game->encounter.met=true;

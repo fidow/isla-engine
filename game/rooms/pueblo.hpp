@@ -1,7 +1,9 @@
 #pragma once
 #include "game/rooms/isla.hpp"
+#include "game/rooms/transeuntes.hpp"
 namespace lookout {
 struct Town {
+    FootTraffic traffic;
     Actor pirates{bar::leaders,{440,132},Front};
     Actor citizen{street::seller,{323,117},Front};
     Actor gang{street::men,{50,123},Front};
@@ -99,10 +101,11 @@ struct Town {
     }
     void streetView(Screen& screen)const{
         auto draw=[&](int id){tile(screen,street::scene,street::tiles,id);};
-        if(shopOpen)draw(452);
-        if(passage>0&&passage<=3)draw(source);
-        if(passage>=19)draw(target);
+        for(int id=452;id<=456;++id)
+            if((id==452&&shopOpen)||(passage>0&&passage<=3&&id==source)
+               ||(passage>=19&&id==target)||traffic.door(id))draw(id);
         for(int i=0;i<10;++i)if(lights[i])draw(462+i);
+        traffic.draw(screen);
         citizen.render(screen,0,255,false);
         gang.render(screen,0,255,false);
         rodent.render(screen,0,255,false);

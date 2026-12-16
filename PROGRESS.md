@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.25 · Transeúntes en la calle baja
+
+La sala 35 tiene [peatones con rutas y vestuario variables](research/transeuntes.md). El sistema de animación permite usar distintos grupos de acciones y paletas del mismo traje. La partida conserva el recorrido sin depender de un guardado original. En la calle alta aún falta integrar el tránsito.
+
+Ocho bloques nuevos elevan el índice a 886 de 1649 bloques parciales. De los 763 pendientes, 266 tienen lógica, 466 están vacíos y 31 solo indican el final.
+
 ## 0.61.24 · Cartel electoral del muelle
 
 El [cartel](research/cartel.md) cambia con las conversaciones de la taberna, el nombre de LeChuck, la prueba del ídolo y las noticias del secuestro. El guion editable del muelle contiene las cinco respuestas. La partida conserva la noticia incluso si el jugador aún no tiene la carta.

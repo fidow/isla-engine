@@ -1,8 +1,111 @@
 #include "game/partida.hpp"
 #include <iostream>
 #include <cstdlib>
+#include <sstream>
 using namespace lookout;
 #define CHECK(x) do{if(!(x)){std::cerr<<"Error "<<__LINE__<<" "<<#x<<"\n";std::exit(1);}}while(0)
+static void checkFootTraffic(const Coast& streetGame){
+    auto visit=loadGame(saveGame(streetGame));
+    CHECK(visit&&visit->location==Location::Street);
+    auto& traffic=visit->town.traffic;
+    traffic.reset();
+    CHECK(!traffic.started()&&!traffic.visible());
+    // SC_0047 rota entre los cinco actores cada 10..16 segundos.
+    traffic.step(true);
+    std::array<bool,8> sources{},targets{};
+    bool rendered=false;
+    visit->draw();
+    int elapsed=0;
+    for(int turn=0;turn<100;++turn){
+        int wait=traffic.delay+elapsed;
+        CHECK(wait>=300&&wait<=480&&wait%30==0);
+        auto& walker=traffic.walkers[turn%5];
+        for(int tick=elapsed+1;tick<wait;++tick){
+            traffic.step(true);
+            CHECK(!walker.active());
+        }
+        traffic.step(true);
+        CHECK(walker.active());
+        if(turn%5==4){
+            // Reconstruir cada relevo, incluso cuando la partida ya lleva varias vueltas.
+            std::stringstream data;
+            traffic.write(data);
+            FootTraffic replay;
+            CHECK(replay.read(data));
+            CHECK(replay.seed==traffic.seed&&replay.next==traffic.next&&replay.delay==traffic.delay);
+            const auto& copy=replay.walkers[turn%5];
+            CHECK(copy.source==walker.source&&copy.target==walker.target&&copy.variant==walker.variant);
+            CHECK(copy.actor.pos==walker.actor.pos&&copy.phase==walker.phase);
+        }
+        int from=walker.source,to=walker.target;
+        CHECK(from>=453&&from<=459&&from!=457);
+        CHECK(to>=452&&to<=459&&to!=457&&to!=from);
+        sources[from-452]=targets[to-452]=true;
+        bool entrance=false,exit=false,seen=false;
+        elapsed=0;
+        while(walker.active()&&traffic.delay>1&&elapsed<480){
+            entrance|=traffic.door(from);
+            exit|=traffic.door(to);
+            if(walker.visible()){
+                CHECK(traffic.visible());
+                seen=true;
+                if(!rendered){
+                    auto& screen=visit->screen;
+                    screen.camera=std::clamp(walker.actor.pos.x-160,0,street::background.width-320);
+                    screen.pixels.fill(0);
+                    traffic.draw(screen);
+                    rendered=std::any_of(screen.pixels.begin(),screen.pixels.end(),[](auto p){return p!=0;});
+                }
+            }
+            traffic.step(true);
+            ++elapsed;
+        }
+        CHECK(seen&&!walker.active());
+        CHECK(from>456||entrance);
+        CHECK(to>456||exit);
+    }
+    CHECK(rendered&&targets[0]);
+    for(int id:{453,454,455,456,458,459})CHECK(sources[id-452]&&targets[id-452]);
+
+    traffic.reset();
+    for(int tick=0;tick<600&&!traffic.visible();++tick)visit->step();
+    CHECK(traffic.visible());
+    auto data=saveGame(*visit);
+    auto tag=data.find(" TRAFFIC");
+    CHECK(tag!=std::string::npos);
+    CHECK(!loadGame(data.substr(0,tag)+" TRAFFIC 0 1"));
+    CHECK(!loadGame(data.substr(0,tag)+" TRAFFIC 168 4800"));
+    auto legacy=loadGame(data.substr(0,tag));
+    CHECK(legacy&&!legacy->town.traffic.started());
+    auto restored=loadGame(data);
+    CHECK(restored&&restored->town.traffic.visible());
+    auto state=[](const FootTraffic& t){
+        std::ostringstream stream;
+        t.write(stream);
+        return stream.str();
+    };
+    CHECK(state(traffic)==state(restored->town.traffic));
+    visit->draw();
+    restored->draw();
+    auto drawTraffic=[](Coast& game){
+        auto& screen=game.screen;
+        screen.camera=std::clamp(game.town.traffic.walkers[0].actor.pos.x-160,0,street::background.width-320);
+        screen.pixels.fill(0);
+        game.town.traffic.draw(screen);
+    };
+    drawTraffic(*visit);
+    drawTraffic(*restored);
+    CHECK(visit->screen.pixels==restored->screen.pixels);
+    visit->barTalk.memory.trials.fill(tavern::Progress::Acquired);
+    visit->step();
+    restored->location=Location::Dock;restored->hero.pos=dock::approach436;
+    restored->step();
+    for(auto* t:{&traffic,&restored->town.traffic}){
+        CHECK(!t->started()&&!t->visible());
+        for(auto& walker:t->walkers)CHECK(!walker.active());
+        for(int id=452;id<=456;++id)CHECK(!t->door(id));
+    }
+}
 int main(){
     using enum Location;
     Coast game;
@@ -114,6 +217,7 @@ int main(){
     walk(300,135);
     walk(310,100);
     CHECK(game.location==Street);
+    checkFootTraffic(game);
     save();
     walk(5,130);
     walk(10,125);

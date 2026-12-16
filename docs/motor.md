@@ -268,6 +268,14 @@ Pulsa **Esc** durante la presentación para pasar al título de la primera parte
 
 Para hablar con el vigía, usa el panel de acciones. Selecciona «Hablar a» y pulsa sobre el vigía, o usa el clic derecho. En el menú de conversación elige una frase con el ratón o con su número. Clic e Intro avanzan el diálogo. En el muelle, pulsa cerca de los márgenes para caminar y desplazar la cámara. «Mirar» sobre el cartel permite leerlo. Puedes abrir y cerrar la puerta del bar. Pulsa sobre el barranco de la izquierda para regresar. Con la puerta abierta, pulsa de nuevo con «Ir a». En el bar, pulsa en la cortina o en la franja de suelo justo debajo para pasar de una mitad a la otra. Al salir por primera vez se muestra la historia del barco. Intro avanza los textos y Esc salta la secuencia. Para entrar en la calle, camina hasta el extremo derecho del muelle y pulsa sobre el arco.
 
+### Transeúntes de la calle baja
+
+Pulsa **F8** y **4** en la primera pestaña. Deja quieta la cámara unos segundos. En la primera visita el peatón baja las escaleras del fondo, cruza la calle y se aleja hacia el arco del muelle. Puedes seguir caminando mientras pasa. El siguiente recorrido se programa entre 10 y 16 segundos después. Al salir de la calle o completar las tres pruebas se retiran los peatones.
+
+El [recorrido](../game/rooms/transeuntes.hpp) elige seis posibles entradas y siete destinos, sin repetir la entrada como destino. La puerta de la tienda se puede usar como salida. Las aperturas temporales se dibujan independientemente del estado que haya dejado el jugador. [El vestuario](../game/rooms/vestuario.hpp) usa cinco variantes de `assets/animations/0018.json` y la hoja `assets/sprites/0018.png`. Cada actor conserva sus propios colores.
+
+Las partidas en la calle añaden `TRAFFIC` con una semilla y el número de pasos desde el comienzo de un ciclo reciente. Al cargar se reproducen menos de 4800 pasos de los peatones, sin avanzar el reloj del jugador ni cambiar las luces. Las partidas anteriores empiezan un ciclo nuevo. Los tiempos de entrada y salida y las pausas de los diálogos quedan pendientes de contraste con la edición original. [Guiones y límites](../research/transeuntes.md).
+
 ### Cartel electoral del muelle
 
 Usa **Mirar** o pulsa con el botón derecho en el cartel a la izquierda del punto de llegada. Al principio aparecen el anuncio y el lema. Si Mancomb ya te habló del pirata que se enamoró de Elaine, Guybrush comenta la historia y usa el nombre de LeChuck cuando lo conoce. Tras conseguir el ídolo cambia el comentario. Si has recibido la carta o has oído la noticia del cocinero, Guybrush promete rescatarla.
