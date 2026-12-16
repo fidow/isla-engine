@@ -1214,8 +1214,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 98,EN,sin revisar,,,src/salas/DISK_0006/LE/LF_0098/RO/EN.sc,72dd55b0ee05c27600c06f2e9ba2fd815da18a585db9c8775406d57da4ce3feb
 98,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0098/RO/EX.sc,39ca950c0959604d713b019c76dd26fbb2d053da30eee5953d64503a0e3e0140
 1,EN,parcial,game/rooms/archipielago.hpp,"Tres playas, desembarco, botella y notas",src/salas/DISK_0007/LE/LF_0001/RO/EN.sc,42897a5e10ae69645c2ce8c01edfc69a700c60350531fde33092e3ee4b0b5c6c
-1,EX,sin revisar,,,src/salas/DISK_0007/LE/LF_0001/RO/EX.sc,cb781f51fc52e7219827f3423884b4493a19ec6ff2a436bf4ce6e59c939d15b9
-1,LS_0200,sin revisar,,,src/salas/DISK_0007/LE/LF_0001/RO/LS_0200.sc,886830789a8ea5a9a778a1a1265fc2dd3472a3d944db41accde9e736491fd03b
+1,EX,parcial,game/cinematics/visita_herman.hpp,Visita única de Herman para las tres playas y retirada al salir,src/salas/DISK_0007/LE/LF_0001/RO/EX.sc,cb781f51fc52e7219827f3423884b4493a19ec6ff2a436bf4ce6e59c939d15b9
+1,LS_0200,parcial,game/cinematics/visita_herman.hpp,Visita única de Herman para las tres playas y retirada al salir,src/salas/DISK_0007/LE/LF_0001/RO/LS_0200.sc,886830789a8ea5a9a778a1a1265fc2dd3472a3d944db41accde9e736491fd03b
 1,LS_0201,parcial,game/rooms/archipielago.hpp,"Tres playas, desembarco, botella y notas",src/salas/DISK_0007/LE/LF_0001/RO/LS_0201.sc,3091510bd8d857422cd48f8b879272255bfe09d62a19c15d1acffc20f83872a3
 1,OC_0017,parcial,game/rooms/archipielago.hpp,"Tres playas, desembarco, botella y notas",src/salas/DISK_0007/LE/LF_0001/RO/OC_0017.sc,3caefdcec29711fb53c6fbea3e4d8bca8b881df49eccc8bac5720b5a09640a49
 1,OC_0018,parcial,game/rooms/archipielago.hpp,"Tres playas, desembarco, botella y notas",src/salas/DISK_0007/LE/LF_0001/RO/OC_0018.sc,1ff334b26ba49f0f4f06f8037a3fa77cded994870cfcf67388ad56751355b168

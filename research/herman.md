@@ -1,4 +1,4 @@
-# Herman en la cima, la charca y la explanada
+# Herman en la cima, la charca, la explanada y las playas
 
 Desde la raíz, `python research/herman.py` compara `game/dialogues/herman.json`
 con `src/salas/DISK_0007/LE/LF_0020/SC_0092.sc` y verifica instrucciones
@@ -15,7 +15,7 @@ con 0F como ™, acento grave como comilla doble y ^ como puntos suspensivos.
 Hay 108 grupos con 145 páginas. Once son separadores `print(255)` de un
 espacio que se conservan en el archivo y se omiten al hablar. Los textos
 de `VerbOps` identifican las respuestas del jugador. También se incluyen
-los textos de otras salas de SC 92 aunque aquí se estudien solo tres entradas.
+los textos de otras salas de SC 92 además de los encuentros estudiados aquí.
 
 ## Aparición en la cima y en la charca
 
@@ -88,6 +88,70 @@ a que alcance el objeto. EX 0015–0021 para SC 95 y SC 94, retira al actor,
 restaura `Var[116]` a 10 y borra el bit 380. Si el mono aún sigue a
 Guybrush, OC 139 lo devuelve a la sala 5 en (233,97) antes de cargarla.
 
+## Las tres playas de LF 1
+
+SC 1 de LF 10, en 0737, registra `PseudoRoom(1,2,3,4)`. Los identificadores
+de esas tres variantes llevan el bit alto de sala virtual. Las entradas a
+pie y en barca de los siguientes objetos coinciden con los tres casos de
+`src/salas/DISK_0007/LE/LF_0001/RO/EN.sc`.
+
+| Playa | Acceso | Zona desactivada | Saludo si el barco sigue a flote |
+|---|---|---|---|
+| 130, oeste | LF 3 OC 41 | 2 | 025B, 0286, 02D5 |
+| 131, este | LF 5 OC 42 | 4 | 025B, 0286, 02D5 |
+| 132, norte | LF 6 OC 77 | 1 | 02A0, 02D5 |
+
+EN 0137 comprueba un único bit 361 para las tres playas. Si sigue libre,
+prepara el traje 75 y SC 92 a 95, inicia LS 200 y asigna 93 a `Var[116]`.
+LS 200 espera a detectar movimiento, aplica `delay(180)` (tres segundos)
+y espera a que se detenga Guybrush. Solo entonces comprueba de nuevo el bit
+y lo fija. Salir antes de que se cumpla la espera deja pendiente el encuentro.
+
+Herman aparece en (241,73), con traje 75, voz 14 y clases 133 y 141. Se
+acerca a distancia 30, espera a terminar el trayecto e inicia SC 92. El
+guion no fija una escala. En `game/rooms/0001.json` el punto inicial está
+en el borde superior de la zona 0, entre x 203 y 243, disponible en las tres
+playas. Las zonas 0 a 3 usan la tabla 0 y la zona 4 usa escala fija 255.
+Con los parámetros [255,110,128,75], `Room::actorScale` calcula 121 en
+y 73, 128 en y 75, 150 en y 81 y 252 en y 109. Estos valores describen
+la interpolación del motor a partir del mapa.
+
+### Barco hundido y regreso
+
+El bit 436 indica que se ha hundido el barco de Guybrush. La barca con
+remos usa otra variable. EN 0003–001C comprueba `Var[142]` para mostrar
+el objeto 18 solo en la playa donde se dejó.
+
+- En LF 11 LS 200, con `Var[241] == 2` se ejecuta LS 207. Su primer
+  impacto fija el bit 436 en 0031, reproduce el sonido 43 y dibuja el
+  objeto 952. Si ya estaba hundido suena el 46. La posición 4 de LS 200
+  afecta al platanero y usa el bit 530.
+- LF 16 SC 154, en 012B, describe restos flotantes con el bit 436 activo
+  y el barco a la vista en la otra rama. LF 25 LS 213, en 01FF, ofrece
+  pedir un barco cuando el bit está activo.
+- En LF 70 LS 204, 0BDD–0BF3, Guybrush camina a (87,98) con el bit 436
+  activo y a (124,98) en caso contrario. SC 128, en 00A2, elige entre
+  preguntar por Toothrot (00A7) y mencionar a la tripulación (00FB).
+  Estas dos decisiones corresponden a `home.withHerman` en
+  `game/cinematics/raiz.hpp`. El verificador contrasta ambas ramas del
+  regreso. No simula el impacto ni comprueba cómo se obtiene ese estado.
+
+### Respuestas y salida
+
+SC 92, en 024B–02D5, usa 02A0 si el barco se ha hundido o la playa es
+la 132. En las otras dos con barco intacto, Herman ejecuta la orden 246,
+comenta lo que ve en 025B y se vuelve hacia Guybrush antes de 0286.
+Las dos ramas terminan el saludo con las dos páginas de 02D5.
+
+Los verbos 120, 121 y 122 son 0673, 06BE y 0727. La charla breve responde
+a 0673 con 07AB y 07EF y a las otras opciones con 0806. En la rama de
+081E, la respuesta sobre Stan lleva a 0935 y 0977, la pregunta sobre la
+valentía a 0A36 y 0A48 y la despedida 0727 sigue las reglas comunes.
+
+SC 94, en 0082–008B, vuelve a (241,73), espera y retira a Herman. EX
+restablece las zonas 1, 2 y 4, detiene SC 45, 95 y 94, retira al actor,
+restaura `Var[116]` a 10 y borra el bit 380. Se conserva el bit 361.
+
 ## Conversación compartida
 
 En 0021–002C el bit 380 permite retomar las preguntas en 0E3F durante
@@ -115,7 +179,7 @@ empieza con 00D7 y 0113 y ofrece 03EB, 042F y 0727.
 ## Despedida
 
 En SC 92, 1CA0 lanza SC 94 de inmediato. La alternativa 1CAD lanza SC 95
-en las tres salas. SC 95 fija la animación 3, espera 900 unidades y llama a
+en las salas descritas. SC 95 fija la animación 3, espera 900 unidades y llama a
 SC 94 con la bandera F. La excepción de la sala 25 omite esta espera.
 SC 92 restaura el guion de verbos, el cursor y el control en 1CC4–1CD3.
 
@@ -124,4 +188,4 @@ SC 94 aplica clases 5 y 13. En la cima vuelve a (120,141), espera, aplica
 terminar la marcha, 008B retira al actor de la sala. Si el jugador sale
 antes, EX de la cima (002B–0037) y EX de la charca (0015–0021) paran
 SC 95 y 94, retiran al actor 7, restauran `Var[116]` a 10 y borran el
-bit 380. Se conservan las marcas 360, 363 y 364 y el progreso de las preguntas.
+bit 380. Se conservan las marcas 360, 361, 363 y 364 y el progreso de las preguntas.

@@ -107,6 +107,7 @@ inline std::string saveGame(const Coast& game){
         out<<" PEAK "<<atlas.peak.broken;
         const auto& guest=atlas.visitor;
         if(guest.plazaSeen||guest.nearHead)out<<" PLAZAGUEST "<<guest.plazaSeen<<' '<<guest.nearHead;
+        if(guest.beachSeen)out<<" SHOREVISIT";
         if(guest.summitSeen||guest.pondSeen||guest.delay>=0||guest.talk.sanctuary){
             out<<" VISITOR "<<guest.summitSeen<<' '<<guest.pondSeen<<' '<<guest.talk.encounters
                <<' '<<guest.talk.memory<<' '<<guest.talk.sanctuary<<' '<<guest.delay;
@@ -527,19 +528,22 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                             if(!(in>>tag>>g.plazaSeen>>g.nearHead)||(g.nearHead&&(room!=12||g.plazaSeen)))return {};
                             in>>std::ws;
                         }
+                        if(!in.eof()&&data.compare(size_t(in.tellg()),11,"SHOREVISIT ")==0){
+                            in>>tag>>std::ws;atlas.visitor.beachSeen=true;
+                        }
                         if(!in.eof()&&data.compare(size_t(in.tellg()),8,"VISITOR ")==0){
                             auto& g=atlas.visitor;
                             if(!(in>>tag>>g.summitSeen>>g.pondSeen>>g.talk.encounters>>g.talk.memory>>g.talk.sanctuary>>g.delay)
                                ||g.talk.encounters<0||g.talk.encounters>2||g.talk.memory<0||g.talk.memory>63
                                ||g.delay< -1||g.delay>450)return {};
                             if(g.delay>=0){
-                                if(room!=11&&room!=40&&room!=12)return {};
-                                if(room==11?g.summitSeen:room==12?g.plazaSeen:g.pondSeen){
+                                if(!departure::HermanVisit::here(Location(room)))return {};
+                                if(remoteBeach(Location(room))?g.beachSeen:room==11?g.summitSeen:room==12?g.plazaSeen:g.pondSeen){
                                     if(!g.delay||!(in>>tag>>g.pos.x>>g.pos.y)||tag!="WAITING"
                                         ||g.pos.x< -30||g.pos.x>findRoom(room)->background.width+30||g.pos.y<0||g.pos.y>144)return {};
                                     g.phase=departure::HermanVisit::Remain;
                                     g.talk.met=true;g.talk.place=Location(room);
-                                }else if(room==12||g.delay>60)return {};
+                                }else if(room==12||g.delay>(remoteBeach(Location(room))?90:60))return {};
                             }
                             in>>std::ws;
                         }

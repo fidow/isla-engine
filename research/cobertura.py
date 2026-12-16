@@ -35,6 +35,7 @@ atlas='game/rooms/archipielago.hpp'
 river='game/puzzles/charca.hpp'
 peak='game/cinematics/cumbre.hpp'
 visitor='game/cinematics/visita_herman.hpp'
+partial(1,'LS200 EX',visitor,'Visita única de Herman para las tres playas y retirada al salir')
 partial(12,'LS208 LS209 EX',visitor,'Proximidad a la cabeza, cámara, dos recorridos de Herman y limpieza al salir')
 partial(11,'LS206 EX',visitor,'Movimiento, espera del saliente, entrada de Herman y limpieza al salir')
 partial(40,'LS202 EX',visitor,'Aparición de Herman desde la orilla y retirada al salir')

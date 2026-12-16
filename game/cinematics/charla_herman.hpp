@@ -2,7 +2,7 @@
 #include "game/cinematics/raiz.hpp"
 
 namespace lookout::departure {
-// SC 92. La cima, la charca y la explanada comparten las preguntas desde 0727.
+// SC 92. Las visitas comparten las preguntas desde 0727.
 struct HermanTalk {
     enum Menu { View, Introduction, Common };
     enum Flag { Lost=1, Neighbours=2, Rescue=4, Loan=8, Trousers=16, Refused=32 };
@@ -16,7 +16,7 @@ struct HermanTalk {
     static void say(Dialogue& d,const std::string& id,int actor=7){
         RootReturn::page(d,"herman"+id,actor);
     }
-    void begin(Dialogue& d,Location room){
+    void begin(Dialogue& d,Location room,bool shipLost=false){
         if(active)return;
         active=true;
         immediateExit=false;
@@ -24,7 +24,11 @@ struct HermanTalk {
         place=room;
         met=true;
         menu=View;
-        if(place==Location::Pond){say(d,"00D7");say(d,"0113");}
+        if(remoteBeach(place)){
+            if(place==Location::NorthBeach||shipLost)say(d,"02A0");
+            else{say(d,"025B");say(d,"0286");}
+            say(d,"02D5");
+        }else if(place==Location::Pond){say(d,"00D7");say(d,"0113");}
         else if(place==Location::Plaza){say(d,"0155");say(d,"0184");}
         else{say(d,"0050");say(d,"0073");}
         // 0771: si ya tiene el recogedor, se omite la despedida breve.
@@ -37,6 +41,7 @@ struct HermanTalk {
     std::vector<std::string> topics()const{
         if(!active)return {};
         if(menu==View){
+            if(remoteBeach(place))return {"0673","06BE","0727"};
             if(place==Location::Plaza)return {"05E8","0638","0727"};
             if(place==Location::Pond)return {"03EB","042F","0727"};
             return {"0350","0399","0727"};
@@ -69,14 +74,15 @@ struct HermanTalk {
         if(menu==View){
             if(!encounters){
                 encounters=1;
-                if(id=="0350"||id=="03EB"||id=="05E8"){say(d,"07AB");say(d,"07EF");}
+                if(id=="0350"||id=="03EB"||id=="05E8"||id=="0673"){say(d,"07AB");say(d,"07EF");}
                 else say(d,"0806");
                 leave(true);
                 return;
             }
             if(id=="0727"){leave(encounters!=2&&!picker);return;}
             if(id=="05E8")say(d,"0898");
-            if(id=="0638"){say(d,"0A36");say(d,"0A48");}
+            if(id=="0673"){say(d,"0935");say(d,"0977");}
+            if(id=="0638"||id=="06BE"){say(d,"0A36");say(d,"0A48");}
             if(id=="03EB")say(d,"0845");
             if(id=="042F")say(d,"09DC");
             if(id=="0399"){say(d,"099E");say(d,"09B5");}

@@ -353,7 +353,7 @@ struct Atlas {
         else if(reading&&!text.empty())Actor{reader,hero.pos,Front,{},tick,5}.render(s,0,255,false);
         else hero.render(s,0,room.actorScale(m.areas.at(nearest(m,hero.pos).area),hero.pos.y),false,heroTalking);
         if(visiting){
-            visitor.draw(s,l==L::Summit,text,actions);
+            visitor.draw(s,l==L::Summit,text,actions,remoteBeach(l)?&m:nullptr);
             if(visitor.busy()){
                 if(heroTalking)s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-(l==L::Summit?30:54),15);
                 return;

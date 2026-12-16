@@ -147,6 +147,8 @@ Los saludos, respuestas y preguntas se editan en `game/dialogues/herman.json`. L
 
 Ejecuta `python research/herman.py` para contrastar los textos y los recorridos con los originales. Con el servidor web en el puerto 8138, `python tests/herman.py` comprueba la primera visita a la cima y `python tests/cumbre.py` continúa hasta el saliente.
 
+Las tres playas comparten una visita de Herman. Tras caminar, espera a que se acerque. La partida conserva la visita en el campo opcional `SHOREVISIT`. La prueba `python tests/herman_playa.py` comprueba la llegada, las respuestas, la salida y la recarga desde la ranura temporal de F8.
+
 En la explanada, elige **La nariz sin el mono** en F8 y camina hacia la derecha. Si te acompaña el mono, la visita de Herman queda descartada. El campo opcional `PLAZAGUEST` conserva la marca de visita y la espera del movimiento de cámara tras acercarte al objeto 140. La prueba `python tests/herman_plaza.py` compara las dos situaciones.
 
 ### La llave de Herman

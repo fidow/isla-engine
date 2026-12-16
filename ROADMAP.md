@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-Los [encuentros de Herman](research/herman.md) en la cima, la charca y la explanada comparten las preguntas y conservan el orden de las visitas. Queda enlazar el mismo historial con el fuerte y la playa, y contrastar el movimiento y los gestos del personaje.
+Los [encuentros de Herman](research/herman.md) en la cima, la charca, la explanada y las tres playas comparten las preguntas y conservan el orden de las visitas. Queda enlazar el mismo historial con el fuerte, y contrastar el movimiento y los gestos del personaje.
 
 Los [reintentos](research/caidas.md) del final ya recorren cuatro salas. El reloj avanza durante las descripciones y la escala de los vuelos depende de la distancia restante. Falta comparar con DOS la velocidad a cada escala, la cámara y el tiempo de los rótulos.
 

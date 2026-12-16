@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.62 · Una visita para tres playas
+
+Herman se acerca tras el primer desplazamiento de Guybrush. La visita ocurre una sola vez entre las tres playas y se conserva al cargar. El saludo depende de la playa y del estado del barco. Se aprovecha la marca del regreso con Herman. Queda implementar el suceso del hundimiento y comparar los gestos y tiempos con DOS.
+
+El índice registra 966 de 1.152 bloques con lógica parcialmente implementados (83,9 %). Quedan 186 por revisar.
+
 ## 0.61.61 · Herman ante la cabeza de mono
 
 La explanada comparte con la cima y la charca el historial de preguntas. Al llegar sin el mono, la proximidad al objeto 140 y el centro de la cámara activan la aparición. Si Guybrush ya pasó de la posición 700, ambos caminan hasta sus marcas. La visita queda descartada si el mono acompaña al jugador. La partida conserva ambas esperas y el resultado del encuentro.

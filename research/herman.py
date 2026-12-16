@@ -1,4 +1,4 @@
-"""Comprueba los textos de Herman y sus encuentros en la cima, la charca y la explanada."""
+"""Comprueba los textos de Herman y sus encuentros en la cima, la charca, la explanada y las playas."""
 import ast
 import json
 import re
@@ -144,9 +144,79 @@ def explanada():
               "007D: stopScript(0);")
 
 
+def playas():
+    zona = SALAS / "DISK_0007/LE"
+    ro = zona / "LF_0001/RO"
+    comprobar(SALAS / "DISK_0001/LE/LF_0010/SC_0001.sc", "0737: PseudoRoom(1,2,3,4);")
+    for mapa, objeto, playa, bote, pie in [(3, 41, 130, "003C", "004F"),
+                                           (5, 42, 131, "0029", "004F"),
+                                           (6, 77, 132, "0047", "005A")]:
+        comprobar(zona / f"LF_{mapa:04}/RO/OC_{objeto:04}.sc",
+                  f"{bote}: Var[142] = {playa};", f"{pie}: putActorInRoom(VAR_EGO,{playa});")
+    comprobar(ro / "EN.sc", "0003: unless (Var[142] == VAR_ROOM) goto 0018;",
+              "000A: setState(18,1);", "0018: setState(18,0);",
+              "0066: unless (VAR_ROOM == 130) goto 00A3;", "006D: setBoxFlags(2,128);",
+              "00A3: unless (VAR_ROOM == 131) goto 00EC;", "00AA: setBoxFlags(4,128);",
+              "00EC: unless (VAR_ROOM == 132) goto 011A;", "00F3: setBoxFlags(1,128);",
+              "0137: unless (!Bit[361]) goto 0162;", "013F: Resource.loadCostume(75);",
+              "0145: Resource.loadScript(92);", "014B: Resource.loadScript(93);",
+              "0151: Resource.loadScript(94);", "0157: Resource.loadScript(95);",
+              "015A: startScript(200,[]);", "015D: Var[116] = 93;")
+    comprobar(ro / "LS_0200.sc", "0000: breakHere();",
+              "0001: VAR_RESULT = getActorMoving(VAR_EGO);", "0006: unless (VAR_RESULT) goto 0000;",
+              "000B: delay(180);", "000F: WaitForActor(VAR_EGO);",
+              "0013: unless (!Bit[361]) goto 0058;", "0018: Bit[361] = 1;",
+              '001F: ActorOps(7,[Init(),Costume(75),Name("Herman Toothrot"),TalkColor(14)]);',
+              "0038: setClass(7,[133,141]);", "0042: putActorInRoom(7,VAR_ROOM);",
+              "0046: putActor(7,241,73);", "004C: walkActorToActor(7,VAR_EGO,30);",
+              "0051: WaitForActor(7);", "0054: endCutscene();", "0055: startScript(92,[]);")
+    comprobar(ro / "EX.sc", "0000: Resource.unlockCostume(75);", "000C: Resource.unlockScript(95);",
+              "0028: setBoxFlags(1,0);", "002C: setBoxFlags(2,0);", "0030: setBoxFlags(4,0);",
+              "0034: stopScript(45);", "0036: stopScript(95);", "0038: stopScript(94);",
+              "003A: putActorInRoom(7,0);", "003D: Var[116] = 10;", "0042: Bit[380] = 0;")
+    comprobar(PLAYA / "SC_0092.sc", "024B: unless (VAR_ROOM != 132) goto 02A0;",
+              "0252: unless (!Bit[436]) goto 02A0;", "0257: animateCostume(7,246);",
+              "0281: faceActor(7,VAR_EGO);", "029D: goto 02D3;", "032B: animateCostume(7,8);",
+              "0664: Exprmode Var[100] = ((120 + 1) - 1);",
+              "06AF: Exprmode Var[100] = ((120 + 2) - 1);",
+              "0718: Exprmode Var[100] = ((120 + 3) - 1);",
+              "08EF: unless (VAR_ROOM == 80) goto 0935;", "098A: animateCostume(7,9);",
+              "0A09: unless (VAR_ROOM == 80) goto 0A36;")
+    comprobar(PLAYA / "SC_0094.sc", "0059: unless (VAR_ROOM == 12) goto 0082;",
+              "0082: walkActorTo(7,241,73);", "0088: WaitForActor(7);", "008B: putActorInRoom(7,0);")
+    fondo = json.loads((ROOT / "game/rooms/0001.json").read_bytes())
+    areas = fondo["areas"]
+    if areas[0]["corners"][:2] != [[203, 73], [243, 73]] or [a["scale"] for a in areas] != [32768]*4 + [255]:
+        raise SystemExit("LF1: revisar zona inicial o escalas")
+    a, y0, b, y1 = fondo["scaling"][0]
+    if [a + int((y-y0)*(b-a)/(y1-y0)) for y in (73, 75, 81, 109)] != [121, 128, 150, 252]:
+        raise SystemExit("LF1: revisar interpolación de escala")
+
+
+def barco():
+    cima = SALAS / "DISK_0008/LE/LF_0011/RO"
+    comprobar(cima / "LS_0200.sc", "00D9: unless (Var[241] == 2) goto 00ED;",
+              "00E0: startScript(207,[]);", "00ED: unless (Var[241] == 4) goto 01F4;",
+              "00F9: Bit[530] = 1;")
+    comprobar(cima / "LS_0207.sc", "002C: unless (!Bit[436]) goto 006F;",
+              "0031: Bit[436] = 1;", "0036: startSound(43);", "0038: drawObject(952,255,255);",
+              "006F: startSound(46);")
+    comprobar(SALAS / "DISK_0008/LE/LF_0016/SC_0154.sc",
+              "012B: unless (Bit[436]) goto 0166;", "0163: goto 01A9;")
+    regreso = SALAS / "DISK_0006/LE/LF_0070"
+    comprobar(regreso / "RO/LS_0204.sc", "0BDD: unless (Bit[436]) goto 0BF3;",
+              "0BE2: walkActorTo(VAR_EGO,87,98);", "0BF3: walkActorTo(VAR_EGO,124,98);")
+    comprobar(regreso / "SC_0128.sc", "00A2: unless (Bit[436]) goto 00FB;", "00F8: goto 016B;")
+    raiz = (ROOT / "game/cinematics/raiz.hpp").read_text("utf8")
+    if not all(s in raiz for s in ('withHerman?87:124,98', 'withHerman?"dockReturn00A7":"dockReturn00FB"')):
+        raise SystemExit("Revisar correspondencia de Bit[436] con el regreso en raiz.hpp")
+
+
 def main():
     textos()
     explanada()
+    playas()
+    barco()
     encuentro(11, 206,
               "0014: VAR_RESULT = isScriptRunning(205);",
               "0018: unless (!VAR_RESULT) goto 000F;",
@@ -194,7 +264,7 @@ def main():
               "0028: setClass(7,[150,148]);", "0032: walkActorTo(7,120,165);",
               "003B: unless (VAR_ROOM == 40) goto 004B;", "0042: walkActorTo(7,154,190);",
               "0088: WaitForActor(7);", "008B: putActorInRoom(7,0);")
-    print("SC92 OK · 108 grupos, 145 páginas (11 separadores) · LF11, LF12, LF40, SC43, SC94 y SC95 OK")
+    print("SC92 OK · 108 grupos, 145 páginas (11 separadores) · LF1, LF11, LF12, LF40, SC43, SC94, SC95 y barco OK")
 
 
 if __name__ == "__main__":

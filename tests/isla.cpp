@@ -135,6 +135,48 @@ static void checkPortrait(Screen& screen){
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
 }
+static void checkBeachVisit(){
+    using V=departure::HermanVisit;
+    using A=departure::Atlas;
+    using L=Location;
+    for(auto room:{L::WestBeach,L::EastBeach,L::NorthBeach})for(bool lost:{false,true}){
+        V visitor;
+        Dialogue text;
+        departure::VillageVisit tribe;
+        auto& map=A::mask(room,A::Foot);
+        Actor hero{guybrush,{105,100},Right,{}};
+        auto step=[&]{return visitor.step(room,hero,text,tribe,false,&map,lost);};
+        visitor.talk.encounters=1;
+        CHECK(!step()&&visitor.delay<0);
+        hero.path={{140,90}};
+        CHECK(!step()&&visitor.delay==90);
+        hero.path.clear();
+        for(int i=1;i<90;++i)CHECK(!step()&&!visitor.beachSeen);
+        CHECK(step()&&visitor.beachSeen&&visitor.pos==V::shoreEntry);
+        for(int i=0;i<130&&!visitor.talk.active;++i)CHECK(step());
+        CHECK(visitor.talk.active&&!text.empty()&&(visitor.pos==Point{135,100}));
+        auto read=[&](const char* key){
+            for(auto& line:departure::lines.at(key)){
+                CHECK(!text.empty()&&text.current().text==line);text.advance();
+            }
+        };
+        if(lost||room==L::NorthBeach)read("herman02A0");
+        else{read("herman025B");read("herman0286");}
+        read("herman02D5");
+        CHECK(text.empty()&&visitor.talk.options().size()==3);
+        visitor.talk.choose(lost?1:0,text);
+        if(lost){read("herman06BE");read("herman0A36");read("herman0A48");}
+        else{read("herman0673");read("herman0935");read("herman0977");}
+        text.clear();visitor.talk.choose(3,text);text.clear();step();
+        for(int i=0;i<130&&visitor.busy();++i)step();
+        CHECK(!visitor.busy()&&visitor.pos==V::shoreEntry);
+        hero.path={{138,89}};
+        for(auto other:{L::WestBeach,L::EastBeach,L::NorthBeach}){
+            visitor.exit();
+            CHECK(!visitor.step(other,hero,text,tribe,false)&&visitor.delay<0);
+        }
+    }
+}
 static void checkPlazaVisit(){
     using V=departure::HermanVisit;
     using H=departure::HermanTalk;
@@ -408,6 +450,7 @@ int main(){
     using enum Location;
     Coast game;
     checkEndingMusic(game);
+    checkBeachVisit();
     checkPlazaVisit();
     checkHerman();
     checkFlights(game.screen);

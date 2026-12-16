@@ -543,7 +543,16 @@ int main(){
         }
         island=std::move(copy);return true;
     };
-    if(!travel(3,83,3)||!travel(106,174,130)||!travel(289,118,130,true)||island->landing.atlas.notes!=1||!travel(100,111,3,true)||!travel(218,196,2))return 116;
+    if(!travel(3,83,3)||!travel(106,174,130))return 116;
+    island->click({289,118},true);
+    for(int t=0;t<2000&&!island->landing.atlas.visitor.talk.active;++t)island->step();
+    if(island->landing.atlas.notes!=1||island->landing.text.empty()||
+       island->landing.text.current().text!=lookout::departure::lines.at("herman025B").front())return 371;
+    island->skip();island->key('3');island->skip();run(180);
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||!island->landing.atlas.visitor.beachSeen)return 372;
+    island->draw();
+    if(!travel(100,111,3,true)||!travel(218,196,2))return 116;
     if(!travel(302,2,5)||!travel(128,117,131)||!travel(69,106,131,true)||island->landing.atlas.notes!=9||!travel(105,111,5,true)||!travel(61,3,6)
        ||!travel(266,157,132)||!travel(289,118,132,true)||island->landing.atlas.notes!=11||!travel(100,111,6,true)||!travel(300,196,5)||!travel(76,197,2))return 117;
     island->click({151,148});run(180);
