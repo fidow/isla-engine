@@ -411,6 +411,42 @@ static void checkGullArrival(const Coast& game){
     }
     CHECK(back->food.outside);
 }
+static void checkShipyardPassages(){
+    auto visit=std::make_unique<Coast>();
+    visit->key('v');
+    visit->location=Location::Shipyard;
+    visit->screen.camera=320;
+    visit->hero.pos={520,115};
+    visit->hero.path.clear();
+    visit->purse.balance=3;
+    auto cross=[&](Point click,int id,Point entry,Point end,bool secondary){
+        auto& run=*visit;
+        run.click(click,secondary);
+        for(int i=0;i<140&&!run.yard.crossing;++i)run.step();
+        CHECK(run.yard.crossing==id&&run.yard.delay==6);
+        auto start=run.hero.pos;
+        CHECK(start==nearest(shipyard::scene.map,id==680?shipyard::approach680:shipyard::approach681).point);
+        run.key('o');run.click({5,112});
+        for(int i=0;i<5;++i){
+            run.step();run.draw();
+            CHECK(run.hero.pos==start&&run.yard.locked()&&saveGame(run).empty());
+        }
+        run.step();
+        CHECK(!run.yard.locked()&&run.hero.pos==entry&&!run.hero.path.empty());
+        CHECK(run.hero.path.front()==end&&saveGame(run).empty());
+        for(int i=0;i<30;++i)run.step();
+        CHECK(run.hero.pos==end&&run.hero.path.empty()&&run.screen.camera==320);
+        auto data=saveGame(run);
+        visit=loadGame(data);
+        CHECK(visit&&visit->hero.pos==end&&saveGame(*visit)==data&&visit->purse.balance==3);
+    };
+    cross({310,111},680,{516,53},{496,54},false);
+    cross({185,36},681,{655,115},{600,115},true);
+    cross({300,20},680,{516,53},{496,54},true);
+    visit->click({300,40},true);
+    for(int i=0;i<350&&visit->talk.pages.empty();++i)visit->step();
+    CHECK(!visit->talk.pages.empty()&&visit->talk.pages.current().text==shipyard::lines.at("before_luxury").front());
+}
 static void checkMachine(){
     auto visit=std::make_unique<Coast>();
     auto& run=*visit;
@@ -468,6 +504,7 @@ static void checkMachine(){
     CHECK(!run.purse.balance&&run.purse.name().empty());
 }
 int main(){
+    checkShipyardPassages();
     checkMachine();
     using enum Location;
     Coast game;

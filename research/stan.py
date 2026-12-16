@@ -89,7 +89,9 @@ assert '01 41 01 04 fa 00 05 10 01 06 f6 00 07 f6 00 08 b4 00 09 42 00 5a 3c 00 
 assert '003C: Var[181] = 8;' in machine and '00B4: unless (Local[0] == 497) goto 00CC;' in machine
 assert '00BB: startObject(497,250,[0,1]);' in machine
 assert re.findall(r'(\w{4}): startScript\(200,\[\]\);',machine)==['00C6','00F6']
-obj=next(o for o in json.loads((root/'game/rooms/0059.json').read_text('utf8'))['objects'] if o['id']==671)
+room=json.loads((root/'game/rooms/0059.json').read_text('utf8'))
+by_id={o['id']:o for o in room['objects']}
+obj=by_id[671]
 assert (obj['x'],obj['y'],obj['width'],obj['height'],obj['approach'])==(256,48,32,40,[268,97])
 for i,key in enumerate(['machineCoins','machineOn','machineOff','machineOpen'],2):
     assert objects[key]==source['059:OC#0671'][i]
@@ -108,3 +110,31 @@ for step in ('Local[4] = 1','getRandomNr(Local[0])','unless (getState(Local[3]) 
              'drawObject(Local[3],255,255)','Local[4]++','unless (Local[4] > 3) goto 007E'):
     assert step in flags
 print('Mapa, crédito, entrega de la carta, máquina de grog, banderines y 25 entradas contrastados')
+
+overlap=(675,678,680,681)
+assert [i for i in by_id if i in overlap]==list(overlap)
+for kind,offsets in [(b'OI',(0x43b6c,0x44927,0x44937,0x4493f)),
+                     (b'OC',(0x48289,0x47b77,0x47f45,0x47bef))]:
+    for i,offset in zip(overlap,offsets):
+        length,tag,number=struct.unpack_from('<I2sH',disk,offset)
+        assert (tag,number)==(kind,i)
+        if kind==b'OI' and i!=675:assert length==8
+for i,ls,rect,approach,destination in [
+    (680,203,[608,0,32,144],[655,115],[496,54]),
+    (681,204,[472,0,168,64],[516,53],[600,115]),
+]:
+    access=by_id[i]
+    assert [access[k] for k in ('x','y','width','height')]==rect
+    assert (access['name'],access['approach'],access['verbs'])==('',approach,[90,255])
+    oc=yard_script(f'OC_{i:04}')
+    assert '5a 1b 00 ff 1c 00' in oc and '001B: halt();' in oc
+    assert f'001C: startScript({ls},[]);' in oc
+    passage=yard_script(f'LS_{ls:04}')
+    x,y=by_id[681 if i==680 else 680]['approach']
+    dx,dy=destination
+    assert passage.count('breakHere();')==6
+    assert passage.splitlines()[-5:-2]==[f'000B: putActor(VAR_EGO,{x},{y});',
+        f'0012: walkActorTo(VAR_EGO,{dx},{dy});','0019: endCutscene();']
+assert room['areas'][3]['corners']==[[510,105],[654,114],[654,119],[510,128]]
+assert room['areas'][6]['corners']==[[512,52],[512,52],[386,56],[386,56]]
+print('Accesos 680 y 681, orden físico OI y OC, áreas 3 y 6 y recorridos LS 203 y 204 contrastados')

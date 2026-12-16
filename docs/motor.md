@@ -371,6 +371,8 @@ Todavía faltan el desembarco, la conversación libre con la tripulación y otra
 5. Una solución comprobada consiste en rechazar los cinco primeros extras y terminar la lista. Ofrece 4.000 doblones, intenta marcharte y acepta seguir hablando. Ofrece 5.000 y repite esa oferta. Stan entrega el barco y consume la carta de crédito. El dinero en efectivo no cambia.
 6. Para leer la tarjeta y la brújula, pulsa **Objetos >**, **Jarras >** y **Stan >**. Puedes guardar al terminar la venta o al volver al mapa. La partida conserva los extras, la oferta anterior y las rebajas si sales sin comprar. La salida con la tripulación aún está pendiente.
 
+Con la cámara en el extremo derecho del astillero, pulsa cerca de (310, 111) para subir y de (185, 36) para bajar. Las coordenadas corresponden a la imagen de 320 × 200. La prueba `python tests/pasos_stan.py` recorre ambos accesos y recarga una partida en la zona alta.
+
 Con el astillero libre para explorar, pulsa en el saldo del inventario y después en la máquina de grog. Cada intento consume un doblón y la máquina no entrega bebida. **Empujar** y **Tirar** provocan el mismo ruido sin gastar dinero. También puedes mirar la lista de bebidas, intentar abrirla, encenderla o apagarla. Las respuestas se editan en `game/dialogues/astillero.json`. La prueba `python tests/maquina.py` comprueba el saldo y los banderines con tres encuadres.
 
 La prueba `python tests/astillero.py` utiliza un perfil temporal con las tres pruebas completadas. Fija las cuatro cantidades para poder reproducir los clics y comprueba la visibilidad de la manija en ambas direcciones. El recorrido de `tests/pueblo.cpp` lee los cambios de orientación durante la demostración y los reproduce.

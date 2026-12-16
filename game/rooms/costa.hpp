@@ -635,7 +635,7 @@ class Coast : public Mirador {
         if(location==Location::Shipyard){
             Point world{p.x+screen.camera,p.y};
             for(auto& obj:shipyard::scene.objects)if(obj.id==712&&obj.contains(world))return &obj;
-            for(auto& obj:shipyard::scene.objects)if(obj.id<=682&&!obj.name.empty()&&obj.contains(world))return &obj;
+            for(auto& obj:shipyard::scene.objects)if(obj.id<=682&&(!obj.name.empty()||yard.passage(obj.id))&&obj.contains(world))return &obj;
             return nullptr;
         }
         if(location==Location::Jail)return prison.hit(p);
@@ -943,6 +943,7 @@ class Coast : public Mirador {
         }
         if(location==Location::Shipyard){
             if(object.id==679){toMap(island::approach870);return;}
+            if(yard.passage(object.id)){yard.enterPassage(object.id);return;}
             if(verb==Look&&object.id>=672&&object.id<=678){
                 static constexpr const char* names[]={"blue","small","viking","seaMonkey","wreck","plain","luxury"};
                 auto label=std::string(yard.bought()?"after_":"before_")+names[object.id-672];
@@ -1488,7 +1489,7 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
-        if(yard.shaking())return;
+        if(yard.locked())return;
         if(ratBusy())return;
         if(pirates.active()){
             if(code>='1'&&code<='9')askPirates(code-'1');
@@ -1684,7 +1685,7 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
-        if(yard.shaking())return;
+        if(yard.locked())return;
         if(ratBusy()){ratPages.advance();return;}
         if(pirates.active()){
             if(secondary){pirates.skip();return;}
@@ -2010,7 +2011,7 @@ public:
                     case 90:pendingAction=Verb::Walk;break;
                     default:pendingAction=Verb::Look;
                 }
-            }else if(location==Location::Shipyard)pendingAction=pending->id==679?Verb::Walk:pending->id==671?Verb::Use:Verb::Look;
+            }else if(location==Location::Shipyard)pendingAction=(pending->id==679||yard.passage(pending->id))?Verb::Walk:pending->id==671?Verb::Use:Verb::Look;
             else if(pending->id==447)pendingAction=churchOpen?Verb::Close:Verb::Open;
             else if(pending->id==381)pendingAction=town.shopOpen?Verb::Close:Verb::Open;
             else if(pending->id==596||pending->id==606)pendingAction=pole.doorOpen?Verb::Close:Verb::Open;
@@ -2165,6 +2166,7 @@ public:
         if(location==Location::Deck)screen.camera=stew.seen&&hero.pos.x>=320?192:std::clamp(hero.pos.x-160,0,stew.cameraLimit());
         if(location==Location::Shipyard){
             yard.flutter(screen.camera);
+            if(yard.crossing){yard.cross(hero);return;}
             if(yard.machineStep(screen.camera,hero.pos.x)){
                 for(const auto& text:shipyard::lines.at("machineEmpty"))message(text);
                 return;

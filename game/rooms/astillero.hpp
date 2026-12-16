@@ -201,6 +201,24 @@ struct Yard:BranchDialogue {
         else if(phase==Phase::Sale){shop.redeemed=compass=true;phase=Phase::Idle;}
         return false;
     }
+    // OC 680 y 681. Ambos accesos se extienden más allá de la zona transitable.
+    static bool passage(int id){return id==680||id==681;}
+    int crossing=0,delay=0;
+    bool locked()const{return shaking()||crossing!=0;}
+    void enterPassage(int id){
+        crossing=id;
+        delay=6;
+    }
+    void cross(Actor& hero){
+        if(!crossing||--delay)return;
+        // LS 203 y 204 terminan al dar la orden de caminar.
+        bool up=crossing==680;
+        hero.pos=up?approach681:approach680;
+        hero.path={up?Point{496,54}:Point{600,115}};
+        hero.tick=hero.pose=0;
+        hero.facing=Left;
+        crossing=0;
+    }
     // LS 205 escoge tres imágenes por pasada, según el centro de la cámara.
     std::array<int,6> flags{};
     unsigned seed=590205;

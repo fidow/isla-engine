@@ -357,6 +357,8 @@ partial(59,'LS205','game/rooms/astillero.hpp','Tres selecciones de banderines po
 partial(59,'OC672 OC673 OC674 OC675 OC676 OC677 OC678',coast,'Descripciones antes y después de comprar el barco')
 partial(59,'OC679 OC712 OC683 OC800',coast,'Regreso al mapa, cartel, tarjeta y brújula')
 partial(59,'OC671',coast,'Máquina de grog, examen, mandos, empujón, tirón y pago de un doblón')
+partial(59,'OC680 OC681',coast,'Accesos sin nombre entre los dos niveles del astillero')
+partial(59,'LS203 LS204','game/rooms/astillero.hpp','Espera de seis pasos, traslado al acceso opuesto y salida a pie')
 partial(59,'LS200','game/rooms/astillero.hpp','Espera de cámara, tres ruidos escritos y reacción al quedar sin bebida')
 out=io.StringIO()
 writer=csv.writer(out,lineterminator='\n')

@@ -1,4 +1,4 @@
-# Máquina de grog y banderines del astillero
+# Máquina de grog, banderines y accesos del astillero
 
 En la sala 59, los listados de `src/salas/DISK_0004/LE/LF_0059/RO` distinguen la selección de verbo, la secuencia de la máquina y la animación del fondo. `python research/stan.py` contrasta sus operandos y las páginas de `game/dialogues/astillero.json` con la extracción.
 
@@ -44,3 +44,20 @@ EN inicia LS 205 en 002E antes de comprobar la compra y la aparición de Stan. C
 | Desde 456 | 699–710 |
 
 En `game/rooms/astillero.hpp` cada terna de imágenes comparte un estado. El centro es el desplazamiento horizontal más 160. El generador pseudoaleatorio es propio y no se ha contrastado la secuencia exacta de imágenes con una ejecución original. Los tres bloques conservan cobertura parcial.
+
+## Accesos 680 y 681
+
+Estos objetos sin nombre conectan dos niveles de la misma sala. La entrada 90 termina en 001B sin asignar verbo. La entrada genérica 255 lanza el guion local en 001C. En ambos guiones hay seis esperas de 0005 a 000A. Después se coloca al protagonista en el acceso opuesto (000B), se le ordena caminar (0012) y termina la secuencia (0019) sin esperar a que llegue.
+
+| Objeto | Rectángulo inclusivo | Aproximación solicitada | Punto alcanzable | Guion | Reaparición | Destino |
+|---|---|---|---|---|---|---|
+| 680 | x 608–639, y 0–143 | (655,115) | (654,115) | LS 203 | (516,53) | (496,54) |
+| 681 | x 472–639, y 0–63 | (516,53) | (512,52) | LS 204 | (655,115) | (600,115) |
+
+El área 3 llega hasta x 654 entre y 114 y 119. El área 6 es un segmento de (386,56) a (512,52). El motor proyecta la aproximación sobre el mapa transitable. Para la salida usa las coordenadas literales, incluso al reaparecer fuera de la imagen de 640 píxeles. Proyectar también el destino superior lo desplazaría a (496,53). Los guiones dejan intactas las áreas y la tabla de rutas.
+
+### Prioridad al pulsar
+
+En DISK04.LEC, las imágenes OI de 675, 678, 680 y 681 empiezan respectivamente en 0x43B6C, 0x44927, 0x44937 y 0x4493F. Ese orden coincide con `0059.json`. En cambio, los bloques OC aparecen en el orden 678, 681, 680 y 675 (0x47B77, 0x47BEF, 0x47F45 y 0x48289). Los dos accesos tienen bloques OI vacíos de ocho bytes.
+
+En el motor propio, el primer objeto interactivo de esos cuatro en el orden del JSON recibe el clic. En coordenadas de sala, (620,20) activa 680 aunque también cae en 681, (620,40) selecciona el barco 678 y (480,30) el 675. En (505,36) se activa 681. La prueba `tests/pueblo.cpp` recorre ambos sentidos y la intersección de los accesos. Falta comparar la prioridad real en DOS, que no se deduce únicamente de la colocación física de los bloques. Los cuatro guiones se consideran parciales.

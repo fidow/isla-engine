@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.42 · Pasos entre niveles del astillero
+
+Ya se puede subir a la zona alta y volver al muelle. El personaje se acerca al paso y espera seis ciclos antes de cruzar. Durante esa pausa se bloquean las órdenes y el guardado.
+
+El índice registra 926 de 1.152 bloques con lógica parcialmente implementados (80,4 %). Quedan 226 por revisar. Falta comparar con DOS qué objeto recibe el clic cuando el barco y los accesos se superponen.
+
 ## 0.61.41 · Máquina de grog y banderines del astillero
 
 La máquina admite los doblones del inventario. Cada uso con dinero descuenta una unidad. Empujar o tirar activa la secuencia de tres ruidos sin cobrar. Abrir, encender, apagar y usar sin monedas tienen respuestas distintas. Los banderines cambian en seis intervalos de cámara.

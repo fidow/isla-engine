@@ -685,8 +685,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 59,LS_0200,parcial,game/rooms/astillero.hpp,"Espera de cámara, tres ruidos escritos y reacción al quedar sin bebida",src/salas/DISK_0004/LE/LF_0059/RO/LS_0200.sc,e31dd9cc135cc93756727f6a62d151b7f59dfbdce91f3f0824172080f0c0bb65
 59,LS_0201,parcial,game/rooms/astillero.hpp,"Visita, selección de barco, financiación, negociación, carta y compra",src/salas/DISK_0004/LE/LF_0059/RO/LS_0201.sc,640d447ecce1f8a33ba4ec43191c830ebda6456f91748d74a8dcca87254a0702
 59,LS_0202,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/LS_0202.sc,8a4d62ad19afa09bf368a2a54c04ea84f99a36bee72e81ae192ad8f1e66811dc
-59,LS_0203,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/LS_0203.sc,3d190faece41bbf3164553ffdd625fcc1bd6b411c3818ee6a2a50a5b9684d9f6
-59,LS_0204,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/LS_0204.sc,22ae6f42bd79f6162027cc2bc4a34bc81a7efbce7def6cc9eca1761056faf3e5
+59,LS_0203,parcial,game/rooms/astillero.hpp,"Espera de seis pasos, traslado al acceso opuesto y salida a pie",src/salas/DISK_0004/LE/LF_0059/RO/LS_0203.sc,3d190faece41bbf3164553ffdd625fcc1bd6b411c3818ee6a2a50a5b9684d9f6
+59,LS_0204,parcial,game/rooms/astillero.hpp,"Espera de seis pasos, traslado al acceso opuesto y salida a pie",src/salas/DISK_0004/LE/LF_0059/RO/LS_0204.sc,22ae6f42bd79f6162027cc2bc4a34bc81a7efbce7def6cc9eca1761056faf3e5
 59,LS_0205,parcial,game/rooms/astillero.hpp,Tres selecciones de banderines por paso según el centro de la cámara,src/salas/DISK_0004/LE/LF_0059/RO/LS_0205.sc,cf433f7f8a2f1c3de4e5d765a9999a3257ac70e460837cfba3f42be53cdb6a8c
 59,OC_0671,parcial,game/rooms/costa.hpp,"Máquina de grog, examen, mandos, empujón, tirón y pago de un doblón",src/salas/DISK_0004/LE/LF_0059/RO/OC_0671.sc,a295cb21a0a063c1591e8a67bfd090d32942485f061518560582f94b0ef41819
 59,OC_0672,parcial,game/rooms/costa.hpp,Descripciones antes y después de comprar el barco,src/salas/DISK_0004/LE/LF_0059/RO/OC_0672.sc,28bb15abb0e3d16a0d5ab23effebe84a6538af11345ee15951c8248b64fb8b6a
@@ -697,8 +697,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 59,OC_0677,parcial,game/rooms/costa.hpp,Descripciones antes y después de comprar el barco,src/salas/DISK_0004/LE/LF_0059/RO/OC_0677.sc,00f316e580809c416a6e0cbd7a97377d26f1a11b96302ae5fedd33d8357104e4
 59,OC_0678,parcial,game/rooms/costa.hpp,Descripciones antes y después de comprar el barco,src/salas/DISK_0004/LE/LF_0059/RO/OC_0678.sc,99225e1a95fe1f64ee8317992986cc8e15b1cefe1482671a009a21bcde16d635
 59,OC_0679,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0679.sc,57dfa9d067c8a379571e57109747b712b404f3d3639007df019de9e6d1dbb403
-59,OC_0680,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0680.sc,498af4dc6edb3bfbf2464a3892fee88bf39766d945d5a706914829c3381269b7
-59,OC_0681,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0681.sc,ff7605f689aae43af5478de5555ff37c11737cd2e1a4f19a6927ef0dc601ff7a
+59,OC_0680,parcial,game/rooms/costa.hpp,Accesos sin nombre entre los dos niveles del astillero,src/salas/DISK_0004/LE/LF_0059/RO/OC_0680.sc,498af4dc6edb3bfbf2464a3892fee88bf39766d945d5a706914829c3381269b7
+59,OC_0681,parcial,game/rooms/costa.hpp,Accesos sin nombre entre los dos niveles del astillero,src/salas/DISK_0004/LE/LF_0059/RO/OC_0681.sc,ff7605f689aae43af5478de5555ff37c11737cd2e1a4f19a6927ef0dc601ff7a
 59,OC_0682,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0682.sc,0ef79b5f72fbdb805cd2d55f585c1d17780c8bd8bebb9ecb81253924cf3252bc
 59,OC_0683,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0683.sc,ac58e042a9ac58cf00deb4e4ffe34fa8efb3db0f7a39fc19b79db41a566f8271
 59,OC_0684,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0684.sc,e6e452610637084717dab6b9860003dd38e9077713d1e7a54f2c0a0808086f7f
