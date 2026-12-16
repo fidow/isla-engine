@@ -2,6 +2,7 @@
 #include "game/cinematics/raiz.hpp"
 #include "game/cinematics/fuegos.hpp"
 #include "game/cinematics/retrato.hpp"
+#include "game/cinematics/vuelo.hpp"
 #include <bit>
 
 namespace lookout::departure {
@@ -25,7 +26,13 @@ struct Finale {
     }
     bool prompt()const{return menu()||(stage==Offer&&!answering)||stage==Lesson;}
     bool resting()const{return prompt()||stage==Trapped||stage==Ready||stage==Complete;}
-    void start(Stage next){stage=next;tick=0;selected=false;verb=Verb::Walk;}
+    std::array<int,3> mapPoses{6,7,7};
+    std::vector<MapFlight> flight;
+    void start(Stage next){
+        stage=next;tick=0;selected=false;verb=Verb::Walk;
+        if(next==Map)for(auto& pose:mapPoses)pose=roll(3)?6:7;
+        if(next==Retry)flight=MapFlight::route(venue(site).map,venue(destination).map);
+    }
     // SC 125 usa tres puntos de mapa para cuatro escenarios.
     struct Venue {
         int room;
@@ -44,7 +51,7 @@ struct Finale {
     }
     int site=59,destination=59,spin=6;
     bool initialYard=true;
-    unsigned seed=27;
+    unsigned seed=12;
     Point opponent()const{return initialYard?Point{243,104}:venue(site).rival;}
     int roll(int n){
         seed=1664525u*seed+1013904223u;
@@ -55,13 +62,11 @@ struct Finale {
         if(site!=59&&!beer)point=1;
         destination=point==1?59:point==0?43:roll(2)?32:83;
         spin=roll(3)?6:7;
+        if(venue(site).map==venue(destination).map)spin=roll(3)?6:7;
         start(Retry);
     }
     static constexpr int launchSteps=22,dropSteps=11+30+22+12;
-    int flightSteps()const{
-        auto a=venue(site).map,b=venue(destination).map;
-        return a==b?50:(std::max(std::abs(a.x-b.x),std::abs(a.y-b.y))+7)/8;
-    }
+    int flightSteps()const{return int(flight.size());}
     int landingTime()const{return tick-launchSteps-flightSteps()-30;}
     int retryLength()const{return launchSteps+flightSteps()+30+dropSteps+(site!=destination?20:0);}
     void drawDrop(Screen& s)const{
@@ -201,7 +206,7 @@ struct Finale {
             if(stage>=Offer||(stage==Portrait&&tick==57&&(d.empty()||d.current().cue==Romantic)))
                 musicTick=0;
         }else if(stage<Complete&&musicTick<1000000000)++musicTick;
-        if(!d.empty()){
+        if(stage!=Ready&&stage!=Retry&&!d.empty()){
             if(d.current().cue==Romantic||d.current().cue==StanReply)++gestureTick;
             return;
         }
@@ -218,7 +223,7 @@ struct Finale {
             if(tick==2)say(d,"duel14A3",0);
             if(tick>=119)start(Map);
             break;
-        case Map:if(tick>=247)start(Crash);break;
+        case Map:if(tick>=IslandChase::sequence().end)start(Crash);break;
         case Crash:if(tick>=54)start(Stan);break;
         case Stan:
             if(tick==69){say(d,"yard0238",3);say(d,"yard026E",3);}
@@ -237,6 +242,7 @@ struct Finale {
         case Rising:if(tick>=14)start(Ready);break;
         case Ready:if(tick>=272)retry();break;
         case Retry:
+            if(tick==5)d.clear();
             if(tick>=retryLength()){
                 if(site!=destination)initialYard=false;
                 site=destination;
@@ -366,26 +372,9 @@ struct Finale {
                 if(tick>=66&&tick<96)s.speech(line("air0083"),here.map.x,here.map.y,11);
                 if(tick>=96)actor(burst,here.map.x,here.map.y,Front,6,tick-96,std::min(245,5+20*(tick-96)));
             }else if(stage==Retry){
-                auto p=venue(site).map,q=venue(destination).map;
-                int t=tick-launchSteps+1,len=flightSteps();
-                int scale=5+10*std::min(t,len-t);
-                actor(tumbling,p.x+(q.x-p.x)*t/len,p.y+(q.y-p.y)*t/len,Front,spin,t,scale);
-            }else{
-                auto arc=[&](int from,int len,Point p,Point q,bool ghost){
-                    int t=tick-from;if(t<0||t>=len)return;
-                    int x=p.x+(q.x-p.x)*t/len,y=p.y+(q.y-p.y)*t/len;
-                    int scale=std::min(255,5+10*std::min(t,len-t));
-                    actor(ghost?chasing:tumbling,x,y,ghost&&q.y<p.y?Back:Front,ghost||from==0?6:7,t,scale);
-                };
-                Point churchPoint{70,126},hill{179,19},bend{260,73},yard{206,147};
-                arc(0,40,churchPoint,hill,false);
-                if(tick<40)actor(debrisAir,70+6*tick,126-3*tick,Front,6,tick,std::min(255,5+7*tick));
-                arc(55,40,churchPoint,hill,true);
-                if(tick>=125&&tick<140)s.speech(line("yard0072"),179,16,10);
-                arc(125,29,hill,bend,false);arc(154,29,hill,bend,true);
-                if(tick>=213&&tick<228)s.speech(line("yard00BD"),260,70,14);
-                arc(213,34,bend,yard,false);
-            }
+                int age=tick-launchSteps;
+                flight.at(age).draw(s,tumbling,Front,spin,age);
+            }else IslandChase::sequence().draw(s,tick,mapPoses);
             return;
         }
         if(stage==Fireworks){
@@ -423,7 +412,7 @@ struct Finale {
             int x=stage==Stan?std::max(315,460-4*std::max(0,tick-30)):stage==Greeting?std::max(270,315-3*std::max(0,tick-20)):270;
             if(stage==Fall)x+=30*std::max(0,tick-4);
             actor(shipyard::seller,x,stage==Fall?120-15*std::max(0,tick-4):100,Left,stage==Fall?7:0,clock,255,who==3);
-            if(stage==Greeting&&tick<20)actor(descending,225,105,Front,6,tick);
+            if(stage==Greeting&&tick<20)actor(descending,225,105,Front,6,tick*5);
             else if(stage>=Greeting)actor(stage==Greeting?groom:angry,225,105,Right,stage==Greeting?0:stage==Fall?10:tick<35?7:tick<69?8:9,clock);
         }else if(stage<=Rising){
             int pose=stage==Trapped?10:stage==Rising?11:tick<20?6:tick<130?(tick/12%2?7:8):tick<165?9:10;
@@ -436,7 +425,8 @@ struct Finale {
                 if(tick<20)actor(flying,hero.x+20*fly,hero.y-15*fly,Right,6,tick-5);
             }else actor(guybrush,hero.x,hero.y,Left,0,clock,255,who==0);
             int pose=stage==Retry?(tick<20?10:11):tick<2?6:7+(tick-2)/90;
-            actor(angry,rival.x,rival.y,Right,pose,clock);
+            int age=stage==Retry?(tick<20?tick:tick-20):tick<2?tick:(tick-2)%90;
+            actor(angry,rival.x,rival.y,Right,pose,age*5);
             if(stage==Ready&&d.empty()){
                 Actions controls=a;controls.selected=verb;
                 const Hotspot* obj=nullptr;

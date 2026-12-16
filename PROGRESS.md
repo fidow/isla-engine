@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.59 · Persecución sobre Mêlée
+
+La descripción del rival ya no detiene los 272 pasos de reacción. Al perder el turno la frase desaparece en el quinto paso del reintento. Los cinco vuelos del mapa y los reintentos comparten un cálculo de distancia y escala. La persecución espera a que salgan de pantalla los restos de la iglesia.
+
+Se profundizó en bloques existentes. La cobertura se mantiene en 956 de 1.152 bloques con lógica parcialmente implementados (83,0 %). Quedan por medir en DOS la velocidad del desplazamiento a escala y los tiempos de los rótulos.
+
 ## 0.61.58 · Cuatro destinos en el desenlace
 
 Los reintentos recuperan el vuelo sobre el mapa, el descenso del traje 102 y la llegada del rival al cambiar de sala. Se puede examinar al rival y resolver el puzle en los cuatro destinos. El guardado conserva el escenario y la secuencia de viajes. Las partidas antiguas siguen en el astillero.

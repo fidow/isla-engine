@@ -2,6 +2,42 @@
 
 Los guiones globales de este tramo se encuentran en [LF_0078 del disco 3](../src/salas/DISK_0003/LE/LF_0078/). El motor conserva el enfrentamiento en [desenlace.hpp](../game/cinematics/desenlace.hpp) y cambia la vista según la sala elegida.
 
+## Primer vuelo desde el altar
+
+[LS 200 de la sala 45](../src/salas/DISK_0003/LE/LF_0045/RO/LS_0200.sc) llama a SC 130 en 1598. Antes de entrar al astillero, SC 130 carga el mapa 85 y los trajes 90, 91 y 94. Retira el objeto 783 en 001C. El salto de 0020–0022 desemboca en 00E9, desde donde se detiene SC 131 y se carga la sala 59.
+
+| Llamada de SC 130 | Actor | Trayecto | Espera antes del siguiente tramo |
+|---|---|---|---|
+| 0028 | Protagonista | 872 (70,126) a (179,19) | Final de SC 131 y SC 144, luego 30 unidades |
+| 0052 | 9 | 872 (70,126) a (179,19) | Final de SC 131, luego 60 unidades |
+| 0081 | Protagonista | (179,19) a (260,73) | Final de SC 131 |
+| 009D | 9 | (179,19) a (260,73) | Final de SC 131, luego 60 unidades |
+| 00CD | Protagonista | (260,73) a 870 (206,147) | Final de SC 131 |
+
+En 0072 aparece POW en (179,16), color 10. En 00BD aparece BIFF en (260,70), color 14. Los dos mensajes preceden a la siguiente llamada sin esperar a que termine el texto. El motor los muestra durante 15 pasos, una aproximación.
+
+### Restos en paralelo
+
+En 0025, justo antes del primer vuelo, SC 130 inicia [SC 144](../src/salas/DISK_0003/LE/LF_0078/SC_0144.sc). El actor 11 aparece en 872 con traje 94, escala 5 y pose 6 de frente. La acción 26 repite catorce imágenes. Cada paso añade 6 a x, resta 3 a y y suma 7 al contador de escala. En 0042–0057, cuando el contador supera 255, deja de aplicarse y se suman otros 4 a x y se restan otros 2 a y. El tamaño visible se conserva en 250.
+
+| Paso | Posición | Escala visible |
+|---|---|---|
+| 1 | 76,123 | 12 |
+| 35 | 280,21 | 250 |
+| 36 | 290,16 | 250 |
+| 39 | 320,1 | 250 |
+| 40 | 330,−4 | 250 |
+
+El límite de 0063 es estrictamente x mayor que 320. Después del paso 40 se retira al actor 11. La primera espera de SC 130 comprueba por separado la marcha del protagonista y los restos, por lo que la persecución depende de que ambos hayan acabado.
+
+### Escala y orientación de SC 131
+
+En [SC 131](../src/salas/DISK_0003/LE/LF_0078/SC_0131.sc) los argumentos con y igual a cero identifican objetos del mapa. El actor auxiliar 12, con traje 0, se coloca en el destino. El protagonista usa el traje 90 de frente y sortea la pose 6 si la tirada de 0 a 2 da 1 o 2, o la pose 7 si da 0. El actor 9 usa el traje 91 y la pose 6. Primero mira al frente, cambia a espalda si el destino está más arriba y finalmente mira a la izquierda si el destino está a su izquierda. En los dos vuelos de SC 130 esto da espalda (acción 27) y frente (26), respectivamente.
+
+La escala inicial es 5. SC 131 calcula la mitad entera de la distancia inicial al actor 12. Mientras la distancia restante no baje estrictamente de esa mitad, el contador aumenta en 10. Luego baja en 10 hasta quedar a cinco unidades o menos del destino. Si el contador sigue por encima de 5, baja de 5 en 5. El guion solo escribe la escala durante el aumento si el valor es como máximo 255 y durante el descenso de diez si es como mínimo 5. Al acabar retira tanto al viajero como al actor auxiliar.
+
+Cuando la mitad entera vale cero, 0137 vuelve a sortear la pose del protagonista después del sorteo de 0035. La segunda tirada determina la pose visible. Esta rama deja al actor en el mismo sitio y aplica 25 incrementos de diez hasta 255 y 25 decrementos hasta 5.
+
 ## Inicio de un reintento
 
 [SC 130](../src/salas/DISK_0003/LE/LF_0078/SC_0130.sc) prepara la primera llegada al astillero. En 02BF llama a SC 133 con (225,105). Al terminar quita la clase 24 de los objetos 924, 935, 936 y 939. En 04F8 manda al actor 9 a (243,104) y en 04FE instala SC 126. Esta primera posición de espera se conserva mientras se repita la sala 59 sin salir de ella.
@@ -10,6 +46,8 @@ Los guiones globales de este tramo se encuentran en [LF_0078 del disco 3](../src
 
 - [SC 122](../src/salas/DISK_0003/LE/LF_0078/SC_0122.sc) comprueba si el protagonista se mueve, detiene la orden y llama a SC 124.
 - [SC 123](../src/salas/DISK_0003/LE/LF_0078/SC_0123.sc) asigna al actor 9 el traje 95. Tras dos ciclos de pose 6, las poses 7, 8 y 9 duran 180 unidades cada una. A 30 pasos por segundo corresponden 272 pasos en total.
+
+SC 123 corre en paralelo al control de movimiento de SC 122. Cuenta los pasos 0–1 en pose 6, 2–91 en pose 7, 92–181 en pose 8 y 182–271 en pose 9. En la última se superpone la capa 3 con las imágenes 23 y 24. No espera a que se lea una descripción. Los objetos que permiten examinar la cerveza o al adversario tampoco lo detienen. El motor mantiene el reloj mientras se ve ese texto y lo borra cinco pasos después de empezar el lanzamiento, siguiendo la impresión en blanco de 0024 de SC 124.
 
 [SC 124](../src/salas/DISK_0003/LE/LF_0078/SC_0124.sc) detiene ambos controles. Espera cinco ciclos tras la pose 10 del actor 9 y otros cinco al colocar al protagonista con el traje 103 y la pose 6. En 0053–006F lo desplaza diez veces, 20 píxeles a la derecha y 15 de elevación por ciclo. Lo retira, cambia al actor 9 a la pose 11 y espera dos ciclos. En 007F llama a SC 125. Solo después de que termine vuelve a iniciar SC 123 y SC 122.
 
@@ -58,6 +96,8 @@ SC 129 detiene los controles y el lanzamiento. Tras la repetición llama a SC 13
 
 ## Alcance y controles
 
-Durante el turno de reacción, [partida.hpp](../game/partida.hpp) guarda en `@SITE` la sala, la marca de la primera estancia en el astillero y la semilla. Los campos de `FINALE` conservan la cerveza y el tiempo del turno. La marca inicial solo es válida en la sala 59. Los reintentos utilizan un generador propio. El vuelo interpola las posiciones entre los puntos de mapa. Quedan por cotejar la serie aleatoria y la sincronización de los cambios de traje con la ejecución original.
+Durante el turno de reacción, [partida.hpp](../game/partida.hpp) guarda en `@SITE` la sala, la marca de la primera estancia en el astillero y la semilla. Los campos de `FINALE` conservan la cerveza y el tiempo del turno. La marca inicial solo es válida en la sala 59. El motor usa una semilla inicial de 12 y repite el sorteo de pose cuando coinciden los puntos de mapa.
 
-`python research/caidas.py` verifica los controles de turno, las ramas de destino, las esperas, los cuatro objetos y sus textos. Compara los cuadros de los trajes 102 y 93 con los recursos CO_0102 y CO_0093 de LF_0059 del disco 4, incluidos los píxeles y desplazamientos de cada imagen. La prueba web [tests/caidas.py](../tests/caidas.py) observa el movimiento en el astillero y el exterior del gimnasio.
+[vuelo.hpp](../game/cinematics/vuelo.hpp) usa el mayor desplazamiento entre ejes como distancia, conserva la fracción de avance y calcula el paso con la escala actual. El listado llama a `getDist` sin exponer su implementación. Quedan por cotejar la métrica exacta, el redondeo de la marcha, la serie aleatoria y la sincronización con la ejecución original.
+
+`python research/caidas.py` verifica los cinco vuelos, los 40 pasos de SC 144, el control de turno, las ramas de destino, las esperas, los cuatro objetos y sus textos. Compara los píxeles, desplazamientos y acciones de los trajes 90, 91 y 94 de LF_0085, 95 de LF_0045 y 102 y 93 de LF_0059 con los recursos originales. La prueba web [tests/caidas.py](../tests/caidas.py) observa el movimiento en el astillero y el exterior del gimnasio.

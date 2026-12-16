@@ -1,4 +1,4 @@
-"""Reintentos del final. Caída en el astillero por espera y segunda por clic."""
+"""Reintentos del final. Vencimiento mientras se mira al rival y segunda caída por clic."""
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -7,11 +7,27 @@ from PIL import Image
 assets=Path(__file__).resolve().parents[1]/'assets'
 costume=json.loads((assets/'animations/0102.json').read_bytes())
 
+def message(key,center,y):
+    line=json.loads((assets.parent/'game/dialogues/desenlace.json').read_bytes())[key][0]
+    glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+    width=sum(glyphs[c]['w'] for c in line)
+    x=min(center-width//2,317-width)
+    points=[]
+    with Image.open(assets/'fonts/1.png') as sheet:
+        for c in line:
+            g=glyphs[c]
+            for j in range(g['h']):
+                for i in range(g['w']):
+                    if sheet.getpixel((g['u']+i,g['v']+j)):
+                        points.append((x+g['x']+i,y-10+g['y']+j))
+            x+=g['w']
+    return points
+
 def scene(room,x,y,camera=0):
     palette=[int(c,16) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
     with Image.open(assets/f'backgrounds/{room:04}.png') as art:
         sky=[[u,v,palette[art.getpixel((u+camera,v))]] for u,v in
-             [(15,26),(45,38),(254,45),(302,61)]]
+             [(15,26),(45,24),(254,23),(302,61)]]
     return dict(room=room,x=x-camera,y=y,sky=sky,
                 colors=[palette[i] for i in costume['palette']],ink=palette[2])
 
@@ -54,13 +70,14 @@ with sync_playwright() as pw:
     page.wait_for_timeout(400)
 
     # Los fotogramas de la caída pueden durar un solo paso del juego.
-    page.evaluate("""({rooms,frames})=>{
+    page.evaluate("""({rooms,frames,text})=>{
         const source=document.querySelector('canvas'), sample=document.createElement('canvas');
         sample.width=320;
         sample.height=200;
         const ctx=sample.getContext('2d',{willReadFrequently:true});
         ctx.imageSmoothingEnabled=false;
         window.sequence=[];
+        window.speech={};
         function scan(){
             ctx.drawImage(source,0,0,320,200);
             const data=ctx.getImageData(0,0,320,200).data;
@@ -70,6 +87,11 @@ with sync_playwright() as pw:
             }
             const scene=rooms.find(s=>s.sky.every(([x,y,c])=>at(x,y)===c));
             if(!scene)return;
+            if(!speech.end){
+                if(scene.room===59 && text.every(([x,y])=>at(x,y)===0xffffff)){
+                    if(!speech.start)speech.start=performance.now();
+                }else if(speech.start)speech.end=performance.now();
+            }
             if(scene.room===85){sequence.push([85,false]);return;}
             let ink=0;
             for(let y=153;y<189;y++)for(let x=2;x<45;x++)
@@ -94,7 +116,7 @@ with sync_playwright() as pw:
         scan();
         window.timer=setInterval(scan,12);
     }""",{'rooms':[scene(59,297,106,120),scene(43,186,133),scene(85,0,0)],
-          'frames':list(frames())})
+          'frames':list(frames()),'text':message('rival0033',177,45)})
 
     def check(room):
         page.wait_for_function("""room=>sequence.some(s=>s[0]===85)
@@ -111,9 +133,45 @@ with sync_playwright() as pw:
         assert shots[-1][:2]==[room,True]
 
     assert page.evaluate('sequence[0].slice(0,2)')==[59,True]
+    # F8 usa una ranura temporal. Medir sin escribir la partida ni parar el juego.
+    # La prueba nativa contrasta los pasos 218 a 272, aquí observamos la pantalla.
+    page.wait_for_timeout(6900)
+    page.keyboard.press('l')
+    page.wait_for_timeout(120)
+    tap(106,89)
+    page.wait_for_function('!!speech.start',timeout=2000)
+    page.wait_for_function('!!speech.end',timeout=5500)
+    duration=page.evaluate('speech.end-speech.start')
+    print('Mirar al rival, duración de la frase en ms',duration,flush=True)
+    assert 150<duration<3000,duration
+    # El golpe debe seguir al corte de la frase sin otra orden del jugador.
+    page.wait_for_function('sequence.some(s=>s[0]===85)',timeout=1900)
     check(59)
     tap(70,124)
     check(43)
     page.evaluate('clearInterval(timer)')
+    # Comprobar el orden del vuelo inicial al abrir el tercer acceso de Final.
+    page.keyboard.press('F9')
+    page.wait_for_timeout(300)
+    page.keyboard.press('F8')
+    page.wait_for_timeout(250)
+    tap(27,162)
+    page.wait_for_timeout(250)
+    page.keyboard.press('3')
+    palette=json.loads((assets/'palettes/0085.json').read_bytes())
+    for key,x,y,ink in [('yard0072',179,16,10),('yard00BD',260,70,14)]:
+        page.wait_for_function("""([points,color])=>{
+            const s=document.createElement('canvas');
+            s.width=320;s.height=200;
+            const ctx=s.getContext('2d');
+            ctx.imageSmoothingEnabled=false;
+            ctx.drawImage(document.querySelector('canvas'),0,0,320,200);
+            const rgb=ctx.getImageData(0,0,320,200).data;
+            return points.every(([x,y])=>{
+                const i=4*(y*320+x);
+                return rgb[i]*65536+rgb[i+1]*256+rgb[i+2]===color;
+            });
+        }""",arg=[message(key,x,y),int(palette[ink],16)],timeout=10000)
+        print('Rótulo de la persecución',key,flush=True)
     assert not errors,errors
     browser.close()

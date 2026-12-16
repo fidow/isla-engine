@@ -212,6 +212,8 @@ Se puede guardar y cargar entre las dos cosquillas.
 
 **F8 → Final → 5** permite probar los reintentos. Con la semilla inicial el primer viaje acaba en el astillero y el segundo en el gimnasio. Si sales del astillero sin la cerveza, el siguiente viaje te devuelve allí. Con la cerveza puedes resolver el puzle en los cuatro escenarios. La prueba web `python tests/caidas.py` verifica el descenso y el regreso de los controles.
 
+**F8 → Final → 3** inicia la persecución sobre el mapa. En `game/cinematics/vuelo.hpp`, `MapFlight` contiene la trayectoria y el tamaño de cada fotograma. `IslandChase` ordena los cinco vuelos y espera también la salida de los restos de la iglesia. El reloj de reacción sigue en marcha al examinar al rival. La prueba `python tests/caidas.py` comprueba el corte de la frase y los dos rótulos de la persecución.
+
 El campo opcional `@SITE` de la partida guarda la sala, si el rival sigue en su posición inicial y el estado del generador de destinos. Las partidas anteriores se reanudan en el astillero. Las posiciones y los puntos interactivos se definen en `Finale::venue` y los textos en `game/dialogues/desenlace.json`.
 
 ## La boda

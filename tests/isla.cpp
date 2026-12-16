@@ -135,6 +135,51 @@ static void checkPortrait(Screen& screen){
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
 }
+static void checkFlights(Screen& screen){
+    using F=departure::Finale;
+    using Flight=departure::MapFlight;
+    auto& chase=departure::IslandChase::sequence();
+    CHECK(chase.debrisEnd==40);
+    CHECK((Flight::debris(0).pos==Point{76,123}&&Flight::debris(0).scale==12));
+    CHECK((Flight::debris(34).pos==Point{280,21}&&Flight::debris(34).scale==250));
+    CHECK((Flight::debris(39).pos==Point{330,-4}&&Flight::debris(39).scale==250));
+    CHECK(chase.pursuit==std::max(40,int(chase.first.size()))+15);
+    CHECK(chase.powAt==chase.pursuit+int(chase.first.size())+30);
+    CHECK(chase.biffAt==chase.powAt+2*int(chase.second.size())+30);
+    for(int a:{32,43,59,83})for(int b:{32,43,59,83}){
+        auto p=F::venue(a).map,q=F::venue(b).map;
+        auto frames=Flight::route(p,q);
+        CHECK(frames.front().scale==15&&frames.back().scale==5);
+        if(p==q)CHECK(frames.size()==50&&frames[24].scale==255);
+        else CHECK(Flight::distance(frames.back().pos,q)<=5);
+        for(auto frame:frames){
+            CHECK(frame.scale>=5&&frame.scale<=255);
+            CHECK(Flight::distance(p,frame.pos)<=8);
+            p=frame.pos;
+        }
+    }
+    F end;
+    Dialogue text;
+    Actions actions;
+    end.start(F::Map);
+    for(int i=0;i<chase.end;++i){
+        CHECK(end.stage==F::Map);
+        end.draw(screen,actions,text,i);
+        end.step(text);
+    }
+    CHECK(end.stage==F::Crash);
+    end.start(F::Ready);
+    end.tick=218;
+    end.verb=Verb::Look;
+    end.click({106,89},false,screen,text);
+    for(int i=218;i<272;++i){
+        CHECK(!text.empty()&&end.stage==F::Ready&&end.tick==i);
+        text.step();end.step(text);
+    }
+    CHECK(end.stage==F::Retry);
+    for(int i=0;i<5;++i){CHECK(!text.empty());end.step(text);}
+    CHECK(text.empty()&&end.tick==5);
+}
 static void checkRetries(Screen& screen){
     using F=departure::Finale;
     Dialogue text;
@@ -275,6 +320,7 @@ int main(){
     using enum Location;
     Coast game;
     checkEndingMusic(game);
+    checkFlights(game.screen);
     checkRetries(game.screen);
     checkPortrait(game.screen);
     game.key('v');

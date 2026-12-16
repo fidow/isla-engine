@@ -1544,14 +1544,15 @@ int main(){
         island->click({70,75});run(19);
         if(f.stage!=F::Ready)return 229;
         if(path=="1654"){
+            f.seed=12; // Misma secuencia que el acceso directo F8 Final 5.
             run(275);if(f.stage!=F::Retry)return 230;
             run(180);if(f.stage!=F::Ready||f.site!=59)return 231;
-            island->click({70,124});run(180);
+            island->click({70,124});run(210);
             if(f.stage!=F::Ready||f.site!=43)return 239;
             auto record=saveGame(*island);
             auto copy=lookout::loadGame(record);
             if(!copy||copy->landing.atlas.wedding.finale.site!=43||copy->landing.atlas.wedding.finale.seed!=f.seed)return 240;
-            island->click({70,124});run(180);
+            island->click({70,124});run(210);
             if(f.stage!=F::Ready||f.site!=59||f.initialYard)return 241;
         }
         island->key('p');island->click({151,107});

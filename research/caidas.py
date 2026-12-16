@@ -29,6 +29,22 @@ def objects(room):
     scene=json.loads((root/f'game/rooms/{room:04d}.json').read_bytes())
     return {o['id']:o for o in scene['objects']}
 
+# La primera salida al mapa tiene cinco vuelos. Los restos solo acompañan al primero.
+ordered(paths[45,'LS_0200'].read_text('latin1'),'1582: endOverride()','1598: startScript(130,[])')
+opening=check(130,'loadRoom(85)','Resource.loadScript(131)','Resource.loadScript(144)',
+    'Resource.loadCostume(90)','Resource.loadCostume(91)','Resource.loadCostume(94)',
+    'setOwnerOf(783,0)','beginOverride()','goto 00E9','0025: startScript(144,[])',
+    '0028: startScript(131,[VAR_EGO,872,0,179,19])','isScriptRunning(131)','goto 003A',
+    'isScriptRunning(144)','goto 0044','delay(30)',
+    '0052: startScript(131,[9,872,0,179,19])','isScriptRunning(131)','goto 0064','delay(60)',
+    'Color(10),Center(),Pos(179,16),Text("POW")',
+    '0081: startScript(131,[VAR_EGO,179,19,260,73])','isScriptRunning(131)','goto 0093',
+    '009D: startScript(131,[9,179,19,260,73])','isScriptRunning(131)','goto 00AF','delay(60)',
+    'Color(14),Center(),Pos(260,70),Text("BIFF")',
+    '00CD: startScript(131,[VAR_EGO,260,73,870,0])','isScriptRunning(131)','goto 00DF',
+    '00E9: endOverride()','stopScript(131)','loadRoom(59)')
+assert opening.count('startScript(131,')==5 and opening.count('startScript(144,')==1
+
 # Entrada inicial, pérdida del turno y salida con la cerveza.
 check(130,'Resource.loadCostume(93)','Resource.loadCostume(102)','Resource.loadScript(133)',
       'Resource.loadScript(132)','setCameraAt(280)','drawObject(907,255,255)','setClass(907,[24])',
@@ -37,9 +53,15 @@ check(130,'Resource.loadCostume(93)','Resource.loadCostume(102)','Resource.loadS
 check(126,'VAR_VERB_SCRIPT = 4','putActor(VAR_EGO,297,106)','animateCostume(VAR_EGO,248)',
       'startScript(123,[])','startScript(122,[])')
 check(122,'getActorMoving(VAR_EGO)','animateCostume(VAR_EGO,255)','doSentence(STOP)','startScript(124,[])')
-check(123,'Costume(95)','animateCostume(9,6)','breakHere()','breakHere()',
+timer=check(123,'Costume(95)','animateCostume(9,6)','breakHere()','breakHere()',
       'animateCostume(9,7)','delay(180)','animateCostume(9,8)','delay(180)',
       'animateCostume(9,9)','delay(180)','startScript(124,[])')
+assert 'WaitForMessage' not in timer and timer.count('breakHere()')==2
+assert re.findall(r'delay\((\d+)\)',timer)==['180']*3
+assert [2+n*180//2 for n in range(4)]==[2,92,182,272]
+for room,target in [(59,907),(59,924),(32,935),(43,939),(83,936)]:
+    look=paths[room,f'OC_{target:04d}'].read_text('latin1')
+    assert 'printEgo(' in look and 'stopScript(123)' not in look
 hit=check(124,'stopScript(122)','stopScript(123)','doSentence(STOP)','animateCostume(9,10)',
           'animateCostume(VAR_EGO,249)','Costume(103)','animateCostume(VAR_EGO,6)',
           'Local[0] += 20','Local[2] += 15','Elevation(Local[2])','Local[3] > 10',
@@ -67,11 +89,45 @@ retry=check(125,'Local[2] = VAR_ROOM','VAR_ROOM == 43','Local[0] = 871','VAR_ROO
     'actorFollowCamera(VAR_EGO)','WaitForCamera()')
 island=objects(85)
 assert [island[n]['approach'] for n in (870,871,872)]==[[206,147],[274,107],[70,126]]
-check(131,'getActorY(Local[1])','getActorX(Local[1])','getActorY(Local[3])','getActorX(Local[3])',
-      'Local[5] = 5','Costume(90)','getRandomNr(2)','WalkAnimNr(6)','WalkAnimNr(7)','WalkSpeed(8,8)',
-      'putActorInRoom(Local[0],85)','getDist(Local[0],12)> / 2','unless (Local[6]) goto 0137',
-      'walkActorTo(Local[0],Local[3],Local[4])','Local[5] += 10','VAR_RESULT < Local[6]',
-      'Local[5] -= 10','VAR_RESULT <= 5','Local[5] -= 5','0137: VAR_RESULT = getRandomNr(2)',
+check(144,'Init(),Costume(94),Scale(5)','setClass(11,[150,148])','animateCostume(11,250)',
+      'putActorInRoom(11,85)','putActorAtObject(11,872)','animateCostume(11,6)',
+      'getActorX(11)','getActorY(11)','Local[2] = 5','0033: Local[0] += 6',
+      'Local[1] -= 3','Local[2] += 7','unless (Local[2] <= 255) goto 0052',
+      'ActorOps(11,[Scale(Local[2])])','goto 005C','0052: Local[0] += 4','Local[1] -= 2',
+      '005C: putActor(11,Local[0],Local[1])','breakHere()','unless (Local[0] > 320) goto 0033',
+      'putActorInRoom(11,0)')
+x,y=island[872]['approach']
+scale=counter=5
+debris=[]
+while x<=320:
+    x+=6
+    y-=3
+    counter+=7
+    if counter<=255:
+        scale=counter
+    else:
+        x+=4
+        y-=2
+    debris.append((x,y,scale))
+assert len(debris)==40 and debris[0]==(76,123,12)
+assert debris[-6:]==[(280,21,250),(290,16,250),(300,11,250),(310,6,250),(320,1,250),(330,-4,250)]
+check(131,'Local[2] == 0','getActorY(Local[1])','getActorX(Local[1])',
+      'Local[4] == 0','getActorY(Local[3])','getActorX(Local[3])',
+      'Local[5] = 5','Costume(90)','getRandomNr(2)','WalkAnimNr(6),StandAnimNr(6)',
+      'WalkAnimNr(7),StandAnimNr(7)','Costume(91),WalkAnimNr(6),StandAnimNr(6)',
+      'WalkSpeed(8,8),Scale(Local[5])','setClass(Local[0],[150,148])','putActorInRoom(Local[0],85)',
+      'putActor(Local[0],Local[1],Local[2])','animateCostume(Local[0],250)',
+      'ActorOps(12,[Init(),Costume(0)])','putActor(12,Local[3],Local[4])',
+      'getDist(Local[0],12)> / 2','unless (Local[6]) goto 0137',
+      'walkActorTo(Local[0],Local[3],Local[4])','animateCostume(Local[0],250)',
+      'Local[0] == 9','Local[4] < Local[2]','animateCostume(Local[0],251)',
+      'Local[3] < Local[1]','animateCostume(Local[0],248)',
+      '00D5: Local[5] += 10','unless (Local[5] <= 255) goto 00E8','Scale(Local[5])',
+      '00E8: breakHere()','unless (VAR_RESULT < Local[6]) goto 00D5',
+      '00F7: Local[5] -= 10','unless (Local[5] >= 5) goto 010A','Scale(Local[5])',
+      '010A: breakHere()','unless (VAR_RESULT <= 5) goto 00F7','Local[5] > 5',
+      '0120: Local[5] -= 5','Scale(Local[5])','breakHere()','unless (Local[5] <= 5) goto 0120',
+      '0137: VAR_RESULT = getRandomNr(2)',
       'animateCostume(VAR_EGO,6)','animateCostume(VAR_EGO,7)','Local[5] += 10','Local[5] >= 250',
       'Local[5] -= 10','Local[5] <= 5','putActorInRoom(Local[0],0)','putActorInRoom(12,0)')
 
@@ -83,6 +139,7 @@ destinations={59:((297,106),(230,105),924,(208,56,32,48)),
               83:((185,121),(140,121),936,(104,72,40,48))}
 texts=json.loads((base/'textos.json').read_bytes())
 dialogue=json.loads((root/'game/dialogues/desenlace.json').read_bytes())
+assert dialogue['yard0072']==['POW'] and dialogue['yard00BD']==['BIFF']
 keys={924:'rival0033',935:'laneRival',939:'gymRival',936:'dockRival'}
 ending=check(134,'VAR_ROOM == 43','Local[0] = 274','Local[1] = 107','VAR_ROOM == 59',
              'Local[0] = 206','Local[1] = 147','Local[0] = 70','Local[1] = 126','loadRoom(85)')
@@ -113,14 +170,14 @@ pursuit=check(133,'Scale(255),Elevation(0),Costume(93)','putActorInRoom(9,VAR_RO
               'putActor(9,Local[0],Local[1])','animateCostume(9,250)','animateCostume(9,6)',
               'Costume(32)','animateCostume(9,249)')
 cycles(pursuit,'0017','002E',20)
-for number,tracks in [(102,{6:[[0]],26:[[0,1,2,3]],30:[[3,3,3,4,4,5,6]],34:[[6,6,6,7,7,6,8,9,9,9,10,11]]}),
-                      (93,{26:[['counter',0,1,2,3,4,5,4]+[5]*12,['counter']*13+[6,7,8,9,9,9,10]]})]:
-    palette,cells,actions,mirror=extract(root/f'src/salas/DISK_0004/LE/LF_0059/CO_{number:04d}')
+
+def costume_tracks(number,room,tracks):
+    palette,cells,actions,mirror=extract(paths[room,'EN'].parent.parent/f'CO_{number:04d}')
     costume=json.loads((root/f'assets/animations/{number:04d}.json').read_bytes())
     assert palette==costume['palette'] and mirror==costume['mirrorFlag']
-    for action,layers in tracks.items():
-        for layer,frames in enumerate(layers):
-            assert actions[action][layer]==costume['actions'][str(action)][str(layer)]==dict(loop=action==6,frames=frames)
+    for action,(loop,frames) in tracks.items():
+        assert actions[action][0]==dict(loop=loop,frames=frames),(number,action)
+        assert {str(k):v for k,v in actions[action].items()}==costume['actions'][str(action)],(number,action)
     with Image.open(root/f'assets/sprites/{number:04d}.png') as sheet:
         for index,image,offsets in cells.values():
             frame=costume['frames'][index]
@@ -128,4 +185,16 @@ for number,tracks in [(102,{6:[[0]],26:[[0,1,2,3]],30:[[3,3,3,4,4,5,6]],34:[[6,6
             x,y=frame['u'],frame['v']
             assert image.size==(frame['w'],frame['h'])
             assert image.tobytes()==sheet.crop((x,y,x+image.width,y+image.height)).tobytes()
-print('Reintentos, cuatro salas de destino, tres puntos de vuelo y trajes 102 y 93 verificados')
+    return actions
+
+costume_tracks(90,85,{26:(True,list(range(10))),30:(True,[7,*range(10,17)])})
+costume_tracks(91,85,{26:(True,[0,2,3]),27:(True,[1,4,5])})
+costume_tracks(94,85,{26:(True,list(range(14)))})
+clock=costume_tracks(95,45,{25:(False,[13,14]),29:(True,[15,16,17,18]),
+                            33:(True,[19,20,21,22]),37:(True,[15,16,17,18])})
+assert clock[37][3]==dict(loop=True,frames=[23,24])
+costume_tracks(102,59,{6:(True,[0]),26:(False,[0,1,2,3]),30:(False,[3,3,3,4,4,5,6]),
+                       34:(False,[6,6,6,7,7,6,8,9,9,9,10,11])})
+arrival=costume_tracks(93,59,{26:(False,['counter',0,1,2,3,4,5,4]+[5]*12)})
+assert arrival[26][1]==dict(loop=False,frames=['counter']*13+[6,7,8,9,9,9,10])
+print('Cinco vuelos, 40 pasos de restos, 272 pasos de reacción, cuatro destinos y seis trajes verificados')

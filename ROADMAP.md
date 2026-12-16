@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-Los [reintentos](research/caidas.md) del final ya recorren cuatro salas. Falta comparar la interpolación del vuelo, la cámara y las esperas durante las descripciones con la versión DOS.
+Los [reintentos](research/caidas.md) del final ya recorren cuatro salas. El reloj avanza durante las descripciones y la escala de los vuelos depende de la distancia restante. Falta comparar con DOS la velocidad a cada escala, la cámara y el tiempo de los rótulos.
 
 En la [iglesia](research/iglesia.md) el invitado cruza mientras se ofrecen las cuatro respuestas. Se han recuperado las marchas de entrada y el cambio de plano tras la objeción. Falta comparar con DOS la cadencia del invitado, el giro del novio y la duración de su recorrido en el altar.
 
