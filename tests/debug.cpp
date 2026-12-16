@@ -582,6 +582,72 @@ int main(){
     if(island->landing.text.empty())return 114;
     island->skip();run(100);
     if(island->landing.gap.first!=1||island->landing.gap.held!=2)return 115;
+    {
+        using Optics=lookout::departure::Atlas;
+        using isla::Verb;
+        constexpr isla::Point glass{238,124},item{170,156};
+        auto visible=[&](){
+            auto& state=island->landing;
+            auto hit=state.atlas.hit(island->location,glass,state.gap);
+            return hit&&hit->id==843;
+        };
+        auto inspect=[&](isla::Point point,Verb verb,const char* key){
+            island->draw();
+            island->actions.selected=verb;
+            island->click(point);
+            auto& pages=island->landing.text;
+            for(int t=0;t<150&&pages.empty();++t)island->step();
+            for(const auto& line:lookout::departure::lines.at(key)){
+                if(pages.empty()||pages.current().text!=line||pages.current().voice!=isla::Voice::Player)return false;
+                island->draw();
+                island->click({10,10});
+            }
+            return pages.empty();
+        };
+        island=create(destinations[FortStart]);
+        if(!island||!visible()||island->landing.atlas.optic!=Optics::Absent)return 301;
+        if(!inspect(glass,Verb::Look,"opticLook")||!visible())return 302;
+        auto before=saveGame(*island);
+        auto take=[&](Optics::Optic result){
+            island->actions.selected=Verb::Take;
+            island->click(glass);
+            for(int t=0;t<150&&island->landing.atlas.optic!=result;++t)island->step();
+            if(island->landing.atlas.optic!=result||visible()||island->cabin.page!=6)return false;
+            island=lookout::loadGame(saveGame(*island));
+            return island&&island->landing.atlas.optic==result&&!visible()&&island->cabin.page==6;
+        };
+        if(!take(Optics::Spyglass)||!inspect(item,Verb::Look,"opticLook"))return 303;
+        if(!inspect(item,Verb::Open,"opticOpen")||island->landing.atlas.optic!=Optics::Lens)return 304;
+        if(!inspect(item,Verb::Look,"lensLook"))return 305;
+        if(!travel(315,120,3)||!travel(119,59,80)||visible()||island->landing.atlas.optic!=Optics::Lens)return 306;
+        island=lookout::loadGame(before);
+        if(!island||!inspect(glass,Verb::Open,"opticOpen")||!visible())return 307;
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||island->landing.atlas.optic!=Optics::GroundLens||!inspect(glass,Verb::Look,"lensLook"))return 308;
+        if(!take(Optics::Lens)||!inspect(item,Verb::Look,"lensLook"))return 309;
+        for(auto place:{TerraceStart,SummitStart}){
+            island=create(destinations[place]);
+            if(!island)return 310;
+            grant(*island,5);
+            auto& view=island->landing.atlas.telescope;
+            if(island->cabin.page!=6||island->landing.atlas.optic!=Optics::Spyglass)return 311;
+            island->actions.selected=Verb::Use;
+            island->click(item);
+            if(!view.busy()||!saveGame(*island).empty())return 312;
+            auto& pages=island->landing.text;
+            for(int t=0;t<240&&pages.empty();++t){island->step();island->draw();}
+            for(auto& line:lookout::departure::lines.at("scopeShip")){
+                if(pages.empty()||pages.current().text!=line)return 313;
+                island->click({40,35});
+            }
+            run(45);
+            if(view.busy()||!pages.empty()||saveGame(*island).empty())return 314;
+            island->click(item,true);
+            if(!view.busy())return 315;
+            island->skip();
+            if(view.busy()||!pages.empty()||!island->hero.path.empty())return 316;
+        }
+    }
     island=create(destinations[JungleStart]);
     if(!travel(28,27,3)||!travel(119,59,80)||!travel(146,127,80,true)
        ||island->landing.gap.held!=2||!travel(315,120,3)||!travel(316,161,2))return 118;

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.19 · El catalejo del fuerte
+
+El [catalejo](research/catalejo.md) se puede examinar, recoger y abrir. Si se abre en el suelo, la lente queda allí hasta que la recojas. Las partidas conservan la forma y la ubicación del objeto. Con el catalejo intacto, Mirar y Usar en la terraza y la cumbre activan la escena de observación. En ambas salas se muestra la vista inicial del barco. Queda conectar los demás ángulos y el estado del barco hundido. Todavía falta la interacción de la lente en el río.
+
+El editor permite ajustar el objeto 843. En el menú de depuración puedes añadir el catalejo en el fuerte, la terraza y la cumbre. El índice de guiones recoge 872 correspondencias parciales de 1649 bloques. Quedan 280 bloques con lógica por revisar, 466 sin instrucciones y 31 que solo terminan.
+
 ## 0.61.18 · Tripulación y cartel de la cubierta fantasma
 
 En la cubierta del barco puedes examinar a la [tripulación](research/motin.md) o hablar con ella. Los temas disponibles dependen de la conversación anterior, del papel del camarote y de si ya se ha avistado la isla. El guardado de exploración conserva las respuestas vistas. En la cubierta fantasma puedes leer las dos páginas del cartel con Mirar o el botón derecho.

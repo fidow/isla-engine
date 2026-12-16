@@ -148,6 +148,8 @@ inline std::vector<Grant> grants(const Coast& g){
         if(g.location==Location::Village&&g.landing.atlas.tribe.key&&!g.landing.atlas.tribe.guide)
             result.push_back({U"Repetir el favor",g.landing.busy()});
         else if(g.location==Location::Cliff)result.push_back({U"Regreso con Herman",g.landing.atlas.home.withHerman});
+        else if(g.location==Location::Fort||g.location==Location::Terrace||g.location==Location::Summit)
+            result.push_back({U"Catalejo",g.landing.atlas.optic==departure::Atlas::Spyglass});
         else if(g.location==Location::Beach)
             result.push_back({U"Caída de plátanos",g.landing.bunch!=departure::Landing::Bunch::OnPalm});
         else result.push_back({U"Mini-ídolo",g.landing.atlas.tribe.idol||g.landing.atlas.tribe.accepted});
@@ -180,6 +182,9 @@ inline void grant(Coast& g,int index){
     }else if(g.onIsland()){
         if(index==1)g.landing.banana=true;
         else if(index==2)g.landing.visit.extra=4;
+        else if(index==5&&(g.location==Location::Fort||g.location==Location::Terrace||g.location==Location::Summit)){
+            g.landing.atlas.optic=departure::Atlas::Spyglass;g.cabin.page=6;return;
+        }
         else if(index==5&&g.location==Location::Beach){g.landing.dropFruit();return;}
         else if(index==5&&g.location==Location::Village&&g.landing.atlas.tribe.key&&!g.landing.atlas.tribe.guide){
             auto& atlas=g.landing.atlas;

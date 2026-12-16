@@ -1506,7 +1506,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 16,OC_0248,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0248.sc,d0df570fc03c1bc75c8278aa7acb309e1a8ae67594df4d43cc64378ca95148fa
 16,OC_0249,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0249.sc,42ce9e3d80847be3164d1e39bed169dece340ea075e53e87b895be7a59ef87d8
 16,OC_0291,parcial,game/rooms/archipielago.hpp,"Terraza, escultura, primera nota, lectura y enlaces",src/salas/DISK_0008/LE/LF_0016/RO/OC_0291.sc,9d6ad2b71a5ff877d206b4d3f12f207ca9b5db5eb9714b0de5df5e6309747ddb
-16,SC_0154,sin revisar,,,src/salas/DISK_0008/LE/LF_0016/SC_0154.sc,4d95b7a0a0bb8d42766e6b50cfe139ad6b270c19c92f0fc784711a210c50dc64
+16,SC_0154,parcial,game/cinematics/catalejo.hpp,Observación desde la terraza y la cumbre según la orientación de la escultura,src/salas/DISK_0008/LE/LF_0016/SC_0154.sc,4d95b7a0a0bb8d42766e6b50cfe139ad6b270c19c92f0fc784711a210c50dc64
 18,EN,parcial,game/puzzles/grieta.hpp,"Tres niveles, cuerdas, ascenso, descenso, remos y retorno al mapa",src/salas/DISK_0008/LE/LF_0018/RO/EN.sc,68d5264ffd773d31cd5831615cd0a5ba3dd287f64380e3eaab81da923d2e2dd6
 18,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0018/RO/EX.sc,198079d41ee791a461c4ec136030c01ecdf50271710c0f9a824bdaf686396254
 18,LS_0200,parcial,game/puzzles/grieta.hpp,"Tres niveles, cuerdas, ascenso, descenso, remos y retorno al mapa",src/salas/DISK_0008/LE/LF_0018/RO/LS_0200.sc,dc30d1161bcbc766e877b010368f5b24c0aa71cd7dd7f288a4e65b207d87a2d5
@@ -1624,7 +1624,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 80,LS_0201,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/LS_0201.sc,8a4d28f2dbae3a7e7793f5ba25aa69bcfbb11453c08ef9d596d83868889a0b6f
 80,LS_0202,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/LS_0202.sc,f91a158af4b8e3270ece6f3a2f04033b37190550aa0b7312bf84d55326b7ba9a
 80,OC_0842,parcial,game/rooms/archipielago.hpp,Cuerda del fuerte y vuelta al mapa,src/salas/DISK_0008/LE/LF_0080/RO/OC_0842.sc,e7bf3c14c61ada08b6b662d1b94fa77d4c01c3cfe4da43bb98be33bb36df88c7
-80,OC_0843,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/OC_0843.sc,47f3ea4a7794318306c5b8671f379e31e9e68d396e1f6ff35cdd72f0796b69a9
+80,OC_0843,parcial,game/rooms/archipielago.hpp,"Recogida y apertura del catalejo, cambio a lente y descripciones",src/salas/DISK_0008/LE/LF_0080/RO/OC_0843.sc,47f3ea4a7794318306c5b8671f379e31e9e68d396e1f6ff35cdd72f0796b69a9
 80,OC_0844,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/OC_0844.sc,3d4bf4b60b2013e737f58502061c1ab6ff124a24f0016e8c493ae81f107ed77e
 80,OC_0845,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/OC_0845.sc,dc0a1f8535817acd9a7a6cb65e599633c32c656e2d20b4409e514266f4a353ae
 80,OC_0846,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/OC_0846.sc,25923f2afe2256b1922b375600aadfb768bb104be33953ad5437671084cabe8f

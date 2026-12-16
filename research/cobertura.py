@@ -36,6 +36,7 @@ river='game/puzzles/charca.hpp'
 peak='game/cinematics/cumbre.hpp'
 partial(15,'OC185 LS203',atlas,'Subida a la terraza por los peldaños')
 partial(16,'EN OC246 OC247 OC248 OC249 OC291 LS201 LS202',atlas,'Terraza, escultura, primera nota, lectura y enlaces')
+partial(16,'SC154','game/cinematics/catalejo.hpp','Observación desde la terraza y la cumbre según la orientación de la escultura')
 partial(11,'EN LS204 LS205',peak,'Cajas de paso, caída, falsa ventana, rebote y cierre del saliente')
 partial(11,'OC122 OC123',atlas,'Camino de vuelta y examen de la roca inicial')
 partial(20,'SC45',peak,'Dos aves y límites por sala')
@@ -125,6 +126,7 @@ partial(6,'EN OC70 OC75 OC76 OC77',atlas,'Mapa norte y playa')
 partial(20,'OC292 SC161 SC162 SC163 SC164',atlas,'Lectura de notas y archivo de memos')
 partial(40,'OC297 OC575 OC583',atlas,'Nota en la charca seca, cuerda fuera de alcance y regreso')
 partial(80,'OC842 OC847',atlas,'Cuerda del fuerte y vuelta al mapa')
+partial(80,'OC843',atlas,'Recogida y apertura del catalejo, cambio a lente y descripciones')
 gap='game/puzzles/grieta.hpp'
 partial(2,'OC32',gap,'Punto de entrada y regreso de la grieta')
 partial(18,'EN LS200 LS201 LS202 LS203 OC73 OC74 OC114 OC115 OC161 OC252 OC253 OC256 OC257',gap,'Tres niveles, cuerdas, ascenso, descenso, remos y retorno al mapa')

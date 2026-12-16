@@ -2,6 +2,7 @@
 #include "game/cinematics/mono.hpp"
 #include "game/puzzles/charca.hpp"
 #include "game/cinematics/cumbre.hpp"
+#include "game/cinematics/catalejo.hpp"
 #include "game/puzzles/explanada.hpp"
 #include "game/puzzles/laberinto.hpp"
 #include "game/dialogues/navegante.hpp"
@@ -12,6 +13,22 @@
 namespace lookout::departure {
 struct Atlas {
     using L=Location;
+    enum Optic { Absent, Spyglass, Lens, GroundLens };
+    Optic optic=Absent;
+    Telescope telescope;
+    bool hasOptic()const{return optic==Spyglass||optic==Lens;}
+    // OC 843 modifica la clase y el nombre al abrir, sin cambiar al propietario.
+    void inspectOptic(Verb order,Dialogue& text){
+        const bool lens=optic==Lens||optic==GroundLens;
+        // SC 2, 020D–023D. Al usar se recoge antes el objeto de clase 7.
+        if(order==Verb::Take||order==Verb::Use)optic=lens?Lens:Spyglass;
+        if(order==Verb::Open){
+            if(lens){CrackPuzzle::say(text,"lensOpen");return;}
+            optic=optic==Absent?GroundLens:Lens;
+            CrackPuzzle::say(text,"opticOpen");
+        }else if(order==Verb::Look)CrackPuzzle::say(text,lens?"lensLook":"opticLook");
+        else if(order==Verb::Use)CrackPuzzle::say(text,lens?"lensUse":"opticUse");
+    }
     L dock=L::Beach,monkeyRoom=L::Jungle;
     // Cada sector contiene solo las cajas habilitadas al entrar en la sala.
     enum Sector { Foot, Upper, Sea, Northwest, Northeast, Southeast };
@@ -137,6 +154,12 @@ struct Atlas {
                 if(sector==Foot&&(id==64||id==78||id==44||id==52||id==61||id==69))return &o;
             }else if(l==L::Fort){
                 if(id==847||(id==842&&!(gap.acquired()&2)))return &o;
+                if(id==843&&(optic==Absent||optic==GroundLens)){
+                    // Las dos variantes mantienen el área y la llegada editadas de la sala.
+                    static const Hotspot scope=[&]{auto h=o;h.name=lines.at("opticName").front();return h;}();
+                    static const Hotspot lens=[&]{auto h=o;h.name=lines.at("lensName").front();return h;}();
+                    return optic==GroundLens?&lens:&scope;
+                }
             }else if(l==L::River){
                 if(id==194||id==185||id==186||id==190||((id==163||id==295)&&!(notes&16)))return &o;
             }else if(l==L::Terrace){
@@ -213,6 +236,7 @@ struct Atlas {
         }
         else if(id==61||id==69)enter(hero,l,L::Pond,Foot,{150,143},visit);
         else if(id==575)enter(hero,l,L::Center,Foot,{227,162},visit);
+        else if(id==843)inspectOptic(order,text);
         else if(id==842){
             if(order==Verb::Take)gap.held|=2;
             if(order==Verb::Look)CrackPuzzle::say(text,"crack842");
@@ -262,6 +286,7 @@ struct Atlas {
             Actor{sculpture,{256,110},Front,{},tick,2}.render(s,0,255,false);
         }
         if(l==L::Fort&&!(gap.acquired()&2))s.tile(fort::img842,{136,120},0);
+        if(l==L::Fort&&(optic==Spyglass||optic==Lens))s.tile(fort::img843,{224,120},0);
         if(l==L::WestBeach){
             s.tile(coast::img21,{0,0},0);s.tile(coast::img22,{0,64},0);s.tile(coast::img23,{56,80},0);
         }
@@ -272,6 +297,15 @@ struct Atlas {
         if((l==L::WestBeach||l==L::NorthBeach)&&!(notes&paper(l)))s.tile(coast::img296,{280,112},0);
         if(remoteBeach(l)&&dock==l)s.tile(coast::img18,{88,104},0);
         auto& m=terrain(l);
+        if(telescope.busy()){
+            if(l==L::Summit&&peak.broken){
+                const auto& [pixels,at]=summit::layers.at(131);
+                s.tile(pixels,at,0);
+            }
+            telescope.draw(s,hero);
+            if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+            return;
+        }
         if(l==L::Summit)peak.draw(s,hero,!text.empty());
         else if(peak.stairTicks)Actor{stairs,hero.pos,Front,{},(3-peak.stairTicks)*5,5}.render(s,0,255,false);
         else if(reading&&!text.empty())Actor{reader,hero.pos,Front,{},tick,5}.render(s,0,255,false);

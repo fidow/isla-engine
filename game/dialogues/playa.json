@@ -153,6 +153,31 @@
   "crack73": [
     "Es horripilante y no pienso seguir."
   ],
+  "opticName": [
+    "catalejo"
+  ],
+  "lensName": [
+    "lente"
+  ],
+  "opticOpen": [
+    "Dentro hay una buena lente."
+  ],
+  "opticUse": [
+    "Aquí no hay nada que mirar."
+  ],
+  "opticLook": [
+    "AVISO:",
+    "Objetos vistos con un catalejo pueden estar más lejos de lo que parece."
+  ],
+  "lensLook": [
+    "Mis piés son más grandes a través de ésto."
+  ],
+  "lensOpen": [
+    "No parece que se abra."
+  ],
+  "lensUse": [
+    "Eso no parece funcionar."
+  ],
   "crack842": [
     "Buena y resistente."
   ],
@@ -1633,5 +1658,45 @@
   ],
   "villageWait": [
     "Obviamente, no tienes nada para nosotros."
+  ],
+  "scopeOcean": [
+    "El océano es muy bonito visto desde aquí^"
+  ],
+  "scopeDebrisRight": [
+    "^hay escombros a la derecha."
+  ],
+  "scopeShipRight": [
+    "^y allí está mi barco, a la derecha."
+  ],
+  "scopeDebris": [
+    "¡Sólo hay restos flotando donde estaba mi barco!"
+  ],
+  "scopeShip": [
+    "¡Vaya, puedo ver mi barco desde aquí!",
+    "¡Vaya montón de chatarra!"
+  ],
+  "scopeDebrisLeft": [
+    "Hay escombros a la izquierda^"
+  ],
+  "scopeShipLeft": [
+    "Allí esta mi barco, a la izquierda^"
+  ],
+  "scopeTreeRight": [
+    "^y el gran árbol de la playa, a la derecha."
+  ],
+  "scopeTree": [
+    "¡Puedo ver el gran platanero de la playa!"
+  ],
+  "scopeJungleTree": [
+    "¡Guau! ¡Vaya jungla!",
+    "Allí está el platanero de la playa, a la izquierda."
+  ],
+  "scopeJungle": [
+    "La jungla es bastante espesa^",
+    "^¡sólo puedo ver como se comen unos animales a otros!"
+  ],
+  "scopeLookout": [
+    "¡Vaya, pero si puedo ver al vigía de Mêlée Island™!",
+    "¡Me está mirando de frente!"
   ]
 }

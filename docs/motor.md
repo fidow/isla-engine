@@ -571,3 +571,11 @@ En la cubierta del barco, pulsa con el botón derecho sobre la tripulación para
 La partida conserva los temas mediante un sufijo opcional de siete bits tras el inventario del barco. Los guardados anteriores se leen con los temas sin visitar. No se guarda mientras haya opciones o páginas en pantalla.
 
 En la cubierta del barco fantasma, camina hacia la derecha y examina el cartel junto a la puerta. La zona de la sala 77 empieza en (456,80). El personaje se acerca a (441,118) y muestra las dos páginas de `ghostSign` en `game/dialogues/playa.json`. En el editor de salas puedes ajustar la posición y el punto de llegada del objeto 995.
+
+## Catalejo del fuerte
+
+En el fuerte, pulsa con el botón derecho sobre el catalejo para leer el aviso. Usa **Coger** y se abrirá la página de inventario del objeto. Al usar **Abrir**, el catalejo se convierte en una lente. Si lo abres antes de recogerlo, recoge después la lente en el mismo sitio.
+
+Para observar el paisaje, conserva el catalejo intacto y elige **Mirar** o **Usar** sobre su nombre en la terraza o la cumbre. También puedes iniciar cualquiera de esos destinos desde F8 y añadir el catalejo con **I**. Pulsa para avanzar las páginas o usa Esc para abandonar la observación.
+
+El campo opcional `OPTIC` de la partida conserva el catalejo recogido (1), la lente recogida (2) o la lente en el suelo (3). Sin este campo, el catalejo está en el fuerte. Hay siete ramas de texto en [la escena](../research/catalejo.md). El recorrido actual usa la segunda. En la cumbre faltan dos poses del traje 100 y se mantiene el último fotograma de la animación de levantar el catalejo.

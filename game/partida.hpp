@@ -86,6 +86,7 @@ inline std::string saveGame(const Coast& game){
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
         out<<" RIVER "<<atlas.water.flowing<<' '<<atlas.water.identified<<' '<<atlas.water.talks;
         if(atlas.water.noticedSun)out<<" SUN";
+        if(atlas.optic!=departure::Atlas::Absent)out<<" OPTIC "<<int(atlas.optic);
         out<<" PEAK "<<atlas.peak.broken;
         auto& tribe=atlas.tribe;
         out<<" VILLAGE "<<tribe.picked<<' '<<tribe.west<<' '<<tribe.encounters<<' '<<tribe.replies
@@ -372,6 +373,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                     if(!in.eof()){
                         if(!(in>>tag))return {};
                         if(tag=="SUN"){water.noticedSun=true;if(!(in>>tag))return {};}
+                        if(tag=="OPTIC"){
+                            int value;
+                            if(!(in>>value>>tag)||value<1||value>3)return {};
+                            atlas.optic=departure::Atlas::Optic(value);
+                        }
                         if(tag!="PEAK"||!(in>>atlas.peak.broken))return {};
                         hasPeak=true;in>>std::ws;
                         if(!in.eof()){
@@ -565,6 +571,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     game->skip();
     game->talk.restoreRandom(seed);
     if((room==39||room==70||aboardGhost(Location(room)))&&game->landing.atlas.tribe.guide)game->cabin.page=3;
+    if(room==80&&game->landing.atlas.hasOptic())game->cabin.page=6;
     if(room==73||room==75||room==74)game->cabin.page=4;
     if(room==77&&game->landing.atlas.magnet.grease)game->cabin.page=4;
     if((room==75||room==71)&&game->landing.atlas.magnet.tools)game->cabin.page=5;
