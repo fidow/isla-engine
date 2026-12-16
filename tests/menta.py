@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     def snap(name):
         canvas.screenshot(path=root/'build'/f'{name}.png')
     page.wait_for_timeout(500)
-    page.keyboard.press('Escape')
+    page.keyboard.press('v')
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
     state=save(38).split()
     def load(room,x,y):

@@ -27,7 +27,7 @@ static void checkSave(Coast& game){
 int main(){
     using enum Location;
     Coast game;
-    game.skip();
+    game.key('v');
     auto old=saveGame(game);
     auto endStew=old.size()-1;
     for(int i=0;i<172;++i)endStew=old.rfind(' ',endStew-1);

@@ -226,7 +226,7 @@ inline void grant(Coast& g,int index){
 inline std::unique_ptr<Coast> create(const Destination& d){
     auto seed=std::make_unique<Coast>();
     auto& g=*seed;
-    g.skip();
+    g.exploreLookout();
     g.location=d.stop==WeddingVows?Location::ReturnHigh:d.room;
     g.chapterShown=g.town.shipSeen=g.circusDiscovered=true;
     if(d.stop>=Jail)trials(g);

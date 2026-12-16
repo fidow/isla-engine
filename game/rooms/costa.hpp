@@ -1335,6 +1335,7 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
+        if(inIntro()&&code=='v'){exploreLookout();return;}
         if(landing.atlas.art.busy()||landing.atlas.telescope.busy())return;
         if(mutiny.choosing){
             if(talk.pages.empty()&&code>='1'&&code<='9')mutiny.choose(code-'1',supplies.paper,talk.pages);
@@ -1495,7 +1496,7 @@ public:
         }
         if(town.busy())return;
         if(location==Location::Ship){finishShip();return;}
-        if(inIntro()){Mirador::skip();return;}
+        if(inIntro()){exploreLookout();descend();return;}
         if(location==Location::Chapter){enterDock();return;}
         if(talk.active())talk.cancel();
         else talk.pages.clear();

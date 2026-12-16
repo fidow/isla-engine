@@ -84,6 +84,19 @@ int main(){
         CHECK(purse.balance==0&&purse.name().empty());
     }
     lookoutAfterTrials();
+    for(int tick:{0,45,165,580}){
+        auto start=std::make_unique<Coast>();
+        run(*start,tick);
+        CHECK(start->location==Location::Lookout);
+        start->skip();
+        CHECK(start->location==Location::Chapter&&start->chapterShown);
+        CHECK(!start->speaker&&start->line.empty()&&start->hero.path.empty());
+        CHECK(start->music()==&chapterMusic&&saveGame(*start).empty());
+        start->skip();
+        run(*start,160);
+        CHECK(start->location==Location::Dock&&(start->hero.pos==Point{346,133}));
+        CHECK(start->chapterShown&&loadGame(saveGame(*start)));
+    }
     using enum Topic;
     Coast game;
     CHECK(saveGame(game).empty());

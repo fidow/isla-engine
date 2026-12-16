@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     def snap(name):
         canvas.screenshot(path=root/'build'/f'{name}.png')
     page.wait_for_timeout(500)
-    page.keyboard.press('Escape')
+    page.keyboard.press('v')
     click(297,70)
     page.wait_for_timeout(800)
     snap('map')

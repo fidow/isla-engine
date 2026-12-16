@@ -12,17 +12,18 @@ class Mirador {
         while(!hero.path.empty())co_yield 1;
         hero.facing=Front;
         co_yield 15;
-        for(int action:{7,8,5}){
+        for(int action:{7,8}){
             hero.pose=action;
             hero.tick=0;
             co_yield 15;
         }
+        // LS 203, 0034–0038. La orden de caminar sustituye la pose sin espera.
         hero.walk(walkmap,approach498);
         while(!hero.path.empty())co_yield 1;
         hero.facing=Left;
         for(int i=0;i<12;++i){
             if(i==1)guard.facing=Front;
-            if(i==3)guard.facing=Right;
+            if(i==3){guard.facing=Right;co_yield 2;}
             if(i==9){
                 hero.walk(walkmap,{244,106});
                 guard.facing=Left;
@@ -59,10 +60,12 @@ public:
     Sequence openingScene=introduction();
     Mirador()=default;
     Mirador(const Mirador&)=delete;
-    void skip(){
+    void exploreLookout(){
         freeWalk=true;
         speaker=nullptr;
         line.clear();
+        remaining=0;
+        guard.facing=Left;
         hero.path.clear();
         hero.pose=0;
         hero.pos=nearest(walkmap,hero.pos).point;

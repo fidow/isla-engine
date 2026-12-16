@@ -6,7 +6,7 @@ using namespace lookout;
 int main(){
     using enum Location;
     Coast game;
-    game.skip();
+    game.key('v');
     auto step=[&](int count){
         for(int i=0;i<count;++i){
             game.step();
@@ -1710,7 +1710,7 @@ int main(){
         CHECK(run.location==Island&&!run.showHideout);
     }
     Coast lost;
-    lost.skip();
+    lost.key('v');
     auto go=[&](Point point,int expected){
         lost.click(point);
         for(int i=0;i<400;++i)lost.step();

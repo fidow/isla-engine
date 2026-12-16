@@ -573,7 +573,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         gap.level=departure::CrackPuzzle::floorOf(nearest(here.map,pos).area);
         if((gap.level>=1&&!gap.first)||(gap.level==2&&!gap.second))return {};
     }
-    game->skip();
+    game->exploreLookout();
     game->talk.restoreRandom(seed);
     if((room==39||room==70||aboardGhost(Location(room)))&&game->landing.atlas.tribe.guide)game->cabin.page=3;
     if(room==80&&game->landing.atlas.hasOptic())game->cabin.page=6;

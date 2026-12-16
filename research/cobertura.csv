@@ -75,9 +75,9 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 38,LS_0200,parcial,game/rooms/costa.hpp,Presencia del vigía y zona activa según las tres pruebas y la carta del muelle,src/salas/DISK_0001/LE/LF_0038/RO/LS_0200.sc,89ed5dc178585accecdb1e38421cf6e90e6d2c2d8a1f7cfb6683b828ded03583
 38,LS_0201,parcial,game/rooms/mirador.hpp,Primera entrada y presentación,src/salas/DISK_0001/LE/LF_0038/RO/LS_0201.sc,bb6c0cc63e73695fdd06b386eb3a02a35a13d6521a30ba69d2f24f76c9f7c10f
 38,LS_0202,parcial,game/dialogues/vigia.hpp,Conversación inicial y respuestas sobre la gobernadora en la primera pregunta y las siguientes,src/salas/DISK_0001/LE/LF_0038/RO/LS_0202.sc,f6e95069172bc76dc6c2cec41c61a66d0f0330204dc218ad8fb5f801dabe693e
-38,LS_0203,parcial,game/rooms/mirador.hpp,Primera entrada y presentación,src/salas/DISK_0001/LE/LF_0038/RO/LS_0203.sc,02f940d684342c2e98228fe61b9ea09d694aa0c27f7887b1d6440c81123b7883
-38,OC_0494,parcial,game/rooms/costa.hpp,Escaleras y camino,src/salas/DISK_0001/LE/LF_0038/RO/OC_0494.sc,9d6099b49bbe7056b4e5732a8bfada113c86749ab4f60a3be188ca647afc5821
-38,OC_0496,parcial,game/rooms/costa.hpp,Escaleras y camino,src/salas/DISK_0001/LE/LF_0038/RO/OC_0496.sc,fbf6232221a5fe962c24409a63027652ef92919e25d2e7535c445c7d9b7f036d
+38,LS_0203,parcial,game/rooms/mirador.hpp,"Saludo, poses, esperas y descenso al finalizar o saltar la presentación",src/salas/DISK_0001/LE/LF_0038/RO/LS_0203.sc,02f940d684342c2e98228fe61b9ea09d694aa0c27f7887b1d6440c81123b7883
+38,OC_0494,parcial,game/rooms/costa.hpp,"Descenso por las escaleras, primera portada y desvíos al muelle",src/salas/DISK_0001/LE/LF_0038/RO/OC_0494.sc,9d6099b49bbe7056b4e5732a8bfada113c86749ab4f60a3be188ca647afc5821
+38,OC_0496,parcial,game/rooms/costa.hpp,Camino desde el mirador,src/salas/DISK_0001/LE/LF_0038/RO/OC_0496.sc,fbf6232221a5fe962c24409a63027652ef92919e25d2e7535c445c7d9b7f036d
 38,OC_0497,parcial,game/objects/doblones.hpp,"Saldo, siete marcas, nombre y descripción de los doblones",src/salas/DISK_0001/LE/LF_0038/RO/OC_0497.sc,015e570bf5ce8c18d5fff54132f27c56a0cb8d742cb9fa35b022d52616167265
 38,OC_0498,parcial,game/rooms/costa.hpp,Mirar al vigía y hablar con él por defecto cuando está presente,src/salas/DISK_0001/LE/LF_0038/RO/OC_0498.sc,eaf649a5bbbd223e7b960ee9b05364e07847740001a5c18f0ac72cca03889d03
 38,SC_0117,parcial,game/cinematics/barco.hpp,Primera salida del bar,src/salas/DISK_0001/LE/LF_0038/SC_0117.sc,c1d37376681887d7e750c869f5845a4dc7250b30d7cfc026ad9fabdfcb7d436c
@@ -126,9 +126,9 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 90,SC_0153,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0153.sc,3cecfe49c62be203bc59a5f8ae20187fe1a04ba4899b728dbd0e17d127e68d82
 90,SC_0155,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0155.sc,03c369361c1473ca526cb1e17dc25cf2106ea04d358294ee228d707c53fdf96b
 90,SC_0156,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0156.sc,806524147da10b9bdb7a730dc0aa9bf2ec4633ecfe545f4a0b7a339888af6512
-96,EN,sin revisar,,,src/salas/DISK_0001/LE/LF_0096/RO/EN.sc,ae524b84fd382965cb5669c5090ad9176cea12b3a7dc3f72102d18ef4e964f7f
+96,EN,parcial,game/rooms/costa.hpp,Entrada al primer capítulo y presentación de la portada a pantalla completa,src/salas/DISK_0001/LE/LF_0096/RO/EN.sc,ae524b84fd382965cb5669c5090ad9176cea12b3a7dc3f72102d18ef4e964f7f
 96,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0096/RO/EX.sc,752d7b19c5906cf34ab2016f5f32de5b9c7858b5fb9a27a598985c651475bf1f
-96,LS_0200,sin revisar,,,src/salas/DISK_0001/LE/LF_0096/RO/LS_0200.sc,dd3d8f3918a147b2986c374e160e520cb5740e948f8f5ec698c69c4801e24714
+96,LS_0200,parcial,game/rooms/costa.hpp,"Tema 104, espera por duración o salto de portada y entrada al muelle",src/salas/DISK_0001/LE/LF_0096/RO/LS_0200.sc,dd3d8f3918a147b2986c374e160e520cb5740e948f8f5ec698c69c4801e24714
 28,EN,parcial,game/rooms/pueblo.hpp,Ambiente inicial y animaciones,src/salas/DISK_0002/LE/LF_0028/RO/EN.sc,8433bb43ba88a7b155b4770a6888943af143405c1a08a3864c00bdb491d28ad0
 28,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/EX.sc,9e1ddd5eb26fa9eab66adfc5b86f831a9b4cb4e2aa655d2d83211686477cf4d9
 28,LS_0200,parcial,game/rooms/pueblo.hpp,Ambiente inicial y animaciones,src/salas/DISK_0002/LE/LF_0028/RO/LS_0200.sc,be8cc387bf5afee5ac8ee1413ce26402e909c5c43685df71a277ed3e4273f241

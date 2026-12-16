@@ -39,7 +39,7 @@ with sync_playwright() as pw:
         if name=='viaje-diario':
             assert sum(n for n,c in frame.crop((0,0,320,78)).getcolors(9999) if c==(255,255,255))>90
     page.wait_for_timeout(500)
-    page.keyboard.press('Escape')
+    page.keyboard.press('v')
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
     state=save(38).split()
     def load(room,x,y):

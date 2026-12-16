@@ -18,7 +18,7 @@ footer{font-size:14px;padding:18px 0}button{background:#1b2440;color:inherit;pad
 <script>
 var canvas=document.querySelector('canvas');
 var Module={canvas,onRuntimeInitialized(){
- document.querySelector('#estado').textContent='Intro avanza · Esc explora · Clic derecho interactúa · Espacio pausa · R reinicia';
+ document.querySelector('#estado').textContent='Intro avanza · Esc salta · V explora el mirador al inicio · Clic derecho interactúa · Espacio pausa · R reinicia';
  const rooms=document.getElementById('rooms');
  rooms.hidden=!Module._room_count();
  rooms.onclick=()=>{Module._room_test();canvas.focus()};

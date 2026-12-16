@@ -11,9 +11,17 @@ int main(){
     int pages=0,expected=0;
     for(auto& speech:opening)expected+=int(speech.size());
     std::u32string last;
-    int ticks=0;
+    int ticks=0,pose7=0,pose8=0,turn=0;
+    bool walkingAfterPose=false;
     while(!scene.openingScene.done()&&ticks<5000){
         scene.step();++ticks;
+        if(scene.hero.pose==7)++pose7;
+        if(scene.hero.pose==8)++pose8;
+        if(pose8&&!walkingAfterPose&&scene.hero.pose!=8){
+            CHECK(!scene.hero.path.empty())
+            walkingAfterPose=true;
+        }
+        if(pages==6&&scene.line.empty()&&scene.guard.facing==Right)++turn;
         if(scene.line!=last&&!scene.line.empty()){
             scene.draw();
             ++pages;
@@ -26,10 +34,11 @@ int main(){
         last=scene.line;
     }
     CHECK(pages==expected)
+    CHECK(pose7==15&&pose8==15&&walkingAfterPose&&turn==2)
     CHECK(scene.stairsReached)
     CHECK(scene.hero.pos==nearest(walkmap,approach494).point)
     Mirador walk;
-    walk.skip();
+    walk.exploreLookout();
     walk.click({154,122});
     for(int i=0;i<150;++i)walk.step();
     CHECK((walk.hero.pos==Point{154,106}))

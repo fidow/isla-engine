@@ -26,7 +26,7 @@ with sync_playwright() as pw:
     page.keyboard.press('Space')
     snap('dialogue')
     page.keyboard.press('Space')
-    page.keyboard.press('Escape')
+    page.keyboard.press('v')
     def click(x,y):
         bounds=canvas.bounding_box()
         canvas.click(position={'x':(x+0.5)*bounds['width']/320,'y':(y+0.5)*bounds['height']/200})
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     assert countPanel(snap('choice'))<100
     page.keyboard.press('r')
     page.wait_for_timeout(150)
-    page.keyboard.press('Escape')
+    page.keyboard.press('v')
     click(242,125)
     page.wait_for_timeout(4500)
     page.keyboard.press('Enter')

@@ -264,7 +264,9 @@ En debug, Guardar y Cargar (F2 y F4) usan una ranura temporal en memoria que se 
 
 ## Controles
 
-Espera al final de la presentación para bajar al muelle, o pulsa Esc durante la entrada para explorar el mirador. Selecciona «Hablar a» y pulsa sobre el vigía, o usa el clic derecho. En el menú de conversación elige una frase con el ratón o con su número. Clic e Intro avanzan el diálogo. En el muelle, pulsa cerca de los márgenes para caminar y desplazar la cámara. «Mirar» sobre el cartel permite leerlo. Puedes abrir y cerrar la puerta del bar. Pulsa sobre el barranco de la izquierda para regresar. Con la puerta abierta, pulsa de nuevo con «Ir a». En el bar, pulsa en la cortina o en la franja de suelo justo debajo para pasar de una mitad a la otra. Al salir por primera vez se muestra la historia del barco. Intro avanza los textos y Esc salta la secuencia. Para entrar en la calle, camina hasta el extremo derecho del muelle y pulsa sobre el arco.
+Pulsa **Esc** durante la presentación para pasar al título de la primera parte. Otro **Esc** lleva al muelle. Si esperas a que termine el saludo, verás el mismo título al bajar las escaleras. Para explorar el mirador antes de bajar, pulsa **V** durante la presentación. [Guion y tiempos de la entrada](../research/presentacion.md).
+
+Para hablar con el vigía, usa el panel de acciones. Selecciona «Hablar a» y pulsa sobre el vigía, o usa el clic derecho. En el menú de conversación elige una frase con el ratón o con su número. Clic e Intro avanzan el diálogo. En el muelle, pulsa cerca de los márgenes para caminar y desplazar la cámara. «Mirar» sobre el cartel permite leerlo. Puedes abrir y cerrar la puerta del bar. Pulsa sobre el barranco de la izquierda para regresar. Con la puerta abierta, pulsa de nuevo con «Ir a». En el bar, pulsa en la cortina o en la franja de suelo justo debajo para pasar de una mitad a la otra. Al salir por primera vez se muestra la historia del barco. Intro avanza los textos y Esc salta la secuencia. Para entrar en la calle, camina hasta el extremo derecho del muelle y pulsa sobre el arco.
 
 ### El vigía después de las tres pruebas
 

@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     status('Música en curso')
     assert level()>0.0001
-    page.keyboard.press('Escape')
+    page.keyboard.press('v')
     status('Sin música en esta escena')
     # El analizador incluye muestras en cola anteriores al cambio de estado.
     page.wait_for_function("window.peak()===0",timeout=3000)

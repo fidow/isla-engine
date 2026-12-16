@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.23 · Del mirador al muelle
+
+[Esc durante la presentación](research/presentacion.md) lleva al título de la primera parte y otro Esc permite pasar al muelle. Para explorar el mirador desde la presentación usa **V**. La entrada elimina una espera adicional antes de acercarse al vigía y respeta dos pasos de espera al girarse el personaje.
+
+La revisión del título incorpora EN y LS 200 de la sala 96 al índice de implementaciones parciales. Hay 876 de 1649 bloques parciales. Entre los 773 pendientes quedan 276 con lógica, 466 vacíos y 31 que solo indican el final. Falta comparar la sincronización de la música con el original.
+
 ## 0.61.22 · Regreso al mirador
 
 El [vigía](research/vigia.md) desaparece al completar las tres pruebas y vuelve tras la escena del muelle. Hablar con él abre la conversación sobre la gobernadora. La siguiente visita conserva la respuesta aunque se guarde y se cargue la partida. El motor usa la entrega de la carta para distinguir las visitas jugables. El original cambia el estado antes, durante la cinemática.

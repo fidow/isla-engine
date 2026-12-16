@@ -30,7 +30,7 @@ with sync_playwright() as pw:
             return frame
     def saved():
         return page.evaluate("localStorage.getItem('isla.coast.save')")
-    key('Escape')
+    key('v')
     page.click('#save')
     original = saved()
     assert original and original.split()[2]=='38'

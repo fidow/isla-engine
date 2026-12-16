@@ -60,7 +60,7 @@ static void alternatives(){
 int main(){
     alternatives();
     Coast world;
-    world.skip();
+    world.key('v');
     world.location=Location::Bar;
     for(int x:{280,360}){
         world.screen.camera=x<320?0:320;

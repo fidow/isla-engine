@@ -23,7 +23,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),handler) as server,sync_playwright() as
         box=canvas.bounding_box()
         canvas.tap(position=dict(x=(x+.5)*box['width']/320,y=(y+.5)*box['height']/200))
     def slot():return page.evaluate("localStorage.getItem('isla.coast.save')")
-    page.keyboard.press('Escape')
+    page.keyboard.press('v')
     page.wait_for_timeout(650)
     page.click('#save')
     prior=slot()
