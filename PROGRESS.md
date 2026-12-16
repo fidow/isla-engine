@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.54 · El retrato de Elaine y Guybrush
+
+Los gestos de la sala 89 siguen las réplicas y las pausas de la conversación. Los fuegos del fondo cambian de color mientras se muestran las últimas preguntas. Las respuestas vuelven a sus franjas de diez píxeles. La primera opción de la última pregunta admite pulsar cualquiera de sus dos líneas. El comentario sobre Stan termina antes de cambiar de plano.
+
+El índice registra 951 de 1.152 bloques con lógica parcialmente implementados (82,6 %). Quedan 201 por revisar. El comienzo de la música y el instante en que desaparece el gesto de Elaine aún difieren del guion original.
+
 ## 0.61.53 · Fuegos artificiales del final
 
 La secuencia del cielo utiliza el traje 113 y los efectos 17 a 20. Tras los tres estallidos iniciales cambian la posición, el dibujo, la orientación, la paleta y la pausa. El sonido continúa fuera de plano durante el reencuentro y la escena de Stan. La animación avanza durante los diálogos y las preguntas finales.

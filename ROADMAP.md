@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el retrato final se han recuperado los cambios de paleta, los gestos ligados al diálogo y las zonas de respuesta. Queda adelantar la música a la réplica sobre el romanticismo y mantener la capa 289 durante la lectura de la última opción elegida.
+
 Los fuegos del final distinguen los planos visibles de los que solo llevan sonido. Queda comparar con DOS los tiempos de cada figura y el volumen de los efectos 17 a 20 durante la conversación.
 
 En la [celda de la rata](research/carcel.md) se distinguen el repelente y el grog. Las dos puertas recuperan la imagen de cerradura soldada al cerrarse. La jarra se consume al iniciar el vertido. Falta contrastar en DOS los giros y las distancias entre Otis y Guybrush en las dos despedidas.

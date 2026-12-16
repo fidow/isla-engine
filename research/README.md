@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 946 tienen cobertura parcial y 703 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 206 con lógica por revisar.
+De los 1.649 bloques, 951 tienen cobertura parcial y 698 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 201 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -313,6 +313,8 @@ Los 68 efectos se reconstruyen byte a byte a partir de sus parámetros. Se desco
 12ADF fija una espera inicial de 40 pulsos. Cada interrupción suma el byte de tempo y avanza un pulso al cruzar 256 (12DF1–12E1E). Los eventos simultáneos se procesan juntos. Para intervalos positivos, la rutina en 12F60 divide cada intervalo entero entre dos redondeando hacia abajo y aplicando un mínimo de uno. El bucle vuelve al primer evento sin repetir la espera inicial. [La comparación](reloj_ad.json) separa la duración del primer pase y el periodo de los bucles. La cabecera de la segunda parte da 9.185 ms según el modelo frente a 10.612 ms en 0.26.0. Falta comparar con la salida real antes de ajustar el sintetizador y las escenas sincronizadas.
 
 ## Inventario de audio corregido en 0.27.0
+
+En el [retrato final](desenlace.md#retrato-y-respuestas), `python research/retrato.py` verifica la paleta, las siete capas de gestos, las franjas de respuesta, las teclas asignadas y los 23 textos.
 
 El [registro actual de efectos](sonidos.json) vincula 34 de los 70 efectos a 25 bloques de 11 salas. Para los [fuegos artificiales del final](desenlace.md#fuegos-artificiales), `python research/fuegos.py` verifica las poses del traje 113, las esperas y los dos modos de reproducción de los efectos 17 a 20. Para LS 208 del despacho incluye las nueve variantes, sus asignaciones y las paradas de LS 209. LS 215 reutiliza el efecto 34 en la ventana. En la sala 48, LS 204 asigna el efecto 9 al actor y el traje 35 controla su reproducción.
 

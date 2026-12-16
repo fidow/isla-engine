@@ -230,6 +230,14 @@ Elige **1** para viajar. Durante la salida, **Esc** salta al rótulo de la parte
 
 Las partidas de 0.44 guardadas en el acantilado después de la despedida se reanudan con la entrada de la tripulación. El viaje con Herman se puede probar con el estado de pérdida del barco desde depuración. Falta activar esa pérdida durante la aventura.
 
+### Retrato y respuestas finales
+
+En `game/cinematics/retrato.hpp`, la sala 89 usa una copia de la paleta. Los índices 10, 3 y 11 cambian en los fuegos artificiales y recuperan los tonos 6, 12 y 7 entre destellos. Cuando se carga el plano siguiente se usa su propia paleta. Los gestos 283 a 289 se coordinan en `game/cinematics/desenlace.hpp` con las páginas de diálogo.
+
+El primer menú acepta las teclas 1 y 2 o pulsaciones en las franjas de altura 171–180 y 181–190. En el segundo, las franjas 161–170 y 171–180 eligen la primera respuesta. Las dos siguientes eligen la segunda y la tercera. La segunda línea de la primera respuesta conserva al pulsarla la variante original de texto `end0535`. El teclado usa las teclas 1 a 3.
+
+Con el servidor web en 8138, `python tests/retrato.py` comprueba la escena en Chromium. La prueba nativa de isla recorre las coordenadas verticales de ambos menús y las tres ramas de la última pregunta.
+
 ### Fuegos artificiales
 
 Desde **F8 → Final → 6**, avanza hasta el cielo nocturno. El traje 113 muestra las acciones 6 y 7 en la primera posición, la 9 con paleta verde en la segunda y la 8 con los colores originales en la tercera. Después, la posición horizontal se calcula sumando dos valores aleatorios entre 0 y 160. Es más probable ver fuegos cerca del centro.

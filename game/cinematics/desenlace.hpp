@@ -1,6 +1,7 @@
 #pragma once
 #include "game/cinematics/raiz.hpp"
 #include "game/cinematics/fuegos.hpp"
+#include "game/cinematics/retrato.hpp"
 #include <bit>
 
 namespace lookout::departure {
@@ -15,7 +16,14 @@ struct Finale {
     Verb verb=Verb::Walk;
     bool active()const{return stage!=Inactive;}
     bool menu()const{return stage>=Retort&&stage<=Mercy;}
-    bool prompt()const{return menu()||stage==Offer||stage==Lesson;}
+    PortraitLights lights;
+    enum Gesture { Question=1, Romantic, StanReply, ElaineAsks };
+    int gestureTick=0,lesson=-1;
+    bool answering=false;
+    static void gesture(Dialogue& d,const char* key,int actor,Gesture cue){
+        for(auto& text:lines.at(key))d.say(actor?Voice::Other:Voice::Player,text,actor,0,cue);
+    }
+    bool prompt()const{return menu()||(stage==Offer&&!answering)||stage==Lesson;}
     bool resting()const{return prompt()||stage==Trapped||stage==Ready||stage==Complete;}
     void start(Stage next){stage=next;tick=0;selected=false;verb=Verb::Walk;}
     void begin(){used=0;start(Retort);}
@@ -41,17 +49,17 @@ struct Finale {
         }
         return result;
     }
-    void choose(int i,Dialogue& d){
+    void choose(int i,Dialogue& d,bool secondLine=false){
         auto list=options();
-        if(!d.empty()||i<0||i>=int(list.size()))return;
-        d.say(Voice::Player,list[i]);
+        if(!prompt()||!d.empty()||i<0||i>=int(list.size()))return;
+        d.say(Voice::Player,secondLine?line("end0535"):list[i]);
         if(stage==Offer){
-            say(d,i==0?"end02D4":"end030A",0);say(d,"end0362",0);start(StanCut);return;
+            answering=true;tick=gestureTick=0;
+            gesture(d,i==0?"end02D4":"end030A",0,StanReply);return;
         }
         if(stage==Lesson){
-            if(i==0){say(d,"end0669",10);say(d,"end06A4",0);}
-            if(i==1)say(d,"end06CD",10);
-            if(i==2){say(d,"end06F7",10);say(d,"end071B",0);}
+            lesson=i;
+            say(d,i==0?"end0669":i==1?"end06CD":"end06F7",10);
             start(LastWords);return;
         }
         if(stage==Rhymes||(stage==Retort&&i==0)){
@@ -95,6 +103,9 @@ struct Finale {
     void click(Point p,bool secondary,const Screen& screen,Dialogue& d){
         if(!d.empty()){d.advance();return;}
         if(stage==Credits){nextCard();return;}
+        if(stage==Offer||stage==Lesson){
+            choose(PortraitLights::answer(stage==Lesson,p.y),d,stage==Lesson&&p.y>=171&&p.y<181);return;
+        }
         if(prompt()){
             for(auto& c:layoutChoices(screen,options()))if(c.contains(p.y)){choose(c.index,d);return;}
             return;
@@ -125,12 +136,18 @@ struct Finale {
         if(stage==Fireworks)mode=tick<66?SkyShow::Opening:SkyShow::Visible;
         else if(stage==Reunion||stage==StanCut)mode=SkyShow::Offscreen;
         else if(stage>=Portrait&&stage<Credits&&stage!=HermanCut)mode=SkyShow::Visible;
+        lights.step(mode==SkyShow::Visible&&stage!=Fireworks);
         sky.update(mode,tick);
         if(stage==Aerial&&tick==66)sky.sound=20;
     }
     void advanceStory(Dialogue& d){
         if(stage>=Offer&&stage<Complete&&musicTick<1000000)++musicTick;
-        if(!d.empty())return;
+        if(!d.empty()){
+            if(d.current().cue==Romantic||d.current().cue==StanReply)++gestureTick;
+            return;
+        }
+        if(stage==Portrait&&tick==57&&gestureTick<42){++gestureTick;return;}
+        if(stage==Offer&&answering&&!tick&&gestureTick<27){++gestureTick;return;}
         ++tick;
         switch(stage){
         case Jam:
@@ -175,8 +192,17 @@ struct Finale {
             if(tick>=62)start(Portrait);
             break;
         case Portrait:
-            if(tick==40){say(d,"end003C",0);say(d,"end00AA",10);say(d,"end00C7",0);say(d,"end0110",10);}
-            if(tick==56){say(d,"end0183",10);start(Offer);}
+            if(tick==57){
+                gestureTick=0;say(d,"end003C",0);gesture(d,"end00AA",10,Question);
+                say(d,"end00C7",0);gesture(d,"end0110",10,Romantic);
+            }
+            if(tick==129){say(d,"end0183",10);start(Offer);}
+            break;
+        case Offer:
+            if(answering){
+                if(tick==1)say(d,"end0362",0);
+                else {answering=false;start(StanCut);}
+            }
             break;
         case StanCut:if(tick>=83){say(d,crewStranded?"end03B2":"end03ED",0);start(Worry);}break;
         case Worry:
@@ -188,8 +214,13 @@ struct Finale {
         case HermanCut:
             if(crewStranded&&tick==30){say(d,"hermit0057",4);say(d,"hermit00C0",5);}
             if(crewStranded&&tick==90)say(d,"hermit0128",4);
-            if(tick>=(crewStranded?120:20)){say(d,"end0451",0);say(d,"end0484",10);start(Lesson);}break;
-        case LastWords:if(tick>=30)start(Credits);break;
+            if(tick>=(crewStranded?120:20)){say(d,"end0451",0);gesture(d,"end0484",10,ElaineAsks);start(Lesson);}break;
+        case LastWords:{
+            int wait=lesson==0?60:lesson==2?30:0;
+            if(wait&&tick==wait)say(d,lesson==0?"end06A4":"end071B",0);
+            if(tick>=wait+30)start(Credits);
+            break;
+        }
         case Credits:if(tick>=cards[card].ticks+15)nextCard();
             break;
         default:break;
@@ -214,6 +245,7 @@ struct Finale {
             }
             return;
         }
+        if(stage!=StanCut&&stage!=HermanCut)s.palette=lights.colors(r.colors);
         s.background(r.background,0);
         sky.draw(s);
         if(stage==StanCut){
@@ -233,19 +265,18 @@ struct Finale {
             Actor{castaway,{168,120},Right,{},clock}.render(s,0,255,false,!d.empty());
         }else{
             auto tile=[&](int id){auto& [pic,p]=portraitEnd::layers.at(id);s.tile(pic,p,0);};
-            int blink=clock%127;
-            if(blink<7)tile(blink<2||blink>=5?283:284);
-            if(blink>=32&&blink<39)tile(blink<34||blink>=37?285:286);
-            if(stage==Offer||stage==Lesson)tile(288);
-            if(stage==Lesson)tile(289);
-            if(stage==LastWords&&tick<10)tile(287);
-            if(d.empty()&&(stage==Offer||stage==Lesson)){
-                std::fill(s.pixels.begin()+320*144,s.pixels.end(),0xff000000);
-                for(auto& c:layoutChoices(s,options())){
-                    int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
-                    for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}
-                }
-            }
+            int cue=d.empty()?0:d.current().cue;
+            int eye=0;
+            if(stage==Portrait){
+                if(tick<57)eye=PortraitLights::blink(285,tick-30);
+                else if(tick==57)eye=PortraitLights::blink(283,gestureTick-30);
+                else eye=PortraitLights::blink(285,tick-87);
+            }else if(stage==Offer&&answering)eye=PortraitLights::blink(283,gestureTick-15);
+            if(eye)tile(eye);
+            if(stage==Offer||(stage==Lesson&&(d.empty()||cue==ElaineAsks))||stage==LastWords)tile(288);
+            if(cue==Question||(stage==Lesson&&(d.empty()||cue==ElaineAsks)))tile(289);
+            if(stage==LastWords&&tick>0&&(lesson==0||(lesson==2&&tick<30)))tile(287);
+            if(d.empty()&&prompt())PortraitLights::menu(s,stage==Lesson,actions.cursor.y,options());
         }
         if(!d.empty()){
             int actor=d.current().pose;

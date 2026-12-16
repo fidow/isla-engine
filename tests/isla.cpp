@@ -78,10 +78,65 @@ static void checkSkyShow(){
     story.start(F::Credits);story.step(text);
     CHECK(show.mode==Sky::Quiet&&!show.sound&&!show.pose);
 }
+static void checkPortrait(Screen& screen){
+    using Lights=departure::PortraitLights;
+    using F=departure::Finale;
+    auto original=departure::portraitEnd::scene.colors;
+    Lights light;
+    unsigned phases=0;
+    for(int t=0;t<600;++t){
+        light.step(true);
+        auto colors=light.colors(original);
+        CHECK(colors[9]==original[9]&&colors[255]==original[255]);
+        if(light.age>=light.hold){
+            CHECK(colors[10]==original[6]&&colors[3]==original[12]&&colors[11]==original[7]);
+            phases|=1;
+        }else{
+            int ink=light.age==0?light.base:light.age>=2&&light.white?15:light.base+8;
+            CHECK(colors[10]==original[ink]&&colors[3]==original[ink]&&colors[11]==original[ink]);
+            phases|=1u<<ink;
+        }
+    }
+    for(int i:{0,2,3,10,11,15})CHECK(phases&(1u<<i));
+    for(int t=-1;t<=12;++t)CHECK(Lights::blink(285,t)==(t<0||t==12?0:t==0||t==11?285:286));
+    for(int y=0;y<200;++y){
+        CHECK(Lights::answer(false,y)==(y<171||y>=191?-1:y<181?0:1));
+        CHECK(Lights::answer(true,y)==(y<161?-1:y<181?0:y<191?1:2));
+    }
+    for(int y:{161,171,181,191}){
+        F end;
+        Dialogue text;
+        end.start(F::Lesson);
+        end.click({319,y},false,screen,text);
+        CHECK(end.stage==F::LastWords);
+        CHECK(text.current().text==F::line(y==161?"end04C3":y==171?"end0535":y==181?"end059D":"end05F4"));
+        text.advance();
+        CHECK(text.current().text==F::line(y<181?"end0669":y==181?"end06CD":"end06F7"));
+        text.clear();
+        int delay=y<181?60:30;
+        for(int i=1;i<delay;++i){end.step(text);CHECK(text.empty());}
+        end.step(text);
+        if(y==181)CHECK(end.stage==F::Credits);
+        else CHECK(text.current().text==F::line(y==191?"end071B":"end06A4"));
+    }
+    F end;
+    Dialogue text;
+    end.start(F::Offer);
+    end.click({0,191},false,screen,text);
+    CHECK(text.empty()&&end.prompt());
+    end.click({0,181},false,screen,text);
+    CHECK(text.current().text==F::line("end0263")&&!end.prompt()&&!end.resting());
+    text.clear();
+    for(int i=0;i<28;++i)end.step(text);
+    CHECK(text.current().text==F::line("end0362")&&end.stage==F::Offer);
+    text.clear();end.step(text);
+    CHECK(end.stage==F::StanCut);
+}
 int main(){
     checkSkyShow();
     using enum Location;
     Coast game;
+    checkPortrait(game.screen);
     game.key('v');
     auto old=saveGame(game);
     auto endStew=old.size()-1;

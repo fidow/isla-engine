@@ -112,7 +112,11 @@ finale='game/cinematics/desenlace.hpp'
 partial(78,'SC122 SC123 SC124 SC125 SC126 SC129 SC130 SC131 SC133 SC134 SC144 SC148',finale,'Viaje sobre el mapa, astillero, tiempo de reacción, reintento local, repetición y reencuentro')
 partial(78,'SC159 SC160','game/cinematics/fuegos.hpp','Fuegos artificiales del traje 113, efectos 17 a 20, pausas aleatorias y variante fuera de plano')
 partial(59,'OC907 OC924',finale,'Recogida, examen y uso de la cerveza en el astillero')
-partial(89,'EN SC127 SC135 SC142 SC143',finale,'Conversación con Elaine, gestos, Stan y Herman, tarjetas de créditos')
+partial(89,'EN EX',finale,'Entrada al retrato a pantalla completa y cambio de paleta al salir de la vista')
+partial(89,'LS200 LS201 LS202','game/cinematics/retrato.hpp','Destellos y colores de reposo de la paleta durante el retrato')
+partial(89,'SC146','game/cinematics/retrato.hpp','Franjas de diez píxeles para las dos preguntas y lectura de la respuesta en desenlace.hpp')
+partial(89,'SC135',finale,'Gestos del retrato y preguntas sobre la cerveza y la lección aprendida')
+partial(89,'SC127 SC142 SC143',finale,'Stan, Herman o la tripulación y tarjetas de créditos')
 home='game/cinematics/raiz.hpp'
 partial(70,'LS205 LS207',home,'Regreso alternativo con Herman y llamada al alejarse')
 partial(70,'LS206 LS208 LS209 SC128',home,'Tripulación, saludo interrumpible de Bob, rótulo y llegada a Mêlée con el barco disponible')

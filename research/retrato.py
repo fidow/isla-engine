@@ -1,0 +1,95 @@
+"""Comprueba el retrato de la sala 89, sus paletas y las dos preguntas."""
+import json
+from pathlib import Path
+import re
+from PIL import Image
+
+root=Path(__file__).resolve().parents[1]
+folder=root/'src/salas/DISK_0003/LE/LF_0089'
+
+def check(name,*terms):
+    text=(folder/f'{name}.sc').read_text('latin1')
+    pos=0
+    for term in terms:
+        at=text.find(term,pos)
+        assert at!=-1,(name,term)
+        pos=at+len(term)
+    return text
+
+def colors(values):
+    return [f'SetPalColor({color},{index})' for color,index in zip(values,(10,3,11),strict=True)]
+
+check('RO/EN','VAR_VIDEOMODE == 4','RoomColor(7,8)','startScript(17,[1])','SetScreen(0,200)','startScript(202,[],F)')
+check('RO/EX',*colors([10,3,11]),'SetScreen(0,144)')
+check('RO/LS_0200','Local[0] = (2 + <VAR_RESULT = getRandomNr(1)>)','Local[1] = (Local[0] + 8)',
+      *colors(['Local[0]']*3),'breakHere()',*colors(['Local[1]']*3),'breakHere()',
+      'getRandomNr(1)','unless (VAR_RESULT) goto 0059',*colors([15]*3),'0059: stopObjectCode()')
+check('RO/LS_0201',*colors([6,12,7]))
+check('RO/LS_0202','startScript(200,[],F)','0003: breakHere()','isScriptRunning(200)',
+      'unless (!VAR_RESULT) goto 0003','getRandomNr(20)','delayVariable(Local[0])',
+      'startScript(201,[],F)','(30 + <VAR_RESULT = getRandomNr(30)>)','delayVariable(Local[0])','goto 0000')
+scene=json.loads((root/'game/rooms/0089.json').read_bytes())
+assert (scene['width'],scene['height'])==(320,200)
+assert [(o['id'],o['x'],o['y'],o['width'],o['height']) for o in scene['objects']]==[
+    (283,192,64,56,16),(284,192,64,56,16),(285,80,80,56,8),(286,80,80,56,8),
+    (287,192,64,56,16),(288,80,80,56,8),(289,96,104,32,16)]
+for path in ['backgrounds/0089.png',*(f'objects/0089-{n:04d}.png' for n in range(283,290))]:
+    with Image.open(root/'assets'/path) as image:
+        assert image.mode=='P' and not any(image.histogram()[i] for i in (3,10,11)),path
+with Image.open(root/'assets/sprites/0113.png') as image:
+    assert all(image.histogram()[i] for i in (3,9,11))
+
+def blink(first):
+    return [f'drawObject({first},255,255)','breakHere()',f'drawObject({first+1},255,255)',
+            'delay(20)',f'drawObject({first},255,255)','breakHere()',f'setState({first},0)']
+
+script=check('SC_0135','startScript(160,[],F)','delay(60)',*blink(285),'delay(30)','003C: print',
+    '00AA: print','drawObject(289,255,255)','WaitForMessage()','setState(289,0)','00C7: print',
+    '0110: print','startScript(140,[],F)','delay(60)',*blink(283),'WaitForMessage()','delay(60)',
+    *blink(285),'delay(60)','0183: print','drawObject(288,255,255)','WaitForMessage()',
+    'VAR_VERB_SCRIPT = 146','startScript(17,[5])','startScript(32,[])','Var[291] = 121',
+    'Var[193] == 120','02D4: print','Var[193] == 121','030A: print','delay(30)',*blink(283),
+    'WaitForMessage()','0362: print','WaitForMessage()','setState(288,0)','startScript(142,[])',
+    'loadRoom(89)','delay(60)','Bit[436]','WaitForMessage()','delay(60)','startScript(143,[])',
+    'loadRoom(89)','delay(60)','0451: print','0484: print','drawObject(288,255,255)',
+    'drawObject(289,255,255)','WaitForMessage()','startScript(32,[])','Var[291] = 123',
+    'setState(289,0)','breakHere()','Var[193] == 120','0669: print','WaitForMessage()',
+    'drawObject(287,255,255)','delay(120)','06A4: print','Var[193] == 121','goto 0669',
+    'Var[193] == 122','06CD: print','Var[193] == 123','06F7: print','WaitForMessage()',
+    'drawObject(287,255,255)','delay(60)','setState(287,0)','071B: print',
+    'WaitForMessage()','delay(60)','endCutscene()','startScript(127,[])')
+texts=json.loads((root/'research/textos.json').read_bytes())['089:SC#0135']
+lines=json.loads((root/'game/dialogues/desenlace.json').read_bytes())
+offsets=re.findall(r'^([0-9A-F]+): .*Text\(',script,re.M)
+assert len(offsets)==23
+for offset,pages in zip(offsets,texts,strict=True):
+    assert lines['end'+offset]==[p.replace('^','…').replace('{espacio}   ','') for p in pages],offset
+
+choose=check('SC_0146','VAR_MOUSE_Y < Var[292]','stopScript(0)','(120 + ((VAR_MOUSE_Y - Var[292]) / 10))',
+    'Local[1] > Var[291]','stopScript(0)','Var[100] = 120','VerbOps(Var[100],[Off()])',
+    'Var[100] > 128','CursorHide()','UserputOff()','Pos(220,8),Text(getVerb(Local[1]))',
+    'WaitForMessage()','Var[193] = Local[1]')
+assert 'VAR_MOUSE_X' not in choose
+reset=(root/'src/salas/DISK_0001/LE/LF_0010/SC_0032.sc').read_text('latin1')
+assert 'Var[229] = 49;' in reset
+menus=re.findall(r'Var\[292\] = (\d+);(.*?)Var\[291\] = (\d+);',script,re.S)
+assert [(y,last) for y,_,last in menus]==[('171','121'),('161','123')]
+for (first,menu,last),expected in zip(menus,[
+        [(120,171,'1'),(121,181,'2')],[(120,161,'1'),(121,210,None),(122,181,'2'),(123,191,'3')]],strict=True):
+    y=int(first)
+    assert f'Var[228] = {y};' in menu
+    key=49
+    entries=[]
+    for statement in menu.splitlines():
+        if 'Var[228] +=' in statement:y+=int(statement.split()[-1].rstrip(';'))
+        if 'Exprmode Var[100]' in statement:verb=119+int(re.search(r'120 \+ (\d+)',statement)[1])
+        if 'VerbOps(Var[100]' in statement:
+            assert 'SetXY(0,Var[228])' in statement and 'Key(Var[229])' in statement
+            entries.append((verb,y,chr(key)))
+        if 'Var[229]++' in statement:key+=1
+        if 'VerbOps(121,' in statement:
+            assert 'SetXY(0,210)' in statement and 'Key(' not in statement
+            entries.append((121,210,None))
+    assert entries==expected,entries
+    assert [v for v,_,_ in entries]==list(range(120,int(last)+1))
+print('Sala 89, paleta, siete capas, 23 textos y seis entradas de respuesta contrastados')

@@ -597,11 +597,11 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 78,SC_0148,parcial,game/cinematics/desenlace.hpp,"Viaje sobre el mapa, astillero, tiempo de reacción, reintento local, repetición y reencuentro",src/salas/DISK_0003/LE/LF_0078/SC_0148.sc,f8dbf4ee76fd3fd8f480a7b1d3e6ba5aa0c394f7c1e8f0d110b790e510914eb2
 78,SC_0159,parcial,game/cinematics/fuegos.hpp,"Fuegos artificiales del traje 113, efectos 17 a 20, pausas aleatorias y variante fuera de plano",src/salas/DISK_0003/LE/LF_0078/SC_0159.sc,4f91aa4e0ed37f176e0ca3e0d1cb8dc9be369219aad38a2efa90fa2380a2b382
 78,SC_0160,parcial,game/cinematics/fuegos.hpp,"Fuegos artificiales del traje 113, efectos 17 a 20, pausas aleatorias y variante fuera de plano",src/salas/DISK_0003/LE/LF_0078/SC_0160.sc,b48e5fcd450c71c1609b4a78542c7e08564ee14ed1c9236ca70e4e9e97b6b02d
-89,EN,parcial,game/cinematics/desenlace.hpp,"Conversación con Elaine, gestos, Stan y Herman, tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/RO/EN.sc,7a2b6458f4db8a9e6eec2a755df3e25d51b13ab0824027b03b66285ebdb93cdd
-89,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/EX.sc,281d5944499b289bb0019ebcd0a6bc6cfdb5f08a4ea5b245449429dea3136411
-89,LS_0200,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/LS_0200.sc,347178656f52aa511542ed59d109e6daedefe4d67fd9cbb1fe4a60e4f3592596
-89,LS_0201,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/LS_0201.sc,33250a815d112f95e3b1eed1cc599aa1e5d71b6a64d954b526b4c6aa7fa5f341
-89,LS_0202,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/LS_0202.sc,1c4b5c5c2869ebd1fcecdddd363af0f21a4a1accc4eb7df0f839811ba700284d
+89,EN,parcial,game/cinematics/desenlace.hpp,Entrada al retrato a pantalla completa y cambio de paleta al salir de la vista,src/salas/DISK_0003/LE/LF_0089/RO/EN.sc,7a2b6458f4db8a9e6eec2a755df3e25d51b13ab0824027b03b66285ebdb93cdd
+89,EX,parcial,game/cinematics/desenlace.hpp,Entrada al retrato a pantalla completa y cambio de paleta al salir de la vista,src/salas/DISK_0003/LE/LF_0089/RO/EX.sc,281d5944499b289bb0019ebcd0a6bc6cfdb5f08a4ea5b245449429dea3136411
+89,LS_0200,parcial,game/cinematics/retrato.hpp,Destellos y colores de reposo de la paleta durante el retrato,src/salas/DISK_0003/LE/LF_0089/RO/LS_0200.sc,347178656f52aa511542ed59d109e6daedefe4d67fd9cbb1fe4a60e4f3592596
+89,LS_0201,parcial,game/cinematics/retrato.hpp,Destellos y colores de reposo de la paleta durante el retrato,src/salas/DISK_0003/LE/LF_0089/RO/LS_0201.sc,33250a815d112f95e3b1eed1cc599aa1e5d71b6a64d954b526b4c6aa7fa5f341
+89,LS_0202,parcial,game/cinematics/retrato.hpp,Destellos y colores de reposo de la paleta durante el retrato,src/salas/DISK_0003/LE/LF_0089/RO/LS_0202.sc,1c4b5c5c2869ebd1fcecdddd363af0f21a4a1accc4eb7df0f839811ba700284d
 89,OC_0283,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/OC_0283.sc,03d150d64ce3ee56624caa3050ce6e6d9833be437431087d660c674bb777fb94
 89,OC_0284,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/OC_0284.sc,98927885ee7a41ade4ef6b27fea41f951f878f6f8e914ee84f0af154ac6a68d2
 89,OC_0285,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/OC_0285.sc,ead3aa9da3b373e63922543e14d4d2dc8ac03735d0306412e2df914bc80cbd9c
@@ -609,11 +609,11 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 89,OC_0287,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/OC_0287.sc,27108fbf6ae1c4c50b4404a0771d680b8e474d3cb56b3ecb9faa2a146fa0f63c
 89,OC_0288,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/OC_0288.sc,02295f10795b5f23f41fe04f35c5ce2d7f9043af64166ee3bd4963ef2ee27eaf
 89,OC_0289,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/OC_0289.sc,584efc323431f42b08a6c2e52590a4d0bc06bc19b3344b704087c13d4cfaa540
-89,SC_0127,parcial,game/cinematics/desenlace.hpp,"Conversación con Elaine, gestos, Stan y Herman, tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0127.sc,ec0aba6b61dbe9fbcc53252288780e78dc6ee4deba72d1b342617667a0ad1dbb
-89,SC_0135,parcial,game/cinematics/desenlace.hpp,"Conversación con Elaine, gestos, Stan y Herman, tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0135.sc,4c0523b16b680f9825b6e70086bb48d92eb15e97468d80adde638c0e50e2178e
-89,SC_0142,parcial,game/cinematics/desenlace.hpp,"Conversación con Elaine, gestos, Stan y Herman, tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0142.sc,5c9ce5e2c32e4956b5e33e10e9e137fecd116b6ae5bf3520beff68ab09ec6ad1
-89,SC_0143,parcial,game/cinematics/desenlace.hpp,"Conversación con Elaine, gestos, Stan y Herman, tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0143.sc,2afaa9dd2428f59963b178107adf756799f4e23b5631ea9b04d1fd8beccc83c5
-89,SC_0146,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/SC_0146.sc,dbdf4105ccbf4aa8fcd3a9f248bdb4d70146f746c15e1f9f39217209683a146e
+89,SC_0127,parcial,game/cinematics/desenlace.hpp,"Stan, Herman o la tripulación y tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0127.sc,ec0aba6b61dbe9fbcc53252288780e78dc6ee4deba72d1b342617667a0ad1dbb
+89,SC_0135,parcial,game/cinematics/desenlace.hpp,Gestos del retrato y preguntas sobre la cerveza y la lección aprendida,src/salas/DISK_0003/LE/LF_0089/SC_0135.sc,4c0523b16b680f9825b6e70086bb48d92eb15e97468d80adde638c0e50e2178e
+89,SC_0142,parcial,game/cinematics/desenlace.hpp,"Stan, Herman o la tripulación y tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0142.sc,5c9ce5e2c32e4956b5e33e10e9e137fecd116b6ae5bf3520beff68ab09ec6ad1
+89,SC_0143,parcial,game/cinematics/desenlace.hpp,"Stan, Herman o la tripulación y tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0143.sc,2afaa9dd2428f59963b178107adf756799f4e23b5631ea9b04d1fd8beccc83c5
+89,SC_0146,parcial,game/cinematics/retrato.hpp,Franjas de diez píxeles para las dos preguntas y lectura de la respuesta en desenlace.hpp,src/salas/DISK_0003/LE/LF_0089/SC_0146.sc,dbdf4105ccbf4aa8fcd3a9f248bdb4d70146f746c15e1f9f39217209683a146e
 36,EN,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, puerta, salida y caniches",src/salas/DISK_0004/LE/LF_0036/RO/EN.sc,3c1956b89983fdaa21786f481a6a6536a6a1920a84b02f4f00e91bd5d9c13c4d
 36,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0036/RO/EX.sc,d6d5a8f38f0852922616e7ba8d79ca75ce31e3133b96182942fe0e12ac24f3db
 36,LS_0200,parcial,game/rooms/mansion.hpp,"Capas, comida, aviso y ladridos",src/salas/DISK_0004/LE/LF_0036/RO/LS_0200.sc,36705dd12e4c44334e1fe967ebd6ec9554230108ab1bd24eb213fc5c7c05ab69

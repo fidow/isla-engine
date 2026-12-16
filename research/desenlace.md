@@ -18,7 +18,7 @@ El código de game/cinematics/desenlace.hpp utiliza recursos generados desde los
 
 ## Epílogo
 
-- LF_0089/SC_0135, SC_0142 y SC_0143. El retrato utiliza las capas 283 a 289. Las dos opciones sobre la cerveza se enlazan con Stan y la rama de Herman en la playa. Las tres últimas respuestas desembocan en SC_0127. La variante con los tripulantes en la choza se detalla en [la vuelta a Mêlée](vuelta-melee.md). Quedan por cotejar los cambios de paleta de LS_0200–0202.
+- LF_0089/SC_0135, SC_0142 y SC_0143. El retrato utiliza las capas 283 a 289. Las dos opciones sobre la cerveza se enlazan con Stan y la rama de Herman en la playa. Las tres últimas respuestas desembocan en SC_0127. La variante con los tripulantes en la choza se detalla en [la vuelta a Mêlée](vuelta-melee.md).
 - Disco 2, LF_0083/SC_0140. Los temas 117 y 118 se reproducen en secuencia. Las tarjetas de SC_0127 se almacenan en game/creditos.json. Se omite la introducción opcional de puntos porque SC_0135 llama a SC_0127 sin argumentos. Se mantienen los nombres y los avisos originales. La tipografía y los tiempos son aproximados.
 
 ## Fuegos artificiales
@@ -51,6 +51,43 @@ Con el argumento cero, SC 159 coloca al actor en la sala actual, lo anima durant
 - La cobertura es parcial. El motor usa su propio generador aleatorio, reinicia el ciclo al cambiar de modo y silencia los fuegos al entrar en créditos. SC 135 encadena SC 127 sin una orden explícita de parada final de SC 160. Queda por comparar la sincronización de los cambios de plano con la ejecución original.
 
 `python research/fuegos.py` contrasta los cinco guiones y compara las ocho acciones de ambas orientaciones con el recurso original y assets/animations/0113.json. `python research/sonidos.py --check` distingue las llamadas directas de las asignaciones al traje y comprueba los cuatro efectos.
+
+## Retrato y respuestas
+
+EN de la sala 89 llama a SC 17 en modo 1, habilita la vista de 320 × 200 e inicia LS 202. EX restituye las entradas 10, 3 y 11 y el área de juego de 144 píxeles de altura. La implementación de game/cinematics/desenlace.hpp selecciona la paleta y la vista de cada plano. Así los cambios del retrato quedan aislados. No se simula la rama de vídeo 4 de EN.
+
+### Destellos
+
+LS 202 llama a LS 200 y espera a que acabe. En el primer ciclo, LS 200 asigna el mismo color a las entradas 10, 3 y 11. Elige entre 2 y 3. En el siguiente usa el color elegido más 8. Tras otro ciclo puede cambiar las tres entradas a blanco (15) con probabilidad de un medio. LS 202 espera entre 0 y 20 unidades y llama a LS 201, que copia respectivamente los colores 6, 12 y 7. El reposo dura de 30 a 60 unidades antes de comenzar otro destello. PortraitLights redondea las esperas hacia arriba al convertir de 60 unidades a 30 pasos por segundo.
+
+El fondo y las capas 283–289 no contienen píxeles con índices 10, 3 ni 11. El traje 113 sí usa 3 y 11, y en su variante verde remapea 11 a 10. Por eso se aplica la paleta al dibujar los fuegos. Las dos secuencias aleatorias son independientes en el motor.
+
+### Gestos y diálogo
+
+Los pares 283–284 y 285–286 forman parpadeos de tres fases. Se muestra la primera capa durante un ciclo, la segunda durante 20 unidades y la primera durante otro ciclo. Al final se oculta la capa. Esto suma 12 pasos de simulación. El listado de SC 135 intercala estos gestos con los mensajes.
+
+- Tras 60 unidades se inicia el parpadeo 285–286. Pasan otras 30 unidades antes de la primera frase, en el paso 57. La capa 289 acompaña la pregunta de 00AA.
+- Al comenzar la respuesta de 0110 se inicia SC 140. Tras 60 unidades empieza el parpadeo 283–284. Se espera al final del mensaje y otras 60 unidades, se ejecuta 285–286 y se esperan 60 unidades más. La oferta de 0183 muestra 288.
+- Tras la primera elección, en la rama de disco fijo, el protagonista añade 02D4 o 030A. A las 30 unidades comienza 283–284. Luego llega 0362 y se retira 288 antes de cortar a Stan. Tras la vuelta al retrato el bit 436 determina si el comentario se refiere a la tripulación o a Herman. En 0484 se superponen 288 y 289 antes de la pregunta final.
+
+### Zonas de clic y teclas
+
+SC 146 usa solo la coordenada vertical. Descarta los puntos por encima de Var[292] y los que dan un código superior a Var[291]. Calcula el código sumando 120 al cociente entero de la distancia vertical entre diez. Las franjas son inclusivas. La última queda recortada por la altura de 200 píxeles.
+
+| Pregunta | Y visible | Verbo | Tecla asignada | Texto | Continuación |
+|---|---|---|---|---|---|
+| Cerveza | 171–180 | 120 | 1 | end021F | 02D4 |
+| Cerveza | 181–190 | 121 | 2 | end0263 | 030A |
+| Lección | 161–170 | 120 | 1 | end04C3 | 0669 |
+| Lección | 171–180 | 121 | sin asignación nueva | end0535 | 0669 |
+| Lección | 181–190 | 122 | 2 | end059D | 06CD |
+| Lección | 191–199 | 123 | 3 | end05F4 | 06F7 |
+
+SC 32 reinicia Var[229] en 49, el código de la tecla 1. SC 135 avanza esa variable tras cada opción visible. La entrada adicional de 0535 se coloca fuera de pantalla en Y=210, conserva una errata y no avanza el contador de teclas. La etiqueta de la primera opción puede ocupar dos renglones. En el motor la primera franja y la tecla 1 reproducen end04C3. Al pulsar la segunda franja se muestra end0535. Ambas desembocan en 0669. Los atajos se resuelven por índice visible, mientras que el propio SC 146 solo consulta el ratón.
+
+Tras una elección válida, SC 146 desactiva los verbos del 120 al 128, oculta el cursor, inhibe la entrada y reproduce el texto elegido en (220,8). Solo al terminar el mensaje escribe Var[193]. SC 135 retira 289 tras la última elección. Para 120 y 121 muestra 287 durante la espera de 120 unidades previa a 06A4. Para 122 solo hay una réplica. Para 123 muestra 287 durante 60 unidades y la retira antes de 071B. Todas las ramas esperan 60 unidades después del último mensaje antes de iniciar los créditos.
+
+`python research/retrato.py` coteja los siete bloques de 89 y el reinicio de teclas de SC 32, las capas y los 23 textos. Al comparar con game/dialogues/desenlace.json convierte el circunflejo en puntos suspensivos y elimina la marca de espaciado de las dos versiones de la primera respuesta. La reproducción de los gestos es parcial. El motor inicia la música al comenzar la oferta de cerveza, después de la intervención de 0110 que la inicia en SC 135. También retira la capa 289 en cuanto se elige la última respuesta, mientras que el guion espera a que el protagonista termine de decirla. El motor calcula la disposición del texto y no garantiza la sincronización de cada fotograma con el original.
 
 ## Verificación
 
