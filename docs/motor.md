@@ -793,3 +793,7 @@ El diálogo de la carpa admite dar la cacerola a cualquiera de los hermanos o us
 En la sala 52 el cambio de zona se evalúa tras cada paso, antes de ejecutar la orden pendiente. Entrar en la zona 6 con X mayor de 200 cancela la ruta y la orden. Una nueva orden desde esa zona permite continuar.
 
 Las partidas de versión 23 pueden incluir `@CLEARING posición destino` antes de los datos de seguimiento del tendero. Se guarda durante el movimiento de cámara y justo en X 228, donde son válidos ambos destinos. La posición debe estar entre 0 y 176 y el destino debe ser el extremo correspondiente a la posición del personaje. Al cargar partidas anteriores sin la marca se conserva la regla anterior, con la cámara a la izquierda en X 228.
+
+## Luces del bosque
+
+Los claros 201 a 220 usan el traje 114. La imagen se edita en `assets/sprites/0114.png`. El centro usa la entrada 12 y el contorno la 4. El código de `game/rooms/luciernagas.hpp` cambia los colores solo al dibujar cada luz. La semilla depende del claro, por lo que entrar de nuevo o cargar la partida reinicia la animación sin consumir números aleatorios de las conversaciones.

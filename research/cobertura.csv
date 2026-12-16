@@ -641,8 +641,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 58,EN,parcial,game/rooms/isla.hpp,"Selección de variantes, áreas y capas generadas desde bosque.json",src/salas/DISK_0004/LE/LF_0058/RO/EN.sc,368ac7751f989c92d8f00deaf6ccd15a8ab8875dc133e59fc677de83ec412aa4
 58,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0058/RO/EX.sc,99ff3e97d5ef22d67f3492798b2b33a6452021f96ff640522098591a23acfda6
 58,LS_0200,parcial,game/rooms/costa.hpp,"Acceso, cartel y barranco",src/salas/DISK_0004/LE/LF_0058/RO/LS_0200.sc,2bf513e46a0273d6f4dcda3b925f0ea3e6ebf38d6cf61182fd5c208e1c43941a
-58,LS_0201,sin revisar,,,src/salas/DISK_0004/LE/LF_0058/RO/LS_0201.sc,1401863fe2ecb61c0e5ce5b50168c297d2387a9fa645ea529f9ff4927cf23ea6
-58,LS_0202,sin revisar,,,src/salas/DISK_0004/LE/LF_0058/RO/LS_0202.sc,09fea2267452c24de6a9fc1acfeb298a0240bbca729ada97fb52b126806902aa
+58,LS_0201,parcial,game/rooms/luciernagas.hpp,"Dos luciérnagas, objetivos y ritmos independientes, espera por distancia y destellos del traje 114",src/salas/DISK_0004/LE/LF_0058/RO/LS_0201.sc,1401863fe2ecb61c0e5ce5b50168c297d2387a9fa645ea529f9ff4927cf23ea6
+58,LS_0202,parcial,game/rooms/luciernagas.hpp,"Dos luciérnagas, objetivos y ritmos independientes, espera por distancia y destellos del traje 114",src/salas/DISK_0004/LE/LF_0058/RO/LS_0202.sc,09fea2267452c24de6a9fc1acfeb298a0240bbca729ada97fb52b126806902aa
 58,LS_0203,parcial,game/rooms/costa.hpp,"Acceso, cartel y barranco",src/salas/DISK_0004/LE/LF_0058/RO/LS_0203.sc,2e8f21bdea834921b8251c0deb92afc82d3c9119b27224f2495430c85ce2cb23
 58,LS_0204,parcial,game/rooms/costa.hpp,"Acceso, cartel y barranco",src/salas/DISK_0004/LE/LF_0058/RO/LS_0204.sc,cfebd91105154afce0953a7a8bd4129c78cb850017386b409eba7aa1fafc1106
 58,LS_0205,parcial,game/rooms/costa.hpp,"Acceso, cartel y barranco",src/salas/DISK_0004/LE/LF_0058/RO/LS_0205.sc,9983ed87c097c948ec46bf9fd5629fc184a4d3f12f5fcf8594d877ba2aaeae70

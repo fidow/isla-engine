@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.73 · Luciérnagas en el bosque
+
+Los veinte claros muestran dos luciérnagas con trayectorias independientes y destellos que dependen de la distancia a Guybrush. Al cargar la partida vuelven a iniciar el vuelo. Su generador de números aleatorios es independiente del de los diálogos.
+
+Hay 984 de 1.152 bloques con lógica parcialmente cubierta (85,4 %). Quedan 168 por revisar.
+
 ## 0.61.72 · Camino del circo
 
 Al cruzar hacia la carpa desde la derecha, Guybrush se detiene una vez en la curva y espera otra orden. Al volver hacia el mapa puede cruzar sin detenerse. La partida conserva el desplazamiento de la cámara si se guarda durante la parada.

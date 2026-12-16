@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/mirador.hpp"
+#include "game/rooms/luciernagas.hpp"
 #include "game/rooms/meathook.hpp"
 #include "game/rooms/circo.hpp"
 #include "game/rooms/visita.hpp"
@@ -64,6 +65,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        if(woods::contains(int(dest)))fireflies.enter(int(dest));
         if(dest==Location::Master)housePath.discovered=true;
         else if(visitAtHouse.phase==store::Visit::Leaving)visitAtHouse.phase=store::Visit::Idle;
         if(dest==Location::Store||dest==Location::Master)trail.music=false;
@@ -1459,6 +1461,7 @@ public:
     merchant::Seller vendor;
     Service service;
     woods::State forest;
+    woods::Fireflies fireflies;
     store::Shop shop;
     shipyard::Yard yard;
     bridge::Toll toll;
@@ -2197,6 +2200,7 @@ public:
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
     }
     void step(){
+        if(woods::contains(int(location)))fireflies.step(hero.pos);
         if(location==Location::Master&&trail.room()&&!visitAtHouse.active()){
             trail.music=false;
             visitAtHouse.begin(hero);
@@ -2707,6 +2711,7 @@ public:
         }else if(location==Location::Jail&&prison.pouring())prison.drawPour(screen,hero,scale);
         else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
         else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
+        if(woods::contains(int(location)))fireflies.draw(screen);
         if(visitAtHouse.active()){
             visitAtHouse.exterior(screen,hero,trail.room()!=0);
             if(visitAtHouse.blocking())return;

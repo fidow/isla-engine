@@ -34,7 +34,8 @@ with sync_playwright() as pw:
         page.wait_for_timeout(2400)
         save(room)
     # La prueba nativa gana el dinero y compra el mapa sin preparar el estado.
-    state[-78:-74]=['1']*4
+    assert state[:3]==['ISLA','23','38']
+    state[133:137]=['1']*4  # Conoce al vendedor, recibió la oferta, compró y leyó el mapa.
     load(85,77,119)
     def travel(x,y,room):
         click(x,y)

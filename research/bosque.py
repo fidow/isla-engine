@@ -41,5 +41,17 @@ out=root/'game/rooms/bosque.json'
 data=json.dumps(rooms,ensure_ascii=False,indent=2)+'\n'
 if '--check' in sys.argv:
     assert out.read_text('utf8')==data
+    entry=(folder/'EN.sc').read_text('utf8')
+    assert re.findall(r'startScript\(201,\[(\d+)\],F,R\)',entry)==['3','4']
+    flight=(folder/'LS_0201.sc').read_text('utf8')
+    assert re.findall(r'getRandomNr\((\d+)\)',flight)==['160','100','3','160','60']
+    assert 'Local[5] > 10' in flight
+    flash=(folder/'LS_0202.sc').read_text('utf8')
+    assert 'VAR_RESULT > 40' in flash and 'getRandomNr(60)' in flash
+    assert flash.count('breakHere();')==13
+    assert re.findall(r'Palette\(4,(\d+)\),Palette\(12,(\d+)\)',flash)==[('14','15'),('0','14')]*2
+    costume=json.loads((root/'assets/animations/0114.json').read_bytes())
+    assert costume['actions']['14']['0']['frames']==[0]
+    print('OK dos luces, desplazamientos, pausas, colores y traje 114')
 else:
     out.write_text(data,'utf8')

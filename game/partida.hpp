@@ -820,6 +820,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==61||c.met||game->visitAtHouse.heard)game->housePath.discovered=true;
     // Las partidas de 0.44 podían terminar justo después de la despedida.
     if(room==70&&game->landing.atlas.home.learned)game->landing.atlas.home.resumeCrew(game->hero);
+    if(woods::contains(room))game->fireflies.enter(room);
     if(room==85)game->road.enter(pos,game->training.trained);
     game->screen.camera=std::clamp(pos.x-160,0,here.background.width-320);
     if(room==int(Location::Dock))game->screen.camera=game->dockCamera.target(pos.x,game->screen.camera);

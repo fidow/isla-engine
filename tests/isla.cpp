@@ -24,6 +24,58 @@ static void checkSave(Coast& game){
     CHECK(restored&&saveGame(*restored)==encoded);
     restored->draw();
 }
+static void checkFireflies(Screen& screen){
+    using woods::Glow;
+    woods::Fireflies swarm;
+    swarm.enter(201);
+    auto& insects=swarm.insects;
+    CHECK(insects.size()==2);
+    auto initial=insects;
+    for(const auto& bug:initial){
+        if(bug.glow==Glow::Hidden)CHECK(bug.ticks>=1&&bug.ticks<=30);
+        else CHECK(bug.glow==Glow::Bright&&bug.ticks==6);
+    }
+    bool moved[2]{},turned[2]{};
+    for(int tick=0;tick<600;++tick){
+        swarm.step({160,110});
+        for(int i=0;i<2;++i){
+            const auto& bug=insects[i];
+            CHECK(bug.speed>=6&&bug.speed<=9);
+            moved[i]|=bug.pos!=initial[i].pos;
+            turned[i]|=bug.goal!=initial[i].goal;
+        }
+    }
+    CHECK(moved[0]&&moved[1]&&turned[0]&&turned[1]);
+    for(auto& bug:insects){
+        bug.glow=Glow::Bright;
+        bug.ticks=6;
+        for(int tick=0;tick<16;++tick){
+            swarm.step(bug.pos);
+            CHECK(bug.glow==Glow::Bright);
+        }
+        swarm.draw(screen);
+        auto away=[&]{swarm.step({bug.pos.x+100,bug.pos.y});};
+        away();
+        CHECK(bug.glow==Glow::Dim);
+        for(int tick=0;tick<5;++tick){
+            away();
+            CHECK(bug.glow==Glow::Flash);
+        }
+        away();
+        CHECK(bug.glow==Glow::Fade);
+        for(int tick=0;tick<6;++tick){
+            away();
+            CHECK(bug.glow==Glow::Hidden);
+        }
+    }
+    for(auto& bug:insects){bug.glow=Glow::Flash;bug.ticks=1;}
+    swarm.enter(201);
+    for(int i=0;i<2;++i){
+        CHECK(insects[i].glow==initial[i].glow&&insects[i].ticks==initial[i].ticks);
+        CHECK(insects[i].pos==initial[i].pos&&insects[i].goal==initial[i].goal);
+        CHECK(insects[i].speed==initial[i].speed);
+    }
+}
 static void checkSkyShow(){
     using F=departure::Finale;
     using Sky=departure::SkyShow;
@@ -449,6 +501,7 @@ int main(){
     checkChurchExit();
     using enum Location;
     Coast game;
+    checkFireflies(game.screen);
     checkEndingMusic(game);
     checkBeachVisit();
     checkPlazaVisit();

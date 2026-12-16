@@ -120,6 +120,7 @@ def music(key,name):
 def forest():
     emit('namespace woods {')
     room('0058')
+    costume('firefly','0114')
     bitmap('turningSign','objects/0058-0661.png')
     lines=read('game/dialogues/bosque.json')
     emit('enum class Line '+seq(lines)+';')
