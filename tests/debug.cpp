@@ -925,6 +925,19 @@ int main(){
     };
     if(!mazeClick(island->landing.atlas.caves.entry,65))return 185;
     island=create(destinations[CrossingStart]);
+    {
+        auto& m=island->landing.atlas.caves;
+        auto initial=island->hero.pos;
+        island->key('l');island->click({316,53});run(80);
+        if(m.side||m.pan||island->landing.pending||island->hero.pos!=initial)return 191;
+        island->click({316,53});
+        for(int i=0;i<100&&!m.pan;++i)island->step();
+        if(!m.pan||island->hero.pos.x<=304||island->hero.pos.x>=336||
+           island->hero.path.empty()||!saveGame(*island).empty())return 191;
+        run(80);
+        if(m.pan||!m.side||!island->hero.path.empty()||island->hero.pos.x<336)return 191;
+    }
+    island=create(destinations[CrossingStart]);
     if(island->landing.atlas.caves.target!=905||!mazeClick(905,39)||island->landing.atlas.caves.side!=1)return 191;
     {
         using Caves=lookout::departure::Catacombs;
@@ -1011,7 +1024,14 @@ int main(){
                 std::printf("lost %d,%d at %d,%d entry %d target %d\n",m.left,m.right,island->hero.pos.x,island->hero.pos.y,m.entry,id);return 187;
             }
             int next=m.progress+int(!m.crossing(id));
+            int side=m.side;
             if(!mazeClick(id,next==6?70:39)||island->landing.atlas.caves.progress!=next)return 188;
+            auto& after=island->landing.atlas.caves;
+            if(after.crossing(id)&&after.side==side){
+                std::printf("Blocked crossing %d seed %d pair %d,%d side %d at %d,%d\n",
+                            id,n,after.left,after.right,side,island->hero.pos.x,island->hero.pos.y);
+                return 189;
+            }
         }
         if(island->location!=lookout::Location::Cliff||island->landing.atlas.caves.equipped)return 189;
         if(!travel(10,95,65))return 190;

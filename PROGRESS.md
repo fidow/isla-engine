@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.6 · Pasos del laberinto
+
+Ir a sigue el cursor en las dos zonas de paso y Mirar conserva la posición. La cámara acompaña el cruce al superar el umbral. La guía descarta el paso inferior inexistente en la combinación de piezas 9 y 17. [Análisis de los pasos y límites pendientes](research/laberinto.md#pasos-entre-mitades).
+
+Pasaron las 13 pruebas de Windows, incluidos 48 recorridos del laberinto. La prueba táctil de Chromium comprobó Mirar, el cruce, la carga, el collar y la huida. Se generaron los paquetes locales de Windows y web. La correspondencia parcial sigue en 864 de 1649 bloques.
+
 ## 0.61.5 · Cruce de la cortina
 
 Ir a sobre el suelo al pie de la cortina de la taberna permite cruzar en ambas direcciones. El [análisis de distancia](research/distancia.md) identifica los once objetos con clase 8 inicial. El índice registra 864 bloques con correspondencia parcial y 785 pendientes, de los que 288 contienen lógica por revisar.

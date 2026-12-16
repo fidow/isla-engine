@@ -24,9 +24,17 @@ LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla 
 
 La entrega de 860 (folleto II) a los habitantes del poblado activa la parte inicial de SC101 y añade el objeto 311. Esta versión permite dar el folleto tras el intercambio con Herman. Faltan las ramas completas de LS213, los movimientos de LS214 y las conversaciones con el navegante. El traje 92 aplica las poses de SC109. Las indicaciones de OC311 se consultan desde el inventario. La marca adicional de destino pertenece al menú de depuración.
 
-El bloque MAZE guarda la posesión y uso del navegante, semilla, variantes, mitad visible, entrada, objetivo y aciertos. La cámara cambia de mitad al pulsar una zona de paso. Al llegar a la sala 70 se animan los objetos 908 a 919 y OC745 devuelve al pasillo. La visita al barco y la vuelta se describen en los informes posteriores. La lógica principal está en game/puzzles/laberinto.hpp.
+El bloque MAZE guarda la posesión y uso del navegante, semilla, variantes, mitad visible, entrada, objetivo y aciertos. La cámara sigue al personaje cuando rebasa el límite de la zona de paso. Al llegar a la sala 70 se animan los objetos 908 a 919 y OC745 devuelve al pasillo. La visita al barco y la vuelta se describen en los informes posteriores. La lógica principal está en game/puzzles/laberinto.hpp.
 
 El banco de pruebas recorre todas las parejas iniciales, comprueba los 58 puntos de entrada y ejecuta 48 trayectos con seis aciertos y regreso. tests/laberinto.py comprueba el intercambio, la entrada, el cambio de mitad y la carga desde el navegador.
+
+## Pasos entre mitades
+
+OC 905 y OC 906 cubren respectivamente las franjas superior e inferior del centro. Ir a usa las coordenadas del cursor en el mundo y los otros verbos terminan en 0023. No hay un acercamiento previo al centro del objeto. La referencia de cada zona se conserva para orientar al navegante.
+
+En LS 202, desde la izquierda el personaje debe superar X 304. Desde la derecha tiene que bajar de X 336. Cuando se cumple la condición, la cámara se desplaza y el personaje camina hasta X 336 o X 304 conservando su altura en la medida en que lo permite el suelo. LS 203 espera al final de ambos movimientos antes de cambiar la pieza que queda fuera de pantalla. El motor calcula el cruce al caminar sobre los objetos 905 y 906.
+
+La combinación de las piezas 9 y 17 muestra por qué la guía debe comprobar la altura de la unión. A Y 117, la zona 30 termina en X 262 y la zona 39 comienza en X 378. El borde central solo es transitable a Y 53 por las zonas 28 y 40. Proyectar el destino X 304 sobre X 262 permitía encontrar una ruta larga por la planta superior, aunque el clic en X 323 llevaba a X 378 sin cruzar. La guía comprueba ahora que la proyección en X 320 siga en X 320 y esté a un máximo de 14 píxeles de la altura indicada. Queda comparar la duración del desplazamiento de 20 pasos, los umbrales tras reajustar la posición y las rutas iniciadas fuera de ambas zonas.
 
 ## Colores y regreso
 

@@ -1,4 +1,4 @@
-"""Interacciones a distancia en el río, el camarote y la taberna, solo para investigación."""
+"""Interacciones a distancia en el río, el camarote, la taberna y las cuevas, solo para investigación."""
 from pathlib import Path
 import csv,json,struct
 root=Path(__file__).resolve().parents[1]
@@ -44,3 +44,10 @@ script(28,'OC_0328','001B: startObject(334,10,[]);','0021: halt();')
 script(28,'OC_0334','unless (VAR_RESULT < 320)','walkActorTo(VAR_EGO,330,137);','walkActorTo(VAR_EGO,310,137);')
 script(48,'LS_0204','setClass(Local[0],[136]);')
 script(48,'LS_0205','setClass(Local[0],[8]);')
+
+for number in (905,906):
+    script(39,f'OC_{number:04}','001B: walkActorTo(VAR_EGO,VAR_VIRT_MOUSE_X,VAR_VIRT_MOUSE_Y);','0023: halt();')
+script(39,'LS_0202','0037: unless (VAR_RESULT < Local[0])','0045: panCameraTo(160);',
+       '004D: walkActorTo(VAR_EGO,304,Local[1]);','006A: unless (VAR_RESULT > Local[0])',
+       '0078: panCameraTo(480);','0080: walkActorTo(VAR_EGO,336,Local[1]);')
+script(39,'LS_0203','0000: WaitForCamera();','0009: WaitForActor(VAR_EGO);','0017: WaitForActor(VAR_EGO);')

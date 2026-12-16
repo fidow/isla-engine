@@ -182,7 +182,13 @@ struct Catacombs {
     bool reachable(Point from,const Hotspot& o)const{
         if(!visible(o))return false;
         Point p=destination(o);
-        if(crossing(o.id)&&(int(p.x>320)==side||p.x==320||std::abs(p.y-o.approach.y)>14))return false;
+        if(crossing(o.id)){
+            // Una proyección lejana puede alcanzar el otro lado por otra planta.
+            // La guía solo debe señalar un paso que tenga suelo en la unión.
+            auto seam=nearest(map,o.approach);
+            if(seam.point.x!=320||std::abs(seam.point.y-o.approach.y)>14)return false;
+            if(int(p.x>320)==side||p.x==320||std::abs(p.y-o.approach.y)>14)return false;
+        }
         if(!crossing(o.id)&&distance2(p,o.approach)>64)return false;
         if(from==p)return true;
         auto path=route(map,from,p);
@@ -218,15 +224,32 @@ struct Catacombs {
         hero.pos=nearest(hall::scene.map,{940,101}).point;
         progress=target=entry=side=pan=0;
     }
+    // LS 202 inicia el desplazamiento al rebasar el borde de la mitad visible.
+    void checkEdge(Actor& hero,int& pending){
+        if(!crossing(pending))return;
+        if(side?hero.pos.x>=336:hero.pos.x<=304){
+            if(hero.path.empty())pending=0;
+            return;
+        }
+        pending=0;
+        side=1-side;
+        pan=20;
+        hero.walk(map,{side?336:304,hero.pos.y});
+    }
+    void advanceCamera(Actor& hero){
+        hero.step(8,2);
+        if(pan>1){--pan;return;}
+        if(!hero.path.empty())return;
+        // LS 203 espera tanto a la cámara como al actor antes de cambiar la pieza.
+        pan=0;
+        int group=piece(left).group;
+        if(side)left=roll(group,false,left);else right=roll(group,true,right);
+        rebuild();hero.pos=nearest(map,hero.pos).point;guide(hero.pos);
+    }
     void finish(Actor& hero,L& room,int id,Verb order,Dialogue& text){
         if(room==L::Cliff){if(id==745)back(hero,room);return;}
         if(auto d=detail(id)){inspect(*d,order,hero.pos,text);return;}
-        if(crossing(id)){
-            side=1-side;pan=20;
-            int group=piece(left).group;
-            if(side)left=roll(group,false,left);else right=roll(group,true,right);
-            rebuild();hero.pos=nearest(map,hero.pos).point;guide(hero.pos);
-        }else if(order==Verb::Look)VillageVisit::say(text,"mazeCave");
+        if(order==Verb::Look)VillageVisit::say(text,"mazeCave");
         else if(equipped&&target==id){
             if(++progress==6){
                 room=L::Cliff;hintDelay=0;stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
@@ -253,6 +276,13 @@ struct Catacombs {
             if(!o||o->id==745||order!=Verb::Look)hero.walk(cliff::scene.map,o?o->approach:p);
             else hero.path.clear();
             if(o)pending=o->id;
+            return;
+        }
+        if(o&&crossing(o->id)){
+            if(order!=Verb::Walk&&!secondary){hero.path.clear();return;}
+            order=Verb::Walk;
+            pending=o->id;
+            hero.walk(map,p);
             return;
         }
         if(o)if(auto d=detail(o->id)){

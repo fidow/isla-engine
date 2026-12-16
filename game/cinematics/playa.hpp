@@ -348,7 +348,7 @@ struct Landing {
                     break;
                 }
                 if(atlas.caves.guideStep(where,hero,text))break;
-                if(atlas.caves.pan){--atlas.caves.pan;break;}
+                if(atlas.caves.pan){atlas.caves.advanceCamera(hero);break;}
                 if(atlas.tribe.step(hero,where,text,pending))break;
                 if(atlas.gate.passage(where,hero,pending,text))break;
                 if(where==Location::Plaza&&atlas.gate.step(hero,pending,visit.fed==5,atlas.terrain(where)))break;
@@ -370,6 +370,7 @@ struct Landing {
                     }
                 }
                 else hero.step(8,2);
+                if(where==Location::Maze)atlas.caves.checkEdge(hero,pending);
                 if(atlas.magnet.interrupt(hero,where,text)){pending=selectedItem=0;break;}
                 if(pending&&hero.path.empty()){
                     if(Atlas::staircase(pending))atlas.peak.stairTicks=3;
