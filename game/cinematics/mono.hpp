@@ -29,6 +29,9 @@ struct GroveVisit {
     }
     enum Offer { None, Fruit, Other };
     Offer offer=None;
+    // LF 21 LS 202 y 203. El objeto elegido sale del inventario al llegar al mono.
+    static constexpr int bananas[]={273,274,275,298,299};
+    unsigned delivered=0,offeredFruit=0;
     unsigned seed=907;
     int random(int n){
         seed=1664525u*seed+1013904223u;
@@ -147,7 +150,10 @@ struct GroveVisit {
                     hero.facing=hero.pos.x<ape.pos.x?Right:Left;
                     ape.facing=hero.facing==Left?Right:Left;
                     frame=ape.tick=0;
-                    if(offer==Fruit&&fed<5){++fed;motion=Eat;ape.pose=9;}
+                    if(offer==Fruit&&fed<5&&offeredFruit&&!(delivered&offeredFruit)){
+                        delivered|=offeredFruit;
+                        ++fed;motion=Eat;ape.pose=9;
+                    }
                     else{motion=Refuse;hero.pose=10;}
                     offer=None;
                 }

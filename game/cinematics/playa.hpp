@@ -20,6 +20,25 @@ struct Landing {
     Atlas atlas;
     bool gear()const{return gap.gear()||atlas.notes||atlas.tribe.items();}
     int fruit()const{return int(banana)+visit.extra-visit.fed;}
+    unsigned collectedFruit()const{
+        unsigned mask=banana?1u:0u;
+        if(visit.extra==4)return mask|30u;
+        if(visit.extra==2)return mask|(atlas.tribe.picked?24u:6u);
+        return mask;
+    }
+    unsigned heldFruit()const{return collectedFruit()&~visit.delivered;}
+    bool restoreFruit(){
+        auto all=collectedFruit();
+        if(int(std::bitset<5>(all).count())!=int(banana)+visit.extra)return false;
+        // Las partidas anteriores solo indicaban cuántos se habían entregado.
+        if(!visit.delivered&&visit.fed){
+            for(int i=0;i<visit.fed;++i){
+                unsigned held=heldFruit();
+                visit.delivered|=held&-held;
+            }
+        }
+        return !(visit.delivered&~all)&&int(std::bitset<5>(visit.delivered).count())==visit.fed;
+    }
     std::u32string fruitName()const{
         if(!fruit())return {};
         if(fruit()==1)return U"plátano";

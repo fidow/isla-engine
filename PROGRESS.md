@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.65 · Los cinco plátanos
+
+El inventario permite desplegar el grupo para examinar o entregar cada unidad por separado. El mono recibe el plátano seleccionado cuando Guybrush termina de acercarse. El guardado recuerda qué unidades se entregaron y conserva la cantidad de las partidas antiguas. La agrupación y las etiquetas de procedencia son ayudas de la interfaz propia.
+
+El índice registra 973 de 1.152 bloques con lógica parcialmente implementados (84,5 %). Quedan 179 por revisar.
+
 ## 0.61.64 · Herman en el fuerte
 
 La visita distingue el catalejo de la lente y las dos posiciones de llegada. Al volver al fuerte cambian el saludo y las respuestas. F8 permite simular la condición previa del encuentro. Queda integrar el suceso que la activa en una partida normal y contrastar gestos y tiempos.

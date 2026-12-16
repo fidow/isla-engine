@@ -91,6 +91,7 @@ inline std::string saveGame(const Coast& game){
         out<<' '<<game.landing.banana<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
            <<' '<<m.variant<<' '<<m.ape.pos.x<<' '<<m.ape.pos.y<<' '<<m.tiny.pos.x<<' '<<m.tiny.pos.y;
         auto& gap=game.landing.gap;
+        if(m.delivered)out<<" GIVEN "<<m.delivered;
         if(m.following&&m.fed<5)out<<" FOLLOW 1";
         if(game.location==Location::Plaza&&m.fed==5&&!game.landing.atlas.gate.latched){
             const auto& gate=game.landing.atlas.gate;
@@ -475,6 +476,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(!valid(departure::jungle::scene,m.entrance)
            ||!valid(departure::grove::scene,m.ape.pos))return {};
         in>>std::ws;
+        if(!in.eof()&&data.compare(size_t(in.tellg()),6,"GIVEN ")==0){
+            if(!(in>>tag>>m.delivered)||!m.delivered||m.delivered>31)return {};
+            in>>std::ws;
+        }
         m.following=m.fed==5;
         if(!in.eof()&&in.peek()=='F'){
             if(!(in>>tag>>m.following)||tag!="FOLLOW"||!m.following||m.fed<1||m.fed>=5)return {};
@@ -786,6 +791,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if((gap.level>=1&&!gap.first)||(gap.level==2&&!gap.second))return {};
     }
     game->exploreLookout();
+    if(!game->landing.restoreFruit())return {};
     game->talk.restoreRandom(seed);
     if((room==39||room==70||aboardGhost(Location(room)))&&game->landing.atlas.tribe.guide)game->cabin.page=3;
     if(room==80&&game->landing.atlas.hasOptic())game->cabin.page=6;

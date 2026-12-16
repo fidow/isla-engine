@@ -1310,8 +1310,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 20,OC_0271,parcial,game/cinematics/playa.hpp,"Playa, plátano, barca sin remos y aviso",src/salas/DISK_0007/LE/LF_0020/RO/OC_0271.sc,d22bd5fb1ee754ea6d2fa03a05a32dc462fc3eb8bafc79ef71dea7c5edec10a1
 20,OC_0272,parcial,game/cinematics/playa.hpp,"Playa, plátano, barca sin remos y aviso",src/salas/DISK_0007/LE/LF_0020/RO/OC_0272.sc,0bd6ff44ff43301d5f9cde23280d84bbe0805cb12ccbd81a568cfdacda0657b7
 20,OC_0273,parcial,game/cinematics/playa.hpp,"Playa, plátano, barca sin remos y aviso",src/salas/DISK_0007/LE/LF_0020/RO/OC_0273.sc,472848b4a78512ccb9e5b4e153fd120c9a84bcafe615a5fff6fcab3e30dea8aa
-20,OC_0274,sin revisar,,,src/salas/DISK_0007/LE/LF_0020/RO/OC_0274.sc,787e191c1f7d3d94088bc734633eba6fec374982bfdbc529158b8a5777316236
-20,OC_0275,sin revisar,,,src/salas/DISK_0007/LE/LF_0020/RO/OC_0275.sc,78c2b62c5ae011617c6819a229ab51e2593dca178ff03f28d45271fbceac204e
+20,OC_0274,parcial,game/rooms/costa.hpp,"Plátanos de la playa seleccionables por separado, descripción y entrega al mono",src/salas/DISK_0007/LE/LF_0020/RO/OC_0274.sc,787e191c1f7d3d94088bc734633eba6fec374982bfdbc529158b8a5777316236
+20,OC_0275,parcial,game/rooms/costa.hpp,"Plátanos de la playa seleccionables por separado, descripción y entrega al mono",src/salas/DISK_0007/LE/LF_0020/RO/OC_0275.sc,78c2b62c5ae011617c6819a229ab51e2593dca178ff03f28d45271fbceac204e
 20,OC_0276,parcial,game/cinematics/playa.hpp,"Playa, plátano, barca sin remos y aviso",src/salas/DISK_0007/LE/LF_0020/RO/OC_0276.sc,c6c822030f450026842b1b7f63ddb16a3392273f58397c96625f889e74b2a73b
 20,OC_0277,parcial,game/cinematics/aldea.hpp,"Conversación, intercambio del recogeplátanos, salida y examen de la llave",src/salas/DISK_0007/LE/LF_0020/RO/OC_0277.sc,6588cbe63bfe04faae03c65686143fd6a53f66ab3c807cb807ba8ff8009c66a7
 20,OC_0278,parcial,game/cinematics/playa.hpp,"Playa, plátano, barca sin remos y aviso",src/salas/DISK_0007/LE/LF_0020/RO/OC_0278.sc,50ba15965cd504a8fe8b2bd632d98f7eef0ccacedc590685e69f5927b4f0f258
@@ -1547,8 +1547,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 25,LS_0217,parcial,game/cinematics/aldea.hpp,"Poses de espera, segunda conversación y examen del grupo",src/salas/DISK_0008/LE/LF_0025/RO/LS_0217.sc,cac0b64464aabb265bafe03fe9f90af4034e4e871ee1e57e86a910bde14a0d5f
 25,LS_0218,parcial,game/cinematics/aldea.hpp,Herman en el poblado cuando se sale con el recogeplátanos,src/salas/DISK_0008/LE/LF_0025/RO/LS_0218.sc,f27e907fc70953aeddc509997d876f6697516e743d99a6104a815ef75bdf2ce8
 25,OC_0164,parcial,game/cinematics/aldea.hpp,"Chozas vacías, visitas repetidas, puerta reforzada y observación de Herman",src/salas/DISK_0008/LE/LF_0025/RO/OC_0164.sc,f46ac5e0ae3b19f132992ce0ab0065bbc0064e7f574e3a2aefbfc99d2cd30c4c
-25,OC_0298,sin revisar,,,src/salas/DISK_0008/LE/LF_0025/RO/OC_0298.sc,d0881e2c92897a78b8fee0ca1181f27080e12224ed0ad05850c04614982c106d
-25,OC_0299,sin revisar,,,src/salas/DISK_0008/LE/LF_0025/RO/OC_0299.sc,24ed83e0338333d4a21ba701eb33e0b886b565b5f248e35e6661c4c1f1f47e51
+25,OC_0298,parcial,game/rooms/costa.hpp,"Plátanos del poblado seleccionables por separado, descripción y entrega al mono",src/salas/DISK_0008/LE/LF_0025/RO/OC_0298.sc,d0881e2c92897a78b8fee0ca1181f27080e12224ed0ad05850c04614982c106d
+25,OC_0299,parcial,game/rooms/costa.hpp,"Plátanos del poblado seleccionables por separado, descripción y entrega al mono",src/salas/DISK_0008/LE/LF_0025/RO/OC_0299.sc,24ed83e0338333d4a21ba701eb33e0b886b565b5f248e35e6661c4c1f1f47e51
 25,OC_0300,parcial,game/cinematics/aldea.hpp,"Fruta, encuentro, espera y traslado a la choza",src/salas/DISK_0008/LE/LF_0025/RO/OC_0300.sc,2d19c74161bd855b0f815879ccaed1e3ac9dcf0711f040518567cb04a9fab8cc
 25,OC_0303,parcial,game/cinematics/aldea.hpp,"Fruta, encuentro, espera y traslado a la choza",src/salas/DISK_0008/LE/LF_0025/RO/OC_0303.sc,4daf8a1e8fc3fcd9643b6dacdb7a211a242aa00bd4385b46d5c99dc0cfe85a64
 25,OC_0304,sin revisar,,,src/salas/DISK_0008/LE/LF_0025/RO/OC_0304.sc,15584e3e29e71e0f9de484de3ce1d5fa59481c09fc74b8696ba49ef8f7444dc2

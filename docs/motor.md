@@ -294,7 +294,11 @@ En la versión 0.53.0 puedes probar el seguimiento con **F8 → Isla → 5**. Da
 
 La prueba nativa de este recorrido prepara el evento de caída de fruta en la playa. La recogida, el viaje al poblado, la fuga, la vuelta en barca, las cinco entregas y la llegada a la explanada pasan por los controles del juego. En Chromium se puede repetir la prueba de seguimiento breve con `python tests/seguimiento.py`.
 
-En el poblado hay dos plátanos además del de la playa. Para probar el encuentro completo, los cuatro adicionales se pueden añadir para pruebas con **I → 3 → F8** después de saltar. Solo se pueden añadir una vez por sesión de prueba en ese destino. El mono cambia de respuesta después del segundo y el quinto plátano. Tras comer cinco, sigue al personaje en el mapa sur.
+Si llevas varios plátanos, pulsa el grupo con **Ir a** para ver cada uno y su procedencia. Hay tres posiciones de la playa y dos de la aldea. Las posiciones vacías corresponden a fruta que aún no has recogido o que ya entregaste. Pulsa con el botón derecho para examinar una unidad. En el claro, elige **Dar**, una fila y el mono. También puedes usar **Dar** sobre el grupo para entregar la primera unidad disponible. **Volver** cierra el detalle.
+
+El campo opcional `GIVEN` conserva las unidades entregadas según el orden 273, 274, 275, 298 y 299. Si solo existe el contador antiguo, se asignan las entregas a los primeros plátanos recogidos en ese orden. El formato anterior no permite saber qué unidad se eligió.
+
+En el poblado hay dos plátanos además de los tres de la playa. Para probar el encuentro completo, los cuatro adicionales se pueden añadir para pruebas con **I → 3 → F8** después de saltar. Solo se pueden añadir una vez por sesión de prueba en ese destino. El mono cambia de respuesta después del segundo y el quinto plátano. Tras comer cinco, sigue al personaje en el mapa sur.
 
 El guardado ISLA 23 en las salas 20, 2 y 21 incluye el plátano recogido y un bloque MONO con las entregas, la fruta adicional, el punto de regreso, el aspecto del claro y las posiciones del mono. Los guardados anteriores de playa y mapa se aceptan sin este bloque. Se reinicia el ciclo de animación al cargar. No se puede guardar durante la visita, un diálogo o una acción pendiente. Los demás registros conservan el formato previo. La transición normal desde el barco, los demás usos de los objetos de la isla, la obtención normal de los demás plátanos, los otros destinos y el seguimiento entre mapas siguen pendientes.
 

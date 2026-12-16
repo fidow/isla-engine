@@ -29,6 +29,8 @@ kitchen='game/rooms/cocina.hpp'
 island='game/rooms/isla.hpp'
 landing='game/cinematics/playa.hpp'
 partial(20,'EN LS201 LS202',landing,'Llegada, mono, visita de Herman y despertar')
+partial(20,'OC274 OC275','game/rooms/costa.hpp','Plátanos de la playa seleccionables por separado, descripción y entrega al mono')
+partial(25,'OC298 OC299','game/rooms/costa.hpp','Plátanos del poblado seleccionables por separado, descripción y entrega al mono')
 partial(20,'OC269 OC270 OC271 OC272 OC273 OC276 OC278 OC290 LS200 LS203',landing,'Playa, plátano, barca sin remos y aviso')
 grove='game/cinematics/mono.hpp'
 atlas='game/rooms/archipielago.hpp'

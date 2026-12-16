@@ -276,6 +276,7 @@ inline std::unique_ptr<Coast> create(const Destination& d){
     if(d.stop>=EastStart){
         auto& state=g.landing;
         state.banana=true;state.bunch=departure::Landing::Bunch::Taken;state.visit.extra=4;state.visit.fed=d.stop==AloneStart?0:5;
+        state.visit.delivered=state.visit.fed?31u:0u;
         auto& atlas=state.atlas;
         atlas.tribe.picked=true;atlas.tribe.encounters=1;atlas.tribe.replies=4;
         atlas.tribe.skull=atlas.tribe.hole=atlas.tribe.escaped=true;

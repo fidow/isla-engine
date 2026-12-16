@@ -1,11 +1,11 @@
 {
   "resumen": {
-    "pendientes": 680,
+    "pendientes": 676,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 183,
+    "con_logica_por_revisar": 179,
     "formas_repetidas": 9,
-    "bloques_agrupados": 29,
+    "bloques_agrupados": 25,
     "forma_unica": 154,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
@@ -302,23 +302,6 @@
   "familias": [
     {
       "forma": [
-        "Var[?] = ?;",
-        "halt();",
-        "printEgo([Text(?)]);",
-        "halt();"
-      ],
-      "bloques": [
-        "83/OC_0859",
-        "83/OC_0860",
-        "83/OC_0861",
-        "20/OC_0274",
-        "20/OC_0275",
-        "25/OC_0298",
-        "25/OC_0299"
-      ]
-    },
-    {
-      "forma": [
         "startScript(?,[]);",
         "halt();"
       ],
@@ -341,6 +324,19 @@
         "50/EX",
         "98/EX",
         "95/EX"
+      ]
+    },
+    {
+      "forma": [
+        "Var[?] = ?;",
+        "halt();",
+        "printEgo([Text(?)]);",
+        "halt();"
+      ],
+      "bloques": [
+        "83/OC_0859",
+        "83/OC_0860",
+        "83/OC_0861"
       ]
     },
     {

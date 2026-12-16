@@ -474,8 +474,31 @@ int main(){
     for(int t=0;t<10&&island->location==lookout::Location::Jungle;++t)run(1);
     if(island->location!=lookout::Location::Grove)return 90;
     grant(*island,2);
+    island->click({166,156});
+    if(island->cabin.page!=7||island->landing.heldFruit()!=30)return 383;
     for(int i=2;i<=5;++i){
-        offer(0);
+        // Elegir primero la última fruta de la aldea. La primera ya se entregó.
+        int row=i==5?0:6-i;
+        island->click({166,156+row*9},true);
+        if(island->landing.text.empty()||island->landing.text.current().text!=lookout::departure::lines.at("beach273").front())return 384;
+        island->skip();
+        offer(row);
+        if(i==2){
+            auto record=saveGame(*island);
+            auto at=record.find(" GIVEN 17 ");
+            if(at==record.npos)return 385;
+            auto copy=lookout::loadGame(record);
+            if(!copy||copy->landing.heldFruit()!=14)return 386;
+            auto old=record;
+            old.erase(at,9);
+            auto legacy=lookout::loadGame(old);
+            if(!legacy||legacy->landing.heldFruit()!=28)return 387;
+            for(auto invalid:{" GIVEN 0 "," GIVEN 1 "," GIVEN 32 "}){
+                auto bad=record;
+                bad.replace(at,10,invalid);
+                if(lookout::loadGame(bad))return 388;
+            }
+        }
         if(island->landing.visit.fed!=i||island->landing.fruit()!=5-i)return 91;
         if(!look(i<5?"monkeyMore":"monkeyHappy"))return 92;
     }
@@ -567,7 +590,7 @@ int main(){
         island->draw();if(!travel(8,137,25))return 252;
     }
     island->draw();
-    if(!travel(100,132,25,true)||island->landing.fruit()!=5)return 253;
+    if(!travel(100,132,25,true)||island->landing.fruit()!=5||island->landing.heldFruit()!=31)return 253;
     island->draw();island->click({300,139});run(1300);
     island->key('3');run(900);
     if(!travel(95,128,27,true)||!travel(115,130,27,true)||!travel(115,130,6,true)
