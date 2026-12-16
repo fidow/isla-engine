@@ -291,11 +291,15 @@ partial(83,'LS203',pier,'Encuentro con el vigía, entrega de la carta y música 
 partial(83,'OC940',pier,'Lectura de la carta en costa.hpp')
 partial(83,'EN SC62 OC862 OC863',pier,'Caída, regreso, conversación según pruebas y salidas')
 partial(83,'LS201',pier,'Reencuentro tras salir del agua y entrada musical durante el diálogo con la gobernadora')
-partial(42,'EN',pier,'Entrada bajo el agua, cuerda, fauna del modo rápido y temporizador de aire')
+partial(42,'EN',pier,'Entrada bajo el agua, cuerda, fauna, temporizador de aire y espera de los paseantes')
 fauna='game/cinematics/fauna.hpp'
 partial(42,'LS202',fauna,'Ciclo de cinco imágenes de la superficie del agua')
 partial(42,'LS206',fauna,'Dos peces de movimiento independiente, giros y límites de profundidad')
 partial(42,'LS207',fauna,'Banco de peces con capas opcionales, cruces horizontales y espera entre pasadas')
+walkers='game/cinematics/paseantes.hpp'
+partial(42,'LS208',walkers,'Llegada de dos paseantes al muelle y conversación sobre el agua')
+partial(42,'LS209',walkers,'Espera de 90 segundos antes de la llegada de los paseantes')
+partial(42,'LS210',walkers,'Despedida y salida de los paseantes según el movimiento y la posición del actor 6')
 partial(42,'LS200 LS201 LS203 LS205 LS211 OC585 OC586 OC944 OC945 OC946 OC947 OC948 OC949 OC950',pier,'Cuerda, inspección, límite de aire, recogida del ídolo y ascenso')
 grog='game/puzzles/grog.hpp'
 partial(28,'OC373 OC374 OC375 OC376 OC377',coast,'Recogida e interacción con jarras tras completar las tres pruebas')

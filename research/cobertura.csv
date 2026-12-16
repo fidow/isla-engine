@@ -317,7 +317,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 41,OC_0903,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0903.sc,a68ea385881498d781aad40ff9f446be8974ee8b5bd92eb35d89b142c2c72452
 41,SC_0065,parcial,game/puzzles/grog.hpp,"Desgaste por sala, trasvase y consumo en la aventura",src/salas/DISK_0002/LE/LF_0041/SC_0065.sc,8ee39959d403be14b62ab0846af6028818f649bfa47401b7e50e43192aa44704
 41,SC_0066,parcial,game/puzzles/grog.hpp,"Desgaste por sala, trasvase y consumo en la aventura",src/salas/DISK_0002/LE/LF_0041/SC_0066.sc,e61cd7977e0e0901199d59d3d8742f4a18e3b5a81c86d6d1419e9b2edd3b6c6e
-42,EN,parcial,game/cinematics/muelle.hpp,"Entrada bajo el agua, cuerda, fauna del modo rápido y temporizador de aire",src/salas/DISK_0002/LE/LF_0042/RO/EN.sc,4bb9afaec4b26b92efd1bd589e0d295aa5124ac4a05d587181b2ed0b428d1c48
+42,EN,parcial,game/cinematics/muelle.hpp,"Entrada bajo el agua, cuerda, fauna, temporizador de aire y espera de los paseantes",src/salas/DISK_0002/LE/LF_0042/RO/EN.sc,4bb9afaec4b26b92efd1bd589e0d295aa5124ac4a05d587181b2ed0b428d1c48
 42,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0042/RO/EX.sc,a466ee66a422ccaab1dcd103d7b384eb469d9a605f7a5967873690ccaafc997d
 42,LS_0200,parcial,game/cinematics/muelle.hpp,"Cuerda, inspección, límite de aire, recogida del ídolo y ascenso",src/salas/DISK_0002/LE/LF_0042/RO/LS_0200.sc,d2cd354dc6b2fa5ddf34df1c87830393cbabad9a6636c35c2497b4b26c9f5875
 42,LS_0201,parcial,game/cinematics/muelle.hpp,"Cuerda, inspección, límite de aire, recogida del ídolo y ascenso",src/salas/DISK_0002/LE/LF_0042/RO/LS_0201.sc,e8c1a23d37c493c0b2619404b4cf3965eacaca58bdf894a2a82116c91919dd70
@@ -327,9 +327,9 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 42,LS_0205,parcial,game/cinematics/muelle.hpp,"Cuerda, inspección, límite de aire, recogida del ídolo y ascenso",src/salas/DISK_0002/LE/LF_0042/RO/LS_0205.sc,356ef5c9109ecb75f24f5af1987d46cec82c7c869a7e1723fa2dddc5a5b5a375
 42,LS_0206,parcial,game/cinematics/fauna.hpp,"Dos peces de movimiento independiente, giros y límites de profundidad",src/salas/DISK_0002/LE/LF_0042/RO/LS_0206.sc,70ed8392b03edbb3c789670c21a374d11f23aca2147c3caf287d7a20b53984cc
 42,LS_0207,parcial,game/cinematics/fauna.hpp,"Banco de peces con capas opcionales, cruces horizontales y espera entre pasadas",src/salas/DISK_0002/LE/LF_0042/RO/LS_0207.sc,6562d0969f18b76e4b1d5bb7eac76efbe24d4397e25c696dd74fe321d9b756b1
-42,LS_0208,sin revisar,,,src/salas/DISK_0002/LE/LF_0042/RO/LS_0208.sc,950c57bd2dbcd9a0dd65c9ff3d31c1c19564c611f0920909e05ff1d9cf96d04d
-42,LS_0209,sin revisar,,,src/salas/DISK_0002/LE/LF_0042/RO/LS_0209.sc,91fe3bd798d669af58d1c95a99c5e9d36005b832fcf3e2c2728ff42a3ec7952c
-42,LS_0210,sin revisar,,,src/salas/DISK_0002/LE/LF_0042/RO/LS_0210.sc,a480c45cac0d72951741b49d8b38c53c7751c5c723b65e307dc23239f375a0be
+42,LS_0208,parcial,game/cinematics/paseantes.hpp,Llegada de dos paseantes al muelle y conversación sobre el agua,src/salas/DISK_0002/LE/LF_0042/RO/LS_0208.sc,950c57bd2dbcd9a0dd65c9ff3d31c1c19564c611f0920909e05ff1d9cf96d04d
+42,LS_0209,parcial,game/cinematics/paseantes.hpp,Espera de 90 segundos antes de la llegada de los paseantes,src/salas/DISK_0002/LE/LF_0042/RO/LS_0209.sc,91fe3bd798d669af58d1c95a99c5e9d36005b832fcf3e2c2728ff42a3ec7952c
+42,LS_0210,parcial,game/cinematics/paseantes.hpp,Despedida y salida de los paseantes según el movimiento y la posición del actor 6,src/salas/DISK_0002/LE/LF_0042/RO/LS_0210.sc,a480c45cac0d72951741b49d8b38c53c7751c5c723b65e307dc23239f375a0be
 42,LS_0211,parcial,game/cinematics/muelle.hpp,"Cuerda, inspección, límite de aire, recogida del ídolo y ascenso",src/salas/DISK_0002/LE/LF_0042/RO/LS_0211.sc,110bff2813bf637eb51289e67ec13463a0d65509aaa141603beb303f0d05f96d
 42,OC_0585,parcial,game/cinematics/muelle.hpp,"Cuerda, inspección, límite de aire, recogida del ídolo y ascenso",src/salas/DISK_0002/LE/LF_0042/RO/OC_0585.sc,14380523c1ea11145abd71cf9e8c7850e298bb986e00c8ef1d55ed66a0312c98
 42,OC_0586,parcial,game/cinematics/muelle.hpp,"Cuerda, inspección, límite de aire, recogida del ídolo y ascenso",src/salas/DISK_0002/LE/LF_0042/RO/OC_0586.sc,bc1e24ae0d6fdd04ec29e3a2ae81ebe895f2949988034988975795e529a88a35

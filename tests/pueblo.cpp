@@ -1587,6 +1587,42 @@ int main(){
     auto migrated=loadGame(oldIdol);
     CHECK(migrated&&migrated->meeting.active());
     using Fall=pier::Fall;
+    {
+        using Pair=pier::Passers;
+        Pair pair;
+        for(int i=1;i<2700;++i)pair.step();
+        CHECK(pair.phase==Pair::Waiting);
+        pair.step();
+        CHECK(pair.phase==Pair::Enter&&pair.a.actor.pos.x==-25&&pair.b.actor.pos.x==355);
+        for(int at:{13,14}){
+            auto interrupted=pair;
+            for(int i=0;i<at;++i)interrupted.step();
+            interrupted.interrupt();
+            CHECK(interrupted.phase==Pair::Leave&&interrupted.words.empty());
+            CHECK(interrupted.a.actor.path.front().x==(at==13?-25:355));
+            for(int i=0;i<120;++i)interrupted.step();
+            CHECK(interrupted.phase==Pair::Done);
+        }
+        int pause=0;
+        std::vector<std::u32string> spoken,expected;
+        for(int i=0;i<12;++i){
+            auto key=i<10?"pierTalk"+std::to_string(i):"pierBye"+std::to_string(i-10);
+            for(auto& text:pier::lines.at(key))expected.push_back(text);
+        }
+        int previous=-1;
+        for(int i=0;i<4000&&pair.phase!=Pair::Done;++i){
+            pair.step();
+            if(pair.phase==Pair::Pause){++pause;CHECK(pair.words.empty());}
+            if(pair.words.empty())continue;
+            CHECK(pair.a.actor.pos.x==170&&pair.b.actor.pos.x==190);
+            CHECK(pair.color()==((pair.line%2&&pair.line!=9)?11:13));
+            if(previous!=pair.line||spoken.back()!=pair.words.current().text)
+                spoken.push_back(pair.words.current().text);
+            previous=pair.line;
+        }
+        CHECK(pair.phase==Pair::Done&&pause==90&&spoken.size()==15&&spoken==expected);
+        CHECK(pair.a.actor.pos.x==355&&pair.b.actor.pos.x==-25);
+    }
     for(int answer=0;answer<4;++answer){
         Fall run;
         run.start(game.town,answer%2==0);
@@ -1626,7 +1662,13 @@ int main(){
             CHECK(run.phase==Fall::Drowned);
             continue;
         }
+        if(answer==1){
+            for(int i=0;i<2770;++i)run.step(record);
+            CHECK(run.passers.phase==pier::Passers::Talk&&!run.passers.words.empty());
+            CHECK(run.pages.empty()&&run.air==2770);
+        }
         run.click({127,120},true,game.actions);
+        CHECK(run.passers.phase==(answer==1?pier::Passers::Bye:pier::Passers::Done));
         bool replaced=false;
         for(int i=0;i<480;++i){
             run.step(record);

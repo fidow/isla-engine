@@ -2,6 +2,7 @@
 #include "game/dialogues/taberna.hpp"
 #include "engine/inventory/actions.hpp"
 #include "game/cinematics/fauna.hpp"
+#include "game/cinematics/paseantes.hpp"
 
 namespace lookout::pier {
 // SC 141 changes three parts of the surname independently, then the final letter.
@@ -48,6 +49,7 @@ struct PierMusic {
 struct Fall {
     PierMusic theme;
     Fauna fauna;
+    Passers passers;
     void checkMusic(){
         if(theme.tick<0&&!pages.empty()&&pages.current().cue==140)theme.tick=0;
     }
@@ -77,6 +79,7 @@ struct Fall {
         }
     }
     void start(Town& town,bool sword){
+        passers.seed=town.seed;
         armed=sword;phase=Door;
         auto text=lines.at("where").front();
         if(auto at=text.find(U"{texto_30}");at!=text.npos)text.replace(at,10,nickname(town));
@@ -186,6 +189,7 @@ struct Fall {
         if(obj){
             if(secondary)verb=obj->id==586?Verb::Take:Verb::Look;
             if(obj->id==586&&verb==Verb::Take){
+                passers.interrupt();
                 player.path={{137,128}};phase=Lift;ticks=0;return;
             }
             if(obj->id==585){say("tied",true);return;}
@@ -195,7 +199,7 @@ struct Fall {
         player.path={{std::clamp(p.x,74,184),128}};
     }
     void step(tavern::Memory& memory){
-        if(underwater())fauna.step();
+        if(underwater()){fauna.step();passers.step();}
         ++ticks;player.step(4,2);sheriff.step();lady.step();lookout.step();
         pages.step();
         checkMusic();
@@ -259,6 +263,7 @@ struct Fall {
             if(!ego){pos=sheriff.pos;color=12;}
         }else if(underwater()){
             fauna.draw(screen);
+            passers.draw(screen);
             if(phase>Lift||(phase==Lift&&ticks>=10))screen.tile(sea::cover586,{120,112},0);
             if(!armed||phase>=Climb||(phase==Ladder&&pages.empty()))screen.tile(sea::cover950,{256,96},0);
             if(phase==Tied||phase==Drowned){

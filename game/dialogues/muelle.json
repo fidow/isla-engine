@@ -324,5 +324,44 @@
   "posterElection": [
     "Re-eliga a la Gobernadora Marley.",
     "\"Cuando sólo hay un candidato, sólo hay una elección.\""
+  ],
+  "pierTalk0": [
+    "Anda, ¡Nick acaba de cometer un delito!"
+  ],
+  "pierTalk1": [
+    "¿Tenía algo que ver con ese cuchillo que tienes allí?"
+  ],
+  "pierTalk2": [
+    "¡Sí!",
+    "¿Qué hago con él?"
+  ],
+  "pierTalk3": [
+    "¡Deshazte de él!"
+  ],
+  "pierTalk4": [
+    "¡Lo tiraré al agua!"
+  ],
+  "pierTalk5": [
+    "¡No, no hagas eso!"
+  ],
+  "pierTalk6": [
+    "¿Por qué?  ¡Tengo que tirar la evidencia!"
+  ],
+  "pierTalk7": [
+    "¡La marea podría devolverlo a la playa!"
+  ],
+  "pierTalk8": [
+    "¿Y a mí qué me importa?",
+    "¡MIS huellas no aparecerán!",
+    "¡Al agua va!"
+  ],
+  "pierTalk9": [
+    "^mejor no.  Puede que lo necesite."
+  ],
+  "pierBye0": [
+    "Hasta luego."
+  ],
+  "pierBye1": [
+    "Hasta luego."
   ]
 }

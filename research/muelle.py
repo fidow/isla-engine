@@ -72,8 +72,27 @@ timer=read(42,'LS_0205')
 delays=[int(x) for x in re.findall(r'delay\((\d+)\)',timer)]
 assert delays==[28800,3600,1800,900,900]
 read(42,'OC_0586','getObjectOwner(586)','VAR_RESULT == 15','startScript(203,[])')
-read(42,'LS_0203','stopScript(205)','setBoxFlags(0,0)','stopScript(201)','pickupObject(586)',
+read(42,'LS_0203','stopScript(205)','setBoxFlags(0,0)','stopScript(209)',
+     'isScriptRunning(208)','unless (VAR_RESULT) goto 0016','startScript(210,[])',
+     'stopScript(201)','pickupObject(586)',
      'walkActorToObject(VAR_EGO,585)','startScript(200,[])')
+read(42,'LS_0209','delay(5400)','startScript(208,[])','stopObjectCode()')
+walkers=read(42,'LS_0208','startScript(46,[6])','startScript(46,[7])',
+             'ActorOps(6,[Scale(255)])','ActorOps(7,[Scale(255)])','Local[0] = (0 - 25)',
+             'putActor(6,Local[0],26)','putActor(7,355,26)','walkActorTo(6,170,26)',
+             'walkActorTo(7,190,26)','WaitForActor(6)','WaitForActor(7)',
+             '0191: print(255','WaitForMessage()','delay(180)','01DF: print(255',
+             'WaitForMessage()','startScript(210,[])')
+goodbye=read(42,'LS_0210','stopScript(208)','getActorMoving(6)','unless (!Var[100]) goto 0033',
+             '0033: Exprmode Var[100] = (0 - 25)','getActorX(6)','VAR_RESULT > 30',
+             'walkActorTo(6,355,26)','walkActorTo(7,Var[100],26)',
+             'walkActorTo(7,355,26)','walkActorTo(6,Var[100],26)')
+for code,block,colors,pages in [
+    (walkers,'042:LS#0208',[13,11]*4+[13,13],[1,1,2,1,1,1,1,1,3,1]),
+    (goodbye,'042:LS#0210',[13,11],[1,1])]:
+    assert [int(n) for n in re.findall(r'print\(255,\[Color\((\d+)\)',code)]==colors
+    assert code.count('WaitForMessage()')==len(colors)
+    assert [len(entry) for entry in texts[block]]==pages
 read(42,'LS_0200','isScriptRunning(201)','startScript(68,[2])','Var[195] < 3',
      'Var[276] = 4','Var[276] = 5','putActorInRoom(VAR_EGO,83)','putActor(VAR_EGO,300,121)')
 read(10,'SC_0068','Var[195] += 1','Bit[83 + Local[0]] = 1','Var[197 + Local[0]] = 2')
@@ -108,6 +127,8 @@ if '--comparar' in sys.argv:
     match('042:LS#0203','replace')
     match('042:LS#0200','tied')
     match('042:LS#0205','air float swell rot fish see hint')
+    match('042:LS#0208',' '.join(f'pierTalk{i}' for i in range(10)))
+    match('042:LS#0210','pierBye0 pierBye1')
     match('042:LS#0211','phone')
     match('083:LS#0201','easy pants leaders alive governor speak finish rescue me like odd citizen nobody care cared ohGovernor ohThreepwood ohElaine ohGuybrush sweet sugar lovely handsome kiss no what here ashamed feelings promise lied house ok trials but hurry _')
     match('083:LS#0203','_ noise confused watch kidnapped who ship alone gone _ asleep destination why crew guard difficult hideout luck forgot note take risk love realize vow _')

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.39 · Conversación sobre el muelle
+
+Tras 90 segundos bajo el agua aparecen dos paseantes. Sus doce intervenciones se reparten en quince páginas. El jugador puede seguir usando los verbos durante la conversación. Si recoge el ídolo, se cancela la espera o se interrumpe la charla. La despedida y la dirección de salida dependen de si los personajes habían llegado al centro del muelle y de cuánto habían avanzado.
+
+El índice registra 920 de 1152 bloques con lógica parcialmente implementados. Quedan 232 por revisar. La duración de cada página y la selección del vestuario usan las reglas del motor propio y queda comparar su sincronización con el original.
+
 ## 0.61.38 · Animación bajo el muelle
 
 Se han conectado los cinco fotogramas de la superficie, las algas, dos peces con rutas independientes y un banco que cambia de sentido, altura y composición entre cruces. La escena usa la variante de mayor velocidad de máquina de la sala 42. Las animaciones avanzan durante los diálogos. Las rutas usan un generador propio y la cadencia de giro es aproximada.

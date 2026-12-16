@@ -46,7 +46,28 @@ EX de la sala 83 solo cambia el efecto de transición. Al volver a la sala 33 co
 
 [PierMusic](../game/cinematics/muelle.hpp) usa la señal 140 de la primera página de `ohGovernor` y `risk`. En la segunda escena el motor aproxima la entrada musical al inicio del texto. El guion la inicia durante el desplazamiento. Al saltar `Oath` desde el agua se pasa al bucle. [Coast](../game/rooms/costa.hpp) conserva el tema en la sala 33 y lo descarta al cambiar de destino. La [partida](../game/partida.hpp) guarda `PIER 117` para la introducción o `PIER 118` para el bucle. Al cargar se reinicia la partitura guardada desde su comienzo. No se conserva la posición exacta dentro del tema.
 
+## Paseantes en la sala 42
+
+En la vista submarina, EN inicia LS 209 en 00C3 con independencia de la velocidad de máquina. LS 209 espera 5400 unidades, inicia LS 208 una sola vez y termina. Esta espera de 90 segundos transcurre a la vez que el temporizador de aire de LS 205 y las animaciones de [la superficie y los peces](fauna.md).
+
+LS 208 (0000–0056) llama a SC 46 para preparar a los actores 6 y 7 con el traje 18. Aplica las clases 150 y 149 y fija la escala en 255. La velocidad asignada en SC 46 para la sala 42 es (8,2). El actor 6 parte de (−25,26) hacia (170,26) y el actor 7 va de (355,26) a (190,26). La conversación empieza cuando ambos han llegado.
+
+| Bloque y tramo | Claves en [muelle.json](../game/dialogues/muelle.json) | Páginas y color |
+| --- | --- | --- |
+| LS 208, 0059–018F | `pierTalk0` a `pierTalk7` | Alternan 13 y 11. La tercera intervención tiene dos páginas. |
+| LS 208, 0191–01D9 | `pierTalk8` | Tres páginas en color 13. |
+| LS 208, 01DB–0207 | `pierTalk9` | Una pausa de 180 unidades precede a la última frase, también de color 13. |
+| LS 210, 000B–0031 | `pierBye0` y `pierBye1` | Dos despedidas idénticas, primero en color 13 y después en 11. |
+
+Al terminar la conversación, LS 208 inicia LS 210 en 0209. También se puede interrumpir al recoger el ídolo 586. LS 203 detiene LS 209 en 0008 y comprueba si LS 208 sigue activo antes de llamar a LS 210 en 0013. Recoger el ídolo durante la espera cancela la visita y recogerlo durante la despedida no inicia otra.
+
+LS 210 detiene LS 208 y comprueba el movimiento del actor 6. Solo si está parado muestra ambas despedidas. El destino de salida depende exclusivamente de su posición horizontal en 003E–0043. Si supera 30, el actor 6 sale por la derecha y el 7 por la izquierda. Si es igual o inferior a 30, cada uno vuelve por donde llegó. El guion termina sin esperar al final del recorrido.
+
+[Passers](../game/cinematics/paseantes.hpp) usa 2700 pasos de espera y 90 de pausa tras `pierTalk8`, a 30 Hz. [Fall](../game/cinematics/muelle.hpp) mantiene las frases de los paseantes separadas de las del protagonista y llama a `interrupt` al elegir coger el ídolo. El motor calcula el movimiento con pasos máximos de (4,1) y conserva la selección de variantes del [vestuario de las calles](transeuntes.md). La cobertura es parcial. Queda comparar la duración de las frases, el instante exacto de la interrupción durante el acercamiento al ídolo y la superposición de mensajes.
+
 ## Transeúntes y precarga
+
+La visita de la sala 42 inicia SC 46 directamente para dos actores concretos. La vista panorámica de la sala 33 tiene un guion de recorrido distinto.
 
 LS 200 de la sala 33 describe dos trayectos entre la puerta 437 y el arco 436. Recibe el actor en `Local[0]`. La existencia de esos trayectos por sí sola no determina cuándo se ejecutan. EN llama a LS 203 en algunas entradas, pero este bloque solo carga y reserva el traje 18 y los guiones 46–48 y 50–54.
 
