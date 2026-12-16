@@ -443,7 +443,13 @@ Abre la puerta a la derecha del bar, entra y selecciona una jarra y el barril de
 
 En la cárcel pulsa en la jarra con grog y luego en el prisionero o en la cerradura de la izquierda. La derecha libera a la rata y consume también el grog. Puedes cambiar la despedida de Otis si hablas con él antes de ir a por las jarras, le cuentas el secuestro y le pides que se una a tu tripulación. Si aún no has visto el escondrijo de LeChuck, la escena aparece al salir tras liberar a Otis.
 
-La conversación del cocinero está incompleta. Faltan la reacción del jarrón y el ajuste de los tiempos y las animaciones de las fugas con la versión DOS.
+### Preguntar al cocinero por el saqueo
+
+Al terminar las tres pruebas, pulsa con el botón derecho sobre el cocinero sentado. Elige la segunda pregunta para saber dónde están los piratas. Al hablar después con el encargado del arco podrás mencionar directamente el saqueo. Las otras dos opciones iniciales revelan el secuestro sin adelantar esa noticia.
+
+Después del consejo sobre el rescate puedes preguntar por el barco, invitar al cocinero a acompañarte o pedir una bebida. La respuesta depende de si llevas una jarra en proceso de disolución. Tras preguntar por el barco y por la tripulación, usa **Hablar** para volver a la conversación. La partida conserva los temas y la primera despedida en el campo opcional `KITCHEN`. [Guion y correspondencias](../research/cocinero.md).
+
+Faltan la reacción del jarrón y el ajuste de los tiempos y las animaciones de las fugas con la versión DOS.
 
 ### Reclutar a Meathook
 

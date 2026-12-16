@@ -53,6 +53,35 @@ with sync_playwright() as pw:
     state[-15:-12]=['2','2','2']
     state[8]='1'
     state[-104]='1'
+    # La conversación usa la misma partida base que la ruta de las jarras.
+    load(28,473,140)
+    def talk_to_cook():
+        box=canvas.bounding_box()
+        canvas.click(button='right',position={'x':108.5*box['width']/320,'y':100.5*box['height']/200})
+        page.wait_for_timeout(700)
+    talk_to_cook()
+    snap('cocinero-piratas')
+    click(30,185)
+    page.wait_for_timeout(200)
+    press('Escape')
+    press('Escape')
+    snap('cocinero-consejo')
+    press('2')
+    press('Escape')
+    press('2')
+    press('Escape')
+    record=save(28).split()
+    assert record[-4:]==['RESERVE','1','KITCHEN','39'],record[-8:]
+    page.click('#load')
+    page.wait_for_timeout(500)
+    talk_to_cook()
+    snap('cocinero-regreso')
+    press('3')
+    press('Escape')
+    press('2')
+    press('Escape')
+    assert save(28).split()[-4:]==['RESERVE','1','KITCHEN','55']
+    print('OK saqueo, consejo, despedida, carga y bebida')
     load(28,68,125)
     snap('grog-bar')
     press('p')

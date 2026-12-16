@@ -204,7 +204,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 28,OC_0375,parcial,game/rooms/costa.hpp,Recogida e interacción con jarras tras completar las tres pruebas,src/salas/DISK_0002/LE/LF_0028/RO/OC_0375.sc,c40be051480166be62d39a45d9c223853e8e4991641555af43c274ca33dc7376
 28,OC_0376,parcial,game/rooms/costa.hpp,Recogida e interacción con jarras tras completar las tres pruebas,src/salas/DISK_0002/LE/LF_0028/RO/OC_0376.sc,8f32247decfb6a9ee315cdc46e58cad56949a370f65bab2b2d6874be46da2238
 28,OC_0377,parcial,game/rooms/costa.hpp,Recogida e interacción con jarras tras completar las tres pruebas,src/salas/DISK_0002/LE/LF_0028/RO/OC_0377.sc,18e28d6fd4bd53e99200b4b064a619b16b7c456a6e271a0878e67e7332284928
-28,SC_0059,parcial,game/rooms/costa.hpp,Fragmento del relato del cocinero sobre el secuestro,src/salas/DISK_0002/LE/LF_0028/SC_0059.sc,0085ad022035b76a9b844ba476308fa35b29bd6e9488b3d809cff34b53d59884
+28,SC_0059,parcial,game/dialogues/cocinero.hpp,"Relato del secuestro, preguntas, despedida y memoria compartida con el cartel y la reserva",src/salas/DISK_0002/LE/LF_0028/SC_0059.sc,0085ad022035b76a9b844ba476308fa35b29bd6e9488b3d809cff34b53d59884
 29,EN,parcial,game/rooms/vudu.hpp,"Cámara por zona, aparición de la adivina y capas de la tienda",src/salas/DISK_0002/LE/LF_0029/RO/EN.sc,3b0946fd616f239438d407af17a825d74f70dfa9ce9c9bf5c94886f80dbf31dc
 29,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0029/RO/EX.sc,83c8660d0650203d86fd9c9f0540f8b991b77827d5b1d7ab17144645e220d4bf
 29,LS_0200,parcial,game/rooms/vudu.hpp,"Cámara por zona, aparición de la adivina y capas de la tienda",src/salas/DISK_0002/LE/LF_0029/RO/LS_0200.sc,0951e15c33531951ee322eed339c33ad79609f9484f3f0618e80b4e61f832a9d

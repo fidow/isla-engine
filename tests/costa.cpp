@@ -71,6 +71,84 @@ void lookoutAfterTrials(){
     reply(Topic::alreadyAnswered,Voice::Other);
     CHECK(!scene->talk.active()&&scene->talk.pages.empty());
 }
+void cookAfterTrials(std::unique_ptr<Coast>& scene){
+    auto before=saveGame(*scene);
+    auto approach=[&](){
+        scene->click({108,100},true);
+        for(int tick=0;tick<120&&!scene->cookTalk.active();++tick)scene->step();
+        CHECK(scene->cookTalk.active()&&saveGame(*scene).empty());
+        scene->draw();
+    };
+    auto menu=[&](std::initializer_list<const char*> keys){
+        auto choices=scene->cookTalk.options();
+        CHECK(choices.size()==keys.size());
+        size_t i=0;
+        for(auto key:keys)CHECK(choices[i++]==grog::lines.at(key).front());
+        scene->draw();
+    };
+    auto reply=[&](const char* key,Voice voice=Voice::Other){
+        for(const auto& line:grog::lines.at(key)){
+            auto& pages=scene->cookTalk.pages;
+            CHECK(!pages.empty()&&pages.current().text==line&&pages.current().voice==voice);
+            scene->draw();
+            scene->click({15,15});
+            scene->step();
+        }
+    };
+    auto reload=[&](int memory){
+        CHECK(!scene->cookTalk.active()&&scene->cookTalk.memory==memory);
+        auto saved=saveGame(*scene);
+        scene=loadGame(saved);
+        CHECK(scene&&scene->location==Location::Bar&&scene->cookTalk.memory==memory);
+        CHECK(scene->heardAbduction&&!scene->plunge.hasLetter&&saveGame(*scene)==saved);
+    };
+    for(char choice:{'1','3'}){
+        scene=loadGame(before);CHECK(scene);
+        approach();
+        menu({"cook003D","cook008D","cook00DE"});
+        scene->key(choice);
+        reply(choice=='1'?"cook003D":"cook00DE",Voice::Player);
+        if(choice=='3')reply("cook018A");
+        CHECK(scene->heardAbduction&&!scene->reservation.memory);
+        scene->skip();
+        reply("cook0393");reply("cook0422");
+        menu({"cook0470","cook04C2","cook051B","cook055E","cook05BB"});
+        scene->key('4');
+        reply("cook055E",Voice::Player);reply("cook0793");reply("cook07B7");reply("cook07F4");
+        reload(35);
+        approach();
+        menu({"cook04C2","cook051B","cook055E","cook05BB"});
+        scene->key('3');
+        reply("cook055E",Voice::Player);reply("cook0793");
+        CHECK(!scene->cookTalk.active());
+    }
+    scene=loadGame(before);CHECK(scene);
+    approach();
+    menu({"cook003D","cook008D","cook00DE"});
+    CHECK(!scene->heardAbduction&&!scene->reservation.memory);
+    scene->key('2');
+    reply("cook008D",Voice::Player);reply("cook0137");
+    CHECK(scene->heardAbduction&&scene->reservation.memory==1);
+    for(auto key:{"cook01E3","cook0203","cook0284","cook030C"})reply(key);
+    reply("cook035B",Voice::Player);reply("cook0393");reply("cook0422");
+    menu({"cook0470","cook04C2","cook051B","cook055E","cook05BB"});
+    scene->key('1');
+    reply("cook0470",Voice::Player);reply("cook0605");reply("cook0663");
+    menu({"cook04C2","cook051B","cook055E","cook05BB"});
+    scene->key('4');
+    reply("cook05BB",Voice::Player);reply("cook085A");
+    menu({"cook04C2","cook051B","cook055E"});
+    scene->key('1');
+    reply("cook04C2",Voice::Player);reply("cook068B");
+    menu({"cook051B","cook055E"});
+    scene->key('1');
+    reply("cook051B",Voice::Player);reply("cook071B");reply("cook0745");reply("cook0766");
+    menu({"cook055E"});
+    scene->key('1');
+    reply("cook055E",Voice::Player);reply("cook0793");reply("cook07B7");reply("cook07F4");
+    reload(63);
+    CHECK(scene->reservation.memory==1);
+}
 void dockPoster(){
     auto scene=debug::create(debug::destinations[debug::DockStart]);
     CHECK(scene);
@@ -114,12 +192,9 @@ void dockPoster(){
     inspect("posterLove",true);
     auto dock=scene->hero.pos;
     scene->location=Location::Bar;
-    scene->hero.pos={473,128};
+    scene->hero.pos={473,140};
     scene->screen.camera=320;
-    scene->click({108,100},true);
-    for(int tick=0;tick<120&&scene->talk.pages.empty();++tick)scene->step();
-    CHECK(scene->heardAbduction&&!scene->plunge.hasLetter&&!scene->talk.pages.empty());
-    finishReply(scene->talk);
+    cookAfterTrials(scene);
     scene->location=Location::Dock;
     scene->hero.pos=dock;
     inspect("posterRescue",false);

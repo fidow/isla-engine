@@ -263,7 +263,7 @@ partial(83,'EN SC62 LS201 OC862 OC863',pier,'Caída, regreso, conversación seg�
 partial(42,'EN LS200 LS201 LS203 LS205 LS211 OC585 OC586 OC944 OC945 OC946 OC947 OC948 OC949 OC950',pier,'Cuerda, inspección, límite de aire, recogida del ídolo y ascenso')
 grog='game/puzzles/grog.hpp'
 partial(28,'OC373 OC374 OC375 OC376 OC377',coast,'Recogida e interacción con jarras tras completar las tres pruebas')
-partial(28,'SC59',coast,'Fragmento del relato del cocinero sobre el secuestro')
+partial(28,'SC59','game/dialogues/cocinero.hpp','Relato del secuestro, preguntas, despedida y memoria compartida con el cartel y la reserva')
 partial(41,'LS215',coast,'Llenado en el barril sin animación ni reacción del jarrón')
 partial(41,'SC65 SC66',grog,'Desgaste por sala, trasvase y consumo en la aventura')
 partial(31,'SC67 LS208',prison,'Dos fugas y desenlaces de la conversación con Otis')

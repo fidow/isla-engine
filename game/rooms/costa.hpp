@@ -25,6 +25,7 @@
 #include "game/cinematics/playa.hpp"
 #include "game/cinematics/callejon.hpp"
 #include "game/dialogues/reserva.hpp"
+#include "game/dialogues/cocinero.hpp"
 #include "game/rooms/arco.hpp"
 namespace lookout {
 class Coast : public Mirador {
@@ -1044,10 +1045,7 @@ class Coast : public Mirador {
                 return;
             }
             if(object.id==332){
-                heardAbduction=true;
-                replyAt=seated.pos;replyColor=11;
-                for(auto key:{"gone","ghost","kind","business"})
-                    for(auto& t:grog::lines.at(key))talk.pages.say(Voice::Other,t);
+                if(verb==Talk||verb==Look)cookTalk.begin();
                 return;
             }
         }
@@ -1151,6 +1149,7 @@ class Coast : public Mirador {
         }
     }
     std::vector<Choice> choices()const{
+        if(cookTalk.active())return layoutChoices(screen,cookTalk.options());
         if(reservation.active())return layoutChoices(screen,reservation.options());
         if(mutiny.choosing)return layoutChoices(screen,talk.pages.empty()?mutiny.options(supplies.paper):std::vector<std::u32string>{});
         std::vector<std::u32string> labels;
@@ -1184,7 +1183,7 @@ class Coast : public Mirador {
                     y+=9;
                 }
             }
-        }else if(!reservation.active()&&!conversation()&&!plunge.active()&&!meeting.active()&&!prison.active()&&!training.active()&&!toll.active()&&!shop.active()&&!vendor.active()&&!talk.active()&&!barTalk.active()&&(location!=Location::Tent||show.inventory())){
+        }else if(!cookTalk.active()&&!reservation.active()&&!conversation()&&!plunge.active()&&!meeting.active()&&!prison.active()&&!training.active()&&!toll.active()&&!shop.active()&&!vendor.active()&&!talk.active()&&!barTalk.active()&&(location!=Location::Tent||show.inventory())){
             actions.draw(screen,hit(actions.cursor));
             if(aboard()){
                 screen.label(U"Objetos >",{63,189},14);
@@ -1356,6 +1355,12 @@ public:
     bool pendingDialogue=false;
     alley::Encounter encounter;
     HighArch highArch;
+    CookTalk cookTalk;
+    void askCook(int index){
+        cookTalk.choose(index,prison.mugs.active()!=0);
+        if(cookTalk.learnedRaid)reservation.memory|=Reservation::Asked;
+        if(cookTalk.memory&1)heardAbduction=true;
+    }
     Reservation reservation;
     void finishReservation(){
         if(!reservation.active())hero.walk(high::walkmap,{479,111});
@@ -1365,6 +1370,10 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
+        if(cookTalk.active()){
+            if(code>='1'&&code<='5')askCook(code-'1');
+            return;
+        }
         if(highArch.moving)return;
         if(reservation.active()){
             if(code>='1'&&code<='3')reservation.choose(code-'1');
@@ -1478,6 +1487,7 @@ public:
     }
     void skip(){
         if(highArch.moving)return;
+        if(cookTalk.active()){cookTalk.skip();return;}
         if(reservation.active()){reservation.skip();finishReservation();return;}
         if(landing.atlas.telescope.busy()){landing.atlas.telescope.skip(hero,landing.text);return;}
         if(mutiny.choosing){mutiny.cancel();talk.pages.clear();return;}
@@ -1542,6 +1552,12 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
+        if(cookTalk.active()){
+            if(secondary){skip();return;}
+            if(!cookTalk.pages.empty())cookTalk.pages.advance();
+            else for(const auto& item:choices())if(item.contains(p.y)){askCook(item.index);break;}
+            return;
+        }
         if(highArch.moving)return;
         if(reservation.active()){
             if(secondary){skip();return;}
@@ -1868,6 +1884,7 @@ public:
             else if(pending->id==446||pending->id==401)pendingAction=shop.open?Verb::Close:Verb::Open;
             else if(pending->id==404||pending->id==932)pendingAction=Verb::Use;
             else if(pending->id==412||pending->id==402||pending->id==403||pending->id==410)pendingAction=Verb::Look;
+            else if(pending->id==332&&(cookTalk.memory&12)==12)pendingAction=Verb::Walk;
             else if(pending->id==408||pending->id==watchmanId||pending->id==448||pending->id==460||pending->id==332||
                (pending->id>=341&&pending->id<=368))pendingAction=Verb::Talk;
             else if((pending->id>=656&&pending->id<=663)||(pending->id>=724&&pending->id<=726))pendingAction=Verb::Look;
@@ -2034,6 +2051,7 @@ public:
             food.selected=-1;actions.selected=Verb::Walk;
         }
         if(location==Location::Bar&&barTalk.memory.allTrials())seated.step();
+        if(cookTalk.active()){cookTalk.step();return;}
         if(plunge.active()){
             plunge.step(barTalk.memory);
             if(!plunge.active()){
@@ -2300,7 +2318,8 @@ public:
         }
         auto& area=current.map.areas.at(nearest(current.map,hero.pos).area);
         bool hasText=!talk.pages.empty();
-        bool egoTalking=(!reservation.pages.empty()&&reservation.pages.current().voice==Voice::Player)||
+        bool egoTalking=(!cookTalk.pages.empty()&&cookTalk.pages.current().voice==Voice::Player)||
+                        (!reservation.pages.empty()&&reservation.pages.current().voice==Voice::Player)||
                         (hasText&&talk.pages.current().voice==Voice::Player)||
                         (!barTalk.pages.empty()&&barTalk.pages.current().voice==Voice::Player);
         if(location==Location::Lookout){
@@ -2311,7 +2330,7 @@ public:
         else if(location==Location::Bar){
             town.barView(screen,doorOpen,service.open,barTalk.memory.allTrials());
             if(barTalk.memory.allTrials()){
-                seated.render(screen,0,255,false);
+                seated.render(screen,0,255,!cookTalk.pages.empty()&&cookTalk.pages.current().pose==6);
                 for(int id=373;id<=377;++id)if(prison.mugs.available(id,true))Town::tile(screen,bar::scene,bar::tiles,id);
             }else if(service.phase)service.cook.render(screen,0,255,true);
         }
@@ -2380,6 +2399,15 @@ public:
         if(!prison.pages.empty()){
             auto pos=egoTalking?hero.pos:prison.prisoner.pos;
             screen.speech(prison.pages.current().text,pos.x,pos.y-48,egoTalking?15:14);
+        }
+        if(cookTalk.active()){
+            if(!cookTalk.pages.empty()){
+                const auto& page=cookTalk.pages.current();
+                auto pos=egoTalking?hero.pos:seated.pos;
+                if(page.pose==255)screen.speech(page.text,155,95,4);
+                else screen.speech(page.text,pos.x-screen.camera,pos.y-48,egoTalking?15:11);
+            }
+            return;
         }
         if(reservation.active()){
             if(!reservation.pages.empty()){

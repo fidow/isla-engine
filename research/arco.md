@@ -25,7 +25,7 @@ EN (00AD–00CD) coloca al actor 8 con el traje 13 en (395,110) tras completar l
 | 552 | 0068 y 045C | Al volver, el encargado pregunta directamente si hay reserva. |
 | 553 | 0019 y 08AD | La reserva aceptada tiene prioridad. En visitas posteriores el encargado recuerda la hora y termina el diálogo. |
 
-La marca 551 también se activa en la taberna. En SC 59 de la sala 28, al preguntar por los piratas, 0130–0175 revela el saqueo de la mansión. El bit se activa con esa respuesta concreta, independientemente de las noticias del secuestro.
+La marca 551 también se activa en la taberna. En [SC 59 de la sala 28](cocinero.md), al preguntar por los piratas, 0130–0175 revela el saqueo de la mansión. El bit se activa con esa respuesta concreta, independientemente de las noticias del secuestro.
 
 La pregunta inicial sobre el saqueo permite negarse (02D3–0327) o continuar. Al llegar a la reserva se puede pedir una explicación, afirmar que ya se tiene o admitir que falta. Tras la explicación se vuelve a las dos últimas opciones (051D → 03AB). Si se afirma que existe una reserva, el encargado pide el nombre (052A). Dar el nombre real, escoger el primero de la lista o alegar que figura bajo Shinetop conduce a la misma propuesta que admitir la falta de reserva (076E).
 
@@ -39,4 +39,4 @@ El salto de la secuencia (0014–0016) y la despedida inicial (0945) confluyen e
 
 [Reservation](../game/dialogues/reserva.hpp) usa tres marcas para los bits 551, 552 y 553 y toma las frases de [callejon.json](../game/dialogues/callejon.json). La [partida](../game/partida.hpp) conserva el progreso con la etiqueta `RESERVE` y bloquea el guardado durante el cruce y la conversación.
 
-Las correspondencias son parciales. Queda conectar la respuesta concreta del cocinero de SC 59 con la marca 551. También queda contrastar la cadencia del desplazamiento de cámara y las esperas, la sincronización de los gestos y la equivalencia del salto de diálogo en cada fase.
+Las correspondencias son parciales. Queda contrastar la cadencia del desplazamiento de cámara y las esperas, la sincronización de los gestos y la equivalencia del salto de diálogo en cada fase.

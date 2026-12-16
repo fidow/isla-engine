@@ -169,8 +169,19 @@ int main(){
     // Tras las tres pruebas la sala ya no ofrece a los líderes.
     CHECK(world.music()==nullptr);
     world.click({120,100},true);step(140);
-    CHECK(!session.active()&&!world.talk.pages.empty());
+    CHECK(!session.active()&&world.cookTalk.active());
+    CHECK(world.cookTalk.options().size()==3&&!world.heardAbduction);
     world.skip();
+    CHECK(!world.cookTalk.active()&&!world.cookTalk.memory);
+    // Con una jarra en curso se conserva la opción de pedir otra.
+    CookTalk cook;
+    cook.memory=CookTalk::News|CookTalk::Why;
+    cook.begin();
+    cook.choose(3,true);
+    cook.pages.advance();
+    CHECK(!cook.pages.empty()&&cook.pages.current().text==grog::lines.at("cook0831").front());
+    cook.skip();
+    CHECK(cook.options().size()==4&&!(cook.memory&CookTalk::Drink));
     session.begin(Guest::Leaders,world.town);turn();
     choose(Line::showSword);choose(Line::showIdol);choose(Line::showGold);
     CHECK(session.options()==std::vector<Line>{Line::leave});

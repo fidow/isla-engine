@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.28 · Las noticias del bar
+
+El [cocinero](research/cocinero.md) responde a las tres preguntas iniciales y aconseja cómo buscar a la gobernadora. Preguntarle por los piratas cambia la siguiente visita al arco. El menú recuerda los asuntos tratados, la bebida y la despedida al guardar y cargar. Falta comparar la duración de las pausas y los gestos con el original.
+
+SC 59 ya figuraba como parcial. Su ampliación mantiene el recuento en 891 de 1649 bloques con revisión parcial.
+
 ## 0.61.27 · El arco y las reservas
 
 El [arco de la calle alta](research/arco.md) conecta el pueblo y el jardín con un desplazamiento de cámara en ambos sentidos. Tras completar las tres pruebas, el encargado pregunta si tienes reserva. Al guardar y volver, recuerda qué le preguntaste y si ya reservaste.
