@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 927 tienen cobertura parcial y 722 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 225 con lógica por revisar.
+De los 1.649 bloques, 928 tienen cobertura parcial y 721 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 224 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -223,6 +223,7 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 - La entrada al bar habilita los objetos 373 a 377 al alcanzar tres pruebas. Se reponen los que pertenecen a la sala. El barril 380 en la cocina inicia LS 215 si SC 65 no está activo. La rama del jarrón 630 lo destruye.
 - SC 65 espera 300 unidades de tiempo, cambia el nombre y empieza con resistencia 500. Por cada vuelta resta 2 en el muelle, 3 en la calle, 5 en la calle alta y 1 fuera de ellas. Al agotarse, dos esperas de 300 unidades separan la última oportunidad, la chatarra y la retirada. La prueba usa 150 pasos por espera y un descuento por paso como aproximación. Falta comparar la frecuencia con el original.
 - SC 66 admite ambos órdenes de selección. Si una jarra está vacía intercambia origen y destino, retira la jarra gastada y reinicia SC 65. Las celdas 414 y 415 se distinguen también por las cerraduras 416 y 417. El preso 418 conduce a 414. Entregar la jarra a Otis activa el indicador 532.
+- [La segunda celda](carcel.md#el-paseo-de-la-rata-y-el-repelente) acepta el repelente 889 sobre la puerta 415. LS 206 detiene el paseo sin gastar el objeto. Tras liberar a la rata con grog, la puerta vuelve a cerrarse y conserva la cerradura corroída. `python research/grog.py --check --comparar` verifica la secuencia y las respuestas.
 - SC 67 separa la apertura de la celda de Otis (indicador 76) y la de la rata (134). Con el indicador 477 de la promesa cambia la despedida. Sin promesa pasa a LS 208. La salida por el objeto 413 también consulta 447 y puede iniciar SC 118 con destino 443 de la sala 34. Se han conectado ambas celdas y las dos despedidas. Las poses, puertas y tiempos son aproximados. La promesa se ofrece al mostrar la nota en la conversación con Otis.
 
 ### Tienda vudú, cruce y casa de Meathook

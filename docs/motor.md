@@ -420,6 +420,10 @@ Los dos robos comparten los [efectos del despacho](../research/despacho.md) en `
 
 ### La cárcel, la lima y el ídolo
 
+Tras el primer robo, selecciona el repelente en **Objetos** y pulsa sobre los barrotes de la celda de la derecha, fuera de la cerradura. La rata se retira al fondo. Puedes repetir la acción, entregar el repelente a Otis o salir y volver para que se reanude el paseo. El marcador opcional `SPRAY` conserva la retirada al cargar una partida en la misma visita. Se elimina al salir o al liberar a la rata. La prueba `python tests/repelente.py` comprueba la respuesta repetida y el intercambio posterior.
+
+Para liberar a la rata, usa una jarra de grog en la celda o su cerradura. Cuando se cierre la puerta, examínala para ver el estado de la cerradura. La prueba `python tests/grog.py` compara las dos fugas desde el mismo punto de la ruta de las jarras.
+
 Para presenciar la visita de Fester, entrega la menta a Otis antes de obtener el quitagrapas en la mansión. Pregunta por el sheriff y elige una de las tres primeras réplicas. La cuarta pide un abogado y termina la charla. Si ya conociste al sheriff en el callejón, Otis reconoce el nombre y pasa directamente a sus sospechas. El salto de depuración «Otis en la cárcel» sitúa la historia después del robo, cuando esta pregunta ya no está disponible.
 
 La prueba `python tests/fester.py` parte de una partida anterior al robo. Comprueba los textos de los tres menús, selecciona el comentario sobre el olor de Otis y recarga la partida tras la salida del sheriff. El campo del pacto admite los sufijos opcionales `:1` para la visita y `:2` para la despedida sin visita. Las partidas anteriores conservan el valor sin sufijo.

@@ -73,6 +73,7 @@ class Coast : public Mirador {
             if(barTalk.memory.allTrials())service.reset(0,0);
             else service.start(town);
         }
+        if(dest==Location::Jail)prison.resetRat();
         if(dest==Location::Galley)supplies.galleyTick=0;
         if(dest==Location::Hold)supplies.holdTick=0;
         if(location==Location::Kitchen&&dest!=location){
@@ -976,14 +977,19 @@ class Coast : public Mirador {
                 }else arrive(Location::HighStreet,high::approach443,high::approach443);
             }else if(grog::Mugs::isMug(food.usingItem)&&(verb==Give||verb==Use)){
                 prison.pour(food.usingItem,object.id);
-                if(prison.escape==jail::Prison::Escape::Rat)effects.play(sounds::effect0047);
+            }else if(food.usingItem==889&&estateState.raided&&!prison.exchanged&&(verb==Use||verb==Give)&&object.id>=414&&object.id<=417){
+                if(object.id==415)prison.repel();
+                else message(jail::lines.at("cannotUnlock").front());
             }else if(object.id==418){
                 prison.hasLetter=plunge.hasLetter;
                 prison.hasRemover=estateState.raided;
                 prison.knownSheriff=encounter.met;
                 prison.interact(verb,food.usingItem,shop);
                 if(!estateState.raided&&prison.fresh)estateState.showLoot=false;
-            }else if(object.id>=414&&object.id<=417)message(jail::lines.at("locked").front());
+            }else if(object.id>=414&&object.id<=417){
+                bool welded=(object.id==415||object.id==417)&&prison.mugs.ratFree;
+                message(jail::lines.at(welded?"welded":"locked").front());
+            }
             food.usingItem=-1;return;
         }
         if(location==Location::Mansion||location==Location::Foyer){estateAction(object.id,verb);return;}
@@ -2022,7 +2028,7 @@ public:
             else if(location==Location::Fortune)pendingAction=Verb::Look;
             else if(pending->id>=602&&pending->id<=605)pendingAction=food.usingItem==391?Verb::Use:Verb::Look;
             else if(grog::Mugs::isMug(pending->id))pendingAction=Verb::Take;
-            else if(food.usingItem==889&&pending->id==461)pendingAction=Verb::Use;
+            else if(food.usingItem==889&&(pending->id==461||(pending->id>=414&&pending->id<=417)))pendingAction=Verb::Use;
             else if(food.usingItem==630&&pending->id==380)pendingAction=Verb::Use;
             else if(grog::Mugs::isMug(food.usingItem)&&(pending->id==380||(pending->id>=414&&pending->id<=418)))pendingAction=Verb::Use;
             else if(pending->id==418||pending->id==720)pendingAction=food.usingItem>0?Verb::Give:Verb::Talk;
@@ -2237,7 +2243,7 @@ public:
         if(location==Location::Jail){
             bool busy=prison.active();
             auto before=prison.escape;
-            prison.step(hero,encounter.met);
+            prison.step(hero,encounter.met,effects);
             if(before!=prison.escape&&prison.escape==jail::Prison::Escape::Rust)effects.play(sounds::effect0047);
             if(busy)return;
         }
@@ -2542,7 +2548,8 @@ public:
             actor.pose=estateState.tick<8?6:7;
             actor.tick=(estateState.tick<8?estateState.tick:estateState.tick-8)*4;
             actor.render(screen,0,scale,false,false,&estate::thrower);
-        }else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
+        }else if(location==Location::Jail&&prison.pouring())prison.drawPour(screen,hero,scale);
+        else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
         else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
         if(location==Location::Foyer)estate::Estate::foreground(screen);
         if(estateState.active()){estateState.overlay(screen);return;}

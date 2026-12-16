@@ -1606,6 +1606,45 @@ int main(){
     };
     visitJail();
     save();
+    {
+        auto check=loadGame(saveGame(game));
+        CHECK(check);
+        auto& cell=check->prison;
+        CHECK(cell.hit({178,94})->id==417&&cell.hit({154,109})->id==415);
+        check->food.selected=889;
+        check->click({178,94},true);
+        for(int i=0;i<130&&check->talk.pages.empty();++i)check->step();
+        CHECK(!cell.repelled&&!check->talk.pages.empty());
+        check->skip();
+        cell.neighbour.pos={166,112};
+        check->food.selected=889;
+        check->click({154,109},true);
+        for(int i=0;i<10&&!cell.repelled;++i){
+            cell.neighbour.pos={166,112};cell.neighbour.path.clear();
+            check->step();
+        }
+        CHECK(cell.repelled&&!cell.exchanged);
+        for(int i=0;i<4;++i){
+            auto lights=cell.lights;
+            check->step();
+            CHECK(cell.neighbour.pos.x==156-10*i);
+            for(int j=0;j<3;++j)CHECK(cell.lights[j]!=lights[j]);
+        }
+        auto restored=loadGame(saveGame(*check));
+        CHECK(restored&&restored->prison.repelled);
+        restored->click({265,95});
+        for(int i=0;i<180;++i)restored->step();
+        CHECK(restored->location==HighStreet);
+        restored->click({462-restored->screen.camera,66});
+        for(int i=0;i<180;++i)restored->step();
+        CHECK(restored->location==Jail&&!restored->prison.repelled);
+        bool moved=false;
+        for(int i=0;i<1000;++i){
+            restored->step();
+            if(restored->prison.neighbour.pos.x!=126)moved=true;
+        }
+        CHECK(moved);
+    }
     walk(53,92,true,100);
     CHECK(game.shop.mintUnlocked&&!game.prison.fresh);
     game.skip();
@@ -2419,7 +2458,34 @@ int main(){
         auto branch=loadGame(saveGame(run));
         CHECK(branch);
         branch->click({85,192});branch->click({85,192});branch->click({170,182});branch->click({178,94});
-        for(int i=0;i<1500;++i)branch->step();
+        using Flight=jail::Prison::Flight;
+        int hiss=0,melt=0,turn=0,look=0;
+        bool opened=false,closed=false,running=false;
+        for(int i=0;i<1500;++i){
+            branch->step();
+            auto& cell=branch->prison;
+            if(cell.flight==Flight::Gone)continue;
+            branch->draw();
+            CHECK(saveGame(*branch).empty());
+            if(cell.flight==Flight::Hiss){
+                ++hiss;
+                CHECK(branch->effects.playing(sounds::effect0047));
+            }
+            if(cell.flight==Flight::Melt){
+                ++melt;
+                CHECK(!branch->effects.playing(sounds::effect0047));
+            }
+            if(cell.flight==Flight::Out)opened=branch->effects.playing(sounds::effect0002);
+            if(cell.flight==Flight::Turn){
+                ++turn;closed=branch->effects.playing(sounds::effect0003);
+                CHECK((cell.neighbour.pos==Point{173,125}));
+            }
+            if(cell.flight==Flight::Look)++look;
+            if(cell.flight==Flight::Run)running=true;
+        }
+        CHECK(hiss==15&&melt==60&&turn==60&&look==60&&opened&&closed&&running);
+        CHECK(branch->prison.neighbour.pos==jail::approach413);
+        CHECK(branch->prison.hit({178,94})->id==417);
         CHECK(branch->prison.mugs.ratFree&&!branch->prison.mugs.otisFree);
         CHECK(loadGame(saveGame(*branch)));
         run.click({170,182});go(77,95);

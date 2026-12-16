@@ -480,6 +480,7 @@ def export():
     room('0031')
     costume('otis','0013')
     costume('cellmate','0042')
+    costume('pourCostume','0047')
     for i in [414,415,*range(419,433)]:bitmap('img'+str(i),f'objects/0031-{i:04}.png')
     emit('inline const std::map<std::string,std::vector<std::u32string>> lines={')
     for key,pages in read('game/dialogues/carcel.json').items():

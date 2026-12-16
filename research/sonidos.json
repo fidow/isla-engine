@@ -104,7 +104,7 @@
   {
     "sala": 31,
     "bloque": "SC_0067",
-    "accion": "Apertura de las celdas",
+    "accion": "Corrosión de las cerraduras",
     "recurso": "assets/sounds/0047.json",
     "inicios": [
       "0135",
@@ -114,6 +114,16 @@
       "0146",
       "038B"
     ]
+  },
+  {
+    "sala": 31,
+    "bloque": "SC_0067",
+    "accion": "Apertura de la celda de la rata",
+    "recurso": "assets/sounds/0002.json",
+    "inicios": [
+      "039F"
+    ],
+    "paradas_locales": []
   },
   {
     "sala": 48,

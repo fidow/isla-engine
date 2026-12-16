@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.44 · La celda vecina
+
+La rata cambia de rumbo y se detiene entre paseos. El repelente interrumpe el paseo durante esa visita y se puede entregar después a Otis. El grog activa el vertido con el traje 47, la corrosión, los sonidos de la puerta, el recorrido de la rata y las réplicas de Otis si sigue preso. Al volver, la celda permanece cerrada con la cerradura soldada.
+
+El índice registra 928 de 1.152 bloques con lógica parcialmente implementados (80,6 %). Quedan 224 por revisar. Las duraciones se han trasladado a ciclos del motor y falta medir la sincronización en DOS.
+
 ## 0.61.43 · Fester en la cárcel
 
 Otis puede revelar sus sospechas sobre Fester. El sheriff entra mientras Otis termina de hablar, se acerca a Guybrush, responde a una de cuatro frases y se marcha por la puerta. La despedida anticipada conserva la presentación posterior de Otis. El guardado recuerda si Guybrush agotó el tema y si Fester llegó a intervenir.

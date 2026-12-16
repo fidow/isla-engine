@@ -157,6 +157,9 @@
   "cake": [
     "pastel"
   ],
+  "enoughSpray": ["Ya no necesito eso."],
+  "cannotUnlock": ["No creo que eso pueda abrirlo."],
+  "welded": ["Creo que ahora está soldada."],
   "locked": [
     "Está cerrada con llave."
   ],

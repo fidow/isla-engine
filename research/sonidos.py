@@ -14,7 +14,7 @@ events={
     (41,'LS_0202'):{69:'Tablón bajo la gaviota'},
     (41,'LS_0212'):{70:'Fases del vuelo de la gaviota'},
     (41,'LS_0215'):{48:'Vertido de grog del barril en una jarra o en el jarrón'},
-    (31,'SC_0067'):{47:'Apertura de las celdas'},
+    (31,'SC_0067'):{47:'Corrosión de las cerraduras',2:'Apertura de la celda de la rata'},
     (48,'LS_0203'):{10:'Deslizamiento por el cable',12:'Llegada al otro extremo'},
     (53,'LS_0203'):{34:'Impacto durante el primer robo del despacho'},
     (53,'LS_0208'):{11:'Preludio del efecto 34 en la variante 6 del despacho'},
@@ -78,7 +78,7 @@ for key,entries in events.items():
         linked.add(effect)
         triggers.append(dict(sala=key[0],bloque=key[1],accion=description,recurso=asset,
                              inicios=starts,paradas_locales=stops,**details))
-sources=('game/rooms/costa.hpp','game/cinematics/ruidos.hpp','game/cinematics/despacho.hpp','game/cinematics/idolo.hpp')
+sources=('game/rooms/costa.hpp','game/rooms/carcel.hpp','game/cinematics/ruidos.hpp','game/cinematics/despacho.hpp','game/cinematics/idolo.hpp')
 used={int(s) for path in sources for s in re.findall(r'sounds::effect(\d+)',(root/path).read_text('utf8'))}
 assert used==linked,(used-linked,linked-used)
 report=base/'sonidos.json'

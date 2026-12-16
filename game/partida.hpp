@@ -69,6 +69,7 @@ inline std::string saveGame(const Coast& game){
     const auto& service=game.service;
     out<<' '<<food.outside<<' '<<food.jumps<<' '<<service.delay<<' '<<service.table
        <<' '<<service.elapsed<<' '<<service.open;
+    if(game.location==Location::Jail&&cell.repelled&&!cell.mugs.ratFree)out<<" SPRAY";
     if(game.encounter.met&&game.meeting.excuse<0)out<<" ALLEY";
     if(game.churchOpen&&!game.onIsland())out<<" CHURCH";
     if(game.heardAbduction&&!game.plunge.hasLetter)out<<" NEWS";
@@ -331,6 +332,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         for(int id=373;id<=377;++id)if(cell.mugs.state(id)!=grog::State::Bar)return {};
     }
     in>>std::ws;
+    if(room==31&&!in.eof()&&in.peek()=='S'){
+        std::string flag;
+        if(!(in>>flag)||flag!="SPRAY"||!yard.raided||cell.mugs.ratFree)return {};
+        cell.resetRat(true);
+        in>>std::ws;
+    }
     if(!in.eof()&&in.peek()=='A'){
         std::string flag;
         if(!(in>>flag)||flag!="ALLEY")return {};

@@ -274,11 +274,14 @@ partial(53,'OC886 OC889 OC890 OC891 OC892',coast,'Comprobación de la lima e ins
 prison='game/rooms/carcel.hpp'
 partial(34,'OC443',coast,'Acceso a la cárcel')
 partial(30,'OC409',coast,'Lectura del paquete de menta')
-partial(31,'EN LS200 LS201 LS204 LS205 LS207',prison,'Paseo de los presos y luces')
+partial(31,'EN LS200 LS201 LS207',prison,'Paseo de Otis y luces de la cárcel')
+partial(31,'LS204 LS205',prison,'Aparición de la rata, elección de destino, esperas y giros')
+partial(31,'LS206',prison,'El repelente interrumpe el paseo de la rata y la devuelve al rincón')
 partial(31,'LS203 OC418',prison,'Primer encuentro, menta e intercambio del repelente')
 partial(31,'LS202',prison,'Conversación con Otis, preguntas sobre Fester y entrada del sheriff')
 partial(31,'LS209',prison,'Cuatro respuestas al sheriff, despedida y regreso de Otis a la mirilla')
-partial(31,'OC413 OC414 OC415 OC893',coast,'Salida, celdas cerradas y apertura del pastel')
+partial(31,'OC413 OC414 OC893',coast,'Salida, celda de Otis y apertura del pastel')
+partial(31,'OC415',coast,'Puerta de la segunda celda, repelente repetido y estado de la cerradura')
 partial(53,'LS211','game/cinematics/idolo.hpp','Segundo intento, intercambio de objetos y obtención del ídolo')
 partial(53,'LS215','game/cinematics/idolo.hpp','Salto por la ventana, aparición del actor 12, efecto 34 y regreso al vestíbulo')
 partial(53,'OC884',coast,'Inspección del ídolo')
@@ -311,7 +314,8 @@ partial(28,'OC373 OC374 OC375 OC376 OC377',coast,'Recogida e interacción con ja
 partial(28,'SC59','game/dialogues/cocinero.hpp','Relato del secuestro, preguntas, despedida y memoria compartida con el cartel y la reserva')
 partial(41,'LS215',coast,'Llenado en el barril y destrucción del jarrón sin iniciar el deterioro de una jarra')
 partial(41,'SC65 SC66',grog,'Desgaste por sala, trasvase y consumo en la aventura')
-partial(31,'SC67 LS208',prison,'Dos fugas y desenlaces de la conversación con Otis')
+partial(31,'LS208',prison,'Desenlace de la fuga sin promesa de Otis')
+partial(31,'SC67',prison,'Fugas con grog, corrosión, apertura y cierre de la segunda celda')
 partial(31,'OC416 OC417',coast,'Las dos cerraduras admiten el grog')
 fortune='game/rooms/vudu.hpp'
 house='game/rooms/meathook.hpp'

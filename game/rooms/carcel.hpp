@@ -7,7 +7,6 @@ namespace lookout::jail {
 struct Prison {
     bool fresh=false,met=false,named=false,asked=false,ate=false;
     bool exchanged=false,file=false,idol=false;
-    int clock=0;
     grog::Mugs mugs;
     int pact=0; // 0 sin noticias, 1 nota leída, 2 promesa de embarcar
     bool hasLetter=false;
@@ -16,6 +15,105 @@ struct Prison {
     bool direct=false;
     void line(const std::string& key,bool player=false){
         for(auto& text:grog::lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
+    }
+    // LS 204–206. El repelente detiene el paseo solo durante la visita actual.
+    bool repelled=false,turnPending=false;
+    int waitRat=0;
+    unsigned randomState=310204;
+    std::array<int,3> lights{0,1,2};
+    int randomBelow(int count){
+        randomState=1664525u*randomState+1013904223u;
+        return int((randomState>>8)%count);
+    }
+    void resetRat(bool sprayed=false){
+        repelled=sprayed;waitRat=0;turnPending=false;
+        neighbour.pos={126,112};neighbour.path.clear();neighbour.facing=Left;
+        neighbour.pose=neighbour.tick=0;
+    }
+    void repel(){
+        if(repelled||mugs.ratFree){say("enoughSpray",true);return;}
+        repelled=true;
+        neighbour.path={{126,112}};neighbour.tick=0;
+    }
+    void patrol(){
+        if(mugs.ratFree)return;
+        neighbour.step(repelled?10:4,2);
+        if(repelled||!neighbour.path.empty())return;
+        if(waitRat&&--waitRat)return;
+        if(turnPending)neighbour.facing=randomBelow(2)?Left:Right;
+        else{
+            constexpr int columns[]={126,150,166};
+            neighbour.path={{columns[randomBelow(3)],112}};
+        }
+        turnPending=!turnPending;
+        waitRat=25+randomBelow(126);
+    }
+    enum class Flight { Approach, Face, Raise, Pour, Hiss, Melt, Out, Turn, Look, Run, Gone };
+    Flight flight=Flight::Gone;
+    int elapsed=0;
+    bool pouring()const{return flight>=Flight::Raise&&flight<=Flight::Melt;}
+    void drawPour(Screen& screen,const Actor& hero,int scale)const{
+        // El traje 47 ya mira a la izquierda. Su segunda capa termina al corroer el cierre.
+        int pose=flight==Flight::Raise?6:7;
+        for(const auto& track:pourCostume.actions.at(4*pose+Left)){
+            if(track.frames.empty())continue;
+            int at=std::min(elapsed,int(track.frames.size())-1);
+            while(at>0&&track.frames[at]<-2)--at;
+            int frame=track.frames[at];
+            if(frame>=0&&(track.layer!=2||flight!=Flight::Melt))
+                screen.draw(pourCostume.atlas,pourCostume.cells.at(frame),hero.pos,false,scale,0,0);
+        }
+    }
+    // SC 67, 0308–04C5. SC 26 vuelve a cerrar la celda tras cruzar el umbral.
+    void advanceRat(Actor& hero,audio::Effects& effects){
+        using enum Flight;
+        ++elapsed;
+        prisoner.step(2,1);
+        neighbour.step(repelled?10:4,2);
+        switch(flight){
+        case Approach:
+            if(hero.pos!=Point{194,120}){
+                if(hero.path.empty())hero.path={{194,120}};
+                hero.step();
+                if(!hero.path.empty())break;
+            }
+            hero.facing=Left;elapsed=0;flight=Face;break;
+        case Face:
+            if(elapsed<18)break;
+            flight=Raise;elapsed=0;
+            neighbour.path={{126,112}};
+            if(!mugs.otisFree)prisoner.path={{54,125}};
+            break;
+        case Raise:
+            if(!prisoner.path.empty()||elapsed<4)break;
+            prisoner.facing=Right;flight=Pour;elapsed=0;break;
+        case Pour:
+            if(elapsed==5){effects.play(sounds::effect0047);flight=Hiss;}
+            break;
+        case Hiss:
+            if(elapsed==20){effects.stop(sounds::effect0047);flight=Melt;}
+            break;
+        case Melt:
+            if(elapsed<80)break;
+            effects.play(sounds::effect0002);flight=Out;
+            neighbour.path={{173,125}};break;
+        case Out:
+            if(!neighbour.path.empty())break;
+            hero.facing=Front;neighbour.facing=Right;
+            effects.play(sounds::effect0003);flight=Turn;elapsed=0;break;
+        case Turn:
+            if(elapsed==60){neighbour.facing=Left;flight=Look;}
+            break;
+        case Look:
+            if(elapsed==120){flight=Run;neighbour.path={approach413};neighbour.tick=0;}
+            break;
+        case Run:
+            if(!neighbour.path.empty())break;
+            flight=Gone;escape=Escape::None;
+            if(!mugs.otisFree){line("sarcasm");line("lawyer");}
+            break;
+        case Gone:break;
+        }
     }
     void pour(int mug,int target){
         using enum grog::Result;
@@ -29,18 +127,12 @@ struct Prison {
             line("drink");line("darn");break;
         case FreedRat:
             escape=Escape::Rat;
-            neighbour.path={{126,112},{173,125},approach413};break;
+            flight=Flight::Approach;elapsed=0;neighbour.path.clear();break;
         default:break;
         }
     }
     void advanceEscape(){
         using enum Escape;
-        if(escape==Rat){
-            if(!neighbour.path.empty())return;
-            if(!mugs.otisFree){line("sarcasm");line("lawyer");}
-            escape=None;
-            return;
-        }
         if(!pages.empty()||!prisoner.path.empty())return;
         switch(escape){
         case Drink:
@@ -78,7 +170,6 @@ struct Prison {
         for(int id:{418,416,417,413,414,415,925})
             for(auto& obj:scene.objects)if(obj.id==id&&obj.contains(p)){
                 if(mugs.otisFree&&(id==414||id==416||id==418))continue;
-                if(mugs.ratFree&&(id==415||id==417))continue;
                 if(id==418&&named){
                     static const Hotspot known=[](Hotspot h){h.name=lines.at("name").front();return h;}(obj);
                     return &known;
@@ -218,11 +309,14 @@ struct Prison {
         else {say("victim");say("breath",true);say("disgust",true);say("rats");}
         shop.mintUnlocked=true;
     }
-    void step(Actor& hero,bool& metSheriff){
-        clock=(clock+1)%3600;
+    void step(Actor& hero,bool& metSheriff,audio::Effects& effects){
+        // LS 207 elige otra imagen en cada uno de los tres grupos de llamas.
+        for(auto& light:lights)light=(light+1+randomBelow(2))%3;
         pages.step();
+        if(escape==Escape::Rat){advanceRat(hero,effects);return;}
+        patrol();
         if(escape!=Escape::None){
-            prisoner.step(3,1);neighbour.step(3,1);advanceEscape();return;
+            prisoner.step(3,1);advanceEscape();return;
         }
         if(visit!=Visit::None)advanceVisit(hero,metSheriff);
         if(visit>=Visit::Approach&&visit<=Visit::Return)return;
@@ -231,21 +325,19 @@ struct Prison {
             else {prisoner.path.clear();prisoner.facing=Right;}
         }else if(prisoner.path.empty())prisoner.path.push_back(prisoner.pos.x<50?Point{73,118}:Point{21,122});
         prisoner.step(2,1);
-        if(clock%60==1){
-            constexpr int x[]={150,166,126,166,150,126};
-            neighbour.path.push_back({x[(clock/60)%6],112});
-        }
-        neighbour.step(2,1);
     }
     void draw(Screen& screen)const{
         const Bitmap flames[]={img424,img425,img426,img427,img428,img429,img430,img431,img432};
-        for(int i=0;i<3;++i)screen.tile(flames[3*i+((clock/4+i*2)%3)],{96+96*i,72},0);
+        for(int i=0;i<3;++i)screen.tile(flames[3*i+lights[i]],{96+96*i,72},0);
         if(visible())sheriff.render(screen,0,255,false,speaking());
         bool talking=!pages.empty()&&pages.current().voice==Voice::Other&&!speaking();
-        if(mugs.ratFree){
-            screen.tile(img415,{136,80},0);screen.tile(img422,{168,88},0);screen.tile(img423,{160,96},0);
+        if(flight==Flight::Out){
+            screen.tile(img415,{136,80},0);screen.tile(img423,{160,96},0);
+        }else if(mugs.ratFree&&flight>=Flight::Melt)screen.tile(img422,{168,88},0);
+        if(!mugs.ratFree||escape==Escape::Rat){
+            bool fast=flight==Flight::Run||(repelled&&!neighbour.path.empty());
+            neighbour.render(screen,0,255,flight<Flight::Out||!mugs.ratFree,false,nullptr,fast?6:0);
         }
-        if(!mugs.ratFree||escape==Escape::Rat)neighbour.render(screen,0,255,true);
         if(mugs.otisFree&&escape!=Escape::Drink){
             if(escape==Escape::Rust){screen.tile(img420,{72,88},0);prisoner.render(screen,0,255,true);}
             else{

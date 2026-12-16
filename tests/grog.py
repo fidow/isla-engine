@@ -105,6 +105,43 @@ with sync_playwright() as pw:
     state=save(41).split()
     assert state[-116:-114]==['0','2'] and 0<int(state[-111])<150
     before=state.copy()
+    # La cerradura vecina utiliza la misma jarra, pero libera a la rata.
+    state[-111]='150'
+    load(31,194,120)
+    click(87,192)
+    click(87,192)
+    click(170,164)
+    click(178,94)
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
+    poured=False
+    for i in range(90):
+        # El verde de la jarra debe caer a la izquierda, hacia la cerradura.
+        if not poured and i<16:
+            with Image.open(io.BytesIO(canvas.screenshot())) as raw:
+                image=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            drops=[x for x in range(162,224) for y in range(78,116)
+                   if image.getpixel((x,y))==(92,176,0)]
+            if drops:
+                assert max(drops)<194,drops
+                poured=True
+                image.save(root/'build'/'rat-pour.png')
+        # Escape durante la aproximación cancelaría la orden de usar la jarra.
+        if i>=28:press('Escape',180)
+        else:page.wait_for_timeout(120)
+        if i in (12,24,36):snap('rat-flight-'+str(i))
+        page.click('#save')
+        record=page.evaluate("localStorage.getItem('isla.coast.save')")
+        if record:break
+    else:raise AssertionError(errors)
+    assert poured,"No se ha visto el vertido del grog"
+    rat=record.split()
+    assert rat[2:5]==['31','194','120'] and rat[-109:-107]==['0','1'],rat
+    assert rat[-115]=='0' and not errors,(rat,errors)
+    page.click('#load')
+    page.wait_for_timeout(500)
+    snap('rat-closed')
+    assert save(31).split()[-109:-107]==['0','1']
+    state=before.copy()
     load(31,90,128)
     click(87,192)
     click(87,192)
