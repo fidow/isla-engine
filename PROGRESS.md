@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.52 · El sendero de Carla
+
+Al llegar a la residencia de Carla se descubre el atajo del mapa. Desde el cruce se puede volver directamente a la casa, también durante el seguimiento del tendero. Los regresos desde la casa y desde el tesoro recorren el sendero hasta el cruce. Al salir de la residencia, cualquiera de los tres tripulantes puede activar la primera escena del escondrijo.
+
+La visita deja dos pasos de pausa en el interior antes del saludo. Guybrush recupera el control al volver al exterior mientras el tendero se marcha. El índice registra 944 de 1.152 bloques con lógica parcialmente implementados (81,9 %). Quedan 208 por revisar.
+
 ## 0.61.51 · La visita a Carla
 
 Al seguir al tendero hasta casa de Carla, Guybrush se esconde y la cámara pasa al interior. La primera visita y la siguiente tienen conversaciones distintas. Si se interrumpe antes de terminar los dos saludos, se conserva la primera rama. Al volver al exterior, el tendero sale por el lado derecho.

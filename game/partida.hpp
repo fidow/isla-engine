@@ -5,7 +5,7 @@
 namespace lookout {
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
-    if(game.visitAtHouse.active()||game.pirates.active()||game.ratBusy()||game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||game.yard.locked()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
+    if(game.housePath.moving()||game.visitAtHouse.active()||game.pirates.active()||game.ratBusy()||game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||game.yard.locked()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
        ||game.voodoo.active()||(game.location==Location::House&&game.house.busy())
        ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
        ||game.location==Location::Ship||game.town.busy()||game.service.warning||game.food.arrival||(game.food.air&&game.food.place[Kitchen::Fish]==Kitchen::Counter))return {};
@@ -143,6 +143,7 @@ inline std::string saveGame(const Coast& game){
         out<<" PIER "<<(game.plunge.theme.tick<pier::PierMusic::loopAt?117:118);
     if(game.location==Location::Dock&&game.dockCamera.contains(game.hero.pos.x))
         out<<" DOCK "<<game.dockCamera.entry;
+    if(game.housePath.discovered&&!game.carla.met)out<<" @HOUSE";
     if(game.visitAtHouse.heard)out<<" @VISIT";
     game.trail.write(out);
     out<<'\n';
@@ -670,6 +671,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(!(in>>tag>>game->dockCamera.entry)||tag!="DOCK"||!game->dockCamera.contains(pos.x))return {};
         in>>std::ws;
     }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@HOUSE")==0){
+        std::string tag;
+        if(!(in>>tag)||tag!="@HOUSE")return {};
+        game->housePath.discovered=true;
+        in>>std::ws;
+    }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@VISIT")==0){
         std::string tag;
         if(!(in>>tag)||tag!="@VISIT")return {};
@@ -733,6 +740,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     game->hero.facing=Direction(face);
     game->guard.facing=Direction(guard);
     game->location=Location(room);
+    if(room==61||c.met||game->visitAtHouse.heard)game->housePath.discovered=true;
     // Las partidas de 0.44 podían terminar justo después de la despedida.
     if(room==70&&game->landing.atlas.home.learned)game->landing.atlas.home.resumeCrew(game->hero);
     if(room==85)game->road.enter(pos,game->training.trained);

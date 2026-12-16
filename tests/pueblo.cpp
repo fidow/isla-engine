@@ -1023,6 +1023,9 @@ int main(){
                 house->hero.pos={78,129};house->screen.camera=0;
                 house->trail.start();house->trail.index=11;
                 for(int i=0;i<400&&!house->visitAtHouse.indoors();++i)house->step();
+                CHECK(house->visitAtHouse.phase==VisitScene::Pause&&house->visitAtHouse.pages.empty());
+                house->step();CHECK(house->visitAtHouse.pages.empty());
+                house->step();
                 CHECK(house->visitAtHouse.phase==VisitScene::Greetings&&!house->trail.room());
                 CHECK(saveGame(*house).empty());
                 house->draw();
@@ -1031,8 +1034,12 @@ int main(){
             auto exitHouse=[&](){
                 CHECK(house->visitAtHouse.phase==VisitScene::Leaving);
                 house->draw();
-                CHECK(house->screen.camera==128);
+                CHECK(house->screen.camera==128&&!house->visitAtHouse.blocking());
+                auto before=house->hero.pos;
+                house->click({110,135});
+                CHECK(!house->hero.path.empty());
                 for(int i=0;i<60;++i)house->step();
+                CHECK(house->hero.pos!=before);
                 CHECK(!house->visitAtHouse.active()&&!house->carla.met);
                 CHECK((house->visitAtHouse.keeperAtHouse.pos==Point{475,83}));
                 auto saved=saveGame(*house);
@@ -1208,7 +1215,7 @@ int main(){
     game.skip();
     for(int i=0;i<5&&game.screen.camera>90;++i)walk(32,120);
     walk(119-game.screen.camera,50);
-    CHECK(game.location==Island&&game.hero.pos==nearest(island::walkmap,island::approach866).point);
+    CHECK(game.location==Island&&game.hero.pos==island::approach866);
     save();
     walk(70,87,false,500);
     trail(666,215);
@@ -1279,7 +1286,15 @@ int main(){
     CHECK(duel::pairs.at(int(Word::granjero)).reply.find(U"vaca")!=std::u32string::npos);
     game.skip();
     save();
-    auto old=saveGame(game);
+    // Las versiones antiguas carecían del sufijo de descubrimiento.
+    auto legacyRecord=[&](){
+        auto data=saveGame(game);
+        constexpr std::string_view suffix=" @HOUSE";
+        CHECK(data.ends_with(" @HOUSE\n"));
+        data.erase(data.size()-1-suffix.size(),suffix.size());
+        return data;
+    };
+    auto old=legacyRecord();
     auto endMeeting=old.size()-1;
     for(int i=0;i<102;++i)endMeeting=old.rfind(' ',endMeeting-1);
     auto startMeeting=old.rfind(' ',endMeeting-1);
@@ -1327,7 +1342,11 @@ int main(){
     CHECK(previous&&!previous->shop.safe&&game.shop.safe);
     auto combination=game.shop.safe;
     game.shop.safe.reset();
-    CHECK(saveGame(*previous)==saveGame(game));
+    CHECK(!previous->housePath.discovered&&game.housePath.discovered);
+    auto upgraded=saveGame(*previous);
+    CHECK(upgraded.ends_with("\n"));
+    upgraded.insert(upgraded.size()-1," @HOUSE");
+    CHECK(upgraded==saveGame(game));
     game.shop.safe=combination;
     // Entrar al mapa desde la escuela con solo las dos parejas iniciales.
     // Jugar mediante las opciones expuestas en pantalla, sin regalar vocabulario.
@@ -1887,7 +1906,7 @@ int main(){
     }
     CHECK(!game.meeting.active()&&game.meeting.excuse==2);
     save();
-    auto oldIdol=saveGame(game);
+    auto oldIdol=legacyRecord();
     auto endChoice=oldIdol.size()-1;
     for(int i=0;i<102;++i)endChoice=oldIdol.rfind(' ',endChoice-1);
     auto beginChoice=oldIdol.rfind(' ',endChoice-1);

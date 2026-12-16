@@ -1,5 +1,6 @@
 """Comprueba la ruta original de SC 64 y sus condiciones de sonido y acceso."""
 import csv
+import json
 from pathlib import Path
 import re
 
@@ -69,14 +70,46 @@ check(34, 'LS_0201', 'Local[0] == 2', 'Var[108] == 442', 'Var[107] == 10',
 check(34, 'LS_0202', 'isScriptRunning(64)', 'unless (VAR_RESULT)', 'isSoundRunning(Var[93])',
       'unless (!VAR_RESULT)', 'startSound(Var[93])')
 check(34, 'EX', 'isScriptRunning(120)', 'unless (VAR_RESULT)', 'stopSound(Var[93])', 'VAR_VERB_SCRIPT = 4')
-check(85, 'EN', 'isSoundRunning(Var[93])', 'unless (!VAR_RESULT)', 'startSound(Var[89])')
-check(85, 'OC_0994', 'isScriptRunning(64)', 'startScript(64,[61],F)')
+def boxes(flags):
+    return [f'setBoxFlags({index},{flags})' for index in (43,44,45)]
+
+check(85, 'EN', *boxes(128), 'unless (!Bit[453])', 'isSoundRunning(Var[93])',
+      'unless (!VAR_RESULT)', 'startSound(Var[89])', 'Var[101] == 61',
+      'startScript(203,[61])', 'isScriptRunning(203)', 'Var[101] == 64',
+      'startScript(203,[64])', 'isScriptRunning(203)', 'startScript(24,[])')
+check(85, 'OC_0994', 'cutscene([])', *boxes(0), 'WalkSpeed(2,2)',
+      'walkActorTo(VAR_EGO,92,51)', 'WaitForActor(VAR_EGO)', 'isScriptRunning(64)',
+      'unless (VAR_RESULT) goto 0058', 'startScript(64,[61],F)', '0058: endCutscene()',
+      'loadRoomWithEgo(719,61,13,125)')
+check(85, 'LS_0203', 'cutscene([])', *boxes(0), 'WalkSpeed(2,2)', 'Local[0] == 61',
+      'putActor(VAR_EGO,92,51)', 'goto 002D', 'putActor(VAR_EGO,82,66)', '002D: breakHere()',
+      'walkActorTo(VAR_EGO,72,87)', 'WaitForActor(VAR_EGO)', *boxes(128), 'endCutscene()')
+check(61, 'OC_0719', '5a 21 00 ff 22 00', '0021: halt()', '((Bit[88] + Bit[89]) + Bit[76])',
+      'unless (Var[100]) goto 0049', 'unless (!Bit[447]) goto 0049', 'Bit[447] = 1',
+      'startScript(118,[866,85])', '0049: loadRoomWithEgo(866,85,-1,-1)')
+check(38, 'SC_0118', 'endCutscene()', 'loadRoomWithEgo(Local[0],Local[1],-1,-1)')
+check(64, 'OC_0727', 'loadRoomWithEgo(866,85,-1,-1)')
+island = json.loads((base.parent/'game/rooms/0085.json').read_bytes())
+objects = {item['id']:item for item in island['objects']}
+shortcut = objects[994]
+assert shortcut['name']=='Sword Master' and shortcut['verbs']==[10]
+assert [shortcut[k] for k in ('x','y','width','height','parent')]==[88,40,16,16,0]
+assert shortcut['approach']==objects[866]['approach']==[72,87]
+for i, (start,end) in enumerate([([71,86],[75,71]),([75,71],[93,66]),([93,66],[92,51])],43):
+    area = island['areas'][i]
+    assert area['flags']==128 and area['corners']==[start,start,end,end], i
+home = json.loads((base.parent/'game/rooms/0061.json').read_bytes())
+path = next(item for item in home['objects'] if item['id']==719)
+assert path['verbs']==[90,255] and path['approach']==[-10,109]
+assert [path[k] for k in ('x','y','width','height')]==[0,0,24,144]
 check(58, 'EN', 'isScriptRunning(64)', 'unless (!VAR_RESULT)', 'startSound(Var[86])')
 check(58, 'OC_0666', 'VAR_ROOM == 215', 'getObjectOwner(449)', 'isScriptRunning(64)',
       'unless (!Bit[401])', 'Bit[401] = 1', 'loadRoomWithEgo(666,203')
 check(58, 'LS_0205', 'isSoundRunning(Var[93])', 'Var[163] = Var[93]', 'Var[163] = Var[86]', 'stopSound(Var[163])')
 for name in ('LS_0203','LS_0204'):
     check(58, name, 'startSound(37)', 'delay(30)', 'startSound(Var[163])')
-check(61, 'EN', '0073: VAR_RESULT = isScriptRunning(64)', 'startScript(121,[],F)')
+check(61, 'EN', '0000: stopSound(Var[86])', '0003: setClass(994,[24])', 'isScriptRunning(64)',
+      'Var[101] == 85', 'Var[101] == 209', 'RoomScroll(160,160)', 'RoomScroll(160,304)',
+      '0073: VAR_RESULT = isScriptRunning(64)', 'startScript(121,[],F)')
 check(61, 'SC_0121', 'stopSound(Var[93])', 'isScriptRunning(64)')
-print(len(route), 'tramos de SC 64 verificados, con acceso, puente y música')
+print(len(route), 'tramos de SC 64 verificados, con acceso, puente, música, atajo y ambos regresos')

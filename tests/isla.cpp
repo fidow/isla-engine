@@ -172,6 +172,37 @@ int main(){
     CHECK(game.hero.pos==island::approach868);
     CHECK(nearest(island::walkmap,{92,51}).area<43);
     CHECK(!island::landmark({92,51}));
+    {
+        auto shortcut=loadGame(saveGame(game));
+        CHECK(shortcut&&!shortcut->housePath.discovered);
+        shortcut->hero.pos=island::approach866;
+        shortcut->housePath.discovered=true;
+        shortcut=loadGame(saveGame(*shortcut));
+        CHECK(shortcut&&shortcut->housePath.discovered);
+        CHECK(island::landmark({94,47},true)->id==island::HiddenTrail);
+        auto& map=island::HousePath::openMap();
+        for(int i=43;i<=45;++i)CHECK(!map.areas[i].blocked()&&island::walkmap.areas[i].blocked());
+        shortcut->click({94,47});
+        for(int i=0;i<20&&!shortcut->housePath.moving();++i)shortcut->step();
+        CHECK(shortcut->housePath.moving()&&saveGame(*shortcut).empty());
+        auto path=shortcut->hero.path;
+        shortcut->click({134,86});shortcut->skip();
+        CHECK(shortcut->hero.path==path);
+        for(int i=0;i<60&&shortcut->location==Island;++i)shortcut->step();
+        CHECK(shortcut->location==Master&&!shortcut->trail.room());
+        for(int i=0;i<60;++i)shortcut->step();
+        CHECK(shortcut->hero.path.empty());
+        checkSave(*shortcut);
+        walk(*shortcut,{10,110},Island,120);
+        CHECK(shortcut->hero.pos==island::approach866);
+        checkSave(*shortcut);
+        shortcut->trail.start();
+        shortcut->click({94,47});
+        for(int i=0;i<100&&shortcut->location==Island;++i)shortcut->step();
+        CHECK(shortcut->location==Master&&shortcut->trail.room()==61);
+        shortcut->step();
+        CHECK(shortcut->visitAtHouse.blocking());
+    }
     checkSave(game);
     walk(game,{135,86},Clearing);
     CHECK(!game.circusDiscovered&&game.screen.camera==176);

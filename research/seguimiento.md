@@ -36,7 +36,7 @@ SC 1 de la sala 10 asigna a Var[93] la partitura 114 en 04CB y 164 en la rama al
 
 ## Alcance y controles
 
-La cobertura parcial incluye SC 64 y LS 201–202 de 34. En game/rooms/seguimiento.hpp, Trail traduce los plazos a 900 o 1.800 pasos de simulación y reconstruye el avance al cargar. En game/rooms/costa.hpp la selección musical depende del destino y de la fase del cartel. La orientación y el recorrido usan el caminante del motor. Quedan fuera de esta comprobación las órdenes de traje al girarse, las clases exactas, la rama de SC 120 y el atajo de OC 994.
+La cobertura parcial incluye SC 64 y LS 201–202 de 34. En game/rooms/seguimiento.hpp, Trail traduce los plazos a 900 o 1.800 pasos de simulación y reconstruye el avance al cargar. En game/rooms/costa.hpp la selección musical depende del destino y de la fase del cartel. La orientación y el recorrido usan el caminante del motor. Quedan fuera de esta comprobación las órdenes de traje al girarse, las clases exactas y la rama de SC 120.
 
 Ejecutar `python research/seguimiento.py` para cotejar las doce ramas con los listados y las salas, orígenes y salidas con la tabla de C++. `python research/temas.py --check` comprueba la partitura, el bucle, el inicio directo y los cinco cortes directos.
 
@@ -64,6 +64,32 @@ SC 121 consulta el bit 325 en 00C7 tras esperar el segundo saludo. Si estaba a c
 
 En 0350 ambas rutas de salida recolocan a Carla en (384,75) y al tendero en (370,75), el punto de aproximación del objeto 720. Tras volver a 61, SC 17 en modo 2 restaura los verbos. La cámara se centra en 288, vuelve LS 200 y acaba la escena. El guion espera 60 unidades, aplica las clases [150,148] al tendero, le ordena caminar a (475,83) y espera otras 60 antes de devolver la cámara al protagonista. El destino queda fuera del fondo de 464 píxeles.
 
-La implementación parcial en game/rooms/visita.hpp usa desplazamientos de cámara 144 y 128 para una vista de 320 píxeles. Dibuja el interior como una fase de la visita, sin cambiar la sala lógica. Agrupa la pausa previa en siete pasos y omite la espera separada de dos ciclos tras cambiar los verbos. Mantiene bloqueada la interacción durante los 60 pasos finales aunque el listado termina la escena antes de las dos esperas. No reproduce la gestión de caché de trajes de 44.
+La implementación parcial en game/rooms/visita.hpp usa desplazamientos de cámara 144 y 128 para una vista de 320 píxeles. Dibuja el interior como una fase de la visita, sin cambiar la sala lógica. Cuenta nueve ciclos antes del saludo, incluidos los dos que el listado sitúa tras cambiar los verbos. La fase de salida devuelve el control antes de las dos esperas. A los 30 pasos de simulación comienza la marcha del tendero y a los 60 la cámara vuelve al protagonista. El guardado espera a que acabe la salida. No reproduce la gestión de caché de trajes de 44.
 
 `python research/carla.py --check` comprueba la secuencia del guion, las condiciones de carga de 44, los giros de LS 200, los interlocutores y las 19 páginas. Compara los textos CP850 del listado con textos.json y game/dialogues/carla.json conservando pausas, puntuación, espacios y la marca del carácter 0F.
+
+## Atajo a casa de Carla
+
+La primera entrada en 61 basta para descubrir el destino 994. EN detiene el tema del bosque en 0000 y quita la clase 24 de 994 en 0003, antes de consultar el seguimiento del tendero. Desde 85 o 209, fija temporalmente la cámara en 160, espera un ciclo y amplía el recorrido a 160–304. La activación del destino es independiente del duelo, del reclutamiento y de la conversación del tendero.
+
+El motor conserva el descubrimiento en `housePath.discovered`. Al guardar usa `@HOUSE` si falta la presentación personal de Carla. Al cargar también lo deduce de estar en 61, haber hablado con Carla o recordar los saludos del tendero. `@VISIT` sigue representando exclusivamente la memoria de SC 121. El descubrimiento se aplica tanto a la selección del destino como al nombre que aparece bajo el cursor.
+
+### Entrada desde el mapa
+
+En game/rooms/0085.json, 994 se llama Sword Master, ocupa 16 × 16 píxeles desde (88,40) y acepta el verbo 10. Comparte con el cruce 866 la aproximación (72,87). La ruta usa el fondo y la máscara del mapa y el traje 3 de viaje. Las tres áreas son segmentos de profundidad 1 y escala 255. EN de 85 las bloquea en 0061–0069 con el valor 128.
+
+| Área | Inicio | Fin |
+|---|---|---|
+| 43 | 71,86 | 75,71 |
+| 44 | 75,71 | 93,66 |
+| 45 | 93,66 | 92,51 |
+
+OC 994 activa las tres áreas, fija la velocidad (2,2) y espera a que el protagonista llegue a (92,51). En 0049–0052 comprueba si SC 64 sigue activo. Solo en ese caso lo reinicia directamente en su última etapa, la sala 61. La entrada por 719 continúa hasta (13,125). En game/rooms/isla.hpp, HousePath utiliza una copia del mapa con las tres áreas habilitadas durante el recorrido automático. La navegación ordinaria mantiene el bloqueo.
+
+### Salida y regreso al cruce
+
+El camino 719 ocupa los 24 píxeles de la izquierda de la sala 61 en toda su altura. Su aproximación está en (−10,109). La entrada del verbo 90 termina en 0021. La entrada por defecto 255 ejecuta la salida en 0022. Si ya hay algún tripulante y todavía no se ha visto el escondrijo, se activa el bit 447 y se llama a SC 118 con destino 866 de la sala 85. Los bits 88, 89 y 76 corresponden a Meathook, Carla y Otis. SC 118 conserva el destino también al saltar la escena. La salida ordinaria carga directamente 866. Desde el tesoro, OC 727 de 64 carga el mismo cruce.
+
+EN de 85, en la rama con el bit 453 a cero, comprueba la sala anterior en 0113 y 012D. Si venimos de 61 o 64, espera a que termine LS 203 antes de iniciar SC 24. LS 203 habilita las tres áreas y sitúa al protagonista en (92,51) desde 61 o en (82,66) desde 64. Tras un ciclo camina a (72,87) a velocidad (2,2) y vuelve a bloquear las áreas al terminar. El regreso desde el escondrijo se trata aparte porque SC 118 carga otras salas durante el interludio.
+
+La cobertura de OC 994 y LS 203 es parcial. `python research/seguimiento.py` verifica la tabla de verbos, el acceso, las áreas, las dos ramas de regreso y la llamada al escondrijo. El control estático no mide la cadencia de la marcha ni la posición de cada fotograma.

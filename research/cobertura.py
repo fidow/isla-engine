@@ -219,6 +219,8 @@ partial(35,'LS218 OC449','game/dialogues/vendedor.hpp','Conversación y comprave
 partial(63,'EN SC120','game/dialogues/vendedor.hpp','Lectura del pergamino y pistas de baile')
 
 partial(85,'OC866',coast,'Entrada al cruce del bosque')
+partial(85,'OC994',coast,'Atajo a la residencia de Carla tras descubrirla y reanudación del seguimiento del tendero')
+partial(85,'LS203',coast,'Regreso al cruce desde la residencia de Carla o desde el claro del tesoro')
 partial(58,'EN',island,'Selección de variantes, áreas y capas generadas desde bosque.json')
 partial(58,'LS200 LS203 LS204 LS205 OC662',coast,'Acceso, cartel y barranco')
 partial(58,'OC666 OC667 OC668 OC669',coast,'Caminos, entradas y comprobación del mapa')

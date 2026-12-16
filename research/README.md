@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 942 tienen cobertura parcial y 707 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 210 con lógica por revisar.
+De los 1.649 bloques, 944 tienen cobertura parcial y 705 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 208 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -294,7 +294,7 @@ Para las transiciones directas se exige exactamente una carga de sala y la instr
 
 En [el muelle](muelle.md), SC 140 inicia el tema 117 y lo enlaza con el bucle 118. El control de temas comprueba las llamadas, la repetición de las partituras y su parada al salir de la sala 33. Se mantienen 73 llamadas directas identificadas y 20 temas.
 
-El título de la sala 97 usa la variable 82 (105), el debate de la 19 usa 77 (102) y la entrada del bosque usa 86 (109) salvo durante SC 64. El [seguimiento del tendero](seguimiento.md) usa 93 (114). `python research/seguimiento.py` verifica los doce tramos, los plazos, el puente y las condiciones musicales. La variable 94 (115) aparece en la tienda de vudú y durante la preparación de la receta. El motor aproxima el punto de inicio al mareo y al salto hasta el despertar. No reproduce todavía todas las variantes de hardware. Las partituras son las de la copia aportada, con síntesis propia y temporización pendiente de calibración.
+El título de la sala 97 usa la variable 82 (105), el debate de la 19 usa 77 (102) y la entrada del bosque usa 86 (109) salvo durante SC 64. El [seguimiento del tendero](seguimiento.md) usa 93 (114). `python research/seguimiento.py` verifica los doce tramos, los plazos, el puente, las condiciones musicales y el [atajo a casa de Carla](seguimiento.md#atajo-a-casa-de-carla). La variable 94 (115) aparece en la tienda de vudú y durante la preparación de la receta. El motor aproxima el punto de inicio al mareo y al salto hasta el despertar. No reproduce todavía todas las variantes de hardware. Las partituras son las de la copia aportada, con síntesis propia y temporización pendiente de calibración.
 
 ## Efectos del controlador AD
 

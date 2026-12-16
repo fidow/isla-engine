@@ -761,7 +761,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 85,LS_0200,parcial,game/rooms/costa.hpp,"Detección del peaje, puente y acceso al gimnasio",src/salas/DISK_0004/LE/LF_0085/RO/LS_0200.sc,24a38fe401bee2f23cbd841b19a3ae467fbdad71923bb445846339e7be0fa6e1
 85,LS_0201,parcial,game/rooms/isla.hpp,Mapa y nombres de destinos,src/salas/DISK_0004/LE/LF_0085/RO/LS_0201.sc,eb5c6e3da2e54dbaf85e4302350e8e1aaf5e4e29305fca2a152377b42dc2ae81
 85,LS_0202,parcial,game/rooms/camino.hpp,"Viajeros, rutas, selección de rival y regreso al mapa",src/salas/DISK_0004/LE/LF_0085/RO/LS_0202.sc,d1514d8524c509e2a97d702a041dd912734adb9c0a4458d0214677ffeee759c7
-85,LS_0203,sin revisar,,,src/salas/DISK_0004/LE/LF_0085/RO/LS_0203.sc,e52fba1dda6a6bb05d5687acbea99664460ad5a523c6e92c08ca4f8c3108764c
+85,LS_0203,parcial,game/rooms/costa.hpp,Regreso al cruce desde la residencia de Carla o desde el claro del tesoro,src/salas/DISK_0004/LE/LF_0085/RO/LS_0203.sc,e52fba1dda6a6bb05d5687acbea99664460ad5a523c6e92c08ca4f8c3108764c
 85,OC_0864,parcial,game/rooms/costa.hpp,Destinos con ruta de ida y vuelta,src/salas/DISK_0004/LE/LF_0085/RO/OC_0864.sc,5aec62b26dac6d9cebec4999f7ecaf8a42eadf92c3d61626e367c63be5a638e0
 85,OC_0865,parcial,game/rooms/costa.hpp,Destinos con ruta de ida y vuelta,src/salas/DISK_0004/LE/LF_0085/RO/OC_0865.sc,d904f92a62491e420006afd117e06c6da9a57963b4e82a560d877e4fe2b39915
 85,OC_0866,parcial,game/rooms/costa.hpp,Entrada al cruce del bosque,src/salas/DISK_0004/LE/LF_0085/RO/OC_0866.sc,80b9ffd099ec9704e48936125c41966a4404bac05ffd0fa5e1e00c60a736e778
@@ -771,7 +771,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 85,OC_0870,parcial,game/rooms/costa.hpp,Acceso desde las luces al astillero,src/salas/DISK_0004/LE/LF_0085/RO/OC_0870.sc,4395792b1d39f4eef5d580e65ce399acabea7425ba46725bab078e97d9d7d9f5
 85,OC_0871,parcial,game/rooms/costa.hpp,"Detección del peaje, puente y acceso al gimnasio",src/salas/DISK_0004/LE/LF_0085/RO/OC_0871.sc,8673c3b9b480924ce72ef294659f7d350acfcfa0e7d63bfd213d51a5235db904
 85,OC_0872,parcial,game/rooms/costa.hpp,Destinos con ruta de ida y vuelta,src/salas/DISK_0004/LE/LF_0085/RO/OC_0872.sc,4bb2c0fac96e166d7cc5f3d16fd272a506640144cd57b52a750f781ca69b8fb1
-85,OC_0994,sin revisar,,,src/salas/DISK_0004/LE/LF_0085/RO/OC_0994.sc,0d8b7b85149635c8e9e4969a5237933df089e24d8135e9f723668974b764d2b3
+85,OC_0994,parcial,game/rooms/costa.hpp,Atajo a la residencia de Carla tras descubrirla y reanudación del seguimiento del tendero,src/salas/DISK_0004/LE/LF_0085/RO/OC_0994.sc,0d8b7b85149635c8e9e4969a5237933df089e24d8135e9f723668974b764d2b3
 85,SC_0111,parcial,game/rooms/camino.hpp,"Viajeros, rutas, selección de rival y regreso al mapa",src/salas/DISK_0004/LE/LF_0085/SC_0111.sc,eecd81d9da585b38c0c057381c097eef04ef98628d8a3f56faa28269ead5ba57
 88,SC_0070,parcial,game/rooms/camino.hpp,"Inicio, ventana de seis opciones, desplazamiento y salida",src/salas/DISK_0004/LE/LF_0088/SC_0070.sc,d060386741662923b9e6882eae6420b27e5ac8b98118f0fb57b8e10b143c94b1
 88,SC_0071,parcial,game/dialogues/duelos.hpp,Reglas de puntuación y aprendizaje para los duelos,src/salas/DISK_0004/LE/LF_0088/SC_0071.sc,460530ab0e92ad9eea3d0383c79bb716fbdb7f44f55bc9c697b9441a32887c8c

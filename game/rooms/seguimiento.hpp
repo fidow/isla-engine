@@ -18,6 +18,10 @@ struct Trail {
     int limit()const{return room()==33||room()==85?1800:900;}
     void stop(){index=-1;music=crossing=false;wait=steps=0;guide.path.clear();}
     void start(){stop();index=0;}
+    void resumeAtHouse(){
+        if(!room())return;
+        start();index=int(std::size(legs))-1;
+    }
     void order(int object,Verb action){
         if(object!=442)music=false;
         else if(action==Verb::Walk&&room())music=true;

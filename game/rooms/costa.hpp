@@ -64,6 +64,8 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        if(dest==Location::Master)housePath.discovered=true;
+        else if(visitAtHouse.phase==store::Visit::Leaving)visitAtHouse.phase=store::Visit::Idle;
         if(dest==Location::Store||dest==Location::Master)trail.music=false;
         dockCamera.entry=0;
         if(dest!=Location::Dock)plunge.theme={};
@@ -121,10 +123,14 @@ class Coast : public Mirador {
         using enum woods::Line;
         int here=int(location);
         if(verb==Verb::Walk){
-            if(id==719&&carla.recruited&&!hideoutSeen){
+            if(id==719&&haveCrew()&&!hideoutSeen){
                 hideoutSeen=true;location=Location::Ship;showHideout=true;return;
             }
-            if(id==727||id==719){toMap(island::approach866);return;}
+            if(id==727||id==719){
+                toMap(island::approach866);
+                housePath.begin(hero,id==719?island::HousePath::FromHouse:island::HousePath::FromTreasure);
+                return;
+            }
             if(!woods::contains(here))return;
             for(const auto& exit:forest.get(here).exits)if(exit.id==id){
                 if(here==215&&id!=668){
@@ -180,6 +186,7 @@ class Coast : public Mirador {
             if(!toll.paid)enterBridge(false);
             else arrive(Location::Gym,gym::approach593,{96,132});
             break;
+        case island::HiddenTrail:housePath.begin(hero,island::HousePath::ToHouse);break;
         case island::Fork:enterForest(218,668);break;
         }
     }
@@ -618,7 +625,7 @@ class Coast : public Mirador {
         guard.facing=Left;
     }
     const Hotspot* hit(Point p)const{
-        if(location==Location::Island)return island::landmark(p);
+        if(location==Location::Island)return island::landmark(p,housePath.discovered||carla.met);
         if(p.x<0||p.x>=320||p.y<0||p.y>=144)return nullptr;
         if(location==Location::Deck&&stew.seen){
             for(auto& obj:room().objects)
@@ -1431,6 +1438,7 @@ public:
     }
     store::Trail trail;
     store::Visit visitAtHouse;
+    island::HousePath housePath;
     void ringBell(){
         trail.stop();
         effects.play(sounds::effect0021);
@@ -1513,7 +1521,7 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
-        if(visitAtHouse.active())return;
+        if(housePath.moving()||visitAtHouse.blocking())return;
         if(yard.locked())return;
         if(location==Location::House&&house.birdPanel()){
             auto slot=house.birdKeys.find(code);
@@ -1644,7 +1652,8 @@ public:
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){
-        if(visitAtHouse.active()){visitAtHouse.skip();return;}
+        if(housePath.moving())return;
+        if(visitAtHouse.blocking()){visitAtHouse.skip();return;}
         if(pole.moving())return;
         if(ratBusy()){ratPages.clear();return;}
         if(pirates.active()){pirates.skip();return;}
@@ -1719,7 +1728,8 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
-        if(visitAtHouse.active()){
+        if(housePath.moving())return;
+        if(visitAtHouse.blocking()){
             if(secondary)visitAtHouse.skip();else visitAtHouse.pages.advance();
             return;
         }
@@ -2151,6 +2161,13 @@ public:
         }
         if(visitAtHouse.active()){
             visitAtHouse.step(hero,screen,trail.room()!=0);
+            if(visitAtHouse.blocking())return;
+        }
+        if(housePath.moving()){
+            if(housePath.step(hero)){
+                trail.resumeAtHouse();
+                arrive(Location::Master,master::approach719,{13,125});
+            }
             return;
         }
         if(plunge.active()||location==Location::Dock)plunge.theme.step();
@@ -2571,7 +2588,8 @@ public:
             if(signTicks>80)screen.tile(woods::turningSign,{160,96},0);
         }
         if(location==Location::Island){
-            island::render(screen,hero,actions.cursor,circusDiscovered,nameTicks);
+            if(housePath.moving())hero.render(screen,0,255,false,false,&island::traveller);
+            else island::render(screen,hero,actions.cursor,circusDiscovered,nameTicks,housePath.discovered||carla.met);
             road.drawMap(screen,actions.cursor);
             trail.draw(screen,current,int(location));
             if(missingRoom){
@@ -2632,7 +2650,10 @@ public:
         }else if(location==Location::Jail&&prison.pouring())prison.drawPour(screen,hero,scale);
         else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
         else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
-        if(visitAtHouse.active()){visitAtHouse.exterior(screen,hero,trail.room()!=0);return;}
+        if(visitAtHouse.active()){
+            visitAtHouse.exterior(screen,hero,trail.room()!=0);
+            if(visitAtHouse.blocking())return;
+        }
         if(location==Location::Foyer)estate::Estate::foreground(screen);
         if(estateState.active()){estateState.overlay(screen);return;}
         if(carla.active()){

@@ -93,14 +93,44 @@ inline const Room* findRoom(int number,woods::State state={}){
 namespace island {
 enum Landmark { Island=864,Coast=865,Fork=866,Circus=867,Lookout=868,Bridge=869,
                 Lights=870,House=871,Town=872,HiddenTrail=994 };
-inline const Hotspot* landmark(Point p){
+// OC 994 y LS 203 abren tres zonas solo durante el recorrido automático.
+struct HousePath {
+    enum Phase { Free, ToHouse, FromHouse, FromTreasure };
+    Phase phase=Free;
+    bool discovered=false;
+    static const WalkMap& openMap(){
+        static const WalkMap opened=[](){
+            auto map=walkmap;
+            for(int i=43;i<=45;++i)map.areas.at(i).flags=0;
+            return map;
+        }();
+        return opened;
+    }
+    bool moving()const{return phase!=Free;}
+    void begin(Actor& hero,Phase direction){
+        phase=direction;
+        if(direction!=ToHouse)hero.pos=direction==FromHouse?Point{92,51}:Point{82,66};
+        hero.walk(openMap(),direction==ToHouse?Point{92,51}:approach866);
+        // El cruce del guion queda un píxel por debajo de la línea transitable.
+        if(direction!=ToHouse&&!hero.path.empty()&&hero.path.back()!=approach866)
+            hero.path.push_back(approach866);
+    }
+    bool step(Actor& hero){
+        hero.step(2,2);
+        if(!hero.path.empty())return false;
+        bool arrived=phase==ToHouse;
+        phase=Free;
+        return arrived;
+    }
+};
+inline const Hotspot* landmark(Point p,bool discovered=false){
     auto obj=scene.find(p);
-    if(obj&&obj->id==HiddenTrail)return nullptr;
+    if(obj&&obj->id==HiddenTrail&&!discovered)return nullptr;
     return obj;
 }
-inline void render(Screen& screen,const Actor& hero,Point cursor,bool circusDiscovered,int nameTicks){
+inline void render(Screen& screen,const Actor& hero,Point cursor,bool circusDiscovered,int nameTicks,bool discovered=false){
     hero.render(screen,0,255,false,false,&traveller);
-    if(auto obj=landmark(cursor)){
+    if(auto obj=landmark(cursor,discovered)){
         std::u32string title=obj->id==Circus&&circusDiscovered?U"circo":obj->name;
         screen.speech(title,std::clamp(cursor.x,40,280),cursor.y-4,15);
     }else if(nameTicks>0)screen.speech(U"Guybrush",hero.pos.x,hero.pos.y-5,15);

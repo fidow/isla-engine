@@ -316,9 +316,15 @@ Las marcas opcionales `@THEME`, `@CROSS` y `@TRAIL` guardan la música, el cruce
 
 Al entrar en la sala 61 con el seguimiento activo, Guybrush se acerca al escondite y espera al tendero. La sala 44 muestra el encuentro. Un clic adelanta una página. Escape permite saltar el encuentro después del comentario de Guybrush y de la llegada del tendero.
 
-La secuencia está en `game/rooms/visita.hpp` y los textos en `game/dialogues/carla.json`. La marca opcional `@VISIT` se guarda al haber completado los dos saludos. Es independiente del primer diálogo personal de Guybrush con Carla. El motor mantiene el control de la cámara y la entrada durante los 60 pasos finales de la despedida. En el listado original la escena termina antes de esas dos esperas.
+La secuencia está en `game/rooms/visita.hpp` y los textos en `game/dialogues/carla.json`. La marca opcional `@VISIT` se guarda al haber completado los dos saludos. Es independiente del primer diálogo personal de Guybrush con Carla. Al regresar al exterior ya se puede caminar. La cámara mantiene el encuadre durante los 60 pasos de la despedida. Para guardar hay que esperar a que termine.
 
 La prueba nativa de pueblo recorre las dos conversaciones y la interrupción temprana. `python tests/visita.py` adelanta el recorrido del tendero hasta la casa, reconoce los dos fondos en Chromium y comprueba la vuelta al exterior tras recargar.
+
+### Atajo a la residencia
+
+Visita la casa de Carla y regresa al mapa. Al pasar el ratón por el extremo del camino situado al norte del cruce aparece el nombre del destino. Pulsa allí para subir por el sendero. Si el tendero sigue de camino, la visita continúa en la casa.
+
+`island::HousePath` utiliza una copia del mapa con las áreas 43 a 45 abiertas solo durante la marcha automática. El regreso desde el tesoro empieza más abajo y no descubre la casa. La marca `@HOUSE` conserva el descubrimiento cuando Guybrush aún no conoce a Carla. Al cargar partidas antiguas también se reconoce la casa por la sala actual, una presentación previa o la visita del tendero. La prueba `python tests/atajo.py` comprueba la etiqueta y el acceso tras recargar en la web local.
 
 ### Taberna
 

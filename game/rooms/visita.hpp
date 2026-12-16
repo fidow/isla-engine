@@ -11,7 +11,8 @@ struct Visit {
     Dialogue pages;
     Actor keeperAtHouse{keeper,{370,75},Right};
     bool active()const{return phase!=Idle;}
-    bool indoors()const{return phase==Greetings||phase==Conversation;}
+    bool blocking()const{return active()&&phase!=Leaving;}
+    bool indoors()const{return (phase==Pause&&ticks>=7)||phase==Greetings||phase==Conversation;}
     void begin(Actor& hero){
         phase=Approach;ticks=0;
         keeperAtHouse.pos={370,75};keeperAtHouse.path.clear();keeperAtHouse.tick=0;
@@ -50,7 +51,7 @@ struct Visit {
             if(!following){phase=Pause;ticks=0;}
             break;
         case Pause:
-            if(ticks>=7){phase=Greetings;say("hello",true);say("goAway",false);}
+            if(ticks>=9){phase=Greetings;say("hello",true);say("goAway",false);}
             break;
         case Greetings:
             if(!pages.empty())break;
