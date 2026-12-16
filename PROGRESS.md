@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.70 · Los tres folletos de Stan
+
+Los tres títulos ya estaban en el inventario. Ahora el clic derecho en el poblado lee el folleto incluso con «Dar» activo y cancela la selección anterior. En la isla habla Guybrush. La entrega retira solo el folleto de navegación. El barco y la isla comparten la definición de los tres objetos.
+
+La auditoría reconoce las comillas de los listados y contrasta nueve entradas de verbo con el catálogo de textos. Hay 979 de 1.152 bloques con cobertura parcial (85,0 %). Los 173 restantes contienen lógica sin revisar. Sigue pendiente contrastar el uso de cada folleto con otros objetos.
+
 ## 0.61.69 · Animaciones nuevas y personajes en salas personalizadas
 
 El editor crea acciones y capas a partir de los dibujos de cada traje. La composición de una sala admite hasta 32 personajes con posición y acción propias. El compilador incorpora los trajes utilizados en las salas del visor y F7 reproduce las pistas. Queda incorporar comportamiento e interacción a estos personajes. La cobertura de la lógica se mantiene en 976 de 1.152 bloques (84,7 %).

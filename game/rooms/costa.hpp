@@ -402,8 +402,14 @@ class Coast : public Mirador {
         if(!cabin.page)return {landing.fruitName(),yard.compass?U"brújula magnética":U"",
             yard.card?U"tarjeta de visita":U"",carla.hasShirt(barTalk.memory)?U"camiseta":U"",
             plunge.hasLetter?pier::lines.at("letter").front():U""};
-        return {U"folleto de Stan I",(landing.atlas.tribe.guide||landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide)?U"":U"folleto de Stan II",U"folleto de Stan III",
+        return {departure::leaflets[0].label,(landing.atlas.tribe.guide||landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide)?U"":departure::navigationLeaflet.label,departure::leaflets[2].label,
                 cabin.book?U"libro polvoriento":U"",purse.name()};
+    }
+    void readIslandLeaflet(int row){
+        landing.selectedItem=landing.gap.selected=0;
+        for(auto& page:departure::lines.at(departure::leaflets[row].title))
+            landing.text.say(Voice::Player,page);
+        actions.selected=Verb::Walk;
     }
     void inspectIsland(Point p,bool secondary=false){
         if(weddingRoom(location)){
@@ -434,8 +440,12 @@ class Coast : public Mirador {
             else atlas.inspectOptic(verb,landing.text);
             return;
         }
+        if(cabin.page==1&&row<3&&secondary&&!landing.atlas.tribe.offering()){
+            readIslandLeaflet(row);
+            return;
+        }
         if(cabin.page==1&&row==1&&location==Location::Village&&landing.atlas.tribe.hostsPresent()&&actions.selected==Verb::Give){
-            landing.selectedItem=860;return;
+            landing.selectedItem=departure::navigationLeaflet.id;return;
         }
         if(landing.atlas.tribe.offering()){
             if(cabin.page==fruitPage)landing.atlas.tribe.offer(0,0,landing.text);
@@ -545,19 +555,19 @@ class Coast : public Mirador {
             if(row==1||row==2)say(shipyard::lines.at(row==1?"readCompass":"readCard"));
             if(row==3)say(duel::carla::lines.at("read"));
             if(row==4)for(auto key:{"address","warning","signature"})say(pier::lines.at(key));
-        }else if(row<3)landing.say(row==0?"leaflet1":row==1?"leaflet2":"leaflet3");
+        }else if(row<3){readIslandLeaflet(row);return;}
         else if(row==3)for(auto key:{"intro","directions","march12","march17","march23","april2","april3",
                               "april4","hope","april5","end"})landing.say(key);
         else landing.text.say(Voice::Player,purse.look());
         actions.selected=Verb::Walk;
     }
     int cargoId(int row)const{
-        static constexpr int ids[][5]={{859,860,861,80,92},{81,88,800,0,449},{391,721,0,940,497},
+        static constexpr int ids[][5]={{departure::leaflets[0].id,departure::navigationLeaflet.id,departure::leaflets[2].id,80,92},{81,88,800,0,449},{391,721,0,940,497},
                                       {182,175,91,904,409},{183,251,108,105,95}};
         return ids[cabin.page][row];
     }
     std::array<std::u32string,5> cargo()const{
-        if(!cabin.page)return {U"folleto de Stan I",U"folleto de Stan II",U"folleto de Stan III",
+        if(!cabin.page)return {departure::leaflets[0].label,departure::navigationLeaflet.label,departure::leaflets[2].label,
                               cabin.book?U"libro polvoriento":U"",cabin.bookmark?U"marcapágina":U""};
         if(cabin.page==1)return {cabin.pen?U"pluma":U"",cabin.ink?U"tinta":U"",yard.compass?U"brújula magnética":U"",
                                 yard.card?U"tarjeta de visita":U"",vendor.owns?U"mapa":U""};
@@ -608,7 +618,7 @@ class Coast : public Mirador {
                 cabin.bookmark=true;
                 for(auto key:{"intro","directions","march12","march17","march23","april2","april3",
                               "april4","hope","april5","end"})narrateShip(key);
-            }else narrateShip(row==0?"leaflet1":row==1?"leaflet2":row==2?"leaflet3":"bookmark");
+            }else narrateShip(row<3?departure::leaflets[row].title:"bookmark");
         }else if(cabin.page==1){
             if(!row)narrateShip(!secondary&&actions.selected==Verb::Use?"write":"pen");
             if(row==2||row==3)for(auto& t:shipyard::lines.at(row==2?"readCompass":"readCard"))message(t);

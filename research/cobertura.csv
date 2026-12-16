@@ -386,9 +386,9 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 83,LS_0203,parcial,game/cinematics/muelle.hpp,"Encuentro con el vigía, entrega de la carta y música del juramento al volver del agua",src/salas/DISK_0002/LE/LF_0083/RO/LS_0203.sc,5161adde1f143d583d81ce226857080bb7daafe0309d3ed4a5944dbf6676e38f
 83,LS_0204,parcial,game/cinematics/boda.hpp,"Muelle de la cuarta parte, cuatro respuestas y desvío de la izquierda",src/salas/DISK_0002/LE/LF_0083/RO/LS_0204.sc,3352867cdac48e21536a8aa4cb7cc6b1a2acb877e2608eb796d0fb32e939fb27
 83,LS_0205,parcial,game/cinematics/boda.hpp,"Muelle de la cuarta parte, cuatro respuestas y desvío de la izquierda",src/salas/DISK_0002/LE/LF_0083/RO/LS_0205.sc,578f92da4e330c215b7a389906c2d3a9bd53f50414cfb89389ea249f3b1cd36f
-83,OC_0859,sin revisar,,,src/salas/DISK_0002/LE/LF_0083/RO/OC_0859.sc,56599eb21306f27bc7a4b258ee0ce77c2122fd516aa82e242e90cab001ed6c59
-83,OC_0860,sin revisar,,,src/salas/DISK_0002/LE/LF_0083/RO/OC_0860.sc,18828e580753dbe27dab4721c85b530261f3bad828298b526dd3f2bbf1c6db10
-83,OC_0861,sin revisar,,,src/salas/DISK_0002/LE/LF_0083/RO/OC_0861.sc,cd860cbc378f63638159b50f5c402db27ede33f5a6cf2beef56f4c81834a6729
+83,OC_0859,parcial,game/rooms/costa.hpp,"Lectura de los tres folletos de Stan en el barco y la isla, selección y retirada del de navegación",src/salas/DISK_0002/LE/LF_0083/RO/OC_0859.sc,56599eb21306f27bc7a4b258ee0ce77c2122fd516aa82e242e90cab001ed6c59
+83,OC_0860,parcial,game/rooms/costa.hpp,"Lectura de los tres folletos de Stan en el barco y la isla, selección y retirada del de navegación",src/salas/DISK_0002/LE/LF_0083/RO/OC_0860.sc,18828e580753dbe27dab4721c85b530261f3bad828298b526dd3f2bbf1c6db10
+83,OC_0861,parcial,game/rooms/costa.hpp,"Lectura de los tres folletos de Stan en el barco y la isla, selección y retirada del de navegación",src/salas/DISK_0002/LE/LF_0083/RO/OC_0861.sc,cd860cbc378f63638159b50f5c402db27ede33f5a6cf2beef56f4c81834a6729
 83,OC_0862,parcial,game/cinematics/muelle.hpp,"Caída, regreso, conversación según pruebas y salidas",src/salas/DISK_0002/LE/LF_0083/RO/OC_0862.sc,1c6bc9b0b9c01e8cd71e8a7ca92b8de497d63d79033aa3296284525e04417dab
 83,OC_0863,parcial,game/cinematics/muelle.hpp,"Caída, regreso, conversación según pruebas y salidas",src/salas/DISK_0002/LE/LF_0083/RO/OC_0863.sc,bdf37e102c06a18bd466dae698ea70d63f2afc0a2e15c298b878098df859f766
 83,OC_0936,parcial,game/cinematics/desenlace.hpp,Examinar al perseguidor y usar la cerveza en el muelle,src/salas/DISK_0002/LE/LF_0083/RO/OC_0936.sc,5c77a865c502aa957b67a9e93beffaf7009d9460c43f4eab6d2208846a38bedd

@@ -44,7 +44,11 @@ def audit():
             obj=int(record['bloque'][3:])
             key=f'{room:03}:OC#{obj:04}'
             for verb,offset,pages in direct(raw.decode('utf8').splitlines()):
-                if list(pages) not in catalogue.get(key,[]):continue
+                # En los listados la comilla doble del juego se representa con un acento grave.
+                variants=catalogue.get(key,[])
+                if list(pages) not in variants:
+                    pages=tuple(page.replace(chr(96),'"') for page in pages)
+                    if list(pages) not in variants:continue
                 results.append(dict(sala=room,objeto=obj,verbo=verb,inicio=f'{offset:04X}',
                     bloque=record['estado'],claves=editable.get(pages,[])))
     return sorted(results,key=lambda r:(r['sala'],r['objeto'],r['verbo']))

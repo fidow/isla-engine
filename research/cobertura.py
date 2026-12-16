@@ -28,6 +28,7 @@ town='game/rooms/pueblo.hpp'
 kitchen='game/rooms/cocina.hpp'
 island='game/rooms/isla.hpp'
 landing='game/cinematics/playa.hpp'
+partial(83,'OC859 OC860 OC861',coast,'Lectura de los tres folletos de Stan en el barco y la isla, selección y retirada del de navegación')
 partial(20,'EN LS201 LS202',landing,'Llegada, mono, visita de Herman y despertar')
 partial(19,'SC104',landing,'Desde 005E, vuelo en el mar, título de parte III y llegada a la playa desde F8')
 partial(98,'EN EX',landing,'Título de pantalla completa, ocultación de acciones y retorno a la escena de playa')

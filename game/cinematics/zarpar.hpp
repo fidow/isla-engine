@@ -13,6 +13,19 @@ constexpr Destination destination(bool trials,bool letter,bool ship,bool otis,bo
     return letter?Destination::Town:Destination::Kidnapping;
 }
 
+// OC 859–861. El orden de entrega se conserva en las dos páginas de inventario.
+struct Leaflet {
+    int id;
+    const char32_t* label;
+    const char* title;
+};
+inline constexpr std::array<Leaflet,3> leaflets{{
+    {859,U"folleto de Stan I","leaflet1"},
+    {860,U"folleto de Stan II","leaflet2"},
+    {861,U"folleto de Stan III","leaflet3"}
+}};
+inline constexpr auto navigationLeaflet=leaflets[1];
+
 // LS 200. La vista consume cada intervención cuando ha mostrado todas sus páginas.
 // Las fases sin texto esperan la animación correspondiente antes de avanzar.
 struct Boarding {
@@ -22,7 +35,6 @@ struct Boarding {
     struct Line { Speaker speaker; std::string_view key; };
     static constexpr std::array<std::string_view,4> otis{"friend","liar","join","tillie"};
     static constexpr std::array<std::string_view,4> carla{"attitude","carla","store","cow"};
-    static constexpr std::array<int,3> leaflets{859,860,861};
     static constexpr std::array<int,10> leftBehind{402,410,630,586,331,373,374,375,376,377};
     Phase phase=Phase::Idle;
     std::deque<Line> lines;

@@ -5,6 +5,7 @@ sala,objeto,verbo,inicio,bloque,claves
 7,87,9,00BB,parcial,camarote.metal
 7,92,9,0023,parcial,camarote.bookmark
 7,165,8,0061,parcial,camarote.rest
+7,165,9,0034,parcial,camarote.sheets
 8,94,9,00C4,parcial,sopa.barrels
 8,97,1,002A,parcial,camarote.rustLocked
 8,97,9,0048,parcial,camarote.rusty
@@ -42,8 +43,8 @@ sala,objeto,verbo,inicio,bloque,claves
 19,268,10,0029,parcial,sopa.far
 20,270,9,0026,parcial,playa.beach270
 20,273,9,002B,parcial,playa.beach273
-20,274,9,0028,sin revisar,playa.beach273
-20,275,9,0028,sin revisar,playa.beach273
+20,274,9,0028,parcial,playa.beach273
+20,275,9,0028,parcial,playa.beach273
 20,277,9,0042,parcial,playa.villageKey
 20,278,9,005A,parcial,playa.beach278
 20,290,7,0039,parcial,playa.beach290
@@ -52,8 +53,8 @@ sala,objeto,verbo,inicio,bloque,claves
 25,164,6,009F,parcial,playa.hermanNo
 25,164,7,009F,parcial,playa.hermanNo
 25,164,11,009F,parcial,playa.hermanNo
-25,298,9,0028,sin revisar,playa.beach273
-25,299,9,0028,sin revisar,playa.beach273
+25,298,9,0028,parcial,playa.beach273
+25,299,9,0028,parcial,playa.beach273
 25,300,1,0056,parcial,
 25,300,9,003C,parcial,
 25,309,9,002C,parcial,playa.villageFruit
@@ -109,6 +110,8 @@ sala,objeto,verbo,inicio,bloque,claves
 30,403,2,0149,parcial,tienda.closed
 31,418,9,0083,parcial,carcel.nervous
 32,935,9,0033,parcial,desenlace.laneRival
+32,953,9,0027,parcial,
+35,451,9,0021,parcial,
 35,472,9,0020,parcial,grog.minutes0020
 37,482,6,0036,parcial,meathook.stuck
 37,482,7,0036,parcial,meathook.stuck
@@ -175,6 +178,7 @@ sala,objeto,verbo,inicio,bloque,claves
 58,656,9,002B,parcial,bosque.camp
 58,657,9,002E,parcial,bosque.plant
 58,658,9,0027,parcial,bosque.bones
+58,662,9,0042,parcial,bosque.danger
 58,663,9,002E,parcial,bosque.roots
 58,670,9,0033,parcial,bosque.petal
 59,671,1,0141,parcial,astillero.machineOpen
@@ -232,9 +236,19 @@ sala,objeto,verbo,inicio,bloque,claves
 77,805,255,0059,parcial,
 77,806,9,0035,parcial,
 77,806,255,0054,parcial,
+77,995,9,0027,parcial,playa.ghostSign
 80,842,9,002D,parcial,playa.crack842
 80,844,9,0040,sin revisar,
 80,845,9,003C,sin revisar,
 80,846,9,0047,sin revisar,
 80,848,9,002B,sin revisar,
+83,859,1,002E,parcial,zarpar.leaflet1
+83,859,8,002E,parcial,zarpar.leaflet1
+83,859,9,002E,parcial,zarpar.leaflet1
+83,860,1,002E,parcial,zarpar.leaflet2
+83,860,8,002E,parcial,zarpar.leaflet2
+83,860,9,002E,parcial,zarpar.leaflet2
+83,861,1,002E,parcial,zarpar.leaflet3
+83,861,8,002E,parcial,zarpar.leaflet3
+83,861,9,002E,parcial,zarpar.leaflet3
 83,936,9,0033,parcial,desenlace.dockRival

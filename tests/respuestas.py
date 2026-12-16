@@ -19,4 +19,8 @@ expected={(98,1):'emptyBarrelsOpen',(98,9):'emptyBarrelsLook',
 for (obj,verb),key in expected.items():
     matches=[r for r in rows if (r['sala'],r['objeto'],r['verbo'])==(8,obj,verb)]
     assert len(matches)==1 and 'camarote.'+key in matches[0]['claves'],(obj,verb,key)
-print('OK siete entradas de bodega y exclusión de instrucciones adicionales')
+for number in range(1,4):
+    entries=[r for r in rows if (r['sala'],r['objeto'])==(83,858+number)]
+    assert [(r['verbo'],r['inicio']) for r in entries]==[(v,'002E') for v in (1,8,9)]
+    assert all(f'zarpar.leaflet{number}' in r['claves'] for r in entries)
+print('OK siete entradas de bodega, nueve de folletos y exclusión de instrucciones adicionales')

@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [inventario de Stan](game/cinematics/zarpar.hpp) se distinguen los tres títulos y la entrega del folleto de navegación. Queda comparar las combinaciones con otros objetos en ambas partes de la aventura.
+
 El [vuelo a la isla](research/vuelo_isla.md) ya enlaza el mar, el título musical y la playa en F8. Queda conectar la cubierta con la entrada en el mar y contrastar la cadencia con DOS.
 
 Los [encuentros de Herman](research/herman.md) en la cima, la charca, la explanada, las tres playas y el fuerte comparten las preguntas y conservan el orden de las visitas. Queda activar la visita del fuerte por la vía normal y contrastar el movimiento y los gestos del personaje.

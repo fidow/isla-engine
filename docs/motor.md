@@ -779,3 +779,7 @@ python3 tests/animaciones.py --cxx
 g++ -std=c++20 -I. -Ibuild/prueba-actores tests/actores.cpp -o build/prueba-actores/actores
 build/prueba-actores/actores
 ```
+
+## Folletos de Stan
+
+La tabla `departure::leaflets` de `game/cinematics/zarpar.hpp` enlaza los identificadores, las etiquetas y las claves de `game/dialogues/zarpar.json`. En el camarote ocupan las primeras tres filas de la primera página. En la isla están en la segunda página. Con «Dar» seleccionado, el botón izquierdo sobre el segundo folleto prepara la entrega en el poblado. El botón derecho permite leer y cancelar la selección. Los otros dos folletos siguen disponibles después del intercambio.

@@ -1128,6 +1128,40 @@ int main(){
         island=lookout::loadGame(saveGame(*island));
         if(!island||!island->landing.atlas.tribe.favor.knows(Favor::Repeated))return 227;
     }
+    // OC 859–861. El clic secundario lee incluso con Dar y un folleto ya elegido.
+    auto readLeaflets=[](auto& g,bool aboard,bool delivered){
+        using isla::Verb;
+        const char* titles[]={"leaflet1","leaflet2","leaflet3"};
+        auto& dialog=aboard?g.talk.pages:g.landing.text;
+        g.cabin.page=aboard?0:1;
+        for(int row=0;row<3;++row){
+            if(!dialog.empty())return false;
+            g.draw();
+            if(delivered&&row==1){
+                g.click({166,165},true);
+                if(!dialog.empty()||g.landing.selectedItem)return false;
+                continue;
+            }
+            g.key('g');
+            if(g.actions.selected!=Verb::Give)return false;
+            if(!aboard&&!delivered){
+                g.click({166,165});
+                if(g.landing.selectedItem!=860||!dialog.empty())return false;
+            }
+            g.click({166,156+9*row},true);
+            if(g.actions.selected!=Verb::Walk||g.landing.selectedItem)return false;
+            for(const auto& line:lookout::departure::lines.at(titles[row])){
+                if(dialog.empty()||dialog.current().voice!=isla::Voice::Player||dialog.current().text!=line)return false;
+                dialog.advance();
+            }
+            if(!dialog.empty())return false;
+        }
+        return true;
+    };
+    {
+        auto ship=create(destinations[Cabin]);
+        if(!ship||!readLeaflets(*ship,true,false))return 396;
+    }
     using Delivery=lookout::departure::GuideDelivery;
     for(int variant=0;variant<5;++variant){
         island=create(destinations[GuideStart]);
@@ -1140,6 +1174,7 @@ int main(){
         island=lookout::loadGame(record);
         if(!island||island->landing.atlas.tribe.visitedHall!=(variant==2))return 228;
         auto& t=island->landing.atlas.tribe;
+        if(!variant&&(!readLeaflets(*island,false,false)||t.guide||t.busy()))return 397;
         island->cabin.page=1;island->draw();
         island->key('g');island->click({166,165});island->click({355-island->screen.camera,116});
         int pages=0,skips=0;bool closeUp=false;
@@ -1179,6 +1214,7 @@ int main(){
         if(!closeUp||!t.guide||t.busy()||island->cabin.page!=3||
            pages!=(variant==0?21:variant==3?0:15)||skips!=(variant==3?3:variant>=2?1:0)||
            !lookout::loadGame(saveGame(*island)))return 231;
+        if(!variant&&!readLeaflets(*island,false,true))return 398;
     }
     island=create(destinations[GuideStart]);island->draw();
     island->key('g');island->click({166,165});
