@@ -1,0 +1,41 @@
+# Seguir al tendero hasta casa de Carla
+
+En la tienda, LS 211 (1124–1129) inicia SC 64 con la sala 34 al salir el tendero si el bit 89 está a cero. La sala de archivo de SC 64 es la 30. Volver a la tienda corta la música en EN (0075). El seguimiento se cancela en LS 204 (0090) o LS 207 (0002).
+
+## Recorrido del actor 11
+
+Cada llamada a SC 64 retira al actor de la sala anterior, pone a cero el segundo temporizador (027D) y coloca al tendero. Espera a que la sala activa coincida con la del tramo. Si el temporizador supera estrictamente el plazo, 035D–0360 retira al actor y detiene el tema. El plazo se expresa en unidades de 1/60 s. Durante la marcha se espera al actor sin comprobar el reloj. Al llegar, 034F encadena otra llamada con la sala siguiente, excepto en 61, donde termina.
+
+| Sala | Partida | Destino del actor | Siguiente | Plazo en segundos | Orden inicial |
+|---|---|---|---|---|---|
+| 34 | 744,125 | 442 | 35 | 30 | 249 |
+| 35 | 242,136 | 458 | 33 | 30 | 249 |
+| 33 | 774,134 | 435 | 85 | 60 | 248 |
+| 85 | 66,106 | 866 | 218 | 60 | sin asignar |
+| 218 | 154,93 | 154,74 | 215 | 30 | 251 |
+| 215 | 255,85 | 666 | 203 | 30 | 251 |
+| 203 | 284,110 | 668 | 202 | 30 | 249 |
+| 202 | 265,110 | 668 | 205 | 30 | 249 |
+| 205 | 46,120 | 669 | 217 | 30 | 248 |
+| 217 | 154,84 | 154,74 | 209 | 30 | 251 |
+| 209 | 111,125 | 662 y después 668 | 61 | 30 | 249 |
+| 61 | 160,135 | 720 | fin | 30 | 249 |
+
+SC 64 usa traje 28 y velocidad (8,2), excepto en el mapa 85 con traje 3, velocidad (2,2) y sustitución del color 4 por el 8. Entre 218 y 217 inclusive el operando de clase es 150. En los demás tramos es 22. En 029B añade 149 si comprueba 150. Con el bit 539 activo y fuera de 209, una orientación final 3 produce las órdenes 2 y 6 y cuatro esperas de un ciclo (032E–0342).
+
+En la variante 215 de la sala 58, OC 666 (005A–00D8) permite ir a 203 aunque falte el mapa 449 si SC 64 está activo. El paso fija el bit 401, que también permite volver a cruzar. La salida 669 a 220 carece de la excepción del guía. En 209, si el puente aún está recogido (bit 546 a cero), el tendero usa el verbo 6 del cartel 662 y espera a que el estado de 502 sea cero antes de ir a 668. Con el puente extendido pasa directamente a 668 tras alcanzar el cartel. En el mapa, OC 994 (0049–0059) puede reenviar SC 64 a 61 si ya se estaba siguiendo al tendero.
+
+## Música
+
+SC 1 de la sala 10 asigna a Var[93] la partitura 114 en 04CB y 164 en la rama alternativa de 0469. El motor usa la 114 en bucle.
+
+- Al entrar en 34, EN instala LS 201 como controlador de verbos si SC 64 está en marcha. Solo interviene para el tipo de evento 2. Ir a (10) sobre 442 llama a LS 202, que arranca el tema si SC 64 sigue activo y la música aún no suena. Otro verbo sobre 442 conserva el tema. Cualquier otro objetivo lo corta. El evento siempre sigue a SC 4.
+- EX de 34 corta el tema si corre SC 120. En caso contrario restaura SC 4. En 85, EN evita iniciar Var[89] si suena Var[93]. En 58, EN evita Var[86] si corre SC 64, incluso en silencio.
+- En el puente, LS 205 guarda en Var[163] el tema 93 si suena o el 86 en otro caso y lo detiene. LS 203 y 204 lanzan el efecto 37, esperan 30 unidades y reinician el tema guardado. Son llamadas indirectas y quedan fuera del recuento de temas directos.
+- Al entrar en 61 con el seguimiento activo, EN llama a SC 121. Este corta el tema en 0005 y consulta después si SC 64 ha terminado.
+
+## Alcance y controles
+
+La cobertura parcial incluye SC 64 y LS 201–202 de 34. En game/rooms/seguimiento.hpp, Trail traduce los plazos a 900 o 1.800 pasos de simulación y reconstruye el avance al cargar. En game/rooms/costa.hpp la selección musical depende del destino y de la fase del cartel. La orientación y el recorrido usan el caminante del motor. Quedan fuera de esta comprobación las órdenes de traje al girarse, las clases exactas, la rama de SC 120, el atajo de OC 994 y la conversación de SC 121.
+
+Ejecutar `python research/seguimiento.py` para cotejar las doce ramas con los listados y las salas, orígenes y salidas con la tabla de C++. `python research/temas.py --check` comprueba la partitura, el bucle, el inicio directo y los cinco cortes directos.

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.50 · Seguir al tendero
+
+Al salir el tendero de la tienda, Guybrush puede seguirlo por la calle alta, el pueblo, el muelle, el mapa y el bosque. Ir al arco 442 activa el tema 114 durante el seguimiento. El guía permite pasar por la salida del fondo del claro 215 sin comprar el mapa y acciona el cartel del barranco. La partida conserva el tramo y el tiempo de espera.
+
+El índice registra 941 de 1.152 bloques con lógica parcialmente implementados (81,7 %). Quedan 211 por revisar. Falta la conversación entre el tendero y Carla al llegar, además de contrastar los gestos de salida y la cadencia con DOS.
+
 ## 0.61.49 · Las mesas de la taberna
 
 Cuatro grupos de comensales alternan entre dos posturas y otros cinco vuelven al reposo en el mismo turno. El fuego y los dos grupos de imágenes del fondo avanzan con cada paso. Si Guybrush ocupa el destino del cocinero, este elige otra vez entre los 29 objetos de servicio. Se conserva el desvío al guardar la partida.

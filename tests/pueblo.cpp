@@ -1013,6 +1013,50 @@ int main(){
         choose(run->shop.masterKnown?master:practice);
         tick(220);
         CHECK(run->shop.away&&!run->shop.active()&&!run->shop.hit({290,110}));
+        CHECK(run->trail.room()==34&&!run->trail.music);
+        {
+            auto state=saveGame(*run);
+            auto copy=loadGame(state);
+            CHECK(copy&&copy->trail.room()==34&&copy->trail.wait==run->trail.wait);
+            auto tag=state.find("@TRAIL 34");
+            CHECK(tag!=std::string::npos);
+            state.replace(tag+7,2,"99");
+            CHECK(!loadGame(state));
+            auto& guide=copy->trail;
+            guide.order(442,Verb::Walk);
+            CHECK(guide.music);
+            guide.order(442,Verb::Look);
+            CHECK(guide.music);
+            guide.order(447,Verb::Walk);
+            CHECK(!guide.music);
+            guide.order(442,Verb::Walk);
+            bool sign=false;
+            for(int here:{34,35,33,85,218,215,203,202,205,217,209,61}){
+                CHECK(guide.room()==here);
+                CHECK(guide.limit()==((here==33||here==85)?1800:900));
+                int frames=0;
+                while(guide.room()==here&&frames++<600){
+                    if(guide.step(here,copy->forest)){
+                        CHECK(here==209&&!sign);
+                        sign=true;copy->forest.ravineOpen=true;
+                    }
+                    if(guide.room()!=here)break;
+                    std::stringstream stream;
+                    guide.write(stream);
+                    store::Trail replay;
+                    CHECK(replay.read(stream,copy->forest));
+                    CHECK(guide.guide.pos==replay.guide.pos&&guide.guide.path==replay.guide.path);
+                    CHECK(guide.music==replay.music&&guide.crossing==replay.crossing);
+                }
+                CHECK(frames>1&&frames<600);
+            }
+            CHECK(sign&&!guide.room()&&!guide.music);
+            guide.start();guide.order(442,Verb::Walk);
+            for(int i=0;i<900;++i)guide.step(30,copy->forest);
+            CHECK(guide.room()==34&&guide.music);
+            guide.step(30,copy->forest);
+            CHECK(!guide.room()&&!guide.music);
+        }
         for(int i=0;i<4;++i){
             auto part=run->shop.safe->demonstration(i);
             for(int j=0;j<part.count;++j){
@@ -1029,7 +1073,7 @@ int main(){
         if(run->shop.active())run->skip();
         run->draw();
         run->click({268,117},true);tick(500);
-        CHECK(!run->shop.away&&run->shop.rang&&run->shop.hasCredit());
+        CHECK(!run->shop.away&&run->shop.rang&&run->shop.hasCredit()&&!run->trail.room());
         CHECK(run->effects.playing(sounds::effect0021));
         CHECK((run->shop.owner.pos==Point{289,135}));
         auto restored=loadGame(saveGame(*run));

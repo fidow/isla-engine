@@ -216,6 +216,7 @@ def export():
     music('0105','voyageTitleMusic')
     music('0102','crewMusic')
     music('0109','forestMusic')
+    music('0114','trailMusic')
     music('0115','mysteryMusic')
     music('0108','openingMusic')
     music('0112','islandMusic')

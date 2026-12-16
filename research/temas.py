@@ -26,6 +26,7 @@ for room,block,offset,key,name in [
     (97,'SC_0119','0015',82,'voyageTitleMusic'),
     (19,'LS_0200','0009',77,'crewMusic'),
     (58,'EN','004E',86,'forestMusic'),
+    (34,'LS_0202','0013',93,'trailMusic'),
     (83,'SC_0140','0000',96,'endingMusic'),
     (83,'SC_0140','000E',97,'creditsMusic'),
     (83,'LS_0203','071E',97,'creditsMusic'),
@@ -35,6 +36,11 @@ for room,block,offset,key,name in [
     assert dict(sala=room,bloque=block,posicion=offset,accion='startSound',
                 variable=key,partitura=tracks[key]) in calls
     assert f"music('{tracks[key]:04d}','{name}')" in generator
+assert tracks[93] == 114 and json.loads((root/'assets/music/0114.json').read_bytes())['loop']
+assert {(c['sala'],c['bloque'],c['posicion']) for c in calls
+        if c['variable']==93 and c['accion']=='stopSound'} == {
+    (30,'EN','0075'), (30,'SC_0064','0360'), (34,'EX','001C'),
+    (34,'LS_0201','001B'), (61,'SC_0121','0005')}
 for key,offset,loop in [(96,'0002',False),(97,'0005',True)]:
     assert dict(sala=33,bloque='EX',posicion=offset,accion='stopSound',
                 variable=key,partitura=tracks[key]) in calls

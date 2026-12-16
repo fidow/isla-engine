@@ -304,6 +304,14 @@ Al completar las tres pruebas, el vigía sale del mirador. Vuelve una vez que ha
 
 En el editor de diálogos, selecciona **Mirador · Vigía**. Las tres claves de esta conversación son `askGovernor`, `lostGovernor` y `alreadyAnswered`. Consulta la [correspondencia con los guiones del mirador y el muelle](../research/vigia.md).
 
+### Seguir al tendero
+
+Pregunta por la maestra en la tienda. Cuando el tendero salga, abre la puerta, sal a la calle alta y pulsa en el arco de la derecha. Sigue al tendero hasta el muelle y después al cruce del bosque. En el claro de las flores amarillas toma la salida del fondo. Durante el seguimiento se puede usar esa salida sin mapa. Si llegas al barranco a tiempo, el tendero acciona el cartel.
+
+La tabla `store::Trail::legs` en `game/rooms/seguimiento.hpp` define las doce etapas de SC 64. Cada una espera la llegada del jugador durante 30 segundos, salvo el muelle y el mapa, donde espera 60. El plano general usa el traje 3 y el resto de salas usa el 28. La música 114 se activa al ir al arco 442. Elegir otro destino en la calle alta la interrumpe.
+
+Las marcas opcionales `@THEME`, `@CROSS` y `@TRAIL` guardan la música, el cruce del barranco y los contadores de la etapa. Al cargar se vuelve a calcular la ruta y se reproducen los pasos transcurridos. La prueba nativa de pueblo recorre la tabla y comprueba la reconstrucción en cada paso. Con la web en el puerto 8138, `python tests/tendero.py` prueba la salida desde la tienda.
+
 ### Taberna
 
 En `game/rooms/pueblo.hpp`, `Town::Diners` guarda una postura por mesa. El modo rápido elige entre nueve grupos cada 12 a 21 pasos. Los grupos 344, 350, 356 y 365 alternan entre dos extremos. Los cinco restantes hacen un recorrido de seis imágenes. Para comprobar los gestos sobre el lienzo usa `python tests/comensales.py` con la web en el puerto 8138.

@@ -433,7 +433,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 30,OC_0411,parcial,game/rooms/costa.hpp,Lectura de la nota y del cartel,src/salas/DISK_0003/LE/LF_0030/RO/OC_0411.sc,e99acb502e2b2884903b0ff70fc62385022fde04e79fa778ec2418640e7936f9
 30,OC_0412,parcial,game/rooms/costa.hpp,Lectura de la nota y del cartel,src/salas/DISK_0003/LE/LF_0030/RO/OC_0412.sc,56f2d08078f1f9e1e458f36ad68edad6c702221571242a32d8af0b72d75659fb
 30,OC_0932,parcial,game/rooms/tienda.hpp,"Manija, vigilancia y vuelta del tendero al tocar la campanilla",src/salas/DISK_0003/LE/LF_0030/RO/OC_0932.sc,d6582107b5ae9f28358515afca7d574188c9298b19c6bfb7aae15dc1be53e8a8
-30,SC_0064,sin revisar,,,src/salas/DISK_0003/LE/LF_0030/SC_0064.sc,dbb27e54e9fb5dfd7dec36e27ba94e5d24e1e381ccf3e8441078329de9a75232
+30,SC_0064,parcial,game/rooms/seguimiento.hpp,"Ruta del tendero por el pueblo, el mapa y el bosque hasta la residencia de Carla",src/salas/DISK_0003/LE/LF_0030/SC_0064.sc,dbb27e54e9fb5dfd7dec36e27ba94e5d24e1e381ccf3e8441078329de9a75232
 31,EN,parcial,game/rooms/carcel.hpp,Paseo de Otis y luces de la cárcel,src/salas/DISK_0003/LE/LF_0031/RO/EN.sc,653d650a493671bfda4a806e09916fe9001289f113fb8eb5307e1d13fc456bfb
 31,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/EX.sc,a2cd0c816ed94915aaae51a7f1585d654fd3168baf0d44e81a790157a09ba543
 31,LS_0200,parcial,game/rooms/carcel.hpp,Paseo de Otis y luces de la cárcel,src/salas/DISK_0003/LE/LF_0031/RO/LS_0200.sc,0c846ca8611afb836c65eb1f61d3a8e4613992a6254012af9c6d59d138345a73
@@ -479,8 +479,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 34,EN,parcial,game/rooms/costa.hpp,Activación del tránsito en el núcleo de la calle alta antes de completar las pruebas,src/salas/DISK_0003/LE/LF_0034/RO/EN.sc,5997510f3849935b6702f885f4313348507f3cded8162bdf43638b9cd2cb18ae
 34,EX,parcial,game/rooms/costa.hpp,Retirada de los transeúntes al salir de la calle alta,src/salas/DISK_0003/LE/LF_0034/RO/EX.sc,1fcedb84e37b8d2a52d2a63f1df01867d83622c2e9f7b0a238ce00551ed4af6d
 34,LS_0200,parcial,game/rooms/transeuntes.hpp,"Seis puntos de paso, exclusión del callejón y apertura visual de las puertas de tienda e iglesia",src/salas/DISK_0003/LE/LF_0034/RO/LS_0200.sc,0519de54a214df46be4b2866c75fc14954295d4fb9bb04a7f53d2fc9afaf4d2c
-34,LS_0201,sin revisar,,,src/salas/DISK_0003/LE/LF_0034/RO/LS_0201.sc,56ccde7b72d4fd44be062af79d2c20fd8fcc3fb61aafefbc3836e05072ae2a68
-34,LS_0202,sin revisar,,,src/salas/DISK_0003/LE/LF_0034/RO/LS_0202.sc,cf5cd51b91c3874f2df7997657343f7f0c83f5eb556f3c627ad92061616d1c44
+34,LS_0201,parcial,game/rooms/costa.hpp,Inicio del tema al seguir al tendero por el arco 442 y corte al elegir otro destino,src/salas/DISK_0003/LE/LF_0034/RO/LS_0201.sc,56ccde7b72d4fd44be062af79d2c20fd8fcc3fb61aafefbc3836e05072ae2a68
+34,LS_0202,parcial,game/rooms/costa.hpp,Inicio del tema al seguir al tendero por el arco 442 y corte al elegir otro destino,src/salas/DISK_0003/LE/LF_0034/RO/LS_0202.sc,cf5cd51b91c3874f2df7997657343f7f0c83f5eb556f3c627ad92061616d1c44
 34,LS_0203,parcial,game/rooms/costa.hpp,Llamada desde el callejón al acercarse,src/salas/DISK_0003/LE/LF_0034/RO/LS_0203.sc,6f091767dc6dc8652e94e0a6b73349e3ab3a6016a83b662004c1ff1f30ab818c
 34,LS_0204,parcial,game/dialogues/reserva.hpp,Preguntas del encargado y memoria de las reservas de la mansión,src/salas/DISK_0003/LE/LF_0034/RO/LS_0204.sc,f566660595512cd73b596473d34b882ab9e2cd045cd3fab92d75b928be34d11a
 34,OC_0440,parcial,game/rooms/costa.hpp,Acceso al jardín de la mansión,src/salas/DISK_0003/LE/LF_0034/RO/OC_0440.sc,bb11f71437b1dfa9f6167123d09ced3730e61dc3f96c8e40b82683a4e414cf20

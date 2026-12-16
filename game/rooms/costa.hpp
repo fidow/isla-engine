@@ -2,7 +2,7 @@
 #include "game/rooms/mirador.hpp"
 #include "game/rooms/meathook.hpp"
 #include "game/rooms/circo.hpp"
-#include "game/rooms/tienda.hpp"
+#include "game/rooms/seguimiento.hpp"
 #include "game/rooms/astillero.hpp"
 #include "game/rooms/puente.hpp"
 #include "game/rooms/gimnasio.hpp"
@@ -64,6 +64,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        if(dest==Location::Store||dest==Location::Master)trail.music=false;
         dockCamera.entry=0;
         if(dest!=Location::Dock)plunge.theme={};
         if(dest!=location&&town.traffic.started())town.traffic.reset();
@@ -127,7 +128,7 @@ class Coast : public Mirador {
             if(!woods::contains(here))return;
             for(const auto& exit:forest.get(here).exits)if(exit.id==id){
                 if(here==215&&id!=668){
-                    if(!vendor.owns&&!forest.explored){narrate(id==669?lost:needMap);return;}
+                    if(!vendor.owns&&!forest.explored&&!(id==666&&trail.room())){narrate(id==669?lost:needMap);return;}
                     forest.explored=true;
                 }
                 if(exit.destination==85)toMap(island::approach866);
@@ -1327,6 +1328,8 @@ class Coast : public Mirador {
     }
 public:
     const audio::Score* music()const{
+        if(trail.music&&(location==Location::HighStreet||location==Location::Street||location==Location::Dock||
+             location==Location::Island||woods::contains(int(location))))return signTicks>39?nullptr:&trailMusic;
         if(plunge.active()||location==Location::Dock)return plunge.theme.score();
         if(location==Location::EarlyChurch||location==Location::Church)return &churchMusic;
         if(location==Location::Altar||location==Location::LastYard){
@@ -1346,7 +1349,7 @@ public:
             if(voyage.titleCard())return &voyageTitleMusic;
             return voyage.onDeck()?&crewMusic:nullptr;
         }
-        if(woods::contains(int(location)))return signTicks>39?nullptr:&forestMusic;
+        if(woods::contains(int(location)))return signTicks>39||trail.room()?nullptr:&forestMusic;
         if(location==Location::Fortune&&!voodoo.musicDelay)return &mysteryMusic;
         // SC 105 inicia el tema al marearse. OC 184 lo detiene al salir de la cocina.
         if(location==Location::Galley&&stew.complete()&&!stew.seen&&
@@ -1426,13 +1429,17 @@ public:
         state=open;
         effects.play(open?sounds::effect0002:sounds::effect0003);
     }
+    store::Trail trail;
     void ringBell(){
+        trail.stop();
         effects.play(sounds::effect0021);
         shop.bell();
     }
     void shopStep(){
         int previous=shop.display;
+        bool wasAway=shop.away;
         shop.step();
+        if(!wasAway&&shop.away&&!carla.recruited)trail.start();
         if(shop.display!=previous)effects.play(sounds::effect0007);
     }
     Location location=Location::Lookout;
@@ -2078,6 +2085,7 @@ public:
             else if(pending->id==door||pending->id==322)pendingAction=doorOpen?Verb::Close:Verb::Open;
             else pendingAction=Verb::Walk;
         }
+        if(location==Location::HighStreet)trail.order(pending?pending->id:0,pendingAction);
         actions.selected=Verb::Walk;
         if(location==Location::House){
             if(house.birdPanel()&&house.birdVerb>=0&&!secondary)pendingAction=Verb::Use;
@@ -2126,6 +2134,10 @@ public:
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
     }
     void step(){
+        if(!signTicks&&trail.step(int(location),forest)){
+            signTicks=110;
+            effects.play(sounds::effect0035);
+        }
         if(plunge.active()||location==Location::Dock)plunge.theme.step();
         if(location==Location::HighStreet){
             highArch.attendant.step();
@@ -2544,6 +2556,7 @@ public:
         if(location==Location::Island){
             island::render(screen,hero,actions.cursor,circusDiscovered,nameTicks);
             road.drawMap(screen,actions.cursor);
+            trail.draw(screen,current,int(location));
             if(missingRoom){
                 auto id=std::to_string(missingRoom);
                 screen.label(U"Sala "+std::u32string(id.begin(),id.end())+U" pendiente",{4,190},15);
@@ -2581,6 +2594,7 @@ public:
         else if(location==Location::Store)shop.draw(screen);
         else if(location==Location::Bridge&&(!toll.paid||toll.active()))
             toll.guard.render(screen,0,255,false,!toll.pages.empty()&&toll.pages.current().voice==Voice::Other);
+        trail.draw(screen,current,int(location));
         int scale=current.actorScale(area,hero.pos.y);
         if(auto dialog=conversation();dialog&&dialog->speaking())egoTalking=dialog->pages.current().voice==Voice::Player;
         if(!toll.pages.empty())egoTalking=toll.pages.current().voice==Voice::Player;

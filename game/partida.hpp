@@ -143,6 +143,7 @@ inline std::string saveGame(const Coast& game){
         out<<" PIER "<<(game.plunge.theme.tick<pier::PierMusic::loopAt?117:118);
     if(game.location==Location::Dock&&game.dockCamera.contains(game.hero.pos.x))
         out<<" DOCK "<<game.dockCamera.entry;
+    game.trail.write(out);
     out<<'\n';
     return out.str();
 }
@@ -317,7 +318,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(!food.outside&&food.place[Kitchen::Fish]!=Kitchen::Counter))return {};
         game->service.reset(delay,table);
         in>>std::ws;
-        if(version>=23&&!in.eof()&&in.peek()=='@'){
+        if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),7,"@DETOUR")==0){
             std::string tag;
             Point from{};
             int heading;
@@ -663,9 +664,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         game->plunge.theme.tick=track==117?0:pier::PierMusic::loopAt;
         in>>std::ws;
     }
-    if(room==int(Location::Dock)&&!in.eof()){
+    if(room==int(Location::Dock)&&!in.eof()&&in.peek()=='D'){
         std::string tag;
         if(!(in>>tag>>game->dockCamera.entry)||tag!="DOCK"||!game->dockCamera.contains(pos.x))return {};
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'){
+        if(!game->shop.away||!game->trail.read(in,forest))return {};
         in>>std::ws;
     }
     if(!in.eof())return {};
