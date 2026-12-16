@@ -4,17 +4,18 @@
 namespace lookout::departure {
 // LS 200, 202 y 206 esperan al primer movimiento. Las tres playas comparten el bit 361.
 struct HermanVisit {
-    enum Phase { Waiting, Entering, Approach, Conversation, Remain, Return, Leaving };
+    enum Phase { Waiting, Entering, Approach, FortGreeting, FortWalk, FortComplaint, Conversation, Remain, Return, Leaving };
     Phase phase=Waiting;
     HermanTalk talk;
     bool summitSeen=false,pondSeen=false,plazaSeen=false,nearHead=false;
     bool beachSeen=false;
+    bool fortReady=false,fortDone=false,fortLens=false; // Bit 137, LS 202 de esta entrada y clase del objeto 843.
     static constexpr Point shoreEntry{241,73};
     std::deque<Point> shorePath;
     int delay=-1,age=0;
     Point pos{},goal{};
     Direction facing=Front;
-    static bool here(Location l){return remoteBeach(l)||l==Location::Summit||l==Location::Pond||l==Location::Plaza;}
+    static bool here(Location l){return l==Location::Fort||remoteBeach(l)||l==Location::Summit||l==Location::Pond||l==Location::Plaza;}
     bool busy()const{return phase!=Waiting&&phase!=Remain;}
     void exit(){
         phase=Waiting;delay=-1;nearHead=false;shorePath.clear();
@@ -71,6 +72,17 @@ struct HermanVisit {
         }
         return true;
     }
+    // LF 80, LS 202. Reintenta cada segundo si Guybrush sigue en la zona central.
+    void fortEntry(const Actor& hero,bool owns,bool lens,bool occupied){
+        if(phase!=Waiting||!fortReady||fortDone||!owns)return;
+        if(delay<0){delay=30;return;}
+        if(delay>0)--delay;
+        if(delay||occupied||!hero.path.empty())return;
+        if(std::abs(hero.pos.x-185)<15){delay=30;return;}
+        fortDone=true;fortLens=lens;delay=-1;
+        pos=fort::approach847;
+        move(Approach,hero.pos.x<185?Point{211,127}:Point{179,129});
+    }
     bool step(Location room,Actor& hero,Dialogue& text,VillageVisit& tribe,bool occupied,const WalkMap* shore=nullptr,bool shipLost=false){
         if(!here(room))return false;
         bool summit=room==Location::Summit;
@@ -80,7 +92,7 @@ struct HermanVisit {
         ++age;
         switch(phase){
         case Waiting:
-            if(room==Location::Plaza)return false;
+            if(room==Location::Plaza||room==Location::Fort)return false;
             if(seen)return false;
             if(delay<0){if(!hero.path.empty())delay=beach?90:60;return false;}
             if(delay>0)--delay;
@@ -96,7 +108,32 @@ struct HermanVisit {
         case Entering:if(advance())approach(hero);break;
         case Approach:
             if(room==Location::Plaza&&!hero.path.empty())hero.step(8,2);
-            if((pos==goal||advance())&&hero.path.empty())begin(hero,text,room,tribe,shipLost);
+            if(!(pos==goal||advance())||!hero.path.empty())break;
+            if(room!=Location::Fort){begin(hero,text,room,tribe,shipLost);break;}
+            facing=hero.pos.x<pos.x?Left:Right;
+            hero.facing=facing==Left?Right:Left;
+            if(talk.fortMet){
+                HermanTalk::say(text,"Fort0244");
+                phase=FortComplaint;
+            }else{
+                if(!fortLens)HermanTalk::say(text,"Fort009F");
+                HermanTalk::say(text,"Fort00CE");
+                phase=FortGreeting;
+            }
+            break;
+        case FortGreeting:
+            if(text.empty())move(FortWalk,hero.pos.x<185?Point{201,127}:fort::approach848);
+            break;
+        case FortWalk:
+            if(advance()){
+                facing=hero.pos.x<pos.x?Left:Right;
+                HermanTalk::say(text,"Fort0122");
+                HermanTalk::say(text,"Fort0176");
+                phase=FortComplaint;
+            }
+            break;
+        case FortComplaint:
+            if(text.empty())begin(hero,text,room,tribe);
             break;
         case Conversation:
             if(!text.empty())break;
@@ -117,7 +154,8 @@ struct HermanVisit {
         return true;
     }
     void depart(Location room,const WalkMap* shore){
-        if(remoteBeach(room))shoreWalk(Leaving,*shore,shoreEntry);
+        if(room==Location::Fort)move(Leaving,fort::approach847);
+        else if(remoteBeach(room))shoreWalk(Leaving,*shore,shoreEntry);
         else if(room==Location::Plaza)move(Leaving,plaza::approach139);
         else if(room==Location::Summit)move(Return,{120,141});
         else move(Leaving,{154,190});
@@ -132,7 +170,7 @@ struct HermanVisit {
         return true;
     }
     void draw(Screen& s,bool summit,const Dialogue& text,const Actions& actions,const WalkMap* shore=nullptr)const{
-        bool moving=phase!=Conversation&&phase!=Remain;
+        bool moving=phase!=Conversation&&phase!=Remain&&phase!=FortGreeting&&phase!=FortComplaint;
         Actor guest{castaway,pos,facing,{},age};
         if(moving)guest.path.push_back(goal);
         bool speaking=!text.empty()&&text.current().pose==7;
@@ -149,7 +187,7 @@ struct HermanVisit {
             if(speaking&&text.current().text==lines.at("herman025B").front())guest.facing=Front;
         }
         guest.render(s,0,scale,depth,speaking);
-        if(phase!=Conversation)return;
+        if(phase!=Conversation&&phase!=FortGreeting&&phase!=FortComplaint)return;
         if(!text.empty()){
             if(speaking)s.speech(text.current().text,pos.x-s.camera,pos.y-(summit?30:52*scale/255),14);
             return;

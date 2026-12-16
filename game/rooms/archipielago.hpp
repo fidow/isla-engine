@@ -218,7 +218,10 @@ struct Atlas {
         return exit;
     }
     void enter(Actor& hero,L& l,L next,int b,Point dest,GroveVisit& visit){
-        if(HermanVisit::here(l)&&l!=next)visitor.exit();
+        if(HermanVisit::here(l)&&l!=next){
+            visitor.exit();
+            visitor.fortDone=false;
+        }
         sector=b;l=next;
         hero.pos=nearest(terrain(l),dest).point;hero.path.clear();hero.tick=0;
         if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){

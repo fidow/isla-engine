@@ -108,7 +108,8 @@ inline std::string saveGame(const Coast& game){
         const auto& guest=atlas.visitor;
         if(guest.plazaSeen||guest.nearHead)out<<" PLAZAGUEST "<<guest.plazaSeen<<' '<<guest.nearHead;
         if(guest.beachSeen)out<<" SHOREVISIT";
-        if(guest.summitSeen||guest.pondSeen||guest.delay>=0||guest.talk.sanctuary){
+        if(guest.fortReady)out<<" FORTVISIT "<<guest.talk.fortMet<<' '<<guest.fortDone;
+        if(guest.summitSeen||guest.pondSeen||guest.delay>=0||guest.talk.sanctuary||guest.talk.encounters||guest.talk.memory){
             out<<" VISITOR "<<guest.summitSeen<<' '<<guest.pondSeen<<' '<<guest.talk.encounters
                <<' '<<guest.talk.memory<<' '<<guest.talk.sanctuary<<' '<<guest.delay;
             if(guest.phase==departure::HermanVisit::Remain)out<<" WAITING "<<guest.pos.x<<' '<<guest.pos.y;
@@ -531,6 +532,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                         if(!in.eof()&&data.compare(size_t(in.tellg()),11,"SHOREVISIT ")==0){
                             in>>tag>>std::ws;atlas.visitor.beachSeen=true;
                         }
+                        if(!in.eof()&&data.compare(size_t(in.tellg()),10,"FORTVISIT ")==0){
+                            auto& g=atlas.visitor;
+                            if(!(in>>tag>>g.talk.fortMet>>g.fortDone)||(g.fortDone&&(room!=80||!g.talk.fortMet)))return {};
+                            g.fortReady=true;
+                            in>>std::ws;
+                        }
                         if(!in.eof()&&data.compare(size_t(in.tellg()),8,"VISITOR ")==0){
                             auto& g=atlas.visitor;
                             if(!(in>>tag>>g.summitSeen>>g.pondSeen>>g.talk.encounters>>g.talk.memory>>g.talk.sanctuary>>g.delay)
@@ -538,12 +545,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                ||g.delay< -1||g.delay>450)return {};
                             if(g.delay>=0){
                                 if(!departure::HermanVisit::here(Location(room)))return {};
-                                if(remoteBeach(Location(room))?g.beachSeen:room==11?g.summitSeen:room==12?g.plazaSeen:g.pondSeen){
+                                if(room==80&&(!g.fortReady||!atlas.hasOptic()))return {};
+                                if(room==80?g.fortDone:remoteBeach(Location(room))?g.beachSeen:room==11?g.summitSeen:room==12?g.plazaSeen:g.pondSeen){
                                     if(!g.delay||!(in>>tag>>g.pos.x>>g.pos.y)||tag!="WAITING"
                                         ||g.pos.x< -30||g.pos.x>findRoom(room)->background.width+30||g.pos.y<0||g.pos.y>144)return {};
                                     g.phase=departure::HermanVisit::Remain;
                                     g.talk.met=true;g.talk.place=Location(room);
-                                }else if(room==12||g.delay>(remoteBeach(Location(room))?90:60))return {};
+                                }else if(room==12||g.delay>(room==80?30:remoteBeach(Location(room))?90:60))return {};
                             }
                             in>>std::ws;
                         }

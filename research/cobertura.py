@@ -38,6 +38,7 @@ visitor='game/cinematics/visita_herman.hpp'
 partial(1,'LS200 EX',visitor,'Visita única de Herman para las tres playas y retirada al salir')
 partial(12,'LS208 LS209 EX',visitor,'Proximidad a la cabeza, cámara, dos recorridos de Herman y limpieza al salir')
 partial(11,'LS206 EX',visitor,'Movimiento, espera del saliente, entrada de Herman y limpieza al salir')
+partial(80,'EN LS202 EX',visitor,'Visita del fuerte por entrada, dos trayectorias y saludo según la lente y el historial. F8 simula el bit 137')
 partial(40,'LS202 EX',visitor,'Aparición de Herman desde la orilla y retirada al salir')
 partial(20,'SC95',visitor,'Espera tras la despedida y salida por la cima o la charca')
 partial(15,'OC185 LS203',atlas,'Subida a la terraza por los peldaños')

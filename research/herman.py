@@ -1,4 +1,4 @@
-"""Comprueba los textos de Herman y sus encuentros en la cima, la charca, la explanada y las playas."""
+"""Comprueba los textos y encuentros de Herman, incluido el fuerte."""
 import ast
 import json
 import re
@@ -20,17 +20,22 @@ def comprobar(path, *pasos):
             raise SystemExit(f"{path}: falta o está fuera de orden {paso}") from None
 
 
-def textos():
-    original = (PLAYA / "SC_0092.sc").read_text("latin1")
+def extraer(path, prefijo):
+    original = path.read_text("latin1")
     grupos = {}
     for offset, linea in re.findall(r"^([0-9A-F]{4}): (.*Text\(.*)", original, re.M):
         partes = re.findall(r'"(?:\\.|[^"\\])*"', linea)
         if len(partes) != 1 + linea.count(" + wait() + "):
-            raise SystemExit(f"SC92 {offset}: revisar pausas")
-        grupos["herman" + offset] = [
+            raise SystemExit(f"{path} {offset}: revisar pausas")
+        grupos[prefijo + offset] = [
             ast.literal_eval(p).encode("latin1").decode("cp850")
             .replace("\x0f", "™").replace(chr(96), '"').replace("^", "…") for p in partes
         ]
+    return grupos
+
+
+def textos():
+    grupos = extraer(PLAYA / "SC_0092.sc", "herman")
     if (len(grupos), sum(map(len, grupos.values())), list(grupos.values()).count([" "])) != (108, 145, 11):
         raise SystemExit("SC92: revisar recuento de grupos, páginas o separadores")
     juego = json.loads((ROOT / "game/dialogues/herman.json").read_bytes())
@@ -212,8 +217,64 @@ def barco():
         raise SystemExit("Revisar correspondencia de Bit[436] con el regreso en raiz.hpp")
 
 
+def fuerte():
+    ro = SALAS / "DISK_0008/LE/LF_0080/RO"
+    local = ro / "LS_0202.sc"
+    grupos = extraer(local, "hermanFort")
+    if grupos.pop("hermanFort02BF", None) != [" "] or sum(map(len, grupos.values())) != 8:
+        raise SystemExit("LF80 LS202: revisar páginas y separador")
+    playa = json.loads((ROOT / "game/dialogues/playa.json").read_bytes())
+    if len(grupos) != 5 or grupos != {k: v for k, v in playa.items() if k.startswith("hermanFort")}:
+        raise SystemExit("LF80 LS202: revisar textos de playa.json")
+    comunes = json.loads((ROOT / "game/dialogues/herman.json").read_bytes())
+    for offset in ("0486", "04EF", "052F", "0592", "0727", "08F6", "0A10"):
+        if not comunes.get("herman" + offset):
+            raise SystemExit(f"LF80 SC92: revisar herman{offset}")
+    comprobar(ro / "EN.sc", "002A: Resource.loadCostume(75);", "0030: Resource.loadScript(92);",
+              "0042: Resource.loadScript(95);", "0088: unless (Bit[137]) goto 0090;",
+              "008D: animateCostume(11,4);", "0090: startScript(202,[]);", "0093: Var[116] = 93;")
+    comprobar(ro / "OC_0844.sc", "002C: unless (!Bit[137]) goto 003C;",
+              "0031: Bit[137] = 1;", "0036: startScript(200,[]);")
+    comprobar(ro / "LS_0200.sc", "0033: Bit[137] = 1;")
+    comprobar(ro / "OC_0843.sc", "0032: pickupObject(843);", '005D: setObjectName(843,"lente");',
+              "0066: setClass(843,[6,130]);")
+    for obj, x, y in [(847, 319, 123), (848, 174, 128)]:
+        header = (ro / f"OC_{obj:04}.sc").read_text("latin1").splitlines()[0]
+        if bytes.fromhex(header[7:])[13:17] != x.to_bytes(2, "little") + y.to_bytes(2, "little"):
+            raise SystemExit(f"LF80: revisar destino de OC {obj}")
+    comprobar(local, "0001: unless (Bit[137]) goto 0000;", "0007: VAR_RESULT = getObjectOwner(843);",
+              "000C: unless (VAR_RESULT == VAR_EGO) goto 0006;", "0013: delay(60);",
+              "0017: WaitForActor(VAR_EGO);",
+              "001B: Exprmode Var[100] = ((<VAR_RESULT = getActorX(VAR_EGO)> - 185) / 15);",
+              "002D: unless (Var[100]) goto 0013;", "0034: animateCostume(7,248);",
+              '0037: ActorOps(7,[Init(),Costume(75),Name("Herman Toothrot "),TalkColor(14)]);',
+              "0051: setClass(7,[133,141]);", "005B: putActorInRoom(7,80);",
+              "005E: putActorAtObject(7,847);", "0067: unless (VAR_RESULT < 185) goto 0077;",
+              "006E: walkActorTo(7,211,127);", "0077: walkActorTo(7,179,129);",
+              "0080: faceActor(7,VAR_EGO);", "0084: faceActor(VAR_EGO,7);",
+              "008E: goto 02BD;", "0091: unless (!Bit[362]) goto 0244;",
+              "0096: unless (classOfIs(843,[134])) goto 00CE;",
+              "0109: unless (VAR_RESULT < 185) goto 0119;", "0110: walkActorTo(7,201,127);",
+              "0119: walkActorToObject(7,848);", "0241: goto 02BB;",
+              "02BD: endOverride();", "02C4: endCutscene();", "02C5: startScript(92,[]);")
+    comprobar(PLAYA / "SC_0092.sc", "0144: unless (VAR_ROOM == 80) goto 014E;", "014B: goto 032E;",
+              "0466: unless (VAR_ROOM == 80) goto 05D2;", "046D: unless (!Bit[362]) goto 0520;",
+              "0472: Bit[362] = 1;", "0477: Exprmode Var[100] = ((120 + 2) - 1);",
+              "04E0: Exprmode Var[100] = ((120 + 1) - 1);", "051D: goto 05CF;",
+              "0520: Exprmode Var[100] = ((120 + 1) - 1);",
+              "0583: Exprmode Var[100] = ((120 + 2) - 1);", "05CF: goto 0718;",
+              "08EF: unless (VAR_ROOM == 80) goto 0935;", "0A09: unless (VAR_ROOM == 80) goto 0A36;",
+              "0D7B: unless (VAR_ROOM != 80) goto 0DC7;")
+    comprobar(PLAYA / "SC_0094.sc", "004B: unless (VAR_ROOM == 80) goto 0059;",
+              "0052: walkActorToObject(7,847);", "0056: goto 0088;", "0088: WaitForActor(7);",
+              "008B: putActorInRoom(7,0);")
+    comprobar(ro / "EX.sc", "0011: stopScript(95);", "0013: stopScript(94);",
+              "0015: putActorInRoom(7,0);", "0018: Var[116] = 10;", "001D: Bit[380] = 0;")
+
+
 def main():
     textos()
+    fuerte()
     explanada()
     playas()
     barco()
@@ -264,7 +325,8 @@ def main():
               "0028: setClass(7,[150,148]);", "0032: walkActorTo(7,120,165);",
               "003B: unless (VAR_ROOM == 40) goto 004B;", "0042: walkActorTo(7,154,190);",
               "0088: WaitForActor(7);", "008B: putActorInRoom(7,0);")
-    print("SC92 OK · 108 grupos, 145 páginas (11 separadores) · LF1, LF11, LF12, LF40, SC43, SC94, SC95 y barco OK")
+    print("SC92 OK · 108 grupos, 145 páginas (11 separadores) · LF80 LS202 OK · 5 grupos, 8 páginas")
+    print("LF1, LF11, LF12, LF40, SC43, SC94, SC95 y barco OK")
 
 
 if __name__ == "__main__":

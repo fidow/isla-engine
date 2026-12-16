@@ -1618,11 +1618,11 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 40,OC_0582,parcial,game/rooms/archipielago.hpp,Cuerda accesible en la orilla con agua,src/salas/DISK_0008/LE/LF_0040/RO/OC_0582.sc,6cea18c486b78f42856c2abb794ac8e2d04f22a57a047eefe6a69fcaa9d2f30a
 40,OC_0583,parcial,game/rooms/archipielago.hpp,"Nota en la charca seca, cuerda fuera de alcance y regreso",src/salas/DISK_0008/LE/LF_0040/RO/OC_0583.sc,5b3565802f8f96ac538fadf5ef31beac299c596da6fda155beb6c1568edcc292
 40,OC_0584,parcial,game/puzzles/charca.hpp,"Terreno, agua animada y respuestas en la charca",src/salas/DISK_0008/LE/LF_0040/RO/OC_0584.sc,9863d3f28cff27e8a5ce97d8e7e9841b3982498e54fbbf737a0fbf377e62f34c
-80,EN,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/EN.sc,2c0b6c316a9729af0a08c76085155f8b99537cb104266112fced84e8d39a579d
-80,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/EX.sc,ef301cf22065fcf56f837c3a9249dcc150b2c7011d9c41ca96589e680db6167e
+80,EN,parcial,game/cinematics/visita_herman.hpp,"Visita del fuerte por entrada, dos trayectorias y saludo según la lente y el historial. F8 simula el bit 137",src/salas/DISK_0008/LE/LF_0080/RO/EN.sc,2c0b6c316a9729af0a08c76085155f8b99537cb104266112fced84e8d39a579d
+80,EX,parcial,game/cinematics/visita_herman.hpp,"Visita del fuerte por entrada, dos trayectorias y saludo según la lente y el historial. F8 simula el bit 137",src/salas/DISK_0008/LE/LF_0080/RO/EX.sc,ef301cf22065fcf56f837c3a9249dcc150b2c7011d9c41ca96589e680db6167e
 80,LS_0200,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/LS_0200.sc,5435194ade83c8a28e6047b4d40384c4af2bce92620869d08330d7c0c5c3b8ad
 80,LS_0201,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/LS_0201.sc,8a4d28f2dbae3a7e7793f5ba25aa69bcfbb11453c08ef9d596d83868889a0b6f
-80,LS_0202,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/LS_0202.sc,f91a158af4b8e3270ece6f3a2f04033b37190550aa0b7312bf84d55326b7ba9a
+80,LS_0202,parcial,game/cinematics/visita_herman.hpp,"Visita del fuerte por entrada, dos trayectorias y saludo según la lente y el historial. F8 simula el bit 137",src/salas/DISK_0008/LE/LF_0080/RO/LS_0202.sc,f91a158af4b8e3270ece6f3a2f04033b37190550aa0b7312bf84d55326b7ba9a
 80,OC_0842,parcial,game/rooms/archipielago.hpp,Cuerda del fuerte y vuelta al mapa,src/salas/DISK_0008/LE/LF_0080/RO/OC_0842.sc,e7bf3c14c61ada08b6b662d1b94fa77d4c01c3cfe4da43bb98be33bb36df88c7
 80,OC_0843,parcial,game/rooms/archipielago.hpp,"Recogida y apertura del catalejo, cambio a lente y descripciones",src/salas/DISK_0008/LE/LF_0080/RO/OC_0843.sc,47f3ea4a7794318306c5b8671f379e31e9e68d396e1f6ff35cdd72f0796b69a9
 80,OC_0844,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/OC_0844.sc,3d4bf4b60b2013e737f58502061c1ab6ff124a24f0016e8c493ae81f107ed77e

@@ -550,7 +550,7 @@ int main(){
        island->landing.text.current().text!=lookout::departure::lines.at("herman025B").front())return 371;
     island->skip();island->key('3');island->skip();run(180);
     island=lookout::loadGame(saveGame(*island));
-    if(!island||!island->landing.atlas.visitor.beachSeen)return 372;
+    if(!island||!island->landing.atlas.visitor.beachSeen||island->landing.atlas.visitor.talk.encounters!=1)return 372;
     island->draw();
     if(!travel(100,111,3,true)||!travel(218,196,2))return 116;
     if(!travel(302,2,5)||!travel(128,117,131)||!travel(69,106,131,true)||island->landing.atlas.notes!=9||!travel(105,111,5,true)||!travel(61,3,6)
@@ -634,6 +634,24 @@ int main(){
         island=lookout::loadGame(saveGame(*island));
         if(!island||island->landing.atlas.optic!=Optics::GroundLens||!inspect(glass,Verb::Look,"lensLook"))return 308;
         if(!take(Optics::Lens)||!inspect(item,Verb::Look,"lensLook"))return 309;
+        island=create(destinations[FortStart]);
+        grant(*island,6);run(60);
+        if(island->landing.atlas.visitor.delay!=-1)return 375;
+        grant(*island,5);run(12);
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||island->landing.atlas.visitor.delay!=19)return 376;
+        run(90);
+        if(island->landing.text.empty()||island->landing.text.current().text!=lookout::departure::lines.at("hermanFort009F").front())return 377;
+        island->skip();run(10);island->skip();run(2);
+        if(island->landing.atlas.visitor.talk.topics()!=std::vector<std::string>{"0486","04EF","0727"})return 378;
+        island->key('3');island->skip();run(100);
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||!island->landing.atlas.visitor.fortDone||island->landing.atlas.visitor.talk.encounters!=1)return 379;
+        if(!travel(315,120,3)||!travel(119,59,80))return 380;
+        run(95);
+        if(island->landing.text.empty()||island->landing.text.current().text!=lookout::departure::lines.at("hermanFort0244").front())return 381;
+        island->skip();run(2);
+        if(island->landing.atlas.visitor.talk.topics()!=std::vector<std::string>{"052F","0592","0727"})return 382;
         for(auto place:{TerraceStart,SummitStart})for(bool sunk:{false,true}){
             island=create(destinations[place]);
             if(!island)return 310;
@@ -914,7 +932,7 @@ int main(){
     if(!island->landing.atlas.visitor.talk.active||!saveGame(*island).empty())return 368;
     island->skip();island->key('3');island->skip();run(120);
     island=lookout::loadGame(saveGame(*island));
-    if(!island||!island->landing.atlas.visitor.plazaSeen)return 369;
+    if(!island||!island->landing.atlas.visitor.plazaSeen||island->landing.atlas.visitor.talk.encounters!=1)return 369;
     run(60);if(island->landing.atlas.visitor.busy())return 370;
     island=create(destinations[AloneStart]);island->draw();
     if(!travel(660-island->screen.camera,55,12,true)||!island->landing.atlas.gate.held)return 154;

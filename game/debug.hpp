@@ -155,6 +155,8 @@ inline std::vector<Grant> grants(const Coast& g){
         else result.push_back({U"Mini-ídolo",g.landing.atlas.tribe.idol||g.landing.atlas.tribe.accepted});
         if(g.location==Location::Terrace||g.location==Location::Summit)
             result.push_back({U"Barco hundido",g.landing.atlas.home.withHerman});
+        if(g.location==Location::Fort)
+            result.push_back({U"Visita de Herman",g.landing.atlas.visitor.fortReady});
     }else if(departure::onShip(g.location)){
         result.push_back({U"Diario y marcapágina",g.cabin.bookmark});
         result.push_back({U"Pluma y tinta",g.cabin.ink});
@@ -173,6 +175,10 @@ inline std::vector<Grant> grants(const Coast& g){
 inline void grant(Coast& g,int index){
     const auto list=grants(g);
     if(index<0||index>=int(list.size())||list[index].owned)return;
+    if(index==6&&g.location==Location::Fort){
+        g.landing.atlas.visitor.fortReady=true;
+        return;
+    }
     if(index==6||(index==1&&weddingRoom(g.location))||(index==5&&g.location==Location::Cliff)){
         g.landing.atlas.home.withHerman=true;
         return;

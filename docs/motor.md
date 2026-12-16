@@ -737,6 +737,12 @@ La partida conserva los temas mediante un sufijo opcional de siete bits tras el 
 
 En la cubierta del barco fantasma, camina hacia la derecha y examina el cartel junto a la puerta. La zona de la sala 77 empieza en (456,80). El personaje se acerca a (441,118) y muestra las dos páginas de `ghostSign` en `game/dialogues/playa.json`. En el editor de salas puedes ajustar la posición y el punto de llegada del objeto 995.
 
+## Herman en el fuerte
+
+En **F8 → Rutas → 1**, pulsa **I** y añade **6 · Catalejo** y **7 · Visita de Herman**. Cierra con **F8**. Para probar la lente, abre el catalejo antes de activar la visita. Herman espera mientras Guybrush esté entre las coordenadas horizontales 171 y 199. Camina hacia un extremo para que entre. Sal al mapa y vuelve para oír el segundo saludo.
+
+La opción 7 simula el bit 137 en la partida temporal. El campo opcional `FORTVISIT` conserva la condición, si ya hubo presentación y si terminó la visita de esta entrada. El registro `VISITOR` guarda las preguntas compartidas aunque todavía no hayas visitado la cumbre ni la charca.
+
 ## Catalejo del fuerte
 
 En el fuerte, pulsa con el botón derecho sobre el catalejo para leer el aviso. Usa **Coger** y se abrirá la página de inventario del objeto. Al usar **Abrir**, el catalejo se convierte en una lente. Si lo abres antes de recogerlo, recoge después la lente en el mismo sitio.

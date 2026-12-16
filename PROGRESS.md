@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.61.64 · Herman en el fuerte
+
+La visita distingue el catalejo de la lente y las dos posiciones de llegada. Al volver al fuerte cambian el saludo y las respuestas. F8 permite simular la condición previa del encuentro. Queda integrar el suceso que la activa en una partida normal y contrastar gestos y tiempos.
+
+Se corrige la pérdida del historial al guardar después de conocer a Herman en la playa o en la explanada. Los guardados antiguos que omitieron la conversación conservan la visita, pero no permiten reconstruir las elecciones.
+
+El índice registra 969 de 1.152 bloques con lógica parcialmente implementados (84,1 %). Quedan 183 por revisar.
+
 ## 0.61.63 · El catalejo recuerda el estado del barco
 
 La terraza y la cumbre consultan la misma marca que el regreso con Herman. Si el barco se ha hundido, las tres primeras vistas describen los restos. El menú de prueba de ambas salas incluye **Barco hundido** en la séptima fila. El suceso del hundimiento sigue pendiente.

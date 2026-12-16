@@ -10,6 +10,7 @@ struct HermanTalk {
     Location place=Location::Summit;
     Menu menu=View;
     int encounters=0,memory=0; // Var 260 y bits 368 a 373.
+    bool fortMet=false,firstFort=false; // Bit 362 y menú de esta visita.
     bool met=false; // Bit 380, se borra al salir de la sala.
     bool picker=false,key=false,sanctuary=false; // Objetos 321 y 277, bit 561.
 
@@ -24,7 +25,9 @@ struct HermanTalk {
         place=room;
         met=true;
         menu=View;
-        if(remoteBeach(place)){
+        if(place==Location::Fort){
+            firstFort=!fortMet;fortMet=true;
+        }else if(remoteBeach(place)){
             if(place==Location::NorthBeach||shipLost)say(d,"02A0");
             else{say(d,"025B");say(d,"0286");}
             say(d,"02D5");
@@ -41,6 +44,10 @@ struct HermanTalk {
     std::vector<std::string> topics()const{
         if(!active)return {};
         if(menu==View){
+            if(place==Location::Fort){
+                if(firstFort)return {"0486","04EF","0727"};
+                return {"052F","0592","0727"};
+            }
             if(remoteBeach(place))return {"0673","06BE","0727"};
             if(place==Location::Plaza)return {"05E8","0638","0727"};
             if(place==Location::Pond)return {"03EB","042F","0727"};
@@ -74,12 +81,14 @@ struct HermanTalk {
         if(menu==View){
             if(!encounters){
                 encounters=1;
-                if(id=="0350"||id=="03EB"||id=="05E8"||id=="0673"){say(d,"07AB");say(d,"07EF");}
+                if(id=="04EF"||id=="052F"||id=="0350"||id=="03EB"||id=="05E8"||id=="0673"){say(d,"07AB");say(d,"07EF");}
                 else say(d,"0806");
                 leave(true);
                 return;
             }
             if(id=="0727"){leave(encounters!=2&&!picker);return;}
+            if(id=="04EF"||id=="052F")say(d,"08F6");
+            if(id=="0486"||id=="0592")say(d,"0A10");
             if(id=="05E8")say(d,"0898");
             if(id=="0673"){say(d,"0935");say(d,"0977");}
             if(id=="0638"||id=="06BE"){say(d,"0A36");say(d,"0A48");}
@@ -97,7 +106,8 @@ struct HermanTalk {
             if(id=="0B4D")say(d,"0C90");
             if(id=="0BA4")say(d,"0CB7");
             if(id=="0BE2"){say(d,"0CC9");say(d,"0D0B",0);}
-            say(d,"0D41");say(d,"0D82");say(d,"0DA6");
+            say(d,"0D41");
+            if(place!=Location::Fort){say(d,"0D82");say(d,"0DA6");}
             say(d,"0DC7",0);say(d,"0DDD");say(d,"0E12");
             if(picker)menu=Common;
             else leave(true);

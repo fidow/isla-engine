@@ -368,6 +368,8 @@ struct Landing {
                     if(visit.fed==5)atlas.visitor.plazaSeen=true;
                     if(atlas.visitor.plazaEntry(hero,text,pending))break;
                 }
+                if(where==Location::Fort)
+                    atlas.visitor.fortEntry(hero,atlas.hasOptic(),atlas.optic==Atlas::Lens,pending||!text.empty());
                 if(atlas.visitor.step(where,hero,text,atlas.tribe,atlas.peak.busy()||pending,
                     remoteBeach(where)?&atlas.terrain(where):nullptr,atlas.home.withHerman))break;
                 if(where==Location::Summit&&atlas.peak.step(hero,text)){pending=0;break;}

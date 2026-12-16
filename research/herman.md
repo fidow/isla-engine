@@ -1,4 +1,4 @@
-# Herman en la cima, la charca, la explanada y las playas
+# Herman en la cima, la charca, la explanada, las playas y el fuerte
 
 Desde la raíz, `python research/herman.py` compara `game/dialogues/herman.json`
 con `src/salas/DISK_0007/LE/LF_0020/SC_0092.sc` y verifica instrucciones
@@ -151,6 +151,60 @@ valentía a 0A36 y 0A48 y la despedida 0727 sigue las reglas comunes.
 SC 94, en 0082–008B, vuelve a (241,73), espera y retira a Herman. EX
 restablece las zonas 1, 2 y 4, detiene SC 45, 95 y 94, retira al actor,
 restaura `Var[116]` a 10 y borra el bit 380. Se conserva el bit 361.
+
+## El fuerte de la sala 80
+
+En `src/salas/DISK_0008/LE/LF_0080/RO`, EN 0027–0042 carga el traje 75 y
+los guiones 92 a 95. EN 0090–0093 inicia LS 202 y asigna 93 a `Var[116]`
+en cada entrada, incluso si ya se habló con Herman en el fuerte.
+
+**En esta versión se simula el bit 137 con F8.** En el fuerte se puede
+seleccionar «Visita de Herman» para activar `fortReady` y obtener el
+catalejo por separado. El origen de la marca en los listados es OC 844
+0031 y LS 200 0033. El verificador comprueba esas asignaciones originales,
+sin dar por implementado el evento que las produce.
+
+### Condiciones y recorrido
+
+LS 202 espera primero el bit 137 y luego que Guybrush posea el objeto 843.
+La lente conserva ese identificador. Tras `delay(60)` espera el final de
+la marcha. En 001B divide la diferencia entre x y 185 por 15 con truncado
+hacia cero. Desde x 171 hasta 199, ambos incluidos, el resultado es cero y
+se repite la espera desde 0013. En los extremos x 170 y 200 ya puede entrar.
+
+Herman entra por el objeto 847 en (319,123) con traje 75, voz 14 y clases
+133 y 141. Si Guybrush queda a la izquierda de 185, Herman camina hasta
+(211,127). En el otro lado camina hasta (179,129). Ambos se miran.
+
+El verificador compara las ocho páginas de LS 202 con cinco claves de
+`game/dialogues/playa.json`. Se mantienen los espacios dobles, las mayúsculas
+y los saltos de página. El espacio de `print(255)` en 02BF cierra la escena.
+
+| Condición | Páginas y movimientos |
+|---|---|
+| Primera visita, bit 362 libre | Si pasa la prueba de clase 134 de 843, abre con `hermanFort009F`. Al separar la lente OC 843 asigna la clase 6 y se omite esa frase. En ambos casos siguen las dos páginas de `hermanFort00CE`. |
+| Segunda parte de esa presentación | Herman avanza a (201,127) si Guybrush sigue a la izquierda de 185, o al objeto 848 en (174,128) en el otro caso. Dice `hermanFort0122`, se vuelve y añade las dos páginas de `hermanFort0176`. |
+| Visitas con el bit 362 activo | Usa las dos páginas de `hermanFort0244` y omite el segundo recorrido. |
+
+### Respuestas en SC 92
+
+El salto de LS 202 en 008E conduce a 02BD y conserva la llamada a SC 92
+en 02C5. SC 92 0144–014B omite el saludo genérico. En 0472 se activa el
+bit 362 al preparar el primer menú. Las claves siguientes usan el prefijo
+`herman` en `game/dialogues/herman.json`. El orden de presentación de
+las dos primeras respuestas cambia respecto a los números de verbo.
+
+| Visita | Primera opción | Segunda opción | Despedida |
+|---|---|---|---|
+| Primera | 0486, verbo 121 | 04EF, verbo 120 | 0727, verbo 122 |
+| Posteriores | 052F, verbo 120 | 0592, verbo 121 | 0727, verbo 122 |
+
+La charla breve de 0789–081B responde al verbo 120 con 07AB y 07EF y al
+resto con 0806. En la rama de 081E, el verbo 120 recibe 08F6 y el 121
+recibe 0A10. Durante la presentación, 0D7B salta a 0DC7 en esta sala y
+omite 0D82 y 0DA6. SC 94 devuelve a Herman por 847 y espera hasta quitarlo.
+EX 0011–001D para SC 95 y 94, retira al actor 7, asigna 10 a `Var[116]`
+y borra el bit 380. Las marcas 137 y 362 sobreviven a la salida.
 
 ## Conversación compartida
 
