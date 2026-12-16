@@ -55,3 +55,11 @@ for instruction in ('000C: setOwnerOf(860,0);','01A4: loadRoom(86);',
                     '04FD: pickupObject(311);','0504: pickupObject(312);'):
     assert instruction in delivery,instruction
 print('OK 21 páginas de la entrega y condiciones de la pista')
+
+overrides=re.findall(r'^([0-9A-F]+): beginOverride\(\);\s+[0-9A-F]+: goto ([0-9A-F]+);',delivery,re.M)
+assert overrides==[('0013','0172'),('019B','024F'),('0254','04B0')],overrides
+for instruction in ('017F: walkActorToActor(VAR_EGO,5,25);','018E: animateCostume(VAR_EGO,18);',
+                    '0202: WaitForMessage();','0204: delay(120);','04B8: endOverride();',
+                    '04C3: walkActorTo(5,0,138);','04E6: unless (VAR_RESULT < Var[140])'):
+    assert instruction in delivery,instruction
+print('OK tres destinos de salto, marcha final y pausa del collar')

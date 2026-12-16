@@ -51,4 +51,12 @@ Las quince primeras páginas son comunes. En 03BB y 03C0 el juego omite las seis
 
 La marca opcional HALL tras HEAD recuerda una visita sin llegar hasta las setas. En partidas antiguas se puede inferir la visita al estar en la sala 65 o si ya se vieron las setas. No se puede deducir una visita anterior que no dejó ninguna de esas dos señales. La partida conserva el formato 23.
 
-La tecla Esc termina el intercambio en una sola acción. El original distingue varios tramos de salto. Quedan por contrastar esos tramos, los fundidos, la velocidad de los actores y los tiempos de mirada. El motor usa una secuencia pseudoaleatoria local para los ojos.
+En 0.61.9 la tecla Esc terminaba el intercambio en una sola acción. El original distingue varios tramos de salto. Quedan por contrastar esos tramos, los fundidos, la velocidad de los actores y los tiempos de mirada. El motor usa una secuencia pseudoaleatoria local para los ojos.
+
+## Saltos por tramos en 0.61.10
+
+El guion SC 101 delimita tres tramos. En 0013 el salto lleva a 0172. Guybrush aún debe acercarse al actor 5 y levantar la cabeza con el traje 92 y la pose 18. Las pulsaciones adicionales durante esa recuperación no cancelan la marcha. Al llegar al primer plano empieza el segundo tramo en 019B. Saltar a 024F vuelve a la aldea y conserva las instrucciones. El tercer tramo comienza en 0254 y llega hasta 04B0. Al saltarlo queda la marcha de los tres personajes. Los objetos se incorporan al final de la retirada, fuera de los tres tramos.
+
+La cámara se centra antes de la oferta. La espera de 120 unidades de 0204 comienza al terminar la explicación del collar. El motor la representa con 60 pasos a 30 Hz. Las duraciones de las poses, la transición entre fondos y la velocidad de marcha todavía necesitan contraste visual con el juego original. El inventario oculta el folleto desde el inicio de la entrega y mantiene bloqueado el guardado hasta que termina.
+
+Las pruebas de C++ recorren las dos variantes completas y los saltos con y sin pista, incluidos Esc durante la explicación y las pulsaciones repetidas. Las pruebas web de favor y laberinto comprueban que aún se ve el primer plano al saltar la oferta, que se vuelve al poblado desde el retrato y que la cabeza se puede usar después.

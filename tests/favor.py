@@ -69,6 +69,13 @@ with sync_playwright() as pw:
     tap(78,116)
     page.wait_for_timeout(900)
     key('Escape')
+    page.wait_for_timeout(750)
+    portrait=snap('favor-retrato',debug=True)
+    key('Escape')
+    advice=snap('favor-consejo',debug=True)
+    assert crop(portrait,(12,115,300,140))!=crop(advice,(12,115,300,140))
+    key('Escape')
+    page.wait_for_timeout(1750)
     guide=snap('favor-guia',debug=True)
     assert len(set(guide.crop((157,189,292,198)).getdata()))>1
     assert not errors,errors

@@ -507,9 +507,9 @@ int main(){
     if(island->hero.pos!=lookout::Point{212,173})return 110;
     island=lookout::loadGame(saveGame(*island));
     if(!island||!island->landing.gap.rowing)return 111;
-    auto travel=[&](int x,int y,int room,bool right=false){
+    auto travel=[&](int x,int y,int room,bool right=false,int limit=2000){
         island->click({x,y},right);
-        for(int t=0;t<2000;++t){
+        for(int t=0;t<limit;++t){
             island->step();
             if(!island->landing.busy()&&island->hero.path.empty())break;
         }
@@ -851,7 +851,8 @@ int main(){
         island=lookout::loadGame(saveGame(*island));
         if(!island||!island->landing.atlas.tribe.favor.knows(Favor::Repeated))return 227;
     }
-    for(int variant=0;variant<3;++variant){
+    using Delivery=lookout::departure::GuideDelivery;
+    for(int variant=0;variant<5;++variant){
         island=create(destinations[GuideStart]);
         auto& atlas=island->landing.atlas;
         atlas.gate.mushrooms=false;
@@ -864,27 +865,47 @@ int main(){
         auto& t=island->landing.atlas.tribe;
         island->cabin.page=1;island->draw();
         island->key('g');island->click({166,165});island->click({355-island->screen.camera,116});
-        int pages=0;bool closeUp=false;
+        int pages=0,skips=0;bool closeUp=false;
         for(int frame=0;frame<700&&!t.guide;++frame){
             island->step();
             if(t.phase!=Tribe::GivingGuide)continue;
             if(!saveGame(*island).empty()||t.guide||t.hostsPresent())return 229;
+            auto& dialog=island->landing.text;
+            auto stage=t.delivery.stage;
+            if(variant==3&&stage==Delivery::Offer){
+                island->skip();island->skip();++skips;
+                if(t.delivery.stage!=Delivery::Approach||!dialog.empty()||t.guide)return 232;
+                continue;
+            }
             if(t.delivery.closeUp()){
                 island->draw();closeUp=true;
-                if(variant==2){island->skip();break;}
+                if((variant==2&&stage==Delivery::Necklace)||(variant==3&&stage==Delivery::Portrait)){
+                    island->skip();++skips;
+                    if(t.delivery.stage!=Delivery::Return||!dialog.empty()||t.guide)return 233;
+                    continue;
+                }
             }
-            auto& dialog=island->landing.text;
+            if((variant==3&&stage==Delivery::Advice)||(variant==4&&stage==Delivery::Directions)){
+                island->skip();island->skip();++skips;
+                if(t.delivery.stage!=Delivery::Farewell||!dialog.empty()||t.guide)return 234;
+                continue;
+            }
+            if(variant==2&&stage==Delivery::Advice&&pages==6){
+                if(dialog.empty()||dialog.current().text!=lookout::departure::lines.at("villageGuide")[9])return 235;
+                pages=9;
+            }
             if(!dialog.empty()){
                 if(dialog.current().text!=lookout::departure::lines.at("villageGuide").at(pages++))return 230;
                 dialog.advance();
             }
         }
         if(!closeUp||!t.guide||t.busy()||island->cabin.page!=3||
-           pages!=(variant==0?21:variant==1?15:6)||!lookout::loadGame(saveGame(*island)))return 231;
+           pages!=(variant==0?21:variant==3?0:15)||skips!=(variant==3?3:variant>=2?1:0)||
+           !lookout::loadGame(saveGame(*island)))return 231;
     }
     island=create(destinations[GuideStart]);island->draw();
     island->key('g');island->click({166,165});
-    if(!travel(355-island->screen.camera,116,25)||!island->landing.atlas.tribe.guide)return 183;
+    if(!travel(355-island->screen.camera,116,25,false,2600)||!island->landing.atlas.tribe.guide)return 183;
     {
         auto useHead=[&](char verb){
             island->cabin.page=3;

@@ -46,6 +46,10 @@ with sync_playwright() as pw:
     page.wait_for_timeout(420)
     handoff=snap('navegante-entrega',debug=True)
     key('Escape')
+    advice=snap('navegante-consejo',debug=True)
+    assert crop(handoff,(12,115,300,140))!=crop(advice,(12,115,300,140))
+    key('Escape')
+    page.wait_for_timeout(1750)
     guide=snap('lava-guia',debug=True)
     assert len(set(guide.crop((157,189,292,198)).getdata()))>1
     key('l')

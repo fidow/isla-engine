@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.10 · Saltos durante la entrega
+
+Esc avanza por separado la oferta, el primer plano y las indicaciones. Guybrush se acerca y levanta la cabeza aunque se omita el primer diálogo. El grupo termina de retirarse antes de que aparezca la cabeza en el inventario. La pausa del collar comienza al finalizar la explicación. [Contraste de los tres tramos](research/favor-aldea.md#saltos-por-tramos-en-06110).
+
+Pasaron las 13 pruebas de Windows, la comprobación de los tres destinos de salto del guion y los recorridos de favor y laberinto en Chromium. Se generaron los paquetes locales de Windows y web. Queda comparar fundidos, poses y velocidades con el original.
+
 ## 0.61.9 · Entrega del navegante
 
 La entrega del folleto reproduce el primer plano, la mirada, las instrucciones y la pista adicional sobre la entrada para quien aún la desconoce. El inventario recibe la cabeza al terminar. La visita al pasillo queda registrada aunque se vuelva antes de ver las setas. [Condiciones, guardados y diferencias respecto al original](research/favor-aldea.md#entrega-del-navegante-en-0619).

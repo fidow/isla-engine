@@ -333,7 +333,7 @@ class Coast : public Mirador {
         if(!cabin.page)return {landing.fruitName(),yard.compass?U"brújula magnética":U"",
             yard.card?U"tarjeta de visita":U"",carla.hasShirt(barTalk.memory)?U"camiseta":U"",
             plunge.hasLetter?pier::lines.at("letter").front():U""};
-        return {U"folleto de Stan I",landing.atlas.tribe.guide?U"":U"folleto de Stan II",U"folleto de Stan III",
+        return {U"folleto de Stan I",(landing.atlas.tribe.guide||landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide)?U"":U"folleto de Stan II",U"folleto de Stan III",
                 cabin.book?U"libro polvoriento":U"",purse.name()};
     }
     void inspectIsland(Point p){
@@ -1391,13 +1391,9 @@ public:
                 if(home.bottle)cabin.page=5;
                 if(location==Location::ReturnDock){landing.atlas.caves.progress=0;landing.selectedItem=0;}
             }else if(weddingRoom(location))landing.atlas.wedding.skip(hero,landing.text);
-            else if(landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide){
-                auto& tribe=landing.atlas.tribe;
-                landing.text.clear();hero.path.clear();
-                hero.pos=nearest(departure::village::scene.map,{405,136}).point;
-                hero.facing=Left;tribe.guide=true;tribe.begin(departure::VillageVisit::Free);
-                cabin.page=3;
-            }else landing.skip();
+            else if(landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide)
+                landing.atlas.tribe.delivery.skip(hero,landing.text);
+            else landing.skip();
             return;
         }
         if(crossing.busy()){crossing.advance(true);return;}

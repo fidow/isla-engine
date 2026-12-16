@@ -273,7 +273,7 @@ struct VillageVisit {
             hero.facing=Left;
             if(order==Verb::Give&&favor.knows(VillageFavor::Promise)){
                 begin(GivingGuide);
-                delivery.start(text,!visitedHall&&!favor.knows(VillageFavor::Entrance));
+                delivery.start(hero,!visitedHall&&!favor.knows(VillageFavor::Entrance));
             }else if(look)say(text,"favorLook0042");
             else if(order==Verb::Talk||order==Verb::Give){begin(Favor);favor.start(text,lost);}
         }else if(id==7&&herman()){
@@ -339,7 +339,7 @@ struct VillageVisit {
         if(phase>=Approach&&phase<=Arrest)s.camera=305;
         if(phase==Welcome)s.camera=std::max(240,s.camera-clock*8);
         if(phase==Withdraw||(phase==Favor&&!favor.knows(VillageFavor::Promise)))s.camera=240;
-        if(phase==GivingGuide&&delivery.stage<=GuideDelivery::Thanks)s.camera=240;
+        if(phase==GivingGuide&&delivery.stage<=GuideDelivery::Thanks)s.camera=delivery.camera;
         if(escaping)s.camera=std::clamp((clock-panStart)*panSpeed,0,panEnd);
         s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         auto tile=[&](int id){
@@ -398,7 +398,7 @@ struct VillageVisit {
             }
         }
         int scale=escaping?(hero.pos.x<502?38:75):room.actorScale(room.map.areas.at(nearest(room.map,hero.pos).area),hero.pos.y);
-        if(phase==GivingGuide&&delivery.stage==GuideDelivery::Thanks)
+        if(phase==GivingGuide&&(delivery.stage==GuideDelivery::Lift||delivery.stage==GuideDelivery::Thanks||delivery.stage==GuideDelivery::Return))
             hero.render(s,0,scale,false,who==0,&navigator,18);
         else hero.render(s,0,scale,false,who==0);
         if(choosing()&&text.empty()){
