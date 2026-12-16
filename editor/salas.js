@@ -15,7 +15,9 @@ const inputs=['Zona X','Zona Y','Ancho','Alto','Llegada X','Llegada Y'].map((tit
 function coords(){return [...inputs.map(input=>input.valueAsNumber),$('face').selectedIndex]}
 $('distance').onchange=refresh
 $('exitRoom').onchange=refresh
-function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&(coords().some((v,i)=>v!==original[i])||$('distance').checked!==original[7]||$('exitRoom').value!==original[8])}
+$('objectName').oninput=refresh
+function draft(){return room?.background&&selected>0&&!room.objects.some(o=>o.id===selected)}
+function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&(draft()||$('objectName').value!==original[9]||coords().some((v,i)=>v!==original[i])||$('distance').checked!==original[7]||$('exitRoom').value!==original[8])}
 function allowed(){return !busy&&(!changed()||confirm('¿Descartar los cambios sin guardar?'))}
 function status(text,error=false){
   $('status').className=error?'error':''
@@ -32,10 +34,11 @@ function refresh(){
   const values=coords(),[x,y,w,h,ax,ay]=values
   const destination=(ax===original[4]&&ay===original[5])||
     (ax>=0&&ax<room.width&&ay>=0&&ay<room.height)
-  const valid=values.every(Number.isInteger)&&x>=0&&y>=0&&w>0&&h>0&&x+w<=room.width&&y+h<=room.height&&destination
+  const missingName=!$('objectNameField').hidden&&!$('objectName').value.trim()
+  const valid=!missingName&&values.every(Number.isInteger)&&x>=0&&y>=0&&w>0&&h>0&&x+w<=room.width&&y+h<=room.height&&destination
   $('undo').disabled=!changed()
   $('save').disabled=busy||!changed()||!valid
-  status(!valid?'Revisa las coordenadas y el tamaño de la zona.':changed()?'Cambios sin guardar':
+  status(missingName?'Escribe el nombre del objeto.':!valid?'Revisa las coordenadas y el tamaño de la zona.':changed()?'Cambios sin guardar':
     ay>=room.height?'El destino original queda fuera de la imagen. Se conserva al editar la zona.':'',!valid)
   maze.paint()
   if($('walk').checked){
@@ -68,11 +71,16 @@ function write(values){
   $('face').selectedIndex=values[6]
   if(values.length>7)$('distance').checked=values[7]
   if(values.length>8)$('exitRoom').value=values[8]
+  if(values.length>9)$('objectName').value=values[9]
   refresh()
 }
 function choose(obj){
   selected=obj.id
   const link=room.background&&selected!==0
+  $('customObjects').hidden=!room.background
+  $('objectNameField').hidden=!link
+  $('deleteObject').hidden=!link||draft()
+  $('addObject').disabled=!!draft()
   $('exitOption').hidden=!link
   $('exitRoom').replaceChildren(new Option('Sin cambio de sala',''))
   if(link)for(const option of $('room').options){
@@ -80,9 +88,9 @@ function choose(obj){
       $('exitRoom').add(new Option(option.text,option.value))
   }
   const exit=link?room.transitions.find(t=>t.object===selected)?.destination:''
-  original=[obj.x,obj.y,obj.width,obj.height,...obj.approach,obj.facing,!!obj.interactAtDistance,exit||'']
-  $('distanceOption').hidden=!Object.hasOwn(obj,'interactAtDistance')
-  $('object').textContent=obj.name+' · '+selected
+  original=[obj.x,obj.y,obj.width,obj.height,...obj.approach,obj.facing,!!obj.interactAtDistance,exit||'',link?obj.name:'']
+  $('distanceOption').hidden=!link&&!Object.hasOwn(obj,'interactAtDistance')
+  $('object').textContent=draft()?'Nuevo objeto':obj.name+' · '+selected
   for(const button of $('list').children)button.setAttribute('aria-current',Number(button.value)===selected)
   write(original)
 }
@@ -103,6 +111,12 @@ async function load(){
     $('newRoomButton').disabled=id==='0039'
     $('customHint').hidden=!room.background
     paths.load(room)
+    renderObjects()
+    if(paths.active)paths.show();else choose(room.objects[0])
+  }catch(e){if(id)$('room').value=id;status('No se pudo cargar la sala.',true)}
+  finally{lock(false)}
+}
+function renderObjects(){
     $('list').replaceChildren()
     for(const obj of room.objects){
       const button=document.createElement('button')
@@ -111,9 +125,18 @@ async function load(){
       button.onclick=()=>{if(!paths.active&&obj.id!==selected&&allowed())choose(obj)}
       $('list').append(button)
     }
-    if(paths.active)paths.show();else choose(room.objects[0])
-  }catch(e){if(id)$('room').value=id;status('No se pudo cargar la sala.',true)}
-  finally{lock(false)}
+}
+$('addObject').onclick=()=>{
+  if(!allowed())return
+  const [ax,ay]=room.objects[0].approach
+  choose({id:Math.max(...room.objects.map(o=>o.id))+1,name:'',
+    x:Math.max(0,Math.min(ax-8,room.width-16)),y:Math.max(0,Math.min(ay-8,room.height-16)),
+    width:16,height:16,approach:[ax,ay],facing:2,interactAtDistance:false})
+  tool('bounds')
+  $('objectName').focus()
+}
+$('deleteObject').onclick=()=>{
+  if(!busy&&confirm('¿Eliminar este objeto y su salida de la sala?'))save(true)
 }
 function tool(name){
   mode=name
@@ -144,8 +167,8 @@ map.onpointerdown=e=>{
 map.onpointermove=drag
 map.onpointerup=e=>{if(start?.pointer===e.pointerId){drag(e);start=null}}
 map.onpointercancel=()=>{start=null}
-async function save(){
-  if($('save').disabled||busy)return
+async function save(remove=false){
+  if((!remove&&$('save').disabled)||busy)return
   if(maze.active)return maze.save()
   if(paths.active)return paths.save()
   const values=coords()
@@ -153,10 +176,24 @@ async function save(){
   try{
     const interactAtDistance=$('distanceOption').hidden?undefined:$('distance').checked
     const destination=$('exitOption').hidden?undefined:($('exitRoom').value||null)
+    const operation=remove?'delete':draft()?'create':'update'
+    const title=operation==='create'||$('objectName').value!==original[9]?$('objectName').value.trim():undefined
     const response=await fetch('/save-room',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({room:id,revision,id:selected,coords:values,interactAtDistance,destination})})
-    if(!response.ok)throw Error(response.status===409?'La sala cambió. Recarga antes de continuar.':'No se pudo guardar la sala.')
-    revision=(await response.json()).revision
+      body:JSON.stringify({room:id,revision,id:selected,coords:values,interactAtDistance,destination,operation,title})})
+    const result=await response.json()
+    if(!response.ok)throw Error(response.status===409?'La sala cambió. Recarga antes de continuar.':result.error||'No se pudo guardar la sala.')
+    revision=result.revision
+    if(remove){
+      room.objects=room.objects.filter(o=>o.id!==selected)
+      room.transitions=room.transitions.filter(t=>t.object!==selected)
+      paths.load(room)
+      renderObjects()
+      choose(room.objects[0])
+      status('Objeto eliminado. Recompila para aplicar el cambio.')
+      return
+    }
+    if(operation==='create')room.objects.splice(1,0,{id:selected})
+    if(title!==undefined)room.objects.find(o=>o.id===selected).name=title
     const [x,y,width,height,ax,ay,facing]=values
     Object.assign(room.objects.find(o=>o.id===selected),{x,y,width,height,facing,approach:[ax,ay]})
     if(interactAtDistance!==undefined)room.objects.find(o=>o.id===selected).interactAtDistance=interactAtDistance
@@ -164,8 +201,9 @@ async function save(){
       room.transitions=room.transitions.filter(t=>t.object!==selected)
       if(destination)room.transitions.push({object:selected,destination})
     }
-    original=[...values,!!interactAtDistance,destination||'']
-    refresh()
+    if(operation==='create')paths.load(room)
+    if(title!==undefined)renderObjects()
+    choose(room.objects.find(o=>o.id===selected))
     status('Guardado. Recompila el juego para aplicar los cambios.')
   }catch(e){status(e.message,true)}
   finally{lock(false);$('save').disabled=!changed()}
@@ -173,13 +211,13 @@ async function save(){
 $('target').onclick=()=>tool('target')
 $('bounds').onclick=()=>tool('bounds')
 $('room').onchange=load
-$('undo').onclick=()=>maze.active?maze.select(maze.index):paths.active?paths.restore():write(original)
+$('undo').onclick=()=>maze.active?maze.select(maze.index):paths.active?paths.restore():draft()?choose(room.objects[0]):write(original)
 $('pathsTab').onclick=()=>{if(room&&!paths.active&&allowed()){maze.close();paths.active=true;paths.load(room);paths.show()}}
 $('objectsTab').onclick=()=>{if(room&&(paths.active||maze.active)&&allowed()){
   maze.close();paths.active=false;paths.load(room);choose(room.objects.find(o=>o.id===selected)||room.objects[0])
 }}
 $('face').onchange=$('walk').onchange=refresh
-$('save').onclick=save
+$('save').onclick=()=>save()
 window.onbeforeunload=e=>{if(changed()){e.preventDefault();e.returnValue=true}}
 window.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}}
 function addRoom(info){

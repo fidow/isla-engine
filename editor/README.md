@@ -115,6 +115,14 @@ En **Diálogos** busca `mazeReactions` en el guion de la playa. Las primeras 25 
 3. Guarda los cambios y [vuelve a compilar el juego](../README.md). Abre la nueva compilación y pulsa **F7** o el botón web **Salas · F7**, que aparece cuando hay salas nuevas compiladas.
 4. Pulsa sobre el escenario para caminar. Usa las flechas izquierda y derecha o los botones inferiores para cambiar de sala. Vuelve a tu partida con **Esc**, **F7** o **Salir**.
 
+### Crear un objeto interactivo
+
+En una sala creada por ti, abre **Objetos** y pulsa **+ Nuevo objeto**. Escribe el nombre y arrastra sobre el fondo para dibujar la zona de clic. Elige **Punto de llegada** y pulsa donde deba situarse el personaje. Si activas **Interactuar sin caminar**, la acción será inmediata. Puedes elegir otra sala como destino.
+
+Usa **Guardar cambios** o Ctrl+S para crear el objeto. **Restablecer** cancela la creación. Puedes cambiar el nombre más adelante o pulsar **Eliminar objeto** para quitar la zona y su salida. Esta última acción se guarda al confirmar. El editor conserva una copia previa en `build/copias-dialogos`.
+
+El visor F7 da prioridad al objeto nuevo cuando dos zonas se solapan. El objeto define una zona sobre el fondo existente. Para añadir un dibujo independiente todavía hace falta editar los recursos gráficos. La entrada de la sala está protegida.
+
 ### Conectar dos salas nuevas
 
 Crea las dos salas antes de configurar la puerta. En **Objetos**, elige una zona de interacción de la primera sala, por ejemplo «escaleras». En **Al interactuar, ir a**, selecciona la segunda sala y guarda. El punto de llegada de las escaleras indica hasta dónde caminar para salir. El punto de llegada de «Entrada» en la segunda sala indica dónde aparecer.

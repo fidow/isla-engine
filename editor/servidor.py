@@ -170,8 +170,28 @@ def save_room(folder,backups,request):
     path,raw,revision,data=read_room(folder,name)
     if revision!=request['revision']:raise FileExistsError
     number=request['id']
-    if type(number)!=int or not any(o['id']==number for o in editable_objects(name,data)):raise ValueError
-    obj=next(o for o in data['objects'] if o['id']==number)
+    if type(number)!=int:raise ValueError
+    operation=request.get('operation','update')
+    custom=custom_id(name) and number>0
+    if operation!='update' and not custom:raise ValueError
+    if operation=='create':
+        if number!=max(o['id'] for o in data['objects'])+1:raise ValueError
+        obj=dict(id=number,parent=0,verbs=[],approach=None,interactAtDistance=False)
+        # La primera coincidencia gana en el visor. Se reserva el índice 0 para Entrada.
+        data['objects'].insert(1,obj)
+    else:
+        obj=next((o for o in editable_objects(name,data) if o['id']==number),None)
+        if obj is None:raise ValueError
+        if operation=='delete':
+            data['objects'].remove(obj)
+            data['transitions']=[t for t in data['transitions'] if t['object']!=number]
+            return commit(folder,backups,path,'sala-'+name,raw,revision,data)
+        if operation!='update':raise ValueError
+    if operation=='create' or 'title' in request:
+        title=request.get('title')
+        if not custom or not isinstance(title,str) or not 1<=len(title.strip())<=32 or not title.isprintable() or not title.strip().strip('@'):
+            raise PathError('Escribe un nombre de objeto de 1 a 32 caracteres.')
+        obj['name']=title.strip()
     coords=request['coords']
     if not isinstance(coords,list) or len(coords)!=7 or any(type(n)!=int for n in coords):raise ValueError
     x,y,w,h,ax,ay,facing=coords
@@ -179,7 +199,7 @@ def save_room(folder,backups,request):
     if [ax,ay]!=obj['approach'] and not (0<=ax<data['width'] and 0<=ay<data['height']):raise ValueError
     if 'interactAtDistance' in request:
         remote=request['interactAtDistance']
-        if 'interactAtDistance' not in obj or type(remote)!=bool:raise ValueError
+        if (not custom and 'interactAtDistance' not in obj) or type(remote)!=bool:raise ValueError
         obj['interactAtDistance']=remote
     if 'destination' in request:
         dest=request['destination']

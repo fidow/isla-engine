@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.15 · Objetos interactivos en salas nuevas
+
+El [editor](editor/README.md#crear-un-objeto-interactivo) permite dibujar, nombrar y eliminar zonas interactivas en salas propias. Se puede asignar una salida y decidir si se activa al pulsar o después de caminar. El fondo se conserva.
+
+En una copia temporal se creó un pasadizo sobre una zona existente, se eliminó junto con su enlace y se volvió a crear. Tras renombrarlo y recargar, las pruebas en C++ y WebAssembly comprobaron su prioridad y la salida inmediata. Se verificaron la protección de la entrada, la conservación de la plantilla y las 13 pruebas de Windows.
+
 ## 0.61.14 · Salidas entre salas nuevas
 
 El [editor de salas](editor/README.md#conectar-dos-salas-nuevas) permite elegir una sala de destino para cada objeto. El visor F7 sigue el enlace al llegar a la zona de interacción. La entrada de la otra sala determina la posición y la orientación del personaje. Las conexiones son independientes de la historia.

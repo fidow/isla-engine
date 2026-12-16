@@ -109,6 +109,11 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #createError{color:#a12729}
 #confirmRoom,#newRoomButton{background:var(--blue);color:white}
 #customHint{color:var(--blue)}
-#exitOption[hidden]{display:none}
+#objectNameField[hidden],#exitOption[hidden]{display:none}
+#customObjects{margin-bottom:14px}
+#objectNameField{display:grid;margin-top:12px}
+#objectName{padding:8px;min-width:0}
+#addObject{background:var(--blue);color:white}
+#deleteObject{color:#982536}
 #exitOption{display:grid;margin-bottom:12px}
 #exitRoom{width:100%;min-width:0}

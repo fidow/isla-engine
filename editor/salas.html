@@ -80,6 +80,10 @@
       <p id="pathNote">Los vértices compartidos se mueven juntos. Las líneas discontinuas son zonas inactivas. La prueba usa el mapa base, sin los cambios temporales de la historia.</p>
     </div>
     <div id="objectTools">
+    <div id="customObjects" hidden>
+      <div class="row"><button id="addObject">+ Nuevo objeto</button><button id="deleteObject" hidden>Eliminar objeto</button></div>
+      <label id="objectNameField" hidden>Nombre del objeto<input id="objectName" maxlength="32" autocomplete="off"></label>
+    </div>
     <label id="exitOption" hidden>Al interactuar, ir a
       <select id="exitRoom"></select>
     </label>

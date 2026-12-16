@@ -24,6 +24,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         page.set_default_timeout(10000)
         page.goto(http.origin+'/salas')
         page.wait_for_selector('#path:text("0038.json")')
+        assert not page.locator('#addObject').is_visible()
         for title in ('Mirador de prueba','Segunda sala'):
             page.click('#newRoomButton')
             page.fill('#roomTitle',title)
@@ -79,6 +80,52 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             except ValueError:pass
             else:raise AssertionError((obj,dest))
             assert first.read_bytes()==before
+        page.click('#addObject')
+        assert page.is_disabled('#save')
+        page.click('#undo')
+        assert first.read_bytes()==before
+        for delete in (True,False):
+            page.click('#addObject')
+            page.fill('#objectName','Puerta')
+            page.select_option('#exitRoom',target.stem)
+            page.check('#distance')
+            page.locator('#map').scroll_into_view_if_needed()
+            box=page.locator('#map').bounding_box()
+            def move(x,y):
+                page.mouse.move(box['x']+(x+.5)*box['width']/320,box['y']+(y+.5)*box['height']/144)
+            move(80,45)
+            page.mouse.down()
+            move(105,90)
+            page.mouse.up()
+            page.click('#save')
+            page.wait_for_selector('#status:text("Guardado.")')
+            assert page.inner_text('#count').startswith('5 objetos')
+            current=json.loads(first.read_bytes())
+            created=current['objects'][1]
+            assert created['name']=='Puerta' and created['interactAtDistance']
+            assert created['x']==80 and created['width']==26 and created['height']==46,created
+            assert current['transitions'][-1]==dict(object=created['id'],destination=target.stem)
+            if delete:
+                page.once('dialog',lambda dialog:dialog.accept())
+                page.click('#deleteObject')
+                page.wait_for_selector('#status:text("Objeto eliminado")')
+                assert first.read_bytes()==before
+                assert page.inner_text('#count').startswith('4 objetos')
+        page.fill('#objectName','Pasadizo')
+        page.keyboard.press('Control+s')
+        page.wait_for_selector('#status:text("Guardado.")')
+        page.reload()
+        page.wait_for_selector('#path:text("0038.json")')
+        page.select_option('#room',first.stem)
+        page.click('#list button:text("Pasadizo")')
+        assert page.input_value('#exitRoom')==target.stem and page.is_checked('#distance')
+        page.screenshot(path=root/'build/editor-objeto.png',full_page=True)
+        for key,number in ((first.stem,0),('0038',494)):
+            _,raw,revision,_=read_room(rooms,key)
+            try:save_room(rooms,temp/'copies',dict(room=key,revision=revision,id=number,operation='delete'))
+            except ValueError:pass
+            else:raise AssertionError(key)
+            assert read_room(rooms,key)[1]==raw
         assert first!=target and source.read_bytes()==old and not errors,errors
         browser.close()
         http.shutdown()

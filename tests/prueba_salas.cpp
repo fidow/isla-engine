@@ -31,6 +31,11 @@ int main(){
         for(int i=0;i<100;++i)test.step();
         if((test.index==start)!=(pass==1)||test.hero.pos!=isla::Point{175,106})return 11;
     }
+    test.click({95,75});
+    if(!test.target||test.target->name!=U"Pasadizo"||!test.hero.path.empty())return 13;
+    test.step();
+    if(test.index==start||test.target)return 14;
+    test.open(start);
     test.click({260,190});
     if(test.index==start||test.hero.pos!=isla::Point{175,106})return 6;
     test.click({10,190});
