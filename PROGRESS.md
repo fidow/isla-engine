@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.38 · Animación bajo el muelle
+
+Se han conectado los cinco fotogramas de la superficie, las algas, dos peces con rutas independientes y un banco que cambia de sentido, altura y composición entre cruces. La escena usa la variante de mayor velocidad de máquina de la sala 42. Las animaciones avanzan durante los diálogos. Las rutas usan un generador propio y la cadencia de giro es aproximada.
+
+El índice registra 917 de 1152 bloques con lógica parcialmente implementados. Quedan 235 por revisar. Sigue pendiente la conversación ambiental del muelle.
+
 ## 0.61.37 · Música de la reunión y de la promesa
 
 El [tema del muelle](research/muelle.md) empieza con el diálogo tras salir del agua. La introducción 117 da paso al bucle 118. Si el ídolo completa las pruebas, saltar la promesa inicia directamente el bucle. La música continúa en la panorámica y se detiene al salir de la sala 33.

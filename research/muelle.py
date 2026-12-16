@@ -32,8 +32,42 @@ read(53,'LS_0217','startScript(141,[])','Var[193] == 120','Var[193] == 121',
 read(83,'EN','Var[276] == 1','startScript(62,[])','Var[276] == 4','startScript(201,[])',
      'Var[276] == 5','startScript(203,[])')
 read(83,'SC_0062','putActorInRoom(VAR_EGO,42)','putActor(VAR_EGO,150,130)','actorFollowCamera(VAR_EGO)')
-read(42,'EN','Costume(38)','VAR_VERB_SCRIPT = 204','startScript(201,[],F)',
+read(42,'EN','Costume(38)','VAR_VERB_SCRIPT = 204','VAR_MACHINE_SPEED > 0',
+     'startScript(202,[],F)','startScript(207,[5],F)','VAR_MACHINE_SPEED == 2',
+     'Costume(64)','animateCostume(8,250)','putActor(8,220,120)',
+     'startScript(206,[3],F,R)','startScript(206,[4],F,R)','startScript(201,[],F)',
      'startScript(205,[],F)','startScript(209,[],F)','setBoxFlags(0,128)')
+read(42,'LS_0202','Local[0] = 587','drawObject(Local[0],255,255)','breakHere()',
+     'Local[0]++','Local[0] > 591','goto 0000')
+fish=read(42,'LS_0206','Costume(61)','StandAnimNr(1)','getRandomNr(200)','getRandomNr(200)',
+          '90 +','getRandomNr(20)','getRandomNr(167)','- 90','/ 30','goto 0041',
+          'Local[2] -= 10','getRandomNr(20)','Local[2] = 70','Local[2] = 120',
+          'getRandomNr(6)','animateCostume(Local[0],3)','animateCostume(Local[0],249)',
+          'animateCostume(Local[0],248)','animateCostume(Local[0],4)','animateCostume(Local[0],2)',
+          'Local[5] + 4','WalkSpeed(Var[100],2)','WalkSpeed(Local[5],2)','WaitForActor(Local[0])')
+assert fish.count('getRandomNr(167)')==3
+read(42,'LS_0207','4 +','getRandomNr(4)','Costume(62)','WalkSpeed(Local[2],2)',
+     '65 +','getRandomNr(20)','0 - 50','walkActorTo(Local[0],370,Local[1])',
+     'putActor(Local[0],370,Local[1])','Local[2] = 3','getRandomNr(1)',
+     'Local[2] > 7','WaitForActor(Local[0])','getRandomNr(3)','* 60','goto 0024')
+
+# Comprobar la geometría del agua y las capas que existen para cada orientación.
+water=json.loads((root/'game/rooms/0042.json').read_text('utf8'))
+tiles={obj['id']:(obj['x'],obj['y'],obj['width'],obj['height']) for obj in water['objects']}
+assert all(tiles[i]==(0,40,320,8) for i in range(587,592))
+def actions(number):
+    return json.loads((root/f'assets/animations/{number:04d}.json').read_text('utf8'))['actions']
+single,school,weed=map(actions,(61,62,64))
+for direction in (0,1):
+    for pose,frames in ((3,[6,7,4]),(4,[4,7,6])):
+        turn=single[str(4*pose+direction)]['0']
+        assert not turn['loop'] and turn['frames']==frames
+    for pose in range(2,8):
+        layers=school[str(4*pose+direction)]
+        visible=[int(i) for i,t in layers.items() if t and t['frames']!=['resume']]
+        assert visible==([] if (pose,direction)==(7,0) else [pose-2])
+assert weed['6']['0']['frames']==[0,1,2,1,2,3,4,3,2,3,2,1]
+assert all(weed[key]['0'] is None for key in ('4','5','7'))
 timer=read(42,'LS_0205')
 delays=[int(x) for x in re.findall(r'delay\((\d+)\)',timer)]
 assert delays==[28800,3600,1800,900,900]

@@ -4,6 +4,8 @@ Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en
 
 En la mansión, los dos robos comparten los [efectos del despacho](research/despacho.md) y el movimiento de cámara. El segundo robo conserva la salida por la ventana al saltar la búsqueda. Falta comparar la duración de las intervenciones y las animaciones con la edición original y revisar las llamadas restantes de la sala 53.
 
+La sala 42 anima la superficie, los peces y las algas mientras se explora el fondo del mar. Queda comparar la velocidad de los giros y la superposición con el original, y revisar la conversación ambiental de los personajes del muelle.
+
 El [muelle](research/muelle.md) conserva el encuadre al volver del primer plano y permite embarcar desde la calle baja, el mapa y el mirador. El tema musical continúa hasta salir del muelle. Queda precisar la entrada musical durante la promesa y revisar los cambios del objeto 439 al entrar. No se ha identificado una llamada a LS 200 en este muelle. La precarga de los transeúntes por sí sola no muestra que deban aparecer.
 
 El cuadro y el sol admiten [interacción a distancia](research/distancia.md). Se identificaron los once objetos con la clase 8 inicial y se recuperó la franja de suelo de la cortina. Los [pasos del laberinto](research/laberinto.md#pasos-entre-mitades) responden al cursor. Se contrastaron el reloj, los cables y el reenvío de órdenes de la fachada. Falta comparar la orientación y los tiempos de las animaciones en el poste, los cambios dinámicos de clase y las demás combinaciones de Usar en SC 2.

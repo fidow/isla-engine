@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/graphics/screen.hpp"
+#include <span>
 #include "engine/navigation/path.hpp"
 namespace isla {
 enum Direction { Left,Right,Front,Back };
@@ -31,7 +32,8 @@ struct Actor {
     }
     // Varios personajes pueden compartir un atlas con series de acciones y colores distintos.
     void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
-                       int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0)const{
+                       int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0,
+                       std::span<const int> extra={})const{
         auto atlas=clothes.atlas;
         if(colors)atlas.colors=colors;
         std::array<int,16> layers;
@@ -54,6 +56,7 @@ struct Actor {
         if(pose)apply(pose);
         if(overlay)apply(overlay);
         if(expression)apply(expression);
+        for(int action:extra)apply(action);
         for(int index:layers)if(index>=0)
             screen.draw(atlas,clothes.cells.at(index),pos,facing==Left,scale,top,depth);
     }

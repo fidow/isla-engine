@@ -1599,7 +1599,26 @@ int main(){
         CHECK(run.phase==Fall::Tied);
         tavern::Memory record;
         if(!answer){
-            for(int i=0;i<14400;++i)run.step(record);
+            bool left=false,right=false,rest=false,turn=false,forward=false;
+            auto& fauna=run.fauna;
+            CHECK(!fauna.frame);
+            for(int i=0;i<14400;++i){
+                run.step(record);
+                CHECK(fauna.frame==i+1&&fauna.shoal.y>=65&&fauna.shoal.y<=85);
+                CHECK(std::abs(fauna.speed)>=4&&std::abs(fauna.speed)<=8);
+                CHECK(fauna.count>=0&&fauna.count<=5&&fauna.rest<=120);
+                if(fauna.rest)rest=true;
+                else if(fauna.speed<0)left=true;
+                else right=true;
+                for(auto& f:fauna.fish){
+                    CHECK(f.pos.x>=-90&&f.pos.x<=411&&f.pos.y>=70&&f.pos.y<=120);
+                    CHECK(f.speed>=4&&f.speed<=10);
+                    if(f.pose==3)turn=true;
+                    if(f.pose==4)forward=true;
+                }
+                if(i%53==0)run.draw(game.screen,game.actions);
+            }
+            CHECK(left&&right&&rest&&turn&&forward);
             CHECK(!run.pages.empty()&&run.pages.current().text==pier::lines.at("air").front());
             for(int i=0;i<3600;++i)run.step(record);
             CHECK(run.phase==Fall::Drowned);

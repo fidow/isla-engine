@@ -433,6 +433,8 @@ Después del robo, el sheriff avanza desde la escalera. Usa clic para pasar las 
 La conversación se controla desde `game/cinematics/gobernadora.hpp`. En `game/dialogues/gobernadora.json` están las frases y las opciones de ambos escenarios. La sala 23 se dibuja durante el diálogo y no es una zona de exploración libre. 
 ### Del vestíbulo al fondo del mar
 
+En la sala 42 se reproduce la variante con más animación. La superficie recorre las imágenes 587 a 591 de `assets/objects`. Los trajes 61, 62 y 64 de `assets/animations` y `assets/sprites` contienen los peces, el banco y las algas. En `game/cinematics/fauna.hpp` se pueden cambiar los límites de las rutas, las esperas y el tamaño del banco. La prueba `python tests/fauna.py` compara fotogramas de Chromium con esos recursos.
+
 El [tema del muelle](../research/muelle.md) entra al llegar a «Oh, Gobernadora» en el reencuentro o al hacer la promesa tras completar la última prueba bajo el agua. La partitura `assets/music/0117.json` da paso a `0118.json` en bucle. Al volver a la panorámica la música continúa hasta salir del muelle. El guardado recuerda la partitura y la reinicia al cargar. Si saltas el reencuentro antes de la frase, la música no llega a empezar. Para verificar la señal con Chromium, ejecuta `python tests/audio_muelle.py` con la web en el puerto 8138.
 
 Guarda en el vestíbulo antes de abrir la puerta de la izquierda. Pulsa **Abrir** sobre la puerta y elige una de las cuatro respuestas. Bajo el agua puedes examinar el fondo. Elige **Coger** sobre el ídolo amarillo, a la izquierda de Guybrush. Si el sheriff se llevó la espada, Guybrush toma otra antes de subir. El aviso aparece a los ocho minutos de simulación. A los diez, Guybrush se ahoga y puedes recuperar la partida con F4.
