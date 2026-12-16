@@ -169,6 +169,14 @@ class Coast : public Mirador {
     }
     bool inIntro()const{return !freeWalk&&!openingScene.done();}
     void message(std::u32string text){talk.pages.say(Voice::Player,std::move(text));}
+    const char* posterText()const{
+        // OC 438 da prioridad a las noticias sobre Elaine y después a la prueba del ídolo.
+        if(plunge.hasLetter||heardAbduction)return "posterRescue";
+        const auto& memory=barTalk.memory;
+        if(memory.trials.at(int(tavern::Trial::Idol))>=tavern::Progress::Acquired)return "posterLove";
+        if(!memory.knowsRejection)return "posterElection";
+        return memory.heardChuck||training.trained?"posterChuck":"posterPirate";
+    }
     void enterDock(){arrive(Location::Dock,dock::approach435,{346,133});}
     bool aboard()const{return departure::onShip(location);}
     void narrateShip(const char* key){
@@ -1003,8 +1011,7 @@ class Coast : public Mirador {
             if(verb==Walk&&!doorOpen)return;
         }
         if(object.id==poster&&verb==Look){
-            message(U"Re-eliga a la Gobernadora Marley.");
-            message(U"\"Cuando sólo hay un candidato, sólo hay una elección.\"");
+            for(const auto& text:pier::lines.at(posterText()))message(text);
             return;
         }
         if(object.id==door&&doorOpen&&verb==Walk){
@@ -1024,6 +1031,7 @@ class Coast : public Mirador {
                 return;
             }
             if(object.id==332){
+                heardAbduction=true;
                 replyAt=seated.pos;replyColor=11;
                 for(auto key:{"gone","ghost","kind","business"})
                     for(auto& t:grog::lines.at(key))talk.pages.say(Voice::Other,t);
@@ -1046,7 +1054,10 @@ class Coast : public Mirador {
             case 347:
                 if(barTalk.memory.finishedEstevan){
                     message(U"Parece estar un tanto alterado^");message(U"Mejor será que no le moleste.");
-                }else barTalk.begin(Estevan,town);
+                }else{
+                    if(training.trained)barTalk.memory.heardChuck=true;
+                    barTalk.begin(Estevan,town);
+                }
                 return;
             default:break;
             }
@@ -1323,7 +1334,7 @@ public:
     tavern::Session barTalk;
     Actions actions;
     Purse purse;
-    bool doorOpen=false, chapterShown=false;
+    bool doorOpen=false, chapterShown=false, heardAbduction=false;
     int nameTicks=0;
     bool circusDiscovered=false;
     clearing::Flags flags;

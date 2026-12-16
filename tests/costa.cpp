@@ -71,6 +71,63 @@ void lookoutAfterTrials(){
     reply(Topic::alreadyAnswered,Voice::Other);
     CHECK(!scene->talk.active()&&scene->talk.pages.empty());
 }
+void dockPoster(){
+    auto scene=debug::create(debug::destinations[debug::DockStart]);
+    CHECK(scene);
+    auto inspect=[&](const char* key,bool secondary){
+        auto saved=saveGame(*scene);
+        CHECK(!saved.empty());
+        scene=loadGame(saved);
+        if(!scene)std::cerr<<"No se pudo recuperar el estado del cartel para "<<key<<"\n";
+        CHECK(scene&&scene->location==Location::Dock);
+        scene->draw();
+        if(!secondary)scene->key('l');
+        scene->click({268-scene->screen.camera,100},secondary);
+        auto& pages=scene->talk.pages;
+        for(int tick=0;tick<150&&pages.empty();++tick)scene->step();
+        const auto& expected=pier::lines.at(key);
+        CHECK(expected.size()==(std::string_view(key)=="posterElection"?2u:1u));
+        for(const auto& line:expected){
+            CHECK(!pages.empty()&&pages.current().voice==Voice::Player);
+            CHECK(pages.current().text==line);
+            CHECK(saveGame(*scene).empty());
+            scene->draw();
+            scene->click({15,15});
+            scene->step();
+        }
+        CHECK(pages.empty()&&!scene->talk.active());
+    };
+    inspect("posterElection",true);
+    scene->barTalk.memory.knowsGovernor=true;
+    inspect("posterElection",false);
+    scene->barTalk.memory.knowsRejection=true;
+    inspect("posterPirate",true);
+    scene->barTalk.memory.heardChuck=true;
+    inspect("posterChuck",false);
+    scene->barTalk.memory.heardChuck=false;
+    debug::trials(*scene);
+    scene->plunge.hasLetter=false;
+    scene->barTalk.memory.trials.at(int(tavern::Trial::Idol))=tavern::Progress::Explained;
+    inspect("posterChuck",true);
+    CHECK(!loadGame(saveGame(*scene)+" NEWS"));
+    scene->barTalk.memory.acquire(tavern::Trial::Idol);
+    inspect("posterLove",true);
+    auto dock=scene->hero.pos;
+    scene->location=Location::Bar;
+    scene->hero.pos={473,128};
+    scene->screen.camera=320;
+    scene->click({108,100},true);
+    for(int tick=0;tick<120&&scene->talk.pages.empty();++tick)scene->step();
+    CHECK(scene->heardAbduction&&!scene->plunge.hasLetter&&!scene->talk.pages.empty());
+    finishReply(scene->talk);
+    scene->location=Location::Dock;
+    scene->hero.pos=dock;
+    inspect("posterRescue",false);
+    scene->heardAbduction=false;
+    debug::trials(*scene);
+    CHECK(scene->plunge.hasLetter);
+    inspect("posterRescue",false);
+}
 int main(){
     {
         Purse purse;
@@ -84,6 +141,7 @@ int main(){
         CHECK(purse.balance==0&&purse.name().empty());
     }
     lookoutAfterTrials();
+    dockPoster();
     for(int tick:{0,45,165,580}){
         auto start=std::make_unique<Coast>();
         run(*start,tick);

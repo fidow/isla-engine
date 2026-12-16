@@ -1,4 +1,4 @@
-"""Lee las dos páginas del cartel de la cubierta fantasma con el botón derecho."""
+"""Lee el cartel de la cubierta fantasma y el póster del muelle después de la carta."""
 from io import BytesIO
 import json
 from pathlib import Path
@@ -12,7 +12,7 @@ glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
 atlas=Image.open(root/'assets/fonts/1.png')
 white=bytes.fromhex(json.loads((root/'assets/palettes/0077.json').read_bytes())[15])
 
-def pattern(text):
+def pattern(text,center=281):
     """Compara la forma de cada letra con el atlas, sin depender de la altura del actor."""
     x=0
     ink=[]
@@ -23,7 +23,7 @@ def pattern(text):
                 if atlas.getpixel((g['u']+i,g['v']+j)):
                     ink.append((x+g['x']+i,g['y']+j))
         x+=g['w']
-    left=min(281-x//2,317-x)
+    left=min(center-x//2,317-x)
     return [(left+i,j) for i,j in ink]
 
 first=pattern('Pone: "HERRAMIENTAS Y MAZMORRAS"')
@@ -43,16 +43,16 @@ with sync_playwright() as pw:
     def frame():
         with Image.open(BytesIO(canvas.screenshot())) as raw:
             return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
-    def visible(image,letters):
+    def visible(image,letters,color=white):
         pixels=image.load()
         # El escalado CSS puede desplazar un trazo al volver a los 320 × 200 píxeles.
-        return any(sum(pixels[x,y+j]==tuple(white) for x,j in letters)>=.95*len(letters)
+        return any(sum(pixels[x,y+j]==tuple(color) for x,j in letters)>=.95*len(letters)
                    for y in range(40,90))
-    def expect(name,letters):
-        until=monotonic()+5
+    def expect(name,letters,color=white):
+        until=monotonic()+10
         while monotonic()<until:
             image=frame()
-            if visible(image,letters):
+            if visible(image,letters,color):
                 image.save(root/'build'/f'cartel-{name}.png')
                 return
         image.save(root/'build'/f'cartel-{name}-error.png')
@@ -74,6 +74,42 @@ with sync_playwright() as pw:
     page.wait_for_timeout(300)
     end=frame()
     assert not visible(end,first) and not visible(end,second)
+    print('OK cartel 995, clic derecho, dos páginas y cierre')
+
+    def wait_room(room):
+        colors=[bytes.fromhex(c) for c in json.loads((root/f'assets/palettes/{room}.json').read_bytes())]
+        strip=(0,14,100,24)
+        with Image.open(root/f'assets/backgrounds/{room}.png') as bg:
+            expected=b''.join(colors[p] for p in bg.crop(strip).getdata())
+        until=monotonic()+12
+        while monotonic()<until:
+            image=frame()
+            if image.crop(strip).tobytes()==expected:return colors
+        image.save(root/'build'/f'cartel-{room}-error.png')
+        raise AssertionError((room,errors))
+
+    # El salto a Carla da la carta sin comprar el barco. Así no se activa el embarque.
+    page.keyboard.press('F8')
+    page.wait_for_timeout(300)
+    click(60,32)
+    page.wait_for_timeout(200)
+    page.keyboard.press('2')
+    wait_room('0061')
+    click(11,110)
+    wait_room('0085')
+    page.wait_for_timeout(1600)
+    click(76,115)
+    wait_room('0038')
+    click(242,125)
+    dock=wait_room('0033')
+    # La cámara sigue en el extremo izquierdo antes de iniciar el paseo por el muelle.
+    click(268,117,'right')
+    text=json.loads((root/'game/dialogues/muelle.json').read_bytes())['posterRescue'][0]
+    answer=pattern(text,160)
+    expect('elaine',answer,dock[15])
+    click(30,40)
+    page.wait_for_timeout(300)
+    assert not visible(frame(),answer,dock[15])
     assert not errors,errors
     browser.close()
-    print('OK cartel 995, clic derecho, dos páginas y cierre')
+    print('OK póster 438, regreso desde Carla con carta y promesa a Elaine')

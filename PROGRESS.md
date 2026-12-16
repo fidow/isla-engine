@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.24 · Cartel electoral del muelle
+
+El [cartel](research/cartel.md) cambia con las conversaciones de la taberna, el nombre de LeChuck, la prueba del ídolo y las noticias del secuestro. El guion editable del muelle contiene las cinco respuestas. La partida conserva la noticia incluso si el jugador aún no tiene la carta.
+
+La auditoría de la velocidad en el muelle añade LS 202 y EX como parciales. Hay 878 de 1649 bloques parciales. Quedan 771 por revisar, de los que 274 contienen lógica, 466 están vacíos y 31 solo indican el final.
+
 ## 0.61.23 · Del mirador al muelle
 
 [Esc durante la presentación](research/presentacion.md) lleva al título de la primera parte y otro Esc permite pasar al muelle. Para explorar el mirador desde la presentación usa **V**. La entrada elimina una espera adicional antes de acercarse al vigía y respeta dos pasos de espera al girarse el personaje.
