@@ -85,9 +85,37 @@ SC 146 usa solo la coordenada vertical. Descarta los puntos por encima de Var[29
 
 SC 32 reinicia Var[229] en 49, el código de la tecla 1. SC 135 avanza esa variable tras cada opción visible. La entrada adicional de 0535 se coloca fuera de pantalla en Y=210, conserva una errata y no avanza el contador de teclas. La etiqueta de la primera opción puede ocupar dos renglones. En el motor la primera franja y la tecla 1 reproducen end04C3. Al pulsar la segunda franja se muestra end0535. Ambas desembocan en 0669. Los atajos se resuelven por índice visible, mientras que el propio SC 146 solo consulta el ratón.
 
-Tras una elección válida, SC 146 desactiva los verbos del 120 al 128, oculta el cursor, inhibe la entrada y reproduce el texto elegido en (220,8). Solo al terminar el mensaje escribe Var[193]. SC 135 retira 289 tras la última elección. Para 120 y 121 muestra 287 durante la espera de 120 unidades previa a 06A4. Para 122 solo hay una réplica. Para 123 muestra 287 durante 60 unidades y la retira antes de 071B. Todas las ramas esperan 60 unidades después del último mensaje antes de iniciar los créditos.
+Tras una elección válida, SC 146 desactiva los verbos del 120 al 128, oculta el cursor, inhibe la entrada y reproduce el texto elegido en (220,8). Solo al terminar el mensaje escribe Var[193]. En la última pregunta, SC 135 espera en 0657–0658 a que SC 146 publique la elección. La capa 289 sigue visible mientras se lee la respuesta. Se retira en 065D y el guion deja pasar un ciclo en 0661 antes de la réplica. El motor representa esa espera con una página vacía de un paso. Para 120 y 121 muestra 287 durante la espera de 120 unidades previa a 06A4. Para 122 solo hay una réplica. Para 123 muestra 287 durante 60 unidades y la retira antes de 071B. Todas las ramas esperan 60 unidades después del último mensaje antes de iniciar los créditos.
 
-`python research/retrato.py` coteja los siete bloques de 89 y el reinicio de teclas de SC 32, las capas y los 23 textos. Al comparar con game/dialogues/desenlace.json convierte el circunflejo en puntos suspensivos y elimina la marca de espaciado de las dos versiones de la primera respuesta. La reproducción de los gestos es parcial. El motor inicia la música al comenzar la oferta de cerveza, después de la intervención de 0110 que la inicia en SC 135. También retira la capa 289 en cuanto se elige la última respuesta, mientras que el guion espera a que el protagonista termine de decirla. El motor calcula la disposición del texto y no garantiza la sincronización de cada fotograma con el original.
+`python research/retrato.py` coteja ocho bloques de 89, el reinicio de teclas de SC 32, las capas y los 23 textos. Al comparar con game/dialogues/desenlace.json convierte el circunflejo en puntos suspensivos y elimina la marca de espaciado de las dos versiones de la primera respuesta. El motor calcula la disposición del texto y no garantiza la sincronización de cada fotograma con el original.
+
+## Música y cierre de los créditos
+
+SC 135 inicia SC 140 en 0131, justo después de empezar a mostrar end0110. No hay una espera de fin de mensaje entre ambas instrucciones. En game/cinematics/desenlace.hpp el contador musical empieza a cero al llegar a esa intervención. Sigue avanzando durante la conversación y las preguntas, incluso en silencio. Si se adelantan todas las frases, el reloj puede arrancar al agotarse la cola de mensajes del retrato.
+
+SC 140 está en la sala de archivo 83. En 0000 reproduce Var[96] y en 0003–0009 espera a que termine antes de lanzar Var[97] en 000E. La rama AD de SC 1 asigna los temas 117 y 118 a esas variables. El primero dura 29.494 unidades a 448 por segundo. El motor cambia al bucle 118 en el paso 1.976 a 30 pasos por segundo. El bucle dura 23.034 unidades a la misma frecuencia.
+
+### Recuperación de la música
+
+Los guardados de las preguntas de cerveza y lección añaden `@CUE` después de los campos de `FINALE`. El valor indica pasos transcurridos desde el comienzo de 117. Se aceptan de 0 a 1.000.000.000. Los guardados anteriores sin ese dato reinician la introducción al recuperar una de estas preguntas.
+
+En el astillero final, antes de los créditos, Coast calcula una posición a 44.100 muestras por segundo. Cada paso son 1.470 muestras. Para 117 multiplica el contador por 1.470. Para 118 descuenta 1.976 pasos y reduce el resultado en muestras al resto de dividir por 2.267.410, la duración de una vuelta. Así el paso 1.976 señala la primera muestra del bucle y el 3.519 la muestra 800 de la siguiente vuelta.
+
+Al cargar o quitar el silencio, el sintetizador reconstruye las notas activas, la fase de los osciladores y sus envolventes. La posición tiene precisión de un paso de simulación. La reconstrucción parte del ciclo actual y puede diferir en la cola de una nota de la vuelta anterior. El desplazamiento de las preguntas deja de aplicarse al entrar en créditos.
+
+### Tarjetas de SC 127
+
+SC 135 espera 60 unidades después del último mensaje y llama a SC 127 sin argumentos. SC 127 carga la sala 0 y espera 30 unidades en negro antes de la primera tarjeta. La ruta normal salta a 007E y omite la rama opcional que reproduce Var[92]. Las dieciséis duraciones de game/creditos.json coinciden con las esperas originales a 30 pasos por segundo. Hay 15 pasos de negro entre tarjetas.
+
+| Paso desde la entrada en SC 127 sin saltos | Tarjeta | Suceso |
+|---|---|---|
+| 15 | 1 | Aparece el título por primera vez. Continúa la música del retrato. |
+| 2.595 | 13 | Vuelve el título. En la rama de disco fijo, 0A94 inicia Var[76], tema 100. |
+| 2.940 | 16 | Empieza el aviso final. El tema 100 continúa en bucle. |
+
+El aviso se muestra 60 unidades. Tras borrarlo, las esperas de 30, 60 y 30 unidades dejan la pantalla en negro. El salto de 0BA2 a 0B53 repite indefinidamente el aviso sin detener la música. En el motor equivale a 30 pasos visibles y 60 ocultos.
+
+`python research/retrato.py` verifica la llamada musical, la espera de la capa 289, la secuencia de tarjetas y el aviso final. `python research/temas.py --check` comprueba la rama de partituras, las frecuencias y las posiciones en los cambios de tema y de vuelta. La prueba web tests/audio_retrato.py cubre la carga de las preguntas y la reanudación tras quitar el silencio.
 
 ## Verificación
 

@@ -4,6 +4,21 @@ using namespace lookout::sounds;
 using namespace isla::audio;
 #define CHECK(test) do{if(!(test)){std::fprintf(stderr,"Error %d: %s\n",__LINE__,#test);return 1;}}while(false)
 int main(){
+    // La carga reconstruye también las notas que ya estaban sonando.
+    for(auto score:{&lookout::endingMusic,&lookout::creditsMusic}){
+        Synth uninterrupted,restored;
+        uninterrupted.start(score);
+        constexpr int offset=sampleRate*4+321;
+        for(int i=0;i<offset;++i)uninterrupted.sample();
+        restored.start(score,offset);
+        float peak=0;
+        for(int i=0;i<8192;++i){
+            auto v=uninterrupted.sample();
+            peak=std::max(peak,std::abs(v));
+            CHECK(std::abs(v-restored.sample())<0.0005f);
+        }
+        CHECK(peak>0.001f);
+    }
     Effects fx;
     CHECK(std::size(bank)==70);
     int audible=0;

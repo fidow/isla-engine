@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-En el retrato final se han recuperado los cambios de paleta, los gestos ligados al diálogo y las zonas de respuesta. Queda adelantar la música a la réplica sobre el romanticismo y mantener la capa 289 durante la lectura de la última opción elegida.
+En el retrato final se han recuperado los cambios de paleta, los gestos ligados al diálogo y las zonas de respuesta. La música comienza con la réplica sobre el romanticismo y la capa 289 se mantiene durante la lectura de la última opción elegida. Falta comparar la mezcla y las colas de las notas al reanudar el bucle de los créditos.
 
 Los fuegos del final distinguen los planos visibles de los que solo llevan sonido. Queda comparar con DOS los tiempos de cada figura y el volumen de los efectos 17 a 20 durante la conversación.
 

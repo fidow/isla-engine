@@ -609,10 +609,10 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 89,OC_0287,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/OC_0287.sc,27108fbf6ae1c4c50b4404a0771d680b8e474d3cb56b3ecb9faa2a146fa0f63c
 89,OC_0288,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/OC_0288.sc,02295f10795b5f23f41fe04f35c5ce2d7f9043af64166ee3bd4963ef2ee27eaf
 89,OC_0289,sin revisar,,,src/salas/DISK_0003/LE/LF_0089/RO/OC_0289.sc,584efc323431f42b08a6c2e52590a4d0bc06bc19b3344b704087c13d4cfaa540
-89,SC_0127,parcial,game/cinematics/desenlace.hpp,"Stan, Herman o la tripulación y tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0127.sc,ec0aba6b61dbe9fbcc53252288780e78dc6ee4deba72d1b342617667a0ad1dbb
-89,SC_0135,parcial,game/cinematics/desenlace.hpp,Gestos del retrato y preguntas sobre la cerveza y la lección aprendida,src/salas/DISK_0003/LE/LF_0089/SC_0135.sc,4c0523b16b680f9825b6e70086bb48d92eb15e97468d80adde638c0e50e2178e
-89,SC_0142,parcial,game/cinematics/desenlace.hpp,"Stan, Herman o la tripulación y tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0142.sc,5c9ce5e2c32e4956b5e33e10e9e137fecd116b6ae5bf3520beff68ab09ec6ad1
-89,SC_0143,parcial,game/cinematics/desenlace.hpp,"Stan, Herman o la tripulación y tarjetas de créditos",src/salas/DISK_0003/LE/LF_0089/SC_0143.sc,2afaa9dd2428f59963b178107adf756799f4e23b5631ea9b04d1fd8beccc83c5
+89,SC_0127,parcial,game/cinematics/desenlace.hpp,"Dieciséis tarjetas, cambio al tema 100 y repetición del aviso final",src/salas/DISK_0003/LE/LF_0089/SC_0127.sc,ec0aba6b61dbe9fbcc53252288780e78dc6ee4deba72d1b342617667a0ad1dbb
+89,SC_0135,parcial,game/cinematics/desenlace.hpp,"Gestos del retrato, inicio musical en 0110, preguntas y espera tras retirar la capa 289",src/salas/DISK_0003/LE/LF_0089/SC_0135.sc,4c0523b16b680f9825b6e70086bb48d92eb15e97468d80adde638c0e50e2178e
+89,SC_0142,parcial,game/cinematics/desenlace.hpp,Escenas de Stan y de Herman o la tripulación,src/salas/DISK_0003/LE/LF_0089/SC_0142.sc,5c9ce5e2c32e4956b5e33e10e9e137fecd116b6ae5bf3520beff68ab09ec6ad1
+89,SC_0143,parcial,game/cinematics/desenlace.hpp,Escenas de Stan y de Herman o la tripulación,src/salas/DISK_0003/LE/LF_0089/SC_0143.sc,2afaa9dd2428f59963b178107adf756799f4e23b5631ea9b04d1fd8beccc83c5
 89,SC_0146,parcial,game/cinematics/retrato.hpp,Franjas de diez píxeles para las dos preguntas y lectura de la respuesta en desenlace.hpp,src/salas/DISK_0003/LE/LF_0089/SC_0146.sc,dbdf4105ccbf4aa8fcd3a9f248bdb4d70146f746c15e1f9f39217209683a146e
 36,EN,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, puerta, salida y caniches",src/salas/DISK_0004/LE/LF_0036/RO/EN.sc,3c1956b89983fdaa21786f481a6a6536a6a1920a84b02f4f00e91bd5d9c13c4d
 36,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0036/RO/EX.sc,d6d5a8f38f0852922616e7ba8d79ca75ce31e3133b96182942fe0e12ac24f3db

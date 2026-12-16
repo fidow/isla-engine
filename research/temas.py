@@ -29,6 +29,7 @@ for room,block,offset,key,name in [
     (34,'LS_0202','0013',93,'trailMusic'),
     (83,'SC_0140','0000',96,'endingMusic'),
     (83,'SC_0140','000E',97,'creditsMusic'),
+    (89,'SC_0127','0A94',76,'shipMusic'),
     (83,'LS_0203','071E',97,'creditsMusic'),
     (29,'LS_0200','0021',94,'mysteryMusic'),
     (14,'SC_0105','00E1',94,'mysteryMusic'),
@@ -37,6 +38,24 @@ for room,block,offset,key,name in [
                 variable=key,partitura=tracks[key]) in calls
     assert f"music('{tracks[key]:04d}','{name}')" in generator
 assert tracks[93] == 114 and json.loads((root/'assets/music/0114.json').read_bytes())['loop']
+assert [tracks[k] for k in (96,97,76)]==[117,118,100]
+audio=(root/'engine/audio/music.hpp').read_text('utf8')
+sample_rate=int(re.search(r'constexpr int sampleRate\s*=\s*(\d+)',audio)[1])
+step,remainder=divmod(sample_rate,30)
+assert not remainder and step==1470
+for number,rate,length,repeat in [(117,448,29494,False),(118,448,23034,True),(100,662,23035,True)]:
+    score=json.loads((root/f'assets/music/{number:04d}.json').read_bytes())
+    assert (score['ticksPerSecond'],score['length'],score['loop'])==(rate,length,repeat)
+    samples=(length*sample_rate+rate-1)//rate
+    if number==117:
+        loop_at=(length*30+rate-1)//rate
+        assert loop_at==1976 and (loop_at-1)*step < samples <= loop_at*step
+    elif number==118:
+        assert samples==2267410
+        assert [(cue-loop_at)*step%samples for cue in [1976,1977,3518,3519]]==[0,1470,2266740,800]
+assert blocks[83,'SC_0140'].splitlines()[2:8]==[
+    '0000: startSound(Var[96]);','0003: breakHere();','0004: VAR_RESULT = isSoundRunning(Var[96]);',
+    '0009: unless (!VAR_RESULT) goto 0003;','000E: startSound(Var[97]);','0011: stopObjectCode();']
 assert {(c['sala'],c['bloque'],c['posicion']) for c in calls
         if c['variable']==93 and c['accion']=='stopSound'} == {
     (30,'EN','0075'), (30,'SC_0064','0360'), (34,'EX','001C'),

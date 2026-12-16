@@ -78,12 +78,42 @@ class Synth {
     unsigned long long position=0;
     size_t cursor=0;
     std::array<Voice,24> voices{};
+    void playNote(Note n){
+        auto voice=std::min_element(voices.begin(),voices.end(),[](auto& a,auto& b){
+            return a.releaseAt+a.tail-a.age<b.releaseAt+b.tail-b.age;
+        });
+        voice->play(n,score->patches[n.channel],score->rate);
+    }
 public:
     bool playing()const{return score!=nullptr;}
-    void start(const Score* music){
+    // Reconstruye las voces activas en una posición de la partitura sin
+    // sintetizar cada muestra anterior al cargar una partida.
+    void start(const Score* music,int offset=0){
         score=music;
         position=cursor=0;
         voices={};
+        if(!score||offset<=0)return;
+        auto advance=[&](int count){
+            for(auto& v:voices)if(v.active()){
+                int steps=std::min(count,v.releaseAt+v.tail-v.age);
+                int decaySteps=std::clamp(v.age+steps-v.attack,0,steps);
+                if(decaySteps)v.envelope*=float(std::pow(double(v.decay),decaySteps));
+                for(auto* op:{&v.mod,&v.carrier})op->phase=std::fmod(op->phase+op->delta*steps,tau);
+                v.age+=steps;
+            }
+        };
+        int from=0;
+        while(cursor<score->notes.size()){
+            auto n=score->notes[cursor];
+            int when=int((1LL*n.start*sampleRate+score->rate-1)/score->rate);
+            if(when>=offset)break;
+            advance(when-from);
+            from=when;
+            playNote(n);
+            ++cursor;
+        }
+        advance(offset-from);
+        position=offset;
     }
     float sample(){
         if(score){
@@ -93,11 +123,7 @@ public:
                 else score=nullptr;
             }
             while(score&&cursor<score->notes.size()&&unsigned(score->notes[cursor].start)<=tick){
-                auto n=score->notes[cursor++];
-                auto voice=std::min_element(voices.begin(),voices.end(),[](auto& a,auto& b){
-                    return a.releaseAt+a.tail-a.age<b.releaseAt+b.tail-b.age;
-                });
-                voice->play(n,score->patches[n.channel],score->rate);
+                playNote(score->notes[cursor++]);
             }
             ++position;
         }

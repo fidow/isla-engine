@@ -110,7 +110,10 @@ static void checkPortrait(Screen& screen){
         end.click({319,y},false,screen,text);
         CHECK(end.stage==F::LastWords);
         CHECK(text.current().text==F::line(y==161?"end04C3":y==171?"end0535":y==181?"end059D":"end05F4"));
+        CHECK(text.current().cue==F::Answer);
         text.advance();
+        CHECK(text.current().text.empty()&&text.current().duration==1);
+        text.step();
         CHECK(text.current().text==F::line(y<181?"end0669":y==181?"end06CD":"end06F7"));
         text.clear();
         int delay=y<181?60:30;
@@ -132,10 +135,52 @@ static void checkPortrait(Screen& screen){
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
 }
+static void checkEndingMusic(Coast& game){
+    using F=departure::Finale;
+    auto previous=game.location;
+    game.location=Location::LastYard;
+    auto& end=game.landing.atlas.wedding.finale;
+    Dialogue text;
+    end.start(F::Portrait);
+    end.tick=56;end.step(text);
+    CHECK(!game.music());
+    while(!text.empty()&&text.current().cue!=F::Romantic)text.advance();
+    CHECK(!text.empty());
+    end.step(text);
+    CHECK(game.music()==&endingMusic&&game.musicOffset()==0);
+    for(int i=1;i<pier::PierMusic::loopAt;++i)end.step(text);
+    CHECK(game.music()==&endingMusic&&game.musicOffset()==1975*1470);
+    end.step(text);
+    CHECK(game.music()==&creditsMusic&&game.musicOffset()==0);
+    end.step(text);
+    CHECK(game.musicOffset()==1470);
+    text.clear();
+    end.start(F::LastWords);end.lesson=1;
+    for(int i=0;i<30;++i)end.step(text);
+    CHECK(end.stage==F::Credits&&end.tick==-15);
+    int expected=15;
+    for(int i=0;i<int(departure::cards.size())-1;++i){
+        int frames=departure::cards[i].ticks+15;
+        if(!i)frames+=15;
+        CHECK(game.music()==(i<int(departure::cards.size())-4?&creditsMusic:&shipMusic));
+        for(int j=0;j<frames;++j)end.step(text);
+        expected+=departure::cards[i].ticks+15;
+    }
+    CHECK(expected==2940&&end.stage==F::Complete&&game.music()==&shipMusic);
+    for(int t=0;t<91;++t){
+        end.endDraw(game.screen,game.actions,text,t);
+        bool message=std::any_of(game.screen.pixels.begin(),game.screen.pixels.end(),[](auto p){return p!=0xff000000;});
+        CHECK(message==(t%90<30));
+        end.step(text);
+    }
+    game.location=previous;
+    end=F{};
+}
 int main(){
     checkSkyShow();
     using enum Location;
     Coast game;
+    checkEndingMusic(game);
     checkPortrait(game.screen);
     game.key('v');
     auto old=saveGame(game);

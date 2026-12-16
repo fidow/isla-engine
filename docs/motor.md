@@ -238,6 +238,16 @@ El primer menú acepta las teclas 1 y 2 o pulsaciones en las franjas de altura 1
 
 Con el servidor web en 8138, `python tests/retrato.py` comprueba la escena en Chromium. La prueba nativa de isla recorre las coordenadas verticales de ambos menús y las tres ramas de la última pregunta.
 
+### Música de las preguntas y los créditos
+
+El reloj musical arranca al comenzar la página `end0110`. La introducción 117 ocupa 1.976 pasos del juego. A continuación suena el bucle 118. La marca opcional `@CUE` de los guardados de las dos preguntas expresa el tiempo desde el inicio en pasos de 1/30 de segundo. Las partidas anteriores sin esa marca empiezan en la introducción.
+
+El sintetizador reconstruye las voces activas y sus envolventes en la posición solicitada. Cada paso corresponde a 1.470 muestras a 44.100 Hz. En el bucle se usa la posición dentro de la vuelta actual. Una nota que siga decayendo desde la vuelta anterior puede sonar diferente al recargar. Silenciar en las preguntas deja avanzar el reloj. Al reactivar el sonido se aplica la posición actual.
+
+Los créditos empiezan con 15 pasos en negro. Al llegar al título se activa el tema 100, que continúa mientras se repite el aviso final. La duración visible del aviso se edita en la última tarjeta de `game/creditos.json`. La pausa posterior dura 60 pasos.
+
+`python tests/audio_retrato.py` verifica en Chromium la música de la escena, el silencio y la vuelta al primer menú al cargar desde el segundo en modo debug con el servidor en el puerto 8138.
+
 ### Fuegos artificiales
 
 Desde **F8 → Final → 6**, avanza hasta el cielo nocturno. El traje 113 muestra las acciones 6 y 7 en la primera posición, la 9 con paleta verde en la segunda y la 8 con los colores originales en la tercera. Después, la posición horizontal se calcula sumando dos valores aleatorios entre 0 y 160. Es más probable ver fuegos cerca del centro.

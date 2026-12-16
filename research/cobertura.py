@@ -115,8 +115,9 @@ partial(59,'OC907 OC924',finale,'Recogida, examen y uso de la cerveza en el asti
 partial(89,'EN EX',finale,'Entrada al retrato a pantalla completa y cambio de paleta al salir de la vista')
 partial(89,'LS200 LS201 LS202','game/cinematics/retrato.hpp','Destellos y colores de reposo de la paleta durante el retrato')
 partial(89,'SC146','game/cinematics/retrato.hpp','Franjas de diez píxeles para las dos preguntas y lectura de la respuesta en desenlace.hpp')
-partial(89,'SC135',finale,'Gestos del retrato y preguntas sobre la cerveza y la lección aprendida')
-partial(89,'SC127 SC142 SC143',finale,'Stan, Herman o la tripulación y tarjetas de créditos')
+partial(89,'SC135',finale,'Gestos del retrato, inicio musical en 0110, preguntas y espera tras retirar la capa 289')
+partial(89,'SC127',finale,'Dieciséis tarjetas, cambio al tema 100 y repetición del aviso final')
+partial(89,'SC142 SC143',finale,'Escenas de Stan y de Herman o la tripulación')
 home='game/cinematics/raiz.hpp'
 partial(70,'LS205 LS207',home,'Regreso alternativo con Herman y llamada al alejarse')
 partial(70,'LS206 LS208 LS209 SC128',home,'Tripulación, saludo interrumpible de Bob, rótulo y llegada a Mêlée con el barco disponible')

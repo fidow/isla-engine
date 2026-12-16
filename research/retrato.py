@@ -45,7 +45,7 @@ def blink(first):
 
 script=check('SC_0135','startScript(160,[],F)','delay(60)',*blink(285),'delay(30)','003C: print',
     '00AA: print','drawObject(289,255,255)','WaitForMessage()','setState(289,0)','00C7: print',
-    '0110: print','startScript(140,[],F)','delay(60)',*blink(283),'WaitForMessage()','delay(60)',
+    '0110: print','0131: startScript(140,[],F)','delay(60)',*blink(283),'WaitForMessage()','delay(60)',
     *blink(285),'delay(60)','0183: print','drawObject(288,255,255)','WaitForMessage()',
     'VAR_VERB_SCRIPT = 146','startScript(17,[5])','startScript(32,[])','Var[291] = 121',
     'Var[193] == 120','02D4: print','Var[193] == 121','030A: print','delay(30)',*blink(283),
@@ -53,11 +53,13 @@ script=check('SC_0135','startScript(160,[],F)','delay(60)',*blink(285),'delay(30
     'loadRoom(89)','delay(60)','Bit[436]','WaitForMessage()','delay(60)','startScript(143,[])',
     'loadRoom(89)','delay(60)','0451: print','0484: print','drawObject(288,255,255)',
     'drawObject(289,255,255)','WaitForMessage()','startScript(32,[])','Var[291] = 123',
-    'setState(289,0)','breakHere()','Var[193] == 120','0669: print','WaitForMessage()',
+    '0652: Var[193] = 0','0657: breakHere()','0658: unless (Var[193]) goto 0657',
+    '065D: setState(289,0)','0661: breakHere()','0662: unless (Var[193] == 120)','0669: print','WaitForMessage()',
     'drawObject(287,255,255)','delay(120)','06A4: print','Var[193] == 121','goto 0669',
     'Var[193] == 122','06CD: print','Var[193] == 123','06F7: print','WaitForMessage()',
     'drawObject(287,255,255)','delay(60)','setState(287,0)','071B: print',
-    'WaitForMessage()','delay(60)','endCutscene()','startScript(127,[])')
+    '0751: WaitForMessage()','0753: delay(60)','endCutscene()','075B: startScript(127,[])')
+assert 'WaitForMessage()' not in script[script.index('0110:'):script.index('0131:')]
 texts=json.loads((root/'research/textos.json').read_bytes())['089:SC#0135']
 lines=json.loads((root/'game/dialogues/desenlace.json').read_bytes())
 offsets=re.findall(r'^([0-9A-F]+): .*Text\(',script,re.M)
@@ -68,7 +70,7 @@ for offset,pages in zip(offsets,texts,strict=True):
 choose=check('SC_0146','VAR_MOUSE_Y < Var[292]','stopScript(0)','(120 + ((VAR_MOUSE_Y - Var[292]) / 10))',
     'Local[1] > Var[291]','stopScript(0)','Var[100] = 120','VerbOps(Var[100],[Off()])',
     'Var[100] > 128','CursorHide()','UserputOff()','Pos(220,8),Text(getVerb(Local[1]))',
-    'WaitForMessage()','Var[193] = Local[1]')
+    '004A: WaitForMessage()','004C: Var[193] = Local[1]')
 assert 'VAR_MOUSE_X' not in choose
 reset=(root/'src/salas/DISK_0001/LE/LF_0010/SC_0032.sc').read_text('latin1')
 assert 'Var[229] = 49;' in reset
@@ -93,3 +95,21 @@ for (first,menu,last),expected in zip(menus,[
     assert entries==expected,entries
     assert [v for v,_,_ in entries]==list(range(120,int(last)+1))
 print('Sala 89, paleta, siete capas, 23 textos y seis entradas de respuesta contrastados')
+
+credits=check('SC_0127','loadRoom(0)','SetScreen(0,200)','000D: delay(30)',
+    'unless (Local[0]) goto 007E','startSound(Var[92])','007E: InitCharset(4)',
+    '0A6D: print','0A8F: unless (VAR_FIXEDDISK) goto 0A97','0A94: startSound(Var[76])',
+    '0B53: print','0B7C: delay(60)','0B80: drawBox(0,0,319,199,0)','0B8B: delay(30)',
+    '0B8F: delay(60)','0B93: drawBox(0,0,319,199,0)','0B9E: delay(30)','0BA2: goto 0B53')
+assert 'stopSound(' not in credits
+cards=json.loads((root/'game/creditos.json').read_bytes())
+assert len(cards)==16
+assert cards[0]['lines'][0][2]==cards[-4]['lines'][0][2]
+normal=credits[credits.index('007E:'):]
+assert normal[:normal.index('0A94:')].count('drawBox(')==len(cards)-4
+waits=[int(v) for v in re.findall(r'delay\((\d+)\);',normal)]
+assert waits==[value for card in cards for value in (2*card['ticks'],30)]+[60,30]
+assert 15+sum(c['ticks']+15 for c in cards[:-4])==2595
+assert 15+sum(c['ticks']+15 for c in cards[:-1])==2940
+assert cards[-1]['ticks']==30 and sum(waits[-3:])==120
+print('SC 127, 16 tarjetas, cambio de tema en la decimotercera y bucle de 90 pasos')

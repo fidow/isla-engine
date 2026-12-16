@@ -1555,8 +1555,18 @@ int main(){
         if(last.stage!=F::Spray||!saveGame(*island).empty())return 234;
         for(int i=0;i<3200;i++){island->step();if(path=="1654"&&i%4==0)island->draw();}
         if(!last.repeated||last.stage!=F::Offer||!lookout::loadGame(saveGame(*island)))return 235;
+        auto checkCue=[&](){
+            auto record=saveGame(*island);
+            auto at=record.find(" @CUE ");
+            if(at==std::string::npos)return false;
+            auto reloaded=lookout::loadGame(record);
+            if(!reloaded||island->music()!=reloaded->music()||island->musicOffset()!=reloaded->musicOffset())return false;
+            auto legacy=lookout::loadGame(record.substr(0,at)+"\n");
+            return legacy&&legacy->musicOffset()==0&&!lookout::loadGame(record.substr(0,at)+" @CUE -1\n");
+        };
+        if(!checkCue())return 238;
         island->key(path=="4"?'2':'1');run(2100);
-        if(last.stage!=F::Lesson||!lookout::loadGame(saveGame(*island)))return 236;
+        if(last.stage!=F::Lesson||!checkCue())return 236;
         island->key(path=="4"?'2':path=="5"?'3':'1');run(6500);
         if(last.stage!=F::Complete||!lookout::loadGame(saveGame(*island)))return 237;
     }

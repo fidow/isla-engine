@@ -1334,6 +1334,15 @@ class Coast : public Mirador {
         }
     }
 public:
+    int musicOffset()const{
+        if(location!=Location::LastYard)return -1;
+        auto& f=landing.atlas.wedding.finale;
+        if(f.musicTick<0||f.stage>=departure::Finale::Credits)return -1;
+        constexpr int perStep=audio::sampleRate/30;
+        if(f.musicTick<pier::PierMusic::loopAt)return f.musicTick*perStep;
+        constexpr int samples=int((1LL*creditsMusic.length*audio::sampleRate+creditsMusic.rate-1)/creditsMusic.rate);
+        return int(1LL*(f.musicTick-pier::PierMusic::loopAt)*perStep%samples);
+    }
     const audio::Score* music()const{
         if(trail.music&&(location==Location::HighStreet||location==Location::Street||location==Location::Dock||
              location==Location::Island||woods::contains(int(location))))return signTicks>39?nullptr:&trailMusic;
@@ -1341,10 +1350,10 @@ public:
         if(location==Location::EarlyChurch||location==Location::Church)return &churchMusic;
         if(location==Location::Altar||location==Location::LastYard){
             auto& f=landing.atlas.wedding.finale;
-            if(f.stage>=departure::Finale::Offer){
-                if(f.stage==departure::Finale::Complete)return nullptr;
+            if(f.stage>=departure::Finale::Offer||(f.stage==departure::Finale::Portrait&&f.musicTick>=0)){
+                if(f.stage==departure::Finale::Complete)return &shipMusic;
                 if(f.stage==departure::Finale::Credits&&f.card>=int(departure::cards.size())-4)return &shipMusic;
-                return f.musicTick*endingMusic.rate<endingMusic.length*30?&endingMusic:&creditsMusic;
+                return f.musicTick<pier::PierMusic::loopAt?&endingMusic:&creditsMusic;
             }
             return f.stage>departure::Finale::Spray||(f.stage==departure::Finale::Spray&&f.tick>=51)?nullptr:&shipMusic;
         }

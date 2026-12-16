@@ -11,13 +11,13 @@ struct Finale {
         Greeting, Pitch, Fall, Inside, Trapped, Rising, Ready, Retry, Spray, Replay,
         Aerial, Fireworks, Reunion, Portrait, Offer, StanCut, Worry, HermanCut, Lesson, LastWords, Credits, Complete };
     Stage stage=Inactive;
-    int tick=0,used=0,card=0,musicTick=0;
+    int tick=0,used=0,card=0,musicTick=-1;
     bool beer=false,selected=false,repeated=false,crewStranded=false;
     Verb verb=Verb::Walk;
     bool active()const{return stage!=Inactive;}
     bool menu()const{return stage>=Retort&&stage<=Mercy;}
     PortraitLights lights;
-    enum Gesture { Question=1, Romantic, StanReply, ElaineAsks };
+    enum Gesture { Question=1, Romantic, StanReply, ElaineAsks, Answer };
     int gestureTick=0,lesson=-1;
     bool answering=false;
     static void gesture(Dialogue& d,const char* key,int actor,Gesture cue){
@@ -52,13 +52,14 @@ struct Finale {
     void choose(int i,Dialogue& d,bool secondLine=false){
         auto list=options();
         if(!prompt()||!d.empty()||i<0||i>=int(list.size()))return;
-        d.say(Voice::Player,secondLine?line("end0535"):list[i]);
+        d.say(Voice::Player,secondLine?line("end0535"):list[i],0,0,stage==Lesson?Answer:0);
         if(stage==Offer){
             answering=true;tick=gestureTick=0;
             gesture(d,i==0?"end02D4":"end030A",0,StanReply);return;
         }
         if(stage==Lesson){
             lesson=i;
+            d.say(Voice::Other,U"",0,1); // SC 135, 0661 tras retirar la capa 289.
             say(d,i==0?"end0669":i==1?"end06CD":"end06F7",10);
             start(LastWords);return;
         }
@@ -141,7 +142,10 @@ struct Finale {
         if(stage==Aerial&&tick==66)sky.sound=20;
     }
     void advanceStory(Dialogue& d){
-        if(stage>=Offer&&stage<Complete&&musicTick<1000000)++musicTick;
+        if(musicTick<0){
+            if(stage>=Offer||(stage==Portrait&&tick==57&&(d.empty()||d.current().cue==Romantic)))
+                musicTick=0;
+        }else if(stage<Complete&&musicTick<1000000000)++musicTick;
         if(!d.empty()){
             if(d.current().cue==Romantic||d.current().cue==StanReply)++gestureTick;
             return;
@@ -218,7 +222,7 @@ struct Finale {
         case LastWords:{
             int wait=lesson==0?60:lesson==2?30:0;
             if(wait&&tick==wait)say(d,lesson==0?"end06A4":"end071B",0);
-            if(tick>=wait+30)start(Credits);
+            if(tick>=wait+30){start(Credits);tick=-15;}
             break;
         }
         case Credits:if(tick>=cards[card].ticks+15)nextCard();
@@ -227,7 +231,7 @@ struct Finale {
         }
     }
     void nextCard(){
-        if(card+1<int(cards.size())){++card;tick=0;}
+        if(card+1<int(cards.size())-1){++card;tick=0;}
         else start(Complete);
     }
     void endDraw(Screen& s,const Actions& actions,const Dialogue& d,int clock)const{
@@ -236,8 +240,8 @@ struct Finale {
         if(stage>=Credits){
             s.pixels.fill(0xff000000);
             auto& current=stage==Complete?cards.back():cards.at(card);
-            if(stage==Complete&&tick%90>=45)return;
-            if(stage==Credits&&tick>=current.ticks)return;
+            if(stage==Complete&&tick%(current.ticks+60)>=current.ticks)return;
+            if(stage==Credits&&(tick<0||tick>=current.ticks))return;
             for(auto& text:current.lines){
                 int width=s.textWidth(text.label);
                 if(width>312)s.speech(text.label,160,text.y+14,text.color);
@@ -274,7 +278,7 @@ struct Finale {
             }else if(stage==Offer&&answering)eye=PortraitLights::blink(283,gestureTick-15);
             if(eye)tile(eye);
             if(stage==Offer||(stage==Lesson&&(d.empty()||cue==ElaineAsks))||stage==LastWords)tile(288);
-            if(cue==Question||(stage==Lesson&&(d.empty()||cue==ElaineAsks)))tile(289);
+            if(cue==Question||cue==Answer||(stage==Lesson&&(d.empty()||cue==ElaineAsks)))tile(289);
             if(stage==LastWords&&tick>0&&(lesson==0||(lesson==2&&tick<30)))tile(287);
             if(d.empty()&&prompt())PortraitLights::menu(s,stage==Lesson,actions.cursor.y,options());
         }

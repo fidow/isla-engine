@@ -18,12 +18,12 @@ public:
         return stream!=nullptr;
     }
     ~Output(){if(stream)SDL_DestroyAudioStream(stream);}
-    void update(const Score* track,Effects& effects,bool pause,bool muted){
+    void update(const Score* track,Effects& effects,bool pause,bool muted,int offset=-1){
         if(!stream)return;
-        if(session!=&effects||current!=track){
+        if(session!=&effects||current!=track||(silent&&!muted&&offset>=0)){
             session=&effects;
             SDL_ClearAudioStream(stream);
-            synth.start(track);
+            synth.start(track,offset);
             current=track;
         }
         if(muted!=silent){silent=muted;SDL_ClearAudioStream(stream);}

@@ -137,6 +137,8 @@ inline std::string saveGame(const Coast& game){
             out<<" WEDDING "<<w.pierClear<<' '<<w.streetClear<<' '<<w.door<<' '<<w.revealed;
             auto& f=w.finale;
             if(f.active())out<<" FINALE "<<int(f.stage)<<' '<<f.used<<' '<<f.beer<<' '<<(f.stage==departure::Finale::Ready?f.tick:0);
+            if(f.stage==departure::Finale::Offer||f.stage==departure::Finale::Lesson)
+                out<<" @CUE "<<std::max(0,f.musicTick);
         }
     }
     if(game.location==Location::Dock&&game.plunge.theme.tick>=0)
@@ -641,6 +643,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                                                 if(std::popcount(unsigned(f.used))>(stage==F::Rhymes?2:3))return {};
                                                                 if((stage>=F::Offer&&!f.beer)||(stage==F::Trapped&&f.beer))return {};
                                                                 in>>std::ws;
+                                                                if(stage==F::Offer||stage==F::Lesson){
+                                                                    f.musicTick=0;
+                                                                    if(!in.eof()&&data.compare(size_t(in.tellg()),4,"@CUE")==0){
+                                                                        if(!(in>>tag>>f.musicTick)||tag!="@CUE"||f.musicTick<0||f.musicTick>1000000000)return {};
+                                                                        in>>std::ws;
+                                                                    }
+                                                                }
                                                             }
                                                         }
                                                     }

@@ -185,7 +185,7 @@ SDL_AppResult SDL_AppIterate(void* state){
         else app.scene->step();
         app.elapsed-=1000;
     }
-    app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open||app.preview.active(),app.muted);
+    app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open||app.preview.active(),app.muted,app.scene->musicOffset());
     if(app.preview.active())app.preview.draw();
     else if(!app.debug.open){
         app.scene->crossing.reduceFlashes=app.reduceFlashes;

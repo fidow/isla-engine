@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.55 · Música y última respuesta
+
+La música 117 comienza con la frase de Elaine sobre el romanticismo. Durante las dos preguntas se guarda el tiempo musical y el sintetizador reconstruye las notas activas al cargar. La respuesta elegida conserva el gesto de Elaine hasta terminar de leerse. El último aviso de los créditos alterna un segundo visible y dos en negro con el tema 100 en bucle.
+
+Se ha profundizado en guiones ya registrados. La cobertura se mantiene en 951 de 1.152 bloques con lógica parcialmente implementados (82,6 %). Quedan 201 por revisar. La reconstrucción sonora tiene resolución de un paso del juego y no reproduce las colas de notas del ciclo anterior al cargar justo en el inicio del bucle.
+
 ## 0.61.54 · El retrato de Elaine y Guybrush
 
 Los gestos de la sala 89 siguen las réplicas y las pausas de la conversación. Los fuegos del fondo cambian de color mientras se muestran las últimas preguntas. Las respuestas vuelven a sus franjas de diez píxeles. La primera opción de la última pregunta admite pulsar cualquiera de sus dos líneas. El comentario sobre Stan termina antes de cambiar de plano.
