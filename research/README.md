@@ -186,7 +186,7 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 
 1. OC_0443 de la calle alta lleva a la cárcel 31. El primer intento de conversación con 418 activa el bit 420. El final de LS_0203 también permite activarlo al entregar algo.
 2. En la tienda, LS_0211 ofrece la opción 124 si el bit 420 está activo y el 312 está apagado. Exige saldo positivo. Activa 312, entrega la menta 409 y carga un doblón.
-3. En la cárcel, LS_0203 aplica la clase 6 al preso cuando recibe la menta. A partir de entonces acepta el repelente 889 del despacho y entrega el pastel 893. La frase depende del bit 95.
+3. En la cárcel, LS_0203 retira la clase 6 del preso cuando recibe la menta. A partir de entonces acepta el repelente 889 del despacho y entrega el pastel 893. La frase depende del bit 95.
 4. Abrir o usar el pastel ejecuta OC_0893, que cambia la clase y el nombre del mismo objeto. En el vestíbulo, OC_0886 comprueba la propiedad y clase de la lima antes de iniciar LS_0211.
 
 ## Segundo robo y encuentro en el vestíbulo
@@ -222,7 +222,7 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 
 - La entrada al bar habilita los objetos 373 a 377 al alcanzar tres pruebas. Se reponen los que pertenecen a la sala. El barril 380 en la cocina inicia LS 215 si SC 65 no está activo. La rama del jarrón 630 lo destruye.
 - SC 65 espera 300 unidades de tiempo, cambia el nombre y empieza con resistencia 500. Por cada vuelta resta 2 en el muelle, 3 en la calle, 5 en la calle alta y 1 fuera de ellas. Al agotarse, dos esperas de 300 unidades separan la última oportunidad, la chatarra y la retirada. La prueba usa 150 pasos por espera y un descuento por paso como aproximación. Falta comparar la frecuencia con el original.
-- SC 66 admite ambos órdenes de selección. Si una jarra está vacía intercambia origen y destino, retira la jarra gastada y reinicia SC 65. Las celdas 414 y 415 se distinguen también por las cerraduras 416 y 417. El preso 418 conduce a 414. Entregar la jarra a Otis activa el indicador 532.
+- SC 66 admite ambos órdenes de selección. Si una jarra está vacía intercambia origen y destino, retira la jarra gastada y reinicia SC 65. Las celdas 414 y 415 se distinguen también por las cerraduras 416 y 417. Usar la jarra con el preso 418 conduce a 414. [Dar la jarra a Otis](carcel.md#dar-o-usar-la-jarra) activa el indicador 532 incluso si resulta estar vacía.
 - [La segunda celda](carcel.md#el-paseo-de-la-rata-y-el-repelente) acepta el repelente 889 sobre la puerta 415. LS 206 detiene el paseo sin gastar el objeto. Tras liberar a la rata con grog, la puerta vuelve a cerrarse y conserva la cerradura corroída. `python research/grog.py --check --comparar` verifica la secuencia y las respuestas.
 - SC 67 separa la apertura de la celda de Otis (indicador 76) y la de la rata (134). Con el indicador 477 de la promesa cambia la despedida. Sin promesa pasa a LS 208. La salida por el objeto 413 también consulta 447 y puede iniciar SC 118 con destino 443 de la sala 34. Se han conectado ambas celdas y las dos despedidas. Las poses, puertas y tiempos son aproximados. La promesa se ofrece al mostrar la nota en la conversación con Otis.
 

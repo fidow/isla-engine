@@ -1,4 +1,4 @@
-# La visita del sheriff y la segunda celda
+# La visita del sheriff y las fugas de la cárcel
 
 Los listados proceden de `src/salas/DISK_0003/LE/LF_0031/RO`. Los números 120 a 123 identifican opciones del guion. Su posición en pantalla puede variar al ocultarse otros temas. `python research/carcel.py --check --comparar` verifica el recorrido y contrasta las páginas de `game/dialogues/carcel.json` con `research/textos.json`.
 
@@ -42,7 +42,7 @@ En el motor, `Prison::advanceVisit` coordina mensajes y trayectos. El acercamien
 
 ## El paseo de la rata y el repelente
 
-Mientras el bit 134 siga libre, EN inicia LS 205. El actor 2 usa el traje 42 a escala 255. Se quitan las clases 22 y 21 mediante 150 y 149, se coloca la rata en (126,112), se ordena la animación 248 y se inicia LS 204.
+Mientras el bit 134 siga libre, EN inicia LS 205. El actor 2 usa el traje 42 a escala 255. Se activan las clases 22 y 21 mediante 150 y 149, se coloca la rata en (126,112), se ordena la animación 248 y se inicia LS 204.
 
 En cada vuelta LS 204 elige entre (126,112), (150,112) y (166,112). Espera la llegada, hace una pausa, elige 248 o 249 y vuelve a esperar. Cada pausa se calcula por separado con 25 más un valor aleatorio de 0 a 125. Las cantidades son unidades de demora del guion.
 
@@ -59,17 +59,17 @@ Los 22 bloques OC de la sala empiezan en 0x1ED08 de DISK03.LEC una vez aplicado 
 | 414, Otis | 416 | 420 en (72,88) | 421 en (56,96) |
 | 415, rata | 417 | 422 en (168,88) | 423 en (160,96) |
 
-El estado de la puerta puede volver a cero aunque la clase 12 siga activa. Las entradas 1 y 9 de OC 415 comprueban 140, la negación de esa clase. Antes de verter el grog la puerta está cerrada con llave. Después aparece soldada. Los objetos de cerradura 416 y 417 tienen el bit alto de la coordenada vertical a cero.
+El directorio 0O de `000.LFL` contiene las máscaras iniciales de clases. Los objetos 414–417 empiezan con 0x004800 (clases 12 y 15), el preso 418 con 0x001830 (5, 6, 12 y 13) y el pastel 893 con 0x800020 (6 y 24). En estos guiones, el bit alto del operando de clase señala presencia al consultar o activación al escribir. Por ejemplo, 140 equivale a 128 + 12. Las entradas 1 y 9 de OC 415 comprueban 140 y dicen que la puerta está cerrada con llave si la clase 12 está presente. Al verter el grog, `setClass(415,[12])` retira esa clase. Al cerrar, el estado vuelve a cero, pero la puerta ahora aparece soldada. La propia menta de LS 203 retira la clase 6 de 418 en 00C6.
 
 ### SC 67 al elegir la segunda celda
 
 | Tramo hexadecimal | Secuencia original |
 |---|---|
-| 0000–0068 | Rechaza la jarra inservible (clase 12) o vacía (18) antes de elegir celda. |
+| 0000–0068 | Rechaza la jarra inservible (sin clase 12) o vacía (sin clase 18) antes de elegir celda. |
 | 0308–0356 | Detiene LS 204, marca el bit 134 y sitúa al protagonista en (194,120). Tras una demora de 18 usa traje 47 y poses 6 y 7. La rata va a (126,112). Otis vuelve a la mirilla 419. |
-| 035A–038D | Para SC 65, retira la jarra y añade la clase 12 a 415 y 417. Tras cinco pasos suena el efecto 47 durante quince pasos. Activa 422. |
-| 0391–03AC | Tras una demora de 60 restaura el traje 1, abre 415, lanza el efecto 2 y activa 423. La rata recibe la clase 22 y camina a (173,125). |
-| 03B2–03E9 | Ordena 249 a la rata y le añade la clase 21. SC 26 cierra 415 y reproduce el efecto 3. Dos demoras de 60 rodean la orden 244. Con marcha 6 sale por 413 y pasa a la sala 0. |
+| 035A–038D | Para SC 65, retira la jarra y quita la clase 12 de 415 y 417. Tras cinco pasos suena el efecto 47 durante quince pasos. Activa 422. |
+| 0391–03AC | Tras una demora de 60 restaura el traje 1, abre 415, lanza el efecto 2 y activa 423. La rata pierde la clase 22 y camina a (173,125). |
+| 03B2–03E9 | Ordena 249 a la rata y le quita la clase 21. SC 26 cierra 415 y reproduce el efecto 3. Dos demoras de 60 rodean la orden 244. Con marcha 6 sale por 413 y pasa a la sala 0. |
 | 03EA–04C5 | Si Otis sigue preso, hace dos comentarios y reanuda el paseo de LS 200. Con el bit 76 activo termina directamente. |
 
 `python research/grog.py --check --comparar` verifica los operandos, el orden de objetos y los diálogos de las jarras y las fugas. El mismo libro de diálogos contiene otras entradas del cocinero y la calle baja que quedan fuera de esta comparación.
@@ -78,4 +78,40 @@ El estado de la puerta puede volver a cero aunque la clase 12 siga activa. Las e
 
 En `game/rooms/carcel.hpp`, `patrol` y `repel` gestionan el paseo y la retirada. La marca opcional `SPRAY` conserva la retirada al cargar una partida de la cárcel mientras la rata sigue presa. Volver a entrar desde otra sala reinicia el paseo. La selección de destinos usa un generador propio y las demoras se cuentan en pasos del motor.
 
-`advanceRat` muestra 422 tras la corrosión, cambia a 415 y 423 mientras la rata cruza la puerta y recupera 422 al cerrar. Reproduce los efectos 47, 2 y 3. La lógica de inventario decide el resultado al aceptar el grog, antes del fotograma del vertido. La secuencia de Otis conserva una representación simplificada de la puerta. Quedan por contrastar la duración real de los giros y los movimientos simultáneos en DOS.
+`advanceRat` muestra 422 tras la corrosión, cambia a 415 y 423 mientras la rata cruza la puerta y recupera 422 al cerrar. Reproduce los efectos 47, 2 y 3. El motor decide el resultado al aceptar el grog y retira la jarra al verterlo. Quedan por contrastar la duración real de los giros y los movimientos simultáneos en DOS.
+
+## Dar o usar la jarra
+
+SC 22 de la sala 10 asigna el verbo 3 a Dar (008D) y el 8 a Usar (009E). Los dos caminos llegan a SC 67 con destino 414. Solo uno escribe el bit 532.
+
+| Acción | Recorrido | Efecto sobre 532 |
+|---|---|---|
+| Dar una jarra a Otis | SC 2 en 003F–009A comprueba que 418 admite entrega (133, clase 5) y que la distancia es como máximo 32. Invoca el verbo interno 80 del receptor. OC 418 en 009D inicia LS 203 con la jarra. | LS 203 reconoce los cinco objetos 373–377 y marca 532 en 0078 antes de encadenar SC 67 en 007D. |
+| Usar una jarra con Otis, la celda o la cerradura | El verbo 8 de la jarra inicia SC 66. En 0000–002D los destinos 414, 416 y 418 se convierten en 414. | Conserva el valor anterior. |
+
+El orden importa. Los rechazos por jarra inservible o vacía están en SC 67, después de que LS 203 haya escrito el bit. No se ha encontrado un borrado literal de 532. Por ello, dar una jarra vacía y luego usar una válida sobre la puerta permite llegar a la réplica de 015D. En `game/rooms/carcel.hpp`, `offeredMug` recuerda la entrega. La marca opcional `OFFERED` conserva el intento al guardar mientras Otis siga preso.
+
+## La fuga de Otis
+
+LS 201 prepara al actor 4 con traje 13, voz 14 y escala 255. El objeto 418 recibe la interacción del jugador. Las animaciones y movimientos siguientes pertenecen al actor.
+
+| Tramo de SC 67 | Recorrido de la primera celda |
+|---|---|
+| 0068–00B3 | Activa el bit 76 y detiene LS 200. Guybrush va a (98,127), recibe la orden 251, se pone el traje 47 y recibe 248. Otis va a (54,125), gira con 245, aparece la capa 419 y adopta la pose 10. Dos demoras de 18 rodean el cambio a las animaciones de habla 12 y 13. |
+| 00B4–0112 | Tras la pose 6 y tres pasos, Otis pide un trago. Al terminar el mensaje hay una demora de 12. La pose 7 acompaña al vertido. Se detiene SC 65, se libera el recurso de SC 66, la jarra cambia de propietario a 0 y después a 15 y se retira la clase 12 de 414 y 416. |
+| 0113–0148 | Otis exclama, desaparece 419, vuelve a las animaciones 4 y 5 y camina hacia (15,118). Al cabo de cinco pasos empieza el efecto 47. Quince pasos después se detiene y aparece la capa 420. |
+| 014C–01A9 | Con 532 activo, demora de 30, traje 1 y «¡Uy!». Sin él, demora de 120 con el traje 47. Otis regresa a (54,125), gira con 245 y comenta lo que bebía. |
+| 01AB–0202 | SC 25 exige estado 0 y ausencia de clase 6 para abrir 414 y lanzar el efecto 2. Un paso después se activa 421. Otis mira al protagonista y pierde la clase 22. El objeto 418 recibe la clase 24 y pierde la 12. Al llegar a (72,136), Guybrush recibe 250 y recupera el traje 1. Otis anuncia su libertad y pierde la clase 21. SC 26 devuelve 414 de estado 1 a 0 y lanza el efecto 3 mientras sigue el mensaje. Vuelve a verse 420. |
+| 0204–022F | Otis marcha a (150,136). Seis pasos después Guybrush recibe 245. Al llegar, Otis gira con 244 y da las gracias. |
+
+### Las dos despedidas
+
+**Con promesa.** LS 202 activa 477 en 0FEE al aceptar el pacto. SC 67 continúa en 0238. Otis llega a (200,136), gira con 244, se burla y ríe con la orden 246. Sale por 413 mientras Guybrush avanza 30 píxeles hasta y 127. En 0290 se retira al actor 4. Tras preguntar por el trato, el protagonista espera 60 unidades, gira con 246 y concluye la escena. Esta rama no inicia una anulación.
+
+**Sin promesa.** SC 67 encadena LS 208 en 0235. Otis se presenta únicamente si 478 está libre. La anulación de 002D permite saltar desde después de esa presentación hasta 02AA. En el recorrido normal, cinco pasos después de ofrecer ayuda, Guybrush se acerca a 25 unidades y pide tripulación. Tras una demora de 60 y la respuesta inicial, Otis se aparta hasta 45 unidades. Gira con 244, espera dos pasos y distrae al protagonista. Guybrush mira a la izquierda (244) y Otis sale por 413. Guybrush gira a la derecha (245), espera 60, mira al frente (246) y vuelve a la derecha (245) entre sus comentarios. Ambas rutas de LS 208 limpian el mensaje y retiran a Otis en 02B0.
+
+### Controles durante la fuga
+
+En la ruta sin promesa, Esc permite terminar LS 208 desde la oferta de ayuda hasta el comentario del truco. Si Otis se está presentando o se ejecuta la rama con promesa, Esc avanza el diálogo en curso y conserva el resto de la secuencia.
+
+`Prison::advanceEscape` distingue los pasos de `breakHere` y las demoras de SC 67 y LS 208, convertidas a la mitad de pasos para el reloj de 30 Hz. Las distancias entre actores se aproximan mediante desplazamientos horizontales. Las órdenes de orientación, la simultaneidad de los mensajes y los movimientos requieren cotejo en ejecución. `research/grog.py` comprueba la secuencia de instrucciones, los intervalos del efecto 47 y las llamadas a SC 25 y SC 26. Los efectos 2 y 3 de la puerta de Otis se registran en esos dos guiones generales.

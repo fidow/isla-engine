@@ -422,6 +422,10 @@ Los dos robos comparten los [efectos del despacho](../research/despacho.md) en `
 
 Tras el primer robo, selecciona el repelente en **Objetos** y pulsa sobre los barrotes de la celda de la derecha, fuera de la cerradura. La rata se retira al fondo. Puedes repetir la acción, entregar el repelente a Otis o salir y volver para que se reanude el paseo. El marcador opcional `SPRAY` conserva la retirada al cargar una partida en la misma visita. Se elimina al salir o al liberar a la rata. La prueba `python tests/repelente.py` comprueba la respuesta repetida y el intercambio posterior.
 
+Para liberar a Otis puedes **Usar** la jarra sobre él, la puerta o la cerradura. Si eliges **Dar** sobre Otis, Guybrush exclama «¡Uy!» tras el vertido. Incluso dar primero una jarra vacía activa esta reacción para el siguiente intento. Las partidas guardadas conservan el marcador opcional `OFFERED` hasta que Otis sale.
+
+Para cambiar el desenlace, cuéntale antes el secuestro y pídele que se una a la tripulación. Si no hizo la promesa, puedes saltar la despedida con Esc desde la oferta de ayuda. Si la hizo, Esc adelanta el diálogo actual.
+
 Para liberar a la rata, usa una jarra de grog en la celda o su cerradura. Cuando se cierre la puerta, examínala para ver el estado de la cerradura. La prueba `python tests/grog.py` compara las dos fugas desde el mismo punto de la ruta de las jarras.
 
 Para presenciar la visita de Fester, entrega la menta a Otis antes de obtener el quitagrapas en la mansión. Pregunta por el sheriff y elige una de las tres primeras réplicas. La cuarta pide un abogado y termina la charla. Si ya conociste al sheriff en el callejón, Otis reconoce el nombre y pasa directamente a sus sospechas. El salto de depuración «Otis en la cárcel» sitúa la historia después del robo, cuando esta pregunta ya no está disponible.

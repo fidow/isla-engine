@@ -2455,6 +2455,61 @@ int main(){
         pour(2);
         go(462-run.screen.camera,66);
         CHECK(run.location==Jail);
+        // Las rutas de Dar y Usar confluyen en SC 67. Solo Dar activa la exclamación.
+        for(int variant=0;variant<5;++variant){
+            auto freed=loadGame(saveGame(run));CHECK(freed);
+            if(variant==3){
+                int empty=377;
+                CHECK(freed->prison.mugs.state(empty)==grog::State::Empty);
+                freed->prison.pour(empty,418,Verb::Give);
+                CHECK(freed->prison.offeredMug&&!freed->prison.mugs.otisFree);
+                freed->skip();
+                auto record=saveGame(*freed);
+                CHECK(record.find(" OFFERED")!=std::string::npos);
+                freed=loadGame(record);CHECK(freed&&freed->prison.offeredMug);
+            }
+            auto& cell=freed->prison;
+            bool pledged=variant%2,expectOops=variant==2||variant==3;
+            cell.pact=pledged?2:0;
+            cell.pour(cell.mugs.active(),variant==3?414:418,variant==2?Verb::Give:Verb::Use);
+            CHECK(cell.mugs.active()&&cell.offeredMug==expectOops);
+            using Escape=jail::Prison::Escape;
+            bool drink=false,corroded=false,opened=false,closed=false,oops=false,fooled=false,promised=false;
+            int hiss=0,melt=0;
+            for(int t=0;t<2000&&cell.active();++t){
+                freed->step();
+                freed->draw();
+                if(cell.active())CHECK(saveGame(*freed).empty());
+                if(cell.escape==Escape::Drink){
+                    drink=true;CHECK(cell.mugs.active()&&(freed->hero.pos==Point{98,127}));
+                }
+                if(variant==4&&cell.escape==Escape::Offer){freed->skip();break;}
+                if(cell.escape==Escape::Rust){
+                    corroded=true;CHECK(!cell.mugs.active());
+                    if(freed->effects.playing(sounds::effect0047))++hiss;
+                }
+                if(cell.escape==Escape::Melt)++melt;
+                if(cell.escape==Escape::Cross)opened=freed->effects.playing(sounds::effect0002);
+                if(cell.escape==Escape::Free)closed=freed->effects.playing(sounds::effect0003);
+                if(!cell.pages.empty()){
+                    auto& text=cell.pages.current().text;
+                    if(text==grog::lines.at("oops").front())oops=true;
+                    if(text==grog::lines.at("distraction").front())fooled=true;
+                    if(text==grog::lines.at("deal").front())promised=true;
+                    cell.pages.advance();
+                }
+            }
+            CHECK(!cell.active()&&drink&&corroded&&opened&&closed&&hiss==15&&melt==(expectOops?15:60));
+            if(variant==4){
+                CHECK(!fooled&&!promised&&freed->hero.pos.x==98&&loadGame(saveGame(*freed)));
+                continue;
+            }
+            CHECK(oops==expectOops&&fooled==!pledged&&promised==pledged);
+            CHECK((freed->hero.pos==Point{pledged?128:125,127}));
+            CHECK(cell.hit({77,95})->id==416&&cell.hit({54,91})->id==414);
+            auto record=saveGame(*freed);
+            CHECK(record.find(" OFFERED")==std::string::npos&&loadGame(record));
+        }
         auto branch=loadGame(saveGame(run));
         CHECK(branch);
         branch->click({85,192});branch->click({85,192});branch->click({170,182});branch->click({178,94});

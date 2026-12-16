@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-En la [celda de la rata](research/carcel.md) se distinguen el repelente y el grog. Queda comparar las pausas y el momento en que desaparece la jarra del inventario y completar las capas de la puerta de Otis.
+En la [celda de la rata](research/carcel.md) se distinguen el repelente y el grog. Las dos puertas recuperan la imagen de cerradura soldada al cerrarse. La jarra se consume al iniciar el vertido. Falta contrastar en DOS los giros y las distancias entre Otis y Guybrush en las dos despedidas.
 
 La [visita del sheriff a la cárcel](research/carcel.md) incluye las cuatro respuestas y la salida anticipada. Falta comparar con DOS las velocidades, el acercamiento a Guybrush y la animación de Otis al recuperar la mirilla.
 

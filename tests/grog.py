@@ -1,5 +1,7 @@
 from pathlib import Path
+from time import monotonic
 import io
+import json
 from PIL import Image
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
@@ -141,24 +143,100 @@ with sync_playwright() as pw:
     page.wait_for_timeout(500)
     snap('rat-closed')
     assert save(31).split()[-109:-107]==['0','1']
+
+    # Tres píxeles de navegador por píxel lógico para comparar los glifos
+    # y la cerradura sin perder columnas al reducir la captura.
+    page.set_viewport_size({'width':1000,'height':750})
+    palette=[bytes.fromhex(c) for c in json.loads((root/'assets/palettes/0031.json').read_bytes())]
+    with Image.open(root/'assets/objects/0031-0420.png') as tile:
+        lock=b''.join(palette[p] for p in tile.tobytes())
+    glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
+    def caption(source,key):
+        line=json.loads((root/f'game/dialogues/{source}.json').read_bytes())[key][0]
+        x=-(sum(glyphs[c]['w'] for c in line)//2)
+        pixels=[]
+        with Image.open(root/'assets/fonts/1.png') as atlas:
+            for char in line:
+                g=glyphs[char]
+                for j in range(g['h']):
+                    for i in range(g['w']):
+                        if atlas.getpixel((g['u']+i,g['v']+j)):
+                            pixels.append((x+g['x']+i,g['y']+j))
+                x+=g['w']
+        return pixels
+    oops=caption('grog','oops')
+    welded=caption('carcel','welded')
+    def says(image,ink,x,y):
+        return all(image.getpixel((x+i,y+j))==(255,255,255) for i,j in ink)
+    def frame():
+        with Image.open(io.BytesIO(canvas.screenshot())) as raw:
+            return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+    def escape_otis(promised):
+        prefix='grog-pact' if promised else 'grog'
+        click(87,192)
+        click(87,192)
+        if promised:press('g')
+        click(170,164)
+        if promised:click(54,91)
+        else:click(77,95)
+        # Durante la fuga el motor rechaza los guardados. Solo puede quedar
+        # aquí una partida nueva cuando vuelva el control al jugador.
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        start=monotonic()
+        poured=exclaimed=drink=door=False
+        # Sin promesa hay más de un minuto de diálogo, además de los paseos.
+        while monotonic()-start<125:
+            if not door or not exclaimed:
+                image=frame()
+                if not drink and monotonic()-start>=.65:
+                    image.save(root/'build'/f'{prefix}-drink.png')
+                    drink=True
+                if not poured:
+                    # SC 67 coloca el traje 47 en (98,127) frente al cierre 416.
+                    drops=[x for x in range(63,134) for y in range(78,123)
+                           if image.getpixel((x,y))==(92,176,0)]
+                    if drops:
+                        assert max(drops)<98,(prefix,drops)
+                        image.save(root/'build'/f'{prefix}-pour.png')
+                        poured=True
+                if any(says(image,oops,98,y) for y in (67,69)):
+                    exclaimed=True
+                if not door and poured and image.crop((72,88,88,112)).tobytes()==lock:
+                    image.save(root/'build'/f'{prefix}-door.png')
+                    door=True
+            page.wait_for_timeout(85 if not door else 300)
+            page.click('#save')
+            record=page.evaluate("localStorage.getItem('isla.coast.save')")
+            if record:break
+        else:raise AssertionError((prefix,poured,exclaimed,door,errors))
+        assert poured and door and exclaimed==promised,(prefix,poured,door,exclaimed)
+        fields=record.split()
+        expected=['31','128' if promised else '125','127']
+        assert fields[2:5]==expected and fields[-115]=='0',fields
+        assert fields[-109:-107]==['1','0'] and not errors,(fields,errors)
+        snap(prefix+'-out')
+        page.click('#load')
+        page.wait_for_timeout(700)
+        snap(prefix+'-reload')
+        assert frame().crop((72,88,88,112)).tobytes()==lock,prefix
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        restored=save(31).split()
+        assert restored[2:5]==expected and restored[-109:-106]==fields[-109:-106],restored
+        press('l')
+        click(77,95)
+        until=monotonic()+6
+        while monotonic()<until:
+            image=frame()
+            if any(says(image,welded,90,y) for y in (68,70)):break
+            page.wait_for_timeout(100)
+        else:raise AssertionError((prefix,'cerradura soldada',errors))
+        press('Escape')
+        return fields
+
     state=before.copy()
     load(31,90,128)
-    click(87,192)
-    click(87,192)
-    click(170,164)
-    click(77,95)
-    page.wait_for_timeout(650)
-    snap('grog-drink')
-    for i in range(24):
-        press('Escape',240)
-        if i==4:snap('grog-door')
-    snap('grog-out')
-    state=save(31).split()
-    assert state[-109:-107]==['1','0'] and not errors,(state,errors)
-    page.click('#load')
-    page.wait_for_timeout(500)
-    snap('grog-reload')
-    assert save(31).split()[-109]=='1'
+    state=escape_otis(False)
+    assert state[-109:-106]==['1','0','0'],state
     # Volver sin grog y pedir a Otis su palabra antes de abrirle.
     state=before
     state[-115]='1'
@@ -174,17 +252,12 @@ with sync_playwright() as pw:
     snap('grog-promise')
     press('3')
     press('Escape')
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
     state=save(31).split()
     assert state[-107]=='2',state
     state[-115]='2'
     state[-111]='150'
     load(31,90,128)
-    click(87,192)
-    click(87,192)
-    click(170,164)
-    click(54,91)
-    page.wait_for_timeout(650)
-    for i in range(24):press('Escape',240)
-    state=save(31).split()
+    state=escape_otis(True)
     assert state[-109:-106]==['1','0','2'] and not errors,(state,errors)
     browser.close()

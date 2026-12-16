@@ -10,9 +10,13 @@ struct Prison {
     grog::Mugs mugs;
     int pact=0; // 0 sin noticias, 1 nota leída, 2 promesa de embarcar
     bool hasLetter=false;
-    enum class Escape { None, Drink, Rust, Open, Offer, Run, Rat };
+    enum class Escape {
+        None, Rat, Approach, Hatch, Raise, Drink, Tip, Rust, Melt, Recover, Return, Recall,
+        Open, Cross, Free, WalkOut, Thanks, Taunt, Laugh, Leave, Chase, Deal, WaitReturn,
+        Name, Offer, Recruit, Think, StepBack, Hesitate, Turn, Distract, Trick, Run, Realize, Clever
+    };
     Escape escape=Escape::None;
-    bool direct=false;
+    bool offeredMug=false;
     void line(const std::string& key,bool player=false){
         for(auto& text:grog::lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
     }
@@ -51,16 +55,22 @@ struct Prison {
     enum class Flight { Approach, Face, Raise, Pour, Hiss, Melt, Out, Turn, Look, Run, Gone };
     Flight flight=Flight::Gone;
     int elapsed=0;
-    bool pouring()const{return flight>=Flight::Raise&&flight<=Flight::Melt;}
+    bool pouring()const{
+        if(escape==Escape::Rat)return flight>=Flight::Raise&&flight<=Flight::Melt;
+        return escape>=Escape::Hatch&&escape<=(offeredMug?Escape::Melt:Escape::Cross);
+    }
     void drawPour(Screen& screen,const Actor& hero,int scale)const{
         // El traje 47 ya mira a la izquierda. Su segunda capa termina al corroer el cierre.
-        int pose=flight==Flight::Raise?6:7;
+        bool rat=escape==Escape::Rat;
+        int pose=rat?(flight==Flight::Raise?6:7):escape==Escape::Hatch?3:escape<Escape::Rust?6:7;
+        bool splashing=rat?flight!=Flight::Melt:escape==Escape::Rust;
+        int tick=!rat&&escape>Escape::Rust?22:!rat&&escape>=Escape::Drink&&escape<=Escape::Tip?3:elapsed;
         for(const auto& track:pourCostume.actions.at(4*pose+Left)){
             if(track.frames.empty())continue;
-            int at=std::min(elapsed,int(track.frames.size())-1);
+            int at=std::min(tick,int(track.frames.size())-1);
             while(at>0&&track.frames[at]<-2)--at;
             int frame=track.frames[at];
-            if(frame>=0&&(track.layer!=2||flight!=Flight::Melt))
+            if(frame>=0&&(track.layer!=2||splashing))
                 screen.draw(pourCostume.atlas,pourCostume.cells.at(frame),hero.pos,false,scale,0,0);
         }
     }
@@ -86,7 +96,7 @@ struct Prison {
             break;
         case Raise:
             if(!prisoner.path.empty()||elapsed<4)break;
-            prisoner.facing=Right;flight=Pour;elapsed=0;break;
+            mugs.finishPour();prisoner.facing=Right;flight=Pour;elapsed=0;break;
         case Pour:
             if(elapsed==5){effects.play(sounds::effect0047);flight=Hiss;}
             break;
@@ -115,48 +125,143 @@ struct Prison {
         case Gone:break;
         }
     }
-    void pour(int mug,int target){
+    void pour(int mug,int target,Verb verb){
+        if(target==418&&verb==Verb::Give)offeredMug=true;
         using enum grog::Result;
-        switch(mugs.unlock(mug,target)){
+        switch(mugs.beginUnlock(mug,target)){
         case EmptyMug:line("empty",true);break;
         case Ruined:line("ruined",true);break;
         case FreedOtis:
-            direct=target==418;
-            escape=Escape::Drink;
-            prisoner.path={{54,125}};
-            line("drink");line("darn");break;
+            stage(Escape::Approach);
+            prisoner.path={{54,125}};break;
         case FreedRat:
             escape=Escape::Rat;
             flight=Flight::Approach;elapsed=0;neighbour.path.clear();break;
         default:break;
         }
     }
-    void advanceEscape(){
+    // SC 67 y LS 208. Los delay del juego usan 60 unidades/segundo.
+    // Los breakHere avanzan un ciclo por llamada a step.
+    void stage(Escape next){escape=next;elapsed=0;}
+    void advanceEscape(Actor& hero,audio::Effects& effects){
         using enum Escape;
-        if(!pages.empty()||!prisoner.path.empty())return;
+        ++elapsed;
+        hero.step();prisoner.step(3,1);
+        bool waiting=!pages.empty();
         switch(escape){
+        case Approach:
+            if(hero.pos!=Point{98,127}){
+                if(hero.path.empty())hero.path={{98,127}};
+                break;
+            }
+            hero.facing=Left;
+            if(prisoner.path.empty()){prisoner.facing=Right;stage(Hatch);}
+            break;
+        case Hatch:
+            if(elapsed==18)stage(Raise);
+            break;
+        case Raise:
+            if(elapsed==3){line("drink");stage(Drink);}
+            break;
         case Drink:
-            escape=Rust;prisoner.path={{15,118},{54,125}};
-            if(direct)line("oops",true);
-            line("usedTo");break;
+            if(!waiting)stage(Tip);
+            break;
+        case Tip:
+            if(elapsed<6)break;
+            mugs.finishPour();
+            line("darn");prisoner.path={{15,118}};stage(Rust);break;
         case Rust:
-            escape=Open;prisoner.path={{72,136},{150,136}};
-            line("free");line("thanks");break;
+            if(elapsed==5)effects.play(sounds::effect0047);
+            if(elapsed==20){effects.stop(sounds::effect0047);stage(Melt);}
+            break;
+        case Melt:
+            if(elapsed<(offeredMug?15:60))break;
+            if(offeredMug)line("oops",true);
+            stage(Recover);break;
+        case Recover:
+            if(!waiting){prisoner.path={{54,125}};stage(Return);}
+            break;
+        case Return:
+            if(prisoner.path.empty()){prisoner.facing=Right;line("usedTo");stage(Recall);}
+            break;
+        case Recall:
+            if(!waiting){effects.play(sounds::effect0002);stage(Open);}
+            break;
         case Open:
-            escape=Offer;
-            if(pact==2){line("fool");line("laugh");}
+            prisoner.path={{72,136}};stage(Cross);break;
+        case Cross:
+            if(!prisoner.path.empty())break;
+            hero.facing=Front;line("free");effects.play(sounds::effect0003);stage(Free);break;
+        case Free:
+            if(!waiting){prisoner.path={{150,136}};stage(WalkOut);}
+            break;
+        case WalkOut:
+            if(elapsed==6)hero.facing=Right;
+            if(prisoner.path.empty()){prisoner.facing=Left;line("thanks");stage(Thanks);}
+            break;
+        case Thanks:
+            if(waiting)break;
+            if(pact==2){prisoner.path={{200,136}};stage(Taunt);}
             else{
-                if(!named&&!introducedBySheriff){line("name");named=true;}
-                line("offer");line("crew",true);line("captive",true);
-                line("see");line("well");line("pirate");line("distraction");
+                if(!named&&!introducedBySheriff)line("name");
+                stage(Name);
             }
             break;
+        case Taunt:
+            if(prisoner.path.empty()){prisoner.facing=Left;line("fool");stage(Laugh);}
+            break;
+        case Laugh:
+            if(!waiting){prisoner.facing=Front;line("laugh");stage(Leave);}
+            break;
+        case Leave:
+            if(waiting)break;
+            prisoner.path={approach413};hero.path={{hero.pos.x+30,127}};stage(Chase);break;
+        case Chase:
+            if(elapsed==1)line("but",true);
+            if(!prisoner.path.empty()||!hero.path.empty()||!pages.empty())break;
+            line("deal",true);stage(Deal);break;
+        case Deal:
+            if(!waiting)stage(WaitReturn);
+            break;
+        case WaitReturn:
+            if(elapsed==30){hero.facing=Front;line("return",true);stage(None);}
+            break;
+        case Name:
+            if(!waiting){line("offer");stage(Offer);}
+            break;
         case Offer:
-            escape=Run;prisoner.path={approach413};break;
+            if(elapsed==5)hero.path={{prisoner.pos.x-25,127}};
+            if(elapsed<=5||!hero.path.empty()||waiting)break;
+            line("crew",true);line("captive",true);stage(Recruit);break;
+        case Recruit:
+            if(!waiting)stage(Think);
+            break;
+        case Think:
+            if(elapsed==30){line("see");stage(StepBack);}
+            break;
+        case StepBack:
+            if(!waiting){prisoner.path={{hero.pos.x+45,136}};stage(Hesitate);}
+            break;
+        case Hesitate:
+            if(prisoner.path.empty()){line("well");stage(Turn);}
+            break;
+        case Turn:
+            if(!waiting){prisoner.facing=Left;stage(Distract);}
+            break;
+        case Distract:
+            if(elapsed==2){line("pirate");line("distraction");stage(Trick);}
+            break;
+        case Trick:
+            if(!waiting){hero.facing=Left;prisoner.path={approach413};stage(Run);}
+            break;
         case Run:
-            escape=None;
-            if(pact==2){line("but",true);line("deal",true);line("return",true);}
-            else{line("trick",true);line("clever",true);}
+            if(prisoner.path.empty()){hero.facing=Right;stage(Realize);}
+            break;
+        case Realize:
+            if(elapsed==30){hero.facing=Front;line("trick",true);stage(Clever);}
+            break;
+        case Clever:
+            if(!waiting){hero.facing=Right;line("clever",true);stage(None);}
             break;
         default:break;
         }
@@ -169,7 +274,7 @@ struct Prison {
     const Hotspot* hit(Point p)const{
         for(int id:{418,416,417,413,414,415,925})
             for(auto& obj:scene.objects)if(obj.id==id&&obj.contains(p)){
-                if(mugs.otisFree&&(id==414||id==416||id==418))continue;
+                if(mugs.otisFree&&id==418)continue;
                 if(id==418&&named){
                     static const Hotspot known=[](Hotspot h){h.name=lines.at("name").front();return h;}(obj);
                     return &known;
@@ -291,6 +396,10 @@ struct Prison {
         if(key=="leave")conversation=false;
     }
     void skip(){
+        // El override de LS 208 empieza tras la presentación. SC 67 no lo instala.
+        if(escape>=Escape::Offer&&escape<=Escape::Clever){
+            prisoner.path.clear();pages.clear();stage(Escape::None);return;
+        }
         if(!pages.empty())pages.clear();
         else if(visit==Visit::None)conversation=meal=false;
     }
@@ -316,7 +425,7 @@ struct Prison {
         if(escape==Escape::Rat){advanceRat(hero,effects);return;}
         patrol();
         if(escape!=Escape::None){
-            prisoner.step(3,1);advanceEscape();return;
+            advanceEscape(hero,effects);return;
         }
         if(visit!=Visit::None)advanceVisit(hero,metSheriff);
         if(visit>=Visit::Approach&&visit<=Visit::Return)return;
@@ -338,14 +447,18 @@ struct Prison {
             bool fast=flight==Flight::Run||(repelled&&!neighbour.path.empty());
             neighbour.render(screen,0,255,flight<Flight::Out||!mugs.ratFree,false,nullptr,fast?6:0);
         }
-        if(mugs.otisFree&&escape!=Escape::Drink){
-            if(escape==Escape::Rust){screen.tile(img420,{72,88},0);prisoner.render(screen,0,255,true);}
-            else{
-                screen.tile(img421,{56,96},0);
-                if(escape==Escape::Open||escape==Escape::Offer||escape==Escape::Run)
-                    prisoner.render(screen,0,255,false);
+        if(mugs.otisFree){
+            bool open=escape==Escape::Open||escape==Escape::Cross;
+            if(open){
+                screen.tile(img414,{32,72},0);
+                if(escape==Escape::Cross)screen.tile(img421,{56,96},0);
+            }else if(escape<=Escape::Rat||escape>=Escape::Melt)screen.tile(img420,{72,88},0);
+            if(escape<=Escape::Rat||escape>=Escape::Realize||
+               (escape>=Escape::Chase&&escape<=Escape::WaitReturn&&prisoner.path.empty()))return;
+            if(escape<Escape::Hatch||escape>=Escape::Rust){
+                prisoner.render(screen,0,255,escape<Escape::Open,talking);
+                return;
             }
-            return;
         }
         if(!active()||prisoner.pos!=Point{54,125}||(visit>=Visit::Approach&&visit<=Visit::Return)){
             prisoner.render(screen,0,255,true,talking);

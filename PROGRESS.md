@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.45 · La salida de Otis
+
+La fuga distingue **Dar** de **Usar** y conserva el ofrecimiento de una jarra vacía. Ambas celdas consumen el recipiente al comenzar el vertido. La puerta de Otis se abre para dejarlo salir y vuelve a mostrar la cerradura corroída después del cierre. La promesa de embarcar determina los recorridos y la despedida.
+
+La cobertura permanece en 928 de 1.152 bloques con lógica parcialmente implementados. Este cambio profundiza en dos guiones que ya figuraban en el índice. El [contraste de la cárcel](research/carcel.md) detalla las condiciones, las esperas y los sonidos. Falta comparar la sincronización con el original.
+
 ## 0.61.44 · La celda vecina
 
 La rata cambia de rumbo y se detiene entre paseos. El repelente interrumpe el paseo durante esa visita y se puede entregar después a Otis. El grog activa el vertido con el traje 47, la corrosión, los sonidos de la puerta, el recorrido de la rata y las réplicas de Otis si sigue preso. Al volver, la celda permanece cerrada con la cerradura soldada.

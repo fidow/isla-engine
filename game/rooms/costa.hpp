@@ -976,7 +976,7 @@ class Coast : public Mirador {
                     hideoutSeen=showHideout=fromJail=true;location=Location::Ship;
                 }else arrive(Location::HighStreet,high::approach443,high::approach443);
             }else if(grog::Mugs::isMug(food.usingItem)&&(verb==Give||verb==Use)){
-                prison.pour(food.usingItem,object.id);
+                prison.pour(food.usingItem,object.id,verb);
             }else if(food.usingItem==889&&estateState.raided&&!prison.exchanged&&(verb==Use||verb==Give)&&object.id>=414&&object.id<=417){
                 if(object.id==415)prison.repel();
                 else message(jail::lines.at("cannotUnlock").front());
@@ -987,7 +987,7 @@ class Coast : public Mirador {
                 prison.interact(verb,food.usingItem,shop);
                 if(!estateState.raided&&prison.fresh)estateState.showLoot=false;
             }else if(object.id>=414&&object.id<=417){
-                bool welded=(object.id==415||object.id==417)&&prison.mugs.ratFree;
+                bool welded=(object.id==415||object.id==417)?prison.mugs.ratFree:prison.mugs.otisFree;
                 message(jail::lines.at(welded?"welded":"locked").front());
             }
             food.usingItem=-1;return;
@@ -2242,9 +2242,7 @@ public:
         }
         if(location==Location::Jail){
             bool busy=prison.active();
-            auto before=prison.escape;
             prison.step(hero,encounter.met,effects);
-            if(before!=prison.escape&&prison.escape==jail::Prison::Escape::Rust)effects.play(sounds::effect0047);
             if(busy)return;
         }
         if(office.active()){

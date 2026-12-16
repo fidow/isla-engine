@@ -76,17 +76,18 @@ public:
         default:return Change::None;
         }
     }
-    Result unlock(int mug,int target){
+    Result beginUnlock(int mug,int target){
         bool otis=target==414||target==416||target==418;
         bool rat=target==415||target==417;
         if(!isMug(mug)||state(mug)==State::Bar||(!otis&&!rat)||(otis&&otisFree)||(rat&&ratFree))
             return Result::Ignore;
         if(state(mug)==State::Scrap)return Result::Ruined;
         if(state(mug)==State::Empty)return Result::EmptyMug;
-        discard();
         if(otis){otisFree=true;return Result::FreedOtis;}
         ratFree=true;return Result::FreedRat;
     }
+    // SC 65 continúa durante el acercamiento. SC 67 consume la jarra en la pose 7.
+    void finishPour(){if(current)discard();}
     void write(std::ostream& out)const{
         for(auto stage:containers)out<<' '<<int(stage);
         out<<' '<<remaining<<' '<<warned<<' '<<otisFree<<' '<<ratFree;
