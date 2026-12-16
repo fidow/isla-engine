@@ -1,12 +1,12 @@
 {
   "resumen": {
-    "pendientes": 716,
+    "pendientes": 713,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 219,
-    "formas_repetidas": 11,
-    "bloques_agrupados": 34,
-    "forma_unica": 185,
+    "con_logica_por_revisar": 216,
+    "formas_repetidas": 10,
+    "bloques_agrupados": 32,
+    "forma_unica": 184,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },
@@ -408,28 +408,6 @@
       "bloques": [
         "63/EX",
         "84/EX"
-      ]
-    },
-    {
-      "forma": [
-        "startScript(?,[?,?]);",
-        "startScript(?,[?,?]);",
-        "breakHere();",
-        "startScript(?,[?,?]);",
-        "startScript(?,[?,?]);",
-        "breakHere();",
-        "startScript(?,[?,?]);",
-        "startScript(?,[?,?]);",
-        "breakHere();",
-        "startScript(?,[?,?]);",
-        "startScript(?,[?,?]);",
-        "breakHere();",
-        "startScript(?,[?]);",
-        "stopObjectCode();"
-      ],
-      "bloques": [
-        "29/LS_0207",
-        "29/LS_0208"
       ]
     },
     {

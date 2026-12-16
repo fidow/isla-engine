@@ -210,14 +210,14 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 29,LS_0200,parcial,game/rooms/vudu.hpp,"Cámara por zona, aparición de la adivina y capas de la tienda",src/salas/DISK_0002/LE/LF_0029/RO/LS_0200.sc,0951e15c33531951ee322eed339c33ad79609f9484f3f0618e80b4e61f832a9d
 29,LS_0201,parcial,game/rooms/vudu.hpp,"Cámara por zona, aparición de la adivina y capas de la tienda",src/salas/DISK_0002/LE/LF_0029/RO/LS_0201.sc,d0278632fb02aa9ff67dd699b0c5f1525413ee88f4f46821f90b77db1e4ff845
 29,LS_0202,parcial,game/rooms/vudu.hpp,"Cámara por zona, aparición de la adivina y capas de la tienda",src/salas/DISK_0002/LE/LF_0029/RO/LS_0202.sc,f13ddf39f7d90a6d74a4c8730dde6986cf04ccb44b0163f11506a352a952bb5f
-29,LS_0203,parcial,game/rooms/vudu.hpp,"Conversación, visiones y elevación de la esfera",src/salas/DISK_0002/LE/LF_0029/RO/LS_0203.sc,bbe474b8d3eb6f4e44278754942c8359b9c2c79ae5c5e8326c2fbb035ba4af66
-29,LS_0204,parcial,game/rooms/vudu.hpp,"Conversación, visiones y elevación de la esfera",src/salas/DISK_0002/LE/LF_0029/RO/LS_0204.sc,d339a4e4212cd1feed209ce8be2f85fd5c9fb415dc9e72151a40875b4dff548b
+29,LS_0203,parcial,game/rooms/vudu.hpp,Ascenso y descenso de la esfera sincronizados con los destellos,src/salas/DISK_0002/LE/LF_0029/RO/LS_0203.sc,bbe474b8d3eb6f4e44278754942c8359b9c2c79ae5c5e8326c2fbb035ba4af66
+29,LS_0204,parcial,game/rooms/vudu.hpp,Ascenso y descenso de la esfera sincronizados con los destellos,src/salas/DISK_0002/LE/LF_0029/RO/LS_0204.sc,d339a4e4212cd1feed209ce8be2f85fd5c9fb415dc9e72151a40875b4dff548b
 29,LS_0205,parcial,game/rooms/vudu.hpp,"Cámara por zona, aparición de la adivina y capas de la tienda",src/salas/DISK_0002/LE/LF_0029/RO/LS_0205.sc,a357f2b67a301110ba3c269947f44801d2e908caf7930e7aec9f4bedf143a116
 29,LS_0206,parcial,game/rooms/vudu.hpp,"Cámara por zona, aparición de la adivina y capas de la tienda",src/salas/DISK_0002/LE/LF_0029/RO/LS_0206.sc,f6a284aa5d2ebd2bc9ba39fd96f6c9ac337f5705d82ee100ad377a6933931246
-29,LS_0207,sin revisar,,,src/salas/DISK_0002/LE/LF_0029/RO/LS_0207.sc,bfc07b1ddafbae87e6080fff787b18bb6c119a298dfeaf298a75bfe74f88dbe9
-29,LS_0208,sin revisar,,,src/salas/DISK_0002/LE/LF_0029/RO/LS_0208.sc,aefa0b446ea007c9a99bfec6dc6b45bb92f544098230bb11d16436767d0f6f01
-29,LS_0209,sin revisar,,,src/salas/DISK_0002/LE/LF_0029/RO/LS_0209.sc,2a720ac8c52b2f5910dfb3b5915406584224d71e2148e01beb77137064abf98e
-29,LS_0210,parcial,game/rooms/vudu.hpp,"Conversación, visiones y elevación de la esfera",src/salas/DISK_0002/LE/LF_0029/RO/LS_0210.sc,89886e5001d01afb3cf3e1d424a49061bd3e96f7beafe7749e344f35c5c9f3d3
+29,LS_0207,parcial,game/rooms/vudu.hpp,"Destellos azules y verdes de cuatro pasos, índice cero y restauración de paleta",src/salas/DISK_0002/LE/LF_0029/RO/LS_0207.sc,bfc07b1ddafbae87e6080fff787b18bb6c119a298dfeaf298a75bfe74f88dbe9
+29,LS_0208,parcial,game/rooms/vudu.hpp,"Destellos azules y verdes de cuatro pasos, índice cero y restauración de paleta",src/salas/DISK_0002/LE/LF_0029/RO/LS_0208.sc,aefa0b446ea007c9a99bfec6dc6b45bb92f544098230bb11d16436767d0f6f01
+29,LS_0209,parcial,game/rooms/vudu.hpp,"Destellos azules y verdes de cuatro pasos, índice cero y restauración de paleta",src/salas/DISK_0002/LE/LF_0029/RO/LS_0209.sc,2a720ac8c52b2f5910dfb3b5915406584224d71e2148e01beb77137064abf98e
+29,LS_0210,parcial,game/rooms/vudu.hpp,"Conversación, dos visiones y reaparición de la adivina tras las tres pruebas",src/salas/DISK_0002/LE/LF_0029/RO/LS_0210.sc,89886e5001d01afb3cf3e1d424a49061bd3e96f7beafe7749e344f35c5c9f3d3
 29,OC_0381,parcial,game/rooms/costa.hpp,Puerta y regreso a la calle,src/salas/DISK_0002/LE/LF_0029/RO/OC_0381.sc,36c1d51a1db394b24510ea37bfd0b24af1d221dbc1e3a4ded788bb64db126fda
 29,OC_0382,parcial,game/rooms/vudu.hpp,"Examinar, abrir y recoger el pollo",src/salas/DISK_0002/LE/LF_0029/RO/OC_0382.sc,dc1a094606446eacbbd41a0a19ea8a6e35e25f044576492d34cf85046180dffa
 29,OC_0383,parcial,game/rooms/vudu.hpp,"Examinar, abrir y recoger el pollo",src/salas/DISK_0002/LE/LF_0029/RO/OC_0383.sc,8a8fa1c53852fd79a7cca375ebe261a442bdc479d1260eca09bfe673367a3655
@@ -233,7 +233,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 29,OC_0393,parcial,game/rooms/vudu.hpp,"Examinar, abrir y recoger el pollo",src/salas/DISK_0002/LE/LF_0029/RO/OC_0393.sc,5aedc68a0d1c2d1c6ed3702f720d8f640f341ffb6e5e9b9e301f1a76c9a16b9a
 29,OC_0394,sin revisar,,,src/salas/DISK_0002/LE/LF_0029/RO/OC_0394.sc,e1662c9baf9b185ac7b9a828a7f7f6d1a79746fb211a548923038d6721982990
 29,OC_0395,parcial,game/rooms/vudu.hpp,"Examinar, abrir y recoger el pollo",src/salas/DISK_0002/LE/LF_0029/RO/OC_0395.sc,e6e12edb89127b9b3ae08ed9b696a007e11e9741589383f188b9d0b379369220
-29,OC_0396,parcial,game/rooms/vudu.hpp,"Conversación, visiones y elevación de la esfera",src/salas/DISK_0002/LE/LF_0029/RO/OC_0396.sc,69fd98f57faab2f4f3f4cafe36da17d603cdfbc729816e687b2c48323ffd559b
+29,OC_0396,parcial,game/rooms/vudu.hpp,"Conversación, dos visiones y reaparición de la adivina tras las tres pruebas",src/salas/DISK_0002/LE/LF_0029/RO/OC_0396.sc,69fd98f57faab2f4f3f4cafe36da17d603cdfbc729816e687b2c48323ffd559b
 29,OC_0397,sin revisar,,,src/salas/DISK_0002/LE/LF_0029/RO/OC_0397.sc,1f52dd8e2c74a36b8bce790d3544a0a09b8a0a982c0d8c794b5bb3f4d4480543
 29,OC_0398,sin revisar,,,src/salas/DISK_0002/LE/LF_0029/RO/OC_0398.sc,60589ae585e363ce561bc663b6d7ef64609bbcbc09e7b7eba8ef4ec41f837fe9
 29,OC_0399,sin revisar,,,src/salas/DISK_0002/LE/LF_0029/RO/OC_0399.sc,35fb480bac020ca328e2957a7742db00481f16d81b8d716882f390b19c295653

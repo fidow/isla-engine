@@ -1664,8 +1664,7 @@ public:
         if(conversation()){
             if(location==Location::Shipyard)yard.pages.clear();
             else if(location==Location::House)house.skip();
-            else if(voodoo.speaking())voodoo.pages.clear();
-            else voodoo.menu.clear();
+            else voodoo.skip();
             return;
         }
         if(plunge.active()){plunge.skip();return;}
@@ -1807,7 +1806,10 @@ public:
         }
         if(auto dialog=conversation()){
             if(secondary){skip();return;}
-            if(dialog->speaking()){dialog->pages.advance();return;}
+            if(dialog->speaking()){
+                if(dialog!=&voodoo||voodoo.effect()==fortune::Shop::None)dialog->pages.advance();
+                return;
+            }
             for(const auto& item:choices())if(item.contains(p.y)){selectTopic(item.index);return;}
             return;
         }
@@ -2501,7 +2503,7 @@ public:
         }
         if(location==Location::House&&house.phase==hook::House::Phase::CloseUp){house.closeUp(screen);return;}
         const auto& current=room();
-        screen.palette=current.colors;
+        screen.palette=location==Location::Fortune?voodoo.palette(current.colors):current.colors;
         screen.mask=current.mask;
         screen.background(current.background,0);
         if(aboard())supplies.draw(screen,location,hero.tick);

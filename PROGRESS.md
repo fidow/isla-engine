@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.48 · Las visiones de la tienda vudú
+
+La esfera sube y baja con dos destellos azules por movimiento. El verde marca la aparición o la despedida de la vidente. Si Guybrush ya pasó las tres pruebas en la primera consulta, la segunda profecía continúa sin una nueva aparición. Escape restaura la paleta de la tienda.
+
+El índice registra 936 de 1.152 bloques con lógica parcialmente implementados (81,25 %). Quedan 216 por revisar. Falta comparar la duración con la versión DOS y recuperar los distintos puntos de interrupción de la conversación.
+
 ## 0.61.47 · Órdenes desde los postes
 
 Guybrush conserva el destino o la acción al bajar de cualquiera de los postes de la costa. Es posible pulsar directamente en la casa desde el extremo lejano del cable. La subida recupera los dos sonidos por tramo del traje 35. El guardado distingue las dos orillas y permite retomar la partida sobre el poste.

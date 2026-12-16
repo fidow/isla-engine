@@ -497,6 +497,14 @@ El vertido dura un segundo. Espera a que termine y avanza las dos frases. El jar
 
 Queda contrastar la pose al terminar, el ritmo de los vuelos y la duración de las fugas con la versión DOS.
 
+### Visiones de la tienda vudú
+
+En la sala 29, `fortune::Shop` intercala acciones temporizadas entre las réplicas. Un clic adelanta el diálogo y deja terminar las acciones. La primera consulta empieza con la vidente presente. Al volver después de las pruebas, el cambio de visibilidad se produce tras dos cuadros verdes. La despedida invierte el cambio. Escape vacía la cola, baja la esfera y conserva el resultado de la consulta. El original distingue varios momentos para cancelar.
+
+Cada movimiento ocupa 24 pasos. Los pulsos azules comienzan en los pasos 6 y 14 contando desde cero. El motor calcula una paleta temporal de 256 entradas con dos colores por cuadro. El índice cero se trata por separado. Entre pulsos y al salir de la secuencia se vuelve a usar la paleta intacta de la sala.
+
+`python research/vudu.py` contrasta las secuencias con el listado. La prueba nativa de isla recorre las tres rutas y comprueba los colores por paso. Con la web en el puerto 8138, `python tests/visiones.py` muestrea el lienzo durante la consulta completa y al interrumpirla.
+
 ### Reclutar a Meathook
 
 La prueba `python tests/postes.py` verifica la recarga en lo alto del poste, el descenso hacia un punto del suelo y la apertura de la casa desde el otro extremo del cable. Los clics en el fondo solo inician el descenso si la coordenada vertical supera 109 en el poste cercano o 55 en el lejano.

@@ -59,21 +59,73 @@ struct Shop:BranchDialogue {
         if(vision==1){menu={"hello","back","leaveAgain"};return;}
         say(met?"again":"welcome");met=true;topics();
     }
+    // LS 210 coordina el diálogo con el ascenso y descenso de LS 203/204.
+    enum Effect { None, Return, Rise, Sink, Vanish };
+    static constexpr int movement=24, flashLength=4;
+    bool predicting=false,visible=false;
+    std::array<Color,256> tinted{};
+    Effect effect()const{return speaking()?Effect(pages.current().cue):None;}
+    void sequence(Effect e,int ticks){pages.say(Voice::Other,U"",0,ticks,e);}
+    void disappear(){
+        sequence(Sink,movement);
+        sequence(Vanish,flashLength+15);
+    }
+    void finishVision(){
+        predicting=visible=false;
+        water.pos.y=124;light.pos.y=101;water.pose=6;
+    }
+    void skip(){
+        if(speaking()){pages.clear();finishVision();}
+        else menu.clear();
+    }
+    void animateVision(){
+        if(!speaking()){finishVision();return;}
+        int remaining=pages.current().duration;
+        switch(effect()){
+        case Return: visible=remaining<=2;break;
+        case Vanish: visible=remaining>17;break;
+        case Rise: case Sink:{
+            int progress=std::min(19,movement-remaining);
+            int height=effect()==Rise?progress:19-progress;
+            water.pos.y=124-height;light.pos.y=101-height;
+            water.pose=effect()==Sink&&progress==19?6:7;
+            break;
+        }
+        default:break;
+        }
+    }
+    const Color* palette(const Color* original){
+        // LS 207/208/209. El índice cero conserva su propia secuencia.
+        constexpr int blue[][2]={{1,0},{9,1},{3,9},{1,0}};
+        constexpr int green[][2]={{2,0},{10,2},{15,10},{2,0}};
+        auto e=effect();
+        if(e==None)return original;
+        int left=pages.current().duration;
+        bool poolMotion=e==Rise||e==Sink;
+        int frame=poolMotion?movement-left-6:(e==Return?flashLength:flashLength+15)-left;
+        if(poolMotion&&frame>=8)frame-=8;
+        if(frame<0||frame>=flashLength)return original;
+        const auto& pair=poolMotion?blue[frame]:green[frame];
+        tinted.fill(original[pair[0]]);
+        tinted[0]=original[pair[1]];
+        return tinted.data();
+    }
     void predict(bool first){
+        predicting=true;visible=first;
         curious=refused=false;
         if(first){
-            tell({"vision","trip","captain"});say("good",true);say("seeMore");say("what",true);
+            say("vision");sequence(Rise,movement);tell({"trip","captain"});say("good",true);say("seeMore");say("what",true);
             say("monkey");say("wow",true);say("inside");say("gross",true);
             tell({"waitAgain","clear","stages","lessons"});say("which",true);
-            if(!trials){tell({"stop","return"});say("horror",true);vision=1;return;}
+            if(!trials){tell({"stop","return"});disappear();say("horror",true);vision=1;return;}
         }else{
-            say("help",true);say("returned");say("governor",true);
-            say(crew?"friendsReady":"friendsNeeded");say("flash",true);say("quiet");
+            sequence(Return,60+flashLength);say("help",true);say("returned");say("governor",true);
+            say(crew?"friendsReady":"friendsNeeded");sequence(Rise,movement);say("flash",true);say("quiet");
         }
         tell({"second","must"});say("mustWhat",true);tell({"island","find","hides","only"});
         say("whatNow",true);say("root");say("right",true);say("more");say("tell",true);
         say("cannibals");say("great",true);say("go");say("care",true);tell({"careWho","haunt"});
-        vision=2;
+        disappear();vision=2;
     }
     void choose(int index){
         auto key=pick(index);
@@ -128,10 +180,8 @@ struct Shop:BranchDialogue {
     void step(Screen& screen,const Actor& hero,bool done,bool helpers,bool busy){
         lady.step();water.step();light.step();
         lady.pose=speaking()&&pages.current().voice==Voice::Other?10:lady.tick%300<150?9:8;
-        bool predicting=vision&&speaking()&&pages.current().text!=lines.at("gone").front();
-        int rise=std::clamp(124-water.pos.y+(predicting?1:-1),0,19);
-        water.pos.y=124-rise;light.pos.y=101-rise;water.pose=rise?7:6;
         pages.step();
+        if(predicting)animateVision();
         int zone=nearest(scene.map,hero.pos).area;
         if(!busy&&!active()){
             if(zone>4&&!inside){inside=true;start(done,helpers);}
@@ -144,7 +194,7 @@ struct Shop:BranchDialogue {
         if(open)drawTile(381);
         // El pollo está en el fondo. El objeto 391 contiene la mesa vacía.
         if(chicken)drawTile(391);
-        if(!vision||(speaking()&&pages.current().text!=lines.at("gone").front()))lady.render(s,0,255,false);
+        if(!vision||(predicting&&visible&&speaking()))lady.render(s,0,255,false);
         light.render(s,0,255,false);
         if(inside){
             if(water.pos.y<124&&water.pos.y>105)drawTile(400);

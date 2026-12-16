@@ -231,6 +231,48 @@ int main(){
         CHECK(seer.vision==1&&seer.menu.empty());
         seer.pages.clear();seer.start(true,true);choose(seer,"back");
         CHECK(seer.vision==2&&seer.menu.empty());
+        // LS 210: primera visita, regreso y dos visiones en una sola visita.
+        using Shop=fortune::Shop;
+        auto checkVision=[&](bool first,bool trials){
+            Shop v;v.trials=trials;v.inside=true;v.predict(first);
+            auto original=fortune::scene.colors;
+            int rise=0,sink=0,appear=0,vanish=0,steps=0;
+            while(v.active()&&++steps<10000){
+                auto e=v.effect();
+                int left=v.pages.current().duration;
+                int index=-1,zero=-1;
+                if(e==Shop::Rise||e==Shop::Sink){
+                    ++(e==Shop::Rise?rise:sink);
+                    int t=24-left;
+                    CHECK(v.water.pos.y==(e==Shop::Rise?124-std::min(t,19):105+std::min(t,19)));
+                    if((t>=6&&t<10)||(t>=14&&t<18)){
+                        constexpr int ink[]={1,9,3,1},black[]={0,1,9,0};
+                        index=ink[(t-6)%8];zero=black[(t-6)%8];
+                    }
+                }else if(e==Shop::Return||e==Shop::Vanish){
+                    ++(e==Shop::Return?appear:vanish);
+                    int t=(e==Shop::Return?4:19)-left;
+                    CHECK(v.visible==(e==Shop::Return?t>=2:t<2));
+                    if(t>=0&&t<4){
+                        constexpr int ink[]={2,10,15,2},black[]={0,2,10,0};
+                        index=ink[t];zero=black[t];
+                    }
+                }
+                auto colors=v.palette(original);
+                if(index<0)CHECK(colors==original);
+                else CHECK(colors[0]==original[zero]&&colors[1]==original[index]&&colors[255]==original[index]);
+                v.step(screen,game.hero,trials,false,true);
+            }
+            CHECK(!v.active()&&rise==24&&sink==24&&appear==(first?0:64)&&vanish==19);
+            CHECK(!v.visible&&v.water.pos.y==124&&v.vision==(trials?2:1));
+        };
+        checkVision(true,false);checkVision(false,true);checkVision(true,true);
+        seer.inside=true;
+        for(int i=0;i<2000&&seer.palette(fortune::scene.colors)==fortune::scene.colors;++i)
+            seer.step(screen,game.hero,true,true,true);
+        CHECK(seer.effect()==Shop::Return);
+        seer.skip();
+        CHECK(!seer.active()&&seer.palette(fortune::scene.colors)==fortune::scene.colors&&!seer.visible);
         hook::House h;
         h.greet(false);choose(h,"sign");choose(h,"pirate");choose(h,"sorry");choose(h,"laugh");choose(h,"show");
         CHECK(h.tattoo&&h.named&&h.sign);
