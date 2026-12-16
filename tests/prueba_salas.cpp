@@ -15,6 +15,22 @@ int main(){
     test.draw();
     if(test.hero.pos==isla::Point{175,106}||!test.hero.path.empty())return 5;
     int start=test.index;
+    test.open(start);
+    test.click({245,122});
+    test.step();
+    if(test.index!=start||test.hero.path.empty())return 9;
+    test.hero.path.clear();
+    test.step();
+    if(test.index!=start)return 12;
+    test.click({245,122});
+    test.click({175,106});
+    for(int i=0;i<100;++i)test.step();
+    if(test.index!=start)return 10;
+    for(int pass=0;pass<2;++pass){
+        test.click({245,122});
+        for(int i=0;i<100;++i)test.step();
+        if((test.index==start)!=(pass==1)||test.hero.pos!=isla::Point{175,106})return 11;
+    }
     test.click({260,190});
     if(test.index==start||test.hero.pos!=isla::Point{175,106})return 6;
     test.click({10,190});

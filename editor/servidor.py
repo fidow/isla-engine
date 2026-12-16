@@ -181,6 +181,15 @@ def save_room(folder,backups,request):
         remote=request['interactAtDistance']
         if 'interactAtDistance' not in obj or type(remote)!=bool:raise ValueError
         obj['interactAtDistance']=remote
+    if 'destination' in request:
+        dest=request['destination']
+        if not custom_id(name) or not number:raise ValueError
+        if dest is not None:
+            if not custom_id(dest) or dest==name or not (folder/(dest+'.json')).is_file():raise ValueError
+            if read_room(folder,dest)[3].get('background') not in room_ids:raise ValueError
+        links=[link for link in data['transitions'] if link['object']!=number]
+        if dest is not None:links.append(dict(object=number,destination=dest))
+        data['transitions']=links
     obj.update(x=x,y=y,width=w,height=h,approach=[ax,ay],facing=facing)
     return commit(folder,backups,path,'sala-'+name,raw,revision,data)
 

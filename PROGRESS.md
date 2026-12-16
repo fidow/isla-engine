@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.14 · Salidas entre salas nuevas
+
+El [editor de salas](editor/README.md#conectar-dos-salas-nuevas) permite elegir una sala de destino para cada objeto. El visor F7 sigue el enlace al llegar a la zona de interacción. La entrada de la otra sala determina la posición y la orientación del personaje. Las conexiones son independientes de la historia.
+
+En una copia temporal se guardaron, eliminaron y restauraron enlaces de ida y vuelta. El servidor rechazó destinos inválidos sin modificar el JSON. Las pruebas nativas comprobaron la interrupción del recorrido y el viaje de ida y vuelta. Chromium verificó el cambio mediante pulsaciones táctiles y la conservación del guardado.
+
 ## 0.61.13 · Creación y prueba de salas
 
 El [editor](editor/README.md#crear-y-probar-una-sala) permite crear salas a partir de una plantilla y probarlas con F7 después de compilar. El visor funciona al margen de la historia.

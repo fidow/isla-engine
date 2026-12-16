@@ -33,13 +33,26 @@ struct Preview {
             return;
         }
         p.x+=screen.camera;
-        target=room().find(p);
+        target=nullptr;
+        for(const auto& obj:room().objects){
+            if(obj.id!=0&&obj.contains(p)){target=&obj;break;}
+        }
         if(target&&target->interactAtDistance)hero.path.clear();
         else hero.walk(room().map,target?target->approach:p);
     }
     void step(){
         hero.step();
-        if(target&&hero.path.empty())hero.facing=Direction(target->facing);
+        if(target&&hero.path.empty()){
+            hero.facing=Direction(target->facing);
+            auto exit=exits.find({index,target->id});
+            if(exit!=exits.end()){
+                const auto arrival=nearest(room().map,target->approach);
+                if(target->interactAtDistance||(arrival.area>=0&&hero.pos==arrival.point)){
+                    open(exit->second);
+                    return;
+                }
+            }
+        }
         int goal=std::clamp(hero.pos.x-160,0,std::max(0,room().background.width-320));
         screen.camera+=std::clamp(goal-screen.camera,-6,6);
     }

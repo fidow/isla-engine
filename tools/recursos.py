@@ -572,14 +572,30 @@ def export():
     emit('};')
     emit('namespace workshop {')
     entries=[]
+    indices={}
+    links={}
     for path in sorted((base/'game/rooms').glob('[1-9][0-9][0-9][0-9].json')):
         data=json.loads(path.read_bytes())
         if 'background' not in data:continue
+        indices[path.stem]=len(entries)
+        objects={obj['id'] for obj in data['objects']}
+        for link in data.get('transitions',[]):
+            obj=link['object']
+            key=(len(entries),obj)
+            if type(obj)!=int or not obj or obj not in objects or key in links:
+                raise ValueError(f'{path.name}: salida inválida {obj}')
+            links[key]=link['destination']
         label='room'+path.stem
         emit('namespace '+label+' {')
         room(path.stem)
         emit('}')
         entries.append(seq(['U'+json.dumps(path.stem+' '+data['name'],ensure_ascii=False),'&'+label+'::scene']))
+    emit('inline const std::map<std::pair<int,int>,int> exits={')
+    for key,destination in links.items():
+        if destination not in indices or indices[destination]==key[0]:
+            raise ValueError(f'Sala de destino inválida: {destination}')
+        emit(seq([seq(key),indices[destination]])+',')
+    emit('};')
     emit('inline const std::vector<std::pair<std::u32string,const Room*>> rooms='+seq(entries)+';')
     emit('}\n}')
 if __name__=='__main__':

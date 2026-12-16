@@ -4,7 +4,7 @@ import json,shutil,subprocess,sys,tempfile,threading
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
-from editor.servidor import server
+from editor.servidor import server,read_room,save_room
 with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     temp=Path(name)
     for folder in ('assets','game'):
@@ -51,6 +51,34 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                 assert page.input_value('#coord4')=='175'
                 page.click('#pathsTab')
         assert data['objects'][0]['approach']==[175,106]
+        for origin,dest in ((target,first),(first,target)):
+            page.select_option('#room',origin.stem)
+            page.wait_for_selector(f'#path:text("{origin.name}")')
+            page.click('#list button[value="494"]')
+            assert page.locator('#exitRoom option').count()>=2
+            page.select_option('#exitRoom',dest.stem)
+            page.click('#undo')
+            assert page.input_value('#exitRoom')==''
+            for value in (dest.stem,'',dest.stem):
+                page.select_option('#exitRoom',value)
+                page.fill('#coord4','241')
+                page.fill('#coord5','106')
+                page.click('#save')
+                page.wait_for_selector('#status:text("Guardado.")')
+                links=json.loads(origin.read_bytes())['transitions']
+                assert links==([dict(object=494,destination=value)] if value else [])
+            page.click('#list button[value="0"]')
+            assert not page.locator('#exitRoom').is_visible()
+            page.click('#list button[value="494"]')
+            assert page.input_value('#exitRoom')==dest.stem
+        _,before,revision,_=read_room(rooms,first.stem)
+        for obj,dest in ((0,target.stem),(494,first.stem),(494,'0038'),(494,'abcd'),(494,1001)):
+            try:
+                save_room(rooms,temp/'copies',dict(room=first.stem,revision=revision,id=obj,
+                    coords=[224,112,96,32,241,106,2],destination=dest))
+            except ValueError:pass
+            else:raise AssertionError((obj,dest))
+            assert first.read_bytes()==before
         assert first!=target and source.read_bytes()==old and not errors,errors
         browser.close()
         http.shutdown()

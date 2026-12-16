@@ -115,4 +115,8 @@ En **Diálogos** busca `mazeReactions` en el guion de la playa. Las primeras 25 
 3. Guarda los cambios y [vuelve a compilar el juego](../README.md). Abre la nueva compilación y pulsa **F7** o el botón web **Salas · F7**, que aparece cuando hay salas nuevas compiladas.
 4. Pulsa sobre el escenario para caminar. Usa las flechas izquierda y derecha o los botones inferiores para cambiar de sala. Vuelve a tu partida con **Esc**, **F7** o **Salir**.
 
-El visor permite probar las salas por separado. Todavía no puedes conectarlas a la historia desde el editor.
+### Conectar dos salas nuevas
+
+Crea las dos salas antes de configurar la puerta. En **Objetos**, elige una zona de interacción de la primera sala, por ejemplo «escaleras». En **Al interactuar, ir a**, selecciona la segunda sala y guarda. El punto de llegada de las escaleras indica hasta dónde caminar para salir. El punto de llegada de «Entrada» en la segunda sala indica dónde aparecer.
+
+Para volver por otra puerta, configura también la salida de regreso. **Sin cambio de sala** elimina el enlace. Las copias nuevas empiezan sin enlaces. Recompila y prueba el recorrido con F7. Las conexiones quedan dentro del visor y todavía no enlazan con la historia.

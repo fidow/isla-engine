@@ -14,7 +14,8 @@ const inputs=['Zona X','Zona Y','Ancho','Alto','Llegada X','Llegada Y'].map((tit
 })
 function coords(){return [...inputs.map(input=>input.valueAsNumber),$('face').selectedIndex]}
 $('distance').onchange=refresh
-function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&(coords().some((v,i)=>v!==original[i])||$('distance').checked!==original[7])}
+$('exitRoom').onchange=refresh
+function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&(coords().some((v,i)=>v!==original[i])||$('distance').checked!==original[7]||$('exitRoom').value!==original[8])}
 function allowed(){return !busy&&(!changed()||confirm('¿Descartar los cambios sin guardar?'))}
 function status(text,error=false){
   $('status').className=error?'error':''
@@ -66,11 +67,20 @@ function write(values){
   inputs.forEach((field,i)=>field.value=values[i])
   $('face').selectedIndex=values[6]
   if(values.length>7)$('distance').checked=values[7]
+  if(values.length>8)$('exitRoom').value=values[8]
   refresh()
 }
 function choose(obj){
   selected=obj.id
-  original=[obj.x,obj.y,obj.width,obj.height,...obj.approach,obj.facing,!!obj.interactAtDistance]
+  const link=room.background&&selected!==0
+  $('exitOption').hidden=!link
+  $('exitRoom').replaceChildren(new Option('Sin cambio de sala',''))
+  if(link)for(const option of $('room').options){
+    if(/^[1-9][0-9]{3}$/.test(option.value)&&option.value!==id)
+      $('exitRoom').add(new Option(option.text,option.value))
+  }
+  const exit=link?room.transitions.find(t=>t.object===selected)?.destination:''
+  original=[obj.x,obj.y,obj.width,obj.height,...obj.approach,obj.facing,!!obj.interactAtDistance,exit||'']
   $('distanceOption').hidden=!Object.hasOwn(obj,'interactAtDistance')
   $('object').textContent=obj.name+' · '+selected
   for(const button of $('list').children)button.setAttribute('aria-current',Number(button.value)===selected)
@@ -142,14 +152,19 @@ async function save(){
   lock(true)
   try{
     const interactAtDistance=$('distanceOption').hidden?undefined:$('distance').checked
+    const destination=$('exitOption').hidden?undefined:($('exitRoom').value||null)
     const response=await fetch('/save-room',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({room:id,revision,id:selected,coords:values,interactAtDistance})})
+      body:JSON.stringify({room:id,revision,id:selected,coords:values,interactAtDistance,destination})})
     if(!response.ok)throw Error(response.status===409?'La sala cambió. Recarga antes de continuar.':'No se pudo guardar la sala.')
     revision=(await response.json()).revision
     const [x,y,width,height,ax,ay,facing]=values
     Object.assign(room.objects.find(o=>o.id===selected),{x,y,width,height,facing,approach:[ax,ay]})
     if(interactAtDistance!==undefined)room.objects.find(o=>o.id===selected).interactAtDistance=interactAtDistance
-    original=[...values,!!interactAtDistance]
+    if(destination!==undefined){
+      room.transitions=room.transitions.filter(t=>t.object!==selected)
+      if(destination)room.transitions.push({object:selected,destination})
+    }
+    original=[...values,!!interactAtDistance,destination||'']
     refresh()
     status('Guardado. Recompila el juego para aplicar los cambios.')
   }catch(e){status(e.message,true)}
