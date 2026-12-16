@@ -135,6 +135,36 @@ static void checkPortrait(Screen& screen){
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
 }
+static void checkChurchExit(){
+    using W=departure::Wedding;
+    W w;
+    Actor hero{guybrush,{145,142},Back,{}};
+    Location room=Location::Church;
+    Dialogue text;
+    w.start(W::Ceremony);
+    w.say(text,"church004A",1);
+    w.step(hero,room,text);
+    CHECK(!w.guestExit.visible());
+    w.skip(hero,text);
+    w.step(hero,room,text);
+    CHECK(w.guestExit.visible()&&w.guestExit.pos==departure::church::approach820);
+    CHECK(w.options().size()==4);
+    w.choose(1,text);
+    for(int i=1;i<=23;++i){
+        auto prev=w.guestExit.pos;
+        w.step(hero,room,text);
+        CHECK(!text.empty()&&w.phase==W::Objection);
+        CHECK(prev.x>w.guestExit.pos.x&&prev.x-w.guestExit.pos.x<=16);
+        CHECK(w.guestExit.pos.y==143&&w.guestExit.visible()==(i<23));
+    }
+    CHECK(w.guestExit.pos==departure::church::approach819);
+    w.start(W::Ceremony);
+    text.clear();
+    for(int i=1;i<=299;++i)w.step(hero,room,text);
+    CHECK(w.phase==W::Ceremony&&w.guestExit.age==23);
+    w.step(hero,room,text);
+    CHECK(w.phase==W::Objection&&!text.empty());
+}
 static void checkEndingMusic(Coast& game){
     using F=departure::Finale;
     auto previous=game.location;
@@ -178,6 +208,7 @@ static void checkEndingMusic(Coast& game){
 }
 int main(){
     checkSkyShow();
+    checkChurchExit();
     using enum Location;
     Coast game;
     checkEndingMusic(game);

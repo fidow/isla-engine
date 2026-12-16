@@ -561,7 +561,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 78,LS_0200,parcial,game/cinematics/boda.hpp,"Ceremonia, luces, cuatro respuestas y tiempo de espera",src/salas/DISK_0003/LE/LF_0078/RO/LS_0200.sc,e97d017eabb4f78544b51ab42623e8f817b773a345a358eeba242741b1d8d71c
 78,LS_0201,parcial,game/cinematics/boda.hpp,"Ceremonia, luces, cuatro respuestas y tiempo de espera",src/salas/DISK_0003/LE/LF_0078/RO/LS_0201.sc,1e25f6863e6e41c63aca18ce5e7c98b55666ec3fc95d53a42ee317e2acb18379
 78,LS_0202,parcial,game/cinematics/boda.hpp,"Ceremonia, luces, cuatro respuestas y tiempo de espera",src/salas/DISK_0003/LE/LF_0078/RO/LS_0202.sc,d183d47b2918c700a2382668afa31a0220b70b1af799dad9f6383c19c1fe953c
-78,LS_0203,sin revisar,,,src/salas/DISK_0003/LE/LF_0078/RO/LS_0203.sc,e77c34e2dc84527bb1568c927b5ba7f4d9481d3a21d512427134acbefe7fd96d
+78,LS_0203,parcial,game/cinematics/boda.hpp,Carrera del actor 7 con el traje 105 desde la salida 820 hasta la 819 durante las objeciones,src/salas/DISK_0003/LE/LF_0078/RO/LS_0203.sc,e77c34e2dc84527bb1568c927b5ba7f4d9481d3a21d512427134acbefe7fd96d
 78,OC_0819,parcial,game/rooms/costa.hpp,"Visita temprana a la iglesia, dos salidas y fin de la música",src/salas/DISK_0003/LE/LF_0078/RO/OC_0819.sc,5d584eb630bee5785b7ea9c950e196db956cdd1057fd26f47353359dc74516e7
 78,OC_0820,parcial,game/rooms/costa.hpp,"Visita temprana a la iglesia, dos salidas y fin de la música",src/salas/DISK_0003/LE/LF_0078/RO/OC_0820.sc,a48ab3f7c585b37c7fbf27674e9a129cb0bc89064e5873b4e4e51910d1142b3d
 78,OC_0821,sin revisar,,,src/salas/DISK_0003/LE/LF_0078/RO/OC_0821.sc,d9dbba59a904e93670cd519bcb6b2b078556743022b7f0344a876558f0e1b91c

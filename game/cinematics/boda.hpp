@@ -22,6 +22,30 @@ struct ChurchLights {
         }
     }
 };
+// LF 78, LS 203. El invitado cruza mientras se puede contestar.
+struct ChurchExit {
+    Point pos=church::approach820;
+    int age=-1;
+    bool visible()const{return age>=0&&pos!=church::approach819;}
+    void step(bool ready){
+        if(age<0){if(ready)age=0;return;}
+        if(!visible())return;
+        Actor guest{pierGhost,pos,Left,{church::approach819}};
+        guest.step(16,4);
+        pos=guest.pos;
+        ++age;
+    }
+    void draw(Screen& s)const{
+        if(!visible())return;
+        auto& room=church::scene;
+        auto& area=room.map.areas.at(nearest(room.map,pos).area);
+        // La pose 8 sustituye el cuerpo entero. Las demás capas solo cuentan ciclos.
+        auto& frames=pierGhost.actions.at(8*4+Left).front().frames;
+        if(frames.empty())return;
+        int cell=frames[(age/5)%frames.size()];
+        if(cell>=0)s.draw(pierGhost.atlas,pierGhost.cells.at(cell),pos,true,room.actorScale(area,pos.y),0,area.depth);
+    }
+};
 // Parte IV. Las dos calles reutilizan los fondos de la primera visita.
 struct Wedding {
     using L=Location;
@@ -30,12 +54,13 @@ struct Wedding {
     Phase phase=Free;
     Finale finale;
     ChurchLights lights;
+    ChurchExit guestExit;
     bool pierClear=false,streetClear=false,door=false,revealed=false;
     bool askedEscape=false,askedMarriage=false;
     int tick=0,pending=0;
     Verb order=Verb::Walk;
     bool busy()const{return phase!=Free||pending!=0||(finale.active()&&!finale.resting());}
-    void start(Phase p){phase=p;tick=0;pending=0;}
+    void start(Phase p){if(p==Ceremony)guestExit={};phase=p;tick=0;pending=0;}
     static void say(Dialogue& d,const char* key,int actor=0){RootReturn::page(d,key,actor);}
     std::vector<std::u32string> options()const{
         auto list=[](std::initializer_list<const char*> keys){
@@ -140,7 +165,10 @@ struct Wedding {
         h.path.clear();h.pose=0;h.facing=face;start(Free);
     }
     void step(Actor& h,L& l,Dialogue& d){
-        if(l==L::Church)lights.step();
+        if(l==L::Church){
+            lights.step();
+            guestExit.step((phase==Ceremony&&d.empty())||phase==Objection);
+        }
         if(finale.active()){
             finale.step(d);
             if(finale.stage>=Finale::Crash&&l!=L::LastYard){
@@ -282,6 +310,7 @@ struct Wedding {
             int pose=tick<11?6:tick<26?7:tick<34?8:tick<38?9:tick<56?10:tick<72?8:11;
             h.render(s,0,scale,false,false,&bottleHero,pose);
         }else h.render(s,0,scale,false,who==0);
+        if(l==L::Church)guestExit.draw(s);
         if(who==1)s.speech(d.current().text,159,40,2);
         else if(!d.empty())s.speech(d.current().text,speaker.x-s.camera,speaker.y-54,color);
         else if(phase==Free&&l!=L::Altar)actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y}));

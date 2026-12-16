@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.56 · Salida del invitado
+
+El invitado del traje 105 cruza la iglesia al terminar o saltar la lectura de la ceremonia. La respuesta del jugador puede empezar antes de que salga de plano. Se usan las posiciones de los objetos 820 y 819, la máscara de la sala y las cuatro imágenes de la pose 8. Queda medir la cadencia en DOS.
+
+El índice registra 952 de 1.152 bloques con lógica parcialmente implementados (82,6 %). Quedan 200 por revisar.
+
 ## 0.61.55 · Música y última respuesta
 
 La música 117 comienza con la frase de Elaine sobre el romanticismo. Durante las dos preguntas se guarda el tiempo musical y el sintetizador reconstruye las notas activas al cargar. La respuesta elegida conserva el gesto de Elaine hasta terminar de leerse. El último aviso de los créditos alterna un segundo visible y dos en negro con el tema 100 en bucle.
