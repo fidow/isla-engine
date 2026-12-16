@@ -1,0 +1,102 @@
+#pragma once
+#include "game/rooms/isla.hpp"
+#include "engine/dialogue/dialogue.hpp"
+
+namespace lookout {
+// LS 204, calle alta. Sólo los tres indicadores de visita sobreviven al diálogo.
+struct Reservation {
+    enum Flag { Asked=1, Informed=2, Booked=4 }; // bits 551, 552 y 553
+    enum Phase { Idle, Greeting, Raid, AskReservation, Explain, Confirm, Name, Search, Offer, Leaving };
+    Phase phase=Idle;
+    int memory=0,wait=0;
+    Dialogue pages;
+    bool active()const{return phase!=Idle;}
+    void say(const char* key){
+        for(const auto& line:alley::lines.at(key))pages.say(Voice::Other,line,8);
+    }
+    void begin(){
+        if(active())return;
+        if(memory&Booked){say("reserve001E");phase=Leaving;}
+        else if(memory&Informed){say("reserve006D");phase=Confirm;}
+        else{say("reserve008F");phase=Greeting;}
+    }
+    void skip(){
+        if(!active())return;
+        pages.clear();
+        wait=0;
+        if(phase==Leaving)phase=Idle;
+        else{say("reserve094C");phase=Leaving;}
+    }
+    void offer(){
+        say("reserve076E");
+        say("reserve07AA");
+        say("reserve07E7");
+        phase=Offer;
+    }
+    void step(){
+        pages.step();
+        if(!pages.empty())return;
+        if(phase==Leaving)phase=Idle;
+        else if(phase==AskReservation){
+            // 045C marca la pregunta cuando se presenta el menú por primera vez.
+            memory|=Informed;
+            phase=Explain;
+        }else if(phase==Search&&--wait==0){
+            say("reserve0685");
+            say("reserve06B1");
+            offer();
+        }
+    }
+    std::vector<std::u32string> options()const{
+        if(!pages.empty())return {};
+        auto label=[](const char* key){return alley::lines.at(key).front();};
+        switch(phase){
+            case Greeting:return {label(memory&Asked?"reserve00BC":"reserve011E"),label("reserve017A")};
+            case Raid:return {label("reserve0217"),label("reserve0289")};
+            case Explain:return {label("reserve036B"),label("reserve03BA"),label("reserve0404")};
+            case Confirm:return {label("reserve03BA"),label("reserve0404")};
+            case Name:return {label("reserve0564"),label("reserve05B6"),label("reserve0620")};
+            case Offer:return {label("reserve080F"),label("reserve0854")};
+            default:return {};
+        }
+    }
+    void choose(int i){
+        auto labels=options();
+        if(i<0||i>=int(labels.size()))return;
+        pages.say(Voice::Player,labels[i]);
+        switch(phase){
+            case Greeting:
+                if(i==1){say("reserve094C");phase=Leaving;}
+                else if(memory&Asked){say("reserve0337");phase=AskReservation;}
+                else{memory|=Asked;say("reserve01E2");phase=Raid;}
+                break;
+            case Raid:
+                if(i==0){say("reserve0337");phase=AskReservation;}
+                else{say("reserve02DA");phase=Leaving;}
+                break;
+            case Explain:
+                if(i==0){
+                    say("reserve0477");say("reserve04DE");
+                    phase=Confirm;
+                    break;
+                }
+                --i;
+                [[fallthrough]];
+            case Confirm:
+                if(i==0){say("reserve052A");phase=Name;}
+                else{say("reserve0717");say("reserve0761");offer();}
+                break;
+            case Name:
+                if(i==0){wait=30;phase=Search;}
+                else{say(i==1?"reserve06C8":"reserve06EE");offer();}
+                break;
+            case Offer:
+                if(i==0){memory|=Booked;say("reserve08B2");}
+                else say("reserve0919");
+                phase=Leaving;
+                break;
+            default:break;
+        }
+    }
+};
+}

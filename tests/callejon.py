@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     click(20,99)
     second=wait(34)
     assert 'ALLEY' in second
-    click(604-max(0,min(480,int(second[3])-160)),85)
+    click(604-max(368,min(480,int(second[3])-160)),85)
     third=wait(32)
     assert 'ALLEY' in third and int(third[3])<60
     snap('alley-revisit')

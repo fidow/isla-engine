@@ -482,13 +482,13 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 34,LS_0201,sin revisar,,,src/salas/DISK_0003/LE/LF_0034/RO/LS_0201.sc,56ccde7b72d4fd44be062af79d2c20fd8fcc3fb61aafefbc3836e05072ae2a68
 34,LS_0202,sin revisar,,,src/salas/DISK_0003/LE/LF_0034/RO/LS_0202.sc,cf5cd51b91c3874f2df7997657343f7f0c83f5eb556f3c627ad92061616d1c44
 34,LS_0203,parcial,game/rooms/costa.hpp,Llamada desde el callejón al acercarse,src/salas/DISK_0003/LE/LF_0034/RO/LS_0203.sc,6f091767dc6dc8652e94e0a6b73349e3ab3a6016a83b662004c1ff1f30ab818c
-34,LS_0204,sin revisar,,,src/salas/DISK_0003/LE/LF_0034/RO/LS_0204.sc,f566660595512cd73b596473d34b882ab9e2cd045cd3fab92d75b928be34d11a
+34,LS_0204,parcial,game/dialogues/reserva.hpp,Preguntas del encargado y memoria de las reservas de la mansión,src/salas/DISK_0003/LE/LF_0034/RO/LS_0204.sc,f566660595512cd73b596473d34b882ab9e2cd045cd3fab92d75b928be34d11a
 34,OC_0440,parcial,game/rooms/costa.hpp,Acceso al jardín de la mansión,src/salas/DISK_0003/LE/LF_0034/RO/OC_0440.sc,bb11f71437b1dfa9f6167123d09ced3730e61dc3f96c8e40b82683a4e414cf20
 34,OC_0441,parcial,game/cinematics/boda.hpp,Desvíos y paso a la iglesia por la puerta,src/salas/DISK_0003/LE/LF_0034/RO/OC_0441.sc,d7f313d4510dadbfc0ca61a13b6e0546793594199904cc065981bfad714a98c4
 34,OC_0442,parcial,game/rooms/costa.hpp,Regreso y puerta de la tienda,src/salas/DISK_0003/LE/LF_0034/RO/OC_0442.sc,756447f92a097175746f2e63269d271784d5f44a0c995d2e488f9b3603245d8b
 34,OC_0443,parcial,game/rooms/costa.hpp,Acceso a la cárcel,src/salas/DISK_0003/LE/LF_0034/RO/OC_0443.sc,a0c12cda44e2fbb671a3b520bd6204b67f5d72f2385e05c1021e114a1e4bc94f
-34,OC_0444,sin revisar,,,src/salas/DISK_0003/LE/LF_0034/RO/OC_0444.sc,6cff048080e896af742837446555f57f04746e0d372ab9d05ca31a90615c06d0
-34,OC_0445,parcial,game/cinematics/boda.hpp,Desvíos y paso a la iglesia por la puerta,src/salas/DISK_0003/LE/LF_0034/RO/OC_0445.sc,df4cdb8ad5d4a5f52a7f468982a24302f5e746caf5df09764645bac3469b63b3
+34,OC_0444,parcial,game/rooms/arco.hpp,Regreso al pueblo con desplazamiento de cámara y reanudación del tránsito,src/salas/DISK_0003/LE/LF_0034/RO/OC_0444.sc,6cff048080e896af742837446555f57f04746e0d372ab9d05ca31a90615c06d0
+34,OC_0445,parcial,game/rooms/costa.hpp,"Paso al sector del jardín, conversación de reserva y desvío de la cuarta parte en boda.hpp",src/salas/DISK_0003/LE/LF_0034/RO/OC_0445.sc,df4cdb8ad5d4a5f52a7f468982a24302f5e746caf5df09764645bac3469b63b3
 34,OC_0446,parcial,game/rooms/costa.hpp,Regreso y puerta de la tienda,src/salas/DISK_0003/LE/LF_0034/RO/OC_0446.sc,1e66587bf60e068c64b81b7578b68f6d3ab7e0d7af4e4dfc1aac437b86abe703
 34,OC_0447,parcial,game/cinematics/boda.hpp,Desvíos y paso a la iglesia por la puerta,src/salas/DISK_0003/LE/LF_0034/RO/OC_0447.sc,6f933181c3ca29a07e6c7aa8362f21c8304d8bfd0e0e0c1bd6361e9463079619
 34,OC_0968,sin revisar,,,src/salas/DISK_0003/LE/LF_0034/RO/OC_0968.sc,1377923b78f80cac125f5bd29424d5833682e867044ee65bfd8151f0ab1f6a95

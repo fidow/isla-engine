@@ -5,7 +5,7 @@
 namespace lookout {
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
-    if(game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
+    if(game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
        ||game.voodoo.active()||(game.location==Location::House&&game.house.busy())
        ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
        ||game.location==Location::Ship||game.town.busy()||game.service.warning||game.food.air)return {};
@@ -71,6 +71,7 @@ inline std::string saveGame(const Coast& game){
     if(game.encounter.met&&game.meeting.excuse<0)out<<" ALLEY";
     if(game.churchOpen&&!game.onIsland())out<<" CHURCH";
     if(game.heardAbduction&&!game.plunge.hasLetter)out<<" NEWS";
+    if(game.reservation.memory&&!game.onIsland())out<<" RESERVE "<<game.reservation.memory;
     if((game.location==Location::Street||game.location==Location::HighStreet)&&game.town.traffic.started()){
         out<<" TRAFFIC";
         game.town.traffic.write(out);
@@ -328,6 +329,14 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string flag;
         if(!(in>>flag)||flag!="NEWS"||game->plunge.hasLetter||!game->barTalk.memory.allTrials())return {};
         game->heardAbduction=true;
+    }
+    in>>std::ws;
+    if(!onIsland&&!in.eof()&&in.peek()=='R'){
+        std::string flag;
+        int memory;
+        if(!(in>>flag>>memory)||flag!="RESERVE"||(memory!=1&&memory!=3&&memory!=7)
+           ||!game->barTalk.memory.allTrials())return {};
+        game->reservation.memory=memory;
     }
     in>>std::ws;
     const bool upperStreet=room==int(Location::HighStreet);
@@ -609,6 +618,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==70&&game->landing.atlas.home.learned)game->landing.atlas.home.resumeCrew(game->hero);
     if(room==85)game->road.enter(pos,game->training.trained);
     game->screen.camera=std::clamp(pos.x-160,0,here.background.width-320);
+    if(upperStreet)game->highArch.enter(pos.x,game->screen);
     if(room==19)game->screen.camera=game->stew.seen&&pos.x>=320?192:std::min(game->stew.cameraLimit(),game->screen.camera);
     if(room==29)game->screen.camera=v.inside?176:0;
     if(room==37)game->screen.camera=160;

@@ -42,7 +42,7 @@ LS 200 sortea el origen en 0000–0014 y el destino en 006E–0089. Descarta los
 
 Los índices 4 y 5 tienen una apertura y un cierre a cada extremo de la ruta. Los tramos 0017–0065 y 009B–00DE de LS 200 llaman a SC 25 y SC 26 con dos objetos. Se intercalan dos cesiones antes y dos después de colocar o retirar al actor. El motor representa el paso de cada peatón mediante la imagen de la puerta, conservando el estado lógico de las puertas del jugador.
 
-La entrada desde la sala 36 es especial. EN (006E–007B) fija la cámara y omite la llamada inicial a SC 47. El objeto 444 (0023–0037) inicia el tránsito al avanzar hacia el pueblo y el 445 (0039) lo detiene en el trayecto inverso. El guion específico de cámara del arco aún no está implementado.
+La entrada desde la sala 36 es especial. EN (006E–007B) fija la cámara y omite la llamada inicial a SC 47. El objeto 444 (0023–0037) inicia el tránsito al avanzar hacia el pueblo y el 445 (0039) lo detiene en el trayecto inverso. El [recorrido del arco](arco.md) coordina el desplazamiento del personaje y la cámara.
 
 ## Traje 18 y colores
 
@@ -60,6 +60,6 @@ Las otras dos llamadas de vestuario de SC 46 son SC 53 y SC 54. Ambos listados s
 
 [FootTraffic](../game/rooms/transeuntes.hpp) mantiene cinco actores. [Coast](../game/rooms/costa.hpp) activa el ciclo en las dos calles antes de superar las tres pruebas y lo reinicia al abandonar la sala. El motor calcula esperas de 300 a 480 pasos en la calle baja y de 180 a 270 en la alta, a 30 Hz, y usa un generador independiente. [El vestuario](../game/rooms/vestuario.hpp) copia la paleta por actor y selecciona sus animaciones sin alterar el traje compartido. El [guardado](../game/partida.hpp) conserva una semilla y el número de pasos para reconstruir el tránsito.
 
-En la calle alta, el motor usa la posición horizontal del protagonista (X mayor o igual que 309) para activar el tránsito en el sector del pueblo. Es una aproximación al cambio de sector de EN y los objetos 444 y 445. Para excluir el índice 1 se consulta si falta el encuentro del callejón (`!encounter.met`). No se simula la consulta de guiones activos. Cuando cambia esa condición se reinicia el ciclo. Los peatones avanzan con pasos máximos de (6,2) en la calle alta y (4,1) en la baja.
+En la calle alta, el motor determina el sector inicial al entrar o cargar la partida. El sector occidental corresponde a X menor que 320. Cruzar hacia el jardín desactiva los transeúntes y regresar al pueblo permite reanudar el ciclo si quedan pruebas pendientes. Para excluir el índice 1 se consulta si falta el encuentro del callejón (`!encounter.met`). No se simula la consulta de guiones activos. Cuando cambia esa condición se reinicia el ciclo. Los peatones avanzan con pasos máximos de (6,2) en la calle alta y (4,1) en la baja.
 
 Todas estas correspondencias son parciales. Queda contrastar la cadencia y el orden exacto del azar con el original, el tratamiento de la velocidad de máquina y las pausas de SC 47 durante los diálogos de LS 216 y LS 218. El control de las puertas se basa en las fases del recorrido. No demuestra equivalencia general con SC 25 y SC 26 ni que los transeúntes mantengan diálogos. Las rutas del protagonista en [pueblo.hpp](../game/rooms/pueblo.hpp) y el regreso durante la [boda](../game/cinematics/boda.hpp) se estudian aparte.

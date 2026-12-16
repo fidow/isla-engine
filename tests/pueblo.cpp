@@ -1,4 +1,4 @@
-#include "game/partida.hpp"
+#include "game/debug.hpp"
 #include <iostream>
 #include <cstdlib>
 #include <sstream>
@@ -166,6 +166,82 @@ static void checkHighTraffic(const Coast& highStreetGame){
         CHECK(!traffic.started()&&!traffic.visible()&&!traffic.door(446)&&!traffic.door(447));
         for(auto& walker:traffic.walkers)CHECK(!walker.active());
     }
+}
+static void checkHighArch(const Coast& game){
+    auto visit=loadGame(saveGame(game));
+    CHECK(visit&&visit->location==Location::HighStreet);
+    auto advance=[&](int count){while(count-->0)visit->step();visit->draw();};
+    auto walk=[&](int x,int y){
+        int local=x-visit->screen.camera;
+        CHECK(local>=0&&local<320);
+        visit->click({local,y});
+        advance(200);
+        CHECK(visit->location==Location::HighStreet);
+    };
+    for(int i=0;i<5&&visit->screen.camera>380;++i)walk(visit->screen.camera+18,115);
+    walk(380,110);
+    CHECK((visit->screen.camera==0&&visit->hero.pos==Point{229,98}));
+    CHECK(!visit->town.traffic.started()&&!visit->reservation.active());
+    visit=loadGame(saveGame(*visit));
+    CHECK(visit&&visit->screen.camera==0);
+    walk(270,110);
+    CHECK((visit->screen.camera==368&&visit->hero.pos==Point{397,108}));
+    CHECK(visit->town.traffic.started());
+    debug::trials(*visit);
+    auto approach=[&](const char* greeting){
+        visit->click({380-visit->screen.camera,110});
+        for(int i=0;i<180&&!visit->reservation.active();++i)visit->step();
+        visit->draw();
+        auto& r=visit->reservation;
+        CHECK(r.active()&&!r.pages.empty()&&r.pages.current().text==alley::lines.at(greeting).front());
+        CHECK(visit->screen.camera>=368&&!visit->town.traffic.started()&&saveGame(*visit).empty());
+    };
+    auto menu=[&](size_t count,const char* first){
+        auto& r=visit->reservation;
+        for(int i=0;i<3000&&r.active()&&r.options().empty();++i)visit->step();
+        visit->draw();
+        CHECK(r.options().size()==count&&r.options().front()==alley::lines.at(first).front());
+    };
+    auto finish=[&](int memory){
+        for(int i=0;i<1500&&visit->reservation.active();++i)visit->step();
+        advance(120);
+        CHECK(!visit->reservation.active()&&visit->reservation.memory==memory);
+        CHECK((visit->hero.pos==Point{479,111}&&visit->screen.camera==368));
+        auto saved=saveGame(*visit);
+        visit=loadGame(saved);
+        CHECK(visit&&visit->reservation.memory==memory&&saveGame(*visit)==saved);
+    };
+    approach("reserve008F");
+    visit->skip();
+    CHECK(visit->reservation.pages.current().text==alley::lines.at("reserve094C").front());
+    finish(0);
+    approach("reserve008F");
+    menu(2,"reserve011E");
+    visit->key('1');
+    menu(2,"reserve0217");
+    visit->key('2');
+    finish(1);
+    approach("reserve008F");
+    menu(2,"reserve00BC");
+    visit->key('1');
+    menu(3,"reserve036B");
+    CHECK(visit->reservation.memory==3);
+    visit->key('1');
+    menu(2,"reserve03BA");
+    visit->key('1');
+    menu(3,"reserve0564");
+    visit->key('1');
+    menu(2,"reserve080F");
+    visit->key('2');
+    finish(3);
+    approach("reserve006D");
+    menu(2,"reserve03BA");
+    visit->key('2');
+    menu(2,"reserve080F");
+    visit->key('1');
+    finish(7);
+    approach("reserve001E");
+    finish(7);
 }
 int main(){
     using enum Location;
@@ -398,6 +474,7 @@ int main(){
     walk(160-game.screen.camera,72);
     CHECK(game.location==HighStreet);
     checkHighTraffic(game);
+    checkHighArch(game);
     for(int side:{9,308}){
         auto early=loadGame(saveGame(game));CHECK(early);
         auto go=[&](int x,int y,bool other=false){
@@ -1054,6 +1131,7 @@ int main(){
     };
     retry({305,110});
     CHECK(raw->location==HighStreet);
+    retry({270,110});
     for(int i=0;i<8&&raw->location==HighStreet;++i)retry({311,138});
     CHECK(raw->location==Street);
     for(int i=0;i<3&&raw->screen.camera<140;++i)retry({313,132});
@@ -1129,7 +1207,7 @@ int main(){
     CHECK(game.location==HighStreet);
     save();
     auto visitJail=[&](){
-        for(int i=0;i<5&&game.screen.camera<160;++i)walk(300,130,false,350);
+        if(!game.screen.camera)walk(270,110,false,350);
         for(int i=0;i<5&&game.screen.camera>455;++i)walk(18,115,false,350);
         walk(462-game.screen.camera,66,false,400);
         CHECK(game.location==Jail);

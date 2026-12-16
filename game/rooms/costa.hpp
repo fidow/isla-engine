@@ -24,6 +24,8 @@
 #include "game/puzzles/tripulacion.hpp"
 #include "game/cinematics/playa.hpp"
 #include "game/cinematics/callejon.hpp"
+#include "game/dialogues/reserva.hpp"
+#include "game/rooms/arco.hpp"
 namespace lookout {
 class Coast : public Mirador {
     static constexpr int watchmanId=498, stairs=494, path=496, cliff=435, arch=436, door=437, poster=438;
@@ -79,7 +81,7 @@ class Coast : public Mirador {
         hero.walk(room().map,end);
         screen.camera=std::clamp(hero.pos.x-160,0,room().background.width-320);
         if(dest==Location::Alley)encounter.enter(hero);
-        if(dest==Location::HighStreet)encounter.callTimer=0;
+        if(dest==Location::HighStreet){encounter.callTimer=0;highArch.enter(hero.pos.x,screen);}
         if(dest==Location::Deck&&stew.complete()&&!stew.seen){
             stew.seen=true;
             crossing.sight(hero);
@@ -751,6 +753,16 @@ class Coast : public Mirador {
             return;
         }
         if(location==Location::HighStreet){
+            if(action==Walk&&(id==444||id==445)){
+                if(id==445&&barTalk.memory.allTrials()){
+                    hero.facing=Left;
+                    reservation.begin();
+                }else{
+                    highArch.cross(hero,id==445);
+                    if(highArch.west)town.traffic.reset();
+                }
+                return;
+            }
             if(id==447){
                 if(action==Open||action==Close)setDoor(churchOpen,action==Open);
                 else if(action==Walk&&churchOpen)arrive(Location::EarlyChurch,departure::church::approach819,{145,142});
@@ -1139,6 +1151,7 @@ class Coast : public Mirador {
         }
     }
     std::vector<Choice> choices()const{
+        if(reservation.active())return layoutChoices(screen,reservation.options());
         if(mutiny.choosing)return layoutChoices(screen,talk.pages.empty()?mutiny.options(supplies.paper):std::vector<std::u32string>{});
         std::vector<std::u32string> labels;
         if(location==Location::Fortune&&voodoo.active())return layoutChoices(screen,voodoo.options());
@@ -1171,7 +1184,7 @@ class Coast : public Mirador {
                     y+=9;
                 }
             }
-        }else if(!conversation()&&!plunge.active()&&!meeting.active()&&!prison.active()&&!training.active()&&!toll.active()&&!shop.active()&&!vendor.active()&&!talk.active()&&!barTalk.active()&&(location!=Location::Tent||show.inventory())){
+        }else if(!reservation.active()&&!conversation()&&!plunge.active()&&!meeting.active()&&!prison.active()&&!training.active()&&!toll.active()&&!shop.active()&&!vendor.active()&&!talk.active()&&!barTalk.active()&&(location!=Location::Tent||show.inventory())){
             actions.draw(screen,hit(actions.cursor));
             if(aboard()){
                 screen.label(U"Objetos >",{63,189},14);
@@ -1342,11 +1355,21 @@ public:
     shore::Pole pole;
     bool pendingDialogue=false;
     alley::Encounter encounter;
+    HighArch highArch;
+    Reservation reservation;
+    void finishReservation(){
+        if(!reservation.active())hero.walk(high::walkmap,{479,111});
+    }
     bool churchOpen=false;
     int missingRoom=0,chapterTicks=0;
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
+        if(highArch.moving)return;
+        if(reservation.active()){
+            if(code>='1'&&code<='3')reservation.choose(code-'1');
+            return;
+        }
         if(inIntro()&&code=='v'){exploreLookout();return;}
         if(landing.atlas.art.busy()||landing.atlas.telescope.busy())return;
         if(mutiny.choosing){
@@ -1454,6 +1477,8 @@ public:
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){
+        if(highArch.moving)return;
+        if(reservation.active()){reservation.skip();finishReservation();return;}
         if(landing.atlas.telescope.busy()){landing.atlas.telescope.skip(hero,landing.text);return;}
         if(mutiny.choosing){mutiny.cancel();talk.pages.clear();return;}
         if(encounter.busy()){encounter.skip(hero);return;}
@@ -1517,6 +1542,13 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
+        if(highArch.moving)return;
+        if(reservation.active()){
+            if(secondary){skip();return;}
+            if(!reservation.pages.empty())reservation.pages.advance();
+            else for(const auto& item:choices())if(item.contains(p.y)){reservation.choose(item.index);break;}
+            return;
+        }
         if(mutiny.choosing){
             if(!talk.pages.empty()){talk.pages.advance();return;}
             for(const auto& item:choices())if(item.contains(p.y)){
@@ -1884,10 +1916,15 @@ public:
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
     }
     void step(){
+        if(location==Location::HighStreet){
+            highArch.attendant.step();
+            if(reservation.active()){reservation.step();finishReservation();return;}
+        }
         if(location==Location::Street)town.traffic.step(!barTalk.memory.allTrials());
         else if(location==Location::HighStreet)
-            town.traffic.stepHigh(hero.pos.x>=309&&!barTalk.memory.allTrials(),!encounter.met);
+            town.traffic.stepHigh(!highArch.west&&!barTalk.memory.allTrials(),!encounter.met);
         else if(town.traffic.started())town.traffic.reset();
+        if(highArch.moving){highArch.step(hero,screen);return;}
         if(location==Location::Galley)supplies.stepGalley();
         if(location==Location::Hold)supplies.stepHold(effects);
         if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step();
@@ -2146,7 +2183,8 @@ public:
             if(!pending||!hero.path.empty())road.travel(hero,purse.balance);
             if(road.active())return;
             if(!toll.paid&&distance2(hero.pos,island::approach869)<=4){enterBridge(false);return;}
-        }else if(location==Location::Dock&&areaId<=5)hero.step(6,2);
+        }else if(location==Location::HighStreet)hero.step(8,4);
+        else if(location==Location::Dock&&areaId<=5)hero.step(6,2);
         else if(location==Location::Clearing&&areaId>7)hero.step(8,4);
         else hero.step();
         guard.step();fire.step();
@@ -2166,6 +2204,7 @@ public:
             screen.camera+=std::clamp(goal-screen.camera,-6,6);
         }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::HighStreet||location==Location::Alley||location==Location::Treasure||location==Location::Master||location==Location::Dock||location==Location::Street||location==Location::Bar){
             int goal=location==Location::Bar?(hero.pos.x<320?0:320):std::clamp(hero.pos.x-160,0,room().background.width-320);
+            if(location==Location::HighStreet)goal=highArch.camera(hero.pos.x);
             screen.camera+=std::clamp(goal-screen.camera,-6,6);
         }
     }
@@ -2261,7 +2300,8 @@ public:
         }
         auto& area=current.map.areas.at(nearest(current.map,hero.pos).area);
         bool hasText=!talk.pages.empty();
-        bool egoTalking=(hasText&&talk.pages.current().voice==Voice::Player)||
+        bool egoTalking=(!reservation.pages.empty()&&reservation.pages.current().voice==Voice::Player)||
+                        (hasText&&talk.pages.current().voice==Voice::Player)||
                         (!barTalk.pages.empty()&&barTalk.pages.current().voice==Voice::Player);
         if(location==Location::Lookout){
             fire.render(screen,0,128,false);
@@ -2281,6 +2321,7 @@ public:
             if(shop.open||town.traffic.door(446))screen.tile(high::img446,{656,96},0);
             if(churchOpen||town.traffic.door(447))screen.tile(high::img447,{528,80},0);
             town.traffic.draw(screen);
+            if(barTalk.memory.allTrials())highArch.draw(screen,!reservation.pages.empty()&&!egoTalking);
         }
         else if(location==Location::EarlyChurch)landing.atlas.wedding.lights.draw(screen);
         else if(location==Location::Store)shop.draw(screen);
@@ -2339,6 +2380,13 @@ public:
         if(!prison.pages.empty()){
             auto pos=egoTalking?hero.pos:prison.prisoner.pos;
             screen.speech(prison.pages.current().text,pos.x,pos.y-48,egoTalking?15:14);
+        }
+        if(reservation.active()){
+            if(!reservation.pages.empty()){
+                auto pos=egoTalking?hero.pos:highArch.attendant.pos;
+                screen.speech(reservation.pages.current().text,pos.x-screen.camera,pos.y-48,egoTalking?15:11);
+            }
+            return;
         }
         if(location==Location::HighStreet&&!encounter.met&&encounter.callTimer>0&&talk.pages.empty()){
             int elapsed=encounter.callLength-encounter.callTimer;

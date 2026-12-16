@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.27 · El arco y las reservas
+
+El [arco de la calle alta](research/arco.md) conecta el pueblo y el jardín con un desplazamiento de cámara en ambos sentidos. Tras completar las tres pruebas, el encargado pregunta si tienes reserva. Al guardar y volver, recuerda qué le preguntaste y si ya reservaste.
+
+La revisión de OC 444 y LS 204 sitúa el índice en 891 de 1649 bloques parciales. De los 758 pendientes, 261 contienen lógica, 466 están vacíos y 31 solo indican el final. Falta enlazar una respuesta del cocinero con la conversación del arco y comparar los tiempos con el original.
+
 ## 0.61.26 · De la tienda a la iglesia
 
 En la [calle alta](research/transeuntes.md#trayectos-de-la-calle-alta), los transeúntes eligen entre seis puntos y evitan el callejón mientras Guybrush aún no conoce a quien lo llama. El guardado reconstruye los recorridos de ambas calles. Queda reproducir la transición de cámara desde el jardín, que se aproxima por la posición del protagonista.

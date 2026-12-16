@@ -104,7 +104,7 @@ partial(77,'EN SC69 SC75 LS200 LS201 LS202 LS203 LS204 LS205 LS206 LS207 OC801 O
 wedding='game/cinematics/boda.hpp'
 partial(83,'LS204 LS205',wedding,'Muelle de la cuarta parte, cuatro respuestas y desvío de la izquierda')
 partial(35,'LS211 LS212 LS213',wedding,'Arco, invitación, preguntas por el disfraz y salida del espectro')
-partial(34,'OC441 OC445 OC447',wedding,'Desvíos y paso a la iglesia por la puerta')
+partial(34,'OC441 OC447',wedding,'Desvíos y paso a la iglesia por la puerta')
 partial(78,'EX OC819 OC820',coast,'Visita temprana a la iglesia, dos salidas y fin de la música')
 partial(78,'EN LS200 LS201 LS202',wedding,'Ceremonia, luces, cuatro respuestas y tiempo de espera')
 partial(45,'EN LS200 LS201',wedding,'Conversación de la boda y continuación en desenlace.hpp')
@@ -213,6 +213,9 @@ partial(32,'EN LS200 OC433 OC434 OC953','game/cinematics/callejon.hpp','Entrada,
 partial(34,'EN',coast,'Activación del tránsito en el núcleo de la calle alta antes de completar las pruebas')
 partial(34,'EX',coast,'Retirada de los transeúntes al salir de la calle alta')
 partial(34,'LS200',traffic,'Seis puntos de paso, exclusión del callejón y apertura visual de las puertas de tienda e iglesia')
+partial(34,'OC444','game/rooms/arco.hpp','Regreso al pueblo con desplazamiento de cámara y reanudación del tránsito')
+partial(34,'OC445',coast,'Paso al sector del jardín, conversación de reserva y desvío de la cuarta parte en boda.hpp')
+partial(34,'LS204','game/dialogues/reserva.hpp','Preguntas del encargado y memoria de las reservas de la mansión')
 partial(34,'LS203',coast,'Llamada desde el callejón al acercarse')
 partial(34,'OC442 OC446',coast,'Regreso y puerta de la tienda')
 partial(30,'EN LS200 LS209 LS204 LS206 LS211','game/rooms/tienda.hpp','Tendero presente, salida y compra de espada, pala y menta')

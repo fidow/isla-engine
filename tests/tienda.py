@@ -44,6 +44,9 @@ with sync_playwright() as pw:
             page.wait_for_timeout(300)
             page.click('#save')
             data=page.evaluate("localStorage.getItem('isla.coast.save')").split()
+            # Los campos numerados desde el final pertenecen al bloque común.
+            # El tráfico de la sala 34 tampoco se traslada al cargar el tesoro.
+            if 'TRAFFIC' in data:data=data[:data.index('TRAFFIC')]
             if data[2]==str(room) and condition(data):
                 print(room,data[3:5],data[9],flush=True)
                 return data

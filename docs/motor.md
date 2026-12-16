@@ -268,6 +268,10 @@ Pulsa **Esc** durante la presentación para pasar al título de la primera parte
 
 Para hablar con el vigía, usa el panel de acciones. Selecciona «Hablar a» y pulsa sobre el vigía, o usa el clic derecho. En el menú de conversación elige una frase con el ratón o con su número. Clic e Intro avanzan el diálogo. En el muelle, pulsa cerca de los márgenes para caminar y desplazar la cámara. «Mirar» sobre el cartel permite leerlo. Puedes abrir y cerrar la puerta del bar. Pulsa sobre el barranco de la izquierda para regresar. Con la puerta abierta, pulsa de nuevo con «Ir a». En el bar, pulsa en la cortina o en la franja de suelo justo debajo para pasar de una mitad a la otra. Al salir por primera vez se muestra la historia del barco. Intro avanza los textos y Esc salta la secuencia. Para entrar en la calle, camina hasta el extremo derecho del muelle y pulsa sobre el arco.
 
+### El encargado del arco
+
+Después de las tres pruebas, vuelve a la calle alta e intenta atravesar el arco hacia la mansión. Puedes preguntar por el saqueo, marcharte o reservar. Vuelve a hablar con el encargado para oír la respuesta correspondiente. El campo opcional `RESERVE` conserva lo que sabes del saqueo, si ya te preguntaron por la reserva y si la aceptaste. Para guardar, espera a que termine el cruce o el diálogo.
+
 ### Transeúntes de las dos calles
 
 Pulsa **F8** y **4** en la primera pestaña. Deja quieta la cámara unos segundos. En la primera visita el peatón baja las escaleras del fondo, cruza la calle y se aleja hacia el arco del muelle. Puedes seguir caminando mientras pasa. El siguiente recorrido se programa entre 10 y 16 segundos después. Al salir de la calle o completar las tres pruebas se retiran los peatones.
@@ -276,7 +280,7 @@ El [recorrido](../game/rooms/transeuntes.hpp) elige seis posibles entradas y sie
 
 Para observar la calle alta, sube por las escaleras del fondo de la calle baja. En la primera visita, espera unos seis segundos junto a la tienda. El primer transeúnte sale de ella y entra en la iglesia. Los siguientes recorridos empiezan cada 6 a 9 segundos. Los accesos incluyen la cárcel, el arco oriental y el extremo occidental. El paso del callejón queda reservado hasta que Guybrush conoce a quien lo llama.
 
-Al regresar desde la mansión, el tránsito se activa al alcanzar la coordenada horizontal 309. Este límite aproxima el cambio de cámara del juego original, aún pendiente de reproducir. Las puertas se abren al paso de los peatones y vuelven al estado que dejó el jugador. Para entrar en la iglesia o la tienda, abre la puerta con **Abrir** si la habías dejado cerrada.
+Camina hacia la izquierda desde la tienda y pulsa sobre el [arco de piedra](../research/arco.md) junto a la cárcel. La cámara sigue el cruce hasta el jardín y se detiene el tránsito. Pulsa en el arco de la derecha para volver al pueblo y reanudar los recorridos. Las puertas se abren al paso de los peatones y vuelven al estado que dejó el jugador. Para entrar en la iglesia o la tienda, abre la puerta con **Abrir** si la habías dejado cerrada.
 
 Las partidas en la calle añaden `TRAFFIC` con una semilla y el número de pasos desde el comienzo de un ciclo reciente. Al cargar se reproducen menos de 4800 pasos de los peatones en la calle baja y menos de 2700 en la alta, sin avanzar el reloj del jugador ni cambiar las luces. Las partidas anteriores empiezan un ciclo nuevo. Los tiempos de entrada y salida y las pausas de los diálogos quedan pendientes de contraste con la edición original. [Guiones y límites](../research/transeuntes.md).
 
