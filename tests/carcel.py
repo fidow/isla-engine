@@ -74,10 +74,12 @@ with sync_playwright() as pw:
     assert save(31).split()==state
     load(53,318,135)
     click(130,65)
-    page.wait_for_timeout(6900)
-    snap('idol-shred')
+    page.wait_for_timeout(6400)
+    snap('idol-pan')
     if '--completa' in sys.argv:
-        page.wait_for_timeout(33500)
+        page.wait_for_timeout(3800)
+        snap('idol-shred')
+        page.wait_for_timeout(36000)
         # La primera elección solo aparece tras la llegada del sheriff.
         for _ in range(70):
             click(60,40)

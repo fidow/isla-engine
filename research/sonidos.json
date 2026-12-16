@@ -138,6 +138,181 @@
     "paradas_locales": []
   },
   {
+    "sala": 53,
+    "bloque": "LS_0203",
+    "accion": "Impacto durante el primer robo del despacho",
+    "recurso": "assets/sounds/0034.json",
+    "inicios": [
+      "0052"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0208",
+    "accion": "Preludio del efecto 34 en la variante 6 del despacho",
+    "recurso": "assets/sounds/0011.json",
+    "inicios": [
+      "0065"
+    ],
+    "paradas_locales": [],
+    "paradas_LS_0209": [
+      "0009"
+    ]
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0208",
+    "accion": "Ruido aleatorio del despacho",
+    "recurso": "assets/sounds/0024.json",
+    "inicios": [
+      "009E"
+    ],
+    "paradas_locales": [],
+    "asignaciones": [
+      {
+        "variante": 0,
+        "origen": "000B"
+      }
+    ]
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0208",
+    "accion": "Ruido aleatorio del despacho",
+    "recurso": "assets/sounds/0025.json",
+    "inicios": [
+      "009E"
+    ],
+    "paradas_locales": [],
+    "asignaciones": [
+      {
+        "variante": 1,
+        "origen": "001A"
+      }
+    ]
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0208",
+    "accion": "Ruido aleatorio del despacho",
+    "recurso": "assets/sounds/0013.json",
+    "inicios": [
+      "009E"
+    ],
+    "paradas_locales": [],
+    "asignaciones": [
+      {
+        "variante": 2,
+        "origen": "0029"
+      }
+    ]
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0208",
+    "accion": "Ruido aleatorio del despacho",
+    "recurso": "assets/sounds/0008.json",
+    "inicios": [
+      "009E"
+    ],
+    "paradas_locales": [],
+    "asignaciones": [
+      {
+        "variante": 3,
+        "origen": "0038"
+      }
+    ]
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0208",
+    "accion": "Ruido aleatorio del despacho",
+    "recurso": "assets/sounds/0033.json",
+    "inicios": [
+      "009E"
+    ],
+    "paradas_locales": [],
+    "asignaciones": [
+      {
+        "variante": 4,
+        "origen": "0047"
+      }
+    ]
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0208",
+    "accion": "Ruido aleatorio del despacho",
+    "recurso": "assets/sounds/0034.json",
+    "inicios": [
+      "009E"
+    ],
+    "paradas_locales": [],
+    "asignaciones": [
+      {
+        "variante": 5,
+        "origen": "0056"
+      },
+      {
+        "variante": 6,
+        "origen": "0078"
+      }
+    ]
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0208",
+    "accion": "Ruido aleatorio del despacho",
+    "recurso": "assets/sounds/0026.json",
+    "inicios": [
+      "009E"
+    ],
+    "paradas_locales": [
+      "00B8"
+    ],
+    "asignaciones": [
+      {
+        "variante": 7,
+        "origen": "0087"
+      }
+    ],
+    "paradas_LS_0209": [
+      "000B"
+    ]
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0208",
+    "accion": "Ruido aleatorio del despacho",
+    "recurso": "assets/sounds/0027.json",
+    "inicios": [
+      "009E"
+    ],
+    "paradas_locales": [
+      "00B8"
+    ],
+    "asignaciones": [
+      {
+        "variante": 8,
+        "origen": "0096"
+      }
+    ],
+    "paradas_LS_0209": [
+      "0007"
+    ]
+  },
+  {
+    "sala": 53,
+    "bloque": "LS_0210",
+    "accion": "Sacudida al pulsar el botón rojo",
+    "recurso": "assets/sounds/0034.json",
+    "inicios": [
+      "00ED"
+    ],
+    "paradas_locales": []
+  },
+  {
     "sala": 37,
     "bloque": "LS_0201",
     "accion": "Mecanismo de la jaula",

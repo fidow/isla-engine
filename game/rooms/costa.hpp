@@ -1369,7 +1369,7 @@ public:
         int page=0;
     } cabin;
     void finishOffice(){
-        office.finish(estateState,hero,screen);
+        office.finish(estateState,hero,screen,effects);
         for(auto& text:estate::foyer::script.at("exit"))message(text);
     }
     circus::Show show;
@@ -1628,7 +1628,7 @@ public:
         }
         if(plunge.active()){plunge.skip();return;}
         if(meeting.active()){meeting.skip(hero,screen);return;}
-        if(theft.active()){theft.finish(prison,estateState,hero,screen);encounter.met=true;meeting.start();return;}
+        if(theft.active()){theft.finish(prison,estateState,hero,screen,effects);encounter.met=true;meeting.start();return;}
         if(prison.active()){prison.skip();return;}
         if(office.active()){finishOffice();return;}
         if(estateState.active()){estateState.skip(food);return;}
@@ -2195,7 +2195,7 @@ public:
         }
         if(meeting.active()){meeting.step(hero,screen);return;}
         if(theft.active()){
-            theft.step(prison,estateState,hero,screen);
+            theft.step(prison,estateState,hero,screen,effects);
             if(!theft.active()){encounter.met=true;meeting.start();}
             return;
         }
@@ -2208,7 +2208,7 @@ public:
         }
         if(office.active()){
             for(int i=0;i<2;++i){
-                office.step(estateState,hero,screen);
+                office.step(estateState,hero,screen,effects);
                 if(!office.active()){
                     for(auto& text:estate::foyer::script.at("exit"))message(text);
                     break;
@@ -2436,8 +2436,13 @@ public:
         if(location==Location::Shipyard)yard.draw(screen);
         if(location==Location::Shore&&pole.doorOpen)screen.tile(shore::door,{232,40},0);
         if(location==Location::Foyer&&prison.idol)screen.tile(estate::foyer::img887,{544,16},0);
-        if(meeting.active()){meeting.draw(screen,hero);drawPanel();return;}
-        if(theft.active()){theft.draw(screen,hero);return;}
+        if(meeting.active()){meeting.draw(screen,hero);estate::Estate::foreground(screen);drawPanel();return;}
+        if(theft.active()){
+            theft.draw(screen,hero);
+            if(location==Location::Foyer)estate::Estate::foreground(screen);
+            theft.fx.draw(screen);
+            return;
+        }
         if(office.active()){office.draw(screen,hero,estateState);return;}
         if(location==Location::Master)carla.exterior(screen,hero.tick);
         if(woods::contains(int(location))){
@@ -2503,6 +2508,7 @@ public:
             actor.render(screen,0,scale,false,false,&estate::thrower);
         }else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
         else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
+        if(location==Location::Foyer)estate::Estate::foreground(screen);
         if(estateState.active()){estateState.overlay(screen);return;}
         if(carla.active()){
             if(!carla.pages.empty())screen.speech(carla.pages.current().text,240,40,10);

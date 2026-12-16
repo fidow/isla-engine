@@ -1,32 +1,35 @@
 #pragma once
 #include "game/rooms/mansion.hpp"
+#include "game/cinematics/ruidos.hpp"
 
 namespace lookout::estate {
 enum class OfficeBeat { Enter, Patrol, Speak, Follow, Vase, Return, Order, Reply, Pan, Crash,
-                      WalkBooks, Grab, WalkBack, Jump, Exit, Finish };
+                      WalkBooks, Grab, WalkBack, Jump, Exit, Finish, Racket, Button };
 struct OfficeCue {OfficeBeat beat;int duration;const char* text="";int value=0;};
 struct Office {
     using Cue=OfficeCue;
     using enum OfficeBeat;
     // Reloj del motor en pasos de 1/60 s. Los diálogos tienen una duración aproximada.
     static constexpr Cue sequence[]={
-        {Enter,77},{Patrol,96},{Speak,155,"fester"},{Follow,85},{Vase,112},{Return,105},
-        {Order,160,"hypnotize"},{Pan,120,"",80},{Order,160,"button"},
-        {Reply,70,"red"},{Reply,100,"red",1},{Pan,115,"",130},
+        {Enter,77},{Patrol,96},{Speak,155,"fester"},{Follow,85},{Racket,240},{Vase,112},{Return,105},{Racket,180,"",1},
+        {Order,160,"hypnotize"},{Pan,0,"",80},{Order,160,"button"},
+        {Reply,70,"red"},{Reply,100,"red",1},{Button,155},{Pan,0,"",130},
         {Order,160,"yak"},{Reply,155,"description"},{Order,160,"push"},{Reply,80,"stuck"},
         {Order,160,"pull"},{Reply,80,"stuck"},{Order,160,"takeTool"},{Order,225,"useTool"},
         {Crash,93},{Order,160,"walkBooks"},{WalkBooks,48},{Order,160,"takeBook"},
         {Grab,90,"need"},{WalkBack,48},{Speak,105,"mad"},{Jump,39},
-        {Order,160,"lips"},{Pan,120,"",200},{Reply,76,"moo"},{Reply,80,"nuts"},
+        {Order,160,"lips"},{Pan,0,"",200},{Reply,76,"moo"},{Reply,80,"nuts"},
         {Order,160,"repellent"},{Order,225,"first"},{Order,225,"second"},{Order,225,"group"},
-        {Order,225,"man"},{Pan,115,"",280},{Order,160,"idol"},{Reply,78,"beautiful"},
+        {Order,225,"man"},{Pan,0,"",280},{Order,160,"idol"},{Reply,78,"beautiful"},
         {Order,160,"lock"},{Reply,98,"closed"},{Reply,72,"oops"},{Order,160,"chair"},
-        {Order,225,"sheriff"},{Pan,115,"",320},{Exit,25},{Finish,1}
+        {Order,225,"sheriff"},{Pan,0,"",320},{Exit,25},{Finish,1}
     };
+    OfficeEffects fx;
     int index=-1,tick=0;
     bool active()const{return index>=0;}
-    void start(){index=0;tick=0;}
-    void finish(Estate& yard,Actor& hero,Screen& screen){
+    void start(){index=0;tick=0;fx=OfficeEffects{};}
+    void finish(Estate& yard,Actor& hero,Screen& screen,audio::Effects& effects){
+        fx.stop(effects,true);
         index=-1;
         yard.raided=true;
         yard.study=yard.upstairs=false;
@@ -36,10 +39,22 @@ struct Office {
         hero.facing=Front;
         hero.pose=hero.tick=0;
     }
-    void step(Estate& yard,Actor& hero,Screen& screen){
+    void step(Estate& yard,Actor& hero,Screen& screen,audio::Effects& effects){
+        fx.step(screen.camera,effects);
         auto cue=sequence[index];
         ++tick;
         switch(cue.beat){
+        case Racket:
+            if(tick==1)fx.start();
+            if(!cue.value&&tick==181)fx.hide();
+            if(cue.value&&tick==121)fx.stop(effects);
+            break;
+        case Button:
+            if(tick==61){
+                fx.burst(14,screen.camera);
+                effects.play(sounds::effect0034);
+            }
+            break;
         case Enter: if(tick==16)yard.study=false;break;
         case Follow:yard.study=tick>=55&&tick<75;break;
         case Vase:
@@ -48,21 +63,27 @@ struct Office {
             break;
         case Return:
             yard.study=tick>=12&&tick<29;
-            if(tick==30&&yard.vase){yard.vase=false;yard.vaseGone=true;}
+            if(tick==30&&yard.vase){fx.burst(13,screen.camera);yard.vase=false;yard.vaseGone=true;}
             break;
-        case Pan:screen.camera+=std::clamp(cue.value-screen.camera,-3,3);break;
-        case Crash:if(tick==92)yard.raided=true;break;
+        case Pan:
+            if(tick==1&&cue.value==320)fx.burst(8,screen.camera);
+            if(fx.pan(tick,cue.value,screen.camera,effects)){tick=0;++index;}
+            return;
+        case Crash:
+            if(tick==1)fx.burst(8,screen.camera);
+            if(tick==92){yard.raided=true;effects.play(sounds::effect0034);}
+            break;
         case WalkBooks:screen.camera=std::min(200,screen.camera+2);break;
         case WalkBack:screen.camera=std::max(150,screen.camera-2);break;
         case Exit:yard.upstairs=true;break;
-        case Finish:finish(yard,hero,screen);return;
+        case Finish:finish(yard,hero,screen,effects);return;
         default:break;
         }
         if(tick>=cue.duration){
             tick=0;
             ++index;
             // LS 206 omite la búsqueda cuando el barril ya destruyó el jarrón.
-            if(cue.beat==Follow&&yard.vaseGone)index+=2;
+            if(sequence[index].beat==Vase&&yard.vaseGone)index+=2;
         }
     }
     void draw(Screen& screen,const Actor& hero,const Estate& yard)const{
@@ -124,6 +145,14 @@ struct Office {
         if(cue.beat==Order&&yard.raided){
             if(std::string_view(cue.text)=="walkBooks")actor(hero.costume,hole,hole,0,1);
             if(std::string_view(cue.text)=="takeBook")actor(hero.costume,shelf,shelf,0,1);
+        }
+        Estate::foreground(screen);
+        fx.draw(screen);
+        if(cue.beat==Button&&tick>=61&&tick<=64&&tick%2){
+            constexpr int offset=2*Screen::width;
+            auto first=screen.pixels.begin();
+            std::move_backward(first,first+142*Screen::width,first+144*Screen::width);
+            std::fill_n(first,offset,0xff000000);
         }
     }
 };

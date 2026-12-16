@@ -243,6 +243,58 @@ static void checkHighArch(const Coast& game){
     approach("reserve001E");
     finish(7);
 }
+static void checkFoyerForeground(){
+    // LS 200–202 usan el centro de cámara en bloques de ocho píxeles.
+    auto check=[](int scroll,std::array<int,5> x){
+        constexpr int y[]={0,61,143,157,149};
+        for(int i=0;i<5;++i){
+            auto p=estate::Estate::foregroundPosition(i,scroll);
+            CHECK(p.x==x[i]&&p.y==y[i]);
+        }
+    };
+    check(0,{491,31,16,612,687});
+    check(7,{491,31,16,612,687});
+    check(8,{486,26,11,606,684});
+    check(160,{391,-69,-84,492,627});
+    check(320,{291,-169,-184,372,567});
+}
+static void checkOfficeStopped(const Coast& game){
+    const auto& fx=game.office.fx;
+    CHECK(!game.office.active()&&!fx.running&&!fx.noisy&&!fx.special);
+    CHECK(!fx.pose&&!fx.ticks&&!fx.sound);
+    CHECK(!game.effects.playing(sounds::effect0011)&&!game.effects.playing(sounds::effect0026));
+    CHECK(!game.effects.playing(sounds::effect0027));
+}
+static void checkOfficeEffects(){
+    audio::Effects audio;
+    estate::OfficeEffects fx;
+    fx.start();
+    fx.step(200,audio);
+    CHECK(fx.running&&fx.noisy&&fx.pose>=6&&fx.pose<=14&&fx.ticks>=20&&fx.ticks<=40);
+    CHECK(fx.pos.x>=280&&fx.pos.x<=440&&fx.pos.y>=10&&fx.pos.y<=90);
+    CHECK(fx.playing&&audio.playing(*fx.playing));
+    for(int left=fx.ticks;left>0;--left)fx.step(200,audio);
+    CHECK(!fx.pose&&fx.ticks>=30&&fx.ticks<=60);
+    // LS 219 interrumpe las imágenes de LS 207 y deja sonar LS 208.
+    for(int pose:{13,14,8}){
+        fx.burst(pose,200);
+        CHECK(fx.special&&!fx.running&&fx.noisy&&fx.pose==pose&&fx.ticks>=20&&fx.ticks<=40);
+        CHECK(fx.pos.x>=320&&fx.pos.x<=400&&fx.pos.y>=60&&fx.pos.y<=100);
+        for(int left=fx.ticks;left>0;--left)fx.step(200,audio);
+        for(int left=60;left>0;--left){
+            CHECK(fx.special&&!fx.pose&&fx.ticks==left);
+            fx.step(200,audio);
+        }
+        CHECK(!fx.special&&fx.running&&fx.pose&&fx.noisy);
+    }
+    fx.stop(audio,true);
+    CHECK(!audio.active());
+    for(auto effect:{&sounds::effect0011,&sounds::effect0026,&sounds::effect0027}){
+        CHECK(audio.play(*effect));
+        fx.stop(audio);
+        CHECK(!audio.playing(*effect));
+    }
+}
 static void checkBrokenVase(const Coast& foyer){
     auto visit=loadGame(saveGame(foyer));
     CHECK(visit&&visit->location==Location::Foyer&&visit->estateState.vase&&!visit->estateState.raided);
@@ -301,7 +353,7 @@ static void checkBrokenVase(const Coast& foyer){
     for(int i=0;i<120&&!visit->office.active();++i)visit->step();
     CHECK(visit->office.active());
     bool sawOrder=false;
-    for(int i=0;i<500&&visit->office.active();++i){
+    for(int i=0;i<800&&visit->office.active();++i){
         auto beat=visit->office.sequence[visit->office.index].beat;
         CHECK(beat!=estate::OfficeBeat::Vase&&beat!=estate::OfficeBeat::Return);
         if(beat==estate::OfficeBeat::Order){sawOrder=true;break;}
@@ -1335,15 +1387,23 @@ int main(){
     CHECK(game.estateState.open);
     walk(110,90);
     CHECK(game.location==Foyer);
+    checkFoyerForeground();
+    checkOfficeEffects();
     save();
     auto bare=loadGame(saveGame(game));
     CHECK(bare);
     bare->click({178,76},true);
     for(int i=0;i<180;++i)bare->step();
     bare->click({178-bare->screen.camera,76});
-    for(int i=0;i<480;++i)bare->step();
-    CHECK(bare->office.active()&&bare->estateState.vaseGone);
+    for(int i=0;i<800;++i){
+        bare->step();
+        if(bare->estateState.vaseGone&&bare->office.fx.running&&bare->office.fx.pose)break;
+    }
+    CHECK(bare->office.active()&&bare->estateState.vaseGone&&bare->office.fx.running&&bare->office.fx.pose);
+    bare->draw();
     bare->skip();
+    checkOfficeStopped(*bare);
+    for(auto noise:estate::OfficeEffects::noises)CHECK(!bare->effects.playing(*noise.effect));
     CHECK(bare->estateState.raided&&!bare->estateState.vase);
     bare->talk.pages.clear();
     CHECK(loadGame(saveGame(*bare)));
@@ -1359,10 +1419,26 @@ int main(){
     for(int i=0;i<120&&!quick->office.active();++i)quick->step();
     CHECK(quick->office.active()&&saveGame(*quick).empty());
     quick->skip();
+    checkOfficeStopped(*quick);
     CHECK(quick->estateState.raided&&quick->estateState.vase&&!quick->estateState.study);
     walk(178-game.screen.camera,76,false,80);
     CHECK(game.office.active());
-    step(3400);
+    bool sawBurst=false,sawPause=false,heardNoise=false;
+    for(int i=0;i<6000&&game.office.active();++i){
+        game.step();
+        if(i%5==0)game.draw();
+        const auto& fx=game.office.fx;
+        if(fx.running&&!fx.special){
+            if(fx.pose){
+                CHECK(fx.pose>=6&&fx.pose<=14&&fx.pos.x>=160&&fx.pos.y>=10&&fx.pos.y<=90);
+                sawBurst=true;
+            }else if(fx.ticks>0)sawPause=true;
+        }
+        if(fx.noisy&&fx.sound)heardNoise=true;
+    }
+    CHECK(sawBurst&&sawPause&&heardNoise);
+    checkOfficeStopped(game);
+    game.draw();
     CHECK(!game.office.active()&&game.estateState.raided&&!game.estateState.vase&&!game.estateState.vaseGone);
     CHECK(game.hero.pos.x>500);
     while(!game.talk.pages.empty())game.click({30,35});
@@ -1437,9 +1513,25 @@ int main(){
     CHECK(game.location==Mansion);
     walk(110,90,false,350);
     CHECK(game.location==Foyer);
+    auto reprise=loadGame(saveGame(game));
+    CHECK(reprise);
+    reprise->click({284,63});
+    for(int i=0;i<500&&!reprise->theft.fx.noisy;++i)reprise->step();
+    CHECK(reprise->theft.active()&&reprise->theft.fx.noisy);
+    reprise->skip();
+    CHECK(!reprise->theft.active()&&reprise->meeting.active()&&reprise->prison.idol&&!reprise->prison.file&&!reprise->theft.fx.noisy);
+    for(auto noise:estate::OfficeEffects::noises)CHECK(!reprise->effects.playing(*noise.effect));
     walk(284,63,false,130);
     CHECK(game.theft.active()&&saveGame(game).empty());
-    step(1200);
+    bool theftSound=false,theftPan=false;
+    for(int i=0;i<2000&&game.theft.active();++i){
+        int camera=game.screen.camera;
+        game.step();
+        if(i%5==0)game.draw();
+        if(game.theft.fx.noisy&&game.theft.fx.sound)theftSound=true;
+        if(game.screen.camera!=camera&&game.theft.fx.running)theftPan=true;
+    }
+    CHECK(theftSound&&theftPan&&!game.theft.fx.running&&!game.theft.fx.noisy);
     CHECK(game.prison.idol&&!game.prison.file&&!game.theft.active()&&!game.estateState.open);
     CHECK(game.meeting.active()&&saveGame(game).empty());
     game.skip();

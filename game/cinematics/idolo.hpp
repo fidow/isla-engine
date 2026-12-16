@@ -1,23 +1,26 @@
 #pragma once
 #include "game/rooms/carcel.hpp"
 #include "game/rooms/mansion.hpp"
+#include "game/cinematics/ruidos.hpp"
 
 namespace lookout::estate {
 struct Theft {
-    enum class Beat { Return, Dive, Pan, Order, Cheer, Break, Land };
+    enum class Beat { Return, Dive, Pan, Order, Cheer, Break, Land, Noise };
     struct Part {Beat beat;int ticks;const char* command;int camera;};
     using enum Beat;
     static constexpr Part sequence[]={
-        {Return,56,"fileReady",150},{Dive,20,"",150},{Pan,50,"",160},
+        {Return,56,"fileReady",150},{Dive,20,"",150},{Noise,60,"",150},{Pan,0,"",160},
         {Order,112,"shred",160},{Order,112,"clown",160},{Cheer,55,"cheer",160},
-        {Pan,48,"",210},{Order,112,"fire",210},{Pan,48,"",260},
-        {Order,112,"hooves",260},{Pan,45,"",260},{Order,112,"lock",260},
-        {Order,80,"take",260},{Pan,60,"",320},{Break,44,"",320},{Land,1,"",320}
+        {Pan,0,"",210},{Order,112,"fire",210},{Pan,0,"",260},
+        {Order,112,"hooves",260},{Noise,30,"",260},{Order,112,"lock",260},
+        {Order,80,"take",260},{Pan,0,"",320},{Noise,90,"",320},{Break,44,"",320},{Land,1,"",320}
     };
+    OfficeEffects fx;
     int index=-1,tick=0;
     bool active()const{return index>=0;}
-    void start(){index=tick=0;}
-    void finish(jail::Prison& prison,Estate& yard,Actor& hero,Screen& screen){
+    void start(){index=tick=0;fx=OfficeEffects{};}
+    void finish(jail::Prison& prison,Estate& yard,Actor& hero,Screen& screen,audio::Effects& effects){
+        fx.stop(effects,true);
         index=-1;
         prison.idol=true;
         prison.file=false;
@@ -28,10 +31,25 @@ struct Theft {
         hero.path.clear();
         screen.camera=320;
     }
-    void step(jail::Prison& prison,Estate& yard,Actor& hero,Screen& screen){
+    void step(jail::Prison& prison,Estate& yard,Actor& hero,Screen& screen,audio::Effects& effects){
         auto cue=sequence[index];
+        if(cue.beat==Land){finish(prison,yard,hero,screen,effects);return;}
+        if(cue.beat==Pan){
+            for(int i=0;i<2;++i){
+                fx.step(screen.camera,effects);
+                if(fx.pan(++tick,cue.camera,screen.camera,effects)){tick=0;++index;break;}
+            }
+            return;
+        }
+        if(cue.beat==Noise){
+            if(cue.camera==320&&!tick)yard.open=false;
+            if(tick==(cue.camera==150?30:0))fx.start();
+            if(cue.camera==320&&tick==60)fx.stop(effects);
+            fx.step(screen.camera,effects);
+            fx.step(screen.camera,effects);
+            if(cue.camera==260&&tick+1==cue.ticks)fx.stop(effects);
+        }
         screen.camera+=std::clamp(cue.camera-screen.camera,-3,3);
-        if(cue.beat==Land){finish(prison,yard,hero,screen);return;}
         if(++tick>=cue.ticks){tick=0;++index;}
     }
     void draw(Screen& screen,const Actor& hero)const{

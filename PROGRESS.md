@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.34 · Cámara y sonidos de la mansión
+
+El vestíbulo mueve cinco elementos del primer plano con la cámara. Los dos robos comparten los [ruidos y las marcas animadas](research/despacho.md) durante nueve desplazamientos. Al buscar el jarrón, las marcas se ocultan y el sonido sigue. El botón rojo sacude la imagen. Saltar cualquiera de las dos secuencias corta los efectos.
+
+El índice registra 912 de 1152 bloques con lógica parcialmente implementados. Quedan 240 por revisar. Se han identificado 29 efectos en 21 bloques de diez salas. Queda comparar la cadencia y añadir la marca y el sonido al romperse la ventana en el segundo robo.
+
 ## 0.61.33 · Los Hombres de Baja Moral
 
 Ya se puede [hablar con el grupo de la calle baja](research/piratas.md), preguntar por el mapa y negociar las actas por dos doblones. El comportamiento de la rata y las respuestas de los piratas cambian con las visitas. El juego conserva la conversación, el documento y los avisos al guardar.

@@ -36,6 +36,20 @@ struct Estate {
         }
         return obj;
     }
+    // LS 200–202. El centro de cámara y el punto de referencia se dividen
+    // por separado en grupos de ocho píxeles antes de calcular el movimiento.
+    static Point foregroundPosition(int i,int scroll){
+        constexpr int base[]={366,31,16,420,567},reference[]={366,160,160,420,480};
+        constexpr int speed[]={5,5,5,6,3},height[]={0,61,143,157,149};
+        return {base[i]-speed[i]*((scroll+160)/8-reference[i]/8),height[i]};
+    }
+    static void foreground(Screen& s){
+        for(int i=0;i<5;++i){
+            const auto& costume=i==0||i==3?foyer::nearDecor:foyer::farDecor;
+            Actor piece{costume,foregroundPosition(i,s.camera),Front,{},0,6+i};
+            piece.render(s,0,255,0);
+        }
+    }
     const Hotspot* foyerHit(Point p)const{
         for(auto& obj:foyer::scene.objects)
             if(obj.contains(p)&&((raided?obj.id==886:obj.id==162)||(obj.id>=630&&obj.id<=634))

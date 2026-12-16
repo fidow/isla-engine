@@ -10,6 +10,8 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
+De los 1.649 bloques, 912 tienen cobertura parcial y 737 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 240 con lógica por revisar.
+
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
 Para registrar trabajo nuevo, revisa el guion, añade una asociación en cobertura.py con el código que realiza esa parte y regenera el CSV sin --check. Revisa antes cualquier cambio en los listados. El estado «parcial» documenta un comportamiento concreto sin certificar la equivalencia del bloque. «Sin revisar» señala que el registro no incluye todavía un vínculo. Esta comprobación detecta cambios de los listados y rutas de código inexistentes. No ejecuta los guiones ni estima el porcentaje de aventura jugable.
@@ -189,6 +191,8 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 
 ## Segundo robo y encuentro en el vestíbulo
 
+[El vestíbulo y los ruidos del despacho](despacho.md) documenta los cinco actores del primer plano, la selección de efectos y los nueve desplazamientos de cámara de LS 220 repartidos entre los dos robos. Queda conectar el efecto 34 de la ventana en LS 215.
+
 `python research/idolo.py --check --comparar` verifica la ruta de LS_0211 y LS_0215 de la sala 53. Compara los seis mandatos de game/cinematics/idolo.hpp y los textos asociados con la copia de referencia. Los archivos de investigación no se enlazan con el motor.
 
 - LS_0213 devuelve al protagonista al agujero. LS_0211 encadena las acciones sobre el manual, el payaso, el fuego, las pezuñas y el cerrojo. El ídolo 884 pasa al inventario. La salida normal y el salto retiran 890, 891 y 893, y cierran la puerta 633. LS_0215 muestra la ventana rota y coloca al protagonista en (460, 120). El motor lo ajusta a (460, 121) sobre el mapa transitable.
@@ -300,6 +304,8 @@ Los 68 efectos se reconstruyen byte a byte a partir de sus parámetros. Se desco
 12ADF fija una espera inicial de 40 pulsos. Cada interrupción suma el byte de tempo y avanza un pulso al cruzar 256 (12DF1–12E1E). Los eventos simultáneos se procesan juntos. Para intervalos positivos, la rutina en 12F60 divide cada intervalo entero entre dos redondeando hacia abajo y aplicando un mínimo de uno. El bucle vuelve al primer evento sin repetir la espera inicial. [La comparación](reloj_ad.json) separa la duración del primer pase y el periodo de los bucles. La cabecera de la segunda parte da 9.185 ms según el modelo frente a 10.612 ms en 0.26.0. Falta comparar con la salida real antes de ajustar el sintetizador y las escenas sincronizadas.
 
 ## Inventario de audio corregido en 0.27.0
+
+El [registro actual de efectos](sonidos.json) vincula 29 de los 70 efectos a 21 bloques de 10 salas. Para LS 208 del despacho incluye las nueve variantes, sus asignaciones y las paradas de LS 209.
 
 El inventario anterior de 88 recursos procedía del volcado de salas. [El lector del índice](indice_audio.py) parte de 0N en 000.LFL, recorre FO en cada disco y usa el desplazamiento relativo al contenido de LF. Se han contrastado los 88 recursos anteriores byte a byte. El directorio contiene **109 entradas** con sala asignada. De las 90 SO, 20 contienen partituras AD y 70 efectos. Los dos efectos ausentes del primer volcado son 2 y 3 en la sala 10, usados por SC 25 y 26. Las otras 19 entradas son RO de la sala 94.
 

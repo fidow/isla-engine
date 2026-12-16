@@ -16,6 +16,9 @@ events={
     (41,'LS_0215'):{48:'Vertido de grog del barril en una jarra o en el jarrón'},
     (31,'SC_0067'):{47:'Apertura de las celdas'},
     (48,'LS_0203'):{10:'Deslizamiento por el cable',12:'Llegada al otro extremo'},
+    (53,'LS_0203'):{34:'Impacto durante el primer robo del despacho'},
+    (53,'LS_0208'):{11:'Preludio del efecto 34 en la variante 6 del despacho'},
+    (53,'LS_0210'):{34:'Sacudida al pulsar el botón rojo'},
     (37,'LS_0201'):{4:'Mecanismo de la jaula',7:'Palanca',6:'Puerta de la jaula'},
     (58,'LS_0205'):{35:'Movimiento del cartel',36:'Giro del cartel'},
     (58,'LS_0203'):{37:'Fin del giro'},
@@ -26,21 +29,56 @@ events={
 }
 with (base/'cobertura.csv').open(encoding='utf8') as file:
     rows={(int(r['sala_de_archivo']),r['bloque']):r for r in csv.DictReader(file)}
+
+def source(key):
+    return (root/rows[key]['origen']).read_text('latin1')
+
+# LS 208 elige un efecto en Local[2]. La variante 6 toca además el 11 directamente.
+office=(53,'LS_0208')
+script=source(office)
+variants={}
+branch=None
+for line in script.splitlines():
+    test=re.search(r'unless \(Local\[0\] == (\d+)\)',line)
+    if test:branch=int(test[1])
+    value=re.match(r'([\dA-F]+): Local\[2\] = (\d+);',line)
+    if value:
+        assert branch is not None and branch not in variants
+        variants[branch]=(int(value[2]),value[1])
+assert sorted(variants)==list(range(9))
+assert [variants[i][0] for i in range(9)]==[24,25,13,8,33,34,34,26,27]
+assert 'unless (Local[0] > 6)' in script
+for effect,_ in variants.values():
+    events[office][effect]='Ruido aleatorio del despacho'
+cleanup=source((53,'LS_0209'))
+
 linked=set()
 triggers=[]
 for key,entries in events.items():
-    text=(root/rows[key]['origen']).read_text('latin1')
+    text=source(key)
     for effect,description in entries.items():
-        starts=re.findall(rf'^([\dA-F]+): startSound\({effect}\);',text,re.M)
-        stops=re.findall(rf'^([\dA-F]+): stopSound\({effect}\);',text,re.M)
+        details={}
+        operand=str(effect)
+        if key==office and effect!=11:
+            operand=r'Local\[2\]'
+            details['asignaciones']=[dict(variante=i,origen=addr) for i,(sound,addr) in variants.items() if sound==effect]
+        starts=re.findall(rf'^([\dA-F]+): startSound\({operand}\);',text,re.M)
+        stops=re.findall(rf'^([\dA-F]+): stopSound\({operand}\);',text,re.M)
+        if key==office:
+            if effect not in (26,27):stops=[]
+            else:assert stops
+            if effect in (11,26,27):
+                details['paradas_LS_0209']=re.findall(rf'^([\dA-F]+): stopSound\({effect}\);',cleanup,re.M)
+                assert details['paradas_LS_0209']
         assert starts,(key,effect)
         asset=f'assets/sounds/{effect:04d}.json'
         data=json.loads((root/asset).read_text('utf8'))
         assert data['voices']
         linked.add(effect)
         triggers.append(dict(sala=key[0],bloque=key[1],accion=description,recurso=asset,
-                             inicios=starts,paradas_locales=stops))
-used={int(s) for s in re.findall(r'sounds::effect(\d+)',(root/'game/rooms/costa.hpp').read_text('utf8'))}
+                             inicios=starts,paradas_locales=stops,**details))
+sources=('game/rooms/costa.hpp','game/cinematics/ruidos.hpp','game/cinematics/despacho.hpp','game/cinematics/idolo.hpp')
+used={int(s) for path in sources for s in re.findall(r'sounds::effect(\d+)',(root/path).read_text('utf8'))}
 assert used==linked,(used-linked,linked-used)
 report=base/'sonidos.json'
 encoded=json.dumps(triggers,ensure_ascii=False,indent=2)+'\n'

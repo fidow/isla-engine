@@ -499,16 +499,16 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 45,OC_0967,sin revisar,,,src/salas/DISK_0003/LE/LF_0045/RO/OC_0967.sc,a7bba471a7d511f8f5cbc34372cb4eefd949724f6a9ba3d16c55d67830e6fd18
 53,EN,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/EN.sc,d4a1b1d9770870366fbb72541022331f7da9e80072909d83ba11b1e9a4fddffe
 53,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/EX.sc,eb68ef130b221bc1e372eb5cbd9f5b67712a9485c54762966d54241dc27cfbf4
-53,LS_0200,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0200.sc,b3a33d075cd8c281444ec286fa1704b946273e13413c02eee0da75ea3e171589
-53,LS_0201,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0201.sc,72649fc9b7c2284532a7f53890e9a56196b95ad8d078ad22a77a53c00819a914
-53,LS_0202,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0202.sc,1cdc2f74d897f410d60e49688de6a1c98f8e51a2465a47f1a1561c1c9d742245
+53,LS_0200,parcial,game/rooms/mansion.hpp,Cinco actores del vestíbulo y desplazamiento relativo al centro de la cámara,src/salas/DISK_0003/LE/LF_0053/RO/LS_0200.sc,b3a33d075cd8c281444ec286fa1704b946273e13413c02eee0da75ea3e171589
+53,LS_0201,parcial,game/rooms/mansion.hpp,Cinco actores del vestíbulo y desplazamiento relativo al centro de la cámara,src/salas/DISK_0003/LE/LF_0053/RO/LS_0201.sc,72649fc9b7c2284532a7f53890e9a56196b95ad8d078ad22a77a53c00819a914
+53,LS_0202,parcial,game/rooms/mansion.hpp,Cinco actores del vestíbulo y desplazamiento relativo al centro de la cámara,src/salas/DISK_0003/LE/LF_0053/RO/LS_0202.sc,1cdc2f74d897f410d60e49688de6a1c98f8e51a2465a47f1a1561c1c9d742245
 53,LS_0203,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0203.sc,c8d2a513da0b86eb68439877e41a53170c13983cca1e59e299d154fff4fc0b47
 53,LS_0204,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0204.sc,f772f72f8745b7b1e19b747d9c4f40ee9c019f8a3044c62219b84a621e2e13ab
 53,LS_0205,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0205.sc,6be47fa1238f33c5b7426d80f6ec52a042efc9806f2cde58b47aa43a2732f0c8
 53,LS_0206,parcial,game/cinematics/despacho.hpp,"Primer robo, devolución o pérdida del jarrón según su propietario y salto de la secuencia",src/salas/DISK_0003/LE/LF_0053/RO/LS_0206.sc,90c79bfbd1e459bcd6d30cb9a19d3847cb70ffe6b96d42d0f92c0c90ceee8e43
-53,LS_0207,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0207.sc,ee41d5c250d848a66af4a9975c704168b088515afd076f61410e87b96be3c62c
-53,LS_0208,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0208.sc,9f64a2c6939d1e1f7817310a19e264d29d27f524b2858db6129a09890980cc9b
-53,LS_0209,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0209.sc,a72b2c19330ce0f69ff2edb83962ac333da5183b9fb18841108dc640c3bf7a2e
+53,LS_0207,parcial,game/cinematics/ruidos.hpp,Apariciones aleatorias del actor 12 durante los ruidos del despacho,src/salas/DISK_0003/LE/LF_0053/RO/LS_0207.sc,ee41d5c250d848a66af4a9975c704168b088515afd076f61410e87b96be3c62c
+53,LS_0208,parcial,game/cinematics/ruidos.hpp,"Selección de efectos, esperas, retirada del actor y parada del bucle de sonidos",src/salas/DISK_0003/LE/LF_0053/RO/LS_0208.sc,9f64a2c6939d1e1f7817310a19e264d29d27f524b2858db6129a09890980cc9b
+53,LS_0209,parcial,game/cinematics/ruidos.hpp,"Selección de efectos, esperas, retirada del actor y parada del bucle de sonidos",src/salas/DISK_0003/LE/LF_0053/RO/LS_0209.sc,a72b2c19330ce0f69ff2edb83962ac333da5183b9fb18841108dc640c3bf7a2e
 53,LS_0210,parcial,game/cinematics/despacho.hpp,"Primer robo, devolución o pérdida del jarrón según su propietario y salto de la secuencia",src/salas/DISK_0003/LE/LF_0053/RO/LS_0210.sc,d2ae56d660fecfec14a65c4461c992ad2406b7f42b2de941db22bba8c1843afc
 53,LS_0211,parcial,game/cinematics/idolo.hpp,"Segundo intento, intercambio de objetos y salto por la ventana",src/salas/DISK_0003/LE/LF_0053/RO/LS_0211.sc,7433edc76aafe26b86e2a0006764c54959fa47be15b8dc56f43784d8dccc23c6
 53,LS_0212,parcial,game/cinematics/gobernadora.hpp,"Persecución, cinco explicaciones y llegada de la gobernadora",src/salas/DISK_0003/LE/LF_0053/RO/LS_0212.sc,6ae6137175a3914dd78bdbe798928028b74ad4cfb73a69e29ce0fd28d16e86f5
@@ -518,8 +518,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 53,LS_0216,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0216.sc,2cbe9fc47c29f4edbcc7a6af85d7b85a2cd12e4e1c2467115160ef7fd5a187ae
 53,LS_0217,parcial,game/cinematics/muelle.hpp,"Intercepción al abrir la puerta, cuatro respuestas y traslado",src/salas/DISK_0003/LE/LF_0053/RO/LS_0217.sc,d0b6d1481779704ba287f79d67d61d39585246f78ecca53b4fdb7865c5addb68
 53,LS_0218,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0218.sc,99b569e60ac9a062236b4531f759a92c3c687eaa4b115fdfa11f493bb8a450ac
-53,LS_0219,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0219.sc,ae10bd3c9379b655250cf4a25deb48dd33c4a8484fda46979f3091446f5505cd
-53,LS_0220,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0220.sc,5bead0e796b6a3790f69bbad97d08b10aec85b95eae1825ecd79f7949c593b25
+53,LS_0219,parcial,game/cinematics/ruidos.hpp,Aparición puntual del actor 12 y reanudación del ciclo anterior,src/salas/DISK_0003/LE/LF_0053/RO/LS_0219.sc,ae10bd3c9379b655250cf4a25deb48dd33c4a8484fda46979f3091446f5505cd
+53,LS_0220,parcial,game/cinematics/ruidos.hpp,"Espera, desplazamiento de cámara y ciclo de ruidos en los dos robos",src/salas/DISK_0003/LE/LF_0053/RO/LS_0220.sc,5bead0e796b6a3790f69bbad97d08b10aec85b95eae1825ecd79f7949c593b25
 53,OC_0162,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0162.sc,ac7bcd974bd0abf9cee9a65303e8bd3109d0d8d392e7ef2b36910b3761c48790
 53,OC_0630,parcial,game/rooms/costa.hpp,"Examen, recogida y uso del jarrón del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0630.sc,27a2e3e5a765c0355668403bb77f6fa254481b35e4b9737affac3e4f5edd220c
 53,OC_0631,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0631.sc,6d0ad647ec860336ce2c188da95b90af479c160b2fd15b9624e3896709a281eb

@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     full='--completa' in sys.argv
     if full:
         start=time.monotonic()
-        for when,label in [(12.5,'command'),(41.3,'tool'),(43.1,'fall'),(50.7,'book'),(74.8,'spray'),(96.8,'chair'),(101,'end')]:
+        for when,label in [(8,'noise'),(19.5,'command'),(25.8,'button'),(31,'shake'),(53.8,'tool'),(56,'fall'),(61.9,'book'),(88.7,'spray'),(108.6,'chair'),(114.9,'end')]:
             page.wait_for_timeout(max(1,1000*(when+start-time.monotonic())))
             snap('office-'+label)
         # No pulsar Esc en esta ruta. La reproducción tiene que terminar sola.

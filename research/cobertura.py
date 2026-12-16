@@ -259,9 +259,15 @@ partial(34,'OC968',coast,'Ir a los caniches desde la calle alta remite al acceso
 partial(36,'EN OC473 OC474 OC475',coast,'Bloqueo de zonas, puerta, salida y caniches')
 partial(36,'LS200 LS201 LS202 LS203 LS204',estate,'Capas, comida, aviso y ladridos')
 partial(53,'EN OC162 OC631 OC632 OC633 OC634',coast,'Entrada, inspección y puertas del vestíbulo')
+partial(53,'LS200 LS201 LS202','game/rooms/mansion.hpp','Cinco actores del vestíbulo y desplazamiento relativo al centro de la cámara')
+noises='game/cinematics/ruidos.hpp'
+partial(53,'LS207',noises,'Apariciones aleatorias del actor 12 durante los ruidos del despacho')
+partial(53,'LS208 LS209',noises,'Selección de efectos, esperas, retirada del actor y parada del bucle de sonidos')
+partial(53,'LS219',noises,'Aparición puntual del actor 12 y reanudación del ciclo anterior')
 partial(53,'OC630',coast,'Examen, recogida y uso del jarrón del vestíbulo')
 office='game/cinematics/despacho.hpp'
-partial(53,'LS203 LS204 LS205 LS213 LS214 LS216 LS218 LS220',office,'Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida')
+partial(53,'LS203 LS204 LS205 LS213 LS214 LS216 LS218',office,'Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida')
+partial(53,'LS220',noises,'Espera, desplazamiento de cámara y ciclo de ruidos en los dos robos')
 partial(53,'LS206 LS210',office,'Primer robo, devolución o pérdida del jarrón según su propietario y salto de la secuencia')
 partial(53,'OC886 OC889 OC890 OC891 OC892',coast,'Comprobación de la lima e inspección de cuatro objetos')
 prison='game/rooms/carcel.hpp'
