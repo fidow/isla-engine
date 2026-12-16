@@ -8,9 +8,15 @@ La fuente de evidencia es la copia de MONKEY del usuario. Estos scripts se usan 
 
 Cada fila representa una entrada de verbo. Un objeto puede compartir una misma respuesta entre varios verbos. La columna `bloque` refleja el estado del bloque completo. Una clave vacía puede corresponder a texto construido en C++, anidado o modificado. Una coincidencia tampoco garantiza la interacción. Para la bodega, `python tests/respuestas.py` verifica las siete claves nuevas y la prueba nativa de depuración acciona los objetos. [Detalle de la bodega](bodega.md).
 
+## La cacerola en el circo
+
+`python research/circo.py --check` comprueba los diálogos de la sala 51, los dos puntos de partida de LS 204 y las pistas frontales del traje 40. Sin la opción de comprobación, el programa vuelve a importar los diálogos.
+
+En LS 200 la rama de entrega distingue a los actores 3 y 4. La respuesta negativa sale de quien recibe el objeto. La rama de uso de la cacerola en 0120 converge con la de entrega en 0021. La acción 6 comienza en 0049. Hay cinco pausas y un retardo de 30 unidades antes de que hable el actor 4. La acción 7 empieza después de la espera del mensaje en 0076. Tiene otras cinco pausas y el traje normal vuelve en 0081. La aproximación usa una imagen por paso para las dos pistas. Falta comparar la cadencia con DOS. LS 210 contiene una variante sin la frase de aprobación y sigue pendiente de localizar su llamada.
+
 ## Trazabilidad
 
-De los 1.649 bloques, 979 tienen cobertura parcial y 670 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 173 con lógica por revisar. Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
+De los 1.649 bloques, 980 tienen cobertura parcial y 669 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 172 con lógica por revisar. Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 

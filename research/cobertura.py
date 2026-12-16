@@ -239,6 +239,7 @@ partial(52,'LS201 LS203 OC621 OC623',coast,'Cámara, velocidad, carpa y salida')
 partial(85,'EN LS201',island,'Mapa y nombres de destinos')
 partial(85,'OC864 OC865 OC867 OC868 OC872',coast,'Destinos con ruta de ida y vuelta')
 
+partial(51,'LS204','game/rooms/circo.hpp','Inicio y reinicio de los hermanos, posiciones, colores y acciones del segundo actor')
 partial(51,'EN LS200 LS202 LS205 LS206 LS207 LS208 OC616 OC617 OC618 OC619','game/rooms/circo.hpp','Hermanos, casco, vuelo y recompensa')
 partial(35,'LS218 OC449','game/dialogues/vendedor.hpp','Conversación y compraventa del mapa')
 partial(63,'EN SC120','game/dialogues/vendedor.hpp','Lectura del pergamino y pistas de baile')

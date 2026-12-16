@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.71 · La cacerola en el circo
+
+Al darle un objeto equivocado a un hermano responde el elegido. Guybrush muestra la cacerola en la mano hasta que Alfredo termina de hablar. Después la retira y conserva el objeto hasta el final del número. Al regresar a la carpa se reinician las animaciones de los hermanos.
+
+El índice registra 980 de 1.152 bloques con cobertura parcial (85,1 %). Quedan 172 bloques con lógica sin revisar.
+
 ## 0.61.70 · Los tres folletos de Stan
 
 Los tres títulos ya estaban en el inventario. Ahora el clic derecho en el poblado lee el folleto incluso con «Dar» activo y cancela la selección anterior. En la isla habla Guybrush. La entrega retira solo el folleto de navegación. El barco y la isla comparten la definición de los tres objetos.

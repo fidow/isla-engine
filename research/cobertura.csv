@@ -944,7 +944,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 51,LS_0201,sin revisar,,,src/salas/DISK_0005/LE/LF_0051/RO/LS_0201.sc,0d524860459f8fceb2d8305a198776fd9c2518fb2fe94088133b2390a073a4e8
 51,LS_0202,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/LS_0202.sc,91a83848f8df4afbea7abc0aae1b0a2c84ad8929794ea481bf67fd2e68cd386d
 51,LS_0203,sin revisar,,,src/salas/DISK_0005/LE/LF_0051/RO/LS_0203.sc,5f7cd827d60ee8121e609a76da8774c1de2d6eafed0be666fcd7c61e3bf788ea
-51,LS_0204,sin revisar,,,src/salas/DISK_0005/LE/LF_0051/RO/LS_0204.sc,81660733003b5d58d39fdb93ba5cb8536c8587ef2922188aa245fbe9e1cc8898
+51,LS_0204,parcial,game/rooms/circo.hpp,"Inicio y reinicio de los hermanos, posiciones, colores y acciones del segundo actor",src/salas/DISK_0005/LE/LF_0051/RO/LS_0204.sc,81660733003b5d58d39fdb93ba5cb8536c8587ef2922188aa245fbe9e1cc8898
 51,LS_0205,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/LS_0205.sc,3edfb5cfda2c98c66220380099900027357d1f27596cf8c21926d43ca95bf79a
 51,LS_0206,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/LS_0206.sc,f6c38e0e263dfc1af457b4f1cad990ca565d7ecf606a9f6e045b818fe17faa58
 51,LS_0207,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/LS_0207.sc,a7ddf5905289b23d54dde496baa4dd5f70e00faf88c2a6e5a8e6a8d2839f3583

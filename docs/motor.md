@@ -783,3 +783,7 @@ build/prueba-actores/actores
 ## Folletos de Stan
 
 La tabla `departure::leaflets` de `game/cinematics/zarpar.hpp` enlaza los identificadores, las etiquetas y las claves de `game/dialogues/zarpar.json`. En el camarote ocupan las primeras tres filas de la primera página. En la isla están en la segunda página. Con «Dar» seleccionado, el botón izquierdo sobre el segundo folleto prepara la entrega en el poblado. El botón derecho permite leer y cancelar la selección. Los otros dos folletos siguen disponibles después del intercambio.
+
+## La prueba del circo
+
+El diálogo de la carpa admite dar la cacerola a cualquiera de los hermanos o usarla directamente en el inventario. En `game/rooms/circo.hpp` la fase `Approval` espera al fin de la frase antes de pasar a `RemovePan`. Los textos están en `game/dialogues/circo.json`. Las pistas 26 y 30 de `assets/animations/0040.json` muestran las dos direcciones del gesto. Se presentan cinco imágenes por pista. La cadencia exacta de DOS queda pendiente de comparación.

@@ -823,11 +823,36 @@ int main(){
     walk(93,60);
     waitFor(Interrupt);game.key('1');waitFor(Helmet);game.key('2');
     waitFor(Give);
-    game.key('u');game.click({170,164});
-    CHECK(!game.show.lines.empty()&&game.show.phase==Give);
-    game.skip();
+    for(int brother:{3,4}){
+        game.key('g');game.click({170,164});
+        auto foot=brother==3?game.show.bill.pos:game.show.alfredo.pos;
+        game.click({foot.x-game.screen.camera,foot.y-12});
+        CHECK(game.show.phase==ShowItem&&!game.show.inventory());
+        for(int i=0;i<60&&game.show.lines.empty();++i)game.step();
+        CHECK(game.show.phase==Give&&!game.show.lines.empty());
+        CHECK(game.show.lines.current().pose==brother);
+        CHECK(game.show.lines.current().text==circus::script.at(circus::Cue::invalid).front());
+        CHECK(game.food.place[Kitchen::Meat]==Kitchen::Bag);
+        game.skip();
+    }
     game.key('g');game.click({170,175});
     game.click({148,105});
+    waitFor(TryOn);
+    CHECK((game.hero.pos==Point{243,135})&&game.hero.pose==6);
+    for(int i=0;i<19;++i)game.step();
+    CHECK(game.show.lines.empty()&&game.show.phase==TryOn);
+    game.step();
+    CHECK(game.show.phase==Approval&&!game.show.lines.empty());
+    CHECK(game.show.lines.current().pose==4&&game.hero.pose==6);
+    CHECK(game.show.lines.current().text==circus::script.at(circus::Cue::valid).front());
+    for(int i=0;i<6;++i)game.step();
+    CHECK(game.hero.pose==6&&game.show.phase==Approval);
+    game.click({80,60});game.step();
+    for(int i=0;i<5;++i){
+        CHECK(game.show.phase==RemovePan&&game.hero.pose==7&&game.hero.tick==i);
+        game.draw();game.step();
+    }
+    CHECK(game.show.phase==Follow&&game.hero.pose==0&&game.food.place[Kitchen::Pan]==Kitchen::Bag);
     waitFor(Flight);
     CHECK(!game.music());
     waitFor(Answer);

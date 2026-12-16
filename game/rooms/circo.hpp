@@ -6,7 +6,7 @@
 
 namespace lookout::circus {
 enum class Phase {
-    Enter, Interrupt, Approach, Offer, Price, Helmet, Give, TryOn, Follow, WalkAcross,
+    Enter, Interrupt, Approach, Offer, Price, Helmet, Give, ShowItem, TryOn, Approval, RemovePan, Follow, WalkAcross,
     Echo, Prepare, Perform, Flight, Landed, Check, Answer, Pay, Farewell, Exit
 };
 struct Show {
@@ -39,7 +39,11 @@ struct Show {
         change(Phase::Enter);
         music=true;dispute=0;
         lines.clear();argument.clear();
+        // LS 204 reinicia ambos actores incluso al volver tras rechazar la oferta.
         bill.path.clear();alfredo.path.clear();
+        bill.tick=alfredo.tick=0;
+        bill.pose=0;alfredo.pose=8;
+        recipient=3;shownItem=-1;
         bill.pos={100,110};alfredo.pos={115,110};
         bill.facing=Right;alfredo.facing=Left;
         hero.pos=approach616;hero.walk(walkmap,{243,135});
@@ -93,12 +97,15 @@ struct Show {
         if(phase==Phase::Enter)argument.clear();
     }
     bool inventory()const{return phase==Phase::Give&&lines.empty();}
-    void give(int item,Kitchen& food,Actor& hero){
+    // LS 200. Al dar un objeto responde el hermano señalado. Usar la
+    // cacerola desde el inventario lleva a la misma demostración.
+    int recipient=3,shownItem=-1;
+    void give(int item,Kitchen& food,Actor& hero,int brother=3){
         if(!inventory()||item<0||item>2||food.place[item]!=Kitchen::Bag)return;
         food.selected=food.usingItem=-1;
-        if(item!=Kitchen::Pan){say(Cue::invalid);return;}
-        hero.facing=Front;hero.tick=0;hero.pose=6;
-        change(Phase::TryOn);
+        recipient=brother;shownItem=item;
+        hero.walk(walkmap,{243,135});
+        change(Phase::ShowItem);
     }
     void click(Point p,Screen& screen,Actions& actions,Kitchen& food,Actor& hero,bool secondary){
         if(!lines.empty()){lines.advance();return;}
@@ -118,7 +125,7 @@ struct Show {
         Point world{p.x+screen.camera,p.y};
         if(scene.find(world)&&actions.selected==Verb::Walk){change(Phase::Exit);return;}
         for(auto pos:{bill.pos,alfredo.pos})if(std::abs(world.x-pos.x)<20&&world.y>=pos.y-55&&world.y<=pos.y){
-            give(food.selected,food,hero);actions.selected=Verb::Walk;return;
+            give(food.selected,food,hero,pos==alfredo.pos?4:3);actions.selected=Verb::Walk;return;
         }
     }
     bool step(Actor& hero,Screen& screen,Town& town,Kitchen& food,Purse& purse){
@@ -155,9 +162,23 @@ struct Show {
                 else change(Phase::Offer);
             }
             break;
+        case Phase::ShowItem:
+            if(!hero.path.empty()){ticks=0;break;}
+            hero.facing=Front;
+            if(ticks<3)break; // Dos pausas después de girarse.
+            if(shownItem!=Kitchen::Pan){say(invalid,recipient);change(Phase::Give);}
+            else{hero.pose=6;hero.tick=0;change(Phase::TryOn);}
+            shownItem=-1;
+            break;
         case Phase::TryOn:
-            if(ticks==25){say(valid,4);hero.pose=7;hero.tick=0;}
-            if(ticks==50){hero.pose=0;exchange(follow1,follow2);change(Phase::Follow);}
+            // Cinco pasos y una espera de 30 unidades a 60 Hz.
+            if(ticks==5+15){say(valid,4);change(Phase::Approval);}
+            break;
+        case Phase::Approval:
+            hero.pose=7;hero.tick=0;change(Phase::RemovePan);
+            break;
+        case Phase::RemovePan:
+            if(ticks==5){hero.pose=0;hero.tick=0;exchange(follow1,follow2);change(Phase::Follow);}
             break;
         case Phase::Follow:
             alfredo.walk(walkmap,{360,125});bill.walk(walkmap,{396,143});
@@ -236,7 +257,12 @@ struct Show {
         screen.palette=scene.colors;
         if(phase>=Phase::Flight&&phase<=Phase::Farewell)
             airborne.render(screen,0,255,false);
-        if(phase==Phase::Perform||phase==Phase::TryOn||(phase==Phase::Flight&&ticks<20))
+        if(phase==Phase::TryOn||phase==Phase::Approval||phase==Phase::RemovePan){
+            // Las dos pistas del traje 40 contienen cinco imágenes sin bucle.
+            auto gesture=hero;
+            gesture.tick=5*std::min(4,hero.tick);
+            gesture.render(screen,0,255,false,false,&stunt);
+        }else if(phase==Phase::Perform||(phase==Phase::Flight&&ticks<20))
             hero.render(screen,0,255,false,false,&stunt);
         else if(phase<Phase::Flight||phase==Phase::Exit){
             auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);

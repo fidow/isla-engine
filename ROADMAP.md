@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [circo](game/rooms/circo.hpp) queda comparar las dos animaciones de la cacerola con DOS y determinar si se ejecuta la variante de LS 210.
+
 En el [inventario de Stan](game/cinematics/zarpar.hpp) se distinguen los tres títulos y la entrega del folleto de navegación. Queda comparar las combinaciones con otros objetos en ambas partes de la aventura.
 
 El [vuelo a la isla](research/vuelo_isla.md) ya enlaza el mar, el título musical y la playa en F8. Queda conectar la cubierta con la entrada en el mar y contrastar la cadencia con DOS.
