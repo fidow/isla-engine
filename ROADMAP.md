@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En la [excavación](game/cinematics/tesoro.hpp) queda comparar el instante de los dos sonidos y la velocidad de las panorámicas con DOS.
+
 En el [bosque](game/rooms/luciernagas.hpp) faltan comparar las velocidades de las luciérnagas y la medida de distancia con DOS.
 
 En el [camino del circo](game/rooms/isla.hpp) falta contrastar el efecto de la marca 16 de la zona 7 y el punto exacto de la parada con DOS.

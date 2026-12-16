@@ -1752,8 +1752,7 @@ public:
         if(training.active()){training.skip();return;}
         spadeSelected=false;
         if(excavation.active()){
-            excavation.finish(screen);
-            barTalk.memory.acquire(tavern::Trial::Treasure);
+            excavation.skip(effects);
             return;
         }
         if(shop.active()){shop.skip();return;}
@@ -2412,8 +2411,11 @@ public:
             }
         }
         if(excavation.active()){
-            excavation.step(screen);
-            if(excavation.complete)barTalk.memory.acquire(tavern::Trial::Treasure);
+            excavation.step(screen,effects);
+            if(excavation.complete){
+                hero.pos={392,108};hero.facing=Front;hero.pose=hero.tick=0;
+                barTalk.memory.acquire(tavern::Trial::Treasure);
+            }
             return;
         }
         if(shop.active()){shopStep();return;}

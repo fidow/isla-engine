@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.74 · Excavación del tesoro
+
+La secuencia distingue los gestos del hallazgo, la vuelta a la pala y el cierre. Los efectos 59 y 60 acompañan la animación. Escape omite la parte central y conserva la vuelta de la cámara y la entrega de la camiseta después del gesto final. La sincronización del sonido con los dibujos es aproximada.
+
+Hay 985 de 1.152 bloques con cobertura parcial (85,5 %). Quedan 167 con lógica sin revisar.
+
 ## 0.61.73 · Luciérnagas en el bosque
 
 Los veinte claros muestran dos luciérnagas con trayectorias independientes y destellos que dependen de la distancia a Guybrush. Al cargar la partida vuelven a iniciar el vuelo. Su generador de números aleatorios es independiente del de los diálogos.

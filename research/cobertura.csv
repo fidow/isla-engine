@@ -972,7 +972,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 52,OC_0627,sin revisar,,,src/salas/DISK_0005/LE/LF_0052/RO/OC_0627.sc,e7328871cca3cb98485300e6d34498f2bfad4d7f3db7317edac437c4bb7109c0
 52,OC_0628,sin revisar,,,src/salas/DISK_0005/LE/LF_0052/RO/OC_0628.sc,4014c1d2e041f7744d6ac4b559f63b50eec9735c5f66bd4e63f6ffb53cbe38be
 52,OC_0629,sin revisar,,,src/salas/DISK_0005/LE/LF_0052/RO/OC_0629.sc,ea118c4e8ab9f275617e4ea92275db5d1d3a19116f9071ce2485852d9e296a83
-64,EN,sin revisar,,,src/salas/DISK_0005/LE/LF_0064/RO/EN.sc,9ae2de7534daf352ba6229356fee8522b91935b986b09c7d5d7a1d124d8e1030
+64,EN,parcial,game/rooms/costa.hpp,Fin de la música del bosque al llegar al tesoro. Traje y efectos de la excavación incorporados durante la compilación,src/salas/DISK_0005/LE/LF_0064/RO/EN.sc,9ae2de7534daf352ba6229356fee8522b91935b986b09c7d5d7a1d124d8e1030
 64,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0064/RO/EX.sc,9da89f207b2f965d4373c70712ae300bfc72012f0940fd065ae74aad1b336b9f
 64,LS_0200,parcial,game/cinematics/tesoro.hpp,"Excavación, cambios de cámara y camiseta",src/salas/DISK_0005/LE/LF_0064/RO/LS_0200.sc,374b911ca6defc7e387fe5d60ee00747b6fd3a8dfbe32bec956f7ef4018be3af
 64,OC_0724,parcial,game/rooms/costa.hpp,"Cartel, placa, X y regreso al mapa",src/salas/DISK_0005/LE/LF_0064/RO/OC_0724.sc,15dd99d35b6d75db4666fca3c3e82841a70a03b76414ddd4cbe2f7d306ede767

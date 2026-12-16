@@ -797,3 +797,7 @@ Las partidas de versión 23 pueden incluir `@CLEARING posición destino` antes d
 ## Luces del bosque
 
 Los claros 201 a 220 usan el traje 114. La imagen se edita en `assets/sprites/0114.png`. El centro usa la entrada 12 y el contorno la 4. El código de `game/rooms/luciernagas.hpp` cambia los colores solo al dibujar cada luz. La semilla depende del claro, por lo que entrar de nuevo o cargar la partida reinicia la animación sin consumir números aleatorios de las conversaciones.
+
+## Excavación del tesoro
+
+`game/cinematics/tesoro.hpp` controla las pausas, la cámara, los dos trajes y los sonidos. La animación continúa durante las panorámicas. Los sonidos editables están en `assets/sounds/0059.json` y `assets/sounds/0060.json`. Escape interrumpe el primer efecto y conduce al mismo cierre que el recorrido normal. El cierre ignora nuevos saltos. La camiseta y la prueba del tesoro se registran al terminar la acción 7. Las partidas se vuelven a habilitar en ese momento.

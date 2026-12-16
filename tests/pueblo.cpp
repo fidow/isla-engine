@@ -4,6 +4,69 @@
 #include <sstream>
 using namespace lookout;
 #define CHECK(x) do{if(!(x)){std::cerr<<"Error "<<__LINE__<<" "<<#x<<"\n";std::exit(1);}}while(0)
+static void checkExcavation(Coast& game){
+    using Phase=dig::Excavation::Phase;
+    auto skipped=loadGame(saveGame(game));
+    CHECK(skipped&&skipped->shop.spade.held);
+    auto run=[](Coast& scene,bool skip){
+        auto& dig=scene.excavation;
+        auto& effects=scene.effects;
+        // En esta prueba no hay dispositivo de audio que consuma las escenas previas.
+        effects=audio::Effects{};
+        auto acquired=[&]{return scene.barTalk.memory.trials[2]==tavern::Progress::Acquired;};
+        scene.click({270,175});
+        CHECK(scene.spadeSelected);
+        scene.click({392-scene.screen.camera,110});
+        for(int i=0;i<120&&!dig.active();++i)scene.step();
+        CHECK(dig.active()&&saveGame(scene).empty());
+        int finish=0,putAway=0;
+        bool digging=false,search=false,raise=false,lower=false,shovel=false;
+        auto audible=[&]{
+            for(int i=0;i<audio::sampleRate/30;++i)if(effects.sample()!=0)return true;
+            return false;
+        };
+        for(int i=0;i<1800&&dig.active();++i){
+            CHECK(!dig.complete&&!acquired());
+            if(i%5==0)scene.draw();
+            switch(dig.phase){
+                case Phase::Dig:
+                    if(!digging&&effects.playing(sounds::effect0059)){
+                        digging=audible();
+                        if(skip){
+                            scene.skip();
+                            CHECK(dig.phase==Phase::Return&&!dig.complete&&!acquired());
+                            CHECK(!effects.playing(sounds::effect0059));
+                        }
+                    }
+                    break;
+                case Phase::Search:CHECK(dig.actor.pose==11);search=true;break;
+                case Phase::Raise:CHECK(dig.actor.pose==7);raise=true;break;
+                case Phase::Lower:CHECK(dig.actor.pose==8);lower=true;break;
+                case Phase::Finish:
+                    CHECK(dig.actor.pose==8);
+                    ++finish;
+                    if(!shovel&&effects.playing(sounds::effect0060))shovel=audible();
+                    break;
+                case Phase::PutAway:CHECK(dig.actor.pose==7);++putAway;break;
+                default:break;
+            }
+            if(skip&&digging){
+                auto phase=dig.phase;
+                int elapsed=dig.elapsed;
+                scene.skip();
+                CHECK(dig.phase==phase&&dig.elapsed==elapsed&&!dig.complete&&!acquired());
+            }
+            scene.step();
+        }
+        CHECK(digging&&shovel&&finish==10&&putAway==7);
+        CHECK(search!=skip&&raise!=skip&&lower!=skip);
+        CHECK(!effects.playing(sounds::effect0059)&&!effects.playing(sounds::effect0060));
+        CHECK(dig.phase==Phase::Idle&&dig.complete&&acquired());
+        scene.draw();
+    };
+    run(*skipped,true);
+    run(game,false);
+}
 static void checkFootTraffic(const Coast& streetGame){
     auto visit=loadGame(saveGame(streetGame));
     CHECK(visit&&visit->location==Location::Street);
@@ -1222,14 +1285,7 @@ int main(){
     CHECK(!game.talk.pages.empty());
     game.skip();
     save();
-    game.click({270,175});
-    CHECK(game.spadeSelected);
-    walk(392-game.screen.camera,110,false,40);
-    CHECK(game.excavation.active()&&saveGame(game).empty());
-    CHECK(game.barTalk.memory.trials[2]!=tavern::Progress::Acquired);
-    step(1800);
-    CHECK(game.excavation.complete&&!game.excavation.active());
-    CHECK(game.barTalk.memory.trials[2]==tavern::Progress::Acquired);
+    checkExcavation(game);
     save();
     game.click({270,193});
     CHECK(!game.talk.pages.empty());
