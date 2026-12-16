@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.22 · Regreso al mirador
+
+El [vigía](research/vigia.md) desaparece al completar las tres pruebas y vuelve tras la escena del muelle. Hablar con él abre la conversación sobre la gobernadora. La siguiente visita conserva la respuesta aunque se guarde y se cargue la partida. El motor usa la entrega de la carta para distinguir las visitas jugables. El original cambia el estado antes, durante la cinemática.
+
+La revisión del objeto 497 identifica como parcial la lógica de los doblones que ya estaba en el motor. El índice registra 874 de 1649 bloques con implementación parcial. De los 775 pendientes, 278 tienen lógica, 466 están vacíos y 31 solo indican el final.
+
 ## 0.61.21 · Variantes del laberinto
 
 En [Capas](editor/README.md#laberinto) se pueden duplicar piezas y cambiar su grupo. Las 18 originales mantienen sus identificadores y sus 30 parejas. El motor y el lector de partidas admiten las nuevas piezas de ambos lados.

@@ -27,6 +27,8 @@
 namespace lookout {
 class Coast : public Mirador {
     static constexpr int watchmanId=498, stairs=494, path=496, cliff=435, arch=436, door=437, poster=438;
+    // LS 200 de la sala 38 oculta al vigía mientras espera en el muelle.
+    bool watchmanPresent()const{return !barTalk.memory.allTrials()||plunge.hasLetter;}
     bool haveCrew()const{return carla.recruited||prison.mugs.otisFree||house.recruited;}
     BranchDialogue* conversation(){
         if(location==Location::Shipyard&&yard.busy())return &yard;
@@ -630,6 +632,7 @@ class Coast : public Mirador {
         if(location==Location::Mansion)return estateState.hit(p);
         if(location==Location::Foyer)return estateState.foyerHit({p.x+screen.camera,p.y});
         auto target=room().find({p.x+screen.camera,p.y});
+        if(location==Location::Lookout&&target&&target->id==watchmanId&&!watchmanPresent())return nullptr;
         if(location==Location::Alley&&target&&target->id==935)return nullptr;
         if(location==Location::EarlyChurch&&target&&target->id!=819&&target->id!=820)return nullptr;
         if(location==Location::Master&&(carla.inside||carla.recruited)&&target&&target->id==720)return nullptr;
@@ -982,7 +985,7 @@ class Coast : public Mirador {
         }
         if(object.id==watchmanId){
             hero.facing=Left;
-            if(verb==Talk){talk.begin();return;}
+            if(verb==Talk){talk.begin(barTalk.memory.allTrials());return;}
             if(verb==Look){message(U"No estoy seguro, pero creo que está dormido.");return;}
         }
         if(object.id==stairs){descend();return;}
@@ -2245,7 +2248,7 @@ public:
                         (!barTalk.pages.empty()&&barTalk.pages.current().voice==Voice::Player);
         if(location==Location::Lookout){
             fire.render(screen,0,128,false);
-            guard.render(screen,0,239,true,hasText&&!egoTalking);
+            if(watchmanPresent())guard.render(screen,0,239,true,hasText&&!egoTalking);
         }else if(location==Location::Dock&&doorOpen)screen.tile(dock::openDoor,{696,80},0);
         else if(location==Location::Clearing)flags.draw(screen);
         else if(location==Location::Bar){

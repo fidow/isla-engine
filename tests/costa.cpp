@@ -1,4 +1,4 @@
-#include "game/partida.hpp"
+#include "game/debug.hpp"
 #include <iostream>
 #include <cstdlib>
 using namespace lookout;
@@ -18,7 +18,72 @@ void select(Conversation& talk, Topic topic){
     CHECK(talk.pages.current().text==phrases.at(topic).front());
     finishReply(talk);
 }
+void lookoutAfterTrials(){
+    auto scene=debug::create(debug::destinations[debug::LookoutStart]);
+    CHECK(scene);
+    debug::trials(*scene);
+    CHECK(scene->barTalk.memory.allTrials());
+    scene->plunge.hasLetter=false;
+    auto guardVisible=[&]{
+        scene->draw();
+        auto bare=std::make_unique<Screen>(scene->screen.palette,scene->screen.mask,font);
+        auto& room=*findRoom(int(Location::Lookout));
+        bare->background(room.background,0);
+        scene->fire.render(*bare,0,128,false);
+        for(int y=64;y<105;++y)for(int x=88;x<112;++x)
+            if(scene->screen.pixels[y*320+x]!=bare->pixels[y*320+x])return true;
+        return false;
+    };
+    CHECK(!guardVisible());
+    scene->click({103,83},true);
+    for(int tick=0;tick<120;++tick){
+        scene->step();
+        CHECK(!scene->talk.active()&&scene->talk.pages.empty());
+    }
+    CHECK(!scene->talk.memory.governorAsked);
+
+    scene=debug::create(debug::destinations[debug::LookoutStart]);
+    CHECK(scene);
+    debug::trials(*scene);
+    CHECK(scene->plunge.hasLetter&&guardVisible());
+    auto approach=[&](bool secondary){
+        if(!secondary)scene->key('t');
+        scene->click({103,83},secondary);
+        for(int tick=0;tick<120&&scene->talk.pages.empty();++tick)scene->step();
+        CHECK(!scene->talk.pages.empty());
+    };
+    auto reply=[&](Topic topic,Voice speaker){
+        auto& pages=scene->talk.pages;
+        for(const auto& line:phrases.at(topic)){
+            CHECK(!pages.empty()&&pages.current().voice==speaker&&pages.current().text==line);
+            scene->draw();
+            scene->click({15,15});
+            scene->step();
+        }
+    };
+    approach(false);
+    reply(Topic::askGovernor,Voice::Player);
+    reply(Topic::lostGovernor,Voice::Other);
+    CHECK(!scene->talk.active()&&scene->talk.pages.empty()&&scene->talk.memory.governorAsked);
+    scene=loadGame(saveGame(*scene));
+    CHECK(scene&&scene->plunge.hasLetter&&scene->talk.memory.governorAsked);
+    approach(true);
+    reply(Topic::alreadyAnswered,Voice::Other);
+    CHECK(!scene->talk.active()&&scene->talk.pages.empty());
+}
 int main(){
+    {
+        Purse purse;
+        purse.change(10,0);
+        purse.spentFlags.fill(true);
+        purse.change(1,4);
+        CHECK(purse.balance==7&&std::count(purse.spentFlags.begin(),purse.spentFlags.end(),true)==7);
+        purse.change(3,2);
+        CHECK(purse.balance==8&&std::count(purse.spentFlags.begin(),purse.spentFlags.end(),true)==0);
+        purse.change(0,8);
+        CHECK(purse.balance==0&&purse.name().empty());
+    }
+    lookoutAfterTrials();
     using enum Topic;
     Coast game;
     CHECK(saveGame(game).empty());

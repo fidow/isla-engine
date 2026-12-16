@@ -266,6 +266,14 @@ En debug, Guardar y Cargar (F2 y F4) usan una ranura temporal en memoria que se 
 
 Espera al final de la presentación para bajar al muelle, o pulsa Esc durante la entrada para explorar el mirador. Selecciona «Hablar a» y pulsa sobre el vigía, o usa el clic derecho. En el menú de conversación elige una frase con el ratón o con su número. Clic e Intro avanzan el diálogo. En el muelle, pulsa cerca de los márgenes para caminar y desplazar la cámara. «Mirar» sobre el cartel permite leerlo. Puedes abrir y cerrar la puerta del bar. Pulsa sobre el barranco de la izquierda para regresar. Con la puerta abierta, pulsa de nuevo con «Ir a». En el bar, pulsa en la cortina o en la franja de suelo justo debajo para pasar de una mitad a la otra. Al salir por primera vez se muestra la historia del barco. Intro avanza los textos y Esc salta la secuencia. Para entrar en la calle, camina hasta el extremo derecho del muelle y pulsa sobre el arco.
 
+### El vigía después de las tres pruebas
+
+Al completar las tres pruebas, el vigía sale del mirador. Vuelve una vez que has visto partir el barco y recibido la carta. Para probar la conversación con F8 elige la segunda pestaña y pulsa 2 para empezar junto a Carla. Sal por la izquierda y elige el puesto de vigía en el mapa. Haz clic derecho en el vigía. Guybrush pregunta por la gobernadora. Cuando termine la respuesta, guarda y carga la partida y vuelve a hablar con él. Esta vez responde directamente, sin repetir la pregunta ni abrir el menú habitual.
+
+En el editor de diálogos, selecciona **Mirador · Vigía**. Las tres claves de esta conversación son `askGovernor`, `lostGovernor` y `alreadyAnswered`. Consulta la [correspondencia con los guiones del mirador y el muelle](../research/vigia.md).
+
+### Taberna
+
 En la primera mitad del bar usa clic derecho o «Hablar a» sobre Mancomb, Esteban, el vendedor y el perro. En la otra mitad, habla con los tres piratas de la mesa y elige «Quiero ser un pirata». Pulsa un número o haz clic en la frase. Intro o clic avanza una página. Esc salta las páginas restantes de la respuesta en curso. Si ya hay opciones en pantalla, Esc cierra la conversación. Para guardar, termina de hablar y espera a que el personaje se detenga.
 
 En la calle usa «Abrir» en las puertas pequeñas para atravesar los pasadizos. Prueba «Mirar» sobre el reloj antes y después de volver por el arco del muelle. El arco bajo el reloj lleva a la calle alta. La tienda vudú se abre desde la puerta que hay a la derecha del reloj. El indicador «Diálogo pendiente» señala conversaciones aún sin portar.
