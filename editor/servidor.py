@@ -10,10 +10,10 @@ base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(root/'tools'))
 if __package__:
-    from . import laberinto,capas
+    from . import animaciones,laberinto,capas
     from .caminos import PathError,apply_paths,connections,preview,nearest
 else:
-    import laberinto,capas
+    import animaciones,laberinto,capas
     from caminos import PathError,apply_paths,connections,preview,nearest
 from ramas import validate, GraphError, FLAGS, TOPICS
 books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','callejon','astillero','boda','desenlace','creditos')
@@ -26,6 +26,9 @@ static['/salas']=base/'salas.html'
 static['/salas.js']=base/'salas.js'
 static['/caminos.js']=base/'caminos.js'
 static['/laberinto.js']=base/'laberinto.js'
+static['/animaciones']=base/'animaciones.html'
+static['/animaciones.js']=base/'animaciones.js'
+static['/animaciones.css']=base/'animaciones.css'
 for tile in (root/'assets/objects').glob('0039-*.png'):
     static['/'+tile.name]=tile
 
@@ -243,6 +246,18 @@ class Editor(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
     def do_GET(self):
+        if self.path=='/animations':
+            return self.send(200,animaciones.catalog(self.server.assets))
+        if self.path.startswith('/animation/'):
+            name=self.path[len('/animation/'):]
+            if not animaciones.exists(self.server.assets,name):return self.send(404,{})
+            _,_,revision,data=animaciones.read(self.server.assets,name)
+            return self.send(200,dict(revision=revision,data=data))
+        if self.path.startswith('/sprite/') and self.path.endswith('.png'):
+            name=self.path[len('/sprite/'):-4]
+            if not animaciones.exists(self.server.assets,name):return self.send(404,{})
+            file=self.server.assets/'sprites'/(name+'.png')
+            return self.send(200,file.read_bytes(),'image/png')
         if self.path=='/graph':
             with self.server.lock:
                 _,data=graph_data(self.server.folder)
@@ -278,13 +293,21 @@ class Editor(BaseHTTPRequestHandler):
             return self.send(200,result)
         self.send(404,{})
     def do_POST(self):
-        if self.path not in ('/save','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
+        if self.path not in ('/save','/save-animation','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=256000:raise ValueError
             request=json.loads(self.rfile.read(n))
+            if not isinstance(request,dict):raise ValueError
             with self.server.lock:
+                if self.path=='/save-animation':
+                    name=request['id']
+                    path,raw,revision,data=animaciones.read(self.server.assets,name)
+                    if revision!=request['revision']:raise FileExistsError
+                    animaciones.edit(data,request)
+                    revision=commit(path.parent,self.server.backups,path,'animacion-'+name,raw,revision,data)
+                    return self.send(200,dict(revision=revision,data=data))
                 if self.path=='/create-room':
                     return self.send(200,create_room(self.server.rooms,request))
                 if self.path in ('/save-graph','/check-graph'):
@@ -355,6 +378,7 @@ def server(port=8139,folder=root/'game/dialogues',backups=root/'build/copias-dia
     http.origin=f'http://127.0.0.1:{http.server_port}'
     http.lock=Lock()
     http.folder=folder
+    http.assets=folder.parent.parent/'assets'
     http.rooms=folder.parent/'rooms'
     http.backups=backups
     return http

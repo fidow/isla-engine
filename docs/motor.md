@@ -762,3 +762,7 @@ El campo opcional `OPTIC` de la partida conserva el catalejo recogido (1), la le
 En la terraza, elige **Empujar** y pulsa sobre la mitad izquierda de «arte primitivo» para avanzar una posición. **Tirar** en ese lado retrocede. En la mitad derecha las acciones se invierten. Antes del primer giro, el botón derecho describe la escultura. Después repite el último sentido desde cualquiera de los lados. Al llegar al tope, prueba la acción contraria.
 
 Vuelve a mirar por el catalejo para ver qué ha cambiado. La terraza y la cumbre comparten las siete vistas. El guardado recuerda la posición y el último sentido. Las partidas anteriores al cambio empiezan en la posición 2, sin un giro previo.
+
+## Pistas de animación
+
+El [editor de animaciones](../editor/README.md#animaciones) modifica la secuencia de una capa y las posiciones de las imágenes compartidas del traje. El compilador lee las acciones de `assets/animations` y los PNG de `assets/sprites`. La clave de cada acción combina el número de pose multiplicado por cuatro con la orientación (0 izquierda, 1 derecha, 2 frente, 3 espalda). La vista previa se basa en `Actor::renderActions` y compone las capas con su orden numérico. No ejecuta los guiones particulares de cada sala.

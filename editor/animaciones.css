@@ -1,0 +1,34 @@
+#animationEditor{max-width:1190px;margin:auto;padding:20px 28px 48px;overflow:visible}
+.selectors,.studio,.offsets{display:grid;gap:16px}
+.selectors{grid-template-columns:1fr 1.25fr .55fr;margin:14px 0 20px}
+.selectors label,.offsets label{display:grid;min-width:0;font-size:14px;color:var(--muted)}
+select,input{color:var(--navy);width:100%}
+.studio{grid-template-columns:1.55fr 1fr;gap:24px}
+section{min-width:0}
+.library{background:white;border:1px solid var(--line);border-radius:8px;padding:18px}
+.offsets{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px}
+.hint,#step{color:var(--muted);font-size:14px}
+p.hint{margin:8px 0 16px}
+#stage{margin:0;background-color:#122b40;background-image:linear-gradient(#294256 1px,transparent 1px),linear-gradient(90deg,#294256 1px,transparent 1px);background-size:5% 8%}
+.playback,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.playback{margin:12px 0 18px;font-size:14px}
+.playback input{accent-color:var(--blue)}
+#play,#play:hover{background:var(--blue);color:white;min-width:110px}
+#timeline,#cells{display:flex;gap:7px;overflow:auto;padding:4px 3px 8px;scrollbar-color:#adbfcb transparent}
+#timeline{margin-top:8px}
+#cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(65px,1fr));max-height:335px}
+#timeline button,#cells button{min-width:64px;display:grid;gap:4px;justify-items:center;align-content:center;font-size:12px;padding:5px;border:2px solid transparent;background:#e2ebf1}
+#timeline button{flex:none}
+#timeline button[aria-pressed=true],#cells button[aria-pressed=true]{border-color:#126a80;background:#c4e8e9}
+#timeline button:hover,#cells button:hover{border-color:#efa526}
+#timeline canvas,#cells canvas{margin:0;width:50px;height:50px;background:#1f3a50;border-radius:3px}
+#back,#forward{font-size:20px}
+#delete{color:#982536}
+#status{position:fixed;bottom:0;left:0;right:0;padding:8px 4%;margin:0;background:white;border-top:1px solid var(--line)}
+#status:empty{display:none}
+@media(max-width:840px){.studio,.selectors{grid-template-columns:1fr}.selectors{gap:8px}#animationEditor{padding:14px 16px 70px}.library{padding:12px}#cells{max-height:230px}}
+
+.viewport{position:relative;overflow:hidden;border-radius:6px}
+#stage{touch-action:none;cursor:grab}
+#stage.dragging{cursor:grabbing}
+#selection{position:absolute;outline:1px dashed #ffcd62;outline-offset:3px;pointer-events:none}

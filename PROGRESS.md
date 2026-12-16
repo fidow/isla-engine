@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.68 · Editor de animaciones
+
+El [editor de animaciones](http://127.0.0.1:8139/animaciones) abre los 120 trajes extraídos. Permite reproducir las capas de una acción, sustituir imágenes, duplicar, reordenar y quitar pasos, cambiar la repetición y arrastrar una imagen con el ratón o el dedo. Al guardar se modifica el JSON que usa el compilador y se crea una copia de la versión anterior.
+
+La previsualización usa el color de la imagen PNG y la cadencia estándar del actor. Las escenas pueden modificar la paleta, el ritmo, la escala y las capas. La cobertura de la lógica se mantiene en 976 de 1.152 bloques (84,7 %).
+
 ## 0.61.67 · Capas y caminos del laberinto
 
 En el editor de salas se pueden añadir y retirar capas de una pieza, elegir sus zonas transitables y previsualizar los cambios. Las puertas se pueden mover y se conservan al editar la composición. El editor verifica caminos y puertas con cada pareja compatible antes de guardar las zonas.

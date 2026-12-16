@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isla · Animaciones</title>
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/animaciones.css">
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><path fill="#fcb74a" d="M7 1h1v9H1V9h1V8h1V7h1V6h1V5h1V4h1zM9 3h1v1h1v2h1v2h1v2H9z"/><path fill="#a2ecec" d="M0 11h16v1h-1v1h-2v1H3v-1H1v-1H0z"/></svg>Isla</div>
+  <a href="/">Diálogos</a><a href="/salas">Salas</a>
+  <a href="/ramas">Ramas</a><span>Animaciones</span>
+  <button id="save" disabled>Guardar cambios</button>
+</header>
+<main id="animationEditor" inert>
+  <div class="row heading">
+    <h1>Animaciones</h1>
+    <button id="undo" disabled>Restablecer</button>
+  </div>
+  <div class="selectors">
+    <label>Traje<select id="costume"></select></label>
+    <label>Acción y orientación<select id="action"></select></label>
+    <label>Capa<select id="layer"></select></label>
+  </div>
+  <div class="studio">
+    <section>
+      <div class="viewport"><canvas id="stage" width="320" height="200" aria-label="Vista previa del personaje"></canvas><div id="selection" hidden></div></div>
+      <div class="row playback">
+        <button id="play" aria-pressed="false">Reproducir</button>
+        <output id="step"></output>
+        <label><input id="loop" type="checkbox"> Repetir</label>
+      </div>
+      <div class="row"><h2>Secuencia</h2><span class="hint">6 pasos por segundo</span></div>
+      <div id="timeline" role="group" aria-label="Pasos de la capa"></div>
+      <div class="toolbar">
+        <button id="back" aria-label="Mover a la izquierda">←</button>
+        <button id="forward" aria-label="Mover a la derecha">→</button>
+        <button id="duplicate">Duplicar</button>
+        <button id="delete">Quitar</button>
+      </div>
+    </section>
+    <section class="library">
+      <h2 id="frameTitle">Imagen seleccionada</h2>
+      <div class="offsets">
+        <label>Desplazamiento X<input id="offsetX" type="number" min="-1024" max="1024" required></label>
+        <label>Desplazamiento Y<input id="offsetY" type="number" min="-1024" max="1024" required></label>
+      </div>
+      <p class="hint" id="usage"></p>
+      <h2>Imágenes del traje</h2>
+      <p class="hint">Elige una imagen para sustituir el paso seleccionado.</p>
+      <div id="cells" role="group" aria-label="Imágenes disponibles"></div>
+    </section>
+  </div>
+  <p class="hint">Arrastra la imagen enmarcada para ajustar su posición. La vista previa usa los colores del PNG. La iluminación y las máscaras de cada sala se aplican en el juego. Guarda y recompila para ver los cambios en la partida.</p>
+  <footer id="path"></footer>
+</main>
+<p id="status" role="status">Cargando trajes…</p>
+<script src="/animaciones.js"></script>
+</html>

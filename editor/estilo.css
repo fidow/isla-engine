@@ -130,3 +130,11 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #pieceAreas button:focus-visible,#pieceAreas button:hover{outline:2px solid #efa526}
 #areaInfo{color:var(--muted);font-size:14px}
 @media(max-width:600px){.layerBar label{flex-basis:100%}}
+
+@media(max-width:840px){
+ header{height:auto;flex-wrap:wrap;gap:7px 12px;padding:9px 14px}
+ header .brand{padding-right:0;border:none}
+ header button{order:1;margin-left:auto}
+ header a{font-size:14px}
+ #workspace{height:auto}
+}

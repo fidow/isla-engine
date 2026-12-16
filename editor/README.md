@@ -1,4 +1,4 @@
-# Editor de diálogos y salas
+# Editor de diálogos, salas y animaciones
 
 Ejecuta `python editor/servidor.py --abrir` desde la raíz con Python 3.12. En Windows puedes abrir **Editar diálogos.bat**. Si ya está en marcha, visita [el editor local](http://127.0.0.1:8139/). El servidor sólo escucha en la dirección local. Ciérralo con Ctrl+C en su consola.
 
@@ -136,3 +136,16 @@ El visor F7 da prioridad al objeto nuevo cuando dos zonas se solapan. El objeto 
 Crea las dos salas antes de configurar la puerta. En **Objetos**, elige una zona de interacción de la primera sala, por ejemplo «escaleras». En **Al interactuar, ir a**, selecciona la segunda sala y guarda. El punto de llegada de las escaleras indica hasta dónde caminar para salir. El punto de llegada de «Entrada» en la segunda sala indica dónde aparecer.
 
 Para volver por otra puerta, configura también la salida de regreso. **Sin cambio de sala** elimina el enlace. Las copias nuevas empiezan sin enlaces. Recompila y prueba el recorrido con F7. Las conexiones quedan dentro del visor y todavía no enlazan con la historia.
+
+## Animaciones
+
+Abre [Animaciones](http://127.0.0.1:8139/animaciones) y elige traje, acción y capa. El traje 0075 es Herman. La acción 9 corresponde a la marcha hacia la derecha. Pulsa **Reproducir** para ver la composición a seis pasos por segundo. **Repetir** afecta a la capa seleccionada.
+
+1. Pulsa un paso de la secuencia para detener la reproducción. El marco amarillo delimita la imagen seleccionada. Usa **Duplicar**, las flechas y **Quitar** para ajustar el orden y la duración. Puedes cambiar la imagen de un paso pulsando otra en la biblioteca del traje.
+2. Arrastra la imagen enmarcada o cambia los desplazamientos X e Y. La coordenada horizontal se invierte al mirar a la izquierda. Cada posición se comparte entre todos los pasos que reutilizan la imagen, incluso en otras acciones del mismo traje. Duplicar el paso conserva esa referencia.
+3. **Restablecer** descarta los cambios de la sesión de edición actual. **Guardar cambios** o Ctrl+S guarda la secuencia, la repetición y los desplazamientos en `assets/animations/NNNN.json`. El servidor crea una copia en `build/copias-dialogos`. Si otra ventana guardó ese traje, vuelve a cargar antes de editarlo de nuevo.
+4. Recompila para ver los cambios en las escenas que utilizan ese traje y esa acción. El PNG se conserva. Los trajes extraídos que todavía no usa el motor solo se pueden probar en el editor.
+
+La lista incluye acciones y capas con imágenes editables. Conserva el orden de los controles de la pista y al menos una imagen. La vista usa los colores del PNG y compone el personaje sobre una cuadrícula. El juego puede sustituir la paleta, usar otra cadencia y superponer gestos o máscaras de profundidad. En el editor todavía no se crean acciones, capas ni dibujos nuevos.
+
+Ejecuta `python tests/editor_animaciones.py` para comprobar los controles y `python tests/animaciones.py` para verificar el guardado y la generación de C++. Ambas pruebas trabajan sobre copias temporales.
