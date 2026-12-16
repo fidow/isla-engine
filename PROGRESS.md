@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.13 · Creación y prueba de salas
+
+El [editor](editor/README.md#crear-y-probar-una-sala) permite crear salas a partir de una plantilla y probarlas con F7 después de compilar. El visor funciona al margen de la historia.
+
+En Chromium se crearon y reabrieron dos salas temporales. Las pruebas de C++ y WebAssembly comprobaron el movimiento y el cambio de sala. En el navegador también se verificaron los controles táctiles, la salida con Esc y la conservación de la partida guardada. Las salas de prueba quedan fuera de los paquetes normales.
+
 ## 0.61.12 · Creación de zonas transitables
 
 En [Caminos](editor/README.md#modificar-caminos-en-una-sala) se pueden dibujar zonas de cuatro vértices en 31 salas. La zona hereda profundidad y escala de la seleccionada. Los índices anteriores permanecen intactos. Las piezas dinámicas del laberinto quedan fuera de esta edición.

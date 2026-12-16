@@ -107,3 +107,12 @@ El servidor guarda favor.json de forma atómica, conserva la versión anterior e
 En **Capas** elige **Oeste 1 · Este 12** y selecciona **corazón 529**. La cruz turquesa indica el destino solicitado antes de ajustarlo al camino. Se desplaza al mover la capa. En cuatro posiciones se camina hacia el punto pulsado en lugar de usar un destino fijo. El panel lo indica al seleccionar la capa.
 
 En **Diálogos** busca `mazeReactions` en el guion de la playa. Las primeras 25 páginas corresponden a respuestas consecutivas y la 26 se repite. Puedes editar cada respuesta sin cambiar su número. Las dos setas tienen entradas independientes, `mazeMushroomWest` y `mazeMushroomEast`.
+
+## Crear y probar una sala
+
+1. Abre [Salas](http://127.0.0.1:8139/salas), selecciona una plantilla y pulsa **+ Nueva sala**. Puedes partir de cualquiera de las 31 salas con caminos editables o de otra sala creada por ti.
+2. Escribe el nombre y pulsa **Crear sala**. El editor crea un archivo en `game/rooms` con un número a partir de 1000. Puedes editar sus zonas y caminos sin cambiar la plantilla. El fondo se comparte y los guiones y las transiciones quedan fuera de la copia.
+3. Guarda los cambios y [vuelve a compilar el juego](../README.md). Abre la nueva compilación y pulsa **F7** o el botón web **Salas · F7**, que aparece cuando hay salas nuevas compiladas.
+4. Pulsa sobre el escenario para caminar. Usa las flechas izquierda y derecha o los botones inferiores para cambiar de sala. Vuelve a tu partida con **Esc**, **F7** o **Salir**.
+
+El visor permite probar las salas por separado. Todavía no puedes conectarlas a la historia desde el editor.

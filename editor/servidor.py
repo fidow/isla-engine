@@ -11,10 +11,10 @@ root=base.parent
 sys.path.insert(0,str(root/'tools'))
 if __package__:
     from . import laberinto
-    from .caminos import PathError,apply_paths,connections,preview
+    from .caminos import PathError,apply_paths,connections,preview,nearest
 else:
     import laberinto
-    from caminos import PathError,apply_paths,connections,preview
+    from caminos import PathError,apply_paths,connections,preview,nearest
 from ramas import validate, GraphError, FLAGS, TOPICS
 books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','callejon','astillero','boda','desenlace','creditos')
 static={f'/{p}':base/p for p in ['editor.js','estilo.css']}
@@ -114,9 +114,54 @@ def save(folder,backups,request):
         validate(json.loads((folder/'favor.json').read_bytes()),data)
     return commit(folder,backups,path,name,raw,revision,data)
 
+def custom_id(name):
+    return isinstance(name,str) and len(name)==4 and name.isascii() and name.isdigit() and name[0]!='0'
+
+def custom_list(folder):
+    result=[]
+    for path in sorted(folder.glob('[1-9][0-9][0-9][0-9].json')):
+        if path.is_symlink():continue
+        data=json.loads(path.read_bytes())
+        if data.get('background') in room_ids:
+            result.append(dict(id=path.stem,name=data['name']))
+    return result
+
+def editable_objects(name,data):
+    if custom_id(name):return data['objects']
+    return [o for o in data['objects'] if o['id'] in room_ids[name]]
+
+def create_room(folder,request):
+    source=request['room']
+    if source=='0039':raise PathError('El laberinto se genera por piezas. Elige otra plantilla.')
+    _,_,revision,data=read_room(folder,source)
+    if revision!=request['revision']:raise FileExistsError
+    title=request['title']
+    if not isinstance(title,str) or not 1<=len(title.strip())<=32 or not title.isprintable():
+        raise PathError('Escribe un nombre de 1 a 32 caracteres.')
+    data['name']=title.strip()
+    data['background']=data.get('background',source)
+    data['objects']=editable_objects(source,data)
+    data['transitions']=[]
+    if not custom_id(source):
+        from_point=[data['width']//2,data['height']*3//4]
+        _,point=nearest(data['areas'],from_point)
+        x,y=point
+        data['objects'].insert(0,dict(id=0,name='Entrada',x=max(0,min(data['width']-8,x-4)),
+            y=max(0,min(data['height']-8,y-4)),width=8,height=8,approach=point,facing=1,parent=0,verbs=[]))
+    for number in range(1000,10000):
+        target=folder/f'{number}.json'
+        try:
+            with target.open('x',encoding='utf8',newline='\n') as out:
+                json.dump(data,out,ensure_ascii=False,indent=2)
+                out.write('\n')
+        except FileExistsError:continue
+        return dict(id=str(number),name=data['name'])
+    raise PathError('No quedan identificadores de sala disponibles.')
+
 def read_room(folder,name):
-    if name not in room_ids:raise ValueError
+    if name not in room_ids and not custom_id(name):raise ValueError
     path=folder/(name+'.json')
+    if path.is_symlink():raise ValueError
     raw=path.read_bytes()
     return path,raw,hashlib.sha256(raw).hexdigest(),json.loads(raw)
 
@@ -125,7 +170,7 @@ def save_room(folder,backups,request):
     path,raw,revision,data=read_room(folder,name)
     if revision!=request['revision']:raise FileExistsError
     number=request['id']
-    if type(number)!=int or number not in room_ids[name]:raise ValueError
+    if type(number)!=int or not any(o['id']==number for o in editable_objects(name,data)):raise ValueError
     obj=next(o for o in data['objects'] if o['id']==number)
     coords=request['coords']
     if not isinstance(coords,list) or len(coords)!=7 or any(type(n)!=int for n in coords):raise ValueError
@@ -173,11 +218,14 @@ class Editor(BaseHTTPRequestHandler):
             with self.server.lock:
                 _,data=graph_data(self.server.folder)
             return self.send(200,data)
-        if self.path in ['/room/'+name for name in room_ids]:
+        if self.path=='/custom-rooms':
+            with self.server.lock:return self.send(200,custom_list(self.server.rooms))
+        if self.path in ['/room/'+name for name in room_ids] or (self.path.startswith('/room/') and
+                custom_id(self.path[6:]) and (self.server.rooms/(self.path[6:]+'.json')).is_file()):
             name=self.path.split('/')[-1]
             _,_,revision,data=read_room(self.server.rooms,name)
             objects=data['objects']
-            data['objects']=[o for o in objects if o['id'] in room_ids[name]]
+            data['objects']=editable_objects(name,data)
             result=dict(revision=revision,room=data)
             if name=='0039':
                 _,_,digest,layouts=laberinto.read_layouts(self.server.rooms)
@@ -200,13 +248,15 @@ class Editor(BaseHTTPRequestHandler):
             return self.send(200,result)
         self.send(404,{})
     def do_POST(self):
-        if self.path not in ('/save','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
+        if self.path not in ('/save','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=256000:raise ValueError
             request=json.loads(self.rfile.read(n))
             with self.server.lock:
+                if self.path=='/create-room':
+                    return self.send(200,create_room(self.server.rooms,request))
                 if self.path in ('/save-graph','/check-graph'):
                     folder=self.server.folder
                     raw,data=graph_data(folder)

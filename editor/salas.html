@@ -10,6 +10,15 @@
   <a href="/ramas">Ramas</a>
   <button id="save" disabled>Guardar cambios</button>
 </header>
+<dialog id="newRoom">
+  <form id="createRoom">
+    <h2>Nueva sala</h2>
+    <p>Se copiarán los caminos y las zonas de interacción de <strong id="templateName"></strong>. La nueva sala compartirá el fondo y la paleta. Tendrá su propia entrada y empezará sin guiones.</p>
+    <label>Nombre de la sala<input id="roomTitle" maxlength="32" required autocomplete="off"></label>
+    <p id="createError" role="alert"></p>
+    <div><button type="button" id="cancelRoom">Cancelar</button> <button id="confirmRoom">Crear sala</button></div>
+  </form>
+</dialog>
 <div id="workspace">
   <aside>
     <div class="filters">
@@ -45,6 +54,7 @@
         <option value="0020">Playa del sur</option>
         <option value="0021">Claro del mono</option>
       </select>
+      <button id="newRoomButton">+ Nueva sala</button>
       <div class="tabs"><button id="objectsTab" aria-pressed="true">Objetos</button><button id="pathsTab" aria-pressed="false">Caminos</button><button id="layersTab" aria-pressed="false" hidden>Capas</button></div>
       <select id="pair" aria-label="Piezas del laberinto" hidden></select>
       <div id="count"></div>
@@ -61,6 +71,7 @@
       <p id="layerInfo"></p>
       <p>Selecciona una capa en la lista y arrástrala dentro del marco amarillo. El cambio se aplicará a todas las combinaciones de esa pieza.</p>
     </div>
+    <p id="customHint" hidden>Guarda y recompila para probar la sala con F7. El punto de llegada de «Entrada» sitúa al personaje.</p>
     <div id="pathTools" hidden>
       <div class="tabs"><button id="vertices" aria-pressed="true">Mover vértices</button><button id="addArea" aria-pressed="false">Nueva zona</button><button id="links" aria-pressed="false">Conexiones</button><button id="preview" aria-pressed="false">Probar ruta</button></div>
       <p id="guide"></p>

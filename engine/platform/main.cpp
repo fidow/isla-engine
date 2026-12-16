@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include "game/debug_menu.hpp"
+#include "game/prueba_salas.hpp"
 #include "engine/savegames/storage.hpp"
 #include "engine/platform/audio.hpp"
 #include <memory>
@@ -24,7 +25,14 @@ struct Application {
         until=SDL_GetTicks()+2400;
     }
     lookout::debug::Navigator debug;
-    void toggle(){debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
+    lookout::workshop::Preview preview;
+    void testRoom(){
+        if(debug.open)return;
+        if(preview.active())preview.close();
+        else preview.open();
+        until=0;last=SDL_GetTicks();
+    }
+    void toggle(){if(preview.active())return;debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
     void select(int item){
         if(item<0)return;
         if(item==15)debug.changePanel();
@@ -37,14 +45,14 @@ struct Application {
         until=0;
     }
     void save(){
-        if(debug.open)return;
+        if(debug.open||preview.active())return;
         auto data=lookout::saveGame(*scene);
         if(data.empty())notify(U"Guarda al terminar el diálogo o el paseo.");
         else if(debug.active()){debug.slot=data;notify(U"Debug: guardado temporal.");}
         else notify(isla::storage::write(data)?U"Partida guardada.":U"No se pudo guardar.");
     }
     void load(){
-        if(debug.open)return;
+        if(debug.open||preview.active())return;
         auto saved=lookout::loadGame(debug.active()?debug.slot:isla::storage::read());
         if(!saved){notify(U"No hay partida válida.");return;}
         scene=std::move(saved);
@@ -59,13 +67,15 @@ struct Application {
 };
 #ifdef __EMSCRIPTEN__
 static Application* live=nullptr;
+extern "C" EMSCRIPTEN_KEEPALIVE int room_count(){return int(lookout::workshop::rooms.size());}
+extern "C" EMSCRIPTEN_KEEPALIVE void room_test(){if(live)live->testRoom();}
 extern "C" EMSCRIPTEN_KEEPALIVE void debug_menu(){if(live)live->toggle();}
 extern "C" EMSCRIPTEN_KEEPALIVE void save_slot(){if(live)live->save();}
 extern "C" EMSCRIPTEN_KEEPALIVE void load_slot(){if(live)live->load();}
 extern "C" EMSCRIPTEN_KEEPALIVE int music_status(){
     if(!live||!live->output.available())return 0;
     if(live->muted)return 1;
-    if(live->paused||live->debug.open)return 2;
+    if(live->paused||live->debug.open||live->preview.active())return 2;
     return live->output.playing()?4:3;
 }
 extern "C" EMSCRIPTEN_KEEPALIVE int toggle_music(){
@@ -98,6 +108,12 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
     if(event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat){
         auto key=event->key.key;
         auto& menu=app.debug;
+        if(key==SDLK_F7){app.testRoom();return SDL_APP_CONTINUE;}
+        if(app.preview.active()){
+            if(key==SDLK_ESCAPE)app.testRoom();
+            if(key==SDLK_LEFT||key==SDLK_RIGHT)app.preview.open(app.preview.index+(key==SDLK_LEFT?-1:1));
+            return SDL_APP_CONTINUE;
+        }
         if(key==SDLK_F8){app.toggle();return SDL_APP_CONTINUE;}
         if(key==SDLK_F9&&menu.active()){app.select(16);return SDL_APP_CONTINUE;}
         if(key==SDLK_I&&menu.active()){
@@ -131,7 +147,7 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
         default:if(!app.paused&&event->key.key<128)app.scene->key(char(event->key.key));break;
         }
     }
-    if(event->type==SDL_EVENT_MOUSE_MOTION){
+    if(!app.preview.active()&&event->type==SDL_EVENT_MOUSE_MOTION){
         float x,y;
         SDL_RenderCoordinatesFromWindow(app.renderer,event->motion.x,event->motion.y,&x,&y);
         if(app.debug.open){
@@ -140,7 +156,7 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
             if(item>=0&&item<count)app.debug.row=item;
         }else app.scene->actions.cursor={int(x),int(y)};
     }
-    if((!app.paused||app.debug.open||app.debug.active())&&(event->type==SDL_EVENT_MOUSE_BUTTON_DOWN||event->type==SDL_EVENT_FINGER_DOWN)){
+    if((app.preview.active()||!app.paused||app.debug.open||app.debug.active())&&(event->type==SDL_EVENT_MOUSE_BUTTON_DOWN||event->type==SDL_EVENT_FINGER_DOWN)){
         float x,y;
         if(event->type==SDL_EVENT_FINGER_DOWN){
             int w,h;
@@ -148,7 +164,8 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
             x=event->tfinger.x*w;y=event->tfinger.y*h;
         }else{x=event->button.x;y=event->button.y;}
         SDL_RenderCoordinatesFromWindow(app.renderer,x,y,&x,&y);
-        if(app.debug.open)app.select(app.debug.hit({int(x),int(y)}));
+        if(app.preview.active())app.preview.click({int(x),int(y)});
+        else if(app.debug.open)app.select(app.debug.hit({int(x),int(y)}));
         else if(app.debug.active()&&x>=270&&x<320&&y>=0&&y<11)app.toggle();
         else if(!app.paused)app.scene->click({int(x),int(y)},event->type==SDL_EVENT_MOUSE_BUTTON_DOWN&&event->button.button==SDL_BUTTON_RIGHT);
     }
@@ -157,18 +174,24 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
 SDL_AppResult SDL_AppIterate(void* state){
     auto& app=*static_cast<Application*>(state);
     auto now=SDL_GetTicks();
-    if(!app.paused&&!app.debug.open)app.elapsed+=std::min<Uint64>(now-app.last,250)*30;
+    if(app.preview.active()||(!app.paused&&!app.debug.open))app.elapsed+=std::min<Uint64>(now-app.last,250)*30;
     app.last=now;
-    while(app.elapsed>=1000){app.scene->step();app.elapsed-=1000;}
-    app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open,app.muted);
-    if(!app.debug.open)app.scene->draw();
+    while(app.elapsed>=1000){
+        if(app.preview.active())app.preview.step();
+        else app.scene->step();
+        app.elapsed-=1000;
+    }
+    app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open||app.preview.active(),app.muted);
+    if(app.preview.active())app.preview.draw();
+    else if(!app.debug.open)app.scene->draw();
     if(now<app.until){
         auto& surface=app.scene->screen;
         std::fill_n(surface.pixels.begin(),320*12,0xff000000);
         surface.label(app.status,{4,2},15);
     }
-    if(app.debug.open||app.debug.active())app.debug.draw(*app.scene);
-    if(!SDL_UpdateTexture(app.frame,nullptr,app.scene->screen.pixels.data(),320*4)||
+    if(!app.preview.active()&&(app.debug.open||app.debug.active()))app.debug.draw(*app.scene);
+    auto& screen=app.preview.active()?app.preview.screen:app.scene->screen;
+    if(!SDL_UpdateTexture(app.frame,nullptr,screen.pixels.data(),320*4)||
        !SDL_RenderClear(app.renderer)||
        !SDL_RenderTexture(app.renderer,app.frame,nullptr,nullptr)||
        !SDL_RenderPresent(app.renderer))return SDL_APP_FAILURE;

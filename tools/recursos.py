@@ -45,14 +45,16 @@ def costume(name,key):
     emit('}};')
 def room(key,blocked=()):
     info=read(f'game/rooms/{key}.json')
-    bitmap('background',f'backgrounds/{key}.png')
+    art=info.get('background',key)
+    if not isinstance(art,str) or len(art)!=4 or not art.isdigit():raise ValueError(key)
+    bitmap('background',f'backgrounds/{art}.png')
     deeper=None
     for index in reversed(range(len(info['masks']))):
         label='foreground' if index==0 else 'foreground'+str(index+1)
         bitmap(label,'masks/'+info['masks'][index],next_plane=deeper,mask_size=(info['width'],info['height']))
         deeper=label
     if not deeper:emit(f"inline constexpr Bitmap foreground{{{info['width']},{info['height']},nullptr}};")
-    emit('inline constexpr Color palette[]='+seq('0xff'+hexcode for hexcode in read(f'assets/palettes/{key}.json'))+';')
+    emit('inline constexpr Color palette[]='+seq('0xff'+hexcode for hexcode in read(f'assets/palettes/{art}.json'))+';')
     emit('inline const WalkMap walkmap{{')
     for i,a in enumerate(info['areas']):
         flags=a['flags']|(128 if i in blocked else 0)
@@ -567,7 +569,19 @@ def export():
     emit('inline const std::vector<std::vector<std::u32string>> opening={')
     for speech in read('game/dialogues/mirador.json'):
         emit(seq('U'+json.dumps(text,ensure_ascii=False) for text in speech)+',')
-    emit('};\n}')
+    emit('};')
+    emit('namespace workshop {')
+    entries=[]
+    for path in sorted((base/'game/rooms').glob('[1-9][0-9][0-9][0-9].json')):
+        data=json.loads(path.read_bytes())
+        if 'background' not in data:continue
+        label='room'+path.stem
+        emit('namespace '+label+' {')
+        room(path.stem)
+        emit('}')
+        entries.append(seq(['U'+json.dumps(path.stem+' '+data['name'],ensure_ascii=False),'&'+label+'::scene']))
+    emit('inline const std::vector<std::pair<std::u32string,const Room*>> rooms='+seq(entries)+';')
+    emit('}\n}')
 if __name__=='__main__':
     with Path(sys.argv[1]).open('w',encoding='utf8') as out:
         def emit(s): print(s,file=out)

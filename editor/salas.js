@@ -84,12 +84,14 @@ async function load(){
     const response=await fetch('/room/'+next)
     if(!response.ok)throw Error()
     const result=await response.json(),image=new Image()
-    image.src='/'+next+'.png'
+    image.src='/'+(result.room.background||next)+'.png'
     await image.decode()
     await maze.load(result.maze)
     id=next;room=result.room;revision=result.revision;photo=image
     map.width=room.width;map.height=room.height
     $('path').textContent='game/rooms/'+id+'.json'
+    $('newRoomButton').disabled=id==='0039'
+    $('customHint').hidden=!room.background
     paths.load(room)
     $('list').replaceChildren()
     for(const obj of room.objects){
@@ -165,5 +167,35 @@ $('face').onchange=$('walk').onchange=refresh
 $('save').onclick=save
 window.onbeforeunload=e=>{if(changed()){e.preventDefault();e.returnValue=true}}
 window.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}}
+function addRoom(info){
+  $('room').add(new Option(info.id+' · '+info.name,info.id))
+}
+$('newRoomButton').onclick=()=>{
+  if(changed())return status('Guarda o restablece los cambios antes de crear otra sala.',true)
+  $('templateName').textContent=$('room').selectedOptions[0].text
+  $('roomTitle').value=''
+  $('createError').textContent=''
+  $('newRoom').showModal()
+  $('roomTitle').focus()
+}
+$('cancelRoom').onclick=()=>$('newRoom').close()
+$('createRoom').onsubmit=async e=>{
+  e.preventDefault()
+  $('confirmRoom').disabled=true
+  try{
+    const response=await fetch('/create-room',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({room:id,revision,title:$('roomTitle').value})})
+    const data=await response.json()
+    if(!response.ok)throw Error(data.error||'No se pudo crear la sala.')
+    addRoom(data)
+    $('room').value=data.id
+    $('newRoom').close()
+    paths.active=false
+    await load()
+  }catch(e){$('createError').textContent=e.message}
+  finally{$('confirmRoom').disabled=false}
+}
 tool('target')
+fetch('/custom-rooms').then(r=>r.json()).then(list=>list.forEach(addRoom))
+  .catch(()=>status('No se pudieron leer las salas nuevas.',true))
 load()

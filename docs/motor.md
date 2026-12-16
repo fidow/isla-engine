@@ -541,3 +541,9 @@ Pruebas con Python, Playwright, Chromium y un compilador C++20. Ejecuta desde la
     c++ -std=c++20 -I. -Ibuild/prueba-caminos tests/ruta_editor.cpp -o /tmp/ruta-editor
     /tmp/ruta-editor
     python3 tests/contrastar_caminos.py
+
+## Prueba de salas con F7
+
+El editor guarda cada sala nueva en un JSON numerado de 1000 a 9999. El campo `background` identifica la sala de origen de los recursos gráficos. Las zonas de interacción y los caminos se copian al crear la sala. El generador de recursos incluye las salas nuevas en la compilación siguiente.
+
+El visor de `game/prueba_salas.hpp` usa su propia pantalla y su propio personaje. Mientras está abierto, la partida queda en pausa y se bloquean el guardado y la carga. La interfaz web consulta el número de salas compiladas para mostrar el botón de prueba. Consulta los [pasos de creación](../editor/README.md#crear-y-probar-una-sala).
