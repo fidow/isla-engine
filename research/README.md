@@ -10,7 +10,7 @@ Cada fila representa una entrada de verbo. Un objeto puede compartir una misma r
 
 ## Trazabilidad
 
-De los 1.649 bloques, 921 tienen cobertura parcial y 728 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 231 con lógica por revisar.
+De los 1.649 bloques, 922 tienen cobertura parcial y 727 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 230 con lógica por revisar.
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
@@ -239,7 +239,7 @@ Ejecuta `python research/stan.py` para revisar los operandos originales y los li
 
 En la tienda LS 205 genera cuatro cantidades de 1 a 4. LS 211 demuestra dos veces la secuencia tirar, empujar, tirar, empujar. LS 201 cambia la imagen entre 404 y 407. LS 202 compara cada tramo al invertir la dirección y abre al acertar el último. El indicador 320 impide volver a recibir la nota 411. La sala 30 consume el modelo de la caja. OC 404 delega en LS 202 con 1 para empujar y 0 para tirar. Cuando el tendero está presente advierte al jugador. OC 932 llama a LS 207 para que el tendero vuelva. La rama de crédito de LS 211 consulta el bit 28, que SC 56 activa en 18B7. En el motor esta condición se llama referred. La prueba de la tienda la prepara directamente. El recorrido del astillero la obtiene al preguntar por la financiación.
 
-El archivo game/dialogues/stan.json conserva 203 entradas con claves descriptivas. Las tres pausas en blanco de SC 56 (2, 17 y 204) quedan en el listado. La herramienta research/stan.py verifica todas las páginas contra la extracción y solo crea el archivo con --extract si no existe. No sobrescribe cambios de edición. La sala 59 utiliza este guion junto con game/dialogues/astillero.json para las 19 descripciones de objetos y estados.
+El archivo game/dialogues/stan.json conserva 203 entradas con claves descriptivas. Las tres pausas en blanco de SC 56 (2, 17 y 204) quedan en el listado. La herramienta research/stan.py verifica todas las páginas contra la extracción y solo crea el archivo con --extract si no existe. No sobrescribe cambios de edición. La sala 59 utiliza este guion junto con game/dialogues/astillero.json para las 25 entradas de objetos, estados y efectos escritos. [Máquina de grog y banderines](astillero.md).
 
 ### Comprar el barco y zarpar
 

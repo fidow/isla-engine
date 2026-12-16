@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.41 · Máquina de grog y banderines del astillero
+
+La máquina admite los doblones del inventario. Cada uso con dinero descuenta una unidad. Empujar o tirar activa la secuencia de tres ruidos sin cobrar. Abrir, encender, apagar y usar sin monedas tienen respuestas distintas. Los banderines cambian en seis intervalos de cámara.
+
+El índice registra 922 de 1152 bloques con lógica parcialmente implementados. Quedan 230 por revisar. Falta contrastar el gesto entre las dos frases finales y la velocidad de los banderines.
+
 ## 0.61.40 · La cuerda y el contador de aire
 
 La [cuerda](research/aire.md) tiene en cuenta el destino y el sentido de marcha. Cuando el protagonista se queda sin aire, cambia su paleta, flota y aparecen los seis verbos especiales. El aviso del libro de pistas dura un segundo. Para los objetos se usa la coordenada de aproximación que figura en su ficha. Queda cotejar esa interpretación en ejecución.

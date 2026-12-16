@@ -177,9 +177,9 @@ sala,objeto,verbo,inicio,bloque,claves
 58,658,9,0027,parcial,bosque.bones
 58,663,9,002E,parcial,bosque.roots
 58,670,9,0033,parcial,bosque.petal
-59,671,1,0141,parcial,
-59,671,4,00FA,parcial,
-59,671,5,0110,parcial,
+59,671,1,0141,parcial,astillero.machineOpen
+59,671,4,00FA,parcial,astillero.machineOn
+59,671,5,0110,parcial,astillero.machineOff
 59,712,255,019B,parcial,
 59,907,9,003C,parcial,desenlace.beer003C
 59,924,9,0033,parcial,desenlace.rival0033

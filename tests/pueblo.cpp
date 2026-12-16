@@ -411,7 +411,64 @@ static void checkGullArrival(const Coast& game){
     }
     CHECK(back->food.outside);
 }
+static void checkMachine(){
+    auto visit=std::make_unique<Coast>();
+    auto& run=*visit;
+    run.key('v');
+    run.location=Location::Shipyard;
+    run.hero.pos={268,97};run.screen.camera=108;
+    run.hero.path.clear();run.purse.balance=2;
+    auto& yard=run.yard;
+    for(int camera:{0,31,32,79,80,183,184,268,269,295,296,320}){
+        yard.flags.fill(0);
+        int start=camera<32?693:camera<80?696:699;
+        int end=camera<184?701:camera<269?704:camera<296?707:710;
+        for(int i=0;i<80;++i){
+            yard.flutter(camera);
+            for(int j=0;j<6;++j){
+                int value=yard.flags[j];
+                if(value)CHECK(value>=start&&value<=end&&(value-693)/3==j);
+            }
+            if(start==699&&end==701)CHECK(yard.flags[2]);
+        }
+    }
+    auto use=[&](Verb verb,bool pay){
+        if(pay){
+            run.click({166,156});
+            CHECK(run.food.selected==497&&run.actions.selected==Verb::Use);
+        }else run.actions.selected=verb;
+        run.click({270-run.screen.camera,65});
+        for(int i=0;i<150&&!yard.shaking()&&run.talk.pages.empty();++i)run.step();
+    };
+    auto checkText=[&](const char* key){
+        for(const auto& text:shipyard::lines.at(key)){
+            CHECK(!run.talk.pages.empty()&&run.talk.pages.current().text==text);
+            run.draw();run.click({-1,-1});
+        }
+        CHECK(run.talk.pages.empty());
+    };
+    for(auto [verb,key]:{std::pair{Verb::Look,"machine"},{Verb::Open,"machineOpen"},
+                        {Verb::TurnOn,"machineOn"},{Verb::TurnOff,"machineOff"},{Verb::Use,"machineCoins"}}){
+        use(verb,false);checkText(key);
+        CHECK(run.purse.balance==2);
+    }
+    for(auto verb:{Verb::Push,Verb::Pull,Verb::Use,Verb::Use}){
+        int balance=run.purse.balance;
+        use(verb,verb==Verb::Use);
+        CHECK(yard.shaking()&&saveGame(run).empty());
+        CHECK(run.purse.balance==balance-(verb==Verb::Use));
+        run.click({170,155});run.key('o');
+        for(int i=0;i<13;++i){run.step();run.draw();CHECK(yard.rattle==i+1);}
+        run.step();
+        CHECK(!yard.shaking());
+        checkText("machineEmpty");
+        auto loaded=loadGame(saveGame(run));
+        CHECK(loaded&&loaded->purse.balance==run.purse.balance&&!loaded->yard.shaking());
+    }
+    CHECK(!run.purse.balance&&run.purse.name().empty());
+}
 int main(){
+    checkMachine();
     using enum Location;
     Coast game;
     game.key('v');

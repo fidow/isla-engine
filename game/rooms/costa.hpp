@@ -948,8 +948,21 @@ class Coast : public Mirador {
                 auto label=std::string(yard.bought()?"after_":"before_")+names[object.id-672];
                 for(auto& text:shipyard::lines.at(label))message(text);
             }
-            if(verb==Look&&(object.id==671||object.id==712)){
-                auto key=object.id==671?"machine":yard.bought()?"vacation":"away";
+            if(object.id==671){
+                int item=food.usingItem;
+                food.usingItem=-1;
+                if(verb==Push||verb==Pull||(verb==Use&&item==497&&purse.balance>0)){
+                    if(verb==Use)purse.change(0,1);
+                    yard.rattle=0;
+                    return;
+                }
+                auto response=verb==Open?"machineOpen":verb==TurnOn?"machineOn":verb==TurnOff?"machineOff":
+                              verb==Use?"machineCoins":verb==Look?"machine":nullptr;
+                if(response)for(const auto& text:shipyard::lines.at(response))message(text);
+                return;
+            }
+            if(verb==Look&&object.id==712){
+                auto key=yard.bought()?"vacation":"away";
                 for(auto& text:shipyard::lines.at(key))message(text);
             }
             return;
@@ -1257,7 +1270,7 @@ class Coast : public Mirador {
             }
             for(int i=0;i<3;++i)if(food.place[i]==Kitchen::Bag)
                 screen.label(estateState.title(food,i),{157,162+i*9},food.selected==i?14:11);
-            if(purse.balance>0)screen.label(purse.name(),{157,153},11);
+            if(purse.balance>0)screen.label(purse.name(),{157,153},food.selected==497?14:11);
             if(forest.petal)screen.label(U"pétalo",{261,162},food.selected==estate::Estate::petal?14:11);
             if(shop.hasCredit()&&estateState.showLoot)screen.label(U"nota",{3,189},food.selected==411?14:11);
             else if(voodoo.chicken&&!estateState.showLoot)screen.label(U"pollo",{3,189},food.selected==391?14:11);
@@ -1475,6 +1488,7 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
+        if(yard.shaking())return;
         if(ratBusy())return;
         if(pirates.active()){
             if(code>='1'&&code<='9')askPirates(code-'1');
@@ -1670,6 +1684,7 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
+        if(yard.shaking())return;
         if(ratBusy()){ratPages.advance();return;}
         if(pirates.active()){
             if(secondary){pirates.skip();return;}
@@ -1969,6 +1984,7 @@ public:
             else if(purse.balance>0&&p.x>=157&&p.y>=153&&p.y<162){
                 if(secondary||actions.selected==Verb::Look)message(purse.look());
                 else if(location==Location::Bridge){food.selected=497;actions.selected=Verb::Give;}
+                else if(location==Location::Shipyard){food.selected=497;actions.selected=Verb::Use;}
             }
             return;
         }
@@ -1994,7 +2010,7 @@ public:
                     case 90:pendingAction=Verb::Walk;break;
                     default:pendingAction=Verb::Look;
                 }
-            }else if(location==Location::Shipyard)pendingAction=pending->id==679?Verb::Walk:Verb::Look;
+            }else if(location==Location::Shipyard)pendingAction=pending->id==679?Verb::Walk:pending->id==671?Verb::Use:Verb::Look;
             else if(pending->id==447)pendingAction=churchOpen?Verb::Close:Verb::Open;
             else if(pending->id==381)pendingAction=town.shopOpen?Verb::Close:Verb::Open;
             else if(pending->id==596||pending->id==606)pendingAction=pole.doorOpen?Verb::Close:Verb::Open;
@@ -2148,7 +2164,11 @@ public:
         }
         if(location==Location::Deck)screen.camera=stew.seen&&hero.pos.x>=320?192:std::clamp(hero.pos.x-160,0,stew.cameraLimit());
         if(location==Location::Shipyard){
-            yard.tick=(yard.tick+1)%120;
+            yard.flutter(screen.camera);
+            if(yard.machineStep(screen.camera,hero.pos.x)){
+                for(const auto& text:shipyard::lines.at("machineEmpty"))message(text);
+                return;
+            }
             if(yard.busy()){
                 if(yard.step(hero,screen,shop))toMap(island::approach870);
                 return;
@@ -2596,7 +2616,10 @@ public:
             if(elapsed<60)screen.speech(alley::lines.at(encounter.callVariant?calls[std::min(4,elapsed)]:elapsed<30?"call00BC":"call00DD").front(),761-screen.camera,78,12);
         }
         if(location==Location::Fortune)voodoo.speech(screen,hero,voodoo.lady,2);
-        if(location==Location::Shipyard)yard.speech(screen,hero,yard.stan,13);
+        if(location==Location::Shipyard){
+            yard.noise(screen);
+            yard.speech(screen,hero,yard.stan,13);
+        }
         if(location==Location::House)house.speech(screen,hero,house.host,12);
         if(barTalk.active())barTalk.drawSpeech(screen,hero.pos);
         if(hasText){

@@ -4,6 +4,8 @@ Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en
 
 En la mansión, los dos robos comparten los [efectos del despacho](research/despacho.md) y el movimiento de cámara. El segundo robo conserva la salida por la ventana al saltar la búsqueda. Falta comparar la duración de las intervenciones y las animaciones con la edición original y revisar las llamadas restantes de la sala 53.
 
+En el astillero funcionan los cobros de la máquina de grog y la selección de banderines según la cámara. Falta comparar la cadencia con el original y revisar las transiciones entre niveles de los objetos 680 y 681.
+
 En la sala 42 se aplican los cambios de paleta y la flotación del [final del contador de aire](research/aire.md). Falta confirmar en la ejecución original qué coordenada devuelve cada objeto al calcular la cuerda y comparar la cadencia con el original.
 
 La sala 42 anima la superficie, los peces y las algas mientras se explora el fondo del mar. Queda comparar la velocidad de los giros y la superposición con el original, y comprobar la duración de las frases de los paseantes que llegan a los 90 segundos.

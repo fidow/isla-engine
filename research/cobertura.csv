@@ -682,13 +682,13 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 58,OC_0670,parcial,game/rooms/costa.hpp,"Inspección de objetos, raíz y recogida y uso del pétalo",src/salas/DISK_0004/LE/LF_0058/RO/OC_0670.sc,1fa70e24be0c3f205a5322a10a0b0849be739f35d44d420e5213c1625952ded6
 59,EN,parcial,game/rooms/astillero.hpp,"Visita, selección de barco, financiación, negociación, carta y compra",src/salas/DISK_0004/LE/LF_0059/RO/EN.sc,e7bb4adfd1ce3e10cc04ad59cc42ee821d09a540dc31e3f10e1ef04b2820b176
 59,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/EX.sc,d774e9e848143bc8ff83b509899d46cfcb79134b9f9d9e8b5118e3bc251005ab
-59,LS_0200,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/LS_0200.sc,e31dd9cc135cc93756727f6a62d151b7f59dfbdce91f3f0824172080f0c0bb65
+59,LS_0200,parcial,game/rooms/astillero.hpp,"Espera de cámara, tres ruidos escritos y reacción al quedar sin bebida",src/salas/DISK_0004/LE/LF_0059/RO/LS_0200.sc,e31dd9cc135cc93756727f6a62d151b7f59dfbdce91f3f0824172080f0c0bb65
 59,LS_0201,parcial,game/rooms/astillero.hpp,"Visita, selección de barco, financiación, negociación, carta y compra",src/salas/DISK_0004/LE/LF_0059/RO/LS_0201.sc,640d447ecce1f8a33ba4ec43191c830ebda6456f91748d74a8dcca87254a0702
 59,LS_0202,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/LS_0202.sc,8a4d62ad19afa09bf368a2a54c04ea84f99a36bee72e81ae192ad8f1e66811dc
 59,LS_0203,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/LS_0203.sc,3d190faece41bbf3164553ffdd625fcc1bd6b411c3818ee6a2a50a5b9684d9f6
 59,LS_0204,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/LS_0204.sc,22ae6f42bd79f6162027cc2bc4a34bc81a7efbce7def6cc9eca1761056faf3e5
-59,LS_0205,parcial,game/rooms/astillero.hpp,Animación aproximada de las luces del astillero,src/salas/DISK_0004/LE/LF_0059/RO/LS_0205.sc,cf433f7f8a2f1c3de4e5d765a9999a3257ac70e460837cfba3f42be53cdb6a8c
-59,OC_0671,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, máquina, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0671.sc,a295cb21a0a063c1591e8a67bfd090d32942485f061518560582f94b0ef41819
+59,LS_0205,parcial,game/rooms/astillero.hpp,Tres selecciones de banderines por paso según el centro de la cámara,src/salas/DISK_0004/LE/LF_0059/RO/LS_0205.sc,cf433f7f8a2f1c3de4e5d765a9999a3257ac70e460837cfba3f42be53cdb6a8c
+59,OC_0671,parcial,game/rooms/costa.hpp,"Máquina de grog, examen, mandos, empujón, tirón y pago de un doblón",src/salas/DISK_0004/LE/LF_0059/RO/OC_0671.sc,a295cb21a0a063c1591e8a67bfd090d32942485f061518560582f94b0ef41819
 59,OC_0672,parcial,game/rooms/costa.hpp,Descripciones antes y después de comprar el barco,src/salas/DISK_0004/LE/LF_0059/RO/OC_0672.sc,28bb15abb0e3d16a0d5ab23effebe84a6538af11345ee15951c8248b64fb8b6a
 59,OC_0673,parcial,game/rooms/costa.hpp,Descripciones antes y después de comprar el barco,src/salas/DISK_0004/LE/LF_0059/RO/OC_0673.sc,a33b2b1844293e859da94c4c600e4f76fcfc3cd916456d99484a1f6a6a7ef5e1
 59,OC_0674,parcial,game/rooms/costa.hpp,Descripciones antes y después de comprar el barco,src/salas/DISK_0004/LE/LF_0059/RO/OC_0674.sc,efab93969fc9b418bf3059fcf852f42fe3d528db6f4a9eb01a07847d54bf3da4
@@ -696,11 +696,11 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 59,OC_0676,parcial,game/rooms/costa.hpp,Descripciones antes y después de comprar el barco,src/salas/DISK_0004/LE/LF_0059/RO/OC_0676.sc,95a6d173da6e8333c67dd7977170daec80fb35f5cce5d55595480c93e0afda50
 59,OC_0677,parcial,game/rooms/costa.hpp,Descripciones antes y después de comprar el barco,src/salas/DISK_0004/LE/LF_0059/RO/OC_0677.sc,00f316e580809c416a6e0cbd7a97377d26f1a11b96302ae5fedd33d8357104e4
 59,OC_0678,parcial,game/rooms/costa.hpp,Descripciones antes y después de comprar el barco,src/salas/DISK_0004/LE/LF_0059/RO/OC_0678.sc,99225e1a95fe1f64ee8317992986cc8e15b1cefe1482671a009a21bcde16d635
-59,OC_0679,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, máquina, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0679.sc,57dfa9d067c8a379571e57109747b712b404f3d3639007df019de9e6d1dbb403
+59,OC_0679,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0679.sc,57dfa9d067c8a379571e57109747b712b404f3d3639007df019de9e6d1dbb403
 59,OC_0680,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0680.sc,498af4dc6edb3bfbf2464a3892fee88bf39766d945d5a706914829c3381269b7
 59,OC_0681,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0681.sc,ff7605f689aae43af5478de5555ff37c11737cd2e1a4f19a6927ef0dc601ff7a
 59,OC_0682,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0682.sc,0ef79b5f72fbdb805cd2d55f585c1d17780c8bd8bebb9ecb81253924cf3252bc
-59,OC_0683,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, máquina, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0683.sc,ac58e042a9ac58cf00deb4e4ffe34fa8efb3db0f7a39fc19b79db41a566f8271
+59,OC_0683,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0683.sc,ac58e042a9ac58cf00deb4e4ffe34fa8efb3db0f7a39fc19b79db41a566f8271
 59,OC_0684,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0684.sc,e6e452610637084717dab6b9860003dd38e9077713d1e7a54f2c0a0808086f7f
 59,OC_0685,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0685.sc,f475da5cfda71a860b94dc5bb9f554ddd60be48a78e5d8ec5ab332996a0094f1
 59,OC_0686,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0686.sc,2231f6ebdee2c57a88801c1d9dbb963f766e16822072b53bce72ccd564d278e4
@@ -729,8 +729,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 59,OC_0709,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0709.sc,6b02b400562959bf95f61c8fce3cd62de89ca23f294ab77c0927f44ae0c227fd
 59,OC_0710,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0710.sc,581e78668749448575d48c6e7903e24042a0d06f870f0761b9ef78bf38d8469e
 59,OC_0711,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0711.sc,ab1a7163d8ce2392ba549d903007719a23f657f7e6dec9f74a18a43e7b38e6c2
-59,OC_0712,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, máquina, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0712.sc,205f01340270399c2667d1ebe759cd976eef3677541a0e2a6d5ff4571f43d504
-59,OC_0800,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, máquina, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0800.sc,d1741352cfb7b795ef0f72a86e6eea7982d93c3b67c3412280520e680473996a
+59,OC_0712,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0712.sc,205f01340270399c2667d1ebe759cd976eef3677541a0e2a6d5ff4571f43d504
+59,OC_0800,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0800.sc,d1741352cfb7b795ef0f72a86e6eea7982d93c3b67c3412280520e680473996a
 59,OC_0907,parcial,game/cinematics/desenlace.hpp,"Recogida, examen y uso de la cerveza en el astillero",src/salas/DISK_0004/LE/LF_0059/RO/OC_0907.sc,8d3bbce9ac83cc4f049d94f90527ee49af98fc3ad0b24dd1f8f5134fec6be2a1
 59,OC_0924,parcial,game/cinematics/desenlace.hpp,"Recogida, examen y uso de la cerveza en el astillero",src/salas/DISK_0004/LE/LF_0059/RO/OC_0924.sc,8003e43a54435ee30f37310b4d4e9296c2c84a36c682780d31de71b55db6f677
 59,OC_0926,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0926.sc,b58653ebdb597b208a16e6a2dfc9072e1c97f09e0eb1c5d4c5ee220b6927e8d0

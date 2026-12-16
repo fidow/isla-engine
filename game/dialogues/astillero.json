@@ -68,5 +68,27 @@
   ],
   "before_luxury": [
     "¡Vaya barco más bonito!"
+  ],
+  "machineCoins": [
+    "Los doblones son la moneda nacional."
+  ],
+  "machineOn": [
+    "Ya está encendida."
+  ],
+  "machineOff": [
+    "¿Y dejar que se caliente el grog?",
+    "Ni hablar."
+  ],
+  "machineOpen": [
+    "Seguro que hay una forma más honesta para conseguir cambio."
+  ],
+  "machineNoise": [
+    "Raca",
+    "Raca",
+    "Raca"
+  ],
+  "machineEmpty": [
+    "Vaya.",
+    "Nada."
   ]
 }

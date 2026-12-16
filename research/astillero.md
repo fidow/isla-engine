@@ -1,0 +1,46 @@
+# Máquina de grog y banderines del astillero
+
+En la sala 59, los listados de `src/salas/DISK_0004/LE/LF_0059/RO` distinguen la selección de verbo, la secuencia de la máquina y la animación del fondo. `python research/stan.py` contrasta sus operandos y las páginas de `game/dialogues/astillero.json` con la extracción.
+
+## OC 671
+
+La máquina ocupa un rectángulo de 32 × 40 desde (256, 48). El punto de aproximación es (268, 97). La numeración de verbos sigue SC 22 de la sala 10.
+
+| Verbo | Entrada hexadecimal | Comportamiento |
+|---|---|---|
+| 90, predeterminado | 003C | Selecciona usar mediante Var[181] = 8. |
+| 1, abrir | 0141 | machineOpen |
+| 4, encender | 00FA | machineOn |
+| 5, apagar | 0110 | machineOff, dos páginas |
+| 6, empujar y 7, tirar | 00F6 | Ejecutan LS 200 sin cobrar. |
+| 8, usar | 00B4 | Con el objeto 497 cobra un doblón y arranca LS 200. En otro caso espera a la cámara en 00CC y muestra machineCoins. |
+| 9, mirar | 0042 | Seis páginas de machine con salto a 00AD y una página en blanco al final. |
+
+En 00BB se llama al verbo interno 250 de OC 497 con [0,1]. El monedero de la sala 38 suma lo recibido y resta lo gastado. En `game/rooms/costa.hpp` se exige saldo positivo para pagar y se descuenta una sola unidad. El índice de respuestas directas solo reconoce abrir, encender y apagar porque las otras entradas incluyen control de flujo o instrucciones adicionales.
+
+## LS 200
+
+Tras esperar a la cámara en 0005, el guion imprime tres veces «Raca» con alineación izquierda. Las abscisas 421, 399 y 439 se miden restando el centro de la cámara. En una ventana de 320 píxeles equivalen a restar el borde izquierdo a las coordenadas siguientes.
+
+| Instrucción | Posición en la sala | Color | Pasos de espera |
+|---|---|---|---|
+| 0012 | (261, 52) | 4 | 3 |
+| 0030 | (239, 65) | 12 | 3 |
+| 004E | (279, 70) | 4 | 7 |
+
+Son efectos escritos de machineNoise. El guion no llama al mezclador. En 0065 y 0073 se muestran las páginas de machineEmpty. Entre ellas hay una espera y una orden de animación 246 en 006F. El motor reproduce los mensajes y las trece esperas de los ruidos. Quedan por contrastar la orden 246, la pausa en blanco al mirar y la sincronización de cámara de la respuesta sin monedas.
+
+## LS 205
+
+EN inicia LS 205 en 002E antes de comprobar la compra y la aparición de Stan. Cada pasada elige tres imágenes mediante sorteos en un intervalo inclusivo. En 008C se repite el sorteo si la imagen ya está activa. El contador avanza al dibujar, de modo que un grupo puede cambiar varias veces antes de la pausa de 00A3.
+
+| Centro de cámara | Objetos elegibles |
+|---|---|
+| Menos de 192 | 693–701 |
+| 192–239 | 696–701 |
+| 240–343 | 699–701 |
+| 344–428 | 699–704 |
+| 429–455 | 699–707 |
+| Desde 456 | 699–710 |
+
+En `game/rooms/astillero.hpp` cada terna de imágenes comparte un estado. El centro es el desplazamiento horizontal más 160. El generador pseudoaleatorio es propio y no se ha contrastado la secuencia exacta de imágenes con una ejecución original. Los tres bloques conservan cobertura parcial.

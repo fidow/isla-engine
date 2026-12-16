@@ -201,12 +201,45 @@ struct Yard:BranchDialogue {
         else if(phase==Phase::Sale){shop.redeemed=compass=true;phase=Phase::Idle;}
         return false;
     }
-    int tick=0;
+    // LS 205 escoge tres imágenes por pasada, según el centro de la cámara.
+    std::array<int,6> flags{};
+    unsigned seed=590205;
+    static std::pair<int,int> range(int center){
+        return {center<192?693:center<240?696:699,
+                center<344?701:center<429?704:center<456?707:710};
+    }
+    void flutter(int camera){
+        auto [first,last]=range(camera+160);
+        for(int i=0;i<3;++i){
+            int id;
+            do {
+                seed=1664525u*seed+1013904223u;
+                id=first+int((seed>>8)%unsigned(last-first+1));
+            }while(flags[(id-693)/3]==id);
+            flags[(id-693)/3]=id;
+        }
+    }
+    // LS 200. Esperar al encuadre antes de escribir los tres ruidos.
+    int rattle=-1;
+    bool shaking()const{return rattle>=0;}
+    bool machineStep(int camera,int x){
+        if(!shaking()||camera!=std::clamp(x-160,0,320))return false;
+        if(++rattle<=13)return false;
+        rattle=-1;
+        return true;
+    }
+    void noise(Screen& screen)const{
+        if(rattle<1)return;
+        constexpr Point at[]={{261,52},{239,65},{279,70}};
+        int n=rattle<=3?0:rattle<=6?1:2;
+        auto p=at[n];
+        screen.label(lines.at("machineNoise")[n],{p.x-screen.camera,p.y},n==1?12:4);
+    }
     void draw(Screen& screen)const{
         auto tile=[&](int id){Town::tile(screen,scene,tiles,id);};
         if(!busy())tile(712);
         else tile(682);
-        for(int start=693;start<=708;start+=3)tile(start+((tick/4+start/3)%3));
+        for(int id:flags)if(id)tile(id);
         if(!busy())return;
         auto index=nearest(scene.map,stan.pos).area;
         auto& area=scene.map.areas[index];

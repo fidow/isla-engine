@@ -82,4 +82,29 @@ for name,item,offset in [('readCard',683,0),('readCompass',800,0),('vacation',71
 for i,label in enumerate(['blue','small','viking','seaMonkey','wreck','plain','luxury'],672):
     for j,prefix in enumerate(['after_','before_']):
         assert objects[prefix+label]==source[f'059:OC#{i:04}'][j]
-print('Mapa, crédito, entrega de la carta y 19 textos de objetos contrastados')
+def yard_script(name):
+    return (yard/(name+'.sc')).read_text('latin1')
+machine=yard_script('OC_0671')
+assert '01 41 01 04 fa 00 05 10 01 06 f6 00 07 f6 00 08 b4 00 09 42 00 5a 3c 00 00' in machine
+assert '003C: Var[181] = 8;' in machine and '00B4: unless (Local[0] == 497) goto 00CC;' in machine
+assert '00BB: startObject(497,250,[0,1]);' in machine
+assert re.findall(r'(\w{4}): startScript\(200,\[\]\);',machine)==['00C6','00F6']
+obj=next(o for o in json.loads((root/'game/rooms/0059.json').read_text('utf8'))['objects'] if o['id']==671)
+assert (obj['x'],obj['y'],obj['width'],obj['height'],obj['approach'])==(256,48,32,40,[268,97])
+for i,key in enumerate(['machineCoins','machineOn','machineOff','machineOpen'],2):
+    assert objects[key]==source['059:OC#0671'][i]
+rattle=yard_script('LS_0200')
+assert '0005: WaitForCamera();' in rattle and '006F: animateCostume(VAR_EGO,246);' in rattle
+assert [int(x)-160 for x in re.findall(r'(\d+) - VAR_CAMERA_POS_X',rattle)]==[261,239,279]
+assert re.findall(r'Left\(\),Color\((\d+)\),Pos\(Local\[0\],(\d+)\)',rattle)==[('4','52'),('12','65'),('4','70')]
+assert [part.count('breakHere()') for part in rattle.split('print(255,')[1:]]==[3,3,7]
+assert [[line] for line in objects['machineNoise']+objects['machineEmpty']]==source['059:LS#0200']
+assert len(objects['machineNoise'])==3
+flags=yard_script('LS_0205')
+assert '002E: startScript(205,[],F);' in entry
+assert re.findall(r'VAR_CAMERA_POS_X < (\d+)',flags)==['192','240','344','429','456']
+assert list(map(int,re.findall(r'Local\[[12]\] = (\d+);',flags)))==[693,701,696,701,699,701,699,704,699,707,699,710]
+for step in ('Local[4] = 1','getRandomNr(Local[0])','unless (getState(Local[3]) == 0) goto 007E',
+             'drawObject(Local[3],255,255)','Local[4]++','unless (Local[4] > 3) goto 007E'):
+    assert step in flags
+print('Mapa, crédito, entrega de la carta, máquina de grog, banderines y 25 entradas contrastados')
