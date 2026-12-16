@@ -1,6 +1,6 @@
 # Compilar y jugar con el motor independiente
 
-## Composición del laberinto (0.62.0)
+## Composición del laberinto (0.61.1)
 
 Cada capa de `game/rooms/laberinto.json` contiene un identificador de imagen y su posición en la sala. El compilador asocia a cada PNG de la sala 39 una máscara de un bit del mismo tamaño en `assets/object-masks/0039-NNNN-1.png`. Al mover una capa en el editor, la imagen y la máscara se desplazan juntas.
 
@@ -14,7 +14,7 @@ Al dibujar el fondo, `Screen` descarta los planos compuestos del fotograma anter
 
 El camarote (7), la bodega (8), la tienda (30), el astillero (59), el santuario (69) y el acantilado (70) tienen dos planos. El segundo del camarote está vacío en los datos originales. Se conserva para que un actor en profundidad 2 pueda pasar delante de lo que oculta el plano 1. La prueba `tests/debug.cpp` compara las huellas de los planos originales. Si cambias esas imágenes de forma intencionada, revisa las huellas de referencia de la prueba.
 
-Las máscaras locales de objetos se conservan aparte en `assets/object-masks`. Los nombres indican sala, objeto y número de plano. Hay 593 PNG completos y cinco JSON parciales con filas de bits. Cada signo de interrogación representa un píxel sin información. Desde 0.62.0 se aplican las máscaras locales de las piezas del laberinto. Queda validar los demás objetos.
+Las máscaras locales de objetos se conservan aparte en `assets/object-masks`. Los nombres indican sala, objeto y número de plano. Hay 593 PNG completos y cinco JSON parciales con filas de bits. Cada signo de interrogación representa un píxel sin información. Desde 0.61.1 se aplican las máscaras locales de las piezas del laberinto. Queda validar los demás objetos.
 
 ## Música en la web
 

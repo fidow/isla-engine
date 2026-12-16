@@ -1,6 +1,6 @@
 # Estado del motor independiente
 
-## 0.62.0 · Máscaras del laberinto
+## 0.61.1 · Máscaras del laberinto
 
 El personaje se oculta tras las piezas de la sala 39 según su posición en cada combinación. La prueba nativa de depuración contrasta 30 composiciones de 640 × 144 con las huellas derivadas de los recursos y comprueba el cruce de cámara. El recorrido en Chromium pasó por el laberinto, el cambio de mitad y la carga. Windows x64 y Linux x86_64 superaron las 13 pruebas nativas en cada plataforma. La compilación web aislada desde el ZIP de fuentes produjo cuatro archivos idénticos a los de la compilación local. Se validaron los cuatro paquetes con `python tests/distribucion.py --servidor --compilacion`. Falta comparar la escena con una captura de la ejecución original.
 

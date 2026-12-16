@@ -86,7 +86,11 @@ python tests/laberinto.py
 
 Para generar un ZIP de fuentes con el motor, el editor y los recursos ejecuta `python tools/fuentes.py`. Los paquetes se escriben en `dist/nativo/`.
 
-## Generar una release
+## Versiones y releases
+
+Durante el desarrollo, los cambios pequeños incrementan el último número (`0.61.0` → `0.61.1` → `0.61.2`). Se prueban localmente. Un cambio grande incrementa el segundo número y reinicia el último (`0.61.2` → `0.62.0`). Reservamos `1.0.0` para el juego terminado y verificado según los [criterios de finalización](docs/objetivo.md).
+
+Las compilaciones de GitHub se reservan para cambios grandes y la versión final.
 
 En [GitHub Actions](https://github.com/fidow/isla-engine/actions/workflows/release.yml), usa **Run workflow** para compilar y comprobar Windows, Linux y web sin publicar. El artefacto `release` reúne los paquetes, las fuentes editables, el informe y las huellas SHA-256.
 
