@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+El [vuelo a la isla](research/vuelo_isla.md) ya enlaza el mar, el título musical y la playa en F8. Queda conectar la cubierta con la entrada en el mar y contrastar la cadencia con DOS.
+
 Los [encuentros de Herman](research/herman.md) en la cima, la charca, la explanada, las tres playas y el fuerte comparten las preguntas y conservan el orden de las visitas. Queda activar la visita del fuerte por la vía normal y contrastar el movimiento y los gestos del personaje.
 
 Los [reintentos](research/caidas.md) del final ya recorren cuatro salas. El reloj avanza durante las descripciones y la escala de los vuelos depende de la distancia restante. Falta comparar con DOS la velocidad a cada escala, la cámara y el tiempo de los rótulos.

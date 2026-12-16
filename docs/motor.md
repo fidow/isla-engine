@@ -73,7 +73,7 @@ Salta primero a un destino. Pulsa **I** o abre **F8 → Objetos**. Elige un núm
 
 Los saltos usan una ruta preparada. Un salto nuevo o **R** vuelve al inventario inicial de ese destino. **F2** y **F4** guardan y recuperan una copia temporal mientras sigues en depuración. **F9** descarta la prueba y recupera la partida normal.
 
-**Isla** permite probar la parte III independientemente del viaje. Elige **1** para ver el título y escuchar la pista 106. Esc avanza a la playa y luego permite saltar por separado al mono y a Herman. Cuando estés solo, haz clic para levantarte. Con **3** puedes empezar a explorar directamente. Prueba a coger el plátano del suelo, mirar el papel del árbol, usar la barca o caminar hacia la jungla. La pista 116 suena en el mapa. Pulsa en la playa del sur para regresar.
+**Isla** permite probar la parte III independientemente del viaje. Elige **1** para ver el vuelo sobre el mar y a continuación el título con la pista 106. Esc durante el vuelo pasa al título. Desde allí Esc avanza a la playa y luego permite saltar por separado al mono y a Herman. Cuando estés solo, haz clic para levantarte. Con **3** puedes empezar a explorar directamente. Prueba a coger el plátano del suelo, mirar el papel del árbol, usar la barca o caminar hacia la jungla. La pista 116 suena en el mapa. Pulsa en la playa del sur para regresar.
 
 ### Los cinco mapas y el fuerte
 

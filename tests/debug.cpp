@@ -330,14 +330,28 @@ int main(){
     if(!paused||scene.get()!=intro||menu.active()||!menu.slot.empty())return 53;
     using Landing=lookout::departure::Landing;
     auto island=create(destinations[PartThree]);
-    if(!island||island->music()!=&lookout::landingMusic||!saveGame(*island).empty())return 61;
+    if(!island||island->landing.stage!=Landing::Flight||island->music())return 389;
+    island->skip();
+    if(island->landing.stage!=Landing::Title||island->music()!=&lookout::landingMusic)return 390;
+    island=create(destinations[PartThree]);
+    constexpr int altitude[]={95,95,95,94,93,91,89,86,83,79,75,70,65,59,53,46,39,31,23,14};
+    constexpr int sizeAt[]={4,8,13,19,26,34,43,53,64,76,89,103,118,134,151,169,188,208,229,251};
+    for(int frame=0;frame<20;++frame){
+        auto& state=island->landing;
+        if(state.stage!=Landing::Flight||state.flight.y!=altitude[frame]||state.flight.scale!=sizeAt[frame]
+           ||!saveGame(*island).empty()||island->music())return 391;
+        island->draw();
+        if(island->screen.camera)return 392;
+        island->step();
+    }
+    if(island->landing.stage!=Landing::Title||island->music()!=&lookout::landingMusic||!saveGame(*island).empty())return 61;
     island->skip();
     if(island->landing.stage!=Landing::Approach||island->music())return 62;
     island->skip();
     if(island->landing.stage!=Landing::Arrival)return 63;
     island->skip();
     if(island->landing.stage!=Landing::Buried)return 64;
-    island=create(destinations[Arrival]);
+    island=create(destinations[PartThree]);
     for(int t=0;t<4000&&island->landing.stage!=Landing::Buried;++t){
         island->step();
         if(t%10==0)island->draw();
@@ -347,6 +361,23 @@ int main(){
     auto run=[&](int n){while(n-->0)island->step();island->draw();};
     run(20);
     if(island->landing.busy())return 66;
+    {
+        auto restored=lookout::loadGame(saveGame(*island));
+        if(!restored||restored->location!=lookout::Location::Beach||restored->hero.pos!=lookout::Point{344,105}
+           ||restored->landing.stage!=Landing::Free||restored->music())return 393;
+        for(int page:{0,1}){
+            island->cabin.page=restored->cabin.page=page;
+            island->draw();restored->draw();
+            for(int y=153;y<198;++y)for(int x=157;x<320;++x)
+                if(island->screen.pixels[y*320+x]!=restored->screen.pixels[y*320+x])return 394;
+            for(int row:{page?3:1,page?4:2}){
+                restored->click({165,156+row*9},true);
+                if(restored->landing.text.empty())return 395;
+                restored->skip();
+            }
+        }
+        island->cabin.page=0;
+    }
     island->click({165,165});
     if(island->landing.text.empty())return 76;
     island->skip();

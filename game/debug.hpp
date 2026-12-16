@@ -368,7 +368,7 @@ inline std::unique_ptr<Coast> create(const Destination& d){
     if(d.stop==GuideStart)result->cabin.page=1;
     if(d.stop==Stan)result->yard.enter(result->hero,true,result->purse.balance,true);
     if(d.stop==Boarding)result->voyage.begin();
-    if(d.stop==PartThree)result->landing.enter(departure::Landing::Title);
+    if(d.stop==PartThree)result->landing.enter(departure::Landing::Flight);
     if(d.stop==GroveStart)result->landing.visit.pause=16;
     if(result->landing.gap.held)result->cabin.page=2;
     if(d.stop==Arrival)result->landing.enter(departure::Landing::Approach);

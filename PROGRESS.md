@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.66 · Vuelo a la isla
+
+F8 → Isla → 1 comienza en el mar con el traje 83. La secuencia aplica los veinte pares de altura y escala del listado antes del título de la parte III. Esc salta el vuelo y el título por separado. El inventario visible al levantarse en la playa se compara antes y después de guardar. La transición desde la cubierta hasta el inicio del vuelo sigue pendiente. La duración de cada cuadro y la alternancia de imágenes requieren contraste con DOS.
+
+El índice registra 976 de 1.152 bloques con lógica parcialmente implementados (84,7 %). Quedan 176 por revisar.
+
 ## 0.61.65 · Los cinco plátanos
 
 El inventario permite desplegar el grupo para examinar o entregar cada unidad por separado. El mono recibe el plátano seleccionado cuando Guybrush termina de acercarse. El guardado recuerda qué unidades se entregaron y conserva la cantidad de las partidas antiguas. La agrupación y las etiquetas de procedencia son ayudas de la interfaz propia.

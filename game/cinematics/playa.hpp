@@ -6,8 +6,28 @@
 namespace lookout::departure {
 struct Landing {
     CaveLighting lights;
-    enum Stage { Free, Title, Approach, Dance, Calls, Retreat, Arrival, Wait, Speech, Exit, Buried, Rise };
+    enum Stage { Free, Flight, Title, Approach, Dance, Calls, Retreat, Arrival, Wait, Speech, Exit, Buried, Rise };
     Stage stage=Free;
+    // SC 104, 0080–00D6. La altura se presenta antes de restar la velocidad.
+    // La escala aumenta en 3, 4, 5… antes de presentar cada cuadro.
+    struct SeaFlight {
+        int y=95,scale=4;
+        bool advance(int frame){
+            int next=scale+frame+3;
+            if(next>255)return false;
+            y-=(frame-1)/2;
+            scale=next;
+            return true;
+        }
+        void draw(Screen& screen,int frame)const{
+            auto& seaRoom=sea::scene;
+            screen.camera=0;
+            screen.palette=seaRoom.colors;
+            screen.mask=seaRoom.mask;
+            screen.background(seaRoom.background,0);
+            Actor{islandFlight,{164,y},Front,{},frame,6}.render(screen,0,scale,0);
+        }
+    } flight;
     int tick=0,speech=0,pending=0,selectedItem=0;
     bool banana=false;
     enum class Bunch { OnPalm, OnSand, Taken };
@@ -55,6 +75,7 @@ struct Landing {
     void enter(Stage next){
         stage=next;tick=0;text.clear();
         switch(next){
+            case Flight:flight={};break;
             case Approach:animal.path={{294,109}};break;
             case Dance:animal.pose=7;animal.path={{234,109},{294,109},{234,109},{294,109}};break;
             case Calls:animal.pose=0;break;
@@ -78,7 +99,8 @@ struct Landing {
         if(atlas.tribe.phase==VillageVisit::Escape)atlas.tribe.clock=300;
         if(!gap.busy())gap.selected=0;
         if(!visit.locked())visit.offer=GroveVisit::None;
-        if(stage==Title)enter(Approach);
+        if(stage==Flight)enter(Title);
+        else if(stage==Title)enter(Approach);
         else if(stage>=Approach&&stage<=Retreat)enter(Arrival);
         else if(stage>=Arrival&&stage<=Exit)enter(Buried);
         else if(stage==Rise)enter(Free);
@@ -329,6 +351,10 @@ struct Landing {
     }
     void step(Actor& hero,Location& where){
         ++tick;text.step();
+        if(stage==Flight){
+            if(!flight.advance(tick))enter(Title);
+            return;
+        }
         lights.step(where,hero.pos.x);
         if(atlas.art.busy()){atlas.art.step(hero,text);return;}
         if(atlas.telescope.busy()){
@@ -416,6 +442,7 @@ struct Landing {
         }
     }
     void draw(Screen& s,const Actor& hero,const Actions& actions,Location where)const{
+        if(stage==Flight){flight.draw(s,tick);return;}
         if(atlas.home.active()){atlas.home.draw(s,hero,actions,text);return;}
         if(weddingRoom(where)){atlas.wedding.draw(s,hero,where,text,actions,tick);return;}
         if(atlas.navigatorTalk.portrait){atlas.navigatorTalk.draw(s,actions,text);return;}

@@ -878,7 +878,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 19,OC_0266,parcial,game/rooms/costa.hpp,Accesos a la escotilla y al mástil,src/salas/DISK_0005/LE/LF_0019/RO/OC_0266.sc,f2c38424564c629ae5f3ca076db47bc1249fbe1c14fd8cb37b2e6b5ba86c442e
 19,OC_0267,parcial,game/puzzles/tripulacion.hpp,Mirar y hablar con la tripulación amotinada,src/salas/DISK_0005/LE/LF_0019/RO/OC_0267.sc,0f54696dd68fceef420b00a3ba8e40a27edd01675805355ce8b786cd03fefded
 19,OC_0268,parcial,game/rooms/costa.hpp,Vista desde cubierta y llegada ante la isla,src/salas/DISK_0005/LE/LF_0019/RO/OC_0268.sc,6f9aee1738f95401cd44999ab1183a7d2f4da5d0aa2aa8ac1fb958e84d78731c
-19,SC_0104,sin revisar,,,src/salas/DISK_0005/LE/LF_0019/SC_0104.sc,e7bfc109959b158b2d2787ce0d318b441eb744b3dddf7096b5e922e8d73b4d56
+19,SC_0104,parcial,game/cinematics/playa.hpp,"Desde 005E, vuelo en el mar, título de parte III y llegada a la playa desde F8",src/salas/DISK_0005/LE/LF_0019/SC_0104.sc,e7bfc109959b158b2d2787ce0d318b441eb744b3dddf7096b5e922e8d73b4d56
 37,EN,parcial,game/rooms/meathook.hpp,"Recepción, diálogo inicial, tatuaje, nota y propuesta de capitán",src/salas/DISK_0005/LE/LF_0037/RO/EN.sc,d2911653af795262d9d0017eb0931a96321f89641caaea74eb71987d7313bef7
 37,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/EX.sc,4b35c1ed42cdfe8f9b0f07ad03a3b11b6874ed45fb9e41f5c02a7d3fcd7a145e
 37,LS_0200,parcial,game/rooms/meathook.hpp,"Recepción, diálogo inicial, tatuaje, nota y propuesta de capitán",src/salas/DISK_0005/LE/LF_0037/RO/LS_0200.sc,e7ff02c5c76a33866b1782d2e67437ad16ce91ca657e298a7aae1fb2375d054f
@@ -1211,8 +1211,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 73,OC_0765,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/OC_0765.sc,77b3e8294d764e41e03bd4dd32040d3d2056bf9d49c115ce0745d7e48c9bb8eb
 87,EN,sin revisar,,,src/salas/DISK_0006/LE/LF_0087/RO/EN.sc,9490975d4896e42bad150b05e54024b2dafd36d7bd221ffd4c08049bac26de88
 87,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0087/RO/EX.sc,76350b7eca67c114fec0d2e08a84591bfd7285265f1392dced3c7b5ced1f8e35
-98,EN,sin revisar,,,src/salas/DISK_0006/LE/LF_0098/RO/EN.sc,72dd55b0ee05c27600c06f2e9ba2fd815da18a585db9c8775406d57da4ce3feb
-98,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0098/RO/EX.sc,39ca950c0959604d713b019c76dd26fbb2d053da30eee5953d64503a0e3e0140
+98,EN,parcial,game/cinematics/playa.hpp,"Título de pantalla completa, ocultación de acciones y retorno a la escena de playa",src/salas/DISK_0006/LE/LF_0098/RO/EN.sc,72dd55b0ee05c27600c06f2e9ba2fd815da18a585db9c8775406d57da4ce3feb
+98,EX,parcial,game/cinematics/playa.hpp,"Título de pantalla completa, ocultación de acciones y retorno a la escena de playa",src/salas/DISK_0006/LE/LF_0098/RO/EX.sc,39ca950c0959604d713b019c76dd26fbb2d053da30eee5953d64503a0e3e0140
 1,EN,parcial,game/rooms/archipielago.hpp,"Tres playas, desembarco, botella y notas",src/salas/DISK_0007/LE/LF_0001/RO/EN.sc,42897a5e10ae69645c2ce8c01edfc69a700c60350531fde33092e3ee4b0b5c6c
 1,EX,parcial,game/cinematics/visita_herman.hpp,Visita única de Herman para las tres playas y retirada al salir,src/salas/DISK_0007/LE/LF_0001/RO/EX.sc,cb781f51fc52e7219827f3423884b4493a19ec6ff2a436bf4ce6e59c939d15b9
 1,LS_0200,parcial,game/cinematics/visita_herman.hpp,Visita única de Herman para las tres playas y retirada al salir,src/salas/DISK_0007/LE/LF_0001/RO/LS_0200.sc,886830789a8ea5a9a778a1a1265fc2dd3472a3d944db41accde9e736491fd03b
