@@ -1,5 +1,13 @@
 # Compilar y jugar con el motor independiente
 
+## Interacciones a distancia (0.61.4)
+
+En el selector de depuración, elige **Rutas → 2** y usa Mirar sobre el sol del río. El personaje permanece en su sitio. La siguiente entrada normal en el cauce omite el comentario sobre el calor. Las partidas anteriores conservan el comportamiento inicial. El guardado añade la marca opcional `SUN` antes de `PEAK` después de interactuar con el sol.
+
+En **Brújula y llave**, examina el cuadro situado a la izquierda de la llave. La inspección y las demás respuestas del cuadro se ejecutan sin acercarse al capitán. Cruzar la línea de alarma al intentar llegar a la llave sigue activando la búsqueda.
+
+En el [editor de salas](../editor/README.md) puedes cambiar la propiedad `interactAtDistance` del cuadro y el sol. El editor conserva las coordenadas del punto de llegada al activar la opción. La prueba nativa contrasta las frases, la posición, la alarma y el guardado. `python tests/distancia.py` comprueba la aparición y retirada del texto en la web.
+
 ## Bodega del barco (0.61.3)
 
 En **F8 → Viaje → 3** puedes abrir y examinar los barriles del extremo derecho y el grupo de baúles delante de la escalera. Para probar el vino, abre y mira dentro del baúl de la esquina inferior derecha. Selecciona Abrir, Cerrar o Mirar sobre el vino del inventario. Mirar tiene dos páginas. Los textos se editan en `game/dialogues/camarote.json`.

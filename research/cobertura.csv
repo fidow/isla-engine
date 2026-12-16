@@ -13,7 +13,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,OC_0120,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/OC_0120.sc,209b0334dfee485712eefeef798afe21472bb775d227c77871ea4fb7d6a3994d
 10,OC_0121,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/OC_0121.sc,4744f9047dff8612e35737b1d02722dfa87fe089a16557594025e03f834379a6
 10,SC_0001,parcial,game/rooms/costa.hpp,Selección de pistas musicales,src/salas/DISK_0001/LE/LF_0010/SC_0001.sc,4b096e23b693e069684a148bccadf25c88427c2943d4587611e88357e81b4f9b
-10,SC_0002,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0002.sc,e973d7772d3475c82f799d3c5e074b5a9b8e2cb74bd1861b102d30c334d02d39
+10,SC_0002,parcial,game/puzzles/iman.hpp,Omisión del acercamiento para el cuadro y el sol. Solo la rama de clase 8 en 02B2,src/salas/DISK_0001/LE/LF_0010/SC_0002.sc,e973d7772d3475c82f799d3c5e074b5a9b8e2cb74bd1861b102d30c334d02d39
 10,SC_0003,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0003.sc,0b9afa5e30c30cc61dd12036b659ff8a04faf69253e1f754950f79fea6a8cf9d
 10,SC_0004,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0004.sc,0bca108b62919c735c066d2e7d8c977b08c7e8373f753aac170029249adb598c
 10,SC_0005,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0005.sc,c26dff57f26971c2f8707f82c2e73aeefdfd117da8e5366ffb3aab14886214dc
@@ -1192,7 +1192,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 72,LS_0200,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/LS_0200.sc,9f4be5a299790f6a92aaa02d43f0aff0e50eb5ac8e38fdff09cca1b476c2b349
 72,LS_0201,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/LS_0201.sc,930eaad656e4889e31c73187cd0e8a082b7946c9a5c8a89980bb6540865735f1
 72,LS_0202,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/LS_0202.sc,b02437e3d23f298887275b5e0c12d9540b86bd22c9c9a1c2a71b52ba3e1ac17c
-72,OC_0301,sin revisar,,,src/salas/DISK_0006/LE/LF_0072/RO/OC_0301.sc,8d5e851497cc1aafbe81018ccd2ae19fef1b5224a21ed116db9cfb97c4227988
+72,OC_0301,parcial,game/puzzles/iman.hpp,Inspección del cuadro a distancia y respuesta genérica sin invadir la zona de alarma,src/salas/DISK_0006/LE/LF_0072/RO/OC_0301.sc,8d5e851497cc1aafbe81018ccd2ae19fef1b5224a21ed116db9cfb97c4227988
 72,OC_0754,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/OC_0754.sc,d3e1672402e3631a447d297ca357069cbeafe08b5f8021e452e0446dc027f272
 72,OC_0755,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/OC_0755.sc,fa2af7ba9ce6777bbba19de647caf50c40e75dab090bb0e478b6c6f3ef87b940
 72,OC_0756,sin revisar,,,src/salas/DISK_0006/LE/LF_0072/RO/OC_0756.sc,1cdf7039add18fd897a411055273e4aaebad21126be96ced292f82c56005f16a
@@ -1442,7 +1442,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 15,OC_0191,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0191.sc,e1be48a448e232813259171f1dc8a6c247e4fd93e422e81ee864396f2eea3da1
 15,OC_0192,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0192.sc,241fa380c76425b30efda7ab66082c9ed0585b4b3b236f67d22141741f67bed7
 15,OC_0193,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0193.sc,cbf9f8c72e7d125ce43d7e8e9626f8d0761921f356a0898ab7784b0a003ec09d
-15,OC_0194,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0194.sc,a2fdbd396f9410a2f36e5e3c31a11592ab47a3bcb9d78acfbee7db2a40a39e30
+15,OC_0194,parcial,game/rooms/archipielago.hpp,"Mirar el sol, caminar hacia él y recordar la interacción al volver al río",src/salas/DISK_0008/LE/LF_0015/RO/OC_0194.sc,a2fdbd396f9410a2f36e5e3c31a11592ab47a3bcb9d78acfbee7db2a40a39e30
 15,OC_0195,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0195.sc,cbef7a67df0ed1a4f8926af62dde256bf88596a24a0b8730d851dae6db86d987
 15,OC_0196,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0196.sc,f83f0633cda8411e5a16cca0e9591c8dbf49d3eef5c4cd37b689330a0b5bbc49
 15,OC_0197,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0197.sc,5c6b648227fb612cab4a540b0d54e0f8568e845601913ea2ba8dc09fd052fad0

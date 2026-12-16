@@ -41,6 +41,7 @@ partial(11,'OC122 OC123',atlas,'Camino de vuelta y examen de la roca inicial')
 partial(20,'SC45',peak,'Dos aves y límites por sala')
 partial(4,'OC52',atlas,'Entrada al cauce por el camino inferior')
 partial(15,'EN LS201 LS202 SC44',river,'Animaciones del cauce y aspecto tras la restitución del agua. Falta el inicio de la secuencia.')
+partial(15,'OC194',atlas,'Mirar el sol, caminar hacia él y recordar la interacción al volver al río')
 partial(15,'OC163 OC186 OC190 OC295',atlas,'Roca, nota y dos caminos de regreso al centro')
 partial(40,'EN LS200 LS201 OC572 OC584',river,'Terreno, agua animada y respuestas en la charca')
 partial(40,'OC582',atlas,'Cuerda accesible en la orilla con agua')
@@ -83,6 +84,8 @@ ghosts='game/cinematics/fantasmas.hpp'
 partial(70,'OC746 OC747 OC748',ghosts,'Examinar el barco y embarcar')
 feather='game/puzzles/pluma.hpp'
 magnet='game/puzzles/iman.hpp'
+partial(10,'SC2',magnet,'Omisión del acercamiento para el cuadro y el sol. Solo la rama de clase 8 en 02B2')
+partial(72,'OC301',magnet,'Inspección del cuadro a distancia y respuesta genérica sin invadir la zona de alarma')
 partial(72,'EN LS200 LS201 LS202 OC754 OC755 OC758 OC759',magnet,'Visita jugable, alarma, brújula, llave y puerta')
 partial(74,'EN LS200 LS201 LS202 LS203 OC766 OC767 OC768 OC769 OC770 OC771 OC775',magnet,'Rata, plato, grog, manteca y salida')
 partial(71,'EN LS200 LS201 LS202 OC512 OC522 OC527 OC749 OC750',magnet,'Guardia dormido, herramientas y salida')

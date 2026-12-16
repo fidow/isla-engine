@@ -33,6 +33,7 @@ struct MagnetPuzzle {
         if(o){
             pending=o->id;
             if(secondary)order=pending==750||pending==754||pending==771?Verb::Walk:Verb::Look;
+            if(o->interactAtDistance){h.path.clear();return;}
             p=o->approach;
             if(pending==759&&order==Verb::Use&&item==800)p={181,116};
             else if(pending==759&&order==Verb::Use&&!item){
@@ -47,6 +48,7 @@ struct MagnetPuzzle {
             say(d,id==512?"brig512":id==522?"brig522":"brig527",look?0:1);
         if(id==749&&(take||look)){say(d,"brig749",look?1:0);if(take)tools=true;}
         if(id==754&&walk)FeatherPuzzle::enter(h,l,L::GhostDeck,{85,116},Right);
+        if(id==301)say(d,"captainRoom301",look?0:1);
         if(id==755&&look)say(d,"captainRoom755");
         if(id==758&&(look||verb==Verb::Use))say(d,"captainRoom758",look?0:1);
         if(id==759&&verb==Verb::Use&&item==800&&!key){phase=Attract;clock=0;}

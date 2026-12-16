@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.61.4 · Interacciones a distancia
+
+El cuadro de la habitación del capitán se puede examinar sin que Guybrush camine hacia la alarma. El sol del río admite Mirar e Ir a. La partida conserva el recuerdo de la interacción y puede cargar registros sin esa marca. El editor permite cambiar la opción en ambos objetos y editar las dos zonas adicionales de la bodega. Hay 177 zonas en 32 salas. [Análisis de SC 2, OC 194 y OC 301](research/distancia.md).
+
+Pasaron las 13 pruebas nativas en cada plataforma, Windows x64 y Linux x86_64. En Chromium se comprobaron las dos respuestas a distancia y el cambio en el comentario de entrada al río. También se probaron el editor de salas, la ruta de la llave, la charca y la cumbre. Los cuatro archivos web coinciden con la compilación aislada. Tras esa compilación solo se amplió la prueba de distancia en el ZIP de fuentes. Se verificaron los paquetes y el servidor local.
+
+El índice llega a 863 bloques con correspondencia parcial. De los 786 restantes, 289 contienen lógica por revisar. El resto son 466 registros de objeto sin instrucciones locales y 31 bloques con solo la instrucción final.
+
 ## 0.61.3 · Bodega del barco
 
 El jugador puede abrir y examinar los barriles vacíos y el segundo grupo de baúles oxidados. El vino tiene tres respuestas editables. Mirar conserva la pausa entre sus dos páginas. La bodega alterna seis imágenes en dos zonas y elige entre tres efectos ambientales. La temporización sigue pendiente de comparación. [Referencias y límites](research/bodega.md).

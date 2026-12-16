@@ -138,7 +138,7 @@ struct Atlas {
             }else if(l==L::Fort){
                 if(id==847||(id==842&&!(gap.acquired()&2)))return &o;
             }else if(l==L::River){
-                if(id==185||id==186||id==190||((id==163||id==295)&&!(notes&16)))return &o;
+                if(id==194||id==185||id==186||id==190||((id==163||id==295)&&!(notes&16)))return &o;
             }else if(l==L::Terrace){
                 if(id==291&&!(notes&32))return &o;
                 if(id==246||id==247)return &o;
@@ -169,13 +169,22 @@ struct Atlas {
     }
     void finish(Actor& hero,L& l,int id,Verb order,CrackPuzzle& gap,GroveVisit& visit,Dialogue& text){
         Point p=hero.pos;
+        if(id==194){
+            water.noticedSun=true;
+            if(order==Verb::Look)CrackPuzzle::say(text,"sunGlare");
+            if(order==Verb::Walk){hero.facing=Back;CrackPuzzle::say(text,"sunWalk");}
+            return;
+        }
         if(id==293||id==296||id==297){collect(l,text);return;}
         if(auto e=edge(id)){
             enter(hero,l,e->to,e->next,id==31?Point{66,196}:Point{p.x+e->dx,p.y+e->dy},visit);
         }else if(id==44)enter(hero,l,L::Fort,Foot,{225,127},visit);
         else if(id==847)enter(hero,l,L::West,Foot,{115,58},visit);
         else if(id==185||id==122)enter(hero,l,L::Terrace,Foot,id==185?terrace::approach247:terrace::approach246,visit);
-        else if(id==247)enter(hero,l,L::River,Foot,river::approach185,visit);
+        else if(id==247||id==52){
+            enter(hero,l,L::River,Foot,id==247?river::approach185:Point{164,137},visit);
+            if(!water.noticedSun)CrackPuzzle::say(text,"riverHeat");
+        }
         else if(id==246)enter(hero,l,L::Summit,Foot,summit::approach122,visit);
         else if(id==291&&(order==Verb::Look||order==Verb::Take)){
             if(!notes)CrackPuzzle::say(text,"memoFirst");
@@ -196,7 +205,6 @@ struct Atlas {
             hero.walk(village::scene.map,{506,133});
             tribe.welcome(hero,home.withHerman);
         }
-        else if(id==52)enter(hero,l,L::River,Foot,{164,137},visit);
         else if(id==186||id==190)enter(hero,l,L::Center,Foot,id==186?Point{116,134}:Point{120,135},visit);
         else if(id==163&&order==Verb::Look)water.examine(text);
         else if((id==163&&order==Verb::Take)||(id==295&&(order==Verb::Look||order==Verb::Take))){

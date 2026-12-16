@@ -61,7 +61,7 @@ def room(key,blocked=()):
     emit('inline const Room scene{background,foreground,palette,walkmap,')
     emit(seq(seq(row) for row in info['scaling'])+',{')
     for obj in info['objects']:
-        emit(seq([obj['id'],'U'+json.dumps(obj['name'].strip('@').replace(chr(15),'™'),ensure_ascii=False),seq([obj['x'],obj['y']]),seq([obj['width'],obj['height']]),seq(obj['approach']),obj['facing']])+',')
+        emit(seq([obj['id'],'U'+json.dumps(obj['name'].strip('@').replace(chr(15),'™'),ensure_ascii=False),seq([obj['x'],obj['y']]),seq([obj['width'],obj['height']]),seq(obj['approach']),obj['facing'],str(obj.get('interactAtDistance',False)).lower()])+',')
     emit('}};')
     for obj in info['objects']:
         emit('inline constexpr Point approach'+str(obj['id'])+seq(obj['approach'])+';')

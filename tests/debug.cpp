@@ -138,6 +138,36 @@ int main(){
     for(auto& d:destinations){
         auto scene=create(d);
         if(!scene||scene->location!=d.room){std::printf("Invalid stop %d\n",int(d.stop));++failed;continue;}
+        if(d.stop==RiverStart||d.stop==CaptainStart){
+            auto& g=*scene;
+            auto& state=g.landing;
+            const auto start=g.hero.pos;
+            auto remote=[&](isla::Point p,isla::Verb verb,const char* key,int line,bool right=false){
+                g.draw();
+                g.actions.selected=verb;
+                g.click({p.x-g.screen.camera,p.y},right);
+                for(int i=0;i<6&&state.text.empty();++i)g.step();
+                bool ok=!state.text.empty()&&state.text.current().text==lookout::departure::lines.at(key)[line]
+                    &&g.hero.pos==start&&g.hero.path.empty()&&!state.atlas.magnet.busy();
+                if(!ok)std::printf("Remote action failed %s %d\n",key,line);
+                state.text.clear();
+                return ok;
+            };
+            if(d.stop==CaptainStart){
+                if(!remote({120,58},isla::Verb::Walk,"captainRoom301",0,true))return 141;
+                if(!remote({120,58},isla::Verb::Open,"captainRoom301",1))return 142;
+            }else{
+                auto old=saveGame(g);
+                if(old.empty()||old.find(" SUN")!=old.npos||!lookout::loadGame(old))return 143;
+                if(!remote({273,18},isla::Verb::Look,"sunGlare",0))return 144;
+                if(!remote({273,18},isla::Verb::Walk,"sunWalk",0))return 145;
+                auto record=saveGame(g);
+                auto restored=lookout::loadGame(record);
+                if(!restored||!restored->landing.atlas.water.noticedSun)return 146;
+                auto pos=record.find(" SUN");
+                if(pos==record.npos||lookout::loadGame(record.insert(pos," SUN")))return 147;
+            }
+        }
         if(d.stop==Hold){
             using isla::Verb;
             using namespace lookout;

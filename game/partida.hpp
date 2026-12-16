@@ -83,7 +83,9 @@ inline std::string saveGame(const Coast& game){
            <<' '<<gap.rowing<<' '<<gap.entrance.x<<' '<<gap.entrance.y;
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
-        out<<" RIVER "<<atlas.water.flowing<<' '<<atlas.water.identified<<' '<<atlas.water.talks<<" PEAK "<<atlas.peak.broken;
+        out<<" RIVER "<<atlas.water.flowing<<' '<<atlas.water.identified<<' '<<atlas.water.talks;
+        if(atlas.water.noticedSun)out<<" SUN";
+        out<<" PEAK "<<atlas.peak.broken;
         auto& tribe=atlas.tribe;
         out<<" VILLAGE "<<tribe.picked<<' '<<tribe.west<<' '<<tribe.encounters<<' '<<tribe.replies
            <<' '<<tribe.skull<<' '<<tribe.hole<<' '<<tribe.picker<<' '<<tribe.escaped
@@ -352,7 +354,9 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                         ||water.talks<0||water.talks>8)return {};
                     hasRiver=true;in>>std::ws;
                     if(!in.eof()){
-                        if(!(in>>tag>>atlas.peak.broken)||tag!="PEAK")return {};
+                        if(!(in>>tag))return {};
+                        if(tag=="SUN"){water.noticedSun=true;if(!(in>>tag))return {};}
+                        if(tag!="PEAK"||!(in>>atlas.peak.broken))return {};
                         hasPeak=true;in>>std::ws;
                         if(!in.eof()){
                             auto& t=atlas.tribe;

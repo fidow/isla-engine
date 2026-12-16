@@ -1355,6 +1355,15 @@
   "rockKnown": [
     "También me llevaré esta piedra-mechero."
   ],
+  "riverHeat": [
+    "Vaya, sí que hace CALOR aquí."
+  ],
+  "sunWalk": [
+    "Ah, claro. Caminar hacia el sol."
+  ],
+  "sunGlare": [
+    "¡No quiero que el sol me deslumbre!"
+  ],
   "rockTake": [
     "De paso voy a echar un vistazo a esta nota."
   ],

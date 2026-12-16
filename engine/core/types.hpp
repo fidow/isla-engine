@@ -58,6 +58,7 @@ struct Hotspot {
     std::u32string name;
     Point origin, size, approach;
     int facing;
+    bool interactAtDistance=false;
     bool contains(Point p)const{
         return p.x>=origin.x && p.y>=origin.y && p.x<origin.x+size.x && p.y<origin.y+size.y;
     }

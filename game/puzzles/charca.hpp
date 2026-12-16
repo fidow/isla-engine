@@ -4,6 +4,7 @@
 namespace lookout::departure {
 struct RiverState {
     bool flowing=false,identified=false;
+    bool noticedSun=false;
     int talks=0;
     void examine(Dialogue& text){
         CrackPuzzle::say(text,identified?"rockAgain":"rockFirst");

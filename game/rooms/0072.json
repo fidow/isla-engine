@@ -129,6 +129,7 @@
   "objects": [
     {
       "id": 301,
+      "interactAtDistance": true,
       "name": "cuadro",
       "x": 112,
       "y": 48,

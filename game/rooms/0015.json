@@ -580,6 +580,7 @@
     },
     {
       "id": 194,
+      "interactAtDistance": true,
       "name": "el sol",
       "x": 264,
       "y": 0,

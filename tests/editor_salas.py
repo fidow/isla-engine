@@ -29,6 +29,19 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             page.select_option('#room',room)
             page.wait_for_selector(f'#path:text("{room}.json")')
             assert page.locator('#list button').count()==len(items)
+        for room,number in [('0072',301),('0015',194)]:
+            page.select_option('#room',room)
+            page.locator(f'#list button[value="{number}"]').click()
+            assert page.is_checked('#distance')
+            page.uncheck('#distance')
+            page.click('#undo')
+            assert page.is_checked('#distance') and page.is_disabled('#save')
+            page.uncheck('#distance')
+            with page.expect_response('**/save-room') as saved:
+                page.click('#save')
+            assert saved.value.ok
+            data=json.loads((rooms/(room+'.json')).read_bytes())
+            assert next(o for o in data['objects'] if o['id']==number)['interactAtDistance'] is False
         page.select_option('#room','0007')
         page.locator('#list button[value="89"]').click()
         revision=page.request.get(http.origin+'/room/0007').json()['revision']
@@ -60,6 +73,10 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         assert result.status==409 and data==json.loads(source.read_bytes())
         page.reload()
         page.wait_for_selector('#path:text("0038.json")')
+        for room,number in [('0072',301),('0015',194)]:
+            page.select_option('#room',room)
+            page.locator(f'#list button[value="{number}"]').click()
+            assert not page.is_checked('#distance') and page.is_disabled('#save')
         page.select_option('#room','0007')
         page.locator('#list button[value="89"]').click()
         assert page.input_value('#coord4')=='122'
@@ -99,7 +116,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         browser.close()
         http.shutdown()
     subprocess.run([sys.executable,'tools/recursos.py','recursos.hpp'],cwd=temp,check=True)
-    assert '{89,U"cajón",{113,97},{22,14},{122,126},1}' in (temp/'recursos.hpp').read_text('utf8')
+    assert '{89,U"cajón",{113,97},{22,14},{122,126},1,false}' in (temp/'recursos.hpp').read_text('utf8')
     assert '{180,{{106,14,U"Prueba de tarjeta"}}}' in (temp/'recursos.hpp').read_text('utf8')
     assert 'approach246{281,66}' in (temp/'recursos.hpp').read_text('utf8')
     assert old==(root/'game/rooms/0007.json').read_bytes()

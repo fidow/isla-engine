@@ -13,7 +13,8 @@ const inputs=['Zona X','Zona Y','Ancho','Alto','Llegada X','Llegada Y'].map((tit
   return input
 })
 function coords(){return [...inputs.map(input=>input.valueAsNumber),$('face').selectedIndex]}
-function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&coords().some((v,i)=>v!==original[i])}
+$('distance').onchange=refresh
+function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&(coords().some((v,i)=>v!==original[i])||$('distance').checked!==original[7])}
 function allowed(){return !busy&&(!changed()||confirm('¿Descartar los cambios sin guardar?'))}
 function status(text,error=false){
   $('status').className=error?'error':''
@@ -64,11 +65,13 @@ function refresh(){
 function write(values){
   inputs.forEach((field,i)=>field.value=values[i])
   $('face').selectedIndex=values[6]
+  if(values.length>7)$('distance').checked=values[7]
   refresh()
 }
 function choose(obj){
   selected=obj.id
-  original=[obj.x,obj.y,obj.width,obj.height,...obj.approach,obj.facing]
+  original=[obj.x,obj.y,obj.width,obj.height,...obj.approach,obj.facing,!!obj.interactAtDistance]
+  $('distanceOption').hidden=!Object.hasOwn(obj,'interactAtDistance')
   $('object').textContent=obj.name+' · '+selected
   for(const button of $('list').children)button.setAttribute('aria-current',Number(button.value)===selected)
   write(original)
@@ -136,13 +139,15 @@ async function save(){
   const values=coords()
   lock(true)
   try{
+    const interactAtDistance=$('distanceOption').hidden?undefined:$('distance').checked
     const response=await fetch('/save-room',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({room:id,revision,id:selected,coords:values})})
+      body:JSON.stringify({room:id,revision,id:selected,coords:values,interactAtDistance})})
     if(!response.ok)throw Error(response.status===409?'La sala cambió. Recarga antes de continuar.':'No se pudo guardar la sala.')
     revision=(await response.json()).revision
     const [x,y,width,height,ax,ay,facing]=values
     Object.assign(room.objects.find(o=>o.id===selected),{x,y,width,height,facing,approach:[ax,ay]})
-    original=values
+    if(interactAtDistance!==undefined)room.objects.find(o=>o.id===selected).interactAtDistance=interactAtDistance
+    original=[...values,!!interactAtDistance]
     refresh()
     status('Guardado. Recompila el juego para aplicar los cambios.')
   }catch(e){status(e.message,true)}
