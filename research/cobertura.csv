@@ -1004,7 +1004,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 97,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0097/RO/EX.sc,97daed5bcf35f623ef66a9789f13b8702121cb16e267ba0d5aaecef04ce6150c
 97,SC_0119,parcial,game/cinematics/viaje.hpp,"Título, travesía, selección de objetos en costa.hpp y entrada a la cubierta",src/salas/DISK_0005/LE/LF_0097/SC_0119.sc,1522409a2021e1bddd2b2bc417e678ddb874417012c45ca36c5649c410ba4a2e
 12,EN,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/EN.sc,4f5617cd160efafc185e89ff87f66d841e0b3cc703c56ffa1dd713c5633002ec
-12,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0012/RO/EX.sc,f80331b36a913d016440ab0916e78ef71afb41ec10b0a633e4424b11f15fc1da
+12,EX,parcial,game/cinematics/visita_herman.hpp,"Proximidad a la cabeza, cámara, dos recorridos de Herman y limpieza al salir",src/salas/DISK_0006/LE/LF_0012/RO/EX.sc,f80331b36a913d016440ab0916e78ef71afb41ec10b0a633e4424b11f15fc1da
 12,LS_0200,sin revisar,,,src/salas/DISK_0006/LE/LF_0012/RO/LS_0200.sc,2d3326e26ee45775a4e41e0946fa82cb00c6900b4bfa8d747bc71e5851db41fc
 12,LS_0201,sin revisar,,,src/salas/DISK_0006/LE/LF_0012/RO/LS_0201.sc,1bbc5dc1d10720865338bdc8991a0495e1603d4034793b66f187906684b1dfa6
 12,LS_0202,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/LS_0202.sc,d83496a1cc7f6e3944e46c7bcb4010428975c6dbaf7e9b2c7e7e556ede14b7df
@@ -1013,8 +1013,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 12,LS_0205,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/LS_0205.sc,f1a2025fad73feb06c4a4d14b59db25d2ab03727f0b9f33b2455db06258298be
 12,LS_0206,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/LS_0206.sc,f3f59c893d1e6fb62d3ebbe18a7b75b3fba29bd848818a7db234a7d1de3e7db1
 12,LS_0207,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/LS_0207.sc,d286e3ed411f994faff66655ad374b62b541b9053f25f7cc91a5943de599d13e
-12,LS_0208,sin revisar,,,src/salas/DISK_0006/LE/LF_0012/RO/LS_0208.sc,d18fe04417d1ae6fdb2b0e02f56307dd651d999c7e8c726dfa7fc35aa76a8287
-12,LS_0209,sin revisar,,,src/salas/DISK_0006/LE/LF_0012/RO/LS_0209.sc,dc755aaf58d7813c6fb16e29f10879107db140d101f457c195798b8771a6a5a0
+12,LS_0208,parcial,game/cinematics/visita_herman.hpp,"Proximidad a la cabeza, cámara, dos recorridos de Herman y limpieza al salir",src/salas/DISK_0006/LE/LF_0012/RO/LS_0208.sc,d18fe04417d1ae6fdb2b0e02f56307dd651d999c7e8c726dfa7fc35aa76a8287
+12,LS_0209,parcial,game/cinematics/visita_herman.hpp,"Proximidad a la cabeza, cámara, dos recorridos de Herman y limpieza al salir",src/salas/DISK_0006/LE/LF_0012/RO/LS_0209.sc,dc755aaf58d7813c6fb16e29f10879107db140d101f457c195798b8771a6a5a0
 12,OC_0062,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/OC_0062.sc,28f29bd894310fb21fa556c00aaa8147fdc3ad69d3a1faa98cdce022e5e36c0a
 12,OC_0138,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/OC_0138.sc,3b3cdc437990f0e3cb8f532770e91bf3fedd63ae4592cce8248a044fac4d648e
 12,OC_0139,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/OC_0139.sc,98ad8b0383b86ff0257ed8a247a000b56f70e1530bcb0e61e7d48533c4d1a6ff

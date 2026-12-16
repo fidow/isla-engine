@@ -135,6 +135,41 @@ static void checkPortrait(Screen& screen){
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
 }
+static void checkPlazaVisit(){
+    using V=departure::HermanVisit;
+    using H=departure::HermanTalk;
+    for(int x:{684,700,721}){
+        V visitor;
+        departure::VillageVisit tribe;
+        Dialogue text;
+        int pending=144;
+        Actor hero{guybrush,{556,132},Right,{}};
+        auto start=[&]{return visitor.plazaEntry(hero,text,pending);};
+        auto step=[&]{visitor.step(Location::Plaza,hero,text,tribe,false);};
+        CHECK(!start()&&!visitor.nearHead);
+        hero.pos.x=557;CHECK(!start()&&visitor.nearHead);
+        hero.pos.x=683;CHECK(!start()&&!visitor.plazaSeen);
+        hero.pos.x=x;hero.path.push_back({745,134});
+        CHECK(start()&&visitor.plazaSeen&&!visitor.nearHead&&!pending);
+        CHECK((visitor.pos==Point{x-180,90}));
+        visitor.talk.encounters=1;
+        for(int i=0;i<100&&!visitor.talk.active;++i)step();
+        CHECK(visitor.talk.active&&hero.path.empty());
+        if(x>700)CHECK((hero.pos==Point{693,127}&&visitor.pos==Point{660,127}));
+        else CHECK(visitor.pos.x==x-30&&hero.pos.x==x);
+        CHECK(text.current().text==departure::lines.at("herman0155").front());
+        text.advance();CHECK(text.current().text==departure::lines.at("herman0184").front());
+        text.clear();visitor.talk.choose(x==700?1:0,text);
+        CHECK(visitor.talk.menu==H::Introduction);
+        text.advance();
+        CHECK(text.current().text==departure::lines.at(x==700?"herman0A36":"herman0898").front());
+        text.clear();visitor.talk.choose(3,text);text.clear();step();
+        CHECK(visitor.phase==V::Leaving);
+        for(int i=0;i<120&&visitor.busy();++i)step();
+        CHECK(!visitor.busy()&&hero.pos.x-visitor.pos.x>180&&!start());
+        visitor.exit();CHECK(visitor.plazaSeen&&!start());
+    }
+}
 static void checkHerman(){
     using V=departure::HermanVisit;
     using H=departure::HermanTalk;
@@ -373,6 +408,7 @@ int main(){
     using enum Location;
     Coast game;
     checkEndingMusic(game);
+    checkPlazaVisit();
     checkHerman();
     checkFlights(game.screen);
     checkRetries(game.screen);

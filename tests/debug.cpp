@@ -885,13 +885,24 @@ int main(){
     auto outside=lookout::loadGame(saveGame(*island));
     if(!outside||!outside->landing.atlas.tribe.picker)return 153;
     island=create(destinations[AloneStart]);island->draw();
+    run(2);
+    auto beforeHead=saveGame(*island);
+    island=lookout::loadGame(beforeHead);
+    if(!island||!island->landing.atlas.visitor.nearHead)return 367;
+    island->draw();island->click({230,134});run(110);
+    if(!island->landing.atlas.visitor.talk.active||!saveGame(*island).empty())return 368;
+    island->skip();island->key('3');island->skip();run(120);
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||!island->landing.atlas.visitor.plazaSeen)return 369;
+    run(60);if(island->landing.atlas.visitor.busy())return 370;
+    island=create(destinations[AloneStart]);island->draw();
     if(!travel(660-island->screen.camera,55,12,true)||!island->landing.atlas.gate.held)return 154;
     if(!travel(204,132,12)||island->landing.atlas.gate.held||island->landing.atlas.gate.latched)return 155;
     island=create(destinations[EastStart]);island->draw();
     if(!travel(231,96,12))return 156;
     {
         auto& gate=island->landing.atlas.gate;
-        if(gate.arrival!=8)return 231;
+        if(gate.arrival!=8||!island->landing.atlas.visitor.plazaSeen)return 231;
         auto original=gate.ape.pos;
         run(3);
         auto saved=saveGame(*island);

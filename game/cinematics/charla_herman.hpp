@@ -2,11 +2,12 @@
 #include "game/cinematics/raiz.hpp"
 
 namespace lookout::departure {
-// SC 92. La cumbre y la charca comparten las preguntas desde 0727.
+// SC 92. La cima, la charca y la explanada comparten las preguntas desde 0727.
 struct HermanTalk {
     enum Menu { View, Introduction, Common };
     enum Flag { Lost=1, Neighbours=2, Rescue=4, Loan=8, Trousers=16, Refused=32 };
-    bool active=false,immediateExit=false,atPond=false;
+    bool active=false,immediateExit=false;
+    Location place=Location::Summit;
     Menu menu=View;
     int encounters=0,memory=0; // Var 260 y bits 368 a 373.
     bool met=false; // Bit 380, se borra al salir de la sala.
@@ -15,15 +16,16 @@ struct HermanTalk {
     static void say(Dialogue& d,const std::string& id,int actor=7){
         RootReturn::page(d,"herman"+id,actor);
     }
-    void begin(Dialogue& d,bool pond=false){
+    void begin(Dialogue& d,Location room){
         if(active)return;
         active=true;
         immediateExit=false;
-        if(met&&atPond==pond){menu=Common;return;}
-        atPond=pond;
+        if(met&&place==room){menu=Common;return;}
+        place=room;
         met=true;
         menu=View;
-        if(atPond){say(d,"00D7");say(d,"0113");}
+        if(place==Location::Pond){say(d,"00D7");say(d,"0113");}
+        else if(place==Location::Plaza){say(d,"0155");say(d,"0184");}
         else{say(d,"0050");say(d,"0073");}
         // 0771: si ya tiene el recogedor, se omite la despedida breve.
         if(!encounters&&picker)encounters=1;
@@ -34,7 +36,11 @@ struct HermanTalk {
     }
     std::vector<std::string> topics()const{
         if(!active)return {};
-        if(menu==View)return {atPond?"03EB":"0350",atPond?"042F":"0399","0727"};
+        if(menu==View){
+            if(place==Location::Plaza)return {"05E8","0638","0727"};
+            if(place==Location::Pond)return {"03EB","042F","0727"};
+            return {"0350","0399","0727"};
+        }
         if(menu==Introduction)return {"0B4D","0BA4","0BE2","0C2F"};
         std::vector<std::string> ids;
         if(!(memory&Lost))ids.push_back("0E5D");
@@ -63,12 +69,14 @@ struct HermanTalk {
         if(menu==View){
             if(!encounters){
                 encounters=1;
-                if(id=="0350"||id=="03EB"){say(d,"07AB");say(d,"07EF");}
+                if(id=="0350"||id=="03EB"||id=="05E8"){say(d,"07AB");say(d,"07EF");}
                 else say(d,"0806");
                 leave(true);
                 return;
             }
             if(id=="0727"){leave(encounters!=2&&!picker);return;}
+            if(id=="05E8")say(d,"0898");
+            if(id=="0638"){say(d,"0A36");say(d,"0A48");}
             if(id=="03EB")say(d,"0845");
             if(id=="042F")say(d,"09DC");
             if(id=="0399"){say(d,"099E");say(d,"09B5");}

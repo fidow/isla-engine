@@ -1,4 +1,4 @@
-# Herman en la cima y en la charca
+# Herman en la cima, la charca y la explanada
 
 Desde la raíz, `python research/herman.py` compara `game/dialogues/herman.json`
 con `src/salas/DISK_0007/LE/LF_0020/SC_0092.sc` y verifica instrucciones
@@ -15,9 +15,9 @@ con 0F como ™, acento grave como comilla doble y ^ como puntos suspensivos.
 Hay 108 grupos con 145 páginas. Once son separadores `print(255)` de un
 espacio que se conservan en el archivo y se omiten al hablar. Los textos
 de `VerbOps` identifican las respuestas del jugador. También se incluyen
-los textos de otras salas de SC 92 aunque aquí se estudien solo dos entradas.
+los textos de otras salas de SC 92 aunque aquí se estudien solo tres entradas.
 
-## Aparición
+## Aparición en la cima y en la charca
 
 En `src/salas/DISK_0008/LE/LF_0011/RO` y `LF_0040/RO`, EN prepara el
 traje 75 y los guiones 92 a 95, activa el guion local y asigna 93 a
@@ -30,6 +30,63 @@ escena. Herman es el actor 7, con color de voz 14 y clases 133, 141, 150 y 148.
 |---|---|---|
 | 11, cima | EN 0086, LS 206 0000–0096, bit 360 | Espera además a que termine LS 205. Marca el encuentro, fija escala 140, sale de (120,165) hacia (120,141), aplica clases 22 y 20, se recoloca en sus coordenadas reales y se acerca a distancia 30. Espera al final de SC 92. |
 | 40, charca | EN 0083, LS 202 0000–005D, bit 363 | La rama del agua en EN 006C–007F converge antes de la comprobación. Marca el encuentro y sale de (154,190) directamente hacia Guybrush a distancia 30, sin escala explícita. Termina al lanzar SC 92. |
+
+## Explanada de la Cabeza de Mono
+
+En `src/salas/DISK_0007/LE/LF_0005/RO/OC_0064.sc`, la salida de la jungla
+carga la sala 12 por el objeto 139 y manda a Guybrush a (224,136). Los
+listados de la explanada se encuentran en `DISK_0006/LE/LF_0012/RO`.
+
+### Cuándo impide el mono la aparición de Herman
+
+EN 007A consulta `isScriptRunning(43)`. Si el guion sigue activo, carga
+los trajes 6 y 74 y fija el bit 364. En 0094 ese bit impide cargar el
+traje 75 y los guiones 92 a 95 e iniciar LS 208. La comprobación precede
+a la llegada visible del mono. El estado de la puerta 147 afecta a las
+zonas de paso 9 a 12 y ambas ramas llegan a la comprobación de SC 43.
+
+- En `DISK_0007/LE/LF_0021/RO`, LS 202 acepta los plátanos 273, 274, 275,
+  298 y 299. LS 203 incrementa `Var[144]` e inicia SC 43 tras cada entrega.
+  En `LF_0021/SC_0043.sc`, 004E–0062 distingue el seguimiento desde el
+  quinto plátano. Antes de ese umbral, fuera de la sala 21, el guion puede
+  detenerse al superar 30 de desplazamiento desde su referencia inicial.
+  EX de la sala 2 también lo detiene si el contador sigue por debajo de 5.
+- EN de las salas 2 a 5 vuelve a iniciar SC 43 si el actor 2 está en la
+  misma sala y el contador alcanza 5. Con ese nivel de seguimiento y al
+  pasar a la sala 12, SC 43 espera ocho ciclos en 0180–0187 y comprueba
+  que Guybrush siga allí antes de situar al mono en el objeto 139.
+- LS 204 de la explanada inicia LS 205 si SC 43 sigue activo en 0054.
+  LS 205 lo detiene en 000D y dirige al mono al objeto 149. El bit 364
+  se conserva incluso tras salir. Por eso el contador de plátanos por sí
+  solo no permite reconstruir si queda pendiente la escena de Herman.
+
+### Recorrido y conversación
+
+1. Con el bit 364 libre, LS 208 espera a que la distancia de Guybrush al
+   objeto 140, cuyo destino es (756,126), sea estrictamente menor de 200.
+   LS 209 espera después a que el centro de la cámara alcance 684. La
+   segunda espera ya no consulta la distancia al objeto.
+2. LS 209 abre la escena, fija el bit 364 y asigna 93 a `Var[116]` en
+   000A–000F. Detiene a Guybrush con la orden 255. Herman usa el traje 75,
+   color de voz 14 y clases 133 y 141. Aparece en (centro de cámara − 180,90).
+3. Si Guybrush está en x ≤ 700, Herman se acerca a distancia 30. Si está
+   más a la derecha, Herman camina a (660,127) y Guybrush a (693,127).
+   El guion espera a ambos en esta última rama, cierra la escena e inicia SC 92.
+4. El saludo usa 0155 y 0184. Las opciones 05E8, 0638 y 0727 corresponden
+   a los verbos 120, 121 y 122. En la primera charla breve, 05E8 obtiene
+   07AB y 07EF y las otras dos obtienen 0806. En la rama de 081E, 05E8
+   obtiene 0898, 0638 recibe 0A36 y 0A48 y 0727 sigue la despedida común.
+   Al hablar del préstamo en 1ACB–1AD5, Herman ejecuta la orden 249 y
+   espera a terminar el giro antes de continuar.
+
+### Salida por la jungla
+
+SC 94 0059–007D dirige a Herman al objeto 139, con destino (167,126).
+En cada ciclo comprueba si el centro de la cámara menos la x de Herman
+supera 180. En cuanto se cumple, lo retira y termina el guion sin esperar
+a que alcance el objeto. EX 0015–0021 para SC 95 y SC 94, retira al actor,
+restaura `Var[116]` a 10 y borra el bit 380. Si el mono aún sigue a
+Guybrush, OC 139 lo devuelve a la sala 5 en (233,97) antes de cargarla.
 
 ## Conversación compartida
 
@@ -58,7 +115,7 @@ empieza con 00D7 y 0113 y ofrece 03EB, 042F y 0727.
 ## Despedida
 
 En SC 92, 1CA0 lanza SC 94 de inmediato. La alternativa 1CAD lanza SC 95
-en ambas salas. SC 95 fija la animación 3, espera 900 unidades y llama a
+en las tres salas. SC 95 fija la animación 3, espera 900 unidades y llama a
 SC 94 con la bandera F. La excepción de la sala 25 omite esta espera.
 SC 92 restaura el guion de verbos, el cursor y el control en 1CC4–1CD3.
 
@@ -67,4 +124,4 @@ SC 94 aplica clases 5 y 13. En la cima vuelve a (120,141), espera, aplica
 terminar la marcha, 008B retira al actor de la sala. Si el jugador sale
 antes, EX de la cima (002B–0037) y EX de la charca (0015–0021) paran
 SC 95 y 94, retiran al actor 7, restauran `Var[116]` a 10 y borran el
-bit 380. Se conservan las marcas 360 y 363 y el progreso de las preguntas.
+bit 380. Se conservan las marcas 360, 363 y 364 y el progreso de las preguntas.

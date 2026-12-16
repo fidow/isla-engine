@@ -7,14 +7,14 @@ struct HermanVisit {
     enum Phase { Waiting, Entering, Approach, Conversation, Remain, Return, Leaving };
     Phase phase=Waiting;
     HermanTalk talk;
-    bool summitSeen=false,pondSeen=false;
+    bool summitSeen=false,pondSeen=false,plazaSeen=false,nearHead=false;
     int delay=-1,age=0;
     Point pos{},goal{};
     Direction facing=Front;
-    static bool here(Location l){return l==Location::Summit||l==Location::Pond;}
+    static bool here(Location l){return l==Location::Summit||l==Location::Pond||l==Location::Plaza;}
     bool busy()const{return phase!=Waiting&&phase!=Remain;}
     void exit(){
-        phase=Waiting;delay=-1;
+        phase=Waiting;delay=-1;nearHead=false;
         talk.met=false;talk.active=false;
     }
     void move(Phase next,Point to){
@@ -35,7 +35,27 @@ struct HermanVisit {
         facing=hero.pos.x<pos.x?Left:Right;
         hero.facing=facing==Left?Right:Left;
         talk.picker=tribe.picker;talk.key=tribe.key;
-        talk.begin(text,room==Location::Pond);
+        talk.begin(text,room);
+    }
+    static int cameraCenter(const Actor& hero){
+        return std::clamp(hero.pos.x,160,plaza::scene.background.width-160);
+    }
+    // LS 208 activa LS 209 una sola vez. La segunda espera depende del centro de cámara.
+    bool plazaEntry(Actor& hero,Dialogue& text,int& pending){
+        if(plazaSeen)return false;
+        auto target=plaza::approach140;
+        if(std::max(std::abs(hero.pos.x-target.x),std::abs(hero.pos.y-target.y))<200)nearHead=true;
+        int center=cameraCenter(hero);
+        if(!nearHead||center<684||!text.empty())return false;
+        plazaSeen=true;nearHead=false;
+        pending=0;hero.path.clear();hero.pose=0;
+        pos={center-180,90};
+        if(hero.pos.x<=700)approach(hero);
+        else{
+            move(Approach,{660,127});
+            hero.path.push_back({693,127});
+        }
+        return true;
     }
     bool step(Location room,Actor& hero,Dialogue& text,VillageVisit& tribe,bool occupied){
         if(!here(room))return false;
@@ -44,6 +64,7 @@ struct HermanVisit {
         ++age;
         switch(phase){
         case Waiting:
+            if(room==Location::Plaza)return false;
             if(seen)return false;
             if(delay<0){if(!hero.path.empty())delay=60;return false;}
             if(delay>0)--delay;
@@ -53,25 +74,31 @@ struct HermanVisit {
             else{pos={154,190};approach(hero);}
             break;
         case Entering:if(advance())approach(hero);break;
-        case Approach:if(advance())begin(hero,text,room,tribe);break;
+        case Approach:
+            if(room==Location::Plaza&&!hero.path.empty())hero.step(8,2);
+            if((pos==goal||advance())&&hero.path.empty())begin(hero,text,room,tribe);
+            break;
         case Conversation:
             if(!text.empty())break;
             if(talk.key&&!tribe.key){tribe.key=true;tribe.picker=false;}
             if(talk.active)break;
             if(!talk.immediateExit){phase=Remain;delay=450;return false;}
-            depart(summit);
+            depart(room);
             break;
         case Remain:
             if(--delay>0)return false;
-            depart(summit);
+            depart(room);
             break;
         case Return:if(advance())move(Leaving,{120,165});break;
-        case Leaving:if(advance())exit();break;
+        case Leaving:
+            if(advance()||(room==Location::Plaza&&cameraCenter(hero)-pos.x>180))exit();
+            break;
         }
         return true;
     }
-    void depart(bool summit){
-        if(summit)move(Return,{120,141});
+    void depart(Location room){
+        if(room==Location::Plaza)move(Leaving,plaza::approach139);
+        else if(room==Location::Summit)move(Return,{120,141});
         else move(Leaving,{154,190});
     }
     bool click(Point p,const Screen& screen,Actor& hero,Location room,Dialogue& text,const VillageVisit& tribe){
@@ -88,6 +115,12 @@ struct HermanVisit {
         Actor guest{castaway,pos,facing,{},age};
         if(moving)guest.path.push_back(goal);
         bool speaking=!text.empty()&&text.current().pose==7;
+        if(speaking&&talk.place==Location::Plaza){
+            // SC 92, 1AD2. Mira a la cabeza mientras explica qué abre la llave.
+            auto& phrase=text.current().text;
+            if(phrase==lines.at("herman1ADD").front()||phrase==lines.at("herman1B01").front())
+                guest.facing=Right;
+        }
         guest.render(s,0,summit?140:255,false,speaking);
         if(phase!=Conversation)return;
         if(!text.empty()){

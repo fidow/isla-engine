@@ -134,7 +134,7 @@ struct PlazaGate {
         }
     }
     void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,
-              const VillageVisit& tribe,bool follows,const CaveLighting& lights,bool holding)const{
+              const VillageVisit& tribe,bool follows,const CaveLighting& lights,bool holding,bool visitorBusy=false)const{
         auto& room=*findRoom(int(l));
         s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
         s.palette=room.colors;
@@ -178,7 +178,8 @@ struct PlazaGate {
             }else Actor{earKey,hero.pos,Front,{},5*(frame-start),pose}.render(s,0,255,false);
         }else if(l==L::HellHall&&holding)
             hero.render(s,0,scale,area.depth,!text.empty(),&navigator,hero.path.empty()?13+Right:17);
-        else hero.render(s,0,scale,area.depth,!text.empty());
+        else hero.render(s,0,scale,area.depth,!text.empty()&&text.current().pose!=7);
+        if(visitorBusy&&(text.empty()||text.current().pose==7))return;
         if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
         else if(!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},tribe),
             l==L::HellHall?ActionColors{4,4,4,14}:ActionColors{});

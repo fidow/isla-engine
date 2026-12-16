@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.61 · Herman ante la cabeza de mono
+
+La explanada comparte con la cima y la charca el historial de preguntas. Al llegar sin el mono, la proximidad al objeto 140 y el centro de la cámara activan la aparición. Si Guybrush ya pasó de la posición 700, ambos caminan hasta sus marcas. La visita queda descartada si el mono acompaña al jugador. La partida conserva ambas esperas y el resultado del encuentro.
+
+El índice registra 964 de 1.152 bloques con lógica parcialmente implementados (83,7 %). Quedan 188 por revisar. El recorrido usa el caminante del motor y la cámara sigue directamente a Guybrush. Falta comparar la trayectoria y el desplazamiento de la cámara con DOS.
+
 ## 0.61.60 · Herman en la cima y en la charca
 
 Herman espera a que Guybrush empiece a caminar y se detenga antes de acercarse. En la cima espera también al final del rebote. Cada lugar conserva su propia visita. El orden de los encuentros determina si Herman se despide enseguida o se presenta. El guardado recuerda las preguntas, las visitas y las esperas pendientes.

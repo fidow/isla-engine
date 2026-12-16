@@ -258,6 +258,7 @@ struct Atlas {
         else if(id==64){
             enter(hero,l,L::Plaza,Foot,{224,136},visit);
             gate.arrival=visit.fed==5&&!gate.latched?8:0;
+            if(gate.arrival)visitor.plazaSeen=true;
             gate.ape.pos=nearest(terrain(l),plaza::approach139).point;
             gate.ape.path.clear();gate.ape.facing=Right;
         }

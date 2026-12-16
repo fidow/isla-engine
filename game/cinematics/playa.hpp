@@ -245,7 +245,7 @@ struct Landing {
             if(id==744&&order==Verb::Use&&atlas.tribe.key&&!gate.opened){
                 hero.facing=Right;gate.begin(PlazaGate::Ear);
             }else if(id==138&&walk&&gate.opened){
-                where=Location::HellHall;atlas.tribe.visitedHall=true;hero.pos={71,17};gate.begin(PlazaGate::Down);
+                atlas.visitor.exit();where=Location::HellHall;atlas.tribe.visitedHall=true;hero.pos={71,17};gate.begin(PlazaGate::Down);
             }else if(id==731&&walk){atlas.caves.putAway();gate.begin(PlazaGate::Up);}
             else if(id==732&&walk&&atlas.home.bottle){
                 atlas.caves.progress=6;atlas.home.cliffEntry(hero,where,text);
@@ -364,6 +364,10 @@ struct Landing {
                     break;
                 }
                 if(where==Location::Cliff)atlas.visitor.talk.sanctuary=true;
+                if(where==Location::Plaza){
+                    if(visit.fed==5)atlas.visitor.plazaSeen=true;
+                    if(atlas.visitor.plazaEntry(hero,text,pending))break;
+                }
                 if(atlas.visitor.step(where,hero,text,atlas.tribe,atlas.peak.busy()||pending))break;
                 if(where==Location::Summit&&atlas.peak.step(hero,text)){pending=0;break;}
                 if(where==Location::Grove)visit.step(hero,text);
@@ -410,7 +414,10 @@ struct Landing {
             return;
         }
         if(PlazaGate::here(where)){
-            atlas.gate.draw(s,where,hero,actions,text,atlas.tribe,visit.fed==5,lights,atlas.caves.equipped);return;
+            bool present=where==Location::Plaza&&atlas.visitor.phase!=HermanVisit::Waiting;
+            atlas.gate.draw(s,where,hero,actions,text,atlas.tribe,visit.fed==5,lights,atlas.caves.equipped,present&&atlas.visitor.busy());
+            if(present)atlas.visitor.draw(s,false,text,actions);
+            return;
         }
         if(VillageVisit::here(where)){
             atlas.tribe.draw(s,where,hero,actions,text,tick,atlas.notes&64);return;

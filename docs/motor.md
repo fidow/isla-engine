@@ -147,6 +147,8 @@ Los saludos, respuestas y preguntas se editan en `game/dialogues/herman.json`. L
 
 Ejecuta `python research/herman.py` para contrastar los textos y los recorridos con los originales. Con el servidor web en el puerto 8138, `python tests/herman.py` comprueba la primera visita a la cima y `python tests/cumbre.py` continúa hasta el saliente.
 
+En la explanada, elige **La nariz sin el mono** en F8 y camina hacia la derecha. Si te acompaña el mono, la visita de Herman queda descartada. El campo opcional `PLAZAGUEST` conserva la marca de visita y la espera del movimiento de cámara tras acercarte al objeto 140. La prueba `python tests/herman_plaza.py` compara las dos situaciones.
+
 ### La llave de Herman
 
 **F8 → Llave → 1** empieza en la choza después de la ofrenda. Coge el recogeplátanos de la pared. Sal por la puerta, camina hacia la derecha y habla con Herman. Elige «Tengo tu recoge-plátanos». También puedes elegir **Dar**, pulsar el recogeplátanos del inventario y después a Herman. A cambio recibes la llave de la Cabeza de Mono.
