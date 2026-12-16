@@ -70,6 +70,18 @@
     "paradas_locales": []
   },
   {
+    "sala": 41,
+    "bloque": "LS_0215",
+    "accion": "Vertido de grog del barril en una jarra o en el jarrón",
+    "recurso": "assets/sounds/0048.json",
+    "inicios": [
+      "000B"
+    ],
+    "paradas_locales": [
+      "0011"
+    ]
+  },
+  {
     "sala": 31,
     "bloque": "SC_0067",
     "accion": "Apertura de las celdas",

@@ -96,7 +96,7 @@ with sync_playwright() as pw:
     click(87,192)
     click(170,155)
     click(17,124)
-    page.wait_for_timeout(500)
+    page.wait_for_timeout(1650)
     snap('grog-fill')
     press('Escape')
     click(170,155)

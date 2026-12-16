@@ -654,6 +654,26 @@ class Coast : public Mirador {
         arrive(Location::Dock,dock::approach437,dock::approach437);
         hero.facing=Front;
     }
+    // LS 215 tarda 60 unidades a 60 Hz. SC 65 comienza al terminar el vertido.
+    void pourBarrel(int container){
+        pourTarget=container;
+        pourTicks=30;
+        hero.pose=11;
+        effects.play(sounds::effect0048);
+    }
+    void finishPour(){
+        effects.stop(sounds::effect0048);
+        hero.pose=0;
+        if(pourTarget==630){
+            estateState.vase=false;
+            estateState.vaseGone=true;
+            mugMessage("shattered");
+        }else{
+            bool warn=!prison.mugs.warned;
+            if(prison.mugs.fill(pourTarget)==grog::Result::Filled&&warn)mugMessage("warning");
+        }
+        pourTarget=0;
+    }
     void mugMessage(const char* key){
         for(auto& t:grog::lines.at(key))message(t);
     }
@@ -705,11 +725,13 @@ class Coast : public Mirador {
                 return true;
             }
         }
+        if(id==380&&verb==Use&&held==630&&estateState.vase){
+            pourBarrel(630);
+            return true;
+        }
         if(id==380&&verb==Use&&grog::Mugs::isMug(held)){
-            bool warn=!prison.mugs.warned;
-            auto result=prison.mugs.fill(held);
-            if(result==grog::Result::AlreadyFull)mugMessage("enough");
-            if(result==grog::Result::Filled&&warn)mugMessage("warning");
+            if(prison.mugs.active())mugMessage("enough");
+            else if(prison.mugs.state(held)!=grog::State::Bar)pourBarrel(held);
             return true;
         }
         if(id==380&&verb==Look){mugMessage("barrel");return true;}
@@ -1200,7 +1222,7 @@ class Coast : public Mirador {
             if(forest.petal)screen.label(U"pétalo",{261,162},food.selected==estate::Estate::petal?14:11);
             if(shop.hasCredit()&&estateState.showLoot)screen.label(U"nota",{3,189},food.selected==411?14:11);
             else if(voodoo.chicken&&!estateState.showLoot)screen.label(U"pollo",{3,189},food.selected==391?14:11);
-            else if(estateState.vase)screen.label(U"jarrón",{3,189},11);
+            else if(estateState.vase)screen.label(U"jarrón",{3,189},food.selected==630?14:11);
             if(yard.compass||shop.hasCredit()||estateState.raided||(voodoo.chicken&&estateState.vase)||(shop.mintBought&&!prison.fresh))screen.label(!estateState.showLoot?U"Objetos >":showStan?U"< Volver":barTalk.memory.allTrials()&&!showMugs?U"Jarras >":yard.compass?U"Stan >":U"< Volver",{63,189},14);
             if(shop.spade.held)screen.label(U"pala",{261,171},spadeSelected?14:11);
             if(shop.blade.held)screen.label(U"espada",{261,180},11);
@@ -1355,6 +1377,7 @@ public:
     bool pendingDialogue=false;
     alley::Encounter encounter;
     HighArch highArch;
+    int pourTicks=0,pourTarget=0;
     CookTalk cookTalk;
     void askCook(int index){
         cookTalk.choose(index,prison.mugs.active()!=0);
@@ -1370,6 +1393,7 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
+        if(pourTicks)return;
         if(cookTalk.active()){
             if(code>='1'&&code<='5')askCook(code-'1');
             return;
@@ -1486,6 +1510,7 @@ public:
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){
+        if(pourTicks)return;
         if(highArch.moving)return;
         if(cookTalk.active()){cookTalk.skip();return;}
         if(reservation.active()){reservation.skip();finishReservation();return;}
@@ -1552,6 +1577,7 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
+        if(pourTicks)return;
         if(cookTalk.active()){
             if(secondary){skip();return;}
             if(!cookTalk.pages.empty())cookTalk.pages.advance();
@@ -1794,7 +1820,8 @@ public:
                 else message(estate::foyer::script.at(names[row]).front());
                 actions.selected=Verb::Walk;food.selected=-1;
             }
-            else if(p.x<150&&p.y>=189&&estateState.vase){
+            else if(p.x<63&&p.y>=189&&estateState.vase){
+                if(!secondary&&actions.selected==Verb::Use){food.selected=630;return;}
                 for(auto& text:estate::lines.at("vase"))message(text);
                 actions.selected=Verb::Walk;food.selected=-1;
             }
@@ -1872,6 +1899,7 @@ public:
             else if(location==Location::Fortune)pendingAction=Verb::Look;
             else if(pending->id>=602&&pending->id<=605)pendingAction=food.usingItem==391?Verb::Use:Verb::Look;
             else if(grog::Mugs::isMug(pending->id))pendingAction=Verb::Take;
+            else if(food.usingItem==630&&pending->id==380)pendingAction=Verb::Use;
             else if(grog::Mugs::isMug(food.usingItem)&&(pending->id==380||(pending->id>=414&&pending->id<=418)))pendingAction=Verb::Use;
             else if(pending->id==418||pending->id==720)pendingAction=food.usingItem>0?Verb::Give:Verb::Talk;
             else if(pending->id==473||pending->id==633)pendingAction=estateState.open?Verb::Close:Verb::Open;
@@ -2049,6 +2077,10 @@ public:
         int activeMug=prison.mugs.active();
         if(prison.mugs.step(int(location))==grog::Change::Removed&&food.selected==activeMug){
             food.selected=-1;actions.selected=Verb::Walk;
+        }
+        if(pourTicks){
+            if(!--pourTicks)finishPour();
+            return;
         }
         if(location==Location::Bar&&barTalk.memory.allTrials())seated.step();
         if(cookTalk.active()){cookTalk.step();return;}

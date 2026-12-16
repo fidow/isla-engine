@@ -58,7 +58,12 @@ struct Office {
         case Finish:finish(yard,hero,screen);return;
         default:break;
         }
-        if(tick>=cue.duration){tick=0;++index;}
+        if(tick>=cue.duration){
+            tick=0;
+            ++index;
+            // LS 206 omite la búsqueda cuando el barril ya destruyó el jarrón.
+            if(cue.beat==Follow&&yard.vaseGone)index+=2;
+        }
     }
     void draw(Screen& screen,const Actor& hero,const Estate& yard)const{
         auto cue=sequence[index];

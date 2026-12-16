@@ -11,6 +11,7 @@ events={
     (30,'LS_0202'):{5:'Reinicio de la combinación',6:'Apertura de la caja'},
     (30,'LS_0207'):{21:'Campanilla del tendero'},
     (41,'LS_0202'):{69:'Tablón bajo la gaviota'},
+    (41,'LS_0215'):{48:'Vertido de grog del barril en una jarra o en el jarrón'},
     (31,'SC_0067'):{47:'Apertura de las celdas'},
     (48,'LS_0203'):{10:'Deslizamiento por el cable',12:'Llegada al otro extremo'},
     (37,'LS_0201'):{4:'Mecanismo de la jaula',7:'Palanca',6:'Puerta de la jaula'},

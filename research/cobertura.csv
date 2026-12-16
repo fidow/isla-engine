@@ -301,13 +301,13 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 41,LS_0212,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/LS_0212.sc,44d63241a3871e8bf526dd56e3fba3f80cbda1c9ed77f828b2b2b421d89e249f
 41,LS_0213,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/LS_0213.sc,6802043db5686a21ec53c3585284288e90fbcddefba725b087e6cb74485c174f
 41,LS_0214,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/LS_0214.sc,c5e6fda2ba7c2a662e001712d92977fd32b5287ccd6fb2a26f45798ff348cbd4
-41,LS_0215,parcial,game/rooms/costa.hpp,Llenado en el barril sin animación ni reacción del jarrón,src/salas/DISK_0002/LE/LF_0041/RO/LS_0215.sc,5c98201729f8c7c8f64d496966929928a767556a8a192f3f247620d3e67c93cd
+41,LS_0215,parcial,game/rooms/costa.hpp,Llenado en el barril y destrucción del jarrón sin iniciar el deterioro de una jarra,src/salas/DISK_0002/LE/LF_0041/RO/LS_0215.sc,5c98201729f8c7c8f64d496966929928a767556a8a192f3f247620d3e67c93cd
 41,OC_0324,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0324.sc,a3b5a60d200b9a7caf1f11374e39dd48142a9e23712f04003d298ca08aa424f3
 41,OC_0330,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0330.sc,f4ff648fe1fd469b6a9aa49a60b5d0726a15cd4d0e1ee9bb0e0e35d4399997b3
 41,OC_0331,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0331.sc,65f72c04eb7ec1635cbc10a9a9c1d3f8f3b6cd410de4bc96678b89ebe22e20ad
 41,OC_0333,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0333.sc,21de404a34555d156c2f208243cfe832018e8d72b452a65122ad58da4b807c6c
 41,OC_0378,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0378.sc,e7cbbe04851c3988e5206bec3229712dc631b1a70a0402fb55eea424d19be13e
-41,OC_0380,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0380.sc,97afb9abe8315e668e683a1f668a55d947918a2e7119de142e129dfe6c21ef02
+41,OC_0380,parcial,game/rooms/costa.hpp,"Examen del barril y uso con jarras, cacerola o jarrón",src/salas/DISK_0002/LE/LF_0041/RO/OC_0380.sc,97afb9abe8315e668e683a1f668a55d947918a2e7119de142e129dfe6c21ef02
 41,OC_0894,parcial,game/rooms/costa.hpp,"Puertas, objetos, estofado y condimentos",src/salas/DISK_0002/LE/LF_0041/RO/OC_0894.sc,bf11c59498b60957cb4a710f50e0f8f769128935c947cc49cb01e82f525f6b27
 41,OC_0898,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0898.sc,d9bb477c6bb5396f81622c0b1d4496d637b552946e72e60234b73c35a5a004b7
 41,OC_0899,sin revisar,,,src/salas/DISK_0002/LE/LF_0041/RO/OC_0899.sc,ed8c680f276a477c123f44caf2c88433cf52deec4981b536d252520874c67056
@@ -497,7 +497,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 45,LS_0200,parcial,game/cinematics/boda.hpp,Conversación de la boda y continuación en desenlace.hpp,src/salas/DISK_0003/LE/LF_0045/RO/LS_0200.sc,74597f7dbcc7237c31a52d636aeabf80d658fa29b6271630148fcc5e31122243
 45,LS_0201,parcial,game/cinematics/boda.hpp,Conversación de la boda y continuación en desenlace.hpp,src/salas/DISK_0003/LE/LF_0045/RO/LS_0201.sc,b649333287f5e3d92c1fddbc16618e9c161db607a6a08e59d8a89185bed868ea
 45,OC_0967,sin revisar,,,src/salas/DISK_0003/LE/LF_0045/RO/OC_0967.sc,a7bba471a7d511f8f5cbc34372cb4eefd949724f6a9ba3d16c55d67830e6fd18
-53,EN,parcial,game/rooms/costa.hpp,"Entrada, inspección, jarrón y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/EN.sc,d4a1b1d9770870366fbb72541022331f7da9e80072909d83ba11b1e9a4fddffe
+53,EN,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/EN.sc,d4a1b1d9770870366fbb72541022331f7da9e80072909d83ba11b1e9a4fddffe
 53,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/EX.sc,eb68ef130b221bc1e372eb5cbd9f5b67712a9485c54762966d54241dc27cfbf4
 53,LS_0200,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0200.sc,b3a33d075cd8c281444ec286fa1704b946273e13413c02eee0da75ea3e171589
 53,LS_0201,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0201.sc,72649fc9b7c2284532a7f53890e9a56196b95ad8d078ad22a77a53c00819a914
@@ -505,11 +505,11 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 53,LS_0203,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0203.sc,c8d2a513da0b86eb68439877e41a53170c13983cca1e59e299d154fff4fc0b47
 53,LS_0204,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0204.sc,f772f72f8745b7b1e19b747d9c4f40ee9c019f8a3044c62219b84a621e2e13ab
 53,LS_0205,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0205.sc,6be47fa1238f33c5b7426d80f6ec52a042efc9806f2cde58b47aa43a2732f0c8
-53,LS_0206,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0206.sc,90c79bfbd1e459bcd6d30cb9a19d3847cb70ffe6b96d42d0f92c0c90ceee8e43
+53,LS_0206,parcial,game/cinematics/despacho.hpp,"Primer robo, devolución o pérdida del jarrón según su propietario y salto de la secuencia",src/salas/DISK_0003/LE/LF_0053/RO/LS_0206.sc,90c79bfbd1e459bcd6d30cb9a19d3847cb70ffe6b96d42d0f92c0c90ceee8e43
 53,LS_0207,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0207.sc,ee41d5c250d848a66af4a9975c704168b088515afd076f61410e87b96be3c62c
 53,LS_0208,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0208.sc,9f64a2c6939d1e1f7817310a19e264d29d27f524b2858db6129a09890980cc9b
 53,LS_0209,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0209.sc,a72b2c19330ce0f69ff2edb83962ac333da5183b9fb18841108dc640c3bf7a2e
-53,LS_0210,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0210.sc,d2ae56d660fecfec14a65c4461c992ad2406b7f42b2de941db22bba8c1843afc
+53,LS_0210,parcial,game/cinematics/despacho.hpp,"Primer robo, devolución o pérdida del jarrón según su propietario y salto de la secuencia",src/salas/DISK_0003/LE/LF_0053/RO/LS_0210.sc,d2ae56d660fecfec14a65c4461c992ad2406b7f42b2de941db22bba8c1843afc
 53,LS_0211,parcial,game/cinematics/idolo.hpp,"Segundo intento, intercambio de objetos y salto por la ventana",src/salas/DISK_0003/LE/LF_0053/RO/LS_0211.sc,7433edc76aafe26b86e2a0006764c54959fa47be15b8dc56f43784d8dccc23c6
 53,LS_0212,parcial,game/cinematics/gobernadora.hpp,"Persecución, cinco explicaciones y llegada de la gobernadora",src/salas/DISK_0003/LE/LF_0053/RO/LS_0212.sc,6ae6137175a3914dd78bdbe798928028b74ad4cfb73a69e29ce0fd28d16e86f5
 53,LS_0213,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0213.sc,f2d95b212e872e391be2f2a4bf02f7f40ce953a92b6b14f4dbbe5f1217b117e6
@@ -520,12 +520,12 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 53,LS_0218,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0218.sc,99b569e60ac9a062236b4531f759a92c3c687eaa4b115fdfa11f493bb8a450ac
 53,LS_0219,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/LS_0219.sc,ae10bd3c9379b655250cf4a25deb48dd33c4a8484fda46979f3091446f5505cd
 53,LS_0220,parcial,game/cinematics/despacho.hpp,"Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida",src/salas/DISK_0003/LE/LF_0053/RO/LS_0220.sc,5bead0e796b6a3790f69bbad97d08b10aec85b95eae1825ecd79f7949c593b25
-53,OC_0162,parcial,game/rooms/costa.hpp,"Entrada, inspección, jarrón y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0162.sc,ac7bcd974bd0abf9cee9a65303e8bd3109d0d8d392e7ef2b36910b3761c48790
-53,OC_0630,parcial,game/rooms/costa.hpp,"Entrada, inspección, jarrón y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0630.sc,27a2e3e5a765c0355668403bb77f6fa254481b35e4b9737affac3e4f5edd220c
-53,OC_0631,parcial,game/rooms/costa.hpp,"Entrada, inspección, jarrón y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0631.sc,6d0ad647ec860336ce2c188da95b90af479c160b2fd15b9624e3896709a281eb
-53,OC_0632,parcial,game/rooms/costa.hpp,"Entrada, inspección, jarrón y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0632.sc,ffc407db521ecfc7f2792ee92522fc9c695797b0419b5ebcedb17055b2465caf
-53,OC_0633,parcial,game/rooms/costa.hpp,"Entrada, inspección, jarrón y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0633.sc,7f78ff2f9bbfff9ac63ea845a38dadc73bdff65389980e5513a3db3ea95a6776
-53,OC_0634,parcial,game/rooms/costa.hpp,"Entrada, inspección, jarrón y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0634.sc,205bf78dfce0e694def54cb6605ee513c5b4f7fd05197ce801cc6e5a49c9912e
+53,OC_0162,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0162.sc,ac7bcd974bd0abf9cee9a65303e8bd3109d0d8d392e7ef2b36910b3761c48790
+53,OC_0630,parcial,game/rooms/costa.hpp,"Examen, recogida y uso del jarrón del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0630.sc,27a2e3e5a765c0355668403bb77f6fa254481b35e4b9737affac3e4f5edd220c
+53,OC_0631,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0631.sc,6d0ad647ec860336ce2c188da95b90af479c160b2fd15b9624e3896709a281eb
+53,OC_0632,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0632.sc,ffc407db521ecfc7f2792ee92522fc9c695797b0419b5ebcedb17055b2465caf
+53,OC_0633,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0633.sc,7f78ff2f9bbfff9ac63ea845a38dadc73bdff65389980e5513a3db3ea95a6776
+53,OC_0634,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0634.sc,205bf78dfce0e694def54cb6605ee513c5b4f7fd05197ce801cc6e5a49c9912e
 53,OC_0884,parcial,game/rooms/costa.hpp,Inspección del ídolo,src/salas/DISK_0003/LE/LF_0053/RO/OC_0884.sc,31d1e54bd1a8811ee14661777eeccb46a52c905eda50ebd6df3b408f583486dc
 53,OC_0885,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0885.sc,e01d2f4ccd4ec982489df033d0f2cfd38253e91b3996f79ad2566b07ec29ce14
 53,OC_0886,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de cuatro objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0886.sc,a323828498ef0c49113e0fd070062104a1caa735dc413948feba12597c70139a

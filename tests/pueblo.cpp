@@ -243,6 +243,68 @@ static void checkHighArch(const Coast& game){
     approach("reserve001E");
     finish(7);
 }
+static void checkBrokenVase(const Coast& foyer){
+    auto visit=loadGame(saveGame(foyer));
+    CHECK(visit&&visit->location==Location::Foyer&&visit->estateState.vase&&!visit->estateState.raided);
+    auto returnPoint=visit->hero.pos;
+    visit->location=Location::Kitchen;
+    visit->hero.pos=nearest(visit->food.map(),galley::approach894).point;
+    visit->screen.camera=0;
+    visit=loadGame(saveGame(*visit));
+    CHECK(visit&&visit->location==Location::Kitchen);
+    visit->draw();
+    visit->key('u');
+    visit->click({20,193});
+    visit->click({17,124});
+    CHECK(visit->pending&&visit->pending->id==380);
+    for(int tick=0;tick<150&&visit->pending;++tick)visit->step();
+    CHECK(!visit->pending&&visit->pourTicks==30);
+    for(int left=30;left>0;--left){
+        CHECK(visit->pourTicks==left&&visit->talk.pages.empty());
+        CHECK(saveGame(*visit).empty());
+        visit->step();
+    }
+    CHECK(!visit->pourTicks&&visit->estateState.vaseGone&&!visit->estateState.vase);
+    CHECK(!visit->estateState.raided&&!visit->prison.mugs.active());
+    const auto& lines=grog::lines.at("shattered");
+    CHECK(lines.size()==2);
+    for(auto& text:lines){
+        CHECK(!visit->talk.pages.empty()&&visit->talk.pages.current().text==text);
+        visit->draw();
+        visit->click({15,15});
+        visit->step();
+    }
+    CHECK(visit->talk.pages.empty());
+    auto saved=saveGame(*visit);
+    visit=loadGame(saved);
+    CHECK(visit&&saveGame(*visit)==saved);
+    CHECK(visit->estateState.vaseGone&&!visit->estateState.vase&&!visit->estateState.raided);
+    visit->location=Location::Foyer;
+    visit->hero.pos=returnPoint;
+    visit=loadGame(saveGame(*visit));
+    CHECK(visit&&visit->location==Location::Foyer);
+    visit->draw();
+    auto target=visit->estateState.foyerHit({215,75});
+    CHECK(!target||target->id!=630);
+    visit->key('p');
+    visit->click({215-visit->screen.camera,75});
+    for(int i=0;i<120;++i)visit->step();
+    CHECK(visit->estateState.vaseGone&&!visit->estateState.vase);
+    visit->click({178-visit->screen.camera,76},true);
+    for(int i=0;i<180;++i)visit->step();
+    CHECK(visit->estateState.study);
+    visit->click({178-visit->screen.camera,76});
+    for(int i=0;i<120&&!visit->office.active();++i)visit->step();
+    CHECK(visit->office.active());
+    bool sawOrder=false;
+    for(int i=0;i<500&&visit->office.active();++i){
+        auto beat=visit->office.sequence[visit->office.index].beat;
+        CHECK(beat!=estate::OfficeBeat::Vase&&beat!=estate::OfficeBeat::Return);
+        if(beat==estate::OfficeBeat::Order){sawOrder=true;break;}
+        visit->step();
+    }
+    CHECK(sawOrder&&visit->estateState.vaseGone&&!visit->estateState.vase);
+}
 int main(){
     using enum Location;
     Coast game;
@@ -1176,6 +1238,7 @@ int main(){
     game.key('p');walk(215,75);
     CHECK(game.estateState.vase);
     save();
+    checkBrokenVase(game);
     walk(178-game.screen.camera,76,true);
     CHECK(game.estateState.study);
     auto quick=loadGame(saveGame(game));
@@ -1778,7 +1841,7 @@ int main(){
             CHECK(x>=0&&x<320);
             run.click({x,y},secondary);
             int steps=0;
-            do{run.step();++steps;}while(steps<500&&(run.pending||!run.hero.path.empty()||run.town.busy()||(run.location==Bar&&run.screen.camera!=(run.hero.pos.x<320?0:320))));
+            do{run.step();++steps;}while(steps<500&&(run.pending||run.pourTicks>0||!run.hero.path.empty()||run.town.busy()||(run.location==Bar&&run.screen.camera!=(run.hero.pos.x<320?0:320))));
             run.draw();
             std::cerr<<"grog "<<int(run.location)<<" "<<run.hero.pos.x<<" camera "<<run.screen.camera<<" mug "<<mugs.active()<<" ticks "<<mugs.left()<<"\n";
             CHECK(steps<500);

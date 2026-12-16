@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.29 · El jarrón y el barril
+
+El [jarrón del vestíbulo](research/jarron.md) se puede usar en el barril de la cocina. El grog lo destruye y el protagonista comenta el resultado. La partida conserva la pérdida y el despacho omite la búsqueda del jarrón si ya se rompió. Las jarras y el jarrón comparten el sonido 48 y un segundo de vertido. El tiempo de deterioro de una jarra comienza después.
+
+Se amplían bloques ya revisados. El índice sigue en 891 de 1649 bloques parciales. Queda contrastar la pose de salida y la pausa del sonido ambiental con el original.
+
 ## 0.61.28 · Las noticias del bar
 
 El [cocinero](research/cocinero.md) responde a las tres preguntas iniciales y aconseja cómo buscar a la gobernadora. Preguntarle por los piratas cambia la siguiente visita al arco. El menú recuerda los asuntos tratados, la bebida y la despedida al guardar y cargar. Falta comparar la duración de las pausas y los gestos con el original.

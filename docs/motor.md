@@ -449,7 +449,13 @@ Al terminar las tres pruebas, pulsa con el botón derecho sobre el cocinero sent
 
 Después del consejo sobre el rescate puedes preguntar por el barco, invitar al cocinero a acompañarte o pedir una bebida. La respuesta depende de si llevas una jarra en proceso de disolución. Tras preguntar por el barco y por la tripulación, usa **Hablar** para volver a la conversación. La partida conserva los temas y la primera despedida en el campo opcional `KITCHEN`. [Guion y correspondencias](../research/cocinero.md).
 
-Faltan la reacción del jarrón y el ajuste de los tiempos y las animaciones de las fugas con la versión DOS.
+### Usar el jarrón en el barril
+
+Antes de entrar al despacho, recoge el jarrón de la mesa del vestíbulo. Vuelve a la cocina del bar y pulsa **Usar** o **U**, selecciona **jarrón** en la fila inferior y pulsa sobre el barril. Si el pollo ocupa esa fila, pulsa **Objetos >** para cambiar de página.
+
+El vertido dura un segundo. Espera a que termine y avanza las dos frases. El jarrón se pierde definitivamente y no aparece una jarra nueva. Si vuelves al despacho, el protagonista omite la salida para buscarlo. Puedes guardar antes de usarlo para comparar [los tres desenlaces](../research/jarron.md).
+
+Queda contrastar la pose al terminar, la pausa del sonido ambiental y la duración de las fugas con la versión DOS.
 
 ### Reclutar a Meathook
 

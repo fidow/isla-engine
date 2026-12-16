@@ -184,7 +184,8 @@ partial(33,'SC52',wardrobe,'Cuatro combinaciones de los colores 9, 10 y 8 en las
 partial(35,'EX LS210 OC457',coast,'Reloj y memoria entre visitas')
 partial(35,'OC448 OC451 OC452 OC453 OC454 OC455 OC456 OC458 OC460',coast,'Observaciones, puertas y vuelta al muelle')
 partial(41,'EN LS200 LS202 LS203 LS204 LS206 LS207 LS208 LS209',kitchen,'Olla, tablón y saltos del ave')
-partial(41,'OC324 OC331 OC333 OC378 OC380 OC894 OC901 LS213 LS214',coast,'Puertas, objetos, estofado y condimentos')
+partial(41,'OC324 OC331 OC333 OC378 OC894 OC901 LS213 LS214',coast,'Puertas, objetos, estofado y condimentos')
+partial(41,'OC380',coast,'Examen del barril y uso con jarras, cacerola o jarrón')
 partial(48,'LS204 LS205',island,'Subida y bajada del poste')
 partial(48,'OC597 OC599 OC600 OC604 OC605',coast,'Salida, poste, cartel y cable')
 partial(52,'LS200',island,'Banderines')
@@ -239,9 +240,11 @@ estate='game/rooms/mansion.hpp'
 partial(34,'OC440',coast,'Acceso al jardín de la mansión')
 partial(36,'EN OC473 OC474 OC475',coast,'Bloqueo de zonas, puerta, salida y caniches')
 partial(36,'LS200 LS201 LS202 LS203 LS204',estate,'Capas, comida, aviso y ladridos')
-partial(53,'EN OC162 OC630 OC631 OC632 OC633 OC634',coast,'Entrada, inspección, jarrón y puertas del vestíbulo')
+partial(53,'EN OC162 OC631 OC632 OC633 OC634',coast,'Entrada, inspección y puertas del vestíbulo')
+partial(53,'OC630',coast,'Examen, recogida y uso del jarrón del vestíbulo')
 office='game/cinematics/despacho.hpp'
-partial(53,'LS203 LS204 LS205 LS206 LS210 LS213 LS214 LS216 LS218 LS220',office,'Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida')
+partial(53,'LS203 LS204 LS205 LS213 LS214 LS216 LS218 LS220',office,'Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida')
+partial(53,'LS206 LS210',office,'Primer robo, devolución o pérdida del jarrón según su propietario y salto de la secuencia')
 partial(53,'OC886 OC889 OC890 OC891 OC892',coast,'Comprobación de la lima e inspección de cuatro objetos')
 prison='game/rooms/carcel.hpp'
 partial(34,'OC443',coast,'Acceso a la cárcel')
@@ -264,7 +267,7 @@ partial(42,'EN LS200 LS201 LS203 LS205 LS211 OC585 OC586 OC944 OC945 OC946 OC947
 grog='game/puzzles/grog.hpp'
 partial(28,'OC373 OC374 OC375 OC376 OC377',coast,'Recogida e interacción con jarras tras completar las tres pruebas')
 partial(28,'SC59','game/dialogues/cocinero.hpp','Relato del secuestro, preguntas, despedida y memoria compartida con el cartel y la reserva')
-partial(41,'LS215',coast,'Llenado en el barril sin animación ni reacción del jarrón')
+partial(41,'LS215',coast,'Llenado en el barril y destrucción del jarrón sin iniciar el deterioro de una jarra')
 partial(41,'SC65 SC66',grog,'Desgaste por sala, trasvase y consumo en la aventura')
 partial(31,'SC67 LS208',prison,'Dos fugas y desenlaces de la conversación con Otis')
 partial(31,'OC416 OC417',coast,'Las dos cerraduras admiten el grog')

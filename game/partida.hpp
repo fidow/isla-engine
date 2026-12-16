@@ -5,7 +5,7 @@
 namespace lookout {
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
-    if(game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
+    if(game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.voyage.active()||game.cabin.arrival||game.yard.busy()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
        ||game.voodoo.active()||(game.location==Location::House&&game.house.busy())
        ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
        ||game.location==Location::Ship||game.town.busy()||game.service.warning||game.food.air)return {};
@@ -239,7 +239,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(version>=11){
         if(!(in>>yard.asleep>>yard.open>>yard.vase>>yard.study>>yard.upstairs
              >>yard.seasoned>>yard.fishSeasoned))return {};
-        if((yard.vaseGone&&(!yard.raided||yard.vase))||(yard.raided&&(!yard.asleep||yard.study||yard.upstairs)))return {};
+        if((yard.vaseGone&&(!yard.asleep||yard.vase))||(yard.raided&&(!yard.asleep||yard.study||yard.upstairs)))return {};
         if(!yard.asleep&&(yard.open||yard.vase||yard.study||yard.upstairs||room==53))return {};
     }else if(room==36||room==53)return {};
     auto& c=game->carla;
