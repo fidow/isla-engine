@@ -27,3 +27,20 @@ for script, suffix in [('LS_0213',''), ('LS_0216','Again'), ('OC_0310','Look')]:
         options += 'VerbOps' in line
 assert (pages_checked, options) == (105, 28)
 print(f'OK {pages_checked} páginas incluidas {options} opciones')
+
+def verify_script(number,*instructions):
+    script=(base/f'LS_{number:04}.sc').read_text('utf8')
+    for instruction in instructions:
+        assert instruction in script,(number,instruction)
+
+verify_script(200,'00AC: unless (Var[101] == 6)','00B3: unless (Bit[513])',
+              '00B8: startScript(217,[]);','00BE: startScript(214,[]);')
+verify_script(213,'018E: goto 18B3;','0387: goto 0134;',
+              *(f'walkActorTo({actor},0,141);' for actor in (5,3,4)),
+              '18DC: VAR_RESULT = getActorX(4);','18E1: unless (VAR_RESULT < 160)',
+              *(f'putActorInRoom({actor},0);' for actor in (5,3,4)))
+verify_script(214,'panCameraTo(400);','walkActorTo(VAR_EGO,437,136);',
+              'walkActorTo(5,380,135);','walkActorTo(4,355,138);','walkActorTo(3,330,140);')
+verify_script(215,'((2 + <VAR_RESULT = getRandomNr(3)>) * 60)','Local[0] = getRandomNr(2);')
+verify_script(217,'setClass(310,[24]);','putActor(5,380,140);','startScript(215,[],F);')
+print('OK condiciones de regreso, posiciones, retirada y selección de gestos')

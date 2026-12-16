@@ -12,7 +12,7 @@ VillageFavor guarda ocho indicadores. En orden de menor a mayor peso representan
 
 LS 200 en 00A7–00D0 distingue el regreso desde el norte de la vuelta desde la choza. LS 214 mueve a los tres actores y a Guybrush antes de iniciar LS 213. LS 217 recoloca al grupo si ya existe la promesa. OC 310, 0035 y 0042, permite preguntar o mirar. LS 216 usa el bit 540 para abreviar la segunda insistencia. La interacción mantiene el identificador interno 972 que ya se usaba para el grupo.
 
-En la reconstrucción, accepted y guide controlan el encuentro. Los gestos se alternan a intervalos fijos en lugar del sorteo de LS 215. La retirada de 18B3 no está animada y con la llave se puede hablar de nuevo sin salir. Falta contrastar tiempos, cámara y posiciones. La variante de pérdida del barco usa home.withHerman, aún sin el evento que la active en el recorrido normal.
+En 0.52.0, accepted y guide controlaban el encuentro. Los gestos se alternaban a intervalos fijos y era posible hablar de nuevo sin salir. Falta contrastar tiempos, cámara y posiciones. La variante de pérdida del barco usa home.withHerman, aún sin el evento que la active en el recorrido normal.
 
 tests/debug.cpp cubre ambos órdenes, las cuatro respuestas finales, los dos barcos posibles, la despedida, las dos insistencias y la compatibilidad de guardados. tests/favor.py reproduce en Chromium el inicio táctil, consume barco y dinero, sigue por las cuevas y comprueba la entrega después de recargar.
 
@@ -34,3 +34,11 @@ Desde la raíz, después de generar recursos.hpp, se puede ejecutar en Linux con
 El selector por casos se sustituyó por una tabla generada en la compilación. Se mantienen los índices de los siete temas iniciales y Fin. Los menús añadidos empiezan en 8. El bit 256 selecciona la variante del barco solo durante la conversación. La partida conserva el mismo formato y el bit 128 sigue reservado para la insistencia posterior.
 
 La validación de tools/ramas.py cuenta los estados de menú, excluye Fin y añade las aperturas tras una despedida con memoria parcial. research/grafo-favor.cpp cuenta los estados terminales también y arranca con la memoria vacía en cada variante. No son el mismo recuento. tests/editor_ramas.py genera una rama condicional en una copia y revisa sus constantes y textos en la tabla C++.
+
+## Entrada y despedida en 0.61.8
+
+LS 214 desplaza la cámara hasta el centro X 400. En el motor equivale al borde izquierdo X 240. Los actores 5, 4 y 3 llegan desde X 230, 205 y 180 hasta X 380, 355 y 330. El traje 9 usa las poses de marcha 12, 7 y 2.
+
+Al declinar la primera oferta o despedirse en el menú de peticiones, LS 213 converge en 18B3. Los tres se dirigen a (0, 141). Guybrush gira a la izquierda cuando el actor 5 pasa a su izquierda. Cuando el actor 4 baja de X 160, los tres abandonan la sala. El motor bloquea la interacción y el guardado durante esa marcha. Después de la retirada, la llave por sí sola ya no activa el grupo. La siguiente entrada por el norte reabre la oferta y mantiene las preguntas consumidas. Si ya existe la promesa, LS 217 mantiene al grupo disponible para hablar o entregar el folleto.
+
+LS 215 empieza por el actor 3 y elige una duración de dos a cinco segundos. Después sortea uno de los tres actores, con posibilidad de repetición. Se usa una secuencia local de animación que no se guarda. Quedan por contrastar las velocidades, la interpolación del recorrido y de la cámara, la secuencia de números aleatorios y los colores de los trajes con la ejecución original.

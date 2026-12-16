@@ -814,13 +814,23 @@ int main(){
         if(path==0){
             if(!answer(2))return 215;
             d.clear();run(2);
+            if(t.phase!=Tribe::Withdraw||!saveGame(*island).empty())return 215;
+            auto middle=t.hostPosition(1);
+            run(25);
+            if(t.phase!=Tribe::Withdraw||t.hostPosition(1).x>=middle.x)return 215;
+            run(30);
+            if(t.busy()||t.hostsPresent()||island->hero.facing!=isla::Left)return 215;
             auto saved=saveGame(*island);
             auto copy=lookout::loadGame(saved);
             if(!copy||copy->landing.atlas.tribe.favor.facts!=3)return 216;
             auto at=saved.find(" FAVOR 3 ");
             if(at==std::string::npos||lookout::loadGame(std::string(saved).replace(at,8," FAVOR 32"))
                ||!lookout::loadGame(std::string(saved).erase(at,8)))return 217;
-            island->click({355-island->screen.camera,116},true);run(100);
+            if(copy->landing.atlas.tribe.hostsPresent())return 218;
+            island->click({550-island->screen.camera,90});run(100);
+            if(island->location!=lookout::Location::North)return 218;
+            island->click({116,51});run(110);
+            if(t.phase!=Tribe::Favor||t.favor.facts!=3)return 218;
             if(!answer(1)||t.options().size()!=2)return 218;
         }
         if(!answer(1)||!answer(path+1)||!answer(path+1))return 219;

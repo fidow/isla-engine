@@ -20,7 +20,7 @@ El editor permite cambiar los textos del desenlace y la duración, altura, color
 
 Las [chozas del poblado](research/chozas.md) conservan la memoria de las visitas. Queda comparar la cadencia de la puerta reforzada y los gestos de la choza elevada con la copia original.
 
-El [favor del poblado](research/favor-aldea.md) admite las dos rutas de preguntas y el diálogo posterior. Falta reproducir la retirada tras despedirse, los gestos aleatorios y la pérdida del barco durante una partida normal.
+El [favor del poblado](research/favor-aldea.md) admite las dos rutas de preguntas y el diálogo posterior. La despedida retira al grupo y la promesa activa los gestos de espera. Falta comparar las velocidades de marcha y la cámara, y recuperar la pérdida del barco durante una partida normal.
 
 La iglesia de Mêlée se puede visitar en la primera parte. Falta comparar la cadencia de las luces y la música con la copia original. Ver [iglesia](research/iglesia-temprana.md).
 

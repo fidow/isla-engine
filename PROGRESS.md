@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.8 · Despedida y regreso al poblado
+
+Al rechazar el favor, los tres habitantes se retiran y la conversación se reabre al regresar desde el norte. Las preguntas consumidas permanecen en la partida. Si existe la promesa, el grupo espera el folleto y alterna gestos. [Guiones y límites de la animación](research/favor-aldea.md#entrada-y-despedida-en-0618).
+
+Pasaron las 13 pruebas de Windows, la comparación de 105 páginas de diálogo y las comprobaciones de posiciones y condiciones de los guiones. En Chromium se probaron el intercambio con Herman, la despedida y el regreso, además de la ruta del favor hasta la entrega del folleto. Los recorridos parten de accesos de depuración. Se generaron los paquetes locales de Windows y web.
+
 ## 0.61.7 · El reloj y el cruce
 
 Mirar el reloj interrumpe el paseo. En el cruce, las órdenes sobre el cable distinguen el punto pulsado, la acción sin objeto y el uso del pollo con polea. La fachada permite abrir, cerrar y entrar por la puerta. El libro vudu del editor contiene nueve respuestas nuevas con los fondos de calle y cruce. [Guiones y límites](research/distancia.md#sala-48).

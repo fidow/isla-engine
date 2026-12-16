@@ -57,7 +57,8 @@ with sync_playwright() as pw:
     assert len(set(im.crop((0,180,302,199)).getdata()))>2
     key('2')
     key('Escape')
-    page.wait_for_timeout(400)
+    page.wait_for_timeout(2200)
+    snap('retorno-despedida',debug=True)
     tap(273,90)
     page.wait_for_timeout(1500)
     tap(116,51)
