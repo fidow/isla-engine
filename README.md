@@ -2,7 +2,7 @@
 
 Motor de aventuras gráficas en **C++20 y SDL3** y reconstrucción en curso de *The Secret of Monkey Island* en español. El mismo código se compila para escritorio y para la web mediante WebAssembly. Puedes cambiar una conversación, editar una sala o reprogramar un puzle y volver a compilar sin instalar DOSBox ni ejecutar `MONKEY.EXE`.
 
-**Versión 0.61.0** · [Estado del juego](PROGRESS.md) · [Próximos pasos](ROADMAP.md) · [Guía del motor](docs/motor.md) · [Editor visual](editor/README.md)
+**[Descargar la última versión](https://github.com/fidow/isla-engine/releases/latest)** · [Estado del juego](PROGRESS.md) · [Próximos pasos](ROADMAP.md) · [Guía del motor](docs/motor.md) · [Editor visual](editor/README.md)
 
 La aventura aún no se puede completar de principio a fin. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado. Se han verificado las compilaciones de Windows x64, Linux x86_64 y web. La compilación de macOS está pendiente de validación.
 
@@ -85,6 +85,12 @@ python tests/laberinto.py
 ```
 
 Para generar un ZIP de fuentes con el motor, el editor y los recursos ejecuta `python tools/fuentes.py`. Los paquetes se escriben en `dist/nativo/`.
+
+## Generar una release
+
+En [GitHub Actions](https://github.com/fidow/isla-engine/actions/workflows/release.yml), usa **Run workflow** para compilar y comprobar Windows, Linux y web sin publicar. El artefacto `release` reúne los paquetes, las fuentes editables, el informe y las huellas SHA-256.
+
+Para publicar, actualiza `CPACK_PACKAGE_VERSION` en [CMakeLists.txt](CMakeLists.txt) y sube el commit a GitHub. Crea una etiqueta `vX.Y.Z` sobre ese commit y súbela con `git push origin vX.Y.Z`, sustituyendo X.Y.Z por la versión elegida. El flujo comprueba que la etiqueta coincida con CMake y publica tras superar las pruebas.
 
 ## Recursos y alcance
 

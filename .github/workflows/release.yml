@@ -1,0 +1,116 @@
+name: Build and release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [windows, web, linux]
+        include:
+          - target: windows
+            os: windows-2022
+          - target: web
+            os: windows-2022
+          - target: linux
+            os: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compilar y probar Windows
+        if: matrix.target == 'windows'
+        run: |
+          ./tools/preparar.ps1
+          ./build/venv/Scripts/Activate.ps1
+          ./tools/motor.ps1 windows -Package
+      - name: Compilar y probar WebAssembly
+        if: matrix.target == 'web'
+        run: |
+          ./tools/preparar.ps1 -Web -Pruebas
+          ./build/venv/Scripts/Activate.ps1
+          ./tools/motor.ps1 web -Package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $server = Start-Process python -ArgumentList 'tools/jugar.py' -WindowStyle Hidden -PassThru
+          try {
+            for ($n=0; $n -lt 30; $n++) {
+              if ($server.HasExited) { throw 'El servidor web se ha detenido' }
+              try { Invoke-WebRequest http://127.0.0.1:8138/ | Out-Null; break }
+              catch { Start-Sleep 1 }
+            }
+            python -X utf8 tests/laberinto.py
+            if ($LASTEXITCODE) { throw 'Error en Chromium' }
+          } finally {
+            if (!$server.HasExited) { Stop-Process -Id $server.Id }
+          }
+      - name: Compilar y probar Linux x86_64
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxfixes-dev libxss-dev libxtst-dev libasound2-dev pkg-config xvfb xauth
+          python -m pip install Pillow==10.2.0
+          bash tools/nativo.sh
+          python tests/paquete-linux.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/nativo/
+          if-no-files-found: error
+
+  packages:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist/nativo
+          merge-multiple: true
+      - name: Verificar versión, fuentes y binarios
+        run: |
+          version=$(sed -nE 's/^set\(CPACK_PACKAGE_VERSION ([0-9.]+)\)$/\1/p' CMakeLists.txt)
+          test -n "$version"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          python -m pip install Pillow==10.2.0
+          python tools/fuentes.py
+          python tests/distribucion.py
+          mkdir release
+          cp dist/nativo/*.zip dist/nativo/x86_64/*.tar.gz dist/nativo/*-verificacion.json release/
+          cd release
+          sha256sum Isla-* > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    needs: packages
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: release
+      - name: Publicar los paquetes verificados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "Isla Engine $GITHUB_REF_NAME" Isla-* SHA256SUMS.txt
