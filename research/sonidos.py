@@ -19,6 +19,7 @@ events={
     (58,'LS_0204'):{37:'Fin del giro inverso'},
     (14,'OC_0176'):{31:'Ingrediente en la olla'},
     (14,'SC_0105'):{28:'Nube en la cocina'},
+    (25,'SC_0107'):{22:'Búsqueda con la cabeza del navegante'},
 }
 with (base/'cobertura.csv').open(encoding='utf8') as file:
     rows={(int(r['sala_de_archivo']),r['bloque']):r for r in csv.DictReader(file)}

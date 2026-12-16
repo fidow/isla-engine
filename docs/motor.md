@@ -555,3 +555,11 @@ El visor de `game/prueba_salas.hpp` usa su propia pantalla y su propio personaje
 ## Inventario de la bodega
 
 La cuerda ocupa la quinta fila de la última página del inventario del barco. En `Supplies::encode` la cadena de doce indicadores del barco admite un sufijo opcional `1` para la cuerda recogida. Al cargar una partida anterior el campo ausente deja la cuerda en la bodega. El editor de diálogos permite cambiar su nombre y su descripción en **camarote**. Conserva el marcador `{objeto}` para insertar el nombre.
+
+## Cocina del barco y reducción de destellos
+
+Desde la versión 0.61.17, la olla y el fuego se animan juntos aunque el personaje cambie de dirección o empiece a caminar. Para observarlos, abre F8 y elige **Cocina del barco**. Para probar la secuencia del vapor, elige **Receta con ingredientes** y completa la receta.
+
+**Al completar la receta, la escena cambia rápidamente de color durante cuatro pasos del motor.** En Windows puedes omitir esos destellos al iniciar el juego desde la carpeta del ejecutable con `.\isla.exe --reduce-flashes`. En Linux y macOS pasa el mismo argumento al ejecutable. En la web, activa la preferencia de movimiento reducido del sistema antes de abrir la página. Si la cambias con la partida abierta, guarda y recarga la página para que el juego vuelva a leerla.
+
+La opción conserva el vapor, los diálogos y el ritmo de la secuencia. Solo afecta a los cambios de paleta de la receta. Los [guiones de la cocina](../research/cocina-barco.md) detallan los colores, los tiempos y las comprobaciones.

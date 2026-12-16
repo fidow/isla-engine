@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.17 · Animación de cocina y vapor de la receta
+
+El [fuego y la olla](research/cocina-barco.md) mantienen un ciclo propio al caminar. El vapor de la receta usa cuatro paletas breves y recupera los colores de la cocina en el quinto paso. Para omitir los destellos, usa `--reduce-flashes` en la versión nativa o activa la preferencia de movimiento reducido antes de abrir la web.
+
+Las pruebas contrastan cada índice de color en C++, las parejas de imágenes en Chromium y los dos modos de la receta con los ocho ingredientes. Se actualizó el informe de sonidos con el efecto 22 de la búsqueda en el laberinto. El índice de guiones recoge 867 correspondencias parciales de 1649 bloques. Quedan 285 bloques con lógica por revisar, 466 sin instrucciones y 31 que solo terminan.
+
 ## 0.61.16 · Cuerda de la bodega
 
 La [cuerda](research/bodega.md#cuerda-y-condición-de-entrada) se puede examinar y recoger. Aparece en la última página del inventario del barco y se puede añadir con el grupo de la cacerola en el menú de depuración. El editor de salas permite ajustar su zona y su punto de llegada. Falta la rama «Usar».

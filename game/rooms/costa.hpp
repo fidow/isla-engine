@@ -62,6 +62,7 @@ class Coast : public Mirador {
             if(barTalk.memory.allTrials())service.reset(0,0);
             else service.start(town);
         }
+        if(dest==Location::Galley)supplies.galleyTick=0;
         if(dest==Location::Hold)supplies.holdTick=0;
         if(dest==Location::Kitchen){service.open=true;food.air=0;food.bird.pos={252,133};food.bird.pose=8;}
         if(dest==Location::Fortune)voodoo.musicDelay=30;
@@ -1409,7 +1410,7 @@ public:
             else landing.skip();
             return;
         }
-        if(crossing.busy()){crossing.advance(true);return;}
+        if(crossing.busy()){crossing.advance(true,supplies);return;}
         if(voyage.active()){voyage.skip();return;}
         if(supplies.reading){supplies.reading=false;return;}
         if(cabin.arrival||supplies.carryingBox)return;
@@ -1514,7 +1515,7 @@ public:
             else landing.click(p,secondary,hero,actions,screen.camera,location);
             return;
         }
-        if(crossing.busy()){crossing.advance(secondary);return;}
+        if(crossing.busy()){crossing.advance(secondary,supplies);return;}
         if(supplies.reading){supplies.reading=false;return;}
         if(cabin.arrival||supplies.carryingBox)return;
         if(supplies.chewing){supplies.chewing=1;return;}
@@ -1815,6 +1816,7 @@ public:
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
     }
     void step(){
+        if(location==Location::Galley)supplies.stepGalley();
         if(location==Location::Hold)supplies.stepHold(effects);
         if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step();
         if(encounter.busy()){encounter.step(hero);return;}
@@ -1856,7 +1858,7 @@ public:
             return;
         }
         if(crossing.busy()){
-            crossing.step(hero,screen);
+            crossing.step(hero,screen,supplies);
             if(crossing.stage!=departure::PassageScene::Vapour)crewThemeStarted=false;
             return;
         }

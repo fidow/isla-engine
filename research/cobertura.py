@@ -260,6 +260,8 @@ partial(8,'OC98 OC106 OC108',coast,'Barriles vacíos, baúles oxidados y abrir, 
 partial(8,'LS200','game/puzzles/receta.hpp','Tres parejas de imágenes animadas y elección de efectos de la bodega')
 partial(8,'OC93 OC96 OC97 OC107',coast,'Escalera y baúles de la bodega, obtención de vino')
 partial(14,'OC175 OC181 OC182 OC183 OC184 OC969',coast,'Armario de cocina, cereal, premio, cacerola y regreso')
+partial(14,'SC147','game/puzzles/sopa.hpp','Cuatro cambios de paleta de la receta y restauración en SC 105')
+partial(14,'EN','game/rooms/costa.hpp','Inicio independiente de la animación del fuego y la olla al entrar')
 partial(14,'LS200','game/puzzles/receta.hpp','Animación alterna del fuego y la olla')
 partial(7,'EN','game/puzzles/receta.hpp','Cambio de la zona transitable 10 tras mover el baúl y ruta alternativa')
 partial(7,'OC83 OC87 OC91',coast,'Traslado, apertura e inspección del baúl y lectura del papel')

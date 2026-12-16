@@ -16,6 +16,7 @@ struct Application {
     Uint64 elapsed=0;
     bool paused=false;
     bool smokeTest=false;
+    bool reduceFlashes=false;
     isla::audio::Output output;
     bool muted=false;
     std::u32string status;
@@ -89,7 +90,10 @@ SDL_AppResult SDL_AppInit(void** state,int argc,char** argv){
     *state=app;
 #ifdef __EMSCRIPTEN__
     live=app;
+    app->reduceFlashes=EM_ASM_INT({return window.matchMedia("(prefers-reduced-motion: reduce)").matches?1:0;})!=0;
 #endif
+    for(int i=1;i<argc;++i)
+        if(std::string_view(argv[i])=="--reduce-flashes")app->reduceFlashes=true;
     app->smokeTest=argc>1&&std::string_view(argv[1])=="--smoke-test";
     SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS,"0");
     if(!SDL_Init(SDL_INIT_VIDEO)
@@ -183,7 +187,10 @@ SDL_AppResult SDL_AppIterate(void* state){
     }
     app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open||app.preview.active(),app.muted);
     if(app.preview.active())app.preview.draw();
-    else if(!app.debug.open)app.scene->draw();
+    else if(!app.debug.open){
+        app.scene->crossing.reduceFlashes=app.reduceFlashes;
+        app.scene->draw();
+    }
     if(now<app.until){
         auto& surface=app.scene->screen;
         std::fill_n(surface.pixels.begin(),320*12,0xff000000);

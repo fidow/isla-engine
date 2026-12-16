@@ -838,7 +838,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 9,OC_0110,parcial,game/rooms/costa.hpp,"Escalera, escotilla, puerta y ventana del entrepuente",src/salas/DISK_0005/LE/LF_0009/RO/OC_0110.sc,7db53e5ca2f23852458d85132cbcba4c9af50023dd71c67c4d3575f536ef993e
 9,OC_0111,parcial,game/rooms/costa.hpp,"Escalera, escotilla, puerta y ventana del entrepuente",src/salas/DISK_0005/LE/LF_0009/RO/OC_0111.sc,2f50724e420612b251c1dfbd9e1f9c2a3f6c7cf46a7d5f15fc48bc70464f810f
 9,OC_0112,parcial,game/rooms/costa.hpp,"Escalera, escotilla, puerta y ventana del entrepuente",src/salas/DISK_0005/LE/LF_0009/RO/OC_0112.sc,92f177ebb0971af8532b54445d4b581a6daa440675183fda00d318c12b5f2467
-14,EN,sin revisar,,,src/salas/DISK_0005/LE/LF_0014/RO/EN.sc,8edaafe6a0957fd1144568d7ec4558a32b225153457e7151a31c8fdb8c4945d1
+14,EN,parcial,game/rooms/costa.hpp,Inicio independiente de la animación del fuego y la olla al entrar,src/salas/DISK_0005/LE/LF_0014/RO/EN.sc,8edaafe6a0957fd1144568d7ec4558a32b225153457e7151a31c8fdb8c4945d1
 14,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0014/RO/EX.sc,1ee9384b12e399e54a063e6153fc4c4867d091975dc8e5080364208e07eae934
 14,LS_0200,parcial,game/puzzles/receta.hpp,Animación alterna del fuego y la olla,src/salas/DISK_0005/LE/LF_0014/RO/LS_0200.sc,aa6c6338844f9fcd171a7b77c0cbf2401f36b0152aa3410a46fd1c337aca5782
 14,LS_0201,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor y despertar",src/salas/DISK_0005/LE/LF_0014/RO/LS_0201.sc,a0148f4a043adcfeebdda25001597a5ed4ff988f5021af533304c2508c175de9
@@ -856,7 +856,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 14,OC_0951,sin revisar,,,src/salas/DISK_0005/LE/LF_0014/RO/OC_0951.sc,138b2015931cb84536357670ca6a4528306763b712bee46bb3cbd171a5af9aae
 14,OC_0969,parcial,game/rooms/costa.hpp,"Armario de cocina, cereal, premio, cacerola y regreso",src/salas/DISK_0005/LE/LF_0014/RO/OC_0969.sc,539aa968cd9a0cdf892fdda9158d471bf27b45e8887cc0d38cc4948ac617ef36
 14,SC_0105,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor y despertar",src/salas/DISK_0005/LE/LF_0014/SC_0105.sc,b3ff923269a38ef41ea5fe1f9fa4a857afcdc0d834bbdd3ffc8c280d47a5d6e9
-14,SC_0147,sin revisar,,,src/salas/DISK_0005/LE/LF_0014/SC_0147.sc,6cdde028389df3ecfda557b39a91cd702569b288ee0ce9ca6026b880ccd0846f
+14,SC_0147,parcial,game/puzzles/sopa.hpp,Cuatro cambios de paleta de la receta y restauración en SC 105,src/salas/DISK_0005/LE/LF_0014/SC_0147.sc,6cdde028389df3ecfda557b39a91cd702569b288ee0ce9ca6026b880ccd0846f
 17,EN,parcial,game/rooms/costa.hpp,"Bandera animada, recogida y regreso a cubierta",src/salas/DISK_0005/LE/LF_0017/RO/EN.sc,67e24a94f0a9d01d9f66a4ac9cb7fbde7d2fe132fcaa9311cf636b33096cba5c
 17,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0017/RO/EX.sc,c3167e649887221206de479f1a6b4d492d02626caa8178856d17c72821b89e1b
 17,OC_0250,parcial,game/rooms/costa.hpp,"Bandera animada, recogida y regreso a cubierta",src/salas/DISK_0005/LE/LF_0017/RO/OC_0250.sc,30b3e6aa03ed96f7d45515ef18ad5cfd450e20f6c90641b9d0c7f58b3a930f63

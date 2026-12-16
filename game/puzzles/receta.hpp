@@ -26,6 +26,10 @@ inline const Room& cabinWithChest(){
 struct Supplies {
     // LS 200 de la bodega. Se reinicia al entrar, sin consumir el azar de los puzles.
     unsigned holdTick=0,holdSeed=7919;
+    // LS 200 de la cocina sigue su propio ciclo aunque el actor cambie de ruta.
+    unsigned galleyTick=0;
+    void stepGalley(){galleyTick=galleyTick%4+1;}
+    bool firstGalleyFrame()const{return galleyTick<=2;}
     int holdFrame()const{return holdTick?int((holdTick-1)/2):0;}
     void stepHold(audio::Effects& effects){
         holdTick=holdTick%6+1;
@@ -110,7 +114,7 @@ struct Supplies {
             }
             if(moved)s.tile(open?cabin::img84:cabin::img83,{144,112},0);
         }else if(location==Galley){
-            bool phase=(tick/2)%2;
+            bool phase=firstGalleyFrame();
             s.tile(phase?galley::img177:galley::img178,{176,96},0);
             s.tile(phase?galley::img179:galley::img180,{184,112},0);
             if(pantry){

@@ -67,6 +67,18 @@ inline void restingCrew(Screen& screen,int time){
 // SC 105, LS 201 y 202. El clic despierta al personaje incluso si se omite la narración.
 struct PassageScene {
     enum Stage { Idle, Vapour, Dizzy, Sea, Days, Sleeping, Rising, Awake, Approach, Land };
+    // SC 147 llena la paleta con un color y SC 105 cambia después la entrada cero.
+    // El quinto fotograma recupera los 256 colores normales de la cocina.
+    static constexpr auto vapourColors=[]{
+        std::array<std::array<Color,256>,4> frames{};
+        constexpr int fill[]={2,10,15,2},zero[]={0,2,10,0};
+        for(int i=0;i<4;++i){
+            frames[i].fill(galley::palette[fill[i]]);
+            frames[i][0]=galley::palette[zero[i]];
+        }
+        return frames;
+    }();
+    bool reduceFlashes=false;
     Stage stage=Idle;
     int tick=0,nextSound=15;
     unsigned random=71;
@@ -99,14 +111,19 @@ struct PassageScene {
     void sight(Actor& hero){
         hero.walk(deck::scene.map,{326,121});enter(Approach);
     }
-    void advance(bool skip){
+    void returnToGalley(Supplies& supplies){
+        // SC 105, 023A. Volver a cargar la cocina reinicia LS 200.
+        supplies.galleyTick=0;
+        enter(Sleeping);
+    }
+    void advance(bool skip,Supplies& supplies){
         if(stage==Sleeping){enter(Rising);return;}
-        if(skip&&stage>=Vapour&&stage<=Days){enter(Sleeping);return;}
+        if(skip&&stage>=Vapour&&stage<=Days){returnToGalley(supplies);return;}
         if(skip&&stage==Approach){enter(Land);return;}
         if(skip)text.clear();
         else if(!text.empty())text.advance();
     }
-    void step(Actor& hero,Screen& s){
+    void step(Actor& hero,Screen& s,Supplies& supplies){
         ++tick;text.step();
         switch(stage){
             case Vapour:
@@ -115,7 +132,7 @@ struct PassageScene {
                 break;
             case Dizzy:if(tick>=60)enter(Sea);break;
             case Sea:if(text.empty())enter(Days);break;
-            case Days:if(tick>=120||text.empty())enter(Sleeping);break;
+            case Days:if(tick>=120||text.empty())returnToGalley(supplies);break;
             case Sleeping:
                 hero.path.clear();hero.pos=nearest(galley::scene.map,{197,136}).point;
                 hero.facing=Front;
@@ -146,7 +163,9 @@ struct PassageScene {
         bool deckView=stage==Approach||stage==Land;
         auto& current=deckView?deck::scene:stage==Sea||stage==Days?sea::scene:galley::scene;
         if(!deckView)s.camera=0;
-        s.palette=current.colors;s.mask=current.mask;s.background(current.background,0);
+        const bool flash=stage==Vapour&&!reduceFlashes&&tick<int(vapourColors.size());
+        s.palette=flash?vapourColors[tick].data():current.colors;
+        s.mask=current.mask;s.background(current.background,0);
         if(stage==Sea||stage==Days){
             if(stage==Days)s.pixels.fill(0xff000000);
             if(!text.empty())s.speech(text.current().text,160,40,14);
@@ -166,6 +185,7 @@ struct PassageScene {
             Actor{cloud,{198,89},Front,{},tick,6}.render(s,0,sizes[stage==Dizzy?7:std::min(tick,7)],false);
         }
         if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+        s.palette=current.colors;
     }
 };
 }

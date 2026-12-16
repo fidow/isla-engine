@@ -214,5 +214,16 @@
       "0034"
     ],
     "paradas_locales": []
+  },
+  {
+    "sala": 25,
+    "bloque": "SC_0107",
+    "accion": "Búsqueda con la cabeza del navegante",
+    "recurso": "assets/sounds/0022.json",
+    "inicios": [
+      "01C1",
+      "01DC"
+    ],
+    "paradas_locales": []
   }
 ]

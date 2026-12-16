@@ -30,8 +30,18 @@ total=next(line for line in pot.splitlines() if 'Exprmode Var[259]' in line)
 assert sorted(map(int,re.findall(r'Bit\[(\d+)\]',total)))==sorted(assigned)
 assert 'unless (Var[259] == 8)' in pot and '0477: startScript(105,[])' in pot
 scene=read(14,'SC_0105')
+palette=read(14,'SC_0147')
+assert re.findall(r'SetPalColor\((.*)\);',palette)==[
+    'Var[100],Var[100]','Local[1],Var[100]','Local[1],Local[0]']
+assert palette.count('Var[100] > 255')==2
+frames=scene.split('beginOverride()')[0].split('breakHere();')[:-1]
+assert [re.findall(r'startScript\(147,\[(.*?)\]',frame) for frame in frames]==[
+    ['254,2','0,0'],['254,10','0,2'],['254,15','0,10'],['254,2','0,0'],['255'],[],[],[]]
+assert 'startScript(200,[],F)' in read(14,'RO/EN')
+assert re.findall(r'drawObject\((\d+),',read(14,'RO/LS_0200'))==['177','179','178','180']
 assert re.findall(r'loadRoom\((\d+)\)',scene)==['0','87','0','14']
 assert re.findall(r'Scale\((\d+)\)',scene)==['0','32','64','96','128','160','192','255']
+assert '023A: loadRoom(14)' in scene
 assert 'Var[258] = 1' in scene and 'VAR_VERB_SCRIPT = 201' in scene and 'startScript(202,[])' in scene
 assert 'stopScript(202)' in read(14,'RO/LS_0201')
 assert 'getRandomNr(15)' in read(14,'RO/LS_0202')
