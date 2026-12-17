@@ -1,4 +1,5 @@
 #include "game/partida.hpp"
+#include "game/debug.hpp"
 #include "game/cinematics/buitres.hpp"
 #include "game/cinematics/prologo.hpp"
 #include "game/cinematics/sala90.hpp"
@@ -474,6 +475,95 @@ static void checkBeachVisit(){
             visitor.exit();
             CHECK(!visitor.step(other,hero,text,tribe,false)&&visitor.delay<0);
         }
+    }
+}
+static void checkSanctuary(){
+    using namespace departure;
+    auto scene=debug::create(debug::destinations[debug::EarStart]);
+    CHECK(scene&&scene->landing.atlas.tribe.key);
+    auto& land=scene->landing;
+    auto& atlas=land.atlas;
+    auto& text=land.text;
+    auto response=[&](int id,Verb verb,int item=0){
+        text.clear();land.pending=id;land.order=verb;land.gateItem=item;
+        land.finish(scene->hero,scene->location);
+        CHECK(!land.gateItem&&!atlas.gate.opened&&atlas.tribe.key&&!text.empty());
+        return text.current().text;
+    };
+    CHECK(response(744,Verb::Use,800)==replies::lines.at("other").front());
+    CHECK(response(744,Verb::Look)==departure::lines.at("sanctuaryEar")[0]&&text.remainingPages()==3);
+    CHECK(response(742,Verb::Use,277)==departure::lines.at("sanctuaryHead")[1]);
+    CHECK(response(742,Verb::Use,800)==replies::lines.at("other").front());
+    CHECK(response(742,Verb::Take)==replies::lines.at("take").front());
+    CHECK(response(744,Verb::Talk)==departure::lines.at("pondHello")[0]&&atlas.water.talks==1);
+    CHECK(response(738,Verb::Talk)==departure::lines.at("pondHello")[0]&&atlas.water.talks==2);
+    atlas.tribe.accepted=false;
+    CHECK(response(738,Verb::Look)==departure::lines.at("sanctuarySmall")[0]&&text.remainingPages()==2);
+    text.advance();
+    CHECK(text.current().text==departure::lines.at("sanctuarySmall")[1]);
+    for(auto verb:{Verb::Pull,Verb::Push}){
+        CHECK(response(738,verb)==departure::lines.at("sanctuarySmall")[3]&&!atlas.tribe.idol);
+        for(int id:{734,735,736,737,739,741})
+            CHECK(response(id,verb)==departure::lines.at("sanctuaryMove")[0]&&text.remainingPages()==2);
+        for(int id:{740,743})CHECK(response(id,verb)==replies::lines.at("move")[0]);
+    }
+    CHECK(response(738,Verb::Take)==departure::lines.at("sanctuarySmall")[2]&&atlas.tribe.idol);
+    scene->location=Location::Plaza;
+    CHECK(response(149,Verb::Use,277)==replies::lines.at("other").front());
+    for(int rope:{582,842})CHECK(response(149,Verb::Use,rope)==departure::lines.at("plazaNose")[2]);
+    CHECK(response(62,Verb::Talk)==departure::lines.at("pondHello")[0]&&atlas.water.talks==8);
+    CHECK(text.remainingPages()==5);
+    text.advance();text.advance();
+    for(int i=1;i<=3;++i){
+        CHECK(text.current().voice==Voice::Other&&text.current().text==departure::lines.at("plazaMonkey")[i]);
+        text.advance();
+    }
+    CHECK(response(159,Verb::Talk)==departure::lines.at("pondHello")[0]);
+    text.advance();
+    CHECK(text.current().text==departure::lines.at("pondHurry")[0]&&text.remainingPages()==2);
+}
+static void checkPlazaNames(){
+    departure::Pinchos pinchos;
+    CHECK(pinchos.look(156)==-1&&pinchos.look(160)==-1&&!pinchos.first);
+    auto start=debug::create(debug::destinations[debug::AloneStart]);
+    CHECK(start&&start->location==Location::Plaza);
+    auto original=saveGame(*start);
+    CHECK(!original.empty()&&original.find(" PINCHOS ")==std::string::npos);
+    const auto& names=departure::lines.at("plazaNames");
+    // LS 206 asigna Moruno al primero que se mira y los otros dos por id ascendente.
+    constexpr int expected[][3]={{0,1,2},{1,0,2},{1,2,0}};
+    for(int first:{157,158,159}){
+        auto scene=loadGame(original);
+        CHECK(scene&&scene->landing.atlas.gate.pinchos.first==0);
+        auto interact=[&](int id,Verb verb){
+            auto& atlas=scene->landing.atlas;
+            auto& text=scene->landing.text;
+            atlas.gate.interact(id,verb,scene->hero,text,atlas.tribe);
+            if(verb==Verb::Look){
+                CHECK(text.remainingPages()==1&&text.current().voice==Voice::Player);
+                CHECK(text.current().text==names.at(expected[first-157][id-157]));
+                CHECK(atlas.gate.pinchos.first==first);
+                text.advance();
+            }else{
+                CHECK(!atlas.gate.pinchos.first);
+                CHECK(text.remainingPages()==1&&text.current().text==replies::lines.at("take").front());
+                text.advance();
+            }
+        };
+        interact(first==159?157:first+1,Verb::Take);
+        interact(first,Verb::Look);
+        auto data=saveGame(*scene);
+        auto at=data.find(" PINCHOS "+std::to_string(first)+" HEAD ");
+        CHECK(at!=std::string::npos);
+        for(auto bad:{"0","156","160"}){
+            auto invalid=data;
+            invalid.replace(at+std::string(" PINCHOS ").size(),3,bad);
+            CHECK(!loadGame(invalid));
+        }
+        scene=loadGame(data);
+        CHECK(scene&&scene->landing.atlas.gate.pinchos.first==first);
+        for(int id:{159,158,157,first})interact(id,Verb::Look);
+        CHECK(saveGame(*scene)==data);
     }
 }
 static void checkPlazaVisit(){
@@ -956,6 +1046,8 @@ int main(){
     checkEndingMusic(game);
     checkVultures();
     checkBeachVisit();
+    checkSanctuary();
+    checkPlazaNames();
     checkPlazaVisit();
     checkHerman();
     checkFlights(game.screen);

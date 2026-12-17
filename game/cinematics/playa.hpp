@@ -30,6 +30,7 @@ struct Landing {
         }
     } flight;
     int tick=0,speech=0,pending=0,selectedItem=0;
+    int gateItem=0;
     bool banana=false;
     enum class Bunch { OnPalm, OnSand, Taken };
     Bunch bunch=Bunch::OnPalm;
@@ -177,7 +178,7 @@ struct Landing {
             auto& gate=atlas.gate;
             auto obj=gate.hit(where,p,atlas.tribe);
             order=obj&&secondary?gate.prefer(obj->id):actions.selected;
-            if(obj&&obj->id==744&&order==Verb::Use&&selectedItem!=277)order=Verb::Look;
+            gateItem=obj&&order==Verb::Use?selectedItem:0;
             selectedItem=0;
             actions.selected=Verb::Walk;
             if(obj)pending=obj->id;
@@ -291,7 +292,13 @@ struct Landing {
         if(PlazaGate::here(where)){
             auto& gate=atlas.gate;
             bool walk=order==Verb::Walk||order==Verb::Use;
-            if(id==744&&order==Verb::Use&&atlas.tribe.key&&!gate.opened){
+            int item=gateItem;
+            gateItem=0;
+            if(order==Verb::Talk&&gate.answersGreeting(id)){
+                if(id==62)atlas.water.talks=7;
+                atlas.water.greet(text,visit.random(6));
+                if(id==62)for(int page=1;page<=3;++page)VillageVisit::say(text,"plazaMonkey",2,page);
+            }else if(id==744&&order==Verb::Use&&item==277&&atlas.tribe.key&&!gate.opened){
                 hero.facing=Front;gate.begin(PlazaGate::Ear);
             }else if(id==138&&walk&&gate.opened){
                 atlas.visitor.exit();where=Location::HellHall;atlas.tribe.visitedHall=true;hero.pos={71,17};gate.begin(PlazaGate::Down);
@@ -303,7 +310,7 @@ struct Landing {
             else if((id==138||id==160)&&walk&&gate.latched&&!gate.opened)
                 atlas.enter(hero,where,Location::Sanctuary,Atlas::Foot,{186,120},visit);
             else if(id==733&&walk)atlas.enter(hero,where,Location::Plaza,Atlas::Foot,{790,104},visit);
-            else gate.interact(id,order,hero,text,atlas.tribe);
+            else gate.interact(id,order,hero,text,atlas.tribe,item);
             return;
         }
         if(VillageVisit::here(where)){

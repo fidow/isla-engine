@@ -552,6 +552,8 @@ class Coast : public Mirador {
         return (landing.atlas.notes&16)&&actions.selected==Verb::Use&&
                (id==163||id==846||(id==800&&location==Location::River));
     }
+    static constexpr int islandIds[][5]={{273,800,0,721,940},{859,860,861,80,497},{582,842,253,0,163},
+                                        {317,321,738,277},{0,780,762,759,775},{749,783},{843,845,846,892}};
     int islandSelection()const{
         if(actions.selected!=Verb::Give&&actions.selected!=Verb::Use)return -1;
         if(weddingRoom(location))return landing.selectedItem==783?1:landing.selectedItem==497?0:-1;
@@ -561,10 +563,8 @@ class Coast : public Mirador {
             return landing.gap.selected==1?0:1;
         if(!landing.selectedItem)return -1;
         if(location==Location::CaptainRoom&&landing.selectedItem==759)return -1;
-        constexpr int ids[][5]={{0,800},{0,860},{0,0,253,0,163},{0,321,0,277},
-                                {0,780,762,759,775},{749},{843,845,846,892}};
         if(cabin.page>=0&&cabin.page<7)
-            for(int row=0;row<5;++row)if(ids[cabin.page][row]==landing.selectedItem)return row;
+            for(int row=0;row<5;++row)if(islandIds[cabin.page][row]==landing.selectedItem)return row;
         return -1;
     }
     Actions islandActions(const std::array<std::u32string,5>& bag,int row)const{
@@ -574,11 +574,9 @@ class Coast : public Mirador {
             int hover=(p.y-153)/9;
             if(hover!=row&&!bag[hover].empty()){
                 panel.inventoryTarget=bag[hover];
-                constexpr int ids[][5]={{273,800,0,721,940},{859,860,861,80,497},{582,842,253,0,163},
-                    {317,321,738,277},{0,780,762,759,775},{749,783},{843,845,846,892}};
                 if(weddingRoom(location))panel.inventoryId=hover?783:497;
                 else if(cabin.page==fruitPage)panel.inventoryId=departure::GroveVisit::bananas[hover];
-                else if(cabin.page>=0&&cabin.page<7)panel.inventoryId=ids[cabin.page][hover];
+                else if(cabin.page>=0&&cabin.page<7)panel.inventoryId=islandIds[cabin.page][hover];
             }
         }
         int id=landing.selectedItem;
@@ -636,6 +634,11 @@ class Coast : public Mirador {
         if(p.x<157||p.y<153||p.y>=198)return;
         int row=(p.y-153)/9;
         if(islandBag()[row].empty())return;
+        if(!secondary&&actions.selected==Verb::Use&&(location==Location::Plaza||location==Location::Sanctuary)
+           &&cabin.page>=0&&cabin.page<7&&islandIds[cabin.page][row]){
+            landing.selectedItem=islandIds[cabin.page][row];
+            return;
+        }
         if(!secondary&&actions.selected==Verb::Use&&(landing.atlas.notes&16)&&!landing.atlas.tribe.offering()){
             auto& atlas=landing.atlas;
             const bool rock=cabin.page==2&&row==4;
@@ -773,9 +776,6 @@ class Coast : public Mirador {
             }
             if(row==1&&actions.selected==Verb::Give&&location==Location::Village){
                 landing.selectedItem=321;return;
-            }
-            if(row==3&&actions.selected==Verb::Use&&location==Location::Sanctuary){
-                landing.selectedItem=277;return;
             }
             if(row==3)landing.atlas.tribe.say(landing.text,"villageKey");
             else if(row==2)landing.atlas.tribe.say(landing.text,"villageIdol");

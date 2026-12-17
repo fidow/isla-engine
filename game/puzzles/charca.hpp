@@ -98,15 +98,18 @@ struct RiverState {
         CrackPuzzle::say(text,identified?"rockAgain":"rockFirst");
         identified=true;
     }
+    // SC 165 comparte el contador de saludos entre las salas de Isla Mono.
+    void greet(Dialogue& text,int choice){
+        CrackPuzzle::say(text,"pondHello");
+        if(talks>=8)CrackPuzzle::say(text,"pondHurry");
+        else{
+            CrackPuzzle::say(text,("pondTalk"+std::to_string(choice)).c_str());
+            ++talks;
+        }
+    }
     void body(Verb order,Dialogue& text,int choice){
-        if(order==Verb::Talk){
-            CrackPuzzle::say(text,"pondHello");
-            if(talks>=8)CrackPuzzle::say(text,"pondHurry");
-            else{
-                CrackPuzzle::say(text,("pondTalk"+std::to_string(choice)).c_str());
-                ++talks;
-            }
-        }else if(order==Verb::Look)CrackPuzzle::say(text,"pondBody");
+        if(order==Verb::Talk)greet(text,choice);
+        else if(order==Verb::Look)CrackPuzzle::say(text,"pondBody");
         else if(order!=Verb::Walk)CrackPuzzle::say(text,flowing?"pondDisgust":"crackReach");
     }
     void draw(Screen& screen,Location room,int tick,bool taken,bool paper)const{

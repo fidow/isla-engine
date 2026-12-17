@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.39 · Respuestas del santuario y nombres de los pinchos
+
+La [explanada y el santuario](research/santuario.md) comparten el contador de saludos de la charca. El mono contesta después de oír a Guybrush. La primera mirada decide el orden de los nombres de los tres pinchos. El campo opcional `PINCHOS` conserva la elección. Al cargar una partida anterior se decidirá en el siguiente examen.
+
+Usar la llave en la cabeza, aplicarla a la oreja e intentar usar otro objeto producen resultados diferentes. Se distinguen las dos cuerdas en la nariz, el mini-ídolo y los dos ídolos sin respuesta especial al empujar. Las pruebas nativas cubren las tres asignaciones y las respuestas. La prueba web de la llave incluye dos intentos incorrectos antes de abrir la entrada. Estas mejoras amplían guiones ya asociados y no cambian las cifras de cobertura.
+
 ## 0.62.38 · Llave de la cabeza de mono
 
 La [secuencia de la oreja](research/oreja.md) mantiene el último gesto de Guybrush, respeta la máscara de la sala y abre la boca con seis imágenes. El recorrido dura 252 pasos a 30 Hz desde la llegada a la oreja. La prueba nativa de depuración contrasta las capas de las seis poses y el orden de apertura. La prueba web compara el resultado con el objeto 156 de la sala 12.

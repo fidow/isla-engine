@@ -1,11 +1,14 @@
 #pragma once
 #include "game/cinematics/luces_cueva.hpp"
+#include "game/puzzles/pinchos.hpp"
+#include "game/dialogues/respuestas.hpp"
 
 namespace lookout::departure {
 struct PlazaGate {
     using L=Location;
     enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms };
     Phase phase=Idle;
+    Pinchos pinchos;
     bool opened=false,mushrooms=false;
     bool held=false,latched=false,signedArt=false;
     int frame=0,arrival=0;
@@ -127,11 +130,16 @@ struct PlazaGate {
         }
         return true;
     }
-    void interact(int id,Verb order,Actor& hero,Dialogue& text,VillageVisit& tribe){
+    static bool answersGreeting(int id){
+        return id==62||id==138||(id>=141&&id<=144)||Pinchos::accepts(id)||(id>=734&&id<=744);
+    }
+    void interact(int id,Verb order,Actor& hero,Dialogue& text,VillageVisit& tribe,int item=0){
         bool look=order==Verb::Look,take=order==Verb::Take;
         if(id==149){
             if(order==Verb::Pull&&!held){hero.pose=12;begin(Opening);}
-            else if(order==Verb::Push||look||order==Verb::Use)say(text,"plazaNose",look?1:order==Verb::Push?0:2);
+            else if(order==Verb::Push||look)say(text,"plazaNose",look?1:0);
+            else if(order==Verb::Use&&(item==842||item==582))say(text,"plazaNose",2);
+            else refusal(text,order);
         }else if(id==958&&look)say(text,"plazaSign");
         else if(id==138&&look)say(text,"plazaHead");
         else if(id==62&&look)say(text,"plazaMonkey",0);
@@ -139,16 +147,22 @@ struct PlazaGate {
         else if((id==143||id==144)&&look){
             if(!signedArt)say(text,"plazaArtist",0);
             signedArt=true;say(text,"plazaArtist",id-142);
-        }else if(id>=157&&id<=159&&look)say(text,"plazaNames",id-157);
+        }else if(Pinchos::accepts(id)&&look)say(text,"plazaNames",pinchos.look(id));
         else if(id==738&&!tribe.idol&&!tribe.accepted){
             if(take){tribe.idol=true;say(text,"sanctuarySmall",2);}
-            else if(look)say(text,"villageIdol");
-        }else if(id==742&&(look||take))say(text,"sanctuaryHead",take?1:0);
-        else if(id==744&&look)say(text,"sanctuaryEar");
+            else if(look){say(text,"sanctuarySmall",0);say(text,"sanctuarySmall",1);}
+            else if(order==Verb::Push||order==Verb::Pull)say(text,"sanctuarySmall",3);
+            else refusal(text,order);
+        }else if(id==742){
+            if(look)say(text,"sanctuaryHead",0);
+            else if(order==Verb::Use&&item==277&&tribe.key)say(text,"sanctuaryHead",1);
+            else refusal(text,order);
+        }else if(id==744&&look)say(text,"sanctuaryEar");
         else if((id>=734&&id<=741)||id==743){
-            if(look||take||order==Verb::Pull||order==Verb::Push)
-                say(text,look?"sanctuaryLook":take?"sanctuaryTake":"sanctuaryMove");
-        }
+            if(look||take)say(text,look?"sanctuaryLook":"sanctuaryTake");
+            else if((order==Verb::Pull||order==Verb::Push)&&id!=740&&id!=743)say(text,"sanctuaryMove");
+            else refusal(text,order);
+        }else if(answersGreeting(id))refusal(text,order);
     }
     void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,
               const VillageVisit& tribe,bool follows,const CaveLighting& lights,bool holding,bool visitorBusy=false,int headTick=0)const{
@@ -193,9 +207,11 @@ struct PlazaGate {
             }else Actor{earKey,hero.pos,Front,{},5*age,pose}.render(s,0,scale,area.depth);
         }else if(l==L::HellHall&&holding)
             hero.render(s,0,scale,area.depth,!text.empty(),&navigator,hero.path.empty()?13+Right:17,0,headTick);
-        else hero.render(s,0,scale,area.depth,!text.empty()&&text.current().pose!=7);
+        else hero.render(s,0,scale,area.depth,!text.empty()&&text.current().voice==Voice::Player&&text.current().pose!=7);
         if(visitorBusy&&(text.empty()||text.current().pose==7))return;
-        if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+        if(!text.empty()&&text.current().voice==Voice::Other&&l==L::Plaza&&latched)
+            s.speech(text.current().text,plaza::approach149.x-s.camera,plaza::approach149.y-48,15);
+        else if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
         else if(!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},tribe),
             l==L::HellHall?ActionColors{4,4,4,14}:ActionColors{});
     }

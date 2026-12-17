@@ -4,6 +4,8 @@ Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en
 
 La [presentación musical](research/prologo.md) se puede reproducir con F6 y al arrancar con `--prologue`. Falta contrastar tiempos, máscaras, ajuste de líneas y síntesis con DOS. El [inicio histórico de la sala 90](research/sala90.md) está disponible con F3. Falta comparar la composición y duración de los mensajes, el resultado de la comparación de las cifras y la cadencia del sorteo de fondo con la copia aportada.
 
+En el [santuario](research/santuario.md) falta cotejar en DOS el gesto de Guybrush al manipular el mini-ídolo y los tiempos de la respuesta del mono en la explanada.
+
 En la [apertura de la cabeza de mono](research/oreja.md) queda medir en DOS la transición de la oreja a la explanada, la cadencia y el instante de retorno del control. Sigue pendiente determinar si alguna ruta llama al cierre LS 201.
 
 En las [cartelas](research/cartelas.md) falta cotejar en DOS la posición heredada de los textos de la excavación, los saltos de línea, la duración de los mensajes y el instante de transición del mapa al rótulo aéreo.

@@ -48,7 +48,36 @@ with sync_playwright() as pw:
     received=snap('llave-entrega',debug=True)
     assert len(set(received.crop((157,180,270,189)).getdata()))>1
     assert len(set(received.crop((157,162,270,171)).getdata()))==1
+    # El objeto aplicado debe llegar intacto después de caminar hasta el objetivo.
+    glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
+    def dialogue(frame,message):
+        with Image.open(root/'assets/fonts/1.png') as sheet:
+            points=[]
+            x=0
+            for ch in message:
+                g=glyphs[ch]
+                for j in range(g['h']):
+                    for i in range(g['w']):
+                        if sheet.getpixel((g['u']+i,g['v']+j)):
+                            points.append((x+g['x']+i,g['y']+j))
+                x+=g['w']
+        assert points and any(all(frame.getpixel((left+i,top+j))==(255,255,255)
+                                  for i,j in points)
+                              for top in range(24,42) for left in range(2,320-x)),message
+
     jump(4)
+    key('u')
+    tap(165,156)  # Calavera
+    tap(278,58)   # Oreja
+    page.wait_for_timeout(600)
+    dialogue(snap('llave-calavera',debug=True),'Eso no parece funcionar.')
+    key('Escape')
+    key('u')
+    tap(165,182)  # Llave
+    tap(185,32)   # Cabeza
+    page.wait_for_timeout(600)
+    dialogue(snap('llave-cabeza',debug=True),'No puedo ponerlo en ningún sitio.')
+    key('Escape')
     key('u')
     tap(165,182)
     before=snap('llave-elegida',debug=True)

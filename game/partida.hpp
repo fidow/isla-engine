@@ -137,8 +137,9 @@ inline std::string saveGame(const Coast& game){
            <<" GIFT "<<tribe.idol<<' '<<tribe.accepted<<(tribe.hutClosed?" CLOSED":"")
            <<" HUTS "<<tribe.inspected.to_ulong()
            <<" FAVOR "<<tribe.favor.facts
-           <<" PLAZA "<<atlas.gate.latched<<' '<<atlas.gate.held<<' '<<atlas.gate.signedArt
-           <<" HEAD "<<tribe.key<<' '<<atlas.gate.opened<<' '<<atlas.gate.mushrooms;
+           <<" PLAZA "<<atlas.gate.latched<<' '<<atlas.gate.held<<' '<<atlas.gate.signedArt;
+        if(atlas.gate.pinchos.first)out<<" PINCHOS "<<atlas.gate.pinchos.first;
+        out<<" HEAD "<<tribe.key<<' '<<atlas.gate.opened<<' '<<atlas.gate.mushrooms;
         auto& caves=atlas.caves;
         if(tribe.visitedHall&&!atlas.gate.mushrooms)out<<" HALL";
         out<<" MAZE "<<tribe.guide<<' '<<caves.equipped<<' '<<caves.seed<<' '<<caves.left<<' '<<caves.right
@@ -676,6 +677,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                 if(companion&&gate.latched)return {};
                                 if(room==12&&!companion)gate.ape.pos=nearest(atlas.terrain(Location::Plaza),{pos.x-18,pos.y}).point;
                                 in>>std::ws;
+                                if(!in.eof()&&in.peek()=='P'){
+                                    if(!(in>>tag>>gate.pinchos.first)||tag!="PINCHOS"||!gate.pinchos.accepts(gate.pinchos.first))return {};
+                                    in>>std::ws;
+                                }
                             }
                             if(!in.eof()){
                                 auto& gate=atlas.gate;
