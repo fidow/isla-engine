@@ -3,9 +3,19 @@
 #include <stdexcept>
 
 // Una partida nueva, sin saltos de depuración ni restauraciones sobre la partida principal.
+// Registrar solo los estados observables entre entradas y ciclos del motor.
+// No se añaden sondas al juego distribuido ni se fuerza un dibujo adicional.
 struct Recorrido {
     lookout::Coast& g;
     bool alterna=false;
+    bool observar=false;
+    int ciclos=0,anterior=-1;
+    void registrar(){
+        if(!observar||int(g.location)==anterior)return;
+        anterior=int(g.location);
+        std::printf("LOCATION %d %d\n",ciclos,anterior);
+    }
+    void step(){g.step();++ciclos;registrar();}
     int x=0,y=0;
     void check(bool ok,const char* message)const{
         if(!ok){
@@ -15,15 +25,15 @@ struct Recorrido {
         }
     }
     void run(int ticks){
-        while(ticks-->0)g.step();
+        while(ticks-->0)step();
         g.draw();
     }
-    void key(char code){g.key(code);}
+    void key(char code){g.key(code);registrar();}
     void click(int px,int py,bool right=false){
         x=px;y=py;
         check(x>=0&&x<320&&y>=0&&y<200,"Fuera de pantalla");
         g.draw();
-        g.click({x,y},right);
+        g.click({x,y},right);registrar();
     }
     void world(int px,int py,bool right=false){
         g.draw();
@@ -32,7 +42,7 @@ struct Recorrido {
     void wait(){
         auto& landing=g.landing;
         for(int i=0;i<4000;++i){
-            g.step();
+            step();
             if(landing.stage==lookout::departure::Landing::Buried)click(160,100);
             else if(landing.atlas.visitor.talk.active&&landing.text.empty()){
                 auto choices=landing.atlas.visitor.talk.options();
@@ -55,12 +65,12 @@ struct Recorrido {
         using L=lookout::Location;
         for(int i=0;i<16&&g.location==L::Island&&!g.voyage.active();++i){
             if(!g.road.active())click(px,py);
-            for(int t=0;t<1500&&g.location==L::Island&&!g.voyage.active()&&!g.road.ready();++t)g.step();
+            for(int t=0;t<1500&&g.location==L::Island&&!g.voyage.active()&&!g.road.ready();++t)step();
             if(g.road.active()){
                 auto lines=g.road.topics();
                 check(g.road.ready()&&!lines.empty()&&lines.back()=="sorry","Disculparse en el camino");
                 key(char('0'+lines.size()));
-                for(int t=0;t<1500&&g.road.active();++t)g.step();
+                for(int t=0;t<1500&&g.road.active();++t)step();
             }
         }
         check(g.location!=L::Island||g.voyage.active(),"Alcanzar el destino en Mêlée");
@@ -166,10 +176,10 @@ static void rutaGuia(Recorrido& r){
     r.go(116,51,25);
     for(int i=0;i<4&&!t.west;++i)r.go(8,137,25);
     r.click(301,139);
-    for(int i=0;i<1800&&t.phase!=Tribe::Choose;++i)g.step();
+    for(int i=0;i<1800&&t.phase!=Tribe::Choose;++i)r.step();
     r.check(t.phase==Tribe::Choose,"Ofrecer el ídolo a los aldeanos");
     r.key('1');
-    for(int i=0;i<1800&&!t.offering();++i)g.step();
+    for(int i=0;i<1800&&!t.offering();++i)r.step();
     r.check(t.offering(),"Esperar la petición de regalo");
     r.page(3);r.click(165,174);r.wait();
     r.check(t.accepted&&!t.idol&&!t.key,"Entregar el ídolo antes de hablar con Herman");
@@ -184,7 +194,7 @@ static void rutaGuia(Recorrido& r){
     r.check(g.location==L::North,"Salir del poblado");
     r.click(116,51);
     for(char answer:std::string("122111111111")){
-        for(int i=0;i<2000&&(!t.choosing()||!g.landing.text.empty());++i)g.step();
+        for(int i=0;i<2000&&(!t.choosing()||!g.landing.text.empty());++i)r.step();
         r.check(t.choosing()&&g.landing.text.empty(),"Conversar sobre el favor");
         r.key(answer);
     }
@@ -256,7 +266,7 @@ static void rutaFinal(Recorrido& r){
     const auto& wedding=a.wedding;
     const auto& last=wedding.finale;
     auto until=[&](auto condition,const char* message){
-        for(int i=0;i<10000&&!condition();++i)g.step();
+        for(int i=0;i<10000&&!condition();++i)r.step();
         g.draw();
         r.check(condition(),message);
     };
@@ -313,7 +323,8 @@ static void rutaFinal(Recorrido& r){
 
 static void jugar(bool alterna){
     auto partida=std::make_unique<lookout::Coast>();
-    Recorrido r{*partida,alterna};
+    Recorrido r{*partida,alterna,true};
+    r.registrar();
     rutaInicio(r);
     rutaCirco(r);
     rutaCompras(r);

@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+Ampliar la [cobertura de las partidas completas](docs/motor.md#cobertura-de-los-dos-recorridos) con desvíos jugables al callejón, la iglesia antes de la boda, la playa oeste y los cuatro cruces del bosque pendientes. Comprobar el interior del gimnasio por separado durante el entrenamiento.
+
 El regreso de la sala 83 a la 33 usa la [disolución por bloques](research/efecto_muelle.md). Falta medir su duración en DOS y revisar los demás tipos de transición.
 
 El editor permite comparar los fondos fijos. En el modo 4 falta contrastar los colores con capturas DOS, revisar las variaciones de paleta durante las escenas y comprobar la iluminación al entrar.

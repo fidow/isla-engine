@@ -11,7 +11,7 @@ static void rutaCredito(Recorrido& r){
     auto ask=[&](Cue cue,bool observe=false){
         int previous=shop.display;
         for(int i=0;i<2000;++i){
-            g.step();
+            r.step();
             if(observe&&shop.motion!=Motion::Returning&&shop.display!=previous)
                 turns.push_back((shop.display-previous+4)%4==1?'s':'y');
             previous=shop.display;
@@ -33,14 +33,14 @@ static void rutaCredito(Recorrido& r){
     ask(Cue::pirate,true);
     r.check(turns.size()>=4&&turns.size()<=16,"Giros observados en la caja");
     ask(Cue::master);
-    for(int i=0;i<2000&&shop.active();++i)g.step();
+    for(int i=0;i<2000&&shop.active();++i)r.step();
     r.check(shop.away&&!shop.active(),"El tendero sale a buscar a Carla");
     for(char turn:turns){
         r.key(turn);
         r.click(190,66);
         r.wait();
     }
-    for(int i=0;i<500&&shop.active();++i)g.step();
+    for(int i=0;i<500&&shop.active();++i)r.step();
     r.check(shop.hasCredit()&&!shop.active(),"Recoger la nota de crédito");
     r.key('o');r.go(75,109,30);
     r.go(75,109,34);
@@ -53,7 +53,7 @@ static void rutaCredito(Recorrido& r){
     r.click(15,75);r.run(300);
     r.check(g.location==L::Lookout,"Subir al mirador");
     r.click(300,72);
-    for(int i=0;i<500&&g.location==L::Lookout;++i)g.step();
+    for(int i=0;i<500&&g.location==L::Lookout;++i)r.step();
     r.check(g.location==L::Island,"Salir al mapa de Mêlée");
     r.melee(204,142);
     r.check(g.location==L::Shipyard&&g.yard.busy()&&shop.hasCredit(),"Llegada a Stan con la nota");

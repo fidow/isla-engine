@@ -1077,6 +1077,21 @@ python tests/recorrido_web.py build/isla-web
 
 El último comando admite otra carpeta que contenga `prueba_recorrido.js` y `prueba_recorrido.wasm`. Playwright sirve ambos archivos en la propia prueba. La distribución web normal los excluye.
 
+### Cobertura de los dos recorridos
+
+Con los dos objetivos de prueba compilados, ejecuta en Windows
+
+```powershell
+python -B -X utf8 tests/cobertura_recorrido.py build/isla-windows-x64/Release/prueba_recorrido.exe --json build/rutas.json --web build/isla-web
+```
+
+En Linux y macOS sustituye el primer argumento por la ruta al ejecutable nativo. Puedes omitir `--web` para medir solo el nativo. El JSON opcional guarda el catálogo y una lista de pares [ciclo, ubicación] por final. Los ciclos cuentan actualizaciones del juego, sin medir tiempo real.
+
+La prueba registra `Coast::location` al inicio y tras cada ciclo, tecla y clic de la partida principal. Excluye las copias usadas para ensayar acciones alternativas en el barco. Cuenta los nombres de `Location` y los nodos de `game/rooms/bosque.json` sin duplicar el 218. Varias ubicaciones comparten fondo y algunas cinemáticas cambian el fondo sin cambiar la ubicación. El catálogo incluye estados de depuración como la vista previa del gimnasio. Un par dirigido indica dos ubicaciones consecutivas, aunque haya una cinemática entre ellas.
+
+Con `--web` se exigen los mismos cambios en los mismos ciclos en ambas plataformas. La comparación cubre estos dos recorridos. No comprueba por sí sola el contenido de cada escena ni la fidelidad al original.
+
+
 | Pruebas iniciales | Reclutamiento | Regreso | Epílogo comprobado |
 |---|---|---|---|
 | Tesoro, esgrima, ídolo | Otis, Meathook, Carla | Tripulación | Herman en la playa |

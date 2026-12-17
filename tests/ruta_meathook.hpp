@@ -22,7 +22,7 @@ static void rutaMeathook(Recorrido& r){
     if(g.location==L::Dock)walk(15,75,false,260);
     r.check(g.location==L::Lookout,"Subir al mirador con el pollo");
     r.click(300,72);
-    for(int i=0;i<500&&g.location==L::Lookout;++i)g.step();
+    for(int i=0;i<500&&g.location==L::Lookout;++i)r.step();
     r.check(g.location==L::Island,"Salir al mapa con el pollo");
     r.melee(219,21);
     r.run(180);
@@ -49,6 +49,6 @@ static void rutaMeathook(Recorrido& r){
     cross(173,51);
     r.check(!g.pole.far&&g.pole.returned,"Regresar por el cable");
     walk(264,122);r.click(8,138);
-    for(int i=0;i<8500&&g.location!=L::Island;++i)g.step();
+    for(int i=0;i<8500&&g.location!=L::Island;++i)r.step();
     r.check(g.location==L::Island,"Volver al mapa tras reclutar a Meathook");
 }

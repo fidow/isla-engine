@@ -7,7 +7,7 @@ struct Negociacion {
         auto& yard=g.yard;
         for(int i=0;i<8000;++i){
             if(!yard.busy()||(!yard.speaking()&&!yard.menu.empty()))return;
-            g.step();
+            r.step();
         }
         r.check(false,"Esperar la siguiente oferta de Stan");
     }
@@ -36,7 +36,7 @@ static void rutaReclutarCarla(Recorrido& r){
     for(int i=0;i<3&&g.screen.camera<144;++i){r.click(315,95);r.run(250);}
     r.click(240,66,true);
     for(int i=0;i<3;++i){
-        for(int j=0;j<3200&&g.carla.options().empty();++j)g.step();
+        for(int j=0;j<3200&&g.carla.options().empty();++j)r.step();
         r.check(!g.carla.options().empty(),"Explicar el secuestro a Carla");
         r.key('1');
     }
@@ -45,10 +45,10 @@ static void rutaReclutarCarla(Recorrido& r){
     r.click(15,118);r.run(250);
     if(g.screen.camera){r.click(20,118);r.run(250);}
     r.click(9,119);
-    for(int i=0;i<1000&&g.location==L::Master;++i)g.step();
+    for(int i=0;i<1000&&g.location==L::Master;++i)r.step();
     if(r.alterna){
         r.check(g.location==L::Ship&&g.showHideout,"Interludio al reclutar primero a Carla");
-        for(int i=0;i<8000&&g.location==L::Ship;++i)g.step();
+        for(int i=0;i<8000&&g.location==L::Ship;++i)r.step();
     }
     r.check(g.location==L::Island&&g.hideoutSeen,"Volver de casa de Carla");
 }
@@ -100,6 +100,6 @@ static void rutaStan(Recorrido& r){
     }
     r.check(g.location==L::Island,"Salir del astillero tras la compra");
     r.melee(70,126);
-    for(int i=0;i<800&&!g.voyage.active();++i)g.step();
+    for(int i=0;i<800&&!g.voyage.active();++i)r.step();
     r.check(g.voyage.active(),"Reunir a la tripulación para zarpar");
 }

@@ -10,7 +10,7 @@ static void rutaOtis(Recorrido& r){
     auto go=[&](int x,int y,bool right=false){
         r.click(x,y,right);
         for(int i=0;i<500;++i){
-            g.step();
+            r.step();
             if(g.pending||g.pourTicks||!g.hero.path.empty()||g.town.busy())continue;
             if(g.location==L::Bar&&g.screen.camera!=(g.hero.pos.x<320?0:320))continue;
             g.draw();
@@ -50,12 +50,12 @@ static void rutaOtis(Recorrido& r){
     r.check(g.location==L::Jail,"Entrar en la cárcel con el grog");
     r.click(170,182);go(77,95);
     r.check(mugs.otisFree&&!mugs.ratFree,"Disolver la cerradura de Otis");
-    for(int i=0;i<5000&&g.prison.active();++i)g.step();
+    for(int i=0;i<5000&&g.prison.active();++i)r.step();
     r.check(!g.prison.active(),"Terminar la conversación con Otis");
     go(265,95);
     if(!r.alterna)r.check(g.location==L::Ship&&g.showHideout,"Interludio del primer recluta");
     else r.check(g.location==L::HighStreet,"No repetir el interludio con el segundo recluta");
-    for(int i=0;i<8000&&g.location==L::Ship;++i)g.step();
+    for(int i=0;i<8000&&g.location==L::Ship;++i)r.step();
     r.check(g.location==L::HighStreet&&g.hideoutSeen,"Regreso a la calle alta");
     for(int i=0;i<3&&g.location==L::HighStreet;++i)go(300,135);
     r.run(60);

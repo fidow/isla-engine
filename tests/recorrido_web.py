@@ -5,7 +5,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 
-def run(build):
+def run(build, verbose=False):
     files = {'prueba_recorrido.js': 'text/javascript', 'prueba_recorrido.wasm': 'application/wasm'}
     for name in files:
         if not (build / name).is_file():
@@ -44,8 +44,10 @@ def run(build):
                 assert result in logs, result
         finally:
             for line in logs + errors:
-                print(line)
+                if verbose or not line.startswith('LOCATION '):
+                    print(line)
             browser.close()
+        return logs
 
 
 if __name__ == '__main__':

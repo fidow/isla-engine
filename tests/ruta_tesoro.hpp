@@ -14,7 +14,7 @@ static void rutaCompras(Recorrido& r){
     walk(164,93,true,600);
     r.check(g.vendor.options(g.purse).size()==4,"Hablar con el vendedor del mapa");
     r.key('4');
-    for(int i=0;i<4000&&g.vendor.options(g.purse).empty();++i)g.step();
+    for(int i=0;i<4000&&g.vendor.options(g.purse).empty();++i)r.step();
     r.check(g.vendor.options(g.purse).size()==3,"Esperar el precio del mapa");
     r.key('2');r.run(1100);
     r.check(g.vendor.owns&&g.purse.balance==378,"Comprar el mapa");
@@ -46,7 +46,7 @@ static void rutaCompras(Recorrido& r){
     if(g.location==L::Dock)walk(15,75,false,260);
     r.check(g.location==L::Lookout,"Subir al mirador con la pala");
     r.click(300,72);
-    for(int i=0;i<500&&g.location==L::Lookout;++i)g.step();
+    for(int i=0;i<500&&g.location==L::Lookout;++i)r.step();
     r.check(g.location==L::Island,"Salir al mapa con la pala y la espada");
 }
 
@@ -80,9 +80,9 @@ static void rutaTesoro(Recorrido& r){
     r.check(g.barTalk.memory.trials[2]==lookout::tavern::Progress::Acquired,"Desenterrar el tesoro");
     for(int i=0;i<5&&g.screen.camera>90;++i)walk(32,120);
     r.world(119,50);
-    for(int i=0;i<300&&g.location!=L::Island;++i)g.step();
+    for(int i=0;i<300&&g.location!=L::Island;++i)r.step();
     r.check(g.location==L::Island&&g.purse.balance==(r.alterna?173:203),"Volver al mapa tras excavar");
-    for(int t=0;t<320&&(!g.hero.path.empty()||g.housePath.moving());++t)g.step();
+    for(int t=0;t<320&&(!g.hero.path.empty()||g.housePath.moving());++t)r.step();
     auto saved=lookout::saveGame(g);
     r.check(!saved.empty(),"Guardar en el mapa después de excavar");
     auto copy=lookout::loadGame(saved);

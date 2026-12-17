@@ -11,7 +11,7 @@ static void rutaIdolo(Recorrido& r){
         r.click(x,y,right);r.run(ticks);
     };
     auto until=[&](auto ready,const char* message){
-        for(int i=0;i<8000&&!ready();++i)g.step();
+        for(int i=0;i<8000&&!ready();++i)r.step();
         g.draw();
         r.check(ready(),message);
     };

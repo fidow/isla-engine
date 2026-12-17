@@ -13,7 +13,7 @@ static void rutaEsgrima(Recorrido& r){
         for(int attempt=0;attempt<12;++attempt){
             r.click(x,y);
             int ticks=0;
-            while(ticks++<640&&(room!=int(L::Island)||g.location!=L::Island))g.step();
+            while(ticks++<640&&(room!=int(L::Island)||g.location!=L::Island))r.step();
             g.draw();
             if(road.active()){
                 r.check(road.phase==E::Phase::Talk&&road.ready(),"Saludar al pirata del camino");
@@ -65,7 +65,7 @@ static void rutaEsgrima(Recorrido& r){
     // Si aún no conocemos la réplica, lanzamos el insulto para oír la contestación.
     auto exchange=[&](E& contest){
         for(int turn=0;turn<10&&contest.active();++turn){
-            for(int t=0;t<2000&&contest.active()&&!contest.ready();++t)g.step();
+            for(int t=0;t<2000&&contest.active()&&!contest.ready();++t)r.step();
             if(!contest.active())break;
             r.check(contest.ready()&&contest.phase==E::Phase::Exchange,"Esperar el turno del duelo");
             const auto& fight=contest.fight;
@@ -92,7 +92,7 @@ static void rutaEsgrima(Recorrido& r){
                     break;
                 }
             }
-            g.step();
+            r.step();
         }
         r.run(400);
         auto topics=road.topics();
@@ -104,7 +104,7 @@ static void rutaEsgrima(Recorrido& r){
     r.check(record.eligible()&&record.known.replies.count()>2,"Ganar tres duelos y aprender nuevas respuestas");
     for(int visit=0;visit<50&&!V::hasShirt(g.barTalk.memory);++visit){
         // La visita inicial al bosque ya ha descubierto la casa en el mapa.
-        for(int t=0;t<640&&g.housePath.moving();++t)g.step();
+        for(int t=0;t<640&&g.housePath.moving();++t)r.step();
         r.check(g.housePath.discovered&&!g.housePath.moving(),"Esperar al regreso al mapa");
         r.melee(96,48);
         r.check(g.location==L::Master,"Regresar por el acceso descubierto de Carla");
@@ -112,7 +112,7 @@ static void rutaEsgrima(Recorrido& r){
         r.click(240,66,true);
         for(int i=0;i<2000&&carla.phase!=V::Phase::Duel;++i){
             if(carla.phase==V::Phase::Decide)r.key('2');
-            g.step();
+            r.step();
         }
         r.check(carla.phase==V::Phase::Duel,"Desafiar a Carla");
         exchange(carla.battle);

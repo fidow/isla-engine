@@ -7,7 +7,7 @@ static void rutaBarco(Recorrido& r){
     const auto& stock=g.supplies;
     int replies=0;
     for(int i=0;i<6000&&g.location!=L::Cabin;++i){
-        g.step();
+        r.step();
         if(!g.voyage.active())continue;
         if(!g.voyage.options().empty()){r.key('4');++replies;}
         else if(!g.voyage.pages.empty()||g.voyage.wait)r.click(90,38);
@@ -61,7 +61,7 @@ static void rutaBarco(Recorrido& r){
     auto mix=[&](int page,int row){
         auto count=g.stew.added.count();
         r.page(page);r.key('u');r.click(176,156+9*row);r.world(196,94);
-        for(int i=0;i<200&&!g.crossing.busy()&&g.stew.added.count()==count;++i)g.step();
+        for(int i=0;i<200&&!g.crossing.busy()&&g.stew.added.count()==count;++i)r.step();
         r.check(g.stew.added.count()==count+1,"Añadir un ingrediente al caldero");
         if(!g.crossing.busy())settle();
     };
@@ -70,7 +70,7 @@ static void rutaBarco(Recorrido& r){
     r.check(g.crossing.stage==Trip::Vapour&&!g.stew.portion,"Vapores de la receta completa");
     bool woke=false;
     for(int i=0;i<1400&&g.crossing.busy();++i){
-        g.step();
+        r.step();
         if(!woke&&g.crossing.stage==Trip::Sleeping&&g.crossing.tick>=20){
             r.click(123,93);woke=true;
         }
@@ -91,7 +91,7 @@ static void rutaBarco(Recorrido& r){
     r.key('w');r.world(271,55);
     bool sighted=false;
     for(int i=0;i<520;++i){
-        g.step();
+        r.step();
         // Consumir el audio de bodega para que su prioridad no tape el cañonazo.
         if(g.effects.active())for(int n=0;n<isla::audio::sampleRate/30;++n)g.effects.sample();
         sighted|=g.crossing.stage==Trip::Land;
@@ -100,23 +100,23 @@ static void rutaBarco(Recorrido& r){
     r.check(sighted&&g.stew.seen&&!g.crossing.busy()&&g.location==L::Deck,"Avistar Isla Mono");
     r.check(stock.holdRope&&g.stew.portion&&stock.pan&&stock.flame&&g.cabin.page==4,"Material para el disparo");
     r.key('u');r.click(165,193);r.world(272,85);
-    for(int t=0;t<150&&!stock.rigging;++t)g.step();
+    for(int t=0;t<150&&!stock.rigging;++t)r.step();
     r.check(lookout::saveGame(g).empty(),"No guardar a mitad del corte de mecha");
     r.key('w');r.world(158,71);
     r.check(!g.pending&&g.hero.path.empty(),"Esperar a que termine el corte antes de salir");
     for(int left=3;left>0;--left){
         r.check(stock.rigging==left&&g.hero.pose==10&&stock.fuse&&stock.cuts==1,
                 "Instalar la mecha con un solo corte");
-        g.step();
+        r.step();
     }
     r.check(!stock.rigging&&!g.hero.pose&&stock.fuse&&stock.cuts==1,"Terminar de colocar la mecha");
     r.key('u');r.click(165,183);r.world(303,63);
-    for(int t=0;t<150&&!stock.loading;++t)g.step();
+    for(int t=0;t<150&&!stock.loading;++t)r.step();
     r.check(lookout::saveGame(g).empty(),"No guardar mientras se carga la boquilla");
     for(int left=9;left>0;--left){
         r.check(stock.loading==left&&g.hero.pose==12&&g.hero.facing==isla::Back&&
                 !stock.loaded&&g.stew.portion,"Preparar la pólvora sin consumirla antes de tiempo");
-        g.step();
+        r.step();
     }
     r.check(!stock.loading&&!g.hero.pose&&stock.loaded&&!g.stew.portion,"Cargar pólvora por la boquilla");
     auto saved=lookout::saveGame(g);
@@ -127,7 +127,7 @@ static void rutaBarco(Recorrido& r){
     const auto& shot=lookout::sounds::effect0029;
     auto ignite=[&](Recorrido& test){
         test.page(5);test.key('u');test.click(165,165);test.world(242,76);
-        for(int i=0;i<200&&!test.g.supplies.burning;++i)test.g.step();
+        for(int i=0;i<200&&!test.g.supplies.burning;++i)test.step();
         test.check(test.g.supplies.burning==1&&test.g.effects.playing(hiss)&&lookout::saveGame(test.g).empty(),
                    "Encender la mecha");
     };
@@ -177,7 +177,7 @@ static void rutaBarco(Recorrido& r){
     }
     ignite(r);
     r.key('u');r.world(303,63);
-    for(int t=0;t<132&&stock.launch<1;++t)g.step();
+    for(int t=0;t<132&&stock.launch<1;++t)r.step();
     const int initial=stock.burning;
     r.check(initial<=132&&initial+116>132,"La cuenta atrás vence durante el lanzamiento");
     auto actual=std::make_unique<isla::Screen>(g.screen);
@@ -195,7 +195,7 @@ static void rutaBarco(Recorrido& r){
         passenger.render(*model,0,255,0);
         r.check(actual->pixels==model->pixels,"Cambiar del casco al vuelo al paso 25");
         g.draw();
-        g.step();
+        r.step();
     }
     r.check(!stock.launch&&!stock.burning&&!stock.fuse&&!g.effects.playing(hiss)&&
             g.location==L::Beach&&g.landing.stage==lookout::departure::Landing::Flight,

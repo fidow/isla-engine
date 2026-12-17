@@ -10,7 +10,7 @@ static void rutaInicio(Recorrido& r){
         r.run(180);
     };
     r.check(g.location==L::Lookout&&!g.chapterShown,"Empezar en el mirador");
-    for(int i=0;i<2300&&g.location==L::Lookout;++i)g.step();
+    for(int i=0;i<2300&&g.location==L::Lookout;++i)r.step();
     r.check(g.location==L::Chapter&&g.chapterShown,"Presentación de la primera parte");
     r.run(g.chapterTicks+200);
     r.check(g.location==L::Dock,"Llegada al muelle");
@@ -37,7 +37,7 @@ static void rutaInicio(Recorrido& r){
     for(auto stage:council.memory.trials)r.check(stage==Progress::Explained,"Conocer las tres pruebas");
 
     // El cocinero debe haber cruzado la cortina antes de entrar.
-    for(int i=0;i<5000&&!g.service.behind();++i)g.step();
+    for(int i=0;i<5000&&!g.service.behind();++i)r.step();
     r.check(g.service.behind()&&g.service.open,"Esperar la salida del cocinero");
     walk(284,92);
     r.check(g.location==L::Kitchen,"Entrar en la cocina");
@@ -49,7 +49,7 @@ static void rutaInicio(Recorrido& r){
     walk(211,90,true);
     for(int i=0;i<3;++i){
         r.click(301,134);
-        for(int n=0;n<40&&!g.food.air;++n)g.step();
+        for(int n=0;n<40&&!g.food.air;++n)r.step();
         r.check(g.food.air,"Ahuyentar a la gaviota");
         if(i<2)r.run(34);
     }
@@ -59,7 +59,7 @@ static void rutaInicio(Recorrido& r){
     r.check(g.location==L::Bar,"Salir de la cocina");
     walk(4,64);walk(51,85);
     r.check(g.location==L::Ship,"Primer encuentro con el barco fantasma");
-    for(int i=0;i<7000&&g.location==L::Ship;++i)g.step();
+    for(int i=0;i<7000&&g.location==L::Ship;++i)r.step();
     r.run(30);
     r.check(g.location==L::Dock,"Volver al muelle");
     for(int i=0;i<8&&g.location==L::Dock&&g.screen.camera>0;++i)walk(10,137);

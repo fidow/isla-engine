@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.90 · Cobertura de las partidas completas
+
+Los [dos recorridos](docs/motor.md#cobertura-de-los-dos-recorridos) visitan 79 de 87 ubicaciones lógicas (90,80 %). Hay 229 cambios al regresar con Herman y 222 al regresar con la tripulación. En conjunto se observan 143 pares dirigidos distintos.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium se completaron ambos finales en WebAssembly. `tests/cobertura_recorrido.py` comprobó que los 451 cambios coinciden en orden y ciclo con Windows.
+
+Quedan fuera el callejón (32), la vista previa del gimnasio (60), la playa oeste (130), la iglesia antes de la boda (178) y los cruces 208, 210, 214 y 219 del bosque. Esta medida incluye estados de depuración y distingue ubicaciones que comparten escenario. La equivalencia funcional global sigue sin medirse.
+
 ## 0.62.89 · Regreso al muelle por bloques
 
 Al salir del primer plano, el muelle aparece en bloques de 8 × 4. La caída al agua y el modo de destellos reducidos conservan el cambio directo. El [análisis de la transición](research/efecto_muelle.md) documenta el orden de selección, la comprobación binaria y las diferencias de ritmo y de estado aleatorio.
