@@ -138,6 +138,10 @@ with sync_playwright() as pw:
     state=save(29).split()
     assert state[81]=='2',state
     state[74]='0'
+    # El temporizador de música solo es válido dentro de la tienda vudú.
+    timer=state.index('@VOODOO')
+    del state[timer:timer+2]
+    assert state[-3:]==['@MELEEORDER','1','391']
     load(48,264,129)
     click(17,192)
     click(234,28)

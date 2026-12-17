@@ -407,6 +407,52 @@ int main(){
         ship->key('l');
         if(ship->commandTitle()==U"Mirar quita grapas")return 562;
     }
+    // Salas 50, 63 y 84. El plano sustituye los píxeles, no la cámara,
+    // la paleta ni los planos de oclusión de la escena interrumpida.
+    {
+        using namespace lookout;
+        auto scene=create(destinations[Recipe]);
+        if(!scene)return 710;
+        auto& g=*scene;
+        g.draw();
+        auto& s=g.screen;
+        auto colors=s.palette;
+        auto mask=s.mask.pixels;
+        s.camera=37;
+        s.composed={{1,2,3}};
+        auto restored=[&]{
+            return s.camera==37&&s.palette==colors&&s.mask.pixels==mask&&
+                   s.composed.size()==1&&s.composed[0]==std::vector<isla::Byte>{1,2,3};
+        };
+        for(bool recipe:{false,true}){
+            g.supplies.reading=recipe;g.vendor.viewing=!recipe;
+            g.cargoList=true;g.cargoScroll=1;
+            auto verb=g.actions.selected;
+            g.draw();
+            if(!restored())return 711;
+            g.key('q');g.key('1');g.step();g.draw();
+            if(!restored()||g.vendor.viewing==recipe||g.supplies.reading!=recipe||
+               g.cargoScroll!=1||g.actions.selected!=verb)return 712;
+            g.click({170,155});
+            if(g.readingDocument()||g.cargoScroll!=1||g.actions.selected!=verb)return 713;
+            g.supplies.reading=recipe;g.vendor.viewing=!recipe;
+            g.skip();
+            if(g.readingDocument())return 714;
+        }
+        using Phase=hook::House::Phase;
+        auto& h=g.house;
+        h.phase=Phase::CloseUp;
+        for(int t=0;t<120;++t){
+            int frame=t<10?0:t<14?607:t<18?608:t<22?609:t<26?610:t<60?611:612;
+            if(h.phase!=Phase::CloseUp||h.reactionFrame()!=frame)return 715;
+            h.closeUp(s);
+            if(!restored())return 716;
+            h.step(g.hero,s,false);
+        }
+        if(h.phase!=Phase::Bird||s.camera!=160)return 717;
+        h.phase=Phase::CloseUp;h.tick=7;h.skip();h.step(g.hero,s,false);
+        if(h.phase!=Phase::Bird||s.camera!=160)return 718;
+    }
     // A bordo, «Usar» solo pide un segundo objeto para estas cuatro piezas en la cocina.
     for(bool kitchen:{false,true}){
         using namespace lookout;

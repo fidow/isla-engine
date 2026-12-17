@@ -2653,7 +2653,12 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){trackInventory([&]{handleKey(code);});}
+    bool readingDocument()const{return supplies.reading||vendor.viewing;}
+    void closeDocument(){supplies.reading=false;vendor.viewing=false;}
     void handleKey(char code){
+        // SC 63 delega el teclado a SC 4. Las teclas del inventario
+        // no son clics en el documento ni en el panel oculto.
+        if(readingDocument())return;
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking())return;
         if(supplies.launch||supplies.preparingCannon())return;
@@ -2731,7 +2736,6 @@ public:
         }
         if(crossing.busy())return;
         if(voyage.active()){if(code>='1'&&code<='4')voyage.choose(code-'1');return;}
-        if(supplies.reading){supplies.reading=false;return;}
         if(cabin.arrival||supplies.carryingBox)return;
         if(supplies.chewing){supplies.chewing=1;return;}
         if(conversation()){if(code>='1'&&code<='9')selectTopic(code-'1');return;}
@@ -2800,6 +2804,7 @@ public:
     }
     void skip(){trackInventory([&]{handleSkip();});}
     void handleSkip(){
+        if(readingDocument()){closeDocument();return;}
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.clear();return;}
         if(supplies.preparingCannon())return;
@@ -2830,7 +2835,6 @@ public:
         }
         if(crossing.busy()){crossing.advance(true,supplies);return;}
         if(voyage.active()){voyage.skip();return;}
-        if(supplies.reading){supplies.reading=false;return;}
         if(cabin.arrival||supplies.carryingBox)return;
         if(supplies.chewing){supplies.chewing=1;return;}
         if(conversation()){
@@ -2882,6 +2886,7 @@ public:
     }
     void click(Point p,bool secondary=false){trackInventory([&]{handleClick(p,secondary);});}
     void handleClick(Point p,bool secondary){
+        if(readingDocument()){closeDocument();return;}
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.advance();return;}
         if(supplies.launch||supplies.preparingCannon())return;
@@ -2983,7 +2988,6 @@ public:
             return;
         }
         if(crossing.busy()){crossing.advance(secondary,supplies);return;}
-        if(supplies.reading){supplies.reading=false;return;}
         if(cabin.arrival||supplies.carryingBox)return;
         if(supplies.chewing){supplies.chewing=1;return;}
         if(voyage.active()){
@@ -3055,7 +3059,6 @@ public:
             return;
         }
         if(vendor.active()){
-            if(vendor.viewing){vendor.viewing=false;return;}
             if(!vendor.pages.empty()){vendor.pages.advance();vendor.step();return;}
             if(secondary){vendor.skip();return;}
             for(const auto& item:choices())if(item.contains(p.y)){vendor.select(item.index,purse);return;}
@@ -3263,6 +3266,7 @@ public:
     }
     void step(){trackInventory([&]{advanceScene();});}
     void advanceScene(){
+        if(readingDocument())return;
         if(location==Location::Shore)cablePalette.step();
         if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
             setDoor(town.shopOpen,false);
@@ -3369,7 +3373,6 @@ public:
             if(crossing.stage!=departure::PassageScene::Vapour)crewThemeStarted=false;
             return;
         }
-        if(supplies.reading)return;
         if(supplies.chewing){
             if(!--supplies.chewing){supplies.prize=true;narrateShip("found");}
             return;

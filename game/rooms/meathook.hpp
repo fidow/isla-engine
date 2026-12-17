@@ -178,6 +178,16 @@ struct House:BranchDialogue {
         }
         return nullptr;
     }
+    // Sala 50, LS 200. Cinco cesiones iniciales, dos por imagen y
+    // dos esperas de 60 y 120 unidades de 1/60 s. Motor a 30 Hz.
+    static constexpr int reactionStart=5*2,reactionStride=2*2;
+    static constexpr int reactionLast=reactionStart+5*reactionStride+60/2;
+    static constexpr int reactionEnd=reactionLast+120/2;
+    int reactionFrame()const{
+        if(tick<reactionStart)return 0;
+        if(tick>=reactionLast)return 612;
+        return 607+std::min(4,(tick-reactionStart)/reactionStride);
+    }
     void skip(){
         if(phase==Phase::Flee){
             if(retreat!=Retreat::CatchUp&&retreat!=Retreat::Open)openExit();
@@ -186,7 +196,7 @@ struct House:BranchDialogue {
         if(recruiting()){
             pages.clear();phase=Phase::LastWord;skipFarewell=true;return;
         }
-        if(phase==Phase::CloseUp)tick=105;
+        if(phase==Phase::CloseUp)tick=reactionEnd;
         else pages.clear();
     }
     bool step(Actor& hero,Screen& s,bool fullCrew){
@@ -233,7 +243,7 @@ struct House:BranchDialogue {
                 phase=seen?Phase::Bird:Phase::CloseUp;seen=true;tick=0;hero.pose=0;birdDoor.pos.y=76;
             }
             break;
-        case Phase::CloseUp:if(tick>=105){s.camera=160;phase=Phase::Bird;}break;
+        case Phase::CloseUp:if(tick>=reactionEnd){s.camera=160;phase=Phase::Bird;}break;
         // LS 205, 040A–0508. Meathook se va, reaparece en la parte alta y se despide.
         case Phase::Join:
             host.path={{137,140}};phase=Phase::Promise;tick=0;break;
@@ -274,9 +284,9 @@ struct House:BranchDialogue {
         return false;
     }
     void closeUp(Screen& s)const{
-        s.camera=0;s.palette=reaction::scene.colors;s.mask=reaction::scene.mask;
+        Screen::FullScreen view(s,reaction::scene.colors,reaction::scene.mask);
         s.background(reaction::background,0);
-        if(tick>=5)Town::tile(s,reaction::scene,reaction::tiles,tick>=45?612:607+std::min(4,(tick-5)/2));
+        if(int frame=reactionFrame())Town::tile(s,reaction::scene,reaction::tiles,frame);
     }
     void draw(Screen& s,bool doorOpen)const{
         auto drawTile=[&](int id){Town::tile(s,scene,tiles,id);};

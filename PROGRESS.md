@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.58 · Lectura de documentos y primer plano de Meathook
+
+El mapa y la receta interrumpen la escena hasta que se pulsa un botón del ratón o Escape. La tecla Q no cierra el documento ni desplaza el inventario oculto. El dibujo a pantalla completa conserva la cámara, la paleta y las máscaras de la escena anterior. El primer plano de Meathook usa las seis imágenes y las esperas de LS 200 de la sala 50.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `camisetas.py`, `lista_barco.py` y `meathook.py`. La última prueba retira el temporizador exclusivo de la tienda vudú al preparar la partida del cruce. `research/meathook.py` contrasta las tres salidas y la secuencia de esperas con los listados.
+
+Las salidas de las salas 50, 63 y 84 tienen asociación parcial. Quedan 43 bloques por revisar. Sigue pendiente medir los tiempos frente a la ejecución original.
+
 ## 0.62.57 · Paleta del cruce del cable
 
 En la sala 48 se puede probar con F8, I y 7 la rama de vídeo 14 de LS 200. Cambia el resaltado de la lista y alterna dos entradas de paleta. Al salir se recuperan los colores normales. El fondo VGA y la puerta no usan esas entradas, por lo que la prueba de píxeles incluye una muestra que sí las usa.

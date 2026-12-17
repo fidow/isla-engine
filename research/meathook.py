@@ -92,7 +92,18 @@ check(37,'OC_0486','01 50 00 0a 5d 00 5a 39 00 ff 5e 00','classOfIs(486,[134])',
 check(37,'SC_0049','stopScript(201)','Bit[323] = 1','loadRoom(50)','setClass(486,[6])',
       'setObjectName(486,"demonio asesino con alas")','startScript(17,[7])','startScript(202,[],F)',
       'Local[1] = VAR_CAMERA_POS_X','VAR_CAMERA_POS_X < Local[1]','startScript(207,[])')
-check(50,'LS_0200','Local[0] = 607','Local[0] > 611','drawObject(612')
+check(50,'LS_0200','Var[105] = 0',*['breakHere()']*5,'Local[0] = 607',
+      'drawObject(Local[0],255,255)','breakHere()','breakHere()','Local[0]++',
+      'Local[0] > 611','delay(60)','drawObject(612','delay(120)','Var[105] = 1')
+check(50,'EX','SetScreen(0,144)','startScript(17,[2])')
+for room in (63,84):
+    check(room,'EN','startScript(17,[1])','SetScreen(0,200)','InitCharset(1)')
+    check(room,'EX','SetScreen(0,144)','startScript(17,[2])','SetPalColor(Local[0],Local[0])',
+          'Local[0]++','Local[0] > 255','InitCharset(2)')
+for room,block,target in ((7,'OC_0091',84),(63,'SC_0120',63)):
+    check(room,block,f'loadRoom({target})','VAR_VERB_SCRIPT = 63','beginOverride()',
+          'Var[193] = 0','breakHere()','unless (Var[193])','VAR_VERB_SCRIPT = Local[0]')
+check(10,'SC_0063','Local[0] == 4','chainScript(4,[Local[0],Local[1]])','Var[193]++')
 check(37,'OC_0488','0a 1d 00 00','001D: walkActorTo(VAR_EGO,450,113)','0024: startScript(207,[])','0027: halt()')
 check(37,'LS_0207','stopScript(49)','stopScript(201)','startScript(208,[])','WaitForCamera()',
       'VAR_CAMERA_POS_X - 150','getActorX(8)','VAR_RESULT < Var[100]','Var[100] += 30',

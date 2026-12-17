@@ -98,7 +98,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 61,SC_0121,parcial,game/rooms/visita.hpp,"Escondite, visita del tendero a Carla, repetición, salto y salida de la residencia",src/salas/DISK_0001/LE/LF_0061/SC_0121.sc,c8a8728c9f7b3c54918b609e628a3ee5603487e8341fa0a58c7f87d394d61624
 61,SC_0136,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate, recompensa y reclutamiento por conversación o nota",src/salas/DISK_0001/LE/LF_0061/SC_0136.sc,eb7f89ccba599ba87e27f2d6bf3442000dd8bda80488157d672e7a8500cbd932
 63,EN,parcial,game/dialogues/vendedor.hpp,Lectura del pergamino y pistas de baile,src/salas/DISK_0001/LE/LF_0063/RO/EN.sc,5c0f523b794477aeafc2581cbf927c984754d9e662b2307b740fd127aac0b1de
-63,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0063/RO/EX.sc,96005a3d61b6bea11ef147ce482b269e9ecda6f26314d1a35fa72dfa444831e9
+63,EX,parcial,engine/graphics/screen.hpp,Restauración del contexto de dibujo al cerrar el mapa y regreso al panel de verbos e inventario,src/salas/DISK_0001/LE/LF_0063/RO/EX.sc,96005a3d61b6bea11ef147ce482b269e9ecda6f26314d1a35fa72dfa444831e9
 63,SC_0120,parcial,game/dialogues/vendedor.hpp,Lectura del pergamino y pistas de baile,src/salas/DISK_0001/LE/LF_0063/SC_0120.sc,61838005cb1f33d136426f708b864e7dc1d1c82da39c61b4406f4ebbf5cf6102
 90,EN,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/RO/EN.sc,c905b1a3621ce21933addd3a9688293795b7a48902a11d32cbf25b8fe39460db
 90,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0001/LE/LF_0090/RO/EX.sc,9045ac26deb4a9e68784a0af800b60552ab8ff25198a2de463c5726f5fc36705
@@ -930,7 +930,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 48,OC_0605,parcial,game/rooms/costa.hpp,"Salida, poste, cartel y cable",src/salas/DISK_0005/LE/LF_0048/RO/OC_0605.sc,d8a35f5590611733a05f9f36fa0bc821d541ce2b37842bb8e7a92629dd1e2206
 48,OC_0606,parcial,game/rooms/costa.hpp,"Casa, poste, uso del pollo y cable de vuelta",src/salas/DISK_0005/LE/LF_0048/RO/OC_0606.sc,93e32e90b80e45b82939c3877f77f5abe41de2277136f98dd034ad13d62cb530
 50,EN,parcial,game/rooms/meathook.hpp,Primer plano durante el desafío,src/salas/DISK_0005/LE/LF_0050/RO/EN.sc,8db5ccd6eede9771b92459e1ef047195140570a0569621911c345d3706b6aa74
-50,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0050/RO/EX.sc,74c3056e009ab35b108fb014344e47a101b807ad03178572edbc34fafee7d8c8
+50,EX,parcial,game/rooms/costa.hpp,Regreso al panel de verbos e inventario al terminar el primer plano del desafío,src/salas/DISK_0005/LE/LF_0050/RO/EX.sc,74c3056e009ab35b108fb014344e47a101b807ad03178572edbc34fafee7d8c8
 50,LS_0200,parcial,game/rooms/meathook.hpp,Primer plano durante el desafío,src/salas/DISK_0005/LE/LF_0050/RO/LS_0200.sc,6897d5ddec11e4d9cf2de251d9b2a7f8ec1c5d584ebdf50d3cce9d1b5f467f2d
 50,OC_0607,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0050/RO/OC_0607.sc,1a45ac3b3732b0b1dbbea9b464e4a3e1fb67b7222caad1b6df3e5cb5dd428b8c
 50,OC_0608,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0050/RO/OC_0608.sc,41f63449e78cf2d645650bb9688c369196baa71d32bedd7a47ef4ca0551a07e4
@@ -999,7 +999,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 74,OC_0774,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0074/RO/OC_0774.sc,d1a0d033e2cef2e876a3be7079c954b35c26b4331a863caa2f702e9363883836
 74,OC_0775,parcial,game/puzzles/iman.hpp,"Rata, plato, grog, manteca y salida",src/salas/DISK_0005/LE/LF_0074/RO/OC_0775.sc,d6c5cc2d16fcf110373cb7ffd68a7a9450812154814e0b14e26696ebe75bd968
 84,EN,parcial,game/puzzles/receta.hpp,Composición del pergamino en diecinueve líneas,src/salas/DISK_0005/LE/LF_0084/RO/EN.sc,732573e54b7d3ab247feb931064782c0f816fdef7b97abea37033bc3b42804f6
-84,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0084/RO/EX.sc,865e595045c6b8a0ea4e62c996b68fb8d77552fa72c8d50d113045957df69f3c
+84,EX,parcial,engine/graphics/screen.hpp,Restauración del contexto de dibujo al cerrar la receta y regreso al panel de verbos e inventario,src/salas/DISK_0005/LE/LF_0084/RO/EX.sc,865e595045c6b8a0ea4e62c996b68fb8d77552fa72c8d50d113045957df69f3c
 97,EN,parcial,game/cinematics/viaje.hpp,Tarjeta de 200 líneas sin interfaz y regreso a la escena de 144 líneas,src/salas/DISK_0005/LE/LF_0097/RO/EN.sc,8e522ba4079d0a0aef1d472f9c762aee9c1d79b747abc3166fc7d08fdc52f356
 97,EX,parcial,game/cinematics/viaje.hpp,Tarjeta de 200 líneas sin interfaz y regreso a la escena de 144 líneas,src/salas/DISK_0005/LE/LF_0097/RO/EX.sc,97daed5bcf35f623ef66a9789f13b8702121cb16e267ba0d5aaecef04ce6150c
 97,SC_0119,parcial,game/cinematics/viaje.hpp,"Título, travesía, selección de objetos en costa.hpp y entrada a la cubierta",src/salas/DISK_0005/LE/LF_0097/SC_0119.sc,1522409a2021e1bddd2b2bc417e678ddb874417012c45ca36c5649c410ba4a2e

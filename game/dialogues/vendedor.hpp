@@ -87,13 +87,10 @@ struct Seller {
         else{pages.clear();step();}
     }
     void drawMap(Screen& screen)const{
-        auto camera=screen.camera;
-        screen.camera=0;
-        screen.palette=mapColors;
+        Screen::FullScreen view(screen,mapColors);
         screen.background(parchment,0);
         constexpr int y[]={35,51,59,67,83,91,99,115,123,131};
         for(int i=0;i<10;++i)screen.label(lines.at(Key(int(Key::dance0)+i)).front(),{53,y[i]},6);
-        screen.camera=camera;
     }
 };
 }

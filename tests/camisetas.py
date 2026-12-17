@@ -1,4 +1,4 @@
-"""OC 721, 729, 409 y 449. Usar en bodega y combinar en la cocina."""
+"""Usar en bodega, combinar en la cocina y leer mapa y receta desde la lista."""
 from io import BytesIO
 import json
 from pathlib import Path
@@ -59,14 +59,39 @@ with sync_playwright() as pw:
         canvas.click(position=point(x,y))
         page.wait_for_timeout(130)
 
+    def frame():
+        with Image.open(BytesIO(canvas.screenshot())) as raw:
+            return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+
     def expect(description,*checks):
         deadline=monotonic()+5
         while monotonic()<deadline:
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                im=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            im=frame()
             if all(check(im) for check in checks):
                 return im
         raise AssertionError((description,[check(im) for check in checks],errors))
+
+    def read_document(title,item,checks):
+        # Desplazar al menos una fila para que Q tenga efecto si se filtra al inventario.
+        canvas.hover(position=point(40,32))
+        for _ in range(24):
+            key('a')
+            before=frame()
+            row=next((i for i in range(6) if label(item,176,152+8*i,(171,0,171))(before)),None)
+            if row is not None:break
+        else:raise AssertionError(('Falta en la lista',item,errors))
+        key('l')
+        key(str(row+1))
+        expect(title,*checks)
+        key('q')
+        expect((title,'sigue abierto con Q'),*checks)
+        # El clic sobre la primera fila solo cierra la lectura.
+        click(185,155)
+        canvas.hover(position=point(40,32))
+        box=(176,152,320,200)
+        inventory=before.crop(box).tobytes()
+        expect(('Volver de',title),label('Páginas',2,189,yellow),
+               lambda im:im.crop(box).tobytes()==inventory)
 
     for room in ('3','2'):
         key('F8')
@@ -105,6 +130,17 @@ with sync_playwright() as pw:
             expect(flame,label(flame,157,162),lambda im:cyan not in im.crop((157,171,250,180)).getdata())
             for _ in range(3):click(85,193)
             expect('Camiseta de Carla',label('camiseta',157,162))
+    key('F8')
+    click(100,32)
+    key('5')
+    key('q')
+    heights=(35,51,59,67,83,91,99,115,123,131)
+    read_document('Mapa','mapa',[
+        label(lines('vendedor',f'dance{i}')[0],53,h,(171,87,0))
+        for i,h in enumerate(heights)])
+    read_document('Receta','trozo de papel',[
+        label(text,74 if 4<=i<=16 else (320-width(text))//2,25+8*i,(0,0,0))
+        for i,text in enumerate(lines('camarote','recipe')) if text.strip()])
     assert not errors,errors
     browser.close()
-    print('OK bodega, mapa, dos camisetas, pastillas, órdenes con destino y quema de la camiseta del tesoro')
+    print('OK bodega, camisetas, pastillas, quema, Q conserva mapa y receta, clic cierra sin mover la lista')

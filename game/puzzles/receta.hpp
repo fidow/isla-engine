@@ -143,7 +143,8 @@ struct Supplies {
     }
     void scroll(Screen& s)const{
         auto& page=recipe::scene;
-        s.camera=0;s.palette=page.colors;s.mask=page.mask;s.background(page.background,0);
+        Screen::FullScreen view(s,page.colors,page.mask);
+        s.background(page.background,0);
         int i=0;
         for(auto& line:lines.at("recipe")){
             int x=i>=4&&i<=16?74:(320-s.textWidth(line))/2;

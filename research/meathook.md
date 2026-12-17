@@ -43,3 +43,11 @@ SC 60, 1798–17BB, hace caminar a Guybrush hasta el objeto 477 y llama a SC 25 
 LS 205, 040A–0452, separa el agradecimiento de la promesa. El actor 8 sale por la izquierda al cruzar el umbral del centro de la cámara menos 175. En 0458–04CC Guybrush regresa a la puerta mientras el actor 8 vuelve a (137,0). El motor convierte delay(60) en 30 pasos y espera a que terminen los dos desplazamientos y el movimiento de cámara antes del diálogo final. En el guion la primera frase solo espera al actor 8 y la cámara. La orden de carga 0508 no llama a SC 25.
 
 EN de la sala 48, 008E–00A3, ejecuta LS 201 al volver de la casa, espera dos ciclos y llama a SC 26 sobre 596 y 477. El motor conserva visible el exterior abierto durante esos dos ciclos, impide guardar a mitad del cierre y solicita el efecto 3 al cerrar. Esta transición no se aplica a una partida cargada en la costa.
+
+## Primer plano y vuelta a la escena
+
+En LF 37, SC 49 carga la sala 50 en 0090 y espera la variable 105. LS 200 de la sala 50 cede cinco veces, presenta 607–611 durante dos cesiones cada una, espera 60 unidades, muestra 612 y espera otras 120 unidades. Con la conversión del motor de dos pasos por cesión y 30 pasos por segundo, las imágenes empiezan en los pasos 10, 14, 18, 22, 26 y 60. La prueba vuelve al ave en el paso 120. Son tiempos derivados del listado, pendientes de medición en DOS.
+
+EX de la sala 50 restituye el área de 144 filas y llama a SC 17 con argumento 2. Las salidas del mapa (63) y de la receta (84) hacen lo mismo y además restablecen los 256 colores y el juego de caracteres. En el motor, `Screen::FullScreen` conserva la cámara, la paleta y las máscaras de oclusión mientras genera una imagen de 320 × 200. Al terminar el dibujo solo permanecen los píxeles. La fuente del panel no cambia durante la lectura.
+
+SC 120 y OC 91 instalan SC 63 y esperan la variable 193. SC 63 delega el teclado a SC 4 y los demás eventos incrementan 193. La reconstrucción consume el clic al cerrar, admite Escape para saltar y no pasa las órdenes de inventario al panel oculto. No reproduce las combinaciones de diagnóstico de SC 4. La prueba de navegador en `tests/camisetas.py` compara las filas antes y después de leer.

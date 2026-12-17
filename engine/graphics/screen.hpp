@@ -10,6 +10,27 @@ struct Screen {
     int camera=0;
     // Copias de trabajo en coordenadas de sala. Nunca se modifica el fondo compartido.
     std::vector<std::vector<Byte>> composed;
+    // El primer plano reemplaza los píxeles, pero deja intacto el contexto
+    // de la sala que recibirá la siguiente orden del jugador.
+    class FullScreen {
+        Screen& screen;
+        const Color* palette;
+        Bitmap mask;
+        int camera;
+        std::vector<std::vector<Byte>> composed;
+    public:
+        FullScreen(Screen& s,const Color* colors,Bitmap foreground={}):
+            screen(s),palette(s.palette),mask(s.mask),camera(s.camera){
+            composed.swap(s.composed);
+            s.palette=colors;s.mask=foreground;s.camera=0;
+        }
+        FullScreen(const FullScreen&)=delete;
+        FullScreen& operator=(const FullScreen&)=delete;
+        ~FullScreen(){
+            screen.palette=palette;screen.mask=mask;screen.camera=camera;
+            composed.swap(screen.composed);
+        }
+    };
     void overlayMask(const Bitmap& patch,Point at){
         const int left=std::max(0,at.x),right=std::min(mask.width,at.x+patch.width);
         const int first=std::max(0,at.y),end=std::min(mask.height,at.y+patch.height);

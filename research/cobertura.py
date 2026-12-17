@@ -307,6 +307,7 @@ partial(51,'LS200','game/rooms/circo.hpp','Dar un objeto visible a cualquiera de
 partial(51,'EN LS202 LS205 LS206 LS207 LS208 OC616 OC617 OC618 OC619','game/rooms/circo.hpp','Hermanos, casco, vuelo y recompensa')
 partial(35,'LS218 OC449','game/dialogues/vendedor.hpp','Conversación y compraventa del mapa')
 partial(63,'EN SC120','game/dialogues/vendedor.hpp','Lectura del pergamino y pistas de baile')
+partial(63,'EX','engine/graphics/screen.hpp','Restauración del contexto de dibujo al cerrar el mapa y regreso al panel de verbos e inventario')
 
 partial(85,'OC866',coast,'Entrada al cruce del bosque')
 partial(85,'OC994',coast,'Atajo a la residencia de Carla tras descubrirla y reanudación del seguimiento del tendero')
@@ -450,6 +451,7 @@ partial(37,'OC488',coast,'Marcha hacia el túnel de la casa e inicio de la retir
 partial(37,'LS205 LS207',house,'Reclutamiento, retirada por el túnel o al retroceder la cámara y segundo intento')
 partial(37,'LS208',house,'Restauración de los verbos al reclutar a Meathook o abandonar la prueba')
 partial(50,'EN LS200',house,'Primer plano durante el desafío')
+partial(50,'EX',coast,'Regreso al panel de verbos e inventario al terminar el primer plano del desafío')
 partial(30,'LS201 LS202 LS203 LS205','game/puzzles/credito.hpp','Combinación, validación de giros y recogida única de la nota')
 partial(30,'OC404 LS207 OC932','game/rooms/tienda.hpp','Manija, vigilancia y vuelta del tendero al tocar la campanilla')
 partial(30,'OC411 OC412',coast,'Lectura de la nota y del cartel')
@@ -476,6 +478,7 @@ partial(14,'LS200','game/puzzles/receta.hpp','Animación alterna del fuego y la 
 partial(7,'EN','game/puzzles/receta.hpp','Cambio de la zona transitable 10 tras mover el baúl y ruta alternativa')
 partial(7,'OC83 OC87 OC91',coast,'Traslado, apertura e inspección del baúl y lectura del papel')
 partial(84,'EN','game/puzzles/receta.hpp','Composición del pergamino en diecinueve líneas')
+partial(84,'EX','engine/graphics/screen.hpp','Restauración del contexto de dibujo al cerrar la receta y regreso al panel de verbos e inventario')
 partial(8,'OC94',coast,'Recogida de una porción para la olla')
 partial(14,'OC176 SC105 LS201 LS202','game/puzzles/sopa.hpp','Receta, consumo, vapor y despertar')
 partial(19,'EN LS206 OC268',coast,'Vista desde cubierta y llegada ante la isla')

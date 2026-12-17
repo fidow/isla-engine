@@ -22,6 +22,10 @@ Las recogidas nuevas aparecen al final de la lista. Si la tienes abierta, se des
 
 **Páginas** vuelve a la vista agrupada. Al guardar la partida en la isla, el juego conserva la vista y la posición de la lista. En el mapa no se muestra el inventario. La secuencia de la boda conserva sus controles propios.
 
+## Lectura del mapa y de la receta
+
+Elige **Mirar** y pulsa sobre el mapa o el trozo de papel. Mientras lees, **Q** y las teclas de las filas no cambian el inventario. Pulsa **Escape** o haz clic para volver. El clic se consume al cerrar el documento, incluso si cae sobre una fila de la lista.
+
 ## Inventario del barco
 
 A bordo, pulsa **Lista** para ver seis objetos a la vez. Usa **Q** para subir una fila y **A** para bajar, o pulsa las flechas junto a los nombres. También puedes pulsar Q o A desde las páginas para abrir la lista. Elige un verbo y pulsa **1 a 6** o haz clic en la fila correspondiente. Para probarlo en la cocina, elige **Usar**, selecciona el cereal, desplázate hasta que ya no se vea y pulsa el caldero. La orden conserva el ingrediente.
