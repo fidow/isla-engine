@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.83 · Sugerencias al mover el cursor
+
+Al apuntar a un objeto se ilumina la acción sugerida. El verbo seleccionado se mantiene. Las puertas cambian la sugerencia al abrirse y el título descarta destinos incompatibles con Hablar a o Dar. Ir a omite el nombre de los objetos de inventario.
+
+La cobertura parcial alcanza 995 de 1.152 bloques con lógica (86,4 %). Quedan 157 por revisar.
+
 ## 0.61.82 · Órdenes en Isla Mono
 
 La orden sobre los verbos usa el nombre del objeto elegido en la bolsa de la isla y el destino bajo el cursor. Incluye las cuerdas de la grieta, la comida del mono, los regalos en la aldea y los objetos del barco fantasma. La brújula conserva su preposición especial en el camarote mientras la llave siga en la pared.

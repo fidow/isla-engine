@@ -33,7 +33,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0020,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0020.sc,6aec113197ede7b30796ea8032038b39bb32805d14e50e510947c2cc584efe35
 10,SC_0021,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0021.sc,3c9fcfaaac8942b6679b6f71eaa8a7ddba059a89edfec9c2733d19c3aa1cada8
 10,SC_0022,parcial,game/rooms/meathook.hpp,"Doce verbos especiales del ave, posiciones, etiquetas y atajos",src/salas/DISK_0001/LE/LF_0010/SC_0022.sc,f8e7101f088e3eedb8a99524abe290c132463a6cf5f261aa03669abec919ebc1
-10,SC_0023,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0023.sc,2f7873a2c85485531bcbeac7ac8d7d5155b783bc5d7e7f46d5559948309bac4c
+10,SC_0023,parcial,game/rooms/costa.hpp,Sugerencias al pasar el cursor sobre objetos y filtrado de destinos para Hablar a y Dar. Pendientes actores superpuestos y cambios de clase.,src/salas/DISK_0001/LE/LF_0010/SC_0023.sc,2f7873a2c85485531bcbeac7ac8d7d5155b783bc5d7e7f46d5559948309bac4c
 10,SC_0024,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0024.sc,049fcc1caae2619564844c57ed8f0e500f9c38bd6f34e610035d782cb5b9f9c2
 10,SC_0025,parcial,game/rooms/costa.hpp,Cambio de estado y sonido al abrir o cerrar puertas y armarios ya conectados. Pendientes las clases y otras parejas de objetos.,src/salas/DISK_0001/LE/LF_0010/SC_0025.sc,327f7fb8f7f6157a8b0b44bb30c45154d3a64c1a704be04f1d4f66ad4bbd5ddd
 10,SC_0026,parcial,game/rooms/costa.hpp,Cambio de estado y sonido al abrir o cerrar puertas y armarios ya conectados. Pendientes las clases y otras parejas de objetos.,src/salas/DISK_0001/LE/LF_0010/SC_0026.sc,a533f01c2ce4476d74d4a5cfe0c9d7c192491a5b43ce96ff9790e4f63304864a

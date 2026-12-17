@@ -444,7 +444,14 @@ class Coast : public Mirador {
         auto p=panel.cursor;
         if(p.x>=157&&p.x<320&&p.y>=153&&p.y<198){
             int hover=(p.y-153)/9;
-            if(hover!=row)panel.inventoryTarget=bag[hover];
+            if(hover!=row&&!bag[hover].empty()){
+                panel.inventoryTarget=bag[hover];
+                constexpr int ids[][5]={{273,800,0,721,940},{859,860,861,80,497},{582,842,253},
+                    {317,321,738,277},{0,780,762,759,775},{749,783},{843}};
+                if(weddingRoom(location))panel.inventoryId=hover?907:497;
+                else if(cabin.page==fruitPage)panel.inventoryId=departure::GroveVisit::bananas[hover];
+                else if(cabin.page>=0&&cabin.page<7)panel.inventoryId=ids[cabin.page][hover];
+            }
         }
         int id=landing.selectedItem;
         if(row>=0){
@@ -460,6 +467,8 @@ class Coast : public Mirador {
             else if(id==800&&location==Location::CaptainRoom&&!landing.atlas.magnet.key)panel.link=U"con";
             else if(auto it=useLinks.find(id);it!=useLinks.end())panel.link=it->second;
         }
+        panel.allowed=[this,second=!panel.firstItem.empty()](int id){return commandTarget(id,second);};
+        panel.suggest=[this](int id){return suggestedVerb(id);};
         return panel;
     }
     void readIslandLeaflet(int row){
@@ -1474,7 +1483,11 @@ class Coast : public Mirador {
         return slots;
     }
     int selectedItem()const{return spadeSelected?410:food.selected;}
-    std::u32string commandTitle(const Slots& slots)const{
+    static int originalItem(int id){
+        constexpr int kitchenIds[]={331,333,378};
+        return id>=0&&id<3?kitchenIds[id]:id;
+    }
+    std::u32string commandTitle(const Slots& slots,std::optional<Verb>* hint=nullptr)const{
         const Slot *first=nullptr,*hover=nullptr;
         for(auto& slot:slots){
             if(slot.id==selectedItem())first=&slot;
@@ -1482,17 +1495,21 @@ class Coast : public Mirador {
         }
         auto target=hit(actions.cursor);
         std::u32string_view name;
-        if(target)name=target->name;
-        else if(hover&&hover!=first)name=hover->name;
+        if(target&&commandTarget(target->id,first!=nullptr)){
+            name=target->name;
+            if(hint)*hint=suggestedVerb(target->id);
+        }else if(hover){
+            int id=aboard()?hover->id:originalItem(hover->id);
+            if(commandTarget(id,first!=nullptr)){
+                if(hint)*hint=suggestedVerb(id);
+                if(hover!=first&&actions.selected!=Verb::Walk)name=hover->name;
+            }
+        }
         if(!first)return actions.sentence(name);
         std::u32string_view link;
         if(actions.selected==Verb::Give)link=U"a";
         else if(actions.selected==Verb::Use){
-            int id=first->id;
-            if(!aboard()&&id>=0&&id<3){
-                constexpr int kitchenIds[]={331,333,378};
-                id=kitchenIds[id];
-            }
+            int id=aboard()?first->id:originalItem(first->id);
             if(location==Location::Galley&&(id==409||id==449||id==721||id==729))link=U"con";
             else if(auto it=useLinks.find(id);it!=useLinks.end())link=it->second;
         }
@@ -1516,7 +1533,11 @@ class Coast : public Mirador {
             auto slots=inventorySlots();
             if(location==Location::House&&house.birdPanel())
                 house.birdActions(screen,actions,hit(actions.cursor));
-            else actions.drawCommand(screen,commandTitle(slots));
+            else{
+                std::optional<Verb> hint;
+                auto title=commandTitle(slots,&hint);
+                actions.drawCommand(screen,title,{},hint);
+            }
             for(auto& slot:slots)screen.label(slot.name,slot.origin,selectedItem()==slot.id?14:11);
             if(aboard()){
                 screen.label(U"Objetos >",{63,189},14);
@@ -1530,6 +1551,47 @@ class Coast : public Mirador {
         }
     }
 public:
+    // SC 23 consulta la entrada 90 del objeto cada vez que cambia el destino.
+    // Aquí se consulta al dibujar, de modo que también reacciona al abrir una puerta.
+    std::optional<Verb> suggestedVerb(int id)const{
+        using enum Verb;
+        switch(id){
+            case 437:return doorAction(doorOpen);
+            case 322:case 323:case 894:case 381:case 452:case 401:case 447:
+            case 473:case 633:case 632:case 634:case 592:return useDoor(id);
+            case 446:if(!shop.open)return Open;return {};
+            case 332:if((cookTalk.memory&12)!=12)return Talk;return {};
+            case 404:return shop.safe&&shop.safe->suggested()==store::CreditPuzzle::Turn::Push?Push:Pull;
+            case 596:case 606:return doorAction(pole.doorOpen);
+            case 477:if(!pole.doorOpen)return Open;return {};
+            case 486:if(!house.birdPanel())return Open;return {};
+            case 82:return doorAction(cabin.chest);
+            case 83:return doorAction(supplies.open);
+            case 85:return doorAction(supplies.cupboard);
+            case 89:return doorAction(cabin.drawer);
+            case 96:return doorAction(supplies.locker);
+            case 181:return doorAction(supplies.pantry);
+            case 261:return doorAction(cabin.door);
+            case 248:case 249:return landing.atlas.art.preferred(id);
+            case 303:case 314:
+                if(landing.atlas.tribe.accepted)return doorAction(!landing.atlas.tribe.hutClosed);
+                return {};
+            case 750:case 801:return doorAction(landing.atlas.ghosts.open);
+            case 784:return doorAction(landing.atlas.magnet.hatch);
+            case 803:return doorAction(landing.atlas.ghosts.rightOpen);
+        }
+        if(auto it=objectHints.find(id);it!=objectHints.end())return it->second;
+        return {};
+    }
+    bool commandTarget(int id,bool second)const{
+        if(actions.selected==Verb::Talk){
+            if(id==332&&(cookTalk.memory&12)==12)return false;
+            return talkTargets.contains(id)||id==7||id==972;
+        }
+        if(actions.selected==Verb::Give&&second)
+            return giftTargets.contains(id)||id==7||(id==2&&location==Location::Grove);
+        return true;
+    }
     Actions islandActions()const{return islandActions(islandBag(),islandSelection());}
     std::u32string commandTitle()const{return commandTitle(inventorySlots());}
     int musicOffset()const{

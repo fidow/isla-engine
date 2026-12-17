@@ -1,5 +1,7 @@
 #pragma once
 #include "engine/graphics/screen.hpp"
+#include <functional>
+#include <optional>
 namespace isla {
 enum class Verb { Open,Close,Push,Pull,Walk,Take,Talk,Give,Use,Look,TurnOn,TurnOff };
 struct Button { Verb verb; const char32_t* label; char key; };
@@ -17,6 +19,9 @@ struct Actions {
     Point cursor{-1,-1};
     std::u32string firstItem,link,inventoryTarget;
     int sourceObject=0;
+    std::function<bool(int)> allowed;
+    std::function<std::optional<Verb>(int)> suggest;
+    int inventoryId=0;
     static Point origin(int index){
         constexpr int x[]={2,48,100};
         return {x[index/4],153+9*(index%4)};
@@ -34,19 +39,25 @@ struct Actions {
         return line;
     }
     std::u32string title(const Hotspot* obj)const{
-        std::u32string_view target=inventoryTarget;
-        if(obj&&obj->id!=sourceObject&&target.empty())target=obj->name;
+        std::u32string_view target;
+        if(!inventoryTarget.empty()){
+            if(selected!=Verb::Walk&&(!allowed||allowed(inventoryId)))target=inventoryTarget;
+        }else if(obj&&obj->id!=sourceObject&&(!allowed||allowed(obj->id)))target=obj->name;
         return sentence(target,firstItem,link);
     }
-    void drawCommand(Screen& screen,std::u32string_view title,ActionColors colors={})const{
+    void drawCommand(Screen& screen,std::u32string_view title,ActionColors colors={},
+                     std::optional<Verb> hint={})const{
         for(int i=0;i<12;++i){
             auto& btn=verbs[i];
-            screen.label(btn.label,origin(i),hit(cursor)==i?colors.hover:selected==btn.verb?colors.selected:colors.verb);
+            screen.label(btn.label,origin(i),hit(cursor)==i?colors.hover:hint==btn.verb?14:selected==btn.verb?colors.selected:colors.verb);
         }
         screen.label(title,{(320-screen.textWidth(title))/2,144},colors.title);
     }
     void draw(Screen& screen,const Hotspot* obj,ActionColors colors={})const{
-        drawCommand(screen,title(obj),colors);
+        int id=inventoryTarget.empty()?(obj?obj->id:0):inventoryId;
+        std::optional<Verb> hint;
+        if(id&&suggest&&(!allowed||allowed(id)))hint=suggest(id);
+        drawCommand(screen,title(obj),colors,hint);
     }
 };
 }

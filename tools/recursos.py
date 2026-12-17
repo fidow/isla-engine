@@ -235,7 +235,7 @@ def sound_effects():
     emit('}')
 
 def export():
-    emit('#pragma once\n#include "engine/core/types.hpp"\n#include "engine/audio/effects.hpp"\nnamespace lookout { using namespace isla;')
+    emit('#pragma once\n#include "engine/core/types.hpp"\n#include "engine/inventory/actions.hpp"\n#include <set>\n#include "engine/audio/effects.hpp"\nnamespace lookout { using namespace isla;')
     sound_effects()
     music('0106','landingMusic')
     music('0107','returnMusic')
@@ -521,6 +521,15 @@ def export():
         if not pages or not all(pages):raise ValueError(key)
         emit('{'+json.dumps(key)+','+seq('U'+json.dumps(p,ensure_ascii=False) for p in pages)+'},')
     emit('};}')
+    emit('inline const std::map<int,Verb> objectHints={')
+    for item,verb in read('game/objects/sugerencias.json').items():
+        if verb not in ('Open','Close','Push','Pull','Walk','Take','Talk','Give','Use','Look','TurnOn','TurnOff'):
+            raise ValueError(f'Verbo desconocido en sugerencias.json {item}')
+        emit('{'+str(int(item))+',Verb::'+verb+'},')
+    emit('};')
+    targets=read('game/objects/destinos.json')
+    for key,label in [('Talk','talkTargets'),('Give','giftTargets')]:
+        emit('inline const std::set<int> '+label+'='+seq(int(i) for i in targets[key])+';')
     # SC 8 y SC 22. Conservar en el juego solo el texto de cada enlace.
     links={129:'en',130:'con',131:'en',132:'a'}
     emit('inline const std::map<int,std::u32string> useLinks={')

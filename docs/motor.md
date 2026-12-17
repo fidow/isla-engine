@@ -837,3 +837,9 @@ En la costa y a bordo, **Usar** consulta `game/objects/preposiciones.json`. La c
 En Isla Mono, pulsa **U** y selecciona la pluma fantasma. La orden «Usar pluma fantasma con» se completa al apuntar a la tripulación dormida. Pulsa **L** para pasar a Mirar y cancelar la selección. Las dos cuerdas comparten nombre y la fila resaltada indica cuál has elegido.
 
 En el camarote del barco fantasma puedes elegir primero la llave de la pared o la brújula del inventario. Si eliges la llave, puedes pasar las páginas de la bolsa hasta encontrar la brújula. Las demás selecciones de inventario se cancelan al cambiar de página.
+
+### Sugerencias del cursor
+
+En la tienda, apunta a la pala para resaltar **Mirar** y al tendero para resaltar **Hablar a**. El amarillo indica la sugerencia. La orden que estás preparando sigue escrita encima de los verbos. Selecciona **Hablar a** y apunta a la pala para comprobar que la fila deja el destino vacío.
+
+Las sugerencias fijas se editan en `game/objects/sugerencias.json` y los destinos iniciales de Hablar a y Dar en `game/objects/destinos.json`. Para las sugerencias que dependen del estado de una puerta o de otro puzle, consulta `Coast::suggestedVerb`. Vuelve a compilar después de editar.
