@@ -1,9 +1,83 @@
 {
   "holdRopeName": [
-    "enorme trozo de cuerda"
+    "enorme trozo de cuerda",
+    "trozo de cuerda",
+    "pequeño trozo de cuerda",
+    "trozo de cuerda enano",
+    "enanísimo trozo de cuerda",
+    "diminuto trozo de cuerda"
   ],
   "holdRopeLook": [
     "Es un {objeto}."
+  ],
+  "powderLook": [
+    "Tiene pinta de ser explosiva."
+  ],
+  "fireLook": [
+    "Bien caliente."
+  ],
+  "fireHot": [
+    "¡Ayy! Está caliente."
+  ],
+  "burnMap": [
+    "Ahora que lo pienso, sólo son clases de baile."
+  ],
+  "burnFood": [
+    "¿Por qué quemar buena comida?"
+  ],
+  "burnSelf": [
+    "Venga ya, como que me voy a suicidar."
+  ],
+  "burnLater": [
+    "A lo mejor lo necesito más tarde."
+  ],
+  "burnAll": [
+    "Voy a quemarlo todo."
+  ],
+  "fireWontLight": [
+    "No creo que llegue a prender."
+  ],
+  "burningMassName": [
+    "masa en llamas"
+  ],
+  "burningMassLook": [
+    "¡Ayyy!"
+  ],
+  "alreadyBurning": [
+    "Ya está ardiendo."
+  ],
+  "refuseBurn": [
+    "No me gustaría ver eso arder."
+  ],
+  "cannonNeedFire": [
+    "Necesito algo para poder prenderlo."
+  ],
+  "cannonNeedFuse": [
+    "Necesito una mecha."
+  ],
+  "cannonPowder": [
+    "Aquí no hay sitio donde poder poner la pólvora."
+  ],
+  "cannonWrong": [
+    "Eso no va a funcionar."
+  ],
+  "cannonNoFuse": [
+    "No hay mecha."
+  ],
+  "cannonDeja": [
+    "¡Déja vu!"
+  ],
+  "cannonAtSea": [
+    "No deseo acabar en el mar de un cañonazo."
+  ],
+  "cannonNoPan": [
+    "¡Ni hablar! ¡Me rompería la cabeza al aterrizar!"
+  ],
+  "cannonMisfire": [
+    "¡Oye! ¡El cañón no se ha disparado!"
+  ],
+  "cannonDanger": [
+    "Es demasiado peligroso salir ahí fuera sin una buena razón."
   ],
   "first": [
     "Antes de nada^"

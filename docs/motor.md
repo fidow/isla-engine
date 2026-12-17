@@ -894,9 +894,17 @@ La posición inicial 2 apunta al barco. Al hundirlo cambia la vista del catalejo
 
 El archivo `game/cinematics/lanzamiento.hpp` contiene la trayectoria y los tiempos de las dos fases de vuelo. El guardado opcional `SHOT` conserva si se ha empujado la roca, si se ha colocado una de repuesto y qué variante está visible. Los estados de la fruta y el barco se conservan en `FRUIT` y `HERMAN`.
 
-## Prueba continua de Isla Mono
+## El cañón del Sea Monkey
 
-La prueba de CTest `recorrido` comienza en el vuelo de la tercera parte. Tras crear esa partida, [recorrido.cpp](../tests/recorrido.cpp) y [ruta_mono.hpp](../tests/ruta_mono.hpp) usan las entradas de ratón y teclado del motor. El recorrido recoge el equipo del fuerte, abre la presa, orienta el artefacto hacia el platanero, recupera los remos, reúne los cinco plátanos, escapa de la choza y alimenta al mono. Luego abre el paso de la explanada, recoge el miniídolo, vuelve a la playa inicial para recuperar la barca y entrega el ídolo y el folleto en dos visitas al poblado.
+Tras despertar en la cocina, usa el papel de la receta con el fuego. La masa en llamas aparece en la segunda fila de la última página. Recoge la cuerda y otra ración de pólvora en la bodega. En cubierta, usa la cuerda con el cuerpo del cañón y la pólvora con la boquilla. Guarda en este punto si quieres ensayar el disparo.
+
+Con la isla a la vista y la cacerola en el inventario, usa la masa en llamas con la mecha y luego la boquilla. También puedes usar la cacerola directamente si has preparado la carga, la mecha y el fuego. Si esperas demasiado, el disparo consume la carga y la mecha. Conservas la cuerda para cortar otro trozo.
+
+El sufijo opcional de `Supplies::encode` guarda la mecha, la carga, el fuego, el número de cortes y la máscara de objetos quemados. El lector sigue aceptando partidas sin sufijo. El guardado se bloquea mientras arde la mecha, durante la humareda y en pleno lanzamiento.
+
+## Prueba continua desde el embarque
+
+La prueba de CTest `recorrido` comienza en el embarque de depuración. [ruta_barco.hpp](../tests/ruta_barco.hpp) reúne los ingredientes, prepara la receta y dispara el cañón. Desde el vuelo, [recorrido.cpp](../tests/recorrido.cpp) y [ruta_mono.hpp](../tests/ruta_mono.hpp) usan las entradas de ratón y teclado del motor. El recorrido recoge el equipo del fuerte, abre la presa, orienta el artefacto hacia el platanero, recupera los remos, reúne los cinco plátanos, escapa de la choza y alimenta al mono. Luego abre el paso de la explanada, recoge el miniídolo, vuelve a la playa inicial para recuperar la barca y entrega el ídolo y el folleto en dos visitas al poblado.
 
 Tras recibir la cabeza se restaura una copia del guardado y se comprueba que contiene la cabeza del navegante sin la llave. Los objetos son independientes. En la sala 25, LS 200 permite la bienvenida al haber entregado el miniídolo y LS 203 inicia SC 101 al entregar el folleto 860. El intercambio con Herman puede hacerse después. La comprobación de la llave al abrir la boca se mantiene.
 

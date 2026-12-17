@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.61.97 · Del embarque al desenlace
+
+El cañón conecta la cubierta del Sea Monkey con el vuelo a Isla Mono. Se puede quemar la receta, cortar una mecha, cargar la boquilla y usar la cacerola. El guardado conserva la preparación antes de encender la mecha.
+
+La prueba nativa [recorrido](tests/recorrido.cpp) arranca en el embarque y juega hasta el final. Comprueba en copias separadas el disparo en vacío, el intento sin pólvora y el uso de la cacerola como atajo. Queda enlazar el mirador con el embarque.
+
+La cobertura parcial alcanza 1.045 de 1.152 bloques con lógica (90,7 %). Quedan 107 por revisar. [Guiones y límites de la comprobación](research/canon-barco.md).
+
 ## 0.61.96 · Del vuelo al desenlace
 
 La prueba nativa [recorrido](tests/recorrido.cpp) completa una partida desde el vuelo de la tercera parte hasta derrotar a LeChuck. Solo usa depuración para iniciar el capítulo. Recorre las catacumbas consultando la salida que señala el motor y comprueba que se puede guardar y cargar el final. Falta enlazar las dos primeras partes y verificar las indicaciones visuales del navegante.

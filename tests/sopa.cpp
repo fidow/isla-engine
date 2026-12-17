@@ -5,6 +5,53 @@ using namespace lookout::departure;
 #define CHECK(test) do{if(!(test)){std::cerr<<__LINE__<<" "<<#test<<"\n";return 1;}}while(false)
 int main(){
     Supplies stock;
+    {
+        Supplies ship;
+        const std::string legacy(12,'0');
+        CHECK(ship.encode()==legacy);
+        auto hit=[&](const isla::Room& room,int x,int y){
+            auto obj=ship.hit(room,{x,y},false,false);
+            return obj?obj->id:0;
+        };
+        CHECK(hit(departure::galley::scene,190,116)==179);
+        CHECK(hit(departure::deck::scene,296,62)==265);
+        CHECK(hit(departure::deck::scene,240,70)==0&&hit(departure::deck::scene,250,80)==264);
+        ship.holdRope=true;
+        CHECK(ship.encode()==legacy+"1");
+        ship.fuse=true;ship.cuts=1;
+        CHECK(hit(departure::deck::scene,240,70)==260&&hit(departure::deck::scene,250,80)==260);
+        CHECK(hit(departure::deck::scene,280,80)==264);
+        ship.burning=1;
+        CHECK(!ship.busy());
+        ship.blast=1;
+        CHECK(ship.busy());
+        ship.blast=0;ship.launch=1;
+        CHECK(ship.busy());
+        CHECK(ship.decode(legacy+"1",true)&&ship.holdRope&&!ship.fuse&&!ship.cuts);
+        CHECK(!ship.busy()&&!ship.burning&&!ship.blast&&!ship.launch);
+        int mask=0;
+        for(int id:{80,81,91,92,449,721,729,670,683}){
+            CHECK(Supplies::burnBit(id)==mask+1);
+            mask|=Supplies::burnBit(id);
+        }
+        CHECK(mask==511&&!Supplies::burnBit(0)&&!Supplies::burnBit(182));
+        for(int burnt=0;burnt<=mask;++burnt){
+            ship.burnt=burnt;ship.flame=burnt!=0;
+            ship.loaded=burnt%2==0;ship.cuts=burnt%6;ship.fuse=ship.cuts&&burnt%3;
+            auto bits=ship.encode();
+            Supplies copy;
+            CHECK(!copy.decode(bits,false));
+            CHECK(copy.decode(bits,true)&&copy.encode()==bits&&copy.holdRope);
+            CHECK(copy.burnt==burnt&&copy.flame==ship.flame&&copy.loaded==ship.loaded);
+            CHECK(copy.fuse==ship.fuse&&copy.cuts==ship.cuts);
+        }
+        CHECK(ship.decode(legacy,false)&&!ship.burnt&&!ship.flame&&!ship.loaded&&!ship.holdRope);
+        CHECK(ship.decode(legacy+"@0100000000000",true)&&ship.loaded&&!ship.holdRope);
+        CHECK(!ship.decode(legacy+"@0001000000000",true)); // Cortes sin cuerda.
+        for(auto bad:{"","0000000000000","1000000000000","0006000000000",
+                      "0010000000000","0000100000000","010000000000x","01000000000000"})
+            CHECK(!ship.decode(legacy+"1@"+bad,true));
+    }
     for(bool first:{true,true,false,false,true,true,false,false}){
         stock.stepGalley();
         CHECK(stock.firstGalleyFrame()==first);

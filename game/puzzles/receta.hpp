@@ -47,15 +47,40 @@ struct Supplies {
     bool flag=false,pan=false,locker=false,wine=false,holdRope=false;
     bool reading=false,carryingBox=false;
     int chewing=0;
-    bool busy()const{return reading||carryingBox||chewing;}
+    bool fuse=false,loaded=false,flame=false;
+    int cuts=0,burning=0,blast=0,launch=0;
+    int burnt=0;
+    static int burnBit(int id){
+        // OC 179. El orden forma parte del formato de la partida.
+        constexpr int ids[]={80,81,91,92,449,721,729,670,683};
+        for(int i=0;i<9;++i)if(ids[i]==id)return 1<<i;
+        return 0;
+    }
+    // Durante la cuenta atrás el jugador todavía puede actuar.
+    bool busy()const{return reading||carryingBox||chewing||blast||launch;}
     std::string encode()const{
         std::string bits;
         for(bool item:{pantry,cereal,prize,identified,cupboard,moved,open,paper,flag,pan,locker,wine})
             bits+=item?'1':'0';
         if(holdRope)bits+='1';
+        // El prefijo de 12 o 13 bits se conserva para las partidas antiguas.
+        if(fuse||loaded||flame||cuts||burnt){
+            bits+='@';
+            for(bool item:{fuse,loaded,flame})bits+=item?'1':'0';
+            bits+=char('0'+std::clamp(cuts,0,5));
+            for(int i=0;i<9;++i)bits+=(burnt&(1<<i))?'1':'0';
+        }
         return bits;
     }
     bool decode(std::string_view bits,bool aboard){
+        auto separator=bits.find('@');
+        auto extra=separator==bits.npos?std::string_view{}:bits.substr(separator+1);
+        bits=bits.substr(0,separator);
+        if(separator!=bits.npos){
+            if(!aboard||extra.size()!=13||extra.substr(0,3).find_first_not_of("01")!=bits.npos
+               ||extra[3]<'0'||extra[3]>'5'||extra.substr(4).find_first_not_of("01")!=bits.npos)return false;
+            if(extra.find_first_not_of('0')==bits.npos)return false;
+        }
         holdRope=bits.size()==13&&bits.back()=='1';
         if(holdRope){
             if(!aboard)return false;
@@ -66,6 +91,14 @@ struct Supplies {
         int i=0;
         for(bool* item:{&pantry,&cereal,&prize,&identified,&cupboard,&moved,&open,&paper,&flag,&pan,&locker,&wine})
             *item=bits[i++]=='1';
+        burning=blast=launch=cuts=burnt=0;
+        fuse=loaded=flame=false;
+        if(!extra.empty()){
+            fuse=extra[0]=='1';loaded=extra[1]=='1';flame=extra[2]=='1';
+            cuts=extra[3]-'0';
+            for(int b=0;b<9;++b)if(extra[4+b]=='1')burnt|=1<<b;
+            if((fuse&&!cuts)||(cuts&&!holdRope)||flame!=(burnt!=0))return false;
+        }
         return (!prize||cereal)&&(!identified||prize)&&(!cupboard||prize)&&(!moved||prize)
             &&(!open||moved)&&(!paper||moved);
     }
@@ -87,6 +120,8 @@ struct Supplies {
                 case 183:if(!pan)return &obj;break;
                 case 251:if(!flag)return &obj;break;
                 case 95:if(!holdRope)return &obj;break;
+                case 260:if(fuse)return &obj;break;
+                case 179:case 264:case 265:return &obj;
                 case 94:case 176:case 82:case 89:case 90:case 93:case 96:case 97:case 98:case 106:case 107:
                 case 109:case 110:case 111:case 112:case 165:case 184:case 250:
                 case 261:case 262:case 266:case 267:return &obj;

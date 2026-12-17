@@ -459,6 +459,9 @@ def export():
         emit('}')
     for name,num in [('sinkingShip',108),('fortCannon',57),('sunFocus',63),('damExplosion',29),('damDebris',12),('damWave',7),('riverWave',8),('islandFlight',83),('spyglassActor',100),('weddingGuest',104),('pierGhost',105),('fallen',102),('tumbling',90),('chasing',91),('descending',93),('debrisAir',94),('angry',95),('trapped',99),('flying',103),('spark',113),('fizz',115),('burst',116),('splashStan',112),('impact',117),('shards',118),('machine',125),('reveal',109),('governor',77),('groom',32),('bride',11),('ship',49),('effect',98),('hammock',69),('sun',70),('resting',71),('banner',65),('carrying',67),('cloud',84),('asleep',110),('castaway',75),('buried',72),('monkey',6),('hiker',3),('smallMonkey',73),('climbing',74),('climber',79),('rowboat',4),('stairs',35),('gull',17),('villagers',9),('sculpture',58),('reader',68),('earKey',78),('navigator',92),('specter',51),('fiddler',53),('sailor',54),('sleeper',50),('villageMonkey',34),('bottleHero',101),('floatingKey',56),('rat',52),('pigs',55)]:
         costume(name,f'{num:04}')
+    costume('cannonPassenger','0080')
+    costume('cannonFuse','0081')
+    costume('cannonSmoke','0082')
     emit('inline const std::map<std::string,std::vector<std::u32string>> lines={')
     content=read('game/dialogues/zarpar.json')
     chapter=read('game/dialogues/camarote.json')

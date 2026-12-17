@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <stdexcept>
 
-// Único punto de entrada en la Parte III. El resto de la partida usa
+// Único punto de entrada en el embarque. El resto de la partida usa
 // las mismas órdenes que el jugador, sin modificar ni recargar el estado.
 struct Recorrido {
     lookout::Coast& g;
@@ -56,6 +56,7 @@ struct Recorrido {
     }
 };
 
+#include "ruta_barco.hpp"
 #include "ruta_mono.hpp"
 #include "ruta_fantasma.hpp"
 
@@ -273,10 +274,11 @@ static void rutaFinal(Recorrido& r){
 
 int main(){
     using namespace lookout::debug;
-    auto partida=create(destinations[PartThree]);
+    auto partida=create(destinations[Boarding]);
     if(!partida)return 1;
     Recorrido r{*partida};
     try{
+        rutaBarco(r);
         rutaPlaya(r);
         rutaMono(r);
         rutaGuia(r);

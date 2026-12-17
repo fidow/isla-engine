@@ -4,7 +4,7 @@ Motor de aventuras gráficas en **C++20 y SDL3** y reconstrucción en curso de *
 
 **[Descargar la última versión](https://github.com/fidow/isla-engine/releases/latest)** · [Estado del juego](PROGRESS.md) · [Próximos pasos](ROADMAP.md) · [Guía del motor](docs/motor.md) · [Editor visual](editor/README.md)
 
-La prueba automática de la versión en desarrollo completa una ruta desde el vuelo de la tercera parte hasta el desenlace. Aún falta verificar una partida continua desde el mirador inicial. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado. Se han verificado las compilaciones de Windows x64, Linux x86_64 y web. La compilación de macOS está pendiente de validación.
+La prueba automática de la versión en desarrollo completa una ruta desde el embarque en el Sea Monkey hasta el desenlace. Aún falta verificar una partida continua desde el mirador inicial. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado. Se han verificado las compilaciones de Windows x64, Linux x86_64 y web. La compilación de macOS está pendiente de validación.
 
 ## Empezar por el editor
 
