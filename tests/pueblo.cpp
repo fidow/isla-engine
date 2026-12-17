@@ -927,6 +927,22 @@ static void checkJailVisit(){
 static void checkShipyardPassages(){
     auto visit=std::make_unique<Coast>();
     visit->key('v');
+    auto title=[&](){
+        return island::label(visit->hero,{200,142},false,0,false,visit->shipyardDiscovered).text;
+    };
+    CHECK(title()==U"luces");
+    visit->location=Location::Island;visit->screen.camera=0;
+    visit->hero.pos=island::approach870;visit->road.enter(visit->hero.pos,false);
+    visit->click({204,142});
+    for(int t=0;t<180;++t)visit->step();
+    CHECK(visit->location==Location::Shipyard&&visit->shipyardDiscovered&&!visit->yard.met);
+    visit->click({12,110});
+    for(int t=0;t<120;++t)visit->step();
+    CHECK(visit->location==Location::Island);
+    auto remembered=saveGame(*visit);
+    CHECK(remembered.find(" YARD")!=std::string::npos);
+    visit=loadGame(remembered);
+    CHECK(visit&&title()==U"Stan: Naves Usadas"&&saveGame(*visit)==remembered);
     visit->location=Location::Shipyard;
     visit->screen.camera=320;
     visit->hero.pos={520,115};

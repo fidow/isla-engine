@@ -65,6 +65,8 @@ partial(20,'SC165',river,'Saludo, preguntas y límite de intentos en la charca')
 partial(10,'SC34',atlas,'Traslado entre mapas con desplazamientos de coordenadas')
 partial(1,'EN OC17 OC18 OC46 OC71 OC72 OC293 OC296 LS201',atlas,'Tres playas, desembarco, botella y notas')
 wake='game/cinematics/estela.hpp'
+partial(10,'SC24',atlas,'Prioridad de actor y destino, nombre contextual y anclaje horizontal en los mapas')
+partial(2,'SC166',atlas,'Presentación temporal de Guybrush y del mono al entrar en un sector')
 partial(2,'SC35 SC36',wake,'Cuatro marcas de remo de ocho pasos, orientación, paleta y cadencia de emisión')
 for room in range(2,7):
     partial(room,'EX',wake,'Retirada de la estela al abandonar el sector y reinicio del contador de emisión')

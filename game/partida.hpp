@@ -81,6 +81,7 @@ inline std::string saveGame(const Coast& game){
         out<<" GANG "<<game.pirates.memory<<' '<<game.pirates.minutes<<' '<<game.town.ratCount;
     if(!game.onIsland()&&food.gullSeen&&!food.jumps&&food.place[Kitchen::Fish]==Kitchen::Counter)out<<" GULL";
     if(!game.onIsland()&&food.spicy)out<<" SPICE";
+    if(!game.onIsland()&&game.location!=Location::Shipyard&&game.shipyardDiscovered&&!game.yard.met)out<<" YARD";
     if(!game.onIsland()&&yard.topping)out<<" TOPPING "<<yard.topping;
     if((game.location==Location::Street||game.location==Location::HighStreet)&&game.town.traffic.started()){
         out<<" TRAFFIC";
@@ -442,6 +443,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string flag;
         if(!(in>>flag)||flag!="SPICE")return {};
         kitchen.spicy=true;
+        in>>std::ws;
+    }
+    game->shipyardDiscovered=game->yard.met||room==int(Location::Shipyard);
+    if(!onIsland&&!in.eof()&&in.peek()=='Y'){
+        std::string flag;
+        if(!(in>>flag)||flag!="YARD")return {};
+        game->shipyardDiscovered=true;
         in>>std::ws;
     }
     const bool upperStreet=room==int(Location::HighStreet);

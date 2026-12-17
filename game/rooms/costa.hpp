@@ -106,6 +106,7 @@ class Coast : public Mirador {
             crossing.sight(hero);
         }
         if(dest==Location::Foyer&&prison.idol&&meeting.excuse<0){hero.path.clear();encounter.met=true;meeting.start();}
+        if(dest==Location::Shipyard)shipyardDiscovered=true;
         if(dest==Location::Island){nameTicks=60;road.enter(hero.pos,training.trained);}
     }
     void toMap(Point point){arrive(Location::Island,point,point);}
@@ -1740,7 +1741,7 @@ public:
     Purse purse;
     bool doorOpen=false, chapterShown=false, heardAbduction=false;
     int nameTicks=0;
-    bool circusDiscovered=false;
+    bool circusDiscovered=false,shipyardDiscovered=false;
     clearing::Flags flags;
     int clearingCamera=0;
     shore::Pole pole;
@@ -2901,7 +2902,8 @@ public:
         }
         if(location==Location::Island){
             if(housePath.moving())hero.render(screen,0,255,false,false,&island::traveller);
-            else island::render(screen,hero,actions.cursor,circusDiscovered,nameTicks,housePath.discovered||carla.met);
+            else island::render(screen,hero,actions.cursor,circusDiscovered,nameTicks,housePath.discovered||carla.met,
+                                shipyardDiscovered||yard.met,road.hit(actions.cursor)<0);
             road.drawMap(screen,actions.cursor);
             trail.draw(screen,current,int(location));
             if(missingRoom){

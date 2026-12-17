@@ -79,6 +79,10 @@ Los saltos usan una ruta preparada. Un salto nuevo o **R** vuelve al inventario 
 
 En **F8 → Isla → 4** empiezas en el mapa sur. Pulsa en la esquina superior izquierda para ir al oeste. Espera a que termine el trayecto y pulsa el fuerte, al final del camino de la montaña. Elige **Coger** y pulsa la cuerda entre las piedras, abajo en el centro. Sal por el camino de la derecha y pulsa la esquina inferior derecha del mapa oeste para volver al sur. La cuerda permanece en el inventario hasta que la ates.
 
+Al entrar en el mapa de Isla Mono, deja el cursor en terreno libre para ver el nombre de Guybrush y, si está presente, el del mono. El motor espera dos pasos y muestra cada nombre durante 60 pasos. Apunta a una playa o a la grieta para ver su nombre junto al cursor. El cauce seco del centro y del este pasa a llamarse «río» cuando vuelve el agua.
+
+En Mêlée, las luces del mapa identifican el astillero una vez visitado. La marca opcional `YARD` conserva la visita si Guybrush aún no ha hablado con Stan. En una partida antigua se reconoce el lugar si la partida se guardó allí o ya se conocía a Stan.
+
 Para comprobar la estela, selecciona **F8 → Rutas → 6** y pulsa en el mar a la derecha de la barca. Cada marca queda donde se produjo la remada y se desvanece en ocho pasos. Al salir del sector se retiran todas. La estela es transitoria y se reinicia al cargar. Al elegir un destino del mapa, el protagonista y el mono que lo sigue avanzan hasta cuatro píxeles por paso. Al pulsar terreno libre vuelven a uno.
 
 El borde superior del mapa sur da acceso al centro. La charca está al sureste. La cuerda que cuelga en la charca seca está fuera de alcance. Con agua puedes recogerla en el suelo. Desde el centro puedes continuar a pie hacia el este. La costa norte se puede alcanzar en barca desde el este o el oeste.

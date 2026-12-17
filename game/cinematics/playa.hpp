@@ -357,6 +357,7 @@ struct Landing {
     void step(Actor& hero,Location& where){
         advanceScene(hero,where);
         atlas.wake.step(where,gap.rowing,hero);
+        atlas.stepLabels(where);
         auto& ghosts=atlas.ghosts;
         ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&!ghosts.busy()&&!ghosts.flash,!hero.path.empty());
     }
@@ -496,13 +497,7 @@ struct Landing {
         if(where==Location::Crack){gap.draw(s,hero,actions,text);return;}
         if(where==Location::Grove){visit.draw(s,hero,actions,text);return;}
         if(mapRegion(where)){
-            if(atlas.hit(where,actions.cursor,gap))s.label(U"Continuar",{130,12},14);
-            if(gap.rowing){atlas.wake.draw(s);hero.render(s,0,255,false,false,&rowboat);return;}
-            for(auto& obj:room.objects)if(obj.id==32&&obj.contains(actions.cursor))s.label(obj.name,{135,85},14);
-            if(atlas.dock==Location::Beach)s.tile(jungle::img33,{160,152},0);
-            if(!atlas.gate.latched&&atlas.monkeyRoom==where)visit.tiny.render(s,0,255,false);
-            if(visit.fed<5&&visit.onMap(actions.cursor,hero))s.label(U"mono",{visit.tiny.pos.x-10,visit.tiny.pos.y-14},14);
-            hero.render(s,0,255,false,false,&hiker);
+            atlas.drawRegion(s,where,hero,actions.cursor,gap,visit);
             return;
         }
         atlas.sky.draw(s,where);

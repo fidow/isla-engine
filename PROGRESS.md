@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.90 · Nombres en los mapas
+
+El mapa de Isla Mono muestra primero el nombre de Guybrush y luego el del mono si está presente. Al apuntar a un personaje o destino, su nombre tiene prioridad. El cauce cambia de nombre cuando vuelve el agua. En Mêlée se recuerda la visita al astillero aunque todavía no se pueda negociar con Stan.
+
+La cobertura parcial alcanza 1.021 de 1.152 bloques con lógica (88,6 %). Quedan 131 por revisar.
+
 ## 0.61.89 · Navegación en Isla Mono
 
 Al seleccionar una salida o un destino del mapa, el protagonista recorre hasta cuatro píxeles por paso. Al pulsar terreno libre vuelve a uno. El movimiento respeta los puntos intermedios de la ruta y mantiene el ritmo de animación. Mientras la barca se mueve deja una marca cada tres pasos. Cada una conserva su posición y orientación durante ocho pasos y usa los colores de la estela del traje 4.

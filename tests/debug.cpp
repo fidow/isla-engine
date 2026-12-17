@@ -491,6 +491,41 @@ int main(){
     auto old=saveGame(*island);
     old.resize(old.find(" MONO "));
     if(!lookout::loadGame(old)||lookout::loadGame(old+" MONO 0 2 151 126 0 214 106 141 128"))return 78;
+    {
+        using L=lookout::Location;
+        island=create(destinations[JungleStart]);
+        if(!island)return 478;
+        auto& hero=island->hero;
+        auto& land=island->landing;
+        auto& atlas=land.atlas;
+        auto label=[&](isla::Point cursor,L room=L::Jungle){
+            return atlas.mapLabel(room,cursor,hero,land.gap,land.visit);
+        };
+        // El rótulo automático sigue al actor, pero cede el sitio al destino bajo el cursor.
+        for(int tick=1;tick<=122;++tick){
+            island->step();
+            auto automatic=label({95,80});
+            if(tick==1||tick==122){
+                if(!automatic.text.empty())return 479;
+            }else if(tick<=61){
+                if(automatic.text!=U"Guybrush"||automatic.at!=hero.pos)return 480;
+            }else if(automatic.text!=U"mono"||automatic.at!=land.visit.tiny.pos)return 481;
+            if(label({135,96}).text!=U"grieta"||label({151,148}).text!=U"playa")return 482;
+        }
+        if(label(hero.pos).text!=U"Guybrush"||label(land.visit.tiny.pos).text!=U"mono")return 483;
+        for(int x:{25,290}){
+            hero.pos={x,100};
+            auto actor=label(hero.pos);
+            if(actor.text!=U"Guybrush"||actor.at!=isla::Point{std::clamp(x,40,280),100})return 484;
+        }
+        const isla::Point river{180,146};
+        atlas.sector=atlas.Foot;
+        if(label(river,L::Center).text!=U"cauce seco de río")return 485;
+        atlas.water.flowing=true;
+        if(label(river,L::Center).text!=U"río")return 486;
+        atlas.sector=atlas.Upper;
+        if(!label(river,L::Center).text.empty())return 487;
+    }
     island=create(destinations[JungleStart]);
     if(!island)return 79;
     grant(*island,1);

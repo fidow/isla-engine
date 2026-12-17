@@ -307,24 +307,63 @@ struct Atlas {
             enter(hero,l,west?L::West:east?L::East:L::North,gap.rowing?Sea:Foot,gap.rowing?water:land,visit);
         }
     }
+    // SC 166. La indicación sigue al actor hasta que vence su turno.
+    L labelRoom=L::Beach;
+    int labelTick=0;
+    void stepLabels(L l){
+        if(l!=labelRoom){labelRoom=l;labelTick=0;}
+        if(mapRegion(l)&&labelTick<122)++labelTick;
+    }
+    bool hasMonkey(L l,const CrackPuzzle& gap)const{
+        return !gap.rowing&&!gate.latched&&monkeyRoom==l;
+    }
+    MapCaption mapLabel(L l,Point cursor,const Actor& hero,const CrackPuzzle& gap,const GroveVisit& visit)const{
+        bool monkey=hasMonkey(l,gap);
+        if(MapCaption::over(cursor,hero.pos))return {U"Guybrush",cursor};
+        if(monkey&&MapCaption::over(cursor,visit.tiny.pos))return {U"mono",cursor};
+        if(auto obj=hit(l,cursor,gap)){
+            if(obj->id==68&&water.flowing)return {U"río",cursor};
+            return {obj->name,cursor};
+        }
+        // El cauce central es una etiqueta, no una salida hacia otra sala.
+        if(l==L::Jungle||(l==L::Center&&sector==Foot)){
+            for(const auto& o:findRoom(int(l))->objects){
+                if(!o.contains(cursor))continue;
+                if(o.id==26||o.id==27||(o.id==32&&!gap.rowing))return {o.name,cursor};
+                if(o.id==59){
+                    if(water.flowing)return {U"río",cursor};
+                    return {o.name,cursor};
+                }
+            }
+        }
+        if(l==labelRoom&&labelTick>=2&&labelTick<122){
+            if(labelTick<62)return {U"Guybrush",hero.pos};
+            if(monkey)return {U"mono",visit.tiny.pos};
+        }
+        return {};
+    }
+    void drawRegion(Screen& s,L l,const Actor& hero,Point cursor,const CrackPuzzle& gap,const GroveVisit& visit)const{
+        if(gap.rowing)wake.draw(s);
+        else{
+            if(l==L::Jungle&&dock==L::Beach)s.tile(jungle::img33,{160,152},0);
+            if(l==L::West&&dock==L::WestBeach)s.tile(west::img45,{128,184},0);
+            if(l==L::East&&dock==L::EastBeach)s.tile(east::img43,{128,120},0);
+            if(l==L::North&&dock==L::NorthBeach)s.tile(north::img79,{264,152},0);
+            if(hasMonkey(l,gap))visit.tiny.render(s,0,255,false);
+        }
+        hero.render(s,0,255,false,false,gap.rowing?&rowboat:&hiker);
+        mapLabel(l,cursor,hero,gap,visit).draw(s);
+    }
     void draw(Screen& s,const Actor& hero,L l,const Actions& actions,const CrackPuzzle& gap,const GroveVisit& visit,const Dialogue& text,int tick)const{
         auto& room=*findRoom(int(l));
         s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         water.draw(s,l,tick,gap.acquired()&1,notes&16);
         sky.draw(s,l);
-        auto obj=hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gap);
         if(mapRegion(l)){
-            if(!gap.rowing){
-                if(l==L::West&&dock==L::WestBeach)s.tile(west::img45,{128,184},0);
-                if(l==L::East&&dock==L::EastBeach)s.tile(east::img43,{128,120},0);
-                if(l==L::North&&dock==L::NorthBeach)s.tile(north::img79,{264,152},0);
-                if(!gate.latched&&monkeyRoom==l)visit.tiny.render(s,0,255,false);
-            }
-            if(gap.rowing)wake.draw(s);
-            hero.render(s,0,255,false,false,gap.rowing?&rowboat:&hiker);
-            if(obj)s.label(obj->name.empty()?U"Continuar":obj->name,{130,12},14);
+            drawRegion(s,l,hero,actions.cursor,gap,visit);
             return;
         }
+        auto obj=hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gap);
         if(l==L::Terrace){
             if(notes&32){
                 auto& [pixels,at]=terrace::layers.at(291);

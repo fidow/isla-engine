@@ -90,6 +90,20 @@ inline const Room* findRoom(int number,woods::State state={}){
     }
 }
 
+// SC 24. La posición de la etiqueta se limita antes de centrar las letras.
+struct MapCaption {
+    std::u32string_view text;
+    Point at;
+    MapCaption(std::u32string_view title={},Point anchor={}):text(title),at(anchor){
+        at.x=std::clamp(at.x,40,280);
+    }
+    void draw(Screen& screen)const{
+        if(!text.empty())screen.speech(text,at.x,at.y,15);
+    }
+    static bool over(Point cursor,Point foot){
+        return std::abs(cursor.x-foot.x)<=2&&cursor.y>=foot.y-3&&cursor.y<=foot.y;
+    }
+};
 namespace island {
 enum Landmark { Island=864,Coast=865,Fork=866,Circus=867,Lookout=868,Bridge=869,
                 Lights=870,House=871,Town=872,HiddenTrail=994 };
@@ -128,12 +142,20 @@ inline const Hotspot* landmark(Point p,bool discovered=false){
     if(obj&&obj->id==HiddenTrail&&!discovered)return nullptr;
     return obj;
 }
-inline void render(Screen& screen,const Actor& hero,Point cursor,bool circusDiscovered,int nameTicks,bool discovered=false){
-    hero.render(screen,0,255,false,false,&traveller);
+inline MapCaption label(const Actor& hero,Point cursor,bool circusDiscovered,int nameTicks,bool discovered,bool yardKnown){
+    if(MapCaption::over(cursor,hero.pos))return {U"Guybrush",cursor};
     if(auto obj=landmark(cursor,discovered)){
-        std::u32string title=obj->id==Circus&&circusDiscovered?U"circo":obj->name;
-        screen.speech(title,std::clamp(cursor.x,40,280),cursor.y-4,15);
-    }else if(nameTicks>0)screen.speech(U"Guybrush",hero.pos.x,hero.pos.y-5,15);
+        if(obj->id==Circus&&circusDiscovered)return {U"circo",cursor};
+        if(obj->id==Lights&&yardKnown)return {U"Stan: Naves Usadas",cursor};
+        return {obj->name,cursor};
+    }
+    if(nameTicks>0)return {U"Guybrush",hero.pos};
+    return {};
+}
+inline void render(Screen& screen,const Actor& hero,Point cursor,bool circusDiscovered,int nameTicks,
+                   bool discovered=false,bool yardKnown=false,bool showLabel=true){
+    hero.render(screen,0,255,false,false,&traveller);
+    if(showLabel)label(hero,cursor,circusDiscovered,nameTicks,discovered,yardKnown).draw(screen);
 }
 }
 

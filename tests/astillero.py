@@ -1,4 +1,5 @@
 from pathlib import Path
+from time import monotonic
 import io
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -116,13 +117,14 @@ with sync_playwright() as pw:
     choose('1')
     page.wait_for_timeout(4200)
     state=save(30).split()
-    assert state[-147]=='1' and state[-148]=='1',state
+    # Los sufijos de paseo del tendero son opcionales en la partida 23.
+    assert state[64]=='1' and state[63]=='1',state
     for i,key in enumerate('yssyyys'):
         press(key,80);click(190,66)
         page.wait_for_timeout(4500 if not i else 300)
     press('Escape')
     state=save(30).split()
-    assert state[-145]=='1',state
+    assert state[66]=='1',state
     go()
     choose('3')
     snap('stan-negotiate')
@@ -143,7 +145,19 @@ with sync_playwright() as pw:
     snap('stan-deal')
     press('Escape')
     state=save(59).split()
-    assert state[-150]=='1' and state[-155]=='4700',state
+    assert state[61]=='1' and state[56]=='4700',state
+    # El tendero puede agotar su espera mientras se comprueba la brújula.
+    if '@TRAIL' in state:
+        marker=state.index('@TRAIL')
+        stable=state[:marker]
+        deadline=monotonic()+35
+        while '@TRAIL' in state:
+            assert state[:marker]==stable and state[marker:marker+2]==['@TRAIL','34'],state
+            assert 0<=int(state[marker+2])<=900 and state[marker+3:]==['0'],state
+            assert monotonic()<deadline,state
+            page.wait_for_timeout(500)
+            state=save(59).split()
+        assert state==stable,state
     page.click('#load')
     page.wait_for_timeout(2600)
     snap('stan-sold')

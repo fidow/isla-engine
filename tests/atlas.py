@@ -10,6 +10,18 @@ root = Path(__file__).resolve().parents[1]
 assets=root/'assets'
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0002.json').read_bytes())]
 boat=json.loads((assets/'animations/0004.json').read_bytes())
+glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+
+def label_pixels(text,x,y):
+    left=max(40,min(280,x))-sum(glyphs[ch]['w'] for ch in text)//2
+    with Image.open(assets/'fonts/1.png') as sheet:
+        for ch in text:
+            g=glyphs[ch]
+            for j in range(g['h']):
+                for i in range(g['w']):
+                    if sheet.getpixel((g['u']+i,g['v']+j)):
+                        yield left+g['x']+i,y-10+g['y']+j
+            left+=g['w']
 
 def wake_patterns():
     # Acción 29, capa 1. Al remar al este se dibuja una marca cada tres pasos.
@@ -57,6 +69,18 @@ with sync_playwright() as pw:
     tap(130,32)
     key('4')
     snap('atlas-sur',debug=True)
+    def hover(x,y):
+        box=canvas.bounding_box()
+        canvas.hover(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    for text,x,y in [('grieta',135,96),('playa',180,141)]:
+        points=set(label_pixels(text,x,y))
+        hover(x,y)
+        shown=snap('atlas-'+text,debug=True)
+        assert points and all(shown.getpixel(p)==palette[15] for p in points),text
+        # Apartar el cursor sin hacer clic ni cambiar de mapa.
+        hover(250,170)
+        hidden=snap('atlas-sin-'+text,debug=True)
+        assert sum(hidden.getpixel(p)==palette[15] for p in points)<len(points)//4,text
     tap(26,28)
     page.wait_for_timeout(10500)
     snap('atlas-oeste',debug=True)
@@ -73,6 +97,9 @@ with sync_playwright() as pw:
     key('F8')
     tap(160,32)
     key('6')
+    # SC 166 rotula al remero durante 60 pasos sobre la zona de comparación.
+    hover(250,110)
+    page.wait_for_timeout(2200)
     still=snap('atlas-mar',debug=True)
     strip=(170,160,267,176)
     patterns=list(wake_patterns())

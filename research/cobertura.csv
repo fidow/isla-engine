@@ -34,7 +34,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0021,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0021.sc,3c9fcfaaac8942b6679b6f71eaa8a7ddba059a89edfec9c2733d19c3aa1cada8
 10,SC_0022,parcial,game/rooms/meathook.hpp,"Doce verbos especiales del ave, posiciones, etiquetas y atajos",src/salas/DISK_0001/LE/LF_0010/SC_0022.sc,f8e7101f088e3eedb8a99524abe290c132463a6cf5f261aa03669abec919ebc1
 10,SC_0023,parcial,game/rooms/costa.hpp,Sugerencias al pasar el cursor sobre objetos y filtrado de destinos para Hablar a y Dar. Pendientes actores superpuestos y cambios de clase.,src/salas/DISK_0001/LE/LF_0010/SC_0023.sc,2f7873a2c85485531bcbeac7ac8d7d5155b783bc5d7e7f46d5559948309bac4c
-10,SC_0024,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0024.sc,049fcc1caae2619564844c57ed8f0e500f9c38bd6f34e610035d782cb5b9f9c2
+10,SC_0024,parcial,game/rooms/archipielago.hpp,"Prioridad de actor y destino, nombre contextual y anclaje horizontal en los mapas",src/salas/DISK_0001/LE/LF_0010/SC_0024.sc,049fcc1caae2619564844c57ed8f0e500f9c38bd6f34e610035d782cb5b9f9c2
 10,SC_0025,parcial,game/rooms/costa.hpp,Cambio de estado y sonido al abrir o cerrar puertas y armarios ya conectados. Pendientes las clases y otras parejas de objetos.,src/salas/DISK_0001/LE/LF_0010/SC_0025.sc,327f7fb8f7f6157a8b0b44bb30c45154d3a64c1a704be04f1d4f66ad4bbd5ddd
 10,SC_0026,parcial,game/rooms/costa.hpp,Cambio de estado y sonido al abrir o cerrar puertas y armarios ya conectados. Pendientes las clases y otras parejas de objetos.,src/salas/DISK_0001/LE/LF_0010/SC_0026.sc,a533f01c2ce4476d74d4a5cfe0c9d7c192491a5b43ce96ff9790e4f63304864a
 10,SC_0027,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0027.sc,5cbdda99ffb443c32a56ed2ab600a8e5a79f1fd39042be9027164c963e2f7a7a
@@ -1252,7 +1252,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 2,SC_0040,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0040.sc,bc4938416f31fbb7faf1bde29002fa5541369a1b46387e3f063cff2bd2975d46
 2,SC_0041,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0041.sc,f7ca451b27e9e2c68b54fdb136f597d543864b2b2a144c5910e8c30da6df2956
 2,SC_0096,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0096.sc,2a6b4d2e29b5d8c529baf67605b03f6fb16b350fa6783a0c8319809f6ef1ccc9
-2,SC_0166,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0166.sc,ba712590e30e66fb1af56d9d7ffa97b7f22df59dbbda29e41829e0209cdd08c5
+2,SC_0166,parcial,game/rooms/archipielago.hpp,Presentación temporal de Guybrush y del mono al entrar en un sector,src/salas/DISK_0007/LE/LF_0002/SC_0166.sc,ba712590e30e66fb1af56d9d7ffa97b7f22df59dbbda29e41829e0209cdd08c5
 3,EN,parcial,game/rooms/archipielago.hpp,"Mapa oeste, playa y acceso al fuerte",src/salas/DISK_0007/LE/LF_0003/RO/EN.sc,9bf5c053b5b1c221c77ae7b3704e34a3334043e69a020f2e0f48a983ac9e7bf8
 3,EX,parcial,game/cinematics/estela.hpp,Retirada de la estela al abandonar el sector y reinicio del contador de emisión,src/salas/DISK_0007/LE/LF_0003/RO/EX.sc,21f7c22e3e7cc89b3e198d4dec110cedc43d6ad51dee7423b271ae48154346d1
 3,LS_0200,parcial,game/rooms/archipielago.hpp,"Mapa oeste, playa y acceso al fuerte",src/salas/DISK_0007/LE/LF_0003/RO/LS_0200.sc,8f251eb9c95ab4e95182c14ec7cbeb94337b890d8c084094b575e702711a652d

@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-En el [mapa de Isla Mono](game/rooms/archipielago.hpp) queda comparar en DOS la cadencia de la estela y comprobar las etiquetas temporales de los personajes al entrar en cada sector.
+En el [mapa de Isla Mono](game/rooms/archipielago.hpp) queda comparar en DOS la cadencia de la estela y la detección del cursor en los píxeles transparentes de los personajes.
 
 En el [circo](game/rooms/circo.hpp) queda medir en DOS la aceleración de los catorce desplazamientos de LS 208 y comparar los gestos de los dos hermanos durante la discusión.
 
@@ -19,8 +19,6 @@ En la [excavación](game/cinematics/tesoro.hpp) queda comparar el instante de lo
 En el [bosque](game/rooms/luciernagas.hpp) faltan comparar las velocidades de las luciérnagas y la medida de distancia con DOS.
 
 En el [camino del circo](game/rooms/isla.hpp) falta contrastar el efecto de la marca 16 de la zona 7 y el punto exacto de la parada con DOS.
-
-En el [mapa de Isla Mono](game/rooms/archipielago.hpp) queda comparar en DOS la cadencia de la estela y comprobar las etiquetas temporales de los personajes al entrar en cada sector.
 
 En el [circo](game/rooms/circo.hpp) queda comparar las dos animaciones de la cacerola con DOS y determinar si se ejecuta la variante de LS 210.
 
