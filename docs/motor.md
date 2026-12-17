@@ -8,6 +8,10 @@ Cuando recoges un objeto, la lista se desplaza para mostrarlo al final. Si dejas
 
 Pulsa **Páginas** para volver al inventario agrupado. El guardado recuerda la posición de la lista. Si embarcas en esa vista, el barco también se abre en modo lista. Los diálogos, el circo, el mapa y la prueba del loro mantienen sus controles propios.
 
+### Paleta del cruce del cable
+
+En la costa de los dos postes, abre **F8**, pulsa **I** y después **7** para probar la paleta del modo 14. Cierra el menú y pulsa **Q**. Al pasar el ratón por una fila de inventario, el nombre se resalta en rojo claro. El fondo VGA no usa los dos índices que alternan. La opción se desactiva al salir de la sala y no se guarda.
+
 ## Inventario en la isla
 
 Pulsa **Lista** en la esquina inferior izquierda o usa **Q** y **A**. Elige un verbo y pulsa **1 a 6** o haz clic en un objeto. Cada plátano ocupa una fila. Los de la playa y los de la aldea tienen etiquetas distintas. Las dos cuerdas se pueden seleccionar por separado. Desplazar la lista permite buscar un segundo objeto sin perder el primero.

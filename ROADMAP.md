@@ -80,7 +80,7 @@ En la taberna se han recuperado [los avisos del cocinero y sus rutas al señalar
 
 En la tienda vudú se han recuperado los destellos, la sincronización de la esfera con las profecías y las [esperas de la puerta y la música](research/puerta_vudu.md). Queda comparar la duración de cada pausa y el resultado de interrumpir la consulta antes y después de que reaparezca la vidente.
 
-En la costa, la orden original se reanuda al [bajar del poste](research/postes.md). Falta comparar la cadencia y los sonidos del ascenso con DOS y estudiar la variante gráfica de LS 200, que solo se ejecuta en modo 14.
+En la costa, la orden original se reanuda al [bajar del poste](research/postes.md). F8 permite probar la paleta de LS 200 del modo 14. Falta comparar la cadencia y los sonidos del ascenso con DOS y confirmar las superficies que usan los colores alternos en esa variante.
 
 En la [casa de Meathook](research/meathook.md) funcionan los doce verbos especiales y la retirada por el túnel. Falta comparar la posición exacta que inicia el retroceso de cámara y revisar las acciones propias de la puerta interior 477.
 

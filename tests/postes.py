@@ -1,6 +1,27 @@
-"""Sala 48. Guardar sobre el poste y continuar la orden después de bajar."""
+"""Sala 48. Paleta opcional del cable y órdenes sobre el poste después de cargar."""
+from io import BytesIO
+import json
+from pathlib import Path
 from time import monotonic
+
+from PIL import Image
 from playwright.sync_api import sync_playwright
+
+assets=Path(__file__).resolve().parents[1]/'assets'
+palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0048.json').read_bytes())]
+glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+font=Image.open(assets/'fonts/1.png')
+
+def label(text,x,y,color):
+    points=[]
+    for ch in text:
+        g=glyphs[ch]
+        for j in range(g['h']):
+            for i in range(g['w']):
+                if font.getpixel((g['u']+i,g['v']+j)):
+                    points.append((x+g['x']+i,y+g['y']+j))
+        x+=g['w']
+    return lambda im:all(im.getpixel(p)==palette[color] for p in points)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -20,6 +41,52 @@ with sync_playwright() as pw:
         page.click('#save')
         return page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
 
+    def key(code):
+        page.keyboard.press(code)
+        page.wait_for_timeout(200)
+
+    def frame():
+        with Image.open(BytesIO(canvas.screenshot())) as raw:
+            return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+
+    def palette_test():
+        # F8 Mêlée → mapa de la isla. El inventario temporal permite activar LS 200.
+        key('F8')
+        key('5')
+        key('i')
+        key('1')
+        key('F8')
+        click(216,24)
+        deadline=monotonic()+15
+        while monotonic()<deadline:
+            if label('100 doblones',157,153,11)(frame()):break
+        else:raise AssertionError(('Llegada a la costa',errors))
+        key('q')
+
+        def highlight(color):
+            box=canvas.bounding_box()
+            canvas.hover(position={'x':182*box['width']/320,'y':155*box['height']/200})
+            page.wait_for_timeout(120)
+            matches=label('100 doblones',176,152,color)
+            # El índice 13 alterna entre rojo y amarillo cada cuatro pasos en modo 14.
+            # La fila activa debe conservar el rojo durante ambas fases del cable.
+            for _ in range(6):
+                assert matches(frame()),('Resaltado de inventario',color,errors)
+                page.wait_for_timeout(45)
+
+        highlight(13)
+        for active in (True,False):
+            key('F8')
+            key('i')
+            for current in (not active,active):
+                if current==active:key('7')
+                panel=frame()
+                assert label('Paleta del cable (modo 14)',36,157,15)(panel)
+                assert label('Apagar' if current else 'Encender',242,157,11 if current else 14)(panel)
+            key('F8')
+            highlight(12 if active else 13)
+        print('OK paleta del cable y resaltado 13 → 12 → 13',flush=True)
+
     def check(x,y,perched,far,door=0,facing=None):
         # No aceptar una partida anterior mientras el motor impide guardar
         # durante la subida, el cruce, el descenso o la caminata.
@@ -36,6 +103,9 @@ with sync_playwright() as pw:
         assert saved[82:85]==[str(far),'0',str(door)],saved
         print('Posición',saved[3:5],'en poste',saved[28],'orilla y puerta',saved[82:85],flush=True)
 
+    palette_test()
+    page.reload()
+    page.wait_for_selector('#save:enabled',timeout=60000)
     page.wait_for_timeout(500)
     page.keyboard.press('v')
     state=save()

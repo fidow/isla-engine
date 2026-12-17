@@ -196,6 +196,25 @@ public:
 }
 
 namespace shore {
+// LF 48, LS 200. La rama de vídeo 14 no se activa con el fondo VGA.
+// Dos breakHere por fase, dos pasos del motor por cada breakHere.
+class CablePalette {
+    std::array<Color,256> colors{};
+    int tick=-1;
+public:
+    bool active()const{return tick>=0;}
+    void stop(){tick=-1;}
+    void toggle(){tick=active()?-1:0;}
+    void step(){if(active())tick=(tick+1)%8;}
+    int highlight()const{return active()?12:13;}
+    const Color* apply(const Color* original){
+        if(!active())return original;
+        std::copy_n(original,colors.size(),colors.begin());
+        colors[13]=original[tick<4?14:12];
+        colors[10]=original[tick<4?12:14];
+        return colors.data();
+    }
+};
 // Al subir al poste el jugador sale temporalmente de las cajas de navegación.
 struct Pole {
     enum class Phase { Ground, Up, Perched, Down, Attach, Slide, Returning };

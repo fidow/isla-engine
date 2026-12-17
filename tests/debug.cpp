@@ -21,6 +21,37 @@ static bool indicaciones(){
 int main(){
     if(!indicaciones()){std::fputs("LS 207: dirección del navegante\n",stderr);return 1;}
     using namespace lookout::debug;
+    // Sala 48. La puerta y el fondo VGA no usan los índices de LS 200.
+    {
+        using namespace isla;
+        auto scene=create(destinations[LookoutStart]);
+        if(!scene)return 701;
+        auto& g=*scene;
+        g.location=lookout::Location::Shore;
+        g.hero.pos={22,134};g.hero.path.clear();g.screen.camera=0;
+        g.draw();
+        auto original=lookout::shore::palette;
+        if(g.screen.palette!=original||grants(g).size()!=7||grants(g)[6].owned)return 702;
+        grant(g,6);
+        if(!grants(g)[6].owned||g.cablePalette.highlight()!=12)return 703;
+        constexpr Byte sample[]={13,10,12,14};
+        for(int t=0;t<16;++t){
+            g.draw();g.draw();
+            g.screen.tile({4,1,sample},{g.screen.camera,0},0);
+            auto& pixels=g.screen.pixels;
+            if(pixels[0]!=original[t%8<4?14:12]||pixels[1]!=original[t%8<4?12:14]||
+               pixels[2]!=original[12]||pixels[3]!=original[14])return 704;
+            g.step();
+        }
+        grant(g,6);g.draw();
+        if(g.cablePalette.highlight()!=13||g.screen.palette!=original)return 705;
+        grant(g,6);
+        g.click({6,130});
+        for(int i=0;i<180&&g.location==lookout::Location::Shore;++i)g.step();
+        g.draw();
+        if(g.location!=lookout::Location::Island||g.cablePalette.active()||
+           g.screen.palette!=lookout::island::palette)return 706;
+    }
     // Sala 59. F8 activa LS 202 sin consumir el azar de las banderas de LS 205.
     {
         auto scene=create(destinations[Stan]);

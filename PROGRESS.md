@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.57 · Paleta del cruce del cable
+
+En la sala 48 se puede probar con F8, I y 7 la rama de vídeo 14 de LS 200. Cambia el resaltado de la lista y alterna dos entradas de paleta. Al salir se recuperan los colores normales. El fondo VGA y la puerta no usan esas entradas, por lo que la prueba de píxeles incluye una muestra que sí las usa.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `postes.py`, `lista_melee.py` y `luces_stan.py`. La prueba del cruce comprueba el resaltado 13 → 12 → 13 y recorre los postes hasta la casa tras recargar.
+
+El registro incorpora LS 200 y EX de la sala 48 como asociaciones parciales. Hay 1.603 de 1.649 bloques con alguna revisión y 1.106 de 1.152 bloques de lógica con asociación parcial. Quedan 46 sin revisar.
+
 ## 0.62.56 · Orden de recogida en Mêlée
 
 La lista muestra las nuevas adquisiciones en orden y se desplaza hasta la última. La carne conserva su puesto mientras está en la olla. Al embarcar, los folletos se añaden después de los objetos de Mêlée que viajan. El orden se conserva al desembarcar y al guardar.

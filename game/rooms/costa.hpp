@@ -71,6 +71,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        if(location==Location::Shore)cablePalette.stop();
         if(location==Location::Shipyard)yard.lights.stop();
         if(woods::contains(int(dest)))fireflies.enter(int(dest));
         if(dest==Location::Master)housePath.discovered=true;
@@ -1128,7 +1129,8 @@ class Coast : public Mirador {
             while(!name.empty()&&screen.textWidth(name)>144)name.remove_suffix(1);
             bool active=slot.contains(actions.cursor)||selected==slot.id||
                         (slot.id==311&&landing.atlas.caves.equipped);
-            screen.label(name,slot.origin,cave?(active?12:4):(active?13:5));
+            int highlight=location==Location::Shore?cablePalette.highlight():13;
+            screen.label(name,slot.origin,cave?(active?12:4):(active?highlight:5));
         }
     }
     void chooseCargo(int index,bool secondary){
@@ -1778,6 +1780,7 @@ class Coast : public Mirador {
             }
         }
         if(object.id==597){
+            cablePalette.stop();
             if(haveCrew()&&!hideoutSeen){
                 hideoutSeen=showHideout=fromShore=true;location=Location::Ship;
             }else toMap(island::approach865);
@@ -2589,6 +2592,7 @@ public:
     clearing::Flags flags;
     int clearingCamera=0;
     shore::Pole pole;
+    shore::CablePalette cablePalette;
     StreetPirates pirates;
     Dialogue ratPages;
     bool ratBusy()const{return !ratPages.empty()||!town.rodent.path.empty();}
@@ -3259,6 +3263,7 @@ public:
     }
     void step(){trackInventory([&]{advanceScene();});}
     void advanceScene(){
+        if(location==Location::Shore)cablePalette.step();
         if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
             setDoor(town.shopOpen,false);
         if(location==Location::Deck&&stepCannon())return;
@@ -3729,7 +3734,8 @@ public:
         }
         if(location==Location::House&&house.phase==hook::House::Phase::CloseUp){house.closeUp(screen);return;}
         const auto& current=room();
-        screen.palette=location==Location::Fortune?voodoo.palette(current.colors):current.colors;
+        screen.palette=location==Location::Fortune?voodoo.palette(current.colors):
+                       location==Location::Shore?cablePalette.apply(current.colors):current.colors;
         screen.mask=current.mask;
         screen.background(current.background,0);
         if(aboard())supplies.draw(screen,location,hero.tick);

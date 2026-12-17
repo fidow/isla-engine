@@ -910,8 +910,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 37,SC_0049,parcial,game/rooms/meathook.hpp,"Apertura, reacción y descubrimiento del ave",src/salas/DISK_0005/LE/LF_0037/SC_0049.sc,cfb82a0af88b8fc8aae7570bef01b11da7b7a41a3ef371c88816eb21c91bb46b
 37,SC_0060,parcial,game/rooms/meathook.hpp,"Recepción, diálogo inicial, tatuaje, nota y propuesta de capitán",src/salas/DISK_0005/LE/LF_0037/SC_0060.sc,740bc251c130ccbee15092daffd0f24601ece7106bb2c0f5a235bf07d0736860
 48,EN,parcial,game/rooms/isla.hpp,"Dos orillas, subida automática, recorrido por el cable y escala",src/salas/DISK_0005/LE/LF_0048/RO/EN.sc,95c7dea40cb1f3d0d8b61870b48bfef63b55d35bc6790e7ecc2001f1aa08d079
-48,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0048/RO/EX.sc,5e1dbe438fb09d2f5ad4b614f7f525c061e4d903c531c85d5d15f94cdf35e125
-48,LS_0200,sin revisar,,,src/salas/DISK_0005/LE/LF_0048/RO/LS_0200.sc,c9835ff97ae34fe736f856541625f8395f1aac3295eda5a3a767c591340ef9cb
+48,EX,parcial,game/rooms/isla.hpp,Restauración de los índices 13 y 10 al cambiar de escena,src/salas/DISK_0005/LE/LF_0048/RO/EX.sc,5e1dbe438fb09d2f5ad4b614f7f525c061e4d903c531c85d5d15f94cdf35e125
+48,LS_0200,parcial,game/rooms/isla.hpp,Alternancia de los colores 12 y 14 en los índices 13 y 10 de la paleta cada dos cesiones,src/salas/DISK_0005/LE/LF_0048/RO/LS_0200.sc,c9835ff97ae34fe736f856541625f8395f1aac3295eda5a3a767c591340ef9cb
 48,LS_0201,parcial,game/rooms/isla.hpp,"Dos orillas, subida automática, recorrido por el cable y escala",src/salas/DISK_0005/LE/LF_0048/RO/LS_0201.sc,99bbd711f018a90ab90cbacfa65f0873f7821096e9d5f70caf1d86b0f4bd2206
 48,LS_0202,parcial,game/rooms/isla.hpp,"Dos orillas, subida automática, recorrido por el cable y escala",src/salas/DISK_0005/LE/LF_0048/RO/LS_0202.sc,13cb68c77720455827bf620bb997a4e1e77ae1760254c5b2640a5e284bd7151a
 48,LS_0203,parcial,game/rooms/isla.hpp,"Dos orillas, subida automática, recorrido por el cable y escala",src/salas/DISK_0005/LE/LF_0048/RO/LS_0203.sc,5ecf337760137ab9927127fa1cf2ca94f59578323d52d9f061504039a9b97d4f

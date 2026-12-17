@@ -36,8 +36,12 @@ EN precarga el traje 35 y el efecto 9. En 0061 de LS 204, `ActorOps` asigna los 
 
 Al usar el pollo 391 con el cable, OC 602 inicia LS 207. Desde las zonas 0–5 el guion ordena caminar al poste 599 y desde 7–8 al 598. Espera la orden y ejecuta LS 203. Si ya está arriba, pasa directamente a LS 203. La pose 8 del traje 35 prepara la polea. El traje 36 acompaña el trayecto con el efecto 10, que se detiene al llegar. El efecto 12 solo suena al cruzar desde la zona 6. En el otro sentido el bit 480 evita repetir el comentario del regreso.
 
-## Paleta pendiente de LS 200
+## Paleta de LS 200 y salida de la sala
 
 EN inicia LS 200 en 0041. Su primera condición termina el guion salvo cuando `VAR_VIDEOMODE` vale 14. En esa variante, los verbos de inventario 101–106 pasan al color de resaltado 12. Los índices 13 y 10 alternan entre los colores (14,12) y (12,14) cada dos pasos. EX repone ambos índices y restaura el resaltado 13.
 
-El fondo VGA de la sala y la imagen de puerta 596 no contienen píxeles con índices 10 o 13. Tampoco figuran en las paletas de los trajes 1, 35 y 36. La sala 58 en EN 0757–0773 distingue el modo 14 de la rama que modifica los índices 196 y 197. Para la edición estudiada falta identificar una superficie que deba mostrar este parpadeo. LS 200 permanece pendiente. El seguimiento del clic de LS 206 es parcial y se limita a las acciones conectadas de la costa.
+El fondo VGA de la sala y la imagen de puerta 596 no contienen píxeles con índices 10 o 13. Tampoco figuran en las paletas de los trajes 1, 35 y 36. La sala 58 en EN 0757–0773 distingue el modo 14 de la rama que modifica los índices 196 y 197. La partida normal conserva la paleta VGA. En F8, I, 7 activa o desactiva la rama de LS 200. Al pasar el ratón sobre una fila de la lista, el texto usa el color 12 en lugar del 13. El propio texto resaltado no parpadea.
+
+`shore::CablePalette` mantiene una copia de la paleta de la escena. El dibujo no avanza el ciclo. Cada pareja de cesiones ocupa cuatro pasos del motor a 30 Hz. Al salir se descarta la variante y el inventario vuelve al índice 13. En `tests/debug.cpp`, una muestra de cuatro píxeles comprueba dos ciclos y la salida hacia el mapa. Queda comparar la duración con una ejecución original en modo 14 e identificar qué superficies de esa edición usaban ambos índices.
+
+El seguimiento del clic de LS 206 es parcial y se limita a las acciones conectadas de la costa.

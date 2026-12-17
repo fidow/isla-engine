@@ -171,6 +171,8 @@ inline std::vector<Grant> grants(const Coast& g){
         result.push_back({U"Pétalo amarillo",g.forest.petal});
         result.push_back({U"Pastillas de menta",g.shop.mintBought});
         result.push_back({U"Pala pagada",g.shop.spade.paid});
+        if(g.location==Location::Shore)
+            result.push_back({U"Paleta del cable (modo 14)",g.cablePalette.active(),true});
         if(g.location==Location::Shipyard)
             result.push_back({U"Luces de Stan (LS 202)",g.yard.lights.active(),true});
     }
@@ -179,6 +181,10 @@ inline std::vector<Grant> grants(const Coast& g){
 inline void grant(Coast& g,int index){
     const auto list=grants(g);
     if(index<0||index>=int(list.size()))return;
+    if(index==6&&g.location==Location::Shore){
+        g.cablePalette.toggle();
+        return;
+    }
     if(index==6&&g.location==Location::Shipyard){
         if(g.yard.lights.active())g.yard.lights.stop();
         else g.yard.lights.start(g.yard.busy());
