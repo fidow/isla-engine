@@ -7,13 +7,18 @@ root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0051.json').read_bytes())]
 stunt=json.loads((assets/'animations/0040.json').read_bytes())
-cell=stunt['frames'][stunt['actions']['26']['0']['frames'][-1]]
-helmet={}
-with Image.open(assets/'sprites/0040.png') as sheet:
-    for j in range(cell['h']):
-        for i in range(cell['w']):
-            code=sheet.getpixel((cell['u']+i,cell['v']+j))
-            if code:helmet[243-64+cell['x']+i,135+cell['y']+j]=palette[stunt['palette'][code]]
+def sprite(action,x,y):
+    cell=stunt['frames'][stunt['actions'][str(action)]['0']['frames'][-1]]
+    pixels={}
+    with Image.open(assets/'sprites/0040.png') as sheet:
+        for j in range(cell['h']):
+            for i in range(cell['w']):
+                code=sheet.getpixel((cell['u']+i,cell['v']+j))
+                if code:pixels[x+cell['x']+i,y+cell['y']+j]=palette[stunt['palette'][code]]
+    assert pixels
+    return pixels
+helmet=sprite(26,243-64,135)
+landed=sprite(46,170-112,105)
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 lines=json.loads((root/'game/dialogues/circo.json').read_bytes())
 approval=lines['valid'][0]
@@ -134,7 +139,7 @@ with sync_playwright() as pw:
     for i in range(32):
         press('Escape',450)
         if i in (9,17,26):snap('circus-act'+str(i))
-    snap('circus-reply')
+    visible('circus-reply',landed)
     press('1')
     for i in range(5):press('Escape',380)
     snap('circus-done')

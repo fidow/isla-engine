@@ -1018,9 +1018,8 @@ class Coast : public Mirador {
         food.selected=-1;actions.selected=Verb::Walk;
     }
     void examine(int item){
-        if(item==Kitchen::Meat)message(U"Es una especie de carne o algo parecido^");
-        if(item==Kitchen::Pan)message(U"Alguién ha cocinado un trozo de queso aquí dentro.");
-        if(item==Kitchen::Fish)message(U"Creo que es un arenque.");
+        auto text=Kitchen::description(item);
+        if(!text.empty())message(std::move(text));
     }
     bool kitchenAction(int id,Verb verb){
         using enum Verb;
@@ -2908,7 +2907,7 @@ public:
         }
         if(!town.callTicks)town.citizen.pose=0;
         if(location==Location::Tent){
-            if(show.step(hero,screen,town,food,purse)){
+            if(show.step(hero,screen,town,food,purse,effects)){
                 arrive(Location::Clearing,clearing::approach621,{78,87});
                 screen.camera=0;
             }

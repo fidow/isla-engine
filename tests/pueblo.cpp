@@ -1368,6 +1368,12 @@ int main(){
     CHECK(game.show.music&&game.music()==&circusMusic);
     waitFor(Interrupt);game.key('1');waitFor(Helmet);game.key('2');
     waitFor(Give);
+    game.click({170,175},true);
+    CHECK(game.show.phase==Give&&!game.show.lines.empty());
+    CHECK(game.show.lines.current().text==Kitchen::description(Kitchen::Pan));
+    game.skip();
+    game.key('u');game.click({170,164});
+    CHECK(game.show.inventory()&&game.food.place[Kitchen::Meat]==Kitchen::Bag);
     for(int brother:{3,4}){
         game.key('g');game.click({170,164});
         auto foot=brother==3?game.show.bill.pos:game.show.alfredo.pos;
@@ -1398,11 +1404,41 @@ int main(){
         game.draw();game.step();
     }
     CHECK(game.show.phase==Follow&&game.hero.pose==0&&game.food.place[Kitchen::Pan]==Kitchen::Bag);
-    waitFor(Flight);
-    CHECK(!game.music());
+    waitFor(Perform);
+    game.effects=audio::Effects{};
+    CHECK(game.hero.pose==8&&game.music()==&circusMusic);
+    for(int t=1;t<=33;++t){
+        game.step();game.draw();
+        CHECK(game.show.phase==Perform&&game.hero.pose==(t<29?8:9));
+        CHECK(bool(game.music())==(t<29));
+        CHECK(game.effects.playing(sounds::effect0061)==(t>=29));
+    }
+    game.step();
+    constexpr Point flightPath[]={
+        {239,36},{225,36},{209,39},{188,44},{170,48},{170,48},{170,48},{170,48},
+        {170,51},{170,53},{170,56},{170,60},{170,65},{170,70},{170,75},{170,80},
+        {170,85},{170,90},{170,95},{170,100},{170,105},{170,105}
+    };
+    for(int t=0;t<22;++t){
+        CHECK(game.show.phase==Flight&&!game.music());
+        CHECK(game.show.airborne.pos==flightPath[t]&&game.show.airborne.pose==(t<21?10:11));
+        CHECK(game.effects.playing(sounds::effect0061)==(t<5));
+        CHECK(game.effects.playing(sounds::effect0062)==(t>=5));
+        CHECK(game.food.place[Kitchen::Pan]==Kitchen::Bag);
+        game.draw();game.step();
+    }
+    CHECK(game.food.place[Kitchen::Pan]==Kitchen::Consumed);
+    for(int t=0;t<5;++t){
+        CHECK(game.show.phase==Landed&&game.show.lines.empty());
+        game.step();
+    }
+    CHECK(game.show.phase==Relief&&!game.show.lines.empty());
     waitFor(Answer);
     CHECK(game.food.place[Kitchen::Pan]==Kitchen::Consumed&&game.purse.balance==0);
     game.key('2');
+    for(int i=0;i<500&&game.show.phase==Pay&&!game.show.lines.empty()&&game.show.lines.current().pose==1;++i)game.step();
+    CHECK(game.show.phase==Pay&&!game.show.lines.empty()&&game.show.lines.current().pose==3);
+    CHECK(game.music()==&circusMusic);
     for(int tick=0;tick<2000&&game.location==Tent;++tick)game.step();
     step(90);
     CHECK(game.show.paid&&game.purse.balance==478&&game.location==Clearing);

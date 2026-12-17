@@ -270,6 +270,7 @@ partial(52,'LS201 LS203 OC621 OC623',coast,'Cámara, velocidad, carpa y salida')
 partial(85,'EN LS201',island,'Mapa y nombres de destinos')
 partial(85,'OC864 OC865 OC867 OC868 OC872',coast,'Destinos con ruta de ida y vuelta')
 
+partial(51,'LS203','game/rooms/circo.hpp','Secuencia del cañón, humo, sonidos 61 y 62, trayectoria y retirada de la cacerola')
 partial(51,'LS201','game/rooms/circo.hpp','Espera aleatoria antes de dibujar cada uno de los tres cuadros de la llama')
 partial(51,'LS209','game/rooms/circo.hpp','Interrumpir la discusión, retirar las opciones y hablar mientras se acercan los hermanos')
 partial(51,'EX','game/rooms/circo.hpp','Cierre de la música y del diálogo al volver al claro')

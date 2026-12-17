@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.1 · El disparo del circo
+
+El clic derecho permite examinar los objetos ante los hermanos. Al usar la cacerola, Guybrush se la prueba. Usar la carne o el pescado ya no inicia la demostración.
+
+La [prueba del pueblo](tests/pueblo.cpp) sigue los 22 pasos del vuelo de LS 203. Comprueba el relevo de los sonidos 61 y 62, la retirada de la cacerola tras el aterrizaje y la vuelta de la música con la primera respuesta de los hermanos. La [prueba web](tests/circo.py) compara los píxeles de la caída con la pose final del traje 40.
+
+Cada espera de un ciclo del guion se traduce en un paso del motor a 30 Hz. Queda medir la duración real en DOS. Con LS 203 hay 1.047 de 1.152 bloques con cobertura parcial (90,9 %). Quedan 105 por revisar.
+
 ## 0.62.0 · Una partida del mirador al final
 
 La [prueba nativa](tests/recorrido.cpp) crea una partida nueva como la aplicación. Completa las tres pruebas, reúne a Otis, Meathook y Carla, compra el Sea Monkey a crédito y continúa hasta derrotar a LeChuck. Comprueba que se puede guardar y volver a cargar el estado final. La partida principal avanza con clics y teclas, sin F8 ni restauraciones intermedias.

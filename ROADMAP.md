@@ -6,7 +6,7 @@ En la [presa](game/puzzles/charca.hpp) queda verificar la distancia de encendido
 
 En el [mapa de Isla Mono](game/rooms/archipielago.hpp) queda comparar en DOS la cadencia de la estela y la detección del cursor en los píxeles transparentes de los personajes.
 
-En el [circo](game/rooms/circo.hpp) queda medir en DOS la aceleración de los catorce desplazamientos de LS 208 y comparar los gestos de los dos hermanos durante la discusión.
+En el [circo](game/rooms/circo.hpp) queda medir en DOS la duración del disparo y la caída de LS 203, la aceleración de los catorce desplazamientos de LS 208 y comparar los gestos de los dos hermanos durante la discusión.
 
 En el [barco fantasma](game/cinematics/brillo.hpp) queda medir en DOS la duración de las pausas de SC 73 y comprobar la salida del camarote. Falta comparar la mezcla y el ritmo de los ronquidos, los aleteos y los golpes de la bodega con la reproducción AdLib original.
 

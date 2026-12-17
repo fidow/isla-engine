@@ -7,7 +7,7 @@
 namespace lookout::circus {
 enum class Phase {
     Enter, Interrupt, Approach, Offer, Price, Helmet, Give, ShowItem, TryOn, Approval, RemovePan, Follow, WalkAcross,
-    Echo, Prepare, Perform, Flight, Landed, Check, Answer, Pay, Farewell, Exit
+    Echo, Prepare, FaceFront, Perform, Flight, Landed, Relief, Check, Answer, Pay, Farewell, Exit
 };
 struct Show {
     static constexpr int fee=478;
@@ -115,8 +115,16 @@ struct Show {
         if(p.x>=157&&p.y>=162&&p.y<189){
             int index=(p.y-162)/9;
             if(food.place[index]!=Kitchen::Bag)return;
-            if(actions.selected==Verb::Use||secondary){
-                give(index,food,hero);actions.selected=Verb::Walk;return;
+            if(secondary||actions.selected==Verb::Look){
+                lines.say(Voice::Player,Kitchen::description(index),1);
+                food.selected=food.usingItem=-1;
+                actions.selected=Verb::Walk;return;
+            }
+            if(actions.selected==Verb::Use){
+                // LS 200, 00E6. Solo la cacerola se demuestra sin destinatario.
+                if(index==Kitchen::Pan)give(index,food,hero);
+                else food.selected=food.usingItem=-1;
+                actions.selected=Verb::Walk;return;
             }
             actions.selected=Verb::Give;food.selected=index;
             return;
@@ -128,7 +136,7 @@ struct Show {
             give(food.selected,food,hero,pos==alfredo.pos?4:3);actions.selected=Verb::Walk;return;
         }
     }
-    bool step(Actor& hero,Screen& screen,Town& town,Kitchen& food,Purse& purse){
+    bool step(Actor& hero,Screen& screen,Town& town,Kitchen& food,Purse& purse,audio::Effects& effects){
         using enum Cue;
         // LS 201 espera entre 6 y 16 unidades a 60 Hz antes de cada cambio.
         if(!flicker)flicker=(7+town.random(11))/2;
@@ -148,7 +156,7 @@ struct Show {
             }
         }
         if(phase>=Phase::WalkAcross)screen.camera+=std::clamp(112-screen.camera,-4,4);
-        if(phase==Phase::Pay&&!lines.empty()&&lines.current().pose==4)music=true;
+        if(phase==Phase::Pay&&!lines.empty()&&lines.current().pose==3)music=true;
         // LS 209 interrumpe la discusión. LS 207 y 208 siguen mientras habla Guybrush.
         if(phase==Phase::Approach&&ticks<23){
             ++ticks;
@@ -213,30 +221,45 @@ struct Show {
         case Phase::Prepare:
             if(ticks==1)hero.walk(walkmap,{318,122});
             else if(hero.path.empty()){
-                hero.pos={318,122};hero.facing=Front;hero.tick=0;hero.pose=8;change(Phase::Perform);
+                hero.pos={318,122};hero.facing=Front;change(Phase::FaceFront);
             }
             break;
+        case Phase::FaceFront:
+            // LS 207 espera tres pasos antes de iniciar LS 203.
+            if(ticks==3){hero.tick=0;hero.pose=8;change(Phase::Perform);}
+            break;
         case Phase::Perform:
-            if(ticks==90){hero.tick=0;hero.pose=9;music=false;}
-            if(ticks==105){
+            if(ticks==29){
+                hero.tick=0;hero.pose=9;music=false;
+                effects.play(sounds::effect0061);
+            }
+            if(ticks==34){
                 airborne.tick=0;airborne.pos={239,36};airborne.pose=10;change(Phase::Flight);
             }
             break;
         case Phase::Flight:{
             constexpr Point arc[]={{239,36},{225,36},{209,39},{188,44},{170,48}};
-            airborne.tick+=2;
-            if(ticks<5)airborne.pos=arc[ticks];
-            else if(ticks<=9){int t=ticks-4;airborne.pos={170,50+t*(t+1)/2};}
-            else if(ticks<=17)airborne.pos.y+=5;
-            else{
-                airborne.pose=11;airborne.tick=0;
+            // LS 203. Al terminar el arco se detiene tres pasos antes de caer.
+            if(ticks<5){
+                airborne.tick=5*ticks;airborne.pos=arc[ticks];
+            }else if(ticks==5){
+                effects.stop(sounds::effect0061);
+                effects.play(sounds::effect0062);
+            }else if(ticks>=8&&ticks<=12){
+                int t=ticks-7;
+                airborne.pos={170,50+t*(t+1)/2};
+            }else if(ticks>=13&&ticks<=20)airborne.pos.y+=5;
+            else if(ticks==21){airborne.pose=11;airborne.tick=0;}
+            else if(ticks==22){
                 food.place[Kitchen::Pan]=Kitchen::Consumed;
-                exchange(relief1,relief2);
                 change(Phase::Landed);
             }
             break;
         }
         case Phase::Landed:
+            if(ticks==5){exchange(relief1,relief2);change(Phase::Relief);}
+            break;
+        case Phase::Relief:
             bill.walk(walkmap,{150,115});alfredo.walk(walkmap,{190,115});change(Phase::Check);break;
         case Phase::Check:
             if(bill.path.empty()&&alfredo.path.empty()){
@@ -278,9 +301,12 @@ struct Show {
             auto gesture=hero;
             gesture.tick=5*std::min(4,hero.tick);
             gesture.render(screen,0,255,false,false,&stunt);
-        }else if(phase==Phase::Perform||(phase==Phase::Flight&&ticks<20))
-            hero.render(screen,0,255,false,false,&stunt);
-        else if(phase<Phase::Flight||phase==Phase::Exit){
+        }else if(phase==Phase::Perform||(phase==Phase::Flight&&ticks<3)){
+            // Las últimas tres celdas del humo coinciden con el actor 11 en el aire.
+            auto cannon=hero;
+            cannon.tick=5*(phase==Phase::Flight?5+ticks:hero.tick);
+            cannon.render(screen,0,255,false,false,&stunt);
+        }else if(phase<Phase::Flight||phase==Phase::Exit){
             auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
             hero.render(screen,0,scene.actorScale(area,hero.pos.y),area.depth,who==1);
         }
