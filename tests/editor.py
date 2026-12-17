@@ -54,7 +54,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                     png=page.locator('canvas').evaluate("c=>c.toDataURL().split(',')[1]")
                     (root/'build/editor-receta.png').write_bytes(base64.b64decode(png))
             if bookname=='respuestas':
-                assert page.locator('#list button').count()==7
+                assert page.locator('#list button').count()==len(json.loads((folder/'respuestas.json').read_bytes()))
                 for cue,scene in [('parrot','0037'),('reach','0020'),('open','0034')]:
                     page.get_by_text(cue,exact=True).first.click()
                     assert page.input_value('#scene')==scene

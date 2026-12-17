@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.80 · Edición de respuestas y diálogos de Herman
+
+El editor incorpora 29 entradas de respuestas que antes estaban en C++, incluidas las descripciones compartidas con el circo, los doblones y el graznido del loro. También muestra las 108 entradas de Herman y protege las 11 que borran texto en pantalla.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `editor.py`, `editor_respuestas.py`, `editor_herman.py`, `piratas.py`, `herman.py`, `comensales.py` y `estofado.py`. Una copia temporal del juego generó dos páginas modificadas de `barSleep` en `recursos.hpp`.
+
+El índice de objetos encuentra coincidencias de texto en 200 de 253 respuestas literales. Esta medida solo cubre respuestas directas y no acredita la equivalencia del juego.
+
 ## 0.62.79 · Paletas de personajes del modo 4
 
 Se aplican las sustituciones de los ocho trajes identificados en 15 guiones. Stan y Meathook usan sus paletas locales en las escenas correspondientes. La escultura, la ola, el cañón, el personaje del mapa, los ruidos del despacho y el impacto final mantienen sus tablas separadas del fondo.

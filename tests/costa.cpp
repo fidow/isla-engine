@@ -545,6 +545,7 @@ int main(){
     CHECK(game.chapterShown);
     game.purse.change(2,0);
     CHECK(game.purse.look()==U"Tengo 2 doblones.");
+    CHECK(Purse{}.look()==U"Tengo 0 doblones.");
     auto encoded=saveGame(game);
     auto loaded=loadGame(encoded);
     CHECK(loaded&&loaded->location==Location::Dock&&loaded->hero.pos==game.hero.pos);

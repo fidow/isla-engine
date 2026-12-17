@@ -1,4 +1,5 @@
 #pragma once
+#include "recursos.hpp"
 #include <array>
 #include <string>
 namespace lookout {
@@ -17,6 +18,12 @@ struct Purse {
         auto digits=std::to_string(balance);
         return std::u32string(digits.begin(),digits.end())+U" doblones";
     }
-    std::u32string look()const{return balance==1?U"Tengo un doblón.":U"Tengo "+name()+U".";}
+    std::u32string look()const{
+        if(balance==1)return replies::lines.at("coinsOne").front();
+        auto text=replies::lines.at("coinsMany").front();
+        auto digits=std::to_string(balance);
+        text.replace(text.find(U"{saldo}"),7,std::u32string(digits.begin(),digits.end()));
+        return text;
+    }
 };
 }

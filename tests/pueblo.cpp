@@ -2176,7 +2176,7 @@ int main(){
     checkCircusHelmet(game);
     game.click({170,175},true);
     CHECK(game.show.phase==Give&&!game.show.lines.empty());
-    CHECK(game.show.lines.current().text==Kitchen::description(Kitchen::Pan));
+    CHECK(game.show.lines.current().text==Kitchen::description(Kitchen::Pan).front());
     game.skip();
     game.key('u');game.click({170,164});
     CHECK(game.show.inventory()&&game.food.place[Kitchen::Meat]==Kitchen::Bag);

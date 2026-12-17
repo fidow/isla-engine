@@ -320,6 +320,12 @@ Después de generar las cuatro distribuciones locales, ejecuta `python tests/dis
 
 [La prueba de correspondencia](sopa.py) compara el código nuevo y los textos de la olla con los volcados de las salas 14 y 19. OC 176 comprueba el bit 531 y suma los indicadores 427 a 434 en la variable 259. Al alcanzar ocho llama a SC 105, que pasa por la sala 87, vuelve a la cocina e instala LS 201 y LS 202 para el despertar. La entrada a cubierta detecta el valor 1 de la variable 258, ejecuta LS 206 y lo cambia a 2. El destino del paseo es (326,121). La reconstrucción conserva el avistamiento en ISLA 23. Faltan combinaciones secundarias y comparar animaciones, audio y tiempos con la copia de referencia.
 
+## Respuestas de la costa
+
+`python -B research/respuestas_costa.py` contrasta las intervenciones fijas con listados, catálogo y discos. También comprueba los dos textos de OC 497 y el patrón de LS 217 para las letras del loro. Los acentos graves del cartel 451 se conservan como en disco. Solo se normalizan al cotejar el catálogo. Las respuestas de hablar y mirar del objeto 356 se editan por separado.
+
+`python -B research/respuestas.py --check` comprueba el índice de coincidencias literales de objetos. La coincidencia de texto por sí sola no demuestra que se ejecute la acción ni que funcione su condición.
+
 ## Paletas de actores
 
 `python -B research/colores_actores.py` coteja las comparaciones de igualdad con el modo 4, las órdenes de paleta de actor y la asignación de traje anterior en los listados. Contrasta los bytes de los discos, los bloques CO señalados por el directorio 0C, las paletas editables y las celdas PNG. La prueba cubre 29 órdenes en 15 guiones. Los trajes 2 y 21 pertenecen a Meathook y Stan, el 3 al viajero del mapa, el 8 a la crecida, el 57 al cañón, el 58 a la escultura, el 89 a los ruidos del despacho y el 117 al impacto final.

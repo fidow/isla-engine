@@ -22,5 +22,96 @@
   ],
   "other": [
     "Eso no parece funcionar."
+  ],
+  "kitchenBird": [
+    "Creo que ese pájaro me sacará un ojo de un picotazo^"
+  ],
+  "kitchenBoil": [
+    "Está hirviendo."
+  ],
+  "kitchenLeaf": [
+    "No es una hoja de laurel, pero cada cocinero tiene sus propias recetas."
+  ],
+  "kitchenMix": [
+    "No creo que necesite carne Y pescado."
+  ],
+  "kitchenReject": [
+    "No quiero meter eso."
+  ],
+  "lookoutSleep": [
+    "No estoy seguro, pero creo que está dormido."
+  ],
+  "barMancomb": [
+    "No quiero meterme entre un pirata y su grog."
+  ],
+  "barVendor": [
+    "Para nada. No aguanto a los vendedores."
+  ],
+  "barCozy": [
+    "Acogedor."
+  ],
+  "barUse": [
+    "¿Para qué?"
+  ],
+  "barSleep": [
+    "No es una buena idea despertar a un pirata dormido."
+  ],
+  "barBusy": [
+    "Creo que están ocupados."
+  ],
+  "kitchenBoard": [
+    "El tablón está enganchado."
+  ],
+  "kitchenGrab": [
+    "¡Ay!",
+    "¡Lo cogí!"
+  ],
+  "barEstevan": [
+    "Parece estar un tanto alterado^",
+    "Mejor será que no le moleste."
+  ],
+  "kitchenMeatStew": [
+    "Vaya. Estofado de carne."
+  ],
+  "kitchenFishStew": [
+    "Vaya. Estofado de pescado."
+  ],
+  "kitchenOn": [
+    "Ya está puesto."
+  ],
+  "kitchenOff": [
+    "Mejor no."
+  ],
+  "streetSign": [
+    "`La Vieja Tienda del Pollo-Goma- Con-Polea-en-Medio^`",
+    "`^Cubriendo sus necesidades de pollo-con-polea-en-el-medio durante más de 50 años.`"
+  ],
+  "streetStare": [
+    "¿Qué MIRAS?"
+  ],
+  "barTalk": [
+    "No les quiero molestar.",
+    "Están escuchando al tipo de la izquierda."
+  ],
+  "barListen": [
+    "Están escuchando al tipo de la izquierda."
+  ],
+  "kitchenMeat": [
+    "Es una especie de carne o algo parecido^"
+  ],
+  "kitchenPan": [
+    "Alguién ha cocinado un trozo de queso aquí dentro."
+  ],
+  "kitchenFish": [
+    "Creo que es un arenque."
+  ],
+  "coinsOne": [
+    "Tengo un doblón."
+  ],
+  "coinsMany": [
+    "Tengo {saldo} doblones."
+  ],
+  "streetSquawk": [
+    "-- {graznido}k --"
   ]
 }

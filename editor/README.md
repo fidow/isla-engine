@@ -245,6 +245,14 @@ Las variables pertenecen a la sesión de F7. Puedes escribir el mismo nombre en 
 
 Selecciona este libro en el editor para cambiar las siete respuestas de `game/dialogues/respuestas.json`. La vista previa sitúa `parrot` en la casa de Meathook y `reach` en la playa. Las demás respuestas se muestran sobre la calle alta y se comparten entre varias salas. Guarda y recompila para verlas en el juego.
 
+## Respuestas de objetos y conversaciones de Herman
+
+En **Acciones · Respuestas y descripciones**, busca `barSleep` para cambiar la respuesta al intentar despertar a un pirata. `barListen` se usa al mirar al grupo y `barTalk` al hablarle. Las descripciones `kitchenPan`, `kitchenMeat` y `kitchenFish` se comparten entre la cocina, el inventario y el circo. Puedes añadir páginas y ver el fondo de la sala de origen.
+
+`coinsOne`, `coinsMany` y `streetSquawk` tienen una sola página. Conserva `{saldo}` para mostrar el importe en plural y `{graznido}` para que el loro cambie dos letras cada vez. La vista previa muestra valores de ejemplo.
+
+En **Isla Mono · Herman Toothrot** se pueden revisar las 108 entradas de la conversación. Las 11 marcadas como **Borrar texto** retiran la frase anterior en el juego. Quedan protegidas, igual que el número de páginas de cada intervención. Para probar una frase en otras salas puedes cambiar el fondo de la vista previa.
+
 ## Colores de sala
 
 Desde **Salas**, abre **Colores** para editar el fondo compartido. También puedes abrir [el mirador](http://127.0.0.1:8139/colores#0038). Elige un índice del 0 al 15 en el lienzo o la primera paleta y pulsa el nuevo color en la segunda. Alterna VGA y Modo 4 para comparar el fondo fijo. Un punto amarillo indica una sustitución local. Quitarla en 0215 recupera el color heredado de 0058.

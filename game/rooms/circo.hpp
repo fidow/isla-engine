@@ -141,7 +141,7 @@ struct Show {
         for(const auto& slot:slots)if(slot.contains(p)){
             if(secondary||actions.selected==Verb::Look){
                 if(slot.id>=Kitchen::Meat&&slot.id<=Kitchen::Fish)
-                    lines.say(Voice::Player,Kitchen::description(slot.id),1);
+                    for(const auto& page:Kitchen::description(slot.id))lines.say(Voice::Player,page,1);
                 reset();return;
             }
             if(actions.selected==Verb::Use){

@@ -30,11 +30,13 @@ struct StreetPirates {
     }
     void squawk(){
         // LS 217 sustituye los caracteres 3 y 4 del graznido del loro.
-        std::u32string sound=U"-- aak --";
-        for(int i:{3,4}){
+        auto sound=replies::lines.at("streetSquawk").front();
+        std::u32string letters;
+        for(int i=0;i<2;++i){
             seed=1664525u*seed+1013904223u;
-            sound[i]=U'a'+(seed>>16)%26;
+            letters.push_back(U'a'+(seed>>16)%26);
         }
+        sound.replace(sound.find(U"{graznido}"),10,letters);
         pages.say(Voice::Other,sound,16);
     }
     void together(const char* left,const char* right){

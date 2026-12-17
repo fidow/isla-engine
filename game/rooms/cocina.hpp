@@ -113,11 +113,14 @@ struct Service {
 };
 struct Kitchen {
     enum Item { Meat,Pan,Fish };
-    static std::u32string description(int item){
-        if(item==Kitchen::Meat)return U"Es una especie de carne o algo parecido^";
-        if(item==Kitchen::Pan)return U"Alguién ha cocinado un trozo de queso aquí dentro.";
-        if(item==Kitchen::Fish)return U"Creo que es un arenque.";
-        return {};
+    static const std::vector<std::u32string>& description(int item){
+        static const std::vector<std::u32string> empty;
+        switch(item){
+            case Meat:return replies::lines.at("kitchenMeat");
+            case Pan:return replies::lines.at("kitchenPan");
+            case Fish:return replies::lines.at("kitchenFish");
+            default:return empty;
+        }
     }
     enum Place { Counter,Bag,Stew,Consumed };
     std::array<int,3> place{};

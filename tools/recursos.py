@@ -668,8 +668,20 @@ def export():
     emit('};')
     emit('namespace replies { inline const std::map<std::string,std::vector<std::u32string>> lines={')
     replies=read('game/dialogues/respuestas.json')
-    for key in ('parrot','open','move','look','take','reach','other','dark'):
-        pages=replies[key]
+    required={
+        'parrot','open','move','look','take','reach','other','dark','coinsOne','coinsMany','streetSquawk',
+        'kitchenBird','kitchenBoil','kitchenMeatStew','kitchenFishStew','kitchenGrab',
+        'kitchenOn','kitchenOff','kitchenLeaf','kitchenMix','kitchenReject','kitchenBoard',
+        'kitchenMeat','kitchenPan','kitchenFish','lookoutSleep','streetSign','streetStare',
+        'barMancomb','barVendor','barEstevan','barCozy','barUse','barSleep','barTalk','barListen','barBusy'
+    }
+    if missing:=required-replies.keys():
+        raise ValueError(f'Faltan respuestas de acciones en respuestas.json {sorted(missing)}')
+    for key,pages in replies.items():
+        marker={'coinsOne':'','coinsMany':'{saldo}','streetSquawk':'{graznido}'}.get(key)
+        if marker is not None and (not isinstance(pages,list) or len(pages)!=1 or not isinstance(pages[0],str)
+                                   or (marker and pages[0].count(marker)!=1)):
+            raise ValueError(f'respuestas.json {key} requiere una página con {marker}')
         if not isinstance(pages,list) or not pages or not all(isinstance(p,str) and p for p in pages):
             raise ValueError(f'respuestas.json {key}')
         emit('{'+json.dumps(key)+','+seq('U'+json.dumps(p,ensure_ascii=False) for p in pages)+'},')

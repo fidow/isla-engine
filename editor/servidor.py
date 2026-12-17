@@ -16,7 +16,7 @@ else:
     import animaciones,laberinto,capas,colores
     from caminos import PathError,apply_paths,connections,preview,nearest,walk_frames
 from ramas import validate_rule, validate, GraphError, FLAGS, TOPICS
-books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','respuestas','callejon','astillero','boda','desenlace','creditos')
+books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','herman','respuestas','callejon','astillero','boda','desenlace','creditos')
 static={f'/{p}':base/p for p in ['editor.js','estilo.css']}
 static['/']=base/'index.html'
 static['/ramas']=base/'ramas.html'
@@ -47,6 +47,7 @@ room_ids={'0078':(819,820),'0034':(440,441,442,443,446,447),'0032':(433,434,953)
 room_ids.update({'0039': (538,905,906), '0070': (745,746,747,748), '0077': (801,803,804,805,806,818,995), '0071':(512,522,527,749,750), '0072':(301,754,755,756,757,758,759), '0074':tuple(range(766,772)), '0073':tuple(range(760,766)), '0075':(*range(776,783),784), '0065': (731,732), '0012': (62,138,139,141,142,143,144,149,157,158,159,160,958), '0069': tuple(range(733,745)), '0025': (300,303,308,309,957,959,960,961,962,963,975), '0027': (294,*range(313,322)), '0001': (17, 18, 46, 71, 72, 293, 296), '0011': (122, 123), '0015': (163, 185, 186, 190, 194, 295), '0016': (246, 247, 248, 249, 291), '0040': (297, 572, 575, 582, 583, 584), '0080': (842, 843, 847), '0018': (253, 256, 257), '0020': (269, 270, 271, 272, 273, 276, 278, 290), '0021': (279, 280)})
 static['/font.png']=root/'assets/fonts/1.png'
 static['/font.json']=root/'assets/fonts/1.json'
+static['/0033.png']=root/'assets/backgrounds/0033.png'
 for code in ('0032','0034','0045','0078','0089','0085','0071','0074','0073','0075','0077','0086','0039','0065','0012','0069','0025','0027','0001','0011','0015','0016','0040','0080','0018','0021','0020','0008','0009','0014','0017','0084','0007','0019','0087','0028','0038','0070','0072','0079','0081','0082','0051','0035','0063','0064','0030','0043','0057','0060','0049','0061','0044','0062','0036','0053','0031','0023','0083','0042','0041','0029','0037','0048','0059'):
     static[f'/{code}.png']=root/f'assets/backgrounds/{code}.png'
 
@@ -93,14 +94,20 @@ def save(folder,backups,request):
     pages=request['pages']
     if not isinstance(pages,list) or not 1<=len(pages)<=100:raise ValueError
     recipe=name=='camarote' and key=='recipe'
+    if name=='herman':
+        # Los espacios de SC 92 borran la frase anterior.
+        if len(pages)!=len(old) or any(p==' ' and pages[i]!=p for i,p in enumerate(old)):raise ValueError
+    if name=='respuestas' and key in ('coinsOne','coinsMany','streetSquawk') and len(pages)!=1:raise ValueError
     if name=='playa' and key=='beachVisit0' and len(pages)!=5:raise ValueError
     if name=='playa' and key=='mazeReactions' and len(pages)!=26:raise ValueError
     if recipe and (len(pages)!=19 or any(pages[i]!=' ' for i in (1,4,16))):raise ValueError
     if recipe and any(not isinstance(s,str) or not s.isprintable() for s in pages):raise ValueError
-    if not all(isinstance(s,str) and len(s)<=600 and all((line.strip() or (recipe and line==' ')) and line.isprintable() for line in s.split('\n')) for s in pages):raise ValueError
+    for i,s in enumerate(pages):
+        if name=='herman' and old[i]==' ':continue
+        if not isinstance(s,str) or len(s)>600 or not all((line.strip() or (recipe and line==' ')) and line.isprintable() for line in s.split('\n')):raise ValueError
     if name in ('despacho','carcel','callejon','boda','desenlace','creditos') and len(pages)!=len(old):raise ValueError
     if (name=='duelos' or (name=='mansion' and key not in ('vase','books','dogPainting','hatPainting'))) and len(pages)!=1:raise ValueError
-    for marker in ('{apellido}','{pago}','{saldo}','{victorias}'):
+    for marker in ('{apellido}','{pago}','{saldo}','{victorias}','{graznido}'):
         if ''.join(old).count(marker)!=''.join(pages).count(marker):raise ValueError
     if name=='creditos':
         if any('\n' in text for text in pages):raise ValueError

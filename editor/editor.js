@@ -82,7 +82,7 @@ function list(){
     const b=document.createElement('button'),small=document.createElement('span')
     small.className='key'
     small.textContent=id
-    b.append(small,lines[0])
+    b.append(small,book==='herman'&&lines[0]===' '?'Borrar texto':lines[0])
     b.title=lines.join(' / ')
     b.setAttribute('aria-current',id===key)
     b.onclick=()=>{if(id!==key&&canLeave())openLine(id)}
@@ -90,7 +90,10 @@ function list(){
   }
   $('count').textContent=count?count+' de '+Object.keys(source.lines).length+' intervenciones':'No hay coincidencias'
 }
-const fixedPages=()=>(book==='playa'&&key==='mazeReactions')||['callejon','boda','desenlace','creditos'].includes(book)
+const fixedPages=()=>(book==='playa'&&key==='mazeReactions')||
+  (book==='respuestas'&&['coinsOne','coinsMany','streetSquawk'].includes(key))||
+  ['callejon','boda','desenlace','creditos','herman'].includes(book)
+const clearsText=i=>book==='herman'&&source.lines[key][i]===' '
 const isRecipe=()=>book==='camarote'&&key==='recipe'
 function preview(){
   if(!pages||!glyphs||!back.naturalWidth||!back.complete)return
@@ -169,7 +172,7 @@ function preview(){
     })
     return
   }
-  let rest=(command?pages.slice(0,active+1).join(' '):pages[active]).replaceAll('{apellido}','Threepwood').replaceAll('{pago}','478').replaceAll('{saldo}','203').replaceAll('{victorias}','2'),rows=[]
+  let rest=(command?pages.slice(0,active+1).join(' '):pages[active]).replaceAll('{apellido}','Threepwood').replaceAll('{pago}','478').replaceAll('{saldo}','203').replaceAll('{victorias}','2').replaceAll('{graznido}','aa'),rows=[]
   while(rest){
     let n=rest.indexOf('\n')
     if(n===-1)n=rest.length
@@ -195,11 +198,15 @@ function refresh(){
   const badTiming=card&&(!Number.isInteger(card.ticks)||card.ticks<1||card.ticks>2147483632)
   const badPosition=card&&card.layout.some(([y])=>!Number.isInteger(y)||y<0||y>=200)
   if(card)$('seconds').textContent=badTiming?'—':(card.ticks/30).toLocaleString('es-ES',{maximumFractionDigits:2})+' s'
-  const invalid=badTiming||badPosition||(book==='creditos'&&pages.some(p=>p.includes('\n')))||pages.some((p,i)=>isRecipe()?([1,4,16].includes(i)?p!==' ':!p.trim()||p.includes('\n')):p.split('\n').some(line=>!line.trim()))
+  const badMarker=['{apellido}','{pago}','{saldo}','{victorias}','{graznido}'].find(marker=>
+    source.lines[key].join('').split(marker).length!==pages.join('').split(marker).length)
+  const invalid=badTiming||badPosition||badMarker||(book==='creditos'&&pages.some(p=>p.includes('\n')))||pages.some((p,i)=>
+    clearsText(i)?p!==' ':isRecipe()?([1,4,16].includes(i)?p!==' ':!p.trim()||p.includes('\n')):p.split('\n').some(line=>!line.trim()))
   $('save').disabled=!dirty||invalid||writing
   $('undo').disabled=!dirty||writing
   $('add').disabled=fixedPages()||isRecipe()||(book==='playa'&&key==='beachVisit0')||book==='carcel'||book==='despacho'||book==='duelos'||(book==='mansion'&&!['vase','books','dogPainting','hatPainting'].includes(key))||pages.length>=100||writing
   const unsupported=[...new Set(Array.from(pages.join('')).filter(c=>c!=='\n'&&!glyphs[c]))]
+  if(badMarker){status('Conserva el marcador '+badMarker+' en el texto.',true);preview();return}
   status(badTiming?'Usa un número entero positivo de fotogramas.':badPosition?'La altura debe ser un entero entre 0 y 199.':invalid?(book==='creditos'?'Escribe un texto sin saltos por línea.':'No dejes líneas ni páginas vacías.'):unsupported.length?
     'La fuente no contiene estos caracteres · '+unsupported.join(' '):dirty?'Cambios sin guardar':'',invalid||unsupported.length>0)
   preview()
@@ -212,6 +219,10 @@ function inputs(){
     section.innerHTML='<div class="row"><label for="p'+i+'">Página '+(i+1)+'</label><button>Quitar</button></div><textarea rows="2" maxlength="600" id="p'+i+'"></textarea>'
     const field=section.querySelector('textarea'),remove=section.querySelector('button')
     if(isRecipe()&&[1,4,16].includes(i))return
+    if(clearsText(i)){
+      section.querySelector('label').textContent='Borrar texto · Espacio protegido'
+      field.readOnly=true
+    }
     if(isRecipe()||book==='creditos')section.querySelector('label').textContent='Línea '+(i+1)
     if(book==='playa'&&key==='mazeReactions')section.querySelector('label').textContent=i===25?'A partir del cambio 26':'Respuesta '+(i+1)
     field.value=page
@@ -296,6 +307,17 @@ function islandBackground(key){
   if(key.startsWith('crack'))return '0018'
   return '0020'
 }
+function hermanBackground(id){
+  const offset=id.slice(6)
+  if(['00D7','0113','03EB','042F','0845','09DC'].includes(offset))return '0040'
+  if(['0155','0184','05E8','0638','0898'].includes(offset))return '0012'
+  if(['01C4','021F'].includes(offset))return '0025'
+  if(['025B','0286','02A0','02D5','0673','06BE','0935','0977'].includes(offset))return '0020'
+  if(['0486','04EF','052F','0592','08F6','0A10'].includes(offset))return '0080'
+  // El menú común se puede abrir en cualquiera de los encuentros.
+  return book==='herman'&&$('scene').value&&id>='herman0727'&&
+    ['0011','0040','0012','0025','0020','0080'].includes($('scene').value)?$('scene').value:'0011'
+}
 function finalBackground(id){
   if(book==='boda'){
     if(/^(pier|left)/.test(id))return '0083'
@@ -325,11 +347,14 @@ function openLine(id){
       ['saucepan','wearPan'].includes(key)||(i>=keys.indexOf('cereal')&&i<keys.indexOf('heavy'))?'0014':
       (i>=keys.indexOf('wine')&&i<keys.indexOf('sick'))?'0008':'0007'):
     book==='creditos'?'0089':
-    book==='respuestas'?(key==='parrot'?'0037':key==='reach'?'0020':'0034'):
+    book==='respuestas'?(key.startsWith('bar')?'0028':key.startsWith('kitchen')?'0041':
+      key.startsWith('street')?'0035':key==='lookoutSleep'?'0038':key==='dark'?'0033':
+      key==='parrot'?'0037':key==='reach'?'0020':'0034'):
     book==='callejon'?(key.startsWith('call')?'0034':'0032'):
     book==='astillero'?'0059':
     book==='boda'||book==='desenlace'?finalBackground(key):
     book==='playa'?islandBackground(key):
+    book==='herman'?hermanBackground(key):
     book==='sopa'?(i<keys.indexOf('dirty')?'0008':i>=keys.indexOf('land')?'0019':
       ['faint','courseSoup','days'].includes(key)?'0087':'0014'):
     book==='zarpar'?(['sailing','plan'].includes(key)?'0087':'0083'):
@@ -368,7 +393,7 @@ async function load(){
     $('path').textContent=book==='creditos'?'game/creditos.json · Cada tarjeta guarda el texto, la altura, el color y la duración. Recompila para ver los cambios.':book==='duelos'?'game/duelos.json · Cada pareja de insultos comparte una respuesta. Recompila para ver los cambios en el camino.':
       'game/dialogues/'+book+'.json · '+(book==='despacho'?'Conserva el orden de los fragmentos de cada acción. Recompila para ver los cambios.':book==='carla'?'Recompila para ver los cambios. La visita del tendero y el reclutamiento siguen pendientes.':'Recompila el juego para aplicar los cambios.')
     $('query').value=''
-    openLine(book==='taberna'?'stranger':Object.keys(source.lines)[0])
+    openLine(book==='taberna'?'stranger':book==='herman'?'herman0050':Object.keys(source.lines)[0])
   }catch(e){$('book').value=book;status(e.message,true)}
   finally{$('workspace').inert=false}
 }

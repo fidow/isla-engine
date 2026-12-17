@@ -253,6 +253,9 @@ class Coast : public Mirador {
         if(bird)refusal(talk.pages,"parrot");
         else refusal(talk.pages,verb);
     }
+    void respond(const char* key,Voice voice=Voice::Player){
+        for(const auto& page:replies::lines.at(key))talk.pages.say(voice,page);
+    }
     void message(std::u32string text){talk.pages.say(Voice::Player,std::move(text));}
     const char* posterText()const{
         // OC 438 da prioridad a las noticias sobre Elaine y después a la prueba del ídolo.
@@ -1402,8 +1405,7 @@ class Coast : public Mirador {
         food.selected=-1;actions.selected=Verb::Walk;
     }
     void examine(int item){
-        auto text=Kitchen::description(item);
-        if(!text.empty())message(std::move(text));
+        for(const auto& page:Kitchen::description(item))message(page);
     }
     bool kitchenAction(int id,Verb verb){
         using enum Verb;
@@ -1424,7 +1426,7 @@ class Coast : public Mirador {
         if(item>=0){
             if(verb==Look){examine(item);return true;}
             if(verb==Take){
-                if(item==Kitchen::Fish&&!food.air)message(U"Creo que ese pájaro me sacará un ojo de un picotazo^");
+                if(item==Kitchen::Fish&&!food.air)respond("kitchenBird");
                 else food.place[item]=Kitchen::Bag;
                 return true;
             }
@@ -1443,7 +1445,7 @@ class Coast : public Mirador {
         if(id==901){
             int content=food.contents();
             if(verb==Look){
-                message(content<0?U"Está hirviendo.":content==Kitchen::Meat?U"Vaya. Estofado de carne.":U"Vaya. Estofado de pescado.");
+                respond(content<0?"kitchenBoil":content==Kitchen::Meat?"kitchenMeatStew":"kitchenFishStew");
                 return true;
             }
             if(verb==Take&&content>=0){
@@ -1454,26 +1456,26 @@ class Coast : public Mirador {
                     if(content==Kitchen::Meat)estateState.seasoned=true;
                     else estateState.fishSeasoned=true;
                 }
-                message(U"¡Ay!");message(U"¡Lo cogí!");
+                respond("kitchenGrab");
                 return true;
             }
-            if(verb==Take||verb==Push||verb==Pull){message(U"Está hirviendo.");return true;}
+            if(verb==Take||verb==Push||verb==Pull){respond("kitchenBoil");return true;}
             if(verb==TurnOn||verb==TurnOff){
-                message(verb==TurnOn?U"Ya está puesto.":U"Mejor no.");
+                respond(verb==TurnOn?"kitchenOn":"kitchenOff");
                 return true;
             }
             if(verb==Use&&held==estate::Estate::petal&&forest.petal){
                 forest.petal=false;
                 food.spicy=true;
-                message(U"No es una hoja de laurel, pero cada cocinero tiene sus propias recetas.");
+                respond("kitchenLeaf");
                 return true;
             }
             if(verb==Use&&(held==Kitchen::Meat||held==Kitchen::Fish)&&food.place[held]==Kitchen::Bag){
-                if(content>=0)message(U"No creo que necesite carne Y pescado.");
+                if(content>=0)respond("kitchenMix");
                 else food.place[held]=Kitchen::Stew;
                 return true;
             }
-            if(verb==Use&&held>=0){message(U"No quiero meter eso.");return true;}
+            if(verb==Use&&held>=0){respond("kitchenReject");return true;}
         }
         return false;
     }
@@ -1873,7 +1875,7 @@ class Coast : public Mirador {
         if(object.id==watchmanId){
             hero.facing=Left;
             if(verb==Talk){talk.begin(barTalk.memory.allTrials());return;}
-            if(verb==Look){message(U"No estoy seguro, pero creo que está dormido.");return;}
+            if(verb==Look){respond("lookoutSleep");return;}
         }
         if(object.id==stairs){descend();return;}
         if(object.id==cliff&&verb==Walk){enterLookout();return;}
@@ -1920,16 +1922,16 @@ class Coast : public Mirador {
             case 332:barTalk.begin(Leaders,town);return;
             case 350:barTalk.begin(Dog,town);return;
             case 341:
-                if(barTalk.memory.finishedMancomb)message(U"No quiero meterme entre un pirata y su grog.");
+                if(barTalk.memory.finishedMancomb)respond("barMancomb");
                 else barTalk.begin(Mancomb,town);
                 return;
             case 344:
-                if(barTalk.memory.heardPitch)message(U"Para nada. No aguanto a los vendedores.");
+                if(barTalk.memory.heardPitch)respond("barVendor");
                 else barTalk.begin(Vendor,town);
                 return;
             case 347:
                 if(barTalk.memory.finishedEstevan){
-                    message(U"Parece estar un tanto alterado^");message(U"Mejor será que no le moleste.");
+                    respond("barEstevan");
                 }else{
                     if(training.trained)barTalk.memory.heardChuck=true;
                     barTalk.begin(Estevan,town);
@@ -1963,8 +1965,7 @@ class Coast : public Mirador {
                 town.through(object.id);return;
             }
             if(object.id==451&&verb==Look){
-                message(U"`La Vieja Tienda del Pollo-Goma- Con-Polea-en-Medio^`");
-                message(U"`^Cubriendo sus necesidades de pollo-con-polea-en-el-medio durante más de 50 años.`");
+                respond("streetSign");
                 return;
             }
             if(object.id==457&&verb==Look){
@@ -1981,7 +1982,7 @@ class Coast : public Mirador {
             if((object.id==448||object.id==460)&&verb==Look){
                 replyAt=object.id==448?town.citizen.pos:town.gang.pos;
                 replyColor=object.id==448?12:13;
-                talk.pages.say(Voice::Other,U"¿Qué MIRAS?");
+                respond("streetStare",Voice::Other);
                 return;
             }
         }
@@ -1996,15 +1997,14 @@ class Coast : public Mirador {
                 }
                 return;
             }
-            if(object.id==329&&verb==Look){message(U"Acogedor.");return;}
-            if(object.id==329&&verb==Use){message(U"¿Para qué?");return;}
+            if(object.id==329&&verb==Look){respond("barCozy");return;}
+            if(object.id==329&&verb==Use){respond("barUse");return;}
             if(verb==Talk||verb==Look){
-                if(object.id==353||object.id==368){message(U"No es una buena idea despertar a un pirata dormido.");return;}
+                if(object.id==353||object.id==368){respond("barSleep");return;}
                 if(object.id==356){
-                    if(verb==Talk)message(U"No les quiero molestar.");
-                    message(U"Están escuchando al tipo de la izquierda.");return;
+                    respond(verb==Talk?"barTalk":"barListen");return;
                 }
-                if(object.id==365){message(U"Creo que están ocupados.");return;}
+                if(object.id==365){respond("barBusy");return;}
             }
         }
         reject(verb);
@@ -3676,7 +3676,7 @@ public:
         if(location==Location::Kitchen){
             bool grounded=!food.air;
             food.tick(hero);
-            if(food.stuck)message(U"El tablón está enganchado.");
+            if(food.stuck)respond("kitchenBoard");
             if(grounded&&food.air)effects.play(sounds::effect0069);
             else if(food.flap)effects.play(sounds::effect0070);
             else if(food.bubble()&&!effects.playing(sounds::effect0069)&&!effects.playing(sounds::effect0070))
