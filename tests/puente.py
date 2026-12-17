@@ -122,9 +122,11 @@ with sync_playwright() as pw:
     press('2');press('Escape')
     snap('gym-question2')
     press('4');press('Escape')
+    page.wait_for_timeout(650)
     snap('gym-finished')
     press('Escape')
     result=wait(43,lambda data:data[-50]=='1')
+    assert result[3:6]==['136','89','2'],result
     assert result[1]=='23' and result[-65:-60]==['130','130','0','0','0'],result
     assert result[9]=='173' and not errors,(result,errors)
     page.reload()

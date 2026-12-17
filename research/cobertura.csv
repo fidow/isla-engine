@@ -529,7 +529,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 53,OC_0884,parcial,game/rooms/costa.hpp,Inspección del ídolo,src/salas/DISK_0003/LE/LF_0053/RO/OC_0884.sc,31d1e54bd1a8811ee14661777eeccb46a52c905eda50ebd6df3b408f583486dc
 53,OC_0885,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0885.sc,e01d2f4ccd4ec982489df033d0f2cfd38253e91b3996f79ad2566b07ec29ce14
 53,OC_0886,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de tres objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0886.sc,a323828498ef0c49113e0fd070062104a1caa735dc413948feba12597c70139a
-53,OC_0887,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0887.sc,42e1ded2e73026d17d080d7e448d2c3c48db2e4aebd36a1c2536b3dd8a3feb44
+53,OC_0887,parcial,game/rooms/costa.hpp,"Ventana rota sobre la puerta de la planta alta tras el robo, con respuesta para cinco verbos",src/salas/DISK_0003/LE/LF_0053/RO/OC_0887.sc,42e1ded2e73026d17d080d7e448d2c3c48db2e4aebd36a1c2536b3dd8a3feb44
 53,OC_0888,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0888.sc,776e12d3240df4fa99056bcf83a19113eeba5d5857a0833de0b32a315eeb150c
 53,OC_0889,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de tres objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0889.sc,9c6fe7ea5a7dad39f36255dc83045ccf45912c30586054cede03911b04822e7c
 53,OC_0890,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de tres objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0890.sc,353ee0800ad188c31c3fcee093ad1bb2ac56b64b90ac57d0416ea99815669dcd
@@ -633,7 +633,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 43,OC_0594,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0594.sc,c8f96ed0a8ae4799714a65fc72807bec5d1fdfb23efabd4217d63c783586771a
 43,OC_0595,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0595.sc,149c4bcd39c4a28110af7d70751d3593fdf10839966ad413b488f44e482ebb9e
 43,OC_0939,parcial,game/cinematics/desenlace.hpp,Examinar al perseguidor y usar la cerveza frente al gimnasio,src/salas/DISK_0004/LE/LF_0043/RO/OC_0939.sc,f5cf22f6e218cc6ba4f737ff1c61d1660c145633e4aafca3116424d5530fe8df
-43,SC_0057,parcial,game/rooms/gimnasio.hpp,"Inscripción, cobro, comprobación y lección de insultos",src/salas/DISK_0004/LE/LF_0043/SC_0057.sc,0bdb95ca9b4a1d4547193ac7d38666cca1b8519bbeb1febe8f1eec069c55c9f0
+43,SC_0057,parcial,game/rooms/gimnasio.hpp,"Inscripción, cobro, comprobación, lección de insultos y cierre de la puerta al salir",src/salas/DISK_0004/LE/LF_0043/SC_0057.sc,0bdb95ca9b4a1d4547193ac7d38666cca1b8519bbeb1febe8f1eec069c55c9f0
 43,SC_0139,parcial,game/rooms/gimnasio.hpp,Órdenes aleatorias del instructor mientras se ejecutan veinte intercambios,src/salas/DISK_0004/LE/LF_0043/SC_0139.sc,b209c83a74f5bda12881f638a3b28b9f9eb9d475789fe35620b239aada408d92
 49,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0049/RO/EN.sc,d5f3ec4323317403f778bf713c947166ae575d3ac8795ff608f77124448e0739
 49,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0049/RO/EX.sc,80e1e2fae936ef61f400f3ff4301c3ee7451d7169bad918d3fb7b4f5a460bd26
@@ -1171,7 +1171,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 70,OC_0917,sin revisar,,,src/salas/DISK_0006/LE/LF_0070/RO/OC_0917.sc,dc9bcb819de6b20b1150df71439733ab9227acbe55588d2320ca77415b768599
 70,OC_0918,sin revisar,,,src/salas/DISK_0006/LE/LF_0070/RO/OC_0918.sc,8b3ab4d5d53c632976755fadcc4a2915ca5ba96f3257a0f0f6d63dc578928268
 70,OC_0919,sin revisar,,,src/salas/DISK_0006/LE/LF_0070/RO/OC_0919.sc,7ec1e97ec5a0f7afb81168d954a9c458d8a2289e4fd55ffb71fc58e1ea749e82
-70,OC_0923,sin revisar,,,src/salas/DISK_0006/LE/LF_0070/RO/OC_0923.sc,1917a24d9465c1d4be56cd5026549bc1035c4dca141e53fed806ace1071163ae
+70,OC_0923,parcial,game/cinematics/playa.hpp,"Bob tras la partida del barco, descripción y conversación desde el control libre condicional",src/salas/DISK_0006/LE/LF_0070/RO/OC_0923.sc,1917a24d9465c1d4be56cd5026549bc1035c4dca141e53fed806ace1071163ae
 70,SC_0128,parcial,game/cinematics/raiz.hpp,"Tripulación, saludo interrumpible de Bob, rótulo y llegada a Mêlée con el barco disponible",src/salas/DISK_0006/LE/LF_0070/SC_0128.sc,bc7645bbabd89c931ae587192f8c1c11b9d51b8d8639abbb988006ac4a127465
 70,SC_0167,parcial,game/cinematics/raiz.hpp,Regreso con la raíz y conversación sobre la boda,src/salas/DISK_0006/LE/LF_0070/SC_0167.sc,305dd72bd23c70afcd03753054b0c7feda3711ca075d07be9609631b7ada3ba4
 71,EN,parcial,game/puzzles/iman.hpp,"Guardia dormido, herramientas y salida",src/salas/DISK_0006/LE/LF_0071/RO/EN.sc,6dec79e7734db06334e91b8e0799c137d6ab3ddc9ffda0f33a94f649f044b1af

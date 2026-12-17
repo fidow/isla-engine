@@ -7,7 +7,7 @@
 
 namespace lookout::gym {
 struct Training {
-    enum class Menu {Closed, Knocking, Request, Resolve, Price, Sword, Enter, Farmer, Skewer, EndLesson, Done};
+    enum class Menu {Closed, Knocking, Request, Resolve, Price, Sword, Enter, Farmer, Skewer, EndLesson, ReturnOutside, Done};
     Menu menu=Menu::Closed;
     int knockTick=0;
     bool firstVisit=false;
@@ -170,17 +170,34 @@ struct Training {
         }
         blades.strike(effects);
     }
-    void advance(){
+    // SC 57, 1DC9–1DEA. Un ciclo con la puerta abierta y delay(30) a 60 Hz.
+    static constexpr int outsidePause=15;
+    int outsideTicks=0;
+    void advance(Actor& hero){
         using enum Cue;
         if(!pages.empty())return;
         if(menu==Menu::Enter){
             menu=Menu::Farmer;
             lesson();
         }else if(menu==Menu::EndLesson){
-            trained=true;record.known.lesson();say(feeling,true);menu=Menu::Done;
+            record.known.lesson();
+            hero.path.clear();hero.pos=approach592;hero.facing=Front;
+            hero.pose=hero.tick=0;
+            menu=Menu::ReturnOutside;outsideTicks=0;
         }else if(menu==Menu::Done)menu=Menu::Closed;
     }
-    void step(audio::Effects& effects){
+    void step(Actor& hero,audio::Effects& effects){
+        if(menu==Menu::ReturnOutside){
+            if(!outsideTicks){
+                effects.play(sounds::effect0003);
+                trained=true;
+            }
+            if(++outsideTicks>outsidePause){
+                say(Cue::feeling,true);
+                menu=Menu::Done;
+            }
+            return;
+        }
         if(menu==Menu::Knocking&&pages.empty()){
             ++knockTick;
             if(strikeAt(knockTick))effects.play(sounds::effect0049);
@@ -190,13 +207,14 @@ struct Training {
         coach.step();pupil.step();device.step();
         if(action()==Announce&&current==Announce&&!effects.playing(sounds::effect0050))pages.advance();
         else pages.step();
-        advance();
+        advance(hero);
         if(insideGym()||current!=Speech)animateLesson(effects);
     }
-    void skip(){
+    void skip(Actor& hero){
+        if(menu==Menu::ReturnOutside)return;
         if(insideGym()){paired=true;orders.clear();}
         if(menu==Menu::Knocking){pages.clear();answerDoor();}
-        if(!pages.empty()){pages.clear();advance();}
+        if(!pages.empty()){pages.clear();advance(hero);}
         else if(!insideGym())menu=Menu::Closed;
     }
     void draw(Screen& screen,const Actor& hero){
@@ -209,9 +227,14 @@ struct Training {
             actorPair(screen,hero,pose,player,talking);
         }else{
             screen.palette=palette;screen.mask=foreground;screen.background(background,0);
-            if(!trained&&menu!=Menu::Knocking){screen.tile(door,{120,56},0);coach.render(screen,0,127,false,talking&&!player);}
             Actor visitor=hero;
-            if(!trained&&menu!=Menu::Knocking)visitor.pos={113,87};
+            if(menu==Menu::ReturnOutside){
+                if(!outsideTicks)screen.tile(door,{120,56},0);
+            }else if(!trained&&menu!=Menu::Knocking){
+                screen.tile(door,{120,56},0);
+                coach.render(screen,0,127,false,talking&&!player);
+                visitor.pos={113,87};
+            }
             if(menu==Menu::Knocking&&knockTick){
                 visitor.pose=strikeAt(knockTick)||strikeAt(knockTick-1)?10:3;
                 visitor.tick=0;

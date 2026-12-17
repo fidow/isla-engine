@@ -1923,6 +1923,27 @@ int main(){
     }
     CHECK(game.training.pages.empty());
     choose(G::mother);choose(G::cowAgain);
+    {
+        using T=gym::Training;
+        auto& lesson=game.training;
+        CHECK(lesson.menu==T::Menu::ReturnOutside&&!lesson.trained);
+        CHECK(game.hero.pos==gym::approach592&&game.hero.facing==Front&&game.hero.path.empty());
+        game.draw();
+        auto openPixels=std::make_unique<decltype(game.screen.pixels)>(game.screen.pixels);
+        game.effects.stop(sounds::effect0003);
+        game.skip();
+        game.step();game.draw();
+        CHECK(lesson.trained&&game.effects.playing(sounds::effect0003));
+        CHECK(*openPixels!=game.screen.pixels&&lesson.pages.empty());
+        game.effects.stop(sounds::effect0003);
+        for(int i=1;i<T::outsidePause;++i)game.step();
+        CHECK(lesson.pages.empty()&&!game.effects.playing(sounds::effect0003));
+        game.step();
+        CHECK(lesson.menu==T::Menu::Done&&!lesson.pages.empty());
+        CHECK(lesson.pages.current().text==gym::lines.at(G::feeling).front());
+        game.click({100,48});
+        CHECK(lesson.pages.current().text==gym::lines.at(G::feeling).back());
+    }
     CHECK(game.training.trained);
     auto& record=game.training.record;
     {
@@ -2478,6 +2499,12 @@ int main(){
     CHECK(game.hero.pos.x>500);
     while(!game.talk.pages.empty())game.click({30,35});
     save();
+    {
+        auto intact=loadGame(saveGame(game));
+        CHECK(intact&&!intact->prison.idol);
+        intact->click({552-intact->screen.camera,25});
+        CHECK(intact->pending&&intact->pending->id==634);
+    }
     game.click({82,192});
     CHECK(game.estateState.showLoot);
     game.click({170,164});
@@ -2655,6 +2682,26 @@ int main(){
     }
     CHECK(!game.meeting.active()&&game.meeting.excuse==2);
     save();
+    {
+        auto window=loadGame(saveGame(game));
+        CHECK(window&&window->prison.idol);
+        window->click({305,131});
+        for(int i=0;i<180;++i)window->step();
+        CHECK(window->screen.camera>232);
+        for(char key:std::string("syulw")){
+            window->key(key);
+            window->click({552-window->screen.camera,25});
+            CHECK(window->pending&&window->pending->id==887);
+            for(int i=0;i<250&&window->talk.pages.empty();++i)window->step();
+            CHECK(window->hero.pos==nearest(estate::foyer::damaged,{543,57}).point);
+            CHECK(!window->talk.pages.empty()&&window->talk.pages.current().voice==isla::Voice::Player);
+            CHECK(window->talk.pages.current().text==U"Tendré cuidado de no cortarme.");
+            window->click({30,35});
+        }
+        window->click({539-window->screen.camera,25});
+        CHECK(window->pending&&window->pending->id==634);
+        CHECK(window->prison.idol&&!window->estateState.upstairs);
+    }
     auto oldIdol=legacyRecord();
     auto endChoice=oldIdol.size()-1;
     for(int i=0;i<102;++i)endChoice=oldIdol.rfind(' ',endChoice-1);
@@ -3762,14 +3809,14 @@ int main(){
     Purse savings;
     savings.balance=30;
     tuition.knocked=tuition.challenged=tuition.persuaded=true;
-    tuition.begin();tuition.skip();
+    tuition.begin();tuition.skip(game.hero);
     CHECK(tuition.options(30,false,false).front()==G::free);
     savings.balance=31;
-    tuition.select(0,savings,false,false);tuition.skip();
+    tuition.select(0,savings,false,false);tuition.skip(game.hero);
     CHECK(savings.balance==1&&tuition.options(1,false,false).front()==G::forgot);
-    tuition.select(0,savings,false,false);tuition.skip();
+    tuition.select(0,savings,false,false);tuition.skip(game.hero);
     CHECK(!tuition.active());
-    tuition.begin();tuition.skip();
+    tuition.begin();tuition.skip(game.hero);
     CHECK(tuition.options(1,true,false).front()==G::inspect);
     store::Shop broke;
     Purse wallet;

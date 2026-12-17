@@ -50,7 +50,10 @@ struct Estate {
             piece.render(s,0,255,0);
         }
     }
-    const Hotspot* foyerHit(Point p)const{
+    const Hotspot* foyerHit(Point p,bool brokenWindow=false)const{
+        // LS 215 superpone la ventana rota a la puerta 634.
+        if(brokenWindow)for(auto& obj:foyer::scene.objects)
+            if(obj.id==887&&obj.contains(p))return &obj;
         for(auto& obj:foyer::scene.objects)
             if(obj.contains(p)&&((raided?obj.id==886:obj.id==162)||(obj.id>=630&&obj.id<=634))
                &&!((vase||vaseGone)&&obj.id==630))return &obj;

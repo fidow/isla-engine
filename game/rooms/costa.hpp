@@ -969,7 +969,7 @@ class Coast : public Mirador {
             return town.hit(location,world,barTalk.memory.allTrials());
         }
         if(location==Location::Mansion)return estateState.hit(p);
-        if(location==Location::Foyer)return estateState.foyerHit({p.x+screen.camera,p.y});
+        if(location==Location::Foyer)return estateState.foyerHit({p.x+screen.camera,p.y},prison.idol);
         auto target=room().find({p.x+screen.camera,p.y});
         if(location==Location::Lookout&&target&&target->id==watchmanId&&!watchmanPresent())return nullptr;
         if(location==Location::Alley&&target&&target->id==935)return nullptr;
@@ -1259,6 +1259,10 @@ class Coast : public Mirador {
             if(action!=Walk&&action!=Use)return;
             if(prison.file)theft.start();
             else if(!prison.idol)message(estate::foyer::script.at("file").front());
+            return;
+        }
+        if(id==887){
+            if(action==Push||action==Pull||action==Use||action==Look||action==Walk)say("brokenWindow");
             return;
         }
         if(id==632||id==634){
@@ -2197,7 +2201,7 @@ public:
         if(carla.active()){carla.skip(training.record,barTalk.memory);return;}
         if(road.active()){road.skip(training.record);return;}
         if(toll.active()){toll.skip();return;}
-        if(training.active()){training.skip();return;}
+        if(training.active()){training.skip(hero);return;}
         spadeSelected=false;
         if(excavation.active()){
             excavation.skip(effects);
@@ -2375,7 +2379,7 @@ public:
             auto& pages=toll.active()?toll.pages:training.pages;
             if(!pages.empty()){
                 if(training.active()&&training.action()!=gym::Training::Speech&&training.action()!=gym::Training::Intro)return;
-                pages.advance();if(training.active())training.advance();return;
+                pages.advance();if(training.active())training.advance(hero);return;
             }
             for(const auto& item:choices())if(item.contains(p.y)){selectEast(item.index);return;}
             return;
@@ -2886,7 +2890,7 @@ public:
             if(toll.step(hero))toMap({171,135});
             return;
         }
-        if(training.active()){training.step(effects);return;}
+        if(training.active()){training.step(hero,effects);return;}
         if(location==Location::Bridge&&!toll.paid){
             toll.guard.step();
             if(--toll.idle<=0){

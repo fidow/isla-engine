@@ -31,9 +31,13 @@ struct RootReturn {
     static void native(Dialogue& d,const char* key,int actor=5){
         page(d,std::string("returnRoot")+key,actor);
     }
+    void greetBob(Actor& h,Dialogue& d){
+        h.facing=Right;
+        ghost(d,"0024");start(Greeting);
+    }
     void cliffEntry(Actor& h,L& room,Dialogue& d){
         room=L::Cliff;h.pos={110,96};h.path.clear();h.facing=Right;
-        if(!learned){ghost(d,"0024");start(Greeting);}
+        if(!learned)greetBob(h,d);
         else resumeCrew(h);
     }
     void resumeCrew(Actor& h){
@@ -221,6 +225,8 @@ struct RootReturn {
         case Leave:if(tick>=52)complete(h,room);break;
         case RowTitle:cliffEntry(h,room,d);break;
         case Farewell:
+            // LS 204, 0B21 y 0C04. Sin el bit 441 se recuperan los verbos.
+            if(!church){start(Free);break;}
             learned=true;h.pos={protests?92:124,98};h.facing=protests?Right:Left;
             if(protests)start(Reaction);else resumeCrew(h);break;
         case Reaction:

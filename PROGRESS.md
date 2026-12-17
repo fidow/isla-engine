@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.8 · Salida del gimnasio, ventana rota y Bob
+
+Tras la [clase de esgrima](research/gimnasio.md), Guybrush vuelve a la puerta del gimnasio. El cierre y el comentario final se separan por una pausa. En el vestíbulo, la ventana rota admite cinco acciones tras conseguir el ídolo. Se puede seguir pulsando en el resto de la puerta.
+
+En el acantilado se ha recuperado la respuesta al mirar a Bob y el inicio de su conversación para el caso de control libre con la botella. La llegada normal sigue iniciando la charla automáticamente. La prueba aísla la salida de LS 204 sin conocer el lugar de la boda. Queda por determinar si se puede alcanzar esa rama con las opciones visibles del original.
+
+Hay 1.057 de 1.152 bloques con lógica revisados parcialmente y 95 pendientes de revisión. Esta cifra mide la trazabilidad de los guiones, sin valorar la fidelidad de cada escena.
+
 ## 0.62.7 · El ataque 33 y el sorteo de insultos
 
 El [análisis del intérprete](research/duelos.md) confirma que el ataque 33 de Carla es posible y carece de réplica ganadora. El [generador en C++](engine/core/random.hpp) reproduce el cálculo del original al elegir insultos. Se guardan los dos registros para continuar la secuencia tras cargar una partida. Las demás escenas siguen usando generadores independientes.

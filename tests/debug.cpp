@@ -2196,6 +2196,33 @@ int main(){
     }
     if(selector.hit({132,162})!=20)return 243;
     using Home=lookout::departure::RootReturn;
+    {
+        // LS 201 inicia la charla automáticamente. Aislamos la salida 0C04
+        // de LS 204 sin añadir una opción de despedida al menú del juego.
+        using L=lookout::Location;
+        using V=isla::Verb;
+        island=create(destinations[GhostTalk]);
+        if(!island)return 601;
+        auto& land=island->landing;
+        auto& home=land.atlas.home;
+        if(!home.bottle||home.phase!=Home::Greeting||home.church)return 602;
+        land.text.clear();home.start(Home::Farewell);run(1);
+        if(home.active()||home.learned||island->location!=L::Cliff)return 603;
+        const auto& caves=land.atlas.caves;
+        auto bob=caves.hit(L::Cliff,{136,48},true);
+        auto before=caves.hit(L::Cliff,{136,48});
+        if(!bob||bob->id!=923||(before&&before->id==923)||caves.hit(L::Cliff,{168,92},true)
+           ||caves.hit(L::Cliff,{167,96},true)||island->suggestedVerb(923)!=V::Talk)return 604;
+        island->key('l');island->click({167,95});
+        if(land.pending!=923||land.order!=V::Look)return 605;
+        run(1);
+        if(home.active()||land.text.empty()||land.text.current().text!=U"Es bastante horripilante.")return 606;
+        island->click({60,45});island->click({146,72},true);
+        if(land.pending!=923||land.order!=V::Talk)return 607;
+        for(int i=0;i<100&&!home.active();++i)island->step();
+        if(home.phase!=Home::Greeting||land.text.empty()||land.text.current().pose!=6
+           ||land.text.current().text!=lookout::departure::lines.at("returnGhost0024").front())return 608;
+    }
     for(int path=0;path<6;++path){
         island=create(destinations[GhostTalk]);
         grant(*island,5);

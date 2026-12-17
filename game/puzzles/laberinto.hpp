@@ -261,21 +261,24 @@ struct Catacombs {
         }else if(id==entry)back(hero,room);
         else{progress=std::max(0,progress-1);enter(hero,room);}
     }
-    const Hotspot* hit(L l,Point p)const{
+    const Hotspot* hit(L l,Point p,bool gone=false)const{
         if(l==L::Cliff){
-            for(auto& o:cliff::scene.objects)if(o.id>=745&&o.id<=748&&o.contains(p))return &o;
+            // EN y LS 201. Bob sustituye a los tres puntos del barco.
+            for(auto& o:cliff::scene.objects)
+                if((o.id==745||(gone?o.id==923:o.id>=746&&o.id<=748))&&o.contains(p))return &o;
         }else{
             for(auto& o:doors)if(visible(o)&&o.contains(p))return &o;
             for(auto& d:details)if(d.object.contains(p))return &d.object;
         }
         return nullptr;
     }
-    void click(Point p,L l,Actor& hero,int& pending,Verb& order,Actions& actions,bool secondary=false){
+    void click(Point p,L l,Actor& hero,int& pending,Verb& order,Actions& actions,bool secondary=false,bool gone=false){
         if(pan)return;
         if(l==L::Maze)p.x+=side*320;
-        auto o=hit(l,p);
+        auto o=hit(l,p,gone);
         order=actions.selected;actions.selected=Verb::Walk;pending=0;
         if(l==L::Cliff){
+            if(o&&o->id==923&&secondary)order=Verb::Talk;
             if(!o||o->id==745||order!=Verb::Look)hero.walk(cliff::scene.map,o?o->approach:p);
             else hero.path.clear();
             if(o)pending=o->id;
@@ -340,7 +343,7 @@ struct Catacombs {
         if(pan)return;
         if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-48,text.current().voice==Voice::Other?6:15);
         else{
-            actions.draw(s,gone&&!cave&&actions.cursor.x>=24?nullptr:hit(l,{actions.cursor.x+s.camera,actions.cursor.y}),{4,4,4,14});
+            actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gone),{4,4,4,14});
         }
     }
     void hint(Screen& s)const{

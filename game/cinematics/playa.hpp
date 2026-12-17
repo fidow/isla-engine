@@ -157,12 +157,7 @@ struct Landing {
         if(int button=Actions::hit(p);button>=0){selectedItem=0;actions.selected=verbs[button].verb;return;}
         if(p.y>=144)return;
         if(Catacombs::here(where)){
-            if(where==Location::Cliff&&atlas.home.bottle){
-                if(p.x<24){pending=745;hero.walk(cliff::scene.map,cliff::approach745);}
-                else hero.walk(cliff::scene.map,p);
-                actions.selected=Verb::Walk;return;
-            }
-            atlas.caves.click(p,where,hero,pending,order,actions,secondary);return;
+            atlas.caves.click(p,where,hero,pending,order,actions,secondary,atlas.home.bottle);return;
         }
         if(FeatherPuzzle::here(where)){
             atlas.cargo.click({p.x+camera,p.y},where,secondary,hero,actions,pending,order,selectedItem);
@@ -237,6 +232,12 @@ struct Landing {
     void finish(Actor& hero,Location& where){
         int id=pending;pending=0;
         if(Catacombs::here(where)){
+            if(where==Location::Cliff&&id==923&&atlas.home.bottle&&!atlas.home.learned){
+                // OC 923. Mirar tiene respuesta propia. El resto llama a LS 204.
+                if(order==Verb::Look)VillageVisit::say(text,"returnGhostLook");
+                else atlas.home.greetBob(hero,text);
+                return;
+            }
             if(where==Location::Cliff&&id==745&&atlas.cargo.root&&!atlas.home.bottle){
                 atlas.caves.equipped=false;atlas.caves.progress=0;
                 atlas.tribe.west=false;atlas.dock=Location::NorthBeach;
