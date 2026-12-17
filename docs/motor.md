@@ -812,6 +812,8 @@ El intento de salir sin pagar abre una secuencia en `Shop::collect`. El estado `
 
 ## Presencia del tendero y campanilla
 
-`Shop::arrive` decide si el tendero está presente. Si se está siguiendo al tendero hacia casa de Carla, la tienda queda vacía. En los demás casos, una de las cuatro posibilidades lo deja fuera. La partida conserva el estado del generador en `@SHOP` y la visita pendiente a Carla en `@ERRAND`. Al cargar se respeta la presencia guardada y se reinician los comentarios ambientales. El saludo que estuviera en curso no vuelve a mostrarse.
+`Shop::arrive` decide si el tendero está presente. Si se está siguiendo al tendero hacia casa de Carla, la tienda queda vacía. En los demás casos, una de las cuatro posibilidades lo deja fuera. La partida conserva el estado del generador en `@SHOP` y la visita pendiente a Carla en `@ERRAND`. Al cargar se respeta la presencia guardada.
+
+Desde 0.61.78 el sufijo opcional `@BROWSE` de ISLA 23 precede a `@SHOP`. Almacena la semilla de los comentarios, la espera del próximo comentario, la espera del saludo, el identificador de la intervención, las páginas restantes y la duración restante de la página visible en pasos del juego. Los identificadores 1 a 13 corresponden a los comentarios de LS 212 y 14 a 17 a los saludos de LS 200. El cero indica que nadie está hablando. Al cargar se reconstruyen las frases desde los diálogos editables sin repetir el recado. Fuera de la tienda solo se conserva la semilla y el resto vuelve a valores iniciales. Las partidas anteriores sin este sufijo comienzan con 450 pasos de espera. Las versiones anteriores del motor no leen el sufijo nuevo.
 
 Al tocar la campanilla, el tendero aparece tras 30 pasos y habla 15 pasos después. Las frases `neverFails`, `youAgain` y `masterSays` están en `game/dialogues/tienda.json`. Escape permite ir al menú de compra una vez que empieza a hablar.

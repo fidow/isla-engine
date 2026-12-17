@@ -107,6 +107,10 @@ with sync_playwright() as pw:
         assert done and done[2]=='30' and done[64]=='0' and '@CAUGHT' in done,done
         assert done[9]==loaded[9] and done[164:166]==['1','0'],done
         state=done
+        # Simular una nueva ausencia sin conservar el temporizador del mostrador.
+        if '@BROWSE' in state:
+            start=state.index('@BROWSE')
+            del state[start:start+7]
         state[64]=state[163]='1'
     assert not errors,errors
     browser.close()

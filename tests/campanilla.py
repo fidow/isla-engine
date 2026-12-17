@@ -73,8 +73,8 @@ with sync_playwright() as pw:
         page.click('#save')
         return page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
 
-    def visible(name,expected):
-        until=monotonic()+12
+    def visible(name,expected,timeout=12):
+        until=monotonic()+timeout
         best=0
         while monotonic()<until:
             png=canvas.screenshot()
@@ -123,8 +123,30 @@ with sync_playwright() as pw:
         assert done and done[2]=='30' and done[64:66]==['0','1'],done
         assert '@ERRAND' not in done and done[9]==loaded[9],done
         if not errand:
-            state=done
-            state[64]='1'
+            # Reutilizar la escena de ausencia sin el reloj de la tienda atendida.
+            state[65]=done[65]
             state.append('@ERRAND')
+
+    # LS 212. La primera frase espontánea con la semilla inicial es la del museo.
+    # Guardar a mitad de frase permite detectar un reinicio de su duración.
+    remark=counter|label('museum',289,135)
+    visible('museum',remark,25)
+    page.wait_for_timeout(900)
+    def browse():
+        record=save()
+        assert record and record[2]=='30' and '@BROWSE' in record,record
+        begin=record.index('@BROWSE')+1
+        return record[begin:begin+6]
+    before=browse()
+    assert before[2:5]==['0','6','1'] and int(before[5])>0,before
+    page.reload()
+    page.wait_for_selector('#load:enabled',timeout=60000)
+    page.click('#load')
+    visible('museum-restored',remark,2)
+    restored=browse()
+    assert restored[0]==before[0] and restored[2:5]==before[2:5],(before,restored)
+    assert 0<int(restored[5])<=int(before[5]),(before,restored)
+    assert int(before[1])-int(restored[1])==int(before[5])-int(restored[5]),(before,restored)
+    print('Comentario guardado y recuperado',before,restored,flush=True)
     assert not errors,errors
     browser.close()

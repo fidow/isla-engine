@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.78 · Reanudar las frases del tendero
+
+Guardar durante el saludo o un comentario espontáneo conserva la página y el tiempo restante. La siguiente frase aleatoria también coincide con la de una partida sin interrupciones. El guardado recuerda si el tendero ya transmitió el recado. Las pruebas comparan ambas partidas paso a paso y comprueban en el navegador la frase visible al recargar.
+
+La cobertura parcial sigue en 988 de 1.152 bloques con lógica (85,8 %).
+
 ## 0.61.77 · Entrada a la tienda y campanilla
 
 La presencia del tendero se decide al entrar y se conserva al cargar. La bienvenida distingue el intento de salir sin pagar y los recados pendientes. La campanilla tiene dos esperas, una respuesta diferente si ya se usó y una vuelta al mostrador que desemboca en el menú de compra. Escape permite saltar el recorrido a partir del primer saludo.

@@ -10,6 +10,57 @@ static void checkShopRemarks(const Coast& source){
     CHECK(visit&&visit->location==Location::Store);
     auto& owner=visit->shop;
     CHECK(!owner.away&&!owner.active()&&owner.spade.paid);
+    auto advance=[&](int steps){for(int i=0;i<steps;++i)visit->step();};
+    auto resumeFor=[&](int steps){
+        auto saved=saveGame(*visit);
+        CHECK(!saved.empty());
+        auto copy=loadGame(saved);
+        CHECK(copy&&copy->location==Location::Store&&saveGame(*copy)==saved);
+        const auto& other=copy->shop;
+        for(int i=0;i<=steps;++i){
+            CHECK(owner.greeting==other.greeting&&owner.greetingMessage==other.greetingMessage);
+            CHECK(owner.visitSeed==other.visitSeed&&owner.errand==other.errand);
+            CHECK(owner.remarkSeed==other.remarkSeed&&owner.waitForRemark==other.waitForRemark);
+            CHECK(owner.remarks.remainingPages()==other.remarks.remainingPages());
+            if(!owner.remarks.empty()){
+                const auto& a=owner.remarks.current();
+                const auto& b=other.remarks.current();
+                CHECK(a.text==b.text&&a.voice==b.voice&&a.pose==b.pose&&a.cue==b.cue&&a.duration==b.duration);
+            }
+            if(i<steps){visit->step();copy->step();}
+        }
+    };
+    owner.visitSeed=Shop::initialSeed;
+    owner.arrive(false);
+    advance(15);
+    CHECK(owner.greeting==15&&owner.remarks.empty());
+    resumeFor(15);
+    CHECK(owner.greetingMessage&&!owner.remarks.empty());
+    CHECK(owner.remarks.current().text==store::lines.at(Cue::welcome).front());
+    advance(owner.remarks.current().duration/2);
+    resumeFor(owner.remarks.current().duration);
+    CHECK(!owner.greetingMessage&&owner.remarks.empty()&&owner.waitForRemark==450);
+
+    owner.visitSeed=Shop::initialSeed;
+    owner.errand=true;
+    owner.arrive(false);
+    advance(30);
+    CHECK(!owner.errand&&owner.greetingMessage&&!owner.remarks.empty());
+    const auto& greeting=store::lines.at(Cue::whereGone);
+    CHECK(owner.remarks.current().text==greeting.at(0));
+    advance(owner.remarks.current().duration+5);
+    CHECK(!owner.remarks.empty()&&owner.remarks.current().text==greeting.at(1));
+    int remaining=0;
+    for(auto queued=owner.remarks;!queued.empty();queued.advance())remaining+=queued.current().duration;
+    resumeFor(remaining+150);
+    CHECK(!owner.greetingMessage&&owner.remarks.empty()&&owner.waitForRemark==300);
+    resumeFor(owner.waitForRemark);
+    CHECK(!owner.greetingMessage&&!owner.remarks.empty());
+    auto seed=owner.remarkSeed;
+    advance(owner.remarks.current().duration/2);
+    resumeFor(650);
+    CHECK(owner.remarkSeed!=seed);
+    owner.quiet();
     auto visible=[&](Point p,int id){
         auto hit=owner.hit(p);
         return hit&&hit->id==id;

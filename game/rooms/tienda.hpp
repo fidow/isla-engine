@@ -36,16 +36,49 @@ struct Shop {
         owner.path.clear();owner.pos={289,135};owner.facing=Left;owner.tick=0;
         greeting=away?0:30;
     }
-    void greet(){
-        greetingMessage=true;
+    // Identificadores persistentes de @BROWSE. Mantener el orden de los comentarios.
+    static constexpr Cue comments[]={Cue::sale,Cue::hurry,Cue::steal,Cue::faster,Cue::buy,
+        Cue::museum,Cue::time,Cue::comeOn,Cue::think,Cue::shelter,Cue::asleep,Cue::help,Cue::bargain};
+    enum Greeting { Welcome=14, Watching, Reminder, RepeatedReminder };
+    void queueRemark(int kind){
+        greetingMessage=kind>=Welcome;
         auto tell=[&](Cue key){
-            for(auto& text:lines.at(key))remarks.say(Voice::Other,text);
+            for(auto& text:lines.at(key))remarks.say(Voice::Other,text,0,0,kind);
         };
-        if(errand){
-            errand=false;
+        if(!greetingMessage)tell(comments[kind-1]);
+        else if(kind==Welcome||kind==Watching)tell(kind==Watching?Cue::watching:Cue::welcome);
+        else{
             tell(Cue::whereGone);tell(Cue::goneAgain);
-            tell(interceptions?Cue::warning:Cue::repeatWarning);
-        }else tell(caughtLeaving?Cue::watching:Cue::welcome);
+            tell(kind==Reminder?Cue::warning:Cue::repeatWarning);
+        }
+    }
+    void greet(){
+        queueRemark(errand?(interceptions?Reminder:RepeatedReminder):(caughtLeaving?Watching:Welcome));
+        errand=false;
+    }
+    void writeBrowse(std::ostream& out,bool inStore)const{
+        bool present=inStore&&!away;
+        bool speaking=present&&!remarks.empty();
+        int delay=present?waitForRemark:450,arrival=present?greeting:0;
+        if(remarkSeed==30&&delay==450&&!arrival&&!speaking)return;
+        out<<" @BROWSE "<<remarkSeed<<' '<<delay<<' '<<arrival;
+        if(speaking)out<<' '<<remarks.current().cue<<' '<<remarks.remainingPages()<<' '<<remarks.current().duration;
+        else out<<" 0 0 0";
+    }
+    bool readBrowse(std::istream& in,bool inStore){
+        std::string tag;
+        long long seed;
+        int kind,count,ticks;
+        if(!(in>>tag>>seed>>waitForRemark>>greeting>>kind>>count>>ticks)||tag!="@BROWSE"
+           ||seed<0||seed>4294967295LL||waitForRemark<0||waitForRemark>600
+           ||greeting<0||greeting>30||kind<0||kind>RepeatedReminder)return false;
+        if((!inStore||away)&&(greeting||kind||waitForRemark!=450))return false;
+        if((greeting||kind>=Welcome)&&waitForRemark!=450)return false;
+        remarkSeed=unsigned(seed);
+        if(!kind)return !count&&!ticks;
+        if(greeting)return false;
+        queueRemark(kind);
+        return remarks.resume(count,ticks);
     }
     void quiet(){
         greeting=0;greetingMessage=false;
@@ -69,13 +102,12 @@ struct Shop {
             remarkSeed=1664525u*remarkSeed+1013904223u;
             return (remarkSeed>>8)%unsigned(n);
         };
-        static constexpr Cue comments[]={Cue::sale,Cue::hurry,Cue::steal,Cue::faster,Cue::buy,
-            Cue::museum,Cue::time,Cue::comeOn,Cue::think,Cue::shelter,Cue::asleep,Cue::help,Cue::bargain};
+        int kind;
         Cue cue;
-        do{cue=comments[random(13)];}
+        do{kind=random(13)+1;cue=comments[kind-1];}
         while((cue==Cue::sale&&spade.paid)||(cue==Cue::bargain&&blade.paid)||
               (cue==Cue::steal&&!caughtLeaving));
-        for(auto& text:lines.at(cue))remarks.say(Voice::Other,text);
+        queueRemark(kind);
         waitForRemark=30*(10+random(11));
     }
     enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect };

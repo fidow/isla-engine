@@ -19,6 +19,13 @@ public:
         int ticks=30+2*int(text.size());
         queue.push_back({voice,std::move(text),duration?duration:ticks,pose,cue});
     }
+    int remainingPages()const{return int(queue.size());}
+    bool resume(int pages,int ticks){
+        if(pages<1||pages>remainingPages()||ticks<1||ticks>queue[queue.size()-pages].duration)return false;
+        while(remainingPages()>pages)queue.pop_front();
+        queue.front().duration=ticks;
+        return true;
+    }
     void advance(){if(!empty())queue.pop_front();}
     void clear(){queue.clear();}
     void step(){if(!empty()&&--queue.front().duration<=0)advance();}
