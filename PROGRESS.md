@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.9 · Preguntar directamente por el lugar de la boda
+
+El [diálogo con Bob](research/bob.md) permite preguntar dónde se celebra la boda desde el primer menú que la menciona. Si Guybrush aún desconoce quién se casa, se intercalan dos frases. Un clic sobre la escena permite partir una vez conocido el destino. Se han recuperado los gestos de Bob y el sorteo de sus protestas.
+
+El análisis de los menús descarta el acceso normal a la despedida anticipada que se había probado de forma aislada en 0.62.8. Hay 1.058 de 1.152 bloques con lógica revisados parcialmente y 94 pendientes de revisión.
+
 ## 0.62.8 · Salida del gimnasio, ventana rota y Bob
 
 Tras la [clase de esgrima](research/gimnasio.md), Guybrush vuelve a la puerta del gimnasio. El cierre y el comentario final se separan por una pausa. En el vestíbulo, la ventana rota admite cinco acciones tras conseguir el ídolo. Se puede seguir pulsando en el resto de la puerta.

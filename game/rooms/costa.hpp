@@ -2277,6 +2277,8 @@ public:
             auto& home=landing.atlas.home;
             if(home.active()){
                 if(!landing.text.empty()&&(!home.chatter()||p.y<144))landing.text.advance();
+                // LS 204, 0797. Tras conocer el destino, un clic en la escena elige el verbo 123.
+                else if(p.y<144&&home.phase==departure::RootReturn::Wedding&&home.church)home.choose(0,landing.text);
                 else for(auto& c:layoutChoices(screen,home.options()))
                     if(c.contains(p.y)){home.choose(c.index,landing.text);break;}
                 return;

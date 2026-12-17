@@ -2223,6 +2223,36 @@ int main(){
         if(home.phase!=Home::Greeting||land.text.empty()||land.text.current().pose!=6
            ||land.text.current().text!=lookout::departure::lines.at("returnGhost0024").front())return 608;
     }
+    {
+        island=create(destinations[GhostTalk]);
+        if(!island)return 609;
+        auto& home=island->landing.atlas.home;
+        auto& text=island->landing.text;
+        for(int frame=0;frame<9;++frame){
+            if(Home::headFrame(text)!=frame)return 610;
+            island->step();
+        }
+        if(Home::headFrame(text)!=-1)return 611;
+        run(500);
+        island->key('3');run(500);
+        if(home.topics()!=std::vector<std::string>{"06D9","0715","0825"})return 612;
+        island->click({70,90});
+        if(!text.empty()||home.phase!=Home::Wedding)return 613;
+        island->key('2');
+        if(!home.church||home.marriage)return 614;
+        for(auto id:{"0715","08F0","094B","097B","0993"}){
+            auto key=std::string("returnGhost")+id;
+            for(auto& line:lookout::departure::lines.at(key)){
+                bool bob=key=="returnGhost08F0"||key=="returnGhost094B";
+                if(text.empty()||text.current().text!=line||text.current().pose!=(bob?6:0))return 615;
+                island->click({70,90});
+            }
+        }
+        if(!text.empty()||home.topics()!=std::vector<std::string>{"075C","07B8","0825"})return 616;
+        island->click({70,90});
+        if(home.phase!=Home::Farewell||text.empty()||
+           text.current().text!=lookout::departure::lines.at("returnGhost075C").front())return 617;
+    }
     for(int path=0;path<6;++path){
         island=create(destinations[GhostTalk]);
         grant(*island,5);
@@ -2277,7 +2307,7 @@ int main(){
         if(choice=='3'){reply('2');reply('1');reply('3');reply('3');reply('1');}
         if(choice=='4')reply('3');
         if(island->landing.atlas.home.phase!=Home::Wedding)return 249;
-        reply('2');reply('1');reply('1');reply(choice=='4'?'2':'1');
+        reply('3');reply('1');reply('1');reply(choice=='4'?'2':'1');
         auto& home=island->landing.atlas.home;
         if(!home.learned||home.phase!=Home::CrewMenu||!saveGame(*island).empty())return 250;
         if(choice=='1'){

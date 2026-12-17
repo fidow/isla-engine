@@ -25,7 +25,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0011,parcial,game/rooms/costa.hpp,Restablecer verbo y selección de inventario al cancelar. El destino se calcula con el cursor.,src/salas/DISK_0001/LE/LF_0010/SC_0011.sc,d42750f98e65b915bbda989e25bca4567ad52c167b1b0b7fca4d55af46040bf1
 10,SC_0012,parcial,engine/inventory/actions.hpp,"Construcción y dibujo del título con verbo, primer objeto, preposición y destino.",src/salas/DISK_0001/LE/LF_0010/SC_0012.sc,210ecf4e869b59941e9fd9f24405089af204fd3a1394eb0de993b5b8e2573120
 10,SC_0013,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0013.sc,f2ae6ba84e69777f44a1afc897fdc7f90bdf0538a6e7ff75027776747804b27f
-10,SC_0014,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0014.sc,00cbb0ba84f7279c6e395b829f2dae44d5d040918eb520c4814fd2a1c19057d6
+10,SC_0014,parcial,game/rooms/costa.hpp,Selección de opciones y asociación de clics en la escena al verbo 123 en el diálogo de Bob,src/salas/DISK_0001/LE/LF_0010/SC_0014.sc,00cbb0ba84f7279c6e395b829f2dae44d5d040918eb520c4814fd2a1c19057d6
 10,SC_0016,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0016.sc,2fddc2bf6ccabee0b748e46122c9ca9453a61bd8a4fa0948429d48ff9e41cc12
 10,SC_0017,parcial,game/rooms/meathook.hpp,"Modo 7 en la casa de Meathook, cambio de verbos normales a especiales",src/salas/DISK_0001/LE/LF_0010/SC_0017.sc,cc3bcfd018e599c3ec9278c06b04d373169d2f5afd8120d7787ce82a75cf7a56
 10,SC_0018,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0018.sc,6c7f33940fc2fe4341854b9284835499a5543d7feaa648c0ba9d647bda354916

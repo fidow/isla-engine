@@ -277,6 +277,7 @@ partial(51,'LS203','game/rooms/circo.hpp','Secuencia del cañón, humo, sonidos 
 partial(51,'LS201','game/rooms/circo.hpp','Espera aleatoria antes de dibujar cada uno de los tres cuadros de la llama')
 partial(51,'LS209','game/rooms/circo.hpp','Interrumpir la discusión, retirar las opciones y hablar mientras se acercan los hermanos')
 partial(51,'EX','game/rooms/circo.hpp','Cierre de la música y del diálogo al volver al claro')
+partial(10,'SC14',coast,'Selección de opciones y asociación de clics en la escena al verbo 123 en el diálogo de Bob')
 partial(10,'SC32',coast,'Posición inicial de las opciones y selección por teclas consecutivas en la carpa')
 partial(51,'LS204','game/rooms/circo.hpp','Inicio y reinicio de los hermanos, posiciones, colores y acciones del segundo actor')
 partial(51,'EN LS200 LS202 LS205 LS206 LS207 LS208 OC616 OC617 OC618 OC619','game/rooms/circo.hpp','Hermanos, casco, vuelo y recompensa')

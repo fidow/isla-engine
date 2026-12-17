@@ -256,7 +256,7 @@ static void rutaFinal(Recorrido& r){
     r.key('1');r.wait();
     r.check(home.bottle&&int(g.location)==25,"Conseguir la botella de seltz");
     r.world(550,90);
-    for(char answer:std::string("132211131")){
+    for(char answer:std::string("132311131")){
         until([&]{return (silent()||home.chatter())&&!home.options().empty();},"Hablar con Bob y la tripulación");
         r.check(int(home.options().size())>=answer-'0',"Respuesta del regreso");
         r.key(answer);

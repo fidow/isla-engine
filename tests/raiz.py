@@ -82,9 +82,12 @@ with sync_playwright() as pw:
     assert crop(ghost,(5,26,75,80))==crop(cliff,(5,26,75,80))
     assert crop(ghost,(160,30,254,127))!=crop(cliff,(160,30,254,127))
     assert len(set(ghost.crop((1,172,278,199)).getdata()))>1
-    for k in '3111':
+    # Preguntar directamente dónde se celebra la boda y pulsar en la escena.
+    for k in '32':
         key(k)
         key('Escape')
+    tap(70,90)
+    key('Escape')
     page.wait_for_timeout(2550)
     key("Escape")
     crew=snap('raiz-tripulacion',debug=True)

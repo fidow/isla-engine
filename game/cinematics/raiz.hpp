@@ -1,5 +1,6 @@
 #pragma once
 #include "game/cinematics/aldea.hpp"
+#include "engine/core/random.hpp"
 
 namespace lookout::departure {
 // SC 167, 103, 168 y diálogo LS 204. La raíz y la botella comparten el objeto 783.
@@ -12,6 +13,7 @@ struct RootReturn {
     bool askedShip=false,askedRescue=false,askedGuide=false;
     bool weather=false,warned=false,head=false,marriage=false,church=false,alone=false;
     int tick=0,protests=0;
+    isla::ScriptRandom protestDraw;
     bool active()const{return phase!=Free;}
     void start(Phase p){phase=p;tick=0;}
     void title(bool returning,Dialogue& d){
@@ -25,15 +27,29 @@ struct RootReturn {
         room=L::Village;h.pos=nearest(village::scene.map,{512,143}).point;
         h.path.clear();h.facing=Left;h.pose=0;bottle=true;start(Free);
     }
-    static void ghost(Dialogue& d,const char* key,bool ego=false){
-        page(d,std::string("returnGhost")+key,ego?0:6);
+    // LS 204. La acción 7 del traje 54 tiene nueve fotogramas y vuelve a la postura 3.
+    enum Gesture { Still, DropHead, DropAfterFive };
+    static int headFrame(const Dialogue& d){
+        if(d.empty()||d.current().pose!=6||!d.current().cue)return -1;
+        auto& p=d.current();
+        int frame=30+2*int(p.text.size())-p.duration;
+        if(p.text.empty())frame=9-p.duration;
+        if(p.cue==DropAfterFive)frame-=5;
+        return frame>=0&&frame<9?frame:-1;
     }
+    static void ghost(Dialogue& d,const char* key,bool ego=false,Gesture gesture=Still){
+        for(auto& text:lines.at(std::string("returnGhost")+key)){
+            d.say(ego?Voice::Player:Voice::Other,text,ego?0:6,0,gesture);
+            gesture=Still;
+        }
+    }
+    static void dropHead(Dialogue& d){d.say(Voice::Other,U"",6,9,DropHead);}
     static void native(Dialogue& d,const char* key,int actor=5){
         page(d,std::string("returnRoot")+key,actor);
     }
     void greetBob(Actor& h,Dialogue& d){
         h.facing=Right;
-        ghost(d,"0024");start(Greeting);
+        ghost(d,"0024",false,DropHead);start(Greeting);
     }
     void cliffEntry(Actor& h,L& room,Dialogue& d){
         room=L::Cliff;h.pos={110,96};h.path.clear();h.facing=Right;
@@ -72,7 +88,10 @@ struct RootReturn {
             if(!protests&&!askedBob)ids.push_back("019C");
             break;
         case Wedding:
-            if(!church)ids.push_back(marriage?"0715":"06D9");
+            if(!church){
+                if(!marriage)ids.push_back("06D9");
+                ids.push_back("0715");
+            }
             else {ids.push_back("075C");ids.push_back("07B8");}
             if(!alone)ids.push_back("0825");
             break;
@@ -94,16 +113,16 @@ struct RootReturn {
         if(phase>=CallHerman&&phase<=Rescue){rescueReply(d,id);return;}
         if(phase==CrewMenu){crewReply(d,id);return;}
         if(phase==Monkey){start(Answer);return;}
-        if(id=="0076"){weather=true;ghost(d,"01E7");}
-        if(id=="017F"){head=true;ghost(d,"0308");}
+        if(id=="0076"){weather=true;ghost(d,"01E7",false,DropAfterFive);}
+        if(id=="017F"){head=true;ghost(d,"0308");dropHead(d);}
         if(id=="00BD"){
-            if(!warned){ghost(d,"024C");ghost(d,"026E");}
+            if(!warned){ghost(d,"024C",false,DropHead);ghost(d,"026E");}
             else ghost(d,"02B0");
             warned=true;start(Bargain);
         }
         if(id=="039C"){
             constexpr const char* reply[]={"041E","0453","049D","04C1"};
-            ghost(d,reply[protests++%4]);
+            ++protests;ghost(d,reply[protestDraw(4)]);
         }
         if(id=="0125"||id=="0348"||id=="0549"){
             if(warned&&id!="0549"){ghost(d,"0506");start(Promise);}
@@ -115,9 +134,11 @@ struct RootReturn {
         if(id=="0595"||id=="05E1"){ghost(d,id=="0595"?"0659":"068B");start(Greeting);}
         if(id=="06D9"){marriage=true;ghost(d,"0878");ghost(d,"08B8",true);}
         if(id=="0715"){
-            church=true;ghost(d,"08F0");ghost(d,"0993",true);
+            church=true;ghost(d,"08F0",false,DropHead);
+            if(!marriage){ghost(d,"094B");ghost(d,"097B",true);}
+            ghost(d,"0993",true);
         }
-        if(id=="0825"){alone=true;ghost(d,"09C5");ghost(d,"0A38");}
+        if(id=="0825"){alone=true;ghost(d,"09C5");dropHead(d);ghost(d,"0A38");}
         if(id=="075C"||id=="07B8"){
             if(id=="07B8"){ghost(d,"0AA5");ghost(d,"0AF8",true);}
             ghost(d,"0A6C",true);ghost(d,"0B11");start(Farewell);
@@ -298,8 +319,10 @@ struct RootReturn {
             if(!protests||phase<Reaction||(phase==Reaction&&tick<61)){
                 int scale=phase==Reaction&&tick>=51?(61-tick)*25:255;
                 int x=withHerman&&phase>=Rescue?0:158-((phase==Depart&&invited)||phase==CallHerman?tick*3:0);
-                if(x>4)Actor{sailor,{x,99+std::max(0,84-x)/5},phase>=Gather?Left:Right,{},tick,
-                    phase==Reaction&&tick>=29?8:head?3:6}.render(s,0,scale,false,who==6);
+                int frame=headFrame(d);
+                int pose=phase==Reaction&&tick>=29?8:phase<=Farewell?(frame>=0?7:0):head?3:6;
+                if(x>4)Actor{sailor,{x,99+std::max(0,84-x)/5},phase>=Gather?Left:Right,{},
+                    frame>=0?frame*5:tick,pose}.render(s,0,scale,false,who==6&&frame<0);
             }
             if(who==6){speaker={158,99};ink=11;}
             if(phase==Reaction&&tick<106){
@@ -336,7 +359,7 @@ struct RootReturn {
             bool receiving=(phase==Collect&&tick>=49)||(phase==Leave&&who>0);
             h.render(s,0,255,false,who==0,receiving?&bottleHero:nullptr,receiving?8:phase==Deliver?10:0);
         }
-        if(!d.empty())s.speech(d.current().text,speaker.x-s.camera,speaker.y-54,ink);
+        if(!d.empty()&&!d.current().text.empty())s.speech(d.current().text,speaker.x-s.camera,speaker.y-54,ink);
         if(d.empty()||chatter())for(auto& c:layoutChoices(s,options())){
             int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
             for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}
