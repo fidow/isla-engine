@@ -1091,7 +1091,13 @@ La prueba registra `Coast::location` al inicio y tras cada ciclo, tecla y clic d
 
 El informe contrasta los pares observados con los orígenes y destinos de `paths` en `game/rooms/bosque.json`. Cuenta cada sentido por separado, incluidas las salidas al mapa, al tesoro y a la casa de Carla. Si se añaden caminos paralelos al mismo destino, se cuentan juntos. El JSON incluye el número de conexiones en `forest_connections` y los pares pendientes en `forest_missing`. El estado 60 de la vista previa del gimnasio queda fuera del recorrido normal. La clase dibuja el fondo interior sin abandonar el estado 43. La prueba compara las filas 16 a 47 con el recurso de la sala 60 antes de elegir la primera réplica.
 
-Con `--web` se exigen los mismos cambios en los mismos ciclos en ambas plataformas. La comparación cubre estos dos recorridos. No comprueba por sí sola el contenido de cada escena ni la fidelidad al original.
+### Entradas del laberinto
+
+En copias de la partida del vestíbulo, `tests/ruta_entradas.hpp` cambia únicamente la semilla. Busca hasta 8192 semillas para reproducir cada combinación de mitades y entrada, pulsa el acceso al laberinto y recorre la primera salida señalada. Comprueba el progreso, guarda y vuelve a cargar la posición, la indicación y las piezas. Si falta un caso, la prueba falla. Los clics en estas copias usan el destino interno. Las dos partidas principales siguen las pistas visibles.
+
+El script de cobertura reconstruye el catálogo desde `game/rooms/laberinto.json` y exige un caso por entrada. El campo `caves` separa las pruebas de las trazas de las partidas. Los cruces 905 y 906 cambian de mitad sin avanzar el contador. Una puerta correcta lo incrementa. Los pares sin cueva móvil se descartan al generar la entrada, aunque pueden aparecer al mover la cámara. Esta comprobación solo mide el primer movimiento guiado.
+
+Con `--web` se exigen los mismos cambios en los mismos ciclos en ambas plataformas para las dos rutas y el mismo destino y progreso para cada entrada del laberinto. La comparación cubre estos dos recorridos. No comprueba por sí sola el contenido de cada escena ni la fidelidad al original.
 
 
 | Pruebas iniciales | Reclutamiento | Regreso | Epílogo comprobado |

@@ -44,7 +44,7 @@ def run(build, verbose=False):
                 assert result in logs, result
         finally:
             for line in logs + errors:
-                if verbose or not line.startswith('LOCATION '):
+                if verbose or not line.startswith(('LOCATION ', 'CAVE ')):
                     print(line)
             browser.close()
         return logs

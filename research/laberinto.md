@@ -20,6 +20,14 @@ LS204 vuelve a generar la sala mediante SC106 si no aparece ningún objeto de 50
 
 LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla las cuevas y las zonas de cruce 905 y 906. LS205 contrasta la salida con la indicación cuando está activo el bit 426. Un acierto incrementa la variable 264. El sexto conduce a la sala 70 por el objeto 745. Volver por la entrada lleva al pasillo por el objeto 732. Una salida incorrecta distinta de la entrada reduce el progreso hasta un mínimo de cero y regenera el escenario. La selección del motor da prioridad a una cueva alcanzable del lado visible y, en su defecto, a un paso que conecte ambos lados. Esta prioridad aproxima el sorteo original. La dirección se calcula [simulando tres pasos](#dirección-en-las-curvas).
 
+### Selección de la entrada fija
+
+`python -B research/guia_cuevas.py` contrasta los desplazamientos con los bloques LS 205, 206 y 208 de los discos suministrados. En LS 206 las opciones 509, 510, 507 y 508 saltan a 012F. Allí se rechazan la puerta de entrada y los objetos con estado cero. La opción 538 salta desde 0129 a 0142 y omite ambos filtros. Todavía debe pasar la consulta de accesibilidad de LS 208. Los actores auxiliares 8 y 9 sirven para comprobar si la distancia final es inferior a ocho.
+
+Al acertar con la cabeza equipada, LS 205 incrementa el progreso en 001B antes de evaluar el regreso al vestíbulo de 0035. Por eso una entrada señalada como destino cuenta como acierto. Aparte del caso especial de 538, LS 206 puede recurrir a la entrada en 004B cuando se agotan las alternativas.
+
+En 0.62.92, `Catacombs::guide` excluye toda entrada en la primera selección. La prueba de entradas identifica dos casos en los que se entra por 538 y el motor señala 906. Son los pares (4, 14) y (8, 14). La pieza 14 activa la zona 57, una línea horizontal de X 512 a 611 en Y 53. Desde (585, 53) se alcanza (611, 53), a un píxel del destino de 538 en (612, 53). La geometría respalda que 538 pueda superar la prueba de distancia. Queda reproducir la selección y contrastarla durante la ejecución. El informe de cobertura mide el comportamiento actual del motor.
+
 ## Integración y límites del hito 39
 
 La entrega de 860 (folleto II) a los habitantes del poblado activa [SC 101](favor-aldea.md#entrega-del-navegante-en-0619) y añade el objeto 311 al final de la escena. Esta versión permite dar el folleto tras el intercambio con Herman. El encuentro se documenta en el [favor del poblado](favor-aldea.md) y la negociación posterior en [el collar](collar.md). El traje 92 aplica las poses de SC109. Las indicaciones de OC311 se consultan desde el inventario. La marca adicional de destino pertenece al menú de depuración.

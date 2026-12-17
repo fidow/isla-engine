@@ -1,4 +1,4 @@
-"""Mide los estados Location observados en las dos partidas completas."""
+"""Mide las dos partidas y, por separado, las entradas guiadas al laberinto."""
 import argparse
 import json
 from pathlib import Path
@@ -54,22 +54,83 @@ def parse(output, names):
     return routes
 
 
+def cave_catalog():
+    pieces = json.loads((ROOT / 'game/rooms/laberinto.json').read_text(encoding='utf-8'))
+    west, east = {}, {}
+    for number, piece in enumerate(pieces, 1):
+        # Las piezas añadidas en el editor declaran su lado explícitamente.
+        side = piece.get('east', number >= 11 if number <= 18 else None)
+        group = piece['group']
+        if type(side) is not bool or type(group) is not int or group not in range(3):
+            raise ValueError(f'Pieza de laberinto inválida {number}')
+        doors = [obj for obj, x, y in piece['layers'] if 507 <= obj <= 510]
+        if len(doors) != len(set(doors)) or any((d in (508, 510)) != side for d in doors):
+            raise ValueError(f'Puerta repetida o en el lado incorrecto de la pieza {number}')
+        (east if side else west)[number] = group, doors
+    catalog = {}
+    for left, (a, first) in west.items():
+        for right, (b, second) in east.items():
+            # Catacombs::enter vuelve a sortear si solo quedan las tres fijas.
+            if a != b or not (first or second):
+                continue
+            # La puerta 538 es otra entrada posible. Los pasos 905/906 solo
+            # pueden ser destinos, y una puerta debe estar en la mitad visible.
+            for visible in (first, second + [538]):
+                for entry in visible:
+                    catalog[left, right, entry] = set(visible)
+    if not catalog:
+        raise ValueError('No hay entradas válidas al laberinto')
+    return catalog
+
+
+def parse_caves(output, catalog):
+    results = {}
+    for line in output.splitlines():
+        if not line.lstrip().startswith('CAVE'):
+            continue
+        if not re.fullmatch(r'CAVE(?: (?:0|[1-9][0-9]*)){5}', line):
+            raise ValueError(f'Formato de prueba de cueva inválido en {line}')
+        left, right, entry, target, progress = map(int, line.split()[1:])
+        case = left, right, entry
+        if case not in catalog:
+            raise ValueError(f'Entrada de cueva desconocida {case}')
+        if case in results:
+            raise ValueError(f'Entrada de cueva repetida {case}')
+        crossing = target in (905, 906)
+        if not crossing and target not in catalog[case]:
+            raise ValueError(f'Destino de cueva inválido en {line}')
+        if progress != int(not crossing):
+            raise ValueError(f'Progreso de cueva incorrecto en {line}')
+        results[case] = target, progress
+    missing = sorted(catalog.keys() - results.keys())
+    if missing:
+        raise ValueError(f'Faltan {len(missing)} entradas de cueva, primera {missing[0]}')
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path, help='Ejecutable nativo prueba_recorrido')
     parser.add_argument('--web', type=Path, help='Carpeta web con prueba_recorrido.js y .wasm')
-    parser.add_argument('--json', type=Path, help='Guardar catálogo y trazas [ciclo, ubicación]')
+    parser.add_argument('--json', type=Path, help='Guardar ubicaciones, trazas y pruebas de cuevas')
     args = parser.parse_args()
     names = locations()
     output = subprocess.check_output([args.executable.resolve()], encoding='utf-8')
     routes = parse(output, names)
+    catalog = cave_catalog()
+    caves = parse_caves(output, catalog)
     if args.web:
         from recorrido_web import run
-        web = parse('\n'.join(run(args.web.resolve())), names)
+        web_output = '\n'.join(run(args.web.resolve()))
+        web = parse(web_output, names)
+        web_caves = parse_caves(web_output, catalog)
         for ending, events in routes.items():
             if events != web[ending]:
                 raise ValueError(f'Difieren los ciclos o las ubicaciones del regreso con {ending}')
-        print('Coinciden los cambios de ubicación y sus ciclos en nativo y web.')
+        for case, result in caves.items():
+            if result != web_caves[case]:
+                raise ValueError(f'Difieren nativo y web en la entrada {case}, {result} frente a {web_caves[case]}')
+        print('Coinciden las ubicaciones, los ciclos y las pruebas de cuevas en nativo y web.')
     visited, edges = set(), set()
     for ending, events in routes.items():
         rooms = [room for tick, room in events]
@@ -90,9 +151,17 @@ def main():
     print(f'Conexiones dirigidas del bosque · {len(paths)-len(missing)}/{len(paths)}')
     for pair in missing:
         print(f'Pendiente {pair[0]} → {pair[1]} ({", ".join(paths[pair])})')
+    pairs = len({(left, right) for left, right, entry in catalog})
+    crossings = sum(progress == 0 for target, progress in caves.values())
+    print(f'Prueba independiente de cuevas · {pairs} pares con puerta móvil, '
+          f'{len(caves)}/{len(catalog)} entradas, {crossings} cruces y {len(caves)-crossings} puertas')
     if args.json:
         data = dict(locations=names, routes=routes, web_compared=bool(args.web),
-                    forest_connections=len(paths), forest_missing=missing)
+                    forest_connections=len(paths), forest_missing=missing,
+                    caves=dict(pairs=pairs, entries=len(caves), crossings=crossings,
+                               doors=len(caves)-crossings,
+                               columns=['left', 'right', 'entry', 'target', 'progress'],
+                               cases=[[*case, *caves[case]] for case in sorted(caves)]))
         args.json.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 

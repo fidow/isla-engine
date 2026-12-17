@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.92 · Entradas de las catacumbas
+
+Se prueban por separado las 58 entradas de las 24 combinaciones iniciales con cueva móvil. En cada caso se pulsa la entrada desde el vestíbulo, se sigue la primera indicación y se guarda y carga la partida resultante. El [informe](docs/motor.md#entradas-del-laberinto) separa estos casos de las dos partidas completas.
+
+Windows x64 superó 14 de 14 pruebas. En WebAssembly y Windows coinciden los 495 cambios de las partidas completas y los resultados de las pruebas de cuevas, con 21 cruces y 37 puertas.
+
+La [comprobación de los bloques originales](research/laberinto.md#selección-de-la-entrada-fija) revela una diferencia pendiente en el tratamiento de la cueva 538. El recuento cubre las entradas y su primer movimiento, sin garantizar todos los sorteos ni la equivalencia funcional con DOS.
+
 ## 0.62.91 · Desvíos y conexiones del bosque
 
 La partida con Herman visita al sheriff en el callejón, entra en la iglesia antes de la boda, recorre los dos lados del barranco y recoge la nota de la playa oeste. La otra partida conserva el recorrido corto. Durante la clase de esgrima se compara una franja de 320 × 32 píxeles con el fondo del gimnasio en ambas partidas.

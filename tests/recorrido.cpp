@@ -94,6 +94,7 @@ struct Recorrido {
 #include "ruta_mono.hpp"
 #include "ruta_fantasma.hpp"
 #include "ruta_pistas.hpp"
+#include "ruta_entradas.hpp"
 
 static void rutaPlaya(Recorrido& r){
     auto& g=r.g;
@@ -251,6 +252,7 @@ static void rutaCuevas(Recorrido& r){
     for(int i=0;i<8&&g.screen.camera<620;++i)r.go(310,118,65);
     r.page(3);r.key('u');r.click(166,193);r.wait();
     r.check(a.caves.equipped,"Usar la cabeza del navegante");
+    if(r.alterna)probarEntradas(r);
     r.world(944,85);r.wait();
     r.check(g.location==L::Maze,"Entrar en las catacumbas");
     if(r.alterna){

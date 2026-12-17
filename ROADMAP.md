@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-La [cobertura de las partidas completas](docs/motor.md#cobertura-de-los-dos-recorridos) incluye las 47 conexiones del bosque y comprueba el fondo interior del gimnasio durante la clase. Falta medir las alternativas de conversación y las conexiones de otras zonas, incluidas las cuevas.
+La [cobertura de las partidas completas](docs/motor.md#cobertura-de-los-dos-recorridos) incluye las 47 conexiones del bosque y comprueba el fondo interior del gimnasio durante la clase. Las [58 entradas del laberinto](docs/motor.md#entradas-del-laberinto) cuentan con pruebas de primer movimiento. Falta reproducir el tratamiento especial de la [cueva 538](research/laberinto.md#selección-de-la-entrada-fija) y medir las alternativas de conversación.
 
 El regreso de la sala 83 a la 33 usa la [disolución por bloques](research/efecto_muelle.md). Falta medir su duración en DOS y revisar los demás tipos de transición.
 

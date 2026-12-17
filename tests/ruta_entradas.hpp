@@ -1,0 +1,69 @@
+#pragma once
+#include <set>
+
+// En copias del vestíbulo, cambiar solo la semilla. Cada caso usa el acceso
+// normal y el primer clic de seguimiento. Nunca se altera la partida principal.
+static void probarEntradas(Recorrido& principal){
+    using namespace lookout::departure;
+    using L=lookout::Location;
+    using Caso=std::array<int,3>;
+    std::set<Caso> pendientes;
+    const auto& base=principal.g;
+    const auto inicio=lookout::saveGame(base);
+    principal.check(!inicio.empty(),"Guardar ante la entrada del laberinto");
+    const int count=int(maze::pieces.size());
+    for(int a=1;a<=count;++a)for(int b=1;b<=count;++b){
+        if(!Catacombs::validPiece(a,false)||!Catacombs::validPiece(b,true)||
+           Catacombs::piece(a).group!=Catacombs::piece(b).group)continue;
+        bool movil=false;
+        for(int mitad:{a,b})for(auto layer:Catacombs::piece(mitad).layers)
+            if(Catacombs::mobile(layer.id)){
+                movil=true;
+                pendientes.insert({a,b,layer.id});
+            }
+        if(movil)pendientes.insert({a,b,538});
+    }
+    principal.check(!pendientes.empty(),"Hay entradas de cueva");
+    for(unsigned semilla=1;semilla<=8192&&!pendientes.empty();++semilla){
+        auto modelo=base.landing.atlas.caves;
+        auto actor=base.hero;
+        auto lugar=base.location;
+        modelo.seed=semilla;
+        modelo.enter(actor,lugar);
+        Caso caso{modelo.left,modelo.right,modelo.entry};
+        if(!pendientes.erase(caso))continue;
+        auto copia=lookout::loadGame(inicio);
+        principal.check(bool(copia),"Recuperar el vestíbulo");
+        Recorrido r{*copia};
+        auto& m=copia->landing.atlas.caves;
+        m.seed=semilla;
+        r.world(944,85);r.wait();
+        r.check(copia->location==L::Maze&&Caso{m.left,m.right,m.entry}==caso&&
+                m.equipped&&!m.progress,"Reproducir la entrada desde el vestíbulo");
+        int destino=m.target,lado=m.side;
+        auto puerta=m.door(destino);
+        r.check(puerta&&m.reachable(copia->hero.pos,*puerta),"Indicación alcanzable");
+        bool paso=m.crossing(destino);
+        int x=paso?(lado?3:316):puerta->origin.x+puerta->size.x/2-lado*320;
+        int y=paso?puerta->approach.y:puerta->origin.y+puerta->size.y/2;
+        auto anterior=m.seed;
+        r.go(x,y,39);
+        // Una composición sin cueva móvil obliga a repetir el sorteo.
+        // El segundo intento puede regresar al grupo inicial.
+        bool cambio=paso?(m.side!=lado&&(lado?m.left==caso[0]:m.right==caso[1])):
+                          (m.entry!=0&&m.door(m.entry)&&m.target!=0);
+        if(m.progress!=int(!paso)||!cambio||m.seed==anterior)
+            std::fprintf(stderr,"Semilla %u, piezas %d y %d, entrada %d, destino %d\n",
+                         semilla,caso[0],caso[1],caso[2],destino);
+        r.check(m.progress==int(!paso)&&cambio&&m.seed!=anterior,"Seguir al navegante");
+        auto guardado=lookout::loadGame(lookout::saveGame(*copia));
+        r.check(guardado&&guardado->location==L::Maze&&guardado->hero.pos==copia->hero.pos,
+                "Recuperar la posición tras el primer movimiento");
+        auto& c=guardado->landing.atlas.caves;
+        r.check(c.seed==m.seed&&c.left==m.left&&c.right==m.right&&c.entry==m.entry&&
+                c.target==m.target&&c.side==m.side&&c.progress==m.progress&&c.equipped,
+                "Recuperar el laberinto y su indicación");
+        std::printf("CAVE %d %d %d %d %d\n",caso[0],caso[1],caso[2],destino,m.progress);
+    }
+    principal.check(pendientes.empty(),"Generar cada combinación inicial y su entrada");
+}
