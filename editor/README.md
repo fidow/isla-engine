@@ -24,7 +24,7 @@ En **Cárcel y robo del ídolo** se muestran los fondos de la cárcel y del vest
 
 En **Encuentro con la gobernadora**, el fondo cambia entre el vestíbulo y el primer plano. Las explicaciones se agrupan por prefijo. Por ejemplo, `museum` es la elección, `museumCharge` la acusación, `museumAnswer` la réplica y `museumEcho` la pregunta posterior. La primera página de cada opción es su rótulo. El editor muestra la sonrisa durante la tercera ronda. Los parpadeos se reproducen en el juego.
 
-La edición se limita al texto de las intervenciones existentes y a sus páginas. Para cambiar qué opciones aparecen aún hace falta modificar las condiciones C++. Sigue pendiente crear conversaciones completas desde la interfaz, editar salas y puzles y consultar el estado del juego en ejecución.
+La edición se limita al texto de las intervenciones existentes y a sus páginas. Para cambiar qué opciones aparecen aún hace falta modificar las condiciones C++. Las salas creadas en el editor tienen su propio sistema de conversaciones y reglas, descrito más abajo.
 
 En **El muelle y el fondo del mar**, la vista cambia entre las salas 53, 83 y 42. Conserva el marcador `{texto_30}` en la pregunta del sheriff para que el nombre varíe. El texto de la nota de LeChuck está en `address`, `warning` y `signature`. El nombre del objeto está en `letter`.
 
@@ -146,6 +146,24 @@ El visor F7 da prioridad al objeto nuevo cuando dos zonas se solapan. El objeto 
 Crea las dos salas antes de configurar la puerta. En **Objetos**, elige una zona de interacción de la primera sala, por ejemplo «escaleras». En **Al interactuar, ir a**, selecciona la segunda sala y guarda. El punto de llegada de las escaleras indica hasta dónde caminar para salir. El punto de llegada de «Entrada» en la segunda sala indica dónde aparecer.
 
 Para volver por otra puerta, configura también la salida de regreso. **Sin cambio de sala** elimina el enlace. Las copias nuevas empiezan sin enlaces. Recompila y prueba el recorrido con F7. Las conexiones quedan dentro del visor y todavía no enlazan con la historia.
+
+### Probar una puerta con llave
+
+Cada objeto de una sala nueva admite una regla. Las variables empiezan inactivas y se comparten entre todas las salas de F7. Para probarlo, crea dos salas y añade una **Llave** y un **Pasadizo** a la primera. En **Objetos**, marca **Usar regla de puzle** en cada uno y guarda cada cambio.
+
+| Campo | Llave | Pasadizo |
+|---|---|---|
+| Exigir condición | `llave` | `llave` |
+| Estado necesario | Inactivo | Activo |
+| Si no se cumple | Ya tienes la llave | Falta la llave |
+| Cambiar estado de | `llave` | `abierta` |
+| Nuevo estado | Activo | Activo |
+| Si se permite la acción | Llave recogida | Puerta abierta |
+| Al interactuar, ir a | Sin cambio de sala | La segunda sala |
+
+La regla se comprueba al llegar al objeto, o inmediatamente si activas **Interactuar sin caminar**. Un bloqueo impide tanto el cambio de variable como la salida. Si solo quieres mostrar una frase puedes dejar vacíos los dos nombres. Para consumir la llave, elige `llave` e **Inactivo** en el cambio del pasadizo. Desmarca la regla y guarda para eliminarla. Al duplicar una sala, las reglas se descartan igual que sus salidas.
+
+Recompila y abre F7. Pulsa **I** o **Variables** para ver todos los nombres y su estado durante la prueba. Las flechas recorren las páginas del panel. Usa **Volver**, **I** o **Esc** para reanudar. Las flechas fuera del panel sirven para probar otras salas directamente y omiten las condiciones de sus puertas. Salir de F7 reinicia las variables. Estas pruebas no modifican tu partida.
 
 ## Animaciones
 

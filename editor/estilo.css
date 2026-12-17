@@ -117,6 +117,16 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #deleteObject{color:#982536}
 #exitOption{display:grid;margin-bottom:12px}
 #exitRoom{width:100%;min-width:0}
+#ruleTools{border-block:1px solid var(--line);margin:14px 0;padding:12px 0}
+#ruleTools>label{font-weight:600;cursor:pointer}
+#ruleEnabled{margin:0;width:17px;height:17px;accent-color:var(--blue)}
+#ruleFields:not([hidden]){display:grid;gap:12px;margin-top:8px}
+#ruleFields p{margin:0;font-size:14px;color:var(--muted)}
+#ruleFields label{display:grid;gap:4px;min-width:0}
+#ruleFields select:disabled{background:#e5ebf1;cursor:default}
+#ruleFields #ruleHelp.error{color:#a12729;font-weight:600}
+.rulePair{display:grid;grid-template-columns:1fr minmax(145px,32%);gap:12px}
+@media(max-width:480px){.rulePair{grid-template-columns:1fr}}
 
 .layerBar{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:12px 0}
 .layerBar label{display:grid;gap:5px;flex:1;min-width:0}

@@ -136,6 +136,24 @@
     <label id="exitOption" hidden>Al interactuar, ir a
       <select id="exitRoom"></select>
     </label>
+    <section id="ruleTools" hidden>
+      <label><input id="ruleEnabled" type="checkbox"> Usar regla de puzle</label>
+      <div id="ruleFields" hidden>
+        <p>Un objeto puede activar <code>llave</code> y una puerta exigir que esté activa. Reutiliza el mismo nombre en ambos objetos.</p>
+        <datalist id="ruleNames"></datalist>
+        <div class="rulePair">
+          <label>Exigir condición<input id="ruleRequired" list="ruleNames" placeholder="Sin condición" autocomplete="off" spellcheck="false"></label>
+          <label>Estado necesario<select id="ruleExpected"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+        </div>
+        <label>Si no se cumple<input id="ruleBlocked" placeholder="Falta la llave." autocomplete="off"></label>
+        <div class="rulePair">
+          <label>Cambiar estado de<input id="ruleChange" list="ruleNames" placeholder="Sin cambio" autocomplete="off" spellcheck="false"></label>
+          <label>Nuevo estado<select id="ruleValue"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+        </div>
+        <label>Si se permite la acción<input id="ruleSuccess" placeholder="La puerta se abre." autocomplete="off"></label>
+        <p id="ruleHelp">Hasta 72 caracteres por mensaje. Desmarca la regla y guarda para eliminarla.</p>
+      </div>
+    </section>
     <div id="tools">
       <button id="target" aria-pressed="true">Punto de llegada</button>
       <button id="bounds" aria-pressed="false">Zona de clic</button>

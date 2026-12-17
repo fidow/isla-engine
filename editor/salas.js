@@ -16,8 +16,54 @@ function coords(){return [...inputs.map(input=>input.valueAsNumber),$('face').se
 $('distance').onchange=refresh
 $('exitRoom').onchange=refresh
 $('objectName').oninput=refresh
+$('ruleTools').oninput=refresh
+const ruleHint=$('ruleHelp').textContent
+function writeRule(rule){
+  $('ruleEnabled').checked=!!rule
+  $('ruleRequired').value=rule?.required??''
+  $('ruleExpected').value=String(rule?.expected??true)
+  $('ruleChange').value=rule?.change??''
+  $('ruleValue').value=String(rule?.value??true)
+  $('ruleBlocked').value=rule?.blocked??''
+  $('ruleSuccess').value=rule?.success??''
+}
+function readRule(){
+  if($('ruleTools').hidden||!$('ruleEnabled').checked)return null
+  const required=$('ruleRequired').value,change=$('ruleChange').value
+  return {required,expected:!required||$('ruleExpected').value==='true',
+    change,value:!change||$('ruleValue').value==='true',
+    blocked:$('ruleBlocked').value.trim(),success:$('ruleSuccess').value.trim()}
+}
+function ruleError(rule){
+  if(!rule)return ''
+  const {required,change,blocked,success}=rule
+  if([required,change].some(name=>name&&!/^[a-z][a-z0-9_]{0,23}$/.test(name)))
+    return 'Usa hasta 24 caracteres (a-z, 0-9 y _). Empieza por una letra minúscula.'
+  if([blocked,success].some(text=>[...text].length>72||/[@\p{C}\p{Zl}\p{Zp}]|[^\S ]/u.test(text)))
+    return 'Usa hasta 72 caracteres imprimibles por mensaje, sin @.'
+  if(required&&!blocked)return 'Escribe qué decir si no se cumple la condición.'
+  if(!required&&blocked)return 'Añade una condición o borra el mensaje de bloqueo.'
+  if(!required&&!change&&!success)return 'Indica una condición, un cambio de estado o un mensaje de éxito.'
+  return ''
+}
+function refreshRule(){
+  const rule=readRule()
+  $('ruleFields').hidden=!rule
+  $('ruleExpected').disabled=!rule?.required
+  $('ruleValue').disabled=!rule?.change
+  if(!rule?.required)$('ruleExpected').value='true'
+  if(!rule?.change)$('ruleValue').value='true'
+  const error=ruleError(rule)
+  $('ruleHelp').textContent=error||ruleHint
+  $('ruleHelp').classList.toggle('error',!!error)
+  return error
+}
+function ruleChanged(){
+  const rule=readRule(),before=original[10]
+  return rule?(!before||Object.keys(rule).some(key=>rule[key]!==before[key])):!!before
+}
 function draft(){return room?.background&&selected>0&&!room.objects.some(o=>o.id===selected)}
-function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&(draft()||$('objectName').value!==original[9]||coords().some((v,i)=>v!==original[i])||$('distance').checked!==original[7]||$('exitRoom').value!==original[8])}
+function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&(draft()||ruleChanged()||$('objectName').value!==original[9]||coords().some((v,i)=>v!==original[i])||$('distance').checked!==original[7]||$('exitRoom').value!==original[8])}
 function allowed(){return !busy&&(!changed()||confirm('¿Descartar los cambios sin guardar?'))}
 function status(text,error=false){
   $('status').className=error?'error':''
@@ -35,10 +81,11 @@ function refresh(){
   const destination=(ax===original[4]&&ay===original[5])||
     (ax>=0&&ax<room.width&&ay>=0&&ay<room.height)
   const missingName=!$('objectNameField').hidden&&!$('objectName').value.trim()
-  const valid=!missingName&&values.every(Number.isInteger)&&x>=0&&y>=0&&w>0&&h>0&&x+w<=room.width&&y+h<=room.height&&destination
+  const problem=refreshRule()
+  const valid=!missingName&&!problem&&values.every(Number.isInteger)&&x>=0&&y>=0&&w>0&&h>0&&x+w<=room.width&&y+h<=room.height&&destination
   $('undo').disabled=!changed()
   $('save').disabled=busy||!changed()||!valid
-  status(missingName?'Escribe el nombre del objeto.':!valid?'Revisa las coordenadas y el tamaño de la zona.':changed()?'Cambios sin guardar':
+  status(missingName?'Escribe el nombre del objeto.':problem?problem:!valid?'Revisa las coordenadas y el tamaño de la zona.':changed()?'Cambios sin guardar':
     ay>=room.height?'El destino original queda fuera de la imagen. Se conserva al editar la zona.':'',!valid)
   maze.paint()
   if($('walk').checked){
@@ -72,6 +119,7 @@ function write(values){
   if(values.length>7)$('distance').checked=values[7]
   if(values.length>8)$('exitRoom').value=values[8]
   if(values.length>9)$('objectName').value=values[9]
+  if(values.length>10)writeRule(values[10])
   refresh()
 }
 function choose(obj){
@@ -82,13 +130,19 @@ function choose(obj){
   $('deleteObject').hidden=!link||draft()
   $('addObject').disabled=!!draft()
   $('exitOption').hidden=!link
+  $('ruleTools').hidden=!room.background||selected<=0
+  $('ruleNames').replaceChildren()
+  if(!$('ruleTools').hidden){
+    const names=new Set(room.objects.flatMap(o=>[o.rule?.required,o.rule?.change]).filter(Boolean))
+    for(const name of [...names].sort())$('ruleNames').append(new Option(name,name))
+  }
   $('exitRoom').replaceChildren(new Option('Sin cambio de sala',''))
   if(link)for(const option of $('room').options){
     if(/^[1-9][0-9]{3}$/.test(option.value)&&option.value!==id)
       $('exitRoom').add(new Option(option.text,option.value))
   }
   const exit=link?room.transitions.find(t=>t.object===selected)?.destination:''
-  original=[obj.x,obj.y,obj.width,obj.height,...obj.approach,obj.facing,!!obj.interactAtDistance,exit||'',link?obj.name:'']
+  original=[obj.x,obj.y,obj.width,obj.height,...obj.approach,obj.facing,!!obj.interactAtDistance,exit||'',link?obj.name:'',$('ruleTools').hidden?null:obj.rule??null]
   $('distanceOption').hidden=!link&&!Object.hasOwn(obj,'interactAtDistance')
   $('object').textContent=draft()?'Nuevo objeto':obj.name+' · '+selected
   for(const button of $('list').children)button.setAttribute('aria-current',Number(button.value)===selected)
@@ -177,9 +231,10 @@ async function save(remove=false){
     const interactAtDistance=$('distanceOption').hidden?undefined:$('distance').checked
     const destination=$('exitOption').hidden?undefined:($('exitRoom').value||null)
     const operation=remove?'delete':draft()?'create':'update'
+    const rule=remove||$('ruleTools').hidden?undefined:readRule()
     const title=operation==='create'||$('objectName').value!==original[9]?$('objectName').value.trim():undefined
     const response=await fetch('/save-room',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({room:id,revision,id:selected,coords:values,interactAtDistance,destination,operation,title})})
+      body:JSON.stringify({room:id,revision,id:selected,coords:values,interactAtDistance,destination,operation,title,rule})})
     const result=await response.json()
     if(!response.ok)throw Error(response.status===409?'La sala cambió. Recarga antes de continuar.':result.error||'No se pudo guardar la sala.')
     revision=result.revision
@@ -193,20 +248,23 @@ async function save(remove=false){
       return
     }
     if(operation==='create')room.objects.splice(1,0,{id:selected})
-    if(title!==undefined)room.objects.find(o=>o.id===selected).name=title
+    const object=room.objects.find(o=>o.id===selected)
+    if(rule===null)delete object.rule
+    else if(rule)object.rule=rule
+    if(title!==undefined)object.name=title
     const [x,y,width,height,ax,ay,facing]=values
-    Object.assign(room.objects.find(o=>o.id===selected),{x,y,width,height,facing,approach:[ax,ay]})
-    if(interactAtDistance!==undefined)room.objects.find(o=>o.id===selected).interactAtDistance=interactAtDistance
+    Object.assign(object,{x,y,width,height,facing,approach:[ax,ay]})
+    if(interactAtDistance!==undefined)object.interactAtDistance=interactAtDistance
     if(destination!==undefined){
       room.transitions=room.transitions.filter(t=>t.object!==selected)
       if(destination)room.transitions.push({object:selected,destination})
     }
     if(operation==='create')paths.load(room)
     if(title!==undefined)renderObjects()
-    choose(room.objects.find(o=>o.id===selected))
+    choose(object)
     status('Guardado. Recompila el juego para aplicar los cambios.')
   }catch(e){status(e.message,true)}
-  finally{lock(false);$('save').disabled=!changed()}
+  finally{lock(false);$('save').disabled=!changed()||!!ruleError(readRule())}
 }
 $('target').onclick=()=>tool('target')
 $('bounds').onclick=()=>tool('bounds')

@@ -1,4 +1,4 @@
-"""Validación y compilación del diálogo del poblado. No requiere el juego DOS."""
+"""Validación y compilación de diálogos y reglas de interacción. No requiere el juego DOS."""
 import json
 import re
 
@@ -11,6 +11,23 @@ class GraphError(ValueError):
 def check(ok, message):
     if not ok:
         raise GraphError(message)
+
+def validate_rule(rule):
+    """Condición y cambio de estado de un objeto en las salas del visor F7."""
+    check(isinstance(rule,dict) and set(rule)=={'required','expected','change','value','blocked','success'},
+          'Revisa los campos de la regla del objeto.')
+    for field,boolean in [('required','expected'),('change','value')]:
+        name=rule[field]
+        check(isinstance(name,str) and (not name or re.fullmatch('[a-z][a-z0-9_]{0,23}',name)),
+              'Usa hasta 24 letras minúsculas sin acentos, números o guiones bajos. Empieza por una letra.')
+        check(type(rule[boolean]) is bool and (name or rule[boolean]),'Revisa el estado de la variable.')
+    for key in ('blocked','success'):
+        text=rule[key]
+        check(isinstance(text,str) and text==text.strip() and len(text)<=72 and text.isprintable() and '@' not in text,
+              'Usa mensajes de hasta 72 caracteres sin @ ni espacios al principio o al final.')
+    check(rule['required'] or rule['change'] or rule['success'],'Añade una condición, un cambio o un mensaje.')
+    check(not rule['required'] or rule['blocked'],'Escribe qué ocurre si no se cumple la condición.')
+    check(rule['required'] or not rule['blocked'],'El mensaje de bloqueo necesita una condición.')
 
 def pages(value, book):
     check(isinstance(value,str) and value.strip() and len(value)<=320, 'Escribe una frase de hasta 320 caracteres.')

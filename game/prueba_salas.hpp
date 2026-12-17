@@ -2,6 +2,7 @@
 #include "engine/animation/actor.hpp"
 #include "recursos.hpp"
 #include <memory>
+#include <set>
 
 namespace lookout::workshop {
 // La prueba tiene su propia pantalla y actor. No modifica la partida ni sus guardados.
@@ -10,6 +11,10 @@ struct Preview {
     Actor hero{guybrush,{0,0},Front};
     int index=-1,ticks=0;
     const Hotspot* target=nullptr;
+    bool resolved=false;
+    std::set<std::string> flags;
+    std::u32string message;
+    std::u32string_view sourceName;
     enum class Phase {Idle,Approach,Greeting,Menu,Question,Answer};
     Phase phase=Phase::Idle;
     const Placement* speaker=nullptr;
@@ -72,11 +77,51 @@ struct Preview {
     }
     bool active()const{return index>=0;}
     const Room& room()const{return *rooms.at(index).second;}
-    void close(){finish();index=-1;target=nullptr;hero.path.clear();}
+    // El panel se abre sobre la escena en pausa. Solo muestra variables declaradas.
+    bool inspecting=false;
+    int page=0;
+    static constexpr int pageSize=10;
+    std::vector<std::string> variables;
+    void inspect(){
+        inspecting=!inspecting;
+        if(!inspecting)return;
+        std::set<std::string> names;
+        for(const auto& [key,rule]:rules){
+            if(!rule.required.empty())names.insert(rule.required);
+            if(!rule.change.empty())names.insert(rule.change);
+        }
+        variables.assign(names.begin(),names.end());
+        page=0;
+    }
+    void turn(int delta){
+        if(!inspecting){open(index+delta);return;}
+        page=std::clamp(page+delta,0,std::max(0,(int(variables.size())-1)/pageSize));
+    }
+    void drawVariables(){
+        screen.pixels.fill(0xff091d32);
+        screen.label(U"Variables del puzle",{8,6},14);
+        if(variables.empty())screen.label(U"Sin variables en estas salas",{8,34},15);
+        for(int i=0;i<pageSize;++i){
+            int n=page*pageSize+i;
+            if(n>=int(variables.size()))break;
+            const auto& name=variables[n];
+            bool on=flags.contains(name);
+            screen.label(std::u32string(name.begin(),name.end()),{8,25+15*i},15);
+            screen.label(on?U"Sí":U"No",{275,25+15*i},on?11:7);
+        }
+        if(page)screen.label(U"< Anterior",{5,183},11);
+        screen.label(U"Volver",{137,183},14);
+        if((page+1)*pageSize<int(variables.size()))screen.label(U"Siguiente >",{228,183},11);
+    }
+    void clearMessage(){message.clear();sourceName={};}
+    void close(){
+        finish();index=-1;target=nullptr;hero.path.clear();
+        clearMessage();flags.clear();inspecting=false;
+    }
     void open(int number=0){
         if(rooms.empty())return;
         index=(number+int(rooms.size()))%int(rooms.size());
-        finish();ticks=0;
+        finish();clearMessage();ticks=0;
         const auto& r=room();
         const auto& entry=r.objects.front();
         hero.pos=nearest(r.map,entry.approach).point;
@@ -86,6 +131,16 @@ struct Preview {
     }
     void click(Point p){
         if(p.x<0||p.x>=320||p.y<0||p.y>=200)return;
+        if(inspecting){
+            if(p.y>=179){
+                if(p.x<102)turn(-1);
+                else if(p.x>=218)turn(1);
+                else inspect();
+            }
+            return;
+        }
+        if(!speaker&&p.y>=144&&p.y<179&&p.x>=222){inspect();return;}
+        clearMessage();
         if(phase==Phase::Menu){
             if(p.y>=144)choose((p.y-144)/14);
             return;
@@ -116,10 +171,40 @@ struct Preview {
         for(const auto& obj:room().objects){
             if(obj.id!=0&&obj.contains(p)){target=&obj;break;}
         }
+        resolved=false;
         if(target&&target->interactAtDistance)hero.path.clear();
         else hero.walk(room().map,target?target->approach:p);
     }
+    void interact(){
+        // El destino sigue seleccionado para mostrar su nombre, pero el clic se consume una vez.
+        resolved=true;
+        hero.facing=Direction(target->facing);
+        if(!target->interactAtDistance){
+            auto arrival=nearest(room().map,target->approach);
+            if(arrival.area<0||hero.pos!=arrival.point)return;
+        }
+        const auto key=std::pair{index,target->id};
+        auto rule=rules.find(key);
+        if(rule!=rules.end()){
+            const auto& r=rule->second;
+            if(!r.required.empty()&&flags.contains(r.required)!=r.expected){
+                message=r.blocked.substr(0,72);
+                return;
+            }
+            if(!r.change.empty()){
+                if(r.value)flags.insert(r.change);
+                else flags.erase(r.change);
+            }
+        }
+        const auto* source=target;
+        if(auto exit=exits.find(key);exit!=exits.end())open(exit->second);
+        if(rule!=rules.end()){
+            message=rule->second.success.substr(0,72);
+            if(!target&&!message.empty())sourceName=source->name;
+        }
+    }
     void step(){
+        if(inspecting)return;
         ++ticks;
         hero.step();
         if(phase==Phase::Approach&&hero.path.empty()){
@@ -129,17 +214,7 @@ struct Preview {
                 phase=Phase::Greeting;
             }
         }
-        if(target&&hero.path.empty()){
-            hero.facing=Direction(target->facing);
-            auto exit=exits.find({index,target->id});
-            if(exit!=exits.end()){
-                const auto arrival=nearest(room().map,target->approach);
-                if(target->interactAtDistance||(arrival.area>=0&&hero.pos==arrival.point)){
-                    open(exit->second);
-                    return;
-                }
-            }
-        }
+        if(target&&!resolved&&hero.path.empty())interact();
         int goal=std::clamp(hero.pos.x-160,0,std::max(0,room().background.width-320));
         screen.camera+=std::clamp(goal-screen.camera,-6,6);
     }
@@ -152,7 +227,9 @@ struct Preview {
     }
     void draw(){
         const auto& r=room();
-        screen.palette=r.colors;screen.mask=r.mask;screen.background(r.background,0);
+        screen.palette=r.colors;screen.mask=r.mask;
+        if(inspecting){drawVariables();return;}
+        screen.background(r.background,0);
         for(const auto& actor:actors.at(index))drawActor(screen,actor);
         auto area=nearest(r.map,hero.pos).area;
         if(area>=0){
@@ -161,9 +238,14 @@ struct Preview {
         }
         std::fill(screen.pixels.begin()+320*144,screen.pixels.end(),0xff091d32);
         if(speaker&&phase!=Phase::Approach){drawDialogue();return;}
-        screen.label(rooms[index].first,{5,148},14);
+        if(!message.empty())screen.speech(message,hero.pos.x-screen.camera,hero.pos.y-53,15);
+        std::u32string_view title=rooms[index].first;
+        while(!title.empty()&&screen.textWidth(title)>211)title.remove_suffix(1);
+        screen.label(title,{5,148},14);
+        if(!speaker)screen.label(U"Variables",{234,148},11);
         if(speaker)screen.label(speaker->dialogue.name,{5,162},15);
         else if(target)screen.label(target->name,{5,162},15);
+        else if(!sourceName.empty())screen.label(sourceName,{5,162},15);
         else screen.label(U"Pulsa para caminar",{5,162},15);
         screen.label(U"< Anterior",{5,183},11);
         screen.label(U"Salir",{142,183},14);

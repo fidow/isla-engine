@@ -1,6 +1,6 @@
 """Compila sólo PNG, JSON y texto independiente. No lee MONKEY ni src."""
 import json,sys
-from ramas import emit_graph
+from ramas import emit_graph, validate_rule
 from pathlib import Path
 from PIL import Image
 base=Path(__file__).resolve().parents[1]
@@ -664,12 +664,22 @@ def export():
     costumes={}
     indices={}
     links={}
+    rules={}
     for path in sorted((base/'game/rooms').glob('[1-9][0-9][0-9][0-9].json')):
         data=json.loads(path.read_bytes())
         if 'background' not in data:continue
         indices[path.stem]=len(entries)
         actors.append(workshop_actors(path.name,data,costumes))
         objects={obj['id'] for obj in data['objects']}
+        for obj in data['objects']:
+            if 'rule' not in obj:continue
+            number=obj['id']
+            if type(number)!=int or number<=0 or (len(entries),number) in rules:
+                raise ValueError(f'{path.name}: regla sin objeto válido')
+            rule=obj['rule']
+            try:validate_rule(rule)
+            except ValueError as e:raise ValueError(f'{path.name}, objeto {number}: {e}') from e
+            rules[len(entries),number]=rule
         for link in data.get('transitions',[]):
             obj=link['object']
             key=(len(entries),obj)
@@ -681,6 +691,13 @@ def export():
         room(path.stem)
         emit('}')
         entries.append(seq(['U'+json.dumps(path.stem+' '+data['name'],ensure_ascii=False),'&'+label+'::scene']))
+    emit('struct Rule{std::string required; bool expected; std::string change; bool value; std::u32string blocked,success;};')
+    emit('inline const std::map<std::pair<int,int>,Rule> rules={')
+    for key,rule in rules.items():
+        fields=[json.dumps(rule[k]) for k in ('required','expected','change','value')]
+        fields+=['U'+json.dumps(rule[k],ensure_ascii=False) for k in ('blocked','success')]
+        emit(seq([seq(key),seq(fields)])+',')
+    emit('};')
     emit('inline const std::map<std::pair<int,int>,int> exits={')
     for key,destination in links.items():
         if destination not in indices or indices[destination]==key[0]:

@@ -6,6 +6,83 @@ root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
 from editor.servidor import server,room_ids
 
+def test_rules(page,origin,source):
+    # El cajón de la sala original no admite reglas, el de su copia sí.
+    original=source.read_bytes()
+    assert not page.is_visible('#ruleTools')
+    page.click('#newRoomButton')
+    page.fill('#roomTitle','Camarote con llave')
+    with page.expect_response('**/create-room') as created:
+        page.click('#confirmRoom')
+    assert created.value.ok,created.value.text()
+    room=created.value.json()['id']
+    page.wait_for_selector(f'#path:text("{room}.json")')
+    target=source.with_name(room+'.json')
+    before=json.loads(target.read_bytes())
+    assert before['objects'][0]['id']==0 and not page.is_visible('#ruleTools')
+    # En una copia el editor hace explícito el valor de interacción a distancia.
+    next(obj for obj in before['objects'] if obj['id']==89).setdefault('interactAtDistance',False)
+    page.click('#list button[value="89"]')
+    assert page.is_visible('#ruleTools') and not page.is_checked('#ruleEnabled')
+    page.check('#ruleEnabled')
+    assert page.is_disabled('#ruleExpected') and page.is_disabled('#ruleValue')
+    page.fill('#ruleRequired','llave')
+    assert page.is_disabled('#save')
+    page.fill('#ruleBlocked','Falta llave')
+    page.fill('#ruleChange','abierta')
+    page.fill('#ruleSuccess','Abierta')
+    for field,bad,good in (('#ruleRequired','2llaves','llave'),('#ruleChange','sin llave','abierta'),
+                           ('#ruleBlocked','@','Falta llave'),('#ruleSuccess','Abiert@','Abierta')):
+        page.fill(field,bad)
+        assert page.is_disabled('#save'),bad
+        page.fill(field,good)
+    page.select_option('#ruleExpected','false')
+    page.select_option('#ruleValue','false')
+    rule=dict(required='llave',expected=False,change='abierta',value=False,blocked='Falta llave',success='Abierta')
+    def save_rule(value):
+        with page.expect_response('**/save-room') as saved:
+            page.click('#save')
+        assert saved.value.ok,saved.value.text()
+        assert saved.value.request.post_data_json['rule']==value
+        page.wait_for_selector('#status:text("Guardado.")')
+    save_rule(rule)
+    current=json.loads(target.read_bytes())
+    assert next(obj for obj in current['objects'] if obj['id']==89).pop('rule')==rule
+    assert current==before
+
+    def payload(path,number):
+        data=page.request.get(origin+'/room/'+path.stem).json()
+        obj=next(o for o in data['room']['objects'] if o['id']==number)
+        coords=[obj['x'],obj['y'],obj['width'],obj['height'],*obj['approach'],obj['facing']]
+        return dict(room=path.stem,revision=data['revision'],id=number,coords=coords)
+    def post(data):
+        return page.request.post(origin+'/save-room',headers={'Origin':origin},data=data)
+    raw=target.read_bytes()
+    editable=payload(target,89)
+    for invalid in (dict(required='Llave'),dict(change='a'*25),dict(change='dos-llaves'),
+                    dict(blocked=''),dict(success='@'),dict(blocked='x'*73),dict(expected=1),dict(value='true')):
+        assert post(dict(editable,rule={**rule,**invalid})).status==400,invalid
+    for path,number in ((source,89),(target,0)):
+        assert post(dict(payload(path,number),rule=rule)).status==400
+    assert target.read_bytes()==raw and source.read_bytes()==original
+    # Un cliente que solo actualiza coordenadas debe conservar la regla.
+    assert post(editable).ok and target.read_bytes()==raw
+    page.reload()
+    page.wait_for_selector('#path:text("0038.json")')
+    page.select_option('#room',room)
+    page.wait_for_selector(f'#path:text("{room}.json")')
+    page.click('#list button[value="89"]')
+    assert page.is_checked('#ruleEnabled') and page.is_disabled('#save')
+    for key,value in rule.items():
+        expected=str(value).lower() if isinstance(value,bool) else value
+        assert page.input_value('#rule'+key.capitalize())==expected,key
+    page.uncheck('#ruleEnabled')
+    page.click('#undo')
+    assert page.is_checked('#ruleEnabled') and page.is_disabled('#save')
+    page.uncheck('#ruleEnabled')
+    save_rule(None)
+    assert json.loads(target.read_bytes())==before and source.read_bytes()==original
+
 with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     temp=Path(name)
     for folder in ('assets','game'):
@@ -80,6 +157,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         page.select_option('#room','0007')
         page.locator('#list button[value="89"]').click()
         assert page.input_value('#coord4')=='122'
+        test_rules(page,http.origin,source)
         page.select_option('#room','0016')
         page.locator('#list button[value="246"]').click()
         page.fill('#coord4','281')

@@ -129,6 +129,22 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         assert first!=target and source.read_bytes()==old and not errors,errors
         browser.close()
         http.shutdown()
+    # El objeto 496 se usa en las dos salas para verificar que cada regla
+    # pertenece a la pareja sala/objeto. La salida normal 494 sigue libre.
+    def puzzle(path,number,title,remote,rule):
+        _,_,revision,data=read_room(rooms,path.stem)
+        obj=next(o for o in data['objects'] if o['id']==number)
+        coords=[obj[k] for k in ('x','y','width','height')]+[241,106,2]
+        save_room(rooms,temp/'copies',dict(room=path.stem,revision=revision,id=number,
+                  coords=coords,title=title,interactAtDistance=remote,rule=rule))
+        saved=read_room(rooms,path.stem)[3]
+        assert next(o for o in saved['objects'] if o['id']==number)['rule']==rule
+    puzzle(first,496,'Llave',False,dict(required='llave',expected=False,change='llave',value=True,
+                                         blocked='Ya tienes la llave',success='Llave recogida'))
+    puzzle(first,created['id'],'Pasadizo',True,dict(required='llave',expected=True,change='abierta',value=True,
+                                                     blocked='Falta llave',success='Abierta'))
+    puzzle(target,496,'Devolver',True,dict(required='abierta',expected=True,change='llave',value=False,
+                                           blocked='Pasadizo cerrado',success='Llave devuelta'))
     subprocess.run([sys.executable,'tools/recursos.py','recursos.hpp'],cwd=temp,check=True)
     if '--cxx' in sys.argv:
         dest=root/'build/prueba-salas'

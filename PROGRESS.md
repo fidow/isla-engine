@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.14 · Puzles en salas personalizadas
+
+Los objetos de F7 pueden exigir una variable activa o inactiva, cambiar otra y mostrar mensajes de éxito o bloqueo. El estado se conserva entre salas hasta cerrar el visor. El panel **Variables** pausa la simulación y permite consultar diez nombres por página. Las condiciones se aplican al interactuar con objetos y no impiden saltar de sala con las flechas de depuración.
+
+El servidor y el generador de C++ comparten la validación en `tools/ramas.py`. Las reglas se guardan en `objects[].rule` en los JSON de salas nuevas. Véase [el ejemplo de la llave](editor/README.md#probar-una-puerta-con-llave). Las variables son booleanas y aún no están conectadas al inventario ni a la historia principal.
+
+Para probarlo, ejecuta `python tests/editor_salas.py` y `python tests/editor_crear.py --cxx`. La segunda prueba genera dos salas en una copia y guarda `recursos.hpp` en `build/prueba-salas`. Compila `tests/prueba_salas.cpp` como C++20 con esa carpeta y la raíz incluidas. Para probar en Chromium, compila el juego web con esta misma cabecera y ejecuta `python tests/visor_salas.py` pasando la carpeta de la web como argumento.
+
 ## 0.62.13 · Estado del laberinto, la puerta de Meathook y los banderines
 
 - Los guiones LS 200, 201 y 213 de la sala 39 retiran la entrada y el detalle examinado cuando se sustituye su mitad. El juego conserva el contador de reacciones y admite guardados anteriores con referencias obsoletas. El editor ajusta el selector de entrada al continuar.

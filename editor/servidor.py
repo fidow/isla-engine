@@ -15,7 +15,7 @@ if __package__:
 else:
     import animaciones,laberinto,capas
     from caminos import PathError,apply_paths,connections,preview,nearest,walk_frames
-from ramas import validate, GraphError, FLAGS, TOPICS
+from ramas import validate_rule, validate, GraphError, FLAGS, TOPICS
 books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','respuestas','callejon','astillero','boda','desenlace','creditos')
 static={f'/{p}':base/p for p in ['editor.js','estilo.css']}
 static['/']=base/'index.html'
@@ -147,6 +147,7 @@ def create_room(folder,request):
     data['name']=title.strip()
     data['background']=data.get('background',source)
     data['objects']=editable_objects(source,data)
+    for obj in data['objects']:obj.pop('rule',None)
     data['transitions']=[]
     data['actors']=[]
     if not custom_id(source):
@@ -221,6 +222,13 @@ def save_room(folder,backups,request):
         remote=request['interactAtDistance']
         if (not custom and 'interactAtDistance' not in obj) or type(remote)!=bool:raise ValueError
         obj['interactAtDistance']=remote
+    if 'rule' in request:
+        if not custom:raise PathError('Solo puedes asignar reglas a objetos de salas nuevas.')
+        rule=request['rule']
+        if rule is None:obj.pop('rule',None)
+        else:
+            validate_rule(rule)
+            obj['rule']=rule
     if 'destination' in request:
         dest=request['destination']
         if not custom_id(name) or not number:raise ValueError
