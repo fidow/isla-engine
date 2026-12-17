@@ -940,7 +940,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 50,OC_0612,sin revisar,,,src/salas/DISK_0005/LE/LF_0050/RO/OC_0612.sc,5a504c01d81cb84a43de4d7cd12ebd069151e8cb6fb0d063d94fb8b15027b211
 51,EN,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/EN.sc,c3faadbde0252970487cef2c035357fc2b4529f5a12ebec2bf3b9b442ba4d5e4
 51,EX,parcial,game/rooms/circo.hpp,Cierre de la música y del diálogo al volver al claro,src/salas/DISK_0005/LE/LF_0051/RO/EX.sc,e43b69da306ee47fefa9021b7fc21619c5e7fbaf462eb38bb1b41bdc7d8b0902
-51,LS_0200,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/LS_0200.sc,0975fbee4c640a54c1d32d2192c45935bff5bdc66c6aa6803b299832871aaa74
+51,LS_0200,parcial,game/rooms/circo.hpp,"Dar un objeto visible a cualquiera de los hermanos, rechazo y uso directo de la cacerola",src/salas/DISK_0005/LE/LF_0051/RO/LS_0200.sc,0975fbee4c640a54c1d32d2192c45935bff5bdc66c6aa6803b299832871aaa74
 51,LS_0201,parcial,game/rooms/circo.hpp,Espera aleatoria antes de dibujar cada uno de los tres cuadros de la llama,src/salas/DISK_0005/LE/LF_0051/RO/LS_0201.sc,0d524860459f8fceb2d8305a198776fd9c2518fb2fe94088133b2390a073a4e8
 51,LS_0202,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/LS_0202.sc,91a83848f8df4afbea7abc0aae1b0a2c84ad8929794ea481bf67fd2e68cd386d
 51,LS_0203,parcial,game/rooms/circo.hpp,"Secuencia del cañón, humo, sonidos 61 y 62, trayectoria y retirada de la cacerola",src/salas/DISK_0005/LE/LF_0051/RO/LS_0203.sc,5f7cd827d60ee8121e609a76da8774c1de2d6eafed0be666fcd7c61e3bf788ea

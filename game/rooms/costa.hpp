@@ -1644,16 +1644,20 @@ class Coast : public Mirador {
         return layoutChoices(screen,labels);
     }
     // La fila de órdenes y el inventario comparten nombres y zonas de selección.
-    struct Slot {
-        int id;
-        std::u32string name;
-        Point origin;
-        int end;
-        bool contains(Point p)const{
-            return p.x>=(origin.x==261?255:origin.x)&&p.x<end&&p.y>=origin.y&&p.y<origin.y+9;
-        }
-    };
+    using Slot=InventorySlot;
     using Slots=std::vector<Slot>;
+    bool hasItemPages()const{
+        return pirates.minutes||yard.compass||shop.hasCredit()||estateState.raided
+            ||(voodoo.chicken&&estateState.vase)||(shop.mintBought&&!prison.fresh);
+    }
+    bool turnItemPage(Point p){
+        if(p.x<63||p.x>=150||p.y<189||p.y>=200||!hasItemPages())return false;
+        if(estateState.showLoot&&!showStan&&!showMugs&&barTalk.memory.allTrials())showMugs=true;
+        else if(estateState.showLoot&&!showStan&&yard.compass){showStan=true;showMugs=false;}
+        else{showStan=showMugs=false;estateState.showLoot=!estateState.showLoot;}
+        selectVerb(Verb::Walk);
+        return true;
+    }
     Slots inventorySlots()const{
         Slots slots;
         auto add=[&](int id,std::u32string name,int row,int x=157,int end=320){
@@ -1706,6 +1710,10 @@ class Coast : public Mirador {
         for(auto& slot:slots){
             if(slot.id==selectedItem())first=&slot;
             if(slot.contains(actions.cursor))hover=&slot;
+        }
+        if(location==Location::Tent&&show.inventory()&&first&&actions.selected==Verb::Give){
+            Point world{actions.cursor.x+screen.camera,actions.cursor.y};
+            return actions.sentence(show.brotherAt(world)?U"Fettucini Brothers":U"",first->name,U"a");
         }
         auto target=hit(actions.cursor);
         std::u32string_view name;
@@ -1764,7 +1772,7 @@ class Coast : public Mirador {
                 screen.label(U"Objetos >",{63,189},14);
                 return;
             }
-            if(pirates.minutes||yard.compass||shop.hasCredit()||estateState.raided||(voodoo.chicken&&estateState.vase)||(shop.mintBought&&!prison.fresh))screen.label(!estateState.showLoot?U"Objetos >":showStan?U"< Volver":barTalk.memory.allTrials()&&!showMugs?U"Jarras >":yard.compass?U"Stan >":U"< Volver",{63,189},14);
+            if(hasItemPages())screen.label(!estateState.showLoot?U"Objetos >":showStan?U"< Volver":barTalk.memory.allTrials()&&!showMugs?U"Jarras >":yard.compass?U"Stan >":U"< Volver",{63,189},14);
             if(missingRoom){
                 auto id=std::to_string(missingRoom);
                 screen.label(U"Sala "+std::u32string(id.begin(),id.end())+U" pendiente",{155,182},8);
@@ -2416,7 +2424,8 @@ public:
         if(location==Location::Tent){
             actions.cursor=p;
             for(auto& c:choices())if(c.overText(screen,p)){show.select(c.index);return;}
-            show.click(p,screen,actions,food,hero,secondary);
+            if(show.inventory()&&turnItemPage(p))return;
+            show.click(p,screen,actions,food,hero,secondary,inventorySlots());
             return;
         }
         if(barTalk.active()){
@@ -2474,12 +2483,7 @@ public:
                     food.selected=-1;actions.selected=Verb::Walk;
                 }else{food.selected=391;actions.selected=Verb::Use;}
             }
-            else if((pirates.minutes||yard.compass||shop.hasCredit()||estateState.raided||(voodoo.chicken&&estateState.vase)||(shop.mintBought&&!prison.fresh))&&p.x>=63&&p.x<150&&p.y>=189){
-                if(estateState.showLoot&&!showStan&&!showMugs&&barTalk.memory.allTrials())showMugs=true;
-                else if(estateState.showLoot&&!showStan&&yard.compass){showStan=true;showMugs=false;}
-                else{showStan=showMugs=false;estateState.showLoot=!estateState.showLoot;}
-                food.selected=-1;actions.selected=Verb::Walk;
-            }
+            else if(turnItemPage(p))return;
             else if(estateState.showLoot&&p.x>=155){
                 constexpr const char* names[]={"toolLook","manualLook","lipsLook","sprayLook"};
                 if(p.y<153||p.y>=198)return;

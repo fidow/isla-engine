@@ -8,6 +8,16 @@ LS 200 reúne dos acciones en 0021. Dar un objeto al hermano 3 o 4 conserva el d
 
 LS 210 contiene otra comprobación de 333 y dos acciones de cinco pasos. Omite el cambio de traje, la espera adicional y la aprobación. No se encontró ninguna llamada a LS 210 desde la sala 51 ni una asignación de ese número como controlador. El motor sigue la ruta de LS 200 en ambas acciones de inventario. La cacerola se consume en LS 203, 00CB, tras el aterrizaje.
 
+## Selección del objeto y destinatario
+
+En SC 4, 032B–036C, Ir a sobre una ranura termina sin seleccionar el objeto. Dar registra el primer objeto y activa la espera de destinatario en 03D5–03E1. LS 200, 0007–0021 y 00B3–00BA, comprueba el verbo, el objeto seleccionado y el actor bajo el cursor. La comparación con la cacerola llega después de la aproximación y del giro, en 0032. La alternativa de Usar se comprueba en 00E6–0125.
+
+LS 204 da a los actores 3 y 4 la clase 133 y el mismo nombre de interfaz. Las presentaciones de LS 207 en 0704 y 0734 identifican al actor 3 como Alfredo, situado a la izquierda y con tinta 13. El actor 4 es Bill, a la derecha y con tinta 10. En la frase de la interfaz ambos conservan «Fettucini Brothers».
+
+La carpa recibe la misma lista de ranuras que dibuja el panel. Las coordenadas de la segunda columna ya no se resuelven como si fueran objetos de cocina. El cambio de página cancela la selección. Al hacer clic en un hermano se vuelve a comprobar que el objeto esté entre los visibles. Un rechazo deja el inventario intacto. Los objetos con identificadores locales negativos, como las actas, se distinguen del valor reservado para la ausencia de selección.
+
+En `tests/pueblo.cpp` se ejercitan las dos columnas, las actas en otra página, el pollo, los doblones, ambos hermanos y la cacerola. `tests/circo.py` compara los píxeles de la negativa sobre cada actor, muestra el casco y comprueba el saldo tras el pago y la compra del mapa. La detección de los hermanos todavía usa dos rectángulos. La acción Mirar en la carpa solo incluye las descripciones de los tres objetos de cocina.
+
 ## Del casco al cañón
 
 LS 207 ordena la acción 8 durante la segunda frase de los hermanos en 0E0C y la acción 6 al caminar en 0E1F. Ambas se ejecutan con el traje normal. Tras orientar a los tres actores, 0E40–0E42 espera tres pasos antes de las instrucciones. El bloque que comienza en 0E43 permite omitir las instrucciones y detener LS 202.

@@ -1602,10 +1602,10 @@ int main(){
         game.step();
         const auto& show=game.show;
         int moved=std::max(0,tick-9);
-        CHECK((show.bill.pos==Point{100+8*moved,110+2*moved}));
-        CHECK((show.alfredo.pos==Point{115+12*moved,110+2*moved}));
-        if(tick<3)CHECK(show.bill.facing==Right&&show.alfredo.facing==Left);
-        if(tick>=3&&tick<=9)CHECK(show.bill.facing==Front&&show.alfredo.facing==Front);
+        CHECK((show.alfredo.pos==Point{100+8*moved,110+2*moved}));
+        CHECK((show.bill.pos==Point{115+12*moved,110+2*moved}));
+        if(tick<3)CHECK(show.alfredo.facing==Right&&show.bill.facing==Left);
+        if(tick>=3&&tick<=9)CHECK(show.alfredo.facing==Front&&show.bill.facing==Front);
         if(tick==10)CHECK(!show.lines.empty()&&show.lines.current().voice==Voice::Player);
     }
     waitFor(Offer);
@@ -1636,7 +1636,7 @@ int main(){
     CHECK(game.show.inventory()&&game.food.place[Kitchen::Meat]==Kitchen::Bag);
     for(int brother:{3,4}){
         game.key('g');game.click({170,164});
-        auto foot=brother==3?game.show.bill.pos:game.show.alfredo.pos;
+        auto foot=brother==3?game.show.alfredo.pos:game.show.bill.pos;
         game.click({foot.x-game.screen.camera,foot.y-12});
         CHECK(game.show.phase==ShowItem&&!game.show.inventory());
         for(int i=0;i<60&&game.show.lines.empty();++i)game.step();
@@ -1646,6 +1646,50 @@ int main(){
         CHECK(game.food.place[Kitchen::Meat]==Kitchen::Bag);
         game.skip();
     }
+    // Las dos columnas y las otras páginas deben usar los mismos objetos que el panel.
+    {
+        const auto balance=game.purse.balance;
+        const bool spade=game.shop.spade.held,sword=game.shop.blade.held;
+        const bool minutes=game.pirates.minutes,chicken=game.voodoo.chicken;
+        game.purse.balance=2;
+        game.shop.spade.held=game.shop.blade.held=game.pirates.minutes=game.voodoo.chicken=true;
+        const auto kitchen=game.food.place;
+        game.click({170,175});
+        CHECK(game.actions.selected==Verb::Walk&&game.food.selected==-1);
+        game.key('u');game.click({270,175});
+        CHECK(game.show.inventory()&&game.food.selected==-1);
+        auto rejectGift=[&](Point item,int id,int actor){
+            game.key('g');game.click(item);
+            CHECK(game.food.selected==id&&game.actions.selected==Verb::Give);
+            const auto foot=actor==3?game.show.alfredo.pos:game.show.bill.pos;
+            game.actions.cursor={foot.x-game.screen.camera,foot.y-12};
+            CHECK(game.commandTitle().ends_with(U" a Fettucini Brothers"));
+            game.click(game.actions.cursor);
+            CHECK(game.show.phase==ShowItem&&game.show.shownItem==id);
+            CHECK(game.food.selected==-1&&game.actions.selected==Verb::Walk);
+            for(int i=0;i<60&&game.show.lines.empty();++i)game.step();
+            CHECK(game.show.phase==Give&&!game.show.lines.empty());
+            CHECK(game.show.lines.current().pose==actor);
+            CHECK(game.show.lines.current().text==circus::script.at(circus::Cue::invalid).front());
+            CHECK(game.purse.balance==2&&game.food.place==kitchen);
+            game.skip();
+        };
+        rejectGift({175,155},497,3);
+        rejectGift({270,175},410,4);
+        rejectGift({270,182},402,3);
+        rejectGift({20,192},391,4);
+        game.key('g');game.click({170,175});game.click({70,191});
+        CHECK(game.estateState.showLoot&&game.food.selected==-1);
+        game.click({148,105});
+        CHECK(game.show.inventory());
+        rejectGift({270,155},-3,3);
+        game.click({70,191});
+        CHECK(!game.estateState.showLoot&&game.shop.spade.held&&game.shop.blade.held);
+        CHECK(game.pirates.minutes&&game.voodoo.chicken);
+        game.purse.balance=balance;
+        game.shop.spade.held=spade;game.shop.blade.held=sword;
+        game.pirates.minutes=minutes;game.voodoo.chicken=chicken;
+    }
     // LS 200 también admite Usar la cacerola directamente en el inventario.
     {
         auto show=game.show;
@@ -1654,7 +1698,8 @@ int main(){
         auto town=game.town;
         game.key('u');
         auto actions=game.actions;
-        show.click({170,175},game.screen,actions,food,hero,false);
+        const InventorySlot pan[]={{Kitchen::Pan,U"cacerola",{157,171},255}};
+        show.click({170,175},game.screen,actions,food,hero,false,pan);
         CHECK(show.phase==ShowItem&&actions.selected==Verb::Walk);
         for(int i=0;i<60&&show.phase!=Approval;++i)
             show.step(hero,game.screen,town,food,game.purse,game.effects);
@@ -1685,7 +1730,7 @@ int main(){
     game.click({80,60});game.step();
     CHECK(game.show.phase==WalkAcross&&game.hero.pose==6&&!game.hero.path.empty());
     waitFor(AtCannon);
-    CHECK(game.hero.pose==0&&game.hero.facing==Front&&game.show.bill.facing==Back&&game.show.alfredo.facing==Left);
+    CHECK(game.hero.pose==0&&game.hero.facing==Front&&game.show.alfredo.facing==Back&&game.show.bill.facing==Left);
     for(int i=0;i<3;++i){
         CHECK(game.show.phase==AtCannon&&game.show.lines.empty());
         game.step();

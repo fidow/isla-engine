@@ -13,7 +13,7 @@ struct Show {
     static constexpr int fee=478;
     bool heard=false,agreed=false,paid=false;
     Phase phase=Phase::Enter;
-    Actor bill{brothers,{100,110},Right},alfredo{brothers,{115,110},Left};
+    Actor alfredo{brothers,{100,110},Right},bill{brothers,{115,110},Left};
     Actor airborne{stunt,{239,36},Front};
     Dialogue lines,argument,echo;
     int ticks=0,flame=0,flicker=0,dispute=0;
@@ -40,12 +40,12 @@ struct Show {
         music=true;dispute=0;flame=-1;flicker=0;
         lines.clear();argument.clear();echo.clear();
         // LS 204 reinicia ambos actores incluso al volver tras rechazar la oferta.
-        bill.path.clear();alfredo.path.clear();
-        bill.tick=alfredo.tick=0;
-        bill.pose=0;alfredo.pose=8;
+        alfredo.path.clear();bill.path.clear();
+        alfredo.tick=bill.tick=0;
+        alfredo.pose=0;bill.pose=8;
         recipient=3;shownItem=-1;
-        bill.pos={100,110};alfredo.pos={115,110};
-        bill.facing=Right;alfredo.facing=Left;
+        alfredo.pos={100,110};bill.pos={115,110};
+        alfredo.facing=Right;bill.facing=Left;
         hero.pos=approach616;hero.walk(walkmap,{243,135});
         screen.camera=64;
         if(!heard)exchange(Cue::discussion1,Cue::discussion10);
@@ -102,48 +102,57 @@ struct Show {
     // LS 200. Al dar un objeto responde el hermano señalado. Usar la
     // cacerola desde el inventario lleva a la misma demostración.
     int recipient=3,shownItem=-1;
+    int brotherAt(Point world)const{
+        auto hit=[&](Point pos){
+            return std::abs(world.x-pos.x)<20&&world.y>=pos.y-55&&world.y<=pos.y;
+        };
+        return hit(alfredo.pos)?3:hit(bill.pos)?4:0;
+    }
     void give(int item,Kitchen& food,Actor& hero,int brother=3){
-        if(!inventory()||item<0||item>2||food.place[item]!=Kitchen::Bag)return;
+        if(!inventory()||item==-1)return;
+        if(item>=Kitchen::Meat&&item<=Kitchen::Fish&&food.place[item]!=Kitchen::Bag)return;
         food.selected=food.usingItem=-1;
         recipient=brother;shownItem=item;
         hero.walk(walkmap,{243,135});
         change(Phase::ShowItem);
     }
-    void click(Point p,Screen& screen,Actions& actions,Kitchen& food,Actor& hero,bool secondary){
+    void click(Point p,Screen& screen,Actions& actions,Kitchen& food,Actor& hero,bool secondary,
+               std::span<const InventorySlot> slots){
         if(!lines.empty()){lines.advance();return;}
         if(!inventory())return;
+        auto reset=[&](){food.selected=food.usingItem=-1;actions.selected=Verb::Walk;};
         auto button=Actions::hit(p);
-        if(button>=0){actions.selected=verbs[button].verb;food.selected=-1;return;}
-        if(p.x>=157&&p.y>=162&&p.y<189){
-            int index=(p.y-162)/9;
-            if(food.place[index]!=Kitchen::Bag)return;
+        if(button>=0){reset();actions.selected=verbs[button].verb;return;}
+        for(const auto& slot:slots)if(slot.contains(p)){
             if(secondary||actions.selected==Verb::Look){
-                lines.say(Voice::Player,Kitchen::description(index),1);
-                food.selected=food.usingItem=-1;
-                actions.selected=Verb::Walk;return;
+                if(slot.id>=Kitchen::Meat&&slot.id<=Kitchen::Fish)
+                    lines.say(Voice::Player,Kitchen::description(slot.id),1);
+                reset();return;
             }
             if(actions.selected==Verb::Use){
-                // LS 200, 00E6. Solo la cacerola se demuestra sin destinatario.
-                if(index==Kitchen::Pan)give(index,food,hero);
-                else food.selected=food.usingItem=-1;
-                actions.selected=Verb::Walk;return;
+                if(slot.id==Kitchen::Pan)give(slot.id,food,hero);
+                reset();return;
             }
-            actions.selected=Verb::Give;food.selected=index;
+            if(actions.selected==Verb::Give)food.selected=slot.id;
             return;
         }
         if(p.y<0||p.y>=144||p.x<0||p.x>=320)return;
         Point world{p.x+screen.camera,p.y};
         if(scene.find(world)&&actions.selected==Verb::Walk){change(Phase::Exit);return;}
-        for(auto pos:{bill.pos,alfredo.pos})if(std::abs(world.x-pos.x)<20&&world.y>=pos.y-55&&world.y<=pos.y){
-            give(food.selected,food,hero,pos==alfredo.pos?4:3);actions.selected=Verb::Walk;return;
+        int actor=brotherAt(world);
+        if(actor&&actions.selected==Verb::Give){
+            for(const auto& slot:slots)if(slot.id==food.selected){
+                give(slot.id,food,hero,actor);break;
+            }
         }
+        reset();
     }
     bool step(Actor& hero,Screen& screen,Town& town,Kitchen& food,Purse& purse,audio::Effects& effects){
         using enum Cue;
         // LS 201 espera entre 6 y 16 unidades a 60 Hz antes de cada cambio.
         if(!flicker)flicker=(7+town.random(11))/2;
         if(!--flicker)flame=town.random(3);
-        hero.step();bill.step();alfredo.step();
+        hero.step();alfredo.step();bill.step();
         lines.step();echo.step();
         // LS 207, 0E0C. Guybrush aún lleva el traje normal.
         if(phase==Phase::Follow&&!lines.empty()&&lines.current().pose==4&&hero.pose!=8){
@@ -166,16 +175,16 @@ struct Show {
         // LS 209 interrumpe la discusión. LS 207 y 208 siguen mientras habla Guybrush.
         if(phase==Phase::Approach&&ticks<23){
             ++ticks;
-            if(ticks==3)bill.facing=alfredo.facing=Front;
+            if(ticks==3)alfredo.facing=bill.facing=Front;
             if(ticks>9){
                 int moved=ticks-9;
-                bill.pos={100+8*moved,110+2*moved};
-                alfredo.pos={115+12*moved,110+2*moved};
+                alfredo.pos={100+8*moved,110+2*moved};
+                bill.pos={115+12*moved,110+2*moved};
             }
             return false;
         }
         if(phase==Phase::Approach&&ticks==23){
-            bill.facing=Right;alfredo.facing=Left;hero.facing=Front;
+            alfredo.facing=Right;bill.facing=Left;hero.facing=Front;
             ++ticks;
         }
         if(!lines.empty())return false;
@@ -210,13 +219,13 @@ struct Show {
             if(ticks==5){hero.pose=0;hero.tick=0;exchange(follow1,follow2);change(Phase::Follow);}
             break;
         case Phase::Follow:
-            alfredo.walk(walkmap,{360,125});bill.walk(walkmap,{396,143});
+            bill.walk(walkmap,{360,125});alfredo.walk(walkmap,{396,143});
             hero.walk(walkmap,{315,120});hero.pose=6;change(Phase::WalkAcross);break;
         case Phase::WalkAcross:
             if(hero.path.empty()){hero.facing=Front;hero.pose=0;}
-            if(alfredo.path.empty())alfredo.facing=Left;
-            if(hero.path.empty()&&bill.path.empty()&&alfredo.path.empty()){
-                bill.facing=Back;change(Phase::AtCannon);
+            if(bill.path.empty())bill.facing=Left;
+            if(hero.path.empty()&&alfredo.path.empty()&&bill.path.empty()){
+                alfredo.facing=Back;change(Phase::AtCannon);
             }
             break;
         case Phase::AtCannon:
@@ -279,10 +288,10 @@ struct Show {
             if(ticks==5){exchange(relief1,relief2);change(Phase::Relief);}
             break;
         case Phase::Relief:
-            bill.walk(walkmap,{150,115});alfredo.walk(walkmap,{190,115});change(Phase::Check);break;
+            alfredo.walk(walkmap,{150,115});bill.walk(walkmap,{190,115});change(Phase::Check);break;
         case Phase::Check:
-            if(bill.path.empty()&&alfredo.path.empty()){
-                bill.facing=Right;alfredo.facing=Left;
+            if(alfredo.path.empty()&&bill.path.empty()){
+                alfredo.facing=Right;bill.facing=Left;
                 exchange(question1,question2);change(Phase::Answer);
             }
             break;
@@ -303,15 +312,15 @@ struct Show {
         auto& current=phase==Phase::Interrupt?argument:lines;
         int who=current.empty()?0:current.current().pose;
         bool approaching=phase==Phase::Approach&&ticks>9&&ticks<=23;
-        bill.pose=approaching?2:0;
-        alfredo.pose=approaching||!alfredo.path.empty()?7:who==4?9:8;
-        bill.render(screen,0,255,false,who==3);
+        alfredo.pose=approaching?2:0;
+        bill.pose=approaching||!bill.path.empty()?7:who==4?9:8;
+        alfredo.render(screen,0,255,false,who==3);
         auto colors=std::array<Color,256>{};
         std::copy_n(scene.colors,256,colors.begin());
         colors[brothersSheet.colors[5]]=scene.colors[2];
         colors[brothersSheet.colors[13]]=scene.colors[10];
         screen.palette=colors.data();
-        alfredo.render(screen,0,255,false);
+        bill.render(screen,0,255,false);
         screen.palette=scene.colors;
         if(phase>=Phase::Flight&&phase<=Phase::Farewell)
             airborne.render(screen,0,255,false);
@@ -331,7 +340,7 @@ struct Show {
         }
         if(!echo.empty())screen.speech(echo.current().text,327-screen.camera,71,15);
         if(who){
-            Point foot=who==3?bill.pos:who==4?alfredo.pos:phase==Phase::Pay?airborne.pos:hero.pos;
+            Point foot=who==3?alfredo.pos:who==4?bill.pos:phase==Phase::Pay?airborne.pos:hero.pos;
             bool arguing=phase==Phase::Interrupt||phase==Phase::Enter;
             screen.speech(current.current().text,arguing?80:foot.x-screen.camera,arguing?40:foot.y-50,
                           who==3?13:who==4?10:15);

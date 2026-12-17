@@ -2,6 +2,7 @@
 #include "engine/graphics/screen.hpp"
 #include <functional>
 #include <optional>
+#include <span>
 namespace isla {
 enum class Verb { Open,Close,Push,Pull,Walk,Take,Talk,Give,Use,Look,TurnOn,TurnOff };
 struct Button { Verb verb; const char32_t* label; char key; };
@@ -12,6 +13,15 @@ inline constexpr Button verbs[]={
     {Verb::Talk,U"Hablar a",'t'}, {Verb::Give,U"Dar",'g'},
     {Verb::Use,U"Usar",'u'}, {Verb::Look,U"Mirar",'l'},
     {Verb::TurnOn,U"Encender",'n'}, {Verb::TurnOff,U"Apagar",'f'}
+};
+struct InventorySlot {
+    int id;
+    std::u32string name;
+    Point origin;
+    int end;
+    bool contains(Point p)const{
+        return p.x>=(origin.x==261?255:origin.x)&&p.x<end&&p.y>=origin.y&&p.y<origin.y+9;
+    }
 };
 struct ActionColors { int verb=2,selected=11,title=11,hover=14; };
 struct Actions {

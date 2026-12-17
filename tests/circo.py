@@ -94,6 +94,8 @@ with sync_playwright() as pw:
     # La ruta completa para obtener la cacerola se prueba sin inyección en pueblo.cpp.
     pan=200  # Kitchen::Pan, antes de los sufijos opcionales de la partida 23.
     assert state[:2]==['ISLA','23']
+    coins=2
+    state[9]=str(coins)
     state[pan]='1'
     state[27]='1'  # Circo descubierto en el mapa.
     load(52,215,118)
@@ -101,7 +103,7 @@ with sync_playwright() as pw:
     click(93,60)
     page.wait_for_timeout(650)
     stopped=save(52).split()
-    assert 200<int(stopped[3])<215,stopped
+    assert 200<int(stopped[3])<215 and int(stopped[9])==coins,stopped
     def press(key,delay=240):
         page.keyboard.press(key)
         page.wait_for_timeout(delay)
@@ -132,6 +134,13 @@ with sync_playwright() as pw:
     press('2')
     press('Escape')
     snap('circus-give')
+    # LS 200. La misma negativa debe salir de la boca del destinatario.
+    for brother,x,color in [('alfredo',212,13),('bill',283,10)]:
+        press('g')
+        click(175,155)
+        click(x-64,110)
+        visible('circus-coins-'+brother,speech(lines['invalid'][0],x,138,color))
+        press('Escape')
     press('u')
     click(175,175)
     visible('circus-pan',helmet,7)
@@ -144,7 +153,7 @@ with sync_playwright() as pw:
     for i in range(5):press('Escape',380)
     snap('circus-done')
     data=save(52).split()
-    assert data[9]=='478' and data[pan]=='3',data
+    assert int(data[9])==coins+478 and data[pan]=='3',data
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')
@@ -160,12 +169,12 @@ with sync_playwright() as pw:
     press('4');press('Escape')
     snap('seller-offer')
     press('2');press('Escape')
-    assert save(35).split()[9]=='378'
+    assert int(save(35).split()[9])==coins+478-100
     click(270,155)
     press('Escape')
     snap('treasure-map')
     click(150,90)
     page.wait_for_timeout(900)
-    assert save(35).split()[9]=='378'
+    assert int(save(35).split()[9])==coins+478-100
     assert not errors,errors
     browser.close()

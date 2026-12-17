@@ -38,6 +38,17 @@ if '--check' in sys.argv:
         listing=(room/f'LS_{number:04}.sc').read_text('utf8')
         return dict(re.findall(r'^([0-9A-F]{4}): (.+)$',listing,re.M))
     give=script(200)
+    assert give['0007']=='unless (Var[107] == 3) goto 00BD;'
+    assert give['000E']=='unless (Var[108]) goto 00BD;'
+    assert give['001A']=='unless (Local[3] == 3) goto 00B3;'
+    assert give['00B3']=='unless (Local[3] == 4) goto 00BD;'
+    assert give['00BA']=='goto 0021;'
+    assert give['010D']=='unless (Local[5] == 333) goto 0128;'
+    assert give['0114']=='unless (Var[107] == 8) goto 0128;'
+    assert give['0125']=='goto 0021;'
+    verbs=(root/'src/salas/DISK_0001/LE/LF_0010/SC_0004.sc').read_text('utf8')
+    assert '0339: unless (Var[107] != 10) goto 036C;' in verbs
+    assert '036C: stopScript(0);' in verbs and '03E1: Var[110] = 132;' in verbs
     assert give['0021']=='walkActorTo(VAR_EGO,243,135);'
     assert give['0028']=='WaitForActor(VAR_EGO);'
     assert give['0032']=='unless (Var[108] == 333) goto 0090;'
@@ -51,6 +62,12 @@ if '--check' in sys.argv:
         track=costume[str(4*action+2)]['0']
         assert not track['loop'] and track['frames']==list(range(5))[::1 if action==6 else -1]
     actors=script(204)
+    for address,ink in [('0005',13),('0021',10)]:
+        assert f'Name("Fettucini Brothers"),TalkColor({ink})' in actors[address]
+    assert actors['004C']=='setClass(3,[133]);' and actors['0053']=='setClass(4,[133]);'
+    intro=script(207)
+    assert intro['0704'].startswith('print(4,') and 'Mi hermano Alfredo' in intro['0704']
+    assert intro['0734'].startswith('print(3,') and 'mi hermano Bill' in intro['0734']
     assert actors['005D']=='putActor(3,100,110);' and actors['0066']=='putActor(4,115,110);'
     print('OK diálogos, actores y prueba de la cacerola')
 else:

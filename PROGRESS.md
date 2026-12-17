@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.24 · Ofrecer objetos en el circo
+
+Al pedir un casco, los hermanos aceptan que se les muestre cualquier objeto del inventario visible. Cada hermano responde a los intentos fallidos y solo aprueba la cacerola. La selección usa las mismas ranuras y páginas que el dibujo del panel. Ir a sobre una ranura deja la selección vacía. [Evidencia, pruebas y límites](research/circo.md).
+
 ## 0.62.23 · Llamar a la puerta del gimnasio
 
 Ir a permite acercarse sin llamar. Abrir, Usar y el clic derecho inician la llamada. Guybrush se aparta de la puerta, el entrenador abre y se gira para saludar. Si el jugador se marcha sin entrar, el entrenador da la espalda y cierra. Los efectos de apertura y cierre se disparan una vez. [Guiones, pruebas y límites](research/gimnasio.md).

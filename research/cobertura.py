@@ -285,7 +285,8 @@ partial(51,'EX','game/rooms/circo.hpp','Cierre de la música y del diálogo al v
 partial(10,'SC14',coast,'Selección de opciones y asociación de clics en la escena al verbo 123 en el diálogo de Bob')
 partial(10,'SC32',coast,'Posición inicial de las opciones y selección por teclas consecutivas en la carpa')
 partial(51,'LS204','game/rooms/circo.hpp','Inicio y reinicio de los hermanos, posiciones, colores y acciones del segundo actor')
-partial(51,'EN LS200 LS202 LS205 LS206 LS207 LS208 OC616 OC617 OC618 OC619','game/rooms/circo.hpp','Hermanos, casco, vuelo y recompensa')
+partial(51,'LS200','game/rooms/circo.hpp','Dar un objeto visible a cualquiera de los hermanos, rechazo y uso directo de la cacerola')
+partial(51,'EN LS202 LS205 LS206 LS207 LS208 OC616 OC617 OC618 OC619','game/rooms/circo.hpp','Hermanos, casco, vuelo y recompensa')
 partial(35,'LS218 OC449','game/dialogues/vendedor.hpp','Conversación y compraventa del mapa')
 partial(63,'EN SC120','game/dialogues/vendedor.hpp','Lectura del pergamino y pistas de baile')
 
