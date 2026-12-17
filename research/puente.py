@@ -12,9 +12,13 @@ def export(name,groups):
                 continue
             assert key not in result
             result[key]=[re.sub(r'\{continua[^}]*\}','',p).replace('{numero_194}','{saldo}') for p in pages]
+    if name=='gimnasio':
+        orders=src['043:SC#0139']
+        assert len(orders)==5 and all(len(line)==1 for line in orders)
+        result['drillOrders']=[line[0] for line in orders]
     file=root/f'game/dialogues/{name}.json'
     if '--check' in sys.argv:
-        assert json.loads(file.read_text('utf8')).keys()==result.keys()
+        assert json.loads(file.read_text('utf8'))==result
     else:
         with file.open('x',encoding='utf8') as out:
             json.dump(result,out,ensure_ascii=False,indent=2)
@@ -36,3 +40,27 @@ export('gimnasio',{
     secret fighting anyPirate cut timing practiceNow well farmer really mother glue thinking work cow see another imagine skewer answer
     reallyAgain motherAgain glueAgain cowAgain trouble incorrect sigh valid duster understand practice feeling''',
 })
+
+def check_bridge():
+    from bloques import index_disks
+    records=index_disks(root/'MONKEY')
+    give=records[57,'LS_0204'][-1][7:]
+    assert give[0x2b:0x43]==bytes.fromhex(
+        '110506 8080 9101000a 8080 91010003 808080808080 110507')
+    assert give[0x50:0x74]==bytes.fromhex(
+        '30010100 30010200 5d7c02011800ff 5d7d02019800ff 1a20000400 b601007c02 ae810100')
+    assert give[0x81:0x9a]==bytes.fromhex(
+        '2e1e0000 910100f6 2e3c0000 910100f7 808080 c0 377c020a ff')
+    sequence=records[57,'LS_0205'][-1][7:]
+    steps=(11,12,17,10,6,9,10)
+    expected=b''.join(bytes([0x11,5,pose])+bytes([0x80])*count
+                      for pose,count in enumerate(steps,8))
+    assert sequence==expected+bytes([0xa0])
+    assert records[57,'EX'][-1][6:]==bytes.fromhex('14ff00a0000800ff 2d0500 1a20000400 1a21000200 00')
+    costume=json.loads((root/'assets/animations/0020.json').read_bytes())
+    for pose in range(6,15):
+        assert any(costume['actions'][str(pose*4+2)].values()),pose
+    print('LF 57, entrega, siete gestos, 75 cesiones, salida y traje 20 verificados')
+
+if '--check' in sys.argv:
+    check_bridge()

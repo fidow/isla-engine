@@ -71,6 +71,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        if(location==Location::Bridge)toll.leave();
         if(location==Location::Island)road.leaveMap();
         if(location==Location::Shore)cablePalette.stop();
         if(location==Location::Shipyard)yard.lights.stop();
@@ -3822,7 +3823,7 @@ public:
         else if(location==Location::EarlyChurch)landing.atlas.wedding.lights.draw(screen);
         else if(location==Location::Store)shop.draw(screen);
         else if(location==Location::Bridge&&(!toll.paid||toll.active()))
-            toll.guard.render(screen,0,255,false,!toll.pages.empty()&&toll.pages.current().voice==Voice::Other);
+            toll.drawGuard(screen);
         trail.draw(screen,current,int(location));
         int scale=current.actorScale(area,hero.pos.y);
         if(auto dialog=conversation();dialog&&dialog->speaking())egoTalking=dialog->pages.current().voice==Voice::Player;
@@ -3841,6 +3842,9 @@ public:
             actor.pose=estateState.tick<8?6:7;
             actor.tick=(estateState.tick<8?estateState.tick:estateState.tick-8)*4;
             actor.render(screen,0,scale,false,false,&estate::thrower);
+        }else if(location==Location::Bridge&&toll.offerTicks){
+            auto giving=hero;giving.pose=10;giving.tick=(8-toll.offerTicks)/2*5;
+            giving.render(screen,0,scale,area.depth);
         }else if(location==Location::Jail&&prison.pouring())prison.drawPour(screen,hero,scale);
         else if(supplies.launch>0){} // El traje 80 sustituye al protagonista.
         else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);

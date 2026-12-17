@@ -545,13 +545,13 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 53,OC_0942,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0003/LE/LF_0053/RO/OC_0942.sc,efef481851ddd8efd0b749b2ea67b6776f46470546cd0abf2a42d212d245c13c
 53,OC_0996,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0003/LE/LF_0053/RO/OC_0996.sc,6c32806c6aa290a40dc876863ff1ce53f51441fbd31a581fd9cc5919bb4b26a1
 57,EN,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, acceso y salidas del puente",src/salas/DISK_0003/LE/LF_0057/RO/EN.sc,3e418b48cb1597334c10db8b330c85929d0ae029ef87af2714e696d951f21d9e
-57,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0057/RO/EX.sc,7d4371c3efed2b64af687974c6da67b463dd84b6c9dfdbdc91b559b6b81996c2
+57,EX,parcial,game/rooms/puente.hpp,Retirada del duende y desactivación del control de cruce al salir del puente,src/salas/DISK_0003/LE/LF_0057/RO/EX.sc,7d4371c3efed2b64af687974c6da67b463dd84b6c9dfdbdc91b559b6b81996c2
 57,LS_0200,parcial,game/rooms/puente.hpp,"Duende, conversación, peaje y cruce",src/salas/DISK_0003/LE/LF_0057/RO/LS_0200.sc,bb68a085416ebb5e4081ca747a5b69b285c1e13a836aa3ce3191638573ea6b04
 57,LS_0201,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, acceso y salidas del puente",src/salas/DISK_0003/LE/LF_0057/RO/LS_0201.sc,4926c29e37a12786fc3da594fe6bf3c044e35e3ed30315d5cea36591fded2c6a
 57,LS_0202,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, acceso y salidas del puente",src/salas/DISK_0003/LE/LF_0057/RO/LS_0202.sc,6844e79e79432d34f9944e0e2b2f1701a4a2c510e507697b6cc1a3ec5e04e8f6
 57,LS_0203,parcial,game/rooms/puente.hpp,"Duende, conversación, peaje y cruce",src/salas/DISK_0003/LE/LF_0057/RO/LS_0203.sc,8d357b8fbad43001bf9887056ade5225d525f99832cab9f73cf90a7b5d51573a
-57,LS_0204,parcial,game/rooms/puente.hpp,"Duende, conversación, peaje y cruce",src/salas/DISK_0003/LE/LF_0057/RO/LS_0204.sc,3119c12dae0335038f1beea5828b9bb3d58a2a2268709b8a0e04ca13d7055920
-57,LS_0205,parcial,game/rooms/puente.hpp,"Duende, conversación, peaje y cruce",src/salas/DISK_0003/LE/LF_0057/RO/LS_0205.sc,304b6a2fba4c134a128078c58711860c060a25078e4fbbbe3e2bdf64971b1239
+57,LS_0204,parcial,game/rooms/puente.hpp,"Entrega del arenque, gestos y diálogo del peaje, apertura del paso y cruce tras la reacción del duende",src/salas/DISK_0003/LE/LF_0057/RO/LS_0204.sc,3119c12dae0335038f1beea5828b9bb3d58a2a2268709b8a0e04ca13d7055920
+57,LS_0205,parcial,game/rooms/puente.hpp,Secuencia de poses 8 a 14 del duende con pausas tras recibir el arenque,src/salas/DISK_0003/LE/LF_0057/RO/LS_0205.sc,304b6a2fba4c134a128078c58711860c060a25078e4fbbbe3e2bdf64971b1239
 57,OC_0635,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, acceso y salidas del puente",src/salas/DISK_0003/LE/LF_0057/RO/OC_0635.sc,5b0bfd223ba4cab9568976841e4b5f65f816ecc0a4ac0baf7668e6bce8bdcbc9
 57,OC_0636,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, acceso y salidas del puente",src/salas/DISK_0003/LE/LF_0057/RO/OC_0636.sc,a9d08942095525f055b67face5d7652b6412b645eb9e85ddecf6e8a8b91c615b
 57,OC_0637,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, acceso y salidas del puente",src/salas/DISK_0003/LE/LF_0057/RO/OC_0637.sc,55b533941ffd6d9791839bdfb8035eb4f678511f1dc4727439e7674106c9ecf1

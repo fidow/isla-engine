@@ -2534,9 +2534,38 @@ int main(){
     save();
     walk(9,115);CHECK(game.location==Island);
     walk(166,132,false,360);CHECK(game.location==Bridge);
-    game.key('g');game.click({170,181});walk(135,99,false,18);
+    game.key('g');game.click({170,181});game.click({135,99});
+    for(int t=0;t<100&&!game.toll.paid;++t)game.step();
     CHECK(game.toll.paid&&game.food.place[2]==Kitchen::Consumed&&saveGame(game).empty());
-    step(420);
+    {
+        using Stage=bridge::Toll::Stage;
+        auto& toll=game.toll;
+        std::array<int,7> duration{};
+        int turns=0;
+        bool hand=false,walked=false;
+        for(int i=0;i<420&&game.location==Bridge;++i){
+            CHECK(saveGame(game).empty());
+            if(toll.stage==Stage::HandOver){
+                if(toll.animation>=4&&toll.animation<8){
+                    CHECK(game.hero.pose==10);hand=true;
+                }else CHECK(!game.hero.pose);
+            }else if(toll.stage==Stage::Walk){
+                CHECK(toll.guard.pose==7);walked=true;
+            }else if(toll.stage==Stage::Reaction){
+                int action=toll.guard.pose-8;
+                CHECK(action>=0&&action<7);
+                CHECK(toll.guard.tick==duration[action]/2*5);
+                ++duration[action];
+            }else if(toll.stage==Stage::LookBack){
+                ++turns;
+                if(turns>=16)CHECK(game.hero.facing==(turns<=45?Left:Right));
+            }
+            game.draw();game.step();
+        }
+        CHECK(hand&&walked&&turns==51);
+        CHECK((duration==std::array<int,7>{22,24,34,20,12,18,20}));
+        CHECK(!toll.active()&&toll.stage==Stage::None&&!toll.guard.pose&&!game.hero.pose);
+    }
     CHECK(game.location==Island);
     save();
     walk(271,104,false,540);

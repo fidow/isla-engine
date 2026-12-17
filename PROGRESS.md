@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.60 · El pago del puente
+
+Al entregar el pescado, el duende extiende la mano y Guybrush responde al gesto. Después de cruzar, Guybrush se vuelve a mirar al duende y retoma el camino. Los siete gestos de la reacción conservan sus duraciones individuales y las capas que cada acción hereda de la anterior. Al salir se limpian el gesto, el diálogo y el control del peaje.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `puente.py`, `camino.py` y `mapa.py`. Se comprobó la retirada del pescado, la vuelta al mapa en (171,135), la clase de esgrima y la migración de ISLA 8. `research/puente.py --check` verificó los bloques de los discos y los 158 grupos de texto del puente y del gimnasio.
+
+La salida de la sala 57 tiene asociación parcial. Quedan 40 bloques sin revisar. Las duraciones se han obtenido del guion, a falta de una comparación visual y temporal en DOS.
+
 ## 0.62.59 · Regreso al mapa de Mêlée y seguimiento del tendero
 
 Los encuentros del camino interrumpen la música del mapa y retiran a los viajeros. Al volver, el nombre de Guybrush aparece de nuevo durante dos segundos. El guardado recuerda el tiempo restante. En el bosque, cuando el tendero llega de espaldas a una salida, se ven los cuatro fotogramas de su despedida antes del siguiente tramo. La secuencia del cartel conserva su propia lógica.

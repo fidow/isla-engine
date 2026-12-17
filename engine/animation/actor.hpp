@@ -38,10 +38,12 @@ struct Actor {
     void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,int overlay=0,int expression=0,int overlayTick=-1)const{
         renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,overlay,expression,{},true,overlayTick);
     }
+    struct ActionSample { int action,age; };
     // Varios personajes pueden compartir un atlas con series de acciones y colores distintos.
     void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
                        int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0,
-                       std::span<const int> extra={},bool includeMovement=true,int overlayTick=-1)const{
+                       std::span<const int> extra={},bool includeMovement=true,int overlayTick=-1,
+                       std::span<const ActionSample> previous={})const{
         auto atlas=clothes.atlas;
         if(colors)atlas.colors=colors;
         std::array<int,16> layers;
@@ -62,6 +64,8 @@ struct Actor {
         apply(1);
         if(includeMovement)apply(path.empty()?3:2);
         if(talking)apply(4);
+        // Una acción nueva puede modificar solo algunas capas del traje.
+        for(auto sample:previous)apply(sample.action,sample.age);
         if(pose)apply(pose);
         if(overlay)apply(overlay,overlayTick);
         if(expression)apply(expression);

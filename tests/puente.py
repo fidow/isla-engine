@@ -1,4 +1,5 @@
 from pathlib import Path
+from io import BytesIO
 import json
 from PIL import Image
 from time import monotonic
@@ -25,6 +26,20 @@ def title_card(key):
     return image.tobytes()
 
 cards=[title_card(key) for key in ('hours','later')]
+
+def inventory_text(text,x,y):
+    letters=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+    points=set()
+    with Image.open(assets/'fonts/1.png') as sheet:
+        for ch in text:
+            cell=letters[ch]
+            for j in range(cell['h']):
+                for i in range(cell['w']):
+                    if sheet.getpixel((cell['u']+i,cell['v']+j)):
+                        points.add((x+cell['x']+i,y+cell['y']+j))
+            x+=cell['w']
+    return points
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':670,'height':590})
@@ -82,17 +97,33 @@ with sync_playwright() as pw:
     def press(key,delay=330):
         page.keyboard.press(key)
         page.wait_for_timeout(delay)
-    def wait(room,condition=lambda data:True):
-        for i in range(50):
+    def wait(room,condition=lambda data:True,timeout=15):
+        # Los diálogos y las caminatas bloquean el guardado. No aceptar una
+        # partida antigua de la sala 85 como prueba de que el puente ya se cruzó.
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        deadline=monotonic()+timeout
+        while monotonic()<deadline:
             page.wait_for_timeout(300)
             page.click('#save')
-            data=page.evaluate("localStorage.getItem('isla.coast.save')").split()
-            if data[2]==str(room) and condition(data):
+            data=page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
+            if data and data[2]==str(room) and condition(data):
                 print(room,data[3:5],data[9],flush=True)
                 return data
-        raise AssertionError((data,errors))
+        raise AssertionError((room,data,errors))
+
+    def fish(room,held):
+        colors=json.loads((assets/f'palettes/{room:04}.json').read_bytes())
+        cyan=tuple(bytes.fromhex(colors[11]))
+        with Image.open(BytesIO(canvas.screenshot())) as raw:
+            image=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+        # Comprobar el saldo evita aceptar como inventario vacío un panel oculto.
+        assert all(image.getpixel(p)==cyan for p in inventory_text('203 doblones',157,153)),room
+        row={(x,y) for x in range(157,255) for y in range(180,189) if image.getpixel((x,y))==cyan}
+        assert row==(inventory_text('pescado',157,180) if held else set()),(room,held,len(row))
+
     click(271,104)
     wait(57)
+    fish(57,True)
     snap('bridge-entrance')
     press('t');click(135,99)
     page.wait_for_timeout(1450)
@@ -104,10 +135,12 @@ with sync_playwright() as pw:
     press('g');click(170,181);click(135,99)
     page.wait_for_timeout(1650)
     snap('bridge-fish')
-    result=wait(85)
+    # LS 205 añade 150 + 51 pasos, además de las frases y el paseo hasta la salida.
+    result=wait(85,lambda data:data[3:5]==['171','135'],timeout=35)
     assert result[-60]=='1' and result[-10]=='3' and result[9]=='203',result
     click(271,104)
     wait(43)
+    fish(43,False)
     snap('gym-entrance')
     press('o');click(135,73)
     page.wait_for_timeout(2800)

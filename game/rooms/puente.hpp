@@ -11,7 +11,29 @@ struct Toll {
     bool paid=false,greeted=false,heardDog=false,guessed=false;
     int asked=0,attempts=0,animation=0,idle=165;
     bool active()const{return menu!=Menu::Closed;}
-    void enter(){greeted=false;idle=165;animation=0;guard.pose=0;}
+    // LS 205. Cada cesión dura dos pasos del motor a 30 Hz.
+    static constexpr int cycles[]={11,12,17,10,6,9,10};
+    enum class Stage { None, HandOver, Walk, Reaction, LookBack };
+    Stage stage=Stage::None;
+    int offerTicks=0;
+    void leave(){
+        menu=Menu::Closed;pages.clear();stage=Stage::None;
+        animation=guard.pose=guard.tick=offerTicks=0;
+        guard.path.clear();
+    }
+    void enter(){leave();greeted=false;idle=165;}
+    void drawGuard(Screen& screen)const{
+        bool speaking=!pages.empty()&&pages.current().voice==Voice::Other;
+        if(stage==Stage::None){guard.render(screen,0,255,false,speaking);return;}
+        std::array<Actor::ActionSample,8> previous{};
+        int n=0;
+        if(guard.pose>6)previous[n++]={6,9*5};
+        if(guard.pose>7)previous[n++]={7,0};
+        for(int action=8;action<guard.pose;++action)
+            previous[n++]={action,(cycles[action-8]-1)*5};
+        guard.renderActions(screen,0,255,0,guard.costume,0,nullptr,speaking,0,0,{},true,-1,
+                            std::span(previous).first(n));
+    }
     void say(Cue key,bool player=false){
         for(const auto& text:lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
     }
@@ -81,10 +103,12 @@ struct Toll {
         if(paid)return;
         if(item==Kitchen::Fish&&kitchen.place[item]==Kitchen::Bag){
             kitchen.place[item]=Kitchen::Consumed;
-            paid=true;guard.pose=6;say(herring);say(pass);
+            paid=true;stage=Stage::HandOver;animation=guard.tick=0;
+            guard.pose=6;say(herring);say(pass);
             menu=Menu::Crossing;
         }else{
-            say(item==497?small:wrong);
+            offerTicks=8;
+            say(item==497?small:item==586?attractive:wrong);
             if(attempts==3)say(distraction);
             if(attempts==6)say(salty);
             if(attempts==9)say(food);
@@ -95,18 +119,49 @@ struct Toll {
     void skip(){
         if(!pages.empty())pages.clear();
         else if(menu!=Menu::Crossing)menu=Menu::Closed;
-        if(menu==Menu::Done)menu=Menu::Closed;
+        if(menu==Menu::Done){menu=Menu::Closed;offerTicks=0;}
     }
     bool step(Actor& hero){
-        guard.step();pages.step();
-        if(menu==Menu::Done&&pages.empty())menu=Menu::Closed;
-        if(menu!=Menu::Crossing)return false;
-        if(!pages.empty())return false;
-        if(!animation){guard.pose=7;hero.walk(walkmap,approach636);animation=1;}
-        if(!hero.path.empty()){hero.step();return false;}
-        guard.pose=8+std::min(6,animation/10);
-        if(++animation<110)return false;
-        menu=Menu::Closed;
+        pages.step();
+        if(menu!=Menu::Crossing){
+            guard.step();
+            if(offerTicks)--offerTicks;
+            if(menu==Menu::Done&&pages.empty()){menu=Menu::Closed;offerTicks=0;}
+            return false;
+        }
+        // LS 204 espera dos cesiones antes de extender el brazo y otras
+        // dos antes de retirarlo. El gesto continúa al adelantar el texto.
+        if(stage==Stage::HandOver){
+            ++animation;
+            hero.pose=animation>=4&&animation<8?10:0;
+            if(animation<20){guard.tick=animation/2*5;return false;}
+            guard.pose=7;guard.tick=0;
+            if(!pages.empty())return false;
+            hero.walk(walkmap,approach636);
+            stage=Stage::Walk;
+        }
+        if(stage==Stage::Walk){
+            if(!hero.path.empty()){hero.step();return false;}
+            stage=Stage::Reaction;animation=0;
+        }
+        if(stage==Stage::Reaction){
+            int remaining=animation++;
+            for(int i=0;i<7;++i){
+                int duration=cycles[i]*2;
+                if(remaining<duration){
+                    guard.pose=8+i;
+                    guard.tick=remaining/2*5;
+                    return false;
+                }
+                remaining-=duration;
+            }
+            stage=Stage::LookBack;animation=0;
+        }
+        // LS 204, 0081–0095. Mirar atrás y volver a encarar el camino.
+        if(animation==15)hero.facing=Left;
+        if(animation==45)hero.facing=Right;
+        if(animation++<51)return false;
+        leave();
         return true;
     }
 };
