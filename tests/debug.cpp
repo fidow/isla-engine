@@ -1647,6 +1647,81 @@ int main(){
     island->draw();island->click({15,132});run(180);
     if(!travel(90-island->screen.camera,140,16)||!travel(260,138,15))return 134;
     using Tribe=lookout::departure::VillageVisit;
+    // LF 27, LS 200. La devolución precede al gesto de atravesar el agujero.
+    {
+        using namespace lookout::departure;
+        using L=lookout::Location;
+        const auto stand=nearest(hut::scene.map,hut::approach321).point;
+        const auto opening=nearest(hut::scene.map,hut::approach316).point;
+        auto prompt=[&](isla::Point point,const char* key,int line){
+            island->draw();
+            island->click(point,true);
+            auto& text=island->landing.text;
+            for(int t=0;t<150&&text.empty();++t)island->step();
+            return text.remainingPages()==1&&text.current().text==lines.at(key).at(line)
+                &&text.current().voice==isla::Voice::Player&&saveGame(*island).empty();
+        };
+        auto locked=[&]{
+            auto path=island->hero.path;
+            island->key('l');
+            island->click({230,110});
+            return island->location==L::Hut&&island->hero.path==path&&!island->landing.pending
+                &&island->actions.selected==isla::Verb::Walk&&saveGame(*island).empty();
+        };
+        for(bool skip:{false,true}){
+            island=create(destinations[EscapeStart]);
+            if(!island)return 719;
+            island->landing.atlas.tribe.escaped=skip;
+            if(!prompt({185,110},"hutBones",0))return 720;
+            island->click({20,20});
+            island->key('p');
+            if(!travel(130,105,27)||!island->landing.atlas.tribe.picker)return 721;
+            auto& tribe=island->landing.atlas.tribe;
+            if(!prompt({115,130},"hutTooBig",0)||!tribe.picker||island->hero.pos!=opening)return 722;
+            if(skip){
+                island->skip();
+                if(tribe.picker||island->location!=L::Hut||!island->landing.text.empty())return 723;
+            }else{
+                island->click({20,20});
+                for(int t=0;t<100&&island->hero.pos!=stand;++t){
+                    if(!tribe.picker||!locked())return 724;
+                    island->step();
+                }
+                if(island->hero.pos!=stand||island->hero.facing!=isla::Back)return 725;
+                for(int t=0;t<3;++t){
+                    if(!tribe.picker||island->hero.pos!=stand||!locked())return 726;
+                    island->step();
+                }
+                if(tribe.picker)return 727;
+            }
+            for(int t=0;t<100&&island->hero.pose!=11;++t){
+                if(tribe.picker||!locked())return 728;
+                island->step();
+            }
+            for(int t=0;t<6;++t){
+                if(island->hero.pose!=11||island->hero.pos!=opening||!locked())return 729;
+                island->step();
+            }
+            if(island->location!=(skip?L::North:L::Village)||tribe.picker||!tribe.escaped)return 730;
+            if(!skip&&(tribe.phase!=Tribe::Escape||!saveGame(*island).empty()))return 731;
+            for(int t=0;t<400&&tribe.busy();++t)island->step();
+            if(island->location!=L::North||!lookout::loadGame(saveGame(*island)))return 732;
+        }
+        island=create(destinations[PickerStart]);
+        if(!island||!prompt({185,110},"hutBones",1))return 733;
+        island->click({20,20});
+        island->key('p');
+        if(!travel(130,105,27)||!island->landing.atlas.tribe.picker)return 734;
+        for(bool closed:{false,true}){
+            if(closed&&!travel(230,110,27,true))return 735;
+            if(!prompt({115,130},"hutBoard",4))return 736;
+            island->click({20,20});
+            run(20);
+            auto& tribe=island->landing.atlas.tribe;
+            if(island->location!=L::Hut||tribe.hutClosed!=closed||!tribe.picker||tribe.busy())return 737;
+            if(!lookout::loadGame(saveGame(*island)))return 738;
+        }
+    }
     {
         Tribe village;
         isla::Dialogue speech;

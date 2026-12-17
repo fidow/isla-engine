@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+La [fuga de la choza](research/chozas.md) incluye la devolución del recoge-plátanos. Queda comparar la cadencia y los primeros planos de la salida de la aldea con la copia original.
+
 El [claro del circo](research/claro.md) guarda las dos animaciones de los banderines. Queda medir la duración de los fotogramas y el orden de los sorteos frente a otros guiones en DOS.
 
 El [cruce a la cocina](research/cortina.md) utiliza la zona 10 del bar. Falta comparar la proyección del destino y la velocidad de paso con la ejecución en DOS.

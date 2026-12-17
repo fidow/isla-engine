@@ -14,3 +14,24 @@ research/orden-chozas.cpp utiliza las 120 permutaciones de las cinco chozas baja
 
     c++ -std=c++20 -I. -Ibuild/isla-web research/orden-chozas.cpp -o /tmp/orden-chozas
     /tmp/orden-chozas
+
+## El agujero de la choza y el regreso al mapa
+
+`python research/chozas.py` consulta 000.LFL y DISK08.LEC. Contrasta los guiones de LF 25 y LF 27, las cinco respuestas de OC 316, el texto de LS 200 y las ocho páginas de SC 99 con `game/dialogues/playa.json`. También verifica la geometría del suelo y los dos recorridos con el cálculo de rutas del editor.
+
+En LF 27, EN 000D cambia el nombre de 316 a «agujero» si su estado es 1. EN 001E prepara los guiones 164 y 163 cuando 294 está a cero. EN 0030 prepara SC 99 si la puerta interior 314 tiene la clase 134. EX 0000 y 0003 solo liberan los guiones 164 y 163. Los recursos estáticos del motor propio no requieren esa operación. EX 27 se mantiene sin asociación de código.
+
+Las puertas 303 y 314 empiezan con clase 134. En LF 25, LS 205 activa el bit 97 y retira el ídolo 738 al inicio. Incluso al omitir la conversación, en 0239–0277 retira a los interlocutores, limpia 304–307, abre ambas puertas, quita su clase 134 y detiene LS 212. El estado abierto y el permiso quedan separados. OC 314, en 0056, solo sale a 303 si la puerta está abierta. Cerrarla tras la aceptación conserva el permiso.
+
+Al caminar hacia el agujero abierto, OC 316 comprueba primero la clase 134 de 314 en 0109. Si falta, responde «Creo que ahora puedo usar la puerta.» incluso con el recoge-plátanos en el inventario. Si la clase está presente, consulta al dueño de 321 en 0112.
+
+- Si lo lleva Guybrush, LS 200 lo orienta con 246, muestra el aviso y lo lleva a (126, 120). Tras el giro 247 cede una vez. Omitir desde 0002 salta a 0064. En ambos recorridos el dueño de 321 pasa por 0 y 15, el estado vuelve a cero y se quita la clase 24. Guybrush regresa a 316, espera la llegada y vuelve a ejecutar Ir a en 0083. El editor conecta (100, 140) y (126, 120) por las zonas 4, 0 y 1, con el orden inverso al regresar.
+- Sin la herramienta, en 0124–012F se representa la pose 11 durante dos cesiones. Se estiman seis pasos a 30 Hz con el intervalo normal. En la primera fuga se activa el bit 355 y se inicia SC 99. Las siguientes van directamente a la sala 6 en (126, 64).
+
+SC 99 sitúa al protagonista en la aldea en (299, 102) con escala 38. El salto de 0056 evita las dos esperas de 60 y el avance a (310, 102). Desde 0073 LS 210 corre en paralelo con la cámara y la conversación. En 0047–0070 de LS 210 se detiene SC 99, se retiran los actores y se regresa a (126, 64) de la sala 6. El guion permite que se corte la conversación.
+
+## Salir de la aldea
+
+EX 25 oculta 164 y comprueba SC 101 y SC 100. Si ninguno está activo, oculta 972 y 310, restaura el guion de verbos 4 y retira los actores 3, 4, 5 y 8. Otras ramas liberan recursos según la propiedad de 311 y la ejecución de SC 102. El cierre fija la variable 116 a 10 y retira al actor 7.
+
+LS 215 empieza con el actor 3 y alterna gestos tras una espera de dos a cinco segundos. EX no contiene una orden explícita de parada de LS 215. La asociación parcial cubre la retirada del grupo al cambiar de escena, el reinicio del gesto local en `VillageVisit::leaveVillage` y la vuelta a Ir a sin perder la aceptación ni los objetos. Reiniciar la semilla decorativa es una decisión del motor propio. Quedan fuera las liberaciones de recursos, la equivalencia del azar y las salidas especiales durante los primeros planos.

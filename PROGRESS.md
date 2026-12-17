@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.66 · El recoge-plátanos y la fuga de la choza
+
+Al intentar escapar con el recoge-plátanos, Guybrush vuelve al soporte, deja la herramienta y regresa al agujero. Esc omite la ida y conserva la devolución. Antes de pasar por el agujero se muestra la pose 11 durante seis pasos. Después del trato con los habitantes, la respuesta sobre el cuenco de huesos cambia y el agujero remite a la puerta incluso cuando está cerrada.
+
+Windows x64 superó 14 de 14 pruebas. Se verificaron la vuelta al agujero, la omisión con Esc, las fugas posteriores y las respuestas con la puerta abierta y cerrada. La prueba táctil `aldea.py` en Chromium comprobó la retirada y la reposición de la herramienta en pantalla antes de la fuga.
+
+Al salir de la aldea se reinician los gestos del grupo y la selección de órdenes. Hay 34 bloques sin asociación. EX 27 sigue entre ellos porque libera dos recursos que el motor mantiene compilados.
+
 ## 0.62.65 · Banderines del claro del circo
 
 Los dos banderines recorren sus tres imágenes de ida y vuelta. Comparten un generador local y sortean la espera tres pasos después de cada dibujo. El registro opcional `@FLAGS` guarda las dos fases, las esperas y los dos registros aleatorios. Al volver al claro o cargar una partida antigua empiezan desde el primer fotograma.

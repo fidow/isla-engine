@@ -172,7 +172,7 @@ Pulsa **F8 → Aldea → 3** para empezar junto al cuenco. El salto prepara la b
 1. Elige **Coger** y pulsa sobre los dos plátanos. Camina hacia la derecha.
 2. Espera al final de la presentación o pulsa **Esc**. Elige la tercera respuesta para ir directamente a la choza. Las otras opciones permiten ofrecer un objeto o esperar a la captura.
 3. En la choza, coge la calavera del suelo. Elige **Abrir** y pulsa en la tabla que queda a la vista. Puedes guardar aquí y cargar para comprobar que sigue abierta.
-4. Pulsa en el agujero y espera a que termine la fuga. Si llevas el utensilio largo, Guybrush lo dejará allí. Al volver al mapa norte conservas los plátanos.
+4. Pulsa en el agujero y espera a que termine la fuga. Si llevas el recoge-plátanos, Guybrush lo devolverá al soporte y volverá al agujero. **Esc** permite saltar la ida al soporte. Después de entregar el mini-ídolo, usa la puerta para conservar el recoge-plátanos. Si está cerrada, ábrela primero. Al volver al mapa norte conservas los plátanos.
 
 Usa el destino 4 para repetir el encuentro, el 5 para explorar la choza y el 6 para probar la salida. **F9** vuelve a la partida anterior al salto.
 

@@ -99,6 +99,7 @@ partial(4,'EN OC47 OC48 OC49 OC50 OC51 OC53 OC54 OC55 OC56 OC57 OC58 OC61',atlas
 partial(5,'EN OC42 OC63 OC65 OC66 OC68 OC69',atlas,'Mapa este, playa y charca')
 village='game/cinematics/aldea.hpp'
 partial(6,'OC78',atlas,'Entrada al poblado')
+partial(25,'EX',village,'Retirada del grupo al salir de la aldea y reinicio del gesto local sin borrar la aceptación')
 partial(25,'LS203 LS205 LS206 OC972',village,'Ofrenda, rechazos, bloqueo de salida y apertura de ambas puertas')
 gate='game/puzzles/explanada.hpp'
 partial(25,'LS218',village,'Herman en el poblado cuando se sale con el recogeplátanos')
@@ -188,7 +189,8 @@ partial(5,'OC64',atlas,'Entrada a la explanada desde el este')
 partial(12,'EN LS202 LS203 LS204 LS205 LS206 LS207 OC62 OC138 OC139 OC141 OC142 OC143 OC144 OC149 OC157 OC158 OC159 OC160 OC958',gate,'Nariz y cuerdas, respuesta del mono, puerta, nombres de pinchos según primer examen y salidas')
 partial(69,'LS200 LS201 LS202 OC733 OC734 OC735 OC736 OC737 OC738 OC739 OC740 OC741 OC742 OC743 OC744',gate,'Mini-ídolo, gestos y verbos de los ídolos pesados, uso de la llave, respuestas de SC 3 y SC 165, cabeza, oreja y salida')
 partial(25,'EN LS200 LS202 LS204 LS209 LS210 OC300 OC303 OC308 OC309 OC975 SC99 SC102',village,'Fruta, encuentro, espera y traslado a la choza')
-partial(27,'EN LS200 OC294 OC313 OC314 OC315 OC316 OC317 OC318 OC319 OC320 OC321',village,'Nota, calavera, tabla y fuga al mapa norte')
+partial(27,'EN OC294 OC313 OC314 OC315 OC317 OC318 OC319 OC320 OC321',village,'Nota, calavera, herramienta y puerta de la choza')
+partial(27,'LS200 OC316',village,'Tablón, permiso de salida, devolución del recoge-plátanos, vuelta al agujero y pose de fuga')
 partial(6,'EN OC70 OC75 OC76 OC77',atlas,'Mapa norte y playa')
 partial(20,'OC292 SC161 SC162 SC163 SC164',atlas,'Lectura de notas y archivo de memos')
 partial(40,'OC297 OC575 OC583',atlas,'Nota en la charca seca, cuerda fuera de alcance y regreso')

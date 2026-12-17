@@ -2844,6 +2844,8 @@ public:
                 if(home.bottle)cabin.page=5;
                 if(location==Location::ReturnDock){landing.atlas.caves.progress=0;landing.selectedItem=0;}
             }else if(weddingRoom(location))landing.atlas.wedding.skip(hero,landing.text);
+            else if(location==Location::Hut&&landing.atlas.tribe.returningTool())
+                landing.atlas.tribe.putBackTool(hero,landing.text);
             else if(landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide)
                 landing.atlas.tribe.delivery.skip(hero,landing.text);
             else landing.skip();
@@ -3346,6 +3348,11 @@ public:
             bool hadOptic=landing.atlas.hasOptic(),hadPowder=landing.atlas.powder,hadBall=landing.atlas.cannonball;
             landing.step(hero,location);
             if(lastRoom==Location::Crack&&location!=lastRoom)actions.selected=Verb::Walk;
+            if(lastRoom==Location::Village&&location!=lastRoom){
+                tribe.leaveVillage();
+                landing.selectedItem=0;
+                landing.order=actions.selected=Verb::Walk;
+            }
             auto& shot=landing.atlas.shot;
             switch(shot.sound){
                 case 43:effects.play(sounds::effect0043);break;

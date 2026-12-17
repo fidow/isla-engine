@@ -65,8 +65,28 @@ with sync_playwright() as pw:
     page.click('#load')
     restored=snap('aldea-restaurada',debug=True)
     assert crop(opened,(80,120,128,136))==crop(restored,(80,120,128,136))
+    # El extremo derecho de la herramienta no queda tapado por Guybrush.
+    rack=(148,96,168,120)
+    key('p')
+    tap(130,105)
+    page.wait_for_timeout(1300)
+    taken=snap('aldea-herramienta',debug=True)
+    assert crop(taken,rack)!=crop(restored,rack)
     tap(112,126)
-    page.wait_for_timeout(2600)
+    page.wait_for_timeout(1300)
+    prompt=snap('aldea-no-cabe',debug=True)
+    assert crop(prompt,rack)==crop(taken,rack)
+    tap(20,20)
+    # LS 200 retira el objeto del inventario al llegar al soporte.
+    # Aún debe verse la choza mientras regresa al agujero.
+    from time import monotonic
+    until=monotonic()+4
+    while monotonic()<until:
+        returned=snap('aldea-devolucion',debug=True)
+        if crop(returned,rack)==crop(restored,rack):break
+    else:raise AssertionError('No se repuso el recoge-plátanos')
+    assert crop(returned,(0,40,50,100))==crop(restored,(0,40,50,100))
+    page.wait_for_timeout(3200)
     snap('aldea-fuga',debug=True)
     page.wait_for_timeout(5200)
     north=snap('aldea-norte',debug=True)

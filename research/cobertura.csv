@@ -1527,7 +1527,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 18,OC_0258,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0008/LE/LF_0018/RO/OC_0258.sc,30c3fc6cc7580b173f4fbed6d6b15297ecee994e9d75d43dbec3c71876624d4f
 18,OC_0259,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0008/LE/LF_0018/RO/OC_0259.sc,b05d70b3e76ef01127bfb2dabea79c97646429aa3ccefdcc42d980b3be4db781
 25,EN,parcial,game/cinematics/aldea.hpp,"Fruta, encuentro, espera y traslado a la choza",src/salas/DISK_0008/LE/LF_0025/RO/EN.sc,4cbc68b5e071a31f98796442fe13ac81fc5544e3808010403841dbe98299b6a5
-25,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0025/RO/EX.sc,a515948b4b063f4d60b40b06f1a5bf8b33811857586f3acadd5dd63647facfdf
+25,EX,parcial,game/cinematics/aldea.hpp,Retirada del grupo al salir de la aldea y reinicio del gesto local sin borrar la aceptación,src/salas/DISK_0008/LE/LF_0025/RO/EX.sc,a515948b4b063f4d60b40b06f1a5bf8b33811857586f3acadd5dd63647facfdf
 25,LS_0200,parcial,game/cinematics/aldea.hpp,"Fruta, encuentro, espera y traslado a la choza",src/salas/DISK_0008/LE/LF_0025/RO/LS_0200.sc,43ddbf3ba8d75c856eb481adfc59a0caaeffb02dcc48900519e5681d97ac05a1
 25,LS_0202,parcial,game/cinematics/aldea.hpp,"Fruta, encuentro, espera y traslado a la choza",src/salas/DISK_0008/LE/LF_0025/RO/LS_0202.sc,83ea9e1d8a06463d54f753e54e64d4f333395167e3dd256fb58d1ea1c332f4a3
 25,LS_0203,parcial,game/cinematics/aldea.hpp,"Ofrenda, rechazos, bloqueo de salida y apertura de ambas puertas",src/salas/DISK_0008/LE/LF_0025/RO/LS_0203.sc,56ccd9ccde3f60ef87618fce974257a0b7e2444b8905036614426bd19d8bd9f3
@@ -1581,19 +1581,19 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 25,SC_0137,parcial,game/dialogues/navegante.hpp,"Negociación, permiso y equipamiento del collar",src/salas/DISK_0008/LE/LF_0025/SC_0137.sc,f7d6afcf739bf7632398607e1176eba3275dfc2ec70e31484e2fc8a14d0cb663
 25,SC_0138,parcial,game/dialogues/navegante.hpp,"Negociación, permiso y equipamiento del collar",src/salas/DISK_0008/LE/LF_0025/SC_0138.sc,f8132ef4d557734a4b6e22f0e60fc73557fd586948128038a7487a1411f2b678
 25,SC_0168,parcial,game/cinematics/raiz.hpp,"Entrega, encuentro con el mono, botella y retorno al acantilado",src/salas/DISK_0008/LE/LF_0025/SC_0168.sc,a76b3538c2ee2a3ef47972804b3174cca5ca27a39521f38f3553071b1fc7abe1
-27,EN,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/EN.sc,8c9ac9a314151e14451359132b647f3dd19e4b03c6a96f0e08811522c1d8c3c1
+27,EN,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/EN.sc,8c9ac9a314151e14451359132b647f3dd19e4b03c6a96f0e08811522c1d8c3c1
 27,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0027/RO/EX.sc,29f36aca62f3316bf37e6570760cc51b63b1edfd59b520d2f7bb4535895a9320
-27,LS_0200,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/LS_0200.sc,2c03c8617e524d98a0e3da2b2f7e915e23ceb7e3084b4908aea334e7f499dfd6
-27,OC_0294,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0294.sc,1a203b6ee9503c2579700925b0ded5ccd2932930c04ec0d6c822033b69fc2306
-27,OC_0313,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0313.sc,07cf642430a9f3cc5907dccbd09310842283e505a379a70d57b4ba02f9731c1c
-27,OC_0314,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0314.sc,4104347fcb10234db420eb19b0be33c2aeb6ee13ce7efc3f35f332dfa55bda8e
-27,OC_0315,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0315.sc,723a6270800cafbbe31e2b70503687eadcb212b502eb98ec062afce263c4b861
-27,OC_0316,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0316.sc,61271fdbcf17af76854495e6861b92f291c97b682bb4244bae044ac98d35446a
-27,OC_0317,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0317.sc,5b27b4a73aeadb19364ae2cd3215e608152e48d0b50691f65d613a27f679ca9b
-27,OC_0318,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0318.sc,f66ef997ab9c1599ecf37c737f7b82c76241bcbb6189b7d6294120c1c035ce19
-27,OC_0319,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0319.sc,5134e28b2613314ff7f11e7ae5c390f05cdd6732bf74a7d5c1acafbc75b93269
-27,OC_0320,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0320.sc,3acc5ea0f4d513a2b5a31aecded8e059dded229e35c8849d5a18a09604ba95f0
-27,OC_0321,parcial,game/cinematics/aldea.hpp,"Nota, calavera, tabla y fuga al mapa norte",src/salas/DISK_0008/LE/LF_0027/RO/OC_0321.sc,2dadda74a4bbc3bd9ec69b62aa460d25b53b68d5fdc29858dc41a147dc644655
+27,LS_0200,parcial,game/cinematics/aldea.hpp,"Tablón, permiso de salida, devolución del recoge-plátanos, vuelta al agujero y pose de fuga",src/salas/DISK_0008/LE/LF_0027/RO/LS_0200.sc,2c03c8617e524d98a0e3da2b2f7e915e23ceb7e3084b4908aea334e7f499dfd6
+27,OC_0294,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0294.sc,1a203b6ee9503c2579700925b0ded5ccd2932930c04ec0d6c822033b69fc2306
+27,OC_0313,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0313.sc,07cf642430a9f3cc5907dccbd09310842283e505a379a70d57b4ba02f9731c1c
+27,OC_0314,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0314.sc,4104347fcb10234db420eb19b0be33c2aeb6ee13ce7efc3f35f332dfa55bda8e
+27,OC_0315,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0315.sc,723a6270800cafbbe31e2b70503687eadcb212b502eb98ec062afce263c4b861
+27,OC_0316,parcial,game/cinematics/aldea.hpp,"Tablón, permiso de salida, devolución del recoge-plátanos, vuelta al agujero y pose de fuga",src/salas/DISK_0008/LE/LF_0027/RO/OC_0316.sc,61271fdbcf17af76854495e6861b92f291c97b682bb4244bae044ac98d35446a
+27,OC_0317,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0317.sc,5b27b4a73aeadb19364ae2cd3215e608152e48d0b50691f65d613a27f679ca9b
+27,OC_0318,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0318.sc,f66ef997ab9c1599ecf37c737f7b82c76241bcbb6189b7d6294120c1c035ce19
+27,OC_0319,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0319.sc,5134e28b2613314ff7f11e7ae5c390f05cdd6732bf74a7d5c1acafbc75b93269
+27,OC_0320,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0320.sc,3acc5ea0f4d513a2b5a31aecded8e059dded229e35c8849d5a18a09604ba95f0
+27,OC_0321,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0321.sc,2dadda74a4bbc3bd9ec69b62aa460d25b53b68d5fdc29858dc41a147dc644655
 40,EN,parcial,game/puzzles/charca.hpp,"Terreno, agua animada y respuestas en la charca",src/salas/DISK_0008/LE/LF_0040/RO/EN.sc,bdb473ab9892b0f7a9efca8d9e9d971751ebd2dd5b0617d2bf904f938200070c
 40,EX,parcial,game/cinematics/visita_herman.hpp,Aparición de Herman desde la orilla y retirada al salir,src/salas/DISK_0008/LE/LF_0040/RO/EX.sc,a804ead90a1d4e8946d3c6723a62c029cb564deddf0baa732b152e7bfd5bd4f9
 40,LS_0200,parcial,game/puzzles/charca.hpp,"Terreno, agua animada y respuestas en la charca",src/salas/DISK_0008/LE/LF_0040/RO/LS_0200.sc,815c0985ab54f069700a275b1526a489dd4617b189604adb80c6e13b21ffa6b5

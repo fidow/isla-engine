@@ -6,7 +6,7 @@
 namespace lookout::departure {
 struct VillageVisit {
     using L=Location;
-    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, ReturnTool, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw, GivingGuide };
+    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, ReturnTool, WalkToRack, FaceRack, BackToHole, ClimbThrough, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw, GivingGuide };
     GuideDelivery delivery;
     bool visitedHall=false;
     VillageFavor favor;
@@ -14,6 +14,11 @@ struct VillageVisit {
     // Las poses de LS 215 son decorativas. No consumen el azar de los puzles.
     unsigned gestureSeed=25;
     int gesturing=-1,gestureTicks=0;
+    void leaveVillage(){
+        gesturing=-1;
+        gestureTicks=0;
+        gestureSeed=25;
+    }
     void idleGesture(){
         if(gestureTicks>0&&--gestureTicks)return;
         auto pick=[&](unsigned limit){
@@ -138,7 +143,24 @@ struct VillageVisit {
         else if(page==0&&row==3)say(text,"villageRejectFiber",5);
         else say(text,"villageReject",5,clock%7);
     }
-    void escape(Actor& hero,L& room,Dialogue& text){
+    // LF 27 LS 200. La interrupción termina antes de retirar la herramienta.
+    bool returningTool()const{
+        return phase==ReturnTool||phase==WalkToRack||phase==FaceRack;
+    }
+    void putBackTool(Actor& hero,Dialogue& text){
+        text.clear();
+        picker=false;
+        hero.walk(hut::scene.map,hut::approach316);
+        begin(BackToHole);
+    }
+    void enterHole(Actor& hero){
+        hero.facing=Back;
+        hero.pose=11;
+        hero.tick=0;
+        begin(ClimbThrough);
+    }
+    void escape(Actor& hero,L& room){
+        hero.pose=hero.tick=0;
         if(escaped){leave(hero,room);return;}
         escaped=true;room=L::Village;west=false;
         hero.pos={299,102};hero.facing=Right;
@@ -226,7 +248,24 @@ struct VillageVisit {
                 if(farewell>=640)begin(Free);
                 break;
             case ReturnTool:
-                if(text.empty()){picker=false;escape(hero,l,text);}
+                if(text.empty()){
+                    hero.walk(hut::scene.map,hut::approach321);
+                    begin(WalkToRack);
+                }
+                break;
+            case WalkToRack:
+                hero.step(8,2);
+                if(hero.path.empty()){hero.facing=Back;begin(FaceRack);}
+                break;
+            case FaceRack:
+                if(clock>=3)putBackTool(hero,text);
+                break;
+            case BackToHole:
+                hero.step(8,2);
+                if(hero.path.empty())enterHole(hero);
+                break;
+            case ClimbThrough:
+                if(++hero.tick>=6)escape(hero,l);
                 break;
             case Escape:
                 if(clock==panFinished)escapeDialogue(text);
@@ -324,8 +363,10 @@ struct VillageVisit {
                 if(!hole)say(text,"hutBoard",0,3);
                 hole=false;
             }else if(hole&&(order==Verb::Walk||order==Verb::Use)){
-                if(picker){say(text,"hutTooBig");begin(ReturnTool);}
-                else escape(hero,l,text);
+                // OC 316 comprueba el permiso para usar la puerta, incluso cerrada.
+                if(accepted)say(text,"hutBoard",0,4);
+                else if(picker){hero.facing=Front;say(text,"hutTooBig");begin(ReturnTool);}
+                else enterHole(hero);
             }else if(order==Verb::Open||order==Verb::Push||order==Verb::Pull||order==Verb::Use||take){
                 if(hole)say(text,"hutBoard",0,2);
                 hole=true;
@@ -333,7 +374,7 @@ struct VillageVisit {
         }else if(id==321){
             if(take)picker=true;
             else if(look)say(text,"hutPicker",0,4);
-        }else if(id==313)say(text,"hutBones",0,look?0:2);
+        }else if(id==313)say(text,"hutBones",0,look?(accepted?1:0):2);
         else if(id==320)say(text,"hutWindow",0,order==Verb::Open?1:order==Verb::Close?2:0);
         else if(id==315||id==318||id==319)say(text,"hutVines");
     }
