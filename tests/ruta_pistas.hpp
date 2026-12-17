@@ -27,23 +27,60 @@ inline bool visible(const Screen& frame,const Screen& model,int rows){
 inline Point buscarCueva(Recorrido& r,bool volver=false){
     auto& g=r.g;
     r.page(3);
-    r.click(166,193);
-    g.draw();
     const auto& frame=g.screen;
     auto model=std::make_unique<Screen>(frame.palette,frame.mask,frame.font);
-    const auto& lines=lookout::departure::lines.at("mazeDirections");
-    int step=0;
-    for(int side:{Left,Right,Front,Back}){
-        model->pixels.fill(0);
-        model->speech(lines.at(side),160,100,15);
-        if(visible(frame,*model,144)){
-            r.check(!step,"La pista debe indicar un solo lado");
-            r.check(side==Left||side==Right,"Esta ruta requiere una pista horizontal");
-            step=side==Left?-16:16;
+    const auto& suit=lookout::departure::navigator;
+    auto profile=[&](int cell){
+        // Probar cada tamaño rasterizado una sola vez. Las celdas miden
+        // 8 × 10 o 10 × 10 y pueden cambiar de ancho antes que de alto.
+        auto sprite=suit.cells.at(cell);
+        Point last{};
+        for(int scale=140;scale<=255;++scale){
+            Point size{sprite.w*scale/255,sprite.h*scale/255};
+            if(size==last)continue;
+            last=size;
+            model->pixels.fill(0);
+            model->draw(suit.atlas,sprite,{100,80},false,scale,0,0);
+            if(visible(frame,*model,144))return true;
         }
+        return false;
+    };
+    // Al entrar de frente, las acciones 13 y 14 comparten siete imágenes.
+    // Verificarlas antes de identificar a qué lado termina mirando.
+    for(int cell:{7,52,51,50,11,49,3}){
+        g.draw();
+        r.check(profile(cell),"Ver los fotogramas del giro al entrar en la cueva");
+        r.run(5);
     }
-    r.check(step!=0,"Leer una indicación lateral en la pantalla");
-    r.wait();
+    bool extended=profile(53);
+    if(extended){
+        for(int cell:{53,7,52,51}){
+            r.check(profile(cell),"Completar el giro hacia la izquierda");
+            r.run(5);
+        }
+    }else r.run(20);
+    r.wait(); // La primera entrada también muestra una explicación automática.
+    bool left=profile(51),right=profile(3);
+    r.check(left!=right&&left==extended,"Reconocer un solo perfil del navegante");
+    int step=left?-16:16;
+    if(!r.alterna){
+        r.click(166,193);
+        g.draw();
+        const auto& lines=lookout::departure::lines.at("mazeDirections");
+        int message=0;
+        for(int side:{Left,Right,Front,Back}){
+            model->pixels.fill(0);
+            model->speech(lines.at(side),160,100,15);
+            if(visible(frame,*model,144)){
+                r.check(!message,"La pista debe indicar un solo lado");
+                r.check(side==Left||side==Right,"Esta ruta requiere una pista horizontal");
+                message=side==Left?-16:16;
+            }
+        }
+        r.check(message!=0,"Leer una indicación lateral en la pantalla");
+        r.check(step==message,"El perfil del navegante concuerda con la frase");
+        r.wait();
+    }
     model->pixels.fill(0xff000000);
     constexpr auto label=U"Ir a cueva";
     model->label(label,{(320-model->textWidth(label))/2,144},4);

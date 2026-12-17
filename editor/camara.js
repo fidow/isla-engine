@@ -14,7 +14,7 @@ function caveCamera(art,costume){
     frame.data[i+2]=rgb&255
     frame.data[i+3]=255
   }
-  return (step,end,pose,guide,lit)=>{
+  return (step,end,pose,guide,lit,headIndex)=>{
     const [x,y,facing,scale,camera,tick,walking]=pose
     const {pixels,mask}=end?after:before
     const colors=palette.slice()
@@ -34,7 +34,7 @@ function caveCamera(art,costume){
     const action=guide?(walking?17:guide[1]>3?12:13+guide[1]):walking?2:3
     const flip=facing===0
     const scaled=n=>Math.trunc(n*scale/255)
-    for(const c of poseCells(costume,action*4+facing,Math.floor(tick/5),walking)){
+    for(const c of poseCells(costume,action*4+facing,Math.floor(tick/5),walking,headIndex)){
       if(!c)continue
       const w=Math.max(1,scaled(c.w)),h=Math.max(1,scaled(c.h))
       const left=x+scaled(flip?-c.x-c.w:c.x)-camera,top=y+scaled(c.y)

@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.28 · Giro de la cabeza del navegante
+
+El giro empieza al detenerse Guybrush y usa un reloj independiente de la animación del cuerpo. La [prueba de las catacumbas](tests/ruta_pistas.hpp) reconoce las imágenes de la cabeza en la pantalla antes de elegir una cueva. La partida con Herman sigue el perfil sin consultar el inventario para pedir la frase. La otra también comprueba que la explicación coincide con el perfil. El editor reproduce el giro al desplazar la cámara. La comparación con el motor coincide en 226 fotogramas de 320 × 144 en ambos sentidos, con el navegante y sin él. [Guiones y límites de la comprobación](research/laberinto.md#giro-del-navegante).
+
 ## 0.62.27 · Seguir las pistas visibles del navegante
 
 Las dos partidas completas eligen las seis salidas del laberinto a partir de los píxeles de la frase del navegante y de «Ir a cueva» en la barra de acciones. La partida con Herman primero vuelve por la entrada al vestíbulo y entra de nuevo. Al ocultar por separado cada pista en pruebas locales, el recorrido se detuvo en la primera sala. [Método y límites](research/laberinto.md#lectura-de-las-pistas-en-pantalla).

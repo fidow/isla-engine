@@ -83,10 +83,24 @@ Los gestos visibles sí tienen llamadas explícitas en [LS204](../src/salas/DISK
 
 ## Lectura de las pistas en pantalla
 
-Desde 0.62.27, [el recorrido](../tests/recorrido.cpp) consulta la cabeza equipada en la cuarta página del inventario. [La prueba visual](../tests/ruta_pistas.hpp) genera plantillas con las frases de mazeDirections y busca los píxeles de las letras y del contorno en las primeras 144 filas del fotograma. Desconoce la posición de la frase. Al cerrarse el mensaje desplaza el cursor desde el extremo indicado, en pasos horizontales de 16 píxeles y verticales de 24. Solo pulsa cuando las nueve filas de la barra de acciones coinciden con «Ir a cueva».
+En 0.62.27, [el recorrido](../tests/recorrido.cpp) consulta la cabeza equipada en la cuarta página del inventario. [La prueba visual](../tests/ruta_pistas.hpp) genera plantillas con las frases de mazeDirections y busca los píxeles de las letras y del contorno en las primeras 144 filas del fotograma. Desconoce la posición de la frase. Al cerrarse el mensaje desplaza el cursor desde el extremo indicado, en pasos horizontales de 16 píxeles y verticales de 24. Solo pulsa cuando las nueve filas de la barra de acciones coinciden con «Ir a cueva».
 
 La selección deja de consultar la puerta objetivo, las zonas de interacción, el siguiente paso de la ruta y el contador de aciertos. El recorrido comprueba el identificador de sala después de pulsar. En la partida que regresa con Herman se prueba primero el extremo opuesto. La cueva de entrada lleva al vestíbulo y permite volver a empezar.
 
 Como control negativo, en dos compilaciones locales de prueba se borraron los píxeles del mensaje y después solo los de la barra de acciones. Cada alteración impidió el primer cruce con el diagnóstico correspondiente.
 
-La prueba lee el fotograma de 320 × 200 del motor antes de escalarlo. Utiliza el mismo dibujado de texto para la plantilla, así que no detecta por sí sola una fuente equivocada en ambas imágenes. Cubre las indicaciones horizontales de estas dos partidas. No demuestra que todas las combinaciones de salas se puedan resolver con esa estrategia, ni que se pueda reconocer la posición de la cabeza sin consultar la frase.
+La prueba lee el fotograma de 320 × 200 del motor antes de escalarlo. Utiliza el mismo dibujado de texto para la plantilla, así que no detecta por sí sola una fuente equivocada en ambas imágenes. Cubre las indicaciones horizontales de estas dos partidas. No demuestra que todas las combinaciones de salas se puedan resolver con esa estrategia, ni comprueba por sí sola el dibujo de la cabeza.
+
+## Giro del navegante
+
+SC 107 en la sala de archivo 25 selecciona el traje 92 en 00FE y arranca SC 109 en 0128, 0135 o 0142. SC 109 muestra la acción 12 mientras la variable 273 no da una dirección. En 0013 espera al actor. En 0017–0027 inicia la acción 13 más la dirección. El bucle 002C–0047 termina si el actor empieza a caminar o cambia la dirección y activa la acción 17.
+
+El motor antes seleccionaba la imagen a partir del tiempo transcurrido desde que Guybrush empezó a andar. Por ejemplo, al entrar por primera vez en la sala 39, el cuerpo llevaba 17 pasos. Eso adelantaba la cabeza hasta la cuarta imagen. Desde 0.62.28, la pista superpuesta del [actor](../engine/animation/actor.hpp) admite su propio reloj. [El laberinto](../game/puzzles/laberinto.hpp) reinicia el giro al terminar de caminar o cambiar la pose o la orientación corporal. El resto de pistas conserva el reloj del cuerpo. El tiempo del giro es visual y vuelve a empezar al cargar una partida.
+
+Con Guybrush de frente, las acciones 13 y 14 del [traje 92](../assets/animations/0092.json) usan las pistas 54 y 58 de la capa 3. Ambas recorren las celdas 7, 52, 51, 50, 11, 49 y 3. La acción 14 termina ahí, mirando a la derecha. La 13 continúa por 53, 7, 52 y 51 hasta mirar a la izquierda.
+
+La [prueba](../tests/ruta_pistas.hpp) busca cada imagen en las primeras 144 filas a los tamaños de las dos escalas de la sala. Reconoce el perfil final antes de buscar la cueva con el cursor. En el recorrido con la tripulación coteja la frase. En el recorrido con Herman no solicita el mensaje ni lo usa para elegir la salida. El propio juego conserva la primera explicación automática. Se comprueban trece entradas entre ambos recorridos, incluida la vuelta al vestíbulo.
+
+En el editor, la [vista previa](../editor/recorrido.js) calcula la antigüedad de la pose a partir de los fotogramas anteriores. Al arrastrar el control de tiempo se obtiene la misma imagen sin tener que reproducir todo el cruce. La [comparación de cámara](../tests/camara_laberinto.py) contrasta los píxeles con el [recorrido nativo](../tests/camara_laberinto.cpp) mediante una suma de comprobación por imagen. Con las piezas 3 y 11 coincidieron 226 imágenes entre ambos sentidos y los dos trajes.
+
+La cadencia de cinco pasos por imagen es la del motor. Falta medirla en DOS y contrastar el uso de los actores auxiliares 10 y 11 de LS 207 para calcular la orientación. Las pruebas actuales cubren entradas de frente e indicaciones laterales.

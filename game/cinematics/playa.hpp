@@ -366,7 +366,9 @@ struct Landing {
         }
     }
     void step(Actor& hero,Location& where){
+        bool wasMoving=!hero.path.empty();
         advanceScene(hero,where);
+        atlas.caves.animateHead(where,hero,wasMoving);
         atlas.wake.step(where,gap.rowing,hero);
         atlas.stepLabels(where);
         auto& ghosts=atlas.ghosts;
@@ -504,7 +506,7 @@ struct Landing {
         }
         if(PlazaGate::here(where)){
             bool present=where==Location::Plaza&&atlas.visitor.phase!=HermanVisit::Waiting;
-            atlas.gate.draw(s,where,hero,actions,text,atlas.tribe,visit.fed==5,lights,atlas.caves.equipped,present&&atlas.visitor.busy());
+            atlas.gate.draw(s,where,hero,actions,text,atlas.tribe,visit.fed==5,lights,atlas.caves.equipped,present&&atlas.visitor.busy(),atlas.caves.headTick);
             if(present)atlas.visitor.draw(s,false,text,actions);
             return;
         }

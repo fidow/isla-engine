@@ -35,24 +35,25 @@ struct Actor {
         pos.y+=int(std::round(double(dy)/steps));
         if(pos==goal)path.pop_front();
     }
-    void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,int overlay=0,int expression=0)const{
-        renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,overlay,expression);
+    void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,int overlay=0,int expression=0,int overlayTick=-1)const{
+        renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,overlay,expression,{},true,overlayTick);
     }
     // Varios personajes pueden compartir un atlas con series de acciones y colores distintos.
     void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
                        int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0,
-                       std::span<const int> extra={},bool includeMovement=true)const{
+                       std::span<const int> extra={},bool includeMovement=true,int overlayTick=-1)const{
         auto atlas=clothes.atlas;
         if(colors)atlas.colors=colors;
         std::array<int,16> layers;
         layers.fill(-1);
-        auto apply=[&](int action){
+        auto apply=[&](int action,int age=-1){
+            if(age<0)age=tick;
             auto anim=clothes.actions.find((first+action)*4+int(facing));
             if(anim==clothes.actions.end())return;
             for(auto& track:anim->second){
                 int n=int(track.frames.size());
                 if(!n)continue;
-                int at=track.loop?(tick/5)%n:std::min(tick/5,n-1);
+                int at=track.loop?(age/5)%n:std::min(age/5,n-1);
                 while(at>0&&track.frames[at]<-2)--at;
                 int frame=track.frames[at];
                 if(frame>=-1)layers.at(track.layer)=frame;
@@ -62,7 +63,7 @@ struct Actor {
         if(includeMovement)apply(path.empty()?3:2);
         if(talking)apply(4);
         if(pose)apply(pose);
-        if(overlay)apply(overlay);
+        if(overlay)apply(overlay,overlayTick);
         if(expression)apply(expression);
         for(int action:extra)apply(action);
         for(int index:layers)if(index>=0)

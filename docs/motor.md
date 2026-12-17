@@ -918,7 +918,7 @@ La prueba de CTest `recorrido` crea una instancia nueva de `lookout::Coast`, igu
 
 Tras recibir la cabeza se restaura una copia del guardado y se comprueba que contiene la cabeza del navegante sin la llave. Los objetos son independientes. En la sala 25, LS 200 permite la bienvenida al haber entregado el miniídolo y LS 203 inicia SC 101 al entregar el folleto 860. El intercambio con Herman puede hacerse después. La comprobación de la llave al abrir la boca se mantiene.
 
-La partida original continúa sin cargar esas copias. Guybrush intercambia el recogeplátanos con Herman, rema al este y abre la boca gigante. En las catacumbas la prueba lee los píxeles del mensaje del navegante y de «Ir a cueva» para elegir las seis salidas. En la variante con Herman también prueba la vuelta al vestíbulo por la entrada. La orientación visual de la cabeza requiere una comprobación aparte.
+La partida original continúa sin cargar esas copias. Guybrush intercambia el recogeplátanos con Herman, rema al este y abre la boca gigante. En las catacumbas la prueba identifica los perfiles del navegante y busca «Ir a cueva» con el cursor. La partida con la tripulación contrasta el perfil con la frase del inventario. La variante con Herman se guía por la imagen sin pedir la frase y prueba también la vuelta al vestíbulo por la entrada.
 
 En [ruta_fantasma.hpp](../tests/ruta_fantasma.hpp) Guybrush negocia el collar, se lo pone y aborda el barco. Consigue la llave con la brújula, da grog a la rata y engrasa la puerta para obtener las herramientas y abrir la caja. Después regresa con la raíz, recibe la botella, vuelve a Mêlée, interrumpe la boda y usa la cerveza contra LeChuck. La última comprobación carga una copia y exige que se conserve el estado final.
 

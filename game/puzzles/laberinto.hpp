@@ -6,6 +6,27 @@ struct Catacombs {
     using L=Location;
     int left=0,right=0,entry=0,target=0,progress=0,side=0,pan=0;
     bool equipped=false;
+    // SC 109 arranca la pista de la cabeza al detenerse o cambiar de rumbo.
+    // El reloj del cuerpo puede llevar muchos pasos al llegar a la puerta.
+    int headPose=0,headTick=0;
+    Direction headFacing=Front;
+    int guidePose(L room,const Actor& hero)const{
+        if(!equipped)return 0;
+        if(!hero.path.empty())return 17;
+        int facing=room==L::Maze?direction(hero.pos):Right;
+        return facing>3?12:13+facing;
+    }
+    void animateHead(L room,const Actor& hero,bool wasMoving){
+        if(!equipped||(!here(room)&&room!=L::HellHall)){headPose=headTick=0;return;}
+        int next=guidePose(room,hero);
+        if(next!=headPose||hero.facing!=headFacing||(wasMoving&&hero.path.empty()))headTick=0;
+        else if(headTick<1000000000)++headTick;
+        headPose=next;
+        headFacing=hero.facing;
+    }
+    int headAge(int pose,const Actor& hero)const{
+        return headPose==pose&&headFacing==hero.facing?headTick:0;
+    }
     // Bit 545 se comparte entre el primer uso (SC107) y la entrada (LS212).
     bool explained=false,emptySearchSeen=false,watchHall=false;
     int hintDelay=0,stowDelay=0,searchTicks=0;
@@ -15,7 +36,7 @@ struct Catacombs {
     }
     bool handlingGuide()const{return stowDelay||searchTicks;}
     void putAway(){
-        equipped=false;watchHall=false;hintDelay=stowDelay=searchTicks=0;
+        equipped=false;headPose=headTick=0;watchHall=false;hintDelay=stowDelay=searchTicks=0;
     }
     void explain(Point pos,Dialogue& text){
         int facing=direction(pos);
@@ -349,9 +370,9 @@ struct Catacombs {
         }
         const auto& area=m.areas.at(nearest(m,hero.pos).area);
         int scale=r.actorScale(area,hero.pos.y);
-        int facing=cave?direction(hero.pos):Right;
-        int pose=!equipped?0:!hero.path.empty()?17:facing>3?12:13+facing;
-        hero.render(s,0,scale,area.depth,!text.empty(),equipped?&navigator:nullptr,pose);
+        int pose=guidePose(l,hero);
+        hero.render(s,0,scale,area.depth,!text.empty(),equipped?&navigator:nullptr,
+                    pose,0,headAge(pose,hero));
         if(pan)return;
         if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-48,text.current().voice==Voice::Other?6:15);
         else{

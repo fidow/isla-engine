@@ -22,8 +22,10 @@ int main(){
         lights.step(Location::Maze,160);
         int i=0;
         while(caves.pan||!hero.path.empty()){
+            bool wasMoving=!hero.path.empty();
             if(caves.pan)caves.advanceCamera(hero);
             else {hero.step(8,2);caves.checkEdge(hero,pending);}
+            caves.animateHead(Location::Maze,hero,wasMoving);
             lights.step(Location::Maze,160);
             caves.draw(screen,Location::Maze,hero,actions,{},++i,false,lights);
             unsigned hash=2166136261u;
