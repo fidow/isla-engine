@@ -49,7 +49,7 @@ struct ChurchExit {
 // Parte IV. Las dos calles reutilizan los fondos de la primera visita.
 struct Wedding {
     using L=Location;
-    enum Phase { Free, Stop, PierTalk, PierExit, Invitation, Proof, Skin, VoiceTest, Smell, Cap,
+    enum Phase { Free, Stop, PierTalk, PierExit, ApproachGuest, Invitation, Proof, StepAway, StepBack, Skin, VoiceTest, Smell, Cap,
                  StreetExit, Arch, ChurchEntry, Ceremony, Objection, AltarEntry, Challenge, Unmask, Governor, Dress, Escape, Pursuit, Ending };
     Phase phase=Free;
     Finale finale;
@@ -68,6 +68,8 @@ struct Wedding {
     bool askedEscape=false,askedMarriage=false;
     int tick=0,pending=0;
     Verb order=Verb::Walk;
+    bool sprayGuest=false;
+    static constexpr std::pair<int,int> streetPoses[]={{1,6},{12,7},{27,8},{35,9},{39,10},{54,8},{69,11}};
     bool busy()const{return phase!=Free||pending!=0||(finale.active()&&!finale.resting());}
     void start(Phase p){if(p==Ceremony)guestExit={};phase=p;tick=0;pending=0;}
     static void say(Dialogue& d,const char* key,int actor=0){RootReturn::page(d,key,actor);}
@@ -116,7 +118,7 @@ struct Wedding {
             [[fallthrough]];
         case Proof:
             if(phase==Proof&&i==1)break;
-            say(d,"guest0366");say(d,"guest0382",9);say(d,"guest03AC",9);start(Skin);return;
+            say(d,"guest0366");start(StepAway);return;
         case Skin:
             if(i==2)break;
             say(d,"guest0532",9);start(VoiceTest);return;
@@ -140,6 +142,9 @@ struct Wedding {
         if(finale.active()){finale.skip(d);return;}
         d.clear();
         if(phase==Stop){hero.pos={128,121};hero.facing=Right;start(PierTalk);}
+        else if(phase==StepAway||phase==StepBack){
+            hero.path.clear();hero.pos=street::approach116;hero.facing=Left;start(Skin);
+        }
         else if(phase==Unmask){revealed=true;start(Governor);}
         else if(phase==Dress||phase==Escape||phase==Pursuit){
             hero.pos={136,132};hero.facing=Right;start(Ending);say(d,"altar08B0",9);
@@ -155,7 +160,7 @@ struct Wedding {
         }
         return nullptr;
     }
-    void click(Point p,int camera,bool right,Actor& h,Actions& actions,L l){
+    void click(Point p,int camera,bool right,Actor& h,Actions& actions,L l,int item,Dialogue& d){
         if(l==L::Altar||l==L::Church)return;
         if(int b=Actions::hit(p);b>=0){actions.selected=verbs[b].verb;return;}
         if(p.y>=144)return;
@@ -164,6 +169,11 @@ struct Wedding {
         pending=o?o->id:0;
         order=right&&pending==447&&!door?Verb::Open:actions.selected;
         actions.selected=Verb::Walk;
+        // OC 783 invierte los operandos para pasar la botella a OC 116.
+        sprayGuest=order==Verb::Use&&item==783&&pending==116;
+        if(order==Verb::Use&&item==783&&pending&&!sprayGuest){
+            pending=0;h.path.clear();d.say(Voice::Player,lines.at("brig783")[3]);return;
+        }
         if(l==L::ReturnDock){
             if(pending==862)h.facing=Right;
             h.walk(pier::scene.map,{pending?309:std::clamp(p.x,7,312),121});
@@ -185,7 +195,7 @@ struct Wedding {
             }
             return;
         }
-        if(!d.empty()&&phase!=Stop)return;
+        if(!d.empty()&&phase!=Stop&&phase!=ApproachGuest)return;
         ++tick;
         switch(phase){
         case Free:break;
@@ -198,8 +208,21 @@ struct Wedding {
         case PierExit:
             if(tick==86){pierClear=true;start(Free);say(d,"pier03A1");}
             return;
+        case ApproachGuest:
+            if(!h.path.empty()){h.step(4,2);tick=0;return;}
+            h.facing=Left;
+            if(tick==2){d.clear();say(d,"guest003A",9);start(Invitation);}
+            return;
+        case StepAway:case StepBack:
+            if(tick==1)h.walk(street::scene.map,phase==StepAway?Point{309,128}:street::approach116);
+            h.step(4,2);
+            if(h.path.empty()){
+                if(phase==StepAway){say(d,"guest0382",9);start(StepBack);}
+                else {h.facing=Left;say(d,"guest03AC",9);start(Skin);}
+            }
+            return;
         case StreetExit:
-            if(tick==78){streetClear=true;start(Free);say(d,"free0075");}
+            if(tick==75){streetClear=true;start(Free);say(d,"free0075");}
             return;
         case Arch:
             if(tick>=22)enter(h,l,L::ReturnHigh,{750,128},Left);
@@ -267,8 +290,13 @@ struct Wedding {
         if(l==L::Altar)return;
         h.step(4,2);
         if(l==L::ReturnStreet&&!streetClear&&((h.pos.x<299&&h.pos.y>120)||(pending==116&&h.path.empty()))){
-            h.path.clear();h.pos={299,128};h.facing=Left;start(Invitation);
-            say(d,"guest0013",9);say(d,"guest003A",9);return;
+            // LS 212 cancela la frase al cruzar el límite, incluso con la botella.
+            bool direct=pending==116&&sprayGuest&&h.pos==street::approach116;
+            sprayGuest=false;
+            h.path.clear();h.facing=Left;
+            if(direct){start(StreetExit);return;}
+            h.walk(street::scene.map,street::approach116);
+            start(ApproachGuest);say(d,"guest0013",9);return;
         }
         if(!h.path.empty()||!pending)return;
         int id=pending;pending=0;
@@ -314,8 +342,9 @@ struct Wedding {
                 Actor{pierGhost,{x,121},pose==8?Right:Left,{},clock,pose}.render(s,0,255,false,who==7);
                 if(who==7){speaker={x,121};color=11;}
             }
-        }else if(l==L::ReturnStreet&&!streetClear&&(phase!=StreetExit||tick<55)){
-            Actor{weddingGuest,{240,128},Right,{},clock,phase==StreetExit&&tick>=44?6:0}.render(s,0,255,false,who==9);
+        }else if(l==L::ReturnStreet&&!streetClear&&(phase!=StreetExit||tick<54)){
+            bool sprayed=phase==StreetExit&&tick>=45;
+            Actor{weddingGuest,{240,128},Right,{},sprayed?5*(tick-45):clock,sprayed?6:0}.render(s,0,255,false,who==9);
             if(who==9){speaker={240,128};color=11;}
         }else if(l==L::ReturnHigh&&door)s.tile(high::img447,{528,80},0);
         else if(l==L::Church){
@@ -348,7 +377,14 @@ struct Wedding {
         }
         int scale=r.actorScale(r.map.areas.at(nearest(r.map,h.pos).area),h.pos.y);
         if(phase==Arch)scale=std::max(1,85-4*tick);
-        if((phase==PierExit||phase==StreetExit)&&tick){
+        if(phase==StreetExit&&tick){
+            // LS 213. Cada cambio de postura inicia su propia pista del traje 101.
+            auto spraying=h;
+            for(auto [first,pose]:streetPoses)if(tick>=first){
+                spraying.pose=pose;spraying.tick=5*(tick-first);
+            }
+            spraying.render(s,0,scale,false,false,&bottleHero,spraying.pose);
+        }else if(phase==PierExit&&tick){
             int pose=tick<11?6:tick<26?7:tick<34?8:tick<38?9:tick<56?10:tick<72?8:11;
             h.render(s,0,scale,false,false,&bottleHero,pose);
         }else h.render(s,0,scale,false,who==0);

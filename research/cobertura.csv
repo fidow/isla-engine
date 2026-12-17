@@ -259,7 +259,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 35,LS_0216,parcial,game/dialogues/piratas.hpp,"Conversación de los piratas, memoria de temas, entrega de actas y pago de dos doblones",src/salas/DISK_0002/LE/LF_0035/RO/LS_0216.sc,2ca83392b59192103e01b7351b80d451aea4d48d1c374f3dfd37b754d6a288dd
 35,LS_0217,parcial,game/dialogues/piratas.hpp,Graznido con dos letras aleatorias durante la conversación,src/salas/DISK_0002/LE/LF_0035/RO/LS_0217.sc,da8cc3aca59b2225432db13978860f3d64bb1f221341d6c2a7d41f3ef944cac1
 35,LS_0218,parcial,game/dialogues/vendedor.hpp,Conversación y compraventa del mapa,src/salas/DISK_0002/LE/LF_0035/RO/LS_0218.sc,a9dbac8afe0d20d8f01868d0cea86806e10ce9c617f1c460addbbf3c249d18ad
-35,OC_0116,sin revisar,,,src/salas/DISK_0002/LE/LF_0035/RO/OC_0116.sc,9986201f0b42e3cec5a1b1f084b31e409bcb93f90dd57367192d74a7247e8742
+35,OC_0116,parcial,game/cinematics/boda.hpp,Usar la botella del inventario con el espectro o hablar al llegar al punto de interacción,src/salas/DISK_0002/LE/LF_0035/RO/OC_0116.sc,9986201f0b42e3cec5a1b1f084b31e409bcb93f90dd57367192d74a7247e8742
 35,OC_0448,parcial,game/rooms/costa.hpp,"Observaciones, puertas y vuelta al muelle",src/salas/DISK_0002/LE/LF_0035/RO/OC_0448.sc,c688d1706482ae113f39d228353d9863ba39a8a368bcd56cf480f0f94554dc31
 35,OC_0449,parcial,game/dialogues/vendedor.hpp,Conversación y compraventa del mapa,src/salas/DISK_0002/LE/LF_0035/RO/OC_0449.sc,abd8c51d034e190322751a06bccbd0cc71b036053b553deebe32945943b2c42c
 35,OC_0451,parcial,game/rooms/costa.hpp,"Observaciones, puertas y vuelta al muelle",src/salas/DISK_0002/LE/LF_0035/RO/OC_0451.sc,eb97f294b23bc0effd858053ce6db43cfc1b14032aa02b0ad00838b077ca25cd

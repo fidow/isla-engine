@@ -127,7 +127,10 @@ struct Landing {
         if(stage!=Free||p.x<0)return;
         if(gap.busy()||atlas.gate.busy()||atlas.peak.busy()||atlas.tribe.busy())return;
         pending=0;
-        if(weddingRoom(where)){atlas.wedding.click(p,camera,secondary,hero,actions,where);return;}
+        if(weddingRoom(where)){
+            atlas.wedding.click(p,camera,secondary,hero,actions,where,selectedItem,text);
+            selectedItem=0;return;
+        }
         if(where==Location::Crack){gap.click(p,secondary,hero,actions);return;}
         if(where==Location::Grove){visit.click(p,secondary,hero,actions,text,pending);return;}
         if(mapRegion(where)){

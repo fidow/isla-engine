@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.3 · Una alternativa a la invitación
+
+De camino a la iglesia, se puede elegir Usar, seleccionar la botella mágica de seltz y pulsar sobre el espectro. Guybrush se acerca y lo rocía sin pasar por las preguntas. Mirar la botella recupera la descripción del líquido. En la conversación normal vuelve a caminar cuando intenta despedirse y el espectro lo detiene.
+
+La [prueba de depuración](tests/debug.cpp) recorre la animación y comprueba la conservación de la botella tras guardar y cargar. La [prueba web](tests/boda.py) compara las dos rutas desde la misma partida. Con OC 116 hay 1.050 de 1.152 bloques con cobertura parcial (91,1 %). Quedan 102 por revisar.
+
 ## 0.62.2 · Los doblones de la máquina
 
 Tras romper la máquina en el astillero, se pueden recoger dos doblones antes de usar la cerveza de raíz. Se retira el montón 926 y se borran las siete marcas de gasto. El sufijo opcional `@COINS` conserva la recogida al guardar durante el combate, incluso si LeChuck ha enviado a Guybrush a otra sala. Las partidas anteriores conservan ambos montones.

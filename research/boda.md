@@ -26,3 +26,9 @@ En el disco 3, LF_0045/RO/LS_0200 vuelve a abrir el diálogo en 08F5. Hay cinco 
 SC_0130 pertenece a LF_0078 del mismo disco. Carga la sala 85 en 0005 y llama a SC_0131 para las trayectorias por los puntos (179,19) y (260,73). En 00ED carga la sala 59. Ambas salas ya tienen variantes jugables anteriores. La entrada de la cuarta parte debe conservar su estado propio.
 
 Al ampliar este tramo conviene reanudar las partidas de 0.46 de la sala 45 con el indicador revealed activo justo en la pregunta de 08F5.
+
+## El espectro de la calle
+
+OC 783 de la sala 75 comparte identificador entre la raíz y la botella. Una vez transformada, 0073 describe el líquido y 00DA–00E1 invierte la orden para ejecutar Usar 116 con 783. El objeto 907 pertenece al combate posterior. OC 116 en la sala 35, 0030–0041, deriva a LS 213 si recibe 783 o a LS 211 en los demás casos. El punto de interacción es (299,128). LS 212 exige x menor de 299 e y mayor de 120, por lo que llegar justo al punto permite usar la botella sin contestar al invitado.
+
+LS 211 mueve a Guybrush a (309,128) tras 0366 y de vuelta a (299,128) después de 0382. LS 213 usa el traje 101. Contando el primer paso como 1, las poses 6, 7, 8, 9, 10, 8 y 11 comienzan en 1, 12, 27, 35, 39, 54 y 69. El invitado usa la pose 6 del traje 104 del paso 45 al 53. Desaparece en 54 y la primera frase de Guybrush se inicia en 75. Se han convertido las dos esperas de 30 unidades a 15 pasos cada una. La duración real en DOS sigue pendiente de medida.

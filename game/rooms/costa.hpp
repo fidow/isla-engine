@@ -552,6 +552,7 @@ class Coast : public Mirador {
     }
     int islandSelection()const{
         if(actions.selected!=Verb::Give&&actions.selected!=Verb::Use)return -1;
+        if(weddingRoom(location))return landing.selectedItem==783?1:landing.selectedItem==497?0:-1;
         if(location==Location::Grove&&landing.visit.offer!=departure::GroveVisit::None)
             return landing.visit.offeredRow;
         if(cabin.page==2&&location==Location::Crack&&landing.gap.selected)
@@ -573,7 +574,7 @@ class Coast : public Mirador {
                 panel.inventoryTarget=bag[hover];
                 constexpr int ids[][5]={{273,800,0,721,940},{859,860,861,80,497},{582,842,253,0,163},
                     {317,321,738,277},{0,780,762,759,775},{749,783},{843,845,846,892}};
-                if(weddingRoom(location))panel.inventoryId=hover?907:497;
+                if(weddingRoom(location))panel.inventoryId=hover?783:497;
                 else if(cabin.page==fruitPage)panel.inventoryId=departure::GroveVisit::bananas[hover];
                 else if(cabin.page>=0&&cabin.page<7)panel.inventoryId=ids[cabin.page][hover];
             }
@@ -609,7 +610,15 @@ class Coast : public Mirador {
         if(weddingRoom(location)){
             if(p.x>=157&&p.y>=153&&p.y<171){
                 int row=(p.y-153)/9;
-                if(!islandBag()[row].empty())landing.text.say(Voice::Player,islandBag()[row]);
+                if(islandBag()[row].empty())return;
+                if(!secondary&&actions.selected==Verb::Use&&!landing.selectedItem){
+                    landing.selectedItem=row?783:497;
+                    return;
+                }
+                if(!secondary&&landing.selectedItem==783)
+                    landing.text.say(Voice::Player,departure::lines.at("brig783")[3]);
+                else landing.text.say(Voice::Player,row?departure::lines.at("brig783")[1]:purse.look());
+                landing.selectedItem=0;actions.selected=Verb::Walk;
             }
             return;
         }

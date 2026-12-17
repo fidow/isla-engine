@@ -137,6 +137,7 @@ for room in (71,72,73,74,75,77):
 partial(77,'EN SC69 SC75 LS200 LS201 LS202 LS203 LS204 LS205 LS206 LS207 OC801 OC805 OC806 OC818',ghosts,'Llegada, collar, tripulación, excusas, huida, puerta y salida')
 wedding='game/cinematics/boda.hpp'
 partial(83,'LS204 LS205',wedding,'Muelle de la cuarta parte, cuatro respuestas y desvío de la izquierda')
+partial(35,'OC116',wedding,'Usar la botella del inventario con el espectro o hablar al llegar al punto de interacción')
 partial(35,'LS211 LS212 LS213',wedding,'Arco, invitación, preguntas por el disfraz y salida del espectro')
 partial(34,'OC441 OC447',wedding,'Desvíos y paso a la iglesia por la puerta')
 partial(78,'EX OC819 OC820',coast,'Visita temprana a la iglesia, dos salidas y fin de la música')

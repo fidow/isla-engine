@@ -2286,6 +2286,31 @@ int main(){
     if(!island->landing.atlas.home.bottle||!lookout::loadGame(saveGame(*island)))return 251;
     using W=lookout::departure::Wedding;
     if(selector.hit({82,161})!=21)return 208;
+    {
+        island=create(destinations[WeddingStreet]);
+        if(!island)return 260;
+        island->draw();
+        auto& wedding=island->landing.atlas.wedding;
+        auto& text=island->landing.text;
+        island->click({170,166},true);
+        if(text.empty()||text.current().text!=lookout::departure::lines.at("brig783")[1])return 261;
+        island->skip();
+        island->key('u');island->click({170,166});
+        if(island->landing.selectedItem!=783)return 262;
+        island->click({80,110});
+        if(wedding.pending!=116||island->hero.path.empty())return 263;
+        for(int i=0;i<120&&wedding.phase==W::Free;++i)island->step();
+        if(wedding.phase!=W::StreetExit||!text.empty()||island->hero.pos!=isla::Point{299,128})return 264;
+        for(int i=1;i<75;++i){
+            run(1);
+            if(wedding.phase!=W::StreetExit||wedding.tick!=i||!text.empty())return 265;
+        }
+        run(1);
+        if(!wedding.streetClear||text.empty()||text.current().text!=lookout::departure::lines.at("free0075")[0])return 266;
+        island->skip();
+        auto copy=lookout::loadGame(saveGame(*island));
+        if(!copy||!copy->landing.atlas.wedding.streetClear||!copy->landing.atlas.home.bottle)return 267;
+    }
     for(char answer:std::string("1234")){
         island=create(destinations[WeddingDock]);if(!island)return 209;
         island->draw();island->click({answer=='1'?4:315,92});run(450);
@@ -2296,7 +2321,15 @@ int main(){
         island->draw();island->click({80,100});run(500);
         if(phase()!=W::Invitation)return 212;
         auto reply=[&](char n){island->key(n);run(1100);};
-        reply(answer);
+        if(answer=='2'){
+            island->key(answer);
+            bool away=false;
+            for(int i=0;i<1100;++i){
+                island->step();
+                if(phase()==W::StepBack&&island->hero.pos==isla::Point{309,128})away=true;
+            }
+            if(!away||island->hero.pos!=isla::Point{299,128})return 268;
+        }else reply(answer);
         if(answer=='1'){if(phase()!=W::Proof)return 213;reply('1');}
         if(answer!='3'){
             if(phase()!=W::Skin)return 214;
