@@ -7,7 +7,7 @@
 #include <ostream>
 
 namespace lookout {
-enum class Location { LastYard=159, Altar=45, Church=78, ReturnStreet=135, ReturnHigh=134, ReturnDock=83, Jungle=2, West=3, Center=4, East=5, North=6, Plaza=12, Maze=39, Cliff=70, GhostDeck=77, Bunks=73, Hull=75, HellHall=65, Sanctuary=69, Village=25, Hut=27, Summit=11, Terrace=16, River=15, Pond=40, Fort=80, WestBeach=130, EastBeach=131, NorthBeach=132, Crack=18, Beach=20, Grove=21, Cabin=7, Hold=8, Passage=9, Galley=14, Mast=17, Deck=19, Shipyard=59, Fortune=29, House=37, Jail=31, Mansion=36, Foyer=53, Bridge=57, Gym=43, EarlyChurch=178, Alley=32, HighStreet=34, Store=30, Treasure=64, Master=61, ForkTrail=218, Tent=51, Kitchen=41, Bar=28, Street=35, Ship=272, CaptainRoom=72, Cellar=74, Brig=71, Lookout=38, Chapter=96, Dock=33, Island=85, Shore=48, Clearing=52 };
+enum class Location { LastYard=159, Altar=45, Church=78, ReturnStreet=135, ReturnHigh=134, ReturnDock=83, Jungle=2, West=3, Center=4, East=5, North=6, Plaza=12, Maze=39, Cliff=70, GhostDeck=77, Bunks=73, Hull=75, HellHall=65, Sanctuary=69, Village=25, Hut=27, Summit=11, Terrace=16, River=15, Pond=40, Fort=80, WestBeach=130, EastBeach=131, NorthBeach=132, Crack=18, Beach=20, Grove=21, Cabin=7, Hold=8, Passage=9, Galley=14, Mast=17, Deck=19, Shipyard=59, Fortune=29, House=37, Jail=31, Mansion=36, Foyer=53, Bridge=57, Gym=43, GymInside=60, EarlyChurch=178, Alley=32, HighStreet=34, Store=30, Treasure=64, Master=61, ForkTrail=218, Tent=51, Kitchen=41, Bar=28, Street=35, Ship=272, CaptainRoom=72, Cellar=74, Brig=71, Lookout=38, Chapter=96, Dock=33, Island=85, Shore=48, Clearing=52 };
 inline bool mapRegion(Location l){return int(l)>=2&&int(l)<=6;}
 inline bool remoteBeach(Location l){return int(l)>=130&&int(l)<=132;}
 inline bool aboardGhost(Location l){return l==Location::Brig||l==Location::CaptainRoom||l==Location::Cellar||l==Location::GhostDeck||l==Location::Bunks||l==Location::Hull;}
@@ -77,6 +77,7 @@ inline const Room* findRoom(int number,woods::State state={}){
         case Location::HighStreet:return &high::scene;
         case Location::Bridge:return &bridge::scene;
         case Location::Gym:return &gym::scene;
+        case Location::GymInside:return &gym::inside::scene;
         case Location::Store:return &store::scene;
         case Location::Treasure:return &treasure::scene;
         case Location::Master:return &master::scene;

@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [gimnasio](research/gimnasio.md) queda por comparar el ritmo de la llamada con DOS y comprobar la respuesta al intentar el cierre de la puerta exterior al salir desde F8.
+
 La [cárcel](research/carcel.md) conserva las tres antorchas al guardar. Falta comparar la duración audible del efecto 47 y la animación del traje de vertido con el original.
 
 La [puerta interior](game/objects/puerta.hpp) está compartida por las dos tiendas. Falta comparar la duración del gesto y el efecto de sonido con la ejecución en DOS.

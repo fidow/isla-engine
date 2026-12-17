@@ -105,6 +105,29 @@ with sync_playwright() as pw:
     click(135, 73)
     reply('what', closed)
     assert options('again') < initial  # La opción sobre el frío desaparece.
+    page.reload()
+    page.wait_for_selector('#save:enabled')
+    key('v', 600)
+    for k in ('F8', '5', 'F8', 'i', '7', 'F8'):
+        key(k, 350)
+
+    def inside(name):
+        return frame(name).crop((24, 56, 49, 88)).tobytes()
+
+    shut = inside('inside')
+    key('o')
+    click(40, 86, 2600)
+    ajar = inside('inside-open')
+    assert ajar != shut
+    page.click('#save')
+    key('c')
+    click(40, 86, 500)
+    assert inside('inside-closed') == shut
+    page.click('#load')
+    page.wait_for_timeout(500)
+    assert inside('inside-restored') == ajar
+    click(40, 86, 800)
+    assert inside('outside') != ajar
     assert not errors, errors
     browser.close()
     print('OK Ir a, dos llamadas, rechazo y posición al cerrar la puerta del gimnasio')

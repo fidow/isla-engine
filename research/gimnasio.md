@@ -4,11 +4,13 @@ En la sala 43, OC 594 marca el cartel como leído. SC 57, 09A6–0A09, pregunta 
 
 ## La puerta del gimnasio
 
-OC 592 enlaza Abrir con SC 57 en 0024 y Usar con SC 31 en 0028. SC 31 ejecuta Abrir cuando el estado es cero. El controlador 90 propone esa misma acción al hacer clic derecho. Ir a termina en el punto de aproximación (136,89). No hay una entrada de caminar que inicie SC 57.
+OC 592 enlaza Abrir con SC 57 en 0024 y Usar con SC 31 en 0028. SC 31 ejecuta Abrir cuando el estado es cero. El controlador 90 propone Abrir si está cerrada y Cerrar si está abierta, aunque OC 592 carece de entrada local para Cerrar. Ir a termina en el punto de aproximación (136,89). No hay una entrada de caminar que inicie SC 57.
+
+LS 200 empieza con el contador en 1. Cada golpe usa la pose 10, solicita el sonido 49, cede una vez y recupera la pose 3. Solo el tercer golpe omite la cesión posterior. Los cinco golpes empiezan en los ciclos 0, 2, 4, 5 y 7. El guion termina tras nueve cesiones. Con el intervalo de seis unidades de SC 1 en 0760, el motor usa tres pasos a 30 Hz por cesión. Contando desde 1, se solicitan los golpes en los pasos 1, 7, 13, 16 y 22.
 
 SC 57, 004D–0075, espera a que LS 200 termine de golpear. Si el alumno ya ha completado la lección, recibe la respuesta de que nadie contesta. En otro caso, 007A–00AA mueve al protagonista hacia (113,87). Este punto está fuera del camino. La proyección sobre el borde entre (121,87) y (89,119) da (117,91). El motor mueve el actor hasta esa posición y la conserva al guardar. Queda comparar con la proyección que usa la versión DOS.
 
-Una vez allí, el jugador mira a la derecha y el guion cede dos veces. El entrenador aparece de frente en (136,89). Al abrir la puerta se dispara el efecto 2. Pasados 15 pasos de simulación, correspondientes a las 30 unidades de espera del listado, el entrenador se gira hacia el alumno. Tras otros dos pasos llega el saludo. Al terminar una conversación sin entrar, 0FFE–100C gira al instructor de espaldas durante dos pasos, cierra la puerta y reproduce el efecto 3. La salida después de la lección sigue su propia secuencia.
+Una vez allí, el jugador mira a la derecha y el guion cede dos veces. El entrenador aparece de frente en (136,89). Al abrir la puerta se dispara el efecto 2. Pasados 15 pasos de simulación, correspondientes a las 30 unidades de espera del listado, el entrenador se gira hacia el alumno. Tras otras dos cesiones, seis pasos del motor, llega el saludo. Al terminar una conversación sin entrar, 0FFE–100C gira al instructor de espaldas durante dos cesiones, cierra la puerta y reproduce el efecto 3. La salida después de la lección sigue su propia secuencia.
 
 Esc durante la llamada permite ir directamente al menú y conserva la posición del alumno. Es un atajo del motor. El listado de la llamada no acredita una anulación en todos esos puntos.
 
@@ -49,10 +51,22 @@ La prueba comprueba los 82 pasos de la entrada y aísla cada disparo del efecto 
 
 ## Salida de la clase
 
-SC 57, 1DAD–1E58, concede las dos parejas iniciales y devuelve al alumno al exterior en el punto de la puerta 592. Se muestra un ciclo con la puerta abierta y sin el instructor. Al cerrarla se reproduce el efecto 3, se activa el entrenamiento y se esperan 15 pasos del motor para representar delay(30). El mensaje final tiene dos páginas. Los controles se recuperan después de la segunda. La prueba nativa verifica el cambio visual, la reproducción única, la pausa y las dos páginas. La prueba web conserva la posición y la orientación al guardar y volver a cargar.
+SC 57, 1DAD–1E58, concede las dos parejas iniciales y devuelve al alumno al exterior en el punto de la puerta 592. Se muestra un ciclo de tres pasos con la puerta abierta y sin el instructor. Al cerrarla se reproduce el efecto 3, se activa el entrenamiento y se esperan 15 pasos del motor para representar delay(30). El mensaje final tiene dos páginas. Los controles se recuperan después de la segunda. La prueba nativa verifica el cambio visual, la reproducción única, la pausa y las dos páginas. La prueba web conserva la posición y la orientación al guardar y volver a cargar.
 
 ## Límites de la reconstrucción
 
-Los desplazamientos son lineales y el motor usa un paso a 30 Hz por cada espera de un ciclo. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. La clase utiliza el algoritmo y la semilla inicial del generador de DOS. Sus sorteos aún son independientes de los duelos y del resto de escenas.
+Los desplazamientos de la clase son lineales. La conversión de tiempos de la llamada y de la puerta no se ha contrastado con una captura de DOS. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. La clase utiliza el algoritmo y la semilla inicial del generador de DOS. Sus sorteos aún son independientes de los duelos y del resto de escenas.
 
-OC 713 permite abrir y cerrar la puerta junto con 592 mediante SC 25 y 26. Ir a la puerta abierta lleva a la sala 43 y la entrada 90 solo propone Abrir cuando está cerrada. Las tres cargas de la sala 60 en los guiones corresponden a SC 57 (100F, 142C y 14A3). El guion sustituye el controlador de verbos en 0005, vuelve al exterior en 1DC9 y restaura el controlador en 1E4B. Durante la lección se eligen respuestas, sin exploración libre. Por eso el motor no ofrece una salida interactiva por OC 713. La prueba pulsa en (40, 88) durante las preguntas del granjero y el pincho y comprueba que se conservan las opciones y la posición.
+## Las dos caras de la puerta y la prueba F8
+
+`python research/gimnasio.py` verifica las clases iniciales en 000.LFL, los guiones en DISK04.LEC, las operaciones de SC 25 y 26, el controlador de respuestas SC 14 y los accesos a la sala 60 en los listados.
+
+Ambas puertas empiezan cerradas, sin las clases 6 y 11. OC 713 en la sala 60 ocupa (24, 56) con tamaño 32 × 64. Su punto (58, 115) se ajusta a (63, 120) con el mapa del editor. Abrir en 0027 y Cerrar en 0031 llaman a SC 25 y 26 con (713, 592), por lo que ambos estados cambian juntos. Con la puerta abierta, Ir a en 003B lleva a la sala 43 por 592. La sugerencia en 004A solo propone Abrir cuando está cerrada. La tabla de 713 carece de entrada para Usar.
+
+La lección sigue otra secuencia. SC 57 cambia directamente el estado de 592 en 009C sin abrir 713. La rama de rechazo cierra 592 en 1003. La de aceptación salta de 0E8E a 100F y evita ese cierre. Vuelve a cargar el interior en 142C y 14A3. La salida en 1DC9 devuelve al protagonista a 592 y la cierra en 1DDB. Ninguno de estos pasos llama a OC 713.
+
+Las únicas cargas literales de la sala 60 en los listados son las tres de SC 57. De las cargas variables, SC 106 recarga la sala desde el laberinto, SC 118 recibe destinos 34 u 85 y SC 125 elige entre 43, 59, 32 y 83. No se encontró una entrada normal de exploración libre. SC 57 elige el controlador 14 en 0005 y lo restaura fuera del gimnasio en 1E4B. SC 14 traduce los clics del diálogo a opciones. Los menús del granjero y del pincho conservan sus respuestas al pulsar en (40, 88) según el caso de prueba de `tests/pueblo.cpp`.
+
+El motor ofrece una prueba separada en F8. Desde Mêlée 5, en el mapa, abrir F8, pulsar I y 7 para «Interior del gimnasio» y salir de F8. El caso de `tests/debug.cpp` pulsa en (40, 86), prueba la puerta cerrada, la apertura, el guardado y la recarga, el cierre y el regreso al exterior. La apertura se conserva en 43 hasta volver al mapa. La asociación de OC 713 es parcial y se limita a este modo de prueba.
+
+EN y EX de 43 se ocupan de colores en modo 4 y de los recursos de SC 57, el traje 22 y el sonido 49. En la sala 60, EN prepara el traje 107, los sonidos 23 y 50 y los guiones 98, 110 y 139. EX 0000 indica literalmente liberar el **sonido** 107, pese a la carga del **traje** 107 en EN 001A. Estos bloques se mantienen sin asociación. La disponibilidad de los recursos estáticos por sí sola no acredita una implementación de esos guiones.

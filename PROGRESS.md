@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.69 · La puerta del gimnasio
+
+La llamada al instructor respeta los cinco golpes de SC 57 y LS 200. La puerta interior se puede abrir, cerrar y atravesar en F8. El guardado de prueba conserva su estado en `@GYMDOOR`. En la partida normal la entrada sigue formando parte de la lección.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasó `puerta_gimnasio.py`, incluidas las dos llamadas al instructor y la apertura, el cierre, la recarga y la salida desde F8.
+
+Quedan 32 bloques sin asociar. La prueba de F8 aporta una asociación parcial para OC 713. Falta comparar la cadencia con DOS.
+
 ## 0.62.68 · Antorchas y cerraduras de la cárcel
 
 La cárcel guarda las imágenes de las tres antorchas, sus sorteos y la fase del reloj en `@TORCHES`. Cada tres pasos se elige una imagen diferente para cada antorcha. Las dos ramas del vertido de grog inician el efecto 47 en el paso 15 y lo detienen en el 60. El registro de sonidos incorpora ocho vínculos que faltaban.

@@ -77,6 +77,7 @@ class Coast : public Mirador {
             service.crossing=false;
             pendingAction=Verb::Walk;
         }
+        if(location==Location::Gym&&dest!=location)training.doorOpen=false;
         if(location==Location::Bridge)toll.leave();
         if(location==Location::Island)road.leaveMap();
         if(location==Location::Shore)cablePalette.stop();
@@ -1291,6 +1292,7 @@ class Coast : public Mirador {
             if(obj&&obj->id==637&&toll.paid)return nullptr;
             return obj;
         }
+        if(location==Location::GymInside)return gym::inside::scene.find(p);
         if(location==Location::Gym){
             for(auto& obj:gym::scene.objects)if(obj.id!=939&&obj.contains(p))return &obj;
             return nullptr;
@@ -1649,7 +1651,7 @@ class Coast : public Mirador {
             case 473:case 633:return doorAction(estateState.open);
             case 632:return doorAction(estateState.study);
             case 634:return doorAction(estateState.upstairs);
-            case 592:return Verb::Open; // SC 57 llama a la puerta.
+            case 592:return training.doorOpen?Verb::Close:Verb::Open; // SC 57 llama a la puerta.
             default:return Verb::Use;
         }
     }
@@ -1759,6 +1761,14 @@ class Coast : public Mirador {
                 if(verb==Use&&food.usingItem==889)toll.useRepellent();
                 else if((verb==Use||verb==Give)&&food.usingItem>=0)toll.give(food.usingItem,food);
                 else toll.begin();
+            }
+            return;
+        }
+        if(location==Location::GymInside){
+            if(object.id==713){
+                if(verb==Open||verb==Close)setDoor(training.doorOpen,verb==Open);
+                else if(verb==Walk&&training.doorOpen)
+                    arrive(Location::Gym,gym::approach592,gym::approach592);
             }
             return;
         }
@@ -2417,6 +2427,7 @@ public:
             case 437:return doorAction(doorOpen);
             case 322:case 323:case 894:case 381:case 452:case 401:case 447:
             case 473:case 633:case 632:case 634:case 592:return useDoor(id);
+            case 713:if(!training.doorOpen)return Open;return {};
             case 446:if(!shop.open)return Open;return {};
             case 332:if((cookTalk.memory&12)!=12)return Talk;return {};
             case 404:return shop.safe&&shop.safe->suggested()==store::CreditPuzzle::Turn::Push?Push:Pull;
@@ -2554,6 +2565,12 @@ public:
     shipyard::Yard yard;
     bridge::Toll toll;
     gym::Training training;
+    void previewGym(){
+        food.outside=toll.paid=true;
+        food.place[Kitchen::Fish]=Kitchen::Consumed;
+        training.doorOpen=false;
+        arrive(Location::GymInside,{134,123},{134,123});
+    }
     duel::Encounter road;
     void enterRoad(){
         // Las partidas antiguas permitían encontrar a tres piratas tras la clase.
@@ -3191,7 +3208,8 @@ public:
             else if(pending->id==634)pendingAction=estateState.upstairs?Verb::Close:Verb::Open;
             else if(pending->id==475||pending->id==630||pending->id==631||pending->id==162)pendingAction=Verb::Look;
             else if(pending->id==637)pendingAction=Verb::Talk;
-            else if(pending->id==592)pendingAction=Verb::Open;
+            else if(pending->id==713)pendingAction=training.doorOpen?Verb::Walk:Verb::Open;
+            else if(pending->id==592)pendingAction=useDoor(592);
             else if(pending->id==594)pendingAction=Verb::Look;
             else if(pending->id==446||pending->id==401)pendingAction=shop.open?Verb::Close:Verb::Open;
             else if(pending->id==404||pending->id==932)pendingAction=Verb::Use;
@@ -3845,6 +3863,8 @@ public:
             fire.render(screen,0,128,false);
             if(watchmanPresent())guard.render(screen,0,239,true,hasText&&!egoTalking);
         }else if(location==Location::Dock&&doorOpen)screen.tile(dock::openDoor,{696,80},0);
+        else if(location==Location::GymInside&&training.doorOpen)screen.tile(gym::inside::door,{24,56},0);
+        else if(location==Location::Gym&&training.doorOpen)screen.tile(gym::door,{120,56},0);
         else if(location==Location::Clearing)flags.draw(screen);
         else if(location==Location::Bar){
             town.barView(screen,doorOpen,service.open,barTalk.memory.allTrials());

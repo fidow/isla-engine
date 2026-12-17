@@ -1412,6 +1412,24 @@ static void checkCircusInterrupt(Coast& game){
         }
     }
 }
+static void checkTrainerKnocks(Coast& game){
+    auto expected=std::make_unique<isla::Screen>(gym::palette,gym::foreground,lookout::font);
+    for(int i=1;i<=28;++i){
+        game.effects.stop(sounds::effect0049);
+        game.step();
+        CHECK(game.effects.playing(sounds::effect0049)==(i==1||i==7||i==13||i==16||i==22));
+        if(i==28)break;
+        CHECK(game.training.menu==gym::Training::Menu::Knocking&&game.training.knockTick==i);
+        CHECK(game.training.pages.empty()&&saveGame(game).empty());
+        auto visitor=game.hero;
+        visitor.pose=(i<=3||(i>=7&&i<=9)||(i>=13&&i<=18)||(i>=22&&i<=24))?10:3;
+        visitor.tick=0;
+        expected->background(gym::background,0);
+        visitor.render(*expected,0,127,false,false);
+        game.draw();
+        CHECK(std::equal(expected->pixels.begin(),expected->pixels.begin()+320*140,game.screen.pixels.begin()));
+    }
+}
 static void checkTrainerDoor(const Coast& source){
     using T=gym::Training;
     using M=T::Menu;
@@ -1427,7 +1445,7 @@ static void checkTrainerDoor(const Coast& source){
     for(int i=0;i<30&&!t.active();++i)game.step();
     CHECK(t.menu==M::Knocking&&t.pages.remainingPages()==2);
     game.click({70,100});game.click({70,100});
-    for(int i=0;i<19;++i)game.step();
+    checkTrainerKnocks(game);
     CHECK(t.menu==M::StepAside&&!hero.path.empty());
     game.effects=audio::Effects{};
     const Point target{117,91};
@@ -1441,11 +1459,16 @@ static void checkTrainerDoor(const Coast& source){
     game.draw();
     auto doorPixel=[&](){return game.screen.pixels[63*320+126];};
     auto shut=doorPixel();
-    game.step();CHECK(t.menu==M::StepAside);
+    for(int i=1;i<6;++i){
+        game.step();game.draw();
+        CHECK(t.menu==M::StepAside&&hero.facing==Right&&doorPixel()==shut);
+        CHECK(!game.effects.playing(sounds::effect0002));
+    }
     game.step();game.draw();
     CHECK(t.menu==M::Opening&&doorPixel()!=shut&&game.effects.playing(sounds::effect0002));
     game.effects.stop(sounds::effect0002);
-    for(int i=0;i<17;++i){
+    for(int i=0;i<21;++i){
+        CHECK(t.menu==M::Opening);
         CHECK(t.coach.facing==(i<15?Front:Left));
         CHECK(t.pages.empty()&&t.options(game.purse.balance,true,false).empty()&&saveGame(game).empty());
         game.click({80,100});game.step();
@@ -1456,8 +1479,11 @@ static void checkTrainerDoor(const Coast& source){
     CHECK(t.menu==M::Done&&!t.pages.empty());
     for(int i=0;i<12&&!t.pages.empty();++i)game.click({80,100});
     CHECK(t.menu==M::Closing&&t.coach.facing==Back);
-    game.skip();game.step();game.draw();
-    CHECK(t.active()&&doorPixel()!=shut&&!game.effects.playing(sounds::effect0003));
+    game.skip();
+    for(int i=1;i<6;++i){
+        game.step();game.draw();
+        CHECK(t.menu==M::Closing&&doorPixel()!=shut&&!game.effects.playing(sounds::effect0003));
+    }
     game.step();game.draw();
     CHECK(!t.active()&&doorPixel()==shut&&game.effects.playing(sounds::effect0003));
     CHECK(hero.pos==target&&!t.trained&&!t.paid);
@@ -2814,12 +2840,20 @@ int main(){
         auto openPixels=std::make_unique<decltype(game.screen.pixels)>(game.screen.pixels);
         game.effects.stop(sounds::effect0003);
         game.skip();
+        for(int i=1;i<3;++i){
+            game.step();game.draw();
+            CHECK(lesson.menu==T::Menu::ReturnOutside&&!lesson.trained&&lesson.pages.empty());
+            CHECK(*openPixels==game.screen.pixels);
+            CHECK(!game.effects.playing(sounds::effect0003));
+        }
         game.step();game.draw();
         CHECK(lesson.trained&&game.effects.playing(sounds::effect0003));
         CHECK(*openPixels!=game.screen.pixels&&lesson.pages.empty());
         game.effects.stop(sounds::effect0003);
-        for(int i=1;i<T::outsidePause;++i)game.step();
-        CHECK(lesson.pages.empty()&&!game.effects.playing(sounds::effect0003));
+        for(int i=4;i<18;++i){
+            game.step();
+            CHECK(lesson.menu==T::Menu::ReturnOutside&&lesson.pages.empty()&&!game.effects.playing(sounds::effect0003));
+        }
         game.step();
         CHECK(lesson.menu==T::Menu::Done&&!lesson.pages.empty());
         CHECK(lesson.pages.current().text==gym::lines.at(G::feeling).front());
@@ -3230,13 +3264,7 @@ int main(){
     game.click({135,73},true);
     for(int i=0;i<180&&!game.training.active();++i)game.step();
     CHECK(game.training.menu==gym::Training::Menu::Knocking&&game.training.pages.empty());
-    for(int i=1;i<=18;++i){
-        game.effects.stop(sounds::effect0049);
-        game.step();game.draw();
-        CHECK(game.effects.playing(sounds::effect0049)==(i==1||i==5||i==9||i==11||i==15));
-        CHECK(game.training.pages.empty()&&saveGame(game).empty());
-    }
-    game.step();
+    checkTrainerKnocks(game);
     CHECK(game.training.menu==gym::Training::Menu::Done&&!game.training.pages.empty());
     game.skip();CHECK(game.purse.balance==173);
     walk(95,139);
@@ -4986,7 +5014,7 @@ int main(){
     CHECK(savings.balance==1&&tuition.options(1,false,false).front()==G::forgot);
     tuition.select(0,savings,false,false);tuition.skip(game.hero);
     CHECK(tuition.menu==gym::Training::Menu::Closing);
-    for(int t=0;t<2;++t)tuition.step(game.hero,game.effects);
+    for(int t=0;t<gym::Training::turnSteps;++t)tuition.step(game.hero,game.effects);
     CHECK(!tuition.active());
     tuition.begin();tuition.skip(game.hero);
     CHECK(tuition.options(1,true,false).front()==G::inspect);

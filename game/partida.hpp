@@ -208,6 +208,7 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Fortune&&v.musicDelay!=fortune::Shop::cameraWait+fortune::Shop::themeWait)
         out<<" @VOODOO "<<v.musicDelay;
     if(game.location==Location::Street&&v.streetClose)out<<" @VUDUEXIT "<<v.streetClose;
+    if(game.training.doorOpen)out<<" @GYMDOOR";
     if(game.location==Location::Jail)cell.writeLights(out);
     if(game.location==Location::Clearing)game.flags.write(out);
     if(game.location==Location::Clearing&&
@@ -361,11 +362,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
               >>g.knocked>>g.challenged>>g.persuaded>>g.paid>>g.trained>>g.topics)
             ||t.asked<0||t.asked>31||t.attempts<0||t.attempts>10||g.topics<0||g.topics>31
             ||(g.trained&&!g.paid)||(g.paid&&!g.persuaded)||(g.persuaded&&!g.challenged)
-            ||(g.challenged&&!g.knocked)||((room==43||g.knocked)&&!t.paid))return {};
+            ||(g.challenged&&!g.knocked)||((room==43||room==60||g.knocked)&&!t.paid))return {};
         if(version==8&&g.trained)g.record.known.lesson();
         if(!duel::readRoad(in,game->road,room==85,g.trained))return {};
         if(!g.record.valid(g.trained,game->road.visits>=4))return {};
-    }else if(room==43||room==57)return {};
+    }else if(room==43||room==60||room==57)return {};
     if(version>=7){
         auto& store=game->shop;
         if(!(in>>store.open))return {};
@@ -1003,6 +1004,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string tag;
         if(room!=int(Location::Street)||!(in>>tag>>v.streetClose)||tag!="@VUDUEXIT"||
            v.streetClose<1||v.streetClose>fortune::Shop::themeWait)return {};
+        in>>std::ws;
+    }
+    if((room==60||room==43)&&version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),8,"@GYMDOOR")==0){
+        std::string tag;
+        if(!(in>>tag)||tag!="@GYMDOOR")return {};
+        game->training.doorOpen=true;
         in>>std::ws;
     }
     if(room==31&&version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),8,"@TORCHES")==0){

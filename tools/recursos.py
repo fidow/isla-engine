@@ -412,6 +412,7 @@ def export():
             bitmap('door','objects/0043-0592.png')
             emit('namespace inside {')
             room('0060')
+            bitmap('door','objects/0060-0713.png')
             emit('}')
             emit('namespace portrait {')
             room('0076')

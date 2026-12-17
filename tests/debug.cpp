@@ -21,6 +21,33 @@ static bool indicaciones(){
 int main(){
     if(!indicaciones()){std::fputs("LS 207: dirección del navegante\n",stderr);return 1;}
     using namespace lookout::debug;
+    {
+        using namespace lookout;
+        auto scene=create(destinations[debug::Map]);
+        if(!scene||grants(*scene).size()!=7)return 739;
+        grant(*scene,6);
+        if(scene->location!=Location::GymInside||scene->training.doorOpen||!scene->toll.paid)return 740;
+        auto door=[&](bool secondary=false){
+            scene->draw();
+            scene->click({40,86},secondary);
+            for(int i=0;i<120&&(scene->pending||!scene->hero.path.empty());++i)scene->step();
+        };
+        door();
+        if(scene->location!=Location::GymInside||scene->suggestedVerb(713)!=Verb::Open)return 741;
+        door(true);
+        if(!scene->training.doorOpen||scene->suggestedVerb(713)||!scene->effects.playing(sounds::effect0002))return 742;
+        auto record=saveGame(*scene);
+        scene=loadGame(record);
+        if(!scene||!scene->training.doorOpen||saveGame(*scene)!=record)return 743;
+        scene->key('c');door();
+        if(scene->training.doorOpen||!scene->effects.playing(sounds::effect0003))return 744;
+        scene->key('o');door();door();
+        if(scene->location!=Location::Gym||scene->hero.pos!=gym::approach592||!scene->training.doorOpen)return 745;
+        if(scene->suggestedVerb(592)!=Verb::Close||!loadGame(saveGame(*scene)))return 746;
+        scene->click({95,139});
+        for(int i=0;i<300&&scene->location==Location::Gym;++i)scene->step();
+        if(scene->location!=Location::Island||scene->training.doorOpen)return 747;
+    }
     // Sala 48. La puerta y el fondo VGA no usan los índices de LS 200.
     {
         using namespace isla;

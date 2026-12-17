@@ -627,7 +627,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 36,OC_0476,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0036/RO/OC_0476.sc,b0d5ba5162d17cc86d9c5f134ed9ab2afce1342382a2e7494cd3e69906ba8bf6
 43,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0043/RO/EN.sc,e9a0169c4724b612b82c95451017ab78526d00af4594760648bc97a259c2fb2d
 43,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0043/RO/EX.sc,702874b9bb8fc805e5376a23b7b01d8635b6d3bd57489a45b38db329cdb9bcb0
-43,LS_0200,parcial,game/rooms/gimnasio.hpp,Cinco golpes en la puerta con sonido 49 y respuesta del instructor al terminar,src/salas/DISK_0004/LE/LF_0043/RO/LS_0200.sc,faed83820e78b7efc2b09d4040096c2635e9c6926d68cb3f535d13da9b9b4d16
+43,LS_0200,parcial,game/rooms/gimnasio.hpp,"Cinco golpes con sonido 49, pausa corta tras el tercero y nueve cesiones antes de la respuesta",src/salas/DISK_0004/LE/LF_0043/RO/LS_0200.sc,faed83820e78b7efc2b09d4040096c2635e9c6926d68cb3f535d13da9b9b4d16
 43,OC_0592,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0592.sc,cecb1535a77eafe59f5b5dba371b84a4def6795324d937298f61d3d2984d2215
 43,OC_0593,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0593.sc,ec267d65acd2788afa15cee7ff72b0ed9f8cc76027935941455ff66568356a39
 43,OC_0594,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0594.sc,c8f96ed0a8ae4799714a65fc72807bec5d1fdfb23efabd4217d63c783586771a
@@ -738,7 +738,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 59,SC_0056,parcial,game/rooms/astillero.hpp,"Visita, selección de barco, financiación, negociación, carta y compra",src/salas/DISK_0004/LE/LF_0059/SC_0056.sc,a6295edee889df422847ea62cb66d7235e6e3c68011366271ecd303f5a448c14
 60,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0060/RO/EN.sc,0c3e9a2a76bae4cb17f91480e2f8bc47117522efd70f604bf97b1ba4c7f601a1
 60,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0060/RO/EX.sc,25a01bd04241bc7b4cac22b783da4d4b615d9c7094933fe9e93d951211af0d91
-60,OC_0713,sin revisar,,,src/salas/DISK_0004/LE/LF_0060/RO/OC_0713.sc,9ee3d3becf9633fd6d5bab8f2b11c9875dd95cea366226348259207d78b4145e
+60,OC_0713,parcial,game/rooms/costa.hpp,"Prueba F8 del interior, apertura y cierre de 713 y 592, regreso por la puerta abierta al exterior",src/salas/DISK_0004/LE/LF_0060/RO/OC_0713.sc,9ee3d3becf9633fd6d5bab8f2b11c9875dd95cea366226348259207d78b4145e
 60,OC_0714,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0060/RO/OC_0714.sc,f7070f7406b7404d3ebbfd076f781874dfd860c42127dd7a46e949779a49a1e3
 60,OC_0715,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0060/RO/OC_0715.sc,5f0c5698ebdd5c519c4c4927888ca305ee8a6be0928ba9b782cb8ce8413ba1f2
 60,OC_0716,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0060/RO/OC_0716.sc,e00354cdf2f928824fab40c1eefbf03cbd7ab2a86fa98c2bea6f35562822ef9d
