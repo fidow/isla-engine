@@ -570,6 +570,46 @@
     "paradas_locales": []
   },
   {
+    "sala": 61,
+    "bloque": "SC_0061",
+    "accion": "Apertura de 722 tras conversar con Carla",
+    "recurso": "assets/sounds/0002.json",
+    "inicios": [
+      "057A"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 61,
+    "bloque": "SC_0061",
+    "accion": "Cierre de 722 tras la conversación",
+    "recurso": "assets/sounds/0003.json",
+    "inicios": [
+      "0587"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 61,
+    "bloque": "SC_0136",
+    "accion": "Apertura de 722 tras mostrar la carta",
+    "recurso": "assets/sounds/0002.json",
+    "inicios": [
+      "0268"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 61,
+    "bloque": "SC_0136",
+    "accion": "Cierre de 722 tras la entrega directa",
+    "recurso": "assets/sounds/0003.json",
+    "inicios": [
+      "0275"
+    ],
+    "paradas_locales": []
+  },
+  {
     "sala": 78,
     "bloque": "SC_0134",
     "accion": "Explosión sobre el mapa y primera explosión del cielo",

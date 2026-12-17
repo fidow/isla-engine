@@ -31,15 +31,115 @@ struct Visit {
         if(attempts<4)++attempts;
         say("finish");phase=Phase::Start;
     }
+    // SC 136 con el objeto 940 y SC 61 al comunicar el secuestro. Las esperas de la animación son independientes
+    // de la longitud de los textos y del avance de página con el ratón.
+    enum class Note { None, News, Enter, Show, Approach, Question, Pause, Reaction, Fold, Reply, Leave, Yard, Door, Close, Finish };
+    Note note=Note::None;
+    Point readerPos{184,123};
+    static constexpr int cycle=3;
+    void changeNote(Note next){note=next;elapsed=0;}
+    bool directNote=false;
     void recruit(bool direct){
-        won=true;recruited=true;phase=Phase::Return;
-        if(direct)say("show",Voice::Other,6);
-        else say("ridiculous");
-        say(direct?"shock":"ohNo",Voice::Other,6);
-        say(direct?"terrible":"ugly",Voice::Other,6);
-        say(direct?"sailing":"rescue",Voice::Player,7);
-        say(direct?"join":"crew");
-        say(direct?"meet":"dock");
+        directNote=direct;
+        won=true;
+        phase=Phase::Return;
+        readerPos={184,123};
+        if(direct)changeNote(Note::Enter);
+        else{recruited=true;say("ridiculous");changeNote(Note::News);}
+    }
+    void leaveWithNote(){
+        pages.clear();
+        changeNote(Note::Leave);
+    }
+    void finishNote(){
+        inside=recruited=true;
+        phase=Phase::Outside;
+        changeNote(Note::None);
+    }
+    void afterNoteLine(){
+        if(!pages.empty())return;
+        if(note==Note::News)changeNote(Note::Show);
+        else if(note==Note::Question)changeNote(Note::Pause);
+        else if(note==Note::Reaction)changeNote(Note::Fold);
+        else if(note==Note::Reply)leaveWithNote();
+    }
+    void walkCarla(Point target){
+        Actor actor{resident,readerPos,Left,{}};
+        actor.path.push_back(target);
+        actor.step();
+        readerPos=actor.pos;
+    }
+    void noteStep(audio::Effects& effects){
+        ++elapsed;
+        switch(note){
+        case Note::Enter:
+            if(elapsed==cycle)changeNote(Note::Show);
+            break;
+        case Note::Show:
+            if(elapsed==20*cycle)changeNote(Note::Approach);
+            break;
+        case Note::Approach:
+            walkCarla({153,118});
+            if(readerPos==Point{153,118}){
+                if(directNote){changeNote(Note::Question);say("show");}
+                else changeNote(Note::Pause);
+            }
+            break;
+        case Note::News:case Note::Question:case Note::Reaction:case Note::Reply:
+            pages.step();afterNoteLine();break;
+        case Note::Pause:
+            if(elapsed==30){changeNote(Note::Reaction);say(directNote?"shock":"ohNo");say(directNote?"terrible":"ugly");}
+            break;
+        case Note::Fold:
+            if(elapsed==5*cycle){
+                changeNote(Note::Reply);
+                say(directNote?"sailing":"rescue",Voice::Player);
+                say(directNote?"join":"crew");say(directNote?"meet":"dock");
+            }
+            break;
+        case Note::Leave:
+            walkCarla({170,90});
+            if(elapsed==15){
+                readerPos={376,73};
+                phase=Phase::Depart;
+                changeNote(Note::Yard);
+            }
+            break;
+        case Note::Yard:
+            if(elapsed==15)changeNote(Note::Door);
+            break;
+        case Note::Door:
+            walkCarla(master::approach722);
+            if(readerPos==master::approach722){
+                effects.play(sounds::effect0002);
+                changeNote(Note::Close);
+            }
+            break;
+        case Note::Close:
+            if(elapsed==15){effects.play(sounds::effect0003);changeNote(Note::Finish);}
+            break;
+        case Note::Finish:
+            if(elapsed==30)finishNote();
+            break;
+        default:break;
+        }
+    }
+    void drawNote(Screen& screen)const{
+        bool reading=note>=Note::Show&&note<=Note::Fold;
+        bool folding=note==Note::Fold&&elapsed>=cycle;
+        bool talking=!pages.empty();
+        bool player=talking&&pages.current().voice==Voice::Player;
+        Actor hero{guybrush,{134,123},Right,{}};
+        if(reading){
+            hero.pose=folding?7:6;
+            hero.tick=folding?elapsed-cycle:note==Note::Show?elapsed:20*cycle;
+        }
+        hero.render(screen,0,255,false,player,reading?&pier::reader:nullptr);
+        Actor carla{resident,readerPos,note==Note::Leave?Back:Left,{}};
+        carla.tick=elapsed;
+        if(note==Note::Approach||note==Note::Leave)carla.path.push_back(readerPos);
+        carla.render(screen,0,255,false,talking&&!player);
+        if(talking)screen.speech(pages.current().text,player?hero.pos.x:carla.pos.x,60,player?15:10);
     }
     void begin(bool armed,bool learned,bool proof,bool news=false){
         knowsNews=news;
@@ -140,6 +240,7 @@ struct Visit {
         }
     }
     void step(Record& record,tavern::Memory& memory,audio::Effects& effects){
+        if(note!=Note::None){noteStep(effects);return;}
         if(phase==Phase::Depart){
             if(++elapsed>=48){inside=true;phase=Phase::Outside;}
             return;
@@ -149,12 +250,21 @@ struct Visit {
         advance(record,memory);
     }
     void skip(Record& record,tavern::Memory& memory){
+        if(note!=Note::None){
+            if(note>=Note::Leave)finishNote();
+            else leaveWithNote();
+            return;
+        }
         if(phase==Phase::Depart){phase=Phase::Outside;inside=true;return;}
         if(phase==Phase::Duel)battle.skip(record);
         else pages.clear();
         advance(record,memory);
     }
     void click(Point p,Screen& screen,Record& record,tavern::Memory& memory){
+        if(note!=Note::None){
+            if(!pages.empty()){pages.advance();afterNoteLine();}
+            return;
+        }
         if(phase==Phase::Duel)battle.click(p,screen,record);
         else if(!pages.empty())pages.advance();
         else for(auto& row:layout(screen))if(row.contains(p.y)){choose(row.index,record);break;}
@@ -162,6 +272,16 @@ struct Visit {
     }
     void exterior(Screen& screen,int tick)const{
         if(inside||(recruited&&phase==Phase::Outside))return;
+        if(note!=Note::None){
+            if(note==Note::Finish)return;
+            if(note==Note::Close)screen.tile(door,{360,48},0);
+            Actor actor{resident,readerPos,Back,{}};
+            actor.tick=elapsed;
+            if(note==Note::Door)actor.path.push_back(master::approach722);
+            auto area=nearest(master::scene.map,actor.pos).area;
+            actor.render(screen,0,master::scene.actorScale(master::scene.map.areas.at(area),actor.pos.y),false);
+            return;
+        }
         int n=phase==Phase::Depart?std::min(16,elapsed):0;
         if(n==16)screen.tile(door,{360,48},0);
         if(elapsed>=36&&phase==Phase::Depart)return;
@@ -185,15 +305,11 @@ struct Visit {
             screen.speech(pages.current().text,240,23,10);return;
         }
         screen.palette=scene.colors;screen.mask=scene.mask;screen.background(background,0);
+        if(note!=Note::None){drawNote(screen);return;}
         bool talking=!pages.empty(),player=talking&&pages.current().voice==Voice::Player;
         Actor pupil{gym::student,{134,123},Left,{}},rival{fighter,{184,123},Right,{}};
         pupil.tick=rival.tick=talking?pages.current().duration:0;
-        if(talking&&pages.current().pose>=6){
-            pupil.facing=Right;pupil.pose=pages.current().pose;
-            pupil.tick=std::max(0,30+2*int(pages.current().text.size())-pages.current().duration);
-            pupil.render(screen,0,255,false,player,&pier::reader);
-            rival.pos={153,118};rival.facing=Left;
-        }else pupil.render(screen,0,255,false,player,won?&guybrush:nullptr);
+        pupil.render(screen,0,255,false,player,won?&guybrush:nullptr);
         rival.render(screen,0,255,false,talking&&!player,won?&resident:nullptr);
         if(talking)screen.speech(pages.current().text,player?112:206,60,player?15:10);
         for(auto& row:layout(screen)){

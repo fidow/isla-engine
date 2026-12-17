@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.73 · La carta de Carla
+
+La entrega de la carta y el diálogo sobre el secuestro comparten la lectura, el acercamiento de Carla, la pausa antes de reaccionar y el gesto de guardar la carta. Solo la entrega directa incluye «¿Qué es esto?». En esa ruta Carla se une al final de la salida. En la otra ya se ha unido al elegir la respuesta. La puerta 722 reproduce los efectos 2 y 3 al abrir y cerrar.
+
+Windows x64 superó 14 de 14 pruebas, incluidas las dos rutas de reclutamiento. En Chromium pasaron `carta_carla.py`, `carla.py` y `vigia.py`. La entrega directa comprueba el dibujo de la carta, las siete páginas y la apertura y el cierre de la puerta.
+
+La sala 44 usa el traje 68 desde los recursos compilados. Las órdenes de reserva y liberación de memoria del original siguen sin asociación. Falta comparar la velocidad de los pasos y el encuadre con DOS.
+
 ## 0.62.72 · Retratos de la taberna
 
 Mancomb, Esteban y el vendedor esperan nueve pasos antes de hablar. Los parpadeos cambian de imagen cada tres pasos. El rótulo de la oferta espera seis pasos después de iniciar LS 202 y alterna cada quince pasos. La rama de Esc conserva la fase del rótulo cuando ya ha empezado.

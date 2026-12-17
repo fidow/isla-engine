@@ -4970,10 +4970,47 @@ int main(){
             CHECK(run.carla.options()==std::vector<std::string>({"abducted","go"}));
             run.key('1');
         }
-        CHECK(run.carla.recruited&&saveGame(run).empty());
-        CHECK(run.carla.pages.current().text==duel::carla::lines.at(direct?"show":"abducted").front());
-        if(direct){run.skip();run.skip();}
-        else for(int t=0;t<2200;++t)run.step();
+        using Note=duel::carla::Visit::Note;
+        auto& visit=run.carla;
+        CHECK(visit.recruited==!direct&&saveGame(run).empty());
+        if(direct){
+            CHECK(visit.note==Note::Show&&visit.pages.empty());
+            auto skipped=visit;
+            skipped.skip(run.training.record,run.barTalk.memory);
+            CHECK(skipped.note==Note::Leave&&!skipped.recruited);
+            skipped.skip(run.training.record,run.barTalk.memory);
+            CHECK(!skipped.active()&&skipped.inside&&skipped.recruited);
+            run.click({90,112});
+            CHECK(visit.note==Note::Show&&visit.pages.empty());
+        }else CHECK(visit.pages.current().text==duel::carla::lines.at("abducted").front());
+        int pause=0,fold=0,yard=0,door=0,finish=0;
+        bool asked=false,spoke=false;
+        for(int t=0;t<2200&&visit.active();++t){
+            if(visit.note==Note::Question){
+                asked=true;
+                CHECK(visit.pages.current().text==duel::carla::lines.at("show").front());
+                CHECK((visit.readerPos==Point{153,118}));
+            }
+            if(visit.note==Note::Reply)spoke=true;
+            if(visit.note==Note::Pause)++pause;
+            if(visit.note==Note::Fold)++fold;
+            if(visit.note==Note::Yard){
+                ++yard;CHECK(run.hero.pos==master::approach720&&run.hero.facing==Right);
+            }
+            if(visit.note==Note::Close){
+                if(!door)CHECK(run.effects.playing(sounds::effect0002));
+                ++door;CHECK(visit.readerPos==master::approach722);
+            }
+            if(visit.note==Note::Finish){
+                if(!finish)CHECK(run.effects.playing(sounds::effect0003));
+                ++finish;
+            }
+            CHECK(visit.recruited==!direct);
+            if(t%5==0)run.draw();
+            run.step();
+        }
+        CHECK(asked==direct&&spoke&&pause==30&&fold==15&&yard==15&&door==15&&finish==30);
+        CHECK(visit.recruited&&run.plunge.hasLetter);
         CHECK(!run.carla.active()&&run.carla.inside);
         auto recruited=loadGame(saveGame(run));
         CHECK(recruited&&recruited->carla.recruited&&!recruited->hideoutSeen);

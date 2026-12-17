@@ -439,6 +439,10 @@ En `game/rooms/pueblo.hpp`, `Town::Diners` guarda una postura por mesa. El modo 
 
 Durante la ida, `Service::watchTable` compara la posición de Guybrush con el punto de llegada de la ruta. Si ambos ejes difieren en menos de cinco píxeles, vuelve a sortear el destino sin desplazar al cocinero. Las partidas con desvíos añaden `@DETOUR` seguido de las coordenadas y la orientación al iniciar la última ruta. El tiempo de marcha cuenta desde ese cambio. Las partidas anteriores se reproducen desde la cocina.
 
+Para ensayar la entrega de la carta pulsa **F8 → Equipo → 2**. Camina hacia la derecha hasta la casa. Cambia la página de inventario, elige **Dar**, selecciona la carta y pulsa sobre Carla. También puedes hablarle del secuestro. La entrega directa añade la pregunta «¿Qué es esto?» antes de la reacción. El inventario conserva la carta en ambos casos.
+
+La secuencia de la edición con disco duro está en `game/rooms/carla.hpp`. `Visit::noteStep` controla la lectura y la salida con relojes independientes de la duración del texto. Un clic adelanta la página actual. Esc salta a la salida y otro Esc permite terminarla.
+
 Para probar el retrato del vendedor, pulsa **F8** y selecciona **Mêlée → 3**. Antes de hablar con él, pulsa **F8 → I → 7 → F8** para alternar los cambios de paleta del modo 4 en la sala 82. Este ajuste solo afecta a la imagen del retrato y deja intactas las tintas de los textos.
 
 Mientras ves el retrato del vendedor, la misma combinación activa o desactiva LS 201. Aparece un rectángulo negro en la parte inferior del retrato. Los dos objetos son visualmente idénticos. Abre **F8 → I** para ver el número del objeto activo en la séptima fila. Al cerrar la conversación se detiene la prueba. **F9** vuelve a la partida anterior.

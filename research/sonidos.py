@@ -32,6 +32,8 @@ events={
     (14,'OC_0176'):{31:'Ingrediente en la olla'},
     (14,'SC_0105'):{28:'Nube en la cocina'},
     (25,'SC_0107'):{22:'Búsqueda con la cabeza del navegante'},
+    (61,'SC_0061'):{2:'Apertura de 722 tras conversar con Carla',3:'Cierre de 722 tras la conversación'},
+    (61,'SC_0136'):{2:'Apertura de 722 tras mostrar la carta',3:'Cierre de 722 tras la entrega directa'},
     (78,'SC_0134'):{20:'Explosión sobre el mapa y primera explosión del cielo',
                     17:'Segunda explosión del cielo',19:'Tercera explosión del cielo'},
     (78,'SC_0159'):{n:'Fuego artificial visible o fuera de plano' for n in range(17,21)},
@@ -127,7 +129,7 @@ for key,entries in events.items():
         linked.add(effect)
         triggers.append(dict(sala=key[0],bloque=key[1],accion=description,recurso=asset,
                              inicios=starts,paradas_locales=stops,**details))
-sources=('game/rooms/costa.hpp','game/rooms/carcel.hpp','game/cinematics/ruidos.hpp','game/cinematics/despacho.hpp','game/cinematics/idolo.hpp','game/cinematics/fuegos.hpp')
+sources=('game/rooms/costa.hpp','game/rooms/carla.hpp','game/rooms/carcel.hpp','game/cinematics/ruidos.hpp','game/cinematics/despacho.hpp','game/cinematics/idolo.hpp','game/cinematics/fuegos.hpp')
 used={int(s) for path in sources for s in re.findall(r'sounds::effect(\d+)',(root/path).read_text('utf8'))}
 assert used==linked,(used-linked,linked-used)
 report=base/'sonidos.json'

@@ -3572,7 +3572,14 @@ public:
             estateState.step(food);
             if(busy)return;
         }
-        if(carla.active()){carla.step(training.record,barTalk.memory,effects);return;}
+        if(carla.active()){
+            carla.step(training.record,barTalk.memory,effects);
+            if(carla.note==duel::carla::Visit::Note::Yard&&carla.elapsed==0){
+                hero.pos=master::approach720;hero.facing=Right;
+                screen.camera=std::clamp(hero.pos.x-160,0,144);
+            }
+            return;
+        }
         if(road.active()){road.step(training.record,effects);finishRoad();return;}
         if(location==Location::Bridge)toll.warningStep([&]{return town.random(4);});
         if(toll.active()){

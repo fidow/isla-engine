@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En casa de Carla falta comparar con DOS los movimientos al leer la carta, la vuelta al exterior y la ruta para equipos sin disco duro.
+
 En los retratos del bar queda contrastar la cadencia con DOS y aclarar si alguna ruta inicia LS 201 de la sala 82 o activa el objeto 897 de la sala 81.
 
 En la [travesía](research/travesia.md) hay que comparar la nube, el sueño y el avistamiento con DOS. Queda extender la revisión de SC 18 y 19 a los modos 0 y 3 y a las secuencias anidadas.
