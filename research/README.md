@@ -66,7 +66,7 @@ El catálogo de textos se utilizó para crear game/dialogues/taberna.json median
 | 28 OC_0350, LS_0222 | Dos rondas de ladridos. Tras escuchar la historia completa, Bit 348 sustituye el menú por una respuesta aleatoria. La mención de LeChuck activa Bit 412, compartido con los piratas. |
 | 28 OC_0341, 79 SC_0088 | Mancomb recuerda el saludo, el nombre, las autoridades y la gobernadora. Las marcas 403, 404 y 405 cierran el diálogo cuando se han tratado los tres temas. |
 | 28 OC_0347, 81 SC_0089 | La historia de Esteban depende de lo que se conoce de la gobernadora y LeChuck. Cambian las preguntas de seguimiento y se ofrece un máximo de tres temas antes de la despedida. |
-| 28 OC_0344, 82 SC_0090 | El vendedor recuerda qué comentarios se han seleccionado. La presentación deja disponible una réplica y, al terminar la conversación, cambia cómo responde Guybrush a intentos posteriores. |
+| 28 OC_0344, 82 SC_0090 | El vendedor recuerda qué comentarios se han seleccionado. [La presentación y el salto con Esc](publicidad.md) dejan disponible una réplica y, al terminar la conversación, cambia cómo responde Guybrush a intentos posteriores. |
 
 Las imágenes de los primeros planos usan los fondos, paletas y celdas de cada sala. Los tiempos, los gestos y la animación de la insignia requieren comparación con la edición DOS. Los objetos 721, 586 y 729 no están conectados a sus puzles ni a la entrega directa. La prueba C++ cambia explícitamente el estado a conseguido para comprobar sólo las respuestas posteriores.
 

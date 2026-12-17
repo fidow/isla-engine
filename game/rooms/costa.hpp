@@ -2224,8 +2224,7 @@ public:
         if(vendor.active()){vendor.skip();return;}
         if(location==Location::Tent){show.skip();return;}
         if(barTalk.active()){
-            if(barTalk.pages.empty())barTalk.close();
-            else {barTalk.pages.clear();barTalk.step();}
+            barTalk.skip();
             updateBarPose();
             return;
         }
@@ -2421,7 +2420,7 @@ public:
             return;
         }
         if(barTalk.active()){
-            if(!barTalk.pages.empty()){barTalk.pages.advance();barTalk.step();updateBarPose();return;}
+            if(!barTalk.pages.empty()){barTalk.advance();updateBarPose();return;}
             if(secondary){barTalk.close();updateBarPose();return;}
             for(const auto& item:choices())if(item.contains(p.y)){barTalk.select(item.index);return;}
             return;

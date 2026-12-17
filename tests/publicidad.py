@@ -1,0 +1,108 @@
+"""Sala 82, SC 90 y LS 202. Comprueba el anuncio del vendedor tras pulsar Escape."""
+import io
+import json
+from pathlib import Path
+from time import monotonic
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+root=Path(__file__).resolve().parents[1]
+assets=root/'assets'
+palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0082.json').read_bytes())]
+glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+with Image.open(assets/'fonts/1.png') as font:
+    # SC 22 centra el verbo 62 en (160,160). Comparar las letras, no solo el color.
+    label='<PUBLICIDAD>'
+    x=160-sum(glyphs[ch]['w'] for ch in label)//2
+    expected=set()
+    for ch in label:
+        g=glyphs[ch]
+        for dy in range(g['h']):
+            for dx in range(g['w']):
+                if font.getpixel((g['u']+dx,g['v']+dy)):
+                    expected.add((x+g['x']+dx,160+g['y']+dy))
+        x+=g['w']
+assert expected
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch()
+    page=browser.new_page(viewport={'width':800,'height':700})
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_function("!document.querySelector('#save').disabled")
+    canvas=page.locator('canvas')
+    page.add_style_tag(content="main,canvas{width:640px!important} canvas{height:400px!important}")
+    canvas.evaluate("c=>{c.parentElement.style.width='640px';c.parentElement.style.height='400px'}")
+    def click(x,y):
+        box=canvas.bounding_box()
+        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    def frame():
+        return Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+    def sign(image):
+        panel=image.crop((0,144,320,200))
+        green={(i%320,144+i//320) for i,color in enumerate(panel.getdata()) if color==palette[10]}
+        assert not green or green==expected,('Texto o posición incorrectos',len(green),len(expected))
+        return bool(green)
+    def menu(image):
+        return list(image.crop((0,144,320,200)).getdata()).count(palette[11])>300
+
+    page.wait_for_timeout(500)
+    page.keyboard.press('v')
+    page.wait_for_timeout(600)
+    page.click('#save')
+    state=page.evaluate("localStorage.getItem('isla.coast.save')").split()
+    assert state[:3]==['ISLA','23','38']
+    state[2:5]=['28','68','125']
+    state[7]='1'
+    page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(state)+'\n')
+    page.click('#load')
+    page.wait_for_timeout(1700)
+    page.keyboard.press('t')
+    click(263,101)
+    page.wait_for_timeout(2700)
+    until=monotonic()+8
+    while monotonic()<until:
+        initial=frame()
+        if menu(initial):break
+        page.wait_for_timeout(110)
+    else:raise AssertionError(('Sin menú del vendedor',errors))
+    assert not sign(initial)
+    page.keyboard.press('3')
+    page.wait_for_timeout(220)
+    click(80,90)
+    # La primera réplica aún no anuncia el producto. El salto inicia la oferta adicional.
+    page.wait_for_timeout(750)
+    opening=frame()
+    assert not menu(opening) and not sign(opening)
+    page.keyboard.press('Escape')
+    cycle=[]
+    until=monotonic()+5
+    while monotonic()<until:
+        image=frame()
+        assert not menu(image),'Escape cerró la oferta antes de tiempo'
+        visible=sign(image)
+        if visible or cycle:
+            if not cycle or visible!=cycle[-1]:
+                cycle.append(visible)
+                image.save(root/'build'/f'publicidad-{len(cycle)}.png')
+        if len(cycle)==3:break
+        page.wait_for_timeout(75)
+    assert cycle==[True,False,True],(cycle,errors)
+    # Terminar la oferta por clics y comprobar que el nuevo menú ya no parpadea.
+    for _ in range(8):
+        final=frame()
+        if menu(final):break
+        click(80,90)
+        page.wait_for_timeout(140)
+    assert menu(final) and not sign(final)
+    assert final.crop((0,144,320,200)).tobytes()!=initial.crop((0,144,320,200)).tobytes()
+    final.save(root/'build'/'publicidad-menu.png')
+    for _ in range(8):
+        page.wait_for_timeout(100)
+        image=frame()
+        assert menu(image) and not sign(image)
+    assert not errors,errors
+    browser.close()
+    print('OK vendedor, salto, parpadeo de <PUBLICIDAD> y regreso al menú')

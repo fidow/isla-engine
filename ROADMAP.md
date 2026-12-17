@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En la [taberna](research/publicidad.md) queda comprobar la activación de la insignia del vendedor y los tiempos del anuncio en DOS. Los primeros planos de Mancomb y Esteban aún usan parpadeos periódicos.
+
 En los [duelos](research/duelos.md) queda medir en DOS la cadencia del combate y sincronizar el consumo del generador aleatorio con las demás escenas.
 
 En la [casa de Meathook](research/meathook.md) queda comprobar en DOS la persecución tras el insulto y si el jugador puede manejar la puerta interior antes de que intervenga LS 207.

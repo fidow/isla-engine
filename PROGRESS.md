@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.20 · El anuncio de la taberna
+
+La oferta del vendedor tiene una ruta normal y una ampliación al pulsar Esc durante la presentación. El rótulo intermitente usa el color, la posición y el texto de SC 22. El vendedor parpadea al ofrecer las respuestas. [Evidencia, límites y pruebas](research/publicidad.md).
+
+La auditoría incorpora LS 202 de la sala 82 y retira la correspondencia previa de LS 201. La insignia se animaba sin haber confirmado una llamada a esa rutina. Permanecen 89 bloques con instrucciones pendientes de revisar.
+
 ## 0.62.19 · Primer plano del entrenador
 
 SC 57 muestra la sala 76 cuando el entrenador recuerda a Carla. El primer plano recupera las dos series de parpadeos, la risa y el cambio de expresión durante el relato. El humo usa la variante de disco duro. Esc dentro del primer plano conserva la última frase antes de volver al exterior. Véase [el análisis del gimnasio](research/gimnasio.md).

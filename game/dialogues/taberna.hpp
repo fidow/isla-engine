@@ -197,6 +197,18 @@ class Session {
         default:say(well);menu=Menu::End;break;
         }
     }
+    enum PitchCue { Opening=1, Magic, Features, Extra, Closing };
+    struct Advertisement {
+        int start=-1,blink=-1;
+        bool visible(int now)const{return start>=0&&now>=start&&((now-start)/15)%2==0;}
+        int eyes(int now)const{
+            constexpr int frames[]={855,856,855,858};
+            return blink>=0&&now-blink<4?frames[now-blink]:0;
+        }
+    } ad;
+    void pitch(Line key,PitchCue cue){
+        for(const auto& text:script.at(key))pages.say(Voice::Other,text,853,0,cue);
+    }
     void sales(Line choice){
         using enum Line;
         switch(choice){
@@ -204,11 +216,24 @@ class Session {
         case hat:memory.complimented=true;say(yes);break;
         case game:
             memory.heardPitch=memory.calledAd=true;
-            for(auto line:{latest,adventureGame,screens,more,wait,never,getIt})say(line,853);
+            pitch(latest,Opening);pitch(adventureGame,Magic);
+            pitch(screens,Features);pitch(more,Features);pitch(getIt,Closing);
             break;
         case advert:memory.calledAd=false;say(sorryAd);break;
         default:say(yesAgain);menu=Menu::End;break;
         }
+    }
+    void afterPage(){
+        if(guest==Guest::Vendor){
+            if(pages.empty()){
+                ad.start=-1;
+                ad.blink=tick;
+            }else if(pages.current().cue==Magic&&ad.start<0){
+                // SC 90 espera 30 unidades a 60 Hz. LS 202 cede dos veces antes de encender el rótulo.
+                ad.start=tick+15+2;
+            }
+        }
+        if(pages.empty()){quiet=false;if(menu==Menu::End)close();}
     }
 public:
     Memory memory;
@@ -221,7 +246,7 @@ public:
     bool portrait()const{return guest==Guest::Mancomb||guest==Guest::Estevan||guest==Guest::Vendor;}
     void begin(Guest who,Town& town){
         using enum Line;
-        guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
+        ad={};guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
         switch(who){
         case Guest::Leaders:leaders();break;
         case Guest::Dog:
@@ -250,10 +275,32 @@ public:
         default:break;
         }
     }
-    void close(){guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;}
+    void close(){guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
+    void advance(){
+        if(guest!=Guest::Vendor){pages.advance();step();return;}
+        pages.advance();afterPage();
+    }
+    void skip(){
+        if(pages.empty()){close();return;}
+        if(guest==Guest::Vendor){
+            const int cue=pages.current().cue;
+            if(cue==Opening||cue==Magic||cue==Features){
+                // El override de SC 90 lleva a una segunda oferta en lugar de cerrar la charla.
+                if(ad.start<0||ad.start>tick+2)ad.start=tick+2;
+                pages.clear();
+                pitch(Line::wait,Extra);pitch(Line::never,Extra);pitch(Line::getIt,Closing);
+                return;
+            }
+            if(cue==Extra||cue==Closing){advance();return;}
+            if(pages.current().voice==Voice::Player){advance();return;}
+        }
+        pages.clear();afterPage();
+    }
     void step(){
-        ++tick;pages.step();
-        if(pages.empty()){quiet=false;if(menu==Menu::End)close();}
+        ++tick;
+        const int before=pages.remainingPages();
+        pages.step();
+        if(before!=pages.remainingPages()||(!before&&guest!=Guest::Vendor))afterPage();
     }
     void drawPortrait(Screen& screen)const;
     void drawSpeech(Screen& screen,Point hero)const;

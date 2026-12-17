@@ -57,9 +57,70 @@ static void alternatives(){
     CHECK(options.contains(Line::showGold)&&options.contains(Line::showIdol)&&options.contains(Line::showSword));
     std::cout<<visited.size()<<" menu states, "<<options.size()<<" distinct options\\n";
 }
+static void advertisement(Coast& world){
+    Town town;
+    pub::Session state;
+    auto& screen=world.screen;
+    auto render=[&](){
+        screen.pixels.fill(0);
+        state.drawPortrait(screen);
+        state.drawSpeech(screen,{});
+    };
+    auto label=[&](){
+        render();
+        auto first=screen.pixels.begin()+320*160;
+        return std::vector<Color>(first,first+320*9);
+    };
+    auto expect=[&](Line line){
+        for(const auto& text:pub::script.at(line)){
+            CHECK(!state.pages.empty()&&state.pages.current().text==text);
+            state.advance();
+        }
+    };
+    state.begin(Guest::Vendor,town);
+    expect(Line::yes);
+    CHECK(state.options().size()==4);
+    for(int id:{855,856,855,858,0}){
+        render();
+        auto actual=std::vector<Color>(screen.pixels.begin(),screen.pixels.end());
+        screen.background(pub::vendor::scene.background,0);
+        if(id)Town::tile(screen,pub::vendor::scene,pub::vendor::tiles,id);
+        CHECK(std::equal(actual.begin(),actual.end(),screen.pixels.begin()));
+        state.step();
+    }
+    const auto blank=label();
+    state.select(2);expect(Line::game);expect(Line::latest);
+    for(int i=0;i<17;++i){CHECK(label()==blank);state.step();}
+    const auto visible=label();
+    CHECK(visible!=blank);
+    for(int i=0;i<15;++i){CHECK(label()==visible);state.step();}
+    CHECK(label()==blank);
+    expect(Line::adventureGame);expect(Line::screens);expect(Line::more);expect(Line::getIt);
+    CHECK(state.pages.empty()&&label()==blank);
+    CHECK(state.options()[2]==Line::advert);
+    for(bool late:{false,true}){
+        state={};state.begin(Guest::Vendor,town);
+        expect(Line::yes);state.select(2);expect(Line::game);
+        if(late){
+            expect(Line::latest);
+            for(int i=0;i<21;++i)state.step();
+            CHECK(label()==visible);
+        }
+        state.skip();
+        if(!late){
+            CHECK(label()==blank);state.step();CHECK(label()==blank);state.step();
+        }
+        CHECK(label()==visible);
+        expect(Line::wait);expect(Line::never);expect(Line::getIt);
+        CHECK(state.pages.empty()&&label()==blank);
+        state.select(2);expect(Line::advert);expect(Line::sorryAd);
+        CHECK(state.options().size()==3&&state.options().back()==Line::goodbye);
+    }
+}
 int main(){
     alternatives();
     Coast world;
+    advertisement(world);
     world.key('v');
     world.location=Location::Bar;
     for(int x:{280,360}){

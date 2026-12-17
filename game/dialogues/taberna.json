@@ -739,6 +739,9 @@
   "sorryAd": [
     "Perdona, pero me dejo llevar por algunos temas."
   ],
+  "adLabel": [
+    "<PUBLICIDAD>"
+  ],
   "yesAgain": [
     "Sí."
   ],

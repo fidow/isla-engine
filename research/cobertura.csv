@@ -367,8 +367,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 82,EN,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/EN.sc,021edd09ca509faaa0f823684bb5a04dcbbeee9e5e29d2878a93a83201008131
 82,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/EX.sc,0b24295989df5cad57ecd9795f20a2b3c249c9c560261bebed8ee9fdb547249f
 82,LS_0200,parcial,game/dialogues/mesas.hpp,Parpadeo del primer plano,src/salas/DISK_0002/LE/LF_0082/RO/LS_0200.sc,c6cd281de26b61eaa41a122a71a12e778bb52c1c9689f4a18d8d474654d91c8c
-82,LS_0201,parcial,game/dialogues/mesas.hpp,Animación de la insignia,src/salas/DISK_0002/LE/LF_0082/RO/LS_0201.sc,7bcaf13fc8aa9966a2ad0fadc2da226abdaf2e3e73ffbfc56b59585c95bb1b05
-82,LS_0202,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/LS_0202.sc,5e9d46c31906cfcb7815ded0dcd396d3b7b28dbe3d45ab852f58eab7e4a4aeaa
+82,LS_0201,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/LS_0201.sc,7bcaf13fc8aa9966a2ad0fadc2da226abdaf2e3e73ffbfc56b59585c95bb1b05
+82,LS_0202,parcial,game/dialogues/taberna.hpp,Espera y alternancia del verbo 62 durante el anuncio,src/salas/DISK_0002/LE/LF_0082/RO/LS_0202.sc,5e9d46c31906cfcb7815ded0dcd396d3b7b28dbe3d45ab852f58eab7e4a4aeaa
 82,OC_0853,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/OC_0853.sc,7c29aa52d08117929cafc53c9b7538339decec9bebcb7ff02359f232d113ed15
 82,OC_0854,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/OC_0854.sc,4ef20a3f9bbde28b71c1fd84ede62ad464ead1736f4b113107e8a31eb65cb161
 82,OC_0855,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/OC_0855.sc,cb8232982011c1b4c8eacbf4ff849676f71e6ae21cf2dced351ab4cf79348ca4
@@ -377,7 +377,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 82,OC_0858,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/OC_0858.sc,478d47234006ce308f64fc60c2525eb505f31a4ff94a17e3d96ea39b163c5737
 82,OC_0970,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/OC_0970.sc,e54ef70f591e5b7cd102f4888e364a970dec521a7b5fe38168a2aa48f874d138
 82,OC_0971,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/OC_0971.sc,6d617e4792744f769d124fd3f5a3a141a15542c18693a527728ebc73422d341f
-82,SC_0090,parcial,game/dialogues/taberna.hpp,Presentación del vendedor,src/salas/DISK_0002/LE/LF_0082/SC_0090.sc,856e5ba3d5004d3bc383c2d2c8ca6ebd6ad3435343b2779f841621e7c1eb7a52
+82,SC_0090,parcial,game/dialogues/taberna.hpp,"Oferta normal, segunda oferta mediante Esc y regreso al menú",src/salas/DISK_0002/LE/LF_0082/SC_0090.sc,856e5ba3d5004d3bc383c2d2c8ca6ebd6ad3435343b2779f841621e7c1eb7a52
 83,EN,parcial,game/cinematics/muelle.hpp,"Caída, regreso, conversación según pruebas y salidas",src/salas/DISK_0002/LE/LF_0083/RO/EN.sc,eb7b43c06efd93c61a2e991a753b97c8e8815726ad2e7debddbc341462c945f3
 83,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0083/RO/EX.sc,b71ca1e7a98e5948213a2d1dd61965e7cbed821897b91312bfad029e38ddc4ec
 83,LS_0200,parcial,game/cinematics/viaje.hpp,"Llegada de Stan y la tripulación, dos elecciones y entrega de folletos. Tiempos aproximados",src/salas/DISK_0002/LE/LF_0083/RO/LS_0200.sc,3ef3352f1119d314661ed9f4ba0d164fe9ac8603852b562bead8d3e51095bc9e

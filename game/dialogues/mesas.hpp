@@ -58,21 +58,29 @@ inline void Session::drawPortrait(Screen& screen)const{
     auto& tiles=guest==Guest::Mancomb?mancomb::tiles:guest==Guest::Estevan?estevan::tiles:vendor::tiles;
     auto draw=[&](int id){Town::tile(screen,room,tiles,id);};
     screen.camera=0;
-    screen.palette=room.colors;
+    screen.palette=room.colors;screen.mask=room.mask;
     screen.background(room.background,0);
     int pose=pages.empty()?0:pages.current().pose;
     int blink=tick%114;
-    if(guest==Guest::Vendor)draw((tick/6)%2?854:857);
+    if(guest==Guest::Vendor){
+        if(pose)draw(pose);
+        else if(int eyes=ad.eyes(tick))draw(eyes);
+        return;
+    }
     if(pose)draw(pose);
     else if(blink<12){
         int frame=blink/3;
-        constexpr int animation[][4]={{838,839,841,841},{850,851,850,852},{855,856,855,858}};
-        draw(animation[guest==Guest::Mancomb?0:guest==Guest::Estevan?1:2][frame]);
+        constexpr int animation[][4]={{838,839,841,841},{850,851,850,852}};
+        draw(animation[guest==Guest::Mancomb?0:1][frame]);
     }
 }
 inline void Session::drawSpeech(Screen& screen,Point hero)const{
     if(pages.empty())return;
     const Page& page=pages.current();
+    if(guest==Guest::Vendor&&ad.visible(tick)){
+        const auto& text=script.at(Line::adLabel).front();
+        screen.label(text,{160-screen.textWidth(text)/2,160},10);
+    }
     if(portrait()){
         bool left=guest==Guest::Mancomb;
         if(page.voice==Voice::Player)screen.speech(page.text,left?240:80,8,15);
