@@ -1,6 +1,8 @@
 #pragma once
 #include "engine/animation/actor.hpp"
 #include "recursos.hpp"
+#include "game/cinematics/entrega_objeto.hpp"
+#include <map>
 #include <algorithm>
 #include <memory>
 #include <set>
@@ -14,9 +16,11 @@ struct Preview {
     const Hotspot* target=nullptr;
     bool resolved=false;
     std::set<std::string> flags;
+    Handover handover;
+    std::map<std::string,const Placement*> owners;
     std::u32string message;
     std::u32string_view sourceName;
-    enum class Phase {Idle,Approach,Greeting,Menu,Question,Answer};
+    enum class Phase {Idle,Approach,Greeting,Menu,Question,Giving,Answer};
     Phase phase=Phase::Idle;
     const Placement* speaker=nullptr;
     Point meeting{};
@@ -32,6 +36,7 @@ struct Preview {
     }
     void applyChange(const Rule& rule){
         if(rule.change.empty())return;
+        owners.erase(rule.change);
         if(rule.value)flags.insert(rule.change);
         else flags.erase(rule.change);
     }
@@ -41,20 +46,29 @@ struct Preview {
         if(!speaker)return visible;
         const auto& options=speaker->dialogue.choices;
         for(int i=0;i<int(options.size());++i)
-            if(options[i].topic==topic&&matches(options[i].rule))visible.push_back(i);
+            if(options[i].topic==topic&&matches(options[i].rule)
+               &&(options[i].give.empty()||flags.contains(options[i].give)))visible.push_back(i);
         return visible;
     }
     static int choicePages(int count){return (count+choicesPerPage-1)/choicesPerPage;}
     void finish(){
         if(phase==Phase::Approach)hero.path.clear();
+        if(phase==Phase::Giving&&handover.tick>=Handover::transfer)
+            applyChange(speaker->dialogue.choices[choice].rule);
         speaker=nullptr;
         topic="inicio";choice=choicePage=0;
         phase=Phase::Idle;
     }
     void advance(){
         if(phase==Phase::Question){
+            const auto& option=speaker->dialogue.choices[choice];
+            if(!option.give.empty()){
+                handover.start(hero.pos,speaker->pos);
+                phase=Phase::Giving;
+                return;
+            }
             phase=Phase::Answer;
-            applyChange(speaker->dialogue.choices[choice].rule);
+            applyChange(option.rule);
         }else if(phase==Phase::Greeting||phase==Phase::Answer){
             if(phase==Phase::Answer){
                 const auto& next=speaker->dialogue.choices[choice].nextTopic;
@@ -94,6 +108,12 @@ struct Preview {
     }
     void drawDialogue(){
         const auto& d=speaker->dialogue;
+        if(phase==Phase::Giving){
+            const auto& item=d.choices[choice].give;
+            screen.label(U"Entregar "+std::u32string(item.begin(),item.end()),{5,149},14);
+            screen.label(d.name,{5,166},15);
+            return;
+        }
         if(phase==Phase::Menu){
             const auto visible=visibleChoices();
             const int first=choicePage*choicesPerPage;
@@ -140,7 +160,10 @@ struct Preview {
         };
         for(const auto& [key,rule]:rules)collect(rule);
         for(const auto& cast:actors)for(const auto& actor:cast)
-            for(const auto& option:actor.dialogue.choices)collect(option.rule);
+            for(const auto& option:actor.dialogue.choices){
+                collect(option.rule);
+                if(!option.give.empty())names.insert(option.give);
+            }
         variables.assign(names.begin(),names.end());
         page=0;
     }
@@ -161,7 +184,11 @@ struct Preview {
             const auto& name=variables[n];
             bool on=flags.contains(name);
             screen.label(std::u32string(name.begin(),name.end()),{8,25+15*i},15);
-            screen.label(on?U"Sí":U"No",{275,25+15*i},on?11:7);
+            if(auto held=owners.find(name);held!=owners.end()){
+                std::u32string_view who=held->second->dialogue.name;
+                while(!who.empty()&&screen.textWidth(who)>110)who.remove_suffix(1);
+                screen.label(who,{196,25+15*i},14);
+            }else screen.label(on?U"Sí":U"No",{275,25+15*i},on?11:7);
         }
         if(page)screen.label(U"< Anterior",{5,183},11);
         screen.label(U"Volver",{137,183},14);
@@ -170,7 +197,7 @@ struct Preview {
     void clearMessage(){message.clear();sourceName={};}
     void close(){
         finish();index=-1;target=nullptr;hero.path.clear();
-        clearMessage();flags.clear();inspecting=false;
+        clearMessage();flags.clear();owners.clear();inspecting=false;
     }
     void open(int number=0){
         if(rooms.empty())return;
@@ -259,6 +286,18 @@ struct Preview {
     void step(){
         if(inspecting)return;
         ++ticks;
+        if(phase==Phase::Giving){
+            const auto& option=speaker->dialogue.choices[choice];
+            if(handover.step()){
+                flags.erase(option.give);
+                owners[option.give]=speaker;
+            }
+            if(handover.tick==Handover::end){
+                applyChange(option.rule);
+                phase=Phase::Answer;
+            }
+            return;
+        }
         hero.step();
         if(phase==Phase::Approach&&hero.path.empty()){
             if(hero.pos!=meeting)finish();
@@ -275,6 +314,11 @@ struct Preview {
             const auto& suit=*actor.costume;
             int side=actor.action%4,pose=actor.action/4;
             // Las poses 1 a 3 ya seleccionan base, marcha o reposo.
+            if(phase==Phase::Giving&&speaker==&actor){
+                Actor receiver{suit,actor.pos,handover.receiver,{},handover.receiverAge(),handover.receiverPose()};
+                receiver.render(out,0,255,0,false);
+                return;
+            }
             Actor sample{suit,actor.pos,Direction(side),{},ticks,pose};
             sample.renderActions(out,0,255,0,suit,0,nullptr,false,0,0,{},pose>3);
     }
@@ -287,7 +331,10 @@ struct Preview {
         auto area=nearest(r.map,hero.pos).area;
         if(area>=0){
             const auto& a=r.map.areas.at(area);
-            hero.render(screen,0,r.actorScale(a,hero.pos.y),a.depth,false);
+            if(phase==Phase::Giving){
+                Actor giver{hero.costume,hero.pos,handover.giver,{},handover.giverAge(),handover.giverPose()};
+                giver.render(screen,0,r.actorScale(a,hero.pos.y),a.depth,false);
+            }else hero.render(screen,0,r.actorScale(a,hero.pos.y),a.depth,false);
         }
         std::fill(screen.pixels.begin()+320*144,screen.pixels.end(),0xff091d32);
         if(speaker&&phase!=Phase::Approach){drawDialogue();return;}

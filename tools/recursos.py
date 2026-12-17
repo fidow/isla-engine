@@ -98,17 +98,21 @@ def workshop_actors(name,data,costumes):
         conversation='{}'
         if 'dialogue' in actor:
             if str(base) not in sys.path:sys.path.insert(0,str(base))
-            from editor.animaciones import validate_dialogue
+            from editor.animaciones import validate_dialogue, validate_gesture
             d=actor['dialogue']
             validate_dialogue(d)
+            if any('give' in c for c in d['choices']):
+                validate_gesture(read('assets/animations/'+key+'.json'))
+                validate_gesture(read('assets/animations/0001.json'))
             def literal(value):return 'U'+json.dumps(value,ensure_ascii=False)
             def exchange(choice):
                 fields=[literal(choice['question']),literal(choice['answer'])]
-                branch='topic' in choice or 'nextTopic' in choice
+                branch='topic' in choice or 'nextTopic' in choice or 'give' in choice
                 if 'rule' in choice:fields.append(workshop_rule(choice['rule']))
                 elif branch:fields.append('{}')
                 if branch:
                     fields.extend([json.dumps(choice.get('topic','inicio')),json.dumps(choice.get('nextTopic',''))])
+                if 'give' in choice:fields.append(json.dumps(choice['give']))
                 return seq(fields)
             choices=seq(exchange(c) for c in d['choices'])
             conversation=seq([literal(d['name']),literal(d['greeting']),choices])
@@ -832,7 +836,7 @@ def export():
         emit(seq([seq(key),indices[destination]])+',')
     emit('};')
     emit('inline const std::vector<std::pair<std::u32string,const Room*>> rooms='+seq(entries)+';')
-    emit('struct Exchange {std::u32string question,answer;Rule rule{};std::string topic="inicio",nextTopic;};')
+    emit('struct Exchange {std::u32string question,answer;Rule rule{};std::string topic="inicio",nextTopic,give;};')
     emit('struct Conversation {std::u32string name,greeting;std::vector<Exchange> choices;};')
     emit('struct Placement {const Costume* costume;int action;Point pos;Conversation dialogue;};')
     emit('inline const std::vector<std::vector<Placement>> actors='+seq(actors)+';')

@@ -6,6 +6,8 @@ El editor permite comparar los fondos fijos. En el modo 4 falta contrastar los c
 
 En el saludo de Carla queda comparar en DOS las pausas, la iluminación y la vuelta a la conversación después del primer plano.
 
+Para [SC 10](research/entrega.md) falta identificar una entrega ordinaria de la aventura que use la secuencia genérica y medir su cadencia. Las conversaciones de F7 ya permiten programarla.
+
 En [SC 13](research/sc13.md) queda comprobar si alguna llamada indirecta activa el reinicio periódico del contador. Contrastar en DOS el uso cruzado de la cacerola y los doblones antes de reproducir sus tiempos.
 
 En casa de Carla falta comparar con DOS los movimientos al leer la carta, la vuelta al exterior y la ruta para equipos sin disco duro.

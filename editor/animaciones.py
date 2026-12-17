@@ -51,7 +51,7 @@ def validate_dialogue(dialogue):
     require(isinstance(choices,list) and len(choices)<=24,'El diálogo admite hasta 24 preguntas.')
     topics={}
     for number,choice in enumerate(choices,1):
-        require(isinstance(choice,dict) and set(choice)-{'rule','topic','nextTopic'}=={'question','answer'},
+        require(isinstance(choice,dict) and set(choice)-{'rule','topic','nextTopic','give'}=={'question','answer'},
                 'Cada pregunta necesita su respuesta.')
         text(choice['question'],'La pregunta',42)
         text(choice['answer'],'La respuesta',240)
@@ -71,6 +71,12 @@ def validate_dialogue(dialogue):
                 from ramas import validate_rule
             try:validate_rule(choice['rule'],dialogue=True)
             except ValueError as e:require(False,str(e))
+        if 'give' in choice:
+            name=choice['give']
+            require(isinstance(name,str) and re.fullmatch(pattern,name),
+                    f'Pregunta {number}. Indica una variable válida para el objeto.')
+            require(name!=choice.get('rule',{}).get('change'),
+                    f'Pregunta {number}. El objeto entregado no puede ser también la variable a cambiar.')
 
     if not topics:return
     require('inicio' in topics,'Añade una pregunta al tema inicio.')
@@ -87,6 +93,12 @@ def validate_dialogue(dialogue):
         pending.extend(topics[topic]-seen)
     unreachable=topics.keys()-seen
     if unreachable:require(False,f'No hay un camino desde inicio hasta {min(unreachable)}.')
+
+def validate_gesture(data):
+    for action in ('40','41'):
+        layers=data['actions'].get(action,{})
+        require(any(reference(data,f) for track in layers.values() if track for f in track['frames']),
+                'Para recibir un objeto el traje necesita las acciones 40 y 41 con imágenes.')
 
 def validate_actors(assets,room,actors):
     require(isinstance(actors,list) and len(actors)<=32,'La sala admite hasta 32 actores.')
@@ -105,6 +117,8 @@ def validate_actors(assets,room,actors):
         if name not in costumes:
             costumes[name]=read(assets,name)[3]
         data=costumes[name]
+        if any('give' in c for c in actor.get('dialogue',{}).get('choices',[])):
+            validate_gesture(data)
         layers=data['actions'].get(action,{})
         require(any(reference(data,f) for track in layers.values() if track for f in track['frames']),
                 'Elige una acción del traje que contenga imágenes.')

@@ -146,6 +146,7 @@ ghosts='game/cinematics/fantasmas.hpp'
 partial(70,'OC746 OC747 OC748',ghosts,'Examinar el barco y embarcar')
 feather='game/puzzles/pluma.hpp'
 magnet='game/puzzles/iman.hpp'
+partial(10,'SC10','game/cinematics/entrega_objeto.hpp','Entrega entre dos actores en conversaciones F7. Cambio de propietario en game/prueba_salas.hpp. Sin ruta natural confirmada en la aventura')
 partial(10,'SC2',magnet,'Omisión del acercamiento para el cuadro y el sol en 02B2. Gesto de clase 144 en 032C–0394 para los ídolos en game/puzzles/explanada.hpp. Reenvíos mutuos de Usar entre objetos de Mêlée en game/rooms/costa.hpp')
 partial(72,'OC301',magnet,'Inspección del cuadro a distancia y respuesta genérica sin invadir la zona de alarma')
 partial(72,'EN LS200 LS201 LS202 OC754 OC755 OC758 OC759',magnet,'Visita jugable, alarma, brújula, llave y puerta')

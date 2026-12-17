@@ -226,6 +226,21 @@ Cada personaje admite 24 preguntas en total. F7 agrupa las preguntas visibles de
 
 El editor permite volver a temas anteriores y rechaza destinos inexistentes y temas sin camino desde `inicio`. Esta comprobación ignora las condiciones de las preguntas, que pueden depender de acciones en otras salas. Prueba las ramas en F7 con las variables activadas y desactivadas.
 
+### Entregar un objeto a un personaje
+
+En **Animaciones**, abre una sala propia y elige un personaje con las acciones 40 y 41 de la pose 10. El traje `0001` sirve para probarlo. Añade dos preguntas y escribe las respuestas.
+
+| Pregunta | Entregar objeto | Condición | Cambio al responder |
+|---|---|---|---|
+| ¿Me prestas la llave? | Dejar vacío | `llave` inactiva | Activar `llave` |
+| Te devuelvo la llave. | `llave` | Ninguna | Activar `abierta` |
+
+Guarda y recompila. Pulsa **F7**, habla con el personaje y pide la llave. Cuando la tengas, aparecerá la segunda opción. Al avanzar, ambos personajes se miran, hacen el gesto de entrega y el receptor se queda con el objeto. **I** pausa la escena y muestra el nombre del propietario junto a `llave`. Al responder se activa `abierta`, que puedes usar para desbloquear una puerta.
+
+Si pulsas **Esc** antes de que el receptor tome el objeto, se cancela la entrega. Si ya lo ha recibido, se conserva la entrega y se aplica el cambio de la respuesta al cerrar.
+
+El campo **Entregar objeto** usa el nombre de una variable del puzle. La entrega exige que esté activa y la desactiva al cambiar de manos. El cambio adicional de la respuesta debe usar otra variable. Si vuelves a activar `llave`, el objeto vuelve al jugador. El propietario se conserva al cambiar de sala y se borra al salir de F7. Las reglas comprueban si el jugador posee el objeto. No distinguen entre dos receptores.
+
 ### Cambiar un puzle al conversar
 
 En **Animaciones**, abre tu sala y selecciona un personaje con conversación. Dentro de cada pregunta puedes marcar **Usar regla de puzle**. La pregunta solo aparece si se cumple su condición. Si seleccionas un cambio, se aplica cuando el personaje empieza a responder. Cancelar con **Esc** mientras Guybrush formula la pregunta deja la variable intacta. Si ya no quedan preguntas visibles, la conversación termina al avanzar.

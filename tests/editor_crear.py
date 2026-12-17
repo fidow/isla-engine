@@ -147,8 +147,8 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                                            blocked='Pasadizo cerrado',success='Llave devuelta'))
     # Otra forma de obtener la misma llave. La primera opción empieza oculta.
     dialogue=dict(name='Simón',greeting='¿Te hace falta algo?',choices=[
-        dict(question='Quiero devolver la llave.',answer='La guardaré para otra visita.',
-             rule=dict(required='llave',expected=True,change='llave',value=False)),
+        dict(question='Quiero devolver la llave.',answer='Gracias. Abriré el pasadizo.',
+             give='llave',rule=dict(required='',expected=True,change='abierta',value=True)),
         dict(question='¿Me prestas la llave?',answer='Toma. Prueba en el arco roto de la izquierda.',
              rule=dict(required='llave',expected=False,change='llave',value=True)),
         dict(question='¿Qué vigilas desde aquí?',answer='El mar. A veces también el camino.'),
@@ -160,12 +160,35 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
              answer='Tú dirás.',nextTopic='inicio'),
         dict(topic='pistas',question='Gracias. Hasta luego.',
              answer='Buen viaje.',nextTopic='fin')])
-    actor=dict(costume='0075',action='5',x=134,y=108,dialogue=dialogue)
-    save_actors(rooms,temp/'assets',temp/'copies',dict(room=first.stem,
-                revision=read_room(rooms,first.stem)[2],actors=[actor]))
+    actor=dict(costume='0001',action='5',x=134,y=108,dialogue=dialogue)
+    _,raw,revision,_=read_room(rooms,first.stem)
+    def place(person):
+        save_actors(rooms,temp/'assets',temp/'copies',dict(room=first.stem,
+                    revision=revision,actors=[person]))
+    def reject(person):
+        try:place(person)
+        except ValueError:pass
+        else:raise AssertionError(person)
+        assert first.read_bytes()==raw
+    # El traje alternativo tiene la acción 5, pero carece del gesto de entrega.
+    reject(dict(actor,costume='0075'))
+    give=dialogue['choices'][0]
+    invalid=dict(give,rule=dict(give['rule'],change='llave'))
+    reject(dict(actor,dialogue=dict(dialogue,choices=[invalid])))
+    # Comprueba por separado las dos orientaciones, sin modificar los originales.
+    suit=temp/'assets/animations/0001.json'
+    original=suit.read_bytes()
+    for action in ('40','41'):
+        data=json.loads(original)
+        del data['actions'][action]
+        suit.write_text(json.dumps(data),encoding='utf8')
+        reject(actor)
+    suit.write_bytes(original)
+    place(actor)
+    assert read_room(rooms,first.stem)[3]['actors']==[actor]
     subprocess.run([sys.executable,'tools/recursos.py','recursos.hpp'],cwd=temp,check=True)
     if '--cxx' in sys.argv:
         dest=root/'build/prueba-salas'
         dest.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(temp/'recursos.hpp',dest/'recursos.hpp')
-    print('OK creación, edición, recarga, segunda sala y generación de C++')
+    print('OK creación, edición, recarga, entrega de llave, segunda sala y generación de C++')

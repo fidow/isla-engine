@@ -78,5 +78,68 @@ int main(){
     test.open(start);
     test.click({260,190});test.click({290,60});test.step();
     if(test.message!=U"Pasadizo cerrado"||!test.flags.empty())return 23;
-    std::puts("OK entrada, movimiento, reglas, cambio de sala y salida");
+    // Nueva prueba sin llave. La opción de entrega depende solo de give.
+    test.close();
+    test.open(start);
+    using Phase=Preview::Phase;
+    test.click({134,108});
+    for(int i=0;i<100&&test.phase==Phase::Approach;++i)test.step();
+    if(test.phase!=Phase::Greeting||!test.speaker)return 27;
+    const auto* simon=test.speaker;
+    test.advance();
+    if(test.phase!=Phase::Menu||test.visibleChoices()!=std::vector<int>{1,2,3,4})return 28;
+    test.choose(0);
+    if(test.phase!=Phase::Question||test.choice!=1||!test.flags.empty())return 29;
+    test.advance();
+    if(test.phase!=Phase::Answer||!test.flags.contains("llave")||!test.owners.empty())return 30;
+    test.advance();
+    if(test.visibleChoices()!=std::vector<int>{0,2,3,4})return 31;
+    test.click({40,150});
+    if(test.phase!=Phase::Question||test.choice!=0||!test.flags.contains("llave"))return 32;
+    test.advance();
+    if(test.phase!=Phase::Giving||test.speaker!=simon)return 33;
+    for(int stop:{13,14}){
+        auto cancelled=std::make_unique<Preview>(test);
+        for(int i=0;i<stop;++i)cancelled->step();
+        cancelled->finish();
+        if(cancelled->speaker||cancelled->phase!=Phase::Idle)return 44;
+        if(cancelled->flags.contains("llave")!=(stop<14)||
+           cancelled->owners.contains("llave")!=(stop>=14)||
+           cancelled->flags.contains("abierta")!=(stop>=14))return 45;
+    }
+    for(int i=1;i<=29;++i){
+        if(i==14){
+            test.inspect();
+            const int paused=test.ticks;
+            for(int j=0;j<35;++j)test.step();
+            test.draw();
+            if(!test.inspecting||test.ticks!=paused||test.phase!=Phase::Giving||
+               !test.flags.contains("llave")||!test.owners.empty())return 34;
+            test.inspect();
+        }
+        test.step();
+        test.draw();
+        if(test.speaker!=simon||test.phase!=(i<29?Phase::Giving:Phase::Answer))return 35;
+        if(test.handover.giverPose()!=(i>=6&&i<21?10:3)||
+           test.handover.receiverPose()!=(i>=14&&i<29?10:3)||
+           test.handover.giver==test.handover.receiver)return 46;
+        if(test.flags.contains("llave")!=(i<14)||test.flags.contains("abierta")!=(i==29))return 36;
+        if(i<14){
+            if(!test.owners.empty())return 37;
+        }else if(!test.owners.contains("llave")||test.owners.at("llave")!=test.speaker)return 38;
+    }
+    test.advance();
+    if(test.phase!=Phase::Menu||test.visibleChoices()!=std::vector<int>{1,2,3,4})return 39;
+    test.choose(3);
+    test.open(start);
+    if(test.owners.at("llave")!=simon||!test.flags.contains("abierta"))return 40;
+    test.click({95,75});test.step();
+    if(test.index!=start||test.message!=U"Falta llave")return 41;
+    // Volver a recoger el objeto devuelve la propiedad al jugador.
+    test.click({290,60});
+    for(int i=0;i<100;++i)test.step();
+    if(!test.flags.contains("llave")||test.owners.contains("llave"))return 42;
+    test.click({95,75});test.step();
+    if(test.index==start||test.message!=U"Abierta")return 43;
+    std::puts("OK movimiento, reglas, entrega de llave, pausa, recuperación y cambio de sala");
 }

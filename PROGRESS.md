@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.88 · Entregas en conversaciones creadas en el editor
+
+El [campo Entregar objeto](editor/README.md#entregar-un-objeto-a-un-personaje) permite asociar una pregunta con un objeto disponible. En F7, los personajes se orientan, realizan el gesto de SC 10 y cambian la propiedad del objeto antes de la respuesta. El inspector muestra al receptor y permite pausar la secuencia.
+
+Windows x64 superó 14 de 14 pruebas y la prueba adicional de salas creadas. En Chromium pasaron `editor_entrega.py`, `editor_actores.py`, `editor_crear.py`, `visor_salas.py` e `inspector.py`. La demo de dos salas se compiló aparte con la cabecera generada por `editor_crear.py --cxx`.
+
+La entrega genérica se usa en las salas creadas en el editor. Falta confirmar una llamada en la aventura original y medir sus tiempos. Se conservan las secuencias propias de Herman, el mono y los hermanos del circo.
+
 ## 0.62.87 · Transeúnte del muelle
 
 Desde **F8 → Mêlée → 2**, pulsa **F8 → I → 7 → F8**. El transeúnte recorre el camino entre el bar y la calle en uno de los dos sentidos. Abre y cierra la puerta solo si la encuentra cerrada. La prueba devuelve la cámara al encuadre anterior.

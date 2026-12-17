@@ -330,9 +330,17 @@ $('trackDialog').oncancel=e=>{if($('trackForm').inert)e.preventDefault()}
 const stateName=/^[a-z][a-z0-9_]{0,23}$/
 const validStateName=name=>typeof name==='string'&&stateName.test(name)
 const maxExtraConditions=7
-function choiceRuleError({rule}){
-  if(rule===undefined)return ''
+function choiceRuleError({rule,give},costume){
   const invalidName='Usa hasta 24 caracteres (a-z, 0-9 y _) y empieza por una letra.'
+  if(give!==undefined){
+    if(!validStateName(give))return 'Nombre de objeto no válido. '+invalidName
+    if(give===rule?.change)return 'La entrega ya desactiva «'+give+'». Elige otro estado para el cambio o quítalo.'
+    const suit=cast.images.get(costume)?.data
+    const hasFrame=frame=>Number.isInteger(frame)&&frame>=0&&frame<suit.frames.length
+    if(![40,41].every(key=>Object.values(suit?.actions[key]??{}).some(track=>track?.frames.some(hasFrame))))
+      return 'Para recibir un objeto, el traje '+costume+' necesita al menos una imagen en cada acción, 40 y 41.'
+  }
+  if(rule===undefined)return ''
   const valid=(name,value)=>typeof value==='boolean'&&(name===''?value:validStateName(name))
   if(!rule||(!rule.required&&!rule.change&&!rule.extra))return 'Indica una condición o un cambio.'
   if(!valid(rule.required,rule.expected)||!valid(rule.change,rule.value))return invalidName
@@ -351,7 +359,8 @@ function choiceRuleError({rule}){
 }
 function suggestStates(){
   const names=new Set()
-  function collect({rule}){
+  function collect({rule,give}){
+    if(validStateName(give))names.add(give)
     if(!rule)return
     for(const name of [rule.required,rule.change,...(rule.extra??[]).map(item=>item.required)])
       if(validStateName(name))names.add(name)
@@ -435,7 +444,7 @@ function suggestTopics(choices){
   $('choiceTopics').replaceChildren(...Array.from(names,name=>new Option(name,name)))
   $('nextTopics').replaceChildren(...[...names,'fin'].map(name=>new Option(name,name)))
 }
-function dialogueError({dialogue}){
+function dialogueError({dialogue,costume}){
   if(!dialogue)return ''
   // El servidor admite texto imprimible y espacios normales en una sola línea.
   const valid=(text,max)=>text.trim()&&[...text].length<=max&&!/[\p{C}\p{Z}]/u.test(text.replaceAll(' ',''))
@@ -447,7 +456,7 @@ function dialogueError({dialogue}){
   for(const [i,c] of choices.entries()){
     const number='Pregunta '+(i+1)+'. '
     if(!valid(c.question,42)||!valid(c.answer,240))return number+'Escribe la pregunta y la respuesta en una sola línea cada una.'
-    const problem=choiceRuleError(c)
+    const problem=choiceRuleError(c,costume)
     if(problem)return number+problem
     const topic=c.topic||'inicio'
     if(topic==='fin')return number+'«fin» solo se puede usar como destino.'
@@ -491,13 +500,14 @@ function showDialogue(actor){
       field.value=choice[key]
       field.oninput=()=>{choice[key]=field.value;cast.editDialogue()}
     }
-    for(const key of ['topic','nextTopic']){
+    for(const key of ['topic','nextTopic','give']){
       const field=row.querySelector('.'+key)
       field.value=choice[key]??''
       field.oninput=()=>{
         if(!field.value||(key==='topic'&&field.value==='inicio'))delete choice[key]
         else choice[key]=field.value
-        suggestTopics(talk.choices)
+        if(key==='give')suggestStates()
+        else suggestTopics(talk.choices)
         cast.editDialogue()
       }
     }
