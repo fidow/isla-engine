@@ -133,7 +133,7 @@ inline void purchase(Coast& g){
 }
 // Only mutate a temporary debug session. Each grant updates the real
 // inventory fields and the prerequisite flags used when restoring a save.
-struct Grant { std::u32string label; bool owned; bool toggle=false; };
+struct Grant { std::u32string label; bool owned; bool toggle=false; bool preview=false; };
 inline std::vector<Grant> grants(const Coast& g){
     std::vector<Grant> result{{U"100 doblones",false}};
     if(weddingRoom(g.location)){
@@ -163,6 +163,8 @@ inline std::vector<Grant> grants(const Coast& g){
         result.push_back({U"Cereal y llave",g.supplies.identified});
         result.push_back({U"Receta y canela",g.supplies.paper});
         result.push_back({U"Cacerola, bandera, vino y cuerda",g.supplies.pan&&g.supplies.flag&&g.supplies.wine&&g.supplies.holdRope});
+        if(g.location==Location::Hold)
+            result.push_back({U"Olor de la bodega",g.supplies.smellDelay>0||!g.talk.pages.empty(),false,true});
     }else{
         result.push_back({U"Mapa",g.vendor.owns});
         result.push_back({U"Pollo de goma",g.voodoo.chicken});
@@ -183,6 +185,11 @@ inline void grant(Coast& g,int index){
         return;
     }
     if(list[index].owned)return;
+    if(index==6&&g.location==Location::Hold){
+        g.supplies.holdSmell=true;
+        g.supplies.enterHold();
+        return;
+    }
     if(index==6&&g.location==Location::Fort){
         g.landing.atlas.visitor.fortReady=true;
         return;

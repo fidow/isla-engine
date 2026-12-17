@@ -93,7 +93,8 @@ struct Navigator {
                 rect(8,y,304,17,i==row?0xff324368:0xff141e36);
                 s.label(number(i+1),{16,y+4},14);
                 s.label(items[i].label,{36,y+4},15);
-                auto action=items[i].toggle?(items[i].owned?U"Apagar":U"Encender")
+                auto action=items[i].preview?(items[i].owned?U"Espera":U"Probar")
+                          :items[i].toggle?(items[i].owned?U"Apagar":U"Encender")
                                            :(items[i].owned?U"Ya tienes":U"+ Añadir");
                 s.label(action,{242,y+4},items[i].owned?11:14);
             }

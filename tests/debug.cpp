@@ -475,11 +475,46 @@ int main(){
             using namespace lookout;
             auto& g=*scene;
             auto& pages=g.talk.pages;
-            for(int frame:{0,0,1,1,2,2,0}){
+            auto random=g.supplies.holdRandom;
+            for(int tick=0;tick<18;++tick){
                 g.step();
-                if(g.supplies.holdFrame()!=frame)return 111;
+                if(tick%3==0)random(3);
+                if(g.supplies.holdFrame()!=tick/3%3||g.supplies.holdRandom!=random||!pages.empty())return 111;
                 if(!g.effects.playing(sounds::effect0063)&&!g.effects.playing(sounds::effect0064)
                     &&!g.effects.playing(sounds::effect0065))return 112;
+            }
+            // La entrada opcional de F8 se prueba aparte de la visita ordinaria.
+            auto session=create(destinations[Hold]);
+            if(!session||grants(*session).size()<=6||session->supplies.holdSmell||session->supplies.smellDelay)return 643;
+            auto& speech=session->talk.pages;
+            const auto& smell=departure::lines.at("holdSmell");
+            const auto herman=session->landing.atlas.home.withHerman;
+            if(smell.size()!=4)return 644;
+            for(int repeat=0;repeat<3;++repeat){
+                if(repeat==2)session->supplies.enterHold();
+                else grant(*session,6);
+                if(!speech.empty()||session->landing.atlas.home.withHerman!=herman||!grants(*session)[6].owned
+                   ||!session->supplies.holdSmell||session->supplies.smellDelay!=3||session->supplies.holdTick)return 645;
+                if(!repeat){
+                    auto copy=loadGame(saveGame(*session));
+                    if(!copy||copy->supplies.holdSmell||copy->supplies.smellDelay||grants(*copy)[6].owned)return 651;
+                    for(int t=0;t<4;++t)copy->step();
+                    if(!copy->talk.pages.empty())return 652;
+                }
+                for(int t=1;t<=3;++t){
+                    session->step();
+                    if(t<3&&!speech.empty())return 646;
+                }
+                if(speech.remainingPages()!=4)return 647;
+                grant(*session,6);
+                for(int t=0;t<3;++t)session->step();
+                if(speech.remainingPages()!=4||session->landing.atlas.home.withHerman!=herman)return 648;
+                for(const auto& line:smell){
+                    if(speech.empty()||speech.current().text!=line)return 649;
+                    speech.advance();
+                }
+                for(int t=0;t<4;++t)session->step();
+                if(!speech.empty()||grants(*session)[6].owned)return 650;
             }
             auto reply=[&](isla::Point p,Verb verb,const char* key,bool secondary=false){
                 g.draw();

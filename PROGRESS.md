@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.45 · Entrada y sonidos de la bodega
+
+Las tres parejas animadas de la [bodega](research/bodega.md) duran tres pasos cada una. LS 200 elige entre los efectos 65, 63 y 64 con el generador del motor y un estado independiente. El guion de entrada espera tres pasos antes de mostrar las cuatro páginas de Guybrush si la marca 321 está activa. La marca se puede activar en F8 para observar esa rama sin modificar el guardado.
+
 ## 0.62.44 · Luces del astillero en modo debug
 
 La [rutina local 202](research/astillero_luces.md) de la sala 59 está disponible en la sesión de Stan con I y 7. El cambio entre puerta abierta y cerrada se aplica cuando termina la espera del fotograma anterior. La prueba mantiene separados los sorteos de los banderines. No se ha encontrado una llamada de inicio en los guiones y se conserva la imagen fija durante las visitas normales.

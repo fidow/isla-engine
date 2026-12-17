@@ -459,6 +459,7 @@ partial(17,'EN OC250 OC251',coast,'Bandera animada, recogida y regreso a cubiert
 partial(9,'OC109 OC110 OC111 OC112',coast,'Escalera, escotilla, puerta y ventana del entrepuente')
 partial(8,'OC95',coast,'Recogida de la cuerda, cortes de mecha y descripción según el tamaño restante')
 partial(8,'OC98 OC106 OC108',coast,'Barriles vacíos, baúles oxidados y abrir, cerrar e inspeccionar el vino')
+partial(8,'EN','game/puzzles/receta.hpp','Arranque del ambiente y comprobación del bit 321 tras una cesión. Comentario de cuatro páginas reproducible en F8')
 partial(8,'LS200','game/puzzles/receta.hpp','Tres parejas de imágenes animadas y elección de efectos de la bodega')
 partial(8,'OC93 OC96 OC97 OC107',coast,'Escalera y baúles de la bodega, obtención de vino')
 partial(14,'OC175 OC181 OC182 OC183 OC184 OC969',coast,'Armario de cocina, cereal, premio, cacerola y regreso')

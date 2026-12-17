@@ -90,7 +90,7 @@ class Coast : public Mirador {
             supplies.blast=0;
         }
         if(dest==Location::Galley)supplies.galleyTick=0;
-        if(dest==Location::Hold)supplies.holdTick=0;
+        if(dest==Location::Hold)supplies.enterHold();
         if(location==Location::Kitchen&&dest!=location){
             food.enter();
             effects.stop(sounds::effect0067);
@@ -2771,7 +2771,7 @@ public:
         else if(town.traffic.started())town.traffic.reset();
         if(highArch.moving){highArch.step(hero,screen);return;}
         if(location==Location::Galley)supplies.stepGalley();
-        if(location==Location::Hold)supplies.stepHold(effects);
+        if(location==Location::Hold&&supplies.stepHold(effects))narrateShip("holdSmell");
         if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step();
         if(encounter.busy()){encounter.step(hero);return;}
         if(location==Location::HighStreet&&!encounter.met){

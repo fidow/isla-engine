@@ -1,6 +1,7 @@
 #pragma once
 #include "game/rooms/isla.hpp"
 #include "engine/inventory/actions.hpp"
+#include "engine/core/random.hpp"
 
 namespace lookout::departure {
 constexpr bool onShip(Location room){
@@ -25,22 +26,31 @@ inline const Room& cabinWithChest(){
 
 struct Supplies {
     // LS 200 de la bodega. Se reinicia al entrar, sin consumir el azar de los puzles.
-    unsigned holdTick=0,holdSeed=7919;
+    static constexpr int holdCycle=3;
+    unsigned holdTick=0;
+    isla::ScriptRandom holdRandom;
+    // EN 0038 comprueba el bit 321 antes de escribirlo. Solo F8 lo activa.
+    bool holdSmell=false;
+    int smellDelay=0;
+    void enterHold(){
+        holdTick=0;
+        smellDelay=holdSmell?holdCycle:0;
+    }
     // LS 200 de la cocina sigue su propio ciclo aunque el actor cambie de ruta.
     unsigned galleyTick=0;
     void stepGalley(){galleyTick=galleyTick%4+1;}
     bool firstGalleyFrame()const{return galleyTick<=2;}
-    int holdFrame()const{return holdTick?int((holdTick-1)/2):0;}
-    void stepHold(audio::Effects& effects){
-        holdTick=holdTick%6+1;
-        if(holdTick%2==1){
-            holdSeed=holdSeed*1664525u+1013904223u;
-            switch((holdSeed>>16)%3){
+    int holdFrame()const{return holdTick?int((holdTick-1)/holdCycle):0;}
+    bool stepHold(audio::Effects& effects){
+        holdTick=holdTick%(3*holdCycle)+1;
+        if((holdTick-1)%holdCycle==0){
+            switch(holdRandom(3)){
                 case 0:effects.play(sounds::effect0065);break;
                 case 1:effects.play(sounds::effect0063);break;
                 case 2:effects.play(sounds::effect0064);break;
             }
         }
+        return smellDelay>0&&--smellDelay==0;
     }
     bool pantry=false,cereal=false,prize=false,identified=false;
     bool cupboard=false,moved=false,open=false,paper=false;

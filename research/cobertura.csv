@@ -813,7 +813,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 7,OC_0165,parcial,game/rooms/costa.hpp,"Entrada, objetos del escritorio, baúl, armario con llave, cama, diario, marcapágina y salida",src/salas/DISK_0005/LE/LF_0007/RO/OC_0165.sc,fe8da6358654b30e0a31ae45fe21a8942764630aeec950360840d00efbb759a2
 7,OC_0904,parcial,game/rooms/costa.hpp,Uso de los palos de canela con la olla y el fuego de la cocina,src/salas/DISK_0005/LE/LF_0007/RO/OC_0904.sc,1cafab257e23501f27b6fc2da0a375f7ac017d54dc16ee9220c715f61b8afdbf
 7,SC_0145,parcial,game/rooms/costa.hpp,"Entrada, objetos del escritorio, baúl, armario con llave, cama, diario, marcapágina y salida",src/salas/DISK_0005/LE/LF_0007/SC_0145.sc,e1691df5d6de35563ed6b129dd4a226dff3be25c93852246c17e412b8fa534c1
-8,EN,sin revisar,,,src/salas/DISK_0005/LE/LF_0008/RO/EN.sc,5ee7040ecdfa5b54602fb2da4c03feb228f51c336fe96036ff20cc9d555e855c
+8,EN,parcial,game/puzzles/receta.hpp,Arranque del ambiente y comprobación del bit 321 tras una cesión. Comentario de cuatro páginas reproducible en F8,src/salas/DISK_0005/LE/LF_0008/RO/EN.sc,5ee7040ecdfa5b54602fb2da4c03feb228f51c336fe96036ff20cc9d555e855c
 8,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0005/LE/LF_0008/RO/EX.sc,4f45cc47f6e7aa050d9fc4cf11c38cdf1b09adbc77a48e7a9039bcff133294ce
 8,LS_0200,parcial,game/puzzles/receta.hpp,Tres parejas de imágenes animadas y elección de efectos de la bodega,src/salas/DISK_0005/LE/LF_0008/RO/LS_0200.sc,238bf433eac0a74f8fcfa397462cc2dda85ae8dd42eb30009c5c1a7c3b86a100
 8,OC_0093,parcial,game/rooms/costa.hpp,"Escalera y baúles de la bodega, obtención de vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0093.sc,111ccb8e4d3c210cda498eb60054ca50a6e71b8ff9f1e974ce4a985d738bc9f8
