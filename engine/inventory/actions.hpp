@@ -15,6 +15,8 @@ struct ActionColors { int verb=2,selected=11,title=11,hover=14; };
 struct Actions {
     Verb selected=Verb::Walk;
     Point cursor{-1,-1};
+    std::u32string firstItem,link,inventoryTarget;
+    int sourceObject=0;
     static Point origin(int index){
         constexpr int x[]={2,48,100};
         return {x[index/4],153+9*(index%4)};
@@ -31,6 +33,11 @@ struct Actions {
         }
         return line;
     }
+    std::u32string title(const Hotspot* obj)const{
+        std::u32string_view target=inventoryTarget;
+        if(obj&&obj->id!=sourceObject&&target.empty())target=obj->name;
+        return sentence(target,firstItem,link);
+    }
     void drawCommand(Screen& screen,std::u32string_view title,ActionColors colors={})const{
         for(int i=0;i<12;++i){
             auto& btn=verbs[i];
@@ -39,7 +46,7 @@ struct Actions {
         screen.label(title,{(320-screen.textWidth(title))/2,144},colors.title);
     }
     void draw(Screen& screen,const Hotspot* obj,ActionColors colors={})const{
-        drawCommand(screen,sentence(obj?std::u32string_view(obj->name):std::u32string_view{}),colors);
+        drawCommand(screen,title(obj),colors);
     }
 };
 }

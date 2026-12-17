@@ -165,12 +165,6 @@ struct CrackPuzzle {
         else if(!busy()){
             auto obj=hit(actions.cursor);
             actions.draw(s,obj);
-            if(selected){
-                std::u32string title=U"Usar cuerda con";
-                if(obj)title+=U" "+obj->name;
-                std::fill_n(s.pixels.begin()+320*144,320*9,0xff000000);
-                s.label(title,{(320-s.textWidth(title))/2,144},14);
-            }
         }
     }
 };

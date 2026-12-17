@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.82 · Órdenes en Isla Mono
+
+La orden sobre los verbos usa el nombre del objeto elegido en la bolsa de la isla y el destino bajo el cursor. Incluye las cuerdas de la grieta, la comida del mono, los regalos en la aldea y los objetos del barco fantasma. La brújula conserva su preposición especial en el camarote mientras la llave siga en la pared.
+
+La cobertura parcial sigue en 994 de 1.152 bloques con lógica (86,3 %). Se han ampliado guiones ya registrados.
+
 ## 0.61.81 · Órdenes de inventario
 
 La fila sobre los verbos muestra el objeto elegido, la preposición y el destino bajo el cursor en la costa y el barco. Al cambiar de verbo se borra la selección anterior. Las etiquetas de inventario y los títulos usan la misma lista de objetos visibles, incluido el saldo en doblones y los estados de las jarras.

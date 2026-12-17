@@ -219,6 +219,7 @@ struct Landing {
             return;
         }
         auto obj=hit(p,camera);
+        selectedItem=0;
         order=actions.selected;actions.selected=Verb::Walk;
         if(obj){
             pending=obj->id;

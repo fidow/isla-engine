@@ -3,6 +3,41 @@
 int main(){
     using namespace lookout::debug;
     {
+        struct Command {
+            int start,row,item,target;
+            char verb;
+            isla::Point world;
+            const char32_t *hover,*prefix;
+        };
+        constexpr Command commands[]={
+            {FeatherStart,1,780,764,'u',{135,55},U"Mirar pluma fantasma",U"Usar pluma fantasma con"},
+            {EarStart,3,277,744,'u',{366,58},U"Mirar llave de Cabeza de Mono",U"Usar llave de Cabeza de Mono en"},
+            {HermanStart,1,321,7,'g',{521,115},U"Mirar recoge-plátanos",U"Dar recoge-plátanos a"},
+        };
+        for(auto test:commands){
+            auto island=create(destinations[test.start]);
+            if(!island)return 416;
+            island->draw();
+            auto& cursor=island->actions.cursor;
+            cursor={165,156+test.row*9};
+            island->key('l');
+            if(island->islandActions().title(nullptr)!=test.hover)return 417;
+            island->key(test.verb);
+            island->click(cursor);
+            cursor={0,0};
+            if(island->landing.selectedItem!=test.item||island->islandActions().title(nullptr)!=test.prefix)return 418;
+            auto& atlas=island->landing.atlas;
+            cursor={test.world.x-island->screen.camera,test.world.y};
+            auto room=island->location;
+            auto target=test.start==FeatherStart?atlas.cargo.hit(room,test.world,island->hero.pos.x<120):
+                        test.start==EarStart?atlas.gate.hit(room,test.world,atlas.tribe):atlas.tribe.hit(room,test.world);
+            if(!target||target->id!=test.target||target->name.empty())return 419;
+            if(island->islandActions().title(target)!=std::u32string(test.prefix)+U" "+target->name)return 420;
+            island->key('l');
+            if(island->landing.selectedItem||island->islandActions().title(target)!=U"Mirar "+target->name)return 421;
+        }
+    }
+    {
         // Huellas de los planos VGA, en orden de filas y con un byte 0/1 por píxel.
         struct Sample {int room;unsigned masks[2];};
         constexpr Sample cases[]={
@@ -1564,8 +1599,19 @@ int main(){
         island->key('p');
         if(!travel(149,63,72)||island->hero.pos.x<240||island->landing.atlas.magnet.key)return 222;
         island->key('u');
-        if(reverse){island->click({149,63});if(!travel(166,165,72))return 223;}
-        else {island->click({166,165});if(!travel(149,63,72))return 224;}
+        auto keyObject=island->landing.atlas.magnet.hit(island->location,{149,63});
+        if(!keyObject||keyObject->id!=759)return 422;
+        if(reverse){
+            island->click({149,63});
+            island->actions.cursor={166,165};
+            if(island->islandActions().title(nullptr)!=U"Usar llave en brújula magnética")return 423;
+            if(!travel(166,165,72))return 223;
+        }else{
+            island->click({166,165});
+            island->actions.cursor={149,63};
+            if(island->islandActions().title(keyObject)!=U"Usar brújula magnética con llave")return 424;
+            if(!travel(149,63,72))return 224;
+        }
         if(!island->landing.atlas.magnet.key||island->hero.pos.x!=181)return 225;
         if(!travel(280,80,77)||!travel(70,80,72)||!island->landing.atlas.magnet.key)return 226;
         if(!travel(280,80,77)||!travel(273,115,77)||!travel(360-island->screen.camera,124,73)||!travel(270,72,75))return 227;

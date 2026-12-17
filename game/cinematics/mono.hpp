@@ -29,6 +29,7 @@ struct GroveVisit {
     }
     enum Offer { None, Fruit, Other };
     Offer offer=None;
+    int offeredRow=-1;
     // LF 21 LS 202 y 203. El objeto elegido sale del inventario al llegar al mono.
     static constexpr int bananas[]={273,274,275,298,299};
     unsigned delivered=0,offeredFruit=0;
@@ -197,10 +198,6 @@ struct GroveVisit {
             static const Hotspot target{2,U"mono",{},{},{},0};
             auto obj=grove::scene.find(actions.cursor);
             actions.draw(s,hit(actions.cursor)?&target:obj);
-            if(offer!=None){
-                std::fill_n(s.pixels.begin()+320*144,320*9,0xff000000);
-                s.label(offer==Fruit?U"Dar plátano a mono":U"Dar objeto a mono",{100,144},14);
-            }
         }
     }
 };

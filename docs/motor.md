@@ -833,3 +833,7 @@ Selecciona este libro en el editor para cambiar las siete respuestas de `game/di
 Pulsa **G** y selecciona la pala en la tienda. La fila superior muestra «Dar pala a». Al mover el cursor sobre el tendero aparece «Dar pala a tendero». Pulsa **L** para cancelar la selección y mirar otro objeto. Al pasar por la pala verás «Mirar pala».
 
 En la costa y a bordo, **Usar** consulta `game/objects/preposiciones.json`. La clave es el número del objeto. Los valores 129 y 131 corresponden a «en», 130 a «con» y 132 a «a». Si no hay clave se omite la preposición. La cocina del barco tiene excepciones en `Coast::commandTitle`. Al cambiar este archivo vuelve a compilar.
+
+En Isla Mono, pulsa **U** y selecciona la pluma fantasma. La orden «Usar pluma fantasma con» se completa al apuntar a la tripulación dormida. Pulsa **L** para pasar a Mirar y cancelar la selección. Las dos cuerdas comparten nombre y la fila resaltada indica cuál has elegido.
+
+En el camarote del barco fantasma puedes elegir primero la llave de la pared o la brújula del inventario. Si eliges la llave, puedes pasar las páginas de la bolsa hasta encontrar la brújula. Las demás selecciones de inventario se cancelan al cambiar de página.
