@@ -23,14 +23,46 @@ struct Shop {
     int waitForRemark=450;
     bool caughtLeaving=false;
     unsigned remarkSeed=30;
+    // EN elige la presencia del tendero una vez por visita, nunca al cargar.
+    static constexpr unsigned initialSeed=7919;
+    unsigned visitSeed=initialSeed;
+    bool errand=false;
+    int greeting=0,bellDelay=0;
+    bool greetingMessage=false;
+    void arrive(bool following){
+        quiet();
+        visitSeed=1664525u*visitSeed+1013904223u;
+        away=following||(visitSeed>>30)==0;
+        owner.path.clear();owner.pos={289,135};owner.facing=Left;owner.tick=0;
+        greeting=away?0:30;
+    }
+    void greet(){
+        greetingMessage=true;
+        auto tell=[&](Cue key){
+            for(auto& text:lines.at(key))remarks.say(Voice::Other,text);
+        };
+        if(errand){
+            errand=false;
+            tell(Cue::whereGone);tell(Cue::goneAgain);
+            tell(interceptions?Cue::warning:Cue::repeatWarning);
+        }else tell(caughtLeaving?Cue::watching:Cue::welcome);
+    }
     void quiet(){
+        greeting=0;greetingMessage=false;
         remarks.clear();
         waitForRemark=450;
     }
     void browseStep(bool busy){
         if(away||active()){quiet();return;}
-        if(busy)remarks.clear();
-        else remarks.step();
+        if(greeting){
+            if(--greeting==0){greet();waitForRemark=450;}
+            return;
+        }
+        if(busy){remarks.clear();greetingMessage=false;}
+        else if(!remarks.empty()){
+            remarks.step();
+            if(greetingMessage){greetingMessage=!remarks.empty();return;}
+        }
         if(waitForRemark>0)--waitForRemark;
         if(waitForRemark||busy||!remarks.empty())return;
         auto random=[this](int n){
@@ -99,8 +131,33 @@ struct Shop {
     }
     void bell(){
         if(!away){say(Cue::leaveBell,true);menu=Menu::Done;return;}
-        open=true;away=false;owner.pos={80,126};owner.facing=Right;
-        say(rang?Cue::youAgain:Cue::neverFails);rang=true;menu=Menu::ComeBack;
+        quiet();bellDelay=45;menu=Menu::ComeBack;
+    }
+    void answerBell(){
+        pages.clear();
+        owner.path.clear();owner.pos={289,135};owner.facing=Left;
+        open=away=errand=false;
+        motion=Motion::Waiting;
+        begin();
+    }
+    void bellStep(){
+        if(bellDelay){
+            --bellDelay;
+            if(bellDelay==15){
+                open=true;away=false;owner.pos={80,126};owner.facing=Right;owner.tick=0;
+            }
+            if(!bellDelay){say(rang?Cue::youAgain:Cue::neverFails);rang=true;}
+        }else if(motion==Motion::Waiting){
+            open=false;
+            owner.walk(keeperMap(),{289,135});
+            motion=Motion::Walking;
+        }else if(owner.path.empty()){
+            owner.facing=Left;
+            if(errand){
+                errand=false;
+                say(Cue::masterSays);
+            }else answerBell();
+        }
     }
     static const WalkMap& keeperMap(){
         // Las zonas detrás del mostrador están cerradas para el jugador.
@@ -165,6 +222,7 @@ struct Shop {
         quiet();
         menu=Menu::Collect;
         interruptedTrip=travelling;
+        if(travelling)errand=false;
         if(!away){
             hero.walk(scene.map,approach408);
             collection=Collection::BehindCounter;
@@ -316,17 +374,19 @@ struct Shop {
         pages.step();
         if(!pages.empty())return;
         if(menu==Menu::Fetch||menu==Menu::ReturnNote){demonstrate();return;}
-        if(menu==Menu::Leave||menu==Menu::ComeBack){
+        if(menu==Menu::ComeBack){bellStep();return;}
+        if(menu==Menu::Leave){
             if(motion==Motion::Waiting){
-                owner.walk(keeperMap(),menu==Menu::Leave?Point{80,126}:Point{289,135});
+                owner.walk(keeperMap(),{80,126});
                 motion=Motion::Walking;
             }else if(owner.path.empty()){
-                away=menu==Menu::Leave;open=false;owner.facing=Left;
+                away=errand=true;open=false;owner.facing=Left;
                 motion=Motion::Waiting;menu=Menu::Closed;
             }
         }else if(menu==Menu::Done||menu==Menu::OpenSafe)menu=Menu::Closed;
     }
     void skip(){
+        if(menu==Menu::ComeBack){if(!bellDelay)answerBell();return;}
         if(menu==Menu::Collect){pages.clear();return;}
         if(motion!=Motion::Waiting)return;
         if(pages.empty()&&menu==Menu::Profession)return;

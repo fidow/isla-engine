@@ -23,6 +23,20 @@ def export(name,groups):
         assert actual.keys()==result.keys(),actual.keys()^result.keys()
         if name=='tienda':
             room=next((root/'src/salas').rglob('LF_0030/RO'))
+            arrival=(room/'EN.sc').read_text('utf8')
+            greeting=(room/'LS_0200.sc').read_text('utf8')
+            bell=(room/'LS_0207.sc').read_text('utf8')
+            assert 'getRandomNr(3)' in arrival and 'isScriptRunning(64)' in arrival
+            assert 'delay(60)' in greeting and 'Bit[326] = 0;' in greeting
+            assert 'unless (Bit[324])' in greeting and 'unless (Var[246])' in greeting
+            sequence=['stopScript(64)','startSound(21)','delay(60)','putActor(11,80,126)',
+                      'delay(30)','beginOverride()','Bit[454] = 1','walkActorTo(11,289,135)',
+                      'unless (Bit[326])','putActor(11,289,135)','Bit[326] = 0','startScript(211,[])']
+            offsets=[bell.index(instruction) for instruction in sequence]
+            assert offsets==sorted(offsets)
+            for key,source in [('030:LS#0200',greeting),('030:LS#0207',bell)]:
+                for index,label in enumerate(groups[key].split()):
+                    if label!='-':assert actual[label]==catalog[key][index],label
             exitScript=(room/'LS_0204.sc').read_text('utf8')
             for instruction in ['putActor(11,335,175)','walkActorTo(11,215,156)',
                                 'isScriptRunning(64)','stopScript(64)','Var[246]++',

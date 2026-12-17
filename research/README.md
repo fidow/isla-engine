@@ -8,6 +8,12 @@ La fuente de evidencia es la copia de MONKEY del usuario. Estos scripts se usan 
 
 Cada fila representa una entrada de verbo. Un objeto puede compartir una misma respuesta entre varios verbos. La columna `bloque` refleja el estado del bloque completo. Una clave vacía puede corresponder a texto construido en C++, anidado o modificado. Una coincidencia tampoco garantiza la interacción. Para la bodega, `python tests/respuestas.py` verifica las siete claves nuevas y la prueba nativa de depuración acciona los objetos. [Detalle de la bodega](bodega.md).
 
+## Llegada y campanilla de la tienda
+
+EN 00A1–00D7 elige entre cuatro valores. El cero deja la tienda vacía y SC 64 activo fuerza esa misma rama. LS 200 coloca al tendero en (289,135) y espera 60 unidades. El bit 324 cambia la bienvenida. El bit 326 indica un recado pendiente y la variable 246 distingue dos despedidas del relato. La secuencia de números aleatorios es propia.
+
+LS 207 interrumpe el seguimiento y reproduce el efecto 21. Transcurridas 60 unidades aparece el tendero en (80,126). Pasadas otras 30 comienza el tramo que se puede saltar. El bit 454 distingue la primera llamada de las siguientes. El tendero vuelve a (289,135) y, si el recado seguía pendiente, transmite la respuesta de Carla. En 0154 borra la marca y abre LS 211. El salto omite el resto del recorrido y pasa al mismo menú. La prueba `python research/tienda.py --check` comprueba la secuencia de llamadas y los textos.
+
 ## Salida de la tienda con artículos sin pagar
 
 LS 204 cuenta los artículos pendientes y permite salir cuando no queda deuda. Con el tendero fuera, la entrada arranca en (335,175) y llega a (215,156). En 0087 pregunta si SC 64 está activo. En ese caso lo interrumpe e incrementa la variable 246. Sus primeros seis valores seleccionan seis respuestas distintas. Los siguientes comparten la última. Si SC 64 ya terminó, el reproche distingue la primera vez de las demás por el bit 324.

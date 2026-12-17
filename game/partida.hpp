@@ -157,6 +157,8 @@ inline std::string saveGame(const Coast& game){
         out<<" PIER "<<(game.plunge.theme.tick<pier::PierMusic::loopAt?117:118);
     if(game.location==Location::Dock&&game.dockCamera.contains(game.hero.pos.x))
         out<<" DOCK "<<game.dockCamera.entry;
+    if(game.shop.visitSeed!=store::Shop::initialSeed)out<<" @SHOP "<<game.shop.visitSeed;
+    if(game.shop.errand)out<<" @ERRAND";
     if(game.shop.caughtLeaving){
         out<<" @CAUGHT";
         if(game.shop.interceptions)out<<':'<<game.shop.interceptions;
@@ -739,6 +741,19 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==int(Location::Dock)&&!in.eof()&&in.peek()=='D'){
         std::string tag;
         if(!(in>>tag>>game->dockCamera.entry)||tag!="DOCK"||!game->dockCamera.contains(pos.x))return {};
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),5,"@SHOP")==0){
+        std::string tag;
+        long long seed;
+        if(!(in>>tag>>seed)||tag!="@SHOP"||seed<0||seed>4294967295LL)return {};
+        game->shop.visitSeed=unsigned(seed);
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),7,"@ERRAND")==0){
+        std::string tag;
+        if(!(in>>tag)||tag!="@ERRAND")return {};
+        game->shop.errand=true;
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),7,"@CAUGHT")==0){

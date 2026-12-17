@@ -809,3 +809,9 @@ Usa «Dar», elige un artículo y pulsa sobre el tendero. Los diálogos se edita
 ## Regreso del tendero
 
 El intento de salir sin pagar abre una secuencia en `Shop::collect`. El estado `Collect` impide abrir el menú antes de que los dos actores alcancen el mostrador. La partida conserva `@CAUGHT` si el tendero ya ha sorprendido a Guybrush. El sufijo opcional de esa marca, como en `@CAUGHT:2`, cuenta las interrupciones del recorrido hacia la casa de Carla. El contador se limita a siete porque todos los valores superiores usan la misma respuesta. Las partidas anteriores sin sufijo se leen con contador cero.
+
+## Presencia del tendero y campanilla
+
+`Shop::arrive` decide si el tendero está presente. Si se está siguiendo al tendero hacia casa de Carla, la tienda queda vacía. En los demás casos, una de las cuatro posibilidades lo deja fuera. La partida conserva el estado del generador en `@SHOP` y la visita pendiente a Carla en `@ERRAND`. Al cargar se respeta la presencia guardada y se reinician los comentarios ambientales. El saludo que estuviera en curso no vuelve a mostrarse.
+
+Al tocar la campanilla, el tendero aparece tras 30 pasos y habla 15 pasos después. Las frases `neverFails`, `youAgain` y `masterSays` están en `game/dialogues/tienda.json`. Escape permite ir al menú de compra una vez que empieza a hablar.

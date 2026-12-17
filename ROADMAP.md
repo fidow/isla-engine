@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-En la [tienda](game/rooms/tienda.hpp) quedan por comparar con DOS el giro y la velocidad de regreso al mostrador, los comentarios de espera y las combinaciones con las páginas adicionales del inventario.
+En la [tienda](game/rooms/tienda.hpp) quedan por comparar con DOS la secuencia de ausencias, la velocidad de vuelta al mostrador y el solapamiento entre el saludo y las primeras órdenes. El saludo ambiental en curso no se reanuda al cargar.
 
 En la [excavación](game/cinematics/tesoro.hpp) queda comparar el instante de los dos sonidos y la velocidad de las panorámicas con DOS.
 

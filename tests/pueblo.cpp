@@ -50,6 +50,91 @@ static void checkShopRemarks(const Coast& source){
     auto restored=loadGame(saveGame(*remembered));
     CHECK(restored&&restored->shop.caughtLeaving);
 }
+static void checkShopArrival(){
+    using store::Cue;
+    store::Shop shop;
+    auto read=[&](Cue key){
+        for(const auto& line:store::lines.at(key)){
+            CHECK(!shop.remarks.empty()&&shop.remarks.current().text==line);
+            shop.remarks.advance();
+        }
+    };
+    auto greet=[&]{
+        shop.visitSeed=store::Shop::initialSeed;
+        shop.arrive(false);
+        for(int i=0;i<29;++i)shop.browseStep(false);
+        CHECK(!shop.away&&shop.remarks.empty());
+        shop.browseStep(false);
+        CHECK(!shop.active()&&!shop.errand);
+    };
+    greet();read(Cue::welcome);
+    shop.caughtLeaving=true;
+    greet();read(Cue::watching);
+    for(int count:{0,1}){
+        shop.interceptions=count;shop.errand=true;
+        greet();read(Cue::whereGone);read(Cue::goneAgain);
+        read(count?Cue::warning:Cue::repeatWarning);
+        CHECK(shop.remarks.empty());
+    }
+    shop.errand=true;shop.arrive(true);
+    for(int tick=0;tick<600;++tick)shop.browseStep(false);
+    CHECK(shop.away&&shop.remarks.empty()&&shop.errand);
+    bool absent=false,present=false;
+    for(int n=0;n<40;++n){
+        shop.arrive(false);
+        absent|=shop.away;present|=!shop.away;
+    }
+    CHECK(absent&&present);
+}
+static void checkShopBell(Coast& visit,bool skipSpeaking=false,bool skipWalking=false){
+    using store::Cue;
+    auto& shop=visit.shop;
+    auto& pages=shop.pages;
+    bool repeated=shop.rang,errand=shop.errand;
+    CHECK(shop.away&&!shop.active()&&shop.hasCredit());
+    visit.click({268,117},true);
+    for(int t=0;t<240&&!shop.active();++t)visit.step();
+    CHECK(shop.active()&&!visit.trail.room()&&!visit.trail.music);
+    CHECK(visit.effects.playing(sounds::effect0021));
+    for(int t=0;t<45;++t){
+        if(t==0||t==29||t==30||t==44)visit.skip();
+        CHECK(shop.active()&&shop.away==(t<30)&&pages.empty());
+        if(t>=30)CHECK((shop.open&&shop.owner.pos==Point{80,126}));
+        CHECK(saveGame(visit).empty());
+        visit.step();
+    }
+    auto read=[&](Cue cue){
+        for(const auto& text:store::lines.at(cue)){
+            CHECK(!pages.empty()&&pages.current().voice==Voice::Other&&pages.current().text==text);
+            visit.draw();
+            visit.click({15,15});
+        }
+    };
+    auto greeting=repeated?Cue::youAgain:Cue::neverFails;
+    CHECK(!pages.empty()&&pages.current().text==store::lines.at(greeting).front());
+    if(skipSpeaking)visit.skip();
+    else{
+        read(greeting);
+        for(int t=0;t<10&&shop.owner.path.empty()&&pages.empty();++t)visit.step();
+        CHECK(!shop.owner.path.empty());
+        if(skipWalking)visit.skip();
+        else{
+            for(int t=0;t<180&&pages.empty();++t)visit.step();
+            CHECK((shop.owner.pos==Point{289,135}));
+            if(errand)read(Cue::masterSays);
+        }
+    }
+    for(int t=0;t<10&&pages.empty();++t)visit.step();
+    read(Cue::ask);
+    CHECK(shop.menu==store::Shop::Menu::Ask&&pages.empty()&&!shop.options(visit.purse).empty());
+    CHECK((shop.owner.pos==Point{289,135}&&shop.owner.path.empty()));
+    CHECK(!shop.open&&!shop.away&&!shop.errand&&shop.rang&&shop.hasCredit());
+    visit.skip();
+    auto saved=saveGame(visit);
+    CHECK(!saved.empty()&&saved.find("@ERRAND")==std::string::npos);
+    auto restored=loadGame(saved);
+    CHECK(restored&&!restored->shop.errand&&restored->shop.rang&&restored->shop.hasCredit());
+}
 static void checkShopInterceptions(const Coast& source){
     using store::Cue;
     constexpr Cue warnings[]={Cue::search,Cue::caughtAgain,Cue::keelhaul,Cue::cheap,
@@ -1191,6 +1276,7 @@ int main(){
     game.key('p');walk(143,60);
     CHECK(game.shop.spade.due()&&game.hero.pos.y==77);
     save();
+    checkShopArrival();
     checkShopInterceptions(game);
     checkShopGift(game,{270,175},store::Cue::ask);
     walk(75,109);
@@ -1326,6 +1412,7 @@ int main(){
             auto state=saveGame(*run);
             auto copy=loadGame(state);
             CHECK(copy&&copy->trail.room()==34&&copy->trail.wait==run->trail.wait);
+            CHECK(state.find("@ERRAND")!=std::string::npos&&copy->shop.errand);
             auto tag=state.find("@TRAIL 34");
             CHECK(tag!=std::string::npos);
             state.replace(tag+7,2,"99");
@@ -1380,10 +1467,15 @@ int main(){
         CHECK(run->shop.hasCredit());
         if(run->shop.active())run->skip();
         run->draw();
-        run->click({268,117},true);tick(500);
-        CHECK(!run->shop.away&&run->shop.rang&&run->shop.hasCredit()&&!run->trail.room());
-        CHECK(run->effects.playing(sounds::effect0021));
-        CHECK((run->shop.owner.pos==Point{289,135}));
+        auto beforeBell=saveGame(*run);
+        CHECK(!run->shop.rang&&run->shop.errand);
+        for(int mode=0;mode<3;++mode){
+            auto copy=loadGame(beforeBell);
+            CHECK(copy&&copy->shop.errand);
+            if(mode==0){copy->shop.rang=true;copy->shop.errand=false;copy->trail.stop();}
+            checkShopBell(*copy,mode==1,mode==2);
+        }
+        checkShopBell(*run);
         auto restored=loadGame(saveGame(*run));
         CHECK(restored&&restored->shop.hasCredit());
         checkShopGift(*restored,{12,192},store::Cue::fool);
@@ -1533,11 +1625,13 @@ int main(){
     CHECK(duel::pairs.at(int(Word::granjero)).reply.find(U"vaca")!=std::u32string::npos);
     game.skip();
     save();
-    // Las versiones antiguas carecían del sufijo de descubrimiento.
+    // Las versiones antiguas no guardaban el descubrimiento ni la semilla de visitas.
     auto legacyRecord=[&](){
         auto data=saveGame(game);
-        constexpr std::string_view suffix=" @HOUSE";
-        CHECK(data.ends_with(" @HOUSE\n"));
+        std::string suffix=" @HOUSE";
+        if(game.shop.visitSeed!=store::Shop::initialSeed)
+            suffix=" @SHOP "+std::to_string(game.shop.visitSeed)+suffix;
+        CHECK(data.ends_with(suffix+"\n"));
         data.erase(data.size()-1-suffix.size(),suffix.size());
         return data;
     };
@@ -1593,7 +1687,10 @@ int main(){
     auto upgraded=saveGame(*previous);
     CHECK(upgraded.ends_with("\n"));
     upgraded.insert(upgraded.size()-1," @HOUSE");
-    CHECK(upgraded==saveGame(game));
+    CHECK(previous->shop.visitSeed==store::Shop::initialSeed);
+    auto expectedUpgrade=legacyRecord();
+    expectedUpgrade.insert(expectedUpgrade.size()-1," @HOUSE");
+    CHECK(upgraded==expectedUpgrade);
     game.shop.safe=combination;
     // Entrar al mapa desde la escuela con solo las dos parejas iniciales.
     // Jugar mediante las opciones expuestas en pantalla, sin regalar vocabulario.

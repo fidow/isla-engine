@@ -877,6 +877,7 @@ class Coast : public Mirador {
             if(action!=Walk||!shop.open)return;
             if(id==446){
                 shop.enter([&](int n){return town.random(n);});
+                shop.arrive(trail.room()!=0);
                 arrive(Location::Store,store::approach401,{104,135});
             }
             else if(shop.owes()){
@@ -1529,6 +1530,7 @@ public:
     void ringBell(){
         trail.stop();
         effects.play(sounds::effect0021);
+        shop.masterKnown=knowsMaster();
         shop.bell();
     }
     void shopStep(){

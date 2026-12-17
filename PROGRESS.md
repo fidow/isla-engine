@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.77 · Entrada a la tienda y campanilla
+
+La presencia del tendero se decide al entrar y se conserva al cargar. La bienvenida distingue el intento de salir sin pagar y los recados pendientes. La campanilla tiene dos esperas, una respuesta diferente si ya se usó y una vuelta al mostrador que desemboca en el menú de compra. Escape permite saltar el recorrido a partir del primer saludo.
+
+Las mejoras amplían bloques ya registrados. La cobertura parcial se mantiene en 988 de 1.152 bloques (85,8 %).
+
 ## 0.61.76 · Salir sin pagar
 
 Si Guybrush intenta llevarse un artículo sin pagar mientras el tendero está fuera, el tendero regresa y lo acompaña al mostrador. Las respuestas distinguen si sigue en curso el recorrido hacia la casa de Carla y cuántas veces lo interrumpió Guybrush. La compra requiere una elección en el menú. El saldo se mantiene hasta entonces.
