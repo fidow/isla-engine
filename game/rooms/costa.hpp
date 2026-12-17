@@ -71,6 +71,8 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        if(location==Location::Mansion)estateState.leaveYard();
+        if(dest==Location::Mansion&&!estateState.asleep)estateState.restartDogs();
         if(location==Location::Bridge)toll.leave();
         if(location==Location::Island)road.leaveMap();
         if(location==Location::Shore)cablePalette.stop();
@@ -3681,6 +3683,12 @@ public:
             screen.camera+=std::clamp(goal-screen.camera,-6,6);
         }
     }
+    // EX 53 desactiva LS 202 al dejar la sala. El retrato de Elaine
+    // tiene su propio fondo y su propia cámara.
+    void drawFoyerForeground(){
+        if(location==Location::Foyer&&!(meeting.active()&&meeting.phase==governor::Meeting::Portrait))
+            estate::Estate::foreground(screen);
+    }
     void draw(){
         if(encounter.busy()){encounter.draw(screen,hero,actions.cursor.y);return;}
         if(onIsland()){
@@ -3768,12 +3776,12 @@ public:
         if(location==Location::Foyer&&prison.idol)screen.tile(estate::foyer::img887,{544,16},0);
         if(meeting.active()){
             meeting.draw(screen,hero);
-            if(meeting.phase!=governor::Meeting::Portrait)estate::Estate::foreground(screen);
+            drawFoyerForeground();
             drawPanel();return;
         }
         if(theft.active()){
             theft.draw(screen,hero);
-            if(location==Location::Foyer)estate::Estate::foreground(screen);
+            drawFoyerForeground();
             theft.fx.draw(screen);
             return;
         }
@@ -3839,10 +3847,10 @@ public:
         }else if(town.archStep)hero.render(screen,0,std::clamp(18+4*(460-hero.pos.x),18,110),false);
         else if(town.passage>=2&&town.passage<20){} // Fuera de vista entre las puertas.
         else if(pole.moving()&&!pole.onTop())hero.render(screen,0,pole.scale(),false,false,pole.phase==shore::Pole::Phase::Slide?&shore::pulley:&shore::ladder);
-        else if(estateState.phase==estate::Estate::Phase::Feed&&estateState.tick<25){
+        else if(estateState.phase==estate::Estate::Phase::Feed&&estateState.tick<estate::Estate::meal){
             Actor actor=hero;
-            actor.pose=estateState.tick<8?6:7;
-            actor.tick=(estateState.tick<8?estateState.tick:estateState.tick-8)*4;
+            actor.pose=estateState.tick<estate::Estate::release?6:7;
+            actor.tick=(estateState.tick-(actor.pose==7?estate::Estate::release:0))/2*5;
             actor.render(screen,0,scale,false,false,&estate::thrower);
         }else if(location==Location::Bridge&&toll.offerTicks){
             auto giving=hero;giving.pose=10;giving.tick=(8-toll.offerTicks)/2*5;
@@ -3856,7 +3864,7 @@ public:
             visitAtHouse.exterior(screen,hero,trail.room()!=0);
             if(visitAtHouse.blocking())return;
         }
-        if(location==Location::Foyer)estate::Estate::foreground(screen);
+        drawFoyerForeground();
         if(estateState.active()){estateState.overlay(screen);return;}
         if(carla.active()){
             if(!carla.pages.empty())screen.speech(carla.pages.current().text,240,40,10);

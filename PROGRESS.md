@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.62 · Los caniches de la mansión
+
+Cada uno de los cinco grupos de animación conserva su espera y su fotograma al guardar y cargar. Los ladridos cambian de posición y color quince veces. La carne sale del inventario al lanzarla. Si no está condimentada, se reanudan las cinco animaciones. Si lleva el pétalo, los perros se duermen y se abre el paso antes del aviso.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `mansion.py`, `gobernadora.py`, `lista_melee.py` y `despacho.py` con y sin omitir la escena. La prueba nativa compara los píxeles de los perros durante 120 pasos con recargas repetidas.
+
+Al salir del jardín se descartan los relojes de los perros. El decorado en primer plano del vestíbulo se limita a esa sala. Las salidas de las salas 36 y 53 tienen asociación parcial y quedan 38 bloques por revisar.
+
 ## 0.62.61 · Avisos del puente y repelente de ardillas
 
 El duende espera de cuatro a siete segundos entre avisos. Si está conversando, omite el aviso y programa el siguiente. Guardar y cargar conserva la espera y el tiempo restante del texto visible. Usar el repelente con el duende provoca su respuesta específica sin contar como oferta de pago. Darle el repelente sí cuenta como intento.

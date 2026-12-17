@@ -1,6 +1,8 @@
 #pragma once
 #include "game/rooms/cocina.hpp"
 #include "engine/dialogue/dialogue.hpp"
+#include <istream>
+#include <ostream>
 
 namespace lookout::estate {
 struct Estate {
@@ -15,13 +17,37 @@ struct Estate {
     Phase phase=Phase::Idle;
     int tick=0;
     unsigned seed=9501;
-    struct TrackState {int delay=0,frame=0;};
+    struct TrackState {int delay=0,frame=-1;};
     std::array<TrackState,std::size(idle)> tracks{};
     int random(int n){
         seed=1664525u*seed+1013904223u;
         return int((seed>>8)%n);
     }
-    Estate(){for(auto& t:tracks)t.delay=20+random(21);}
+    int rest(){return (21+random(21))/2;}
+    void restartDogs(){for(auto& t:tracks)t={rest(),-1};}
+    Estate(){restartDogs();}
+    void leaveYard(){
+        start(Phase::Idle);
+        tracks={};
+        answerPosition={};answerInk=15;
+    }
+    void writeDogs(std::ostream& out)const{
+        out<<"/D:"<<seed;
+        for(auto t:tracks)out<<':'<<t.delay<<':'<<t.frame;
+    }
+    bool readDogs(std::istream& in){
+        long long value;
+        if(in.get()!='/'||in.get()!='D'||in.get()!=':'||!(in>>value)||value<0||value>4294967295LL)return false;
+        seed=unsigned(value);
+        for(size_t i=0;i<tracks.size();++i){
+            auto& t=tracks[i];
+            int last=2*idle[i].ticks-1;
+            if(in.get()!=':'||!(in>>t.delay)||in.get()!=':'||!(in>>t.frame)||
+               t.delay<0||t.delay>20||t.frame< -1||t.frame>last||
+               (t.frame<0&&!t.delay)||(t.delay&&t.frame!=-1&&t.frame!=last))return false;
+        }
+        return in.peek()==' ';
+    }
     bool active()const{return phase!=Phase::Idle;}
     const Hotspot* hit(Point p)const{
         auto obj=scene.find(p);
@@ -79,13 +105,21 @@ struct Estate {
         return food.title(item);
     }
     void start(Phase action){phase=action;tick=0;}
-    void resolve(Kitchen& food){
-        // El propietario 15 deja otra ración disponible en la cocina.
+    // LS 201. Una cesión equivale a dos pasos, delay se mide a 60 Hz.
+    static constexpr int release=12,meal=36,chew=66,finish=96,sleep=156,unlock=186,noticeAt=216;
+    static constexpr int firstBark=40,repeat=4,answers=15;
+    Point answerPosition{};
+    int answerInk=15;
+    void removeMeat(Kitchen& food){
         food.place[Kitchen::Meat]=Kitchen::Counter;
         food.cooked[Kitchen::Meat]=false;
         topping&=~meatLabel;
+    }
+    void resolve(Kitchen& food){
+        removeMeat(food);
         asleep=seasoned;
         seasoned=false;
+        if(!asleep)restartDogs();
         start(asleep?Phase::Notice:Phase::Idle);
     }
     void skip(Kitchen& food){
@@ -95,28 +129,46 @@ struct Estate {
     void step(Kitchen& food){
         if(phase==Phase::Notice)return;
         if(phase==Phase::Feed){
-            if(++tick>=190)resolve(food);
-            return;
+            ++tick;
+            if(tick==release)removeMeat(food);
+            if(tick==sleep&&!seasoned){resolve(food);return;}
+            if(tick==unlock)asleep=true;
+            if(tick==noticeAt+2){resolve(food);return;}
+            if(tick>=meal)return;
         }
-        if(phase==Phase::Bark&&++tick>=105)start(Phase::Idle);
+        if(phase==Phase::Bark){
+            ++tick;
+            if(tick>=firstBark+answers*repeat)start(Phase::Idle);
+            else if(tick>=firstBark&&(tick-firstBark)%repeat==0){
+                answerPosition={54+random(61),97+random(15)};
+                answerInk=random(3)?15:7;
+            }
+        }
         if(asleep)return;
         for(size_t i=0;i<tracks.size();++i){
             auto& t=tracks[i];
             if(t.delay){if(!--t.delay)t.frame=0;}
-            else if(++t.frame>=idle[i].ticks){t.frame=idle[i].ticks-1;t.delay=20+random(21);}
+            else if(++t.frame>=2*idle[i].ticks){
+                --t.frame;t.delay=rest();
+            }
         }
     }
     void drawDogs(Screen& screen)const{
         if(open)screen.tile(door,{104,80},0);
         Actor pack{dogs,{68,142},Front,{}};
-        if(asleep||(phase==Phase::Feed&&tick>=25)){
-            if(asleep){pack.pose=1;pack.tick=0;}
-            else if(tick>=145){pack.pose=13;pack.tick=(tick-145)*2;}
-            else if(tick>=85){pack.pose=11;pack.tick=(tick-85)*2;}
-            else if(tick>=55){pack.pose=10;pack.tick=(tick-55)*2;}
-            else if(tick>=25)pack.pose=9;
-            if(!asleep&&tick>=145&&!seasoned){pack.pose=11;pack.tick=110;}
-            pack.render(screen,0,255,false);
+        if(asleep){pack.render(screen,0,255,false);return;}
+        if(phase==Phase::Feed&&tick>=meal){
+            int startTick=meal;
+            pack.pose=9;
+            if(tick>=sleep){pack.pose=13;startTick=sleep;}
+            else if(tick>=finish){pack.pose=11;startTick=finish;}
+            else if(tick>=chew){pack.pose=10;startTick=chew;}
+            pack.tick=(tick-startTick)/2*5;
+            // La acción 11 conserva las capas que dejó la acción 10.
+            if(pack.pose==11){
+                const Actor::ActionSample previous[]={{10,14*5}};
+                pack.renderActions(screen,0,255,0,dogs,0,nullptr,false,0,0,{},true,-1,previous);
+            }else pack.render(screen,0,255,false);
             return;
         }
         // LS 202 anima cada grupo de capas con su propio reloj.
@@ -133,7 +185,7 @@ struct Estate {
         };
         apply(1,0,false);
         for(size_t i=0;i<tracks.size();++i)
-            apply(idle[i].pose,tracks[i].frame,true);
+            if(tracks[i].frame>=0)apply(idle[i].pose,tracks[i].frame/2,true);
         for(int cell:layers)if(cell>=0)
             screen.draw(dogs.atlas,dogs.cells.at(cell),pack.pos,false,255,0,false);
     }
@@ -145,16 +197,17 @@ struct Estate {
         if(vase||vaseGone)screen.tile(foyer::img630,{208,64},0);
     }
     void overlay(Screen& screen)const{
-        if(phase==Phase::Notice){
+        if(phase==Phase::Notice||(phase==Phase::Feed&&tick>=noticeAt)){
             screen.tile(notice,{56,8},0);
+            if(phase==Phase::Feed)return;
             for(auto& row:labels){
                 auto& text=lines.at(row.key).front();
                 int x=row.x-(row.x==154?screen.textWidth(text)/2:0);
                 screen.label(text,{x,row.y},row.ink);
             }
         }else if(phase==Phase::Bark){
-            if(tick<30)screen.speech(lines.at("bark").front(),200,78,15);
-            else screen.speech(lines.at("answer").front(),54+(tick/5*37)%61,97+(tick/5*7)%15,tick%10<5?7:15);
+            if(tick<firstBark)screen.speech(lines.at("bark").front(),200,78,15);
+            else screen.speech(lines.at("answer").front(),answerPosition.x,answerPosition.y,answerInk);
         }
     }
 };

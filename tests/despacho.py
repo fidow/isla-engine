@@ -34,7 +34,9 @@ with sync_playwright() as pw:
         page.wait_for_timeout(2400)
         save(room)
     # Partida justo antes de entrar al despacho. Los perros duermen y la puerta está abierta.
-    state[-90]=state[-89]=state[-87]='1'
+    # Los objetos nuevos añaden @MELEEORDER al final del registro.
+    raid=len(state)-92
+    state[raid+2]=state[raid+3]=state[raid+5]='1'
     load(53,170,97)
     click(168,76)
     full='--completa' in sys.argv
@@ -48,7 +50,7 @@ with sync_playwright() as pw:
             click(100,50)
             page.wait_for_timeout(350)
             page.click('#save')
-            if page.evaluate("localStorage.getItem('isla.coast.save')").split()[-92]=='1':break
+            if page.evaluate("localStorage.getItem('isla.coast.save')").split()[raid]=='1':break
         else:raise AssertionError(('sin salida del despacho',errors))
     else:
         page.wait_for_timeout(3800)
@@ -59,7 +61,8 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.wait_for_timeout(500)
     after=save(53).split()
-    assert after[-92:-90]==['1',str(int(full))] and int(after[3])>=520 and after[-87]=='0',after
+    assert after[raid:raid+2]==['1',str(int(full))] and int(after[3])>=520 and after[raid+5]=='0',after
+    assert after[after.index('@MELEEORDER'):]==['@MELEEORDER','4','892','890','891','889'],after
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')

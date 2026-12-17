@@ -92,6 +92,8 @@ En la [casa de Meathook](research/meathook.md) funcionan los doce verbos especia
 
 La [visita del sheriff a la cárcel](research/carcel.md) incluye las cuatro respuestas y la salida anticipada. Falta comparar con DOS las velocidades, el acercamiento a Guybrush y la animación de Otis al recuperar la mirilla.
 
+Las [animaciones de los caniches](research/mansion.md) y las dos reacciones a la carne usan los intervalos del guion. Queda comparar fotograma a fotograma la composición de las capas y el ritmo de los ladridos con DOS.
+
 En la mansión, los dos robos comparten los [efectos del despacho](research/despacho.md) y el movimiento de cámara. El segundo robo conserva la salida por la ventana al saltar la búsqueda. Falta comparar la duración de las intervenciones y las animaciones con la edición original y revisar las llamadas restantes de la sala 53.
 
 En el astillero, las [luces de la puerta](research/astillero_luces.md) se pueden probar desde F8. Falta determinar si existe una llamada indirecta a LS 202 durante la aventura. También funcionan los cobros de la máquina de grog y la selección de banderines según la cámara. Los pasos 680 y 681 conectan los dos niveles. Falta contrastar con DOS la cadencia de los banderines y la prioridad de los clics donde coinciden el barco y los accesos.

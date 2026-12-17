@@ -498,7 +498,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 45,LS_0201,parcial,game/cinematics/boda.hpp,"Entrada simultánea al altar, conversación de la boda y continuación en desenlace.hpp",src/salas/DISK_0003/LE/LF_0045/RO/LS_0201.sc,b649333287f5e3d92c1fddbc16618e9c161db607a6a08e59d8a89185bed868ea
 45,OC_0967,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0003/LE/LF_0045/RO/OC_0967.sc,a7bba471a7d511f8f5cbc34372cb4eefd949724f6a9ba3d16c55d67830e6fd18
 53,EN,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/EN.sc,d4a1b1d9770870366fbb72541022331f7da9e80072909d83ba11b1e9a4fddffe
-53,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/EX.sc,eb68ef130b221bc1e372eb5cbd9f5b67712a9485c54762966d54241dc27cfbf4
+53,EX,parcial,game/rooms/costa.hpp,El decorado y su seguimiento de cámara quedan limitados al vestíbulo,src/salas/DISK_0003/LE/LF_0053/RO/EX.sc,eb68ef130b221bc1e372eb5cbd9f5b67712a9485c54762966d54241dc27cfbf4
 53,LS_0200,parcial,game/rooms/mansion.hpp,Cinco actores del vestíbulo y desplazamiento relativo al centro de la cámara,src/salas/DISK_0003/LE/LF_0053/RO/LS_0200.sc,b3a33d075cd8c281444ec286fa1704b946273e13413c02eee0da75ea3e171589
 53,LS_0201,parcial,game/rooms/mansion.hpp,Cinco actores del vestíbulo y desplazamiento relativo al centro de la cámara,src/salas/DISK_0003/LE/LF_0053/RO/LS_0201.sc,72649fc9b7c2284532a7f53890e9a56196b95ad8d078ad22a77a53c00819a914
 53,LS_0202,parcial,game/rooms/mansion.hpp,Cinco actores del vestíbulo y desplazamiento relativo al centro de la cámara,src/salas/DISK_0003/LE/LF_0053/RO/LS_0202.sc,1cdc2f74d897f410d60e49688de6a1c98f8e51a2465a47f1a1561c1c9d742245
@@ -615,12 +615,12 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 89,SC_0143,parcial,game/cinematics/desenlace.hpp,Escenas de Stan y de Herman o la tripulación,src/salas/DISK_0003/LE/LF_0089/SC_0143.sc,2afaa9dd2428f59963b178107adf756799f4e23b5631ea9b04d1fd8beccc83c5
 89,SC_0146,parcial,game/cinematics/retrato.hpp,Franjas de diez píxeles para las dos preguntas y lectura de la respuesta en desenlace.hpp,src/salas/DISK_0003/LE/LF_0089/SC_0146.sc,dbdf4105ccbf4aa8fcd3a9f248bdb4d70146f746c15e1f9f39217209683a146e
 36,EN,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, puerta, salida y caniches",src/salas/DISK_0004/LE/LF_0036/RO/EN.sc,3c1956b89983fdaa21786f481a6a6536a6a1920a84b02f4f00e91bd5d9c13c4d
-36,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0036/RO/EX.sc,d6d5a8f38f0852922616e7ba8d79ca75ce31e3133b96182942fe0e12ac24f3db
-36,LS_0200,parcial,game/rooms/mansion.hpp,"Capas, comida, aviso y ladridos",src/salas/DISK_0004/LE/LF_0036/RO/LS_0200.sc,36705dd12e4c44334e1fe967ebd6ec9554230108ab1bd24eb213fc5c7c05ab69
-36,LS_0201,parcial,game/rooms/mansion.hpp,"Capas, comida, aviso y ladridos",src/salas/DISK_0004/LE/LF_0036/RO/LS_0201.sc,d64f23339ef1e8e69f66b5fe4cfa2912615a2520c5431748d719f7f5ed315079
-36,LS_0202,parcial,game/rooms/mansion.hpp,"Capas, comida, aviso y ladridos",src/salas/DISK_0004/LE/LF_0036/RO/LS_0202.sc,ef74ff51301c1d715bc27155530ef3c4f12f67303897a235e625acdffb018dfa
-36,LS_0203,parcial,game/rooms/mansion.hpp,"Capas, comida, aviso y ladridos",src/salas/DISK_0004/LE/LF_0036/RO/LS_0203.sc,26a2ef0612ce75c23d62d4caac4c804b3c769969f028a1732f240689b2f0ad1e
-36,LS_0204,parcial,game/rooms/mansion.hpp,"Capas, comida, aviso y ladridos",src/salas/DISK_0004/LE/LF_0036/RO/LS_0204.sc,fad45fb05d42fabfb17a7194a3e11d20b20a6e56638366fd76b1ef72fa354f63
+36,EX,parcial,game/rooms/mansion.hpp,Al salir se detienen los canales de animación de los caniches y el destino usa su propia navegación sin heredar el bloqueo de las zonas 0 a 5,src/salas/DISK_0004/LE/LF_0036/RO/EX.sc,d6d5a8f38f0852922616e7ba8d79ca75ce31e3133b96182942fe0e12ac24f3db
+36,LS_0200,parcial,game/rooms/mansion.hpp,Capas de los caniches y retirada del aviso,src/salas/DISK_0004/LE/LF_0036/RO/LS_0200.sc,36705dd12e4c44334e1fe967ebd6ec9554230108ab1bd24eb213fc5c7c05ab69
+36,LS_0201,parcial,game/rooms/mansion.hpp,"Gestos y pausas al dar la carne, reacción de los caniches y apertura del paso si se duermen",src/salas/DISK_0004/LE/LF_0036/RO/LS_0201.sc,d64f23339ef1e8e69f66b5fe4cfa2912615a2520c5431748d719f7f5ed315079
+36,LS_0202,parcial,game/rooms/mansion.hpp,Animaciones de los caniches con espera aleatoria y número de cesiones propio de cada canal,src/salas/DISK_0004/LE/LF_0036/RO/LS_0202.sc,ef74ff51301c1d715bc27155530ef3c4f12f67303897a235e625acdffb018dfa
+36,LS_0203,parcial,game/rooms/mansion.hpp,Capas de los caniches y retirada del aviso,src/salas/DISK_0004/LE/LF_0036/RO/LS_0203.sc,26a2ef0612ce75c23d62d4caac4c804b3c769969f028a1732f240689b2f0ad1e
+36,LS_0204,parcial,game/rooms/mansion.hpp,Quince ladridos en pantalla con posición y color aleatorios y dos cesiones entre rótulos,src/salas/DISK_0004/LE/LF_0036/RO/LS_0204.sc,fad45fb05d42fabfb17a7194a3e11d20b20a6e56638366fd76b1ef72fa354f63
 36,OC_0473,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, puerta, salida y caniches",src/salas/DISK_0004/LE/LF_0036/RO/OC_0473.sc,2691860c03e22322f77c1ef3a182787330e46c5313f7eef6544b27a57b60a0e5
 36,OC_0474,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, puerta, salida y caniches",src/salas/DISK_0004/LE/LF_0036/RO/OC_0474.sc,bed69c47ec8e0debdd88bc6ae1acdd57d3142064d4a1fd5512e3b4059239c78d
 36,OC_0475,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, puerta, salida y caniches",src/salas/DISK_0004/LE/LF_0036/RO/OC_0475.sc,2d9805ff633b5421b070283dc2dcf19dd01d6119ecd256ececa6608eca82142d

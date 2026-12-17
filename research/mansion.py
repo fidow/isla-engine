@@ -66,3 +66,28 @@ else:
         json.dump(data,file,ensure_ascii=False,indent=2)
         file.write('\n')
 print(len(lines),'intervenciones,',len(idle),'pistas de animación,',len(notice),'rótulos')
+
+def check_dogs():
+    from bloques import index_disks
+    records=index_disks(root/'MONKEY')
+    throw=records[36,'LS_0201'][-1][7:]
+    assert throw[0x1f:0x29]==bytes.fromhex('91010006')+bytes([0x80])*6
+    assert throw[0x29:0x45]==bytes.fromhex('91010007 294b0100 294b010f 074b0100')+bytes([0x80])*12
+    assert throw[0x4b:0x62]==bytes.fromhex('62ca 110309 2e3c0000 11030a 2e3c0000 11030b 2e780000')
+    assert throw[0x91:0xa3]==bytes.fromhex('11030d')+bytes([0x80])*15
+    assert throw[0xbe:0xc2]==bytes.fromhex('2e3c0000') and throw[0xc9]==0x80
+    motion=records[36,'LS_0202'][-1][7:]
+    assert motion[:0x10]==bytes.fromhex('ac0240061600001401140002ff2b0240')
+    bark=records[36,'LS_0204'][-1][7:]
+    assert bark[0xf:0x2d]==bytes.fromhex('ac0040013600061600003c02ff ac0140016100061600000e02ff 16640002')
+    assert bark[0x51:0x5d]==bytes.fromhex('80804602404402400f00b2ff')
+    assert records[36,'EX'][-1][6:]==bytes.fromhex('1a0040000030810040004600404400400500f1ff1a74000a002d030000')
+    assert records[53,'EX'][-1][6:]==bytes.fromhex('0c0f171a1b00000000')
+    tracks=json.loads((root/'assets/animations/0019.json').read_bytes())['actions']
+    for channel in idle:
+        layers=tracks[str(channel['pose']*4+2)].values()
+        assert max(len(t['frames']) for t in layers if t)==channel['ticks']
+    print('LF 36 y 53, lanzamiento, comida, cinco canales, ladridos y salidas verificados')
+
+if '--check' in sys.argv:
+    check_dogs()

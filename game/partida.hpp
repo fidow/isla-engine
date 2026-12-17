@@ -48,6 +48,7 @@ inline std::string saveGame(const Coast& game){
     const auto& yard=game.estateState;
     out<<' '<<yard.raided<<' '<<yard.vaseGone<<' '<<yard.asleep<<' '<<yard.open<<' '<<yard.vase<<' '<<yard.study<<' '<<yard.upstairs
        <<' '<<yard.seasoned<<' '<<yard.fishSeasoned;
+    if(game.location==Location::Mansion&&!yard.asleep)yard.writeDogs(out);
     const auto& c=game.carla;
     out<<' '<<c.met<<' '<<c.warned<<' '<<c.inside<<' '<<c.attempts<<' '<<c.battle.seed;
     const auto& seller=game.vendor;
@@ -329,6 +330,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(version>=11){
         if(!(in>>yard.asleep>>yard.open>>yard.vase>>yard.study>>yard.upstairs
              >>yard.seasoned>>yard.fishSeasoned))return {};
+        if(in.peek()=='/'&&(version<23||room!=36||yard.asleep||!yard.readDogs(in)))return {};
         if((yard.vaseGone&&(!yard.asleep||yard.vase))||(yard.raided&&(!yard.asleep||yard.study||yard.upstairs)))return {};
         if(!yard.asleep&&(yard.open||yard.vase||yard.study||yard.upstairs||room==53))return {};
     }else if(room==36||room==53)return {};

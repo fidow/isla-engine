@@ -3193,6 +3193,47 @@ int main(){
     step(180);
     CHECK(game.location==Mansion&&game.forest.petal&&game.food.place[0]==Kitchen::Bag);
     save();
+    {
+        auto record=saveGame(game);
+        auto pos=record.find("/D:");
+        CHECK(pos!=std::string::npos);
+        auto legacy=record.substr(0,pos)+record.substr(record.find(' ',pos));
+        CHECK(loadGame(legacy));
+        auto bad=legacy;
+        bad.insert(pos,"/D:42:21:0:1:0:1:0:1:0:1:0");
+        CHECK(!loadGame(bad));
+        auto a=loadGame(record),b=loadGame(record);
+        CHECK(a&&b);
+        for(int i=0;i<120;++i){
+            a->step();b->step();
+            if(i%11==0){b=loadGame(saveGame(*b));CHECK(b);}
+            a->draw();b->draw();
+            for(int y=100;y<143;++y){
+                int first=y*320+35;
+                CHECK(std::equal(a->screen.pixels.begin()+first,a->screen.pixels.begin()+first+89,
+                                 b->screen.pixels.begin()+first));
+            }
+        }
+        a->key('t');a->click({70,128});
+        for(int i=0;i<160&&!a->estateState.active();++i)a->step();
+        auto& yard=a->estateState;
+        CHECK(yard.phase==estate::Estate::Phase::Bark);
+        std::set<int> positions;
+        Point anchor{};
+        int ink=0;
+        for(int t=1;t<=100;++t){
+            a->step();a->draw();
+            if(t<40||t==100)continue;
+            if(t%4==0){
+                anchor=yard.answerPosition;ink=yard.answerInk;
+                CHECK(anchor.x>=54&&anchor.x<=114&&anchor.y>=97&&anchor.y<=111);
+                CHECK(ink==7||ink==15);
+                positions.insert(anchor.x*200+anchor.y);
+            }
+            CHECK(yard.answerPosition==anchor&&yard.answerInk==ink);
+        }
+        CHECK(positions.size()>1&&!yard.active());
+    }
     walk(110,90);
     CHECK(game.hero.pos.x>=191&&!game.estateState.open);
     auto raw=loadGame(saveGame(game));
@@ -3230,15 +3271,21 @@ int main(){
     game.click({267,165});game.click({166,165});
     CHECK(game.estateState.seasoned&&!game.forest.petal&&game.food.cooked[0]);
     save();
-    game.click({166,165});walk(70,128,false,35);
-    CHECK(game.estateState.active()&&saveGame(game).empty());
-    step(220);
+    game.click({166,165});game.click({70,128});
+    for(int t=0;t<120&&!game.estateState.active();++t)game.step();
+    CHECK(game.estateState.phase==estate::Estate::Phase::Feed&&saveGame(game).empty());
+    for(int t=0;t<218;++t){
+        CHECK(game.estateState.tick==t&&game.estateState.asleep==(t>=186));
+        CHECK(game.food.place[0]==(t<12?Kitchen::Bag:Kitchen::Counter));
+        game.draw();game.step();
+    }
     CHECK(game.estateState.asleep&&game.estateState.phase==estate::Estate::Phase::Notice);
     game.skip();save();
     walk(110,90,true);
     CHECK(game.estateState.open);
     walk(110,90);
     CHECK(game.location==Foyer);
+    for(auto& channel:game.estateState.tracks)CHECK(!channel.delay&&channel.frame==-1);
     checkFoyerForeground();
     checkOfficeEffects();
     save();
