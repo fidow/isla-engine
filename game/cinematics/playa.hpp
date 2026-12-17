@@ -355,6 +355,11 @@ struct Landing {
         }
     }
     void step(Actor& hero,Location& where){
+        advanceScene(hero,where);
+        auto& ghosts=atlas.ghosts;
+        ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&!ghosts.busy()&&!ghosts.flash,!hero.path.empty());
+    }
+    void advanceScene(Actor& hero,Location& where){
         ++tick;text.step();
         if(stage==Flight){
             if(!flight.advance(tick))enter(Title);
@@ -460,11 +465,11 @@ struct Landing {
             return;
         }
         if(FeatherPuzzle::here(where)){
-            atlas.cargo.draw(s,where,hero,actions,text,tick,atlas.magnet.hatch);
+            atlas.cargo.draw(s,where,hero,actions,text,tick,atlas.magnet.hatch,atlas.ghosts.shimmer);
             return;
         }
         if(MagnetPuzzle::here(where)){
-            atlas.magnet.draw(s,where,hero,actions,text,tick,atlas.ghosts.rightOpen);
+            atlas.magnet.draw(s,where,hero,actions,text,tick,atlas.ghosts.rightOpen,atlas.ghosts.shimmer);
             return;
         }
         if(PlazaGate::here(where)){

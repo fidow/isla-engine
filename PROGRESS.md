@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.86 · Destellos del collar en el barco fantasma
+
+Las seis salas del barco usan el traje 51 con un ciclo de brillo independiente de los pies. Cada ciclo elige la pista de reposo o de marcha y espera un intervalo variable antes de volver a elegir. Al cambiar de sala se descarta la animación anterior. El efecto de ponerse el collar se reproduce por separado.
+
+La cobertura parcial alcanza 1.004 de 1.152 bloques con lógica (87,2 %). Quedan 148 por revisar. El recuento incluye el cierre del efecto en las seis salidas. Las demás instrucciones de esas salidas todavía requieren contraste.
+
 ## 0.61.85 · Respuestas del navegante
 
 En el acantilado, el primer plano del navegante usa las cuatro filas de SC 137 y la selección de LS 204. El resaltado y el clic comparten los mismos límites. Las súplicas y amenazas se cuentan cuando Guybrush termina de hablar, también al adelantar la conversación.

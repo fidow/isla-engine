@@ -113,6 +113,10 @@ partial(75,'LS200 OC783',feather,'Apertura con herramientas e inspección de la 
 partial(77,'OC804',feather,'Escotilla de la cubierta')
 partial(73,'EN LS200 LS201 OC760 OC761 OC762 OC763 OC764 OC765',feather,'Paso entre cubierta y bodega, literas, cosquillas y jarra')
 partial(75,'EN LS201 LS202 LS203 LS204 OC776 OC777 OC778 OC779 OC780 OC781 OC782 OC784',feather,'Animales, pluma, inspección de la carga y retorno')
+glow='game/cinematics/brillo.hpp'
+partial(77,'SC73 SC74',glow,'Destellos al andar o estar quieto, espera variable y final del efecto al salir')
+for room in (71,72,73,74,75,77):
+    partial(room,'EX',glow,'Detener el ciclo del traje 51 al cambiar de sala y restablecer el dibujo del protagonista')
 partial(77,'EN SC69 SC75 LS200 LS201 LS202 LS203 LS204 LS205 LS206 LS207 OC801 OC805 OC806 OC818',ghosts,'Llegada, collar, tripulación, excusas, huida, puerta y salida')
 wedding='game/cinematics/boda.hpp'
 partial(83,'LS204 LS205',wedding,'Muelle de la cuarta parte, cuatro respuestas y desvío de la izquierda')

@@ -193,6 +193,10 @@ Usa **U** sobre la cabeza para guardarla si la llevas en las manos. Pulsa **Obje
 
 ## La cubierta del barco fantasma
 
+Con **F8 → Bodega → 1** puedes comprobar el brillo del collar en cubierta. Camina hacia la escotilla y pasa a las literas. El mismo efecto aparece en la bodega, el camarote, el almacén y el calabozo. El traje 51 contiene los cuadros laterales. Elige la acción 6 si Guybrush está quieto al empezar el ciclo y la 7 si camina.
+
+SC 73 espera 19 pasos en reposo o 6 en marcha. El motor convierte la espera aleatoria posterior de 0 a 100 unidades en 0 a 34 pasos, con el mismo criterio usado para la llegada a cubierta. Esta conversión está pendiente de medición en DOS. La fase del brillo se reinicia al cambiar de sala o cargar una partida. La posesión y el uso del collar se conservan.
+
 Para probar la llegada sin collar pulsa **F8 → Lava → 6** y haz clic en el barco. Guybrush se acerca a los fantasmas. Escoge una de las cuatro excusas con el ratón, el dedo o el teclado. Todas conducen de vuelta al acantilado. En la siguiente visita sin collar la huida es automática.
 
 Si llevas puesto el collar, Guybrush se vuelve invisible en cubierta. Puedes caminar, mirar al perro y al fantasma borracho, abrir y cerrar la puerta izquierda, guardar y cargar. Para volver pulsa en la cueva sobre la barandilla central. La música se interrumpe cuando te descubre la tripulación.

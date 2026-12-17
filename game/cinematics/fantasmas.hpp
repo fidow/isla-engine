@@ -1,5 +1,5 @@
 #pragma once
-#include "game/cinematics/aldea.hpp"
+#include "game/cinematics/brillo.hpp"
 
 namespace lookout::departure {
 struct GhostVisit {
@@ -8,6 +8,7 @@ struct GhostVisit {
     Phase phase=Free;
     bool caught=false,open=false,dog=false,drunk=false;
     int clock=0,flash=0;
+    GhostShimmer shimmer;
     bool squeaked=false,oiled=false,rightOpen=false;
     bool busy()const{return phase!=Free;}
     bool quiet()const{return phase>=Seen;}
@@ -126,7 +127,8 @@ struct GhostVisit {
         };
         if(h.pos.y>=136)crew();
         int pose=phase==Board?(clock<15?0:clock<30?7:clock<35?6:clock<50?8:5):0;
-        h.render(s,0,255,true,!d.empty(),busy()?nullptr:&specter,pose);
+        if(busy())h.render(s,0,255,true,!d.empty(),nullptr,pose);
+        else shimmer.draw(s,h,!d.empty());
         effect(s,h);
         if(h.pos.y<136)crew();
         if(!d.empty()&&d.current().voice==Voice::Other){

@@ -1585,6 +1585,67 @@ int main(){
         if(!travel(211,77,70))return 209;
     }
     if(selector.hit({260,162})!=18)return 210;
+    // SC 73/74. Cambiar de sala reinicia el destello sin recargar la partida.
+    {
+        using L=lookout::Location;
+        island=create(destinations[GhostStart]);
+        if(!island)return 435;
+        auto& shimmer=island->landing.atlas.ghosts.shimmer;
+        island->step();island->draw();
+        if(shimmer.room!=L::GhostDeck||shimmer.pose!=6||shimmer.frame!=0)return 436;
+        // Compara la capa a mitad del ciclo con la celda original sin alterar el reloj de los pies.
+        {
+            auto& suit=lookout::departure::specter;
+            auto actual=std::make_unique<isla::Screen>(island->screen);
+            actual->camera=0;actual->mask.pixels=nullptr;actual->composed.clear();
+            auto expected=std::make_unique<isla::Screen>(*actual);
+            for(bool walking:{false,true}){
+                isla::Actor sample{suit,{150,120},isla::Right,{},15};
+                if(walking)sample.path={{250,120}};
+                auto layer=shimmer;
+                layer.pose=walking?7:6;layer.frame=3;
+                actual->pixels.fill(0);expected->pixels.fill(0);
+                layer.draw(*actual,sample,false);
+                sample.render(*expected,0,255,true);
+                if(actual->pixels==expected->pixels)return 443;
+                expected->draw(suit.atlas,suit.cells.at(walking?29:21),sample.pos,false,255,0,1);
+                if(actual->pixels!=expected->pixels)return 444;
+            }
+        }
+        auto cross=[&](isla::Point p,L destination){
+            island->click(p);
+            for(int t=0;t<200&&island->location!=destination;++t)island->step();
+            if(island->location!=destination)return false;
+            if(shimmer.room!=destination)island->step();
+            island->draw();
+            return shimmer.room==destination&&shimmer.pose==6&&shimmer.frame==0;
+        };
+        if(!cross({258,124},L::Bunks)||!cross({39,70},L::GhostDeck))return 437;
+        decltype(island->landing.atlas.ghosts.shimmer) effect{};
+        for(auto room:{L::GhostDeck,L::Bunks,L::Hull,L::Brig,L::CaptainRoom,L::Cellar}){
+            effect.step(room,true,false);
+            for(bool walking:{false,true}){
+                // La marcha se elige al comienzo del ciclo y se conserva hasta el final.
+                for(int frame=0;frame<(walking?6:19);++frame){
+                    if(effect.room!=room||effect.pose!=(walking?7:6)||effect.frame!=frame)return 438;
+                    effect.step(room,true,!walking);
+                }
+                int pause=0;
+                while(!effect.pose&&pause<35){
+                    ++pause;
+                    effect.step(room,true,!walking);
+                }
+                if(pause>34||effect.pose!=(walking?6:7)||effect.frame)return 439;
+            }
+            effect.step(room,true,false);
+            effect.step(room,false,false);
+            if(effect.pose||effect.frame||effect.remaining)return 440;
+            effect.step(room,true,true);
+            if(effect.pose!=7||effect.frame)return 441;
+            effect.step(L::Cliff,true,true);
+            if(effect.pose||effect.frame||effect.remaining)return 442;
+        }
+    }
     // OC 995 de la cubierta. El cartel queda fuera del encuadre inicial.
     for(bool secondary:{true,false}){
         island=create(destinations[GhostStart]);

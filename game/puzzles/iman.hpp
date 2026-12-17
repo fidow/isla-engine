@@ -122,7 +122,7 @@ struct MagnetPuzzle {
         }
         return true;
     }
-    void draw(Screen& s,L l,const Actor& h,const Actions& actions,const Dialogue& d,int tick,bool doorOpen)const{
+    void draw(Screen& s,L l,const Actor& h,const Actions& actions,const Dialogue& d,int tick,bool doorOpen,const GhostShimmer& shimmer)const{
         auto& r=*findRoom(int(l));s.camera=0;s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
         bool talking=!d.empty()&&d.current().voice==Voice::Other;
         if(l==L::Brig){
@@ -147,7 +147,7 @@ struct MagnetPuzzle {
             auto& [pic,origin]=cellar::layers.at(772+tick/2%3);s.tile(pic,origin,0);
             if(!fed)rodent.render(s,0,255,false);
         }
-        h.render(s,0,255,true,!d.empty()&&!talking,&specter);
+        shimmer.draw(s,h,!d.empty()&&!talking);
         if(!d.empty())s.speech(d.current().text,talking?captain.pos.x:h.pos.x,talking?60:h.pos.y-48,talking?11:15);
         else if(!busy())actions.draw(s,hit(l,actions.cursor));
     }

@@ -983,7 +983,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 64,OC_0729,parcial,game/rooms/costa.hpp,Lectura de la camiseta,src/salas/DISK_0005/LE/LF_0064/RO/OC_0729.sc,be48053c722dc1f5324e0536ec32346e2421df744e308f5a2300fa1331319669
 64,OC_0730,sin revisar,,,src/salas/DISK_0005/LE/LF_0064/RO/OC_0730.sc,a8abbd52a501ca64610860f43038708166e97bef824be33eff73873b7ef56a11
 74,EN,parcial,game/puzzles/iman.hpp,"Rata, plato, grog, manteca y salida",src/salas/DISK_0005/LE/LF_0074/RO/EN.sc,b0157ff2e91efd77668318f8f09a72252c90ff0f63a48303ea2dc1aefa261d00
-74,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0074/RO/EX.sc,ff64cb77da6f0a831c72e6adb261506dc07d2f93b43707e8d1c79a973c9c81bc
+74,EX,parcial,game/cinematics/brillo.hpp,Detener el ciclo del traje 51 al cambiar de sala y restablecer el dibujo del protagonista,src/salas/DISK_0005/LE/LF_0074/RO/EX.sc,ff64cb77da6f0a831c72e6adb261506dc07d2f93b43707e8d1c79a973c9c81bc
 74,LS_0200,parcial,game/puzzles/iman.hpp,"Rata, plato, grog, manteca y salida",src/salas/DISK_0005/LE/LF_0074/RO/LS_0200.sc,0ed780778323c1cc8fd1a7770e138284721657ccca8c05148e8e8bd308d20feb
 74,LS_0201,parcial,game/puzzles/iman.hpp,"Rata, plato, grog, manteca y salida",src/salas/DISK_0005/LE/LF_0074/RO/LS_0201.sc,435a19deb37a8c0d6b3508cae2cb8df0c5b1c7751b022ea41bfa2a8d91379b33
 74,LS_0202,parcial,game/puzzles/iman.hpp,"Rata, plato, grog, manteca y salida",src/salas/DISK_0005/LE/LF_0074/RO/LS_0202.sc,c31ec8e441f10498eb27391c8f6e97d4fa060f0eaadba3162901f19604ec0f59
@@ -1175,7 +1175,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 70,SC_0128,parcial,game/cinematics/raiz.hpp,"Tripulación, saludo interrumpible de Bob, rótulo y llegada a Mêlée con el barco disponible",src/salas/DISK_0006/LE/LF_0070/SC_0128.sc,bc7645bbabd89c931ae587192f8c1c11b9d51b8d8639abbb988006ac4a127465
 70,SC_0167,parcial,game/cinematics/raiz.hpp,Regreso con la raíz y conversación sobre la boda,src/salas/DISK_0006/LE/LF_0070/SC_0167.sc,305dd72bd23c70afcd03753054b0c7feda3711ca075d07be9609631b7ada3ba4
 71,EN,parcial,game/puzzles/iman.hpp,"Guardia dormido, herramientas y salida",src/salas/DISK_0006/LE/LF_0071/RO/EN.sc,6dec79e7734db06334e91b8e0799c137d6ab3ddc9ffda0f33a94f649f044b1af
-71,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0071/RO/EX.sc,9b3a597ad7c642ecba9b6a0740ab6adb479c93b8ff3ca1ae3767f883e1eaede4
+71,EX,parcial,game/cinematics/brillo.hpp,Detener el ciclo del traje 51 al cambiar de sala y restablecer el dibujo del protagonista,src/salas/DISK_0006/LE/LF_0071/RO/EX.sc,9b3a597ad7c642ecba9b6a0740ab6adb479c93b8ff3ca1ae3767f883e1eaede4
 71,LS_0200,parcial,game/puzzles/iman.hpp,"Guardia dormido, herramientas y salida",src/salas/DISK_0006/LE/LF_0071/RO/LS_0200.sc,a098cbb7cc812fdf96b3221703860eaf16c0f5e73e128ddc85637694ebb8196e
 71,LS_0201,parcial,game/puzzles/iman.hpp,"Guardia dormido, herramientas y salida",src/salas/DISK_0006/LE/LF_0071/RO/LS_0201.sc,8b91e794995b3bdefea74052aae50ea9fa7ceabbade61dd45425d4b1769bdd46
 71,LS_0202,parcial,game/puzzles/iman.hpp,"Guardia dormido, herramientas y salida",src/salas/DISK_0006/LE/LF_0071/RO/LS_0202.sc,44a86ee619ddb057c917f5dcf6ff9fe2a498b4355e4eb12c114b6a1cc93f33a9
@@ -1188,7 +1188,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 71,OC_0752,sin revisar,,,src/salas/DISK_0006/LE/LF_0071/RO/OC_0752.sc,e7540494ee38fc533c8cf68d97be66e811e1ebd06c2c05c6fbcc2180c53ce793
 71,OC_0753,sin revisar,,,src/salas/DISK_0006/LE/LF_0071/RO/OC_0753.sc,5ac6a604eca3a1e33f4ab46f7619f016858fac57deff5145f210ff8ee4a84de3
 72,EN,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/EN.sc,8a464a2ab47610f3141690f952e357b98c25b0ac3462eae40d8dfbffc3e2b7ed
-72,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0072/RO/EX.sc,a86ea56dde7106ce8d54e2fe40c71bbab80a8167c717379d826e35aab54dc537
+72,EX,parcial,game/cinematics/brillo.hpp,Detener el ciclo del traje 51 al cambiar de sala y restablecer el dibujo del protagonista,src/salas/DISK_0006/LE/LF_0072/RO/EX.sc,a86ea56dde7106ce8d54e2fe40c71bbab80a8167c717379d826e35aab54dc537
 72,LS_0200,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/LS_0200.sc,9f4be5a299790f6a92aaa02d43f0aff0e50eb5ac8e38fdff09cca1b476c2b349
 72,LS_0201,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/LS_0201.sc,930eaad656e4889e31c73187cd0e8a082b7946c9a5c8a89980bb6540865735f1
 72,LS_0202,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/LS_0202.sc,b02437e3d23f298887275b5e0c12d9540b86bd22c9c9a1c2a71b52ba3e1ac17c
@@ -1200,7 +1200,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 72,OC_0758,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/OC_0758.sc,42979d4ebcf3dff9c188f99a8a8cc9078a361c726a0898919f9adb8b74f3c273
 72,OC_0759,parcial,game/puzzles/iman.hpp,"Visita jugable, alarma, brújula, llave y puerta",src/salas/DISK_0006/LE/LF_0072/RO/OC_0759.sc,cc2d4676406ef3360095680794ffecfb4a99d8f13d960ae52f8c0f81240d431b
 73,EN,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/EN.sc,38619fb8e0ff014ee14a9455488fcaee69438e6a1244e02eecbf99dbb351fb8c
-73,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0073/RO/EX.sc,d5c9c124820e99db7f65f1525e54e54904628a7439dad19597c28aeab1a1e4a8
+73,EX,parcial,game/cinematics/brillo.hpp,Detener el ciclo del traje 51 al cambiar de sala y restablecer el dibujo del protagonista,src/salas/DISK_0006/LE/LF_0073/RO/EX.sc,d5c9c124820e99db7f65f1525e54e54904628a7439dad19597c28aeab1a1e4a8
 73,LS_0200,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/LS_0200.sc,7e9a15ad198ed3e31352376d2ae03c7048b8e169f3d4e3697ac4d3329cf33bc2
 73,LS_0201,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/LS_0201.sc,4f2e8ecdbee8e1b21e5c092de7ad0ea91464b731885d2620472626905a2e01af
 73,OC_0760,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/OC_0760.sc,fe38a6ec929e84306370397be3158440c9d4fe28d1a608f67848da00eec1256c
@@ -1341,7 +1341,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 21,OC_0282,sin revisar,,,src/salas/DISK_0007/LE/LF_0021/RO/OC_0282.sc,525a7a3005c7a53c4aeb794ae0889db97f65ffd165afc0fc8340834f7cf01379
 21,SC_0043,parcial,game/cinematics/mono.hpp,"Encuentro, subida, entregas, hambre y seguimiento",src/salas/DISK_0007/LE/LF_0021/SC_0043.sc,096252123961519dac529308b17f0ec644fe35c995723ba6095efc94a73a4ae4
 75,EN,parcial,game/puzzles/pluma.hpp,"Animales, pluma, inspección de la carga y retorno",src/salas/DISK_0007/LE/LF_0075/RO/EN.sc,6846c6b308bb614f699b5dc1dd0a32c316a99cbbe665f49b4de2aeef01be8b2a
-75,EX,sin revisar,,,src/salas/DISK_0007/LE/LF_0075/RO/EX.sc,6556aa61651c622c964cc577caeabf4f83cac6032be66bf65b46423c85a6f2ab
+75,EX,parcial,game/cinematics/brillo.hpp,Detener el ciclo del traje 51 al cambiar de sala y restablecer el dibujo del protagonista,src/salas/DISK_0007/LE/LF_0075/RO/EX.sc,6556aa61651c622c964cc577caeabf4f83cac6032be66bf65b46423c85a6f2ab
 75,LS_0200,parcial,game/puzzles/pluma.hpp,Apertura con herramientas e inspección de la raíz,src/salas/DISK_0007/LE/LF_0075/RO/LS_0200.sc,6888d7b871cf02377091337841a97bcf78336d0d042826649d1cd23ef47cf46b
 75,LS_0201,parcial,game/puzzles/pluma.hpp,"Animales, pluma, inspección de la carga y retorno",src/salas/DISK_0007/LE/LF_0075/RO/LS_0201.sc,50b6a0d390af05bf83be932fb7865ab363e3619aa6eab6979dd57bfd9c5cc6b6
 75,LS_0202,parcial,game/puzzles/pluma.hpp,"Animales, pluma, inspección de la carga y retorno",src/salas/DISK_0007/LE/LF_0075/RO/LS_0202.sc,59015e67dfb0170b409a7fde5fce939b35b2691c0a55694b656f964e91c11c8c
@@ -1365,7 +1365,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 75,OC_0790,sin revisar,,,src/salas/DISK_0007/LE/LF_0075/RO/OC_0790.sc,07db714a9e6d76701f2f0bac2ac00c611a8aac592fb272e64e04c6a6840b65b9
 75,OC_0791,sin revisar,,,src/salas/DISK_0007/LE/LF_0075/RO/OC_0791.sc,90ddeec90d06fdd933a468319ee6e5cade54353bea0e6a8aabc9facb8aba9a4d
 77,EN,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/RO/EN.sc,33dd02f0bf25d13891216f9ba022cc4b4477defee4eee94814a6b4d9efee14ae
-77,EX,sin revisar,,,src/salas/DISK_0007/LE/LF_0077/RO/EX.sc,43156589a031455efc010a2e800d19c3518e63686f7d01ca9df4b3bfe3b88513
+77,EX,parcial,game/cinematics/brillo.hpp,Detener el ciclo del traje 51 al cambiar de sala y restablecer el dibujo del protagonista,src/salas/DISK_0007/LE/LF_0077/RO/EX.sc,43156589a031455efc010a2e800d19c3518e63686f7d01ca9df4b3bfe3b88513
 77,LS_0200,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/RO/LS_0200.sc,658034da1c3cedcd0f300e25775e79f96b19865c347a75ce0dcffe78bc3d3b82
 77,LS_0201,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/RO/LS_0201.sc,fe8fb11c1a5e0c173ffa77c5484ffe5fea5399ea41862cccf1738143b678155d
 77,LS_0202,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/RO/LS_0202.sc,6375f0a323eeb5dea5b598e9d7fd73a3d9a8d8512e960188c3bbfcf13ce11b15
@@ -1394,8 +1394,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 77,OC_0818,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/RO/OC_0818.sc,dbe43083dbe43b444de58239606bcc6f74ad5fa1a6dcdc7de012b3a8fea65fff
 77,OC_0995,parcial,game/cinematics/fantasmas.hpp,Lectura en dos páginas del cartel de la cubierta fantasma,src/salas/DISK_0007/LE/LF_0077/RO/OC_0995.sc,a1e0431153cd9c08deec4b7350c3b45e78b7087b6fbf93fc05275bc9c27dd26f
 77,SC_0069,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/SC_0069.sc,f3903f48fbe4a2948eab2fe78ee8836e08c9a0dd29fa4bfa91a890dc10d37cdd
-77,SC_0073,sin revisar,,,src/salas/DISK_0007/LE/LF_0077/SC_0073.sc,cd75a4f844c379d18ac1a95bb98b134288cdc1d66eb9c8843039bd79285d850c
-77,SC_0074,sin revisar,,,src/salas/DISK_0007/LE/LF_0077/SC_0074.sc,eba2d650c0b595e7cb939686b8bfcc6dc2d8e0fef6d7b60b380ed34f624bbc71
+77,SC_0073,parcial,game/cinematics/brillo.hpp,"Destellos al andar o estar quieto, espera variable y final del efecto al salir",src/salas/DISK_0007/LE/LF_0077/SC_0073.sc,cd75a4f844c379d18ac1a95bb98b134288cdc1d66eb9c8843039bd79285d850c
+77,SC_0074,parcial,game/cinematics/brillo.hpp,"Destellos al andar o estar quieto, espera variable y final del efecto al salir",src/salas/DISK_0007/LE/LF_0077/SC_0074.sc,eba2d650c0b595e7cb939686b8bfcc6dc2d8e0fef6d7b60b380ed34f624bbc71
 77,SC_0075,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/SC_0075.sc,7a34e0c954abfa0557ed3c7bb0c43978f06679c41873be82ca05917f9b69d38b
 95,EN,sin revisar,,,src/salas/DISK_0007/LE/LF_0095/RO/EN.sc,bd12743812857a115c472471e38dfb4101d8d8092a713a2fc4435200b9faf773
 95,EX,sin revisar,,,src/salas/DISK_0007/LE/LF_0095/RO/EX.sc,ca2b7f5b101b847c4016fa0959648d63fb87652836aa2b0f0e7cc552cf4470c7

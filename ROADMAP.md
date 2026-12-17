@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [barco fantasma](game/cinematics/brillo.hpp) queda medir en DOS la duración de las pausas de SC 73 y comprobar la salida del camarote y el corte de música de cubierta.
+
 En el [primer plano del navegante](game/dialogues/navegante.hpp) queda comparar con DOS el ritmo de la mirada y el momento de la entrega del collar.
 
 En el [visor de salas](game/prueba_salas.hpp) quedan por añadir condiciones para las respuestas y efectos sobre el inventario de prueba.

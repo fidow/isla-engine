@@ -1,5 +1,5 @@
 #pragma once
-#include "game/cinematics/aldea.hpp"
+#include "game/cinematics/brillo.hpp"
 
 namespace lookout::departure {
 struct FeatherPuzzle {
@@ -94,7 +94,7 @@ struct FeatherPuzzle {
         }
         return true;
     }
-    void draw(Screen& s,L l,const Actor& h,const Actions& actions,const Dialogue& d,int tick,bool hatch)const{
+    void draw(Screen& s,L l,const Actor& h,const Actions& actions,const Dialogue& d,int tick,bool hatch,const GhostShimmer& shimmer)const{
         auto& r=*findRoom(int(l));
         s.camera=std::clamp(h.pos.x-160,0,r.background.width-320);
         s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
@@ -116,7 +116,7 @@ struct FeatherPuzzle {
             if(crate)layer(781);
             Actor{pigs,{255,143},Front,{},tick,tick%36>=20?6:0}.render(s,0,255,false);
         }
-        h.render(s,0,255,true,!d.empty(),&specter);
+        shimmer.draw(s,h,!d.empty());
         if(work&&d.empty()){
             int i=(work/4)%5;
             s.speech(lines.at("brig200")[i],h.pos.x-s.camera+i*7-14,h.pos.y-36-work%15,9+i);
