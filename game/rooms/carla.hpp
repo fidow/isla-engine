@@ -47,7 +47,7 @@ struct Visit {
         rematch=friends=false;
         battle.pages.clear();
         battle.phase=Encounter::Phase::Map;
-        battle.offset=battle.replyOffset=battle.animation=battle.shift=battle.drawing=battle.passCount=0;
+        battle.offset=battle.replyOffset=battle.animation=battle.shift=battle.drawing=battle.passCount=battle.menuTicks=0;
         battle.fight=Contest{true};
         if(proof){
             phase=Phase::Greeting;say("already");say("what",Voice::Other,1);

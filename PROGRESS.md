@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.33 · Réplicas y rendición en esgrima
+
+En los [duelos](research/duelos.md), los piratas protestan al oír un ataque de Carla y el jugador recibe el punto. La primera derrota por puntos conserva su frase aunque haya habido rendiciones previas. La lista de opciones, las decisiones del rival y las frases de derrota utilizan el generador guardado de los duelos.
+
 ## 0.62.32 · Esgrima y máquina del gimnasio
 
 Los [duelos](research/duelos.md) usan un mismo generador para los ataques del rival, las poses y los seis sonidos de cada intercambio. La [máquina](research/gimnasio.md) activa el efecto 23 al pasar por las marcas de sus ruedas. Falta comparar la cadencia con DOS y unificar los sorteos que todavía dependen de cada escena.

@@ -22,6 +22,7 @@ struct Knowledge {
 struct Record {
     Knowledge known;
     int victories=0,defeats=0;
+    bool lostByScore=false; // Bit 506 no cambia al rendirse en un menú.
     // Var 279 permanece entre combates. Al llegar a uno se omiten los asaltos extra.
     int practice=3;
     isla::ScriptRandom insults;
@@ -29,6 +30,7 @@ struct Record {
     void write(std::ostream& out)const{
         out<<' '<<known.attacks.to_ulong()<<' '<<known.replies.to_ulong()
            <<' '<<known.masterAttacks.to_ulong()<<' '<<victories<<' '<<defeats;
+        if(defeats&&!lostByScore)out<<'~';
         bool started=insults!=isla::ScriptRandom{};
         if(practice!=3||started)out<<':'<<practice;
         if(started)out<<':'<<insults.first<<':'<<insults.second;
@@ -38,6 +40,12 @@ struct Record {
         if(!(in>>attacks>>replies>>master>>victories>>defeats)
            ||attacks<0||attacks>65535||replies<0||replies>65535||master<0||master>131071
            ||victories<0||defeats<0)return false;
+        // Los guardados anteriores usaban el total de derrotas para el primer cierre.
+        lostByScore=defeats>0;
+        if(!in.eof()&&in.peek()=='~'){
+            if(!defeats)return false;
+            in.get();lostByScore=false;
+        }
         practice=3;insults={};
         if(!in.eof()&&in.peek()==':'){
             in.get();
@@ -149,7 +157,8 @@ struct Contest {
         if(std::find(allowed.begin(),allowed.end(),index)==allowed.end())return false;
         if(index==36){yielded=true;return true;}
         if(index<33)unavailable.set(index);
-        bool countered=index>=16||roll<skill.at(opponent-2);
+        // SC 79 devuelve -1 ante una frase de Carla. SC 81 salta a 0035 y da el punto al jugador.
+        bool countered=index>=33||(index<16&&roll<skill.at(opponent-2));
         if(countered&&index<16)known.replies.set(index);
         score(!countered);
         return true;

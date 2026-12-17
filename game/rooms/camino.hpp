@@ -122,7 +122,7 @@ struct Encounter {
         opponent=next;
         if(meetings<3)++meetings;
         phase=Phase::Talk;night=false;poor=balance<2;
-        offset=replyOffset=animation=shift=direction=drawing=passCount=0;
+        offset=replyOffset=animation=shift=direction=drawing=passCount=menuTicks=0;
         fight=Contest{false};
         constexpr const char* greetings[]={"gutter","risk","leaveRoad","important"};
         say(greetings[random(4)]);
@@ -157,6 +157,13 @@ struct Encounter {
         result.push_back("sorry");
         return result;
     }
+    // SC 76 y 77 consumen una tirada al abrir la lista y tras cada ciclo de espera.
+    static constexpr int menuCycle=3;
+    int menuTicks=0;
+    void openMenu(Record& record){
+        record.insults(2);
+        menuTicks=menuCycle;
+    }
     void advance(Record& record){
         if(!pages.empty()||animation)return;
         if(phase==Phase::Leave){phase=Phase::Map;return;}
@@ -164,15 +171,15 @@ struct Encounter {
         if(fight.commit(record)){
             phase=Phase::Leave;
             if(fight.yielded){phase=Phase::Map;return;}
-            if(fight.master)say(fight.player>=5?"win":"yieldFirst",fight.player>=5?Voice::Other:Voice::Player);
-            else if(fight.player>=3)say(record.eligible()?"ready":"surrender");
+            if(fight.player>=fight.target())say(!record.eligible()?"surrender":fight.master?"win":"ready");
             else{
                 constexpr const char* lines[]={"yieldAgain","uncle","trick","lostSword","monkey"};
-                say(record.defeats==1?"yieldFirst":lines[random(5)],Voice::Player);
+                say(record.lostByScore?lines[record.insults(5)]:"yieldFirst",Voice::Player);
+                record.lostByScore=true;
             }
         }else if(fight.prompt(record.known,record.insults)){
             pages.say(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));
-        }
+        }else if(!menuTicks)openMenu(record);
     }
     bool ready()const{return pages.empty()&&!animation&&active();}
     int& scroll(){return fight.playerStarts?offset:replyOffset;}
@@ -193,7 +200,10 @@ struct Encounter {
     void choose(int index,Record& record){
         if(!ready())return;
         if(phase==Phase::Exchange&&(index==6||index==7)){
-            scroll()+=index==6?-1:1;labels(record);return;
+            int before=scroll();
+            scroll()+=index==6?-1:1;labels(record);
+            if(scroll()!=before)openMenu(record);
+            return;
         }
         auto rows=labels(record);
         if(index<0||index>=int(rows.size()))return;
@@ -214,18 +224,18 @@ struct Encounter {
             }
             return;
         }
-        drawing=0;
+        drawing=menuTicks=0;
         int move=fight.choices(record.known)[scroll()+index];
         int prior=fight.player;
         if(fight.playerStarts){
-            int roll=random(11);
+            int roll=move<16?record.insults(11):0;
             fight.challenge(record.known,move,opponent+2,roll);
             if(fight.yielded)return;
             if(move>=33){
                 constexpr const char* taunts[]={"rookie","laugh","classes","repeated"};
-                say(taunts[random(4)]);
+                say(taunts[record.insults(4)]);
             }else if(move>=16)say("invalid");
-            else pages.say(Voice::Other,fight.reply(roll<skill[opponent]?move:16+random(3)));
+            else pages.say(Voice::Other,fight.reply(roll<skill[opponent]?move:16+record.insults(3)));
         }else{
             fight.respond(record.known,move);
             if(move==19){
@@ -239,6 +249,7 @@ struct Encounter {
         fence(record);
     }
     void step(Record& record,audio::Effects& effects){
+        if(phase==Phase::Exchange&&ready()&&menuTicks)--menuTicks;
         if(!pages.empty())pages.step();
         else if(animation){
             const int t=elapsed();

@@ -31,6 +31,16 @@ La prueba opcional `python research/sorteo_duelos.py` requiere la copia de refer
 
 SC 80, 97 y 98 comparten el generador del registro de duelos. Este se conserva entre rivales, incluido al guardar y cargar. Los dos valores decimales siguen al contador de práctica en el campo de derrotas. Los guardados sin ellos usan el estado inicial. Desde ese estado y sin otras llamadas, los seis primeros ataques sorteados para Carla son 19, 30, 33, 17, 26 y 28. Es una secuencia de prueba. En DOS las demás escenas también consumen números del generador común. El motor aún no reproduce ese orden global.
 
+### Elección, contraataque y rendición
+
+SC 76 y 77 consumen una tirada de dos valores en 001E al presentar opciones y tras cada ciclo de espera sin elección. Los verbos 109 y 110 vuelven a 0003 después de desplazar la lista una fila. El motor calcula un ciclo como tres pasos a 30 Hz a partir de las seis unidades de SC 1. La lista se abre al terminar la intervención y se vuelve a sortear solo si el desplazamiento cambia la primera fila. Consultar las opciones y dibujar la pantalla no avanza el generador.
+
+SC 79 distingue tres casos. Ante un ataque de 1 a 16 sortea de 0 a 10 y compara con la habilidad del rival. Si falla, sortea una de tres respuestas genéricas. Ante un ataque de 17 a 33 protesta y asigna −1 en 01D1. SC 81 salta de 0011 a 0035 y concede el punto al jugador. Ante un insulto genérico de 34 a 36 se elige una de cuatro burlas y se pierde el punto. La rendición en el ataque 37 o la respuesta 21 termina el duelo antes de evaluar el contraataque.
+
+SC 71 activa el bit 506 al perder por puntos. La primera vez usa una frase fija y a partir de entonces se sortea una de cinco, también al enfrentarse a Carla. Rendirse incrementa el total de derrotas sin activar ese bit. El guardado distingue el caso en que solo hubo rendiciones mediante un `~` después del número de derrotas. Las partidas anteriores con derrotas carecen de ese dato y se interpretan como si ya hubiera ocurrido una derrota por puntos.
+
+El motor resuelve la selección en el momento de pulsar. Queda medir la espera de SC 14 durante la locución de la frase elegida y contrastar el reloj de las listas con DOS.
+
 ### Orden de los sorteos de cada punto
 
 Con el modo de diagnóstico desactivado, SC 97 sortea el primer ataque en 004E. Cada llamada a SC 98 consume la elección de pose cuando corresponde y seis sorteos independientes de sonido en 020D–026F. Solo después se eligen la orientación en 0093 y el ataque en 00A8 o 00D5 del intercambio siguiente. La variante 3 y el golpe definitivo 8 no sortean pose. La variante 7 sí elige una de dos.
@@ -39,9 +49,9 @@ El motor prepara los intercambios al asignar el punto. Cada uno conserva los sei
 
 Desde el estado inicial, con tres intercambios adicionales y un punto ordinario a favor del jugador, la prueba de investigación llama a la rutina de sorteo original. Se obtienen las variantes 2, 3, 3, 5 y 7. El segundo y el cuarto intercambio invierten los papeles. Después de los treinta sonidos, los registros valen 2836606473 y 3554616778. La prueba de pueblo contrasta esos registros, las cinco parejas de poses y el sonido de cada paso con el mezclador vacío.
 
-Con los sorteos de cada punto intercalados, `tests/carla.py` verifica dos partidas de prueba en Chromium. Desde el inicio de la secuencia obtiene 19, 30, 20, 23 y 28. Desde el estado posterior a dos sorteos obtiene 33, 25, 19, 27, 28 y 20. En la segunda se pierde el primer punto. Ambas comprueban las frases aprendidas, la recompensa y los registros finales guardados contra la rutina original.
+Con los sorteos de cada punto intercalados, `tests/carla.py` verifica dos partidas de prueba en Chromium. La prueba detiene el reloj del navegador durante la elección para que solo cuenten la apertura y los desplazamientos efectivos. Desde el inicio de la secuencia obtiene 19, 30, 21, 20 y 25. Desde el estado posterior a dos sorteos obtiene 33, 28, 21, 17, 20 y 22. En la segunda se pierde el primer punto. Ambas comprueban las frases aprendidas, la recompensa y los registros finales guardados contra la rutina original.
 
-Las tiradas de habilidad del rival, las conversaciones del camino y el resto de escenas aún tienen estados separados.
+La elección del viajero, las conversaciones del camino y el resto de escenas aún tienen estados separados.
 
 ### Contraste con el código del motor
 

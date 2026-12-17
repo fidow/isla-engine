@@ -10,7 +10,7 @@ En la [travesía](research/travesia.md) falta cotejar en DOS la cadencia de la b
 
 En la [taberna](research/publicidad.md) queda comprobar la activación de la insignia del vendedor y los tiempos del anuncio en DOS. En los [retratos de Mancomb y Esteban](research/retratos.md) falta contrastar los tiempos de los gestos con DOS y verificar las interrupciones con Esc y los cambios de paleta de otros modos de vídeo.
 
-En los [duelos](research/duelos.md) SC 80, 97 y 98 comparten los sorteos. Queda medir en DOS la cadencia del combate y sincronizar el generador con las decisiones del rival, la clase y las demás escenas.
+En los [duelos](research/duelos.md) las listas, las réplicas, los movimientos y los cierres comparten los sorteos. Queda medir en DOS la espera al elegir una frase y sincronizar el generador con la elección del viajero, la clase y las demás escenas.
 
 En la [casa de Meathook](research/meathook.md) queda comprobar en DOS la persecución tras el insulto y si el jugador puede manejar la puerta interior antes de que intervenga LS 207.
 

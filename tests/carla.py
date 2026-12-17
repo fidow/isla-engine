@@ -8,6 +8,17 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    # Fijar ambos relojes de SDL. Durante el duelo las teclas llegan sin ciclos
+    # adicionales de espera, independientemente de la carga de Chromium.
+    page.add_init_script("""
+        const realNow = performance.now.bind(performance);
+        const origin = Date.now() - realNow();
+        let frozen = null, paused = 0;
+        Date.now = () => Math.floor(origin + performance.now());
+        performance.now = () => (frozen ?? realNow()) - paused;
+        window.holdDuel = () => { frozen = realNow(); };
+        window.resumeDuel = () => { paused += realNow() - frozen; frozen = null; };
+    """)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
@@ -64,16 +75,18 @@ with sync_playwright() as pw:
     # Dos secuencias de SC 80 intercalando los sorteos de SC 97 y 98.
     # La segunda reanuda tras dos sorteos y comienza con el ataque 33.
     for seed,attacks,final in [
-        ('0',[2,13,3,6,11],'0:1:1802888483:1562809093'),
-        ('0:3:3728078728:2663895483',[16,8,2,10,11,3],'0:1:3267064140:2406173113'),
+        ('0',[2,13,4,3,8],'0:1:2646784881:3797711706'),
+        ('0:3:3728078728:2663895483',[16,11,4,0,3,5],'0:1:3327674210:1041954972'),
     ]:
         state[-61]=seed
         load(61,370,75)
         greet()
+        page.evaluate("holdDuel()")
         press('Escape')
         snap('carla-first')
         offset=0
         for i,attack in enumerate(attacks):
+            snap('carla-attack'+str(i))
             press('Escape')
             snap('carla-options'+str(i))
             # El 33 no tiene respuesta ganadora. Fallar ese punto y ganar los otros cinco.
@@ -86,6 +99,7 @@ with sync_playwright() as pw:
                 offset+=1
             press(str(reply-offset+1))
             press('Escape')
+        page.evaluate('resumeDuel()')
         snap('carla-win')
         press('Escape')
         snap('carla-reward')

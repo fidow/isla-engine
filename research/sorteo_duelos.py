@@ -113,27 +113,39 @@ print('SC 97 y 98 verificados con la rutina de sorteo original. Cinco intercambi
 
 # Secuencias del navegador. La prueba carga un repertorio completo y toma
 # decisiones de respuesta sin gastar sorteos de otros guiones.
-for resumed,attacks in [(False,[2,13,3,6,11]),(True,[16,8,2,10,11,3])]:
+for resumed in (False,True):
     call(0xE4A)
     if resumed:
         roll(16)
         roll(16)
         assert state()==(3728078728,2663895483)
     heard=set()
-    for i,expected in enumerate(attacks):
+    offset=0
+    attacks=[]
+    wins=0
+    while wins<5:
         for _ in range(20):
             attack=roll(16)
             if attack not in heard:
                 break
-        assert attack==expected,(attack,expected)
+        attacks.append(attack)
         heard.add(attack)
-        if i==len(attacks)-1:
+        roll(1)
+        reply=0 if attack==16 else attack
+        while offset>reply or offset+6<=reply:
+            offset+=1 if offset<reply else -1
+            roll(1)
+        if attack!=16:
+            wins+=1
+        if wins==5:
             exchange(8,False)
             break
         exchange(1+roll(5),False)
-        if i<2:
-            for _ in range(3-i):
+        if len(attacks)<3:
+            for _ in range(4-len(attacks)):
                 reverse=bool(roll(1))
                 exchange(1+roll(5),reverse)
         exchange(7,attack==16)
+    assert attacks==([16,11,4,0,3,5] if resumed else [2,13,4,3,8])
+    assert state()==((3327674210,1041954972) if resumed else (2646784881,3797711706))
     print('Ataques de Carla:',[17+i for i in attacks],'Estado final:',state())

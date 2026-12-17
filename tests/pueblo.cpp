@@ -1284,7 +1284,84 @@ static void checkSeaNarration(){
     }
     CHECK(seq.onDeck()&&seq.pages.empty());
 }
+static void checkDuelMenus(){
+    using E=duel::Encounter;
+    duel::Record history;
+    history.known.attacks.set();history.known.replies.set();
+    history.known.masterAttacks.set();history.victories=3;
+    audio::Effects audioFx;
+    for(bool attacking:{false,true}){
+        E bout;
+        bout.opponent=0;bout.phase=E::Phase::Exchange;
+        bout.fight.playerStarts=attacking;
+        if(!attacking)bout.fight.pending=1;
+        auto expected=history.insults;
+        bout.advance(history);expected(2);
+        CHECK(history.insults==expected);
+        bout.choose(6,history);
+        bout.labels(history);bout.labels(history);
+        bout.step(history,audioFx);bout.step(history,audioFx);
+        CHECK(history.insults==expected&&bout.scroll()==0);
+        bout.step(history,audioFx);expected(2);
+        CHECK(history.insults==expected);
+        bout.choose(7,history);expected(2);
+        CHECK(history.insults==expected&&bout.scroll()==1);
+        bout.choose(6,history);expected(2);
+        // SC 76/77. Rendición en la última fila.
+        while(bout.scroll()+6<int(bout.fight.choices(history.known).size())){
+            bout.choose(7,history);expected(2);
+        }
+        bout.choose(7,history);
+        bout.choose(5,history);
+        CHECK(bout.fight.yielded&&!bout.animation&&history.insults==expected);
+        bout.skip(history);
+        CHECK(!bout.active()&&!history.lostByScore&&history.insults==expected);
+    }
+    std::stringstream save;
+    history.write(save);
+    duel::Record resumed;
+    CHECK(resumed.read(save)&&resumed.defeats==2&&!resumed.lostByScore&&resumed.insults==history.insults);
+    for(bool master:{false,true}){
+        E bout;
+        bout.phase=E::Phase::Exchange;
+        bout.fight=duel::Contest{master};
+        bout.fight.rival=bout.fight.target();
+        auto expected=resumed.insults;
+        constexpr const char* lines[]={"yieldAgain","uncle","trick","lostSword","monkey"};
+        const char* key=master?lines[expected(5)]:"yieldFirst";
+        bout.advance(resumed);
+        CHECK(bout.pages.current().text==duel::road::lines.at(key).front());
+        CHECK(resumed.lostByScore&&resumed.insults==expected);
+        bout.skip(resumed);
+        CHECK(!bout.active()&&resumed.defeats==(master?4:3));
+    }
+    for(int move:{0,16,32,33}){
+        E bout;
+        bout.opponent=0;bout.phase=E::Phase::Exchange;
+        bout.fight.playerStarts=true;
+        bout.advance(history);
+        while(bout.scroll()+6<=move)bout.choose(7,history);
+        // Aislar el consumo de SC 79 y comparar el estado tras SC 97.
+        duel::Record reference=history;
+        E point;
+        bool win=move>=16&&move<33;
+        if(!move){
+            win=reference.insults(11)>=duel::skill[0];
+            if(win)reference.insults(3);
+        }else if(move==33)reference.insults(4);
+        point.playerPoint=win;
+        point.fence(reference);
+        bout.choose(move-bout.scroll(),history);
+        CHECK(history.insults==reference.insults&&bout.playerPoint==win);
+        CHECK(bout.fight.player==int(win)&&bout.fight.rival==int(!win));
+        if(move==16||move==32){
+            bout.pages.advance();
+            CHECK(bout.pages.current().text==duel::road::lines.at("invalid").front());
+        }
+    }
+}
 int main(){
+    checkDuelMenus();
     checkSeaNarration();
     checkUseDoors();
     checkJailVisit();

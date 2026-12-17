@@ -488,6 +488,8 @@ Pulsa sobre un viajero para que te espere o permanece quieto en un cruce hasta q
 
 Gana quien consiga tres puntos. Escucha insultos nuevos y úsalos en encuentros posteriores para aprender las respuestas de otros piratas. Puedes pedir que repitan o rendirte. Al regresar al mapa se permite volver a guardar. La maestra exige tres victorias.
 
+Rendirse suma una derrota. La primera vez que pierdes por puntos se oye una frase fija, incluso si ya te habías rendido. Las partidas antiguas con derrotas no indican cómo se perdieron y se consideran derrotas por puntos. Los piratas protestan cuando utilizas una frase aprendida de Carla, pero el punto es tuyo.
+
 ### La prueba de Carla
 
 Lleva la espada, termina la clase y gana al menos tres duelos. Ve a la casa cruzando el barranco y pulsa sobre Carla. Si rechaza el desafío, su respuesta indica qué falta. Si se retira, sal por el camino de la izquierda y vuelve a entrar desde el bosque.
