@@ -35,6 +35,11 @@ with sync_playwright() as pw:
         snap('llave-menu',menu=True)
         key(str(n))
     def crop(im,rect):return im.crop(rect).tobytes()
+    key('v')
+    lookout=snap('llave-mirador')
+    page.click('#save')
+    original=page.evaluate("localStorage.getItem('isla.coast.save')")
+    assert original and original.split()[2]=='38'
     jump(2)
     waiting=snap('llave-herman',debug=True)
     tap(233,115)
@@ -115,6 +120,48 @@ with sync_playwright() as pw:
     back=snap('llave-regreso',debug=True)
     assert crop(opened,(0,0,120,120))==crop(back,(0,0,120,120))
     assert (0,171,0) in verb_colors(back) and (171,0,0) not in verb_colors(back)
+
+    jump(5)  # Llave → Boca abierta.
+    mouth=(152,64,200,104)
+    assert crop(snap('boca-inicio',debug=True),mouth)==crop(opened,mouth)
+    # Las imágenes 150..152 empiezan ocho píxeles arriba y a la izquierda.
+    # Comparar el rectángulo común antes de que el escalado CSS altere los píxeles.
+    models=[]
+    for number in range(150,157):
+        with Image.open(root/f'assets/objects/0012-{number:04}.png') as tile:
+            tile.putpalette(bytes.fromhex(''.join(palette)))
+            region=tile.crop((8,8,56,48)) if number<153 else tile
+            models.append(list(region.convert('RGB').tobytes()))
+    for command in ('F8','i','7'):key(command)
+    page.evaluate("""models=>{
+        const src=document.querySelector('canvas'), sample=document.createElement('canvas');
+        sample.width=320;
+        sample.height=200;
+        const ctx=sample.getContext('2d',{willReadFrequently:true});
+        ctx.imageSmoothingEnabled=false;
+        window.mouthFrames=[];
+        window.mouthTimer=setInterval(()=>{
+            ctx.drawImage(src,0,0,320,200);
+            const rgba=ctx.getImageData(152,64,48,40).data;
+            const match=models.findIndex(rgb=>rgb.every((v,i)=>v===rgba[i+Math.floor(i/3)]));
+            if(match>=0 && mouthFrames.at(-1)?.id!==150+match)
+                mouthFrames.push({id:150+match,t:performance.now()});
+        },15);
+    }""",models)
+    key('F8')
+    try:
+        page.wait_for_function('mouthFrames.length>1 && mouthFrames.at(-1).id===156',timeout=5000)
+    finally:
+        frames=page.evaluate('()=>{clearInterval(mouthTimer);return mouthFrames}')
+        print('LS 201 y LS 200',frames)
+    # Tres pasos a 30 Hz por imagen. Desde la primera hasta la última hay once intervalos.
+    assert [f['id'] for f in frames]==[155,154,153,152,151,150,151,152,153,154,155,156],frames
+    assert 900<=frames[-1]['t']-frames[0]['t']<=1500,frames
+    assert crop(snap('boca-final',debug=True),mouth)==crop(opened,mouth)
+    key('F9')
+    resumed=snap('llave-f9')
+    assert crop(resumed,(0,14,100,24))==crop(lookout,(0,14,100,24))
+    assert page.evaluate("localStorage.getItem('isla.coast.save')")==original
     assert not errors,errors
     browser.close()
-    print('OK Herman, llave, oreja, apertura, carga, descenso y regreso')
+    print('OK Herman, llave, oreja, apertura, carga, descenso, cierre y reapertura de la boca, F9')

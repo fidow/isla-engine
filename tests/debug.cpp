@@ -177,6 +177,26 @@ int main(){
     using namespace lookout::debug;
     {
         using namespace lookout;
+        auto scene=create(destinations[MouthStart]);
+        if(!scene||grants(*scene).size()!=7||!grants(*scene)[6].preview)return 757;
+        auto& gate=scene->landing.atlas.gate;
+        const auto saved=saveGame(*scene);
+        if(saved.empty()||gate.mouthTile()!=156)return 758;
+        grant(*scene,6);
+        for(int tile:{155,154,153,152,151,150,151,152,153,154,155,156}){
+            for(int step=0;step<3;++step){
+                grant(*scene,6);
+                if(!gate.busy()||!gate.opened||gate.mouthTile()!=tile||!saveGame(*scene).empty())return 759;
+                scene->draw();
+                scene->step();
+            }
+        }
+        if(gate.busy()||gate.mouthTile()!=156||!gate.opened||!loadGame(saveGame(*scene)))return 760;
+        auto closed=create(destinations[EarStart]);
+        if(!closed||grants(*closed).size()>6)return 761;
+    }
+    {
+        using namespace lookout;
         using Visit=duel::carla::Visit;
         auto scene=create(destinations[debug::Carla]);
         if(!scene||grants(*scene).size()!=7)return 756;

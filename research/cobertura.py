@@ -116,6 +116,7 @@ gate='game/puzzles/explanada.hpp'
 partial(25,'LS218',village,'Herman en el poblado cuando se sale con el recogeplátanos')
 partial(20,'SC92 SC93 SC94 OC277',village,'Conversación, intercambio del recogeplátanos, salida y examen de la llave')
 partial(69,'SC91',gate,'Uso de la llave, seis poses frontales, espera, regreso y apertura de la boca')
+partial(12,'LS201',gate,'Prueba opcional F8 de cierre 155 a 150 con una cesión por imagen. Sin llamada de juego confirmada')
 partial(12,'LS200',gate,'Bucle de apertura 151 a 156 equivalente al tramo 0083 de SC 91, sin llamada local confirmada')
 partial(86,'EN LS200 LS201','game/dialogues/navegante.hpp','Primer plano, mirada y entrega')
 partial(25,'SC137 SC138 OC312','game/dialogues/navegante.hpp','Negociación, permiso y equipamiento del collar')

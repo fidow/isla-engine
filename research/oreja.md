@@ -28,6 +28,12 @@ Las acciones frontales 26, 30 y 34 de `assets/animations/0078.json` tienen 26, 6
 
 En el paso 219, SC91 0067–007C recupera el traje 1, vuelve a la sala 12 en (876,80), mira a la izquierda con 248 y sigue al actor con la cámara. Tras `delay(30)` en 007F, dibuja 151, 152, 153, 154, 155 y 156 en los pasos 234, 237, 240, 243, 246 y 249. Cede también después de 156 y termina en el paso 252.
 
+## Cierre y reapertura en depuración
+
+En **F8 → Llave → 5**, la opción **F8 → I → 7 → F8** muestra LS201 y a continuación LS200. El modo de prueba concatena ambos bucles para recuperar la vista inicial. El orden conjunto es una decisión del depurador. Cada objeto ocupa tres pasos del motor a 30 Hz. En la partida normal SC91 sigue encargándose de la apertura.
+
+El verificador descomprime las siete imágenes y sus máscaras de DISK06. Los objetos 150 a 152 cubren 64 × 48 píxeles desde (784, 56). Los cuatro siguientes cubren 48 × 40 desde (792, 64). Los colores de 150 coinciden con el fondo. Su máscara cambia seis píxeles en las columnas 817, 820 y 821 de las filas 102 y 103. Por ello la prueba dibuja la capa 150 sin cambiar el fondo de la sala.
+
 ## Alcance comprobado
 
 * **SC91 y LS200 de la sala 12.** Los 23 bytes de SC91 entre 0083 y 0099 coinciden con todo LS200 salvo su instrucción de fin. SC91 contiene el bucle directamente. La cobertura parcial de LS200 en `game/puzzles/explanada.hpp` representa esta equivalencia. No se halló una llamada local separada a LS200 desde la explanada.

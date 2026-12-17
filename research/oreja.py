@@ -1,11 +1,46 @@
-"""Contrasta SC91, los dos bucles de LF12 y las pistas del traje 78."""
+"""Contrasta SC91, los bucles y capas de LF12 y las pistas del traje 78."""
 import json
 import re
 from pathlib import Path
 
-from bloques import index_disks, require
+from PIL import Image
+from bloques import index_disks, parse_header, require
+from planos_vga import compare, masks, unpack_pixels
 
 root = Path(__file__).resolve().parents[1]
+
+
+def verify_mouth(records, room):
+    source = root / 'src/salas/DISK_0006/LE/LF_0012/RO'
+    assets = root / 'assets'
+    objects = {o['id']: o for o in room['objects']}
+    for number in range(150, 157):
+        disk, _, block = records[12, f'OI_{number:04}']
+        require(disk == 6 and block == (source / f'OI_{number:04}').read_bytes(), ('OI', number))
+        meta = parse_header(records[12, f'OC_{number:04}'][2], number)
+        require(all(objects[number][key] == value for key, value in meta.items()), ('OC', number))
+        x, y, w, h = (meta[k] for k in ('x', 'y', 'width', 'height'))
+        expected = (784, 56, 64, 48) if number <= 152 else (792, 64, 48, 40)
+        require((x, y, w, h) == expected, ('rectángulo de la boca', number))
+        # Descomprimir las tiras del disco, sin tomar el PNG extraído como referencia.
+        data = block[8:]
+        pixels = unpack_pixels(data, w, h)
+        compare(assets / f'objects/0012-{number:04}.png', 'P', (w, h), pixels)
+        planes = list(masks(data, w, h))
+        require(len(planes) == 1, ('planos de oclusión', number))
+        compare(assets / f'object-masks/0012-{number:04}-1.png', '1', (w, h), planes[0])
+        if number == 150:
+            # La boca cerrada coincide en color con el fondo, pero no en oclusión.
+            box = (x, y, x + w, y + h)
+            with Image.open(assets / 'backgrounds/0012.png') as background:
+                require(background.crop(box).tobytes() == pixels, 'boca cerrada sobre el fondo')
+            with Image.open(assets / 'masks' / room['masks'][0]) as mask:
+                base = mask.crop(box)
+            closed = Image.frombytes('1', (w, h), planes[0])
+            changes = {(x+i, y+j) for i in range(w) for j in range(h)
+                       if base.getpixel((i, j)) != closed.getpixel((i, j))}
+            require(changes == {(i, j) for i in (817, 820, 821) for j in (102, 103)},
+                    'oclusión de OI 150 frente al fondo')
 
 
 def verify():
@@ -75,7 +110,7 @@ def verify():
     require(opening == raw[0x83:0x9a] + b'\xa0', 'SC91 y LS200')
     require(closing == bytes.fromhex('1a00409b00 850040ff00ff00 80 c60040 7800409600eeff a0'), 'LS201')
     room = json.loads((root / 'game/rooms/0012.json').read_text('utf8'))
-    require({o['id'] for o in room['objects']} >= set(range(150, 157)), 'objetos LF12')
+    verify_mouth(records, room)
     tracks = json.loads((root / 'assets/animations/0078.json').read_text('utf8'))['actions']
     frames = [
         [0,1,2,3,4,4,5,6,6,7,7,8,9,9,10,11,12,12,13,14,15,15,16,17,18,19],
@@ -105,7 +140,7 @@ def verify():
     read(37, 'LS_0203', {'0028': 'startScript(60,[],F)'})
     read(81, 'SC_0089', {'0009': 'loadRoom(81)', '0EC6': 'loadRoom(28)'})
     read(25, 'SC_0137', {'0140': 'loadRoom(86)', '0C26': 'loadRoom(0)'})
-    print('SC91 verificado. Poses en', starts, 'regreso en', elapsed,
+    print('SC91 y capas OI 150-156 verificadas. Poses en', starts, 'regreso en', elapsed,
           'apertura en', elapsed+15, 'fin en', elapsed+15+6*3)
 
 

@@ -6,7 +6,7 @@
 namespace lookout::departure {
 struct PlazaGate {
     using L=Location;
-    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms, HandlingIdol };
+    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms, HandlingIdol, PreviewMouth };
     Phase phase=Idle;
     Pinchos pinchos;
     bool opened=false,mushrooms=false;
@@ -55,11 +55,20 @@ struct PlazaGate {
     }
     // El bucle 0083 de SC 91 coincide con LS 200 de la sala 12.
     int mouthTile()const{
+        // LS 201 y LS 200. La prueba visual no revoca el acceso ya ganado.
+        if(phase==PreviewMouth){
+            int step=frame/cycle;
+            return step<6?155-step:151+step-6;
+        }
         if(opened)return 156;
         if(phase!=Mouth||frame<mouthDelay)return 0;
         return 151+(frame-mouthDelay)/cycle;
     }
     bool passage(L& l,Actor& hero,int& pending,Dialogue& text){
+        if(phase==PreviewMouth){
+            if(++frame>=12*cycle)begin(Idle);
+            return true;
+        }
         if(phase==Ear){
             if(++frame==earDuration){
                 l=L::Plaza;

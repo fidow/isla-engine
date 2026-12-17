@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.85 · Prueba del cierre de la boca en la explanada
+
+En **F8 → Llave → 5**, pulsa **F8 → I → 7 → F8** para probar el cierre y la reapertura. El motor conserva el acceso al pasadizo. El verificador de la oreja compara los siete gráficos y sus máscaras con los bloques originales del disco 6.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium, `tests/llave.py` identificó los doce fotogramas en orden, comprobó la entrada al pasadizo y verificó que F9 recupera la partida original.
+
+La asociación de LS 201 con C++ corresponde únicamente a esta prueba. Sigue sin confirmarse una llamada durante la partida normal.
+
 ## 0.62.84 · Usar la cacerola con los doblones
 
 En Mêlée, al pulsar Usar se pueden seleccionar los doblones como primer objeto. Cuando dos objetos se reenvían la orden sin condiciones, se muestra la respuesta de SC 3 y se vuelve a caminar. La pala sigue seleccionada al cambiar de página con Q o A y elegir el segundo objeto con las teclas 1 a 6. Se conserva el atajo de dar dinero al trol al seleccionar los doblones sin elegir Usar.

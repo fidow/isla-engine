@@ -236,6 +236,8 @@ En la explanada, elige **La nariz sin el mono** en F8 y camina hacia la derecha.
 
 Desde el poblado, ve a la playa norte. Usa la barca y rema hacia el sureste hasta el mapa este. Desembarca y ve a la explanada. Si el mono ya sujeta la nariz, pulsa en la cabeza gigante para acercarte. Si la puerta está cerrada, primero resuelve [el puzle del tótem](#la-explanada).
 
+Para comprobar el cierre de la boca, elige **F8 → Llave → 5**. Ya en la explanada, pulsa **F8 → I → 7 → F8**. La boca se cierra y vuelve a abrirse en 1,2 segundos. El acceso sigue desbloqueado. Durante la animación se suspenden las órdenes y el guardado. **F9** vuelve a tu partida. Esta prueba combina dos [secuencias de la sala 12](../research/oreja.md) sin añadir una nueva condición al puzle.
+
 **F8 → Llave → 4** empieza en la vista de los ídolos con la llave. Elige **Usar**, pulsa la llave y después la oreja gigante de la derecha. Si la llave no está a la vista, cambia de página con **Objetos >**. Tras la animación, pulsa la cabeza abierta. Guybrush baja al pasillo. Camina hacia la derecha para ver las setas. Para volver, pulsa la abertura superior de la izquierda, sobre la escalera. La cueva del extremo derecho lleva al laberinto.
 
 ### El laberinto de lava
