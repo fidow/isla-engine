@@ -7,7 +7,7 @@ sys.path.insert(0,str(root))
 from editor.servidor import server,room_ids
 from editor import laberinto,caminos
 from copy import deepcopy
-def reference(rooms,cross=False):
+def reference(rooms,cross=False,guide=False):
     room=json.loads((rooms/'0039.json').read_bytes())
     layouts=laberinto.read_layouts(rooms)[3]
     rows=[]
@@ -29,15 +29,17 @@ def reference(rooms,cross=False):
             cases=([[43,114],[319,117]],[[600,110],[320,117]],[[43,114],[319,53]],[[600,110],[320,53]])
             for n,points in enumerate(cases):
                 try:
-                    result=laberinto.crossing_preview(variant,layouts,pair,points,7193)
+                    result=laberinto.crossing_preview(variant,layouts,pair,points,7193,guide)
                 except caminos.PathError:
                     continue
                 frames=result['frames']
+                initial_seed=(7193*1664525+1013904223)&0xffffffff if guide and result['guideFrames'][0][0] else 7193
                 for i,frame in enumerate(frames[1:],1):
                     end=i==len(frames)-1
                     pieces=result['nextPair'] if end else pair
-                    seed=result['seed'] if end else 7193
+                    seed=result['seed'] if end else initial_seed
                     values=pair+[n]+frame+pieces+[seed]
+                    if guide:values+=result['guideFrames'][i]
                     rows.append('cruce '+' '.join(str(int(v)) for v in values))
     return ('\n'.join(rows)+'\n').encode()
 with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
@@ -379,4 +381,5 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         subprocess.run([sys.executable,'tools/recursos.py',str(dest/'recursos.hpp')],cwd=temp,check=True)
         (dest/'expected.txt').write_bytes(reference(rooms))
         (dest/'cross-expected.txt').write_bytes(reference(rooms,True))
+        (dest/'guide-expected.txt').write_bytes(reference(rooms,True,True))
     print('OK 30 combinaciones originales, 40 tras clonar y cambiar grupos, orden de capas, zonas, puertas, cámara y cambio de pieza')

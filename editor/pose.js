@@ -1,7 +1,6 @@
 'use strict'
 // La misma prioridad de capas que Actor::renderActions. Los controles no son imágenes.
-function renderPose(ctx,data,sheet,action,index,x,y){
-  ctx.imageSmoothingEnabled=false
+function poseCells(data,action,index,walking){
   const side=Number(action)%4,pose=Math.floor(Number(action)/4),parts=Array(16).fill(null)
   const apply=k=>{
     for(const [slot,t] of Object.entries(data.actions[k]||{})){
@@ -14,8 +13,13 @@ function renderPose(ctx,data,sheet,action,index,x,y){
     }
   }
   apply(4+side)
-  if(pose!==1)apply((pose===2?8:12)+side)
+  if(pose!==1)apply(((walking??(pose===2))?8:12)+side)
   apply(action)
+  return parts
+}
+function renderPose(ctx,data,sheet,action,index,x,y,walking){
+  ctx.imageSmoothingEnabled=false
+  const side=Number(action)%4,parts=poseCells(data,action,index,walking)
   ctx.save()
   ctx.translate(x,y)
   if(side===0)ctx.scale(-1,1)

@@ -5,20 +5,22 @@ const walkPreview={
     cancelAnimationFrame(this.timer)
     this.timer=null
     this.frames=null
-    this.scene=this.after=null
+    this.scene=this.after=this.camera=null
     $('cameraPreview').hidden=true
     $('walkTools').hidden=true
   },
   async begin(frames,ticket,nextPair){
     const sheet=new Image()
-    sheet.src='/sprite/0001.png'
-    const [res]=await Promise.all([fetch('/animation/0001'),sheet.decode()])
+    const key=nextPair&&paths.result.guideFrames.length?'0092':'0001'
+    sheet.src='/sprite/'+key+'.png'
+    const [res]=await Promise.all([fetch('/animation/'+key),sheet.decode()])
     if(!res.ok)throw Error('No se pudo cargar el personaje.')
     const {data}=await res.json()
     if(ticket!==paths.serial||!paths.active||!paths.testing)return
     this.frames=frames;this.sheet=sheet;this.data=data
     this.at=0
     if(nextPair){
+      this.camera=caveCamera(paths.result.art,data)
       this.scene=this.compose(maze.pair)
       this.after=this.compose(nextPair)
       $('cameraPreview').hidden=false
@@ -54,19 +56,23 @@ const walkPreview={
     this.at=i
     const end=i===this.frames.length-1
     const [x,y,facing,scale,camera,tick=i,walking=!end]=this.frames[i]
+    const guide=paths.result.guideFrames?.[i]
     const drawActor=(target,offset)=>{
       target.save()
       target.translate(x-offset,y)
       target.scale(scale/255,scale/255)
-      renderPose(target,this.data,this.sheet,(walking?8:12)+facing,Math.floor(tick/5),0,0)
+      const action=guide?(walking?17:guide[1]>3?12:13+guide[1]):walking?2:3
+      renderPose(target,this.data,this.sheet,action*4+facing,Math.floor(tick/5),0,0,walking)
       target.restore()
     }
     ctx.drawImage(this.backdrop,0,0)
     if(this.scene){
       const world=end?this.after:this.scene
       const view=$('cameraView').getContext('2d')
-      view.drawImage(world,-camera,0)
-      drawActor(view,camera)
+      view.putImageData(this.camera(paths.lightPhase+i,end,this.frames[i],guide,$('caveLight').checked),0,0)
+      const direction=['izquierda','derecha','frente','fondo','sin dirección']
+      $('guideDirection').textContent=guide?(guide[0]?
+        (guide[0]===905?'Paso superior':guide[0]===906?'Paso inferior':'Puerta '+guide[0])+' · '+direction[guide[1]]:'Sin salida indicada'):''
       if(end)ctx.drawImage(world,0,0)
       ctx.save()
       ctx.fillStyle='rgba(4,13,31,.55)'

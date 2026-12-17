@@ -49,18 +49,28 @@ const paths={
     $('crossing').onclick=()=>this.test(true,false,false,true)
     $('upperPass').onclick=()=>this.cross(53)
     $('lowerPass').onclick=()=>this.cross(117)
-    $('crossSeed').oninput=()=>this.crossOrigin(this.points[0])
+    const resetGuide=()=>this.crossOrigin(this.points[0])
+    $('crossSeed').oninput=resetGuide
+    $('entryDoor').onchange=resetGuide
+    $('guideHead').onchange=resetGuide
+    $('caveLight').onchange=()=>{if(walkPreview.frames)walkPreview.show(walkPreview.at)}
+    $('entryDoor').replaceChildren(new Option('Sin entrada','0'))
+    for(const n of [507,508,509,510,538])$('entryDoor').add(new Option('Puerta '+n,n))
     $('continueCross').onclick=()=>{
-      const {nextPair,seed,frames}=this.result
+      const {nextPair,seed,frames,nextTarget}=this.result
+      const entry=$('entryDoor').value,phase=(this.lightPhase+frames.length-1)%6
       maze.setPair(nextPair.join('-'))
       this.show()
       this.test(true,false,false,true)
       $('crossSeed').value=seed
-      this.crossOrigin(frames.at(-1).slice(0,2))
+      $('entryDoor').value=entry
+      this.crossOrigin(frames.at(-1).slice(0,2),nextTarget,phase)
     }
     this.test(false)
   },
-  crossOrigin(point){
+  crossOrigin(point,target=null,phase=0){
+    this.guideTarget=target
+    this.lightPhase=phase
     this.serial++
     walkPreview.reset()
     this.result=null
@@ -73,12 +83,13 @@ const paths={
     if(!this.crossing||!this.points.length)return
     if(!$('crossSeed').reportValidity()||!Number.isInteger($('crossSeed').valueAsNumber))
       return status('Introduce una semilla entera de 0 a 4294967295.',true)
-    this.crossOrigin(this.points[0])
+    this.crossOrigin(this.points[0],this.guideTarget,this.lightPhase)
     this.points.push([this.points[0][0]<320?319:320,y])
     this.preview()
   },
   test(value,linking=false,creating=false,crossing=false){
     walkPreview.reset()
+    this.guideTarget=null;this.lightPhase=0
     this.crossing=crossing
     $('crossing').setAttribute('aria-pressed',crossing)
     $('crossTools').hidden=!crossing
@@ -311,7 +322,8 @@ const paths={
   },
   async request(endpoint){
     const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({room:id,revision,shapes:this.shapes,templates:this.templates,links:[...this.edits.values()],points:this.points,crossing:this.crossing,seed:$('crossSeed').valueAsNumber,pair:maze.pair,layoutRevision:maze.data?.revision})})
+      body:JSON.stringify({room:id,revision,shapes:this.shapes,templates:this.templates,links:[...this.edits.values()],points:this.points,crossing:this.crossing,
+        guide:$('guideHead').checked,entry:Number($('entryDoor').value),guideTarget:this.guideTarget,seed:$('crossSeed').valueAsNumber,pair:maze.pair,layoutRevision:maze.data?.revision})})
     const data=await res.json()
     if(!res.ok)throw Error(data.error||'No se pudo procesar el mapa.')
     return data

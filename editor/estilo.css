@@ -151,3 +151,10 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #cameraPreview .row{flex-wrap:wrap;margin-top:8px;font-size:14px;gap:8px}
 #cameraView{max-width:640px;margin:12px auto 0}
 #crossing[hidden],#crossTools[hidden],#cameraPreview[hidden]{display:none}
+
+#guideHead,#caveLight{width:17px;height:17px;margin:0 6px 0 0;accent-color:var(--blue)}
+#cameraPreview{margin-top:12px}
+#cameraPreview label,#guideDirection{font-size:14px}
+#lightSwatches{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin:10px 0;color:var(--muted)}
+#lightSwatches i{width:26px;line-height:24px;text-align:center;border-radius:4px;color:white;font-style:normal;text-shadow:0 1px 3px #000;background:#102539}
+#lightSwatches i:nth-of-type(4){margin-left:6px}

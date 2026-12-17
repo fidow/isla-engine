@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.12 · El navegante y la luz en el editor
+
+La simulación de cruces admite la cabeza del navegante y una puerta de entrada opcional. Al continuar se conservan el destino de la guía, la semilla y la fase de luz. La cámara aplica las máscaras de profundidad y los ciclos de paleta. Los fondos y piezas actuales no usan los seis índices afectados. Las muestras de color permiten observar el ciclo.
+
+Se contrastaron 81 cruces y 4564 fotogramas de movimiento en 40 combinaciones siguiendo el procedimiento de 0.62.11 con el argumento `guide` y el archivo `guide-expected.txt`. Para comparar la imagen, compila `tests/camara_laberinto.cpp` en C++20 con la raíz y el directorio de `recursos.hpp` del juego como rutas de inclusión. Ejecuta `python tests/camara_laberinto.py <ejecutable>` con Playwright y Chromium. Se compararon 226 fotogramas completos de 320 × 144 en ambos sentidos, con guía y sin ella. Los seis índices se prueban además en una copia en memoria. La referencia de estas pruebas es el motor C++ propio. Falta comparar la cadencia con DOS.
+
 ## 0.62.11 · Cruces del laberinto en el editor
 
 En **Caminos → Simular cruce** se elige un origen y el paso superior o inferior. El editor reproduce la marcha y la cámara de 320 × 144, cambia la pieza abandonada y permite encadenar cruces con la nueva semilla. La prueba usa un personaje sin guía y sin puerta inicial. Se conserva la prueba estática de rutas.

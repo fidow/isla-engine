@@ -144,28 +144,60 @@ def _doors(room,layouts,pair,side):
     if (objects[538]['approach'][0]>=320)==side:yield objects[538]
     for number in (905,906):yield objects[number]
 
-def _can_guide(room,layouts,pair,side,pos):
-    # Catacombs::guide consume un sorteo si existe alguna opción, incluso
-    # sin la cabeza equipada. La vista previa no tiene puerta de entrada.
-    areas=room['areas']
-    start,_=nearest(areas,pos)
-    for obj in _doors(room,layouts,pair,side):
-        x,y=obj['approach']
-        if obj['id'] in (905,906):
-            _,seam=nearest(areas,[x,y])
-            if seam[0]!=320 or abs(seam[1]-y)>14:continue
-            _,goal=nearest(areas,[304 if side else 336,y])
-            if goal[0]==320 or (goal[0]>320)==side or abs(goal[1]-y)>14:continue
-        else:
-            _,goal=nearest(areas,[x,y])
-            if (goal[0]-x)**2+(goal[1]-y)**2>64:continue
-        end,_=nearest(areas,goal)
-        if start==end or any(a<=end<=b for a,b,_ in room['routes'][start]):return True
-    return False
+def _destination(room,obj,side):
+    x,y=obj['approach']
+    if obj['id'] in (905,906):x=304 if side else 336
+    return nearest(room['areas'],[x,y])[1]
 
-def crossing_preview(room,layouts,pair,points,seed):
+def _reachable(room,obj,side,pos):
+    x,y=obj['approach']
+    goal=_destination(room,obj,side)
+    if obj['id'] in (905,906):
+        _,seam=nearest(room['areas'],[x,y])
+        if seam[0]!=320 or abs(seam[1]-y)>14:return False
+        if goal[0]==320 or (goal[0]>320)==side or abs(goal[1]-y)>14:return False
+    elif (goal[0]-x)**2+(goal[1]-y)**2>64:return False
+    try:
+        return route_from(room,pos,goal)['path'][-1]==goal
+    except PathError:
+        return False
+
+def _pick(seed,choices):
+    seed=(seed*1664525+1013904223)&0xffffffff
+    return seed,choices[(seed>>8)%len(choices)]
+
+def _guide(room,doors,side,pos,entry,seed):
+    exits,steps=[],[]
+    fallback=None
+    for obj in doors:
+        if not _reachable(room,obj,side,pos):continue
+        if obj['id']==entry:fallback=obj
+        elif obj['id'] in (905,906):steps.append(obj)
+        else:exits.append(obj)
+    # Catacombs::guide solo sortea si hay una alternativa a la entrada.
+    if exits or steps:return _pick(seed,exits or steps)
+    return seed,fallback
+
+def _direction(room,obj,side,pos):
+    if obj is None:return 4
+    def distance2(p):return (p[0]-pos[0])**2+(p[1]-pos[1])**2
+    goal=_destination(room,obj,side)
+    if obj['id'] not in (905,906) and distance2(goal)<625:return 3
+    try:
+        path=route_from(room,pos,goal)['path']
+    except PathError:
+        path=[]
+    x,y=next((p for p in path if distance2(p)>25),goal)
+    dx,dy=x-pos[0],y-pos[1]
+    return (0 if dx<0 else 1) if abs(dx)>=abs(dy) else (3 if dy<0 else 2)
+
+def crossing_preview(room,layouts,pair,points,seed,guide=False,entry=0,target=None):
     """Cruce de 905/906 en coordenadas globales, tras rebuild de la pareja."""
     require(type(seed) is int and 0<=seed<=0xffffffff,'La semilla debe ser un entero de 0 a 4294967295.')
+    require(type(guide) is bool,'Indica si el navegante está equipado.')
+    require(type(entry) is int and entry in (0,507,508,509,510,538),'Entrada del laberinto desconocida.')
+    require(target is None or type(target) is int and target in (0,507,508,509,510,538,905,906),
+            'Destino del navegante desconocido.')
     active(room,layouts,pair)
     try:
         route=preview(room,points)['path']
@@ -175,16 +207,27 @@ def crossing_preview(room,layouts,pair,points,seed):
     x,y=points[1]
     require((x>=320)==side,'Pulsa el borde de la mitad en la que empieza el personaje.')
     # Las puertas preceden a las franjas, y las franjas a los adornos.
-    hit=next((o['id'] for o in _doors(room,layouts,pair,side)
+    doors=list(_doors(room,layouts,pair,side))
+    hit=next((o['id'] for o in doors
               if o['x']<=x<o['x']+o['width'] and o['y']<=y<o['y']+o['height']),None)
     require(hit in (905,906),'Selecciona el paso central visible de esta mitad.')
+    goal=None
+    if target:
+        goal=next((o for o in doors if o['id']==target),None)
+        require(goal and _reachable(room,goal,side,route[0]),'El destino del navegante ya no es accesible.')
+    elif guide and target is None:
+        seed,goal=_guide(room,doors,side,route[0],entry,seed)
     frames=[]
+    guide_frames=[]
+    view_side=side
     path=[]
     visited=[]
     def append(scene,frame,camera,tick,moving):
         area,_=nearest(scene['areas'],frame[:2])
         if not visited or visited[-1]!=area:visited.append(area)
         frames.append(frame+[camera,tick,moving])
+        if guide:
+            guide_frames.append([goal['id'] if goal else 0,_direction(scene,goal,view_side,frame[:2])])
     def waypoint(pos):
         if not path or path[-1]!=pos:path.append(pos)
 
@@ -202,6 +245,9 @@ def crossing_preview(room,layouts,pair,points,seed):
         raise PathError('El personaje no llega a cruzar el borde desde este punto.')
     edge=frame[:2]
     waypoint(edge)
+    # checkEdge cambia la mitad antes de mover la cámara. Hasta que termina
+    # el desplazamiento se conserva la puerta elegida para la pareja original.
+    view_side=1-side
     try:
         continuation=route_from(room,edge,[304 if side else 336,edge[1]])['path']
     except PathError:
@@ -220,19 +266,48 @@ def crossing_preview(room,layouts,pair,points,seed):
     choices=[i for i,p in enumerate(layouts,1) if i!=pair[side] and
              east(layouts,i)==side and p['group']==layouts[pair[0]-1]['group']]
     require(choices,'No hay otra pieza del mismo grupo para sustituir esta mitad.')
-    seed=(seed*1664525+1013904223)&0xffffffff
     next_pair=pair.copy()
-    next_pair[side]=choices[(seed>>8)%len(choices)]
+    seed,next_pair[side]=_pick(seed,choices)
     scene=dict(room,areas=[a.copy() for a in room['areas']])
     rebuild(scene,layouts,next_pair)
     _,final=nearest(scene['areas'],walking[-1][:2])
     last=walk_frames(scene,[final])[0]
     last[2]=walking[-1][2] if len(walking)>1 else frame[2]
     waypoint(final)
+    # advanceCamera actualiza la guía incluso si la cabeza no está equipada.
+    seed,goal=_guide(scene,_doors(scene,layouts,next_pair,view_side),view_side,final,entry,seed)
     append(scene,last,(1-side)*320,duration,False)
-    if _can_guide(scene,layouts,next_pair,1-side,final):
-        seed=(seed*1664525+1013904223)&0xffffffff
-    return dict(path=path,areas=visited,frames=frames,nextPair=next_pair,seed=seed)
+    return dict(path=path,areas=visited,frames=frames,nextPair=next_pair,seed=seed,
+                guideFrames=guide_frames,nextTarget=goal['id'] if goal else 0)
+
+def camera_art(assets,layouts,pair,next_pair,guide):
+    """Conserva los índices de paleta incluso si dos colores coinciden."""
+    from base64 import b64encode
+    from PIL import Image
+
+    def encode(data):
+        return b64encode(data).decode('ascii')
+
+    def raster(path):
+        with Image.open(assets/path) as image:
+            require(image.mode in ('1','P'),'El laberinto requiere PNG indexados y máscaras de un bit.')
+            return Image.frombytes('L',image.size,bytes(image.getdata()))
+
+    # En la sala 39 todas las zonas usan el único plano de profundidad.
+    def compose(pieces):
+        image=raster('backgrounds/0039.png')
+        mask=raster('masks/0039-1.png')
+        for piece in pieces:
+            for number,x,y in layouts[piece-1]['layers']:
+                image.paste(raster(f'objects/0039-{number:04}.png'),(x,y))
+                mask.paste(raster(f'object-masks/0039-{number:04}-1.png'),(x,y))
+        return dict(image=encode(image.tobytes()),mask=encode(mask.tobytes()))
+
+    key='0092' if guide else '0001'
+    atlas=raster(f'sprites/{key}.png')
+    return dict(before=compose(pair),after=compose(next_pair),
+                palette=json.loads((assets/'palettes/0039.json').read_bytes()),
+                sprite=encode(atlas.tobytes()),stride=atlas.width)
 
 def protect_connections(before,after,layouts,touched):
     # Una edición del mapa base afecta también a las parejas que no se ven en pantalla.

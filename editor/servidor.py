@@ -25,6 +25,7 @@ static['/ramas.css']=base/'ramas.css'
 static['/salas']=base/'salas.html'
 static['/salas.js']=base/'salas.js'
 static['/pose.js']=base/'pose.js'
+static['/camara.js']=base/'camara.js'
 static['/recorrido.js']=base/'recorrido.js'
 static['/caminos.js']=base/'caminos.js'
 static['/laberinto.js']=base/'laberinto.js'
@@ -379,7 +380,10 @@ class Editor(BaseHTTPRequestHandler):
                         if request.get('crossing'):
                             if name!='0039' or pair is None:
                                 raise PathError('Elige dos piezas del laberinto para simular el cruce.')
-                            result=laberinto.crossing_preview(data,layouts,pair,request['points'],request['seed'])
+                            guide=request.get('guide',False)
+                            result=laberinto.crossing_preview(data,layouts,pair,request['points'],request['seed'],
+                                guide,request.get('entry',0),request.get('guideTarget'))
+                            result['art']=laberinto.camera_art(self.server.assets,layouts,pair,result['nextPair'],guide)
                             return self.send(200,result)
                         result=preview(data,request['points'])
                         if name=='0039' and pair is not None:
