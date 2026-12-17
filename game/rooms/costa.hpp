@@ -839,40 +839,103 @@ class Coast : public Mirador {
     bool treasureShirt()const{return excavation.complete&&!lostCargo(729);}
     // EN y EX de la sala 14 cambian la preposición según la sala actual.
     static bool galleyUse(int id){return id==409||id==449||id==721||id==729;}
-    int cargoId(int row)const{
-        if(cabin.page==5)return row==0&&extraCargo()?892:row==1&&supplies.flame?951:row==2&&treasureShirt()?729:0;
-        if(cabin.page==2&&row==2)return carriedPetal()?670:hasStapleRemover()?892:0;
+    int cargoId(int row)const{return cargoId(cabin.page,row);}
+    int cargoId(int page,int row)const{
+        if(page==5)return row==0&&extraCargo()?892:row==1&&supplies.flame?951:row==2&&treasureShirt()?729:0;
+        if(page==2&&row==2)return carriedPetal()?670:hasStapleRemover()?892:0;
         static constexpr int ids[][5]={{departure::leaflets[0].id,departure::navigationLeaflet.id,departure::leaflets[2].id,80,92},{81,88,800,683,449},{391,721,0,940,497},
                                       {182,175,91,904,409},{183,251,108,105,95}};
-        return ids[cabin.page][row];
+        return ids[page][row];
     }
     std::array<std::u32string,5> cargo()const{
-        auto items=manifest();
+        auto items=manifest(cabin.page);
         for(int i=0;i<5;++i)if(lostCargo(cargoId(i)))items[i].clear();
         return items;
     }
-    std::array<std::u32string,5> manifest()const{
-        if(cabin.page==5)return {extraCargo()?prison.title(892):U"",supplies.flame?departure::lines.at("burningMassName").front():U"",treasureShirt()?U"camiseta del tesoro":U"",U"",U""};
-        if(!cabin.page)return {departure::leaflets[0].label,departure::navigationLeaflet.label,departure::leaflets[2].label,
+    std::array<std::u32string,5> manifest(int page)const{
+        if(page==5)return {extraCargo()?prison.title(892):U"",supplies.flame?departure::lines.at("burningMassName").front():U"",treasureShirt()?U"camiseta del tesoro":U"",U"",U""};
+        if(!page)return {departure::leaflets[0].label,departure::navigationLeaflet.label,departure::leaflets[2].label,
                               cabin.book?U"libro polvoriento":U"",cabin.bookmark?U"marcapágina":U""};
-        if(cabin.page==1)return {cabin.pen?U"pluma":U"",cabin.ink?U"tinta":U"",yard.compass?U"brújula magnética":U"",
+        if(page==1)return {cabin.pen?U"pluma":U"",cabin.ink?U"tinta":U"",yard.compass?U"brújula magnética":U"",
                                 yard.card?U"tarjeta de visita":U"",vendor.owns?U"mapa":U""};
-        if(cabin.page==3)return {supplies.cereal?U"cereal":U"",
+        if(page==3)return {supplies.cereal?U"cereal":U"",
             supplies.prize?departure::lines.at(supplies.identified?"keyName":"prize").front():U"",
             supplies.paper?U"trozo de papel":U"",supplies.paper?U"palos de canela":U"",shop.mintBought?U"pastillas de menta":U""};
-        if(cabin.page==4)return {supplies.pan?U"cacerola":U"",supplies.flag&&!stew.added[departure::Stew::Flag]?U"Bandera Pirata":U"",
+        if(page==4)return {supplies.pan?U"cacerola":U"",supplies.flag&&!stew.added[departure::Stew::Flag]?U"Bandera Pirata":U"",
                               supplies.wine?U"buen vino":U"",stew.portion?U"pólvora":U"",
                               supplies.holdRope?departure::lines.at("holdRopeName").at(supplies.cuts):U""};
         return {voodoo.chicken&&!stew.added[departure::Stew::Chicken]?U"pollo de goma":U"",carla.hasShirt(barTalk.memory)?U"camiseta":U"",
                 carriedPetal()?U"pétalo":hasStapleRemover()?prison.title(892):U"",pier::lines.at("letter").front(),purse.balance?purse.name():U""};
     }
+    // SC 9. La lista conserva la referencia al objeto aunque cambie la fila visible.
+    struct CargoEntry { int page,row,id; std::u32string name; };
+    std::vector<CargoEntry> packedCargo()const{
+        std::vector<CargoEntry> entries;
+        for(int page=0;page<6;++page){
+            auto items=manifest(page);
+            for(int i=0;i<5;++i){
+                int id=cargoId(page,i);
+                if(!items[i].empty()&&!lostCargo(id))entries.push_back({page,i,id,std::move(items[i])});
+            }
+        }
+        return entries;
+    }
+    static constexpr int cargoRows=6;
+    static int lastOffset(int count){return std::max(0,count-cargoRows);}
+    int offset(int count)const{return std::clamp(cargoScroll,0,lastOffset(count));}
+    void scrollCargo(int delta){
+        int count=int(packedCargo().size());
+        cargoList=true;
+        cargoScroll=std::clamp(offset(count)+delta,0,lastOffset(count));
+    }
+    int arrowAt(Point p,int count)const{
+        if(p.x<149||p.x>=165||p.y<153||p.y>=200)return 0;
+        if(p.y>=176&&offset(count)<lastOffset(count))return 1;
+        return p.y<177&&offset(count)>0?-1:0;
+    }
+    void drawCargoList(const std::vector<InventorySlot>& slots){
+        int count=int(packedCargo().size());
+        auto arrow=[&](int direction,int y,std::u32string_view glyphs){
+            int color=arrowAt(actions.cursor,count)==direction?9:1;
+            for(int i=0;i<3;++i)screen.label(glyphs.substr(2*i,2),{149,y+8*i},color);
+        };
+        if(offset(count)>0)arrow(-1,153,U"\x01\x02\x05\x06\x07\x08");
+        if(offset(count)<lastOffset(count))arrow(1,176,U"\x09\x0a\x05\x06\x03\x04");
+        for(const auto& slot:slots){
+            auto name=std::u32string_view(slot.name);
+            while(!name.empty()&&screen.textWidth(name)>144)name.remove_suffix(1);
+            screen.label(name,slot.origin,slot.contains(actions.cursor)||selectedItem()==slot.id?13:5);
+        }
+    }
+    void chooseCargo(int index,bool secondary){
+        if(!secondary&&actions.selected==Verb::Walk)return;
+        auto items=packedCargo();
+        int at=offset(int(items.size()))+index;
+        if(index<0||index>=cargoRows||at>=int(items.size()))return;
+        const auto& entry=items[at];
+        cabin.page=entry.page;
+        useCargoRow(entry.row,secondary);
+    }
     void readCargo(Point p,bool secondary){
+        if(p.x>=0&&p.x<63&&p.y>=189){
+            cargoList=!cargoList;
+            cargoScroll=0;
+            return;
+        }
+        if(cargoList){
+            if(int delta=arrowAt(p,int(packedCargo().size())))scrollCargo(delta);
+            else if(p.x>=176&&p.y>=152&&p.y<200)chooseCargo((p.y-152)/8,secondary);
+            return;
+        }
         if(p.x>=63&&p.x<150&&p.y>=189){
             cabin.page=(cabin.page+1)%((extraCargo()||supplies.flame||treasureShirt())?6:5);
             if(food.selected!=176)selectVerb(Verb::Walk);
         }
         if(p.x<157||p.y<153||p.y>=198)return;
         int row=(p.y-153)/9;
+        useCargoRow(row,secondary);
+    }
+    void useCargoRow(int row,bool secondary){
         if(cargo()[row].empty())return;
         // SC 2 despacha al primer objeto. Usar la cacerola con el
         // quitagrapas ejecuta OC 176, en el orden inverso responde OC 892.
@@ -1701,12 +1764,24 @@ class Coast : public Mirador {
         selectVerb(Verb::Walk);
         return true;
     }
+public:
+    bool cargoList=false;
+    int cargoScroll=0;
     Slots inventorySlots()const{
         Slots slots;
         auto add=[&](int id,std::u32string name,int row,int x=157,int end=320){
             if(!name.empty())slots.push_back({id,std::move(name),{x,153+row*9},end});
         };
         if(aboard()){
+            if(cargoList){
+                auto entries=packedCargo();
+                int count=int(entries.size()),start=offset(count);
+                for(int i=0;i<cargoRows&&start+i<count;++i){
+                    auto& item=entries[start+i];
+                    slots.push_back({item.id,std::move(item.name),{176,152+8*i},320,8});
+                }
+                return slots;
+            }
             auto items=cargo();
             for(int i=0;i<5;++i)add(cargoId(i),items[i],i);
             return slots;
@@ -1743,6 +1818,7 @@ class Coast : public Mirador {
         }
         return slots;
     }
+private:
     int selectedItem()const{return spadeSelected?410:food.selected;}
     static int originalItem(int id){
         constexpr int kitchenIds[]={331,333,378};
@@ -1753,6 +1829,12 @@ class Coast : public Mirador {
         for(auto& slot:slots){
             if(slot.id==selectedItem())first=&slot;
             if(slot.contains(actions.cursor))hover=&slot;
+        }
+        Slot hidden{};
+        if(!first&&aboard()&&cargoList&&selectedItem()>0){
+            for(auto& item:packedCargo())if(item.id==selectedItem()){
+                hidden.id=item.id;hidden.name=std::move(item.name);first=&hidden;break;
+            }
         }
         if(location==Location::Tent&&show.inventory()&&first&&actions.selected==Verb::Give){
             Point world{actions.cursor.x+screen.camera,actions.cursor.y};
@@ -1809,6 +1891,10 @@ class Coast : public Mirador {
                 std::optional<Verb> hint;
                 auto title=commandTitle(slots,&hint);
                 actions.drawCommand(screen,title,{},hint);
+            }
+            if(aboard()){
+                screen.label(cargoList?U"Páginas":U"Lista",{2,189},14);
+                if(cargoList){drawCargoList(slots);return;}
             }
             for(auto& slot:slots)screen.label(slot.name,slot.origin,selectedItem()==slot.id?14:11);
             if(aboard()){
@@ -2220,7 +2306,9 @@ public:
         if(inIntro()||location==Location::Chapter||location==Location::Island||pole.moving()||!talk.pages.empty())return;
         if(talk.active()){
             if(code>='1'&&code<='9')talk.select(code-'1');
-        }else for(auto& btn:verbs)if(btn.key==code){selectVerb(btn.verb);}
+        }else if(aboard()&&(code=='q'||code=='a'))scrollCargo(code=='q'?-1:1);
+        else if(aboard()&&cargoList&&code>='1'&&code<='6')chooseCargo(code-'1',false);
+        else for(auto& btn:verbs)if(btn.key==code){selectVerb(btn.verb);}
     }
     void updateBarPose(){
         town.pirates.pose=barTalk.guest==tavern::Guest::Leaders&&!barTalk.pages.empty()?barTalk.pages.current().pose:0;
@@ -2527,6 +2615,7 @@ public:
         }
         if(p.y>=144){
             spadeSelected=false;
+            if(aboard()&&cargoList&&p.x>=149){readCargo(p,secondary);return;}
             int index=actions.hit(p);
             if(location==Location::House&&house.birdPanel()){
                 house.birdVerb=index;food.selected=-1;actions.selected=Verb::Walk;

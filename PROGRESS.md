@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.50 · Lista de seis objetos en el barco
+
+La [lista del inventario](research/inventario_seis.md) muestra hasta seis filas, con flechas y atajos Q y A. Se puede seleccionar por número o pulsar el objeto. Desplazar la lista conserva la orden en curso, incluso cuando el objeto seleccionado sale de la vista. La vista por páginas sigue disponible.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `lista_barco.py`, `travesia.py` y `fuego_cocina.py`. Se han revisado total o parcialmente 1.601 de 1.649 bloques. Quedan 48 sin revisar.
+
+La lista emplea el orden de las páginas del barco. Los guiones originales consultan la posición de cada objeto en el inventario del actor. Falta reproducir el orden de adquisición y el salto al final tras recoger un objeto.
+
 ## 0.62.49 · Recuperación de la espada y regreso al muelle
 
 La [salida del agua](research/salida_agua.md) proyecta los tres destinos sobre el fondo a altura 128. Tras coger el ídolo, Guybrush solo se detiene ante la espada si se la quitaron. La espada desaparece quince pasos después de la última frase y la marcha se reanuda otros quince pasos más tarde. La escalada usa ocho cuadros del traje 35. El traje 66 muestra cómo asoma por el muelle antes del reencuentro o del secuestro.

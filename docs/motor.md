@@ -1,6 +1,10 @@
 # Compilar y jugar con el motor independiente
 
-## Inventario del barco (0.62.48)
+## Inventario del barco
+
+A bordo, pulsa **Lista** para ver seis objetos a la vez. Usa **Q** para subir una fila y **A** para bajar, o pulsa las flechas junto a los nombres. También puedes pulsar Q o A desde las páginas para abrir la lista. Elige un verbo y pulsa **1 a 6** o haz clic en la fila correspondiente. Para probarlo en la cocina, elige **Usar**, selecciona el cereal, desplázate hasta que ya no se vea y pulsa el caldero. La orden conserva el ingrediente.
+
+**Páginas** vuelve a la página del último objeto elegido. La lista sigue el orden de las páginas y omite huecos y objetos consumidos. Al cargar una partida vuelves a la vista por páginas.
 
 Abre **F8 → Viaje → Bodega** y pulsa **Objetos >** para pasar de página. Selecciona **Usar** y pulsa un objeto. En la cocina, los mismos cuatro objetos esperan que elijas un destino. Para comparar las respuestas sin alterar tu partida, salta a **F8 → Viaje → Cocina** y vuelve con **F9**.
 

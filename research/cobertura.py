@@ -25,6 +25,7 @@ def partial(room,names,code,feature):
         links[key]=(code,feature)
 
 coast='game/rooms/costa.hpp'
+partial(10,'SC9',coast,'Lista de seis objetos del barco, desplazamiento de una fila, límites y visibilidad de las flechas')
 town='game/rooms/pueblo.hpp'
 kitchen='game/rooms/cocina.hpp'
 island='game/rooms/isla.hpp'

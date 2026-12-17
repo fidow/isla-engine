@@ -1,0 +1,44 @@
+# Las seis filas del inventario
+
+Los guiones comunes de LF 10 están en el disco 1. Los desplazamientos de instrucciones se dan en hexadecimal. Las posiciones son píxeles de la pantalla de 320 × 200.
+
+## Posiciones y atajos
+
+SC 1 carga las abscisas en 03F7 y las ordenadas en 0402. SC 22 selecciona la fuente 1 en 0000 y crea los rótulos en 023A–02BC con color 5 y resaltado 13. El número corresponde al puesto visible y cambia de objeto al desplazarse.
+
+| Tecla | Verbo | Variable del objeto | Posición |
+| --- | --- | --- | --- |
+| 1 | 101 | 134 | (176,152) |
+| 2 | 102 | 135 | (176,160) |
+| 3 | 103 | 136 | (176,168) |
+| 4 | 104 | 137 | (176,176) |
+| 5 | 105 | 138 | (176,184) |
+| 6 | 106 | 139 | (176,192) |
+| Q | 107 | Retroceder una fila | (149,153) |
+| A | 108 | Avanzar una fila | (149,176) |
+
+En 02D6 y 02F4, las flechas usan colores 1, 9 y 8 para normal, resaltado y atenuado. La superior combina los glifos 1–2, 5–6 y 7–8. La inferior usa 9–10, 5–6 y 3–4. Cada glifo mide 8 × 8, de modo que las dos imágenes de 16 × 24 comparten la línea 176. En 0312, la frase de acción es el verbo 100, centrado en (160,144) y de color 3.
+
+## Desplazamiento y altas
+
+SC 1 instala SC 9 en 0628 como guion de inventario. La variable 118 cuenta los objetos que quedan por encima de la primera fila. El número de objetos es el del protagonista actual.
+
+* En 0000–0043 SC 9 corrige los valores negativos y vuelve a cero con seis objetos o menos. Si hay más de seis y recibe un argumento distinto de cero, va al último grupo de seis. En cualquier otro caso limita el desplazamiento al máximo posible.
+* En 0048–007A vincula las seis etiquetas y las apaga. En 0084–00BE consulta `findInventory` para los puestos 1 a 6 más el desplazamiento. Guarda cada resultado en las variables 134 a 139 y activa solo los puestos con objeto.
+* En 00C5–0105 muestra la flecha superior si el desplazamiento es positivo y la inferior si quedan más de seis objetos contando desde la primera fila visible. Las apaga cuando no sirven. Con siete objetos se alterna entre 1–6 y 2–7.
+
+La referencia local de SCUMM en `script_v5.cpp` llama a `runInventoryScript(1)` al recoger. En `object.cpp`, para esta versión, cambiar propietario o nombre pasa cero. En `script.cpp` ese argumento llega al primer parámetro de SC 9. Por tanto, recoger lleva al final y retirar conserva la posición mientras sea posible. SC 17 en 004E–005B restaura los verbos y llama a SC 9 sin argumento antes de reanudar SC 23.
+
+## Clic, teclado y puntero
+
+SC 4 en 030D–0328 resta o suma **una fila** y encadena SC 9 sin argumento. En 032B–036C, si el verbo sigue siendo Ir a, ignora los puestos 101–106. En otro caso resta 101 al identificador de puesto y lee la variable correspondiente. Si hay preposición en 110 actualiza el segundo objeto (109). De lo contrario actualiza el primero (108). En 0411–0451 espera al complemento cuando lo necesita y envía la orden completa.
+
+La sugerencia puede cambiar el verbo antes de ese control. En 0000–001B, con dos botones, el secundario adopta la sugerencia de 181 cuando existe y no hay preposición. En modo de un botón, 001E–002F exige primer objeto, sugerencia e Ir a.
+
+SC 23 en 0007–0024 detecta el inventario bajo el puntero con `x > 168` e `y > 152`. El índice es la división entera de `y − 152` por 8. Por eso la primera fila de detección empieza en 153 aunque se dibuje en 152. En 00CC–0110 evita repetir el primer objeto como complemento y, con Ir a, descarta como primer objeto lo que ya se posee.
+
+Esta detección del puntero tiene un alcance distinto al clic. En la referencia local, `verbs.cpp` usa `findVerbAtPos` para los rectángulos de los rótulos activos. `checkExecVerbs` trata la tecla de un rótulo activo como un clic primario sobre él. Los códigos de teclado de SC 22 son 49–54, 113 y 97.
+
+## Control reproducible
+
+`python -B research/inventario_seis.py` compara SC 9 completo y los tramos relacionados de SC 1, 4, 17, 22 y 23 contra los discos de `MONKEY`. Comprueba los listados de los seis rótulos y las dimensiones de los glifos en `assets/fonts/1.json`. La entrega de eventos del intérprete se estudió en el código de referencia y queda fuera de ese control estático.

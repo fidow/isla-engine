@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+La [lista de seis objetos](research/inventario_seis.md) está disponible en el barco. Quedan el orden de adquisición, el desplazamiento automático al recoger objetos y la integración en tierra.
+
 En la [salida del agua](research/salida_agua.md) falta cotejar en DOS el ritmo de la escalada, la paleta al límite del aire y la variante sin disco fijo.
 
 En el [inventario de la cocina](research/inventario_cocina.md) queda por comprobar si hay una orden que permita iniciar el uso del fuego con el pétalo desde la interfaz original.

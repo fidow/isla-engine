@@ -19,8 +19,9 @@ struct InventorySlot {
     std::u32string name;
     Point origin;
     int end;
+    int height=9;
     bool contains(Point p)const{
-        return p.x>=(origin.x==261?255:origin.x)&&p.x<end&&p.y>=origin.y&&p.y<origin.y+9;
+        return p.x>=(origin.x==261?255:origin.x)&&p.x<end&&p.y>=origin.y&&p.y<origin.y+height;
     }
 };
 struct ActionColors { int verb=2,selected=11,title=11,hover=14; };

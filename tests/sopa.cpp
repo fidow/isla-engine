@@ -1,9 +1,79 @@
-#include "game/puzzles/sopa.hpp"
+#include "game/debug.hpp"
 #include <iostream>
 using namespace lookout;
 using namespace lookout::departure;
 #define CHECK(test) do{if(!(test)){std::cerr<<__LINE__<<" "<<#test<<"\n";return 1;}}while(false)
+static int checkCargo(){
+    auto visit=debug::create(debug::destinations[debug::Recipe]);
+    CHECK(visit&&visit->location==Location::Galley);
+    auto& g=*visit;
+    g.draw();
+    CHECK(!g.cargoList);
+    g.key('a');
+    CHECK(g.cargoList&&g.cargoScroll==1);
+    g.click({153,157});
+    CHECK(g.cargoScroll==0);
+    g.click({20,193});
+    CHECK(!g.cargoList);
+    g.key('q');
+    CHECK(g.cargoList&&g.cargoScroll==0);
+    const auto first=g.inventorySlots();
+    CHECK(first.size()==6);
+    for(int i=0;i<6;++i){
+        CHECK(first[i].origin.x==176&&first[i].origin.y==152+8*i);
+        CHECK(first[i].contains({176,159+8*i})&&!first[i].contains({176,160+8*i}));
+        CHECK(first[i].id>0&&!first[i].name.empty());
+    }
+    g.key('1');
+    CHECK(g.actions.selected==isla::Verb::Walk&&g.food.selected<=0&&g.talk.pages.empty());
+    g.click({153,180});
+    CHECK(g.cargoScroll==1);
+    const auto second=g.inventorySlots();
+    CHECK(second.size()==6);
+    for(int i=0;i<5;++i)CHECK(second[i].id==first[i+1].id);
+    g.click({153,157});
+    g.click({153,157});
+    CHECK(g.cargoScroll==0);
+    g.click({20,193});
+    CHECK(!g.cargoList);
+    g.click({20,193});
+    CHECK(g.cargoList);
+    int cereal=-1;
+    for(int i=0;i<40;++i){
+        auto rows=g.inventorySlots();
+        CHECK(rows.size()==6);
+        for(int j=0;j<6;++j)if(rows[j].id==182)cereal=g.cargoScroll+j;
+        int before=g.cargoScroll;
+        g.key('a');
+        if(g.cargoScroll==before)break;
+        CHECK(g.cargoScroll==before+1);
+    }
+    const int limit=g.cargoScroll;
+    CHECK(cereal>=5&&cereal<limit);
+    g.key('a');g.click({153,180});
+    CHECK(g.cargoScroll==limit);
+    for(int i=0;i<=limit;++i)g.key('q');
+    CHECK(g.cargoScroll==0);
+    // El mismo ingrediente ocupa sucesivamente las filas 6 a 1.
+    for(int i=0;i<cereal-5;++i)g.key('a');
+    for(int row=5;row>=0;--row){
+        CHECK(g.inventorySlots().at(row).id==182);
+        g.key('u');
+        g.key(char('1'+row));
+        CHECK(g.food.selected==182&&g.actions.selected==isla::Verb::Use);
+        if(row)g.key('a');
+        CHECK(g.food.selected==182);
+    }
+    g.click({153,180});
+    CHECK(g.cargoScroll==cereal+1&&g.food.selected==182);
+    CHECK(g.commandTitle().starts_with(U"Usar cereal con"));
+    g.click({196-g.screen.camera,94});
+    for(int t=0;t<200&&!g.stew.added[Stew::Cereal];++t)g.step();
+    CHECK(g.stew.added[Stew::Cereal]&&g.stew.added.count()==1);
+    return 0;
+}
 int main(){
+    if(checkCargo())return 1;
     Supplies stock;
     {
         Supplies ship;
