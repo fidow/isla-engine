@@ -529,6 +529,60 @@ static void checkBeachVisit(){
         }
     }
 }
+static void checkOpticRooms(){
+    using namespace departure;
+    using L=Location;
+    auto scene=debug::create(debug::destinations[debug::RiverStart]);
+    CHECK(scene);
+    auto& land=scene->landing;
+    auto& atlas=land.atlas;
+    auto& hero=scene->hero;
+    auto& text=land.text;
+    atlas.optic=Atlas::Spyglass;
+    scene->cabin.page=6;
+    for(auto verb:{Verb::Look,Verb::Use}){
+        scene->actions.selected=verb;
+        scene->click({170,156});
+        CHECK(text.remainingPages()==1);
+        CHECK(text.current().text==replies::lines.at(verb==Verb::Look?"look":"other")[0]);
+        text.clear();
+    }
+    // El mismo instrumento cambia de comportamiento al pasar de un sitio a otro.
+    for(auto room:{L::Summit,L::Terrace}){
+        atlas.examineOptic(room,Verb::Look,hero,text);
+        CHECK(atlas.telescope.busy()&&atlas.telescope.summitView==(room==L::Summit));
+        atlas.telescope.skip(hero,text);
+        atlas.examineOptic(L::Fort,Verb::Use,hero,text);
+        CHECK(!atlas.telescope.busy()&&text.current().text==departure::lines.at("opticUse")[0]);
+        text.clear();
+    }
+    atlas.examineOptic(L::River,Verb::Open,hero,text);
+    CHECK(atlas.optic==Atlas::Lens);text.clear();
+    for(auto room:{L::River,L::Terrace,L::Summit,L::Fort}){
+        atlas.examineOptic(room,Verb::Look,hero,text);
+        CHECK(text.current().text==departure::lines.at("lensLook")[0]);
+        text.clear();
+        atlas.useLens(room,room==L::River?191:194,hero,text);
+        CHECK(!atlas.water.busy()&&!atlas.telescope.busy());
+        CHECK(text.current().text==replies::lines.at("other")[0]);
+        text.clear();
+    }
+    for(int x:{79,80,249,250,255,260,261}){
+        hero.pos={x,136};
+        atlas.useLens(L::River,194,hero,text);
+        CHECK(atlas.water.onDam==(x>=250&&x<=260));
+        int duration=x<80?6:45;
+        for(int tick=0;tick<duration;++tick){
+            CHECK(atlas.water.busy()&&atlas.water.elapsed==tick&&hero.pose==10);
+            CHECK(text.empty()&&hero.facing==Left);
+            atlas.water.step(hero,text);
+        }
+        CHECK(!atlas.water.busy()&&!hero.pose&&atlas.optic==Atlas::Lens);
+        CHECK(text.empty()==(x>=80));
+        if(x<80)CHECK(text.current().text==departure::lines.at("focusShade")[0]);
+        text.clear();
+    }
+}
 static void checkIdolGesture(){
     using namespace departure;
     for(int id:{734,735,736,737,738,739,740,741,743}){
@@ -1136,6 +1190,7 @@ int main(){
     checkSeaBirds();
     checkVultures();
     checkBeachVisit();
+    checkOpticRooms();
     checkIdolGesture();
     checkSanctuary();
     checkPlazaNames();

@@ -188,6 +188,23 @@ int main(){
             }
         }
     }
+    // Sala 15, LS 200. La lente se coloca veinte píxeles a la izquierda de Guybrush.
+    for(int x:{79,80}){
+        using Water=lookout::departure::RiverState;
+        Water water;
+        isla::Actor hero{lookout::guybrush,{x,120},isla::Right,{}};
+        isla::Dialogue text;
+        water.focus(hero);
+        const int duration=x<80?6:45;
+        for(int tick=0;tick<duration;++tick){
+            if(water.phase!=Water::Focus||water.elapsed!=tick||!text.empty()||hero.pose!=10)return 625;
+            water.step(hero,text);
+        }
+        if(water.busy()||hero.pose||!water.noticedSun)return 626;
+        if(x<80){
+            if(text.remainingPages()!=1||text.current().text!=lookout::departure::lines.at("focusShade").front())return 627;
+        }else if(!text.empty())return 628;
+    }
     // OC 191 y 192 son dos zonas de la misma presa. La lente se usa con el sol (194).
     for(int id:{191,192}){
         using Atlas=lookout::departure::Atlas;
@@ -230,16 +247,31 @@ int main(){
         if(!scene->landing.atlas.water.primed||scene->landing.atlas.powder||scene->landing.atlas.water.flowing)return 527;
         if(!reload(" POWDER 0 1 1")||!scene->landing.atlas.water.primed||scene->landing.atlas.powder)return 528;
         if(!select(0,843)||!target({273,18},194))return 529;
-        bool animated=false;
-        for(int i=0;i<300&&scene->location==lookout::Location::River;++i){
-            scene->step();
-            if(scene->landing.atlas.water.busy()){
-                if(!animated&&!saveGame(*scene).empty())return 530;
-                animated=true;
-                scene->draw();
+        using Water=lookout::departure::RiverState;
+        auto& water=scene->landing.atlas.water;
+        for(int t=0;t<120&&!water.busy();++t)scene->step();
+        if(!water.onDam||!saveGame(*scene).empty())return 530;
+        auto actual=std::make_unique<isla::Screen>(scene->screen);
+        auto expected=std::make_unique<isla::Screen>(*actual);
+        for(int tick=0;tick<45;++tick){
+            if(water.phase!=Water::Focus||water.elapsed!=tick)return 629;
+            actual->pixels.fill(0);expected->pixels.fill(0);
+            water.drawFocus(*actual,scene->hero);
+            scene->hero.render(*expected,0,255,false);
+            if(tick>=6){
+                isla::Actor spot{lookout::departure::sunFocus,{232,115},isla::Front,{},5*((tick-6)/3),6};
+                spot.render(*expected,0,255,false);
             }
+            if(actual->pixels!=expected->pixels)return 633;
+            scene->draw();
+            scene->step();
         }
-        if(!animated||scene->location!=lookout::Location::Center||scene->hero.pos!=isla::Point{148,151})return 531;
+        if(water.phase!=Water::Blast||water.elapsed!=0)return 630;
+        for(int i=0;i<300&&scene->location==lookout::Location::River;++i){
+            scene->draw();
+            scene->step();
+        }
+        if(scene->location!=lookout::Location::Center||scene->hero.pos!=isla::Point{148,151})return 531;
         if(scene->landing.atlas.water.busy()||scene->landing.atlas.water.primed||!scene->landing.atlas.water.flowing)return 532;
         if(!reload(" POWDER 0 1 0")||!scene->landing.atlas.water.flowing||scene->landing.atlas.water.primed)return 533;
         scene->landing.atlas.water.primed=true;
@@ -1123,6 +1155,36 @@ int main(){
         if(island->landing.text.empty()||island->landing.text.current().text!=lookout::departure::lines.at("hermanFort0244").front())return 381;
         island->skip();run(2);
         if(island->landing.atlas.visitor.talk.topics()!=std::vector<std::string>{"052F","0592","0727"})return 382;
+        // SC 154. Cada cuadro dura tres pasos. Las esperas de 60 y 30 duran 30 y 15.
+        using Scope=lookout::departure::Telescope;
+        auto scopePhase=[&](Scope::Stage stage,int duration){
+            auto& view=island->landing.atlas.telescope;
+            auto image=std::make_unique<isla::Screen>(island->screen);
+            auto first=std::make_unique<isla::Screen>(*image);
+            for(int t=0;t<duration;++t){
+                if(view.stage!=stage||view.tick!=t||!island->landing.text.empty())return false;
+                island->draw();
+                // Aislar el traje 100 para que las aves de fondo no alteren la comparación.
+                image->camera=island->screen.camera;
+                image->pixels.fill(0);
+                view.draw(*image,island->hero);
+                if(t%3==0)first->pixels=image->pixels;
+                else if(first->pixels!=image->pixels)return false;
+                island->step();
+            }
+            return view.stage!=stage;
+        };
+        auto aim=[&](bool tilt){
+            auto& view=island->landing.atlas.telescope;
+            for(int t=0;t<240&&view.stage==Scope::Approach;++t)island->step();
+            return scopePhase(Scope::Raise,12*3+30)&&(!tilt||scopePhase(Scope::Tilt,5*3+15))
+                &&view.stage==Scope::Observe&&!island->landing.text.empty();
+        };
+        auto lower=[&](bool tilt){
+            island->step();
+            return (!tilt||scopePhase(Scope::Level,5*3))&&scopePhase(Scope::Lower,11*3)
+                &&!island->landing.atlas.telescope.busy();
+        };
         for(auto place:{TerraceStart,SummitStart})for(bool sunk:{false,true}){
             island=create(destinations[place]);
             if(!island)return 310;
@@ -1139,13 +1201,12 @@ int main(){
             island->click(item);
             if(!view.busy()||!saveGame(*island).empty())return 312;
             auto& pages=island->landing.text;
-            for(int t=0;t<240&&pages.empty();++t){island->step();island->draw();}
+            if(!aim(place==SummitStart))return 631;
             for(auto& line:lookout::departure::lines.at(sunk?"scopeDebris":"scopeShip")){
                 if(pages.empty()||pages.current().text!=line)return 313;
                 island->click({40,35});
             }
-            run(45);
-            if(view.busy()||!pages.empty()||saveGame(*island).empty())return 314;
+            if(!lower(place==SummitStart)||!pages.empty()||saveGame(*island).empty())return 314;
             island->click(item,true);
             if(!view.busy())return 315;
             island->skip();
@@ -1210,15 +1271,15 @@ int main(){
                 island->click(item,true);
                 auto& state=island->landing;
                 if(!state.atlas.telescope.busy()||state.atlas.telescope.angle!=angle)return 322;
-                for(int t=0;t<240&&state.text.empty();++t)island->step();
+                const bool tilt=angle>=3&&angle<=5;
+                if(!aim(tilt))return 632;
                 constexpr const char* descriptions[]={"scopeOcean","scopeShip","scopeShipLeft","scopeTree",
                                                       "scopeJungleTree","scopeJungle","scopeLookout"};
                 if(!readPages(sunk&&angle==2?"scopeDebris":sunk&&angle==3?"scopeDebrisLeft":descriptions[angle-1]))return 323;
                 if(angle==1&&!readPages(sunk?"scopeDebrisRight":"scopeShipRight"))return 324;
                 if(angle==3&&!readPages("scopeTreeRight"))return 325;
                 if(!state.text.empty())return 326;
-                run(45);
-                if(state.busy()||state.atlas.art.angle!=angle)return 327;
+                if(!lower(tilt)||state.busy()||state.atlas.art.angle!=angle)return 327;
             }
             island=lookout::loadGame(intact);
             if(!island)return 374;

@@ -10,6 +10,8 @@ struct RiverState {
     bool primed=false;
     enum Phase { Idle, Strike, Focus, Blast, Torrent, Flood } phase=Idle;
     int elapsed=0;
+    // LS 200 de la presa. Dos cesiones antes del foco y trece con el traje 63.
+    static constexpr int focusStart=2*3,focusEnd=focusStart+13*3;
     bool onDam=false;
     bool busy()const{return phase!=Idle;}
     bool wideShot()const{return phase==Flood;}
@@ -47,9 +49,9 @@ struct RiverState {
             elapsed=0;
             break;
         case Focus:
-            if(elapsed==2&&!onDam&&hero.pos.x<80){
+            if(elapsed==focusStart&&!onDam&&hero.pos.x<80){
                 CrackPuzzle::say(text,"focusShade");
-            }else if(elapsed<15)break;
+            }else if(elapsed<focusEnd)break;
             hero.pose=0;hero.tick=0;
             phase=onDam&&primed?Blast:Idle;
             elapsed=0;
@@ -85,9 +87,9 @@ struct RiverState {
     }
     void drawFocus(Screen& s,const Actor& hero)const{
         hero.render(s,0,255,false);
-        if(phase==Focus&&elapsed>=2){
+        if(phase==Focus&&elapsed>=focusStart){
             Point at=onDam?Point{232,115}:Point{hero.pos.x-20,hero.pos.y};
-            Actor{sunFocus,at,Front,{},(elapsed-2)*5,6}.render(s,0,255,false);
+            Actor{sunFocus,at,Front,{},((elapsed-focusStart)/3)*5,6}.render(s,0,255,false);
         }else if(phase==Blast){
             Actor{damExplosion,{224,136},Front,{},elapsed*5,2}.render(s,0,255,false);
             Actor{damDebris,{224+25*(elapsed+1),136-10*(elapsed+1)},Front,{},elapsed*5,2}.render(s,0,255,false);

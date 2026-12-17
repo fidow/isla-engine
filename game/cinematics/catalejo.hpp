@@ -5,6 +5,10 @@ namespace lookout::departure {
 // SC 154. El ángulo de la escultura determina el paisaje de ambas alturas.
 struct Telescope {
     enum Stage { Idle, Approach, Raise, Tilt, Observe, Level, Lower };
+    // SC 1 fija seis unidades de 60 Hz por cesión. El motor va a 30 Hz.
+    static constexpr int cycle=3;
+    static constexpr int raiseTime=12*cycle+30,tiltTime=5*cycle+15;
+    static constexpr int levelTime=5*cycle,lowerTime=11*cycle;
     Stage stage=Idle;
     int tick=0,angle=2;
     bool summitView=false,wreck=false;
@@ -55,16 +59,15 @@ struct Telescope {
                 }
                 break;
             case Raise:
-                // Doce cuadros de dos pasos, después delay(60) a 60 Hz.
-                if(tick>=54){
+                if(tick>=raiseTime){
                     if(tilted()||summitView)enter(Tilt);
                     else describe(text);
                 }
                 break;
-            case Tilt:if(tick>=25)describe(text);break;
+            case Tilt:if(tick>=tiltTime)describe(text);break;
             case Observe:if(text.empty())enter(tilted()||summitView?Level:Lower);break;
-            case Level:if(tick>=10)enter(Lower);break;
-            case Lower:if(tick>=22)enter(Idle);break;
+            case Level:if(tick>=levelTime)enter(Lower);break;
+            case Lower:if(tick>=lowerTime)enter(Idle);break;
             case Idle:break;
         }
     }
@@ -80,11 +83,11 @@ struct Telescope {
         int pose=6,frame=11;
         // El traje 100 no contiene las acciones 10 y 11 de la cumbre.
         // Durante sus esperas se conserva el último cuadro de levantar el catalejo.
-        if(stage==Raise)frame=std::min(tick/2,11);
-        else if(stage==Lower){pose=7;frame=tick/2;}
+        if(stage==Raise)frame=std::min(tick/cycle,11);
+        else if(stage==Lower){pose=7;frame=tick/cycle;}
         else if(tilted()){
             pose=stage==Level?9:8;
-            frame=stage==Observe?4:std::min(tick/2,4);
+            frame=stage==Observe?4:std::min(tick/cycle,4);
         }
         Actor{spyglassActor,hero.pos,hero.facing,{},frame*5,pose}.render(s,0,scale,false);
     }

@@ -214,7 +214,7 @@ struct Landing {
                 if(obj->interactAtDistance){
                     pending=obj->id;hero.path.clear();return;
                 }
-                if(order==Verb::Walk||(order==Verb::Use&&Atlas::staircase(obj->id))||obj->id==291||obj->id==248||obj->id==249||obj->id==123||obj->id==127||obj->id==582||obj->id==584||obj->id==163||obj->id==295||obj->id==842||obj->id==843||obj->id==844||obj->id==846||obj->id==848||obj->id==191||obj->id==192||obj->id==583||obj->id==194||obj->id==572||obj->id==18||obj->id==293||obj->id==296||obj->id==297)pending=obj->id;
+                if(order==Verb::Walk||(order==Verb::Use&&(selectedItem==843||Atlas::staircase(obj->id)))||obj->id==291||obj->id==248||obj->id==249||obj->id==123||obj->id==127||obj->id==582||obj->id==584||obj->id==163||obj->id==295||obj->id==842||obj->id==843||obj->id==844||obj->id==846||obj->id==848||obj->id==191||obj->id==192||obj->id==583||obj->id==194||obj->id==572||obj->id==18||obj->id==293||obj->id==296||obj->id==297)pending=obj->id;
             }
             atlas.walk(hero,where,obj?obj->approach:p);
             return;
@@ -328,8 +328,8 @@ struct Landing {
                 atlas.water.strike(hero,where,id,atlas.optic==Atlas::Absent,text);
             }else if(where==Location::River&&order==Verb::Use&&selectedItem==845&&atlas.powder&&(id==191||id==192)){
                 atlas.water.primed=true;atlas.powder=false;
-            }else if(where==Location::River&&order==Verb::Use&&selectedItem==843&&atlas.optic==Atlas::Lens&&id==194){
-                atlas.water.focus(hero);
+            }else if(order==Verb::Use&&selectedItem==843&&atlas.optic==Atlas::Lens){
+                atlas.useLens(where,id,hero,text);
             }else atlas.finish(hero,where,id,order,gap,visit,text);
             selectedItem=0;return;
         }

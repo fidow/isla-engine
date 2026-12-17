@@ -26,7 +26,7 @@ En el [combate final](game/cinematics/desenlace.hpp) queda contrastar en DOS el 
 
 En la [presa](game/puzzles/charca.hpp) queda verificar la distancia de encendido, la sincronización de los efectos y las poses del golpe con la piedra.
 
-En las [aves de SC 45](research/aves.md) falta cotejar en DOS el desplazamiento diagonal, la cadencia y el orden de los sorteos con los demás actores. En la salida de la presa quedan pendientes los cambios de paleta y la variable 242.
+En las [aves de SC 45](research/aves.md) falta cotejar en DOS el desplazamiento diagonal, la cadencia y el orden de los sorteos con los demás actores. En la salida de la presa quedan pendientes los cambios de paleta. Falta cotejar los tiempos del [catalejo y la lente](research/optica.md) con una captura de DOS y confirmar la pose de la cima.
 
 En el [mapa de Isla Mono](game/rooms/archipielago.hpp) queda comparar en DOS la cadencia de la estela y la detección del cursor en los píxeles transparentes de los personajes. En los [buitres](research/buitres.md) falta medir en DOS la cadencia del aleteo, la escala y el orden de dibujo cuando se cruzan los dos actores.
 

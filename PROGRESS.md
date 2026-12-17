@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.42 · El catalejo y la lente en la isla
+
+El [uso del catalejo](research/optica.md) depende de la sala actual. En la terraza y la cima se observa el panorama. En la presa, mirar o usar el instrumento intacto produce la respuesta genérica de cada verbo. Al abrirlo, la lente permite concentrar el sol sobre la pólvora. El reflejo comienza en el paso 6 y acaba en el 45. La sombra interrumpe la acción en el paso 6.
+
+Los tiempos proceden de los guiones. En la cima, el traje 100 carece de las poses 10 y 11 y se mantiene el último fotograma de la pose 6 durante la espera.
+
 ## 0.62.41 · Aves en las cuatro playas, la cima, la presa y el fuerte
 
 Las [dos aves de SC 45](research/aves.md) también vuelan en las tres playas secundarias. Se actualizan cada tres pasos y abandonan la sala al cambiar de escena. El generador de destinos usa el algoritmo del motor con estado independiente. El registro opcional `BIRDS` conserva los sorteos, las posiciones, los destinos, el reloj y las orientaciones. Los guardados anteriores inician el vuelo al entrar o reanudar la escena.

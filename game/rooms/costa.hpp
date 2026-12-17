@@ -634,6 +634,13 @@ class Coast : public Mirador {
         if(p.x<157||p.y<153||p.y>=198)return;
         int row=(p.y-153)/9;
         if(islandBag()[row].empty())return;
+        if(!secondary&&actions.selected==Verb::Use&&landing.selectedItem==843
+           &&landing.atlas.optic==departure::Atlas::Lens&&cabin.page==6&&row!=0){
+            landing.atlas.useLens(location,islandIds[cabin.page][row],hero,landing.text);
+            landing.selectedItem=landing.gap.selected=0;
+            actions.selected=Verb::Walk;
+            return;
+        }
         if(!secondary&&actions.selected==Verb::Use&&(location==Location::Plaza||location==Location::Sanctuary)
            &&cabin.page>=0&&cabin.page<7&&islandIds[cabin.page][row]){
             landing.selectedItem=islandIds[cabin.page][row];
@@ -677,11 +684,7 @@ class Coast : public Mirador {
                 if(verb==Verb::Look)departure::CrackPuzzle::say(landing.text,row==1?"fortPowderLook":"fortBallLook");
                 return;
             }
-            if(!atlas.hasOptic())return;
-            if(atlas.optic==departure::Atlas::Spyglass&&(verb==Verb::Use||verb==Verb::Look)
-                &&(location==Location::Summit||location==Location::Terrace))
-                atlas.telescope.start(location,hero,landing.text,atlas.peak.broken,atlas.water.flowing,atlas.art.angle,atlas.home.withHerman);
-            else atlas.inspectOptic(verb,landing.text);
+            atlas.examineOptic(location,verb,hero,landing.text);
             return;
         }
         if(cabin.page==1&&row<3&&secondary&&!landing.atlas.tribe.offering()){

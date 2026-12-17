@@ -22,6 +22,23 @@ present=patch('backgrounds/0080.png',224,120)
 removed=patch('objects/0080-0843.png',0,0)
 assert present!=removed
 
+def sprite(number,room,cell,x,y):
+    suit=json.loads((assets/f'animations/{number:04}.json').read_bytes())
+    colors=json.loads((assets/f'palettes/{room:04}.json').read_bytes())
+    rgb=[tuple(bytes.fromhex(colors[i])) for i in suit['palette']]
+    c=suit['frames'][cell]
+    with Image.open(assets/f'sprites/{number:04}.png') as sheet:
+        points=[(x+c['x']+i,y+c['y']+j,rgb[p])
+                for i in range(c['w']) for j in range(c['h'])
+                if (p:=sheet.getpixel((c['u']+i,c['v']+j)))]
+    return lambda im:all(im.getpixel((x,y))==color for x,y,color in points)
+
+def background(room,offset=0):
+    with Image.open(assets/f'backgrounds/{room:04}.png') as data:
+        bg=data.convert('RGB')
+        points=[(x,y,bg.getpixel((x+offset,y))) for x in range(5,266,11) for y in range(12,104,9)]
+    return lambda im:sum(im.getpixel((x,y))==color for x,y,color in points)>.78*len(points)
+
 def pattern(text,center):
     rows=[]
     while text:
@@ -55,15 +72,15 @@ with sync_playwright() as pw:
     def click(x,y,button='left'):
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200},button=button)
-    def expect(name,predicate):
-        until=monotonic()+7
+    def expect(name,predicate,timeout=7):
+        until=monotonic()+timeout
         while monotonic()<until:
             with Image.open(BytesIO(canvas.screenshot())) as raw:
                 image=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
             if predicate(image):return
         image.save(root/'build'/f'catalejo-{name}-error.png')
         raise AssertionError((name,errors))
-    def pages(key,center):
+    def pages(key,center,earliest=None):
         for n,text in enumerate(lines[key]):
             ink=pattern(text,center)
             def visible(image):
@@ -71,6 +88,8 @@ with sync_playwright() as pw:
                 return any(sum(pix[x+dx,y+dy]==palette[15] for x,y in ink)>=.95*len(ink)
                            for dx in (0,-1,1) for dy in range(35,90))
             expect(f'{key}-{n}',visible)
+            if not n and earliest is not None:
+                assert monotonic()>=earliest, f'Comentario prematuro: {key}'
             click(30,40)
     page.keyboard.press('F8')
     page.wait_for_timeout(300)
@@ -108,13 +127,46 @@ with sync_playwright() as pw:
         expect(f'pendiente-{row}',marked('+ Añadir',242,14))
         key(str(row))
         expect(f'activado-{row}',marked('Ya tienes',242,11))
-    def observe(description):
-        key('F8')
+    def controls():
+        # Las fases Level y Lower todavía bloquean el ratón al cerrar la frase.
+        expect('verbos',lambda im:len(set(im.crop((0,153,49,162)).getdata()))>1)
+    def observe(description,tilted=False):
+        controls()
         key('l')
+        start=monotonic()
         click(170,156)
-        # SC 154 lleva a Guybrush a la escultura (262,111), sin mover la cámara.
-        pages(description,262)
-        page.wait_for_timeout(900)
+        # SC 154 mantiene la celda 9 durante delay(60) antes del comentario.
+        # La ruta proyecta la aproximación de 248 sobre la línea y=122.
+        expect('alzado',sprite(100,16,9,262,122))
+        if tilted:expect('inclinado',sprite(100,16,13,262,122))
+        # Mínimos a 30 Hz con margen de dos pasos para la presentación de SDL.
+        pages(description,262,start+((96 if tilted else 66)-2)/30)
+        if tilted:pages('scopeTreeRight',262)
+        controls()
+
+    # Mantener la lente de la partida al salir del fuerte. En F8, el cauce
+    # empieza sin catalejo y no permite añadirlo desde su inventario.
+    for x,y,room,offset in [(311,123,3,0),(316,123,4,0),(116,131,15,4)]:
+        click(x,y)
+        expect(f'ruta-{room}',background(room,offset),15)
+    key('Escape')
+    controls()
+    def focus(sun):
+        key('u')
+        click(170,156)
+        start=monotonic()
+        click(sun,18)
+        return start
+    # LS 200. La lente proyecta el reflejo 20 píxeles a la izquierda.
+    flashes=[sprite(63,15,i,140,137) for i in range(6,11)]
+    start=focus(273)
+    expect('reflejo',lambda im:any(match(im) for match in flashes))
+    controls()
+    assert monotonic()-start>=(45-2)/30, 'La lente se retiró antes de completar el reflejo'
+    click(56,137)
+    page.wait_for_timeout(1700)
+    start=focus(277)
+    pages('focusShade',60,start+(6-2)/30)
 
     key('F8')
     click(160,32)
@@ -123,11 +175,18 @@ with sync_playwright() as pw:
     key('F8')
     key('i')
     grant(6,'Catalejo')
+    key('F8')
     observe('scopeShip')
     key('F8')
     key('i')
     grant(7,'Barco hundido')
+    key('F8')
     observe('scopeDebris')
+    key('s')
+    click(232,92)
+    page.wait_for_timeout(400)
+    controls()
+    observe('scopeDebrisLeft',tilted=True)
     assert not errors,errors
     browser.close()
-    print('OK catalejo del fuerte, lente y vistas del barco intacto y hundido desde la terraza')
+    print('OK catalejo, reflejo y sombra del río, vistas recta e inclinada desde la terraza')

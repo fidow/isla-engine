@@ -54,6 +54,33 @@ struct Atlas {
     Optic optic=Absent;
     Telescope telescope;
     bool hasOptic()const{return optic==Spyglass||optic==Lens;}
+    // OC 843. Derivar el guion de la sala actual reproduce EN y EX sin
+    // conservar el destino de la variable 242 al salir o cargar partida.
+    enum class OpticRoute { Ordinary, Panorama, RiverSun };
+    static OpticRoute opticRoute(L room){
+        if(room==L::Summit||room==L::Terrace)return OpticRoute::Panorama;
+        if(room==L::River)return OpticRoute::RiverSun;
+        return OpticRoute::Ordinary;
+    }
+    void examineOptic(L room,Verb verb,Actor& hero,Dialogue& text){
+        if(!hasOptic())return;
+        if(optic==Spyglass&&(verb==Verb::Use||verb==Verb::Look)){
+            if(opticRoute(room)==OpticRoute::Panorama){
+                telescope.start(room,hero,text,peak.broken,water.flowing,art.angle,home.withHerman);
+                return;
+            }
+            if(opticRoute(room)==OpticRoute::RiverSun){
+                refusal(text,verb);
+                return;
+            }
+        }
+        inspectOptic(verb,text);
+    }
+    void useLens(L room,int target,Actor& hero,Dialogue& text){
+        if(optic==Lens&&opticRoute(room)==OpticRoute::RiverSun&&target==194)
+            water.focus(hero);
+        else refusal(text,Verb::Use);
+    }
     bool powder=false,cannonball=false;
     bool hasFortItems()const{return hasOptic()||powder||cannonball;}
     int cannonTicks=0,pickupTicks=0,fortItem=0;
@@ -292,7 +319,7 @@ struct Atlas {
         if(id==194){
             water.noticedSun=true;
             if(order==Verb::Look)CrackPuzzle::say(text,"sunGlare");
-            if(order==Verb::Walk){hero.facing=Back;CrackPuzzle::say(text,"sunWalk");}
+            if(order==Verb::Walk){hero.facing=Front;CrackPuzzle::say(text,"sunWalk");}
             return;
         }
         if(id==293||id==296||id==297){collect(l,text);return;}
