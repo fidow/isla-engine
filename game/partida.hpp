@@ -104,6 +104,8 @@ inline std::string saveGame(const Coast& game){
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
         out<<" RIVER "<<atlas.water.flowing<<' '<<atlas.water.identified<<' '<<atlas.water.talks;
         if(atlas.water.noticedSun)out<<" SUN";
+        if(atlas.powder||atlas.cannonball||atlas.water.primed)
+            out<<" POWDER "<<atlas.powder<<' '<<atlas.cannonball<<' '<<atlas.water.primed;
         if(atlas.optic!=departure::Atlas::Absent)out<<" OPTIC "<<int(atlas.optic);
         if(atlas.art.last)out<<" ART "<<atlas.art.angle<<' '<<atlas.art.last;
         out<<" PEAK "<<atlas.peak.broken;
@@ -536,6 +538,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                     if(!in.eof()){
                         if(!(in>>tag))return {};
                         if(tag=="SUN"){water.noticedSun=true;if(!(in>>tag))return {};}
+                        if(tag=="POWDER"){
+                            if(!(in>>atlas.powder>>atlas.cannonball>>water.primed>>tag)
+                               ||(water.primed&&water.flowing))return {};
+                        }
                         if(tag=="OPTIC"){
                             int value;
                             if(!(in>>value>>tag)||value<1||value>3)return {};
@@ -561,6 +567,9 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                             g.fortReady=true;
                             in>>std::ws;
                         }
+                        // FORTVISIT conserva el vuelco del cañón. Tras cargar la presa
+                        // se puede volver al fuerte y recoger otra ración de pólvora.
+                        if((atlas.powder||atlas.cannonball||water.primed)&&!atlas.visitor.fortReady)return {};
                         if(!in.eof()&&data.compare(size_t(in.tellg()),8,"VISITOR ")==0){
                             auto& g=atlas.visitor;
                             if(!(in>>tag>>g.summitSeen>>g.pondSeen>>g.talk.encounters>>g.talk.memory>>g.talk.sanctuary>>g.delay)
@@ -853,7 +862,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(!game->landing.restoreFruit())return {};
     game->talk.restoreRandom(seed);
     if((room==39||room==70||aboardGhost(Location(room)))&&game->landing.atlas.tribe.guide)game->cabin.page=3;
-    if(room==80&&game->landing.atlas.hasOptic())game->cabin.page=6;
+    if(room==80&&game->landing.atlas.hasFortItems())game->cabin.page=6;
     if(room==73||room==75||room==74)game->cabin.page=4;
     if(room==77&&game->landing.atlas.magnet.grease)game->cabin.page=4;
     if((room==75||room==71)&&game->landing.atlas.magnet.tools)game->cabin.page=5;

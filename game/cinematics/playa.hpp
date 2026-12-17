@@ -69,7 +69,7 @@ struct Landing {
     Dialogue text;
     Actor animal{monkey,{90,90},Right,{}};
     Actor guest{castaway,{90,90},Right,{}};
-    bool busy()const{return atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
+    bool busy()const{return atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
     void say(std::string key){
         for(auto& page:lines.at(key))text.say(Voice::Other,page);
     }
@@ -122,7 +122,7 @@ struct Landing {
     }
     void click(Point p,bool secondary,Actor& hero,Actions& actions,int camera,Location where){
         if(!text.empty()){text.advance();return;}
-        if(atlas.art.busy()||atlas.telescope.busy()||atlas.magnet.busy()||atlas.ghosts.busy()||atlas.cargo.busy())return;
+        if(atlas.fortBusy()||atlas.water.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.magnet.busy()||atlas.ghosts.busy()||atlas.cargo.busy())return;
         if(stage==Buried&&p.x>=0){enter(Rise);return;}
         if(stage!=Free||p.x<0)return;
         if(gap.busy()||atlas.gate.busy()||atlas.peak.busy()||atlas.tribe.busy())return;
@@ -206,7 +206,7 @@ struct Landing {
             if(obj){
                 if(secondary){
                     if(obj->id==248||obj->id==249)order=atlas.art.preferred(obj->id);
-                    else if(obj->id==843||obj->id==291||obj->id==123)order=Verb::Look;
+                    else if(obj->id==844||obj->id==846||obj->id==848||obj->id==843||obj->id==291||obj->id==123)order=Verb::Look;
                     else if(obj->id==842||obj->id==582)order=Verb::Take;
                     else if(obj->id==18)order=Verb::Use;
                     else if(obj->id==163||obj->id==295||obj->id==572||obj->id==584)order=Verb::Look;
@@ -215,7 +215,7 @@ struct Landing {
                 if(obj->interactAtDistance){
                     pending=obj->id;hero.path.clear();return;
                 }
-                if(order==Verb::Walk||(order==Verb::Use&&Atlas::staircase(obj->id))||obj->id==291||obj->id==248||obj->id==249||obj->id==123||obj->id==582||obj->id==584||obj->id==163||obj->id==295||obj->id==842||obj->id==843||obj->id==583||obj->id==194||obj->id==572||obj->id==18||obj->id==293||obj->id==296||obj->id==297)pending=obj->id;
+                if(order==Verb::Walk||(order==Verb::Use&&Atlas::staircase(obj->id))||obj->id==291||obj->id==248||obj->id==249||obj->id==123||obj->id==582||obj->id==584||obj->id==163||obj->id==295||obj->id==842||obj->id==843||obj->id==844||obj->id==846||obj->id==848||obj->id==191||obj->id==192||obj->id==583||obj->id==194||obj->id==572||obj->id==18||obj->id==293||obj->id==296||obj->id==297)pending=obj->id;
             }
             atlas.walk(hero,where,obj?obj->approach:p);
             return;
@@ -313,7 +313,12 @@ struct Landing {
             return;
         }
         if(atlas.edge(id)||Atlas::handles(where)){
-            atlas.finish(hero,where,id,order,gap,visit,text);return;
+            if(where==Location::River&&order==Verb::Use&&selectedItem==845&&atlas.powder&&(id==191||id==192)){
+                atlas.water.primed=true;atlas.powder=false;
+            }else if(where==Location::River&&order==Verb::Use&&selectedItem==843&&atlas.optic==Atlas::Lens&&id==194){
+                atlas.water.focus(hero);
+            }else atlas.finish(hero,where,id,order,gap,visit,text);
+            selectedItem=0;return;
         }
         if(id==32){
             where=Location::Crack;gap.enter(hero);
@@ -368,6 +373,13 @@ struct Landing {
             return;
         }
         lights.step(where,hero.pos.x);
+        if(atlas.water.busy()){
+            if(atlas.water.step(hero,text)){
+                atlas.enter(hero,where,Location::Center,Atlas::Foot,{148,151},visit);
+                hero.facing=Front;
+            }
+            return;
+        }
         if(atlas.art.busy()){atlas.art.step(hero,text);return;}
         if(atlas.telescope.busy()){
             atlas.sky.step(where,hero);
@@ -425,6 +437,7 @@ struct Landing {
                     if(visit.fed==5)atlas.visitor.plazaSeen=true;
                     if(atlas.visitor.plazaEntry(hero,text,pending))break;
                 }
+                if(where==Location::Fort&&atlas.fortStep(hero))break;
                 if(where==Location::Fort)
                     atlas.visitor.fortEntry(hero,atlas.hasOptic(),atlas.optic==Atlas::Lens,pending||!text.empty());
                 if(atlas.visitor.step(where,hero,text,atlas.tribe,atlas.peak.busy()||pending,

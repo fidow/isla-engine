@@ -62,7 +62,9 @@ with sync_playwright() as pw:
     assert any(region(snap('charca-agua',debug=True))!=region(wet) for _ in range(5))
     key('p')
     tap(178,132)
-    page.wait_for_timeout(1800)
+    # La marcha inicia el contador de 60 pasos de Herman. Verificar la
+    # cuerda antes de que su entrada oculte el objeto y bloquee el guardado.
+    page.wait_for_timeout(500)
     taken=snap('charca-cuerda',debug=True)
     assert matches(taken,582,168,128) and len(waterfall(taken))==1
     def cord(im):

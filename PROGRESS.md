@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.91 · Del fuerte a la presa
+
+El cañón deja al descubierto la pólvora y la bala. En el cauce se puede cargar la presa y encender la pólvora con la lente del catalejo. La explosión devuelve a Guybrush al mapa central y permite recoger la cuerda en la charca. El guardado distingue el puñado del inventario de la carga que queda en la presa.
+
+La cobertura parcial alcanza 1.030 de 1.152 bloques con lógica (89,4 %). Quedan 122 por revisar.
+
 ## 0.61.90 · Nombres en los mapas
 
 El mapa de Isla Mono muestra primero el nombre de Guybrush y luego el del mono si está presente. Al apuntar a un personaje o destino, su nombre tiene prioridad. El cauce cambia de nombre cuando vuelve el agua. En Mêlée se recuerda la visita al astillero aunque todavía no se pueda negociar con Stan.

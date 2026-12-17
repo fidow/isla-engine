@@ -202,7 +202,7 @@ inline void grant(Coast& g,int index){
         else if(index==5){g.landing.atlas.tribe.idol=true;g.cabin.page=3;return;}
         else if(index==4){
             auto& atlas=g.landing.atlas;
-            atlas.water.flowing=true;
+            atlas.water.primed=false;atlas.water.flowing=true;
             if(g.location==Location::River||g.location==Location::Pond){
                 g.landing.pending=0;g.hero.path.clear();
                 g.hero.pos=nearest(atlas.terrain(g.location),g.hero.pos).point;

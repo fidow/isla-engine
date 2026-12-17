@@ -169,6 +169,63 @@ int main(){
             }
         }
     }
+    // OC 191 y 192 son dos zonas de la misma presa. La lente se usa con el sol (194).
+    for(int id:{191,192}){
+        using Atlas=lookout::departure::Atlas;
+        auto scene=create(destinations[RiverStart]);
+        if(!scene||scene->location!=lookout::Location::River)return 520;
+        auto old=saveGame(*scene);
+        if(old.empty()||old.find(" POWDER ")!=old.npos||!lookout::loadGame(old))return 521;
+        scene->landing.atlas.optic=Atlas::Lens;
+        scene->landing.atlas.powder=scene->landing.atlas.cannonball=true;
+        if(lookout::loadGame(saveGame(*scene)))return 522;
+        scene->landing.atlas.visitor.fortReady=true;
+        auto reload=[&](const char* suffix){
+            auto saved=saveGame(*scene);
+            if(saved.empty()||saved.find(suffix)==saved.npos)return false;
+            scene=lookout::loadGame(saved);
+            return scene&&saveGame(*scene)==saved&&scene->landing.atlas.visitor.fortReady
+                &&scene->landing.atlas.optic==Atlas::Lens&&scene->landing.atlas.cannonball;
+        };
+        auto select=[&](int row,int item){
+            for(int n=0;n<7&&scene->cabin.page!=6;++n)scene->click({85,193});
+            if(scene->cabin.page!=6)return false;
+            scene->draw();
+            scene->key('u');
+            scene->click({170,156+9*row});
+            return scene->landing.selectedItem==item;
+        };
+        auto target=[&](isla::Point p,int expected){
+            auto& state=scene->landing;
+            auto hit=state.atlas.hit(scene->location,p,state.gap);
+            if(!hit||hit->id!=expected)return false;
+            scene->click({p.x-scene->screen.camera,p.y});
+            return true;
+        };
+        if(!reload(" POWDER 1 1 0")||!scene->landing.atlas.powder)return 523;
+        if(!select(2,846))return 524;
+        scene->click({85,193});
+        if(scene->landing.selectedItem||!select(1,845))return 525;
+        if(!target(id==191?isla::Point{200,114}:isla::Point{252,100},id))return 526;
+        for(int i=0;i<180&&!scene->landing.atlas.water.primed;++i)scene->step();
+        if(!scene->landing.atlas.water.primed||scene->landing.atlas.powder||scene->landing.atlas.water.flowing)return 527;
+        if(!reload(" POWDER 0 1 1")||!scene->landing.atlas.water.primed||scene->landing.atlas.powder)return 528;
+        if(!select(0,843)||!target({273,18},194))return 529;
+        bool animated=false;
+        for(int i=0;i<300&&scene->location==lookout::Location::River;++i){
+            scene->step();
+            if(scene->landing.atlas.water.busy()){
+                if(!animated&&!saveGame(*scene).empty())return 530;
+                animated=true;
+                scene->draw();
+            }
+        }
+        if(!animated||scene->location!=lookout::Location::Center||scene->hero.pos!=isla::Point{148,151})return 531;
+        if(scene->landing.atlas.water.busy()||scene->landing.atlas.water.primed||!scene->landing.atlas.water.flowing)return 532;
+        if(!reload(" POWDER 0 1 0")||!scene->landing.atlas.water.flowing||scene->landing.atlas.water.primed)return 533;
+        scene->landing.atlas.water.primed=true;
+        if(lookout::loadGame(saveGame(*scene)))return 534;
+    }
     int failed=0;
     for(auto& d:destinations){
         auto scene=create(d);

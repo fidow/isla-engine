@@ -865,3 +865,11 @@ En el camarote del barco fantasma puedes elegir primero la llave de la pared o l
 En la tienda, apunta a la pala para resaltar **Mirar** y al tendero para resaltar **Hablar a**. El amarillo indica la sugerencia. La orden que estás preparando sigue escrita encima de los verbos. Selecciona **Hablar a** y apunta a la pala para comprobar que la fila deja el destino vacío.
 
 Las sugerencias fijas se editan en `game/objects/sugerencias.json` y los destinos iniciales de Hablar a y Dar en `game/objects/destinos.json`. Para las sugerencias que dependen del estado de una puerta o de otro puzle, consulta `Coast::suggestedVerb`. Vuelve a compilar después de editar.
+
+## La presa del río
+
+En el fuerte, empuja el cañón o tira de él. Recoge la pólvora del suelo y el catalejo. La bala también se puede recoger. Abre el catalejo en el inventario para conseguir la lente. Ve a la bifurcación del río, usa el puñado de pólvora con la presa y, sin alejarte, usa la lente con el sol. Tras la explosión, el mapa muestra el río y en la charca ya puedes alcanzar la cuerda.
+
+Las dos zonas de la presa comparten una carga. La pólvora sobrante se queda en el fuerte y se puede recoger otro puñado tras gastar el anterior. El guardado conserva la bala, el puñado y la carga mediante el bloque opcional `POWDER`. El estado del cañón sigue vinculado a la aparición de Herman en `FORTVISIT`.
+
+La sala 80 controla el vuelco y la recogida en `game/rooms/archipielago.hpp`. En la sala 15, `game/puzzles/charca.hpp` separa el enfoque de la lente, la explosión y el avance del agua hasta el mapa central. La secuencia adapta LS 200 y SC 44. El plano general emplea 16 cuadros sin Guybrush, 15 con él y 5 de cierre. Quedan por contrastar con DOS el ritmo de la onda, el sonido y la distancia de encendido.

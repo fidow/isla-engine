@@ -402,7 +402,7 @@ class Coast : public Mirador {
     // SC 104 retira parte del equipaje al terminar el viaje. Conservar
     // el historial de la receta en el guardado, sin ofrecer esos objetos.
     static constexpr int fruitPage=7;
-    int lastIslandPage()const{return landing.atlas.hasOptic()?6:lastGearPage();}
+    int lastIslandPage()const{return landing.atlas.hasFortItems()?6:lastGearPage();}
     int lastGearPage()const{return landing.atlas.magnet.tools?5:landing.atlas.tribe.guide?4:landing.atlas.tribe.items()?3:landing.gear()?2:1;}
     std::array<std::u32string,5> islandBag()const{
         if(weddingRoom(location))return {purse.balance?purse.name():U"",U"botella mágica de seltz",U"",U"",U""};
@@ -412,7 +412,11 @@ class Coast : public Mirador {
                 items[i]=departure::GroveVisit::bananas[i]<298?U"plátano (playa)":U"plátano (aldea)";
             return items;
         }
-        if(cabin.page==6)return {departure::lines.at(landing.atlas.optic==departure::Atlas::Lens?"lensName":"opticName").front(),U"",U"",U"",U""};
+        if(cabin.page==6){
+            const auto& atlas=landing.atlas;
+            return {atlas.hasOptic()?departure::lines.at(atlas.optic==departure::Atlas::Lens?"lensName":"opticName").front():U"",
+                    atlas.powder?U"puñado de pólvora":U"",atlas.cannonball?U"bala de cañón":U"",U"",U""};
+        }
         if(cabin.page==5)return {U"herramientas fantasma",landing.atlas.home.bottle?U"botella m\u00e1gica de seltz":landing.atlas.cargo.root?U"ra\u00edz vud\u00fa":U"",U"",U"",U""};
         if(cabin.page==4)return {landing.atlas.navigatorTalk.worn?U"collar en Guybrush":U"collar en navegante",landing.atlas.cargo.feather?U"pluma fantasma":U"",landing.atlas.cargo.jug?U"jarra de grog":U"",landing.atlas.magnet.key?U"llave fantasma":U"",landing.atlas.magnet.grease?U"masa de manteca":U""};
         if(cabin.page==3)return {landing.atlas.tribe.skull?U"calavera":U"",landing.atlas.tribe.picker?U"recoge-plátanos":U"",landing.atlas.tribe.idol?U"mini-ídolo":U"",landing.atlas.tribe.key?U"llave de Cabeza de Mono":U"",landing.atlas.tribe.guide?U"cabeza de navegante":U""};
@@ -435,8 +439,8 @@ class Coast : public Mirador {
         if(!landing.selectedItem)return -1;
         if(location==Location::CaptainRoom&&landing.selectedItem==759)return -1;
         constexpr int ids[][5]={{0,800},{0,860},{0,0,253},{0,321,0,277},
-                                {0,780,762,759,775},{749}};
-        if(cabin.page>=0&&cabin.page<6)
+                                {0,780,762,759,775},{749},{843,845,846}};
+        if(cabin.page>=0&&cabin.page<7)
             for(int row=0;row<5;++row)if(ids[cabin.page][row]==landing.selectedItem)return row;
         return -1;
     }
@@ -448,7 +452,7 @@ class Coast : public Mirador {
             if(hover!=row&&!bag[hover].empty()){
                 panel.inventoryTarget=bag[hover];
                 constexpr int ids[][5]={{273,800,0,721,940},{859,860,861,80,497},{582,842,253},
-                    {317,321,738,277},{0,780,762,759,775},{749,783},{843}};
+                    {317,321,738,277},{0,780,762,759,775},{749,783},{843,845,846}};
                 if(weddingRoom(location))panel.inventoryId=hover?907:497;
                 else if(cabin.page==fruitPage)panel.inventoryId=departure::GroveVisit::bananas[hover];
                 else if(cabin.page>=0&&cabin.page<7)panel.inventoryId=ids[cabin.page][hover];
@@ -491,7 +495,7 @@ class Coast : public Mirador {
                 landing.selectedItem=0;
             landing.gap.selected=0;
             if(cabin.page==fruitPage||cabin.page==lastIslandPage())cabin.page=0;
-            else if(cabin.page>=lastGearPage()&&landing.atlas.hasOptic())cabin.page=6;
+            else if(cabin.page>=lastGearPage()&&landing.atlas.hasFortItems())cabin.page=6;
             else ++cabin.page;
             return;
         }
@@ -503,6 +507,15 @@ class Coast : public Mirador {
             auto verb=secondary||actions.selected==Verb::Walk?Verb::Look:actions.selected;
             actions.selected=Verb::Walk;
             landing.selectedItem=landing.gap.selected=0;
+            if(verb==Verb::Use&&(row||atlas.optic==departure::Atlas::Lens)){
+                actions.selected=Verb::Use;
+                landing.selectedItem=row==1?845:row==2?846:843;
+                return;
+            }
+            if(row){
+                if(verb==Verb::Look)departure::CrackPuzzle::say(landing.text,row==1?"fortPowderLook":"fortBallLook");
+                return;
+            }
             if(!atlas.hasOptic())return;
             if(atlas.optic==departure::Atlas::Spyglass&&(verb==Verb::Use||verb==Verb::Look)
                 &&(location==Location::Summit||location==Location::Terrace))
@@ -1830,7 +1843,7 @@ public:
             return;
         }
         if(inIntro()&&code=='v'){exploreLookout();return;}
-        if(landing.atlas.art.busy()||landing.atlas.telescope.busy())return;
+        if(landing.atlas.water.busy()||landing.atlas.fortBusy()||landing.atlas.art.busy()||landing.atlas.telescope.busy())return;
         if(mutiny.choosing){
             if(talk.pages.empty()&&code>='1'&&code<='9')mutiny.choose(code-'1',supplies.paper,talk.pages);
             return;
@@ -2502,14 +2515,20 @@ public:
             auto lastRoom=location;
             bool feather=landing.atlas.cargo.feather,jug=landing.atlas.cargo.jug;
             int search=landing.atlas.caves.searchTicks;
-            bool hadOptic=landing.atlas.hasOptic();
+            bool hadOptic=landing.atlas.hasOptic(),hadPowder=landing.atlas.powder,hadBall=landing.atlas.cannonball;
             landing.step(hero,location);
             const auto& cargo=landing.atlas.cargo;
             landing.atlas.shipSounds.step(location,!landing.text.empty(),cargo.hammering(),effects,
                                           (cargo.work>0&&cargo.work<=20)||cargo.fanfare>0);
             landing.atlas.wedding.finale.sky.play(effects);
             if(cabin.page==fruitPage&&landing.fruit()<2)cabin.page=0;
-            if(!hadOptic&&landing.atlas.hasOptic())cabin.page=6;
+            if((!hadOptic&&landing.atlas.hasOptic())||(!hadPowder&&landing.atlas.powder)||(!hadBall&&landing.atlas.cannonball))cabin.page=6;
+            if(cabin.page==6&&!landing.atlas.hasFortItems())cabin.page=0;
+            if(landing.atlas.water.wideShot()&&!landing.atlas.water.elapsed)effects.stop(sounds::effect0032);
+            if(landing.atlas.water.exploding()){
+                effects.play(sounds::effect0032);
+                effects.play(sounds::effect0042);
+            }
             if(search!=landing.atlas.caves.searchTicks&&landing.atlas.caves.searchSound())
                 effects.play(sounds::effect0022);
             if(lastRoom!=location&&location==Location::CaptainRoom)cabin.page=0;
@@ -2819,7 +2838,7 @@ public:
             int chosen=islandSelection();
             auto panel=islandActions(bag,chosen);
             landing.draw(screen,hero,panel,location);
-            if(!landing.atlas.visitor.busy()&&!landing.atlas.art.busy()&&!landing.atlas.telescope.busy()&&location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&landing.text.empty()){
+            if(!landing.atlas.water.busy()&&!landing.atlas.fortBusy()&&!landing.atlas.visitor.busy()&&!landing.atlas.art.busy()&&!landing.atlas.telescope.busy()&&location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&landing.text.empty()){
                 bool cave=departure::CaveLighting::underground(location);
                 if(!weddingRoom(location))screen.label((cabin.page==fruitPage||cabin.page==lastIslandPage())?U"< Volver":U"Objetos >",{63,189},
                     cave?(actions.cursor.y>=189&&actions.cursor.x>=63&&actions.cursor.x<150?6:12):14);

@@ -11,6 +11,7 @@
 #include "game/puzzles/iman.hpp"
 #include "game/cinematics/boda.hpp"
 #include "game/cinematics/visita_herman.hpp"
+#include "game/dialogues/respuestas.hpp"
 
 namespace lookout::departure {
 // Sala 16, OC 248/249 y LS 200. Las dos mitades comparten el eje.
@@ -51,6 +52,41 @@ struct Atlas {
     Optic optic=Absent;
     Telescope telescope;
     bool hasOptic()const{return optic==Spyglass||optic==Lens;}
+    bool powder=false,cannonball=false;
+    bool hasFortItems()const{return hasOptic()||powder||cannonball;}
+    int cannonTicks=0,pickupTicks=0,fortItem=0;
+    bool fortBusy()const{return cannonTicks||pickupTicks;}
+    bool spilled()const{return visitor.fortReady&&!cannonTicks;}
+    // OC 844 y LS 200. El bit 137 dispara también la visita de Herman.
+    void fortAction(Actor& hero,int id,Verb order,Dialogue& text){
+        if(fortBusy())return;
+        if((id==846||id==848)&&(!spilled()||(id==846&&cannonball)))return;
+        for(const auto& o:fort::scene.objects)if(o.id==id)hero.facing=Direction(o.facing);
+        if(order==Verb::Look){
+            CrackPuzzle::say(text,id==844?"fortCannonLook":id==846?"fortBallLook":"fortPowderLook");
+        }else if(id==844&&(order==Verb::Push||order==Verb::Pull)&&!visitor.fortReady){
+            visitor.fortReady=true;
+            cannonTicks=15;
+        }else if((id==846||id==848)&&order==Verb::Take){
+            // OC 848 permanece en el suelo. Solo se lleva el puñado (845).
+            if(id==848&&powder){CrackPuzzle::say(text,"fortEnough");return;}
+            fortItem=id==848?845:846;
+            pickupTicks=3;
+            hero.pose=11;hero.tick=0;
+        }else refusal(text,order);
+    }
+    // LS 201. El cambio de propietario se produce tras dos esperas.
+    bool fortStep(Actor& hero){
+        if(cannonTicks){--cannonTicks;return true;}
+        if(!pickupTicks)return false;
+        ++hero.tick;
+        if(--pickupTicks==1){
+            if(fortItem==845)powder=true;
+            else cannonball=true;
+        }
+        if(!pickupTicks){fortItem=0;hero.pose=0;hero.tick=0;}
+        return true;
+    }
     // OC 843 modifica la clase y el nombre al abrir, sin cambiar al propietario.
     void inspectOptic(Verb order,Dialogue& text){
         const bool lens=optic==Lens||optic==GroundLens;
@@ -191,6 +227,7 @@ struct Atlas {
                 if(sector==Foot&&(id==64||id==78||id==44||id==52||id==61||id==69))return &o;
             }else if(l==L::Fort){
                 if(id==847||(id==842&&!(gap.acquired()&2)))return &o;
+                if(id==844||(spilled()&&(id==848||(id==846&&!cannonball))))return &o;
                 if(id==843&&(optic==Absent||optic==GroundLens)){
                     // Las dos variantes mantienen el área y la llegada editadas de la sala.
                     static const Hotspot scope=[&]{auto h=o;h.name=lines.at("opticName").front();return h;}();
@@ -198,6 +235,7 @@ struct Atlas {
                     return optic==GroundLens?&lens:&scope;
                 }
             }else if(l==L::River){
+                if(!water.flowing&&(id==191||id==192))return &o;
                 if(id==194||id==185||id==186||id==190||((id==163||id==295)&&!(notes&16)))return &o;
             }else if(l==L::Terrace){
                 if(id==291&&!(notes&32))return &o;
@@ -283,6 +321,7 @@ struct Atlas {
         else if(id==61||id==69)enter(hero,l,L::Pond,Foot,{150,143},visit);
         else if(id==575)enter(hero,l,L::Center,Foot,{227,162},visit);
         else if(id==843)inspectOptic(order,text);
+        else if(id==844||id==845||id==846||id==848)fortAction(hero,id,order,text);
         else if(id==842){
             if(order==Verb::Take)gap.held|=2;
             if(order==Verb::Look)CrackPuzzle::say(text,"crack842");
@@ -355,6 +394,7 @@ struct Atlas {
         mapLabel(l,cursor,hero,gap,visit).draw(s);
     }
     void draw(Screen& s,const Actor& hero,L l,const Actions& actions,const CrackPuzzle& gap,const GroveVisit& visit,const Dialogue& text,int tick)const{
+        if(water.wideShot()){water.drawFlood(s,hero);return;}
         auto& room=*findRoom(int(l));
         s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         water.draw(s,l,tick,gap.acquired()&1,notes&16);
@@ -371,8 +411,17 @@ struct Atlas {
             }
             Actor{sculpture,{256,110},Front,{},tick,art.angle}.render(s,0,255,false);
         }
-        if(l==L::Fort&&!(gap.acquired()&2))s.tile(fort::img842,{136,120},0);
-        if(l==L::Fort&&(optic==Spyglass||optic==Lens))s.tile(fort::img843,{224,120},0);
+        if(l==L::Fort){
+            if(!(gap.acquired()&2))s.tile(fort::img842,{136,120},0);
+            if(hasOptic())s.tile(fort::img843,{224,120},0);
+            if(spilled()){
+                if(!cannonball)s.tile(fort::img846,{192,128},0);
+                s.tile(fort::img848,{176,120},0);
+            }
+            // El traje 57 reserva la acción 3 para el vuelco, no para el reposo.
+            Actor cannon{fortCannon,{203,121},Front,{},(15-cannonTicks)*5,cannonTicks?3:spilled()?4:0};
+            cannon.renderActions(s,0,255,false,fortCannon,0,nullptr,false,0,0,{},false);
+        }
         if(l==L::WestBeach){
             s.tile(coast::img21,{0,0},0);s.tile(coast::img22,{0,64},0);s.tile(coast::img23,{56,80},0);
         }
@@ -394,6 +443,7 @@ struct Atlas {
         }
         bool visiting=HermanVisit::here(l)&&visitor.phase!=HermanVisit::Waiting;
         bool heroTalking=!text.empty()&&(!visiting||text.current().pose!=7);
+        if(water.busy()){water.drawFocus(s,hero);return;}
         if(l==L::Summit)peak.draw(s,hero,heroTalking);
         else if(peak.stairTicks)Actor{stairs,hero.pos,Front,{},(3-peak.stairTicks)*5,5}.render(s,0,255,false);
         else if(reading&&!text.empty())Actor{reader,hero.pos,Front,{},tick,5}.render(s,0,255,false);

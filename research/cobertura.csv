@@ -1426,11 +1426,11 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 11,OC_0136,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0136.sc,14b4d4e3aafb40bd15e9da26ddf2c068d447b5eb4df23d23f6096f2aef3f9f5b
 11,OC_0137,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0137.sc,75fde9342252777fd0139f180b8b6f02c1e5191a593968e6e35843cc269596de
 11,OC_0952,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0952.sc,9b2a8c2092244806e50031d4782822b7a21bda5867661decb9d62f2c27d15dd9
-15,EN,parcial,game/puzzles/charca.hpp,Animaciones del cauce y aspecto tras la restitución del agua. Falta el inicio de la secuencia.,src/salas/DISK_0008/LE/LF_0015/RO/EN.sc,382d55d4bb39001e6a2099b9694bf6b47e2ea59356e7cb4cf3a36ca9b2254fb4
+15,EN,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/RO/EN.sc,382d55d4bb39001e6a2099b9694bf6b47e2ea59356e7cb4cf3a36ca9b2254fb4
 15,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/EX.sc,0a2e22ec51cb3b26cdbbb4ed6b5892ada2a05225e7ed5b18e6a47fc697e5fd64
-15,LS_0200,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/LS_0200.sc,c4cc16057bd835def5d8bda80571cbd7e6e2735299227cd97e641582498a0c5b
-15,LS_0201,parcial,game/puzzles/charca.hpp,Animaciones del cauce y aspecto tras la restitución del agua. Falta el inicio de la secuencia.,src/salas/DISK_0008/LE/LF_0015/RO/LS_0201.sc,1948aa32a27ef22fdc8d000229b6a07d8db498d026e83fc7325ff5714026d809
-15,LS_0202,parcial,game/puzzles/charca.hpp,Animaciones del cauce y aspecto tras la restitución del agua. Falta el inicio de la secuencia.,src/salas/DISK_0008/LE/LF_0015/RO/LS_0202.sc,8a3fc206f5cf6cfddae1bb9ead6a2410a3df9d7a36119ed7e9977a2afdd9ba0c
+15,LS_0200,parcial,game/puzzles/charca.hpp,Pólvora en ambas zonas de la presa y uso de la lente con el sol,src/salas/DISK_0008/LE/LF_0015/RO/LS_0200.sc,c4cc16057bd835def5d8bda80571cbd7e6e2735299227cd97e641582498a0c5b
+15,LS_0201,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/RO/LS_0201.sc,1948aa32a27ef22fdc8d000229b6a07d8db498d026e83fc7325ff5714026d809
+15,LS_0202,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/RO/LS_0202.sc,8a3fc206f5cf6cfddae1bb9ead6a2410a3df9d7a36119ed7e9977a2afdd9ba0c
 15,LS_0203,parcial,game/rooms/archipielago.hpp,Subida a la terraza por los peldaños,src/salas/DISK_0008/LE/LF_0015/RO/LS_0203.sc,a6fde309a64db6e720ffb5c43d7deedecd4aa92c2d86958b5d14c01d309505a1
 15,OC_0163,parcial,game/rooms/archipielago.hpp,"Roca, nota y dos caminos de regreso al centro",src/salas/DISK_0008/LE/LF_0015/RO/OC_0163.sc,e363af994e9a7eba1b04dfb13ed4d9da2b75d61cebaf0ca703ae365fb1044798
 15,OC_0185,parcial,game/rooms/archipielago.hpp,Subida a la terraza por los peldaños,src/salas/DISK_0008/LE/LF_0015/RO/OC_0185.sc,b2e62c1f142a15bfcb527a7dd9bddaf6cc833f8c28db1e32ca01ac3355e992c2
@@ -1439,8 +1439,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 15,OC_0188,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0188.sc,9b1ec64c7b1b9325db4d2f78ecd42084a39344c02064084e0280864a7aeae2ca
 15,OC_0189,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0189.sc,7aa25041b1febdde0eca14d2eab12c3b93b8011e74436898d7735b9343b61cfb
 15,OC_0190,parcial,game/rooms/archipielago.hpp,"Roca, nota y dos caminos de regreso al centro",src/salas/DISK_0008/LE/LF_0015/RO/OC_0190.sc,4278356229a336f0874177cc0579638b0e724f21e1bc430ac421777f7dd87e48
-15,OC_0191,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0191.sc,e1be48a448e232813259171f1dc8a6c247e4fd93e422e81ee864396f2eea3da1
-15,OC_0192,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0192.sc,241fa380c76425b30efda7ab66082c9ed0585b4b3b236f67d22141741f67bed7
+15,OC_0191,parcial,game/puzzles/charca.hpp,Pólvora en ambas zonas de la presa y uso de la lente con el sol,src/salas/DISK_0008/LE/LF_0015/RO/OC_0191.sc,e1be48a448e232813259171f1dc8a6c247e4fd93e422e81ee864396f2eea3da1
+15,OC_0192,parcial,game/puzzles/charca.hpp,Pólvora en ambas zonas de la presa y uso de la lente con el sol,src/salas/DISK_0008/LE/LF_0015/RO/OC_0192.sc,241fa380c76425b30efda7ab66082c9ed0585b4b3b236f67d22141741f67bed7
 15,OC_0193,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0193.sc,cbf9f8c72e7d125ce43d7e8e9626f8d0761921f356a0898ab7784b0a003ec09d
 15,OC_0194,parcial,game/rooms/archipielago.hpp,"Mirar el sol, caminar hacia él y recordar la interacción al volver al río",src/salas/DISK_0008/LE/LF_0015/RO/OC_0194.sc,a2fdbd396f9410a2f36e5e3c31a11592ab47a3bcb9d78acfbee7db2a40a39e30
 15,OC_0195,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0195.sc,cbef7a67df0ed1a4f8926af62dde256bf88596a24a0b8730d851dae6db86d987
@@ -1495,7 +1495,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 15,OC_0244,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0244.sc,d782af47e7872914f551459bc2e2d31317bad73dc73ad55eede361356b87937e
 15,OC_0245,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0245.sc,bfc08ff16db8599d0ad0329ea2742ed401fbd19b47bf119fe61a987236fec1bd
 15,OC_0295,parcial,game/rooms/archipielago.hpp,"Roca, nota y dos caminos de regreso al centro",src/salas/DISK_0008/LE/LF_0015/RO/OC_0295.sc,b609b720b4d0d46e454f492fac76fb927ddc96021c5419068062c3809273ea8c
-15,SC_0044,parcial,game/puzzles/charca.hpp,Animaciones del cauce y aspecto tras la restitución del agua. Falta el inicio de la secuencia.,src/salas/DISK_0008/LE/LF_0015/SC_0044.sc,f1a68aedcb0ff48898e887122be7324e224a137ec43ed90618031c52fb6f305b
+15,SC_0044,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/SC_0044.sc,f1a68aedcb0ff48898e887122be7324e224a137ec43ed90618031c52fb6f305b
 16,EN,parcial,game/rooms/archipielago.hpp,Entrada en la terraza y representación de la escultura según la orientación actual,src/salas/DISK_0008/LE/LF_0016/RO/EN.sc,291d369bf0b861db4c70dbf4cc73f032d0b7711f1b22c9299ee384d071e0f695
 16,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0016/RO/EX.sc,8ea871e08005ffdc4c43a884fb3a03f79da1a40ac47ee5958f3bf80574b3946e
 16,LS_0200,parcial,game/rooms/archipielago.hpp,Giro de la escultura entre siete posiciones y aviso al intentar sobrepasar los límites,src/salas/DISK_0008/LE/LF_0016/RO/LS_0200.sc,68e567231b9bb9ace07f545f9550444fde90eb998a9753287894990fdd40a06a
@@ -1620,16 +1620,16 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 40,OC_0584,parcial,game/puzzles/charca.hpp,"Terreno, agua animada y respuestas en la charca",src/salas/DISK_0008/LE/LF_0040/RO/OC_0584.sc,9863d3f28cff27e8a5ce97d8e7e9841b3982498e54fbbf737a0fbf377e62f34c
 80,EN,parcial,game/cinematics/visita_herman.hpp,"Visita del fuerte por entrada, dos trayectorias y saludo según la lente y el historial. F8 simula el bit 137",src/salas/DISK_0008/LE/LF_0080/RO/EN.sc,2c0b6c316a9729af0a08c76085155f8b99537cb104266112fced84e8d39a579d
 80,EX,parcial,game/cinematics/visita_herman.hpp,"Visita del fuerte por entrada, dos trayectorias y saludo según la lente y el historial. F8 simula el bit 137",src/salas/DISK_0008/LE/LF_0080/RO/EX.sc,ef301cf22065fcf56f837c3a9249dcc150b2c7011d9c41ca96589e680db6167e
-80,LS_0200,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/LS_0200.sc,5435194ade83c8a28e6047b4d40384c4af2bce92620869d08330d7c0c5c3b8ad
-80,LS_0201,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/LS_0201.sc,8a4d28f2dbae3a7e7793f5ba25aa69bcfbb11453c08ef9d596d83868889a0b6f
+80,LS_0200,parcial,game/rooms/archipielago.hpp,"Vuelco del cañón, recogida de bala y pólvora, descripción y uso desde el inventario",src/salas/DISK_0008/LE/LF_0080/RO/LS_0200.sc,5435194ade83c8a28e6047b4d40384c4af2bce92620869d08330d7c0c5c3b8ad
+80,LS_0201,parcial,game/rooms/archipielago.hpp,"Vuelco del cañón, recogida de bala y pólvora, descripción y uso desde el inventario",src/salas/DISK_0008/LE/LF_0080/RO/LS_0201.sc,8a4d28f2dbae3a7e7793f5ba25aa69bcfbb11453c08ef9d596d83868889a0b6f
 80,LS_0202,parcial,game/cinematics/visita_herman.hpp,"Visita del fuerte por entrada, dos trayectorias y saludo según la lente y el historial. F8 simula el bit 137",src/salas/DISK_0008/LE/LF_0080/RO/LS_0202.sc,f91a158af4b8e3270ece6f3a2f04033b37190550aa0b7312bf84d55326b7ba9a
 80,OC_0842,parcial,game/rooms/archipielago.hpp,Cuerda del fuerte y vuelta al mapa,src/salas/DISK_0008/LE/LF_0080/RO/OC_0842.sc,e7bf3c14c61ada08b6b662d1b94fa77d4c01c3cfe4da43bb98be33bb36df88c7
 80,OC_0843,parcial,game/rooms/archipielago.hpp,"Recogida y apertura del catalejo, cambio a lente y descripciones",src/salas/DISK_0008/LE/LF_0080/RO/OC_0843.sc,47f3ea4a7794318306c5b8671f379e31e9e68d396e1f6ff35cdd72f0796b69a9
-80,OC_0844,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/OC_0844.sc,3d4bf4b60b2013e737f58502061c1ab6ff124a24f0016e8c493ae81f107ed77e
-80,OC_0845,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/OC_0845.sc,dc0a1f8535817acd9a7a6cb65e599633c32c656e2d20b4409e514266f4a353ae
-80,OC_0846,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/OC_0846.sc,25923f2afe2256b1922b375600aadfb768bb104be33953ad5437671084cabe8f
+80,OC_0844,parcial,game/rooms/archipielago.hpp,"Vuelco del cañón, recogida de bala y pólvora, descripción y uso desde el inventario",src/salas/DISK_0008/LE/LF_0080/RO/OC_0844.sc,3d4bf4b60b2013e737f58502061c1ab6ff124a24f0016e8c493ae81f107ed77e
+80,OC_0845,parcial,game/rooms/archipielago.hpp,"Vuelco del cañón, recogida de bala y pólvora, descripción y uso desde el inventario",src/salas/DISK_0008/LE/LF_0080/RO/OC_0845.sc,dc0a1f8535817acd9a7a6cb65e599633c32c656e2d20b4409e514266f4a353ae
+80,OC_0846,parcial,game/rooms/archipielago.hpp,"Vuelco del cañón, recogida de bala y pólvora, descripción y uso desde el inventario",src/salas/DISK_0008/LE/LF_0080/RO/OC_0846.sc,25923f2afe2256b1922b375600aadfb768bb104be33953ad5437671084cabe8f
 80,OC_0847,parcial,game/rooms/archipielago.hpp,Cuerda del fuerte y vuelta al mapa,src/salas/DISK_0008/LE/LF_0080/RO/OC_0847.sc,105c5155539df1b9e66cd49d60f6f732a76385a0b0eb2c4c85a5202877d93c49
-80,OC_0848,sin revisar,,,src/salas/DISK_0008/LE/LF_0080/RO/OC_0848.sc,9046e71c88be16d943d64aee473323638a6b5618cdfce4a42de3d67151155c33
+80,OC_0848,parcial,game/rooms/archipielago.hpp,"Vuelco del cañón, recogida de bala y pólvora, descripción y uso desde el inventario",src/salas/DISK_0008/LE/LF_0080/RO/OC_0848.sc,9046e71c88be16d943d64aee473323638a6b5618cdfce4a42de3d67151155c33
 86,EN,parcial,game/dialogues/navegante.hpp,"Primer plano, mirada y entrega",src/salas/DISK_0008/LE/LF_0086/RO/EN.sc,0e897b3bb26e26cde0f2889d87a56e31a4c1e723c08df6caa6deb53faec1bc59
 86,EX,parcial,game/cinematics/playa.hpp,Reponer el dibujo de la sala y los controles al cerrar el primer plano,src/salas/DISK_0008/LE/LF_0086/RO/EX.sc,6f1086854f4f9cfdec07e1425da7e4f0ee2642f7fa937fd4d0c239a4698107fc
 86,LS_0200,parcial,game/dialogues/navegante.hpp,"Primer plano, mirada y entrega",src/salas/DISK_0008/LE/LF_0086/RO/LS_0200.sc,349d302862b797c5382c77bcc1a12e3f605fc1d29c00edce312af74c331631e2

@@ -1,4 +1,5 @@
 {
+  "focusShade": ["Hay demasiada sombra por aquí."],
   "beach269": [
     "Profunda.",
     "Oscura.",
@@ -152,6 +153,19 @@
   ],
   "crack73": [
     "Es horripilante y no pienso seguir."
+  ],
+  "fortCannonLook": [
+    "Está oxidado.",
+    "No creo que funcione."
+  ],
+  "fortBallLook": [
+    "Tiene tres agujeros."
+  ],
+  "fortPowderLook": [
+    "Negra y explosiva, como a mí me gusta."
+  ],
+  "fortEnough": [
+    "Tengo suficiente."
   ],
   "opticName": [
     "catalejo"

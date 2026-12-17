@@ -6,6 +6,72 @@ struct RiverState {
     bool flowing=false,identified=false;
     bool noticedSun=false;
     int talks=0;
+    // LS 200 y SC 44. El reloj de la vista general pasa a 12/60 s por cuadro.
+    bool primed=false;
+    enum Phase { Idle, Focus, Blast, Torrent, Flood } phase=Idle;
+    int elapsed=0;
+    bool onDam=false;
+    bool busy()const{return phase!=Idle;}
+    bool wideShot()const{return phase==Flood;}
+    bool exploding()const{return phase==Blast&&!elapsed;}
+    void focus(Actor& hero){
+        noticedSun=true;
+        hero.path.clear();hero.facing=Left;hero.pose=10;hero.tick=0;
+        auto at=river::approach191;
+        onDam=!flowing&&std::max(std::abs(hero.pos.x-at.x),std::abs(hero.pos.y-at.y))<=5;
+        phase=Focus;elapsed=0;
+    }
+    bool step(Actor& hero,Dialogue& text){
+        ++elapsed;++hero.tick;
+        switch(phase){
+        case Focus:
+            if(elapsed==2&&!onDam&&hero.pos.x<80){
+                CrackPuzzle::say(text,"focusShade");
+            }else if(elapsed<15)break;
+            hero.pose=0;hero.tick=0;
+            phase=onDam&&primed?Blast:Idle;
+            elapsed=0;
+            break;
+        case Blast:
+            if(elapsed==1)hero.pose=11;
+            if(elapsed==7)hero.pose=0;
+            if(elapsed==10){
+                hero.walk(river::scene.map,river::approach190);
+                phase=Torrent;elapsed=0;
+            }
+            break;
+        case Torrent:
+            hero.step();
+            if(elapsed==6){hero.path.clear();phase=Flood;elapsed=0;}
+            break;
+        case Flood:
+            if(elapsed==36*6){
+                primed=false;flowing=true;phase=Idle;elapsed=0;
+                return true;
+            }
+            break;
+        case Idle:break;
+        }
+        return false;
+    }
+    void drawFlood(Screen& s,const Actor& hero)const{
+        auto& room=center::scene;
+        s.camera=0;s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
+        int frame=elapsed/6;
+        Actor{riverWave,{112,132},Front,{},(frame<31?frame:frame-31)*5,frame<31?3:4}.render(s,0,255,false);
+        if(frame>=16)Actor{hiker,{148,151},hero.facing}.render(s,0,255,false);
+    }
+    void drawFocus(Screen& s,const Actor& hero)const{
+        hero.render(s,0,255,false);
+        if(phase==Focus&&elapsed>=2){
+            Point at=onDam?Point{232,115}:Point{hero.pos.x-20,hero.pos.y};
+            Actor{sunFocus,at,Front,{},(elapsed-2)*5,6}.render(s,0,255,false);
+        }else if(phase==Blast){
+            Actor{damExplosion,{224,136},Front,{},elapsed*5,2}.render(s,0,255,false);
+            Actor{damDebris,{224+25*(elapsed+1),136-10*(elapsed+1)},Front,{},elapsed*5,2}.render(s,0,255,false);
+        }else if(phase==Torrent)Actor{damWave,{224,126},Front,{},elapsed*5,2}.render(s,0,255,false);
+    }
+
     void examine(Dialogue& text){
         CrackPuzzle::say(text,identified?"rockAgain":"rockFirst");
         identified=true;
@@ -29,6 +95,7 @@ struct RiverState {
         int frame=tick%3;
         if(room==Location::River){
             if(paper){paint(river::layers,163);paint(river::layers,295);}
+            if(primed)paint(river::layers,phase==Blast||phase==Torrent?189:193);
             if(flowing){paint(river::layers,187);paint(river::layers,188);}
             // LS 201 y 202 actualizan simultáneamente tres grupos y una franja variable.
             for(int start:{195,198,201})paint(river::layers,start+frame);
