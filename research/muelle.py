@@ -1,8 +1,11 @@
 """Traza el recorrido entre el vestíbulo, el muelle y el fondo del mar."""
 from pathlib import Path
-import json,re,sys
+import json,re,struct,sys
+from bloques import children, index_disks, require
 
 root=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(root))
+from editor.caminos import nearest, route_from
 src=root/'src/salas'
 texts=json.loads((root/'research/textos.json').read_text('utf8'))
 def read(room,name,*checks):
@@ -15,6 +18,73 @@ def read(room,name,*checks):
         pos=code.index(part,pos)+len(part)
     return code
 
+def check_dock_walkers():
+    folder=root/'MONKEY'
+    records=index_disks(folder)
+    h=bytes.fromhex
+    def body(room,name):
+        _,_,block=records[room,name]
+        return block[7 if name.startswith('LS_') else 6:]
+
+    # Local[0] es el actor. Los dos arranques con F,R llevan los mismos objetos.
+    opening=h('6a19 01b501 014201 ff')
+    closing=h('6a1a 01b501 014201 ff')
+    place=h('ad004021 8e0040')
+    remove=h('ad004000')
+    wait=h('ae810040')
+    route=body(33,'LS_0200')
+    require(route[:0x09]==h('16014001 a801404000'),'LS 200 sorteo')
+    # Puerta a arco. Si ya está abierta, el salto a 0030 evita ambas llamadas.
+    require(route[0x09:0x30]==h('0fb501002100')+opening+h('80')+place+h('b501 8080')+
+            closing+h('180900'),'LS 200 salida por la puerta')
+    require(route[0x30:0x49]==place+h('b501 b60040b401')+wait+remove+h('183800'),
+            'LS 200 llegada al arco')
+    # Arco a puerta. Se comprueba el estado al llegar, no al empezar a caminar.
+    require(route[0x49:0x61]==place+h('b401 b60040b501')+wait+h('0fb501001c00'),
+            'LS 200 llegada a la puerta')
+    require(route[0x61:]==opening+h('8080')+remove+h('80')+closing+h('180400')+remove+h('a0'),
+            'LS 200 entrada por la puerta')
+
+    dock=json.loads((root/'game/rooms/0033.json').read_bytes())
+    bar=json.loads((root/'game/rooms/0028.json').read_bytes())
+    for room,scene,obj,point in [(33,dock,436,[1022,113]),(33,dock,437,[715,130]),(28,bar,322,[67,122])]:
+        oc=records[room,f'OC_{obj:04}'][2]
+        target=next(o for o in scene['objects'] if o['id']==obj)
+        require(list(struct.unpack_from('<hh',oc,13))==target['approach']==point,('llegada',obj))
+        if room==33:
+            expected=[1020,113] if obj==436 else [715,132]
+            require(nearest(dock['areas'],point)[1]==expected,('zona transitable',obj))
+    for start,goal,end in [([715,132],[1022,113],[1020,113]),([1020,113],[715,130],[715,132])]:
+        path=route_from(dock,start,goal)
+        require(path['path'][-1]==end and len(path['areas'])==4,('ruta muelle',start,goal))
+
+    # En classOfIs, 6 y 11 sin el bit alto comprueban ausencia de clase.
+    # 437 permite abrir. 322 acompaña el cambio en ambos sentidos.
+    directory,=[b for _,kind,b in children((folder/'000.LFL').read_bytes(),0) if kind==b'0O']
+    for obj in (437,322):
+        require(directory[8+4*obj:12+4*obj]==h('0000000f'),('clases y estado inicial',obj))
+    require(body(10,'SC_0025')[0x0a:0x3a]==h(
+        '8f0040005500 9d0040010600ff2100 40010200ff 87004001 a801400d00 '
+        '9d0140010b00ff0400 87014001 1c02 c0 182b00'),'SC 25 abrir 437 y 322, sonido 2')
+    require(body(10,'SC_0026')[0x0a:]==h(
+        '8f0040011e00 40010200ff 87004000 a801400d00 9d0140010b00ff0400 '
+        '87014000 1c03 c0 a0'),'SC 26 cerrar 437 y 322, sonido 3')
+
+    # El número de guion de SC 47 pertenece a la sala activa. El 200 de la
+    # calle alta no arranca el 200 del muelle. LS 203 solo precarga recursos.
+    require(body(33,'SC_0047')[0x2f:0x3c]==h('0a2e810340ff eac000810340ff'),'SC 47 Var[192]')
+    for room,local,assign,call,stop in [(34,200,0x69,0x92,7),(35,208,0xfa,0xff,0x24)]:
+        en=body(room,'EN')
+        require(en[assign:assign+5]==h('1ac000')+struct.pack('<H',local) and
+                en[call:call+2]==h('2a2f') and body(room,'EX')[stop:stop+5]==h('622f0a30ff'),
+                ('SC 47 y 48',room))
+    require(body(33,'LS_0203')==h('0c0b12 0c0312')+
+            b''.join(bytes((12,9,n,12,1,n)) for n in (46,50,51,52,53,54,47,48))+h('a0'),
+            'LS 203 precarga')
+    print('LF 33, LS 200 verificado. Puerta (715,132), arco (1020,113). '
+          'SC 25 y 26 sincronizan 437 y 322 si hay que abrir.')
+
+check_dock_walkers()
 for room,door,entry in ((38,494,862),(85,872,862),(35,458,863)):
     read(room,f'OC_{door:04}','Var[195] >= 3','Var[276] = 3','!Bit[449]','Var[276] = 2',
          f'loadRoomWithEgo({entry},83,-1,-1)')

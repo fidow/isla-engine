@@ -34,6 +34,7 @@
 #include "game/dialogues/reserva.hpp"
 #include "game/dialogues/cocinero.hpp"
 #include "game/rooms/arco.hpp"
+#include "game/rooms/transeunte_muelle.hpp"
 #include "game/dialogues/piratas.hpp"
 namespace lookout {
 class Coast : public Mirador {
@@ -2587,6 +2588,18 @@ public:
     governor::Meeting meeting;
     pier::Fall plunge;
     pier::DockCamera dockCamera;
+    DockPasser dockPasser;
+    bool canPreviewDock()const{
+        return location==Location::Dock&&!dockPasser.active()&&!pending&&hero.path.empty()
+            &&talk.pages.empty()&&!plunge.active()&&!readingDocument();
+    }
+    void previewDock(bool fromBar){
+        if(!canPreviewDock())return;
+        dockPasser.previousCamera=screen.camera;
+        screen.camera=std::max(0,room().background.width-320);
+        dockPasser.start(room(),fromBar,doorOpen);
+        if(dockPasser.phase==DockPasser::Opening)setDoor(doorOpen,true);
+    }
     departure::Voyage voyage;
     bool crewThemeStarted=false;
     departure::Supplies supplies;
@@ -2744,6 +2757,7 @@ public:
     bool readingDocument()const{return supplies.reading||vendor.viewing;}
     void closeDocument(){supplies.reading=false;vendor.viewing=false;}
     void handleKey(char code){
+        if(dockPasser.active())return;
         if(crossing.busy())return;
         // SC 63 delega el teclado a SC 4. Las teclas del inventario
         // no son clics en el documento ni en el panel oculto.
@@ -2893,6 +2907,7 @@ public:
     }
     void skip(){trackInventory([&]{handleSkip();});}
     void handleSkip(){
+        if(dockPasser.active())return;
         if(readingDocument()){closeDocument();return;}
         if(shop.door.active()||(location==Location::Fortune&&voodoo.locked()))return;
         if(location==Location::Bar&&service.blocking()){talk.pages.clear();return;}
@@ -2977,6 +2992,7 @@ public:
     }
     void click(Point p,bool secondary=false){trackInventory([&]{handleClick(p,secondary);});}
     void handleClick(Point p,bool secondary){
+        if(dockPasser.active())return;
         if(readingDocument()){closeDocument();return;}
         if(shop.door.active()||(location==Location::Fortune&&voodoo.locked()))return;
         if(location==Location::Bar&&service.blocking()){talk.pages.advance();return;}
@@ -3371,6 +3387,12 @@ public:
         if(hidden&&!crossing.hidesVerbs())finishPassageCutscene();
     }
     void advanceScene(){
+        if(dockPasser.active()){
+            plunge.theme.step();
+            dockPasser.step(room(),doorOpen,[&](bool open){setDoor(doorOpen,open);});
+            if(!dockPasser.active())screen.camera=dockPasser.previousCamera;
+            return;
+        }
         if(readingDocument())return;
         if(location==Location::Shore)cablePalette.step();
         if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
@@ -3940,7 +3962,10 @@ public:
         if(location==Location::Lookout){
             fire.render(screen,0,128,false);
             if(watchmanPresent())guard.render(screen,0,239,true,hasText&&!egoTalking);
-        }else if(location==Location::Dock&&doorOpen)screen.tile(dock::openDoor,{696,80},0);
+        }else if(location==Location::Dock){
+            if(doorOpen)screen.tile(dock::openDoor,{696,80},0);
+            dockPasser.draw(screen,current);
+        }
         else if(location==Location::GymInside&&training.doorOpen)screen.tile(gym::inside::door,{24,56},0);
         else if(location==Location::Gym&&training.doorOpen)screen.tile(gym::door,{120,56},0);
         else if(location==Location::Clearing)flags.draw(screen);

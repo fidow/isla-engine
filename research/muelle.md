@@ -73,7 +73,11 @@ La visita de la sala 42 inicia SC 46 directamente para dos actores concretos. La
 
 [EN de 33](../src/salas/DISK_0001/LE/LF_0033/RO/EN.sc) llama a [LS 203](../src/salas/DISK_0001/LE/LF_0033/RO/LS_0203.sc) en 002C, 0039 y 0046 según la sala anterior (38, 96 u 83) y solo antes de completar las tres pruebas. En 0000–0036 se suceden pares de operaciones de reserva y carga para el traje 18 y los guiones 46, 50, 51, 52, 53, 54, 47 y 48. No hay sorteo, espera, colocación de actor ni inicio de guion. [EX de 33](../src/salas/DISK_0001/LE/LF_0033/RO/EX.sc) deja esas reservas intactas. [EN del mirador](../src/salas/DISK_0001/LE/LF_0038/RO/EN.sc) las libera en el mismo orden en 000D–0025.
 
-### Recorrido si se llamara al guion local
+### Recorrido por el extremo derecho del muelle
+
+[DockPasser](../game/rooms/transeunte_muelle.hpp) reproduce el recorrido a petición con **F8 → Mêlée → 2** y **F8 → I → 7 → F8**. El encuadre temporal de cámara en 688 permite verlo sin mover al protagonista. El depurador elige un traje y el sentido con un generador independiente del tránsito de las calles. La cámara temporal y el bloqueo de órdenes son decisiones del depurador. No son instrucciones de LS 200.
+
+Las coordenadas de 437 y 436 se proyectan al mapa de navegación en (715, 132) y (1020, 113). Se usan pasos de hasta cuatro píxeles horizontales y uno vertical a 30 Hz y tres pasos por cesión. Falta comparar la cadencia con DOS. El control de puerta y los efectos 2 y 3 se comparten con el manejo por el jugador.
 
 [LS 200](../src/salas/DISK_0001/LE/LF_0033/RO/LS_0200.sc) recibe el actor en `Local[0]` y sortea el sentido con `getRandomNr(1)`. Si encuentra 437 cerrada, usa [SC 25](../src/salas/DISK_0001/LE/LF_0010/SC_0025.sc) y [SC 26](../src/salas/DISK_0001/LE/LF_0010/SC_0026.sc) sobre la pareja 437 y 322. Con la puerta ya abierta omite ambas llamadas y las cesiones asociadas.
 

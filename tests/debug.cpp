@@ -177,6 +177,36 @@ int main(){
     using namespace lookout::debug;
     {
         using namespace lookout;
+        for(bool fromBar:{false,true})for(bool open:{false,true}){
+            auto run=create(destinations[DockStart]);
+            if(!run||!run->canPreviewDock()||grants(*run).size()!=7)return 762;
+            run->doorOpen=open;
+            const auto before=saveGame(*run);
+            int camera=run->screen.camera;
+            if(before.empty())return 763;
+            run->previewDock(fromBar);
+            auto& walker=run->dockPasser;
+            int counts[6]={};
+            for(int i=0;i<200&&walker.active();++i){
+                ++counts[walker.phase];
+                const bool changing=walker.phase!=DockPasser::Walking;
+                if(run->screen.camera!=688||run->doorOpen!=(open||changing)
+                    ||!saveGame(*run).empty()||!grants(*run)[6].owned)return 764;
+                grant(*run,6);
+                run->click({70,110});
+                run->draw();
+                run->step();
+            }
+            if(walker.active()||counts[DockPasser::Walking]<70||run->screen.camera!=camera||
+                run->doorOpen!=open||saveGame(*run)!=before)return 765;
+            if(counts[DockPasser::Opening]!=(!open&&fromBar?3:0)
+                ||counts[DockPasser::Emerging]!=(!open&&fromBar?6:0)
+                ||counts[DockPasser::Entering]!=(!open&&!fromBar?6:0)
+                ||counts[DockPasser::Closing]!=(!open&&!fromBar?3:0))return 766;
+        }
+    }
+    {
+        using namespace lookout;
         auto scene=create(destinations[MouthStart]);
         if(!scene||grants(*scene).size()!=7||!grants(*scene)[6].preview)return 757;
         auto& gate=scene->landing.atlas.gate;

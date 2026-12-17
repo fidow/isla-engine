@@ -279,6 +279,7 @@ wardrobe='game/rooms/vestuario.hpp'
 partial(35,'LS202 LS204',traffic,'Entrada y salida de transeúntes por el arco 458 de la calle baja')
 partial(35,'LS203 LS205',traffic,'Entrada y salida de transeúntes por el paso 459 de la calle baja')
 partial(35,'LS208',traffic,'Origen, destino, puertas y recorrido de los transeúntes de la calle baja')
+partial(33,'LS200','game/rooms/transeunte_muelle.hpp','Ambos sentidos entre 436 y 437, con o sin apertura de puerta. Inicio exclusivamente desde F8')
 partial(33,'SC46',wardrobe,'Cinco variantes del traje 18 para transeúntes de las calles baja y alta')
 partial(33,'SC47',traffic,'Turnos de cinco actores e intervalos de aparición en las calles baja y alta')
 partial(33,'SC48',traffic,'Retirada de los cinco actores al salir de las calles baja y alta')

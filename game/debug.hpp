@@ -175,6 +175,8 @@ inline std::vector<Grant> grants(const Coast& g){
         result.push_back({U"Pétalo amarillo",g.forest.petal});
         result.push_back({U"Pastillas de menta",g.shop.mintBought});
         result.push_back({U"Pala pagada",g.shop.spade.paid});
+        if(g.location==Location::Dock)
+            result.push_back({U"Transeúnte del muelle",!g.canPreviewDock(),false,true});
         if(g.location==Location::Island&&!g.road.active()&&!g.housePath.moving()&&!g.trail.room())
             result.push_back({U"Interior del gimnasio",false,false,true});
         if(g.location==Location::Master)
@@ -200,6 +202,10 @@ inline void grant(Coast& g,int index){
     if(index<0||index>=int(list.size()))return;
     if(index==6&&(g.location==Location::Jungle||g.location==Location::Crack)){
         g.landing.gap.mode4=!g.landing.gap.mode4;
+        return;
+    }
+    if(index==6&&g.location==Location::Dock){
+        if(g.canPreviewDock())g.previewDock(g.dockPasser.choose());
         return;
     }
     if(index==6&&g.location==Location::Plaza){

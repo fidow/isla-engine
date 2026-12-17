@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.87 · Transeúnte del muelle
+
+Desde **F8 → Mêlée → 2**, pulsa **F8 → I → 7 → F8**. El transeúnte recorre el camino entre el bar y la calle en uno de los dos sentidos. Abre y cierra la puerta solo si la encuentra cerrada. La prueba devuelve la cámara al encuadre anterior.
+
+Windows x64 superó 14 de 14 pruebas, incluidos ambos sentidos con puerta abierta o cerrada. Chromium verificó el paseo, la puerta, el encuadre y el regreso con F9 mediante `tests/transeunte_muelle.py`.
+
+El inicio es manual. Los guiones examinados activan el tránsito automático en las calles 34 y 35 y solo precargan recursos en el muelle.
+
 ## 0.62.86 · Retirada de la capa 897 en el retrato de Esteban
 
 La historia de LeChuck ejecuta las dos retiradas de la imagen 897 tras los mensajes de la cena y el barco fantasma. La prueba contrasta el PNG con el disco y comprueba qué sucede al avanzar, esperar u omitir el relato.

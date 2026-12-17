@@ -1,5 +1,11 @@
 # Compilar y jugar con el motor independiente
 
+## Transeúnte del muelle
+
+Elige **F8 → Mêlée → 2**. Una vez en el muelle pulsa **F8 → I → 7 → F8**. La cámara encuadra el extremo derecho mientras pasa un transeúnte entre el bar y la calle. Repite el atajo para sortear el aspecto y el sentido de nuevo. Si abres la puerta antes de la prueba, seguirá abierta cuando termine.
+
+La cámara vuelve a su posición al terminar el recorrido. El guardado y las órdenes del protagonista se suspenden durante la prueba. **F9** recupera tu partida. La [investigación de la sala 33](../research/muelle.md) explica por qué el recorrido se inicia solo en depuración.
+
 ## Variables de la partida
 
 Abre **F8** y pulsa **V** o toca **Variables**. El inspector muestra una copia de los valores al abrirlo, con la partida en pausa. Usa las flechas o los botones laterales para cambiar de página. **V** o **Esc** vuelve al menú. **F8** cierra el menú. Si saltaste a una escena de prueba, **F9** recupera tu partida original.
