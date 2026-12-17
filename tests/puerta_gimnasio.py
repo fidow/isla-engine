@@ -1,0 +1,110 @@
+"""OC 592 y SC 57. Llamar, apartarse, recibir un rechazo y volver a llamar."""
+import io
+from pathlib import Path
+from time import monotonic
+
+from PIL import Image, ImageChops
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width': 800, 'height': 700})
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_function("!document.querySelector('#save').disabled")
+    canvas = page.locator('canvas')
+    page.add_style_tag(content="main,canvas{width:640px!important} canvas{height:400px!important}")
+    canvas.evaluate("c=>{c.parentElement.style.width='640px';c.parentElement.style.height='400px'}")
+
+    def key(name, delay=160):
+        page.keyboard.press(name)
+        page.wait_for_timeout(delay)
+
+    def click(x=70, y=90, delay=150):
+        box = canvas.bounding_box()
+        canvas.click(position={'x': (x+.5)*box['width']/320, 'y': (y+.5)*box['height']/200})
+        page.wait_for_timeout(delay)
+
+    def frame(name=None):
+        pixels = canvas.screenshot()
+        image = Image.open(io.BytesIO(pixels)).convert('RGB').resize((320, 200), Image.Resampling.NEAREST)
+        if name:
+            image.save(root / 'build' / f'gym-door-{name}.png')
+        return image
+
+    def save():
+        # Si una conversación impide guardar, no aceptar una partida anterior.
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        page.click('#save')
+        record = page.evaluate("localStorage.getItem('isla.coast.save')")
+        assert record, errors
+        return record.split()
+
+    def reply(name, closed):
+        # La tinta 10 corresponde a la voz del instructor, no a la del jugador.
+        until = monotonic() + 6
+        while monotonic() < until:
+            image = frame()
+            delta = ImageChops.difference(image, closed)
+            green = (87, 255, 87)
+            count = lambda im: list(im.crop((30, 0, 320, 50)).getdata()).count(green)
+            if count(image) > count(closed) + 35:
+                image.save(root / 'build' / f'gym-door-{name}.png')
+                assert delta.crop((126, 56, 144, 89)).getbbox(), name
+                assert delta.crop((107, 67, 123, 92)).getbbox(), name
+                return image
+            page.wait_for_timeout(60)
+        raise AssertionError((name, errors))
+
+    def options(name):
+        click()
+        panel = frame(name).crop((0, 144, 320, 200))
+        ink = list(panel.getdata()).count((87, 255, 255))
+        assert ink > 250, (name, ink)
+        return ink
+
+    key('v', 600)
+    state = save()
+    assert state[:3] == ['ISLA', '23', '38']
+    state[2:5] = ['43', '136', '89']
+    state[7] = '1'
+    state[-60] = '1'
+    state[-10] = '3'
+    state[-6] = '1'
+    page.evaluate("s=>localStorage.setItem('isla.coast.save',s)", ' '.join(state)+'\n')
+    page.click('#load')
+    page.wait_for_timeout(1700)
+    click(135, 73, 1100)  # Ir a
+    closed = frame('walk')
+    walked = save()
+    assert walked[2] == '43' and walked[-54] == '0', walked
+
+    key('o')
+    click(135, 73, 350)
+    first = frame('knock')
+    click()
+    second = frame('polite')
+    assert first.crop((0, 0, 320, 50)).tobytes() != second.crop((0, 0, 320, 50)).tobytes()
+    click()
+    frame('strikes')
+    opened = reply('worm', closed)
+    initial = options('request')
+    key('2')  # cold, pardon, freezing y las dos páginas de hmm.
+    for _ in range(5):
+        click()
+    page.wait_for_timeout(500)
+    outside = frame('closed')
+    assert outside.crop((126, 56, 144, 89)).tobytes() != opened.crop((126, 56, 144, 89)).tobytes()
+    result = save()
+    assert result[2:5] == ['43', '117', '91'], result
+    assert result[-54:-48] == ['1', '0', '0', '0', '0', '1'], result
+
+    key('o')
+    click(135, 73)
+    reply('what', closed)
+    assert options('again') < initial  # La opción sobre el frío desaparece.
+    assert not errors, errors
+    browser.close()
+    print('OK Ir a, dos llamadas, rechazo y posición al cerrar la puerta del gimnasio')

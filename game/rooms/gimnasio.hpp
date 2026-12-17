@@ -7,9 +7,16 @@
 
 namespace lookout::gym {
 struct Training {
-    enum class Menu {Closed, Knocking, Request, Resolve, Price, Sword, Enter, Farmer, Skewer, EndLesson, ReturnOutside, Done};
+    enum class Menu {Closed, Knocking, StepAside, Opening, Closing, Request, Resolve, Price, Sword, Enter, Farmer, Skewer, EndLesson, ReturnOutside, Done};
     Menu menu=Menu::Closed;
-    int knockTick=0;
+    int knockTick=0,doorTicks=0;
+    static constexpr Point aside{113,87};
+    static constexpr int turnSteps=2,openPause=15;
+    void closeDoor(){
+        coach.facing=Back;
+        doorTicks=0;
+        menu=Menu::Closing;
+    }
     bool firstVisit=false;
     bool knocked=false,challenged=false,persuaded=false,paid=false,trained=false;
     static constexpr int signRead=16;
@@ -29,7 +36,7 @@ struct Training {
         using enum Cue;
         repetitions=0;refused=false;
         firstVisit=!knocked;
-        knocked=true;knockTick=0;menu=Menu::Knocking;
+        knocked=true;knockTick=doorTicks=0;menu=Menu::Knocking;
         if(firstVisit)say(knock,true);
     }
     // LS 200. Cinco golpes con una pausa más corta después del tercero.
@@ -216,7 +223,10 @@ struct Training {
             hero.path.clear();hero.pos=approach592;hero.facing=Front;
             hero.pose=hero.tick=0;
             menu=Menu::ReturnOutside;outsideTicks=0;
-        }else if(menu==Menu::Done)menu=Menu::Closed;
+        }else if(menu==Menu::Done){
+            if(trained)menu=Menu::Closed;
+            else closeDoor();
+        }
     }
     void step(Actor& hero,audio::Effects& effects){
         if(menu==Menu::ReturnOutside){
@@ -233,7 +243,41 @@ struct Training {
         if(menu==Menu::Knocking&&pages.empty()){
             ++knockTick;
             if(strikeAt(knockTick))effects.play(sounds::effect0049);
-            if(knockTick>18)answerDoor();
+            if(knockTick>18){
+                if(trained)answerDoor();
+                else{
+                    // SC 57, 007A. El destino queda al otro lado del borde del camino.
+                    hero.walk(scene.map,aside);
+                    menu=Menu::StepAside;
+                }
+            }
+            return;
+        }
+        if(menu==Menu::StepAside){
+            if(!hero.path.empty()){
+                hero.step();
+                if(hero.path.empty())hero.facing=Right;
+                return;
+            }
+            hero.facing=Right;
+            if(++doorTicks==turnSteps){
+                coach.facing=Front;coach.tick=0;
+                menu=Menu::Opening;doorTicks=0;
+                effects.play(sounds::effect0002);
+            }
+            return;
+        }
+        if(menu==Menu::Opening){
+            coach.step();
+            if(++doorTicks==openPause)coach.facing=Left;
+            if(doorTicks==openPause+turnSteps)answerDoor();
+            return;
+        }
+        if(menu==Menu::Closing){
+            if(++doorTicks==turnSteps){
+                effects.play(sounds::effect0003);
+                menu=Menu::Closed;
+            }
             return;
         }
         coach.step();pupil.step();device.step();
@@ -244,15 +288,21 @@ struct Training {
         if(insideGym()||current!=Speech)animateLesson(effects);
     }
     void skip(Actor& hero){
-        if(menu==Menu::ReturnOutside)return;
+        if(menu==Menu::ReturnOutside||menu==Menu::Closing)return;
         // El override termina en 0744, justo antes de la última frase.
         if(int frame=portraitFrame();frame&&pages.remainingPages()>int(lines.at(Cue::guts).size())){
             pages.clear();say(Cue::guts,false,frame);return;
         }
         if(insideGym()){paired=true;orders.clear();}
-        if(menu==Menu::Knocking){pages.clear();answerDoor();}
+        if(menu==Menu::Knocking||menu==Menu::StepAside||menu==Menu::Opening){
+            if(!trained){
+                hero.path.clear();hero.pos=nearest(scene.map,aside).point;
+                hero.facing=Right;hero.pose=0;coach.facing=Left;
+            }
+            pages.clear();answerDoor();
+        }
         if(!pages.empty()){pages.clear();advance(hero);}
-        else if(!insideGym())menu=Menu::Closed;
+        else if(!insideGym())closeDoor();
     }
     void draw(Screen& screen,const Actor& hero){
         if(int frame=portraitFrame()){drawPortrait(screen,frame);return;}
@@ -268,10 +318,9 @@ struct Training {
             Actor visitor=hero;
             if(menu==Menu::ReturnOutside){
                 if(!outsideTicks)screen.tile(door,{120,56},0);
-            }else if(!trained&&menu!=Menu::Knocking){
+            }else if(!trained&&menu!=Menu::Knocking&&menu!=Menu::StepAside){
                 screen.tile(door,{120,56},0);
                 coach.render(screen,0,127,false,talking&&!player);
-                visitor.pos={113,87};
             }
             if(menu==Menu::Knocking&&knockTick){
                 visitor.pose=strikeAt(knockTick)||strikeAt(knockTick-1)?10:3;

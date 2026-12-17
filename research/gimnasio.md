@@ -2,6 +2,18 @@
 
 En la sala 43, OC 594 marca el cartel como leído. SC 57, 09A6–0A09, pregunta por el cartel una sola vez si queda por leer. El motor conserva esta decisión en el bit 16 de los temas del instructor. Los guardados anteriores no registraban la lectura.
 
+## La puerta del gimnasio
+
+OC 592 enlaza Abrir con SC 57 en 0024 y Usar con SC 31 en 0028. SC 31 ejecuta Abrir cuando el estado es cero. El controlador 90 propone esa misma acción al hacer clic derecho. Ir a termina en el punto de aproximación (136,89). No hay una entrada de caminar que inicie SC 57.
+
+SC 57, 004D–0075, espera a que LS 200 termine de golpear. Si el alumno ya ha completado la lección, recibe la respuesta de que nadie contesta. En otro caso, 007A–00AA mueve al protagonista hacia (113,87). Este punto está fuera del camino. La proyección sobre el borde entre (121,87) y (89,119) da (117,91). El motor mueve el actor hasta esa posición y la conserva al guardar. Queda comparar con la proyección que usa la versión DOS.
+
+Una vez allí, el jugador mira a la derecha y el guion cede dos veces. El entrenador aparece de frente en (136,89). Al abrir la puerta se dispara el efecto 2. Pasados 15 pasos de simulación, correspondientes a las 30 unidades de espera del listado, el entrenador se gira hacia el alumno. Tras otros dos pasos llega el saludo. Al terminar una conversación sin entrar, 0FFE–100C gira al instructor de espaldas durante dos pasos, cierra la puerta y reproduce el efecto 3. La salida después de la lección sigue su propia secuencia.
+
+Esc durante la llamada permite ir directamente al menú y conserva la posición del alumno. Es un atajo del motor. El listado de la llamada no acredita una anulación en todos esos puntos.
+
+La prueba nativa de `tests/pueblo.cpp` comprueba la aproximación, los efectos, los tiempos y la recarga tras rechazar la clase. `tests/puerta_gimnasio.py` prueba en Chromium una primera conversación sobre el frío y una segunda llamada sin esa opción.
+
 ## Primer plano del capitán Smirk, sala 76
 
 SC 57 de la sala 43, 0506–0578, carga la sala 76 al pedir entrenamiento. Si el jugador aún no conoce a la Sword Master, antes oye la aclaración del instructor y responde que quiere ser el mejor. Ambas ramas llegan al mismo primer plano. La escena usa la pantalla de la sala 76 mientras el juego conserva la 43 como ubicación de regreso.

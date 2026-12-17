@@ -331,7 +331,7 @@ partial(43,'OC592 OC593 OC594 OC595',coast,'Exterior del gimnasio, puerta, carte
 partial(43,'LS200','game/rooms/gimnasio.hpp','Cinco golpes en la puerta con sonido 49 y respuesta del instructor al terminar')
 partial(43,'SC139','game/rooms/gimnasio.hpp','Órdenes aleatorias del instructor mientras se ejecutan veinte intercambios')
 partial(76,'EN LS200','game/rooms/gimnasio.hpp','Primer plano de SC 57, humo con paleta local y dos parpadeos con las imágenes 794, 795, 794 y 793')
-partial(43,'SC57','game/rooms/gimnasio.hpp','Inscripción, cobro, comprobación, lección de insultos y cierre de la puerta al salir')
+partial(43,'SC57','game/rooms/gimnasio.hpp','Aproximación, apertura y rechazo con efectos 2 y 3, inscripción, cobro, lección y salida')
 partial(88,'SC98','game/rooms/esgrima.hpp','Ocho combinaciones de espada y sonidos de choque en clase y duelos')
 partial(88,'SC110','game/rooms/gimnasio.hpp','Trajes de la clase y combinación de acciones')
 partial(88,'SC82 SC83','game/duelos.json','Tablas de 37 ataques y 21 respuestas consultadas por Contest y cotejadas con los guiones')

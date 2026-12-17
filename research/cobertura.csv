@@ -633,7 +633,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 43,OC_0594,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0594.sc,c8f96ed0a8ae4799714a65fc72807bec5d1fdfb23efabd4217d63c783586771a
 43,OC_0595,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0595.sc,149c4bcd39c4a28110af7d70751d3593fdf10839966ad413b488f44e482ebb9e
 43,OC_0939,parcial,game/cinematics/desenlace.hpp,Examinar al perseguidor y usar la cerveza frente al gimnasio,src/salas/DISK_0004/LE/LF_0043/RO/OC_0939.sc,f5cf22f6e218cc6ba4f737ff1c61d1660c145633e4aafca3116424d5530fe8df
-43,SC_0057,parcial,game/rooms/gimnasio.hpp,"Inscripción, cobro, comprobación, lección de insultos y cierre de la puerta al salir",src/salas/DISK_0004/LE/LF_0043/SC_0057.sc,0bdb95ca9b4a1d4547193ac7d38666cca1b8519bbeb1febe8f1eec069c55c9f0
+43,SC_0057,parcial,game/rooms/gimnasio.hpp,"Aproximación, apertura y rechazo con efectos 2 y 3, inscripción, cobro, lección y salida",src/salas/DISK_0004/LE/LF_0043/SC_0057.sc,0bdb95ca9b4a1d4547193ac7d38666cca1b8519bbeb1febe8f1eec069c55c9f0
 43,SC_0139,parcial,game/rooms/gimnasio.hpp,Órdenes aleatorias del instructor mientras se ejecutan veinte intercambios,src/salas/DISK_0004/LE/LF_0043/SC_0139.sc,b209c83a74f5bda12881f638a3b28b9f9eb9d475789fe35620b239aada408d92
 49,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0049/RO/EN.sc,d5f3ec4323317403f778bf713c947166ae575d3ac8795ff608f77124448e0739
 49,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0049/RO/EX.sc,80e1e2fae936ef61f400f3ff4301c3ee7451d7169bad918d3fb7b4f5a460bd26

@@ -1411,7 +1411,7 @@ class Coast : public Mirador {
             else if(object.id==594&&verb==Look){
                 training.topics|=gym::Training::signRead;
                 for(auto& text:gym::lines.at(gym::Cue::sign))message(text);
-            }else if(object.id==592&&(verb==Walk||verb==Open)){
+            }else if(object.id==592&&verb==Open){
                 hero.facing=Right;training.begin();
             }
             return;

@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.23 · Llamar a la puerta del gimnasio
+
+Ir a permite acercarse sin llamar. Abrir, Usar y el clic derecho inician la llamada. Guybrush se aparta de la puerta, el entrenador abre y se gira para saludar. Si el jugador se marcha sin entrar, el entrenador da la espalda y cierra. Los efectos de apertura y cierre se disparan una vez. [Guiones, pruebas y límites](research/gimnasio.md).
+
 ## 0.62.22 · La travesía del Mono del Mar
 
 La parte II conserva la pausa inicial y el título durante la música. La bandera del barco se anima durante la salida. La narración usa la fuente 4 y sus márgenes tanto al zarpar como después de preparar la receta. [Guiones y pruebas de la travesía](research/travesia.md).
