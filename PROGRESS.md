@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.26 · Dos partidas completas
+
+La [prueba de recorrido](tests/recorrido.cpp) cubre el regreso con la tripulación y el rescate de Herman desde partidas nuevas. La variante con Carla como primera recluta adelanta la esgrima al tesoro, comprueba que el interludio del escondrijo ocurre una vez y dispara dos veces desde la cima. Se verifica el diálogo del epílogo y el destino del barco tras recargar en otra instancia. La partida principal avanza mediante clics y teclas, sin restauraciones ni saltos de depuración.
+
+[Instrucciones para repetir las dos partidas en Chromium](docs/motor.md#dos-partidas-en-chromium). El recorrido consulta el estado interno para las decisiones y las puertas del laberinto. Sigue pendiente validar esas pistas solo con lo que ve el jugador.
+
 ## 0.62.25 · Cartelas de la aventura
 
 Las escenas del barco de LeChuck, la clase de esgrima, la excavación, los viajes con la raíz y el desenlace usan la fuente 4 con el color de cada guion. El segundo interludio del barco inicia la música en negro. Durante la descripción del río, Esc pasa al camarote. La repetición final muestra cinco destellos y la vista aérea cuatro.

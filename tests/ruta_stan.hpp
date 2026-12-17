@@ -45,8 +45,12 @@ static void rutaReclutarCarla(Recorrido& r){
     r.click(15,118);r.run(250);
     if(g.screen.camera){r.click(20,118);r.run(250);}
     r.click(9,119);
-    for(int i=0;i<1000&&g.location!=L::Island;++i)g.step();
-    r.check(g.location==L::Island,"Volver de casa de Carla");
+    for(int i=0;i<1000&&g.location==L::Master;++i)g.step();
+    if(r.alterna){
+        r.check(g.location==L::Ship&&g.showHideout,"Interludio al reclutar primero a Carla");
+        for(int i=0;i<8000&&g.location==L::Ship;++i)g.step();
+    }
+    r.check(g.location==L::Island&&g.hideoutSeen,"Volver de casa de Carla");
 }
 
 static void rutaConsulta(Recorrido& r){

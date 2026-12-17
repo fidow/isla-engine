@@ -5,6 +5,7 @@
 // Una partida nueva, sin saltos de depuración ni restauraciones sobre la partida principal.
 struct Recorrido {
     lookout::Coast& g;
+    bool alterna=false;
     int x=0,y=0;
     void check(bool ok,const char* message)const{
         if(!ok){
@@ -106,11 +107,21 @@ static void rutaPlaya(Recorrido& r){
     r.check(gap.held==3,"Dos cuerdas");
     r.go(110,139,4);r.go(116,131,15);
     r.key('u');r.world(125,40);r.wait();
+    if(r.alterna){
+        r.check(a.art.angle==2,"Apuntar al barco");
+        r.world(269,45);r.wait();
+        r.key('s');r.world(210,98);r.wait();
+        r.check(a.home.withHerman&&a.shot.used&&!a.shot.rock&&
+                g.landing.bunch==lookout::departure::Landing::Bunch::OnPalm,"Hundir el barco sin golpear la palmera");
+        r.key('p');r.world(280,108);r.wait();
+        r.check(a.shot.placed&&a.shot.rock>=123&&a.shot.rock<=125,"Reponer la piedra para el segundo disparo");
+        r.world(90,139);r.wait();
+    }
     for(int i=0;i<2;++i){r.key('s');r.world(232,94);r.wait();}
     r.check(a.art.angle==4,"Apuntar al platanero");
     r.world(269,45);r.wait();
     r.key('s');r.world(210,98);r.wait();
-    r.check(g.landing.bunch==lookout::departure::Landing::Bunch::OnSand&&!a.home.withHerman,"Impacto en la playa");
+    r.check(g.landing.bunch==lookout::departure::Landing::Bunch::OnSand&&a.home.withHerman==r.alterna,"Impacto en la playa");
     r.world(90,139);r.wait();r.world(245,134);r.wait();
     r.world(164,139);r.wait();
     r.go(132,196,2);r.go(148,100,18);
@@ -256,7 +267,7 @@ static void rutaFinal(Recorrido& r){
     r.key('1');r.wait();
     r.check(home.bottle&&int(g.location)==25,"Conseguir la botella de seltz");
     r.world(550,90);
-    for(char answer:std::string("132311131")){
+    for(char answer:std::string(r.alterna?"132311113111":"132311131")){
         until([&]{return (silent()||home.chatter())&&!home.options().empty();},"Hablar con Bob y la tripulación");
         r.check(int(home.options().size())>=answer-'0',"Respuesta del regreso");
         r.key(answer);
@@ -288,34 +299,53 @@ static void rutaFinal(Recorrido& r){
     r.key('u');r.click(170,157);r.click(117,91);
     r.check(last.stage==Finale::Spray,"Usar la cerveza contra LeChuck");
     stage(Finale::Offer);r.key('2');
+    until([&]{return last.stage==Finale::HermanCut&&!silent();},"Ver el epílogo de la isla");
+    r.check(g.landing.text.current().text==Finale::line(r.alterna?"hermit0057":"hermit016A"),
+            "Diálogo de la tripulación en la choza o de Herman en la playa");
     stage(Finale::Lesson);r.key('2');
     stage(Finale::Complete);
+    r.check(last.crewStranded==r.alterna,"Epílogo según el destino del barco");
     auto restored=lookout::loadGame(lookout::saveGame(g));
-    r.check(restored&&restored->landing.atlas.wedding.finale.stage==Finale::Complete,"Recargar el final");
+    r.check(restored&&restored->landing.atlas.wedding.finale.stage==Finale::Complete&&
+            restored->landing.atlas.home.withHerman==r.alterna,"Recargar el final y el destino del barco");
 }
 
-int main(){
+static void jugar(bool alterna){
     auto partida=std::make_unique<lookout::Coast>();
-    Recorrido r{*partida};
-    try{
-        rutaInicio(r);
-        rutaCirco(r);
-        rutaTesoro(r);
-        rutaEsgrima(r);
-        rutaIdolo(r);
-        rutaOtis(r);
-        rutaMeathook(r);
+    Recorrido r{*partida,alterna};
+    rutaInicio(r);
+    rutaCirco(r);
+    rutaCompras(r);
+    if(alterna){rutaEsgrima(r);rutaTesoro(r);}
+    else{rutaTesoro(r);rutaEsgrima(r);}
+    rutaIdolo(r);
+    if(alterna){
+        for(int i=0;i<8&&r.g.screen.camera>0;++i){r.click(10,137);r.run(240);}
+        r.click(15,75);r.run(260);
+        r.check(r.g.location==lookout::Location::Lookout,"Subir al mirador con la carta");
+        r.click(300,72);r.run(500);
         rutaReclutarCarla(r);
-        rutaConsulta(r);
-        rutaCredito(r);
-        rutaStan(r);
-        rutaBarco(r);
-        rutaPlaya(r);
-        rutaMono(r);
-        rutaGuia(r);
-        rutaCuevas(r);
-        rutaFantasma(r);
-        rutaFinal(r);
-        std::puts("OK recorrido del mirador al desenlace");
+        r.melee(66,124);r.run(180);
+        for(int i=0;i<5&&r.g.screen.camera<510;++i){r.click(305,138);r.run(240);}
+    }
+    rutaOtis(r);
+    rutaMeathook(r);
+    if(!alterna)rutaReclutarCarla(r);
+    rutaConsulta(r);
+    rutaCredito(r);
+    rutaStan(r);
+    rutaBarco(r);
+    rutaPlaya(r);
+    rutaMono(r);
+    rutaGuia(r);
+    rutaCuevas(r);
+    rutaFantasma(r);
+    rutaFinal(r);
+    std::puts(alterna?"OK regreso con Herman":"OK regreso con la tripulación");
+}
+int main(){
+    try{
+        jugar(true);
+        jugar(false);
     }catch(const std::runtime_error&){return 1;}
 }

@@ -1,6 +1,6 @@
 #pragma once
 
-static void rutaTesoro(Recorrido& r){
+static void rutaCompras(Recorrido& r){
     using L=lookout::Location;
     auto& g=r.g;
     auto walk=[&](int x,int y,bool right=false,int ticks=240){
@@ -47,7 +47,17 @@ static void rutaTesoro(Recorrido& r){
     r.check(g.location==L::Lookout,"Subir al mirador con la pala");
     r.click(300,72);
     for(int i=0;i<500&&g.location==L::Lookout;++i)g.step();
-    walk(70,87,false,500);
+    r.check(g.location==L::Island,"Salir al mapa con la pala y la espada");
+}
+
+static void rutaTesoro(Recorrido& r){
+    using L=lookout::Location;
+    auto& g=r.g;
+    auto walk=[&](int x,int y,bool right=false,int ticks=240){
+        r.click(x,y,right);r.run(ticks);
+    };
+    if(r.alterna){r.melee(70,87);r.run(500);}
+    else walk(70,87,false,500);
     r.check(g.location==L::ForkTrail,"Entrar en el bosque");
     auto trail=[&](int object,int destination){
         auto& current=*g.forest.get(int(g.location)).room;
@@ -69,8 +79,13 @@ static void rutaTesoro(Recorrido& r){
     r.click(270,175);r.world(392,110);r.run(3500);
     r.check(g.barTalk.memory.trials[2]==lookout::tavern::Progress::Acquired,"Desenterrar el tesoro");
     for(int i=0;i<5&&g.screen.camera>90;++i)walk(32,120);
-    r.world(119,50);r.run(300);
-    r.check(g.location==L::Island&&g.purse.balance==203,"Volver al mapa tras excavar");
-    auto copy=lookout::loadGame(lookout::saveGame(g));
-    r.check(copy&&copy->forest.petal&&copy->shop.blade.paid,"Guardar la primera prueba");
+    r.world(119,50);
+    for(int i=0;i<300&&g.location!=L::Island;++i)g.step();
+    r.check(g.location==L::Island&&g.purse.balance==(r.alterna?173:203),"Volver al mapa tras excavar");
+    for(int t=0;t<320&&(!g.hero.path.empty()||g.housePath.moving());++t)g.step();
+    auto saved=lookout::saveGame(g);
+    r.check(!saved.empty(),"Guardar en el mapa después de excavar");
+    auto copy=lookout::loadGame(saved);
+    r.check(copy&&copy->forest.petal&&copy->shop.blade.paid&&copy->excavation.complete&&
+            copy->carla.hasShirt(copy->barTalk.memory)==r.alterna,"Restaurar las pruebas superadas tras excavar");
 }

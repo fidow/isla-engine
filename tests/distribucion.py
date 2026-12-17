@@ -33,7 +33,7 @@ def inspect(path):
 sources=inspect(folder/(prefix+'fuentes.zip'))
 required={'CMakeLists.txt','engine/platform/main.cpp','tools/ramas.py','tools/recursos.py','tools/fuentes.py',
           'editor/servidor.py','editor/salas.js','game/web/index.html','game/partida.hpp'}
-required.add('tests/recorrido.cpp')
+required.update({'tests/recorrido.cpp','tests/recorrido_web.py'})
 required.update(p.relative_to(root).as_posix() for p in (root/'tests').glob('ruta_*.hpp'))
 assert required<=sources.keys(),required-sources.keys()
 for filename,data in sources.items():

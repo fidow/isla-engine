@@ -923,3 +923,25 @@ La partida original continúa sin cargar esas copias. Guybrush intercambia el re
 En [ruta_fantasma.hpp](../tests/ruta_fantasma.hpp) Guybrush negocia el collar, se lo pone y aborda el barco. Consigue la llave con la brújula, da grog a la rata y engrasa la puerta para obtener las herramientas y abrir la caja. Después regresa con la raíz, recibe la botella, vuelve a Mêlée, interrumpe la boda y usa la cerveza contra LeChuck. La última comprobación carga una copia y exige que se conserve el estado final.
 
 Desde una compilación nativa de Windows, se puede repetir la prueba con `ctest --test-dir build/isla-windows-x64 -C Release -R "^recorrido$" --output-on-failure`. El diagnóstico incluye la sala, la posición, el último clic y la página del inventario.
+
+## Dos partidas en Chromium
+
+La prueba nativa `recorrido` se ejecuta con CTest. El objetivo opcional `prueba_recorrido` compila el mismo código para WebAssembly. Para probarlo en Chromium, activa el entorno de Emscripten, configura la compilación web habitual y ejecuta estos comandos desde la raíz con CMake y Python en la ruta de búsqueda.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+cmake --build build/isla-web --target prueba_recorrido
+python tests/recorrido_web.py build/isla-web
+```
+
+El último comando admite otra carpeta que contenga `prueba_recorrido.js` y `prueba_recorrido.wasm`. Playwright sirve ambos archivos en la propia prueba. La distribución web normal los excluye.
+
+| Pruebas iniciales | Reclutamiento | Regreso | Epílogo comprobado |
+|---|---|---|---|
+| Tesoro, esgrima, ídolo | Otis, Meathook, Carla | Tripulación | Herman en la playa |
+| Esgrima, tesoro, ídolo | Carla, Otis, Meathook | Herman | Tripulación en la choza |
+
+Cada partida empieza con un motor nuevo. La segunda fila exige hundir el barco, colocar otra roca y acertar al platanero. Se compara la primera frase de cada epílogo y se verifica en una copia que el guardado final conserva el destino del barco.
+
+La prueba llama a los controles del motor y consulta su estado para elegir respuestas y salidas del laberinto. El recorrido en Chromium verifica el código WebAssembly. Para probar la entrada desde el navegador y el dibujo del lienzo se utilizan las pruebas de interfaz, como `tests/puente.py`.
