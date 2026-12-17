@@ -345,6 +345,12 @@ def export():
             emit('namespace inside {')
             room('0060')
             emit('}')
+            emit('namespace portrait {')
+            room('0076')
+            costume('smoke','0076')
+            for obj in range(792,798):
+                bitmap('img'+str(obj),f'objects/0076-{obj:04}.png')
+            emit('}')
         lines=read('game/dialogues/'+book+'.json')
         emit('enum class Cue '+seq(lines)+';')
         emit('inline const std::map<Cue,std::vector<std::u32string>> lines={')

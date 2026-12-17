@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.19 · Primer plano del entrenador
+
+SC 57 muestra la sala 76 cuando el entrenador recuerda a Carla. El primer plano recupera las dos series de parpadeos, la risa y el cambio de expresión durante el relato. El humo usa la variante de disco duro. Esc dentro del primer plano conserva la última frase antes de volver al exterior. Véase [el análisis del gimnasio](research/gimnasio.md).
+
+La prueba nativa de `tests/pueblo.cpp` recorre las pausas de un paso y comprueba los píxeles de los ojos y la cara. `python tests/primer_plano.py` compara una franja de cada expresión en Chromium con el fondo y los objetos 796 y 797 de los recursos editables. La comparación con la ejecución DOS sigue pendiente.
+
+`python research/cobertura.py` actualiza también [los lotes de guiones](research/lotes.json) y `--check` comprueba ambos informes. Hay 1063 bloques con correspondencia parcial en C++ y 586 pendientes. De estos, 466 son registros de objetos sin instrucciones, 31 solo terminan la rutina y 89 contienen lógica por revisar. El informe enumera tanto los grupos repetidos como los casos individuales. Estos recuentos no miden el porcentaje de juego completado.
+
 ## 0.62.18 · Avisos de la cocina
 
 En la sala 28, el cocinero visible se detiene al seleccionar la puerta y avisa antes de que Guybrush termine de acercarse. Desde X 520 vuelve a la cocina y cierra la puerta. Entre X 311 y 519 elige otra mesa. El aviso desde dentro espera medio segundo. Sus mensajes se pueden editar en el libro **Taberna** con las claves `kitchenInside` y `kitchenVisible`.

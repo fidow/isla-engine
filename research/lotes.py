@@ -67,7 +67,8 @@ def analyse():
     groups = sorted((dict(forma=k,bloques=v) for k,v in families.items() if len(v)>1),
                     key=lambda g:-len(g['bloques']))
     repeated = sum(len(g['bloques']) for g in groups)
-    unique = sum(len(v)==1 for v in families.values())
+    individual = [v[0] for v in families.values() if len(v)==1]
+    unique = len(individual)
     totals = dict(pendientes=sum(r['estado']==pending for r in rows),
                   sin_instrucciones=len(empty), solo_fin=len(stops), con_logica_por_revisar=repeated+unique,
                   formas_repetidas=len(groups),
@@ -75,16 +76,19 @@ def analyse():
                   transiciones_directas=len(doors),
                   transiciones_pendientes=sum(d['estado']==pending for d in doors))
     assert totals['pendientes']==len(empty)+len(stops)+repeated+unique
-    return dict(resumen=totals,transiciones=doors,familias=groups,sin_instrucciones=empty,solo_fin=stops)
+    return dict(resumen=totals,transiciones=doors,familias=groups,individuales=individual,sin_instrucciones=empty,solo_fin=stops)
 
-if __name__ == '__main__':
+def report(check):
     data = analyse()
     report = base/'lotes.json'
     result = json.dumps(data,ensure_ascii=False,indent=2)+'\n'
-    if '--check' in sys.argv:
+    if check:
         if result != report.read_text('utf8'):
             raise SystemExit('Los lotes han cambiado')
     else:
-        report.write_text(result,encoding='utf8')
+        report.write_text(result,encoding='utf8',newline='')
     print(data['resumen'])
     print('Entradas sin OC local:', [d for d in data['transiciones'] if not d['entrada_catalogada']])
+
+if __name__ == '__main__':
+    report('--check' in sys.argv)

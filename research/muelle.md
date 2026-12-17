@@ -69,6 +69,26 @@ LS 210 detiene LS 208 y comprueba el movimiento del actor 6. Solo si está parad
 
 La visita de la sala 42 inicia SC 46 directamente para dos actores concretos. La vista panorámica de la sala 33 tiene un guion de recorrido distinto.
 
-LS 200 de la sala 33 describe dos trayectos entre la puerta 437 y el arco 436. Recibe el actor en `Local[0]`. La existencia de esos trayectos por sí sola no determina cuándo se ejecutan. EN llama a LS 203 en algunas entradas, pero este bloque solo carga y reserva el traje 18 y los guiones 46–48 y 50–54.
+### Recursos al llegar
 
-SC 47 elige un actor libre, llama a SC 46 y en 0035 ejecuta el guion local indicado por la variable 192. En los listados revisados, solo EN de las salas 34 y 35 asignan la variable, con valores 200 y 208 respectivamente. Las llamadas directas a SC 47 proceden de esas mismas dos salas. En la sala 33 no se ha localizado ni el inicio de SC 47 ni una llamada directa al LS 200 local. Por eso [el tránsito de las calles](transeuntes.md) no se extiende al muelle y LS 200 de la sala 33 sigue sin revisar en el índice de cobertura.
+[EN de 33](../src/salas/DISK_0001/LE/LF_0033/RO/EN.sc) llama a [LS 203](../src/salas/DISK_0001/LE/LF_0033/RO/LS_0203.sc) en 002C, 0039 y 0046 según la sala anterior (38, 96 u 83) y solo antes de completar las tres pruebas. En 0000–0036 se suceden pares de operaciones de reserva y carga para el traje 18 y los guiones 46, 50, 51, 52, 53, 54, 47 y 48. No hay sorteo, espera, colocación de actor ni inicio de guion. [EX de 33](../src/salas/DISK_0001/LE/LF_0033/RO/EX.sc) deja esas reservas intactas. [EN del mirador](../src/salas/DISK_0001/LE/LF_0038/RO/EN.sc) las libera en el mismo orden en 000D–0025.
+
+### Recorrido si se llamara al guion local
+
+[LS 200](../src/salas/DISK_0001/LE/LF_0033/RO/LS_0200.sc) recibe el actor en `Local[0]` y sortea el sentido con `getRandomNr(1)`. Si encuentra 437 cerrada, usa [SC 25](../src/salas/DISK_0001/LE/LF_0010/SC_0025.sc) y [SC 26](../src/salas/DISK_0001/LE/LF_0010/SC_0026.sc) sobre la pareja 437 y 322. Con la puerta ya abierta omite ambas llamadas y las cesiones asociadas.
+
+- Resultado 1, 0009–0046. Comprueba 437 antes de colocar al actor. Si debe abrir, cede una vez tras abrir, coloca al actor en 437, cede dos veces y pide cerrar. Camina hasta 436 y lo retira al llegar.
+- Resultado 0, 0049–0081. Coloca al actor en 436, lo hace caminar a 437 y comprueba la puerta al llegar. Si debe abrir, cede dos veces tras abrir, retira al actor, cede una vez y pide cerrar. Con la puerta abierta lo retira directamente.
+
+### Qué puede activar ese recorrido
+
+[SC 47](../src/salas/DISK_0001/LE/LF_0033/SC_0047.sc) termina al arrancar con tres pruebas completas. En otro caso rota por los actores 4 a 8, comprueba si están fuera de escena y, para cada actor libre, llama a SC 46 y en 0035 ejecuta el guion local indicado por la variable 192. El número local depende de la sala activa.
+
+| Sala | Asignación y arranque de SC 47 | Otros arranques | Salida con menos de tres pruebas |
+| --- | --- | --- | --- |
+| 34 | [EN](../src/salas/DISK_0003/LE/LF_0034/RO/EN.sc) 0069 asigna 200 y 0092 usa 6,3 | OC 444 en 0037 | [EX](../src/salas/DISK_0003/LE/LF_0034/RO/EX.sc) 0007–0009 detiene SC 47 e inicia SC 48 |
+| 35 | [EN](../src/salas/DISK_0002/LE/LF_0035/RO/EN.sc) 00FA asigna 208 y 00FF usa 10,6 | LS 216 en 1D54 y LS 218 en 09F7 | [EX](../src/salas/DISK_0002/LE/LF_0035/RO/EX.sc) 0024–0026 detiene SC 47 e inicia SC 48 |
+
+[SC 48](../src/salas/DISK_0001/LE/LF_0033/SC_0048.sc) retira precisamente a los actores 4 a 8. En los listados revisados solo esas dos salas asignan la variable 192 e inician SC 47. Tampoco se ha localizado una llamada directa a LS 200 en la sala 33. Incluso [SC 117](../src/salas/DISK_0001/LE/LF_0038/SC_0117.sc), que carga el muelle por 437 en 058E, carece de esas llamadas.
+
+El [generador](../tools/recursos.py) incorpora el traje 0018 como `pedestrian`. [Coast](../game/rooms/costa.hpp) reinicia el tránsito al cambiar de sala y solo actualiza [FootTraffic](../game/rooms/transeuntes.hpp) en las dos [calles](transeuntes.md). La precarga original de LS 203 es alcanzable, aunque en este motor el traje ya está disponible y la lógica está compilada. No se ha identificado una diferencia jugable que justifique iniciar peatones en el muelle. Para reproducir LS 200 en partida haría falta acreditar una llamada con un actor concreto en la sala 33.

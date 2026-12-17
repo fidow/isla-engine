@@ -78,7 +78,7 @@ struct Training {
         switch(key){
             case train:case best:
                 if(key==best){say(except);say(everyone,true);}
-                for(auto line:{better,you,laugh,carla,police,dancing,digress,guts})say(line);
+                challenge();
                 challenged=true;menu=Menu::Resolve;break;
             case cold:topics|=1;say(pardon);say(freezing,true);say(hmm);menu=Menu::Done;break;
             case where:topics|=2;say(forget);break;
@@ -111,7 +111,7 @@ struct Training {
     }
     // SC 57, 100F–14BC. Las acciones sincronizadas ocupan su lugar entre las réplicas.
     enum Action { Speech, WalkIn, Intro, DrawSword, Solo, Repeat, Reposition, Announce, Wait, Leave,
-                  RollIn, Drill, Improving, LastHit };
+                  RollIn, Drill, Improving, LastHit, FaceHold };
     duel::Swordplay blades{57139};
     Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
     Action current=Speech;
@@ -120,6 +120,38 @@ struct Training {
     duel::Swordplay::Exchange move{};
     Dialogue orders;
     void sequence(Action a,int duration){pages.say(Voice::Other,U"",0,duration,a);}
+    // SC 57, 0578–076A. La pose de cada página identifica la capa de la sala 76.
+    int smokeTick=0;
+    int portraitFrame()const{
+        return !pages.empty()&&pages.current().pose>=793?pages.current().pose:0;
+    }
+    void challenge(){
+        using enum Cue;
+        smokeTick=0;
+        auto hold=[&](int image){pages.say(Voice::Other,U"",image,1,FaceHold);};
+        auto blink=[&](){for(int image:{794,795,794,793})hold(image);}; // LS 200
+        hold(793);say(better,false,793);
+        blink();say(you,false,793);
+        hold(793);hold(796);say(laugh,false,796);
+        hold(797);
+        for(auto line:{carla,police,dancing})say(line,false,797);
+        hold(793);blink();say(digress,false,793);say(guts,false,793);
+    }
+    void drawPortrait(Screen& screen,int frame)const{
+        screen.camera=0;
+        screen.palette=portrait::palette;screen.mask=portrait::foreground;
+        screen.background(portrait::background,0);
+        const Bitmap layers[]={portrait::img793,portrait::img794,portrait::img795,portrait::img796,portrait::img797};
+        screen.tile(layers[frame-793],frame>=796?Point{168,32}:Point{176,48},0);
+        // EN, 002C–004F. Las tres pistas del humo se repiten con períodos distintos.
+        std::array<Byte,16> colors;
+        std::copy_n(portrait::smokeSheet.colors,colors.size(),colors.begin());
+        colors[2]=colors[9]=3;colors[3]=7;
+        Point at=frame==796?Point{175,74}:frame==797?Point{174,86}:Point{172,78};
+        Actor smoke{portrait::smoke,at,Front,{},smokeTick,6};
+        smoke.renderActions(screen,0,255,0,portrait::smoke,0,colors.data());
+        if(!pages.current().text.empty())screen.speech(pages.current().text,180,20,10);
+    }
     void lesson(){
         using enum Cue;
         current=Speech;orders.clear();repositioned=paired=false;
@@ -205,6 +237,7 @@ struct Training {
             return;
         }
         coach.step();pupil.step();device.step();
+        if(portraitFrame())++smokeTick;
         if(action()==Announce&&current==Announce&&!effects.playing(sounds::effect0050))pages.advance();
         else pages.step();
         advance(hero);
@@ -212,12 +245,17 @@ struct Training {
     }
     void skip(Actor& hero){
         if(menu==Menu::ReturnOutside)return;
+        // El override termina en 0744, justo antes de la última frase.
+        if(int frame=portraitFrame();frame&&pages.remainingPages()>int(lines.at(Cue::guts).size())){
+            pages.clear();say(Cue::guts,false,frame);return;
+        }
         if(insideGym()){paired=true;orders.clear();}
         if(menu==Menu::Knocking){pages.clear();answerDoor();}
         if(!pages.empty()){pages.clear();advance(hero);}
         else if(!insideGym())menu=Menu::Closed;
     }
     void draw(Screen& screen,const Actor& hero){
+        if(int frame=portraitFrame()){drawPortrait(screen,frame);return;}
         bool talking=!pages.empty(),player=talking&&pages.current().voice==Voice::Player;
         int pose=talking?pages.current().pose:0;
         if(pose==3){screen.pixels.fill(0xff000000);screen.label(pages.current().text,{10,10},15);return;}

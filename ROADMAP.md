@@ -6,7 +6,7 @@ En los [duelos](research/duelos.md) queda medir en DOS la cadencia del combate y
 
 En la [casa de Meathook](research/meathook.md) queda comprobar en DOS la persecución tras el insulto y si el jugador puede manejar la puerta interior antes de que intervenga LS 207.
 
-En el [gimnasio](research/gimnasio.md) queda medir en DOS la cadencia de la clase, comprobar los trajes superpuestos y verificar el tiempo entre el cierre de la puerta y la última frase.
+En el [gimnasio](research/gimnasio.md) se muestra el primer plano del entrenador con las expresiones y el humo de la edición de disco duro. Queda medir en DOS la cadencia de la clase, comprobar los trajes superpuestos y verificar el tiempo entre el cierre de la puerta y la última frase.
 
 En la [calle de la boda](research/boda.md) queda medir en DOS la cadencia del traje 101 y comparar los fotogramas de la desaparición del invitado.
 

@@ -747,9 +747,9 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 62,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0062/RO/EN.sc,7460d6fd23cd4d2dcefa8e7f5b806202d286118d4b6619b9195ade6f8b864a4c
 62,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0062/RO/EX.sc,215461ca75530662299d457191a608d69c83e79aac3323de6c455dd5577990f9
 62,OC_0723,sin revisar,,,src/salas/DISK_0004/LE/LF_0062/RO/OC_0723.sc,569e6d0a6df8d7c99f81d845d8cf544862de5cc3fc6a9faa6fb54855b8e87119
-76,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0076/RO/EN.sc,bde15e7013150501178bf538bfee1b6e60f8bffecb7ea2c84d40021a68b60626
+76,EN,parcial,game/rooms/gimnasio.hpp,"Primer plano de SC 57, humo con paleta local y dos parpadeos con las imágenes 794, 795, 794 y 793",src/salas/DISK_0004/LE/LF_0076/RO/EN.sc,bde15e7013150501178bf538bfee1b6e60f8bffecb7ea2c84d40021a68b60626
 76,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0076/RO/EX.sc,0a08bb816f817dfb4cf0f9e63b3b692547f952f795531eaa3b50851488652404
-76,LS_0200,sin revisar,,,src/salas/DISK_0004/LE/LF_0076/RO/LS_0200.sc,edd1751c6073793be1bf1d43fcdac883e97ef4636111f62f37d794daa24d5467
+76,LS_0200,parcial,game/rooms/gimnasio.hpp,"Primer plano de SC 57, humo con paleta local y dos parpadeos con las imágenes 794, 795, 794 y 793",src/salas/DISK_0004/LE/LF_0076/RO/LS_0200.sc,edd1751c6073793be1bf1d43fcdac883e97ef4636111f62f37d794daa24d5467
 76,OC_0792,sin revisar,,,src/salas/DISK_0004/LE/LF_0076/RO/OC_0792.sc,a5ff853e390dcfa2a06116b1633aaab5f20a5fa32b8c36bba5968b33a845f18d
 76,OC_0793,sin revisar,,,src/salas/DISK_0004/LE/LF_0076/RO/OC_0793.sc,6fbc0bd5f69dde98b45703a132baa9c717414a0afef772226f1cec3a3ccc567b
 76,OC_0794,sin revisar,,,src/salas/DISK_0004/LE/LF_0076/RO/OC_0794.sc,651ae66eda6c5453cfc32ff5e4e6513ac09faa542d49692f000f7945a1099d81

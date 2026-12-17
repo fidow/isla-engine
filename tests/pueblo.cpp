@@ -1094,6 +1094,56 @@ static void checkCircusInterrupt(Coast& game){
         }
     }
 }
+static void checkTrainerPortrait(Coast& game){
+    using G=gym::Cue;
+    using T=gym::Training;
+    auto& trainer=game.training;
+    game.key('1');
+    auto line=[&](G cue,int frame,int part=0){
+        CHECK(!trainer.pages.empty()&&trainer.action()==T::Speech&&trainer.portraitFrame()==frame);
+        CHECK(trainer.pages.current().text==gym::lines.at(cue).at(part));
+        if(frame){
+            game.draw();
+            CHECK(game.screen.palette==gym::portrait::palette&&game.screen.camera==0);
+            CHECK(saveGame(game).empty());
+            if(frame>=796){
+                auto tile=frame==796?gym::portrait::img796:gym::portrait::img797;
+                CHECK(game.screen.pixels[44*320+203]==gym::portrait::palette[tile.pixels[12*80+35]]);
+            }
+        }
+        game.click({120,70});
+    };
+    auto hold=[&](int frame){
+        CHECK(trainer.action()==T::FaceHold&&trainer.portraitFrame()==frame);
+        game.draw();
+        if(frame<=795){
+            auto eye=frame==793?gym::portrait::img793:frame==794?gym::portrait::img794:gym::portrait::img795;
+            CHECK(game.screen.pixels[52*320+190]==gym::portrait::palette[eye.pixels[4*24+14]]);
+        }
+        game.click({120,70});
+        CHECK(trainer.portraitFrame()==frame);
+        game.step();
+    };
+    auto blink=[&](){for(int frame:{794,795,794,793})hold(frame);};
+    line(G::best,0);line(G::except,0);line(G::everyone,0);
+    hold(793);
+    line(G::better,793);blink();line(G::you,793);
+    hold(793);hold(796);
+    {
+        auto shortened=trainer;
+        shortened.skip(game.hero);
+        CHECK(shortened.portraitFrame()==796&&shortened.pages.current().text==gym::lines.at(G::guts).front());
+        shortened.skip(game.hero);
+        CHECK(shortened.pages.empty()&&shortened.menu==T::Menu::Resolve);
+    }
+    for(int i=0;i<3;++i)line(G::laugh,796,i);
+    hold(797);
+    for(auto cue:{G::carla,G::police,G::dancing})line(cue,797);
+    hold(793);blink();line(G::digress,793);line(G::guts,793);
+    game.draw();
+    CHECK(!trainer.portraitFrame()&&trainer.menu==T::Menu::Resolve);
+    CHECK(game.screen.palette==gym::palette&&trainer.pages.empty());
+}
 int main(){
     checkUseDoors();
     checkJailVisit();
@@ -2039,7 +2089,8 @@ int main(){
         game.skip();game.draw();
     };
     using G=gym::Cue;
-    choose(G::best);choose(G::yes);choose(G::insist);choose(G::insist);
+    checkTrainerPortrait(game);
+    choose(G::yes);choose(G::insist);choose(G::insist);
     choose(G::pay);
     CHECK(game.purse.balance==173&&game.training.paid);
     choose(G::inspect);
