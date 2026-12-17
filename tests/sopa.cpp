@@ -93,8 +93,25 @@ int main(){
         scene.draw(surface,hero,stock);
         CHECK(scene.stage==PassageScene::Sleeping&&surface.palette==departure::galley::palette);
         stock.galleyTick=3;
-        scene.enter(PassageScene::Days);
-        scene.tick=119;
+        scene.enter(PassageScene::Sea);
+        for(int i=0;i<30;++i){
+            CHECK(scene.text.empty());
+            scene.draw(surface,hero,stock);
+            for(int y=62;y<68;++y)for(int x=164;x<174;++x)
+                CHECK(surface.pixels[y*320+x]==sea::scene.colors[sea::scene.background.pixels[y*320+x]]);
+            scene.step(hero,surface,stock);
+        }
+        CHECK(!scene.text.empty()&&scene.text.current().text==departure::lines.at("faint").front());
+        scene.draw(surface,hero,stock);
+        CHECK(std::count(surface.pixels.begin()+320*20,surface.pixels.begin()+320*35,sea::scene.colors[14])>60);
+        while(!scene.text.empty())scene.advance(false,stock);
+        scene.step(hero,surface,stock);
+        CHECK(scene.stage==PassageScene::Days);
+        for(int i=0;i<15;++i){CHECK(scene.text.empty());scene.step(hero,surface,stock);}
+        for(int i=0;i<119;++i){
+            CHECK(!scene.text.empty()&&scene.text.current().duration==120-i);
+            scene.advance(false,stock);scene.step(hero,surface,stock);
+        }
         scene.step(hero,surface,stock);
         CHECK(scene.stage==PassageScene::Sleeping&&stock.galleyTick==0);
     }

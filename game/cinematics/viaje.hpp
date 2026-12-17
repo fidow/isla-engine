@@ -17,13 +17,15 @@ struct Voyage {
     Actor master{duel::carla::resident,{-25,120},Right,{}};
     Actor sailor{hook::owner,{-25,121},Right,{}};
     Actor hull{ship,{155,63},Front,{},0,6};
+    Actor pennant{ship,{156,108},Left,{},0,9};
     Actor spray{effect,{155,6},Front,{},0,6};
     Dialogue pages;
     Speaker voice=Speaker::Guybrush;
     int wait=0,deckLine=0;
     bool started=false,splash=false,manual=false;
     bool active()const{return mode!=Mode::Idle;}
-    bool titleCard()const{return mode==Mode::Dock&&scene.phase==Phase::Title;}
+    static int titleSteps(){return (voyageTitleMusic.length*30+voyageTitleMusic.rate-1)/voyageTitleMusic.rate;}
+    bool titleCard()const{return mode==Mode::Dock&&scene.phase==Phase::Title&&wait<=titleSteps();}
     bool onDeck()const{return mode==Mode::Debate;}
     void begin(){
         scene.start();mode=Mode::Dock;wait=60;
@@ -31,7 +33,7 @@ struct Voyage {
     }
     void say(Speaker who,std::string_view key){
         voice=who;
-        for(auto& text:lines.at(std::string(key)))pages.say(who==Speaker::Guybrush?Voice::Player:Voice::Other,text);
+        for(auto& text:lines.at(std::string(key)))pages.say(who==Speaker::Guybrush?Voice::Player:Voice::Other,text,0,key=="plan"?240:0);
     }
     std::vector<std::u32string> options()const{
         std::vector<std::u32string> result;
@@ -53,8 +55,8 @@ struct Voyage {
             case AskCarla:master.facing=Right;break;
             case MeathookArrives:sailor.path={{93,121}};break;
             case Crew:sailor.facing=Right;master.facing=player.facing=prisoner.facing=Left;break;
-            case Title:wait=(voyageTitleMusic.length*30+voyageTitleMusic.rate-1)/voyageTitleMusic.rate;break;
-            case Crossing:wait=90;break;
+            case Title:wait=30+titleSteps();break;
+            case Crossing:pennant.tick=0;wait=90;break;
             case Deck:
                 mode=Mode::Debate;wait=1;
                 player.pos={110,110};player.facing=Right;
@@ -85,6 +87,9 @@ struct Voyage {
         }
     }
     void click(){
+        // SC 119 espera al tema, la pausa de entrada y el rótulo final. Esc salta la escena.
+        if(scene.phase==Phase::Title)return;
+        if(scene.phase==Phase::Crossing&&(pages.empty()||scene.lines.front().key=="plan"))return;
         if(!pages.empty())pages.advance();
         else if(wait)wait=0;
     }
@@ -122,6 +127,7 @@ struct Voyage {
         say(role[deckLine],text[deckLine]);++deckLine;
     }
     void step(){
+        if(scene.phase==Phase::Crossing)pennant.step();
         if(wait>0){--wait;return;}
         player.step();dealer.step();prisoner.step();master.step();sailor.step();hull.step();spray.step();
         pages.step();
@@ -137,9 +143,14 @@ struct Voyage {
         s.camera=0;
         auto& current=onDeck()?deck::scene:titleCard()?title::scene:scene.phase==Phase::Crossing?sea::scene:pier::scene;
         s.palette=current.colors;s.mask=current.mask;s.background(current.background,0);
-        if(titleCard())return;
+        if(scene.phase==Phase::Title){
+            if(!titleCard())s.pixels.fill(0xff000000);
+            return;
+        }
         if(scene.phase==Phase::Crossing){
-            if(!pages.empty())s.speech(pages.current().text,160,40,14);
+            // EN 87 activa solo la capa 2 del traje 49 durante SC 119.
+            pennant.render(s,0,255,false);
+            if(!pages.empty())s.paragraph(narrationFont,pages.current().text,{20,20},300,narrationHeight);
             return;
         }
         auto speaking=[&](Speaker speaker){return !pages.empty()&&voice==speaker;};

@@ -1000,8 +1000,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 74,OC_0775,parcial,game/puzzles/iman.hpp,"Rata, plato, grog, manteca y salida",src/salas/DISK_0005/LE/LF_0074/RO/OC_0775.sc,d6c5cc2d16fcf110373cb7ffd68a7a9450812154814e0b14e26696ebe75bd968
 84,EN,parcial,game/puzzles/receta.hpp,Composición del pergamino en diecinueve líneas,src/salas/DISK_0005/LE/LF_0084/RO/EN.sc,732573e54b7d3ab247feb931064782c0f816fdef7b97abea37033bc3b42804f6
 84,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0084/RO/EX.sc,865e595045c6b8a0ea4e62c996b68fb8d77552fa72c8d50d113045957df69f3c
-97,EN,sin revisar,,,src/salas/DISK_0005/LE/LF_0097/RO/EN.sc,8e522ba4079d0a0aef1d472f9c762aee9c1d79b747abc3166fc7d08fdc52f356
-97,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0097/RO/EX.sc,97daed5bcf35f623ef66a9789f13b8702121cb16e267ba0d5aaecef04ce6150c
+97,EN,parcial,game/cinematics/viaje.hpp,Tarjeta de 200 líneas sin interfaz y regreso a la escena de 144 líneas,src/salas/DISK_0005/LE/LF_0097/RO/EN.sc,8e522ba4079d0a0aef1d472f9c762aee9c1d79b747abc3166fc7d08fdc52f356
+97,EX,parcial,game/cinematics/viaje.hpp,Tarjeta de 200 líneas sin interfaz y regreso a la escena de 144 líneas,src/salas/DISK_0005/LE/LF_0097/RO/EX.sc,97daed5bcf35f623ef66a9789f13b8702121cb16e267ba0d5aaecef04ce6150c
 97,SC_0119,parcial,game/cinematics/viaje.hpp,"Título, travesía, selección de objetos en costa.hpp y entrada a la cubierta",src/salas/DISK_0005/LE/LF_0097/SC_0119.sc,1522409a2021e1bddd2b2bc417e678ddb874417012c45ca36c5649c410ba4a2e
 12,EN,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/EN.sc,4f5617cd160efafc185e89ff87f66d841e0b3cc703c56ffa1dd713c5633002ec
 12,EX,parcial,game/cinematics/visita_herman.hpp,"Proximidad a la cabeza, cámara, dos recorridos de Herman y limpieza al salir",src/salas/DISK_0006/LE/LF_0012/RO/EX.sc,f80331b36a913d016440ab0916e78ef71afb41ec10b0a633e4424b11f15fc1da
@@ -1209,7 +1209,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 73,OC_0763,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/OC_0763.sc,37760c4558d023721bf915cf3a34b97477148eb4903e4c64d3cde17405e80345
 73,OC_0764,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/OC_0764.sc,302b479d7e7afc2153fe941beb2c3a9c9a63d9f3504175773c3c0e89137ec891
 73,OC_0765,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/OC_0765.sc,77b3e8294d764e41e03bd4dd32040d3d2056bf9d49c115ce0745d7e48c9bb8eb
-87,EN,sin revisar,,,src/salas/DISK_0006/LE/LF_0087/RO/EN.sc,9490975d4896e42bad150b05e54024b2dafd36d7bd221ffd4c08049bac26de88
+87,EN,parcial,game/cinematics/viaje.hpp,"Bandera animada del traje 49 durante SC 119, sin sustitución de color del modo 4",src/salas/DISK_0006/LE/LF_0087/RO/EN.sc,9490975d4896e42bad150b05e54024b2dafd36d7bd221ffd4c08049bac26de88
 87,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0087/RO/EX.sc,76350b7eca67c114fec0d2e08a84591bfd7285265f1392dced3c7b5ced1f8e35
 98,EN,parcial,game/cinematics/playa.hpp,"Título de pantalla completa, ocultación de acciones y retorno a la escena de playa",src/salas/DISK_0006/LE/LF_0098/RO/EN.sc,72dd55b0ee05c27600c06f2e9ba2fd815da18a585db9c8775406d57da4ce3feb
 98,EX,parcial,game/cinematics/playa.hpp,"Título de pantalla completa, ocultación de acciones y retorno a la escena de playa",src/salas/DISK_0006/LE/LF_0098/RO/EX.sc,39ca950c0959604d713b019c76dd26fbb2d053da30eee5953d64503a0e3e0140

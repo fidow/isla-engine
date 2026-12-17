@@ -82,6 +82,44 @@ struct Screen {
             at.x+=it->second.w;
         }
     }
+    // Texto alineado a la izquierda con el contorno incluido en el atlas.
+    void paragraph(const Font& face,std::u32string_view text,Point at,int right,int lineHeight){
+        right=std::min(right,width);
+        if(at.x>=right||lineHeight<=0)return;
+        const int left=at.x;
+        while(!text.empty()&&at.y<height){
+            size_t n=0,space=text.npos;
+            int x=left;
+            for(;n<text.size()&&text[n]!=U'\n';++n){
+                if(text[n]==U' ')space=n;
+                auto it=face.glyphs.find(text[n]);
+                if(it==face.glyphs.end())continue;
+                x+=it->second.w;
+                if(x>right){n=space==text.npos?std::max(size_t(1),n):space;break;}
+            }
+            at.x=left;
+            for(char32_t ch:text.substr(0,n)){
+                auto it=face.glyphs.find(ch);
+                if(it==face.glyphs.end())continue;
+                const auto& cell=it->second;
+                for(int row=0;row<cell.h;++row){
+                    const int y=at.y+cell.y+row;
+                    if(y<0||y>=height)continue;
+                    for(int col=0;col<cell.w;++col){
+                        const int px=at.x+cell.x+col;
+                        if(px<left||px>=right)continue;
+                        auto i=face.atlas.pixels[(cell.v+row)*face.atlas.width+cell.u+col];
+                        if(i)pixels[y*width+px]=palette[face.atlas.colors?face.atlas.colors[i]:i];
+                    }
+                }
+                at.x+=cell.w;
+            }
+            text.remove_prefix(n);
+            if(!text.empty()&&text.front()==U'\n')text.remove_prefix(1);
+            while(!text.empty()&&text.front()==U' ')text.remove_prefix(1);
+            at.y+=lineHeight;
+        }
+    }
     void speech(std::u32string_view msg,int center,int y,int ink){
         std::vector<std::u32string> lines;
         while(!msg.empty()){

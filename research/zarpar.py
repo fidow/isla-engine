@@ -19,6 +19,18 @@ assert '0A2C: unless (Var[193] == 123) goto 0A5C;' in scene
 assert re.findall(r'pickupObject\((\d+)\)',scene)==['859','860','861']
 assert 'startScript(119,[])' in scene
 transition=script(5,97,'SC_0119')
+assert 'SetScreen(0,200)' in script(5,97,'RO/EN')
+assert 'SetScreen(0,144)' in script(5,97,'RO/EX')
+sea=script(6,87,'RO/EN')
+for token in ('isScriptRunning(119)','Costume(49)','Palette(0,6)','animateCostume(9,248)',
+              'Elevation(-108)','putActor(9,156,0)','animateCostume(9,9)'):
+    assert token in sea,token
+assert 'InitCharset(4)' in transition and 'InitCharset(2)' in transition
+assert transition.count('Clipped(300),Color(14),Left(),Pos(20,20)')==2
+assert [int(t) for t in re.findall(r'delay\((\d+)\)',transition)]==[60,180,480]
+flag=json.loads((root/'assets/animations/0049.json').read_bytes())['actions']['36']
+assert flag['2']=={'loop':True,'frames':[3,4,5,6,1]}
+assert all(flag[layer] is None for layer in ('0','1','3'))
 assert re.findall(r'loadRoom\((\d+)\)',transition)==['0','97','87','0','19']
 assert [int(i) for i in re.findall(r'setOwnerOf\((\d+),0\)',transition)]==[402,410,630,586,331,*range(373,378)]
 source=json.loads((root/'research/textos.json').read_text('utf8'))
@@ -37,7 +49,7 @@ output=root/'game/dialogues/zarpar.json'
 if not output.exists():output.write_text(json.dumps(book,indent=2,ensure_ascii=False)+'\n','utf8')
 assert json.loads(output.read_text('utf8'))==book
 model=(root/'game/cinematics/zarpar.hpp').read_text('utf8')
-assert set(re.findall(r'"([a-zA-Z0-9]+)"',model))==set(book)-{'leaflet1','leaflet2','leaflet3'}
+assert set(re.findall(r'"([a-zA-Z0-9]+)"',model))==set(book)
 print('OC 494 y 872, LS 200, SC 119 y 51 entradas contrastados')
 
 assert 'putActorInRoom(VAR_EGO,7)' in script(5,19,'RO/LS_0200')
@@ -57,8 +69,31 @@ data=json.loads((root/'research/textos.json').read_text('utf8'))
 entries={k:v for source,keys in groups.items() for k,v in zip(keys.split(),data[source],strict=True) if k!='_'}
 entries['recipe']=[v[0] for v in data['084:EN#0084']]
 expected.update(entries)
+rope=source['008:OC#0095']
+expected['holdRopeName']=[source['008:ON#0095'][0][0].rstrip('@')]+[page[0] for page in rope[1:]]
+expected['holdRopeLook']=[rope[0][0].replace('{nombre_100}','{objeto}')]
+extra={
+ '008:OC#0105':'powderLook',
+ '014:OC#0179':'fireLook fireHot burnMap burnFood burnSelf burnLater burnAll fireWontLight fireHot',
+ '014:ON#0951':'burningMassName',
+ '014:OC#0951':'burningMassLook alreadyBurning refuseBurn',
+ '019:OC#0264':'cannonNeedFire cannonNeedFuse cannonPowder cannonWrong cannonNoFuse',
+ '019:OC#0265':'cannonDeja cannonWrong cannonAtSea cannonNoPan cannonMisfire cannonDanger',
+ '008:OC#0098':'emptyBarrelsOpen emptyBarrelsLook',
+ '008:OC#0106':'rustedChestsOpen rustedChestsLook',
+ '008:OC#0108':'wineOpen wineClose wineLook',
+ '019:OC#0267':'crewLook crewWhat crewNothing crewRope crewUse crewAlone crewPush crewWhat crewNothing',
+ '019:LS#0204':('crewHey crewHere crewChair crewNoHelp crewTrue crewNoHelp crewPardon _ crewGuys crewHelp '
+                'crewWeather crewMap crewMutiny crewBack crewEnough crewTry crewBoot crewKeelhaul crewThanks '
+                'crewDefinition crewThanks crewSun crewSo crewSoToo')
+}
+for key,labels in extra.items():
+    for name,pages in zip(labels.split(),source[key],strict=True):
+        if name=='_':continue
+        if name=='crewMutiny':pages=[page.replace('{espacio}   ','') for page in pages]
+        assert expected.setdefault(name,pages)==pages,name
 assert expected==json.loads((root/'game/dialogues/camarote.json').read_text('utf8'))
-print('Cubierta, camarote, libro 80, marcapágina 92 y 68 entradas contrastados')
+print('Cubierta, camarote, libro 80, marcapágina 92 y 129 entradas contrastados')
 
 # Pares de accesos contrastados en los listados. La prueba de pueblo recorre cada enlace.
 for a,door_a,b,door_b in [(7,90,19,261),(19,262,9,109),(19,266,17,250),(9,110,8,93),(9,111,14,184)]:

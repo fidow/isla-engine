@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En la [travesía](research/travesia.md) falta cotejar en DOS la cadencia de la bandera, el ajuste de líneas y los efectos de transición.
+
 En la [taberna](research/publicidad.md) queda comprobar la activación de la insignia del vendedor y los tiempos del anuncio en DOS. En los [retratos de Mancomb y Esteban](research/retratos.md) falta contrastar los tiempos de los gestos con DOS y verificar las interrupciones con Esc y los cambios de paleta de otros modos de vídeo.
 
 En los [duelos](research/duelos.md) queda medir en DOS la cadencia del combate y sincronizar el consumo del generador aleatorio con las demás escenas.

@@ -1,0 +1,191 @@
+"""Parte II. Embarque, título sin saltar, bandera y narración de la travesía."""
+import json
+from pathlib import Path
+
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+assets = Path(__file__).resolve().parents[1] / 'assets'
+
+
+def data(name):
+    return json.loads((assets / name).read_bytes())
+
+
+def background(room):
+    palette = [bytes.fromhex(c) for c in data(f'palettes/{room}.json')]
+    with Image.open(assets / f'backgrounds/{room}.png') as art:
+        return Image.frombytes('RGB', art.size, b''.join(palette[p] for p in art.tobytes()))
+
+
+def signature(image):
+    value = 2166136261
+    for r, g, b in image.getdata():
+        value = ((value ^ (r << 16 | g << 8 | b)) * 16777619) & 0xffffffff
+    return value
+
+
+sea = background('0087')
+colors = [tuple(bytes.fromhex(c)) for c in data('palettes/0087.json')]
+track = data('music/0105.json')
+duration = 1000 * track['length'] / track['ticksPerSecond']
+
+
+def flags():
+    costume = data('animations/0049.json')
+    with Image.open(assets / 'sprites/0049.png') as sheet:
+        for index in (3, 4, 5, 6, 1):
+            image = sea.copy()
+            c = costume['frames'][index]
+            for j in range(c['h']):
+                for i in range(c['w']):
+                    p = sheet.getpixel((c['u'] + i, c['v'] + j))
+                    if p:
+                        pos = 156 - c['x'] - 1 - i, 108 + c['y'] + j
+                        image.putpixel(pos, colors[costume['palette'][p]])
+            yield signature(image.crop((164, 62, 174, 68)))
+
+
+def narration(key, line):
+    assert data('../game/dialogues/zarpar.json')[key][0].startswith(line + ' ')
+    glyphs = data('fonts/4.json')['glyphs']
+    image = sea.copy()
+    x = 20
+    with Image.open(assets / 'fonts/4.png') as sheet:
+        for letter in line:
+            c = glyphs[letter]
+            for j in range(c['h']):
+                for i in range(c['w']):
+                    p = sheet.getpixel((c['u'] + i, c['v'] + j))
+                    if p:
+                        pos = x + c['x'] + i, 20 + c['y'] + j
+                        image.putpixel(pos, colors[{1: 14, 2: 0}[p]])
+            x += c['w']
+    return signature(image.crop((20, 20, 300, 35)))
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={'width': 800, 'height': 700})
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.add_init_script("""
+        const get=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,options){
+            if(type.includes('webgl'))options={...options,preserveDrawingBuffer:true};
+            return get.call(this,type,options);
+        };
+        const connect=AudioNode.prototype.connect;
+        AudioNode.prototype.connect=function(destination,...args){
+            if(destination===this.context.destination && !window.meter){
+                window.meter=this.context.createAnalyser();
+                connect.call(this,window.meter);
+            }
+            return connect.call(this,destination,...args);
+        };
+        window.playing=()=>{
+            if(!window.meter)return false;
+            const wave=new Float32Array(meter.fftSize);
+            meter.getFloatTimeDomainData(wave);
+            return wave.some(v=>Math.abs(v)>.001);
+        };
+    """)
+    page.goto('http://127.0.0.1:8138/')
+    page.wait_for_selector('#debug:enabled', timeout=60000)
+    page.add_style_tag(content="main,canvas{width:640px!important} canvas{height:400px!important}")
+    canvas = page.locator('canvas')
+    canvas.evaluate("c=>{c.parentElement.style.width='640px';c.parentElement.style.height='400px'}")
+
+    def key(name, delay=220):
+        page.keyboard.press(name)
+        page.wait_for_timeout(delay)
+
+    key('F8')
+    key('ArrowRight')
+    key('6')
+    key('Escape')
+    key('1')  # Otis
+    key('Escape', 2200)
+    key('Escape')  # money
+    key('Escape')  # pay
+    key('1')  # Carla
+    page.evaluate("""({title,models,line,blank})=>{
+        const src=document.querySelector('canvas'), sample=document.createElement('canvas');
+        sample.width=320;
+        sample.height=200;
+        const ctx=sample.getContext('2d',{willReadFrequently:true});
+        ctx.imageSmoothingEnabled=false;
+        const hash=(x,y,w,h)=>{
+            const bytes=ctx.getImageData(x,y,w,h).data;
+            let value=2166136261;
+            for(let k=0;k<bytes.length;k+=4){
+                const rgb=bytes[k]*65536+bytes[k+1]*256+bytes[k+2];
+                value=Math.imul(value^rgb,16777619);
+            }
+            return value>>>0;
+        };
+        window.trip={start:0,sea:0,text:0,steps:[],music:false};
+        const timer=setInterval(()=>{
+            ctx.drawImage(src,0,0,320,200);
+            const now=performance.now();
+            if(!trip.sea && hash(0,20,320,144)===title){
+                if(!trip.start)trip.start=now;
+                if(document.querySelector('#audio').textContent==='Música en curso' && playing())
+                    trip.music=true;
+                return;
+            }
+            if(!trip.start)return;
+            const step=models.indexOf(hash(164,62,10,6));
+            const caption=hash(20,20,280,15);
+            if(step>=0 && caption===blank){
+                if(!trip.sea)trip.sea=now;
+                if(step!==trip.steps.at(-1))trip.steps.push(step);
+            }
+            if(caption===line){
+                trip.text=now;
+                clearInterval(timer);
+            }
+        },25);
+    }""", {'title': signature(background('0097').crop((0, 20, 320, 164))),
+           'models': list(flags()), 'line': narration('sailing', 'Con el valeroso liderazgo del'),
+           'blank': signature(sea.crop((20, 20, 300, 35)))})
+    key('Escape')  # Desde aquí, el título y la travesía avanzan sin intervención.
+    try:
+        page.wait_for_function('trip.text > 0', timeout=30000)
+    finally:
+        trip = page.evaluate('trip')
+        print('Travesía', trip, errors, flush=True)
+    assert trip['music'] and trip['sea'] - trip['start'] >= duration - 300, trip
+    assert set(trip['steps']) == set(range(5)), trip
+    assert trip['text'] - trip['sea'] >= 2700, trip
+    page.evaluate('''() => {
+        const c = document.createElement('canvas');
+        c.width=320; c.height=200;
+        const ctx=c.getContext('2d',{willReadFrequently:true});
+        ctx.imageSmoothingEnabled=false;
+        window.capture=()=>{
+            ctx.drawImage(document.querySelector('canvas'),0,0,320,200);
+            return c.toDataURL();
+        };
+    }''')
+    import base64
+    import io
+    from time import monotonic
+    def capture(name=None):
+        raw=base64.b64decode(page.evaluate('capture()').split(',')[1])
+        if name:
+            (assets.parent/'build'/f'travesia-{name}.png').write_bytes(raw)
+        return signature(Image.open(io.BytesIO(raw)).convert('RGB').crop((20,20,300,35)))
+    assert capture('salida')==narration('sailing','Con el valeroso liderazgo del')
+    canvas.click(position={'x':120,'y':180})
+    page.wait_for_timeout(250)
+    expected=narration('plan','No dejándose desanimar por')
+    assert capture('plan')==expected
+    start=monotonic()
+    canvas.click(position={'x':120,'y':180})
+    while capture()==expected:
+        assert monotonic()-start<13
+        page.wait_for_timeout(150)
+    assert monotonic()-start>7
+    assert not errors, errors
+    browser.close()

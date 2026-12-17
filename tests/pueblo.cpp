@@ -2,6 +2,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <sstream>
+#include <set>
 using namespace lookout;
 #define CHECK(x) do{if(!(x)){std::cerr<<"Error "<<__LINE__<<" "<<#x<<"\n";std::exit(1);}}while(0)
 static void checkUseDoors(){
@@ -1144,7 +1145,50 @@ static void checkTrainerPortrait(Coast& game){
     CHECK(!trainer.portraitFrame()&&trainer.menu==T::Menu::Resolve);
     CHECK(game.screen.palette==gym::palette&&trainer.pages.empty());
 }
+static void checkSeaNarration(){
+    using namespace departure;
+    Voyage seq;
+    auto frame=std::make_unique<isla::Screen>(sea::scene.colors,sea::scene.mask,lookout::font);
+    seq.mode=Voyage::Mode::Dock;
+    seq.scene.phase=Boarding::Phase::Crew;
+    seq.advance();
+    seq.draw(*frame);
+    CHECK(std::all_of(frame->pixels.begin(),frame->pixels.end(),[](auto p){return p==0xff000000;}));
+    for(int t=0;t<30;++t){CHECK(!seq.titleCard());seq.click();seq.step();}
+    CHECK(seq.titleCard());
+    seq.draw(*frame);
+    CHECK(frame->palette==title::scene.colors);
+    for(int t=0;t<Voyage::titleSteps();++t){seq.click();seq.step();}
+    seq.step();
+    CHECK(seq.scene.phase==Boarding::Phase::Crossing);
+    std::set<std::vector<isla::Color>> flags;
+    for(int t=0;t<90;++t){
+        CHECK(seq.pages.empty()&&seq.wait==90-t);
+        seq.draw(*frame);
+        std::vector<isla::Color> patch;
+        for(int y=62;y<68;++y)for(int x=164;x<174;++x)patch.push_back(frame->pixels[320*y+x]);
+        flags.insert(patch);
+        seq.click();seq.step();
+    }
+    CHECK(flags.size()==5);
+    seq.step();
+    CHECK(!seq.pages.empty()&&seq.pages.current().text==departure::lines.at("sailing").front());
+    seq.draw(*frame);
+    CHECK(frame->pixels[20*320+23]==sea::scene.colors[0]);
+    CHECK(frame->pixels[21*320+24]==sea::scene.colors[14]);
+    auto skip=seq;
+    skip.skip();
+    CHECK(skip.onDeck()&&skip.pages.empty());
+    seq.click();seq.step();seq.step();
+    CHECK(!seq.pages.empty()&&seq.pages.current().text==departure::lines.at("plan").front());
+    for(int t=0;t<240;++t){
+        CHECK(!seq.pages.empty()&&seq.pages.current().duration==240-t);
+        seq.click();seq.step();
+    }
+    CHECK(seq.onDeck()&&seq.pages.empty());
+}
 int main(){
+    checkSeaNarration();
     checkUseDoors();
     checkJailVisit();
     checkShipyardPassages();

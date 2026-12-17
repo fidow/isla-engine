@@ -432,6 +432,8 @@ partial(30,'LS201 LS202 LS203 LS205','game/puzzles/credito.hpp','Combinación, v
 partial(30,'OC404 LS207 OC932','game/rooms/tienda.hpp','Manija, vigilancia y vuelta del tendero al tocar la campanilla')
 partial(30,'OC411 OC412',coast,'Lectura de la nota y del cartel')
 partial(83,'LS200','game/cinematics/viaje.hpp','Llegada de Stan y la tripulación, dos elecciones y entrega de folletos. Tiempos aproximados')
+partial(87,'EN','game/cinematics/viaje.hpp','Bandera animada del traje 49 durante SC 119, sin sustitución de color del modo 4')
+partial(97,'EN EX','game/cinematics/viaje.hpp','Tarjeta de 200 líneas sin interfaz y regreso a la escena de 144 líneas')
 partial(97,'SC119','game/cinematics/viaje.hpp','Título, travesía, selección de objetos en costa.hpp y entrada a la cubierta')
 partial(19,'LS200','game/cinematics/viaje.hpp','Discusión de la tripulación antes de entrar al camarote')
 partial(19,'OC267','game/puzzles/tripulacion.hpp','Mirar y hablar con la tripulación amotinada')

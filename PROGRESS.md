@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.22 · La travesía del Mono del Mar
+
+La parte II conserva la pausa inicial y el título durante la música. La bandera del barco se anima durante la salida. La narración usa la fuente 4 y sus márgenes tanto al zarpar como después de preparar la receta. [Guiones y pruebas de la travesía](research/travesia.md).
+
+La comprobación de textos del barco contrasta 51 entradas de zarpar y 129 del camarote y otras salas de a bordo. La auditoría incorpora parcialmente la entrada y salida de la sala 97 y la entrada de la 87. Registra 1068 bloques parciales y 581 pendientes, de los que 84 contienen lógica más allá del fin de rutina.
+
 ## 0.62.21 · Retratos de la taberna
 
 Mancomb y Esteban parpadean en los puntos indicados por el diálogo. Mancomb conserva la risa durante la primera pregunta sobre su nombre. Esteban conserva su expresión al contar la historia del barco salvo cuando se le pregunta por el secreto. [Las 21 llamadas y sus condiciones](research/retratos.md) incluyen los puntos de espera y las diferencias entre respuestas.

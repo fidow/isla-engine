@@ -95,11 +95,7 @@ struct PassageScene {
         switch(next){
             case Vapour:say("wowSoup");break;
             case Dizzy:say("dizzy");break;
-            case Sea:
-                say("faint");
-                for(auto& line:lines.at("courseSoup"))text.say(Voice::Other,line);
-                break;
-            case Days:say("days");break;
+            case Sea:case Days:break;
             case Sleeping:nextSound=15;break;
             case Awake:say("unwell");break;
             case Land:say("land");break;
@@ -123,7 +119,7 @@ struct PassageScene {
         if(skip&&stage>=Vapour&&stage<=Days){returnToGalley(supplies);return;}
         if(skip&&stage==Approach){enter(Land);return;}
         if(skip)text.clear();
-        else if(!text.empty())text.advance();
+        else if(stage!=Days&&!text.empty())text.advance();
     }
     void step(Actor& hero,Screen& s,Supplies& supplies){
         ++tick;text.step();
@@ -133,8 +129,16 @@ struct PassageScene {
                 if(hero.path.empty()&&tick>=76){hero.facing=Front;enter(Dizzy);}
                 break;
             case Dizzy:if(tick>=60)enter(Sea);break;
-            case Sea:if(text.empty())enter(Days);break;
-            case Days:if(tick>=120||text.empty())returnToGalley(supplies);break;
+            case Sea:
+                if(tick==30){
+                    say("faint");
+                    for(auto& line:lines.at("courseSoup"))text.say(Voice::Other,line);
+                }else if(tick>30&&text.empty())enter(Days);
+                break;
+            case Days:
+                if(tick==15)for(auto& line:lines.at("days"))text.say(Voice::Other,line,0,120);
+                if(tick>=135)returnToGalley(supplies);
+                break;
             case Sleeping:
                 hero.path.clear();hero.pos=nearest(galley::scene.map,{197,136}).point;
                 hero.facing=Front;
@@ -170,7 +174,10 @@ struct PassageScene {
         s.mask=current.mask;s.background(current.background,0);
         if(stage==Sea||stage==Days){
             if(stage==Days)s.pixels.fill(0xff000000);
-            if(!text.empty())s.speech(text.current().text,160,40,14);
+            if(!text.empty()){
+                int left=stage==Sea&&text.current().voice==Voice::Player?10:20;
+                s.paragraph(narrationFont,text.current().text,{left,20},320-left,narrationHeight);
+            }
             return;
         }
         if(!deckView)supplies.draw(s,Location::Galley,tick);
