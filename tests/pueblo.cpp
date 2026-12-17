@@ -5,6 +5,17 @@
 #include <set>
 using namespace lookout;
 #define CHECK(x) do{if(!(x)){std::cerr<<"Error "<<__LINE__<<" "<<#x<<"\n";std::exit(1);}}while(0)
+static int findTownRow(Coast& g,int id){
+    for(int i=0;i<40&&g.townScroll;++i)g.key('q');
+    for(int i=0;i<40;++i){
+        auto items=g.inventorySlots();
+        for(int n=0;n<int(items.size());++n)if(items[n].id==id)return n;
+        int offset=g.townScroll;
+        g.key('a');
+        if(offset==g.townScroll)break;
+    }
+    return -1;
+}
 static void checkTownList(){
     auto visit=debug::create(debug::destinations[debug::MansionStart]);
     CHECK(visit&&!visit->townList);
@@ -42,17 +53,7 @@ static void checkTownList(){
     for(bool reverse:{false,true}){
         auto copy=loadGame(saved);
         CHECK(copy);
-        auto rowFor=[&](int id){
-            for(int i=0;i<40&&copy->townScroll;++i)copy->key('q');
-            for(int i=0;i<40;++i){
-                auto items=copy->inventorySlots();
-                for(int n=0;n<int(items.size());++n)if(items[n].id==id)return n;
-                int offset=copy->townScroll;
-                copy->key('a');
-                if(offset==copy->townScroll)break;
-            }
-            return -1;
-        };
+        auto rowFor=[&](int id){return findTownRow(*copy,id);};
         int one=reverse?estate::Estate::petal:Kitchen::Meat;
         int two=reverse?Kitchen::Meat:estate::Estate::petal;
         int row=rowFor(one);
@@ -69,6 +70,39 @@ static void checkTownList(){
         CHECK(copy->estateState.seasoned&&!copy->forest.petal&&copy->food.selected==-1);
         CHECK(rowFor(estate::Estate::petal)==-1&&rowFor(Kitchen::Meat)>=0);
         CHECK(loadGame(saveGame(*copy)));
+    }
+}
+static void checkPanAndCoins(const std::string& saved){
+    for(bool list:{false,true})for(bool coinsFirst:{false,true}){
+        auto run=loadGame(saved);
+        CHECK(run&&run->location==Location::Kitchen&&run->townList);
+        auto& g=*run;
+        const int balance=g.purse.balance;
+        CHECK(balance>0&&g.food.place[Kitchen::Pan]==Kitchen::Bag);
+        g.draw();
+        if(!list)g.click({85,193});
+        CHECK(g.townList==list);
+        auto select=[&](int id){
+            if(!list){
+                g.click({170,id==497?156:175});
+                return;
+            }
+            int row=findTownRow(g,id);
+            CHECK(row>=0&&row<6);
+            g.key(char('1'+row));
+        };
+        int first=coinsFirst?497:Kitchen::Pan;
+        g.key('u');
+        select(first);
+        CHECK(g.actions.selected==Verb::Use&&g.food.selected==first&&g.talk.pages.empty());
+        select(coinsFirst?Kitchen::Pan:497);
+        for(const auto& line:replies::lines.at("other")){
+            CHECK(!g.talk.pages.empty()&&g.talk.pages.current().text==line);
+            g.click({100,70});
+        }
+        CHECK(g.talk.pages.empty()&&g.actions.selected==Verb::Walk);
+        CHECK(g.food.selected==-1&&g.food.usingItem==-1&&g.townList==list);
+        CHECK(g.food.place[Kitchen::Pan]==Kitchen::Bag&&g.purse.balance==balance);
     }
 }
 static void checkTownOrder(){
@@ -104,6 +138,7 @@ static void checkTownOrder(){
     };
     CHECK(g.townScroll==first+1&&order(g));
     auto saved=saveGame(g);
+    checkPanAndCoins(saved);
     const std::string sequence=" @MELEEORDER 2 333 331";
     CHECK(saved.find(sequence+" @MELEELIST "+std::to_string(g.townScroll))!=std::string::npos);
     auto copy=loadGame(saved);

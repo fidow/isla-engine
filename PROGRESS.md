@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.84 · Usar la cacerola con los doblones
+
+En Mêlée, al pulsar Usar se pueden seleccionar los doblones como primer objeto. Cuando dos objetos se reenvían la orden sin condiciones, se muestra la respuesta de SC 3 y se vuelve a caminar. La pala sigue seleccionada al cambiar de página con Q o A y elegir el segundo objeto con las teclas 1 a 6. Se conserva el atajo de dar dinero al trol al seleccionar los doblones sin elegir Usar.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `recogida_melee.py`, `lista_melee.py` y `puente.py`.
+
+La [comprobación de SC 2](research/sc13.md) cubre los reenvíos mutuos dentro de una orden. El reinicio periódico de SC 13 sigue pendiente de confirmar.
+
 ## 0.62.83 · Precarga condicional del traje de lectura
 
 La auditoría reconoce la [entrada de la sala 44](research/lector44.md) y valida los dos saltos a la terminación. El verificador de la carta prueba las cuatro combinaciones de condiciones y rechaza 16 alteraciones individuales del bloque. El motor ya incorpora el traje al compilar. No se ha cambiado el comportamiento de la partida.

@@ -2114,7 +2114,6 @@ class Coast : public Mirador {
         estateState.showLoot=item.page!=TownPage::Main;
         showMugs=item.page==TownPage::Mugs;
         showStan=item.page==TownPage::Stan;
-        spadeSelected=false;
         useTownItem(item.slot.origin,secondary);
     }
     bool townListClick(Point p,bool secondary){
@@ -2129,10 +2128,29 @@ class Coast : public Mirador {
         else if(p.x>=176&&p.y<200)chooseTown((p.y-152)/8,secondary);
         return true;
     }
+    // Estos OC de Mêlée delegan Usar en el otro objeto sin consultar su estado.
+    // Con dos reenvíos incondicionales SC 2 termina en SC 3 tras cuatro
+    // inversiones. No hay acciones intermedias que ejecutar entre los reenvíos.
+    static bool forwardsUse(int id){
+        switch(id){
+            case 333:case 410:case 497:case 630:case 683:case 889:case 890:return true;
+            default:return false;
+        }
+    }
     void useTownItem(Point p,bool secondary){
-        if(!screen.lights){
-            for(const auto& item:townPage(estateState.showLoot,showMugs,showStan))
-                if(item.contains(p)&&darkLook(secondary?Verb::Look:actions.selected))return;
+        const int first=originalItem(selectedItem());
+        spadeSelected=false;
+        const bool combine=!secondary&&actions.selected==Verb::Use&&forwardsUse(first);
+        if(!screen.lights||combine){
+            for(const auto& item:townPage(estateState.showLoot,showMugs,showStan)){
+                if(!item.contains(p))continue;
+                if(!screen.lights&&darkLook(secondary?Verb::Look:actions.selected))return;
+                const int second=item.id==-2?683:originalItem(item.id);
+                if(combine&&first!=second&&forwardsUse(second)){
+                    reject(Verb::Use);
+                    return;
+                }
+            }
         }
         if(location==Location::Store&&!secondary&&actions.selected==Verb::Give&&selectShopGift(p))return;
         else if(shop.hasCredit()&&estateState.showLoot&&p.x<63&&p.y>=189){
@@ -2229,6 +2247,7 @@ class Coast : public Mirador {
         }
         else if(purse.balance>0&&p.x>=157&&p.y>=153&&p.y<162){
             if(secondary||actions.selected==Verb::Look)message(purse.look());
+            else if(actions.selected==Verb::Use)food.selected=497;
             else if(location==Location::Bridge){food.selected=497;actions.selected=Verb::Give;}
             else if(location==Location::Shipyard){food.selected=497;actions.selected=Verb::Use;}
         }
@@ -2843,7 +2862,8 @@ public:
             if(code>='1'&&code<='9')shop.select(code-'1',purse);
             return;
         }
-        if(!townList||(code!='q'&&code!='a'))spadeSelected=false;
+        const bool listKey=code=='q'||code=='a'||(code>='1'&&code<='6');
+        if(!townList||!listKey)spadeSelected=false;
         if(vendor.active()){
             if(code>='1'&&code<='9')vendor.select(code-'1',purse);
             return;
@@ -3179,7 +3199,7 @@ public:
         }
         if(p.y>=144){
             if(townListClick(p,secondary))return;
-            spadeSelected=false;
+            if(aboard()||(location==Location::House&&house.birdPanel()))spadeSelected=false;
             if(aboard()&&cargoList&&p.x>=149){readCargo(p,secondary);return;}
             int index=actions.hit(p);
             if(location==Location::House&&house.birdPanel()){

@@ -78,6 +78,26 @@ with sync_playwright() as pw:
     assert saved()[2]=='30'
     key('q')
     listing(0)
+    # SC 2 y 3. La cacerola y el dinero se reenvían Usar sin consumir nada.
+    reply=json.loads((assets.parent/'game/dialogues/respuestas.json').read_bytes())['other'][0]
+    points=letters(reply)
+    anchor=min(points)
+    def check_refusal(first,second):
+        key('u')
+        key(first)
+        if first=='6':
+            key('q')
+            key('q')
+        key(second)
+        with Image.open(BytesIO(canvas.screenshot())) as raw:
+            frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+        white={(x,y) for y in range(144) for x in range(320) if frame.getpixel((x,y))==palette[15]}
+        assert any(all((x+i-anchor[0],y+j-anchor[1]) in white for i,j in points)
+                   for x,y in white),(first,second,reply)
+        click(100,70)
+        listing(0)
+    check_refusal('1','3')
+    check_refusal('3','1')
     key('p')
     click(230,96)
     listing(1)
@@ -98,6 +118,7 @@ with sync_playwright() as pw:
     listing(1)
     key('a')
     listing(2)
+    check_refusal('6','1')  # Pala y doblones en filas de páginas distintas.
     assert not errors,errors
     browser.close()
     print('OK tienda, espada antes que pala, desplazamiento al final y orden guardado')
