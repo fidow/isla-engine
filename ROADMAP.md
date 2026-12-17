@@ -70,7 +70,7 @@ El [recorrido del tendero](game/rooms/seguimiento.hpp) atraviesa doce salas hast
 
 En la taberna se han recuperado [los avisos del cocinero y sus rutas al señalar la puerta](research/cortina.md). Falta verificar si los dos temporizadores de salida se solapan en DOS. Quedan por contrastar la distancia que hace cambiar de ruta al cocinero y sus pausas al hablar con los piratas. Las nueve mesas ya distinguen los gestos de ida y vuelta de las posturas que se mantienen hasta el siguiente turno.
 
-En la tienda vudú se han recuperado los destellos y la sincronización de la esfera con las profecías. Queda comparar la duración de cada pausa y el resultado de interrumpir la consulta antes y después de que reaparezca la vidente.
+En la tienda vudú se han recuperado los destellos, la sincronización de la esfera con las profecías y las [esperas de la puerta y la música](research/puerta_vudu.md). Queda comparar la duración de cada pausa y el resultado de interrumpir la consulta antes y después de que reaparezca la vidente.
 
 En la costa, la orden original se reanuda al [bajar del poste](research/postes.md). Falta comparar la cadencia y los sonidos del ascenso con DOS y estudiar la variante gráfica de LS 200, que solo se ejecuta en modo 14.
 

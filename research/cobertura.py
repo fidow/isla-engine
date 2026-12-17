@@ -248,7 +248,7 @@ for room in [79,81]:
     partial(room,'LS200',pub,'Fotogramas de un paso con espera antes de la siguiente intervención')
 partial(82,'LS200',faces,'Parpadeo sin espera al ofrecer opciones')
 partial(82,'LS202',pub,'Espera y alternancia del verbo 62 durante el anuncio')
-partial(35,'EN LS200 LS206 LS207 LS209',town,'Actores, arco, pasadizos y luces')
+partial(35,'EN LS200 LS206 LS207 LS209',town,'Actores, arco, pasadizos, luces y cierre de la puerta de vudú al volver')
 partial(35,'LS201',town,'Grito ocasional del ciudadano con cámara estable y fuera del diálogo del mapa')
 traffic='game/rooms/transeuntes.hpp'
 wardrobe='game/rooms/vestuario.hpp'
@@ -428,11 +428,12 @@ fortune='game/rooms/vudu.hpp'
 house='game/rooms/meathook.hpp'
 partial(10,'SC17',house,'Modo 7 en la casa de Meathook, cambio de verbos normales a especiales')
 partial(10,'SC22',house,'Doce verbos especiales del ave, posiciones, etiquetas y atajos')
-partial(29,'EN LS200 LS201 LS202 LS205 LS206',fortune,'Cámara por zona, aparición de la adivina y capas de la tienda')
+partial(29,'EN LS200 LS201 LS202 LS205 LS206',fortune,'Paseo, cierre y música al entrar, cámara por zona, aparición de la adivina y capas de la tienda')
 partial(29,'LS203 LS204',fortune,'Ascenso y descenso de la esfera sincronizados con los destellos')
 partial(29,'LS207 LS208 LS209',fortune,'Destellos azules y verdes de cuatro pasos, índice cero y restauración de paleta')
 partial(29,'LS210 OC396',fortune,'Conversación, dos visiones y reaparición de la adivina tras las tres pruebas')
-partial(29,'OC381',coast,'Puerta y regreso a la calle')
+partial(29,'OC381',coast,'Poses y efectos al abrir y cerrar, regreso a la calle')
+partial(29,'EX',coast,'Fin de la música de la tienda al salir hacia la calle')
 partial(29,'OC382 OC383 OC384 OC385 OC386 OC387 OC388 OC389 OC390 OC391 OC392 OC393 OC395',fortune,'Examinar, abrir y recoger el pollo')
 partial(48,'EN LS201 LS202 LS203 LS207',island,'Dos orillas, subida automática, recorrido por el cable y escala')
 partial(48,'OC596 OC598 OC602 OC603 OC606',coast,'Casa, poste, uso del pollo y cable de vuelta')

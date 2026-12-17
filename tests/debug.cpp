@@ -650,8 +650,10 @@ int main(){
         if(i==Boarding&&!scene->voyage.active())return 51;
         if(i==Land&&(!scene->stew.seen||scene->music()))return 52;
         if(i==Fortune){
-            if(scene->music())return 54;
-            for(int t=0;t<30;++t)scene->step();
+            for(int t=0;t<36;++t){
+                if(scene->music())return 54;
+                scene->step();
+            }
             if(scene->music()!=&lookout::mysteryMusic)return 55;
         }
         if(i==Map){

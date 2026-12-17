@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.46 · Puerta y música de la tienda de vudú
+
+Al entrar desde la calle, [la puerta](research/puerta_vudu.md) permanece abierta durante el paseo inicial. Cuando Guybrush llega, se oye el cierre y comienza la espera de 30 pasos para la música. Las órdenes posteriores de movimiento ya no retrasan el tema. Abrir la puerta desde dentro dura 12 pasos y cerrarla dura 6. Al salir se detiene la música y la puerta exterior se cierra tras 30 pasos.
+
+Las etiquetas opcionales `@VOODOO` y `@VUDUEXIT` conservan las esperas pendientes al guardar en la tienda o en la calle. Las partidas anteriores siguen siendo legibles.
+
 ## 0.62.45 · Entrada y sonidos de la bodega
 
 Las tres parejas animadas de la [bodega](research/bodega.md) duran tres pasos cada una. LS 200 elige entre los efectos 65, 63 y 64 con el generador del motor y un estado independiente. El guion de entrada espera tres pasos antes de mostrar las cuatro páginas de Guybrush si la marca 321 está activa. La marca se puede activar en F8 para observar esa rama sin modificar el guardado.

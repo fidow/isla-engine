@@ -25,11 +25,36 @@ static void checkUseDoors(){
     };
     auto toggle=[&](Location room,int id,bool& open){
         open=false;
+        if(id==381){
+            game.effects.stop(sounds::effect0002);
+            game.effects.stop(sounds::effect0003);
+        }
         use(room,id);
+        if(id==381){
+            for(int t=0;t<12;++t){
+                CHECK(game.hero.facing==Back&&game.hero.pose==(t<3?0:10));
+                CHECK(open==(t>=9)&&game.effects.playing(sounds::effect0002)==open);
+                CHECK(saveGame(game).empty());
+                game.click({217,121});
+                CHECK(!game.pending&&game.hero.path.empty());
+                game.step();
+            }
+            CHECK(game.hero.facing==Left&&!game.hero.pose&&!saveGame(game).empty());
+        }
         CHECK(open);
         if(id==446)CHECK(!game.suggestedVerb(id));
         if(id==401||id==447)CHECK(game.suggestedVerb(id)==Verb::Close);
         use(room,id);
+        if(id==381){
+            for(int t=0;t<6;++t){
+                CHECK(open&&game.hero.pose==10&&!game.effects.playing(sounds::effect0003));
+                CHECK(saveGame(game).empty());
+                game.click({217,121});
+                CHECK(!game.pending&&game.hero.path.empty());
+                game.step();
+            }
+            CHECK(!game.hero.pose&&game.effects.playing(sounds::effect0003)&&!saveGame(game).empty());
+        }
         CHECK(!open);
         if(id==401||id==446||id==447)CHECK(game.suggestedVerb(id)==Verb::Open);
     };
@@ -4096,7 +4121,50 @@ int main(){
         run.location=Street;run.hero.pos={165,131};run.screen.camera=0;
         run.town.shopOpen=false;
         go(231,76,true);CHECK(run.town.shopOpen);
-        go(231-run.screen.camera,76);CHECK(run.location==Fortune);
+        run.effects.stop(sounds::effect0003);
+        run.click({231-run.screen.camera,76});
+        for(int t=0;t<120&&run.location==Street;++t)run.step();
+        CHECK(run.location==Fortune&&run.town.shopOpen);
+        // LS 200. Las dos cesiones preceden al paseo desde la puerta.
+        auto entry=run.hero.pos;
+        for(int t=0;t<6;++t){
+            CHECK(run.hero.pos==entry&&run.hero.path.empty()&&run.music()!=&mysteryMusic);
+            run.step();
+        }
+        CHECK(run.hero.pos==entry&&!run.hero.path.empty());
+        for(int t=0;t<60&&!run.hero.path.empty();++t){
+            CHECK(run.town.shopOpen&&!run.effects.playing(sounds::effect0003));
+            run.step();
+        }
+        CHECK((run.hero.pos==Point{122,106}&&run.hero.path.empty()));
+        CHECK(!run.town.shopOpen&&run.effects.playing(sounds::effect0003)&&v.musicDelay==30);
+        ticks(15);
+        CHECK(v.musicDelay==15&&run.music()!=&mysteryMusic);
+        auto timer=[&](std::string prefix,int delay,int low,int high){
+            auto saved=saveGame(run);
+            auto marker=prefix+std::to_string(delay);
+            auto at=saved.find(marker);
+            CHECK(at!=std::string::npos);
+            auto copy=loadGame(saved);
+            CHECK(copy&&saveGame(*copy)==saved);
+            for(int value:{low-1,low,high,high+1}){
+                auto changed=saved;
+                changed.replace(at,marker.size(),prefix+std::to_string(value));
+                CHECK(bool(loadGame(changed))==(value>=low&&value<=high));
+            }
+            return copy;
+        };
+        auto waiting=timer(" @VOODOO ",15,0,36);
+        CHECK(waiting->voodoo.musicDelay==15&&!loadGame(saveGame(run)+" @VUDUEXIT 12"));
+        waiting->click({225,120});
+        for(int remaining=15;remaining>0;--remaining){
+            CHECK(!waiting->hero.path.empty()&&waiting->voodoo.musicDelay==remaining);
+            CHECK(waiting->music()!=&mysteryMusic);
+            waiting->step();
+        }
+        CHECK(!waiting->voodoo.musicDelay&&waiting->music()==&mysteryMusic);
+        ticks(15);
+        CHECK(!v.musicDelay&&run.music()==&mysteryMusic);
         run.key('p');go(244,111);CHECK(v.chicken);
         run.skip();verify();
         go(290,116);CHECK(v.inside&&v.active());
@@ -4105,7 +4173,18 @@ int main(){
         run.key('2');run.skip();CHECK(v.menu.front()=="yes");
         run.key('1');CHECK(v.vision==2);run.skip();
         go(18,115);CHECK(!v.inside);
-        go(101,76,true);go(101,76);CHECK(run.location==Street);
+        go(101,76,true);CHECK(run.town.shopOpen);
+        run.effects.stop(sounds::effect0003);
+        run.click({101,76});
+        for(int t=0;t<120&&run.location==Fortune;++t)run.step();
+        CHECK(run.location==Street&&run.town.shopOpen&&run.music()!=&mysteryMusic);
+        auto outside=timer(" @VUDUEXIT ",30,1,30);
+        CHECK(!loadGame(saveGame(run)+" @VOODOO 12"));
+        for(int t=0;t<30;++t){
+            CHECK(run.town.shopOpen&&outside->town.shopOpen&&!run.effects.playing(sounds::effect0003));
+            run.step();outside->step();
+        }
+        CHECK(!run.town.shopOpen&&!outside->town.shopOpen&&run.effects.playing(sounds::effect0003));
         run.location=Shore;run.hero.pos={22,134};run.screen.camera=0;
         auto start=run.hero.pos;
         go(199,42);

@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include "game/rooms/pueblo.hpp"
 #include "engine/dialogue/dialogue.hpp"
 #include "engine/inventory/actions.hpp"
@@ -36,7 +37,48 @@ struct BranchDialogue {
 };
 namespace fortune {
 struct Shop:BranchDialogue {
-    int musicDelay=30;  // LS 200, delay(60) a 60 Hz tras la entrada.
+    // LS 200 espera dos cesiones para la cámara y delay(60) para la música.
+    static constexpr int cameraWait=6,themeWait=30;
+    int musicDelay=cameraWait+themeWait,streetClose=0;
+    bool entering=false;
+    enum class Door { Idle, Opening, Closing };
+    Door door=Door::Idle;
+    int doorTick=0;
+    bool locked()const{return door!=Door::Idle||(entering&&musicDelay>themeWait);}
+    void enter(bool street){
+        inside=false;
+        entering=street;
+        musicDelay=cameraWait+themeWait;
+        streetClose=0;
+    }
+    void leave(){
+        // EX detiene el tema. EN de la calle espera antes de cerrar 452 y 381.
+        entering=false;
+        musicDelay=cameraWait+themeWait;
+        streetClose=themeWait;
+    }
+    void beginDoor(Actor& hero,bool open){
+        door=open?Door::Opening:Door::Closing;
+        doorTick=hero.tick=0;
+        if(open)hero.facing=Back;
+        hero.pose=open?0:10;
+    }
+    // OC 381. SC 25 y SC 26 cambian el objeto y disparan el efecto en el mismo paso.
+    std::optional<bool> stepDoor(Actor& hero){
+        ++doorTick;
+        ++hero.tick;
+        if(door==Door::Opening){
+            if(doorTick==3){hero.pose=10;hero.tick=0;}
+            if(doorTick==9)return true;
+            if(doorTick<12)return {};
+            hero.facing=Left;
+        }else if(doorTick<6)return {};
+        bool closing=door==Door::Closing;
+        door=Door::Idle;
+        hero.pose=hero.tick=doorTick=0;
+        if(closing)return false;
+        return {};
+    }
     Shop():BranchDialogue(lines){}
     Actor lady{seer,{360,100},Front};
     Actor water{pool,{327,124},Front,{},0,6};

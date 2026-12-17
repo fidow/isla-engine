@@ -97,7 +97,9 @@ class Coast : public Mirador {
             effects.stop(sounds::effect0070);
         }
         if(dest==Location::Kitchen){food.enter();service.open=true;}
-        if(dest==Location::Fortune)voodoo.musicDelay=30;
+        if(location==Location::Street)voodoo.streetClose=0;
+        if(location==Location::Fortune&&dest==Location::Street)voodoo.leave();
+        if(dest==Location::Fortune)voodoo.enter(location==Location::Street);
         location=dest;
         carla.inside=false;
         pending=nullptr;
@@ -1326,7 +1328,9 @@ class Coast : public Mirador {
         if(aboard()){shipAction(object.id,verb);return;}
         if(location==Location::Fortune){
             if(object.id==381){
-                if(verb==Open||verb==Close)setDoor(town.shopOpen,verb==Open);
+                if(verb==Open||verb==Close){
+                    if(town.shopOpen!=(verb==Open))voodoo.beginDoor(hero,verb==Open);
+                }
                 else if(verb==Walk&&town.shopOpen)arrive(Location::Street,street::approach452,street::approach452);
             }else if(object.id==396){
                 voodoo.inside=true;voodoo.start(plunge.hasLetter,haveCrew());
@@ -1567,8 +1571,8 @@ class Coast : public Mirador {
             if(object.id==452){
                 if(verb==Open||verb==Close){setDoor(town.shopOpen,verb==Open);return;}
                 if(verb==Walk){if(town.shopOpen){
-                    voodoo.inside=town.shopOpen=false;
-                    arrive(Location::Fortune,fortune::approach381,{122,106});
+                    arrive(Location::Fortune,fortune::approach381,fortune::approach381);
+                    hero.path.clear();
                 }return;}
             }
             if(object.id>=453&&object.id<=456&&(verb==Open||verb==Use)){
@@ -2049,6 +2053,7 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
+        if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking())return;
         if(supplies.launch)return;
         if(housePath.moving()||visitAtHouse.blocking())return;
@@ -2187,6 +2192,7 @@ public:
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){
+        if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.clear();return;}
         if(supplies.launch){beginFlight();return;}
         if(housePath.moving())return;
@@ -2266,6 +2272,7 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
+        if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.advance();return;}
         if(supplies.launch)return;
         if(housePath.moving())return;
@@ -2734,6 +2741,8 @@ public:
         service.afterWarning(town);
     }
     void step(){
+        if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
+            setDoor(town.shopOpen,false);
         if(location==Location::Deck&&stepCannon())return;
         if(location==Location::Store)shop.browseStep(!talk.pages.empty()||pending);
         if(woods::contains(int(location)))fireflies.step(hero.pos);
@@ -2870,7 +2879,18 @@ public:
             }
         }
         if(location==Location::Fortune){
-            if(voodoo.musicDelay&&hero.path.empty())--voodoo.musicDelay;
+            if(voodoo.entering&&voodoo.musicDelay>fortune::Shop::themeWait){
+                if(--voodoo.musicDelay==fortune::Shop::themeWait)
+                    hero.walk(room().map,{122,106});
+                voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),true);
+                return;
+            }
+            if(!voodoo.entering&&voodoo.musicDelay)--voodoo.musicDelay;
+            if(voodoo.door!=fortune::Shop::Door::Idle){
+                if(auto state=voodoo.stepDoor(hero))setDoor(town.shopOpen,*state);
+                voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),true);
+                return;
+            }
             bool busy=voodoo.active();
             voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),pending||!hero.path.empty());
             if(busy||voodoo.active())return;
@@ -3106,6 +3126,10 @@ public:
                 food.usingItem=-1;usingSpade=false;
             }
         }else hero.step();
+        if(location==Location::Fortune&&voodoo.entering&&hero.path.empty()){
+            voodoo.entering=false;
+            setDoor(town.shopOpen,false);
+        }
         guard.step();fire.step();
         bool talking=talk.active();
         talk.step();

@@ -7,7 +7,7 @@ namespace lookout {
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
     if(game.housePath.moving()||game.visitAtHouse.active()||game.pirates.active()||game.ratBusy()||game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.supplies.burning||game.voyage.active()||game.cabin.arrival||game.yard.busy()||game.yard.locked()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
-       ||game.voodoo.active()||(game.location==Location::House&&game.house.busy())
+       ||game.voodoo.active()||game.voodoo.locked()||(game.location==Location::House&&game.house.busy())
        ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
        ||game.location==Location::Ship||game.town.busy()||game.service.blocking()||game.food.arrival||(game.food.air&&game.food.place[Kitchen::Fish]==Kitchen::Counter))return {};
     std::ostringstream out;
@@ -197,6 +197,9 @@ inline std::string saveGame(const Coast& game){
     }
     if(game.housePath.discovered&&!game.carla.met)out<<" @HOUSE";
     if(game.visitAtHouse.heard)out<<" @VISIT";
+    if(game.location==Location::Fortune&&v.musicDelay!=fortune::Shop::cameraWait+fortune::Shop::themeWait)
+        out<<" @VOODOO "<<v.musicDelay;
+    if(game.location==Location::Street&&v.streetClose)out<<" @VUDUEXIT "<<v.streetClose;
     if(game.location==Location::Clearing&&
        (game.hero.pos.x==228||game.screen.camera!=game.clearingCamera))
         out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
@@ -906,6 +909,18 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string tag;
         if(!(in>>tag)||tag!="@VISIT")return {};
         game->visitAtHouse.heard=true;
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),7,"@VOODOO")==0){
+        std::string tag;
+        if(room!=int(Location::Fortune)||!(in>>tag>>v.musicDelay)||tag!="@VOODOO"||
+           v.musicDelay<0||v.musicDelay>fortune::Shop::cameraWait+fortune::Shop::themeWait)return {};
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),9,"@VUDUEXIT")==0){
+        std::string tag;
+        if(room!=int(Location::Street)||!(in>>tag>>v.streetClose)||tag!="@VUDUEXIT"||
+           v.streetClose<1||v.streetClose>fortune::Shop::themeWait)return {};
         in>>std::ws;
     }
     int savedPan=-1;
