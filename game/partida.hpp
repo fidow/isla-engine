@@ -207,6 +207,7 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Clearing&&
        (game.hero.pos.x==228||game.screen.camera!=game.clearingCamera))
         out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
+    if(game.townList&&!game.onIsland()&&!departure::onShip(game.location))out<<" @MELEELIST "<<game.townOffset();
     game.writeCargo(out);
     game.trail.write(out);
     out<<'\n';
@@ -977,6 +978,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         const int right=clearing::background.width-320;
         if(savedPan<0||savedPan>right||(goal!=0&&goal!=right)||goal!=clearing::cameraTarget(pos.x,goal))return {};
         game->clearingCamera=goal;
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),10,"@MELEELIST")==0){
+        std::string tag;
+        if(aboard||!(in>>tag>>game->townScroll)||tag!="@MELEELIST"||game->townScroll<0||
+           game->townScroll!=game->townOffset())return {};
+        game->townList=true;
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@CARGO")==0){

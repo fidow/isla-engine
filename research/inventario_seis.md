@@ -56,6 +56,12 @@ El motor compara los identificadores antes y después de cada acción. Los objet
 
 El sufijo opcional `@CARGO posición cantidad ids…` de ISLA 23 guarda solo las nuevas recogidas que siguen presentes a bordo. La posición −1 indica la vista por páginas. Las demás posiciones son desplazamientos de la lista desde cero. El lector comprueba los límites, la propiedad y las repeticiones. En partidas antiguas y al embarcar, la lista parte del orden de las páginas. El historial de tierra sigue pendiente.
 
+## Aplicación en Mêlée
+
+Las páginas y la lista comparten el inventario de cada escena. Cada entrada conserva su página y su área original para que las dos vistas ejecuten la misma acción. Los objetos que ocupan el mismo sitio en varias páginas se muestran una vez. Los alimentos mantienen los índices locales 0, 1 y 2, que la línea de órdenes traduce a 331, 333 y 378. El índice cero corresponde a la carne y sigue siendo una selección válida cuando se oculta al desplazar la lista.
+
+La extensión opcional `@MELEELIST posición` de ISLA 23 guarda el desplazamiento de la lista de Mêlée. Al pasar al barco se conserva la vista y se limita el desplazamiento en función del número de objetos disponibles. El orden de las páginas de Mêlée sigue siendo la base de la lista.
+
 ## Aplicación en la isla
 
 La vista de seis filas usa los identificadores de los objetos y conserva la página y la fila que necesita cada acción. Los cinco [plátanos](platanos.md) corresponden a 273, 274, 275, 298 y 299. El objeto 683 es la tarjeta, el 292 agrupa los mensajes y el 163 es la piedra. SC 101 en 04FD y 0504 entrega la cabeza 311 y el collar 312. El cambio de nombre del collar mantiene su identificador, como la raíz y la botella conservan el 783 en SC 103.

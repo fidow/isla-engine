@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.55 · Inventario de seis filas en Mêlée
+
+La vista **Lista** reúne los objetos de las páginas de Mêlée. Las flechas, Q y A desplazan una fila sin cancelar el primer objeto de una combinación. Las teclas 1 a 6 activan los objetos visibles con el verbo seleccionado. Al guardar se conserva el desplazamiento. Al embarcar se mantiene la vista y se ajusta la posición al inventario disponible.
+
+Windows x64 superó 14 de 14 pruebas, incluida la combinación de carne y pétalo en ambos órdenes. En Chromium pasaron `lista_melee.py`, `tienda.py`, `orden.py` y `lista_barco.py`. La prueba de la cárcel comprueba once objetos y la carga en una posición intermedia.
+
+La lista parte del orden de las páginas. El circo, el mapa y la prueba del loro mantienen sus controles específicos. Queda trasladar la cronología de las recogidas de Mêlée al barco.
+
 ## 0.62.54 · Equipaje al desembarcar y mentas para Herman
 
 El vuelo conserva la vista de lista y la posición se ajusta al tamaño de la bolsa. Los objetos que llegan a la isla mantienen su orden relativo. La tinta y las mentas siguen disponibles tras cocinar. La camiseta del tesoro aparece si no se quemó ni se echó al caldero. En la aldea, Herman acepta las mentas y sigue dispuesto a intercambiar el recogeplátanos.

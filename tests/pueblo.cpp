@@ -5,6 +5,72 @@
 #include <set>
 using namespace lookout;
 #define CHECK(x) do{if(!(x)){std::cerr<<"Error "<<__LINE__<<" "<<#x<<"\n";std::exit(1);}}while(0)
+static void checkTownList(){
+    auto visit=debug::create(debug::destinations[debug::MansionStart]);
+    CHECK(visit&&!visit->townList);
+    auto& g=*visit;
+    for(int i=0;i<=5;++i)debug::grant(g,i);
+    g.food.place[Kitchen::Meat]=g.food.place[Kitchen::Pan]=Kitchen::Bag;
+    g.food.cooked[Kitchen::Meat]=true;
+    g.draw();
+    g.key('q');
+    CHECK(g.townList&&g.townScroll==0);
+    const auto first=g.inventorySlots();
+    CHECK(first.size()==6);
+    for(int i=0;i<6;++i){
+        CHECK(first[i].origin.x==176&&first[i].origin.y==152+8*i);
+        CHECK(first[i].contains({176,159+8*i})&&!first[i].contains({176,160+8*i}));
+    }
+    g.key('a');
+    auto second=g.inventorySlots();
+    CHECK(g.townScroll==1&&second.size()==6);
+    for(int i=0;i<5;++i)CHECK(second[i].id==first[i+1].id);
+    g.key('q');
+    CHECK(g.townScroll==0);
+    g.click({85,193});
+    CHECK(!g.townList);
+    g.click({130,193});
+    CHECK(g.townList&&!g.townScroll);
+    g.key('a');
+    auto saved=saveGame(g);
+    auto restored=loadGame(saved);
+    CHECK(restored&&restored->townList&&restored->townScroll==1);
+    auto rows=restored->inventorySlots();
+    CHECK(rows.size()==6);
+    for(int i=0;i<6;++i)CHECK(rows[i].id==second[i].id);
+    // La carne tiene id cero. Debe seguir seleccionada al cambiar de fila.
+    for(bool reverse:{false,true}){
+        auto copy=loadGame(saved);
+        CHECK(copy);
+        auto rowFor=[&](int id){
+            for(int i=0;i<40&&copy->townScroll;++i)copy->key('q');
+            for(int i=0;i<40;++i){
+                auto items=copy->inventorySlots();
+                for(int n=0;n<int(items.size());++n)if(items[n].id==id)return n;
+                int offset=copy->townScroll;
+                copy->key('a');
+                if(offset==copy->townScroll)break;
+            }
+            return -1;
+        };
+        int one=reverse?estate::Estate::petal:Kitchen::Meat;
+        int two=reverse?Kitchen::Meat:estate::Estate::petal;
+        int row=rowFor(one);
+        CHECK(row>=0&&row<6);
+        copy->key('u');
+        copy->key(char('1'+row));
+        CHECK(copy->food.selected==one&&copy->actions.selected==Verb::Use);
+        int offset=copy->townScroll;
+        copy->key(offset?'q':'a');
+        CHECK(copy->townScroll!=offset&&copy->food.selected==one);
+        row=rowFor(two);
+        CHECK(row>=0&&row<6&&copy->food.selected==one);
+        copy->key(char('1'+row));
+        CHECK(copy->estateState.seasoned&&!copy->forest.petal&&copy->food.selected==-1);
+        CHECK(rowFor(estate::Estate::petal)==-1&&rowFor(Kitchen::Meat)>=0);
+        CHECK(loadGame(saveGame(*copy)));
+    }
+}
 static void checkUseDoors(){
     auto visit=debug::create(debug::destinations[debug::DockStart]);
     CHECK(visit);
@@ -1386,6 +1452,7 @@ static void checkDuelMenus(){
     }
 }
 int main(){
+    checkTownList();
     checkDuelMenus();
     checkSeaNarration();
     checkUseDoors();

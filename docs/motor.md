@@ -1,5 +1,11 @@
 # Compilar y jugar con el motor independiente
 
+## Inventario en Mêlée
+
+En las escenas de exploración, pulsa **Lista** a la derecha de **Objetos >** o usa **Q** y **A**. Aparecen hasta seis filas. Elige un verbo antes de pulsar **1 a 6** o haz clic derecho para examinar. Puedes desplazarte una fila con Q y A o con las flechas de la pantalla. Para sazonar la carne, pulsa **Usar**, elige el pétalo, desplázate hasta la carne y selecciónala. También funciona en el orden inverso.
+
+Pulsa **Páginas** para volver al inventario agrupado. El guardado recuerda la posición de la lista. Si embarcas en esa vista, el barco también se abre en modo lista. Los diálogos, el circo, el mapa y la prueba del loro mantienen sus controles propios.
+
 ## Inventario en la isla
 
 Pulsa **Lista** en la esquina inferior izquierda o usa **Q** y **A**. Elige un verbo y pulsa **1 a 6** o haz clic en un objeto. Cada plátano ocupa una fila. Los de la playa y los de la aldea tienen etiquetas distintas. Las dos cuerdas se pueden seleccionar por separado. Desplazar la lista permite buscar un segundo objeto sin perder el primero.
