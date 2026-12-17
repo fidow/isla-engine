@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.11 · Cruces del laberinto en el editor
+
+En **Caminos → Simular cruce** se elige un origen y el paso superior o inferior. El editor reproduce la marcha y la cámara de 320 × 144, cambia la pieza abandonada y permite encadenar cruces con la nueva semilla. La prueba usa un personaje sin guía y sin puerta inicial. Se conserva la prueba estática de rutas.
+
+Para contrastar los pasos, ejecuta `python tests/editor_laberinto.py --cxx`, compila `tests/mapas_laberinto.cpp` con C++20 incluyendo la raíz y `build/prueba-laberinto`, y compara la salida del ejecutable con el argumento `cross` con `build/prueba-laberinto/cross-expected.txt`. El contraste incluye el estado de las dos piezas, la cámara, la posición, la orientación, la escala, el reloj de animación, el movimiento y la semilla.
+
 ## 0.62.10 · Orden de capas y recorrido en el editor
 
 En [el laberinto](editor/README.md#laberinto) se puede cambiar el orden de las imágenes dentro de cada pieza. El orden y la posición se guardan juntos. **Probar ruta** muestra a Guybrush sobre las zonas activas de la combinación, con reproducción, pausa y avance manual. La vista usa los vértices en edición. La prueba conserva la pareja seleccionada durante todo el recorrido.

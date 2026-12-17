@@ -101,7 +101,16 @@
     </div>
     <p id="customHint" hidden>Guarda y recompila para probar la sala con F7. El punto de llegada de «Entrada» sitúa al personaje.</p>
     <div id="pathTools" hidden>
-      <div class="tabs"><button id="vertices" aria-pressed="true">Mover vértices</button><button id="addArea" aria-pressed="false">Nueva zona</button><button id="links" aria-pressed="false">Conexiones</button><button id="preview" aria-pressed="false">Probar ruta</button></div>
+      <div class="tabs"><button id="vertices" aria-pressed="true">Mover vértices</button><button id="addArea" aria-pressed="false">Nueva zona</button><button id="links" aria-pressed="false">Conexiones</button><button id="preview" aria-pressed="false">Probar ruta</button><button id="crossing" hidden aria-pressed="false">Simular cruce</button></div>
+      <div id="crossTools" hidden>
+        <button id="upperPass">Paso superior</button>
+        <button id="lowerPass">Paso inferior</button>
+        <label>Semilla<input id="crossSeed" type="number" min="0" max="4294967295" step="1" value="7193"></label>
+      </div>
+      <section id="cameraPreview" hidden aria-label="Vista de la cámara">
+        <canvas id="cameraView" width="320" height="144" aria-label="Desplazamiento entre las dos piezas"></canvas>
+        <div class="row"><output id="cameraReadout" aria-live="off"></output><button id="continueCross">Continuar desde aquí</button></div>
+      </section>
       <div id="walkTools" hidden>
         <button id="walkPlay">Reproducir</button>
         <input id="walkTime" type="range" min="0" step="1" aria-label="Fotograma del recorrido">

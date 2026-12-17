@@ -376,6 +376,11 @@ class Editor(BaseHTTPRequestHandler):
                         if changed:laberinto.protect_connections(before,data,layouts,changed)
                         if pair is not None:laberinto.rebuild(data,layouts,pair)
                     if self.path=='/preview-path':
+                        if request.get('crossing'):
+                            if name!='0039' or pair is None:
+                                raise PathError('Elige dos piezas del laberinto para simular el cruce.')
+                            result=laberinto.crossing_preview(data,layouts,pair,request['points'],request['seed'])
+                            return self.send(200,result)
                         result=preview(data,request['points'])
                         if name=='0039' and pair is not None:
                             result['frames']=walk_frames(data,result['path'])

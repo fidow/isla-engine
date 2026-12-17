@@ -7,7 +7,7 @@ sys.path.insert(0,str(root))
 from editor.servidor import server,room_ids
 from editor import laberinto,caminos
 from copy import deepcopy
-def reference(rooms):
+def reference(rooms,cross=False):
     room=json.loads((rooms/'0039.json').read_bytes())
     layouts=laberinto.read_layouts(rooms)[3]
     rows=[]
@@ -25,6 +25,20 @@ def reference(rooms):
         for i,a in enumerate(variant['areas']):
             row=pair+[i,a['flags']]+[v for route in variant['routes'][i] for v in route]
             rows.append(' '.join(map(str,row)))
+        if cross:
+            cases=([[43,114],[319,117]],[[600,110],[320,117]],[[43,114],[319,53]],[[600,110],[320,53]])
+            for n,points in enumerate(cases):
+                try:
+                    result=laberinto.crossing_preview(variant,layouts,pair,points,7193)
+                except caminos.PathError:
+                    continue
+                frames=result['frames']
+                for i,frame in enumerate(frames[1:],1):
+                    end=i==len(frames)-1
+                    pieces=result['nextPair'] if end else pair
+                    seed=result['seed'] if end else 7193
+                    values=pair+[n]+frame+pieces+[seed]
+                    rows.append('cruce '+' '.join(str(int(v)) for v in values))
     return ('\n'.join(rows)+'\n').encode()
 with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     temp=Path(name)
@@ -170,6 +184,35 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         page.wait_for_selector('#walkPlay:text("Repetir")')
         assert page.input_value('#walkTime')=='11' and page.is_disabled('#save')
         page.screenshot(path=root/'build/editor-recorrido.png')
+        page.click('#crossing')
+        assert page.is_hidden('#walkTools') and page.is_disabled('#lowerPass')
+        page.mouse.click(*screen(600,110))
+        with page.expect_response('**/preview-path') as crossing:
+            page.click('#lowerPass')
+        assert crossing.value.ok,crossing.value.text()
+        result=crossing.value.json()
+        assert result['nextPair']==[1,12] and result['seed']==3052646835
+        assert result['frames'][-1]==[315,110,0,238,0,20,False]
+        assert [f[4] for f in result['frames'][-21:]]==list(range(320,-1,-16))
+        page.wait_for_selector('#walkPlay:text("Repetir")')
+        assert page.inner_text('#cameraReadout')=='Cámara 0 · Oeste 1 · Este 12'
+        page.focus('#walkTime')
+        for _ in range(10):page.keyboard.press('ArrowLeft')
+        assert page.inner_text('#cameraReadout')=='Cámara 160 · Oeste 1 · Este 11'
+        assert page.is_disabled('#continueCross')
+        page.screenshot(path=root/'build/editor-cruce.png')
+        page.keyboard.press('End')
+        page.click('#continueCross')
+        assert page.input_value('#pair')=='1-12' and page.input_value('#crossSeed')=='3052646835'
+        assert page.evaluate('paths.points')==[[315,110]] and page.is_disabled('#save')
+        payload=crossing.value.request.post_data_json
+        for invalid in (-1,4294967296,True,None):
+            assert post('/preview-path',dict(payload,seed=invalid)).status==400
+        assert post('/preview-path',dict(payload,points=[[43,114],[320,117]])).status==400
+        assert post('/preview-path',dict(payload,pair=None)).status==400
+        assert json.loads(source.read_bytes())==expected
+        page.select_option('#pair','1-11')
+        assert page.is_hidden('#cameraPreview')
         request=route.value.request.post_data_json
         assert request['pair']==[1,11]
         assert post('/preview-path',dict(request,pair=[1,10])).status==400
@@ -335,4 +378,5 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         dest.mkdir(parents=True,exist_ok=True)
         subprocess.run([sys.executable,'tools/recursos.py',str(dest/'recursos.hpp')],cwd=temp,check=True)
         (dest/'expected.txt').write_bytes(reference(rooms))
-    print('OK 30 combinaciones originales, 40 tras clonar y cambiar grupos, alta y baja de capas, zonas, puertas y conflictos')
+        (dest/'cross-expected.txt').write_bytes(reference(rooms,True))
+    print('OK 30 combinaciones originales, 40 tras clonar y cambiar grupos, orden de capas, zonas, puertas, cámara y cambio de pieza')

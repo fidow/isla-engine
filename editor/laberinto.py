@@ -4,9 +4,9 @@ import json
 from collections import deque
 from copy import deepcopy
 if __package__:
-    from .caminos import gate,require,nearest,valid_point
+    from .caminos import gate,require,nearest,valid_point,preview,route_from,walk_frames,PathError
 else:
-    from caminos import gate,require,nearest,valid_point
+    from caminos import gate,require,nearest,valid_point,preview,route_from,walk_frames,PathError
 
 def read_layouts(folder):
     path=folder/'laberinto.json'
@@ -131,6 +131,108 @@ def rebuild(room,layouts,pair):
                 via[other]=other if node==start else via[node]
                 queue.append(other)
                 room['routes'][start].append([other,other,via[other]])
+
+def _doors(room,layouts,pair,side):
+    objects={o['id']:o for o in room['objects']}
+    for piece in pair:
+        for number,x,y in layouts[piece-1]['layers']:
+            if 507<=number<=510:
+                obj=objects[number]
+                dx,dy=obj['approach']
+                if (x+dx>=320)==side:
+                    yield dict(obj,x=x,y=y,approach=[x+dx,y+dy])
+    if (objects[538]['approach'][0]>=320)==side:yield objects[538]
+    for number in (905,906):yield objects[number]
+
+def _can_guide(room,layouts,pair,side,pos):
+    # Catacombs::guide consume un sorteo si existe alguna opción, incluso
+    # sin la cabeza equipada. La vista previa no tiene puerta de entrada.
+    areas=room['areas']
+    start,_=nearest(areas,pos)
+    for obj in _doors(room,layouts,pair,side):
+        x,y=obj['approach']
+        if obj['id'] in (905,906):
+            _,seam=nearest(areas,[x,y])
+            if seam[0]!=320 or abs(seam[1]-y)>14:continue
+            _,goal=nearest(areas,[304 if side else 336,y])
+            if goal[0]==320 or (goal[0]>320)==side or abs(goal[1]-y)>14:continue
+        else:
+            _,goal=nearest(areas,[x,y])
+            if (goal[0]-x)**2+(goal[1]-y)**2>64:continue
+        end,_=nearest(areas,goal)
+        if start==end or any(a<=end<=b for a,b,_ in room['routes'][start]):return True
+    return False
+
+def crossing_preview(room,layouts,pair,points,seed):
+    """Cruce de 905/906 en coordenadas globales, tras rebuild de la pareja."""
+    require(type(seed) is int and 0<=seed<=0xffffffff,'La semilla debe ser un entero de 0 a 4294967295.')
+    active(room,layouts,pair)
+    try:
+        route=preview(room,points)['path']
+    except PathError as exc:
+        raise PathError('No se puede llegar a ese paso. Prueba otro origen o cambia de paso.') from exc
+    side=int(route[0][0]>=320)
+    x,y=points[1]
+    require((x>=320)==side,'Pulsa el borde de la mitad en la que empieza el personaje.')
+    # Las puertas preceden a las franjas, y las franjas a los adornos.
+    hit=next((o['id'] for o in _doors(room,layouts,pair,side)
+              if o['x']<=x<o['x']+o['width'] and o['y']<=y<o['y']+o['height']),None)
+    require(hit in (905,906),'Selecciona el paso central visible de esta mitad.')
+    frames=[]
+    path=[]
+    visited=[]
+    def append(scene,frame,camera,tick,moving):
+        area,_=nearest(scene['areas'],frame[:2])
+        if not visited or visited[-1]!=area:visited.append(area)
+        frames.append(frame+[camera,tick,moving])
+    def waypoint(pos):
+        if not path or path[-1]!=pos:path.append(pos)
+
+    # checkEdge se ejecuta tras el paso del actor. La nueva orden reinicia
+    # su reloj en ese mismo cuadro, antes de que se desplace la cámara.
+    approach=walk_frames(room,route)
+    index=0
+    for tick,frame in enumerate(approach):
+        if index<len(route) and frame[:2]==route[index]:
+            waypoint(route[index])
+            index+=1
+        if tick and (frame[0]<336 if side else frame[0]>304):break
+        append(room,frame,side*320,tick,tick+1<len(approach))
+    else:
+        raise PathError('El personaje no llega a cruzar el borde desde este punto.')
+    edge=frame[:2]
+    waypoint(edge)
+    try:
+        continuation=route_from(room,edge,[304 if side else 336,edge[1]])['path']
+    except PathError:
+        # Si la ruta queda vacía, advanceCamera continúa sus veinte ciclos.
+        continuation=[edge]
+    for pos in continuation[1:]:waypoint(pos)
+    walking=walk_frames(room,continuation)
+    append(room,frame,side*320,0,len(walking)>1)
+    duration=max(20,len(walking)-1)
+    for tick in range(1,duration):
+        frame=walking[tick] if tick<len(walking) else frame
+        offset=min(tick,19)*16
+        append(room,frame,320-offset if side else offset,tick,tick+1<len(walking))
+
+    # Se reemplaza la mitad abandonada tras terminar ambos desplazamientos.
+    choices=[i for i,p in enumerate(layouts,1) if i!=pair[side] and
+             east(layouts,i)==side and p['group']==layouts[pair[0]-1]['group']]
+    require(choices,'No hay otra pieza del mismo grupo para sustituir esta mitad.')
+    seed=(seed*1664525+1013904223)&0xffffffff
+    next_pair=pair.copy()
+    next_pair[side]=choices[(seed>>8)%len(choices)]
+    scene=dict(room,areas=[a.copy() for a in room['areas']])
+    rebuild(scene,layouts,next_pair)
+    _,final=nearest(scene['areas'],walking[-1][:2])
+    last=walk_frames(scene,[final])[0]
+    last[2]=walking[-1][2] if len(walking)>1 else frame[2]
+    waypoint(final)
+    append(scene,last,(1-side)*320,duration,False)
+    if _can_guide(scene,layouts,next_pair,1-side,final):
+        seed=(seed*1664525+1013904223)&0xffffffff
+    return dict(path=path,areas=visited,frames=frames,nextPair=next_pair,seed=seed)
 
 def protect_connections(before,after,layouts,touched):
     # Una edición del mapa base afecta también a las parejas que no se ven en pantalla.

@@ -54,9 +54,14 @@ def preview(room,points):
             0<=p[0]<room['width'] and 0<=p[1]<room['height'] for p in points),'Marca dos puntos en el fondo.')
     areas=room['areas']
     _,start=nearest(areas,points[0])
-    # El actor parte de la coordenada ajustada. En una frontera puede pertenecer a otra zona.
+    return route_from(room,start,points[1])
+
+def route_from(room,start,goal):
+    # Un clic inicial parte de una posición ajustada. Al cambiar una orden a
+    # mitad del recorrido, Actor::walk conserva el píxel exacto del actor.
+    areas=room['areas']
     current,_=nearest(areas,start)
-    target,end=nearest(areas,points[1])
+    target,end=nearest(areas,goal)
     path=[start]
     visited=[current]
     while current!=target:

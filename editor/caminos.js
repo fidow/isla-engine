@@ -45,10 +45,44 @@ const paths={
     $('addArea').onclick=()=>this.test(false,false,!this.creating)
     $('links').onclick=()=>this.test(false,true)
     $('preview').onclick=()=>this.test(true)
+    $('crossing').hidden=!maze.pair
+    $('crossing').onclick=()=>this.test(true,false,false,true)
+    $('upperPass').onclick=()=>this.cross(53)
+    $('lowerPass').onclick=()=>this.cross(117)
+    $('crossSeed').oninput=()=>this.crossOrigin(this.points[0])
+    $('continueCross').onclick=()=>{
+      const {nextPair,seed,frames}=this.result
+      maze.setPair(nextPair.join('-'))
+      this.show()
+      this.test(true,false,false,true)
+      $('crossSeed').value=seed
+      this.crossOrigin(frames.at(-1).slice(0,2))
+    }
     this.test(false)
   },
-  test(value,linking=false,creating=false){
+  crossOrigin(point){
+    this.serial++
     walkPreview.reset()
+    this.result=null
+    this.points=point?[point]:[]
+    $('upperPass').disabled=$('lowerPass').disabled=!point
+    $('guide').textContent=point?'Elige el paso para cruzar desde el '+(point[0]<320?'oeste.':'este.'):'Marca el punto de partida sobre el mapa.'
+    this.draw()
+  },
+  cross(y){
+    if(!this.crossing||!this.points.length)return
+    if(!$('crossSeed').reportValidity()||!Number.isInteger($('crossSeed').valueAsNumber))
+      return status('Introduce una semilla entera de 0 a 4294967295.',true)
+    this.crossOrigin(this.points[0])
+    this.points.push([this.points[0][0]<320?319:320,y])
+    this.preview()
+  },
+  test(value,linking=false,creating=false,crossing=false){
+    walkPreview.reset()
+    this.crossing=crossing
+    $('crossing').setAttribute('aria-pressed',crossing)
+    $('crossTools').hidden=!crossing
+    $('upperPass').disabled=$('lowerPass').disabled=true
     this.creating=creating
     $('addArea').setAttribute('aria-pressed',creating)
     this.linking=linking
@@ -58,12 +92,17 @@ const paths={
     this.serial++
     this.testing=value;this.points=[];this.result=null
     $('vertices').setAttribute('aria-pressed',!value&&!linking&&!creating)
-    $('preview').setAttribute('aria-pressed',value)
+    $('preview').setAttribute('aria-pressed',value&&!crossing)
     $('guide').textContent=creating?'Marca dos esquinas opuestas. La zona nueva usará la escala y profundidad de la zona '+this.index+'.':linking?'Marca los pasos que se pueden recorrer en ambos sentidos. Las líneas discontinuas indican pasos cerrados.':value?'Marca primero el origen y luego el destino sobre el fondo.':
       'Elige una zona y arrastra sus puntos amarillos o escribe las coordenadas X e Y.'
     $('corners').hidden=value||linking||creating
     $('object').textContent=creating?'Nueva zona':value?'Probar ruta':'Zona '+this.index+(linking?' · Pasos directos':' · Movimiento')
     for(const b of $('areas').children)b.setAttribute('aria-current',!value&&Number(b.value)===this.index)
+    if(crossing){
+      $('pathNote').hidden=true
+      $('object').textContent='Simular cruce'
+      $('guide').textContent='Marca el punto de partida sobre el mapa.'
+    }
     this.fields()
     if(linking)this.showLinks()
     this.draw()
@@ -196,6 +235,7 @@ const paths={
       return
     }
     if(this.testing){
+      if(this.crossing)return this.crossOrigin(p)
       if(this.points.length===2){this.points=[];this.result=null}
       walkPreview.reset()
       this.serial++;this.points.push(p)
@@ -271,7 +311,7 @@ const paths={
   },
   async request(endpoint){
     const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({room:id,revision,shapes:this.shapes,templates:this.templates,links:[...this.edits.values()],points:this.points,pair:maze.pair,layoutRevision:maze.data?.revision})})
+      body:JSON.stringify({room:id,revision,shapes:this.shapes,templates:this.templates,links:[...this.edits.values()],points:this.points,crossing:this.crossing,seed:$('crossSeed').valueAsNumber,pair:maze.pair,layoutRevision:maze.data?.revision})})
     const data=await res.json()
     if(!res.ok)throw Error(data.error||'No se pudo procesar el mapa.')
     return data
@@ -284,7 +324,8 @@ const paths={
       if(ticket!==this.serial)return
       this.result=data;this.draw()
       $('guide').textContent='Zonas '+data.areas.join(' → ')+' · Destino ajustado ('+data.path.at(-1).join(', ')+'). Marca otro origen para cambiar la ruta.'
-      if(data.frames)await walkPreview.begin(data.frames,ticket)
+      if(data.nextPair)$('guide').textContent='Al terminar el cruce se sustituye la pieza que queda fuera de cámara. Puedes repetirlo o continuar con la nueva combinación.'
+      if(data.frames)await walkPreview.begin(data.frames,ticket,data.nextPair)
     }catch(e){if(ticket===this.serial)status(e.message,true)}
   },
   async save(){

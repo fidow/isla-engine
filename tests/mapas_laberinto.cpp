@@ -1,7 +1,8 @@
 // Usar recursos.hpp generado por editor_laberinto.py --cxx.
 #include "game/debug_menu.hpp"
 #include <cstdio>
-int main(){
+#include <string_view>
+int main(int argc,char** argv){
     using lookout::departure::Catacombs;
     const int count=int(lookout::departure::maze::pieces.size());
     if(count!=20||!Catacombs::validPiece(19,false)||!Catacombs::validPiece(20,true)
@@ -58,6 +59,42 @@ int main(){
             std::printf("%d %d %d %d",l,r,i,int(maze.map.areas[i].flags));
             for(auto range:maze.map.routes[i])std::printf(" %d %d %d",range.first,range.last,range.next);
             std::puts("");
+        }
+        if(argc>1&&std::string_view(argv[1])=="cross")for(int n=0;n<4;++n){
+            auto crossing=maze;
+            crossing.seed=7193;
+            crossing.entry=0;
+            crossing.side=n%2;
+            auto actor=game->hero;
+            const isla::Point start=crossing.side?isla::Point{600,110}:isla::Point{43,114};
+            actor.pos=isla::nearest(crossing.map,start).point;
+            isla::Actions actions;
+            isla::Verb order=isla::Verb::Walk;
+            int pending=0;
+            // click recibe coordenadas de pantalla y realiza la detección del paso.
+            crossing.click({crossing.side?0:319,n<2?117:53},lookout::Location::Maze,actor,pending,order,actions);
+            if(!Catacombs::crossing(pending))continue;
+            struct Frame {
+                int x,y,facing,scale,camera,tick,walking,left,right;
+                unsigned seed;
+            };
+            std::vector<Frame> frames;
+            while(crossing.pan||!actor.path.empty()){
+                if(crossing.pan)crossing.advanceCamera(actor);
+                else {
+                    actor.step(8,2);
+                    crossing.checkEdge(actor,pending);
+                }
+                const auto& area=crossing.map.areas.at(isla::nearest(crossing.map,actor.pos).area);
+                int scale=lookout::departure::maze::scene.actorScale(area,actor.pos.y);
+                int camera=crossing.side?320-crossing.pan*16:crossing.pan*16;
+                frames.push_back({actor.pos.x,actor.pos.y,int(actor.facing),scale,camera,actor.tick,
+                                  int(!actor.path.empty()),crossing.left,crossing.right,crossing.seed});
+            }
+            if(crossing.side==n%2)continue;
+            for(const auto& f:frames)
+                std::printf("cruce %d %d %d %d %d %d %d %d %d %d %d %d %u\n",l,r,n,
+                            f.x,f.y,f.facing,f.scale,f.camera,f.tick,f.walking,f.left,f.right,f.seed);
         }
     }
     return pairs==40?0:6;

@@ -84,7 +84,7 @@ Los quince detalles del laberinto admiten Mirar. Falta comparar la distancia de 
 
 El pasillo y el laberinto ejecutan los ciclos de color. Queda comparar la cadencia con la edición VGA y revisar las paletas de los actores. [Análisis de los colores](research/laberinto.md#colores-y-regreso).
 
-El editor permite duplicar piezas del laberinto, cambiar su grupo, mover, añadir y retirar capas y elegir zonas activas. También permite cambiar el orden de dibujo y ver al personaje recorrer la combinación antes de compilar. Queda simular el desplazamiento de la cámara y el cambio de pieza al cruzar.
+El editor permite duplicar piezas del laberinto, cambiar su grupo, mover, añadir y retirar capas y elegir zonas activas. También permite cambiar el orden de dibujo y ver al personaje recorrer la combinación antes de compilar. La simulación de cruces desplaza la cámara y cambia la pieza al cruzar. Queda incorporar la guía del navegante y la iluminación de la sala.
 
 El editor permite cambiar los textos del desenlace y la duración, altura, color y texto de las tarjetas de créditos. El favor del poblado ya permite crear ramas y menús con condiciones desde la interfaz. Falta extenderlo a las demás conversaciones y permitir crear eventos de entrada en otras salas.
 

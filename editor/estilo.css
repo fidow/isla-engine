@@ -144,3 +144,10 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #walkTime{flex:1;min-width:100px;padding:0;accent-color:var(--blue)}
 #walkPosition{font-variant-numeric:tabular-nums;font-size:14px;min-width:165px}
 #layerOrder[hidden]{display:none}
+
+#crossTools:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#crossTools label{gap:6px;font-size:14px}
+#crossSeed{width:128px}
+#cameraPreview .row{flex-wrap:wrap;margin-top:8px;font-size:14px;gap:8px}
+#cameraView{max-width:640px;margin:12px auto 0}
+#crossing[hidden],#crossTools[hidden],#cameraPreview[hidden]{display:none}
