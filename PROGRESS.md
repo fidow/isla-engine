@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.81 · Órdenes de inventario
+
+La fila sobre los verbos muestra el objeto elegido, la preposición y el destino bajo el cursor en la costa y el barco. Al cambiar de verbo se borra la selección anterior. Las etiquetas de inventario y los títulos usan la misma lista de objetos visibles, incluido el saldo en doblones y los estados de las jarras.
+
+La cobertura parcial alcanza 994 de 1.152 bloques con lógica (86,3 %). Quedan 158 por revisar.
+
 ## 0.61.80 · Acciones imposibles
 
 Guybrush da una pista al intentar una de las doce órdenes del loro sobre otro objeto. El panel permanece disponible. En la playa avisa si los plátanos están fuera de alcance. Las respuestas comunes se editan en el libro Guybrush · Acciones imposibles. La calle alta, las puertas de la tienda y el callejón también responden a órdenes sin efecto.

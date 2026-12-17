@@ -521,6 +521,12 @@ def export():
         if not pages or not all(pages):raise ValueError(key)
         emit('{'+json.dumps(key)+','+seq('U'+json.dumps(p,ensure_ascii=False) for p in pages)+'},')
     emit('};}')
+    # SC 8 y SC 22. Conservar en el juego solo el texto de cada enlace.
+    links={129:'en',130:'con',131:'en',132:'a'}
+    emit('inline const std::map<int,std::u32string> useLinks={')
+    for item,value in read('game/objects/preposiciones.json').items():
+        emit('{'+str(int(item))+',U'+json.dumps(links[value])+'},')
+    emit('};')
     emit('namespace replies { inline const std::map<std::string,std::vector<std::u32string>> lines={')
     replies=read('game/dialogues/respuestas.json')
     for key in ('parrot','open','move','look','take','reach','other'):

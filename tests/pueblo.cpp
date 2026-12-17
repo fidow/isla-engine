@@ -111,6 +111,51 @@ static void checkShopRemarks(const Coast& source){
     resumeFor(650);
     CHECK(owner.remarkSeed!=seed);
     owner.quiet();
+    const Point counter{290,110},spade{270,175},coins{170,155};
+    auto keeper=owner.hit(counter);
+    CHECK(keeper&&keeper->id==408);
+    auto title=[&](Point cursor){
+        visit->actions.cursor=cursor;
+        return visit->commandTitle();
+    };
+    visit->key('g');
+    visit->click(spade);
+    CHECK(title({120,25})==U"Dar pala a");
+    CHECK(title(counter)==U"Dar pala a "+keeper->name);
+    visit->key('l');
+    CHECK(visit->food.selected==-1&&!visit->spadeSelected);
+    CHECK(title(spade)==U"Mirar pala");
+    CHECK(title(counter)==U"Mirar "+keeper->name);
+    visit->key('u');
+    visit->click(spade);
+    CHECK(visit->spadeSelected&&title(spade)==U"Usar pala con");
+    CHECK(title(counter)==U"Usar pala con "+keeper->name);
+    visit->key('l');
+    CHECK(!visit->spadeSelected&&title(counter)==U"Mirar "+keeper->name);
+    {
+        auto aboard=loadGame(saveGame(*visit));
+        CHECK(aboard);
+        aboard->location=Location::Deck;
+        aboard->cabin.page=2;
+        aboard->voodoo.chicken=true;
+        aboard->key('u');
+        aboard->click({165,155});
+        CHECK(aboard->commandTitle()==U"Usar pollo de goma en");
+        aboard->click({80,193});
+        CHECK(aboard->food.selected==-1);
+        aboard->location=Location::Galley;
+        aboard->shop.mintBought=true;
+        aboard->key('u');
+        aboard->click({165,193});
+        CHECK(aboard->commandTitle()==U"Usar pastillas de menta con");
+    }
+    CHECK(visit->purse.balance>0);
+    visit->key('g');
+    visit->click(coins);
+    CHECK(visit->food.selected==497);
+    CHECK(title(counter)==U"Dar "+visit->purse.name()+U" a "+keeper->name);
+    visit->key('w');
+    CHECK(visit->food.selected==-1&&title(counter)==U"Ir a "+keeper->name);
     auto visible=[&](Point p,int id){
         auto hit=owner.hit(p);
         return hit&&hit->id==id;

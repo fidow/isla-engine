@@ -827,3 +827,9 @@ Tras entregar el ídolo, el clic derecho en la puerta de la choza propone Abrir 
 ### Guybrush · Acciones imposibles
 
 Selecciona este libro en el editor para cambiar las siete respuestas de `game/dialogues/respuestas.json`. La vista previa sitúa `parrot` en la casa de Meathook y `reach` en la playa. Las demás respuestas se muestran sobre la calle alta y se comparten entre varias salas. Guarda y recompila para verlas en el juego.
+
+### Orden sobre los verbos
+
+Pulsa **G** y selecciona la pala en la tienda. La fila superior muestra «Dar pala a». Al mover el cursor sobre el tendero aparece «Dar pala a tendero». Pulsa **L** para cancelar la selección y mirar otro objeto. Al pasar por la pala verás «Mirar pala».
+
+En la costa y a bordo, **Usar** consulta `game/objects/preposiciones.json`. La clave es el número del objeto. Los valores 129 y 131 corresponden a «en», 130 a «con» y 132 a «a». Si no hay clave se omite la preposición. La cocina del barco tiene excepciones en `Coast::commandTitle`. Al cambiar este archivo vuelve a compilar.

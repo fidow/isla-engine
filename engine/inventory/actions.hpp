@@ -23,16 +23,23 @@ struct Actions {
         if(p.x<0||p.x>=150||p.y<153||p.y>=189)return -1;
         return (p.x>=100?8:p.x>=48?4:0)+(p.y-153)/9;
     }
-    void draw(Screen& screen,const Hotspot* obj,ActionColors colors={})const{
+    std::u32string sentence(std::u32string_view target,std::u32string_view item={},std::u32string_view link={})const{
+        std::u32string line=verbs[int(selected)].label;
+        for(auto part:{item,link,target})if(!part.empty()){
+            line+=U' ';
+            line+=part;
+        }
+        return line;
+    }
+    void drawCommand(Screen& screen,std::u32string_view title,ActionColors colors={})const{
         for(int i=0;i<12;++i){
             auto& btn=verbs[i];
             screen.label(btn.label,origin(i),hit(cursor)==i?colors.hover:selected==btn.verb?colors.selected:colors.verb);
-            if(selected==btn.verb){
-                std::u32string title=btn.label;
-                if(obj)title+=U" "+obj->name;
-                screen.label(title,{(320-screen.textWidth(title))/2,144},colors.title);
-            }
         }
+        screen.label(title,{(320-screen.textWidth(title))/2,144},colors.title);
+    }
+    void draw(Screen& screen,const Hotspot* obj,ActionColors colors={})const{
+        drawCommand(screen,sentence(obj?std::u32string_view(obj->name):std::u32string_view{}),colors);
     }
 };
 }
