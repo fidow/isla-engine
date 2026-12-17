@@ -82,7 +82,9 @@ jobs:
           test "$(uname -m)" = "$CPU"
           python -m pip install Pillow==10.2.0
           bash tools/nativo.sh "$CPU"
-          lipo "build/isla-Darwin-$CPU/isla" -verify_arch "$CPU"
+          binary="build/isla-Darwin-$CPU/isla.app/Contents/MacOS/isla"
+          test -x "$binary"
+          lipo "$binary" -verify_arch "$CPU"
       - name: Compilar y probar Linux x86_64
         if: matrix.target == 'linux'
         run: |

@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
-import tarfile,sys,json,re
+import tarfile,sys,json,re,plistlib
 
 root=Path(__file__).resolve().parents[1]
 folder=root/'dist/nativo'
@@ -73,8 +73,13 @@ report['binaries']={name:digest(files[name]) for files,name in
 if '--macos' in sys.argv:
     for cpu,cputype in [('arm64',0x0100000c),('x86_64',0x01000007)]:
         mac=inspect(folder/cpu/(prefix+f'macOS-{cpu}.zip'))
-        assert set(mac)=={license_file,'isla'} and mac[license_file]==win[license_file]
-        binary=mac['isla']
+        bundle='isla.app/Contents/'
+        assert mac[license_file]==win[license_file]
+        assert all(name==license_file or name.startswith(bundle) for name in mac)
+        info=plistlib.loads(mac[bundle+'Info.plist'])
+        assert info['CFBundleExecutable']=='isla' and info['CFBundlePackageType']=='APPL'
+        assert info['CFBundleIdentifier']=='local.isla.costa'
+        binary=mac[bundle+'MacOS/isla']
         # Mach-O de 64 bits, arquitectura anunciada y tipo MH_EXECUTE.
         assert binary[:4]==bytes.fromhex('cf fa ed fe')
         assert int.from_bytes(binary[4:8],'little')==cputype,cpu
