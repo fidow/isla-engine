@@ -80,6 +80,7 @@ partial(25,'SC137 SC138 OC312','game/dialogues/navegante.hpp','Negociación, per
 caves='game/puzzles/laberinto.hpp'
 partial(25,'SC100','game/dialogues/navegante.hpp','Examinar en primer plano sin iniciar conversación')
 partial(10,'SC63',coast,'Cerrar la vista del navegante al pulsar')
+partial(86,'LS204','game/dialogues/navegante.hpp','Selección en cuatro franjas, frase del jugador y transferencia de la elección al terminar')
 partial(86,'EX',landing,'Reponer el dibujo de la sala y los controles al cerrar el primer plano')
 partial(39,'LS212',caves,'Primera indicación compartida con el uso manual del navegante')
 partial(65,'LS200',caves,'Guardar el navegante al alejarse de la cueva')

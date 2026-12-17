@@ -15,8 +15,15 @@ struct NavigatorTalk {
     int gaze=4,gazeGoal=4,delay=0,handover=0;
     unsigned random=137;
     int roll(int n){random=random*1664525u+1013904223u;return int((random>>16)%n);}
-    void step(const Dialogue& d){
+    // SC 137 coloca los verbos 120–123 a partir de y=161. LS 204 usa toda la fila.
+    static constexpr int firstRow=161,rowHeight=10;
+    static int optionAt(int y){
+        return y<firstRow||y>=Screen::height?-1:(y-firstRow)/rowHeight;
+    }
+    int pendingReply=-1;
+    void step(Dialogue& d){
         if(!portrait)return;
+        if(d.empty())respond(d);
         if(!examining&&!active&&d.empty()){
             if(!allowed()||++handover>63)portrait=false;
             return;
@@ -31,10 +38,10 @@ struct NavigatorTalk {
     void draw(Screen& s,const Actions& actions,const Dialogue& d)const{
         drawNavigatorPortrait(s,handover?std::max(2,5-handover):gaze,handover>3);
         if(!d.empty())s.speech(d.current().text,160,18,d.current().voice==Voice::Player?15:6);
-        else if(active)for(auto& c:layoutChoices(s,options())){
-            int y=c.y;
-            s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
-            for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}
+        else if(active){
+            auto choices=options();
+            for(int i=0;i<int(choices.size());++i)
+                s.label(choices[i],{0,firstRow+i*rowHeight},optionAt(actions.cursor.y)==i?14:2);
         }
     }
     bool allowed()const{return pleas==4||threats==4;}
@@ -64,8 +71,19 @@ struct NavigatorTalk {
         return {first("nav0217"),first("nav025B"),first(memory&Thanked?"nav031C":"nav02B4"),first("nav0382")};
     }
     void choose(int i,Dialogue& d){
-        if(!active||!d.empty()||i<0||i>3)return;
+        if(!active||pendingReply>=0||!d.empty()||i<0||i>3)return;
         d.say(Voice::Player,options()[i]);
+        pendingReply=i;
+    }
+    void advance(Dialogue& d){
+        d.advance();
+        if(d.empty())respond(d);
+    }
+    void respond(Dialogue& d){
+        // LS 204 entrega la elección a SC 137 cuando termina la frase de Guybrush.
+        if(pendingReply<0)return;
+        int i=pendingReply;
+        pendingReply=-1;
         if(!(memory&Asked)){
             switch(i){
             case 0:say(d,memory&Greeted?"nav040F":"nav0401");memory|=Greeted;break;

@@ -2080,9 +2080,8 @@ public:
                 return;
             }
             if(nav.portrait){
-                if(!landing.text.empty())landing.text.advance();
-                else for(auto& c:layoutChoices(screen,nav.options()))
-                    if(c.contains(p.y)){nav.choose(c.index,landing.text);break;}
+                if(!landing.text.empty())nav.advance(landing.text);
+                else nav.choose(nav.optionAt(p.y),landing.text);
                 return;
             }
             if(tribe.offering()&&landing.text.empty()){

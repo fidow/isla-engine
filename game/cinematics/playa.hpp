@@ -93,6 +93,8 @@ struct Landing {
         }
     }
     void skip(){
+        if(atlas.navigatorTalk.portrait&&atlas.navigatorTalk.pendingReply>=0)
+            atlas.navigatorTalk.advance(text);
         if(!atlas.navigatorTalk.active)atlas.navigatorTalk.closeView();
         if(atlas.caves.searchTicks)atlas.caves.putAway();
         selectedItem=0;

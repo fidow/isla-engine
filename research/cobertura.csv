@@ -1634,7 +1634,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 86,EX,parcial,game/cinematics/playa.hpp,Reponer el dibujo de la sala y los controles al cerrar el primer plano,src/salas/DISK_0008/LE/LF_0086/RO/EX.sc,6f1086854f4f9cfdec07e1425da7e4f0ee2642f7fa937fd4d0c239a4698107fc
 86,LS_0200,parcial,game/dialogues/navegante.hpp,"Primer plano, mirada y entrega",src/salas/DISK_0008/LE/LF_0086/RO/LS_0200.sc,349d302862b797c5382c77bcc1a12e3f605fc1d29c00edce312af74c331631e2
 86,LS_0201,parcial,game/dialogues/navegante.hpp,"Primer plano, mirada y entrega",src/salas/DISK_0008/LE/LF_0086/RO/LS_0201.sc,ac6c7733c40ad15af274feeda8f7121a27201cd4857ebb00872e95eec4a9ea6d
-86,LS_0204,sin revisar,,,src/salas/DISK_0008/LE/LF_0086/RO/LS_0204.sc,e3cfb337e69232c3068c0de5cbafa5aeaf82b453f3a47847cde54d24d8d2ad5a
+86,LS_0204,parcial,game/dialogues/navegante.hpp,"Selección en cuatro franjas, frase del jugador y transferencia de la elección al terminar",src/salas/DISK_0008/LE/LF_0086/RO/LS_0204.sc,e3cfb337e69232c3068c0de5cbafa5aeaf82b453f3a47847cde54d24d8d2ad5a
 86,OC_0873,sin revisar,,,src/salas/DISK_0008/LE/LF_0086/RO/OC_0873.sc,fbc5e7d1d72bb640f254ca49febc8383a6acbcc12666ca0e49b91eeb2d09ee9c
 86,OC_0874,sin revisar,,,src/salas/DISK_0008/LE/LF_0086/RO/OC_0874.sc,79f62e156b7d86f8f263b38d234e8a0e9a6f5677be4ba6f15d86c2d1481b17a7
 86,OC_0875,sin revisar,,,src/salas/DISK_0008/LE/LF_0086/RO/OC_0875.sc,f5921349c63cd80cacf5cc0a2ef739368c156d8520b28d755e6ecb2921f62730

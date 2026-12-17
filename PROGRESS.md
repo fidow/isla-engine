@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.85 · Respuestas del navegante
+
+En el acantilado, el primer plano del navegante usa las cuatro filas de SC 137 y la selección de LS 204. El resaltado y el clic comparten los mismos límites. Las súplicas y amenazas se cuentan cuando Guybrush termina de hablar, también al adelantar la conversación.
+
+La cobertura parcial alcanza 996 de 1.152 bloques con lógica (86,5 %). Quedan 156 por revisar.
+
 ## 0.61.84 · Conversaciones en salas propias
 
 El editor permite añadir un saludo y hasta tres preguntas por personaje. F7 permite acercarse, preguntar, leer la respuesta y volver a preguntar o terminar. La conversación queda en el JSON de la sala personalizada y se compila en C++.

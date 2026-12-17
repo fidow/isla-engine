@@ -1505,6 +1505,39 @@ int main(){
         if(island->location!=lookout::Location::Cliff||island->landing.atlas.caves.equipped)return 189;
         if(!travel(10,95,65))return 190;
     }
+    // LS 204. Toda la franja de cada respuesta se puede pulsar, incluso en los extremos.
+    for(bool last:{false,true}){
+        island=create(destinations[CliffStart]);
+        if(!island)return 425;
+        auto& nav=island->landing.atlas.navigatorTalk;
+        auto& text=island->landing.text;
+        island->key('t');island->click({166,193});island->skip();island->draw();
+        if(!nav.active||!nav.portrait||!text.empty())return 426;
+        island->click({160,160});
+        if(!text.empty()||nav.memory!=nav.Met||!nav.active)return 427;
+        for(int row:{0,2,1,0,1,2,3}){
+            auto options=nav.options();
+            if(options.size()!=4||!text.empty())return 428;
+            int y=last?std::min(199,170+10*row):161+10*row;
+            int memory=nav.memory,pleas=nav.pleas,threats=nav.threats;
+            island->click({last?319:0,y});
+            if(text.empty()||text.current().voice!=isla::Voice::Player||text.current().text!=options[row])return 429;
+            if(nav.memory!=memory||nav.pleas!=pleas||nav.threats!=threats)return 431;
+            if(!last&&row==0){
+                int duration=text.current().duration;
+                for(int t=1;t<duration;++t)island->step();
+                if(text.empty()||text.current().voice!=isla::Voice::Player||nav.memory!=memory)return 433;
+                island->step();
+                if(text.empty()||text.current().voice!=isla::Voice::Other||nav.memory==memory)return 434;
+            }
+            if(last){
+                island->click({160,100});
+                if(text.empty()||text.current().voice!=isla::Voice::Other)return 432;
+            }
+            island->skip();island->draw();
+        }
+        if(nav.active||nav.pleas!=1||nav.threats!=1||!(nav.memory&nav.Explained))return 430;
+    }
     for(char route:{'2','3'}){
         island=create(destinations[CliffStart]);
         auto speak=[&](){island->key('t');island->click({166,193});island->skip();island->draw();};

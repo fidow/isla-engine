@@ -122,8 +122,23 @@ with sync_playwright() as pw:
     key('Escape')
     choices=snap('collar-saludo',debug=True)
     assert crop(cliff,(0,152,320,200))!=crop(choices,(0,152,320,200))
-    for answer in '2224':
-        key(answer)
+    # LS 204. La zona de selección ocupa toda la fila, aunque el texto sea corto.
+    box=canvas.bounding_box()
+    def hover(y):
+        canvas.hover(position={'x':310*box['width']/320,'y':y*box['height']/200})
+        return snap('collar-fila-'+str(y),debug=True)
+    above=hover(159)
+    for row in range(4):
+        highlighted=hover(165+row*10)
+        for i in range(4):
+            band=(0,161+i*10,240,min(200,171+i*10))
+            assert (crop(above,band)!=crop(highlighted,band))==(row==i),(row,i)
+    # El toque no desplaza el puntero del ratón en Chromium.
+    hover(159)
+    tap(310,158)
+    assert crop(above,(0,161,240,200))==crop(snap('collar-fuera',debug=True),(0,161,240,200))
+    for y in (172,179,175,196):
+        tap(310,y)
         key('Escape')
     page.click('#save')
     key('r')

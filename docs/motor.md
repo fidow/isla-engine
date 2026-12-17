@@ -185,7 +185,7 @@ El destino 2 permite probar la entrada sin el navegante. El 4 empieza junto al c
 
 ## El collar del navegante
 
-Con **F8 → Lava → 6** empiezas en el acantilado. Pulsa **T** y selecciona la cabeza de navegante en el inventario. Elige la segunda frase para pedirle el collar. Puedes pulsar las teclas 1 a 4 o tocar las respuestas. Esc abrevia la intervención en curso.
+Con **F8 → Lava → 6** empiezas en el acantilado. Pulsa **T** y selecciona la cabeza de navegante en el inventario. Elige la segunda frase para pedirle el collar. Puedes pulsar las teclas 1 a 4 o tocar cualquier punto de la fila de una respuesta. Las cuatro filas empiezan en las coordenadas verticales 161, 171, 181 y 191. Al terminar la frase de Guybrush se registra la elección y contesta el navegante. Un clic adelanta una frase y Esc abrevia el intercambio.
 
 Para obtener permiso, completa cuatro súplicas o cuatro amenazas. Las dos series se cuentan por separado. Puedes despedirte con la cuarta respuesta, guardar y retomar el diálogo más tarde. Las partidas anteriores empiezan sin respuestas registradas.
 
