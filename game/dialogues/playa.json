@@ -1446,6 +1446,22 @@
     "Demasiado pesado para poder cogerlo...",
     "imagínate para pasearlo por esta isla por quien sabe que extraña razón."
   ],
+  "shotLook": ["Es la misma roca que coloqué."],
+  "shotLeave": ["Bastantes problemas me ha dado ya traerla hasta aquí."],
+  "shotRefuse": ["Creo que no la quiero."],
+  "shotPlace": ["La pondré aquí."],
+  "shotOccupied": ["Ya hay una allí."],
+  "shotWhy": ["¿Por qué iba a querer una roca?"],
+  "shotTree": [
+    "¡Vaya!",
+    "¡Creo que le he dado de lleno al platanero de la playa!",
+    "¡Seguro que las posibilidades de darle eran mínimas!"
+  ],
+  "shotAgain": [
+    "Casi le doy, pero no creo que le vuelva a dar otra vez.",
+    "Ese tiro fue de los de uno de un trillón."
+  ],
+  "shotShip": ["Andaaaa^"],
   "summitRock": [
     "Creo que han puesto esta roca aquí a propósito."
   ],

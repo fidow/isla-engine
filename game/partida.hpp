@@ -109,6 +109,9 @@ inline std::string saveGame(const Coast& game){
         if(atlas.optic!=departure::Atlas::Absent)out<<" OPTIC "<<int(atlas.optic);
         if(atlas.art.last)out<<" ART "<<atlas.art.angle<<' '<<atlas.art.last;
         out<<" PEAK "<<atlas.peak.broken;
+        const auto& shot=atlas.shot;
+        if(shot.used||shot.placed||shot.rock!=123)
+            out<<" SHOT "<<shot.used<<' '<<shot.placed<<' '<<shot.rock;
         const auto& guest=atlas.visitor;
         if(guest.plazaSeen||guest.nearHead)out<<" PLAZAGUEST "<<guest.plazaSeen<<' '<<guest.nearHead;
         if(guest.beachSeen)out<<" SHOREVISIT";
@@ -554,6 +557,16 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                         }
                         if(tag!="PEAK"||!(in>>atlas.peak.broken))return {};
                         hasPeak=true;in>>std::ws;
+                        if(!in.eof()&&data.compare(size_t(in.tellg()),5,"SHOT ")==0){
+                            auto& shot=atlas.shot;
+                            if(!(in>>tag>>shot.used>>shot.placed>>shot.rock))return {};
+                            // Las partidas anteriores conservan la roca inicial 123.
+                            // Una vez lanzada, el hueco queda vacío hasta colocar otra.
+                            if(!shot.used){
+                                if(shot.placed||shot.rock!=123)return {};
+                            }else if(shot.rock&&(!shot.placed||shot.rock<123||shot.rock>125))return {};
+                            in>>std::ws;
+                        }
                         if(!in.eof()&&data.compare(size_t(in.tellg()),11,"PLAZAGUEST ")==0){
                             auto& g=atlas.visitor;
                             if(!(in>>tag>>g.plazaSeen>>g.nearHead)||(g.nearHead&&(room!=12||g.plazaSeen)))return {};

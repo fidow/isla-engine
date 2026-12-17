@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.94 · El lanzamiento de la cima
+
+La orientación del artefacto de la terraza determina la trayectoria de la roca. La posición 2 hunde el barco y la 4 hace caer fruta en la playa. El montón permite reponer la roca y repetir el lanzamiento. El guardado conserva el hueco, la variante de roca y las consecuencias de cada impacto.
+
+La cobertura parcial alcanza 1.036 de 1.152 bloques con lógica (89,9 %). Quedan 116 por revisar.
+
 ## 0.61.93 · El quitagrapas entre capítulos
 
 El objeto recogido en la mansión sigue disponible en el barco y en Isla Mono. Sirve como metal para la piedra de mechero. Si se usa la cacerola con él cuando se tiene la receta incompleta, se pierde sin aportar ingredientes. Esa decisión se conserva al guardar y cargar.

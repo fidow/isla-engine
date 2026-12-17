@@ -1170,6 +1170,77 @@ int main(){
         ||!travel(221,157,40)||!island->landing.atlas.water.flowing)return 127;
     auto remaining=island->landing.atlas.hit(island->location,{178,132},island->landing.gap);
     if(!remaining||remaining->id!=584)return 128;
+    // Cima, LS 200 y 203. El ángulo del artefacto decide dónde cae la roca.
+    for(int angle:{2,4}){
+        using Bunch=lookout::departure::Landing::Bunch;
+        auto summit=create(destinations[SummitStart]);
+        if(!summit)return 576;
+        summit->landing.atlas.visitor.summitSeen=true;
+        if(angle==4&&!summit->landing.atlas.art.restore(4,1))return 577;
+        auto reload=[&](){
+            auto saved=saveGame(*summit);
+            summit=lookout::loadGame(saved);
+            return summit&&summit->location==lookout::Location::Summit&&saveGame(*summit)==saved
+                &&summit->landing.atlas.art.angle==angle&&!summit->landing.atlas.shot.busy();
+        };
+        auto act=[&](int id,isla::Verb verb,const char* key){
+            auto& state=summit->landing;
+            auto& atlas=state.atlas;
+            isla::Point point=id==123?isla::Point{210,98}:isla::Point{277,105};
+            auto hit=atlas.hit(summit->location,point,state.gap);
+            if(!hit||hit->id!=id)return false;
+            summit->draw();
+            summit->actions.selected=verb;
+            summit->click({point.x-summit->screen.camera,point.y});
+            bool animated=false;
+            size_t line=0;
+            const auto& expected=lookout::departure::lines.at(key);
+            for(int i=0;i<1200;++i){
+                summit->step();
+                if(atlas.visitor.busy())return false;
+                if(atlas.shot.busy()&&!animated){
+                    if(!saveGame(*summit).empty())return false;
+                    animated=true;
+                }
+                if(i%5==0)summit->draw();
+                if(!state.text.empty()){
+                    if(line>=expected.size()||state.text.current().text!=expected[line])return false;
+                    ++line;
+                    state.text.advance();
+                }else if(animated&&!atlas.shot.busy()&&line==expected.size())return true;
+            }
+            return false;
+        };
+        auto result=[&](){
+            return summit->landing.atlas.home.withHerman==(angle==2)
+                &&summit->landing.bunch==(angle==4?Bunch::OnSand:Bunch::OnPalm)
+                &&summit->landing.fruit()==0;
+        };
+        if(!reload()||summit->landing.atlas.shot.used||summit->landing.atlas.shot.placed
+           ||summit->landing.atlas.shot.rock!=123)return 578;
+        if(!act(123,isla::Verb::Push,angle==2?"shotShip":"shotTree"))return 579;
+        if(!result()||!reload()||!result()||!summit->landing.atlas.shot.used
+           ||summit->landing.atlas.shot.placed||summit->landing.atlas.shot.rock)return 580;
+        auto empty=summit->landing.atlas.hit(summit->location,{210,98},summit->landing.gap);
+        if(empty&&empty->id==123)return 585;
+        auto record=saveGame(*summit);
+        auto marker=record.find(" SHOT 1 0 0");
+        if(marker==record.npos)return 586;
+        for(auto invalid:{" SHOT 0 1 123"," SHOT 0 0 0"," SHOT 1 0 124"," SHOT 1 1 126"}){
+            auto bad=record;
+            bad.replace(marker,11,invalid);
+            if(lookout::loadGame(bad))return 587;
+        }
+        if(!act(127,isla::Verb::Take,"shotPlace"))return 581;
+        int rock=summit->landing.atlas.shot.rock;
+        if(rock<123||rock>125||!reload()||!result()||!summit->landing.atlas.shot.used
+           ||!summit->landing.atlas.shot.placed||summit->landing.atlas.shot.rock!=rock)return 582;
+        if(angle==4){
+            if(!act(123,isla::Verb::Push,"shotAgain"))return 583;
+            if(!result()||!reload()||!result()||!summit->landing.atlas.shot.used
+               ||!summit->landing.atlas.shot.placed||summit->landing.atlas.shot.rock)return 584;
+        }
+    }
     island=create(destinations[JungleStart]);
     if(!travel(121,3,4)||!travel(116,131,15))return 129;
     island->draw();island->key('u');

@@ -1401,20 +1401,20 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 95,EX,sin revisar,,,src/salas/DISK_0007/LE/LF_0095/RO/EX.sc,ca2b7f5b101b847c4016fa0959648d63fb87652836aa2b0f0e7cc552cf4470c7
 11,EN,parcial,game/cinematics/cumbre.hpp,"Cajas de paso, caída, falsa ventana, rebote y cierre del saliente",src/salas/DISK_0008/LE/LF_0011/RO/EN.sc,3af2f98769bebb5610ba6757604a1a7745e1917ea19faa01b17aa2f0ed714bc1
 11,EX,parcial,game/cinematics/visita_herman.hpp,"Movimiento, espera del saliente, entrada de Herman y limpieza al salir",src/salas/DISK_0008/LE/LF_0011/RO/EX.sc,2d55eba3d7712c99131a8c42602d630e36e99f290eee6d616f88cd1cb62357d1
-11,LS_0200,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0200.sc,e4e290bef4f80a5cf79aa6453c80b4e180d2869027c249e27b819e11b9737bcf
-11,LS_0201,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0201.sc,7bb5e9e90a06d2f4c4baa727b023bbf6f03da2d140169f8b56fd66a4f6c74793
-11,LS_0202,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0202.sc,8e3e2c35c56e88774bce10a111cdb59a7878a6ed3a92c24c0672c11b6fe72296
-11,LS_0203,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0203.sc,7ea083a9730e26b532ad846b8884791cd69ac3c474277dea41d4dda0f48ae3a9
+11,LS_0200,parcial,game/cinematics/lanzamiento.hpp,"Lanzamiento, trayectoria, reposición y consecuencias sobre la playa y el barco",src/salas/DISK_0008/LE/LF_0011/RO/LS_0200.sc,e4e290bef4f80a5cf79aa6453c80b4e180d2869027c249e27b819e11b9737bcf
+11,LS_0201,parcial,game/cinematics/lanzamiento.hpp,"Lanzamiento, trayectoria, reposición y consecuencias sobre la playa y el barco",src/salas/DISK_0008/LE/LF_0011/RO/LS_0201.sc,7bb5e9e90a06d2f4c4baa727b023bbf6f03da2d140169f8b56fd66a4f6c74793
+11,LS_0202,parcial,game/cinematics/lanzamiento.hpp,"Lanzamiento, trayectoria, reposición y consecuencias sobre la playa y el barco",src/salas/DISK_0008/LE/LF_0011/RO/LS_0202.sc,8e3e2c35c56e88774bce10a111cdb59a7878a6ed3a92c24c0672c11b6fe72296
+11,LS_0203,parcial,game/cinematics/lanzamiento.hpp,"Lanzamiento, trayectoria, reposición y consecuencias sobre la playa y el barco",src/salas/DISK_0008/LE/LF_0011/RO/LS_0203.sc,7ea083a9730e26b532ad846b8884791cd69ac3c474277dea41d4dda0f48ae3a9
 11,LS_0204,parcial,game/cinematics/cumbre.hpp,"Cajas de paso, caída, falsa ventana, rebote y cierre del saliente",src/salas/DISK_0008/LE/LF_0011/RO/LS_0204.sc,e516411886449753e9e132e11c17a51dab3bd483203a54f83ee575511928cc4a
 11,LS_0205,parcial,game/cinematics/cumbre.hpp,"Cajas de paso, caída, falsa ventana, rebote y cierre del saliente",src/salas/DISK_0008/LE/LF_0011/RO/LS_0205.sc,46507286c96b057ee6076c074abb6306056a6f6e4ecdb7fdcd90bde74d67551f
 11,LS_0206,parcial,game/cinematics/visita_herman.hpp,"Movimiento, espera del saliente, entrada de Herman y limpieza al salir",src/salas/DISK_0008/LE/LF_0011/RO/LS_0206.sc,967510c40bb6d150b2860f65a71037c4331cb0b4b9c7e9b8e1fc7d60cd7ee528
-11,LS_0207,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/LS_0207.sc,3ceabdd522f482f525826d2de833ceb890d055419e1c32cff16d6ff1c9eb93e1
-11,OC_0122,parcial,game/rooms/archipielago.hpp,Camino de vuelta y examen de la roca inicial,src/salas/DISK_0008/LE/LF_0011/RO/OC_0122.sc,6f9ebf060685812512daeccd7b138bc69dd1343cc08a7346d846e7c81b7cd44e
-11,OC_0123,parcial,game/rooms/archipielago.hpp,Camino de vuelta y examen de la roca inicial,src/salas/DISK_0008/LE/LF_0011/RO/OC_0123.sc,46828e8a5c96900486638db39943e8a279f2e50cfd92bae5b6b62ee36118352f
+11,LS_0207,parcial,game/cinematics/lanzamiento.hpp,"Lanzamiento, trayectoria, reposición y consecuencias sobre la playa y el barco",src/salas/DISK_0008/LE/LF_0011/RO/LS_0207.sc,3ceabdd522f482f525826d2de833ceb890d055419e1c32cff16d6ff1c9eb93e1
+11,OC_0122,parcial,game/rooms/archipielago.hpp,Camino de vuelta a la terraza,src/salas/DISK_0008/LE/LF_0011/RO/OC_0122.sc,6f9ebf060685812512daeccd7b138bc69dd1343cc08a7346d846e7c81b7cd44e
+11,OC_0123,parcial,game/cinematics/lanzamiento.hpp,"Lanzamiento, trayectoria, reposición y consecuencias sobre la playa y el barco",src/salas/DISK_0008/LE/LF_0011/RO/OC_0123.sc,46828e8a5c96900486638db39943e8a279f2e50cfd92bae5b6b62ee36118352f
 11,OC_0124,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0124.sc,173591163efbabefa509f5bcfd5b5039b1cff3ba2d95753795fba9ab037a98dc
 11,OC_0125,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0125.sc,3e405cce4193103d012a7f08fa408f6bd5189ae45c320d6b84f0c4d2be5b39de
 11,OC_0126,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0126.sc,830892d66c9d27f4a07b1e0b1cb73f677421e899e8ee58f5782e6d3edf2372e7
-11,OC_0127,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0127.sc,78436ddcfd2e3a10dd78fa4e0467890dbb142f3d7c413a6195e4d2dba7b25aed
+11,OC_0127,parcial,game/cinematics/lanzamiento.hpp,"Lanzamiento, trayectoria, reposición y consecuencias sobre la playa y el barco",src/salas/DISK_0008/LE/LF_0011/RO/OC_0127.sc,78436ddcfd2e3a10dd78fa4e0467890dbb142f3d7c413a6195e4d2dba7b25aed
 11,OC_0128,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0128.sc,4b6e2f2e30f67f20517b6dccedd3c0251f407f29710fa555aefeb1a67925cd18
 11,OC_0129,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0129.sc,448b9fdcba8f37e31a430cb65805476185b9212e9d241daf4206f9990c8e0530
 11,OC_0130,sin revisar,,,src/salas/DISK_0008/LE/LF_0011/RO/OC_0130.sc,46e1311210989a10a191b2875c9f73fd573e6a00bc50bcbabaddf116c38402ab

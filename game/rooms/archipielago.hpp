@@ -3,6 +3,7 @@
 #include "game/cinematics/estela.hpp"
 #include "game/puzzles/charca.hpp"
 #include "game/cinematics/cumbre.hpp"
+#include "game/cinematics/lanzamiento.hpp"
 #include "game/cinematics/catalejo.hpp"
 #include "game/puzzles/explanada.hpp"
 #include "game/puzzles/laberinto.hpp"
@@ -108,6 +109,7 @@ struct Atlas {
     SeaBirds sky;
     BoatWake wake;
     SummitScene peak;
+    BoulderShot shot;
     HermanVisit visitor;
     VillageVisit tribe;
     PlazaGate gate;
@@ -242,7 +244,7 @@ struct Atlas {
                 if(id==246||id==247)return &o;
                 if(id==248||id==249)exit=&o;
             }else if(l==L::Summit){
-                if(id==122||id==123)return &o;
+                if(id==122||id==127||(id==123&&shot.rock))return &o;
             }else if(l==L::Pond){
                 if(id==297&&!(notes&4))return &o;
                 if(water.flowing){
@@ -298,7 +300,7 @@ struct Atlas {
             if(order==Verb::Look)CrackPuzzle::say(text,"terraceArt");
             if(order==Verb::Push||order==Verb::Pull)art.turn(id,order,hero);
         }
-        else if(id==123&&order==Verb::Look)CrackPuzzle::say(text,"summitRock");
+        else if(id==123||id==127)shot.act(id,order,hero,text,art.angle);
         else if(id==64){
             enter(hero,l,L::Plaza,Foot,{224,136},visit);
             gate.arrival=visit.fed==5&&!gate.latched?8:0;
@@ -432,6 +434,7 @@ struct Atlas {
         if((l==L::WestBeach||l==L::NorthBeach)&&!(notes&paper(l)))s.tile(coast::img296,{280,112},0);
         if(remoteBeach(l)&&dock==l)s.tile(coast::img18,{88,104},0);
         auto& m=terrain(l);
+        if(l==L::Summit)shot.draw(s,home.withHerman);
         if(telescope.busy()){
             if(l==L::Summit&&peak.broken){
                 const auto& [pixels,at]=summit::layers.at(131);
@@ -455,7 +458,7 @@ struct Atlas {
                 return;
             }
         }
-        if(peak.busy()||(art.busy()&&text.empty()))return;
+        if(peak.busy()||((shot.busy()||art.busy())&&text.empty()))return;
         if(text.empty())actions.draw(s,obj);
         else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
     }

@@ -22,4 +22,12 @@ python3 research/cumbre.py build/34-peak.csv
 
 ## Ambiente y límites
 
-SC 45 mueve dos aves en las salas 11, 15, 20 y 80. La versión C++ utiliza el traje 17, el rectángulo de cada sala y la corrección por distancia al centro de cámara salvo en el cauce. La semilla es independiente de la del mono. El estado ambiental se reinicia al cargar. La [visita de Herman](herman.md) comienza al caminar. Faltan la interacción completa con las rocas y los cambios posteriores del paisaje. Las entradas nuevas siguen marcadas como parciales.
+SC 45 mueve dos aves en las salas 11, 15, 20 y 80. La versión C++ utiliza el traje 17, el rectángulo de cada sala y la corrección por distancia al centro de cámara salvo en el cauce. La semilla es independiente de la del mono. El estado ambiental se reinicia al cargar. La [visita de Herman](herman.md) comienza al caminar. Las entradas siguen marcadas como parciales.
+
+## Lanzamiento en la sala 11
+
+En [lanzamiento.hpp](../game/cinematics/lanzamiento.hpp) se separan el rebote, los dos tramos de vuelo, el impacto y la reposición. El ángulo es la variable 241. SC 1, 07D8 la inicializa a 2. LS 200, 0034–007F fija el vértice en x = 218 + 6 × ángulo. LS 201, 0025–0055 calcula la altura mediante divisiones enteras sucesivas y reduce la escala hasta un mínimo de 16. LS 202, 0031–005D acumula las elevaciones del primer rebote.
+
+LS 207 distingue el primer impacto en el barco (traje 108, sonido 43 y capa 952) de los siguientes (traje 112 y sonido 46). El bit 436 enlaza con la [vuelta a Mêlée](vuelta-melee.md). LS 200, 00ED–01F4 consulta el bit 530 para el [platanero](fruta-playa.md). La sacudida dura tres pasos. Su amplitud de dos píxeles y la cadencia del rebote requieren contraste con DOS.
+
+LS 203 devuelve una de las variantes 123 a 125 al hueco 126. Los bits 135 y 136 distinguen la primera roca y la primera reposición. Se conserva la variante visible al cargar. La secuencia de futuras variantes aleatorias se reinicia al restaurar la partida.

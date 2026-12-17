@@ -885,3 +885,11 @@ La rutina del objeto 163 admite el golpe antes de identificar la piedra. La iden
 El saqueo de la mansión entrega el quitagrapas (892). Al zarpar se encuentra junto a la camiseta, salvo si Guybrush aún tiene un pétalo. En ese caso dispone de una página adicional. En Isla Mono está en la página de las herramientas. Selecciona la roca con Usar y después el quitagrapas para intentar encender la presa.
 
 La cacerola admite la orden en ambos sentidos para los ingredientes de la receta. Con el quitagrapas importa el orden. Usarlo directamente provoca un comentario. Seleccionar primero la cacerola y después la herramienta la descarta si se ha obtenido la receta y aún faltan ingredientes. El bit 2048 del estado de la sopa guarda el descarte por separado de los ocho ingredientes. Las partidas anteriores conservan la herramienta si ya se había saqueado la mansión.
+
+## La roca de la cima
+
+En la terraza, empuja la parte izquierda de la escultura o tira de la derecha para aumentar el ángulo. Usa el catalejo para comprobar hacia dónde apunta. Sube a la cima y empuja la roca. Para repetir el lanzamiento, elige Coger en el montón de rocas. Guybrush lleva una hasta el saliente y la coloca.
+
+La posición inicial 2 apunta al barco. Al hundirlo cambia la vista del catalejo y se activa el regreso con Herman. Otro disparo al mismo punto produce un chapuzón. En la posición 4 el golpe sacude el platanero y hace caer dos plátanos. Hay que volver a la playa para recogerlos. Los siguientes impactos no producen más fruta.
+
+El archivo `game/cinematics/lanzamiento.hpp` contiene la trayectoria y los tiempos de las dos fases de vuelo. El guardado opcional `SHOT` conserva si se ha empujado la roca, si se ha colocado una de repuesto y qué variante está visible. Los estados de la fruta y el barco se conservan en `FRUIT` y `HERMAN`.

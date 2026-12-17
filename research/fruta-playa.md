@@ -1,6 +1,6 @@
 # Los plátanos de la playa
 
-Recogida implementada en 0.48.0. El evento de la historia que provoca la caída todavía no se ha conectado. Los identificadores se refieren a los archivos extraídos de la copia aportada.
+Recogida implementada en 0.48.0. Desde 0.61.94 el primer impacto en la posición 4 de la [cima](cumbre.md) activa la caída del racimo. Los identificadores se refieren a los archivos extraídos de la copia aportada.
 
 - Disco 7, LF_0020/RO/OC_0273, 003B. La fruta que ya está en la playa se recoge por separado.
 - Disco 8, LF_0011/RO/LS_0200, 00ED–018F. El bit 530 registra que la fruta ya ha caído. Se muestra el objeto 278 y se activa su clase 24. Las repeticiones de la escena no deben proporcionar más fruta.
