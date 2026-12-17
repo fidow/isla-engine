@@ -4,7 +4,7 @@ Motor de aventuras gráficas en **C++20 y SDL3** y reconstrucción en curso de *
 
 **[Descargar la última versión](https://github.com/fidow/isla-engine/releases/latest)** · [Estado del juego](PROGRESS.md) · [Próximos pasos](ROADMAP.md) · [Guía del motor](docs/motor.md) · [Editor visual](editor/README.md)
 
-La prueba automática de la versión en desarrollo completa una ruta desde el embarque en el Sea Monkey hasta el desenlace. Aún falta verificar una partida continua desde el mirador inicial. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado. Se han verificado las compilaciones de Windows x64, Linux x86_64 y web. La compilación de macOS está pendiente de validación.
+Desde la versión 0.62.0, la [prueba de recorrido](tests/recorrido.cpp) completa una partida desde el mirador inicial hasta el desenlace con los controles del jugador, sin activar la depuración. Quedan variantes por comprobar y diferencias con la edición DOS. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado. Se han verificado las compilaciones de Windows x64, Linux x86_64 y web. La compilación de macOS está pendiente de validación.
 
 ## Empezar por el editor
 
@@ -92,7 +92,7 @@ Durante el desarrollo, los cambios pequeños incrementan el último número (`0.
 
 Las compilaciones de GitHub se reservan para cambios grandes y la versión final.
 
-En [GitHub Actions](https://github.com/fidow/isla-engine/actions/workflows/release.yml), usa **Run workflow** para compilar y comprobar Windows, Linux y web sin publicar. El artefacto `release` reúne los paquetes, las fuentes editables, el informe y las huellas SHA-256.
+En [GitHub Actions](https://github.com/fidow/isla-engine/actions/workflows/release.yml), usa **Run workflow** para compilar y comprobar Windows, Linux, macOS (Intel y Apple Silicon) y web sin publicar. El artefacto `release` reúne los paquetes, las fuentes editables, el informe y las huellas SHA-256.
 
 La compilación en GitHub es exclusivamente manual. Los commits, los cambios de versión y las etiquetas no la inician. Para publicar, revisa `CPACK_PACKAGE_VERSION` en [CMakeLists.txt](CMakeLists.txt), selecciona la rama `main` en **Run workflow** y marca la opción de publicación. Está desactivada por defecto. El flujo publica los paquetes verificados con la etiqueta `vX.Y.Z` y conserva las releases anteriores.
 

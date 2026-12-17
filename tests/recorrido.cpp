@@ -1,9 +1,8 @@
-#include "game/debug_menu.hpp"
+#include "game/partida.hpp"
 #include <cstdio>
 #include <stdexcept>
 
-// Único punto de entrada en el embarque. El resto de la partida usa
-// las mismas órdenes que el jugador, sin modificar ni recargar el estado.
+// Una partida nueva, sin saltos de depuración ni restauraciones sobre la partida principal.
 struct Recorrido {
     lookout::Coast& g;
     int x=0,y=0;
@@ -50,12 +49,35 @@ struct Recorrido {
         if(int(g.location)!=room)std::fprintf(stderr,"Destino esperado %d\n",room);
         check(int(g.location)==room,"No se llegó al destino");
     }
+    void melee(int px,int py){
+        using L=lookout::Location;
+        for(int i=0;i<16&&g.location==L::Island&&!g.voyage.active();++i){
+            if(!g.road.active())click(px,py);
+            for(int t=0;t<1500&&g.location==L::Island&&!g.voyage.active()&&!g.road.ready();++t)g.step();
+            if(g.road.active()){
+                auto lines=g.road.topics();
+                check(g.road.ready()&&!lines.empty()&&lines.back()=="sorry","Disculparse en el camino");
+                key(char('0'+lines.size()));
+                for(int t=0;t<1500&&g.road.active();++t)g.step();
+            }
+        }
+        check(g.location!=L::Island||g.voyage.active(),"Alcanzar el destino en Mêlée");
+    }
     void page(int target){
         for(int i=0;i<8&&g.cabin.page!=target;++i)click(85,193);
         check(g.cabin.page==target,"Página de inventario inaccesible");
     }
 };
 
+#include "ruta_inicio.hpp"
+#include "ruta_circo.hpp"
+#include "ruta_tesoro.hpp"
+#include "ruta_esgrima.hpp"
+#include "ruta_idolo.hpp"
+#include "ruta_otis.hpp"
+#include "ruta_meathook.hpp"
+#include "ruta_credito.hpp"
+#include "ruta_stan.hpp"
 #include "ruta_barco.hpp"
 #include "ruta_mono.hpp"
 #include "ruta_fantasma.hpp"
@@ -273,11 +295,20 @@ static void rutaFinal(Recorrido& r){
 }
 
 int main(){
-    using namespace lookout::debug;
-    auto partida=create(destinations[Boarding]);
-    if(!partida)return 1;
+    auto partida=std::make_unique<lookout::Coast>();
     Recorrido r{*partida};
     try{
+        rutaInicio(r);
+        rutaCirco(r);
+        rutaTesoro(r);
+        rutaEsgrima(r);
+        rutaIdolo(r);
+        rutaOtis(r);
+        rutaMeathook(r);
+        rutaReclutarCarla(r);
+        rutaConsulta(r);
+        rutaCredito(r);
+        rutaStan(r);
         rutaBarco(r);
         rutaPlaya(r);
         rutaMono(r);
@@ -285,6 +316,6 @@ int main(){
         rutaCuevas(r);
         rutaFantasma(r);
         rutaFinal(r);
-        std::puts("OK recorrido de Isla Mono");
+        std::puts("OK recorrido del mirador al desenlace");
     }catch(const std::runtime_error&){return 1;}
 }

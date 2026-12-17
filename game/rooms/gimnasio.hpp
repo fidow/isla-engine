@@ -6,8 +6,10 @@
 
 namespace lookout::gym {
 struct Training {
-    enum class Menu {Closed, Request, Resolve, Price, Sword, Enter, Farmer, Skewer, EndLesson, Done};
+    enum class Menu {Closed, Knocking, Request, Resolve, Price, Sword, Enter, Farmer, Skewer, EndLesson, Done};
     Menu menu=Menu::Closed;
+    int knockTick=0;
+    bool firstVisit=false;
     bool knocked=false,challenged=false,persuaded=false,paid=false,trained=false;
     int topics=0,repetitions=0;
     bool refused=false;
@@ -24,10 +26,18 @@ struct Training {
     void begin(){
         using enum Cue;
         repetitions=0;refused=false;
-        if(!knocked)say(knock,true);
+        firstVisit=!knocked;
+        knocked=true;knockTick=0;menu=Menu::Knocking;
+        if(firstVisit)say(knock,true);
+    }
+    // LS 200. Cinco golpes con una pausa más corta después del tercero.
+    static bool strikeAt(int t){
+        return t==1||t==5||t==9||t==11||t==15;
+    }
+    void answerDoor(){
+        using enum Cue;
         if(trained){say(absent,true);menu=Menu::Done;return;}
-        say(knocked?what:worm);
-        knocked=true;
+        say(firstVisit?worm:what);
         if(paid){say(back);say(show);menu=Menu::Sword;}
         else if(persuaded){say(back);say(offer);menu=Menu::Price;}
         else menu=challenged?Menu::Resolve:Menu::Request;
@@ -108,8 +118,17 @@ struct Training {
             trained=true;record.known.lesson();say(feeling,true);menu=Menu::Done;
         }else if(menu==Menu::Done)menu=Menu::Closed;
     }
-    void step(){coach.step();pupil.step();device.step();pages.step();advance();}
+    void step(audio::Effects& effects){
+        if(menu==Menu::Knocking&&pages.empty()){
+            ++knockTick;
+            if(strikeAt(knockTick))effects.play(sounds::effect0049);
+            if(knockTick>18)answerDoor();
+            return;
+        }
+        coach.step();pupil.step();device.step();pages.step();advance();
+    }
     void skip(){
+        if(menu==Menu::Knocking){pages.clear();answerDoor();}
         if(!pages.empty()){pages.clear();advance();}
         else if(!insideGym())menu=Menu::Closed;
     }
@@ -123,9 +142,13 @@ struct Training {
             actorPair(screen,pose,player,talking);
         }else{
             screen.palette=palette;screen.mask=foreground;screen.background(background,0);
-            if(!trained){screen.tile(door,{120,56},0);coach.render(screen,0,127,false,talking&&!player);}
+            if(!trained&&menu!=Menu::Knocking){screen.tile(door,{120,56},0);coach.render(screen,0,127,false,talking&&!player);}
             Actor visitor=hero;
-            if(!trained)visitor.pos={113,87};
+            if(!trained&&menu!=Menu::Knocking)visitor.pos={113,87};
+            if(menu==Menu::Knocking&&knockTick){
+                visitor.pose=strikeAt(knockTick)||strikeAt(knockTick-1)?10:3;
+                visitor.tick=0;
+            }
             visitor.render(screen,0,127,false,player);
         }
         if(talking)screen.speech(pages.current().text,player?98:182,insideGym()?65:48,player?15:10);

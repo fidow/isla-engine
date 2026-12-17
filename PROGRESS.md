@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.0 · Una partida del mirador al final
+
+La [prueba nativa](tests/recorrido.cpp) crea una partida nueva como la aplicación. Completa las tres pruebas, reúne a Otis, Meathook y Carla, compra el Sea Monkey a crédito y continúa hasta derrotar a LeChuck. Comprueba que se puede guardar y volver a cargar el estado final. La partida principal avanza con clics y teclas, sin F8 ni restauraciones intermedias.
+
+En el mapa se puede alcanzar a un pirata aunque su posición caiga unos píxeles fuera de la zona transitable. Al llamar a la puerta del gimnasio se oyen los cinco golpes de LS 200 antes de la respuesta.
+
+La cobertura parcial alcanza 1.046 de 1.152 bloques con lógica (90,8 %). Quedan 106 por revisar. El recorrido comprueba una combinación de decisiones y consulta el estado del motor para elegir acciones. Falta comparar la presentación y las rutas alternativas con la edición DOS.
+
 ## 0.61.97 · Del embarque al desenlace
 
 El cañón conecta la cubierta del Sea Monkey con el vuelo a Isla Mono. Se puede quemar la receta, cortar una mecha, cargar la boquilla y usar la cacerola. El guardado conserva la preparación antes de encender la mecha.

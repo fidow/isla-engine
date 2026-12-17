@@ -88,7 +88,7 @@ El callejón ya tiene entrada, encuentro inicial y salida. Falta contrastar los 
 
 El regreso con Herman ya llega al muelle y cambia el epílogo. El barco se puede hundir desde la cima. Queda ajustar el movimiento en el acantilado y contrastar el hundimiento con DOS. Ver [evidencia](research/vuelta-melee.md).
 
-La [prueba de recorrido](tests/recorrido.cpp) enlaza el embarque con el desenlace, incluido [el disparo del Sea Monkey](research/canon-barco.md). Falta recorrer la primera parte desde el mirador hasta reunir a la tripulación y comprar el barco en esa misma partida. También falta comprobar que las indicaciones visibles del navegante bastan para orientarse sin consultar el estado interno del laberinto. La roca de la cima ya hace caer la fruta. Falta comparar la amplitud de la sacudida, la trayectoria y el seguimiento del mono con el original. [Estado y pruebas](research/fruta-playa.md).
+La [prueba de recorrido](tests/recorrido.cpp) completa una partida desde el mirador hasta el desenlace, incluido [el disparo del Sea Monkey](research/canon-barco.md). Falta contrastar una segunda ruta con distinto orden de las pruebas, otros reclutas iniciales y el barco hundido. Queda comprobar que las indicaciones visibles del navegante bastan para orientarse sin consultar el estado interno del laberinto. La roca de la cima ya hace caer la fruta. Falta comparar la amplitud de la sacudida, la trayectoria y el seguimiento del mono con el original. [Estado y pruebas](research/fruta-playa.md).
 
 En la aldea queda medir frente al original cuánto dura cada intervención y qué frase se alcanza a leer antes de la salida al norte. Véase [el análisis de la fuga](research/aldea.md).
 

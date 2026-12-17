@@ -902,9 +902,19 @@ Con la isla a la vista y la cacerola en el inventario, usa la masa en llamas con
 
 El sufijo opcional de `Supplies::encode` guarda la mecha, la carga, el fuego, el número de cortes y la máscara de objetos quemados. El lector sigue aceptando partidas sin sufijo. El guardado se bloquea mientras arde la mecha, durante la humareda y en pleno lanzamiento.
 
-## Prueba continua desde el embarque
+## Prueba continua desde el mirador
 
-La prueba de CTest `recorrido` comienza en el embarque de depuración. [ruta_barco.hpp](../tests/ruta_barco.hpp) reúne los ingredientes, prepara la receta y dispara el cañón. Desde el vuelo, [recorrido.cpp](../tests/recorrido.cpp) y [ruta_mono.hpp](../tests/ruta_mono.hpp) usan las entradas de ratón y teclado del motor. El recorrido recoge el equipo del fuerte, abre la presa, orienta el artefacto hacia el platanero, recupera los remos, reúne los cinco plátanos, escapa de la choza y alimenta al mono. Luego abre el paso de la explanada, recoge el miniídolo, vuelve a la playa inicial para recuperar la barca y entrega el ídolo y el folleto en dos visitas al poblado.
+La prueba de CTest `recorrido` crea una instancia nueva de `lookout::Coast`, igual que la aplicación. Las únicas órdenes de juego son pulsaciones de teclas y clics. La prueba observa el estado del motor para sincronizar las entradas, identificar las opciones del diálogo y elegir respuestas en los duelos. Es una prueba de progresión. La legibilidad de las pistas, la salida de audio y los tiempos de la versión DOS se comprueban por separado.
+
+| Tramo | Qué se comprueba |
+| --- | --- |
+| [Mirador](../tests/ruta_inicio.hpp) y [circo](../tests/ruta_circo.hpp) | Encargo de los piratas, provisiones de cocina y pago de 478 doblones por el espectáculo. |
+| [Tesoro](../tests/ruta_tesoro.hpp) y [esgrima](../tests/ruta_esgrima.hpp) | Compra del mapa, pala y espada, excavación, pago al trol, entrenamiento, duelos y victoria contra Carla. |
+| [Ídolo](../tests/ruta_idolo.hpp) | Carne con pétalo, despacho, intercambio de Otis, rescate del fondo del mar y carta del secuestro. |
+| [Otis](../tests/ruta_otis.hpp) y [Meathook](../tests/ruta_meathook.hpp) | Trasvases de grog durante la marcha, liberación del primer recluta, pollo de goma, cable y loro. |
+| [Carla y Stan](../tests/ruta_stan.hpp) y [crédito](../tests/ruta_credito.hpp) | Reclutamiento, primera visita al astillero, observación de la combinación, apertura de la caja fuerte y negociación del barco. |
+
+[ruta_barco.hpp](../tests/ruta_barco.hpp) reúne los ingredientes, prepara la receta y dispara el cañón. Desde el vuelo, [recorrido.cpp](../tests/recorrido.cpp) y [ruta_mono.hpp](../tests/ruta_mono.hpp) usan las entradas de ratón y teclado del motor. El recorrido recoge el equipo del fuerte, abre la presa, orienta el artefacto hacia el platanero, recupera los remos, reúne los cinco plátanos, escapa de la choza y alimenta al mono. Luego abre el paso de la explanada, recoge el miniídolo, vuelve a la playa inicial para recuperar la barca y entrega el ídolo y el folleto en dos visitas al poblado.
 
 Tras recibir la cabeza se restaura una copia del guardado y se comprueba que contiene la cabeza del navegante sin la llave. Los objetos son independientes. En la sala 25, LS 200 permite la bienvenida al haber entregado el miniídolo y LS 203 inicia SC 101 al entregar el folleto 860. El intercambio con Herman puede hacerse después. La comprobación de la llave al abrir la boca se mantiene.
 

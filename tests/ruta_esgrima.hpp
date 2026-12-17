@@ -1,0 +1,122 @@
+#pragma once
+
+static void rutaEsgrima(Recorrido& r){
+    using namespace lookout;
+    using L=Location;
+    using V=duel::carla::Visit;
+    using E=duel::Encounter;
+    auto& g=r.g;
+    auto& road=g.road;
+    auto& record=g.training.record;
+    auto& carla=g.carla;
+    auto travel=[&](int x,int y,int room){
+        for(int attempt=0;attempt<12;++attempt){
+            r.click(x,y);
+            int ticks=0;
+            while(ticks++<640&&(room!=int(L::Island)||g.location!=L::Island))g.step();
+            g.draw();
+            if(road.active()){
+                r.check(road.phase==E::Phase::Talk&&road.ready(),"Saludar al pirata del camino");
+                r.key(char('0'+road.topics().size()));
+                r.run(550);
+                continue;
+            }
+            if(g.location!=L::Island||int(g.location)==room)break;
+        }
+        r.check(int(g.location)==room,"Llegar por el camino a la sala prevista");
+    };
+    auto forest=[&]{
+        travel(70,87,218);
+        auto trail=[&](int id,int room){
+            auto& objects=g.forest.get(int(g.location)).room->objects;
+            auto it=std::find_if(objects.begin(),objects.end(),[&](const auto& o){return o.id==id;});
+            r.check(it!=objects.end(),"Encontrar el sendero de Carla");
+            travel(it->origin.x+it->size.x/2,it->origin.y+it->size.y/2,room);
+        };
+        trail(666,215);trail(666,203);trail(668,202);
+        trail(668,205);trail(669,217);trail(666,209);
+        if(!g.forest.ravineOpen){r.key('s');trail(662,209);}
+        r.check(g.forest.ravineOpen,"Abrir el paso al otro lado del barranco");
+        trail(668,61);
+    };
+    forest();
+    travel(8,110,85);
+    travel(271,104,int(L::Bridge));
+    r.key('g');r.click(170,181);r.click(135,99);r.run(750);
+    r.check(g.toll.paid&&g.food.place[Kitchen::Fish]==Kitchen::Consumed&&g.location==L::Island,
+            "Pagar el peaje del puente con el pescado");
+    travel(271,104,int(L::Gym));
+    r.click(135,73,true);r.run(600);
+    using Cue=gym::Cue;
+    auto lesson=[&](Cue cue){
+        auto options=g.training.options(g.purse.balance,g.shop.blade.paid,
+            g.barTalk.memory.trials[0]!=tavern::Progress::Unknown);
+        auto it=std::find(options.begin(),options.end(),cue);
+        r.check(it!=options.end(),"Elegir la respuesta de la lección de esgrima");
+        r.key(char('1'+(it-options.begin())));
+        r.run(5000);
+    };
+    lesson(Cue::train);lesson(Cue::yes);lesson(Cue::insist);lesson(Cue::insist);
+    lesson(Cue::pay);lesson(Cue::inspect);lesson(Cue::mother);lesson(Cue::cowAgain);
+    r.check(g.training.trained&&g.training.paid&&g.purse.balance==173&&record.known.replies.count()==2,
+            "Aprender las dos primeras réplicas y pagar treinta doblones");
+    travel(95,139,85);
+
+    // Si aún no conocemos la réplica, lanzamos el insulto para oír la contestación.
+    auto exchange=[&](E& contest){
+        for(int turn=0;turn<10&&contest.active();++turn){
+            for(int t=0;t<2000&&contest.active()&&!contest.ready();++t)g.step();
+            if(!contest.active())break;
+            r.check(contest.ready()&&contest.phase==E::Phase::Exchange,"Esperar el turno del duelo");
+            const auto& fight=contest.fight;
+            auto moves=fight.choices(record.known);
+            auto it=std::find_if(moves.begin(),moves.end(),[&](int index){
+                return index<16&&(fight.playerStarts?!record.known.replies.test(index):index==fight.pending);
+            });
+            int row=it==moves.end()?0:int(it-moves.begin());
+            for(int j=0;j<20&&contest.scroll()>row;++j)r.key('7');
+            for(int j=0;j<20&&contest.scroll()+6<=row;++j)r.key('8');
+            int button=row-contest.scroll();
+            r.check(button>=0&&button<6,"Mostrar la respuesta de esgrima");
+            r.key(char('1'+button));
+            r.check(!contest.pages.empty(),"Pronunciar la frase elegida");
+        }
+        r.check(!contest.active(),"Terminar el duelo");
+    };
+    for(int match=0;match<100&&!record.eligible();++match){
+        for(int tick=0;tick<800&&!road.active();++tick){
+            if(g.hero.path.empty()){
+                for(auto& walker:road.walkers)if(!walker.wait&&walker.actor.pos.y>=3&&
+                        isla::nearest(island::walkmap,walker.actor.pos).point==walker.actor.pos){
+                    r.click(walker.actor.pos.x,walker.actor.pos.y-3);
+                    break;
+                }
+            }
+            g.step();
+        }
+        r.run(400);
+        auto topics=road.topics();
+        auto challenge=std::find(topics.begin(),topics.end(),"challenge");
+        r.check(road.ready()&&challenge!=topics.end(),"Retar a un pirata del mapa");
+        r.key(char('1'+(challenge-topics.begin())));
+        exchange(road);
+    }
+    r.check(record.eligible()&&record.known.replies.count()>2,"Ganar tres duelos y aprender nuevas respuestas");
+    for(int visit=0;visit<50&&!V::hasShirt(g.barTalk.memory);++visit){
+        forest();
+        travel(315,95,61);
+        r.click(240,66,true);
+        for(int i=0;i<2000&&carla.phase!=V::Phase::Duel;++i){
+            if(carla.phase==V::Phase::Decide)r.key('2');
+            g.step();
+        }
+        r.check(carla.phase==V::Phase::Duel,"Desafiar a Carla");
+        exchange(carla.battle);
+        r.run(700);
+        r.check(!carla.active()&&carla.inside,"Recibir el resultado de Carla");
+        travel(15,118,61);
+        if(g.screen.camera)travel(20,118,61);
+        travel(9,119,85);
+    }
+    r.check(!road.active()&&V::hasShirt(g.barTalk.memory)&&g.location==L::Island,"Volver al mapa con la camiseta");
+}

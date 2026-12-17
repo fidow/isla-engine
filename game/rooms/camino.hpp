@@ -93,8 +93,17 @@ struct Encounter {
             auto& t=walkers[i];
             if(t.wait){if(!--t.wait)route(t,hero.pos,false);continue;}
             if(i!=following)t.actor.step(1,1);
-            if(hero.path.empty()&&distance2(t.actor.pos,hero.pos)<4){
-                following=-1;t.wait=1+30*random(5);begin(balance);return;
+            if(hero.path.empty()){
+                // Entre dos tramos, el pirata puede quedar fuera de las zonas transitables.
+                // Al seguirlo, comprobar también el destino ajustado que usa Actor::walk.
+                bool reached=distance2(t.actor.pos,hero.pos)<4;
+                if(i==following){
+                    reached=reached||hero.pos==nearest(island::walkmap,t.actor.pos).point;
+                    following=-1;
+                }
+                if(reached){
+                    following=-1;t.wait=1+30*random(5);begin(balance);return;
+                }
             }
             if(t.actor.path.empty()&&i!=following)t.wait=1+30*random(5);
         }

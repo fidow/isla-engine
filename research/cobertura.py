@@ -318,6 +318,7 @@ partial(85,'LS200 OC869 OC871',coast,'Detección del peaje, puente y acceso al g
 partial(57,'EN LS201 LS202 OC635 OC636 OC637',coast,'Bloqueo de zonas, acceso y salidas del puente')
 partial(57,'LS200 LS203 LS204 LS205 SC55','game/rooms/puente.hpp','Duende, conversación, peaje y cruce')
 partial(43,'OC592 OC593 OC594 OC595',coast,'Exterior del gimnasio, puerta, cartel y caminos')
+partial(43,'LS200','game/rooms/gimnasio.hpp','Cinco golpes en la puerta con sonido 49 y respuesta del instructor al terminar')
 partial(43,'SC57','game/rooms/gimnasio.hpp','Inscripción, cobro, comprobación y lección de insultos')
 partial(88,'SC98 SC110','game/rooms/gimnasio.hpp','Trajes de la clase y combinación de acciones')
 partial(88,'SC76 SC77 SC157 SC158','game/dialogues/duelos.hpp','Selección de frases, repetición y rendición')

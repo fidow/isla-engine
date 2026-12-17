@@ -2873,7 +2873,7 @@ public:
             if(toll.step(hero))toMap({171,135});
             return;
         }
-        if(training.active()){training.step();return;}
+        if(training.active()){training.step(effects);return;}
         if(location==Location::Bridge&&!toll.paid){
             toll.guard.step();
             if(--toll.idle<=0){

@@ -24,6 +24,24 @@ static void checkSave(Coast& game){
     CHECK(restored&&saveGame(*restored)==encoded);
     restored->draw();
 }
+static void checkRoadPursuit(){
+    auto scene=std::make_unique<Coast>();
+    auto& game=*scene;
+    game.key('v');
+    game.location=Location::Island;
+    game.hero.pos=island::approach866;
+    game.road.count=1;
+    auto& pirate=game.road.walkers[0].actor;
+    pirate.pos={58,65};
+    // El tramo interpolado queda a más de dos píxeles de la ruta del jugador.
+    auto goal=nearest(island::walkmap,pirate.pos).point;
+    CHECK(distance2(goal,pirate.pos)>=4);
+    game.click({58,62});
+    CHECK(game.road.following==0&&!game.hero.path.empty());
+    for(int tick=0;tick<800&&!game.road.active();++tick)game.step();
+    CHECK(game.hero.pos==goal&&game.road.following==-1);
+    CHECK(game.road.phase==duel::Encounter::Phase::Talk&&!game.road.pages.empty());
+}
 static void checkFireflies(Screen& screen){
     using woods::Glow;
     woods::Fireflies swarm;
@@ -497,6 +515,7 @@ static void checkEndingMusic(Coast& game){
     end=F{};
 }
 int main(){
+    checkRoadPursuit();
     checkSkyShow();
     checkChurchExit();
     using enum Location;

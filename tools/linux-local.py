@@ -62,7 +62,7 @@ with tempfile.TemporaryDirectory(prefix='build-',dir=cache) as folder:
     project=Path(folder)
     for subdir in ('game','engine','assets'):
         shutil.copytree(root/subdir,project/subdir)
-    for pattern in ('tools/nativo.sh','tools/ramas.py','tools/recursos.py','CMakeLists.txt','tests/*.cpp','build/SDL3-3.2.20.zip'):
+    for pattern in ('tools/nativo.sh','tools/ramas.py','tools/recursos.py','CMakeLists.txt','tests/*.cpp','tests/ruta_*.hpp','build/SDL3-3.2.20.zip'):
         for source in root.glob(pattern):
             output=project/source.relative_to(root)
             output.parent.mkdir(exist_ok=True,parents=True)

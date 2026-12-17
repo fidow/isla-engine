@@ -1,4 +1,4 @@
-"""Verifica los cuatro paquetes de desarrollo locales y el servidor de pruebas."""
+"""Verifica paquetes de desarrollo y, opcionalmente, macOS y el servidor de pruebas."""
 from hashlib import sha256
 from pathlib import Path
 from urllib.request import urlopen
@@ -33,7 +33,9 @@ def inspect(path):
 sources=inspect(folder/(prefix+'fuentes.zip'))
 required={'CMakeLists.txt','engine/platform/main.cpp','tools/ramas.py','tools/recursos.py','tools/fuentes.py',
           'editor/servidor.py','editor/salas.js','game/web/index.html','game/partida.hpp'}
-assert required<=sources.keys()
+required.add('tests/recorrido.cpp')
+required.update(p.relative_to(root).as_posix() for p in (root/'tests').glob('ruta_*.hpp'))
+assert required<=sources.keys(),required-sources.keys()
 for filename,data in sources.items():
     p=Path(filename)
     assert p.suffix.lower() not in {'.lec','.lfl','.sc','.exe','.wasm','.dll','.com','.bat'},p
@@ -68,6 +70,16 @@ assert win['isla.exe'].startswith(b'MZ')
 assert web['isla.wasm'].startswith(b'\0asm')
 report['binaries']={name:digest(files[name]) for files,name in
                     [(win,'isla.exe'),(linux,'isla'),(web,'isla.wasm')]}
+if '--macos' in sys.argv:
+    for cpu,cputype in [('arm64',0x0100000c),('x86_64',0x01000007)]:
+        mac=inspect(folder/cpu/(prefix+f'macOS-{cpu}.zip'))
+        assert set(mac)=={license_file,'isla'} and mac[license_file]==win[license_file]
+        binary=mac['isla']
+        # Mach-O de 64 bits, arquitectura anunciada y tipo MH_EXECUTE.
+        assert binary[:4]==bytes.fromhex('cf fa ed fe')
+        assert int.from_bytes(binary[4:8],'little')==cputype,cpu
+        assert int.from_bytes(binary[12:16],'little')==2
+        report['binaries']['macOS-'+cpu]=digest(binary)
 if '--compilacion' in sys.argv:
     assert (root/'build/isla-windows-x64/Release/isla.exe').read_bytes()==win['isla.exe']
     for name in ('isla.js','isla.wasm'):

@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [windows, web, linux]
+        target: [windows, web, linux, mac-arm64, mac-intel]
         include:
           - target: windows
             os: windows-2022
@@ -36,6 +36,12 @@ jobs:
             os: windows-2022
           - target: linux
             os: ubuntu-24.04
+          - target: mac-arm64
+            os: macos-15
+            cpu: arm64
+          - target: mac-intel
+            os: macos-15-intel
+            cpu: x86_64
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -68,6 +74,15 @@ jobs:
           } finally {
             if (!$server.HasExited) { Stop-Process -Id $server.Id }
           }
+      - name: Compilar y probar macOS
+        if: startsWith(matrix.target, 'mac-')
+        env:
+          CPU: ${{ matrix.cpu }}
+        run: |
+          test "$(uname -m)" = "$CPU"
+          python -m pip install Pillow==10.2.0
+          bash tools/nativo.sh "$CPU"
+          lipo "build/isla-Darwin-$CPU/isla" -verify_arch "$CPU"
       - name: Compilar y probar Linux x86_64
         if: matrix.target == 'linux'
         run: |
@@ -104,9 +119,9 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           python -m pip install Pillow==10.2.0
           python tools/fuentes.py
-          python tests/distribucion.py
+          python tests/distribucion.py --macos
           mkdir release
-          cp dist/nativo/*.zip dist/nativo/x86_64/*.tar.gz dist/nativo/*-verificacion.json release/
+          cp dist/nativo/*.zip dist/nativo/*/Isla-*-macOS-*.zip dist/nativo/x86_64/*.tar.gz dist/nativo/*-verificacion.json release/
           cd release
           sha256sum Isla-* > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4

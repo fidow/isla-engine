@@ -2148,8 +2148,17 @@ int main(){
     }
     CHECK(draws==81&&master.finished()&&master.commit(record)&&record.victories==4);
     save();
-    walk(135,73,true,10);
-    CHECK(game.training.menu==gym::Training::Menu::Done);
+    game.click({135,73},true);
+    for(int i=0;i<180&&!game.training.active();++i)game.step();
+    CHECK(game.training.menu==gym::Training::Menu::Knocking&&game.training.pages.empty());
+    for(int i=1;i<=18;++i){
+        game.effects.stop(sounds::effect0049);
+        game.step();game.draw();
+        CHECK(game.effects.playing(sounds::effect0049)==(i==1||i==5||i==9||i==11||i==15));
+        CHECK(game.training.pages.empty()&&saveGame(game).empty());
+    }
+    game.step();
+    CHECK(game.training.menu==gym::Training::Menu::Done&&!game.training.pages.empty());
     game.skip();CHECK(game.purse.balance==173);
     walk(95,139);
     CHECK(game.location==Island);
