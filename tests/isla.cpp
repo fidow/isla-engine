@@ -101,9 +101,18 @@ static void checkSkyShow(){
     Dialogue text;
     audio::Effects audio;
     auto& show=story.sky;
+    CHECK(departure::narrationFont.glyphs.count(U'™'));
+    story.start(F::Replay);
+    for(int t=0;t<85;++t){
+        CHECK(story.stage==F::Replay);
+        CHECK(story.captionVisible()==(t>=30&&t!=40&&t!=51&&t!=62&&t!=73&&t!=84));
+        story.step(text);
+    }
+    CHECK(story.stage==F::Spray&&story.tick==50);
     story.start(F::Aerial);
     for(int t=1;t<=138;++t){
         story.step(text);
+        CHECK(story.captionVisible()==(t>=2&&t<65&&t!=17&&t!=33&&t!=49));
         CHECK(show.sound==(t==66?20:0));
     }
     CHECK(story.stage==F::Fireworks);
@@ -476,6 +485,59 @@ static void checkChurchExit(){
     CHECK(w.groomPos==W::groomGoal&&w.approachingGroom().facing==Left);
     CHECK(!text.empty()&&text.current().pose==9);
 }
+static void checkReturnTitles(){
+    using Home=departure::RootReturn;
+    for(bool rowing:{false,true}){
+        auto game=std::make_unique<Coast>();
+        auto& home=game->landing.atlas.home;
+        auto& text=game->landing.text;
+        auto& screen=game->screen;
+        game->location=rowing?Location::Village:Location::Cliff;
+        home.bottle=rowing;
+        home.title(rowing,text);
+        auto title=rowing?Home::RowTitle:Home::WalkTitle;
+        for(int i=0;i<15;++i){
+            game->draw();
+            CHECK(home.phase==title&&text.empty()&&screen.camera==0);
+            CHECK(std::all_of(screen.pixels.begin(),screen.pixels.end(),[](auto p){return p==0xff000000;}));
+            game->step();
+        }
+        game->draw();
+        const auto& line=departure::lines.at(rowing?"returnRow":"returnWalk").front();
+        CHECK(home.phase==title&&!text.empty()&&text.current().text==line);
+        auto expected=std::make_unique<Screen>(screen.palette,screen.mask,screen.font);
+        expected->pixels.fill(0xff000000);
+        drawNarration(*expected,line,{5,5},rowing?12:10);
+        CHECK(screen.pixels==expected->pixels);
+        CHECK(std::count(screen.pixels.begin(),screen.pixels.end(),screen.palette[rowing?12:10])>0);
+        if(rowing)game->click({160,100});
+        else{
+            for(int n=text.current().duration-1;n>0;--n)game->step();
+            CHECK(home.phase==title&&!text.empty());
+        }
+        game->step();
+        CHECK(home.phase==(rowing?Home::Greeting:Home::Meet));
+        CHECK(game->location==(rowing?Location::Cliff:Location::Village));
+    }
+
+    // SC 128. Todas las filas de la sala 95 sustituyen a la escena y al inventario.
+    auto game=std::make_unique<Coast>();
+    auto& home=game->landing.atlas.home;
+    game->location=Location::Cliff;
+    home.start(Home::PartFour);
+    game->screen.camera=80;
+    game->draw();
+    const auto& card=departure::partFour::scene;
+    CHECK(game->screen.camera==0&&card.background.width==320&&card.background.height==200);
+    for(size_t i=0;i<game->screen.pixels.size();++i)
+        CHECK(game->screen.pixels[i]==card.colors[card.background.pixels[i]]);
+    CHECK(game->music()==&returnMusic);
+    for(int i=1;i*returnMusic.rate<30*returnMusic.length;++i)game->step();
+    CHECK(home.phase==Home::PartFour);
+    game->step();
+    CHECK(home.phase==Home::Arrival&&game->location==Location::ReturnDock);
+    CHECK(!game->landing.text.empty());
+}
 static void checkEndingMusic(Coast& game){
     using F=departure::Finale;
     auto previous=game.location;
@@ -518,6 +580,7 @@ static void checkEndingMusic(Coast& game){
     end=F{};
 }
 int main(){
+    checkReturnTitles();
     checkRoadPursuit();
     checkSkyShow();
     checkChurchExit();

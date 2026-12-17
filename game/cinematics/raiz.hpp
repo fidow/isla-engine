@@ -1,5 +1,6 @@
 #pragma once
 #include "game/cinematics/aldea.hpp"
+#include "game/cinematics/cartelas.hpp"
 #include "engine/core/random.hpp"
 
 namespace lookout::departure {
@@ -17,8 +18,8 @@ struct RootReturn {
     bool active()const{return phase!=Free;}
     void start(Phase p){phase=p;tick=0;}
     void title(bool returning,Dialogue& d){
+        d.clear();
         start(returning?RowTitle:WalkTitle);
-        d.say(Voice::Player,lines.at(returning?"returnRow":"returnWalk").front(),0,130);
     }
     void villageEntry(Actor& h,L& room){
         room=L::Village;h.pos={506,133};h.path={{446,134}};h.facing=Left;start(Meet);
@@ -219,7 +220,14 @@ struct RootReturn {
         if(!d.empty())return;
         ++tick;
         switch(phase){
-        case WalkTitle:villageEntry(h,room);break;
+        case WalkTitle:case RowTitle:
+            // SC 167 y 168. delay(30) a 60 Hz en negro, seguido de WaitForMessage.
+            if(tick==15)d.say(Voice::Player,lines.at(phase==RowTitle?"returnRow":"returnWalk").front());
+            else if(tick>15){
+                if(phase==RowTitle)cliffEntry(h,room,d);
+                else villageEntry(h,room);
+            }
+            break;
         case Meet:
             h.step(4,1);
             if(tick==93){native(d,"005F",0);h.path={{453,134}};start(Deliver);}
@@ -244,7 +252,6 @@ struct RootReturn {
             }
             break;
         case Leave:if(tick>=52)complete(h,room);break;
-        case RowTitle:cliffEntry(h,room,d);break;
         case Farewell:
             // LS 204, 0B21 y 0C04. Sin el bit 441 se recuperan los verbos.
             if(!church){start(Free);break;}
@@ -303,7 +310,7 @@ struct RootReturn {
         }
         if(phase==WalkTitle||phase==RowTitle){
             s.camera=0;s.palette=village::scene.colors;s.pixels.fill(0xff000000);
-            if(!d.empty())s.speech(d.current().text,160,50,phase==RowTitle?12:10);
+            if(!d.empty())drawNarration(s,d.current().text,{5,5},phase==RowTitle?12:10);
             return;
         }
         int who=d.empty()?-1:d.current().pose;

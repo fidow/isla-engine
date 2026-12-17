@@ -1504,8 +1504,12 @@ int main(){
     CHECK(game.screen.camera==0);
     walk(51,85,false,100);
     CHECK(game.location==Ship&&saveGame(game).empty());
-    CHECK(game.interlude.turn==0);
-    step(220);
+    CHECK(game.interlude.turn==0&&game.music()!=&shipMusic);
+    for(int t=0;t<61&&game.interlude.turn==0;++t)game.step();
+    CHECK(game.interlude.turn==1&&game.interlude.line.empty()&&game.music()==&shipMusic);
+    game.step();
+    CHECK(!game.interlude.line.empty());
+    step(180);
     CHECK(game.music()==&shipMusic);
     int turns=1;
     for(int tick=0;game.location==Ship&&tick<7000;++tick){
@@ -3328,6 +3332,10 @@ int main(){
     walk(242,125,false,320);
     // El recorrido inicial tomó el mapa, por lo que queda el título de la primera parte.
     CHECK(game.location==Chapter&&!game.plunge.active());
+    game.draw();
+    CHECK(chapter.width==320&&chapter.height==200);
+    for(int i=144*320;i<200*320;++i)
+        CHECK(game.screen.pixels[i]==chapterPalette[chapter.pixels[i]]);
     game.skip();step(150);
     CHECK(game.location==Dock&&!game.plunge.active());
     {
@@ -4117,7 +4125,7 @@ int main(){
         run.location=Master;run.hero.pos={370,75};run.screen.camera=144;
         auto move=[&](Point point,int count){
             run.click(point);
-            for(int i=0;i<count;++i)run.step();
+            for(int i=0;i<count&&run.location!=Ship;++i)run.step();
             run.draw();
         };
         if(direct){
@@ -4143,8 +4151,18 @@ int main(){
         if(run.screen.camera)move({20,118},250);
         move({9,119},250);
         CHECK(run.location==Ship&&run.showHideout&&run.hideoutSeen&&saveGame(run).empty());
+        CHECK(run.music()==&shipMusic);
         if(direct)run.skip();
         else{
+            for(int t=0;t<122&&run.hideout.turn<1;++t)run.step();
+            for(int t=0;t<31;++t){
+                CHECK(run.hideout.turn==1&&run.hideout.line.empty());
+                run.step();
+            }
+            CHECK(!run.hideout.line.empty()&&run.hideout.remaining==240);
+            run.skip();
+            run.step();
+            CHECK(run.location==Ship&&run.hideout.turn==2);
             int last=-1;
             for(int t=0;t<8500&&run.location==Ship;++t){
                 run.step();

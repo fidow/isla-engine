@@ -1,4 +1,5 @@
 #pragma once
+#include "game/cinematics/cartelas.hpp"
 #include "game/rooms/isla.hpp"
 #include "game/rooms/esgrima.hpp"
 #include "game/objects/doblones.hpp"
@@ -173,10 +174,12 @@ struct Training {
         sequence(RollIn,82);
         say(horror,true,2);say(attack,false,2);
         sequence(Drill,20*6);
+        pages.say(Voice::Other,U"",3,1,Wait);
         say(hours,false,3);
         auto& betterLine=lines.at(improving).front();
         int duration=30+2*int(betterLine.size());
         pages.say(Voice::Other,betterLine,2,((duration+5)/6)*6,Improving);
+        pages.say(Voice::Other,U"",3,1,Wait);
         say(later,false,3);sequence(LastHit,6);
         for(auto line:{learned,secret,fighting,anyPirate,cut,timing,practiceNow,well,farmer})say(line,false,2);
     }
@@ -308,7 +311,7 @@ struct Training {
         if(int frame=portraitFrame()){drawPortrait(screen,frame);return;}
         bool talking=!pages.empty(),player=talking&&pages.current().voice==Voice::Player;
         int pose=talking?pages.current().pose:0;
-        if(pose==3){screen.pixels.fill(0xff000000);screen.label(pages.current().text,{10,10},15);return;}
+        if(pose==3){screen.pixels.fill(0xff000000);screen.palette=inside::palette;drawNarration(screen,pages.current().text,{10,10},15);return;}
         if(insideGym()){
             screen.palette=inside::palette;screen.mask=inside::foreground;
             screen.background(inside::background,0);

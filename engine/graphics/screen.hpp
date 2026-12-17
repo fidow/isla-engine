@@ -69,9 +69,10 @@ struct Screen {
             }
         }
     }
-    int textWidth(std::u32string_view text)const{
+    int textWidth(std::u32string_view text)const{return textWidth(font,text);}
+    static int textWidth(const Font& face,std::u32string_view text){
         int total=0;
-        for(char32_t ch:text)if(auto it=font.glyphs.find(ch);it!=font.glyphs.end())total+=it->second.w;
+        for(char32_t ch:text)if(auto it=face.glyphs.find(ch);it!=face.glyphs.end())total+=it->second.w;
         return total;
     }
     void label(std::u32string_view text,Point at,int ink){
@@ -83,7 +84,7 @@ struct Screen {
         }
     }
     // Texto alineado a la izquierda con el contorno incluido en el atlas.
-    void paragraph(const Font& face,std::u32string_view text,Point at,int right,int lineHeight){
+    void paragraph(const Font& face,std::u32string_view text,Point at,int right,int lineHeight,int ink=-1){
         right=std::min(right,width);
         if(at.x>=right||lineHeight<=0)return;
         const int left=at.x;
@@ -109,7 +110,7 @@ struct Screen {
                         const int px=at.x+cell.x+col;
                         if(px<left||px>=right)continue;
                         auto i=face.atlas.pixels[(cell.v+row)*face.atlas.width+cell.u+col];
-                        if(i)pixels[y*width+px]=palette[face.atlas.colors?face.atlas.colors[i]:i];
+                        if(i)pixels[y*width+px]=palette[i==1&&ink>=0?ink:(face.atlas.colors?face.atlas.colors[i]:i)];
                     }
                 }
                 at.x+=cell.w;

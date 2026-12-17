@@ -1,4 +1,5 @@
 #pragma once
+#include "game/cinematics/cartelas.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/dialogue/dialogue.hpp"
 
@@ -107,7 +108,8 @@ struct Excavation {
         }
         if(!pages.empty()){
             bool caption=phase==Later||phase==MuchLater;
-            screen.speech(pages.current().text,caption?160:actor.pos.x-screen.camera,caption?65:actor.pos.y-54,caption?10:15);
+            if(caption)centeredCaption(screen,pages.current().text,55,10);
+            else screen.speech(pages.current().text,actor.pos.x-screen.camera,actor.pos.y-54,15);
         }
     }
 };

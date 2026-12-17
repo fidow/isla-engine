@@ -2,7 +2,19 @@
 #include "engine/core/sequence.hpp"
 #include "engine/animation/actor.hpp"
 #include "recursos.hpp"
+#include "game/cinematics/cartelas.hpp"
 namespace lookout::ship {
+inline void drawRiverCard(Screen& screen,int turn,std::u32string_view line,int y){
+    screen.palette=riverColors;
+    if(turn<1){
+        screen.pixels.fill(0xff000000);
+        if(turn==0)drawNarration(screen,line,{5,5},11);
+    }else{
+        screen.background(river,0);
+        if(!line.empty())drawNarration(screen,line,{20,y},11,300);
+    }
+}
+
 // SC_0117. La primera salida al muelle interrumpe la exploración.
 struct Interlude {
     Actor lechuck{captain,{121,116},Left},mate{officer,{380,116},Left};
@@ -12,6 +24,7 @@ struct Interlude {
     Sequence play(){
         co_yield 30;
         for(turn=0;turn<int(dialogue.size());++turn){
+            if(turn==1)co_yield 1; // 0039, tras cargar el río e iniciar el tema.
             if(turn==2){
                 co_yield 30;
                 mate.path.push_back({210,116});
@@ -49,15 +62,8 @@ struct Interlude {
     void step(){mate.step();lechuck.step();sequence.advance();}
     void draw(Screen& screen)const{
         screen.camera=0;
-        if(turn<1){
-            screen.palette=riverColors;
-            screen.pixels.fill(0xff000000);
-            if(turn==0)screen.label(line,{5,5},11);
-        }else if(turn==1){
-            screen.palette=riverColors;
-            screen.background(river,0);
-            screen.speech(line,160,80,11);
-        }else{
+        if(turn<2)drawRiverCard(screen,turn,line,60);
+        else{
             screen.palette=cabinColors;
             screen.background(cabin,0);
             int speaker=line.empty()?0:dialogue.at(turn).actor;
@@ -78,6 +84,7 @@ struct Hideout {
         co_yield 60;
         for(turn=0;turn<int(hideout.size());++turn){
             switch(turn){
+            case 1:co_yield 31;break; // 0039–003F, un ciclo y delay(60).
             case 2:mate.path={{210,116}};break;
             case 4:lechuck.path={{175,130}};break;
             case 5:lechuck.pose=8;lechuck.tick=0;co_yield 30;break;
@@ -104,16 +111,17 @@ struct Hideout {
         while(!mate.path.empty())co_yield 1;
     }
     void step(){mate.step();lechuck.step(3,2);sequence.advance();}
+    bool skipRiverCard(){
+        // 00DB salta a 00E4. El siguiente bloque de omisión empieza en 00E9.
+        if(turn!=1||line.empty()||remaining<=0)return false;
+        remaining=0;
+        return true;
+    }
     void draw(Screen& screen)const{
         screen.camera=0;
-        screen.palette=turn<2?riverColors:cabinColors;
-        if(turn<1){
-            screen.pixels.fill(0xff000000);
-            if(turn==0)screen.label(line,{5,5},11);
-        }else if(turn==1){
-            screen.background(river,0);
-            screen.speech(line,160,80,11);
-        }else{
+        if(turn<2)drawRiverCard(screen,turn,line,40);
+        else{
+            screen.palette=cabinColors;
             screen.background(cabin,0);
             int speaker=line.empty()?0:hideout.at(turn).actor;
             auto suit=lechuck.pose?&disguise:turn<6?&estate::foyer::sheriff:&captain;

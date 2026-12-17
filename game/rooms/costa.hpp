@@ -1864,7 +1864,8 @@ public:
         if(aboard()&&crewThemeStarted)return &crewMusic;
         if(location==Location::Tent&&show.music)return &circusMusic;
         if(location==Location::Bar&&!barTalk.memory.allTrials()&&!barTalk.quiet)return &barMusic;
-        if(location==Location::Ship&&(showHideout?hideout.turn:interlude.turn)>=1)return &shipMusic;
+        // SC 118 inicia el tema en negro, SC 117 al cargar el río.
+        if(location==Location::Ship&&(showHideout||interlude.turn>=1))return &shipMusic;
         if(location==Location::Chapter)return &chapterMusic;
         if(location==Location::Island)return &islandMusic;
         if(location==Location::Lookout&&inIntro()&&openingStarted)return &openingMusic;
@@ -2237,7 +2238,10 @@ public:
             return;
         }
         if(town.busy())return;
-        if(location==Location::Ship){finishShip();return;}
+        if(location==Location::Ship){
+            if(showHideout&&hideout.skipRiverCard())return;
+            finishShip();return;
+        }
         if(inIntro()){exploreLookout();descend();return;}
         if(location==Location::Chapter){enterDock();return;}
         if(talk.active())talk.cancel();

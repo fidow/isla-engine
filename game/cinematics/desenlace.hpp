@@ -1,4 +1,5 @@
 #pragma once
+#include "game/cinematics/cartelas.hpp"
 #include "game/cinematics/raiz.hpp"
 #include "game/cinematics/fuegos.hpp"
 #include "game/cinematics/retrato.hpp"
@@ -29,6 +30,11 @@ struct Finale {
     bool resting()const{return prompt()||stage==Trapped||stage==Ready||stage==Complete;}
     std::array<int,3> mapPoses{6,7,7};
     std::vector<MapFlight> flight;
+    bool captionVisible()const{
+        // SC 129 y SC 134 dejan un paso en blanco entre destellos.
+        if(stage==Replay)return tick>=30&&tick<85&&(tick-30)%11<10;
+        return stage==Aerial&&tick>=2&&tick<66&&(tick-2)%16<15;
+    }
     void start(Stage next){
         stage=next;tick=0;selected=false;verb=Verb::Walk;
         if(next==Map)for(auto& pose:mapPoses)pose=roll(3)?6:7;
@@ -271,7 +277,7 @@ struct Finale {
             if(tick==102)say(d,"foam00B8");
             if(tick>=151){start(repeated?Aerial:Replay);repeated=true;}
             break;
-        case Replay:if(tick>=87){start(Spray);tick=50;}break;
+        case Replay:if(tick>=85){start(Spray);tick=50;}break;
         case Aerial:if(tick>=138)start(Fireworks);break;
         case Fireworks:if(tick>=216)start(Reunion);break;
         case Reunion:
@@ -384,7 +390,7 @@ struct Finale {
         };
         if(inAir){
             if(stage==Aerial){
-                if(tick<66&&(tick%17)<14)s.speech(line("air0056"),160,160,15);
+                if(captionVisible())centeredCaption(s,line("air0056"),160,15);
                 if(tick>=66&&tick<96)s.speech(line("air0083"),here.map.x,here.map.y,11);
                 if(tick>=96)actor(burst,here.map.x,here.map.y,Front,6,tick-96,std::min(245,5+20*(tick-96)));
             }else if(stage==Retry){
@@ -454,7 +460,7 @@ struct Finale {
             actor(bottleHero,hero.x,hero.y,Left,t<9?12:t<39?14:t<43?15:t<51?16:t<63?13:17,t);
             if(t<51)actor(angry,rival.x,rival.y,Right,8,t);
             else actor(fizz,rival.x,rival.y,Right,t<72?6:t<117?7:t<132?8:9,t-51,255,who==9);
-            if(stage==Replay&&tick>=30&&tick%12<10)s.speech(line("foam0118"),160,120,15);
+            if(captionVisible())centeredCaption(s,line("foam0118"),120,15);
         }else{
             actor(guybrush,hero.x,hero.y,Right,0,clock,255,who==0);
             actor(governor,std::max(hero.x+30,here.elaine.x-tick*4),here.elaine.y,Left,0,clock,255,who==10);

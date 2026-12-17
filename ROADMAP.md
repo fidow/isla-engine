@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En las [cartelas](research/cartelas.md) falta cotejar en DOS la posición heredada de los textos de la excavación, los saltos de línea, la duración de los mensajes y el instante de transición del mapa al rótulo aéreo.
+
 En la [travesía](research/travesia.md) falta cotejar en DOS la cadencia de la bandera, el ajuste de líneas y los efectos de transición.
 
 En la [taberna](research/publicidad.md) queda comprobar la activación de la insignia del vendedor y los tiempos del anuncio en DOS. En los [retratos de Mancomb y Esteban](research/retratos.md) falta contrastar los tiempos de los gestos con DOS y verificar las interrupciones con Esc y los cambios de paleta de otros modos de vídeo.

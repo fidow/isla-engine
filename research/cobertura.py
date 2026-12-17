@@ -202,6 +202,8 @@ partial(38,'LS200',coast,'Presencia del vigía y zona activa según las tres pru
 partial(38,'LS202','game/dialogues/vigia.hpp','Conversación inicial y respuestas sobre la gobernadora en la primera pregunta y las siguientes')
 partial(38,'OC494',coast,'Descenso por las escaleras, primera portada y desvíos al muelle')
 partial(38,'OC496',coast,'Camino desde el mirador')
+partial(95,'EN EX',home,'Portada de la cuarta parte a 320 × 200 y transición al muelle de regreso al terminar la música')
+partial(96,'EX',coast,'Salida de la portada de la primera parte y recuperación de la vista del muelle')
 partial(96,'EN',coast,'Entrada al primer capítulo y presentación de la portada a pantalla completa')
 partial(96,'LS200',coast,'Tema 104, espera por duración o salto de portada y entrada al muelle')
 partial(38,'OC497','game/objects/doblones.hpp','Saldo, siete marcas, nombre y descripción de los doblones')

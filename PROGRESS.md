@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.25 · Cartelas de la aventura
+
+Las escenas del barco de LeChuck, la clase de esgrima, la excavación, los viajes con la raíz y el desenlace usan la fuente 4 con el color de cada guion. El segundo interludio del barco inicia la música en negro. Durante la descripción del río, Esc pasa al camarote. La repetición final muestra cinco destellos y la vista aérea cuatro.
+
+La [revisión de las cartelas](research/cartelas.md) incorpora las salidas de las salas 95 y 96 y la entrada de la 95. De los 1649 bloques, 1071 tienen evidencia parcial y 578 están sin revisar. De estos últimos, 466 están vacíos, 31 solo terminan la rutina y 81 contienen otras instrucciones. Estas cifras miden la revisión de los guiones y no permiten estimar un porcentaje de fidelidad.
+
 ## 0.62.24 · Ofrecer objetos en el circo
 
 Al pedir un casco, los hermanos aceptan que se les muestre cualquier objeto del inventario visible. Cada hermano responde a los intentos fallidos y solo aprueba la cacerola. La selección usa las mismas ranuras y páginas que el dibujo del panel. Ir a sobre una ranura deja la selección vacía. [Evidencia, pruebas y límites](research/circo.md).

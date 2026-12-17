@@ -127,7 +127,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 90,SC_0155,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0155.sc,03c369361c1473ca526cb1e17dc25cf2106ea04d358294ee228d707c53fdf96b
 90,SC_0156,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0156.sc,806524147da10b9bdb7a730dc0aa9bf2ec4633ecfe545f4a0b7a339888af6512
 96,EN,parcial,game/rooms/costa.hpp,Entrada al primer capítulo y presentación de la portada a pantalla completa,src/salas/DISK_0001/LE/LF_0096/RO/EN.sc,ae524b84fd382965cb5669c5090ad9176cea12b3a7dc3f72102d18ef4e964f7f
-96,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0096/RO/EX.sc,752d7b19c5906cf34ab2016f5f32de5b9c7858b5fb9a27a598985c651475bf1f
+96,EX,parcial,game/rooms/costa.hpp,Salida de la portada de la primera parte y recuperación de la vista del muelle,src/salas/DISK_0001/LE/LF_0096/RO/EX.sc,752d7b19c5906cf34ab2016f5f32de5b9c7858b5fb9a27a598985c651475bf1f
 96,LS_0200,parcial,game/rooms/costa.hpp,"Tema 104, espera por duración o salto de portada y entrada al muelle",src/salas/DISK_0001/LE/LF_0096/RO/LS_0200.sc,dd3d8f3918a147b2986c374e160e520cb5740e948f8f5ec698c69c4801e24714
 28,EN,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/EN.sc,8433bb43ba88a7b155b4770a6888943af143405c1a08a3864c00bdb491d28ad0
 28,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/EX.sc,9e1ddd5eb26fa9eab66adfc5b86f831a9b4cb4e2aa655d2d83211686477cf4d9
@@ -1397,8 +1397,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 77,SC_0073,parcial,game/cinematics/brillo.hpp,"Destellos al andar o estar quieto, espera variable y final del efecto al salir",src/salas/DISK_0007/LE/LF_0077/SC_0073.sc,cd75a4f844c379d18ac1a95bb98b134288cdc1d66eb9c8843039bd79285d850c
 77,SC_0074,parcial,game/cinematics/brillo.hpp,"Destellos al andar o estar quieto, espera variable y final del efecto al salir",src/salas/DISK_0007/LE/LF_0077/SC_0074.sc,eba2d650c0b595e7cb939686b8bfcc6dc2d8e0fef6d7b60b380ed34f624bbc71
 77,SC_0075,parcial,game/cinematics/fantasmas.hpp,"Llegada, collar, tripulación, excusas, huida, puerta y salida",src/salas/DISK_0007/LE/LF_0077/SC_0075.sc,7a34e0c954abfa0557ed3c7bb0c43978f06679c41873be82ca05917f9b69d38b
-95,EN,sin revisar,,,src/salas/DISK_0007/LE/LF_0095/RO/EN.sc,bd12743812857a115c472471e38dfb4101d8d8092a713a2fc4435200b9faf773
-95,EX,sin revisar,,,src/salas/DISK_0007/LE/LF_0095/RO/EX.sc,ca2b7f5b101b847c4016fa0959648d63fb87652836aa2b0f0e7cc552cf4470c7
+95,EN,parcial,game/cinematics/raiz.hpp,Portada de la cuarta parte a 320 × 200 y transición al muelle de regreso al terminar la música,src/salas/DISK_0007/LE/LF_0095/RO/EN.sc,bd12743812857a115c472471e38dfb4101d8d8092a713a2fc4435200b9faf773
+95,EX,parcial,game/cinematics/raiz.hpp,Portada de la cuarta parte a 320 × 200 y transición al muelle de regreso al terminar la música,src/salas/DISK_0007/LE/LF_0095/RO/EX.sc,ca2b7f5b101b847c4016fa0959648d63fb87652836aa2b0f0e7cc552cf4470c7
 11,EN,parcial,game/cinematics/cumbre.hpp,"Cajas de paso, caída, falsa ventana, rebote y cierre del saliente",src/salas/DISK_0008/LE/LF_0011/RO/EN.sc,3af2f98769bebb5610ba6757604a1a7745e1917ea19faa01b17aa2f0ed714bc1
 11,EX,parcial,game/cinematics/visita_herman.hpp,"Movimiento, espera del saliente, entrada de Herman y limpieza al salir",src/salas/DISK_0008/LE/LF_0011/RO/EX.sc,2d55eba3d7712c99131a8c42602d630e36e99f290eee6d616f88cd1cb62357d1
 11,LS_0200,parcial,game/cinematics/lanzamiento.hpp,"Lanzamiento, trayectoria, reposición y consecuencias sobre la playa y el barco",src/salas/DISK_0008/LE/LF_0011/RO/LS_0200.sc,e4e290bef4f80a5cf79aa6453c80b4e180d2869027c249e27b819e11b9737bcf

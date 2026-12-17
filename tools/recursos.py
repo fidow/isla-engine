@@ -450,6 +450,8 @@ def export():
     bitmap('narrationAtlas','fonts/4.png',[0,14,0])
     emit('inline constexpr int narrationHeight='+str(chapter_font['height'])+';')
     emit('inline const Font narrationFont{narrationAtlas,{')
+    # SC 134 imprime el signo de marca con el carácter 15.
+    chapter_font['glyphs'].setdefault('™',chapter_font['glyphs'][chr(15)])
     for char,metrics in chapter_font['glyphs'].items():
         emit(seq([ord(char),cell(metrics)])+',')
     emit('}};')

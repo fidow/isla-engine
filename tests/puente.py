@@ -1,8 +1,30 @@
 from pathlib import Path
+import json
 from PIL import Image
 from time import monotonic
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
+assets=root/'assets'
+glyphs=json.loads((assets/'fonts/4.json').read_bytes())['glyphs']
+palette=json.loads((assets/'palettes/0060.json').read_bytes())
+lines=json.loads((root/'game/dialogues/gimnasio.json').read_bytes())
+
+def title_card(key):
+    image=Image.new('RGB',(320,144),'black')
+    ink={1:tuple(bytes.fromhex(palette[15])),2:(0,0,0)}
+    x=10
+    with Image.open(assets/'fonts/4.png') as sheet:
+        for letter in lines[key][0]:
+            cell=glyphs[letter]
+            for j in range(cell['h']):
+                for i in range(cell['w']):
+                    pixel=sheet.getpixel((cell['u']+i,cell['v']+j))
+                    if pixel:
+                        image.putpixel((x+cell['x']+i,10+cell['y']+j),ink[pixel])
+            x+=cell['w']
+    return image.tobytes()
+
+cards=[title_card(key) for key in ('hours','later')]
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':670,'height':590})
@@ -27,6 +49,8 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
+    page.add_style_tag(content="main,canvas{width:640px!important} canvas{height:400px!important}")
+    canvas.evaluate("c=>{c.parentElement.style.width='640px';c.parentElement.style.height='400px'}")
     def click(x,y):
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
@@ -104,11 +128,15 @@ with sync_playwright() as pw:
         snap('gym-current')
         with Image.open(root/'build/gym-current.png') as image:
             frame=image.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-        title=frame.crop((0,35,320,144)).getbbox() is None
+        scene=frame.crop((0,0,320,144))
+        # SC 57 deja un paso completamente negro antes de cada cartela.
+        if scene.getbbox() is None:
+            continue
+        title=scene.crop((0,35,320,144)).getbbox() is None
         if title and not black:
-            assert frame.crop((0,0,320,35)).getbbox()
             titles+=1
             frame.save(root/'build'/f'gym-title{titles}.png')
+            assert titles<=len(cards) and scene.tobytes()==cards[titles-1],(titles,errors)
         if not title and black and titles==2:
             break
         if not title and titles==1:
