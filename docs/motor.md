@@ -486,6 +486,8 @@ Los datos de las veinte variantes están en `game/rooms/bosque.json`. Cada una d
 
 Pulsa sobre un viajero para que te espere o permanece quieto en un cruce hasta que pase cerca. Elige «Me llamo Guybrush Threepwood» para desafiarlo. Con las teclas 1 a 6 o un clic puedes seleccionar una frase. Usa 7 y 8 o los rótulos inferiores para desplazar la lista. Intro avanza una página y Esc salta la intervención. El marcador muestra tus puntos a la izquierda.
 
+Los viajeros empiezan a aparecer en la cuarta visita al mapa. Antes de aprender esgrima, si ya sabes que necesitas mentas, no las tienes y llevas menos de dos doblones, puedes pedir dinero a un viajero. Termina la conversación para recibir dos doblones. Al guardar en el mapa se conservan las rutas de los viajeros.
+
 Gana quien consiga tres puntos. Escucha insultos nuevos y úsalos en encuentros posteriores para aprender las respuestas de otros piratas. Puedes pedir que repitan o rendirte. Al regresar al mapa se permite volver a guardar. La maestra exige tres victorias.
 
 Rendirse suma una derrota. La primera vez que pierdes por puntos se oye una frase fija, incluso si ya te habías rendido. Las partidas antiguas con derrotas no indican cómo se perdieron y se consideran derrotas por puntos. Los piratas protestan cuando utilizas una frase aprendida de Carla, pero el punto es tuyo.

@@ -1,5 +1,21 @@
 # Duelos del camino y de Carla
 
+## Encuentros en el mapa
+
+La entrada de la sala 85 en 00D8–0110 comprueba el contador de visitas antes de incrementarlo. En el recorrido normal, a partir de la cuarta visita aparece un viajero, o tres tras la clase. Se omiten mientras se sigue al tendero o cuando se han completado las tres pruebas. El motor satura el contador en cuatro, suficiente para distinguir las entradas que tienen viajeros.
+
+LS 202 sortea X entre 0 y 64 e Y entre 0 y 200 y proyecta la posición sobre el camino. Repite si ambas coordenadas están a 20 píxeles o menos de Guybrush. Después elige color, nombre y uno de cuatro destinos (868, 866, 867 y 865). Al llegar se retira, espera de cero a cuatro intervalos de 30 unidades a 60 Hz y una cesión. Vuelve a aparecer en uno de esos cuatro puntos o en 871. Se repite el sorteo de destino si coincide con el origen. En el motor se cuentan tres pasos por cesión y quince por intervalo. Para evitar bloquear una sala modificada sin posiciones válidas, tras 64 intentos iniciales el actor queda en espera.
+
+SC 111 sortea un rival entre 2 y 7 con hasta veinte intentos para evitar repetir el anterior. Tras el encuentro regresa al mapa y se generan los viajeros de la nueva visita. El seguimiento con clic se mantiene como ayuda de control. El actor seleccionado espera a que se llegue a su posición ajustada al camino.
+
+LS 200 de la sala 49 conserva las preguntas agotadas sobre el habla pirata y los caminos a Roma. El tema de Roma aparece a partir del tercer encuentro hasta elegirlo. Si Guybrush no ha aprendido esgrima, tiene menos de dos doblones y no posee las mentas, puede pedir dinero. En 04FE–0550 el bit 420 permite explicar que necesita comprarlas. El rival responde y OC 497 añade dos doblones al terminar. Sin ese dato se sortea una de cuatro excusas.
+
+Con los guiones extraídos disponibles, `python research/viajeros.py` compara los cuatro nombres y las veinte intervenciones con los textos en español. También verifica los colores, los destinos y las condiciones del préstamo.
+
+### Continuación de la partida
+
+El sufijo opcional `/R` del campo de temas del instructor guarda visitas, encuentros, último rival y la pregunta sobre el habla. En el mapa también guarda cada espera, nombre, color, posición, orientación, reloj y lista de puntos restantes. [El lector](../game/viajeros.hpp) comprueba los límites antes de aplicar los datos. Una carga con este sufijo no consume sorteos. Las partidas anteriores sin ese estado vuelven a generar los viajeros en la siguiente entrada al mapa o al cargar en él. Si ya hubo clase, se supone alcanzado el umbral de visitas.
+
 ## Movimiento
 
 SC 71 de LF 88 asigna el punto y pasa su signo a SC 97. Durante el intercambio, VAR_TIMER_NEXT vale 10. Se usa una duración de cinco pasos del motor a 30 Hz por fotograma y una pausa final de 15 pasos para delay(30). El ajuste temporal exacto sigue pendiente de comparación en DOS.
@@ -51,7 +67,7 @@ Desde el estado inicial, con tres intercambios adicionales y un punto ordinario 
 
 Con los sorteos de cada punto intercalados, `tests/carla.py` verifica dos partidas de prueba en Chromium. La prueba detiene el reloj del navegador durante la elección para que solo cuenten la apertura y los desplazamientos efectivos. Desde el inicio de la secuencia obtiene 19, 30, 21, 20 y 25. Desde el estado posterior a dos sorteos obtiene 33, 28, 21, 17, 20 y 22. En la segunda se pierde el primer punto. Ambas comprueban las frases aprendidas, la recompensa y los registros finales guardados contra la rutina original.
 
-La elección del viajero, las conversaciones del camino y el resto de escenas aún tienen estados separados.
+Los viajeros y sus conversaciones comparten el generador de esgrima. La clase y otras escenas todavía conservan estados separados.
 
 ### Contraste con el código del motor
 

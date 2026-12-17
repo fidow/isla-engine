@@ -114,7 +114,7 @@ class Coast : public Mirador {
         }
         if(dest==Location::Foyer&&prison.idol&&meeting.excuse<0){hero.path.clear();encounter.met=true;meeting.start();}
         if(dest==Location::Shipyard)shipyardDiscovered=true;
-        if(dest==Location::Island){nameTicks=60;road.enter(hero.pos,training.trained);}
+        if(dest==Location::Island){nameTicks=60;enterRoad();}
     }
     void toMap(Point point){arrive(Location::Island,point,point);}
     void enterForest(int dest,int entry){
@@ -1926,6 +1926,17 @@ public:
     bridge::Toll toll;
     gym::Training training;
     duel::Encounter road;
+    void enterRoad(){
+        // Las partidas antiguas permitían encontrar a tres piratas tras la clase.
+        if(!road.visits&&training.trained)road.visits=3;
+        road.enter(hero.pos,training.trained,training.record,barTalk.memory.allTrials()||trail.room()!=0);
+    }
+    void finishRoad(){
+        if(road.active())return;
+        if(road.loan){purse.change(2,0);road.loan=false;}
+        // SC 111 vuelve a cargar la sala 85 en la posición anterior al encuentro.
+        enterRoad();
+    }
     duel::carla::Visit carla;
     dig::Excavation excavation;
     bool spadeSelected=false,usingSpade=false;
@@ -2221,7 +2232,7 @@ public:
         if(office.active()){finishOffice();return;}
         if(estateState.active()){estateState.skip(food);return;}
         if(carla.active()){carla.skip(training.record,barTalk.memory);return;}
-        if(road.active()){road.skip(training.record);return;}
+        if(road.active()){road.skip(training.record);finishRoad();return;}
         if(toll.active()){toll.skip();return;}
         if(training.active()){training.skip(hero);return;}
         spadeSelected=false;
@@ -2398,6 +2409,7 @@ public:
         if(road.active()){
             if(secondary)road.skip(training.record);
             else road.click(p,screen,training.record);
+            finishRoad();
             return;
         }
         if(signTicks)return;
@@ -2934,7 +2946,7 @@ public:
             if(busy)return;
         }
         if(carla.active()){carla.step(training.record,barTalk.memory,effects);return;}
-        if(road.active()){road.step(training.record,effects);return;}
+        if(road.active()){road.step(training.record,effects);finishRoad();return;}
         if(toll.active()){
             if(toll.step(hero))toMap({171,135});
             return;
@@ -3074,7 +3086,7 @@ public:
         if(location==Location::Island){
             if(nameTicks>0)--nameTicks;
             hero.step(1,1);
-            if(!pending||!hero.path.empty())road.travel(hero,purse.balance);
+            if(!pending||!hero.path.empty())road.travel(hero,purse.balance,training.record,shop.mintUnlocked,shop.mintBought);
             if(road.active())return;
             if(!toll.paid&&distance2(hero.pos,island::approach869)<=4){enterBridge(false);return;}
         }else if(location==Location::HighStreet)hero.step(8,4);

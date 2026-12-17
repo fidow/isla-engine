@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/costa.hpp"
+#include "game/viajeros.hpp"
 #include <memory>
 #include <sstream>
 namespace lookout {
@@ -59,6 +60,7 @@ inline std::string saveGame(const Coast& game){
     g.record.write(out);
     out<<' '<<t.paid<<' '<<t.greeted<<' '<<t.heardDog<<' '<<t.guessed<<' '<<t.asked<<' '<<t.attempts;
     out<<' '<<g.knocked<<' '<<g.challenged<<' '<<g.persuaded<<' '<<g.paid<<' '<<g.trained<<' '<<g.topics;
+    duel::writeRoad(out,game.road,game.location==Location::Island);
     out<<' '<<game.shop.open;
     for(auto item:{game.shop.spade,game.shop.blade})out<<' '<<item.held<<' '<<item.paid<<' '<<item.quoted;
     out<<' '<<game.excavation.complete;
@@ -325,7 +327,8 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(g.trained&&!g.paid)||(g.paid&&!g.persuaded)||(g.persuaded&&!g.challenged)
             ||(g.challenged&&!g.knocked)||((room==43||g.knocked)&&!t.paid))return {};
         if(version==8&&g.trained)g.record.known.lesson();
-        if(!g.record.valid(g.trained))return {};
+        if(!duel::readRoad(in,game->road,room==85,g.trained))return {};
+        if(!g.record.valid(g.trained,game->road.visits>=4))return {};
     }else if(room==43||room==57)return {};
     if(version>=7){
         auto& store=game->shop;
@@ -923,7 +926,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     // Las partidas de 0.44 podían terminar justo después de la despedida.
     if(room==70&&game->landing.atlas.home.learned)game->landing.atlas.home.resumeCrew(game->hero);
     if(woods::contains(room))game->fireflies.enter(room);
-    if(room==85)game->road.enter(pos,game->training.trained);
+    if(room==85){
+        if(!game->road.visits)game->enterRoad();
+        else if(game->road.count&&(game->barTalk.memory.allTrials()||game->trail.room()))return {};
+    }
     game->screen.camera=std::clamp(pos.x-160,0,here.background.width-320);
     if(room==int(Location::Dock))game->screen.camera=game->dockCamera.target(pos.x,game->screen.camera);
     if(upperStreet)game->highArch.enter(pos.x,game->screen);

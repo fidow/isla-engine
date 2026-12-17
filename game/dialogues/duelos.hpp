@@ -62,8 +62,8 @@ struct Record {
         known.attacks=attacks;known.replies=replies;known.masterAttacks=master;
         return true;
     }
-    bool valid(bool trained)const{
-        if(!trained)return insults==isla::ScriptRandom{}&&practice==3&&!victories&&!defeats&&known.attacks.none()
+    bool valid(bool trained,bool travellers=false)const{
+        if(!trained)return (travellers||insults==isla::ScriptRandom{})&&practice==3&&!victories&&!defeats&&known.attacks.none()
             &&known.replies.none()&&known.masterAttacks.none();
         Knowledge school;
         school.lesson();

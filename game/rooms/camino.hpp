@@ -12,10 +12,6 @@ struct Encounter {
     };
     std::array<Traveller,3> walkers;
     unsigned seed=19687;
-    int random(int count){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>8)%count);
-    }
     int visits=0,count=0,meetings=0,opponent=-1,following=-1;
     bool askedSpeech=false,night=false,trained=false,poor=false;
     enum class Phase { Map, Talk, Exchange, Leave };
@@ -65,28 +61,35 @@ struct Encounter {
     int drawing=0;
     bool playerPoint=false;
     bool active()const{return phase!=Phase::Map;}
-    void route(Traveller& t,Point hero,bool first){
+    // LS 202. La primera posición se sortea antes del color y el nombre.
+    void route(Traveller& t,Point hero,bool first,isla::ScriptRandom& draw){
+        constexpr int inks[]={3,9,12,14};
         const Point stops[]={island::approach868,island::approach866,island::approach867,
                              island::approach865,island::approach871};
         auto& a=t.actor;
-        for(int i=0;i<32;++i){
-            auto p=first?Point{random(65),random(201)}:stops[random(5)];
+        int source=-1;
+        for(int i=0;;++i){
+            if(!first)source=draw(5);
+            auto p=first?Point{draw(65),draw(201)}:stops[source];
             a.pos=nearest(island::walkmap,p).point;
-            if(distance2(a.pos,hero)>400)break;
+            if(std::max(std::abs(a.pos.x-hero.x),std::abs(a.pos.y-hero.y))>20)break;
+            // Una sala editada puede dejar sin espacio todos los puntos de aparición.
+            if(!first||i==63){t.wait=3;return;}
         }
-        int end=random(4);
-        if(nearest(island::walkmap,stops[end]).point==a.pos)end=(end+1)%4;
+        if(first){t.color=inks[draw(4)];t.name=draw(4);}
+        int end;
+        do end=draw(4);while(end==source);
         a.walk(island::walkmap,stops[end]);
     }
-    void enter(Point hero,bool learned){
+    void enter(Point hero,bool learned,Record& record,bool blocked=false){
         trained=learned;following=-1;
-        if(visits<3)++visits;
-        count=trained?3:visits>=3?1:0;
+        // EN 85 comprueba Var[289] antes de incrementarla.
+        if(visits<4)++visits;
+        count=blocked||visits<4?0:trained?3:1;
         for(int i=0;i<count;++i){
             auto& t=walkers[i];
-            constexpr int inks[]={3,9,12,14};
-            t.color=inks[random(4)];t.name=random(4);t.wait=0;
-            route(t,hero,true);
+            t.wait=0;t.actor.path.clear();t.actor.facing=Right;t.actor.tick=0;
+            route(t,hero,true,record.insults);
         }
     }
     int hit(Point p)const{
@@ -116,21 +119,23 @@ struct Encounter {
     void say(const std::string& key,Voice voice=Voice::Other){
         for(auto& text:road::lines.at(key))pages.say(voice,text);
     }
-    void begin(int balance){
+    bool needsMints=false,loan=false;
+    void begin(int balance,Record& record,bool unlocked=false,bool hasMints=false){
         int next=0;
-        for(int i=0;i<20;++i){next=random(6);if(next!=opponent)break;}
+        for(int i=0;i<20;++i){next=record.insults(6);if(next!=opponent)break;}
         opponent=next;
         if(meetings<3)++meetings;
-        phase=Phase::Talk;night=false;poor=balance<2;
+        phase=Phase::Talk;night=false;poor=balance<2&&!hasMints;
+        needsMints=unlocked;loan=false;
         offset=replyOffset=animation=shift=direction=drawing=passCount=menuTicks=0;
         fight=Contest{false};
         constexpr const char* greetings[]={"gutter","risk","leaveRoad","important"};
-        say(greetings[random(4)]);
+        say(greetings[record.insults(4)]);
     }
-    void travel(Actor& hero,int balance){
+    void travel(Actor& hero,int balance,Record& record,bool unlocked,bool hasMints){
         for(int i=0;i<count;++i){
             auto& t=walkers[i];
-            if(t.wait){if(!--t.wait)route(t,hero.pos,false);continue;}
+            if(t.wait){if(!--t.wait)route(t,hero.pos,false,record.insults);continue;}
             if(i!=following)t.actor.step(1,1);
             if(hero.path.empty()){
                 // Entre dos tramos, el pirata puede quedar fuera de las zonas transitables.
@@ -141,10 +146,10 @@ struct Encounter {
                     following=-1;
                 }
                 if(reached){
-                    following=-1;t.wait=1+30*random(5);begin(balance);return;
+                    following=-1;begin(balance,record,unlocked,hasMints);return;
                 }
             }
-            if(t.actor.path.empty()&&i!=following)t.wait=1+30*random(5);
+            if(t.actor.path.empty()&&i!=following)t.wait=3+15*record.insults(5);
         }
     }
     std::vector<std::string> topics()const{
@@ -167,6 +172,7 @@ struct Encounter {
     void advance(Record& record){
         if(!pages.empty()||animation)return;
         if(phase==Phase::Leave){phase=Phase::Map;return;}
+        if(phase==Phase::Talk&&!menuTicks)openMenu(record);
         if(phase!=Phase::Exchange)return;
         if(fight.commit(record)){
             phase=Phase::Leave;
@@ -209,16 +215,21 @@ struct Encounter {
         if(index<0||index>=int(rows.size()))return;
         pages.say(Voice::Player,rows[index]);
         if(phase==Phase::Talk){
+            menuTicks=0;
             auto key=topics()[index];
             if(key=="night"){night=true;say("hope");}
             else if(key=="speech"){askedSpeech=true;say("pirateTalk");}
-            else if(key=="roads"){meetings=4;say("tired");}
+            else if(key=="roads"){meetings=4;pages.say(Voice::Other,U"",0,30);say("tired");}
             else if(key=="challenge"){phase=Phase::Exchange;fight.playerStarts=true;drawing=30;}
             else{
                 if(key=="coins"){
                     say("spare",Voice::Player);
-                    constexpr const char* excuses[]={"liar","never","apprentice","lastCoin"};
-                    say(excuses[random(4)]);
+                    if(needsMints){
+                        say("mints",Voice::Player);say("obvious");loan=true;
+                    }else{
+                        constexpr const char* excuses[]={"liar","never","apprentice","lastCoin"};
+                        say(excuses[record.insults(4)]);
+                    }
                 }
                 phase=Phase::Leave;
             }
@@ -249,7 +260,7 @@ struct Encounter {
         fence(record);
     }
     void step(Record& record,audio::Effects& effects){
-        if(phase==Phase::Exchange&&ready()&&menuTicks)--menuTicks;
+        if((phase==Phase::Talk||phase==Phase::Exchange)&&ready()&&menuTicks)--menuTicks;
         if(!pages.empty())pages.step();
         else if(animation){
             const int t=elapsed();

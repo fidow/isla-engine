@@ -943,7 +943,7 @@ static void checkShipyardPassages(){
     };
     CHECK(title()==U"luces");
     visit->location=Location::Island;visit->screen.camera=0;
-    visit->hero.pos=island::approach870;visit->road.enter(visit->hero.pos,false);
+    visit->hero.pos=island::approach870;visit->enterRoad();
     visit->click({204,142});
     for(int t=0;t<180;++t)visit->step();
     CHECK(visit->location==Location::Shipyard&&visit->shipyardDiscovered&&!visit->yard.met);
@@ -2496,7 +2496,7 @@ int main(){
         bout.draw(game.screen,{},history);
         bout.skip(history);
         CHECK(!bout.active()&&history.defeats==1);
-        bout.begin(10);bout.pages.clear();bout.phase=duel::Encounter::Phase::Exchange;
+        bout.begin(10,history);bout.pages.clear();bout.phase=duel::Encounter::Phase::Exchange;
         bout.advance(history);
         int attack=bout.fight.pending;
         CHECK(attack>=0);
@@ -2517,7 +2517,12 @@ int main(){
     save();
     // Las versiones antiguas no guardaban el descubrimiento ni la semilla de visitas.
     auto legacyRecord=[&](){
+        // Reconstruir los campos antiguos sin /R ni sorteos de los viajeros.
+        const auto rng=record.insults;
+        const int visits=game.road.visits;
+        record.insults={};game.road.visits=0;
         auto data=saveGame(game);
+        record.insults=rng;game.road.visits=visits;
         std::string suffix=" @HOUSE";
         if(game.shop.visitSeed!=store::Shop::initialSeed)
             suffix=" @SHOP "+std::to_string(game.shop.visitSeed)+suffix;
@@ -3508,7 +3513,7 @@ int main(){
         };
         auto map=[&](){
             run.location=Island;run.screen.camera=0;
-            run.hero.pos=island::approach870;run.road.enter(run.hero.pos,false);
+            run.hero.pos=island::approach870;run.enterRoad();
             run.click({204,142});tick(180);
             CHECK(run.location==Shipyard&&market.busy()&&saveGame(run).empty());
         };
@@ -3625,7 +3630,7 @@ int main(){
         CHECK(stairs->voyage.options().size()==4);
         stairs->skip();CHECK(stairs->voyage.options().size()==4);
         sold->location=Island;sold->hero.pos=island::approach872;
-        sold->road.enter(sold->hero.pos,false);
+        sold->enterRoad();
         sold->click({70,126});
         int prompts=0;
         bool title=false,crossing=false,debate=false;

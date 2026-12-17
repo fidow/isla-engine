@@ -8,6 +8,16 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    # Pausar el reloj solo para comparar la misma instantánea antes y después de F4.
+    page.add_init_script("""
+        const realNow = performance.now.bind(performance);
+        const origin = Date.now() - realNow();
+        let frozen = null, paused = 0;
+        performance.now = () => (frozen ?? realNow()) - paused;
+        Date.now = () => Math.floor(origin + performance.now());
+        window.holdMap = () => { frozen = realNow(); };
+        window.resumeMap = () => { paused += realNow() - frozen; frozen = null; };
+    """)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
@@ -18,7 +28,7 @@ with sync_playwright() as pw:
         page.click('#save')
         record=page.evaluate("localStorage.getItem('isla.coast.save')")
         assert record and record.split()[2]==str(room),record
-        print(record)
+        assert not errors,errors
         return record
     def snap(name):
         canvas.screenshot(path=root/'build'/f'{name}.png')
@@ -33,6 +43,26 @@ with sync_playwright() as pw:
         page.click('#load')
         page.wait_for_timeout(400)
         save(room)
+    # LS 200. Un viajero que se aproxima a la bifurcación, antes de la clase.
+    initial=state.copy()
+    state[9]='0'
+    state[-102]='1'
+    state[-49]+='/R:4:0:-1:0:1:0:0:3:49:86:1:0:1:72:86'
+    load(85,72,86)
+    page.wait_for_timeout(800)
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(150)
+    page.keyboard.press('2')
+    page.wait_for_timeout(150)
+    for _ in range(3):
+        click(130,53)
+        page.wait_for_timeout(120)
+    snap('road-mints')
+    click(130,53)
+    page.wait_for_timeout(150)
+    loan=save(85).split()
+    assert loan[9]=='2' and '/R:4:1:' in loan[-49],loan
+    state=initial
     # Partida en la bifurcación, recién terminada la clase.
     state[9]='173'
     state[-44:-42]=['1','1']
@@ -76,13 +106,22 @@ with sync_playwright() as pw:
     snap('road-end')
     press('6')
     press('Escape')
+    page.evaluate('holdMap()')
     snap('road-return')
     result=save(85).split()
-    assert int(result[-65]).bit_count()==3 and result[-64]=='130',result
-    assert result[3:5]==state[3:5] and result[-61]==f'1:2:{0x43de35f7}:{0x3da4f63e}' and not errors,(result,errors)
+    # El ataque sorteado puede pertenecer al repertorio inicial. El saludo
+    # y el tiempo del menú ya consumen el mismo generador que los insultos.
+    assert int(result[-65])&130==130 and int(result[-65]).bit_count() in (2,3) and result[-64]=='130',result
+    assert result[3:5]==state[3:5] and result[-61].startswith('1~:2:') and '/R:4:1:' in result[-49],result
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
+    page.evaluate('holdMap()')
     page.click('#load')
-    page.wait_for_timeout(450)
+    page.wait_for_timeout(300)
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
     assert save(85).split()==result
+    page.evaluate('resumeMap()')
+    page.wait_for_timeout(240)
+    assert save(85).split()[-49]!=result[-49]
     browser.close()
+    print('OK préstamo de mentas, duelo, rendición y reanudación del mapa')

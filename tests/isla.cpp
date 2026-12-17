@@ -43,6 +43,115 @@ static void checkRoadPursuit(){
     CHECK(game.hero.pos==goal&&game.road.following==-1);
     CHECK(game.road.phase==duel::Encounter::Phase::Talk&&!game.road.pages.empty());
 }
+static void checkRoadCoins(){
+    auto visit=[](bool unlocked,bool bought){
+        auto scene=std::make_unique<Coast>();
+        auto& game=*scene;
+        game.key('v');
+        game.location=Location::Island;
+        game.hero.pos=island::approach866;
+        game.purse.balance=0;
+        game.shop.mintUnlocked=unlocked;
+        game.shop.mintBought=bought;
+        for(int i=1;i<=3;++i){
+            game.enterRoad();
+            CHECK(game.road.visits==i&&!game.road.count);
+        }
+        game.enterRoad();
+        CHECK(game.road.visits==4&&game.road.count==1&&!game.road.trained);
+        return scene;
+    };
+    auto reload=[](Coast& game){
+        const auto data=saveGame(game);
+        CHECK(!data.empty());
+        auto restored=loadGame(data);
+        CHECK(restored&&restored->location==Location::Island&&restored->hero.pos==game.hero.pos);
+        CHECK(restored->purse.balance==game.purse.balance);
+        const auto& a=game.road;
+        const auto& b=restored->road;
+        CHECK(a.visits==b.visits&&a.meetings==b.meetings&&a.opponent==b.opponent);
+        CHECK(a.askedSpeech==b.askedSpeech&&a.count==1&&b.count==1);
+        const auto& before=a.walkers[0];
+        const auto& after=b.walkers[0];
+        CHECK(before.name==after.name&&before.color==after.color&&before.wait==after.wait);
+        CHECK(before.actor.pos==after.actor.pos&&before.actor.path==after.actor.path);
+        CHECK(saveGame(*restored)==data);
+        const auto offset=data.find("/R:");
+        CHECK(offset!=std::string::npos);
+        for(auto bad:{"/R:3:0:-1:0:1","/R:4:2:-1:1:0","/R:4:0:-1:0:1:0:0:3:320:80:0:1:0",
+                      "/R:4:0:-1:0:1:0:0:3:72:86:0:1:99999","/R:4:0:-1:0:1:64:0:3:72:86:0:1:0"}){
+            auto malformed=data;
+            malformed.replace(offset,data.find(' ',offset)-offset,bad);
+            CHECK(!loadGame(malformed));
+        }
+        return restored;
+    };
+    auto meet=[](Coast& game){
+        auto& traveller=game.road.walkers[0];
+        traveller.wait=0;
+        traveller.actor.pos=game.hero.pos;
+        traveller.actor.path.clear();
+        game.step();
+        CHECK(game.road.phase==duel::Encounter::Phase::Talk&&!game.road.pages.empty());
+        game.skip();
+        CHECK(game.road.ready()&&game.road.opponent>=0);
+    };
+    auto menu=[](const Coast& game,std::vector<std::string> expected){
+        CHECK(game.road.ready()&&game.road.topics()==expected);
+    };
+    auto line=[](const Coast& game,const char* key,Voice voice){
+        CHECK(!game.road.pages.empty());
+        const auto& page=game.road.pages.current();
+        CHECK(page.voice==voice&&page.text==duel::road::lines.at(key).front());
+        CHECK(game.purse.balance==0);
+    };
+    // LS 200. La pregunta sobre el habla pirata se agota para los demás encuentros.
+    auto scene=visit(true,false);
+    scene->step();
+    CHECK(!scene->road.walkers[0].actor.path.empty());
+    scene=reload(*scene);
+    auto& game=*scene;
+    meet(game);
+    menu(game,{"night","coins","sorry"});
+    game.key('1');game.skip();
+    menu(game,{"speech","coins","sorry"});
+    game.key('1');game.skip();
+    menu(game,{"coins","sorry"});
+    CHECK(game.road.askedSpeech&&game.road.meetings==1);
+    game.key('1');
+    line(game,"coins",Voice::Player);
+    game.click({100,70});line(game,"spare",Voice::Player);
+    game.click({100,70});line(game,"mints",Voice::Player);
+    game.click({100,70});line(game,"obvious",Voice::Other);
+    game.click({100,70});
+    CHECK(!game.road.active()&&game.location==Location::Island&&game.purse.balance==2);
+    CHECK(game.road.askedSpeech&&game.road.meetings==1&&game.road.opponent>=0);
+    auto next=reload(game);
+    meet(*next);
+    menu(*next,{"night","sorry"});
+    next->key('1');next->skip();
+    menu(*next,{"sorry"});
+    next->key('1');next->skip();
+    CHECK(!next->road.active()&&next->purse.balance==2&&next->road.meetings==2);
+
+    auto stranger=visit(false,false);
+    meet(*stranger);
+    menu(*stranger,{"night","coins","sorry"});
+    stranger->key('2');
+    stranger->click({100,70});line(*stranger,"spare",Voice::Player);
+    stranger->click({100,70});
+    CHECK(!stranger->road.pages.empty());
+    const auto& refusal=stranger->road.pages.current();
+    bool excuse=false;
+    for(auto key:{"liar","never","apprentice","lastCoin"})
+        excuse|=refusal.text==duel::road::lines.at(key).front();
+    CHECK(excuse&&refusal.voice==Voice::Other);
+    stranger->skip();
+    CHECK(!stranger->road.active()&&stranger->purse.balance==0);
+    auto stocked=visit(true,true);
+    meet(*stocked);
+    menu(*stocked,{"night","sorry"});
+}
 static void checkFireflies(Screen& screen){
     using woods::Glow;
     woods::Fireflies swarm;
@@ -656,6 +765,7 @@ int main(){
     checkBobIdle();
     checkReturnTitles();
     checkRoadPursuit();
+    checkRoadCoins();
     checkSkyShow();
     checkChurchExit();
     using enum Location;

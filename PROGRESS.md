@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.34 · Viajeros y préstamo para las mentas
+
+Los [viajeros](research/duelos.md#encuentros-en-el-mapa) comparten el generador de los duelos. Se conservan las rutas y las preguntas agotadas al guardar. Antes de la clase se pueden recibir dos doblones para las mentas si se conoce la necesidad, falta dinero y todavía no se han comprado.
+
 ## 0.62.33 · Réplicas y rendición en esgrima
 
 En los [duelos](research/duelos.md), los piratas protestan al oír un ataque de Carla y el jugador recibe el punto. La primera derrota por puntos conserva su frase aunque haya habido rendiciones previas. La lista de opciones, las decisiones del rival y las frases de derrota utilizan el generador guardado de los duelos.
