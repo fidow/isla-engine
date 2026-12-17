@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.18 · Avisos de la cocina
+
+En la sala 28, el cocinero visible se detiene al seleccionar la puerta y avisa antes de que Guybrush termine de acercarse. Desde X 520 vuelve a la cocina y cierra la puerta. Entre X 311 y 519 elige otra mesa. El aviso desde dentro espera medio segundo. Sus mensajes se pueden editar en el libro **Taberna** con las claves `kitchenInside` y `kitchenVisible`.
+
+`tests/pueblo.cpp` verifica cinco posiciones, las pausas, la orientación de ambos personajes, el sonido de cierre y el guardado de la espera corta. `tests/taberna.py` comprueba el aviso desde dentro y la cuenta atrás al recargar la partida en Chromium. Véanse [los guiones y los límites del temporizador](research/cortina.md).
+
 ## 0.62.17 · El cocinero tras la cortina y el eco del circo
 
 El cocinero espera tras la cortina al seleccionar la puerta de la cocina. Se mantiene detenido al acabar la orden y al guardar y cargar. Otra orden sobre el escenario reanuda el servicio desde esa posición con un nuevo sorteo de mesa. Al volver de la cocina también se reanuda el servicio. Véase [la secuencia en la sala 28](research/cortina.md).

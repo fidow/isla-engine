@@ -33,6 +33,23 @@ with sync_playwright() as pw:
         page.click('#load')
         page.wait_for_timeout(2400)
         save(room)
+    # El estado inicial de la partida 23 acaba en los cuatro campos del servicio.
+    assert state[:2]==['ISLA','23'] and state[-4:]==['0']*4
+    state[-4]='900'
+    load(28,580,125)  # La zona 10 del umbral está cerrada durante la exploración.
+    page.keyboard.press('o')
+    click(284,92)
+    page.wait_for_timeout(900)
+    snap('kitchen-warning')
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(300)
+    warning=save(28).split()
+    assert warning[-1]=='@RECHECK' and 0<int(warning[-5])<=300 and warning[-2]=='0',warning[-6:]
+    page.click('#load')
+    page.wait_for_timeout(500)
+    restored=save(28).split()
+    assert restored[-1]=='@RECHECK' and 0<int(restored[-5])<int(warning[-5])
+    state[-4]='0'
     def talk(x,y):
         page.keyboard.press('t')
         click(x,y)

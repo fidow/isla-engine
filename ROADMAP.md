@@ -52,7 +52,7 @@ En la [celda de la rata](research/carcel.md) se distinguen el repelente y el gro
 
 El [recorrido del tendero](game/rooms/seguimiento.hpp) atraviesa doce salas hasta la casa de Carla. El encuentro de SC 121 distingue dos conversaciones y conserva la visita en la partida. Al descubrir la casa se habilita el atajo 994 del mapa. El tendero puede retomar el último tramo y Guybrush recupera el control al volver al exterior. Falta comparar la cadencia y los giros durante el seguimiento con DOS.
 
-En la taberna se ha recuperado [la parada del cocinero al señalar la puerta](research/cortina.md). Quedan por contrastar la distancia que hace cambiar de ruta al cocinero y sus pausas al hablar con los piratas. Las nueve mesas ya distinguen los gestos de ida y vuelta de las posturas que se mantienen hasta el siguiente turno.
+En la taberna se han recuperado [los avisos del cocinero y sus rutas al señalar la puerta](research/cortina.md). Falta verificar si los dos temporizadores de salida se solapan en DOS. Quedan por contrastar la distancia que hace cambiar de ruta al cocinero y sus pausas al hablar con los piratas. Las nueve mesas ya distinguen los gestos de ida y vuelta de las posturas que se mantienen hasta el siguiente turno.
 
 En la tienda vudú se han recuperado los destellos y la sincronización de la esfera con las profecías. Queda comparar la duración de cada pausa y el resultado de interrumpir la consulta antes y después de que reaparezca la vidente.
 

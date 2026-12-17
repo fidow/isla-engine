@@ -16,6 +16,8 @@ acceptSword acceptIdol acceptGold rude mixture fuel glycol sweetener acid rum ac
 '081:SC#0089':"""staring wantNow upset introduce whatChuck tellStory whoPirate unwelcome meansChuck target drinkWhere face disturb putting - bullseye accident - aDrink mug everyone - so chuck becauseChuck chuckAgain once love did - afraid worse howDied sinister usedTo impress rid wrong - next secret tale onlyOne notHere sails stuck - well""",
 '082:SC#0090':"""yes yourself hat game advert goodbye latest adventureGame screens more wait never getIt sorryAd yesAgain"""
 }
+names['028:LS#0214']='kitchenInside'
+names['028:LS#0215']='kitchenVisible'
 out={}
 for key,words in names.items():
     for name,pages in zip(words.split(),texts[key],strict=True):

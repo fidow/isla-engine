@@ -8,7 +8,7 @@ inline std::string saveGame(const Coast& game){
     if(game.housePath.moving()||game.visitAtHouse.active()||game.pirates.active()||game.ratBusy()||game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.supplies.burning||game.voyage.active()||game.cabin.arrival||game.yard.busy()||game.yard.locked()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
        ||game.voodoo.active()||(game.location==Location::House&&game.house.busy())
        ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
-       ||game.location==Location::Ship||game.town.busy()||game.service.warning||game.food.arrival||(game.food.air&&game.food.place[Kitchen::Fish]==Kitchen::Counter))return {};
+       ||game.location==Location::Ship||game.town.busy()||game.service.blocking()||game.food.arrival||(game.food.air&&game.food.place[Kitchen::Fish]==Kitchen::Counter))return {};
     std::ostringstream out;
     auto& m=game.talk.memory;
     out<<"ISLA 23 "<<int(game.location)<<' '
@@ -69,6 +69,7 @@ inline std::string saveGame(const Coast& game){
     const auto& service=game.service;
     out<<' '<<food.outside<<' '<<food.jumps<<' '<<service.delay<<' '<<service.table
        <<' '<<service.elapsed<<' '<<service.open;
+    if(service.shortWait)out<<" @RECHECK";
     if(service.waiting)out<<" @CURTAIN";
     if(service.departure.x)out<<" @DETOUR "<<service.departure.x<<' '<<service.departure.y<<' '<<int(service.heading);
     if(cell.offeredMug&&!cell.mugs.otisFree)out<<" OFFERED";
@@ -353,6 +354,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(!food.outside&&food.place[Kitchen::Fish]!=Kitchen::Counter))return {};
         game->service.reset(delay,table);
         in>>std::ws;
+        if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),8,"@RECHECK")==0){
+            std::string tag;
+            if(!(in>>tag)||tag!="@RECHECK"||elapsed||delay>300||open)return {};
+            game->service.shortWait=true;
+            in>>std::ws;
+        }
         bool waiting=version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),8,"@CURTAIN")==0;
         if(waiting){
             std::string tag;
@@ -363,7 +370,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             std::string tag;
             Point from{};
             int heading;
-            if(!(in>>tag>>from.x>>from.y>>heading)||tag!="@DETOUR"||delay
+            if(!(in>>tag>>from.x>>from.y>>heading)||tag!="@DETOUR"||delay||game->service.shortWait
                 ||from.x<1||from.x>595||from.y<1||from.y>144||heading<0||heading>3
                 ||nearest(bar::walkmap,from).distance>2)return {};
             game->service.redirect(table,from,Direction(heading));

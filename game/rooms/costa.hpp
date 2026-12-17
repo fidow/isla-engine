@@ -1599,11 +1599,8 @@ class Coast : public Mirador {
                     if(verb==Walk&&service.open)arrive(Location::Kitchen,galley::approach894,galley::approach894);
                     else if(verb!=Walk)setDoor(service.open,verb==Open);
                 }else if(service.phase||verb==Open){
-                    service.warning=true;
-                    replyAt=service.phase?service.cook.pos:Point{600,130};replyColor=11;
+                    service.warn(hero.pos);
                     if(!service.phase)setDoor(service.open,true);
-                    talk.pages.say(Voice::Other,service.phase?U"¡Oye!":U"¡Oiga!");
-                    talk.pages.say(Voice::Other,service.phase?U"¡No entres en la cocina!":U"¡No puedes volver aquí!");
                 }
                 return;
             }
@@ -2028,6 +2025,7 @@ public:
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){
+        if(location==Location::Bar&&service.blocking())return;
         if(supplies.launch)return;
         if(housePath.moving()||visitAtHouse.blocking())return;
         if(yard.locked())return;
@@ -2165,6 +2163,7 @@ public:
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){
+        if(location==Location::Bar&&service.blocking()){talk.pages.clear();return;}
         if(supplies.launch){beginFlight();return;}
         if(housePath.moving())return;
         if(visitAtHouse.blocking()){visitAtHouse.skip();return;}
@@ -2241,6 +2240,7 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
+        if(location==Location::Bar&&service.blocking()){talk.pages.advance();return;}
         if(supplies.launch)return;
         if(housePath.moving())return;
         if(visitAtHouse.blocking()){
@@ -2685,6 +2685,30 @@ public:
         }
         if(location==Location::Deck)p.x=std::min(p.x,319+stew.cameraLimit()-screen.camera);
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
+        // LS 203 llama al cocinero al ordenar la marcha, antes de llegar a la puerta.
+        if(location==Location::Bar&&pending&&pending->id==323&&service.phase&&!service.behind()
+           &&!barTalk.memory.allTrials()){
+            pending=nullptr;food.usingItem=-1;
+            service.warn(hero.pos);
+        }
+    }
+    void kitchenWarning(){
+        const bool visible=service.phase!=0;
+        const int tick=++service.warningTicks;
+        const int speech=visible?9:15;
+        if(tick==speech){
+            replyAt=service.cook.pos;replyColor=11;
+            auto key=visible?tavern::Line::kitchenVisible:tavern::Line::kitchenInside;
+            for(const auto& text:tavern::script.at(key))talk.pages.say(Voice::Other,text);
+        }
+        if(visible){
+            if(tick==21)hero.path.clear();
+            if(tick==24)hero.facing=hero.pos.x<service.cook.pos.x?Right:Left;
+            if(tick<24)return;
+        }
+        if(tick<=speech||!talk.pages.empty())return;
+        if(!visible)setDoor(service.open,false);
+        service.afterWarning(town);
     }
     void step(){
         if(location==Location::Deck&&stepCannon())return;
@@ -2950,6 +2974,9 @@ public:
             return;
         }
         if(barTalk.active()){
+            if(location==Location::Bar&&!barTalk.memory.allTrials()&&!service.phase
+               &&barTalk.guest==tavern::Guest::Leaders)
+                service.waitForService(town,true);
             barTalk.step();
             if(!barTalk.portrait())town.tick(location);
             updateBarPose();
@@ -2979,13 +3006,15 @@ public:
         }
         if(location==Location::Bar&&!barTalk.memory.allTrials()){
             if(service.warning){
-                if(talk.pages.empty()){
-                    service.warning=false;
-                    if(!service.phase)service.reset(300,town.random(29));
-                }
+                kitchenWarning();
+            }else if(service.returning){
+                bool wasOpen=service.open;
+                service.step();
+                if(wasOpen!=service.open)effects.play(service.open?sounds::effect0002:sounds::effect0003);
+                if(!service.phase)service.start(town);
             }else if(pending&&pending->id==323&&service.behind()){
                 service.waitBehindCurtain();
-            }else if(!service.waiting){
+            }else if(!service.waiting&&(service.phase||!service.waitForService(town,pending&&pending->id==323))){
                 service.watchTable(hero.pos,town);
                 service.step();
                 if(!service.phase&&!service.delay&&!service.open&&service.elapsed)service.start(town);
@@ -3324,6 +3353,10 @@ public:
                 const auto& page=talk.pages.current();
                 bool hammock=page.pose==8;
                 screen.speech(page.text,(hammock?155:199)-screen.camera,70,hammock?12:14);
+                return;
+            }
+            if(location==Location::Bar&&service.warning&&!service.phase){
+                screen.speech(talk.pages.current().text,280,80,11);
                 return;
             }
             bool lookout=location==Location::Lookout;

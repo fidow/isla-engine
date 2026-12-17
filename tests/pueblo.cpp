@@ -39,10 +39,20 @@ static void checkUseDoors(){
     game.service.reset(300,0);
     toggle(Location::Bar,322,game.doorOpen);
     use(Location::Bar,323);
-    CHECK(game.service.warning&&!game.talk.pages.empty());
+    CHECK(game.service.warning&&game.service.open&&game.talk.pages.empty());
+    for(int tick=1;tick<15;++tick){
+        game.step();
+        CHECK(game.talk.pages.empty()&&game.service.open);
+    }
+    game.step();
+    CHECK(game.talk.pages.remainingPages()==2&&game.talk.pages.current().text==U"¡Oiga!");
+    game.click({30,90});
+    CHECK(game.talk.pages.current().text==U"¡No puedes volver aquí!");
     game.skip();
     game.step();
-    CHECK(!game.service.warning&&!game.service.open);
+    CHECK(!game.service.warning&&!game.service.open&&game.service.shortWait&&game.service.delay==300);
+    for(int tick=0;tick<300;++tick)CHECK(game.service.waitForService(game.town,true));
+    CHECK(!game.service.delay&&game.service.waitForService(game.town,true)&&game.service.delay==150);
     for(int tick=0;tick<600&&!game.service.behind();++tick)game.step();
     CHECK(game.service.behind()&&game.service.open);
     use(Location::Bar,323);
@@ -1176,11 +1186,67 @@ int main(){
     walk(210,69,true,75);
     CHECK(!game.talk.pages.empty()&&game.talk.pages.current().text==U"Acogedor.");
     game.skip();
+    // LS 203 y 215. La decisión se toma en el clic, no al llegar al umbral.
+    for(int x:{311,519,520,594,650}){
+        auto visit=loadGame(saveGame(game));CHECK(visit);
+        auto& run=*visit;
+        auto& chef=run.service;
+        chef.reset(0,0);
+        chef.open=true;
+        chef.phase=x>595?1:2;
+        chef.cook.pos={x,125};
+        chef.cook.path.push_back(bar::approach323);
+        run.hero.pos={330,137};
+        run.screen.camera=320;
+        run.click({285,91});
+        CHECK(chef.warning&&!run.pending&&chef.cook.path.empty()&&!run.hero.path.empty());
+        CHECK(chef.cook.facing==(x<330?Right:Left));
+        for(int tick=1;tick<9;++tick){
+            run.step();
+            CHECK(run.talk.pages.empty()&&chef.cook.pos.x==x&&saveGame(run).empty());
+        }
+        run.step();
+        CHECK(run.talk.pages.remainingPages()==2&&run.talk.pages.current().text==U"¡Oye!");
+        run.click({10,100});
+        CHECK(run.talk.pages.current().text==U"¡No entres en la cocina!");
+        run.skip();
+        for(int tick=10;tick<=20;++tick)run.step();
+        CHECK(!run.hero.path.empty()&&chef.warning);
+        auto stop=run.hero.pos;
+        run.step();
+        CHECK(run.hero.path.empty()&&run.hero.pos==stop);
+        for(int i=0;i<3;++i)run.step();
+        CHECK(!chef.warning&&run.hero.facing==(stop.x<x?Right:Left));
+        if(x<520){
+            CHECK(!chef.returning&&chef.phase==2&&chef.departure.x==x&&chef.elapsed==0);
+        }else{
+            CHECK(chef.returning&&chef.phase==3&&saveGame(run).empty());
+            run.click({285,91});run.key('o');run.skip();
+            CHECK(!run.pending&&chef.returning&&run.actions.selected==Verb::Walk);
+            for(int i=0;i<120&&chef.returning;++i)run.step();
+            CHECK(!chef.blocking()&&!chef.phase&&!chef.open&&chef.delay>=900&&chef.delay<=1500);
+            CHECK(run.effects.playing(sounds::effect0003)&&run.location==Location::Bar);
+        }
+    }
     walk(285,91,true,50);
     CHECK(game.service.warning&&!game.talk.pages.empty());
     game.skip();
     step(1);
     CHECK(!game.service.open);
+    {
+        auto afterWarning=saveGame(game);
+        CHECK(afterWarning.find("@RECHECK")!=std::string::npos);
+        auto copy=loadGame(afterWarning);
+        CHECK(copy&&copy->service.shortWait&&saveGame(*copy)==afterWarning);
+        copy->service.delay=1;
+        copy->barTalk.guest=tavern::Guest::Leaders;
+        copy->barTalk.pages.say(Voice::Other,U"Un momento.");
+        copy->step();copy->step();
+        CHECK(!copy->service.phase&&copy->service.delay==150);
+        copy->service.reset(0,0);
+        copy->step();
+        CHECK(!copy->service.phase&&copy->service.delay>=900&&copy->service.delay<=1500);
+    }
     for(int tick=0;tick<600&&!game.service.behind();++tick)game.step();
     CHECK(game.service.behind()&&game.service.open);
     save();

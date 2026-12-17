@@ -5,7 +5,33 @@ namespace lookout {
 struct Service {
     Actor cook{bar::chef,{595,125},Left};
     int delay=0,table=0,phase=0,elapsed=0;
-    bool open=false,warning=false,waiting=false;
+    bool open=false,warning=false,waiting=false,returning=false;
+    int warningTicks=0;
+    bool shortWait=false;
+    // LS 211 y 212 solo comprueban la conversación y la puerta al vencer el plazo.
+    bool waitForService(Town& town,bool busy){
+        if(delay>0){--delay;return true;}
+        if(!busy)return false;
+        if(shortWait)delay=150;
+        else start(town);
+        return true;
+    }
+    bool blocking()const{return warning||returning;}
+    void warn(Point hero){
+        warning=true;warningTicks=0;
+        if(!phase)return;
+        cook.path.clear();
+        cook.facing=hero.x<cook.pos.x?Left:Right;
+    }
+    // LS 215, 0047. Cerca de la cocina el regreso es parte de la secuencia.
+    void afterWarning(Town& town){
+        warning=false;
+        if(!phase){reset(300,town.random(29));shortWait=true;return;}
+        if(cook.pos.x<520){redirect(town.random(29),cook.pos,cook.facing);return;}
+        returning=true;phase=3;
+        if(cook.pos.x>bar::approach323.x) cook.path={bar::approach323};
+        else cook.walk(bar::walkmap,bar::approach323);
+    }
     // LS 217 vigila la mesa durante la ida. El último desvío sirve
     // de origen para repetir solo la parte pendiente al cargar.
     Point departure{};
@@ -28,7 +54,7 @@ struct Service {
     void reset(int ticks,int index){
         departure={};heading=Left;
         delay=ticks;table=index;phase=elapsed=0;
-        waiting=open=warning=false;
+        waiting=open=warning=returning=shortWait=false;warningTicks=0;
         cook.path.clear();
         cook.pos={595,125};
         cook.facing=Left;
@@ -50,7 +76,7 @@ struct Service {
         if(waiting)return;
         if(!phase){
             if(delay>0){--delay;return;}
-            phase=1;
+            phase=1;shortWait=false;
             open=true;
             cook.pos={660,100};
             cook.path.push_back(bar::approach323);

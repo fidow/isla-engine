@@ -741,5 +741,13 @@
   ],
   "yesAgain": [
     "Sí."
+  ],
+  "kitchenInside": [
+    "¡Oiga!",
+    "¡No puedes volver aquí!"
+  ],
+  "kitchenVisible": [
+    "¡Oye!",
+    "¡No entres en la cocina!"
   ]
 }
