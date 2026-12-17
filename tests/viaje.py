@@ -35,6 +35,9 @@ with sync_playwright() as pw:
                 assert frame.crop((0,y,320,y+8)).getcolors(9999) and any(
                     count>65 and color==(87,255,255)
                     for count,color in frame.crop((0,y,320,y+8)).getcolors(9999)),(name,y)
+        if name in ('sopa-nube','sopa-despertar','sopa-levantarse'):
+            ink=sum(n for n,c in frame.crop((0,155,145,188)).getcolors(9999) if max(c)>100)
+            assert (ink==0 if name=='sopa-nube' else ink>100),(name,ink)
         if name=='viaje-titulo':
             assert sum(n for n,(r,g,b) in frame.getcolors(100000) if b>r+45 and b>g+45)>800
         if name=='viaje-diario':
@@ -115,8 +118,10 @@ with sync_playwright() as pw:
         press('p')
         click(x,y)
         page.wait_for_timeout(1050)
+    # El final del registro admite extensiones como @CARGO. El bloque
+    # de la receta y las provisiones ocupa los campos 38 a 44 de ISLA 23.
     record=save(7)
-    assert record.split()[-171:-166]==['1']*5,record
+    assert record.split()[40:45]==['1']*5,record
     page.click('#load')
     page.wait_for_timeout(500)
     click(14,130)
@@ -125,7 +130,7 @@ with sync_playwright() as pw:
     save(19)
     click(105,60)
     page.wait_for_timeout(3300)
-    assert save(7).split()[-171:-166]==['1']*5
+    assert save(7).split()[40:45]==['1']*5
     # Desde aquí no se modifica la partida ni la posición. Se espera un guardado nuevo.
     def checkpoint(room):
         page.evaluate("localStorage.removeItem('isla.coast.save')")
@@ -134,7 +139,7 @@ with sync_playwright() as pw:
             page.click('#save')
             record=page.evaluate("localStorage.getItem('isla.coast.save')")
             if record and record.split()[2]==str(room):
-                print('Sala',room,record.split()[3:5],record.split()[-172],flush=True)
+                print('Sala',room,record.split()[3:5],record.split()[39],flush=True)
                 return record.split()
         snap('barco-fallo')
         raise AssertionError((room,record))
@@ -145,7 +150,7 @@ with sync_playwright() as pw:
     move(14,130,19)
     move(192,35,17)
     snap('barco-mastil')
-    assert move(155,20,17,'p')[-172][8]=='1'
+    assert move(155,20,17,'p')[39][8]=='1'
     record=move(145,130,19)
     camera=max(0,min(32,int(record[3])-160))
     move(158-camera,71,9)
@@ -153,14 +158,14 @@ with sync_playwright() as pw:
     move(205,124,8)
     move(285,123,8,'o')
     snap('barco-bodega')
-    assert move(285,123,8,'l')[-172][-1]=='1'
+    assert move(285,123,8,'l')[39][-1]=='1'
     move(201,56,9)
     move(235,78,14)
     move(96,99,14,'p')
     pantry=move(59,64,14,'o')
     snap('barco-cocina')
     move(78,75,14,'p')
-    assert move(166,156,14,'o')[-172][:4]=='1110'
+    assert move(166,156,14,'o')[39][:4]=='1110'
     move(170,165,14,'l')
     snap('barco-llave')
     move(25,92,9)
@@ -169,7 +174,7 @@ with sync_playwright() as pw:
     press('u')
     click(175,165)
     click(272,92)
-    assert checkpoint(7)[-172][4]=='1'
+    assert checkpoint(7)[39][4]=='1'
     def check_chest(name,inside):
         with Image.open(root/f'build/{name}.png') as image:
             frame=image.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
@@ -196,7 +201,7 @@ with sync_playwright() as pw:
     check_chest('barco-armario',True)
     move(287,110,7,'p')
     move(150,121,7,'o')
-    assert move(150,121,7,'l')[-172]=='111111111111'
+    assert move(150,121,7,'l')[39]=='111111111111'
     snap('barco-baul')
     check_chest('barco-baul',False)
     page.wait_for_timeout(2500)  # Dejar que desaparezca el aviso de guardado.
@@ -212,13 +217,13 @@ with sync_playwright() as pw:
     press('Escape')
     page.click('#load')
     page.wait_for_timeout(500)
-    assert checkpoint(7)[-172]=='111111111111'
+    assert checkpoint(7)[39]=='111111111111'
     # Desde el papel hasta el primer avistamiento. El guardado de cocina anterior
     # sigue disponible para comprobar la otra ruta al premio al final.
     move(14,130,19)
     move(158,71,9)
     move(205,124,8)
-    assert int(move(102,105,8,'p')[-173])==256
+    assert int(move(102,105,8,'p')[38])==256
     move(201,56,9)
     move(235,78,14)
     inventory=4
@@ -233,7 +238,7 @@ with sync_playwright() as pw:
         select_item(number,row)
         click(196,94)
         record=checkpoint(14)
-        assert int(record[-173])==expected,record[-173]
+        assert int(record[38])==expected,record[38]
         return record
     mix(1,1,1281)
     mix(1,1,1281)
@@ -254,10 +259,12 @@ with sync_playwright() as pw:
     press('Escape',900)
     snap('sopa-despertar')
     click(135,99)
-    assert int(checkpoint(14)[-173])==1279
+    press('o',250)
+    snap('sopa-levantarse')
+    assert int(checkpoint(14)[38])==1279
     move(25,92,9)
     sight=move(271,55,19)
-    assert int(sight[-173])==1791 and int(sight[3])>=320
+    assert int(sight[38])==1791 and int(sight[3])>=320
     page.wait_for_timeout(2600)
     snap('sopa-isla')
     page.click('#load')
@@ -268,8 +275,8 @@ with sync_playwright() as pw:
     page.click('#load')
     page.wait_for_timeout(450)
     assert checkpoint(14)==pantry
-    assert move(77,74,14,'o')[-172][:4]=='1110'
-    assert move(165,156,14,'o')[-172][:4]=='1110'
+    assert move(77,74,14,'o')[39][:4]=='1110'
+    assert move(165,156,14,'o')[39][:4]=='1110'
     assert not errors,errors
     browser.close()
     print('OK viaje')

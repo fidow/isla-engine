@@ -320,7 +320,7 @@ int main(){
                       "0010000000000","0000100000000","010000000000x","01000000000000"})
             CHECK(!ship.decode(legacy+"1@"+bad,true));
     }
-    for(bool first:{true,true,false,false,true,true,false,false}){
+    for(bool first:{true,true,true,false,false,false,true,true,true,false,false,false}){
         stock.stepGalley();
         CHECK(stock.firstGalleyFrame()==first);
     }
@@ -382,6 +382,43 @@ int main(){
         }
         scene.step(hero,surface,stock);
         CHECK(scene.stage==PassageScene::Sleeping&&stock.galleyTick==0);
+        CHECK(!scene.hidesVerbs()&&!scene.waking());
+        isla::ScriptRandom expected;
+        int next=15;
+        for(int i=0;i<24;++i){
+            while(scene.tick+1<next){
+                scene.step(hero,surface,stock);
+                CHECK(scene.text.empty()&&scene.random==expected);
+            }
+            scene.step(hero,surface,stock);
+            const char* names[]={"sleep1","sleep2","sleep3","sleep4","sleep5"};
+            auto name=names[expected(5)];
+            CHECK(!scene.text.empty()&&scene.text.current().text==departure::lines.at(name).front());
+            CHECK(scene.random==expected);
+            while(scene.text.current().duration>1){
+                scene.step(hero,surface,stock);
+                CHECK(scene.random==expected);
+            }
+            scene.step(hero,surface,stock);
+            next=scene.tick+60+8*expected(16);
+            CHECK(scene.nextSound==next&&scene.random==expected);
+        }
+        scene.advance(false,stock);
+        CHECK(scene.waking()&&!scene.hidesVerbs());
+        for(int t=1;t<=46;++t){
+            scene.step(hero,surface,stock);
+            CHECK(scene.text.empty()==(t<46));
+            CHECK(scene.random==expected);
+        }
+        CHECK(scene.stage==PassageScene::Awake);
+        scene.advance(false,stock);scene.step(hero,surface,stock);
+        CHECK(!scene.busy());
+        scene.sight(hero);surface.camera=0;
+        CHECK(scene.hidesVerbs()&&hero.path.empty());
+        for(int t=1;t<=3;++t){
+            scene.step(hero,surface,stock);
+            CHECK(surface.camera==(t==3?4:0));
+        }
     }
     stock.cereal=stock.prize=stock.moved=stock.paper=stock.flag=stock.wine=true;
     std::array<int,8> order{88,105,108,182,251,391,409,904};

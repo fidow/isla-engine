@@ -27,6 +27,8 @@ def partial(room,names,code,feature):
 coast='game/rooms/costa.hpp'
 partial(10,'SC6',coast,'Objeto de llegada en el bosque, cancelación de la orden y limpieza de selecciones de costa en arrive')
 partial(10,'SC7',coast,'Registro de la sala lógica anterior al cambiar de escenario en arrive, con usos en el bar y la tienda de vudú')
+partial(10,'SC18',coast,'Receta y avistamiento en modo 1 con cancelación y panel oculto, despertar en modo 2 conservando la orden')
+partial(10,'SC19',coast,'Fin de receta y avistamiento con panel, orden y cámara de la escena, fin del despertar sin cancelar la orden')
 partial(10,'SC9',coast,'Lista de seis objetos del barco, desplazamiento de una fila, límites y visibilidad de las flechas')
 town='game/rooms/pueblo.hpp'
 kitchen='game/rooms/cocina.hpp'
@@ -506,8 +508,10 @@ partial(7,'OC83 OC87 OC91',coast,'Traslado, apertura e inspección del baúl y l
 partial(84,'EN','game/puzzles/receta.hpp','Composición del pergamino en diecinueve líneas')
 partial(84,'EX','engine/graphics/screen.hpp','Restauración del contexto de dibujo al cerrar la receta y regreso al panel de verbos e inventario')
 partial(8,'OC94',coast,'Recogida de una porción para la olla')
-partial(14,'OC176 SC105 LS201 LS202','game/puzzles/sopa.hpp','Receta, consumo, vapor y despertar')
-partial(19,'EN LS206 OC268',coast,'Vista desde cubierta y llegada ante la isla')
+partial(14,'OC176 SC105','game/puzzles/sopa.hpp','Receta, consumo, vapor, viaje y regreso al sueño en la cocina')
+partial(14,'LS201 LS202','game/puzzles/sopa.hpp','Sorteos separados de mensaje y espera al dormir, doce cesiones y pausa al despertar en modo 2')
+partial(19,'EN OC268',coast,'Vista desde cubierta y llegada ante la isla')
+partial(19,'LS206','game/puzzles/sopa.hpp','Pausa inicial, marcha, cámara hacia la isla y dos páginas del avistamiento en modo 1')
 partial(19,'LS205 OC261',coast,'Descanso de los tripulantes y puerta del camarote')
 partial(7,'LS200 OC80 OC81 OC82 OC85 OC88 OC89 OC90 OC92 OC165 SC145',coast,'Entrada, objetos del escritorio, baúl, armario con llave, cama, diario, marcapágina y salida')
 partial(85,'OC870',coast,'Acceso desde las luces al astillero')

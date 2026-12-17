@@ -28,8 +28,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0014,parcial,game/rooms/costa.hpp,Selección de opciones y asociación de clics en la escena al verbo 123 en el diálogo de Bob,src/salas/DISK_0001/LE/LF_0010/SC_0014.sc,00cbb0ba84f7279c6e395b829f2dae44d5d040918eb520c4814fd2a1c19057d6
 10,SC_0016,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0001/LE/LF_0010/SC_0016.sc,2fddc2bf6ccabee0b748e46122c9ca9453a61bd8a4fa0948429d48ff9e41cc12
 10,SC_0017,parcial,game/rooms/meathook.hpp,"Modo 7 en la casa de Meathook, cambio de verbos normales a especiales",src/salas/DISK_0001/LE/LF_0010/SC_0017.sc,cc3bcfd018e599c3ec9278c06b04d373169d2f5afd8120d7787ce82a75cf7a56
-10,SC_0018,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0018.sc,6c7f33940fc2fe4341854b9284835499a5543d7feaa648c0ba9d647bda354916
-10,SC_0019,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0019.sc,9526f25a1b071b62cfcdccbd79e21c5684f638aa3fcbbb3ab4ffef82e85080c9
+10,SC_0018,parcial,game/rooms/costa.hpp,"Receta y avistamiento en modo 1 con cancelación y panel oculto, despertar en modo 2 conservando la orden",src/salas/DISK_0001/LE/LF_0010/SC_0018.sc,6c7f33940fc2fe4341854b9284835499a5543d7feaa648c0ba9d647bda354916
+10,SC_0019,parcial,game/rooms/costa.hpp,"Fin de receta y avistamiento con panel, orden y cámara de la escena, fin del despertar sin cancelar la orden",src/salas/DISK_0001/LE/LF_0010/SC_0019.sc,9526f25a1b071b62cfcdccbd79e21c5684f638aa3fcbbb3ab4ffef82e85080c9
 10,SC_0020,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0020.sc,6aec113197ede7b30796ea8032038b39bb32805d14e50e510947c2cc584efe35
 10,SC_0021,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0001/LE/LF_0010/SC_0021.sc,3c9fcfaaac8942b6679b6f71eaa8a7ddba059a89edfec9c2733d19c3aa1cada8
 10,SC_0022,parcial,game/rooms/meathook.hpp,"Doce verbos especiales del ave, posiciones, etiquetas y atajos",src/salas/DISK_0001/LE/LF_0010/SC_0022.sc,f8e7101f088e3eedb8a99524abe290c132463a6cf5f261aa03669abec919ebc1
@@ -841,10 +841,10 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 14,EN,parcial,game/rooms/costa.hpp,Inicio del fuego y la olla y activación de la preposición con para cuatro objetos,src/salas/DISK_0005/LE/LF_0014/RO/EN.sc,8edaafe6a0957fd1144568d7ec4558a32b225153457e7151a31c8fdb8c4945d1
 14,EX,parcial,game/rooms/costa.hpp,"Al salir vuelven los usos individuales de las mentas, el mapa y las camisetas",src/salas/DISK_0005/LE/LF_0014/RO/EX.sc,1ee9384b12e399e54a063e6153fc4c4867d091975dc8e5080364208e07eae934
 14,LS_0200,parcial,game/puzzles/receta.hpp,Animación alterna del fuego y la olla,src/salas/DISK_0005/LE/LF_0014/RO/LS_0200.sc,aa6c6338844f9fcd171a7b77c0cbf2401f36b0152aa3410a46fd1c337aca5782
-14,LS_0201,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor y despertar",src/salas/DISK_0005/LE/LF_0014/RO/LS_0201.sc,a0148f4a043adcfeebdda25001597a5ed4ff988f5021af533304c2508c175de9
-14,LS_0202,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor y despertar",src/salas/DISK_0005/LE/LF_0014/RO/LS_0202.sc,6d87403227f42bbb8cbf679917481ee7011434c62c11b5eaf9d70639208b0838
+14,LS_0201,parcial,game/puzzles/sopa.hpp,"Sorteos separados de mensaje y espera al dormir, doce cesiones y pausa al despertar en modo 2",src/salas/DISK_0005/LE/LF_0014/RO/LS_0201.sc,a0148f4a043adcfeebdda25001597a5ed4ff988f5021af533304c2508c175de9
+14,LS_0202,parcial,game/puzzles/sopa.hpp,"Sorteos separados de mensaje y espera al dormir, doce cesiones y pausa al despertar en modo 2",src/salas/DISK_0005/LE/LF_0014/RO/LS_0202.sc,6d87403227f42bbb8cbf679917481ee7011434c62c11b5eaf9d70639208b0838
 14,OC_0175,parcial,game/rooms/costa.hpp,"Armario de cocina, cereal, premio, cacerola y regreso",src/salas/DISK_0005/LE/LF_0014/RO/OC_0175.sc,531fc16b54d008aac10c8bdaf5fed7b05ebb232d26c7939be5745c30a84e7b9d
-14,OC_0176,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor y despertar",src/salas/DISK_0005/LE/LF_0014/RO/OC_0176.sc,b499000853cafb25196a2da26b332c791fc5b843f4e3b664e4067295269d3a93
+14,OC_0176,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor, viaje y regreso al sueño en la cocina",src/salas/DISK_0005/LE/LF_0014/RO/OC_0176.sc,b499000853cafb25196a2da26b332c791fc5b843f4e3b664e4067295269d3a93
 14,OC_0177,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0014/RO/OC_0177.sc,4bca52a99b471a0a24b16ba78c778d686571a1e1a66a5e36305b26c6e880e541
 14,OC_0178,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0014/RO/OC_0178.sc,5dd74124da323097588c63d24526355dd16c2c381944512b6a23423527b27f34
 14,OC_0179,parcial,game/rooms/costa.hpp,Quemar objetos en cocina y usar la masa en llamas en cubierta,src/salas/DISK_0005/LE/LF_0014/RO/OC_0179.sc,4dae402635ebce3ca206d09e3f3bc2a6b2f7939dd2ec8dbe88794e57c8499072
@@ -855,7 +855,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 14,OC_0184,parcial,game/rooms/costa.hpp,"Armario de cocina, cereal, premio, cacerola y regreso",src/salas/DISK_0005/LE/LF_0014/RO/OC_0184.sc,1d962e57e4db69678116f3e5f2d59a50b1303010fe8429619ed467ece864ecd6
 14,OC_0951,parcial,game/rooms/costa.hpp,Quemar objetos en cocina y usar la masa en llamas en cubierta,src/salas/DISK_0005/LE/LF_0014/RO/OC_0951.sc,138b2015931cb84536357670ca6a4528306763b712bee46bb3cbd171a5af9aae
 14,OC_0969,parcial,game/rooms/costa.hpp,"Armario de cocina, cereal, premio, cacerola y regreso",src/salas/DISK_0005/LE/LF_0014/RO/OC_0969.sc,539aa968cd9a0cdf892fdda9158d471bf27b45e8887cc0d38cc4948ac617ef36
-14,SC_0105,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor y despertar",src/salas/DISK_0005/LE/LF_0014/SC_0105.sc,b3ff923269a38ef41ea5fe1f9fa4a857afcdc0d834bbdd3ffc8c280d47a5d6e9
+14,SC_0105,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor, viaje y regreso al sueño en la cocina",src/salas/DISK_0005/LE/LF_0014/SC_0105.sc,b3ff923269a38ef41ea5fe1f9fa4a857afcdc0d834bbdd3ffc8c280d47a5d6e9
 14,SC_0147,parcial,game/puzzles/sopa.hpp,Cuatro cambios de paleta de la receta y restauración en SC 105,src/salas/DISK_0005/LE/LF_0014/SC_0147.sc,6cdde028389df3ecfda557b39a91cd702569b288ee0ce9ca6026b880ccd0846f
 17,EN,parcial,game/rooms/costa.hpp,"Bandera animada, recogida y regreso a cubierta",src/salas/DISK_0005/LE/LF_0017/RO/EN.sc,67e24a94f0a9d01d9f66a4ac9cb7fbde7d2fe132fcaa9311cf636b33096cba5c
 17,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0005/LE/LF_0017/RO/EX.sc,c3167e649887221206de479f1a6b4d492d02626caa8178856d17c72821b89e1b
@@ -866,7 +866,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 19,LS_0200,parcial,game/cinematics/viaje.hpp,Discusión de la tripulación antes de entrar al camarote,src/salas/DISK_0005/LE/LF_0019/RO/LS_0200.sc,b03e7d32787fdc0e816ed5d24ddccfaa7887024bdfea39127eaf453ce3b71849
 19,LS_0204,parcial,game/puzzles/tripulacion.hpp,Temas y respuestas de la tripulación antes y después de avistar la isla,src/salas/DISK_0005/LE/LF_0019/RO/LS_0204.sc,26867bf557990380362bf765ac7900ed1cbc4fc1ba36f5c8f487e6cc74a5f5a2
 19,LS_0205,parcial,game/rooms/costa.hpp,Descanso de los tripulantes y puerta del camarote,src/salas/DISK_0005/LE/LF_0019/RO/LS_0205.sc,03dea1cb3feb0986c38e4453ec1bc9f54eb247fac9e182262f7b4f908bb1d28b
-19,LS_0206,parcial,game/rooms/costa.hpp,Vista desde cubierta y llegada ante la isla,src/salas/DISK_0005/LE/LF_0019/RO/LS_0206.sc,9ae1e08ee635492cf98c1bb782f7cce19688a79f40143eaca854c192fcdef40d
+19,LS_0206,parcial,game/puzzles/sopa.hpp,"Pausa inicial, marcha, cámara hacia la isla y dos páginas del avistamiento en modo 1",src/salas/DISK_0005/LE/LF_0019/RO/LS_0206.sc,9ae1e08ee635492cf98c1bb782f7cce19688a79f40143eaca854c192fcdef40d
 19,LS_0250,parcial,game/cinematics/canon.hpp,"Mecha, cuenta atrás, humo y disparo en vacío en cubierta",src/salas/DISK_0005/LE/LF_0019/RO/LS_0250.sc,6e17d1fa49632ea6a0cd6b528075304dfc40f30d51b053fae7877278ce033ad6
 19,LS_0251,parcial,game/cinematics/canon.hpp,"Mecha, cuenta atrás, humo y disparo en vacío en cubierta",src/salas/DISK_0005/LE/LF_0019/RO/LS_0251.sc,fe03f5a8eee07556d183dea10d946c1fd0ed2775a7074ff9aa08c3e5bf9e795e
 19,OC_0260,parcial,game/rooms/costa.hpp,"Colocación y encendido de la mecha, carga en la boquilla y condiciones del lanzamiento",src/salas/DISK_0005/LE/LF_0019/RO/OC_0260.sc,5daed90ff37f83425bd54a3905b6781fe5ca326b67c7e92eacae6aa95495ff52

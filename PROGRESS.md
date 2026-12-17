@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.71 · Controles durante la travesía
+
+Al terminar la receta se cancela la acción pendiente. El panel desaparece durante la nube y vuelve mientras Guybrush duerme. El clic de despertar conserva la orden y deja transcurrir 36 pasos de animación y 10 con el traje habitual antes de la frase. El fuego y la olla cambian de imagen cada tres pasos. Cada ronquido termina antes de sortear la siguiente pausa.
+
+Windows x64 superó 14 de 14 pruebas, incluidos 24 ciclos de sueño. En Chromium pasaron `travesia.py` y `viaje.py`, con comprobaciones del panel durante la nube, el sueño y el despertar, del audio del título y de la llegada a cubierta.
+
+SC 18 y SC 19 tienen una asociación parcial para el viaje, el despertar y el avistamiento. Quedan 28 bloques sin asociar. Falta comparar la duración de estas escenas con DOS y revisar otros usos de los controles.
+
 ## 0.62.70 · Entradas laterales del bosque
 
 Al pasar de una sala a otra por `Coast::arrive`, el motor recuerda la sala de origen y cancela la acción pendiente, incluido el uso de la pala. En las entradas del bosque guarda el objeto de destino. Las entradas 669 y 668 dirigen al personaje hacia (27, 120) y (294, 120) respectivamente, ajustando la posición a la zona transitable.

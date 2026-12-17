@@ -495,7 +495,9 @@ Tras comprar el barco y reclutar a Carla, Otis y Meathook, baja por las escalera
 4. Usa **Coger** sobre el baúl que hay dentro del armario. Guybrush lo deja en el centro de la sala. Ábrelo y usa **Mirar**. En el inventario aparecen el papel y la canela. Pulsa el papel para leer la receta y haz clic para cerrarla.
 5. Puedes recoger la bandera subiendo por la escala de cuerda desde cubierta. En la bodega abre y examina el baúl del extremo derecho para obtener vino. La cacerola pequeña está en la cocina, debajo del armario. Estos tres objetos aparecen en la quinta página.
 
-En la cocina del barco, elige **Usar**, selecciona un ingrediente del inventario y pulsa sobre la olla. La receta contabiliza ocho grupos en cualquier orden. Puedes guardar entre aportaciones mientras el personaje esté quieto. Tras la secuencia pulsa para despertar y vuelve a cubierta para avistar la isla.
+En la cocina del barco, elige **Usar**, selecciona un ingrediente del inventario y pulsa sobre la olla. La receta contabiliza ocho grupos en cualquier orden. Puedes guardar entre aportaciones mientras el personaje esté quieto. Al añadir el último ingrediente se ocultan los verbos. Cuando vuelvan a aparecer, pulsa para despertar. Mientras Guybrush se levanta, los verbos permanecen visibles y el teclado no cambia la acción. Tras su comentario, vuelve a cubierta para avistar la isla.
+
+En `game/puzzles/sopa.hpp`, `PassageScene::hidesVerbs` identifica el modo 1 durante la escena de la receta y el avistamiento. `waking` identifica el modo 2 durante el despertar. LS 202 espera 15 pasos antes del primer ronquido. Al terminar el mensaje espera entre 60 y 180 pasos, en incrementos de ocho. Los dos sorteos usan `ScriptRandom` con estado local. Falta comparar su sincronización con los demás guiones de DOS.
 
 Todavía faltan el desembarco, la conversación libre con la tripulación y otras interacciones del barco. Para probar el inicio de la segunda parte con un estado preparado, ejecuta `python tests/viaje.py` con el servidor web en 8138 y Playwright con Chromium instalado.
 

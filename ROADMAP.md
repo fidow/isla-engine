@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En la [travesía](research/travesia.md) hay que comparar la nube, el sueño y el avistamiento con DOS. Queda extender la revisión de SC 18 y 19 a los modos 0 y 3 y a las secuencias anidadas.
+
 En los cambios de sala queda por comprobar el estado de los verbos durante las secuencias que no usan `Coast::arrive` y el momento exacto del primer paso en el bosque.
 
 En el [gimnasio](research/gimnasio.md) queda por comparar el ritmo de la llamada con DOS y comprobar la respuesta al intentar el cierre de la puerta exterior al salir desde F8.

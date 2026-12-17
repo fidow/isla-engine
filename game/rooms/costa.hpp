@@ -433,7 +433,9 @@ class Coast : public Mirador {
                 if(!before&&stew.complete()){
                     effects.stop(sounds::effect0031);
                     effects.play(sounds::effect0028);
-                    talk.pages.clear();crossing.start(hero);
+                    talk.pages.clear();
+                    clearSentence();
+                    crossing.start(hero);
                 }
             }
             return;
@@ -2701,6 +2703,7 @@ public:
     bool readingDocument()const{return supplies.reading||vendor.viewing;}
     void closeDocument(){supplies.reading=false;vendor.viewing=false;}
     void handleKey(char code){
+        if(crossing.busy())return;
         // SC 63 delega el teclado a SC 4. Las teclas del inventario
         // no son clics en el documento ni en el panel oculto.
         if(readingDocument())return;
@@ -2779,7 +2782,6 @@ public:
             }
             return;
         }
-        if(crossing.busy())return;
         if(voyage.active()){if(code>='1'&&code<='4')voyage.choose(code-'1');return;}
         if(cabin.arrival||supplies.carryingBox)return;
         if(supplies.chewing){supplies.chewing=1;return;}
@@ -2880,7 +2882,7 @@ public:
             else landing.skip();
             return;
         }
-        if(crossing.busy()){crossing.advance(true,supplies);return;}
+        if(crossing.busy()){advancePassage(true);return;}
         if(voyage.active()){voyage.skip();return;}
         if(cabin.arrival||supplies.carryingBox)return;
         if(supplies.chewing){supplies.chewing=1;return;}
@@ -3034,7 +3036,7 @@ public:
             else landing.click(p,secondary,hero,actions,screen.camera,location);
             return;
         }
-        if(crossing.busy()){crossing.advance(secondary,supplies);return;}
+        if(crossing.busy()){advancePassage(secondary);return;}
         if(cabin.arrival||supplies.carryingBox)return;
         if(supplies.chewing){supplies.chewing=1;return;}
         if(voyage.active()){
@@ -3313,6 +3315,17 @@ public:
         service.afterWarning(town);
     }
     void step(){trackInventory([&]{advanceScene();});}
+    void finishPassageCutscene(){
+        // SC 19, modo 1. La cubierta sigue limitada a la mitad derecha
+        // tras el avistamiento. LS 201 (modo 2) no cambia orden ni cámara.
+        clearSentence();
+        screen.camera=location==Location::Deck?192:0;
+    }
+    void advancePassage(bool skip){
+        bool hidden=crossing.hidesVerbs();
+        crossing.advance(skip,supplies);
+        if(hidden&&!crossing.hidesVerbs())finishPassageCutscene();
+    }
     void advanceScene(){
         if(readingDocument())return;
         if(location==Location::Shore)cablePalette.step();
@@ -3360,6 +3373,7 @@ public:
             town.traffic.stepHigh(!highArch.west&&!barTalk.memory.allTrials(),!encounter.met);
         else if(town.traffic.started())town.traffic.reset();
         if(highArch.moving){highArch.step(hero,screen);return;}
+        // EN 14 lanza LS 200 con F. El fogón sigue animado durante la escena.
         if(location==Location::Galley)supplies.stepGalley();
         if(location==Location::Hold&&supplies.stepHold(effects))narrateShip("holdSmell");
         if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step();
@@ -3429,7 +3443,9 @@ public:
             return;
         }
         if(crossing.busy()){
+            bool hidden=crossing.hidesVerbs();
             crossing.step(hero,screen,supplies);
+            if(hidden&&!crossing.hidesVerbs())finishPassageCutscene();
             if(crossing.stage!=departure::PassageScene::Vapour)crewThemeStarted=false;
             return;
         }
@@ -3774,7 +3790,11 @@ public:
             }
             return;
         }
-        if(crossing.busy()){crossing.draw(screen,hero,supplies);return;}
+        if(crossing.busy()){
+            crossing.draw(screen,hero,supplies);
+            if(!crossing.hidesVerbs())drawPanel();
+            return;
+        }
         if(supplies.reading){supplies.scroll(screen);return;}
         if(voyage.active()){voyage.draw(screen);if(!voyage.options().empty())drawPanel();return;}
         if(plunge.active()){plunge.draw(screen,actions);drawPanel();return;}

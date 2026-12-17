@@ -1,6 +1,7 @@
 #pragma once
 #include "game/puzzles/receta.hpp"
 #include "engine/dialogue/dialogue.hpp"
+#include "engine/core/random.hpp"
 #include <bitset>
 
 namespace lookout::departure {
@@ -97,7 +98,12 @@ struct PassageScene {
     bool reduceFlashes=false;
     Stage stage=Idle;
     int tick=0,nextSound=15;
-    unsigned random=71;
+    isla::ScriptRandom random;
+    // SC 105 y LS 206 usan cutscene(1). El sueño queda bajo el control
+    // de LS 201, que usa cutscene(2) solo desde el clic hasta la frase.
+    bool hidesVerbs()const{return (stage>=Vapour&&stage<=Days)||stage==Approach||stage==Land;}
+    bool waking()const{return stage==Rising||stage==Awake;}
+    static constexpr int riseSteps=12*3, dressPause=10, deckPause=3;
     Dialogue text;
     bool busy()const{return stage!=Idle;}
     void say(const char* key){
@@ -121,7 +127,8 @@ struct PassageScene {
         enter(Vapour);
     }
     void sight(Actor& hero){
-        hero.walk(deck::scene.map,{326,121});enter(Approach);
+        hero.path.clear();
+        enter(Approach);
     }
     void returnToGalley(Supplies& supplies){
         // SC 105, 023A. Volver a cargar la cocina reinicia LS 200.
@@ -157,16 +164,21 @@ struct PassageScene {
                 hero.path.clear();hero.pos=nearest(galley::scene.map,{197,136}).point;
                 hero.facing=Front;
                 if(tick==nextSound){
-                    random=(random*48271ull)%2147483647;
                     constexpr const char* sounds[]={"sleep1","sleep2","sleep3","sleep4","sleep5"};
-                    say(sounds[random%5]);nextSound+=100+int((random/5)%16)*8;
+                    say(sounds[random(5)]);
+                    nextSound=0;
+                }else if(!nextSound&&text.empty()){
+                    // LS 202 espera al mensaje antes de sortear la pausa.
+                    nextSound=tick+60+8*random(16);
                 }
                 break;
             case Rising:
                 hero.path.clear();hero.pos=nearest(galley::scene.map,{197,136}).point;hero.facing=Front;
-                if(tick>=35)enter(Awake);
+                if(tick>=riseSteps+dressPause)enter(Awake);
                 break;
             case Approach:
+                if(tick<deckPause)break;
+                if(tick==deckPause)hero.walk(deck::scene.map,{326,121});
                 hero.step();s.camera=std::min(s.camera+4,192);
                 if(hero.path.empty()&&s.camera==192)enter(Land);
                 break;
@@ -196,7 +208,7 @@ struct PassageScene {
         }
         if(!deckView)supplies.draw(s,Location::Galley,tick);
         else restingCrew(s,tick);
-        if(stage==Sleeping||stage==Rising){
+        if(stage==Sleeping||(stage==Rising&&tick<riseSteps)){
             Actor actor{asleep,hero.pos,Front,{},stage==Sleeping?0:tick*2,stage==Sleeping?1:3};
             actor.render(s,0,255,false);
             if(!text.empty())s.label(text.current().text,{162,105},15);

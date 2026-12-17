@@ -38,8 +38,8 @@ struct Supplies {
     }
     // LS 200 de la cocina sigue su propio ciclo aunque el actor cambie de ruta.
     unsigned galleyTick=0;
-    void stepGalley(){galleyTick=galleyTick%4+1;}
-    bool firstGalleyFrame()const{return galleyTick<=2;}
+    void stepGalley(){galleyTick=galleyTick%6+1;}
+    bool firstGalleyFrame()const{return galleyTick<=3;}
     int holdFrame()const{return holdTick?int((holdTick-1)/holdCycle):0;}
     bool stepHold(audio::Effects& effects){
         holdTick=holdTick%(3*holdCycle)+1;

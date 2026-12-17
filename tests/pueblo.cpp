@@ -4420,8 +4420,22 @@ int main(){
         using Trip=departure::PassageScene;
         cook(3,3);CHECK(sold->crossing.stage==Trip::Vapour&&saveGame(*sold).empty());
         CHECK(sold->effects.playing(sounds::effect0028));
+        CHECK(sold->crossing.hidesVerbs()&&sold->pendingAction==Verb::Walk);
+        sold->actions.selected=Verb::Look;
         sold->skip();sold->step();
         CHECK(sold->crossing.stage==Trip::Sleeping&&sold->music()==&mysteryMusic);
+        CHECK(sold->actions.selected==Verb::Walk&&!sold->crossing.hidesVerbs());
+        sold->actions.selected=Verb::Look;
+        sold->click({123,93});
+        auto stoveFrame=sold->supplies.galleyTick;
+        for(int t=0;t<46;++t){
+            sold->key('o');sold->step();
+            stoveFrame=stoveFrame%6+1;
+            CHECK(sold->supplies.galleyTick==stoveFrame);
+        }
+        CHECK(sold->crossing.stage==Trip::Awake&&sold->crossing.waking());
+        sold->click({123,93});sold->step();
+        CHECK(!sold->crossing.busy()&&sold->actions.selected==Verb::Look);
         sold=loadGame(almost);
         CHECK(sold&&!sold->stew.complete());
         cook(3,3);
