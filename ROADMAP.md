@@ -80,7 +80,7 @@ La [visita del sheriff a la cárcel](research/carcel.md) incluye las cuatro resp
 
 En la mansión, los dos robos comparten los [efectos del despacho](research/despacho.md) y el movimiento de cámara. El segundo robo conserva la salida por la ventana al saltar la búsqueda. Falta comparar la duración de las intervenciones y las animaciones con la edición original y revisar las llamadas restantes de la sala 53.
 
-En el astillero funcionan los cobros de la máquina de grog y la selección de banderines según la cámara. Los pasos 680 y 681 conectan los dos niveles. Falta contrastar con DOS la cadencia de los banderines y la prioridad de los clics donde coinciden el barco y los accesos.
+En el astillero, las [luces de la puerta](research/astillero_luces.md) se pueden probar desde F8. Falta determinar si existe una llamada indirecta a LS 202 durante la aventura. También funcionan los cobros de la máquina de grog y la selección de banderines según la cámara. Los pasos 680 y 681 conectan los dos niveles. Falta contrastar con DOS la cadencia de los banderines y la prioridad de los clics donde coinciden el barco y los accesos.
 
 En la sala 42 se aplican los cambios de paleta y la flotación del [final del contador de aire](research/aire.md). Falta confirmar en la ejecución original qué coordenada devuelve cada objeto al calcular la cuerda y comparar la cadencia con el original.
 

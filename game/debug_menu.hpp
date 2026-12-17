@@ -93,7 +93,9 @@ struct Navigator {
                 rect(8,y,304,17,i==row?0xff324368:0xff141e36);
                 s.label(number(i+1),{16,y+4},14);
                 s.label(items[i].label,{36,y+4},15);
-                s.label(items[i].owned?U"Ya tienes":U"+ Añadir",{242,y+4},items[i].owned?11:14);
+                auto action=items[i].toggle?(items[i].owned?U"Apagar":U"Encender")
+                                           :(items[i].owned?U"Ya tienes":U"+ Añadir");
+                s.label(action,{242,y+4},items[i].owned?11:14);
             }
             if(items.size()>6)s.label(U"Saldo: "+number(g.purse.balance),{213,28},11);
             else s.label(U"Saldo: "+number(g.purse.balance)+U"   F8 para jugar",{12,159},11);

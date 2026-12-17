@@ -475,6 +475,7 @@ partial(19,'LS205 OC261',coast,'Descanso de los tripulantes y puerta del camarot
 partial(7,'LS200 OC80 OC81 OC82 OC85 OC88 OC89 OC90 OC92 OC165 SC145',coast,'Entrada, objetos del escritorio, baúl, armario con llave, cama, diario, marcapágina y salida')
 partial(85,'OC870',coast,'Acceso desde las luces al astillero')
 partial(59,'EN LS201 SC56','game/rooms/astillero.hpp','Visita, selección de barco, financiación, negociación, carta y compra')
+partial(59,'LS202','game/rooms/astillero.hpp','Luces de la puerta activables desde F8, con dos grupos de tres imágenes y espera aleatoria. Sin arranque identificado en la partida')
 partial(59,'LS205','game/rooms/astillero.hpp','Tres selecciones de banderines por paso según el centro de la cámara')
 partial(59,'OC672 OC673 OC674 OC675 OC676 OC677 OC678',coast,'Descripciones antes y después de comprar el barco')
 partial(59,'OC679 OC712 OC683 OC800',coast,'Regreso al mapa, cartel, tarjeta y brújula')

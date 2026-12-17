@@ -5,6 +5,22 @@
 #include "game/puzzles/stan.hpp"
 
 namespace lookout::shipyard {
+// LS 202 no se inicia en EN. Solo la prueba opcional de F8 lo activa.
+struct DoorLights {
+    int image=0,remaining=0;
+    isla::ScriptRandom draw;
+    bool active()const{return image!=0;}
+    void start(bool open){
+        image=(open?687:684)+draw(3);
+        remaining=3*(1+draw(3));
+    }
+    void step(bool open){
+        // El guion vuelve a leer 682 cuando vence la espera de la imagen anterior.
+        if(active()&&--remaining==0)start(open);
+    }
+    void stop(){image=remaining=0;}
+};
+
 // Sala 59, EN, LS 201 y SC 56. Los objetos que admite Stan se comprueban en cada oferta.
 struct Yard:BranchDialogue {
     Yard():BranchDialogue(lines){}
@@ -220,6 +236,7 @@ struct Yard:BranchDialogue {
         hero.facing=Left;
         crossing=0;
     }
+    DoorLights lights;
     // LS 205 escoge tres imágenes por pasada, según el centro de la cámara.
     std::array<int,6> flags{};
     isla::ScriptRandom flagDraw;
@@ -257,6 +274,7 @@ struct Yard:BranchDialogue {
         auto tile=[&](int id){Town::tile(screen,scene,tiles,id);};
         if(!busy())tile(712);
         else tile(682);
+        if(lights.active())tile(lights.image);
         for(int id:flags)if(id)tile(id);
         if(!busy())return;
         auto index=nearest(scene.map,stan.pos).area;

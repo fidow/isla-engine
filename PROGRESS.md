@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.44 · Luces del astillero en modo debug
+
+La [rutina local 202](research/astillero_luces.md) de la sala 59 está disponible en la sesión de Stan con I y 7. El cambio entre puerta abierta y cerrada se aplica cuando termina la espera del fotograma anterior. La prueba mantiene separados los sorteos de los banderines. No se ha encontrado una llamada de inicio en los guiones y se conserva la imagen fija durante las visitas normales.
+
 ## 0.62.43 · Retrato de Elaine en la mansión
 
 Al entrar en la sala 23 se limpian los cuatro objetos del rostro y se deja de dibujar el decorado del vestíbulo. SC 116 espera al final de las frases antes de cada uno de los siete parpadeos. LS 200 muestra 955, 956, 955 y 954 en los pasos 3, 6, 9 y 12. Mantiene los ojos abiertos durante la espera final y conserva la imagen 954 hasta el siguiente parpadeo. La sonrisa aparece tras la pausa de «Tu rostro es demasiado…» y se mantiene hasta que Guybrush termina de contestar.

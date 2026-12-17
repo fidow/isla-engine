@@ -66,6 +66,8 @@ Pulsa **F6** o el botón **Presentación** de la web para ver la secuencia music
 
 Abre **F8** o pulsa **Debug** en la web. Elige un destino y pulsa **I** para añadir objetos al inventario. Cierra el menú con **F8**. Usa **F9** para volver al modo normal. **F2** guarda y **F4** carga la partida.
 
+Para probar las [luces del astillero](research/astillero_luces.md), abre **F8 → Equipo → Negociar con Stan**. Pulsa **I**, **7** y **F8**. Repite esas tres teclas para apagarlas. La animación solo se activa a petición en modo debug.
+
 ## Dónde hacer cambios
 
 | Directorio | Contenido |

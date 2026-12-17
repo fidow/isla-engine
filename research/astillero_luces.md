@@ -51,6 +51,12 @@ Las imágenes de las luces tienen idéntico origen y tamaño entre sí. En la re
 
 La comparación de índices de paleta muestra que 684 coincide con el recorte del fondo y 687 con la parte alta de 682. Las variantes 685 y 688 cambian 33 píxeles respecto a sus bases, mientras que 686 y 689 cambian 32. Los cambios se limitan a X de 7 a 39 e Y de 4 a 10 dentro de la franja. El resto de cada imagen conserva la versión de puerta correspondiente.
 
+## Prueba en el motor
+
+En F8, seleccionar Equipo y Negociar con Stan. Pulsar I y después 7 para encender las luces. F8 cierra el panel. Repetir I, 7 y F8 para apagarlas. El interruptor solo existe en una sesión de depuración del astillero. F9 devuelve la partida anterior.
+
+En [DoorLights](../game/rooms/astillero.hpp), el primer sorteo escoge una de tres imágenes, con posibilidad de repetición. El segundo elige una espera nominal de 3, 6 o 9 pasos a 30 Hz. El estado de la puerta se vuelve a consultar al vencer esa espera. La prueba usa un generador independiente para conservar los sorteos de los banderines. La salida al mapa detiene la rutina. El estado de las luces no se serializa.
+
 ## Control reproducible
 
 Con los listados, la copia en `MONKEY` y Pillow, ejecutar `python -B research/astillero_luces.py` desde la raíz. El control compara las dos ramas binarias con el listado, enumera las llamadas directas locales y globales, contrasta los cambios de puerta y comprueba el orden de los OC, los bloques OI, las coordenadas del JSON y las diferencias de píxeles. No ejecuta el intérprete ni altera la partida.

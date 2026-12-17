@@ -67,6 +67,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        if(location==Location::Shipyard)yard.lights.stop();
         if(woods::contains(int(dest)))fireflies.enter(int(dest));
         if(dest==Location::Master)housePath.discovered=true;
         else if(visitAtHouse.phase==store::Visit::Leaving)visitAtHouse.phase=store::Visit::Idle;
@@ -2856,6 +2857,7 @@ public:
         }
         if(location==Location::Deck)screen.camera=stew.seen&&hero.pos.x>=320?192:std::clamp(hero.pos.x-160,0,stew.cameraLimit());
         if(location==Location::Shipyard){
+            yard.lights.step(yard.busy());
             yard.flutter(screen.camera);
             if(yard.crossing){yard.cross(hero);return;}
             if(yard.machineStep(screen.camera,hero.pos.x)){

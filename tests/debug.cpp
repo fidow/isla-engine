@@ -21,6 +21,44 @@ static bool indicaciones(){
 int main(){
     if(!indicaciones()){std::fputs("LS 207: dirección del navegante\n",stderr);return 1;}
     using namespace lookout::debug;
+    // Sala 59. F8 activa LS 202 sin consumir el azar de las banderas de LS 205.
+    {
+        auto scene=create(destinations[Stan]);
+        if(!scene||scene->location!=lookout::Location::Shipyard||!scene->yard.busy())return 634;
+        auto& yard=scene->yard;
+        auto& lights=yard.lights;
+        auto flags=yard.flagDraw;
+        auto herman=scene->landing.atlas.home.withHerman;
+        if(grants(*scene).size()<=6||grants(*scene)[6].owned||lights.active()||lights.remaining)return 635;
+        grant(*scene,6);
+        if(!grants(*scene)[6].owned||!lights.active())return 636;
+        unsigned images=0,delays=0;
+        for(int i=0;i<64;++i){
+            bool open=i%2==0;
+            int image=lights.image,delay=lights.remaining,first=open?687:684;
+            if(image<first||image>first+2||(delay!=3&&delay!=6&&delay!=9))return 637;
+            images|=1u<<(image-684);
+            delays|=1u<<(delay/3-1);
+            // Cambiar la puerta durante la espera solo afecta al próximo sorteo.
+            for(int t=1;t<delay;++t){
+                lights.step(!open);
+                if(lights.image!=image||lights.remaining!=delay-t)return 638;
+            }
+            lights.step(!open);
+        }
+        if(images!=63||delays!=7||yard.flagDraw!=flags)return 639;
+        grant(*scene,6);
+        lights.step(true);
+        if(grants(*scene)[6].owned||lights.active()||lights.remaining)return 640;
+        grant(*scene,6);
+        if(!lights.active()||yard.flagDraw!=flags||scene->landing.atlas.home.withHerman!=herman)return 641;
+        yard.leave(scene->hero);
+        for(int t=0;t<500&&scene->location==lookout::Location::Shipyard;++t){
+            yard.pages.clear();
+            scene->step();
+        }
+        if(scene->location!=lookout::Location::Island||lights.active()||lights.remaining)return 642;
+    }
     {
         struct Command {
             int start,row,item,target;
