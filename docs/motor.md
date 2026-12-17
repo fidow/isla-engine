@@ -918,7 +918,7 @@ La prueba de CTest `recorrido` crea una instancia nueva de `lookout::Coast`, igu
 
 Tras recibir la cabeza se restaura una copia del guardado y se comprueba que contiene la cabeza del navegante sin la llave. Los objetos son independientes. En la sala 25, LS 200 permite la bienvenida al haber entregado el miniídolo y LS 203 inicia SC 101 al entregar el folleto 860. El intercambio con Herman puede hacerse después. La comprobación de la llave al abrir la boca se mantiene.
 
-La partida original continúa sin cargar esas copias. Guybrush intercambia el recogeplátanos con Herman, rema al este y abre la boca gigante. En las catacumbas la prueba consulta el destino interno del navegante para elegir dónde pulsar. Así comprueba las seis salidas y la llegada al acantilado. La orientación visual de la cabeza requiere una comprobación aparte.
+La partida original continúa sin cargar esas copias. Guybrush intercambia el recogeplátanos con Herman, rema al este y abre la boca gigante. En las catacumbas la prueba lee los píxeles del mensaje del navegante y de «Ir a cueva» para elegir las seis salidas. En la variante con Herman también prueba la vuelta al vestíbulo por la entrada. La orientación visual de la cabeza requiere una comprobación aparte.
 
 En [ruta_fantasma.hpp](../tests/ruta_fantasma.hpp) Guybrush negocia el collar, se lo pone y aborda el barco. Consigue la llave con la brújula, da grog a la rata y engrasa la puerta para obtener las herramientas y abrir la caja. Después regresa con la raíz, recibe la botella, vuelve a Mêlée, interrumpe la boda y usa la cerveza contra LeChuck. La última comprobación carga una copia y exige que se conserve el estado final.
 
@@ -944,4 +944,4 @@ El último comando admite otra carpeta que contenga `prueba_recorrido.js` y `pru
 
 Cada partida empieza con un motor nuevo. La segunda fila exige hundir el barco, colocar otra roca y acertar al platanero. Se compara la primera frase de cada epílogo y se verifica en una copia que el guardado final conserva el destino del barco.
 
-La prueba llama a los controles del motor y consulta su estado para elegir respuestas y salidas del laberinto. El recorrido en Chromium verifica el código WebAssembly. Para probar la entrada desde el navegador y el dibujo del lienzo se utilizan las pruebas de interfaz, como `tests/puente.py`.
+La prueba llama a los controles del motor y consulta su estado para elegir respuestas de diálogo. Las salidas del laberinto se eligen con [las pistas en pantalla](../tests/ruta_pistas.hpp). El recorrido en Chromium verifica el código WebAssembly. Para probar la entrada desde el navegador y el dibujo del lienzo se utilizan las pruebas de interfaz, como `tests/puente.py`.

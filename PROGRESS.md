@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.27 · Seguir las pistas visibles del navegante
+
+Las dos partidas completas eligen las seis salidas del laberinto a partir de los píxeles de la frase del navegante y de «Ir a cueva» en la barra de acciones. La partida con Herman primero vuelve por la entrada al vestíbulo y entra de nuevo. Al ocultar por separado cada pista en pruebas locales, el recorrido se detuvo en la primera sala. [Método y límites](research/laberinto.md#lectura-de-las-pistas-en-pantalla).
+
 ## 0.62.26 · Dos partidas completas
 
 La [prueba de recorrido](tests/recorrido.cpp) cubre el regreso con la tripulación y el rescate de Herman desde partidas nuevas. La variante con Carla como primera recluta adelanta la esgrima al tesoro, comprueba que el interludio del escondrijo ocurre una vez y dispara dos veces desde la cima. Se verifica el diálogo del epílogo y el destino del barco tras recargar en otra instancia. La partida principal avanza mediante clics y teclas, sin restauraciones ni saltos de depuración.

@@ -80,3 +80,13 @@ Los gestos visibles sí tienen llamadas explícitas en [LS204](../src/salas/DISK
 - LS210 0214 y 0237 comprueban el valor 18. El salto de 0234 va al final, de modo que 023E es inaccesible. A partir de 26 se repite 038F. No convertir la segunda respuesta 18 en la 19.
 - La clase 10 se activa con 138 en cuatro posiciones (526 en 7, 528 en 5, 529 en 16 y 531 en 11). SC2 de la sala de archivo 10, 02BF–02D3, usa la posición pulsada en esos casos. En los demás, 02D9–0314 camina al objeto y comprueba la distancia 16. SC33 0033–004F también distingue ambas formas de andar. La propiedad corresponde a la posición, no solo al identificador del objeto.
 - Las puertas y estos detalles necesitan listas distintas. Los detalles no deben entrar en el sorteo de puertas ni en la indicación del navegante. El destino parte de la posición editada de la capa. El bloque opcional DETAILS guarda el contador y la identidad después de MAZE. El contador se limita a 26 porque todas las respuestas posteriores son iguales. Se aproxima la distancia de SC2 mediante distancia euclídea en píxeles. Queda comparar las zonas de alcance con la edición original.
+
+## Lectura de las pistas en pantalla
+
+Desde 0.62.27, [el recorrido](../tests/recorrido.cpp) consulta la cabeza equipada en la cuarta página del inventario. [La prueba visual](../tests/ruta_pistas.hpp) genera plantillas con las frases de mazeDirections y busca los píxeles de las letras y del contorno en las primeras 144 filas del fotograma. Desconoce la posición de la frase. Al cerrarse el mensaje desplaza el cursor desde el extremo indicado, en pasos horizontales de 16 píxeles y verticales de 24. Solo pulsa cuando las nueve filas de la barra de acciones coinciden con «Ir a cueva».
+
+La selección deja de consultar la puerta objetivo, las zonas de interacción, el siguiente paso de la ruta y el contador de aciertos. El recorrido comprueba el identificador de sala después de pulsar. En la partida que regresa con Herman se prueba primero el extremo opuesto. La cueva de entrada lleva al vestíbulo y permite volver a empezar.
+
+Como control negativo, en dos compilaciones locales de prueba se borraron los píxeles del mensaje y después solo los de la barra de acciones. Cada alteración impidió el primer cruce con el diagnóstico correspondiente.
+
+La prueba lee el fotograma de 320 × 200 del motor antes de escalarlo. Utiliza el mismo dibujado de texto para la plantilla, así que no detecta por sí sola una fuente equivocada en ambas imágenes. Cubre las indicaciones horizontales de estas dos partidas. No demuestra que todas las combinaciones de salas se puedan resolver con esa estrategia, ni que se pueda reconocer la posición de la cabeza sin consultar la frase.

@@ -82,6 +82,7 @@ struct Recorrido {
 #include "ruta_barco.hpp"
 #include "ruta_mono.hpp"
 #include "ruta_fantasma.hpp"
+#include "ruta_pistas.hpp"
 
 static void rutaPlaya(Recorrido& r){
     auto& g=r.g;
@@ -227,21 +228,20 @@ static void rutaCuevas(Recorrido& r){
     r.check(a.gate.mushrooms,"Inspeccionar las setas");
     for(int i=0;i<8&&g.screen.camera<620;++i)r.go(310,118,65);
     r.page(3);r.key('u');r.click(166,193);r.wait();
-    const auto& maze=a.caves;
-    r.check(maze.equipped,"Usar la cabeza del navegante");
+    r.check(a.caves.equipped,"Usar la cabeza del navegante");
     r.world(944,85);r.wait();
     r.check(g.location==L::Maze,"Entrar en las catacumbas");
-    for(int i=0;i<60&&g.location==L::Maze;++i){
-        auto door=maze.door(maze.target);
-        r.check(maze.equipped&&door&&maze.reachable(g.hero.pos,*door),"Indicación del navegante");
-        bool cross=maze.crossing(door->id);
-        int next=maze.progress+int(!cross);
-        int x=cross?(maze.side?3:316):door->origin.x+door->size.x/2-maze.side*320;
-        int y=cross?door->approach.y:door->origin.y+door->size.y/2;
-        r.go(x,y,next==6?70:39);
-        r.check(maze.progress==next,"Seguir la salida indicada");
+    if(r.alterna){
+        auto entrada=pistas::buscarCueva(r,true);
+        r.go(entrada.x,entrada.y,65);
+        r.world(944,85);r.wait();
+        r.check(g.location==L::Maze,"Volver al laberinto tras desandar el camino");
     }
-    r.check(g.location==L::Cliff&&maze.progress==6,"Llegar al acantilado");
+    for(int i=0;i<6;++i){
+        auto cave=pistas::buscarCueva(r);
+        r.go(cave.x,cave.y,i==5?70:39);
+    }
+    r.check(g.location==L::Cliff,"Llegar al acantilado con las indicaciones visibles");
     auto restored=lookout::loadGame(lookout::saveGame(g));
     r.check(restored&&restored->location==L::Cliff&&restored->landing.atlas.tribe.key,
             "Restaurar el acantilado tras seis cruces");
