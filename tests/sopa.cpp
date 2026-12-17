@@ -200,6 +200,12 @@ static int checkLandedBag(){
     auto restored=loadGame(saved);
     CHECK(restored&&restored->islandList&&restored->islandScroll==offset);
     CHECK(scan(*restored)==beach);
+    CHECK(restored->restoreTownOrder({409,940,721,683,800}));
+    const std::vector<int> sequence{409,940,721,683,800,859,860,861};
+    auto inherited=scan(*restored);
+    CHECK(std::search(inherited.begin(),inherited.end(),sequence.begin(),sequence.end())!=inherited.end());
+    auto loaded=loadGame(saveGame(*restored));
+    CHECK(loaded&&scan(*loaded)==inherited);
     return 0;
 }
 static int checkHermanMints(){

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.56 · Orden de recogida en Mêlée
+
+La lista muestra las nuevas adquisiciones en orden y se desplaza hasta la última. La carne conserva su puesto mientras está en la olla. Al embarcar, los folletos se añaden después de los objetos de Mêlée que viajan. El orden se conserva al desembarcar y al guardar.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `lista_melee.py`, `recogida_melee.py`, `orden_barco.py` y `equipaje.py`. El control de `research/inventario_seis.py` verificó en los discos los tramos de la cocina, la mansión, Stan y el muelle.
+
+Las partidas antiguas siguen funcionando. No se puede reconstruir el orden de las recogidas que se hicieron antes de registrar su historial.
+
 ## 0.62.55 · Inventario de seis filas en Mêlée
 
 La vista **Lista** reúne los objetos de las páginas de Mêlée. Las flechas, Q y A desplazan una fila sin cancelar el primer objeto de una combinación. Las teclas 1 a 6 activan los objetos visibles con el verbo seleccionado. Al guardar se conserva el desplazamiento. Al embarcar se mantiene la vista y se ajusta la posición al inventario disponible.

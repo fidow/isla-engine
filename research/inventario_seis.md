@@ -86,6 +86,14 @@ En ISLA 23, `@LANDEDBAG cantidad ids…` conserva la parte del historial de a bo
 
 SC 93 de la sala 20 en 0183–01F6 anima la entrega a Herman durante dos ciclos, retira 409 y muestra dos frases. La marca `@MINTGIFT` distingue el regalo posterior de la compra y del uso de las mentas en la receta. No modifica el estado del intercambio de la llave.
 
+## Orden de recogida en Mêlée
+
+En LF 41, LS 213 (00CB) cambia el dueño de la carne (331) a 13 y LS 214 (0007) la devuelve al jugador. La prueba de cocina recoge el pescado mientras se cuece la carne. Al recuperarla, debe aparecer antes del pescado.
+
+Cuando una sola acción entrega varios objetos, el orden también importa. En LF 53, LS 210 (04A7) entrega 892, 890, 891 y 889 al saltar la escena. En LF 59, SC 56 (250C y 251F) entrega la tarjeta (683) antes de la brújula (800) cuando corresponden ambas. En LF 83, LS 200 (0C25, 0C2C y 0C33) añade los folletos 859, 860 y 861 después de las pertenencias de tierra.
+
+`@MELEEORDER` guarda la cantidad y los identificadores originales en orden de adquisición. La carga rechaza repeticiones e identificadores ajenos al inventario. En el barco se conservan solo los que viajan y se aplica después el orden de las recogidas de a bordo.
+
 ## Control reproducible
 
 `python -B research/inventario_seis.py` compara SC 9 completo y los tramos relacionados de SC 1, 4, 17, 22 y 23 contra los discos de `MONKEY`. Comprueba los listados de los seis rótulos y las dimensiones de los glifos en `assets/fonts/1.json`. La entrega de eventos del intérprete se estudió en el código de referencia y queda fuera de ese control estático.

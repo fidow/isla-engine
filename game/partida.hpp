@@ -94,6 +94,7 @@ inline std::string saveGame(const Coast& game){
     if(game.onIsland()){
         auto& m=game.landing.visit;
         out<<' '<<game.landing.banana;
+        game.writeTownOrder(out);
         if(game.islandList&&!weddingRoom(game.location))out<<" @ISLANDLIST "<<game.islandOffset();
         game.writeLuggage(out);
         game.writeIslandOrder(out);
@@ -207,6 +208,7 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Clearing&&
        (game.hero.pos.x==228||game.screen.camera!=game.clearingCamera))
         out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
+    if(!game.onIsland())game.writeTownOrder(out);
     if(game.townList&&!game.onIsland()&&!departure::onShip(game.location))out<<" @MELEELIST "<<game.townOffset();
     game.writeCargo(out);
     game.trail.write(out);
@@ -543,6 +545,18 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==32&&!game->encounter.met)return {};
     if(onIsland&&(version<23||!game->stew.seen||!(in>>game->landing.banana)))return {};
     in>>std::ws;
+    std::vector<int> townOrder;
+    auto readTownOrder=[&]{
+        if(version<23||in.eof()||in.peek()!='@'||data.compare(size_t(in.tellg()),11,"@MELEEORDER")!=0)return true;
+        std::string tag;
+        int count;
+        if(!(in>>tag>>count)||tag!="@MELEEORDER"||count<1||count>26)return false;
+        townOrder.resize(count);
+        for(auto& id:townOrder)if(!(in>>id))return false;
+        in>>std::ws;
+        return !onIsland||!in.eof();
+    };
+    if(onIsland&&!readTownOrder())return {};
     std::vector<int> islandOrder;
     if(onIsland&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),11,"@ISLANDLIST")==0){
         std::string tag;
@@ -980,6 +994,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         game->clearingCamera=goal;
         in>>std::ws;
     }
+    if(!onIsland&&!readTownOrder())return {};
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),10,"@MELEELIST")==0){
         std::string tag;
         if(aboard||!(in>>tag>>game->townScroll)||tag!="@MELEELIST"||game->townScroll<0||
@@ -1049,6 +1064,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     game->hero.facing=Direction(face);
     game->guard.facing=Direction(guard);
     game->location=Location(room);
+    if(!townOrder.empty()&&!game->restoreTownOrder(townOrder))return {};
     if(onIsland&&!game->restoreLuggage(luggage))return {};
     if(!islandOrder.empty()&&!game->restoreIslandOrder(islandOrder))return {};
     if(game->islandList&&game->islandScroll!=game->islandOffset())return {};

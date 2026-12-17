@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-La [lista de seis objetos](research/inventario_seis.md) está disponible en el barco. Las recogidas a bordo ya se ordenan y desplazan la lista. La isla conserva la cronología de las recogidas nuevas. El desembarco conserva el orden del barco. Mêlée conserva la vista y el desplazamiento al embarcar. Quedan la cronología de las recogidas de Mêlée, el orden relativo de esos objetos al subir al barco y las respuestas de los destinos al usar la tinta en tierra.
+La [lista de seis objetos](research/inventario_seis.md) está disponible en el barco. Las recogidas a bordo ya se ordenan y desplazan la lista. La isla conserva la cronología de las recogidas nuevas. El desembarco conserva el orden del barco. Al embarcar se conservan la vista, el desplazamiento y el orden de recogida de los objetos de Mêlée que viajan. Quedan las respuestas de los destinos al usar la tinta en tierra.
 
 En la [salida del agua](research/salida_agua.md) falta cotejar en DOS el ritmo de la escalada, la paleta al límite del aire y la variante sin disco fijo.
 

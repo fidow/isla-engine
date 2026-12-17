@@ -71,6 +71,94 @@ static void checkTownList(){
         CHECK(loadGame(saveGame(*copy)));
     }
 }
+static void checkTownOrder(){
+    auto visit=debug::create(debug::destinations[debug::Tavern]);
+    CHECK(visit);
+    visit->location=Location::Kitchen;
+    visit->hero.pos=nearest(visit->food.map(),galley::approach894).point;
+    for(int i=0;i<=5;++i)debug::grant(*visit,i);
+    visit=loadGame(saveGame(*visit));
+    CHECK(visit);
+    auto& g=*visit;
+    auto act=[](Coast& scene,Point target,int id){
+        scene.draw();
+        scene.click(target);
+        CHECK(scene.pending&&scene.pending->id==id);
+        for(int i=0;i<180&&(scene.pending||!scene.hero.path.empty());++i)scene.step();
+        CHECK(!scene.pending&&scene.hero.path.empty());
+    };
+    g.key('q');
+    CHECK(g.townList&&!g.townScroll&&g.inventorySlots().size()==6);
+    // Las páginas colocan la carne antes de la cacerola. Recogerlas al revés.
+    g.key('p');
+    act(g,{111,115},333);
+    auto rows=g.inventorySlots();
+    CHECK(g.townScroll>0&&rows.size()==6&&rows[5].id==Kitchen::Pan);
+    int first=g.townScroll;
+    g.key('q');
+    g.key('p');
+    act(g,{80,100},331);
+    auto order=[](Coast& scene){
+        auto items=scene.inventorySlots();
+        return items.size()==6&&items[4].id==Kitchen::Pan&&items[5].id==Kitchen::Meat;
+    };
+    CHECK(g.townScroll==first+1&&order(g));
+    auto saved=saveGame(g);
+    const std::string sequence=" @MELEEORDER 2 333 331";
+    CHECK(saved.find(sequence+" @MELEELIST "+std::to_string(g.townScroll))!=std::string::npos);
+    auto copy=loadGame(saved);
+    CHECK(copy&&copy->townList&&copy->townScroll==g.townScroll&&order(*copy));
+    auto replace=[&](const std::string& value){
+        auto data=saved;
+        data.replace(data.find(sequence),sequence.size(),value);
+        return loadGame(data);
+    };
+    CHECK(replace(""));
+    for(auto invalid:{" @MELEEORDER 2 333 333"," @MELEEORDER 2 333 9999"," @MELEEORDER 2 333 378"})
+        CHECK(!replace(invalid));
+    copy->key('u');
+    copy->key('6');
+    CHECK(copy->food.selected==Kitchen::Meat);
+    act(*copy,{169,94},901);
+    CHECK(copy->food.contents()==Kitchen::Meat&&copy->townOffset()==first);
+    rows=copy->inventorySlots();
+    CHECK(rows.size()==6&&rows[5].id==Kitchen::Pan);
+    for(auto& row:rows)CHECK(row.id!=Kitchen::Meat);
+    auto boiling=saveGame(*copy);
+    CHECK(boiling.find(sequence+" @MELEELIST ")!=std::string::npos);
+    copy=loadGame(boiling);
+    CHECK(copy&&copy->food.contents()==Kitchen::Meat);
+    // LS 213/214 ocultan la carne sin liberar su puesto. Recoger el pescado
+    // durante la cocción permite distinguir ese puesto del final de la lista.
+    copy->key('o');
+    act(*copy,{211,90},324);
+    CHECK(copy->food.outside);
+    for(int i=0;i<60;++i)copy->step();
+    for(int jump=0;jump<3;++jump){
+        CHECK(copy->food.jumps==jump);
+        copy->click({301,134});
+        for(int i=0;i<80&&!copy->food.air;++i)copy->step();
+        CHECK(copy->food.air);
+        if(jump<2)for(int i=0;i<80&&(copy->food.air||copy->food.landed);++i)copy->step();
+    }
+    copy->key('p');
+    act(*copy,{239,131},378);
+    CHECK(copy->food.place[Kitchen::Fish]==Kitchen::Bag);
+    rows=copy->inventorySlots();
+    CHECK(rows.size()==6&&rows[4].id==Kitchen::Pan&&rows[5].id==Kitchen::Fish);
+    for(int i=0;i<90;++i)copy->step();
+    auto fish=saveGame(*copy);
+    CHECK(fish.find(" @MELEEORDER 3 333 331 378 @MELEELIST ")!=std::string::npos);
+    copy=loadGame(fish);
+    CHECK(copy);
+    copy->key('p');
+    act(*copy,{165,94},901);
+    CHECK(copy->food.cooked[Kitchen::Meat]);
+    while(!copy->talk.pages.empty())copy->talk.pages.advance();
+    copy->key('a');
+    rows=copy->inventorySlots();
+    CHECK(rows.size()==6&&rows[3].id==Kitchen::Pan&&rows[4].id==Kitchen::Meat&&rows[5].id==Kitchen::Fish);
+}
 static void checkUseDoors(){
     auto visit=debug::create(debug::destinations[debug::DockStart]);
     CHECK(visit);
@@ -405,9 +493,11 @@ static void checkShopInterceptions(const Coast& source){
                               Cue::heart,Cue::funny,Cue::comeHere};
     auto before=saveGame(source);
     CHECK(!before.empty()&&before.find("@CAUGHT")==std::string::npos);
-    auto legacy=loadGame(before+" @CAUGHT");
+    // El formato anterior a @MELEEORDER terminaba aquí con @CAUGHT.
+    auto old=before.substr(0,before.find(" @MELEEORDER "));
+    auto legacy=loadGame(old+" @CAUGHT");
     CHECK(legacy&&legacy->shop.caughtLeaving&&legacy->shop.interceptions==0);
-    CHECK(!loadGame(before+" @CAUGHT:8"));
+    CHECK(!loadGame(old+" @CAUGHT:8"));
     auto attempt=[&](bool following,int count,bool caught){
         auto visit=loadGame(before);
         CHECK(visit&&visit->shop.spade.due()&&!visit->shop.rang);
@@ -448,7 +538,7 @@ static void checkShopInterceptions(const Coast& source){
         visit->skip();
         auto state=saveGame(*visit);
         auto tag=expected?" @CAUGHT:"+std::to_string(expected):std::string(" @CAUGHT");
-        CHECK(state.find(tag+"\n")!=std::string::npos);
+        CHECK(state.find(tag+" @MELEEORDER ")!=std::string::npos);
         auto restored=loadGame(state);
         CHECK(restored&&restored->shop.caughtLeaving&&restored->shop.interceptions==expected);
         CHECK(saveGame(*restored)==state);
@@ -1453,6 +1543,7 @@ static void checkDuelMenus(){
 }
 int main(){
     checkTownList();
+    checkTownOrder();
     checkDuelMenus();
     checkSeaNarration();
     checkUseDoors();
@@ -2615,6 +2706,8 @@ int main(){
         record.insults={};game.road.visits=0;
         auto data=saveGame(game);
         record.insults=rng;game.road.visits=visits;
+        auto history=data.find(" @MELEEORDER ");
+        if(history!=std::string::npos)data.erase(history,data.size()-1-history);
         std::string suffix=" @HOUSE";
         if(game.shop.visitSeed!=store::Shop::initialSeed)
             suffix=" @SHOP "+std::to_string(game.shop.visitSeed)+suffix;

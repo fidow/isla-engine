@@ -687,8 +687,69 @@ class Coast : public Mirador {
         return entries;
     }
     departure::IslandOrder islandOrder;
+    // La cartera tiene un puesto reservado desde EN 38. El dueño 13
+    // de la olla y el 14 de las mentas conservan los puestos temporalmente.
+    InventoryOrder townOrder;
+    auto townSnapshot()const{
+        auto kitchenItem=[&](int i,int id){
+            return food.place[i]==Kitchen::Bag||food.place[i]==Kitchen::Stew?id:0;
+        };
+        auto mug=[&](int id){return prison.mugs.state(id)==grog::State::Bar?0:id;};
+        auto loot=prison.inventory(estateState.raided,shop);
+        return std::array{
+            kitchenItem(Kitchen::Meat,331),kitchenItem(Kitchen::Pan,333),kitchenItem(Kitchen::Fish,378),
+            carla.hasShirt(barTalk.memory)?721:0,vendor.owns?449:0,forest.petal?670:0,
+            shop.spade.held?410:0,shop.blade.held?402:0,excavation.complete?729:0,
+            voodoo.chicken?391:0,estateState.vase?630:0,shop.hasCredit()?411:0,
+            pirates.minutes?472:0,shop.mintBought?409:0,
+            // LS 210 del vestíbulo entrega los cuatro objetos en este orden.
+            loot[0],loot[1],loot[2],loot[3],plunge.hasLetter?940:0,
+            mug(373),mug(374),mug(375),mug(376),mug(377),
+            yard.card?683:0,yard.compass?800:0
+        };
+    }
+    static std::vector<int> townIds(const auto& snapshot){
+        std::vector<int> ids;
+        for(int id:snapshot)if(id)ids.push_back(id);
+        return ids;
+    }
+    std::vector<int> carriedTownIds()const{
+        if(!aboard()&&!onIsland())return townIds(townSnapshot());
+        std::vector<int> ids;
+        for(auto& entry:manifestEntries()){
+            switch(entry.id){
+            case 391:case 721:case 729:case 670:case 892:case 940:case 409:
+            case 800:case 683:case 449:ids.push_back(entry.id);break;
+            }
+        }
+        return ids;
+    }
     template<class Event>
-    void trackIslandItems(Event event){
+    void trackTownItems(Event event){
+        auto before=townSnapshot();
+        event();
+        if(aboard()||onIsland())return;
+        auto after=townSnapshot();
+        if(before==after)return;
+        bool picked=townOrder.update(townIds(before),townIds(after));
+        if(townList){
+            int count=int(townEntries().size());
+            townScroll=picked?lastOffset(count):offset(count);
+        }
+    }
+    void orderFromTown(std::vector<CargoEntry>& entries)const{
+        if(townOrder.acquired().empty())return;
+        // LS 200 del muelle da los tres folletos después del equipo de tierra.
+        townOrder.arrange(entries);
+        auto last=entries.end();
+        for(int id:{859,860,861}){
+            auto pos=std::find_if(entries.begin(),last,[&](auto& e){return e.id==id;});
+            if(pos!=last)std::rotate(pos,pos+1,last);
+        }
+    }
+    template<class Event>
+    void trackInventory(Event event){
+        if(!onIsland()&&!aboard()){trackTownItems(event);return;}
         if(!onIsland()||weddingRoom(location)){event();return;}
         using Order=departure::IslandOrder;
         auto before=Order::snapshot(landing);
@@ -1030,6 +1091,7 @@ class Coast : public Mirador {
     }
     std::vector<CargoEntry> packedCargo()const{
         auto entries=manifestEntries();
+        orderFromTown(entries);
         cargoOrder.arrange(entries);
         // OC 182 reserva el puesto de 175 al recoger la caja. Al abrirla
         // cambia el propietario del premio, sin añadirlo al final.
@@ -1957,7 +2019,7 @@ class Coast : public Mirador {
         return slots;
     }
     enum class TownPage { Main, Loot, Mugs, Stan };
-    struct TownEntry { Slot slot; TownPage page; };
+    struct TownEntry { int id; Slot slot; TownPage page; };
     bool townInventory()const{
         return !aboard()&&!onIsland()&&location!=Location::Tent&&location!=Location::Island&&
                location!=Location::Ship&&location!=Location::Chapter&&
@@ -1969,7 +2031,7 @@ class Coast : public Mirador {
             for(auto& slot:townPage(page!=TownPage::Main,page==TownPage::Mugs,page==TownPage::Stan)){
                 if((slot.origin.x<63)!=side)continue;
                 if(std::none_of(entries.begin(),entries.end(),[&](auto& e){return e.slot.id==slot.id;}))
-                    entries.push_back({std::move(slot),page});
+                    entries.push_back({slot.id==-2?683:slot.id==-3?472:originalItem(slot.id),std::move(slot),page});
             }
         };
         append(TownPage::Main,false);
@@ -1978,6 +2040,7 @@ class Coast : public Mirador {
         append(TownPage::Loot,false);
         if(barTalk.memory.allTrials())append(TownPage::Mugs,false);
         if(yard.compass)append(TownPage::Stan,false);
+        townOrder.arrange(entries);
         return entries;
     }
     void scrollTown(int delta){
@@ -2171,6 +2234,18 @@ public:
     int islandOffset()const{return offset(int(islandEntries().size()));}
     bool cargoList=false;
     int cargoScroll=0;
+    void writeTownOrder(std::ostream& out)const{
+        if(townOrder.acquired().empty()||weddingRoom(location))return;
+        auto ids=townOrder.acquired();
+        auto owned=carriedTownIds();
+        std::erase_if(ids,[&](int id){return std::find(owned.begin(),owned.end(),id)==owned.end();});
+        if(ids.empty())return;
+        out<<" @MELEEORDER "<<ids.size();
+        for(int id:ids)out<<' '<<id;
+    }
+    bool restoreTownOrder(const std::vector<int>& ids){
+        return !weddingRoom(location)&&townOrder.restore(ids,carriedTownIds());
+    }
     bool townList=false;
     int townScroll=0;
     int townOffset()const{return std::clamp(townScroll,0,lastOffset(int(townEntries().size())));}
@@ -2573,7 +2648,7 @@ public:
     int missingRoom=0,chapterTicks=0;
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
-    void key(char code){trackIslandItems([&]{handleKey(code);});}
+    void key(char code){trackInventory([&]{handleKey(code);});}
     void handleKey(char code){
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking())return;
@@ -2719,7 +2794,7 @@ public:
         town.pirates.pose=barTalk.guest==tavern::Guest::Leaders&&!barTalk.pages.empty()?barTalk.pages.current().pose:0;
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
-    void skip(){trackIslandItems([&]{handleSkip();});}
+    void skip(){trackInventory([&]{handleSkip();});}
     void handleSkip(){
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.clear();return;}
@@ -2801,7 +2876,7 @@ public:
         food.usingItem=-1;
         pending=nullptr;
     }
-    void click(Point p,bool secondary=false){trackIslandItems([&]{handleClick(p,secondary);});}
+    void click(Point p,bool secondary=false){trackInventory([&]{handleClick(p,secondary);});}
     void handleClick(Point p,bool secondary){
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.advance();return;}
@@ -3182,7 +3257,7 @@ public:
         if(!visible)setDoor(service.open,false);
         service.afterWarning(town);
     }
-    void step(){trackIslandItems([&]{advanceScene();});}
+    void step(){trackInventory([&]{advanceScene();});}
     void advanceScene(){
         if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
             setDoor(town.shopOpen,false);

@@ -4,6 +4,8 @@
 
 En las escenas de exploración, pulsa **Lista** a la derecha de **Objetos >** o usa **Q** y **A**. Aparecen hasta seis filas. Elige un verbo antes de pulsar **1 a 6** o haz clic derecho para examinar. Puedes desplazarte una fila con Q y A o con las flechas de la pantalla. Para sazonar la carne, pulsa **Usar**, elige el pétalo, desplázate hasta la carne y selecciónala. También funciona en el orden inverso.
 
+Cuando recoges un objeto, la lista se desplaza para mostrarlo al final. Si dejas la carne en la olla y recoges el pescado, al sacar la carne vuelve a aparecer antes del pescado.
+
 Pulsa **Páginas** para volver al inventario agrupado. El guardado recuerda la posición de la lista. Si embarcas en esa vista, el barco también se abre en modo lista. Los diálogos, el circo, el mapa y la prueba del loro mantienen sus controles propios.
 
 ## Inventario en la isla
@@ -20,7 +22,7 @@ Las recogidas nuevas aparecen al final de la lista. Si la tienes abierta, se des
 
 A bordo, pulsa **Lista** para ver seis objetos a la vez. Usa **Q** para subir una fila y **A** para bajar, o pulsa las flechas junto a los nombres. También puedes pulsar Q o A desde las páginas para abrir la lista. Elige un verbo y pulsa **1 a 6** o haz clic en la fila correspondiente. Para probarlo en la cocina, elige **Usar**, selecciona el cereal, desplázate hasta que ya no se vea y pulsa el caldero. La orden conserva el ingrediente.
 
-**Páginas** vuelve a la página del último objeto elegido. Al recoger algo en el barco, la lista avanza hasta el final. Los objetos que traías de tierra y los que ya tenías en una partida anterior a 0.62.51 siguen el orden de las páginas. Las nuevas recogidas se ordenan cronológicamente. Las partidas guardadas en el barco conservan el orden y, si usas la lista, la fila desde la que estabas mirando.
+**Páginas** vuelve a la página del último objeto elegido. Al recoger algo en el barco, la lista avanza hasta el final. Desde 0.62.56, la lista conserva el orden de recogida de Mêlée al embarcar y al llegar a la isla. Si cargas una partida antigua, los objetos sin historial mantienen el orden de las páginas. Las nuevas recogidas se ordenan cronológicamente. Las partidas guardadas en el barco conservan el orden y, si usas la lista, la fila desde la que estabas mirando.
 
 Abre **F8 → Viaje → Bodega** y pulsa **Objetos >** para pasar de página. Selecciona **Usar** y pulsa un objeto. En la cocina, los mismos cuatro objetos esperan que elijas un destino. Para comparar las respuestas sin alterar tu partida, salta a **F8 → Viaje → Cocina** y vuelve con **F9**.
 
