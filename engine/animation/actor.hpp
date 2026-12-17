@@ -18,6 +18,14 @@ struct Actor {
     }
     void step(int speedX=4,int speedY=1){
         ++tick;
+        advance(speedX,speedY);
+    }
+    // Consume la ruta píxel a píxel sin acelerar el reloj de animación.
+    void stepGrid(int distance){
+        ++tick;
+        for(int i=0;i<distance&&!path.empty();++i)advance(1,1);
+    }
+    void advance(int speedX,int speedY){
         if(path.empty())return;
         auto goal=path.front();
         int dx=goal.x-pos.x,dy=goal.y-pos.y;

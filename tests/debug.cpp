@@ -632,7 +632,50 @@ int main(){
     island->click({145-island->screen.camera,116},true);
     for(int t=0;t<240&&!island->landing.gap.rowing;++t)run(1);
     if(!island->landing.gap.rowing||island->landing.gap.oars||island->hero.pos!=lookout::Point{156,168})return 109;
-    island->click({212,173});run(180);
+    {
+        using L=lookout::Location;
+        using lookout::departure::BoatWake;
+        auto active=[](const BoatWake& wake){
+            return std::count_if(wake.marks.begin(),wake.marks.end(),[](const auto& m){return m.age!=-1;});
+        };
+        // SC 35/36. Cada marca conserva la posición y el rumbo del paso en que nació.
+        BoatWake wake{};
+        auto boat=island->hero;
+        boat.path={{180,168}};
+        for(int tick=1;tick<=17;++tick){
+            if(tick==10)boat.path.clear();
+            boat.pos={156+std::min(tick,9),168};
+            boat.facing=tick<=3?isla::Right:tick<=6?isla::Back:isla::Left;
+            wake.step(L::Jungle,true,boat);
+            int count=0;
+            for(int born:{3,6,9}){
+                int age=tick-born;
+                if(age<0||age>=8)continue;
+                ++count;
+                auto facing=born==3?isla::Right:born==6?isla::Back:isla::Left;
+                if(std::none_of(wake.marks.begin(),wake.marks.end(),[&](const auto& m){
+                    return m.age==age&&m.pos==isla::Point{156+born,168}&&m.facing==facing;
+                }))return 465;
+            }
+            if(active(wake)!=count)return 466;
+        }
+        boat.path={{120,168}};
+        for(int t=0;t<3;++t)wake.step(L::Jungle,true,boat);
+        if(active(wake)!=1)return 467;
+        wake.step(L::West,true,boat);
+        if(active(wake))return 468;
+        wake.step(L::West,true,boat);
+        if(active(wake))return 468;
+        wake.step(L::West,true,boat);
+        if(active(wake)!=1)return 469;
+        wake.step(L::West,false,boat);
+        if(active(wake))return 470;
+
+        island->click({212,173});run(6);
+        if(active(island->landing.atlas.wake)!=2)return 471;
+        run(174);
+        if(active(island->landing.atlas.wake))return 472;
+    }
     if(island->hero.pos!=lookout::Point{212,173})return 110;
     island=lookout::loadGame(saveGame(*island));
     if(!island||!island->landing.gap.rowing)return 111;
@@ -650,6 +693,23 @@ int main(){
         }
         island=std::move(copy);return true;
     };
+    // SC 33/114/115. Recorre cuatro celdas hacia una salida y una al desviar el rumbo.
+    {
+        auto state=saveGame(*island);
+        island->click({3,83});
+        if(!island->landing.pending||island->hero.path.size()<5)return 473;
+        auto fourth=island->hero.path[3];
+        int clock=island->hero.tick;
+        island->step();
+        if(island->hero.pos!=fourth||island->hero.tick!=clock+1)return 474;
+        island->click({250,168});
+        if(island->landing.pending||island->hero.path.empty())return 475;
+        auto first=island->hero.path.front();
+        island->step();
+        if(island->hero.pos!=first)return 476;
+        island=lookout::loadGame(state);
+        if(!island)return 477;
+    }
     if(!travel(3,83,3)||!travel(106,174,130))return 116;
     island->click({289,118},true);
     for(int t=0;t<2000&&!island->landing.atlas.visitor.talk.active;++t)island->step();

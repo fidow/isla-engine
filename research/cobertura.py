@@ -64,6 +64,11 @@ partial(40,'OC582',atlas,'Cuerda accesible en la orilla con agua')
 partial(20,'SC165',river,'Saludo, preguntas y límite de intentos en la charca')
 partial(10,'SC34',atlas,'Traslado entre mapas con desplazamientos de coordenadas')
 partial(1,'EN OC17 OC18 OC46 OC71 OC72 OC293 OC296 LS201',atlas,'Tres playas, desembarco, botella y notas')
+wake='game/cinematics/estela.hpp'
+partial(2,'SC35 SC36',wake,'Cuatro marcas de remo de ocho pasos, orientación, paleta y cadencia de emisión')
+for room in range(2,7):
+    partial(room,'EX',wake,'Retirada de la estela al abandonar el sector y reinicio del contador de emisión')
+partial(10,'SC33 SC114 SC115',landing,'Movimiento hacia destinos del mapa a cuatro píxeles por paso y marcha libre a uno')
 partial(2,'OC24 OC25 OC29 OC30 OC31',atlas,'Bordes del sur')
 partial(3,'EN LS200 OC34 OC35 OC36 OC37 OC38 OC40 OC41',atlas,'Mapa oeste, playa y acceso al fuerte')
 partial(4,'EN OC47 OC48 OC49 OC50 OC51 OC53 OC54 OC55 OC56 OC57 OC58 OC61',atlas,'Sectores centrales, charca y bordes')

@@ -1,12 +1,37 @@
-"""Prueba la ruta al fuerte y la recogida de la cuerda en la compilación web con un perfil desechable."""
+"""Mapa de Isla Mono. Ruta al fuerte, recogida de la cuerda y estela al remar."""
+from io import BytesIO
+import json
 from pathlib import Path
+from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+assets=root/'assets'
+palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0002.json').read_bytes())]
+boat=json.loads((assets/'animations/0004.json').read_bytes())
+
+def wake_patterns():
+    # Acción 29, capa 1. Al remar al este se dibuja una marca cada tres pasos.
+    # Omitir el último píxel junto a la barca, que puede tapar el propio casco.
+    remap={15:palette[11],11:palette[9]}
+    frames=boat['actions']['29']['1']['frames']
+    with Image.open(assets/'sprites/0004.png') as sheet:
+        for phase in range(3):
+            marks={}
+            for age in reversed(range(phase,len(frames),3)):
+                c=boat['frames'][frames[age]]
+                for j in range(c['h']):
+                    for i in range(c['w']):
+                        color=sheet.getpixel((c['u']+i,c['v']+j))
+                        x=c['x']+i-age
+                        if color and x< -1:
+                            marks[x,c['y']+j]=remap[color]
+            yield marks
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    page = browser.new_page(viewport={'width': 830, 'height': 720}, has_touch=True)
+    page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:8138/')
@@ -44,6 +69,36 @@ with sync_playwright() as pw:
     after=snap('atlas-cuerda',debug=True)
     assert before.crop((136,120,168,144)).tobytes()!=after.crop((136,120,168,144)).tobytes()
     assert len(set(after.crop((157,162,210,171)).getdata()))>1
+    # F8, Rutas 6. El tramo entre x=170 y 266 es mar abierto, sin salidas.
+    key('F8')
+    tap(160,32)
+    key('6')
+    still=snap('atlas-mar',debug=True)
+    strip=(170,160,267,176)
+    patterns=list(wake_patterns())
+    tap(285,168)
+    seen=[]
+    until=monotonic()+7
+    while monotonic()<until:
+        png=canvas.screenshot()
+        with Image.open(BytesIO(png)) as raw:
+            frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+        # La celda 4 y la 5 comparten el píxel rojo a (+1,-2) del ancla.
+        for x in range(184,265):
+            if frame.getpixel((x+1,166))!=palette[12]:continue
+            if seen and x<seen[-1]+8:continue
+            if any(all(frame.getpixel((x+dx,168+dy))==rgb!=still.getpixel((x+dx,168+dy))
+                       for (dx,dy),rgb in marks.items()) for marks in patterns):
+                seen.append(x)
+                (root/'build'/f'debug-atlas-estela-{len(seen)}.png').write_bytes(png)
+                break
+        if len(seen)>=3:break
+    assert len(seen)>=3,('Estela',seen,errors)
+    # Tras alcanzar el destino deben desaparecer también las marcas más antiguas.
+    page.wait_for_timeout(4500)
+    stopped=snap('atlas-mar-reposo',debug=True)
+    assert stopped.crop(strip).tobytes()==still.crop(strip).tobytes()
+    assert stopped.crop((278,160,294,176)).tobytes()!=still.crop((278,160,294,176)).tobytes()
     assert not errors,errors
     browser.close()
-    print('OK mapa sur, oeste, fuerte y cuerda')
+    print('OK mapa sur, oeste, fuerte, cuerda y estela',seen)

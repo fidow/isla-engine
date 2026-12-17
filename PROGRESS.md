@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.89 · Navegación en Isla Mono
+
+Al seleccionar una salida o un destino del mapa, el protagonista recorre hasta cuatro píxeles por paso. Al pulsar terreno libre vuelve a uno. El movimiento respeta los puntos intermedios de la ruta y mantiene el ritmo de animación. Mientras la barca se mueve deja una marca cada tres pasos. Cada una conserva su posición y orientación durante ocho pasos y usa los colores de la estela del traje 4.
+
+La cobertura parcial alcanza 1.019 de 1.152 bloques con lógica (88,5 %). Quedan 133 por revisar. En las cinco salidas del mapa se contabiliza la retirada de la estela, pendiente de verificar el resto de sus instrucciones.
+
 ## 0.61.88 · Interrumpir a los hermanos en el circo
 
 La discusión recorre cuatro grupos y repite el estribillo al final de cada uno. Las cinco opciones empiezan a la altura 145, con ocho píxeles por fila. Al elegir, los hermanos se giran y se acercan mientras Guybrush habla. La llama espera antes de cambiar de imagen y la música de la carpa se detiene al volver al claro.

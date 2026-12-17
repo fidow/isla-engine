@@ -1,5 +1,6 @@
 #pragma once
 #include "game/cinematics/mono.hpp"
+#include "game/cinematics/estela.hpp"
 #include "game/puzzles/charca.hpp"
 #include "game/cinematics/cumbre.hpp"
 #include "game/cinematics/catalejo.hpp"
@@ -69,6 +70,7 @@ struct Atlas {
     int notes=0;
     RiverState water;
     SeaBirds sky;
+    BoatWake wake;
     SummitScene peak;
     HermanVisit visitor;
     VillageVisit tribe;
@@ -318,6 +320,7 @@ struct Atlas {
                 if(l==L::North&&dock==L::NorthBeach)s.tile(north::img79,{264,152},0);
                 if(!gate.latched&&monkeyRoom==l)visit.tiny.render(s,0,255,false);
             }
+            if(gap.rowing)wake.draw(s);
             hero.render(s,0,255,false,false,gap.rowing?&rowboat:&hiker);
             if(obj)s.label(obj->name.empty()?U"Continuar":obj->name,{130,12},14);
             return;

@@ -79,6 +79,8 @@ Los saltos usan una ruta preparada. Un salto nuevo o **R** vuelve al inventario 
 
 En **F8 → Isla → 4** empiezas en el mapa sur. Pulsa en la esquina superior izquierda para ir al oeste. Espera a que termine el trayecto y pulsa el fuerte, al final del camino de la montaña. Elige **Coger** y pulsa la cuerda entre las piedras, abajo en el centro. Sal por el camino de la derecha y pulsa la esquina inferior derecha del mapa oeste para volver al sur. La cuerda permanece en el inventario hasta que la ates.
 
+Para comprobar la estela, selecciona **F8 → Rutas → 6** y pulsa en el mar a la derecha de la barca. Cada marca queda donde se produjo la remada y se desvanece en ocho pasos. Al salir del sector se retiran todas. La estela es transitoria y se reinicia al cargar. Al elegir un destino del mapa, el protagonista y el mono que lo sigue avanzan hasta cuatro píxeles por paso. Al pulsar terreno libre vuelven a uno.
+
 El borde superior del mapa sur da acceso al centro. La charca está al sureste. La cuerda que cuelga en la charca seca está fuera de alcance. Con agua puedes recogerla en el suelo. Desde el centro puedes continuar a pie hacia el este. La costa norte se puede alcanzar en barca desde el este o el oeste.
 
 Al desembarcar puedes leer las notas de las playas oeste y norte, mirar la botella de la playa este y volver a leer los memos en la tercera página del inventario. Hay otra nota en la charca. El guardado ATLAS conserva el sector, el último embarcadero, la región del mono y las notas. El pueblo y la explanada siguen pendientes. El seguimiento del mono al cambiar de mapa es aproximado.

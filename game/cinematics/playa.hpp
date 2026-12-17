@@ -356,6 +356,7 @@ struct Landing {
     }
     void step(Actor& hero,Location& where){
         advanceScene(hero,where);
+        atlas.wake.step(where,gap.rowing,hero);
         auto& ghosts=atlas.ghosts;
         ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&!ghosts.busy()&&!ghosts.flash,!hero.path.empty());
     }
@@ -429,15 +430,19 @@ struct Landing {
                     remoteBeach(where)?&atlas.terrain(where):nullptr,atlas.home.withHerman))break;
                 if(where==Location::Summit&&atlas.peak.step(hero,text)){pending=0;break;}
                 if(where==Location::Grove)visit.step(hero,text);
-                else if(where==Location::Jungle){hero.step(1,1);if(!gap.rowing&&!atlas.gate.latched&&atlas.monkeyRoom==where)visit.mapStep(hero);}
                 else if(mapRegion(where)){
-                    hero.step(1,1);
+                    // SC 33, 114 y 115. La orden hacia un objeto se cancela al pulsar terreno libre.
+                    const int speed=pending?4:1;
+                    hero.stepGrid(speed);
                     if(!gap.rowing&&!atlas.gate.latched&&atlas.monkeyRoom==where){
-                        auto& tiny=visit.tiny;
-                        int gapToHero=GroveVisit::distance(hero.pos,tiny.pos);
-                        if(gapToHero>4&&(tiny.path.empty()||tiny.path.back()!=hero.pos))atlas.walk(tiny,where,hero.pos);
-                        if(gapToHero<=2)tiny.path.clear();
-                        tiny.step(1,1);
+                        if(where==Location::Jungle)visit.mapStep(hero,speed);
+                        else{
+                            auto& tiny=visit.tiny;
+                            int gapToHero=GroveVisit::distance(hero.pos,tiny.pos);
+                            if(gapToHero>4&&(tiny.path.empty()||tiny.path.back()!=hero.pos))atlas.walk(tiny,where,hero.pos);
+                            if(gapToHero<=2)tiny.path.clear();
+                            tiny.stepGrid(speed);
+                        }
                     }
                 }
                 else hero.step(8,2);
@@ -492,7 +497,7 @@ struct Landing {
         if(where==Location::Grove){visit.draw(s,hero,actions,text);return;}
         if(mapRegion(where)){
             if(atlas.hit(where,actions.cursor,gap))s.label(U"Continuar",{130,12},14);
-            if(gap.rowing){hero.render(s,0,255,false,false,&rowboat);return;}
+            if(gap.rowing){atlas.wake.draw(s);hero.render(s,0,255,false,false,&rowboat);return;}
             for(auto& obj:room.objects)if(obj.id==32&&obj.contains(actions.cursor))s.label(obj.name,{135,85},14);
             if(atlas.dock==Location::Beach)s.tile(jungle::img33,{160,152},0);
             if(!atlas.gate.latched&&atlas.monkeyRoom==where)visit.tiny.render(s,0,255,false);

@@ -62,7 +62,7 @@ struct GroveVisit {
         }
         actor.path={destination};
     }
-    void mapStep(const Actor& hero){
+    void mapStep(const Actor& hero,int speed=1){
         if(following&&fed<5&&outsideTrail()){
             following=false;mapWalk(tiny,{151,126});
         }
@@ -76,7 +76,7 @@ struct GroveVisit {
                 pause=(40+random(31))/2;
             }
         }
-        tiny.step(1,1);
+        tiny.stepGrid(following||fed==5?speed:1);
     }
     void enter(Actor& hero){
         entrance=hero.pos;
