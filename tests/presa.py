@@ -105,7 +105,6 @@ with sync_playwright() as pw:
             # Esperar al final de la panorámica y comprobar el nuevo cauce.
             page.wait_for_timeout(7800)
             center=expect_room(4,'regreso')
-            center.save(root/'build/presa-regreso.png')
             with Image.open(root/'assets/objects/0004-0059.png') as river:
                 colors=json.loads((root/'assets/palettes/0004.json').read_bytes())
                 # Comparar solo los píxeles que cambian al volver el agua.
@@ -116,6 +115,12 @@ with sync_playwright() as pw:
                             if dry.getpixel((112+x,128+y))!=river.getpixel((x,y))
                             and not (118<=112+x<=178 and 138<=128+y<=153)]
                 assert len(points)>100
+                # SC 38 cruza el cauce tras la panorámica. Esperar una vista libre
+                # sin eximir ningún píxel de la comparación del agua.
+                until=monotonic()+6
+                while monotonic()<until and not all(center.getpixel((x,y))==c for x,y,c in points):
+                    center=frame()
+                center.save(root/'build/presa-regreso.png')
                 assert all(center.getpixel((x,y))==c for x,y,c in points)
             assert not errors,errors
         page.close()

@@ -1,51 +1,71 @@
 #pragma once
 #include "game/puzzles/grieta.hpp"
+#include "engine/core/random.hpp"
 
 namespace lookout::departure {
-// SC 45. Dos actores con destino y tiempos propios, sin afectar a la semilla del mono.
+// SC 45. Dos actores con destino propio y un reloj de tres pasos por ciclo.
 struct SeaBirds {
     using L=Location;
     L previous=L::Jungle;
-    Actor birds[2]={{gull,{},Right,{}},{gull,{},Left,{}}};
-    unsigned seed=851;
-    int random(int n){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>8)%unsigned(n+1));
+    Actor birds[2]={{gull,{},Front,{}},{gull,{},Front,{}}};
+    ScriptRandom random;
+    int clock=0;
+    struct Bounds {
+        int left,right,top,bottom;
+        bool contains(Point p)const{
+            return p.x>=left&&p.x<=right&&p.y>=top&&p.y<=bottom;
+        }
+    };
+    static std::optional<Bounds> limits(L room){
+        switch(room){
+            case L::Beach:return Bounds{0,500,0,32};
+            case L::Summit:return Bounds{0,450,35,88};
+            case L::River:return Bounds{243,334,16,53};
+            case L::Fort:return Bounds{20,300,25,66};
+            default:if(remoteBeach(room))return Bounds{0,320,0,32};
+        }
+        return {};
+    }
+    void leave(){
+        clock=0;
+        for(auto& bird:birds){
+            bird.path.clear();bird.pos={};bird.tick=0;bird.facing=Front;
+        }
     }
     void step(L room,const Actor& hero){
         bool reset=previous!=room;
-        previous=room;
-        int left=0,right=320,top=0,bottom=32;
-        switch(room){
-            case L::Beach:right=500;break;
-            case L::Summit:right=450;top=35;bottom=88;break;
-            case L::River:left=243;right=334;top=16;bottom=53;break;
-            case L::Fort:left=20;right=300;top=25;bottom=66;break;
-            default:return;
-        }
+        if(reset){leave();previous=room;}
+        auto bounds=limits(room);
+        if(!bounds)return;
+        if(!reset&&++clock<3)return;
+        clock=0;
+        auto [left,right,top,bottom]=*bounds;
         int camera=std::clamp(hero.pos.x,160,findRoom(int(room))->background.width-160);
         for(auto& bird:birds){
             if(reset){
-                bird.pos={left+random(std::min(250,right-left)),top+random(bottom-top)};
-                bird.path.clear();
+                bird.pos={left+random(1+std::min(250,right-left)),top+random(1+bottom-top)};
+            }else if(!bird.path.empty()){
+                bird.advance(1,1);
+                if(!bird.path.empty())continue;
             }
-            if(bird.path.empty()){
-                Point next{bird.pos.x+random(50)-25,bird.pos.y+random(6)-3};
-                if(room!=L::River){
-                    if(bird.pos.x-camera>100)next.x-=20;
-                    if(bird.pos.x-camera< -100)next.x+=20;
-                }
-                if(next.x<left)next.x=left+10;
-                if(next.x>right)next.x=right-10;
-                if(next.y<top)next.y=top+5;
-                if(next.y>bottom)next.y=bottom-5;
+            Point next{bird.pos.x+random(51)-25,bird.pos.y+random(7)-3};
+            if(room!=L::River){
+                if(bird.pos.x-camera>100)next.x-=20;
+                if(bird.pos.x-camera< -100)next.x+=20;
+            }
+            if(next.x<left)next.x=left+10;
+            if(next.x>right)next.x=right-10;
+            if(next.y<top)next.y=top+5;
+            if(next.y>bottom)next.y=bottom-5;
+            int dx=next.x-bird.pos.x,dy=next.y-bird.pos.y;
+            if(dx||dy){
+                bird.facing=std::abs(dx)>=std::abs(dy)?(dx<0?Left:Right):(dy<0?Back:Front);
                 bird.path.push_back(next);
             }
-            bird.step(1,1);
         }
     }
     void draw(Screen& s,L room)const{
-        if(previous==room&&(room==L::Summit||room==L::Beach||room==L::River||room==L::Fort))
+        if(previous==room&&limits(room))
             for(auto& bird:birds)bird.render(s,0,255,false,false,nullptr,bird.path.empty()?28:27);
     }
 };

@@ -375,6 +375,8 @@ struct Landing {
     void step(Actor& hero,Location& where){
         bool wasMoving=!hero.path.empty();
         advanceScene(hero,where);
+        // Retirar los actores en el mismo paso que cambia la sala, incluso tras la presa.
+        if(stage!=Flight&&stage!=Title)atlas.sky.step(where,hero);
         atlas.caves.animateHead(where,hero,wasMoving);
         atlas.wake.step(where,gap.rowing,hero);
         atlas.stepVultures(where,gap.rowing,hero.pos);
@@ -390,7 +392,6 @@ struct Landing {
         }
         lights.step(where,hero.pos.x);
         if(atlas.shot.busy()){
-            atlas.sky.step(where,hero);
             if(atlas.shot.step(hero,text,atlas.home.withHerman,bunch!=Bunch::OnPalm))dropFruit();
             return;
         }
@@ -403,7 +404,6 @@ struct Landing {
         }
         if(atlas.art.busy()){atlas.art.step(hero,text);return;}
         if(atlas.telescope.busy()){
-            atlas.sky.step(where,hero);
             atlas.telescope.step(hero,text);
             return;
         }
@@ -418,7 +418,6 @@ struct Landing {
         if(atlas.ghosts.step(hero,where,atlas.navigatorTalk.worn,text))return;
         if(atlas.navigatorTalk.portrait){atlas.navigatorTalk.step(text);return;}
         if(text.empty())atlas.reading=false;
-        atlas.sky.step(where,hero);
         if(stage>=Approach&&stage<=Retreat)animal.step();
         if(stage>=Arrival&&stage<=Exit)guest.step();
         switch(stage){

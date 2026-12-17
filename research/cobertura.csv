@@ -1300,7 +1300,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 6,OC_0078,parcial,game/rooms/archipielago.hpp,Entrada al poblado,src/salas/DISK_0007/LE/LF_0006/RO/OC_0078.sc,ab80f6c6beac2e9a4c103d3f4fc5867a98b0304fe1e25aea4cb51429a40f4d12
 6,OC_0079,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0007/LE/LF_0006/RO/OC_0079.sc,db0c5b83b860ec0d461bd0d938b51ba0a2ef8b4f9e6e795d7fc988fd83699149
 20,EN,parcial,game/cinematics/playa.hpp,"Llegada, mono, visita de Herman y despertar",src/salas/DISK_0007/LE/LF_0020/RO/EN.sc,9b43ba88fc4ca34b1ffc05e4baa293cd3b5c279df799d1318b7e58ceb7329416
-20,EX,sin revisar,,,src/salas/DISK_0007/LE/LF_0020/RO/EX.sc,a805139b62c6c8e49ccf4cfaccae636b620703b41a4ef27553a63536ff928f0b
+20,EX,parcial,game/cinematics/cumbre.hpp,Parada de SC 45 y retirada de los dos actores al salir de la playa principal,src/salas/DISK_0007/LE/LF_0020/RO/EX.sc,a805139b62c6c8e49ccf4cfaccae636b620703b41a4ef27553a63536ff928f0b
 20,LS_0200,parcial,game/cinematics/playa.hpp,"Playa, plátano, barca sin remos y aviso",src/salas/DISK_0007/LE/LF_0020/RO/LS_0200.sc,f2eb96d384c81ac3204ae8f0dd9cbf75e05a5141f667ffc8dceb26d3cd577f48
 20,LS_0201,parcial,game/cinematics/playa.hpp,"Llegada, mono, visita de Herman y despertar",src/salas/DISK_0007/LE/LF_0020/RO/LS_0201.sc,05e0a1988b3c81245ccf9eb8bdff72e7e7344d042a4d3b41356e0de603594db1
 20,LS_0202,parcial,game/cinematics/playa.hpp,"Llegada, mono, visita de Herman y despertar",src/salas/DISK_0007/LE/LF_0020/RO/LS_0202.sc,38955ba47b33a04f3aa5d1348f8d39b374afec25e5d2e4c081efbb58ecec61cf
@@ -1317,7 +1317,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 20,OC_0278,parcial,game/cinematics/playa.hpp,"Playa, plátano, barca sin remos y aviso",src/salas/DISK_0007/LE/LF_0020/RO/OC_0278.sc,50ba15965cd504a8fe8b2bd632d98f7eef0ccacedc590685e69f5927b4f0f258
 20,OC_0290,parcial,game/cinematics/playa.hpp,"Playa, plátano, barca sin remos y aviso",src/salas/DISK_0007/LE/LF_0020/RO/OC_0290.sc,0f85a1ce8fbd2509c09a96deead939f54a136ac4f01aa240766b1caf12c084ae
 20,OC_0292,parcial,game/rooms/archipielago.hpp,Lectura de notas y archivo de memos,src/salas/DISK_0007/LE/LF_0020/RO/OC_0292.sc,4e11fb29e989d0ef3b1a5cf981f0f1a0cc83213483c57e93a100f5f63de55b88
-20,SC_0045,parcial,game/cinematics/cumbre.hpp,Dos aves y límites por sala,src/salas/DISK_0007/LE/LF_0020/SC_0045.sc,9a025c9f7b7dfbd1108d0469ec941cd8de83daf1eb4e17d9167305267749ba80
+20,SC_0045,parcial,game/cinematics/cumbre.hpp,"Dos aves en siete zonas, velocidad, límites, atracción hacia la cámara y sorteos de destino",src/salas/DISK_0007/LE/LF_0020/SC_0045.sc,9a025c9f7b7dfbd1108d0469ec941cd8de83daf1eb4e17d9167305267749ba80
 20,SC_0092,parcial,game/cinematics/aldea.hpp,"Conversación, intercambio del recogeplátanos, salida y examen de la llave",src/salas/DISK_0007/LE/LF_0020/SC_0092.sc,ed0da7ce1a21a067766e72c9ba6f88709737756eafe07887179a650a55cab1bf
 20,SC_0093,parcial,game/cinematics/aldea.hpp,"Conversación, intercambio del recogeplátanos, salida y examen de la llave",src/salas/DISK_0007/LE/LF_0020/SC_0093.sc,17ec537d3a07daa3b9294d1471fb6ccc491581babbab153232191f36fa9aa6b7
 20,SC_0094,parcial,game/cinematics/aldea.hpp,"Conversación, intercambio del recogeplátanos, salida y examen de la llave",src/salas/DISK_0007/LE/LF_0020/SC_0094.sc,4c14a0453b340a8645fc31eddc3869d91b7d929fded550d00252e776bd63bdf8
@@ -1427,7 +1427,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 11,OC_0137,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0008/LE/LF_0011/RO/OC_0137.sc,75fde9342252777fd0139f180b8b6f02c1e5191a593968e6e35843cc269596de
 11,OC_0952,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0008/LE/LF_0011/RO/OC_0952.sc,9b2a8c2092244806e50031d4782822b7a21bda5867661decb9d62f2c27d15dd9
 15,EN,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/RO/EN.sc,382d55d4bb39001e6a2099b9694bf6b47e2ea59356e7cb4cf3a36ca9b2254fb4
-15,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/EX.sc,0a2e22ec51cb3b26cdbbb4ed6b5892ada2a05225e7ed5b18e6a47fc697e5fd64
+15,EX,parcial,game/cinematics/cumbre.hpp,"Parada de SC 45 al salir de la presa, incluso tras el plano del torrente",src/salas/DISK_0008/LE/LF_0015/RO/EX.sc,0a2e22ec51cb3b26cdbbb4ed6b5892ada2a05225e7ed5b18e6a47fc697e5fd64
 15,LS_0200,parcial,game/puzzles/charca.hpp,Pólvora en ambas zonas de la presa y uso de la lente con el sol,src/salas/DISK_0008/LE/LF_0015/RO/LS_0200.sc,c4cc16057bd835def5d8bda80571cbd7e6e2735299227cd97e641582498a0c5b
 15,LS_0201,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/RO/LS_0201.sc,1948aa32a27ef22fdc8d000229b6a07d8db498d026e83fc7325ff5714026d809
 15,LS_0202,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/RO/LS_0202.sc,8a3fc206f5cf6cfddae1bb9ead6a2410a3df9d7a36119ed7e9977a2afdd9ba0c

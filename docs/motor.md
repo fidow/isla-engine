@@ -990,3 +990,9 @@ La prueba `python tests/prologo.py` requiere Playwright con Chromium, Pillow y e
 En F8 selecciona Mapa de la jungla, espera diez segundos y sal por el borde superior izquierdo hacia el oeste. Los dos buitres cruzan el sector con dos segundos de separación. Al alejarse describen una espiral. Cuando se ven como puntos, el cursor sobre ellos muestra «buitre». Volver a entrar a pie después de completar la primera secuencia inicia directamente las órbitas pequeñas.
 
 `game/cinematics/buitres.hpp` define las trayectorias y `game/cinematics/arte_buitres.hpp` usa las animaciones 0005 y 0017. El registro opcional `VULTURES` sigue a `ATLAS` en la partida. Se conservan los centros y la última posición muestreada para reconstruir el fotograma sin avanzar la animación. `python tests/atlas.py` requiere la distribución web en el puerto 8138, Chromium con Playwright y Pillow.
+
+## Aves de la costa
+
+En F8 selecciona «La llave y la barca» para ver los dos pájaros sobre la playa norte. La prueba `python tests/aves.py` compara su silueta y desplazamiento con el traje 17 en Chromium. Usa el juego servido en el puerto 8138, Playwright y Pillow.
+
+`SeaBirds` en `game/cinematics/cumbre.hpp` define la zona de vuelo de cada sala. El centro de la cámara influye en el siguiente destino salvo en la presa. El campo opcional `BIRDS` va después de `ATLAS` y antes de `VULTURES` o `RIVER`. Cuando no hay aves activas solo conserva el estado del generador y el indicador de actividad.

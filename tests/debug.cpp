@@ -766,6 +766,35 @@ int main(){
             restored->step();
         }
     }
+    {
+        auto shore=create(destinations[KeyBeach]);
+        if(!shore)return 617;
+        for(int tick=0;tick<17;++tick)shore->step();
+        auto data=saveGame(*shore);
+        auto at=data.find(" BIRDS ");
+        if(at==std::string::npos)return 618;
+        auto end=data.find(" RIVER ",at);
+        if(end==std::string::npos)return 619;
+        auto legacy=data;
+        legacy.erase(at,end-at);
+        if(!lookout::loadGame(legacy))return 620;
+        auto corrupt=data;
+        corrupt.replace(at,end-at," BIRDS 1 1 1 0 321 0 1 320 0 10 5 1 11 5");
+        if(lookout::loadGame(corrupt))return 621;
+        auto copy=lookout::loadGame(data);
+        if(!copy||saveGame(*copy)!=data)return 622;
+        for(int tick=0;tick<240;++tick){
+            auto& first=shore->landing.atlas.sky;
+            auto& second=copy->landing.atlas.sky;
+            if(first.clock!=second.clock||first.random!=second.random)return 623;
+            for(int i:{0,1}){
+                const auto& a=first.birds[i];
+                const auto& b=second.birds[i];
+                if(a.pos!=b.pos||a.facing!=b.facing||a.path!=b.path)return 624;
+            }
+            shore->step();copy->step();
+        }
+    }
     island=create(destinations[JungleStart]);
     if(!island)return 79;
     grant(*island,1);

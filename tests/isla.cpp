@@ -328,6 +328,58 @@ static void checkPortrait(Screen& screen){
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
 }
+static void checkSeaBirds(){
+    using L=Location;
+    struct Zone {L room;int left,right,top,bottom;};
+    constexpr Zone zones[]={
+        {L::Beach,0,500,0,32},{L::WestBeach,0,320,0,32},
+        {L::EastBeach,0,320,0,32},{L::NorthBeach,0,320,0,32},
+        {L::Summit,0,450,35,88},{L::River,243,334,16,53},{L::Fort,20,300,25,66}
+    };
+    for(auto [room,left,right,top,bottom]:zones){
+        departure::SeaBirds sky;
+        Actor hero{guybrush,{160,120},Right,{}};
+        auto inside=[&](Point p){return p.x>=left&&p.x<=right&&p.y>=top&&p.y<=bottom;};
+        // SC 45 sortea la posición y el primer destino de cada actor antes de moverlo.
+        auto draws=sky.random;
+        sky.step(room,hero);
+        CHECK(sky.previous==room);
+        for(const auto& bird:sky.birds){
+            Point start{left+draws(1+std::min(250,right-left)),top+draws(1+bottom-top)};
+            CHECK(bird.pos==start&&bird.path.size()==1);
+            draws(51);draws(7);
+        }
+        CHECK(sky.random==draws);
+        // La presa es la única zona donde la cámara no atrae a las aves.
+        departure::SeaBirds other;
+        hero.pos.x=450;
+        other.step(room,hero);
+        if(room==L::River||room==L::Beach||room==L::Summit){
+            CHECK(sky.birds[1].pos==other.birds[1].pos&&other.birds[1].path.size()==1);
+            CHECK(other.birds[1].path.front().x-sky.birds[1].path.front().x==(room==L::River?0:20));
+        }
+        int moved[2]={};
+        for(int tick=1;tick<=1800;++tick){
+            Point before[]={sky.birds[0].pos,sky.birds[1].pos};
+            bool walking[]={!sky.birds[0].path.empty(),!sky.birds[1].path.empty()};
+            hero.pos.x=tick%600<300?450:80;
+            sky.step(room,hero);
+            for(int i=0;i<2;++i){
+                const auto& bird=sky.birds[i];
+                CHECK(inside(bird.pos));
+                for(auto goal:bird.path)CHECK(inside(goal));
+                int distance=std::max(std::abs(bird.pos.x-before[i].x),std::abs(bird.pos.y-before[i].y));
+                CHECK(distance==(tick%3==0&&walking[i]?1:0));
+                moved[i]+=distance;
+            }
+        }
+        CHECK(moved[0]>300&&moved[1]>300);
+        auto after=sky.random;
+        sky.step(L::Jungle,hero);
+        CHECK(sky.previous==L::Jungle&&sky.random==after);
+        for(const auto& bird:sky.birds)CHECK(bird.pos==Point{}&&bird.path.empty());
+    }
+}
 static void checkVultures(){
     departure::Vultures flock;
     const Point hero{160,100};
@@ -1081,6 +1133,7 @@ int main(){
     Coast game;
     checkFireflies(game.screen);
     checkEndingMusic(game);
+    checkSeaBirds();
     checkVultures();
     checkBeachVisit();
     checkIdolGesture();

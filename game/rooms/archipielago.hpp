@@ -418,7 +418,6 @@ struct Atlas {
         auto& room=*findRoom(int(l));
         s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         water.draw(s,l,tick,gap.acquired()&1,notes&16);
-        sky.draw(s,l);
         if(mapRegion(l)){
             drawRegion(s,l,hero,actions.cursor,gap,visit);
             return;
@@ -451,6 +450,8 @@ struct Atlas {
         if(l==L::EastBeach&&!(notes&8))s.tile(coast::img293,{64,104},0);
         if((l==L::WestBeach||l==L::NorthBeach)&&!(notes&paper(l)))s.tile(coast::img296,{280,112},0);
         if(remoteBeach(l)&&dock==l)s.tile(coast::img18,{88,104},0);
+        // Los objetos 19 y 21 sustituyen parte del cielo en las playas norte y oeste.
+        sky.draw(s,l);
         auto& m=terrain(l);
         if(l==L::Summit)shot.draw(s,home.withHerman);
         if(telescope.busy()){

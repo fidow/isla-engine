@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.41 · Aves en las cuatro playas, la cima, la presa y el fuerte
+
+Las [dos aves de SC 45](research/aves.md) también vuelan en las tres playas secundarias. Se actualizan cada tres pasos y abandonan la sala al cambiar de escena. El generador de destinos usa el algoritmo del motor con estado independiente. El registro opcional `BIRDS` conserva los sorteos, las posiciones, los destinos, el reloj y las orientaciones. Los guardados anteriores inician el vuelo al entrar o reanudar la escena.
+
+Las pruebas de isla comprueban los límites de las siete zonas y las de depuración comparan dos trayectorias durante 240 pasos tras cargar. `tests/aves.py` busca las dos siluetas en la playa norte. Las salidas de la playa principal y de la presa quedan asociadas parcialmente a la retirada de las aves. El informe suma 1.095 bloques de lógica parciales y 57 sin revisar.
+
 ## 0.62.40 · Manipulación de los ídolos
 
 Guybrush se orienta hacia cada uno de los nueve ídolos del [santuario](research/santuario.md). Al cogerlos, o al empujar o tirar de los siete con esa acción, mantiene la pose 11 durante diez pasos antes de responder. El mini-ídolo entra en el inventario al terminar el gesto. Durante el movimiento no se puede sustituir la acción ni guardar una partida a medias.

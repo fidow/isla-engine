@@ -106,6 +106,18 @@ inline std::string saveGame(const Coast& game){
            <<' '<<gap.rowing<<' '<<gap.entrance.x<<' '<<gap.entrance.y;
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
+        const auto& sky=atlas.sky;
+        if(sky.random!=ScriptRandom{}){
+            bool active=sky.previous==game.location&&sky.limits(game.location).has_value();
+            out<<" BIRDS "<<sky.random.first<<' '<<sky.random.second<<' '<<active;
+            if(active){
+                out<<' '<<sky.clock;
+                for(const auto& bird:sky.birds){
+                    auto goal=bird.path.empty()?bird.pos:bird.path.front();
+                    out<<' '<<bird.pos.x<<' '<<bird.pos.y<<' '<<int(bird.facing)<<' '<<goal.x<<' '<<goal.y;
+                }
+            }
+        }
         const auto& flight=atlas.vultures;
         if(flight.wait||flight.stage){
             out<<" VULTURES "<<flight.stage<<' '<<flight.wait<<' '<<flight.elapsed<<' '<<flight.flyby;
@@ -567,6 +579,27 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 if(!in.eof()){
                     auto& water=atlas.water;
                     if(!(in>>tag))return {};
+                    if(tag=="BIRDS"){
+                        auto& sky=atlas.sky;
+                        bool active=false;
+                        if(!(in>>sky.random.first>>sky.random.second>>active)||
+                           !sky.random.first||!sky.random.second)return {};
+                        if(active){
+                            auto bounds=sky.limits(Location(room));
+                            if(!bounds||!(in>>sky.clock)||sky.clock<0||sky.clock>=3)return {};
+                            sky.previous=Location(room);
+                            for(auto& bird:sky.birds){
+                                Point goal;
+                                int facing;
+                                if(!(in>>bird.pos.x>>bird.pos.y>>facing>>goal.x>>goal.y)||
+                                   facing<0||facing>3||!bounds->contains(bird.pos)||!bounds->contains(goal)||
+                                   std::abs(bird.pos.x-goal.x)>45||std::abs(bird.pos.y-goal.y)>5)return {};
+                                bird.facing=Direction(facing);
+                                if(goal!=bird.pos)bird.path.push_back(goal);
+                            }
+                        }
+                        if(!(in>>tag))return {};
+                    }
                     if(tag=="VULTURES"){
                         auto& flight=atlas.vultures;
                         bool walking=mapRegion(Location(room))&&!gap.rowing;
