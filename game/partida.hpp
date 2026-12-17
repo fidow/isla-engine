@@ -203,6 +203,7 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Clearing&&
        (game.hero.pos.x==228||game.screen.camera!=game.clearingCamera))
         out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
+    game.writeCargo(out);
     game.trail.write(out);
     out<<'\n';
     return out.str();
@@ -936,6 +937,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         const int right=clearing::background.width-320;
         if(savedPan<0||savedPan>right||(goal!=0&&goal!=right)||goal!=clearing::cameraTarget(pos.x,goal))return {};
         game->clearingCamera=goal;
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@CARGO")==0){
+        if(!departure::onShip(Location(room))||!game->readCargoOrder(in))return {};
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'){

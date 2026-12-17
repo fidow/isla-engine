@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.51 · Orden de recogida y guardado del inventario del barco
+
+Las nuevas recogidas del barco aparecen al final de la [lista](research/inventario_seis.md). Al abrir la caja, el premio aparece junto al cereal aunque se haya recogido otro objeto después. Las partidas conservan la vista y el desplazamiento de la lista mediante una extensión opcional del formato ISLA 23.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `orden_barco.py`, `premio_barco.py` y `lista_barco.py`. Se comprobó la carga con y sin historial, la recuperación del desplazamiento y el rechazo de identificadores inválidos, repetidos o truncados.
+
+El equipo anterior al embarque y los objetos que ya estaban presentes en guardados sin historial conservan el orden de las páginas. La partida antigua no contiene datos para deducir la cronología de esas recogidas.
+
 ## 0.62.50 · Lista de seis objetos en el barco
 
 La [lista del inventario](research/inventario_seis.md) muestra hasta seis filas, con flechas y atajos Q y A. Se puede seleccionar por número o pulsar el objeto. Desplazar la lista conserva la orden en curso, incluso cuando el objeto seleccionado sale de la vista. La vista por páginas sigue disponible.

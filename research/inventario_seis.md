@@ -39,6 +39,23 @@ SC 23 en 0007–0024 detecta el inventario bajo el puntero con `x > 168` e `y > 
 
 Esta detección del puntero tiene un alcance distinto al clic. En la referencia local, `verbs.cpp` usa `findVerbAtPos` para los rectángulos de los rótulos activos. `checkExecVerbs` trata la tecla de un rótulo activo como un clic primario sobre él. Los códigos de teclado de SC 22 son 49–54, 113 y 97.
 
+## Orden de recogida a bordo
+
+La secuencia se deduce de los listados de las salas 7, 8, 14 y 19. Los desplazamientos de la tabla son hexadecimales.
+
+| Sala y bloque | Tramo | Efecto |
+| --- | --- | --- |
+| 7, OC 81 y 88 | 002C–002F y 0030 | Recoger la pluma permite alcanzar la tinta. |
+| 7, OC 89 y 80 | 00A4 y 0042 | El cajón entrega el libro. Su lectura entrega el marcapáginas. |
+| 7, OC 83 | 00AF y 00DF | Primero se incorpora el papel 91 y después la canela 904. |
+| 14, OC 182 | 0037–003D, 00CD–00D3 y 015E | El premio 175 ocupa la posición siguiente a la caja y queda oculto con propietario 14 hasta abrirla. |
+| 14, OC 179 | 01FB y 0203 | El fuego devuelve 951 a su propietario o lo incorpora por primera vez. |
+| 8, OC 94 y 19, OC 265 | 0041 y 006C–0070 | La pólvora 105 sale del inventario al cargar el cañón. Tomar otra porción vuelve a añadirla. |
+
+El motor compara los identificadores antes y después de cada acción. Los objetos que permanecen en la bolsa conservan su posición. La cocina muestra el premio al terminar de masticar y lo sitúa inmediatamente después de la caja. El papel y la canela se incorporan en el mismo paso del motor, todavía sin la espera intermedia del guion.
+
+El sufijo opcional `@CARGO posición cantidad ids…` de ISLA 23 guarda solo las nuevas recogidas que siguen presentes a bordo. La posición −1 indica la vista por páginas. Las demás posiciones son desplazamientos de la lista desde cero. El lector comprueba los límites, la propiedad y las repeticiones. En partidas antiguas y al embarcar, la lista parte del orden de las páginas. El historial de tierra sigue pendiente.
+
 ## Control reproducible
 
 `python -B research/inventario_seis.py` compara SC 9 completo y los tramos relacionados de SC 1, 4, 17, 22 y 23 contra los discos de `MONKEY`. Comprueba los listados de los seis rótulos y las dimensiones de los glifos en `assets/fonts/1.json`. La entrega de eventos del intérprete se estudió en el código de referencia y queda fuera de ese control estático.

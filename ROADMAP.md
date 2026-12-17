@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-La [lista de seis objetos](research/inventario_seis.md) está disponible en el barco. Quedan el orden de adquisición, el desplazamiento automático al recoger objetos y la integración en tierra.
+La [lista de seis objetos](research/inventario_seis.md) está disponible en el barco. Las recogidas a bordo ya se ordenan y desplazan la lista. Quedan la integración en tierra y el orden del equipo que se lleva al embarcar.
 
 En la [salida del agua](research/salida_agua.md) falta cotejar en DOS el ritmo de la escalada, la paleta al límite del aire y la variante sin disco fijo.
 

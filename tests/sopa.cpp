@@ -72,8 +72,74 @@ static int checkCargo(){
     CHECK(g.stew.added[Stew::Cereal]&&g.stew.added.count()==1);
     return 0;
 }
+static int checkCargoSave(){
+    auto visit=debug::create(debug::destinations[debug::Cabin]);
+    CHECK(visit&&visit->location==Location::Cabin);
+    auto& g=*visit;
+    CHECK(!g.cabin.pen&&!g.cabin.ink&&!g.cabin.book);
+    CHECK(saveGame(g).find(" @CARGO ")==std::string::npos);
+    g.key('q');
+    CHECK(g.cargoList&&g.cargoScroll==0);
+    auto act=[&](char verb,int x,int y){
+        g.draw();
+        g.key(verb);
+        g.click({x-g.screen.camera,y});
+        for(int i=0;i<120&&(g.pending||!g.hero.path.empty());++i)g.step();
+        for(int i=0;i<12&&!g.talk.pages.empty();++i)g.click({90,38});
+    };
+    auto bottom=[](Coast& scene){
+        for(int i=0;i<32;++i){
+            int before=scene.cargoScroll;
+            scene.key('a');
+            if(before==scene.cargoScroll)break;
+        }
+        return scene.inventorySlots();
+    };
+    CHECK(bottom(g).size()==6);
+    const int start=g.cargoScroll;
+    CHECK(start>0);
+    for(int i=0;i<start;++i)g.key('q');
+    CHECK(g.cargoScroll==0);
+    act('p',157,74);
+    CHECK(g.cabin.pen&&!g.cabin.ink&&g.cargoList);
+    auto rows=g.inventorySlots();
+    CHECK(g.cargoScroll==start+1&&rows.size()==6&&rows[5].id==81);
+    act('p',149,86);
+    CHECK(g.cabin.ink&&g.cargoList);
+    rows=g.inventorySlots();
+    CHECK(g.cargoScroll==start+2&&rows.size()==6&&rows[4].id==81&&rows[5].id==88);
+    act('o',118,104);
+    CHECK(g.cabin.drawer&&!g.cabin.book);
+    act('l',118,104);
+    CHECK(g.cabin.book&&!g.cabin.bookmark&&g.cargoList);
+    auto ordered=[](const auto& slots){
+        return slots.size()==6&&slots[3].id==81&&slots[4].id==88&&slots[5].id==80;
+    };
+    CHECK(ordered(g.inventorySlots())&&g.cargoScroll==start+3);
+    const auto saved=saveGame(g);
+    CHECK(saved.starts_with("ISLA 23 "));
+    CHECK(saved.ends_with(" @CARGO "+std::to_string(g.cargoScroll)+" 3 81 88 80\n"));
+    auto copy=loadGame(saved);
+    CHECK(copy&&copy->cargoList&&copy->cargoScroll==g.cargoScroll&&ordered(copy->inventorySlots()));
+    copy->click({20,193});
+    CHECK(!copy->cargoList);
+    auto paged=saveGame(*copy);
+    CHECK(paged.ends_with(" @CARGO -1 3 81 88 80\n"));
+    copy=loadGame(paged);
+    CHECK(copy&&!copy->cargoList);
+    copy->key('q');
+    CHECK(copy->cargoList&&copy->cargoScroll==0);
+    CHECK(ordered(bottom(*copy))&&copy->cargoScroll==g.cargoScroll);
+    auto prefix=saved.substr(0,saved.rfind(" @CARGO "));
+    auto legacy=loadGame(prefix+"\n");
+    CHECK(legacy&&!legacy->cargoList&&legacy->cabin.book&&legacy->cabin.pen&&legacy->cabin.ink);
+    for(auto invalid:{"0 3 81 88 81","0 3 81 88 9999","-2 3 81 88 80","0 3 81 88"})
+        CHECK(!loadGame(prefix+" @CARGO "+invalid+"\n"));
+    CHECK(!loadGame(prefix+" @CARGO "+std::to_string(g.cargoScroll+1)+" 3 81 88 80\n"));
+    return 0;
+}
 int main(){
-    if(checkCargo())return 1;
+    if(checkCargo()||checkCargoSave())return 1;
     Supplies stock;
     {
         Supplies ship;

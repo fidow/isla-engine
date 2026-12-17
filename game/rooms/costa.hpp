@@ -19,6 +19,9 @@
 #include "game/dialogues/vigia.hpp"
 #include "game/objects/doblones.hpp"
 #include "engine/inventory/actions.hpp"
+#include "engine/inventory/order.hpp"
+#include <istream>
+#include <ostream>
 
 #include "game/cinematics/muelle.hpp"
 #include "game/cinematics/viaje.hpp"
@@ -353,7 +356,9 @@ class Coast : public Mirador {
             ++hero.tick;
             if(s.rigging&&!--s.rigging)hero.pose=hero.tick=0;
             if(s.loading&&!--s.loading){
+                auto before=shipPickups();
                 s.loaded=true;stew.portion=false;
+                updateCargo(before);
                 hero.pose=hero.tick=0;
             }
             return true;
@@ -371,6 +376,11 @@ class Coast : public Mirador {
         return false;
     }
     void shipAction(int id,Verb verb){
+        auto before=shipPickups();
+        applyShipAction(id,verb);
+        updateCargo(before);
+    }
+    void applyShipAction(int id,Verb verb){
         using enum Verb;
         if(location==Location::Galley&&verb==Use&&food.usingItem==670){
             food.usingItem=-1;
@@ -869,7 +879,28 @@ class Coast : public Mirador {
     }
     // SC 9. La lista conserva la referencia al objeto aunque cambie la fila visible.
     struct CargoEntry { int page,row,id; std::u32string name; };
-    std::vector<CargoEntry> packedCargo()const{
+    InventoryOrder cargoOrder;
+    // Solo se registran recogidas a bordo. Los objetos que ya estaban en
+    // el barco al cargar una partida antigua mantienen su orden de página.
+    std::vector<int> shipPickups()const{
+        std::vector<int> ids;
+        for(auto& item:manifestEntries()){
+            switch(item.id){
+            case 80:case 92:case 81:case 88:case 182:case 91:case 904:
+            case 183:case 251:case 108:case 105:case 95:case 951:
+                ids.push_back(item.id);
+            }
+        }
+        return ids;
+    }
+    void updateCargo(const std::vector<int>& before){
+        bool picked=cargoOrder.update(before,shipPickups());
+        if(cargoList){
+            int count=int(manifestEntries().size());
+            cargoScroll=picked?lastOffset(count):offset(count);
+        }
+    }
+    std::vector<CargoEntry> manifestEntries()const{
         std::vector<CargoEntry> entries;
         for(int page=0;page<6;++page){
             auto items=manifest(page);
@@ -877,6 +908,18 @@ class Coast : public Mirador {
                 int id=cargoId(page,i);
                 if(!items[i].empty()&&!lostCargo(id))entries.push_back({page,i,id,std::move(items[i])});
             }
+        }
+        return entries;
+    }
+    std::vector<CargoEntry> packedCargo()const{
+        auto entries=manifestEntries();
+        cargoOrder.arrange(entries);
+        // OC 182 reserva el puesto de 175 al recoger la caja. Al abrirla
+        // cambia el propietario del premio, sin añadirlo al final.
+        if(supplies.prize){
+            auto prize=std::find_if(entries.begin(),entries.end(),[](auto& e){return e.id==175;});
+            auto box=std::find_if(entries.begin(),entries.end(),[](auto& e){return e.id==182;});
+            if(prize<box&&box!=entries.end())std::rotate(prize,prize+1,box+1);
         }
         return entries;
     }
@@ -936,6 +979,11 @@ class Coast : public Mirador {
         useCargoRow(row,secondary);
     }
     void useCargoRow(int row,bool secondary){
+        auto before=shipPickups();
+        applyCargoRow(row,secondary);
+        updateCargo(before);
+    }
+    void applyCargoRow(int row,bool secondary){
         if(cargo()[row].empty())return;
         // SC 2 despacha al primer objeto. Usar la cacerola con el
         // quitagrapas ejecuta OC 176, en el orden inverso responde OC 892.
@@ -1765,6 +1813,26 @@ class Coast : public Mirador {
         return true;
     }
 public:
+    void writeCargo(std::ostream& out)const{
+        const auto& order=cargoOrder.acquired();
+        if(!aboard()||(!cargoList&&order.empty()))return;
+        out<<" @CARGO "<<(cargoList?offset(int(packedCargo().size())):-1)<<' '<<order.size();
+        for(int id:order)out<<' '<<id;
+    }
+    bool readCargoOrder(std::istream& in){
+        std::string tag;
+        int position,count;
+        auto owned=shipPickups();
+        if(!(in>>tag>>position>>count)||tag!="@CARGO"||position< -1||
+           position>lastOffset(int(manifestEntries().size()))||count<0||
+           count>int(owned.size())||(!count&&position<0))return false;
+        std::vector<int> acquired(count);
+        for(auto& id:acquired)if(!(in>>id))return false;
+        if(!cargoOrder.restore(acquired,owned))return false;
+        cargoList=position>=0;
+        cargoScroll=std::max(0,position);
+        return true;
+    }
     bool cargoList=false;
     int cargoScroll=0;
     Slots inventorySlots()const{
