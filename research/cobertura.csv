@@ -130,10 +130,10 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 96,EX,parcial,game/rooms/costa.hpp,Salida de la portada de la primera parte y recuperación de la vista del muelle,src/salas/DISK_0001/LE/LF_0096/RO/EX.sc,752d7b19c5906cf34ab2016f5f32de5b9c7858b5fb9a27a598985c651475bf1f
 96,LS_0200,parcial,game/rooms/costa.hpp,"Tema 104, espera por duración o salto de portada y entrada al muelle",src/salas/DISK_0001/LE/LF_0096/RO/LS_0200.sc,dd3d8f3918a147b2986c374e160e520cb5740e948f8f5ec698c69c4801e24714
 28,EN,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/EN.sc,8433bb43ba88a7b155b4770a6888943af143405c1a08a3864c00bdb491d28ad0
-28,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/EX.sc,9e1ddd5eb26fa9eab66adfc5b86f831a9b4cb4e2aa655d2d83211686477cf4d9
+28,EX,parcial,game/rooms/costa.hpp,Fin del control de la puerta y regreso a los verbos normales al salir del bar,src/salas/DISK_0002/LE/LF_0028/RO/EX.sc,9e1ddd5eb26fa9eab66adfc5b86f831a9b4cb4e2aa655d2d83211686477cf4d9
 28,LS_0200,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/LS_0200.sc,be8cc387bf5afee5ac8ee1413ce26402e909c5c43685df71a277ed3e4273f241
 28,LS_0201,parcial,game/rooms/costa.hpp,Cámara y cortina,src/salas/DISK_0002/LE/LF_0028/RO/LS_0201.sc,3d36b42d771f4ec4335ae5ea130a2fdecd1e8a361c86b6885501dc894af6eb18
-28,LS_0202,parcial,game/rooms/costa.hpp,Selección de la puerta 323 y reanudación del recorrido del cocinero al pulsar en otra zona,src/salas/DISK_0002/LE/LF_0028/RO/LS_0202.sc,b5e6631a07d0660ef8538e5af6914d5ca7465ab2390a1c63a12a626680231146
+28,LS_0202,parcial,game/rooms/costa.hpp,"Bloqueo de la zona 10 para las órdenes normales, selección de la puerta 323 y reanudación del cocinero al pulsar en otra zona",src/salas/DISK_0002/LE/LF_0028/RO/LS_0202.sc,b5e6631a07d0660ef8538e5af6914d5ca7465ab2390a1c63a12a626680231146
 28,LS_0203,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/LS_0203.sc,537ffd2bcc78e051f80e1e9787d934b7ecf0e27cd9f0732f0c587413fef1e107
 28,LS_0204,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/LS_0204.sc,82f08698c7492987abc2e382bc4398f70d3022397fa0627c82aac9db05127a29
 28,LS_0205,parcial,game/rooms/cocina.hpp,Aparición y esperas del cocinero,src/salas/DISK_0002/LE/LF_0028/RO/LS_0205.sc,8424f32ab836d3e75730e5bf6004ead0226765dd3427f84551410af849a1ded4
@@ -148,12 +148,12 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 28,LS_0215,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/LS_0215.sc,15d250fe29e14dd60d7c9fcd6856369a1a0a533b04b52323b4fbfd96ad5ac930
 28,LS_0216,parcial,game/rooms/cocina.hpp,Recorrido del cocinero y cambio de mesa si Guybrush ocupa el destino,src/salas/DISK_0002/LE/LF_0028/RO/LS_0216.sc,8747e2553cbd3d772b34ef43cd57cd1b0e5a645122cdb32399169d31024de979
 28,LS_0217,parcial,game/rooms/cocina.hpp,Recorrido del cocinero y cambio de mesa si Guybrush ocupa el destino,src/salas/DISK_0002/LE/LF_0028/RO/LS_0217.sc,362e8a38fdfb545da55e52afc45acaac21c2d76aade6c38b82ae6a3f74166678
-28,LS_0218,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/LS_0218.sc,cd95ccc1191baeb5c8e222aa1d9e1c7275ee1017063c28017a1b4ead46070862
+28,LS_0218,parcial,game/rooms/cocina.hpp,"Habilitación temporal de la zona 10 y recorrido hasta la proyección de (660,120) antes de entrar en la cocina por 894",src/salas/DISK_0002/LE/LF_0028/RO/LS_0218.sc,cd95ccc1191baeb5c8e222aa1d9e1c7275ee1017063c28017a1b4ead46070862
 28,LS_0220,parcial,game/dialogues/taberna.hpp,"Jefes, tres pruebas y perro",src/salas/DISK_0002/LE/LF_0028/RO/LS_0220.sc,4aeb4f6ca420c2719fe7e1fa9002b7cd7068625dcf90be882cbe90d75e55dfa4
 28,LS_0221,parcial,game/dialogues/mesas.hpp,Colores de los tres interlocutores,src/salas/DISK_0002/LE/LF_0028/RO/LS_0221.sc,73d0497829cc9f58f427c359005bdc0ed74670f47b73fa5acbd44669da4f59cd
 28,LS_0222,parcial,game/dialogues/taberna.hpp,"Jefes, tres pruebas y perro",src/salas/DISK_0002/LE/LF_0028/RO/LS_0222.sc,4ec14bf74656115738505371aaddf7fea6eed10129756827fe1e405effc07e0a
 28,OC_0322,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/OC_0322.sc,1cf8f62de2118a561d5267cf9ad71edd2d8441ce594e87deaf30061b31e15d8d
-28,OC_0323,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/OC_0323.sc,27bae696dbcafe793c0eaaaa5819439d16dfb2d47a40212bc5939418b8d7fb7e
+28,OC_0323,parcial,game/rooms/costa.hpp,"Apertura, cierre y acceso a la cocina por la puerta abierta según la presencia del cocinero",src/salas/DISK_0002/LE/LF_0028/RO/OC_0323.sc,27bae696dbcafe793c0eaaaa5819439d16dfb2d47a40212bc5939418b8d7fb7e
 28,OC_0325,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0028/RO/OC_0325.sc,aa4bb3ff6239e477f0b81cde2aa619a1ea430374eb83e033fb4eb32741e08c35
 28,OC_0326,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0028/RO/OC_0326.sc,9978f54455bd7b673a5fcd0e007e9dceff7f7e47a77320055c24ff3a84f8bf73
 28,OC_0327,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0028/RO/OC_0327.sc,82173a852703d4b26bb53762f3f516acb5fc2aa9d2a9e29e4a10121136b0f730

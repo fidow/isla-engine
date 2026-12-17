@@ -236,8 +236,11 @@ partial(28,'LS208 LS209 LS210',town,'Selección de los comensales, ciclo de seis
 partial(28,'LS201 OC328 OC334',coast,'Cámara y cortina')
 partial(28,'LS205 LS211 LS212',kitchen,'Aparición y esperas del cocinero')
 partial(28,'LS216 LS217',kitchen,'Recorrido del cocinero y cambio de mesa si Guybrush ocupa el destino')
-partial(28,'LS202',coast,'Selección de la puerta 323 y reanudación del recorrido del cocinero al pulsar en otra zona')
-partial(28,'LS203 LS214 LS215 LS218 OC322 OC323',coast,'Acceso a la cocina y salida')
+partial(28,'EX',coast,'Fin del control de la puerta y regreso a los verbos normales al salir del bar')
+partial(28,'LS202',coast,'Bloqueo de la zona 10 para las órdenes normales, selección de la puerta 323 y reanudación del cocinero al pulsar en otra zona')
+partial(28,'LS203 LS214 LS215 OC322',coast,'Acceso a la cocina y salida')
+partial(28,'OC323',coast,'Apertura, cierre y acceso a la cocina por la puerta abierta según la presencia del cocinero')
+partial(28,'LS218',kitchen,'Habilitación temporal de la zona 10 y recorrido hasta la proyección de (660,120) antes de entrar en la cocina por 894')
 partial(28,'OC329 OC353 OC356 OC365 OC368',coast,'Respuestas de la chimenea y mesas')
 pub='game/dialogues/taberna.hpp'
 faces='game/dialogues/mesas.hpp'

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.64 · Umbral de la cocina
+
+La puerta 323 del bar abre la zona de paso 10 durante el recorrido de LS 218. Guybrush atraviesa el umbral y la música del bar se detiene al cambiar de sala. Al volver, la zona sigue cerrada al movimiento libre. Las órdenes y el guardado se bloquean durante el cruce.
+
+Pasaron 14 de 14 pruebas en Windows x64, incluidas las entradas con el cocinero tras la cortina y después de superar las tres pruebas. En Chromium pasaron `umbral.py`, `comensales.py` y `audio_cocina.py`. La primera registra el desplazamiento visible hasta la pared y comprueba la vuelta al bar.
+
+El destino indicado por el guion es (660,120). La proyección del motor sobre el mapa da (638,116). Quedan 36 bloques sin revisar.
+
 ## 0.62.63 · Primera visita a la grieta
 
 El menú F8 permite activar en la jungla la variante de la sala 18 para modo 4. Al entrar se marca la visita y la pregunta se muestra al paso siguiente. La salida limpia la selección de cuerda, el destino y la orden de la sala. GAP conserva dos bits opcionales al final del registro. Las partidas anteriores se leen con ambos desactivados.

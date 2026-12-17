@@ -16,7 +16,21 @@ struct Service {
         else start(town);
         return true;
     }
-    bool blocking()const{return warning||returning;}
+    // LS 218 permite entrar en la zona 10 solo durante el cruce de la puerta.
+    bool crossing=false;
+    static const WalkMap& doorFloor(){
+        static const WalkMap floor=[]{
+            auto map=bar::scene.map;
+            map.areas.at(10).flags=0;
+            return map;
+        }();
+        return floor;
+    }
+    void enterKitchen(Actor& hero){
+        hero.walk(doorFloor(),{660,120});
+        crossing=true;
+    }
+    bool blocking()const{return crossing||warning||returning;}
     void warn(Point hero){
         warning=true;warningTicks=0;
         if(!phase)return;
@@ -54,7 +68,7 @@ struct Service {
     void reset(int ticks,int index){
         departure={};heading=Left;
         delay=ticks;table=index;phase=elapsed=0;
-        waiting=open=warning=returning=shortWait=false;warningTicks=0;
+        waiting=open=warning=returning=shortWait=crossing=false;warningTicks=0;
         cook.path.clear();
         cook.pos={595,125};
         cook.facing=Left;

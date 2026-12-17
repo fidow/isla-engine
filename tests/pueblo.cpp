@@ -159,6 +159,42 @@ static void checkTownOrder(){
     rows=copy->inventorySlots();
     CHECK(rows.size()==6&&rows[3].id==Kitchen::Pan&&rows[4].id==Kitchen::Meat&&rows[5].id==Kitchen::Fish);
 }
+static void checkKitchenCrossing(Coast& game,bool afterTrials){
+    auto& service=game.service;
+    CHECK(game.location==Location::Bar&&game.screen.camera==320&&service.open&&!service.crossing);
+    CHECK(game.barTalk.memory.allTrials()==afterTrials);
+    CHECK(afterTrials||service.behind());
+    // LS 218 permite llegar a la zona 10 únicamente durante el cruce.
+    const auto& floor=Service::doorFloor();
+    CHECK(bar::scene.map.areas[10].blocked()&&!floor.areas[10].blocked());
+    auto dest=nearest(floor,{660,120});
+    CHECK(dest.area==10&&nearest(bar::scene.map,{660,120}).point!=dest.point);
+    game.key('w');
+    game.click({284,92});
+    CHECK(game.pending&&game.pending->id==323&&game.pendingAction==Verb::Walk);
+    for(int t=0;t<120&&!service.crossing;++t)game.step();
+    CHECK(service.crossing&&game.location==Location::Bar);
+    CHECK(!game.hero.path.empty()&&game.hero.path.back()==dest.point);
+    bool entered=false;
+    for(int t=0;t<120&&game.location==Location::Bar;++t){
+        CHECK(service.crossing&&saveGame(game).empty());
+        auto path=game.hero.path;
+        auto pos=game.hero.pos;
+        entered|=nearest(floor,pos).area==10;
+        game.key('l');
+        game.click({8,120});
+        game.click({284,92},true);
+        game.skip();
+        CHECK(game.actions.selected==Verb::Walk&&service.open&&service.crossing);
+        CHECK(!game.pending&&game.hero.pos==pos&&game.hero.path==path);
+        CHECK(game.talk.pages.empty());
+        game.step();
+    }
+    CHECK(entered&&game.location==Location::Kitchen&&!service.crossing);
+    CHECK(bar::scene.map.areas[10].blocked()&&service.open);
+    CHECK(!saveGame(game).empty());
+    game.draw();
+}
 static void checkUseDoors(){
     auto visit=debug::create(debug::destinations[debug::DockStart]);
     CHECK(visit);
@@ -1738,7 +1774,7 @@ int main(){
         for(int i=0;i<8;++i)resumed->step();
         CHECK(resumedChef.cook.pos!=at);
     }
-    walk(284,92,false,90);
+    checkKitchenCrossing(game,false);
     CHECK(game.location==Kitchen);
     save();
     checkGullArrival(game);
@@ -4331,7 +4367,7 @@ int main(){
         go(313,65);go(70,110,true);go(160,110,true);
         for(int id=373;id<=377;++id)CHECK(mugs.state(id)==grog::State::Empty);
         if(!run.service.open)go(285,91,true);
-        go(285,91);CHECK(run.location==Kitchen);
+        checkKitchenCrossing(run,true);
         run.click({171,155});go(17,124);
         CHECK(mugs.active()==373&&mugs.warned);
         CHECK(run.effects.playing(sounds::effect0067)&&!run.effects.playing(sounds::effect0048));

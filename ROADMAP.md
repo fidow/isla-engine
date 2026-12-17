@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+El [cruce a la cocina](research/cortina.md) utiliza la zona 10 del bar. Falta comparar la proyección del destino y la velocidad de paso con la ejecución en DOS.
+
 La [grieta](research/grieta.md) conserva la primera pregunta de la variante de vídeo 4. Queda comparar la conversión de colores del fondo VGA y los tiempos de escalada con el original.
 
 Las [salidas del mapa, la receta y el primer plano de Meathook](research/meathook.md) conservan el contexto de la sala. Queda medir en DOS la cadencia del primer plano y contrastar las transiciones de entrada y salida de los dos documentos.

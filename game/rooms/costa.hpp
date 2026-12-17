@@ -73,6 +73,10 @@ class Coast : public Mirador {
     void arrive(Location dest,Point start,Point end){
         if(location==Location::Mansion)estateState.leaveYard();
         if(dest==Location::Mansion&&!estateState.asleep)estateState.restartDogs();
+        if(location==Location::Bar&&dest!=location){
+            service.crossing=false;
+            pendingAction=Verb::Walk;
+        }
         if(location==Location::Bridge)toll.leave();
         if(location==Location::Island)road.leaveMap();
         if(location==Location::Shore)cablePalette.stop();
@@ -1941,7 +1945,7 @@ class Coast : public Mirador {
         if(location==Location::Bar){
             if(object.id==323&&(verb==Open||verb==Close||verb==Walk)){
                 if(barTalk.memory.allTrials()||service.behind()){
-                    if(verb==Walk&&service.open)arrive(Location::Kitchen,galley::approach894,galley::approach894);
+                    if(verb==Walk&&service.open)service.enterKitchen(hero);
                     else if(verb!=Walk)setDoor(service.open,verb==Open);
                 }else if(service.phase||verb==Open){
                     service.warn(hero.pos);
@@ -3571,6 +3575,11 @@ public:
             return;
         }
         town.tick(location);
+        if(location==Location::Bar&&service.crossing){
+            hero.step();
+            if(hero.path.empty())arrive(Location::Kitchen,galley::approach894,galley::approach894);
+            return;
+        }
         if(location==Location::Kitchen){
             bool grounded=!food.air;
             food.tick(hero);
@@ -3804,7 +3813,8 @@ public:
             }
             return;
         }
-        auto& area=current.map.areas.at(nearest(current.map,hero.pos).area);
+        const auto& floor=location==Location::Bar&&service.crossing?Service::doorFloor():current.map;
+        auto& area=floor.areas.at(nearest(floor,hero.pos).area);
         bool hasText=!talk.pages.empty();
         bool egoTalking=(!pirates.pages.empty()&&pirates.pages.current().voice==Voice::Player)||
                         (!cookTalk.pages.empty()&&cookTalk.pages.current().voice==Voice::Player)||

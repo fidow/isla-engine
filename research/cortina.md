@@ -21,6 +21,16 @@ En [EN 009E–00A3](../src/salas/DISK_0002/LE/LF_0028/RO/EN.sc) se instala LS 20
 
 [SC 11](../src/salas/DISK_0001/LE/LF_0010/SC_0011.sc) recupera el verbo de 111 y limpia objetos y preposición. [OC 323](../src/salas/DISK_0002/LE/LF_0028/RO/OC_0323.sc) sugiere Abrir (1) en estado 0 y Cerrar (2) en el otro caso. Usar (8) llama a [SC 31](../src/salas/DISK_0001/LE/LF_0010/SC_0031.sc), que ordena cerrar si está abierta y abrir en otro caso. Ir a (10) solo arranca [LS 218](../src/salas/DISK_0002/LE/LF_0028/RO/LS_0218.sc) si el estado es 1. Este habilita la zona 10, lleva al protagonista a (660,120), espera su llegada, detiene el sonido de la variable 75 y entra en 41 por 894.
 
+## Zona 10 y regreso por la puerta 894
+
+EN 28 en 009E–00A3 instala LS 202 para los verbos y bloquea la zona 10. LS 202 en 0000–0007 repite el bloqueo para cada clic de escena. El bloque BX del bar guarda la zona 10 como un segmento entre (638,116) y (591,126). La restricción se aplica en el guion, por eso el valor de partida del bloque es cero.
+
+El punto de llegada de OC 323 es (595,125). Con la zona 10 bloqueada, el motor lo ajusta a (593,128) en la zona 9. Con la puerta abierta, LS 218 empieza una escena de tipo 2, habilita la zona 10 en 0005 y pide caminar a (660,120) en 0009. El fondo mide 640 píxeles de ancho. La ruta del motor desde el punto de llegada ajustado pasa por (591,126) y termina en (638,116). El destino solicitado queda fuera del fondo. LS 218 espera al protagonista en 0010, termina la escena en 0014, detiene el sonido de la variable 75 en 0015 y carga la cocina por 894 en 0018. EX 28 devuelve el control de verbos a SC 4.
+
+La puerta de la cocina tiene su punto de llegada en (51,129), zona 0. En LF 41, OC 894 en 002A–003E llama a SC 25 y 26 con el par 894, 323 y a SC 31 para Usar. Ir a, en 0042–0050, exige estado 1 y regresa al bar por 323. EX 41 retira al actor 7 y libera las reservas de SC 65 y del efecto 48. Al volver al bar se reaplica el bloqueo de la zona 10. Antes de completar las tres pruebas, si se ejecuta LS 205 y la sala anterior es 41, en 0046–0050 inicia LS 216 sin pasar por el cierre de 0053.
+
+`python -B research/cortina.py` verifica en los discos LS 202, 203 y 218, los verbos de ambas puertas, los tramos de EN y LS 205, las salidas y la geometría BX de las dos salas. El cálculo de la ruta usa el modelo del editor en `editor/caminos.py`. Las coordenadas ajustadas describen ese modelo y quedan pendientes de comparación en DOS.
+
 ## Aviso desde la cocina y nueva salida
 
 Abrir en OC 323 002A–0042 consulta si corre [LS 211](../src/salas/DISK_0002/LE/LF_0028/RO/LS_0211.sc). Si corre, activa [LS 214](../src/salas/DISK_0002/LE/LF_0028/RO/LS_0214.sc). Esta condición es más específica que la ausencia del actor. Si LS 211 no corre, Abrir llama a SC 25 con 323 y 894.
