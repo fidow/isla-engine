@@ -171,10 +171,10 @@ def _guide(room,doors,side,pos,entry,seed):
     fallback=None
     for obj in doors:
         if not _reachable(room,obj,side,pos):continue
-        if obj['id']==entry:fallback=obj
+        if 507<=obj['id']<=510 and obj['id']==entry:fallback=obj
         elif obj['id'] in (905,906):steps.append(obj)
         else:exits.append(obj)
-    # Catacombs::guide solo sortea si hay una alternativa a la entrada.
+    # LS 206 permite sortear la cueva fija 538 incluso al entrar por ella.
     if exits or steps:return _pick(seed,exits or steps)
     return seed,fallback
 

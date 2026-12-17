@@ -226,8 +226,12 @@ struct Catacombs {
     void guide(Point from){
         target=0;
         std::vector<int> exits,steps;
-        for(auto& o:doors)if(o.id!=entry&&reachable(from,o))
-            (crossing(o.id)?steps:exits).push_back(o.id);
+        for(const auto& o:doors){
+            // LS 206, 0129 salta a 0142. Solo las cuevas móviles
+            // descartan la entrada antes de comprobar la ruta.
+            if(mobile(o.id)&&o.id==entry)continue;
+            if(reachable(from,o))(crossing(o.id)?steps:exits).push_back(o.id);
+        }
         auto& choices=exits.empty()?steps:exits;
         if(!choices.empty())target=choices[pick(int(choices.size()))];
         else if(auto o=door(entry);o&&reachable(from,*o))target=entry;

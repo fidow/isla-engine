@@ -1,5 +1,15 @@
 # Estado del motor independiente
 
+## 0.62.93 · Volver por la cueva indicada
+
+El motor y el editor permiten que el navegante señale la [cueva fija 538](research/laberinto.md#selección-de-la-entrada-fija) al entrar por ella. En las combinaciones (4, 14) y (8, 14) se alcanza esa puerta antes de probar el paso inferior. Se comprueba también la restauración de una partida con el destino anterior 906.
+
+La primera indicación cambia en nueve de los 58 casos de prueba. En dos casos se pasa del cruce 906 a la puerta 538 y en siete se pasa de 510 a 538. La prueba de partida completa distingue «Ir a paso» de «Ir a cueva» en pantalla y comprueba la cabeza reflejada al terminar el desplazamiento.
+
+Windows x64 superó 14 de 14 pruebas. En WebAssembly coinciden los 495 cambios de ubicación y las 58 entradas con Windows, con 19 cruces y 39 puertas. Pasaron también `laberinto.py` y `editor_laberinto.py` en Chromium.
+
+El orden exacto del sorteo y la distancia de los actores auxiliares del original siguen pendientes de comparación durante la ejecución.
+
 ## 0.62.92 · Entradas de las catacumbas
 
 Se prueban por separado las 58 entradas de las 24 combinaciones iniciales con cueva móvil. En cada caso se pulsa la entrada desde el vestíbulo, se sigue la primera indicación y se guarda y carga la partida resultante. El [informe](docs/motor.md#entradas-del-laberinto) separa estos casos de las dos partidas completas.

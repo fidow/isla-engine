@@ -5,7 +5,7 @@
 namespace pistas {
 using namespace isla;
 
-inline bool visible(const Screen& frame,const Screen& model,int rows){
+inline bool visible(const Screen& frame,const Screen& model,int rows,int xmin=0,int xmax=Screen::width){
     std::vector<Point> ink;
     for(int y=0;y<rows;++y)for(int x=0;x<Screen::width;++x)
         if(model.pixels[y*Screen::width+x])ink.push_back({x,y});
@@ -17,7 +17,7 @@ inline bool visible(const Screen& frame,const Screen& model,int rows){
         int dx=i%Screen::width-first.x,dy=i/Screen::width-first.y;
         if(std::all_of(ink.begin(),ink.end(),[&](Point p){
             Point q{p.x+dx,p.y+dy};
-            return q.x>=0&&q.x<Screen::width&&q.y>=0&&q.y<rows&&
+            return q.x>=xmin&&q.x<xmax&&q.y>=0&&q.y<rows&&
                    frame.pixels[index(q)]==model.pixels[index(p)];
         }))return true;
     }
@@ -30,7 +30,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     const auto& frame=g.screen;
     auto model=std::make_unique<Screen>(frame.palette,frame.mask,frame.font);
     const auto& suit=lookout::departure::navigator;
-    auto profile=[&](int cell){
+    auto profile=[&](int cell,int xmin=0,int xmax=Screen::width,bool flip=false){
         // Probar cada tamaño rasterizado una sola vez. Las celdas miden
         // 8 × 10 o 10 × 10 y pueden cambiar de ancho antes que de alto.
         auto sprite=suit.cells.at(cell);
@@ -40,8 +40,8 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             if(size==last)continue;
             last=size;
             model->pixels.fill(0);
-            model->draw(suit.atlas,sprite,{100,80},false,scale,0,0);
-            if(visible(frame,*model,144))return true;
+            model->draw(suit.atlas,sprite,{100,80},flip,scale,0,0);
+            if(visible(frame,*model,144,xmin,xmax))return true;
         }
         return false;
     };
@@ -80,6 +80,21 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         r.check(message!=0,"Leer una indicación lateral en la pantalla");
         r.check(step==message,"El perfil del navegante concuerda con la frase");
         r.wait();
+    }
+    // Si la cabeza ya está junto al borde izquierdo y mira hacia fuera,
+    // cruzar el paso superior. La cueva contigua devuelve al vestíbulo.
+    if(!volver&&left&&profile(51,0,64)){
+        model->pixels.fill(0xff000000);
+        constexpr auto paso=U"Ir a paso";
+        model->label(paso,{(320-model->textWidth(paso))/2,144},4);
+        g.actions.cursor={3,53};
+        g.draw();
+        r.check(std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
+                           frame.pixels.begin()+144*320),"Leer la orden para cruzar el paso");
+        r.go(3,53,39);
+        r.run(60);
+        // El cuerpo mira a la izquierda tras caminar. El traje 92 refleja la celda 3.
+        r.check(profile(3,256,320,true),"Ver al navegante en el otro extremo tras el cruce");
     }
     model->pixels.fill(0xff000000);
     constexpr auto label=U"Ir a cueva";

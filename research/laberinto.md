@@ -26,7 +26,9 @@ LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla 
 
 Al acertar con la cabeza equipada, LS 205 incrementa el progreso en 001B antes de evaluar el regreso al vestíbulo de 0035. Por eso una entrada señalada como destino cuenta como acierto. Aparte del caso especial de 538, LS 206 puede recurrir a la entrada en 004B cuando se agotan las alternativas.
 
-En 0.62.92, `Catacombs::guide` excluye toda entrada en la primera selección. La prueba de entradas identifica dos casos en los que se entra por 538 y el motor señala 906. Son los pares (4, 14) y (8, 14). La pieza 14 activa la zona 57, una línea horizontal de X 512 a 611 en Y 53. Desde (585, 53) se alcanza (611, 53), a un píxel del destino de 538 en (612, 53). La geometría respalda que 538 pueda superar la prueba de distancia. Queda reproducir la selección y contrastarla durante la ejecución. El informe de cobertura mide el comportamiento actual del motor.
+Desde 0.62.93, `Catacombs::guide` y la vista previa del editor solo apartan la entrada inicial si su identificador está entre 507 y 510. En los pares (4, 14) y (8, 14) la pieza 14 activa la zona 57, una línea horizontal de X 512 a 611 en Y 53. Desde (585, 53) se alcanza (611, 53), a un píxel del destino de 538 en (612, 53). La puerta fija es válida y se elige antes del paso inferior 906. En otros pares puede competir con otra cueva visible. Una partida que ya tenga 906 seleccionado conserva su indicación al cargar.
+
+El motor sortea entre las puertas visibles alcanzables y después, si no hay ninguna, entre los pasos. LS 206 prueba candidatos con repetición. La selección de la puerta fija reproduce la excepción del guion, pero la semilla local, el número de sorteos y la comprobación de accesibilidad por rutas propias pueden producir secuencias diferentes de las de DOS.
 
 ## Integración y límites del hito 39
 

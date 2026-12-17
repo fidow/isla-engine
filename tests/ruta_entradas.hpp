@@ -43,6 +43,21 @@ static void probarEntradas(Recorrido& principal){
         int destino=m.target,lado=m.side;
         auto puerta=m.door(destino);
         r.check(puerta&&m.reachable(copia->hero.pos,*puerta),"Indicación alcanzable");
+        // LS 206. En la pieza 14 la entrada fija también compite con los pasos.
+        if(m.entry==538&&m.right==14&&(m.left==4||m.left==8)){
+            r.check(destino==538&&m.destination(*puerta)==isla::Point{611,53},
+                    "La entrada fija tiene prioridad sobre el paso inferior");
+            r.check(m.door(906)&&m.reachable(copia->hero.pos,*m.door(906)),
+                    "El paso inferior sigue disponible");
+            auto antes=lookout::loadGame(lookout::saveGame(*copia));
+            r.check(antes&&antes->landing.atlas.caves.target==538,
+                    "Conservar la indicación de volver por la entrada");
+            // Una partida anterior podía tener el paso inferior como destino.
+            antes->landing.atlas.caves.target=906;
+            auto anterior=lookout::loadGame(lookout::saveGame(*antes));
+            r.check(anterior&&anterior->landing.atlas.caves.target==906,
+                    "Respetar la indicación de la partida anterior");
+        }
         bool paso=m.crossing(destino);
         int x=paso?(lado?3:316):puerta->origin.x+puerta->size.x/2-lado*320;
         int y=paso?puerta->approach.y:puerta->origin.y+puerta->size.y/2;

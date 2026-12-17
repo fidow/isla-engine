@@ -56,6 +56,16 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     scene=json.loads((rooms/'0039.json').read_bytes())
     # LS 207. Coordenadas de las piezas originales antes de editar la sala.
     layouts=laberinto.read_layouts(rooms)[3]
+    # LS 206 salta el filtro de entrada para la cueva fija.
+    for pair in ([4,14],[8,14]):
+        variant=deepcopy(scene)
+        laberinto.rebuild(variant,layouts,pair)
+        doors=list(laberinto._doors(variant,layouts,pair,1))
+        lower=next(o for o in doors if o['id']==906)
+        assert laberinto._reachable(variant,lower,1,[585,53])
+        seed,goal=laberinto._guide(variant,doors,1,[585,53],538,7193)
+        assert goal['id']==538 and seed!=7193
+        assert laberinto._direction(variant,goal,1,[585,53])==1
     for pair,target,cases in [
         ([1,12],510,[(517,53,3),(517,55,3),(516,53,1),(422,53,2)]),
         ([3,11],538,[(587,53,1),(599,53,1),(600,53,2),(611,53,2)]),
