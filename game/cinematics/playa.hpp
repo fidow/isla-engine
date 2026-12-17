@@ -292,7 +292,7 @@ struct Landing {
             auto& gate=atlas.gate;
             bool walk=order==Verb::Walk||order==Verb::Use;
             if(id==744&&order==Verb::Use&&atlas.tribe.key&&!gate.opened){
-                hero.facing=Right;gate.begin(PlazaGate::Ear);
+                hero.facing=Front;gate.begin(PlazaGate::Ear);
             }else if(id==138&&walk&&gate.opened){
                 atlas.visitor.exit();where=Location::HellHall;atlas.tribe.visitedHall=true;hero.pos={71,17};gate.begin(PlazaGate::Down);
             }else if(id==731&&walk){atlas.caves.putAway();gate.begin(PlazaGate::Up);}

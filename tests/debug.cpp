@@ -1562,7 +1562,43 @@ int main(){
     island=create(destinations[EarStart]);island->draw();
     island->key('u');island->click({165,182});
     if(island->landing.selectedItem!=277)return 177;
-    if(!travel(366-island->screen.camera,58,12)||!island->landing.atlas.gate.opened)return 178;
+    {
+        using namespace lookout::departure;
+        auto& gate=island->landing.atlas.gate;
+        island->click({366-island->screen.camera,58});
+        for(int i=0;i<200&&gate.phase!=PlazaGate::Ear;++i)island->step();
+        // Pistas frontales 26, 30, 34, 38, 42 y 46 del traje 78.
+        constexpr int lift[]={0,1,2,3,4,4,5,6,6,7,7,8,9,9,10,11,12,12,13,14,15,15,16,17,18,19,
+                              19,20,21,22,22,23,23,23,24,25,25,26,27};
+        constexpr int turn[]={28,28,29,29,27,27};
+        auto model=std::make_unique<isla::Screen>(island->screen);
+        for(int t=0;t<252;++t){
+            if(!gate.busy()||gate.opened||!island->landing.atlas.tribe.key)return 612;
+            island->draw();
+            if(t<219){
+                if(gate.phase!=PlazaGate::Ear||island->hero.facing!=isla::Front)return 613;
+                int cycle=t/3;
+                int body=cycle<39?lift[cycle]:cycle<59?turn[(cycle-39)%6]:cycle<62?27:30;
+                int head=cycle<62?-1:std::clamp(31+cycle-63,31,35);
+                auto& room=sanctuary::scene;
+                model->camera=88;model->palette=room.colors;model->mask=room.mask;
+                model->background(room.background,0);
+                for(int cell:{body,head})if(cell>=0)
+                    model->draw(earKey.atlas,earKey.cells.at(cell),island->hero.pos,false,255,0,1);
+                for(int y=44;y<105;++y)for(int x=232;x<310;++x)
+                    if(model->pixels[y*320+x]!=island->screen.pixels[y*320+x]){
+                        std::printf("Oreja paso %d en %d,%d\n",t,x,y);return 614;
+                    }
+            }else{
+                if(gate.phase!=PlazaGate::Mouth||island->location!=lookout::Location::Plaza||
+                   island->hero.facing!=isla::Left||gate.mouthTile()!=(t<234?0:151+(t-234)/3))return 615;
+            }
+            island->step();
+        }
+        if(gate.busy()||!gate.opened||gate.mouthTile()!=156)return 616;
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||!island->landing.atlas.gate.opened)return 178;
+    }
     island->draw();
     if(!travel(810-island->screen.camera,51,65))return 179;
     island->draw();

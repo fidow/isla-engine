@@ -56,8 +56,13 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1150)
     ear=snap('llave-oreja',debug=True)
     assert crop(ear,(252,55,291,103))!=crop(before,(252,55,291,103))
-    page.wait_for_timeout(4400)
+    # SC 91 dura 252 pasos a 30 Hz tras llegar a la oreja.
+    page.wait_for_timeout(8100)
     opened=snap('llave-abierta',debug=True)
+    palette=json.loads((root/'assets/palettes/0012.json').read_bytes())
+    with Image.open(root/'assets/objects/0012-0156.png') as tile:
+        tile.putpalette(bytes.fromhex(''.join(palette)))
+        assert crop(opened,(152,64,200,104))==tile.convert('RGB').tobytes()
     page.click('#save')
     key('r')
     page.click('#load')

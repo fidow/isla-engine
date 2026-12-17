@@ -1,12 +1,15 @@
 {
   "resumen": {
-    "pendientes": 60,
+    "listados": 1649,
+    "con_logica": 1152,
+    "parciales": 1093,
+    "pendientes": 59,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 60,
+    "con_logica_por_revisar": 59,
     "formas_repetidas": 1,
     "bloques_agrupados": 2,
-    "forma_unica": 58,
+    "forma_unica": 57,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },
@@ -366,7 +369,6 @@
     "48/LS_0200",
     "50/EX",
     "52/EX",
-    "12/LS_0200",
     "12/LS_0201",
     "69/EN",
     "70/EX",

@@ -39,9 +39,26 @@ struct PlazaGate {
         return Verb::Look;
     }
     void begin(Phase p){phase=p;frame=0;}
+    // SC 91. A 30 Hz, cada cesión del guion dura tres pasos. Las esperas
+    // de 120 y 30 unidades duran 60 y 15 pasos respectivamente.
+    static constexpr int cycle=3;
+    static constexpr int keyStarts[]={0,26*cycle,32*cycle,39*cycle,39*cycle+60,43*cycle+60};
+    static constexpr int earDuration=48*cycle+60+15;
+    static constexpr int mouthDelay=15,mouthDuration=mouthDelay+6*cycle;
+    static std::pair<int,int> keyPose(int tick){
+        int index=0;
+        while(index<5&&tick>=keyStarts[index+1])++index;
+        return {6+index,(tick-keyStarts[index])/cycle};
+    }
+    // El bucle 0083 de SC 91 coincide con LS 200 de la sala 12.
+    int mouthTile()const{
+        if(opened)return 156;
+        if(phase!=Mouth||frame<mouthDelay)return 0;
+        return 151+(frame-mouthDelay)/cycle;
+    }
     bool passage(L& l,Actor& hero,int& pending,Dialogue& text){
         if(phase==Ear){
-            if(++frame==108){
+            if(++frame==earDuration){
                 l=L::Plaza;
                 hero.pos=nearest(plaza::scene.map,{876,80}).point;
                 hero.facing=Left;begin(Mouth);
@@ -49,7 +66,7 @@ struct PlazaGate {
             return true;
         }
         if(phase==Mouth){
-            if(++frame>=27){opened=true;begin(Idle);}
+            if(++frame>=mouthDuration){opened=true;begin(Idle);}
             return true;
         }
         if(l!=L::HellHall)return false;
@@ -153,8 +170,7 @@ struct PlazaGate {
         }else if(l==L::Sanctuary){
             if(tribe.idol||tribe.accepted)tile(738);
         }else{
-            if(opened)tile(156);
-            else if(phase==Mouth&&frame>=15)tile(151+(frame-15)/2);
+            if(int mouth=mouthTile())tile(mouth);
             tile(held||latched||phase==Opening||(phase==Copying&&frame>=40)?148:149);
             if(held||latched)tile(147);
             else if(phase==Opening)tile(145+frame/3);
@@ -168,14 +184,13 @@ struct PlazaGate {
         const auto& area=room.map.areas.at(nearest(room.map,hero.pos).area);
         int scale=room.actorScale(area,hero.pos.y);
         if(phase==Ear){
-            int pose=frame<26?6:frame<32?7:frame<40?8:frame<100?9:frame<104?10:11;
-            // Costume 78 sólo tiene pistas visibles orientadas al frente.
-            // La última acción cambia la cabeza y conserva el cuerpo de la anterior.
-            int start=pose==6?0:pose==7?26:pose==8?32:pose==9?40:pose==10?100:104;
+            auto [pose,age]=keyPose(frame);
+            // La acción 11 solo cambia la cabeza. Conserva el cuerpo del
+            // último paso de la acción 10 y deja que la pista 11 termine.
             if(pose==11){
-                s.draw(earKey.atlas,earKey.cells.at(30),hero.pos,false,255,0,false);
-                s.draw(earKey.atlas,earKey.cells.at(31+frame-start),hero.pos,false,255,0,false);
-            }else Actor{earKey,hero.pos,Front,{},5*(frame-start),pose}.render(s,0,255,false);
+                Actor body{earKey,hero.pos,Front,{},15,10};
+                body.render(s,0,scale,area.depth,false,nullptr,11,0,5*age);
+            }else Actor{earKey,hero.pos,Front,{},5*age,pose}.render(s,0,scale,area.depth);
         }else if(l==L::HellHall&&holding)
             hero.render(s,0,scale,area.depth,!text.empty(),&navigator,hero.path.empty()?13+Right:17,0,headTick);
         else hero.render(s,0,scale,area.depth,!text.empty()&&text.current().pose!=7);

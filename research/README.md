@@ -46,7 +46,7 @@ En LS 200 la rama de entrega distingue a los actores 3 y 4. La respuesta negativ
 
 ## Trazabilidad
 
-El [contraste con los ocho discos](bloques.md) distingue 466 objetos sin verbos locales y 31 rutinas de terminación. De los 1.152 bloques con otras instrucciones, 1.092 tienen cobertura parcial y 60 siguen sin revisar. Véanse las [órdenes del inventario](ordenes.md). Véanse las [respuestas de Guybrush](respuestas.md). Véanse las [puertas](puertas.md). Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
+El [contraste con los ocho discos](bloques.md) distingue 466 objetos sin verbos locales y 31 rutinas de terminación. De los 1.152 bloques con otras instrucciones, 1.093 tienen cobertura parcial y 59 siguen sin revisar. Véanse las [órdenes del inventario](ordenes.md). Véanse las [respuestas de Guybrush](respuestas.md). Véanse las [puertas](puertas.md). Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 

@@ -76,13 +76,17 @@ def analyse():
     repeated = sum(len(g['bloques']) for g in groups)
     individual = [v[0] for v in families.values() if len(v)==1]
     unique = len(individual)
-    totals = dict(pendientes=sum(r['estado']==pending for r in rows),
+    partial=sum(r['estado']=='parcial' for r in rows)
+    logical=len(rows)-len(empty)-len(stops)
+    totals = dict(listados=len(rows), con_logica=logical, parciales=partial,
+                  pendientes=sum(r['estado']==pending for r in rows),
                   sin_instrucciones=len(empty), solo_fin=len(stops), con_logica_por_revisar=repeated+unique,
                   formas_repetidas=len(groups),
                   bloques_agrupados=repeated, forma_unica=unique,
                   transiciones_directas=len(doors),
                   transiciones_pendientes=sum(d['estado']==pending for d in doors))
     assert totals['pendientes']==repeated+unique
+    assert partial+totals['pendientes']==logical
     return dict(resumen=totals,transiciones=doors,familias=groups,individuales=individual,sin_instrucciones=empty,solo_fin=stops)
 
 def report(check):
@@ -95,6 +99,14 @@ def report(check):
     else:
         report.write_text(result,encoding='utf8',newline='')
     print(data['resumen'])
+    totals=data['resumen']
+    for label,count,total in [
+        ('Listados con alguna revisión',totals['listados']-totals['pendientes'],totals['listados']),
+        ('Lógica con asociación parcial',totals['parciales'],totals['con_logica']),
+        ('Datos o terminaciones verificados',totals['sin_instrucciones']+totals['solo_fin'],totals['listados'])
+    ]:
+        print(f'{label}  {count}/{total}  {100*count/total:.2f} %')
+    print('La equivalencia funcional total no se ha medido.')
     print('Entradas sin OC local:', [d for d in data['transiciones'] if not d['entrada_catalogada']])
 
 if __name__ == '__main__':

@@ -1005,7 +1005,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 97,SC_0119,parcial,game/cinematics/viaje.hpp,"Título, travesía, selección de objetos en costa.hpp y entrada a la cubierta",src/salas/DISK_0005/LE/LF_0097/SC_0119.sc,1522409a2021e1bddd2b2bc417e678ddb874417012c45ca36c5649c410ba4a2e
 12,EN,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/EN.sc,4f5617cd160efafc185e89ff87f66d841e0b3cc703c56ffa1dd713c5633002ec
 12,EX,parcial,game/cinematics/visita_herman.hpp,"Proximidad a la cabeza, cámara, dos recorridos de Herman y limpieza al salir",src/salas/DISK_0006/LE/LF_0012/RO/EX.sc,f80331b36a913d016440ab0916e78ef71afb41ec10b0a633e4424b11f15fc1da
-12,LS_0200,sin revisar,,,src/salas/DISK_0006/LE/LF_0012/RO/LS_0200.sc,2d3326e26ee45775a4e41e0946fa82cb00c6900b4bfa8d747bc71e5851db41fc
+12,LS_0200,parcial,game/puzzles/explanada.hpp,"Bucle de apertura 151 a 156 equivalente al tramo 0083 de SC 91, sin llamada local confirmada",src/salas/DISK_0006/LE/LF_0012/RO/LS_0200.sc,2d3326e26ee45775a4e41e0946fa82cb00c6900b4bfa8d747bc71e5851db41fc
 12,LS_0201,sin revisar,,,src/salas/DISK_0006/LE/LF_0012/RO/LS_0201.sc,1bbc5dc1d10720865338bdc8991a0495e1603d4034793b66f187906684b1dfa6
 12,LS_0202,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/LS_0202.sc,d83496a1cc7f6e3944e46c7bcb4010428975c6dbaf7e9b2c7e7e556ede14b7df
 12,LS_0203,parcial,game/puzzles/explanada.hpp,"Nariz, mono, puerta, observaciones y salidas",src/salas/DISK_0006/LE/LF_0012/RO/LS_0203.sc,8e36c7b6bf3337851ce5ce3f69fb5af3516cff4d45b034b0d486715886d9fc5a
@@ -1142,7 +1142,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 69,OC_0742,parcial,game/puzzles/explanada.hpp,"Mini-ídolo, otros ídolos, cabeza, oreja y salida",src/salas/DISK_0006/LE/LF_0069/RO/OC_0742.sc,f465c02f8a2f557cd7540f64ab993ced7c4dc781c9131f519732d2bb8d59e486
 69,OC_0743,parcial,game/puzzles/explanada.hpp,"Mini-ídolo, otros ídolos, cabeza, oreja y salida",src/salas/DISK_0006/LE/LF_0069/RO/OC_0743.sc,0e1b570e03be52106c133c179e53e6336bca58add32729f156a6ecd62a57efc6
 69,OC_0744,parcial,game/puzzles/explanada.hpp,"Mini-ídolo, otros ídolos, cabeza, oreja y salida",src/salas/DISK_0006/LE/LF_0069/RO/OC_0744.sc,b129285bda616f6c4a1d6f694ddc1584ae09d73c3fb57308c8ae38e48afea6ba
-69,SC_0091,parcial,game/puzzles/explanada.hpp,Uso de la llave en la oreja y apertura de la boca,src/salas/DISK_0006/LE/LF_0069/SC_0091.sc,8cdc5bb842e38631993826483a574e4e1d3328573e57cdaddbdf0aee9b572caf
+69,SC_0091,parcial,game/puzzles/explanada.hpp,"Uso de la llave, seis poses frontales, espera, regreso y apertura de la boca",src/salas/DISK_0006/LE/LF_0069/SC_0091.sc,8cdc5bb842e38631993826483a574e4e1d3328573e57cdaddbdf0aee9b572caf
 70,EN,parcial,game/puzzles/laberinto.hpp,"Llegada, luces y regreso al pasillo",src/salas/DISK_0006/LE/LF_0070/RO/EN.sc,5ee16b8eb9f288d23b7787062c2aa60f581a92408c57b82253f83e010ca6278c
 70,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0070/RO/EX.sc,342ff6c0c42a7f037e66e77782be47ad46acf353186eb7d2aefec5f736223411
 70,LS_0200,parcial,game/puzzles/laberinto.hpp,Espera y retirada del navegante al llegar al acantilado,src/salas/DISK_0006/LE/LF_0070/RO/LS_0200.sc,6e5b211f652a40669462d954432f0a908baa6975f1941c732ed7cac9ee3ff163

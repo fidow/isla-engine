@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.38 · Llave de la cabeza de mono
+
+La [secuencia de la oreja](research/oreja.md) mantiene el último gesto de Guybrush, respeta la máscara de la sala y abre la boca con seis imágenes. El recorrido dura 252 pasos a 30 Hz desde la llegada a la oreja. La prueba nativa de depuración contrasta las capas de las seis poses y el orden de apertura. La prueba web compara el resultado con el objeto 156 de la sala 12.
+
+El [informe](research/bloques.md) distingue 1.590 listados con alguna revisión de 1.649, 1.093 asociaciones parciales entre 1.152 bloques con lógica y 497 datos o terminaciones verificados. Quedan 59 sin revisar. El bucle de LS 200 coincide con la apertura de SC 91. No se ha confirmado una llamada directa a LS 200 ni el uso del cierre de LS 201.
+
 ## 0.62.37 · Buitres del mapa de Isla Mono
 
 Al entrar a pie en uno de los cinco sectores se inicia una espera de diez segundos que continúa al salir. En la siguiente entrada a pie, dos buitres cruzan el mapa, regresan en espiral y siguen a Guybrush. La barca conserva su estela y no activa la secuencia. El guardado registra el tiempo, las órbitas y los centros de seguimiento. Las partidas anteriores empiezan sin el temporizador.

@@ -11,7 +11,13 @@ El [índice físico](bloques.csv) da la sala, el identificador, el disco, la pos
 | Bloques con otras instrucciones | 1.152 | El índice comprueba el identificador, la cabecera y la longitud. La cobertura de comportamiento se revisa aparte. |
 | Cabeceras de la sala 88 sin cuerpo | 2 | EN y EX miden seis bytes cada una. La extracción las conservó sin extensión y no produjo listados para ellas. |
 
-Los 1.649 listados corresponden a las tres primeras filas. De los 1.152 con otras instrucciones, 1.092 tienen una asociación parcial y 60 siguen sin revisar. Las cantidades describen el contenido local de los registros. Un objeto sin verbos puede ser visible, cambiar de estado o participar en un puzle mediante otro guion. El [informe de objetos](objetos-sin-codigo.md) identifica 197 con referencias directas en su propia sala.
+Los 1.649 listados corresponden a las tres primeras filas. De los 1.152 con otras instrucciones, 1.093 tienen una asociación parcial y 59 siguen sin revisar. Las cantidades describen el contenido local de los registros. Un objeto sin verbos puede ser visible, cambiar de estado o participar en un puzle mediante otro guion. El [informe de objetos](objetos-sin-codigo.md) identifica 197 con referencias directas en su propia sala.
+
+## Cómo interpretar las cifras
+
+`python research/lotes.py --check` calcula tres proporciones a partir del inventario. La primera cuenta los listados revisados al menos en parte, incluidos datos y terminaciones. La segunda mide únicamente los guiones con lógica asociados a código C++. La tercera cuenta los listados cuya estructura local se ha verificado por completo, limitados a datos y terminaciones. Los denominadores son distintos y las categorías se solapan. No se deben sumar los porcentajes.
+
+Una asociación parcial puede cubrir una rama o toda una secuencia probada. Para acreditar la equivalencia completa de un guion faltaría contrastar sus condiciones, cambios de estado, efectos y tiempos en todas las rutas pertinentes. El informe aún no mide esa equivalencia.
 
 ## Localización y comprobaciones
 
