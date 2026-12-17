@@ -4,6 +4,10 @@
 
 La [prueba nativa](tests/recorrido.cpp) crea una partida nueva como la aplicación. Completa las tres pruebas, reúne a Otis, Meathook y Carla, compra el Sea Monkey a crédito y continúa hasta derrotar a LeChuck. Comprueba que se puede guardar y volver a cargar el estado final. La partida principal avanza con clics y teclas, sin F8 ni restauraciones intermedias.
 
+La [verificación de GitHub](https://github.com/fidow/isla-engine/actions/runs/49978660340) pasó en las cuatro plataformas nativas y en web. Se comprobaron los dos paquetes de macOS, incluida la arquitectura de cada ejecutable dentro de `isla.app`. No se ha comprobado el arranque en equipos Mac de usuarios ni la distribución notarizada. El flujo dejó los paquetes como artefactos sin publicar una release.
+
+En local, el recorrido compilado con Emscripten desde el ZIP de fuentes pasó en Chromium. También pasaron las pruebas web de camino, circo, crédito, Carla, grog, viaje, cañón y desenlace. Las siete huellas del manifiesto de GitHub coinciden con los archivos descargados. Al comparar compilaciones locales y de GitHub, el binario WebAssembly coincide byte a byte. Los ejecutables de Windows y Linux difieren. Queda aislar las diferencias entre entornos.
+
 En el mapa se puede alcanzar a un pirata aunque su posición caiga unos píxeles fuera de la zona transitable. Al llamar a la puerta del gimnasio se oyen los cinco golpes de LS 200 antes de la respuesta.
 
 La cobertura parcial alcanza 1.046 de 1.152 bloques con lógica (90,8 %). Quedan 106 por revisar. El recorrido comprueba una combinación de decisiones y consulta el estado del motor para elegir acciones. Falta comparar la presentación y las rutas alternativas con la edición DOS.
