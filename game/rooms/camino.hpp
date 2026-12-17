@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/isla.hpp"
+#include "game/rooms/esgrima.hpp"
 #include "game/dialogues/duelos.hpp"
 #include "engine/dialogue/dialogue.hpp"
 
@@ -22,7 +23,41 @@ struct Encounter {
     Dialogue pages;
     Contest fight{false};
     int offset=0,replyOffset=0,animation=0;
-    int shift=0,direction=0,gesture=0;
+    int shift=0,direction=0;
+    Swordplay blades{97085};
+    std::array<Swordplay::Exchange,5> passes{};
+    int passCount=0;
+    static constexpr int frameTicks=5,passTicks=6*frameTicks,restTicks=15;
+    int elapsed()const{return passCount*passTicks+restTicks-animation;}
+    int position()const{
+        if(!animation)return shift;
+        int t=elapsed();
+        return shift-direction*(t<frameTicks?16:t<4*frameTicks?8:0);
+    }
+    void addPass(int attack,bool reverse){
+        auto move=blades.exchange(attack);
+        if(reverse)move={move.opponent,move.parry,move.feet,move.blade};
+        passes.at(passCount++)=move;
+    }
+    // SC 97 y 85. Solo se desplazan durante el primer intercambio de un punto normal.
+    void fence(Record& record){
+        passCount=0;
+        direction=fight.finished()?0:playerPoint?1:-1;
+        if(direction){
+            addPass(1+random(6),false);
+            passes[0].feet=passes[0].opponent=2;
+            if(record.practice>1){
+                for(int i=0;i<record.practice;++i){
+                    bool reverse=blades.random(2)!=0;
+                    addPass(1+blades.random(6),reverse);
+                }
+                --record.practice;
+            }
+            addPass(7,!playerPoint);
+        }else addPass(8,!playerPoint);
+        shift+=direction*16;
+        animation=passCount*passTicks+restTicks;
+    }
     int drawing=0;
     bool playerPoint=false;
     bool active()const{return phase!=Phase::Map;}
@@ -83,7 +118,7 @@ struct Encounter {
         opponent=next;
         if(meetings<3)++meetings;
         phase=Phase::Talk;night=false;poor=balance<2;
-        offset=replyOffset=animation=shift=direction=drawing=0;
+        offset=replyOffset=animation=shift=direction=drawing=passCount=0;
         fight=Contest{false};
         constexpr const char* greetings[]={"gutter","risk","leaveRoad","important"};
         say(greetings[random(4)]);
@@ -189,18 +224,22 @@ struct Encounter {
             else pages.say(Voice::Other,fight.reply(roll<skill[opponent]?move:16+random(3)));
         }else{
             fight.respond(record.known,move);
-            if(move==19){pages.say(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));return;}
+            if(move==19){
+                auto& text=fight.attack(fight.pending+(fight.master?16:0));
+                pages.say(Voice::Other,road::lines.at("repeatPrefix").front()+text+road::lines.at("repeatSuffix").front());
+                return;
+            }
             if(fight.yielded)return;
         }
         playerPoint=fight.player>prior;
-        direction=fight.finished()?0:playerPoint?1:-1;
-        gesture=random(6);
-        shift+=direction*16;
-        animation=35;
+        fence(record);
     }
-    void step(Record& record){
+    void step(Record& record,audio::Effects& effects){
         if(!pages.empty())pages.step();
-        else if(animation)--animation;
+        else if(animation){
+            if(elapsed()<passCount*passTicks&&elapsed()%frameTicks==0)blades.strike(effects);
+            --animation;
+        }
         else if(drawing)--drawing;
         advance(record);
     }
@@ -219,25 +258,20 @@ struct Encounter {
         screen.palette=scene.colors;screen.mask=scene.mask;screen.camera=0;
         screen.background(scene.background,0);
         bool talking=!pages.empty(),player=talking&&pages.current().voice==Voice::Player;
-        bool moving=!talking&&animation;
+        bool moving=(!talking&&animation)||(phase==Phase::Leave&&passCount&&!fight.yielded);
         auto variant=fight.master?carla::fighter:road::rival;
         if(!fight.master)variant.atlas.colors=road::colors[opponent];
         // SC85 desplaza a ambos personajes ocho píxeles dos veces por punto.
-        int x=shift;
-        if(animation)x-=direction*(animation>30?16:animation>15?8:0);
+        int x=position();
         Actor pupil{gym::student,{134+x,123},Left,{}},pirate{variant,{184+x,123},Right,{}};
         pupil.tick=pirate.tick=talking?pages.current().duration:0;
         int leftLayer=0,rightLayer=0;
         if(moving){
-            constexpr int arms[][2]={{14,15},{16,14},{16,15},{14,16},{17,17},{17,17}};
-            pupil.tick=pirate.tick=35-animation;
-            if(fight.finished()){
-                pupil.pose=playerPoint?6:7;pirate.pose=playerPoint?7:6;
-                leftLayer=playerPoint?16:13;rightLayer=playerPoint?13:16;
-            }else{
-                pupil.pose=pirate.pose=2;
-                leftLayer=arms[gesture][0];rightLayer=arms[gesture][1];
-            }
+            int t=std::min(elapsed(),passCount*passTicks-1);
+            auto& pass=passes.at(t/passTicks);
+            pupil.tick=pirate.tick=t%passTicks;
+            pupil.pose=pass.feet;pirate.pose=pass.opponent;
+            leftLayer=pass.blade;rightLayer=pass.parry;
         }else if(phase==Phase::Exchange&&!fight.yielded){
             pupil.pose=pirate.pose=12;
             pupil.tick=pirate.tick=30-drawing;

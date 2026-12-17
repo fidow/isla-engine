@@ -1925,6 +1925,55 @@ int main(){
     choose(G::mother);choose(G::cowAgain);
     CHECK(game.training.trained);
     auto& record=game.training.record;
+    {
+        duel::Encounter bout;
+        duel::Record history=record;
+        audio::Effects audioFx;
+        bout.opponent=0;bout.phase=duel::Encounter::Phase::Exchange;
+        for(int point=0;point<4;++point){
+            bout.playerPoint=point%2==0;
+            bout.fight.score(bout.playerPoint);
+            int start=bout.shift;
+            int sign=bout.playerPoint?1:-1;
+            bout.fence(history);
+            CHECK(bout.passCount==(point==0?5:point==1?4:2));
+            auto finish=bout.passes.at(bout.passCount-1);
+            CHECK((bout.playerPoint?finish.feet:finish.opponent)==6);
+            CHECK((bout.playerPoint?finish.parry:finish.blade)==15);
+            int sounds=0;
+            for(int t=0;bout.animation;++t){
+                CHECK(bout.position()==start+sign*(t<5?0:t<20?8:16));
+                audioFx=audio::Effects{};
+                bout.draw(game.screen,{},history);
+                bout.step(history,audioFx);
+                if(audioFx.active())++sounds;
+            }
+            CHECK(sounds==6*bout.passCount);
+            std::stringstream saveBout;
+            history.write(saveBout);
+            duel::Record loaded;
+            CHECK(loaded.read(saveBout)&&loaded.practice==std::max(1,2-point));
+            bout.pages.clear();
+        }
+        bout.playerPoint=false;bout.fight.score(false);bout.fence(history);
+        CHECK(bout.passCount==1&&bout.direction==0&&bout.passes[0].blade==13&&bout.passes[0].parry==16);
+        while(bout.animation)bout.step(history,audioFx);
+        CHECK(bout.phase==duel::Encounter::Phase::Leave&&history.defeats==1);
+        bout.draw(game.screen,{},history);
+        bout.skip(history);
+        CHECK(!bout.active()&&history.defeats==1);
+        bout.begin(10);bout.pages.clear();bout.phase=duel::Encounter::Phase::Exchange;
+        bout.advance(history);
+        int attack=bout.fight.pending;
+        CHECK(attack>=0);
+        bout.pages.clear();
+        bout.choose(5,history);
+        CHECK(bout.fight.pending==attack&&bout.animation==0);
+        bout.pages.advance();
+        CHECK(!bout.pages.empty()&&bout.pages.current().text==U"He dicho: `"+bout.fight.attack(attack)+U"`");
+        std::istringstream bad("130 130 0 0 0:4");
+        CHECK(!history.read(bad));
+    }
     auto& learned=record.known;
     CHECK(learned.attacks.count()==2&&learned.replies.count()==2);
     using Word=duel::Topic;

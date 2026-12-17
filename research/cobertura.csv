@@ -782,16 +782,16 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 88,SC_0079,parcial,game/dialogues/duelos.hpp,Reglas de puntuación y aprendizaje para los duelos,src/salas/DISK_0004/LE/LF_0088/SC_0079.sc,2334894cd1a4c9b3850fb2f01307004eec751e0ee3e2aca6788ba03f256016fd
 88,SC_0080,parcial,game/dialogues/duelos.hpp,Reglas de puntuación y aprendizaje para los duelos,src/salas/DISK_0004/LE/LF_0088/SC_0080.sc,7625af98c8d82c11979872133078b6e4bac2bbe0e06bfdf0c69ebbdb1212f4d3
 88,SC_0081,parcial,game/dialogues/duelos.hpp,Reglas de puntuación y aprendizaje para los duelos,src/salas/DISK_0004/LE/LF_0088/SC_0081.sc,94f23a85a306c1028cdd0cabe70af18ca5f5cfe464917206b979feb6450593a0
-88,SC_0082,sin revisar,,,src/salas/DISK_0004/LE/LF_0088/SC_0082.sc,808ff6c5e1adcc63066362db1b1962685900cca56bb2b3da50b50efe91d25ebc
-88,SC_0083,sin revisar,,,src/salas/DISK_0004/LE/LF_0088/SC_0083.sc,48896a3d4ee29c40cf0d0f3f585a2a7ee71c569d2d4697b589d7abc177eb3947
+88,SC_0082,parcial,game/duelos.json,Tablas de 37 ataques y 21 respuestas consultadas por Contest y cotejadas con los guiones,src/salas/DISK_0004/LE/LF_0088/SC_0082.sc,808ff6c5e1adcc63066362db1b1962685900cca56bb2b3da50b50efe91d25ebc
+88,SC_0083,parcial,game/duelos.json,Tablas de 37 ataques y 21 respuestas consultadas por Contest y cotejadas con los guiones,src/salas/DISK_0004/LE/LF_0088/SC_0083.sc,48896a3d4ee29c40cf0d0f3f585a2a7ee71c569d2d4697b589d7abc177eb3947
 88,SC_0084,parcial,game/dialogues/duelos.hpp,Reglas de puntuación y aprendizaje para los duelos,src/salas/DISK_0004/LE/LF_0088/SC_0084.sc,e29bf9a6cf163ac7257492f54acb4ee59d779ee5f28aedcd7b4d5074656bb139
 88,SC_0085,parcial,game/rooms/camino.hpp,"Inicio, ventana de seis opciones, desplazamiento y salida",src/salas/DISK_0004/LE/LF_0088/SC_0085.sc,eb9ada7fa8e84b8a6ef112c610675632531f97c276607603de12c408709c5dfe
 88,SC_0086,parcial,game/rooms/camino.hpp,"Inicio, ventana de seis opciones, desplazamiento y salida",src/salas/DISK_0004/LE/LF_0088/SC_0086.sc,b824a337e1a1b6acca956510a91a9914854f813b391de99425c8dc6a40f199a1
 88,SC_0087,parcial,game/dialogues/duelos.hpp,Reglas de puntuación y aprendizaje para los duelos,src/salas/DISK_0004/LE/LF_0088/SC_0087.sc,027ccfdaccdb8fa842c0efcc0391795c1483fdc897b6d238be1a8e8bfea121fc
 88,SC_0097,parcial,game/rooms/camino.hpp,"Inicio, ventana de seis opciones, desplazamiento y salida",src/salas/DISK_0004/LE/LF_0088/SC_0097.sc,2539c24ab8b68949284b835f9c4b14f4b55986ea4755f2d45e2ca796c2290a14
-88,SC_0098,parcial,game/rooms/gimnasio.hpp,Trajes de la clase y combinación de acciones,src/salas/DISK_0004/LE/LF_0088/SC_0098.sc,c8bdb8200bc4869a24832906a4a7b9c9af79ecdd8cf06cd03d9c3f00ce9c7fb2
+88,SC_0098,parcial,game/rooms/esgrima.hpp,Ocho combinaciones de espada y sonidos de choque en clase y duelos,src/salas/DISK_0004/LE/LF_0088/SC_0098.sc,c8bdb8200bc4869a24832906a4a7b9c9af79ecdd8cf06cd03d9c3f00ce9c7fb2
 88,SC_0110,parcial,game/rooms/gimnasio.hpp,Trajes de la clase y combinación de acciones,src/salas/DISK_0004/LE/LF_0088/SC_0110.sc,eeedfeebda66874fd5d4eb53c80b4bb916876bfe0ccf8fd076a3a2cf59d1f909
-88,SC_0112,sin revisar,,,src/salas/DISK_0004/LE/LF_0088/SC_0112.sc,0a19a37e9aa93de72e946c1c346635d298c279286932fbb8f38516c2a5a7da70
+88,SC_0112,parcial,game/rooms/camino.hpp,"Cierre del duelo al rendirse o terminar, sin dejar opciones activas y con puntuación registrada una vez",src/salas/DISK_0004/LE/LF_0088/SC_0112.sc,0a19a37e9aa93de72e946c1c346635d298c279286932fbb8f38516c2a5a7da70
 88,SC_0157,parcial,game/dialogues/duelos.hpp,"Selección de frases, repetición y rendición",src/salas/DISK_0004/LE/LF_0088/SC_0157.sc,e46782796ba8b0dcacf24f011d75095467652dec022458b5899a7ad4709a6700
 88,SC_0158,parcial,game/dialogues/duelos.hpp,"Selección de frases, repetición y rendición",src/salas/DISK_0004/LE/LF_0088/SC_0158.sc,5684513bf3e8a7c0a8a02fa09e3845c3dc05f65606b382a40ca1561092e767d6
 7,EN,parcial,game/puzzles/receta.hpp,Cambio de la zona transitable 10 tras mover el baúl y ruta alternativa,src/salas/DISK_0005/LE/LF_0007/RO/EN.sc,7aa246e92a4549e92134ccaaf6e72641e02642b7fc69a0ef8e1727af973d0937

@@ -47,7 +47,7 @@ struct Visit {
         rematch=friends=false;
         battle.pages.clear();
         battle.phase=Encounter::Phase::Map;
-        battle.offset=battle.replyOffset=battle.animation=battle.shift=battle.drawing=0;
+        battle.offset=battle.replyOffset=battle.animation=battle.shift=battle.drawing=battle.passCount=0;
         battle.fight=Contest{true};
         if(proof){
             phase=Phase::Greeting;say("already");say("what",Voice::Other,1);
@@ -139,12 +139,12 @@ struct Visit {
         default:break;
         }
     }
-    void step(Record& record,tavern::Memory& memory){
+    void step(Record& record,tavern::Memory& memory,audio::Effects& effects){
         if(phase==Phase::Depart){
             if(++elapsed>=48){inside=true;phase=Phase::Outside;}
             return;
         }
-        if(phase==Phase::Duel)battle.step(record);
+        if(phase==Phase::Duel)battle.step(record,effects);
         else pages.step();
         advance(record,memory);
     }

@@ -1,4 +1,10 @@
 {
+  "repeatPrefix": [
+    "He dicho: `"
+  ],
+  "repeatSuffix": [
+    "`"
+  ],
   "dirty": [
     "Podrido y sucio pirata"
   ],

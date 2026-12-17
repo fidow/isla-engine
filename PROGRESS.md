@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.6 · Los duelos del camino y de Carla
+
+El gimnasio y los duelos comparten las ocho variantes de esgrima. Los dos primeros puntos no decisivos añaden tres y dos intercambios respectivamente. El juego conserva ese avance al guardar. Al pedir una repetición, el rival cita el ataque sin cambiar el turno. El perdedor mantiene la postura de derrota durante la rendición.
+
+La [comparación de las frases](research/contrastar_duelos.py) comprueba los 37 ataques y las 21 respuestas. La [prueba del pueblo](tests/pueblo.cpp) sigue los dos desplazamientos de cada punto, las posturas, los sonidos y el cierre. Los [detalles de la secuencia](research/duelos.md) recogen las decisiones de temporización y compatibilidad. Con SC 82, 83 y 112 hay 1.054 de 1.152 bloques con cobertura parcial (91,5 %). Quedan 98 por revisar.
+
 ## 0.62.5 · Salida de casa de Meathook
 
 Guybrush vuelve andando hasta la puerta tras la conversación. Cuando Meathook se une a la tripulación, sale del encuadre y se despide desde la parte alta de la casa. La cámara acompaña a Guybrush hasta la salida. De vuelta en la costa, la puerta se cierra tras dos pasos del motor y vuelve a poder abrirse.

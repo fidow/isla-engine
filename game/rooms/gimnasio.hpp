@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/isla.hpp"
+#include "game/rooms/esgrima.hpp"
 #include "game/objects/doblones.hpp"
 #include "game/dialogues/duelos.hpp"
 #include "engine/dialogue/dialogue.hpp"
@@ -111,29 +112,12 @@ struct Training {
     // SC 57, 100F–14BC. Las acciones sincronizadas ocupan su lugar entre las réplicas.
     enum Action { Speech, WalkIn, Intro, DrawSword, Solo, Repeat, Reposition, Announce, Wait, Leave,
                   RollIn, Drill, Improving, LastHit };
-    struct Exchange {int feet,blade,opponent,parry;};
-    unsigned seed=57139;
-    int random(int count){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>8)%unsigned(count));
-    }
-    // SC 98 conserva los pesos de las cinco variantes del segundo ataque.
-    Exchange exchange(int move){
-        constexpr int parries[]={15,14,16,15,16};
-        switch(move){
-        case 1:return {6,14,7,parries[random(3)]};
-        case 2:return {6,16,10,parries[random(5)]};
-        case 3:return {11,16,11,15};
-        case 4:return {11,14,8,15+random(2)};
-        case 5:return {6,17,7+random(2),17};
-        default:return {11,17,7+random(2),17};
-        }
-    }
+    duel::Swordplay blades{57139};
     Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
     Action current=Speech;
     int age=0;
     bool repositioned=false,paired=false;
-    Exchange move{};
+    duel::Swordplay::Exchange move{};
     Dialogue orders;
     void sequence(Action a,int duration){pages.say(Voice::Other,U"",0,duration,a);}
     void lesson(){
@@ -177,15 +161,14 @@ struct Training {
             orders.step();
             if(orders.empty()){
                 auto& calls=lines.at(Cue::drillOrders);
-                orders.say(Voice::Other,calls[random(5)]);
+                orders.say(Voice::Other,calls[blades.random(5)]);
             }
         }
         if(age%6==0){
             bool fixed=a==Repeat||a==LastHit||(a==Solo&&age==12);
-            move=exchange(fixed?3:1+random(6));
+            move=blades.exchange(fixed?3:1+blades.random(6));
         }
-        const audio::Effect* hits[]={&sounds::effect0038,&sounds::effect0039,&sounds::effect0040,&sounds::effect0041};
-        effects.play(*hits[random(4)]);
+        blades.strike(effects);
     }
     void advance(){
         using enum Cue;

@@ -2880,8 +2880,8 @@ public:
             estateState.step(food);
             if(busy)return;
         }
-        if(carla.active()){carla.step(training.record,barTalk.memory);return;}
-        if(road.active()){road.step(training.record);return;}
+        if(carla.active()){carla.step(training.record,barTalk.memory,effects);return;}
+        if(road.active()){road.step(training.record,effects);return;}
         if(toll.active()){
             if(toll.step(hero))toMap({171,135});
             return;

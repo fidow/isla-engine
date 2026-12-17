@@ -61,10 +61,14 @@ with sync_playwright() as pw:
     snap('road-attack')
     press('3')
     snap('road-say')
-    press('Enter')
-    press('Enter')
-    press('Enter')
-    snap('road-animation')
+    # Dejar pasar las dos réplicas y los cinco intercambios sin saltar el punto.
+    poses=set()
+    for i in range(52):
+        page.wait_for_timeout(225)
+        image=frame()
+        poses.add(image.crop((85,74,225,129)).tobytes())
+        if i==28:snap('road-animation')
+    assert len(poses)>=8,len(poses)
     press('Escape')
     press('Escape')
     snap('road-reply')
@@ -75,7 +79,7 @@ with sync_playwright() as pw:
     snap('road-return')
     result=save(85).split()
     assert int(result[-65]).bit_count()==3 and result[-64]=='130',result
-    assert result[3:5]==state[3:5] and result[-61]=='1' and not errors,(result,errors)
+    assert result[3:5]==state[3:5] and result[-61]=='1:2' and not errors,(result,errors)
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')

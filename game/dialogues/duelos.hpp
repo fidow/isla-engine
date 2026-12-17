@@ -21,21 +21,29 @@ struct Knowledge {
 struct Record {
     Knowledge known;
     int victories=0,defeats=0;
+    // Var 279 permanece entre combates. Al llegar a uno se omiten los asaltos extra.
+    int practice=3;
     bool eligible()const{return victories>=3;}
     void write(std::ostream& out)const{
         out<<' '<<known.attacks.to_ulong()<<' '<<known.replies.to_ulong()
            <<' '<<known.masterAttacks.to_ulong()<<' '<<victories<<' '<<defeats;
+        if(practice!=3)out<<':'<<practice;
     }
     bool read(std::istream& in){
         int attacks,replies,master;
         if(!(in>>attacks>>replies>>master>>victories>>defeats)
            ||attacks<0||attacks>65535||replies<0||replies>65535||master<0||master>131071
            ||victories<0||defeats<0)return false;
+        practice=3;
+        if(!in.eof()&&in.peek()==':'){
+            in.get();
+            if(!(in>>practice)||practice<1||practice>2)return false;
+        }
         known.attacks=attacks;known.replies=replies;known.masterAttacks=master;
         return true;
     }
     bool valid(bool trained)const{
-        if(!trained)return !victories&&!defeats&&known.attacks.none()
+        if(!trained)return practice==3&&!victories&&!defeats&&known.attacks.none()
             &&known.replies.none()&&known.masterAttacks.none();
         Knowledge school;
         school.lesson();

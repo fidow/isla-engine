@@ -324,7 +324,10 @@ partial(43,'OC592 OC593 OC594 OC595',coast,'Exterior del gimnasio, puerta, carte
 partial(43,'LS200','game/rooms/gimnasio.hpp','Cinco golpes en la puerta con sonido 49 y respuesta del instructor al terminar')
 partial(43,'SC139','game/rooms/gimnasio.hpp','Órdenes aleatorias del instructor mientras se ejecutan veinte intercambios')
 partial(43,'SC57','game/rooms/gimnasio.hpp','Inscripción, cobro, comprobación y lección de insultos')
-partial(88,'SC98 SC110','game/rooms/gimnasio.hpp','Trajes de la clase y combinación de acciones')
+partial(88,'SC98','game/rooms/esgrima.hpp','Ocho combinaciones de espada y sonidos de choque en clase y duelos')
+partial(88,'SC110','game/rooms/gimnasio.hpp','Trajes de la clase y combinación de acciones')
+partial(88,'SC82 SC83','game/duelos.json','Tablas de 37 ataques y 21 respuestas consultadas por Contest y cotejadas con los guiones')
+partial(88,'SC112','game/rooms/camino.hpp','Cierre del duelo al rendirse o terminar, sin dejar opciones activas y con puntuación registrada una vez')
 partial(88,'SC76 SC77 SC157 SC158','game/dialogues/duelos.hpp','Selección de frases, repetición y rendición')
 partial(88,'SC71 SC78 SC79 SC80 SC81 SC84 SC87','game/dialogues/duelos.hpp','Reglas de puntuación y aprendizaje para los duelos')
 road='game/rooms/camino.hpp'
