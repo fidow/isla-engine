@@ -388,6 +388,24 @@ int main(){
     island->click({85,193});
     auto sand=[&](int x,int y){return island->screen.pixels.at(y*320+x-island->screen.camera);};
     auto beforeFruit=saveGame(*island);
+    {
+        auto check=lookout::loadGame(beforeFruit);
+        if(!check)return 412;
+        check->draw();
+        auto x=236-check->screen.camera;
+        auto bunch=check->landing.hit({x,14},check->screen.camera);
+        if(!bunch||bunch->id!=272)return 413;
+        check->key('p');
+        check->click({x,14});
+        for(int i=0;i<180&&check->landing.text.empty();++i)check->step();
+        auto& text=check->landing.text;
+        if(text.empty()||text.current().text!=U"No llego desde aquí."||check->landing.fruit()!=0)return 414;
+        check->skip();
+        check->draw();
+        check->click({236-check->screen.camera,14},true);
+        for(int i=0;i<180&&text.empty();++i)check->step();
+        if(text.empty()||text.current().text!=lookout::departure::lines.at("beach272").front())return 415;
+    }
     for(bool single:{false,true}){
         using Bunch=Landing::Bunch;
         if(single){

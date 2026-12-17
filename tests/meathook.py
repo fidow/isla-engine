@@ -8,6 +8,7 @@ root=Path(__file__).resolve().parents[1]
 normal=['Abrir','Cerrar','Empujar','Tirar','Ir a','Coger','Hablar a','Dar','Usar','Mirar','Encender','Apagar']
 lines=json.loads((root/'game/dialogues/meathook.json').read_bytes())
 bird=lines['birdVerbs']
+parrot=json.loads((root/'game/dialogues/respuestas.json').read_bytes())['parrot']
 glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
 atlas=Image.open(root/'assets/fonts/1.png')
 def ink(label,x,y):
@@ -38,25 +39,26 @@ with sync_playwright() as pw:
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
     def save(room):
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
         page.click('#save')
         record=page.evaluate("localStorage.getItem('isla.coast.save')")
         assert record and record.split()[2]==str(room),record
-        print(record)
+        print(record.split()[:6],flush=True)
         return record
     def snap(name):
         canvas.screenshot(path=root/'build'/f'{name}.png')
     def image():
         with Image.open(io.BytesIO(canvas.screenshot())) as raw:
             return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
-    def wait_speech(text):
+    def wait_speech(text,color=(255,87,87)):
         pattern=list(ink(text,0,0))
         width=sum(glyphs[c]['w'] for c in text)
         until=monotonic()+6
         while monotonic()<until:
             shot=image()
             pixels=shot.load()
-            if any(all(pixels[x+i,y+j]==(255,87,87) for i,j in pattern)
-                   for y in range(20,86) for x in range(3,320-width-2)):
+            if any(all(pixels[x+i,y+j]==color for i,j in pattern)
+                   for y in range(20,110) for x in range(3,320-width-2)):
                 return
             page.wait_for_timeout(80)
         raise AssertionError((text,errors))
@@ -94,23 +96,23 @@ with sync_playwright() as pw:
     def press(key,delay=350):
         page.keyboard.press(key)
         page.wait_for_timeout(delay)
-    state[-102:-92]='1111010101'
-    state[-92]=state[-90]='1'
-    state[-103]='2'
     assert state[1]=='23'
     # Partida preparada con las tres pruebas, con nota.
-    state[-44:-42]=['1','1']
-    state[-47:-45]=['1','1']
-    state[-41]='1'
-    state[-10]='3'
-    state[-6]='1'
-    state[-60]='1'
-    state[-54:-49]=['1']*5
-    state[-65:-60]=['65535','65535','0','4','0']
-    state[-83]=state[-80]='1'
-    state[-15:-12]=['2','2','2']
+    state[109:119]='1111010101'
+    state[119]=state[121]='1'
+    state[108]='2'
+    state[167:169]=['1','1']
+    state[164:166]=['1','1']
+    state[170]='1'
+    state[201]='3'
+    state[205]='1'
+    state[151]='1'
+    state[157:162]=['1']*5
+    state[146:151]=['65535','65535','0','4','0']
+    state[128]=state[131]='1'
+    state[196:199]=['2','2','2']
     state[8]='1'
-    state[-104]='1'
+    state[107]='1'
     load(29,122,106)
     snap('fortune-front')
     press('p')
@@ -119,7 +121,7 @@ with sync_playwright() as pw:
     snap('fortune-chicken')
     press('Escape')
     state=save(29).split()
-    assert state[-139]=='1'
+    assert state[72]=='1'
     click(290,116)
     page.wait_for_timeout(2600)
     press('Escape')
@@ -133,8 +135,8 @@ with sync_playwright() as pw:
     snap('fortune-vision')
     press('Escape')
     state=save(29).split()
-    assert state[-130]=='2',state
-    state[-137]='0'
+    assert state[81]=='2',state
+    state[74]='0'
     load(48,264,129)
     click(17,192)
     click(234,28)
@@ -145,7 +147,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1900)
     snap('hook-far')
     state=save(48).split()
-    assert state[-129]=='1',state
+    assert state[82]=='1',state
     click(155,62)
     page.wait_for_timeout(2050)
     press('o')
@@ -162,7 +164,7 @@ with sync_playwright() as pw:
     for _ in range(24):press('Escape',300)
     snap('hook-door')
     state=save(37).split()
-    assert state[-126]=='1' and state[-117]=='0'
+    assert state[85]=='1' and state[94]=='0'
     page.set_viewport_size({'width':1000,'height':750})
     check_verbs(normal)
     press('o')
@@ -174,6 +176,14 @@ with sync_playwright() as pw:
     check_verbs(bird)
     bird_save=save(37)
     assert bird_save.split()[91:95]==['0','1','0','1'],bird_save
+    # SC 22. Usar un verbo del loro con el túnel no inicia la fuga.
+    press('u')
+    click(305,105)
+    wait_speech(parrot[0],(255,255,255))
+    snap('hook-parrot-reply')
+    press('Escape')
+    check_verbs(bird)
+    assert save(37).split()[91:95]==['0','1','0','1']
     # LS 207 registra la fuga después de las dos primeras páginas.
     for early in (True,False):
         click(305,105)

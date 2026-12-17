@@ -1,0 +1,23 @@
+{
+  "parrot": [
+    "Creo que conseguiría mejores resultados con el loro."
+  ],
+  "open": [
+    "No parece que se abra."
+  ],
+  "move": [
+    "No lo puedo mover."
+  ],
+  "look": [
+    "No veo que tenga nada especial."
+  ],
+  "take": [
+    "No puedo coger eso."
+  ],
+  "reach": [
+    "No llego desde aquí."
+  ],
+  "other": [
+    "Eso no parece funcionar."
+  ]
+}

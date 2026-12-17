@@ -16,7 +16,7 @@ else:
     import animaciones,laberinto,capas
     from caminos import PathError,apply_paths,connections,preview,nearest
 from ramas import validate, GraphError, FLAGS, TOPICS
-books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','callejon','astillero','boda','desenlace','creditos')
+books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','respuestas','callejon','astillero','boda','desenlace','creditos')
 static={f'/{p}':base/p for p in ['editor.js','estilo.css']}
 static['/']=base/'index.html'
 static['/ramas']=base/'ramas.html'

@@ -46,7 +46,7 @@ En LS 200 la rama de entrega distingue a los actores 3 y 4. La respuesta negativ
 
 ## Trazabilidad
 
-De los 1.649 bloques, 989 tienen cobertura parcial y 660 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 163 con lógica por revisar. Véanse las [puertas](puertas.md). Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
+De los 1.649 bloques, 990 tienen cobertura parcial y 659 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 162 con lógica por revisar. Véanse las [respuestas de Guybrush](respuestas.md). Véanse las [puertas](puertas.md). Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 

@@ -3311,6 +3311,25 @@ int main(){
             auto copy=loadGame(saveGame(run));CHECK(copy&&copy->house.birdPanel());
             copy->click(Actions::origin(i));CHECK(copy->house.birdVerb==i);
             copy->skip();CHECK(copy->house.birdVerb==-1);
+            auto wrongTarget=[&](Point point,int id){
+                auto& home=copy->house;
+                auto target=home.hit({point.x+copy->screen.camera,point.y});
+                CHECK(target&&target->id==id);
+                bool fled=home.fled;
+                copy->key(h.birdKeys[i]);CHECK(home.birdVerb==i);
+                copy->click(point);
+                auto& pages=copy->talk.pages;
+                CHECK(!pages.empty()&&pages.current().voice==Voice::Player);
+                CHECK(pages.current().text==U"Creo que conseguiría mejores resultados con el loro.");
+                CHECK(home.birdPanel()&&!copy->pending&&!home.recruited&&home.fled==fled);
+                copy->draw();
+                copy->click({15,15});
+                copy->step();
+                CHECK(pages.empty()&&home.pages.empty()&&home.birdPanel());
+                CHECK(copy->location==House&&!copy->pending&&!home.recruited&&home.fled==fled);
+            };
+            wrongTarget({305,105},488);
+            wrongTarget({432-copy->screen.camera,75},482);
             copy->key(h.birdKeys[i]);CHECK(copy->house.birdVerb==i);
             copy->click({215,80});
             for(int t=0;t<60&&copy->house.testing();++t)copy->step();

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.80 · Acciones imposibles
+
+Guybrush da una pista al intentar una de las doce órdenes del loro sobre otro objeto. El panel permanece disponible. En la playa avisa si los plátanos están fuera de alcance. Las respuestas comunes se editan en el libro Guybrush · Acciones imposibles. La calle alta, las puertas de la tienda y el callejón también responden a órdenes sin efecto.
+
+La cobertura parcial llega a 990 de 1.152 bloques con lógica (85,9 %). Quedan 162 por revisar.
+
 ## 0.61.79 · Usar las puertas
 
 La orden Usar decide entre abrir y cerrar al terminar la aproximación. Se aplica a las quince entradas de objeto de SC 31, incluidas las restricciones de la cocina y la llamada al instructor. Tras la entrega del ídolo, las dos caras de la puerta de la choza comparten el estado guardado. Para atravesarla, usa Ir a.

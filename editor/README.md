@@ -160,3 +160,7 @@ Ejecuta `python tests/editor_animaciones.py` para comprobar los controles y `pyt
 6. Recompila el juego y pulsa **F7**. Los personajes se animan en su posición y se dibujan detrás del protagonista. El visor no les asigna por sí solo diálogos, colisiones ni rutas de movimiento.
 
 Las acciones se numeran multiplicando la pose por cuatro y sumando la orientación. Por ejemplo, la pose 40 hacia la derecha crea la acción 161. El editor permite poses de 1 a 255 y capas de 0 a 15. Las posiciones se guardan en la lista `actors` del JSON de la sala personalizada y las pistas en el JSON del traje. Editar el traje puede afectar a otras salas que lo utilicen.
+
+### Guybrush · Acciones imposibles
+
+Selecciona este libro en el editor para cambiar las siete respuestas de `game/dialogues/respuestas.json`. La vista previa sitúa `parrot` en la casa de Meathook y `reach` en la playa. Las demás respuestas se muestran sobre la calle alta y se comparten entre varias salas. Guarda y recompila para verlas en el juego.

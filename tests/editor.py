@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         page.reload()
         page.wait_for_selector('#p1')
         assert page.input_value('#p0')=='¡Hola, Mêlée!'
-        for bookname in ['vigia','mirador','barco','escondrijo','vudu','meathook','stan','zarpar','camarote','sopa','playa','callejon','astillero','boda','desenlace','creditos','grog','circo','vendedor','bosque','tienda','tesoro','puente','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','gimnasio']:
+        for bookname in ['vigia','mirador','barco','escondrijo','vudu','meathook','stan','zarpar','camarote','sopa','playa','respuestas','callejon','astillero','boda','desenlace','creditos','grog','circo','vendedor','bosque','tienda','tesoro','puente','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','gimnasio']:
             page.select_option('#book',bookname)
             page.wait_for_selector(f'#path:text("{bookname}.json")')
             if bookname in ('zarpar','camarote'):
@@ -53,6 +53,11 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                     import base64
                     png=page.locator('canvas').evaluate("c=>c.toDataURL().split(',')[1]")
                     (root/'build/editor-receta.png').write_bytes(base64.b64decode(png))
+            if bookname=='respuestas':
+                assert page.locator('#list button').count()==7
+                for cue,scene in [('parrot','0037'),('reach','0020'),('open','0034')]:
+                    page.get_by_text(cue,exact=True).first.click()
+                    assert page.input_value('#scene')==scene
             if bookname=='callejon':
                 assert page.is_disabled('#add')
                 for entry,room in [('meet017A','0032'),('call00DD','0034')]:

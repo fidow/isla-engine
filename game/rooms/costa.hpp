@@ -195,6 +195,15 @@ class Coast : public Mirador {
         }
     }
     bool inIntro()const{return !freeWalk&&!openingScene.done();}
+    void reject(Verb verb,bool bird=false){
+        if(verb==Verb::Walk)return;
+        pending=nullptr;pendingAction=Verb::Walk;
+        food.selected=food.usingItem=-1;
+        usingSpade=spadeSelected=false;
+        actions.selected=Verb::Walk;
+        if(bird)refusal(talk.pages,"parrot");
+        else refusal(talk.pages,verb);
+    }
     void message(std::u32string text){talk.pages.say(Voice::Player,std::move(text));}
     const char* posterText()const{
         // OC 438 da prioridad a las noticias sobre Elaine y después a la prueba del ídolo.
@@ -875,6 +884,7 @@ class Coast : public Mirador {
         }
         if(id==446||id==401){
             if(action==Open||action==Close)setDoor(shop.open,action==Open);
+            else if(action!=Walk){reject(action);return;}
             if(action!=Walk||!shop.open)return;
             if(id==446){
                 shop.enter([&](int n){return town.random(n);});
@@ -904,13 +914,14 @@ class Coast : public Mirador {
             if(id==447){
                 if(action==Open||action==Close)setDoor(churchOpen,action==Open);
                 else if(action==Walk&&churchOpen)arrive(Location::EarlyChurch,departure::church::approach819,{145,142});
+                else reject(action);
                 return;
             }
             if(action==Walk)switch(id){
                 case 968:case 440:arrive(Location::Mansion,estate::approach474,{283,136});break;
                 case 441:arrive(Location::Alley,alley::approach433,alley::approach433);break;
                 case 443:arrive(Location::Jail,jail::approach413,{262,120});break;
-            }
+            }else reject(action);
             return;
         }
         if(id==408&&(action==Talk||action==Give)){
@@ -1035,8 +1046,9 @@ class Coast : public Mirador {
         }
         if(location==Location::Alley){
             if(object.id==433&&verb==Walk)arrive(Location::HighStreet,high::approach441,high::approach441);
-            if((object.id==434||object.id==953)&&verb==Look)
+            else if((object.id==434||object.id==953)&&verb==Look){
                 for(auto& line:alley::lines.at(object.id==434?"poster0031":"sign0027"))message(line);
+            }else reject(verb);
             return;
         }
         if(aboard()){shipAction(object.id,verb);return;}
@@ -1331,14 +1343,7 @@ class Coast : public Mirador {
                 if(object.id==365){message(U"Creo que están ocupados.");return;}
             }
         }
-        switch(verb){
-        case Walk:break;
-        case Look:message(U"No veo que tenga nada especial.");break;
-        case Open:message(U"No parece que se abra.");break;
-        case Push:case Pull:message(U"No lo puedo mover.");break;
-        case Take:message(U"No puedo coger eso.");break;
-        default:message(U"Eso no parece funcionar.");break;
-        }
+        reject(verb);
     }
     std::vector<Choice> choices()const{
         if(pirates.active())return layoutChoices(screen,pirates.options());
@@ -2223,8 +2228,14 @@ public:
         if(location==Location::HighStreet)trail.order(pending?pending->id:0,pendingAction);
         actions.selected=Verb::Walk;
         if(location==Location::House){
-            if(house.birdPanel()&&house.birdVerb>=0&&!secondary)pendingAction=Verb::Use;
+            bool birdOrder=house.birdPanel()&&house.birdVerb>=0&&!secondary;
             house.birdVerb=-1;
+            if(birdOrder&&pending&&pending->id!=486){
+                hero.path.clear();
+                reject(Verb::Use,true);
+                return;
+            }
+            if(birdOrder)pendingAction=Verb::Use;
             if(pending&&pending->id==488){
                 pending=nullptr;food.usingItem=-1;
                 if(pendingAction==Verb::Walk){

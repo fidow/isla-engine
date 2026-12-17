@@ -1,5 +1,6 @@
 #pragma once
 #include "game/cinematics/mono.hpp"
+#include "game/dialogues/respuestas.hpp"
 #include "game/rooms/archipielago.hpp"
 #include "engine/inventory/actions.hpp"
 
@@ -336,6 +337,7 @@ struct Landing {
                 bunch=Bunch::Taken;
             }else if(id==278&&order==Verb::Look)text.say(Voice::Player,lines.at("beach278").front());
             else if(id==273&&order==Verb::Take)banana=true;
+            else if(id==272&&order!=Verb::Look&&order!=Verb::Walk)refusal(text,"reach");
             else if(id==271&&order==Verb::Use){
                 if(gap.oars){
                     gap.oars=false;gap.equipped=true;gap.boarding=true;say("rowing");

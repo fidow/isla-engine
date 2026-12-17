@@ -325,6 +325,7 @@ function openLine(id){
       ['saucepan','wearPan'].includes(key)||(i>=keys.indexOf('cereal')&&i<keys.indexOf('heavy'))?'0014':
       (i>=keys.indexOf('wine')&&i<keys.indexOf('sick'))?'0008':'0007'):
     book==='creditos'?'0089':
+    book==='respuestas'?(key==='parrot'?'0037':key==='reach'?'0020':'0034'):
     book==='callejon'?(key.startsWith('call')?'0034':'0032'):
     book==='astillero'?'0059':
     book==='boda'||book==='desenlace'?finalBackground(key):

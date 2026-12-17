@@ -823,3 +823,7 @@ Al tocar la campanilla, el tendero aparece tras 30 pasos y habla 15 pasos despu�
 Pulsa **U** y haz clic en la puerta sin seleccionar un objeto del inventario. Guybrush comprueba el estado al llegar y ejecuta Abrir o Cerrar. Para atravesar una puerta abierta usa **W** y haz clic. El cocinero aún puede impedir el acceso. En el gimnasio se llama al instructor.
 
 Tras entregar el ídolo, el clic derecho en la puerta de la choza propone Abrir o Cerrar desde ambos lados. Desde fuera también puedes usar **Empujar** o **Tirar**. ISLA 23 añade la marca opcional `CLOSED` tras los dos valores de `GIFT` cuando esta puerta está cerrada. Los guardados antiguos de la aldea aceptada se cargan con la puerta abierta. Una versión anterior del motor no reconoce la marca.
+
+### Guybrush · Acciones imposibles
+
+Selecciona este libro en el editor para cambiar las siete respuestas de `game/dialogues/respuestas.json`. La vista previa sitúa `parrot` en la casa de Meathook y `reach` en la playa. Las demás respuestas se muestran sobre la calle alta y se comparten entre varias salas. Guarda y recompila para verlas en el juego.
