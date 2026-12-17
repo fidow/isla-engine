@@ -171,7 +171,7 @@ El tendero se mantiene presente en esta versión. En EN de la sala 30 hay una ra
 
 En LF_0057, EN deshabilita 1 y 2 mientras 636 está bloqueado. LS_0200 sitúa al duende en (135,120) con traje 20. LS_0204 entrega el arenque 378 al propietario 14, habilita 1 y 2, desbloquea 636 y ejecuta la salida tras LS_0205. OC_0635 y OC_0636 devuelven al mapa en (166,131) y (171,135). En LF_0043, SC_0057 ofrece el pago si Var 194 es estrictamente mayor que 30 (0A5D), descuenta 30 (0BC7) y consulta la propiedad de la espada 402 (0CEC). Hay que verificar el caso de saldo exacto contra el original.
 
-En LF_0088, SC_0082 y SC_0083 contienen los insultos y las respuestas. SC_0087 inicializa dos series de 16 asociaciones en la cadena 29 y fija el umbral en cinco para el actor 5 y tres para los demás. SC_0084 consulta tres posiciones por insulto. SC_0078 descarta respuestas de 17 en adelante. SC_0080 puede elegir el ataque 33, para el que SC_0087 no muestra una respuesta explícita. Se conserva aparte hasta contrastarlo con la ejecución original.
+En LF_0088, SC_0082 y SC_0083 contienen los insultos y las respuestas. SC_0087 inicializa dos series de 16 asociaciones en la cadena 29 y fija el umbral en cinco para el actor 5 y tres para los demás. SC_0084 consulta tres posiciones por insulto. SC_0078 descarta respuestas de 17 en adelante. SC_0080 puede elegir el ataque 33. Las [tres posiciones de respuesta](duelos.md) se inicializan a cero y no se sobrescriben.
 
 `python research/duelos.py --check` comprueba los identificadores, las asociaciones de las dos series y la estructura de game/duelos.json. Los textos editados pueden variar. tools/recursos.py incorpora los 16 grupos al compilar. game/dialogues/duelos.hpp modela el aprendizaje y la puntuación. Las reglas se prueban por separado en tests/pueblo.cpp.
 
@@ -191,7 +191,7 @@ En LS_0200 la opción 127 de desafío pone el turno en el protagonista. SC_0072 
 
 SC_0113 comprueba Var 282 igual a 1 antes de activar el bit 20 y entregar la camiseta 721. Es distinta de la que se obtiene al excavar. Las siguientes visitas con el bit 20 activo derivan en SC_0061. SC_0121 describe la conversación con el tendero y SC_0136 permite enseñarle un objeto para reclutarla. game/rooms/carla.hpp resuelve las tres respuestas iniciales, la comprobación de requisitos, las revanchas y los diálogos posteriores sin la tripulación. La [visita del tendero](seguimiento.md#visita-a-carla) de SC_0121 se representa en game/rooms/visita.hpp. El control de carla.py también coteja con el listado las 19 páginas de esta escena.
 
-La partida ISLA 10 añade cinco valores antes de la memoria del vendedor. Son la primera visita, la advertencia de entrenamiento, la retirada de Carla, el tramo de reintento (0 a 4) y la semilla del duelo. El estado de la primera prueba ya distingue una recompensa adquirida de una aceptada. Ambas conservan la camiseta 721 y permiten examinarla sin afectar a la camiseta del tesoro. La última pregunta de la maestra no está predeterminada. Se sortea con el resto de la serie y el ataque 33 carece de respuesta demostrada.
+La partida ISLA 10 añade cinco valores antes de la memoria del vendedor. Son la primera visita, la advertencia de entrenamiento, la retirada de Carla, el tramo de reintento (0 a 4) y la semilla del duelo. El estado de la primera prueba ya distingue una recompensa adquirida de una aceptada. Ambas conservan la camiseta 721 y permiten examinarla sin afectar a la camiseta del tesoro. La última pregunta de la maestra no está predeterminada. Se sortea con el resto de la serie y ninguna de las respuestas disponibles gana el punto ante el ataque 33.
 
 ### Memoria de los duelos
 
@@ -199,7 +199,7 @@ SC_0087 borra los bits temporales de las series 181 y 263 al comenzar. SC_0080 i
 
 LS_0200 de la sala 49 permite alternar turnos (Var 284 igual a 3). SC_0058 de la sala 61 fija Var 284 a 2. En ese caso SC_0087 ejecuta solo el ciclo de respuesta, incluso tras acertar. SC_0113 sitúa la prueba en la sala 44 y entrega el objeto 721 al vencer. La sala 61 es el exterior.
 
-ISLA 9 inserta cinco enteros antes del peaje. Se guardan los bits de los 16 ataques comunes, las 16 réplicas, los 17 ataques de la maestra y los totales de victorias y derrotas. El orden de los bits es fijo aunque se reordene el JSON. El ataque 33 se puede recordar pero no se le asigna ninguna réplica ganadora a falta de evidencia. No se guarda una ronda en curso.
+ISLA 9 inserta cinco enteros antes del peaje. Se guardan los bits de los 16 ataques comunes, las 16 réplicas, los 17 ataques de la maestra y los totales de victorias y derrotas. El orden de los bits es fijo aunque se reordene el JSON. El ataque 33 se puede recordar pero no tiene réplica ganadora en la edición analizada. No se guarda una ronda en curso.
 
 ## Entrada a la mansión
 

@@ -166,7 +166,7 @@ struct Encounter {
                 constexpr const char* lines[]={"yieldAgain","uncle","trick","lostSword","monkey"};
                 say(record.defeats==1?"yieldFirst":lines[random(5)],Voice::Player);
             }
-        }else if(fight.prompt(record.known,[this](int n){return random(n);})){
+        }else if(fight.prompt(record.known,record.insults)){
             pages.say(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));
         }
     }

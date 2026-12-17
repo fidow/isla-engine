@@ -1,12 +1,13 @@
 #pragma once
 #include "recursos.hpp"
+#include "engine/core/random.hpp"
 #include <bitset>
 #include <istream>
 #include <ostream>
 
 namespace lookout::duel {
 // Cada réplica corresponde a un insulto común y uno de la maestra.
-// El ataque 33 queda fuera hasta recuperar la respuesta de esa variante.
+// SC 87 deja a cero las tres casillas del ataque 33. Se aprende, pero no se puede contrarrestar.
 struct Knowledge {
     std::bitset<16> attacks,replies;
     std::bitset<17> masterAttacks;
@@ -23,27 +24,38 @@ struct Record {
     int victories=0,defeats=0;
     // Var 279 permanece entre combates. Al llegar a uno se omiten los asaltos extra.
     int practice=3;
+    isla::ScriptRandom insults;
     bool eligible()const{return victories>=3;}
     void write(std::ostream& out)const{
         out<<' '<<known.attacks.to_ulong()<<' '<<known.replies.to_ulong()
            <<' '<<known.masterAttacks.to_ulong()<<' '<<victories<<' '<<defeats;
-        if(practice!=3)out<<':'<<practice;
+        bool started=insults!=isla::ScriptRandom{};
+        if(practice!=3||started)out<<':'<<practice;
+        if(started)out<<':'<<insults.first<<':'<<insults.second;
     }
     bool read(std::istream& in){
         int attacks,replies,master;
         if(!(in>>attacks>>replies>>master>>victories>>defeats)
            ||attacks<0||attacks>65535||replies<0||replies>65535||master<0||master>131071
            ||victories<0||defeats<0)return false;
-        practice=3;
+        practice=3;insults={};
         if(!in.eof()&&in.peek()==':'){
             in.get();
-            if(!(in>>practice)||practice<1||practice>2)return false;
+            if(!(in>>practice)||practice<1||practice>3)return false;
+            if(!in.eof()&&in.peek()==':'){
+                in.get();
+                long long a,b;
+                if(!(in>>a)||in.get()!=':'||!(in>>b)||a<=0||b<=0||a>4294967295LL||b>4294967295LL)return false;
+                // El bit más alto se descarta al avanzar. Por sí solo deja el registro a cero.
+                if(a==0x80000000LL||b==0x80000000LL)return false;
+                insults={std::uint32_t(a),std::uint32_t(b)};
+            }else if(practice==3)return false;
         }
         known.attacks=attacks;known.replies=replies;known.masterAttacks=master;
         return true;
     }
     bool valid(bool trained)const{
-        if(!trained)return practice==3&&!victories&&!defeats&&known.attacks.none()
+        if(!trained)return insults==isla::ScriptRandom{}&&practice==3&&!victories&&!defeats&&known.attacks.none()
             &&known.replies.none()&&known.masterAttacks.none();
         Knowledge school;
         school.lesson();
@@ -115,7 +127,7 @@ struct Contest {
     const std::u32string& attack(int index)const{
         if(index<16)return pairs.at(index).pirate;
         if(index<32)return pairs.at(index-16).master;
-        if(index==32)return unresolvedMaster;
+        if(index==32)return unanswerableMaster;
         if(index==36)return yieldAttack;
         return defaultAttacks.at(index-33);
     }
@@ -128,7 +140,7 @@ struct Contest {
         if(finished()||playerStarts||pending<0||answer<0||answer>20
            ||(answer<16&&!known.replies.test(answer)))return false;
         if(answer==20)yielded=true;
-        else if(answer!=19)score(answer<16&&pending==answer);
+        else if(answer!=19)score(pending<16&&pending==answer);
         return true;
     }
     bool challenge(Knowledge& known,int index,int opponent,int roll){

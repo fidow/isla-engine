@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.7 · El ataque 33 y el sorteo de insultos
+
+El [análisis del intérprete](research/duelos.md) confirma que el ataque 33 de Carla es posible y carece de réplica ganadora. El [generador en C++](engine/core/random.hpp) reproduce el cálculo del original al elegir insultos. Se guardan los dos registros para continuar la secuencia tras cargar una partida. Las demás escenas siguen usando generadores independientes.
+
+La [prueba de referencia](research/sorteo_duelos.py) comprueba 512 sorteos y la inicialización de la tabla. La prueba nativa examina las 21 opciones frente al ataque 33, y la prueba web de Carla incluye una derrota parcial seguida de la victoria. La prueba de la cárcel también distingue la puerta de la zona contigua que lleva a la misma salida. Hay 1.055 de 1.152 bloques con lógica revisados parcialmente y 97 pendientes.
+
 ## 0.62.6 · Los duelos del camino y de Carla
 
 El gimnasio y los duelos comparten las ocho variantes de esgrima. Los dos primeros puntos no decisivos añaden tres y dos intercambios respectivamente. El juego conserva ese avance al guardar. Al pedir una repetición, el rival cita el ataque sin cambiar el turno. El perdedor mantiene la postura de derrota durante la rendición.

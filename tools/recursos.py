@@ -355,7 +355,8 @@ def export():
     for key in ['defaultAttacks','defaultReplies']:
         emit('inline const std::vector<std::u32string> '+key+'='+seq('U'+json.dumps(p[0],ensure_ascii=False) for p in duels[key])+';')
     for key in ['unresolvedMaster','yieldAttack','yieldReply']:
-        emit('inline const std::u32string '+key+'=U'+json.dumps(duels[key][0],ensure_ascii=False)+';')
+        symbol='unanswerableMaster' if key=='unresolvedMaster' else key
+        emit('inline const std::u32string '+symbol+'=U'+json.dumps(duels[key][0],ensure_ascii=False)+';')
     rivals=read('game/rivales.json')
     emit('inline constexpr std::array<int,6> skill='+seq(str(rivals[str(i)]['skill']) for i in range(2,8))+';')
     emit('namespace road {')

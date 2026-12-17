@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     snap('road-return')
     result=save(85).split()
     assert int(result[-65]).bit_count()==3 and result[-64]=='130',result
-    assert result[3:5]==state[3:5] and result[-61]=='1:2' and not errors,(result,errors)
+    assert result[3:5]==state[3:5] and result[-61]==f'1:2:{0x43de35f7}:{0x3da4f63e}' and not errors,(result,errors)
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')

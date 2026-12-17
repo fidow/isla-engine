@@ -361,6 +361,7 @@ partial(31,'LS206',prison,'El repelente interrumpe el paseo de la rata y la devu
 partial(31,'LS203 OC418',prison,'Primer encuentro, menta, intercambio del repelente y entrega de la jarra a Otis')
 partial(31,'LS202',prison,'Conversación con Otis, preguntas sobre Fester y entrada del sheriff')
 partial(31,'LS209',prison,'Cuatro respuestas al sheriff, despedida y regreso de Otis a la mirilla')
+partial(31,'OC925',coast,'Zona derecha de la cárcel que remite a la salida 413 para ir a la calle')
 partial(31,'OC413 OC414 OC893',coast,'Salida, celda de Otis y apertura del pastel')
 partial(31,'OC415',coast,'Puerta de la segunda celda, repelente repetido y estado de la cerradura')
 partial(53,'LS211','game/cinematics/idolo.hpp','Segundo intento, intercambio de objetos y obtención del ídolo')

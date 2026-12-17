@@ -2255,6 +2255,41 @@ int main(){
         CHECK(next.challenge(learned,1,2,7)&&next.challenge(learned,7,2,7));
         CHECK(next.finished()&&next.commit(record)&&record.eligible()==(n==2));
     }
+    {
+        duel::Record initial;
+        initial.known.attacks.set();initial.known.replies.set();
+        initial.victories=3;
+        for(int expected:{2,13,16,0,9,11})CHECK(initial.insults(17)==expected);
+        std::stringstream snapshot;
+        initial.write(snapshot);
+        duel::Record resumed;
+        CHECK(resumed.read(snapshot)&&resumed.insults==initial.insults);
+        for(int i=0;i<200;++i)CHECK(initial.insults(16)==resumed.insults(16));
+        for(int practice:{1,2,3}){
+            std::string legacy=" 65535 65535 0 3 1";
+            if(practice!=3)legacy+=":"+std::to_string(practice);
+            std::istringstream input(legacy+" 42");
+            resumed.insults(17);
+            CHECK(resumed.read(input)&&resumed.practice==practice&&resumed.insults==isla::ScriptRandom{});
+            int following=0;
+            CHECK((input>>following)&&following==42);
+            std::ostringstream saved;
+            resumed.write(saved);
+            CHECK(saved.str()==legacy);
+        }
+        for(auto bad:{"0 0 0 0 0:1:2147483648:1","0 0 0 0 0:1:1:2147483648",
+                      "0 0 0 0 0:3","0 0 0 0 0:1:0:1","0 0 0 0 0:1:1:4294967296","0 0 0 0 0:2:1"}){
+            std::istringstream input(bad);CHECK(!resumed.read(input));
+        }
+        for(int reply=0;reply<=20;++reply){
+            duel::Contest last{true};
+            CHECK(last.prompt(initial.known,[](int n){return n-1;}));
+            CHECK(last.pending==16&&initial.known.masterAttacks.test(16));
+            CHECK(last.respond(initial.known,reply)&&last.player==0);
+            CHECK(last.rival==(reply<19)&&last.yielded==(reply==20));
+            if(reply==19)CHECK(last.pending==16);
+        }
+    }
     duel::Contest master{true};
     int draws=0;
     for(int i=0;i<5;++i){
@@ -2491,7 +2526,10 @@ int main(){
         }
         auto restored=loadGame(saveGame(*check));
         CHECK(restored&&restored->prison.repelled);
-        restored->click({265,95});
+        auto door=restored->prison.hit({265,95});
+        auto exitArea=restored->prison.hit({296,95});
+        CHECK(door&&door->id==413&&exitArea&&exitArea->id==925);
+        restored->click({296,95});
         for(int i=0;i<180;++i)restored->step();
         CHECK(restored->location==HighStreet);
         restored->click({462-restored->screen.camera,66});

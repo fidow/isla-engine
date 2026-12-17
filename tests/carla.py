@@ -65,7 +65,8 @@ with sync_playwright() as pw:
     greet()
     press('Escape')
     snap('carla-first')
-    for i,keys in enumerate(['4','2','3','886','8886']):
+    # SC 80 desde el estado inicial. El ataque 33 no tiene respuesta ganadora.
+    for i,keys in enumerate(['3','888888886','777777771','1','88886','886']):
         press('Escape')
         snap('carla-options'+str(i))
         for key in keys:press(key)
@@ -77,6 +78,7 @@ with sync_playwright() as pw:
     press('Escape')
     snap('carla-shirt')
     result=save(61).split()
+    assert int(result[-63])&(1<<16)
     assert result[-62]=='4' and result[-15]=='2' and result[-80]=='1',(result,errors)
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")

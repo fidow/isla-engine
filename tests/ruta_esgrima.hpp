@@ -103,7 +103,11 @@ static void rutaEsgrima(Recorrido& r){
     }
     r.check(record.eligible()&&record.known.replies.count()>2,"Ganar tres duelos y aprender nuevas respuestas");
     for(int visit=0;visit<50&&!V::hasShirt(g.barTalk.memory);++visit){
-        forest();
+        // La visita inicial al bosque ya ha descubierto la casa en el mapa.
+        for(int t=0;t<640&&g.housePath.moving();++t)g.step();
+        r.check(g.housePath.discovered&&!g.housePath.moving(),"Esperar al regreso al mapa");
+        r.melee(96,48);
+        r.check(g.location==L::Master,"Regresar por el acceso descubierto de Carla");
         travel(315,95,61);
         r.click(240,66,true);
         for(int i=0;i<2000&&carla.phase!=V::Phase::Duel;++i){

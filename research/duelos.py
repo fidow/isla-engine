@@ -62,4 +62,4 @@ else:
     with path.open('x',encoding='utf8') as out:
         json.dump(data,out,ensure_ascii=False,indent=2)
         out.write('\n')
-print(len(attacks),'ataques,',len(replies),'respuestas,',len(table),'correspondencias. Pendiente el ataque 33.')
+print(len(attacks),'ataques,',len(replies),'respuestas,',len(table),'correspondencias. El ataque 33 no tiene réplica ganadora.')

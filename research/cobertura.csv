@@ -467,7 +467,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 31,OC_0431,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/OC_0431.sc,30dd8ddf20d8c290e868f9eb36dfb97791cb03e38d55a938270a9167ed9a97ac
 31,OC_0432,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/OC_0432.sc,504605723fc50186259fc317f04879490dca85f525401205af0db6c11e49c289
 31,OC_0893,parcial,game/rooms/costa.hpp,"Salida, celda de Otis y apertura del pastel",src/salas/DISK_0003/LE/LF_0031/RO/OC_0893.sc,f6f9c69b93b83a0cb7ad894870c9560977167e99434f823b03ad12c26cf8a796
-31,OC_0925,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/OC_0925.sc,094a59b16aa1735a9dc97d99e557538aee438db524fb09cd72a8eb9227004a0d
+31,OC_0925,parcial,game/rooms/costa.hpp,Zona derecha de la cárcel que remite a la salida 413 para ir a la calle,src/salas/DISK_0003/LE/LF_0031/RO/OC_0925.sc,094a59b16aa1735a9dc97d99e557538aee438db524fb09cd72a8eb9227004a0d
 31,SC_0067,parcial,game/rooms/carcel.hpp,"Fugas con grog, corrosión y cierre de ambas celdas, reacción a la entrega y promesa de Otis",src/salas/DISK_0003/LE/LF_0031/SC_0067.sc,9b39057c14de6af3535c782232ec9751581d70d6b21d71441ff7f1f646ae73aa
 32,EN,parcial,game/cinematics/callejon.hpp,"Entrada, conversación con el sheriff, carteles y salida",src/salas/DISK_0003/LE/LF_0032/RO/EN.sc,682074f7328d2fe4334a69ba6cd35877d2036d2ead88405e28217b7ef69b1db0
 32,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0032/RO/EX.sc,98eae6b754e74a08ee0a8f0b11929dd1a35d5b66d653244c2024a0ebb92095ce
