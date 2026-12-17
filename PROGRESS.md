@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.61 · Avisos del puente y repelente de ardillas
+
+El duende espera de cuatro a siete segundos entre avisos. Si está conversando, omite el aviso y programa el siguiente. Guardar y cargar conserva la espera y el tiempo restante del texto visible. Usar el repelente con el duende provoca su respuesta específica sin contar como oferta de pago. Darle el repelente sí cuenta como intento.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `puente.py`, `camino.py` y `lista_melee.py`. La prueba del puente verifica la aparición y retirada del aviso por píxeles. La prueba nativa contrasta las dos órdenes con el repelente y la reanudación del temporizador.
+
+Las pruebas amplían la comprobación de LS 202, LS 203 y OC 637, que ya figuraban como parciales. El recuento de revisión no cambia.
+
 ## 0.62.60 · El pago del puente
 
 Al entregar el pescado, el duende extiende la mano y Guybrush responde al gesto. Después de cruzar, Guybrush se vuelve a mirar al duende y retoma el camino. Los siete gestos de la reacción conservan sus duraciones individuales y las capas que cada acción hereda de la anterior. Al salir se limpian el gesto, el diálogo y el control del peaje.

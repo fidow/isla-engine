@@ -20,6 +20,12 @@ El motor aplica el último fotograma de las acciones previas antes de actualizar
 
 LS 204 espera 30 unidades, gira a Guybrush, espera 60 más y lo vuelve a orientar hacia la salida. Tres cesiones después, OC 636 devuelve al jugador al mapa en (171,135). EX retira al actor 5 y restablece los controles. El motor limita el controlador del peaje a la sala 57 y descarta su estado transitorio al salir.
 
+## Avisos y ofertas
+
+LS 203 sortea un valor de 0 a 3, le suma 4 y multiplica por 60. Al terminar la espera comprueba si el camino ya está abierto y si SC 55 sigue activo. El motor usa el generador del pueblo, que se guarda junto con los demás datos de Mêlée. En una conversación se omite el aviso que haya vencido. El texto se muestra durante 45 pasos del motor, una aproximación pendiente de contraste. La marca opcional `@TROLL espera aviso` solo se admite en la sala 57 antes del pago. Las partidas anteriores guardadas en el puente comienzan con cuatro segundos de espera.
+
+LS 202 conserva el verbo Usar para el objeto 889. En 002E, OC 637 distingue el repelente y muestra la frase del duende. La interfaz permite elegir Usar, el repelente y el duende, en ese orden. Elegir Dar sigue la ruta de LS 204 y suma un intento fallido. La selección en orden inverso del guion aún queda pendiente.
+
 ## Comprobaciones
 
 - `python -B research/puente.py --check` comprueba la entrega, las pausas y la salida con los bloques originales. Contrasta también las acciones disponibles del traje 20 y los textos extraídos del puente y del gimnasio.

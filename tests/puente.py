@@ -27,8 +27,9 @@ def title_card(key):
 
 cards=[title_card(key) for key in ('hours','later')]
 
-def inventory_text(text,x,y):
-    letters=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+letters=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+
+def text_pixels(text,x,y):
     points=set()
     with Image.open(assets/'fonts/1.png') as sheet:
         for ch in text:
@@ -111,18 +112,50 @@ with sync_playwright() as pw:
                 return data
         raise AssertionError((room,data,errors))
 
+    def capture():
+        with Image.open(BytesIO(canvas.screenshot())) as raw:
+            return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+
     def fish(room,held):
         colors=json.loads((assets/f'palettes/{room:04}.json').read_bytes())
         cyan=tuple(bytes.fromhex(colors[11]))
-        with Image.open(BytesIO(canvas.screenshot())) as raw:
-            image=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+        image=capture()
         # Comprobar el saldo evita aceptar como inventario vacío un panel oculto.
-        assert all(image.getpixel(p)==cyan for p in inventory_text('203 doblones',157,153)),room
+        assert all(image.getpixel(p)==cyan for p in text_pixels('203 doblones',157,153)),room
         row={(x,y) for x in range(157,255) for y in range(180,189) if image.getpixel((x,y))==cyan}
-        assert row==(inventory_text('pescado',157,180) if held else set()),(room,held,len(row))
+        assert row==(text_pixels('pescado',157,180) if held else set()),(room,held,len(row))
+
+    def troll_warning(record):
+        text=json.loads((root/'game/dialogues/puente.json').read_bytes())['none'][0]
+        width=sum(letters[ch]['w'] for ch in text)
+        points=text_pixels(text,135-width//2,65-10)
+        green=tuple(bytes.fromhex(json.loads((assets/'palettes/0057.json').read_bytes())[2]))
+        def matches():
+            image=capture()
+            return sum(image.getpixel(p)==green for p in points)
+
+        assert record.count('@TROLL')==1,record
+        i=record.index('@TROLL')+1
+        delay,active=map(int,record[i:i+2])
+        assert 1<=delay<=210 and 0<=active<=45,(delay,active)
+        # Acortar la espera del primer aviso sin iniciar una conversación.
+        record[i:i+2]=['24','0']
+        page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(record)+'\n')
+        page.click('#load')
+        assert matches()<len(points)//2,'Aviso antes de cumplirse la espera'
+        for visible in (True,False):
+            deadline=monotonic()+4
+            while monotonic()<deadline:
+                count=matches()
+                if visible and count==len(points):break
+                if not visible and count<len(points)//2:break
+                page.wait_for_timeout(50)
+            else:raise AssertionError((text,visible,count,len(points),errors))
+        print('OK aviso automático del duende, aparición y retirada',flush=True)
 
     click(271,104)
-    wait(57)
+    bridge=wait(57)
+    troll_warning(bridge)
     fish(57,True)
     snap('bridge-entrance')
     press('t');click(135,99)

@@ -76,7 +76,7 @@ Los fuegos del final distinguen los planos visibles de los que solo llevan sonid
 
 En la [celda de la rata](research/carcel.md) se distinguen el repelente y el grog. Las dos puertas recuperan la imagen de cerradura soldada al cerrarse. La jarra se consume al iniciar el vertido. Falta contrastar en DOS los giros y las distancias entre Otis y Guybrush en las dos despedidas.
 
-La [secuencia del arenque](research/puente.md) reproduce las pausas de LS 204 y LS 205. Queda comparar las capas de la cara y el ritmo del gesto con una captura de la edición original, así como la espera entre avisos del duende.
+La [secuencia del arenque](research/puente.md) reproduce las pausas de LS 204 y LS 205. El intervalo entre avisos y la respuesta al repelente se han cotejado con los discos. Queda comparar las capas de la cara, el ritmo del gesto y el tiempo visible del aviso con una captura de la edición original.
 
 En el mapa de Mêlée se retiran los viajeros y se corta el tema al entrar en un encuentro. El rótulo de Guybrush reaparece al volver. Queda comparar con DOS la duración del gesto del tendero al salir por el fondo del bosque.
 

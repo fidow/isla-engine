@@ -202,6 +202,7 @@ inline std::string saveGame(const Coast& game){
     }
     if(game.housePath.discovered&&!game.carla.met)out<<" @HOUSE";
     if(game.visitAtHouse.heard)out<<" @VISIT";
+    if(game.location==Location::Bridge&&!t.paid)out<<" @TROLL "<<t.idle<<' '<<t.shout;
     if(game.location==Location::Fortune&&v.musicDelay!=fortune::Shop::cameraWait+fortune::Shop::themeWait)
         out<<" @VOODOO "<<v.musicDelay;
     if(game.location==Location::Street&&v.streetClose)out<<" @VUDUEXIT "<<v.streetClose;
@@ -970,6 +971,14 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string tag;
         if(!(in>>tag)||tag!="@VISIT")return {};
         game->visitAtHouse.heard=true;
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@TROLL")==0){
+        auto& toll=game->toll;
+        std::string tag;
+        if(room!=int(Location::Bridge)||toll.paid||!(in>>tag>>toll.idle>>toll.shout)||tag!="@TROLL"||
+           toll.idle<1||toll.idle>bridge::Toll::warningDelay(3)||
+           toll.shout<0||toll.shout>bridge::Toll::shoutDuration)return {};
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),7,"@VOODOO")==0){

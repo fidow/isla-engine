@@ -2520,6 +2520,51 @@ int main(){
     walk(271,104,false,640);
     CHECK(game.location==Bridge&&!game.toll.paid);
     save();
+    {
+        auto data=saveGame(game);
+        auto at=data.find(" @TROLL ");
+        CHECK(at!=std::string::npos);
+        auto end=data.find_first_of(" \n",data.find(' ',at+8)+1);
+        auto withTimer=[&](std::string timer){
+            auto record=data;record.replace(at,end-at,timer);
+            return loadGame(record);
+        };
+        CHECK(withTimer(""));
+        for(auto bad:{" @TROLL 0 0"," @TROLL 211 0"," @TROLL 60 -1"," @TROLL 60 46"})
+            CHECK(!withTimer(bad));
+        auto scene=withTimer(" @TROLL 2 0");
+        CHECK(scene);
+        scene->step();
+        CHECK(scene->toll.idle==1&&!scene->toll.shout);
+        scene->step();
+        CHECK(scene->toll.shout==45);
+        int next=scene->toll.idle;
+        CHECK(next>=120&&next<=210&&next%30==0);
+        auto resumed=loadGame(saveGame(*scene));
+        CHECK(resumed&&resumed->toll.shout==45&&resumed->toll.idle==next);
+        for(int i=1;i<=next;++i){
+            scene->step();resumed->step();
+            CHECK(scene->toll.shout==resumed->toll.shout&&scene->toll.idle==resumed->toll.idle);
+            CHECK(scene->toll.shout==(i==next?45:std::max(0,45-i)));
+        }
+        scene->toll.begin();
+        scene->toll.idle=1;scene->step();
+        CHECK(scene->toll.active()&&!scene->toll.shout&&scene->toll.idle>=120);
+        // OC 637 diferencia Usar repelente de Dar repelente.
+        for(auto verb:{Verb::Use,Verb::Give}){
+            auto test=loadGame(data);CHECK(test);
+            test->estateState.raided=test->estateState.showLoot=true;
+            test->prison.exchanged=test->prison.idol=false;
+            test->key(verb==Verb::Use?'u':'g');test->click({170,181});
+            CHECK(test->food.selected==889&&test->actions.selected==verb);
+            test->click({135,99});
+            for(int i=0;i<100&&!test->toll.active();++i)test->step();
+            CHECK(!test->toll.pages.empty()&&!test->toll.paid);
+            auto response=verb==Verb::Use?bridge::Cue::squirrel:bridge::Cue::wrong;
+            CHECK(test->toll.pages.current().text==bridge::lines.at(response).front());
+            CHECK(test->toll.attempts==(verb==Verb::Give?1:0)&&!test->prison.exchanged);
+        }
+    }
     walk(204,70);
     if(!game.toll.pages.empty())game.skip();
     CHECK(game.toll.menu==bridge::Toll::Menu::First);

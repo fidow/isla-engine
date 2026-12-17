@@ -9,7 +9,10 @@ struct Toll {
     Actor guard{troll,{135,120},Front,{}};
     Dialogue pages;
     bool paid=false,greeted=false,heardDog=false,guessed=false;
-    int asked=0,attempts=0,animation=0,idle=165;
+    int asked=0,attempts=0,animation=0;
+    static constexpr int shoutDuration=45;
+    static constexpr int warningDelay(int choice){return (4+choice)*30;}
+    int idle=warningDelay(0),shout=0;
     bool active()const{return menu!=Menu::Closed;}
     // LS 205. Cada cesión dura dos pasos del motor a 30 Hz.
     static constexpr int cycles[]={11,12,17,10,6,9,10};
@@ -18,12 +21,28 @@ struct Toll {
     int offerTicks=0;
     void leave(){
         menu=Menu::Closed;pages.clear();stage=Stage::None;
-        animation=guard.pose=guard.tick=offerTicks=0;
+        animation=guard.pose=guard.tick=offerTicks=shout=0;
         guard.path.clear();
     }
-    void enter(){leave();greeted=false;idle=165;}
+    void enter(int choice){leave();greeted=false;idle=warningDelay(choice);}
+    // LS 203 sortea el intervalo antes de esperar. Si SC 55 sigue activo
+    // al vencer el plazo, se omite el aviso y se sortea el siguiente.
+    template<class Draw> void warningStep(Draw draw){
+        if(paid){shout=0;return;}
+        if(active())shout=0;
+        else if(shout)--shout;
+        if(--idle==0){
+            if(!active())shout=shoutDuration;
+            idle=warningDelay(draw());
+        }
+    }
+    void useRepellent(){
+        shout=0;
+        say(Cue::squirrel);
+        menu=Menu::Done;
+    }
     void drawGuard(Screen& screen)const{
-        bool speaking=!pages.empty()&&pages.current().voice==Voice::Other;
+        bool speaking=shout||(!pages.empty()&&pages.current().voice==Voice::Other);
         if(stage==Stage::None){guard.render(screen,0,255,false,speaking);return;}
         std::array<Actor::ActionSample,8> previous{};
         int n=0;
@@ -39,6 +58,7 @@ struct Toll {
     }
     void begin(){
         if(paid)return;
+        shout=0;
         if(!greeted){say(Cue::stop);say(Cue::toll);greeted=true;}
         else say(Cue::again);
         menu=Menu::First;
@@ -101,6 +121,7 @@ struct Toll {
     void give(int item,Kitchen& kitchen){
         using enum Cue;
         if(paid)return;
+        shout=0;
         if(item==Kitchen::Fish&&kitchen.place[item]==Kitchen::Bag){
             kitchen.place[item]=Kitchen::Consumed;
             paid=true;stage=Stage::HandOver;animation=guard.tick=0;

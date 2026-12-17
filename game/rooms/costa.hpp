@@ -66,7 +66,7 @@ class Coast : public Mirador {
         else training.select(index,purse,shop.blade.paid,knowsMaster());
     }
     void enterBridge(bool east){
-        toll.enter();
+        toll.enter(toll.paid?0:town.random(4));
         if(east&&toll.paid)arrive(Location::Bridge,bridge::approach636,bridge::approach636);
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
@@ -1740,7 +1740,10 @@ class Coast : public Mirador {
             if(object.id==635&&verb==Walk)toMap({166,131});
             else if(object.id==636&&toll.paid&&verb==Walk)toMap({171,135});
             else if(!toll.paid&&(object.id==637||object.id==636)){
-                if((verb==Use||verb==Give)&&food.usingItem>=0)toll.give(food.usingItem,food);
+                // LS 202 conserva Usar para el repelente. Dar sigue siendo
+                // un intento de pago, igual que Usar con el resto de objetos.
+                if(verb==Use&&food.usingItem==889)toll.useRepellent();
+                else if((verb==Use||verb==Give)&&food.usingItem>=0)toll.give(food.usingItem,food);
                 else toll.begin();
             }
             return;
@@ -2114,6 +2117,9 @@ class Coast : public Mirador {
             int id=prison.inventory(estateState.raided,shop)[row];
             if(id==890&&actions.selected==Verb::Use&&!secondary){food.selected=id;return;}
             if(!id)return;
+            if(id==889&&location==Location::Bridge&&!secondary&&actions.selected==Verb::Use){
+                food.selected=id;return;
+            }
             if((id==409||id==889)&&actions.selected!=Verb::Look){
                 food.selected=id;actions.selected=Verb::Give;return;
             }
@@ -3499,17 +3505,13 @@ public:
         }
         if(carla.active()){carla.step(training.record,barTalk.memory,effects);return;}
         if(road.active()){road.step(training.record,effects);finishRoad();return;}
+        if(location==Location::Bridge)toll.warningStep([&]{return town.random(4);});
         if(toll.active()){
             if(toll.step(hero))toMap({171,135});
             return;
         }
         if(training.active()){training.step(hero,effects);return;}
-        if(location==Location::Bridge&&!toll.paid){
-            toll.guard.step();
-            if(--toll.idle<=0){
-                toll.idle=165+30*town.random(4);
-            }
-        }
+        if(location==Location::Bridge&&!toll.paid)toll.guard.step();
         if(excavation.active()){
             excavation.step(screen,effects);
             if(excavation.complete){
@@ -3867,7 +3869,7 @@ public:
             return;
         }
         drawPanel();
-        if(location==Location::Bridge&&!toll.paid&&!toll.active()&&toll.idle<45)
+        if(location==Location::Bridge&&toll.shout)
             screen.speech(bridge::lines.at(bridge::Cue::none).front(),135,65,2);
         if(!toll.pages.empty()){
             auto& line=toll.pages.current();

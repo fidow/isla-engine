@@ -29,6 +29,7 @@ export('puente',{
     yes fool dog hesitation chuckle good offer meat pan chicken threaten thirty money coin nothing forget fine want
     diapers necklace rubber album similar silly chances''',
     '057:LS#0204':'herring pass small attractive wrong distraction salty food',
+    '057:OC#0637':'squirrel',
     '057:LS#0203':'none',
 })
 export('gimnasio',{
@@ -44,6 +45,18 @@ export('gimnasio',{
 def check_bridge():
     from bloques import index_disks
     records=index_disks(root/'MONKEY')
+    text=json.loads((root/'game/dialogues/puente.json').read_bytes())
+    # LS 202 conserva el verbo 8 para el repelente en ambos órdenes.
+    use=records[57,'LS_0202'][-1][7:]
+    assert use[0x0e:0x1a]==bytes.fromhex('08014079030500 1a00400300')
+    assert use[0x24:0x2b]==bytes.fromhex('08024079030c00')
+    obj=records[57,'OC_0637'][-1]
+    assert obj[0x2e:0x5b]==bytes.fromhex('48004079032900 14050f')+text['squirrel'][0].encode('cp850')+bytes(1)
+    # LS 203 espera (azar(3)+4)*60, comprueba el pago y evita interrumpir SC 55.
+    warning=records[57,'LS_0203'][-1][7:]
+    assert warning[:0x28]==bytes.fromhex(
+        'ac0040061600000301040002013c0004ff 2b0040 1d7c02011800ff02006200 68000037 2800001400')
+    assert warning[0x28:0x3c]==bytes.fromhex('14050f')+text['none'][0].encode('cp850')+bytes(1)
     give=records[57,'LS_0204'][-1][7:]
     assert give[0x2b:0x43]==bytes.fromhex(
         '110506 8080 9101000a 8080 91010003 808080808080 110507')
@@ -60,7 +73,7 @@ def check_bridge():
     costume=json.loads((root/'assets/animations/0020.json').read_bytes())
     for pose in range(6,15):
         assert any(costume['actions'][str(pose*4+2)].values()),pose
-    print('LF 57, entrega, siete gestos, 75 cesiones, salida y traje 20 verificados')
+    print('LF 57, repelente, aviso, entrega, siete gestos, 75 cesiones, salida y traje 20 verificados')
 
 if '--check' in sys.argv:
     check_bridge()
