@@ -99,6 +99,81 @@ static void checkIslandList(){
     for(int i=0;i<300&&atlas.water.busy();++i)river->step();
     CHECK(!atlas.water.busy()&&atlas.water.flowing&&!atlas.water.primed&&river->location==Location::Center);
 }
+static void checkIslandOrder(){
+    auto visit=debug::create(debug::destinations[debug::FortStart]);
+    CHECK(visit&&visit->location==Location::Fort);
+    auto& g=*visit;
+    auto act=[&](Point where,Location destination){
+        g.draw();
+        g.click(where);
+        for(int i=0;i<800;++i){
+            g.step();
+            if(!g.landing.busy()&&g.hero.path.empty()&&!g.landing.pending)break;
+        }
+        CHECK(g.location==destination&&!g.landing.busy()&&g.hero.path.empty());
+    };
+    g.key('q');
+    CHECK(g.islandList&&!g.islandScroll);
+    g.key('s');
+    act({202,109},Location::Fort);
+    CHECK(g.landing.atlas.spilled());
+    // OC 846 primero, y OC 848 entrega después el objeto 845.
+    g.key('p');
+    act({196,132},Location::Fort);
+    auto rows=g.inventorySlots();
+    CHECK(g.landing.atlas.cannonball&&rows.size()==6&&rows[5].id==846);
+    auto firstOffset=g.islandScroll;
+    g.key('p');
+    act({182,123},Location::Fort);
+    auto ordered=[](Coast& scene){
+        auto items=scene.inventorySlots();
+        return items.size()==6&&items[4].id==846&&items[5].id==845;
+    };
+    CHECK(g.landing.atlas.powder&&g.islandScroll==firstOffset+1&&ordered(g));
+    auto saved=saveGame(g);
+    const std::string order=" @ISLANDORDER 2 846 845";
+    CHECK(saved.find(" @ISLANDLIST "+std::to_string(g.islandScroll)+order+" MONO ")!=std::string::npos);
+    auto copy=loadGame(saved);
+    CHECK(copy&&copy->islandList&&copy->islandScroll==g.islandScroll&&ordered(*copy));
+    copy->click({20,193});
+    auto paged=saveGame(*copy);
+    CHECK(paged.find(" @ISLANDLIST ")==std::string::npos&&paged.find(order+" MONO ")!=std::string::npos);
+    copy=loadGame(paged);
+    CHECK(copy&&!copy->islandList);
+    copy->key('q');
+    for(int i=0;i<g.islandScroll;++i)copy->key('a');
+    CHECK(ordered(*copy));
+    auto replaceOrder=[&](const std::string& value){
+        auto data=saved;
+        data.replace(data.find(order),order.size(),value);
+        return loadGame(data);
+    };
+    auto legacy=replaceOrder("");
+    CHECK(legacy&&legacy->landing.atlas.powder&&legacy->landing.atlas.cannonball);
+    CHECK(saveGame(*legacy).find(" @ISLANDORDER ")==std::string::npos);
+    for(auto invalid:{" @ISLANDORDER 2 846 846"," @ISLANDORDER 2 846 9999"," @ISLANDORDER 2 846 843"})
+        CHECK(!replaceOrder(invalid));
+    // Tras usar la pólvora en la presa solo se conserva la bala.
+    act({315,120},Location::West);
+    act({316,123},Location::Center);
+    act({116,131},Location::River);
+    if(!g.islandList)g.key('q');
+    for(int i=0;i<40&&!ordered(g);++i)g.key('a');
+    CHECK(ordered(g));
+    g.key('u');
+    g.click(g.inventorySlots()[5].origin);
+    CHECK(g.landing.selectedItem==845);
+    g.draw();
+    act({200-g.screen.camera,114},Location::River);
+    CHECK(g.landing.atlas.water.primed&&!g.landing.atlas.powder);
+    auto used=saveGame(g);
+    CHECK(used.find(" @ISLANDORDER 1 846 MONO ")!=std::string::npos);
+    copy=loadGame(used);
+    CHECK(copy&&copy->islandList&&copy->landing.atlas.cannonball&&!copy->landing.atlas.powder);
+    rows=copy->inventorySlots();
+    CHECK(rows.size()==6&&rows[5].id==846);
+    for(auto& row:rows)CHECK(row.id!=845);
+}
 static void checkRoadPursuit(){
     auto scene=std::make_unique<Coast>();
     auto& game=*scene;
@@ -1247,6 +1322,7 @@ static void checkPrologue(){
 }
 int main(){
     checkIslandList();
+    checkIslandOrder();
     checkHistoricalPage();
     checkPrologue();
     checkBobIdle();

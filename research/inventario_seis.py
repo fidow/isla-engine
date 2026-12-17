@@ -65,6 +65,22 @@ def main():
     check(23,0x24,'9a004086200260','Local[0] = Var[134 + Local[2]];')
     check(23,0xCC,'a86e0017008800406c0008009a6d0000401805001a6d000000182800'
                   '486b000a001c0090000000404800000f0008009a6c0000401805001a6c0000001805009a6c000040')
+    # Los OC se direccionan desde el inicio del bloque y LS incluye un byte de número.
+    for room, name, pc, data in (
+        (20,'EN',0xA5,'5015012915010e5024012924010e'),
+        (20,'SC_0093',0xBE,'6915010100'),
+        (20,'SC_0163',0x1A,'6924010100'),
+        (20,'SC_0164',0x48,'50a300'),
+        (20,'OC_0278',0x35,'5011011a00401201d00040870040004600404400401301'),
+        (25,'OC_0309',0x55,'d00040870040004600404400402b01'),
+        (25,'SC_0101',0x4FD,'5037010737010050380107380100'),
+        (25,'SC_0103',0x572,'540f03626f74656c6c61206da0676963'),
+        (80,'LS_0201',0x0B,'d0004087004000'),
+    ):
+        block=records[room,name][-1]
+        base={'OC':0,'LS':7}.get(name[:2],6)
+        require(block.startswith(bytes.fromhex(data),base+pc),(room,name,hex(pc)))
+    print('LF 20, 25 y 80, reservas de inventario y recogidas de la isla verificadas.')
     print('LF 10, SC 1/4/9/17/22/23, seis filas, teclas 1–6, Q/A y glifos verificados.')
 
 

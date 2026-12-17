@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.53 · Orden de recogida en la isla
+
+La lista registra las altas y bajas de objetos durante la exploración, incluso si se juega por páginas. La llave y los memos recuperan sus puestos reservados. Los objetos que cambian de nombre conservan su posición. El [formato de guardado](research/inventario_seis.md) conserva el historial sin exigirlo en partidas anteriores.
+
+Windows x64 superó 14 de 14 pruebas. Se verificaron la recogida de la bala antes de la pólvora, el uso de la pólvora en la presa, la carga de partidas anteriores y el rechazo de historiales truncados. En Chromium pasaron `recogida_isla.py`, `lista_isla.py`, `platanos.py` y `orden_isla.py`.
+
+El equipo recibido al llegar a la isla y las partidas sin historial usan como base el orden de las páginas. Queda trasladar la cronología del equipo desde el barco.
+
 ## 0.62.52 · Inventario de seis filas en la isla
 
 La vista **Lista** separa los cinco plátanos, conserva las dos cuerdas y permite usar objetos de páginas distintas. Comparte las flechas y los atajos del barco. En las cuevas cambia el color de los objetos y las flechas. El guardado recuerda la posición de la lista.

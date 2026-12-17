@@ -62,7 +62,15 @@ La vista de seis filas usa los identificadores de los objetos y conserva la pág
 
 SC 171 establece los colores 4 y 12 para los nombres y 12 y 6 para las flechas subterráneas. SC 172 recupera 5 y 13 para los nombres y 1 y 9 para las flechas. El juego distingue el objeto seleccionado del equipo del navegante, que puede permanecer resaltado aunque no se esté formando una orden.
 
-En las partidas ISLA 23, la marca opcional `@ISLANDLIST` entre el estado del primer plátano y `MONO` contiene el desplazamiento de la lista. Solo se valida su límite superior una vez reconstruidos los objetos disponibles. La lista se ordena por las páginas de procedencia, omitiendo los huecos.
+En las partidas ISLA 23, la marca opcional `@ISLANDLIST` entre el estado del primer plátano y `MONO` contiene el desplazamiento de la lista. Solo se valida su límite superior una vez reconstruidos los objetos disponibles. Desde 0.62.53 el campo opcional `@ISLANDORDER cantidad ids…`, situado justo antes de `MONO`, registra las recogidas de la isla, tanto en modo lista como en modo páginas. Tras reconstruir el estado de cada puzle, el lector rechaza duplicados y objetos ausentes. Para partidas sin historial, la base sigue siendo el orden de las páginas sin huecos.
+
+### Recogidas y puestos reservados
+
+En la playa, EN de la sala 20 en 00A5–00AF reserva los objetos 277 y 292 con propietario 14. SC 93 en 00BE y SC 163 en 001A cambian su propietario. El juego coloca la llave y los memos después del equipo inicial y antes de las recogidas posteriores. Así, aunque SC 164 recoge la piedra en 0048 antes de llamar a SC 163, la primera nota aparece delante de la piedra.
+
+OC 278 de la playa y OC 309 de la aldea entregan las frutas en orden de identificador. En la sala 80, LS 200 deja a la vista la bala y la pólvora. LS 201 en 000B recoge cada objeto por separado. SC 101 en 04FD y 0504 entrega primero la cabeza y luego el collar. SC 103 en 0572 cambia el nombre del objeto 783 al convertir la raíz en botella sin cambiar su puesto.
+
+`game/objects/inventario_isla.hpp` compara las posesiones antes y después de cada entrada o paso del juego. Solo reconstruye el historial cuando cambian los objetos. El estado de los puzles sigue determinando qué hay en la bolsa.
 
 ## Control reproducible
 

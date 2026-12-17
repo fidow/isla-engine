@@ -29,6 +29,7 @@
 #include "game/cinematics/canon.hpp"
 #include "game/puzzles/tripulacion.hpp"
 #include "game/cinematics/playa.hpp"
+#include "game/objects/inventario_isla.hpp"
 #include "game/cinematics/callejon.hpp"
 #include "game/dialogues/reserva.hpp"
 #include "game/dialogues/cocinero.hpp"
@@ -661,7 +662,25 @@ class Coast : public Mirador {
         append(fruitPage);
         for(int page=0;page<=lastGearPage();++page)append(page);
         if(hasToolPage())append(6);
+        islandOrder.arrange(entries);
         return entries;
+    }
+    departure::IslandOrder islandOrder;
+    template<class Event>
+    void trackIslandItems(Event event){
+        if(!onIsland()||weddingRoom(location)){event();return;}
+        using Order=departure::IslandOrder;
+        auto before=Order::snapshot(landing);
+        bool key=landing.atlas.tribe.key,notes=landing.atlas.notes!=0;
+        event();
+        if(!onIsland()||weddingRoom(location))return;
+        auto after=Order::snapshot(landing);
+        if(before==after&&key==landing.atlas.tribe.key&&notes==(landing.atlas.notes!=0))return;
+        bool picked=islandOrder.history.update(Order::owned(before),Order::owned(after));
+        if(islandList){
+            int count=int(islandEntries().size());
+            islandScroll=picked?lastOffset(count):offset(count);
+        }
     }
     bool islandInventory()const{
         return onIsland()&&!weddingRoom(location)&&!mapRegion(location);
@@ -1898,6 +1917,17 @@ public:
         cargoScroll=std::max(0,position);
         return true;
     }
+    void writeIslandOrder(std::ostream& out)const{
+        if(weddingRoom(location))return;
+        const auto& ids=islandOrder.history.acquired();
+        if(ids.empty())return;
+        out<<" @ISLANDORDER "<<ids.size();
+        for(int id:ids)out<<' '<<id;
+    }
+    bool restoreIslandOrder(const std::vector<int>& ids){
+        using Order=departure::IslandOrder;
+        return islandOrder.history.restore(ids,Order::owned(Order::snapshot(landing)));
+    }
     bool islandList=false;
     int islandScroll=0;
     int islandOffset()const{return offset(int(islandEntries().size()));}
@@ -2309,7 +2339,8 @@ public:
     int missingRoom=0,chapterTicks=0;
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
-    void key(char code){
+    void key(char code){trackIslandItems([&]{handleKey(code);});}
+    void handleKey(char code){
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking())return;
         if(supplies.launch||supplies.preparingCannon())return;
@@ -2451,7 +2482,8 @@ public:
         town.pirates.pose=barTalk.guest==tavern::Guest::Leaders&&!barTalk.pages.empty()?barTalk.pages.current().pose:0;
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
-    void skip(){
+    void skip(){trackIslandItems([&]{handleSkip();});}
+    void handleSkip(){
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.clear();return;}
         if(supplies.preparingCannon())return;
@@ -2532,7 +2564,8 @@ public:
         food.usingItem=-1;
         pending=nullptr;
     }
-    void click(Point p,bool secondary=false){
+    void click(Point p,bool secondary=false){trackIslandItems([&]{handleClick(p,secondary);});}
+    void handleClick(Point p,bool secondary){
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.advance();return;}
         if(supplies.launch||supplies.preparingCannon())return;
@@ -3004,7 +3037,8 @@ public:
         if(!visible)setDoor(service.open,false);
         service.afterWarning(town);
     }
-    void step(){
+    void step(){trackIslandItems([&]{advanceScene();});}
+    void advanceScene(){
         if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
             setDoor(town.shopOpen,false);
         if(location==Location::Deck&&stepCannon())return;

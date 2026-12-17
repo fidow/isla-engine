@@ -862,7 +862,11 @@ int main(){
     run(130);
     if(island->location!=lookout::Location::Beach||!island->landing.banana)return 72;
     auto old=saveGame(*island);
-    old.resize(old.find(" MONO "));
+    // Antes de MONO, las partidas terminaban justo tras el primer plátano.
+    // Una extensión nueva sin el estado de la isla es un guardado truncado.
+    const auto history=old.find(" @ISLANDORDER 1 273 MONO ");
+    if(history==old.npos||lookout::loadGame(old.substr(0,old.find(" MONO "))))return 78;
+    old.resize(history);
     if(!lookout::loadGame(old)||lookout::loadGame(old+" MONO 0 2 151 126 0 214 106 141 128"))return 78;
     {
         using L=lookout::Location;

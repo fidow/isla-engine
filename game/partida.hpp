@@ -95,6 +95,7 @@ inline std::string saveGame(const Coast& game){
         auto& m=game.landing.visit;
         out<<' '<<game.landing.banana;
         if(game.islandList&&!weddingRoom(game.location))out<<" @ISLANDLIST "<<game.islandOffset();
+        game.writeIslandOrder(out);
         out<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
            <<' '<<m.variant<<' '<<m.ape.pos.x<<' '<<m.ape.pos.y<<' '<<m.tiny.pos.x<<' '<<m.tiny.pos.y;
         auto& gap=game.landing.gap;
@@ -540,10 +541,21 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==32&&!game->encounter.met)return {};
     if(onIsland&&(version<23||!game->stew.seen||!(in>>game->landing.banana)))return {};
     in>>std::ws;
-    if(onIsland&&!in.eof()&&in.peek()=='@'){
+    std::vector<int> islandOrder;
+    if(onIsland&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),11,"@ISLANDLIST")==0){
         std::string tag;
         if(weddingRoom(Location(room))||!(in>>tag>>game->islandScroll)||tag!="@ISLANDLIST"||game->islandScroll<0)return {};
         game->islandList=true;
+        in>>std::ws;
+        if(in.eof())return {};
+    }
+    if(onIsland&&!in.eof()&&in.peek()=='@'){
+        std::string tag;
+        int count;
+        if(weddingRoom(Location(room))||!(in>>tag>>count)||tag!="@ISLANDORDER"||
+           count<1||count>int(departure::IslandOrder::snapshot(game->landing).size()))return {};
+        islandOrder.resize(count);
+        for(auto& id:islandOrder)if(!(in>>id))return {};
         in>>std::ws;
         if(in.eof())return {};
     }
@@ -1010,6 +1022,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     game->hero.facing=Direction(face);
     game->guard.facing=Direction(guard);
     game->location=Location(room);
+    if(!islandOrder.empty()&&!game->restoreIslandOrder(islandOrder))return {};
     if(game->islandList&&game->islandScroll!=game->islandOffset())return {};
     if(room==61||c.met||game->visitAtHouse.heard)game->housePath.discovered=true;
     // Las partidas de 0.44 podían terminar justo después de la despedida.

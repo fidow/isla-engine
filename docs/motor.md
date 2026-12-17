@@ -4,6 +4,8 @@
 
 Pulsa **Lista** en la esquina inferior izquierda o usa **Q** y **A**. Elige un verbo y pulsa **1 a 6** o haz clic en un objeto. Cada plátano ocupa una fila. Los de la playa y los de la aldea tienen etiquetas distintas. Las dos cuerdas se pueden seleccionar por separado. Desplazar la lista permite buscar un segundo objeto sin perder el primero.
 
+Las recogidas nuevas aparecen al final de la lista. Si la tienes abierta, se desplaza para mostrar el objeto nuevo. Gastar la pólvora o entregar un plátano retira solo ese objeto. La llave de la Cabeza de Mono y los memos tienen posiciones reservadas.
+
 **Páginas** vuelve a la vista agrupada. Al guardar la partida en la isla, el juego conserva la vista y la posición de la lista. En el mapa no se muestra el inventario. La secuencia de la boda conserva sus controles propios.
 
 ## Inventario del barco
