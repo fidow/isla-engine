@@ -1,6 +1,25 @@
 #include "game/debug_menu.hpp"
 #include <cstdio>
+static bool indicaciones(){
+    using namespace isla;
+    using Maze=lookout::departure::Catacombs;
+    Maze maze;
+    maze.left=1;maze.right=12;maze.side=1;maze.target=510;maze.rebuild();
+    if(maze.direction({517,53})!=Back||maze.direction({517,55})!=Back||
+       maze.direction({516,53})!=Right)return false;
+    // En la curva, el primer punto está a la izquierda. Después de tres
+    // pasos el auxiliar ha vuelto a X 432, a diez píxeles del origen.
+    if(maze.direction({422,53})!=Front)return false;
+    maze.left=3;maze.right=11;maze.target=538;maze.rebuild();
+    if(maze.direction({587,53})!=Right||maze.direction({599,53})!=Right||
+       maze.direction({600,53})!=Front||maze.direction({611,53})!=Front)return false;
+    return Maze::facingProbe({20,60},{8,61})==Left&&
+           Maze::facingProbe({20,60},{9,59})==Back&&
+           Maze::facingProbe({20,60},{31,61})==Front&&
+           Maze::facingProbe({20,60},{32,59})==Right;
+}
 int main(){
+    if(!indicaciones()){std::fputs("LS 207: dirección del navegante\n",stderr);return 1;}
     using namespace lookout::debug;
     {
         struct Command {

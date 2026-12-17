@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.29 · Orientación del navegante en las curvas
+
+El motor y el editor calculan la dirección tras tres pasos del actor auxiliar. La regla de proximidad se aplica solo a las cuatro cuevas móviles e incluye los 25 píxeles. La [comprobación de LS 207](research/laberinto.md#dirección-en-las-curvas) documenta las instrucciones x86 y la comparación de 4564 fotogramas de cruce en las cuatro direcciones. La prueba de cámara también distingue las dos poses verticales por sus píxeles en dos posiciones preparadas de la sala 39.
+
 ## 0.62.28 · Giro de la cabeza del navegante
 
 El giro empieza al detenerse Guybrush y usa un reloj independiente de la animación del cuerpo. La [prueba de las catacumbas](tests/ruta_pistas.hpp) reconoce las imágenes de la cabeza en la pantalla antes de elegir una cueva. La partida con Herman sigue el perfil sin consultar el inventario para pedir la frase. La otra también comprueba que la explicación coincide con el perfil. El editor reproduce el giro al desplazar la cámara. La comparación con el motor coincide en 226 fotogramas de 320 × 144 en ambos sentidos, con el navegante y sin él. [Guiones y límites de la comprobación](research/laberinto.md#giro-del-navegante).

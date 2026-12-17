@@ -54,6 +54,17 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     source=rooms/'laberinto.json'
     old=source.read_bytes()
     scene=json.loads((rooms/'0039.json').read_bytes())
+    # LS 207. Coordenadas de las piezas originales antes de editar la sala.
+    layouts=laberinto.read_layouts(rooms)[3]
+    for pair,target,cases in [
+        ([1,12],510,[(517,53,3),(517,55,3),(516,53,1),(422,53,2)]),
+        ([3,11],538,[(587,53,1),(599,53,1),(600,53,2),(611,53,2)]),
+    ]:
+        variant=deepcopy(scene)
+        laberinto.rebuild(variant,layouts,pair)
+        door=next(o for o in laberinto._doors(variant,layouts,pair,1) if o['id']==target)
+        for x,y,direction in cases:
+            assert laberinto._direction(variant,door,1,[x,y])==direction,(pair,x,y)
     with server(0,temp/'game/dialogues',temp/'copies') as http:
         threading.Thread(target=http.serve_forever,daemon=True).start()
         browser=pw.chromium.launch()

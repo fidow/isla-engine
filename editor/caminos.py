@@ -78,7 +78,7 @@ def route_from(room,start,goal):
     if path[-1]!=end:path.append(end)
     return dict(path=path,areas=visited)
 
-def walk_frames(room,path,speed_x=8,speed_y=2):
+def walk_frames(room,path,speed_x=8,speed_y=2,*,limit=None):
     """Un cuadro por paso de Actor::advance sobre la ruta ya proyectada."""
     require(all(type(s) is int and s>0 for s in (speed_x,speed_y)),'La velocidad debe ser un entero positivo.')
     if not path:return []
@@ -103,6 +103,8 @@ def walk_frames(room,path,speed_x=8,speed_y=2):
             x+=rounded(dx/steps)
             y+=rounded(dy/steps)
             frames.append(frame(x,y,facing))
+            if limit is not None and len(frames)>limit:break
+        if limit is not None and len(frames)>limit:break
     # La ruta no contiene la orientación anterior del actor.
     if len(frames)>1:frames[0][2]=frames[1][2]
     return frames

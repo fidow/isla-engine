@@ -180,16 +180,17 @@ def _guide(room,doors,side,pos,entry,seed):
 
 def _direction(room,obj,side,pos):
     if obj is None:return 4
-    def distance2(p):return (p[0]-pos[0])**2+(p[1]-pos[1])**2
     goal=_destination(room,obj,side)
-    if obj['id'] not in (905,906) and distance2(goal)<625:return 3
+    if 507<=obj['id']<=510 and max(abs(goal[0]-pos[0]),abs(goal[1]-pos[1]))<=25:return 3
+    # LS 207 deja caminar al actor auxiliar tres pasos antes de mirar hacia él.
     try:
         path=route_from(room,pos,goal)['path']
     except PathError:
-        path=[]
-    x,y=next((p for p in path if distance2(p)>25),goal)
-    dx,dy=x-pos[0],y-pos[1]
-    return (0 if dx<0 else 1) if abs(dx)>=abs(dy) else (3 if dy<0 else 2)
+        path=[pos]
+    x,y=walk_frames(room,path,8,2,limit=3)[-1][:2]
+    dx=x-pos[0]
+    if abs(dx)<12:return 3 if y<pos[1] else 2
+    return 0 if dx<0 else 1
 
 def crossing_preview(room,layouts,pair,points,seed,guide=False,entry=0,target=None):
     """Cruce de 905/906 en coordenadas globales, tras rebuild de la pareja."""

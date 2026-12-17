@@ -18,7 +18,7 @@ LS204 vuelve a generar la sala mediante SC106 si no aparece ningún objeto de 50
 
 ## Decisión de salida
 
-LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla las cuevas y las zonas de cruce 905 y 906. LS205 contrasta la salida con la indicación cuando está activo el bit 426. Un acierto incrementa la variable 264. El sexto conduce a la sala 70 por el objeto 745. Volver por la entrada lleva al pasillo por el objeto 732. Una salida incorrecta distinta de la entrada reduce el progreso hasta un mínimo de cero y regenera el escenario. La selección del motor da prioridad a una cueva alcanzable del lado visible y, en su defecto, a un paso que conecte ambos lados. Esta prioridad aproxima el sorteo original. La dirección del navegante se calcula a partir de la próxima etapa de la ruta.
+LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla las cuevas y las zonas de cruce 905 y 906. LS205 contrasta la salida con la indicación cuando está activo el bit 426. Un acierto incrementa la variable 264. El sexto conduce a la sala 70 por el objeto 745. Volver por la entrada lleva al pasillo por el objeto 732. Una salida incorrecta distinta de la entrada reduce el progreso hasta un mínimo de cero y regenera el escenario. La selección del motor da prioridad a una cueva alcanzable del lado visible y, en su defecto, a un paso que conecte ambos lados. Esta prioridad aproxima el sorteo original. La dirección se calcula [simulando tres pasos](#dirección-en-las-curvas).
 
 ## Integración y límites del hito 39
 
@@ -103,4 +103,23 @@ La [prueba](../tests/ruta_pistas.hpp) busca cada imagen en las primeras 144 fila
 
 En el editor, la [vista previa](../editor/recorrido.js) calcula la antigüedad de la pose a partir de los fotogramas anteriores. Al arrastrar el control de tiempo se obtiene la misma imagen sin tener que reproducir todo el cruce. La [comparación de cámara](../tests/camara_laberinto.py) contrasta los píxeles con el [recorrido nativo](../tests/camara_laberinto.cpp) mediante una suma de comprobación por imagen. Con las piezas 3 y 11 coincidieron 226 imágenes entre ambos sentidos y los dos trajes.
 
-La cadencia de cinco pasos por imagen es la del motor. Falta medirla en DOS y contrastar el uso de los actores auxiliares 10 y 11 de LS 207 para calcular la orientación. Las pruebas actuales cubren entradas de frente e indicaciones laterales.
+La cadencia de cinco pasos por imagen es la del motor. Falta medirla en DOS. Las partidas completas cubren entradas de frente e indicaciones laterales.
+
+## Dirección en las curvas
+
+[LS 207](../src/salas/DISK_0006/LE/LF_0039/RO/LS_0207.sc) coloca a los actores auxiliares 10 y 11 en la posición de Guybrush. Entre 0058 y 009C solo las cuevas 507 a 510 fuerzan la dirección 3 cuando la distancia es como máximo 25. La cueva fija 538 y los dos pasos 905 y 906 omiten esa rama. En 009F se ordena caminar al actor 11 con velocidad (8,2). Tras tres cesiones del guion, el actor 10 se orienta hacia el 11 y la variable 273 recibe el resultado.
+
+### Comprobación en la copia DOS
+
+Ejecuta `python research/rumbo.py` con Capstone y los archivos originales. La herramienta verifica las huellas, la tabla de despacho y las instrucciones relevantes sin ejecutar el programa. REA identificó como binario x86 la imagen descomprimida por [analizar.py](analizar.py), con SHA-256 `fffaeb90c2d36379f3303fa478532f70956adfcd1955b58db54c93f3d0ceeea5`. El proveedor de lectura de REA no admitió la imagen plana. Las direcciones siguientes son desplazamientos en esa imagen, desensamblada con Capstone en modo de 16 bits.
+
+- El opcode 34h en 07F5A llama a 070A0 desde 07F79. Entre 07112 y 07136 se calcula el valor absoluto de la separación en cada eje y se devuelve el mayor. La consulta de posición de objeto pasa por 0AC42 y llama a 0CAE2 antes de devolver las coordenadas.
+- El opcode 09h en 089A6 elige izquierda o derecha por X en 089EB–089FF. La inicialización en 00A95 fija el ancho en 24. En 08A0F–08A1A se divide el ancho por dos. Si la separación horizontal es inferior a 12, 08A1C–08A31 cambia la indicación a fondo cuando el destino está más arriba y a frente en el resto de casos. A 12 se mantiene la dirección lateral.
+
+### Alcance de las pruebas
+
+El motor proyecta los tres pasos con su propio movimiento y obtiene la orientación en el mismo ciclo de simulación. El editor hace el mismo cálculo. Con las piezas 1 y 12, desde (422,53) hacia la cueva 510, el primer punto es (416,53). Tras tres pasos se llega a (432,53). La diferencia horizontal de 10 da frente. Con las piezas 3 y 11, la cueva 538 desde (587,53) da derecha incluso a 24 píxeles.
+
+La [prueba de cámara](../tests/camara_laberinto.cpp) prepara dos posiciones transitables con las piezas 1 y 12 y el destino 510. Al terminar el giro verifica los píxeles de la celda 7 en (422,53) y de la 11 en (517,53), y descarta la pose opuesta en cada caso. Esta comprobación aislada complementa las partidas completas, que siguen usando pistas laterales.
+
+En la copia de prueba del editor con 40 combinaciones, [editor_laberinto.py](../tests/editor_laberinto.py) y [mapas_laberinto.cpp](../tests/mapas_laberinto.cpp) coincidieron en 4564 fotogramas de 81 cruces. Se calcularon 1410 indicaciones de izquierda, 2136 de derecha, 348 de frente y 670 de fondo. Son valores calculados en cada paso, incluso cuando el traje de marcha oculta el giro. Queda comparar con la ejecución DOS la proyección a las zonas, el redondeo del avance y la espera hasta que termina de girar el actor 10.

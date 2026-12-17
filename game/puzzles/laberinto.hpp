@@ -339,12 +339,20 @@ struct Catacombs {
     int direction(Point from)const{
         auto o=door(target);
         if(!o)return 4;
-        auto dest=destination(*o);
-        if(!crossing(target)&&distance2(from,dest)<625)return Back;
-        auto path=route(map,from,dest);
-        for(auto next:path)if(distance2(from,next)>25){dest=next;break;}
-        int dx=dest.x-from.x,dy=dest.y-from.y;
-        return std::abs(dx)>=std::abs(dy)?(dx<0?Left:Right):(dy<0?Back:Front);
+        // LS 207, 0058–009C. Solo las cuatro cuevas móviles usan getDist.
+        Point dest=destination(*o);
+        if(mobile(target)&&std::max(std::abs(dest.x-from.x),std::abs(dest.y-from.y))<=25)
+            return Back;
+        // 009F–00AD. El actor 10 mira al 11 tras tres cesiones del guion.
+        Actor probe{navigator,from,Front,route(map,from,dest)};
+        for(int i=0;i<3&&!probe.path.empty();++i)probe.advance(8,2);
+        return facingProbe(from,probe.pos);
+    }
+    static Direction facingProbe(Point from,Point probe){
+        // faceActor compara la separación horizontal con la mitad del ancho (24).
+        int dx=probe.x-from.x;
+        if(std::abs(dx)<12)return probe.y<from.y?Back:Front;
+        return dx<0?Left:Right;
     }
     void drawPieces(Screen& s)const{
         for(int part:{left,right})for(auto layer:piece(part).layers)
