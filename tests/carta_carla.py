@@ -66,12 +66,15 @@ def door_state(opened):
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
-    page=browser.new_page(viewport={'width':960,'height':750})
+    page=browser.new_page(viewport={'width':800,'height':700})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
+    # Escala entera para comparar los píxeles de la sala completa.
+    page.add_style_tag(content="main,canvas{width:640px!important} canvas{height:400px!important}")
+    canvas.evaluate("c=>{c.parentElement.style.width='640px';c.parentElement.style.height='400px'}")
 
     def click(x,y):
         box=canvas.bounding_box()
@@ -114,6 +117,52 @@ with sync_playwright() as pw:
     expect('regreso',room(house,144))
     expect('abrir',door_state(True))
     expect('cerrar',door_state(False))
+    # Repetir el encuentro tras ganar la camiseta. La tinta del texto
+    # sigue siendo la 10 de VGA aunque el fondo use el remapeo de EN 62.
+    def key(name):
+        page.keyboard.press(name)
+        page.wait_for_timeout(180)
+
+    def verify_greeting(mode4):
+        key('F8')
+        key('2')
+        expect('casa-retrato',room(house))
+        if mode4:
+            for k in ('F8','i','7','F8'):key(k)
+        click(315,95)
+        expect('sendero-retrato',room(house,144))
+        key('t')
+        click(240,66)
+        original=colors('0062')
+        mapping={8:4,6:5,2:3,10:15} if mode4 else {}
+        palette=[original[mapping.get(i,i)] for i in range(256)]
+        portrait=image('backgrounds/0062.png',palette)
+        eyes=image('objects/0062-0723.png',palette)
+        whole=(0,0,320,144)
+        expect('antes-'+str(mode4),lambda f:f.crop(whole).tobytes()==portrait.tobytes())
+        for cue in ('already','what'):
+            if cue=='what':portrait.paste(eyes,(184,40))
+            text=lines[cue][0]
+            x=240-sum(glyphs[ch]['w'] for ch in text)//2
+            ink=[]
+            for ch in text:
+                g=glyphs[ch]
+                for j in range(g['h']):
+                    for i in range(g['w']):
+                        if atlas.getpixel((g['u']+i,g['v']+j)):
+                            ink.append((x+g['x']+i,8+g['y']+j))
+                x+=g['w']
+            assert ink
+            expected=portrait.crop((0,24,320,144)).tobytes()
+            def visible(f):
+                return (f.crop((0,24,320,144)).tobytes()==expected and
+                        all(f.getpixel(p)==original[10] for p in ink))
+            expect(cue+'-'+str(mode4),visible)
+            click(4,135)
+        key('Escape')
+
+    verify_greeting(False)
+    verify_greeting(True)
     assert not errors,errors
     browser.close()
     print('OK carta a Carla, presentación en sala 44, conversación y puerta 722 en sala 61')

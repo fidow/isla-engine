@@ -175,6 +175,8 @@ inline std::vector<Grant> grants(const Coast& g){
         result.push_back({U"Pala pagada",g.shop.spade.paid});
         if(g.location==Location::Island&&!g.road.active()&&!g.housePath.moving()&&!g.trail.room())
             result.push_back({U"Interior del gimnasio",false,false,true});
+        if(g.location==Location::Master)
+            result.push_back({U"Carla (modo 4)",g.carla.portraitMode4,true});
         if(g.location==Location::Shore)
             result.push_back({U"Paleta del cable (modo 14)",g.cablePalette.active(),true});
         if(g.location==Location::Bar){
@@ -204,6 +206,10 @@ inline void grant(Coast& g,int index){
     if(index==6&&g.location==Location::Island){
         // El interior solo se carga en la lección de SC 57 durante la partida.
         g.previewGym();
+        return;
+    }
+    if(index==6&&g.location==Location::Master){
+        g.carla.portraitMode4=!g.carla.portraitMode4;
         return;
     }
     if(index==6&&g.location==Location::Shore){

@@ -336,8 +336,9 @@ partial(58,'OC666 OC667 OC668 OC669',coast,'Caminos, entradas y comprobación de
 partial(58,'OC656 OC657 OC658 OC659 OC660 OC663 OC670',coast,'Inspección de objetos, raíz y recogida y uso del pétalo')
 partial(64,'OC724 OC725 OC726 OC727',coast,'Cartel, placa, X y regreso al mapa')
 carla='game/rooms/carla.hpp'
-partial(61,'EN LS200 LS201 SC58 SC113',carla,'Residencia, presentación, requisitos, combate y recompensa')
-partial(61,'SC61',carla,'Conversación del secuestro, aceptación previa a la lectura, traje 68 y regreso al exterior')
+partial(61,'EN LS200 LS201 SC58 SC113',carla,'Residencia, saludo con retrato y pausas, requisitos, combate y recompensa')
+partial(61,'SC61',carla,'Saludo con retrato y pausas, conversación del secuestro, aceptación previa a la lectura, traje 68 y regreso al exterior')
+partial(62,'EN',carla,'Cuatro cambios de paleta del retrato al activar el modo 4 en F8')
 partial(61,'SC136',carla,'Entrega de la carta 940, lectura y guardado, marcha de Carla, puerta 722 y aceptación al final')
 partial(61,'OC720',coast,'Examinar o hablar con la maestra')
 partial(61,'SC121','game/rooms/visita.hpp','Escondite, visita del tendero a Carla, repetición, salto y salida de la residencia')

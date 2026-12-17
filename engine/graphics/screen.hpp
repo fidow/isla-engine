@@ -142,7 +142,8 @@ struct Screen {
             at.y+=lineHeight;
         }
     }
-    void speech(std::u32string_view msg,int center,int y,int ink){
+    enum class TextAnchor { Bottom, Top };
+    void speech(std::u32string_view msg,int center,int y,int ink,TextAnchor anchor=TextAnchor::Bottom){
         std::vector<std::u32string> lines;
         while(!msg.empty()){
             size_t end=std::min(msg.size(),msg.find(U'\n'));
@@ -155,7 +156,7 @@ struct Screen {
             if(!msg.empty()&&msg.front()==U'\n')msg.remove_prefix(1);
             while(!msg.empty()&&msg.front()==U' ')msg.remove_prefix(1);
         }
-        y=std::max(2,y-10*int(lines.size()));
+        if(anchor==TextAnchor::Bottom)y=std::max(2,y-10*int(lines.size()));
         for(const auto& line:lines){
             int w=textWidth(line);
             int x=std::clamp(center-w/2,3,width-w-3);

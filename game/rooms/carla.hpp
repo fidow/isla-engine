@@ -10,6 +10,24 @@ struct Visit {
     int attempts=0;
     bool sword=false,trained=false,rematch=false,friends=false,won=false;
     int elapsed=0;
+    bool portraitMode4=false;
+    // SC 58 y 61, delay(30) antes del texto y delay(10) después.
+    static constexpr int beforeGreeting=15,afterGreeting=5;
+    void drawGreeting(Screen& screen)const{
+        Screen::FullScreen view(screen,closeColors);
+        std::array<Color,256> colors;
+        if(portraitMode4){
+            std::copy_n(closeColors,colors.size(),colors.begin());
+            colors[8]=closeColors[4];colors[6]=closeColors[5];
+            colors[2]=closeColors[3];colors[10]=closeColors[15];
+            screen.palette=colors.data();
+        }
+        screen.background(portrait,0);
+        if(pages.empty()||pages.current().pose)screen.tile(eyes,{184,40},0);
+        screen.palette=closeColors;
+        if(elapsed>=beforeGreeting&&!pages.empty())
+            screen.speech(pages.current().text,240,8,10,Screen::TextAnchor::Top);
+    }
     Dialogue pages;
     Encounter battle;
     bool active()const{return phase!=Phase::Outside;}
@@ -142,6 +160,7 @@ struct Visit {
         if(talking)screen.speech(pages.current().text,player?hero.pos.x:carla.pos.x,60,player?15:10);
     }
     void begin(bool armed,bool learned,bool proof,bool news=false){
+        elapsed=0;
         knowsNews=news;
         sword=armed;trained=learned;won=proof;
         rematch=friends=false;
@@ -241,6 +260,13 @@ struct Visit {
     }
     void step(Record& record,tavern::Memory& memory,audio::Effects& effects){
         if(note!=Note::None){noteStep(effects);return;}
+        if(phase==Phase::Greeting){
+            if(elapsed<beforeGreeting){++elapsed;return;}
+            if(!pages.empty()){pages.step();return;}
+            if(++elapsed<beforeGreeting+afterGreeting)return;
+            advance(record,memory);
+            return;
+        }
         if(phase==Phase::Depart){
             if(++elapsed>=48){inside=true;phase=Phase::Outside;}
             return;
@@ -263,6 +289,10 @@ struct Visit {
     void click(Point p,Screen& screen,Record& record,tavern::Memory& memory){
         if(note!=Note::None){
             if(!pages.empty()){pages.advance();afterNoteLine();}
+            return;
+        }
+        if(phase==Phase::Greeting){
+            if(elapsed>=beforeGreeting&&!pages.empty())pages.advance();
             return;
         }
         if(phase==Phase::Duel)battle.click(p,screen,record);
@@ -298,12 +328,8 @@ struct Visit {
     bool fullScreen()const{return active()&&phase!=Phase::Depart&&phase!=Phase::Defeat;}
     void draw(Screen& screen,Point cursor,const Record& record){
         if(phase==Phase::Duel){battle.draw(screen,cursor,record);return;}
+        if(phase==Phase::Greeting){drawGreeting(screen);return;}
         screen.camera=0;
-        if(phase==Phase::Greeting){
-            screen.palette=closeColors;screen.background(portrait,0);
-            if(pages.current().pose)screen.tile(eyes,{184,40},0);
-            screen.speech(pages.current().text,240,23,10);return;
-        }
         screen.palette=scene.colors;screen.mask=scene.mask;screen.background(background,0);
         if(note!=Note::None){drawNote(screen);return;}
         bool talking=!pages.empty(),player=talking&&pages.current().voice==Voice::Player;

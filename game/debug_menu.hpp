@@ -70,8 +70,10 @@ struct Navigator {
         };
         if(!open){
             if(g.location==Location::Maze&&g.hero.path.empty())g.landing.atlas.caves.hint(s);
-            // La indicación puede ocupar toda la primera línea del laberinto.
-            int y=g.location==Location::Maze&&!g.landing.text.empty()?189:0;
+            // Dejar libre la primera línea para los diálogos y las indicaciones.
+            bool topUsed=(g.location==Location::Maze&&!g.landing.text.empty())||
+                         g.carla.phase==duel::carla::Visit::Phase::Greeting;
+            int y=topUsed?189:0;
             rect(270,y,50,11,0xff121931);
             s.label(U"DBG  F8",{273,y+1},14);
             s.palette=previous;

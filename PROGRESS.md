@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.74 · El saludo de Carla
+
+El retrato de la sala 62 espera 15 pasos antes de la primera frase. Los ojos cambian con la segunda y permanecen visibles cinco pasos después del texto. Esc permite saltar el saludo. La cámara, la paleta y las máscaras anteriores se recuperan al terminar el dibujo. La prueba de F8 aplica los cuatro cambios de color de EN 62 a la imagen.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `carla.py` y `carta_carla.py`. Se comprobó el retrato antes de hablar, la superposición de los ojos y la posición de las dos frases en VGA y en la prueba de modo 4. El indicador F8 se desplaza abajo durante el saludo.
+
+La asociación de EN 62 es parcial. El modo 4 se limita al remapeo del retrato y falta comparar la presentación con DOS.
+
 ## 0.62.73 · La carta de Carla
 
 La entrega de la carta y el diálogo sobre el secuestro comparten la lectura, el acercamiento de Carla, la pausa antes de reaccionar y el gesto de guardar la carta. Solo la entrega directa incluye «¿Qué es esto?». En esa ruta Carla se une al final de la salida. En la otra ya se ha unido al elegir la respuesta. La puerta 722 reproduce los efectos 2 y 3 al abrir y cerrar.

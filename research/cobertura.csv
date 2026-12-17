@@ -85,16 +85,16 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 44,EN,sin revisar,,,src/salas/DISK_0001/LE/LF_0044/RO/EN.sc,83b6a87303b25e6fd4a011baaac81f0b8c5360095de4ddc7658a9d51af5555bb
 44,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0044/RO/EX.sc,128357c32960558cf0bf7037b93a71b4e31b05e8eeccc3f379908329db6c78dc
 44,OC_0721,parcial,game/rooms/costa.hpp,Lectura y uso de la camiseta de esgrima,src/salas/DISK_0001/LE/LF_0044/RO/OC_0721.sc,5ddf40d13b664383cefd5170deeba24af77ff975683d7a6e825a5327f3adf189
-61,EN,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/EN.sc,e7b96d5d293df18295d897b9adcc696a94ce7671f16d45bd134373ee887f63e0
+61,EN,parcial,game/rooms/carla.hpp,"Residencia, saludo con retrato y pausas, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/EN.sc,e7b96d5d293df18295d897b9adcc696a94ce7671f16d45bd134373ee887f63e0
 61,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0061/RO/EX.sc,ae6d8d15e57775460c808cb3430705b5e0a06545ea3c1c408a787d495b86186b
-61,LS_0200,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/LS_0200.sc,d5a80ec43aa5acbd9872c0d397d890365e621fc7110762f089a22c18e3ee5050
-61,LS_0201,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/LS_0201.sc,02485bb9ffdebc7dbaeb896e0ae5a7dbc159d71306e236fffaaf0d16685f16f4
+61,LS_0200,parcial,game/rooms/carla.hpp,"Residencia, saludo con retrato y pausas, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/LS_0200.sc,d5a80ec43aa5acbd9872c0d397d890365e621fc7110762f089a22c18e3ee5050
+61,LS_0201,parcial,game/rooms/carla.hpp,"Residencia, saludo con retrato y pausas, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/LS_0201.sc,02485bb9ffdebc7dbaeb896e0ae5a7dbc159d71306e236fffaaf0d16685f16f4
 61,OC_0719,parcial,game/rooms/costa.hpp,Regreso al cruce desde la casa,src/salas/DISK_0001/LE/LF_0061/RO/OC_0719.sc,dfe2d02adbac1a772c85dd99d2c78cd0d415aea18dea5054b0472167ab588700
 61,OC_0720,parcial,game/rooms/costa.hpp,Examinar o hablar con la maestra,src/salas/DISK_0001/LE/LF_0061/RO/OC_0720.sc,a0f48e84ba3f9e68f11804ea20a314b4b9442cb8a4423ab86846560d1760d8f3
 61,OC_0722,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0001/LE/LF_0061/RO/OC_0722.sc,210bafe072d202797ab357f2176c88de670aeddc4ec186d91191b19bc6a69f8e
-61,SC_0058,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/SC_0058.sc,28ef2a34ad5dc02c6cb5a22420b86dbbd0a4f82676b271cad218d947eee38f06
-61,SC_0061,parcial,game/rooms/carla.hpp,"Conversación del secuestro, aceptación previa a la lectura, traje 68 y regreso al exterior",src/salas/DISK_0001/LE/LF_0061/SC_0061.sc,4b43855562f9e2fcc3710c9f1334a01db4a0e515b1976d771f419950b98ac2e6
-61,SC_0113,parcial,game/rooms/carla.hpp,"Residencia, presentación, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/SC_0113.sc,1626f5fcf5e21aa1009a1de0154cc2efacd183011734429de026c163db3020d9
+61,SC_0058,parcial,game/rooms/carla.hpp,"Residencia, saludo con retrato y pausas, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/SC_0058.sc,28ef2a34ad5dc02c6cb5a22420b86dbbd0a4f82676b271cad218d947eee38f06
+61,SC_0061,parcial,game/rooms/carla.hpp,"Saludo con retrato y pausas, conversación del secuestro, aceptación previa a la lectura, traje 68 y regreso al exterior",src/salas/DISK_0001/LE/LF_0061/SC_0061.sc,4b43855562f9e2fcc3710c9f1334a01db4a0e515b1976d771f419950b98ac2e6
+61,SC_0113,parcial,game/rooms/carla.hpp,"Residencia, saludo con retrato y pausas, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/SC_0113.sc,1626f5fcf5e21aa1009a1de0154cc2efacd183011734429de026c163db3020d9
 61,SC_0121,parcial,game/rooms/visita.hpp,"Escondite, visita del tendero a Carla, repetición, salto y salida de la residencia",src/salas/DISK_0001/LE/LF_0061/SC_0121.sc,c8a8728c9f7b3c54918b609e628a3ee5603487e8341fa0a58c7f87d394d61624
 61,SC_0136,parcial,game/rooms/carla.hpp,"Entrega de la carta 940, lectura y guardado, marcha de Carla, puerta 722 y aceptación al final",src/salas/DISK_0001/LE/LF_0061/SC_0136.sc,eb7f89ccba599ba87e27f2d6bf3442000dd8bda80488157d672e7a8500cbd932
 63,EN,parcial,game/dialogues/vendedor.hpp,Lectura del pergamino y pistas de baile,src/salas/DISK_0001/LE/LF_0063/RO/EN.sc,5c0f523b794477aeafc2581cbf927c984754d9e662b2307b740fd127aac0b1de
@@ -744,7 +744,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 60,OC_0716,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0060/RO/OC_0716.sc,e00354cdf2f928824fab40c1eefbf03cbd7ab2a86fa98c2bea6f35562822ef9d
 60,OC_0717,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0060/RO/OC_0717.sc,7b0cbb6456ea9abc0b673b74996a017219a62aad2928017b9eae4787d8407036
 60,OC_0718,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0060/RO/OC_0718.sc,0d6fb3c7b503bc807362e5e64b60b4fa5492377735b7e89202116cc5a63bfce0
-62,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0062/RO/EN.sc,7460d6fd23cd4d2dcefa8e7f5b806202d286118d4b6619b9195ade6f8b864a4c
+62,EN,parcial,game/rooms/carla.hpp,Cuatro cambios de paleta del retrato al activar el modo 4 en F8,src/salas/DISK_0004/LE/LF_0062/RO/EN.sc,7460d6fd23cd4d2dcefa8e7f5b806202d286118d4b6619b9195ade6f8b864a4c
 62,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0004/LE/LF_0062/RO/EX.sc,215461ca75530662299d457191a608d69c83e79aac3323de6c455dd5577990f9
 62,OC_0723,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0062/RO/OC_0723.sc,569e6d0a6df8d7c99f81d845d8cf544862de5cc3fc6a9faa6fb54855b8e87119
 76,EN,parcial,game/rooms/gimnasio.hpp,"Primer plano de SC 57, humo con paleta local y dos parpadeos con las imágenes 794, 795, 794 y 793",src/salas/DISK_0004/LE/LF_0076/RO/EN.sc,bde15e7013150501178bf538bfee1b6e60f8bffecb7ea2c84d40021a68b60626

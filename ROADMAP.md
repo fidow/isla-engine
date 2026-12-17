@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el saludo de Carla queda comparar en DOS las pausas, la iluminación y la vuelta a la conversación después del primer plano.
+
 En casa de Carla falta comparar con DOS los movimientos al leer la carta, la vuelta al exterior y la ruta para equipos sin disco duro.
 
 En los retratos del bar queda contrastar la cadencia con DOS y aclarar si alguna ruta inicia LS 201 de la sala 82 o activa el objeto 897 de la sala 81.

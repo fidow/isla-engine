@@ -23,6 +23,62 @@ int main(){
     using namespace lookout::debug;
     {
         using namespace lookout;
+        using Visit=duel::carla::Visit;
+        auto scene=create(destinations[debug::Carla]);
+        if(!scene||grants(*scene).size()!=7)return 756;
+        auto& visit=scene->carla;
+        auto& screen=scene->screen;
+        auto& record=scene->training.record;
+        auto& memory=scene->barTalk.memory;
+        auto click=[&]{visit.click({12,12},screen,record,memory);};
+        auto step=[&]{visit.step(record,memory,scene->effects);};
+        auto matches=[&](bool eyesOpen,bool text){
+            auto original=screen.palette;
+            screen.camera=144;
+            visit.draw(screen,{},record);
+            if(screen.camera!=144||screen.palette!=original)return false;
+            const auto& base=duel::carla::portrait;
+            const auto& patch=duel::carla::eyes;
+            for(int y=text?40:0;y<144;++y)for(int x=0;x<320;++x){
+                int index=base.pixels[y*320+x];
+                if(eyesOpen&&x>=184&&x<272&&y>=40&&y<120)
+                    index=patch.pixels[(y-40)*88+x-184];
+                if(visit.portraitMode4){
+                    switch(index){
+                        case 8:index=4;break;
+                        case 6:index=5;break;
+                        case 2:index=3;break;
+                        case 10:index=15;break;
+                    }
+                }
+                if(screen.pixels[y*320+x]!=duel::carla::closeColors[index])return false;
+            }
+            return true;
+        };
+        for(bool proof:{false,false,true}){
+            visit.attempts=0;
+            visit.begin(true,true,proof,true);
+            const int duration=visit.pages.current().duration;
+            for(int i=0;i<15;++i){
+                click();
+                if(!matches(false,false)||visit.pages.current().duration!=duration)return 757;
+                step();
+            }
+            if(!matches(false,true))return 758;
+            click();
+            if(!matches(true,true))return 759;
+            click();
+            for(int i=0;i<5;++i){
+                if(!matches(true,false)||!visit.options().empty())return 760;
+                click();step();
+            }
+            if(visit.phase!=(proof?Visit::Phase::After:Visit::Phase::Decide))return 761;
+            if(!visit.portraitMode4)grant(*scene,6);
+            if(!visit.portraitMode4)return 762;
+        }
+    }
+    {
+        using namespace lookout;
         auto scene=create(destinations[debug::Tavern]);
         if(!scene||grants(*scene).size()!=7)return 749;
         auto& session=scene->barTalk;

@@ -439,6 +439,10 @@ En `game/rooms/pueblo.hpp`, `Town::Diners` guarda una postura por mesa. El modo 
 
 Durante la ida, `Service::watchTable` compara la posición de Guybrush con el punto de llegada de la ruta. Si ambos ejes difieren en menos de cinco píxeles, vuelve a sortear el destino sin desplazar al cocinero. Las partidas con desvíos añaden `@DETOUR` seguido de las coordenadas y la orientación al iniciar la última ruta. El tiempo de marcha cuenta desde ese cambio. Las partidas anteriores se reproducen desde la cocina.
 
+Para probar los colores del primer plano de Carla, pulsa **F8 → Equipo → 2** y después **F8 → I → 7 → F8**. Camina hacia la derecha y elige **Hablar a** sobre Carla. La opción de depuración modifica el fondo y los ojos de la sala 62. El texto sigue en verde. Puedes alternar el ajuste sin salir del retrato. F9 recupera la partida anterior.
+
+En `Screen::speech`, `TextAnchor::Top` sitúa la primera línea en la coordenada vertical dada. El saludo usa (240, 8). El resto de los diálogos conserva por defecto la referencia al borde inferior.
+
 Para ensayar la entrega de la carta pulsa **F8 → Equipo → 2**. Camina hacia la derecha hasta la casa. Cambia la página de inventario, elige **Dar**, selecciona la carta y pulsa sobre Carla. También puedes hablarle del secuestro. La entrega directa añade la pregunta «¿Qué es esto?» antes de la reacción. El inventario conserva la carta en ambos casos.
 
 La secuencia de la edición con disco duro está en `game/rooms/carla.hpp`. `Visit::noteStep` controla la lectura y la salida con relojes independientes de la duración del texto. Un clic adelanta la página actual. Esc salta a la salida y otro Esc permite terminarla.
