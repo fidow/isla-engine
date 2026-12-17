@@ -1176,6 +1176,22 @@ static void checkTrainerDoor(const Coast& source){
     CHECK(restored->training.menu==M::Request&&restored->hero.path.empty());
     CHECK(restored->hero.pos==target&&restored->hero.facing==Right);
 }
+static void checkTrainerExitClick(Coast& game,gym::Training::Menu menu){
+    // OC 713 en la sala 60. SC 57 mantiene SC 14 durante los dos menús.
+    const auto& lesson=game.training;
+    CHECK(lesson.menu==menu&&lesson.pages.empty()&&lesson.insideGym());
+    CHECK(game.location==Location::Gym&&!game.pending&&game.hero.path.empty());
+    auto options=lesson.options(game.purse.balance,game.shop.blade.paid,
+        game.barTalk.memory.trials[0]!=tavern::Progress::Unknown);
+    CHECK(options.size()==4);
+    auto pos=game.hero.pos;
+    game.click({40,88});
+    game.step();
+    CHECK(game.location==Location::Gym&&!game.pending&&game.hero.path.empty()&&game.hero.pos==pos);
+    CHECK(lesson.menu==menu&&lesson.pages.empty()&&!lesson.trained);
+    CHECK(lesson.options(game.purse.balance,game.shop.blade.paid,
+        game.barTalk.memory.trials[0]!=tavern::Progress::Unknown)==options);
+}
 static void checkTrainerPortrait(Coast& game){
     using G=gym::Cue;
     using T=gym::Training;
@@ -2276,11 +2292,30 @@ int main(){
         auto& lesson=game.training;
         game.effects=audio::Effects{};
         int strikes=0,solo=0,last=0;
-        bool announced=false,rolling=false;
+        bool announced=false;
+        int rollSteps=0,rollSounds=0;
         for(int i=0;i<5100&&!lesson.pages.empty();++i){
             game.step();
             if(lesson.action()==T::Announce)announced|=game.effects.playing(sounds::effect0050);
-            if(lesson.action()==T::RollIn)rolling|=game.effects.playing(sounds::effect0023);
+            if(lesson.action()==T::RollIn){
+                // Traje 107, acción 8, pista 7. Las marcas 120 no consumen celdas.
+                CHECK(lesson.age==rollSteps);
+                ++rollSteps;
+                constexpr int cells[]={6,6,14,14,15,15,16,16};
+                int expected=lesson.age<30?-1:cells[((lesson.age-30)/5)%8];
+                CHECK(lesson.rollCell==expected);
+                bool sound=lesson.age==40||lesson.age==50||lesson.age==60||lesson.age==80;
+                CHECK(lesson.rollSound==sound);
+                CHECK(game.effects.playing(sounds::effect0023)==(sound||lesson.age==81));
+                if(sound){
+                    ++rollSounds;
+                    // Aislar los disparos. Dejar sonar el último hasta salir de RollIn.
+                    if(lesson.age!=80)game.effects.stop(sounds::effect0023);
+                }
+            }else{
+                CHECK(!lesson.rollSound&&lesson.rollCell==-1);
+                CHECK(!game.effects.playing(sounds::effect0023));
+            }
             if(lesson.striking()){
                 game.draw();
                 CHECK(game.effects.playing(sounds::effect0038)||game.effects.playing(sounds::effect0039)||
@@ -2298,10 +2333,13 @@ int main(){
                 }
             }
         }
-        CHECK(announced&&rolling&&solo==30&&strikes==120&&last==6);
+        CHECK(announced&&rollSteps==82&&rollSounds==4&&solo==30&&strikes==120&&last==6);
     }
     CHECK(game.training.pages.empty());
-    choose(G::mother);choose(G::cowAgain);
+    checkTrainerExitClick(game,gym::Training::Menu::Farmer);
+    choose(G::mother);
+    checkTrainerExitClick(game,gym::Training::Menu::Skewer);
+    choose(G::cowAgain);
     {
         using T=gym::Training;
         auto& lesson=game.training;
@@ -2329,6 +2367,11 @@ int main(){
         duel::Encounter bout;
         duel::Record history=record;
         audio::Effects audioFx;
+        // Primer punto desde la semilla de research/sorteo_duelos.py.
+        history.insults={};
+        constexpr int sequence[]={41,38,40,40,41,41,38,41,40,40,38,41,40,39,38,41,40,40,
+                                  40,39,38,40,40,41,38,38,40,39,40,39};
+        const audio::Effect* hits[]={&sounds::effect0038,&sounds::effect0039,&sounds::effect0040,&sounds::effect0041};
         bout.opponent=0;bout.phase=duel::Encounter::Phase::Exchange;
         for(int point=0;point<4;++point){
             bout.playerPoint=point%2==0;
@@ -2337,6 +2380,16 @@ int main(){
             int sign=bout.playerPoint?1:-1;
             bout.fence(history);
             CHECK(bout.passCount==(point==0?5:point==1?4:2));
+            if(!point){
+                CHECK(history.insults.first==2836606473u&&history.insults.second==3554616778u);
+                constexpr duel::Swordplay::Exchange poses[]={
+                    {2,16,2,15},{11,15,11,16},{11,16,11,15},{8,17,6,17},{6,14,7,15}};
+                for(int i=0;i<5;++i){
+                    auto p=bout.passes.at(i);
+                    CHECK(p.feet==poses[i].feet&&p.blade==poses[i].blade);
+                    CHECK(p.opponent==poses[i].opponent&&p.parry==poses[i].parry);
+                }
+            }
             auto finish=bout.passes.at(bout.passCount-1);
             CHECK((bout.playerPoint?finish.feet:finish.opponent)==6);
             CHECK((bout.playerPoint?finish.parry:finish.blade)==15);
@@ -2346,6 +2399,10 @@ int main(){
                 audioFx=audio::Effects{};
                 bout.draw(game.screen,{},history);
                 bout.step(history,audioFx);
+                if(!point){
+                    CHECK(audioFx.active()==(t<150&&t%5==0));
+                    if(audioFx.active())CHECK(audioFx.playing(*hits[sequence[t/5]-38]));
+                }
                 if(audioFx.active())++sounds;
             }
             CHECK(sounds==6*bout.passCount);

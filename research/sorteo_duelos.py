@@ -83,3 +83,57 @@ if len(sys.argv)>1:
 assert draws == [19,30,33,17,26,28]
 print('512 sorteos verificados. Ataques desde la semilla inicial:',draws)
 print('Casillas 99 a 101:',list(table[99:102]),' Ninguna réplica ganadora.')
+
+# SC 97 sin el modo de diagnóstico, con Var[279] inicializada a tres.
+assert script(98).count('getRandomNr(3)> + 38') == 6
+assert script(97).count('startScript(98,') == 7
+call(0xE4A)
+def roll(maximum):
+    return call(0xE64,maximum)
+def exchange(move,reverse):
+    maximum = {1:2,2:4,4:1,5:1,6:1,7:1}
+    pose = roll(maximum[move]) if move in maximum else None
+    sounds = [38+roll(3) for _ in range(6)]
+    return move,reverse,pose,sounds
+
+passes = [exchange(1+roll(5),False)]
+for _ in range(3):
+    reverse = bool(roll(1))
+    passes.append(exchange(1+roll(5),reverse))
+passes.append(exchange(7,False))
+assert passes == [
+    (2,False,3,[41,38,40,40,41,41]),
+    (3,True,None,[38,41,40,40,38,41]),
+    (3,False,None,[40,39,38,41,40,40]),
+    (5,True,1,[40,39,38,40,40,41]),
+    (7,False,1,[38,38,40,39,40,39]),
+]
+assert state()==(2836606473,3554616778)
+print('SC 97 y 98 verificados con la rutina de sorteo original. Cinco intercambios y treinta sonidos.')
+
+# Secuencias del navegador. La prueba carga un repertorio completo y toma
+# decisiones de respuesta sin gastar sorteos de otros guiones.
+for resumed,attacks in [(False,[2,13,3,6,11]),(True,[16,8,2,10,11,3])]:
+    call(0xE4A)
+    if resumed:
+        roll(16)
+        roll(16)
+        assert state()==(3728078728,2663895483)
+    heard=set()
+    for i,expected in enumerate(attacks):
+        for _ in range(20):
+            attack=roll(16)
+            if attack not in heard:
+                break
+        assert attack==expected,(attack,expected)
+        heard.add(attack)
+        if i==len(attacks)-1:
+            exchange(8,False)
+            break
+        exchange(1+roll(5),False)
+        if i<2:
+            for _ in range(3-i):
+                reverse=bool(roll(1))
+                exchange(1+roll(5),reverse)
+        exchange(7,attack==16)
+    print('Ataques de Carla:',[17+i for i in attacks],'Estado final:',state())

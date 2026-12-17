@@ -120,7 +120,7 @@ struct Training {
     // SC 57, 100F–14BC. Las acciones sincronizadas ocupan su lugar entre las réplicas.
     enum Action { Speech, WalkIn, Intro, DrawSword, Solo, Repeat, Reposition, Announce, Wait, Leave,
                   RollIn, Drill, Improving, LastHit, FaceHold };
-    duel::Swordplay blades{57139};
+    duel::Swordplay blades;
     Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
     Action current=Speech;
     int age=0;
@@ -187,6 +187,44 @@ struct Training {
         auto a=action();
         return a==Solo||a==Repeat||a==Drill||a==Improving||a==LastHit;
     }
+    // SC 57, 1362. El traje 107 se desplaza a la izquierda sin reflejar
+    // el dibujo (mirrorFlag). La marca control120 precede a la celda audible.
+    struct Roll {
+        Costume suit{machine};
+        std::vector<int> sounds;
+        Roll(){
+            auto& walk=suit.actions.at(4*2+Right);
+            walk=suit.actions.at(4*2+Left);
+            for(auto& track:walk){
+                if(track.layer!=7)continue;
+                std::vector<int> cells;
+                for(int frame:track.frames){
+                    if(frame==-4)sounds.push_back(int(cells.size()));
+                    else cells.push_back(frame);
+                }
+                track.frames=std::move(cells);
+            }
+        }
+    };
+    static const Roll& rolling(){
+        static const Roll animation;
+        return animation;
+    }
+    bool rollSound=false;
+    int rollCell=-1;
+    void rollStep(audio::Effects& effects){
+        rollSound=false;rollCell=-1;
+        if(current!=RollIn||age<30)return;
+        const auto& roll=rolling();
+        int elapsed=age-30;
+        for(const auto& track:roll.suit.actions.at(4*2+Right)){
+            if(track.layer!=7||track.frames.empty())continue;
+            int frame=(elapsed/5)%int(track.frames.size());
+            rollCell=track.frames[frame];
+            rollSound=elapsed%5==0&&std::find(roll.sounds.begin(),roll.sounds.end(),frame)!=roll.sounds.end();
+            if(rollSound)effects.play(sounds::effect0023);
+        }
+    }
     void animateLesson(audio::Effects& effects){
         auto a=action();
         if(a!=current){
@@ -197,7 +235,7 @@ struct Training {
         if(a==Reposition)repositioned=true;
         if(a==RollIn)paired=true;
         if(a==Announce&&!age)effects.play(sounds::effect0050);
-        if(a==RollIn&&age==30)effects.play(sounds::effect0023);
+        rollStep(effects);
         if(!striking())return;
         if(a==Drill){
             orders.step();
@@ -359,6 +397,9 @@ struct Training {
                 if(age<30)return;
                 machineFrame.pos.x=std::max(194,400-4*(age-29));
                 machineFrame.path.push_back({194,123});
+                machineFrame.tick=age-30;
+                machineFrame.render(screen,0,255,false,false,&rolling().suit);
+                return;
             }
             if(striking()){machineFrame.pose=move.opponent;machineFrame.tick=5*(age%6);}
             machineFrame.render(screen,0,255,false,false,nullptr,striking()?move.parry:0);

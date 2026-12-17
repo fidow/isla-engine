@@ -41,12 +41,18 @@ El salto de 057B conduce a 0744. Escape durante el primer plano conserva la expr
 
 En la sala 88, SC 98 selecciona dos acciones para cada traje. La segunda variante tiene cinco resultados equiprobables con paradas 15, 14, 16, 15 y 16. Al final de cada una de las seis variantes usadas en la clase se solicitan seis sonidos independientes entre 38 y 41. El mezclador puede rechazar un sonido si hay uno de mayor prioridad en el mismo grupo. SC 139 espera el fin de cada orden antes de escoger otra y puede repetirla.
 
+## Marcha de la máquina
+
+En 1362, SC 57 asigna el sonido 23 al traje 107. La acción 8 de [la máquina](../assets/animations/0107.json) intercala tres controles 120 entre las celdas de la capa 7. Estos controles indican cuándo solicitar el sonido y no añaden duración. El motor inicia el reloj de las ruedas al empezar el recorrido, en el paso 30 de la entrada. La pista izquierda conserva la orientación del dibujo. Con cinco pasos por celda, la secuencia 6, 6, 14, 14, 15, 15, 16, 16 produce golpes al entrar en las posiciones 2, 4 y 6. El primer golpe se repite en la segunda vuelta.
+
+La prueba comprueba los 82 pasos de la entrada y aísla cada disparo del efecto 23 en 40, 50, 60 y 80. La duración de cada celda sigue la convención del motor y queda pendiente de medición en DOS.
+
 ## Salida de la clase
 
 SC 57, 1DAD–1E58, concede las dos parejas iniciales y devuelve al alumno al exterior en el punto de la puerta 592. Se muestra un ciclo con la puerta abierta y sin el instructor. Al cerrarla se reproduce el efecto 3, se activa el entrenamiento y se esperan 15 pasos del motor para representar delay(30). El mensaje final tiene dos páginas. Los controles se recuperan después de la segunda. La prueba nativa verifica el cambio visual, la reproducción única, la pausa y las dos páginas. La prueba web conserva la posición y la orientación al guardar y volver a cargar.
 
 ## Límites de la reconstrucción
 
-Los desplazamientos son lineales y el motor usa un paso a 30 Hz por cada espera de un ciclo. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. No se ha reproducido la semilla aleatoria de DOS.
+Los desplazamientos son lineales y el motor usa un paso a 30 Hz por cada espera de un ciclo. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. La clase utiliza el algoritmo y la semilla inicial del generador de DOS. Sus sorteos aún son independientes de los duelos y del resto de escenas.
 
-OC 713 permite abrir y cerrar la puerta junto con 592 mediante SC 25 y 26. Ir a la puerta abierta lleva a la sala 43 y la entrada 90 solo propone Abrir cuando está cerrada. Las tres cargas de la sala 60 en los guiones corresponden a SC 57 (100F, 142C y 14A3). El guion sustituye el controlador de verbos en 0005, vuelve al exterior en 1DC9 y restaura el controlador en 1E4B. Durante la lección se eligen respuestas, sin exploración libre. Por eso el motor no ofrece una salida interactiva por OC 713.
+OC 713 permite abrir y cerrar la puerta junto con 592 mediante SC 25 y 26. Ir a la puerta abierta lleva a la sala 43 y la entrada 90 solo propone Abrir cuando está cerrada. Las tres cargas de la sala 60 en los guiones corresponden a SC 57 (100F, 142C y 14A3). El guion sustituye el controlador de verbos en 0005, vuelve al exterior en 1DC9 y restaura el controlador en 1E4B. Durante la lección se eligen respuestas, sin exploración libre. Por eso el motor no ofrece una salida interactiva por OC 713. La prueba pulsa en (40, 88) durante las preguntas del granjero y el pincho y comprueba que se conservan las opciones y la posición.

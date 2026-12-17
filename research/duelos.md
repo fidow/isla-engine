@@ -29,7 +29,19 @@ SC 80 calcula 17 + getRandomNr(16) para Carla. El opcode 16h remite desde 07FDCh
 
 La prueba opcional `python research/sorteo_duelos.py` requiere la copia de referencia, Capstone y Unicorn. Aísla el bucle de borrado y las rutinas aritméticas en memoria local. Verifica los límites de la escritura con bytes centinela y contrasta 512 sorteos con el cálculo independiente. REA identificó la imagen sin cabecera, pero su proveedor no admitió la lectura de instrucciones. Se utilizó Capstone en modo x86 de 16 bits. La prueba no inicia DOS ni forma parte del motor o los paquetes.
 
-El generador de SC 80 se conserva entre rivales, incluido al guardar y cargar. Los dos valores decimales siguen al contador de práctica en el campo de derrotas. Los guardados sin ellos usan el estado inicial. Desde ese estado y sin otras llamadas, los seis primeros ataques sorteados para Carla son 19, 30, 33, 17, 26 y 28. Es una secuencia de prueba. En DOS las demás escenas también consumen números del generador común. El motor aún no reproduce ese orden global.
+SC 80, 97 y 98 comparten el generador del registro de duelos. Este se conserva entre rivales, incluido al guardar y cargar. Los dos valores decimales siguen al contador de práctica en el campo de derrotas. Los guardados sin ellos usan el estado inicial. Desde ese estado y sin otras llamadas, los seis primeros ataques sorteados para Carla son 19, 30, 33, 17, 26 y 28. Es una secuencia de prueba. En DOS las demás escenas también consumen números del generador común. El motor aún no reproduce ese orden global.
+
+### Orden de los sorteos de cada punto
+
+Con el modo de diagnóstico desactivado, SC 97 sortea el primer ataque en 004E. Cada llamada a SC 98 consume la elección de pose cuando corresponde y seis sorteos independientes de sonido en 020D–026F. Solo después se eligen la orientación en 0093 y el ataque en 00A8 o 00D5 del intercambio siguiente. La variante 3 y el golpe definitivo 8 no sortean pose. La variante 7 sí elige una de dos.
+
+El motor prepara los intercambios al asignar el punto. Cada uno conserva los seis índices de sonido, que se solicitan al mezclador a intervalos de cinco pasos. Saltar la animación deja el generador en el mismo estado que reproducirla entera. La preparación anticipada supone que ningún otro guion consume este generador durante el intercambio.
+
+Desde el estado inicial, con tres intercambios adicionales y un punto ordinario a favor del jugador, la prueba de investigación llama a la rutina de sorteo original. Se obtienen las variantes 2, 3, 3, 5 y 7. El segundo y el cuarto intercambio invierten los papeles. Después de los treinta sonidos, los registros valen 2836606473 y 3554616778. La prueba de pueblo contrasta esos registros, las cinco parejas de poses y el sonido de cada paso con el mezclador vacío.
+
+Con los sorteos de cada punto intercalados, `tests/carla.py` verifica dos partidas de prueba en Chromium. Desde el inicio de la secuencia obtiene 19, 30, 20, 23 y 28. Desde el estado posterior a dos sorteos obtiene 33, 25, 19, 27, 28 y 20. En la segunda se pierde el primer punto. Ambas comprueban las frases aprendidas, la recompensa y los registros finales guardados contra la rutina original.
+
+Las tiradas de habilidad del rival, las conversaciones del camino y el resto de escenas aún tienen estados separados.
 
 ### Contraste con el código del motor
 

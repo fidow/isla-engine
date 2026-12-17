@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.32 · Esgrima y máquina del gimnasio
+
+Los [duelos](research/duelos.md) usan un mismo generador para los ataques del rival, las poses y los seis sonidos de cada intercambio. La [máquina](research/gimnasio.md) activa el efecto 23 al pasar por las marcas de sus ruedas. Falta comparar la cadencia con DOS y unificar los sorteos que todavía dependen de cada escena.
+
 ## 0.62.31 · Condiciones de puzles
 
 [Salas y Animaciones](editor/README.md#combinar-condiciones-en-objetos-y-preguntas) permiten exigir todas o cualquiera de hasta ocho condiciones por objeto o pregunta. El inspector de F7 incluye las variables adicionales. Las reglas anteriores conservan su formato. La validación del editor y del generador rechaza nombres repetidos y estados inválidos.

@@ -24,7 +24,7 @@ struct Encounter {
     Contest fight{false};
     int offset=0,replyOffset=0,animation=0;
     int shift=0,direction=0;
-    Swordplay blades{97085};
+    std::array<std::array<int,6>,5> strikes{};
     std::array<Swordplay::Exchange,5> passes{};
     int passCount=0;
     static constexpr int frameTicks=5,passTicks=6*frameTicks,restTicks=15;
@@ -34,27 +34,31 @@ struct Encounter {
         int t=elapsed();
         return shift-direction*(t<frameTicks?16:t<4*frameTicks?8:0);
     }
-    void addPass(int attack,bool reverse){
-        auto move=blades.exchange(attack);
+    void addPass(isla::ScriptRandom& draw,int attack,bool reverse){
+        auto move=Swordplay::exchange(attack,draw);
+        // SC 98 consume los seis sorteos antes de devolver el control a SC 97.
+        // Adelantar la animación no debe alterar el siguiente insulto.
+        for(int& sound:strikes.at(passCount))sound=draw(4);
         if(reverse)move={move.opponent,move.parry,move.feet,move.blade};
         passes.at(passCount++)=move;
     }
     // SC 97 y 85. Solo se desplazan durante el primer intercambio de un punto normal.
     void fence(Record& record){
         passCount=0;
+        auto& draw=record.insults;
         direction=fight.finished()?0:playerPoint?1:-1;
         if(direction){
-            addPass(1+random(6),false);
+            addPass(draw,1+draw(6),false);
             passes[0].feet=passes[0].opponent=2;
             if(record.practice>1){
                 for(int i=0;i<record.practice;++i){
-                    bool reverse=blades.random(2)!=0;
-                    addPass(1+blades.random(6),reverse);
+                    bool reverse=draw(2)!=0;
+                    addPass(draw,1+draw(6),reverse);
                 }
                 --record.practice;
             }
-            addPass(7,!playerPoint);
-        }else addPass(8,!playerPoint);
+            addPass(draw,7,!playerPoint);
+        }else addPass(draw,8,!playerPoint);
         shift+=direction*16;
         animation=passCount*passTicks+restTicks;
     }
@@ -237,7 +241,9 @@ struct Encounter {
     void step(Record& record,audio::Effects& effects){
         if(!pages.empty())pages.step();
         else if(animation){
-            if(elapsed()<passCount*passTicks&&elapsed()%frameTicks==0)blades.strike(effects);
+            const int t=elapsed();
+            if(t<passCount*passTicks&&t%frameTicks==0)
+                Swordplay::strike(effects,strikes.at(t/passTicks).at((t%passTicks)/frameTicks));
             --animation;
         }
         else if(drawing)--drawing;
