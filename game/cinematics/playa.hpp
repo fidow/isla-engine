@@ -447,6 +447,10 @@ struct Landing {
                 if(atlas.caves.guideStep(where,hero,text))break;
                 if(atlas.caves.pan){atlas.caves.advanceCamera(hero);break;}
                 if(atlas.tribe.step(hero,where,text,pending))break;
+                if(atlas.gate.phase==PlazaGate::HandlingIdol){
+                    if(!atlas.gate.handling(hero))finish(hero,where);
+                    break;
+                }
                 if(atlas.gate.passage(where,hero,pending,text))break;
                 if(where==Location::Plaza&&atlas.gate.step(hero,pending,visit.fed==5,atlas.terrain(where)))break;
                 if(atlas.peak.stairTicks){
@@ -484,6 +488,7 @@ struct Landing {
                 if(where==Location::Maze)atlas.caves.checkEdge(hero,pending);
                 if(atlas.magnet.interrupt(hero,where,text)){pending=selectedItem=0;break;}
                 if(pending&&hero.path.empty()){
+                    if(where==Location::Sanctuary&&atlas.gate.beginIdol(pending,order,hero))break;
                     if(Atlas::staircase(pending))atlas.peak.stairTicks=3;
                     else finish(hero,where);
                 }

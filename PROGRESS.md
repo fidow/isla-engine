@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.40 · Manipulación de los ídolos
+
+Guybrush se orienta hacia cada uno de los nueve ídolos del [santuario](research/santuario.md). Al cogerlos, o al empujar o tirar de los siete con esa acción, mantiene la pose 11 durante diez pasos antes de responder. El mini-ídolo entra en el inventario al terminar el gesto. Durante el movimiento no se puede sustituir la acción ni guardar una partida a medias.
+
+Las pruebas de `tests/isla.cpp` recorren seis órdenes en cada uno de los nueve objetos. `tests/explanada.py` verifica la pose de espaldas contra los píxeles opacos del traje 1. El informe conserva 59 bloques pendientes porque SC 2 y los objetos de la sala 69 ya tenían asociaciones parciales.
+
 ## 0.62.39 · Respuestas del santuario y nombres de los pinchos
 
 La [explanada y el santuario](research/santuario.md) comparten el contador de saludos de la charca. El mono contesta después de oír a Guybrush. La primera mirada decide el orden de los nombres de los tres pinchos. El campo opcional `PINCHOS` conserva la elección. Al cargar una partida anterior se decidirá en el siguiente examen.

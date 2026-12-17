@@ -6,7 +6,7 @@
 namespace lookout::departure {
 struct PlazaGate {
     using L=Location;
-    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms };
+    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms, HandlingIdol };
     Phase phase=Idle;
     Pinchos pinchos;
     bool opened=false,mushrooms=false;
@@ -130,6 +130,28 @@ struct PlazaGate {
         }
         return true;
     }
+    // SC 2, 016A y 032C–039A. Los nueve ídolos tienen clase 144.
+    // La animación solo precede a una orden que el objeto sabe ejecutar.
+    static bool idol(int id){return (id>=734&&id<=741)||id==743;}
+    static bool moves(int id){return idol(id)&&id!=740&&id!=743;}
+    bool beginIdol(int id,Verb verb,Actor& hero){
+        if(!idol(id))return false;
+        for(const auto& obj:sanctuary::scene.objects)if(obj.id==id){
+            hero.facing=Direction(obj.facing);
+            break;
+        }
+        if(verb!=Verb::Take&&!(moves(id)&&(verb==Verb::Push||verb==Verb::Pull)))return false;
+        hero.pose=11;hero.tick=0;
+        begin(HandlingIdol);
+        return true;
+    }
+    bool handling(Actor& hero){
+        // delay(20) a 60 Hz. La pose 3 de reposo se aplica antes de OC.
+        if(++frame<10){++hero.tick;return true;}
+        hero.pose=0;hero.tick=0;
+        begin(Idle);
+        return false;
+    }
     static bool answersGreeting(int id){
         return id==62||id==138||(id>=141&&id<=144)||Pinchos::accepts(id)||(id>=734&&id<=744);
     }
@@ -158,9 +180,9 @@ struct PlazaGate {
             else if(order==Verb::Use&&item==277&&tribe.key)say(text,"sanctuaryHead",1);
             else refusal(text,order);
         }else if(id==744&&look)say(text,"sanctuaryEar");
-        else if((id>=734&&id<=741)||id==743){
+        else if(idol(id)){
             if(look||take)say(text,look?"sanctuaryLook":"sanctuaryTake");
-            else if((order==Verb::Pull||order==Verb::Push)&&id!=740&&id!=743)say(text,"sanctuaryMove");
+            else if((order==Verb::Pull||order==Verb::Push)&&moves(id))say(text,"sanctuaryMove");
             else refusal(text,order);
         }else if(answersGreeting(id))refusal(text,order);
     }

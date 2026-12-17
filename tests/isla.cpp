@@ -477,6 +477,43 @@ static void checkBeachVisit(){
         }
     }
 }
+static void checkIdolGesture(){
+    using namespace departure;
+    for(int id:{734,735,736,737,738,739,740,741,743}){
+        for(auto verb:{Verb::Take,Verb::Push,Verb::Pull,Verb::Look,Verb::Talk,Verb::Walk}){
+            auto scene=debug::create(debug::destinations[debug::IdolStart]);
+            CHECK(scene&&scene->location==Location::Sanctuary);
+            auto& land=scene->landing;
+            auto& hero=scene->hero;
+            auto& gate=land.atlas.gate;
+            const auto& objects=sanctuary::scene.objects;
+            auto obj=std::find_if(objects.begin(),objects.end(),[&](const auto& o){return o.id==id;});
+            CHECK(obj!=objects.end());
+            hero.pos=obj->approach;
+            land.pending=id;land.order=verb;
+            scene->step();
+            bool gesture=verb==Verb::Take||((verb==Verb::Push||verb==Verb::Pull)&&id!=740&&id!=743);
+            CHECK(hero.facing==Direction(obj->facing));
+            if(gesture){
+                for(int tick=0;tick<10;++tick){
+                    CHECK(gate.busy()&&hero.pose==11&&gate.frame==tick&&land.pending==id);
+                    CHECK(land.text.empty()&&!land.atlas.tribe.idol);
+                    if(tick==4){
+                        CHECK(saveGame(*scene).empty());
+                        scene->click({12,115});
+                        CHECK(land.pending==id&&land.order==verb);
+                    }
+                    scene->step();
+                }
+            }
+            CHECK(!gate.busy()&&!land.pending&&hero.pose==0);
+            CHECK(land.text.empty()==(verb==Verb::Walk));
+            CHECK(land.atlas.tribe.idol==(id==738&&verb==Verb::Take));
+            if(gesture&&id==738)
+                CHECK(land.text.current().text==departure::lines.at("sanctuarySmall")[verb==Verb::Take?2:3]);
+        }
+    }
+}
 static void checkSanctuary(){
     using namespace departure;
     auto scene=debug::create(debug::destinations[debug::EarStart]);
@@ -1046,6 +1083,7 @@ int main(){
     checkEndingMusic(game);
     checkVultures();
     checkBeachVisit();
+    checkIdolGesture();
     checkSanctuary();
     checkPlazaNames();
     checkPlazaVisit();

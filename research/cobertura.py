@@ -128,7 +128,7 @@ ghosts='game/cinematics/fantasmas.hpp'
 partial(70,'OC746 OC747 OC748',ghosts,'Examinar el barco y embarcar')
 feather='game/puzzles/pluma.hpp'
 magnet='game/puzzles/iman.hpp'
-partial(10,'SC2',magnet,'Omisión del acercamiento para el cuadro y el sol. Solo la rama de clase 8 en 02B2')
+partial(10,'SC2',magnet,'Omisión del acercamiento para el cuadro y el sol en 02B2. Gesto de clase 144 en 032C–0394 para los ídolos en game/puzzles/explanada.hpp')
 partial(72,'OC301',magnet,'Inspección del cuadro a distancia y respuesta genérica sin invadir la zona de alarma')
 partial(72,'EN LS200 LS201 LS202 OC754 OC755 OC758 OC759',magnet,'Visita jugable, alarma, brújula, llave y puerta')
 partial(74,'EN LS200 LS201 LS202 LS203 OC766 OC767 OC768 OC769 OC770 OC771 OC775',magnet,'Rata, plato, grog, manteca y salida')
@@ -181,7 +181,7 @@ partial(70,'EN LS203 OC745',caves,'Llegada, luces y regreso al pasillo')
 partial(65,'EN LS201 LS202 LS203 OC731',gate,'Entrada, salida y primera observación de las setas')
 partial(5,'OC64',atlas,'Entrada a la explanada desde el este')
 partial(12,'EN LS202 LS203 LS204 LS205 LS206 LS207 OC62 OC138 OC139 OC141 OC142 OC143 OC144 OC149 OC157 OC158 OC159 OC160 OC958',gate,'Nariz y cuerdas, respuesta del mono, puerta, nombres de pinchos según primer examen y salidas')
-partial(69,'LS200 LS201 LS202 OC733 OC734 OC735 OC736 OC737 OC738 OC739 OC740 OC741 OC742 OC743 OC744',gate,'Mini-ídolo, ídolos pesados, uso de la llave, respuestas de SC 3 y SC 165, cabeza, oreja y salida')
+partial(69,'LS200 LS201 LS202 OC733 OC734 OC735 OC736 OC737 OC738 OC739 OC740 OC741 OC742 OC743 OC744',gate,'Mini-ídolo, gestos y verbos de los ídolos pesados, uso de la llave, respuestas de SC 3 y SC 165, cabeza, oreja y salida')
 partial(25,'EN LS200 LS202 LS204 LS209 LS210 OC300 OC303 OC308 OC309 OC975 SC99 SC102',village,'Fruta, encuentro, espera y traslado a la choza')
 partial(27,'EN LS200 OC294 OC313 OC314 OC315 OC316 OC317 OC318 OC319 OC320 OC321',village,'Nota, calavera, tabla y fuga al mapa norte')
 partial(6,'EN OC70 OC75 OC76 OC77',atlas,'Mapa norte y playa')

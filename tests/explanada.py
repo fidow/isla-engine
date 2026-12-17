@@ -5,11 +5,33 @@ import json
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+
+def pickup_pose():
+    # Objeto 738 en (220,120). La cámara avanza 60 píxeles y la escala es 255.
+    costume=json.loads((root/'assets/animations/0001.json').read_bytes())
+    assert costume['actions']['47']['0']['frames']==[42,42,42]  # 11, de espaldas
+    c=costume['frames'][42]
+    palette=json.loads((root/'assets/palettes/0069.json').read_bytes())
+    colors=[int(palette[index],16) for index in costume['palette']]
+    with Image.open(root/'assets/sprites/0001.png') as sheet:
+        x,y,w,h=(c[k] for k in ('u','v','w','h'))
+        pixels=sheet.crop((x,y,x+w,y+h)).getdata()
+        opaque=[[4*i,colors[p]] for i,p in enumerate(pixels) if p]
+    assert len(opaque)==418
+    return [160+c['x'],120+c['y'],w,h,opaque]
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
+    page.add_init_script("""
+        const get=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,options){
+            if(type.includes('webgl'))options={...options,preserveDrawingBuffer:true};
+            return get.call(this,type,options);
+        };
+    """)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled', timeout=60000)
     canvas = page.locator('canvas')
@@ -65,8 +87,31 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1800)
     idols=snap('explanada-idolos',debug=True)
     key('p')
+    # La pose dura menos que la espera de tap(). Comprobar cada cuadro
+    # en Chromium y dejar transparentes los huecos por donde se ve el fondo.
+    canvas.evaluate("""(src,[x,y,w,h,opaque])=>{
+        const sample=document.createElement('canvas');
+        sample.width=320;
+        sample.height=200;
+        const ctx=sample.getContext('2d',{willReadFrequently:true});
+        ctx.imageSmoothingEnabled=false;
+        window.pickupMatches=0;
+        const check=()=>{
+            ctx.drawImage(src,0,0,320,200);
+            const rgb=ctx.getImageData(x,y,w,h).data;
+            let count=0;
+            for(const [i,color] of opaque){
+                if(rgb[i]*65536+rgb[i+1]*256+rgb[i+2]===color)count++;
+            }
+            window.pickupMatches=Math.max(window.pickupMatches,count);
+            if(count===opaque.length)clearInterval(timer);
+        };
+        const timer=setInterval(check,12);
+    }""",pickup_pose())
     tap(190,112)
     page.wait_for_timeout(700)
+    matches=page.evaluate('window.pickupMatches')
+    assert matches==418, f'Pose 11 del mini-ídolo: {matches}/418 píxeles'
     key('Escape')
     taken=snap('explanada-recogida',debug=True)
     assert len(set(taken.crop((157,171,270,180)).getdata()))>1
