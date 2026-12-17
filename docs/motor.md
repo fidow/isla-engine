@@ -975,6 +975,10 @@ La prueba llama a los controles del motor y consulta su estado para elegir respu
 
 ## Presentación musical
 
+Con F3, el botón Inicio histórico o `--historical` se reproduce primero la [sala 90](../research/sala90.md) de esta edición. Esc adelanta los saludos hasta el aviso de Intro. Espera un instante antes de pulsar Intro o tocar el lienzo. Escribe cuatro cifras con el teclado o los botones de la web. Retroceso limpia las cuatro posiciones. La cuarta cifra inicia una espera de medio segundo antes de los créditos. F3 cancela la secuencia completa. El arranque normal sigue en el mirador.
+
+Los textos se editan en `game/dialogues/sala90.json`. La prueba `python tests/sala90.py` compara las dos mitades de la cara con los PNG y comprueba la vuelta a la partida en la misma configuración que la prueba del prólogo.
+
 Pulsa F6 o el botón Presentación en la web para suspender la partida y reproducir los créditos iniciales. Para salir, pulsa Esc, F6, haz clic o toca el lienzo. La partida se reanuda automáticamente al terminar la música. Si estás en el editor de salas o el menú de depuración, ciérralo primero. En el ejecutable puedes usar `--prologue` para arrancar con la presentación y `--reduce-flashes` para omitir los destellos. En la web se respeta la preferencia del dispositivo de reducir el movimiento.
 
 Edita `game/dialogues/prologo.json` y vuelve a compilar. Cada entrada contiene una o varias variantes, fuente, color y posición vertical. Los saltos de línea explícitos se conservan y los textos largos se dividen por palabras. El campo `ticks` mide pasos de 1/30 de segundo. Los campos `music` y `until` son marcas absolutas del tema AD para empezar y retirar el texto. El valor cero omite esa espera. La versión actual usa las cartelas de la rama VGA rápida. La pista se edita en `assets/music/0110.json`. La [nota técnica](../research/prologo.md) describe la conversión del tiempo musical.

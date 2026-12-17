@@ -1,12 +1,12 @@
 {
   "resumen": {
-    "pendientes": 72,
+    "pendientes": 66,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 72,
+    "con_logica_por_revisar": 66,
     "formas_repetidas": 1,
     "bloques_agrupados": 2,
-    "forma_unica": 70,
+    "forma_unica": 64,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },
@@ -333,12 +333,6 @@
     "44/EX",
     "61/EX",
     "90/EN",
-    "90/SC_0150",
-    "90/SC_0151",
-    "90/SC_0152",
-    "90/SC_0153",
-    "90/SC_0155",
-    "90/SC_0156",
     "28/EX",
     "29/EX",
     "42/EX",

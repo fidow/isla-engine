@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-La [presentación musical](research/prologo.md) se puede reproducir con F6 y al arrancar con `--prologue`. Falta contrastar tiempos, máscaras, ajuste de líneas y síntesis con DOS. La secuencia de la sala 90 que SC 1 llama antes de SC 149 sigue pendiente.
+La [presentación musical](research/prologo.md) se puede reproducir con F6 y al arrancar con `--prologue`. Falta contrastar tiempos, máscaras, ajuste de líneas y síntesis con DOS. El [inicio histórico de la sala 90](research/sala90.md) está disponible con F3. Falta comparar la composición y duración de los mensajes, el resultado de la comparación de las cifras y la cadencia del sorteo de fondo con la copia aportada.
 
 En las [cartelas](research/cartelas.md) falta cotejar en DOS la posición heredada de los textos de la excavación, los saltos de línea, la duración de los mensajes y el instante de transición del mapa al rótulo aéreo.
 

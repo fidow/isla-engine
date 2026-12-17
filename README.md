@@ -60,6 +60,8 @@ bash tools/nativo.sh
 
 ## Probar una escena
 
+Pulsa **F3** o **Inicio histórico** para ver el saludo y la pantalla de cuatro cifras de la copia aportada. Espera al aviso, pulsa Intro y escribe cuatro cifras. Retroceso borra la entrada. La presentación musical empieza automáticamente. F3 vuelve al juego. En escritorio puedes arrancar con `--historical`.
+
 Pulsa **F6** o el botón **Presentación** de la web para ver la secuencia musical de apertura. Esc, un clic o un toque te devuelven a la partida. El ejecutable admite `--prologue` para verla antes de llegar al mirador.
 
 Abre **F8** o pulsa **Debug** en la web. Elige un destino y pulsa **I** para añadir objetos al inventario. Cierra el menú con **F8**. Usa **F9** para volver al modo normal. **F2** guarda y **F4** carga la partida.

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.36 · Inicio histórico opcional
+
+F3 o `--historical` reproducen los saludos, el rostro aleatorio y la entrada de cuatro cifras de la [sala 90](research/sala90.md) antes de la presentación de F6. El mirador sigue siendo el inicio predeterminado. La pantalla suspende la partida y conserva el estado de su música. Los textos y las siete cadenas de espacios se editan en `game/dialogues/sala90.json`.
+
+`python research/sala90.py` coteja 16 cadenas y 18 objetos de la copia aportada. La prueba nativa de la isla cubre tiempos y entrada. `python tests/sala90.py` contrasta las dos mitades de la cara en Chromium y comprueba el regreso a la partida. Seis guiones tienen cobertura parcial nueva, incluido el sorteo de SC156 limitado a la escena. El total queda en 1.086 parciales y 66 sin revisar. La comparación de cifras y su mensaje de fallo siguen pendientes, al igual que el cotejo de tiempos y posiciones con DOS.
+
 ## 0.62.35 · Inventario contrastado con los ocho discos
 
 El [índice físico](research/bloques.md) separa 466 objetos sin verbos locales y 31 rutinas que solo terminan. Los 1.152 bloques con otras instrucciones incluyen 1.080 con cobertura parcial y 72 sin revisar. Se conservan las listas de datos y terminaciones en el informe de lotes. La revisión de los usos externos de cada objeto sigue en los guiones correspondientes.

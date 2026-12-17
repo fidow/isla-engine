@@ -1,5 +1,6 @@
 #include "game/partida.hpp"
 #include "game/cinematics/prologo.hpp"
+#include "game/cinematics/sala90.hpp"
 #include <iostream>
 #include <cstdlib>
 using namespace lookout;
@@ -721,6 +722,78 @@ static void checkEndingMusic(Coast& game){
     game.location=previous;
     end=F{};
 }
+static void checkHistoricalPage(){
+    namespace p=lookout::sala90;
+    p::Page page;
+    CHECK(!page.active()&&!page.input()&&!page.waiting());
+    auto screen=std::make_unique<Screen>(p::palette,p::foreground,font);
+    auto model=std::make_unique<Screen>(p::palette,p::foreground,font);
+    page.start();
+    CHECK(page.active()&&!page.input()&&!page.waiting());
+    const auto& greetings=p::lines.at("greetings");
+    CHECK(greetings.size()==3);
+    for(int tick=0;tick<9;++tick){
+        page.draw(*screen);
+        CHECK(std::all_of(screen->pixels.begin(),screen->pixels.end(),[](auto v){return v==p::palette[0];}));
+        page.step();
+    }
+    for(int i=0;i<3;++i){
+        page.draw(*screen);
+        CHECK(std::any_of(screen->pixels.begin(),screen->pixels.end(),[](auto v){return v==p::palette[11];}));
+        for(int tick=0;tick<30+2*int(greetings[i].size());++tick){
+            CHECK(page.greeting==i&&!page.waiting());
+            page.step();
+        }
+    }
+    auto waitForEnter=[&](){
+        for(int tick=0;tick<11;++tick){
+            page.key(13);
+            CHECK(page.waiting()&&!page.input());
+            page.step();
+        }
+    };
+    waitForEnter();
+    page.key('7');
+    CHECK(page.waiting()&&page.digits.empty());
+    page.key(13);
+    CHECK(page.input()&&page.digits.empty());
+    CHECK(page.upper>=985&&page.upper<=993&&page.lower>=976&&page.lower<=984);
+    // Las mitades se unen en y=88 aunque difieran el ancho y la altura.
+    screen->camera=320;
+    page.draw(*screen);
+    CHECK(screen->camera==0);
+    for(int id:{page.upper,page.lower}){
+        const auto& face=p::faces.at(id);
+        CHECK(id==page.upper?face.at.y+face.image.height==88:face.at.y==88);
+        model->tile(face.image,face.at,0);
+        for(int y=face.at.y;y<face.at.y+face.image.height;++y)
+            for(int x=face.at.x;x<face.at.x+face.image.width;++x)
+                CHECK(screen->pixels[y*320+x]==model->pixels[y*320+x]);
+    }
+    auto empty=std::make_unique<Screen>(*screen);
+    page.key('A');page.key('0');page.key('2');
+    CHECK(page.digits==U"02");
+    page.draw(*screen);
+    CHECK(screen->pixels!=empty->pixels);
+    page.key(8);
+    CHECK(page.input()&&page.digits.empty());
+    page.draw(*screen);
+    CHECK(screen->pixels==empty->pixels);
+    page.key('3');
+    for(int i=0;i<30;++i)page.step();
+    CHECK(page.input()&&page.digits==U"3");
+    page.stop();
+    CHECK(!page.active());
+    page.start();page.key(27);
+    waitForEnter();
+    page.key(10);
+    CHECK(page.input()&&page.digits.empty());
+    for(char digit:std::string("1990"))page.key(digit);
+    CHECK(page.digits==U"1990"&&!page.input()&&!page.waiting());
+    for(int i=1;i<15;++i){page.step();CHECK(page.active());}
+    page.step();
+    CHECK(!page.active());
+}
 static void checkPrologue(){
     namespace p=lookout::prologue;
     p::Opening intro;
@@ -761,6 +834,7 @@ static void checkPrologue(){
     intro.start();intro.stop();CHECK(!intro.active());
 }
 int main(){
+    checkHistoricalPage();
     checkPrologue();
     checkBobIdle();
     checkReturnTitles();

@@ -120,12 +120,12 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 90,OC_0991,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0001/LE/LF_0090/RO/OC_0991.sc,05fb263caa3110911e40abf99e224e33739f64f499b4771f9bed42e6f388652d
 90,OC_0992,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0001/LE/LF_0090/RO/OC_0992.sc,4f01154bc5e9a8f323cbdbf67781e4c6902ffe914e02c8dafcd642021321d744
 90,OC_0993,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0001/LE/LF_0090/RO/OC_0993.sc,7d19f274514b035038dc460ea2498134ba252ae9204a7463b8c99acd4979fb10
-90,SC_0150,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0150.sc,4e27c76b137878815852d7985b10eda099aff1ab745bd2eb5daed2d4d61cd9e6
-90,SC_0151,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0151.sc,d9b8101dd5b2b8bf35a144103082378d24cae211e4b3cf056863c9df2eae6413
-90,SC_0152,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0152.sc,ac54ea2d24a6fc9cb1100c22eff88eb973a610168f112fd63459cc86fd19e665
-90,SC_0153,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0153.sc,3cecfe49c62be203bc59a5f8ae20187fe1a04ba4899b728dbd0e17d127e68d82
-90,SC_0155,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0155.sc,03c369361c1473ca526cb1e17dc25cf2106ea04d358294ee228d707c53fdf96b
-90,SC_0156,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/SC_0156.sc,806524147da10b9bdb7a730dc0aa9bf2ec4633ecfe545f4a0b7a339888af6512
+90,SC_0150,parcial,game/cinematics/sala90.hpp,"Inicio histórico opcional, saludos, selección de caras, sorteo de fondo local y entrada de cuatro cifras",src/salas/DISK_0001/LE/LF_0090/SC_0150.sc,4e27c76b137878815852d7985b10eda099aff1ab745bd2eb5daed2d4d61cd9e6
+90,SC_0151,parcial,game/cinematics/sala90.hpp,"Inicio histórico opcional, saludos, selección de caras, sorteo de fondo local y entrada de cuatro cifras",src/salas/DISK_0001/LE/LF_0090/SC_0151.sc,d9b8101dd5b2b8bf35a144103082378d24cae211e4b3cf056863c9df2eae6413
+90,SC_0152,parcial,game/cinematics/sala90.hpp,"Inicio histórico opcional, saludos, selección de caras, sorteo de fondo local y entrada de cuatro cifras",src/salas/DISK_0001/LE/LF_0090/SC_0152.sc,ac54ea2d24a6fc9cb1100c22eff88eb973a610168f112fd63459cc86fd19e665
+90,SC_0153,parcial,game/cinematics/sala90.hpp,"Inicio histórico opcional, saludos, selección de caras, sorteo de fondo local y entrada de cuatro cifras",src/salas/DISK_0001/LE/LF_0090/SC_0153.sc,3cecfe49c62be203bc59a5f8ae20187fe1a04ba4899b728dbd0e17d127e68d82
+90,SC_0155,parcial,game/cinematics/sala90.hpp,"Inicio histórico opcional, saludos, selección de caras, sorteo de fondo local y entrada de cuatro cifras",src/salas/DISK_0001/LE/LF_0090/SC_0155.sc,03c369361c1473ca526cb1e17dc25cf2106ea04d358294ee228d707c53fdf96b
+90,SC_0156,parcial,game/cinematics/sala90.hpp,"Inicio histórico opcional, saludos, selección de caras, sorteo de fondo local y entrada de cuatro cifras",src/salas/DISK_0001/LE/LF_0090/SC_0156.sc,806524147da10b9bdb7a730dc0aa9bf2ec4633ecfe545f4a0b7a339888af6512
 96,EN,parcial,game/rooms/costa.hpp,Entrada al primer capítulo y presentación de la portada a pantalla completa,src/salas/DISK_0001/LE/LF_0096/RO/EN.sc,ae524b84fd382965cb5669c5090ad9176cea12b3a7dc3f72102d18ef4e964f7f
 96,EX,parcial,game/rooms/costa.hpp,Salida de la portada de la primera parte y recuperación de la vista del muelle,src/salas/DISK_0001/LE/LF_0096/RO/EX.sc,752d7b19c5906cf34ab2016f5f32de5b9c7858b5fb9a27a598985c651475bf1f
 96,LS_0200,parcial,game/rooms/costa.hpp,"Tema 104, espera por duración o salto de portada y entrada al muelle",src/salas/DISK_0001/LE/LF_0096/RO/LS_0200.sc,dd3d8f3918a147b2986c374e160e520cb5740e948f8f5ec698c69c4801e24714

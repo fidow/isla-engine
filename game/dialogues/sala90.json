@@ -1,0 +1,30 @@
+{
+  "greetings": [
+    "¡HOLA!  ",
+    "CASIANO QUE TAL ^",
+    "^Como ves ya esta desprotegido el programa."
+  ],
+  "enter": [
+    "Pulsa ENTER para continuar^"
+  ],
+  "prompt": [
+    "Saludos a todos :    XXXX"
+  ],
+  "variants": [
+    "Eso esta bastante bien Casiano    ",
+    "¡Que tal Jesus como vas",
+    "Quien eres Rafa que no te veo  ¡Hola!"
+  ],
+  "spaces": [
+    "       ",
+    "        ",
+    "       ",
+    "          ",
+    "        ",
+    "         ",
+    "       "
+  ],
+  "reply": [
+    " Bueno escribe lo que quieras...   {spaces} "
+  ]
+}

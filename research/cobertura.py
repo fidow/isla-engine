@@ -31,6 +31,7 @@ island='game/rooms/isla.hpp'
 landing='game/cinematics/playa.hpp'
 partial(10,'EN EX LS201','engine/platform/main.cpp','Presentación opcional, fin por entrada del jugador y retorno a la escena conservada')
 partial(10,'LS202 LS203 LS204','game/cinematics/portada.hpp','Nubes, once destellos y barrido de la marca en la presentación VGA')
+partial(90,'SC150 SC151 SC152 SC153 SC155 SC156','game/cinematics/sala90.hpp','Inicio histórico opcional, saludos, selección de caras, sorteo de fondo local y entrada de cuatro cifras')
 partial(10,'SC149','game/cinematics/prologo.hpp','Presentación musical AD opcional, cámara, rótulos, título, 17 cartelas y final de la pista 110')
 partial(51,'LS210','game/rooms/circo.hpp','Secuencia aislada de la cacerola y rechazo de otros objetos. Sin llamada inicial identificada')
 partial(70,'LS202','game/cinematics/raiz.hpp','Bucle aislado de Bob con nueve pasos de caída. Sin llamada inicial identificada')
