@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.79 · Paletas de personajes del modo 4
+
+Se aplican las sustituciones de los ocho trajes identificados en 15 guiones. Stan y Meathook usan sus paletas locales en las escenas correspondientes. La escultura, la ola, el cañón, el personaje del mapa, los ruidos del despacho y el impacto final mantienen sus tablas separadas del fondo.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `terraza.py`, `luces_stan.py` y `despacho.py`. Se comprobaron los siete ángulos de la escultura en ambos modos y la recuperación de los colores de Stan al volver a VGA.
+
+El contraste con capturas DOS en todas las escenas queda pendiente.
+
 ## 0.62.78 · Luz de sala y variantes de vídeo
 
 SC 5 restablece la iluminación a 11 al entrar. F8 permite ensayar la oscuridad con L y probar la respuesta de Mirar del cartel del muelle. El modo 4 global cambia las tintas de la sala 90, omite las nubes y su espera en la presentación y activa el diálogo de la primera visita a la grieta.

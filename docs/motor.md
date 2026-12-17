@@ -1,5 +1,9 @@
 # Compilar y jugar con el motor independiente
 
+## Colores de los personajes
+
+Pulsa **F8 → C → F8** para alternar el modo 4. En la terraza, el índice 6 de la escultura pasa a la tinta 12 y el mismo índice del fondo pasa a la 14. Los cambios de traje se expresan al dibujar el actor con `renderMode4`, mediante pares de índice local y tinta de sala. El motor conserva las dieciséis entradas originales del atlas compartido y usa una copia local para cada dibujo. El índice de píxel 0 sigue siendo transparente.
+
 ## Iluminación y variantes de vídeo
 
 Para probar la oscuridad, pulsa **F8 → 2** para ir al muelle. Pulsa **F8 → L → F8** o toca el botón de luz en la esquina inferior izquierda del menú. Elige Mirar y pulsa el cartel electoral. Guybrush responde «Está demasiado oscuro». Repite el atajo para encender la luz. La siguiente sala vuelve a la iluminación normal. Este ajuste de depuración no se guarda.

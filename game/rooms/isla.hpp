@@ -158,7 +158,7 @@ inline MapCaption label(const Actor& hero,Point cursor,bool circusDiscovered,int
 }
 inline void render(Screen& screen,const Actor& hero,Point cursor,bool circusDiscovered,int nameTicks,
                    bool discovered=false,bool yardKnown=false,bool showLabel=true){
-    hero.render(screen,0,255,false,false,&traveller);
+    hero.renderMode4(screen,{{0,15}},0,255,false,false,&traveller);
     if(showLabel)label(hero,cursor,circusDiscovered,nameTicks,discovered,yardKnown).draw(screen);
 }
 }

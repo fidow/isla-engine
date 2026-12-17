@@ -320,6 +320,12 @@ Después de generar las cuatro distribuciones locales, ejecuta `python tests/dis
 
 [La prueba de correspondencia](sopa.py) compara el código nuevo y los textos de la olla con los volcados de las salas 14 y 19. OC 176 comprueba el bit 531 y suma los indicadores 427 a 434 en la variable 259. Al alcanzar ocho llama a SC 105, que pasa por la sala 87, vuelve a la cocina e instala LS 201 y LS 202 para el despertar. La entrada a cubierta detecta el valor 1 de la variable 258, ejecuta LS 206 y lo cambia a 2. El destino del paseo es (326,121). La reconstrucción conserva el avistamiento en ISLA 23. Faltan combinaciones secundarias y comparar animaciones, audio y tiempos con la copia de referencia.
 
+## Paletas de actores
+
+`python -B research/colores_actores.py` coteja las comparaciones de igualdad con el modo 4, las órdenes de paleta de actor y la asignación de traje anterior en los listados. Contrasta los bytes de los discos, los bloques CO señalados por el directorio 0C, las paletas editables y las celdas PNG. La prueba cubre 29 órdenes en 15 guiones. Los trajes 2 y 21 pertenecen a Meathook y Stan, el 3 al viajero del mapa, el 8 a la crecida, el 57 al cañón, el 58 a la escultura, el 89 a los ruidos del despacho y el 117 al impacto final.
+
+La presencia del índice en el atlas no demuestra que aparezca en cada fotograma. El viajero mantiene transparente el índice 0 y el índice 1 del traje 21 ya corresponde al negro. La auditoría comprueba los datos originales por separado de las pruebas de dibujo.
+
 ## Iluminación de entrada
 
 `python -B research/iluminacion.py` verifica en los discos el registro de SC 5 en SC 1, su instrucción 70, las tres escrituras locales del mismo valor y la bifurcación de SC 2 en 0140. Solo se ha identificado la máscara 11 en la aventura. Las máscaras 0, 2 y 8 se ejercitan en pruebas del render. El bit 2 controla el fondo y los objetos, el 8 la paleta de los trajes. Con los colores de traje apagados, el índice local 12 se dibuja en negro y el resto de píxeles opacos en gris. El panel y la tinta del diálogo siguen visibles. El contraste con capturas DOS queda pendiente.

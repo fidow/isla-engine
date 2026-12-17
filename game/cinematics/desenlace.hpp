@@ -422,7 +422,12 @@ struct Finale {
             return;
         }
         if(stage==Crash){
-            if(tick>=30)for(auto suit:{&impact,&shards})actor(*suit,270,93,Front,6,(tick-30)*3);
+            if(tick>=30){
+                // SC 130 aplica los colores al actor 12, solo en el traje 117.
+                Actor hit{impact,{270,93},Front,{},(tick-30)*3,6};
+                hit.renderMode4(s,{{1,3},{4,5},{6,15},{7,7}},0,255,false);
+                actor(shards,270,93,Front,6,(tick-30)*3);
+            }
             return;
         }
         if(here.room==59){

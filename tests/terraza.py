@@ -16,7 +16,12 @@ background=Image.open(assets/'backgrounds/0016.png')
 
 # Omitir el centro donde Guybrush se superpone a las rocas y la franja del diálogo.
 points=[(x,y) for x in range(180,305) if not 240<=x<280 for y in range(72,110)]
-def model(angle):
+def model(angle,mode4=False):
+    inks=costume['palette'].copy()
+    room=list(range(256))
+    if mode4:
+        inks[6]=12
+        room[6],room[14],room[2]=14,0,5
     cell=costume['actions'][str(4*angle+2)]['0']['frames'][0]
     f=costume['frames'][cell]
     colors=[]
@@ -25,7 +30,7 @@ def model(angle):
         pixel=0
         if 0<=u<f['w'] and 0<=v<f['h']:
             pixel=sprites.getpixel((u+f['u'],v+f['v']))
-        colors.append(palette[costume['palette'][pixel] if pixel else background.getpixel((x,y))])
+        colors.append(palette[inks[pixel] if pixel else room[background.getpixel((x,y))]])
     return tuple(colors)
 
 reference={angle:model(angle) for angle in range(1,8)}
@@ -97,6 +102,23 @@ with sync_playwright() as pw:
     turn(left,None,7,True)
     turn(right,'s',6)
     turn(left,None,5)
+    def toggle():
+        for key in ('F8','c','F8'):
+            page.keyboard.press(key)
+            page.wait_for_timeout(180)
+
+    # El fondo y el traje 58 dan usos distintos al índice 6.
+    vga=reference
+    toggle()
+    reference={angle:model(angle,True) for angle in range(1,8)}
+    expect(5)
+    for angle in range(4,0,-1):
+        turn(left,'y',angle)
+    for angle in range(2,8):
+        turn(left,'s',angle)
+    toggle()
+    reference=vga
+    expect(7)
     assert not errors,errors
     browser.close()
-    print('OK siete ángulos, dos topes y clic secundario en ambas mitades de la escultura')
+    print('OK siete ángulos en VGA y modo 4, dos topes y clic secundario en ambas mitades de la escultura')

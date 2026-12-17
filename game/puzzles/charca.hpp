@@ -82,8 +82,8 @@ struct RiverState {
         auto& room=center::scene;
         s.camera=0;s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         int frame=elapsed/6;
-        Actor{riverWave,{112,132},Front,{},(frame<31?frame:frame-31)*5,frame<31?3:4}.render(s,0,255,false);
-        if(frame>=16)Actor{hiker,{148,151},hero.facing}.render(s,0,255,false);
+        Actor{riverWave,{112,132},Front,{},(frame<31?frame:frame-31)*5,frame<31?3:4}.renderMode4(s,{{3,15}},0,255,false);
+        if(frame>=16)Actor{hiker,{148,151},hero.facing}.renderMode4(s,{{0,15}},0,255,false);
     }
     void drawFocus(Screen& s,const Actor& hero)const{
         hero.render(s,0,255,false);

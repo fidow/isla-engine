@@ -279,7 +279,8 @@ struct Yard:BranchDialogue {
         if(!busy())return;
         auto index=nearest(scene.map,stan.pos).area;
         auto& area=scene.map.areas[index];
-        stan.render(screen,0,scene.actorScale(area,stan.pos.y),area.depth,speaking()&&pages.current().voice==Voice::Other);
+        stan.renderMode4(screen,{{1,0},{11,0},{7,0}},0,scene.actorScale(area,stan.pos.y),area.depth,
+                         speaking()&&pages.current().voice==Voice::Other);
     }
 };
 }

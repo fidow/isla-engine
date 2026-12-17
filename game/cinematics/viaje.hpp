@@ -157,11 +157,15 @@ struct Voyage {
         if(!onDeck()){
             hull.render(s,0,255,false);
             if(splash)spray.render(s,0,255,false);
-            if(scene.phase==Phase::Handover)dealer.render(s,0,255,false,speaking(Speaker::Stan));
+            if(scene.phase==Phase::Handover)
+                dealer.renderMode4(s,{{1,0},{11,0},{7,0}},0,255,false,speaking(Speaker::Stan));
         }else s.tile(deck::img263,{304,32},0);
         if(onDeck()||scene.phase>=Phase::OtisArrives)prisoner.render(s,0,255,false,speaking(Speaker::Otis));
         if(onDeck()||scene.phase>=Phase::CarlaArrives)master.render(s,0,255,false,speaking(Speaker::Carla));
-        if(onDeck()||scene.phase>=Phase::MeathookArrives)sailor.render(s,0,255,false,speaking(Speaker::Meathook));
+        // EN 19 reinicia al actor 8 sin la sustitución de paleta de LS 200 del muelle.
+        if(onDeck())sailor.render(s,0,255,false,speaking(Speaker::Meathook));
+        else if(scene.phase>=Phase::MeathookArrives)
+            sailor.renderMode4(s,{{7,0}},0,255,false,speaking(Speaker::Meathook));
         player.render(s,0,255,false,speaking(Speaker::Guybrush),manual?&pier::reader:nullptr);
         if(pages.empty())return;
         auto& actor=voice==Speaker::Stan?dealer:voice==Speaker::Otis?prisoner:voice==Speaker::Carla?master:

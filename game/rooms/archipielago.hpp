@@ -436,7 +436,8 @@ struct Atlas {
             if(l==L::North&&dock==L::NorthBeach)s.tile(north::img79,{264,152},0);
             if(hasMonkey(l,gap))visit.tiny.render(s,0,255,false);
         }
-        hero.render(s,0,255,false,false,gap.rowing?&rowboat:&hiker);
+        if(gap.rowing)hero.render(s,0,255,false,false,&rowboat);
+        else hero.renderMode4(s,{{0,15}},0,255,false,false,&hiker);
         if(l==flightRoom&&!gap.rowing)drawVultures(s,vultures);
         mapLabel(l,cursor,hero,gap,visit).draw(s);
     }
@@ -455,7 +456,7 @@ struct Atlas {
                 auto& [pixels,at]=terrace::layers.at(291);
                 s.tile(pixels,at,0);
             }
-            Actor{sculpture,{256,110},Front,{},tick,art.angle}.render(s,0,255,false);
+            Actor{sculpture,{256,110},Front,{},tick,art.angle}.renderMode4(s,{{6,12}},0,255,false);
         }
         if(l==L::Fort){
             if(!(gap.acquired()&2))s.tile(fort::img842,{136,120},0);
@@ -466,7 +467,7 @@ struct Atlas {
             }
             // El traje 57 reserva la acción 3 para el vuelco, no para el reposo.
             Actor cannon{fortCannon,{203,121},Front,{},(15-cannonTicks)*5,cannonTicks?3:spilled()?4:0};
-            cannon.renderActions(s,0,255,false,fortCannon,0,nullptr,false,0,0,{},false);
+            cannon.renderActions(s,0,255,false,fortCannon,0,nullptr,false,0,0,{},false,-1,{},{{8,3}});
         }
         if(l==L::WestBeach){
             s.tile(coast::img21,{0,0},0);s.tile(coast::img22,{0,64},0);s.tile(coast::img23,{56,80},0);

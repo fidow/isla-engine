@@ -1,6 +1,8 @@
 #pragma once
 #include "engine/graphics/screen.hpp"
 #include <span>
+#include <initializer_list>
+#include <utility>
 #include "engine/navigation/path.hpp"
 namespace isla {
 enum Direction { Left,Right,Front,Back };
@@ -38,14 +40,27 @@ struct Actor {
     void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,int overlay=0,int expression=0,int overlayTick=-1)const{
         renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,overlay,expression,{},true,overlayTick);
     }
+    using ColorChanges=std::initializer_list<std::pair<Byte,Byte>>;
+    void renderMode4(Screen& screen,ColorChanges changes,int top,int scale,int depth,bool talking=false,
+                     const Costume* alternate=nullptr,int overlay=0,int expression=0,int overlayTick=-1)const{
+        renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,
+                      overlay,expression,{},true,overlayTick,{},changes);
+    }
     struct ActionSample { int action,age; };
     // Varios personajes pueden compartir un atlas con series de acciones y colores distintos.
     void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
                        int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0,
                        std::span<const int> extra={},bool includeMovement=true,int overlayTick=-1,
-                       std::span<const ActionSample> previous={})const{
+                       std::span<const ActionSample> previous={},ColorChanges mode4={})const{
         auto atlas=clothes.atlas;
         if(colors)atlas.colors=colors;
+        // La tabla de 16 tintas pertenece a esta aparición, nunca al atlas compartido.
+        std::array<Byte,16> local;
+        if(screen.mode4&&mode4.size()){
+            for(Byte i=0;i<16;++i)local[i]=atlas.colors?atlas.colors[i]:i;
+            for(auto [index,color]:mode4)local.at(index)=color;
+            atlas.colors=local.data();
+        }
         std::array<int,16> layers;
         layers.fill(-1);
         auto apply=[&](int action,int age=-1){

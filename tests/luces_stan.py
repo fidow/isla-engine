@@ -82,6 +82,23 @@ with sync_playwright() as pw:
     page.wait_for_timeout(200)
     key('5')
     check(False)
+    # Fijar el reloj al terminar el paseo. En el área del cuerpo, los
+    # índices 7 y 228 del traje 21 se vuelven negros. El fondo no aplica
+    # ninguna de esas dos sustituciones.
+    page.wait_for_timeout(2200)
+    key('Space')
+    def toggle():
+        for name in ('F8','c','F8'):key(name)
+    region=(78,75,120,123)
+    normal=frame().crop(region)
+    toggle()
+    changed=frame().crop(region)
+    pairs=list(zip(normal.getdata(),changed.getdata()))
+    for index in (7,228):
+        assert pairs.count((tuple(palette[index]),tuple(palette[0])))>0,index
+    toggle()
+    assert frame().crop(region).tobytes()==normal.tobytes()
+    key('Space')
     lights(True)
     check(True)
     lights(False)

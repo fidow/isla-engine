@@ -20,6 +20,45 @@ static bool indicaciones(){
            Maze::facingProbe({20,60},{31,61})==Front&&
            Maze::facingProbe({20,60},{32,59})==Right;
 }
+static bool coloresActores(){
+    using namespace lookout;
+    using namespace isla;
+    std::array<Color,256> paletteProbe{};
+    for(int i=0;i<256;++i)paletteProbe[i]=0xff000000u+i;
+    auto s=std::make_unique<Screen>(paletteProbe.data(),estate::foyer::scene.mask,font);
+    auto expected=std::make_unique<Screen>(paletteProbe.data(),estate::foyer::scene.mask,font);
+    estate::OfficeEffects noise;
+    noise.pose=6;
+    noise.pos={160,75};
+    const auto& burst=estate::foyer::burst;
+    Actor mark{burst,noise.pos,Front,{},0,6};
+    std::array<Byte,16> original{};
+    std::copy_n(burst.atlas.colors,16,original.begin());
+    auto adjusted=original;
+    adjusted[1]=adjusted[9]=3;
+    adjusted[4]=adjusted[12]=5;
+    for(bool enabled:{false,true,false}){
+        s->pixels.fill(0);
+        expected->pixels.fill(0);
+        s->mode4=enabled;
+        noise.draw(*s);
+        mark.renderActions(*expected,0,255,0,burst,0,(enabled?adjusted:original).data());
+        if(s->pixels!=expected->pixels)return false;
+        if(enabled){
+            expected->pixels.fill(0);
+            mark.render(*expected,0,255,0);
+            if(s->pixels==expected->pixels)return false;
+        }
+    }
+    // El índice 0 del viajero sigue siendo transparente al cambiar la tinta.
+    s->mode4=true;
+    s->pixels.fill(0);
+    expected->pixels.fill(0);
+    Actor traveller{island::traveller,{160,75},Front,{}};
+    traveller.renderMode4(*s,{{0,15}},0,255,0);
+    traveller.render(*expected,0,255,0);
+    return s->pixels==expected->pixels&&std::equal(original.begin(),original.end(),burst.atlas.colors);
+}
 static bool prologoModo4(){
     using namespace lookout;
     namespace p=lookout::prologue;
@@ -95,6 +134,7 @@ static bool coloresSala(){
            check(woods::clearings.at(218).room->background,{{15,8},{15,14},{5,4}});
 }
 int main(){
+    if(!coloresActores())return 765;
     if(!prologoModo4())return 764;
     if(!coloresSala())return 763;
     if(!indicaciones()){std::fputs("LS 207: dirección del navegante\n",stderr);return 1;}

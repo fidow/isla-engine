@@ -316,7 +316,7 @@ struct House:BranchDialogue {
             }
         }else drawTile(487);
         if(doorOpen)drawTile(477);
-        host.render(s,0,255,true,speaking()&&pages.current().voice==Voice::Other);
+        host.renderMode4(s,{{7,0}},0,255,true,speaking()&&pages.current().voice==Voice::Other);
     }
 };
 }

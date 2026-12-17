@@ -114,7 +114,8 @@ struct OfficeEffects {
     void draw(Screen& screen)const{
         if(!pose)return;
         Actor mark{foyer::burst,pos,Front,{},age*5/3,pose};
-        mark.render(screen,0,255,0);
+        // LS 207 y 219 comparten el traje 89 del actor 12.
+        mark.renderMode4(screen,{{1,3},{9,3},{4,5},{12,5}},0,255,0);
     }
 };
 }
