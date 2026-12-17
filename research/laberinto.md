@@ -63,6 +63,14 @@ SC171 cambia los verbos y la frase a 4, el inventario a 4 y 12 y la paginación 
 
 OC732 0021–0031 consulta el bit 383. En la sala 25, SC103 0572–0597 cambia el nombre del objeto 783 y pone ese bit al entregar la botella. En el motor esta condición es RootReturn::bottle. La prueba de tests/debug.cpp pulsa la misma cueva con y sin botella. La segunda variante del estado se prepara en memoria para aislar la condición y no demuestra un recorrido completo.
 
+## Bob en el acantilado de la sala 70
+
+[LS202 del acantilado](../src/salas/DISK_0006/LE/LF_0070/RO/LS_0202.sc) describe un bucle para el actor 6. Ordena la postura 3, espera 180 unidades de reloj (tres segundos), pasa a la postura 7 durante nueve cesiones y vuelve a empezar. Es un guion local distinto del LS202 que mueve la cámara de la sala 39.
+
+No se ha identificado una llamada a ese bucle en la sala 70. [EN, 006B–00B7](../src/salas/DISK_0006/LE/LF_0070/RO/EN.sc) oculta el barco cuando está activo el bit 383 e inicia [LS201](../src/salas/DISK_0006/LE/LF_0070/RO/LS_0201.sc). Este coloca al actor 6 con el traje 54 en (158,99), espera a que terminen LS200 y SC108 e inicia LS204 en 003E. El objeto 923 también remite a LS204 en 0049. Las llamadas globales a `startScript(202,...)` en SC49, SC89, SC90, SC105 y SC149 corresponden a otras escenas. En SC75, 0084 detiene el guion 202 antes de entrar al acantilado en 0273.
+
+Los gestos visibles sí tienen llamadas explícitas en [LS204](../src/salas/DISK_0006/LE/LF_0070/RO/LS_0204.sc). La secuencia 7 a 3 ocurre en 0048–0054, 020A–021B, 0258–0269, 0314–0320, 0930–0941 y 0A24–0A35. Las acciones 28 y 29 del [traje 54](../assets/animations/0054.json) contienen las celdas 39 a 47 sin repetición. [RootReturn](../game/cinematics/raiz.hpp) asocia estos gestos a las intervenciones y [la prueba de GhostTalk](../tests/debug.cpp) comprueba los nueve pasos del saludo. Activar además LS202 produciría movimientos periódicos sin una llamada demostrada. Queda pendiente confirmar si existe alguna activación indirecta en ejecución.
+
 ## Detalles examinables (0.59.0)
 
 `python research/detalles_laberinto.py --check` comprueba [el inventario de reacciones](detalles-laberinto.json) a partir de los listados de 39 y las posiciones de LS200 y LS201. Son quince objetos en veintiuna posiciones. El motor utiliza las posiciones de las capas de game/rooms/laberinto.json y el texto de game/dialogues/playa.json. No carga los listados ni el inventario de investigación.

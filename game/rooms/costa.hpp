@@ -80,6 +80,8 @@ class Coast : public Mirador {
         if(dest==Location::Bar&&location!=Location::Kitchen){
             if(barTalk.memory.allTrials())service.reset(0,0);
             else service.start(town);
+        }else if(dest==Location::Bar&&!barTalk.memory.allTrials()){
+            service.resume(town);
         }
         if(dest==Location::Jail)prison.resetRat();
         if(location==Location::Deck&&dest!=location){
@@ -2564,6 +2566,10 @@ public:
             return;
         }
         pending=hit(p);
+        if(location==Location::Bar&&!barTalk.memory.allTrials()){
+            if(pending&&pending->id==323)service.waitBehindCurtain();
+            else service.resume(town);
+        }
         if(location==Location::Galley&&!secondary&&actions.selected==Verb::Use&&pending&&pending->id==176&&food.selected<0){
             food.selected=176;pending=nullptr;hero.path.clear();return;
         }
@@ -2977,7 +2983,9 @@ public:
                     service.warning=false;
                     if(!service.phase)service.reset(300,town.random(29));
                 }
-            }else if(!(pending&&pending->id==323&&service.behind())){
+            }else if(pending&&pending->id==323&&service.behind()){
+                service.waitBehindCurtain();
+            }else if(!service.waiting){
                 service.watchTable(hero.pos,town);
                 service.step();
                 if(!service.phase&&!service.delay&&!service.open&&service.elapsed)service.start(town);

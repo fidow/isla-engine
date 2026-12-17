@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.17 · El cocinero tras la cortina y el eco del circo
+
+El cocinero espera tras la cortina al seleccionar la puerta de la cocina. Se mantiene detenido al acabar la orden y al guardar y cargar. Otra orden sobre el escenario reanuda el servicio desde esa posición con un nuevo sorteo de mesa. Al volver de la cocina también se reanuda el servicio. Véase [la secuencia en la sala 28](research/cortina.md).
+
+En [el circo](research/circo.md), Guybrush cambia de pose al seguir a los hermanos. Se recuperan tres pausas antes de las instrucciones y cuatro entre las dos frases del eco. La segunda es texto que permanece visible durante la vuelta hacia el cañón. Su posición es aproximada. No se ha encontrado una llamada a LS 210 del circo ni a LS 202 del acantilado, así que las dos rutinas siguen pendientes de evidencia de ejecución.
+
+`tests/pueblo.cpp` cubre el guardado tras cerrar la puerta, el reinicio del recorrido, el casco, las pausas y la omisión de la secuencia del eco. La tabla de trazabilidad recoge 1061 de 1649 bloques con correspondencia parcial. Este recuento no mide la fidelidad total del juego.
+
 ## 0.62.16 · Ramas y páginas de conversación
 
 Cada personaje de F7 admite hasta 24 preguntas agrupadas por tema. Los campos opcionales `topic` y `nextTopic` se guardan en cada pregunta. Las conversaciones antiguas comienzan en `inicio` y permanecen ahí al avanzar. El editor permite ordenar preguntas y detecta destinos ausentes o temas inaccesibles sin evaluar las variables. El servidor admite hasta 4 MiB al guardar el reparto para que quepan los diálogos de los 32 actores.

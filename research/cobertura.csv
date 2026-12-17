@@ -133,7 +133,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 28,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/EX.sc,9e1ddd5eb26fa9eab66adfc5b86f831a9b4cb4e2aa655d2d83211686477cf4d9
 28,LS_0200,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/LS_0200.sc,be8cc387bf5afee5ac8ee1413ce26402e909c5c43685df71a277ed3e4273f241
 28,LS_0201,parcial,game/rooms/costa.hpp,Cámara y cortina,src/salas/DISK_0002/LE/LF_0028/RO/LS_0201.sc,3d36b42d771f4ec4335ae5ea130a2fdecd1e8a361c86b6885501dc894af6eb18
-28,LS_0202,sin revisar,,,src/salas/DISK_0002/LE/LF_0028/RO/LS_0202.sc,b5e6631a07d0660ef8538e5af6914d5ca7465ab2390a1c63a12a626680231146
+28,LS_0202,parcial,game/rooms/costa.hpp,Selección de la puerta 323 y reanudación del recorrido del cocinero al pulsar en otra zona,src/salas/DISK_0002/LE/LF_0028/RO/LS_0202.sc,b5e6631a07d0660ef8538e5af6914d5ca7465ab2390a1c63a12a626680231146
 28,LS_0203,parcial,game/rooms/costa.hpp,Acceso a la cocina y salida,src/salas/DISK_0002/LE/LF_0028/RO/LS_0203.sc,537ffd2bcc78e051f80e1e9787d934b7ecf0e27cd9f0732f0c587413fef1e107
 28,LS_0204,parcial,game/rooms/pueblo.hpp,"Comensales al entrar, fuego y ciclos de animación del bar",src/salas/DISK_0002/LE/LF_0028/RO/LS_0204.sc,82f08698c7492987abc2e382bc4398f70d3022397fa0627c82aac9db05127a29
 28,LS_0205,parcial,game/rooms/cocina.hpp,Aparición y esperas del cocinero,src/salas/DISK_0002/LE/LF_0028/RO/LS_0205.sc,8424f32ab836d3e75730e5bf6004ead0226765dd3427f84551410af849a1ded4

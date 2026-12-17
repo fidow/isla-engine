@@ -1184,6 +1184,42 @@ int main(){
     for(int tick=0;tick<600&&!game.service.behind();++tick)game.step();
     CHECK(game.service.behind()&&game.service.open);
     save();
+    {
+        // LS 203 detiene al cocinero al señalar la puerta. LS 202 no reinicia
+        // su recorrido por el mero hecho de haber terminado de cerrar.
+        auto visit=loadGame(saveGame(game));CHECK(visit);
+        auto& chef=visit->service;
+        auto at=chef.cook.pos;
+        CHECK(at.x<=310&&visit->screen.camera==320);
+        visit->click({284,92},true);
+        CHECK(chef.waiting&&chef.cook.path.empty());
+        for(int i=0;i<180;++i)visit->step();
+        CHECK(chef.cook.pos==at&&chef.waiting&&!chef.open);
+        auto record=saveGame(*visit);
+        auto marker=record.find(" @CURTAIN");CHECK(marker!=std::string::npos);
+        auto resumed=loadGame(record);
+        CHECK(resumed&&resumed->service.waiting&&resumed->service.cook.pos==at);
+        CHECK(resumed->service.cook.path.empty()&&saveGame(*resumed)==record);
+        record.replace(marker+1,8,"@CURTAIX");
+        CHECK(!loadGame(record));
+        resumed->click({284,92},true);
+        for(int i=0;i<90;++i)resumed->step();
+        CHECK(resumed->service.waiting&&resumed->service.open);
+        auto seed=resumed->town.seed;
+        resumed->click({185,125});
+        auto& resumedChef=resumed->service;
+        CHECK(!resumedChef.waiting&&resumedChef.departure==at&&resumedChef.elapsed==0);
+        CHECK(resumedChef.phase==2&&seed!=resumed->town.seed);
+        // El desvío ya puede guardarse antes del primer paso del cocinero.
+        resumed->hero.path.clear();resumed->pending=nullptr;
+        auto initial=saveGame(*resumed);
+        CHECK(initial.find("@DETOUR")!=std::string::npos);
+        auto copy=loadGame(initial);
+        CHECK(copy&&copy->service.cook.pos==at&&copy->service.cook.path==resumedChef.cook.path);
+        CHECK(!copy->service.waiting&&copy->service.elapsed==0);
+        for(int i=0;i<8;++i)resumed->step();
+        CHECK(resumedChef.cook.pos!=at);
+    }
     walk(284,92,false,90);
     CHECK(game.location==Kitchen);
     save();
@@ -1392,6 +1428,22 @@ int main(){
         CHECK(game.food.place[Kitchen::Meat]==Kitchen::Bag);
         game.skip();
     }
+    // LS 200 también admite Usar la cacerola directamente en el inventario.
+    {
+        auto show=game.show;
+        auto hero=game.hero;
+        auto food=game.food;
+        auto town=game.town;
+        game.key('u');
+        auto actions=game.actions;
+        show.click({170,175},game.screen,actions,food,hero,false);
+        CHECK(show.phase==ShowItem&&actions.selected==Verb::Walk);
+        for(int i=0;i<60&&show.phase!=Approval;++i)
+            show.step(hero,game.screen,town,food,game.purse,game.effects);
+        CHECK(show.phase==Approval&&hero.pose==6&&!show.lines.empty());
+        CHECK(show.lines.current().pose==4&&show.lines.current().text==circus::script.at(circus::Cue::valid).front());
+        CHECK(food.place[Kitchen::Pan]==Kitchen::Bag);
+    }
     game.key('g');game.click({170,175});
     game.click({148,105});
     waitFor(TryOn);
@@ -1410,6 +1462,34 @@ int main(){
         game.draw();game.step();
     }
     CHECK(game.show.phase==Follow&&game.hero.pose==0&&game.food.place[Kitchen::Pan]==Kitchen::Bag);
+    game.click({80,60});game.step();
+    CHECK(game.show.phase==Follow&&game.hero.pose==8&&!game.show.lines.empty()&&game.show.lines.current().pose==4);
+    game.click({80,60});game.step();
+    CHECK(game.show.phase==WalkAcross&&game.hero.pose==6&&!game.hero.path.empty());
+    waitFor(AtCannon);
+    CHECK(game.hero.pose==0&&game.hero.facing==Front&&game.show.bill.facing==Back&&game.show.alfredo.facing==Left);
+    for(int i=0;i<3;++i){
+        CHECK(game.show.phase==AtCannon&&game.show.lines.empty());
+        game.step();
+    }
+    CHECK(game.show.phase==Echo&&game.show.lines.remainingPages()==3);
+    {
+        auto skipped=game.show;
+        skipped.skip();
+        CHECK(skipped.phase==Prepare&&skipped.lines.empty()&&skipped.echo.empty());
+    }
+    for(int i=0;i<3;++i)game.click({80,60});
+    for(int i=0;i<100&&game.show.phase==Echo;++i)game.step();
+    CHECK(game.show.phase==CallOut&&game.hero.facing==Right&&game.show.lines.remainingPages()==1);
+    CHECK(game.show.lines.current().text==U"ECO");
+    game.click({80,60});game.step();
+    for(int i=0;i<4;++i){
+        CHECK(game.show.phase==EchoPause&&game.show.echo.empty());
+        game.step();
+    }
+    CHECK(game.show.phase==Prepare&&!game.show.echo.empty()&&game.show.echo.current().text==U"eco");
+    game.step();
+    CHECK(!game.hero.path.empty()&&!game.show.echo.empty());
     waitFor(Perform);
     game.effects=audio::Effects{};
     CHECK(game.hero.pose==8&&game.music()==&circusMusic);

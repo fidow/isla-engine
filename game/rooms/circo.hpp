@@ -7,7 +7,7 @@
 namespace lookout::circus {
 enum class Phase {
     Enter, Interrupt, Approach, Offer, Price, Helmet, Give, ShowItem, TryOn, Approval, RemovePan, Follow, WalkAcross,
-    Echo, Prepare, FaceFront, Perform, Flight, Landed, Relief, Check, Answer, Pay, Farewell, Exit
+    AtCannon, Echo, CallOut, EchoPause, Prepare, FaceFront, Perform, Flight, Landed, Relief, Check, Answer, Pay, Farewell, Exit
 };
 struct Show {
     static constexpr int fee=478;
@@ -15,7 +15,7 @@ struct Show {
     Phase phase=Phase::Enter;
     Actor bill{brothers,{100,110},Right},alfredo{brothers,{115,110},Left};
     Actor airborne{stunt,{239,36},Front};
-    Dialogue lines,argument;
+    Dialogue lines,argument,echo;
     int ticks=0,flame=0,flicker=0,dispute=0;
     bool music=true;
     void change(Phase next){phase=next;ticks=0;}
@@ -38,7 +38,7 @@ struct Show {
     void start(Actor& hero,Screen& screen){
         change(Phase::Enter);
         music=true;dispute=0;flame=-1;flicker=0;
-        lines.clear();argument.clear();
+        lines.clear();argument.clear();echo.clear();
         // LS 204 reinicia ambos actores incluso al volver tras rechazar la oferta.
         bill.path.clear();alfredo.path.clear();
         bill.tick=alfredo.tick=0;
@@ -95,6 +95,8 @@ struct Show {
     void skip(){
         lines.clear();
         if(phase==Phase::Enter)argument.clear();
+        // LS 207, 0E43–0EC3. La omisión detiene también el guion del eco.
+        if(phase==Phase::Echo||phase==Phase::CallOut||phase==Phase::EchoPause)change(Phase::Prepare);
     }
     bool inventory()const{return phase==Phase::Give&&lines.empty();}
     // LS 200. Al dar un objeto responde el hermano señalado. Usar la
@@ -142,7 +144,11 @@ struct Show {
         if(!flicker)flicker=(7+town.random(11))/2;
         if(!--flicker)flame=town.random(3);
         hero.step();bill.step();alfredo.step();
-        lines.step();
+        lines.step();echo.step();
+        // LS 207, 0E0C. Guybrush aún lleva el traje normal.
+        if(phase==Phase::Follow&&!lines.empty()&&lines.current().pose==4&&hero.pose!=8){
+            hero.pose=8;hero.tick=0;
+        }
         if(phase==Phase::Interrupt){
             argument.step();
             if(argument.empty()){
@@ -205,17 +211,30 @@ struct Show {
             break;
         case Phase::Follow:
             alfredo.walk(walkmap,{360,125});bill.walk(walkmap,{396,143});
-            hero.walk(walkmap,{315,120});change(Phase::WalkAcross);break;
+            hero.walk(walkmap,{315,120});hero.pose=6;change(Phase::WalkAcross);break;
         case Phase::WalkAcross:
+            if(hero.path.empty()){hero.facing=Front;hero.pose=0;}
+            if(alfredo.path.empty())alfredo.facing=Left;
             if(hero.path.empty()&&bill.path.empty()&&alfredo.path.empty()){
-                bill.facing=Back;alfredo.facing=Left;hero.facing=Front;
-                exchange(ready1,ready3);change(Phase::Echo);
+                bill.facing=Back;change(Phase::AtCannon);
             }
+            break;
+        case Phase::AtCannon:
+            if(ticks==3){exchange(ready1,ready3);change(Phase::Echo);}
             break;
         case Phase::Echo:
             if(ticks==1)hero.walk(walkmap,{327,121});
             else if(hero.path.empty()){
-                hero.facing=Right;say(echo1,1);say(echo2,1);change(Phase::Prepare);
+                hero.facing=Right;say(echo1,1);change(Phase::CallOut);
+            }
+            break;
+        case Phase::CallOut:
+            change(Phase::EchoPause);break;
+        case Phase::EchoPause:
+            // LS 202 termina al imprimir la segunda línea, sin esperar a que desaparezca.
+            if(ticks==4){
+                echo.say(Voice::Other,script.at(echo2).front());
+                change(Phase::Prepare);
             }
             break;
         case Phase::Prepare:
@@ -310,6 +329,7 @@ struct Show {
             auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
             hero.render(screen,0,scene.actorScale(area,hero.pos.y),area.depth,who==1);
         }
+        if(!echo.empty())screen.speech(echo.current().text,327-screen.camera,71,15);
         if(who){
             Point foot=who==3?bill.pos:who==4?alfredo.pos:phase==Phase::Pay?airborne.pos:hero.pos;
             bool arguing=phase==Phase::Interrupt||phase==Phase::Enter;

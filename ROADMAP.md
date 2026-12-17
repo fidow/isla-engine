@@ -32,7 +32,7 @@ En el [bosque](game/rooms/luciernagas.hpp) faltan comparar las velocidades de la
 
 En el [camino del circo](game/rooms/isla.hpp) falta contrastar el efecto de la marca 16 de la zona 7 y el punto exacto de la parada con DOS.
 
-En el [circo](game/rooms/circo.hpp) queda comparar las dos animaciones de la cacerola con DOS y determinar si se ejecuta la variante de LS 210.
+En el [circo](research/circo.md) quedan por comparar con DOS la posición del eco y la animación de la cacerola. No se ha encontrado una llamada a LS 210.
 
 En el [inventario de Stan](game/cinematics/zarpar.hpp) se distinguen los tres títulos y la entrega del folleto de navegación. Queda comparar las combinaciones con otros objetos en ambas partes de la aventura.
 
@@ -52,7 +52,7 @@ En la [celda de la rata](research/carcel.md) se distinguen el repelente y el gro
 
 El [recorrido del tendero](game/rooms/seguimiento.hpp) atraviesa doce salas hasta la casa de Carla. El encuentro de SC 121 distingue dos conversaciones y conserva la visita en la partida. Al descubrir la casa se habilita el atajo 994 del mapa. El tendero puede retomar el último tramo y Guybrush recupera el control al volver al exterior. Falta comparar la cadencia y los giros durante el seguimiento con DOS.
 
-En la taberna quedan por contrastar la distancia que hace cambiar de ruta al cocinero y sus pausas al hablar con los piratas. Las nueve mesas ya distinguen los gestos de ida y vuelta de las posturas que se mantienen hasta el siguiente turno.
+En la taberna se ha recuperado [la parada del cocinero al señalar la puerta](research/cortina.md). Quedan por contrastar la distancia que hace cambiar de ruta al cocinero y sus pausas al hablar con los piratas. Las nueve mesas ya distinguen los gestos de ida y vuelta de las posturas que se mantienen hasta el siguiente turno.
 
 En la tienda vudú se han recuperado los destellos y la sincronización de la esfera con las profecías. Queda comparar la duración de cada pausa y el resultado de interrumpir la consulta antes y después de que reaparezca la vidente.
 

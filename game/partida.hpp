@@ -69,6 +69,7 @@ inline std::string saveGame(const Coast& game){
     const auto& service=game.service;
     out<<' '<<food.outside<<' '<<food.jumps<<' '<<service.delay<<' '<<service.table
        <<' '<<service.elapsed<<' '<<service.open;
+    if(service.waiting)out<<" @CURTAIN";
     if(service.departure.x)out<<" @DETOUR "<<service.departure.x<<' '<<service.departure.y<<' '<<int(service.heading);
     if(cell.offeredMug&&!cell.mugs.otisFree)out<<" OFFERED";
     if(game.location==Location::Jail&&cell.repelled&&!cell.mugs.ratFree)out<<" SPRAY";
@@ -352,17 +353,27 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(!food.outside&&food.place[Kitchen::Fish]!=Kitchen::Counter))return {};
         game->service.reset(delay,table);
         in>>std::ws;
+        bool waiting=version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),8,"@CURTAIN")==0;
+        if(waiting){
+            std::string tag;
+            if(!(in>>tag)||tag!="@CURTAIN"||delay)return {};
+            in>>std::ws;
+        }
         if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),7,"@DETOUR")==0){
             std::string tag;
             Point from{};
             int heading;
-            if(!(in>>tag>>from.x>>from.y>>heading)||tag!="@DETOUR"||delay||!elapsed
+            if(!(in>>tag>>from.x>>from.y>>heading)||tag!="@DETOUR"||delay
                 ||from.x<1||from.x>595||from.y<1||from.y>144||heading<0||heading>3
                 ||nearest(bar::walkmap,from).distance>2)return {};
             game->service.redirect(table,from,Direction(heading));
         }
         for(int i=0;i<elapsed;++i)game->service.step();
         if(game->service.elapsed!=elapsed)return {};
+        if(waiting){
+            if(!game->service.behind())return {};
+            game->service.waitBehindCurtain();
+        }
         game->service.open=open;
         if(room==41&&nearest(food.map(),pos).distance>2)return {};
     }

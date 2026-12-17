@@ -5,7 +5,7 @@ namespace lookout {
 struct Service {
     Actor cook{bar::chef,{595,125},Left};
     int delay=0,table=0,phase=0,elapsed=0;
-    bool open=false,warning=false;
+    bool open=false,warning=false,waiting=false;
     // LS 217 vigila la mesa durante la ida. El último desvío sirve
     // de origen para repetir solo la parte pendiente al cargar.
     Point departure{};
@@ -15,7 +15,7 @@ struct Service {
         return bar::approach323;
     }
     void redirect(int index,Point from,Direction facing){
-        departure=from;heading=facing;table=index;elapsed=0;phase=2;
+        waiting=false;departure=from;heading=facing;table=index;elapsed=0;phase=2;
         cook.pos=from;cook.facing=facing;
         cook.walk(bar::walkmap,target());
     }
@@ -28,7 +28,7 @@ struct Service {
     void reset(int ticks,int index){
         departure={};heading=Left;
         delay=ticks;table=index;phase=elapsed=0;
-        open=warning=false;
+        waiting=open=warning=false;
         cook.path.clear();
         cook.pos={595,125};
         cook.facing=Left;
@@ -36,7 +36,18 @@ struct Service {
     }
     void start(Town& town){int ticks=900+30*town.random(21);reset(ticks,town.random(29));}
     bool behind()const{return phase&&cook.pos.x<=310;}
+    // LS 203 detiene la marcha y la vigilancia de la mesa detrás de la cortina.
+    void waitBehindCurtain(){
+        if(!behind())return;
+        waiting=true;
+        cook.path.clear();
+    }
+    // LS 202 y 205 vuelven a lanzar LS 216 sin sacar otra vez al cocinero de la cocina.
+    void resume(Town& town){
+        if(waiting)redirect(town.random(29),cook.pos,cook.facing);
+    }
     void step(){
+        if(waiting)return;
         if(!phase){
             if(delay>0){--delay;return;}
             phase=1;
