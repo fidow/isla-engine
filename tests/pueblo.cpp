@@ -1873,6 +1873,8 @@ int main(){
     CHECK(game.location==Gym);
     walk(61,101,true,50);
     CHECK(!game.talk.pages.empty());game.skip();
+    CHECK(game.training.topics&gym::Training::signRead);
+    save();
     walk(135,73,true,90);
     CHECK(game.training.active());
     game.skip();
@@ -1890,7 +1892,35 @@ int main(){
     CHECK(game.purse.balance==173&&game.training.paid);
     choose(G::inspect);
     CHECK(game.training.insideGym());
-    step(5100);
+    {
+        using T=gym::Training;
+        auto& lesson=game.training;
+        game.effects=audio::Effects{};
+        int strikes=0,solo=0,last=0;
+        bool announced=false,rolling=false;
+        for(int i=0;i<5100&&!lesson.pages.empty();++i){
+            game.step();
+            if(lesson.action()==T::Announce)announced|=game.effects.playing(sounds::effect0050);
+            if(lesson.action()==T::RollIn)rolling|=game.effects.playing(sounds::effect0023);
+            if(lesson.striking()){
+                game.draw();
+                CHECK(game.effects.playing(sounds::effect0038)||game.effects.playing(sounds::effect0039)||
+                      game.effects.playing(sounds::effect0040)||game.effects.playing(sounds::effect0041));
+                if(lesson.action()==T::Drill){
+                    CHECK(lesson.age==strikes&&!lesson.orders.empty());
+                    auto& calls=gym::lines.at(G::drillOrders);
+                    CHECK(std::find(calls.begin(),calls.end(),lesson.orders.current().text)!=calls.end());
+                    ++strikes;
+                }
+                if(lesson.action()==T::Solo||lesson.action()==T::Repeat)++solo;
+                if(lesson.action()==T::LastHit){
+                    CHECK(lesson.move.feet==11&&lesson.move.blade==16&&lesson.move.opponent==11&&lesson.move.parry==15);
+                    ++last;
+                }
+            }
+        }
+        CHECK(announced&&rolling&&solo==30&&strikes==120&&last==6);
+    }
     CHECK(game.training.pages.empty());
     choose(G::mother);choose(G::cowAgain);
     CHECK(game.training.trained);

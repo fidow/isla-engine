@@ -11,6 +11,7 @@ struct Training {
     int knockTick=0;
     bool firstVisit=false;
     bool knocked=false,challenged=false,persuaded=false,paid=false,trained=false;
+    static constexpr int signRead=16;
     int topics=0,repetitions=0;
     bool refused=false;
     Dialogue pages;
@@ -83,7 +84,9 @@ struct Training {
             case cigar:topics|=4;say(health,true);say(extinguish);say(face);say(uh,true);say(idea);menu=Menu::Done;break;
             case yes:case insist:
                 if(++repetitions<3){say(no);break;}
-                persuaded=true;say(spirit);say(signQuestion);say(offer);menu=Menu::Price;break;
+                persuaded=true;say(spirit);
+                if(!(topics&signRead)){say(signQuestion);topics|=signRead;}
+                say(offer);menu=Menu::Price;break;
             case right:menu=Menu::Done;break;
             case voice:topics|=8;say(force);menu=Menu::Done;break;
             case free:say(wrong);say(more);break;
@@ -105,15 +108,91 @@ struct Training {
             default:break;
         }
     }
+    // SC 57, 100F–14BC. Las acciones sincronizadas ocupan su lugar entre las réplicas.
+    enum Action { Speech, WalkIn, Intro, DrawSword, Solo, Repeat, Reposition, Announce, Wait, Leave,
+                  RollIn, Drill, Improving, LastHit };
+    struct Exchange {int feet,blade,opponent,parry;};
+    unsigned seed=57139;
+    int random(int count){
+        seed=1664525u*seed+1013904223u;
+        return int((seed>>8)%unsigned(count));
+    }
+    // SC 98 conserva los pesos de las cinco variantes del segundo ataque.
+    Exchange exchange(int move){
+        constexpr int parries[]={15,14,16,15,16};
+        switch(move){
+        case 1:return {6,14,7,parries[random(3)]};
+        case 2:return {6,16,10,parries[random(5)]};
+        case 3:return {11,16,11,15};
+        case 4:return {11,14,8,15+random(2)};
+        case 5:return {6,17,7+random(2),17};
+        default:return {11,17,7+random(2),17};
+        }
+    }
+    Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
+    Action current=Speech;
+    int age=0;
+    bool repositioned=false,paired=false;
+    Exchange move{};
+    Dialogue orders;
+    void sequence(Action a,int duration){pages.say(Voice::Other,U"",0,duration,a);}
+    void lesson(){
+        using enum Cue;
+        current=Speech;orders.clear();repositioned=paired=false;
+        sequence(WalkIn,19);
+        for(auto& text:lines.at(louse))pages.say(Voice::Other,text,1,0,Intro);
+        sequence(DrawSword,5);sequence(Solo,18);
+        say(wow,false,1);say(waste,false,1);sequence(Repeat,12);
+        say(yesCoach,false,1);sequence(Reposition,5);say(know,false,1);say(introduce,false,1);
+        pages.say(Voice::Other,lines.at(Cue::machine).front(),1,150,Announce);
+        sequence(Wait,15);
+        for(auto& text:lines.at(question))pages.say(Voice::Player,text,1,0,Leave);
+        sequence(RollIn,82);
+        say(horror,true,2);say(attack,false,2);
+        sequence(Drill,20*6);
+        say(hours,false,3);
+        auto& betterLine=lines.at(improving).front();
+        int duration=30+2*int(betterLine.size());
+        pages.say(Voice::Other,betterLine,2,((duration+5)/6)*6,Improving);
+        say(later,false,3);sequence(LastHit,6);
+        for(auto line:{learned,secret,fighting,anyPirate,cut,timing,practiceNow,well,farmer})say(line,false,2);
+    }
+    bool striking()const{
+        auto a=action();
+        return a==Solo||a==Repeat||a==Drill||a==Improving||a==LastHit;
+    }
+    void animateLesson(audio::Effects& effects){
+        auto a=action();
+        if(a!=current){
+            if(current==Announce)effects.stop(sounds::effect0050);
+            if(current==RollIn)effects.stop(sounds::effect0023);
+            orders.clear();current=a;age=0;
+        }else ++age;
+        if(a==Reposition)repositioned=true;
+        if(a==RollIn)paired=true;
+        if(a==Announce&&!age)effects.play(sounds::effect0050);
+        if(a==RollIn&&age==30)effects.play(sounds::effect0023);
+        if(!striking())return;
+        if(a==Drill){
+            orders.step();
+            if(orders.empty()){
+                auto& calls=lines.at(Cue::drillOrders);
+                orders.say(Voice::Other,calls[random(5)]);
+            }
+        }
+        if(age%6==0){
+            bool fixed=a==Repeat||a==LastHit||(a==Solo&&age==12);
+            move=exchange(fixed?3:1+random(6));
+        }
+        const audio::Effect* hits[]={&sounds::effect0038,&sounds::effect0039,&sounds::effect0040,&sounds::effect0041};
+        effects.play(*hits[random(4)]);
+    }
     void advance(){
         using enum Cue;
         if(!pages.empty())return;
         if(menu==Menu::Enter){
             menu=Menu::Farmer;
-            for(auto line:{louse,wow,waste,yesCoach,know,introduce,Cue::machine})say(line,false,1);
-            say(question,true,1);say(horror,true,2);say(attack,false,2);
-            say(hours,false,3);say(improving,false,2);say(later,false,3);
-            for(auto line:{learned,secret,fighting,anyPirate,cut,timing,practiceNow,well,farmer})say(line);
+            lesson();
         }else if(menu==Menu::EndLesson){
             trained=true;record.known.lesson();say(feeling,true);menu=Menu::Done;
         }else if(menu==Menu::Done)menu=Menu::Closed;
@@ -125,9 +204,14 @@ struct Training {
             if(knockTick>18)answerDoor();
             return;
         }
-        coach.step();pupil.step();device.step();pages.step();advance();
+        coach.step();pupil.step();device.step();
+        if(action()==Announce&&current==Announce&&!effects.playing(sounds::effect0050))pages.advance();
+        else pages.step();
+        advance();
+        if(insideGym()||current!=Speech)animateLesson(effects);
     }
     void skip(){
+        if(insideGym()){paired=true;orders.clear();}
         if(menu==Menu::Knocking){pages.clear();answerDoor();}
         if(!pages.empty()){pages.clear();advance();}
         else if(!insideGym())menu=Menu::Closed;
@@ -139,7 +223,7 @@ struct Training {
         if(insideGym()){
             screen.palette=inside::palette;screen.mask=inside::foreground;
             screen.background(inside::background,0);
-            actorPair(screen,pose,player,talking);
+            actorPair(screen,hero,pose,player,talking);
         }else{
             screen.palette=palette;screen.mask=foreground;screen.background(background,0);
             if(!trained&&menu!=Menu::Knocking){screen.tile(door,{120,56},0);coach.render(screen,0,127,false,talking&&!player);}
@@ -151,22 +235,43 @@ struct Training {
             }
             visitor.render(screen,0,127,false,player);
         }
-        if(talking)screen.speech(pages.current().text,player?98:182,insideGym()?65:48,player?15:10);
+        if(action()==Drill&&!orders.empty())screen.speech(orders.current().text,194,65,10);
+        else if(talking&&!pages.current().text.empty())
+            screen.speech(pages.current().text,player?98:182,insideGym()?65:48,player?15:10);
     }
-    void actorPair(Screen& screen,int pose,bool player,bool talking){
-        // SC_0098 superpone dos acciones por traje en cada intercambio.
-        constexpr int sequence[][4]={{6,14,7,15},{6,16,10,14},{11,16,11,15}};
-        const auto& pair=sequence[(pupil.tick/30)%3];
+    void actorPair(Screen& screen,const Actor& hero,int pose,bool player,bool talking){
+        auto a=action();
         Actor studentFrame=pupil;
-        studentFrame.pose=pose==2?pair[0]:3;
-        if(pose==2)studentFrame.tick%=30;
-        studentFrame.render(screen,0,255,false,player,nullptr,pose==2?pair[1]:0);
-        if(pose==2){
+        Actor tutor=coach;tutor.pos={repositioned?210:200,123};
+        if(a==Reposition)tutor.pos.x=std::min(210,200+4*age);
+        if(a==WalkIn){
+            studentFrame.pos.x=std::min(134,67+4*age);
+            tutor.pos.x=std::min(200,140+4*age);
+            if(a==WalkIn&&age<17)studentFrame.path.push_back({134,123});
+            if(a==WalkIn&&age<15){tutor.facing=Right;tutor.path.push_back({200,123});}
+            studentFrame.facing=Right;
+        }
+        if(a==DrawSword){studentFrame.pose=12;studentFrame.tick=5*age;}
+        if(striking()){
+            studentFrame.pose=move.feet;studentFrame.tick=5*(age%6);
+        }
+        if(a==WalkIn||a==Intro)studentFrame.facing=Right;
+        studentFrame.render(screen,0,255,false,player,a==WalkIn||a==Intro?&hero.costume:nullptr,striking()?move.blade:0);
+        if(paired||pose==2||a==Drill||a==LastHit||a==RollIn){
             Actor machineFrame=device;
-            machineFrame.pose=pair[2];machineFrame.tick%=30;
-            machineFrame.render(screen,0,255,false,false,nullptr,pair[3]);
+            if(a==RollIn){
+                if(age<30)return;
+                machineFrame.pos.x=std::max(194,400-4*(age-29));
+                machineFrame.path.push_back({194,123});
+            }
+            if(striking()){machineFrame.pose=move.opponent;machineFrame.tick=5*(age%6);}
+            machineFrame.render(screen,0,255,false,false,nullptr,striking()?move.parry:0);
         }else{
-            Actor tutor=coach;tutor.pos={184,123};tutor.render(screen,0,255,false,talking&&!player);
+            if(a==Leave){
+                tutor.pos.x=std::min(400,210+4*age);
+                tutor.facing=Right;tutor.path.push_back({400,123});
+            }
+            tutor.render(screen,0,255,false,talking&&!player);
         }
     }
 };

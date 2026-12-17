@@ -319,7 +319,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(version>=9&&!g.record.read(in))return {};
         if(!(in>>t.paid>>t.greeted>>t.heardDog>>t.guessed>>t.asked>>t.attempts
               >>g.knocked>>g.challenged>>g.persuaded>>g.paid>>g.trained>>g.topics)
-            ||t.asked<0||t.asked>31||t.attempts<0||t.attempts>10||g.topics<0||g.topics>15
+            ||t.asked<0||t.asked>31||t.attempts<0||t.attempts>10||g.topics<0||g.topics>31
             ||(g.trained&&!g.paid)||(g.paid&&!g.persuaded)||(g.persuaded&&!g.challenged)
             ||(g.challenged&&!g.knocked)||((room==43||g.knocked)&&!t.paid))return {};
         if(version==8&&g.trained)g.record.known.lesson();

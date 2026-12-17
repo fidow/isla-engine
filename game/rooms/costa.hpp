@@ -1397,6 +1397,7 @@ class Coast : public Mirador {
         if(location==Location::Gym){
             if((object.id==593||object.id==595)&&verb==Walk)toMap(island::approach871);
             else if(object.id==594&&verb==Look){
+                training.topics|=gym::Training::signRead;
                 for(auto& text:gym::lines.at(gym::Cue::sign))message(text);
             }else if(object.id==592&&(verb==Walk||verb==Open)){
                 hero.facing=Right;training.begin();
@@ -2372,7 +2373,10 @@ public:
         if(toll.active()||training.active()){
             if(secondary){skip();return;}
             auto& pages=toll.active()?toll.pages:training.pages;
-            if(!pages.empty()){pages.advance();if(training.active())training.advance();return;}
+            if(!pages.empty()){
+                if(training.active()&&training.action()!=gym::Training::Speech&&training.action()!=gym::Training::Intro)return;
+                pages.advance();if(training.active())training.advance();return;
+            }
             for(const auto& item:choices())if(item.contains(p.y)){selectEast(item.index);return;}
             return;
         }

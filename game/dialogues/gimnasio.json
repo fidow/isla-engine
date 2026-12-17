@@ -233,6 +233,13 @@
   "attack": [
     "Atácame.  No te asustes, no me harás daño."
   ],
+  "drillOrders": [
+    "Avanzar, esquivar, rechazar, estocada.",
+    "Ese juego de piernas.",
+    "¡No!  Golpea antes de la estocada.",
+    "Usa tu fuerza contra su punto débil.",
+    "¡Distancia, distancia!"
+  ],
   "hours": [
     "Horas más tarde^"
   ],

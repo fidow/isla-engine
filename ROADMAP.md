@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [gimnasio](research/gimnasio.md) queda medir en DOS la cadencia de la clase, comprobar los trajes superpuestos y recuperar la salida y el cierre de la puerta.
+
 En la [calle de la boda](research/boda.md) queda medir en DOS la cadencia del traje 101 y comparar los fotogramas de la desaparición del invitado.
 
 En el [combate final](game/cinematics/desenlace.hpp) queda contrastar en DOS el instante en que LeChuck corta el intento de recoger el montón 927 y si alguna ruta permite alcanzarlo.

@@ -1,6 +1,6 @@
 from pathlib import Path
 from PIL import Image
-import io
+from time import monotonic
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
@@ -8,6 +8,22 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    page.add_init_script("""
+        const attach = AudioNode.prototype.connect;
+        AudioNode.prototype.connect = function(target,...args) {
+            if (target === this.context.destination && !window.lessonAudio) {
+                window.lessonAudio = this.context.createAnalyser();
+                attach.call(this,window.lessonAudio);
+            }
+            return attach.call(this,target,...args);
+        };
+        window.peak = () => {
+            if (!window.lessonAudio) return -1;
+            const a = new Float32Array(window.lessonAudio.fftSize);
+            window.lessonAudio.getFloatTimeDomainData(a);
+            return Math.max(...a.map(Math.abs));
+        };
+    """)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
@@ -77,10 +93,30 @@ with sync_playwright() as pw:
         snap('gym-choice'+str(i))
         press('1');press('Escape')
     snap('gym-lesson')
-    page.wait_for_timeout(900)
-    for i in range(23):
-        click(140,90)
-        if i in (17,18,19,20,21,22):snap('gym-machine'+str(i))
+    # Dejar que SC 57 complete la clase y comprobar ambos carteles de tiempo.
+    titles=0
+    black=False
+    frames=set()
+    peaks=[]
+    until=monotonic()+175
+    while monotonic()<until:
+        page.wait_for_timeout(240)
+        snap('gym-current')
+        with Image.open(root/'build/gym-current.png') as image:
+            frame=image.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+        title=frame.crop((0,35,320,144)).getbbox() is None
+        if title and not black:
+            assert frame.crop((0,0,320,35)).getbbox()
+            titles+=1
+            frame.save(root/'build'/f'gym-title{titles}.png')
+        if not title and black and titles==2:
+            break
+        if not title and titles==1:
+            frames.add(frame.crop((110,75,225,129)).tobytes())
+            peaks.append(page.evaluate('window.peak()'))
+            frame.save(root/'build'/f'gym-machine{len(frames)}.png')
+        black=title
+    assert titles==2 and len(frames)>=2 and max(peaks)>0.001,(titles,len(frames),peaks,errors)
     press('Escape')
     snap('gym-question1')
     press('2');press('Escape')

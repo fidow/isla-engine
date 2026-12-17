@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.4 · La clase de esgrima
+
+Guybrush practica cinco intercambios solo antes de que aparezca la máquina. Durante las veinte rondas de práctica se oyen los choques de las hojas y el instructor alterna cinco órdenes. Las dos pausas con carteles separan la práctica de la demostración final. Leer el cartel exterior evita que el instructor pregunte por él al negociar el precio.
+
+La [prueba del pueblo](tests/pueblo.cpp) cuenta las rondas, comprueba los sonidos, el cobro y las réplicas aprendidas. La [prueba web](tests/puente.py) observa el movimiento de los combatientes y la señal de audio entre los carteles. Los [guiones del gimnasio](research/gimnasio.md) aportan la secuencia de referencia. Con SC 139 hay 1.051 de 1.152 bloques con cobertura parcial (91,2 %). Quedan 101 por revisar.
+
 ## 0.62.3 · Una alternativa a la invitación
 
 De camino a la iglesia, se puede elegir Usar, seleccionar la botella mágica de seltz y pulsar sobre el espectro. Guybrush se acerca y lo rocía sin pasar por las preguntas. Mirar la botella recupera la descripción del líquido. En la conversación normal vuelve a caminar cuando intenta despedirse y el espectro lo detiene.
