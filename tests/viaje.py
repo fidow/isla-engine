@@ -14,6 +14,7 @@ with sync_playwright() as pw:
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
     def save(room):
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
         page.click('#save')
         record=page.evaluate("localStorage.getItem('isla.coast.save')")
         assert record and record.split()[2]==str(room),record
@@ -42,6 +43,7 @@ with sync_playwright() as pw:
     page.keyboard.press('v')
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
     state=save(38).split()
+    assert state[:2]==['ISLA','23'] and len(state)==211,state
     def load(room,x,y):
         state[2:5]=map(str,(room,x,y))
         state[7]='1'
@@ -55,7 +57,6 @@ with sync_playwright() as pw:
     state[-102:-92]='1111010101'
     state[-92]=state[-90]='1'
     state[-103]='2'
-    assert state[1]=='23'
     # Partida preparada con las tres pruebas, con nota.
     state[-44:-42]=['1','1']
     state[-47:-45]=['1','1']
@@ -87,6 +88,8 @@ with sync_playwright() as pw:
     snap('viaje-carla')
     press('4')
     press('Escape')
+    # SC119 deja un segundo en negro antes de arrancar la música del título.
+    page.wait_for_function('Module._music_status()===4',timeout=5000)
     snap('viaje-titulo')
     press('Escape',700)
     snap('viaje-debate')
@@ -223,7 +226,7 @@ with sync_playwright() as pw:
         global inventory
         while inventory!=number:
             click(85,193)
-            inventory=(inventory+1)%5
+            inventory=(inventory+1)%6
         press('u',100)
         click(176,156+9*row)
     def mix(number,row,expected):

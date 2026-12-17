@@ -260,11 +260,12 @@ class Coast : public Mirador {
     }
     void visitShip(Location dest,Point pos){arrive(dest,pos,pos);}
     bool burned(int id)const{return (supplies.burnt&supplies.burnBit(id))!=0;}
+    bool lostCargo(int id)const{return burned(id)||stew.discarded(id);}
     void fireAction(Verb verb,int item){
         if(verb==Verb::Look){narrateShip("fireLook");return;}
         if(verb!=Verb::Use||item<=0){narrateShip("fireHot");return;}
         if(int bit=supplies.burnBit(item)){
-            if(item==449)narrateShip("burnMap");
+            if(item==449&&stew.keptMap)narrateShip("burnMap");
             if(item==683)narrateShip("burnAll");
             supplies.burnt|=bit;
             supplies.flame=true;
@@ -371,6 +372,10 @@ class Coast : public Mirador {
     }
     void shipAction(int id,Verb verb){
         using enum Verb;
+        if(location==Location::Galley&&verb==Use&&food.usingItem==670){
+            food.usingItem=-1;
+            refusal(talk.pages,Verb::Use);return;
+        }
         if(id==179||id==260||id==264||id==265){
             int item=food.usingItem;food.usingItem=-1;
             if(id==179){if(verb!=Walk)fireAction(verb,item);}
@@ -385,7 +390,7 @@ class Coast : public Mirador {
                 bool valid=!before&&supplies.paper&&
                     std::find(std::begin(departure::Stew::objects),std::end(departure::Stew::objects),item)!=std::end(departure::Stew::objects);
                 if(auto reply=stew.mix(item,supplies.paper))narrateShip(reply);
-                if(valid||(!before&&supplies.paper&&item==892)){
+                if(valid||(!before&&supplies.paper&&(item==892||stew.discarded(item)))){
                     effects.play(sounds::effect0031);
                     if(cabin.page==5&&!extraCargo())cabin.page=2;
                 }
@@ -560,7 +565,7 @@ class Coast : public Mirador {
         if(cabin.page==2)return {(landing.gap.held&1)?U"cuerda":U"",(landing.gap.held&2)?U"cuerda":U"",
                                 landing.gap.oars?U"remos":U"",landing.atlas.title(),landing.atlas.rockName()};
         if(!cabin.page)return {landing.fruitName(),yard.compass?U"brújula magnética":U"",
-            yard.card?U"tarjeta de visita":U"",!burned(721)&&carla.hasShirt(barTalk.memory)?U"camiseta":U"",
+            yard.card&&!lostCargo(683)?U"tarjeta de visita":U"",!lostCargo(721)&&carla.hasShirt(barTalk.memory)?U"camiseta":U"",
             plunge.hasLetter?pier::lines.at("letter").front():U""};
         return {departure::leaflets[0].label,(landing.atlas.tribe.guide||landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide)?U"":departure::navigationLeaflet.label,departure::leaflets[2].label,
                 !burned(80)&&cabin.book?U"libro polvoriento":U"",purse.name()};
@@ -829,21 +834,25 @@ class Coast : public Mirador {
         actions.selected=Verb::Walk;
     }
     // Si aún queda un pétalo, conservar los dos objetos sin desplazar el resto.
-    bool extraCargo()const{return hasStapleRemover()&&forest.petal;}
+    bool carriedPetal()const{return forest.petal&&!lostCargo(670);}
+    bool extraCargo()const{return hasStapleRemover()&&carriedPetal();}
+    bool treasureShirt()const{return excavation.complete&&!lostCargo(729);}
+    // EN y EX de la sala 14 cambian la preposición según la sala actual.
+    static bool galleyUse(int id){return id==409||id==449||id==721||id==729;}
     int cargoId(int row)const{
-        if(cabin.page==5)return row==0&&extraCargo()?892:row==1&&supplies.flame?951:0;
-        if(cabin.page==2&&row==2&&!forest.petal&&hasStapleRemover())return 892;
-        static constexpr int ids[][5]={{departure::leaflets[0].id,departure::navigationLeaflet.id,departure::leaflets[2].id,80,92},{81,88,800,0,449},{391,721,0,940,497},
+        if(cabin.page==5)return row==0&&extraCargo()?892:row==1&&supplies.flame?951:row==2&&treasureShirt()?729:0;
+        if(cabin.page==2&&row==2)return carriedPetal()?670:hasStapleRemover()?892:0;
+        static constexpr int ids[][5]={{departure::leaflets[0].id,departure::navigationLeaflet.id,departure::leaflets[2].id,80,92},{81,88,800,683,449},{391,721,0,940,497},
                                       {182,175,91,904,409},{183,251,108,105,95}};
         return ids[cabin.page][row];
     }
     std::array<std::u32string,5> cargo()const{
         auto items=manifest();
-        for(int i=0;i<5;++i)if(burned(cargoId(i)))items[i].clear();
+        for(int i=0;i<5;++i)if(lostCargo(cargoId(i)))items[i].clear();
         return items;
     }
     std::array<std::u32string,5> manifest()const{
-        if(cabin.page==5)return {extraCargo()?prison.title(892):U"",supplies.flame?departure::lines.at("burningMassName").front():U"",U"",U"",U""};
+        if(cabin.page==5)return {extraCargo()?prison.title(892):U"",supplies.flame?departure::lines.at("burningMassName").front():U"",treasureShirt()?U"camiseta del tesoro":U"",U"",U""};
         if(!cabin.page)return {departure::leaflets[0].label,departure::navigationLeaflet.label,departure::leaflets[2].label,
                               cabin.book?U"libro polvoriento":U"",cabin.bookmark?U"marcapágina":U""};
         if(cabin.page==1)return {cabin.pen?U"pluma":U"",cabin.ink?U"tinta":U"",yard.compass?U"brújula magnética":U"",
@@ -855,11 +864,11 @@ class Coast : public Mirador {
                               supplies.wine?U"buen vino":U"",stew.portion?U"pólvora":U"",
                               supplies.holdRope?departure::lines.at("holdRopeName").at(supplies.cuts):U""};
         return {voodoo.chicken&&!stew.added[departure::Stew::Chicken]?U"pollo de goma":U"",carla.hasShirt(barTalk.memory)?U"camiseta":U"",
-                forest.petal?U"pétalo":hasStapleRemover()?prison.title(892):U"",pier::lines.at("letter").front(),purse.balance?purse.name():U""};
+                carriedPetal()?U"pétalo":hasStapleRemover()?prison.title(892):U"",pier::lines.at("letter").front(),purse.balance?purse.name():U""};
     }
     void readCargo(Point p,bool secondary){
         if(p.x>=63&&p.x<150&&p.y>=189){
-            cabin.page=(cabin.page+1)%((extraCargo()||supplies.flame)?6:5);
+            cabin.page=(cabin.page+1)%((extraCargo()||supplies.flame||treasureShirt())?6:5);
             if(food.selected!=176)selectVerb(Verb::Walk);
         }
         if(p.x<157||p.y<153||p.y>=198)return;
@@ -883,12 +892,22 @@ class Coast : public Mirador {
             food.selected=-1;actions.selected=Verb::Walk;
             return;
         }
-        if(!secondary&&actions.selected==Verb::Use){
-            int object=cargoId(row);
+        int object=cargoId(row);
+        bool usingItem=!secondary&&actions.selected==Verb::Use;
+        if(galleyUse(object)){
+            if(usingItem&&location==Location::Galley){food.selected=object;return;}
+            food.selected=-1;
+            if(object==449)vendor.viewing=true;
+            if(object==409)readLabel(usingItem?store::Cue::refreshing:store::Cue::mintLabel);
+            if(object==721)for(const auto& t:duel::carla::lines.at(usingItem?"care":"read"))message(t);
+            if(object==729)for(const auto& t:dig::lines.at(usingItem?dig::Cue::tooSmall:dig::Cue::inscription))message(t);
+            actions.selected=Verb::Walk;return;
+        }
+        if(usingItem){
             switch(object){
-                case 951:case 80:case 81:case 91:case 92:case 721:
-                case 95:case 88:case 105:case 251:case 182:case 108:case 409:case 391:case 904:
-                case 497:case 800:case 859:case 860:case 861:case 449:case 175:
+                case 951:case 80:case 81:case 91:case 92:case 683:case 670:
+                case 95:case 88:case 105:case 251:case 182:case 108:case 391:case 904:
+                case 497:case 800:case 859:case 860:case 861:case 175:
                     food.selected=object;return;
             }
         }
@@ -923,10 +942,9 @@ class Coast : public Mirador {
         }else if(cabin.page==1){
             if(!row)narrateShip(!secondary&&actions.selected==Verb::Use?"write":"pen");
             if(row==2||row==3)for(auto& t:shipyard::lines.at(row==2?"readCompass":"readCard"))message(t);
-            if(row==4)vendor.viewing=true;
-        }else{
+        }else if(cabin.page==2){
             if(row==0)for(auto& t:fortune::lines.at("inspect"))message(t);
-            if(row==1)for(auto& t:duel::carla::lines.at("read"))message(t);
+            if(row==2)narrate(woods::Line::petal);
             if(row==3)for(auto key:{"address","warning","signature"})for(auto& t:pier::lines.at(key))talk.pages.say(Voice::Player,t,940);
             if(row==4)message(purse.look());
         }
@@ -1761,8 +1779,8 @@ class Coast : public Mirador {
         if(actions.selected==Verb::Give)link=U"a";
         else if(actions.selected==Verb::Use){
             int id=aboard()?first->id:originalItem(first->id);
-            if(aboard()&&(id==951||id==95||id==105||id==904||supplies.burnBit(id)))link=U"con";
-            else if(location==Location::Galley&&id==409)link=U"con";
+            if(location==Location::Galley&&galleyUse(id))link=U"con";
+            else if(aboard()&&(id==951||id==95||id==105||id==904||id==80||id==81||id==91||id==92))link=U"con";
             else if(auto it=useLinks.find(id);it!=useLinks.end())link=it->second;
         }
         return actions.sentence(name,first->name,link);

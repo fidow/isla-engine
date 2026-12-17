@@ -417,6 +417,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if((topics&Crew::Arrival)&&!(ingredients&512))return {};
     if(!game->stew.restore(ingredients,onIsland?Location::Deck:Location(room),game->supplies,cabin.ink,v.chicken,game->shop.mintBought))return {};
     if(game->stew.toolDiscarded&&!yard.raided)return {};
+    if((game->stew.keptMap&&!game->vendor.owns)||
+       (game->stew.discarded(721)&&!c.hasShirt(game->barTalk.memory))||
+       (game->stew.discarded(729)&&!game->excavation.complete)||
+       (game->stew.discarded(683)&&!game->yard.card)||
+       (game->stew.discarded(670)&&!forest.petal))return {};
     if(aboard){
         if(!game->plunge.hasLetter||!game->yard.bought()||!cell.mugs.otisFree||!h.recruited||!c.recruited||
            game->shop.spade.held||game->shop.blade.held||cell.idol||!cell.exchanged||cell.file||yard.vase)return {};

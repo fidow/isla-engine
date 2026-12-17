@@ -1,5 +1,20 @@
 # Compilar y jugar con el motor independiente
 
+## Inventario del barco (0.62.48)
+
+Abre **F8 → Viaje → Bodega** y pulsa **Objetos >** para pasar de página. Selecciona **Usar** y pulsa un objeto. En la cocina, los mismos cuatro objetos esperan que elijas un destino. Para comparar las respuestas sin alterar tu partida, salta a **F8 → Viaje → Cocina** y vuelve con **F9**.
+
+| Objeto | Página y fila | Fuera de la cocina |
+| --- | --- | --- |
+| Mapa | 2, 5 | Abre el mapa. Un clic vuelve a la sala. |
+| Camiseta de Carla | 3, 2 | Guybrush explica cómo piensa cuidarla. |
+| Pastillas de menta | 4, 5 | Guybrush prueba una pastilla. |
+| Camiseta del tesoro | 6, 3 | Guybrush comenta que no le cabe. |
+
+Para comprobar las consecuencias de descartar objetos, usa **F8 → Viaje → Receta con ingredientes**. Echa una camiseta al caldero y guarda con **F2**. Al cargar con **F4**, la otra camiseta sigue a bordo y no se ha completado ningún ingrediente. Si pruebas primero el mapa en el caldero, Guybrush lo conserva y recuerda el intento cuando lo quemas.
+
+Los textos se editan en `game/dialogues/carla.json`, `tesoro.json`, `tienda.json`, `vendedor.json`, `sopa.json` y `camarote.json`. La selección de objetos está en `game/rooms/costa.hpp`. El estado del guiso se guarda en `game/puzzles/sopa.hpp`.
+
 ## Interacciones a distancia (0.61.4)
 
 En el selector de depuración, elige **Rutas → 2** y usa Mirar sobre el sol del río. El personaje permanece en su sitio. La siguiente entrada normal en el cauce omite el comentario sobre el calor. Las partidas anteriores conservan el comportamiento inicial. El guardado añade la marca opcional `SUN` antes de `PEAK` después de interactuar con el sol.

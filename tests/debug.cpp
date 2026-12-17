@@ -376,6 +376,71 @@ int main(){
         ship->key('l');
         if(ship->commandTitle()==U"Mirar quita grapas")return 562;
     }
+    // A bordo, «Usar» solo pide un segundo objeto para estas cuatro piezas en la cocina.
+    for(bool kitchen:{false,true}){
+        using namespace lookout;
+        auto ship=create(destinations[kitchen?Recipe:Hold]);
+        if(!ship)return 653;
+        auto use=[&](int page,int row){
+            for(int i=0;i<6&&ship->cabin.page!=page;++i)ship->click({85,193});
+            if(ship->cabin.page!=page)return false;
+            ship->draw();
+            ship->actions.cursor={170,156+9*row};
+            ship->key('u');
+            ship->click(ship->actions.cursor);
+            return true;
+        };
+        auto says=[&](const auto& lines){
+            auto& pages=ship->talk.pages;
+            for(const auto& line:lines){
+                if(pages.empty()||pages.current().text!=line)return false;
+                pages.advance();
+            }
+            return pages.empty();
+        };
+        if(!kitchen){
+            if(!use(3,4)||!says(store::lines.at(store::Cue::refreshing)))return 654;
+            if(!use(2,1)||!says(duel::carla::lines.at("care")))return 655;
+            if(!use(5,2)||!says(dig::lines.at(dig::Cue::tooSmall)))return 656;
+            if(!use(1,4)||!ship->vendor.viewing||!ship->talk.pages.empty())return 657;
+            continue;
+        }
+        auto select=[&](int page,int row,int id){
+            return use(page,row)&&ship->food.selected==id&&ship->talk.pages.empty()&&
+                   !ship->vendor.viewing&&ship->commandTitle().ends_with(id==683?U" en":U" con");
+        };
+        auto apply=[&](int x,int y){
+            ship->click({x-ship->screen.camera,y});
+            for(int i=0;i<200&&(ship->pending||!ship->hero.path.empty());++i)ship->step();
+            return !ship->pending&&ship->hero.path.empty();
+        };
+        if(!select(3,4,409))return 658;
+        if(!select(1,3,683))return 659;
+        const auto ingredients=ship->stew.added;
+        for(int id:{721,729}){
+            int page=id==721?2:5,row=id==721?1:2;
+            if(!select(page,row,id)||!apply(196,94)||!ship->stew.discarded(id))return 660;
+            if(ship->stew.added!=ingredients||!ship->talk.pages.empty())return 661;
+            ship=loadGame(saveGame(*ship));
+            if(!ship||!ship->stew.discarded(721)||ship->stew.discarded(729)!=(id==729)||
+               ship->stew.added!=ingredients||!ship->excavation.complete||
+               !ship->carla.hasShirt(ship->barTalk.memory))return 662;
+            if(use(page,row)&&ship->food.selected==id)return 663;
+        }
+        if(!select(1,4,449)||!apply(196,94)||!ship->stew.keptMap||
+           !says(departure::lines.at("keepMap")))return 664;
+        ship=loadGame(saveGame(*ship));
+        if(!ship||!ship->stew.keptMap||ship->stew.added!=ingredients||!select(1,4,449))return 665;
+        if(!apply(192,116)||!ship->supplies.flame||!says(departure::lines.at("burnMap")))return 666;
+        // El fuego vuelve a habilitar la página 5 aunque ya no quede la camiseta del tesoro.
+        for(int page:{5,2}){
+            if(!use(page,page==5?2:1)||ship->food.selected>0)return 668;
+            ship->key('l');
+            if(ship->commandTitle().find(U"camiseta")!=std::u32string::npos)return 669;
+        }
+        ship->forest.petal=true;
+        if(!select(2,2,670))return 667;
+    }
     // OC 163. La piedra de mechero requiere metal y proximidad a la presa.
     {
         using Atlas=lookout::departure::Atlas;

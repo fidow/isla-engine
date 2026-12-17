@@ -76,7 +76,7 @@ with sync_playwright() as pw:
         for slot,row in [(1,1),(4,3),(4,1),(3,0),(4,2),(3,4),(2,0),(3,3)]:
             while inventory!=slot:
                 click(85,193)
-                inventory=(inventory+1)%5
+                inventory=(inventory+1)%6
             page.keyboard.press('u')
             click(176,156+9*row)
             if (slot,row)==(3,3):

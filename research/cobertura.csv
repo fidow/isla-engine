@@ -428,7 +428,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 30,OC_0406,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0003/LE/LF_0030/RO/OC_0406.sc,5054ecd8fdb640b5d1721e60e4efd5a3b97090b7bf38f153e0178cd3cb0a92d3
 30,OC_0407,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0003/LE/LF_0030/RO/OC_0407.sc,c866e1fff2457b6174615393fe135433dc87e9989f7cfe8506a140da413e580d
 30,OC_0408,parcial,game/rooms/costa.hpp,"Puerta y acciones sobre artículos, caja y tendero",src/salas/DISK_0003/LE/LF_0030/RO/OC_0408.sc,3288513a722d9cb73894208036d42664d1732001a44f853613b1d7e82bd3bdb6
-30,OC_0409,parcial,game/rooms/costa.hpp,Lectura del paquete de menta,src/salas/DISK_0003/LE/LF_0030/RO/OC_0409.sc,4165c9fc98ffcf0097e4614e36b9f3166a5f72ef235ac91599987ad89c84d331
+30,OC_0409,parcial,game/rooms/costa.hpp,"Lectura y uso del paquete de menta, con complemento en la cocina del barco",src/salas/DISK_0003/LE/LF_0030/RO/OC_0409.sc,4165c9fc98ffcf0097e4614e36b9f3166a5f72ef235ac91599987ad89c84d331
 30,OC_0410,parcial,game/rooms/costa.hpp,"Puerta y acciones sobre artículos, caja y tendero",src/salas/DISK_0003/LE/LF_0030/RO/OC_0410.sc,5a173415e6a617321da332d64d5e0a3ec7db7402a9b7af2e545ff7729a26d37c
 30,OC_0411,parcial,game/rooms/costa.hpp,Lectura de la nota y del cartel,src/salas/DISK_0003/LE/LF_0030/RO/OC_0411.sc,e99acb502e2b2884903b0ff70fc62385022fde04e79fa778ec2418640e7936f9
 30,OC_0412,parcial,game/rooms/costa.hpp,Lectura de la nota y del cartel,src/salas/DISK_0003/LE/LF_0030/RO/OC_0412.sc,56f2d08078f1f9e1e458f36ad68edad6c702221571242a32d8af0b72d75659fb
@@ -838,8 +838,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 9,OC_0110,parcial,game/rooms/costa.hpp,"Escalera, escotilla, puerta y ventana del entrepuente",src/salas/DISK_0005/LE/LF_0009/RO/OC_0110.sc,7db53e5ca2f23852458d85132cbcba4c9af50023dd71c67c4d3575f536ef993e
 9,OC_0111,parcial,game/rooms/costa.hpp,"Escalera, escotilla, puerta y ventana del entrepuente",src/salas/DISK_0005/LE/LF_0009/RO/OC_0111.sc,2f50724e420612b251c1dfbd9e1f9c2a3f6c7cf46a7d5f15fc48bc70464f810f
 9,OC_0112,parcial,game/rooms/costa.hpp,"Escalera, escotilla, puerta y ventana del entrepuente",src/salas/DISK_0005/LE/LF_0009/RO/OC_0112.sc,92f177ebb0971af8532b54445d4b581a6daa440675183fda00d318c12b5f2467
-14,EN,parcial,game/rooms/costa.hpp,Inicio independiente de la animación del fuego y la olla al entrar,src/salas/DISK_0005/LE/LF_0014/RO/EN.sc,8edaafe6a0957fd1144568d7ec4558a32b225153457e7151a31c8fdb8c4945d1
-14,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0014/RO/EX.sc,1ee9384b12e399e54a063e6153fc4c4867d091975dc8e5080364208e07eae934
+14,EN,parcial,game/rooms/costa.hpp,Inicio del fuego y la olla y activación de la preposición con para cuatro objetos,src/salas/DISK_0005/LE/LF_0014/RO/EN.sc,8edaafe6a0957fd1144568d7ec4558a32b225153457e7151a31c8fdb8c4945d1
+14,EX,parcial,game/rooms/costa.hpp,"Al salir vuelven los usos individuales de las mentas, el mapa y las camisetas",src/salas/DISK_0005/LE/LF_0014/RO/EX.sc,1ee9384b12e399e54a063e6153fc4c4867d091975dc8e5080364208e07eae934
 14,LS_0200,parcial,game/puzzles/receta.hpp,Animación alterna del fuego y la olla,src/salas/DISK_0005/LE/LF_0014/RO/LS_0200.sc,aa6c6338844f9fcd171a7b77c0cbf2401f36b0152aa3410a46fd1c337aca5782
 14,LS_0201,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor y despertar",src/salas/DISK_0005/LE/LF_0014/RO/LS_0201.sc,a0148f4a043adcfeebdda25001597a5ed4ff988f5021af533304c2508c175de9
 14,LS_0202,parcial,game/puzzles/sopa.hpp,"Receta, consumo, vapor y despertar",src/salas/DISK_0005/LE/LF_0014/RO/LS_0202.sc,6d87403227f42bbb8cbf679917481ee7011434c62c11b5eaf9d70639208b0838
@@ -980,7 +980,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 64,OC_0726,parcial,game/rooms/costa.hpp,"Cartel, placa, X y regreso al mapa",src/salas/DISK_0005/LE/LF_0064/RO/OC_0726.sc,9e6f49bed748ff49db426768aa45926d9ec45fada9f38ef4a9dcab8da17f3c4f
 64,OC_0727,parcial,game/rooms/costa.hpp,"Cartel, placa, X y regreso al mapa",src/salas/DISK_0005/LE/LF_0064/RO/OC_0727.sc,2404c9121741c5ab23beea34c8830945f1eca0032f0a94a8972521f8fd7df835
 64,OC_0728,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0064/RO/OC_0728.sc,226c9ca378802d582d0eeff9a37b9a37f4ac6a094562fb9edb4a5d85885648bd
-64,OC_0729,parcial,game/rooms/costa.hpp,Lectura de la camiseta,src/salas/DISK_0005/LE/LF_0064/RO/OC_0729.sc,be48053c722dc1f5324e0536ec32346e2421df744e308f5a2300fa1331319669
+64,OC_0729,parcial,game/rooms/costa.hpp,Lectura y uso de la camiseta del tesoro a bordo,src/salas/DISK_0005/LE/LF_0064/RO/OC_0729.sc,be48053c722dc1f5324e0536ec32346e2421df744e308f5a2300fa1331319669
 64,OC_0730,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0064/RO/OC_0730.sc,a8abbd52a501ca64610860f43038708166e97bef824be33eff73873b7ef56a11
 74,EN,parcial,game/puzzles/iman.hpp,"Rata, plato, grog, manteca y salida",src/salas/DISK_0005/LE/LF_0074/RO/EN.sc,b0157ff2e91efd77668318f8f09a72252c90ff0f63a48303ea2dc1aefa261d00
 74,EX,parcial,game/cinematics/brillo.hpp,Detener el ciclo del traje 51 al cambiar de sala y restablecer el dibujo del protagonista,src/salas/DISK_0005/LE/LF_0074/RO/EX.sc,ff64cb77da6f0a831c72e6adb261506dc07d2f93b43707e8d1c79a973c9c81bc

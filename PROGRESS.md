@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.48 · Inventario de la cocina y objetos del viaje
+
+La camiseta del tesoro ocupa la tercera fila de la sexta página del barco. El [mapa, las dos camisetas y las mentas](research/inventario_cocina.md) piden un complemento al usarlos en la cocina. Fuera de ella se puede consultar el mapa, probar las mentas y leer las respuestas de Guybrush sobre cada camiseta.
+
+El caldero permite desechar las camisetas, la tarjeta de Stan y el pétalo sin completar ingredientes. El guardado distingue esos objetos de los quemados. Guybrush solo comenta que el mapa contiene pasos de baile al quemarlo si antes se negó a echarlo al guiso. La partida conserva esa decisión.
+
 ## 0.62.47 · Mecha, carga y disparo del cañón
 
 Colocar la mecha ocupa tres pasos y cargar la pólvora ocupa nueve. Al abandonar la cubierta se interrumpe el encendido sin gastar la pólvora. Al volver, la mecha se muestra instalada y apagada. Queda por comprobar su pose al regresar en DOS.

@@ -11,6 +11,15 @@ struct Stew {
     static constexpr const char* reactions[]={"drop",nullptr,nullptr,"taste","enough","mint","discard","cinnamonSoup"};
     std::bitset<8> added;
     bool portion=false,seen=false,stirred=false,toolDiscarded=false;
+    // OC 176, 0442. Estos objetos se pierden sin contar como ingredientes.
+    static constexpr int optionalItems[]={721,729,683,670};
+    unsigned discardedItems=0;
+    bool keptMap=false;
+    static constexpr unsigned discardBit(int id){
+        for(int i=0;i<4;++i)if(optionalItems[i]==id)return 1u<<i;
+        return 0;
+    }
+    bool discarded(int id)const{return (discardedItems&discardBit(id))!=0;}
     bool complete()const{return added.all();}
     int cameraLimit()const{return complete()?deck::scene.background.width-320:32;}
     const char* mix(int object,bool paper){
@@ -33,8 +42,10 @@ struct Stew {
             case 800:return "compass";
             case 859:case 860:case 861:return "keepLeaflet";
             case 183:return "rejectPan";
-            case 449:return "keepMap";
-            default:return nullptr;
+            case 95:return "fibre";
+            case 951:return "hot";
+            case 449:keptMap=true;return "keepMap";
+            default:discardedItems|=discardBit(object);return nullptr;
         }
     }
     const char* takePortion(){
@@ -42,12 +53,15 @@ struct Stew {
         portion=true;
         return added[Barrel]?"moreBarrel":"firstBarrel";
     }
-    unsigned encode()const{return unsigned(added.to_ulong())+256*portion+512*seen+1024*stirred+2048*toolDiscarded;}
+    unsigned encode()const{return unsigned(added.to_ulong())+256*portion+512*seen+1024*stirred+2048*toolDiscarded+4096*keptMap+(discardedItems<<13);}
     bool restore(unsigned value,Location room,const Supplies& stock,bool ink,bool chicken,bool mint){
-        if(value>4095)return false;
+        if(value>131071)return false;
+        keptMap=value&4096;
+        discardedItems=value>>13;
+        for(int id:optionalItems)if(discarded(id)&&(stock.burnt&stock.burnBit(id)))return false;
         added=value&255;portion=value&256;seen=value&512;stirred=value&1024;toolDiscarded=value&2048;
         if(!onShip(room))return value==0;
-        if((added.any()||toolDiscarded)&&!stirred)return false;
+        if((added.any()||toolDiscarded||keptMap||discardedItems)&&!stirred)return false;
         if(stirred&&!stock.paper)return false;
         if((added[Ink]&&!ink)||(added[Chicken]&&!chicken)||(added[Mint]&&!mint)||
            (added[Flag]&&!stock.flag)||(added[Cereal]&&!stock.cereal)||(added[Wine]&&!stock.wine))return false;
