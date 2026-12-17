@@ -208,6 +208,7 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Fortune&&v.musicDelay!=fortune::Shop::cameraWait+fortune::Shop::themeWait)
         out<<" @VOODOO "<<v.musicDelay;
     if(game.location==Location::Street&&v.streetClose)out<<" @VUDUEXIT "<<v.streetClose;
+    if(game.location==Location::Jail)cell.writeLights(out);
     if(game.location==Location::Clearing)game.flags.write(out);
     if(game.location==Location::Clearing&&
        (game.hero.pos.x==228||game.screen.camera!=game.clearingCamera))
@@ -1002,6 +1003,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string tag;
         if(room!=int(Location::Street)||!(in>>tag>>v.streetClose)||tag!="@VUDUEXIT"||
            v.streetClose<1||v.streetClose>fortune::Shop::themeWait)return {};
+        in>>std::ws;
+    }
+    if(room==31&&version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),8,"@TORCHES")==0){
+        std::string tag;
+        if(!(in>>tag)||tag!="@TORCHES"||!cell.readLights(in))return {};
         in>>std::ws;
     }
     if(room==52&&version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@FLAGS")==0){

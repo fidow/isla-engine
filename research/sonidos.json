@@ -20,6 +20,102 @@
     "paradas_locales": []
   },
   {
+    "sala": 11,
+    "bloque": "LS_0200",
+    "accion": "Antes y después de LS 202",
+    "recurso": "assets/sounds/0044.json",
+    "inicios": [
+      "0019",
+      "002C"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 11,
+    "bloque": "LS_0200",
+    "accion": "Lanzamiento de la roca",
+    "recurso": "assets/sounds/0045.json",
+    "inicios": [
+      "0032"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 11,
+    "bloque": "LS_0200",
+    "accion": "Primer impacto con ajuste 4",
+    "recurso": "assets/sounds/0043.json",
+    "inicios": [
+      "00FE"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 11,
+    "bloque": "LS_0207",
+    "accion": "Primer impacto en el barco",
+    "recurso": "assets/sounds/0043.json",
+    "inicios": [
+      "0036"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 11,
+    "bloque": "LS_0207",
+    "accion": "Impacto posterior",
+    "recurso": "assets/sounds/0046.json",
+    "inicios": [
+      "006F"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 15,
+    "bloque": "SC_0044",
+    "accion": "Inicio de la explosión hasta el cambio de plano",
+    "recurso": "assets/sounds/0032.json",
+    "inicios": [
+      "0040"
+    ],
+    "paradas_locales": [
+      "00EC"
+    ]
+  },
+  {
+    "sala": 15,
+    "bloque": "SC_0044",
+    "accion": "Explosión en la presa",
+    "recurso": "assets/sounds/0042.json",
+    "inicios": [
+      "0042"
+    ],
+    "paradas_locales": []
+  },
+  {
+    "sala": 19,
+    "bloque": "LS_0251",
+    "accion": "Mecha encendida",
+    "recurso": "assets/sounds/0030.json",
+    "inicios": [
+      "0006"
+    ],
+    "paradas_locales": [
+      "0068",
+      "006D"
+    ]
+  },
+  {
+    "sala": 19,
+    "bloque": "LS_0251",
+    "accion": "Disparo del cañón",
+    "recurso": "assets/sounds/0029.json",
+    "inicios": [
+      "003D"
+    ],
+    "paradas_locales": []
+  },
+  {
     "sala": 30,
     "bloque": "LS_0201",
     "accion": "Giro de la caja fuerte",
@@ -113,7 +209,9 @@
     "paradas_locales": [
       "0146",
       "038B"
-    ]
+    ],
+    "cesiones_antes": 5,
+    "cesiones_durante": 15
   },
   {
     "sala": 31,

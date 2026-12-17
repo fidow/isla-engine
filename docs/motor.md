@@ -622,6 +622,8 @@ Después de recibir la nota, entra en el bar. Hay tres jarras en la mitad izquie
 
 Abre la puerta a la derecha del bar, entra y selecciona una jarra y el barril de la izquierda. En cuanto la llenes empieza a corroerse. Para trasvasar el grog, pulsa en la jarra llena y en una vacía. La jarra usada desaparece. El desgaste se acelera en el muelle, la calle y sobre todo la calle alta. Si solo queda chatarra, vuelve al bar a por otra jarra.
 
+Las tres antorchas de la cárcel cambian de imagen por separado. Al guardar se conservan las imágenes, el reloj y los números necesarios para que la secuencia continúe al cargar. Las partidas anteriores a la versión 0.62.68 inician una secuencia nueva.
+
 En la cárcel pulsa en la jarra con grog y luego en el prisionero o en la cerradura de la izquierda. La derecha libera a la rata y consume también el grog. Puedes cambiar la despedida de Otis si hablas con él antes de ir a por las jarras, le cuentas el secuestro y le pides que se una a tu tripulación. Si aún no has visto el escondrijo de LeChuck, la escena aparece al salir tras liberar a Otis.
 
 ### Preguntar al cocinero por el saqueo

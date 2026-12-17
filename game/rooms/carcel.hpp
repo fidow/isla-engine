@@ -1,6 +1,7 @@
 #pragma once
 #include "game/rooms/tienda.hpp"
 #include "game/puzzles/grog.hpp"
+#include "engine/core/random.hpp"
 #include "engine/inventory/actions.hpp"
 
 namespace lookout::jail {
@@ -24,7 +25,39 @@ struct Prison {
     bool repelled=false,turnPending=false;
     int waitRat=0;
     unsigned randomState=310204;
-    std::array<int,3> lights{0,1,2};
+    // SC 1 fija seis unidades a 60 Hz por ciclo de guion.
+    static constexpr int cycle=3,hissStart=5*cycle,hissEnd=hissStart+15*cycle;
+    int lightTick=0;
+    ScriptRandom lightRandom;
+    std::array<int,3> lights{};
+    Prison(){startLights();}
+    void startLights(){
+        lightRandom={};lightTick=0;
+        for(auto& light:lights)light=lightRandom(3);
+    }
+    void advanceLights(){
+        if(++lightTick<cycle)return;
+        lightTick=0;
+        for(auto& light:lights){
+            int next;
+            do next=lightRandom(3);while(next==light);
+            light=next;
+        }
+    }
+    void writeLights(std::ostream& out)const{
+        out<<" @TORCHES "<<lightTick;
+        for(int frame:lights)out<<' '<<frame;
+        out<<' '<<lightRandom.first<<' '<<lightRandom.second;
+    }
+    bool readLights(std::istream& in){
+        if(!(in>>lightTick)||lightTick<0||lightTick>=cycle)return false;
+        for(int& frame:lights)if(!(in>>frame)||frame<0||frame>2)return false;
+        std::int64_t first,second;
+        auto valid=[](std::int64_t word){return word>0&&word<=UINT32_MAX&&(word&0x7fffffff);};
+        if(!(in>>first>>second)||!valid(first)||!valid(second))return false;
+        lightRandom={std::uint32_t(first),std::uint32_t(second)};
+        return true;
+    }
     int randomBelow(int count){
         randomState=1664525u*randomState+1013904223u;
         return int((randomState>>8)%count);
@@ -64,7 +97,7 @@ struct Prison {
         bool rat=escape==Escape::Rat;
         int pose=rat?(flight==Flight::Raise?6:7):escape==Escape::Hatch?3:escape<Escape::Rust?6:7;
         bool splashing=rat?flight!=Flight::Melt:escape==Escape::Rust;
-        int tick=!rat&&escape>Escape::Rust?22:!rat&&escape>=Escape::Drink&&escape<=Escape::Tip?3:elapsed;
+        int tick=!rat&&escape>Escape::Rust?22:!rat&&escape>=Escape::Drink&&escape<=Escape::Tip?3:elapsed/cycle;
         for(const auto& track:pourCostume.actions.at(4*pose+Left)){
             if(track.frames.empty())continue;
             int at=std::min(tick,int(track.frames.size())-1);
@@ -89,22 +122,23 @@ struct Prison {
             }
             hero.facing=Left;elapsed=0;flight=Face;break;
         case Face:
-            if(elapsed<18)break;
+            if(elapsed<9)break;
             flight=Raise;elapsed=0;
             neighbour.path={{126,112}};
             if(!mugs.otisFree)prisoner.path={{54,125}};
             break;
         case Raise:
-            if(!prisoner.path.empty()||elapsed<4)break;
+            if(!prisoner.path.empty()){elapsed=0;break;}
+            if(elapsed<4*cycle)break;
             mugs.finishPour();prisoner.facing=Right;flight=Pour;elapsed=0;break;
         case Pour:
-            if(elapsed==5){effects.play(sounds::effect0047);flight=Hiss;}
+            if(elapsed==hissStart){effects.play(sounds::effect0047);flight=Hiss;}
             break;
         case Hiss:
-            if(elapsed==20){effects.stop(sounds::effect0047);flight=Melt;}
+            if(elapsed==hissEnd){effects.stop(sounds::effect0047);flight=Melt;}
             break;
         case Melt:
-            if(elapsed<80)break;
+            if(elapsed<hissEnd+30)break;
             effects.play(sounds::effect0002);flight=Out;
             neighbour.path={{173,125}};break;
         case Out:
@@ -112,10 +146,10 @@ struct Prison {
             hero.facing=Front;neighbour.facing=Right;
             effects.play(sounds::effect0003);flight=Turn;elapsed=0;break;
         case Turn:
-            if(elapsed==60){neighbour.facing=Left;flight=Look;}
+            if(elapsed==30){neighbour.facing=Left;flight=Look;}
             break;
         case Look:
-            if(elapsed==120){flight=Run;neighbour.path={approach413};neighbour.tick=0;}
+            if(elapsed==60){flight=Run;neighbour.path={approach413};neighbour.tick=0;}
             break;
         case Run:
             if(!neighbour.path.empty())break;
@@ -141,7 +175,7 @@ struct Prison {
         }
     }
     // SC 67 y LS 208. Los delay del juego usan 60 unidades/segundo.
-    // Los breakHere avanzan un ciclo por llamada a step.
+    // El vertido y el sonido cuentan las cesiones en ciclos completos.
     void stage(Escape next){escape=next;elapsed=0;}
     void advanceEscape(Actor& hero,audio::Effects& effects){
         using enum Escape;
@@ -161,7 +195,7 @@ struct Prison {
             if(elapsed==18)stage(Raise);
             break;
         case Raise:
-            if(elapsed==3){line("drink");stage(Drink);}
+            if(elapsed==3*cycle){line("drink");stage(Drink);}
             break;
         case Drink:
             if(!waiting)stage(Tip);
@@ -171,8 +205,8 @@ struct Prison {
             mugs.finishPour();
             line("darn");prisoner.path={{15,118}};stage(Rust);break;
         case Rust:
-            if(elapsed==5)effects.play(sounds::effect0047);
-            if(elapsed==20){effects.stop(sounds::effect0047);stage(Melt);}
+            if(elapsed==hissStart)effects.play(sounds::effect0047);
+            if(elapsed==hissEnd){effects.stop(sounds::effect0047);stage(Melt);}
             break;
         case Melt:
             if(elapsed<(offeredMug?15:60))break;
@@ -420,7 +454,7 @@ struct Prison {
     }
     void step(Actor& hero,bool& metSheriff,audio::Effects& effects){
         // LS 207 elige otra imagen en cada uno de los tres grupos de llamas.
-        for(auto& light:lights)light=(light+1+randomBelow(2))%3;
+        advanceLights();
         pages.step();
         if(escape==Escape::Rat){advanceRat(hero,effects);return;}
         patrol();

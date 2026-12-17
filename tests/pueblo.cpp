@@ -1134,6 +1134,55 @@ static void checkGullArrival(const Coast& game){
     }
     CHECK(back->food.outside);
 }
+static void checkJailLights(){
+    auto visit=debug::create(debug::destinations[debug::Jail]);
+    CHECK(visit&&visit->location==Location::Jail);
+    auto& cell=visit->prison;
+    isla::ScriptRandom random;
+    std::array<int,3> expected{random(3),random(3),random(3)};
+    std::array<int,3> seen{};
+    constexpr isla::Bitmap flame[]={jail::img424,jail::img425,jail::img426,
+                              jail::img427,jail::img428,jail::img429,
+                              jail::img430,jail::img431,jail::img432};
+    auto copy=loadGame(saveGame(*visit));
+    for(int tick=0;tick<150;++tick){
+        if(tick>0&&tick%3==0){
+            for(auto& image:expected){
+                int previous=image;
+                do{image=random(3);}while(image==previous);
+            }
+        }
+        CHECK(cell.lightTick==tick%3&&cell.lights==expected&&cell.lightRandom==random);
+        // Guardar en las tres posiciones del ciclo, antes y después de un sorteo.
+        if(tick==16||tick==44||tick==90){
+            auto saved=saveGame(*visit);
+            auto tag=saved.find(" @TORCHES ");
+            CHECK(tag!=std::string::npos);
+            auto bad=saved;
+            bad[tag+10]='3';
+            CHECK(!loadGame(bad));
+            bad=saved;
+            bad[tag+12]='3';
+            CHECK(!loadGame(bad));
+            copy=loadGame(saved);
+            CHECK(copy&&saveGame(*copy)==saved);
+        }
+        CHECK(copy&&copy->prison.lightTick==cell.lightTick&&copy->prison.lights==expected);
+        CHECK(copy->prison.lightRandom==random);
+        visit->draw();copy->draw();
+        for(int i=0;i<3;++i){
+            seen[i]|=1<<expected[i];
+            const auto& image=flame[3*i+expected[i]];
+            for(int y=0;y<image.height;++y)for(int x=0;x<image.width;++x){
+                int at=(72+y)*320+96+96*i+x;
+                auto color=visit->screen.palette[image.pixels[y*image.width+x]];
+                CHECK(visit->screen.pixels[at]==color&&copy->screen.pixels[at]==color);
+            }
+        }
+        visit->step();copy->step();
+    }
+    for(int mask:seen)CHECK(mask==7);
+}
 static void checkJailVisit(){
     using Visit=jail::Prison::Visit;
     for(int branch=0;branch<5;++branch){
@@ -1606,6 +1655,7 @@ static void checkDuelMenus(){
     }
 }
 int main(){
+    checkJailLights();
     checkTownList();
     checkTownOrder();
     checkDuelMenus();
@@ -3453,10 +3503,8 @@ int main(){
         }
         CHECK(cell.repelled&&!cell.exchanged);
         for(int i=0;i<4;++i){
-            auto lights=cell.lights;
             check->step();
             CHECK(cell.neighbour.pos.x==156-10*i);
-            for(int j=0;j<3;++j)CHECK(cell.lights[j]!=lights[j]);
         }
         auto restored=loadGame(saveGame(*check));
         CHECK(restored&&restored->prison.repelled);
@@ -4441,7 +4489,7 @@ int main(){
             CHECK(cell.mugs.active()&&cell.offeredMug==expectOops);
             using Escape=jail::Prison::Escape;
             bool drink=false,corroded=false,opened=false,closed=false,oops=false,fooled=false,promised=false;
-            int hiss=0,melt=0;
+            int rust=0,hiss=0,melt=0;
             for(int t=0;t<2000&&cell.active();++t){
                 freed->step();
                 freed->draw();
@@ -4452,9 +4500,15 @@ int main(){
                 if(variant==4&&cell.escape==Escape::Offer){freed->skip();break;}
                 if(cell.escape==Escape::Rust){
                     corroded=true;CHECK(!cell.mugs.active());
+                    CHECK(cell.elapsed==rust&&rust<60);
+                    CHECK(freed->effects.playing(sounds::effect0047)==(rust>=15));
                     if(freed->effects.playing(sounds::effect0047))++hiss;
+                    ++rust;
                 }
-                if(cell.escape==Escape::Melt)++melt;
+                if(cell.escape==Escape::Melt){
+                    CHECK(rust==60&&cell.elapsed==melt&&!freed->effects.playing(sounds::effect0047));
+                    ++melt;
+                }
                 if(cell.escape==Escape::Cross)opened=freed->effects.playing(sounds::effect0002);
                 if(cell.escape==Escape::Free)closed=freed->effects.playing(sounds::effect0003);
                 if(!cell.pages.empty()){
@@ -4465,7 +4519,7 @@ int main(){
                     cell.pages.advance();
                 }
             }
-            CHECK(!cell.active()&&drink&&corroded&&opened&&closed&&hiss==15&&melt==(expectOops?15:60));
+            CHECK(!cell.active()&&drink&&corroded&&opened&&closed&&hiss==45&&melt==(expectOops?15:60));
             if(variant==4){
                 CHECK(!fooled&&!promised&&freed->hero.pos.x==98&&loadGame(saveGame(*freed)));
                 continue;
@@ -4480,7 +4534,7 @@ int main(){
         CHECK(branch);
         branch->click({85,192});branch->click({85,192});branch->click({170,182});branch->click({178,94});
         using Flight=jail::Prison::Flight;
-        int hiss=0,melt=0,turn=0,look=0;
+        int pourSteps=0,hiss=0,melt=0,turn=0,look=0;
         bool opened=false,closed=false,running=false;
         for(int i=0;i<1500;++i){
             branch->step();
@@ -4488,11 +4542,17 @@ int main(){
             if(cell.flight==Flight::Gone)continue;
             branch->draw();
             CHECK(saveGame(*branch).empty());
+            if(cell.flight==Flight::Pour){
+                CHECK(cell.elapsed==pourSteps&&pourSteps<15&&!branch->effects.playing(sounds::effect0047));
+                ++pourSteps;
+            }
             if(cell.flight==Flight::Hiss){
+                CHECK(pourSteps==15&&cell.elapsed==15+hiss&&cell.elapsed<60);
                 ++hiss;
                 CHECK(branch->effects.playing(sounds::effect0047));
             }
             if(cell.flight==Flight::Melt){
+                CHECK(hiss==45&&cell.elapsed==60+melt&&cell.elapsed<90);
                 ++melt;
                 CHECK(!branch->effects.playing(sounds::effect0047));
             }
@@ -4504,7 +4564,7 @@ int main(){
             if(cell.flight==Flight::Look)++look;
             if(cell.flight==Flight::Run)running=true;
         }
-        CHECK(hiss==15&&melt==60&&turn==60&&look==60&&opened&&closed&&running);
+        CHECK(pourSteps==15&&hiss==45&&melt==30&&turn==30&&look==30&&opened&&closed&&running);
         CHECK(branch->prison.neighbour.pos==jail::approach413);
         CHECK(branch->prison.hit({178,94})->id==417);
         CHECK(branch->prison.mugs.ratFree&&!branch->prison.mugs.otisFree);

@@ -28,6 +28,8 @@ with sync_playwright() as pw:
     page.keyboard.press('v')
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
     state=save(38).split()
+    # La v23 tiene 211 campos fijos. Los sufijos de inventario y luces varían.
+    assert len(state)==211
     def load(room,x,y):
         state[2:5]=map(str,(room,x,y))
         state[7]='1'
@@ -91,8 +93,8 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1300)
     snap('grog-bag')
     state=save(28).split()
-    assert state[-116]=='1'
-    state[-115]='1'
+    assert state[95]=='1'
+    state[96]='1'
     load(41,51,129)
     click(87,192)
     click(87,192)
@@ -105,10 +107,10 @@ with sync_playwright() as pw:
     click(170,164)
     page.wait_for_timeout(350)
     state=save(41).split()
-    assert state[-116:-114]==['0','2'] and 0<int(state[-111])<150
+    assert state[95:97]==['0','2'] and 0<int(state[100])<150
     before=state.copy()
     # La cerradura vecina utiliza la misma jarra, pero libera a la rata.
-    state[-111]='150'
+    state[100]='150'
     load(31,194,120)
     click(87,192)
     click(87,192)
@@ -137,12 +139,13 @@ with sync_playwright() as pw:
     else:raise AssertionError(errors)
     assert poured,"No se ha visto el vertido del grog"
     rat=record.split()
-    assert rat[2:5]==['31','194','120'] and rat[-109:-107]==['0','1'],rat
-    assert rat[-115]=='0' and not errors,(rat,errors)
+    assert '@TORCHES' in rat
+    assert rat[2:5]==['31','194','120'] and rat[102:104]==['0','1'],rat
+    assert rat[96]=='0' and not errors,(rat,errors)
     page.click('#load')
     page.wait_for_timeout(500)
     snap('rat-closed')
-    assert save(31).split()[-109:-107]==['0','1']
+    assert save(31).split()[102:104]==['0','1']
 
     # Tres píxeles de navegador por píxel lógico para comparar los glifos
     # y la cerradura sin perder columnas al reducir la captura.
@@ -211,9 +214,10 @@ with sync_playwright() as pw:
         else:raise AssertionError((prefix,poured,exclaimed,door,errors))
         assert poured and door and exclaimed==promised,(prefix,poured,door,exclaimed)
         fields=record.split()
+        assert '@TORCHES' in fields
         expected=['31','128' if promised else '125','127']
-        assert fields[2:5]==expected and fields[-115]=='0',fields
-        assert fields[-109:-107]==['1','0'] and not errors,(fields,errors)
+        assert fields[2:5]==expected and fields[96]=='0',fields
+        assert fields[102:104]==['1','0'] and not errors,(fields,errors)
         snap(prefix+'-out')
         page.click('#load')
         page.wait_for_timeout(700)
@@ -221,7 +225,7 @@ with sync_playwright() as pw:
         assert frame().crop((72,88,88,112)).tobytes()==lock,prefix
         page.evaluate("localStorage.removeItem('isla.coast.save')")
         restored=save(31).split()
-        assert restored[2:5]==expected and restored[-109:-106]==fields[-109:-106],restored
+        assert restored[2:5]==expected and restored[102:105]==fields[102:105],restored
         press('l')
         click(77,95)
         until=monotonic()+6
@@ -236,11 +240,11 @@ with sync_playwright() as pw:
     state=before.copy()
     load(31,90,128)
     state=escape_otis(False)
-    assert state[-109:-106]==['1','0','0'],state
+    assert state[102:105]==['1','0','0'],state
     # Volver sin grog y pedir a Otis su palabra antes de abrirle.
     state=before
-    state[-115]='1'
-    state[-111]='0'
+    state[96]='1'
+    state[100]='0'
     load(31,90,128)
     press('t')
     click(54,91)
@@ -254,10 +258,10 @@ with sync_playwright() as pw:
     press('Escape')
     page.evaluate("localStorage.removeItem('isla.coast.save')")
     state=save(31).split()
-    assert state[-107]=='2',state
-    state[-115]='2'
-    state[-111]='150'
+    assert state[104]=='2',state
+    state[96]='2'
+    state[100]='150'
     load(31,90,128)
     state=escape_otis(True)
-    assert state[-109:-106]==['1','0','2'] and not errors,(state,errors)
+    assert state[102:105]==['1','0','2'] and not errors,(state,errors)
     browser.close()

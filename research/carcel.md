@@ -2,6 +2,24 @@
 
 Los listados proceden de `src/salas/DISK_0003/LE/LF_0031/RO`. Los números 120 a 123 identifican opciones del guion. Su posición en pantalla puede variar al ocultarse otros temas. `python research/carcel.py --check --comparar` verifica el recorrido y contrasta las páginas de `game/dialogues/carcel.json` con `research/textos.json`.
 
+## Luces, celdas y salida
+
+`python research/luces_carcel.py` consulta 000.LFL, DISK03.LEC y el reloj de SC 1. Comprueba los 22 objetos de LF 31, el orden de los padres y los recursos visuales de las celdas y las antorchas. Contrasta los bloques OI con los extraídos y los PNG de referencia con los del motor. También comprueba directamente en SC 67 los intervalos de las dos llamadas al sonido 47.
+
+EN 0000, 0006 y 000C inician tres instancias de LS 207 antes de consultar los bits 76 y 134 que controlan la presencia de Otis y de la rata.
+
+| Objetos | Posición | Tamaño |
+|---|---|---|
+| 424–426 | (96, 72) | 16 × 16 |
+| 427–429 | (192, 72) | 8 × 16 |
+| 430–432 | (288, 72) | 8 × 16 |
+
+Cada instancia suma a su base un sorteo de 0 a 2. En 000D repite el sorteo sin ceder si el estado ya está activo. En 0013 dibuja y en 001A cede una vez. Los tres objetos de cada grupo comparten rectángulo. En la referencia local de ScummVM, `o5_drawObject` desactiva los objetos con idéntica posición y tamaño antes de activar el elegido. Los nueve empiezan a cero en 000.LFL. Así, con los estados iniciales hay tres opciones para la primera imagen y dos para la siguiente.
+
+El motor propio reinicia los tres sorteos al entrar. El sufijo `@TORCHES` conserva la fase del reloj, tres índices y las dos palabras del generador local al guardar dentro de la cárcel. La fase avanza cada tres pasos a 30 Hz por el intervalo de seis unidades de SC 1 en 0760. Se conserva la continuidad al cargar. La secuencia de números y la posible permanencia de un estado previo al volver a entrar en DOS quedan sin cotejo.
+
+Con el bit 304, EN 0027–0041 prepara SC 67, el sonido 47, el traje 47 y, si hay disco fijo, el traje 68. EX 0000–000F solo libera los recursos de SC 67, sonido 47 y trajes 47, 23 y 68. La instrucción `unlockSound` permite liberar el recurso. Las órdenes de parada se encuentran en SC 67. EX queda sin asociación de código porque los recursos propios son estáticos.
+
 ## Cuándo aparece Fester
 
 Entrar en la sala solo precarga el traje 23 si el bit 93 está libre (EN 0044–004E). Hace falta conversar con Otis después de darle la menta. En LS 202, las instrucciones 030D–0393 ofrecen el tema 122 si Guybrush carece del quitagrapas 892 y aún no ha gastado la pregunta. La primera incursión en la mansión entrega ese objeto incluso al saltar la escena de LS 210 de la sala 53.
@@ -67,7 +85,7 @@ El directorio 0O de `000.LFL` contiene las máscaras iniciales de clases. Los ob
 |---|---|
 | 0000–0068 | Rechaza la jarra inservible (sin clase 12) o vacía (sin clase 18) antes de elegir celda. |
 | 0308–0356 | Detiene LS 204, marca el bit 134 y sitúa al protagonista en (194,120). Tras una demora de 18 usa traje 47 y poses 6 y 7. La rata va a (126,112). Otis vuelve a la mirilla 419. |
-| 035A–038D | Para SC 65, retira la jarra y quita la clase 12 de 415 y 417. Tras cinco pasos suena el efecto 47 durante quince pasos. Activa 422. |
+| 035A–038D | Para SC 65, retira la jarra y quita la clase 12 de 415 y 417. Tras cinco cesiones suena el efecto 47 durante quince cesiones. Activa 422. |
 | 0391–03AC | Tras una demora de 60 restaura el traje 1, abre 415, lanza el efecto 2 y activa 423. La rata pierde la clase 22 y camina a (173,125). |
 | 03B2–03E9 | Ordena 249 a la rata y le quita la clase 21. SC 26 cierra 415 y reproduce el efecto 3. Dos demoras de 60 rodean la orden 244. Con marcha 6 sale por 413 y pasa a la sala 0. |
 | 03EA–04C5 | Si Otis sigue preso, hace dos comentarios y reanuda el paseo de LS 200. Con el bit 76 activo termina directamente. |
@@ -79,6 +97,17 @@ El directorio 0O de `000.LFL` contiene las máscaras iniciales de clases. Los ob
 En `game/rooms/carcel.hpp`, `patrol` y `repel` gestionan el paseo y la retirada. La marca opcional `SPRAY` conserva la retirada al cargar una partida de la cárcel mientras la rata sigue presa. Volver a entrar desde otra sala reinicia el paseo. La selección de destinos usa un generador propio y las demoras se cuentan en pasos del motor.
 
 `advanceRat` muestra 422 tras la corrosión, cambia a 415 y 423 mientras la rata cruza la puerta y recupera 422 al cerrar. Reproduce los efectos 47, 2 y 3. El motor decide el resultado al aceptar el grog y retira la jarra al verterlo. Quedan por contrastar la duración real de los giros y los movimientos simultáneos en DOS.
+
+### Intervalo de corrosión de SC 67
+
+Los índices de padre 11 y 12 de la tabla OC corresponden a las celdas 414 y 415. Cada celda tiene una cerradura, 416 o 417, y dos imágenes de corrosión según esté cerrada o abierta. La mirilla 419 carece de padre.
+
+| Celda | Vertido | Cinco cesiones | Inicio de 47 | Quince cesiones | Parada de 47 | Capa cerrada y abierta |
+|---|---|---|---|---|---|---|
+| Otis | 00F4 | 0130–0134 | 0135 | 0137–0145 | 0146 | 420 y 421 |
+| Rata | 0356 | 0375–0379 | 037A | 037C–038A | 038B | 422 y 423 |
+
+Tomando la pose 7 del vertido como paso cero y tres pasos por cesión, el sonido comienza en el paso 15 y se detiene en el 60. El intervalo programado dura 45 pasos, 1,5 segundos a 30 Hz. Inmediatamente se activa 420 o 422. Esta cuenta mide las órdenes, sin garantizar la duración audible. Tras la parada en la celda de la rata hay una demora de 60 unidades antes de abrir, equivalente a otros 30 pasos en el motor propio.
 
 ## Dar o usar la jarra
 
@@ -99,7 +128,7 @@ LS 201 prepara al actor 4 con traje 13, voz 14 y escala 255. El objeto 418 recib
 |---|---|
 | 0068–00B3 | Activa el bit 76 y detiene LS 200. Guybrush va a (98,127), recibe la orden 251, se pone el traje 47 y recibe 248. Otis va a (54,125), gira con 245, aparece la capa 419 y adopta la pose 10. Dos demoras de 18 rodean el cambio a las animaciones de habla 12 y 13. |
 | 00B4–0112 | Tras la pose 6 y tres pasos, Otis pide un trago. Al terminar el mensaje hay una demora de 12. La pose 7 acompaña al vertido. Se detiene SC 65, se libera el recurso de SC 66, la jarra cambia de propietario a 0 y después a 15 y se retira la clase 12 de 414 y 416. |
-| 0113–0148 | Otis exclama, desaparece 419, vuelve a las animaciones 4 y 5 y camina hacia (15,118). Al cabo de cinco pasos empieza el efecto 47. Quince pasos después se detiene y aparece la capa 420. |
+| 0113–0148 | Otis exclama, desaparece 419, vuelve a las animaciones 4 y 5 y camina hacia (15,118). Al cabo de cinco cesiones empieza el efecto 47. Quince cesiones después se detiene y aparece la capa 420. |
 | 014C–01A9 | Con 532 activo, demora de 30, traje 1 y «¡Uy!». Sin él, demora de 120 con el traje 47. Otis regresa a (54,125), gira con 245 y comenta lo que bebía. |
 | 01AB–0202 | SC 25 exige estado 0 y ausencia de clase 6 para abrir 414 y lanzar el efecto 2. Un paso después se activa 421. Otis mira al protagonista y pierde la clase 22. El objeto 418 recibe la clase 24 y pierde la 12. Al llegar a (72,136), Guybrush recibe 250 y recupera el traje 1. Otis anuncia su libertad y pierde la clase 21. SC 26 devuelve 414 de estado 1 a 0 y lanza el efecto 3 mientras sigue el mensaje. Vuelve a verse 420. |
 | 0204–022F | Otis marcha a (150,136). Seis pasos después Guybrush recibe 245. Al llegar, Otis gira con 244 y da las gracias. |

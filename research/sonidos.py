@@ -7,6 +7,10 @@ root=base.parent
 events={
     (10,'SC_0025'):{2:'Abrir una puerta o un armario'},
     (10,'SC_0026'):{3:'Cerrar una puerta o un armario'},
+    (11,'LS_0200'):{44:'Antes y después de LS 202',45:'Lanzamiento de la roca',43:'Primer impacto con ajuste 4'},
+    (11,'LS_0207'):{43:'Primer impacto en el barco',46:'Impacto posterior'},
+    (15,'SC_0044'):{32:'Inicio de la explosión hasta el cambio de plano',42:'Explosión en la presa'},
+    (19,'LS_0251'):{30:'Mecha encendida',29:'Disparo del cañón'},
     (30,'LS_0201'):{7:'Giro de la caja fuerte'},
     (30,'LS_0202'):{5:'Reinicio de la combinación',6:'Apertura de la caja'},
     (30,'LS_0207'):{21:'Campanilla del tendero'},
@@ -88,6 +92,14 @@ for key,entries in events.items():
             if effect in (11,26,27):
                 details['paradas_LS_0209']=re.findall(rf'^([\dA-F]+): stopSound\({effect}\);',cleanup,re.M)
                 assert details['paradas_LS_0209']
+        if key==(31,'SC_0067') and effect==47:
+            assert starts==['0135','037A'] and stops==['0146','038B']
+            for start,stop in zip(starts,stops):
+                first,last=int(start,16),int(stop,16)
+                for pos in (*range(first-5,first),*range(first+2,last)):
+                    assert f'{pos:04X}: breakHere();' in text
+                assert last-first-2==15
+            details.update(cesiones_antes=5,cesiones_durante=15)
         if key==(78,'SC_0134'):
             addr,pose={20:('010B',7),17:('0139',9),19:('0155',8)}[effect]
             assert re.search(rf'^{addr}: ActorOps\(12,.*Sound\({effect}\)',text,re.M)

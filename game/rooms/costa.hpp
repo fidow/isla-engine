@@ -97,7 +97,7 @@ class Coast : public Mirador {
         }else if(dest==Location::Bar&&!barTalk.memory.allTrials()){
             service.resume(town);
         }
-        if(dest==Location::Jail)prison.resetRat();
+        if(dest==Location::Jail){prison.resetRat();prison.startLights();}
         if(location==Location::Deck&&dest!=location){
             // EX 19 detiene el sonido 30. Al terminar el guion local no se
             // ejecuta la rama de LS 251 que consume la carga y retira la mecha.

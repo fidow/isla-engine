@@ -406,7 +406,8 @@ partial(53,'OC892',coast,'Descripción, uso y continuidad del quita grapas hasta
 prison='game/rooms/carcel.hpp'
 partial(34,'OC443',coast,'Acceso a la cárcel')
 partial(30,'OC409',coast,'Lectura y uso del paquete de menta, con complemento en la cocina del barco')
-partial(31,'EN LS200 LS201 LS207',prison,'Paseo de Otis y luces de la cárcel')
+partial(31,'EN LS200 LS201',prison,'Paseo de Otis y arranque de las tres antorchas al entrar')
+partial(31,'LS207',prison,'Tres sorteos de imagen sin repetición por ciclo, con reloj y generador local guardados')
 partial(31,'LS204 LS205',prison,'Aparición de la rata, elección de destino, esperas y giros')
 partial(31,'LS206',prison,'El repelente interrumpe el paseo de la rata y la devuelve al rincón')
 partial(31,'LS203 OC418',prison,'Primer encuentro, menta, intercambio del repelente y entrega de la jarra a Otis')
@@ -450,7 +451,7 @@ partial(28,'SC59','game/dialogues/cocinero.hpp','Relato del secuestro, preguntas
 partial(41,'LS215',coast,'Llenado en el barril y destrucción del jarrón sin iniciar el deterioro de una jarra')
 partial(41,'SC65 SC66',grog,'Desgaste por sala, trasvase y consumo en la aventura')
 partial(31,'LS208',prison,'Presentación opcional, petición de tripulación, distracción y huida de Otis')
-partial(31,'SC67',prison,'Fugas con grog, corrosión y cierre de ambas celdas, reacción a la entrega y promesa de Otis')
+partial(31,'SC67',prison,'Fugas con grog, inicio y parada del efecto 47, capas de corrosión y cierre de ambas celdas, entrega y promesa de Otis')
 partial(31,'OC416 OC417',coast,'Las dos cerraduras admiten el grog')
 fortune='game/rooms/vudu.hpp'
 house='game/rooms/meathook.hpp'

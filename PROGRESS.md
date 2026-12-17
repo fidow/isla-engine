@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.68 · Antorchas y cerraduras de la cárcel
+
+La cárcel guarda las imágenes de las tres antorchas, sus sorteos y la fase del reloj en `@TORCHES`. Cada tres pasos se elige una imagen diferente para cada antorcha. Las dos ramas del vertido de grog inician el efecto 47 en el paso 15 y lo detienen en el 60. El registro de sonidos incorpora ocho vínculos que faltaban.
+
+Windows x64 superó 14 de 14 pruebas. Se cotejaron 150 pasos de las tres antorchas y se verificó la orden de sonido de ambas celdas. En Chromium pasaron `repelente.py` y `grog.py`, incluidas las dos despedidas de Otis y la liberación de la rata.
+
+El guion de salida de la cárcel libera recursos que el motor mantiene compilados. Sigue pendiente de asociación y el total se mantiene en 33 bloques. La cadencia programada queda por comparar con una ejecución DOS.
+
 ## 0.62.67 · Puertas interiores de las tiendas
 
 Las dos tiendas comparten la secuencia de apertura y cierre de los objetos 381 y 401. Al abrir, Guybrush se gira, extiende el brazo y abre en el paso 9. Recupera el control en el 12. Al cerrar, el cambio ocurre en el paso 6. El sonido coincide con el cambio de la puerta. La fachada conserva su acción directa.
