@@ -45,6 +45,34 @@ with sync_playwright() as pw:
         page.keyboard.press('5')
         page.wait_for_timeout(500)
         inventory=0
+        if preference=='reduce':
+            # OC 176 con 892. Guardar la pérdida sin avanzar la receta y
+            # completar después los ocho ingredientes desde la partida cargada.
+            def tool_row():
+                page.wait_for_timeout(250)
+                with Image.open(BytesIO(canvas.screenshot())) as raw:
+                    image=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+                    return image.crop((157,171,310,180))
+            page.keyboard.press('u')
+            click(196,94)
+            for _ in range(2):click(85,193)
+            assert len(set(tool_row().getdata()))>1
+            click(172,174)
+            page.wait_for_timeout(1300)
+            assert tool_row().getbbox() is None
+            page.click('#save')
+            page.wait_for_timeout(200)
+            page.keyboard.press('F8')
+            page.wait_for_timeout(220)
+            page.keyboard.press('5')
+            page.wait_for_timeout(350)
+            for _ in range(2):click(85,193)
+            assert len(set(tool_row().getdata()))>1
+            page.click('#load')
+            page.wait_for_timeout(350)
+            for _ in range(2):click(85,193)
+            assert tool_row().getbbox() is None
+            inventory=2
         for slot,row in [(1,1),(4,3),(4,1),(3,0),(4,2),(3,4),(2,0),(3,3)]:
             while inventory!=slot:
                 click(85,193)

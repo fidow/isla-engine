@@ -10,7 +10,7 @@ struct Stew {
     static constexpr int objects[]={88,105,251,182,108,409,391,904};
     static constexpr const char* reactions[]={"drop",nullptr,nullptr,"taste","enough","mint","discard","cinnamonSoup"};
     std::bitset<8> added;
-    bool portion=false,seen=false,stirred=false;
+    bool portion=false,seen=false,stirred=false,toolDiscarded=false;
     bool complete()const{return added.all();}
     int cameraLimit()const{return complete()?deck::scene.background.width-320:32;}
     const char* mix(int object,bool paper){
@@ -27,6 +27,8 @@ struct Stew {
             return reactions[i];
         }
         switch(object){
+            // OC 176, 0442. Se pierde en el caldero sin contar como ingrediente.
+            case 892:toolDiscarded=true;return nullptr;
             case 497:return "coins";
             case 800:return "compass";
             case 859:case 860:case 861:return "keepLeaflet";
@@ -40,12 +42,12 @@ struct Stew {
         portion=true;
         return added[Barrel]?"moreBarrel":"firstBarrel";
     }
-    unsigned encode()const{return unsigned(added.to_ulong())+256*portion+512*seen+1024*stirred;}
+    unsigned encode()const{return unsigned(added.to_ulong())+256*portion+512*seen+1024*stirred+2048*toolDiscarded;}
     bool restore(unsigned value,Location room,const Supplies& stock,bool ink,bool chicken,bool mint){
-        if(value>2047)return false;
-        added=value&255;portion=value&256;seen=value&512;stirred=value&1024;
+        if(value>4095)return false;
+        added=value&255;portion=value&256;seen=value&512;stirred=value&1024;toolDiscarded=value&2048;
         if(!onShip(room))return value==0;
-        if(added.any()&&!stirred)return false;
+        if((added.any()||toolDiscarded)&&!stirred)return false;
         if(stirred&&!stock.paper)return false;
         if((added[Ink]&&!ink)||(added[Chicken]&&!chicken)||(added[Mint]&&!mint)||
            (added[Flag]&&!stock.flag)||(added[Cereal]&&!stock.cereal)||(added[Wine]&&!stock.wine))return false;

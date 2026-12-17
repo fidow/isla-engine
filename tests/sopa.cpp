@@ -78,21 +78,26 @@ int main(){
         ++count;
     }while(std::next_permutation(order.begin(),order.end()));
     CHECK(count==40320);
-    for(unsigned code=0;code<2048;++code){
+    for(unsigned code=0;code<4096;++code){
         Stew value;
         auto accepts=[&](Location room){return value.restore(code,room,stock,true,true,true);};
         const bool finished=(code&255)==255;
         const bool sighted=code&512;
-        const bool valid=(!(code&255)||(code&1024))&&(!sighted||finished);
+        const bool valid=(!(code&(255|2048))||(code&1024))&&(!sighted||finished);
         CHECK(accepts(Location::Galley)==valid);
         CHECK(accepts(Location::Deck)==(valid&&(!finished||sighted)));
         CHECK(accepts(Location::Lookout)==(code==0));
     }
+    Stew discard;
+    CHECK(std::string_view(discard.mix(892,false))=="noRecipe"&&!discard.toolDiscarded);
+    CHECK(!discard.mix(892,true)&&discard.toolDiscarded&&discard.added.none());
+    CHECK(discard.encode()==3072);
     Stew invalid;
+    CHECK(!invalid.restore(4096,Location::Galley,stock,true,true,true));
     CHECK(!invalid.restore(1025,Location::Galley,stock,false,true,true));
     CHECK(!invalid.restore(1088,Location::Galley,stock,true,false,true));
     CHECK(!invalid.restore(1056,Location::Galley,stock,true,true,false));
     stock.paper=false;
     CHECK(!invalid.restore(1024,Location::Galley,stock,true,true,true));
-    std::cout<<count<<" órdenes y 2048 estados en tres salas verificados\n";
+    std::cout<<count<<" órdenes y 4096 estados en tres salas verificados\n";
 }

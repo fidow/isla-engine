@@ -879,3 +879,9 @@ La sala 80 controla el vuelco y la recogida en `game/rooms/archipielago.hpp`. En
 Recoge la roca que sujeta la nota en la bifurcación. Si quieres identificarla, elige Mirar en la segunda página de equipo. Una vez cargada la presa, elige Usar con la roca y selecciona la bala de cañón, la brújula magnética o el catalejo cerrado. El inventario conserva la selección al pasar de página. También puedes empezar con la bala o, en el cauce, con la brújula. La lente separada sirve para enfocar el sol.
 
 La rutina del objeto 163 admite el golpe antes de identificar la piedra. La identificación habilita la pista sobre el metal. La comprobación de proximidad es la misma que al usar la lente. Si Guybrush está lejos, la carga permanece en la presa. El cañón del fuerte también permite hacer el gesto, sin encender la carga de otra sala.
+
+### Quitagrapas y cacerola
+
+El saqueo de la mansión entrega el quitagrapas (892). Al zarpar se encuentra junto a la camiseta, salvo si Guybrush aún tiene un pétalo. En ese caso dispone de una página adicional. En Isla Mono está en la página de las herramientas. Selecciona la roca con Usar y después el quitagrapas para intentar encender la presa.
+
+La cacerola admite la orden en ambos sentidos para los ingredientes de la receta. Con el quitagrapas importa el orden. Usarlo directamente provoca un comentario. Seleccionar primero la cacerola y después la herramienta la descarta si se ha obtenido la receta y aún faltan ingredientes. El bit 2048 del estado de la sopa guarda el descarte por separado de los ocho ingredientes. Las partidas anteriores conservan la herramienta si ya se había saqueado la mansión.

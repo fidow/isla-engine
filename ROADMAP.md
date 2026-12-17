@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-En la [presa](game/puzzles/charca.hpp) queda verificar la distancia de encendido, la sincronización de los efectos y la disponibilidad del quitagrapas en la tercera parte.
+En la [presa](game/puzzles/charca.hpp) queda verificar la distancia de encendido, la sincronización de los efectos y las poses del golpe con la piedra.
 
 En el [mapa de Isla Mono](game/rooms/archipielago.hpp) queda comparar en DOS la cadencia de la estela y la detección del cursor en los píxeles transparentes de los personajes.
 

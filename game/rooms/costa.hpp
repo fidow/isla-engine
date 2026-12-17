@@ -257,7 +257,10 @@ class Coast : public Mirador {
                 bool valid=!before&&supplies.paper&&
                     std::find(std::begin(departure::Stew::objects),std::end(departure::Stew::objects),item)!=std::end(departure::Stew::objects);
                 if(auto reply=stew.mix(item,supplies.paper))narrateShip(reply);
-                if(valid)effects.play(sounds::effect0031);
+                if(valid||(!before&&supplies.paper&&item==892)){
+                    effects.play(sounds::effect0031);
+                    if(cabin.page==5&&!extraCargo())cabin.page=2;
+                }
                 food.usingItem=-1;
                 if(!before&&stew.complete()){
                     effects.stop(sounds::effect0031);
@@ -402,7 +405,13 @@ class Coast : public Mirador {
     // SC 104 retira parte del equipaje al terminar el viaje. Conservar
     // el historial de la receta en el guardado, sin ofrecer esos objetos.
     static constexpr int fruitPage=7;
-    int lastIslandPage()const{return landing.atlas.hasFortItems()?6:lastGearPage();}
+    // LS 210 entrega el objeto 892. SC 104 lo conserva al desembarcar.
+    bool hasStapleRemover()const{return estateState.raided&&!stew.toolDiscarded;}
+    bool hasToolPage()const{return hasStapleRemover()||landing.atlas.hasFortItems();}
+    const std::u32string& stapleReply(bool secondary)const{
+        return estate::foyer::script.at(!secondary&&actions.selected==Verb::Use?"toolUse":"toolLook").front();
+    }
+    int lastIslandPage()const{return hasToolPage()?6:lastGearPage();}
     int lastGearPage()const{return landing.atlas.magnet.tools?5:landing.atlas.tribe.guide?4:landing.atlas.tribe.items()?3:landing.gear()?2:1;}
     std::array<std::u32string,5> islandBag()const{
         if(weddingRoom(location))return {purse.balance?purse.name():U"",U"botella mágica de seltz",U"",U"",U""};
@@ -415,7 +424,7 @@ class Coast : public Mirador {
         if(cabin.page==6){
             const auto& atlas=landing.atlas;
             return {atlas.hasOptic()?departure::lines.at(atlas.optic==departure::Atlas::Lens?"lensName":"opticName").front():U"",
-                    atlas.powder?U"puñado de pólvora":U"",atlas.cannonball?U"bala de cañón":U"",U"",U""};
+                    atlas.powder?U"puñado de pólvora":U"",atlas.cannonball?U"bala de cañón":U"",hasStapleRemover()?prison.title(892):U"",U""};
         }
         if(cabin.page==5)return {U"herramientas fantasma",landing.atlas.home.bottle?U"botella m\u00e1gica de seltz":landing.atlas.cargo.root?U"ra\u00edz vud\u00fa":U"",U"",U"",U""};
         if(cabin.page==4)return {landing.atlas.navigatorTalk.worn?U"collar en Guybrush":U"collar en navegante",landing.atlas.cargo.feather?U"pluma fantasma":U"",landing.atlas.cargo.jug?U"jarra de grog":U"",landing.atlas.magnet.key?U"llave fantasma":U"",landing.atlas.magnet.grease?U"masa de manteca":U""};
@@ -444,7 +453,7 @@ class Coast : public Mirador {
         if(!landing.selectedItem)return -1;
         if(location==Location::CaptainRoom&&landing.selectedItem==759)return -1;
         constexpr int ids[][5]={{0,800},{0,860},{0,0,253,0,163},{0,321,0,277},
-                                {0,780,762,759,775},{749},{843,845,846}};
+                                {0,780,762,759,775},{749},{843,845,846,892}};
         if(cabin.page>=0&&cabin.page<7)
             for(int row=0;row<5;++row)if(ids[cabin.page][row]==landing.selectedItem)return row;
         return -1;
@@ -457,7 +466,7 @@ class Coast : public Mirador {
             if(hover!=row&&!bag[hover].empty()){
                 panel.inventoryTarget=bag[hover];
                 constexpr int ids[][5]={{273,800,0,721,940},{859,860,861,80,497},{582,842,253,0,163},
-                    {317,321,738,277},{0,780,762,759,775},{749,783},{843,845,846}};
+                    {317,321,738,277},{0,780,762,759,775},{749,783},{843,845,846,892}};
                 if(weddingRoom(location))panel.inventoryId=hover?907:497;
                 else if(cabin.page==fruitPage)panel.inventoryId=departure::GroveVisit::bananas[hover];
                 else if(cabin.page>=0&&cabin.page<7)panel.inventoryId=ids[cabin.page][hover];
@@ -503,7 +512,7 @@ class Coast : public Mirador {
                 landing.selectedItem=0;
             landing.gap.selected=0;
             if(cabin.page==fruitPage||cabin.page==lastIslandPage())cabin.page=0;
-            else if(cabin.page>=lastGearPage()&&landing.atlas.hasFortItems())cabin.page=6;
+            else if(cabin.page>=lastGearPage()&&hasToolPage())cabin.page=6;
             else ++cabin.page;
             return;
         }
@@ -517,7 +526,10 @@ class Coast : public Mirador {
             const int first=landing.selectedItem;
             if(first==163||(rock&&first)){
                 int other=first;
-                if(first==163)other=compass?800:cabin.page==6?(row==0?843:row==2?846:845):0;
+                if(first==163){
+                    constexpr int tools[]={843,845,846,892,0};
+                    other=compass?800:cabin.page==6?tools[row]:0;
+                }
                 atlas.water.strike(hero,location,other,atlas.optic==departure::Atlas::Spyglass,landing.text);
                 landing.selectedItem=landing.gap.selected=0;
                 actions.selected=Verb::Walk;
@@ -532,8 +544,10 @@ class Coast : public Mirador {
         if(cabin.page==6){
             auto& atlas=landing.atlas;
             auto verb=secondary||actions.selected==Verb::Walk?Verb::Look:actions.selected;
+            if(row==3)landing.text.say(Voice::Player,stapleReply(secondary));
             actions.selected=Verb::Walk;
             landing.selectedItem=landing.gap.selected=0;
+            if(row==3)return;
             if(verb==Verb::Use&&(row||atlas.optic==departure::Atlas::Lens)){
                 actions.selected=Verb::Use;
                 landing.selectedItem=row==1?845:row==2?846:843;
@@ -674,12 +688,17 @@ class Coast : public Mirador {
         else landing.text.say(Voice::Player,purse.look());
         actions.selected=Verb::Walk;
     }
+    // Si aún queda un pétalo, conservar los dos objetos sin desplazar el resto.
+    bool extraCargo()const{return hasStapleRemover()&&forest.petal;}
     int cargoId(int row)const{
+        if(cabin.page==5)return row==0&&extraCargo()?892:0;
+        if(cabin.page==2&&row==2&&!forest.petal&&hasStapleRemover())return 892;
         static constexpr int ids[][5]={{departure::leaflets[0].id,departure::navigationLeaflet.id,departure::leaflets[2].id,80,92},{81,88,800,0,449},{391,721,0,940,497},
                                       {182,175,91,904,409},{183,251,108,105,95}};
         return ids[cabin.page][row];
     }
     std::array<std::u32string,5> cargo()const{
+        if(cabin.page==5)return {extraCargo()?prison.title(892):U"",U"",U"",U"",U""};
         if(!cabin.page)return {departure::leaflets[0].label,departure::navigationLeaflet.label,departure::leaflets[2].label,
                               cabin.book?U"libro polvoriento":U"",cabin.bookmark?U"marcapágina":U""};
         if(cabin.page==1)return {cabin.pen?U"pluma":U"",cabin.ink?U"tinta":U"",yard.compass?U"brújula magnética":U"",
@@ -691,16 +710,34 @@ class Coast : public Mirador {
                               supplies.wine?U"buen vino":U"",stew.portion?U"pólvora":U"",
                               supplies.holdRope?departure::lines.at("holdRopeName").front():U""};
         return {voodoo.chicken&&!stew.added[departure::Stew::Chicken]?U"pollo de goma":U"",carla.hasShirt(barTalk.memory)?U"camiseta":U"",
-                forest.petal?U"pétalo":U"",pier::lines.at("letter").front(),purse.balance?purse.name():U""};
+                forest.petal?U"pétalo":hasStapleRemover()?prison.title(892):U"",pier::lines.at("letter").front(),purse.balance?purse.name():U""};
     }
     void readCargo(Point p,bool secondary){
         if(p.x>=63&&p.x<150&&p.y>=189){
-            cabin.page=(cabin.page+1)%5;
-            selectVerb(Verb::Walk);
+            cabin.page=(cabin.page+1)%(extraCargo()?6:5);
+            if(food.selected!=176)selectVerb(Verb::Walk);
         }
         if(p.x<157||p.y<153||p.y>=198)return;
         int row=(p.y-153)/9;
         if(cargo()[row].empty())return;
+        // SC 2 despacha al primer objeto. Usar la cacerola con el
+        // quitagrapas ejecuta OC 176, en el orden inverso responde OC 892.
+        if(location==Location::Galley&&food.selected==176){
+            selectVerb(Verb::Walk);
+            if(!secondary){
+                int item=cargoId(row);
+                for(const auto& pot:room().objects)if(pot.id==176){
+                    pending=&pot;pendingAction=Verb::Use;food.usingItem=item;
+                    hero.walk(room().map,pot.approach);
+                    return;
+                }
+            }
+        }
+        if(cargoId(row)==892){
+            message(stapleReply(secondary));
+            food.selected=-1;actions.selected=Verb::Walk;
+            return;
+        }
         if(!secondary&&actions.selected==Verb::Use){
             int object=cargoId(row);
             switch(object){
@@ -1550,6 +1587,10 @@ class Coast : public Mirador {
                 if(hover!=first&&actions.selected!=Verb::Walk)name=hover->name;
             }
         }
+        if(location==Location::Galley&&food.selected==176){
+            for(const auto& pot:room().objects)if(pot.id==176)
+                return actions.sentence(hover?name:std::u32string_view{},pot.name,U"con");
+        }
         if(!first)return actions.sentence(name);
         std::u32string_view link;
         if(actions.selected==Verb::Give)link=U"a";
@@ -2321,6 +2362,7 @@ public:
                         prison.file=true;message(jail::lines.at("found").front());
                     }else message(jail::lines.at(prison.file?"metal":"heavy").front());
                 }else if(id==409||id==884)message(jail::lines.at(id==409?"label":"pretty").front());
+                else if(id==892)message(stapleReply(secondary));
                 else message(estate::foyer::script.at(names[row]).front());
                 actions.selected=Verb::Walk;food.selected=-1;
             }
@@ -2374,6 +2416,10 @@ public:
             return;
         }
         pending=hit(p);
+        if(location==Location::Galley&&!secondary&&actions.selected==Verb::Use&&pending&&pending->id==176&&food.selected<0){
+            food.selected=176;pending=nullptr;hero.path.clear();return;
+        }
+        if(food.selected==176)food.selected=-1;
         food.usingItem=food.selected;
         food.selected=-1;
         pendingAction=actions.selected;
@@ -2550,7 +2596,7 @@ public:
             landing.atlas.wedding.finale.sky.play(effects);
             if(cabin.page==fruitPage&&landing.fruit()<2)cabin.page=0;
             if((!hadOptic&&landing.atlas.hasOptic())||(!hadPowder&&landing.atlas.powder)||(!hadBall&&landing.atlas.cannonball))cabin.page=6;
-            if(cabin.page==6&&!landing.atlas.hasFortItems())cabin.page=0;
+            if(cabin.page==6&&!hasToolPage())cabin.page=0;
             if(landing.atlas.water.wideShot()&&!landing.atlas.water.elapsed)effects.stop(sounds::effect0032);
             if(landing.atlas.water.exploding()){
                 effects.play(sounds::effect0032);

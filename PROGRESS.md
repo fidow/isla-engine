@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.93 · El quitagrapas entre capítulos
+
+El objeto recogido en la mansión sigue disponible en el barco y en Isla Mono. Sirve como metal para la piedra de mechero. Si se usa la cacerola con él cuando se tiene la receta incompleta, se pierde sin aportar ingredientes. Esa decisión se conserva al guardar y cargar.
+
+La cobertura parcial sigue en 1.030 de 1.152 bloques (89,4 %). Se han ampliado los objetos 892, 176 y 163.
+
 ## 0.61.92 · Piedra de mechero
 
 Se puede encender la pólvora de la presa golpeando la roca con la bala, la brújula o el catalejo cerrado. El inventario recuerda el primer objeto al cambiar de página. Si Guybrush está lejos, la carga se conserva.

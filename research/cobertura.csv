@@ -528,13 +528,13 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 53,OC_0634,parcial,game/rooms/costa.hpp,"Entrada, inspección y puertas del vestíbulo",src/salas/DISK_0003/LE/LF_0053/RO/OC_0634.sc,205bf78dfce0e694def54cb6605ee513c5b4f7fd05197ce801cc6e5a49c9912e
 53,OC_0884,parcial,game/rooms/costa.hpp,Inspección del ídolo,src/salas/DISK_0003/LE/LF_0053/RO/OC_0884.sc,31d1e54bd1a8811ee14661777eeccb46a52c905eda50ebd6df3b408f583486dc
 53,OC_0885,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0885.sc,e01d2f4ccd4ec982489df033d0f2cfd38253e91b3996f79ad2566b07ec29ce14
-53,OC_0886,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de cuatro objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0886.sc,a323828498ef0c49113e0fd070062104a1caa735dc413948feba12597c70139a
+53,OC_0886,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de tres objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0886.sc,a323828498ef0c49113e0fd070062104a1caa735dc413948feba12597c70139a
 53,OC_0887,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0887.sc,42e1ded2e73026d17d080d7e448d2c3c48db2e4aebd36a1c2536b3dd8a3feb44
 53,OC_0888,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0888.sc,776e12d3240df4fa99056bcf83a19113eeba5d5857a0833de0b32a315eeb150c
-53,OC_0889,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de cuatro objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0889.sc,9c6fe7ea5a7dad39f36255dc83045ccf45912c30586054cede03911b04822e7c
-53,OC_0890,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de cuatro objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0890.sc,353ee0800ad188c31c3fcee093ad1bb2ac56b64b90ac57d0416ea99815669dcd
-53,OC_0891,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de cuatro objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0891.sc,e7bee78f8d6d63cc3541e2fb612d6fbbe4472de52aa862640de4988ce4ccf72e
-53,OC_0892,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de cuatro objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0892.sc,a6091235f014e6e29830dc5748c02941a13b1bc21ec5037b1279a9d45a2aa3be
+53,OC_0889,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de tres objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0889.sc,9c6fe7ea5a7dad39f36255dc83045ccf45912c30586054cede03911b04822e7c
+53,OC_0890,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de tres objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0890.sc,353ee0800ad188c31c3fcee093ad1bb2ac56b64b90ac57d0416ea99815669dcd
+53,OC_0891,parcial,game/rooms/costa.hpp,Comprobación de la lima e inspección de tres objetos,src/salas/DISK_0003/LE/LF_0053/RO/OC_0891.sc,e7bee78f8d6d63cc3541e2fb612d6fbbe4472de52aa862640de4988ce4ccf72e
+53,OC_0892,parcial,game/rooms/costa.hpp,"Descripción, uso y continuidad del quita grapas hasta Isla Mono salvo descarte en OC 176",src/salas/DISK_0003/LE/LF_0053/RO/OC_0892.sc,a6091235f014e6e29830dc5748c02941a13b1bc21ec5037b1279a9d45a2aa3be
 53,OC_0928,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0928.sc,fd8d59e080a2a1edf704ce0375157a2c65a35243b2a3189c2e329cfb1b3cce67
 53,OC_0929,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0929.sc,4f5c0fe3c1aa0554afb83400108e11cb22f91f9ca3b9b0c71f8f8c621c685104
 53,OC_0930,sin revisar,,,src/salas/DISK_0003/LE/LF_0053/RO/OC_0930.sc,eef34754a248d6335abcc7389fdc430a788f9ce5610ef38a2d5220e88e707aab

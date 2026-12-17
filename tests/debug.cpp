@@ -226,6 +226,67 @@ int main(){
         scene->landing.atlas.water.primed=true;
         if(lookout::loadGame(saveGame(*scene)))return 534;
     }
+    // OC 892 sigue en el inventario después de dejar la mansión, incluso antes de visitar el fuerte.
+    for(bool aboard:{false,true}){
+        using namespace lookout;
+        auto scene=create(destinations[aboard?Hold:RiverStart]);
+        if(!scene||!scene->estateState.raided||scene->landing.atlas.hasFortItems()||scene->forest.petal)return 549;
+        scene=loadGame(saveGame(*scene));
+        if(!scene||!scene->estateState.raided||scene->landing.atlas.hasFortItems())return 550;
+        const int page=aboard?2:6;
+        for(int i=0;i<7&&scene->cabin.page!=page;++i)scene->click({85,193});
+        scene->step();scene->draw();
+        if(scene->cabin.page!=page)return 551;
+        auto& cursor=scene->actions.cursor;
+        cursor={170,aboard?174:183};
+        scene->key('l');
+        if(aboard){
+            if(scene->commandTitle()!=U"Mirar quita grapas")return 552;
+        }else{
+            auto panel=scene->islandActions();
+            if(panel.inventoryId!=892||panel.title(nullptr)!=U"Mirar quita grapas")return 553;
+        }
+        for(bool use:{false,true}){
+            scene->key(use?'u':'l');
+            scene->click(cursor);
+            auto& pages=aboard?scene->talk.pages:scene->landing.text;
+            for(auto& line:estate::foyer::script.at(use?"toolUse":"toolLook")){
+                if(pages.empty()||pages.current().text!=line||pages.current().voice!=isla::Voice::Player)return 554;
+                pages.advance();
+            }
+            if(!pages.empty()||scene->landing.selectedItem)return 555;
+        }
+        if(aboard){
+            scene->forest.petal=true;
+            scene->key('l');
+            if(scene->commandTitle()!=U"Mirar pétalo")return 556;
+            for(int i=0;i<6&&scene->cabin.page!=5;++i)scene->click({85,193});
+            cursor={170,156};
+            scene->key('l');
+            if(scene->cabin.page!=5||scene->commandTitle()!=U"Mirar quita grapas")return 557;
+        }
+    }
+    {
+        auto ship=create(destinations[Recipe]);
+        if(!ship||!ship->supplies.paper||ship->stew.complete()||ship->stew.toolDiscarded)return 558;
+        auto toolPage=[&](){
+            for(int i=0;i<5&&ship->cabin.page!=2;++i)ship->click({85,193});
+            ship->draw();
+            return ship->cabin.page==2;
+        };
+        auto ingredients=ship->stew.added;
+        ship->draw();
+        ship->key('u');ship->click({196,94});
+        if(ship->food.selected!=176||!toolPage()||ship->food.selected!=176)return 559;
+        ship->click({170,174});
+        for(int i=0;i<200&&!ship->stew.toolDiscarded;++i)ship->step();
+        if(!ship->stew.toolDiscarded||ship->stew.added!=ingredients||!ship->talk.pages.empty())return 560;
+        ship=lookout::loadGame(saveGame(*ship));
+        if(!ship||!ship->stew.toolDiscarded||ship->stew.added!=ingredients||!toolPage())return 561;
+        ship->actions.cursor={170,174};
+        ship->key('l');
+        if(ship->commandTitle()==U"Mirar quita grapas")return 562;
+    }
     // OC 163. La piedra de mechero requiere metal y proximidad a la presa.
     {
         using Atlas=lookout::departure::Atlas;
@@ -250,7 +311,7 @@ int main(){
         auto primed=saveGame(*scene);
         struct Strike {int metalPage,row;bool reverse,far;Atlas::Optic optic=Atlas::Absent;};
         constexpr Strike cases[]={{6,2,false,false},{6,2,true,false},{6,2,false,true},
-                                  {0,1,false,false},{0,1,true,false},
+                                  {0,1,false,false},{0,1,true,false},{6,3,false,false},
                                   {6,0,false,false,Atlas::Spyglass},{6,0,false,false,Atlas::Lens}};
         for(auto test:cases){
             scene=lookout::loadGame(primed);
@@ -511,6 +572,10 @@ int main(){
     if(island->landing.stage!=Landing::Buried||island->landing.speech!=4)return 65;
     island->click({160,100});
     auto run=[&](int n){while(n-->0)island->step();island->draw();};
+    auto inventoryPage=[&](int target){
+        for(int i=0;i<8&&island->cabin.page!=target;++i)island->click({85,193});
+        return island->cabin.page==target;
+    };
     run(20);
     if(island->landing.busy())return 66;
     {
@@ -533,11 +598,11 @@ int main(){
     island->click({165,165});
     if(island->landing.text.empty())return 76;
     island->skip();
-    island->click({85,193});
+    if(!inventoryPage(1))return 563;
     island->click({165,181});
     if(island->landing.text.empty())return 77;
     island->skip();
-    island->click({85,193});
+    if(!inventoryPage(0))return 564;
     auto sand=[&](int x,int y){return island->screen.pixels.at(y*320+x-island->screen.camera);};
     auto beforeFruit=saveGame(*island);
     {
@@ -768,7 +833,7 @@ int main(){
     auto bad=mid;
     bad.replace(bad.find(" GAP "),std::string::npos," GAP 3 2 0 0 0 0 148 100");
     if(lookout::loadGame(bad))return 102;
-    island->click({85,193});island->click({85,193});
+    if(!inventoryPage(2))return 565;
     tie(0,139,71);run(70);
     if(island->landing.gap.second!=1||island->landing.gap.held)return 103;
     grant(*island,3);
@@ -979,7 +1044,7 @@ int main(){
                 grant(*island,6);
                 island=lookout::loadGame(saveGame(*island));
                 if(!island||!island->landing.atlas.home.withHerman)return 373;
-                for(int n=0;n<7&&island->cabin.page!=6;++n)island->click({85,193});
+                if(!inventoryPage(6))return 566;
             }
             auto& view=island->landing.atlas.telescope;
             if(island->cabin.page!=6||island->landing.atlas.optic!=Optics::Spyglass)return 311;
@@ -1049,7 +1114,7 @@ int main(){
             if(angle>1){
                 // Tras el primer giro positivo, repetirlo desde la mitad contraria con el secundario.
                 if(!turn(angle%2?leftArt:rightArt,angle==2?Verb::Pull:Verb::Walk,angle,1))return 320;
-                for(int n=0;n<7&&island->cabin.page!=6;++n)island->click({85,193});
+                if(!inventoryPage(6))return 567;
             }
             if(island->cabin.page!=6)return 321;
             auto intact=saveGame(*island);
@@ -1269,10 +1334,11 @@ int main(){
     for(int i=0;i<2000&&!island->landing.atlas.tribe.offering();++i)run(1);
     auto& gift=island->landing.atlas.tribe;
     if(!gift.offering()||!gift.idol||island->cabin.page!=3)return 147;
-    island->click({85,193});island->click({165,156});
+    if(!inventoryPage(0))return 568;
+    island->click({165,156});
     if(island->landing.text.empty()||island->landing.fruit()!=3||gift.accepted)return 148;
     while(!island->landing.text.empty())island->step();
-    for(int i=0;i<3;++i)island->click({85,193});
+    if(!inventoryPage(3))return 569;
     island->click({165,174});run(1800);
     if(!gift.accepted||gift.idol||gift.busy()||island->location!=lookout::Location::Village)return 149;
     auto restoredGift=lookout::loadGame(saveGame(*island));
@@ -1343,7 +1409,7 @@ int main(){
     island->key('1');
     for(int i=0;i<2000&&!island->landing.atlas.tribe.offering();++i)island->step();
     if(!island->landing.atlas.tribe.offering())return 169;
-    for(int i=0;i<4&&island->cabin.page!=3;++i)island->click({85,193});
+    if(!inventoryPage(3))return 570;
     island->click({165,174});run(1800);
     if(!island->landing.atlas.tribe.accepted||island->landing.atlas.tribe.idol)return 170;
     island->click({1,135});run(150);
@@ -1357,7 +1423,7 @@ int main(){
     island->key('2');run(200);
     if(!island->landing.atlas.tribe.picker)return 174;
     island->key('g');
-    for(int i=0;i<4&&island->cabin.page!=3;++i)island->click({85,193});
+    if(!inventoryPage(3))return 571;
     island->click({166,165});
     if(!travel(521-island->screen.camera,110,25)||!island->landing.atlas.tribe.key||island->landing.atlas.tribe.picker)return 175;
     island=create(destinations[HermanStart]);island->draw();
@@ -1768,19 +1834,23 @@ int main(){
         if(nav.pleas!=2||nav.threats!=2||nav.allowed())return 198;
         speak();reply(route);reply(route);
         if(!nav.allowed()||nav.active||nav.worn)return 199;
-        island->click({85,193});island->key('u');island->click({166,157});
+        if(!inventoryPage(4))return 572;
+        island->key('u');island->click({166,157});
         if(nav.worn||island->landing.text.empty())return 200;
         island->skip();
-        for(int i=0;i<4;++i)island->click({85,193});
+        if(!inventoryPage(3))return 573;
         island->key('u');island->click({166,193});
-        island->click({85,193});island->key('u');island->click({166,157});
+        if(!inventoryPage(4))return 574;
+        island->key('u');island->click({166,157});
         if(!nav.worn)return 201;
         island->skip();
         auto loaded=lookout::loadGame(saveGame(*island));
         if(!loaded||!loaded->landing.atlas.navigatorTalk.worn)return 202;
         if(!travel(211,77,77)||!island->music())return 203;
         island=lookout::loadGame(saveGame(*island));island->draw();
-        island->key('u');island->click({85,193});island->click({166,157});
+        island->key('u');
+        if(!inventoryPage(4))return 575;
+        island->click({166,157});
         if(!island->landing.atlas.navigatorTalk.worn||island->landing.text.empty())return 204;
         island->skip();
         if(!travel(160,63,70))return 205;

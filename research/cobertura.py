@@ -336,7 +336,8 @@ office='game/cinematics/despacho.hpp'
 partial(53,'LS203 LS204 LS205 LS213 LS214 LS216 LS218',office,'Primera entrada al despacho, sheriff, caída, manual, órdenes, cámara y salida')
 partial(53,'LS220',noises,'Espera, desplazamiento de cámara y ciclo de ruidos en los dos robos')
 partial(53,'LS206 LS210',office,'Primer robo, devolución o pérdida del jarrón según su propietario y salto de la secuencia')
-partial(53,'OC886 OC889 OC890 OC891 OC892',coast,'Comprobación de la lima e inspección de cuatro objetos')
+partial(53,'OC886 OC889 OC890 OC891',coast,'Comprobación de la lima e inspección de tres objetos')
+partial(53,'OC892',coast,'Descripción, uso y continuidad del quita grapas hasta Isla Mono salvo descarte en OC 176')
 prison='game/rooms/carcel.hpp'
 partial(34,'OC443',coast,'Acceso a la cárcel')
 partial(30,'OC409',coast,'Lectura del paquete de menta')
