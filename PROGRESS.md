@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.54 · Equipaje al desembarcar y mentas para Herman
+
+El vuelo conserva la vista de lista y la posición se ajusta al tamaño de la bolsa. Los objetos que llegan a la isla mantienen su orden relativo. La tinta y las mentas siguen disponibles tras cocinar. La camiseta del tesoro aparece si no se quemó ni se echó al caldero. En la aldea, Herman acepta las mentas y sigue dispuesto a intercambiar el recogeplátanos.
+
+Windows x64 superó 14 de 14 pruebas, incluidos los dos recorridos completos y el intercambio con Herman tras guardar y cargar. En Chromium pasaron `equipaje.py`, `lista_isla.py`, `recogida_isla.py` y `camisetas.py`. El [contraste con los discos](research/inventario_seis.md) incluye los objetos que se pierden durante el vuelo y las dos frases sobre las mentas.
+
+Las partidas antiguas sin registro del desembarco conservan la distribución de la isla. El examen de la tinta utiliza la respuesta general. Las reacciones de otros objetos a la tinta quedan pendientes.
+
 ## 0.62.53 · Orden de recogida en la isla
 
 La lista registra las altas y bajas de objetos durante la exploración, incluso si se juega por páginas. La llave y los memos recuperan sus puestos reservados. Los objetos que cambian de nombre conservan su posición. El [formato de guardado](research/inventario_seis.md) conserva el historial sin exigirlo en partidas anteriores.

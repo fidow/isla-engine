@@ -138,8 +138,134 @@ static int checkCargoSave(){
     CHECK(!loadGame(prefix+" @CARGO "+std::to_string(g.cargoScroll+1)+" 3 81 88 80\n"));
     return 0;
 }
+static int checkLandedBag(){
+    auto visit=debug::create(debug::destinations[debug::Land]);
+    CHECK(visit&&visit->location==Location::Deck&&visit->stew.seen);
+    auto& g=*visit;
+    auto& s=g.supplies;
+    s.holdRope=s.fuse=s.loaded=s.flame=true;
+    s.cuts=1;
+    s.burnt=Supplies::burnBit(91);
+    // Recorrer la lista desde arriba y dejar a la vista las seis últimas filas.
+    auto scan=[](Coast& scene){
+        auto& offset=scene.onIsland()?scene.islandScroll:scene.cargoScroll;
+        std::vector<int> ids;
+        for(int i=0;i<48&&offset;++i)scene.key('q');
+        if(offset)return ids;
+        for(auto& row:scene.inventorySlots())ids.push_back(row.id);
+        for(int i=0;i<48;++i){
+            int previous=offset;
+            scene.key('a');
+            if(offset==previous)break;
+            auto rows=scene.inventorySlots();
+            if(rows.size()!=6||offset!=previous+1)return std::vector<int>{};
+            ids.push_back(rows.back().id);
+        }
+        return ids;
+    };
+    g.key('q');
+    CHECK(g.cargoList);
+    auto aboard=scan(g);
+    CHECK(aboard.size()>6&&int(aboard.size())==g.cargoScroll+6);
+    const int oldOffset=g.cargoScroll;
+    auto bottom=g.inventorySlots();
+    auto pan=std::find_if(bottom.begin(),bottom.end(),[](auto& row){return row.id==183;});
+    CHECK(pan!=bottom.end());
+    g.key('u');
+    g.click(pan->origin);
+    CHECK(s.burning&&s.launch);
+    for(int t=0;t<300&&g.location==Location::Deck;++t)g.step();
+    CHECK(g.location==Location::Beach&&g.landing.stage==Landing::Flight);
+    for(int t=0;t<4000&&g.landing.stage!=Landing::Buried;++t)g.step();
+    CHECK(g.landing.stage==Landing::Buried);
+    g.click({160,100});
+    for(int t=0;t<20;++t)g.step();
+    CHECK(!g.landing.busy()&&g.islandList);
+    const int offset=g.islandScroll;
+    CHECK(offset>0&&offset<oldOffset);
+    auto beach=scan(g);
+    CHECK(int(beach.size())==offset+6&&g.islandScroll==offset);
+    // SC 104 retira la carga del viaje sin reordenar lo que se conserva.
+    std::vector<int> kept;
+    for(int id:aboard)if(std::find(beach.begin(),beach.end(),id)!=beach.end())kept.push_back(id);
+    CHECK(kept==beach);
+    for(int id:{859,860,861,80,800,683,721,892,940,409,88})
+        CHECK(std::find(beach.begin(),beach.end(),id)!=beach.end());
+    bool shirt=g.excavation.complete&&!g.stew.discarded(729)&&!(s.burnt&Supplies::burnBit(729));
+    CHECK((std::find(beach.begin(),beach.end(),729)!=beach.end())==shirt);
+    for(int id:{183,95,951})
+        CHECK(std::find(beach.begin(),beach.end(),id)==beach.end());
+    auto saved=saveGame(g);
+    CHECK(saved.find(" @LANDEDBAG")!=std::string::npos);
+    auto restored=loadGame(saved);
+    CHECK(restored&&restored->islandList&&restored->islandScroll==offset);
+    CHECK(scan(*restored)==beach);
+    return 0;
+}
+static int checkHermanMints(){
+    auto visit=debug::create(debug::destinations[debug::PickerStart]);
+    CHECK(visit&&visit->location==Location::Hut);
+    CHECK(visit->shop.mintBought||visit->stew.added[Stew::Mint]);
+    auto walk=[&](Point point){
+        visit->draw();
+        visit->click(point);
+        for(int i=0;i<120;++i)visit->step();
+    };
+    visit->key('p');
+    walk({130,105});
+    CHECK(visit->landing.atlas.tribe.picker);
+    walk({230,110});
+    CHECK(visit->location==Location::Village);
+    walk({307,136});
+    walk({310,135});
+    auto findRow=[&](int id){
+        for(int i=0;i<48&&visit->islandScroll;++i)visit->key('q');
+        for(int i=0;i<48;++i){
+            for(auto& row:visit->inventorySlots())if(row.id==id)return row.origin;
+            auto offset=visit->islandScroll;
+            visit->key('a');
+            if(offset==visit->islandScroll)break;
+        }
+        return Point{};
+    };
+    auto give=[&](int id){
+        auto row=findRow(id);
+        if(row.x!=176)return false;
+        visit->key('g');
+        visit->click(row);
+        if(visit->landing.selectedItem!=id)return false;
+        visit->draw();
+        visit->click({520-visit->screen.camera,115});
+        return true;
+    };
+    visit->key('q');
+    CHECK(visit->islandList&&!visit->landing.mintsGiven);
+    CHECK(give(409));
+    for(int i=0;i<180&&!visit->landing.mintTicks;++i)visit->step();
+    for(int remaining=6;remaining>0;--remaining){
+        CHECK(visit->landing.mintTicks==remaining&&!visit->landing.mintsGiven);
+        CHECK(visit->hero.pose==10&&saveGame(*visit).empty());
+        visit->step();
+    }
+    CHECK(!visit->landing.mintTicks&&visit->landing.mintsGiven);
+    for(auto& row:visit->inventorySlots())CHECK(row.id!=409);
+    for(auto& line:departure::lines.at("hermanMints")){
+        auto& text=visit->landing.text;
+        CHECK(!text.empty()&&text.current().text==line);
+        visit->click({90,38});
+    }
+    visit->step();
+    CHECK(visit->landing.text.empty()&&findRow(409).x==0);
+    visit=loadGame(saveGame(*visit));
+    CHECK(visit&&visit->islandList&&visit->landing.mintsGiven&&findRow(409).x==0);
+    CHECK(visit->landing.atlas.tribe.herman());
+    CHECK(give(321));
+    for(int i=0;i<1800&&!visit->landing.atlas.tribe.key;++i)visit->step();
+    CHECK(visit->landing.atlas.tribe.key&&!visit->landing.atlas.tribe.picker);
+    return 0;
+}
 int main(){
-    if(checkCargo()||checkCargoSave())return 1;
+    if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints())return 1;
     Supplies stock;
     {
         Supplies ship;

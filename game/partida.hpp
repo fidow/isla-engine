@@ -95,6 +95,7 @@ inline std::string saveGame(const Coast& game){
         auto& m=game.landing.visit;
         out<<' '<<game.landing.banana;
         if(game.islandList&&!weddingRoom(game.location))out<<" @ISLANDLIST "<<game.islandOffset();
+        game.writeLuggage(out);
         game.writeIslandOrder(out);
         out<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
            <<' '<<m.variant<<' '<<m.ape.pos.x<<' '<<m.ape.pos.y<<' '<<m.tiny.pos.x<<' '<<m.tiny.pos.y;
@@ -546,6 +547,24 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string tag;
         if(weddingRoom(Location(room))||!(in>>tag>>game->islandScroll)||tag!="@ISLANDLIST"||game->islandScroll<0)return {};
         game->islandList=true;
+        in>>std::ws;
+        if(in.eof())return {};
+    }
+    std::vector<int> luggage;
+    if(onIsland&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),10,"@LANDEDBAG")==0){
+        std::string tag;
+        int count;
+        if(weddingRoom(Location(room))||!(in>>tag>>count)||tag!="@LANDEDBAG"||count<0||count>2)return {};
+        game->landedBag=true;
+        luggage.resize(count);
+        for(auto& id:luggage)if(!(in>>id)||(id!=80&&id!=88))return {};
+        in>>std::ws;
+        if(in.eof())return {};
+    }
+    if(onIsland&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),9,"@MINTGIFT")==0){
+        std::string tag;
+        if(weddingRoom(Location(room))||!(in>>tag)||tag!="@MINTGIFT")return {};
+        game->landing.mintsGiven=true;
         in>>std::ws;
         if(in.eof())return {};
     }
@@ -1022,6 +1041,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     game->hero.facing=Direction(face);
     game->guard.facing=Direction(guard);
     game->location=Location(room);
+    if(onIsland&&!game->restoreLuggage(luggage))return {};
     if(!islandOrder.empty()&&!game->restoreIslandOrder(islandOrder))return {};
     if(game->islandList&&game->islandScroll!=game->islandOffset())return {};
     if(room==61||c.met||game->visitAtHouse.heard)game->housePath.discovered=true;

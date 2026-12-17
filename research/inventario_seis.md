@@ -72,6 +72,14 @@ OC 278 de la playa y OC 309 de la aldea entregan las frutas en orden de identifi
 
 `game/objects/inventario_isla.hpp` compara las posesiones antes y después de cada entrada o paso del juego. Solo reconstruye el historial cuando cambian los objetos. El estado de los puzles sigue determinando qué hay en la bolsa.
 
+## El equipaje después del vuelo
+
+SC 104 de la sala 19 en 0114–0148 retira 105, 95, 670, 449, 331, 81, 904, 91, 92, 108, 175, 183, 182 y 951. OC 176 de la cocina en 013B y 01DD registra el uso de tinta y mentas sin retirar esos objetos. El orden de los supervivientes se reconstruye a partir del inventario del barco y se coloca antes de las reservas de EN 20 y las recogidas de la isla.
+
+En ISLA 23, `@LANDEDBAG cantidad ids…` conserva la parte del historial de a bordo que supera el vuelo. Solo el libro 80 y la tinta 88 pueden figurar como nuevas recogidas del barco. Los demás objetos conservados ya estaban al embarcar. La marca es opcional, de modo que siguen cargando las partidas de isla sin historial de navegación.
+
+SC 93 de la sala 20 en 0183–01F6 anima la entrega a Herman durante dos ciclos, retira 409 y muestra dos frases. La marca `@MINTGIFT` distingue el regalo posterior de la compra y del uso de las mentas en la receta. No modifica el estado del intercambio de la llave.
+
 ## Control reproducible
 
 `python -B research/inventario_seis.py` compara SC 9 completo y los tramos relacionados de SC 1, 4, 17, 22 y 23 contra los discos de `MONKEY`. Comprueba los listados de los seis rótulos y las dimensiones de los glifos en `assets/fonts/1.json`. La entrega de eventos del intérprete se estudió en el código de referencia y queda fuera de ese control estático.

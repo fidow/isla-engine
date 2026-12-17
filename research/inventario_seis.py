@@ -80,6 +80,18 @@ def main():
         block=records[room,name][-1]
         base={'OC':0,'LS':7}.get(name[:2],6)
         require(block.startswith(bytes.fromhex(data),base+pc),(room,name,hex(pc)))
+    removed = (105,95,670,449,331,81,904,91,92,108,175,183,182,951)
+    discard = b''.join(bytes([0x29,i&255,i>>8,0]) for i in removed)
+    require(records[19,'SC_0104'][-1].startswith(discard,6+0x114),'SC 104, desembarco')
+    pot=records[14,'OC_0176'][-1]
+    require(pot.startswith(bytes.fromhex('48004058001b001aab810100'),0x13b),'OC 176, tinta')
+    require(pot.startswith(bytes.fromhex('48004099012d001ab0810100'),0x1dd),'OC 176, mentas')
+    lines=json.loads((root/'game/dialogues/playa.json').read_bytes())['hermanMints']
+    require(len(lines)==2,'SC 93, dos frases')
+    gift=bytes.fromhex('48004099016f0040010200ff9101000a80809101000329990100')
+    gift+=bytes.fromhex('ae02').join(bytes.fromhex('14070f')+t.encode('cp850')+bytes(1) for t in lines)
+    require(records[20,'SC_0093'][-1].startswith(gift+bytes([0xc0]),6+0x183),'SC 93, mentas')
+    print('Desembarco, receta, entrega de mentas y frases de Herman verificadas.')
     print('LF 20, 25 y 80, reservas de inventario y recogidas de la isla verificadas.')
     print('LF 10, SC 1/4/9/17/22/23, seis filas, teclas 1–6, Q/A y glifos verificados.')
 
