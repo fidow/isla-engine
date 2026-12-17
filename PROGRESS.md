@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.47 · Mecha, carga y disparo del cañón
+
+Colocar la mecha ocupa tres pasos y cargar la pólvora ocupa nueve. Al abandonar la cubierta se interrumpe el encendido sin gastar la pólvora. Al volver, la mecha se muestra instalada y apagada. Queda por comprobar su pose al regresar en DOS.
+
+La [cuenta atrás](research/canon-barco.md) dura 132 pasos a 30 Hz y continúa durante la entrada de Guybrush en el cañón. El disparo en vacío muestra humo durante 21 pasos. Con pasajero, el traje 80 cambia de acción en el paso 25 y dispara el sonido 29 en el 103. En el paso 118 comienza el vuelo.
+
 ## 0.62.46 · Puerta y música de la tienda de vudú
 
 Al entrar desde la calle, [la puerta](research/puerta_vudu.md) permanece abierta durante el paseo inicial. Cuando Guybrush llega, se oye el cierre y comienza la espera de 30 pasos para la música. Las órdenes posteriores de movimiento ya no retrasan el tema. Abrir la puerta desde dentro dura 12 pasos y cerrarla dura 6. Al salir se detiene la música y la puerta exterior se cierra tras 30 pasos.

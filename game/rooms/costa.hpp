@@ -86,8 +86,10 @@ class Coast : public Mirador {
         }
         if(dest==Location::Jail)prison.resetRat();
         if(location==Location::Deck&&dest!=location){
-            if(supplies.burning)clearFuse();
-            supplies.blast=0;
+            // EX 19 detiene el sonido 30. Al terminar el guion local no se
+            // ejecuta la rama de LS 251 que consume la carga y retira la mecha.
+            effects.stop(sounds::effect0030);
+            supplies.burning=supplies.blast=0;
         }
         if(dest==Location::Galley)supplies.galleyTick=0;
         if(dest==Location::Hold)supplies.enterHold();
@@ -307,6 +309,8 @@ class Coast : public Mirador {
             if(verb==Look)narrateShip(supplies.fuse?"cannonNeedFire":"cannonNeedFuse");
             if(verb!=Use)return;
             if(item==95&&supplies.holdRope&&!supplies.burning){
+                supplies.rigging=departure::CannonTiming::cycle;
+                hero.pose=10;hero.tick=0;
                 supplies.fuse=true;
                 supplies.cuts=std::min(5,supplies.cuts+1);
             }else if(item==105)narrateShip("cannonPowder");
@@ -316,7 +320,8 @@ class Coast : public Mirador {
         }else if(verb==Look&&!supplies.burning)narrateShip("cannonDeja");
         else if(verb==Use||verb==Look){
             if(item==105&&stew.portion){
-                supplies.loaded=true;stew.portion=false;
+                supplies.loading=3*departure::CannonTiming::cycle;
+                hero.facing=Back;hero.pose=12;hero.tick=0;
             }else if(item>0)narrateShip("cannonWrong");
             else enterCannon();
         }
@@ -330,25 +335,37 @@ class Coast : public Mirador {
         landing.enter(departure::Landing::Flight);
     }
     bool stepCannon(){
+        using T=departure::CannonTiming;
         auto& s=supplies;
+        if(s.blast&&++s.blast>T::smoke)s.blast=0;
+        // LS 251 avanza en paralelo con la carga y la entrada del pasajero.
+        if(s.burning&&++s.burning==T::timeout+1){
+            bool charged=s.loaded;
+            s.loaded=false;
+            if(!charged||!s.launch)clearFuse();
+            if(charged&&!s.launch){
+                s.blast=1;
+                effects.play(sounds::effect0029);
+            }
+        }
+        if(s.preparingCannon()){
+            ++hero.tick;
+            if(s.rigging&&!--s.rigging)hero.pose=hero.tick=0;
+            if(s.loading&&!--s.loading){
+                s.loaded=true;stew.portion=false;
+                hero.pose=hero.tick=0;
+            }
+            return true;
+        }
         if(s.launch){
             if(s.launch<0){
                 hero.step();
                 screen.camera=std::min(192,screen.camera+4);
                 if(hero.path.empty()&&screen.camera==192)s.launch=1;
-            }else if(++s.launch==69){
-                clearFuse();effects.play(sounds::effect0029);
-            }else if(s.launch>78)beginFlight();
-            return true;
-        }
-        if(s.blast&&++s.blast>14)s.blast=0;
-        // LS 251. 24 cuadros y una demora de 120 unidades a 60 Hz.
-        if(s.burning&&++s.burning>108){
-            clearFuse();
-            if(s.loaded){
-                s.loaded=false;s.blast=1;
+            }else if(++s.launch==T::report+1){
                 effects.play(sounds::effect0029);
-            }
+            }else if(s.launch>T::flight)beginFlight();
+            return true;
         }
         return false;
     }
@@ -2055,7 +2072,7 @@ public:
     void key(char code){
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking())return;
-        if(supplies.launch)return;
+        if(supplies.launch||supplies.preparingCannon())return;
         if(housePath.moving()||visitAtHouse.blocking())return;
         if(yard.locked())return;
         if(location==Location::House&&house.birdPanel()){
@@ -2194,6 +2211,7 @@ public:
     void skip(){
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.clear();return;}
+        if(supplies.preparingCannon())return;
         if(supplies.launch){beginFlight();return;}
         if(housePath.moving())return;
         if(visitAtHouse.blocking()){visitAtHouse.skip();return;}
@@ -2274,7 +2292,7 @@ public:
     void click(Point p,bool secondary=false){
         if(location==Location::Fortune&&voodoo.locked())return;
         if(location==Location::Bar&&service.blocking()){talk.pages.advance();return;}
-        if(supplies.launch)return;
+        if(supplies.launch||supplies.preparingCannon())return;
         if(housePath.moving())return;
         if(visitAtHouse.blocking()){
             if(secondary)visitAtHouse.skip();else visitAtHouse.pages.advance();
@@ -3218,7 +3236,7 @@ public:
             if(cabin.door)screen.tile(departure::deck::img261,{88,32},0);
             if(!stew.seen)screen.tile(departure::deck::img263,{304,32},0);
             departure::restingCrew(screen,hero.tick);
-            int fuseFrame=!supplies.fuse?-1:!supplies.burning?0:supplies.burning<=48?1:2;
+            int fuseFrame=!supplies.fuse?-1:!supplies.burning?0:supplies.burning<=departure::CannonTiming::spark?1:2;
             departure::drawCannon(screen,fuseFrame,supplies.blast,supplies.launch,supplies.burning-1);
         }
         if(location==Location::Mansion)estateState.drawDogs(screen);

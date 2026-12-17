@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [cañón del barco](research/canon-barco.md) falta cotejar en DOS la pose de la mecha al regresar a cubierta tras interrumpir el encendido y el instante del sonido durante el lanzamiento.
+
 La [presentación musical](research/prologo.md) se puede reproducir con F6 y al arrancar con `--prologue`. Falta contrastar tiempos, máscaras, ajuste de líneas y síntesis con DOS. El [inicio histórico de la sala 90](research/sala90.md) está disponible con F3. Falta comparar la composición y duración de los mensajes, el resultado de la comparación de las cifras y la cadencia del sorteo de fondo con la copia aportada.
 
 En el [santuario](research/santuario.md) falta cotejar en DOS la duración de la pose 11 frente a los nueve ídolos y los tiempos de la respuesta del mono en la explanada.

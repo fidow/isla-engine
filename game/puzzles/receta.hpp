@@ -59,6 +59,8 @@ struct Supplies {
     int chewing=0;
     bool fuse=false,loaded=false,flame=false;
     int cuts=0,burning=0,blast=0,launch=0;
+    int rigging=0,loading=0;
+    bool preparingCannon()const{return rigging||loading;}
     int burnt=0;
     static int burnBit(int id){
         // OC 179. El orden forma parte del formato de la partida.
@@ -67,7 +69,7 @@ struct Supplies {
         return 0;
     }
     // Durante la cuenta atrás el jugador todavía puede actuar.
-    bool busy()const{return reading||carryingBox||chewing||blast||launch;}
+    bool busy()const{return reading||carryingBox||chewing||blast||launch||preparingCannon();}
     std::string encode()const{
         std::string bits;
         for(bool item:{pantry,cereal,prize,identified,cupboard,moved,open,paper,flag,pan,locker,wine})
@@ -101,7 +103,7 @@ struct Supplies {
         int i=0;
         for(bool* item:{&pantry,&cereal,&prize,&identified,&cupboard,&moved,&open,&paper,&flag,&pan,&locker,&wine})
             *item=bits[i++]=='1';
-        burning=blast=launch=cuts=burnt=0;
+        rigging=loading=burning=blast=launch=cuts=burnt=0;
         fuse=loaded=flame=false;
         if(!extra.empty()){
             fuse=extra[0]=='1';loaded=extra[1]=='1';flame=extra[2]=='1';

@@ -92,37 +92,78 @@ static void rutaBarco(Recorrido& r){
     bool sighted=false;
     for(int i=0;i<520;++i){
         g.step();
+        // Consumir el audio de bodega para que su prioridad no tape el cañonazo.
+        if(g.effects.active())for(int n=0;n<isla::audio::sampleRate/30;++n)g.effects.sample();
         sighted|=g.crossing.stage==Trip::Land;
     }
     g.draw();
     r.check(sighted&&g.stew.seen&&!g.crossing.busy()&&g.location==L::Deck,"Avistar Isla Mono");
     r.check(stock.holdRope&&g.stew.portion&&stock.pan&&stock.flame&&g.cabin.page==4,"Material para el disparo");
-    r.key('u');r.click(165,193);r.world(272,85);settle();
-    r.check(stock.fuse&&stock.cuts==1,"Cortar una mecha de la cuerda");
-    r.key('u');r.click(165,183);r.world(303,63);settle();
-    r.check(stock.loaded&&!g.stew.portion,"Cargar pólvora por la boquilla");
+    r.key('u');r.click(165,193);r.world(272,85);
+    for(int t=0;t<150&&!stock.rigging;++t)g.step();
+    r.check(lookout::saveGame(g).empty(),"No guardar a mitad del corte de mecha");
+    r.key('w');r.world(158,71);
+    r.check(!g.pending&&g.hero.path.empty(),"Esperar a que termine el corte antes de salir");
+    for(int left=3;left>0;--left){
+        r.check(stock.rigging==left&&g.hero.pose==10&&stock.fuse&&stock.cuts==1,
+                "Instalar la mecha con un solo corte");
+        g.step();
+    }
+    r.check(!stock.rigging&&!g.hero.pose&&stock.fuse&&stock.cuts==1,"Terminar de colocar la mecha");
+    r.key('u');r.click(165,183);r.world(303,63);
+    for(int t=0;t<150&&!stock.loading;++t)g.step();
+    r.check(lookout::saveGame(g).empty(),"No guardar mientras se carga la boquilla");
+    for(int left=9;left>0;--left){
+        r.check(stock.loading==left&&g.hero.pose==12&&g.hero.facing==isla::Back&&
+                !stock.loaded&&g.stew.portion,"Preparar la pólvora sin consumirla antes de tiempo");
+        g.step();
+    }
+    r.check(!stock.loading&&!g.hero.pose&&stock.loaded&&!g.stew.portion,"Cargar pólvora por la boquilla");
     auto saved=lookout::saveGame(g);
     auto copy=lookout::loadGame(saved);
     r.check(copy&&copy->supplies.loaded&&copy->supplies.fuse&&copy->supplies.flame&&
             copy->supplies.burnt==stock.burnBit(91),"Guardar el cañón preparado");
+    const auto& hiss=lookout::sounds::effect0030;
+    const auto& shot=lookout::sounds::effect0029;
+    auto ignite=[&](Recorrido& test){
+        test.page(5);test.key('u');test.click(165,165);test.world(242,76);
+        for(int i=0;i<200&&!test.g.supplies.burning;++i)test.g.step();
+        test.check(test.g.supplies.burning==1&&test.g.effects.playing(hiss)&&lookout::saveGame(test.g).empty(),
+                   "Encender la mecha");
+    };
     // Ensayos sobre copias. La partida principal no se recarga ni se modifica.
     {
+        auto retreat=lookout::loadGame(saved);
+        r.check(bool(retreat),"Recuperar el cañón antes de salir de cubierta");
+        Recorrido exit{*retreat};
+        const auto& s=retreat->supplies;
+        ignite(exit);
+        exit.key('w');exit.world(158,71);
+        for(int t=0;t<132&&retreat->location==L::Deck;++t)retreat->step();
+        exit.check(retreat->location==L::Passage&&!retreat->effects.playing(hiss)&&
+                   !s.burning&&s.loaded&&s.fuse&&s.cuts==1,"Salir de cubierta apaga la mecha sin retirarla");
+        exit.key('w');exit.world(271,55);exit.run(150);
+        exit.check(retreat->location==L::Deck&&!retreat->effects.playing(hiss)&&!retreat->effects.playing(shot)&&
+                   !s.burning&&s.loaded&&s.fuse&&s.cuts==1,"Volver al cañón sin gastar pólvora ni cuerda");
+        ignite(exit);
+    }
+    {
         Recorrido miss{*copy};
-        miss.page(5);miss.key('u');miss.click(165,165);miss.world(242,76);
-        for(int i=0;i<200&&!copy->supplies.burning;++i)copy->step();
-        miss.check(copy->supplies.burning!=0,"Encender para el tiro en vacío");
-        miss.run(107);
-        miss.check(copy->supplies.burning&&!copy->supplies.blast,"La mecha sigue ardiendo");
-        miss.run(1);copy->draw();
-        miss.check(copy->supplies.blast&&!copy->supplies.fuse&&!copy->supplies.loaded,
+        ignite(miss);
+        miss.run(131);
+        miss.check(copy->supplies.burning==132&&!copy->supplies.blast&&copy->supplies.loaded&&
+                   copy->effects.playing(hiss)&&!copy->effects.playing(shot),"La mecha sigue ardiendo");
+        miss.run(1);
+        miss.check(copy->supplies.blast==1&&!copy->supplies.fuse&&!copy->supplies.loaded&&
+                   !copy->effects.playing(hiss)&&copy->effects.playing(shot),
                    "Disparo en vacío al agotarse la mecha");
-        miss.run(14);
+        miss.run(20);
+        miss.check(copy->supplies.blast==21,"Último cuadro de humo del cañón");
+        miss.run(1);
         miss.check(!copy->supplies.blast&&copy->location==L::Deck,"Fin de la humareda");
         miss.page(4);miss.key('u');miss.click(165,193);miss.world(272,85);miss.run(130);
         miss.check(copy->supplies.cuts==2&&copy->supplies.fuse,"Reponer la mecha");
-        miss.page(5);miss.key('u');miss.click(165,165);miss.world(242,76);
-        for(int i=0;i<200&&!copy->supplies.burning;++i)copy->step();
-        miss.check(copy->supplies.burning!=0,"Encender sin pólvora");
+        ignite(miss);
         miss.key('u');miss.world(303,63);miss.run(85);
         miss.check(!copy->supplies.fuse&&!copy->supplies.launch&&copy->location==L::Deck,
                    "El cañón descargado no lanza al jugador");
@@ -134,15 +175,29 @@ static void rutaBarco(Recorrido& r){
         pan.run(170);
         pan.check(shortcut->location==L::Beach,"Encender y disparar al usar la cacerola");
     }
-    r.page(5);r.key('u');r.click(165,165);r.world(242,76);
-    for(int i=0;i<150&&!stock.burning;++i)g.step();
-    r.check(stock.burning&&lookout::saveGame(g).empty(),"Encender la mecha");
+    ignite(r);
     r.key('u');r.world(303,63);
-    bool helmet=false;
-    for(int i=0;i<320&&g.location==L::Deck;++i){
+    for(int t=0;t<132&&stock.launch<1;++t)g.step();
+    const int initial=stock.burning;
+    r.check(initial<=132&&initial+116>132,"La cuenta atrás vence durante el lanzamiento");
+    auto actual=std::make_unique<isla::Screen>(g.screen);
+    auto model=std::make_unique<isla::Screen>(*actual);
+    for(int t=1;t<=117;++t){
+        r.check(g.location==L::Deck&&stock.launch==t&&stock.fuse&&!stock.blast&&g.effects.playing(hiss),
+                "Mantener la mecha durante la entrada en el cañón");
+        r.check(stock.burning==initial+t-1&&stock.loaded==(stock.burning<=132),
+                "Contar la mecha en paralelo sin disparar en vacío");
+        r.check(g.effects.playing(shot)==(t>=103),"Sincronizar el cañonazo con el traje 80");
+        actual->pixels.fill(0);model->pixels.fill(0);
+        lookout::departure::drawCannon(*actual,-1,0,t);
+        int frame=t<25?(t-1)/3:(t-25)/3+(t>=103);
+        isla::Actor passenger{lookout::departure::cannonPassenger,{301,108},isla::Front,{},5*frame,t<25?6:7};
+        passenger.render(*model,0,255,0);
+        r.check(actual->pixels==model->pixels,"Cambiar del casco al vuelo al paso 25");
+        g.draw();
         g.step();
-        if(stock.launch>0){g.draw();helmet=true;}
     }
-    r.check(helmet&&g.location==L::Beach&&g.landing.stage==lookout::departure::Landing::Flight,
+    r.check(!stock.launch&&!stock.burning&&!stock.fuse&&!g.effects.playing(hiss)&&
+            g.location==L::Beach&&g.landing.stage==lookout::departure::Landing::Flight,
             "Disparar el cañón hacia Isla Mono");
 }

@@ -862,7 +862,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 17,OC_0250,parcial,game/rooms/costa.hpp,"Bandera animada, recogida y regreso a cubierta",src/salas/DISK_0005/LE/LF_0017/RO/OC_0250.sc,30b3e6aa03ed96f7d45515ef18ad5cfd450e20f6c90641b9d0c7f58b3a930f63
 17,OC_0251,parcial,game/rooms/costa.hpp,"Bandera animada, recogida y regreso a cubierta",src/salas/DISK_0005/LE/LF_0017/RO/OC_0251.sc,948b52e17e7c2337b4d7ff379a8c5315fdb04d8f05417f346678738f13f06d3e
 19,EN,parcial,game/rooms/costa.hpp,Vista desde cubierta y llegada ante la isla,src/salas/DISK_0005/LE/LF_0019/RO/EN.sc,3763da9aa5b2cabac499546212c0da79385155e729938412094d9778367960f6
-19,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0019/RO/EX.sc,d1de12295fa63d955ed53f564780a87bb4c0287139f98d2c11fa7174439c74ec
+19,EX,parcial,game/rooms/costa.hpp,"Salida de cubierta, fin del sonido 30 y cancelación de la cuenta sin gastar la carga",src/salas/DISK_0005/LE/LF_0019/RO/EX.sc,d1de12295fa63d955ed53f564780a87bb4c0287139f98d2c11fa7174439c74ec
 19,LS_0200,parcial,game/cinematics/viaje.hpp,Discusión de la tripulación antes de entrar al camarote,src/salas/DISK_0005/LE/LF_0019/RO/LS_0200.sc,b03e7d32787fdc0e816ed5d24ddccfaa7887024bdfea39127eaf453ce3b71849
 19,LS_0204,parcial,game/puzzles/tripulacion.hpp,Temas y respuestas de la tripulación antes y después de avistar la isla,src/salas/DISK_0005/LE/LF_0019/RO/LS_0204.sc,26867bf557990380362bf765ac7900ed1cbc4fc1ba36f5c8f487e6cc74a5f5a2
 19,LS_0205,parcial,game/rooms/costa.hpp,Descanso de los tripulantes y puerta del camarote,src/salas/DISK_0005/LE/LF_0019/RO/LS_0205.sc,03dea1cb3feb0986c38e4453ec1bc9f54eb247fac9e182262f7b4f908bb1d28b

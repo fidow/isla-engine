@@ -38,6 +38,7 @@ partial(70,'LS202','game/cinematics/raiz.hpp','Bucle aislado de Bob con nueve pa
 partial(83,'OC859 OC860 OC861',coast,'Lectura de los tres folletos de Stan en el barco y la isla, selección y retirada del de navegación')
 partial(20,'EN LS201 LS202',landing,'Llegada, mono, visita de Herman y despertar')
 partial(19,'SC104',landing,'Entrada desde cubierta, lanzamiento con casco, vuelo, título y llegada a la playa')
+partial(19,'EX',coast,'Salida de cubierta, fin del sonido 30 y cancelación de la cuenta sin gastar la carga')
 partial(19,'LS250 LS251','game/cinematics/canon.hpp','Mecha, cuenta atrás, humo y disparo en vacío en cubierta')
 partial(19,'OC260 OC264 OC265',coast,'Colocación y encendido de la mecha, carga en la boquilla y condiciones del lanzamiento')
 partial(14,'OC179 OC951',coast,'Quemar objetos en cocina y usar la masa en llamas en cubierta')
