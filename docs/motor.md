@@ -873,3 +873,9 @@ En el fuerte, empuja el cañón o tira de él. Recoge la pólvora del suelo y el
 Las dos zonas de la presa comparten una carga. La pólvora sobrante se queda en el fuerte y se puede recoger otro puñado tras gastar el anterior. El guardado conserva la bala, el puñado y la carga mediante el bloque opcional `POWDER`. El estado del cañón sigue vinculado a la aparición de Herman en `FORTVISIT`.
 
 La sala 80 controla el vuelco y la recogida en `game/rooms/archipielago.hpp`. En la sala 15, `game/puzzles/charca.hpp` separa el enfoque de la lente, la explosión y el avance del agua hasta el mapa central. La secuencia adapta LS 200 y SC 44. El plano general emplea 16 cuadros sin Guybrush, 15 con él y 5 de cierre. Quedan por contrastar con DOS el ritmo de la onda, el sonido y la distancia de encendido.
+
+### Encendido con piedra de mechero
+
+Recoge la roca que sujeta la nota en la bifurcación. Si quieres identificarla, elige Mirar en la segunda página de equipo. Una vez cargada la presa, elige Usar con la roca y selecciona la bala de cañón, la brújula magnética o el catalejo cerrado. El inventario conserva la selección al pasar de página. También puedes empezar con la bala o, en el cauce, con la brújula. La lente separada sirve para enfocar el sol.
+
+La rutina del objeto 163 admite el golpe antes de identificar la piedra. La identificación habilita la pista sobre el metal. La comprobación de proximidad es la misma que al usar la lente. Si Guybrush está lejos, la carga permanece en la presa. El cañón del fuerte también permite hacer el gesto, sin encender la carga de otra sala.

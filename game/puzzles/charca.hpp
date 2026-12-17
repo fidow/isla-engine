@@ -8,22 +8,44 @@ struct RiverState {
     int talks=0;
     // LS 200 y SC 44. El reloj de la vista general pasa a 12/60 s por cuadro.
     bool primed=false;
-    enum Phase { Idle, Focus, Blast, Torrent, Flood } phase=Idle;
+    enum Phase { Idle, Strike, Focus, Blast, Torrent, Flood } phase=Idle;
     int elapsed=0;
     bool onDam=false;
     bool busy()const{return phase!=Idle;}
     bool wideShot()const{return phase==Flood;}
     bool exploding()const{return phase==Blast&&!elapsed;}
+    bool nearDam(Point pos)const{
+        auto at=river::approach191;
+        return !flowing&&std::max(std::abs(pos.x-at.x),std::abs(pos.y-at.y))<=5;
+    }
+    // OC 163, 0156–023B. La identificación solo cambia la pista al fallar.
+    void strike(Actor& hero,Location room,int other,bool closedScope,Dialogue& text){
+        if(other!=846&&other!=800&&other!=844&&other!=892&&!(other==843&&closedScope)){
+            if(identified&&other!=843)CrackPuzzle::say(text,"flintMetal");
+            else refusal(text,Verb::Use);
+            return;
+        }
+        hero.path.clear();hero.facing=Left;hero.tick=hero.pose=0;
+        onDam=room==Location::River&&nearDam(hero.pos);
+        phase=Strike;elapsed=0;
+    }
     void focus(Actor& hero){
         noticedSun=true;
         hero.path.clear();hero.facing=Left;hero.pose=10;hero.tick=0;
-        auto at=river::approach191;
-        onDam=!flowing&&std::max(std::abs(hero.pos.x-at.x),std::abs(hero.pos.y-at.y))<=5;
+        onDam=nearDam(hero.pos);
         phase=Focus;elapsed=0;
     }
     bool step(Actor& hero,Dialogue& text){
         ++elapsed;++hero.tick;
         switch(phase){
+        case Strike:
+            if(elapsed==2)hero.pose=10;
+            if(elapsed==3)hero.pose=13;
+            if(elapsed<5)break;
+            hero.pose=hero.tick=0;
+            phase=onDam&&primed?Blast:Idle;
+            elapsed=0;
+            break;
         case Focus:
             if(elapsed==2&&!onDam&&hero.pos.x<80){
                 CrackPuzzle::say(text,"focusShade");

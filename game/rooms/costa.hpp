@@ -430,6 +430,11 @@ class Coast : public Mirador {
     }
     // La fila seleccionada depende del puzle. El equipo del navegante se
     // resalta aparte porque llevarlo puesto no inicia una orden.
+    bool flintSelection()const{
+        int id=landing.selectedItem;
+        return (landing.atlas.notes&16)&&actions.selected==Verb::Use&&
+               (id==163||id==846||(id==800&&location==Location::River));
+    }
     int islandSelection()const{
         if(actions.selected!=Verb::Give&&actions.selected!=Verb::Use)return -1;
         if(location==Location::Grove&&landing.visit.offer!=departure::GroveVisit::None)
@@ -438,7 +443,7 @@ class Coast : public Mirador {
             return landing.gap.selected==1?0:1;
         if(!landing.selectedItem)return -1;
         if(location==Location::CaptainRoom&&landing.selectedItem==759)return -1;
-        constexpr int ids[][5]={{0,800},{0,860},{0,0,253},{0,321,0,277},
+        constexpr int ids[][5]={{0,800},{0,860},{0,0,253,0,163},{0,321,0,277},
                                 {0,780,762,759,775},{749},{843,845,846}};
         if(cabin.page>=0&&cabin.page<7)
             for(int row=0;row<5;++row)if(ids[cabin.page][row]==landing.selectedItem)return row;
@@ -451,7 +456,7 @@ class Coast : public Mirador {
             int hover=(p.y-153)/9;
             if(hover!=row&&!bag[hover].empty()){
                 panel.inventoryTarget=bag[hover];
-                constexpr int ids[][5]={{273,800,0,721,940},{859,860,861,80,497},{582,842,253},
+                constexpr int ids[][5]={{273,800,0,721,940},{859,860,861,80,497},{582,842,253,0,163},
                     {317,321,738,277},{0,780,762,759,775},{749,783},{843,845,846}};
                 if(weddingRoom(location))panel.inventoryId=hover?907:497;
                 else if(cabin.page==fruitPage)panel.inventoryId=departure::GroveVisit::bananas[hover];
@@ -461,7 +466,9 @@ class Coast : public Mirador {
         int id=landing.selectedItem;
         if(row>=0){
             panel.firstItem=bag[row];
-            if(location==Location::Crack)id=row==0?582:842;
+            if(location==Location::Crack&&landing.gap.selected)id=row==0?582:842;
+        }else if(flintSelection()){
+            panel.firstItem=id==163?landing.atlas.rockName():id==846?U"bala de cañón":U"brújula magnética";
         }else if(location==Location::CaptainRoom&&id==759&&panel.selected==Verb::Use){
             // La llave aún cuelga en la pared. El segundo objeto se busca en la bolsa.
             for(auto& obj:departure::captainRoom::scene.objects)if(obj.id==759)panel.firstItem=obj.name;
@@ -469,6 +476,7 @@ class Coast : public Mirador {
         }
         if(!panel.firstItem.empty()){
             if(panel.selected==Verb::Give)panel.link=U"a";
+            else if(flintSelection()||id==843||id==845)panel.link=U"con";
             else if(id==800&&location==Location::CaptainRoom&&!landing.atlas.magnet.key)panel.link=U"con";
             else if(auto it=useLinks.find(id);it!=useLinks.end())panel.link=it->second;
         }
@@ -491,7 +499,7 @@ class Coast : public Mirador {
             return;
         }
         if(p.x>=63&&p.x<150&&p.y>=189){
-            if(!(location==Location::CaptainRoom&&landing.selectedItem==759))
+            if(!flintSelection()&&!(location==Location::CaptainRoom&&landing.selectedItem==759))
                 landing.selectedItem=0;
             landing.gap.selected=0;
             if(cabin.page==fruitPage||cabin.page==lastIslandPage())cabin.page=0;
@@ -502,6 +510,25 @@ class Coast : public Mirador {
         if(p.x<157||p.y<153||p.y>=198)return;
         int row=(p.y-153)/9;
         if(islandBag()[row].empty())return;
+        if(!secondary&&actions.selected==Verb::Use&&(landing.atlas.notes&16)&&!landing.atlas.tribe.offering()){
+            auto& atlas=landing.atlas;
+            const bool rock=cabin.page==2&&row==4;
+            const bool compass=cabin.page==0&&row==1;
+            const int first=landing.selectedItem;
+            if(first==163||(rock&&first)){
+                int other=first;
+                if(first==163)other=compass?800:cabin.page==6?(row==0?843:row==2?846:845):0;
+                atlas.water.strike(hero,location,other,atlas.optic==departure::Atlas::Spyglass,landing.text);
+                landing.selectedItem=landing.gap.selected=0;
+                actions.selected=Verb::Walk;
+                return;
+            }
+            if(rock||(compass&&location==Location::River)){
+                landing.selectedItem=rock?163:800;
+                landing.gap.selected=0;
+                return;
+            }
+        }
         if(cabin.page==6){
             auto& atlas=landing.atlas;
             auto verb=secondary||actions.selected==Verb::Walk?Verb::Look:actions.selected;

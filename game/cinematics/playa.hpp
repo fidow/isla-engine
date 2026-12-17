@@ -313,7 +313,9 @@ struct Landing {
             return;
         }
         if(atlas.edge(id)||Atlas::handles(where)){
-            if(where==Location::River&&order==Verb::Use&&selectedItem==845&&atlas.powder&&(id==191||id==192)){
+            if(order==Verb::Use&&selectedItem==163&&(atlas.notes&16)){
+                atlas.water.strike(hero,where,id,atlas.optic==Atlas::Absent,text);
+            }else if(where==Location::River&&order==Verb::Use&&selectedItem==845&&atlas.powder&&(id==191||id==192)){
                 atlas.water.primed=true;atlas.powder=false;
             }else if(where==Location::River&&order==Verb::Use&&selectedItem==843&&atlas.optic==Atlas::Lens&&id==194){
                 atlas.water.focus(hero);

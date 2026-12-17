@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.92 · Piedra de mechero
+
+Se puede encender la pólvora de la presa golpeando la roca con la bala, la brújula o el catalejo cerrado. El inventario recuerda el primer objeto al cambiar de página. Si Guybrush está lejos, la carga se conserva.
+
+La cobertura parcial sigue en 1.030 de 1.152 bloques (89,4 %). Esta versión amplía el comportamiento del objeto 163, ya contabilizado por sus acciones de mirar y recoger.
+
 ## 0.61.91 · Del fuerte a la presa
 
 El cañón deja al descubierto la pólvora y la bala. En el cauce se puede cargar la presa y encender la pólvora con la lente del catalejo. La explosión devuelve a Guybrush al mapa central y permite recoger la cuerda en la charca. El guardado distingue el puñado del inventario de la carga que queda en la presa.

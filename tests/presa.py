@@ -1,5 +1,7 @@
 """Fuerte en WebAssembly. Se empuja o tira del cañón antes de recoger los dos objetos."""
 from io import BytesIO
+import json
+from time import monotonic
 from PIL import Image
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -56,5 +58,65 @@ with sync_playwright() as pw:
         page.wait_for_timeout(500)
         assert inventory()==both and not errors,errors
         canvas.screenshot(path=root/'build'/f'polvora-{verb}.png')
+        if verb=='s':
+            # Continuar desde el guardado del fuerte sin editar inventario ni variables.
+            def expect_room(room,name,offset=0):
+                palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/f'assets/palettes/{room:04}.json').read_bytes())]
+                with Image.open(root/f'assets/backgrounds/{room:04}.png') as data:
+                    points=[(x,y,palette[data.getpixel((x+offset,y))]) for x in range(5,266,11) for y in range(12,104,9)]
+                until=monotonic()+15
+                while monotonic()<until:
+                    shown=frame()
+                    if sum(shown.getpixel((x,y))==rgb for x,y,rgb in points)>.78*len(points):
+                        return shown
+                shown.save(root/f'build/presa-{name}.png')
+                raise AssertionError(name)
+            click(311,123)
+            expect_room(3,'oeste')
+            click(316,123)
+            expect_room(4,'centro')
+            click(116,131)
+            expect_room(15,'cauce',4)
+            page.keyboard.press('Escape')
+            page.keyboard.press('p')
+            click(118,124)
+            page.wait_for_timeout(1200)
+            page.keyboard.press('Escape')
+            page.wait_for_timeout(300)
+            rock=frame().crop((157,189,310,198))
+            assert len(set(rock.getdata()))>1
+            click(85,193)
+            assert inventory()==both
+            page.keyboard.press('u')
+            click(168,165)
+            click(200,114)
+            page.wait_for_timeout(1800)
+            placed=inventory()
+            assert placed[0]!=both[0] and placed[1]==both[1]
+            canvas.screenshot(path=root/'build/presa-carga.png')
+            page.keyboard.press('u')
+            click(168,174)
+            for _ in range(3):
+                click(85,193)
+                page.wait_for_timeout(130)
+            assert frame().crop((157,189,310,198)).tobytes()==rock.tobytes()
+            click(168,193)
+            expect_room(4,'avenida')
+            # Esperar al final de la panorámica y comprobar el nuevo cauce.
+            page.wait_for_timeout(7800)
+            center=expect_room(4,'regreso')
+            center.save(root/'build/presa-regreso.png')
+            with Image.open(root/'assets/objects/0004-0059.png') as river:
+                colors=json.loads((root/'assets/palettes/0004.json').read_bytes())
+                # Comparar solo los píxeles que cambian al volver el agua.
+                # La etiqueta y el personaje se dibujan encima de la capa.
+                with Image.open(root/'assets/backgrounds/0004.png') as dry:
+                    points=[(112+x,128+y,tuple(bytes.fromhex(colors[river.getpixel((x,y))])))
+                            for y in range(river.height) for x in range(river.width)
+                            if dry.getpixel((112+x,128+y))!=river.getpixel((x,y))
+                            and not (118<=112+x<=178 and 138<=128+y<=153)]
+                assert len(points)>100
+                assert all(center.getpixel((x,y))==c for x,y,c in points)
+            assert not errors,errors
         page.close()
     browser.close()

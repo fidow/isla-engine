@@ -1432,13 +1432,13 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 15,LS_0201,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/RO/LS_0201.sc,1948aa32a27ef22fdc8d000229b6a07d8db498d026e83fc7325ff5714026d809
 15,LS_0202,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/RO/LS_0202.sc,8a3fc206f5cf6cfddae1bb9ead6a2410a3df9d7a36119ed7e9977a2afdd9ba0c
 15,LS_0203,parcial,game/rooms/archipielago.hpp,Subida a la terraza por los peldaños,src/salas/DISK_0008/LE/LF_0015/RO/LS_0203.sc,a6fde309a64db6e720ffb5c43d7deedecd4aa92c2d86958b5d14c01d309505a1
-15,OC_0163,parcial,game/rooms/archipielago.hpp,"Roca, nota y dos caminos de regreso al centro",src/salas/DISK_0008/LE/LF_0015/RO/OC_0163.sc,e363af994e9a7eba1b04dfb13ed4d9da2b75d61cebaf0ca703ae365fb1044798
+15,OC_0163,parcial,game/puzzles/charca.hpp,"Examen, recogida, reacción a metales y encendido de la presa con la piedra",src/salas/DISK_0008/LE/LF_0015/RO/OC_0163.sc,e363af994e9a7eba1b04dfb13ed4d9da2b75d61cebaf0ca703ae365fb1044798
 15,OC_0185,parcial,game/rooms/archipielago.hpp,Subida a la terraza por los peldaños,src/salas/DISK_0008/LE/LF_0015/RO/OC_0185.sc,b2e62c1f142a15bfcb527a7dd9bddaf6cc833f8c28db1e32ca01ac3355e992c2
-15,OC_0186,parcial,game/rooms/archipielago.hpp,"Roca, nota y dos caminos de regreso al centro",src/salas/DISK_0008/LE/LF_0015/RO/OC_0186.sc,d114b53b1589501bf1545358d0c56b0dc17ac6200f123602ab6147a4cc90a476
+15,OC_0186,parcial,game/rooms/archipielago.hpp,Nota y dos caminos de regreso al centro,src/salas/DISK_0008/LE/LF_0015/RO/OC_0186.sc,d114b53b1589501bf1545358d0c56b0dc17ac6200f123602ab6147a4cc90a476
 15,OC_0187,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0187.sc,202e2a0ffe42aad6049672db97d2ace9fd6f27273cf8674936bf2f6654f257f6
 15,OC_0188,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0188.sc,9b1ec64c7b1b9325db4d2f78ecd42084a39344c02064084e0280864a7aeae2ca
 15,OC_0189,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0189.sc,7aa25041b1febdde0eca14d2eab12c3b93b8011e74436898d7735b9343b61cfb
-15,OC_0190,parcial,game/rooms/archipielago.hpp,"Roca, nota y dos caminos de regreso al centro",src/salas/DISK_0008/LE/LF_0015/RO/OC_0190.sc,4278356229a336f0874177cc0579638b0e724f21e1bc430ac421777f7dd87e48
+15,OC_0190,parcial,game/rooms/archipielago.hpp,Nota y dos caminos de regreso al centro,src/salas/DISK_0008/LE/LF_0015/RO/OC_0190.sc,4278356229a336f0874177cc0579638b0e724f21e1bc430ac421777f7dd87e48
 15,OC_0191,parcial,game/puzzles/charca.hpp,Pólvora en ambas zonas de la presa y uso de la lente con el sol,src/salas/DISK_0008/LE/LF_0015/RO/OC_0191.sc,e1be48a448e232813259171f1dc8a6c247e4fd93e422e81ee864396f2eea3da1
 15,OC_0192,parcial,game/puzzles/charca.hpp,Pólvora en ambas zonas de la presa y uso de la lente con el sol,src/salas/DISK_0008/LE/LF_0015/RO/OC_0192.sc,241fa380c76425b30efda7ab66082c9ed0585b4b3b236f67d22141741f67bed7
 15,OC_0193,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0193.sc,cbf9f8c72e7d125ce43d7e8e9626f8d0761921f356a0898ab7784b0a003ec09d
@@ -1494,7 +1494,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 15,OC_0243,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0243.sc,629ec319b2478a47a6f77fc4492402440e2062458d5bf93e152070cb2d8289f9
 15,OC_0244,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0244.sc,d782af47e7872914f551459bc2e2d31317bad73dc73ad55eede361356b87937e
 15,OC_0245,sin revisar,,,src/salas/DISK_0008/LE/LF_0015/RO/OC_0245.sc,bfc08ff16db8599d0ad0329ea2742ed401fbd19b47bf119fe61a987236fec1bd
-15,OC_0295,parcial,game/rooms/archipielago.hpp,"Roca, nota y dos caminos de regreso al centro",src/salas/DISK_0008/LE/LF_0015/RO/OC_0295.sc,b609b720b4d0d46e454f492fac76fb927ddc96021c5419068062c3809273ea8c
+15,OC_0295,parcial,game/rooms/archipielago.hpp,Nota y dos caminos de regreso al centro,src/salas/DISK_0008/LE/LF_0015/RO/OC_0295.sc,b609b720b4d0d46e454f492fac76fb927ddc96021c5419068062c3809273ea8c
 15,SC_0044,parcial,game/puzzles/charca.hpp,"Cauce, explosión y plano general del agua al volver al mapa",src/salas/DISK_0008/LE/LF_0015/SC_0044.sc,f1a68aedcb0ff48898e887122be7324e224a137ec43ed90618031c52fb6f305b
 16,EN,parcial,game/rooms/archipielago.hpp,Entrada en la terraza y representación de la escultura según la orientación actual,src/salas/DISK_0008/LE/LF_0016/RO/EN.sc,291d369bf0b861db4c70dbf4cc73f032d0b7711f1b22c9299ee384d071e0f695
 16,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0016/RO/EX.sc,8ea871e08005ffdc4c43a884fb3a03f79da1a40ac47ee5958f3bf80574b3946e

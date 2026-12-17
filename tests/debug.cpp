@@ -226,6 +226,66 @@ int main(){
         scene->landing.atlas.water.primed=true;
         if(lookout::loadGame(saveGame(*scene)))return 534;
     }
+    // OC 163. La piedra de mechero requiere metal y proximidad a la presa.
+    {
+        using Atlas=lookout::departure::Atlas;
+        using L=lookout::Location;
+        auto scene=create(destinations[RiverStart]);
+        if(!scene)return 535;
+        const auto start=scene->hero.pos;
+        scene->landing.atlas.notes|=16;
+        scene->landing.atlas.visitor.fortReady=true;
+        scene->landing.atlas.powder=scene->landing.atlas.cannonball=true;
+        auto page=[&](int number){
+            for(int i=0;i<7&&scene->cabin.page!=number;++i)scene->click({85,193});
+            scene->draw();
+            return scene->cabin.page==number;
+        };
+        if(!page(6))return 536;
+        scene->key('u');scene->click({170,165});
+        if(scene->landing.selectedItem!=845)return 537;
+        scene->click({200-scene->screen.camera,114});
+        for(int i=0;i<180&&!scene->landing.atlas.water.primed;++i)scene->step();
+        if(!scene->landing.atlas.water.primed||scene->landing.atlas.powder)return 538;
+        auto primed=saveGame(*scene);
+        struct Strike {int metalPage,row;bool reverse,far;Atlas::Optic optic=Atlas::Absent;};
+        constexpr Strike cases[]={{6,2,false,false},{6,2,true,false},{6,2,false,true},
+                                  {0,1,false,false},{0,1,true,false},
+                                  {6,0,false,false,Atlas::Spyglass},{6,0,false,false,Atlas::Lens}};
+        for(auto test:cases){
+            scene=lookout::loadGame(primed);
+            if(!scene||!(scene->landing.atlas.notes&16)||!scene->landing.atlas.cannonball)return 539;
+            if(test.far)scene->hero.pos=start;
+            if(test.metalPage==0)scene->yard.compass=true;
+            scene->landing.atlas.optic=test.optic;
+            if(!page(test.reverse?test.metalPage:2))return 540;
+            scene->key('u');
+            scene->click({170,156+9*(test.reverse?test.row:4)});
+            int selected=!test.reverse?163:test.metalPage==0?800:846;
+            if(scene->landing.selectedItem!=selected)return 541;
+            if(!page(test.reverse?2:test.metalPage)||scene->landing.selectedItem!=selected)return 542;
+            scene->click({170,156+9*(test.reverse?4:test.row)});
+            auto& atlas=scene->landing.atlas;
+            if(test.optic==Atlas::Lens){
+                if(atlas.water.busy()||atlas.water.flowing||!atlas.water.primed||scene->landing.text.empty())return 548;
+                continue;
+            }
+            if(!atlas.water.busy()||!saveGame(*scene).empty())return 543;
+            for(int tick=0;tick<5;++tick){
+                if(!atlas.water.busy())return 544;
+                scene->draw();scene->step();
+            }
+            if(test.far){
+                if(atlas.water.busy()||atlas.water.flowing||!atlas.water.primed
+                   ||scene->location!=L::River||scene->hero.pos!=start)return 545;
+                continue;
+            }
+            for(int tick=0;tick<300&&atlas.water.busy();++tick)scene->step();
+            if(atlas.water.busy()||atlas.water.primed||!atlas.water.flowing
+               ||scene->location!=L::Center||scene->hero.pos!=isla::Point{148,151})return 546;
+            if(!atlas.cannonball||!(atlas.notes&16))return 547;
+        }
+    }
     int failed=0;
     for(auto& d:destinations){
         auto scene=create(d);
