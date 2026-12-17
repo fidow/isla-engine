@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.16 · Ramas y páginas de conversación
+
+Cada personaje de F7 admite hasta 24 preguntas agrupadas por tema. Los campos opcionales `topic` y `nextTopic` se guardan en cada pregunta. Las conversaciones antiguas comienzan en `inicio` y permanecen ahí al avanzar. El editor permite ordenar preguntas y detecta destinos ausentes o temas inaccesibles sin evaluar las variables. El servidor admite hasta 4 MiB al guardar el reparto para que quepan los diálogos de los 32 actores.
+
+Las pruebas de 0.62.15 cubren también el límite de 24 preguntas, la edición móvil, el cambio de página, la reducción de opciones por una condición, el regreso a `inicio` y la salida con `fin`. La prueba web abre la rama de pistas de Simón en la segunda página. Véase [cómo crear ramas](editor/README.md#crear-ramas-de-conversación).
+
 ## 0.62.15 · Conversaciones conectadas con puzles
 
 Cada pregunta de un personaje de F7 admite una condición y un cambio de variable opcionales en `actors[].dialogue.choices[].rule`. El menú numera las opciones visibles de forma consecutiva. El estado cambia al mostrar la respuesta y el inspector recoge los nombres declarados en preguntas y objetos. El límite sigue siendo de tres preguntas por personaje. [Ejemplo del préstamo de la llave](editor/README.md#cambiar-un-puzle-al-conversar).

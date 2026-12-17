@@ -370,12 +370,47 @@ function showChoiceRule(row,choice){
     cast.editDialogue()
   }
 }
-function validDialogue({dialogue}){
-  if(!dialogue)return true
+const maxChoices=24
+function suggestTopics(choices){
+  const names=new Set(['inicio'])
+  for(const {topic,nextTopic} of choices){
+    for(const name of [topic,nextTopic])if(validStateName(name)&&name!=='fin')names.add(name)
+  }
+  $('choiceTopics').replaceChildren(...Array.from(names,name=>new Option(name,name)))
+  $('nextTopics').replaceChildren(...[...names,'fin'].map(name=>new Option(name,name)))
+}
+function dialogueError({dialogue}){
+  if(!dialogue)return ''
   // El servidor admite texto imprimible y espacios normales en una sola línea.
   const valid=(text,max)=>text.trim()&&[...text].length<=max&&!/[\p{C}\p{Z}]/u.test(text.replaceAll(' ',''))
-  return valid(dialogue.name,30)&&valid(dialogue.greeting,240)&&dialogue.choices.length<=3&&
-    dialogue.choices.every(c=>valid(c.question,42)&&valid(c.answer,240)&&validChoiceRule(c))
+  const {choices}=dialogue
+  if(!valid(dialogue.name,30)||!valid(dialogue.greeting,240))return 'Escribe el nombre y el saludo en una sola línea cada uno.'
+  if(choices.length>maxChoices)return 'Se admiten hasta '+maxChoices+' preguntas.'
+  if(!choices.length)return ''
+  const topics=new Map()
+  for(const [i,c] of choices.entries()){
+    const number='Pregunta '+(i+1)+'. '
+    if(!valid(c.question,42)||!valid(c.answer,240))return number+'Escribe la pregunta y la respuesta en una sola línea cada una.'
+    if(!validChoiceRule(c))return number+'Indica una condición o un cambio. Usa hasta 24 caracteres (a-z, 0-9 y _) y empieza por una letra.'
+    const topic=c.topic||'inicio'
+    if(topic==='fin')return number+'«fin» solo se puede usar como destino.'
+    if(!validStateName(topic)||(c.nextTopic&&!validStateName(c.nextTopic)))
+      return number+'Usa hasta 24 caracteres (a-z, 0-9 y _) para el tema y el destino. Empieza por una letra.'
+    if(!topics.has(topic))topics.set(topic,[])
+    if(c.nextTopic&&c.nextTopic!=='fin')topics.get(topic).push(c.nextTopic)
+  }
+  if(!topics.has('inicio'))return 'Deja al menos una pregunta en el tema «inicio».'
+  for(const [i,{nextTopic}] of choices.entries()){
+    if(nextTopic&&nextTopic!=='fin'&&!topics.has(nextTopic))
+      return 'Pregunta '+(i+1)+'. Falta una pregunta en el tema de destino «'+nextTopic+'».'
+  }
+  // Las reglas pueden cambiar durante la partida. Aquí solo cuentan los enlaces.
+  const reachable=new Set(['inicio'])
+  for(const topic of reachable)for(const next of topics.get(topic))reachable.add(next)
+  for(const topic of topics.keys()){
+    if(!reachable.has(topic))return 'No se puede llegar a «'+topic+'» desde «inicio». Añade un destino que enlace con ese tema.'
+  }
+  return ''
 }
 function showDialogue(actor){
   const talk=actor?.dialogue
@@ -387,14 +422,41 @@ function showDialogue(actor){
   $('actorChoices').replaceChildren()
   if(!talk)return
   suggestStates()
-  $('addChoice').disabled=talk.choices.length>=3
+  suggestTopics(talk.choices)
+  $('choiceCount').textContent=talk.choices.length+' de '+maxChoices
+  $('addChoice').disabled=talk.choices.length>=maxChoices
   talk.choices.forEach((choice,i)=>{
     const row=$('choiceTemplate').content.firstElementChild.cloneNode(true)
+    row.querySelector('.choiceNumber').textContent='Pregunta '+(i+1)
     showChoiceRule(row,choice)
     for(const key of ['question','answer']){
       const field=row.querySelector('.'+key)
       field.value=choice[key]
       field.oninput=()=>{choice[key]=field.value;cast.editDialogue()}
+    }
+    for(const key of ['topic','nextTopic']){
+      const field=row.querySelector('.'+key)
+      field.value=choice[key]??''
+      field.oninput=()=>{
+        if(!field.value||(key==='topic'&&field.value==='inicio'))delete choice[key]
+        else choice[key]=field.value
+        suggestTopics(talk.choices)
+        cast.editDialogue()
+      }
+    }
+    for(const [selector,delta,verb] of [['.moveUp',-1,'Subir'],['.moveDown',1,'Bajar']]){
+      const button=row.querySelector(selector),to=i+delta
+      button.disabled=to<0||to>=talk.choices.length
+      button.setAttribute('aria-label',verb+' pregunta '+(i+1))
+      button.onclick=()=>{
+        talk.choices.splice(i,1)
+        talk.choices.splice(to,0,choice)
+        showDialogue(actor)
+        cast.editDialogue()
+        const moved=$('actorChoices').children[to],again=moved.querySelector(selector)
+        const focus=again.disabled?moved.querySelector('.question'):again
+        focus.focus()
+      }
     }
     const remove=row.querySelector('.removeChoice')
     remove.setAttribute('aria-label','Quitar pregunta '+(i+1))
@@ -402,7 +464,9 @@ function showDialogue(actor){
       talk.choices.splice(i,1)
       showDialogue(actor)
       cast.editDialogue()
-      $('addChoice').focus()
+      const next=$('actorChoices').children[i]||$('actorChoices').lastElementChild
+      if(next)next.querySelector('.question').focus()
+      else $('addChoice').focus()
     }
     $('actorChoices').append(row)
   })
@@ -488,15 +552,13 @@ const cast={
     $('addActor').disabled=!ready||this.actors.length>=32
     $('replaceActor').disabled=!ready||!actor
     for(const key of ['actorX','actorY','actorList','removeActor'])$(key).disabled=!actor
-    const invalid=this.actors.findIndex(actor=>!validDialogue(actor))
     let error=''
-    if(invalid>=0){
-      const index=this.actors[invalid].dialogue.choices.findIndex(choice=>!validChoiceRule(choice))
-      error=index<0?'Revisa la conversación del personaje '+(invalid+1)+'. Cada campo necesita texto en una sola línea.':
-        'Personaje '+(invalid+1)+', pregunta '+(index+1)+'. Indica una condición o un cambio. Usa hasta 24 caracteres (a-z, 0-9 y _) y empieza por una letra.'
+    for(const [i,entry] of this.actors.entries()){
+      const problem=dialogueError(entry)
+      if(problem){error='Personaje '+(i+1)+'. '+problem;break}
     }
     $('talkError').textContent=error
-    $('saveActors').disabled=this.loading||invalid>=0||!this.changed()||!$('actorX').checkValidity()||!$('actorY').checkValidity()
+    $('saveActors').disabled=this.loading||!!error||!this.changed()||!$('actorX').checkValidity()||!$('actorY').checkValidity()
     $('resetActors').disabled=!this.changed()
   },
   place(replace){
@@ -569,7 +631,7 @@ for(const [id,key] of [['actorName','name'],['actorGreeting','greeting']]){
 }
 $('addChoice').onclick=()=>{
   const actor=cast.selectedActor()
-  if(!actor?.dialogue||actor.dialogue.choices.length>=3)return
+  if(!actor?.dialogue||actor.dialogue.choices.length>=maxChoices)return
   actor.dialogue.choices.push({question:'',answer:''})
   showDialogue(actor)
   cast.editDialogue()

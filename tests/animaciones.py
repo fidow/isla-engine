@@ -145,10 +145,22 @@ def check_dialogues(server, change):
         request(server, "/save-actors", body, 400)
 
     for bad in (None, [], {}, dict(dialogue, extra=True), dict(dialogue, choices={}),
-                dict(name="Lina", greeting="¡Hola!"), dict(dialogue, choices=[choice]*4)):
+                dict(name="Lina", greeting="¡Hola!"), dict(dialogue, choices=[choice]*25)):
         reject(bad)
     for bad in (None, "texto", {"question": "¿Qué?"}, dict(choice, extra=True)):
         reject(dict(dialogue, choices=[choice, bad]))
+    for bad in (None, False, 2, [], "Faro", "1faro", "_faro", "a-b", "a"*25):
+        for field in ("topic", "nextTopic"):
+            reject(dict(dialogue, choices=[choice, dict(choice, **{field: bad})]))
+    for choices in (
+        [choice, dict(choice, topic="")],
+        [dict(choice, topic="faro", nextTopic="fin")],
+        [dict(choice, nextTopic="fin"), dict(choice, topic="fin")],
+        [dict(choice, nextTopic="ausente")],
+        [choice, dict(choice, topic="aislado")],
+        [choice, dict(choice, topic="a", nextTopic="b"), dict(choice, topic="b", nextTopic="a")],
+    ):
+        reject(dict(dialogue, choices=choices))
     for field, limit in (("name", 30), ("greeting", 240), ("question", 42), ("answer", 240)):
         for value in (None, 42, "", "   ", "dos\nlíneas", "con\ttabulador", "a\x00b", "ñ"*(limit+1)):
             if field in choice:
@@ -198,12 +210,18 @@ def save_actors(server, temp):
     clone = request(server, "/room/" + copy["id"])
     assert clone["room"]["actors"] == []
     assert json.loads(path.read_bytes())["actors"] == actors
-    maximum = dict(name="Ñ"*30, greeting="á"*240, choices=[dict(question="¿"*42, answer="ó"*240)]*3)
+    maximum = dict(name="Ñ"*30, greeting="á"*240, choices=[dict(question="¿"*42, answer="ó"*240)]*24)
+    maximum["choices"][0] = dict(maximum["choices"][0], nextTopic="a"*24)
+    maximum["choices"][-1] = dict(maximum["choices"][-1], topic="a"*24, nextTopic="inicio")
     minimum = dict(name="A", greeting="B", choices=[dict(question="C", answer="D")])
     cast = [dict(actor, dialogue=maximum), dict(actor, dialogue=minimum)] + [actor]*30
     many = request(server, url, dict(room=copy["id"], revision=clone["revision"], actors=cast))
     assert many["actors"] == cast
-    cleared = request(server, url, dict(room=copy["id"], revision=many["revision"], actors=[]))
+    bulk = dict(room=copy["id"], revision=many["revision"], actors=[dict(actor, dialogue=maximum)]*32)
+    assert len(json.dumps(bulk,ensure_ascii=False).encode())>256000
+    full = request(server, url, bulk)
+    assert full["actors"] == bulk["actors"]
+    cleared = request(server, url, dict(room=copy["id"], revision=full["revision"], actors=[]))
     assert cleared["actors"] == [] and request(server, "/room/" + copy["id"])["room"]["actors"] == []
 
     # La conversación de Copia desbloquea el cofre. Abrirlo habilita la
@@ -217,8 +235,21 @@ def save_actors(server, temp):
              rule=dict(required="pista", expected=False, change="pista", value=True)),
     ]
     keeper = dict(actor, dialogue=dict(name="Vera", greeting="¿Qué necesitas?", choices=questions))
-    saved = request(server, url, dict(room=copy["id"], revision=cleared["revision"], actors=[keeper]))
-    assert saved["actors"] == [keeper]
+    branches = [
+        dict(question="¿Y el faro?", answer="Hablemos del faro.", nextTopic="faro"),
+        dict(question="¿Hay barcos?", answer="Uno."),
+        dict(question="¿Queda lejos?", answer="Está cerca.", topic="inicio"),
+        dict(question="¿Tienes la llave?", answer="Tómala.", nextTopic="faro",
+             rule=dict(required="llave", expected=False, change="llave", value=True)),
+        dict(question="¿Otro consejo?", answer="Mira arriba.", nextTopic="",
+             rule=dict(required="pista", expected=False, change="pista", value=True)),
+        dict(question="Volvamos.", answer="Vale.", topic="faro", nextTopic="inicio"),
+        dict(question="Aquí está la llave.", answer="Adiós.", topic="faro", nextTopic="fin",
+             rule=dict(required="llave", expected=True, change="llave", value=False)),
+    ]
+    guide = dict(actor, x=0, y=0, dialogue=dict(name="Leo", greeting="Hola.", choices=branches))
+    saved = request(server, url, dict(room=copy["id"], revision=cleared["revision"], actors=[keeper, guide]))
+    assert saved["actors"] == [keeper, guide]
     request(server, "/save-room", dict(room=copy["id"], revision=saved["revision"], id=496,
             title="Cofre", coords=[272, 0, 48, 112, 241, 106, 1], interactAtDistance=True,
             rule=dict(required="llave", expected=True, change="abierta", value=True,
@@ -257,6 +288,9 @@ def check_cpp(temp, data):
         assert '{&costume0075,1023,{0,0},{U"Sol",U"¡Hola!",{}}}' in placements
         assert '{U"¿Me das la llave?",U"Aquí tienes.",{"llave",false,"llave",true,U"",U""}}' in placements
         assert '{U"¿Cierras el cofre?",U"Cerrado.",{"abierta",true,"abierta",false,U"",U""}}' in placements
+        assert '{U"¿Y el faro?",U"Hablemos del faro.",{},"inicio","faro"}' in placements
+        assert '{U"Volvamos.",U"Vale.",{},"faro","inicio"}' in placements
+        assert '{U"Aquí está la llave.",U"Adiós.",{"llave",true,"llave",false,U"",U""},"faro","fin"}' in placements
         assert re.search(r"\{&costume0075,4,\{\d+,\d+\},\{\}\}", placements)
     if "--cxx" in sys.argv:
         dest=ROOT/"build/prueba-actores"

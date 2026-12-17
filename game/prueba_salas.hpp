@@ -19,7 +19,9 @@ struct Preview {
     Phase phase=Phase::Idle;
     const Placement* speaker=nullptr;
     Point meeting{};
-    int choice=0;
+    std::string topic="inicio";
+    static constexpr int choicesPerPage=3;
+    int choice=0,choicePage=0;
     bool matches(const Rule& rule)const{
         return rule.required.empty()||flags.contains(rule.required)==rule.expected;
     }
@@ -34,12 +36,14 @@ struct Preview {
         if(!speaker)return visible;
         const auto& options=speaker->dialogue.choices;
         for(int i=0;i<int(options.size());++i)
-            if(matches(options[i].rule))visible.push_back(i);
+            if(options[i].topic==topic&&matches(options[i].rule))visible.push_back(i);
         return visible;
     }
+    static int choicePages(int count){return (count+choicesPerPage-1)/choicesPerPage;}
     void finish(){
         if(phase==Phase::Approach)hero.path.clear();
         speaker=nullptr;
+        topic="inicio";choice=choicePage=0;
         phase=Phase::Idle;
     }
     void advance(){
@@ -47,16 +51,24 @@ struct Preview {
             phase=Phase::Answer;
             applyChange(speaker->dialogue.choices[choice].rule);
         }else if(phase==Phase::Greeting||phase==Phase::Answer){
-            if(visibleChoices().empty())finish();
-            else phase=Phase::Menu;
+            if(phase==Phase::Answer){
+                const auto& next=speaker->dialogue.choices[choice].nextTopic;
+                if(next=="fin"){finish();return;}
+                if(!next.empty()){topic=next;choicePage=0;}
+            }
+            const int pages=choicePages(int(visibleChoices().size()));
+            if(!pages){finish();return;}
+            choicePage=std::min(choicePage,pages-1);
+            phase=Phase::Menu;
         }
     }
     void choose(int row){
-        if(phase!=Phase::Menu||row<0)return;
+        if(phase!=Phase::Menu||row<0||row>3)return;
         if(row==3){finish();return;}
         const auto visible=visibleChoices();
-        if(row>=int(visible.size()))return;
-        choice=visible[row];
+        const int offset=choicePage*choicesPerPage+row;
+        if(offset>=int(visible.size()))return;
+        choice=visible[offset];
         phase=Phase::Question;
     }
     const Placement* hit(Point p){
@@ -79,14 +91,22 @@ struct Preview {
         const auto& d=speaker->dialogue;
         if(phase==Phase::Menu){
             const auto visible=visibleChoices();
-            for(int i=0;i<int(visible.size());++i){
-                const auto& question=d.choices[visible[i]].question;
+            const int first=choicePage*choicesPerPage;
+            for(int i=0;i<choicesPerPage&&first+i<int(visible.size());++i){
+                const auto& question=d.choices[visible[first+i]].question;
                 auto text=std::u32string(1,char32_t(U'1'+i))+U". "+question;
                 while(screen.textWidth(text)>291)text.pop_back();
                 if(text.size()<3+question.size())text+=U"...";
                 screen.label(text,{5,146+14*i},15);
             }
             screen.label(U"4. Terminar",{5,188},11);
+            const int pages=choicePages(int(visible.size()));
+            if(pages>1){
+                auto counter=std::to_string(choicePage+1)+"/"+std::to_string(pages);
+                screen.label(std::u32string(counter.begin(),counter.end()),{80,188},14);
+                screen.label(U"< Anterior",{119,188},choicePage>0?11:7);
+                screen.label(U"Siguiente >",{223,188},choicePage+1<pages?11:7);
+            }
             return;
         }
         bool asking=phase==Phase::Question;
@@ -119,8 +139,11 @@ struct Preview {
         page=0;
     }
     void turn(int delta){
-        if(!inspecting){open(index+delta);return;}
-        page=std::clamp(page+delta,0,std::max(0,(int(variables.size())-1)/pageSize));
+        if(inspecting)page=std::clamp(page+delta,0,std::max(0,(int(variables.size())-1)/pageSize));
+        else if(phase==Phase::Menu){
+            const int pages=choicePages(int(visibleChoices().size()));
+            choicePage=std::clamp(choicePage+delta,0,std::max(0,pages-1));
+        }else if(!speaker)open(index+delta);
     }
     void drawVariables(){
         screen.pixels.fill(0xff091d32);
@@ -167,7 +190,9 @@ struct Preview {
         if(!speaker&&p.y>=144&&p.y<179&&p.x>=222){inspect();return;}
         clearMessage();
         if(phase==Phase::Menu){
-            if(p.y>=144)choose((p.y-144)/14);
+            if(p.y>=186&&p.x>=110&&int(visibleChoices().size())>choicesPerPage)
+                turn(p.x<212?-1:1);
+            else if(p.y>=144)choose((p.y-144)/14);
             return;
         }
         if(speaker&&phase!=Phase::Approach){advance();return;}

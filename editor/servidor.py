@@ -322,7 +322,9 @@ class Editor(BaseHTTPRequestHandler):
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length','0'))
-            if not 0<n<=256000:raise ValueError
+            # 32 actores con 24 respuestas cada uno, incluso con caracteres escapados en JSON.
+            limit=4*1024*1024 if self.path=='/save-actors' else 256000
+            if not 0<n<=limit:raise ValueError
             request=json.loads(self.rfile.read(n))
             if not isinstance(request,dict):raise ValueError
             with self.server.lock:

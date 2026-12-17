@@ -72,7 +72,7 @@ int main(){
     preview->open(room);
     if(preview->speaker||preview->phase!=Phase::Idle)return 17;
     // El inspector incluye también las variables de conversaciones en otras
-    // salas. Solo las preguntas de Vera mencionan la variable pista.
+    // salas. Solo las preguntas mencionan la variable pista.
     preview->inspect();
     preview->draw();
     if(!preview->inspecting||!preview->flags.empty()||
@@ -110,7 +110,7 @@ int main(){
     if(!preview->flags.contains("pista")||preview->phase!=Phase::Answer)return 29;
     preview->advance();
     if(preview->speaker||preview->phase!=Phase::Idle)return 30;
-    // El cofre consume la condición del diálogo y habilita la pregunta 0.
+    // El cofre comprueba la llave del diálogo y habilita la pregunta 0.
     preview->click({290,60});preview->step();
     if(preview->message!=U"Cofre abierto"||!preview->flags.contains("abierta"))return 31;
     if(!talk({160,120}))return 32;
@@ -126,5 +126,61 @@ int main(){
     if(preview->phase!=Phase::Idle||preview->speaker)return 37;
     preview->close();
     if(!preview->flags.empty())return 38;
-    std::puts("OK F7, capas, animación, diálogo condicional, inspector, objetos y reinicio");
+    // turn y choose son las órdenes de flechas y números del visor F7.
+    const int stage=int(copy-rooms.begin());
+    preview->open(stage);
+    preview->click({0,0});
+    preview->turn(-1);
+    if(preview->index!=stage||preview->phase!=Phase::Approach)return 39;
+    for(int i=0;i<500&&preview->phase==Phase::Approach;++i)preview->step();
+    preview->turn(1);
+    if(preview->index!=stage||preview->phase!=Phase::Greeting)return 40;
+    preview->advance();
+    if(preview->phase!=Phase::Menu||preview->topic!="inicio"||preview->choicePage||
+       preview->visibleChoices()!=std::vector<int>{0,1,2,3,4})return 41;
+    preview->draw();
+    preview->turn(-1);
+    if(preview->choicePage||preview->index!=stage)return 42;
+    preview->click({250,190});
+    preview->turn(1);
+    if(preview->choicePage!=1||preview->index!=stage)return 43;
+    preview->draw();
+    preview->click({140,190});
+    if(preview->choicePage||preview->phase!=Phase::Menu)return 44;
+    preview->turn(1);
+    preview->choose(2);
+    if(preview->choicePage!=1||preview->phase!=Phase::Menu)return 45;
+    // Sin destino se conserva la página al desaparecer la quinta opción.
+    preview->click({10,164});
+    if(preview->choice!=4||preview->phase!=Phase::Question)return 46;
+    preview->advance();preview->advance();
+    if(preview->phase!=Phase::Menu||preview->choicePage!=1||!preview->flags.contains("pista")||
+       preview->visibleChoices()!=std::vector<int>{0,1,2,3})return 47;
+    preview->choose(0);
+    preview->turn(-1);
+    if(preview->choice!=3||preview->phase!=Phase::Question||preview->flags.contains("llave")
+       ||preview->index!=stage||preview->choicePage!=1)return 48;
+    preview->advance();
+    preview->turn(-1);
+    if(preview->phase!=Phase::Answer||preview->topic!="inicio"||!preview->flags.contains("llave")
+       ||preview->index!=stage||preview->choicePage!=1)return 49;
+    preview->draw();
+    preview->advance();
+    if(preview->topic!="faro"||preview->choicePage||preview->visibleChoices()!=std::vector<int>{5,6})return 50;
+    preview->click({10,150});
+    if(preview->choice!=5)return 51;
+    preview->advance();preview->advance();
+    if(preview->topic!="inicio"||preview->choicePage||preview->visibleChoices()!=std::vector<int>{0,1,2})return 52;
+    preview->choose(0);preview->advance();preview->advance();
+    if(preview->topic!="faro")return 53;
+    preview->choose(1);preview->advance();
+    if(preview->phase!=Phase::Answer||preview->choice!=6||preview->flags.contains("llave"))return 54;
+    preview->advance();
+    if(preview->speaker||preview->phase!=Phase::Idle||preview->choicePage||preview->topic!="inicio")return 55;
+    if(!talk({0,0}))return 56;
+    preview->advance();preview->turn(1);
+    if(preview->choicePage!=1)return 57;
+    preview->click({40,190});
+    if(preview->speaker||preview->choicePage||preview->index!=stage)return 58;
+    std::puts("OK F7, capas, animación, variables, inspector, objetos, temas y paginación");
 }

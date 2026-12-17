@@ -1,5 +1,6 @@
 """Lectura de trajes y edición de una pista y sus celdas compartidas."""
 import hashlib
+import re
 import json
 
 if __package__:
@@ -47,12 +48,22 @@ def validate_dialogue(dialogue):
     text(dialogue['name'],'El nombre',30)
     text(dialogue['greeting'],'El saludo',240)
     choices=dialogue['choices']
-    require(isinstance(choices,list) and len(choices)<=3,'El diálogo admite hasta tres preguntas.')
-    for choice in choices:
-        require(isinstance(choice,dict) and set(choice)-{'rule'}=={'question','answer'},
+    require(isinstance(choices,list) and len(choices)<=24,'El diálogo admite hasta 24 preguntas.')
+    topics={}
+    for number,choice in enumerate(choices,1):
+        require(isinstance(choice,dict) and set(choice)-{'rule','topic','nextTopic'}=={'question','answer'},
                 'Cada pregunta necesita su respuesta.')
         text(choice['question'],'La pregunta',42)
         text(choice['answer'],'La respuesta',240)
+        topic=choice.get('topic','inicio')
+        target=choice.get('nextTopic','')
+        pattern=r'[a-z][a-z0-9_]{0,23}'
+        require(isinstance(topic,str) and re.fullmatch(pattern,topic) and topic!='fin',
+                f'Pregunta {number}. Elige un tema válido distinto de fin.')
+        require(isinstance(target,str) and (not target or re.fullmatch(pattern,target)),
+                f'Pregunta {number}. Revisa el tema de destino.')
+        links=topics.setdefault(topic,set())
+        if target and target!='fin':links.add(target)
         if 'rule' in choice:
             if __package__:
                 from tools.ramas import validate_rule
@@ -60,6 +71,22 @@ def validate_dialogue(dialogue):
                 from ramas import validate_rule
             try:validate_rule(choice['rule'],dialogue=True)
             except ValueError as e:require(False,str(e))
+
+    if not topics:return
+    require('inicio' in topics,'Añade una pregunta al tema inicio.')
+    for topic,links in topics.items():
+        missing=links-topics.keys()
+        if missing:require(False,f'En {topic} falta definir el tema {min(missing)}.')
+    # Las variables pueden cambiar en otra sala. Solo se comprueba la estructura.
+    pending=['inicio']
+    seen=set()
+    while pending:
+        topic=pending.pop()
+        if topic in seen:continue
+        seen.add(topic)
+        pending.extend(topics[topic]-seen)
+    unreachable=topics.keys()-seen
+    if unreachable:require(False,f'No hay un camino desde inicio hasta {min(unreachable)}.')
 
 def validate_actors(assets,room,actors):
     require(isinstance(actors,list) and len(actors)<=32,'La sala admite hasta 32 actores.')

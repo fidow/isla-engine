@@ -60,6 +60,8 @@ def check_dialogue(page,dialogue):
             expect(inputs.nth(i)).to_have_value(choice[field])
     for i,choice in enumerate(dialogue['choices']):
         row=page.locator('#actorChoices .talkPair').nth(i)
+        for field in ('topic','nextTopic'):
+            expect(row.locator('.'+field)).to_have_value(choice.get(field,''))
         if 'rule' not in choice:
             expect(row.locator('.ruleEnabled')).not_to_be_checked()
             continue
@@ -68,22 +70,53 @@ def check_dialogue(page,dialogue):
             expected=str(value).lower() if isinstance(value,bool) else value
             expect(row.locator('.rule'+field.capitalize())).to_have_value(expected)
 
-def reject_invalid_rules(page,origin,target):
+def reject_invalid_choices(page,origin,target):
     raw=target.read_bytes()
     revision=page.request.get(origin+'/room/'+target.stem).json()['revision']
     actors=json.loads(raw)['actors']
-    choice=actors[0]['dialogue']['choices'][-1]
+    dialogue=actors[0]['dialogue']
+    choices=dialogue['choices']
+    choice=choices[-1]
     rule=choice['rule']
+    def reject(invalid):
+        dialogue['choices']=invalid
+        result=page.request.post(origin+'/save-actors',headers={'Origin':origin},
+            data=dict(room=target.stem,revision=revision,actors=actors))
+        assert result.status==400,(invalid,result.text())
+        assert target.read_bytes()==raw
     for invalid in (None,{},dict(rule,extra='x'),dict(rule,required='Llave'),
                     dict(rule,change='a'*25),dict(rule,change='abierta-1'),
                     dict(rule,expected=1),dict(rule,value='false'),
                     dict(rule,required='',expected=False),dict(rule,change='',value=False),
                     dict(required='',expected=True,change='',value=True)):
-        choice['rule']=invalid
-        result=page.request.post(origin+'/save-actors',headers={'Origin':origin},
-            data=dict(room=target.stem,revision=revision,actors=actors))
-        assert result.status==400,(invalid,result.text())
-        assert target.read_bytes()==raw
+        reject([*choices[:-1],dict(choice,rule=invalid)])
+    base=dict(question='¿Algo más?',answer='Nada más.')
+    for fields in (dict(topic='fin'),dict(topic='Sin espacio'),dict(topic='a'*25),
+                   dict(nextTopic='perdido'),dict(nextTopic=5),dict(topic='isla',nextTopic='isla')):
+        reject([base,dict(base,**fields)])
+    reject([dict(base,topic='mar')])
+    reject([dict(base,question=f'Pregunta {i}') for i in range(25)])
+
+def check_topics(page,dialogue):
+    choices=dialogue['choices']
+    rows=page.locator('#actorChoices .talkPair')
+    expect(rows.first.locator('.moveUp')).to_be_disabled()
+    expect(rows.last.locator('.moveDown')).to_be_disabled()
+    # La última pregunta usa una regla. Al moverla deben viajar también el tema y el destino.
+    rows.last.locator('.moveUp').click()
+    choices[-2],choices[-1]=choices[-1],choices[-2]
+    check_dialogue(page,dialogue)
+    rows.nth(-2).locator('.moveDown').click()
+    choices[-2],choices[-1]=choices[-1],choices[-2]
+    for field,value,restore in (('topic','fin','velero'),('nextTopic','desconocido','fin')):
+        rows.last.locator('.'+field).fill(value)
+        expect(page.locator('#saveActors')).to_be_disabled()
+        expect(page.locator('#talkError')).not_to_be_empty()
+        rows.last.locator('.'+field).fill(restore)
+    rows.first.locator('.nextTopic').fill('')
+    expect(page.locator('#saveActors')).to_be_disabled()  # Tema velero inaccesible.
+    rows.first.locator('.nextTopic').fill('velero')
+    expect(page.locator('#saveActors')).to_be_enabled()
 
 def position(page,x,y):
     expect(page.locator('#actorX')).to_have_value(str(x))
@@ -184,9 +217,13 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             assert actors()==[actor]
 
             dialogue={'name':'Inés','greeting':'¡Bienvenido al mirador!','choices':[
-                {'question':'¿Qué ves?','answer':'Un velero.'},
+                {'question':'¿Qué ves?','answer':'Un velero.','nextTopic':'velero'},
                 {'question':'¿Adónde va?','answer':'Hacia el oeste.'},
-                {'question':'¿Volverá?','answer':'Quizá mañana.'}]}
+                {'question':'¿Hace viento?','answer':'Una brisa suave.'},
+                {'question':'¿Qué hora es?','answer':'Medianoche.'},
+                {'question':'Hasta pronto.','answer':'Adiós.','nextTopic':'fin'},
+                {'question':'Hablemos de otra cosa.','answer':'Claro.','topic':'velero','nextTopic':'inicio'},
+                {'question':'¿Volverá?','answer':'Quizá mañana.','topic':'velero','nextTopic':'fin'}]}
             expect(page.locator('#actorTalk')).not_to_be_checked()
             page.check('#actorTalk')
             expect(page.locator('#saveActors')).to_be_disabled()
@@ -195,9 +232,9 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             for choice in dialogue['choices']:
                 page.click('#addChoice')
                 expect(page.locator('#saveActors')).to_be_disabled()
-                for field in ('question','answer'):
-                    page.locator('#actorChoices .'+field).last.fill(choice[field])
-            expect(page.locator('#addChoice')).to_be_disabled()
+                for field,value in choice.items():
+                    page.locator('#actorChoices .'+field).last.fill(value)
+            expect(page.locator('#addChoice')).to_be_enabled()
             row=page.locator('#actorChoices .talkPair').last
             row.locator('.ruleEnabled').check()
             expect(page.locator('#saveActors')).to_be_disabled()
@@ -212,10 +249,16 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             row.locator('.ruleExpected').select_option('false')
             row.locator('.ruleValue').select_option('false')
             dialogue['choices'][-1]['rule']=dict(required='llave',expected=False,change='abierta',value=False)
+            check_topics(page,dialogue)
             assert actors()==[actor]
             send(page,'#saveActors','save-actors')
             assert actors()==[dict(actor,dialogue=dialogue)]
-            reject_invalid_rules(page,http.origin,target)
+            reject_invalid_choices(page,http.origin,target)
+            for _ in range(24-len(dialogue['choices'])):
+                page.click('#addChoice')
+            expect(page.locator('#actorChoices .talkPair')).to_have_count(24)
+            expect(page.locator('#addChoice')).to_be_disabled()
+            page.click('#resetActors')
 
             page.reload()
             costume(page,'161')
@@ -251,6 +294,11 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             row.locator('.ruleChange').fill('velero_1')
             row.locator('.ruleValue').select_option('true')
             dialogue['choices'][-1]['rule']=dict(required='',expected=True,change='velero_1',value=True)
+            row.locator('.nextTopic').fill('inicio')
+            dialogue['choices'][-1]['nextTopic']='inicio'
+            row.locator('.moveUp').click()
+            choices=dialogue['choices']
+            choices[-2],choices[-1]=choices[-1],choices[-2]
             send(mobile,'#saveActors','save-actors')
             assert actors()==[dict(actor,dialogue=dialogue)]
             mobile.close()
@@ -259,8 +307,8 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             costume(page,'161')
             open_room(page,number)
             check_dialogue(page,dialogue)
-            page.locator('#actorChoices .ruleEnabled').last.uncheck()
-            del dialogue['choices'][-1]['rule']
+            page.locator('#actorChoices .ruleEnabled').nth(-2).uncheck()
+            del dialogue['choices'][-2]['rule']
             send(page,'#saveActors','save-actors')
             assert actors()==[dict(actor,dialogue=dialogue)]
             check_dialogue(page,dialogue)
@@ -283,7 +331,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             send(page,'#saveActors','save-actors')
             assert not actors()
             assert source.read_bytes()==old and not errors,errors
-            print('OK pistas, colocación, arrastre, conversación, reglas, persistencia, móvil y retirada')
+            print('OK pistas, colocación, arrastre, conversación, temas, orden, reglas, persistencia, móvil y retirada')
         finally:
             browser.close()
             http.shutdown()

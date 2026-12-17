@@ -86,7 +86,11 @@ def workshop_actors(name,data,costumes):
             def literal(value):return 'U'+json.dumps(value,ensure_ascii=False)
             def exchange(choice):
                 fields=[literal(choice['question']),literal(choice['answer'])]
+                branch='topic' in choice or 'nextTopic' in choice
                 if 'rule' in choice:fields.append(workshop_rule(choice['rule']))
+                elif branch:fields.append('{}')
+                if branch:
+                    fields.extend([json.dumps(choice.get('topic','inicio')),json.dumps(choice.get('nextTopic',''))])
                 return seq(fields)
             choices=seq(exchange(c) for c in d['choices'])
             conversation=seq([literal(d['name']),literal(d['greeting']),choices])
@@ -712,7 +716,7 @@ def export():
         emit(seq([seq(key),indices[destination]])+',')
     emit('};')
     emit('inline const std::vector<std::pair<std::u32string,const Room*>> rooms='+seq(entries)+';')
-    emit('struct Exchange {std::u32string question,answer;Rule rule{};};')
+    emit('struct Exchange {std::u32string question,answer;Rule rule{};std::string topic="inicio",nextTopic;};')
     emit('struct Conversation {std::u32string name,greeting;std::vector<Exchange> choices;};')
     emit('struct Placement {const Costume* costume;int action;Point pos;Conversation dialogue;};')
     emit('inline const std::vector<std::vector<Placement>> actors='+seq(actors)+';')

@@ -57,15 +57,26 @@
             <label>Nombre del personaje<input id="actorName" maxlength="30" required></label>
             <label>Saludo<input id="actorGreeting" maxlength="240" required></label>
           </div>
-          <p class="hint">Puedes dejar solo el saludo o añadir hasta tres preguntas. El nombre admite 30 caracteres, cada pregunta 42 y el saludo y las respuestas 240 cada uno.</p>
+          <p class="hint">Puedes dejar solo el saludo o añadir hasta 24 preguntas. El juego muestra tres por página en el orden de cada tema. El nombre admite 30 caracteres, cada pregunta 42 y el saludo y las respuestas 240 cada uno.</p>
+          <p class="hint">La conversación empieza en <code>inicio</code>. Para abrir una rama, escribe el mismo nombre en «Después de responder» y en «Tema» de otra pregunta. Deja el destino vacío para seguir en el tema o escribe <code>fin</code> para despedirte.</p>
           <datalist id="choiceRuleNames"></datalist>
+          <datalist id="choiceTopics"></datalist>
+          <datalist id="nextTopics"></datalist>
           <div id="actorChoices"></div>
           <button id="addChoice">Añadir pregunta</button>
+          <span id="choiceCount" class="hint"></span>
           <template id="choiceTemplate">
             <div class="talkPair">
+              <div class="choiceOrder">
+                <strong class="choiceNumber"></strong>
+                <button class="moveUp">↑ Subir</button>
+                <button class="moveDown">↓ Bajar</button>
+                <button class="removeChoice">Quitar pregunta</button>
+              </div>
               <label>Pregunta<input class="question" maxlength="42" required></label>
               <label>Respuesta<input class="answer" maxlength="240" required></label>
-              <button class="removeChoice">Quitar pregunta</button>
+              <label>Tema<input class="topic" list="choiceTopics" placeholder="inicio" autocomplete="off" spellcheck="false"></label>
+              <label>Después de responder<input class="nextTopic" list="nextTopics" placeholder="Mantener el tema" autocomplete="off" spellcheck="false"></label>
               <div class="choiceRule">
                 <label class="talkSwitch"><input type="checkbox" class="ruleEnabled"> Usar regla de puzle</label>
                 <div class="choiceRuleFields" hidden>

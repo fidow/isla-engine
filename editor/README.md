@@ -185,11 +185,28 @@ Ejecuta `python tests/editor_animaciones.py` para comprobar los controles y `pyt
 3. Pulsa **Duplicar** y elige otra imagen para el segundo paso. Activa **Repetir**, prueba el resultado y pulsa **Guardar cambios**. Para superponer otra capa, vuelve a pulsar **Nueva pista**, introduce la misma pose y orientación y elige otro número de capa. Las capas superiores se dibujan encima de las inferiores.
 4. Abre **Colocar animaciones en una sala**, elige la sala creada y pulsa **Añadir a la sala**. Arrastra la cruz situada a los pies del personaje o cambia X e Y. Para cambiar el traje o la acción de alguien que ya esté en la sala, elígelo en la lista, selecciona el nuevo traje y la acción arriba y pulsa **Usar acción actual**.
 5. Pulsa **Guardar sala**. Puedes colocar hasta 32 personajes por sala. El botón **Retirar** afecta al borrador de la sala. **Restablecer sala** recupera las posiciones guardadas. Si acabas de crear una sala en otra pestaña, vuelve a cargar el editor de animaciones para actualizar la lista.
-6. Para que un personaje responda, selecciónalo y activa la conversación. Escribe su nombre, un saludo y hasta tres preguntas con sus respuestas. Pulsa **Guardar sala** de nuevo.
+6. Para que un personaje responda, selecciónalo y activa la conversación. Escribe su nombre, un saludo y hasta 24 preguntas con sus respuestas. Pulsa **Guardar sala** de nuevo.
 7. Recompila el juego y pulsa **F7**. Pulsa sobre el personaje para acercarte. Avanza con un clic, Intro o Espacio. Elige una pregunta con el ratón o con las teclas 1 a 3. La tecla 4 termina la conversación desde el menú. Si solo hay saludo, basta un clic para terminar.
 8. **Esc** cancela la conversación o el acercamiento. Pulsa **Esc** otra vez para volver a la partida. Los personajes se animan en su posición detrás del protagonista y todavía carecen de colisiones y rutas propias.
 
 Las acciones se numeran multiplicando la pose por cuatro y sumando la orientación. Por ejemplo, la pose 40 hacia la derecha crea la acción 161. El editor permite poses de 1 a 255 y capas de 0 a 15. Las posiciones se guardan en la lista `actors` del JSON de la sala personalizada y las pistas en el JSON del traje. Editar el traje puede afectar a otras salas que lo utilicen.
+
+### Crear ramas de conversación
+
+En **Animaciones**, las preguntas se agrupan por **Tema**. Emplea nombres cortos como `pistas`, con un máximo de 24 caracteres. Empieza por una letra minúscula sin acento y usa solo letras minúsculas sin acentos, números y guiones bajos. Si el tema está vacío, el editor usa `inicio`. Cada conversación comienza en ese tema.
+
+| Pregunta | Tema | Después de responder |
+|---|---|---|
+| Necesito una pista. | `inicio` | `pistas` |
+| ¿Dónde está el pasadizo? | `pistas` | Dejar vacío |
+| Hablemos de otra cosa. | `pistas` | `inicio` |
+| Gracias. Hasta luego. | `pistas` | `fin` |
+
+Deja **Después de responder** vacío para mantener el tema y la página actual, si sigue disponible. Escribe el nombre de otro tema para ir a su primera página o `fin` para despedirte. El cambio de tema sucede al avanzar desde la respuesta. **Subir** y **Bajar** mueven la pregunta junto con su respuesta, su regla y su destino.
+
+Cada personaje admite 24 preguntas en total. F7 agrupa las preguntas visibles de tres en tres. Pulsa las flechas izquierda y derecha o toca **Anterior** y **Siguiente** para recorrer las páginas. Las teclas **1**, **2** y **3** eligen la fila de la página actual. **4** termina desde cualquier página. Durante la conversación las flechas no cambian de sala.
+
+El editor permite volver a temas anteriores y rechaza destinos inexistentes y temas sin camino desde `inicio`. Esta comprobación ignora las condiciones de las preguntas, que pueden depender de acciones en otras salas. Prueba las ramas en F7 con las variables activadas y desactivadas.
 
 ### Cambiar un puzle al conversar
 

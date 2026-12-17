@@ -49,11 +49,14 @@ p.hint{margin:8px 0 16px}
 #actorDialogue{border-block:1px solid var(--line);padding:14px 0;margin:16px 0}
 .talkSwitch{font-weight:600;cursor:pointer}
 #actorTalk,.ruleEnabled{width:17px;height:17px;margin:0;accent-color:var(--blue)}
-.talkPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:12px;align-items:end;margin:12px 0}
+.talkPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px;align-items:end;margin:12px 0}
 .talkPair label{display:grid;min-width:0;color:var(--muted);font-size:14px}
 .talkPair input{font-size:16px}
 .talkPair input:user-invalid{border-color:#982536}
-#talkFields>.talkPair{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+#actorChoices .talkPair{border-top:1px solid var(--line);padding-top:12px;margin-bottom:20px}
+.choiceOrder{grid-column:1/-1;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.choiceNumber{margin-right:auto}
+#choiceCount{margin-left:8px}
 .removeChoice,#talkError{color:#982536}
 #talkError:empty{display:none}
 #addChoice{background:#e2eef2}
@@ -71,7 +74,8 @@ p.hint{margin:8px 0 16px}
  .sceneBar label:first-child{flex-basis:100%}
  .sceneBar label{min-width:65px}
  #composition .row{flex-wrap:wrap}
- .talkPair,#talkFields>.talkPair{grid-template-columns:minmax(0,1fr);gap:8px}
- #actorChoices .talkPair{border-top:1px solid var(--line);padding-top:12px}
- .removeChoice{justify-self:end}
+ .talkPair{grid-template-columns:minmax(0,1fr);gap:8px}
+ .choiceOrder button{font-size:14px;padding:8px 6px}
+ .choiceNumber{flex-basis:100%}
+ .removeChoice{margin-left:auto}
 }

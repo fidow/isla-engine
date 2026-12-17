@@ -150,7 +150,16 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         dict(question='Quiero devolver la llave.',answer='La guardaré para otra visita.',
              rule=dict(required='llave',expected=True,change='llave',value=False)),
         dict(question='¿Me prestas la llave?',answer='Toma. Prueba en el arco roto de la izquierda.',
-             rule=dict(required='llave',expected=False,change='llave',value=True))])
+             rule=dict(required='llave',expected=False,change='llave',value=True)),
+        dict(question='¿Qué vigilas desde aquí?',answer='El mar. A veces también el camino.'),
+        dict(question='¿Has visto pasar a alguien?',answer='Solo a ti. Dos veces, creo.'),
+        dict(question='Necesito una pista.',answer='¿Sobre qué?',nextTopic='pistas'),
+        dict(topic='pistas',question='¿Dónde está el pasadizo?',
+             answer='En el arco roto, a mi izquierda.'),
+        dict(topic='pistas',question='Hablemos de otra cosa.',
+             answer='Tú dirás.',nextTopic='inicio'),
+        dict(topic='pistas',question='Gracias. Hasta luego.',
+             answer='Buen viaje.',nextTopic='fin')])
     actor=dict(costume='0075',action='5',x=134,y=108,dialogue=dialogue)
     save_actors(rooms,temp/'assets',temp/'copies',dict(room=first.stem,
                 revision=read_room(rooms,first.stem)[2],actors=[actor]))
