@@ -622,6 +622,8 @@ Después de recibir la nota, entra en el bar. Hay tres jarras en la mitad izquie
 
 Abre la puerta a la derecha del bar, entra y selecciona una jarra y el barril de la izquierda. En cuanto la llenes empieza a corroerse. Para trasvasar el grog, pulsa en la jarra llena y en una vacía. La jarra usada desaparece. El desgaste se acelera en el muelle, la calle y sobre todo la calle alta. Si solo queda chatarra, vuelve al bar a por otra jarra.
 
+En `Coast::arrive`, `previousRoom` guarda la sala lógica de origen. Por ejemplo, la entrada a la taberna distingue la cocina del muelle. `entryObject` identifica la entrada en los claros del bosque y vale cero si la llamada no especifica un objeto. Ambos valores describen la transición y se consumen al entrar. No se necesitan para reanudar una partida detenida en el claro. `clearSentence` descarta la orden pendiente y sus objetos sin quitar nada del inventario.
+
 Para probar la puerta del gimnasio, pulsa F8 y elige 5 en Mêlée. En el mapa pulsa F8, I y 7. Cierra el menú con F8. Abre la puerta de la izquierda y pulsa sobre ella para salir. El guardado de depuración conserva la apertura en `@GYMDOOR` hasta volver al mapa. Esta visita simula el pago del puente con el pescado.
 
 Las tres antorchas de la cárcel cambian de imagen por separado. Al guardar se conservan las imágenes, el reloj y los números necesarios para que la secuencia continúe al cargar. Las partidas anteriores a la versión 0.62.68 inician una secuencia nueva.

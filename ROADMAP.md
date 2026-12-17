@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En los cambios de sala queda por comprobar el estado de los verbos durante las secuencias que no usan `Coast::arrive` y el momento exacto del primer paso en el bosque.
+
 En el [gimnasio](research/gimnasio.md) queda por comparar el ritmo de la llamada con DOS y comprobar la respuesta al intentar el cierre de la puerta exterior al salir desde F8.
 
 La [cárcel](research/carcel.md) conserva las tres antorchas al guardar. Falta comparar la duración audible del efecto 47 y la animación del traje de vertido con el original.

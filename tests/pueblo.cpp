@@ -2581,7 +2581,10 @@ int main(){
     walk(300,72,false,500);
     walk(70,87,false,500);
     CHECK(game.location==ForkTrail);
+    CHECK(game.previousRoom==Island&&game.entryObject==668);
+    CHECK(game.hero.pos==nearest(game.forest.get(218).room->map,{294,120}).point);
     auto trail=[&](int object,int destination){
+        auto origin=game.location;
         auto& current=*game.forest.get(int(game.location)).room;
         for(auto& o:current.objects)if(o.id==object){
             int x=o.origin.x+o.size.x/2,y=o.origin.y+o.size.y/2;
@@ -2589,6 +2592,16 @@ int main(){
             CHECK(game.hero.pos==goal||!route(current.map,game.hero.pos,goal).empty());
             walk(x,y,false,280);
             CHECK(int(game.location)==destination);
+            if(origin!=game.location&&woods::contains(destination)){
+                CHECK(game.previousRoom==origin);
+                for(auto& exit:game.forest.get(int(origin)).exits)if(exit.id==object){
+                    CHECK(game.entryObject==exit.entry);
+                    if(exit.entry==668||exit.entry==669){
+                        Point target{exit.entry==668?294:27,120};
+                        CHECK(game.hero.pos==nearest(game.forest.get(destination).room->map,target).point);
+                    }
+                }
+            }
             save();
             return;
         }

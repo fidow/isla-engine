@@ -45,6 +45,10 @@ with sync_playwright() as pw:
             record=page.evaluate("localStorage.getItem('isla.coast.save')").split()
             if record[2]==str(room):break
         else:raise AssertionError((room,record,errors))
+        # Posiciones finales de las dos entradas laterales tras ajustar al suelo.
+        expected={218:(294,110),215:(294,110),213:(294,120),212:(27,98),204:(27,120),211:(27,110)}
+        if room in expected:
+            assert tuple(map(int,record[3:5]))==expected[room],(room,record[3:5],expected[room])
         print(room,record[3:5],flush=True)
         page.wait_for_timeout(350)
         snap('forest-'+str(room))

@@ -106,7 +106,10 @@ with sync_playwright() as pw:
         press('Escape')
         press('Escape')
         snap('carla-shirt')
-        result=save(61).split()
+        saved=save(61).split()
+        # La camiseta se añade al final del inventario de Mêlée.
+        result=saved[:len(state)]
+        assert saved[len(state):]==['@MELEEORDER','1','721'],saved[len(state):]
         assert result[-61]==final,result[-61]
         assert int(result[-63])==sum(1<<n for n in attacks),result[-63]
         assert result[-62]=='4' and result[-15]=='2' and result[-80]=='1',(result,errors)
@@ -114,7 +117,7 @@ with sync_playwright() as pw:
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')
     page.wait_for_timeout(550)
-    assert save(61).split()==result and not errors
+    assert save(61).split()==saved and not errors
     click(180,191)
     page.wait_for_timeout(300)
     snap('carla-read')

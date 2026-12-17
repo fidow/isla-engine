@@ -25,7 +25,13 @@ int main(){
         using namespace lookout;
         auto scene=create(destinations[debug::Map]);
         if(!scene||grants(*scene).size()!=7)return 739;
+        scene->spadeSelected=scene->usingSpade=true;
+        scene->food.usingItem=scene->food.selected=Kitchen::Fish;
+        scene->pendingAction=scene->actions.selected=Verb::Use;
         grant(*scene,6);
+        if(scene->previousRoom!=Location::Island||scene->entryObject||scene->pending||
+           scene->pendingAction!=Verb::Walk||scene->actions.selected!=Verb::Walk||
+           scene->spadeSelected||scene->usingSpade||scene->food.usingItem!=-1||scene->food.selected!=-1)return 748;
         if(scene->location!=Location::GymInside||scene->training.doorOpen||!scene->toll.paid)return 740;
         auto door=[&](bool secondary=false){
             scene->draw();

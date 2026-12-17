@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.70 · Entradas laterales del bosque
+
+Al pasar de una sala a otra por `Coast::arrive`, el motor recuerda la sala de origen y cancela la acción pendiente, incluido el uso de la pala. En las entradas del bosque guarda el objeto de destino. Las entradas 669 y 668 dirigen al personaje hacia (27, 120) y (294, 120) respectivamente, ajustando la posición a la zona transitable.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `bosque.py`, `puerta_gimnasio.py` y `carla.py`. Se comprobaron seis posiciones de llegada y se actualizó la prueba de Carla para validar la camiseta en el orden de inventario y la recarga completa.
+
+La asociación de SC 6 y SC 7 es parcial. Quedan fuera las secuencias que cambian de escena sin pasar por `arrive` y la comparación de tiempos con DOS.
+
 ## 0.62.69 · La puerta del gimnasio
 
 La llamada al instructor respeta los cinco golpes de SC 57 y LS 200. La puerta interior se puede abrir, cerrar y atravesar en F8. El guardado de prueba conserva su estado en `@GYMDOOR`. En la partida normal la entrada sigue formando parte de la lección.

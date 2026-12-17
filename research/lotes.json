@@ -2,14 +2,14 @@
   "resumen": {
     "listados": 1649,
     "con_logica": 1152,
-    "parciales": 1120,
-    "pendientes": 32,
+    "parciales": 1122,
+    "pendientes": 30,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 32,
+    "con_logica_por_revisar": 30,
     "formas_repetidas": 0,
     "bloques_agrupados": 0,
-    "forma_unica": 32,
+    "forma_unica": 30,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },
@@ -305,8 +305,6 @@
   "familias": [],
   "individuales": [
     "10/SC_0005",
-    "10/SC_0006",
-    "10/SC_0007",
     "10/SC_0010",
     "10/SC_0013",
     "10/SC_0018",

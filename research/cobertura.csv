@@ -17,8 +17,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0003,parcial,game/dialogues/respuestas.hpp,"Siete respuestas de Guybrush, orden inválida en el panel del loro, fruta fuera de alcance y cancelación de la selección en la costa.",src/salas/DISK_0001/LE/LF_0010/SC_0003.sc,0b9afa5e30c30cc61dd12036b659ff8a04faf69253e1f754950f79fea6a8cf9d
 10,SC_0004,parcial,game/rooms/costa.hpp,"Selección de verbo, primer objeto y destino en la costa y el barco, con a para Dar y enlace del objeto para Usar.",src/salas/DISK_0001/LE/LF_0010/SC_0004.sc,0bca108b62919c735c066d2e7d8c977b08c7e8373f753aac170029249adb598c
 10,SC_0005,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0005.sc,c26dff57f26971c2f8707f82c2e73aeefdfd117da8e5366ffb3aab14886214dc
-10,SC_0006,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0006.sc,fe95efede9a457d73985868f8e53c61304fb7bbcfd782901fe1164c07113cf40
-10,SC_0007,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0007.sc,d91911e655e101fe7a659cf9a07c82c4b5cacbc0543a91d17850da4837e67e5d
+10,SC_0006,parcial,game/rooms/costa.hpp,"Objeto de llegada en el bosque, cancelación de la orden y limpieza de selecciones de costa en arrive",src/salas/DISK_0001/LE/LF_0010/SC_0006.sc,fe95efede9a457d73985868f8e53c61304fb7bbcfd782901fe1164c07113cf40
+10,SC_0007,parcial,game/rooms/costa.hpp,"Registro de la sala lógica anterior al cambiar de escenario en arrive, con usos en el bar y la tienda de vudú",src/salas/DISK_0001/LE/LF_0010/SC_0007.sc,d91911e655e101fe7a659cf9a07c82c4b5cacbc0543a91d17850da4837e67e5d
 10,SC_0008,parcial,game/rooms/costa.hpp,Enlace al usar un objeto según su clase inicial de preposición y los cambios de la cocina del barco.,src/salas/DISK_0001/LE/LF_0010/SC_0008.sc,9206f16c9527177f3e7fb22490ced1e036bd7a0d6e9bafb9c00647a4b2e79266
 10,SC_0009,parcial,game/rooms/costa.hpp,"Lista de seis objetos del barco, desplazamiento de una fila, límites y visibilidad de las flechas",src/salas/DISK_0001/LE/LF_0010/SC_0009.sc,a68d80ffa59edc55bf18696b7b66312a3eb82974ab7e4365923321a007b2d114
 10,SC_0010,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0010.sc,71c4628ab228db6e554323dc86a29e52b083fcc494889e34a1283669646789f0

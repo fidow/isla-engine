@@ -70,13 +70,18 @@ class Coast : public Mirador {
         if(east&&toll.paid)arrive(Location::Bridge,bridge::approach636,bridge::approach636);
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
-    void arrive(Location dest,Point start,Point end){
+    void clearSentence(){
+        pending=nullptr;
+        pendingAction=actions.selected=Verb::Walk;
+        food.selected=food.usingItem=-1;
+        usingSpade=spadeSelected=false;
+    }
+    void arrive(Location dest,Point start,Point end,int entry=0){
+        // SC 7 conserva la sala lógica, incluso si comparte fondo con el destino.
+        previousRoom=location;
         if(location==Location::Mansion)estateState.leaveYard();
         if(dest==Location::Mansion&&!estateState.asleep)estateState.restartDogs();
-        if(location==Location::Bar&&dest!=location){
-            service.crossing=false;
-            pendingAction=Verb::Walk;
-        }
+        if(previousRoom==Location::Bar&&dest!=previousRoom)service.crossing=false;
         if(location==Location::Gym&&dest!=location)training.doorOpen=false;
         if(location==Location::Bridge)toll.leave();
         if(location==Location::Island)road.leaveMap();
@@ -90,9 +95,8 @@ class Coast : public Mirador {
         if(dest!=Location::Dock)plunge.theme={};
         if(dest!=location&&town.traffic.started())town.traffic.reset();
         if(dest==Location::Street){town.resetCall();town.ratHover=false;}
-        food.selected=food.usingItem=-1;
         if(dest==Location::Bar)town.diners={};
-        if(dest==Location::Bar&&location!=Location::Kitchen){
+        if(dest==Location::Bar&&previousRoom!=Location::Kitchen){
             if(barTalk.memory.allTrials())service.reset(0,0);
             else service.start(town);
         }else if(dest==Location::Bar&&!barTalk.memory.allTrials()){
@@ -115,11 +119,18 @@ class Coast : public Mirador {
         if(dest==Location::Kitchen){food.enter();service.open=true;}
         if(location==Location::Street)voodoo.streetClose=0;
         if(location==Location::Fortune&&dest==Location::Street)voodoo.leave();
-        if(dest==Location::Fortune)voodoo.enter(location==Location::Street);
+        if(dest==Location::Fortune)voodoo.enter(previousRoom==Location::Street);
         location=dest;
         carla.inside=false;
-        pending=nullptr;
-        actions.selected=Verb::Walk;
+        // SC 6 restablece la orden, sin borrar el objeto de entrada de la sala nueva.
+        clearSentence();
+        entryObject=entry;
+        if(woods::contains(int(dest))){
+            // EN 58, 0981–09AB. Las tres órdenes consecutivas no esperan
+            // entre sí. Solo la última llega a mover al personaje.
+            if(entryObject==669)end={27,120};
+            if(entryObject==668)end={294,120};
+        }
         missingRoom=0;
         hero.pos=nearest(room().map,start).point;
         hero.walk(room().map,end);
@@ -142,10 +153,7 @@ class Coast : public Mirador {
     void enterForest(int dest,int entry){
         forest.eastBank=dest==207&&int(location)==212;
         for(auto& obj:forest.get(dest).room->objects)if(obj.id==entry){
-            auto end=obj.approach;
-            if(entry==669)end.x=27;
-            if(entry==668)end.x=294;
-            arrive(Location(dest),obj.approach,end);
+            arrive(Location(dest),obj.approach,obj.approach,entry);
             return;
         }
         missingRoom=dest;
@@ -232,10 +240,7 @@ class Coast : public Mirador {
     }
     void reject(Verb verb,bool bird=false){
         if(verb==Verb::Walk)return;
-        pending=nullptr;pendingAction=Verb::Walk;
-        food.selected=food.usingItem=-1;
-        usingSpade=spadeSelected=false;
-        actions.selected=Verb::Walk;
+        clearSentence();
         if(bird)refusal(talk.pages,"parrot");
         else refusal(talk.pages,verb);
     }
@@ -2621,6 +2626,8 @@ public:
         if(shop.display!=previous)effects.play(sounds::effect0007);
     }
     Location location=Location::Lookout;
+    Location previousRoom{};
+    int entryObject=0;
     Conversation talk;
     tavern::Session barTalk;
     Actions actions;
