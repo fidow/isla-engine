@@ -8,6 +8,11 @@ struct Screen {
     Bitmap mask;
     const Font& font;
     int camera=0;
+    bool mode4=false;
+    const Byte* roomColors=nullptr;
+    Color roomPixel(Byte index)const{
+        return palette[roomColors&&index<16?roomColors[index]:index];
+    }
     // Copias de trabajo en coordenadas de sala. Nunca se modifica el fondo compartido.
     std::vector<std::vector<Byte>> composed;
     // El primer plano reemplaza los píxeles, pero deja intacto el contexto
@@ -17,17 +22,18 @@ struct Screen {
         const Color* palette;
         Bitmap mask;
         int camera;
+        const Byte* roomColors;
         std::vector<std::vector<Byte>> composed;
     public:
         FullScreen(Screen& s,const Color* colors,Bitmap foreground={}):
-            screen(s),palette(s.palette),mask(s.mask),camera(s.camera){
+            screen(s),palette(s.palette),mask(s.mask),camera(s.camera),roomColors(s.roomColors){
             composed.swap(s.composed);
             s.palette=colors;s.mask=foreground;s.camera=0;
         }
         FullScreen(const FullScreen&)=delete;
         FullScreen& operator=(const FullScreen&)=delete;
         ~FullScreen(){
-            screen.palette=palette;screen.mask=mask;screen.camera=camera;
+            screen.palette=palette;screen.mask=mask;screen.camera=camera;screen.roomColors=roomColors;
             composed.swap(screen.composed);
         }
     };
@@ -57,19 +63,20 @@ struct Screen {
         return i<composed.size()&&!composed[i].empty()?composed[i].data():base->pixels;
     }
     Screen(const Color* colors,Bitmap foreground,const Font& f):palette(colors),mask(foreground),font(f){}
-    void background(Bitmap bg,int top) {
+    void background(Bitmap bg,int top,bool localMode4=false) {
+        roomColors=mode4||localMode4?bg.mode4Colors:nullptr;
         for(auto& plane:composed)plane.clear();
         pixels.fill(0xff000000);
         for(int y=0;y<bg.height && y+top<height;++y)
             for(int x=0;x<std::min(bg.width-camera,width);++x)
-                pixels[(y+top)*width+x]=palette[bg.pixels[y*bg.width+x+camera]];
+                pixels[(y+top)*width+x]=roomPixel(bg.pixels[y*bg.width+x+camera]);
     }
     void tile(Bitmap src,Point at,int top){
         if(src.localMask)overlayMask(*src.localMask,at);
         for(int y=0;y<src.height;++y)for(int x=0;x<src.width;++x){
             int sx=at.x+x-camera,sy=at.y+y+top;
             if(sx>=0&&sx<width&&sy>=0&&sy<height)
-                pixels[sy*width+sx]=palette[src.pixels[y*src.width+x]];
+                pixels[sy*width+sx]=roomPixel(src.pixels[y*src.width+x]);
         }
     }
     void draw(Bitmap src,Cell c,Point origin,bool flip,int scale,int top,int depth,int ink=-1){

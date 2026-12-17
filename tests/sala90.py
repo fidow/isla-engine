@@ -11,12 +11,16 @@ palette = bytes.fromhex(''.join(json.loads((root/'assets/palettes/0090.json').re
 objects = json.loads((root/'game/rooms/0090.json').read_bytes())['objects']
 
 
-def candidates(top):
+def candidates(top, mode4=False):
+    colors = bytearray(palette)
+    if mode4:
+        colors[3:6] = palette[9:12]
+        colors[24:27] = palette[15:18]
     for obj in objects:
         if (obj['id'] >= 985) != top:
             continue
         band = Image.new('P', (64, 32 if top else 24), 1)
-        band.putpalette(palette)
+        band.putpalette(colors)
         with Image.open(root/f"assets/objects/0090-{obj['id']:04}.png") as sprite:
             band.paste(sprite, (obj['x']-136, obj['y']-(56 if top else 88)))
         yield band.convert('RGB').tobytes()
@@ -80,6 +84,45 @@ with sync_playwright() as pw:
     page.tap('#historical')
     page.wait_for_selector('#historicalKeys:visible')
     page.tap('#historical')
+    page.wait_for_selector('#save:enabled')
+    assert save() == before
+    # La orden de SC 152 conserva el negro inicial aun con el modo 4.
+    page.keyboard.press('F8')
+    page.wait_for_timeout(200)
+    page.keyboard.press('c')
+    page.wait_for_timeout(200)
+    page.keyboard.press('F8')
+    # F8 se procesa en el siguiente ciclo de SDL. F3 entra directamente desde la web.
+    page.wait_for_timeout(200)
+    page.keyboard.press('F3')
+    page.wait_for_selector('#save:disabled')
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(700)
+    assert capture().getpixel((0, 0)) == (0, 0, 0)
+    page.keyboard.press('Enter')
+    page.wait_for_selector('#digits:visible', timeout=4000)
+    changed = capture()
+    assert changed.getpixel((0, 0)) == tuple(palette[9:12])
+    assert changed.crop((136, 56, 200, 88)).tobytes() in candidates(True, True)
+    assert changed.crop((136, 88, 200, 112)).tobytes() in candidates(False, True)
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#save:enabled')
+    page.keyboard.press('F8')
+    page.wait_for_timeout(200)
+    canvas = page.locator('canvas')
+    box = canvas.bounding_box()
+    canvas.tap(position={'x': box['width']*42/320, 'y': box['height']*12/200})
+    page.keyboard.press('F8')
+    # F8 se procesa en el siguiente ciclo de SDL. F3 entra directamente desde la web.
+    page.wait_for_timeout(200)
+    page.keyboard.press('F3')
+    page.wait_for_selector('#save:disabled')
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(700)
+    page.keyboard.press('Enter')
+    page.wait_for_selector('#digits:visible', timeout=4000)
+    assert capture().getpixel((0, 0)) == start.getpixel((0, 0))
+    page.keyboard.press('Escape')
     page.wait_for_selector('#save:enabled')
     assert save() == before
     assert not errors, errors

@@ -25,6 +25,11 @@ def partial(room,names,code,feature):
         links[key]=(code,feature)
 
 coast='game/rooms/costa.hpp'
+for room,scene in [(9,'Pasillo del barco'),(43,'Exterior del gimnasio'),
+                   (60,'Interior del gimnasio'),(69,'Santuario')]:
+    partial(room,'EN','engine/graphics/screen.hpp',scene+' en modo 4, tabla de índices aplicada sin píxeles afectados en la copia')
+partial(49,'EN','engine/graphics/screen.hpp','Tres sustituciones en modo 4 durante los duelos de camino, solo el índice 0 aparece en el fondo')
+partial(90,'EN','engine/graphics/screen.hpp','Dos sustituciones en modo 4 para el fondo y las caras tras el saludo')
 partial(10,'SC6',coast,'Objeto de llegada en el bosque, cancelación de la orden y limpieza de selecciones de costa en arrive')
 partial(10,'SC7',coast,'Registro de la sala lógica anterior al cambiar de escenario en arrive, con usos en el bar y la tienda de vudú')
 partial(10,'SC18',coast,'Receta y avistamiento en modo 1 con cancelación y panel oculto, despertar en modo 2 conservando la orden')
@@ -489,7 +494,7 @@ partial(30,'LS201 LS202 LS203 LS205','game/puzzles/credito.hpp','Combinación, v
 partial(30,'OC404 LS207 OC932','game/rooms/tienda.hpp','Manija, vigilancia y vuelta del tendero al tocar la campanilla')
 partial(30,'OC411 OC412',coast,'Lectura de la nota y del cartel')
 partial(83,'LS200','game/cinematics/viaje.hpp','Llegada de Stan y la tripulación, dos elecciones y entrega de folletos. Tiempos aproximados')
-partial(87,'EN','game/cinematics/viaje.hpp','Bandera animada del traje 49 durante SC 119, sin sustitución de color del modo 4')
+partial(87,'EN','game/cinematics/viaje.hpp','Bandera animada del traje 49 durante SC 119')
 partial(97,'EN EX','game/cinematics/viaje.hpp','Tarjeta de 200 líneas sin interfaz y regreso a la escena de 144 líneas')
 partial(97,'SC119','game/cinematics/viaje.hpp','Título, travesía, selección de objetos en costa.hpp y entrada a la cubierta')
 partial(19,'LS200','game/cinematics/viaje.hpp','Discusión de la tripulación antes de entrar al camarote')

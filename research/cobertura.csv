@@ -100,7 +100,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 63,EN,parcial,game/dialogues/vendedor.hpp,Lectura del pergamino y pistas de baile,src/salas/DISK_0001/LE/LF_0063/RO/EN.sc,5c0f523b794477aeafc2581cbf927c984754d9e662b2307b740fd127aac0b1de
 63,EX,parcial,engine/graphics/screen.hpp,Restauración del contexto de dibujo al cerrar el mapa y regreso al panel de verbos e inventario,src/salas/DISK_0001/LE/LF_0063/RO/EX.sc,96005a3d61b6bea11ef147ce482b269e9ecda6f26314d1a35fa72dfa444831e9
 63,SC_0120,parcial,game/dialogues/vendedor.hpp,Lectura del pergamino y pistas de baile,src/salas/DISK_0001/LE/LF_0063/SC_0120.sc,61838005cb1f33d136426f708b864e7dc1d1c82da39c61b4406f4ebbf5cf6102
-90,EN,sin revisar,,,src/salas/DISK_0001/LE/LF_0090/RO/EN.sc,c905b1a3621ce21933addd3a9688293795b7a48902a11d32cbf25b8fe39460db
+90,EN,parcial,engine/graphics/screen.hpp,Dos sustituciones en modo 4 para el fondo y las caras tras el saludo,src/salas/DISK_0001/LE/LF_0090/RO/EN.sc,c905b1a3621ce21933addd3a9688293795b7a48902a11d32cbf25b8fe39460db
 90,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0001/LE/LF_0090/RO/EX.sc,9045ac26deb4a9e68784a0af800b60552ab8ff25198a2de463c5726f5fc36705
 90,OC_0976,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0001/LE/LF_0090/RO/OC_0976.sc,a94c6ca4a7b2ad26048836bfbef8fd845913139cf49e709c3526e091519e0b41
 90,OC_0977,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0001/LE/LF_0090/RO/OC_0977.sc,7a4f0aea73fbaa722c85ec72005cf7caac985b09d8b4bcb67f57df26d1871ad1
@@ -625,7 +625,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 36,OC_0474,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, puerta, salida y caniches",src/salas/DISK_0004/LE/LF_0036/RO/OC_0474.sc,bed69c47ec8e0debdd88bc6ae1acdd57d3142064d4a1fd5512e3b4059239c78d
 36,OC_0475,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, puerta, salida y caniches",src/salas/DISK_0004/LE/LF_0036/RO/OC_0475.sc,2d9805ff633b5421b070283dc2dcf19dd01d6119ecd256ececa6608eca82142d
 36,OC_0476,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0036/RO/OC_0476.sc,b0d5ba5162d17cc86d9c5f134ed9ab2afce1342382a2e7494cd3e69906ba8bf6
-43,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0043/RO/EN.sc,e9a0169c4724b612b82c95451017ab78526d00af4594760648bc97a259c2fb2d
+43,EN,parcial,engine/graphics/screen.hpp,"Exterior del gimnasio en modo 4, tabla de índices aplicada sin píxeles afectados en la copia",src/salas/DISK_0004/LE/LF_0043/RO/EN.sc,e9a0169c4724b612b82c95451017ab78526d00af4594760648bc97a259c2fb2d
 43,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0043/RO/EX.sc,702874b9bb8fc805e5376a23b7b01d8635b6d3bd57489a45b38db329cdb9bcb0
 43,LS_0200,parcial,game/rooms/gimnasio.hpp,"Cinco golpes con sonido 49, pausa corta tras el tercero y nueve cesiones antes de la respuesta",src/salas/DISK_0004/LE/LF_0043/RO/LS_0200.sc,faed83820e78b7efc2b09d4040096c2635e9c6926d68cb3f535d13da9b9b4d16
 43,OC_0592,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0592.sc,cecb1535a77eafe59f5b5dba371b84a4def6795324d937298f61d3d2984d2215
@@ -635,7 +635,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 43,OC_0939,parcial,game/cinematics/desenlace.hpp,Examinar al perseguidor y usar la cerveza frente al gimnasio,src/salas/DISK_0004/LE/LF_0043/RO/OC_0939.sc,f5cf22f6e218cc6ba4f737ff1c61d1660c145633e4aafca3116424d5530fe8df
 43,SC_0057,parcial,game/rooms/gimnasio.hpp,"Aproximación, apertura y rechazo con efectos 2 y 3, inscripción, cobro, lección y salida",src/salas/DISK_0004/LE/LF_0043/SC_0057.sc,0bdb95ca9b4a1d4547193ac7d38666cca1b8519bbeb1febe8f1eec069c55c9f0
 43,SC_0139,parcial,game/rooms/gimnasio.hpp,Órdenes aleatorias del instructor mientras se ejecutan veinte intercambios,src/salas/DISK_0004/LE/LF_0043/SC_0139.sc,b209c83a74f5bda12881f638a3b28b9f9eb9d475789fe35620b239aada408d92
-49,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0049/RO/EN.sc,d5f3ec4323317403f778bf713c947166ae575d3ac8795ff608f77124448e0739
+49,EN,parcial,engine/graphics/screen.hpp,"Tres sustituciones en modo 4 durante los duelos de camino, solo el índice 0 aparece en el fondo",src/salas/DISK_0004/LE/LF_0049/RO/EN.sc,d5f3ec4323317403f778bf713c947166ae575d3ac8795ff608f77124448e0739
 49,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0004/LE/LF_0049/RO/EX.sc,80e1e2fae936ef61f400f3ff4301c3ee7451d7169bad918d3fb7b4f5a460bd26
 49,LS_0200,parcial,game/rooms/camino.hpp,Conversación en el camino y desafío tras entrenar,src/salas/DISK_0004/LE/LF_0049/RO/LS_0200.sc,3c1a9d090cf391afd1b5d258706d5253c70c46eefd6702f85f4f49378a2bfcea
 58,EN,parcial,game/rooms/isla.hpp,"Selección de variantes, áreas y capas generadas desde bosque.json",src/salas/DISK_0004/LE/LF_0058/RO/EN.sc,368ac7751f989c92d8f00deaf6ccd15a8ab8875dc133e59fc677de83ec412aa4
@@ -736,7 +736,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 59,OC_0926,parcial,game/cinematics/desenlace.hpp,Doblones de la máquina y golpe de SC 122 al intentar caminar hasta el montón lejano,src/salas/DISK_0004/LE/LF_0059/RO/OC_0926.sc,b58653ebdb597b208a16e6a2dfc9072e1c97f09e0eb1c5d4c5ee220b6927e8d0
 59,OC_0927,parcial,game/cinematics/desenlace.hpp,Doblones de la máquina y golpe de SC 122 al intentar caminar hasta el montón lejano,src/salas/DISK_0004/LE/LF_0059/RO/OC_0927.sc,e957bbf1c8b0c841093ef8ca6765e6873869374be39abc7cf411f771b6076b2d
 59,SC_0056,parcial,game/rooms/astillero.hpp,"Visita, selección de barco, financiación, negociación, carta y compra",src/salas/DISK_0004/LE/LF_0059/SC_0056.sc,a6295edee889df422847ea62cb66d7235e6e3c68011366271ecd303f5a448c14
-60,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0060/RO/EN.sc,0c3e9a2a76bae4cb17f91480e2f8bc47117522efd70f604bf97b1ba4c7f601a1
+60,EN,parcial,engine/graphics/screen.hpp,"Interior del gimnasio en modo 4, tabla de índices aplicada sin píxeles afectados en la copia",src/salas/DISK_0004/LE/LF_0060/RO/EN.sc,0c3e9a2a76bae4cb17f91480e2f8bc47117522efd70f604bf97b1ba4c7f601a1
 60,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0060/RO/EX.sc,25a01bd04241bc7b4cac22b783da4d4b615d9c7094933fe9e93d951211af0d91
 60,OC_0713,parcial,game/rooms/costa.hpp,"Prueba F8 del interior, apertura y cierre de 713 y 592, regreso por la puerta abierta al exterior",src/salas/DISK_0004/LE/LF_0060/RO/OC_0713.sc,9ee3d3becf9633fd6d5bab8f2b11c9875dd95cea366226348259207d78b4145e
 60,OC_0714,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0060/RO/OC_0714.sc,f7070f7406b7404d3ebbfd076f781874dfd860c42127dd7a46e949779a49a1e3
@@ -832,7 +832,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 8,OC_0106,parcial,game/rooms/costa.hpp,"Barriles vacíos, baúles oxidados y abrir, cerrar e inspeccionar el vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0106.sc,fdeb12cf399579241ed9cc91dc8058b36150c3c7add12ad11f6068c4a4c55fbb
 8,OC_0107,parcial,game/rooms/costa.hpp,"Escalera y baúles de la bodega, obtención de vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0107.sc,35226a52e9c0a3734a5af1c8f2d5df913a2d7f6248897766bd9995bd1fc2d5ed
 8,OC_0108,parcial,game/rooms/costa.hpp,"Barriles vacíos, baúles oxidados y abrir, cerrar e inspeccionar el vino",src/salas/DISK_0005/LE/LF_0008/RO/OC_0108.sc,8625b52f75bbacb01ca84364ef3c5034f954f77f0eba70d977ecbfba336e5bd5
-9,EN,sin revisar,,,src/salas/DISK_0005/LE/LF_0009/RO/EN.sc,6e1a369d86e7202ce812c51e8c60ccc268afe410980b49f815f65dd7f17678b6
+9,EN,parcial,engine/graphics/screen.hpp,"Pasillo del barco en modo 4, tabla de índices aplicada sin píxeles afectados en la copia",src/salas/DISK_0005/LE/LF_0009/RO/EN.sc,6e1a369d86e7202ce812c51e8c60ccc268afe410980b49f815f65dd7f17678b6
 9,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0005/LE/LF_0009/RO/EX.sc,29bf95c1516b9b4b005547001a4a8e89aa1e5871322ad1ba74206641b5f3dde7
 9,OC_0109,parcial,game/rooms/costa.hpp,"Escalera, escotilla, puerta y ventana del entrepuente",src/salas/DISK_0005/LE/LF_0009/RO/OC_0109.sc,a0ce1e14db64c25b0b2da0618880cf826c859503abb488b7e1523f0a5fffb439
 9,OC_0110,parcial,game/rooms/costa.hpp,"Escalera, escotilla, puerta y ventana del entrepuente",src/salas/DISK_0005/LE/LF_0009/RO/OC_0110.sc,7db53e5ca2f23852458d85132cbcba4c9af50023dd71c67c4d3575f536ef993e
@@ -1125,7 +1125,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 65,SC_0170,parcial,game/cinematics/luces_cueva.hpp,Dos ciclos de color y umbral del centro de cámara,src/salas/DISK_0006/LE/LF_0065/SC_0170.sc,97304b7be3b7e48f64fad907165aacd1838de544b96f5fe749f47628001403fb
 65,SC_0171,parcial,game/rooms/costa.hpp,Colores de los verbos y del inventario al entrar y salir de las cuevas,src/salas/DISK_0006/LE/LF_0065/SC_0171.sc,00a5c70713e18e64d214373b30ff70809a28c15b42aa9b878841f3e96cd02130
 65,SC_0172,parcial,game/rooms/costa.hpp,Colores de los verbos y del inventario al entrar y salir de las cuevas,src/salas/DISK_0006/LE/LF_0065/SC_0172.sc,af315fbbe055def4cd8a051bb4cd9d4516479470eb5bb40323e292477d39b62a
-69,EN,sin revisar,,,src/salas/DISK_0006/LE/LF_0069/RO/EN.sc,fe6c1066e2201d77edaa1f3a69b45406b48f5eee6268065d13892742695c97ae
+69,EN,parcial,engine/graphics/screen.hpp,"Santuario en modo 4, tabla de índices aplicada sin píxeles afectados en la copia",src/salas/DISK_0006/LE/LF_0069/RO/EN.sc,fe6c1066e2201d77edaa1f3a69b45406b48f5eee6268065d13892742695c97ae
 69,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0006/LE/LF_0069/RO/EX.sc,b0130840edb14e5fbfb38bdda7a11df19ec223bd7b8c06029aa82ef352ad9007
 69,LS_0200,parcial,game/puzzles/explanada.hpp,"Mini-ídolo, gestos y verbos de los ídolos pesados, uso de la llave, respuestas de SC 3 y SC 165, cabeza, oreja y salida",src/salas/DISK_0006/LE/LF_0069/RO/LS_0200.sc,d13dd672f2345a73a6280071b7bd827a3dda2b6658cdc78b32f8f88b35d35d06
 69,LS_0201,parcial,game/puzzles/explanada.hpp,"Mini-ídolo, gestos y verbos de los ídolos pesados, uso de la llave, respuestas de SC 3 y SC 165, cabeza, oreja y salida",src/salas/DISK_0006/LE/LF_0069/RO/LS_0201.sc,0ccd1fb9b3be13e70d43f06a0fecdf2d557e5379235c5544588463e774120f78
@@ -1209,7 +1209,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 73,OC_0763,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/OC_0763.sc,37760c4558d023721bf915cf3a34b97477148eb4903e4c64d3cde17405e80345
 73,OC_0764,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/OC_0764.sc,302b479d7e7afc2153fe941beb2c3a9c9a63d9f3504175773c3c0e89137ec891
 73,OC_0765,parcial,game/puzzles/pluma.hpp,"Paso entre cubierta y bodega, literas, cosquillas y jarra",src/salas/DISK_0006/LE/LF_0073/RO/OC_0765.sc,77b3e8294d764e41e03bd4dd32040d3d2056bf9d49c115ce0745d7e48c9bb8eb
-87,EN,parcial,game/cinematics/viaje.hpp,"Bandera animada del traje 49 durante SC 119, sin sustitución de color del modo 4",src/salas/DISK_0006/LE/LF_0087/RO/EN.sc,9490975d4896e42bad150b05e54024b2dafd36d7bd221ffd4c08049bac26de88
+87,EN,parcial,game/cinematics/viaje.hpp,Bandera animada del traje 49 durante SC 119,src/salas/DISK_0006/LE/LF_0087/RO/EN.sc,9490975d4896e42bad150b05e54024b2dafd36d7bd221ffd4c08049bac26de88
 87,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0006/LE/LF_0087/RO/EX.sc,76350b7eca67c114fec0d2e08a84591bfd7285265f1392dced3c7b5ced1f8e35
 98,EN,parcial,game/cinematics/playa.hpp,"Título de pantalla completa, ocultación de acciones y retorno a la escena de playa",src/salas/DISK_0006/LE/LF_0098/RO/EN.sc,72dd55b0ee05c27600c06f2e9ba2fd815da18a585db9c8775406d57da4ce3feb
 98,EX,parcial,game/cinematics/playa.hpp,"Título de pantalla completa, ocultación de acciones y retorno a la escena de playa",src/salas/DISK_0006/LE/LF_0098/RO/EX.sc,39ca950c0959604d713b019c76dd26fbb2d053da30eee5953d64503a0e3e0140

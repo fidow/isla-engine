@@ -173,18 +173,10 @@ struct CrackPuzzle {
         selected=0;return false;
     }
     void draw(Screen& s,const Actor& hero,const Actions& actions,const Dialogue& text)const{
-        auto original=s.palette;
-        std::array<Color,256> colors;
-        if(mode4){
-            std::copy_n(original,colors.size(),colors.begin());
-            colors[8]=original[11];
-            s.palette=colors.data();
-        }
-        s.background(crack::scene.background,0);
+        s.background(crack::scene.background,0,mode4);
         if(first)s.tile(crack::img254,{104,80},0);
         if(second)s.tile(crack::img255,{136,64},0);
         if(oars||equipped)s.tile(crack::img253,{176,48},0);
-        s.palette=original;
         int scale=crack::scene.map.areas.at(level?level+4:0).scale;
         hero.render(s,0,scale,level==2,!text.empty(),&climber);
         if(!text.empty())s.speech(text.current().text,hero.pos.x,hero.pos.y-36,15);

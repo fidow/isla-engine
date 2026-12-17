@@ -30,6 +30,8 @@ struct Bitmap {
     const Byte* colors=nullptr;
     const Bitmap* nextPlane=nullptr;
     const Bitmap* localMask=nullptr;
+    // Tabla opcional para los índices 0 a 15 del fondo y sus objetos.
+    const Byte* mode4Colors=nullptr;
     // Profundidad cero deja al actor delante de toda la escena.
     const Byte* plane(int depth)const{
         if(depth<=0)return nullptr;

@@ -20,6 +20,6 @@ El fondo mide 320 × 144. OC 723 sitúa la imagen de 88 × 80 en (184,40). Parte
 | 2 | 3 | 15 | 0 |
 | 10 | 15 | 0 | 0 |
 
-Son recuentos por imagen, antes de superponerlas. En la residencia, F8 permite activar «Carla (modo 4)» en Equipo. El cambio en game/rooms/carla.hpp se limita al dibujo del fondo y de 723. El texto usa la paleta habitual. EX 62 contiene solo la terminación.
+Son recuentos por imagen, antes de superponerlas. En la residencia, F8 permite activar «Carla (modo 4)» en Equipo. La [tabla de índices](colores_modo4.md) se aplica al fondo y a 723 tanto con esta opción local como con el interruptor global. El texto usa la paleta habitual. EX 62 contiene solo la terminación.
 
 SC 1 instala SC 5 en Var 28 en 0614. SC 5 ejecuta `lights(11,0,0)` y EN 62 repite la operación en 0034 incluso fuera del modo 4. En la referencia local del intérprete, el tercer argumento cero selecciona la escritura de la máscara de luces. El valor 11 combina los bits 1, 2 y 8 de paleta de actor, luz de sala y colores del actor. El dibujo habitual a plena luz no acredita el control general de esa máscara. SC 5 sigue sin asociación y la de EN 62 se limita a las cuatro sustituciones.

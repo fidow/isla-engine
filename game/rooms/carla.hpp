@@ -15,14 +15,7 @@ struct Visit {
     static constexpr int beforeGreeting=15,afterGreeting=5;
     void drawGreeting(Screen& screen)const{
         Screen::FullScreen view(screen,closeColors);
-        std::array<Color,256> colors;
-        if(portraitMode4){
-            std::copy_n(closeColors,colors.size(),colors.begin());
-            colors[8]=closeColors[4];colors[6]=closeColors[5];
-            colors[2]=closeColors[3];colors[10]=closeColors[15];
-            screen.palette=colors.data();
-        }
-        screen.background(portrait,0);
+        screen.background(portrait,0,portraitMode4);
         if(pages.empty()||pages.current().pose)screen.tile(eyes,{184,40},0);
         screen.palette=closeColors;
         if(elapsed>=beforeGreeting&&!pages.empty())

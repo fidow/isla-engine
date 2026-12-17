@@ -7,6 +7,17 @@ base=Path(__file__).resolve().parents[1]
 def read(rel): return json.loads((base/rel).read_text('utf8'))
 def seq(items):return '{'+','.join(map(str,items))+'}'
 def cell(item):return seq(item[k] for k in ('u','v','w','h','x','y'))
+mode4=read('game/colores_modo4.json')
+def room_colors(name,*keys):
+    indices=list(range(16))
+    for key in keys:
+        for source,target in mode4[key]:
+            if any(type(i)!=int or not 0<=i<16 for i in (source,target)):
+                raise ValueError(f'Índice de color no válido en sala {key}')
+            indices[target]=source
+    emit('inline constexpr Byte '+name+'Mode4[]='+seq(indices)+';')
+    return name+'Mode4'
+
 def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
     im=Image.open(base/'assets'/rel)
     if im.mode not in ['1','P']:raise ValueError(rel+' debe conservar su paleta')
@@ -21,6 +32,9 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
             bitmap(label,f'object-masks/{key}-{index}.png',next_plane=deeper,mask_size=im.size)
             deeper=label
         if deeper:local='&'+deeper
+    colors='nullptr'
+    if rel.startswith('backgrounds/') and Path(rel).stem in mode4:
+        colors=room_colors(name,Path(rel).stem)
     data=bytes(im.getdata())
     if lut:
         assert max(data)<len(lut)
@@ -29,7 +43,7 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
     for i in range(0,len(data),128):
         emit(','.join(map(str,data[i:i+128]))+',')
     emit('};')
-    emit('inline constexpr Bitmap '+name+seq([im.width,im.height,name+'Data',name+'Colors' if lut else 'nullptr','&'+next_plane if next_plane else 'nullptr',local])+';')
+    emit('inline constexpr Bitmap '+name+seq([im.width,im.height,name+'Data',name+'Colors' if lut else 'nullptr','&'+next_plane if next_plane else 'nullptr',local,colors])+';')
 def costume(name,key,info=None):
     if info is None:info=read(f'assets/animations/{key}.json')
     bitmap(name+'Sheet',f'sprites/{key}.png',info['palette'])
@@ -208,6 +222,8 @@ def prologue():
 def forest():
     emit('namespace woods {')
     room('0058')
+    room_colors('petals','0058','0215')
+    emit('inline constexpr Bitmap petalsBackground=[] {auto bg=background;bg.mode4Colors=petalsMode4;return bg;}();')
     costume('firefly','0114')
     bitmap('turningSign','objects/0058-0661.png')
     lines=read('game/dialogues/bosque.json')
@@ -257,7 +273,8 @@ def forest():
                 emit(f'm.routes.at({start})={row};')
             emit('return m;}();')
             colors='yellowFlowers.data()' if number=='215' else 'palette'
-            emit('inline const Room scene'+tag+'{background,foreground,'+colors+',map'+tag+',scene.scaling,{')
+            art='petalsBackground' if number=='215' else 'background'
+            emit('inline const Room scene'+tag+'{'+art+',foreground,'+colors+',map'+tag+',scene.scaling,{')
             layers=[]
             exits=[]
             for layer in r['layers']:

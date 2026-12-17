@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.75 · Colores de sala en modo 4
+
+F8 permite alternar entre VGA y las sustituciones de color del modo 4 con C o pulsando el botón superior izquierdo. La opción sigue activa al cambiar de escena y se reinicia al cerrar el programa. Las 189 órdenes de entrada de 68 salas están en `game/colores_modo4.json`. El claro 215 añade su propio cambio a los de la sala 58.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `sala90.py`, `publicidad.py` y `carta_carla.py`. El inicio histórico se comprobó con las dos paletas, incluidos el teclado, el botón táctil y la conservación del guardado.
+
+El remapeo afecta a fondos y objetos dibujados sobre ellos. No reproduce el adaptador gráfico completo. En las salas 9, 43, 60 y 69 los índices afectados no aparecen en los gráficos analizados, por lo que la prueba compara también una rampa de índices.
+
 ## 0.62.74 · El saludo de Carla
 
 El retrato de la sala 62 espera 15 pasos antes de la primera frase. Los ojos cambian con la segunda y permanecen visibles cinco pasos después del texto. Esc permite saltar el saludo. La cámara, la paleta y las máscaras anteriores se recuperan al terminar el dibujo. La prueba de F8 aplica los cuatro cambios de color de EN 62 a la imagen.

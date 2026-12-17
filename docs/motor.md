@@ -439,6 +439,12 @@ En `game/rooms/pueblo.hpp`, `Town::Diners` guarda una postura por mesa. El modo 
 
 Durante la ida, `Service::watchTable` compara la posición de Guybrush con el punto de llegada de la ruta. Si ambos ejes difieren en menos de cinco píxeles, vuelve a sortear el destino sin desplazar al cocinero. Las partidas con desvíos añaden `@DETOUR` seguido de las coordenadas y la orientación al iniciar la última ruta. El tiempo de marcha cuenta desde ese cambio. Las partidas anteriores se reproducen desde la cocina.
 
+### Colores de sala
+
+Pulsa **F8 → C → F8** para probar los cambios de color del modo 4. También puedes pulsar el botón **C VGA** de la esquina superior izquierda del menú. Repite la operación para volver a VGA. El ajuste es global durante la sesión, incluso tras volver de una prueba con F9. No se guarda en la partida. Si activaste una prueba de color local, desactívala también para volver a los colores habituales de esa sala.
+
+Cada clave de `game/colores_modo4.json` identifica una sala. Cada par `[origen, destino]` indica qué color de la paleta se usa para los píxeles del índice de destino. Por ejemplo, `[5, 8]` dibuja el índice 8 con la tinta 5. Se usan índices de 0 a 15. El compilador aplica las sustituciones en orden y añade las de 0215 a las de 0058 solo en ese claro. Los actores y el texto mantienen sus propios colores. La opción permite inspeccionar estas sustituciones sobre los recursos VGA.
+
 Para probar los colores del primer plano de Carla, pulsa **F8 → Equipo → 2** y después **F8 → I → 7 → F8**. Camina hacia la derecha y elige **Hablar a** sobre Carla. La opción de depuración modifica el fondo y los ojos de la sala 62. El texto sigue en verde. Puedes alternar el ajuste sin salir del retrato. F9 recupera la partida anterior.
 
 En `Screen::speech`, `TextAnchor::Top` sitúa la primera línea en la coordenada vertical dada. El saludo usa (240, 8). El resto de los diálogos conserva por defecto la referencia al borde inferior.

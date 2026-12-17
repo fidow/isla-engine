@@ -66,7 +66,7 @@ SC 22 de la sala 10 crea el verbo 62 en 031F con el texto `<PUBLICIDAD>` centrad
 
 ### Dos pruebas independientes con F8
 
-En la taberna, «Vendedor (modo 4)» permite ensayar los cinco cambios de color de EN 82. Las entradas de destino 1, 6, 8, 9 y 7 reciben, respectivamente, los colores de origen 3, 5, 2, 4 y 3. El motor aplica una copia temporal de la paleta durante el dibujo del vendedor. Esta prueba afecta únicamente al retrato 82.
+En la taberna, «Vendedor (modo 4)» permite ensayar los cinco cambios de color de EN 82. Las entradas de destino 1, 6, 8, 9 y 7 reciben, respectivamente, los colores de origen 3, 5, 2, 4 y 3. El motor aplica la tabla de índices del retrato al fondo y a las capas. Esta prueba local afecta únicamente al retrato 82.
 
 Con el retrato del vendedor abierto, «Vendedor (LS 201)» ensaya el bucle de dibujos 857 y 854 en (200, 120). Cada objeto permanece dos cesiones, seis pasos. Los bloques OI coinciden byte a byte tras el identificador y los dos PNG de 48 × 24 contienen exclusivamente 1.152 píxeles de índice cero. La alternancia se comprueba por identificador. No produce diferencias visuales entre cuadros. Los listados de la sala 82 no incluyen una llamada directa a LS 201 y SC 90 no lo pone en marcha al conversar. El cierre cancela la prueba.
 
@@ -74,7 +74,7 @@ Con el retrato del vendedor abierto, «Vendedor (LS 201)» ensaya el bucle de di
 
 `python research/retratos.py` compara los guiones con DISK02.LEC, los estados con 000.LFL, los gráficos extraídos con los recursos de la aplicación y la configuración del reloj y del rótulo con LF 10.
 
-En [taberna.hpp](../game/dialogues/taberna.hpp), cada cesión del retrato dura tres pasos a 30 Hz por el intervalo de seis unidades de SC 1 en 0760. Los saludos esperan nueve pasos. La secuencia de tres dibujos de Mancomb dura nueve y la de cuatro de Esteban dura doce, más tres si necesita retirar 849. Durante las pausas bloqueantes el ratón no adelanta imágenes ni se ofrecen respuestas. La cara se conserva mientras el jugador contesta y se reinicia al abrir una conversación. Las entradas EN restablecen 837 y 849 en la versión VGA. Las sustituciones de color del modo 4 de las salas 79 y 81 quedan fuera del ensayo del vendedor. La relación entre los pasos del motor y el tiempo de DOS aún requiere medición.
+En [taberna.hpp](../game/dialogues/taberna.hpp), cada cesión del retrato dura tres pasos a 30 Hz por el intervalo de seis unidades de SC 1 en 0760. Los saludos esperan nueve pasos. La secuencia de tres dibujos de Mancomb dura nueve y la de cuatro de Esteban dura doce, más tres si necesita retirar 849. Durante las pausas bloqueantes el ratón no adelanta imágenes ni se ofrecen respuestas. La cara se conserva mientras el jugador contesta y se reinicia al abrir una conversación. Las entradas EN restablecen 837 y 849 en la versión VGA. El [interruptor global](colores_modo4.md) permite ensayar también las sustituciones de las salas 79 y 81. La relación entre los pasos del motor y el tiempo de DOS aún requiere medición.
 
 [La prueba nativa](../tests/taberna.cpp) coteja los fotogramas del saludo y de varias respuestas con la composición de las capas originales. Recorre las nueve combinaciones de las tres preguntas que llevan a la historia del fantasma y las tres respuestas siguientes. Comprueba también el salto que llega al menú sin dibujar 849. [La prueba de Chromium](../tests/retratos.py) conversa con ambos personajes desde la taberna y compara cada región del gesto con el PNG y su paleta durante más de cuatro segundos.
 

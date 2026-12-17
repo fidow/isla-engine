@@ -18,7 +18,46 @@ static bool indicaciones(){
            Maze::facingProbe({20,60},{31,61})==Front&&
            Maze::facingProbe({20,60},{32,59})==Right;
 }
+static bool coloresSala(){
+    using namespace lookout;
+    std::array<Color,256> paletteProbe{};
+    Byte ramp[17];
+    for(int i=0;i<17;++i){ramp[i]=Byte(i);paletteProbe[i]=0xff000000u+i;}
+    Screen screen{paletteProbe.data(),{},font};
+    auto check=[&](Bitmap background,std::initializer_list<std::pair<int,int>> changes){
+        Bitmap pattern{17,1,ramp};
+        pattern.mode4Colors=background.mode4Colors;
+        if(!pattern.mode4Colors)return false;
+        for(bool enabled:{false,true}){
+            screen.mode4=enabled;
+            screen.background(pattern,0);
+            {
+                Screen::FullScreen nested(screen,paletteProbe.data());
+                screen.background(Bitmap{17,1,ramp},1);
+                if(screen.roomColors)return false;
+            }
+            if(screen.roomColors!=(enabled?pattern.mode4Colors:nullptr))return false;
+            screen.background(pattern,0);
+            screen.tile(Bitmap{17,1,ramp},{0,1},0);
+            for(int i=0;i<17;++i){
+                int expected=i;
+                if(enabled)for(auto [source,target]:changes)if(i==target)expected=source;
+                if(screen.pixels[i]!=paletteProbe[expected]||screen.pixels[320+i]!=paletteProbe[expected])return false;
+            }
+        }
+        return true;
+    };
+    return check(departure::passage::background,{{5,8}})&&
+           check(gym::background,{{15,7},{11,8},{3,1}})&&
+           check(duel::road::background,{{12,8},{0,1},{3,0}})&&
+           check(gym::inside::background,{{15,7},{5,8}})&&
+           check(departure::sanctuary::background,{{5,8},{3,4}})&&
+           check(sala90::background,{{5,8},{3,1}})&&
+           check(woods::clearings.at(215).room->background,{{15,8},{15,14},{15,4}})&&
+           check(woods::clearings.at(218).room->background,{{15,8},{15,14},{5,4}});
+}
 int main(){
+    if(!coloresSala())return 763;
     if(!indicaciones()){std::fputs("LS 207: dirección del navegante\n",stderr);return 1;}
     using namespace lookout::debug;
     {

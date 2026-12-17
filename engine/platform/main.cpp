@@ -66,7 +66,8 @@ struct Application {
     void toggle(){if(presenting())finishIntro();if(preview.active())return;debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
     void select(int item){
         if(item<0)return;
-        if(item==15)debug.changePanel();
+        if(item==23)debug.mode4=!debug.mode4;
+        else if(item==15)debug.changePanel();
         else if(item<7&&debug.inventory&&debug.active())lookout::debug::grant(*scene,item);
         else if(item<6)debug.jump(scene,paused,debug.tab*6+item);
         else if((item>=18&&item<=22)||(item>=6&&item<15)){debug.tab=item>=18?item-9:item-6;debug.row=0;}
@@ -209,7 +210,8 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
         }
         if(menu.open){
             int count=menu.inventory?int(lookout::debug::grants(*app.scene).size()):menu.count();
-            if(key==SDLK_ESCAPE)app.toggle();
+            if(key==SDLK_C)app.select(23);
+            else if(key==SDLK_ESCAPE)app.toggle();
             else if(menu.inventory&&(key==SDLK_LEFT||key==SDLK_RIGHT))app.select(15);
             else if(key==SDLK_LEFT||key==SDLK_RIGHT){
                 int tab=(menu.tab+(key==SDLK_LEFT?menu.tabs-1:1))%menu.tabs;
@@ -278,6 +280,7 @@ SDL_AppResult SDL_AppIterate(void* state){
         app.output.update(&lookout::prologue::theme,app.introEffects,false,app.muted,
                           app.intro.tick*(isla::audio::sampleRate/30));
     else app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open||app.preview.active(),app.muted,app.scene->musicOffset());
+    app.scene->screen.mode4=app.historicalFrame.mode4=app.introFrame.mode4=app.debug.mode4;
     if(app.historical.active())app.historical.draw(app.historicalFrame);
     else if(app.intro.active())app.intro.draw(app.introFrame,app.reduceFlashes);
     else if(app.preview.active())app.preview.draw();

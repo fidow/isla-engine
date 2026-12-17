@@ -5,7 +5,7 @@ namespace lookout::debug {
 struct Navigator {
     std::unique_ptr<Coast> original;
     bool pausedBefore=false,open=false,error=false;
-    bool inventory=false;
+    bool inventory=false,mode4=false;
     void changePanel(){
         if(!active())return;
         inventory=!inventory;
@@ -43,6 +43,7 @@ struct Navigator {
         inventory=error=open=false;
     }
     int hit(Point p)const{
+        if(p.x>=8&&p.x<108&&p.y>=3&&p.y<21)return 23;
         if(active()&&p.x>=114&&p.x<223&&p.y>=3&&p.y<21)return 15;
         if(inventory&&p.y>=24&&p.y<42)return -1;
         if(p.x<8||p.x>=312)return -1;
@@ -80,7 +81,8 @@ struct Navigator {
             return;
         }
         s.pixels.fill(0xff0a1021);
-        s.label(U"MODO DEBUG",{10,7},14);
+        rect(8,3,100,17,0xff214452);
+        s.label(mode4?U"C  Modo 4":U"C  VGA",{14,7},14);
         s.label(U"Cerrar  F8",{238,7},15);
         if(active()){
             rect(114,3,109,17,0xff214452);
