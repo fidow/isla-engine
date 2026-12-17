@@ -118,7 +118,7 @@ inline std::string saveGame(const Coast& game){
         auto& tribe=atlas.tribe;
         out<<" VILLAGE "<<tribe.picked<<' '<<tribe.west<<' '<<tribe.encounters<<' '<<tribe.replies
            <<' '<<tribe.skull<<' '<<tribe.hole<<' '<<tribe.picker<<' '<<tribe.escaped
-           <<" GIFT "<<tribe.idol<<' '<<tribe.accepted
+           <<" GIFT "<<tribe.idol<<' '<<tribe.accepted<<(tribe.hutClosed?" CLOSED":"")
            <<" HUTS "<<tribe.inspected.to_ulong()
            <<" FAVOR "<<tribe.favor.facts
            <<" PLAZA "<<atlas.gate.latched<<' '<<atlas.gate.held<<' '<<atlas.gate.signedArt
@@ -585,6 +585,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                 in>>std::ws;
                             }
                             if(!in.eof()){
+                                if(in.peek()=='C'){
+                                    if(!t.accepted||!(in>>tag)||tag!="CLOSED")return {};
+                                    t.hutClosed=true;in>>std::ws;
+                                }
                                 if(in.peek()=='H'){
                                     int huts;
                                     if(!(in>>tag>>huts)||tag!="HUTS"||huts<0||huts>31)return {};

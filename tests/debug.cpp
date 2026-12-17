@@ -936,6 +936,47 @@ int main(){
         t.accepted=true;
         if(t.reinforced()||frame(0)!=frame(30))return 55;
     }
+    {
+        using L=lookout::Location;
+        using isla::Verb;
+        auto door=[&](int id,Verb verb){
+            auto& state=island->landing;
+            state.atlas.tribe.interact(id,verb,island->hero,island->location,state.text,state.visit);
+            state.text.clear();
+        };
+        island=create(destinations[BowlStart]);
+        for(auto verb:{Verb::Open,Verb::Use,Verb::Walk}){
+            door(303,verb);
+            if(island->location!=L::Village||island->landing.atlas.tribe.accepted)return 399;
+        }
+        island=create(destinations[PickerStart]);
+        if(island->location!=L::Hut||!island->landing.atlas.tribe.accepted||island->landing.atlas.tribe.hutClosed)return 400;
+        // Las dos caras de la puerta comparten el estado incluso tras cargar.
+        for(int id:{314,303}){
+            auto from=id==314?L::Hut:L::Village;
+            auto to=id==314?L::Village:L::Hut;
+            if(island->landing.atlas.tribe.prefer(id)!=Verb::Close)return 408;
+            door(id,Verb::Push);
+            if(island->landing.atlas.tribe.hutClosed!=(id==303))return 410;
+            door(id,Verb::Pull);
+            if(island->landing.atlas.tribe.hutClosed)return 411;
+            door(id,Verb::Use);
+            if(island->landing.atlas.tribe.prefer(id)!=Verb::Open)return 409;
+            if(island->location!=from||!island->landing.atlas.tribe.hutClosed)return 401;
+            door(id,Verb::Walk);
+            if(island->location!=from||!island->landing.atlas.tribe.hutClosed)return 402;
+            island=lookout::loadGame(saveGame(*island));
+            if(!island||island->location!=from||!island->landing.atlas.tribe.hutClosed)return 403;
+            door(id,Verb::Use);
+            if(island->location!=from||island->landing.atlas.tribe.hutClosed)return 404;
+            door(id,Verb::Close);
+            if(island->location!=from||!island->landing.atlas.tribe.hutClosed)return 405;
+            door(id,Verb::Open);
+            if(island->location!=from||island->landing.atlas.tribe.hutClosed)return 406;
+            door(id,Verb::Walk);
+            if(island->location!=to||island->landing.atlas.tribe.hutClosed)return 407;
+        }
+    }
     island=create(destinations[NorthStart]);
     if(!travel(116,51,25))return 137;
     island=create(destinations[BowlStart]);
@@ -972,9 +1013,9 @@ int main(){
     auto restoredGift=lookout::loadGame(saveGame(*island));
     if(!restoredGift||!restoredGift->landing.atlas.tribe.accepted)return 150;
     island->click({1,135});run(150);
-    if(!travel(181,110,27,true))return 151;
+    if(!travel(181,110,27))return 151;
     island->key('p');
-    if(!travel(130,105,27)||!island->landing.atlas.tribe.picker||!travel(230,110,25,true)||!island->landing.atlas.tribe.picker)return 152;
+    if(!travel(130,105,27)||!island->landing.atlas.tribe.picker||!travel(230,110,25)||!island->landing.atlas.tribe.picker)return 152;
     auto outside=lookout::loadGame(saveGame(*island));
     if(!outside||!outside->landing.atlas.tribe.picker)return 153;
     island=create(destinations[AloneStart]);island->draw();
@@ -1041,9 +1082,9 @@ int main(){
     island->click({165,174});run(1800);
     if(!island->landing.atlas.tribe.accepted||island->landing.atlas.tribe.idol)return 170;
     island->click({1,135});run(150);
-    if(!travel(181,110,27,true))return 171;
+    if(!travel(181,110,27))return 171;
     island->key('p');
-    if(!travel(130,105,27)||!travel(230,110,25,true))return 172;
+    if(!travel(130,105,27)||!travel(230,110,25))return 172;
     island->draw();island->click({307,136});run(90);
     island->click({310,135});run(90);
     island->click({521-island->screen.camera,119},true);run(100);

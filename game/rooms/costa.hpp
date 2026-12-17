@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/mirador.hpp"
+#include "game/objects/puerta.hpp"
 #include "game/rooms/luciernagas.hpp"
 #include "game/rooms/meathook.hpp"
 #include "game/rooms/circo.hpp"
@@ -1006,7 +1007,24 @@ class Coast : public Mirador {
     void fortuneMessage(const char* key){
         for(const auto& page:fortune::lines.at(key))message(page);
     }
+    // SC 31 se evalúa al alcanzar la puerta. El cocinero puede haberla
+    // abierto mientras Guybrush se acercaba.
+    Verb useDoor(int id)const{
+        switch(id){
+            case 322:return doorAction(doorOpen);
+            case 323:case 894:return doorAction(service.open);
+            case 381:case 452:return doorAction(town.shopOpen);
+            case 401:case 446:return doorAction(shop.open);
+            case 447:return doorAction(churchOpen);
+            case 473:case 633:return doorAction(estateState.open);
+            case 632:return doorAction(estateState.study);
+            case 634:return doorAction(estateState.upstairs);
+            case 592:return Verb::Open; // SC 57 llama a la puerta.
+            default:return Verb::Use;
+        }
+    }
     void interact(const Hotspot& object,Verb verb){
+        if(verb==Verb::Use&&food.usingItem<0&&!usingSpade)verb=useDoor(object.id);
         using enum Verb;
         // SC 2 omite la aproximación al poste activo. Solo OC 599 ordena girar al mirarlo.
         if(!(location==Location::Shore&&pole.phase==shore::Pole::Phase::Perched&&

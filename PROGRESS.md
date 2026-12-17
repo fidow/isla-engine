@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.79 · Usar las puertas
+
+La orden Usar decide entre abrir y cerrar al terminar la aproximación. Se aplica a las quince entradas de objeto de SC 31, incluidas las restricciones de la cocina y la llamada al instructor. Tras la entrega del ídolo, las dos caras de la puerta de la choza comparten el estado guardado. Para atravesarla, usa Ir a.
+
+La cobertura parcial alcanza 989 de 1.152 bloques con lógica (85,9 %). Quedan 163 por revisar.
+
 ## 0.61.78 · Reanudar las frases del tendero
 
 Guardar durante el saludo o un comentario espontáneo conserva la página y el tiempo restante. La siguiente frase aleatoria también coincide con la de una partida sin interrupciones. El guardado recuerda si el tendero ya transmitió el recado. Las pruebas comparan ambas partidas paso a paso y comprueban en el navegador la frase visible al recargar.

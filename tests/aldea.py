@@ -100,6 +100,24 @@ with sync_playwright() as pw:
     unlocked=snap('aldea-interior',debug=True)
     assert crop(unlocked,(0,40,70,111))==crop(hut,(0,40,70,111))
     assert crop(unlocked,(224,80,248,112))!=crop(hut,(224,80,248,112))
+    # F8 usa una ranura en memoria, aislada de la partida del navegador.
+    def use_door(name):
+        key('u')
+        tap(230,110)
+        page.wait_for_timeout(900)
+        return snap(name,debug=True)
+    def panel(frame):
+        return crop(frame,(224,80,248,112))
+    closed=use_door('aldea-puerta-cerrada')
+    page.click('#save')
+    reopened=use_door('aldea-puerta-reabierta')
+    assert panel(reopened)!=panel(closed)
+    page.click('#load')
+    assert panel(snap('aldea-cierre-cargado',debug=True))==panel(closed)
+    tap(230,110)
+    page.wait_for_timeout(600)
+    assert panel(snap('aldea-paso-bloqueado',debug=True))==panel(closed)
+    assert panel(use_door('aldea-abrir-tras-carga'))==panel(reopened)
     assert not errors,errors
     browser.close()
     print('OK plátanos, encuentro, choza, partida y fuga')

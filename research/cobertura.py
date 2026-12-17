@@ -161,6 +161,7 @@ partial(2,'LS200 LS201 LS202 LS203',grove,'Recorrido del mono en el mapa y entra
 partial(21,'EN EX LS200 LS201 LS202 LS203 LS204 LS205 OC279 OC280 SC43',grove,'Encuentro, subida, entregas, hambre y seguimiento')
 partial(2,'EN OC26 OC27',landing,'Mapa a pie y retorno a la playa')
 partial(10,'SC1',coast,'Selección de pistas musicales')
+partial(10,'SC31','game/objects/puerta.hpp','Usar en las quince entradas de objeto. Selección de abrir o cerrar y delegación en el comportamiento de cada puerta.')
 partial(10,'SC25 SC26',coast,'Cambio de estado y sonido al abrir o cerrar puertas y armarios ya conectados. Pendientes las clases y otras parejas de objetos.')
 partial(10,'SC141','game/dialogues/vigia.hpp','Variaciones del apellido')
 partial(38,'EN LS201','game/rooms/mirador.hpp','Primera entrada y presentación')

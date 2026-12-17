@@ -817,3 +817,9 @@ El intento de salir sin pagar abre una secuencia en `Shop::collect`. El estado `
 Desde 0.61.78 el sufijo opcional `@BROWSE` de ISLA 23 precede a `@SHOP`. Almacena la semilla de los comentarios, la espera del próximo comentario, la espera del saludo, el identificador de la intervención, las páginas restantes y la duración restante de la página visible en pasos del juego. Los identificadores 1 a 13 corresponden a los comentarios de LS 212 y 14 a 17 a los saludos de LS 200. El cero indica que nadie está hablando. Al cargar se reconstruyen las frases desde los diálogos editables sin repetir el recado. Fuera de la tienda solo se conserva la semilla y el resto vuelve a valores iniciales. Las partidas anteriores sin este sufijo comienzan con 450 pasos de espera. Las versiones anteriores del motor no leen el sufijo nuevo.
 
 Al tocar la campanilla, el tendero aparece tras 30 pasos y habla 15 pasos después. Las frases `neverFails`, `youAgain` y `masterSays` están en `game/dialogues/tienda.json`. Escape permite ir al menú de compra una vez que empieza a hablar.
+
+### Usar puertas
+
+Pulsa **U** y haz clic en la puerta sin seleccionar un objeto del inventario. Guybrush comprueba el estado al llegar y ejecuta Abrir o Cerrar. Para atravesar una puerta abierta usa **W** y haz clic. El cocinero aún puede impedir el acceso. En el gimnasio se llama al instructor.
+
+Tras entregar el ídolo, el clic derecho en la puerta de la choza propone Abrir o Cerrar desde ambos lados. Desde fuera también puedes usar **Empujar** o **Tirar**. ISLA 23 añade la marca opcional `CLOSED` tras los dos valores de `GIFT` cuando esta puerta está cerrada. Los guardados antiguos de la aldea aceptada se cargan con la puerta abierta. Una versión anterior del motor no reconoce la marca.

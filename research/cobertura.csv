@@ -41,7 +41,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0028,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0028.sc,366e9900cc6c3ed583328df0e8a604a32c04cede1dea56a54b04c8f0774dffc9
 10,SC_0029,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0029.sc,76b74147726ceb231f5cc0535ffee9b0f49377ca2835662a42673682a423b2aa
 10,SC_0030,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0030.sc,2535b46d63964d24fc556df8af7e8b84f93e61be9cbe50622d0631201112b157
-10,SC_0031,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0031.sc,5293986784abf49988f567812f0d7a0fbdd5d04f0abec90e03ca79c67aeffc37
+10,SC_0031,parcial,game/objects/puerta.hpp,Usar en las quince entradas de objeto. Selección de abrir o cerrar y delegación en el comportamiento de cada puerta.,src/salas/DISK_0001/LE/LF_0010/SC_0031.sc,5293986784abf49988f567812f0d7a0fbdd5d04f0abec90e03ca79c67aeffc37
 10,SC_0032,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0032.sc,2ff02530bfa7ef0f111d12dad86ac65c9fa4da5fa047accae46563d921f488ff
 10,SC_0033,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0033.sc,11ddb750db4ccb72d12580def16ca6cb7935c3a1dd72b257a7aa44605473cc6d
 10,SC_0034,parcial,game/rooms/archipielago.hpp,Traslado entre mapas con desplazamientos de coordenadas,src/salas/DISK_0001/LE/LF_0010/SC_0034.sc,b563b3d91ff9a5fb42fe9bc93781866c0f5e709da6ba5cf17bf7cb219f823080

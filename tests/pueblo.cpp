@@ -4,6 +4,56 @@
 #include <sstream>
 using namespace lookout;
 #define CHECK(x) do{if(!(x)){std::cerr<<"Error "<<__LINE__<<" "<<#x<<"\n";std::exit(1);}}while(0)
+static void checkUseDoors(){
+    auto visit=debug::create(debug::destinations[debug::DockStart]);
+    CHECK(visit);
+    auto& game=*visit;
+    auto use=[&](Location room,int id){
+        const auto& scene=*findRoom(int(room));
+        auto obj=std::find_if(scene.objects.begin(),scene.objects.end(),[&](const auto& o){return o.id==id;});
+        CHECK(obj!=scene.objects.end());
+        game.location=room;
+        game.hero.pos=obj->approach;
+        game.screen.camera=std::clamp(obj->approach.x-160,0,scene.background.width-320);
+        game.key('u');
+        CHECK(game.actions.selected==Verb::Use);
+        game.click({obj->origin.x+obj->size.x/2-game.screen.camera,obj->origin.y+obj->size.y/2});
+        CHECK(game.pending&&game.pending->id==id&&game.pendingAction==Verb::Use);
+        for(int t=0;t<60&&game.pending;++t)game.step();
+        CHECK(!game.pending&&game.location==room);
+    };
+    auto toggle=[&](Location room,int id,bool& open){
+        open=false;
+        use(room,id);
+        CHECK(open);
+        use(room,id);
+        CHECK(!open);
+    };
+    game.service.reset(300,0);
+    toggle(Location::Bar,322,game.doorOpen);
+    use(Location::Bar,323);
+    CHECK(game.service.warning&&!game.talk.pages.empty());
+    game.skip();
+    game.step();
+    CHECK(!game.service.warning&&!game.service.open);
+    for(int tick=0;tick<600&&!game.service.behind();++tick)game.step();
+    CHECK(game.service.behind()&&game.service.open);
+    use(Location::Bar,323);
+    CHECK(!game.service.open&&!game.service.warning);
+    use(Location::Bar,323);
+    CHECK(game.service.open&&!game.service.warning);
+    toggle(Location::Kitchen,894,game.service.open);
+    toggle(Location::Fortune,381,game.town.shopOpen);
+    toggle(Location::Street,452,game.town.shopOpen);
+    toggle(Location::Store,401,game.shop.open);
+    toggle(Location::HighStreet,446,game.shop.open);
+    toggle(Location::HighStreet,447,game.churchOpen);
+    game.estateState.asleep=true;
+    toggle(Location::Mansion,473,game.estateState.open);
+    // OC 592 llama al instructor en lugar de guardar una posición de la puerta.
+    use(Location::Gym,592);
+    CHECK(game.training.active()&&game.training.knocked);
+}
 static void checkShopRemarks(const Coast& source){
     using namespace store;
     auto visit=loadGame(saveGame(source));
@@ -906,6 +956,7 @@ static void checkMachine(){
     CHECK(!run.purse.balance&&run.purse.name().empty());
 }
 int main(){
+    checkUseDoors();
     checkJailVisit();
     checkShipyardPassages();
     checkMachine();

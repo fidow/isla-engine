@@ -1,6 +1,7 @@
 #pragma once
 #include "game/cinematics/entrega.hpp"
 #include <bitset>
+#include "game/objects/puerta.hpp"
 
 namespace lookout::departure {
 struct VillageVisit {
@@ -75,7 +76,7 @@ struct VillageVisit {
     }
     Phase phase=Free;
     int encounters=0,replies=0,clock=0;
-    bool idol=false,accepted=false,warned=false;
+    bool idol=false,accepted=false,warned=false,hutClosed=false;
     bool picked=false,west=false,skull=false,hole=false,picker=false,escaped=false;
     bool busy()const{return phase!=Free;}
     bool items()const{return skull||picker||idol||key||guide;}
@@ -261,7 +262,8 @@ struct VillageVisit {
     }
     Verb prefer(int id)const{
         if(id==7||id==972)return Verb::Talk;
-        if(id==308||(accepted&&(id==303||id==314)))return Verb::Walk;
+        if(id==308)return Verb::Walk;
+        if(accepted&&(id==303||id==314))return doorAction(!hutClosed);
         if(id==309||id==317)return Verb::Take;
         if(id==316)return hole?Verb::Walk:Verb::Open;
         return Verb::Look;
@@ -295,7 +297,15 @@ struct VillageVisit {
             if(look||order==Verb::Open)say(text,"villageHead",0,look?0:1);
             else{say(text,"villageHead",0,2);say(text,"villageHead",0,3);}
         }else if(id==303||id==314){
-            if(accepted&&(order==Verb::Walk||order==Verb::Use||order==Verb::Open)){
+            // OC 303 comparte la misma entrada para Empujar, Tirar y Usar.
+            if(accepted&&(order==Verb::Use||(id==303&&(order==Verb::Push||order==Verb::Pull))))
+                order=doorAction(!hutClosed);
+            if(accepted&&(order==Verb::Open||order==Verb::Close)){
+                hutClosed=order==Verb::Close;
+                return;
+            }
+            if(accepted&&order==Verb::Walk){
+                if(hutClosed)return;
                 l=id==303?L::Hut:L::Village;
                 west=l==L::Village;
                 hero.path.clear();
@@ -348,13 +358,13 @@ struct VillageVisit {
         };
         if(l==L::Village){
             if(picked)tile(309);
-            if(accepted&&(!busy()||phase==Welcome||phase==Favor||phase==Withdraw||phase==GivingGuide))tile(303);
-            else if(encounters&&(!busy()||escaping)){
+            if(accepted&&!hutClosed&&(!busy()||phase==Welcome||phase==Favor||phase==Withdraw||phase==GivingGuide))tile(303);
+            else if(!accepted&&encounters&&(!busy()||escaping)){
                 tile(303+std::min(4,encounters));
                 if(reinforced())tile(doorFrame(tick));
             }
         }else{
-            if(accepted)tile(314);
+            if(accepted&&!hutClosed)tile(314);
             if(note)tile(294);
             if(skull)tile(317);
             if(hole)tile(316);
