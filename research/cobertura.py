@@ -393,6 +393,7 @@ partial(53,'LS215','game/cinematics/idolo.hpp','Salto por la ventana, aparición
 partial(53,'OC884',coast,'Inspección del ídolo')
 meeting='game/cinematics/gobernadora.hpp'
 partial(53,'LS212',meeting,'Persecución, cinco explicaciones y llegada de la gobernadora')
+partial(23,'EN',meeting,'Reinicio de sonrisa y tres imágenes de los ojos al entrar en el primer plano')
 partial(23,'SC116 LS200',meeting,'Retrato, parpadeos, tres rondas y regreso al vestíbulo')
 pier='game/cinematics/muelle.hpp'
 partial(83,'SC140',pier,'Introducción 117 y bucle 118 en el muelle y en el epílogo de desenlace.hpp')

@@ -3189,6 +3189,62 @@ int main(){
         branch.skip(player,game.screen);
         CHECK(!branch.active());
     }
+    {
+        governor::Meeting branch;
+        Actor player=game.hero;
+        branch.excuse=0;
+        branch.smile=true;branch.blink=7;
+        branch.portrait(player,game.screen);
+        auto advance=[&](){branch.step(player,game.screen);};
+        CHECK(!branch.smile&&!branch.blink&&!branch.eyeObject());
+        advance();
+        CHECK(!branch.pages.empty()&&branch.pages.current().text==governor::lines.at("governor").front());
+        branch.pages.clear();advance();
+        // Sala 23. Cada imagen de los ojos dura tres pasos antes de la pausa.
+        for(int tick=0;tick<27;++tick){
+            int eyes=tick<3?0:tick<6?955:tick<9?956:tick<12?955:954;
+            CHECK(branch.blink==27-tick&&branch.eyeObject()==eyes);
+            CHECK(branch.pages.empty()&&branch.options().empty());
+            advance();
+        }
+        CHECK(!branch.blink&&branch.eyeObject()==954);
+        CHECK(!branch.pages.empty()&&branch.pages.current().text==governor::lines.at(governor::excuses[0].echo).front());
+        branch.pages.clear();advance();
+        for(int tick=0;tick<27;++tick){
+            CHECK(branch.blink==27-tick&&branch.options().empty());
+            branch.choose(0);
+            CHECK(branch.round==0&&branch.script.empty());
+            advance();
+        }
+        CHECK(!branch.blink&&branch.eyeObject()==954&&branch.options().size()==4);
+        branch.choose(0);
+        CHECK(branch.round==1);
+        for(int i=0;i<10&&!branch.blink;++i){branch.pages.clear();advance();}
+        CHECK(branch.blink>0);
+        branch.skip(player,game.screen);
+        CHECK(branch.phase==governor::Meeting::Regret&&!branch.blink);
+        branch.skip(player,game.screen);
+        branch.portrait(player,game.screen);
+        CHECK(!branch.blink&&!branch.smile&&!branch.eyeObject()&&branch.round==0);
+        branch.script.clear();
+        branch.round=2;
+        branch.say(governor::Meeting::Elaine,"face");
+        branch.say(governor::Meeting::Elaine,"sweet");
+        advance();branch.pages.clear();advance();
+        for(int tick=0;tick<33;++tick){
+            CHECK(branch.pages.empty()&&branch.smile==(tick>=30));
+            advance();
+        }
+        CHECK(branch.pages.current().text==governor::lines.at("sweet").front());
+        branch.pages.clear();advance();
+        for(int tick=0;tick<27;++tick){CHECK(branch.smile&&!branch.waiting());advance();}
+        CHECK(branch.waiting()&&branch.smile);
+        branch.choose(1);advance();
+        CHECK(branch.smile&&branch.speaker==governor::Meeting::Hero);
+        branch.pages.clear();advance();
+        for(int tick=0;tick<6;++tick){CHECK(!branch.smile&&branch.pages.empty());advance();}
+        CHECK(branch.pages.current().text==governor::lines.at("see").front());
+    }
     game.key('3');
     CHECK(game.meeting.excuse==2);
     step(3300);

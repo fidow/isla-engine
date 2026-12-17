@@ -396,7 +396,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 83,OC_0966,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0083/RO/OC_0966.sc,a55dc48e5808a6e4c250c7126023f065b4d23f0d85916604ed79626956fb919e
 83,SC_0062,parcial,game/cinematics/muelle.hpp,"Caída, regreso, conversación según pruebas y salidas",src/salas/DISK_0002/LE/LF_0083/SC_0062.sc,3dc58c8db8f3e421b6f6f723f95ba9d5f196afbabbfff5f0a569fdfb239d7f27
 83,SC_0140,parcial,game/cinematics/muelle.hpp,Introducción 117 y bucle 118 en el muelle y en el epílogo de desenlace.hpp,src/salas/DISK_0002/LE/LF_0083/SC_0140.sc,0d64f5132b1116f6d4032612346faf00c772460e1e964c19fe9d112b1b611920
-23,EN,sin revisar,,,src/salas/DISK_0003/LE/LF_0023/RO/EN.sc,b8dc1832c25a81955b29f3ea18ab74e3052520bd045c4cc3a14d924f5d838251
+23,EN,parcial,game/cinematics/gobernadora.hpp,Reinicio de sonrisa y tres imágenes de los ojos al entrar en el primer plano,src/salas/DISK_0003/LE/LF_0023/RO/EN.sc,b8dc1832c25a81955b29f3ea18ab74e3052520bd045c4cc3a14d924f5d838251
 23,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0003/LE/LF_0023/RO/EX.sc,f33eaadb005cf2b401c7089c04e904d3b18d76cf70493cf58740f67dea62c7e8
 23,LS_0200,parcial,game/cinematics/gobernadora.hpp,"Retrato, parpadeos, tres rondas y regreso al vestíbulo",src/salas/DISK_0003/LE/LF_0023/RO/LS_0200.sc,31ab5116bbf913664d0688e184f9430f3aa391c88adff1cd6f8b27e9b8f471e6
 23,OC_0943,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0003/LE/LF_0023/RO/OC_0943.sc,b5ba86aa9878b26ec1ad2f72edde5061f622edcb3559f18735b793aa103c6e80

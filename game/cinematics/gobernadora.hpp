@@ -27,6 +27,25 @@ struct Meeting {
     using enum Speaker;
     Phase phase=Idle;
     int excuse=-1,round=0,blink=0;
+    // Sala 23, LS 200. Cuatro cesiones de tres pasos y delay(30).
+    static constexpr int blinkDuration=4*3+15;
+    enum class AfterLine { None, Blink, Smile, Relax };
+    AfterLine after=AfterLine::None;
+    int pause=0;
+    bool eyesOpenTile=false;
+    int eyeObject()const{
+        int elapsed=blinkDuration-blink;
+        if(elapsed<3)return eyesOpenTile?954:0;
+        if(elapsed<6)return 955;
+        if(elapsed<9)return 956;
+        if(elapsed<12)return 955;
+        return eyesOpenTile||blink?954:0;
+    }
+    void resetPortrait(){
+        smile=eyesOpenTile=false;
+        blink=pause=0;
+        after=AfterLine::None;
+    }
     Actor sheriff{estate::foyer::sheriff,{533,59},Left,{}};
     Actor lady{elaine,{540,28},Left,{}};
     std::deque<Line> script;
@@ -35,7 +54,7 @@ struct Meeting {
     bool visibleLady=false,visibleSheriff=false,smile=false;
     int cameraGoal=320;
     bool active()const{return phase!=Idle;}
-    bool waiting()const{return active()&&script.empty()&&pages.empty()&&(phase==Question||phase==Portrait);}
+    bool waiting()const{return active()&&!blink&&!pause&&after==AfterLine::None&&script.empty()&&pages.empty()&&(phase==Question||phase==Portrait);}
     std::vector<std::u32string> options()const{
         std::vector<std::u32string> labels;
         if(!waiting())return labels;
@@ -63,6 +82,7 @@ struct Meeting {
         phase=Question;
     }
     void portrait(Actor& hero,Screen& screen){
+        resetPortrait();
         phase=Portrait;
         visibleSheriff=false;visibleLady=true;
         lady.path.clear();lady.pos={300,131};lady.facing=Right;
@@ -84,7 +104,6 @@ struct Meeting {
                     {Sheriff,"stammer"},{Elaine,"leave"},{Sheriff,"huff"},{Sheriff,"later"},{Elaine,"excuse"}};
         }else if(round<3&&index<4){
             say(Hero,replies[round][index]);
-            smile=false;
             if(round==0){say(Elaine,"relax");say(Elaine,"first");}
             if(round==1){say(Elaine,"lookout");say(Elaine,"pirate");say(Elaine,"face");say(Elaine,"sweet");}
             if(round==2){say(Elaine,"see");say(Elaine,"farewell");}
@@ -100,7 +119,7 @@ struct Meeting {
         say(Hero,"regret");
     }
     void skip(Actor& hero,Screen& screen){
-        script.clear();pages.clear();
+        script.clear();pages.clear();resetPortrait();
         switch(phase){
         case Pursuit:question(hero,screen);break;
         case Defence:portrait(hero,screen);break;
@@ -126,9 +145,10 @@ struct Meeting {
         if(key=="later"){sheriff.path={{344,131}};}
         if(key=="excuse"){sheriff.path={{200,131}};lady.path={{300,131}};hero.facing=Left;}
         if(phase==Portrait){
-            if(key=="sweet")smile=true;
-            if(key=="governor"||key=="relax"||key=="lookout"||key=="pirate"||key=="see"||key=="face"
-               ||key==excuses[excuse].echo)blink=8;
+            if(key=="governor"||key=="relax"||key=="lookout"||key=="pirate"||key=="see"
+               ||key=="sweet"||key==excuses[excuse].echo)after=AfterLine::Blink;
+            else if(key=="face")after=AfterLine::Smile;
+            else if(speaker==Hero&&round==3)after=AfterLine::Relax;
         }
         for(const auto& text:lines.at(line.key))pages.say(speaker==Hero?Voice::Player:Voice::Other,text);
     }
@@ -138,9 +158,26 @@ struct Meeting {
             hero.step();sheriff.step(3,2);lady.step(3,2);
             if(sheriff.pos.x==200)visibleSheriff=false;
             if(phase==Departure&&lady.path.empty())visibleLady=false;
-        }else if(blink>0)--blink;
+        }
         pages.step();
         if(!pages.empty())return;
+        if(phase==Portrait){
+            // SC 116 espera al final de todas las páginas antes de animar.
+            if(blink){
+                if(--blink==blinkDuration-12)eyesOpenTile=true;
+                if(blink)return;
+            }
+            if(pause){
+                --pause;
+                if(pause==3&&round==2)smile=true;
+                if(pause)return;
+            }
+            auto cue=after;
+            after=AfterLine::None;
+            if(cue==AfterLine::Blink){blink=blinkDuration;return;}
+            if(cue==AfterLine::Smile){pause=30+3;return;}
+            if(cue==AfterLine::Relax){smile=false;pause=6;return;}
+        }
         if(!script.empty()){
             auto line=script.front();script.pop_front();
             beginLine(hero,line);
@@ -165,7 +202,7 @@ struct Meeting {
             screen.mask=foreground;
             screen.background(background,0);
             if(smile)screen.tile(img943,{56,40},0);
-            if(blink)screen.tile(blink>=7||blink==4||blink==3?img955:blink>=5?img956:img954,{72,56},0);
+            if(int eye=eyeObject())screen.tile(eye==955?img955:eye==956?img956:img954,{72,56},0);
             if(speaking)screen.speech(pages.current().text,speaker==Hero?235:80,12,speaker==Hero?15:13);
             return;
         }

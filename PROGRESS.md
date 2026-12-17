@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.43 · Retrato de Elaine en la mansión
+
+Al entrar en la sala 23 se limpian los cuatro objetos del rostro y se deja de dibujar el decorado del vestíbulo. SC 116 espera al final de las frases antes de cada uno de los siete parpadeos. LS 200 muestra 955, 956, 955 y 954 en los pasos 3, 6, 9 y 12. Mantiene los ojos abiertos durante la espera final y conserva la imagen 954 hasta el siguiente parpadeo. La sonrisa aparece tras la pausa de «Tu rostro es demasiado…» y se mantiene hasta que Guybrush termina de contestar.
+
+El [control de la sala 23](research/gobernadora.py) compara las instrucciones con los discos originales. Los 27 pasos del parpadeo son la duración nominal a 30 Hz.
+
 ## 0.62.42 · El catalejo y la lente en la isla
 
 El [uso del catalejo](research/optica.md) depende de la sala actual. En la terraza y la cima se observa el panorama. En la presa, mirar o usar el instrumento intacto produce la respuesta genérica de cada verbo. Al abrirlo, la lente permite concentrar el sol sobre la pólvora. El reflejo comienza en el paso 6 y acaba en el 45. La sombra interrumpe la acción en el paso 6.

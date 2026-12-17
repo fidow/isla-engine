@@ -34,6 +34,8 @@ En el [circo](research/circo.md) queda contrastar las áreas de selección de lo
 
 En el [barco fantasma](game/cinematics/brillo.hpp) queda medir en DOS la duración de las pausas de SC 73 y comprobar la salida del camarote. Falta comparar la mezcla y el ritmo de los ronquidos, los aleteos y los golpes de la bodega con la reproducción AdLib original.
 
+En el [retrato de la gobernadora](game/cinematics/gobernadora.hpp) queda medir en DOS la transición de entrada, la duración de las frases y el tiempo que tarda SC 116 en retomar el diálogo al terminar LS 200.
+
 En el [primer plano del navegante](game/dialogues/navegante.hpp) queda comparar con DOS el ritmo de la mirada y el momento de la entrega del collar.
 
 En el [visor de salas](game/prueba_salas.hpp) quedan por añadir condiciones para las respuestas y efectos sobre el inventario de prueba.

@@ -3203,7 +3203,11 @@ public:
         if(location==Location::Shipyard)yard.draw(screen);
         if(location==Location::Shore&&pole.doorOpen)screen.tile(shore::door,{232,40},0);
         if(location==Location::Foyer&&prison.idol)screen.tile(estate::foyer::img887,{544,16},0);
-        if(meeting.active()){meeting.draw(screen,hero);estate::Estate::foreground(screen);drawPanel();return;}
+        if(meeting.active()){
+            meeting.draw(screen,hero);
+            if(meeting.phase!=governor::Meeting::Portrait)estate::Estate::foreground(screen);
+            drawPanel();return;
+        }
         if(theft.active()){
             theft.draw(screen,hero);
             if(location==Location::Foyer)estate::Estate::foreground(screen);
