@@ -1,8 +1,27 @@
 from pathlib import Path
 from PIL import Image
 import io
+import json
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
+assets=root/'assets'
+glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+ink=tuple(bytes.fromhex(json.loads((assets/'palettes/0085.json').read_bytes())[15]))
+
+def caption(x,y):
+    text='Guybrush'
+    x-=sum(glyphs[ch]['w'] for ch in text)//2
+    points=[]
+    with Image.open(assets/'fonts/1.png') as sheet:
+        for ch in text:
+            g=glyphs[ch]
+            for j in range(g['h']):
+                for i in range(g['w']):
+                    if sheet.getpixel((g['u']+i,g['v']+j)):
+                        points.append((x+g['x']+i,y-10+g['y']+j))
+            x+=g['w']
+    return points
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':670,'height':590})
@@ -32,6 +51,23 @@ with sync_playwright() as pw:
         return record
     def snap(name):
         canvas.screenshot(path=root/'build'/f'{name}.png')
+    def frame():
+        return Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+    def check_name(visible):
+        # El cursor no apunta al protagonista ni a un destino. Solo puede aparecer
+        # el rótulo automático de la sala 85 en la posición anterior al encuentro.
+        canvas.hover(position={'x':4,'y':4})
+        page.wait_for_timeout(100)
+        points=caption(72,86)
+        # Los viajeros se dibujan encima del rótulo y pueden tapar una letra
+        # al pasar. Buscar una captura sin oclusiones antes de que se borre.
+        for _ in range(6):
+            im=frame()
+            matches=sum(im.getpixel(p)==ink for p in points)
+            if visible and matches==len(points):return
+            if not visible and matches<len(points)//2:return
+            page.wait_for_timeout(50)
+        raise AssertionError((visible,matches,len(points),errors))
     page.wait_for_timeout(500)
     page.keyboard.press('v')
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
@@ -62,6 +98,9 @@ with sync_playwright() as pw:
     page.wait_for_timeout(150)
     loan=save(85).split()
     assert loan[9]=='2' and '/R:4:1:' in loan[-49],loan
+    check_name(True)
+    page.wait_for_timeout(2300)
+    check_name(False)
     state=initial
     # Partida en la bifurcación, recién terminada la clase.
     state[9]='173'
@@ -76,8 +115,6 @@ with sync_playwright() as pw:
     def press(key):
         page.keyboard.press(key)
         page.wait_for_timeout(240)
-    def frame():
-        return Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
     # La zona inferior del mapa se vuelve negra al cambiar a la sala 49.
     for i in range(90):
         page.wait_for_timeout(350)
@@ -106,6 +143,7 @@ with sync_playwright() as pw:
     snap('road-end')
     press('6')
     press('Escape')
+    check_name(True)
     page.evaluate('holdMap()')
     snap('road-return')
     result=save(85).split()
@@ -124,4 +162,4 @@ with sync_playwright() as pw:
     page.wait_for_timeout(240)
     assert save(85).split()[-49]!=result[-49]
     browser.close()
-    print('OK préstamo de mentas, duelo, rendición y reanudación del mapa')
+    print('OK préstamo de mentas, duelo, rótulo temporal de Guybrush y reanudación del mapa')

@@ -12,11 +12,14 @@ struct Trail {
         {217,{154,84},0},{209,{111,125},662},{61,{160,135},720}
     };
     int index=-1,wait=0,steps=0;
+    // SC 64, 032E–0342. Las cuatro cesiones ocupan ocho pasos.
+    static constexpr int departureTicks=8;
+    int departing=0;
     bool music=false,crossing=false;
     Actor guide{keeper,{},Right};
     int room()const{return index<0?0:legs[index].room;}
     int limit()const{return room()==33||room()==85?1800:900;}
-    void stop(){index=-1;music=crossing=false;wait=steps=0;guide.path.clear();}
+    void stop(){index=-1;music=crossing=false;wait=steps=departing=0;guide.path.clear();}
     void start(){stop();index=0;}
     void resumeAtHouse(){
         if(!room())return;
@@ -39,9 +42,21 @@ struct Trail {
         ++steps;
         guide.step(room()==85?2:8,2);
     }
+    bool atBackExit(int here)const{
+        // Bit 539 solo existe mientras Guybrush está en el bosque (EN y EX 58).
+        return woods::contains(here)&&woods::contains(room())&&room()!=209&&guide.facing==Back;
+    }
+    void nextLeg(){
+        if(room()==61)stop();
+        else {++index;wait=steps=departing=0;crossing=false;}
+    }
     // Devuelve true al accionar el cartel por primera vez.
     bool step(int here,const woods::State& forest){
         if(!room())return false;
+        if(departing){
+            if(++departing>departureTicks)nextLeg();
+            return false;
+        }
         if(!steps&&here!=room()){
             if(++wait>limit())stop();
             return false;
@@ -53,8 +68,8 @@ struct Trail {
             crossing=true;steps=0;
             return !forest.ravineOpen&&here==209;
         }
-        if(room()==61)stop();
-        else {++index;wait=steps=0;crossing=false;}
+        if(atBackExit(here))departing=1;
+        else nextLeg();
         return false;
     }
     void draw(Screen& screen,const Room& scene,int here)const{
@@ -67,12 +82,20 @@ struct Trail {
             guide.renderActions(screen,0,255,0,island::traveller,0,colors.data(),false,0,0);
         }else{
             auto& area=scene.map.areas.at(nearest(scene.map,guide.pos).area);
-            guide.render(screen,0,scene.actorScale(area,guide.pos.y),area.depth);
+            int scale=scene.actorScale(area,guide.pos.y);
+            if(departing){
+                // Acción 2 de marcha y capa 6 del traje 28, fotogramas 101–104.
+                Actor leaving=guide;
+                leaving.pose=2;
+                leaving.tick=((departing-1)/2)*5;
+                leaving.render(screen,0,scale,area.depth,false,nullptr,6);
+            }else guide.render(screen,0,scale,area.depth);
         }
     }
     void write(std::ostream& out)const{
         if(!room())return;
         if(music)out<<" @THEME";
+        if(departing)out<<" @BACK "<<departing;
         if(crossing)out<<" @CROSS";
         out<<" @TRAIL "<<room()<<' '<<wait<<' '<<steps;
     }
@@ -81,6 +104,9 @@ struct Trail {
         std::string tag;
         if(!(in>>tag))return false;
         if(tag=="@THEME"){music=true;in>>tag;}
+        if(tag=="@BACK"){
+            if(!(in>>departing>>tag)||departing<1||departing>departureTicks||tag!="@TRAIL")return false;
+        }
         if(tag=="@CROSS"){crossing=true;in>>tag;}
         if(tag!="@TRAIL"||!(in>>id>>wait>>ticks))return false;
         for(int i=0;i<int(std::size(legs));++i)if(legs[i].room==id)index=i;
@@ -95,9 +121,9 @@ struct Trail {
         if(ticks)begin(*findRoom(id,forest));
         for(int i=0;i<ticks;++i){
             walk();
-            if(guide.path.empty())return false;
+            if(guide.path.empty()&&(!departing||i+1!=ticks))return false;
         }
-        return true;
+        return !departing||(ticks&&guide.path.empty()&&atBackExit(id));
     }
 };
 }

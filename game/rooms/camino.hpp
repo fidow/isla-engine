@@ -13,6 +13,15 @@ struct Encounter {
     std::array<Traveller,3> walkers;
     unsigned seed=19687;
     int visits=0,count=0,meetings=0,opponent=-1,following=-1;
+    static constexpr int captionDuration=60;
+    int nameTicks=0;
+    // EX 85. La conversación de SC 111 se desarrolla fuera del mapa.
+    void leaveMap(){
+        nameTicks=0;
+        following=-1;
+        for(int i=0;i<count;++i)walkers[i].actor.path.clear();
+        count=0;
+    }
     bool askedSpeech=false,night=false,trained=false,poor=false;
     enum class Phase { Map, Talk, Exchange, Leave };
     Phase phase=Phase::Map;
@@ -82,7 +91,7 @@ struct Encounter {
         a.walk(island::walkmap,stops[end]);
     }
     void enter(Point hero,bool learned,Record& record,bool blocked=false){
-        trained=learned;following=-1;
+        trained=learned;following=-1;nameTicks=captionDuration;
         // EN 85 comprueba Var[289] antes de incrementarla.
         if(visits<4)++visits;
         count=blocked||visits<4?0:trained?3:1;
@@ -146,7 +155,7 @@ struct Encounter {
                     following=-1;
                 }
                 if(reached){
-                    following=-1;begin(balance,record,unlocked,hasMints);return;
+                    leaveMap();begin(balance,record,unlocked,hasMints);return;
                 }
             }
             if(t.actor.path.empty()&&i!=following)t.wait=3+15*record.insults(5);

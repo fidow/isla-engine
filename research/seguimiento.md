@@ -36,7 +36,9 @@ SC 1 de la sala 10 asigna a Var[93] la partitura 114 en 04CB y 164 en la rama al
 
 ## Alcance y controles
 
-La cobertura parcial incluye SC 64 y LS 201–202 de 34. En game/rooms/seguimiento.hpp, Trail traduce los plazos a 900 o 1.800 pasos de simulación y reconstruye el avance al cargar. En game/rooms/costa.hpp la selección musical depende del destino y de la fase del cartel. La orientación y el recorrido usan el caminante del motor. Quedan fuera de esta comprobación las órdenes de traje al girarse, las clases exactas y la rama de SC 120.
+La cobertura parcial incluye SC 64 y LS 201–202 de 34. En game/rooms/seguimiento.hpp, Trail traduce los plazos a 900 o 1.800 pasos de simulación y reconstruye el avance al cargar. En game/rooms/costa.hpp la selección musical depende del destino y de la fase del cartel. La orientación y el recorrido usan el caminante del motor. Quedan por contrastar la cadencia del gesto en DOS, las clases exactas y la rama de SC 120.
+
+EN 58 activa el bit 539 y EX lo borra. SC 64 comprueba el bit en 0301. La sala 209 tiene su propia rama para el cartel. En las demás salidas del bosque, si el tendero termina de espaldas, SC 64 combina las acciones 2 y 6 durante cuatro cesiones. La acción 6 de espaldas del traje 28 usa la capa 6, con imágenes 101 a 104. El motor las distribuye en ocho pasos. La marca opcional `@BACK` precede a `@TRAIL` y guarda el paso del gesto. Al cargar se comprueba que la ruta ha terminado exactamente en la salida de espaldas.
 
 Ejecutar `python research/seguimiento.py` para cotejar las doce ramas con los listados y las salas, orígenes y salidas con la tabla de C++. `python research/temas.py --check` comprueba la partitura, el bucle, el inicio directo y los cinco cortes directos.
 

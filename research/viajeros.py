@@ -22,6 +22,16 @@ def compare(room, block, marker, keys):
     print(room,block,len(keys),'intervenciones verificadas')
     return script
 
+def ordered(block,*tokens):
+    script=files[85,block].read_text('utf8')
+    pos=0
+    for token in tokens:
+        pos=script.index(token,pos)+len(token)
+
+ordered('EN','startSound(Var[89])','startScript(24,[])','Var[354] = VAR_EGO','delay(120)','Var[354] = 0')
+ordered('EX','Var[354] = 0','Costume(1),WalkSpeed(8,2)','stopScript(24)','SetScreen(0,144)',
+        'putActorInRoom(8,0)','putActorInRoom(9,0)','putActorInRoom(10,0)','stopSound(Var[89])')
+ordered('SC_0111','loadRoom(49)','startScript(70,','putActorInRoom(VAR_EGO,85)','actorFollowCamera(VAR_EGO)')
 route = compare(85,'LS_0202','Name(',['dirty','smelly','bloody','ugly'])
 talk = compare(49,'LS_0200','Text(',[
     'gutter','risk','leaveRoad','important','night','speech','roads','challenge','coins','sorry',

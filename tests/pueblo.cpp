@@ -1586,6 +1586,7 @@ int main(){
     walk(300,72);
     walk(66,124,false,560);
     CHECK(game.location==Dock);
+    CHECK(!game.road.count&&!game.road.nameTicks&&game.road.following==-1);
     for(int i=0;i<3;++i)walk(305,138);
     walk(715-game.screen.camera,105,true);
     CHECK(game.doorOpen);
@@ -2105,6 +2106,7 @@ int main(){
     CHECK(game.location==Island);
     walk(66,124,false,560);
     CHECK(game.location==Dock);
+    CHECK(!game.road.count&&!game.road.nameTicks&&game.road.following==-1);
     for(int i=0;i<5&&game.screen.camera<688;++i)walk(305,138);
     walk(309,96);
     CHECK(game.location==Street);
@@ -2356,7 +2358,9 @@ int main(){
             CHECK(!guide.music);
             guide.order(442,Verb::Walk);
             bool sign=false;
+            int departures=0;
             for(int here:{34,35,33,85,218,215,203,202,205,217,209,61}){
+                int gesture=0;
                 CHECK(guide.room()==here);
                 CHECK(guide.limit()==((here==33||here==85)?1800:900));
                 int frames=0;
@@ -2372,10 +2376,23 @@ int main(){
                     CHECK(replay.read(stream,copy->forest));
                     CHECK(guide.guide.pos==replay.guide.pos&&guide.guide.path==replay.guide.path);
                     CHECK(guide.music==replay.music&&guide.crossing==replay.crossing);
+                    CHECK(guide.departing==replay.departing);
+                    if(guide.departing){
+                        CHECK(guide.atBackExit(here)&&!guide.atBackExit(85)&&guide.guide.path.empty());
+                        CHECK(guide.departing==++gesture);
+                        auto invalid=stream.str();
+                        auto at=invalid.find("@BACK ");
+                        CHECK(at!=std::string::npos);
+                        invalid[at+6]='9';
+                        std::istringstream input(invalid);
+                        store::Trail bad;
+                        CHECK(!bad.read(input,copy->forest));
+                    }
                 }
                 CHECK(frames>1&&frames<600);
+                if(gesture){CHECK(gesture==8);++departures;}
             }
-            CHECK(sign&&!guide.room()&&!guide.music);
+            CHECK(departures>0&&sign&&!guide.room()&&!guide.music);
             guide.start();guide.order(442,Verb::Walk);
             for(int i=0;i<900;++i)guide.step(30,copy->forest);
             CHECK(guide.room()==34&&guide.music);
@@ -3067,9 +3084,11 @@ int main(){
     int losses=record.defeats;
     game.key(char('0'+last.size()));game.skip();
     CHECK(!game.road.active()&&record.defeats==losses+1&&game.hero.pos==stopped);
+    CHECK(game.road.count==3&&game.road.nameTicks==60&&game.music()==&islandMusic);
     save();
     walk(66,124,false,560);
     CHECK(game.location==Dock);
+    CHECK(!game.road.count&&!game.road.nameTicks&&game.road.following==-1);
     for(int i=0;i<3;++i)walk(305,138);
     if(!game.doorOpen)walk(715-game.screen.camera,105,true);
     walk(715-game.screen.camera,105);

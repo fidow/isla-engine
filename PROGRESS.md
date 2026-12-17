@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.59 · Regreso al mapa de Mêlée y seguimiento del tendero
+
+Los encuentros del camino interrumpen la música del mapa y retiran a los viajeros. Al volver, el nombre de Guybrush aparece de nuevo durante dos segundos. El guardado recuerda el tiempo restante. En el bosque, cuando el tendero llega de espaldas a una salida, se ven los cuatro fotogramas de su despedida antes del siguiente tramo. La secuencia del cartel conserva su propia lógica.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `camino.py`, `mapa.py`, `tendero.py` y `bosque.py`. La prueba del camino comprueba los píxeles del nombre tras el préstamo y el duelo. `research/seguimiento.py` y `research/viajeros.py` contrastan las instrucciones con los listados.
+
+Se incorporan las salidas de las salas de archivo 58 y 85 como asociaciones parciales. Quedan 41 bloques sin revisar.
+
 ## 0.62.58 · Lectura de documentos y primer plano de Meathook
 
 El mapa y la receta interrumpen la escena hasta que se pulsa un botón del ratón o Escape. La tecla Q no cierra el documento ni desplaza el inventario oculto. El dibujo a pantalla completa conserva la cámara, la paleta y las máscaras de la escena anterior. El primer plano de Meathook usa las seis imágenes y las esperas de LS 200 de la sala 50.

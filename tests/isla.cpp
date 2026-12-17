@@ -220,6 +220,20 @@ static void checkRoadCoins(){
         const auto& b=restored->road;
         CHECK(a.visits==b.visits&&a.meetings==b.meetings&&a.opponent==b.opponent);
         CHECK(a.askedSpeech==b.askedSpeech&&a.count==1&&b.count==1);
+        CHECK(a.nameTicks==b.nameTicks);
+        if(a.nameTicks){
+            auto pos=data.find("/N:");
+            CHECK(pos!=std::string::npos);
+            auto plain=data;
+            plain.erase(pos,data.find(' ',pos)-pos);
+            auto older=loadGame(plain);
+            CHECK(older&&!older->road.nameTicks);
+            for(auto bad:{"/N:0","/N:61","/N:-1","/N:1/N:2"}){
+                auto invalid=plain;
+                invalid.insert(pos,bad);
+                CHECK(!loadGame(invalid));
+            }
+        }
         const auto& before=a.walkers[0];
         const auto& after=b.walkers[0];
         CHECK(before.name==after.name&&before.color==after.color&&before.wait==after.wait);
@@ -242,6 +256,8 @@ static void checkRoadCoins(){
         traveller.actor.path.clear();
         game.step();
         CHECK(game.road.phase==duel::Encounter::Phase::Talk&&!game.road.pages.empty());
+        CHECK(!game.road.count&&game.road.following==-1&&!game.road.nameTicks);
+        CHECK(game.music()!=&islandMusic);
         game.skip();
         CHECK(game.road.ready()&&game.road.opponent>=0);
     };
@@ -274,6 +290,7 @@ static void checkRoadCoins(){
     game.click({100,70});line(game,"obvious",Voice::Other);
     game.click({100,70});
     CHECK(!game.road.active()&&game.location==Location::Island&&game.purse.balance==2);
+    CHECK(game.road.nameTicks==60&&game.music()==&islandMusic);
     CHECK(game.road.askedSpeech&&game.road.meetings==1&&game.road.opponent>=0);
     auto next=reload(game);
     meet(*next);

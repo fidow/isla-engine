@@ -294,6 +294,7 @@ partial(52,'LS202',coast,'Detención y cancelación de la orden una sola vez al 
 partial(52,'LS200',island,'Banderines')
 partial(52,'LS201 LS203 OC621 OC623',coast,'Cámara, velocidad, carpa y salida')
 partial(85,'EN LS201',island,'Mapa y nombres de destinos')
+partial(85,'EX',coast,'Retirada de los viajeros, el rótulo y la música al dejar el mapa o iniciar un encuentro en el camino')
 partial(85,'OC864 OC865 OC867 OC868 OC872',coast,'Destinos con ruta de ida y vuelta')
 
 partial(51,'LS203','game/rooms/circo.hpp','Secuencia del cañón, humo, sonidos 61 y 62, trayectoria y retirada de la cacerola')
@@ -314,6 +315,7 @@ partial(85,'OC994',coast,'Atajo a la residencia de Carla tras descubrirla y rean
 partial(85,'LS203',coast,'Regreso al cruce desde la residencia de Carla o desde el claro del tesoro')
 partial(58,'LS201 LS202','game/rooms/luciernagas.hpp','Dos luciérnagas, objetivos y ritmos independientes, espera por distancia y destellos del traje 114')
 partial(58,'EN',island,'Selección de variantes, áreas y capas generadas desde bosque.json')
+partial(58,'EX','game/rooms/seguimiento.hpp','Al salir del bosque se desactiva la condición que consulta SC 64 durante el seguimiento del tendero')
 partial(58,'LS200 LS203 LS204 LS205 OC662',coast,'Acceso, cartel y barranco')
 partial(58,'OC666 OC667 OC668 OC669',coast,'Caminos, entradas y comprobación del mapa')
 partial(58,'OC656 OC657 OC658 OC659 OC660 OC663 OC670',coast,'Inspección de objetos, raíz y recogida y uso del pétalo')

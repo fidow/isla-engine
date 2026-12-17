@@ -639,7 +639,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 49,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0004/LE/LF_0049/RO/EX.sc,80e1e2fae936ef61f400f3ff4301c3ee7451d7169bad918d3fb7b4f5a460bd26
 49,LS_0200,parcial,game/rooms/camino.hpp,Conversación en el camino y desafío tras entrenar,src/salas/DISK_0004/LE/LF_0049/RO/LS_0200.sc,3c1a9d090cf391afd1b5d258706d5253c70c46eefd6702f85f4f49378a2bfcea
 58,EN,parcial,game/rooms/isla.hpp,"Selección de variantes, áreas y capas generadas desde bosque.json",src/salas/DISK_0004/LE/LF_0058/RO/EN.sc,368ac7751f989c92d8f00deaf6ccd15a8ab8875dc133e59fc677de83ec412aa4
-58,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0058/RO/EX.sc,99ff3e97d5ef22d67f3492798b2b33a6452021f96ff640522098591a23acfda6
+58,EX,parcial,game/rooms/seguimiento.hpp,Al salir del bosque se desactiva la condición que consulta SC 64 durante el seguimiento del tendero,src/salas/DISK_0004/LE/LF_0058/RO/EX.sc,99ff3e97d5ef22d67f3492798b2b33a6452021f96ff640522098591a23acfda6
 58,LS_0200,parcial,game/rooms/costa.hpp,"Acceso, cartel y barranco",src/salas/DISK_0004/LE/LF_0058/RO/LS_0200.sc,2bf513e46a0273d6f4dcda3b925f0ea3e6ebf38d6cf61182fd5c208e1c43941a
 58,LS_0201,parcial,game/rooms/luciernagas.hpp,"Dos luciérnagas, objetivos y ritmos independientes, espera por distancia y destellos del traje 114",src/salas/DISK_0004/LE/LF_0058/RO/LS_0201.sc,1401863fe2ecb61c0e5ce5b50168c297d2387a9fa645ea529f9ff4927cf23ea6
 58,LS_0202,parcial,game/rooms/luciernagas.hpp,"Dos luciérnagas, objetivos y ritmos independientes, espera por distancia y destellos del traje 114",src/salas/DISK_0004/LE/LF_0058/RO/LS_0202.sc,09fea2267452c24de6a9fc1acfeb298a0240bbca729ada97fb52b126806902aa
@@ -757,7 +757,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 76,OC_0796,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0076/RO/OC_0796.sc,23a956b8b369109735e0ac6f67b1e90853b854a2241d2d04db1e8fb81420b08d
 76,OC_0797,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0076/RO/OC_0797.sc,128c3a06fb5f6f934fdec66ef7be4100515ad6cf06450163e6865aed3ce13f1c
 85,EN,parcial,game/rooms/isla.hpp,Mapa y nombres de destinos,src/salas/DISK_0004/LE/LF_0085/RO/EN.sc,d2051fa7a3aedfb4e28a24b1ede99e5ffdf5d1a3f8e09937c1ad662a61970236
-85,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0085/RO/EX.sc,d08c9f987b54b7509a8854c3361c9b9c806671ff951f8848339e7aadf4fe8b8f
+85,EX,parcial,game/rooms/costa.hpp,"Retirada de los viajeros, el rótulo y la música al dejar el mapa o iniciar un encuentro en el camino",src/salas/DISK_0004/LE/LF_0085/RO/EX.sc,d08c9f987b54b7509a8854c3361c9b9c806671ff951f8848339e7aadf4fe8b8f
 85,LS_0200,parcial,game/rooms/costa.hpp,"Detección del peaje, puente y acceso al gimnasio",src/salas/DISK_0004/LE/LF_0085/RO/LS_0200.sc,24a38fe401bee2f23cbd841b19a3ae467fbdad71923bb445846339e7be0fa6e1
 85,LS_0201,parcial,game/rooms/isla.hpp,Mapa y nombres de destinos,src/salas/DISK_0004/LE/LF_0085/RO/LS_0201.sc,eb5c6e3da2e54dbaf85e4302350e8e1aaf5e4e29305fca2a152377b42dc2ae81
 85,LS_0202,parcial,game/rooms/camino.hpp,"Viajeros, rutas, selección de rival y regreso al mapa",src/salas/DISK_0004/LE/LF_0085/RO/LS_0202.sc,d1514d8524c509e2a97d702a041dd912734adb9c0a4458d0214677ffeee759c7

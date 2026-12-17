@@ -71,6 +71,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void arrive(Location dest,Point start,Point end){
+        if(location==Location::Island)road.leaveMap();
         if(location==Location::Shore)cablePalette.stop();
         if(location==Location::Shipyard)yard.lights.stop();
         if(woods::contains(int(dest)))fireflies.enter(int(dest));
@@ -124,7 +125,7 @@ class Coast : public Mirador {
         }
         if(dest==Location::Foyer&&prison.idol&&meeting.excuse<0){hero.path.clear();encounter.met=true;meeting.start();}
         if(dest==Location::Shipyard)shipyardDiscovered=true;
-        if(dest==Location::Island){nameTicks=60;enterRoad();}
+        if(dest==Location::Island)enterRoad();
     }
     void toMap(Point point){arrive(Location::Island,point,point);}
     void enterForest(int dest,int entry){
@@ -2474,7 +2475,7 @@ public:
         // SC 118 inicia el tema en negro, SC 117 al cargar el río.
         if(location==Location::Ship&&(showHideout||interlude.turn>=1))return &shipMusic;
         if(location==Location::Chapter)return &chapterMusic;
-        if(location==Location::Island)return &islandMusic;
+        if(location==Location::Island&&!road.active())return &islandMusic;
         if(location==Location::Lookout&&inIntro()&&openingStarted)return &openingMusic;
         return nullptr;
     }
@@ -2587,7 +2588,6 @@ public:
     Actions actions;
     Purse purse;
     bool doorOpen=false, chapterShown=false, heardAbduction=false;
-    int nameTicks=0;
     bool circusDiscovered=false,shipyardDiscovered=false;
     clearing::Flags flags;
     int clearingCamera=0;
@@ -3635,7 +3635,7 @@ public:
         }
         int areaId=nearest(room().map,hero.pos).area;
         if(location==Location::Island){
-            if(nameTicks>0)--nameTicks;
+            if(road.nameTicks>0)--road.nameTicks;
             hero.step(1,1);
             if(!pending||!hero.path.empty())road.travel(hero,purse.balance,training.record,shop.mintUnlocked,shop.mintBought);
             if(road.active())return;
@@ -3782,7 +3782,7 @@ public:
         }
         if(location==Location::Island){
             if(housePath.moving())hero.render(screen,0,255,false,false,&island::traveller);
-            else island::render(screen,hero,actions.cursor,circusDiscovered,nameTicks,housePath.discovered||carla.met,
+            else island::render(screen,hero,actions.cursor,circusDiscovered,road.nameTicks,housePath.discovered||carla.met,
                                 shipyardDiscovered||yard.met,road.hit(actions.cursor)<0);
             road.drawMap(screen,actions.cursor);
             trail.draw(screen,current,int(location));

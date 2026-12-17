@@ -102,7 +102,10 @@ home = json.loads((base.parent/'game/rooms/0061.json').read_bytes())
 path = next(item for item in home['objects'] if item['id']==719)
 assert path['verbs']==[90,255] and path['approach']==[-10,109]
 assert [path[k] for k in ('x','y','width','height')]==[0,0,24,144]
-check(58, 'EN', 'isScriptRunning(64)', 'unless (!VAR_RESULT)', 'startSound(Var[86])')
+check(58, 'EX', '0000: Bit[539] = 0')
+suit=json.loads((base.parent/'assets/animations/0028.json').read_bytes())
+assert suit['actions']['27']['6']=={'loop':False,'frames':[101,102,103,104,'counter']}
+check(58, 'EN', '0027: Bit[539] = 1', 'isScriptRunning(64)', 'unless (!VAR_RESULT)', 'startSound(Var[86])')
 check(58, 'OC_0666', 'VAR_ROOM == 215', 'getObjectOwner(449)', 'isScriptRunning(64)',
       'unless (!Bit[401])', 'Bit[401] = 1', 'loadRoomWithEgo(666,203')
 check(58, 'LS_0205', 'isSoundRunning(Var[93])', 'Var[163] = Var[93]', 'Var[163] = Var[86]', 'stopSound(Var[163])')

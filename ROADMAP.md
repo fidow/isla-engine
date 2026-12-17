@@ -76,6 +76,8 @@ Los fuegos del final distinguen los planos visibles de los que solo llevan sonid
 
 En la [celda de la rata](research/carcel.md) se distinguen el repelente y el grog. Las dos puertas recuperan la imagen de cerradura soldada al cerrarse. La jarra se consume al iniciar el vertido. Falta contrastar en DOS los giros y las distancias entre Otis y Guybrush en las dos despedidas.
 
+En el mapa de Mêlée se retiran los viajeros y se corta el tema al entrar en un encuentro. El rótulo de Guybrush reaparece al volver. Queda comparar con DOS la duración del gesto del tendero al salir por el fondo del bosque.
+
 El [recorrido del tendero](game/rooms/seguimiento.hpp) atraviesa doce salas hasta la casa de Carla. El encuentro de SC 121 distingue dos conversaciones y conserva la visita en la partida. Al descubrir la casa se habilita el atajo 994 del mapa. El tendero puede retomar el último tramo y Guybrush recupera el control al volver al exterior. Falta comparar la cadencia y los giros durante el seguimiento con DOS.
 
 En la taberna se han recuperado [los avisos del cocinero y sus rutas al señalar la puerta](research/cortina.md). Falta verificar si los dos temporizadores de salida se solapan en DOS. Quedan por contrastar la distancia que hace cambiar de ruta al cocinero y sus pausas al hablar con los piratas. Las nueve mesas ya distinguen los gestos de ida y vuelta de las posturas que se mantienen hasta el siguiente turno.

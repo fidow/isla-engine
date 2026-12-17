@@ -12,6 +12,10 @@ LS 200 de la sala 49 conserva las preguntas agotadas sobre el habla pirata y los
 
 Con los guiones extraídos disponibles, `python research/viajeros.py` compara los cuatro nombres y las veinte intervenciones con los textos en español. También verifica los colores, los destinos y las condiciones del préstamo.
 
+### Salida y regreso al mapa
+
+SC 111 cambia a la sala 49 para el encuentro y devuelve al protagonista al mapa en el mismo punto. EX 85 retira a los viajeros, detiene el tema del mapa y limpia el rótulo de la variable 354. La vuelta vuelve a ejecutar la entrada de la sala. El nombre aparece durante 120 unidades del original, equivalentes a 60 pasos del motor, si el cursor no señala otro destino. El sufijo opcional `/N` al final de `/R` conserva entre 1 y 60 pasos. Sin él no se vuelve a iniciar la cuenta al cargar viajeros guardados.
+
 ### Continuación de la partida
 
 El sufijo opcional `/R` del campo de temas del instructor guarda visitas, encuentros, último rival y la pregunta sobre el habla. En el mapa también guarda cada espera, nombre, color, posición, orientación, reloj y lista de puntos restantes. [El lector](../game/viajeros.hpp) comprueba los límites antes de aplicar los datos. Una carga con este sufijo no consume sorteos. Las partidas anteriores sin ese estado vuelven a generar los viajeros en la siguiente entrada al mapa o al cargar en él. Si ya hubo clase, se supone alcanzado el umbral de visitas.

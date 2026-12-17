@@ -22,6 +22,7 @@ inline void writeRoad(std::ostream& out,const Encounter& road,bool onMap){
            <<':'<<int(a.facing)<<':'<<a.tick<<':'<<a.path.size();
         for(auto p:a.path)out<<':'<<p.x<<':'<<p.y;
     }
+    if(road.nameTicks)out<<"/N:"<<road.nameTicks;
 }
 
 inline bool readRoad(std::istream& in,Encounter& road,bool onMap,bool trained){
@@ -73,12 +74,18 @@ inline bool readRoad(std::istream& in,Encounter& road,bool onMap,bool trained){
             previous=p;
         }
     }
+    int caption=0;
+    if(onMap&&!in.eof()&&in.peek()=='/'){
+        in.get();
+        if(in.get()!='N'||!number(caption,1,Encounter::captionDuration))return false;
+    }
     if(!in.eof()){
         int next=in.peek();
         if(next!=' '&&next!=std::istream::traits_type::eof())return false;
     }
 
     road.visits=visits;road.meetings=meetings;road.opponent=opponent;road.askedSpeech=asked!=0;
+    road.nameTicks=caption;
     road.trained=trained;road.count=count;road.following=-1;
     for(int i=0;i<count;++i){
         auto& t=road.walkers[i];
