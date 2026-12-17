@@ -58,7 +58,7 @@ Para registrar trabajo nuevo, revisa el guion, añade una asociación en cobertu
 
 ## Conversaciones del bar
 
-El catálogo de textos se utilizó para crear game/dialogues/taberna.json mediante research/taberna.py. El importador asigna nombres por el orden de cada listado y omite páginas de borrado y repeticiones del coro. Volver a ejecutarlo reemplaza las ediciones. La lógica C++ utiliza sólo los nombres y los textos editables. Las referencias siguientes explican el alcance de la adaptación.
+Los [gestos de Mancomb y Esteban](retratos.md) se intercalan con los textos. El catálogo de textos se utilizó para crear game/dialogues/taberna.json mediante research/taberna.py. El importador asigna nombres por el orden de cada listado y omite páginas de borrado y repeticiones del coro. Volver a ejecutarlo reemplaza las ediciones. La lógica C++ utiliza sólo los nombres y los textos editables. Las referencias siguientes explican el alcance de la adaptación.
 
 | Bloques | Comportamiento |
 |---|---|

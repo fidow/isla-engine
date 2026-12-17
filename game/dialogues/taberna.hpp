@@ -46,11 +46,23 @@ struct Memory {
     }
 };
 class Session {
+    int heldFace=0;
+    static constexpr int silentFrame=-1;
+    void holdFace(int image,int steps=1){
+        pages.say(Voice::Other,U"",image,steps,silentFrame);
+    }
+    void blink(){
+        if(guest==Guest::Mancomb){
+            for(int image:{838,839,841})holdFace(image);
+        }else if(guest==Guest::Estevan){
+            for(int image:{850,851,850,852})holdFace(image);
+        }
+    }
     void say(Line key,int pose=0){
         for(auto& text:script.at(key))pages.say(Voice::Other,text,pose);
     }
     void player(Line key){
-        for(auto& text:script.at(key))pages.say(Voice::Player,text);
+        for(auto& text:script.at(key))pages.say(Voice::Player,text,heldFace);
     }
     void chant(Line key,int repeats=3){
         for(int i=0;i<repeats;++i)pages.say(Voice::Other,script.at(key).front(),9,30);
@@ -134,44 +146,47 @@ class Session {
     }
     bool allAsked()const{return memory.exchangedNames&&memory.knowsGovernor&&memory.knowsLeaders;}
     void regularMenu(){
+        blink();
         if(allAsked()){
             memory.finishedMancomb=true;say(Line::thirsty);farewell();
         }else menu=Menu::Introduce;
     }
     void farewell(){
-        say(Line::nice);say(Line::enjoy);menu=Menu::End;
+        say(Line::nice);blink();say(Line::enjoy);blink();menu=Menu::End;
         if(allAsked()&&!memory.finishedMancomb){memory.finishedMancomb=true;say(Line::cold);}
     }
     void regular(Line selected){
         using enum Line;
+        if(menu==Menu::Name)holdFace(0);
         switch(selected){
-        case myName:say(guybrush);say(ha,837);menu=Menu::Name;break;
+        case myName:say(guybrush);holdFace(837);say(ha,837);menu=Menu::Name;break;
         case likeName:memory.defendedName=true;say(notYet);break;
-        case offended:memory.offended=true;say(sorry);say(strangerBye);menu=Menu::End;break;
+        case offended:memory.offended=true;say(sorry);blink();say(strangerBye);blink();menu=Menu::End;break;
         case whoAreYou:case yourName:case stupid:
             memory.exchangedNames=true;say(selected==stupid?veryWell:mancomb);
-            if(!memory.knowsLeaders){say(purpose);menu=Menu::Reason;}else regularMenu();
+            if(!memory.knowsLeaders){say(purpose);blink();menu=Menu::Reason;}else regularMenu();
             break;
-        case none:say(excuse);menu=Menu::End;break;
+        case none:say(excuse);blink();menu=Menu::End;break;
         case arePirate:case become:case adventure:case unsure:case speakLeaders:case talkLeaders:
             if(selected==arePirate)say(realPirate);
             if(selected==become)say(really);
             if(selected==adventure)say(adventureReply);
             if(selected==unsure)say(money);
-            memory.knowsLeaders=true;say(shouldTalk);say(pointOut);regularMenu();break;
-        case inCharge:say(twoLeaders);menu=Menu::Authority;break;
+            memory.knowsLeaders=true;blink();say(shouldTalk);blink();say(pointOut);regularMenu();break;
+        case inCharge:say(twoLeaders);blink();menu=Menu::Authority;break;
         case whereGovernor:case locateGovernor:
-            memory.knowsGovernor=true;say(marley);say(notBefore);menu=Menu::Governor;break;
+            memory.knowsGovernor=true;say(marley);blink();say(notBefore);menu=Menu::Governor;break;
         case welcomeEverywhere:say(Line::retort);say(careful);regularMenu();break;
         case visit:say(beware);farewell();break;
-        case whyNot:memory.knowsRejection=true;say(lastTime);menu=Menu::Rumors;break;
+        case whyNot:memory.knowsRejection=true;say(lastTime);blink();menu=Menu::Rumors;break;
         case why:case pirateName:
-            if(selected==pirateName){memory.heardChuck=true;say(wasChuck);}
-            say(history);say(askEstevan);say(serious,837);regularMenu();break;
+            if(selected==pirateName){memory.heardChuck=true;say(wasChuck);blink();}
+            say(history);blink();say(askEstevan);holdFace(837);say(serious,837);holdFace(0);regularMenu();break;
         default:farewell();break;
         }
     }
     void interview(){
+        blink();
         if(memory.hasStory&&memory.introduced&&memory.askedTarget&&memory.askedDrink){
             memory.finishedEstevan=true;say(Line::upset);menu=Menu::End;
         }else menu=Menu::Interview;
@@ -180,20 +195,25 @@ class Session {
         using enum Line;
         switch(choice){
         case introduce:memory.introduced=true;say(so);interview();break;
-        case target:memory.askedTarget=true;say(bullseye);say(accident);interview();break;
-        case drinkWhere:memory.askedDrink=true;say(aDrink);say(mug);say(everyone);interview();break;
+        case target:memory.askedTarget=true;say(bullseye);blink();say(accident);interview();break;
+        case drinkWhere:memory.askedDrink=true;say(aDrink);blink();say(mug);say(everyone);interview();break;
         case face:memory.askedFace=true;say(putting);interview();break;
         case tellStory:case whoPirate:case unwelcome:case meansChuck:
+            holdFace(849);
             say(memory.knowsRejection?chuck:memory.knowsGovernor?becauseChuck:chuckAgain,849);
             memory.heardChuck=memory.knowsGovernor=memory.knowsRejection=memory.heardDeath=true;
-            say(once,849);say(love);say(did);menu=Menu::Death;break;
+            say(once,849);blink();say(love);blink();say(did);blink();menu=Menu::Death;break;
         case afraid:case worse:case howDied:case whatChuck:
-            if(choice==afraid||choice==worse)say(usedTo);
-            say(impress);say(rid);say(wrong,849);memory.hasStory=true;menu=Menu::Ghost;break;
+            if(choice==afraid||choice==worse){say(usedTo);blink();}
+            say(impress);blink();say(rid);say(wrong,849);memory.hasStory=true;menu=Menu::Ghost;break;
         case next:case secret:case tale:
-            if(choice==secret)say(onlyOne);
-            if(choice==tale)say(notHere);
-            say(sails,849);say(stuck);interview();break;
+            if(choice==secret){
+                say(onlyOne,heldFace);
+                if(heldFace)holdFace(0);
+                blink();
+            }
+            if(choice==tale)say(notHere,heldFace);
+            say(sails,choice==secret?0:heldFace);holdFace(0);say(stuck);interview();break;
         default:say(well);menu=Menu::End;break;
         }
     }
@@ -224,6 +244,10 @@ class Session {
         }
     }
     void afterPage(){
+        if((guest==Guest::Estevan||guest==Guest::Mancomb)&&!pages.empty()){
+            int image=pages.current().pose;
+            heldFace=image==837||image==849?image:0;
+        }
         if(guest==Guest::Vendor){
             if(pages.empty()){
                 ad.start=-1;
@@ -246,7 +270,7 @@ public:
     bool portrait()const{return guest==Guest::Mancomb||guest==Guest::Estevan||guest==Guest::Vendor;}
     void begin(Guest who,Town& town){
         using enum Line;
-        ad={};guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
+        ad={};heldFace=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
         switch(who){
         case Guest::Leaders:leaders();break;
         case Guest::Dog:
@@ -254,9 +278,9 @@ public:
             else{say(dogHello);menu=Menu::Bark;}
             break;
         case Guest::Mancomb:
-            say(memory.metMancomb?glad:stranger);memory.metMancomb=true;regularMenu();break;
+            holdFace(0,3);say(memory.metMancomb?glad:stranger);memory.metMancomb=true;regularMenu();break;
         case Guest::Estevan:
-            say(memory.metEstevan?wantNow:staring);memory.metEstevan=true;interview();break;
+            holdFace(0,3);say(memory.metEstevan?wantNow:staring);memory.metEstevan=true;interview();break;
         case Guest::Vendor:say(yes);menu=Menu::Sales;break;
         default:break;
         }
@@ -275,9 +299,11 @@ public:
         default:break;
         }
     }
-    void close(){guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
+    bool holding()const{return !pages.empty()&&pages.current().cue==silentFrame;}
+    void close(){heldFace=0;guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
     void advance(){
-        if(guest!=Guest::Vendor){pages.advance();step();return;}
+        if(holding())return;
+        if(!portrait()){pages.advance();step();return;}
         pages.advance();afterPage();
     }
     void skip(){
@@ -294,7 +320,15 @@ public:
             if(cue==Extra||cue==Closing){advance();return;}
             if(pages.current().voice==Voice::Player){advance();return;}
         }
-        pages.clear();afterPage();
+        if(guest==Guest::Mancomb||guest==Guest::Estevan){
+            // Esc omite la narración. Las entradas a los menús aún esperan a LS 200.
+            const bool clearSmile=menu==Menu::Name&&memory.defendedName;
+            if((menu!=Menu::Name&&menu!=Menu::Ghost)||clearSmile)heldFace=0;
+            pages.clear();
+            if(menu==Menu::Introduce||menu==Menu::Rumors||menu==Menu::Death
+               ||menu==Menu::Interview||menu==Menu::Authority||menu==Menu::Reason)blink();
+        }else pages.clear();
+        afterPage();
     }
     void step(){
         ++tick;

@@ -60,22 +60,14 @@ inline void Session::drawPortrait(Screen& screen)const{
     screen.camera=0;
     screen.palette=room.colors;screen.mask=room.mask;
     screen.background(room.background,0);
-    int pose=pages.empty()?0:pages.current().pose;
-    int blink=tick%114;
-    if(guest==Guest::Vendor){
-        if(pose)draw(pose);
-        else if(int eyes=ad.eyes(tick))draw(eyes);
-        return;
-    }
+    int pose=pages.empty()?heldFace:pages.current().pose;
     if(pose)draw(pose);
-    else if(blink<12){
-        int frame=blink/3;
-        constexpr int animation[][4]={{838,839,841,841},{850,851,850,852}};
-        draw(animation[guest==Guest::Mancomb?0:1][frame]);
+    else if(guest==Guest::Vendor){
+        if(int eyes=ad.eyes(tick))draw(eyes);
     }
 }
 inline void Session::drawSpeech(Screen& screen,Point hero)const{
-    if(pages.empty())return;
+    if(pages.empty()||holding())return;
     const Page& page=pages.current();
     if(guest==Guest::Vendor&&ad.visible(tick)){
         const auto& text=script.at(Line::adLabel).front();

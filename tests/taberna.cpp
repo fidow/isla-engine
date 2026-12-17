@@ -117,9 +117,82 @@ static void advertisement(Coast& world){
         CHECK(state.options().size()==3&&state.options().back()==Line::goodbye);
     }
 }
+static void portraitTiming(Coast& world){
+    Town town;
+    pub::Session state;
+    auto& screen=world.screen;
+    auto checkFace=[&](int image){
+        state.drawPortrait(screen);
+        auto actual=std::vector<Color>(screen.pixels.begin(),screen.pixels.end());
+        bool left=state.guest==Guest::Mancomb;
+        const auto& room=left?pub::mancomb::scene:pub::estevan::scene;
+        screen.background(room.background,0);
+        if(image)Town::tile(screen,room,left?pub::mancomb::tiles:pub::estevan::tiles,image);
+        CHECK(std::equal(actual.begin(),actual.end(),screen.pixels.begin()));
+    };
+    auto frames=[&](std::initializer_list<int> ids){
+        for(int id:ids){
+            CHECK(state.holding()&&state.options().empty()&&state.pages.current().pose==id);
+            checkFace(id);
+            const int duration=state.pages.current().duration;
+            state.advance();
+            CHECK(state.pages.current().duration==duration);
+            state.step();
+        }
+    };
+    auto line=[&](Line key,int image=0){
+        for(auto& text:pub::script.at(key)){
+            CHECK(!state.pages.empty()&&state.pages.current().text==text);
+            checkFace(image);
+            state.advance();
+        }
+    };
+    auto choose=[&](Line key,int image=0){
+        auto list=state.options();
+        auto it=std::find(list.begin(),list.end(),key);
+        CHECK(it!=list.end());
+        state.select(int(it-list.begin()));
+        line(key,image);
+    };
+    auto idle=[&](int image){
+        CHECK(!state.options().empty());
+        for(int i=0;i<130;++i){state.step();checkFace(image);}
+    };
+    state.begin(Guest::Mancomb,town);
+    frames({0,0,0});line(Line::stranger);frames({838,839,841});
+    idle(0);choose(Line::myName);line(Line::guybrush);frames({837});line(Line::ha,837);
+    idle(837);choose(Line::likeName,837);frames({0});line(Line::notYet);idle(0);
+    state.close();
+    state.memory.knowsGovernor=state.memory.knowsRejection=state.memory.heardChuck=true;
+    state.begin(Guest::Estevan,town);
+    frames({0,0,0});line(Line::staring);frames({850,851,850,852});
+    choose(Line::tellStory);frames({849});line(Line::chuck,849);line(Line::once,849);
+    frames({850,851,850,852});line(Line::love);frames({850,851,850,852});
+    line(Line::did);frames({850,851,850,852});
+    auto death=state;
+    choose(Line::afraid);state.skip();idle(0);
+    for(Line question:{Line::afraid,Line::worse,Line::howDied}){
+        state=death;
+        choose(question);
+        if(question!=Line::howDied){line(Line::usedTo);frames({850,851,850,852});}
+        line(Line::impress);frames({850,851,850,852});line(Line::rid);line(Line::wrong,849);
+        idle(849);
+        auto ghost=state;
+        for(Line reply:{Line::secret,Line::next,Line::tale}){
+            state=ghost;
+            choose(reply,849);
+            if(reply==Line::secret){line(Line::onlyOne,849);frames({0,850,851,850,852});}
+            if(reply==Line::tale)line(Line::notHere,849);
+            line(Line::sails,reply==Line::secret?0:849);
+            frames({0});line(Line::stuck);frames({850,851,850,852});
+            CHECK(state.menu==pub::Menu::Interview&&!state.options().empty());
+        }
+    }
+}
 int main(){
     alternatives();
     Coast world;
+    portraitTiming(world);
     advertisement(world);
     world.key('v');
     world.location=Location::Bar;
@@ -142,6 +215,7 @@ int main(){
         while(!session.pages.empty()){
             CHECK(++n<90);
             world.draw();
+            if(session.holding()){world.step();continue;}
             CHECK(!session.pages.current().text.empty());
             world.click({-1,-1});
         }

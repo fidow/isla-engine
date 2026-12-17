@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.21 · Retratos de la taberna
+
+Mancomb y Esteban parpadean en los puntos indicados por el diálogo. Mancomb conserva la risa durante la primera pregunta sobre su nombre. Esteban conserva su expresión al contar la historia del barco salvo cuando se le pregunta por el secreto. [Las 21 llamadas y sus condiciones](research/retratos.md) incluyen los puntos de espera y las diferencias entre respuestas.
+
+La entrada de las dos salas limpia la expresión. Quedan fuera los remapeos de otros modos de vídeo. La auditoría registra 1065 bloques parciales y 584 pendientes, de los que 87 contienen instrucciones más allá de terminar el guion. El importador de la taberna también recupera el rótulo de SC 22. Con `python research/taberna.py --check` se puede comparar la importación y el texto editable sin escribir sobre las ediciones.
+
 ## 0.62.20 · El anuncio de la taberna
 
 La oferta del vendedor tiene una ruta normal y una ampliación al pulsar Esc durante la presentación. El rótulo intermitente usa el color, la posición y el texto de SC 22. El vendedor parpadea al ofrecer las respuestas. [Evidencia, límites y pruebas](research/publicidad.md).

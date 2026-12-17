@@ -1,6 +1,6 @@
 """Importación inicial. El juego compila el JSON editable directamente."""
 from pathlib import Path
-import json
+import json,sys
 root=Path(__file__).resolve().parents[1]
 texts=json.loads((root/'research/textos.json').read_text('utf8'))
 names={
@@ -22,6 +22,10 @@ out={}
 for key,words in names.items():
     for name,pages in zip(words.split(),texts[key],strict=True):
         if name=='-':continue
+        if name=='yesAgain':out['adLabel']=texts['010:SC#0022'][36]
         assert name not in out
         out[name]=[s.replace('{continuar}','').strip() for s in pages]
-(root/'game/dialogues/taberna.json').write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n','utf8')
+target=root/'game/dialogues/taberna.json'
+if '--check' in sys.argv:
+    if json.loads(target.read_bytes())!=out:raise SystemExit('El diálogo editable difiere de la importación.')
+else:target.write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n','utf8')
