@@ -26,6 +26,7 @@ def test_rules(page,origin,source):
     assert page.is_visible('#ruleTools') and not page.is_checked('#ruleEnabled')
     page.check('#ruleEnabled')
     assert page.is_disabled('#ruleExpected') and page.is_disabled('#ruleValue')
+    assert page.is_disabled('#addCondition')
     page.fill('#ruleRequired','llave')
     assert page.is_disabled('#save')
     page.fill('#ruleBlocked','Falta llave')
@@ -45,10 +46,12 @@ def test_rules(page,origin,source):
         assert saved.value.ok,saved.value.text()
         assert saved.value.request.post_data_json['rule']==value
         page.wait_for_selector('#status:text("Guardado.")')
+        current=json.loads(target.read_bytes())
+        obj=next(obj for obj in current['objects'] if obj['id']==89)
+        if value is None:assert 'rule' not in obj
+        else:assert obj.pop('rule')==value
+        assert current==before
     save_rule(rule)
-    current=json.loads(target.read_bytes())
-    assert next(obj for obj in current['objects'] if obj['id']==89).pop('rule')==rule
-    assert current==before
 
     def payload(path,number):
         data=page.request.get(origin+'/room/'+path.stem).json()
@@ -59,23 +62,64 @@ def test_rules(page,origin,source):
         return page.request.post(origin+'/save-room',headers={'Origin':origin},data=data)
     raw=target.read_bytes()
     editable=payload(target,89)
+    extra=[dict(required=f'pista_{i}',expected=i%2==0) for i in range(8)]
     for invalid in (dict(required='Llave'),dict(change='a'*25),dict(change='dos-llaves'),
-                    dict(blocked=''),dict(success='@'),dict(blocked='x'*73),dict(expected=1),dict(value='true')):
+                    dict(blocked=''),dict(success='@'),dict(blocked='x'*73),dict(expected=1),dict(value='true'),
+                    dict(mode='all'),dict(extra=extra[:1]),dict(mode='none',extra=extra[:1]),
+                    dict(mode='all',extra=[]),dict(mode='any',extra=extra),
+                    dict(mode='all',extra=extra[:1],required='',expected=True,blocked=''),
+                    dict(mode='any',extra=[dict(required='llave',expected=True)]),
+                    dict(mode='all',extra=[extra[0],dict(extra[0],expected=False)]),
+                    dict(mode='all',extra=[dict(extra[0],expected=1)]),
+                    dict(mode='any',extra=[dict(extra[0],required='Pista')]),
+                    dict(mode='all',extra=[dict(extra[0],change='otra')])):
         assert post(dict(editable,rule={**rule,**invalid})).status==400,invalid
     for path,number in ((source,89),(target,0)):
         assert post(dict(payload(path,number),rule=rule)).status==400
     assert target.read_bytes()==raw and source.read_bytes()==original
     # Un cliente que solo actualiza coordenadas debe conservar la regla.
     assert post(editable).ok and target.read_bytes()==raw
-    page.reload()
-    page.wait_for_selector('#path:text("0038.json")')
-    page.select_option('#room',room)
-    page.wait_for_selector(f'#path:text("{room}.json")')
-    page.click('#list button[value="89"]')
-    assert page.is_checked('#ruleEnabled') and page.is_disabled('#save')
-    for key,value in rule.items():
-        expected=str(value).lower() if isinstance(value,bool) else value
-        assert page.input_value('#rule'+key.capitalize())==expected,key
+    rows=page.locator('#extraConditions .extraCondition')
+    def reopen(mode=None,conditions=()):
+        page.reload()
+        page.wait_for_selector('#path:text("0038.json")')
+        page.select_option('#room',room)
+        page.wait_for_selector(f'#path:text("{room}.json")')
+        page.click('#list button[value="89"]')
+        assert page.is_checked('#ruleEnabled') and page.is_disabled('#save')
+        for key,value in rule.items():
+            expected=str(value).lower() if isinstance(value,bool) else value
+            assert page.input_value('#rule'+key.capitalize())==expected,key
+        assert rows.count()==len(conditions)
+        if mode:assert page.input_value('#ruleMode')==mode
+        for i,condition in enumerate(conditions):
+            assert rows.nth(i).locator('.extraRequired').input_value()==condition['required']
+            assert rows.nth(i).locator('.extraExpected').input_value()==str(condition['expected']).lower()
+    reopen()
+    for i,condition in enumerate(extra[:7]):
+        page.click('#addCondition')
+        assert page.is_disabled('#save')
+        field=rows.last.locator('.extraRequired')
+        if i<2:
+            field.fill('llave' if i==0 else 'pista_0')
+            assert page.is_disabled('#save')
+        field.fill(condition['required'])
+        rows.last.locator('.extraExpected').select_option(str(condition['expected']).lower())
+    assert page.is_disabled('#addCondition')
+    page.select_option('#ruleMode','all')
+    save_rule(dict(rule,mode='all',extra=extra[:7]))
+    reopen('all',extra[:7])
+    rows.first.locator('.removeCondition').click()
+    page.select_option('#ruleMode','any')
+    page.click('#undo')
+    assert rows.count()==7 and page.input_value('#ruleMode')=='all' and page.is_disabled('#save')
+    for _ in range(6):rows.first.locator('.removeCondition').click()
+    page.select_option('#ruleMode','any')
+    save_rule(dict(rule,mode='any',extra=extra[6:7]))
+    reopen('any',extra[6:7])
+    rows.first.locator('.removeCondition').click()
+    save_rule(rule)
+    reopen()
     page.uncheck('#ruleEnabled')
     page.click('#undo')
     assert page.is_checked('#ruleEnabled') and page.is_disabled('#save')

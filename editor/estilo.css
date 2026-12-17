@@ -125,6 +125,17 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #ruleFields label{display:grid;gap:4px;min-width:0}
 #ruleFields select:disabled{background:#e5ebf1;cursor:default}
 #ruleFields #ruleHelp.error{color:#a12729;font-weight:600}
+#extraConditions:not(:empty){display:grid;gap:12px}
+#extraConditions:empty,#ruleFields #ruleModeField[hidden]{display:none}
+#extraConditions .extraCondition{display:grid;grid-template-columns:1fr minmax(145px,32%) auto;align-items:end;gap:12px}
+#extraConditions .removeCondition{color:#982536}
+#ruleFields .ruleActions{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+#addCondition{background:#e2eef2}
+@media(max-width:540px){
+ #extraConditions .extraCondition{grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #extraConditions label:first-child{grid-column:1/-1}
+ #ruleModeField{width:100%}
+}
 .rulePair{display:grid;grid-template-columns:1fr minmax(145px,32%);gap:12px}
 @media(max-width:480px){.rulePair{grid-template-columns:1fr}}
 

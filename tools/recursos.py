@@ -46,6 +46,9 @@ def costume(name,key,info=None):
 def workshop_rule(rule):
     fields=[json.dumps(rule[k]) for k in ('required','expected','change','value')]
     fields+=['U'+json.dumps(rule.get(k,''),ensure_ascii=False) for k in ('blocked','success')]
+    if 'extra' in rule:
+        fields.append('true' if rule['mode']=='any' else 'false')
+        fields.append(seq(seq([json.dumps(c['required']),json.dumps(c['expected'])]) for c in rule['extra']))
     return seq(fields)
 
 def workshop_actors(name,data,costumes):
@@ -763,7 +766,9 @@ def export():
         room(path.stem)
         emit('}')
         entries.append(seq(['U'+json.dumps(path.stem+' '+data['name'],ensure_ascii=False),'&'+label+'::scene']))
-    emit('struct Rule{std::string required; bool expected; std::string change; bool value; std::u32string blocked,success;};')
+    emit('struct Condition{std::string required; bool expected;};')
+    emit('struct Rule{std::string required; bool expected; std::string change; bool value; '
+         'std::u32string blocked,success; bool any=false; std::vector<Condition> extra{};};')
     emit('inline const std::map<std::pair<int,int>,Rule> rules={')
     for key,rule in rules.items():
         emit(seq([seq(key),workshop_rule(rule)])+',')

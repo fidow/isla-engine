@@ -18,10 +18,36 @@ $('exitRoom').onchange=refresh
 $('objectName').oninput=refresh
 $('ruleTools').oninput=refresh
 const ruleHint=$('ruleHelp').textContent
+const ruleName=/^[a-z][a-z0-9_]{0,23}$/
+const maxExtra=7
+function appendCondition({required='',expected=true}={}){
+  const row=$('conditionTemplate').content.firstElementChild.cloneNode(true)
+  const field=row.querySelector('.extraRequired')
+  field.value=required
+  row.querySelector('.extraExpected').value=String(expected)
+  row.querySelector('.removeCondition').onclick=()=>{
+    const neighbor=row.nextElementSibling||row.previousElementSibling
+    row.remove()
+    if(!$('extraConditions').childElementCount)$('ruleMode').value='all'
+    refresh()
+    const target=neighbor?.querySelector('.extraRequired')||($('addCondition').disabled?$('ruleRequired'):$('addCondition'))
+    target.focus()
+  }
+  $('extraConditions').append(row)
+  return field
+}
+$('addCondition').onclick=()=>{
+  const field=appendCondition()
+  refresh()
+  field.focus()
+}
 function writeRule(rule){
   $('ruleEnabled').checked=!!rule
   $('ruleRequired').value=rule?.required??''
   $('ruleExpected').value=String(rule?.expected??true)
+  $('ruleMode').value=rule?.mode??'all'
+  $('extraConditions').replaceChildren()
+  for(const entry of rule?.extra??[])appendCondition(entry)
   $('ruleChange').value=rule?.change??''
   $('ruleValue').value=String(rule?.value??true)
   $('ruleBlocked').value=rule?.blocked??''
@@ -30,15 +56,28 @@ function writeRule(rule){
 function readRule(){
   if($('ruleTools').hidden||!$('ruleEnabled').checked)return null
   const required=$('ruleRequired').value,change=$('ruleChange').value
-  return {required,expected:!required||$('ruleExpected').value==='true',
+  const rule={required,expected:!required||$('ruleExpected').value==='true',
     change,value:!change||$('ruleValue').value==='true',
     blocked:$('ruleBlocked').value.trim(),success:$('ruleSuccess').value.trim()}
+  if($('extraConditions').childElementCount){
+    rule.mode=$('ruleMode').value
+    rule.extra=Array.from($('extraConditions').children,row=>({
+      required:row.querySelector('.extraRequired').value,
+      expected:row.querySelector('.extraExpected').value==='true'
+    }))
+  }
+  return rule
 }
 function ruleError(rule){
   if(!rule)return ''
-  const {required,change,blocked,success}=rule
-  if([required,change].some(name=>name&&!/^[a-z][a-z0-9_]{0,23}$/.test(name)))
+  const {required,change,blocked,success,extra=[]}=rule
+  if(extra.length&&!required)return 'Escribe la primera condición o quita las condiciones adicionales.'
+  if(extra.length>maxExtra)return 'Puedes combinar hasta ocho condiciones.'
+  const names=[required,...extra.map(entry=>entry.required)]
+  if(extra.length&&names.includes(''))return 'Escribe el nombre de cada condición adicional o quítala.'
+  if([...names,change].some(name=>name&&!ruleName.test(name)))
     return 'Usa hasta 24 caracteres (a-z, 0-9 y _). Empieza por una letra minúscula.'
+  if(new Set(names).size!==names.length)return 'Cada condición debe usar un nombre de estado distinto.'
   if([blocked,success].some(text=>[...text].length>72||/[@\p{C}\p{Zl}\p{Zp}]|[^\S ]/u.test(text)))
     return 'Usa hasta 72 caracteres imprimibles por mensaje, sin @.'
   if(required&&!blocked)return 'Escribe qué decir si no se cumple la condición.'
@@ -49,6 +88,8 @@ function ruleError(rule){
 function refreshRule(){
   const rule=readRule()
   $('ruleFields').hidden=!rule
+  $('ruleModeField').hidden=!rule?.extra
+  $('addCondition').disabled=!rule||!ruleName.test(rule.required)||(rule.extra?.length??0)>=maxExtra
   $('ruleExpected').disabled=!rule?.required
   $('ruleValue').disabled=!rule?.change
   if(!rule?.required)$('ruleExpected').value='true'
@@ -60,7 +101,11 @@ function refreshRule(){
 }
 function ruleChanged(){
   const rule=readRule(),before=original[10]
-  return rule?(!before||Object.keys(rule).some(key=>rule[key]!==before[key])):!!before
+  if(!rule||!before)return !!rule!==!!before
+  if(Object.keys(rule).some(key=>key!=='extra'&&rule[key]!==before[key]))return true
+  const rows=rule.extra??[],saved=before.extra??[]
+  return rows.length!==saved.length||rows.some(({required,expected},i)=>
+    required!==saved[i].required||expected!==saved[i].expected)
 }
 function draft(){return room?.background&&selected>0&&!room.objects.some(o=>o.id===selected)}
 function changed(){return maze.active?maze.changed():paths.active?paths.changed():original&&(draft()||ruleChanged()||$('objectName').value!==original[9]||coords().some((v,i)=>v!==original[i])||$('distance').checked!==original[7]||$('exitRoom').value!==original[8])}
@@ -83,9 +128,10 @@ function refresh(){
   const missingName=!$('objectNameField').hidden&&!$('objectName').value.trim()
   const problem=refreshRule()
   const valid=!missingName&&!problem&&values.every(Number.isInteger)&&x>=0&&y>=0&&w>0&&h>0&&x+w<=room.width&&y+h<=room.height&&destination
-  $('undo').disabled=!changed()
-  $('save').disabled=busy||!changed()||!valid
-  status(missingName?'Escribe el nombre del objeto.':problem?problem:!valid?'Revisa las coordenadas y el tamaño de la zona.':changed()?'Cambios sin guardar':
+  const dirty=changed()
+  $('undo').disabled=!dirty
+  $('save').disabled=busy||!dirty||!valid
+  status(missingName?'Escribe el nombre del objeto.':problem?problem:!valid?'Revisa las coordenadas y el tamaño de la zona.':dirty?'Cambios sin guardar':
     ay>=room.height?'El destino original queda fuera de la imagen. Se conserva al editar la zona.':'',!valid)
   maze.paint()
   if($('walk').checked){
@@ -133,7 +179,9 @@ function choose(obj){
   $('ruleTools').hidden=!room.background||selected<=0
   $('ruleNames').replaceChildren()
   if(!$('ruleTools').hidden){
-    const names=new Set(room.objects.flatMap(o=>[o.rule?.required,o.rule?.change]).filter(Boolean))
+    const choices=(room.actors??[]).flatMap(actor=>actor.dialogue?.choices??[])
+    const names=new Set([...room.objects,...choices].flatMap(({rule})=>
+      rule?[rule.required,rule.change,...(rule.extra??[]).map(entry=>entry.required)]:[]).filter(Boolean))
     for(const name of [...names].sort())$('ruleNames').append(new Option(name,name))
   }
   $('exitRoom').replaceChildren(new Option('Sin cambio de sala',''))

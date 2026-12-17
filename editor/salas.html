@@ -145,6 +145,23 @@
           <label>Exigir condición<input id="ruleRequired" list="ruleNames" placeholder="Sin condición" autocomplete="off" spellcheck="false"></label>
           <label>Estado necesario<select id="ruleExpected"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
         </div>
+        <div id="extraConditions"></div>
+        <template id="conditionTemplate">
+          <div class="extraCondition">
+            <label>Condición adicional<input class="extraRequired" list="ruleNames" placeholder="Nombre del estado" autocomplete="off" spellcheck="false" required></label>
+            <label>Estado necesario<select class="extraExpected"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+            <button type="button" class="removeCondition">Quitar</button>
+          </div>
+        </template>
+        <div class="ruleActions">
+          <button type="button" id="addCondition">+ Añadir condición</button>
+          <label id="ruleModeField" hidden>Permitir la acción si se cumple
+            <select id="ruleMode">
+              <option value="all">Cada una de las condiciones</option>
+              <option value="any">Al menos una condición</option>
+            </select>
+          </label>
+        </div>
         <label>Si no se cumple<input id="ruleBlocked" placeholder="Falta la llave." autocomplete="off"></label>
         <div class="rulePair">
           <label>Cambiar estado de<input id="ruleChange" list="ruleNames" placeholder="Sin cambio" autocomplete="off" spellcheck="false"></label>

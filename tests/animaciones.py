@@ -228,7 +228,8 @@ def save_actors(server, temp):
     # primera pregunta, que permanece oculta al comienzo de la prueba F7.
     questions = [
         dict(question="¿Cierras el cofre?", answer="Cerrado.",
-             rule=dict(required="abierta", expected=True, change="abierta", value=False)),
+             rule=dict(required="abierta", expected=True, change="abierta", value=False,
+                       mode="any", extra=[dict(required="permiso", expected=True)])),
         dict(question="¿Me das la llave?", answer="Aquí tienes.",
              rule=dict(required="llave", expected=False, change="llave", value=True)),
         dict(question="¿Una pista?", answer="Mira en el cofre.",
@@ -253,7 +254,9 @@ def save_actors(server, temp):
     request(server, "/save-room", dict(room=copy["id"], revision=saved["revision"], id=496,
             title="Cofre", coords=[272, 0, 48, 112, 241, 106, 1], interactAtDistance=True,
             rule=dict(required="llave", expected=True, change="abierta", value=True,
-                      blocked="Falta llave", success="Cofre abierto")))
+                      mode="all", extra=[dict(required="pista", expected=True),
+                                         dict(required="sellado", expected=False)],
+                      blocked="Falta un requisito", success="Cofre abierto")))
 
 
 def check_cpp(temp, data):
@@ -287,7 +290,7 @@ def check_cpp(temp, data):
                 '{{U"¿Dónde estamos?",U"En la isla."},{U"¿Qué hora es?",U"Es mediodía."}}}}') in placements
         assert '{&costume0075,1023,{0,0},{U"Sol",U"¡Hola!",{}}}' in placements
         assert '{U"¿Me das la llave?",U"Aquí tienes.",{"llave",false,"llave",true,U"",U""}}' in placements
-        assert '{U"¿Cierras el cofre?",U"Cerrado.",{"abierta",true,"abierta",false,U"",U""}}' in placements
+        assert '{U"¿Cierras el cofre?",U"Cerrado.",{"abierta",true,"abierta",false,U"",U"",true,{{"permiso",true}}}}' in placements
         assert '{U"¿Y el faro?",U"Hablemos del faro.",{},"inicio","faro"}' in placements
         assert '{U"Volvamos.",U"Vale.",{},"faro","inicio"}' in placements
         assert '{U"Aquí está la llave.",U"Adiós.",{"llave",true,"llave",false,U"",U""},"faro","fin"}' in placements

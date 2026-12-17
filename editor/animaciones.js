@@ -329,15 +329,32 @@ $('trackDialog').oncancel=e=>{if($('trackForm').inert)e.preventDefault()}
 
 const stateName=/^[a-z][a-z0-9_]{0,23}$/
 const validStateName=name=>typeof name==='string'&&stateName.test(name)
-function validChoiceRule({rule}){
-  if(rule===undefined)return true
+const maxExtraConditions=7
+function choiceRuleError({rule}){
+  if(rule===undefined)return ''
+  const invalidName='Usa hasta 24 caracteres (a-z, 0-9 y _) y empieza por una letra.'
   const valid=(name,value)=>typeof value==='boolean'&&(name===''?value:validStateName(name))
-  return !!rule&&!!(rule.required||rule.change)&&valid(rule.required,rule.expected)&&valid(rule.change,rule.value)
+  if(!rule||(!rule.required&&!rule.change&&!rule.extra))return 'Indica una condición o un cambio.'
+  if(!valid(rule.required,rule.expected)||!valid(rule.change,rule.value))return invalidName
+  if(rule.extra===undefined&&rule.mode===undefined)return ''
+  if(!rule.required)return 'Completa la primera condición o quita las condiciones adicionales.'
+  if(!Array.isArray(rule.extra)||!rule.extra.length||rule.extra.length>maxExtraConditions)
+    return 'Puedes añadir entre una y siete condiciones a la primera.'
+  if(!['all','any'].includes(rule.mode))return 'Elige si deben cumplirse todas las condiciones o cualquiera de ellas.'
+  const names=new Set([rule.required])
+  for(const item of rule.extra){
+    if(!validStateName(item?.required)||typeof item.expected!=='boolean')return 'Completa cada condición. '+invalidName
+    if(names.has(item.required))return 'La condición «'+item.required+'» está repetida.'
+    names.add(item.required)
+  }
+  return ''
 }
 function suggestStates(){
   const names=new Set()
   function collect({rule}){
-    if(rule)for(const name of [rule.required,rule.change])if(validStateName(name))names.add(name)
+    if(!rule)return
+    for(const name of [rule.required,rule.change,...(rule.extra??[]).map(item=>item.required)])
+      if(validStateName(name))names.add(name)
   }
   cast.room.objects.forEach(collect)
   for(const actor of cast.actors)actor.dialogue?.choices.forEach(collect)
@@ -347,27 +364,66 @@ function showChoiceRule(row,choice){
   const enabled=row.querySelector('.ruleEnabled'),fields=row.querySelector('.choiceRuleFields')
   const required=row.querySelector('.ruleRequired'),expected=row.querySelector('.ruleExpected')
   const change=row.querySelector('.ruleChange'),value=row.querySelector('.ruleValue')
+  const mode=row.querySelector('.ruleMode'),extras=row.querySelector('.extraConditions')
+  const add=row.querySelector('.addCondition')
   enabled.checked=!!choice.rule
   required.value=choice.rule?.required??''
   expected.value=String(choice.rule?.expected??true)
   change.value=choice.rule?.change??''
   value.value=String(choice.rule?.value??true)
+  mode.value=choice.rule?.mode??'all'
+  function appendCondition(condition={required:'',expected:true}){
+    const item=$('extraConditionTemplate').content.firstElementChild.cloneNode(true)
+    const name=item.querySelector('.extraRequired')
+    name.value=condition.required
+    item.querySelector('.extraExpected').value=String(condition.expected)
+    item.querySelector('.removeCondition').onclick=()=>{
+      const neighbour=item.nextElementSibling||item.previousElementSibling
+      item.remove()
+      update()
+      const focus=neighbour?.querySelector('.extraRequired')??(add.disabled?required:add)
+      focus.focus()
+    }
+    extras.append(item)
+    return name
+  }
+  for(const condition of choice.rule?.extra??[])appendCondition(condition)
   function sync(){
     fields.hidden=!enabled.checked
+    const count=extras.childElementCount
+    add.disabled=!validStateName(required.value)||count>=maxExtraConditions
+    row.querySelector('.modeField').hidden=!count
+    if(!count)mode.value='all'
+    Array.from(extras.children).forEach((item,index)=>{
+      item.querySelector('.removeCondition').setAttribute('aria-label','Quitar condición '+(index+2))
+    })
     expected.disabled=!required.value
     value.disabled=!change.value
     if(expected.disabled)expected.value='true'
     if(value.disabled)value.value='true'
   }
-  sync()
-  row.querySelector('.choiceRule').oninput=()=>{
+  function update(){
     sync()
     if(enabled.checked){
       choice.rule={required:required.value,expected:expected.value==='true',
         change:change.value,value:value.value==='true'}
+      if(extras.childElementCount){
+        choice.rule.mode=mode.value
+        choice.rule.extra=Array.from(extras.children,item=>({
+          required:item.querySelector('.extraRequired').value,
+          expected:item.querySelector('.extraExpected').value==='true'
+        }))
+      }
     }else delete choice.rule
     suggestStates()
     cast.editDialogue()
+  }
+  sync()
+  row.querySelector('.choiceRule').oninput=update
+  add.onclick=()=>{
+    const field=appendCondition()
+    update()
+    field.focus()
   }
 }
 const maxChoices=24
@@ -391,7 +447,8 @@ function dialogueError({dialogue}){
   for(const [i,c] of choices.entries()){
     const number='Pregunta '+(i+1)+'. '
     if(!valid(c.question,42)||!valid(c.answer,240))return number+'Escribe la pregunta y la respuesta en una sola línea cada una.'
-    if(!validChoiceRule(c))return number+'Indica una condición o un cambio. Usa hasta 24 caracteres (a-z, 0-9 y _) y empieza por una letra.'
+    const problem=choiceRuleError(c)
+    if(problem)return number+problem
     const topic=c.topic||'inicio'
     if(topic==='fin')return number+'«fin» solo se puede usar como destino.'
     if(!validStateName(topic)||(c.nextTopic&&!validStateName(c.nextTopic)))

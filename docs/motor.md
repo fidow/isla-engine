@@ -793,9 +793,32 @@ El visor detecta el dibujo del personaje y un margen junto a sus pies. Busca un 
 
 La lista opcional `actors` de una sala personalizada contiene registros como `{"costume":"0075","action":"161","x":160,"y":120}`. El ejemplo requiere crear antes la acción 161 en ese traje. El compilador comprueba que la acción contiene imágenes, valida los límites del fondo y genera una referencia al traje por cada personaje. F7 reinicia el contador de animación al entrar en la sala y cambia de fotograma cada cinco pasos. Las poses 1 a 3 permiten ver la base, la marcha o el reposo. Las demás se superponen al reposo.
 
+### Reglas con varias condiciones
+
+En una regla de F7, `required` y `expected` definen la primera comprobación. Para combinarla con otras se añaden juntos `mode` y `extra`. Por ejemplo, este objeto solo se abre si ya se obtuvo la llave y la pista y el sello está inactivo.
+
+```json
+{
+  "required": "llave", "expected": true,
+  "mode": "all",
+  "extra": [
+    {"required": "pista", "expected": true},
+    {"required": "sellado", "expected": false}
+  ],
+  "change": "abierta", "value": true,
+  "blocked": "Falta un requisito", "success": "Cofre abierto"
+}
+```
+
+El modo `all` exige todas las comprobaciones y `any` acepta una o más, incluida la primera. Ningún nombre puede repetirse entre las condiciones. Para una sola comprobación se omiten ambos campos adicionales. En una pregunta se omiten también `blocked` y `success`. La regla controla su visibilidad y el cambio se aplica al empezar la respuesta.
+
+El servidor y el generador usan `validate_rule` en `tools/ramas.py`. El generador guarda el modo en `Rule::any` y hasta siete comprobaciones adicionales en `Rule::extra`. El visor F7 evalúa ambas clases de reglas con `Preview::matches`. La prueba del cofre comprueba las ocho combinaciones, y la de la pregunta comprueba las cuatro combinaciones de dos estados.
+
 Para contrastar los píxeles de la animación con el visor, genera los recursos de prueba en una copia temporal y compila el recorrido con C++20.
 
 ```sh
+python3 tests/condiciones.py
+python3 tests/editor_salas.py
 python3 tests/editor_actores.py
 python3 tests/animaciones.py --cxx
 g++ -std=c++20 -I. -Ibuild/prueba-actores tests/actores.cpp -o build/prueba-actores/actores

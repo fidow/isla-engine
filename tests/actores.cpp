@@ -76,13 +76,31 @@ int main(){
     preview->inspect();
     preview->draw();
     if(!preview->inspecting||!preview->flags.empty()||
-       preview->variables!=std::vector<std::string>{"abierta","llave","pista"})return 18;
+       preview->variables!=std::vector<std::string>{"abierta","llave","permiso","pista","sellado"})return 18;
     preview->inspect();
     auto copy=std::find_if(rooms.begin(),rooms.end(),[](auto& r){return r.first.ends_with(U" Copia");});
     if(copy==rooms.end())return 19;
     preview->open(int(copy-rooms.begin()));
     preview->click({290,60});preview->step();
-    if(preview->message!=U"Falta llave"||!preview->flags.empty())return 20;
+    if(preview->message!=U"Falta un requisito"||!preview->flags.empty())return 20;
+    // Las variables adicionales aparecen en el inspector aunque ninguna acción las cambie.
+    // Verifica las ocho combinaciones del cofre y las cuatro de la primera pregunta.
+    const auto& chest=rules.at({preview->index,496});
+    const auto& question=actors.at(preview->index).at(0).dialogue.choices.at(0).rule;
+    for(int bits=0;bits<8;++bits){
+        preview->flags.clear();
+        if(bits&1)preview->flags.insert("llave");
+        if(bits&2)preview->flags.insert("pista");
+        if(bits&4)preview->flags.insert("sellado");
+        if(preview->matches(chest)!=(bits==3))return 59;
+    }
+    for(int bits=0;bits<4;++bits){
+        preview->flags.clear();
+        if(bits&1)preview->flags.insert("abierta");
+        if(bits&2)preview->flags.insert("permiso");
+        if(preview->matches(question)!=(bits!=0))return 60;
+    }
+    preview->flags.clear();
     auto ask=[&](){
         if(!talk({160,120}))return false;
         preview->advance();
@@ -102,6 +120,11 @@ int main(){
     preview->draw();
     preview->advance();
     if(preview->phase!=Phase::Menu||preview->visibleChoices()!=std::vector<int>{2})return 26;
+    preview->finish();
+    preview->click({290,60});preview->step();
+    if(preview->message!=U"Falta un requisito"||preview->flags.contains("abierta"))return 61;
+    if(!talk({160,120}))return 62;
+    preview->advance();
     preview->choose(1);
     if(preview->phase!=Phase::Menu)return 27;
     preview->choose(0);

@@ -1,6 +1,7 @@
 #pragma once
 #include "engine/animation/actor.hpp"
 #include "recursos.hpp"
+#include <algorithm>
 #include <memory>
 #include <set>
 
@@ -23,7 +24,11 @@ struct Preview {
     static constexpr int choicesPerPage=3;
     int choice=0,choicePage=0;
     bool matches(const Rule& rule)const{
-        return rule.required.empty()||flags.contains(rule.required)==rule.expected;
+        if(rule.required.empty())return true;
+        const bool first=flags.contains(rule.required)==rule.expected;
+        auto met=[&](const Condition& c){return flags.contains(c.required)==c.expected;};
+        if(rule.any)return first||std::any_of(rule.extra.begin(),rule.extra.end(),met);
+        return first&&std::all_of(rule.extra.begin(),rule.extra.end(),met);
     }
     void applyChange(const Rule& rule){
         if(rule.change.empty())return;
@@ -130,6 +135,7 @@ struct Preview {
         std::set<std::string> names;
         auto collect=[&](const Rule& rule){
             if(!rule.required.empty())names.insert(rule.required);
+            for(const auto& condition:rule.extra)names.insert(condition.required);
             if(!rule.change.empty())names.insert(rule.change);
         };
         for(const auto& [key,rule]:rules)collect(rule);

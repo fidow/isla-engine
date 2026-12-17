@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.31 · Condiciones de puzles
+
+[Salas y Animaciones](editor/README.md#combinar-condiciones-en-objetos-y-preguntas) permiten exigir todas o cualquiera de hasta ocho condiciones por objeto o pregunta. El inspector de F7 incluye las variables adicionales. Las reglas anteriores conservan su formato. La validación del editor y del generador rechaza nombres repetidos y estados inválidos.
+
 ## 0.62.30 · Presentación musical
 
 **F6** y **Presentación** reproducen el [prólogo de SC 149](research/prologo.md), con el tema 110, los once destellos del logotipo, las nubes y las 17 cartelas editables. El ejecutable admite `--prologue`. La partida queda suspendida hasta el final de la música o hasta que se interrumpe la presentación.

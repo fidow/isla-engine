@@ -191,6 +191,24 @@ Ejecuta `python tests/editor_animaciones.py` para comprobar los controles y `pyt
 
 Las acciones se numeran multiplicando la pose por cuatro y sumando la orientación. Por ejemplo, la pose 40 hacia la derecha crea la acción 161. El editor permite poses de 1 a 255 y capas de 0 a 15. Las posiciones se guardan en la lista `actors` del JSON de la sala personalizada y las pistas en el JSON del traje. Editar el traje puede afectar a otras salas que lo utilicen.
 
+### Combinar condiciones en objetos y preguntas
+
+En **Salas**, selecciona un objeto de tu sala. En **Animaciones**, abre una pregunta del personaje. Activa la regla de puzle, escribe la primera variable y pulsa **Añadir condición**. Puedes comprobar hasta ocho variables distintas, cada una activa o inactiva. El selector permite exigir todas o aceptar cualquiera.
+
+Para crear un cofre con dos requisitos y un bloqueo, configura lo siguiente.
+
+| Variable | Estado necesario | Cómo probarlo |
+|---|---|---|
+| `llave` | Activo | Haz que una respuesta del personaje active la variable. |
+| `pista` | Activo | Actívala al leer una nota. |
+| `sellado` | Inactivo | Usa otra acción para sellar el cofre. |
+
+Elige **Cada una de las condiciones**, escribe un mensaje de bloqueo y activa `abierta` al abrir el cofre. Para ofrecer una pregunta a quien haya abierto el cofre o tenga permiso, exige `abierta` y `permiso` activas y elige **Cualquiera de las condiciones** en la pregunta.
+
+Guarda, recompila y abre **F7**. Con **I** puedes comprobar las variables, incluso las que solo se consultan. Las variables empiezan inactivas. Si quitas la última condición adicional, la regla se guarda en el formato de una sola condición.
+
+Cada regla admite un solo grupo y un cambio de variable. Para combinar grupos, guarda un resultado intermedio con una acción. Las reglas se aplican a las salas creadas en el editor. Las condiciones de la historia siguen en C++.
+
 ### Crear ramas de conversación
 
 En **Animaciones**, las preguntas se agrupan por **Tema**. Emplea nombres cortos como `pistas`, con un máximo de 24 caracteres. Empieza por una letra minúscula sin acento y usa solo letras minúsculas sin acentos, números y guiones bajos. Si el tema está vacío, el editor usa `inicio`. Cada conversación comienza en ese tema.

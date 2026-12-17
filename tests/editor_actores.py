@@ -67,8 +67,47 @@ def check_dialogue(page,dialogue):
             continue
         expect(row.locator('.ruleEnabled')).to_be_checked()
         for field,value in choice['rule'].items():
+            if field=='extra':continue
             expected=str(value).lower() if isinstance(value,bool) else value
             expect(row.locator('.rule'+field.capitalize())).to_have_value(expected)
+        conditions=choice['rule'].get('extra',[])
+        extras=row.locator('.extraCondition')
+        expect(extras).to_have_count(len(conditions))
+        if conditions:expect(row.locator('.ruleMode')).to_be_visible()
+        else:expect(row.locator('.ruleMode')).to_be_hidden()
+        for j,condition in enumerate(conditions):
+            expect(extras.nth(j).locator('.extraRequired')).to_have_value(condition['required'])
+            expect(extras.nth(j).locator('.extraExpected')).to_have_value(str(condition['expected']).lower())
+
+def compound_rule(page,dialogue):
+    row=page.locator('#actorChoices .talkPair').last
+    add=row.locator('.addCondition')
+    extras=row.locator('.extraCondition')
+    save=page.locator('#saveActors')
+    conditions=[]
+    for i in range(7):
+        add.click()
+        expect(save).to_be_disabled()
+        field=extras.last.locator('.extraRequired')
+        if i==1:
+            for name in ('llave','marca_0','no vale'):
+                field.fill(name)
+                expect(save).to_be_disabled()
+                expect(page.locator('#talkError')).not_to_be_empty()
+        name=f'marca_{i}'
+        field.fill(name)
+        expected=i%2==0
+        extras.last.locator('.extraExpected').select_option(str(expected).lower())
+        conditions.append(dict(required=name,expected=expected))
+        expect(save).to_be_enabled()
+    expect(add).to_be_disabled()
+    row.locator('.ruleMode').select_option('all')
+    row.locator('.ruleRequired').fill('')
+    expect(save).to_be_disabled()
+    row.locator('.ruleRequired').fill('llave')
+    row.locator('.ruleExpected').select_option('false')
+    dialogue['choices'][-1]['rule'].update(mode='all',extra=conditions)
+    check_dialogue(page,dialogue)
 
 def reject_invalid_choices(page,origin,target):
     raw=target.read_bytes()
@@ -90,6 +129,17 @@ def reject_invalid_choices(page,origin,target):
                     dict(rule,required='',expected=False),dict(rule,change='',value=False),
                     dict(required='',expected=True,change='',value=True)):
         reject([*choices[:-1],dict(choice,rule=invalid)])
+    extra=dict(required='mapa',expected=False)
+    for fields in (dict(mode='all'),dict(extra=[extra]),dict(mode='none',extra=[extra]),
+                   dict(mode='any',extra=[]),dict(mode='all',extra=[None]),
+                   dict(mode='any',extra=[dict(extra,required='llave')]),
+                   dict(mode='all',extra=[extra,dict(extra,expected=True)]),
+                   dict(mode='all',extra=[dict(extra,expected=0)]),
+                   dict(mode='any',extra=[dict(extra,required='')]),
+                   dict(mode='all',extra=[dict(extra,value=True)]),
+                   dict(mode='any',extra=[extra],required='',expected=True),
+                   dict(mode='all',extra=[dict(extra,required=f'n{i}') for i in range(8)])):
+        reject([*choices[:-1],dict(choice,rule=dict(rule,**fields))])
     base=dict(question='¿Algo más?',answer='Nada más.')
     for fields in (dict(topic='fin'),dict(topic='Sin espacio'),dict(topic='a'*25),
                    dict(nextTopic='perdido'),dict(nextTopic=5),dict(topic='isla',nextTopic='isla')):
@@ -254,6 +304,10 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             send(page,'#saveActors','save-actors')
             assert actors()==[dict(actor,dialogue=dialogue)]
             reject_invalid_choices(page,http.origin,target)
+            compound_rule(page,dialogue)
+            check_topics(page,dialogue)
+            send(page,'#saveActors','save-actors')
+            assert actors()==[dict(actor,dialogue=dialogue)]
             for _ in range(24-len(dialogue['choices'])):
                 page.click('#addChoice')
             expect(page.locator('#actorChoices .talkPair')).to_have_count(24)
@@ -272,6 +326,15 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             expect(page.locator('#saveActors')).to_be_disabled()
             page.click('#resetActors')
             check_dialogue(page,dialogue)
+            row=page.locator('#actorChoices .talkPair').last
+            row.locator('.ruleMode').select_option('any')
+            rule=dialogue['choices'][-1]['rule']
+            rule['mode']='any'
+            for _ in range(5):
+                row.locator('.extraCondition .removeCondition').nth(1).click()
+                rule['extra'].pop(1)
+            row.locator('.extraCondition .extraExpected').last.select_option('false')
+            rule['extra'][-1]['expected']=False
             page.locator('#actorChoices .removeChoice').nth(1).click()
             page.locator('#actorChoices .answer').first.fill('Una goleta.')
             dialogue['choices'].pop(1)
@@ -289,6 +352,12 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             bounds=small.bounding_box()
             assert bounds and bounds['x']>=-1 and bounds['x']+bounds['width']<=391,bounds
             row=mobile.locator('#actorChoices .talkPair').last
+            for _ in range(2):
+                row.locator('.extraCondition .removeCondition').first.click()
+            expect(row.locator('.ruleMode')).to_be_hidden()
+            del rule['mode'],rule['extra']
+            send(mobile,'#saveActors','save-actors')
+            assert actors()==[dict(actor,dialogue=dialogue)]
             row.locator('.ruleRequired').fill('')
             expect(row.locator('.ruleExpected')).to_be_disabled()
             row.locator('.ruleChange').fill('velero_1')

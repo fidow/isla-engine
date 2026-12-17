@@ -64,10 +64,20 @@ p.hint{margin:8px 0 16px}
 .choiceRule .talkSwitch{display:flex;color:var(--blue)}
 .choiceRuleFields:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;background:#eff5f8;border-radius:6px;margin-top:8px}
 .choiceRuleFields .hint{grid-column:1/-1;margin:0}
-.choiceState{display:grid;grid-template-columns:minmax(0,1fr) 139px;gap:10px}
+.choiceRuleFields{align-items:start}
+.choiceConditions .modeField[hidden]{display:none}
+.choiceConditions .modeField{margin-bottom:10px}
+.choiceState,.extraCondition{display:grid;grid-template-columns:minmax(0,1fr) 139px;gap:10px}
+.extraCondition{grid-template-columns:minmax(0,1fr) 139px auto;align-items:end;margin-top:10px}
+.removeCondition{color:#982536}
+.addCondition{margin-top:10px}
 .choiceState select:disabled{background:#e5ebf1;cursor:default}
 @media(max-width:870px){.choiceRuleFields:not([hidden]){grid-template-columns:minmax(0,1fr)}}
-@media(max-width:460px){.choiceState{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){
+ .choiceState,.extraCondition{grid-template-columns:minmax(0,1fr)}
+ .extraCondition{border-top:1px solid var(--line);padding-top:10px}
+ .removeCondition{justify-self:end}
+}
 @media(max-width:620px){
  .heading{flex-wrap:wrap}
  .trackFields label,.trackFields label:nth-child(2){flex-basis:100%}

@@ -12,16 +12,32 @@ def check(ok, message):
     if not ok:
         raise GraphError(message)
 
+def _validate_flag(name,state):
+    check(isinstance(name,str) and (not name or re.fullmatch('[a-z][a-z0-9_]{0,23}',name)),
+          'Usa hasta 24 letras minúsculas sin acentos, números o guiones bajos. Empieza por una letra.')
+    check(type(state) is bool and (name or state),'Revisa el estado de la variable.')
+
 def validate_rule(rule,*,dialogue=False):
     """En un diálogo, la condición controla la visibilidad y la propia respuesta es el mensaje."""
     fields={'required','expected','change','value'}
     if not dialogue:fields.update(('blocked','success'))
-    check(isinstance(rule,dict) and set(rule)==fields,'Revisa los campos de la regla.')
-    for field,boolean in [('required','expected'),('change','value')]:
-        name=rule[field]
-        check(isinstance(name,str) and (not name or re.fullmatch('[a-z][a-z0-9_]{0,23}',name)),
-              'Usa hasta 24 letras minúsculas sin acentos, números o guiones bajos. Empieza por una letra.')
-        check(type(rule[boolean]) is bool and (name or rule[boolean]),'Revisa el estado de la variable.')
+    check(isinstance(rule,dict) and set(rule) in (fields,fields|{'mode','extra'}),'Revisa los campos de la regla.')
+    _validate_flag(rule['required'],rule['expected'])
+    _validate_flag(rule['change'],rule['value'])
+    if 'extra' in rule:
+        check(rule['required'],'Añade la primera condición antes de incluir otras.')
+        check(rule['mode'] in ('all','any'),'Elige si deben cumplirse todas las condiciones o alguna.')
+        extra=rule['extra']
+        check(isinstance(extra,list) and 1<=len(extra)<=7,'Añade entre una y siete condiciones adicionales.')
+        seen={rule['required']}
+        for condition in extra:
+            check(isinstance(condition,dict) and set(condition)=={'required','expected'},
+                  'Cada condición adicional necesita una variable y su estado.')
+            name=condition['required']
+            _validate_flag(name,condition['expected'])
+            check(name,'Indica la variable de cada condición adicional.')
+            check(name not in seen,'No repitas una variable en las condiciones de la regla.')
+            seen.add(name)
     if dialogue:
         check(rule['required'] or rule['change'],'Añade una condición o un cambio a la pregunta.')
         return

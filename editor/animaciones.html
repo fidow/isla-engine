@@ -65,6 +65,13 @@
           <div id="actorChoices"></div>
           <button id="addChoice">Añadir pregunta</button>
           <span id="choiceCount" class="hint"></span>
+          <template id="extraConditionTemplate">
+            <div class="extraCondition">
+              <label>Otra condición<input class="extraRequired" list="choiceRuleNames" placeholder="Nombre del estado" autocomplete="off" spellcheck="false"></label>
+              <label>Estado necesario<select class="extraExpected"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+              <button type="button" class="removeCondition">Quitar</button>
+            </div>
+          </template>
           <template id="choiceTemplate">
             <div class="talkPair">
               <div class="choiceOrder">
@@ -80,10 +87,20 @@
               <div class="choiceRule">
                 <label class="talkSwitch"><input type="checkbox" class="ruleEnabled"> Usar regla de puzle</label>
                 <div class="choiceRuleFields" hidden>
-                  <p class="hint">La pregunta se oculta si no se cumple la condición. El cambio se aplica al mostrar la respuesta. Puedes usar solo uno de los dos.</p>
-                  <div class="choiceState">
-                    <label>Exigir condición<input class="ruleRequired" list="choiceRuleNames" placeholder="Sin condición" autocomplete="off" spellcheck="false"></label>
-                    <label>Estado necesario<select class="ruleExpected"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+                  <p class="hint">Las condiciones deciden cuándo aparece la pregunta. El cambio de estado se aplica al mostrar la respuesta. Puedes usar cualquiera de los dos por separado.</p>
+                  <div class="choiceConditions">
+                    <label class="modeField" hidden>Condiciones para mostrar la pregunta
+                      <select class="ruleMode">
+                        <option value="all">Todas las condiciones</option>
+                        <option value="any">Cualquiera de las condiciones</option>
+                      </select>
+                    </label>
+                    <div class="choiceState">
+                      <label>Exigir condición<input class="ruleRequired" list="choiceRuleNames" placeholder="Sin condición" autocomplete="off" spellcheck="false"></label>
+                      <label>Estado necesario<select class="ruleExpected"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+                    </div>
+                    <div class="extraConditions"></div>
+                    <button type="button" class="addCondition">Añadir condición</button>
                   </div>
                   <div class="choiceState">
                     <label>Cambiar estado de<input class="ruleChange" list="choiceRuleNames" placeholder="Sin cambio" autocomplete="off" spellcheck="false"></label>
