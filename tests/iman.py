@@ -123,7 +123,9 @@ with sync_playwright() as pw:
     tap(166,157)
     cross(312,88,2100)
     key('Escape')
-    page.wait_for_timeout(4500)
+    # OC 781 espera la pieza AD 53 tras los golpes y la apertura.
+    page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso'",timeout=9000)
+    page.wait_for_function("document.querySelector('#audio').textContent==='Sin música en esta escena'",timeout=4500)
     snap('iman-cajon',debug=True)
     key('l')
     cross(233,88,700)

@@ -252,6 +252,7 @@ def export():
     music('0117','endingMusic')
     music('0118','creditsMusic')
     music('0111','ghostMusic')
+    music('0053','crateMusic')
     music('0116','jungleMusic')
     music('0104','chapterMusic')
     music('0105','voyageTitleMusic')

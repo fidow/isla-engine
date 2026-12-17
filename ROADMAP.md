@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-En el [barco fantasma](game/cinematics/brillo.hpp) queda medir en DOS la duración de las pausas de SC 73 y comprobar la salida del camarote y el corte de música de cubierta.
+En el [barco fantasma](game/cinematics/brillo.hpp) queda medir en DOS la duración de las pausas de SC 73 y comprobar la salida del camarote. Falta comparar la mezcla y el ritmo de los ronquidos, los aleteos y los golpes de la bodega con la reproducción AdLib original.
 
 En el [primer plano del navegante](game/dialogues/navegante.hpp) queda comparar con DOS el ritmo de la mirada y el momento de la entrega del collar.
 

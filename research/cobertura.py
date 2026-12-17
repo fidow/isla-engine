@@ -109,6 +109,7 @@ partial(74,'EN LS200 LS201 LS202 LS203 OC766 OC767 OC768 OC769 OC770 OC771 OC775
 partial(71,'EN LS200 LS201 LS202 OC512 OC522 OC527 OC749 OC750',magnet,'Guardia dormido, herramientas y salida')
 partial(77,'OC803',ghosts,'Chirrido, manteca y apertura de la puerta')
 partial(77,'OC995',ghosts,'Lectura en dos páginas del cartel de la cubierta fantasma')
+partial(75,'LS205','game/cinematics/sonidos_barco.hpp','Sorteo de tres golpes y corte cada dos pasos al abrir el cajón')
 partial(75,'LS200 OC783',feather,'Apertura con herramientas e inspección de la raíz')
 partial(77,'OC804',feather,'Escotilla de la cubierta')
 partial(73,'EN LS200 LS201 OC760 OC761 OC762 OC763 OC764 OC765',feather,'Paso entre cubierta y bodega, literas, cosquillas y jarra')

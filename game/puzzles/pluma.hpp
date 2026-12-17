@@ -1,15 +1,19 @@
 #pragma once
 #include "game/cinematics/brillo.hpp"
+#include "game/cinematics/sonidos_barco.hpp"
 
 namespace lookout::departure {
 struct FeatherPuzzle {
     using L=Location;
     bool feather=false,jug=false;
     bool crate=false,root=false;
-    int work=0;
+    // OC 781. Cien pasos de trabajo, dos esperas de diez y la pieza AD 53.
+    static constexpr int tuneLength=(crateMusic.length*30+crateMusic.rate-1)/crateMusic.rate;
+    int work=0,fanfare=0;
+    bool hammering()const{return work>20&&work<=120;}
     int tickles=0,animation=0,chicken=0;
     static bool here(L l){return l==L::Bunks||l==L::Hull;}
-    bool busy()const{return animation>0||work>0;}
+    bool busy()const{return animation>0||work>0||fanfare>0;}
     bool valid()const{return tickles>=0&&tickles<=2&&(!tickles||feather)&&(!jug||tickles==2);}
     static void enter(Actor& h,L& room,L next,Point at,Direction facing){
         room=next;
@@ -73,7 +77,7 @@ struct FeatherPuzzle {
                 else {say("hullCrate",0);root=true;}
             }else if(crate&&order==Verb::Close)crate=false;
             else if(crate&&order==Verb::Open)say("hullCrate",8);
-            else if(used==749&&order==Verb::Use){say("hullCrate",5);work=110;}
+            else if(used==749&&order==Verb::Use){say("hullCrate",5);work=121;}
             else if(root&&look)say("hullCrate",4);
             else if(look){say("hullCrate",2);say("hullCrate",3);}
             else if(order==Verb::Open||order==Verb::Push||order==Verb::Pull){say("hullCrate",6);say("hullCrate",7);}
@@ -82,8 +86,13 @@ struct FeatherPuzzle {
         }
     }
     bool step(Dialogue& d){
+        if(fanfare){--fanfare;return true;}
         if(work){
-            if(d.empty()&&--work==0)crate=true;
+            if(d.empty()){
+                --work;
+                if(work==10)crate=true;
+                if(!work)fanfare=tuneLength;
+            }
             return true;
         }
         if(!animation)return false;
@@ -94,7 +103,7 @@ struct FeatherPuzzle {
         }
         return true;
     }
-    void draw(Screen& s,L l,const Actor& h,const Actions& actions,const Dialogue& d,int tick,bool hatch,const GhostShimmer& shimmer)const{
+    void draw(Screen& s,L l,const Actor& h,const Actions& actions,const Dialogue& d,int tick,bool hatch,const GhostShimmer& shimmer,const ShipSounds& ambient)const{
         auto& r=*findRoom(int(l));
         s.camera=std::clamp(h.pos.x-160,0,r.background.width-320);
         s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
@@ -110,16 +119,16 @@ struct FeatherPuzzle {
         }else{
             constexpr int cycle[]={0,1,2,1};
             layer(785+cycle[tick/2%4]);layer(788+cycle[tick/2%4]);
-            for(int i=0;i<3;++i)if((tick/(9+i*3)+i)%2)layer(777+i);
+            for(int i=0;i<3;++i)if(ambient.birds[i])layer(777+i);
             if(!feather)layer(780);
             if(hatch)layer(784);
             if(crate)layer(781);
             Actor{pigs,{255,143},Front,{},tick,tick%36>=20?6:0}.render(s,0,255,false);
         }
         shimmer.draw(s,h,!d.empty());
-        if(work&&d.empty()){
-            int i=(work/4)%5;
-            s.speech(lines.at("brig200")[i],h.pos.x-s.camera+i*7-14,h.pos.y-36-work%15,9+i);
+        if(hammering()&&d.empty()){
+            s.speech(lines.at("brig200")[ambient.word],h.pos.x-s.camera+ambient.offset.x,
+                     h.pos.y-40+ambient.offset.y,ambient.ink);
         }else if(chicken){
             constexpr Point birds[]={{174,111},{185,123},{213,115}};
             auto p=birds[chicken-777];

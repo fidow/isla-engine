@@ -1646,6 +1646,72 @@ int main(){
             if(effect.pose||effect.frame||effect.remaining)return 442;
         }
     }
+    // LS 201 de la sala 71 y LS 202/205 de la 75.
+    {
+        using L=lookout::Location;
+        lookout::departure::ShipSounds ship;
+        isla::audio::Effects fx;
+        for(bool talking:{false,true}){
+            for(int t=0;t<(talking?18:10);++t){
+                ship.step(L::Brig,talking,false,fx);
+                if(ship.snores||fx.active())return 445;
+            }
+            ship.step(L::Brig,false,false,fx);
+            if(ship.snores!=1||!fx.playing(effect0051))return 446;
+            int peak=1;
+            while(fx.playing(effect0051)){
+                ship.step(L::Brig,false,false,fx);
+                if(!fx.playing(effect0051))break;
+                if(ship.snores!=++peak||peak>9)return 447;
+            }
+            if(peak<3||ship.snores!=peak||fx.active())return 448;
+            for(int t=1;t<10;++t){
+                ship.step(L::Brig,false,false,fx);
+                if(ship.snores!=peak||fx.active())return 448;
+            }
+            ship.step(L::Brig,false,false,fx);
+            for(int n=peak-1;n>=0;--n){
+                if(ship.snores!=n||!fx.playing(effect0052))return 449;
+                if(n)ship.step(L::Brig,false,false,fx);
+            }
+            ship.step(L::GhostDeck,false,false,fx);
+            if(fx.active()||ship.snores)return 450;
+        }
+        const std::array<bool,3> folded{};
+        for(int t=0;t<10;++t){
+            ship.step(L::Hull,false,false,fx);
+            if(ship.birds!=folded||fx.active())return 451;
+        }
+        std::array<bool,3> seen{};
+        for(int t=0;t<300;++t){
+            auto before=ship.birds;
+            ship.step(L::Hull,false,false,fx);
+            bool cluck=false;
+            for(int i=0;i<3;++i)if(!before[i]&&ship.birds[i]){
+                seen[i]=true;
+                cluck=i!=0;
+            }
+            if(fx.playing(effect0058)!=cluck)return 452;
+            fx.stop(effect0058);
+            if(seen[0]&&seen[1]&&seen[2]&&cluck)break;
+        }
+        if(!seen[0]||!seen[1]||!seen[2])return 453;
+        int tools=0;
+        for(int t=0;t<80;++t){
+            ship.step(L::Hull,false,true,fx);
+            if(ship.birds!=folded||fx.playing(effect0058))return 454;
+            int hit=fx.playing(effect0054)?1:fx.playing(effect0055)?2:fx.playing(effect0056)?4:0;
+            if(bool(hit)!=(t%2==0))return 455;
+            tools|=hit;
+            // Silenciar el golpe permite detectar si se vuelve a iniciar al paso siguiente.
+            fx.stop(effect0054);fx.stop(effect0055);fx.stop(effect0056);
+        }
+        if(tools!=7)return 456;
+        ship.step(L::Hull,false,true,fx);
+        if(!fx.active())return 457;
+        ship.step(L::GhostDeck,false,false,fx);
+        if(fx.active()||ship.birds!=folded)return 458;
+    }
     // OC 995 de la cubierta. El cartel queda fuera del encuadre inicial.
     for(bool secondary:{true,false}){
         island=create(destinations[GhostStart]);
@@ -1726,11 +1792,31 @@ int main(){
         if(!travel(270,86,77)||!island->landing.atlas.ghosts.oiled)return 236;
         island->key('o');
         if(!travel(270,86,77)||!travel(270,86,71))return 237;
+        run(11);
+        if(island->landing.atlas.shipSounds.snores!=1||!island->effects.playing(effect0051))return 459;
         island->key('p');
         if(!travel(120,72,71)||!island->landing.atlas.magnet.tools)return 238;
         if(!travel(230,81,77)||!travel(200,124,73)||!travel(270,72,75))return 239;
         island->key('u');island->click({166,157});
-        if(!travel(312,88,75)||!island->landing.atlas.cargo.crate)return 240;
+        island->click({312,88});
+        bool heardTools=false;
+        for(int t=0;t<2000&&!island->landing.atlas.cargo.fanfare;++t){
+            island->step();
+            int work=island->landing.atlas.cargo.work;
+            if(work==10&&!island->landing.atlas.cargo.crate)return 464;
+            if(work>=21&&work<=120&&(island->effects.playing(effect0054)
+               ||island->effects.playing(effect0055)||island->effects.playing(effect0056)))heardTools=true;
+        }
+        if(!heardTools)return 460;
+        if(island->landing.atlas.cargo.fanfare<=0)return 461;
+        for(int t=0;t<2000&&island->landing.atlas.cargo.fanfare>0;++t){
+            if(!island->landing.atlas.cargo.crate||island->music()!=&lookout::crateMusic)return 462;
+            island->step();
+        }
+        if(island->landing.atlas.cargo.fanfare||island->music())return 463;
+        island=lookout::loadGame(saveGame(*island));
+        if(!island||island->location!=lookout::Location::Hull||!island->landing.atlas.cargo.crate)return 240;
+        island->draw();
         island->key('l');
         if(!travel(321-island->screen.camera,88,75)||!island->landing.atlas.cargo.root)return 241;
         auto good=saveGame(*island);

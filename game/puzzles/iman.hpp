@@ -122,7 +122,7 @@ struct MagnetPuzzle {
         }
         return true;
     }
-    void draw(Screen& s,L l,const Actor& h,const Actions& actions,const Dialogue& d,int tick,bool doorOpen,const GhostShimmer& shimmer)const{
+    void draw(Screen& s,L l,const Actor& h,const Actions& actions,const Dialogue& d,int tick,bool doorOpen,const GhostShimmer& shimmer,const ShipSounds& ambient)const{
         auto& r=*findRoom(int(l));s.camera=0;s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
         bool talking=!d.empty()&&d.current().voice==Voice::Other;
         if(l==L::Brig){
@@ -130,7 +130,8 @@ struct MagnetPuzzle {
             if(tools)layer(749);
             if(doorOpen)layer(750);
             layer(751+tick/2%3);
-            int n=std::max(0,7-std::abs(tick/4%26-8));
+            // LS 202 repite la línea de siete letras para 8 y carece de rama para 9.
+            int n=std::min(7,ambient.snores);
             if(n&&d.empty())s.speech(std::u32string(n,U'z'),70,83,3);
         }else if(l==L::CaptainRoom){
             captain.render(s,0,255,false,talking);

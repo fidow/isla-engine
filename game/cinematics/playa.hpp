@@ -465,11 +465,11 @@ struct Landing {
             return;
         }
         if(FeatherPuzzle::here(where)){
-            atlas.cargo.draw(s,where,hero,actions,text,tick,atlas.magnet.hatch,atlas.ghosts.shimmer);
+            atlas.cargo.draw(s,where,hero,actions,text,tick,atlas.magnet.hatch,atlas.ghosts.shimmer,atlas.shipSounds);
             return;
         }
         if(MagnetPuzzle::here(where)){
-            atlas.magnet.draw(s,where,hero,actions,text,tick,atlas.ghosts.rightOpen,atlas.ghosts.shimmer);
+            atlas.magnet.draw(s,where,hero,actions,text,tick,atlas.ghosts.rightOpen,atlas.ghosts.shimmer,atlas.shipSounds);
             return;
         }
         if(PlazaGate::here(where)){

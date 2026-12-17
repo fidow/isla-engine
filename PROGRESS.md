@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.87 · Sonidos del barco fantasma
+
+El guardia ronca al ritmo de las letras que aparecen sobre él. Las alas de los pollos controlan el efecto 58. Al trabajar en el cajón se detienen los aleteos, suenan los golpes de LS 205 y, después de abrirlo, se reproduce la partitura 53. La pausa final se calcula con la duración de la partitura.
+
+La cobertura parcial alcanza 1.005 de 1.152 bloques con lógica (87,2 %). Quedan 147 por revisar.
+
 ## 0.61.86 · Destellos del collar en el barco fantasma
 
 Las seis salas del barco usan el traje 51 con un ciclo de brillo independiente de los pies. Cada ciclo elige la pista de reposo o de marcha y espera un intervalo variable antes de volver a elegir. Al cambiar de sala se descarta la animación anterior. El efecto de ponerse el collar se reproduce por separado.

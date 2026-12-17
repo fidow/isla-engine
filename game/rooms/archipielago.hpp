@@ -76,6 +76,7 @@ struct Atlas {
     Catacombs caves;
     NavigatorTalk navigatorTalk;
     GhostVisit ghosts;
+    ShipSounds shipSounds;
     FeatherPuzzle cargo;
     RootReturn home;
     Wedding wedding;

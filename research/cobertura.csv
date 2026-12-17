@@ -1347,7 +1347,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 75,LS_0202,parcial,game/puzzles/pluma.hpp,"Animales, pluma, inspección de la carga y retorno",src/salas/DISK_0007/LE/LF_0075/RO/LS_0202.sc,59015e67dfb0170b409a7fde5fce939b35b2691c0a55694b656f964e91c11c8c
 75,LS_0203,parcial,game/puzzles/pluma.hpp,"Animales, pluma, inspección de la carga y retorno",src/salas/DISK_0007/LE/LF_0075/RO/LS_0203.sc,e36f8f4cce63d7ebbbb2750e52dba24806cc2faf4ea8dd2591ab3449f12d043b
 75,LS_0204,parcial,game/puzzles/pluma.hpp,"Animales, pluma, inspección de la carga y retorno",src/salas/DISK_0007/LE/LF_0075/RO/LS_0204.sc,d1ca913c4b1763053d8f495118d45a162c65381cef0e0fe6efce6b8a4dda97de
-75,LS_0205,sin revisar,,,src/salas/DISK_0007/LE/LF_0075/RO/LS_0205.sc,cc481aec7de2e78b3aed83b653c2e0377f60d872c5fb627580cf8edb9536c410
+75,LS_0205,parcial,game/cinematics/sonidos_barco.hpp,Sorteo de tres golpes y corte cada dos pasos al abrir el cajón,src/salas/DISK_0007/LE/LF_0075/RO/LS_0205.sc,cc481aec7de2e78b3aed83b653c2e0377f60d872c5fb627580cf8edb9536c410
 75,OC_0776,parcial,game/puzzles/pluma.hpp,"Animales, pluma, inspección de la carga y retorno",src/salas/DISK_0007/LE/LF_0075/RO/OC_0776.sc,0198060b97a8a04e223482ae77f25f1b525bfd3b289831db107900de11d70b71
 75,OC_0777,parcial,game/puzzles/pluma.hpp,"Animales, pluma, inspección de la carga y retorno",src/salas/DISK_0007/LE/LF_0075/RO/OC_0777.sc,20031d02c149ed02539714bf6b8ba105debac617ef276985a0d366ed73cf583d
 75,OC_0778,parcial,game/puzzles/pluma.hpp,"Animales, pluma, inspección de la carga y retorno",src/salas/DISK_0007/LE/LF_0075/RO/OC_0778.sc,67ead1a044dd939e7f8dcf326da2474c60b62e1b44cbf19c1da4afb37cc7671a

@@ -193,7 +193,11 @@ Usa **U** sobre la cabeza para guardarla si la llevas en las manos. Pulsa **Obje
 
 ## La cubierta del barco fantasma
 
-Con **F8 → Bodega → 1** puedes comprobar el brillo del collar en cubierta. Camina hacia la escotilla y pasa a las literas. El mismo efecto aparece en la bodega, el camarote, el almacén y el calabozo. El traje 51 contiene los cuadros laterales. Elige la acción 6 si Guybrush está quieto al empezar el ciclo y la 7 si camina.
+La música 111 suena en cubierta y se corta al volver al acantilado. En el calabozo, el guardia espera a que termine la conversación para iniciar un ciclo de ronquidos. Las letras sobre su cabeza acompañan los efectos 51 y 52. En **F8 → Fantasmas → 3** las tres gallinas levantan las alas. Las dos últimas activan el efecto 58 al levantarlas.
+
+Al usar las herramientas, las alas se pliegan y el juego alterna golpes de dos pasos con los efectos 54, 55 y 56. El cajón se abre tras la primera pausa. Después de la segunda suena la pieza 53. Se puede volver a interactuar una vez terminada. Los tiempos se calculan a partir de la partitura a 30 pasos por segundo.
+
+Con **F8 → Fantasmas → 1** puedes comprobar el brillo del collar en cubierta. Camina hacia la escotilla y pasa a las literas. El mismo efecto aparece en la bodega, el camarote, el almacén y el calabozo. El traje 51 contiene los cuadros laterales. Elige la acción 6 si Guybrush está quieto al empezar el ciclo y la 7 si camina.
 
 SC 73 espera 19 pasos en reposo o 6 en marcha. El motor convierte la espera aleatoria posterior de 0 a 100 unidades en 0 a 34 pasos, con el mismo criterio usado para la llegada a cubierta. Esta conversión está pendiente de medición en DOS. La fase del brillo se reinicia al cambiar de sala o cargar una partida. La posesión y el uso del collar se conservan.
 

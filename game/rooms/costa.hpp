@@ -1619,6 +1619,7 @@ public:
         }
         if(landing.atlas.home.phase==departure::RootReturn::PartFour)return &returnMusic;
         if(mapRegion(location)||location==Location::Grove)return &jungleMusic;
+        if(location==Location::Hull&&landing.atlas.cargo.fanfare)return &crateMusic;
         if(location==Location::GhostDeck)return landing.atlas.ghosts.quiet()?nullptr:&ghostMusic;
         if(location==Location::Beach)return landing.stage==departure::Landing::Title?&landingMusic:nullptr;
         if(voyage.active()){
@@ -2496,6 +2497,9 @@ public:
             int search=landing.atlas.caves.searchTicks;
             bool hadOptic=landing.atlas.hasOptic();
             landing.step(hero,location);
+            const auto& cargo=landing.atlas.cargo;
+            landing.atlas.shipSounds.step(location,!landing.text.empty(),cargo.hammering(),effects,
+                                          (cargo.work>0&&cargo.work<=20)||cargo.fanfare>0);
             landing.atlas.wedding.finale.sky.play(effects);
             if(cabin.page==fruitPage&&landing.fruit()<2)cabin.page=0;
             if(!hadOptic&&landing.atlas.hasOptic())cabin.page=6;
