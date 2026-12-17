@@ -1,5 +1,9 @@
 # Compilar y jugar con el motor independiente
 
+## Versión de referencia
+
+Durante la partida, pulsa **Ctrl+V** para mostrar durante 2,4 segundos la versión de la edición VGA española que sirvió de referencia. El número de compilación de Isla figura en el nombre del paquete. El atajo no lee el portapapeles.
+
 ## Colores del fondo
 
 [El editor](../editor/README.md#colores-de-sala) guarda pares `[color, índice del fondo]`. Cada píxel se resuelve una vez contra la paleta original. Para 0215 se aplican primero los pares de 0058 y se sobrescriben los índices que tienen una regla local. El editor cuenta píxeles del fondo fijo, por lo que un índice con cero píxeles aún puede afectar a objetos.

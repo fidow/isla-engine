@@ -1604,6 +1604,44 @@ static void checkSeaNarration(){
     }
     CHECK(seq.onDeck()&&seq.pages.empty());
 }
+static void checkCarlaDeparture(duel::carla::Visit& visit,duel::Record& record,tavern::Memory& memory,bool victory){
+    using Visit=duel::carla::Visit;
+    using Note=Visit::Note;
+    audio::Effects effects;
+    auto frame=std::make_unique<isla::Screen>(master::palette,master::foreground,lookout::font);
+    frame->camera=144;
+    frame->background(master::background,0);
+    auto empty=std::make_unique<decltype(frame->pixels)>(frame->pixels);
+    frame->tile(duel::carla::door,{360,48},0);
+    auto doorway=std::make_unique<decltype(frame->pixels)>(frame->pixels);
+    const int pixel=51*320+222;
+    auto open=frame->pixels[pixel];
+    CHECK(open!=(*empty)[pixel]);
+    // SC 113. Camina hasta 722, abre durante delay(30) y se retira durante delay(60).
+    for(int t=0;t<53;++t){
+        CHECK(visit.phase==Visit::Phase::Depart&&!visit.recruited&&visit.pages.empty());
+        CHECK(Visit::hasShirt(memory)==victory);
+        CHECK(visit.note==(t<8?Note::Door:t<23?Note::Close:Note::Finish));
+        if(t<8)CHECK((visit.readerPos==Point{384-2*t,75-t}));
+        else if(t<23)CHECK(visit.readerPos==master::approach722);
+        CHECK(effects.playing(sounds::effect0002)==(t==8));
+        CHECK(effects.playing(sounds::effect0003)==(t==23));
+        effects.stop(sounds::effect0002);
+        effects.stop(sounds::effect0003);
+        frame->background(master::background,0);
+        visit.exterior(*frame,t);
+        CHECK(frame->pixels[pixel]==(t>=8&&t<23?open:(*empty)[pixel]));
+        CHECK((frame->pixels==*empty)==(t>=23));
+        if(t>=8&&t<23)CHECK(frame->pixels!=*doorway);
+        if(t==0||t==8||t==23){
+            auto skipped=visit;
+            skipped.skip(record,memory);
+            CHECK(!skipped.active()&&skipped.inside&&!skipped.recruited&&Visit::hasShirt(memory)==victory);
+        }
+        visit.step(record,memory,effects);
+    }
+    CHECK(!visit.active()&&visit.inside&&!visit.recruited&&Visit::hasShirt(memory)==victory);
+}
 static void checkDuelMenus(){
     using E=duel::Encounter;
     duel::Record history;
@@ -3145,7 +3183,11 @@ int main(){
                 if(battle.fight.finished())player.skip();
             }
             CHECK(carla.phase==Visit::Phase::Reward||carla.phase==Visit::Phase::Defeat);
-            player.skip();player.skip();player.draw();
+            bool victory=carla.phase==Visit::Phase::Reward;
+            player.skip();
+            CHECK(saveGame(player).empty());
+            checkCarlaDeparture(carla,history,player.barTalk.memory,victory);
+            player.draw();
             CHECK(!carla.active()&&carla.inside);
             auto copy=loadGame(saveGame(player));
             CHECK(copy&&saveGame(*copy)==saveGame(player));
@@ -3209,6 +3251,8 @@ int main(){
         gate.skip(novice,memory);
         CHECK(gate.phase==duel::carla::Visit::Phase::Defeat&&novice.defeats==1);
         CHECK(!gate.hasShirt(memory));
+        gate.skip(novice,memory);
+        checkCarlaDeparture(gate,novice,memory,false);
     }
     duel::Contest first{false};
     CHECK(first.prompt(learned,[](int){return int(Word::saludo);}));

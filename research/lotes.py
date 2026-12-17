@@ -3,7 +3,7 @@ from collections import defaultdict
 from pathlib import Path
 import csv, hashlib, json, re, sys
 
-from bloques import DATA, STOP
+from bloques import DATA, STOP, CACHE
 
 base = Path(__file__).resolve().parent
 pending = 'sin revisar'
@@ -41,7 +41,7 @@ def analyse():
         rows = list(csv.DictReader(f))
     keys = {(int(r['sala_de_archivo']),r['bloque']) for r in rows}
     families = defaultdict(list)
-    empty, doors, stops = [], [], []
+    empty, doors, stops, resources = [], [], [], []
     for r in rows:
         path = base.parent/r['origen']
         source = path.read_bytes()
@@ -55,6 +55,11 @@ def analyse():
         if state==STOP:
             if not only_stop(source.decode('latin1')):raise ValueError(ref)
             stops.append(ref)
+        elif state==CACHE:
+            if len(code)<2 or code[-1] not in ('halt();','stopObjectCode();') or not all(
+                re.fullmatch(r'Resource[.](?:load|lock|unlock)(?:Costume|Script|Room|Sound)[(][0-9]+[)];',s)
+                for s in code[:-1]):raise ValueError(ref)
+            resources.append(ref)
         elif state==DATA:
             if code or not name.startswith('OC_'):raise ValueError(ref)
             empty.append(ref)
@@ -78,7 +83,7 @@ def analyse():
     unique = len(individual)
     partial=sum(r['estado']=='parcial' for r in rows)
     logical=len(rows)-len(empty)-len(stops)
-    totals = dict(listados=len(rows), con_logica=logical, parciales=partial,
+    totals = dict(listados=len(rows), con_logica=logical, parciales=partial, solo_recursos=len(resources),
                   pendientes=sum(r['estado']==pending for r in rows),
                   sin_instrucciones=len(empty), solo_fin=len(stops), con_logica_por_revisar=repeated+unique,
                   formas_repetidas=len(groups),
@@ -86,8 +91,8 @@ def analyse():
                   transiciones_directas=len(doors),
                   transiciones_pendientes=sum(d['estado']==pending for d in doors))
     assert totals['pendientes']==repeated+unique
-    assert partial+totals['pendientes']==logical
-    return dict(resumen=totals,transiciones=doors,familias=groups,individuales=individual,sin_instrucciones=empty,solo_fin=stops)
+    assert partial+len(resources)+totals['pendientes']==logical
+    return dict(resumen=totals,solo_recursos=resources,transiciones=doors,familias=groups,individuales=individual,sin_instrucciones=empty,solo_fin=stops)
 
 def report(check):
     data = analyse()
@@ -102,7 +107,7 @@ def report(check):
     totals=data['resumen']
     for label,count,total in [
         ('Listados con alguna revisión',totals['listados']-totals['pendientes'],totals['listados']),
-        ('Lógica con asociación parcial',totals['parciales'],totals['con_logica']),
+        ('Bloques con instrucciones y asociación parcial',totals['parciales'],totals['con_logica']),
         ('Datos o terminaciones verificados',totals['sin_instrucciones']+totals['solo_fin'],totals['listados'])
     ]:
         print(f'{label}  {count}/{total}  {100*count/total:.2f} %')

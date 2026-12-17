@@ -2,7 +2,7 @@
 from pathlib import Path
 from collections import Counter
 import csv,hashlib,io,re,sys
-from bloques import DATA,STOP,CONTROL,report
+from bloques import DATA,STOP,CONTROL,CACHE,report
 
 root=Path(__file__).resolve().parents[1]
 src=root/'src/salas'
@@ -24,6 +24,7 @@ def partial(room,names,code,feature):
         if not (root/code).is_file():raise FileNotFoundError(code)
         links[key]=(code,feature)
 
+partial(10,'SC20','engine/platform/main.cpp','Ctrl+V consume la tecla y muestra en tinta 9 la cadena 28 de la edición española VGA')
 coast='game/rooms/costa.hpp'
 for room,scene in [(9,'Pasillo del barco'),(43,'Exterior del gimnasio'),
                    (60,'Interior del gimnasio'),(69,'Santuario')]:
@@ -550,7 +551,8 @@ for key,path in blocks.items():
         if key in links:raise ValueError(f'Bloque sin lógica con asociación C++ {key}')
         state=kind
         code=''
-        feature=('Objeto sin verbos locales. Metadatos cotejados con el JSON de sala' if kind==DATA
+        feature=('Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo' if kind==CACHE else
+                 'Objeto sin verbos locales. Metadatos cotejados con el JSON de sala' if kind==DATA
                  else 'Una instrucción de terminación sin acción de juego')
     counts[state]+=1
     writer.writerow([*key,state,code,feature,path.relative_to(root).as_posix(),hashlib.sha256(path.read_bytes()).hexdigest()])

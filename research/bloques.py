@@ -12,6 +12,7 @@ DATA='datos verificados'
 STOP='solo fin verificado'
 EMPTY='cabecera sin cuerpo'
 CONTROL='con instrucciones'
+CACHE='solo gestión de recursos'
 transform=bytes(n^0x69 for n in range(256))
 
 def require(ok,where):
@@ -91,6 +92,21 @@ def parse_header(header, number):
                 width=header[11]*8,height=header[17]&248,parent=header[12],
                 approach=list(struct.unpack_from('<hh',header,13)),facing=header[17]&3,verbs=[])
 
+def cache_ops(payload):
+    """Solo secuencias lineales de órdenes de recurso con argumento inmediato."""
+    names={1:'loadScript',2:'loadSound',3:'loadCostume',9:'lockScript',
+           10:'lockSound',11:'lockCostume',13:'unlockScript',14:'unlockSound',
+           15:'unlockCostume',16:'unlockRoom'}
+    if len(payload)<4 or len(payload)%3!=1 or payload[-1] not in (0,160):
+        return []
+    ops=[]
+    for offset in range(0,len(payload)-1,3):
+        opcode,action,number=payload[offset:offset+3]
+        if opcode!=12 or action not in names:
+            return []
+        ops.append((names[action],number))
+    return ops
+
 def classify(name,body,text):
     rows=text.splitlines()
     require(len(rows)>=3 and rows[0].startswith('header ') and rows[1].startswith('# '),name)
@@ -116,10 +132,18 @@ def classify(name,body,text):
         expected={0:'0000: halt();',160:'0000: stopObjectCode();'}
         require(len(rows)==4 and rows[2]==expected.get(body[-1]),name)
         return STOP
+    ops=cache_ops(body[len(header):]) if kind!='OC' else []
+    if ops:
+        lines=[f'{i*3:04X}: Resource.{action}({n});' for i,(action,n) in enumerate(ops)]
+        stop='halt' if body[-1]==0 else 'stopObjectCode'
+        lines.append(f'{end-1:04X}: {stop}();')
+        require(rows[2:-1]==lines,name)
+        return CACHE
     return CONTROL
 
 def audit(base=root):
     records=index_disks(base/'MONKEY')
+    scripts={int(name[3:]) for _,name in records if name.startswith('SC_')}
     rooms={}
     evidence=io.StringIO()
     writer=csv.writer(evidence,lineterminator='\n')
@@ -138,6 +162,15 @@ def audit(base=root):
         else:
             path=folder/(name+'.sc')
             result=classify(name,body,path.read_text('utf8'))
+            if result==CACHE:
+                for action,n in cache_ops(body[7 if name.startswith('LS') else 6:]):
+                    folders={'Costume':['assets/animations'],'Room':['game/rooms'],
+                             'Sound':['assets/sounds','assets/music']}
+                    if action.endswith('Script'):
+                        require(n in scripts,(number,name,action,n))
+                    else:
+                        paths=next(paths for suffix,paths in folders.items() if action.endswith(suffix))
+                        require(any((base/p/f'{n:04}.json').is_file() for p in paths),(number,name,action,n))
             if result==DATA:
                 if number not in rooms:
                     scene=json.loads((base/f'game/rooms/{number:04}.json').read_bytes())

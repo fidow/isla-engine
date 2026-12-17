@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.77 · Regreso de Carla y versión VGA
+
+Tras el duelo, Carla camina hasta la puerta 722. Al llegar suena la apertura. Quince pasos después se cierra la puerta y suena el cierre. Tras otros treinta pasos se recupera el control. La despedida y la visita sin espada comparten la salida. Ctrl+V muestra la cadena 28 de SC 1 en tinta 9, como indica SC 20.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `version_vga.py`, `carla.py` y `carta_carla.py`. Se comprobó el color del texto y la restauración del fondo al terminar el aviso.
+
+La revisión abarca 1641 de 1649 listados. Hay 1134 asociaciones parciales con C++, 497 bloques de datos o terminaciones y 10 bloques de gestión de recursos cotejados con los discos. Quedan ocho pendientes. No se ha medido la equivalencia completa.
+
 ## 0.62.76 · Editor de colores
 
 Desde Salas se pueden editar las sustituciones del modo 4, comparar el fondo con VGA y guardar los cambios con control de revisiones. El catálogo incluye 81 fondos y la variante 0215.

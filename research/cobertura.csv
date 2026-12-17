@@ -30,7 +30,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0017,parcial,game/rooms/meathook.hpp,"Modo 7 en la casa de Meathook, cambio de verbos normales a especiales",src/salas/DISK_0001/LE/LF_0010/SC_0017.sc,cc3bcfd018e599c3ec9278c06b04d373169d2f5afd8120d7787ce82a75cf7a56
 10,SC_0018,parcial,game/rooms/costa.hpp,"Receta y avistamiento en modo 1 con cancelación y panel oculto, despertar en modo 2 conservando la orden",src/salas/DISK_0001/LE/LF_0010/SC_0018.sc,6c7f33940fc2fe4341854b9284835499a5543d7feaa648c0ba9d647bda354916
 10,SC_0019,parcial,game/rooms/costa.hpp,"Fin de receta y avistamiento con panel, orden y cámara de la escena, fin del despertar sin cancelar la orden",src/salas/DISK_0001/LE/LF_0010/SC_0019.sc,9526f25a1b071b62cfcdccbd79e21c5684f638aa3fcbbb3ab4ffef82e85080c9
-10,SC_0020,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0020.sc,6aec113197ede7b30796ea8032038b39bb32805d14e50e510947c2cc584efe35
+10,SC_0020,parcial,engine/platform/main.cpp,Ctrl+V consume la tecla y muestra en tinta 9 la cadena 28 de la edición española VGA,src/salas/DISK_0001/LE/LF_0010/SC_0020.sc,6aec113197ede7b30796ea8032038b39bb32805d14e50e510947c2cc584efe35
 10,SC_0021,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0001/LE/LF_0010/SC_0021.sc,3c9fcfaaac8942b6679b6f71eaa8a7ddba059a89edfec9c2733d19c3aa1cada8
 10,SC_0022,parcial,game/rooms/meathook.hpp,"Doce verbos especiales del ave, posiciones, etiquetas y atajos",src/salas/DISK_0001/LE/LF_0010/SC_0022.sc,f8e7101f088e3eedb8a99524abe290c132463a6cf5f261aa03669abec919ebc1
 10,SC_0023,parcial,game/rooms/costa.hpp,Sugerencias al pasar el cursor sobre objetos y filtrado de destinos para Hablar a y Dar. Pendientes actores superpuestos y cambios de clase.,src/salas/DISK_0001/LE/LF_0010/SC_0023.sc,2f7873a2c85485531bcbeac7ac8d7d5155b783bc5d7e7f46d5559948309bac4c
@@ -56,7 +56,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 33,LS_0200,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/RO/LS_0200.sc,1f6d3c5a4acb9bf2c8a8523380a7267bea5e745222a5356959502633916b3c4d
 33,LS_0201,parcial,game/cinematics/muelle.hpp,Límites de cámara de las dos salidas del primer plano y liberación al abandonar la franja de entrada,src/salas/DISK_0001/LE/LF_0033/RO/LS_0201.sc,1251393bed817151444032fc5dcb72b5740b544562ffa538a781d42da9538110
 33,LS_0202,parcial,game/rooms/costa.hpp,Velocidad del protagonista según la zona del muelle,src/salas/DISK_0001/LE/LF_0033/RO/LS_0202.sc,7be1d67f2d67239d7d06720449c99d4c87ac87b5a176df20b8f13a6ef378976a
-33,LS_0203,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/RO/LS_0203.sc,c1f09dedd5056ee8ff135301368b7aabf1766219c3065b8b711ba4f730230bd9
+33,LS_0203,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0001/LE/LF_0033/RO/LS_0203.sc,c1f09dedd5056ee8ff135301368b7aabf1766219c3065b8b711ba4f730230bd9
 33,OC_0435,parcial,game/rooms/costa.hpp,Salidas y puerta del bar,src/salas/DISK_0001/LE/LF_0033/RO/OC_0435.sc,7a6b55cd79385ab8fe14ff9cf9ddea102aa9a052d6bbdec880c4024f08f4362e
 33,OC_0436,parcial,game/rooms/costa.hpp,Salidas y puerta del bar,src/salas/DISK_0001/LE/LF_0033/RO/OC_0436.sc,4fec88a8c04b993b0dc245f9b9ad4f7d0d4f11588302cc20269a81e947785fd6
 33,OC_0437,parcial,game/rooms/costa.hpp,Salidas y puerta del bar,src/salas/DISK_0001/LE/LF_0033/RO/OC_0437.sc,0a8d8a5871e5f4730d5a996c63330ac33db46910c3bcb0a4635c812afdf4b227
@@ -83,10 +83,10 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 38,SC_0117,parcial,game/cinematics/barco.hpp,Primera salida del bar,src/salas/DISK_0001/LE/LF_0038/SC_0117.sc,c1d37376681887d7e750c869f5845a4dc7250b30d7cfc026ad9fabdfcb7d436c
 38,SC_0118,parcial,game/cinematics/barco.hpp,Escondrijo de LeChuck tras reclutar al primer tripulante,src/salas/DISK_0001/LE/LF_0038/SC_0118.sc,3555185dbaf2e38213a896e1d4b220cf8a50669d28ef83018f057c6b8dadc0c4
 44,EN,sin revisar,,,src/salas/DISK_0001/LE/LF_0044/RO/EN.sc,83b6a87303b25e6fd4a011baaac81f0b8c5360095de4ddc7658a9d51af5555bb
-44,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0044/RO/EX.sc,128357c32960558cf0bf7037b93a71b4e31b05e8eeccc3f379908329db6c78dc
+44,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0001/LE/LF_0044/RO/EX.sc,128357c32960558cf0bf7037b93a71b4e31b05e8eeccc3f379908329db6c78dc
 44,OC_0721,parcial,game/rooms/costa.hpp,Lectura y uso de la camiseta de esgrima,src/salas/DISK_0001/LE/LF_0044/RO/OC_0721.sc,5ddf40d13b664383cefd5170deeba24af77ff975683d7a6e825a5327f3adf189
 61,EN,parcial,game/rooms/carla.hpp,"Residencia, saludo con retrato y pausas, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/EN.sc,e7b96d5d293df18295d897b9adcc696a94ce7671f16d45bd134373ee887f63e0
-61,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0061/RO/EX.sc,ae6d8d15e57775460c808cb3430705b5e0a06545ea3c1c408a787d495b86186b
+61,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0001/LE/LF_0061/RO/EX.sc,ae6d8d15e57775460c808cb3430705b5e0a06545ea3c1c408a787d495b86186b
 61,LS_0200,parcial,game/rooms/carla.hpp,"Residencia, saludo con retrato y pausas, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/LS_0200.sc,d5a80ec43aa5acbd9872c0d397d890365e621fc7110762f089a22c18e3ee5050
 61,LS_0201,parcial,game/rooms/carla.hpp,"Residencia, saludo con retrato y pausas, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/LS_0201.sc,02485bb9ffdebc7dbaeb896e0ae5a7dbc159d71306e236fffaaf0d16685f16f4
 61,OC_0719,parcial,game/rooms/costa.hpp,Regreso al cruce desde la casa,src/salas/DISK_0001/LE/LF_0061/RO/OC_0719.sc,dfe2d02adbac1a772c85dd99d2c78cd0d415aea18dea5054b0472167ab588700
@@ -435,7 +435,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 30,OC_0932,parcial,game/rooms/tienda.hpp,"Manija, vigilancia y vuelta del tendero al tocar la campanilla",src/salas/DISK_0003/LE/LF_0030/RO/OC_0932.sc,d6582107b5ae9f28358515afca7d574188c9298b19c6bfb7aae15dc1be53e8a8
 30,SC_0064,parcial,game/rooms/seguimiento.hpp,"Ruta del tendero por el pueblo, el mapa y el bosque hasta la residencia de Carla",src/salas/DISK_0003/LE/LF_0030/SC_0064.sc,dbb27e54e9fb5dfd7dec36e27ba94e5d24e1e381ccf3e8441078329de9a75232
 31,EN,parcial,game/rooms/carcel.hpp,Paseo de Otis y arranque de las tres antorchas al entrar,src/salas/DISK_0003/LE/LF_0031/RO/EN.sc,653d650a493671bfda4a806e09916fe9001289f113fb8eb5307e1d13fc456bfb
-31,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0031/RO/EX.sc,a2cd0c816ed94915aaae51a7f1585d654fd3168baf0d44e81a790157a09ba543
+31,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0003/LE/LF_0031/RO/EX.sc,a2cd0c816ed94915aaae51a7f1585d654fd3168baf0d44e81a790157a09ba543
 31,LS_0200,parcial,game/rooms/carcel.hpp,Paseo de Otis y arranque de las tres antorchas al entrar,src/salas/DISK_0003/LE/LF_0031/RO/LS_0200.sc,0c846ca8611afb836c65eb1f61d3a8e4613992a6254012af9c6d59d138345a73
 31,LS_0201,parcial,game/rooms/carcel.hpp,Paseo de Otis y arranque de las tres antorchas al entrar,src/salas/DISK_0003/LE/LF_0031/RO/LS_0201.sc,6439d937ac323315ce315d3e12568daafe3e638d855b481b23133f6566ea8a89
 31,LS_0202,parcial,game/rooms/carcel.hpp,"Conversación con Otis, preguntas sobre Fester y entrada del sheriff",src/salas/DISK_0003/LE/LF_0031/RO/LS_0202.sc,a976431a6010b60836f291a4ef649e20e76a7de3617bbf86aed933d55c2b86eb
@@ -493,7 +493,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 34,OC_0447,parcial,game/cinematics/boda.hpp,Desvíos y paso a la iglesia por la puerta,src/salas/DISK_0003/LE/LF_0034/RO/OC_0447.sc,6f933181c3ca29a07e6c7aa8362f21c8304d8bfd0e0e0c1bd6361e9463079619
 34,OC_0968,parcial,game/rooms/costa.hpp,Ir a los caniches desde la calle alta remite al acceso al jardín de la mansión,src/salas/DISK_0003/LE/LF_0034/RO/OC_0968.sc,1377923b78f80cac125f5bd29424d5833682e867044ee65bfd8151f0ab1f6a95
 45,EN,parcial,game/cinematics/boda.hpp,"Entrada simultánea al altar, conversación de la boda y continuación en desenlace.hpp",src/salas/DISK_0003/LE/LF_0045/RO/EN.sc,7f62f20bff2213bdc2b5c4768489dd8e7a3694bb1d23983263034106fb417a16
-45,EX,sin revisar,,,src/salas/DISK_0003/LE/LF_0045/RO/EX.sc,fe1faf63d3c344887cb049fd7eee0fa1b5e265d7de04ac614d240ffa5878bcfc
+45,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0003/LE/LF_0045/RO/EX.sc,fe1faf63d3c344887cb049fd7eee0fa1b5e265d7de04ac614d240ffa5878bcfc
 45,LS_0200,parcial,game/cinematics/boda.hpp,"Entrada simultánea al altar, conversación de la boda y continuación en desenlace.hpp",src/salas/DISK_0003/LE/LF_0045/RO/LS_0200.sc,74597f7dbcc7237c31a52d636aeabf80d658fa29b6271630148fcc5e31122243
 45,LS_0201,parcial,game/cinematics/boda.hpp,"Entrada simultánea al altar, conversación de la boda y continuación en desenlace.hpp",src/salas/DISK_0003/LE/LF_0045/RO/LS_0201.sc,b649333287f5e3d92c1fddbc16618e9c161db607a6a08e59d8a89185bed868ea
 45,OC_0967,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0003/LE/LF_0045/RO/OC_0967.sc,a7bba471a7d511f8f5cbc34372cb4eefd949724f6a9ba3d16c55d67830e6fd18
@@ -626,7 +626,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 36,OC_0475,parcial,game/rooms/costa.hpp,"Bloqueo de zonas, puerta, salida y caniches",src/salas/DISK_0004/LE/LF_0036/RO/OC_0475.sc,2d9805ff633b5421b070283dc2dcf19dd01d6119ecd256ececa6608eca82142d
 36,OC_0476,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0036/RO/OC_0476.sc,b0d5ba5162d17cc86d9c5f134ed9ab2afce1342382a2e7494cd3e69906ba8bf6
 43,EN,parcial,engine/graphics/screen.hpp,"Exterior del gimnasio en modo 4, tabla de índices aplicada sin píxeles afectados en la copia",src/salas/DISK_0004/LE/LF_0043/RO/EN.sc,e9a0169c4724b612b82c95451017ab78526d00af4594760648bc97a259c2fb2d
-43,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0043/RO/EX.sc,702874b9bb8fc805e5376a23b7b01d8635b6d3bd57489a45b38db329cdb9bcb0
+43,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0004/LE/LF_0043/RO/EX.sc,702874b9bb8fc805e5376a23b7b01d8635b6d3bd57489a45b38db329cdb9bcb0
 43,LS_0200,parcial,game/rooms/gimnasio.hpp,"Cinco golpes con sonido 49, pausa corta tras el tercero y nueve cesiones antes de la respuesta",src/salas/DISK_0004/LE/LF_0043/RO/LS_0200.sc,faed83820e78b7efc2b09d4040096c2635e9c6926d68cb3f535d13da9b9b4d16
 43,OC_0592,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0592.sc,cecb1535a77eafe59f5b5dba371b84a4def6795324d937298f61d3d2984d2215
 43,OC_0593,parcial,game/rooms/costa.hpp,"Exterior del gimnasio, puerta, cartel y caminos",src/salas/DISK_0004/LE/LF_0043/RO/OC_0593.sc,ec267d65acd2788afa15cee7ff72b0ed9f8cc76027935941455ff66568356a39
@@ -737,7 +737,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 59,OC_0927,parcial,game/cinematics/desenlace.hpp,Doblones de la máquina y golpe de SC 122 al intentar caminar hasta el montón lejano,src/salas/DISK_0004/LE/LF_0059/RO/OC_0927.sc,e957bbf1c8b0c841093ef8ca6765e6873869374be39abc7cf411f771b6076b2d
 59,SC_0056,parcial,game/rooms/astillero.hpp,"Visita, selección de barco, financiación, negociación, carta y compra",src/salas/DISK_0004/LE/LF_0059/SC_0056.sc,a6295edee889df422847ea62cb66d7235e6e3c68011366271ecd303f5a448c14
 60,EN,parcial,engine/graphics/screen.hpp,"Interior del gimnasio en modo 4, tabla de índices aplicada sin píxeles afectados en la copia",src/salas/DISK_0004/LE/LF_0060/RO/EN.sc,0c3e9a2a76bae4cb17f91480e2f8bc47117522efd70f604bf97b1ba4c7f601a1
-60,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0060/RO/EX.sc,25a01bd04241bc7b4cac22b783da4d4b615d9c7094933fe9e93d951211af0d91
+60,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0004/LE/LF_0060/RO/EX.sc,25a01bd04241bc7b4cac22b783da4d4b615d9c7094933fe9e93d951211af0d91
 60,OC_0713,parcial,game/rooms/costa.hpp,"Prueba F8 del interior, apertura y cierre de 713 y 592, regreso por la puerta abierta al exterior",src/salas/DISK_0004/LE/LF_0060/RO/OC_0713.sc,9ee3d3becf9633fd6d5bab8f2b11c9875dd95cea366226348259207d78b4145e
 60,OC_0714,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0060/RO/OC_0714.sc,f7070f7406b7404d3ebbfd076f781874dfd860c42127dd7a46e949779a49a1e3
 60,OC_0715,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0004/LE/LF_0060/RO/OC_0715.sc,5f0c5698ebdd5c519c4c4927888ca305ee8a6be0928ba9b782cb8ce8413ba1f2
@@ -880,7 +880,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 19,OC_0268,parcial,game/rooms/costa.hpp,Vista desde cubierta y llegada ante la isla,src/salas/DISK_0005/LE/LF_0019/RO/OC_0268.sc,6f9aee1738f95401cd44999ab1183a7d2f4da5d0aa2aa8ac1fb958e84d78731c
 19,SC_0104,parcial,game/cinematics/playa.hpp,"Entrada desde cubierta, lanzamiento con casco, vuelo, título y llegada a la playa",src/salas/DISK_0005/LE/LF_0019/SC_0104.sc,e7bfc109959b158b2d2787ce0d318b441eb744b3dddf7096b5e922e8d73b4d56
 37,EN,parcial,game/rooms/meathook.hpp,"Recepción, diálogo inicial, tatuaje, nota y propuesta de capitán",src/salas/DISK_0005/LE/LF_0037/RO/EN.sc,d2911653af795262d9d0017eb0931a96321f89641caaea74eb71987d7313bef7
-37,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/EX.sc,4b35c1ed42cdfe8f9b0f07ad03a3b11b6874ed45fb9e41f5c02a7d3fcd7a145e
+37,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0005/LE/LF_0037/RO/EX.sc,4b35c1ed42cdfe8f9b0f07ad03a3b11b6874ed45fb9e41f5c02a7d3fcd7a145e
 37,LS_0200,parcial,game/rooms/meathook.hpp,"Recepción, diálogo inicial, tatuaje, nota y propuesta de capitán",src/salas/DISK_0005/LE/LF_0037/RO/LS_0200.sc,e7ff02c5c76a33866b1782d2e67437ad16ce91ca657e298a7aae1fb2375d054f
 37,LS_0201,parcial,game/rooms/meathook.hpp,"Mecanismos, capas de la jaula y fuego",src/salas/DISK_0005/LE/LF_0037/RO/LS_0201.sc,01ea8d46981e6d54bdff50adc0cfbc8d6b1a1aa0e47f856cc098f49e1f738397
 37,LS_0202,parcial,game/rooms/meathook.hpp,"Apertura, reacción y descubrimiento del ave",src/salas/DISK_0005/LE/LF_0037/RO/LS_0202.sc,1a9780024c45c4709788feab75ff66ce7a6e468f4c4dc666d96490d87208d87f
@@ -1144,7 +1144,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 69,OC_0744,parcial,game/puzzles/explanada.hpp,"Mini-ídolo, gestos y verbos de los ídolos pesados, uso de la llave, respuestas de SC 3 y SC 165, cabeza, oreja y salida",src/salas/DISK_0006/LE/LF_0069/RO/OC_0744.sc,b129285bda616f6c4a1d6f694ddc1584ae09d73c3fb57308c8ae38e48afea6ba
 69,SC_0091,parcial,game/puzzles/explanada.hpp,"Uso de la llave, seis poses frontales, espera, regreso y apertura de la boca",src/salas/DISK_0006/LE/LF_0069/SC_0091.sc,8cdc5bb842e38631993826483a574e4e1d3328573e57cdaddbdf0aee9b572caf
 70,EN,parcial,game/puzzles/laberinto.hpp,"Llegada, luces y regreso al pasillo",src/salas/DISK_0006/LE/LF_0070/RO/EN.sc,5ee16b8eb9f288d23b7787062c2aa60f581a92408c57b82253f83e010ca6278c
-70,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0070/RO/EX.sc,342ff6c0c42a7f037e66e77782be47ad46acf353186eb7d2aefec5f736223411
+70,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0006/LE/LF_0070/RO/EX.sc,342ff6c0c42a7f037e66e77782be47ad46acf353186eb7d2aefec5f736223411
 70,LS_0200,parcial,game/puzzles/laberinto.hpp,Espera y retirada del navegante al llegar al acantilado,src/salas/DISK_0006/LE/LF_0070/RO/LS_0200.sc,6e5b211f652a40669462d954432f0a908baa6975f1941c732ed7cac9ee3ff163
 70,LS_0201,parcial,game/cinematics/raiz.hpp,Regreso con la raíz y conversación sobre la boda,src/salas/DISK_0006/LE/LF_0070/RO/LS_0201.sc,cadffe549fa094915a4387aa47fe1a3e6c1bef361dca55ade0f308422222b71e
 70,LS_0202,parcial,game/cinematics/raiz.hpp,Bucle aislado de Bob con nueve pasos de caída. Sin llamada inicial identificada,src/salas/DISK_0006/LE/LF_0070/RO/LS_0202.sc,f6a34d1c259b82560e16d1286b62911f8031598b807e579953d1eb9ee5e59002
@@ -1582,7 +1582,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 25,SC_0138,parcial,game/dialogues/navegante.hpp,"Negociación, permiso y equipamiento del collar",src/salas/DISK_0008/LE/LF_0025/SC_0138.sc,f8132ef4d557734a4b6e22f0e60fc73557fd586948128038a7487a1411f2b678
 25,SC_0168,parcial,game/cinematics/raiz.hpp,"Entrega, encuentro con el mono, botella y retorno al acantilado",src/salas/DISK_0008/LE/LF_0025/SC_0168.sc,a76b3538c2ee2a3ef47972804b3174cca5ca27a39521f38f3553071b1fc7abe1
 27,EN,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/EN.sc,8c9ac9a314151e14451359132b647f3dd19e4b03c6a96f0e08811522c1d8c3c1
-27,EX,sin revisar,,,src/salas/DISK_0008/LE/LF_0027/RO/EX.sc,29f36aca62f3316bf37e6570760cc51b63b1edfd59b520d2f7bb4535895a9320
+27,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0008/LE/LF_0027/RO/EX.sc,29f36aca62f3316bf37e6570760cc51b63b1edfd59b520d2f7bb4535895a9320
 27,LS_0200,parcial,game/cinematics/aldea.hpp,"Tablón, permiso de salida, devolución del recoge-plátanos, vuelta al agujero y pose de fuga",src/salas/DISK_0008/LE/LF_0027/RO/LS_0200.sc,2c03c8617e524d98a0e3da2b2f7e915e23ceb7e3084b4908aea334e7f499dfd6
 27,OC_0294,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0294.sc,1a203b6ee9503c2579700925b0ded5ccd2932930c04ec0d6c822033b69fc2306
 27,OC_0313,parcial,game/cinematics/aldea.hpp,"Nota, calavera, herramienta y puerta de la choza",src/salas/DISK_0008/LE/LF_0027/RO/OC_0313.sc,07cf642430a9f3cc5907dccbd09310842283e505a379a70d57b4ba02f9731c1c

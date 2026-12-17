@@ -2,17 +2,30 @@
   "resumen": {
     "listados": 1649,
     "con_logica": 1152,
-    "parciales": 1133,
-    "pendientes": 19,
+    "parciales": 1134,
+    "solo_recursos": 10,
+    "pendientes": 8,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 19,
+    "con_logica_por_revisar": 8,
     "formas_repetidas": 0,
     "bloques_agrupados": 0,
-    "forma_unica": 19,
+    "forma_unica": 8,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },
+  "solo_recursos": [
+    "33/LS_0203",
+    "44/EX",
+    "61/EX",
+    "31/EX",
+    "45/EX",
+    "43/EX",
+    "60/EX",
+    "37/EX",
+    "70/EX",
+    "27/EX"
+  ],
   "transiciones": [
     {
       "sala": 33,
@@ -307,22 +320,11 @@
     "10/SC_0005",
     "10/SC_0010",
     "10/SC_0013",
-    "10/SC_0020",
     "33/LS_0200",
-    "33/LS_0203",
     "44/EN",
-    "44/EX",
-    "61/EX",
     "81/LS_0202",
     "83/EX",
-    "31/EX",
-    "45/EX",
-    "43/EX",
-    "60/EX",
-    "37/EX",
-    "12/LS_0201",
-    "70/EX",
-    "27/EX"
+    "12/LS_0201"
   ],
   "sin_instrucciones": [
     "10/OC_0113",

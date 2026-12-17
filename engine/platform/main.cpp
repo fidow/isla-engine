@@ -23,7 +23,9 @@ struct Application {
     bool muted=false;
     std::u32string status;
     Uint64 until=0;
+    bool versionNotice=false;
     void notify(std::u32string text){
+        versionNotice=false;
         status=std::move(text);
         until=SDL_GetTicks()+2400;
     }
@@ -222,6 +224,12 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
             else if(key>=SDLK_1&&key<=(menu.inventory?SDLK_7:SDLK_6))app.select(int(key-SDLK_1));
             return SDL_APP_CONTINUE;
         }
+        // SC 20 consume el código de control 22 y muestra la cadena 28 de SC 1.
+        if(key==SDLK_V&&(event->key.mod&SDL_KMOD_CTRL)){
+            app.notify(U"The Secret of Monkey Island (VGA) - Spanish 1.0, 23.May.91.");
+            app.versionNotice=true;
+            return SDL_APP_CONTINUE;
+        }
         switch(key){
 #ifndef __EMSCRIPTEN__
         case SDLK_M:app.muted=!app.muted;app.notify(app.muted?U"Audio desactivado":U"Audio activado");break;
@@ -290,8 +298,12 @@ SDL_AppResult SDL_AppIterate(void* state){
     }
     if(now<app.until){
         auto& surface=app.scene->screen;
-        std::fill_n(surface.pixels.begin(),320*12,0xff000000);
-        surface.label(app.status,{4,2},15);
+        if(app.versionNotice){
+            surface.speech(app.status,160,2,9,isla::Screen::TextAnchor::Top);
+        }else{
+            std::fill_n(surface.pixels.begin(),320*12,0xff000000);
+            surface.label(app.status,{4,2},15);
+        }
     }
     if(!app.presenting()&&!app.preview.active()&&(app.debug.open||app.debug.active()))app.debug.draw(*app.scene);
     auto& screen=app.historical.active()?app.historicalFrame:app.intro.active()?app.introFrame:app.preview.active()?app.preview.screen:app.scene->screen;

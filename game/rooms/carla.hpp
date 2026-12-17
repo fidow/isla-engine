@@ -62,8 +62,18 @@ struct Visit {
         pages.clear();
         changeNote(Note::Leave);
     }
-    void finishNote(){
-        inside=recruited=true;
+    // EN 61 y LS 201 sitúan a Carla en el patio antes de la salida de SC 113.
+    // SC 58 usa el mismo punto si el visitante llega sin espada.
+    void returnToDoor(){
+        phase=Phase::Depart;
+        readerPos={384,75};
+        changeNote(Note::Door);
+    }
+    void finishDeparture(){
+        inside=true;
+        // SC 136 activa el bit 89 al final. SC 61 ya lo activó al comunicar el secuestro.
+        if(directNote)recruited=true;
+        directNote=false;
         phase=Phase::Outside;
         changeNote(Note::None);
     }
@@ -130,7 +140,7 @@ struct Visit {
             if(elapsed==15){effects.play(sounds::effect0003);changeNote(Note::Finish);}
             break;
         case Note::Finish:
-            if(elapsed==30)finishNote();
+            if(elapsed==30)finishDeparture();
             break;
         default:break;
         }
@@ -154,6 +164,8 @@ struct Visit {
     }
     void begin(bool armed,bool learned,bool proof,bool news=false){
         elapsed=0;
+        directNote=false;
+        readerPos={184,123};
         knowsNews=news;
         sword=armed;trained=learned;won=proof;
         rematch=friends=false;
@@ -244,10 +256,13 @@ struct Visit {
             break;
         case Phase::Reward:
             memory.acquire(tavern::Trial::Sword);
-            phase=Phase::Depart;elapsed=0;break;
-        case Phase::Defeat:phase=Phase::Depart;elapsed=0;break;
+            returnToDoor();break;
+        case Phase::Defeat:returnToDoor();break;
         case Phase::Return:
-            phase=won||!sword?Phase::Depart:Phase::Outside;elapsed=0;break;
+            if(won)leaveWithNote(); // SC 61, 0539. Misma salida aunque no se entregue la carta.
+            else if(!sword)returnToDoor();
+            else{phase=Phase::Outside;elapsed=0;}
+            break;
         default:break;
         }
     }
@@ -260,21 +275,16 @@ struct Visit {
             advance(record,memory);
             return;
         }
-        if(phase==Phase::Depart){
-            if(++elapsed>=48){inside=true;phase=Phase::Outside;}
-            return;
-        }
         if(phase==Phase::Duel)battle.step(record,effects);
         else pages.step();
         advance(record,memory);
     }
     void skip(Record& record,tavern::Memory& memory){
         if(note!=Note::None){
-            if(note>=Note::Leave)finishNote();
+            if(note>=Note::Leave)finishDeparture();
             else leaveWithNote();
             return;
         }
-        if(phase==Phase::Depart){phase=Phase::Outside;inside=true;return;}
         if(phase==Phase::Duel)battle.skip(record);
         else pages.clear();
         advance(record,memory);
@@ -305,13 +315,9 @@ struct Visit {
             actor.render(screen,0,master::scene.actorScale(master::scene.map.areas.at(area),actor.pos.y),false);
             return;
         }
-        int n=phase==Phase::Depart?std::min(16,elapsed):0;
-        if(n==16)screen.tile(door,{360,48},0);
-        if(elapsed>=36&&phase==Phase::Depart)return;
-        Actor actor{resident,{384-n,75-n/2},Right,{}};
+        Actor actor{resident,{384,75},Right,{}};
         actor.tick=tick;
-        if(n){actor.path.push_back({368,67});actor.facing=Left;}
-        else if(phase==Phase::Outside){
+        if(phase==Phase::Outside){
             constexpr Direction turns[]={Right,Front,Left,Back};
             actor.facing=turns[tick%4];
         }

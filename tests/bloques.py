@@ -7,7 +7,7 @@ import unittest
 
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'research'))
-from bloques import classify, DATA, STOP, CONTROL, EMPTY, read_block, report
+from bloques import classify, DATA, STOP, CONTROL, CACHE, EMPTY, read_block, report
 
 
 class Blocks(unittest.TestCase):
@@ -28,11 +28,20 @@ class Blocks(unittest.TestCase):
         with (root/'research/bloques.csv').open(encoding='utf8') as f:
             physical=list(csv.DictReader(f))
         self.assertEqual(Counter(row['contenido'] for row in physical),
-                         {DATA:466,STOP:31,CONTROL:1152,EMPTY:2})
+                         {DATA:466,STOP:31,CONTROL:1142,CACHE:10,EMPTY:2})
         self.assertEqual(Counter(row['bloque'][:2] for row in physical if row['contenido']==STOP),
                          {'EN':1,'EX':19,'LS':3,'SC':8})
         self.assertEqual([(row['sala'],row['bloque']) for row in physical if row['contenido']==EMPTY],
                          [('88','EN'),('88','EX')])
+
+    def test_cache(self):
+        body=bytes.fromhex('0a 00 00 00 45 58 0c 0f 44 00')
+        text='header 0a 00 00 00 45 58\n# prueba\n0000: Resource.unlockCostume(68);\n0003: halt();\n0004:'
+        self.assertEqual(classify('EX',body,text),CACHE)
+        with self.assertRaises(ValueError):
+            classify('EX',body,text.replace('68','67'))
+        for change in ('0c 00 44 00','0c 0f 44 01','0d 0f 44 00'):
+            self.assertEqual(classify('EX',body[:6]+bytes.fromhex(change),text),CONTROL)
 
     def test_stop(self):
         header=bytes.fromhex('08 00 00 00 4c 53 c8')

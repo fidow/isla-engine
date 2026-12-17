@@ -320,6 +320,12 @@ Después de generar las cuatro distribuciones locales, ejecuta `python tests/dis
 
 [La prueba de correspondencia](sopa.py) compara el código nuevo y los textos de la olla con los volcados de las salas 14 y 19. OC 176 comprueba el bit 531 y suma los indicadores 427 a 434 en la variable 259. Al alcanzar ocho llama a SC 105, que pasa por la sala 87, vuelve a la cocina e instala LS 201 y LS 202 para el despertar. La entrada a cubierta detecta el valor 1 de la variable 258, ejecuta LS 206 y lo cambia a 2. El destino del paseo es (326,121). La reconstrucción conserva el avistamiento en ISLA 23. Faltan combinaciones secundarias y comparar animaciones, audio y tiempos con la copia de referencia.
 
+## Bloques dedicados a la gestión de recursos
+
+`bloques.py` identifica secuencias lineales de órdenes 0C con identificador inmediato y terminador 00 o A0. Comprueba los desplazamientos, el tipo de operación y cada identificador contra el listado. Contrasta los guiones con el índice físico y las salas, sonidos, música y trajes con los JSON. No se presupone que una referencia válida demuestre que el recurso se reproduce con fidelidad. Una condición, un salto o una operación desconocida excluyen el bloque de esta categoría. Por eso se incluye EX 44 y queda pendiente EN 44.
+
+Los diez bloques se cuentan como revisados y se mantienen en el denominador de 1152 bloques con instrucciones. No se les asigna una implementación C++ ficticia. El motor usa recursos compilados y no necesita replicar las reservas de memoria de DOS.
+
 ## Detección de patrones
 
 Ejecuta `python research/cobertura.py --check`, `python research/lotes.py --check` y `python tests/lotes.py`. El [inventario de lotes](lotes.json) separa los bloques sin instrucciones visibles y agrupa estructuras semejantes después de sustituir números y textos. Compartir forma no implica tener el mismo efecto. Las entradas sin instrucciones pueden definir objetos con nombre, geometría o respuestas gestionadas por otros scripts.
