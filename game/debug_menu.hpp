@@ -1,12 +1,24 @@
 #pragma once
-#include "game/debug.hpp"
+#include "game/debug_melee.hpp"
+#include "game/debug_isla.hpp"
 
 namespace lookout::debug {
 struct Navigator {
     std::unique_ptr<Coast> original;
     bool pausedBefore=false,open=false,error=false;
     bool inventory=false,mode4=false;
+    std::optional<Inspector> inspector;
+    static constexpr int inspectButton=25,previousPage=26,nextPage=27;
+    void inspect(const Coast& g){
+        if(inspector){inspector.reset();return;}
+        auto& snapshot=inspector.emplace();
+        snapshot.scene(g,active());
+        snapshot.ship(g);
+        inspectMelee(g,snapshot);
+        inspectIsland(g,snapshot);
+    }
     void changePanel(){
+        inspector.reset();
         if(!active())return;
         inventory=!inventory;
         row=0;
@@ -27,6 +39,7 @@ struct Navigator {
             original=std::move(scene);
             pausedBefore=paused;
         }
+        inspector.reset();
         scene=std::move(next);
         inventory=false;
         current=index;
@@ -40,9 +53,15 @@ struct Navigator {
             paused=pausedBefore;
             slot.clear();
         }
+        inspector.reset();
         inventory=error=open=false;
     }
     int hit(Point p)const{
+        if(inspector){
+            if(p.x>=232&&p.x<312&&p.y>=3&&p.y<22)return 17;
+            if(p.y<175||p.y>=197||p.x<8||p.x>=312)return -1;
+            return p.x<98?previousPage:p.x>=222?nextPage:inspectButton;
+        }
         if(p.x>=8&&p.x<108&&p.y>=3&&p.y<21)return 23;
         if(active()&&p.x>=114&&p.x<223&&p.y>=3&&p.y<21)return 15;
         if(inventory&&p.y>=24&&p.y<42)return -1;
@@ -55,7 +74,7 @@ struct Navigator {
         if(p.y>=45&&p.y<(inventory?171:153))return (p.y-45)/18;
         if(p.y>=24&&p.y<42)for(int i=0;i<tabs-5;++i)if(p.x<boundaries[i+1])return 6+i;
         if(p.y>=3&&p.y<21&&p.x>=232)return 17;
-        if(p.y>=175&&p.y<197)return p.x<66?24:16;
+        if(p.y>=175&&p.y<197)return p.x<66?24:p.x>=228?inspectButton:16;
         return -1;
     }
     static std::u32string number(int n){
@@ -81,6 +100,29 @@ struct Navigator {
             return;
         }
         s.pixels.fill(0xff0a1021);
+        if(inspector){
+            const auto& page=inspector->pages.at(inspector->index);
+            rect(8,3,222,19,0xff214452);
+            s.label(page.title,{14,8},14);
+            auto count=number(inspector->index+1)+U"/"+number(int(inspector->pages.size()));
+            s.label(count,{224-s.textWidth(count),8},11);
+            s.label(U"Cerrar  F8",{238,8},15);
+            int y=32;
+            for(const auto& item:page.fields){
+                rect(8,y-3,304,15,0xff141e36);
+                s.label(item.name,{14,y},15);
+                s.label(item.value,{204,y},item.ink);
+                y+=16;
+            }
+            rect(8,175,88,21,0xff304879);
+            rect(98,175,122,21,0xff214452);
+            rect(222,175,90,21,0xff304879);
+            s.label(U"< Anterior",{16,181},15);
+            s.label(U"Menú  V / Esc",{112,181},14);
+            s.label(U"Siguiente >",{230,181},15);
+            s.palette=previous;
+            return;
+        }
         rect(8,3,100,17,0xff214452);
         s.label(mode4?U"C  Modo 4":U"C  VGA",{14,7},14);
         s.label(U"Cerrar  F8",{238,7},15);
@@ -135,9 +177,10 @@ struct Navigator {
         }
         rect(8,175,56,21,0xff304879);
         s.label(s.lights?U"L Luz":U"L Sin luz",{11,181},s.lights?14:15);
-        rect(66,175,246,21,0xff214452);
+        rect(66,175,160,21,0xff214452);
         s.label(active()?U"Volver a mi partida   F9":U"Continuar partida   Esc",{70,181},15);
-        s.label(U"X"+number(g.hero.pos.x)+U" Y"+number(g.hero.pos.y),{239,181},11);
+        rect(228,175,84,21,0xff304879);
+        s.label(U"Variables V",{233,181},11);
         s.palette=previous;
     }
 };

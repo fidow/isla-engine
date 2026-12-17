@@ -65,10 +65,14 @@ struct Application {
         else preview.open();
         until=0;last=SDL_GetTicks();
     }
-    void toggle(){if(presenting())finishIntro();if(preview.active())return;debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
+    void toggle(){if(presenting())finishIntro();if(preview.active())return;debug.inspector.reset();debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
     void select(int item){
         if(item<0)return;
-        if(item==24){
+        if(item==debug.inspectButton)debug.inspect(*scene);
+        else if(item==debug.previousPage||item==debug.nextPage){
+            if(debug.inspector)debug.inspector->move(item==debug.previousPage?-1:1);
+        }
+        else if(item==24){
             auto& s=scene->screen;
             if(s.lights)s.lights=0;
             else s.resetLights();
@@ -210,6 +214,13 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
         }
         if(key==SDLK_F8){app.toggle();return SDL_APP_CONTINUE;}
         if(key==SDLK_F9&&menu.active()){app.select(16);return SDL_APP_CONTINUE;}
+        if(menu.open&&key==SDLK_V){app.select(menu.inspectButton);return SDL_APP_CONTINUE;}
+        if(menu.open&&menu.inspector){
+            if(key==SDLK_ESCAPE)app.select(menu.inspectButton);
+            else if(key==SDLK_LEFT||key==SDLK_UP)app.select(menu.previousPage);
+            else if(key==SDLK_RIGHT||key==SDLK_DOWN)app.select(menu.nextPage);
+            return SDL_APP_CONTINUE;
+        }
         if(key==SDLK_I&&menu.active()){
             if(!menu.open)app.toggle();
             app.select(15);

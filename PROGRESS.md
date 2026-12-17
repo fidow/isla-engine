@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.82 · Inspector de variables en F8
+
+El botón Variables y la tecla V abren 15 páginas de consulta en la partida normal y en las escenas de prueba. Las coordenadas aparecen en la primera página. La lista de ingredientes distingue lo que ya se ha echado en la olla de lo que se lleva en el inventario.
+
+Windows x64 superó 14 de 14 pruebas. La prueba de depuración recorre las 15 páginas en los 84 destinos y compara la partida antes y después. En Chromium pasaron `inspector.py`, `iluminacion.py` y `luces_stan.py`.
+
+El inspector muestra una selección de valores y no permite editarlos.
+
 ## 0.62.81 · Textos del inicio histórico y el prólogo
 
 El editor permite cambiar las 17 cartelas del prólogo y las cinco entradas de texto de la sala 90. Guarda las variantes sin cambiar las marcas musicales, las fuentes ni los tiempos. La selección de espacios es una muestra y las siete cadenas originales permanecen intactas.

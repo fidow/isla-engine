@@ -66,6 +66,8 @@ Pulsa **F6** o el botón **Presentación** de la web para ver la secuencia music
 
 Abre **F8** o pulsa **Debug** en la web. Elige un destino y pulsa **I** para añadir objetos al inventario. Cierra el menú con **F8**. Usa **F9** para volver al modo normal. **F2** guarda y **F4** carga la partida.
 
+Pulsa **F8 → V** para consultar las [variables de la partida](docs/motor.md#variables-de-la-partida). Con las flechas puedes ver, por ejemplo, qué ingredientes has echado ya en la olla. Funciona también sin saltar de escena.
+
 Para leer el comentario opcional de la [bodega](research/bodega.md), abre **F8 → Viaje → Bodega** y pulsa **I**, **7** y **F8**. La prueba activa el comentario también en las siguientes entradas de esa sesión. La marca se descarta al cargar la partida o volver con **F9**.
 
 Para probar las [luces del astillero](research/astillero_luces.md), abre **F8 → Equipo → Negociar con Stan**. Pulsa **I**, **7** y **F8**. Repite esas tres teclas para apagarlas. La animación solo se activa a petición en modo debug.

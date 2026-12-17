@@ -1,5 +1,13 @@
 # Compilar y jugar con el motor independiente
 
+## Variables de la partida
+
+Abre **F8** y pulsa **V** o toca **Variables**. El inspector muestra una copia de los valores al abrirlo, con la partida en pausa. Usa las flechas o los botones laterales para cambiar de página. **V** o **Esc** vuelve al menú. **F8** cierra el menú. Si saltaste a una escena de prueba, **F9** recupera tu partida original.
+
+La primera página indica la sesión, la posición, la cámara, la iluminación y el verbo seleccionado. El número de sala corresponde a la ubicación interna del motor y puede distinguir variantes de un mismo fondo. Las siguientes páginas muestran el barco, las pruebas de Mêlée, la isla y el desenlace. Para comprobar un cambio, cierra el menú, realiza la acción y vuelve a abrir **F8 → V**.
+
+La selección de campos se define en `game/debug_inspector.hpp`, `game/debug_melee.hpp` y `game/debug_isla.hpp`. Consultar estos valores no modifica las variables ni escribe una partida.
+
 ## Colores de los personajes
 
 Pulsa **F8 → C → F8** para alternar el modo 4. En la terraza, el índice 6 de la escultura pasa a la tinta 12 y el mismo índice del fondo pasa a la 14. Los cambios de traje se expresan al dibujar el actor con `renderMode4`, mediante pares de índice local y tinta de sala. El motor conserva las dieciséis entradas originales del atlas compartido y usa una copia local para cada dibujo. El índice de píxel 0 sigue siendo transparente.

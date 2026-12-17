@@ -133,7 +133,43 @@ static bool coloresSala(){
            check(woods::clearings.at(215).room->background,{{15,8},{15,14},{15,4}})&&
            check(woods::clearings.at(218).room->background,{{15,8},{15,14},{5,4}});
 }
+static bool checkInspector(lookout::debug::Navigator& menu,lookout::Coast& g){
+    using lookout::debug::Inspector;
+    const auto before=saveGame(g);
+    menu.open=true;
+    if(menu.hit({268,185})!=menu.inspectButton)return false;
+    menu.inspect(g);
+    auto& view=*menu.inspector;
+    if(view.pages.size()!=15||view.pages.front().fields.front().value!=Inspector::number(int(g.location))
+       ||menu.hit({25,185})!=menu.previousPage||menu.hit({155,185})!=menu.inspectButton
+       ||menu.hit({290,185})!=menu.nextPage)return false;
+    for(const auto& page:view.pages){
+        if(page.fields.empty()||page.fields.size()>9||g.screen.textWidth(page.title)>165)return false;
+        for(const auto& item:page.fields)
+            if(item.name.empty()||item.value.empty()||g.screen.textWidth(item.name)>186
+               ||g.screen.textWidth(item.value)>106)return false;
+        menu.draw(g);
+        view.move(1);
+    }
+    if(view.index!=0)return false;
+    view.move(-1);
+    if(view.index!=14)return false;
+    menu.inspect(g);
+    menu.open=false;
+    return !menu.inspector&&saveGame(g)==before;
+}
 int main(){
+    {
+        auto g=std::make_unique<lookout::Coast>();
+        lookout::debug::Navigator nav;
+        nav.inspect(*g);
+        g->stew.added.set(0);
+        if(nav.inspector->pages[2].fields[0].value!=U"No")return 245;
+        nav.inspect(*g);
+        nav.inspect(*g);
+        if(nav.inspector->pages[2].fields[0].value!=U"Sí"||
+           nav.inspector->pages[2].fields[8].value!=U"1 / 8")return 246;
+    }
     if(!coloresActores())return 765;
     if(!prologoModo4())return 764;
     if(!coloresSala())return 763;
@@ -1027,6 +1063,7 @@ int main(){
         menu.open=true;
         menu.draw(*scene);
         if(!menu.jump(scene,paused,i)||menu.open||paused||menu.original.get()!=intro)return 30+i;
+        if(!checkInspector(menu,*scene))return 247;
         menu.draw(*scene);
         if(i==Recipe&&(!scene->stew.portion||!scene->supplies.paper))return 50;
         if(i==Boarding&&!scene->voyage.active())return 51;
