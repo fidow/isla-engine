@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+La [puerta interior](game/objects/puerta.hpp) está compartida por las dos tiendas. Falta comparar la duración del gesto y el efecto de sonido con la ejecución en DOS.
+
 La [fuga de la choza](research/chozas.md) incluye la devolución del recoge-plátanos. Queda comparar la cadencia y los primeros planos de la salida de la aldea con la copia original.
 
 El [claro del circo](research/claro.md) guarda las dos animaciones de los banderines. Queda medir la duración de los fotogramas y el orden de los sorteos frente a otros guiones en DOS.

@@ -1,6 +1,7 @@
 #pragma once
 #include "engine/inventory/actions.hpp"
 #include "game/puzzles/credito.hpp"
+#include "game/objects/puerta.hpp"
 #include <istream>
 #include <ostream>
 #include <optional>
@@ -15,6 +16,7 @@ struct Article {
 };
 struct Shop {
     Article spade,blade;
+    InteriorDoor door;
     bool open=false,mintUnlocked=false,mintBought=false;
     Actor owner{keeper,{289,135},Left,{}};
     Dialogue pages;

@@ -466,6 +466,8 @@ Los dos banderines del claro conservan el fotograma y el tiempo restante al carg
 
 ### Comprar la pala
 
+Desde el interior de la tienda, pulsa **U** y después la puerta para abrirla o cerrarla. Espera a que Guybrush termine el gesto antes de guardar. La tienda vudú utiliza la misma animación. El mostrador delimita el área que puede recorrer Guybrush y el tendero tiene su propio recorrido detrás de él.
+
 Tras comprar el mapa, vuelve a la izquierda por la calle y entra por el arco que hay bajo el reloj. En la calle alta abre la puerta de la tienda, a la izquierda del arco por el que acabas de llegar. Pulsa de nuevo para entrar. En el interior se ve una escalera que sube al altillo.
 
 Pulsa P y selecciona la pala apoyada a la izquierda de la caja fuerte. El tendero te detendrá si intentas salir sin pagar. Habla con él con clic derecho. Pregunta por la pala, elige «¿Cuánto cuesta?» y luego «Me la llevo». La pala cuesta 75 y quedan 303 doblones si has cobrado el circo y comprado el mapa. También puedes devolverla o comprar la espada por 100. Para volver, atraviesa la puerta de la izquierda y el arco del extremo derecho de la calle alta.

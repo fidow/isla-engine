@@ -1,5 +1,6 @@
 #pragma once
 #include <optional>
+#include "game/objects/puerta.hpp"
 #include "game/rooms/pueblo.hpp"
 #include "engine/dialogue/dialogue.hpp"
 #include "engine/inventory/actions.hpp"
@@ -41,10 +42,8 @@ struct Shop:BranchDialogue {
     static constexpr int cameraWait=6,themeWait=30;
     int musicDelay=cameraWait+themeWait,streetClose=0;
     bool entering=false;
-    enum class Door { Idle, Opening, Closing };
-    Door door=Door::Idle;
-    int doorTick=0;
-    bool locked()const{return door!=Door::Idle||(entering&&musicDelay>themeWait);}
+    InteriorDoor door;
+    bool locked()const{return door.active()||(entering&&musicDelay>themeWait);}
     void enter(bool street){
         inside=false;
         entering=street;
@@ -56,28 +55,6 @@ struct Shop:BranchDialogue {
         entering=false;
         musicDelay=cameraWait+themeWait;
         streetClose=themeWait;
-    }
-    void beginDoor(Actor& hero,bool open){
-        door=open?Door::Opening:Door::Closing;
-        doorTick=hero.tick=0;
-        if(open)hero.facing=Back;
-        hero.pose=open?0:10;
-    }
-    // OC 381. SC 25 y SC 26 cambian el objeto y disparan el efecto en el mismo paso.
-    std::optional<bool> stepDoor(Actor& hero){
-        ++doorTick;
-        ++hero.tick;
-        if(door==Door::Opening){
-            if(doorTick==3){hero.pose=10;hero.tick=0;}
-            if(doorTick==9)return true;
-            if(doorTick<12)return {};
-            hero.facing=Left;
-        }else if(doorTick<6)return {};
-        bool closing=door==Door::Closing;
-        door=Door::Idle;
-        hero.pose=hero.tick=doorTick=0;
-        if(closing)return false;
-        return {};
     }
     Shop():BranchDialogue(lines){}
     Actor lady{seer,{360,100},Front};

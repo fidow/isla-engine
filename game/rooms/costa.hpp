@@ -1493,7 +1493,12 @@ class Coast : public Mirador {
             arrive(Location::Street,street::approach459,{160,108});return;
         }
         if(id==446||id==401){
-            if(action==Open||action==Close)setDoor(shop.open,action==Open);
+            if(action==Open||action==Close){
+                if(id==401){
+                    if(shop.open!=(action==Open))shop.door.begin(hero,action==Open);
+                }else setDoor(shop.open,action==Open);
+                return;
+            }
             else if(action!=Walk){reject(action);return;}
             if(action!=Walk||!shop.open)return;
             if(id==446){
@@ -1669,7 +1674,7 @@ class Coast : public Mirador {
         if(location==Location::Fortune){
             if(object.id==381){
                 if(verb==Open||verb==Close){
-                    if(town.shopOpen!=(verb==Open))voodoo.beginDoor(hero,verb==Open);
+                    if(town.shopOpen!=(verb==Open))voodoo.door.begin(hero,verb==Open);
                 }
                 else if(verb==Walk&&town.shopOpen)arrive(Location::Street,street::approach452,street::approach452);
             }else if(object.id==396){
@@ -2675,7 +2680,7 @@ public:
         // SC 63 delega el teclado a SC 4. Las teclas del inventario
         // no son clics en el documento ni en el panel oculto.
         if(readingDocument())return;
-        if(location==Location::Fortune&&voodoo.locked())return;
+        if(shop.door.active()||(location==Location::Fortune&&voodoo.locked()))return;
         if(location==Location::Bar&&service.blocking())return;
         if(supplies.launch||supplies.preparingCannon())return;
         if(housePath.moving()||visitAtHouse.blocking())return;
@@ -2821,7 +2826,7 @@ public:
     void skip(){trackInventory([&]{handleSkip();});}
     void handleSkip(){
         if(readingDocument()){closeDocument();return;}
-        if(location==Location::Fortune&&voodoo.locked())return;
+        if(shop.door.active()||(location==Location::Fortune&&voodoo.locked()))return;
         if(location==Location::Bar&&service.blocking()){talk.pages.clear();return;}
         if(supplies.preparingCannon())return;
         if(supplies.launch){beginFlight();return;}
@@ -2905,7 +2910,7 @@ public:
     void click(Point p,bool secondary=false){trackInventory([&]{handleClick(p,secondary);});}
     void handleClick(Point p,bool secondary){
         if(readingDocument()){closeDocument();return;}
-        if(location==Location::Fortune&&voodoo.locked())return;
+        if(shop.door.active()||(location==Location::Fortune&&voodoo.locked()))return;
         if(location==Location::Bar&&service.blocking()){talk.pages.advance();return;}
         if(supplies.launch||supplies.preparingCannon())return;
         if(housePath.moving())return;
@@ -3289,7 +3294,13 @@ public:
         if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
             setDoor(town.shopOpen,false);
         if(location==Location::Deck&&stepCannon())return;
-        if(location==Location::Store)shop.browseStep(!talk.pages.empty()||pending);
+        if(location==Location::Store){
+            shop.browseStep(!talk.pages.empty()||pending||shop.door.active());
+            if(shop.door.active()){
+                if(auto state=shop.door.step(hero))setDoor(shop.open,*state);
+                return;
+            }
+        }
         if(woods::contains(int(location)))fireflies.step(hero.pos);
         if(location==Location::Master&&trail.room()&&!visitAtHouse.active()){
             trail.music=false;
@@ -3436,8 +3447,8 @@ public:
                 return;
             }
             if(!voodoo.entering&&voodoo.musicDelay)--voodoo.musicDelay;
-            if(voodoo.door!=fortune::Shop::Door::Idle){
-                if(auto state=voodoo.stepDoor(hero))setDoor(town.shopOpen,*state);
+            if(voodoo.door.active()){
+                if(auto state=voodoo.door.step(hero))setDoor(town.shopOpen,*state);
                 voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),true);
                 return;
             }

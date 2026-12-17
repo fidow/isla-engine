@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.67 · Puertas interiores de las tiendas
+
+Las dos tiendas comparten la secuencia de apertura y cierre de los objetos 381 y 401. Al abrir, Guybrush se gira, extiende el brazo y abre en el paso 9. Recupera el control en el 12. Al cerrar, el cambio ocurre en el paso 6. El sonido coincide con el cambio de la puerta. La fachada conserva su acción directa.
+
+Windows x64 superó 14 de 14 pruebas tras corregir la espera del recorrido completo para respetar los gestos de puerta. Pasaron en Chromium `usar_puerta.py`, `puerta_vudu.py`, `sugerencias.py` y `salida_tienda.py`.
+
+La prueba de navegación compara el recorrido del tendero tras el mostrador con el límite de paso de Guybrush en la sala 30.
+
 ## 0.62.66 · El recoge-plátanos y la fuga de la choza
 
 Al intentar escapar con el recoge-plátanos, Guybrush vuelve al soporte, deja la herramienta y regresa al agujero. Esc omite la ida y conserva la devolución. Antes de pasar por el agujero se muestra la pose 11 durante seis pasos. Después del trato con los habitantes, la respuesta sobre el cuenco de huesos cambia y el agujero remite a la puerta incluso cuando está cerrada.

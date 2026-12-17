@@ -39,7 +39,8 @@ struct Recorrido {
                 check(!choices.empty()&&choices.size()<10,"Faltan respuestas a Herman");
                 key(char('0'+choices.size()));
             }
-            if(!landing.busy()&&g.hero.path.empty()&&!landing.gap.boarding){
+            if(!landing.busy()&&g.hero.path.empty()&&!landing.gap.boarding
+               &&!g.shop.door.active()&&!g.voodoo.door.active()&&!g.service.crossing){
                 g.draw();return;
             }
         }

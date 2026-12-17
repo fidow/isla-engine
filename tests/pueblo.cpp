@@ -215,18 +215,27 @@ static void checkUseDoors(){
     };
     auto toggle=[&](Location room,int id,bool& open){
         open=false;
-        if(id==381){
+        const bool animated=id==381||id==401;
+        if(animated){
             game.effects.stop(sounds::effect0002);
             game.effects.stop(sounds::effect0003);
         }
+        auto locked=[&]{
+            CHECK(saveGame(game).empty());
+            auto selected=game.actions.selected;
+            game.key('l');
+            game.click({217,121});
+            if(id==401)game.click({75,109},true);
+            game.skip();
+            CHECK(game.location==room&&game.actions.selected==selected);
+            CHECK(!game.pending&&game.hero.path.empty()&&game.talk.pages.empty());
+        };
         use(room,id);
-        if(id==381){
+        if(animated){
             for(int t=0;t<12;++t){
                 CHECK(game.hero.facing==Back&&game.hero.pose==(t<3?0:10));
                 CHECK(open==(t>=9)&&game.effects.playing(sounds::effect0002)==open);
-                CHECK(saveGame(game).empty());
-                game.click({217,121});
-                CHECK(!game.pending&&game.hero.path.empty());
+                locked();
                 game.step();
             }
             CHECK(game.hero.facing==Left&&!game.hero.pose&&!saveGame(game).empty());
@@ -235,12 +244,10 @@ static void checkUseDoors(){
         if(id==446)CHECK(!game.suggestedVerb(id));
         if(id==401||id==447)CHECK(game.suggestedVerb(id)==Verb::Close);
         use(room,id);
-        if(id==381){
+        if(animated){
             for(int t=0;t<6;++t){
                 CHECK(open&&game.hero.pose==10&&!game.effects.playing(sounds::effect0003));
-                CHECK(saveGame(game).empty());
-                game.click({217,121});
-                CHECK(!game.pending&&game.hero.path.empty());
+                locked();
                 game.step();
             }
             CHECK(!game.hero.pose&&game.effects.playing(sounds::effect0003)&&!saveGame(game).empty());
@@ -279,6 +286,27 @@ static void checkUseDoors(){
     toggle(Location::Fortune,381,game.town.shopOpen);
     toggle(Location::Street,452,game.town.shopOpen);
     toggle(Location::Store,401,game.shop.open);
+    // EN 30. El tendero puede pasar tras el mostrador, Guybrush se queda delante.
+    const auto& publicFloor=store::scene.map;
+    const auto& staffFloor=store::Shop::keeperMap();
+    for(int i:{2,3,7})CHECK(publicFloor.areas[i].blocked()&&!staffFloor.areas[i].blocked());
+    const Point counter{281,131};
+    auto playerRoute=route(publicFloor,store::approach401,counter);
+    auto ownerRoute=route(staffFloor,store::approach401,counter);
+    CHECK((!playerRoute.empty()&&playerRoute.back()==Point{232,131}));
+    CHECK(!ownerRoute.empty()&&ownerRoute.back()==counter);
+    // OC 401. El clic secundario abre la misma puerta que la fachada 446.
+    game.click({75,109},true);
+    CHECK(game.pending&&game.pending->id==401&&game.pendingAction==Verb::Open);
+    for(int t=0;t<60&&game.pending;++t)game.step();
+    for(int t=0;t<12;++t)game.step();
+    CHECK(game.location==Location::Store&&game.shop.open&&!game.hero.pose);
+    game.key('w');
+    game.click({75,109});
+    for(int t=0;t<90&&(game.location==Location::Store||!game.hero.path.empty());++t)game.step();
+    CHECK(game.location==Location::HighStreet&&game.hero.path.empty());
+    CHECK(game.shop.open&&game.suggestedVerb(401)==Verb::Close);
+    CHECK(!saveGame(game).empty());
     toggle(Location::HighStreet,446,game.shop.open);
     toggle(Location::HighStreet,447,game.churchOpen);
     game.estateState.asleep=true;

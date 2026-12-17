@@ -87,7 +87,12 @@ with sync_playwright() as pw:
     check('abrir',(75,109),401,'Abrir')
     canvas.click(position=point(75,109),button='right')
     check('cerrar',(75,109),401,'Cerrar')
+    # La puerta cambia antes de que termine el gesto de abrir.
+    deadline=monotonic()+2
     opened=save()
+    while not opened and monotonic()<deadline:
+        page.wait_for_timeout(50)
+        opened=save()
     assert opened and opened[2]=='30' and opened[163]=='1',opened
     check('sin-destino',(30,50))
     page.keyboard.press('t')
