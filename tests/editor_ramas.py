@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     for folder in ('game','assets'):
         shutil.copytree(root/folder,temp/folder)
     (temp/'tools').mkdir()
-    for module in ('ramas.py','recursos.py'):
+    for module in ('ramas.py','recursos.py','validar_inicio.py'):
         shutil.copyfile(root/'tools'/module,temp/'tools'/module)
     folder=temp/'game/dialogues'
     path=folder/'favor.json'

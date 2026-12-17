@@ -307,7 +307,7 @@ def main():
         for folder in ("assets", "game", "editor"):
             shutil.copytree(ROOT / folder, temp / folder, ignore=shutil.ignore_patterns("__pycache__"))
         (temp / "tools").mkdir()
-        for module in ("ramas.py", "recursos.py"):
+        for module in ("ramas.py", "recursos.py", "validar_inicio.py"):
             shutil.copyfile(ROOT / "tools" / module, temp / "tools" / module)
         sys.path.insert(0, str(temp))
         from editor.servidor import server

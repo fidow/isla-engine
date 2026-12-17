@@ -18,7 +18,7 @@ with tempfile.TemporaryDirectory(prefix='isla-') as name:
     else:
         for folder in ('engine','game','assets'):
             shutil.copytree(root/folder,project/folder)
-        patterns=['CMakeLists.txt','tools/ramas.py','tools/recursos.py','tools/motor.ps1','tests/*.cpp']
+        patterns=['CMakeLists.txt','tools/ramas.py','tools/recursos.py','tools/validar_inicio.py','tools/motor.ps1','tests/*.cpp','tests/ruta_*.hpp']
     for pattern in [*patterns,'build/SDL3-3.2.20.zip']:
         for source in root.glob(pattern):
             dest=project/source.relative_to(root)

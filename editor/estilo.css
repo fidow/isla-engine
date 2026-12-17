@@ -179,3 +179,8 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #lightSwatches{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin:10px 0;color:var(--muted)}
 #lightSwatches i{width:26px;line-height:24px;text-align:center;border-radius:4px;color:white;font-style:normal;text-shadow:0 1px 3px #000;background:#102539}
 #lightSwatches i:nth-of-type(4){margin-left:6px}
+
+#introTools:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--muted);font-size:14px;padding:12px 0}
+#introTools p{margin:0}
+#introTools:not([hidden])~.settings,#introTools label[hidden]{display:none}
+#spacing{margin-left:8px;padding:4px}

@@ -38,7 +38,7 @@ file(GLOB_RECURSE ART CONFIGURE_DEPENDS assets/*.json assets/*.png game/*.json e
 set(RES "${CMAKE_BINARY_DIR}/recursos.hpp")
 add_custom_command(OUTPUT "${RES}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/recursos.py" "${RES}"
-    DEPENDS tools/recursos.py tools/ramas.py ${ART} VERBATIM)
+    DEPENDS tools/recursos.py tools/ramas.py tools/validar_inicio.py ${ART} VERBATIM)
 add_custom_target(art DEPENDS "${RES}")
 function(isla_target name source)
     add_executable(${name} ${source})
@@ -102,7 +102,7 @@ else()
 endif()
 install(FILES "${sdl3_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME SDL3.txt)
 set(CPACK_PACKAGE_NAME Isla)
-set(CPACK_PACKAGE_VERSION 0.62.80)
+set(CPACK_PACKAGE_VERSION 0.62.81)
 set(CPACK_PACKAGE_FILE_NAME "Isla-${CPACK_PACKAGE_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
 if(EMSCRIPTEN)
     set(CPACK_PACKAGE_FILE_NAME "Isla-${CPACK_PACKAGE_VERSION}-web-wasm32")

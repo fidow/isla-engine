@@ -134,6 +134,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     (temp/'tools').mkdir()
     shutil.copyfile(root/'tools/ramas.py',temp/'tools/ramas.py')
     shutil.copyfile(root/'tools/recursos.py',temp/'tools/recursos.py')
+    shutil.copyfile(root/'tools/validar_inicio.py',temp/'tools/validar_inicio.py')
     rooms=temp/'game/rooms'
     source=rooms/'0007.json'
     old=source.read_bytes()

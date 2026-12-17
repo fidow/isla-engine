@@ -1,6 +1,7 @@
 """Compila sólo PNG, JSON y texto independiente. No lee MONKEY ni src."""
 import json,sys
 from ramas import emit_graph, validate_rule
+from validar_inicio import validate_historical, validate_opening
 from pathlib import Path
 from PIL import Image
 base=Path(__file__).resolve().parents[1]
@@ -157,6 +158,8 @@ def music(key,name,song=None):
     if song['ticksPerSecond']<=0:raise ValueError('Tempo inválido')
     emit('inline constexpr audio::Score '+name+seq([song['ticksPerSecond'],song['length'],int(song['loop']),name+'Instruments',name+'Notes'])+';')
 def sala90():
+    book=read('game/dialogues/sala90.json')
+    validate_historical(book,read('assets/fonts/4.json'))
     emit('namespace sala90 {')
     room('0090')
     emit('struct Face {Bitmap image; Point at;};')
@@ -168,9 +171,6 @@ def sala90():
         o=objects[i]
         emit(seq([i,seq([f'img{i}',seq([o['x'],o['y']])])])+',')
     emit('};')
-    book=read('game/dialogues/sala90.json')
-    if not book['prompt'][0].endswith('XXXX'):
-        raise ValueError('El aviso de sala90.json debe terminar en XXXX')
     emit('inline const std::map<std::string,std::vector<std::u32string>> lines={')
     for key,texts in book.items():
         emit(seq([json.dumps(key),seq('U'+json.dumps(text,ensure_ascii=False) for text in texts)])+',')
@@ -178,13 +178,16 @@ def sala90():
 
 def prologue():
     data=read('game/dialogues/prologo.json')
+    small=read('assets/fonts/2.json')
+    song=read('assets/music/0110.json')
+    tempo=song['tempoByte']
+    validate_opening(data,{2:small,4:read('assets/fonts/4.json')},tempo)
     emit('namespace prologue {')
     room('0010')
     bitmap('img113','objects/0010-0113.png')
     costume('clouds','0059')
     costume('shine','0111')
     bitmap('smallAtlas','fonts/2.png',[0,13,0])
-    small=read('assets/fonts/2.json')
     emit('inline constexpr int smallHeight='+str(small['height'])+';')
     emit('inline const Font smallFont{smallAtlas,{')
     for char,metrics in small['glyphs'].items():
@@ -193,14 +196,10 @@ def prologue():
     emit('struct Card {std::vector<std::u32string> variants;int font,ink,y,ticks,music,until;};')
     emit('inline const std::vector<Card> cards={')
     for row in data['cards']:
-        if not row['variants'] or row['font'] not in (2,4) or not 0<=row['ink']<256:
-            raise ValueError('Cartela inválida en prologo.json')
         variants=seq('U'+json.dumps(v,ensure_ascii=False) for v in row['variants'])
         emit(seq([variants,*[row[k] for k in ('font','ink','y','ticks','music','until')]])+',')
     emit('};')
     # El tema 110 emplea el reloj AD de SC 149, con 40 pulsos antes de la primera nota.
-    song=read('assets/music/0110.json')
-    tempo=song['tempoByte']
     def millis(pulses):
         irq=(pulses*256+tempo-1)//tempo
         return (irq*2521*1000+596591)//1193182

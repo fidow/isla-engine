@@ -9,6 +9,7 @@ const changed=()=>pages&&(JSON.stringify(pages)!==JSON.stringify(source.lines[ke
   (card&&JSON.stringify(card)!==JSON.stringify(source.cards[Number(key)-1])))
 function selectLine(i){
   active=i
+  if(isOpening())document.querySelectorAll('#pages .page').forEach((el,j)=>el.classList.toggle('selectedLine',j===i))
   if(!card)return
   $('creditLine').value=String(i)
   const [y,color]=card.layout[i]
@@ -90,13 +91,15 @@ function list(){
   }
   $('count').textContent=count?count+' de '+Object.keys(source.lines).length+' intervenciones':'No hay coincidencias'
 }
-const fixedPages=()=>(book==='playa'&&key==='mazeReactions')||
+const isOpening=()=>book==='prologo'||book==='sala90'
+const fixedPages=()=>isOpening()||(book==='playa'&&key==='mazeReactions')||
   (book==='respuestas'&&['coinsOne','coinsMany','streetSquawk'].includes(key))||
   ['callejon','boda','desenlace','creditos','herman'].includes(book)
 const clearsText=i=>book==='herman'&&source.lines[key][i]===' '
 const isRecipe=()=>book==='camarote'&&key==='recipe'
 function preview(){
   if(!pages||!glyphs||!back.naturalWidth||!back.complete)return
+  if(isOpening()){openingPreview.draw();return}
   const office=(book==='despacho'||book==='carcel')&&$('scene').value==='0053'
   const views={shred:160,clown:160,fire:210,hooves:260,lock:book==='carcel'?260:280,take:260,hypnotize:10,button:80,yak:130,push:130,pull:130,takeTool:130,useTool:130,
     walkBooks:130,takeBook:200,lips:150,repellent:200,first:200,second:200,group:200,man:200,
@@ -198,14 +201,16 @@ function refresh(){
   const badTiming=card&&(!Number.isInteger(card.ticks)||card.ticks<1||card.ticks>2147483632)
   const badPosition=card&&card.layout.some(([y])=>!Number.isInteger(y)||y<0||y>=200)
   if(card)$('seconds').textContent=badTiming?'—':(card.ticks/30).toLocaleString('es-ES',{maximumFractionDigits:2})+' s'
-  const badMarker=['{apellido}','{pago}','{saldo}','{victorias}','{graznido}'].find(marker=>
+  const introError=isOpening()?openingPreview.error():''
+  const badMarker=['{spaces}','{apellido}','{pago}','{saldo}','{victorias}','{graznido}'].find(marker=>
     source.lines[key].join('').split(marker).length!==pages.join('').split(marker).length)
-  const invalid=badTiming||badPosition||badMarker||(book==='creditos'&&pages.some(p=>p.includes('\n')))||pages.some((p,i)=>
-    clearsText(i)?p!==' ':isRecipe()?([1,4,16].includes(i)?p!==' ':!p.trim()||p.includes('\n')):p.split('\n').some(line=>!line.trim()))
+  const invalid=introError||badTiming||badPosition||badMarker||(book==='creditos'&&pages.some(p=>p.includes('\n')))||pages.some((p,i)=>
+    clearsText(i)?p!==' ':isRecipe()?([1,4,16].includes(i)?p!==' ':!p.trim()||p.includes('\n')):book==='prologo'?(!p.trim()||p.split('\n').some(line=>!line.trim()&&line!==' ')):p.split('\n').some(line=>!line.trim()))
   $('save').disabled=!dirty||invalid||writing
   $('undo').disabled=!dirty||writing
   $('add').disabled=fixedPages()||isRecipe()||(book==='playa'&&key==='beachVisit0')||book==='carcel'||book==='despacho'||book==='duelos'||(book==='mansion'&&!['vase','books','dogPainting','hatPainting'].includes(key))||pages.length>=100||writing
-  const unsupported=[...new Set(Array.from(pages.join('')).filter(c=>c!=='\n'&&!glyphs[c]))]
+  const unsupported=isOpening()?[]:[...new Set(Array.from(pages.join('')).filter(c=>c!=='\n'&&!glyphs[c]))]
+  if(introError){status(introError,true);preview();return}
   if(badMarker){status('Conserva el marcador '+badMarker+' en el texto.',true);preview();return}
   status(badTiming?'Usa un número entero positivo de fotogramas.':badPosition?'La altura debe ser un entero entre 0 y 199.':invalid?(book==='creditos'?'Escribe un texto sin saltos por línea.':'No dejes líneas ni páginas vacías.'):unsupported.length?
     'La fuente no contiene estos caracteres · '+unsupported.join(' '):dirty?'Cambios sin guardar':'',invalid||unsupported.length>0)
@@ -225,6 +230,9 @@ function inputs(){
     }
     if(isRecipe()||book==='creditos')section.querySelector('label').textContent='Línea '+(i+1)
     if(book==='playa'&&key==='mazeReactions')section.querySelector('label').textContent=i===25?'A partir del cambio 26':'Respuesta '+(i+1)
+    if(book==='prologo'||(book==='sala90'&&key==='variants'))
+      section.querySelector('label').textContent='Variante '+(i+1)
+    if(isOpening())field.rows=Math.min(8,Math.max(2,page.split('\n').length))
     field.value=page
     field.onfocus=()=>{selectLine(i);preview()}
     field.oninput=()=>{pages[i]=field.value;refresh()}
@@ -336,11 +344,12 @@ function openLine(id){
   pages=source.lines[key].slice()
   active=0
   card=book==='creditos'?structuredClone(source.cards[Number(key)-1]):undefined
-  $('ink').disabled=book==='creditos'
-  $('scene').disabled=book==='creditos'
+  openingPreview.info()
+  $('ink').disabled=isOpening()||book==='creditos'
+  $('scene').disabled=isOpening()||book==='creditos'
   $('key').textContent=book==='creditos'?'Tarjeta '+key+' de '+source.cards.length:key
   const keys=Object.keys(source.lines),i=keys.indexOf(id)
-  $('scene').value=book==='taberna'?(i>=keys.indexOf('yes')?'0082':i>=keys.indexOf('staring')?'0081':i>=keys.indexOf('stranger')?'0079':'0028'):
+  $('scene').value=book==='prologo'?'0010':book==='sala90'?'0090':book==='taberna'?(i>=keys.indexOf('yes')?'0082':i>=keys.indexOf('staring')?'0081':i>=keys.indexOf('stranger')?'0079':'0028'):
     book==='vudu'?(key.startsWith('streetClock')?'0035':key==='bothWays'||key.startsWith('shore')?'0048':'0029'):
     book==='camarote'?(isRecipe()?'0084':i<keys.indexOf('lost')||key==='tied'?'0019':
       ['balloon','flag'].includes(key)?'0017':['sick','shut'].includes(key)?'0009':
@@ -377,6 +386,7 @@ function openLine(id){
   background()
   list()
   inputs()
+  if(isOpening())selectLine(0)
   cardControls()
   $('list').querySelector('[aria-current=true]')?.scrollIntoView({block:'center'})
 }
@@ -388,6 +398,7 @@ async function load(){
   try{
     const response=await fetch('/book/'+next)
     if(!response.ok)throw Error('No se pudo leer el guion.')
+    if(next==='prologo'||next==='sala90')await openingPreview.load()
     source=await response.json()
     book=next
     $('path').textContent=book==='creditos'?'game/creditos.json · Cada tarjeta guarda el texto, la altura, el color y la duración. Recompila para ver los cambios.':book==='duelos'?'game/duelos.json · Cada pareja de insultos comparte una respuesta. Recompila para ver los cambios en el camino.':

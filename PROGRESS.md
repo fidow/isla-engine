@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.81 · Textos del inicio histórico y el prólogo
+
+El editor permite cambiar las 17 cartelas del prólogo y las cinco entradas de texto de la sala 90. Guarda las variantes sin cambiar las marcas musicales, las fuentes ni los tiempos. La selección de espacios es una muestra y las siete cadenas originales permanecen intactas.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `editor_inicio.py`, `editor.py`, `editor_respuestas.py`, `sala90.py` y `prologo.py`. El ZIP de fuentes generó en una carpeta temporal un `recursos.hpp` idéntico al de la compilación web.
+
+La vista previa de estas dos pantallas es estática y usa los colores VGA.
+
 ## 0.62.80 · Edición de respuestas y diálogos de Herman
 
 El editor incorpora 29 entradas de respuestas que antes estaban en C++, incluidas las descripciones compartidas con el circo, los doblones y el graznido del loro. También muestra las 108 entradas de Herman y protege las 11 que borran texto en pantalla.

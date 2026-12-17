@@ -31,7 +31,7 @@ def inspect(path):
     return {p.partition('/')[2]:data for p,data in files.items()}
 
 sources=inspect(folder/(prefix+'fuentes.zip'))
-required={'CMakeLists.txt','engine/platform/main.cpp','tools/ramas.py','tools/recursos.py','tools/fuentes.py',
+required={'CMakeLists.txt','engine/platform/main.cpp','tools/ramas.py','tools/recursos.py','tools/validar_inicio.py','tools/fuentes.py',
           'editor/servidor.py','editor/salas.js','game/web/index.html','game/partida.hpp'}
 required.update({'tests/recorrido.cpp','tests/recorrido_web.py'})
 required.update(p.relative_to(root).as_posix() for p in (root/'tests').glob('ruta_*.hpp'))
