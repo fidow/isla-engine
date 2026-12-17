@@ -206,6 +206,24 @@ def save_actors(server, temp):
     cleared = request(server, url, dict(room=copy["id"], revision=many["revision"], actors=[]))
     assert cleared["actors"] == [] and request(server, "/room/" + copy["id"])["room"]["actors"] == []
 
+    # La conversación de Copia desbloquea el cofre. Abrirlo habilita la
+    # primera pregunta, que permanece oculta al comienzo de la prueba F7.
+    questions = [
+        dict(question="¿Cierras el cofre?", answer="Cerrado.",
+             rule=dict(required="abierta", expected=True, change="abierta", value=False)),
+        dict(question="¿Me das la llave?", answer="Aquí tienes.",
+             rule=dict(required="llave", expected=False, change="llave", value=True)),
+        dict(question="¿Una pista?", answer="Mira en el cofre.",
+             rule=dict(required="pista", expected=False, change="pista", value=True)),
+    ]
+    keeper = dict(actor, dialogue=dict(name="Vera", greeting="¿Qué necesitas?", choices=questions))
+    saved = request(server, url, dict(room=copy["id"], revision=cleared["revision"], actors=[keeper]))
+    assert saved["actors"] == [keeper]
+    request(server, "/save-room", dict(room=copy["id"], revision=saved["revision"], id=496,
+            title="Cofre", coords=[272, 0, 48, 112, 241, 106, 1], interactAtDistance=True,
+            rule=dict(required="llave", expected=True, change="abierta", value=True,
+                      blocked="Falta llave", success="Cofre abierto")))
+
 
 def check_cpp(temp, data):
     header = temp / "recursos.hpp"
@@ -237,6 +255,8 @@ def check_cpp(temp, data):
         assert ('{&costume0075,161,{160,120},{U"Lina",U"¡Hola, viajero!",'
                 '{{U"¿Dónde estamos?",U"En la isla."},{U"¿Qué hora es?",U"Es mediodía."}}}}') in placements
         assert '{&costume0075,1023,{0,0},{U"Sol",U"¡Hola!",{}}}' in placements
+        assert '{U"¿Me das la llave?",U"Aquí tienes.",{"llave",false,"llave",true,U"",U""}}' in placements
+        assert '{U"¿Cierras el cofre?",U"Cerrado.",{"abierta",true,"abierta",false,U"",U""}}' in placements
         assert re.search(r"\{&costume0075,4,\{\d+,\d+\},\{\}\}", placements)
     if "--cxx" in sys.argv:
         dest=ROOT/"build/prueba-actores"

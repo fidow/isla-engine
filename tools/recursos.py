@@ -43,6 +43,11 @@ def costume(name,key,info=None):
             emit(seq([layer,int(bool(track and track['loop'])),seq(flags.get(k,k) for k in keys)])+',')
         emit('}},')
     emit('}};')
+def workshop_rule(rule):
+    fields=[json.dumps(rule[k]) for k in ('required','expected','change','value')]
+    fields+=['U'+json.dumps(rule.get(k,''),ensure_ascii=False) for k in ('blocked','success')]
+    return seq(fields)
+
 def workshop_actors(name,data,costumes):
     actors=data.get('actors',[])
     if not isinstance(actors,list) or len(actors)>32:
@@ -79,7 +84,11 @@ def workshop_actors(name,data,costumes):
             d=actor['dialogue']
             validate_dialogue(d)
             def literal(value):return 'U'+json.dumps(value,ensure_ascii=False)
-            choices=seq(seq([literal(c['question']),literal(c['answer'])]) for c in d['choices'])
+            def exchange(choice):
+                fields=[literal(choice['question']),literal(choice['answer'])]
+                if 'rule' in choice:fields.append(workshop_rule(choice['rule']))
+                return seq(fields)
+            choices=seq(exchange(c) for c in d['choices'])
             conversation=seq([literal(d['name']),literal(d['greeting']),choices])
         result.append(seq(['&costume'+key,int(action),seq([x,y]),conversation]))
     return seq(result)
@@ -694,9 +703,7 @@ def export():
     emit('struct Rule{std::string required; bool expected; std::string change; bool value; std::u32string blocked,success;};')
     emit('inline const std::map<std::pair<int,int>,Rule> rules={')
     for key,rule in rules.items():
-        fields=[json.dumps(rule[k]) for k in ('required','expected','change','value')]
-        fields+=['U'+json.dumps(rule[k],ensure_ascii=False) for k in ('blocked','success')]
-        emit(seq([seq(key),seq(fields)])+',')
+        emit(seq([seq(key),workshop_rule(rule)])+',')
     emit('};')
     emit('inline const std::map<std::pair<int,int>,int> exits={')
     for key,destination in links.items():
@@ -705,7 +712,7 @@ def export():
         emit(seq([seq(key),indices[destination]])+',')
     emit('};')
     emit('inline const std::vector<std::pair<std::u32string,const Room*>> rooms='+seq(entries)+';')
-    emit('struct Exchange {std::u32string question,answer;};')
+    emit('struct Exchange {std::u32string question,answer;Rule rule{};};')
     emit('struct Conversation {std::u32string name,greeting;std::vector<Exchange> choices;};')
     emit('struct Placement {const Costume* costume;int action;Point pos;Conversation dialogue;};')
     emit('inline const std::vector<std::vector<Placement>> actors='+seq(actors)+';')

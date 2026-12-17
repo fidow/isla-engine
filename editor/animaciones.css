@@ -48,7 +48,7 @@ p.hint{margin:8px 0 16px}
 #sceneStatus{margin:6px 0}
 #actorDialogue{border-block:1px solid var(--line);padding:14px 0;margin:16px 0}
 .talkSwitch{font-weight:600;cursor:pointer}
-#actorTalk{width:17px;height:17px;margin:0;accent-color:var(--blue)}
+#actorTalk,.ruleEnabled{width:17px;height:17px;margin:0;accent-color:var(--blue)}
 .talkPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:12px;align-items:end;margin:12px 0}
 .talkPair label{display:grid;min-width:0;color:var(--muted);font-size:14px}
 .talkPair input{font-size:16px}
@@ -57,6 +57,14 @@ p.hint{margin:8px 0 16px}
 .removeChoice,#talkError{color:#982536}
 #talkError:empty{display:none}
 #addChoice{background:#e2eef2}
+.choiceRule{grid-column:1/-1}
+.choiceRule .talkSwitch{display:flex;color:var(--blue)}
+.choiceRuleFields:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;background:#eff5f8;border-radius:6px;margin-top:8px}
+.choiceRuleFields .hint{grid-column:1/-1;margin:0}
+.choiceState{display:grid;grid-template-columns:minmax(0,1fr) 139px;gap:10px}
+.choiceState select:disabled{background:#e5ebf1;cursor:default}
+@media(max-width:870px){.choiceRuleFields:not([hidden]){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.choiceState{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){
  .heading{flex-wrap:wrap}
  .trackFields label,.trackFields label:nth-child(2){flex-basis:100%}

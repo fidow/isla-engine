@@ -4,10 +4,10 @@ import json,shutil,subprocess,sys,tempfile,threading
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
-from editor.servidor import server,read_room,save_room
+from editor.servidor import server,read_room,save_room,save_actors
 with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     temp=Path(name)
-    for folder in ('assets','game'):
+    for folder in ('assets','game','editor'):
         shutil.copytree(root/folder,temp/folder)
     (temp/'tools').mkdir()
     for module in ('ramas.py','recursos.py'):
@@ -145,6 +145,15 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                                                      blocked='Falta llave',success='Abierta'))
     puzzle(target,496,'Devolver',True,dict(required='abierta',expected=True,change='llave',value=False,
                                            blocked='Pasadizo cerrado',success='Llave devuelta'))
+    # Otra forma de obtener la misma llave. La primera opción empieza oculta.
+    dialogue=dict(name='Simón',greeting='¿Te hace falta algo?',choices=[
+        dict(question='Quiero devolver la llave.',answer='La guardaré para otra visita.',
+             rule=dict(required='llave',expected=True,change='llave',value=False)),
+        dict(question='¿Me prestas la llave?',answer='Toma. Prueba en el arco roto de la izquierda.',
+             rule=dict(required='llave',expected=False,change='llave',value=True))])
+    actor=dict(costume='0075',action='5',x=134,y=108,dialogue=dialogue)
+    save_actors(rooms,temp/'assets',temp/'copies',dict(room=first.stem,
+                revision=read_room(rooms,first.stem)[2],actors=[actor]))
     subprocess.run([sys.executable,'tools/recursos.py','recursos.hpp'],cwd=temp,check=True)
     if '--cxx' in sys.argv:
         dest=root/'build/prueba-salas'

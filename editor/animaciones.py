@@ -49,10 +49,17 @@ def validate_dialogue(dialogue):
     choices=dialogue['choices']
     require(isinstance(choices,list) and len(choices)<=3,'El diálogo admite hasta tres preguntas.')
     for choice in choices:
-        require(isinstance(choice,dict) and set(choice)=={'question','answer'},
+        require(isinstance(choice,dict) and set(choice)-{'rule'}=={'question','answer'},
                 'Cada pregunta necesita su respuesta.')
         text(choice['question'],'La pregunta',42)
         text(choice['answer'],'La respuesta',240)
+        if 'rule' in choice:
+            if __package__:
+                from tools.ramas import validate_rule
+            else:
+                from ramas import validate_rule
+            try:validate_rule(choice['rule'],dialogue=True)
+            except ValueError as e:require(False,str(e))
 
 def validate_actors(assets,room,actors):
     require(isinstance(actors,list) and len(actors)<=32,'La sala admite hasta 32 actores.')

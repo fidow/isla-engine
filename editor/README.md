@@ -191,6 +191,21 @@ Ejecuta `python tests/editor_animaciones.py` para comprobar los controles y `pyt
 
 Las acciones se numeran multiplicando la pose por cuatro y sumando la orientación. Por ejemplo, la pose 40 hacia la derecha crea la acción 161. El editor permite poses de 1 a 255 y capas de 0 a 15. Las posiciones se guardan en la lista `actors` del JSON de la sala personalizada y las pistas en el JSON del traje. Editar el traje puede afectar a otras salas que lo utilicen.
 
+### Cambiar un puzle al conversar
+
+En **Animaciones**, abre tu sala y selecciona un personaje con conversación. Dentro de cada pregunta puedes marcar **Usar regla de puzle**. La pregunta solo aparece si se cumple su condición. Si seleccionas un cambio, se aplica cuando el personaje empieza a responder. Cancelar con **Esc** mientras Guybrush formula la pregunta deja la variable intacta. Si ya no quedan preguntas visibles, la conversación termina al avanzar.
+
+Para enlazar el diálogo con [el pasadizo](#probar-una-puerta-con-llave), añade estas dos opciones y escribe sus respuestas.
+
+| Pregunta | Exigir condición | Estado necesario | Cambiar estado de | Nuevo estado |
+|---|---|---|---|---|
+| ¿Me prestas la llave? | `llave` | Inactivo | `llave` | Activo |
+| Quiero devolver la llave. | `llave` | Activo | `llave` | Inactivo |
+
+Guarda la sala y recompila. Pulsa **F7** y habla con el personaje. La única pregunta visible se elige con **1** en ambos casos. Pulsa **4** para terminar desde el menú y prueba la puerta. Puedes abrir el inspector con **I** durante el diálogo para comprobar cuándo cambia `llave`.
+
+Las variables pertenecen a la sesión de F7. Puedes escribir el mismo nombre en varias salas. El editor sugiere los nombres de los objetos y conversaciones de la sala actual. Desmarcar la regla conserva la pregunta y la respuesta.
+
 ### Guybrush · Acciones imposibles
 
 Selecciona este libro en el editor para cambiar las siete respuestas de `game/dialogues/respuestas.json`. La vista previa sitúa `parrot` en la casa de Meathook y `reach` en la playa. Las demás respuestas se muestran sobre la calle alta y se comparten entre varias salas. Guarda y recompila para verlas en el juego.

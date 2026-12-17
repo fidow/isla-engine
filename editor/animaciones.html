@@ -58,6 +58,7 @@
             <label>Saludo<input id="actorGreeting" maxlength="240" required></label>
           </div>
           <p class="hint">Puedes dejar solo el saludo o añadir hasta tres preguntas. El nombre admite 30 caracteres, cada pregunta 42 y el saludo y las respuestas 240 cada uno.</p>
+          <datalist id="choiceRuleNames"></datalist>
           <div id="actorChoices"></div>
           <button id="addChoice">Añadir pregunta</button>
           <template id="choiceTemplate">
@@ -65,6 +66,20 @@
               <label>Pregunta<input class="question" maxlength="42" required></label>
               <label>Respuesta<input class="answer" maxlength="240" required></label>
               <button class="removeChoice">Quitar pregunta</button>
+              <div class="choiceRule">
+                <label class="talkSwitch"><input type="checkbox" class="ruleEnabled"> Usar regla de puzle</label>
+                <div class="choiceRuleFields" hidden>
+                  <p class="hint">La pregunta se oculta si no se cumple la condición. El cambio se aplica al mostrar la respuesta. Puedes usar solo uno de los dos.</p>
+                  <div class="choiceState">
+                    <label>Exigir condición<input class="ruleRequired" list="choiceRuleNames" placeholder="Sin condición" autocomplete="off" spellcheck="false"></label>
+                    <label>Estado necesario<select class="ruleExpected"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+                  </div>
+                  <div class="choiceState">
+                    <label>Cambiar estado de<input class="ruleChange" list="choiceRuleNames" placeholder="Sin cambio" autocomplete="off" spellcheck="false"></label>
+                    <label>Nuevo estado<select class="ruleValue"><option value="true">Activo</option><option value="false">Inactivo</option></select></label>
+                  </div>
+                </div>
+              </div>
             </div>
           </template>
         </div>

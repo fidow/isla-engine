@@ -12,15 +12,19 @@ def check(ok, message):
     if not ok:
         raise GraphError(message)
 
-def validate_rule(rule):
-    """Condición y cambio de estado de un objeto en las salas del visor F7."""
-    check(isinstance(rule,dict) and set(rule)=={'required','expected','change','value','blocked','success'},
-          'Revisa los campos de la regla del objeto.')
+def validate_rule(rule,*,dialogue=False):
+    """En un diálogo, la condición controla la visibilidad y la propia respuesta es el mensaje."""
+    fields={'required','expected','change','value'}
+    if not dialogue:fields.update(('blocked','success'))
+    check(isinstance(rule,dict) and set(rule)==fields,'Revisa los campos de la regla.')
     for field,boolean in [('required','expected'),('change','value')]:
         name=rule[field]
         check(isinstance(name,str) and (not name or re.fullmatch('[a-z][a-z0-9_]{0,23}',name)),
               'Usa hasta 24 letras minúsculas sin acentos, números o guiones bajos. Empieza por una letra.')
         check(type(rule[boolean]) is bool and (name or rule[boolean]),'Revisa el estado de la variable.')
+    if dialogue:
+        check(rule['required'] or rule['change'],'Añade una condición o un cambio a la pregunta.')
+        return
     for key in ('blocked','success'):
         text=rule[key]
         check(isinstance(text,str) and text==text.strip() and len(text)<=72 and text.isprintable() and '@' not in text,

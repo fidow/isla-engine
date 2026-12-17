@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.15 · Conversaciones conectadas con puzles
+
+Cada pregunta de un personaje de F7 admite una condición y un cambio de variable opcionales en `actors[].dialogue.choices[].rule`. El menú numera las opciones visibles de forma consecutiva. El estado cambia al mostrar la respuesta y el inspector recoge los nombres declarados en preguntas y objetos. El límite sigue siendo de tres preguntas por personaje. [Ejemplo del préstamo de la llave](editor/README.md#cambiar-un-puzle-al-conversar).
+
+Las pruebas de edición están en `tests/editor_actores.py`. Para contrastar la ejecución, genera la cabecera con `python tests/animaciones.py --cxx` y compila `tests/actores.cpp` como C++20 incluyendo la raíz y `build/prueba-actores`. La prueba web de 0.62.14 incluye ahora dos formas de abrir el pasadizo, recogiendo la llave o pidiéndosela a Simón.
+
 ## 0.62.14 · Puzles en salas personalizadas
 
 Los objetos de F7 pueden exigir una variable activa o inactiva, cambiar otra y mostrar mensajes de éxito o bloqueo. El estado se conserva entre salas hasta cerrar el visor. El panel **Variables** pausa la simulación y permite consultar diez nombres por página. Las condiciones se aplican al interactuar con objetos y no impiden saltar de sala con las flechas de depuración.

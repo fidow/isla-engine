@@ -58,6 +58,32 @@ def check_dialogue(page,dialogue):
         expect(inputs).to_have_count(len(dialogue['choices']))
         for i,choice in enumerate(dialogue['choices']):
             expect(inputs.nth(i)).to_have_value(choice[field])
+    for i,choice in enumerate(dialogue['choices']):
+        row=page.locator('#actorChoices .talkPair').nth(i)
+        if 'rule' not in choice:
+            expect(row.locator('.ruleEnabled')).not_to_be_checked()
+            continue
+        expect(row.locator('.ruleEnabled')).to_be_checked()
+        for field,value in choice['rule'].items():
+            expected=str(value).lower() if isinstance(value,bool) else value
+            expect(row.locator('.rule'+field.capitalize())).to_have_value(expected)
+
+def reject_invalid_rules(page,origin,target):
+    raw=target.read_bytes()
+    revision=page.request.get(origin+'/room/'+target.stem).json()['revision']
+    actors=json.loads(raw)['actors']
+    choice=actors[0]['dialogue']['choices'][-1]
+    rule=choice['rule']
+    for invalid in (None,{},dict(rule,extra='x'),dict(rule,required='Llave'),
+                    dict(rule,change='a'*25),dict(rule,change='abierta-1'),
+                    dict(rule,expected=1),dict(rule,value='false'),
+                    dict(rule,required='',expected=False),dict(rule,change='',value=False),
+                    dict(required='',expected=True,change='',value=True)):
+        choice['rule']=invalid
+        result=page.request.post(origin+'/save-actors',headers={'Origin':origin},
+            data=dict(room=target.stem,revision=revision,actors=actors))
+        assert result.status==400,(invalid,result.text())
+        assert target.read_bytes()==raw
 
 def position(page,x,y):
     expect(page.locator('#actorX')).to_have_value(str(x))
@@ -172,9 +198,24 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                 for field in ('question','answer'):
                     page.locator('#actorChoices .'+field).last.fill(choice[field])
             expect(page.locator('#addChoice')).to_be_disabled()
+            row=page.locator('#actorChoices .talkPair').last
+            row.locator('.ruleEnabled').check()
+            expect(page.locator('#saveActors')).to_be_disabled()
+            expect(row.locator('.ruleExpected')).to_be_disabled()
+            expect(row.locator('.ruleValue')).to_be_disabled()
+            row.locator('.ruleRequired').fill('2llaves')
+            expect(page.locator('#saveActors')).to_be_disabled()
+            row.locator('.ruleRequired').fill('llave')
+            row.locator('.ruleChange').fill('con espacio')
+            expect(page.locator('#saveActors')).to_be_disabled()
+            row.locator('.ruleChange').fill('abierta')
+            row.locator('.ruleExpected').select_option('false')
+            row.locator('.ruleValue').select_option('false')
+            dialogue['choices'][-1]['rule']=dict(required='llave',expected=False,change='abierta',value=False)
             assert actors()==[actor]
             send(page,'#saveActors','save-actors')
             assert actors()==[dict(actor,dialogue=dialogue)]
+            reject_invalid_rules(page,http.origin,target)
 
             page.reload()
             costume(page,'161')
@@ -204,8 +245,25 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth && innerWidth<=391')
             bounds=small.bounding_box()
             assert bounds and bounds['x']>=-1 and bounds['x']+bounds['width']<=391,bounds
+            row=mobile.locator('#actorChoices .talkPair').last
+            row.locator('.ruleRequired').fill('')
+            expect(row.locator('.ruleExpected')).to_be_disabled()
+            row.locator('.ruleChange').fill('velero_1')
+            row.locator('.ruleValue').select_option('true')
+            dialogue['choices'][-1]['rule']=dict(required='',expected=True,change='velero_1',value=True)
+            send(mobile,'#saveActors','save-actors')
+            assert actors()==[dict(actor,dialogue=dialogue)]
             mobile.close()
 
+            page.reload()
+            costume(page,'161')
+            open_room(page,number)
+            check_dialogue(page,dialogue)
+            page.locator('#actorChoices .ruleEnabled').last.uncheck()
+            del dialogue['choices'][-1]['rule']
+            send(page,'#saveActors','save-actors')
+            assert actors()==[dict(actor,dialogue=dialogue)]
+            check_dialogue(page,dialogue)
             for _ in dialogue['choices']:
                 page.locator('#actorChoices .removeChoice').first.click()
             send(page,'#saveActors','save-actors')
@@ -225,7 +283,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             send(page,'#saveActors','save-actors')
             assert not actors()
             assert source.read_bytes()==old and not errors,errors
-            print('OK pistas, colocación, arrastre, conversación, persistencia, móvil y retirada')
+            print('OK pistas, colocación, arrastre, conversación, reglas, persistencia, móvil y retirada')
         finally:
             browser.close()
             http.shutdown()

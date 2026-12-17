@@ -327,12 +327,55 @@ $('trackForm').onsubmit=async e=>{
 }
 $('trackDialog').oncancel=e=>{if($('trackForm').inert)e.preventDefault()}
 
+const stateName=/^[a-z][a-z0-9_]{0,23}$/
+const validStateName=name=>typeof name==='string'&&stateName.test(name)
+function validChoiceRule({rule}){
+  if(rule===undefined)return true
+  const valid=(name,value)=>typeof value==='boolean'&&(name===''?value:validStateName(name))
+  return !!rule&&!!(rule.required||rule.change)&&valid(rule.required,rule.expected)&&valid(rule.change,rule.value)
+}
+function suggestStates(){
+  const names=new Set()
+  function collect({rule}){
+    if(rule)for(const name of [rule.required,rule.change])if(validStateName(name))names.add(name)
+  }
+  cast.room.objects.forEach(collect)
+  for(const actor of cast.actors)actor.dialogue?.choices.forEach(collect)
+  $('choiceRuleNames').replaceChildren(...[...names].sort().map(name=>new Option(name,name)))
+}
+function showChoiceRule(row,choice){
+  const enabled=row.querySelector('.ruleEnabled'),fields=row.querySelector('.choiceRuleFields')
+  const required=row.querySelector('.ruleRequired'),expected=row.querySelector('.ruleExpected')
+  const change=row.querySelector('.ruleChange'),value=row.querySelector('.ruleValue')
+  enabled.checked=!!choice.rule
+  required.value=choice.rule?.required??''
+  expected.value=String(choice.rule?.expected??true)
+  change.value=choice.rule?.change??''
+  value.value=String(choice.rule?.value??true)
+  function sync(){
+    fields.hidden=!enabled.checked
+    expected.disabled=!required.value
+    value.disabled=!change.value
+    if(expected.disabled)expected.value='true'
+    if(value.disabled)value.value='true'
+  }
+  sync()
+  row.querySelector('.choiceRule').oninput=()=>{
+    sync()
+    if(enabled.checked){
+      choice.rule={required:required.value,expected:expected.value==='true',
+        change:change.value,value:value.value==='true'}
+    }else delete choice.rule
+    suggestStates()
+    cast.editDialogue()
+  }
+}
 function validDialogue({dialogue}){
   if(!dialogue)return true
   // El servidor admite texto imprimible y espacios normales en una sola línea.
   const valid=(text,max)=>text.trim()&&[...text].length<=max&&!/[\p{C}\p{Z}]/u.test(text.replaceAll(' ',''))
   return valid(dialogue.name,30)&&valid(dialogue.greeting,240)&&dialogue.choices.length<=3&&
-    dialogue.choices.every(c=>valid(c.question,42)&&valid(c.answer,240))
+    dialogue.choices.every(c=>valid(c.question,42)&&valid(c.answer,240)&&validChoiceRule(c))
 }
 function showDialogue(actor){
   const talk=actor?.dialogue
@@ -343,9 +386,11 @@ function showDialogue(actor){
   $('actorGreeting').value=talk?.greeting??''
   $('actorChoices').replaceChildren()
   if(!talk)return
+  suggestStates()
   $('addChoice').disabled=talk.choices.length>=3
   talk.choices.forEach((choice,i)=>{
     const row=$('choiceTemplate').content.firstElementChild.cloneNode(true)
+    showChoiceRule(row,choice)
     for(const key of ['question','answer']){
       const field=row.querySelector('.'+key)
       field.value=choice[key]
@@ -444,7 +489,13 @@ const cast={
     $('replaceActor').disabled=!ready||!actor
     for(const key of ['actorX','actorY','actorList','removeActor'])$(key).disabled=!actor
     const invalid=this.actors.findIndex(actor=>!validDialogue(actor))
-    $('talkError').textContent=invalid<0?'':'Revisa la conversación del personaje '+(invalid+1)+'. Cada campo necesita texto en una sola línea.'
+    let error=''
+    if(invalid>=0){
+      const index=this.actors[invalid].dialogue.choices.findIndex(choice=>!validChoiceRule(choice))
+      error=index<0?'Revisa la conversación del personaje '+(invalid+1)+'. Cada campo necesita texto en una sola línea.':
+        'Personaje '+(invalid+1)+', pregunta '+(index+1)+'. Indica una condición o un cambio. Usa hasta 24 caracteres (a-z, 0-9 y _) y empieza por una letra.'
+    }
+    $('talkError').textContent=error
     $('saveActors').disabled=this.loading||invalid>=0||!this.changed()||!$('actorX').checkValidity()||!$('actorY').checkValidity()
     $('resetActors').disabled=!this.changed()
   },

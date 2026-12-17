@@ -20,23 +20,43 @@ struct Preview {
     const Placement* speaker=nullptr;
     Point meeting{};
     int choice=0;
+    bool matches(const Rule& rule)const{
+        return rule.required.empty()||flags.contains(rule.required)==rule.expected;
+    }
+    void applyChange(const Rule& rule){
+        if(rule.change.empty())return;
+        if(rule.value)flags.insert(rule.change);
+        else flags.erase(rule.change);
+    }
+    // Las filas se compactan al ocultar preguntas. La respuesta conserva el índice original.
+    std::vector<int> visibleChoices()const{
+        std::vector<int> visible;
+        if(!speaker)return visible;
+        const auto& options=speaker->dialogue.choices;
+        for(int i=0;i<int(options.size());++i)
+            if(matches(options[i].rule))visible.push_back(i);
+        return visible;
+    }
     void finish(){
         if(phase==Phase::Approach)hero.path.clear();
         speaker=nullptr;
         phase=Phase::Idle;
     }
     void advance(){
-        if(phase==Phase::Question)phase=Phase::Answer;
-        else if(phase==Phase::Greeting||phase==Phase::Answer){
-            if(speaker->dialogue.choices.empty())finish();
+        if(phase==Phase::Question){
+            phase=Phase::Answer;
+            applyChange(speaker->dialogue.choices[choice].rule);
+        }else if(phase==Phase::Greeting||phase==Phase::Answer){
+            if(visibleChoices().empty())finish();
             else phase=Phase::Menu;
         }
     }
     void choose(int row){
         if(phase!=Phase::Menu||row<0)return;
         if(row==3){finish();return;}
-        if(row>=int(speaker->dialogue.choices.size()))return;
-        choice=row;
+        const auto visible=visibleChoices();
+        if(row>=int(visible.size()))return;
+        choice=visible[row];
         phase=Phase::Question;
     }
     const Placement* hit(Point p){
@@ -58,10 +78,12 @@ struct Preview {
     void drawDialogue(){
         const auto& d=speaker->dialogue;
         if(phase==Phase::Menu){
-            for(int i=0;i<int(d.choices.size());++i){
-                auto text=std::u32string(1,char32_t(U'1'+i))+U". "+d.choices[i].question;
+            const auto visible=visibleChoices();
+            for(int i=0;i<int(visible.size());++i){
+                const auto& question=d.choices[visible[i]].question;
+                auto text=std::u32string(1,char32_t(U'1'+i))+U". "+question;
                 while(screen.textWidth(text)>291)text.pop_back();
-                if(text.size()<3+d.choices[i].question.size())text+=U"...";
+                if(text.size()<3+question.size())text+=U"...";
                 screen.label(text,{5,146+14*i},15);
             }
             screen.label(U"4. Terminar",{5,188},11);
@@ -86,10 +108,13 @@ struct Preview {
         inspecting=!inspecting;
         if(!inspecting)return;
         std::set<std::string> names;
-        for(const auto& [key,rule]:rules){
+        auto collect=[&](const Rule& rule){
             if(!rule.required.empty())names.insert(rule.required);
             if(!rule.change.empty())names.insert(rule.change);
-        }
+        };
+        for(const auto& [key,rule]:rules)collect(rule);
+        for(const auto& cast:actors)for(const auto& actor:cast)
+            for(const auto& option:actor.dialogue.choices)collect(option.rule);
         variables.assign(names.begin(),names.end());
         page=0;
     }
@@ -187,14 +212,11 @@ struct Preview {
         auto rule=rules.find(key);
         if(rule!=rules.end()){
             const auto& r=rule->second;
-            if(!r.required.empty()&&flags.contains(r.required)!=r.expected){
+            if(!matches(r)){
                 message=r.blocked.substr(0,72);
                 return;
             }
-            if(!r.change.empty()){
-                if(r.value)flags.insert(r.change);
-                else flags.erase(r.change);
-            }
+            applyChange(r);
         }
         const auto* source=target;
         if(auto exit=exits.find(key);exit!=exits.end())open(exit->second);

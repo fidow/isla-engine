@@ -71,5 +71,60 @@ int main(){
     preview->click({160,120});
     preview->open(room);
     if(preview->speaker||preview->phase!=Phase::Idle)return 17;
-    std::puts("OK F7, capas, animación, saludo, preguntas, respuestas, fin y reinicio");
+    // El inspector incluye también las variables de conversaciones en otras
+    // salas. Solo las preguntas de Vera mencionan la variable pista.
+    preview->inspect();
+    preview->draw();
+    if(!preview->inspecting||!preview->flags.empty()||
+       preview->variables!=std::vector<std::string>{"abierta","llave","pista"})return 18;
+    preview->inspect();
+    auto copy=std::find_if(rooms.begin(),rooms.end(),[](auto& r){return r.first.ends_with(U" Copia");});
+    if(copy==rooms.end())return 19;
+    preview->open(int(copy-rooms.begin()));
+    preview->click({290,60});preview->step();
+    if(preview->message!=U"Falta llave"||!preview->flags.empty())return 20;
+    auto ask=[&](){
+        if(!talk({160,120}))return false;
+        preview->advance();
+        return preview->phase==Phase::Menu&&preview->visibleChoices()==std::vector<int>{1,2};
+    };
+    if(!ask())return 21;
+    preview->choose(0);
+    if(preview->phase!=Phase::Question||preview->choice!=1)return 22;
+    preview->finish();
+    if(!preview->flags.empty()||preview->speaker||!ask())return 23;
+    preview->draw();
+    preview->click({10,150});
+    preview->draw();
+    if(preview->phase!=Phase::Question||preview->choice!=1||!preview->flags.empty())return 24;
+    preview->advance();
+    if(preview->phase!=Phase::Answer||preview->choice!=1||!preview->flags.contains("llave"))return 25;
+    preview->draw();
+    preview->advance();
+    if(preview->phase!=Phase::Menu||preview->visibleChoices()!=std::vector<int>{2})return 26;
+    preview->choose(1);
+    if(preview->phase!=Phase::Menu)return 27;
+    preview->choose(0);
+    if(preview->choice!=2||preview->flags.contains("pista"))return 28;
+    preview->advance();
+    if(!preview->flags.contains("pista")||preview->phase!=Phase::Answer)return 29;
+    preview->advance();
+    if(preview->speaker||preview->phase!=Phase::Idle)return 30;
+    // El cofre consume la condición del diálogo y habilita la pregunta 0.
+    preview->click({290,60});preview->step();
+    if(preview->message!=U"Cofre abierto"||!preview->flags.contains("abierta"))return 31;
+    if(!talk({160,120}))return 32;
+    preview->advance();
+    if(preview->visibleChoices()!=std::vector<int>{0})return 33;
+    preview->choose(0);
+    if(!preview->flags.contains("abierta")||preview->phase!=Phase::Question)return 34;
+    preview->advance();
+    if(preview->flags.contains("abierta")||preview->phase!=Phase::Answer)return 35;
+    preview->advance();
+    if(preview->speaker||!talk({160,120}))return 36;
+    preview->advance();
+    if(preview->phase!=Phase::Idle||preview->speaker)return 37;
+    preview->close();
+    if(!preview->flags.empty())return 38;
+    std::puts("OK F7, capas, animación, diálogo condicional, inspector, objetos y reinicio");
 }
