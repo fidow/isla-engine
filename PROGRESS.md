@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.95 · Del vuelo a la cabeza del navegante
+
+La prueba nativa de recorrido sigue una partida desde el vuelo de la tercera parte hasta la entrega de la cabeza del navegante. Tras iniciar el capítulo solo utiliza órdenes del jugador. Verifica que se puede guardar y cargar si los aldeanos entregan la cabeza antes del intercambio con Herman. Se mantiene la exigencia de la llave para abrir la boca gigante.
+
+La cobertura parcial sigue en 1.036 de 1.152 bloques (89,9 %). Esta prueba enlaza puzles ya contabilizados y comprueba su progresión.
+
 ## 0.61.94 · El lanzamiento de la cima
 
 La orientación del artefacto de la terraza determina la trayectoria de la roca. La posición 2 hunde el barco y la 4 hace caer fruta en la playa. El montón permite reponer la roca y repetir el lanzamiento. El guardado conserva el hueco, la variante de roca y las consecuencias de cada impacto.

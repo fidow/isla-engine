@@ -88,7 +88,7 @@ El callejón ya tiene entrada, encuentro inicial y salida. Falta contrastar los 
 
 El regreso con Herman ya llega al muelle y cambia el epílogo. El barco se puede hundir desde la cima. Queda ajustar el movimiento en el acantilado y contrastar el hundimiento con DOS. Ver [evidencia](research/vuelta-melee.md).
 
-La ruta desde la recogida de fruta hasta la explanada pasa en la prueba nativa. La roca de la cima ya hace caer la fruta. Falta comparar la amplitud de la sacudida, la trayectoria y el seguimiento del mono con el original. [Estado y pruebas](research/fruta-playa.md).
+La [prueba de recorrido](tests/recorrido.cpp) enlaza el vuelo de la tercera parte con la entrega de la cabeza del navegante. Queda continuar desde ahí con el intercambio de Herman, la apertura de la boca y las catacumbas. La roca de la cima ya hace caer la fruta. Falta comparar la amplitud de la sacudida, la trayectoria y el seguimiento del mono con el original. [Estado y pruebas](research/fruta-playa.md).
 
 En la aldea queda medir frente al original cuánto dura cada intervención y qué frase se alcanza a leer antes de la salida al norte. Véase [el análisis de la fuga](research/aldea.md).
 

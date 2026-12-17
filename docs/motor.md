@@ -893,3 +893,11 @@ En la terraza, empuja la parte izquierda de la escultura o tira de la derecha pa
 La posición inicial 2 apunta al barco. Al hundirlo cambia la vista del catalejo y se activa el regreso con Herman. Otro disparo al mismo punto produce un chapuzón. En la posición 4 el golpe sacude el platanero y hace caer dos plátanos. Hay que volver a la playa para recogerlos. Los siguientes impactos no producen más fruta.
 
 El archivo `game/cinematics/lanzamiento.hpp` contiene la trayectoria y los tiempos de las dos fases de vuelo. El guardado opcional `SHOT` conserva si se ha empujado la roca, si se ha colocado una de repuesto y qué variante está visible. Los estados de la fruta y el barco se conservan en `FRUIT` y `HERMAN`.
+
+## Prueba continua de Isla Mono
+
+La prueba de CTest `recorrido` comienza en el vuelo de la tercera parte. Tras crear esa partida, [recorrido.cpp](../tests/recorrido.cpp) y [ruta_mono.hpp](../tests/ruta_mono.hpp) usan las entradas de ratón y teclado del motor. El recorrido recoge el equipo del fuerte, abre la presa, orienta el artefacto hacia el platanero, recupera los remos, reúne los cinco plátanos, escapa de la choza y alimenta al mono. Luego abre el paso de la explanada, recoge el miniídolo, vuelve a la playa inicial para recuperar la barca y entrega el ídolo y el folleto en dos visitas al poblado.
+
+En el último paso se restaura una copia del guardado y se comprueba que contiene la cabeza del navegante sin la llave. Los objetos son independientes. En la sala 25, LS 200 permite la bienvenida al haber entregado el miniídolo y LS 203 inicia SC 101 al entregar el folleto 860. El intercambio con Herman puede hacerse después. La comprobación de la llave al abrir la boca se mantiene.
+
+Desde una compilación nativa de Windows, se puede repetir la prueba con `ctest --test-dir build/isla-windows-x64 -C Release -R "^recorrido$" --output-on-failure`. El diagnóstico incluye la sala, la posición, el último clic y la página del inventario.

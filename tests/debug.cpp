@@ -1611,6 +1611,10 @@ int main(){
         auto& atlas=island->landing.atlas;
         atlas.gate.mushrooms=false;
         atlas.tribe.visitedHall=variant==2;
+        if(!variant){
+            atlas.tribe.key=false;
+            atlas.gate.opened=false;
+        }
         if(variant==1)atlas.tribe.favor.facts|=Favor::Entrance;
         auto record=saveGame(*island);
         if((record.find(" HALL ")!=std::string::npos)!=(variant==2))return 228;
@@ -1657,7 +1661,12 @@ int main(){
         if(!closeUp||!t.guide||t.busy()||island->cabin.page!=3||
            pages!=(variant==0?21:variant==3?0:15)||skips!=(variant==3?3:variant>=2?1:0)||
            !lookout::loadGame(saveGame(*island)))return 231;
-        if(!variant&&!readLeaflets(*island,false,true))return 398;
+        if(!variant){
+            if(!readLeaflets(*island,false,true))return 398;
+            auto beforeKey=lookout::loadGame(saveGame(*island));
+            if(!beforeKey||!beforeKey->landing.atlas.tribe.guide||beforeKey->landing.atlas.tribe.key||
+               beforeKey->landing.atlas.gate.opened)return 588;
+        }
     }
     island=create(destinations[GuideStart]);island->draw();
     island->key('g');island->click({166,165});

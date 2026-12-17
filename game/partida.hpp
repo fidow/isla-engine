@@ -652,8 +652,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                     t.visitedHall=true;
                                 }
                                 auto& c=atlas.caves;
+                                // LS 203 y SC 101. El folleto se puede entregar antes
+                                // del intercambio con Herman. La llave abre la boca.
                                 if(!(in>>tag>>t.guide>>c.equipped>>c.seed>>c.left>>c.right>>c.side>>c.entry>>c.target>>c.progress)
-                                   ||tag!="MAZE"||(t.guide&&!t.key)||(c.equipped&&!t.guide)||c.progress<0||c.progress>6
+                                   ||tag!="MAZE"||(t.guide&&!t.accepted)||(c.equipped&&!t.guide)||c.progress<0||c.progress>6
                                    ||(c.progress&&!t.guide)||((c.progress==6)!=(room==70||aboardGhost(Location(room)))))return {};
                                 if(c.left||c.right){
                                     if(!c.validPiece(c.left,false)||!c.validPiece(c.right,true)||c.piece(c.left).group!=c.piece(c.right).group)return {};
