@@ -77,6 +77,7 @@ class Coast : public Mirador {
         usingSpade=spadeSelected=false;
     }
     void arrive(Location dest,Point start,Point end,int entry=0){
+        screen.resetLights();
         // SC 7 conserva la sala lógica, incluso si comparte fondo con el destino.
         previousRoom=location;
         if(location==Location::Mansion)estateState.leaveYard();
@@ -237,6 +238,14 @@ class Coast : public Mirador {
         spadeSelected=false;
         food.selected=-1;
         actions.selected=verb;
+    }
+    // SC 2 comprueba la máscara completa antes de resolver el verbo 9.
+    bool darkLook(Verb verb){
+        if(screen.lights!=0||verb!=Verb::Look)return false;
+        clearSentence();
+        landing.selectedItem=landing.gap.selected=0;
+        refusal(onIsland()?landing.text:talk.pages,"dark");
+        return true;
     }
     void reject(Verb verb,bool bird=false){
         if(verb==Verb::Walk)return;
@@ -769,6 +778,13 @@ class Coast : public Mirador {
     }
     template<class Event>
     void trackInventory(Event event){
+        auto origin=location;
+        trackItems(event);
+        // Hay secuencias que cambian de sala sin pasar por arrive.
+        if(origin!=location)screen.resetLights();
+    }
+    template<class Event>
+    void trackItems(Event event){
         if(!onIsland()&&!aboard()){trackTownItems(event);return;}
         if(!onIsland()||weddingRoom(location)){event();return;}
         using Order=departure::IslandOrder;
@@ -855,6 +871,7 @@ class Coast : public Mirador {
     }
     void inspectIslandRow(int row,bool secondary){
         if(islandBag()[row].empty())return;
+        if(darkLook(secondary?Verb::Look:actions.selected))return;
         if(!secondary&&actions.selected==Verb::Use&&landing.selectedItem==843
            &&landing.atlas.optic==departure::Atlas::Lens&&cabin.page==6&&row!=0){
             landing.atlas.useLens(location,islandIds[cabin.page][row],hero,landing.text);
@@ -1181,6 +1198,7 @@ class Coast : public Mirador {
         useCargoRow(row,secondary);
     }
     void useCargoRow(int row,bool secondary){
+        if(!screen.lights&&!cargo()[row].empty()&&darkLook(secondary?Verb::Look:actions.selected))return;
         auto before=shipPickups();
         applyCargoRow(row,secondary);
         updateCargo(before);
@@ -2112,6 +2130,10 @@ class Coast : public Mirador {
         return true;
     }
     void useTownItem(Point p,bool secondary){
+        if(!screen.lights){
+            for(const auto& item:townPage(estateState.showLoot,showMugs,showStan))
+                if(item.contains(p)&&darkLook(secondary?Verb::Look:actions.selected))return;
+        }
         if(location==Location::Store&&!secondary&&actions.selected==Verb::Give&&selectShopGift(p))return;
         else if(shop.hasCredit()&&estateState.showLoot&&p.x<63&&p.y>=189){
             if(!secondary&&actions.selected==Verb::Give)food.selected=411;
@@ -3033,6 +3055,7 @@ public:
             if(!mapRegion(location)&&!landing.busy()&&
                ((islandList&&!weddingRoom(location)&&p.y>=152&&p.x>=149)||
                 (p.y>=153&&Actions::hit(p)<0)))inspectIsland(p,secondary);
+            else if(p.y<144&&p.x>=0&&p.y>=0&&!secondary&&!mapRegion(location)&&!landing.busy()&&darkLook(actions.selected))return;
             else landing.click(p,secondary,hero,actions,screen.camera,location);
             return;
         }
@@ -3236,6 +3259,7 @@ public:
             else if(pending->id==door||pending->id==322)pendingAction=doorOpen?Verb::Close:Verb::Open;
             else pendingAction=Verb::Walk;
         }
+        if(pending&&darkLook(pendingAction))return;
         if(location==Location::HighStreet)trail.order(pending?pending->id:0,pendingAction);
         actions.selected=Verb::Walk;
         if(location==Location::House){
@@ -3396,7 +3420,7 @@ public:
             bool feather=landing.atlas.cargo.feather,jug=landing.atlas.cargo.jug;
             int search=landing.atlas.caves.searchTicks;
             bool hadOptic=landing.atlas.hasOptic(),hadPowder=landing.atlas.powder,hadBall=landing.atlas.cannonball;
-            landing.step(hero,location);
+            landing.step(hero,location,screen.mode4);
             if(lastRoom==Location::Crack&&location!=lastRoom)actions.selected=Verb::Walk;
             if(lastRoom==Location::Village&&location!=lastRoom){
                 tribe.leaveVillage();

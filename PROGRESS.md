@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.78 · Luz de sala y variantes de vídeo
+
+SC 5 restablece la iluminación a 11 al entrar. F8 permite ensayar la oscuridad con L y probar la respuesta de Mirar del cartel del muelle. El modo 4 global cambia las tintas de la sala 90, omite las nubes y su espera en la presentación y activa el diálogo de la primera visita a la grieta.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `iluminacion.py`, `sala90.py` y `prologo.py`. Se contrastaron la frase de la grieta píxel a píxel, la entrada táctil y la vuelta a la partida.
+
+La oscuridad es una opción de prueba. Los guiones de la copia encienden la luz.
+
 ## 0.62.77 · Regreso de Carla y versión VGA
 
 Tras el duelo, Carla camina hasta la puerta 722. Al llegar suena la apertura. Quince pasos después se cierra la puerta y suena el cierre. Tras otros treinta pasos se recupera el control. La despedida y la visita sin espada comparten la salida. Ctrl+V muestra la cadena 28 de SC 1 en tinta 9, como indica SC 20.

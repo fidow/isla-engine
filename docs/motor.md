@@ -1,5 +1,11 @@
 # Compilar y jugar con el motor independiente
 
+## Iluminación y variantes de vídeo
+
+Para probar la oscuridad, pulsa **F8 → 2** para ir al muelle. Pulsa **F8 → L → F8** o toca el botón de luz en la esquina inferior izquierda del menú. Elige Mirar y pulsa el cartel electoral. Guybrush responde «Está demasiado oscuro». Repite el atajo para encender la luz. La siguiente sala vuelve a la iluminación normal. Este ajuste de depuración no se guarda.
+
+Con **F8 → C → F8**, el inicio histórico de F3 usa la tinta 5 y el prólogo de F6 omite las nubes. Al entrar andando en la grieta se activa su frase de primera visita si todavía está pendiente. La opción local de la grieta sigue disponible independientemente.
+
 ## Versión de referencia
 
 Durante la partida, pulsa **Ctrl+V** para mostrar durante 2,4 segundos la versión de la edición VGA española que sirvió de referencia. El número de compilación de Isla figura en el nombre del paquete. El atajo no lee el portapapeles.

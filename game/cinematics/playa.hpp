@@ -234,7 +234,7 @@ struct Landing {
         if(obj&&pending!=269)goal=obj->approach;
         hero.walk(beach::scene.map,goal);
     }
-    void finish(Actor& hero,Location& where){
+    void finish(Actor& hero,Location& where,bool mode4=false){
         int id=pending;pending=0;
         if(Catacombs::here(where)){
             if(where==Location::Cliff&&id==923&&atlas.home.bottle&&!atlas.home.learned){
@@ -343,7 +343,7 @@ struct Landing {
             selectedItem=0;return;
         }
         if(id==32){
-            where=Location::Crack;gap.enter(hero);
+            where=Location::Crack;gap.enter(hero,mode4);
         }else if(id==2){
             where=Location::Grove;visit.enter(hero);
         }else if(id==279||id==280){
@@ -381,9 +381,9 @@ struct Landing {
             }
         }
     }
-    void step(Actor& hero,Location& where){
+    void step(Actor& hero,Location& where,bool mode4=false){
         bool wasMoving=!hero.path.empty();
-        advanceScene(hero,where);
+        advanceScene(hero,where,mode4);
         // Retirar los actores en el mismo paso que cambia la sala, incluso tras la presa.
         if(stage!=Flight&&stage!=Title)atlas.sky.step(where,hero);
         atlas.caves.animateHead(where,hero,wasMoving);
@@ -393,7 +393,7 @@ struct Landing {
         auto& ghosts=atlas.ghosts;
         ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&!ghosts.busy()&&!ghosts.flash,!hero.path.empty());
     }
-    void advanceScene(Actor& hero,Location& where){
+    void advanceScene(Actor& hero,Location& where,bool mode4=false){
         if(mintTicks){
             ++hero.tick;
             if(!--mintTicks){
@@ -467,13 +467,13 @@ struct Landing {
                 if(atlas.caves.pan){atlas.caves.advanceCamera(hero);break;}
                 if(atlas.tribe.step(hero,where,text,pending))break;
                 if(atlas.gate.phase==PlazaGate::HandlingIdol){
-                    if(!atlas.gate.handling(hero))finish(hero,where);
+                    if(!atlas.gate.handling(hero))finish(hero,where,mode4);
                     break;
                 }
                 if(atlas.gate.passage(where,hero,pending,text))break;
                 if(where==Location::Plaza&&atlas.gate.step(hero,pending,visit.fed==5,atlas.terrain(where)))break;
                 if(atlas.peak.stairTicks){
-                    if(--atlas.peak.stairTicks==0)finish(hero,where);
+                    if(--atlas.peak.stairTicks==0)finish(hero,where,mode4);
                     break;
                 }
                 if(where==Location::Cliff)atlas.visitor.talk.sanctuary=true;
@@ -509,7 +509,7 @@ struct Landing {
                 if(pending&&hero.path.empty()){
                     if(where==Location::Sanctuary&&atlas.gate.beginIdol(pending,order,hero))break;
                     if(Atlas::staircase(pending))atlas.peak.stairTicks=3;
-                    else finish(hero,where);
+                    else finish(hero,where,mode4);
                 }
                 break;
             default:break;

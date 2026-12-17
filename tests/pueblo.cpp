@@ -727,6 +727,68 @@ static void checkExcavation(Coast& game){
     run(*skipped,true);
     run(game,false);
 }
+static void checkDockLights(const Coast& source){
+    auto visit=loadGame(saveGame(source));
+    CHECK(visit&&visit->location==Location::Dock);
+    auto& g=*visit;
+    auto& s=g.screen;
+    CHECK(s.lights==11);
+    auto frame=[&](int lights){
+        s.lights=lights;
+        g.draw();
+        return std::vector<isla::Color>(s.pixels.begin(),s.pixels.begin()+320*144);
+    };
+    auto normal=frame(11),background=frame(2),actors=frame(8),dark=frame(0);
+    int scenePixels=0,actorPixels=0;
+    for(size_t i=0;i<normal.size();++i){
+        CHECK(dark[i]==s.palette[0]||dark[i]==s.palette[8]);
+        if(background[i]!=dark[i]){
+            ++scenePixels;
+            CHECK(normal[i]==background[i]&&actors[i]==dark[i]);
+        }
+        if(actors[i]!=dark[i]){
+            ++actorPixels;
+            CHECK(normal[i]==actors[i]&&background[i]==dark[i]);
+        }
+    }
+    CHECK(scenePixels>1000&&actorPixels>20);
+    // El índice 12 del traje se oscurece antes de consultar su propia paleta.
+    constexpr isla::Byte sample[]={0,12,1};
+    constexpr isla::Byte colors[]={0,12,2,3,4,5,6,7,8,9,10,11,1};
+    std::fill_n(s.pixels.begin(),3,s.palette[15]);
+    s.draw({3,1,sample,colors},{0,0,3,1,0,0},{s.camera,0},false,255,0,0);
+    CHECK(s.pixels[0]==s.palette[15]&&s.pixels[1]==s.palette[0]&&s.pixels[2]==s.palette[8]);
+    s.resetLights();
+    CHECK(s.lights==11);
+    g.draw();
+    CHECK(std::equal(normal.begin(),normal.end(),s.pixels.begin()));
+
+    auto look=[&](){
+        g.key('l');g.click({268-s.camera,117});
+        for(int i=0;i<180&&g.talk.pages.empty();++i)g.step();
+        CHECK(!g.talk.pages.empty());
+        g.draw();
+    };
+    for(int lights:{0,2,8,11}){
+        s.lights=lights;
+        look();
+        if(lights!=0)CHECK(g.talk.pages.current().text==pier::lines.at("posterElection").front());
+        else{
+            CHECK(g.talk.pages.current().text==U"Está demasiado oscuro.");
+            CHECK(std::count(s.pixels.begin(),s.pixels.begin()+320*144,s.palette[15])>30);
+        }
+        g.skip();
+    }
+    s.lights=0;
+    for(int i=0;i<5&&s.camera>0;++i){
+        g.click({10,137});
+        for(int t=0;t<150;++t)g.step();
+    }
+    CHECK(g.location==Location::Dock&&!s.camera&&!s.lights);
+    g.click({15,75});
+    for(int i=0;i<260&&g.location==Location::Dock;++i)g.step();
+    CHECK(g.location==Location::Lookout&&s.lights==11);
+}
 static void checkFootTraffic(const Coast& streetGame){
     auto visit=loadGame(saveGame(streetGame));
     CHECK(visit&&visit->location==Location::Street);
@@ -1765,6 +1827,7 @@ int main(){
     walk(66,124,false,560);
     CHECK(game.location==Dock);
     CHECK(!game.road.count&&!game.road.nameTicks&&game.road.following==-1);
+    checkDockLights(game);
     for(int i=0;i<3;++i)walk(305,138);
     walk(715-game.screen.camera,105,true);
     CHECK(game.doorOpen);

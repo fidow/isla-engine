@@ -668,7 +668,7 @@ def export():
     emit('};')
     emit('namespace replies { inline const std::map<std::string,std::vector<std::u32string>> lines={')
     replies=read('game/dialogues/respuestas.json')
-    for key in ('parrot','open','move','look','take','reach','other'):
+    for key in ('parrot','open','move','look','take','reach','other','dark'):
         pages=replies[key]
         if not isinstance(pages,list) or not pages or not all(isinstance(p,str) and p for p in pages):
             raise ValueError(f'respuestas.json {key}')

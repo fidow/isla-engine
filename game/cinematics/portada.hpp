@@ -35,6 +35,7 @@ inline void drawBackdrop(Screen& s,int tick,int islandTick,int titleTick,bool re
 
     // SC 149, 0190. La máscara local de OC 113 también tapa las nubes.
     if(tick>=titleTick)s.tile(img113,{48,24},0);
+    if(s.mode4)return; // SC 149, 00F7: en este modo no arranca LS 202.
     // LS 202. Tras LS 204 se restauran seis unidades por ciclo. Los
     // actores 7 a 9 avanzan un píxel cada tres ciclos detrás de la isla.
     const int drift=(tick-islandTick)/9;

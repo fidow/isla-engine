@@ -46,12 +46,12 @@ struct CrackPuzzle {
     static void say(Dialogue& text,const char* key){
         for(auto& line:lines.at(key))text.say(Voice::Player,line);
     }
-    void enter(Actor& hero){
+    void enter(Actor& hero,bool globalMode4=false){
         entrance=hero.pos;
         level=destination=target=selected=frame=0;
         order=Verb::Walk;
         phase=Idle;
-        if(mode4&&!visited){
+        if((mode4||globalMode4)&&!visited){
             visited=true;
             phase=FirstLook;
         }

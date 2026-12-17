@@ -9,8 +9,12 @@ struct Screen {
     const Font& font;
     int camera=0;
     bool mode4=false;
+    static constexpr Byte normalLights=11,roomLight=2,actorColors=8;
+    Byte lights=normalLights;
+    void resetLights(){lights=normalLights;}
     const Byte* roomColors=nullptr;
     Color roomPixel(Byte index)const{
+        if(!(lights&roomLight))return palette[0];
         return palette[roomColors&&index<16?roomColors[index]:index];
     }
     // Copias de trabajo en coordenadas de sala. Nunca se modifica el fondo compartido.
@@ -93,7 +97,14 @@ struct Screen {
                 int u=c.u+(flip?w-col-1:col)*c.w/w;
                 int v=c.v+row*c.h/h;
                 auto pixel=src.pixels[v*src.width+u];
-                if(pixel)pixels[(y+top)*width+x]=palette[ink>=0?ink:(src.colors?src.colors[pixel]:pixel)];
+                if(!pixel)continue;
+                int color=ink;
+                if(ink<0){
+                    // El índice 12 pertenece al traje, antes de consultar su paleta.
+                    if(!(lights&actorColors))color=pixel==12?0:8;
+                    else color=src.colors?src.colors[pixel]:pixel;
+                }
+                pixels[(y+top)*width+x]=palette[color];
             }
         }
     }

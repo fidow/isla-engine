@@ -1,4 +1,6 @@
 #include "game/debug_menu.hpp"
+#include "game/cinematics/prologo.hpp"
+#include "game/cinematics/sala90.hpp"
 #include <cstdio>
 static bool indicaciones(){
     using namespace isla;
@@ -17,6 +19,42 @@ static bool indicaciones(){
            Maze::facingProbe({20,60},{9,59})==Back&&
            Maze::facingProbe({20,60},{31,61})==Front&&
            Maze::facingProbe({20,60},{32,59})==Right;
+}
+static bool prologoModo4(){
+    using namespace lookout;
+    namespace p=lookout::prologue;
+    p::Opening opening;
+    opening.start();
+    auto s=std::make_unique<Screen>(p::palette,p::foreground,font);
+    auto model=std::make_unique<Screen>(p::palette,p::foreground,font);
+    s->mode4=model->mode4=true;
+    opening.tick=p::islandAt;
+    if(opening.current(true)!=0||opening.current()!=-1)return false;
+    opening.tick+=60;
+    if(opening.current(true)!=1||opening.current()!=0)return false;
+    for(int tick:{p::islandAt,p::titleAt}){
+        p::drawBackdrop(*s,tick,p::islandAt,p::titleAt);
+        model->background(p::scene.background,0);
+        if(tick==p::titleAt)model->tile(p::img113,{48,24},0);
+        if(s->pixels!=model->pixels)return false;
+    }
+    sala90::Page page;
+    page.start();
+    for(int i=0;i<9;++i)page.step();
+    auto hasInk=[&](int first,int end){
+        auto a=s->pixels.begin()+first*320,b=s->pixels.begin()+end*320;
+        return std::find(a,b,sala90::palette[5])!=b;
+    };
+    page.draw(*s);
+    if(!hasInk(92,112))return false;
+    page.key(27);
+    page.draw(*s);
+    if(!hasInk(92,112))return false;
+    for(int i=0;i<11;++i)page.step();
+    page.key(13);
+    page.key('7');
+    page.draw(*s);
+    return page.input()&&hasInk(5,25)&&hasInk(140,161)&&s->pixels[140*320]==sala90::palette[3];
 }
 static bool coloresSala(){
     using namespace lookout;
@@ -57,6 +95,7 @@ static bool coloresSala(){
            check(woods::clearings.at(218).room->background,{{15,8},{15,14},{5,4}});
 }
 int main(){
+    if(!prologoModo4())return 764;
     if(!coloresSala())return 763;
     if(!indicaciones()){std::fputs("LS 207: dirección del navegante\n",stderr);return 1;}
     using namespace lookout::debug;

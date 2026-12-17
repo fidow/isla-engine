@@ -24,6 +24,7 @@ def partial(room,names,code,feature):
         if not (root/code).is_file():raise FileNotFoundError(code)
         links[key]=(code,feature)
 
+partial(10,'SC5','game/rooms/costa.hpp','Iluminación 11 al entrar en sala. Render de fondo y actores en engine/graphics/screen.hpp y respuesta de SC 2 al mirar a oscuras')
 partial(10,'SC20','engine/platform/main.cpp','Ctrl+V consume la tecla y muestra en tinta 9 la cadena 28 de la edición española VGA')
 coast='game/rooms/costa.hpp'
 for room,scene in [(9,'Pasillo del barco'),(43,'Exterior del gimnasio'),

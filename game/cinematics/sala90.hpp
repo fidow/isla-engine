@@ -98,8 +98,9 @@ struct Page {
         if(phase==Phase::Intro||waiting()){
             // RoomColor(0,1) sobre el fondo de índice 1 de la sala 90.
             s.pixels.fill(palette[0]);
-            if(waiting())centeredText(s,lines.at("enter").front(),92,11);
-            else if(elapsed>=9)centeredText(s,lines.at("greetings").at(greeting),92,11);
+            const int greetingInk=s.mode4?5:11; // SC 151, Local[1].
+            if(waiting())centeredText(s,lines.at("enter").front(),92,greetingInk);
+            else if(elapsed>=9)centeredText(s,lines.at("greetings").at(greeting),92,greetingInk);
             return;
         }
         s.background(background,0);
@@ -108,9 +109,12 @@ struct Page {
             s.tile(face.image,face.at,0);
         }
         // Sin Pos en 00BF. El centrado desde el origen por defecto (2,5) se recorta en x=0.
-        drawNarration(s,caption,{0,5},3);
+        const int ink=s.mode4?5:3;
+        drawNarration(s,caption,{0,5},ink);
+        // SC 152, 011B y 0194: fondo de la línea de cifras en Local[10].
+        std::fill(s.pixels.begin()+140*Screen::width,s.pixels.begin()+161*Screen::width,palette[s.mode4?3:1]);
         const auto& label=lines.at("prompt").front();
-        centeredCaption(s,label.substr(0,label.size()-4)+digits,140,3);
+        centeredCaption(s,label.substr(0,label.size()-4)+digits,140,ink);
     }
 };
 }

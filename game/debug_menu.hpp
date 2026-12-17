@@ -55,7 +55,7 @@ struct Navigator {
         if(p.y>=45&&p.y<(inventory?171:153))return (p.y-45)/18;
         if(p.y>=24&&p.y<42)for(int i=0;i<tabs-5;++i)if(p.x<boundaries[i+1])return 6+i;
         if(p.y>=3&&p.y<21&&p.x>=232)return 17;
-        if(p.y>=175&&p.y<197)return 16;
+        if(p.y>=175&&p.y<197)return p.x<66?24:16;
         return -1;
     }
     static std::u32string number(int n){
@@ -133,7 +133,9 @@ struct Navigator {
         }
         if(error)s.label(U"Error",{14,181},14);
         }
-        rect(8,175,304,21,0xff214452);
+        rect(8,175,56,21,0xff304879);
+        s.label(s.lights?U"L Luz":U"L Sin luz",{11,181},s.lights?14:15);
+        rect(66,175,246,21,0xff214452);
         s.label(active()?U"Volver a mi partida   F9":U"Continuar partida   Esc",{70,181},15);
         s.label(U"X"+number(g.hero.pos.x)+U" Y"+number(g.hero.pos.y),{239,181},11);
         s.palette=previous;

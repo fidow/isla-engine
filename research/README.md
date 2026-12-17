@@ -320,6 +320,10 @@ Después de generar las cuatro distribuciones locales, ejecuta `python tests/dis
 
 [La prueba de correspondencia](sopa.py) compara el código nuevo y los textos de la olla con los volcados de las salas 14 y 19. OC 176 comprueba el bit 531 y suma los indicadores 427 a 434 en la variable 259. Al alcanzar ocho llama a SC 105, que pasa por la sala 87, vuelve a la cocina e instala LS 201 y LS 202 para el despertar. La entrada a cubierta detecta el valor 1 de la variable 258, ejecuta LS 206 y lo cambia a 2. El destino del paseo es (326,121). La reconstrucción conserva el avistamiento en ISLA 23. Faltan combinaciones secundarias y comparar animaciones, audio y tiempos con la copia de referencia.
 
+## Iluminación de entrada
+
+`python -B research/iluminacion.py` verifica en los discos el registro de SC 5 en SC 1, su instrucción 70, las tres escrituras locales del mismo valor y la bifurcación de SC 2 en 0140. Solo se ha identificado la máscara 11 en la aventura. Las máscaras 0, 2 y 8 se ejercitan en pruebas del render. El bit 2 controla el fondo y los objetos, el 8 la paleta de los trajes. Con los colores de traje apagados, el índice local 12 se dibuja en negro y el resto de píxeles opacos en gris. El panel y la tinta del diálogo siguen visibles. El contraste con capturas DOS queda pendiente.
+
 ## Bloques dedicados a la gestión de recursos
 
 `bloques.py` identifica secuencias lineales de órdenes 0C con identificador inmediato y terminador 00 o A0. Comprueba los desplazamientos, el tipo de operación y cada identificador contra el listado. Contrasta los guiones con el índice físico y las salas, sonidos, música y trajes con los JSON. No se presupone que una referencia válida demuestre que el recurso se reproduce con fidelidad. Una condición, un salto o una operación desconocida excluyen el bloque de esta categoría. Por eso se incluye EX 44 y queda pendiente EN 44.

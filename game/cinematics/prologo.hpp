@@ -3,7 +3,7 @@
 #include "engine/core/random.hpp"
 
 namespace lookout::prologue {
-// SC 149. Edición VGA con música AD y desplazamiento de nubes.
+// SC 149. Edición con música AD.
 struct Opening {
     static constexpr int length=(theme.length*30+theme.rate-1)/theme.rate;
     int tick=-1;
@@ -18,8 +18,9 @@ struct Opening {
     }
     void stop(){tick=-1;}
     void step(){if(active()&&++tick>=length)stop();}
-    int current()const{
-        int at=islandAt+60;
+    int current(bool mode4=false)const{
+        // El delay(120) de 0101 solo se ejecuta al arrancar las nubes.
+        int at=islandAt+(mode4?0:60);
         for(size_t i=0;i<cards.size();++i){
             const auto& card=cards[i];
             at=std::max(at,musicTick(card.music));
@@ -51,7 +52,7 @@ struct Opening {
     }
     void draw(Screen& s,bool reduced)const{
         drawBackdrop(s,tick,islandAt,titleAt,reduced);
-        int i=current();
+        int i=current(s.mode4);
         if(i>=0)lettering(s,cards[i],cards[i].variants[choices[i]]);
     }
 };
