@@ -33,7 +33,7 @@ def reference(rooms,cross=False,guide=False):
                 except caminos.PathError:
                     continue
                 frames=result['frames']
-                initial_seed=(7193*1664525+1013904223)&0xffffffff if guide and result['guideFrames'][0][0] else 7193
+                initial_seed=result['initialSeed']
                 for i,frame in enumerate(frames[1:],1):
                     end=i==len(frames)-1
                     pieces=result['nextPair'] if end else pair
@@ -64,7 +64,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         lower=next(o for o in doors if o['id']==906)
         assert laberinto._reachable(variant,lower,1,[585,53])
         seed,goal=laberinto._guide(variant,doors,1,[585,53],538,7193)
-        assert goal['id']==538 and seed!=7193
+        assert goal['id']==538 and seed==1912609246
         assert laberinto._direction(variant,goal,1,[585,53])==1
     for pair,target,cases in [
         ([1,12],510,[(517,53,3),(517,55,3),(516,53,1),(422,53,2)]),
@@ -214,7 +214,8 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             page.click('#lowerPass')
         assert crossing.value.ok,crossing.value.text()
         result=crossing.value.json()
-        assert result['nextPair']==[1,12] and result['seed']==3052646835
+        assert result['initialSeed']==7193 and result['nextTarget']==906
+        assert result['nextPair']==[1,12] and result['seed']==2540484517
         assert result['frames'][-1]==[315,110,0,238,0,20,False]
         assert [f[4] for f in result['frames'][-21:]]==list(range(320,-1,-16))
         page.wait_for_selector('#walkPlay:text("Repetir")')
@@ -226,7 +227,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         page.screenshot(path=root/'build/editor-cruce.png')
         page.keyboard.press('End')
         page.click('#continueCross')
-        assert page.input_value('#pair')=='1-12' and page.input_value('#crossSeed')=='3052646835'
+        assert page.input_value('#pair')=='1-12' and page.input_value('#crossSeed')=='2540484517'
         assert page.evaluate('paths.points')==[[315,110]] and page.is_disabled('#save')
         payload=crossing.value.request.post_data_json
         for invalid in (-1,4294967296,True,None):

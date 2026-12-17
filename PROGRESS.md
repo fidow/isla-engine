@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.94 · Intentos del navegante
+
+El motor y el editor reproducen el [orden de los intentos de LS 206](research/laberinto.md#orden-de-los-intentos). El sorteo consume las repeticiones y los candidatos ausentes. El generador sigue siendo local al laberinto. Las partidas completas leen las cuatro orientaciones del navegante y los rótulos al pasar de una mitad a la otra.
+
+Windows x64 superó 14 de 14 pruebas. En WebAssembly coinciden los 495 cambios y las 58 entradas con Windows. Chromium superó las pruebas del laberinto, su editor y la comparación de 226 fotogramas de cámara.
+
+El verificador contrasta los saltos y las siete marcas con los bloques físicos. El editor y C++ coinciden en 40 combinaciones de piezas editadas, con 6.205 líneas de comparación de navegación y 10.769 líneas en cada prueba de cruce, con guía y sin ella.
+
 ## 0.62.93 · Volver por la cueva indicada
 
 El motor y el editor permiten que el navegante señale la [cueva fija 538](research/laberinto.md#selección-de-la-entrada-fija) al entrar por ella. En las combinaciones (4, 14) y (8, 14) se alcanza esa puerta antes de probar el paso inferior. Se comprueba también la restauración de una partida con el destino anterior 906.

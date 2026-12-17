@@ -18,7 +18,7 @@ LS204 vuelve a generar la sala mediante SC106 si no aparece ningún objeto de 50
 
 ## Decisión de salida
 
-LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla las cuevas y las zonas de cruce 905 y 906. LS205 contrasta la salida con la indicación cuando está activo el bit 426. Un acierto incrementa la variable 264. El sexto conduce a la sala 70 por el objeto 745. Volver por la entrada lleva al pasillo por el objeto 732. Una salida incorrecta distinta de la entrada reduce el progreso hasta un mínimo de cero y regenera el escenario. La selección del motor da prioridad a una cueva alcanzable del lado visible y, en su defecto, a un paso que conecte ambos lados. Esta prioridad aproxima el sorteo original. La dirección se calcula [simulando tres pasos](#dirección-en-las-curvas).
+LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla las cuevas y las zonas de cruce 905 y 906. LS205 contrasta la salida con la indicación cuando está activo el bit 426. Un acierto incrementa la variable 264. El sexto conduce a la sala 70 por el objeto 745. Volver por la entrada sin acertar lleva al pasillo por el objeto 732. Una salida incorrecta distinta de la entrada reduce el progreso hasta un mínimo de cero y regenera el escenario. La selección del motor da prioridad a una cueva alcanzable del lado visible y, en su defecto, a un paso que conecte ambos lados. La dirección se calcula [simulando tres pasos](#dirección-en-las-curvas).
 
 ### Selección de la entrada fija
 
@@ -28,7 +28,13 @@ Al acertar con la cabeza equipada, LS 205 incrementa el progreso en 001B antes d
 
 Desde 0.62.93, `Catacombs::guide` y la vista previa del editor solo apartan la entrada inicial si su identificador está entre 507 y 510. En los pares (4, 14) y (8, 14) la pieza 14 activa la zona 57, una línea horizontal de X 512 a 611 en Y 53. Desde (585, 53) se alcanza (611, 53), a un píxel del destino de 538 en (612, 53). La puerta fija es válida y se elige antes del paso inferior 906. En otros pares puede competir con otra cueva visible. Una partida que ya tenga 906 seleccionado conserva su indicación al cargar.
 
-El motor sortea entre las puertas visibles alcanzables y después, si no hay ninguna, entre los pasos. LS 206 prueba candidatos con repetición. La selección de la puerta fija reproduce la excepción del guion, pero la semilla local, el número de sorteos y la comprobación de accesibilidad por rutas propias pueden producir secuencias diferentes de las de DOS.
+### Orden de los intentos
+
+El verificador contrasta LS 206 desde la puesta a cero de las siete marcas hasta el final. En 0028 el guion revisa qué opciones ha intentado. En 0096 sortea entre 509, 510, 507, 508 y 538 en ese orden. Un resultado repetido cuenta como otro sorteo. Solo después de probar las cinco sin éxito pasa a 0052 para elegir entre 905 y 906. En 004B recupera la entrada si fallan los dos pasos.
+
+Desde 0.62.94 el motor y la vista previa consumen también las repeticiones. Las rutas permanecen fijas durante la selección, así que se reutiliza el rechazo de una opción que ya falló. Con la semilla local 7193, la sucesión inicial es 510, 510, 509, 508, 507, 510, 509, 509, 508, 507 y 538. Si ninguna cueva sirve, siguen 906 y 905. La prueba `indicaciones` de `tests/debug.cpp` comprueba la semilla tras 1, 11, 12 y 13 intentos y la vuelta a la entrada. El editor devuelve `initialSeed` tras la primera indicación y `seed` después del cambio de mitad.
+
+La partida conserva el generador local de 32 bits del laberinto. El intérprete DOS comparte dos registros entre guiones. Los valores concretos, las rutas de los actores auxiliares y la duración de la espera de LS 208 pueden diferir. El motor mantiene el filtro de visibilidad para las puertas y solo vuelve a la entrada si sigue siendo alcanzable.
 
 ## Integración y límites del hito 39
 

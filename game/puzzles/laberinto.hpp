@@ -224,17 +224,26 @@ struct Catacombs {
         return !path.empty()&&path.back()==p;
     }
     void guide(Point from){
-        target=0;
-        std::vector<int> exits,steps;
-        for(const auto& o:doors){
-            // LS 206, 0129 salta a 0142. Solo las cuevas móviles
-            // descartan la entrada antes de comprobar la ruta.
-            if(mobile(o.id)&&o.id==entry)continue;
-            if(reachable(from,o))(crossing(o.id)?steps:exits).push_back(o.id);
-        }
-        auto& choices=exits.empty()?steps:exits;
-        if(!choices.empty())target=choices[pick(int(choices.size()))];
-        else if(auto o=door(entry);o&&reachable(from,*o))target=entry;
+        // LS 206 vuelve a sortear sobre la lista completa. Cada repetición
+        // consume un número, incluso si ya se descartó esa opción.
+        auto search=[&](const auto& candidates){
+            unsigned seen=0;
+            const unsigned all=(1u<<candidates.size())-1;
+            while(seen!=all){
+                const int index=pick(int(candidates.size()));
+                const unsigned bit=1u<<index;
+                if(seen&bit)continue;
+                seen|=bit;
+                const int id=candidates[index];
+                // 0129 salta a 0142. La entrada fija 538 sigue siendo candidata.
+                if(mobile(id)&&id==entry)continue;
+                if(auto o=door(id);o&&reachable(from,*o))return id;
+            }
+            return 0;
+        };
+        target=search(std::array{509,510,507,508,538});
+        if(!target)target=search(std::array{905,906});
+        if(!target)if(auto o=door(entry);o&&reachable(from,*o))target=entry;
     }
     void enter(Actor& hero,L& room){
         int previous=left?piece(left).group:-1;

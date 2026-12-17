@@ -15,6 +15,18 @@ static bool indicaciones(){
     maze.left=3;maze.right=11;maze.target=538;maze.rebuild();
     if(maze.direction({587,53})!=Right||maze.direction({599,53})!=Right||
        maze.direction({600,53})!=Front||maze.direction({611,53})!=Front)return false;
+    // Semilla local 7193. Con repeticiones, el quinto objeto distinto
+    // aparece en el sorteo 11. Los dos siguientes dan 906 y 905.
+    auto guide=[&](int a,int b,int entry,Point from,int expected,unsigned state){
+        maze.left=a;maze.right=b;maze.entry=entry;maze.side=from.x>=320;
+        maze.seed=7193;maze.rebuild();maze.guide(from);
+        return maze.target==expected&&maze.seed==state;
+    };
+    if(!guide(1,12,538,{585,53},510,101930660u)||
+       !guide(4,14,538,{585,53},538,1912609246u)||
+       !guide(4,14,507,{165,56},906,2540484517u)||
+       !guide(9,18,507,{101,56},905,758973632u)||
+       !guide(1,11,509,{159,47},509,758973632u))return false;
     return Maze::facingProbe({20,60},{8,61})==Left&&
            Maze::facingProbe({20,60},{9,59})==Back&&
            Maze::facingProbe({20,60},{31,61})==Front&&
@@ -2582,6 +2594,11 @@ int main(){
         if(m.pan||!m.side||!island->hero.path.empty()||island->hero.pos.x<336)return 191;
     }
     island=create(destinations[CrossingStart]);
+    // Las dos franjas son accesibles. Con 7193 se prueba antes la inferior.
+    if(island->landing.atlas.caves.target!=906||!mazeClick(906,39)||island->landing.atlas.caves.side!=1)return 191;
+    island=create(destinations[CrossingStart]);
+    island->landing.atlas.caves.seed=7194;
+    island->landing.atlas.caves.guide(island->hero.pos);
     if(island->landing.atlas.caves.target!=905||!mazeClick(905,39)||island->landing.atlas.caves.side!=1)return 191;
     {
         using Caves=lookout::departure::Catacombs;

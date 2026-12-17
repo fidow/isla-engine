@@ -167,16 +167,21 @@ def _pick(seed,choices):
     return seed,choices[(seed>>8)%len(choices)]
 
 def _guide(room,doors,side,pos,entry,seed):
-    exits,steps=[],[]
-    fallback=None
-    for obj in doors:
-        if not _reachable(room,obj,side,pos):continue
-        if 507<=obj['id']<=510 and obj['id']==entry:fallback=obj
-        elif obj['id'] in (905,906):steps.append(obj)
-        else:exits.append(obj)
-    # LS 206 permite sortear la cueva fija 538 incluso al entrar por ella.
-    if exits or steps:return _pick(seed,exits or steps)
-    return seed,fallback
+    available={obj['id']:obj for obj in doors}
+    # LS 206 sortea con reemplazo. Incluso una puerta ausente o ya probada
+    # consume un sorteo antes de pasar a las franjas centrales.
+    for choices in ((509,510,507,508,538),(905,906)):
+        seen=set()
+        while len(seen)<len(choices):
+            seed,number=_pick(seed,choices)
+            if number in seen:continue
+            seen.add(number)
+            if number==entry and 507<=number<=510:continue
+            obj=available.get(number)
+            if obj and _reachable(room,obj,side,pos):return seed,obj
+    fallback=available.get(entry)
+    if fallback and _reachable(room,fallback,side,pos):return seed,fallback
+    return seed,None
 
 def _direction(room,obj,side,pos):
     if obj is None:return 4
@@ -218,6 +223,7 @@ def crossing_preview(room,layouts,pair,points,seed,guide=False,entry=0,target=No
         require(goal and _reachable(room,goal,side,route[0]),'El destino del navegante ya no es accesible.')
     elif guide and target is None:
         seed,goal=_guide(room,doors,side,route[0],entry,seed)
+    initial_seed=seed
     frames=[]
     guide_frames=[]
     view_side=side
@@ -280,7 +286,7 @@ def crossing_preview(room,layouts,pair,points,seed,guide=False,entry=0,target=No
     # advanceCamera actualiza la guía incluso si la cabeza no está equipada.
     seed,goal=_guide(scene,_doors(scene,layouts,next_pair,view_side),view_side,final,entry,seed)
     append(scene,last,(1-side)*320,duration,False)
-    return dict(path=path,areas=visited,frames=frames,nextPair=next_pair,seed=seed,
+    return dict(path=path,areas=visited,frames=frames,nextPair=next_pair,seed=seed,initialSeed=initial_seed,
                 guideFrames=guide_frames,nextEntry=entry,nextTarget=goal['id'] if goal else 0)
 
 def camera_art(assets,layouts,pair,next_pair,guide):

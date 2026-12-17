@@ -30,7 +30,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     const auto& frame=g.screen;
     auto model=std::make_unique<Screen>(frame.palette,frame.mask,frame.font);
     const auto& suit=lookout::departure::navigator;
-    auto profile=[&](int cell,int xmin=0,int xmax=Screen::width,bool flip=false){
+    auto profile=[&](int cell,int xmin=0,int xmax=Screen::width){
         // Probar cada tamaño rasterizado una sola vez. Las celdas miden
         // 8 × 10 o 10 × 10 y pueden cambiar de ancho antes que de alto.
         auto sprite=suit.cells.at(cell);
@@ -40,7 +40,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             if(size==last)continue;
             last=size;
             model->pixels.fill(0);
-            model->draw(suit.atlas,sprite,{100,80},flip,scale,0,0);
+            model->draw(suit.atlas,sprite,{100,80},false,scale,0,0);
             if(visible(frame,*model,144,xmin,xmax))return true;
         }
         return false;
@@ -54,48 +54,66 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     }
     bool extended=profile(53);
     if(extended){
-        for(int cell:{53,7,52,51}){
-            r.check(profile(cell),"Completar el giro hacia la izquierda");
+        for(int cell:{53,7}){
+            r.check(profile(cell),"Continuar el giro del navegante");
             r.run(5);
         }
+        bool turn=profile(52);
+        r.run(5);
+        r.check(profile(turn?51:7),"Completar el giro hacia la izquierda o al frente");
+        r.run(5);
     }else r.run(20);
-    r.wait(); // La primera entrada también muestra una explicación automática.
-    bool left=profile(51),right=profile(3);
-    r.check(left!=right&&left==extended,"Reconocer un solo perfil del navegante");
-    int step=left?-16:16;
-    if(!r.alterna){
-        r.click(166,193);
-        g.draw();
-        const auto& lines=lookout::departure::lines.at("mazeDirections");
-        int message=0;
+    r.wait();
+    auto readProfile=[&]{
+        int result=-1;
         for(int side:{Left,Right,Front,Back}){
-            model->pixels.fill(0);
-            model->speech(lines.at(side),160,100,15);
-            if(visible(frame,*model,144)){
-                r.check(!message,"La pista debe indicar un solo lado");
-                r.check(side==Left||side==Right,"Esta ruta requiere una pista horizontal");
-                message=side==Left?-16:16;
+            constexpr int cells[]={51,3,7,11};
+            if(profile(cells[side])){
+                r.check(result<0,"Ver un solo perfil del navegante");
+                result=side;
             }
         }
-        r.check(message!=0,"Leer una indicación lateral en la pantalla");
-        r.check(step==message,"El perfil del navegante concuerda con la frase");
-        r.wait();
-    }
-    // Si la cabeza ya está junto al borde izquierdo y mira hacia fuera,
-    // cruzar el paso superior. La cueva contigua devuelve al vestíbulo.
-    if(!volver&&left&&profile(51,0,64)){
+        r.check(result>=0,"Reconocer la orientación del navegante");
+        if(!r.alterna){
+            r.click(166,193);
+            g.draw();
+            const auto& lines=lookout::departure::lines.at("mazeDirections");
+            int message=-1;
+            for(int side:{Left,Right,Front,Back}){
+                model->pixels.fill(0);
+                model->speech(lines.at(side),160,100,15);
+                if(visible(frame,*model,144)){
+                    r.check(message<0,"La pista debe indicar un solo lado");
+                    message=side;
+                }
+            }
+            r.check(message==result,"El perfil del navegante concuerda con la frase");
+            r.wait();
+        }
+        return result;
+    };
+    int side=readProfile();
+    r.check(extended==(side==Left||side==Front),"Duración del giro al entrar");
+    // En el lado oeste la entrada queda sola. Según el lugar de aparición
+    // se baja por la rampa de la izquierda o por la del centro.
+    if(!volver&&(side==Front||side==Right)){
+        int y=side==Front&&!profile(7,0,136)?117:53;
         model->pixels.fill(0xff000000);
         constexpr auto paso=U"Ir a paso";
         model->label(paso,{(320-model->textWidth(paso))/2,144},4);
-        g.actions.cursor={3,53};
+        g.actions.cursor={316,y};
         g.draw();
-        r.check(std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
-                           frame.pixels.begin()+144*320),"Leer la orden para cruzar el paso");
-        r.go(3,53,39);
-        r.run(60);
-        // El cuerpo mira a la izquierda tras caminar. El traje 92 refleja la celda 3.
-        r.check(profile(3,256,320,true),"Ver al navegante en el otro extremo tras el cruce");
+        bool crossing=std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
+                                 frame.pixels.begin()+144*320);
+        if(crossing){
+            r.go(316,y,39);
+            r.run(60);
+            side=readProfile();
+            r.check((side==Back&&profile(11,0,64))||(side==Right&&profile(3,0,64)),
+                    "Ver al navegante en el otro extremo tras el cruce");
+        }
     }
+    int step=side==Left||side==Back?-16:16;
     model->pixels.fill(0xff000000);
     constexpr auto label=U"Ir a cueva";
     model->label(label,{(320-model->textWidth(label))/2,144},4);
