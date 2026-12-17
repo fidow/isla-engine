@@ -455,6 +455,8 @@ En la cocina se oye un burbujeo intermitente incluso cuando el indicador web mue
 
 En el mirador, pulsa sobre el camino que atraviesa el arco de piedra de la derecha. El mapa muestra el nombre de cada destino al pasar el ratón. El pueblo conduce al muelle. El puesto de vigía lleva al mirador. Elige la explanada para llegar al circo y camina hacia la izquierda para descubrir la carpa. Elige la costa o la isla pequeña para ver el poste y el cable. Pulsa sobre el poste para subir y otra vez para bajar. Las salidas sin implementar muestran un número de sala pendiente. El cruce conduce a la primera bifurcación del bosque.
 
+Los dos banderines del claro conservan el fotograma y el tiempo restante al cargar partida. Al entrar de nuevo en el claro empiezan desde la primera imagen. En `game/dialogues/circo.json`, `tentLook` contiene la descripción de la carpa y `tentPaid` la respuesta tras cobrar.
+
 ### Cómo conseguir y leer el mapa del tesoro
 
 1. Coge la cacerola en la cocina. Regresa por el muelle hasta el mirador y elige la explanada en el mapa de la isla. Entra por la abertura de la carpa. Para interrumpir la discusión, pulsa una frase o una de las teclas 1 a 5. Las opciones se iluminan al apuntar al texto. El espacio vacío a la derecha permite mover el ratón sin seleccionar una frase.

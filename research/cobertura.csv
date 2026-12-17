@@ -959,13 +959,13 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 51,OC_0618,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/OC_0618.sc,f6da7e33c6887db1e769fca46ea2d03b735d732d8faba2407946a7243a07e27e
 51,OC_0619,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/OC_0619.sc,75491ca968a8d979570c2aefbb9e44ddf7dfd6f4ec96c54472f4ace3867e0cc1
 52,EN,parcial,game/rooms/costa.hpp,"Entrada desde la carpa o el mapa, cámara, observación del camino, velocidad y banderines",src/salas/DISK_0005/LE/LF_0052/RO/EN.sc,5c1ae9ffa21a07b6e30aa9c47db082a5b5123c50b4171e1f52d3fc43c24fb59e
-52,EX,sin revisar,,,src/salas/DISK_0005/LE/LF_0052/RO/EX.sc,6533ccea8594e581d8953b2f7d5159a0a185345a232c1ea6e0d78ff17f23903b
-52,LS_0200,parcial,game/rooms/isla.hpp,Banderines,src/salas/DISK_0005/LE/LF_0052/RO/LS_0200.sc,d8d9b51d9dc5566a242e15db11f65a77bf4dfcb0ca208e77e5194d2c16385e2a
-52,LS_0201,parcial,game/rooms/costa.hpp,"Cámara, velocidad, carpa y salida",src/salas/DISK_0005/LE/LF_0052/RO/LS_0201.sc,5a652067bbed448e4c3ce4434d056e0cfeb7544af264033fc7ec43313af0ca5d
+52,EX,parcial,game/rooms/isla.hpp,"Fin de la velocidad especial al abandonar el claro, sin conservarla en el actor",src/salas/DISK_0005/LE/LF_0052/RO/EX.sc,6533ccea8594e581d8953b2f7d5159a0a185345a232c1ea6e0d78ff17f23903b
+52,LS_0200,parcial,game/rooms/isla.hpp,"Dos banderines con vuelta por el cuadro intermedio, cesión previa al sorteo y espera variable",src/salas/DISK_0005/LE/LF_0052/RO/LS_0200.sc,d8d9b51d9dc5566a242e15db11f65a77bf4dfcb0ca208e77e5194d2c16385e2a
+52,LS_0201,parcial,game/rooms/costa.hpp,"Cámara a ambos lados de x 228, carpa según pago y salida al mapa por 867",src/salas/DISK_0005/LE/LF_0052/RO/LS_0201.sc,5a652067bbed448e4c3ce4434d056e0cfeb7544af264033fc7ec43313af0ca5d
 52,LS_0202,parcial,game/rooms/costa.hpp,Detención y cancelación de la orden una sola vez al entrar en la zona 6 por encima de x 200,src/salas/DISK_0005/LE/LF_0052/RO/LS_0202.sc,62b66f334dcc62fc3a3faae637cf0eccf0cc761ea6c06312768e5733eca938c1
-52,LS_0203,parcial,game/rooms/costa.hpp,"Cámara, velocidad, carpa y salida",src/salas/DISK_0005/LE/LF_0052/RO/LS_0203.sc,7864082f0034fb347cd6c7869d9c674d64a000d23754e90ffdd9a8f52213e7a1
-52,OC_0621,parcial,game/rooms/costa.hpp,"Cámara, velocidad, carpa y salida",src/salas/DISK_0005/LE/LF_0052/RO/OC_0621.sc,8a470b66206ecde1012f8cba7f6311b5f8ce36399790da0d5a4bfd7f628a088d
-52,OC_0623,parcial,game/rooms/costa.hpp,"Cámara, velocidad, carpa y salida",src/salas/DISK_0005/LE/LF_0052/RO/OC_0623.sc,bdc3beaf81f64f5721bb0352dca8072049b40665d827bf6d2ef2868184db57e5
+52,LS_0203,parcial,game/rooms/isla.hpp,Paso normal hasta la zona 7 y acelerado desde la 8,src/salas/DISK_0005/LE/LF_0052/RO/LS_0203.sc,7864082f0034fb347cd6c7869d9c674d64a000d23754e90ffdd9a8f52213e7a1
+52,OC_0621,parcial,game/rooms/costa.hpp,"Cámara a ambos lados de x 228, carpa según pago y salida al mapa por 867",src/salas/DISK_0005/LE/LF_0052/RO/OC_0621.sc,8a470b66206ecde1012f8cba7f6311b5f8ce36399790da0d5a4bfd7f628a088d
+52,OC_0623,parcial,game/rooms/costa.hpp,"Cámara a ambos lados de x 228, carpa según pago y salida al mapa por 867",src/salas/DISK_0005/LE/LF_0052/RO/OC_0623.sc,bdc3beaf81f64f5721bb0352dca8072049b40665d827bf6d2ef2868184db57e5
 52,OC_0624,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0052/RO/OC_0624.sc,655fb5d32e2534699c9242000b7da4c19f88cc567456b016d97eb11958f01121
 52,OC_0625,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0052/RO/OC_0625.sc,96c49d6bdb86d02e005b6c9320537ce6e60edf019700e482f2c054e193a559da
 52,OC_0626,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0005/LE/LF_0052/RO/OC_0626.sc,7071e6133ccc7bd7a668812934a1a4974b12ac2910d2fa382c5f81acbf8fab3e

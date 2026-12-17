@@ -4,6 +4,7 @@
 #include "game/cinematics/prologo.hpp"
 #include "game/cinematics/sala90.hpp"
 #include <iostream>
+#include <sstream>
 #include <cstdlib>
 using namespace lookout;
 #define CHECK(x) do { if(!(x)){std::cerr<<"Error linea "<<__LINE__<<" "<<#x<<"\n";std::exit(1);} } while(0)
@@ -27,6 +28,62 @@ static void checkSave(Coast& game){
     auto restored=loadGame(encoded);
     CHECK(restored&&saveGame(*restored)==encoded);
     restored->draw();
+}
+static void checkClearingFlags(Coast& game){
+    auto saved=saveGame(game);
+    auto flags=saved.find(" @FLAGS "),camera=saved.find(" @CLEARING ");
+    CHECK(flags<camera&&camera!=std::string::npos);
+    auto replace=[&](const std::string& value){
+        return loadGame(saved.substr(0,flags)+value+saved.substr(camera));
+    };
+    auto legacy=replace("");
+    CHECK(legacy&&legacy->flags==clearing::Flags{}&&legacy->screen.camera==game.screen.camera);
+    CHECK(saveGame(*legacy).find(" @FLAGS ")==std::string::npos);
+    // Las dos primeras esperas son de seis y doce pasos, incluido el ciclo inicial.
+    for(int t=0;t<3;++t)legacy->step();
+    CHECK(saveGame(*legacy).find(" @FLAGS 0 3 0 9 3728078728 2663895483 ")!=std::string::npos);
+    for(int t=0;t<6;++t)legacy->step();
+    CHECK(saveGame(*legacy).find(" @FLAGS 1 9 0 3 905414852 4197935314 ")!=std::string::npos);
+    CHECK(replace(" @FLAGS 3 6 0 1 4294967295 1"));
+    for(auto fields:{"-1 1 0 1 1 1","4 1 0 1 1 1","0 1 4 1 1 1","0 0 0 1 1 1",
+                     "0 1 0 13 1 1","0 1 0 1 0 1","0 1 0 1 1 0","0 1 0 1 1 4294967296",
+                     "0 1 0 1 -1 1","0 1 0 1 1"})
+        CHECK(!replace(std::string(" @FLAGS ")+fields));
+    auto copy=loadGame(saved);
+    CHECK(copy&&copy->flags==game.flags);
+    constexpr isla::Bitmap top[]={clearing::flag624,clearing::flag625,clearing::flag626,clearing::flag625};
+    constexpr isla::Bitmap side[]={clearing::flag627,clearing::flag628,clearing::flag629,clearing::flag628};
+    int seenTop=0,seenSide=0;
+    for(int tick=0;tick<150;++tick){
+        auto record=saveGame(game);
+        auto marker=record.find(" @FLAGS ");
+        CHECK(marker!=record.npos);
+        std::istringstream input(record.substr(marker+8));
+        int high,low,waitHigh,waitLow;
+        CHECK(input>>high>>waitHigh>>low>>waitLow);
+        CHECK(high>=0&&high<4&&low>=0&&low<4);
+        CHECK(waitHigh>=1&&waitHigh<=12&&waitLow>=1&&waitLow<=12);
+        if(tick==5||tick==32||tick==74||tick==149){
+            copy=loadGame(record);
+            CHECK(copy&&saveGame(*copy)==record);
+        }
+        CHECK(copy->screen.camera==game.screen.camera&&copy->flags==game.flags);
+        game.draw();copy->draw();
+        auto pixels=[&](isla::Bitmap image,int x,int y){
+            for(int j=0;j<image.height;++j)for(int i=0;i<image.width;++i){
+                int col=x+i-game.screen.camera;
+                if(col<0||col>=320)continue;
+                auto at=320*(y+j)+col;
+                auto color=game.screen.palette[image.pixels[j*image.width+i]];
+                CHECK(game.screen.pixels[at]==color&&copy->screen.pixels[at]==color);
+            }
+        };
+        pixels(top[high],72,0);
+        pixels(side[low],136,16);
+        if(!game.screen.camera){seenTop|=1<<high;seenSide|=1<<low;}
+        game.step();copy->step();
+    }
+    CHECK(seenTop==15&&seenSide==15&&game.screen.camera==0);
 }
 static void checkCrackEntrance(){
     auto visit=debug::create(debug::destinations[debug::JungleStart]);
@@ -1620,6 +1677,9 @@ int main(){
         CHECK(!loadGame(record.substr(0,tag)+" @CLEARING 30 176"));
         auto resumed=loadGame(record);
         CHECK(resumed&&resumed->hero.pos==foot&&saveGame(*resumed)==record);
+        auto flagsRun=loadGame(record);
+        CHECK(flagsRun);
+        checkClearingFlags(*flagsRun);
         for(int i=0;i<32;++i){
             route->step();resumed->step();
             CHECK(resumed->screen.camera==route->screen.camera&&resumed->hero.pos==foot);
@@ -1629,6 +1689,13 @@ int main(){
         CHECK(resumed->hero.pos.x==184);
         walk(*resumed,{310,94},Clearing);
         CHECK(resumed->hero.pos.x>228&&resumed->screen.camera==176);
+        walk(*resumed,{300,115},Island);
+        CHECK(saveGame(*resumed).find(" @FLAGS ")==std::string::npos);
+        resumed->click({135,86});
+        for(int i=0;i<560&&resumed->location==Island;++i)resumed->step();
+        clearing::Flags start;
+        start.step();
+        CHECK(resumed->location==Clearing&&resumed->flags==start);
         CHECK(clearing::cameraTarget(228,176)==176&&clearing::cameraTarget(228,0)==0);
     }
     walk(game,{39,118},Clearing);
@@ -1642,7 +1709,7 @@ int main(){
     CHECK(game.actions.selected==Verb::Walk&&!game.pending);
     game.key('l');
     walk(game,{93,60},Clearing,130);
-    CHECK(!game.talk.pages.empty());
+    CHECK(!game.talk.pages.empty()&&game.talk.pages.current().text==U"Creo que está pasando algo allí dentro.");
     game.talk.pages.clear();
     walk(game,{310,94},Clearing);
     CHECK(game.screen.camera==176);

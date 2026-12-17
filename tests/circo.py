@@ -158,8 +158,16 @@ with sync_playwright() as pw:
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')
     page.wait_for_timeout(2200)
-    assert save(52).split()==data
-    state=data.copy()
+    # Los dos banderines siguen avanzando durante la espera tras la carga.
+    def without_flags(record):
+        i=record.index('@FLAGS')
+        phase1,wait1,phase2,wait2,a,b=map(int,record[i+1:i+7])
+        assert phase1 in range(4) and phase2 in range(4)
+        assert 1<=wait1<=12 and 1<=wait2<=12 and 0<a<2**32 and 0<b<2**32
+        return record[:i]+record[i+7:]
+    after=save(52).split()
+    state=without_flags(data)
+    assert without_flags(after)==state and after!=data
     load(35,413,131)
     press('t')
     click(164,93)

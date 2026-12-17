@@ -2,6 +2,9 @@
 #include "engine/animation/actor.hpp"
 #include "recursos.hpp"
 #include <optional>
+#include "engine/core/random.hpp"
+#include <istream>
+#include <ostream>
 
 namespace lookout {
 enum class Location { LastYard=159, Altar=45, Church=78, ReturnStreet=135, ReturnHigh=134, ReturnDock=83, Jungle=2, West=3, Center=4, East=5, North=6, Plaza=12, Maze=39, Cliff=70, GhostDeck=77, Bunks=73, Hull=75, HellHall=65, Sanctuary=69, Village=25, Hut=27, Summit=11, Terrace=16, River=15, Pond=40, Fort=80, WestBeach=130, EastBeach=131, NorthBeach=132, Crack=18, Beach=20, Grove=21, Cabin=7, Hold=8, Passage=9, Galley=14, Mast=17, Deck=19, Shipyard=59, Fortune=29, House=37, Jail=31, Mansion=36, Foyer=53, Bridge=57, Gym=43, EarlyChurch=178, Alley=32, HighStreet=34, Store=30, Treasure=64, Master=61, ForkTrail=218, Tent=51, Kitchen=41, Bar=28, Street=35, Ship=272, CaptainRoom=72, Cellar=74, Brig=71, Lookout=38, Chapter=96, Dock=33, Island=85, Shore=48, Clearing=52 };
@@ -171,21 +174,45 @@ inline int cameraTarget(int x,int previous){
     if(x<228)return 0;
     return previous;
 }
+// LS 203 y EX. El actor usa su paso normal fuera del claro.
+inline void walk(Actor& hero,int area){
+    if(area>7)hero.step(8,4);
+    else hero.step();
+}
+
 class Flags {
     struct Pennant {
-        int phase=0,wait=1;
-        unsigned seed;
-        void step(){
-            if(--wait>0)return;
-            phase=(phase+1)%4;
-            seed=seed*1664525u+1013904223u;
-            wait=2+int(seed%3)*2;
+        int phase=0,wait=12;
+        bool operator==(const Pennant&)const=default;
+        // 12..10 es la cesión previa al sorteo. El retardo de 0, 1 o 2
+        // ciclos se reanuda al vencer, en el ciclo siguiente.
+        void step(ScriptRandom& random){
+            if(--wait==9)wait=3*(1+random(3));
+            else if(!wait){
+                phase=(phase+1)%4;
+                wait=12;
+            }
         }
+        bool valid()const{return phase>=0&&phase<=3&&wait>=1&&wait<=12;}
         int frame()const{return phase==3?1:phase;}
     };
-    Pennant high{0,2,7},low{0,3,111};
+    Pennant high,low;
+    ScriptRandom random;
 public:
-    void step(){high.step();low.step();}
+    bool operator==(const Flags&)const=default;
+    void step(){high.step(random);low.step(random);}
+    void write(std::ostream& out)const{
+        if(*this==Flags{})return;
+        out<<" @FLAGS "<<high.phase<<' '<<high.wait<<' '<<low.phase<<' '<<low.wait
+           <<' '<<random.first<<' '<<random.second;
+    }
+    bool read(std::istream& in){
+        std::int64_t first,second;
+        if(!(in>>high.phase>>high.wait>>low.phase>>low.wait>>first>>second)
+           ||!high.valid()||!low.valid()||first<1||first>UINT32_MAX||second<1||second>UINT32_MAX)return false;
+        random={std::uint32_t(first),std::uint32_t(second)};
+        return true;
+    }
     void draw(Screen& screen)const{
         constexpr Bitmap top[]={flag624,flag625,flag626};
         constexpr Bitmap side[]={flag627,flag628,flag629};

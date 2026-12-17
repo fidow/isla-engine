@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.65 · Banderines del claro del circo
+
+Los dos banderines recorren sus tres imágenes de ida y vuelta. Comparten un generador local y sortean la espera tres pasos después de cada dibujo. El registro opcional `@FLAGS` guarda las dos fases, las esperas y los dos registros aleatorios. Al volver al claro o cargar una partida antigua empiezan desde el primer fotograma.
+
+Windows x64 superó 14 de 14 pruebas. La prueba de isla coteja los píxeles de los dos banderines durante 150 pasos con cuatro recargas y verifica la reentrada. En Chromium pasó `circo.py`, incluido el cobro, la recarga y la compra del mapa.
+
+Las dos respuestas de la carpa están en el JSON del circo y se cotejan con el disco 5. La velocidad rápida solo se aplica dentro del claro en zonas superiores a 7. El recuento deja 35 bloques sin revisar.
+
 ## 0.62.64 · Umbral de la cocina
 
 La puerta 323 del bar abre la zona de paso 10 durante el recorrido de LS 218. Guybrush atraviesa el umbral y la música del bar se detiene al cambiar de sala. Al volver, la zona sigue cerrada al movimiento libre. Las órdenes y el guardado se bloquean durante el cruce.

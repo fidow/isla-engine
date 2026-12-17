@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+El [claro del circo](research/claro.md) guarda las dos animaciones de los banderines. Queda medir la duración de los fotogramas y el orden de los sorteos frente a otros guiones en DOS.
+
 El [cruce a la cocina](research/cortina.md) utiliza la zona 10 del bar. Falta comparar la proyección del destino y la velocidad de paso con la ejecución en DOS.
 
 La [grieta](research/grieta.md) conserva la primera pregunta de la variante de vídeo 4. Queda comparar la conversión de colores del fondo VGA y los tiempos de escalada con el original.

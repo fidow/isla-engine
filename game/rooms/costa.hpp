@@ -123,7 +123,10 @@ class Coast : public Mirador {
         hero.pos=nearest(room().map,start).point;
         hero.walk(room().map,end);
         screen.camera=std::clamp(hero.pos.x-160,0,room().background.width-320);
-        if(dest==Location::Clearing)clearingCamera=screen.camera;
+        if(dest==Location::Clearing){
+            flags=clearing::Flags{};
+            clearingCamera=clearing::cameraTarget(hero.pos.x,screen.camera);
+        }
         if(dest==Location::Alley)encounter.enter(hero);
         if(dest==Location::HighStreet){encounter.callTimer=0;highArch.enter(hero.pos.x,screen);}
         if(dest==Location::Deck&&stew.complete()&&!stew.seen){
@@ -1778,9 +1781,9 @@ class Coast : public Mirador {
         if(object.id==path){toMap(island::approach868);return;}
         if(object.id==623&&verb==Walk){toMap(island::approach867);return;}
         if(object.id==621){
-            if(verb==Look){message(U"Creo que está pasando algo allá dentro.");return;}
+            if(verb==Look){message(circus::script.at(circus::Cue::tentLook).front());return;}
             if(verb==Walk){
-                if(show.paid)message(U"Esos locos hermanos Spaguetti siguen allí dentro.");
+                if(show.paid)message(circus::script.at(circus::Cue::tentPaid).front());
                 else{
                     location=Location::Tent;
                     show.start(hero,screen);
@@ -3658,8 +3661,7 @@ public:
         }else if(location==Location::HighStreet)hero.step(8,4);
         else if(location==Location::Dock&&areaId<=5)hero.step(6,2);
         else if(location==Location::Clearing){
-            if(areaId>7)hero.step(8,4);
-            else hero.step();
+            clearing::walk(hero,areaId);
             if(clearing::enterBend(areaId,hero.pos)){
                 hero.path.clear();
                 pending=nullptr;pendingAction=Verb::Walk;
