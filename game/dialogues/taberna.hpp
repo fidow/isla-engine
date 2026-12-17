@@ -48,8 +48,9 @@ struct Memory {
 class Session {
     int heldFace=0;
     static constexpr int silentFrame=-1;
-    void holdFace(int image,int steps=1){
-        pages.say(Voice::Other,U"",image,steps,silentFrame);
+    static constexpr int cycle=3; // SC 1, seis unidades a 60 Hz por cesión.
+    void holdFace(int image,int cycles=1){
+        pages.say(Voice::Other,U"",image,cycles*cycle,silentFrame);
     }
     void blink(){
         if(guest==Guest::Mancomb){
@@ -223,7 +224,7 @@ class Session {
         bool visible(int now)const{return start>=0&&now>=start&&((now-start)/15)%2==0;}
         int eyes(int now)const{
             constexpr int frames[]={855,856,855,858};
-            return blink>=0&&now-blink<4?frames[now-blink]:0;
+            return blink>=0&&now>=blink&&now-blink<4*cycle?frames[(now-blink)/cycle]:0;
         }
     } ad;
     void pitch(Line key,PitchCue cue){
@@ -254,13 +255,21 @@ class Session {
                 ad.blink=tick;
             }else if(pages.current().cue==Magic&&ad.start<0){
                 // SC 90 espera 30 unidades a 60 Hz. LS 202 cede dos veces antes de encender el rótulo.
-                ad.start=tick+15+2;
+                ad.start=tick+15+2*cycle;
             }
         }
         if(pages.empty()){quiet=false;if(menu==Menu::End)close();}
     }
 public:
     Memory memory;
+    // F8 permite ensayar LS 201 sin activarlo durante SC 90.
+    bool vendorMode4=false;
+    int vendorLoopStart=-1;
+    int vendorFrame()const{
+        if(guest!=Guest::Vendor||vendorLoopStart<0)return 0;
+        return ((tick-vendorLoopStart)/(2*cycle))%2?854:857;
+    }
+    void toggleVendorLoop(){vendorLoopStart=vendorLoopStart<0?tick:-1;}
     Guest guest=Guest::None;
     Menu menu=Menu::End;
     Dialogue pages;
@@ -270,7 +279,7 @@ public:
     bool portrait()const{return guest==Guest::Mancomb||guest==Guest::Estevan||guest==Guest::Vendor;}
     void begin(Guest who,Town& town){
         using enum Line;
-        ad={};heldFace=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
+        ad={};vendorLoopStart=-1;heldFace=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
         switch(who){
         case Guest::Leaders:leaders();break;
         case Guest::Dog:
@@ -281,7 +290,7 @@ public:
             holdFace(0,3);say(memory.metMancomb?glad:stranger);memory.metMancomb=true;regularMenu();break;
         case Guest::Estevan:
             holdFace(0,3);say(memory.metEstevan?wantNow:staring);memory.metEstevan=true;interview();break;
-        case Guest::Vendor:say(yes);menu=Menu::Sales;break;
+        case Guest::Vendor:holdFace(0,3);say(yes);menu=Menu::Sales;break;
         default:break;
         }
     }
@@ -300,7 +309,7 @@ public:
         }
     }
     bool holding()const{return !pages.empty()&&pages.current().cue==silentFrame;}
-    void close(){heldFace=0;guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
+    void close(){vendorLoopStart=-1;heldFace=0;guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
     void advance(){
         if(holding())return;
         if(!portrait()){pages.advance();step();return;}
@@ -309,10 +318,11 @@ public:
     void skip(){
         if(pages.empty()){close();return;}
         if(guest==Guest::Vendor){
+            if(holding())return;
             const int cue=pages.current().cue;
             if(cue==Opening||cue==Magic||cue==Features){
                 // El override de SC 90 lleva a una segunda oferta en lugar de cerrar la charla.
-                if(ad.start<0||ad.start>tick+2)ad.start=tick+2;
+                if(ad.start<0||ad.start>tick+2*cycle)ad.start=tick+2*cycle;
                 pages.clear();
                 pitch(Line::wait,Extra);pitch(Line::never,Extra);pitch(Line::getIt,Closing);
                 return;

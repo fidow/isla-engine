@@ -78,9 +78,13 @@ static void advertisement(Coast& world){
         }
     };
     state.begin(Guest::Vendor,town);
+    for(int t=0;t<9;++t){
+        CHECK(state.holding()&&state.options().empty());
+        state.advance();state.step();
+    }
     expect(Line::yes);
     CHECK(state.options().size()==4);
-    for(int id:{855,856,855,858,0}){
+    for(int id:{855,856,855,858,0})for(int t=0;t<3;++t){
         render();
         auto actual=std::vector<Color>(screen.pixels.begin(),screen.pixels.end());
         screen.background(pub::vendor::scene.background,0);
@@ -90,7 +94,7 @@ static void advertisement(Coast& world){
     }
     const auto blank=label();
     state.select(2);expect(Line::game);expect(Line::latest);
-    for(int i=0;i<17;++i){CHECK(label()==blank);state.step();}
+    for(int i=0;i<21;++i){CHECK(label()==blank);state.step();}
     const auto visible=label();
     CHECK(visible!=blank);
     for(int i=0;i<15;++i){CHECK(label()==visible);state.step();}
@@ -100,6 +104,7 @@ static void advertisement(Coast& world){
     CHECK(state.options()[2]==Line::advert);
     for(bool late:{false,true}){
         state={};state.begin(Guest::Vendor,town);
+        for(int i=0;i<9;++i)state.step();
         expect(Line::yes);state.select(2);expect(Line::game);
         if(late){
             expect(Line::latest);
@@ -108,7 +113,7 @@ static void advertisement(Coast& world){
         }
         state.skip();
         if(!late){
-            CHECK(label()==blank);state.step();CHECK(label()==blank);state.step();
+            for(int i=0;i<6;++i){CHECK(label()==blank);state.step();}
         }
         CHECK(label()==visible);
         expect(Line::wait);expect(Line::never);expect(Line::getIt);
@@ -131,7 +136,7 @@ static void portraitTiming(Coast& world){
         CHECK(std::equal(actual.begin(),actual.end(),screen.pixels.begin()));
     };
     auto frames=[&](std::initializer_list<int> ids){
-        for(int id:ids){
+        for(int id:ids)for(int t=0;t<3;++t){
             CHECK(state.holding()&&state.options().empty()&&state.pages.current().pose==id);
             checkFace(id);
             const int duration=state.pages.current().duration;

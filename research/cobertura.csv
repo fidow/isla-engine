@@ -347,7 +347,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 42,OC_0950,parcial,game/cinematics/muelle.hpp,"Inspección, recogida del ídolo y ascenso",src/salas/DISK_0002/LE/LF_0042/RO/OC_0950.sc,dcd0b061861841408ee8d6f61bdb17d44baee2a189aa4025d6c406ff95e078e4
 79,EN,parcial,game/dialogues/taberna.hpp,Restablecer la expresión al entrar en el retrato VGA. Sin remapeo de otros modos,src/salas/DISK_0002/LE/LF_0079/RO/EN.sc,98b3139cbe0936fb3eeebad02ddd00211e9b94961c2a356adc5df8c71d06aaad
 79,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0002/LE/LF_0079/RO/EX.sc,1213b683ce210f6413c2ef4d18733b36980467542940fd49b65ac66f2ec7e975
-79,LS_0200,parcial,game/dialogues/taberna.hpp,Fotogramas de un paso con espera antes de la siguiente intervención,src/salas/DISK_0002/LE/LF_0079/RO/LS_0200.sc,cff25ce406cbbddd2e3494feb9ce7d3fe38a0b98b084f7421b6670cb6ac670c2
+79,LS_0200,parcial,game/dialogues/taberna.hpp,Parpadeo a tres pasos por imagen con espera antes de la siguiente intervención,src/salas/DISK_0002/LE/LF_0079/RO/LS_0200.sc,cff25ce406cbbddd2e3494feb9ce7d3fe38a0b98b084f7421b6670cb6ac670c2
 79,OC_0837,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0079/RO/OC_0837.sc,87309df4224042193f0d8db602b5c7b918b7c9b413579dc4bf7f4549ae669194
 79,OC_0838,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0079/RO/OC_0838.sc,4357adb1514689d854c8153aff4fcbb59ea55862893770557a78827309c18134
 79,OC_0839,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0079/RO/OC_0839.sc,1552dd06ce37f56d3698d99c74a3e6a20eb80ae4ce7e78b9fbc769834a4f5ad1
@@ -355,7 +355,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 79,SC_0088,parcial,game/dialogues/taberna.hpp,Mancomb y las autoridades de la isla,src/salas/DISK_0002/LE/LF_0079/SC_0088.sc,d3f1a51d5f7b82af8ac6ee1787f49fd29764c6786101d42c23058e38b72ebacb
 81,EN,parcial,game/dialogues/taberna.hpp,Restablecer la expresión al entrar en el retrato VGA. Sin remapeo de otros modos,src/salas/DISK_0002/LE/LF_0081/RO/EN.sc,339424d764d12dfa72c1bcb9fedd3b2ff4e02d4872d935550379d63b6853ea8c
 81,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0002/LE/LF_0081/RO/EX.sc,5efd63cfe603c708e03815fa210d9bdf6ffc6a9df5b5b8fcb168ac1eff8cea79
-81,LS_0200,parcial,game/dialogues/taberna.hpp,Fotogramas de un paso con espera antes de la siguiente intervención,src/salas/DISK_0002/LE/LF_0081/RO/LS_0200.sc,490710883cd1625b7c99aca7bb9982c6496ddf091a5b293c5ac98e7dd6e9adc9
+81,LS_0200,parcial,game/dialogues/taberna.hpp,Parpadeo a tres pasos por imagen con espera antes de la siguiente intervención,src/salas/DISK_0002/LE/LF_0081/RO/LS_0200.sc,490710883cd1625b7c99aca7bb9982c6496ddf091a5b293c5ac98e7dd6e9adc9
 81,LS_0201,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0002/LE/LF_0081/RO/LS_0201.sc,65912a8f72ce61a0d6b7fa38493773491b50a37058a7522eb1da90706653888a
 81,LS_0202,sin revisar,,,src/salas/DISK_0002/LE/LF_0081/RO/LS_0202.sc,a964366214b8455cc34b8e72fad36f086c4c11ed64e915f84b08e2298c05b0f5
 81,OC_0849,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0081/RO/OC_0849.sc,47e1415220708130f2865ae43d0d548762d33ebf7422f25b491bf8a1a8294eea
@@ -364,11 +364,11 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 81,OC_0852,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0081/RO/OC_0852.sc,4accd3b2809d810651ee3a2c067caa787399fcad38c499ed01a10f8131f0311b
 81,OC_0897,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0081/RO/OC_0897.sc,4947a4db34a313f5e8c84099608d63587919d8ae6cbb3ecf647859f9a1893be0
 81,SC_0089,parcial,game/dialogues/taberna.hpp,Esteban y la historia de LeChuck,src/salas/DISK_0002/LE/LF_0081/SC_0089.sc,c3ff9a6f1320eded3e955298dabc4beb9b137dc5adc9fc1dac731e9732d5b60a
-82,EN,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/EN.sc,021edd09ca509faaa0f823684bb5a04dcbbeee9e5e29d2878a93a83201008131
+82,EN,parcial,game/dialogues/mesas.hpp,Prueba F8 de las cinco sustituciones de paleta del modo de vídeo 4 durante el retrato,src/salas/DISK_0002/LE/LF_0082/RO/EN.sc,021edd09ca509faaa0f823684bb5a04dcbbeee9e5e29d2878a93a83201008131
 82,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0002/LE/LF_0082/RO/EX.sc,0b24295989df5cad57ecd9795f20a2b3c249c9c560261bebed8ee9fdb547249f
-82,LS_0200,parcial,game/dialogues/mesas.hpp,Parpadeo sin espera al ofrecer opciones,src/salas/DISK_0002/LE/LF_0082/RO/LS_0200.sc,c6cd281de26b61eaa41a122a71a12e778bb52c1c9689f4a18d8d474654d91c8c
-82,LS_0201,sin revisar,,,src/salas/DISK_0002/LE/LF_0082/RO/LS_0201.sc,7bcaf13fc8aa9966a2ad0fadc2da226abdaf2e3e73ffbfc56b59585c95bb1b05
-82,LS_0202,parcial,game/dialogues/taberna.hpp,Espera y alternancia del verbo 62 durante el anuncio,src/salas/DISK_0002/LE/LF_0082/RO/LS_0202.sc,5e9d46c31906cfcb7815ded0dcd396d3b7b28dbe3d45ab852f58eab7e4a4aeaa
+82,LS_0200,parcial,game/dialogues/mesas.hpp,Parpadeo de cuatro imágenes a tres pasos por imagen sin bloquear las opciones,src/salas/DISK_0002/LE/LF_0082/RO/LS_0200.sc,c6cd281de26b61eaa41a122a71a12e778bb52c1c9689f4a18d8d474654d91c8c
+82,LS_0201,parcial,game/dialogues/taberna.hpp,"Solo prueba F8 desde el retrato, alternancia de 857 y 854 cada dos cesiones con imágenes idénticas",src/salas/DISK_0002/LE/LF_0082/RO/LS_0201.sc,7bcaf13fc8aa9966a2ad0fadc2da226abdaf2e3e73ffbfc56b59585c95bb1b05
+82,LS_0202,parcial,game/dialogues/taberna.hpp,Dos cesiones iniciales y alternancia del verbo 62 cada 15 pasos durante el anuncio,src/salas/DISK_0002/LE/LF_0082/RO/LS_0202.sc,5e9d46c31906cfcb7815ded0dcd396d3b7b28dbe3d45ab852f58eab7e4a4aeaa
 82,OC_0853,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0082/RO/OC_0853.sc,7c29aa52d08117929cafc53c9b7538339decec9bebcb7ff02359f232d113ed15
 82,OC_0854,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0082/RO/OC_0854.sc,4ef20a3f9bbde28b71c1fd84ede62ad464ead1736f4b113107e8a31eb65cb161
 82,OC_0855,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0082/RO/OC_0855.sc,cb8232982011c1b4c8eacbf4ff849676f71e6ae21cf2dced351ab4cf79348ca4

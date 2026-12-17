@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.72 · Retratos de la taberna
+
+Mancomb, Esteban y el vendedor esperan nueve pasos antes de hablar. Los parpadeos cambian de imagen cada tres pasos. El rótulo de la oferta espera seis pasos después de iniciar LS 202 y alterna cada quince pasos. La rama de Esc conserva la fase del rótulo cuando ya ha empezado.
+
+Windows x64 superó 14 de 14 pruebas. La prueba de la taberna recorrió 402 estados de menú y 67 opciones. En Chromium pasaron `publicidad.py`, `retratos.py` y `taberna.py`, con comprobaciones del rótulo, el modo 4 y la restauración de la partida al salir de F8.
+
+La prueba opcional del vendedor aplica los cinco cambios de color de EN 82. LS 201 alterna los objetos 857 y 854 cada seis pasos. Ambos contienen los mismos píxeles negros. No se ha identificado una llamada en SC 90 y la prueba queda limitada a F8.
+
 ## 0.62.71 · Controles durante la travesía
 
 Al terminar la receta se cancela la acción pendiente. El panel desaparece durante la nube y vuelve mientras Guybrush duerme. El clic de despertar conserva la orden y deja transcurrir 36 pasos de animación y 10 con el traje habitual antes de la frase. El fuego y la olla cambian de imagen cada tres pasos. Cada ronquido termina antes de sortear la siguiente pausa.

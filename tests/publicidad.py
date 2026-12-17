@@ -103,6 +103,41 @@ with sync_playwright() as pw:
         page.wait_for_timeout(100)
         image=frame()
         assert menu(image) and not sign(image)
+    # F8 permite comprobar el remapeo de EN 82 sin tocar la partida.
+    def key(name):
+        page.keyboard.press(name)
+        page.wait_for_timeout(200)
+    def toggle():
+        for name in ('F8','i','7','F8'):key(name)
+    key('F8')
+    key('3')
+    toggle()
+    key('t')
+    click(263,101)
+    until=monotonic()+9
+    while monotonic()<until:
+        if menu(frame()):break
+        page.wait_for_timeout(100)
+    else:raise AssertionError('No apareció el vendedor en F8')
+    page.wait_for_timeout(600)
+    recolored=frame()
+    with Image.open(assets/'backgrounds/0082.png') as bg:
+        mapping={1:3,6:5,8:2,9:4,7:3}
+        for y in range(24,144):
+            for x in range(320):
+                index=bg.getpixel((x,y))
+                assert recolored.getpixel((x,y))==palette[mapping.get(index,index)],(x,y,index)
+    # LS 201 alterna dos objetos que contienen los mismos píxeles negros.
+    box=(200,120,248,144)
+    assert recolored.crop(box).getbbox()
+    toggle()
+    for _ in range(5):
+        assert not frame().crop(box).getbbox()
+        page.wait_for_timeout(110)
+    toggle()
+    assert frame().crop(box).tobytes()==recolored.crop(box).tobytes()
+    key('F9')
+    assert frame().crop(box).tobytes()==final.crop(box).tobytes()
     assert not errors,errors
     browser.close()
     print('OK vendedor, salto, parpadeo de <PUBLICIDAD> y regreso al menú')

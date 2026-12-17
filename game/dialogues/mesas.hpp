@@ -59,12 +59,21 @@ inline void Session::drawPortrait(Screen& screen)const{
     auto draw=[&](int id){Town::tile(screen,room,tiles,id);};
     screen.camera=0;
     screen.palette=room.colors;screen.mask=room.mask;
+    std::array<Color,256> remapped;
+    if(guest==Guest::Vendor&&vendorMode4){
+        std::copy_n(room.colors,remapped.size(),remapped.begin());
+        for(auto [source,dest]:{std::pair{3,1},{5,6},{2,8},{4,9},{3,7}})
+            remapped[dest]=room.colors[source];
+        screen.palette=remapped.data();
+    }
     screen.background(room.background,0);
     int pose=pages.empty()?heldFace:pages.current().pose;
     if(pose)draw(pose);
     else if(guest==Guest::Vendor){
         if(int eyes=ad.eyes(tick))draw(eyes);
     }
+    if(int frame=vendorFrame())draw(frame);
+    screen.palette=room.colors;
 }
 inline void Session::drawSpeech(Screen& screen,Point hero)const{
     if(pages.empty()||holding())return;

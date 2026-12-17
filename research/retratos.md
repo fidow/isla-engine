@@ -1,10 +1,10 @@
-# Los retratos de Mancomb y Esteban
+# Los tres retratos de la taberna
 
 Los desplazamientos son hexadecimales. Los números de objeto, guion, sala y opción son decimales. [OC 341](../src/salas/DISK_0002/LE/LF_0028/RO/OC_0341.sc) inicia SC 88 en 0061 y [OC 347](../src/salas/DISK_0002/LE/LF_0028/RO/OC_0347.sc) inicia SC 89 en 0073. Ambos cargan el primer plano en 0009 y ceden tres veces en 0034–0036 antes de elegir el saludo. El bit 313 distingue la primera visita a Mancomb y el 314 la primera visita a Esteban.
 
 ## Espera de los parpadeos
 
-En cada una de las 21 llamadas a LS 200 el guion principal ejecuta `breakHere()`, consulta `isScriptRunning(200)` y vuelve a ceder mientras siga activo. Las tablas dan el inicio y la última instrucción de ese bucle, por sitios de llamada. Un recorrido puede repetir u omitir sitios. Los listados no fijan segundos por imagen. Cada `breakHere()` cede un ciclo, mientras que `WaitForMessage()` espera el mensaje completo, incluidas sus páginas.
+En cada una de las 21 llamadas de SC 88 y SC 89 a LS 200 el guion principal ejecuta `breakHere()`, consulta `isScriptRunning(200)` y vuelve a ceder mientras siga activo. Las tablas dan el inicio y la última instrucción de ese bucle, por sitios de llamada. Un recorrido puede repetir u omitir sitios. Los listados no fijan segundos por imagen. Cada `breakHere()` cede un ciclo, mientras que `WaitForMessage()` espera el mensaje completo, incluidas sus páginas.
 
 Los bucles de menú consultan la opción en la variable 193. Por ejemplo, SC 88 en 03B5–03BA y SC 89 en 04F6–04FB sortean un valor y ceden mientras esperan. Ninguno de esos dos bucles inicia un parpadeo periódico.
 
@@ -51,9 +51,30 @@ En 0793 se dibuja 849, se inicia LS 201 y se cede una vez antes de la réplica e
 
 En 0BFD se vuelve a dibujar 849 antes de admitir el error en 0C07. **El gesto puede continuar en el menú y durante el relato del barco fantasma**. La opción 121 lo retira al entrar en LS 200 en 0D76. El relato de 0DBF no vuelve a dibujarlo. En las otras dos ramas puede seguir visible hasta 0E33–0E3A, donde se llama a LS 202, se apaga 849 y se cede antes de la última frase. Si se omite desde 0DBA, el destino 0E81 conserva el apagado de 0E88 y la vuelta a 0091. La despedida de 0E8F conduce al regreso a la sala 28 sin otro parpadeo.
 
+### Qué hace LS 202 con 897
+
+En 000.LFL, 897 empieza en estado cero. Su rectángulo de 48 × 24 está en (192, 56), dentro de la expresión 849, pero tiene dimensiones distintas. OC 897 carece de verbos. Existe una imagen OI 897 en el disco. La única referencia literal al número 897 en los guiones del retrato es la escritura de cero en LS 202. SC 89 sí llama a LS 202 en 0879 y 0E33, pero LS 201 termina de inmediato y no se ha localizado una activación de la imagen. Se conserva LS 202 de la sala 81 sin asociación de código. La expresión visible que se apaga en 087C y 0E36 corresponde a 849.
+
+## Sala 82 y anuncio del vendedor
+
+OC 344 de la sala 28 llama a SC 90 en 005E. El retrato se carga en 0009 y cede tres veces en 002F–0031 antes de «Sí.». En 0042 LS 200 empieza sin bloquear la construcción del menú en 0045. Si 853 está activo, lo desactiva y dibuja 855, 856, 855 y 858 con una cesión por cuadro. La otra llamada de 05AA continúa directamente con la vuelta del protagonista a la taberna y carga la sala 28 en 05CD. No hay un bucle de espera de parpadeo como en SC 88 y SC 89.
+
+SC 22 de la sala 10 crea el verbo 62 en 031F con el texto `<PUBLICIDAD>` centrado en (160, 160), tinta 10 e inicialmente apagado. SC 90 presenta dos vías para activar LS 202.
+
+- En la oferta ordinaria espera 30 unidades en 02C4 e inicia LS 202 en 02C8. El guion del rótulo cede dos veces antes de activar el verbo en 0002. La primera aparición se sitúa a 15 + 6 pasos desde el inicio de la espera. Alterna encendido y apagado cada 30 unidades, equivalentes a 15 pasos.
+- Al saltar desde 0214 se llega a 03DA. En 03DF comprueba si LS 202 ya se está ejecutando. Solo lo inicia en 03E8 si faltaba. La segunda oferta llega a 04F3 por 04EE. En ambas vías, 0535 detiene LS 202, 0537 apaga el verbo 62 y 053B vuelve a 0042.
+
+### Dos pruebas independientes con F8
+
+En la taberna, «Vendedor (modo 4)» permite ensayar los cinco cambios de color de EN 82. Las entradas de destino 1, 6, 8, 9 y 7 reciben, respectivamente, los colores de origen 3, 5, 2, 4 y 3. El motor aplica una copia temporal de la paleta durante el dibujo del vendedor. Esta prueba afecta únicamente al retrato 82.
+
+Con el retrato del vendedor abierto, «Vendedor (LS 201)» ensaya el bucle de dibujos 857 y 854 en (200, 120). Cada objeto permanece dos cesiones, seis pasos. Los bloques OI coinciden byte a byte tras el identificador y los dos PNG de 48 × 24 contienen exclusivamente 1.152 píxeles de índice cero. La alternancia se comprueba por identificador. No produce diferencias visuales entre cuadros. Los listados de la sala 82 no incluyen una llamada directa a LS 201 y SC 90 no lo pone en marcha al conversar. El cierre cancela la prueba.
+
 ## Pruebas y alcance
 
-En [taberna.hpp](../game/dialogues/taberna.hpp), cada cesión del retrato dura un paso de simulación. Durante esas pausas el ratón no consume imágenes ni se ofrecen respuestas. La cara se conserva mientras el jugador contesta y se reinicia al abrir una conversación. Las entradas EN restablecen 837 y 849 en la versión VGA. No se han aplicado las sustituciones de color condicionadas por el modo de vídeo 4. La relación entre los pasos del motor y el tiempo de DOS aún requiere medición.
+`python research/retratos.py` compara los guiones con DISK02.LEC, los estados con 000.LFL, los gráficos extraídos con los recursos de la aplicación y la configuración del reloj y del rótulo con LF 10.
+
+En [taberna.hpp](../game/dialogues/taberna.hpp), cada cesión del retrato dura tres pasos a 30 Hz por el intervalo de seis unidades de SC 1 en 0760. Los saludos esperan nueve pasos. La secuencia de tres dibujos de Mancomb dura nueve y la de cuatro de Esteban dura doce, más tres si necesita retirar 849. Durante las pausas bloqueantes el ratón no adelanta imágenes ni se ofrecen respuestas. La cara se conserva mientras el jugador contesta y se reinicia al abrir una conversación. Las entradas EN restablecen 837 y 849 en la versión VGA. Las sustituciones de color del modo 4 de las salas 79 y 81 quedan fuera del ensayo del vendedor. La relación entre los pasos del motor y el tiempo de DOS aún requiere medición.
 
 [La prueba nativa](../tests/taberna.cpp) coteja los fotogramas del saludo y de varias respuestas con la composición de las capas originales. Recorre las nueve combinaciones de las tres preguntas que llevan a la historia del fantasma y las tres respuestas siguientes. Comprueba también el salto que llega al menú sin dibujar 849. [La prueba de Chromium](../tests/retratos.py) conversa con ambos personajes desde la taberna y compara cada región del gesto con el PNG y su paleta durante más de cuatro segundos.
 

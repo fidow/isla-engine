@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En los retratos del bar queda contrastar la cadencia con DOS y aclarar si alguna ruta inicia LS 201 de la sala 82 o activa el objeto 897 de la sala 81.
+
 En la [travesía](research/travesia.md) hay que comparar la nube, el sueño y el avistamiento con DOS. Queda extender la revisión de SC 18 y 19 a los modos 0 y 3 y a las secuencias anidadas.
 
 En los cambios de sala queda por comprobar el estado de los verbos durante las secuencias que no usan `Coast::arrive` y el momento exacto del primer paso en el bosque.

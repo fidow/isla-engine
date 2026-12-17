@@ -439,6 +439,10 @@ En `game/rooms/pueblo.hpp`, `Town::Diners` guarda una postura por mesa. El modo 
 
 Durante la ida, `Service::watchTable` compara la posición de Guybrush con el punto de llegada de la ruta. Si ambos ejes difieren en menos de cinco píxeles, vuelve a sortear el destino sin desplazar al cocinero. Las partidas con desvíos añaden `@DETOUR` seguido de las coordenadas y la orientación al iniciar la última ruta. El tiempo de marcha cuenta desde ese cambio. Las partidas anteriores se reproducen desde la cocina.
 
+Para probar el retrato del vendedor, pulsa **F8** y selecciona **Mêlée → 3**. Antes de hablar con él, pulsa **F8 → I → 7 → F8** para alternar los cambios de paleta del modo 4 en la sala 82. Este ajuste solo afecta a la imagen del retrato y deja intactas las tintas de los textos.
+
+Mientras ves el retrato del vendedor, la misma combinación activa o desactiva LS 201. Aparece un rectángulo negro en la parte inferior del retrato. Los dos objetos son visualmente idénticos. Abre **F8 → I** para ver el número del objeto activo en la séptima fila. Al cerrar la conversación se detiene la prueba. **F9** vuelve a la partida anterior.
+
 En la primera mitad del bar usa clic derecho o «Hablar a» sobre Mancomb, Esteban, el vendedor y el perro. En la otra mitad, habla con los tres piratas de la mesa y elige «Quiero ser un pirata». Pulsa un número o haz clic en la frase. Intro o clic avanza una página. Esc salta las páginas restantes de la respuesta en curso. Si ya hay opciones en pantalla, Esc cierra la conversación. Para guardar, termina de hablar y espera a que el personaje se detenga.
 
 En la calle usa «Abrir» en las puertas pequeñas para atravesar los pasadizos. Prueba «Mirar» sobre el reloj antes y después de volver por el arco del muelle. El arco bajo el reloj lleva a la calle alta. La tienda vudú se abre desde la puerta que hay a la derecha del reloj. El indicador «Diálogo pendiente» señala conversaciones aún sin portar.

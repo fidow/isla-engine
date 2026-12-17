@@ -23,6 +23,39 @@ int main(){
     using namespace lookout::debug;
     {
         using namespace lookout;
+        auto scene=create(destinations[debug::Tavern]);
+        if(!scene||grants(*scene).size()!=7)return 749;
+        auto& session=scene->barTalk;
+        auto& screen=scene->screen;
+        grant(*scene,6);
+        if(!session.vendorMode4)return 750;
+        session.begin(tavern::Guest::Vendor,scene->town);
+        session.drawPortrait(screen);
+        const auto& room=tavern::vendor::scene;
+        if(screen.palette!=room.colors||session.vendorFrame())return 751;
+        for(int i=0;i<320*144;++i){
+            int index=room.background.pixels[i];
+            switch(index){
+                case 1:case 7:index=3;break;
+                case 6:index=5;break;
+                case 8:index=2;break;
+                case 9:index=4;break;
+            }
+            if(screen.pixels[i]!=room.colors[index])return 752;
+        }
+        grant(*scene,6);
+        for(int t=0;t<24;++t){
+            if(session.vendorFrame()!=(t/6%2?854:857))return 753;
+            session.drawPortrait(screen);
+            for(int y=120;y<144;++y)for(int x=200;x<248;++x)
+                if(screen.pixels[y*320+x]!=room.colors[0])return 754;
+            session.step();
+        }
+        session.close();
+        if(session.vendorFrame()||session.vendorLoopStart>=0)return 755;
+    }
+    {
+        using namespace lookout;
         auto scene=create(destinations[debug::Map]);
         if(!scene||grants(*scene).size()!=7)return 739;
         scene->spadeSelected=scene->usingSpade=true;
