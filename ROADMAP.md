@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En la [casa de Meathook](research/meathook.md) queda comprobar en DOS la persecución tras el insulto y si el jugador puede manejar la puerta interior antes de que intervenga LS 207.
+
 En el [gimnasio](research/gimnasio.md) queda medir en DOS la cadencia de la clase, comprobar los trajes superpuestos y recuperar la salida y el cierre de la puerta.
 
 En la [calle de la boda](research/boda.md) queda medir en DOS la cadencia del traje 101 y comparar los fotogramas de la desaparición del invitado.

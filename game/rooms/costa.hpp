@@ -2807,7 +2807,8 @@ public:
             auto previous=house.phase;
             if(house.step(hero,screen,carla.recruited&&prison.mugs.otisFree)){
                 effects.stop(sounds::effect0004);
-                pole.doorOpen=true;
+                // EN de la sala 48 conserva la puerta exterior dos ciclos al volver de la casa.
+                pole.doorOpen=true;pole.phase=shore::Pole::Phase::Returning;pole.tick=0;
                 arrive(Location::Shore,shore::approach596,shore::approach596);return;
             }
             if(previous!=house.phase){
@@ -2818,10 +2819,10 @@ public:
                 if(house.phase==Phase::Door)effects.play(sounds::effect0006);
             }
             using Phase=hook::House::Phase;
-            if(house.phase==Phase::Flee){
-                if(house.retreat==hook::House::Retreat::Open&&!pole.doorOpen)setDoor(pole.doorOpen,true);
-            }else if(house.phase!=Phase::CloseUp){
-                int goal=house.phase>=Phase::Lever&&house.phase!=Phase::Exit?160:0;
+            if(house.exitOpen())setDoor(pole.doorOpen,true);
+            if(house.phase!=Phase::Flee&&house.phase!=Phase::CloseUp){
+                int goal=house.phase>=Phase::Lever&&house.phase<Phase::ReturnToDoor?160:0;
+                if(house.phase==Phase::ReturnToDoor)goal=std::clamp(hero.pos.x-160,0,160);
                 // LS 201 y SC 49 vigilan el primer desplazamiento de cámara a la izquierda.
                 if(house.testing()&&!house.speaking()&&hero.pos.x<275)goal=std::max(0,hero.pos.x-160);
                 int old=screen.camera;
@@ -2981,6 +2982,13 @@ public:
         }
         if(location==Location::Chapter){
             if(--chapterTicks<=0)enterDock();
+            return;
+        }
+        if(pole.phase==shore::Pole::Phase::Returning){
+            if(++pole.tick==2){
+                setDoor(pole.doorOpen,false);
+                pole.phase=shore::Pole::Phase::Ground;
+            }
             return;
         }
         if(pole.moving()){

@@ -79,6 +79,7 @@ with sync_playwright() as pw:
             page.click('#save')
             record=page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
             if record and record[2]=='48':
+                assert record[82:85]==['1','0','0'],record[82:85]
                 check_verbs(normal)
                 return record
         raise AssertionError((record,errors))
@@ -209,4 +210,14 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1300)
     state=shore()
     assert state[91:95]==['0','1','1','0'] and not errors,(state,errors)
+    # Regresar tras reclutarlo recorre la despedida de SC 60.
+    press('o')
+    click(238,46)
+    page.wait_for_timeout(800)
+    assert save(48).split()[84]=='1'
+    click(238,46)
+    page.wait_for_timeout(2800)
+    press('Escape')
+    again=shore()
+    assert again[91:95]==state[91:95] and not errors,(again,errors)
     browser.close()

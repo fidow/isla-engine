@@ -198,7 +198,7 @@ public:
 namespace shore {
 // Al subir al poste el jugador sale temporalmente de las cajas de navegación.
 struct Pole {
-    enum class Phase { Ground, Up, Perched, Down, Attach, Slide };
+    enum class Phase { Ground, Up, Perched, Down, Attach, Slide, Returning };
     Phase phase=Phase::Ground;
     int tick=0;
     bool far=false, automatic=false, returned=false, doorOpen=false;

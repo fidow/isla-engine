@@ -5,7 +5,7 @@
 namespace lookout::hook {
 struct House:BranchDialogue {
     House():BranchDialogue(lines){}
-    enum class Phase { Arrive, Talk, Challenge, Lever, Crank, Rope, Door, Scream, CloseUp, Bird, Flee, Join, Exit };
+    enum class Phase { Arrive, Talk, Challenge, Lever, Crank, Rope, Door, Scream, CloseUp, Bird, Flee, Join, Promise, RunOff, ReturnToDoor, Teach, LastWord, Exit, WalkOut, OpenDoor };
     Phase phase=Phase::Arrive;
     Actor host{owner,{330,140},Left};
     Actor birdDoor{cage,{376,100},Front,{},0,11};
@@ -22,7 +22,7 @@ struct House:BranchDialogue {
         menu.push_back("mistake");
     }
     void enter(Actor& hero,bool note){
-        news=note;tick=0;birdVerb=-1;birdVisible=false;phase=Phase::Arrive;menu.clear();pages.clear();
+        news=note;tick=0;exitDelay=0;skipFarewell=chasing=false;birdVerb=-1;birdVisible=false;phase=Phase::Arrive;menu.clear();pages.clear();
         host.pos={330,140};host.path={{155,129}};host.pose=0;
         hero.path={{105,129}};
     }
@@ -80,7 +80,7 @@ struct House:BranchDialogue {
         if(key=="show"){skull();return;}
         if(key=="refuse"){say("come");skull();return;}
         if(key=="kidding"){say("fun");skull();return;}
-        if(key=="barber"||key=="meant"){insulted=true;say("because");phase=Phase::Exit;}
+        if(key=="barber"||key=="meant"){insulted=chasing=true;say("because");phase=Phase::Exit;}
     }
     // SC 22 conserva dos botones distintos con el mismo texto («Empujar»).
     static constexpr std::string_view birdKeys="ocsxwptgulnf";
@@ -101,7 +101,11 @@ struct House:BranchDialogue {
     // LS 207. Huir por el túnel y hacer retroceder la cámara comparten la despedida.
     enum class Retreat { CatchUp, Challenge, Accuse, Retort, Door, Last, Farewell, Open };
     Retreat retreat=Retreat::CatchUp;
-    bool birdVisible=false;
+    bool birdVisible=false,skipFarewell=false,chasing=false;
+    int exitDelay=0;
+    bool recruiting()const{return phase>=Phase::Join&&phase<=Phase::LastWord;}
+    bool leaving()const{return phase>=Phase::Exit;}
+    bool exitOpen()const{return phase==Phase::OpenDoor||(phase==Phase::Flee&&retreat==Retreat::Open);}
     void escape(int camera){
         birdVisible=phase==Phase::Bird;
         birdVerb=-1;phase=Phase::Flee;retreat=Retreat::CatchUp;
@@ -160,7 +164,7 @@ struct House:BranchDialogue {
         say(tattoo?"kind":"nice",true);
         if(!tattoo){say("speaks");say("later",true);}
         say("decks",true);say("reallyNow");say("course",true);say("join");say("pack",true);
-        tell({"thanks","disappoint","teach"});say("better",true);
+        say("thanks");
         phase=Phase::Join;host.path={{275,130}};
     }
     const Hotspot* hit(Point p)const{
@@ -180,13 +184,16 @@ struct House:BranchDialogue {
             if(retreat!=Retreat::CatchUp&&retreat!=Retreat::Open)openExit();
             return;
         }
+        if(recruiting()){
+            pages.clear();phase=Phase::LastWord;skipFarewell=true;return;
+        }
         if(phase==Phase::CloseUp)tick=105;
         else pages.clear();
     }
     bool step(Actor& hero,Screen& s,bool fullCrew){
         host.step();birdDoor.step();pages.step();++tick;
         if(phase==Phase::Flee)return retreatStep(hero,s);
-        if(phase==Phase::Arrive||phase==Phase::Lever)hero.step();
+        if(phase==Phase::Arrive||phase==Phase::Lever||phase==Phase::WalkOut||phase==Phase::ReturnToDoor)hero.step();
         if(phase==Phase::Join&&(!speaking()||pages.current().text!=lines.at("squawk").front()))hero.pose=0;
         if(phase==Phase::Scream)birdDoor.pos.y=std::max(76,100-tick);
         if(phase==Phase::Join||phase==Phase::Exit)host.facing=Right;
@@ -228,8 +235,41 @@ struct House:BranchDialogue {
             }
             break;
         case Phase::CloseUp:if(tick>=105){s.camera=160;phase=Phase::Bird;}break;
-        case Phase::Join:recruited=named=tattoo=true;hero.pose=0;return true;
-        case Phase::Exit:return true;
+        // LS 205, 040A–0508. Meathook se va, reaparece en la parte alta y se despide.
+        case Phase::Join:
+            host.path={{137,140}};phase=Phase::Promise;tick=0;break;
+        case Phase::Promise:
+            if(tick==5)host.path.clear();
+            if(tick==6)host.facing=Right;
+            if(tick==7){say("disappoint");phase=Phase::RunOff;tick=0;}
+            break;
+        case Phase::RunOff:
+            if(host.path.empty()&&host.pos.x>=s.camera-15)host.path={{0,130}};
+            if(host.pos.x<s.camera-15){
+                host.path.clear();host.pos={0,0};
+                hero.walk(scene.map,approach477);phase=Phase::ReturnToDoor;tick=0;
+            }
+            break;
+        case Phase::ReturnToDoor:
+            if(tick==30)host.path={{137,0}};
+            if(tick>30&&host.path.empty()&&hero.path.empty()&&!s.camera){
+                host.facing=Front;phase=Phase::Teach;say("teach");
+            }
+            break;
+        case Phase::Teach:
+            hero.facing=Front;say("better",true);phase=Phase::LastWord;tick=0;break;
+        case Phase::LastWord:
+            hero.facing=Back;
+            if(!skipFarewell&&++exitDelay<2)break;
+            recruited=named=tattoo=true;hero.pose=0;return true;
+        case Phase::Exit:
+            hero.walk(scene.map,approach477);
+            if(chasing)host.walk(scene.map,approach477);
+            phase=Phase::WalkOut;break;
+        case Phase::WalkOut:
+            if(hero.path.empty()){hero.facing=Back;phase=Phase::OpenDoor;}
+            break;
+        case Phase::OpenDoor:return true;
         default:break;
         }
         return false;
@@ -257,16 +297,16 @@ struct House:BranchDialogue {
             drawTile(480);drawTile(479);
             if(tick<21)shutter(steel,8,376,100-4*tick);
         }
-        else if(phase>=Phase::Door&&phase!=Phase::Exit){
+        else if(phase>=Phase::Door&&!leaving()){
             drawTile(481);
-            if(phase==Phase::Bird||phase==Phase::Join||(phase==Phase::Flee&&birdVisible))drawTile(host.tick%51<3?486:490);
+            if(phase==Phase::Bird||recruiting()||(phase==Phase::Flee&&birdVisible))drawTile(host.tick%51<3?486:490);
             birdDoor.render(s,0,255,false);
             if(phase==Phase::Door&&tick<13){
                 shutter(steel,9,376-4*tick,100);
                 shutter(steel,10,376+4*tick,100);
             }
         }else drawTile(487);
-        if(phase==Phase::Flee&&retreat==Retreat::Open)drawTile(477);
+        if(exitOpen())drawTile(477);
         host.render(s,0,255,true,speaking()&&pages.current().voice==Voice::Other);
     }
 };

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.5 · Salida de casa de Meathook
+
+Guybrush vuelve andando hasta la puerta tras la conversación. Cuando Meathook se une a la tripulación, sale del encuadre y se despide desde la parte alta de la casa. La cámara acompaña a Guybrush hasta la salida. De vuelta en la costa, la puerta se cierra tras dos pasos del motor y vuelve a poder abrirse.
+
+La [prueba del pueblo](tests/pueblo.cpp) comprueba la marcha, las dos últimas réplicas, el cierre y el sonido de la puerta. La [prueba web](tests/meathook.py) vuelve a entrar tras el reclutamiento. El bloque OC 477 sigue pendiente porque estas salidas las dirigen SC 60, LS 205 y LS 207. Se mantienen 1.051 bloques con cobertura parcial y 101 por revisar.
+
 ## 0.62.4 · La clase de esgrima
 
 Guybrush practica cinco intercambios solo antes de que aparezca la máquina. Durante las veinte rondas de práctica se oyen los choques de las hojas y el instructor alterna cinco órdenes. Las dos pausas con carteles separan la práctica de la demostración final. Leer el cartel exterior evita que el instructor pregunte por él al negociar el precio.

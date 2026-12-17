@@ -35,3 +35,11 @@ La opción de saltar de 003E a 018A precede a la primera intervención. El bit 3
 En el recorrido normal, Guybrush termina su primer trayecto, protesta y camina hacia la puerta 477 en (94,107). Recibe las órdenes 246 y 247 antes y después del intercambio final. En 018C, tanto al saltar como al agotar la conversación, SC 25 recibe la pareja 477 y 596. Tras dos pasos se vuelve a la sala 48 por el objeto 596 en (240,52).
 
 La llamada a SC 25 desde LS 207 no acredita que estén resueltas las acciones propias de OC 477. Ese bloque sigue pendiente. Quedan por cotejar el seguimiento de cámara, los tiempos de los movimientos concurrentes y la selección visual de cada botón en DOS.
+
+### Despedida y regreso a la costa
+
+SC 60, 1798–17BB, hace caminar a Guybrush hasta el objeto 477 y llama a SC 25 antes del cambio de sala. El destino de la puerta (94,107) se proyecta en el borde transitable (94,109). En 17C5–1809 Meathook lo persigue. El motor inicia ambos desplazamientos juntos en esta variante. Falta comparar la separación de los personajes con la edición DOS.
+
+LS 205, 040A–0452, separa el agradecimiento de la promesa. El actor 8 sale por la izquierda al cruzar el umbral del centro de la cámara menos 175. En 0458–04CC Guybrush regresa a la puerta mientras el actor 8 vuelve a (137,0). El motor convierte delay(60) en 30 pasos y espera a que terminen los dos desplazamientos y el movimiento de cámara antes del diálogo final. En el guion la primera frase solo espera al actor 8 y la cámara. La orden de carga 0508 no llama a SC 25.
+
+EN de la sala 48, 008E–00A3, ejecuta LS 201 al volver de la casa, espera dos ciclos y llama a SC 26 sobre 596 y 477. El motor conserva visible el exterior abierto durante esos dos ciclos, impide guardar a mitad del cierre y solicita el efecto 3 al cerrar. Esta transición no se aplica a una partida cargada en la costa.

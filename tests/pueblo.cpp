@@ -3463,10 +3463,31 @@ int main(){
         CHECK(run.pole.far&&run.pole.phase==shore::Pole::Phase::Perched);verify();
         CHECK(run.effects.playing(sounds::effect0012));
         go(155,62);CHECK(run.pole.phase==shore::Pole::Phase::Ground);verify();
+        // La prueba sin dispositivo no consume por sí sola el sonido 12 del cable.
+        for(int i=0;i<2*audio::sampleRate&&run.effects.active();++i)run.effects.sample();
+        CHECK(!run.effects.playing(sounds::effect0012));
         go(220,32,true);CHECK(run.pole.doorOpen);
         go(220,32,true);CHECK(!run.pole.doorOpen);
         go(238,46,true);CHECK(run.pole.doorOpen);
         go(238,46);CHECK(run.location==House&&h.menu.front()=="news");
+        run.skip();
+        run.key(char('0'+h.menu.size()));run.skip();
+        CHECK(h.phase==hook::House::Phase::Exit);
+        ticks(1);
+        CHECK(!run.hero.path.empty()&&h.phase==hook::House::Phase::WalkOut);
+        // El punto de OC 477 (94,107) queda dos píxeles por encima de la zona transitable.
+        const auto threshold=nearest(hook::scene.map,hook::approach477).point;
+        CHECK((threshold==Point{94,109}));
+        for(int i=0;i<60&&!h.exitOpen();++i){
+            CHECK(!run.pole.doorOpen);
+            ticks(1);
+        }
+        CHECK(h.exitOpen()&&run.hero.pos==threshold&&run.pole.doorOpen);
+        CHECK(run.effects.playing(sounds::effect0002));
+        ticks(1);
+        CHECK(run.location==Shore&&run.pole.doorOpen&&saveGame(run).empty());
+        ticks(2);CHECK(!run.pole.doorOpen&&run.effects.playing(sounds::effect0003));verify();
+        go(238,46,true);go(238,46);
         run.skip();run.key('1');run.skip();
         CHECK(h.menu.size()==4);
         run.key('3');
@@ -3512,13 +3533,17 @@ int main(){
                 CHECK(opened&&copy->location==Shore&&copy->pole.doorOpen&&!home.recruited);
                 CHECK(home.fled==(mode!=0)&&remembered==(mode!=0));
                 if(mode)CHECK(reached);
+                CHECK(saveGame(*copy).empty());
+                copy->step();CHECK(copy->pole.doorOpen&&saveGame(*copy).empty());
+                copy->step();CHECK(!copy->pole.doorOpen&&copy->effects.playing(sounds::effect0003));
                 CHECK(loadGame(saveGame(*copy)));
             }
         };
         retreat(false);
         go(50,130);finish();
-        CHECK(run.location==Shore&&h.fled&&!h.recruited);verify();
-        go(238,46);finish();CHECK(h.phase==hook::House::Phase::Door);
+        CHECK(run.location==Shore&&h.fled&&!h.recruited);
+        ticks(2);CHECK(!run.pole.doorOpen);verify();
+        go(238,46,true);go(238,46);finish();CHECK(h.phase==hook::House::Phase::Door);
         go(215,80,true);finish();CHECK(h.phase==hook::House::Phase::Bird&&h.seen);verify();
         retreat(true);
         for(int i=0;i<12;++i){
@@ -3549,7 +3574,24 @@ int main(){
             for(int t=0;t<60&&copy->house.testing();++t)copy->step();
             CHECK(copy->house.phase==hook::House::Phase::Join&&!copy->house.birdPanel());
         }
-        go(215,80,true);finish();CHECK(run.location==Shore&&h.recruited);verify();
+        go(215,80,true);
+        bool crossedRoom=false,taught=false,replied=false;
+        for(int t=0;t<500&&run.location==House;++t){
+            using Phase=hook::House::Phase;
+            if(h.phase==Phase::ReturnToDoor&&run.screen.camera>0&&run.screen.camera<160)crossedRoom=true;
+            if(h.speaking()){
+                if(h.pages.current().text==hook::lines.at("teach").front()){
+                    CHECK(run.screen.camera==0&&run.hero.pos==threshold);
+                    CHECK((h.host.pos==Point{137,0}));
+                    taught=true;
+                }
+                if(h.pages.current().text==hook::lines.at("better").front())replied=true;
+                h.pages.advance();
+            }
+            ticks(1);
+        }
+        CHECK(crossedRoom&&taught&&replied&&run.location==Shore&&h.recruited);
+        ticks(2);CHECK(!run.pole.doorOpen);verify();
         run.click({17,192});go(173,51);
         CHECK(!run.pole.far&&run.pole.returned);run.skip();verify();
         go(264,122);go(8,138);
