@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [visor de salas](game/prueba_salas.hpp) quedan por añadir condiciones para las respuestas y efectos sobre el inventario de prueba.
+
 En la [tienda](game/rooms/tienda.hpp) quedan por comparar con DOS la secuencia de ausencias, la velocidad de vuelta al mostrador y el solapamiento entre el saludo y las primeras órdenes.
 
 En la [excavación](game/cinematics/tesoro.hpp) queda comparar el instante de los dos sonidos y la velocidad de las panorámicas con DOS.

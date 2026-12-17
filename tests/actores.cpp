@@ -37,5 +37,39 @@ int main(){
     }
     preview->open(room);
     if(preview->ticks)return 6;
-    std::puts("OK F7, tres actores, capas, cambio de cuadro, repetición y reinicio");
+    using Phase=Preview::Phase;
+    auto talk=[&](isla::Point p){
+        preview->click(p);
+        for(int i=0;i<500&&preview->phase==Phase::Approach;++i)preview->step();
+        preview->draw();
+        return preview->phase==Phase::Greeting;
+    };
+    preview->click({160,120});
+    preview->finish();
+    if(preview->speaker||!preview->hero.path.empty())return 7;
+    if(!talk({160,120})||preview->speaker!=&cast[0])return 8;
+    preview->click({250,186});
+    if(preview->phase!=Phase::Menu)return 9;
+    preview->draw();
+    preview->choose(2);
+    if(preview->phase!=Phase::Menu)return 10;
+    for(int i:{1,0}){
+        preview->click({10,150+14*i});
+        if(preview->phase!=Phase::Question||preview->choice!=i)return 11;
+        preview->draw();
+        preview->advance();
+        if(preview->phase!=Phase::Answer)return 12;
+        preview->draw();
+        preview->advance();
+        if(preview->phase!=Phase::Menu)return 13;
+    }
+    preview->click({14,190});
+    if(preview->speaker||!preview->active())return 14;
+    if(!talk({0,0})||preview->speaker!=&cast[1])return 15;
+    preview->advance();
+    if(preview->speaker)return 16;
+    preview->click({160,120});
+    preview->open(room);
+    if(preview->speaker||preview->phase!=Phase::Idle)return 17;
+    std::puts("OK F7, capas, animación, saludo, preguntas, respuestas, fin y reinicio");
 }

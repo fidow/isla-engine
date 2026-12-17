@@ -37,12 +37,31 @@ def create_track(data,request):
     require(layer not in data['actions'].get(action,{}),'La capa ya existe en esta acción.')
     data['actions'].setdefault(action,{})[layer]=dict(frames=[frame],loop=True)
 
+def validate_dialogue(dialogue):
+    def text(value,label,limit):
+        require(isinstance(value,str) and value.strip() and value.isprintable() and len(value)<=limit,
+                f'{label} debe ocupar una sola línea de 1 a {limit} caracteres.')
+
+    require(isinstance(dialogue,dict) and set(dialogue)=={'name','greeting','choices'},
+            'Indica el nombre, el saludo y la lista de preguntas.')
+    text(dialogue['name'],'El nombre',30)
+    text(dialogue['greeting'],'El saludo',240)
+    choices=dialogue['choices']
+    require(isinstance(choices,list) and len(choices)<=3,'El diálogo admite hasta tres preguntas.')
+    for choice in choices:
+        require(isinstance(choice,dict) and set(choice)=={'question','answer'},
+                'Cada pregunta necesita su respuesta.')
+        text(choice['question'],'La pregunta',42)
+        text(choice['answer'],'La respuesta',240)
+
 def validate_actors(assets,room,actors):
     require(isinstance(actors,list) and len(actors)<=32,'La sala admite hasta 32 actores.')
     costumes={}
     for actor in actors:
-        require(isinstance(actor,dict) and set(actor)=={'costume','action','x','y'},
+        require(isinstance(actor,dict) and set(actor)-{'dialogue'}=={'costume','action','x','y'},
                 'Indica el traje, la acción y las coordenadas del actor.')
+        if 'dialogue' in actor:
+            validate_dialogue(actor['dialogue'])
         name,action=actor['costume'],actor['action']
         require(isinstance(name,str),'Traje desconocido.')
         require(identifier(action,4,1023),'Acción desconocida.')

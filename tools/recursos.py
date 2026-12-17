@@ -50,7 +50,7 @@ def workshop_actors(name,data,costumes):
     result=[]
     for i,actor in enumerate(actors,1):
         error=f'{name}: personaje {i}'
-        if not isinstance(actor,dict) or set(actor)!={'costume','action','x','y'}:
+        if not isinstance(actor,dict) or set(actor)-{'dialogue'}!={'costume','action','x','y'}:
             raise ValueError(f'{error} inválido')
         key,action=actor['costume'],actor['action']
         if not isinstance(key,str) or len(key)!=4 or not key.isascii() or not key.isdigit():
@@ -72,7 +72,16 @@ def workshop_actors(name,data,costumes):
             costume('costume'+key,key,info)
         if action not in costumes[key]:
             raise ValueError(f'{error}: el traje {key} no contiene la acción {action}')
-        result.append(seq(['&costume'+key,int(action),seq([x,y])]))
+        conversation='{}'
+        if 'dialogue' in actor:
+            if str(base) not in sys.path:sys.path.insert(0,str(base))
+            from editor.animaciones import validate_dialogue
+            d=actor['dialogue']
+            validate_dialogue(d)
+            def literal(value):return 'U'+json.dumps(value,ensure_ascii=False)
+            choices=seq(seq([literal(c['question']),literal(c['answer'])]) for c in d['choices'])
+            conversation=seq([literal(d['name']),literal(d['greeting']),choices])
+        result.append(seq(['&costume'+key,int(action),seq([x,y]),conversation]))
     return seq(result)
 def room(key,blocked=()):
     info=read(f'game/rooms/{key}.json')
@@ -674,7 +683,9 @@ def export():
         emit(seq([seq(key),indices[destination]])+',')
     emit('};')
     emit('inline const std::vector<std::pair<std::u32string,const Room*>> rooms='+seq(entries)+';')
-    emit('struct Placement {const Costume* costume;int action;Point pos;};')
+    emit('struct Exchange {std::u32string question,answer;};')
+    emit('struct Conversation {std::u32string name,greeting;std::vector<Exchange> choices;};')
+    emit('struct Placement {const Costume* costume;int action;Point pos;Conversation dialogue;};')
     emit('inline const std::vector<std::vector<Placement>> actors='+seq(actors)+';')
     emit('}\n}')
 if __name__=='__main__':

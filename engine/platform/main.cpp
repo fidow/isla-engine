@@ -114,7 +114,12 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
         auto& menu=app.debug;
         if(key==SDLK_F7){app.testRoom();return SDL_APP_CONTINUE;}
         if(app.preview.active()){
-            if(key==SDLK_ESCAPE)app.testRoom();
+            if(key==SDLK_ESCAPE){
+                if(app.preview.speaker)app.preview.finish();
+                else app.testRoom();
+            }
+            if(key==SDLK_RETURN||key==SDLK_SPACE)app.preview.advance();
+            if(key>=SDLK_1&&key<=SDLK_4)app.preview.choose(int(key-SDLK_1));
             if(key==SDLK_LEFT||key==SDLK_RIGHT)app.preview.open(app.preview.index+(key==SDLK_LEFT?-1:1));
             return SDL_APP_CONTINUE;
         }

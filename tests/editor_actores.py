@@ -1,4 +1,4 @@
-"""Crea dos capas para una acción y coloca al personaje en una sala temporal."""
+"""Crea dos capas y edita la posición y la conversación de un actor en una sala temporal."""
 import json
 from pathlib import Path
 import shutil
@@ -48,6 +48,16 @@ def open_room(page,number):
         return c.width===320 && c.height===144 && c.getContext('2d').getImageData(10,10,1,1).data[3]===255;
     }""")
     return scene
+
+def check_dialogue(page,dialogue):
+    expect(page.locator('#actorTalk')).to_be_checked()
+    expect(page.locator('#actorName')).to_have_value(dialogue['name'])
+    expect(page.locator('#actorGreeting')).to_have_value(dialogue['greeting'])
+    for field in ('question','answer'):
+        inputs=page.locator('#actorChoices .'+field)
+        expect(inputs).to_have_count(len(dialogue['choices']))
+        for i,choice in enumerate(dialogue['choices']):
+            expect(inputs.nth(i)).to_have_value(choice[field])
 
 def position(page,x,y):
     expect(page.locator('#actorX')).to_have_value(str(x))
@@ -147,6 +157,25 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             actor.update(x=194,y=106)
             assert actors()==[actor]
 
+            dialogue={'name':'Inés','greeting':'¡Bienvenido al mirador!','choices':[
+                {'question':'¿Qué ves?','answer':'Un velero.'},
+                {'question':'¿Adónde va?','answer':'Hacia el oeste.'},
+                {'question':'¿Volverá?','answer':'Quizá mañana.'}]}
+            expect(page.locator('#actorTalk')).not_to_be_checked()
+            page.check('#actorTalk')
+            expect(page.locator('#saveActors')).to_be_disabled()
+            page.fill('#actorName',dialogue['name'])
+            page.fill('#actorGreeting',dialogue['greeting'])
+            for choice in dialogue['choices']:
+                page.click('#addChoice')
+                expect(page.locator('#saveActors')).to_be_disabled()
+                for field in ('question','answer'):
+                    page.locator('#actorChoices .'+field).last.fill(choice[field])
+            expect(page.locator('#addChoice')).to_be_disabled()
+            assert actors()==[actor]
+            send(page,'#saveActors','save-actors')
+            assert actors()==[dict(actor,dialogue=dialogue)]
+
             page.reload()
             costume(page,'161')
             expect(page.locator('#timeline button')).to_have_count(2)
@@ -154,17 +183,41 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             expect(page.locator('#timeline button')).to_have_count(1)
             scene=open_room(page,number)
             position(page,194,106)
+            check_dialogue(page,dialogue)
+            page.locator('#actorChoices .answer').first.fill('   ')
+            expect(page.locator('#saveActors')).to_be_disabled()
+            page.click('#resetActors')
+            check_dialogue(page,dialogue)
+            page.locator('#actorChoices .removeChoice').nth(1).click()
+            page.locator('#actorChoices .answer').first.fill('Una goleta.')
+            dialogue['choices'].pop(1)
+            dialogue['choices'][0]['answer']='Una goleta.'
+            send(page,'#saveActors','save-actors')
+            assert actors()==[dict(actor,dialogue=dialogue)]
 
             mobile=editor(True)
             mobile.goto(http.origin+'/animaciones')
             costume(mobile,'161')
             small=open_room(mobile,number)
             position(mobile,194,106)
+            check_dialogue(mobile,dialogue)
             assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth && innerWidth<=391')
             bounds=small.bounding_box()
             assert bounds and bounds['x']>=-1 and bounds['x']+bounds['width']<=391,bounds
             mobile.close()
 
+            for _ in dialogue['choices']:
+                page.locator('#actorChoices .removeChoice').first.click()
+            send(page,'#saveActors','save-actors')
+            assert actors()==[dict(actor,dialogue=dict(dialogue,choices=[]))]
+            page.uncheck('#actorTalk')
+            send(page,'#saveActors','save-actors')
+            assert actors()==[actor]
+            page.reload()
+            costume(page,'161')
+            open_room(page,number)
+            position(page,194,106)
+            expect(page.locator('#actorTalk')).not_to_be_checked()
             page.click('#removeActor')
             expect(page.locator('#saveActors')).to_be_enabled()
             page.wait_for_function("image=>document.querySelector('#scene').toDataURL()===image",arg=empty)
@@ -172,7 +225,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             send(page,'#saveActors','save-actors')
             assert not actors()
             assert source.read_bytes()==old and not errors,errors
-            print('OK pistas, colocación, arrastre, persistencia, móvil y retirada')
+            print('OK pistas, colocación, arrastre, conversación, persistencia, móvil y retirada')
         finally:
             browser.close()
             http.shutdown()

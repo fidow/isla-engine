@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.84 · Conversaciones en salas propias
+
+El editor permite añadir un saludo y hasta tres preguntas por personaje. F7 permite acercarse, preguntar, leer la respuesta y volver a preguntar o terminar. La conversación queda en el JSON de la sala personalizada y se compila en C++.
+
+El recuento de guiones originales sigue en 995 de 1.152 bloques con cobertura parcial (86,4 %). Quedan 157 por revisar.
+
 ## 0.61.83 · Sugerencias al mover el cursor
 
 Al apuntar a un objeto se ilumina la acción sugerida. El verbo seleccionado se mantiene. Las puertas cambian la sugerencia al abrirse y el título descarta destinos incompatibles con Hablar a o Dar. Ir a omite el nombre de los objetos de inventario.

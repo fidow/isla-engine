@@ -50,6 +50,26 @@
         <button id="replaceActor">Usar acción actual</button>
         <button id="removeActor">Retirar</button>
       </div>
+      <div id="actorDialogue" hidden>
+        <label class="talkSwitch"><input type="checkbox" id="actorTalk" aria-controls="talkFields"> Permitir hablar con este personaje</label>
+        <div id="talkFields" hidden>
+          <div class="talkPair">
+            <label>Nombre del personaje<input id="actorName" maxlength="30" required></label>
+            <label>Saludo<input id="actorGreeting" maxlength="240" required></label>
+          </div>
+          <p class="hint">Puedes dejar solo el saludo o añadir hasta tres preguntas. El nombre admite 30 caracteres, cada pregunta 42 y el saludo y las respuestas 240 cada uno.</p>
+          <div id="actorChoices"></div>
+          <button id="addChoice">Añadir pregunta</button>
+          <template id="choiceTemplate">
+            <div class="talkPair">
+              <label>Pregunta<input class="question" maxlength="42" required></label>
+              <label>Respuesta<input class="answer" maxlength="240" required></label>
+              <button class="removeChoice">Quitar pregunta</button>
+            </div>
+          </template>
+        </div>
+      </div>
+      <p id="talkError" role="status"></p>
       <div class="row">
         <button id="resetActors" disabled>Restablecer sala</button>
         <button id="saveActors" disabled>Guardar sala</button>

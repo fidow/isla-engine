@@ -134,6 +134,30 @@ def create_tracks(server, temp, data):
         request(server, url, dict(change, revision=revision), 400)
 
 
+def check_dialogues(server, change):
+    actor = change["actors"][0]
+    choice = dict(question="¿Dónde estamos?", answer="En la isla.")
+    dialogue = dict(name="Lina", greeting="¡Hola, viajero!", choices=[
+        choice, dict(question="¿Qué hora es?", answer="Es mediodía.")])
+
+    def reject(value):
+        body = dict(change, actors=[actor, dict(actor, dialogue=value)])
+        request(server, "/save-actors", body, 400)
+
+    for bad in (None, [], {}, dict(dialogue, extra=True), dict(dialogue, choices={}),
+                dict(name="Lina", greeting="¡Hola!"), dict(dialogue, choices=[choice]*4)):
+        reject(bad)
+    for bad in (None, "texto", {"question": "¿Qué?"}, dict(choice, extra=True)):
+        reject(dict(dialogue, choices=[choice, bad]))
+    for field, limit in (("name", 30), ("greeting", 240), ("question", 42), ("answer", 240)):
+        for value in (None, 42, "", "   ", "dos\nlíneas", "con\ttabulador", "a\x00b", "ñ"*(limit+1)):
+            if field in choice:
+                reject(dict(dialogue, choices=[dict(choice, **{field: value})]))
+            else:
+                reject(dict(dialogue, **{field: value}))
+    return dialogue
+
+
 def save_actors(server, temp):
     base = request(server, "/room/0038")
     url = "/save-actors"
@@ -159,8 +183,11 @@ def save_actors(server, temp):
         dict(x=True), dict(y=1.5), dict(x=-1), dict(y=-1), dict(x=width), dict(y=height),
     ):
         request(server, url, dict(change, actors=[actor, dict(actor, **bad)]), 400)
+    dialogue = check_dialogues(server, change)
     assert path.read_bytes() == original and not list((temp / "copies").glob("sala-*.json"))
-    actors = [actor, dict(actor, x=0, y=0, action="1023"), dict(actor, x=width-1, y=height-1, action="4")]
+    actors = [dict(actor, dialogue=dialogue),
+              dict(actor, x=0, y=0, action="1023", dialogue=dict(name="Sol", greeting="¡Hola!", choices=[])),
+              dict(actor, x=width-1, y=height-1, action="4")]
     saved = request(server, url, dict(change, actors=actors))
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     assert saved == {"revision": digest, "actors": actors}
@@ -171,8 +198,11 @@ def save_actors(server, temp):
     clone = request(server, "/room/" + copy["id"])
     assert clone["room"]["actors"] == []
     assert json.loads(path.read_bytes())["actors"] == actors
-    many = request(server, url, dict(room=copy["id"], revision=clone["revision"], actors=[actor]*32))
-    assert many["actors"] == [actor]*32
+    maximum = dict(name="Ñ"*30, greeting="á"*240, choices=[dict(question="¿"*42, answer="ó"*240)]*3)
+    minimum = dict(name="A", greeting="B", choices=[dict(question="C", answer="D")])
+    cast = [dict(actor, dialogue=maximum), dict(actor, dialogue=minimum)] + [actor]*30
+    many = request(server, url, dict(room=copy["id"], revision=clone["revision"], actors=cast))
+    assert many["actors"] == cast
     cleared = request(server, url, dict(room=copy["id"], revision=many["revision"], actors=[]))
     assert cleared["actors"] == [] and request(server, "/room/" + copy["id"])["room"]["actors"] == []
 
@@ -204,8 +234,10 @@ def check_cpp(temp, data):
                 found.add(161)
         assert found == {8, 161}
         placements = next(line for line in file if "std::vector<std::vector<Placement>> actors=" in line)
-        assert "{&costume0075,161,{160,120}}" in placements
-        assert "{&costume0075,1023,{0,0}}" in placements
+        assert ('{&costume0075,161,{160,120},{U"Lina",U"¡Hola, viajero!",'
+                '{{U"¿Dónde estamos?",U"En la isla."},{U"¿Qué hora es?",U"Es mediodía."}}}}') in placements
+        assert '{&costume0075,1023,{0,0},{U"Sol",U"¡Hola!",{}}}' in placements
+        assert re.search(r"\{&costume0075,4,\{\d+,\d+\},\{\}\}", placements)
     if "--cxx" in sys.argv:
         dest=ROOT/"build/prueba-actores"
         dest.mkdir(parents=True,exist_ok=True)

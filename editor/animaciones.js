@@ -286,7 +286,11 @@ async function save(){
 $('save').onclick=save
 window.onbeforeunload=e=>{if(dirty()||cast.changed()){e.preventDefault();e.returnValue=true}}
 window.onkeydown=e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
+    e.preventDefault()
+    if($('placements').contains(e.target))$('saveActors').click()
+    else save()
+  }
 }
 function describeAction(key){
   const pose=Math.floor(Number(key)/4)
@@ -346,6 +350,42 @@ $('trackForm').onsubmit=async e=>{
 }
 $('trackDialog').oncancel=e=>{if($('trackForm').inert)e.preventDefault()}
 
+function validDialogue({dialogue}){
+  if(!dialogue)return true
+  // El servidor admite texto imprimible y espacios normales en una sola línea.
+  const valid=(text,max)=>text.trim()&&[...text].length<=max&&!/[\p{C}\p{Z}]/u.test(text.replaceAll(' ',''))
+  return valid(dialogue.name,30)&&valid(dialogue.greeting,240)&&dialogue.choices.length<=3&&
+    dialogue.choices.every(c=>valid(c.question,42)&&valid(c.answer,240))
+}
+function showDialogue(actor){
+  const talk=actor?.dialogue
+  $('actorDialogue').hidden=!actor
+  $('actorTalk').checked=!!talk
+  $('talkFields').hidden=!talk
+  $('actorName').value=talk?.name??''
+  $('actorGreeting').value=talk?.greeting??''
+  $('actorChoices').replaceChildren()
+  if(!talk)return
+  $('addChoice').disabled=talk.choices.length>=3
+  talk.choices.forEach((choice,i)=>{
+    const row=$('choiceTemplate').content.firstElementChild.cloneNode(true)
+    for(const key of ['question','answer']){
+      const field=row.querySelector('.'+key)
+      field.value=choice[key]
+      field.oninput=()=>{choice[key]=field.value;cast.editDialogue()}
+    }
+    const remove=row.querySelector('.removeChoice')
+    remove.setAttribute('aria-label','Quitar pregunta '+(i+1))
+    remove.onclick=()=>{
+      talk.choices.splice(i,1)
+      showDialogue(actor)
+      cast.editDialogue()
+      $('addChoice').focus()
+    }
+    $('actorChoices').append(row)
+  })
+}
+
 const cast={
   room:null,actors:[],selected:-1,loading:false,images:new Map(),pointer:null,
   changed(){return !!this.room&&JSON.stringify(this.actors)!==JSON.stringify(this.room.actors||[])},
@@ -402,9 +442,9 @@ const cast={
       status(error.message,true)
     }finally{this.setBusy(false)}
   },
-  reset(){
+  reset(selected=0){
     this.actors=structuredClone(this.room.actors||[])
-    this.select(this.actors.length?0:-1)
+    this.select(this.actors.length?Math.max(0,Math.min(selected,this.actors.length-1)):-1)
     this.message('')
   },
   select(n){
@@ -414,14 +454,21 @@ const cast={
     $('actorList').selectedIndex=n
     $('actorX').value=actor?.x??''
     $('actorY').value=actor?.y??''
+    showDialogue(actor)
     this.controls();this.draw()
+  },
+  editDialogue(){
+    this.controls()
+    this.message(this.changed()?'Conversación sin guardar.':'')
   },
   controls(){
     const actor=this.selectedActor(),ready=!!this.room&&!this.loading&&!!data&&!dirty()&&Number(action)>=4
     $('addActor').disabled=!ready||this.actors.length>=32
     $('replaceActor').disabled=!ready||!actor
     for(const key of ['actorX','actorY','actorList','removeActor'])$(key).disabled=!actor
-    $('saveActors').disabled=this.loading||!this.changed()||!$('actorX').checkValidity()||!$('actorY').checkValidity()
+    const invalid=this.actors.findIndex(actor=>!validDialogue(actor))
+    $('talkError').textContent=invalid<0?'':'Revisa la conversación del personaje '+(invalid+1)+'. Cada campo necesita texto en una sola línea.'
+    $('saveActors').disabled=this.loading||invalid>=0||!this.changed()||!$('actorX').checkValidity()||!$('actorY').checkValidity()
     $('resetActors').disabled=!this.changed()
   },
   place(replace){
@@ -470,6 +517,7 @@ const cast={
       if(!response.ok)throw Error(result.error||'No se pudo guardar la sala.')
       this.revision=result.revision
       this.room.actors=result.actors
+      this.reset(this.selected)
       this.message('Sala guardada. Recompila para probarla con F7.')
     }catch(e){this.message(e.message,true)}
     finally{this.setBusy(false)}
@@ -477,6 +525,28 @@ const cast={
 }
 $('actorRoom').onchange=e=>cast.open(e.target.value)
 $('actorList').onchange=e=>cast.select(e.target.selectedIndex)
+$('actorTalk').onchange=e=>{
+  const actor=cast.selectedActor()
+  if(e.target.checked)actor.dialogue={name:'',greeting:'',choices:[]}
+  else delete actor.dialogue
+  showDialogue(actor)
+  cast.editDialogue()
+  if(actor.dialogue)$('actorName').focus()
+}
+for(const [id,key] of [['actorName','name'],['actorGreeting','greeting']]){
+  $(id).oninput=e=>{
+    cast.selectedActor().dialogue[key]=e.target.value
+    cast.editDialogue()
+  }
+}
+$('addChoice').onclick=()=>{
+  const actor=cast.selectedActor()
+  if(!actor?.dialogue||actor.dialogue.choices.length>=3)return
+  actor.dialogue.choices.push({question:'',answer:''})
+  showDialogue(actor)
+  cast.editDialogue()
+  $('actorChoices').lastElementChild.querySelector('.question').focus()
+}
 $('addActor').onclick=()=>cast.place(false)
 $('replaceActor').onclick=()=>cast.place(true)
 $('removeActor').onclick=()=>{
@@ -484,7 +554,7 @@ $('removeActor').onclick=()=>{
   cast.select(Math.min(cast.selected,cast.actors.length-1))
   cast.message('Personaje retirado. Guarda la sala para aplicar el cambio.')
 }
-$('resetActors').onclick=()=>cast.reset()
+$('resetActors').onclick=()=>cast.reset(cast.selected)
 $('saveActors').onclick=()=>cast.save()
 $('actorX').oninput=$('actorY').oninput=()=>cast.position()
 $('placements').ontoggle=()=>{

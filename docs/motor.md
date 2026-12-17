@@ -769,6 +769,14 @@ El [editor de animaciones](../editor/README.md#animaciones) modifica la secuenci
 
 ### Actores del visor F7
 
+Cada actor puede incluir un campo opcional `dialogue`. El editor y el compilador comparten la validación. El nombre admite 30 caracteres, el saludo y cada respuesta 240 y las preguntas 42. La lista admite entre cero y tres preguntas.
+
+```json
+{"name":"Lina","greeting":"¡Hola, viajero!","choices":[{"question":"¿Dónde estamos?","answer":"En la isla."}]}
+```
+
+El visor detecta el dibujo del personaje y un margen junto a sus pies. Busca un punto transitable cercano y abre el diálogo tras alcanzarlo. Las preguntas largas pueden aparecer abreviadas en el menú y se muestran completas al elegirlas. Al cambiar de sala o salir de F7 se descarta la conversación. Las respuestas todavía son fijas.
+
 La lista opcional `actors` de una sala personalizada contiene registros como `{"costume":"0075","action":"161","x":160,"y":120}`. El ejemplo requiere crear antes la acción 161 en ese traje. El compilador comprueba que la acción contiene imágenes, valida los límites del fondo y genera una referencia al traje por cada personaje. F7 reinicia el contador de animación al entrar en la sala y cambia de fotograma cada cinco pasos. Las poses 1 a 3 permiten ver la base, la marcha o el reposo. Las demás se superponen al reposo.
 
 Para contrastar los píxeles de la animación con el visor, genera los recursos de prueba en una copia temporal y compila el recorrido con C++20.
