@@ -46,11 +46,11 @@ En LS 200 la rama de entrega distingue a los actores 3 y 4. La respuesta negativ
 
 ## Trazabilidad
 
-De los 1.649 bloques, 995 tienen cobertura parcial y 654 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 157 con lógica por revisar. Véanse las [órdenes del inventario](ordenes.md). Véanse las [respuestas de Guybrush](respuestas.md). Véanse las [puertas](puertas.md). Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
+El [contraste con los ocho discos](bloques.md) distingue 466 objetos sin verbos locales y 31 rutinas de terminación. De los 1.152 bloques con otras instrucciones, 1.080 tienen cobertura parcial y 72 siguen sin revisar. Véanse las [órdenes del inventario](ordenes.md). Véanse las [respuestas de Guybrush](respuestas.md). Véanse las [puertas](puertas.md). Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 
-Para registrar trabajo nuevo, revisa el guion, añade una asociación en cobertura.py con el código que realiza esa parte y regenera el CSV sin --check. Revisa antes cualquier cambio en los listados. El estado «parcial» documenta un comportamiento concreto sin certificar la equivalencia del bloque. «Sin revisar» señala que el registro no incluye todavía un vínculo. Esta comprobación detecta cambios de los listados y rutas de código inexistentes. No ejecuta los guiones ni estima el porcentaje de aventura jugable.
+Para registrar trabajo nuevo, revisa el guion, añade una asociación en cobertura.py con el código que realiza esa parte y regenera el CSV sin --check. Revisa antes cualquier cambio en los listados. El estado «parcial» documenta un comportamiento concreto sin certificar la equivalencia del bloque. «Sin revisar» identifica un bloque con lógica sin vínculo al código. Los estados de datos y de terminación verificados solo describen el contenido local. Esta comprobación detecta cambios de los listados y rutas de código inexistentes. No ejecuta los guiones ni estima el porcentaje de aventura jugable.
 
 ## Catálogo de textos
 
@@ -322,7 +322,7 @@ Después de generar las cuatro distribuciones locales, ejecuta `python tests/dis
 
 ## Detección de patrones
 
-Ejecuta `python research/cobertura.py --check`, `python research/lotes.py` y `python tests/lotes.py`. El [inventario de lotes](lotes.json) separa los bloques sin instrucciones visibles y agrupa estructuras semejantes después de sustituir números y textos. Compartir forma no implica tener el mismo efecto. Las entradas sin instrucciones pueden definir objetos con nombre, geometría o respuestas gestionadas por otros scripts.
+Ejecuta `python research/cobertura.py --check`, `python research/lotes.py --check` y `python tests/lotes.py`. El [inventario de lotes](lotes.json) separa los bloques sin instrucciones visibles y agrupa estructuras semejantes después de sustituir números y textos. Compartir forma no implica tener el mismo efecto. Las entradas sin instrucciones pueden definir objetos con nombre, geometría o respuestas gestionadas por otros scripts.
 
 Para las transiciones directas se exige exactamente una carga de sala y la instrucción de terminación. Se conservan las coordenadas y se contrasta el objeto de llegada con el inventario, resolviendo las variantes 201 a 220 mediante la sala 58. El informe no incorpora automáticamente acciones al juego ni altera la cobertura. Usar `python research/lotes.py --check` para detectar cambios.
 
@@ -372,4 +372,4 @@ Para actualizar los catálogos ejecuta `python research/objetos.py` y `python re
 
 ### Auditoría de 0.61.0
 
-El [informe de gráficos](planos-vga.md) incluye la comparación de todos los fondos y objetos con datos de imagen y la comprobación de las máscaras. En `lotes.json`, `solo_fin` exige una cabecera SC, LS, EN o EX, longitud de un byte de código, una sola instrucción de terminación en 0000 y la etiqueta final en 0001. Los registros OC sin instrucciones se cuentan aparte. Ambas categorías siguen pendientes en el índice general.
+El [informe de gráficos](planos-vga.md) incluye la comparación de todos los fondos y objetos con datos de imagen y la comprobación de las máscaras. En `lotes.json`, `solo_fin` exige una cabecera SC, LS, EN o EX, longitud de un byte de código, una sola instrucción de terminación en 0000 y la etiqueta final en 0001. Los registros OC sin instrucciones se cuentan aparte. Ambas categorías tienen estados propios en el índice general y permanecen en las listas de lotes para poder consultarlas.

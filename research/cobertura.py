@@ -2,6 +2,7 @@
 from pathlib import Path
 from collections import Counter
 import csv,hashlib,io,re,sys
+from bloques import DATA,STOP,CONTROL,report
 
 root=Path(__file__).resolve().parents[1]
 src=root/'src/salas'
@@ -474,13 +475,24 @@ partial(59,'OC671',coast,'Máquina de grog, examen, mandos, empujón, tirón y p
 partial(59,'OC680 OC681',coast,'Accesos sin nombre entre los dos niveles del astillero')
 partial(59,'LS203 LS204','game/rooms/astillero.hpp','Espera de seis pasos, traslado al acceso opuesto y salida a pie')
 partial(59,'LS200','game/rooms/astillero.hpp','Espera de cámara, tres ruidos escritos y reacción al quedar sin bebida')
+physical=report('--check' in sys.argv)
+if set(blocks)!=set(physical):raise ValueError('El índice de los discos difiere de los listados')
 out=io.StringIO()
 writer=csv.writer(out,lineterminator='\n')
 writer.writerow(['sala_de_archivo','bloque','estado','fuente_cpp','alcance_parcial','origen','sha256'])
 counts=Counter()
 for key,path in blocks.items():
-    state='parcial' if key in links else 'sin revisar'
-    code,feature=links.get(key,('',''))
+    original,kind=physical[key]
+    if path!=original:raise ValueError(path)
+    if kind==CONTROL:
+        state='parcial' if key in links else 'sin revisar'
+        code,feature=links.get(key,('',''))
+    else:
+        if key in links:raise ValueError(f'Bloque sin lógica con asociación C++ {key}')
+        state=kind
+        code=''
+        feature=('Objeto sin verbos locales. Metadatos cotejados con el JSON de sala' if kind==DATA
+                 else 'Una instrucción de terminación sin acción de juego')
     counts[state]+=1
     writer.writerow([*key,state,code,feature,path.relative_to(root).as_posix(),hashlib.sha256(path.read_bytes()).hexdigest()])
 report=root/'research/cobertura.csv'

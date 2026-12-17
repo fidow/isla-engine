@@ -14,7 +14,11 @@ assert not only_stop(halt.replace('halt();','breakHere();'))
 assert not only_stop(halt.replace('0001:', '0001: halt();'))
 report=analyse()
 totals=report['resumen']
-assert totals['pendientes']==len(report['sin_instrucciones'])+len(report['solo_fin'])+totals['con_logica_por_revisar']
+assert totals['pendientes']==totals['con_logica_por_revisar']
+assert len(report['sin_instrucciones'])==466 and len(report['solo_fin'])==31
+remaining=set(report['individuales']).union(*(g['bloques'] for g in report['familias']))
+assert len(remaining)==totals['pendientes']
+assert remaining.isdisjoint(report['sin_instrucciones']+report['solo_fin'])
 assert not set(report['solo_fin']).intersection(report['sin_instrucciones'])
 doors=report['transiciones']
 assert all(d['entrada_catalogada'] for d in doors)

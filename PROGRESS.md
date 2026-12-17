@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.35 · Inventario contrastado con los ocho discos
+
+El [índice físico](research/bloques.md) separa 466 objetos sin verbos locales y 31 rutinas que solo terminan. Los 1.152 bloques con otras instrucciones incluyen 1.080 con cobertura parcial y 72 sin revisar. Se conservan las listas de datos y terminaciones en el informe de lotes. La revisión de los usos externos de cada objeto sigue en los guiones correspondientes.
+
 ## 0.62.34 · Viajeros y préstamo para las mentas
 
 Los [viajeros](research/duelos.md#encuentros-en-el-mapa) comparten el generador de los duelos. Se conservan las rutas y las preguntas agotadas al guardar. Antes de la clase se pueden recibir dos doblones para las mentas si se conoce la necesidad, falta dinero y todavía no se han comprado.

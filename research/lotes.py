@@ -3,6 +3,8 @@ from collections import defaultdict
 from pathlib import Path
 import csv, hashlib, json, re, sys
 
+from bloques import DATA, STOP
+
 base = Path(__file__).resolve().parent
 pending = 'sin revisar'
 
@@ -48,14 +50,19 @@ def analyse():
         code = instructions(source.decode('latin1'))
         room = int(r['sala_de_archivo'])
         name = r['bloque']
-        if r['estado'] == pending:
-            ref = f'{room}/{name}'
-            if only_stop(source.decode('latin1')):
-                stops.append(ref)
-            elif code:
-                families[shape(code)].append(ref)
-            else:
-                empty.append(ref)
+        ref = f'{room}/{name}'
+        state=r['estado']
+        if state==STOP:
+            if not only_stop(source.decode('latin1')):raise ValueError(ref)
+            stops.append(ref)
+        elif state==DATA:
+            if code or not name.startswith('OC_'):raise ValueError(ref)
+            empty.append(ref)
+        elif state in (pending,'parcial'):
+            if not code or only_stop(source.decode('latin1')):raise ValueError(ref)
+            if state==pending:families[shape(code)].append(ref)
+        else:
+            raise ValueError(f'Estado desconocido en {ref}: {state}')
         edge = transition(code)
         if edge and name.startswith('OC_'):
             # Las veinte variantes del bosque comparten los objetos de LF_0058.
@@ -75,7 +82,7 @@ def analyse():
                   bloques_agrupados=repeated, forma_unica=unique,
                   transiciones_directas=len(doors),
                   transiciones_pendientes=sum(d['estado']==pending for d in doors))
-    assert totals['pendientes']==len(empty)+len(stops)+repeated+unique
+    assert totals['pendientes']==repeated+unique
     return dict(resumen=totals,transiciones=doors,familias=groups,individuales=individual,sin_instrucciones=empty,solo_fin=stops)
 
 def report(check):

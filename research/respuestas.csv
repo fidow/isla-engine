@@ -11,7 +11,7 @@ sala,objeto,verbo,inicio,bloque,claves
 8,97,9,0048,parcial,camarote.rusty
 8,98,1,002C,parcial,camarote.emptyBarrelsOpen
 8,98,9,003D,parcial,camarote.emptyBarrelsLook
-8,105,9,0032,sin revisar,
+8,105,9,0032,parcial,camarote.powderLook
 8,106,1,0021,parcial,camarote.rustedChestsOpen
 8,106,9,0045,parcial,camarote.rustedChestsLook
 8,107,1,0025,parcial,camarote.blackLocked
@@ -27,11 +27,11 @@ sala,objeto,verbo,inicio,bloque,claves
 12,142,9,002D,parcial,playa.plazaOops
 12,149,6,002A,parcial,
 12,149,9,0045,parcial,mansion.answer|playa.returnGhost0BD1|playa.returnRoot00A6|sopa.wowSoup|tesoro.wow|vudu.wow
-14,179,9,0039,sin revisar,
-14,179,255,022A,sin revisar,
+14,179,9,0039,parcial,camarote.fireLook
+14,179,255,022A,parcial,camarote.fireHot
 14,182,9,0049,parcial,camarote.cereal
 14,183,9,0026,parcial,camarote.saucepan
-14,951,9,0032,sin revisar,
+14,951,9,0032,parcial,camarote.burningMassLook
 14,969,9,002D,parcial,camarote.cereal
 17,250,9,002C,parcial,camarote.balloon
 17,251,9,0051,parcial,camarote.flag
@@ -164,17 +164,17 @@ sala,objeto,verbo,inicio,bloque,claves
 53,631,9,0030,parcial,mansion.books
 53,631,11,0030,parcial,mansion.books
 53,884,9,002F,parcial,carcel.pretty
-53,887,6,0030,sin revisar,carcel.glass
-53,887,7,0030,sin revisar,carcel.glass
-53,887,8,0030,sin revisar,carcel.glass
-53,887,9,0030,sin revisar,carcel.glass
-53,887,10,0030,sin revisar,carcel.glass
+53,887,6,0030,parcial,carcel.glass|mansion.brokenWindow
+53,887,7,0030,parcial,carcel.glass|mansion.brokenWindow
+53,887,8,0030,parcial,carcel.glass|mansion.brokenWindow
+53,887,9,0030,parcial,carcel.glass|mansion.brokenWindow
+53,887,10,0030,parcial,carcel.glass|mansion.brokenWindow
 53,889,9,0040,parcial,despacho.sprayLook
 53,890,9,0036,parcial,despacho.manualLook
 53,891,8,0032,parcial,despacho.lipsLook
 53,891,9,0032,parcial,despacho.lipsLook
-53,892,8,0030,parcial,despacho.toolLook
-53,892,9,004E,parcial,
+53,892,8,0030,parcial,despacho.toolUse
+53,892,9,004E,parcial,despacho.toolLook
 58,656,9,002B,parcial,bosque.camp
 58,657,9,002E,parcial,bosque.plant
 58,658,9,0027,parcial,bosque.bones
@@ -194,7 +194,7 @@ sala,objeto,verbo,inicio,bloque,claves
 69,738,9,0031,parcial,playa.villageIdol
 69,742,9,0034,parcial,
 70,746,9,0029,parcial,playa.ghostShip
-70,923,9,002C,sin revisar,
+70,923,9,002C,parcial,playa.returnGhostLook
 71,512,9,002C,parcial,
 71,512,255,0066,parcial,
 71,522,9,002B,parcial,
@@ -238,10 +238,10 @@ sala,objeto,verbo,inicio,bloque,claves
 77,806,255,0054,parcial,
 77,995,9,0027,parcial,playa.ghostSign
 80,842,9,002D,parcial,playa.crack842
-80,844,9,0040,sin revisar,
-80,845,9,003C,sin revisar,
-80,846,9,0047,sin revisar,
-80,848,9,002B,sin revisar,
+80,844,9,0040,parcial,playa.fortCannonLook
+80,845,9,003C,parcial,playa.fortPowderLook
+80,846,9,0047,parcial,playa.fortBallLook
+80,848,9,002B,parcial,playa.fortPowderLook
 83,859,1,002E,parcial,zarpar.leaflet1
 83,859,8,002E,parcial,zarpar.leaflet1
 83,859,9,002E,parcial,zarpar.leaflet1

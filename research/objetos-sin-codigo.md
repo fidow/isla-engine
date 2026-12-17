@@ -4,11 +4,11 @@ En 0.55.0 hay 466 registros OC sin instrucciones, distribuidos en 56 salas. En c
 
 Se han comprobado el identificador, tipo y longitud de cada registro OI correspondiente. Los 444 que tienen datos gráficos disponen de un PNG verificable del tamaño declarado. Los otros 22 solo contienen la cabecera de ocho bytes. La [comparación independiente](planos-vga.md) añadió en 0.61.0 la comprobación de los índices de píxel. Falta confirmar que el motor dibuje cada imagen en el estado correcto.
 
-El informe enumera 197 objetos con referencias directas desde instrucciones de su misma sala de archivo. La búsqueda detecta operaciones como drawObject o setState con identificador literal. No resuelve expresiones calculadas ni llamadas desde otras salas. Ejemplo comprobado en el poblado, LS 212 alterna 964 y 965 y LS 205 limpia sus estados. La cobertura de estos dos guiones se registra por separado. Los registros sin instrucciones permanecen sin revisar hasta verificar todos sus usos.
+El informe enumera 197 objetos con referencias directas desde instrucciones de su misma sala de archivo. La búsqueda detecta operaciones como drawObject o setState con identificador literal. No resuelve expresiones calculadas ni llamadas desde otras salas. Ejemplo comprobado en el poblado, LS 212 alterna 964 y 965 y LS 205 limpia sus estados. La cobertura de estos dos guiones se registra por separado. El estado «datos verificados» acredita el [contraste del registro con los discos](bloques.md). La comprobación de cada uso sigue en el guion que lo invoca.
 
 Ejecutar desde la raíz con Python y Pillow.
 
-    python research/cobertura.py
+    python research/cobertura.py --check
     python research/lotes.py --check
     python research/objetos-sin-codigo.py --check
 
