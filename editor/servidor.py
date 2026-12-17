@@ -10,10 +10,10 @@ base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(root/'tools'))
 if __package__:
-    from . import animaciones,laberinto,capas
+    from . import animaciones,laberinto,capas,colores
     from .caminos import PathError,apply_paths,connections,preview,nearest,walk_frames
 else:
-    import animaciones,laberinto,capas
+    import animaciones,laberinto,capas,colores
     from caminos import PathError,apply_paths,connections,preview,nearest,walk_frames
 from ramas import validate_rule, validate, GraphError, FLAGS, TOPICS
 books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','respuestas','callejon','astillero','boda','desenlace','creditos')
@@ -32,6 +32,9 @@ static['/laberinto.js']=base/'laberinto.js'
 static['/animaciones']=base/'animaciones.html'
 static['/animaciones.js']=base/'animaciones.js'
 static['/animaciones.css']=base/'animaciones.css'
+static['/colores']=base/'colores.html'
+static['/colores.js']=base/'colores.js'
+static['/colores.css']=base/'colores.css'
 for tile in (root/'assets/objects').glob('0039-*.png'):
     static['/'+tile.name]=tile
 
@@ -243,12 +246,15 @@ def save_room(folder,backups,request):
 
 def commit(folder,backups,path,name,raw,revision,data):
     updated=(json.dumps(data,ensure_ascii=False,indent=2)+'\n').encode()
+    return commit_bytes(folder,backups,path,name,raw,revision,updated)
+
+def commit_bytes(folder,backups,path,name,raw,revision,updated):
     backups.mkdir(parents=True,exist_ok=True)
     backup=backups/f'{name}-{revision}.json'
     if not backup.exists():backup.write_bytes(raw)
-    with tempfile.NamedTemporaryFile(dir=folder,delete=False) as tmp:
-        tmp.write(updated)
+    tmp=tempfile.NamedTemporaryFile(dir=folder,delete=False)
     try:
+        with tmp:tmp.write(updated)
         if path.read_bytes()!=raw:raise FileExistsError
         os.replace(tmp.name,path)
     finally:
@@ -271,6 +277,16 @@ class Editor(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
     def do_GET(self):
+        if self.path=='/colors' or self.path.startswith('/colors/'):
+            try:
+                rooms,assets=self.server.rooms,self.server.assets
+                if self.path=='/colors':
+                    return self.send(200,dict(rooms=colores.catalog(rooms,assets)))
+                name=self.path[len('/colors/'):]
+                if not colores.exists(assets,name):return self.send(404,dict(error='Fondo desconocido.'))
+                return self.send(200,colores.preview(rooms,assets,name))
+            except (OSError,ValueError):
+                return self.send(500,dict(error='No se pudo leer el fondo, la paleta o la tabla de colores.'))
         if self.path=='/animations':
             return self.send(200,animaciones.catalog(self.server.assets))
         if self.path.startswith('/animation/'):
@@ -318,7 +334,7 @@ class Editor(BaseHTTPRequestHandler):
             return self.send(200,result)
         self.send(404,{})
     def do_POST(self):
-        if self.path not in ('/save','/save-animation','/create-track','/save-actors','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
+        if self.path not in ('/save','/save-colors','/save-animation','/create-track','/save-actors','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length','0'))
@@ -328,6 +344,10 @@ class Editor(BaseHTTPRequestHandler):
             request=json.loads(self.rfile.read(n))
             if not isinstance(request,dict):raise ValueError
             with self.server.lock:
+                if self.path=='/save-colors':
+                    path,raw,revision,updated=colores.edit(self.server.rooms,self.server.assets,request)
+                    revision=commit_bytes(path.parent,self.server.backups,path,path.stem,raw,revision,updated)
+                    return self.send(200,dict(revision=revision))
                 if self.path in ('/save-animation','/create-track'):
                     name=request['id']
                     path,raw,revision,data=animaciones.read(self.server.assets,name)

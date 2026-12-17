@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-En el modo 4 falta contrastar los colores con capturas DOS, revisar las variaciones de paleta durante las escenas y comprobar la iluminación al entrar.
+El editor permite comparar los fondos fijos. En el modo 4 falta contrastar los colores con capturas DOS, revisar las variaciones de paleta durante las escenas y comprobar la iluminación al entrar.
 
 En el saludo de Carla queda comparar en DOS las pausas, la iluminación y la vuelta a la conversación después del primer plano.
 

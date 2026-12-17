@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isla · Colores de sala</title>
+<link rel="stylesheet" href="/estilo.css">
+<link rel="stylesheet" href="/colores.css">
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 16 16" aria-hidden="true"><path fill="#fcb74a" d="M7 1h1v9H1V9h1V8h1V7h1V6h1V5h1V4h1zM9 3h1v1h1v2h1v2h1v2H9z"/><path fill="#a2ecec" d="M0 11h16v1h-1v1h-2v1H3v-1H1v-1H0z"/></svg>Isla</div>
+  <a href="/">Diálogos</a><a href="/salas">Salas</a> <span>Colores</span>
+  <a href="/ramas">Ramas</a>
+  <a href="/animaciones">Animaciones</a>
+  <button id="save" disabled>Guardar cambios</button>
+</header>
+<main>
+<div>
+  <div class="bar"><select id="room" aria-label="Fondo"></select>
+    <div><button id="vga">VGA</button><button id="mode4">Modo 4</button></div>
+  </div>
+  <canvas id="preview" aria-label="Vista del fondo"></canvas>
+  <p id="info"></p>
+  <p>Selecciona un color en el fondo o en la primera paleta. Solo se pueden sustituir los índices del 0 al 15.</p>
+  <p>La vista muestra el fondo fijo. Para comprobar objetos y animaciones, recompila y pulsa F8 y después C en el juego.</p>
+</div>
+<fieldset disabled>
+  <h2>Índice del fondo</h2>
+  <div class="grid" id="targets"></div>
+  <p id="count"></p>
+  <h2>Color de sustitución</h2>
+  <div class="grid" id="sources"></div>
+  <p id="mapping"></p>
+  <button id="remove">Quitar sustitución</button>
+  <button id="reset">Deshacer todo</button>
+  <div id="status" role="status"></div>
+</fieldset>
+</main>
+<script src="/colores.js"></script>

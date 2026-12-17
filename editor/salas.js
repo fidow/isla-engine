@@ -208,6 +208,7 @@ async function load(){
     await image.decode()
     await maze.load(result.maze)
     id=next;room=result.room;revision=result.revision;photo=image
+    $('colors').href='/colores#'+(room.background||next)
     map.width=room.width;map.height=room.height
     $('path').textContent='game/rooms/'+id+'.json'
     $('newRoomButton').disabled=id==='0039'

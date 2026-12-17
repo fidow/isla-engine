@@ -1,5 +1,9 @@
 # Compilar y jugar con el motor independiente
 
+## Colores del fondo
+
+[El editor](../editor/README.md#colores-de-sala) guarda pares `[color, índice del fondo]`. Cada píxel se resuelve una vez contra la paleta original. Para 0215 se aplican primero los pares de 0058 y se sobrescriben los índices que tienen una regla local. El editor cuenta píxeles del fondo fijo, por lo que un índice con cero píxeles aún puede afectar a objetos.
+
 ## Inventario en Mêlée
 
 En las escenas de exploración, pulsa **Lista** a la derecha de **Objetos >** o usa **Q** y **A**. Aparecen hasta seis filas. Elige un verbo antes de pulsar **1 a 6** o haz clic derecho para examinar. Puedes desplazarte una fila con Q y A o con las flechas de la pantalla. Para sazonar la carne, pulsa **Usar**, elige el pétalo, desplázate hasta la carne y selecciónala. También funciona en el orden inverso.

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.76 · Editor de colores
+
+Desde Salas se pueden editar las sustituciones del modo 4, comparar el fondo con VGA y guardar los cambios con control de revisiones. El catálogo incluye 81 fondos y la variante 0215.
+
+Windows x64 superó 14 de 14 pruebas. Se verificaron los 82 fondos de la API y en Chromium se comprobaron cambios, recarga y herencia en escritorio y móvil.
+
+La vista previa se limita al fondo fijo.
+
 ## 0.62.75 · Colores de sala en modo 4
 
 F8 permite alternar entre VGA y las sustituciones de color del modo 4 con C o pulsando el botón superior izquierdo. La opción sigue activa al cambiar de escena y se reinicia al cerrar el programa. Las 189 órdenes de entrada de 68 salas están en `game/colores_modo4.json`. El claro 215 añade su propio cambio a los de la sala 58.

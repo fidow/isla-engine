@@ -1,4 +1,4 @@
-# Editor de diálogos, salas y animaciones
+# Editor de diálogos, salas, colores y animaciones
 
 Ejecuta `python editor/servidor.py --abrir` desde la raíz con Python 3.12. En Windows puedes abrir **Editar diálogos.bat**. Si ya está en marcha, visita [el editor local](http://127.0.0.1:8139/). El servidor sólo escucha en la dirección local. Ciérralo con Ctrl+C en su consola.
 
@@ -244,3 +244,9 @@ Las variables pertenecen a la sesión de F7. Puedes escribir el mismo nombre en 
 ### Guybrush · Acciones imposibles
 
 Selecciona este libro en el editor para cambiar las siete respuestas de `game/dialogues/respuestas.json`. La vista previa sitúa `parrot` en la casa de Meathook y `reach` en la playa. Las demás respuestas se muestran sobre la calle alta y se comparten entre varias salas. Guarda y recompila para verlas en el juego.
+
+## Colores de sala
+
+Desde **Salas**, abre **Colores** para editar el fondo compartido. También puedes abrir [el mirador](http://127.0.0.1:8139/colores#0038). Elige un índice del 0 al 15 en el lienzo o la primera paleta y pulsa el nuevo color en la segunda. Alterna VGA y Modo 4 para comparar el fondo fijo. Un punto amarillo indica una sustitución local. Quitarla en 0215 recupera el color heredado de 0058.
+
+**Guardar cambios** actualiza `game/colores_modo4.json` y crea una copia de seguridad. Si otro editor ha guardado antes, conserva tus cambios aparte y recarga para aplicarlos sobre la revisión actual. Recompila para ver los cambios en el juego con F8 y C.
