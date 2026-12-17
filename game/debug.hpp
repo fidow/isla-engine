@@ -186,6 +186,8 @@ inline std::vector<Grant> grants(const Coast& g){
                 result.push_back({g.barTalk.vendorFrame()==857?U"LS 201 · objeto 857":
                                   g.barTalk.vendorFrame()==854?U"LS 201 · objeto 854":U"Vendedor (LS 201)",
                                   g.barTalk.vendorLoopStart>=0,true});
+            else if(g.barTalk.guest==tavern::Guest::Estevan)
+                result.push_back({U"Esteban (objeto 897)",g.barTalk.estevanLayer,true});
             else result.push_back({U"Vendedor (modo 4)",g.barTalk.vendorMode4,true});
         }
         if(g.location==Location::Shipyard)
@@ -206,6 +208,7 @@ inline void grant(Coast& g,int index){
     }
     if(index==6&&g.location==Location::Bar){
         if(g.barTalk.guest==tavern::Guest::Vendor)g.barTalk.toggleVendorLoop();
+        else if(g.barTalk.guest==tavern::Guest::Estevan)g.barTalk.estevanLayer=!g.barTalk.estevanLayer;
         else g.barTalk.vendorMode4=!g.barTalk.vendorMode4;
         return;
     }

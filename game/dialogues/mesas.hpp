@@ -65,6 +65,7 @@ inline void Session::drawPortrait(Screen& screen)const{
     else if(guest==Guest::Vendor){
         if(int eyes=ad.eyes(tick))draw(eyes);
     }
+    if(guest==Guest::Estevan&&estevanLayer)draw(897);
     if(int frame=vendorFrame())draw(frame);
     screen.palette=room.colors;
 }

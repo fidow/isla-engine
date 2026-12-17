@@ -357,7 +357,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 81,EX,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0002/LE/LF_0081/RO/EX.sc,5efd63cfe603c708e03815fa210d9bdf6ffc6a9df5b5b8fcb168ac1eff8cea79
 81,LS_0200,parcial,game/dialogues/taberna.hpp,Parpadeo a tres pasos por imagen con espera antes de la siguiente intervención,src/salas/DISK_0002/LE/LF_0081/RO/LS_0200.sc,490710883cd1625b7c99aca7bb9982c6496ddf091a5b293c5ac98e7dd6e9adc9
 81,LS_0201,solo fin verificado,,Una instrucción de terminación sin acción de juego,src/salas/DISK_0002/LE/LF_0081/RO/LS_0201.sc,65912a8f72ce61a0d6b7fa38493773491b50a37058a7522eb1da90706653888a
-81,LS_0202,sin revisar,,,src/salas/DISK_0002/LE/LF_0081/RO/LS_0202.sc,a964366214b8455cc34b8e72fad36f086c4c11ed64e915f84b08e2298c05b0f5
+81,LS_0202,parcial,game/dialogues/taberna.hpp,SC 89 apaga la capa 897 al terminar dos mensajes. LS 201 termina de inmediato. Encendido solo en F8,src/salas/DISK_0002/LE/LF_0081/RO/LS_0202.sc,a964366214b8455cc34b8e72fad36f086c4c11ed64e915f84b08e2298c05b0f5
 81,OC_0849,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0081/RO/OC_0849.sc,47e1415220708130f2865ae43d0d548762d33ebf7422f25b491bf8a1a8294eea
 81,OC_0850,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0081/RO/OC_0850.sc,c1fa1d4d24bbc4518f7035f50b3327fdb361601f4a78dabcbee80b64806c02cd
 81,OC_0851,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0002/LE/LF_0081/RO/OC_0851.sc,963382e675b7367700c5457917ce9d08c209b066050339e8e0670c82b1271090

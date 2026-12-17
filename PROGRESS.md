@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.86 · Retirada de la capa 897 en el retrato de Esteban
+
+La historia de LeChuck ejecuta las dos retiradas de la imagen 897 tras los mensajes de la cena y el barco fantasma. La prueba contrasta el PNG con el disco y comprueba qué sucede al avanzar, esperar u omitir el relato.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium, `tests/retratos.py` comprobó las expresiones de Mancomb y Esteban, el encendido y apagado de 897 desde F8, su retirada tras la cena y el regreso al diálogo anterior con F9.
+
+La capa parte apagada. Solo se ha confirmado su retirada. Se puede encender con F8 durante la conversación de prueba.
+
 ## 0.62.85 · Prueba del cierre de la boca en la explanada
 
 En **F8 → Llave → 5**, pulsa **F8 → I → 7 → F8** para probar el cierre y la reapertura. El motor conserva el acceso al pasadizo. El verificador de la oreja compara los siete gráficos y sus máscaras con los bloques originales del disco 6.

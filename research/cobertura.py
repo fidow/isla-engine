@@ -262,6 +262,7 @@ partial(28,'OC332 OC341 OC344 OC347 OC350',coast,'Inicio de conversaciones y res
 partial(28,'LS220 LS222',pub,'Jefes, tres pruebas y perro')
 partial(28,'LS221',faces,'Colores de los tres interlocutores')
 partial(79,'SC88',pub,'Mancomb y las autoridades de la isla')
+partial(81,'LS202',pub,'SC 89 apaga la capa 897 al terminar dos mensajes. LS 201 termina de inmediato. Encendido solo en F8')
 partial(81,'SC89',pub,'Esteban y la historia de LeChuck')
 partial(82,'SC90',pub,'Oferta normal, segunda oferta mediante Esc y regreso al menú')
 for room in [79,81]:

@@ -26,6 +26,7 @@ def portrait(room,number):
 
 mancomb=portrait('0079',837)
 estevan=portrait('0081',849)
+layer897=portrait('0081',897)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -106,6 +107,43 @@ with sync_playwright() as pw:
     answer(estevan,2)  # tellStory
     answer(estevan,1)  # afraid
     check_pose(estevan,'fantasma')
+
+    def key(name):
+        page.keyboard.press(name)
+        page.wait_for_timeout(220)
+    def toggle_layer():
+        for command in ('F8','i','7','F8'):key(command)
+        image=frame()
+        assert menu(image) and image.crop(corner).tobytes()==estevan[0]
+        return image.crop(layer897[1]).tobytes()
+
+    key('F8')
+    key('3')  # Bar, sesión de prueba.
+    # Preguntar por la Gobernadora habilita unwelcome en el menú de Esteban.
+    talk(mancomb,97,90)
+    answer(mancomb,3)  # inCharge
+    answer(mancomb,2)  # locateGovernor
+    answer(mancomb,3,leaving=True)  # visit
+    talk(estevan,184,111)
+    normal=frame().crop(layer897[1]).tobytes()
+    assert normal!=layer897[2]
+    assert toggle_layer()==layer897[2]
+    assert toggle_layer()==normal
+    assert toggle_layer()==layer897[2]
+
+    key('2')  # unwelcome
+    click(155,95)  # becauseChuck tras la pausa de tres pasos
+    assert frame().crop(layer897[1]).tobytes()==layer897[2]
+    click(155,95)  # once
+    assert frame().crop(layer897[1]).tobytes()==layer897[2]
+    click(155,95)  # El parpadeo posterior a once retira 897.
+    page.wait_for_timeout(350)
+    love=frame()
+    assert love.crop(corner).tobytes()==estevan[0] and not menu(love)
+    assert love.crop(layer897[1]).tobytes()==normal
+    key('F9')
+    restored=frame()
+    assert menu(restored) and restored.crop(estevan[1]).tobytes()==estevan[2]
     assert not errors,errors
     browser.close()
-    print('OK retratos 837 y 849, expresiones persistentes y ojos quietos en ambos menús')
+    print('OK retratos 837 y 849, expresiones persistentes, capa 897 y retirada al parpadear')

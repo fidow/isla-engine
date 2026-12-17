@@ -481,6 +481,8 @@ Para ensayar la entrega de la carta pulsa **F8 → Equipo → 2**. Camina hacia 
 
 La secuencia de la edición con disco duro está en `game/rooms/carla.hpp`. `Visit::noteStep` controla la lectura y la salida con relojes independientes de la duración del texto. Un clic adelanta la página actual. Esc salta a la salida y otro Esc permite terminarla.
 
+En **F8 → Mêlée → 3**, habla con Esteban. Durante su primer plano pulsa **F8 → I → 7 → F8** para superponer el objeto 897. Repite el atajo para retirarlo. Si preguntas antes a Mancomb por la Gobernadora, podrás pedirle a Esteban que cuente la historia de LeChuck. La [capa de prueba](../research/retratos.md#qué-hace-ls-202-con-897) desaparece al terminar la frase de la cena.
+
 Para probar el retrato del vendedor, pulsa **F8** y selecciona **Mêlée → 3**. Antes de hablar con él, pulsa **F8 → I → 7 → F8** para alternar los cambios de paleta del modo 4 en la sala 82. Este ajuste solo afecta a la imagen del retrato y deja intactas las tintas de los textos.
 
 Mientras ves el retrato del vendedor, la misma combinación activa o desactiva LS 201. Aparece un rectángulo negro en la parte inferior del retrato. Los dos objetos son visualmente idénticos. Abre **F8 → I** para ver el número del objeto activo en la séptima fila. Al cerrar la conversación se detiene la prueba. **F9** vuelve a la partida anterior.

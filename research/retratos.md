@@ -53,7 +53,9 @@ En 0BFD se vuelve a dibujar 849 antes de admitir el error en 0C07. **El gesto pu
 
 ### Qué hace LS 202 con 897
 
-En 000.LFL, 897 empieza en estado cero. Su rectángulo de 48 × 24 está en (192, 56), dentro de la expresión 849, pero tiene dimensiones distintas. OC 897 carece de verbos. Existe una imagen OI 897 en el disco. La única referencia literal al número 897 en los guiones del retrato es la escritura de cero en LS 202. SC 89 sí llama a LS 202 en 0879 y 0E33, pero LS 201 termina de inmediato y no se ha localizado una activación de la imagen. Se conserva LS 202 de la sala 81 sin asociación de código. La expresión visible que se apaga en 087C y 0E36 corresponde a 849.
+En 000.LFL, 897 empieza en estado cero. Su rectángulo de 48 × 24 está en (192, 56), dentro de la expresión 849, pero tiene dimensiones distintas. OC 897 carece de verbos. Existe una imagen OI 897 en el disco. La única referencia literal al número 897 en los guiones del retrato es la escritura de cero en LS 202. SC 89 sí llama a LS 202 en 0879 y 0E33, pero LS 201 termina de inmediato y no se ha localizado una activación de la imagen. En `game/dialogues/taberna.hpp`, la primera imagen posterior a cada espera retira 897. El primer caso coincide con el inicio del parpadeo y el segundo con la cesión previa a la última frase. La marca se aplica al llegar a la imagen, tanto al avanzar con clic como al agotarse el tiempo. Al omitir la secuencia antes de la llamada, la cola se vacía sin ejecutar esa marca. LS 201 no deja actividad pendiente que cancelar. La expresión visible que se apaga en 087C y 0E36 corresponde a 849.
+
+Para observar el efecto se puede superponer 897 con **F8 → I → 7 → F8** durante una conversación de prueba con Esteban. La sesión se inicia desde **F8 → Mêlée → 3**. El verificador compara los 1.152 píxeles de la capa con DISK02 y los dos saltos de omisión con sus destinos. La superposición de prueba también se retira al cerrar la conversación.
 
 ## Sala 82 y anuncio del vendedor
 

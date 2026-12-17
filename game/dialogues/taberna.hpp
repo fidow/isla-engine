@@ -47,16 +47,17 @@ struct Memory {
 };
 class Session {
     int heldFace=0;
-    static constexpr int silentFrame=-1;
+    static constexpr int silentFrame=-1,clearEstevanLayer=-2;
     static constexpr int cycle=3; // SC 1, seis unidades a 60 Hz por cesión.
-    void holdFace(int image,int cycles=1){
-        pages.say(Voice::Other,U"",image,cycles*cycle,silentFrame);
+    void holdFace(int image,int cycles=1,int cue=silentFrame){
+        pages.say(Voice::Other,U"",image,cycles*cycle,cue);
     }
-    void blink(){
+    void blink(int firstCue=silentFrame){
         if(guest==Guest::Mancomb){
             for(int image:{838,839,841})holdFace(image);
         }else if(guest==Guest::Estevan){
-            for(int image:{850,851,850,852})holdFace(image);
+            holdFace(850,1,firstCue);
+            for(int image:{851,850,852})holdFace(image);
         }
     }
     void say(Line key,int pose=0){
@@ -203,7 +204,7 @@ class Session {
             holdFace(849);
             say(memory.knowsRejection?chuck:memory.knowsGovernor?becauseChuck:chuckAgain,849);
             memory.heardChuck=memory.knowsGovernor=memory.knowsRejection=memory.heardDeath=true;
-            say(once,849);blink();say(love);blink();say(did);blink();menu=Menu::Death;break;
+            say(once,849);blink(clearEstevanLayer);say(love);blink();say(did);blink();menu=Menu::Death;break;
         case afraid:case worse:case howDied:case whatChuck:
             if(choice==afraid||choice==worse){say(usedTo);blink();}
             say(impress);blink();say(rid);say(wrong,849);memory.hasStory=true;menu=Menu::Ghost;break;
@@ -214,7 +215,7 @@ class Session {
                 blink();
             }
             if(choice==tale)say(notHere,heldFace);
-            say(sails,choice==secret?0:heldFace);holdFace(0);say(stuck);interview();break;
+            say(sails,choice==secret?0:heldFace);holdFace(0,1,clearEstevanLayer);say(stuck);interview();break;
         default:say(well);menu=Menu::End;break;
         }
     }
@@ -246,6 +247,9 @@ class Session {
     }
     void afterPage(){
         if((guest==Guest::Estevan||guest==Guest::Mancomb)&&!pages.empty()){
+            // SC 89, 0879 y 0E33. LS 202 se ejecuta tras el mensaje, antes
+            // del nuevo dibujo. LS 201 termina en su primera instrucción.
+            if(pages.current().cue==clearEstevanLayer)estevanLayer=false;
             int image=pages.current().pose;
             heldFace=image==837||image==849?image:0;
         }
@@ -264,6 +268,8 @@ public:
     Memory memory;
     // F8 permite ensayar LS 201 sin activarlo durante SC 90.
     bool vendorMode4=false;
+    // 897 parte apagado. Solo el inspector de F8 permite encenderlo.
+    bool estevanLayer=false;
     int vendorLoopStart=-1;
     int vendorFrame()const{
         if(guest!=Guest::Vendor||vendorLoopStart<0)return 0;
@@ -279,7 +285,7 @@ public:
     bool portrait()const{return guest==Guest::Mancomb||guest==Guest::Estevan||guest==Guest::Vendor;}
     void begin(Guest who,Town& town){
         using enum Line;
-        ad={};vendorLoopStart=-1;heldFace=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
+        ad={};vendorLoopStart=-1;estevanLayer=false;heldFace=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
         switch(who){
         case Guest::Leaders:leaders();break;
         case Guest::Dog:
@@ -308,8 +314,8 @@ public:
         default:break;
         }
     }
-    bool holding()const{return !pages.empty()&&pages.current().cue==silentFrame;}
-    void close(){vendorLoopStart=-1;heldFace=0;guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
+    bool holding()const{return !pages.empty()&&(pages.current().cue==silentFrame||pages.current().cue==clearEstevanLayer);}
+    void close(){vendorLoopStart=-1;estevanLayer=false;heldFace=0;guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
     void advance(){
         if(holding())return;
         if(!portrait()){pages.advance();step();return;}

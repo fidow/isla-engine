@@ -133,6 +133,7 @@ static void portraitTiming(Coast& world){
         const auto& room=left?pub::mancomb::scene:pub::estevan::scene;
         screen.background(room.background,0);
         if(image)Town::tile(screen,room,left?pub::mancomb::tiles:pub::estevan::tiles,image);
+        if(state.estevanLayer)Town::tile(screen,room,pub::estevan::tiles,897);
         CHECK(std::equal(actual.begin(),actual.end(),screen.pixels.begin()));
     };
     auto frames=[&](std::initializer_list<int> ids){
@@ -171,7 +172,16 @@ static void portraitTiming(Coast& world){
     state.memory.knowsGovernor=state.memory.knowsRejection=state.memory.heardChuck=true;
     state.begin(Guest::Estevan,town);
     frames({0,0,0});line(Line::staring);frames({850,851,850,852});
-    choose(Line::tellStory);frames({849});line(Line::chuck,849);line(Line::once,849);
+    choose(Line::tellStory);frames({849});line(Line::chuck,849);
+    CHECK(!state.estevanLayer);
+    state.estevanLayer=true;
+    auto skipped=state;
+    skipped.skip();
+    CHECK(skipped.estevanLayer);
+    skipped.close();
+    CHECK(!skipped.estevanLayer);
+    line(Line::once,849);
+    CHECK(!state.estevanLayer&&state.holding()&&state.pages.current().pose==850);
     frames({850,851,850,852});line(Line::love);frames({850,851,850,852});
     line(Line::did);frames({850,851,850,852});
     auto death=state;
@@ -188,7 +198,21 @@ static void portraitTiming(Coast& world){
             choose(reply,849);
             if(reply==Line::secret){line(Line::onlyOne,849);frames({0,850,851,850,852});}
             if(reply==Line::tale)line(Line::notHere,849);
+            state.estevanLayer=true;
+            auto timed=state;
+            timed.skip();
+            CHECK(timed.estevanLayer);
+            timed=state;
+            for(const auto& text:pub::script.at(Line::sails)){
+                CHECK(!timed.pages.empty()&&timed.pages.current().text==text);
+                for(int ticks=timed.pages.current().duration;ticks>0;--ticks){
+                    CHECK(timed.estevanLayer);
+                    timed.step();
+                }
+            }
+            CHECK(!timed.estevanLayer&&timed.holding()&&timed.pages.current().pose==0);
             line(Line::sails,reply==Line::secret?0:849);
+            CHECK(!state.estevanLayer);
             frames({0});line(Line::stuck);frames({850,851,850,852});
             CHECK(state.menu==pub::Menu::Interview&&!state.options().empty());
         }

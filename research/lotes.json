@@ -2,15 +2,15 @@
   "resumen": {
     "listados": 1649,
     "con_logica": 1152,
-    "parciales": 1136,
+    "parciales": 1137,
     "solo_recursos": 11,
-    "pendientes": 5,
+    "pendientes": 4,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 5,
+    "con_logica_por_revisar": 4,
     "formas_repetidas": 0,
     "bloques_agrupados": 0,
-    "forma_unica": 5,
+    "forma_unica": 4,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },
@@ -321,7 +321,6 @@
     "10/SC_0010",
     "10/SC_0013",
     "33/LS_0200",
-    "81/LS_0202",
     "83/EX"
   ],
   "sin_instrucciones": [
