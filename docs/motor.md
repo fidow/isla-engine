@@ -1089,6 +1089,8 @@ En Linux y macOS sustituye el primer argumento por la ruta al ejecutable nativo.
 
 La prueba registra `Coast::location` al inicio y tras cada ciclo, tecla y clic de la partida principal. Excluye las copias usadas para ensayar acciones alternativas en el barco. Cuenta los nombres de `Location` y los nodos de `game/rooms/bosque.json` sin duplicar el 218. Varias ubicaciones comparten fondo y algunas cinemáticas cambian el fondo sin cambiar la ubicación. El catálogo incluye estados de depuración como la vista previa del gimnasio. Un par dirigido indica dos ubicaciones consecutivas, aunque haya una cinemática entre ellas.
 
+El informe contrasta los pares observados con los orígenes y destinos de `paths` en `game/rooms/bosque.json`. Cuenta cada sentido por separado, incluidas las salidas al mapa, al tesoro y a la casa de Carla. Si se añaden caminos paralelos al mismo destino, se cuentan juntos. El JSON incluye el número de conexiones en `forest_connections` y los pares pendientes en `forest_missing`. El estado 60 de la vista previa del gimnasio queda fuera del recorrido normal. La clase dibuja el fondo interior sin abandonar el estado 43. La prueba compara las filas 16 a 47 con el recurso de la sala 60 antes de elegir la primera réplica.
+
 Con `--web` se exigen los mismos cambios en los mismos ciclos en ambas plataformas. La comparación cubre estos dos recorridos. No comprueba por sí sola el contenido de cada escena ni la fidelidad al original.
 
 

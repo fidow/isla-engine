@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.91 · Desvíos y conexiones del bosque
+
+La partida con Herman visita al sheriff en el callejón, entra en la iglesia antes de la boda, recorre los dos lados del barranco y recoge la nota de la playa oeste. La otra partida conserva el recorrido corto. Durante la clase de esgrima se compara una franja de 320 × 32 píxeles con el fondo del gimnasio en ambas partidas.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium se completaron ambos finales en WebAssembly. Los 273 cambios al volver con Herman y los 222 al volver con la tripulación coinciden en orden y ciclo con Windows.
+
+La [medición](docs/motor.md#cobertura-de-los-dos-recorridos) pasa de 79 a 86 de 87 ubicaciones lógicas (98,85 %). Se conservan los 143 pares dirigidos anteriores y se añaden 33. Las conexiones observadas del bosque pasan de 21 a 47 de las 47 declaradas. El estado 60 queda fuera porque se usa para la vista previa. La clase normal muestra ese fondo desde la ubicación 43. No se ha medido la equivalencia funcional global.
+
 ## 0.62.90 · Cobertura de las partidas completas
 
 Los [dos recorridos](docs/motor.md#cobertura-de-los-dos-recorridos) visitan 79 de 87 ubicaciones lógicas (90,80 %). Hay 229 cambios al regresar con Herman y 222 al regresar con la tripulación. En conjunto se observan 143 pares dirigidos distintos.

@@ -1,4 +1,5 @@
 #pragma once
+#include "ruta_callejon.hpp"
 
 static void rutaCompras(Recorrido& r){
     using L=lookout::Location;
@@ -24,6 +25,7 @@ static void rutaCompras(Recorrido& r){
     walk(25,132);
     r.world(160,72);r.run(240);
     r.check(g.location==L::HighStreet,"Subir al arco");
+    if(r.alterna)rutaCallejon(r);
     walk(188,111,true);walk(188,111);
     r.check(g.location==L::Store,"Entrar en la tienda");
     auto buy=[&](int x,int y){
@@ -63,6 +65,7 @@ static void rutaTesoro(Recorrido& r){
         auto& current=*g.forest.get(int(g.location)).room;
         for(auto& o:current.objects)if(o.id==object){
             walk(o.origin.x+o.size.x/2,o.origin.y+o.size.y/2,false,280);
+            if(int(g.location)!=destination)std::fprintf(stderr,"Salida %d, destino esperado %d\n",object,destination);
             r.check(int(g.location)==destination,"Seguir el camino del mapa");
             return;
         }
@@ -71,10 +74,32 @@ static void rutaTesoro(Recorrido& r){
     trail(666,215);
     r.key('p');trail(659,215);
     r.check(g.forest.petal,"Recoger el pétalo para los perros");
-    trail(669,220);trail(668,213);trail(669,212);trail(666,207);
-    trail(668,212);trail(668,204);trail(666,211);trail(666,207);
-    trail(666,211);trail(668,216);trail(669,201);trail(669,206);
-    trail(668,201);trail(666,64);
+    trail(669,220);
+    if(r.alterna){
+        // Comprobar el destino de cada clic, incluso al desandar el camino.
+        // Ambos lados del barranco de 207 tienen salidas diferentes.
+        auto explorar=[&](std::initializer_list<int> destinos){
+            for(int destino:destinos){
+                const auto& salidas=g.forest.get(int(g.location)).exits;
+                auto salida=std::find_if(salidas.begin(),salidas.end(),
+                    [&](auto& s){return s.destination==destino;});
+                r.check(salida!=salidas.end(),"Encontrar la salida desde esta orilla");
+                trail(salida->id,destino);
+            }
+        };
+        explorar({215,218,85});
+        r.melee(70,87);r.run(500);
+        r.check(g.location==L::ForkTrail,"Regresar al bosque tras salir al mapa");
+        explorar({215,220,210,214,208,219,207,219,208,214,210,220});
+        explorar({213,205,217,209,217,205,202,203,215,220,213,220});
+        explorar({213,205,213,212,213,212,204,212,204,211,204,211});
+        explorar({216,211,216,201,216,201,206,201,64});
+    }else{
+        trail(668,213);trail(669,212);trail(666,207);
+        trail(668,212);trail(668,204);trail(666,211);trail(666,207);
+        trail(666,211);trail(668,216);trail(669,201);trail(669,206);
+        trail(668,201);trail(666,64);
+    }
     walk(300,110);
     r.click(270,175);r.world(392,110);r.run(3500);
     r.check(g.barTalk.memory.trials[2]==lookout::tavern::Progress::Acquired,"Desenterrar el tesoro");

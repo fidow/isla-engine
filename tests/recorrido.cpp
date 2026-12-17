@@ -147,7 +147,18 @@ static void rutaPlaya(Recorrido& r){
     r.check(g.landing.fruit()==3,"Recoger los tres plátanos de la playa");
     r.world(145,116,true);r.wait();
     r.check(gap.rowing&&gap.equipped,"Embarcar con los remos");
+    if(r.alterna){
+        r.go(3,83,3);r.go(106,174,130);
+        r.check(!gap.rowing&&a.dock==lookout::Location::WestBeach&&!(a.notes&1),
+                "Atracar al oeste antes de recoger la nota");
+        r.go(289,118,130,true);
+        r.check((a.notes&1)&&a.visitor.beachSeen,"Leer la nota y terminar la visita de Herman");
+        r.go(100,111,3,true);
+        r.check(gap.rowing&&gap.equipped,"Volver al mar desde la playa oeste");
+        r.go(218,196,2);
+    }
     r.go(151,148,20);
+    r.check(!gap.rowing&&a.dock==lookout::Location::Beach,"Dejar la barca en la playa inicial");
 }
 
 static void rutaGuia(Recorrido& r){

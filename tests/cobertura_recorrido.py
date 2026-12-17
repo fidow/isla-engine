@@ -9,6 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 ENDINGS = ('Herman', 'la tripulación')
 
 
+def forest_map():
+    return json.loads((ROOT / 'game/rooms/bosque.json').read_text(encoding='utf-8'))
+
+
 def locations():
     source = (ROOT / 'game/rooms/isla.hpp').read_text(encoding='utf-8')
     body = re.search(r'enum class Location\s*\{([^}]+)\}', source)[1]
@@ -21,8 +25,7 @@ def locations():
         result[number] = name.strip()
     # El bosque usa conversiones dinámicas a Location. ForkTrail ya está
     # declarado en el enum y se cuenta una sola vez.
-    forest = json.loads((ROOT / 'game/rooms/bosque.json').read_text(encoding='utf-8'))
-    for room in forest:
+    for room in forest_map():
         result.setdefault(int(room), f'Bosque {room}')
     return result
 
@@ -76,8 +79,20 @@ def main():
     print(f'Ubicaciones distintas · {len(visited)}/{len(names)} ({len(visited)/len(names):.2%})')
     print(f'Pares dirigidos distintos · {len(edges)}')
     print('Sin visitar ·', ', '.join(f'{names[i]} ({i})' for i in sorted(names.keys()-visited)) or 'ninguna')
+    # Cada par dirigido del bosque identifica una única salida en este mapa.
+    # Si el editor añade dos caminos paralelos, la visita no distingue cuál se usó.
+    paths = {}
+    for origin, clearing in forest_map().items():
+        for direction, path in clearing['paths'].items():
+            pair = int(origin), path['room']
+            paths.setdefault(pair, []).append(direction)
+    missing = sorted(paths.keys()-edges)
+    print(f'Conexiones dirigidas del bosque · {len(paths)-len(missing)}/{len(paths)}')
+    for pair in missing:
+        print(f'Pendiente {pair[0]} → {pair[1]} ({", ".join(paths[pair])})')
     if args.json:
-        data = dict(locations=names, routes=routes, web_compared=bool(args.web))
+        data = dict(locations=names, routes=routes, web_compared=bool(args.web),
+                    forest_connections=len(paths), forest_missing=missing)
         args.json.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 
