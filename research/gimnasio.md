@@ -22,4 +22,4 @@ SC 57, 1DAD–1E58, concede las dos parejas iniciales y devuelve al alumno al ex
 
 Los desplazamientos son lineales y el motor usa un paso a 30 Hz por cada espera de un ciclo. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. No se ha reproducido la semilla aleatoria de DOS.
 
-OC 713 contiene operaciones de puerta hacia 592. SC 57 controla la sala durante la lección y devuelve al jugador al exterior tras la última frase. Falta contrastar si el usuario llega a disponer de esa puerta en algún momento. Se mantiene pendiente OC 713.
+OC 713 permite abrir y cerrar la puerta junto con 592 mediante SC 25 y 26. Ir a la puerta abierta lleva a la sala 43 y la entrada 90 solo propone Abrir cuando está cerrada. Las tres cargas de la sala 60 en los guiones corresponden a SC 57 (100F, 142C y 14A3). El guion sustituye el controlador de verbos en 0005, vuelve al exterior en 1DC9 y restaura el controlador en 1E4B. Durante la lección se eligen respuestas, sin exploración libre. Por eso el motor no ofrece una salida interactiva por OC 713.

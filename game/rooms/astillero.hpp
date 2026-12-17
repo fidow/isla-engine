@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/vudu.hpp"
 #include "game/rooms/tienda.hpp"
 #include "game/puzzles/stan.hpp"
@@ -221,7 +222,7 @@ struct Yard:BranchDialogue {
     }
     // LS 205 escoge tres imágenes por pasada, según el centro de la cámara.
     std::array<int,6> flags{};
-    unsigned seed=590205;
+    isla::ScriptRandom flagDraw;
     static std::pair<int,int> range(int center){
         return {center<192?693:center<240?696:699,
                 center<344?701:center<429?704:center<456?707:710};
@@ -231,8 +232,7 @@ struct Yard:BranchDialogue {
         for(int i=0;i<3;++i){
             int id;
             do {
-                seed=1664525u*seed+1013904223u;
-                id=first+int((seed>>8)%unsigned(last-first+1));
+                id=first+flagDraw(last-first+1);
             }while(flags[(id-693)/3]==id);
             flags[(id-693)/3]=id;
         }

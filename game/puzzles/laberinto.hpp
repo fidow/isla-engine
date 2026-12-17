@@ -109,6 +109,11 @@ struct Catacombs {
 
     static bool here(L l){return l==L::Maze||l==L::Cliff;}
     static bool mobile(int id){return id>=507&&id<=510;}
+    static int entranceSide(int id){
+        if(id==507||id==509)return 0;
+        if(id==508||id==510||id==538)return 1;
+        return -1;
+    }
     static bool crossing(int id){return id==905||id==906;}
     static auto& piece(int id){return maze::pieces.at(id-1);}
     static bool validPiece(int id,bool east){
@@ -245,6 +250,13 @@ struct Catacombs {
         if(!hero.path.empty())return;
         // LS 203 espera tanto a la cámara como al actor antes de cambiar la pieza.
         pan=0;
+        // LS 200/201 retiran la entrada y consultan Var[169] después de LS 213,
+        // antes de dibujar otra pieza que podría reutilizar el mismo objeto.
+        if(entranceSide(entry)==1-side)entry=0;
+        if(lastDetail){
+            auto d=detail(lastDetail);
+            if(!d||int(d->object.origin.x>=320)!=side)lastDetail=0;
+        }
         int group=piece(left).group;
         if(side)left=roll(group,false,left);else right=roll(group,true,right);
         rebuild();hero.pos=nearest(map,hero.pos).point;guide(hero.pos);

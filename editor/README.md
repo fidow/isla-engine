@@ -78,7 +78,7 @@ Para ver caminar al personaje, elige una pareja de piezas, abre **Caminos → Pr
 
 **Caminos → Simular cruce** añade el desplazamiento de la cámara y la sustitución de la pieza que queda atrás. Elige **Oeste 3 · Este 11**, marca el suelo junto al extremo izquierdo del mapa y pulsa **Paso inferior**. La franja amarilla del mapa indica qué parte se ve en la cámara. Al terminar, pulsa **Continuar desde aquí** para probar el siguiente cruce desde la nueva posición. La simulación no guarda ni reemplaza piezas en el archivo.
 
-Para probar la guía, elige la pareja **Oeste 3 · Este 11**, activa **Navegante**, marca el origen cerca de (43, 114) y pulsa **Paso inferior**. Puedes elegir una puerta en **Entrada** para excluirla del sorteo inicial. Por defecto se empieza sin guía, sin entrada y con la semilla 7193. Al continuar se conservan el destino del navegante, la semilla actualizada y la fase de luz.
+Para probar la guía, elige la pareja **Oeste 3 · Este 11**, activa **Navegante**, marca el origen cerca de (43, 114) y pulsa **Paso inferior**. Puedes elegir una puerta en **Entrada** para excluirla del sorteo inicial. Por defecto se empieza sin guía, sin entrada y con la semilla 7193. Al continuar se conservan el destino del navegante, la semilla actualizada y la fase de luz. Si la entrada pertenecía a la mitad retirada, el selector vuelve a **Sin entrada**. Las puertas 507 y 509 pertenecen al oeste. Las puertas 508, 510 y 538 pertenecen al este.
 
 La cámara de los cruces requiere Pillow, incluido en las instrucciones de compilación. Aplica las máscaras y permite alternar **Luz de la cueva**. Las seis muestras muestran cómo cambia la paleta. Los fondos y piezas actuales no usan esos índices, por lo que la luz no cambia sus píxeles.
 

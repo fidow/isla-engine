@@ -25,6 +25,33 @@ int main(int argc,char** argv){
     }
     // Las dos piezas nuevas deben sobrevivir al guardado con sus identificadores.
     using namespace lookout::debug;
+    // LS 213. La pieza 11 contiene las manos (541). Solo desaparecen
+    // al sustituir la mitad derecha, y la reacción acumulada se conserva.
+    for(int entrance:{509,508,538}){
+        auto visit=create(destinations[CrossingStart]);
+        if(!visit)return 10;
+        auto& m=visit->landing.atlas.caves;
+        m.left=1;m.right=11;m.entry=entrance;m.rebuild();
+        m.lastDetail=Catacombs::Hands;m.reactions=3;
+        m.side=entrance==509?1:0;
+        visit->hero.pos=isla::nearest(m.map,m.side?isla::Point{564,110}:isla::Point{43,114}).point;
+        m.pan=2;
+        m.advanceCamera(visit->hero);
+        if(m.pan!=1||m.entry!=entrance||!m.detail(541)||m.lastDetail!=541||!saveGame(*visit).empty())return 11;
+        m.advanceCamera(visit->hero);
+        if(m.pan||m.entry||m.reactions!=3||m.lastDetail!=(m.side?541:0))return 12;
+        if(bool(m.detail(541))!=bool(m.side)||bool(m.detail(530))==bool(m.side))return 13;
+        if(m.side?m.right!=11||m.left==1:m.left!=1||m.right==11)return 14;
+        const auto saved=saveGame(*visit);
+        auto copy=lookout::loadGame(saved);
+        if(!copy||saveGame(*copy)!=saved)return 15;
+        // Las versiones anteriores podían guardar referencias de la mitad retirada.
+        m.entry=entrance;m.lastDetail=541;
+        copy=lookout::loadGame(saveGame(*visit));
+        if(!copy||saveGame(*copy)!=saved)return 16;
+        m.entry=905;
+        if(lookout::loadGame(saveGame(*visit)))return 17;
+    }
     auto game=create(destinations[MazeStart]);
     auto& caves=game->landing.atlas.caves;
     for(int i=0;i<512&&(caves.left!=19||caves.right!=20);++i)

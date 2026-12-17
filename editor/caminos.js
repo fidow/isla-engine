@@ -57,13 +57,13 @@ const paths={
     $('entryDoor').replaceChildren(new Option('Sin entrada','0'))
     for(const n of [507,508,509,510,538])$('entryDoor').add(new Option('Puerta '+n,n))
     $('continueCross').onclick=()=>{
-      const {nextPair,seed,frames,nextTarget}=this.result
-      const entry=$('entryDoor').value,phase=(this.lightPhase+frames.length-1)%6
+      const {nextPair,seed,frames,nextTarget,nextEntry}=this.result
+      const phase=(this.lightPhase+frames.length-1)%6
       maze.setPair(nextPair.join('-'))
       this.show()
       this.test(true,false,false,true)
       $('crossSeed').value=seed
-      $('entryDoor').value=entry
+      $('entryDoor').value=String(nextEntry)
       this.crossOrigin(frames.at(-1).slice(0,2),nextTarget,phase)
     }
     this.test(false)

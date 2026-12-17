@@ -890,7 +890,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 37,LS_0206,parcial,game/rooms/meathook.hpp,"Mecanismos, capas de la jaula y fuego",src/salas/DISK_0005/LE/LF_0037/RO/LS_0206.sc,0867b8331250d5bcbd6d5a86799eae7d7f7b868dab799750dbe48dfa17467fc7
 37,LS_0207,parcial,game/rooms/meathook.hpp,"Reclutamiento, retirada por el túnel o al retroceder la cámara y segundo intento",src/salas/DISK_0005/LE/LF_0037/RO/LS_0207.sc,748d803376a0df44f6f47ebc7ecbae4c47cd1b37106872e9a92dcfcbaa3a7b62
 37,LS_0208,parcial,game/rooms/meathook.hpp,Restauración de los verbos al reclutar a Meathook o abandonar la prueba,src/salas/DISK_0005/LE/LF_0037/RO/LS_0208.sc,3b592c7853b52bc6b832302a41e2c2c71cd89da195a0a1b98d4fe48835873d95
-37,OC_0477,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0477.sc,fea2143482ad3b5ef1529907f6123df44c76a06735581d9f4a36344a4595b9dc
+37,OC_0477,parcial,game/rooms/costa.hpp,"Estado compartido con 596, selección de verbo y salida hacia la orilla durante la visita",src/salas/DISK_0005/LE/LF_0037/RO/OC_0477.sc,fea2143482ad3b5ef1529907f6123df44c76a06735581d9f4a36344a4595b9dc
 37,OC_0478,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0478.sc,1dba50fa8b14ce142b66faf7522de63a32fd9f2e091a6375740a434e76954702
 37,OC_0479,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0479.sc,97e70284366d615a9a9f0c2831546f1b8ea673b57b6487f09f371bfb6dd40a8d
 37,OC_0480,sin revisar,,,src/salas/DISK_0005/LE/LF_0037/RO/OC_0480.sc,36e4f6288e55a0076d28d2718d50daa76929a9da9e17fd3b2d8b20d4b9b67f95
@@ -1055,7 +1055,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 39,LS_0210,parcial,game/puzzles/laberinto.hpp,Inspección de detalles con reacciones acumuladas y desplazamiento según la pieza,src/salas/DISK_0006/LE/LF_0039/RO/LS_0210.sc,ba1bc69f273960b5d54d84d2386b736e1fd45a755934de073039f39aa209ef9f
 39,LS_0211,sin revisar,,,src/salas/DISK_0006/LE/LF_0039/RO/LS_0211.sc,07178c71b93f21a65602f637f30cd69798ddfbdd294d6ada549665447fb01952
 39,LS_0212,parcial,game/puzzles/laberinto.hpp,Primera indicación compartida con el uso manual del navegante,src/salas/DISK_0006/LE/LF_0039/RO/LS_0212.sc,a0ad90108bb05d2c70c49ce911a48eaebc9f2c7be2241f04369bcd1fae5791b9
-39,LS_0213,sin revisar,,,src/salas/DISK_0006/LE/LF_0039/RO/LS_0213.sc,3ffda98cd895ad37c58f4eae8bdfef4a644496826f76c212cb306d4d6600a2c5
+39,LS_0213,parcial,game/puzzles/laberinto.hpp,Retirada de capas de la mitad sustituida y olvido del detalle sin reiniciar el contador de reacciones,src/salas/DISK_0006/LE/LF_0039/RO/LS_0213.sc,3ffda98cd895ad37c58f4eae8bdfef4a644496826f76c212cb306d4d6600a2c5
 39,OC_0501,sin revisar,,,src/salas/DISK_0006/LE/LF_0039/RO/OC_0501.sc,2efe44b57c76b312fc92722330681ebe8145765dc49086ba032cd751eb061c08
 39,OC_0503,sin revisar,,,src/salas/DISK_0006/LE/LF_0039/RO/OC_0503.sc,f94f1ecb32d55500f480f2622d00eca8ed9af24774854711bfa3ed16e4cca0c9
 39,OC_0504,sin revisar,,,src/salas/DISK_0006/LE/LF_0039/RO/OC_0504.sc,49cbfbf87d942d7583cd213e003baf00986b965a2d99e510a71a22cc23c78e9c

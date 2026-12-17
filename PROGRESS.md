@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.13 · Estado del laberinto, la puerta de Meathook y los banderines
+
+- Los guiones LS 200, 201 y 213 de la sala 39 retiran la entrada y el detalle examinado cuando se sustituye su mitad. El juego conserva el contador de reacciones y admite guardados anteriores con referencias obsoletas. El editor ajusta el selector de entrada al continuar.
+- Las puertas 596 y 477 de la casa de Meathook comparten estado. Entrar ya no provoca una segunda apertura al salir. La prueba directa de la puerta interior sitúa la cámara en el umbral. La retirada habitual sigue el guion LS 207.
+- Los banderines de Stan usan el algoritmo de dos registros recuperado del intérprete. La prueba incluye repeticiones descartadas. Falta comparar la secuencia completa con DOS, donde también consumen sorteos otros guiones.
+
+Las pruebas de guardado y sustitución están en `tests/mapas_laberinto.cpp`. La prueba de cámara comprueba además cuatro escenarios de cambio o conservación de la entrada. `tests/pueblo.cpp` cubre las puertas y los sorteos. La puerta 713 del gimnasio sigue pendiente porque la secuencia de entrenamiento no ofrece control libre.
+
 ## 0.62.12 · El navegante y la luz en el editor
 
 La simulación de cruces admite la cabeza del navegante y una puerta de entrada opcional. Al continuar se conservan el destino de la guía, la semilla y la fase de luz. La cámara aplica las máscaras de profundidad y los ciclos de paleta. Los fondos y piezas actuales no usan los seis índices afectados. Las muestras de color permiten observar el ciclo.

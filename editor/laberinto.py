@@ -274,11 +274,13 @@ def crossing_preview(room,layouts,pair,points,seed,guide=False,entry=0,target=No
     last=walk_frames(scene,[final])[0]
     last[2]=walking[-1][2] if len(walking)>1 else frame[2]
     waypoint(final)
+    # LS 200 y 201 retiran la entrada junto con su mitad del laberinto.
+    if entry in ((507,509),(508,510,538))[side]:entry=0
     # advanceCamera actualiza la guía incluso si la cabeza no está equipada.
     seed,goal=_guide(scene,_doors(scene,layouts,next_pair,view_side),view_side,final,entry,seed)
     append(scene,last,(1-side)*320,duration,False)
     return dict(path=path,areas=visited,frames=frames,nextPair=next_pair,seed=seed,
-                guideFrames=guide_frames,nextTarget=goal['id'] if goal else 0)
+                guideFrames=guide_frames,nextEntry=entry,nextTarget=goal['id'] if goal else 0)
 
 def camera_art(assets,layouts,pair,next_pair,guide):
     """Conserva los índices de paleta incluso si dos colores coinciden."""

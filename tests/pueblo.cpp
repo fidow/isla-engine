@@ -984,6 +984,12 @@ static void checkMachine(){
     run.hero.pos={268,97};run.screen.camera=108;
     run.hero.path.clear();run.purse.balance=2;
     auto& yard=run.yard;
+    // LS 205. El centro 240 limita la selección a un banderín.
+    // 699, 701, 701 (repetida), 699. En la segunda pasada, 700, 701, 700.
+    yard.flutter(80);
+    CHECK(yard.flags[2]==699&&yard.flagDraw.first==0xf788c4bcu&&yard.flagDraw.second==0xed1a4396u);
+    yard.flutter(80);
+    CHECK(yard.flags[2]==700&&yard.flagDraw.first==0x9b88a6afu&&yard.flagDraw.second==0x4dcfd72bu);
     for(int camera:{0,31,32,79,80,183,184,268,269,295,296,320}){
         yard.flags.fill(0);
         int start=camera<32?693:camera<80?696:699;
@@ -3601,9 +3607,16 @@ int main(){
         for(int i=0;i<2*audio::sampleRate&&run.effects.active();++i)run.effects.sample();
         CHECK(!run.effects.playing(sounds::effect0012));
         go(220,32,true);CHECK(run.pole.doorOpen);
+        CHECK(run.suggestedVerb(596)==Verb::Close&&!run.suggestedVerb(477));
         go(220,32,true);CHECK(!run.pole.doorOpen);
+        CHECK(run.suggestedVerb(606)==Verb::Open&&run.suggestedVerb(477)==Verb::Open);
+        go(238,46);CHECK(run.location==Shore&&!run.pole.doorOpen);
         go(238,46,true);CHECK(run.pole.doorOpen);
+        CHECK(run.effects.playing(sounds::effect0002));
+        run.effects.stop(sounds::effect0002);
+        run.effects.stop(sounds::effect0003);
         go(238,46);CHECK(run.location==House&&h.menu.front()=="news");
+        CHECK(run.pole.doorOpen&&!run.suggestedVerb(477));
         run.skip();
         run.key(char('0'+h.menu.size()));run.skip();
         CHECK(h.phase==hook::House::Phase::Exit);
@@ -3613,11 +3626,11 @@ int main(){
         const auto threshold=nearest(hook::scene.map,hook::approach477).point;
         CHECK((threshold==Point{94,109}));
         for(int i=0;i<60&&!h.exitOpen();++i){
-            CHECK(!run.pole.doorOpen);
+            CHECK(run.pole.doorOpen);
             ticks(1);
         }
         CHECK(h.exitOpen()&&run.hero.pos==threshold&&run.pole.doorOpen);
-        CHECK(run.effects.playing(sounds::effect0002));
+        CHECK(!run.effects.playing(sounds::effect0002)&&!run.effects.playing(sounds::effect0003));
         ticks(1);
         CHECK(run.location==Shore&&run.pole.doorOpen&&saveGame(run).empty());
         ticks(2);CHECK(!run.pole.doorOpen&&run.effects.playing(sounds::effect0003));verify();
@@ -3633,6 +3646,24 @@ int main(){
             CHECK(run.location!=House||!h.busy());
         };
         finish();CHECK(h.phase==hook::House::Phase::Door);verify();
+        {
+            // LS 207 intercepta el retroceso normal. Aislamos OC 477 desde el umbral.
+            auto copy=loadGame(saveGame(run));CHECK(copy);
+            copy->hero.pos=threshold;
+            copy->screen.camera=0;
+            auto order=[&](char key){
+                copy->key(key);copy->click({80,80});
+                CHECK(copy->pending&&copy->pending->id==477);
+                for(int i=0;i<20&&copy->pending;++i)copy->step();
+                CHECK(!copy->pending&&!copy->house.fled);
+            };
+            order('c');CHECK(!copy->pole.doorOpen&&copy->effects.playing(sounds::effect0003));
+            order('w');CHECK(copy->location==House&&copy->suggestedVerb(477)==Verb::Open);
+            order('o');CHECK(copy->pole.doorOpen&&copy->effects.playing(sounds::effect0002));
+            order('w');CHECK(copy->location==Shore&&copy->pole.doorOpen);
+            copy->step();CHECK(copy->pole.doorOpen);
+            copy->step();CHECK(!copy->pole.doorOpen&&copy->effects.playing(sounds::effect0003));
+        }
         // El cambio de cámara y el túnel arrancan LS 207 en las dos fases de la prueba.
         auto retreat=[&](bool bird){
             using HouseType=hook::House;
@@ -3641,6 +3672,7 @@ int main(){
                 auto copy=loadGame(saveGame(run));CHECK(copy);
                 auto& home=copy->house;
                 home.fled=mode==2;
+                CHECK(copy->pole.doorOpen);
                 CHECK(home.birdPanel()==bird);
                 CHECK(home.hit({440,105})->id==488&&home.hit({439,75})->id==482);
                 copy->click({305,105});
@@ -3652,7 +3684,7 @@ int main(){
                     if(copy->location!=Location::House)break;
                     CHECK(saveGame(*copy).empty());
                     if(home.retreat==Retreat::Open){
-                        opened=copy->pole.doorOpen&&copy->effects.playing(sounds::effect0002);
+                        opened=copy->pole.doorOpen&&!copy->effects.playing(sounds::effect0002);
                     }
                     if(copy->hero.pos.x==450)reached=true;
                     if(!home.speaking())continue;

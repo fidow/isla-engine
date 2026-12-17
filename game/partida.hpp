@@ -664,7 +664,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                     c.rebuild();
                                 }
                                 if(room==39){
-                                    if(c.left==0||c.side<0||c.side>1||((pos.x>=320)!=bool(c.side))||(!c.mobile(c.entry)&&c.entry!=538))return {};
+                                    if(c.left==0||c.side<0||c.side>1||((pos.x>=320)!=bool(c.side)))return {};
+                                    if(c.entry){
+                                        if(c.entranceSide(c.entry)<0)return {};
+                                        // Las partidas anteriores conservaban la entrada de la mitad retirada.
+                                        if(c.entranceSide(c.entry)!=c.side||!c.door(c.entry))c.entry=0;
+                                    }
                                     if(c.target&&(!c.door(c.target)||!c.reachable(pos,*c.door(c.target))))return {};
                                 }else if(c.side||c.target||c.entry||(room!=70&&!aboardGhost(Location(room))&&c.progress))return {};
                                 in>>std::ws;
@@ -678,6 +683,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                 if(!in.eof()&&in.peek()=='D'){
                                     if(!(in>>tag>>c.reactions>>c.lastDetail)||tag!="DETAILS"
                                        ||c.reactions<1||c.reactions>26||(c.lastDetail&&!c.sharedReaction(c.lastDetail)))return {};
+                                    if(room==39&&c.lastDetail&&!c.detail(c.lastDetail))c.lastDetail=0;
                                     in>>std::ws;
                                 }
                                 if(!in.eof()){

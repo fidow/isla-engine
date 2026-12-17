@@ -148,7 +148,6 @@ struct House:BranchDialogue {
     }
     void interact(int id,Verb verb,Actor& hero){
         if(!testing())return;
-        if(id==477){escape(0);return;}
         if(id!=486){say("stuck",true);return;}
         if(phase==Phase::Door){
             if(verb==Verb::Walk)return;
@@ -279,7 +278,7 @@ struct House:BranchDialogue {
         s.background(reaction::background,0);
         if(tick>=5)Town::tile(s,reaction::scene,reaction::tiles,tick>=45?612:607+std::min(4,(tick-5)/2));
     }
-    void draw(Screen& s)const{
+    void draw(Screen& s,bool doorOpen)const{
         auto drawTile=[&](int id){Town::tile(s,scene,tiles,id);};
         drawTile(491+(host.tick/3)%3);
         auto shutter=[&](const Costume& suit,int pose,int x,int y){
@@ -306,7 +305,7 @@ struct House:BranchDialogue {
                 shutter(steel,10,376+4*tick,100);
             }
         }else drawTile(487);
-        if(exitOpen())drawTile(477);
+        if(doorOpen)drawTile(477);
         host.render(s,0,255,true,speaking()&&pages.current().voice==Voice::Other);
     }
 };

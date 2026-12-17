@@ -36,6 +36,23 @@ En LS 202, desde la izquierda el personaje debe superar X 304. Desde la derecha 
 
 La combinación de las piezas 9 y 17 muestra por qué la guía debe comprobar la altura de la unión. A Y 117, la zona 30 termina en X 262 y la zona 39 comienza en X 378. El borde central solo es transitable a Y 53 por las zonas 28 y 40. Proyectar el destino X 304 sobre X 262 permitía encontrar una ruta larga por la planta superior, aunque el clic en X 323 llevaba a X 378 sin cruzar. La guía comprueba ahora que la proyección en X 320 siga en X 320 y esté a un máximo de 14 píxeles de la altura indicada. Queda comparar la duración del desplazamiento de 20 pasos, los umbrales tras reajustar la posición y las rutas iniciadas fuera de ambas zonas.
 
+## Retirada de una mitad al terminar el cruce
+
+[LS203](../src/salas/DISK_0006/LE/LF_0039/RO/LS_0203.sc) espera a la cámara y al protagonista. Si la cámara acaba en X 160 se sustituye el este mediante LS201. Si acaba en X 480 se sustituye el oeste mediante LS200.
+
+| Mitad retirada | Entrada que se olvida (variable 265) | Llamadas a LS213 | Comprobación de la variable 169 |
+| --- | --- | --- | --- |
+| [Oeste, LS200](../src/salas/DISK_0006/LE/LF_0039/RO/LS_0200.sc) | 507 o 509 en 0024–003C | 0110–01A0 con lado 0 | 01A9–01AF |
+| [Este, LS201](../src/salas/DISK_0006/LE/LF_0039/RO/LS_0201.sc) | 508, 510 o 538 en 0024–0048 | 013D–01CD con lado 1 | 01D6–01DC |
+
+[LS213](../src/salas/DISK_0006/LE/LF_0039/RO/LS_0213.sc) comprueba la X del objeto. Con lado 0 solo retira los objetos con X menor que 320. Con lado 1 retira los de X mayor o igual que 320. Las órdenes 0028 y 002F desplazan el objeto fuera de la escena y ponen su estado a 0. Cada guion llama 17 veces a LS213 para 13 identificadores distintos. Son 501, 511, 521, 526, 532, 534, 539, 541, 547, 549, 551, 553 y 563. Los cuatro comprendidos entre 547 y 553 aparecen dos veces. Las demás capas de las piezas originales se retiran directamente en LS200 o LS201.
+
+En [Catacombs](../game/puzzles/laberinto.hpp), `advanceCamera` elimina la referencia de entrada de la mitad sustituida antes del nuevo sorteo. Si el último detalle examinado estaba en esa mitad, borra su identidad (169) y conserva el contador de reacciones (290). Así, volver a encontrar el mismo objeto permite avanzar a la siguiente respuesta. La cueva fija 538 sigue disponible aunque deje de ser la entrada. `rebuild` recompone las zonas y los objetos seleccionables a partir de las dos piezas vigentes y `drawPieces` dibuja solo sus capas. El motor no reproduce el desplazamiento intermedio fuera del fondo.
+
+El guardado admite una entrada 0 tras el cruce. Al leer una partida antigua en la sala 39, [partida.hpp](../game/partida.hpp) descarta una entrada de la mitad opuesta o ausente del par y un último detalle que ya no existe. Mantiene el destino válido del navegante y la semilla. Si un objeto retirado reapareció con el mismo identificador en la misma mitad antes de guardar, los campos antiguos no permiten distinguir las dos apariciones.
+
+[La prueba del laberinto](../tests/mapas_laberinto.cpp) comprueba la retirada y la conservación de las manos 541 en los dos sentidos del cruce, las referencias a las entradas 509, 508 y 538, la recarga y el rechazo de 905 como entrada. Las 30 parejas originales no repiten un mismo identificador de capa en ambas mitades a la vez. En diseños personalizados que dupliquen un detalle, el guardado solo distingue el identificador.
+
 ## Colores y regreso
 
 En la sala 65, EN 0064–006A inicia SC171, SC169 y LS204. El guion SC169 asigna los índices 3, 2 y 10 en tres fases de dos esperas cada una. LS204 arranca SC170 cuando el centro de cámara supera 304 y lo detiene por debajo de 304. Justo en 304 mantiene el estado anterior, salvo al entrar, cuando ya arranca el ciclo. SC170 cambia los índices 1, 9 y 11 tras cada espera. En 39, EN 0072–0078 inicia ambos ciclos sin consultar la cámara. EX de 39 y 65 detiene los dos y restablece los colores. La implementación conserva la paleta fuente, usa una copia durante el dibujo y la descarta al terminar cada fotograma.

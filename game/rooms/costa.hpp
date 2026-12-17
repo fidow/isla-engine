@@ -1354,7 +1354,13 @@ class Coast : public Mirador {
             }
             return;
         }
-        if(location==Location::House){house.interact(object.id,verb,hero);return;}
+        if(location==Location::House){
+            if(object.id==477){
+                if(verb==Open||verb==Close)setDoor(pole.doorOpen,verb==Open);
+                if(verb==Walk&&pole.doorOpen)leaveHouse();
+            }else house.interact(object.id,verb,hero);
+            return;
+        }
         if(location==Location::Jail){
             if((object.id==413||object.id==925)&&verb==Walk){
                 if(prison.mugs.otisFree&&!hideoutSeen){
@@ -1443,7 +1449,7 @@ class Coast : public Mirador {
         if(object.id==596||(object.id==606&&verb!=Look)){
             if(verb==Open||verb==Close)setDoor(pole.doorOpen,verb==Open);
             if(verb==Walk&&pole.doorOpen){
-                pole.doorOpen=false;
+                // SC 25 abre 596 y 477 a la vez. EN 37 no las cierra.
                 arrive(Location::House,hook::approach477,hook::approach477);
                 house.enter(hero,plunge.hasLetter);
             }
@@ -1922,6 +1928,12 @@ public:
         if(state==open)return;
         state=open;
         effects.play(open?sounds::effect0002:sounds::effect0003);
+    }
+    void leaveHouse(){
+        effects.stop(sounds::effect0004);
+        // EN 48 espera dos ciclos antes de cerrar las dos caras de la puerta.
+        pole.phase=shore::Pole::Phase::Returning;pole.tick=0;
+        arrive(Location::Shore,shore::approach596,shore::approach596);
     }
     store::Trail trail;
     store::Visit visitAtHouse;
@@ -2581,6 +2593,7 @@ public:
             else if(pending->id==447)pendingAction=churchOpen?Verb::Close:Verb::Open;
             else if(pending->id==381)pendingAction=town.shopOpen?Verb::Close:Verb::Open;
             else if(pending->id==596||pending->id==606)pendingAction=pole.doorOpen?Verb::Close:Verb::Open;
+            else if(pending->id==477)pendingAction=pole.doorOpen?Verb::Walk:Verb::Open;
             else if(pending->id==486)pendingAction=house.phase==hook::House::Phase::Bird?Verb::Use:Verb::Open;
             else if(pending->id==396)pendingAction=Verb::Talk;
             else if(location==Location::Fortune)pendingAction=Verb::Look;
@@ -2812,10 +2825,7 @@ public:
             bool busy=house.busy();
             auto previous=house.phase;
             if(house.step(hero,screen,carla.recruited&&prison.mugs.otisFree)){
-                effects.stop(sounds::effect0004);
-                // EN de la sala 48 conserva la puerta exterior dos ciclos al volver de la casa.
-                pole.doorOpen=true;pole.phase=shore::Pole::Phase::Returning;pole.tick=0;
-                arrive(Location::Shore,shore::approach596,shore::approach596);return;
+                leaveHouse();return;
             }
             if(previous!=house.phase){
                 using Phase=hook::House::Phase;
@@ -3130,7 +3140,7 @@ public:
         if(location==Location::Foyer)estateState.drawFoyer(screen);
         if(location==Location::Jail)prison.draw(screen);
         if(location==Location::Fortune)voodoo.draw(screen,town.shopOpen);
-        if(location==Location::House)house.draw(screen);
+        if(location==Location::House)house.draw(screen,pole.doorOpen);
         if(location==Location::Shipyard)yard.draw(screen);
         if(location==Location::Shore&&pole.doorOpen)screen.tile(shore::door,{232,40},0);
         if(location==Location::Foyer&&prison.idol)screen.tile(estate::foyer::img887,{544,16},0);

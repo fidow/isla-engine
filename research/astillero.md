@@ -43,7 +43,7 @@ EN inicia LS 205 en 002E antes de comprobar la compra y la aparición de Stan. C
 | 429–455 | 699–707 |
 | Desde 456 | 699–710 |
 
-En `game/rooms/astillero.hpp` cada terna de imágenes comparte un estado. El centro es el desplazamiento horizontal más 160. El generador pseudoaleatorio es propio y no se ha contrastado la secuencia exacta de imágenes con una ejecución original. Los tres bloques conservan cobertura parcial.
+En `game/rooms/astillero.hpp` cada terna de imágenes comparte un estado. El centro es el desplazamiento horizontal más 160. Los sorteos usan los dos registros de ScriptRandom. Con los valores iniciales y centro 240, la primera pasada extrae 699, 701, 701 y 699. La segunda aparición de 701 se descarta, pero consume un sorteo. La prueba comprueba ambos registros tras dos pasadas. El estado del generador es local a los banderines. Falta comparar la secuencia con DOS en una partida que incluya sorteos de otros guiones. Los tres bloques conservan cobertura parcial.
 
 ## Accesos 680 y 681
 

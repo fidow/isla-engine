@@ -84,6 +84,26 @@ with server(0) as http,sync_playwright() as pw:
                 assert int(page.input_value('#crossSeed'))==result['seed']
                 page.select_option('#entryDoor','508')
                 assert page.evaluate('paths.guideTarget') is None
+    # Al salir por el oeste se retira la mitad oriental, y viceversa.
+    for x,y,entry,remaining in [(600,110,538,0),(43,114,509,0),(600,110,507,507),(43,114,508,508)]:
+        page.click('#layersTab')
+        page.select_option('#pair','3-11')
+        page.click('#pathsTab')
+        page.click('#crossing')
+        page.set_checked('#guideHead',True)
+        page.select_option('#entryDoor',str(entry))
+        page.locator('#map').scroll_into_view_if_needed()
+        box=page.locator('#map').bounding_box()
+        page.mouse.click(box['x']+(x+.5)*box['width']/640,box['y']+(y+.5)*box['height']/144)
+        with page.expect_response('**/preview-path') as route:
+            page.click('#lowerPass')
+        assert route.value.ok,route.value.text()[:150]
+        assert route.value.json()['nextEntry']==remaining
+        page.wait_for_selector('#cameraPreview:visible',timeout=8000)
+        page.focus('#walkTime')
+        page.keyboard.press('End')
+        page.click('#continueCross',timeout=4000)
+        assert page.input_value('#entryDoor')==str(remaining)
     assert not errors,errors
     browser.close()
     http.shutdown()
