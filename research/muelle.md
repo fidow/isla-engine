@@ -1,5 +1,7 @@
 # Regreso al muelle desde el primer plano
 
+La [transición por bloques](efecto_muelle.md) se selecciona antes de ejecutar la salida del primer plano.
+
 La sala 83 muestra el primer plano del muelle. La sala 33 contiene la vista panorámica de 1008 × 144 píxeles. En ambas hay un LS 201. En la sala 83 corresponde al encuentro tras salir del agua y en la sala 33 regula la cámara al regresar. Los desplazamientos de los [listados](cobertura.csv) se expresan en hexadecimal.
 
 ## Cómo se identifica la sala anterior

@@ -3387,6 +3387,7 @@ public:
         if(hidden&&!crossing.hidesVerbs())finishPassageCutscene();
     }
     void advanceScene(){
+        plunge.reveal.step();
         if(dockPasser.active()){
             plunge.theme.step();
             dockPasser.step(room(),doorOpen,[&](bool open){setDoor(doorOpen,open);});
@@ -4013,6 +4014,7 @@ public:
         else if(supplies.launch>0){} // El traje 80 sustituye al protagonista.
         else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
         else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
+        if(location==Location::Dock&&!crossing.reduceFlashes)plunge.reveal.cover(screen,144);
         if(woods::contains(int(location)))fireflies.draw(screen);
         if(visitAtHouse.active()){
             visitAtHouse.exterior(screen,hero,trail.room()!=0);

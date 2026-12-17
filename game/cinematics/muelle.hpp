@@ -3,6 +3,7 @@
 #include "engine/inventory/actions.hpp"
 #include "game/rooms/isla.hpp"
 #include "game/cinematics/fauna.hpp"
+#include "engine/graphics/room_reveal.hpp"
 #include "game/cinematics/aire.hpp"
 #include "game/cinematics/paseantes.hpp"
 
@@ -50,6 +51,17 @@ struct PierMusic {
 };
 struct Fall {
     PierMusic theme;
+    RoomReveal reveal;
+    void enterCloseup(){
+        // EN 83, 0023. La salida es directa y la próxima entrada se disuelve.
+        reveal.next=RoomReveal::Style::Dissolve;
+    }
+    void leaveCloseup(){
+        // La entrada se elige antes de EX 83. EX vuelve a la entrada directa
+        // para la siguiente sala sin anular la que acaba de seleccionarse.
+        reveal.begin();
+        reveal.next=RoomReveal::Style::Direct;
+    }
     Fauna fauna;
     Passers passers;
     void checkMusic(){
@@ -137,14 +149,18 @@ struct Fall {
         switch(phase){
         case Door:phase=Excuse;break;
         case Excuse:case Reply:
-            phase=Threat;
+            enterCloseup();phase=Threat;
             player.pos={136,121};player.facing=Left;
             sheriff.pos={176,121};sheriff.facing=Left;
             for(auto key:{"end","trouble","plans","interfere","goodbye"})say(key);
             break;
         case Threat:phase=Throw;player.tick=sheriff.tick=0;break;
         case Throw:phase=Farewell;say("lucky");break;
-        case Farewell:fauna.start();phase=Tied;player.pos={150,130};player.facing=Front;player.tick=0;break;
+        case Farewell:
+            // SC 62, 024A, restablece ambos efectos antes de seguir al actor.
+            reveal.next=RoomReveal::Style::Direct;
+            leaveCloseup();
+            fauna.start();phase=Tied;player.pos={150,130};player.facing=Front;player.tick=0;break;
         case Oath:hasLetter=true;[[fallthrough]];
         case Reunion:phase=Pier;player.path.clear();player.pos={abducted?160:185,121};player.facing=Front;break;
         case Sailing:case News:
@@ -170,6 +186,7 @@ struct Fall {
         next();
     }
     void kidnapping(bool wet,bool east=false){
+        enterCloseup();
         fromWater=wet;abducted=true;
         phase=Sailing;ticks=0;
         player.pos={wet?245:east?345:-25,121};
@@ -182,6 +199,7 @@ struct Fall {
         memory.acquire(tavern::Trial::Idol);
         if(memory.allTrials())kidnapping(true);
         else{
+            enterCloseup();
             player.pos={245,121};player.path={{160,121}};
             phase=Reunion;lady.path={{212,121}};
             for(auto key:{"easy","pants","leaders","alive","governor","speak","finish","rescue","me","like",
@@ -292,7 +310,7 @@ struct Fall {
             }
             break;
         case Emerge:if(ticks>=12)surface(memory);break;
-        case Exit:if(player.path.empty())phase=Idle;break;
+        case Exit:if(player.path.empty()){leaveCloseup();phase=Idle;}break;
         default:break;
         }
     }

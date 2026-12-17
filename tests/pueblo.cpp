@@ -4106,6 +4106,30 @@ int main(){
     game.skip();
     CHECK(game.plunge.phase==Fall::Pier&&!game.music());
     {
+        Fall transition;
+        transition.enterCloseup();
+        transition.leaveCloseup();
+        auto& effect=transition.reveal;
+        CHECK(effect.active()&&effect.next==isla::RoomReveal::Style::Direct);
+        CHECK(effect.offset[0]==8&&effect.offset[1]==39&&effect.order[0]==1&&effect.order[1]==14);
+        auto surface=std::make_unique<isla::Screen>(game.screen);
+        constexpr auto paint=0xffabcdefu;
+        surface->pixels.fill(paint);
+        effect.cover(*surface,144);
+        for(int i=0;i<320*200;++i)CHECK(surface->pixels[i]==(i<320*144?0xff000000u:paint));
+        effect.step();
+        surface->pixels.fill(paint);
+        effect.cover(*surface,144);
+        for(int y=0;y<144;++y)for(int x=0;x<8;++x)
+            CHECK(surface->pixels[320*y+x]==((y/4==6||y/4==16)?paint:0xff000000u));
+        for(int i=1;i<10;++i)effect.step();
+        CHECK(!effect.active());
+        transition.enterCloseup();
+        transition.phase=Fall::Farewell;
+        transition.skip();
+        CHECK(transition.phase==Fall::Tied&&!effect.active()&&effect.next==isla::RoomReveal::Style::Direct);
+    }
+    {
         Fall reunion;
         tavern::Memory progress;
         reunion.surface(progress);

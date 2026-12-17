@@ -68,18 +68,53 @@ with sync_playwright() as pw:
     page.wait_for_timeout(4700)
     snap('pier-return')
     press('Escape')
-    click(315,120)
-    page.wait_for_timeout(2300)
-    result=save(33).split()
-    assert result[3]=='566' and result[-2:]==['DOCK','566'],result
-    previous=result[:-2]
-    assert previous[-14]=='2' and previous[-93]=='1',result
     # Franja única del paisaje del muelle. Evita la puerta, el personaje
     # y los avisos de guardado y distingue el encuadre fijo del centrado.
     palette=[bytes.fromhex(c) for c in json.loads((root/'assets/palettes/0033.json').read_bytes())]
     with Image.open(root/'assets/backgrounds/0033.png') as bg:
         strip=bg.crop((552,52,872,72))
         reference=b''.join(palette[i] for i in strip.getdata())
+    # Muestrear en el navegador para no perder la disolución de diez pasos
+    # entre capturas. Cada uno de los 200 bloques debe estar entero o tapado.
+    canvas.evaluate("""(src,ref)=>{
+        const sample=document.createElement('canvas');
+        sample.width=320; sample.height=200;
+        const ctx=sample.getContext('2d',{willReadFrequently:true});
+        ctx.imageSmoothingEnabled=false;
+        const counts=window.dockBlocks=[];
+        window.dockTimer=setInterval(()=>{
+            ctx.drawImage(src,0,0,320,200);
+            const rgba=ctx.getImageData(0,52,320,20).data;
+            const shown=new Set(),covered=new Set();
+            let count=0;
+            for(let x=0;x<320;x+=8)for(let y=0;y<20;y+=4){
+                const start=4*(320*y+x);
+                let match=true,solid=true;
+                for(let dy=0;dy<4;dy++)for(let dx=0;dx<8;dx++){
+                    const p=320*(y+dy)+x+dx;
+                    for(let c=0;c<3;c++){
+                        if(rgba[4*p+c]!==ref[3*p+c])match=false;
+                        if(rgba[4*p+c]!==rgba[start+c])solid=false;
+                    }
+                }
+                if(match){shown.add(x);count++}
+                else if(solid)covered.add(x);
+                else return;
+            }
+            if(count===200 || (shown.size>=6 && covered.size>=6)){
+                if(count!==counts.at(-1))counts.push(count);
+                if(count===200)clearInterval(window.dockTimer);
+            }
+        },12);
+    }""",list(reference))
+    click(315,120)
+    page.wait_for_timeout(2300)
+    blocks=page.evaluate("()=>{clearInterval(window.dockTimer);return window.dockBlocks}")
+    assert len(blocks)>=3 and blocks==sorted(set(blocks)) and blocks[-1]==200,(blocks,errors)
+    result=save(33).split()
+    assert result[3]=='566' and result[-2:]==['DOCK','566'],result
+    previous=result[:-2]
+    assert previous[-14]=='2' and previous[-93]=='1',result
     def check_camera(name):
         snap('pier-'+name)
         assert frame(name).crop((0,52,320,72)).tobytes()==reference,(name,errors)

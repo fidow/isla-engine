@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.89 · Regreso al muelle por bloques
+
+Al salir del primer plano, el muelle aparece en bloques de 8 × 4. La caída al agua y el modo de destellos reducidos conservan el cambio directo. El [análisis de la transición](research/efecto_muelle.md) documenta el orden de selección, la comprobación binaria y las diferencias de ritmo y de estado aleatorio.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasó `muelle.py`. Tras un fallo intermitente con la espera fija, `transeunte_muelle.py` comprobó la imagen de la puerta cerrada en tres ejecuciones consecutivas.
+
+Hay 1.648 de 1.649 bloques con alguna revisión y 1.140 de 1.152 bloques con instrucciones vinculados parcialmente al código. Otros 11 gestionan recursos. Queda [SC 13](research/sc13.md) sin vincular. La equivalencia funcional global sigue sin medirse.
+
 ## 0.62.88 · Entregas en conversaciones creadas en el editor
 
 El [campo Entregar objeto](editor/README.md#entregar-un-objeto-a-un-personaje) permite asociar una pregunta con un objeto disponible. En F7, los personajes se orientan, realizan el gesto de SC 10 y cambian la propiedad del objeto antes de la respuesta. El inspector muestra al receptor y permite pausar la secuencia.

@@ -450,6 +450,7 @@ partial(53,'LS217',pier,'Intercepción al abrir la puerta, cuatro respuestas y t
 partial(83,'LS202',pier,'Partida del barco y retorno posterior del vigía al mirador')
 partial(83,'LS203',pier,'Encuentro con el vigía, entrega de la carta y música del juramento al volver del agua')
 partial(83,'OC940',pier,'Lectura de la carta en costa.hpp')
+partial(83,'EX',pier,'Restablece entrada directa tras elegir la disolución de 83 a 33 en engine/graphics/room_reveal.hpp. SC 62 cancela la disolución al caer al agua')
 partial(83,'EN SC62 OC862 OC863',pier,'Caída, regreso, conversación según pruebas y salidas')
 partial(83,'LS201',pier,'Reencuentro tras salir del agua y entrada musical durante el diálogo con la gobernadora')
 partial(42,'EX',pier,'Salida del agua y recuperación del movimiento, los colores y los controles del muelle')

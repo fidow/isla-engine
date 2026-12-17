@@ -96,8 +96,14 @@ with sync_playwright() as pw:
         while not camera(frame(),left):
             assert monotonic()<until,('Cámara al caminar',left)
             page.wait_for_timeout(50)
-    page.wait_for_timeout(450)
-    assert frame().crop((8,80,48,136)).tobytes()==closed.tobytes(),'La puerta 437 quedó abierta'
+    # La cámara puede llegar al límite mientras el personaje aún tapa la puerta.
+    until=monotonic()+2
+    while True:
+        image=frame()
+        if camera(image,688) and image.crop((8,80,48,136)).tobytes()==closed.tobytes():
+            break
+        assert monotonic()<until,'No se vio la puerta 437 cerrada al volver'
+        page.wait_for_timeout(50)
     key('F9')
     assert slot()==original
     page.evaluate("localStorage.removeItem('isla.coast.save')")
