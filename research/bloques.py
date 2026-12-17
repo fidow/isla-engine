@@ -107,6 +107,29 @@ def cache_ops(payload):
         ops.append((names[action],number))
     return ops
 
+def cache_plan(payload):
+    """Reconoce órdenes lineales o dos guardas que saltan al mismo terminador."""
+    start=0
+    lines=[]
+    if len(payload)>=18 and payload[:3]==bytes.fromhex('68 00 00'):
+        # isScriptRunning escribe VAR_RESULT. Ambas guardas deben saltar al fin.
+        script=payload[3]
+        end=len(payload)-1
+        lines.append(f'0000: VAR_RESULT = isScriptRunning({script});')
+        for offset,var,label in ((4,0,'VAR_RESULT'),(9,51,'VAR_FIXEDDISK')):
+            opcode,operand,skip=struct.unpack_from('<BHh',payload,offset)
+            if opcode!=0xa8 or operand!=var or offset+5+skip!=end:
+                return None
+            lines.append(f'{offset:04X}: unless ({label}) goto {end:04X};')
+        start=14
+    ops=cache_ops(payload[start:])
+    if not ops:
+        return None
+    lines.extend(f'{start+i*3:04X}: Resource.{action}({n});' for i,(action,n) in enumerate(ops))
+    stop='halt' if payload[-1]==0 else 'stopObjectCode'
+    lines.append(f'{len(payload)-1:04X}: {stop}();')
+    return lines,ops,payload[3] if start else None
+
 def classify(name,body,text):
     rows=text.splitlines()
     require(len(rows)>=3 and rows[0].startswith('header ') and rows[1].startswith('# '),name)
@@ -132,11 +155,9 @@ def classify(name,body,text):
         expected={0:'0000: halt();',160:'0000: stopObjectCode();'}
         require(len(rows)==4 and rows[2]==expected.get(body[-1]),name)
         return STOP
-    ops=cache_ops(body[len(header):]) if kind!='OC' else []
-    if ops:
-        lines=[f'{i*3:04X}: Resource.{action}({n});' for i,(action,n) in enumerate(ops)]
-        stop='halt' if body[-1]==0 else 'stopObjectCode'
-        lines.append(f'{end-1:04X}: {stop}();')
+    plan=cache_plan(body[len(header):]) if kind!='OC' else None
+    if plan:
+        lines,_,_=plan
         require(rows[2:-1]==lines,name)
         return CACHE
     return CONTROL
@@ -163,7 +184,10 @@ def audit(base=root):
             path=folder/(name+'.sc')
             result=classify(name,body,path.read_text('utf8'))
             if result==CACHE:
-                for action,n in cache_ops(body[7 if name.startswith('LS') else 6:]):
+                _,ops,guard=cache_plan(body[7 if name.startswith('LS') else 6:])
+                if guard is not None:
+                    require(guard in scripts,(number,name,guard))
+                for action,n in ops:
                     folders={'Costume':['assets/animations'],'Room':['game/rooms'],
                              'Sound':['assets/sounds','assets/music']}
                     if action.endswith('Script'):

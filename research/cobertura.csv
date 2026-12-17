@@ -82,7 +82,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 38,OC_0498,parcial,game/rooms/costa.hpp,Mirar al vigía y hablar con él por defecto cuando está presente,src/salas/DISK_0001/LE/LF_0038/RO/OC_0498.sc,eaf649a5bbbd223e7b960ee9b05364e07847740001a5c18f0ac72cca03889d03
 38,SC_0117,parcial,game/cinematics/barco.hpp,Primera salida del bar,src/salas/DISK_0001/LE/LF_0038/SC_0117.sc,c1d37376681887d7e750c869f5845a4dc7250b30d7cfc026ad9fabdfcb7d436c
 38,SC_0118,parcial,game/cinematics/barco.hpp,Escondrijo de LeChuck tras reclutar al primer tripulante,src/salas/DISK_0001/LE/LF_0038/SC_0118.sc,3555185dbaf2e38213a896e1d4b220cf8a50669d28ef83018f057c6b8dadc0c4
-44,EN,sin revisar,,,src/salas/DISK_0001/LE/LF_0044/RO/EN.sc,83b6a87303b25e6fd4a011baaac81f0b8c5360095de4ddc7658a9d51af5555bb
+44,EN,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0001/LE/LF_0044/RO/EN.sc,83b6a87303b25e6fd4a011baaac81f0b8c5360095de4ddc7658a9d51af5555bb
 44,EX,solo gestión de recursos,,Solo gestión de recursos. Órdenes y referencias cotejadas con la copia y el catálogo,src/salas/DISK_0001/LE/LF_0044/RO/EX.sc,128357c32960558cf0bf7037b93a71b4e31b05e8eeccc3f379908329db6c78dc
 44,OC_0721,parcial,game/rooms/costa.hpp,Lectura y uso de la camiseta de esgrima,src/salas/DISK_0001/LE/LF_0044/RO/OC_0721.sc,5ddf40d13b664383cefd5170deeba24af77ff975683d7a6e825a5327f3adf189
 61,EN,parcial,game/rooms/carla.hpp,"Residencia, saludo con retrato y pausas, requisitos, combate y recompensa",src/salas/DISK_0001/LE/LF_0061/RO/EN.sc,e7b96d5d293df18295d897b9adcc696a94ce7671f16d45bd134373ee887f63e0

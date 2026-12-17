@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.83 · Precarga condicional del traje de lectura
+
+La auditoría reconoce la [entrada de la sala 44](research/lector44.md) y valida los dos saltos a la terminación. El verificador de la carta prueba las cuatro combinaciones de condiciones y rechaza 16 alteraciones individuales del bloque. El motor ya incorpora el traje al compilar. No se ha cambiado el comportamiento de la partida.
+
+El inventario registra 1.643 de 1.649 bloques con revisión catalogada. De los 1.152 bloques con instrucciones, 1.135 mantienen una asociación parcial con el código, 11 gestionan recursos y 6 quedan pendientes. Entre ellos, [SC 13](research/sc13.md) sigue sin una llamada de inicio confirmada.
+
 ## 0.62.82 · Inspector de variables en F8
 
 El botón Variables y la tecla V abren 15 páginas de consulta en la partida normal y en las escenas de prueba. Las coordenadas aparecen en la primera página. La lista de ingredientes distingue lo que ya se ha echado en la olla de lo que se lleva en el inventario.

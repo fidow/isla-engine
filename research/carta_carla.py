@@ -3,7 +3,7 @@ import json
 import struct
 import sys
 from PIL import Image
-from bloques import children, index_disks, read_block, require, root, transform
+from bloques import cache_plan, children, index_disks, read_block, require, root, transform
 from vestuario import extract
 
 sys.path.insert(0,str(root))
@@ -36,6 +36,26 @@ def costume(folder):
                     sprite.tobytes()==image.crop((x,y,x+frame['w'],y+frame['h'])).tobytes(),('celda',i))
 
 
+def check_entry(payload):
+    _,ops,guard=cache_plan(payload)
+    require(guard==136 and ops==[('lockCostume',68),('loadCostume',68)],'reserva de CO 68')
+    for active in (False,True):
+        for fixed in (False,True):
+            # Seguir los desplazamientos físicos de los dos saltos, incluso si
+            # la primera condición impide consultar el tipo de almacenamiento.
+            pc=4
+            for value in (active,fixed):
+                if pc==len(payload)-1:
+                    break
+                skip=struct.unpack_from('<h',payload,pc+3)[0]
+                pc+=5+(0 if value else skip)
+            require(pc==(14 if active and fixed else 20),(active,fixed,pc))
+    for pos in (0,1,2,4,5,6,7,8,9,10,11,12,13,14,17,20):
+        damaged=bytearray(payload)
+        damaged[pos]^=1
+        require(cache_plan(damaged) is None,('acepta alteración en EN 44',pos))
+
+
 def main():
     folder = root/'MONKEY'
     records = index_disks(folder)
@@ -55,6 +75,7 @@ def main():
             and give[0x8c:0xa2]==h('f4000001000240 04000020000800 b7024050810140ff'),'SC 2')
     host = body(61,'OC_0720')
     require(h('505900') in host[19:38] and host[0x59:0x60]==h('0a88810040ff00'),'OC 720')
+    check_entry(body(44,'EN'))
     require(body(44,'EN')==h('68000088 a800000b00 a833000600 0c0b44 0c0344 00')
             and body(44,'EX')==h('0c0f44 00'),'traje en LF 44')
     require(body(61,'EN')[0x55:0x73]==h(

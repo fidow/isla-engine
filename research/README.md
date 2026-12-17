@@ -338,9 +338,9 @@ La presencia del índice en el atlas no demuestra que aparezca en cada fotograma
 
 ## Bloques dedicados a la gestión de recursos
 
-`bloques.py` identifica secuencias lineales de órdenes 0C con identificador inmediato y terminador 00 o A0. Comprueba los desplazamientos, el tipo de operación y cada identificador contra el listado. Contrasta los guiones con el índice físico y las salas, sonidos, música y trajes con los JSON. No se presupone que una referencia válida demuestre que el recurso se reproduce con fidelidad. Una condición, un salto o una operación desconocida excluyen el bloque de esta categoría. Por eso se incluye EX 44 y queda pendiente EN 44.
+`bloques.py` identifica secuencias lineales de órdenes 0C con identificador inmediato y terminador 00 o A0. Comprueba los desplazamientos, el tipo de operación y cada identificador contra el listado. Contrasta los guiones con el índice físico y las salas, sonidos, música y trajes con los JSON. No se presupone que una referencia válida demuestre que el recurso se reproduce con fidelidad. También reconoce la precarga condicional de [EN 44](lector44.md). La consulta de un guion activo escribe VAR_RESULT y las dos comprobaciones deben saltar exactamente al terminador. Se comprueba que el guion existe y se descarta cualquier otra forma de salto. `python research/carta_carla.py` contrasta las cuatro combinaciones de condiciones y rechaza alteraciones de los operandos y desplazamientos.
 
-Los diez bloques se cuentan como revisados y se mantienen en el denominador de 1152 bloques con instrucciones. No se les asigna una implementación C++ ficticia. El motor usa recursos compilados y no necesita replicar las reservas de memoria de DOS.
+Los once bloques se cuentan como revisados y se mantienen en el denominador de 1152 bloques con instrucciones. No se les asigna una implementación C++ ficticia. El motor usa recursos compilados y no necesita replicar las reservas de memoria de DOS.
 
 ## Detección de patrones
 

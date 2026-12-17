@@ -56,6 +56,12 @@ def analyse():
             if not only_stop(source.decode('latin1')):raise ValueError(ref)
             stops.append(ref)
         elif state==CACHE:
+            if code and code[0].startswith('VAR_RESULT = isScriptRunning('):
+                end=f'{14+3*(len(code)-4):04X}'
+                if (not re.fullmatch(r'VAR_RESULT = isScriptRunning\([0-9]+\);',code[0])
+                    or code[1:3]!=tuple(f'unless ({var}) goto {end};' for var in ('VAR_RESULT','VAR_FIXEDDISK'))):
+                    raise ValueError(ref)
+                code=code[3:]
             if len(code)<2 or code[-1] not in ('halt();','stopObjectCode();') or not all(
                 re.fullmatch(r'Resource[.](?:load|lock|unlock)(?:Costume|Script|Room|Sound)[(][0-9]+[)];',s)
                 for s in code[:-1]):raise ValueError(ref)

@@ -6,6 +6,8 @@ El editor permite comparar los fondos fijos. En el modo 4 falta contrastar los c
 
 En el saludo de Carla queda comparar en DOS las pausas, la iluminación y la vuelta a la conversación después del primer plano.
 
+En [SC 13](research/sc13.md) queda comprobar si alguna llamada indirecta activa el reinicio periódico del contador. Contrastar en DOS el uso cruzado de la cacerola y los doblones antes de reproducir sus tiempos.
+
 En casa de Carla falta comparar con DOS los movimientos al leer la carta, la vuelta al exterior y la ruta para equipos sin disco duro.
 
 En los retratos del bar queda contrastar la cadencia con DOS y aclarar si alguna ruta inicia LS 201 de la sala 82 o activa el objeto 897 de la sala 81.
