@@ -8,6 +8,12 @@ La fuente de evidencia es la copia de MONKEY del usuario. Estos scripts se usan 
 
 Cada fila representa una entrada de verbo. Un objeto puede compartir una misma respuesta entre varios verbos. La columna `bloque` refleja el estado del bloque completo. Una clave vacía puede corresponder a texto construido en C++, anidado o modificado. Una coincidencia tampoco garantiza la interacción. Para la bodega, `python tests/respuestas.py` verifica las siete claves nuevas y la prueba nativa de depuración acciona los objetos. [Detalle de la bodega](bodega.md).
 
+## Entregas y espera en la tienda
+
+OC 408 lleva el objeto ofrecido a LS 210. Con un artículo pendiente de pago se inicia LS 211. Los ya pagados se conservan. La nota de crédito produce una intervención del protagonista y dos páginas del tendero. LS 208 retira el cartel y la campanilla al volver el tendero. La implementación condiciona ambos puntos interactivos y su dibujo a la presencia del personaje.
+
+LS 212 espera 900 unidades y después intervalos de 600 a 1.200. Excluye la oferta de cada artículo pagado y reserva el reproche por robo para después de la intervención de LS 204 al intentar salir sin pagar con el tendero ausente. El juego usa una secuencia pseudoaleatoria propia y reinicia la espera al entrar o cargar. Las pruebas nativas comprueban los textos, los intervalos y que los comentarios no bloqueen las acciones. Falta comparar la cadencia y el orden exacto con DOS.
+
 ## Luces del bosque
 
 En la sala de archivo 58, EN 002C–0035 carga el traje 114 e inicia LS 201 para los actores 3 y 4. La altura de partida está entre 40 y 140 y los destinos posteriores entre 60 y 120. LS 201 elige otra dirección al llegar o después de diez pasos. LS 202 espera entre 0 y 60 unidades antes de encender la primera luz. Tras seis pausas comprueba la distancia. Mientras sea de 40 o menos no inicia el siguiente destello. Después de la primera secuencia vuelve a 0017 con el traje oculto.
@@ -28,7 +34,7 @@ En LS 200 la rama de entrega distingue a los actores 3 y 4. La respuesta negativ
 
 ## Trazabilidad
 
-De los 1.649 bloques, 985 tienen cobertura parcial y 664 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 167 con lógica por revisar. Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
+De los 1.649 bloques, 988 tienen cobertura parcial y 661 siguen sin revisar. Entre los pendientes hay 466 sin instrucciones visibles, 31 con una sola instrucción de terminación y 164 con lógica por revisar. Véase el [vuelo a la isla](vuelo_isla.md). Véase el [inventario de plátanos](platanos.md). Los [encuentros de Herman](herman.md) enlazan la cima, la charca, la explanada, las tres playas y el fuerte. Véanse las [caídas del desenlace](caidas.md). Véase la [salida del invitado de la iglesia](iglesia.md).
 
 Ejecuta `python research/cobertura.py --check` para comprobar los enlaces y los hashes SHA-256 de los 1.649 listados de src/salas contra cobertura.csv. El índice contiene 939 OC, 376 LS, 170 SC, 82 EN y 82 EX. La sala de archivo es la que contiene físicamente el bloque. Los guiones globales pueden intervenir en otras escenas.
 

@@ -801,3 +801,7 @@ Los claros 201 a 220 usan el traje 114. La imagen se edita en `assets/sprites/01
 ## Excavación del tesoro
 
 `game/cinematics/tesoro.hpp` controla las pausas, la cámara, los dos trajes y los sonidos. La animación continúa durante las panorámicas. Los sonidos editables están en `assets/sounds/0059.json` y `assets/sounds/0060.json`. Escape interrumpe el primer efecto y conduce al mismo cierre que el recorrido normal. El cierre ignora nuevos saltos. La camiseta y la prueba del tesoro se registran al terminar la acción 7. Las partidas se vuelven a habilitar en ese momento.
+
+## Entregas en la tienda
+
+Usa «Dar», elige un artículo y pulsa sobre el tendero. Los diálogos se editan en `game/dialogues/tienda.json`. La pala pagada usa `returnShovel`. La nota alterna `fool` y `retort`. Las respuestas de espera se muestran al cabo de 15 segundos, con intervalos posteriores de 10 a 20 segundos. Los mensajes de espera son independientes del menú de compra. El marcador opcional `@CAUGHT` de la partida conserva el intento de salir sin pagar mientras el encargado estaba fuera.

@@ -4,6 +4,104 @@
 #include <sstream>
 using namespace lookout;
 #define CHECK(x) do{if(!(x)){std::cerr<<"Error "<<__LINE__<<" "<<#x<<"\n";std::exit(1);}}while(0)
+static void checkShopRemarks(const Coast& source){
+    using namespace store;
+    auto visit=loadGame(saveGame(source));
+    CHECK(visit&&visit->location==Location::Store);
+    auto& owner=visit->shop;
+    CHECK(!owner.away&&!owner.active()&&owner.spade.paid);
+    auto visible=[&](Point p,int id){
+        auto hit=owner.hit(p);
+        return hit&&hit->id==id;
+    };
+    CHECK(!visible({250,108},412)&&!visible({267,115},932));
+    for(int tick=0;tick<449;++tick)visit->step();
+    CHECK(owner.remarks.empty());
+    visit->step();visit->draw();
+    CHECK(!owner.remarks.empty()&&!owner.active()&&!saveGame(*visit).empty());
+    visit->key('g');
+    visit->click({270,175});
+    CHECK(visit->actions.selected==Verb::Give&&visit->food.selected==410);
+    visit->click({290,110});
+    visit->step();
+    CHECK(owner.remarks.empty());
+    for(int i=0;i<280&&!owner.active();++i)visit->step();
+    CHECK(owner.active()&&owner.pages.current().text==store::lines.at(Cue::returnShovel).front());
+    visit->skip();
+    owner.away=true;
+    CHECK(visible({250,108},412)&&visible({267,115},932));
+    for(int i=0;i<700;++i)owner.browseStep(false);
+    CHECK(owner.remarks.empty());
+    owner.away=false;
+    owner.blade.paid=true;
+    bool warning=false;
+    for(int n=0;n<200;++n){
+        owner.caughtLeaving=n>=100;
+        owner.remarks.clear();owner.waitForRemark=1;
+        owner.browseStep(false);
+        CHECK(!owner.remarks.empty()&&owner.waitForRemark>=300&&owner.waitForRemark<=600);
+        const auto& text=owner.remarks.current().text;
+        CHECK(text!=store::lines.at(Cue::sale).front()&&text!=store::lines.at(Cue::bargain).front());
+        if(text==store::lines.at(Cue::steal).front()){CHECK(owner.caughtLeaving);warning=true;}
+    }
+    CHECK(warning);
+    auto remembered=loadGame(saveGame(source));
+    remembered->shop.caughtLeaving=true;
+    auto restored=loadGame(saveGame(*remembered));
+    CHECK(restored&&restored->shop.caughtLeaving);
+}
+static void checkShopGift(const Coast& source,Point item,store::Cue reply){
+    using enum store::Cue;
+    auto saved=saveGame(source);
+    auto visit=loadGame(saved);
+    CHECK(visit&&visit->location==Location::Store&&!visit->shop.away);
+    auto& shop=visit->shop;
+    auto& pages=shop.pages;
+    if(reply==ask)CHECK(shop.spade.due());
+    if(reply==returnShovel)CHECK(shop.spade.paid&&shop.spade.held);
+    if(reply==purpose)CHECK(visit->purse.balance>0);
+    if(reply==cash)CHECK(visit->excavation.complete);
+    if(reply==fool||reply==refuse){
+        if(reply==fool)CHECK(shop.hasCredit());
+        else CHECK(shop.mintBought&&!visit->prison.fresh);
+        visit->click({82,192});
+        CHECK(visit->estateState.showLoot);
+    }
+    visit->key('g');
+    visit->click(item);
+    CHECK(visit->actions.selected==Verb::Give);
+    visit->click({290,110});
+    for(int tick=0;tick<280&&pages.empty();++tick)visit->step();
+    auto read=[&](store::Cue cue,Voice speaker){
+        for(const auto& line:store::lines.at(cue)){
+            CHECK(!pages.empty()&&pages.current().voice==speaker&&pages.current().text==line);
+            visit->draw();
+            visit->click({15,15});
+        }
+    };
+    if(reply==fool){
+        read(fool,Voice::Player);
+        CHECK(store::lines.at(retort).size()==2);
+        read(retort,Voice::Other);
+    }else read(reply,Voice::Other);
+    CHECK(pages.empty());
+    if(reply==ask){
+        CHECK(shop.menu==store::Shop::Menu::Ask);
+        auto talk=loadGame(saved);
+        CHECK(talk);
+        talk->key('t');
+        talk->click({290,110});
+        for(int tick=0;tick<280&&!talk->shop.active();++tick)talk->step();
+        CHECK(talk->shop.menu==store::Shop::Menu::Ask);
+        if(!talk->shop.pages.empty())talk->skip();
+        auto choices=shop.options(visit->purse);
+        CHECK(!choices.empty()&&choices.front()==shovel&&choices==talk->shop.options(talk->purse));
+    }
+    CHECK(visit->purse.balance==source.purse.balance&&visit->purse.spentFlags==source.purse.spentFlags);
+    CHECK(shop.spade.held==source.shop.spade.held&&shop.spade.paid==source.shop.spade.paid);
+    CHECK(shop.hasCredit()==source.shop.hasCredit()&&visit->excavation.complete==source.excavation.complete);
+    CHECK(shop.mintBought==source.shop.mintBought&&visit->prison.fresh==source.prison.fresh);
+}
 static void checkExcavation(Coast& game){
     using Phase=dig::Excavation::Phase;
     auto skipped=loadGame(saveGame(game));
@@ -1034,6 +1132,7 @@ int main(){
     game.key('p');walk(143,60);
     CHECK(game.shop.spade.due()&&game.hero.pos.y==77);
     save();
+    checkShopGift(game,{270,175},store::Cue::ask);
     walk(75,109);
     CHECK(game.location==Store&&game.shop.active()&&saveGame(game).empty());
     game.skip();
@@ -1058,6 +1157,9 @@ int main(){
     game.key('1');game.skip();
     game.key('1');game.skip();
     CHECK(game.shop.blade.paid&&game.purse.balance==203);
+    checkShopRemarks(game);
+    checkShopGift(game,{270,175},store::Cue::returnShovel);
+    checkShopGift(game,{170,155},store::Cue::purpose);
     {
         // SC 56 de Stan habilita la pregunta. El resto se juega en la tienda.
         auto run=loadGame(saveGame(game));
@@ -1221,6 +1323,7 @@ int main(){
         CHECK((run->shop.owner.pos==Point{289,135}));
         auto restored=loadGame(saveGame(*run));
         CHECK(restored&&restored->shop.hasCredit());
+        checkShopGift(*restored,{12,192},store::Cue::fool);
     }
     save();
     walk(75,109);
@@ -1897,6 +2000,8 @@ int main(){
     game.key('1');game.skip();
     CHECK(game.shop.mintBought&&game.purse.balance==cash-1);
     save();
+    checkShopGift(game,{270,193},store::Cue::cash);
+    checkShopGift(game,{170,192},store::Cue::refuse);
     walk(75,109,false,350);
     visitJail();
     game.click({82,192});

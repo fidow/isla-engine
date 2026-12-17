@@ -157,6 +157,7 @@ inline std::string saveGame(const Coast& game){
         out<<" PIER "<<(game.plunge.theme.tick<pier::PierMusic::loopAt?117:118);
     if(game.location==Location::Dock&&game.dockCamera.contains(game.hero.pos.x))
         out<<" DOCK "<<game.dockCamera.entry;
+    if(game.shop.caughtLeaving)out<<" @CAUGHT";
     if(game.housePath.discovered&&!game.carla.met)out<<" @HOUSE";
     if(game.visitAtHouse.heard)out<<" @VISIT";
     if(game.location==Location::Clearing&&
@@ -735,6 +736,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==int(Location::Dock)&&!in.eof()&&in.peek()=='D'){
         std::string tag;
         if(!(in>>tag>>game->dockCamera.entry)||tag!="DOCK"||!game->dockCamera.contains(pos.x))return {};
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),7,"@CAUGHT")==0){
+        std::string tag;
+        if(!(in>>tag)||tag!="@CAUGHT")return {};
+        game->shop.caughtLeaving=true;
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@HOUSE")==0){

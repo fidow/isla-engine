@@ -273,6 +273,7 @@ partial(34,'OC445',coast,'Paso al sector del jardín, conversación de reserva y
 partial(34,'LS204','game/dialogues/reserva.hpp','Preguntas del encargado y memoria de las reservas de la mansión')
 partial(34,'LS203',coast,'Llamada desde el callejón al acercarse')
 partial(34,'OC442 OC446',coast,'Regreso y puerta de la tienda')
+partial(30,'LS208 LS210 LS212','game/rooms/tienda.hpp','Disponibilidad del cartel y campanilla, respuestas a objetos y comentarios de espera condicionados')
 partial(30,'EN LS200 LS209 LS204 LS206 LS211','game/rooms/tienda.hpp','Tendero presente, salida y compra de espada, pala y menta')
 partial(30,'SC64','game/rooms/seguimiento.hpp','Ruta del tendero por el pueblo, el mapa y el bosque hasta la residencia de Carla')
 partial(30,'OC401 OC402 OC403 OC408 OC410 LS213',coast,'Puerta y acciones sobre artículos, caja y tendero')

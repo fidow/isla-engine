@@ -1,11 +1,32 @@
 from pathlib import Path
 from PIL import Image
-import io
+import io,json
+from time import monotonic
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
+lines=json.loads((root/'game/dialogues/tienda.json').read_bytes())
+palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0030.json').read_bytes())]
+glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
+
+def label(key,x,y,color):
+    line=lines[key][0]
+    if x is None:
+        width=sum(glyphs[ch]['w'] for ch in line)
+        x=max(3,min(289-width//2,317-width))
+    expected={}
+    with Image.open(root/'assets/fonts/1.png') as atlas:
+        for ch in line:
+            g=glyphs[ch]
+            for j in range(g['h']):
+                for i in range(g['w']):
+                    if atlas.getpixel((g['u']+i,g['v']+j)):
+                        expected[x+g['x']+i,y+g['y']+j]=palette[color]
+            x+=g['w']
+    return expected
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
-    page=browser.new_page(viewport={'width':670,'height':590})
+    page=browser.new_page(viewport={'width':1000,'height':800})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:8138/')
@@ -14,18 +35,21 @@ with sync_playwright() as pw:
     def click(x,y):
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
-    def save(room):
+    def record():
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
         page.click('#save')
-        record=page.evaluate("localStorage.getItem('isla.coast.save')")
-        assert record and record.split()[2]==str(room),record
-        print(record)
-        return record
+        return page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
+    def save(room):
+        data=record()
+        assert data and data[2]==str(room),data
+        return data
     def snap(name):
         canvas.screenshot(path=root/'build'/f'{name}.png')
     page.wait_for_timeout(500)
     page.keyboard.press('v')
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
-    state=save(38).split()
+    state=save(38)
+    assert state[:2]==['ISLA','23']
     def load(room,x,y):
         state[2:5]=map(str,(room,x,y))
         state[7]='1'
@@ -42,35 +66,61 @@ with sync_playwright() as pw:
     def wait(room,condition=lambda data:True):
         for i in range(50):
             page.wait_for_timeout(300)
-            page.click('#save')
-            data=page.evaluate("localStorage.getItem('isla.coast.save')").split()
-            # Los campos numerados desde el final pertenecen al bloque común.
-            # El tráfico de la sala 34 tampoco se traslada al cargar el tesoro.
-            if 'TRAFFIC' in data:data=data[:data.index('TRAFFIC')]
-            if data[2]==str(room) and condition(data):
+            data=record()
+            if data and data[2]==str(room) and condition(data):
                 print(room,data[3:5],data[9],flush=True)
                 return data
         raise AssertionError((data,errors))
+    def give():
+        press('g')
+        click(270,175)
+        click(290,110)
+    def visible(name,expected,timeout=12):
+        until=monotonic()+timeout
+        while monotonic()<until:
+            png=canvas.screenshot()
+            with Image.open(io.BytesIO(png)) as image:
+                frame=image.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            if all(frame.getpixel(p)==rgb for p,rgb in expected.items()):
+                (root/f'build/{name}.png').write_bytes(png)
+                return
+            page.wait_for_timeout(120)
+        snap('shop-error')
+        raise AssertionError((name,errors))
     snap('shop-street')
     press('o');click(188,111)
-    wait(34,lambda d:d[-48]=='1')
+    wait(34,lambda d:d[163]=='1')
     click(188,111)
     wait(30)
     snap('shop-entry')
+    # La semilla inicial elige la frase del museo. El comentario no abre un menú.
+    visible('shop-idle',label('museum',None,72,13),26)
+    assert save(30)[9]=='378'
     press('p');click(143,60)
-    wait(30,lambda d:d[-47]=='1')
+    taken=wait(30,lambda d:d[164]=='1')
+    assert taken[165]=='0' and taken[9]=='378',taken
     snap('shop-shovel')
+    menu=label('shovel',13,181,11)|label('browse',13,190,11)
     press('t');click(290,110)
-    page.wait_for_timeout(7400)
-    snap('shop-menu')
+    visible('shop-menu',menu)
+    press('Escape')
+    wait(30)
+    give()
+    visible('shop-give',menu)
     press('1');press('Escape')
     press('2');press('Escape')
     snap('shop-price')
     press('1');press('Escape')
-    state=wait(30,lambda d:d[9]=='303' and d[-46]=='1')
+    state=wait(30,lambda d:d[9]=='303' and d[165]=='1')
     snap('shop-paid')
+    give()
+    visible('shop-refund',label('returnShovel',None,72,13))
+    press('Escape')
+    after=wait(30)
+    assert after[9]==state[9] and after[164:166]==['1','1'],after
     click(75,109)
     state=wait(34)
+    if 'TRAFFIC' in state:state=state[:state.index('TRAFFIC')]
     load(64,392,108)
     click(270,175);click(216,110)
     page.wait_for_timeout(3500)
@@ -81,11 +131,10 @@ with sync_playwright() as pw:
         click(150,145)
         page.wait_for_timeout(290)
         if n in (10,27,42):snap('dig-'+str(n))
-        page.click('#save')
-        record=page.evaluate("localStorage.getItem('isla.coast.save')").split()
-        if record[-41]=='1':break
-    assert record[-13]=='2',record
-    assert record[-41]=='1' and record[9]=='303',record
+        done=record()
+        if done and done[170]=='1':break
+    assert done and done[198]=='2',done
+    assert done[170]=='1' and done[9]=='303',done
     snap('dig-finished')
     click(270,193)
     page.wait_for_timeout(360)

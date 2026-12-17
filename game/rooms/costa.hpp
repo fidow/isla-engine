@@ -833,6 +833,40 @@ class Coast : public Mirador {
     void readLabel(store::Cue key){
         for(const auto& text:store::lines.at(key))message(text);
     }
+    // Dar conserva el verbo hasta que se elija el destinatario. Los índices
+    // de los alimentos son locales al inventario y se usan como tales.
+    bool selectShopGift(Point p){
+        if(p.y<153||p.y>=198)return false;
+        int row=(p.y-153)/9;
+        if(p.x<63&&row==4){
+            if(estateState.showLoot&&shop.hasCredit())food.selected=411;
+            else if(!estateState.showLoot&&voodoo.chicken)food.selected=391;
+            else if(estateState.vase)food.selected=630;
+            else return false;
+            return true;
+        }
+        if(p.x<157)return false;
+        int item=-1;
+        if(estateState.showLoot){
+            if(showStan||showMugs)return false;
+            if(row==0&&p.x>=258&&pirates.minutes)return false;
+            if(row==1&&plunge.hasLetter)item=940;
+            else if(int id=prison.inventory(estateState.raided,shop)[row])item=id;
+        }else if(p.x>=255){
+            if(row==0&&vendor.owns)item=449;
+            if(row==1&&forest.petal)item=estate::Estate::petal;
+            if(row==2&&shop.spade.held)item=410;
+            if(row==3&&shop.blade.held)item=402;
+            if(row==4&&excavation.complete)item=729;
+        }else{
+            if(row==0&&purse.balance>0)item=497;
+            if(row>=1&&row<=3&&food.place[row-1]==Kitchen::Bag)item=row-1;
+            if(row==4&&carla.hasShirt(barTalk.memory))item=721;
+        }
+        if(item<0)return false;
+        food.selected=item;
+        return true;
+    }
     void shopAction(int id,Verb action){
         using enum Verb;
         if(id==442&&action==Walk){
@@ -845,7 +879,10 @@ class Coast : public Mirador {
                 shop.enter([&](int n){return town.random(n);});
                 arrive(Location::Store,store::approach401,{104,135});
             }
-            else if(shop.owes()){if(shop.away)ringBell();else shop.begin(true);}
+            else if(shop.owes()){
+                if(shop.away){shop.caughtLeaving=true;ringBell();}
+                else shop.begin(true);
+            }
             else arrive(Location::HighStreet,high::approach446,{675,131});
             return;
         }
@@ -872,7 +909,13 @@ class Coast : public Mirador {
             }
             return;
         }
-        if(id==408&&action==Talk){shop.masterKnown=knowsMaster();shop.begin();return;}
+        if(id==408&&(action==Talk||action==Give)){
+            shop.masterKnown=knowsMaster();
+            if(action==Talk)shop.begin();
+            else shop.offerItem(food.usingItem);
+            food.usingItem=-1;
+            return;
+        }
         if(id==404){
             if(action==Look)readLabel(store::Cue::handleLabel);
             if(action==Push||action==Pull||action==Use){
@@ -1333,11 +1376,11 @@ class Coast : public Mirador {
             else if(voodoo.chicken&&!estateState.showLoot)screen.label(U"pollo",{3,189},food.selected==391?14:11);
             else if(estateState.vase)screen.label(U"jarrón",{3,189},food.selected==630?14:11);
             if(pirates.minutes||yard.compass||shop.hasCredit()||estateState.raided||(voodoo.chicken&&estateState.vase)||(shop.mintBought&&!prison.fresh))screen.label(!estateState.showLoot?U"Objetos >":showStan?U"< Volver":barTalk.memory.allTrials()&&!showMugs?U"Jarras >":yard.compass?U"Stan >":U"< Volver",{63,189},14);
-            if(shop.spade.held)screen.label(U"pala",{261,171},spadeSelected?14:11);
-            if(shop.blade.held)screen.label(U"espada",{261,180},11);
-            if(carla.hasShirt(barTalk.memory))screen.label(U"camiseta Carla",{157,189},11);
-            if(excavation.complete)screen.label(U"camiseta",{261,189},11);
-            if(vendor.owns)screen.label(U"mapa",{261,153},11);
+            if(shop.spade.held)screen.label(U"pala",{261,171},(spadeSelected||food.selected==410)?14:11);
+            if(shop.blade.held)screen.label(U"espada",{261,180},food.selected==402?14:11);
+            if(carla.hasShirt(barTalk.memory))screen.label(U"camiseta Carla",{157,189},food.selected==721?14:11);
+            if(excavation.complete)screen.label(U"camiseta",{261,189},food.selected==729?14:11);
+            if(vendor.owns)screen.label(U"mapa",{261,153},food.selected==449?14:11);
             if(estateState.showLoot){
                 for(int y=152;y<200;++y)std::fill_n(screen.pixels.begin()+320*y+155,165,0xff000000);
                 if(showStan){
@@ -1992,6 +2035,7 @@ public:
             }
             if(index>=0){food.selected=-1;actions.selected=verbs[index].verb;}
             else if(aboard()){readCargo(p,secondary);return;}
+            else if(location==Location::Store&&!secondary&&actions.selected==Verb::Give&&selectShopGift(p))return;
             else if(shop.hasCredit()&&estateState.showLoot&&p.x<63&&p.y>=189){
                 if(!secondary&&actions.selected==Verb::Give)food.selected=411;
                 else{readLabel(store::Cue::creditLabel);food.selected=-1;actions.selected=Verb::Walk;}
@@ -2199,6 +2243,7 @@ public:
         hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
     }
     void step(){
+        if(location==Location::Store)shop.browseStep(!talk.pages.empty()||pending);
         if(woods::contains(int(location)))fireflies.step(hero.pos);
         if(location==Location::Master&&trail.room()&&!visitAtHouse.active()){
             trail.music=false;
@@ -2743,6 +2788,8 @@ public:
             bool player=line.voice==Voice::Player;
             auto at=player?hero.pos:shop.owner.pos;
             screen.speech(line.text,at.x,at.y-53,player?15:13);
+        }else if(location==Location::Store&&!shop.away&&!shop.active()&&talk.pages.empty()&&!shop.remarks.empty()){
+            screen.speech(shop.remarks.current().text,shop.owner.pos.x,shop.owner.pos.y-53,13);
         }
         if(ratBusy()||pirates.active()){
             const auto& pages=ratBusy()?ratPages:pirates.pages;

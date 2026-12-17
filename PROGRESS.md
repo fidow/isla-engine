@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.75 · Dar objetos al tendero
+
+Dar la pala pendiente de pago abre el menú de compra. Después de pagar, el tendero rehúsa la devolución y Guybrush conserva la pala y sus doblones. La nota de crédito, la menta y el dinero tienen respuestas propias. Si el jugador espera, el tendero hace comentarios que permiten seguir usando el inventario.
+
+El índice registra cobertura parcial de 988 de 1.152 bloques con lógica (85,8 %). Quedan 164 por revisar.
+
 ## 0.61.74 · Excavación del tesoro
 
 La secuencia distingue los gestos del hallazgo, la vuelta a la pala y el cierre. Los efectos 59 y 60 acompañan la animación. Escape omite la parte central y conserva la vuelta de la cámara y la entrega de la camiseta después del gesto final. La sincronización del sonido con los dibujos es aproximada.

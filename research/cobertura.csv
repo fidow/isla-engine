@@ -414,11 +414,11 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 30,LS_0205,parcial,game/puzzles/credito.hpp,"Combinación, validación de giros y recogida única de la nota",src/salas/DISK_0003/LE/LF_0030/RO/LS_0205.sc,b3a158a02f568ab90ebfbab9f4c4a529bcb46be16bea94d3ea3c3d21d7e1b988
 30,LS_0206,parcial,game/rooms/tienda.hpp,"Tendero presente, salida y compra de espada, pala y menta",src/salas/DISK_0003/LE/LF_0030/RO/LS_0206.sc,2d63f0d181abfa82e1f60cfdb5b074e4fbf3eee8b35df3762b40de5948553e8c
 30,LS_0207,parcial,game/rooms/tienda.hpp,"Manija, vigilancia y vuelta del tendero al tocar la campanilla",src/salas/DISK_0003/LE/LF_0030/RO/LS_0207.sc,ad776227c16966373b5ca35523904ae0d3a1e4bee7386340c26795708fd37342
-30,LS_0208,sin revisar,,,src/salas/DISK_0003/LE/LF_0030/RO/LS_0208.sc,29eb06d9a846e2d5a67541bffa49c556a89a385d261dd82eb0c6f2c58bcbbab8
+30,LS_0208,parcial,game/rooms/tienda.hpp,"Disponibilidad del cartel y campanilla, respuestas a objetos y comentarios de espera condicionados",src/salas/DISK_0003/LE/LF_0030/RO/LS_0208.sc,29eb06d9a846e2d5a67541bffa49c556a89a385d261dd82eb0c6f2c58bcbbab8
 30,LS_0209,parcial,game/rooms/tienda.hpp,"Tendero presente, salida y compra de espada, pala y menta",src/salas/DISK_0003/LE/LF_0030/RO/LS_0209.sc,3a42cffb5d5d7c10fc7e5d0fe79bfa8ae9a3134a0566551e1d518e5350815187
-30,LS_0210,sin revisar,,,src/salas/DISK_0003/LE/LF_0030/RO/LS_0210.sc,e29924cebfb0d9ab8ba2c08e6035fd20f526c8755ee3ccf69269d310161a066d
+30,LS_0210,parcial,game/rooms/tienda.hpp,"Disponibilidad del cartel y campanilla, respuestas a objetos y comentarios de espera condicionados",src/salas/DISK_0003/LE/LF_0030/RO/LS_0210.sc,e29924cebfb0d9ab8ba2c08e6035fd20f526c8755ee3ccf69269d310161a066d
 30,LS_0211,parcial,game/rooms/tienda.hpp,"Tendero presente, salida y compra de espada, pala y menta",src/salas/DISK_0003/LE/LF_0030/RO/LS_0211.sc,c3f4b9bfcc6e24e6f6c078148daab8d9ad8eddc40d2f3807a1f87c5184c1f326
-30,LS_0212,sin revisar,,,src/salas/DISK_0003/LE/LF_0030/RO/LS_0212.sc,c5330126151c9b41c5e78a472c311fdcfdedd6109224fd6b7d580f06d7dccfe9
+30,LS_0212,parcial,game/rooms/tienda.hpp,"Disponibilidad del cartel y campanilla, respuestas a objetos y comentarios de espera condicionados",src/salas/DISK_0003/LE/LF_0030/RO/LS_0212.sc,c5330126151c9b41c5e78a472c311fdcfdedd6109224fd6b7d580f06d7dccfe9
 30,LS_0213,parcial,game/rooms/costa.hpp,"Puerta y acciones sobre artículos, caja y tendero",src/salas/DISK_0003/LE/LF_0030/RO/LS_0213.sc,c53c9d49443f74e678aab9ef357c42978c684582fd7b1a61ddab69da7c814074
 30,OC_0401,parcial,game/rooms/costa.hpp,"Puerta y acciones sobre artículos, caja y tendero",src/salas/DISK_0003/LE/LF_0030/RO/OC_0401.sc,68a0ca93320477ae678cc9009bba85c4ae958824293fef359c4528ce9bc0855a
 30,OC_0402,parcial,game/rooms/costa.hpp,"Puerta y acciones sobre artículos, caja y tendero",src/salas/DISK_0003/LE/LF_0030/RO/OC_0402.sc,4caeaea13d77db78afdde3569f6695daf1fda2eb4cf55b385ec8a5e44a2aae49

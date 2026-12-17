@@ -14,9 +14,16 @@ def export(name,groups):
                 continue
             assert label not in result and all(p.strip() for p in pages)
             result[label]=pages
+    if name=='tienda':
+        for key,index in [('mintOffer',6),('mintYes',83),('mintSale',84),('mintPoor',86)]:
+            result[key]=catalog['030:LS#0211'][index]
     path=root/f'game/dialogues/{name}.json'
     if '--check' in sys.argv:
-        assert json.loads(path.read_text('utf8')).keys()==result.keys()
+        actual=json.loads(path.read_text('utf8'))
+        assert actual.keys()==result.keys(),actual.keys()^result.keys()
+        if name=='tienda':
+            for key in (groups['030:LS#0210']+' '+groups['030:LS#0212']).split():
+                assert actual[key]==result[key],key
     else:
         with path.open('x',encoding='utf8') as file:
             json.dump(result,file,ensure_ascii=False,indent=2)

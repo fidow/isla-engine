@@ -18,6 +18,34 @@ struct Shop {
     bool open=false,mintUnlocked=false,mintBought=false;
     Actor owner{keeper,{289,135},Left,{}};
     Dialogue pages;
+    // LS 212 habla mientras el jugador puede seguir caminando y eligiendo objetos.
+    Dialogue remarks;
+    int waitForRemark=450;
+    bool caughtLeaving=false;
+    unsigned remarkSeed=30;
+    void quiet(){
+        remarks.clear();
+        waitForRemark=450;
+    }
+    void browseStep(bool busy){
+        if(away||active()){quiet();return;}
+        if(busy)remarks.clear();
+        else remarks.step();
+        if(waitForRemark>0)--waitForRemark;
+        if(waitForRemark||busy||!remarks.empty())return;
+        auto random=[this](int n){
+            remarkSeed=1664525u*remarkSeed+1013904223u;
+            return (remarkSeed>>8)%unsigned(n);
+        };
+        static constexpr Cue comments[]={Cue::sale,Cue::hurry,Cue::steal,Cue::faster,Cue::buy,
+            Cue::museum,Cue::time,Cue::comeOn,Cue::think,Cue::shelter,Cue::asleep,Cue::help,Cue::bargain};
+        Cue cue;
+        do{cue=comments[random(13)];}
+        while((cue==Cue::sale&&spade.paid)||(cue==Cue::bargain&&blade.paid)||
+              (cue==Cue::steal&&!caughtLeaving));
+        for(auto& text:lines.at(cue))remarks.say(Voice::Other,text);
+        waitForRemark=30*(10+random(11));
+    }
     enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe };
     Menu menu=Menu::Closed;
     bool redeemed=false;
@@ -29,6 +57,7 @@ struct Shop {
     Motion motion=Motion::Waiting;
     bool hasCredit()const{return !redeemed&&safe&&safe->claimed();}
     template<class Random> void enter(Random random){
+        quiet();
         if(!safe)safe=CreditPuzzle::generate(random);
     }
     void write(std::ostream& out)const{
@@ -124,12 +153,31 @@ struct Shop {
         return nullptr;
     }
     void say(Cue key,bool player=false){
+        quiet();
         for(auto& text:lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
     }
     void begin(bool atDoor=false){
         using enum Cue;
         say(atDoor?(spade.due()&&blade.due()?payBoth:paySingle):ask);
         menu=Menu::Ask;
+    }
+    // OC 408 y LS 210. Una oferta al tendero nunca transfiere el objeto.
+    void offerItem(int item){
+        if(away||active()||item<0)return;
+        using enum Cue;
+        switch(item){
+        case 410:case 402:{
+            const auto& article=item==410?spade:blade;
+            if(!article.held)return;
+            if(!article.paid){begin();return;}
+            say(item==410?returnShovel:returnSword);break;
+        }
+        case 409:say(refuse);break;
+        case 497:say(purpose);break;
+        case 411:say(fool,true);say(retort);break;
+        default:say(cash);break;
+        }
+        menu=Menu::Done;
     }
     int cost()const{return sellingSpade?75:100;}
     std::vector<Cue> options(const Purse& purse)const{
@@ -241,7 +289,7 @@ struct Shop {
         screen.tile(img412,{248,104},0);
         screen.tile(img932,{264,112},0);
         const auto& area=keeperMap().areas.at(nearest(keeperMap(),owner.pos).area);
-        owner.render(screen,0,scene.actorScale(area,owner.pos.y),area.depth,!pages.empty()&&pages.current().voice==Voice::Other);
+        owner.render(screen,0,scene.actorScale(area,owner.pos.y),area.depth,(!pages.empty()&&pages.current().voice==Voice::Other)||!remarks.empty());
     }
 };
 }

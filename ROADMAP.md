@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En la [tienda](game/rooms/tienda.hpp) quedan por comparar con DOS los comentarios de espera durante la entrada del tendero y las combinaciones con las páginas adicionales del inventario.
+
 En la [excavación](game/cinematics/tesoro.hpp) queda comparar el instante de los dos sonidos y la velocidad de las panorámicas con DOS.
 
 En el [bosque](game/rooms/luciernagas.hpp) faltan comparar las velocidades de las luciérnagas y la medida de distancia con DOS.
