@@ -15,16 +15,25 @@ with Image.open(assets/'sprites/0040.png') as sheet:
             code=sheet.getpixel((cell['u']+i,cell['v']+j))
             if code:helmet[243-64+cell['x']+i,135+cell['y']+j]=palette[stunt['palette'][code]]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
-approval=json.loads((root/'game/dialogues/circo.json').read_bytes())['valid'][0]
-left=283-64-sum(glyphs[ch]['w'] for ch in approval)//2
-with Image.open(assets/'fonts/1.png') as atlas:
-    for ch in approval:
-        g=glyphs[ch]
-        for j in range(g['h']):
-            for i in range(g['w']):
-                if atlas.getpixel((g['u']+i,g['v']+j)):
-                    helmet[left+g['x']+i,138-50-10+g['y']+j]=palette[10]
-        left+=g['w']
+lines=json.loads((root/'game/dialogues/circo.json').read_bytes())
+approval=lines['valid'][0]
+attention=[lines[f'attention{i}'][0] for i in range(1,6)]
+def width(text):
+    return sum(glyphs[ch]['w'] for ch in text)
+def ink(text,left,top):
+    with Image.open(assets/'fonts/1.png') as atlas:
+        for ch in text:
+            g=glyphs[ch]
+            for j in range(g['h']):
+                for i in range(g['w']):
+                    if atlas.getpixel((g['u']+i,g['v']+j)):
+                        yield left+g['x']+i,top+g['y']+j
+            left+=g['w']
+def speech(text,x,y,color):
+    left=max(3,min(x-64-width(text)//2,317-width(text)))
+    return dict.fromkeys(ink(text,left,y-60),palette[color])
+helmet.update(speech(approval,283,138,10))
+rows=[set(ink(text,0,145+8*i)) for i,text in enumerate(attention)]
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -34,9 +43,11 @@ with sync_playwright() as pw:
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
-    def click(x,y):
+    def point(x,y):
         box=canvas.bounding_box()
-        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+        return {'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200}
+    def click(x,y):
+        canvas.click(position=point(x,y))
     def save(room):
         page.evaluate("localStorage.removeItem('isla.coast.save')")
         until=monotonic()+6
@@ -48,6 +59,22 @@ with sync_playwright() as pw:
         raise AssertionError((room,record,errors))
     def snap(name):
         canvas.screenshot(path=root/'build'/f'{name}.png')
+    def visible(name,expected,timeout=4):
+        until=monotonic()+timeout
+        while monotonic()<until:
+            capture=canvas.screenshot()
+            with Image.open(io.BytesIO(capture)) as raw:
+                frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            if all(frame.getpixel(p)==rgb for p,rgb in expected.items()):
+                (root/f'build/{name}.png').write_bytes(capture)
+                return
+            page.wait_for_timeout(60)
+        snap(name+'-error')
+        raise AssertionError((name,errors))
+    def highlight(x,y,selected=None):
+        canvas.hover(position=point(x,y))
+        expected={p:palette[14 if i==selected else 2] for i,row in enumerate(rows) for p in row}
+        visible(f'circus-interrupt-{x}-{y}',expected)
     page.wait_for_timeout(500)
     page.keyboard.press('v')
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
@@ -76,9 +103,21 @@ with sync_playwright() as pw:
     click(93,60)
     page.wait_for_timeout(3300)
     press('Escape',2700)
+    # LS 209. La zona activa empieza en x=0 y termina con el texto de cada fila.
+    highlight(0,144)
     snap('circus-intro')
-    press('1')
-    press('Escape',900)
+    for i,text in enumerate(attention):
+        y=145+i*8
+        highlight(0,y,i)
+        highlight(width(text)-1,y+7,i)
+        highlight(width(text),y+7)
+    highlight(0,185)
+    click(width(attention[0]),145)
+    highlight(0,145,0)
+    click(0,145)
+    visible('circus-attention',speech(attention[0],243,135,15))
+    press('Escape')
+    visible('circus-approach',speech(lines['pitch1'][0],212,138,13))
     press('Escape')
     snap('circus-deal')
     press('2')
@@ -90,17 +129,7 @@ with sync_playwright() as pw:
     snap('circus-give')
     press('u')
     click(175,175)
-    until=monotonic()+7
-    while monotonic()<until:
-        capture=canvas.screenshot()
-        with Image.open(io.BytesIO(capture)) as raw:
-            frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
-        if all(frame.getpixel(p)==rgb for p,rgb in helmet.items()):break
-        page.wait_for_timeout(80)
-    else:
-        snap('circus-pan-error')
-        raise AssertionError(('No se vio la cacerola y la aprobación de Alfredo',errors))
-    (root/'build/circus-pan.png').write_bytes(capture)
+    visible('circus-pan',helmet,7)
     print(approval,flush=True)
     for i in range(32):
         press('Escape',450)

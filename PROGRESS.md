@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.88 · Interrumpir a los hermanos en el circo
+
+La discusión recorre cuatro grupos y repite el estribillo al final de cada uno. Las cinco opciones empiezan a la altura 145, con ocho píxeles por fila. Al elegir, los hermanos se giran y se acercan mientras Guybrush habla. La llama espera antes de cambiar de imagen y la música de la carpa se detiene al volver al claro.
+
+La cobertura parcial alcanza 1.009 de 1.152 bloques con lógica (87,6 %). Quedan 143 por revisar. La entrada de SC 32 en este recuento corresponde al menú de la carpa.
+
 ## 0.61.87 · Sonidos del barco fantasma
 
 El guardia ronca al ritmo de las letras que aparecen sobre él. Las alas de los pollos controlan el efecto 58. Al trabajar en el cajón se detienen los aleteos, suenan los golpes de LS 205 y, después de abrirlo, se reproduce la partitura 53. La pausa final se calcula con la duración de la partitura.

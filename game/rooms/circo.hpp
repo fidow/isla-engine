@@ -37,7 +37,7 @@ struct Show {
     }
     void start(Actor& hero,Screen& screen){
         change(Phase::Enter);
-        music=true;dispute=0;
+        music=true;dispute=0;flame=-1;flicker=0;
         lines.clear();argument.clear();
         // LS 204 reinicia ambos actores incluso al volver tras rechazar la oferta.
         bill.path.clear();alfredo.path.clear();
@@ -130,19 +130,40 @@ struct Show {
     }
     bool step(Actor& hero,Screen& screen,Town& town,Kitchen& food,Purse& purse){
         using enum Cue;
-        if(--flicker<=0){flame=town.random(3);flicker=3+town.random(6);}
+        // LS 201 espera entre 6 y 16 unidades a 60 Hz antes de cada cambio.
+        if(!flicker)flicker=(7+town.random(11))/2;
+        if(!--flicker)flame=town.random(3);
         hero.step();bill.step();alfredo.step();
         lines.step();
         if(phase==Phase::Interrupt){
             argument.step();
             if(argument.empty()){
-                for(auto& text:script.at(Cue(int(argument1)+dispute)))
-                    argument.say(Voice::Other,text,3+dispute%2);
-                dispute=(dispute+1)%23;
+                // LS 205. Cada grupo termina con la misma réplica. El cuarto sólo la repite.
+                static constexpr int cycle[]={1,2,3,4,5,6,7,8,9,10,11,12,13,14,22,23,
+                                              15,16,22,23,17,18,19,20,21,22,23,22,23};
+                int line=cycle[dispute];
+                for(auto& text:script.at(Cue(int(argument1)+line-1)))
+                    argument.say(Voice::Other,text,line%2&&line!=21?3:4);
+                dispute=(dispute+1)%int(std::size(cycle));
             }
         }
         if(phase>=Phase::WalkAcross)screen.camera+=std::clamp(112-screen.camera,-4,4);
         if(phase==Phase::Pay&&!lines.empty()&&lines.current().pose==4)music=true;
+        // LS 209 interrumpe la discusión. LS 207 y 208 siguen mientras habla Guybrush.
+        if(phase==Phase::Approach&&ticks<23){
+            ++ticks;
+            if(ticks==3)bill.facing=alfredo.facing=Front;
+            if(ticks>9){
+                int moved=ticks-9;
+                bill.pos={100+8*moved,110+2*moved};
+                alfredo.pos={115+12*moved,110+2*moved};
+            }
+            return false;
+        }
+        if(phase==Phase::Approach&&ticks==23){
+            bill.facing=Right;alfredo.facing=Left;hero.facing=Front;
+            ++ticks;
+        }
         if(!lines.empty())return false;
         ++ticks;
         switch(phase){
@@ -150,17 +171,11 @@ struct Show {
             if(hero.path.empty()){hero.facing=Front;change(Phase::Interrupt);}
             break;
         case Phase::Approach:
-            bill.facing=alfredo.facing=Front;
-            bill.pos={100+8*ticks,110+2*ticks};
-            alfredo.pos={115+12*ticks,110+2*ticks};
-            if(ticks==14){
-                bill.facing=Right;alfredo.facing=Left;hero.facing=Front;
-                if(heard)exchange(welcome1,welcome2);
-                else {exchange(pitch1,pitch21);exchange(pitch22,pitch27);}
-                heard=true;
-                if(agreed){say(helmet);change(Phase::Helmet);}
-                else change(Phase::Offer);
-            }
+            if(heard)exchange(welcome1,welcome2);
+            else {exchange(pitch1,pitch21);exchange(pitch22,pitch27);}
+            heard=true;
+            if(agreed){say(helmet);change(Phase::Helmet);}
+            else change(Phase::Offer);
             break;
         case Phase::ShowItem:
             if(!hero.path.empty()){ticks=0;break;}
@@ -232,7 +247,8 @@ struct Show {
         case Phase::Pay:
             if(!paid){purse.change(fee,0);paid=true;}
             music=true;exchange(farewell1,farewell10);change(Phase::Farewell);break;
-        case Phase::Farewell:case Phase::Exit:hero.pose=0;return true;
+        case Phase::Farewell:case Phase::Exit:
+            hero.pose=0;music=false;argument.clear();return true;
         default:break;
         }
         return false;
@@ -241,10 +257,10 @@ struct Show {
         screen.palette=scene.colors;screen.mask=scene.mask;
         screen.background(background,0);
         const Bitmap flames[]={flame613,flame614,flame615};
-        screen.tile(flames[flame],{72,48},0);
+        if(flame>=0)screen.tile(flames[flame],{72,48},0);
         auto& current=phase==Phase::Interrupt?argument:lines;
         int who=current.empty()?0:current.current().pose;
-        bool approaching=phase==Phase::Approach&&ticks>0;
+        bool approaching=phase==Phase::Approach&&ticks>9&&ticks<=23;
         bill.pose=approaching?2:0;
         alfredo.pose=approaching||!alfredo.path.empty()?7:who==4?9:8;
         bill.render(screen,0,255,false,who==3);
@@ -270,7 +286,9 @@ struct Show {
         }
         if(who){
             Point foot=who==3?bill.pos:who==4?alfredo.pos:phase==Phase::Pay?airborne.pos:hero.pos;
-            screen.speech(current.current().text,foot.x-screen.camera,foot.y-50,who==3?13:who==4?10:15);
+            bool arguing=phase==Phase::Interrupt||phase==Phase::Enter;
+            screen.speech(current.current().text,arguing?80:foot.x-screen.camera,arguing?40:foot.y-50,
+                          who==3?13:who==4?10:15);
         }
     }
 };

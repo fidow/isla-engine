@@ -404,7 +404,7 @@ En el mirador, pulsa sobre el camino que atraviesa el arco de piedra de la derec
 
 ### Cómo conseguir y leer el mapa del tesoro
 
-1. Coge la cacerola en la cocina. Regresa por el muelle hasta el mirador y elige la explanada en el mapa de la isla. Entra por la abertura de la carpa.
+1. Coge la cacerola en la cocina. Regresa por el muelle hasta el mirador y elige la explanada en el mapa de la isla. Entra por la abertura de la carpa. Para interrumpir la discusión, pulsa una frase o una de las teclas 1 a 5. Las opciones se iluminan al apuntar al texto. El espacio vacío a la derecha permite mover el ratón sin seleccionar una frase.
 2. Interrumpe a los hermanos. Puedes pedir el precio con 2 y aceptar con 1. Cuando pregunten por el casco, responde con 2. Usa la cacerola con U o dásela a uno de ellos con G. Al terminar el número, responde a la pregunta. La cacerola desaparece y recibes 478 doblones una sola vez.
 3. Sal por la derecha de la explanada, vuelve al pueblo y cruza el arco del muelle. Habla con el ciudadano. La primera vez elige 4 y luego 2 para pagar 100. Pulsa sobre el mapa del inventario y avanza el comentario inicial. Cierra el pergamino con un clic o Esc.
 4. Edita el espectáculo en `game/rooms/circo.hpp` y la venta en `game/dialogues/vendedor.hpp`. Los textos correspondientes se encuentran en `game/dialogues/circo.json` y `game/dialogues/vendedor.json`. Conserva la variable `{pago}` para mostrar el importe.

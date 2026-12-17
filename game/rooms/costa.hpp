@@ -1424,7 +1424,11 @@ class Coast : public Mirador {
         else if(training.active())for(auto key:training.options(purse.balance,shop.blade.paid,knowsMaster()))labels.push_back(gym::lines.at(key).front());
         else if(shop.active())for(auto key:shop.options(purse))labels.push_back(store::lines.at(key).front());
         else if(vendor.active())for(auto key:vendor.options(purse))labels.push_back(merchant::lines.at(key).front());
-        else if(location==Location::Tent)for(auto cue:show.options())labels.push_back(circus::script.at(cue).front());
+        else if(location==Location::Tent){
+            // SC 32 y LS 207. Las teclas numéricas se asignan sin imprimir prefijos.
+            for(auto cue:show.options())labels.push_back(circus::script.at(cue).front());
+            return layoutChoices(screen,labels,145,8,320);
+        }
         else if(barTalk.active())for(auto key:barTalk.options())labels.push_back(tavern::script.at(key).front());
         else for(auto key:talk.options())labels.push_back(phrases.at(key).front());
         return layoutChoices(screen,labels);
@@ -1522,11 +1526,13 @@ class Coast : public Mirador {
             std::fill(screen.pixels.begin()+320*start,screen.pixels.end(),0xff000000);
             for(const auto& item:layout){
                 int y=item.y;
-                int color=item.contains(actions.cursor.y)?14:11;
-                screen.label(std::u32string(1,U'1'+item.index),{1,y},color);
+                bool tent=location==Location::Tent;
+                bool selected=tent?item.overText(screen,actions.cursor):item.contains(actions.cursor.y);
+                int color=selected?14:tent?2:11;
+                if(!tent)screen.label(std::u32string(1,U'1'+item.index),{1,y},color);
                 for(const auto& row:item.rows){
-                    screen.label(row,{13,y},color);
-                    y+=9;
+                    screen.label(row,{tent?0:13,y},color);
+                    y+=item.rowHeight;
                 }
             }
         }else if(!pirates.active()&&!ratBusy()&&!cookTalk.active()&&!reservation.active()&&!conversation()&&!plunge.active()&&!meeting.active()&&!prison.active()&&!training.active()&&!toll.active()&&!shop.active()&&!vendor.active()&&!talk.active()&&!barTalk.active()&&(location!=Location::Tent||show.inventory())){
@@ -2178,7 +2184,7 @@ public:
         }
         if(location==Location::Tent){
             actions.cursor=p;
-            for(auto& c:choices())if(c.contains(p.y)){show.select(c.index);return;}
+            for(auto& c:choices())if(c.overText(screen,p)){show.select(c.index);return;}
             show.click(p,screen,actions,food,hero,secondary);
             return;
         }

@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [circo](game/rooms/circo.hpp) queda medir en DOS la aceleración de los catorce desplazamientos de LS 208 y comparar los gestos de los dos hermanos durante la discusión.
+
 En el [barco fantasma](game/cinematics/brillo.hpp) queda medir en DOS la duración de las pausas de SC 73 y comprobar la salida del camarote. Falta comparar la mezcla y el ritmo de los ronquidos, los aleteos y los golpes de la bodega con la reproducción AdLib original.
 
 En el [primer plano del navegante](game/dialogues/navegante.hpp) queda comparar con DOS el ritmo de la mirada y el momento de la entrega del collar.

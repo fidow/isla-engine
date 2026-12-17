@@ -1016,6 +1016,52 @@ static void checkMachine(){
     }
     CHECK(!run.purse.balance&&run.purse.name().empty());
 }
+static void checkCircusInterrupt(Coast& game){
+    using enum circus::Phase;
+    auto& show=game.show;
+    // LS 201. Tras cada sorteo se esperan entre tres y ocho pasos de 30 Hz.
+    for(int t=0;t<8&&show.flicker;++t)game.step();
+    int seen=0;
+    for(int turn=0;turn<40;++turn){
+        int steps=0;
+        do{game.step();++steps;}while(show.flicker&&steps<9);
+        CHECK(steps>=3&&steps<=8&&show.flame>=0&&show.flame<3);
+        seen|=1<<show.flame;
+    }
+    CHECK(seen==7);
+    show.argument.clear();show.dispute=0;
+    // LS 205. Las frases 22 y 23 tienen el mismo texto y distinto interlocutor.
+    constexpr int cycle[]={1,2,3,4,5,6,7,8,9,10,11,12,13,14,22,23,15,16,22,23,17,18,19,20,21,22,23,22,23,1};
+    for(int n:cycle){
+        if(show.argument.empty())game.step();
+        CHECK(show.phase==Interrupt&&!show.argument.empty());
+        auto cue=circus::Cue(int(circus::Cue::argument1)+n-1);
+        const auto& line=show.argument.current();
+        CHECK(line.text==circus::script.at(cue).front());
+        CHECK(line.voice==Voice::Other&&line.pose==(n%2&&n!=21?3:4));
+        int duration=line.duration;
+        for(int i=0;i<duration;++i)game.step();
+    }
+    // LS 209. Cada respuesta abarca ocho píxeles de alto y solo el ancho de su texto.
+    game.draw();
+    game.click({0,144});game.click({0,185});
+    CHECK(show.phase==Interrupt&&show.lines.empty());
+    const auto waiting=show.argument;
+    const auto options=show.options();
+    CHECK(options.size()==5);
+    for(int row=0;row<5;++row){
+        const auto& label=circus::script.at(options[row]).front();
+        int width=game.screen.textWidth(label),top=145+8*row;
+        game.click({width,top});
+        CHECK(show.phase==Interrupt&&show.lines.empty());
+        for(Point p:{Point{0,top},Point{width-1,top+7}}){
+            game.click(p);
+            CHECK(show.phase==Approach&&show.argument.empty()&&!show.lines.empty());
+            CHECK(show.lines.current().voice==Voice::Player&&show.lines.current().text==label);
+            show.lines.clear();show.argument=waiting;show.change(Interrupt);
+        }
+    }
+}
 int main(){
     checkUseDoors();
     checkJailVisit();
@@ -1274,21 +1320,36 @@ int main(){
     CHECK(game.music()==&circusMusic);
     waitFor(Interrupt);
     CHECK(game.show.options().size()==5&&saveGame(game).empty());
+    checkCircusInterrupt(game);
     game.key('2');
+    for(int tick=1;tick<=23;++tick){
+        game.step();
+        const auto& show=game.show;
+        int moved=std::max(0,tick-9);
+        CHECK((show.bill.pos==Point{100+8*moved,110+2*moved}));
+        CHECK((show.alfredo.pos==Point{115+12*moved,110+2*moved}));
+        if(tick<3)CHECK(show.bill.facing==Right&&show.alfredo.facing==Left);
+        if(tick>=3&&tick<=9)CHECK(show.bill.facing==Front&&show.alfredo.facing==Front);
+        if(tick==10)CHECK(!show.lines.empty()&&show.lines.current().voice==Voice::Player);
+    }
     waitFor(Offer);
     game.key('2');
     waitFor(Price);
     game.key('2');
     step(400);
     CHECK(game.location==Clearing&&game.show.heard&&!game.show.agreed);
+    CHECK(!game.show.music&&game.music()!=&circusMusic);
     save();
     walk(93,60);
+    CHECK(game.show.music&&game.music()==&circusMusic);
     waitFor(Interrupt);game.key('1');waitFor(Offer);game.key('1');
     waitFor(Helmet);game.key('1');
     step(1200);
     CHECK(game.location==Clearing&&game.show.agreed&&!game.show.paid);
+    CHECK(!game.show.music&&game.music()!=&circusMusic);
     save();
     walk(93,60);
+    CHECK(game.show.music&&game.music()==&circusMusic);
     waitFor(Interrupt);game.key('1');waitFor(Helmet);game.key('2');
     waitFor(Give);
     for(int brother:{3,4}){
@@ -1329,6 +1390,7 @@ int main(){
     for(int tick=0;tick<2000&&game.location==Tent;++tick)game.step();
     step(90);
     CHECK(game.show.paid&&game.purse.balance==478&&game.location==Clearing);
+    CHECK(!game.show.music&&game.music()!=&circusMusic);
     save();
     walk(93,60,false,45);
     CHECK(game.location==Clearing&&game.purse.balance==478&&!game.talk.pages.empty());
