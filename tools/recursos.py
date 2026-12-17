@@ -588,6 +588,7 @@ def export():
     room('0083')
     bitmap('stain','objects/0083-0966.png')
     costume('bound','0060')
+    costume('emerging','0066')
     costume('ghostShip','0097')
     costume('reader','0068')
     emit('namespace sea {')

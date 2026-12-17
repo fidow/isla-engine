@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.49 · Recuperación de la espada y regreso al muelle
+
+La [salida del agua](research/salida_agua.md) proyecta los tres destinos sobre el fondo a altura 128. Tras coger el ídolo, Guybrush solo se detiene ante la espada si se la quitaron. La espada desaparece quince pasos después de la última frase y la marcha se reanuda otros quince pasos más tarde. La escalada usa ocho cuadros del traje 35. El traje 66 muestra cómo asoma por el muelle antes del reencuentro o del secuestro.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron `salida_agua.py`, `muelle.py` y `fauna.py`. La revisión alcanza 1.600 de 1.649 bloques, con 1.103 asociaciones parciales de lógica y 49 pendientes.
+
+Los tiempos proceden de los guiones y del reloj nominal. Quedan por contrastar con una captura de la ejecución original.
+
 ## 0.62.48 · Inventario de la cocina y objetos del viaje
 
 La camiseta del tesoro ocupa la tercera fila de la sexta página del barco. El [mapa, las dos camisetas y las mentas](research/inventario_cocina.md) piden un complemento al usarlos en la cocina. Fuera de ella se puede consultar el mapa, probar las mentas y leer las respuestas de Guybrush sobre cada camiseta.

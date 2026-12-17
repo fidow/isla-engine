@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En la [salida del agua](research/salida_agua.md) falta cotejar en DOS el ritmo de la escalada, la paleta al límite del aire y la variante sin disco fijo.
+
 En el [inventario de la cocina](research/inventario_cocina.md) queda por comprobar si hay una orden que permita iniciar el uso del fuego con el pétalo desde la interfaz original.
 
 En el [cañón del barco](research/canon-barco.md) falta cotejar en DOS la pose de la mecha al regresar a cubierta tras interrumpir el encendido y el instante del sonido durante el lanzamiento.

@@ -2,6 +2,12 @@
 
 Los [listados de la edición VGA española](cobertura.csv) identifican cada bloque por su archivo y su número. Los desplazamientos de esta página están en hexadecimal. Los identificadores de actor, objeto y color están en decimal.
 
+## El muelle y la precarga de recursos
+
+Al llegar a la sala 33 desde la 38, la 96 o la 83 con menos de tres pruebas superadas, EN (001E–0046) inicia LS 203. Este bloque (0000–0036) reserva y carga el traje 18 y los guiones 46, 50–54, 47 y 48. La precarga no pone en marcha a los transeúntes. En el motor propio los recursos se incorporan al compilar.
+
+LS 200 de la sala 33 sortea el sentido de un recorrido entre la puerta 437 y la salida 436. Si la puerta está cerrada, SC 25 y 26 la abren y cierran con la pareja de objetos 437 y 322. SC 47 (0035) inicia el guion indicado por la variable 192 para cada actor libre del 4 al 8. Solo se han localizado llamadas a SC 47 en las salas 34 y 35. El valor 200 en la sala 34 remite al guion local de esa calle. Hasta identificar una llamada en el muelle, el recorrido de la sala 33 queda pendiente de reconstrucción.
+
 ## Activación y retirada
 
 Los guiones globales SC 46–48 y SC 50–52 se conservan en el archivo de la sala 33. Aquí se estudia su uso en **la calle baja, sala 35**, y **la calle alta, sala 34**. Esta correspondencia no acredita peatones en el muelle.

@@ -404,6 +404,7 @@ partial(83,'LS203',pier,'Encuentro con el vigía, entrega de la carta y música 
 partial(83,'OC940',pier,'Lectura de la carta en costa.hpp')
 partial(83,'EN SC62 OC862 OC863',pier,'Caída, regreso, conversación según pruebas y salidas')
 partial(83,'LS201',pier,'Reencuentro tras salir del agua y entrada musical durante el diálogo con la gobernadora')
+partial(42,'EX',pier,'Salida del agua y recuperación del movimiento, los colores y los controles del muelle')
 partial(42,'EN',pier,'Entrada bajo el agua, cuerda, fauna, temporizador de aire y espera de los paseantes')
 fauna='game/cinematics/fauna.hpp'
 partial(42,'LS202',fauna,'Ciclo de cinco imágenes de la superficie del agua')

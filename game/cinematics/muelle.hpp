@@ -1,6 +1,7 @@
 #pragma once
 #include "game/dialogues/taberna.hpp"
 #include "engine/inventory/actions.hpp"
+#include "game/rooms/isla.hpp"
 #include "game/cinematics/fauna.hpp"
 #include "game/cinematics/aire.hpp"
 #include "game/cinematics/paseantes.hpp"
@@ -55,7 +56,7 @@ struct Fall {
         if(theme.tick<0&&!pages.empty()&&pages.current().cue==140)theme.tick=0;
     }
     enum class Phase {Idle, Door, Excuse, Reply, Threat, Throw, Farewell, Tied, Drowned,
-                      Lift, Sword, Ladder, Climb, Reunion, Sailing, News, Ask, Oath, Pier, Exit};
+                      Lift, Sword, Ladder, ToLadder, ToRung, Climb, Emerge, Reunion, Sailing, News, Ask, Oath, Pier, Exit};
     using enum Phase;
     Phase phase=Idle;
     bool armed=false,abducted=false,fromWater=false,hasLetter=false;
@@ -153,7 +154,13 @@ struct Fall {
         default:break;
         }
     }
+    bool idolRemoved()const{return phase>Lift||(phase==Lift&&ticks>=3);}
+    bool swordRemoved()const{return !armed||phase>Ladder||(phase==Ladder&&ticks>=15);}
     void skip(){
+        if(phase>=Lift&&phase<=Emerge){
+            if(phase==Ladder&&!pages.empty()){pages.clear();ticks=0;}
+            return;
+        }
         if(phase==Excuse||phase==Ask||phase==Drowned)return;
         // LS 203, 070D–071E. Solo la variante 5 salta directamente al bucle.
         if(phase==Oath&&fromWater)theme.tick=PierMusic::loopAt;
@@ -170,10 +177,12 @@ struct Fall {
         lookout.pos={-25,121};lookout.path.clear();
     }
     void surface(tavern::Memory& memory){
+        ticks=player.tick=player.pose=0;
+        player.facing=Left;
         memory.acquire(tavern::Trial::Idol);
         if(memory.allTrials())kidnapping(true);
         else{
-            player.pos={300,121};player.path={{160,121}};
+            player.pos={245,121};player.path={{160,121}};
             phase=Reunion;lady.path={{212,121}};
             for(auto key:{"easy","pants","leaders","alive","governor","speak","finish","rescue","me","like",
                           "odd","citizen","nobody","care","cared","ohGovernor","ohThreepwood","ohElaine",
@@ -231,7 +240,10 @@ struct Fall {
     void step(tavern::Memory& memory){
         if(underwater()){fauna.step();passers.step();}
         if(choiceTicks&&!--choiceTicks)lastChoice=0;
-        ++ticks;player.step(4,2);sheriff.step();lady.step();lookout.step();
+        // LS 203 espera la llegada y la última frase antes de contar las pausas.
+        if((phase==Lift&&!player.path.empty())||(phase==Ladder&&!pages.empty()))ticks=0;
+        else ++ticks;
+        player.step(phase>=Emerge?8:4,2);sheriff.step();lady.step();lookout.step();
         pages.step();
         checkMusic();
         if(phase==Tied){
@@ -245,20 +257,26 @@ struct Fall {
         case Door:case Reply:case Threat:case Farewell:case Reunion:case News:case Oath:next();break;
         case Throw:if(ticks>=60)next();break;
         case Lift:
-            if(!player.path.empty()){ticks=0;break;}
-            if(ticks==1){player.tick=0;player.facing=Front;}
-            if(ticks>=45){
-                if(armed){phase=Sword;player.path={{252,128}};}
-                else{phase=Ladder;player.path={{292,128}};}
+            if(!player.path.empty())break;
+            if(ticks==0){player.tick=0;player.facing=Front;}
+            if(ticks>=27){
+                phase=armed?Sword:ToLadder;
+                player.path={{armed?252:292,128}};
+                ticks=player.tick=0;
             }
             break;
         case Sword:
-            if(player.path.empty()){say("replace",true);phase=Ladder;}
+            if(player.path.empty()){say("replace",true);phase=Ladder;ticks=0;}
             break;
         case Ladder:
+            if(ticks>=30){phase=ToLadder;player.path={{292,128}};ticks=player.tick=0;}
+            break;
+        case ToLadder:
+            if(player.path.empty()){phase=ToRung;player.path={{297,128}};}
+            break;
+        case ToRung:
             if(player.path.empty()){
-                if(player.pos.x==252)player.path={{292,128}};
-                else{phase=Climb;player.facing=Back;player.path={{297,128}};ticks=0;}
+                phase=Climb;player.facing=Back;ticks=player.tick=0;
             }
             break;
         case Sailing:
@@ -268,7 +286,12 @@ struct Fall {
                 say("ship");if(fromWater)say("alone");say("gone");
             }
             break;
-        case Climb:if(ticks>=24)surface(memory);break;
+        case Climb:
+            if(ticks>=24){
+                phase=Emerge;player.pos={242,152};player.facing=Left;ticks=player.tick=0;
+            }
+            break;
+        case Emerge:if(ticks>=12)surface(memory);break;
         case Exit:if(player.path.empty())phase=Idle;break;
         default:break;
         }
@@ -295,14 +318,17 @@ struct Fall {
         }else if(underwater()){
             fauna.draw(screen);
             passers.draw(screen);
-            if(phase>Lift||(phase==Lift&&ticks>=10))screen.tile(sea::cover586,{120,112},0);
-            if(!armed||phase>=Climb||(phase==Ladder&&pages.empty()))screen.tile(sea::cover950,{256,96},0);
+            if(idolRemoved())screen.tile(sea::cover586,{120,112},0);
+            if(swordRemoved())screen.tile(sea::cover950,{256,96},0);
             if(phase==Tied||phase==Drowned)rope().render(screen,0,255,false);
             auto diver=player;
-            if(phase==Lift&&ticks>0)diver.pose=8;
-            if(phase==Climb){diver.pos.y-=ticks*4;diver.pose=6;diver.tick=ticks;}
-            if(phase==Drowned||phase==Tied)Air::draw(screen,diver,air,ticks,ego);
-            else diver.render(screen,0,255,false,ego,phase==Climb?&shore::ladder:&sea::diver);
+            if(phase==Lift&&player.path.empty()){diver.pose=8;diver.tick=5*(ticks/3);}
+            if(phase==Climb){
+                // LS 200 usa los desplazamientos del traje 35 sin sonido de pasos.
+                diver.pose=6;
+                shore::Pole{}.climbFrame(diver,ticks/3);
+                diver.render(screen,0,255,false,false,&shore::ladder);
+            }else Air::draw(screen,diver,air,ticks,ego);
             if(phase==Tied)actions.draw(screen,hit(actions.cursor));
             if(phase==Drowned&&Air::panel(ticks)){
                 int hover=lastHit(actions.cursor);
@@ -312,6 +338,9 @@ struct Fall {
                 screen.label(title,{(320-screen.textWidth(title))/2,144},11);
                 if(lastChoice==5&&choiceTicks)screen.speech(lines.at("phone").front(),160,80,15);
             }
+        }else if(phase==Emerge){
+            Actor swimmer{emerging,player.pos,Left,{},5*(ticks/3),6};
+            swimmer.render(screen,0,255,false);
         }else{
             if(phase==Sailing&&ticks<=90){
                 Actor boat{ghostShip,{75-ticks,58},Front,{},ticks,6};

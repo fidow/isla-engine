@@ -3431,14 +3431,67 @@ int main(){
             CHECK(run.passers.phase==pier::Passers::Talk&&!run.passers.words.empty());
             CHECK(run.pages.empty()&&run.air==2770);
         }
+        if(answer==2){
+            record.acquire(tavern::Trial::Sword);
+            record.acquire(tavern::Trial::Treasure);
+        }
         run.click({127,120},true,game.actions);
         CHECK(run.passers.phase==(answer==1?pier::Passers::Bye:pier::Passers::Done));
-        bool replaced=false;
-        for(int i=0;i<480;++i){
+        // LS 203 y 200. Saltar durante los movimientos no reinicia el reloj.
+        auto skipMotion=[&]{
+            auto phase=run.phase;
+            auto ticks=run.ticks;
+            auto pos=run.player.pos;
+            run.skip();
+            CHECK(run.phase==phase&&run.ticks==ticks&&run.player.pos==pos);
+        };
+        auto arriveAt=[&](Fall::Phase phase,int x){
+            CHECK(run.phase==phase&&!run.player.path.empty()&&run.player.path.front().x==x);
+            for(int i=0;i<64&&run.phase==phase&&!run.player.path.empty();++i){
+                if(i==1)skipMotion();
+                run.step(record);
+            }
+            CHECK(run.player.pos.x==x&&run.player.pos.y==128);
+        };
+        arriveAt(Fall::Lift,137);
+        for(int t=0;t<27;++t){
+            CHECK(run.phase==Fall::Lift&&run.ticks==t&&run.idolRemoved()==(t>=3));
+            if(t==2||t==26)skipMotion();
             run.step(record);
-            if(run.phase==Fall::Ladder&&!run.pages.empty())replaced=true;
         }
-        CHECK(replaced==run.armed&&run.phase==Fall::Reunion);
+        CHECK(run.idolRemoved());
+        if(run.armed){
+            arriveAt(Fall::Sword,252);
+            CHECK(run.phase==Fall::Ladder&&!run.pages.empty()&&!run.swordRemoved());
+            CHECK(run.pages.current().text==pier::lines.at("replace").front());
+            for(int t=0;t<16;++t)run.step(record);
+            CHECK(!run.pages.empty()&&!run.swordRemoved()&&!run.ticks);
+            run.skip();
+            CHECK(run.pages.empty());
+            for(int t=0;t<30;++t){
+                CHECK(run.phase==Fall::Ladder&&run.ticks==t&&run.swordRemoved()==(t>=15));
+                if(t==14||t==29)skipMotion();
+                run.step(record);
+            }
+            CHECK(run.swordRemoved());
+        }
+        arriveAt(Fall::ToLadder,292);
+        arriveAt(Fall::ToRung,297);
+        for(int t=0;t<24;++t){
+            CHECK(run.phase==Fall::Climb&&run.ticks==t&&run.player.facing==Back);
+            CHECK(run.player.pos.x==297&&run.player.pos.y==128);
+            if(t==23)skipMotion();
+            run.step(record);
+        }
+        for(int t=0;t<12;++t){
+            CHECK(run.phase==Fall::Emerge&&run.ticks==t);
+            CHECK(run.player.pos.x==242&&run.player.pos.y==152&&run.player.facing==Left);
+            if(t==11)skipMotion();
+            run.step(record);
+        }
+        CHECK(run.phase==(answer==2?Fall::Sailing:Fall::Reunion));
+        CHECK(run.player.pos.x==245&&run.player.pos.y==121);
+        CHECK(run.abducted==(answer==2));
         CHECK(record.trials[1]==tavern::Progress::Acquired);
     }
     walk(12,120);

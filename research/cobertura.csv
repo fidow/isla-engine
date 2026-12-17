@@ -318,7 +318,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 41,SC_0065,parcial,game/puzzles/grog.hpp,"Desgaste por sala, trasvase y consumo en la aventura",src/salas/DISK_0002/LE/LF_0041/SC_0065.sc,8ee39959d403be14b62ab0846af6028818f649bfa47401b7e50e43192aa44704
 41,SC_0066,parcial,game/puzzles/grog.hpp,"Desgaste por sala, trasvase y consumo en la aventura",src/salas/DISK_0002/LE/LF_0041/SC_0066.sc,e61cd7977e0e0901199d59d3d8742f4a18e3b5a81c86d6d1419e9b2edd3b6c6e
 42,EN,parcial,game/cinematics/muelle.hpp,"Entrada bajo el agua, cuerda, fauna, temporizador de aire y espera de los paseantes",src/salas/DISK_0002/LE/LF_0042/RO/EN.sc,4bb9afaec4b26b92efd1bd589e0d295aa5124ac4a05d587181b2ed0b428d1c48
-42,EX,sin revisar,,,src/salas/DISK_0002/LE/LF_0042/RO/EX.sc,a466ee66a422ccaab1dcd103d7b384eb469d9a605f7a5967873690ccaafc997d
+42,EX,parcial,game/cinematics/muelle.hpp,"Salida del agua y recuperación del movimiento, los colores y los controles del muelle",src/salas/DISK_0002/LE/LF_0042/RO/EX.sc,a466ee66a422ccaab1dcd103d7b384eb469d9a605f7a5967873690ccaafc997d
 42,LS_0200,parcial,game/cinematics/muelle.hpp,"Inspección, recogida del ídolo y ascenso",src/salas/DISK_0002/LE/LF_0042/RO/LS_0200.sc,d2cd354dc6b2fa5ddf34df1c87830393cbabad9a6636c35c2497b4b26c9f5875
 42,LS_0201,parcial,game/cinematics/muelle.hpp,Destino del cursor y ajuste de la cuerda según la posición y la orientación del protagonista,src/salas/DISK_0002/LE/LF_0042/RO/LS_0201.sc,e8c1a23d37c493c0b2619404b4cf3965eacaca58bdf894a2a82116c91919dd70
 42,LS_0202,parcial,game/cinematics/fauna.hpp,Ciclo de cinco imágenes de la superficie del agua,src/salas/DISK_0002/LE/LF_0042/RO/LS_0202.sc,990f86ae7c0dd7344e6186fd903e6dc01c69ae3627fd4b4bb8ce504e4de9d607
