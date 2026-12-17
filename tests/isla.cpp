@@ -149,6 +149,7 @@ static void checkSkyShow(){
     CHECK(show.mode==Sky::Quiet&&!show.sound&&!show.pose);
 }
 static void checkPortrait(Screen& screen){
+    Purse purse;
     using Lights=departure::PortraitLights;
     using F=departure::Finale;
     auto original=departure::portraitEnd::scene.colors;
@@ -177,7 +178,7 @@ static void checkPortrait(Screen& screen){
         F end;
         Dialogue text;
         end.start(F::Lesson);
-        end.click({319,y},false,screen,text);
+        end.click({319,y},false,screen,text,purse);
         CHECK(end.stage==F::LastWords);
         CHECK(text.current().text==F::line(y==161?"end04C3":y==171?"end0535":y==181?"end059D":"end05F4"));
         CHECK(text.current().cue==F::Answer);
@@ -195,9 +196,9 @@ static void checkPortrait(Screen& screen){
     F end;
     Dialogue text;
     end.start(F::Offer);
-    end.click({0,191},false,screen,text);
+    end.click({0,191},false,screen,text,purse);
     CHECK(text.empty()&&end.prompt());
-    end.click({0,181},false,screen,text);
+    end.click({0,181},false,screen,text,purse);
     CHECK(text.current().text==F::line("end0263")&&!end.prompt()&&!end.resting());
     text.clear();
     for(int i=0;i<28;++i)end.step(text);
@@ -336,6 +337,7 @@ static void checkHerman(){
     }
 }
 static void checkFlights(Screen& screen){
+    Purse purse;
     using F=departure::Finale;
     using Flight=departure::MapFlight;
     auto& chase=departure::IslandChase::sequence();
@@ -371,7 +373,7 @@ static void checkFlights(Screen& screen){
     end.start(F::Ready);
     end.tick=218;
     end.verb=Verb::Look;
-    end.click({106,89},false,screen,text);
+    end.click({106,89},false,screen,text,purse);
     for(int i=218;i<272;++i){
         CHECK(!text.empty()&&end.stage==F::Ready&&end.tick==i);
         text.step();end.step(text);
@@ -381,6 +383,7 @@ static void checkFlights(Screen& screen){
     CHECK(text.empty()&&end.tick==5);
 }
 static void checkRetries(Screen& screen){
+    Purse purse;
     using F=departure::Finale;
     Dialogue text;
     Actions actions;
@@ -401,10 +404,10 @@ static void checkRetries(Screen& screen){
         for(auto& obj:here.scene->objects)if(obj.id==here.target){
             Point p{obj.origin.x+8-here.camera(),obj.origin.y+8};
             end.verb=Verb::Look;
-            end.click(p,false,screen,text);
+            end.click(p,false,screen,text,purse);
             CHECK(!text.empty()&&text.current().text==F::line(here.description));
             text.clear();
-            end.click(p,true,screen,text);
+            end.click(p,true,screen,text,purse);
         }
         CHECK(end.stage==F::Spray);
     }

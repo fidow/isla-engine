@@ -2357,6 +2357,17 @@ int main(){
         if(f.stage!=F::Trapped||!lookout::loadGame(saveGame(*island)))return 228;
         island->click({70,75});run(19);
         if(f.stage!=F::Ready)return 229;
+        int previous=island->purse.balance;
+        island->purse.spentFlags.fill(true);
+        island->key('p');island->click({146,100});
+        if(!f.coinsTaken||f.stage!=F::Ready||island->purse.balance!=previous+2)return 251;
+        for(bool spent:island->purse.spentFlags)if(spent)return 252;
+        auto coinsCopy=lookout::loadGame(saveGame(*island));
+        if(!coinsCopy||!coinsCopy->landing.atlas.wedding.finale.coinsTaken)return 253;
+        coinsCopy->key('p');coinsCopy->click({146,100});
+        if(coinsCopy->purse.balance!=previous+2)return 254;
+        coinsCopy->key('p');coinsCopy->click({110,100});
+        if(coinsCopy->landing.atlas.wedding.finale.stage!=F::Retry||coinsCopy->purse.balance!=previous+2)return 255;
         if(path=="1654"){
             f.seed=12; // Misma secuencia que el acceso directo F8 Final 5.
             run(275);if(f.stage!=F::Retry)return 230;

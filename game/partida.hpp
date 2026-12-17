@@ -153,8 +153,10 @@ inline std::string saveGame(const Coast& game){
             out<<" WEDDING "<<w.pierClear<<' '<<w.streetClear<<' '<<w.door<<' '<<w.revealed;
             auto& f=w.finale;
             if(f.active())out<<" FINALE "<<int(f.stage)<<' '<<f.used<<' '<<f.beer<<' '<<(f.stage==departure::Finale::Ready?f.tick:0);
-            if(f.stage==departure::Finale::Ready)
+            if(f.stage==departure::Finale::Ready){
                 out<<" @SITE "<<f.site<<' '<<f.initialYard<<' '<<f.seed;
+                if(f.coinsTaken)out<<" @COINS";
+            }
             if(f.stage==departure::Finale::Offer||f.stage==departure::Finale::Lesson)
                 out<<" @CUE "<<std::max(0,f.musicTick);
         }
@@ -743,6 +745,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                                                     if(F::venue(f.site).room!=f.site||(f.initialYard&&f.site!=59))return {};
                                                                     f.seed=unsigned(seed);
                                                                     in>>std::ws;
+                                                                    if(!in.eof()&&data.compare(size_t(in.tellg()),6,"@COINS")==0){
+                                                                        if(!(in>>tag)||tag!="@COINS"||game->purse.balance<2)return {};
+                                                                        f.coinsTaken=true;
+                                                                        in>>std::ws;
+                                                                    }
                                                                 }
                                                                 if(stage==F::Offer||stage==F::Lesson){
                                                                     f.musicTick=0;

@@ -3,6 +3,7 @@
 #include "game/cinematics/fuegos.hpp"
 #include "game/cinematics/retrato.hpp"
 #include "game/cinematics/vuelo.hpp"
+#include "game/objects/doblones.hpp"
 #include <bit>
 
 namespace lookout::departure {
@@ -157,7 +158,19 @@ struct Finale {
         else if(stage==Trapped)start(Rising);
         else if(stage==Ready)for(auto& b:verbs)if(b.key==code){verb=b.verb;selected=false;}
     }
-    void click(Point p,bool secondary,const Screen& screen,Dialogue& d){
+    bool coinsTaken=false;
+    const Hotspot* targetAt(Point p)const{
+        auto& here=venue(site);
+        p.x+=here.camera();
+        const Hotspot* rival=nullptr;
+        for(auto& obj:here.scene->objects)if(obj.contains(p)){
+            if(obj.id==here.target)rival=&obj;
+            if(site==59&&((obj.id==907&&!beer)||(obj.id==926&&!coinsTaken)||obj.id==927))
+                return &obj;
+        }
+        return rival;
+    }
+    void click(Point p,bool secondary,const Screen& screen,Dialogue& d,Purse& purse){
         if(!d.empty()){d.advance();return;}
         if(stage==Credits){nextCard();return;}
         if(stage==Offer||stage==Lesson){
@@ -175,15 +188,18 @@ struct Finale {
             return;
         }
         auto& here=venue(site);
-        int x=p.x+here.camera();
-        bool rivalHit=false;
-        for(auto& obj:here.scene->objects)
-            if(obj.id==here.target&&obj.contains({x,p.y}))rivalHit=true;
-        if(site==59&&!beer&&x>=264&&x<280&&p.y>=104&&p.y<112){
+        auto* obj=targetAt(p);
+        if(obj&&(obj->id==926||obj->id==927)){
+            // SC 122 interrumpe la orden si hay que caminar hasta los doblones.
+            if(verb==Verb::Take||secondary){
+                if(obj->approach!=here.hero)retry();
+                else if(purse.balance<=32765){purse.change(2,0);coinsTaken=true;}
+            }else if(verb==Verb::Walk)retry();
+        }else if(obj&&obj->id==907){
             if(verb==Verb::Look)say(d,"beer003C",0);
             else if(secondary||verb==Verb::Take||verb==Verb::Use)beer=true;
             else retry();
-        }else if(rivalHit){
+        }else if(obj){
             if(beer&&(selected||secondary)){start(Spray);return;}
             if(verb==Verb::Look)say(d,here.description,0);
             else if(verb==Verb::Walk)retry();
@@ -404,7 +420,8 @@ struct Finale {
             return;
         }
         if(here.room==59){
-            s.tile(shipyard::img926,{256,96},0);s.tile(shipyard::img927,{216,96},0);
+            if(!coinsTaken)s.tile(shipyard::img926,{256,96},0);
+            s.tile(shipyard::img927,{216,96},0);
             if(!beer)s.tile(shipyard::img907,{264,104},0);
         }
         if(arriving){drawDrop(s);return;}
@@ -429,9 +446,7 @@ struct Finale {
             actor(angry,rival.x,rival.y,Right,pose,age*5);
             if(stage==Ready&&d.empty()){
                 Actions controls=a;controls.selected=verb;
-                const Hotspot* obj=nullptr;
-                for(auto& o:r.objects)if(((o.id==907&&!beer)||o.id==here.target)&&o.contains({a.cursor.x+here.camera(),a.cursor.y}))obj=&o;
-                controls.draw(s,obj);
+                controls.draw(s,targetAt(a.cursor));
                 if(beer)s.label(U"cerveza de raíz",{157,153},selected?14:11);
             }
         }else if(stage==Spray||stage==Replay){

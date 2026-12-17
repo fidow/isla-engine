@@ -152,6 +152,7 @@ partial(32,'OC935',finale,'Examinar al perseguidor y usar la cerveza en el calle
 partial(43,'OC939',finale,'Examinar al perseguidor y usar la cerveza frente al gimnasio')
 partial(83,'OC936',finale,'Examinar al perseguidor y usar la cerveza en el muelle')
 partial(78,'SC159 SC160','game/cinematics/fuegos.hpp','Fuegos artificiales del traje 113, efectos 17 a 20, pausas aleatorias y variante fuera de plano')
+partial(59,'OC926 OC927',finale,'Doblones de la máquina y golpe de SC 122 al intentar caminar hasta el montón lejano')
 partial(59,'OC907 OC924',finale,'Recogida, examen y uso de la cerveza en el astillero')
 partial(89,'EN EX',finale,'Entrada al retrato a pantalla completa y cambio de paleta al salir de la vista')
 partial(89,'LS200 LS201 LS202','game/cinematics/retrato.hpp','Destellos y colores de reposo de la paleta durante el retrato')

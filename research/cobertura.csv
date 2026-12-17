@@ -733,8 +733,8 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 59,OC_0800,parcial,game/rooms/costa.hpp,"Regreso al mapa, cartel, tarjeta y brújula",src/salas/DISK_0004/LE/LF_0059/RO/OC_0800.sc,d1741352cfb7b795ef0f72a86e6eea7982d93c3b67c3412280520e680473996a
 59,OC_0907,parcial,game/cinematics/desenlace.hpp,"Recogida, examen y uso de la cerveza en el astillero",src/salas/DISK_0004/LE/LF_0059/RO/OC_0907.sc,8d3bbce9ac83cc4f049d94f90527ee49af98fc3ad0b24dd1f8f5134fec6be2a1
 59,OC_0924,parcial,game/cinematics/desenlace.hpp,"Recogida, examen y uso de la cerveza en el astillero",src/salas/DISK_0004/LE/LF_0059/RO/OC_0924.sc,8003e43a54435ee30f37310b4d4e9296c2c84a36c682780d31de71b55db6f677
-59,OC_0926,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0926.sc,b58653ebdb597b208a16e6a2dfc9072e1c97f09e0eb1c5d4c5ee220b6927e8d0
-59,OC_0927,sin revisar,,,src/salas/DISK_0004/LE/LF_0059/RO/OC_0927.sc,e957bbf1c8b0c841093ef8ca6765e6873869374be39abc7cf411f771b6076b2d
+59,OC_0926,parcial,game/cinematics/desenlace.hpp,Doblones de la máquina y golpe de SC 122 al intentar caminar hasta el montón lejano,src/salas/DISK_0004/LE/LF_0059/RO/OC_0926.sc,b58653ebdb597b208a16e6a2dfc9072e1c97f09e0eb1c5d4c5ee220b6927e8d0
+59,OC_0927,parcial,game/cinematics/desenlace.hpp,Doblones de la máquina y golpe de SC 122 al intentar caminar hasta el montón lejano,src/salas/DISK_0004/LE/LF_0059/RO/OC_0927.sc,e957bbf1c8b0c841093ef8ca6765e6873869374be39abc7cf411f771b6076b2d
 59,SC_0056,parcial,game/rooms/astillero.hpp,"Visita, selección de barco, financiación, negociación, carta y compra",src/salas/DISK_0004/LE/LF_0059/SC_0056.sc,a6295edee889df422847ea62cb66d7235e6e3c68011366271ecd303f5a448c14
 60,EN,sin revisar,,,src/salas/DISK_0004/LE/LF_0060/RO/EN.sc,0c3e9a2a76bae4cb17f91480e2f8bc47117522efd70f604bf97b1ba4c7f601a1
 60,EX,sin revisar,,,src/salas/DISK_0004/LE/LF_0060/RO/EX.sc,25a01bd04241bc7b4cac22b783da4d4b615d9c7094933fe9e93d951211af0d91

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.2 · Los doblones de la máquina
+
+Tras romper la máquina en el astillero, se pueden recoger dos doblones antes de usar la cerveza de raíz. Se retira el montón 926 y se borran las siete marcas de gasto. El sufijo opcional `@COINS` conserva la recogida al guardar durante el combate, incluso si LeChuck ha enviado a Guybrush a otra sala. Las partidas anteriores conservan ambos montones.
+
+SC 126 coloca a Guybrush en (297,106), el punto de interacción de 926. El montón 927 requiere ir a (232,111). SC 122 cancela la acción en cuanto detecta movimiento y lanza SC 124. El motor inicia el golpe directamente. Queda comprobar en DOS si llega a verse un paso de Guybrush y si se puede alcanzar el montón en otra circunstancia.
+
+Con OC 926 y 927, hay 1.049 de 1.152 bloques con cobertura parcial (91,1 %). Quedan 103 por revisar.
+
 ## 0.62.1 · El disparo del circo
 
 El clic derecho permite examinar los objetos ante los hermanos. Al usar la cacerola, Guybrush se la prueba. Usar la carne o el pescado ya no inicia la demostración.

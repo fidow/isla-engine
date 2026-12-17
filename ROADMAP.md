@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+En el [combate final](game/cinematics/desenlace.hpp) queda contrastar en DOS el instante en que LeChuck corta el intento de recoger el montón 927 y si alguna ruta permite alcanzarlo.
+
 En la [presa](game/puzzles/charca.hpp) queda verificar la distancia de encendido, la sincronización de los efectos y las poses del golpe con la piedra.
 
 En el [mapa de Isla Mono](game/rooms/archipielago.hpp) queda comparar en DOS la cadencia de la estela y la detección del cursor en los píxeles transparentes de los personajes.

@@ -2268,7 +2268,7 @@ public:
                 return;
             }
             auto& wedding=landing.atlas.wedding;
-            if(wedding.finale.active()){wedding.finale.click(p,secondary,screen,landing.text);return;}
+            if(wedding.finale.active()){wedding.finale.click(p,secondary,screen,landing.text,purse);return;}
             if(wedding.phase!=departure::Wedding::Free){
                 if(!landing.text.empty())landing.text.advance();
                 else for(auto& c:layoutChoices(screen,wedding.options()))

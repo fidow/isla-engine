@@ -61,3 +61,9 @@ El área 3 llega hasta x 654 entre y 114 y 119. El área 6 es un segmento de (38
 En DISK04.LEC, las imágenes OI de 675, 678, 680 y 681 empiezan respectivamente en 0x43B6C, 0x44927, 0x44937 y 0x4493F. Ese orden coincide con `0059.json`. En cambio, los bloques OC aparecen en el orden 678, 681, 680 y 675 (0x47B77, 0x47BEF, 0x47F45 y 0x48289). Los dos accesos tienen bloques OI vacíos de ocho bytes.
 
 En el motor propio, el primer objeto interactivo de esos cuatro en el orden del JSON recibe el clic. En coordenadas de sala, (620,20) activa 680 aunque también cae en 681, (620,40) selecciona el barco 678 y (480,30) el 675. En (505,36) se activa 681. La prueba `tests/pueblo.cpp` recorre ambos sentidos y la intersección de los accesos. Falta comparar la prioridad real en DOS, que no se deduce únicamente de la colocación física de los bloques. Los cuatro guiones se consideran parciales.
+
+## Cartel de la puerta
+
+En LF 59, LS 202 alterna imágenes de 40 × 16 en (192,40) cada uno a tres intervalos de VAR_TIMER_NEXT. Usa las imágenes 684 a 686 con la puerta cerrada y 687 a 689 con la puerta abierta. El primer fotograma de cada serie coincide con la región del fondo o de la puerta 682, respectivamente. LS 201 abre la puerta y SC 56 puede cerrarla mediante SC 26.
+
+No se encontró una llamada directa de inicio a LS 202 en los demás guiones locales. Las llamadas internas de 0034 y 0068 reinician la secuencia al cambiar la puerta. Queda comprobar en DOS si alguna ruta la inicia antes de activar la animación en el motor.
