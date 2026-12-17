@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.52 · Inventario de seis filas en la isla
+
+La vista **Lista** separa los cinco plátanos, conserva las dos cuerdas y permite usar objetos de páginas distintas. Comparte las flechas y los atajos del barco. En las cuevas cambia el color de los objetos y las flechas. El guardado recuerda la posición de la lista.
+
+Windows x64 superó 14 de 14 pruebas, incluida la resolución de la presa con la piedra y la brújula en filas separadas. En Chromium pasaron `lista_isla.py`, `platanos.py` y `lista_barco.py`.
+
+Los objetos de la isla aparecen en el orden de las páginas, sin reconstruir todavía la cronología de las recogidas. El mapa y la boda mantienen sus controles propios.
+
 ## 0.62.51 · Orden de recogida y guardado del inventario del barco
 
 Las nuevas recogidas del barco aparecen al final de la [lista](research/inventario_seis.md). Al abrir la caja, el premio aparece junto al cereal aunque se haya recogido otro objeto después. Las partidas conservan la vista y el desplazamiento de la lista mediante una extensión opcional del formato ISLA 23.

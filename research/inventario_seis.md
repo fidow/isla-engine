@@ -56,6 +56,14 @@ El motor compara los identificadores antes y después de cada acción. Los objet
 
 El sufijo opcional `@CARGO posición cantidad ids…` de ISLA 23 guarda solo las nuevas recogidas que siguen presentes a bordo. La posición −1 indica la vista por páginas. Las demás posiciones son desplazamientos de la lista desde cero. El lector comprueba los límites, la propiedad y las repeticiones. En partidas antiguas y al embarcar, la lista parte del orden de las páginas. El historial de tierra sigue pendiente.
 
+## Aplicación en la isla
+
+La vista de seis filas usa los identificadores de los objetos y conserva la página y la fila que necesita cada acción. Los cinco [plátanos](platanos.md) corresponden a 273, 274, 275, 298 y 299. El objeto 683 es la tarjeta, el 292 agrupa los mensajes y el 163 es la piedra. SC 101 en 04FD y 0504 entrega la cabeza 311 y el collar 312. El cambio de nombre del collar mantiene su identificador, como la raíz y la botella conservan el 783 en SC 103.
+
+SC 171 establece los colores 4 y 12 para los nombres y 12 y 6 para las flechas subterráneas. SC 172 recupera 5 y 13 para los nombres y 1 y 9 para las flechas. El juego distingue el objeto seleccionado del equipo del navegante, que puede permanecer resaltado aunque no se esté formando una orden.
+
+En las partidas ISLA 23, la marca opcional `@ISLANDLIST` entre el estado del primer plátano y `MONO` contiene el desplazamiento de la lista. Solo se valida su límite superior una vez reconstruidos los objetos disponibles. La lista se ordena por las páginas de procedencia, omitiendo los huecos.
+
 ## Control reproducible
 
 `python -B research/inventario_seis.py` compara SC 9 completo y los tramos relacionados de SC 1, 4, 17, 22 y 23 contra los discos de `MONKEY`. Comprueba los listados de los seis rótulos y las dimensiones de los glifos en `assets/fonts/1.json`. La entrega de eventos del intérprete se estudió en el código de referencia y queda fuera de ese control estático.

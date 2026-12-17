@@ -556,25 +556,27 @@ class Coast : public Mirador {
     }
     int lastIslandPage()const{return hasToolPage()?6:lastGearPage();}
     int lastGearPage()const{return landing.atlas.magnet.tools?5:landing.atlas.tribe.guide?4:landing.atlas.tribe.items()?3:landing.gear()?2:1;}
-    std::array<std::u32string,5> islandBag()const{
+    struct CargoEntry { int page,row,id; std::u32string name; };
+    std::array<std::u32string,5> islandBag()const{return islandBag(cabin.page);}
+    std::array<std::u32string,5> islandBag(int page)const{
         if(weddingRoom(location))return {purse.balance?purse.name():U"",U"botella mágica de seltz",U"",U"",U""};
-        if(cabin.page==fruitPage){
+        if(page==fruitPage){
             std::array<std::u32string,5> items{};
             for(int i=0;i<5;++i)if(landing.heldFruit()&(1u<<i))
                 items[i]=departure::GroveVisit::bananas[i]<298?U"plátano (playa)":U"plátano (aldea)";
             return items;
         }
-        if(cabin.page==6){
+        if(page==6){
             const auto& atlas=landing.atlas;
             return {atlas.hasOptic()?departure::lines.at(atlas.optic==departure::Atlas::Lens?"lensName":"opticName").front():U"",
                     atlas.powder?U"puñado de pólvora":U"",atlas.cannonball?U"bala de cañón":U"",hasStapleRemover()?prison.title(892):U"",U""};
         }
-        if(cabin.page==5)return {U"herramientas fantasma",landing.atlas.home.bottle?U"botella m\u00e1gica de seltz":landing.atlas.cargo.root?U"ra\u00edz vud\u00fa":U"",U"",U"",U""};
-        if(cabin.page==4)return {landing.atlas.navigatorTalk.worn?U"collar en Guybrush":U"collar en navegante",landing.atlas.cargo.feather?U"pluma fantasma":U"",landing.atlas.cargo.jug?U"jarra de grog":U"",landing.atlas.magnet.key?U"llave fantasma":U"",landing.atlas.magnet.grease?U"masa de manteca":U""};
-        if(cabin.page==3)return {landing.atlas.tribe.skull?U"calavera":U"",landing.atlas.tribe.picker?U"recoge-plátanos":U"",landing.atlas.tribe.idol?U"mini-ídolo":U"",landing.atlas.tribe.key?U"llave de Cabeza de Mono":U"",landing.atlas.tribe.guide?U"cabeza de navegante":U""};
-        if(cabin.page==2)return {(landing.gap.held&1)?U"cuerda":U"",(landing.gap.held&2)?U"cuerda":U"",
+        if(page==5)return {U"herramientas fantasma",landing.atlas.home.bottle?U"botella m\u00e1gica de seltz":landing.atlas.cargo.root?U"ra\u00edz vud\u00fa":U"",U"",U"",U""};
+        if(page==4)return {landing.atlas.navigatorTalk.worn?U"collar en Guybrush":U"collar en navegante",landing.atlas.cargo.feather?U"pluma fantasma":U"",landing.atlas.cargo.jug?U"jarra de grog":U"",landing.atlas.magnet.key?U"llave fantasma":U"",landing.atlas.magnet.grease?U"masa de manteca":U""};
+        if(page==3)return {landing.atlas.tribe.skull?U"calavera":U"",landing.atlas.tribe.picker?U"recoge-plátanos":U"",landing.atlas.tribe.idol?U"mini-ídolo":U"",landing.atlas.tribe.key?U"llave de Cabeza de Mono":U"",landing.atlas.tribe.guide?U"cabeza de navegante":U""};
+        if(page==2)return {(landing.gap.held&1)?U"cuerda":U"",(landing.gap.held&2)?U"cuerda":U"",
                                 landing.gap.oars?U"remos":U"",landing.atlas.title(),landing.atlas.rockName()};
-        if(!cabin.page)return {landing.fruitName(),yard.compass?U"brújula magnética":U"",
+        if(!page)return {landing.fruitName(),yard.compass?U"brújula magnética":U"",
             yard.card&&!lostCargo(683)?U"tarjeta de visita":U"",!lostCargo(721)&&carla.hasShirt(barTalk.memory)?U"camiseta":U"",
             plunge.hasLetter?pier::lines.at("letter").front():U""};
         return {departure::leaflets[0].label,(landing.atlas.tribe.guide||landing.atlas.tribe.phase==departure::VillageVisit::GivingGuide)?U"":departure::navigationLeaflet.label,departure::leaflets[2].label,
@@ -587,8 +589,8 @@ class Coast : public Mirador {
         return (landing.atlas.notes&16)&&actions.selected==Verb::Use&&
                (id==163||id==846||(id==800&&location==Location::River));
     }
-    static constexpr int islandIds[][5]={{273,800,0,721,940},{859,860,861,80,497},{582,842,253,0,163},
-                                        {317,321,738,277},{0,780,762,759,775},{749,783},{843,845,846,892}};
+    static constexpr int islandIds[][5]={{273,800,683,721,940},{859,860,861,80,497},{582,842,253,292,163},
+                                        {317,321,738,277,311},{312,780,762,759,775},{749,783},{843,845,846,892}};
     int islandSelection()const{
         if(actions.selected!=Verb::Give&&actions.selected!=Verb::Use)return -1;
         if(weddingRoom(location))return landing.selectedItem==783?1:landing.selectedItem==497?0:-1;
@@ -605,7 +607,12 @@ class Coast : public Mirador {
     Actions islandActions(const std::array<std::u32string,5>& bag,int row)const{
         auto panel=actions;
         auto p=panel.cursor;
-        if(p.x>=157&&p.x<320&&p.y>=153&&p.y<198){
+        if(islandList&&islandInventory()){
+            for(auto& slot:inventorySlots())if(slot.contains(p)&&slot.id!=islandSelectedId()){
+                panel.inventoryTarget=slot.name;
+                panel.inventoryId=slot.id;
+            }
+        }else if(p.x>=157&&p.x<320&&p.y>=153&&p.y<198){
             int hover=(p.y-153)/9;
             if(hover!=row&&!bag[hover].empty()){
                 panel.inventoryTarget=bag[hover];
@@ -641,6 +648,51 @@ class Coast : public Mirador {
             landing.text.say(Voice::Player,page);
         actions.selected=Verb::Walk;
     }
+    std::vector<CargoEntry> islandEntries()const{
+        std::vector<CargoEntry> entries;
+        auto append=[&](int page){
+            auto names=islandBag(page);
+            for(int i=0;i<5;++i){
+                if(names[i].empty()||(!page&&!i))continue;
+                int id=page==fruitPage?departure::GroveVisit::bananas[i]:islandIds[page][i];
+                entries.push_back({page,i,id,std::move(names[i])});
+            }
+        };
+        append(fruitPage);
+        for(int page=0;page<=lastGearPage();++page)append(page);
+        if(hasToolPage())append(6);
+        return entries;
+    }
+    bool islandInventory()const{
+        return onIsland()&&!weddingRoom(location)&&!mapRegion(location);
+    }
+    void scrollIsland(int delta){
+        int count=int(islandEntries().size());
+        islandList=true;
+        islandScroll=std::clamp(offset(count)+delta,0,lastOffset(count));
+    }
+    void chooseIsland(int index,bool secondary){
+        if(!secondary&&actions.selected==Verb::Walk&&!landing.atlas.tribe.offering())return;
+        auto entries=islandEntries();
+        int at=offset(int(entries.size()))+index;
+        if(index<0||index>=cargoRows||at>=int(entries.size()))return;
+        auto& item=entries[at];
+        cabin.page=item.page;
+        inspectIslandRow(item.row,secondary);
+    }
+    bool islandListKey(char code){
+        if(!islandInventory()||!landing.text.empty()||
+           (landing.busy()&&!landing.atlas.tribe.offering()))return false;
+        if(code=='q'||code=='a'){scrollIsland(code=='q'?-1:1);return true;}
+        if(islandList&&code>='1'&&code<='6'){chooseIsland(code-'1',false);return true;}
+        return false;
+    }
+    int islandSelectedId()const{
+        int row=islandSelection();
+        if(row<0)return 0;
+        if(cabin.page==fruitPage)return departure::GroveVisit::bananas[row];
+        return islandIds[cabin.page][row];
+    }
     void inspectIsland(Point p,bool secondary=false){
         if(weddingRoom(location)){
             if(p.x>=157&&p.y>=153&&p.y<171){
@@ -657,6 +709,15 @@ class Coast : public Mirador {
             }
             return;
         }
+        if(p.x>=0&&p.x<63&&p.y>=189){
+            islandList=!islandList;islandScroll=0;
+            return;
+        }
+        if(islandList){
+            if(int delta=arrowAt(p,int(islandEntries().size())))scrollIsland(delta);
+            else if(p.x>=176&&p.y>=152&&p.y<200)chooseIsland((p.y-152)/8,secondary);
+            return;
+        }
         if(p.x>=63&&p.x<150&&p.y>=189){
             if(!flintSelection()&&!(location==Location::CaptainRoom&&landing.selectedItem==759))
                 landing.selectedItem=0;
@@ -667,7 +728,9 @@ class Coast : public Mirador {
             return;
         }
         if(p.x<157||p.y<153||p.y>=198)return;
-        int row=(p.y-153)/9;
+        inspectIslandRow((p.y-153)/9,secondary);
+    }
+    void inspectIslandRow(int row,bool secondary){
         if(islandBag()[row].empty())return;
         if(!secondary&&actions.selected==Verb::Use&&landing.selectedItem==843
            &&landing.atlas.optic==departure::Atlas::Lens&&cabin.page==6&&row!=0){
@@ -878,7 +941,7 @@ class Coast : public Mirador {
                 carriedPetal()?U"pétalo":hasStapleRemover()?prison.title(892):U"",pier::lines.at("letter").front(),purse.balance?purse.name():U""};
     }
     // SC 9. La lista conserva la referencia al objeto aunque cambie la fila visible.
-    struct CargoEntry { int page,row,id; std::u32string name; };
+
     InventoryOrder cargoOrder;
     // Solo se registran recogidas a bordo. Los objetos que ya estaban en
     // el barco al cargar una partida antigua mantienen su orden de página.
@@ -925,7 +988,7 @@ class Coast : public Mirador {
     }
     static constexpr int cargoRows=6;
     static int lastOffset(int count){return std::max(0,count-cargoRows);}
-    int offset(int count)const{return std::clamp(cargoScroll,0,lastOffset(count));}
+    int offset(int count)const{return std::clamp(onIsland()?islandScroll:cargoScroll,0,lastOffset(count));}
     void scrollCargo(int delta){
         int count=int(packedCargo().size());
         cargoList=true;
@@ -936,10 +999,10 @@ class Coast : public Mirador {
         if(p.y>=176&&offset(count)<lastOffset(count))return 1;
         return p.y<177&&offset(count)>0?-1:0;
     }
-    void drawCargoList(const std::vector<InventorySlot>& slots){
-        int count=int(packedCargo().size());
+    void drawInventoryList(const std::vector<InventorySlot>& slots,int count,int selected,bool cave=false){
         auto arrow=[&](int direction,int y,std::u32string_view glyphs){
-            int color=arrowAt(actions.cursor,count)==direction?9:1;
+            bool hover=arrowAt(actions.cursor,count)==direction;
+            int color=cave?(hover?6:12):(hover?9:1);
             for(int i=0;i<3;++i)screen.label(glyphs.substr(2*i,2),{149,y+8*i},color);
         };
         if(offset(count)>0)arrow(-1,153,U"\x01\x02\x05\x06\x07\x08");
@@ -947,7 +1010,9 @@ class Coast : public Mirador {
         for(const auto& slot:slots){
             auto name=std::u32string_view(slot.name);
             while(!name.empty()&&screen.textWidth(name)>144)name.remove_suffix(1);
-            screen.label(name,slot.origin,slot.contains(actions.cursor)||selectedItem()==slot.id?13:5);
+            bool active=slot.contains(actions.cursor)||selected==slot.id||
+                        (slot.id==311&&landing.atlas.caves.equipped);
+            screen.label(name,slot.origin,cave?(active?12:4):(active?13:5));
         }
     }
     void chooseCargo(int index,bool secondary){
@@ -1833,6 +1898,9 @@ public:
         cargoScroll=std::max(0,position);
         return true;
     }
+    bool islandList=false;
+    int islandScroll=0;
+    int islandOffset()const{return offset(int(islandEntries().size()));}
     bool cargoList=false;
     int cargoScroll=0;
     Slots inventorySlots()const{
@@ -1840,16 +1908,16 @@ public:
         auto add=[&](int id,std::u32string name,int row,int x=157,int end=320){
             if(!name.empty())slots.push_back({id,std::move(name),{x,153+row*9},end});
         };
-        if(aboard()){
-            if(cargoList){
-                auto entries=packedCargo();
-                int count=int(entries.size()),start=offset(count);
-                for(int i=0;i<cargoRows&&start+i<count;++i){
-                    auto& item=entries[start+i];
-                    slots.push_back({item.id,std::move(item.name),{176,152+8*i},320,8});
-                }
-                return slots;
+        if((islandList&&islandInventory())||(aboard()&&cargoList)){
+            auto entries=onIsland()?islandEntries():packedCargo();
+            int count=int(entries.size()),start=offset(count);
+            for(int i=0;i<cargoRows&&start+i<count;++i){
+                auto& item=entries[start+i];
+                slots.push_back({item.id,std::move(item.name),{176,152+8*i},320,8});
             }
+            return slots;
+        }
+        if(aboard()){
             auto items=cargo();
             for(int i=0;i<5;++i)add(cargoId(i),items[i],i);
             return slots;
@@ -1962,7 +2030,7 @@ private:
             }
             if(aboard()){
                 screen.label(cargoList?U"Páginas":U"Lista",{2,189},14);
-                if(cargoList){drawCargoList(slots);return;}
+                if(cargoList){drawInventoryList(slots,int(packedCargo().size()),selectedItem());return;}
             }
             for(auto& slot:slots)screen.label(slot.name,slot.origin,selectedItem()==slot.id?14:11);
             if(aboard()){
@@ -2305,6 +2373,7 @@ public:
                 if(code>='1'&&code<='4')landing.atlas.navigatorTalk.choose(code-'1',landing.text);
                 return;
             }
+            if(islandListKey(code))return;
             if(landing.atlas.tribe.busy()){
                 if(code>='1'&&code<='4')landing.atlas.tribe.choose(code-'1',landing.text);
                 return;
@@ -2546,7 +2615,7 @@ public:
                 return;
             }
             if(tribe.offering()&&landing.text.empty()){
-                if(p.y>=153)inspectIsland(p);
+                if(p.y>=(islandList?152:153))inspectIsland(p);
                 else if(p.y<144&&!tribe.warned){
                     tribe.warned=true;tribe.say(landing.text,"villageBlock",5);
                 }
@@ -2557,7 +2626,9 @@ public:
                     if(c.contains(p.y))landing.atlas.tribe.choose(c.index,landing.text);
                 return;
             }
-            if(!mapRegion(location)&&p.y>=153&&Actions::hit(p)<0&&!landing.busy())inspectIsland(p,secondary);
+            if(!mapRegion(location)&&!landing.busy()&&
+               ((islandList&&!weddingRoom(location)&&p.y>=152&&p.x>=149)||
+                (p.y>=153&&Actions::hit(p)<0)))inspectIsland(p,secondary);
             else landing.click(p,secondary,hero,actions,screen.camera,location);
             return;
         }
@@ -3354,6 +3425,13 @@ public:
             landing.draw(screen,hero,panel,location);
             if(!landing.atlas.shot.busy()&&!landing.atlas.water.busy()&&!landing.atlas.fortBusy()&&!landing.atlas.visitor.busy()&&!landing.atlas.art.busy()&&!landing.atlas.telescope.busy()&&location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&landing.text.empty()){
                 bool cave=departure::CaveLighting::underground(location);
+                if(!weddingRoom(location)){
+                    screen.label(islandList?U"Páginas":U"Lista",{2,189},cave?12:14);
+                    if(islandList){
+                        drawInventoryList(inventorySlots(),int(islandEntries().size()),islandSelectedId(),cave);
+                        return;
+                    }
+                }
                 if(!weddingRoom(location))screen.label((cabin.page==fruitPage||cabin.page==lastIslandPage())?U"< Volver":U"Objetos >",{63,189},
                     cave?(actions.cursor.y>=189&&actions.cursor.x>=63&&actions.cursor.x<150?6:12):14);
                 int y=153;

@@ -28,6 +28,77 @@ static void checkSave(Coast& game){
     CHECK(restored&&saveGame(*restored)==encoded);
     restored->draw();
 }
+static void checkIslandList(){
+    auto visit=debug::create(debug::destinations[debug::AloneStart]);
+    CHECK(visit&&visit->landing.heldFruit()==31&&!visit->islandList);
+    auto& g=*visit;
+    g.key('q');
+    CHECK(g.islandList&&!g.islandScroll);
+    auto first=g.inventorySlots();
+    CHECK(first.size()==6);
+    for(int i=0;i<6;++i){
+        CHECK(first[i].origin.x==176&&first[i].origin.y==152+8*i);
+        if(i<5)CHECK(first[i].id==departure::GroveVisit::bananas[i]);
+    }
+    g.key('a');
+    auto shifted=g.inventorySlots();
+    CHECK(g.islandScroll==1&&shifted.size()==6);
+    for(int i=0;i<5;++i)CHECK(shifted[i].id==first[i+1].id);
+    auto saved=saveGame(g);
+    CHECK(saved.find(" @ISLANDLIST 1")!=std::string::npos);
+    auto copy=loadGame(saved);
+    CHECK(copy&&copy->islandList&&copy->islandScroll==1);
+    auto restored=copy->inventorySlots();
+    CHECK(restored.size()==6);
+    for(int i=0;i<6;++i)CHECK(restored[i].id==shifted[i].id);
+    copy->key('q');
+    CHECK(copy->islandScroll==0&&copy->inventorySlots().front().id==273);
+    copy->click({20,193});
+    CHECK(!copy->islandList);
+    auto paged=saveGame(*copy);
+    CHECK(!paged.empty()&&paged.find(" @ISLANDLIST ")==std::string::npos);
+    copy->click({20,193});
+    CHECK(copy->islandList);
+    // OC 163. Encender la presa con la brújula aunque la roca ya no se vea.
+    auto river=debug::create(debug::destinations[debug::RiverStart]);
+    CHECK(river&&river->yard.compass);
+    auto& atlas=river->landing.atlas;
+    atlas.notes|=16;
+    atlas.visitor.fortReady=atlas.powder=true;
+    river->key('q');
+    auto locate=[&](int id,char direction){
+        for(int i=0;i<48;++i){
+            for(auto& row:river->inventorySlots())if(row.id==id)return row.origin;
+            auto before=river->islandScroll;
+            river->key(direction);
+            if(before==river->islandScroll)break;
+        }
+        return Point{};
+    };
+    auto powder=locate(845,'a');
+    CHECK(powder.x==176&&river->islandScroll>0);
+    checkSave(*river);
+    river->draw();
+    river->key('u');
+    river->click(powder);
+    CHECK(river->landing.selectedItem==845);
+    river->click({200-river->screen.camera,114});
+    for(int i=0;i<180&&!atlas.water.primed;++i)river->step();
+    CHECK(atlas.water.primed&&!atlas.powder&&river->islandList);
+    auto rock=locate(163,'q');
+    CHECK(rock.x==176);
+    river->key('u');
+    river->click(rock);
+    CHECK(river->landing.selectedItem==163);
+    auto offset=river->islandScroll;
+    auto compass=locate(800,'q');
+    CHECK(compass.x==176&&river->islandScroll<offset&&river->landing.selectedItem==163);
+    for(auto& row:river->inventorySlots())CHECK(row.id!=163);
+    river->click(compass);
+    CHECK(atlas.water.busy());
+    for(int i=0;i<300&&atlas.water.busy();++i)river->step();
+    CHECK(!atlas.water.busy()&&atlas.water.flowing&&!atlas.water.primed&&river->location==Location::Center);
+}
 static void checkRoadPursuit(){
     auto scene=std::make_unique<Coast>();
     auto& game=*scene;
@@ -1175,6 +1246,7 @@ static void checkPrologue(){
     intro.start();intro.stop();CHECK(!intro.active());
 }
 int main(){
+    checkIslandList();
     checkHistoricalPage();
     checkPrologue();
     checkBobIdle();

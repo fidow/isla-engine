@@ -93,7 +93,9 @@ inline std::string saveGame(const Coast& game){
     }
     if(game.onIsland()){
         auto& m=game.landing.visit;
-        out<<' '<<game.landing.banana<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
+        out<<' '<<game.landing.banana;
+        if(game.islandList&&!weddingRoom(game.location))out<<" @ISLANDLIST "<<game.islandOffset();
+        out<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
            <<' '<<m.variant<<' '<<m.ape.pos.x<<' '<<m.ape.pos.y<<' '<<m.tiny.pos.x<<' '<<m.tiny.pos.y;
         auto& gap=game.landing.gap;
         if(m.delivered)out<<" GIVEN "<<m.delivered;
@@ -538,6 +540,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==32&&!game->encounter.met)return {};
     if(onIsland&&(version<23||!game->stew.seen||!(in>>game->landing.banana)))return {};
     in>>std::ws;
+    if(onIsland&&!in.eof()&&in.peek()=='@'){
+        std::string tag;
+        if(weddingRoom(Location(room))||!(in>>tag>>game->islandScroll)||tag!="@ISLANDLIST"||game->islandScroll<0)return {};
+        game->islandList=true;
+        in>>std::ws;
+        if(in.eof())return {};
+    }
     bool hasAtlas=false,hasRiver=false,hasPeak=false,hasVillage=false,hasPlaza=false;
     if(onIsland&&!in.eof()){
         auto& m=game->landing.visit;
@@ -1001,6 +1010,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     game->hero.facing=Direction(face);
     game->guard.facing=Direction(guard);
     game->location=Location(room);
+    if(game->islandList&&game->islandScroll!=game->islandOffset())return {};
     if(room==61||c.met||game->visitAtHouse.heard)game->housePath.discovered=true;
     // Las partidas de 0.44 podían terminar justo después de la despedida.
     if(room==70&&game->landing.atlas.home.learned)game->landing.atlas.home.resumeCrew(game->hero);
