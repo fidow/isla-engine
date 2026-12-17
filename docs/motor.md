@@ -805,3 +805,7 @@ Los claros 201 a 220 usan el traje 114. La imagen se edita en `assets/sprites/01
 ## Entregas en la tienda
 
 Usa «Dar», elige un artículo y pulsa sobre el tendero. Los diálogos se editan en `game/dialogues/tienda.json`. La pala pagada usa `returnShovel`. La nota alterna `fool` y `retort`. Las respuestas de espera se muestran al cabo de 15 segundos, con intervalos posteriores de 10 a 20 segundos. Los mensajes de espera son independientes del menú de compra. El marcador opcional `@CAUGHT` de la partida conserva el intento de salir sin pagar mientras el encargado estaba fuera.
+
+## Regreso del tendero
+
+El intento de salir sin pagar abre una secuencia en `Shop::collect`. El estado `Collect` impide abrir el menú antes de que los dos actores alcancen el mostrador. La partida conserva `@CAUGHT` si el tendero ya ha sorprendido a Guybrush. El sufijo opcional de esa marca, como en `@CAUGHT:2`, cuenta las interrupciones del recorrido hacia la casa de Carla. El contador se limita a siete porque todos los valores superiores usan la misma respuesta. Las partidas anteriores sin sufijo se leen con contador cero.

@@ -50,6 +50,65 @@ static void checkShopRemarks(const Coast& source){
     auto restored=loadGame(saveGame(*remembered));
     CHECK(restored&&restored->shop.caughtLeaving);
 }
+static void checkShopInterceptions(const Coast& source){
+    using store::Cue;
+    constexpr Cue warnings[]={Cue::search,Cue::caughtAgain,Cue::keelhaul,Cue::cheap,
+                              Cue::heart,Cue::funny,Cue::comeHere};
+    auto before=saveGame(source);
+    CHECK(!before.empty()&&before.find("@CAUGHT")==std::string::npos);
+    auto legacy=loadGame(before+" @CAUGHT");
+    CHECK(legacy&&legacy->shop.caughtLeaving&&legacy->shop.interceptions==0);
+    CHECK(!loadGame(before+" @CAUGHT:8"));
+    auto attempt=[&](bool following,int count,bool caught){
+        auto visit=loadGame(before);
+        CHECK(visit&&visit->shop.spade.due()&&!visit->shop.rang);
+        visit->shop.away=visit->shop.open=true;
+        visit->shop.caughtLeaving=caught;
+        visit->shop.interceptions=count;
+        if(following)visit->trail.start();
+        auto saved=saveGame(*visit);
+        visit=loadGame(saved);
+        CHECK(visit&&visit->shop.interceptions==count&&visit->shop.caughtLeaving==caught);
+        CHECK(bool(visit->trail.room())==following);
+        auto& shop=visit->shop;
+        auto tick=[&]{
+            visit->step();
+            CHECK(visit->location==Location::Store&&!shop.rang&&!visit->effects.playing(sounds::effect0021));
+            CHECK(shop.spade.due()&&visit->purse.balance==source.purse.balance);
+        };
+        auto read=[&](Cue cue){
+            for(const auto& line:store::lines.at(cue)){
+                for(int t=0;t<360&&shop.pages.empty();++t)tick();
+                CHECK(!shop.pages.empty()&&shop.pages.current().voice==Voice::Other);
+                CHECK(shop.pages.current().text==line&&saveGame(*visit).empty());
+                visit->draw();
+                visit->click({15,15});
+            }
+        };
+        visit->click({75,109});
+        if(following)read(warnings[std::min(count,6)]);
+        else{read(Cue::aha);read(caught?Cue::repeatThief:Cue::thief);}
+        int expected=std::min(7,count+int(following));
+        read(expected>1?Cue::payNow:Cue::paySingle);
+        for(int t=0;t<180&&(shop.menu!=store::Shop::Menu::Ask||!visit->hero.path.empty());++t)tick();
+        CHECK(shop.menu==store::Shop::Menu::Ask&&shop.pages.empty());
+        CHECK((shop.owner.pos==Point{289,135}&&visit->hero.pos==Point{232,135}));
+        CHECK(!shop.away&&!shop.rang&&shop.caughtLeaving&&shop.interceptions==expected);
+        CHECK(!visit->trail.room()&&!visit->trail.music&&visit->hero.path.empty());
+        CHECK(shop.spade.due()&&visit->purse.balance==source.purse.balance);
+        visit->skip();
+        auto state=saveGame(*visit);
+        auto tag=expected?" @CAUGHT:"+std::to_string(expected):std::string(" @CAUGHT");
+        CHECK(state.find(tag+"\n")!=std::string::npos);
+        auto restored=loadGame(state);
+        CHECK(restored&&restored->shop.caughtLeaving&&restored->shop.interceptions==expected);
+        CHECK(saveGame(*restored)==state);
+    };
+    attempt(false,0,false);
+    attempt(false,0,true);
+    attempt(false,2,true);
+    for(int count=0;count<=7;++count)attempt(true,count,count>0);
+}
 static void checkShopGift(const Coast& source,Point item,store::Cue reply){
     using enum store::Cue;
     auto saved=saveGame(source);
@@ -1132,10 +1191,14 @@ int main(){
     game.key('p');walk(143,60);
     CHECK(game.shop.spade.due()&&game.hero.pos.y==77);
     save();
+    checkShopInterceptions(game);
     checkShopGift(game,{270,175},store::Cue::ask);
     walk(75,109);
     CHECK(game.location==Store&&game.shop.active()&&saveGame(game).empty());
-    game.skip();
+    if(!game.shop.pages.empty())game.skip();
+    for(int i=0;i<180&&(game.shop.menu!=store::Shop::Menu::Ask||!game.hero.path.empty());++i)game.step();
+    CHECK(game.shop.menu==store::Shop::Menu::Ask);
+    CHECK((game.hero.pos==Point{232,135}));
     game.key('1');game.skip();
     game.key('3');game.skip();
     CHECK(!game.shop.spade.held&&game.purse.balance==378);

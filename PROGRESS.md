@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.61.76 · Salir sin pagar
+
+Si Guybrush intenta llevarse un artículo sin pagar mientras el tendero está fuera, el tendero regresa y lo acompaña al mostrador. Las respuestas distinguen si sigue en curso el recorrido hacia la casa de Carla y cuántas veces lo interrumpió Guybrush. La compra requiere una elección en el menú. El saldo se mantiene hasta entonces.
+
+La mejora amplía LS 204, ya contado en el índice. La cobertura parcial se mantiene en 988 de 1.152 bloques (85,8 %).
+
 ## 0.61.75 · Dar objetos al tendero
 
 Dar la pala pendiente de pago abre el menú de compra. Después de pagar, el tendero rehúsa la devolución y Guybrush conserva la pala y sus doblones. La nota de crédito, la menta y el dinero tienen respuestas propias. Si el jugador espera, el tendero hace comentarios que permiten seguir usando el inventario.

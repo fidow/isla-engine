@@ -22,7 +22,17 @@ def export(name,groups):
         actual=json.loads(path.read_text('utf8'))
         assert actual.keys()==result.keys(),actual.keys()^result.keys()
         if name=='tienda':
-            for key in (groups['030:LS#0210']+' '+groups['030:LS#0212']).split():
+            room=next((root/'src/salas').rglob('LF_0030/RO'))
+            exitScript=(room/'LS_0204.sc').read_text('utf8')
+            for instruction in ['putActor(11,335,175)','walkActorTo(11,215,156)',
+                                'isScriptRunning(64)','stopScript(64)','Var[246]++',
+                                'walkActorTo(11,300,143)','walkActorToObject(VAR_EGO,408)',
+                                'walkActorTo(11,289,135)','startScript(211,[])']:
+                assert instruction in exitScript,instruction
+            for count in range(1,7):
+                assert f'unless (Var[246] == {count})' in exitScript
+            assert 'unless (Var[246] > 1)' in exitScript
+            for key in (groups['030:LS#0204']+' '+groups['030:LS#0210']+' '+groups['030:LS#0212']).split():
                 assert actual[key]==result[key],key
     else:
         with path.open('x',encoding='utf8') as file:

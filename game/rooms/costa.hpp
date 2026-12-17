@@ -880,8 +880,10 @@ class Coast : public Mirador {
                 arrive(Location::Store,store::approach401,{104,135});
             }
             else if(shop.owes()){
-                if(shop.away){shop.caughtLeaving=true;ringBell();}
-                else shop.begin(true);
+                bool travelling=shop.away&&trail.room()!=0;
+                if(travelling)trail.stop();
+                shop.masterKnown=knowsMaster();
+                shop.collect(hero,travelling);
             }
             else arrive(Location::HighStreet,high::approach446,{675,131});
             return;
@@ -1533,6 +1535,10 @@ public:
         int previous=shop.display;
         bool wasAway=shop.away;
         shop.step();
+        if(shop.menu==store::Shop::Menu::Collect){
+            hero.step();
+            shop.collectionStep(hero);
+        }
         if(!wasAway&&shop.away&&!carla.recruited)trail.start();
         if(shop.display!=previous)effects.play(sounds::effect0007);
     }

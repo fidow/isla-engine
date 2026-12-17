@@ -8,6 +8,12 @@ La fuente de evidencia es la copia de MONKEY del usuario. Estos scripts se usan 
 
 Cada fila representa una entrada de verbo. Un objeto puede compartir una misma respuesta entre varios verbos. La columna `bloque` refleja el estado del bloque completo. Una clave vacía puede corresponder a texto construido en C++, anidado o modificado. Una coincidencia tampoco garantiza la interacción. Para la bodega, `python tests/respuestas.py` verifica las siete claves nuevas y la prueba nativa de depuración acciona los objetos. [Detalle de la bodega](bodega.md).
 
+## Salida de la tienda con artículos sin pagar
+
+LS 204 cuenta los artículos pendientes y permite salir cuando no queda deuda. Con el tendero fuera, la entrada arranca en (335,175) y llega a (215,156). En 0087 pregunta si SC 64 está activo. En ese caso lo interrumpe e incrementa la variable 246. Sus primeros seis valores seleccionan seis respuestas distintas. Los siguientes comparten la última. Si SC 64 ya terminó, el reproche distingue la primera vez de las demás por el bit 324.
+
+En 030F los dos personajes vuelven al mostrador. El tendero pasa por (300,143) y acaba en (289,135). Guybrush camina hasta la aproximación de OC 408. Cuando el contador supera uno, el tendero exige el pago directamente. LS 211 omite la pregunta de bienvenida por el bit 309. La implementación abre directamente el menú de compra después de la reclamación. La campanilla conserva su efecto exclusivamente al accionarla. El recorrido fuera de las zonas transitables usa segmentos rectos. Sigue pendiente comparar el giro y la velocidad de cada personaje con DOS.
+
 ## Entregas y espera en la tienda
 
 OC 408 lleva el objeto ofrecido a LS 210. Con un artículo pendiente de pago se inicia LS 211. Los ya pagados se conservan. La nota de crédito produce una intervención del protagonista y dos páginas del tendero. LS 208 retira el cartel y la campanilla al volver el tendero. La implementación condiciona ambos puntos interactivos y su dibujo a la presencia del personaje.

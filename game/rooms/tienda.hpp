@@ -46,7 +46,7 @@ struct Shop {
         for(auto& text:lines.at(cue))remarks.say(Voice::Other,text);
         waitForRemark=30*(10+random(11));
     }
-    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe };
+    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect };
     Menu menu=Menu::Closed;
     bool redeemed=false;
     bool referred=false,askedJob=false,away=false,rang=false,masterKnown=false;
@@ -156,9 +156,62 @@ struct Shop {
         quiet();
         for(auto& text:lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
     }
+    // LS 204. La vuelta desde fuera de la tienda no utiliza la campanilla.
+    enum class Collection { Enter, Reprimand, ToCounter, BehindCounter };
+    Collection collection=Collection::Enter;
+    int interceptions=0;
+    bool interruptedTrip=false;
+    void collect(Actor& hero,bool travelling){
+        quiet();
+        menu=Menu::Collect;
+        interruptedTrip=travelling;
+        if(!away){
+            hero.walk(scene.map,approach408);
+            collection=Collection::BehindCounter;
+            return;
+        }
+        away=false;
+        owner.pos={335,175};owner.facing=Left;owner.tick=0;
+        owner.path={{215,156}};
+        collection=Collection::Enter;
+    }
+    void collectionStep(Actor& hero){
+        using enum Collection;
+        if(!owner.path.empty()||!pages.empty())return;
+        switch(collection){
+        case Enter:
+            owner.facing=Left;
+            if(interruptedTrip){
+                constexpr Cue warnings[]={Cue::search,Cue::caughtAgain,Cue::keelhaul,
+                    Cue::cheap,Cue::heart,Cue::funny,Cue::comeHere};
+                interceptions=std::min(7,interceptions+1);
+                say(warnings[interceptions-1]);
+            }else{
+                hero.facing=Right;
+                say(Cue::aha);say(caughtLeaving?Cue::repeatThief:Cue::thief);
+            }
+            caughtLeaving=true;
+            collection=Reprimand;
+            break;
+        case Reprimand:
+            owner.path={{300,143}};
+            hero.walk(scene.map,approach408);
+            collection=ToCounter;
+            break;
+        case ToCounter:
+            owner.walk(keeperMap(),{289,135});
+            collection=BehindCounter;
+            break;
+        case BehindCounter:
+            if(!hero.path.empty())return;
+            hero.facing=Right;owner.facing=Left;
+            begin(true);
+            break;
+        }
+    }
     void begin(bool atDoor=false){
         using enum Cue;
-        say(atDoor?(spade.due()&&blade.due()?payBoth:paySingle):ask);
+        say(atDoor?(interceptions>1?payNow:spade.due()&&blade.due()?payBoth:paySingle):ask);
         menu=Menu::Ask;
     }
     // OC 408 y LS 210. Una oferta al tendero nunca transfiere el objeto.
@@ -274,6 +327,7 @@ struct Shop {
         }else if(menu==Menu::Done||menu==Menu::OpenSafe)menu=Menu::Closed;
     }
     void skip(){
+        if(menu==Menu::Collect){pages.clear();return;}
         if(motion!=Motion::Waiting)return;
         if(pages.empty()&&menu==Menu::Profession)return;
         if(pages.empty())menu=Menu::Closed;
