@@ -28,6 +28,11 @@ town='game/rooms/pueblo.hpp'
 kitchen='game/rooms/cocina.hpp'
 island='game/rooms/isla.hpp'
 landing='game/cinematics/playa.hpp'
+partial(10,'EN EX LS201','engine/platform/main.cpp','Presentación opcional, fin por entrada del jugador y retorno a la escena conservada')
+partial(10,'LS202 LS203 LS204','game/cinematics/portada.hpp','Nubes, once destellos y barrido de la marca en la presentación VGA')
+partial(10,'SC149','game/cinematics/prologo.hpp','Presentación musical AD opcional, cámara, rótulos, título, 17 cartelas y final de la pista 110')
+partial(51,'LS210','game/rooms/circo.hpp','Secuencia aislada de la cacerola y rechazo de otros objetos. Sin llamada inicial identificada')
+partial(70,'LS202','game/cinematics/raiz.hpp','Bucle aislado de Bob con nueve pasos de caída. Sin llamada inicial identificada')
 partial(83,'OC859 OC860 OC861',coast,'Lectura de los tres folletos de Stan en el barco y la isla, selección y retirada del de navegación')
 partial(20,'EN LS201 LS202',landing,'Llegada, mono, visita de Herman y despertar')
 partial(19,'SC104',landing,'Entrada desde cubierta, lanzamiento con casco, vuelo, título y llegada a la playa')

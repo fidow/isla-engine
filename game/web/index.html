@@ -14,7 +14,7 @@ footer{font-size:14px;padding:18px 0}button{background:#1b2440;color:inherit;pad
 </style>
 <main><header><h1>Isla de Mêlée</h1><div><span id="audio" role="status"></span> <button id="rooms" hidden>Salas · F7</button> <button id="debug" disabled>Debug · F8</button> <button id="music" disabled>Silenciar audio</button></div></header>
 <canvas id="canvas" width="960" height="600" tabindex="0" oncontextmenu="return false"></canvas>
-<footer><span id="estado">Cargando la escena…</span><button id="save" disabled>Guardar</button><button id="load" disabled>Cargar</button><button id="full">Pantalla completa</button></footer></main>
+<footer><span id="estado">Cargando la escena…</span><button id="prologue" disabled>Presentación · F6</button><button id="save" disabled>Guardar</button><button id="load" disabled>Cargar</button><button id="full">Pantalla completa</button></footer></main>
 <script>
 var canvas=document.querySelector('canvas');
 var Module={canvas,onRuntimeInitialized(){
@@ -29,7 +29,13 @@ var Module={canvas,onRuntimeInitialized(){
  music.disabled=false;
  const label=document.getElementById('audio');
  const context=()=>Module.SDL3?.audioContext;
+ const prologue=document.getElementById('prologue');
+ prologue.disabled=false;
+ prologue.onclick=()=>{unlock();Module._prologue_toggle();refresh();canvas.focus()};
  function refresh(){
+    const active=Module._prologue_active();
+    prologue.textContent=active?'Volver al juego · F6':'Presentación · F6';
+    document.getElementById('save').disabled=!!active;
     const state=Module._music_status();
     const locked=state!==1&&context()?.state==='suspended';
     const value=locked?'Pulsa para activar audio':['Audio no disponible','Audio silenciado','Música en pausa','Sin música en esta escena','Música en curso'][state];

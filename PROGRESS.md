@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.30 · Presentación musical
+
+**F6** y **Presentación** reproducen el [prólogo de SC 149](research/prologo.md), con el tema 110, los once destellos del logotipo, las nubes y las 17 cartelas editables. El ejecutable admite `--prologue`. La partida queda suspendida hasta el final de la música o hasta que se interrumpe la presentación.
+
+En el circo y el acantilado se han reconstruido por separado LS 210 y LS 202. Las pruebas cubren la secuencia breve de la cacerola y el gesto periódico de Bob. No se encontró una llamada inicial a esos dos guiones, que siguen sin activación autónoma en la partida.
+
+El inventario de 1649 bloques registra 1080 parciales y 569 sin revisar. Entre los últimos hay 466 vacíos, 31 con solo el fin de rutina y 72 con otras instrucciones.
+
 ## 0.62.29 · Orientación del navegante en las curvas
 
 El motor y el editor calculan la dirección tras tres pasos del actor auxiliar. La regla de proximidad se aplica solo a las cuatro cuevas móviles e incluye los 25 píxeles. La [comprobación de LS 207](research/laberinto.md#dirección-en-las-curvas) documenta las instrucciones x86 y la comparación de 4564 fotogramas de cruce en las cuatro direcciones. La prueba de cámara también distingue las dos poses verticales por sus píxeles en dos posiciones preparadas de la sala 39.

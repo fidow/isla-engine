@@ -99,6 +99,21 @@ struct Show {
         if(phase==Phase::Echo||phase==Phase::CallOut||phase==Phase::EchoPause)change(Phase::Prepare);
     }
     bool inventory()const{return phase==Phase::Give&&lines.empty();}
+    // LS 210, 0000–003F. La cacerola 333 llega como Kitchen::Pan.
+    // El resultado equivale al bit 103. La rutina corta no cambia el traje.
+    // LS 207 instala LS 200, que intercala la espera y la aprobación entre poses.
+    static constexpr int poseSteps=5;
+    bool helmetStep(int item,int brother,Actor& hero,int elapsed){
+        if(item!=Kitchen::Pan){
+            if(elapsed==0)say(Cue::invalid,brother);
+            return false;
+        }
+        if(elapsed==0||elapsed==poseSteps){
+            hero.pose=elapsed==0?6:7;
+            hero.tick=0;
+        }
+        return elapsed>=2*poseSteps;
+    }
     // LS 200. Al dar un objeto responde el hermano señalado. Usar la
     // cacerola desde el inventario lleva a la misma demostración.
     int recipient=3,shownItem=-1;
@@ -204,19 +219,22 @@ struct Show {
             if(!hero.path.empty()){ticks=0;break;}
             hero.facing=Front;
             if(ticks<3)break; // Dos pausas después de girarse.
-            if(shownItem!=Kitchen::Pan){say(invalid,recipient);change(Phase::Give);}
-            else{hero.pose=6;hero.tick=0;change(Phase::TryOn);}
+            helmetStep(shownItem,recipient,hero,0);
+            change(shownItem==Kitchen::Pan?Phase::TryOn:Phase::Give);
             shownItem=-1;
             break;
         case Phase::TryOn:
             // Cinco pasos y una espera de 30 unidades a 60 Hz.
-            if(ticks==5+15){say(valid,4);change(Phase::Approval);}
+            if(ticks==poseSteps+15){say(valid,4);change(Phase::Approval);}
             break;
         case Phase::Approval:
-            hero.pose=7;hero.tick=0;change(Phase::RemovePan);
+            helmetStep(Kitchen::Pan,recipient,hero,poseSteps);
+            change(Phase::RemovePan);
             break;
         case Phase::RemovePan:
-            if(ticks==5){hero.pose=0;hero.tick=0;exchange(follow1,follow2);change(Phase::Follow);}
+            if(helmetStep(Kitchen::Pan,recipient,hero,poseSteps+ticks)){
+                hero.pose=0;hero.tick=0;exchange(follow1,follow2);change(Phase::Follow);
+            }
             break;
         case Phase::Follow:
             bill.walk(walkmap,{360,125});alfredo.walk(walkmap,{396,143});

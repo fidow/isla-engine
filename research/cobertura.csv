@@ -1,11 +1,11 @@
 sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
-10,EN,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/EN.sc,621c3830a6cd234357795a8065c6b8ee18ccd7f2c57bd8a675e3d4625dcb42c9
-10,EX,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/EX.sc,e6fed5b90ac8b4c576406bf24e05838a41b4a077d9e61895e372039c23cf2f04
+10,EN,parcial,engine/platform/main.cpp,"Presentación opcional, fin por entrada del jugador y retorno a la escena conservada",src/salas/DISK_0001/LE/LF_0010/RO/EN.sc,621c3830a6cd234357795a8065c6b8ee18ccd7f2c57bd8a675e3d4625dcb42c9
+10,EX,parcial,engine/platform/main.cpp,"Presentación opcional, fin por entrada del jugador y retorno a la escena conservada",src/salas/DISK_0001/LE/LF_0010/RO/EX.sc,e6fed5b90ac8b4c576406bf24e05838a41b4a077d9e61895e372039c23cf2f04
 10,LS_0200,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/LS_0200.sc,29ce831aac5d199c5fb8f75adab9f64e541564c7c468a00f04010f9fe56f0843
-10,LS_0201,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/LS_0201.sc,9e6e043641338e9d31feeb7025ee854cc93e7ea1ea2bb452d3c2d978a2a6fa50
-10,LS_0202,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/LS_0202.sc,96ca201816c3d2156ab279b757adfa317a0bde0dadabcb64953760c4ecb745b1
-10,LS_0203,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/LS_0203.sc,21123bee28d0d9197bb72430c8f16e36e89c08544dedc20718420637f5e0580a
-10,LS_0204,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/LS_0204.sc,4630a790b57e65250bfc91238d2069a0b6c05427e48102c1a8f93ac0cee41036
+10,LS_0201,parcial,engine/platform/main.cpp,"Presentación opcional, fin por entrada del jugador y retorno a la escena conservada",src/salas/DISK_0001/LE/LF_0010/RO/LS_0201.sc,9e6e043641338e9d31feeb7025ee854cc93e7ea1ea2bb452d3c2d978a2a6fa50
+10,LS_0202,parcial,game/cinematics/portada.hpp,"Nubes, once destellos y barrido de la marca en la presentación VGA",src/salas/DISK_0001/LE/LF_0010/RO/LS_0202.sc,96ca201816c3d2156ab279b757adfa317a0bde0dadabcb64953760c4ecb745b1
+10,LS_0203,parcial,game/cinematics/portada.hpp,"Nubes, once destellos y barrido de la marca en la presentación VGA",src/salas/DISK_0001/LE/LF_0010/RO/LS_0203.sc,21123bee28d0d9197bb72430c8f16e36e89c08544dedc20718420637f5e0580a
+10,LS_0204,parcial,game/cinematics/portada.hpp,"Nubes, once destellos y barrido de la marca en la presentación VGA",src/salas/DISK_0001/LE/LF_0010/RO/LS_0204.sc,4630a790b57e65250bfc91238d2069a0b6c05427e48102c1a8f93ac0cee41036
 10,OC_0113,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/OC_0113.sc,d63b4ef9f4adebe83b98c9de379d6bb680b457d76dd38b8782fa4365fd465974
 10,OC_0117,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/OC_0117.sc,93eceed2ba25ce172a90b02009bbdb8aa4b2862ac132e6a508bf40dcc06d9c09
 10,OC_0118,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/RO/OC_0118.sc,5cf031e14a5241a8cdd25714ee2f7d64968998b86c6d7621b61432d9d1a3ddd3
@@ -50,7 +50,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 10,SC_0114,parcial,game/cinematics/playa.hpp,Movimiento hacia destinos del mapa a cuatro píxeles por paso y marcha libre a uno,src/salas/DISK_0001/LE/LF_0010/SC_0114.sc,a7805f3fe8b18d68e9fd2e583fe520329818d6b667c5e7d71811778d4b48baf6
 10,SC_0115,parcial,game/cinematics/playa.hpp,Movimiento hacia destinos del mapa a cuatro píxeles por paso y marcha libre a uno,src/salas/DISK_0001/LE/LF_0010/SC_0115.sc,b998fe09575884747371aabfdca6e5b8e3bc7ab048e50c4debc7c46748f7c80c
 10,SC_0141,parcial,game/dialogues/vigia.hpp,Variaciones del apellido,src/salas/DISK_0001/LE/LF_0010/SC_0141.sc,18f0718f09f895153ca1947d100e986f1587e0113d3c681fb3d9f250091682ab
-10,SC_0149,sin revisar,,,src/salas/DISK_0001/LE/LF_0010/SC_0149.sc,842ba525040312821ee8343d137cad8b11b48b1ade99162378ab761683650679
+10,SC_0149,parcial,game/cinematics/prologo.hpp,"Presentación musical AD opcional, cámara, rótulos, título, 17 cartelas y final de la pista 110",src/salas/DISK_0001/LE/LF_0010/SC_0149.sc,842ba525040312821ee8343d137cad8b11b48b1ade99162378ab761683650679
 33,EN,parcial,game/rooms/costa.hpp,Activación del encuadre al volver de la sala 83 y velocidad del protagonista en el muelle,src/salas/DISK_0001/LE/LF_0033/RO/EN.sc,52c9f0f16eeb74a76425269dbd6438edf6209407315c8743c420d297bbad8df8
 33,EX,parcial,game/rooms/costa.hpp,Fin del acompañamiento musical de SC 140 y de la velocidad especial al salir del muelle,src/salas/DISK_0001/LE/LF_0033/RO/EX.sc,5ce44bd209307daee1334b9509877b052ead72e3d97bfb5442eb4127777821c0
 33,LS_0200,sin revisar,,,src/salas/DISK_0001/LE/LF_0033/RO/LS_0200.sc,1f6d3c5a4acb9bf2c8a8523380a7267bea5e745222a5356959502633916b3c4d
@@ -950,7 +950,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 51,LS_0207,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/LS_0207.sc,a7ddf5905289b23d54dde496baa4dd5f70e00faf88c2a6e5a8e6a8d2839f3583
 51,LS_0208,parcial,game/rooms/circo.hpp,"Hermanos, casco, vuelo y recompensa",src/salas/DISK_0005/LE/LF_0051/RO/LS_0208.sc,f578c0f6bb6132d2780f045a9e5b153e225fadff952a5637d6138bb3a354da75
 51,LS_0209,parcial,game/rooms/circo.hpp,"Interrumpir la discusión, retirar las opciones y hablar mientras se acercan los hermanos",src/salas/DISK_0005/LE/LF_0051/RO/LS_0209.sc,047b438dcb3666da86b1cd7dfb7263f0d3d7895e5751a9cc2ee5b419c16bd929
-51,LS_0210,sin revisar,,,src/salas/DISK_0005/LE/LF_0051/RO/LS_0210.sc,c6278fbfef40610f4119719cea41fcea099cc682f8645e79f22691b7c7f2510c
+51,LS_0210,parcial,game/rooms/circo.hpp,Secuencia aislada de la cacerola y rechazo de otros objetos. Sin llamada inicial identificada,src/salas/DISK_0005/LE/LF_0051/RO/LS_0210.sc,c6278fbfef40610f4119719cea41fcea099cc682f8645e79f22691b7c7f2510c
 51,OC_0613,sin revisar,,,src/salas/DISK_0005/LE/LF_0051/RO/OC_0613.sc,51b8c082d36c02d62ac25255352c5fc9974de8e8ffd51f0dda188d09264ffe94
 51,OC_0614,sin revisar,,,src/salas/DISK_0005/LE/LF_0051/RO/OC_0614.sc,2ee57b7609fd9238435a627c477b383ba9d282be8871db0734cbafdc7bc756d2
 51,OC_0615,sin revisar,,,src/salas/DISK_0005/LE/LF_0051/RO/OC_0615.sc,1e91be139c79b63238f92d1e7e75054f491ea1a56b05d6fc40ae6d7b37a98060
@@ -1147,7 +1147,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 70,EX,sin revisar,,,src/salas/DISK_0006/LE/LF_0070/RO/EX.sc,342ff6c0c42a7f037e66e77782be47ad46acf353186eb7d2aefec5f736223411
 70,LS_0200,parcial,game/puzzles/laberinto.hpp,Espera y retirada del navegante al llegar al acantilado,src/salas/DISK_0006/LE/LF_0070/RO/LS_0200.sc,6e5b211f652a40669462d954432f0a908baa6975f1941c732ed7cac9ee3ff163
 70,LS_0201,parcial,game/cinematics/raiz.hpp,Regreso con la raíz y conversación sobre la boda,src/salas/DISK_0006/LE/LF_0070/RO/LS_0201.sc,cadffe549fa094915a4387aa47fe1a3e6c1bef361dca55ade0f308422222b71e
-70,LS_0202,sin revisar,,,src/salas/DISK_0006/LE/LF_0070/RO/LS_0202.sc,f6a34d1c259b82560e16d1286b62911f8031598b807e579953d1eb9ee5e59002
+70,LS_0202,parcial,game/cinematics/raiz.hpp,Bucle aislado de Bob con nueve pasos de caída. Sin llamada inicial identificada,src/salas/DISK_0006/LE/LF_0070/RO/LS_0202.sc,f6a34d1c259b82560e16d1286b62911f8031598b807e579953d1eb9ee5e59002
 70,LS_0203,parcial,game/puzzles/laberinto.hpp,"Llegada, luces y regreso al pasillo",src/salas/DISK_0006/LE/LF_0070/RO/LS_0203.sc,b3748ae31a6f0a6c093a04d4064351dd1139fe52287ff80747ecd33b27f72dcd
 70,LS_0204,parcial,game/cinematics/raiz.hpp,Regreso con la raíz y conversación sobre la boda,src/salas/DISK_0006/LE/LF_0070/RO/LS_0204.sc,48a8e49d744bec81fb4c4ff88fc06a816d718076a3dc00466dd335cdae36bbc7
 70,LS_0205,parcial,game/cinematics/raiz.hpp,Regreso alternativo con Herman y llamada al alejarse,src/salas/DISK_0006/LE/LF_0070/RO/LS_0205.sc,618f5ef18b163e32e7f901b87acad6661846f9f281a7f602877fd70cdecd1cc0

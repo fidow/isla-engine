@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 #include "game/debug_menu.hpp"
+#include "game/cinematics/prologo.hpp"
 #include "game/prueba_salas.hpp"
 #include "engine/savegames/storage.hpp"
 #include "engine/platform/audio.hpp"
@@ -27,13 +28,31 @@ struct Application {
     }
     lookout::debug::Navigator debug;
     lookout::workshop::Preview preview;
+    lookout::prologue::Opening intro;
+    isla::Screen introFrame{lookout::prologue::palette,lookout::prologue::foreground,lookout::font};
+    isla::audio::Effects introEffects;
+    isla::audio::Output::Playback savedMusic;
+    void finishIntro(){
+        intro.stop();
+        output.exchange(savedMusic);
+        savedMusic={};
+        last=SDL_GetTicks();
+    }
+    void presentation(){
+        if(intro.active()){finishIntro();return;}
+        if(debug.open||preview.active())return;
+        output.exchange(savedMusic);
+        intro.start();
+        until=0;last=SDL_GetTicks();
+    }
     void testRoom(){
+        if(intro.active())finishIntro();
         if(debug.open)return;
         if(preview.active())preview.close();
         else preview.open();
         until=0;last=SDL_GetTicks();
     }
-    void toggle(){if(preview.active())return;debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
+    void toggle(){if(intro.active())finishIntro();if(preview.active())return;debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
     void select(int item){
         if(item<0)return;
         if(item==15)debug.changePanel();
@@ -46,6 +65,7 @@ struct Application {
         until=0;
     }
     void save(){
+        if(intro.active())return;
         if(debug.open||preview.active())return;
         auto data=lookout::saveGame(*scene);
         if(data.empty())notify(U"Guarda al terminar el diálogo o el paseo.");
@@ -53,6 +73,7 @@ struct Application {
         else notify(isla::storage::write(data)?U"Partida guardada.":U"No se pudo guardar.");
     }
     void load(){
+        if(intro.active())finishIntro();
         if(debug.open||preview.active())return;
         auto saved=lookout::loadGame(debug.active()?debug.slot:isla::storage::read());
         if(!saved){notify(U"No hay partida válida.");return;}
@@ -68,6 +89,8 @@ struct Application {
 };
 #ifdef __EMSCRIPTEN__
 static Application* live=nullptr;
+extern "C" EMSCRIPTEN_KEEPALIVE int prologue_active(){return live&&live->intro.active();}
+extern "C" EMSCRIPTEN_KEEPALIVE void prologue_toggle(){if(live)live->presentation();}
 extern "C" EMSCRIPTEN_KEEPALIVE int room_count(){return int(lookout::workshop::rooms.size());}
 extern "C" EMSCRIPTEN_KEEPALIVE void room_test(){if(live)live->testRoom();}
 extern "C" EMSCRIPTEN_KEEPALIVE void debug_menu(){if(live)live->toggle();}
@@ -76,6 +99,7 @@ extern "C" EMSCRIPTEN_KEEPALIVE void load_slot(){if(live)live->load();}
 extern "C" EMSCRIPTEN_KEEPALIVE int music_status(){
     if(!live||!live->output.available())return 0;
     if(live->muted)return 1;
+    if(live->intro.active())return live->output.playing()?4:3;
     if(live->paused||live->debug.open||live->preview.active())return 2;
     return live->output.playing()?4:3;
 }
@@ -103,12 +127,25 @@ SDL_AppResult SDL_AppInit(void** state,int argc,char** argv){
     app->frame=SDL_CreateTexture(app->renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,320,200);
     if(!app->frame||!SDL_SetTextureScaleMode(app->frame,SDL_SCALEMODE_NEAREST))return SDL_APP_FAILURE;
     if(!app->smokeTest&&!app->output.open())SDL_Log("Audio: %s",SDL_GetError());
+    for(int i=1;i<argc;++i)
+        if(std::string_view(argv[i])=="--prologue")app->presentation();
     app->last=SDL_GetTicks();
     return SDL_APP_CONTINUE;
 }
 SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
     auto& app=*static_cast<Application*>(state);
     if(event->type==SDL_EVENT_QUIT)return SDL_APP_SUCCESS;
+    if(event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat&&event->key.key==SDLK_F6){
+        app.presentation();return SDL_APP_CONTINUE;
+    }
+    if(app.intro.active()){
+        if(event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat&&event->key.key==SDLK_M)
+            app.muted=!app.muted;
+        else if((event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat)||
+                event->type==SDL_EVENT_MOUSE_BUTTON_DOWN||event->type==SDL_EVENT_FINGER_DOWN)
+            app.finishIntro();
+        return SDL_APP_CONTINUE;
+    }
     if(event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat){
         auto key=event->key.key;
         auto& menu=app.debug;
@@ -187,15 +224,22 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
 SDL_AppResult SDL_AppIterate(void* state){
     auto& app=*static_cast<Application*>(state);
     auto now=SDL_GetTicks();
-    if(app.preview.active()||(!app.paused&&!app.debug.open))app.elapsed+=std::min<Uint64>(now-app.last,250)*30;
+    if(app.intro.active()||app.preview.active()||(!app.paused&&!app.debug.open))app.elapsed+=std::min<Uint64>(now-app.last,250)*30;
     app.last=now;
     while(app.elapsed>=1000){
-        if(app.preview.active())app.preview.step();
+        if(app.intro.active()){
+            app.intro.step();
+            if(!app.intro.active())app.finishIntro();
+        }else if(app.preview.active())app.preview.step();
         else app.scene->step();
         app.elapsed-=1000;
     }
-    app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open||app.preview.active(),app.muted,app.scene->musicOffset());
-    if(app.preview.active())app.preview.draw();
+    if(app.intro.active())
+        app.output.update(&lookout::prologue::theme,app.introEffects,false,app.muted,
+                          app.intro.tick*(isla::audio::sampleRate/30));
+    else app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open||app.preview.active(),app.muted,app.scene->musicOffset());
+    if(app.intro.active())app.intro.draw(app.introFrame,app.reduceFlashes);
+    else if(app.preview.active())app.preview.draw();
     else if(!app.debug.open){
         app.scene->crossing.reduceFlashes=app.reduceFlashes;
         app.scene->draw();
@@ -205,8 +249,8 @@ SDL_AppResult SDL_AppIterate(void* state){
         std::fill_n(surface.pixels.begin(),320*12,0xff000000);
         surface.label(app.status,{4,2},15);
     }
-    if(!app.preview.active()&&(app.debug.open||app.debug.active()))app.debug.draw(*app.scene);
-    auto& screen=app.preview.active()?app.preview.screen:app.scene->screen;
+    if(!app.intro.active()&&!app.preview.active()&&(app.debug.open||app.debug.active()))app.debug.draw(*app.scene);
+    auto& screen=app.intro.active()?app.introFrame:app.preview.active()?app.preview.screen:app.scene->screen;
     if(!SDL_UpdateTexture(app.frame,nullptr,screen.pixels.data(),320*4)||
        !SDL_RenderClear(app.renderer)||
        !SDL_RenderTexture(app.renderer,app.frame,nullptr,nullptr)||

@@ -1,0 +1,231 @@
+{
+  "camera": 8,
+  "logo": 12,
+  "island": 26,
+  "title": 61,
+  "cards": [
+    {
+      "offset": "0108",
+      "variants": [
+        "En medio del Caribe"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 160,
+      "ticks": 60,
+      "music": 0,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "0139",
+      "variants": [
+        "La Isla de Mêlée"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 160,
+      "ticks": 60,
+      "music": 0,
+      "until": 0,
+      "fastOnly": true
+    },
+    {
+      "offset": "01A4",
+      "variants": [
+        "TM & (c) 1990 LucasArts Entertainment Company.\nTodos los derechos reservados."
+      ],
+      "font": 2,
+      "ink": 5,
+      "y": 150,
+      "ticks": 60,
+      "music": 61,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "0241",
+      "variants": [
+        "Creado y diseñado por\nRon Gilbert"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 90,
+      "music": 75,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "02C3",
+      "variants": [
+        "Escrito y programado por\nDave Grossman, Tim Schafer\ny Ron Gilbert",
+        "Escrito y programado por\nTim Schafer, Ron Gilbert\ny Dave Grossman",
+        "Escrito y programado por\nRon Gilbert, Dave Grossman\ny Tim Schafer"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 120,
+      "music": 88,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "03EF",
+      "variants": [
+        "Decorados por\nSteve Purcell, Mark Ferrari y Mike Ebert"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 90,
+      "music": 106,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "0466",
+      "variants": [
+        "Animación por\nSteve Purcell, Mike Ebert\ny Martin Cameron como `Bucky`"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 90,
+      "music": 121,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "04C9",
+      "variants": [
+        "Gráficos 256 colores por Tami Borowick, James Dollar, Bill Eaken, Avril Harrison, Iain McCaig, Jim McLeod, Michael Stemmle, Sean Turner"
+      ],
+      "font": 2,
+      "ink": 13,
+      "y": 150,
+      "ticks": 120,
+      "music": 0,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "058E",
+      "variants": [
+        "Música Original por\nMichael Land^"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 60,
+      "music": 143,
+      "until": 155,
+      "fastOnly": false
+    },
+    {
+      "offset": "05EB",
+      "variants": [
+        "^Barney Jones y Andy Newell\nde earwax productions^"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 60,
+      "music": 155,
+      "until": 168,
+      "fastOnly": false
+    },
+    {
+      "offset": "0659",
+      "variants": [
+        "^y\nPatrick Mundy"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 80,
+      "music": 168,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "06AA",
+      "variants": [
+        "Pruebas principales por\nJudith Lecero y Kirk Roulston"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 120,
+      "music": 200,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "0723",
+      "variants": [
+        "Testers\nBret Barrett, Mark Cartwright, Wayne Cline, Jim Current, Dave Dahle, Justin Graham, Carla Green, James Hampton,"
+      ],
+      "font": 2,
+      "ink": 13,
+      "y": 150,
+      "ticks": 30,
+      "music": 210,
+      "until": 217,
+      "fastOnly": false
+    },
+    {
+      "offset": "07CF",
+      "variants": [
+        " \nHoward Harrison, Ari Hollander, Mike Kerry, Kirk Lesser, David Maxwell, Bret Mogilefsky, Aaron Muszalski, Liz Nagy, Ezra Palmer-Persen,"
+      ],
+      "font": 2,
+      "ink": 13,
+      "y": 150,
+      "ticks": 30,
+      "music": 217,
+      "until": 222,
+      "fastOnly": false
+    },
+    {
+      "offset": "088D",
+      "variants": [
+        " \nDave Popovich, Darrell Parker, Joe Pinney, Dave Ruedger, Matt Schneider, Damon Tripodi, John Van, J. Anthony White"
+      ],
+      "font": 2,
+      "ink": 13,
+      "y": 150,
+      "ticks": 30,
+      "music": 222,
+      "until": 228,
+      "fastOnly": false
+    },
+    {
+      "offset": "096A",
+      "variants": [
+        "Producido por Greg Hammond"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 120,
+      "music": 231,
+      "until": 0,
+      "fastOnly": false
+    },
+    {
+      "offset": "09C4",
+      "variants": [
+        "Sistema historia `SCUMM` por\nRon Gilbert, Aric Wilmunder\ny Brad Taylor"
+      ],
+      "font": 4,
+      "ink": 13,
+      "y": 150,
+      "ticks": 150,
+      "music": 247,
+      "until": 0,
+      "fastOnly": false
+    }
+  ]
+}

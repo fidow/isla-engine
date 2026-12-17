@@ -9,6 +9,18 @@ class Output {
     Effects* session=nullptr;
     bool running=false,silent=false;
 public:
+    // Mantener la posición de las notas del juego mientras suena la presentación.
+    struct Playback {
+        Synth synth;
+        const Score* track=nullptr;
+        Effects* session=nullptr;
+    };
+    void exchange(Playback& saved){
+        if(stream)SDL_ClearAudioStream(stream);
+        std::swap(current,saved.track);
+        std::swap(session,saved.session);
+        std::swap(synth,saved.synth);
+    }
     bool available()const{return stream!=nullptr;}
     bool playing()const{return running&&synth.playing();}
     bool open(){

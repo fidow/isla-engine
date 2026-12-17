@@ -1049,6 +1049,29 @@ static void checkMachine(){
     }
     CHECK(!run.purse.balance&&run.purse.name().empty());
 }
+static void checkCircusHelmet(const Coast& game){
+    // LS 210 aislado. Dar y Usar siguen el controlador largo de LS 200.
+    circus::Show show;
+    auto hero=game.hero;
+    const auto origin=hero.pos;
+    CHECK(hero.path.empty());
+    for(int id:{3,4}){
+        int pose=hero.pose,tick=hero.tick;
+        CHECK(!show.helmetStep(Kitchen::item(331),id,hero,0));
+        CHECK(hero.pose==pose&&hero.tick==tick);
+        CHECK(!show.lines.empty()&&show.lines.current().pose==id);
+        CHECK(show.lines.current().text==circus::script.at(circus::Cue::invalid).front());
+        show.lines.clear();
+    }
+    for(int elapsed=0;elapsed<=10;++elapsed){
+        if(elapsed)hero.step();
+        bool accepted=show.helmetStep(Kitchen::item(333),3,hero,elapsed);
+        CHECK(accepted==(elapsed==10));
+        CHECK(hero.pose==(elapsed<5?6:7));
+        CHECK(hero.tick==(elapsed<5?elapsed:elapsed-5));
+        CHECK(hero.pos==origin&&hero.path.empty()&&show.lines.empty());
+    }
+}
 static void checkCircusInterrupt(Coast& game){
     using enum circus::Phase;
     auto& show=game.show;
@@ -1632,6 +1655,7 @@ int main(){
     CHECK(game.show.music&&game.music()==&circusMusic);
     waitFor(Interrupt);game.key('1');waitFor(Helmet);game.key('2');
     waitFor(Give);
+    checkCircusHelmet(game);
     game.click({170,175},true);
     CHECK(game.show.phase==Give&&!game.show.lines.empty());
     CHECK(game.show.lines.current().text==Kitchen::description(Kitchen::Pan));

@@ -1,4 +1,5 @@
 #include "game/partida.hpp"
+#include "game/cinematics/prologo.hpp"
 #include <iostream>
 #include <cstdlib>
 using namespace lookout;
@@ -485,6 +486,38 @@ static void checkChurchExit(){
     CHECK(w.groomPos==W::groomGoal&&w.approachingGroom().facing==Left);
     CHECK(!text.empty()&&text.current().pose==9);
 }
+static void checkBobIdle(){
+    using namespace departure;
+    const auto& room=cliff::scene;
+    auto game=std::make_unique<Coast>();
+    auto& screen=game->screen;
+    screen.camera=0;screen.palette=room.colors;screen.mask=room.mask;
+    auto model=std::make_unique<Screen>(room.colors,room.mask,screen.font);
+    // Traje 54. En reposo hay dos capas. La acción 7 sustituye ambas
+    // por las celdas completas 39 a 47, una por paso.
+    for(int tick=0;tick<=198;++tick){
+        const int phase=tick%99;
+        if(phase<90&&phase!=0&&phase!=89)continue;
+        screen.background(room.background,0);
+        model->background(room.background,0);
+        BobIdle::draw(screen,tick);
+        auto layer=[&](int index){
+            model->draw(sailor.atlas,sailor.cells.at(index),{158,99},false,255,0,0);
+        };
+        if(phase<90){layer(0);layer(1);}
+        else layer(39+phase-90);
+        CHECK(screen.pixels==model->pixels);
+    }
+    // LS 204 ordena el gesto al saludar, sin esperar al ciclo de LS 202.
+    auto& home=game->landing.atlas.home;
+    auto& text=game->landing.text;
+    home.greetBob(game->hero,text);
+    for(int i=0;i<9;++i){
+        CHECK(RootReturn::headFrame(text)==i);
+        text.step();
+    }
+    CHECK(RootReturn::headFrame(text)==-1);
+}
 static void checkReturnTitles(){
     using Home=departure::RootReturn;
     for(bool rowing:{false,true}){
@@ -579,7 +612,48 @@ static void checkEndingMusic(Coast& game){
     game.location=previous;
     end=F{};
 }
+static void checkPrologue(){
+    namespace p=lookout::prologue;
+    p::Opening intro;
+    auto s=std::make_unique<isla::Screen>(p::palette,p::foreground,font);
+    CHECK(!intro.active()&&p::theme.length==91661&&p::Opening::length==2750);
+    CHECK(p::cards.size()==17&&p::cards.at(4).variants.size()==3);
+    std::set<int> seen;
+    intro.start();
+    for(int tick=0;tick<p::Opening::length;++tick){
+        CHECK(intro.active()&&intro.tick==tick);
+        if(tick==p::cameraAt-1){
+            intro.draw(*s,false);
+            CHECK(std::all_of(s->pixels.begin(),s->pixels.end(),[](auto v){return v==0xff000000;}));
+        }
+        if(tick==p::cameraAt||tick==p::islandAt){
+            intro.draw(*s,false);
+            CHECK(s->camera==(tick==p::cameraAt?320:0));
+        }
+        if(tick==p::logoAt+25){
+            intro.draw(*s,true);
+            auto plain=std::make_unique<isla::Screen>(*s);
+            intro.draw(*s,false);
+            CHECK(plain->pixels!=s->pixels);
+        }
+        if(tick==p::islandAt+60)CHECK(intro.current()==0);
+        if(tick==p::islandAt+120)CHECK(intro.current()==1);
+        if(tick==p::titleAt)CHECK(intro.current()==2);
+        if(tick==p::musicTick(247))CHECK(intro.current()==16);
+        int card=intro.current();
+        if(card>=0&&seen.insert(card).second){
+            intro.draw(*s,false);
+            for(const auto& text:p::cards[card].variants)
+                CHECK(p::Opening::lettering(*s,p::cards[card],text)<=200);
+        }
+        intro.step();
+    }
+    CHECK(!intro.active()&&seen.size()==17);
+    intro.start();intro.stop();CHECK(!intro.active());
+}
 int main(){
+    checkPrologue();
+    checkBobIdle();
     checkReturnTitles();
     checkRoadPursuit();
     checkSkyShow();

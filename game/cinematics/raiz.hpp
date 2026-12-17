@@ -4,6 +4,18 @@
 #include "engine/core/random.hpp"
 
 namespace lookout::departure {
+// Sala 70, LS 202. EN llama a LS 201 y éste a LS 204. Ni ellos ni
+// OC 923 arrancan este bucle en los guiones disponibles.
+struct BobIdle {
+    static constexpr int rest=90,drop=9; // delay(180) a 60 Hz y nueve breakHere.
+    static Actor bob(int frame){
+        return {sailor,{158,99},Right,{},frame<0?0:frame*5,frame<0?3:7};
+    }
+    static void draw(Screen& s,int elapsed){
+        bob(elapsed%(rest+drop)-rest).render(s,0,255,false);
+    }
+};
+
 // SC 167, 103, 168 y diálogo LS 204. La raíz y la botella comparten el objeto 783.
 struct RootReturn {
     using L=Location;
@@ -34,9 +46,9 @@ struct RootReturn {
         if(d.empty()||d.current().pose!=6||!d.current().cue)return -1;
         auto& p=d.current();
         int frame=30+2*int(p.text.size())-p.duration;
-        if(p.text.empty())frame=9-p.duration;
+        if(p.text.empty())frame=BobIdle::drop-p.duration;
         if(p.cue==DropAfterFive)frame-=5;
-        return frame>=0&&frame<9?frame:-1;
+        return frame>=0&&frame<BobIdle::drop?frame:-1;
     }
     static void ghost(Dialogue& d,const char* key,bool ego=false,Gesture gesture=Still){
         for(auto& text:lines.at(std::string("returnGhost")+key)){
@@ -44,7 +56,7 @@ struct RootReturn {
             gesture=Still;
         }
     }
-    static void dropHead(Dialogue& d){d.say(Voice::Other,U"",6,9,DropHead);}
+    static void dropHead(Dialogue& d){d.say(Voice::Other,U"",6,BobIdle::drop,DropHead);}
     static void native(Dialogue& d,const char* key,int actor=5){
         page(d,std::string("returnRoot")+key,actor);
     }
@@ -327,9 +339,10 @@ struct RootReturn {
                 int scale=phase==Reaction&&tick>=51?(61-tick)*25:255;
                 int x=withHerman&&phase>=Rescue?0:158-((phase==Depart&&invited)||phase==CallHerman?tick*3:0);
                 int frame=headFrame(d);
-                int pose=phase==Reaction&&tick>=29?8:phase<=Farewell?(frame>=0?7:0):head?3:6;
-                if(x>4)Actor{sailor,{x,99+std::max(0,84-x)/5},phase>=Gather?Left:Right,{},
-                    frame>=0?frame*5:tick,pose}.render(s,0,scale,false,who==6&&frame<0);
+                int pose=phase==Reaction&&tick>=29?8:phase<=Farewell?0:head?3:6;
+                if(frame>=0)BobIdle::bob(frame).render(s,0,255,false);
+                else if(x>4)Actor{sailor,{x,99+std::max(0,84-x)/5},phase>=Gather?Left:Right,{},
+                    tick,pose}.render(s,0,scale,false,who==6);
             }
             if(who==6){speaker={158,99};ink=11;}
             if(phase==Reaction&&tick<106){

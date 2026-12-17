@@ -120,8 +120,8 @@ def room(key,blocked=()):
     emit('}};')
     for obj in info['objects']:
         emit('inline constexpr Point approach'+str(obj['id'])+seq(obj['approach'])+';')
-def music(key,name):
-    song=read(f'assets/music/{key}.json')
+def music(key,name,song=None):
+    if song is None:song=read(f'assets/music/{key}.json')
     def op(data):return seq(data[k] for k in ('characteristics','level','attackDecay','sustainRelease','wave'))
     emit('inline constexpr audio::Instrument '+name+'Instruments[]={')
     for instrument in song['instruments']:
@@ -139,6 +139,49 @@ def music(key,name):
     emit('};')
     if song['ticksPerSecond']<=0:raise ValueError('Tempo inválido')
     emit('inline constexpr audio::Score '+name+seq([song['ticksPerSecond'],song['length'],int(song['loop']),name+'Instruments',name+'Notes'])+';')
+def prologue():
+    data=read('game/dialogues/prologo.json')
+    emit('namespace prologue {')
+    room('0010')
+    bitmap('img113','objects/0010-0113.png')
+    costume('clouds','0059')
+    costume('shine','0111')
+    bitmap('smallAtlas','fonts/2.png',[0,13,0])
+    small=read('assets/fonts/2.json')
+    emit('inline constexpr int smallHeight='+str(small['height'])+';')
+    emit('inline const Font smallFont{smallAtlas,{')
+    for char,metrics in small['glyphs'].items():
+        emit(seq([ord(char),cell(metrics)])+',')
+    emit('}};')
+    emit('struct Card {std::vector<std::u32string> variants;int font,ink,y,ticks,music,until;};')
+    emit('inline const std::vector<Card> cards={')
+    for row in data['cards']:
+        if not row['variants'] or row['font'] not in (2,4) or not 0<=row['ink']<256:
+            raise ValueError('Cartela inválida en prologo.json')
+        variants=seq('U'+json.dumps(v,ensure_ascii=False) for v in row['variants'])
+        emit(seq([variants,*[row[k] for k in ('font','ink','y','ticks','music','until')]])+',')
+    emit('};')
+    # El tema 110 emplea el reloj AD de SC 149, con 40 pulsos antes de la primera nota.
+    song=read('assets/music/0110.json')
+    tempo=song['tempoByte']
+    def millis(pulses):
+        irq=(pulses*256+tempo-1)//tempo
+        return (irq*2521*1000+596591)//1193182
+    times=sorted({0,song['length'],*(t for s,d,*_ in song['notes'] for t in (s,s+d))})
+    clock={0:millis(40)}
+    pulses=40
+    for a,b in zip(times,times[1:]):
+        pulses+=max(1,(b-a)//2)
+        clock[b]=millis(pulses)
+    song['notes']=[[clock[s],clock[s+d]-clock[s],*rest] for s,d,*rest in song['notes']]
+    song.update(length=clock[song['length']],ticksPerSecond=1000)
+    music('0110','theme',song)
+    emit('inline constexpr int tempo='+str(tempo)+';')
+    emit('inline constexpr int musicTick(int mark){return int((((120LL*mark*256+tempo-1)/tempo)*2521*30+1193181)/1193182);}')
+    for key in ('camera','logo','island','title'):
+        emit('inline constexpr int '+key+'At=musicTick('+str(data[key])+');')
+    emit('}')
+
 def forest():
     emit('namespace woods {')
     room('0058')
@@ -259,6 +302,7 @@ def sound_effects():
 def export():
     emit('#pragma once\n#include "engine/core/types.hpp"\n#include "engine/inventory/actions.hpp"\n#include <set>\n#include "engine/audio/effects.hpp"\nnamespace lookout { using namespace isla;')
     sound_effects()
+    prologue()
     music('0106','landingMusic')
     music('0107','returnMusic')
     music('0103','churchMusic')

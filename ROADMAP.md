@@ -2,6 +2,8 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
+La [presentación musical](research/prologo.md) se puede reproducir con F6 y al arrancar con `--prologue`. Falta contrastar tiempos, máscaras, ajuste de líneas y síntesis con DOS. La secuencia de la sala 90 que SC 1 llama antes de SC 149 sigue pendiente.
+
 En las [cartelas](research/cartelas.md) falta cotejar en DOS la posición heredada de los textos de la excavación, los saltos de línea, la duración de los mensajes y el instante de transición del mapa al rótulo aéreo.
 
 En la [travesía](research/travesia.md) falta cotejar en DOS la cadencia de la bandera, el ajuste de líneas y los efectos de transición.

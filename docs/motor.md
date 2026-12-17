@@ -945,3 +945,11 @@ El último comando admite otra carpeta que contenga `prueba_recorrido.js` y `pru
 Cada partida empieza con un motor nuevo. La segunda fila exige hundir el barco, colocar otra roca y acertar al platanero. Se compara la primera frase de cada epílogo y se verifica en una copia que el guardado final conserva el destino del barco.
 
 La prueba llama a los controles del motor y consulta su estado para elegir respuestas de diálogo. Las salidas del laberinto se eligen con [las pistas en pantalla](../tests/ruta_pistas.hpp). El recorrido en Chromium verifica el código WebAssembly. Para probar la entrada desde el navegador y el dibujo del lienzo se utilizan las pruebas de interfaz, como `tests/puente.py`.
+
+## Presentación musical
+
+Pulsa F6 o el botón Presentación en la web para suspender la partida y reproducir los créditos iniciales. Para salir, pulsa Esc, F6, haz clic o toca el lienzo. La partida se reanuda automáticamente al terminar la música. Si estás en el editor de salas o el menú de depuración, ciérralo primero. En el ejecutable puedes usar `--prologue` para arrancar con la presentación y `--reduce-flashes` para omitir los destellos. En la web se respeta la preferencia del dispositivo de reducir el movimiento.
+
+Edita `game/dialogues/prologo.json` y vuelve a compilar. Cada entrada contiene una o varias variantes, fuente, color y posición vertical. Los saltos de línea explícitos se conservan y los textos largos se dividen por palabras. El campo `ticks` mide pasos de 1/30 de segundo. Los campos `music` y `until` son marcas absolutas del tema AD para empezar y retirar el texto. El valor cero omite esa espera. La versión actual usa las cartelas de la rama VGA rápida. La pista se edita en `assets/music/0110.json`. La [nota técnica](../research/prologo.md) describe la conversión del tiempo musical.
+
+La prueba `python tests/prologo.py` requiere Playwright con Chromium, Pillow y el juego servido en el puerto 8138.
