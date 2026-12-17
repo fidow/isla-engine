@@ -73,6 +73,35 @@ def preview(room,points):
     if path[-1]!=end:path.append(end)
     return dict(path=path,areas=visited)
 
+def walk_frames(room,path,speed_x=8,speed_y=2):
+    """Un cuadro por paso de Actor::advance sobre la ruta ya proyectada."""
+    require(all(type(s) is int and s>0 for s in (speed_x,speed_y)),'La velocidad debe ser un entero positivo.')
+    if not path:return []
+    require(all(len(p)==2 and all(type(n) is int for n in p) for p in path),'La ruta necesita coordenadas enteras.')
+    areas=room['areas']
+    def frame(x,y,facing):
+        index,_=nearest(areas,[x,y])
+        scale=areas[index]['scale']
+        if scale&32768:
+            a,low,b,high=room['scaling'][scale&32767]
+            # Room::actorScale trunca la división hacia cero, incluso al subir.
+            scale=a if low==high else max(1,min(255,a+int((y-low)*(b-a)/(high-low))))
+        return [x,y,facing,scale]
+
+    x,y=path[0]
+    frames=[frame(x,y,1)]
+    for tx,ty in path[1:]:
+        while (x,y)!=(tx,ty):
+            dx,dy=tx-x,ty-y
+            facing=(0 if dx<0 else 1) if abs(dx)>=abs(dy) else (3 if dy<0 else 2)
+            steps=max(1,ceil(abs(dx)/speed_x),ceil(abs(dy)/speed_y))
+            x+=rounded(dx/steps)
+            y+=rounded(dy/steps)
+            frames.append(frame(x,y,facing))
+    # La ruta no contiene la orientación anterior del actor.
+    if len(frames)>1:frames[0][2]=frames[1][2]
+    return frames
+
 def apply_geometry(room,shapes,removed=()):
     areas=room['areas']
     require(isinstance(shapes,list) and len(shapes)==len(areas),'La cantidad de zonas ha cambiado.')

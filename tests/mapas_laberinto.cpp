@@ -40,6 +40,20 @@ int main(){
         maze.left=l;maze.right=r;maze.rebuild();
         if((l==1||l==19)&&(!maze.door(509)||maze.door(509)->origin.x!=137||maze.door(509)->approach.x!=159))return 1;
         if(r==20&&(!maze.door(508)||maze.door(508)->origin.x!=464||maze.door(508)->approach.x!=484))return 5;
+        auto preview=[&](isla::Point start,isla::Point goal){
+            auto actor=game->hero;
+            actor.pos=isla::nearest(maze.map,start).point;
+            actor.walk(maze.map,goal);
+            while(!actor.path.empty()){
+                actor.step(8,2);
+                const auto& area=maze.map.areas.at(isla::nearest(maze.map,actor.pos).area);
+                int scale=lookout::departure::maze::scene.actorScale(area,actor.pos.y);
+                std::printf("paso %d %d %d %d %d %d\n",l,r,actor.pos.x,actor.pos.y,int(actor.facing),scale);
+            }
+        };
+        preview({43,114},{120,120});
+        preview({35,111},{611,113});
+        preview({611,113},{35,111});
         for(int i=0;i<int(maze.map.areas.size());++i){
             std::printf("%d %d %d %d",l,r,i,int(maze.map.areas[i].flags));
             for(auto range:maze.map.routes[i])std::printf(" %d %d %d",range.first,range.last,range.next);

@@ -176,4 +176,7 @@ def move_layer(room,layouts,request,size):
             'La capa debe quedar dentro de la sala.')
     if 507<=number<=510:
         check_door(room,layouts,piece,number,pos)
-    layers[slot]=[number,*pos]
+    target=request.get('target',slot)
+    require(type(target) is int and 0<=target<len(layers),'Elige una posición dentro de la pieza.')
+    layers.pop(slot)
+    layers.insert(target,[number,*pos])

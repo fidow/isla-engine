@@ -72,6 +72,9 @@
         <label>Nueva capa<select id="newLayer"><option value="">Selecciona una imagen</option></select></label>
         <button id="removeLayer">Retirar capa</button>
       </div>
+      <div id="layerOrder" class="tabs" role="group" aria-label="Orden de dibujo dentro de la pieza">
+        <button id="backwardLayer">Atrasar</button><button id="forwardLayer">Adelantar</button>
+      </div>
       <div class="coords"><label>Posición X<input id="layerX" type="number"></label><label>Posición Y<input id="layerY" type="number"></label></div>
       <p id="layerInfo"></p>
       <p>Selecciona una capa en la lista y arrástrala dentro del marco amarillo. El cambio se aplicará a todas las combinaciones de esa pieza.</p>
@@ -99,6 +102,11 @@
     <p id="customHint" hidden>Guarda y recompila para probar la sala con F7. El punto de llegada de «Entrada» sitúa al personaje.</p>
     <div id="pathTools" hidden>
       <div class="tabs"><button id="vertices" aria-pressed="true">Mover vértices</button><button id="addArea" aria-pressed="false">Nueva zona</button><button id="links" aria-pressed="false">Conexiones</button><button id="preview" aria-pressed="false">Probar ruta</button></div>
+      <div id="walkTools" hidden>
+        <button id="walkPlay">Reproducir</button>
+        <input id="walkTime" type="range" min="0" step="1" aria-label="Fotograma del recorrido">
+        <output id="walkPosition" aria-live="off"></output>
+      </div>
       <p id="guide"></p>
       <div id="corners"></div>
       <div id="neighbors" hidden aria-label="Pasos directos"></div>
@@ -131,6 +139,8 @@
     <div id="status" role="status"></div><footer id="path"></footer>
   </article></main>
 </div>
+<script src="/pose.js"></script>
+<script src="/recorrido.js"></script>
 <script src="/laberinto.js"></script>
 <script src="/caminos.js"></script>
 <script src="/salas.js"></script>

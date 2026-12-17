@@ -11,10 +11,10 @@ root=base.parent
 sys.path.insert(0,str(root/'tools'))
 if __package__:
     from . import animaciones,laberinto,capas
-    from .caminos import PathError,apply_paths,connections,preview,nearest
+    from .caminos import PathError,apply_paths,connections,preview,nearest,walk_frames
 else:
     import animaciones,laberinto,capas
-    from caminos import PathError,apply_paths,connections,preview,nearest
+    from caminos import PathError,apply_paths,connections,preview,nearest,walk_frames
 from ramas import validate, GraphError, FLAGS, TOPICS
 books=('taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','respuestas','callejon','astillero','boda','desenlace','creditos')
 static={f'/{p}':base/p for p in ['editor.js','estilo.css']}
@@ -24,6 +24,8 @@ static['/ramas.js']=base/'ramas.js'
 static['/ramas.css']=base/'ramas.css'
 static['/salas']=base/'salas.html'
 static['/salas.js']=base/'salas.js'
+static['/pose.js']=base/'pose.js'
+static['/recorrido.js']=base/'recorrido.js'
 static['/caminos.js']=base/'caminos.js'
 static['/laberinto.js']=base/'laberinto.js'
 static['/animaciones']=base/'animaciones.html'
@@ -374,7 +376,10 @@ class Editor(BaseHTTPRequestHandler):
                         if changed:laberinto.protect_connections(before,data,layouts,changed)
                         if pair is not None:laberinto.rebuild(data,layouts,pair)
                     if self.path=='/preview-path':
-                        return self.send(200,preview(data,request['points']))
+                        result=preview(data,request['points'])
+                        if name=='0039' and pair is not None:
+                            result['frames']=walk_frames(data,result['path'])
+                        return self.send(200,result)
                     if not changed:raise PathError('No hay cambios en los caminos.')
                     if name=='0039' and pair is not None:
                         for i in changed:before['areas'][i]['corners']=data['areas'][i]['corners']

@@ -138,3 +138,9 @@ canvas.movable{cursor:ns-resize;touch-action:none}
  header a{font-size:14px}
  #workspace{height:auto}
 }
+
+#walkTools:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+#walkPlay{min-width:110px}
+#walkTime{flex:1;min-width:100px;padding:0;accent-color:var(--blue)}
+#walkPosition{font-variant-numeric:tabular-nums;font-size:14px;min-width:165px}
+#layerOrder[hidden]{display:none}

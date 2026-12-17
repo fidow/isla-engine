@@ -4,6 +4,7 @@ const paths={
   active:false,
   serial:0,
   load(scene){
+    walkPreview.reset()
     this.serial++
     this.index=0
     this.testing=false
@@ -47,6 +48,7 @@ const paths={
     this.test(false)
   },
   test(value,linking=false,creating=false){
+    walkPreview.reset()
     this.creating=creating
     $('addArea').setAttribute('aria-pressed',creating)
     this.linking=linking
@@ -195,6 +197,7 @@ const paths={
     }
     if(this.testing){
       if(this.points.length===2){this.points=[];this.result=null}
+      walkPreview.reset()
       this.serial++;this.points.push(p)
       this.draw()
       if(this.points.length===1)$('guide').textContent='Marca el destino.'
@@ -264,6 +267,7 @@ const paths={
       }
     }
     ctx.restore()
+    walkPreview.capture()
   },
   async request(endpoint){
     const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -279,7 +283,8 @@ const paths={
       const data=await this.request('/preview-path')
       if(ticket!==this.serial)return
       this.result=data;this.draw()
-      $('guide').textContent='Zonas '+data.areas.join(' → ')+' · Destino ajustado ('+data.path.at(-1).join(', ')+'). Pulsa para repetir.'
+      $('guide').textContent='Zonas '+data.areas.join(' → ')+' · Destino ajustado ('+data.path.at(-1).join(', ')+'). Marca otro origen para cambiar la ruta.'
+      if(data.frames)await walkPreview.begin(data.frames,ticket)
     }catch(e){if(ticket===this.serial)status(e.message,true)}
   },
   async save(){

@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root))
 from editor.servidor import server,room_ids
-from editor import laberinto
+from editor import laberinto,caminos
 from copy import deepcopy
 def reference(rooms):
     room=json.loads((rooms/'0039.json').read_bytes())
@@ -14,6 +14,14 @@ def reference(rooms):
     for pair in laberinto.combinations(layouts):
         variant=deepcopy(room)
         laberinto.rebuild(variant,layouts,pair)
+        for start,end in (([43,114],[120,120]),([35,111],[611,113]),([611,113],[35,111])):
+            try:
+                path=caminos.preview(variant,[start,end])['path']
+            except caminos.PathError:
+                continue
+            frames=caminos.walk_frames(variant,path)
+            for x,y,facing,scale in frames[1:]:
+                rows.append(f'paso {pair[0]} {pair[1]} {x} {y} {facing} {scale}')
         for i,a in enumerate(variant['areas']):
             row=pair+[i,a['flags']]+[v for route in variant['routes'][i] for v in route]
             rows.append(' '.join(map(str,row)))
@@ -97,12 +105,71 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         open_layers()
         page.locator('#layers button').nth(7).click()
         assert page.input_value('#layerX')=='137'
+        # La puerta puede quedar detrás del fondo. La pieza este no se toca.
+        assert page.is_enabled('#backwardLayer')
+        for _ in range(7):page.click('#backwardLayer')
+        assert page.is_disabled('#backwardLayer') and page.is_enabled('#save')
+        assert page.locator('#layers button').first.get_attribute('aria-current')=='true'
+        assert json.loads(source.read_bytes())==expected
+        page.click('#undo')
+        assert page.is_disabled('#save')
+        page.click('#forwardLayer');page.click('#forwardLayer')
+        assert page.is_disabled('#forwardLayer')
+        page.fill('#layerX','138')
+        with page.expect_response('**/save-layer') as reorder:
+            page.click('#save')
+        assert reorder.value.ok,reorder.value.text()
+        page.wait_for_selector('#status:text("Guardado.")')
+        ordered=deepcopy(expected)
+        layers=ordered[0]['layers']
+        layers.append(layers.pop(7))
+        layers[-1][1]=138
+        assert json.loads(source.read_bytes())==ordered
+        assert page.locator('#layers button').nth(9).get_attribute('aria-current')=='true'
+        payload=dict(reorder.value.request.post_data_json,layoutRevision=reorder.value.json()['revision'],slot=9)
+        for invalid in (-1,10,True,'0',None):
+            assert post('/save-layer',dict(payload,target=invalid)).status==400
+        assert json.loads(source.read_bytes())==ordered
+        page.reload()
+        page.wait_for_selector('#path:text("0038.json")')
+        open_layers()
+        page.locator('#layers button').nth(9).click()
+        assert page.input_value('#layerX')=='138' and page.is_disabled('#forwardLayer')
+        page.click('#backwardLayer');page.click('#backwardLayer')
+        page.fill('#layerX','137')
+        with page.expect_response('**/save-layer') as restored:
+            page.click('#save')
+        assert restored.value.ok and json.loads(source.read_bytes())==expected
         page.click('#pathsTab')
         page.click('#preview')
+        box=page.locator('#map').bounding_box()
         page.mouse.click(*screen(43,114))
         with page.expect_response('**/preview-path') as route:
             page.mouse.click(*screen(120,120))
         assert route.value.json()['areas']==[0,3,5]
+        frames=route.value.json()['frames']
+        assert frames[0]==[43,114,1,243] and frames[-1]==[120,116,1,245] and len(frames)==12
+        page.wait_for_selector('#walkPlay:text("Repetir")')
+        assert page.input_value('#walkTime')=='11'
+        def actor_pixels():
+            return page.evaluate('''() => {
+                const before=walkPreview.backdrop.getContext('2d').getImageData(0,0,map.width,map.height).data
+                const after=ctx.getImageData(0,0,map.width,map.height).data
+                const xs=[]
+                for(let i=0;i<after.length;i+=4)
+                    if(after[i]!==before[i]||after[i+1]!==before[i+1]||after[i+2]!==before[i+2])xs.push((i/4)%map.width)
+                return [Math.min(...xs),Math.max(...xs),xs.length]
+            }''')
+        left,right,pixels=actor_pixels()
+        assert 85<left<120<right<160 and pixels>60,(left,right,pixels)
+        page.focus('#walkTime')
+        page.keyboard.press('Home')
+        left,right,pixels=actor_pixels()
+        assert 0<left<43<right<80 and pixels>60,(left,right,pixels)
+        page.click('#walkPlay')
+        page.wait_for_selector('#walkPlay:text("Repetir")')
+        assert page.input_value('#walkTime')=='11' and page.is_disabled('#save')
+        page.screenshot(path=root/'build/editor-recorrido.png')
         request=route.value.request.post_data_json
         assert request['pair']==[1,11]
         assert post('/preview-path',dict(request,pair=[1,10])).status==400
@@ -119,6 +186,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         assert json.loads((rooms/'0039.json').read_bytes())==static
         (rooms/'0039.json').write_bytes((root/'game/rooms/0039.json').read_bytes())
         page.click('#objectsTab')
+        assert page.is_hidden('#walkTools') and page.evaluate('walkPreview.frames===null')
         page.click('#layersTab')
         # Cada lado del grupo 0 necesita al menos dos alternativas para el sorteo.
         original=source.read_bytes()

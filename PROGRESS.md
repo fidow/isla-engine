@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 0.62.10 · Orden de capas y recorrido en el editor
+
+En [el laberinto](editor/README.md#laberinto) se puede cambiar el orden de las imágenes dentro de cada pieza. El orden y la posición se guardan juntos. **Probar ruta** muestra a Guybrush sobre las zonas activas de la combinación, con reproducción, pausa y avance manual. La vista usa los vértices en edición. La prueba conserva la pareja seleccionada durante todo el recorrido.
+
 ## 0.62.9 · Preguntar directamente por el lugar de la boda
 
 El [diálogo con Bob](research/bob.md) permite preguntar dónde se celebra la boda desde el primer menú que la menciona. Si Guybrush aún desconoce quién se casa, se intercalan dos frases. Un clic sobre la escena permite partir una vez conocido el destino. Se han recuperado los gestos de Bob y el sorteo de sus protestas.
