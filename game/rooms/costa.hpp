@@ -3338,6 +3338,7 @@ public:
             int search=landing.atlas.caves.searchTicks;
             bool hadOptic=landing.atlas.hasOptic(),hadPowder=landing.atlas.powder,hadBall=landing.atlas.cannonball;
             landing.step(hero,location);
+            if(lastRoom==Location::Crack&&location!=lastRoom)actions.selected=Verb::Walk;
             auto& shot=landing.atlas.shot;
             switch(shot.sound){
                 case 43:effects.play(sounds::effect0043);break;

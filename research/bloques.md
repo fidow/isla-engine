@@ -11,7 +11,7 @@ El [índice físico](bloques.csv) da la sala, el identificador, el disco, la pos
 | Bloques con otras instrucciones | 1.152 | El índice comprueba el identificador, la cabecera y la longitud. La cobertura de comportamiento se revisa aparte. |
 | Cabeceras de la sala 88 sin cuerpo | 2 | EN y EX miden seis bytes cada una. La extracción las conservó sin extensión y no produjo listados para ellas. |
 
-Los 1.649 listados corresponden a las tres primeras filas. De los 1.152 con otras instrucciones, 1.114 tienen una asociación parcial y 38 siguen sin revisar. Las cantidades describen el contenido local de los registros. Un objeto sin verbos puede ser visible, cambiar de estado o participar en un puzle mediante otro guion. El [informe de objetos](objetos-sin-codigo.md) identifica 197 con referencias directas en su propia sala.
+Los 1.649 listados corresponden a las tres primeras filas. De los 1.152 con otras instrucciones, 1.115 tienen una asociación parcial y 37 siguen sin revisar. Las cantidades describen el contenido local de los registros. Un objeto sin verbos puede ser visible, cambiar de estado o participar en un puzle mediante otro guion. El [informe de objetos](objetos-sin-codigo.md) identifica 197 con referencias directas en su propia sala.
 
 ## Cómo interpretar las cifras
 

@@ -28,6 +28,67 @@ static void checkSave(Coast& game){
     CHECK(restored&&saveGame(*restored)==encoded);
     restored->draw();
 }
+static void checkCrackEntrance(){
+    auto visit=debug::create(debug::destinations[debug::JungleStart]);
+    CHECK(visit&&visit->location==Location::Jungle);
+    auto travel=[&](Point point,Location dest){
+        visit->draw();
+        visit->click(point);
+        for(int i=0;i<180&&visit->location!=dest;++i)visit->step();
+        CHECK(visit->location==dest&&visit->landing.text.empty());
+    };
+    auto enter=[&]{travel({148,100},Location::Crack);};
+    auto leave=[&]{travel({16,137},Location::Jungle);};
+    // EN 18 solo consulta el bit 562 en modo 4. La entrada VGA no lo consume.
+    CHECK(!visit->landing.gap.mode4&&!visit->landing.gap.visited);
+    enter();
+    for(int i=0;i<30;++i){
+        visit->step();
+        CHECK(visit->landing.text.empty()&&!visit->landing.gap.visited);
+    }
+    leave();
+    debug::grant(*visit,6);
+    CHECK(visit->landing.gap.mode4);
+    auto before=saveGame(*visit);
+    CHECK(before.find(" 2 ATLAS ")!=std::string::npos);
+    visit=loadGame(before);
+    CHECK(visit&&visit->landing.gap.mode4&&!visit->landing.gap.visited);
+    enter();
+    visit->step();
+    auto& lines=departure::lines.at("crackFirst");
+    CHECK(lines.size()==1&&visit->landing.gap.visited);
+    CHECK(visit->landing.text.remainingPages()==1);
+    CHECK(visit->landing.text.current().text==lines.front());
+    CHECK(visit->landing.text.current().voice==Voice::Player);
+    visit->click({12,12});
+    for(int i=0;i<30;++i){
+        visit->step();
+        CHECK(visit->landing.text.empty());
+    }
+    leave();
+    auto seen=saveGame(*visit);
+    auto at=seen.find(" 3 ATLAS ");
+    CHECK(at!=std::string::npos&&seen.find(" GAP ")<at);
+    visit=loadGame(seen);
+    CHECK(visit&&visit->landing.gap.visited&&visit->landing.gap.mode4);
+    enter();
+    for(int i=0;i<30;++i){
+        visit->step();
+        CHECK(visit->landing.text.empty());
+    }
+    auto restore=[&](const std::string& value){
+        auto data=seen;
+        data.replace(at,2,value);
+        return loadGame(data);
+    };
+    auto legacy=restore("");
+    CHECK(legacy&&!legacy->landing.gap.mode4&&!legacy->landing.gap.visited);
+    for(int flags=0;flags<4;++flags){
+        auto copy=restore(" "+std::to_string(flags));
+        CHECK(copy&&copy->landing.gap.visited==bool(flags&1)&&copy->landing.gap.mode4==bool(flags&2));
+    }
+    for(auto invalid:{" -1"," 4"," 99"," x"," 1 1"})CHECK(!restore(invalid));
+}
 static void checkIslandList(){
     auto visit=debug::create(debug::destinations[debug::AloneStart]);
     CHECK(visit&&visit->landing.heldFruit()==31&&!visit->islandList);
@@ -1338,6 +1399,7 @@ static void checkPrologue(){
     intro.start();intro.stop();CHECK(!intro.active());
 }
 int main(){
+    checkCrackEntrance();
     checkIslandList();
     checkIslandOrder();
     checkHistoricalPage();

@@ -97,6 +97,35 @@ with sync_playwright() as pw:
     click(106,103)
     after=expect('Cuerda atada a la rama',lambda r:all(r) and r.count(rope)==1)
     restore(after)
+    # Entrar desde la jungla ejecuta EN 18. El salto directo de F8 no lo hace.
+    def frame():
+        with Image.open(BytesIO(canvas.screenshot())) as raw:
+            return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+
+    def toggle(active):
+        key('F8')
+        key('i')
+        key('7')
+        panel=frame()
+        label=letters('Apagar' if active else 'Encender')
+        ink=(87,255,255) if active else (255,255,87)
+        assert all(panel.getpixel((242+x,157+y))==ink for x,y in label)
+        key('F8')
+
+    start(2,'4')
+    toggle(True)
+    page.click('#save')
+    toggle(False)
+    page.click('#load')
+    click(148,100)
+    question=letters('¿Qué hay abajo, en la grieta?')
+    deadline=monotonic()+8
+    while monotonic()<deadline:
+        image=frame()
+        if any(all(image.getpixel((3+x,top+y))==(255,255,255) for x,y in question)
+               for top in range(60,100)):break
+    else:
+        raise AssertionError(('Pregunta de la grieta tras cargar desde F8',errors))
     assert not errors,errors
     browser.close()
     print('OK plátano al final, orden recuperado y retirada de una cuerda')

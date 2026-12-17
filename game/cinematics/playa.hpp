@@ -457,7 +457,10 @@ struct Landing {
                     break;
                 }
                 if(where==Location::Crack){
-                    if(gap.step(hero,text))where=Location::Jungle;
+                    if(gap.step(hero,text)){
+                        selectedItem=pending=0;order=Verb::Walk;
+                        where=Location::Jungle;
+                    }
                     break;
                 }
                 if(atlas.caves.guideStep(where,hero,text))break;
@@ -547,9 +550,10 @@ struct Landing {
         }
         auto& room=stage==Title?partThree::scene:where==Location::Crack?crack::scene:where==Location::Grove?grove::scene:where==Location::Jungle?jungle::scene:beach::scene;
         s.camera=&room==&beach::scene?std::clamp(hero.pos.x-160,0,320):0;
-        s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
+        s.palette=room.colors;s.mask=room.mask;
+        if(stage!=Title&&where==Location::Crack){gap.draw(s,hero,actions,text);return;}
+        s.background(room.background,0);
         if(stage==Title)return;
-        if(where==Location::Crack){gap.draw(s,hero,actions,text);return;}
         if(where==Location::Grove){visit.draw(s,hero,actions,text);return;}
         if(mapRegion(where)){
             atlas.drawRegion(s,where,hero,actions.cursor,gap,visit);

@@ -153,6 +153,8 @@ inline std::vector<Grant> grants(const Coast& g){
         else if(g.location==Location::Beach)
             result.push_back({U"Caída de plátanos",g.landing.bunch!=departure::Landing::Bunch::OnPalm});
         else result.push_back({U"Mini-ídolo",g.landing.atlas.tribe.idol||g.landing.atlas.tribe.accepted});
+        if(g.location==Location::Jungle||g.location==Location::Crack)
+            result.push_back({U"Grieta (modo 4)",g.landing.gap.mode4,true});
         if(g.location==Location::Terrace||g.location==Location::Summit)
             result.push_back({U"Barco hundido",g.landing.atlas.home.withHerman});
         if(g.location==Location::Fort)
@@ -181,6 +183,10 @@ inline std::vector<Grant> grants(const Coast& g){
 inline void grant(Coast& g,int index){
     const auto list=grants(g);
     if(index<0||index>=int(list.size()))return;
+    if(index==6&&(g.location==Location::Jungle||g.location==Location::Crack)){
+        g.landing.gap.mode4=!g.landing.gap.mode4;
+        return;
+    }
     if(index==6&&g.location==Location::Shore){
         g.cablePalette.toggle();
         return;

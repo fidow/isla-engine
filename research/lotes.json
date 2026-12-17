@@ -2,14 +2,14 @@
   "resumen": {
     "listados": 1649,
     "con_logica": 1152,
-    "parciales": 1114,
-    "pendientes": 38,
+    "parciales": 1115,
+    "pendientes": 37,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 38,
+    "con_logica_por_revisar": 37,
     "formas_repetidas": 0,
     "bloques_agrupados": 0,
-    "forma_unica": 38,
+    "forma_unica": 37,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },
@@ -339,7 +339,6 @@
     "12/LS_0201",
     "69/EN",
     "70/EX",
-    "18/EX",
     "25/EX",
     "27/EX"
   ],

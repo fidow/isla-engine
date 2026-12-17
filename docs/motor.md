@@ -152,6 +152,8 @@ Avanza hacia la derecha de la cima hasta que la cámara se desplace. Camina hast
 
 ### La grieta y los remos
 
+Para probar la frase de la primera visita, elige **F8 → Isla → 4**. Desde la jungla pulsa **F8 → I → 7 → F8** y entra en la grieta caminando. La opción «Grieta (modo 4)» activa la variante local del guion. El salto directo a la sala omite la entrada. La partida conserva tanto la opción como la marca de diálogo. Las partidas anteriores empiezan con las dos desactivadas. El fondo sigue siendo el recurso VGA, sin emulación de la tarjeta de vídeo.
+
 Pulsa la grieta en el centro del mapa sur para llegar hasta el borde. La cuerda del fuerte ya se recoge jugando. La segunda se recoge en la charca tras activar el agua desde depuración. En una sesión de prueba pulsa **I → 4 → F8** para obtenerlas o ve directamente a **F8 → Isla → 6**. Las cuerdas y los remos tienen una página propia de inventario. Usa **Objetos >** para pasar de página.
 
 1. Elige **Usar**, pulsa una cuerda y después la rama gruesa del borde izquierdo de la grieta.

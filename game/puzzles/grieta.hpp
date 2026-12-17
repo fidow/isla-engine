@@ -15,13 +15,14 @@ inline const WalkMap coastWater=[]{
 }();
 
 struct CrackPuzzle {
-    enum Phase { Idle, Approach, Tie, Descend, Ascend, TryBranch };
+    enum Phase { Idle, Approach, Tie, Descend, Ascend, TryBranch, FirstLook };
     Phase phase=Idle;
     Point entrance=nearest(jungle::scene.map,jungle::approach32).point,goal{};
     int level=0,destination=0,frame=0,target=0;
     // Un bit por cuerda para distinguir el objeto 582 del 842.
     int held=0,first=0,second=0,selected=0;
     bool oars=false,equipped=false,rowing=false,boarding=false;
+    bool mode4=false,visited=false;
     Verb order=Verb::Walk;
     void row(Actor& hero,Point p)const{
         static const MapGrid water(coastWater,320,200);
@@ -46,7 +47,15 @@ struct CrackPuzzle {
         for(auto& line:lines.at(key))text.say(Voice::Player,line);
     }
     void enter(Actor& hero){
-        entrance=hero.pos;level=0;selected=0;
+        entrance=hero.pos;
+        level=destination=target=selected=frame=0;
+        order=Verb::Walk;
+        phase=Idle;
+        if(mode4&&!visited){
+            visited=true;
+            phase=FirstLook;
+        }
+        hero.path.clear();
         hero.pos=nearest(floorMap(0),crack::approach252).point;
         hero.facing=Front;
     }
@@ -88,6 +97,11 @@ struct CrackPuzzle {
     bool step(Actor& hero,Dialogue& text){
         ++frame;hero.step(8,2);
         if(phase==Idle)return false;
+        if(phase==FirstLook){
+            phase=Idle;
+            say(text,"crackFirst");
+            return false;
+        }
         if(phase==TryBranch){
             if(text.empty()){target=256;goal=crack::approach256;walk(hero);}
             return false;
@@ -133,7 +147,10 @@ struct CrackPuzzle {
         }
         hero.facing=Back;
         if(target==252&&order==Verb::Walk){
-            selected=0;hero.pos=entrance;hero.facing=Front;return true;
+            // EX 18. Las restricciones de LS 200 solo afectan a las copias de floorMap.
+            level=destination=target=selected=frame=0;
+            goal={};order=Verb::Walk;
+            hero.pos=entrance;hero.facing=Front;return true;
         }
         if(target==73)say(text,"crack73");
         if(order==Verb::Look){
@@ -156,9 +173,18 @@ struct CrackPuzzle {
         selected=0;return false;
     }
     void draw(Screen& s,const Actor& hero,const Actions& actions,const Dialogue& text)const{
+        auto original=s.palette;
+        std::array<Color,256> colors;
+        if(mode4){
+            std::copy_n(original,colors.size(),colors.begin());
+            colors[8]=original[11];
+            s.palette=colors.data();
+        }
+        s.background(crack::scene.background,0);
         if(first)s.tile(crack::img254,{104,80},0);
         if(second)s.tile(crack::img255,{136,64},0);
         if(oars||equipped)s.tile(crack::img253,{176,48},0);
+        s.palette=original;
         int scale=crack::scene.map.areas.at(level?level+4:0).scale;
         hero.render(s,0,scale,level==2,!text.empty(),&climber);
         if(!text.empty())s.speech(text.current().text,hero.pos.x,hero.pos.y-36,15);

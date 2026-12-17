@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.63 · Primera visita a la grieta
+
+El menú F8 permite activar en la jungla la variante de la sala 18 para modo 4. Al entrar se marca la visita y la pregunta se muestra al paso siguiente. La salida limpia la selección de cuerda, el destino y la orden de la sala. GAP conserva dos bits opcionales al final del registro. Las partidas anteriores se leen con ambos desactivados.
+
+Pasaron 14 de 14 pruebas en Windows x64. En Chromium pasaron `atlas.py` y `recogida_isla.py`. Esta última comprueba los píxeles de la pregunta tras recuperar la partida temporal de F8.
+
+El contraste con los discos cubre la frase, las zonas transitables y los guiones de entrada, salida y cambio de nivel. Quedan 37 bloques sin revisar. El fondo VGA carece del índice 8 al que se aplica la sustitución local de color. La duración de la espera en DOS sigue pendiente de comparación.
+
 ## 0.62.62 · Los caniches de la mansión
 
 Cada uno de los cinco grupos de animación conserva su espera y su fotograma al guardar y cargar. Los ladridos cambian de posición y color quince veces. La carne sale del inventario al lanzarla. Si no está condimentada, se reanudan las cinco animaciones. Si lleva el pétalo, los perros se duermen y se abre el paso antes del aviso.

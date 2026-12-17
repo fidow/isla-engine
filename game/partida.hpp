@@ -109,7 +109,8 @@ inline std::string saveGame(const Coast& game){
             out<<" COMPANION "<<gate.arrival<<' '<<gate.ape.pos.x<<' '<<gate.ape.pos.y;
         }
         out<<" GAP "<<gap.held<<' '<<gap.first<<' '<<gap.second<<' '<<gap.oars<<' '<<gap.equipped
-           <<' '<<gap.rowing<<' '<<gap.entrance.x<<' '<<gap.entrance.y;
+           <<' '<<gap.rowing<<' '<<gap.entrance.x<<' '<<gap.entrance.y
+           <<' '<<(int(gap.visited)+2*int(gap.mode4));
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
         const auto& sky=atlas.sky;
@@ -636,6 +637,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                ||(gap.rowing&&(!gap.equipped||!mapRegion(Location(room))))||!valid(departure::jungle::scene,gap.entrance))return {};
             auto& atlas=game->landing.atlas;
             in>>std::ws;
+            if(!in.eof()&&in.peek()!='A'){
+                int flags;
+                if(!(in>>flags)||flags<0||flags>3)return {};
+                gap.visited=(flags&1)!=0;
+                gap.mode4=(flags&2)!=0;
+                in>>std::ws;
+            }
             if(!in.eof()){
                 int dock,monkey;
                 if(!(in>>tag>>dock>>atlas.sector>>monkey>>atlas.notes)||atlas.notes<0||atlas.notes>127||tag!="ATLAS")return {};
