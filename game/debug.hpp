@@ -295,7 +295,6 @@ inline std::unique_ptr<Coast> create(const Destination& d){
         atlas.tribe.key=d.stop>=KeyBeach;
         atlas.gate.opened=d.stop>=MouthStart;
         atlas.tribe.visitedHall=d.stop>=HallStart;
-        atlas.dock=d.stop<=KeyBeach?Location::NorthBeach:Location::EastBeach;
     }
     if(d.stop>=GuideStart){
         g.landing.atlas.tribe.favor.facts=departure::VillageFavor::Potion|departure::VillageFavor::Place|departure::VillageFavor::Promise;
@@ -323,7 +322,7 @@ inline std::unique_ptr<Coast> create(const Destination& d){
                 atlas.magnet.grease=atlas.magnet.tools=true;
                 atlas.ghosts.oiled=atlas.ghosts.rightOpen=true;
                 atlas.cargo.crate=atlas.cargo.root=true;
-                if(d.room==Location::Village){atlas.caves.progress=0;atlas.dock=Location::NorthBeach;}
+                if(d.room==Location::Village)atlas.caves.progress=0;
                 atlas.home.bottle=d.stop>=BottleStart;
                 if(d.stop>=WeddingDock){
                     atlas.caves.progress=0;atlas.home.learned=true;
@@ -341,6 +340,8 @@ inline std::unique_ptr<Coast> create(const Destination& d){
             }
         }
     }
+    if(d.room==Location::Village||d.room==Location::Hut||d.room==Location::NorthBeach)
+        g.landing.atlas.dock=Location::NorthBeach;
     if(d.stop==RowStart){
         auto& gap=g.landing.gap;
         gap.first=2;gap.second=1;gap.equipped=gap.rowing=true;

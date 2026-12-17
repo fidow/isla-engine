@@ -104,20 +104,23 @@ with sync_playwright() as pw:
         page.wait_for_timeout(1400)
     shot('aerea',1100)
     shot('cielo',5000)
-    def wait_prompt(label):
+    def wait_prompt(label,rows):
         for _ in range(40):
             frame=shot(label,250)
-            if frame.getpixel((4,151))==(0,0,0) and len(set(frame.crop((0,179,308,199)).getdata()))>1:
+            # PortraitLights::menu dibuja directamente sobre el retrato.
+            # Cada opción empieza en verde o en amarillo si está seleccionada.
+            ink={(0,171,0),(255,255,87)}
+            if all(sum(p in ink for p in frame.crop((0,y,310,y+9)).getdata())>20 for y in rows):
                 check(frame,89)
                 return
             key('Escape')
         raise AssertionError(label)
-    wait_prompt('elaine')
+    wait_prompt('elaine',(171,181))
     page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso' && window.peak()>0.001",timeout=6000)
     key('2')
     key('Escape')
     shot('stan-agua',850)
-    wait_prompt('leccion')
+    wait_prompt('leccion',(161,181,191))
     key('3')
     key('Escape')
     title=shot('creditos',1300)

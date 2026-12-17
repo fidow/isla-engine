@@ -1668,9 +1668,19 @@ int main(){
                beforeKey->landing.atlas.gate.opened)return 588;
         }
     }
+    island=create(destinations[OfferingStart]);
+    if(!island||island->landing.atlas.dock!=lookout::Location::NorthBeach)return 589;
     island=create(destinations[GuideStart]);island->draw();
     island->key('g');island->click({166,165});
     if(!travel(355-island->screen.camera,116,25,false,2600)||!island->landing.atlas.tribe.guide)return 183;
+    {
+        auto afterGuide=saveGame(*island);
+        if(!travel(550-island->screen.camera,90,6)||!travel(266,157,132)||
+           !travel(100,111,6,true)||!island->landing.gap.rowing)return 590;
+        island=lookout::loadGame(afterGuide);
+        if(!island)return 591;
+        island->draw();
+    }
     {
         auto useHead=[&](char verb){
             island->cabin.page=3;

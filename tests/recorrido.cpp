@@ -57,6 +57,7 @@ struct Recorrido {
 };
 
 #include "ruta_mono.hpp"
+#include "ruta_fantasma.hpp"
 
 static void rutaPlaya(Recorrido& r){
     auto& g=r.g;
@@ -160,6 +161,116 @@ static void rutaGuia(Recorrido& r){
             "Restaurar la cabeza del navegante sin llave");
 }
 
+static void rutaCuevas(Recorrido& r){
+    using L=lookout::Location;
+    auto& g=r.g;
+    const auto& a=g.landing.atlas;
+    const auto& t=a.tribe;
+    for(int n=0;n<5&&g.screen.camera>150;++n)r.go(8,137,25);
+    r.world(181,110);r.wait();
+    r.check(g.location==L::Hut,"Entrar en la choza abierta");
+    r.key('p');r.go(130,105,27);
+    r.check(t.picker,"Recoger el recoge-plátanos");
+    r.go(230,110,25);
+    for(int n=0;n<5&&g.screen.camera+319<521;++n)r.go(307,136,25);
+    r.page(3);r.key('g');r.click(166,165);r.world(521,110);r.wait();
+    r.check(t.key&&!t.picker&&t.guide,"Intercambiar el recoge-plátanos por la llave");
+    r.world(550,90);r.wait();
+    r.check(g.location==L::North,"Regreso al mapa norte");
+    r.go(266,157,132);r.go(100,111,6,true);r.go(300,196,5);
+    r.go(128,117,131);r.go(309,120,5);
+    r.check(!g.landing.gap.rowing&&a.dock==L::EastBeach,"Desembarcar al este");
+    r.go(231,96,12);
+    for(int n=0;n<6&&g.screen.camera+319<810;++n)r.go(315,129,12);
+    r.world(810,52);r.wait();
+    r.check(g.location==L::Sanctuary,"Entrar en el santuario");
+    r.go(310,133,69);
+    r.page(3);r.key('u');r.click(166,182);r.world(366,58);r.wait();
+    r.check(a.gate.opened&&g.location==L::Plaza,"Abrir la boca con la llave");
+    r.world(810,51);r.wait();
+    r.check(g.location==L::HellHall,"Descender al vestíbulo");
+    r.go(310,118,65);
+    r.check(a.gate.mushrooms,"Inspeccionar las setas");
+    for(int i=0;i<8&&g.screen.camera<620;++i)r.go(310,118,65);
+    r.page(3);r.key('u');r.click(166,193);r.wait();
+    const auto& maze=a.caves;
+    r.check(maze.equipped,"Usar la cabeza del navegante");
+    r.world(944,85);r.wait();
+    r.check(g.location==L::Maze,"Entrar en las catacumbas");
+    for(int i=0;i<60&&g.location==L::Maze;++i){
+        auto door=maze.door(maze.target);
+        r.check(maze.equipped&&door&&maze.reachable(g.hero.pos,*door),"Indicación del navegante");
+        bool cross=maze.crossing(door->id);
+        int next=maze.progress+int(!cross);
+        int x=cross?(maze.side?3:316):door->origin.x+door->size.x/2-maze.side*320;
+        int y=cross?door->approach.y:door->origin.y+door->size.y/2;
+        r.go(x,y,next==6?70:39);
+        r.check(maze.progress==next,"Seguir la salida indicada");
+    }
+    r.check(g.location==L::Cliff&&maze.progress==6,"Llegar al acantilado");
+    auto restored=lookout::loadGame(lookout::saveGame(g));
+    r.check(restored&&restored->location==L::Cliff&&restored->landing.atlas.tribe.key,
+            "Restaurar el acantilado tras seis cruces");
+}
+
+static void rutaFinal(Recorrido& r){
+    using namespace lookout::departure;
+    auto& g=r.g;
+    const auto& a=g.landing.atlas;
+    const auto& home=a.home;
+    const auto& wedding=a.wedding;
+    const auto& last=wedding.finale;
+    auto until=[&](auto condition,const char* message){
+        for(int i=0;i<10000&&!condition();++i)g.step();
+        g.draw();
+        r.check(condition(),message);
+    };
+    auto silent=[&](){return g.landing.text.empty();};
+    r.world(270,78);r.wait();
+    r.check(g.location==lookout::Location::Cliff,"Desembarcar con la raíz");
+    r.click(8,90);
+    until([&]{return home.phase==RootReturn::Monkey&&silent();},"Entregar la raíz a los aldeanos");
+    r.key('1');r.wait();
+    r.check(home.bottle&&int(g.location)==25,"Conseguir la botella de seltz");
+    r.world(550,90);
+    for(char answer:std::string("132211131")){
+        until([&]{return (silent()||home.chatter())&&!home.options().empty();},"Hablar con Bob y la tripulación");
+        r.check(int(home.options().size())>=answer-'0',"Respuesta del regreso");
+        r.key(answer);
+    }
+    r.wait();
+    r.check(home.learned&&int(g.location)==83,"Volver al muelle de Mêlée");
+    auto reply=[&](Wedding::Phase phase,char option){
+        until([&]{return wedding.phase==phase&&silent();},"Conversación en Mêlée");
+        r.key(option);
+    };
+    r.click(315,92);reply(Wedding::PierTalk,'3');r.wait();
+    r.go(313,90,135);
+    r.click(80,100);reply(Wedding::Invitation,'3');r.wait();
+    r.world(160,76);r.wait();
+    r.world(544,95);r.wait();
+    r.check(wedding.door,"Abrir la iglesia");
+    r.world(544,95);
+    reply(Wedding::Ceremony,'3');
+    reply(Wedding::Challenge,'3');
+    reply(Wedding::Governor,'2');
+    reply(Wedding::Governor,'2');
+    auto stage=[&](Finale::Stage wanted){
+        until([&]{return last.stage==wanted&&silent();},"Avanzar en el desenlace");
+    };
+    stage(Finale::Retort);r.key('4');
+    stage(Finale::Trapped);r.click(70,75);
+    stage(Finale::Ready);r.key('p');r.click(151,107);
+    r.check(last.beer,"Recoger la cerveza de raíz");
+    r.key('u');r.click(170,157);r.click(117,91);
+    r.check(last.stage==Finale::Spray,"Usar la cerveza contra LeChuck");
+    stage(Finale::Offer);r.key('2');
+    stage(Finale::Lesson);r.key('2');
+    stage(Finale::Complete);
+    auto restored=lookout::loadGame(lookout::saveGame(g));
+    r.check(restored&&restored->landing.atlas.wedding.finale.stage==Finale::Complete,"Recargar el final");
+}
+
 int main(){
     using namespace lookout::debug;
     auto partida=create(destinations[PartThree]);
@@ -169,6 +280,9 @@ int main(){
         rutaPlaya(r);
         rutaMono(r);
         rutaGuia(r);
+        rutaCuevas(r);
+        rutaFantasma(r);
+        rutaFinal(r);
         std::puts("OK recorrido de Isla Mono");
     }catch(const std::runtime_error&){return 1;}
 }

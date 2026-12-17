@@ -1,12 +1,12 @@
 {
   "resumen": {
-    "pendientes": 673,
+    "pendientes": 613,
     "sin_instrucciones": 466,
     "solo_fin": 31,
-    "con_logica_por_revisar": 176,
-    "formas_repetidas": 8,
-    "bloques_agrupados": 22,
-    "forma_unica": 154,
+    "con_logica_por_revisar": 116,
+    "formas_repetidas": 3,
+    "bloques_agrupados": 7,
+    "forma_unica": 109,
     "transiciones_directas": 26,
     "transiciones_pendientes": 0
   },
@@ -302,19 +302,6 @@
   "familias": [
     {
       "forma": [
-        "startScript(?,[]);",
-        "halt();"
-      ],
-      "bloques": [
-        "74/EX",
-        "71/EX",
-        "73/EX",
-        "75/EX",
-        "11/OC_0127"
-      ]
-    },
-    {
-      "forma": [
         "SetScreen(?,?);",
         "startScript(?,[?]);",
         "halt();"
@@ -323,54 +310,6 @@
         "96/EX",
         "50/EX",
         "95/EX"
-      ]
-    },
-    {
-      "forma": [
-        "Var[?] = ?;",
-        "halt();",
-        "printEgo([Text(?)]);",
-        "halt();"
-      ],
-      "bloques": [
-        "83/OC_0859",
-        "83/OC_0860",
-        "83/OC_0861"
-      ]
-    },
-    {
-      "forma": [
-        "startScript(?,[]);",
-        "Var[?] = ?;",
-        "setBoxFlags(Var[?],?);",
-        "Var[?]++;",
-        "unless (Var[?] > ?) goto ?;",
-        "stopScript(?);",
-        "stopScript(?);",
-        "Var[?] = ?;",
-        "SetScreen(?,?);",
-        "startScript(?,[?]);",
-        "VAR_VERB_SCRIPT = ?;",
-        "stopScript(?);",
-        "stopScript(?);",
-        "stopScript(?);",
-        "stopScript(?);",
-        "stopScript(?);",
-        "stopScript(?);",
-        "Var[?] = ?;",
-        "putActorInRoom(Var[?],?);",
-        "Var[?]++;",
-        "unless (Var[?] > ?) goto ?;",
-        "putActorInRoom(?,?);",
-        "putActorInRoom(?,?);",
-        "unless (Var[?] > ?) goto ?;",
-        "Resource.unlockCostume(?);",
-        "halt();"
-      ],
-      "bloques": [
-        "3/EX",
-        "4/EX",
-        "6/EX"
       ]
     },
     {
@@ -399,36 +338,6 @@
       "bloques": [
         "59/OC_0926",
         "59/OC_0927"
-      ]
-    },
-    {
-      "forma": [
-        "Var[?] = ?;",
-        "halt();",
-        "doSentence(?,Local[?],VAR_ME);",
-        "halt();",
-        "printEgo([Text(?)]);",
-        "halt();"
-      ],
-      "bloques": [
-        "8/OC_0105",
-        "80/OC_0845"
-      ]
-    },
-    {
-      "forma": [
-        "unless (Local[?] == ?) goto ?;",
-        "drawObject(?,?,?);",
-        "setClass(?,[?]);",
-        "setOwnerOf(?,?);",
-        "setOwnerOf(?,?);",
-        "goto ?;",
-        "startScript(?,[]);",
-        "halt();"
-      ],
-      "bloques": [
-        "15/OC_0191",
-        "15/OC_0192"
       ]
     }
   ],

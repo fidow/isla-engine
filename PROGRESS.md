@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.61.96 · Del vuelo al desenlace
+
+La prueba nativa [recorrido](tests/recorrido.cpp) completa una partida desde el vuelo de la tercera parte hasta derrotar a LeChuck. Solo usa depuración para iniciar el capítulo. Recorre las catacumbas consultando la salida que señala el motor y comprueba que se puede guardar y cargar el final. Falta enlazar las dos primeras partes y verificar las indicaciones visuales del navegante.
+
+Al saltar con F8 a «Regreso con el mini-ídolo» o «El segundo folleto», la barca espera en la playa norte. Antes quedaba en la playa oriental y se podía quedar atrapado al salir de la aldea.
+
+La cobertura parcial sigue en 1.036 de 1.152 bloques con lógica (89,9 %). Esta prueba enlaza acciones ya contabilizadas.
+
 ## 0.61.95 · Del vuelo a la cabeza del navegante
 
 La prueba nativa de recorrido sigue una partida desde el vuelo de la tercera parte hasta la entrega de la cabeza del navegante. Tras iniciar el capítulo solo utiliza órdenes del jugador. Verifica que se puede guardar y cargar si los aldeanos entregan la cabeza antes del intercambio con Herman. Se mantiene la exigencia de la llave para abrir la boca gigante.
