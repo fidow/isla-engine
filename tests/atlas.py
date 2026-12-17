@@ -23,6 +23,27 @@ def label_pixels(text,x,y):
                         yield left+g['x']+i,y-10+g['y']+j
             left+=g['w']
 
+def flight_patterns():
+    # SC 38 mueve al buitre antes de la primera cesión. Ambas pasadas
+    # comparten la acción 6 frontal, con 90 píxeles de separación horizontal.
+    suit=json.loads((assets/'animations/0005.json').read_bytes())
+    west=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0003.json').read_bytes())]
+    frames=suit['actions']['26']['0']['frames']
+    with Image.open(assets/'sprites/0005.png') as sheet:
+        for actor in (0,1):
+            for age in range(10,21):
+                c=suit['frames'][frames[age%len(frames)]]
+                x=180+90*actor-9*(age+1)+c['x']
+                y=240-6*(age+1)+c['y']
+                points={}
+                for j in range(c['h']):
+                    for i in range(c['w']):
+                        color=sheet.getpixel((c['u']+i,c['v']+j))
+                        if color and 0<=x+i<320 and 0<=y+j<200:
+                            points[x+i,y+j]=west[suit['palette'][color]]
+                assert len(points)>100
+                yield actor,age,points
+
 def wake_patterns():
     # Acción 29, capa 1. Al remar al este se dibuja una marca cada tres pasos.
     # Omitir el último píxel junto a la barca, que puede tapar el propio casco.
@@ -81,8 +102,24 @@ with sync_playwright() as pw:
         hover(250,170)
         hidden=snap('atlas-sin-'+text,debug=True)
         assert sum(hidden.getpixel(p)==palette[15] for p in points)<len(points)//4,text
+    # Dejar vencer SC 40 en tierra antes de cruzar el borde.
+    page.wait_for_timeout(10200)
     tap(26,28)
-    page.wait_for_timeout(10500)
+    patterns=list(flight_patterns())
+    found=set()
+    until=monotonic()+19
+    while len(found)<2 and monotonic()<until:
+        png=canvas.screenshot()
+        with Image.open(BytesIO(png)) as raw:
+            frame=raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+        for actor,age,points in patterns:
+            if actor in found:
+                continue
+            if all(frame.getpixel(p)==rgb for p,rgb in points.items()):
+                (root/'build'/f'debug-atlas-buitre-{actor}-{age}.png').write_bytes(png)
+                found.add(actor)
+                break
+    assert found=={0,1},('Buitres',found,errors)
     snap('atlas-oeste',debug=True)
     tap(118,58)
     page.wait_for_timeout(13200)
@@ -128,4 +165,4 @@ with sync_playwright() as pw:
     assert stopped.crop((278,160,294,176)).tobytes()!=still.crop((278,160,294,176)).tobytes()
     assert not errors,errors
     browser.close()
-    print('OK mapa sur, oeste, fuerte, cuerda y estela',seen)
+    print('OK mapa sur, oeste, dos buitres, fuerte, cuerda y estela',seen)

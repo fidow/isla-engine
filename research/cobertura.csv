@@ -1230,7 +1230,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 1,OC_0293,parcial,game/rooms/archipielago.hpp,"Tres playas, desembarco, botella y notas",src/salas/DISK_0007/LE/LF_0001/RO/OC_0293.sc,12d3b4f21946a4c3c25e89f4e9d6a8a8a1ab0973764ef492ccfc721bc4a888a7
 1,OC_0296,parcial,game/rooms/archipielago.hpp,"Tres playas, desembarco, botella y notas",src/salas/DISK_0007/LE/LF_0001/RO/OC_0296.sc,c8f923460413c158f907c2ee3159f65c850c4e8a187fb735a20efa341ba11620
 2,EN,parcial,game/cinematics/playa.hpp,Mapa a pie y retorno a la playa,src/salas/DISK_0007/LE/LF_0002/RO/EN.sc,a48a342a41727788c5283167d66fde64ba7b743c3a21c137db990b34ca377a31
-2,EX,parcial,game/cinematics/estela.hpp,Retirada de la estela al abandonar el sector y reinicio del contador de emisión,src/salas/DISK_0007/LE/LF_0002/RO/EX.sc,525cccee887c1ee8d66318ccee95b58343cfd4393cc173b012ab0d2b3c64f17d
+2,EX,parcial,game/cinematics/estela.hpp,"Retirada de la estela y de los buitres al abandonar el sector, sin detener la espera inicial",src/salas/DISK_0007/LE/LF_0002/RO/EX.sc,525cccee887c1ee8d66318ccee95b58343cfd4393cc173b012ab0d2b3c64f17d
 2,LS_0200,parcial,game/cinematics/mono.hpp,Recorrido del mono en el mapa y entrada al claro,src/salas/DISK_0007/LE/LF_0002/RO/LS_0200.sc,be21cc549a6f32c15d629e07404c8ec5f5eca334142d944ecf9a8bda56167952
 2,LS_0201,parcial,game/cinematics/mono.hpp,Recorrido del mono en el mapa y entrada al claro,src/salas/DISK_0007/LE/LF_0002/RO/LS_0201.sc,dff912c228a6b16759a054ce2d1c906a30d9ac79f0beb6f3d4df92d2b60e5635
 2,LS_0202,parcial,game/cinematics/mono.hpp,Recorrido del mono en el mapa y entrada al claro,src/salas/DISK_0007/LE/LF_0002/RO/LS_0202.sc,aef30866c82034705b4a1acf4a489879c17f342a3f75bff80acfff02cdaed149
@@ -1246,15 +1246,15 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 2,OC_0033,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0007/LE/LF_0002/RO/OC_0033.sc,4b45200c68a99bc8c30b666e483aab1fce20085bd7f4531d167133dd573bb9f8
 2,SC_0035,parcial,game/cinematics/estela.hpp,"Cuatro marcas de remo de ocho pasos, orientación, paleta y cadencia de emisión",src/salas/DISK_0007/LE/LF_0002/SC_0035.sc,e448b3afe874055d21b9f901a62984a8786f11188223b7105330119e40bd55bb
 2,SC_0036,parcial,game/cinematics/estela.hpp,"Cuatro marcas de remo de ocho pasos, orientación, paleta y cadencia de emisión",src/salas/DISK_0007/LE/LF_0002/SC_0036.sc,886716280caa3dff705a0197f898f34d7ccb16467a57116bd86fffdb1976e716
-2,SC_0037,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0037.sc,cfde9a0ec4aba4e0316b64675135a41a0984694d7d3ef1fc67217a6d1f531d87
-2,SC_0038,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0038.sc,ec5c05163aebcd18d0da5c014cb7bd59c188dbce8403e221840d9c168a3a74fb
-2,SC_0039,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0039.sc,9dee20e90ffec9c6d09a83229deb0b51e4938fb9d66238d1f492194e1fd2e4d2
-2,SC_0040,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0040.sc,bc4938416f31fbb7faf1bde29002fa5541369a1b46387e3f063cff2bd2975d46
-2,SC_0041,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0041.sc,f7ca451b27e9e2c68b54fdb136f597d543864b2b2a144c5910e8c30da6df2956
-2,SC_0096,sin revisar,,,src/salas/DISK_0007/LE/LF_0002/SC_0096.sc,2a6b4d2e29b5d8c529baf67605b03f6fb16b350fa6783a0c8319809f6ef1ccc9
+2,SC_0037,parcial,game/cinematics/buitres.hpp,"Reloj global de aparición, pasadas, espiral y órbitas de los dos buitres en tierra",src/salas/DISK_0007/LE/LF_0002/SC_0037.sc,cfde9a0ec4aba4e0316b64675135a41a0984694d7d3ef1fc67217a6d1f531d87
+2,SC_0038,parcial,game/cinematics/buitres.hpp,"Reloj global de aparición, pasadas, espiral y órbitas de los dos buitres en tierra",src/salas/DISK_0007/LE/LF_0002/SC_0038.sc,ec5c05163aebcd18d0da5c014cb7bd59c188dbce8403e221840d9c168a3a74fb
+2,SC_0039,parcial,game/cinematics/buitres.hpp,"Reloj global de aparición, pasadas, espiral y órbitas de los dos buitres en tierra",src/salas/DISK_0007/LE/LF_0002/SC_0039.sc,9dee20e90ffec9c6d09a83229deb0b51e4938fb9d66238d1f492194e1fd2e4d2
+2,SC_0040,parcial,game/cinematics/buitres.hpp,"Reloj global de aparición, pasadas, espiral y órbitas de los dos buitres en tierra",src/salas/DISK_0007/LE/LF_0002/SC_0040.sc,bc4938416f31fbb7faf1bde29002fa5541369a1b46387e3f063cff2bd2975d46
+2,SC_0041,parcial,game/cinematics/buitres.hpp,"Reloj global de aparición, pasadas, espiral y órbitas de los dos buitres en tierra",src/salas/DISK_0007/LE/LF_0002/SC_0041.sc,f7ca451b27e9e2c68b54fdb136f597d543864b2b2a144c5910e8c30da6df2956
+2,SC_0096,parcial,game/cinematics/buitres.hpp,"Reloj global de aparición, pasadas, espiral y órbitas de los dos buitres en tierra",src/salas/DISK_0007/LE/LF_0002/SC_0096.sc,2a6b4d2e29b5d8c529baf67605b03f6fb16b350fa6783a0c8319809f6ef1ccc9
 2,SC_0166,parcial,game/rooms/archipielago.hpp,Presentación temporal de Guybrush y del mono al entrar en un sector,src/salas/DISK_0007/LE/LF_0002/SC_0166.sc,ba712590e30e66fb1af56d9d7ffa97b7f22df59dbbda29e41829e0209cdd08c5
 3,EN,parcial,game/rooms/archipielago.hpp,"Mapa oeste, playa y acceso al fuerte",src/salas/DISK_0007/LE/LF_0003/RO/EN.sc,9bf5c053b5b1c221c77ae7b3704e34a3334043e69a020f2e0f48a983ac9e7bf8
-3,EX,parcial,game/cinematics/estela.hpp,Retirada de la estela al abandonar el sector y reinicio del contador de emisión,src/salas/DISK_0007/LE/LF_0003/RO/EX.sc,21f7c22e3e7cc89b3e198d4dec110cedc43d6ad51dee7423b271ae48154346d1
+3,EX,parcial,game/cinematics/estela.hpp,"Retirada de la estela y de los buitres al abandonar el sector, sin detener la espera inicial",src/salas/DISK_0007/LE/LF_0003/RO/EX.sc,21f7c22e3e7cc89b3e198d4dec110cedc43d6ad51dee7423b271ae48154346d1
 3,LS_0200,parcial,game/rooms/archipielago.hpp,"Mapa oeste, playa y acceso al fuerte",src/salas/DISK_0007/LE/LF_0003/RO/LS_0200.sc,8f251eb9c95ab4e95182c14ec7cbeb94337b890d8c084094b575e702711a652d
 3,OC_0034,parcial,game/rooms/archipielago.hpp,"Mapa oeste, playa y acceso al fuerte",src/salas/DISK_0007/LE/LF_0003/RO/OC_0034.sc,8f01fad46d7e8bf8f1f5404fcc9ab2efee26b059c0f74f7743b668873bbfb8dc
 3,OC_0035,parcial,game/rooms/archipielago.hpp,"Mapa oeste, playa y acceso al fuerte",src/salas/DISK_0007/LE/LF_0003/RO/OC_0035.sc,b1bb2fe813e1d25fdc7289e32096ebf7b191471cafdbba6c000eac5aeacd4108
@@ -1266,7 +1266,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 3,OC_0044,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0007/LE/LF_0003/RO/OC_0044.sc,caf3b086221bf363b4c5ac471f4845d54c78d4a17e2f20111e73494d2a201163
 3,OC_0045,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0007/LE/LF_0003/RO/OC_0045.sc,8a62efe79e38b58f2e16fc49acbf97d0892aaddc4e06ea0538b00bc99d5e6cbc
 4,EN,parcial,game/rooms/archipielago.hpp,"Sectores centrales, charca y bordes",src/salas/DISK_0007/LE/LF_0004/RO/EN.sc,d762e010389df4803716026491a80a8fff1a92aa7ef4a85bf94f02a07a4c0c5d
-4,EX,parcial,game/cinematics/estela.hpp,Retirada de la estela al abandonar el sector y reinicio del contador de emisión,src/salas/DISK_0007/LE/LF_0004/RO/EX.sc,3174e1b7241b2fc31ab306bf0bf4e2b42e143ef4af9703a526477c8821a646e5
+4,EX,parcial,game/cinematics/estela.hpp,"Retirada de la estela y de los buitres al abandonar el sector, sin detener la espera inicial",src/salas/DISK_0007/LE/LF_0004/RO/EX.sc,3174e1b7241b2fc31ab306bf0bf4e2b42e143ef4af9703a526477c8821a646e5
 4,OC_0047,parcial,game/rooms/archipielago.hpp,"Sectores centrales, charca y bordes",src/salas/DISK_0007/LE/LF_0004/RO/OC_0047.sc,418181a16c7eba71b0d66d7d2f849c283b575751bdfc50dd4c4f87d48060be59
 4,OC_0048,parcial,game/rooms/archipielago.hpp,"Sectores centrales, charca y bordes",src/salas/DISK_0007/LE/LF_0004/RO/OC_0048.sc,1b63ccbc4a074fd1ad097c1e22f3071f1fbecbec0c996ed0cc51245b64578abb
 4,OC_0049,parcial,game/rooms/archipielago.hpp,"Sectores centrales, charca y bordes",src/salas/DISK_0007/LE/LF_0004/RO/OC_0049.sc,1f85230d16b77e25c0bf3b52a7d5fbe50ffc0738ada17380fbb496bc25c3dc87
@@ -1282,7 +1282,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 4,OC_0059,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0007/LE/LF_0004/RO/OC_0059.sc,2f7555d03b21db7f92dea3b4b4cfbacfa4e6ad27b970b2277f33c6453ab8a06a
 4,OC_0061,parcial,game/rooms/archipielago.hpp,"Sectores centrales, charca y bordes",src/salas/DISK_0007/LE/LF_0004/RO/OC_0061.sc,aebf55444e50e99b2463140ff27b1fb16778b6f95750e3d63dfbfccd5287539b
 5,EN,parcial,game/rooms/archipielago.hpp,"Mapa este, playa y charca",src/salas/DISK_0007/LE/LF_0005/RO/EN.sc,53668082f22c2f13337abb09d0a23dd6b9c705d07b63454f49f104f8948856da
-5,EX,parcial,game/cinematics/estela.hpp,Retirada de la estela al abandonar el sector y reinicio del contador de emisión,src/salas/DISK_0007/LE/LF_0005/RO/EX.sc,0c9ff5fea24ff2e5da6eb6465c7d4b1bcdfa07a8d2c56e0a30dd02d11bb97e04
+5,EX,parcial,game/cinematics/estela.hpp,"Retirada de la estela y de los buitres al abandonar el sector, sin detener la espera inicial",src/salas/DISK_0007/LE/LF_0005/RO/EX.sc,0c9ff5fea24ff2e5da6eb6465c7d4b1bcdfa07a8d2c56e0a30dd02d11bb97e04
 5,OC_0042,parcial,game/rooms/archipielago.hpp,"Mapa este, playa y charca",src/salas/DISK_0007/LE/LF_0005/RO/OC_0042.sc,edac65da79c74be97c89db6beb2baf188a2da72a1876f57d9703eebee7ddd16d
 5,OC_0043,datos verificados,,Objeto sin verbos locales. Metadatos cotejados con el JSON de sala,src/salas/DISK_0007/LE/LF_0005/RO/OC_0043.sc,a0ec7ce90c161075cf6a099a4775769e7ac1aaaed5c897d9ff39fc93d7e7753c
 5,OC_0063,parcial,game/rooms/archipielago.hpp,"Mapa este, playa y charca",src/salas/DISK_0007/LE/LF_0005/RO/OC_0063.sc,b77ba4cb7e4ac2cbe34a25b779b68aa7ec7e6b86826463333356847517ce6b28
@@ -1292,7 +1292,7 @@ sala_de_archivo,bloque,estado,fuente_cpp,alcance_parcial,origen,sha256
 5,OC_0068,parcial,game/rooms/archipielago.hpp,"Mapa este, playa y charca",src/salas/DISK_0007/LE/LF_0005/RO/OC_0068.sc,4b44e940d625806477dd7d7f8213d6e2a60e67b66d51438a0835b9148f0f8852
 5,OC_0069,parcial,game/rooms/archipielago.hpp,"Mapa este, playa y charca",src/salas/DISK_0007/LE/LF_0005/RO/OC_0069.sc,502e5d0bb9af3d617ff0dde205ebcf281b8be774602206867267b03baf7a96eb
 6,EN,parcial,game/rooms/archipielago.hpp,Mapa norte y playa,src/salas/DISK_0007/LE/LF_0006/RO/EN.sc,16605c2c7c5478202279302410f7202f46897444ede307416167ba2728d77af9
-6,EX,parcial,game/cinematics/estela.hpp,Retirada de la estela al abandonar el sector y reinicio del contador de emisión,src/salas/DISK_0007/LE/LF_0006/RO/EX.sc,716e604cba9d24bc35b331b33c3dda668cc0430e73bc52ab8457f4dcec69e955
+6,EX,parcial,game/cinematics/estela.hpp,"Retirada de la estela y de los buitres al abandonar el sector, sin detener la espera inicial",src/salas/DISK_0007/LE/LF_0006/RO/EX.sc,716e604cba9d24bc35b331b33c3dda668cc0430e73bc52ab8457f4dcec69e955
 6,OC_0070,parcial,game/rooms/archipielago.hpp,Mapa norte y playa,src/salas/DISK_0007/LE/LF_0006/RO/OC_0070.sc,1d6376668a930d8a55a6044665ef60a80b4f44158228f5a9098eaad72d4b2b8b
 6,OC_0075,parcial,game/rooms/archipielago.hpp,Mapa norte y playa,src/salas/DISK_0007/LE/LF_0006/RO/OC_0075.sc,a1b6bb97a2a2f69d9868cac547ed4d15dab65c5598beec9947e95a56bf75d78c
 6,OC_0076,parcial,game/rooms/archipielago.hpp,Mapa norte y playa,src/salas/DISK_0007/LE/LF_0006/RO/OC_0076.sc,8e2ad79aaedd8d8f228856237253e8f8f7f97408e05e0a52fcd2a6acfe8546f4

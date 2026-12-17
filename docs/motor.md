@@ -984,3 +984,9 @@ Pulsa F6 o el botón Presentación en la web para suspender la partida y reprodu
 Edita `game/dialogues/prologo.json` y vuelve a compilar. Cada entrada contiene una o varias variantes, fuente, color y posición vertical. Los saltos de línea explícitos se conservan y los textos largos se dividen por palabras. El campo `ticks` mide pasos de 1/30 de segundo. Los campos `music` y `until` son marcas absolutas del tema AD para empezar y retirar el texto. El valor cero omite esa espera. La versión actual usa las cartelas de la rama VGA rápida. La pista se edita en `assets/music/0110.json`. La [nota técnica](../research/prologo.md) describe la conversión del tiempo musical.
 
 La prueba `python tests/prologo.py` requiere Playwright con Chromium, Pillow y el juego servido en el puerto 8138.
+
+## Buitres del mapa de Isla Mono
+
+En F8 selecciona Mapa de la jungla, espera diez segundos y sal por el borde superior izquierdo hacia el oeste. Los dos buitres cruzan el sector con dos segundos de separación. Al alejarse describen una espiral. Cuando se ven como puntos, el cursor sobre ellos muestra «buitre». Volver a entrar a pie después de completar la primera secuencia inicia directamente las órbitas pequeñas.
+
+`game/cinematics/buitres.hpp` define las trayectorias y `game/cinematics/arte_buitres.hpp` usa las animaciones 0005 y 0017. El registro opcional `VULTURES` sigue a `ATLAS` en la partida. Se conservan los centros y la última posición muestreada para reconstruir el fotograma sin avanzar la animación. `python tests/atlas.py` requiere la distribución web en el puerto 8138, Chromium con Playwright y Pillow.

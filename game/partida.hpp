@@ -106,6 +106,12 @@ inline std::string saveGame(const Coast& game){
            <<' '<<gap.rowing<<' '<<gap.entrance.x<<' '<<gap.entrance.y;
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
+        const auto& flight=atlas.vultures;
+        if(flight.wait||flight.stage){
+            out<<" VULTURES "<<flight.stage<<' '<<flight.wait<<' '<<flight.elapsed<<' '<<flight.flyby;
+            for(auto p:flight.centers)out<<' '<<p.x<<' '<<p.y;
+            out<<' '<<flight.lastHero.x<<' '<<flight.lastHero.y;
+        }
         out<<" RIVER "<<atlas.water.flowing<<' '<<atlas.water.identified<<' '<<atlas.water.talks;
         if(atlas.water.noticedSun)out<<" SUN";
         if(atlas.powder||atlas.cannonball||atlas.water.primed)
@@ -559,7 +565,17 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 in>>std::ws;
                 if(!in.eof()){
                     auto& water=atlas.water;
-                    if(!(in>>tag>>water.flowing>>water.identified>>water.talks)||tag!="RIVER"
+                    if(!(in>>tag))return {};
+                    if(tag=="VULTURES"){
+                        auto& flight=atlas.vultures;
+                        bool walking=mapRegion(Location(room))&&!gap.rowing;
+                        if(!(in>>flight.stage>>flight.wait>>flight.elapsed>>flight.flyby))return {};
+                        for(auto& p:flight.centers)if(!(in>>p.x>>p.y))return {};
+                        if(!(in>>flight.lastHero.x>>flight.lastHero.y>>tag)||!flight.valid(walking))return {};
+                        if(walking)atlas.flightRoom=Location(room);
+                        flight.refresh();
+                    }
+                    if(!(in>>water.flowing>>water.identified>>water.talks)||tag!="RIVER"
                         ||water.talks<0||water.talks>8)return {};
                     hasRiver=true;in>>std::ws;
                     if(!in.eof()){

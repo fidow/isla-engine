@@ -727,6 +727,45 @@ int main(){
         atlas.sector=atlas.Upper;
         if(!label(river,L::Center).text.empty())return 487;
     }
+    {
+        using L=lookout::Location;
+        auto map=create(destinations[JungleStart]);
+        if(!map)return 601;
+        for(int i=0;i<70;++i)map->step();
+        auto pendingFlight=saveGame(*map);
+        auto tag=pendingFlight.find(" VULTURES ");
+        if(tag==std::string::npos)return 602;
+        auto legacy=pendingFlight;
+        legacy.erase(tag,legacy.find(" RIVER ",tag)-tag);
+        if(!lookout::loadGame(legacy))return 603;
+        auto invalid=pendingFlight;
+        invalid[tag+10]='9';
+        if(lookout::loadGame(invalid))return 604;
+        auto restored=lookout::loadGame(pendingFlight);
+        if(!restored||saveGame(*restored)!=pendingFlight)return 605;
+        for(int i=0;i<240;++i)restored->step();
+        if(restored->landing.atlas.vultures.stage!=1)return 606;
+        restored->click({26,28});
+        for(int i=0;i<500&&restored->location==L::Jungle;++i)restored->step();
+        if(restored->location!=L::West)return 607;
+        for(int tick=0;tick<550;++tick){
+            if(tick==40||tick==365||tick==540){
+                auto data=saveGame(*restored);
+                auto copy=lookout::loadGame(data);
+                if(!copy||saveGame(*copy)!=data)return 608;
+                auto& bird=restored->landing.atlas.vultures.birds[0];
+                if(!bird.visible||bird.pos!=copy->landing.atlas.vultures.birds[0].pos)return 609;
+                if(tick==540){
+                    auto& atlas=restored->landing.atlas;
+                    if(!overVulture(atlas.vultures,bird.pos)||atlas.vultures.stage!=2)return 610;
+                    if(atlas.mapLabel(L::West,bird.pos,restored->hero,restored->landing.gap,
+                                      restored->landing.visit).text!=U"buitre")return 611;
+                }
+                restored=std::move(copy);
+            }
+            restored->step();
+        }
+    }
     island=create(destinations[JungleStart]);
     if(!island)return 79;
     grant(*island,1);

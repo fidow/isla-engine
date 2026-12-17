@@ -370,6 +370,7 @@ struct Landing {
         advanceScene(hero,where);
         atlas.caves.animateHead(where,hero,wasMoving);
         atlas.wake.step(where,gap.rowing,hero);
+        atlas.stepVultures(where,gap.rowing,hero.pos);
         atlas.stepLabels(where);
         auto& ghosts=atlas.ghosts;
         ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&!ghosts.busy()&&!ghosts.flash,!hero.path.empty());

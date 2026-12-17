@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.37 · Buitres del mapa de Isla Mono
+
+Al entrar a pie en uno de los cinco sectores se inicia una espera de diez segundos que continúa al salir. En la siguiente entrada a pie, dos buitres cruzan el mapa, regresan en espiral y siguen a Guybrush. La barca conserva su estela y no activa la secuencia. El guardado registra el tiempo, las órbitas y los centros de seguimiento. Las partidas anteriores empiezan sin el temporizador.
+
+[SC 37–41 y SC 96](research/buitres.md) añaden seis asociaciones parciales. Quedan 60 bloques sin revisar y 1.092 con cobertura parcial. El comprobador de referencia verifica las tablas de 128 valores. Las pruebas nativas cubren la cadencia, las interrupciones y el guardado. La prueba web del mapa compara cada pasada con los píxeles del traje 5. Falta medir la reproducción en DOS.
+
 ## 0.62.36 · Inicio histórico opcional
 
 F3 o `--historical` reproducen los saludos, el rostro aleatorio y la entrada de cuatro cifras de la [sala 90](research/sala90.md) antes de la presentación de F6. El mirador sigue siendo el inicio predeterminado. La pantalla suspende la partida y conserva el estado de su música. Los textos y las siete cadenas de espacios se editan en `game/dialogues/sala90.json`.

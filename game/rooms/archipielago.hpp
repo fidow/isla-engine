@@ -1,6 +1,7 @@
 #pragma once
 #include "game/cinematics/mono.hpp"
 #include "game/cinematics/estela.hpp"
+#include "game/cinematics/arte_buitres.hpp"
 #include "game/puzzles/charca.hpp"
 #include "game/cinematics/cumbre.hpp"
 #include "game/cinematics/lanzamiento.hpp"
@@ -108,6 +109,21 @@ struct Atlas {
     RiverState water;
     SeaBirds sky;
     BoatWake wake;
+    Vultures vultures;
+    L flightRoom=L::Beach;
+    void stepVultures(L l,bool rowing,Point hero){
+        // Solo las entradas a pie ejecutan SC 41. El reloj de SC 40 sigue fuera del mapa.
+        L region=mapRegion(l)&&!rowing?l:L::Beach;
+        if(region!=flightRoom){
+            vultures.leave();
+            flightRoom=region;
+            if(mapRegion(region)){
+                vultures.enter(hero);
+                return;
+            }
+        }
+        vultures.step(hero,mapRegion(region));
+    }
     SummitScene peak;
     BoulderShot shot;
     HermanVisit visitor;
@@ -362,6 +378,7 @@ struct Atlas {
         bool monkey=hasMonkey(l,gap);
         if(MapCaption::over(cursor,hero.pos))return {U"Guybrush",cursor};
         if(monkey&&MapCaption::over(cursor,visit.tiny.pos))return {U"mono",cursor};
+        if(l==flightRoom&&!gap.rowing&&overVulture(vultures,cursor))return {U"buitre",cursor};
         if(auto obj=hit(l,cursor,gap)){
             if(obj->id==68&&water.flowing)return {U"río",cursor};
             return {obj->name,cursor};
@@ -393,6 +410,7 @@ struct Atlas {
             if(hasMonkey(l,gap))visit.tiny.render(s,0,255,false);
         }
         hero.render(s,0,255,false,false,gap.rowing?&rowboat:&hiker);
+        if(l==flightRoom&&!gap.rowing)drawVultures(s,vultures);
         mapLabel(l,cursor,hero,gap,visit).draw(s);
     }
     void draw(Screen& s,const Actor& hero,L l,const Actions& actions,const CrackPuzzle& gap,const GroveVisit& visit,const Dialogue& text,int tick)const{

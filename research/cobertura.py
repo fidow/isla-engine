@@ -83,9 +83,10 @@ partial(1,'EN OC17 OC18 OC46 OC71 OC72 OC293 OC296 LS201',atlas,'Tres playas, de
 wake='game/cinematics/estela.hpp'
 partial(10,'SC24',atlas,'Prioridad de actor y destino, nombre contextual y anclaje horizontal en los mapas')
 partial(2,'SC166',atlas,'Presentación temporal de Guybrush y del mono al entrar en un sector')
+partial(2,'SC37 SC38 SC39 SC40 SC41 SC96','game/cinematics/buitres.hpp','Reloj global de aparición, pasadas, espiral y órbitas de los dos buitres en tierra')
 partial(2,'SC35 SC36',wake,'Cuatro marcas de remo de ocho pasos, orientación, paleta y cadencia de emisión')
 for room in range(2,7):
-    partial(room,'EX',wake,'Retirada de la estela al abandonar el sector y reinicio del contador de emisión')
+    partial(room,'EX',wake,'Retirada de la estela y de los buitres al abandonar el sector, sin detener la espera inicial')
 partial(10,'SC33 SC114 SC115',landing,'Movimiento hacia destinos del mapa a cuatro píxeles por paso y marcha libre a uno')
 partial(2,'OC24 OC25 OC29 OC30 OC31',atlas,'Bordes del sur')
 partial(3,'EN LS200 OC34 OC35 OC36 OC37 OC38 OC40 OC41',atlas,'Mapa oeste, playa y acceso al fuerte')

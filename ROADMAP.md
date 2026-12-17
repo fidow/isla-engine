@@ -22,7 +22,7 @@ En el [combate final](game/cinematics/desenlace.hpp) queda contrastar en DOS el 
 
 En la [presa](game/puzzles/charca.hpp) queda verificar la distancia de encendido, la sincronización de los efectos y las poses del golpe con la piedra.
 
-En el [mapa de Isla Mono](game/rooms/archipielago.hpp) queda comparar en DOS la cadencia de la estela y la detección del cursor en los píxeles transparentes de los personajes.
+En el [mapa de Isla Mono](game/rooms/archipielago.hpp) queda comparar en DOS la cadencia de la estela y la detección del cursor en los píxeles transparentes de los personajes. En los [buitres](research/buitres.md) falta medir en DOS la cadencia del aleteo, la escala y el orden de dibujo cuando se cruzan los dos actores.
 
 En el [circo](research/circo.md) queda contrastar las áreas de selección de los hermanos y las demás acciones de inventario, medir en DOS la duración del disparo y la caída de LS 203, la aceleración de los catorce desplazamientos de LS 208 y comparar los gestos de los dos hermanos durante la discusión.
 

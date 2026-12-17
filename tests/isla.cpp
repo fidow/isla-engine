@@ -1,4 +1,5 @@
 #include "game/partida.hpp"
+#include "game/cinematics/buitres.hpp"
 #include "game/cinematics/prologo.hpp"
 #include "game/cinematics/sala90.hpp"
 #include <iostream>
@@ -325,6 +326,113 @@ static void checkPortrait(Screen& screen){
     CHECK(text.current().text==F::line("end0362")&&end.stage==F::Offer);
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
+}
+static void checkVultures(){
+    departure::Vultures flock;
+    const Point hero{160,100};
+    const auto& a=flock.birds[0];
+    const auto& b=flock.birds[1];
+    auto advance=[&](int count,bool onMap=true){
+        while(count-->0)flock.step(hero,onMap);
+        CHECK(flock.valid(onMap));
+    };
+    // SC 1 asigna tres pasos a cada breakHere. Los delay siguen su propio reloj.
+    auto frames=[&](int count){advance(3*count);};
+    // SC 40 sigue contando fuera del mapa. SC 41 espera a la siguiente entrada.
+    flock.enter(hero);
+    CHECK(flock.stage==0&&flock.wait==300&&!a.visible&&!b.visible);
+    advance(100);
+    flock.leave();
+    advance(199,false);
+    CHECK(flock.stage==0&&flock.wait==1);
+    flock.enter(hero);
+    advance(1);
+    CHECK(flock.stage==1&&!a.visible&&!b.visible);
+    advance(60);
+    CHECK(flock.stage==1&&!a.visible&&!b.visible);
+    flock.leave();
+    flock.enter(hero);
+    CHECK(flock.elapsed==0&&a.visible&&!b.visible);
+    CHECK((a.pos==Point{171,234}&&a.pose==6&&a.costume==5));
+    // SC 38. Las dos pasadas en diagonal comienzan con 60 pasos de diferencia.
+    advance(2);
+    CHECK((a.pos==Point{171,234}));
+    advance(1);
+    CHECK((a.pos==Point{162,228}));
+    advance(56);
+    CHECK(!b.visible);
+    advance(1);
+    CHECK((b.visible&&b.pos==Point{261,234}&&b.pose==6&&b.costume==5));
+    auto interrupted=flock;
+    interrupted.leave();
+    CHECK(interrupted.stage==1&&interrupted.valid(false)&&!interrupted.birds[1].visible);
+    interrupted.enter(hero);
+    CHECK((interrupted.birds[0].pos==Point{171,234}&&!interrupted.birds[1].visible));
+    // SC 39 entrega el vuelo a SC 37 al alcanzar la cota 57.
+    advance(210);
+    CHECK((a.pos==Point{486,219}&&a.pose==6));
+    frames(26);
+    CHECK((a.pos==Point{252,63}));
+    frames(1);
+    CHECK((a.pos==Point{234,51}&&a.pose==11&&a.scale==255&&!a.small));
+    frames(1);
+    CHECK((a.pos==Point{221,39}&&a.scale==250));
+    advance(27);
+    CHECK((b.pos==Point{234,51}&&b.pose==11&&b.scale==255&&!b.small));
+    advance(5);
+    CHECK(flock.stage==1);
+    advance(1);
+    CHECK(flock.stage==2);
+    frames(38);
+    CHECK(!a.small&&a.scale==5);
+    frames(1);
+    CHECK(a.small&&a.pose==27&&a.scale==255&&a.costume==5&&!b.small);
+    advance(30);
+    CHECK(b.small&&b.pose==27&&b.costume==5);
+    flock.leave();
+    CHECK(flock.stage==2&&!a.visible&&!b.visible);
+    flock.enter(hero);
+    advance(2);
+    CHECK(!a.visible&&!b.visible);
+    // SC 96. La tabla de 64 posiciones no es simétrica en los extremos.
+    advance(1);
+    CHECK((a.visible&&a.small&&a.costume==17&&a.pose==27&&a.pos==Point{176,89}));
+    advance(29);
+    CHECK(!b.visible);
+    advance(1);
+    CHECK((a.pos==Point{160,81}));
+    CHECK((b.visible&&b.small&&b.costume==17&&b.pose==27&&b.pos==Point{176,89}));
+    frames(16);
+    CHECK((a.pos==Point{141,100}));
+    frames(16);
+    CHECK((a.pos==Point{160,119}));
+    frames(16);
+    CHECK((a.pos==Point{180,100}));
+    frames(6);
+    CHECK((a.pos==Point{176,89}));
+    auto second=b.pos;
+    frames(8*64);
+    CHECK((a.pos==Point{176,89}&&b.pos==second));
+    // Cada posición se calcula antes de acercar el centro un píxel por eje.
+    const Point moved{165,95};
+    for(int tick=0;tick<2;++tick){
+        flock.step(moved,true);
+        CHECK((a.pos==Point{176,89}&&flock.lastHero==hero));
+    }
+    flock.step(moved,true);
+    CHECK((a.pos==Point{175,88}&&flock.centers[0]==hero&&flock.lastHero==moved));
+    for(int tick=0;tick<3;++tick)flock.step(moved,true);
+    CHECK((a.pos==Point{175,85}&&flock.centers[0]==Point{161,99}));
+    CHECK(flock.valid(true)&&!flock.valid(false));
+    auto invalid=flock;
+    invalid.centers[0].x=320;
+    CHECK(!invalid.valid(true));
+    invalid=flock;
+    invalid.wait=1;
+    CHECK(!invalid.valid(true));
+    invalid=flock;
+    invalid.stage=1;
+    CHECK(!invalid.valid(true));
 }
 static void checkBeachVisit(){
     using V=departure::HermanVisit;
@@ -846,6 +954,7 @@ int main(){
     Coast game;
     checkFireflies(game.screen);
     checkEndingMusic(game);
+    checkVultures();
     checkBeachVisit();
     checkPlazaVisit();
     checkHerman();
