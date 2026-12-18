@@ -217,7 +217,15 @@ Las 228 combinaciones de entrada y candidato, más tres puntos de la pieza 12, d
 
 Desde 0.62.173, el motor cruza los bordes de las zonas y aplica la escala de cada tramo. Para 905 y 906 usa el punto de la unión, antes de prolongar la marcha del protagonista. Con las piezas 1 y 12, desde (422,53) hacia la cueva 510, las tres abscisas son 427, 433 y 438. La separación final de 16 indica derecha. El cálculo anterior terminaba en 432 e indicaba frente. La vista previa del editor opcional conserva el cálculo anterior.
 
-La [prueba de cámara](../tests/camara_laberinto.cpp) comprueba las celdas 3, 11 y 7 del traje 92 tras completar el giro desde (422,53), (517,53) y (328,53) respectivamente. Los dos primeros casos apuntan a 510 y el tercero al paso 905. Queda comparar las indicaciones al moverse durante la búsqueda y la cadencia del traje en DOS.
+La [prueba de cámara](../tests/camara_laberinto.cpp) comprueba las celdas 3, 11 y 7 del traje 92 tras completar el giro desde (422,53), (517,53) y (328,53) respectivamente. Los dos primeros casos apuntan a 510 y el tercero al paso 905. Queda comparar la cadencia del traje en DOS.
+
+### Reorientación después de andar
+
+En LS 207, 00B1–00CC comprueba si Guybrush camina o ha cambiado el destino. La vuelta a 0000 borra el rumbo disponible y 0010 espera al actor antes de volver a calcularlo. Si la marcha empieza mientras el actor 10 aún gira, el guion alcanza ese control al terminar el giro. Desde 0.62.174 se vuelve a consultar el estado de marcha cada ciclo y se mide desde la nueva posición al detenerse. La puerta elegida no cambia por esta espera.
+
+`python -B research/reorientar_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe` compara la indicación del motor con la variable 273 del intérprete original. Se inicia LS 207 con un rumbo establecido y se ejecuta SC 109 en el turno anterior o posterior. Se controla cuándo camina Guybrush, se fija la distancia en 25 para la alternativa cercana y se colocan los auxiliares mirando a la izquierda para la lejana. El motor usa las piezas 1 y 12, la puerta 510 y las posiciones (517,53) y (570,53). Las 48 secuencias cubren seis duraciones de marcha, paradas cerca y lejos y seis momentos para volver a andar durante o después del giro. Los dos órdenes suman 2.348 lecturas de rumbo.
+
+El ensayo registra las órdenes de traje sin dibujarlas. Cuando LS 207 va antes, SC 109 puede encadenar la acción de marcha 17 y la de búsqueda 12 en el mismo ciclo. Si SC 109 va primero, se observa la 17 durante la marcha y la indicación final puede aparecer un ciclo después. La comparación exacta cubre la variable de rumbo. El motor aún muestra la acción 17 durante la marcha sin distinguir el orden de los turnos. Tampoco se reproduce aquí un cambio de pieza ni una marcha breve que transcurra íntegramente dentro del giro.
 
 ## Reloj de la cámara
 

@@ -61,6 +61,24 @@ static bool indicaciones(){
     // LS 207. El actor 11 sigue la línea superior a escala reducida.
     constexpr std::array<Point,3> steps{{{427,53},{433,53},{438,53}}};
     if(maze.bearingPath({422,53},*maze.door(510))!=steps||maze.direction({422,53})!=Right)return false;
+    {
+        Actor actor{lookout::departure::navigator,{517,53},Front,{}};
+        actor.path.push_back({570,53});
+        for(int i=0;i<12;++i)maze.advanceBearing(actor);
+        if(!maze.readingExit||maze.indication(actor.pos)!=4)return false;
+        actor.path.clear();actor.pos={570,53};
+        for(int i=0;i<15;++i){
+            maze.advanceBearing(actor);
+            if(maze.indication(actor.pos)!=4)return false;
+        }
+        maze.advanceBearing(actor);
+        if(maze.indication(actor.pos)!=Left||maze.bearingFacing!=Left)return false;
+        actor.path.push_back({517,53});
+        for(int i=0;i<3;++i)maze.advanceBearing(actor);
+        actor.path.clear();actor.pos={517,53};
+        maze.advanceBearing(actor);
+        if(maze.indication(actor.pos)!=Back||maze.searching())return false;
+    }
     maze.left=3;maze.right=11;maze.target=538;maze.rebuild();
     if(maze.direction({587,53})!=Right||maze.direction({599,53})!=Right||
        maze.direction({600,53})!=Front||maze.direction({611,53})!=Front)return false;
@@ -313,7 +331,32 @@ static int rumboCuevas(){
     }
     return 0;
 }
+static int reorientarCuevas(){
+    using namespace lookout::departure;
+    Catacombs maze;
+    maze.left=1;maze.right=12;maze.side=1;maze.target=510;maze.equipped=true;maze.rebuild();
+    int start,stop,nearDoor,again,end;
+    while(std::scanf("%d%d%d%d%d",&start,&stop,&nearDoor,&again,&end)==5){
+        if(start<1||start>=stop||stop>end||end>100||again<stop||again>end)return 1;
+        maze.clearSearch();
+        maze.bearingFacing=isla::Front;
+        isla::Actor actor{navigator,{517,53},isla::Front,{}};
+        for(int tick=0;tick<end+10;++tick){
+            bool moving=(tick>=start&&tick<stop)||(tick>=again&&tick<end);
+            actor.path.clear();
+            if(moving)actor.path.push_back({570,53});
+            actor.pos.x=tick<stop||nearDoor?517:570;
+            // Muestrear al inicio del ciclo de guiones, antes de mover los actores.
+            maze.advanceBearing(actor);
+            std::printf("%d ",maze.indication(actor.pos,moving));
+            for(int i=1;i<isla::ScriptClock::cycles(1);++i)maze.advanceBearing(actor);
+        }
+        std::puts("");
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--reorientar-cuevas")return reorientarCuevas();
     if(argc==2&&std::string_view(argv[1])=="--rumbo-cuevas")return rumboCuevas();
     if(argc==2&&std::string_view(argv[1])=="--sonda-cuevas")return sondaCuevas();
     bool exits=argc==2&&std::string_view(argv[1])=="--alcance-cuevas";

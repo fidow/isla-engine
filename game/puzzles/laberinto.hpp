@@ -29,8 +29,15 @@ struct Catacombs {
     }
     void advanceBearing(const Actor& hero){
         if(probeTicks){--probeTicks;return;}
-        if(!bearingTicks||--bearingTicks||!readingExit)return;
-        if(!hero.path.empty()){bearingTicks=isla::ScriptClock::cycles(1);return;}
+        // LS 207, 00B1–00CC. Una nueva marcha invalida el rumbo al
+        // regresar al bucle. El giro ya iniciado termina antes de ese control.
+        if(bearingTicks&&--bearingTicks)return;
+        if(!hero.path.empty()&&target){
+            readingExit=true;
+            bearingTicks=isla::ScriptClock::cycles(1);
+            return;
+        }
+        if(!readingExit)return;
         readingExit=false;
         auto o=door(target);
         // 0097 omite tanto el paseo del actor 11 como el giro del 10.

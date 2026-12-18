@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.174 · El navegante vuelve a orientarse al parar
+
+Si Guybrush vuelve a caminar después de recibir una indicación, la cabeza espera a que se detenga y calcula el rumbo desde la nueva posición. La [prueba del planificador](research/laberinto.md#reorientación-después-de-andar) coteja 48 secuencias en dos órdenes de ejecución y 2.348 ciclos de rumbo. Queda contrastar la animación visible durante la marcha en ambos órdenes.
+
+Windows superó las 20 pruebas. Los dos recorridos llegan al acantilado cinco pasos después que en 0.62.173 y mantienen el orden de salas. Las ubicaciones y los ciclos coinciden entre Windows y web con VGA y EGA. Se comprobaron las 58 entradas al laberinto.
+
 ## 0.62.173 · Dirección de la cabeza en las curvas
 
 El [actor 11](research/laberinto.md#tres-ciclos-del-actor-11) usa la escala del suelo y los bordes comunes entre zonas en sus tres primeros pasos. Desde (422,53) hacia la cueva 510 la cabeza señala a la derecha. Se compararon 693 posiciones y 231 orientaciones con la edición DOS. La prueba de cámara comprueba los píxeles de tres perfiles.
