@@ -76,6 +76,7 @@ def walks(exe):
     targets = [(x,y) for x,y,_ in starts] + [
         (257,92),(244,106),(232,115),(261,90),(198,106),
         (161,106),(243,106),(232,111),(258,91)]
+    targets.extend((x,y) for x in range(0,320,31) for y in range(0,144,35))
     for x,y,zone in starts:
         for tx,ty in targets:
             if (tx,ty)==(x,y):

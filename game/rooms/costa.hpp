@@ -135,8 +135,14 @@ class Coast : public Mirador {
             if(entryObject==668)end={294,120};
         }
         missingRoom=0;
-        hero.pos=nearest(room().map,start).point;
-        hero.walk(room().map,end);
+        if(dest==Location::Lookout){
+            hero.pos=walkTarget(walkmap,start).point;
+            resetLookoutPath();
+            walkTo(end);
+        }else{
+            hero.pos=nearest(room().map,start).point;
+            hero.walk(room().map,end);
+        }
         screen.camera=std::clamp(hero.pos.x-160,0,room().background.width-320);
         followCamera={};
         if(followsHero())screen.camera=followCamera.initial(hero.pos.x,room().background.width);
@@ -3369,7 +3375,9 @@ public:
             return;
         }
         if(location==Location::Deck)p.x=std::min(p.x,319+stew.cameraLimit()-screen.camera);
-        hero.walk(location==Location::Kitchen?food.map():room().map,pending?pending->approach:Point{p.x+screen.camera,p.y});
+        Point walkGoal=pending?pending->approach:Point{p.x+screen.camera,p.y};
+        if(location==Location::Lookout)walkTo(walkGoal);
+        else hero.walk(location==Location::Kitchen?food.map():room().map,walkGoal);
         // LS 203 llama al cocinero al ordenar la marcha, antes de llegar a la puerta.
         if(location==Location::Bar&&pending&&pending->id==323&&service.phase&&!service.behind()
            &&!barTalk.memory.allTrials()){
@@ -3821,7 +3829,8 @@ public:
             if(!pending||!hero.path.empty())road.travel(hero,purse.balance,training.record,shop.mintUnlocked,shop.mintBought);
             if(road.active())return;
             if(!toll.paid&&distance2(hero.pos,island::approach869)<=4){enterBridge(false);return;}
-        }else if(location==Location::HighStreet)hero.step(8,4);
+        }else if(location==Location::Lookout)moveLookout();
+        else if(location==Location::HighStreet)hero.step(8,4);
         else if(location==Location::Dock&&areaId<=5)hero.step(6,2);
         else if(location==Location::Clearing){
             clearing::walk(hero,areaId);

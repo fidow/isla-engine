@@ -1120,6 +1120,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(room==72)game->cabin.page=game->landing.atlas.magnet.key?4:0;
     if(game->landing.atlas.cargo.root)game->cabin.page=5;
     game->hero.pos=pos;
+    if(room==38)game->resetLookoutPath();
     game->hero.facing=Direction(face);
     game->guard.facing=Direction(guard);
     game->location=Location(room);

@@ -638,8 +638,11 @@ int main(){
     CHECK(t.pages.current().text==phrases.at(alreadyAnswered).front());
     finishReply(game);
     game.click({245,128});
-    run(game,200);
+    for(int i=0;i<160&&game.location==Location::Lookout;++i)game.step();
     CHECK(game.location==Location::Dock);
+    for(int i=0;i<150&&!game.hero.path.empty();++i)game.step();
+    CHECK((game.hero.path.empty()&&game.hero.pos==Point{346,133}));
+    game.draw();
     CHECK(game.chapterShown);
     game.purse.change(2,0);
     CHECK(game.purse.look()==U"Tengo 2 doblones.");

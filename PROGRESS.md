@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.150 · Clics fuera del camino
+
+El mirador resuelve las pendientes con divisiones enteras. La [prueba de destinos](research/presentacion.md#clics-fuera-del-camino) compara zona y punto. En 0.62.149 el ensayo aislado usaba los cruces nuevos pero al pulsar V el controlador de la aventura aún usaba la ruta anterior. Ahora comparte la marcha con la introducción y reinicia la zona al entrar, cargar o saltar desde depuración.
+
+Coinciden 55.173 destinos en 83 salas y los 7.235 ciclos de 536 caminatas del mirador. Windows superó las 18 pruebas. Chromium confirmó el clic en la pendiente, el regreso desde el mapa y las conversaciones con el vigía. Los 503 cambios de sala y sus tiempos coinciden entre Windows y web con ambas paletas. Frente a 0.62.149 se conserva la secuencia de salas y la última transición de cada recorrido llega 69 pasos más tarde.
+
+Queda contrastar las órdenes que interrumpen otra caminata y la orientación entre tramos.
+
 ## 0.62.149 · Cruces en el mirador
 
 La introducción y la exploración con V calculan el [cruce de cada borde](research/presentacion.md#cruce-de-zonas) a partir de las zonas y la trayectoria. Se ha eliminado la excepción para la primera caminata. Los tramos consecutivos consultan la escala al cruzar el borde y una orden que termina al iniciar el último tramo conserva el ciclo de espera.

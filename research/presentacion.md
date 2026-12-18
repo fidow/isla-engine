@@ -78,4 +78,14 @@ Para una frontera vertical, C7E6–C88E proyecta la altura de cruce hacia el obj
 
 En C381 se comprueba la pertenencia a la zona siguiente antes de aplicar el paso. La posición final por sí sola no indica siempre qué zona conservará la siguiente orden. Al encadenar dos tramos se vuelve a consultar la escala en el punto de cruce. Cuando el primer avance del tramo final alcanza el destino, el actor conserva la orden hasta el ciclo siguiente.
 
-[La prueba de fronteras](fronteras.py) lee BX, contrasta sus esquinas con los mapas editables y ejecuta C598 con ocho combinaciones de extremos y centros por enlace. Los centros son muestras geométricas y no presuponen que se pueda caminar hasta ellos. La prueba de marcha encadena ida y vuelta sin recolocar al actor entre las dos órdenes. Compara las coordenadas de cada ciclo con la exploración del mirador. No evalúa la orientación ni los clics fuera de los caminos.
+[La prueba de fronteras](fronteras.py) lee BX, contrasta sus esquinas con los mapas editables y ejecuta C598 con ocho combinaciones de extremos y centros por enlace. Los centros son muestras geométricas y no presuponen que se pueda caminar hasta ellos. La prueba de marcha encadena ida y vuelta sin recolocar al actor entre las dos órdenes. Compara las coordenadas de cada ciclo con la exploración del mirador. Incluye una cuadrícula de 55 clics por origen con destinos dentro y fuera de los caminos. No evalúa la orientación.
+
+## Clics fuera del camino
+
+BD8A comprueba primero si el punto sigue en la última zona solicitada. CAE2 recorre las zonas en orden descendente y prueba sus límites en D17A. Un punto puede pertenecer a un segmento de anchura cero. Si queda fuera, CCAC prueba los cuatro lados por orden y conserva el primero en caso de empate. D104 limita la distancia al cuadrado a 65.535. El original descarta candidatos por rectángulos de 30 y 80 píxeles antes de abrir la búsqueda. El motor calcula el mínimo sin esos dos filtros.
+
+CE06 intercambia los ejes cuando la pendiente absoluta es mayor o igual a uno. Calcula la intersección con divisiones enteras sucesivas y la recorta al segmento en D075. Por ejemplo, al pulsar en (271, 81) la zona 4 devuelve (272, 87). Redondear al final de una proyección en coma flotante daba (273, 86).
+
+[El ensayo](destinos.py) ejecuta CAE2 para el protagonista ordinario en los 46.080 puntos del mirador. Añade muestras de esquinas, su entorno y una cuadrícula en los demás mapas BX. Contrasta tanto el identificador de zona como las coordenadas. No incluye las clases especiales que ignoran los caminos ni cambios de banderas durante la marcha.
+
+En la introducción la escena empieza 16 píxeles por debajo del borde superior. Al pulsar V, el controlador de la aventura toma el control y la escena empieza en la fila cero. [La prueba de Chromium](../tests/presentacion.py) envía el clic por el lienzo y comprueba la posición guardada. La prueba aislada de Mirador usa el margen de la introducción.

@@ -1,5 +1,5 @@
 #pragma once
-#include "engine/navigation/path.hpp"
+#include "engine/navigation/target.hpp"
 #include <optional>
 
 namespace isla {
@@ -48,8 +48,8 @@ struct AreaPath {
     std::deque<Point> plan(const WalkMap& map,Point from,Point to){
         legs.clear();
         if(current<0)current=nearest(map,from).area;
-        auto finish=nearest(map,to,destination);
-        if(finish.distance!=0)finish=nearest(map,to);
+        auto finish=walkTarget(map,to,destination);
+        if(finish.area<0)return {};
         destination=finish.area;
         std::deque<Point> path;
         int area=current;
@@ -80,7 +80,7 @@ struct AreaPath {
     void advance(const WalkMap& map,Point before,std::size_t remaining){
         if(legs.empty())return;
         int next=legs.front().area;
-        if(next!=current&&nearest(map,before,next).distance==0)current=next;
+        if(next!=current&&insideWalkArea(map.areas.at(next),before))current=next;
         while(legs.size()>remaining){
             if(legs.front().boundary)current=legs.front().area;
             legs.pop_front();

@@ -4931,7 +4931,11 @@ int main(int argc,char** argv){
         scene.skip(dialogueRandom);CHECK(scene.hasLetter&&scene.phase==Fall::Pier);
     }
     game.location=Lookout;game.hero.pos={244,106};game.screen.camera=0;
-    walk(242,125,false,200);
+    game.resetLookoutPath();
+    game.click({242,125});
+    for(int i=0;i<100&&!game.plunge.active();++i)game.step();
+    CHECK((game.hero.pos==Point{256,166}&&game.plunge.phase==Fall::Sailing));
+    for(int i=0;i<150&&game.plunge.phase==Fall::Sailing;++i)game.step();
     CHECK(game.plunge.phase==Fall::News&&saveGame(game).empty());
     game.skip();game.key('3');step(3000);
     CHECK(game.plunge.phase==Fall::Pier&&game.plunge.hasLetter);
@@ -5086,7 +5090,10 @@ int main(int argc,char** argv){
         auto stairs=loadGame(lookoutSave);
         CHECK(stairs);
         stairs->click({242,125});
-        for(int i=0;i<80;++i)stairs->step();
+        // Los 30 ciclos de la escalera de LS 203 terminan en el paso 90.
+        for(int i=0;i<89;++i)stairs->step();
+        CHECK(!stairs->voyage.active());
+        stairs->step();
         CHECK(stairs->voyage.active()&&saveGame(*stairs).empty());
         stairs->skip();stairs->draw();
         CHECK(stairs->voyage.options().size()==4);

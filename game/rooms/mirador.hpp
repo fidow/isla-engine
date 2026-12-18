@@ -9,10 +9,18 @@ class Mirador {
     static constexpr int top=16;
     isla::WalkCycle approach;
     isla::AreaPath trail;
+protected:
     void walkTo(Point goal){
+        approach={};hero.walkFrame=-1;
         hero.path=trail.plan(walkmap,hero.pos,goal);
         hero.tick=hero.pose=0;
     }
+    void moveLookout(){
+        auto before=hero.pos;
+        approach.stepScaled(hero,[this]{return heroScale();});
+        if(before!=hero.pos||hero.path.empty())trail.advance(walkmap,before,hero.path.size());
+    }
+private:
     int heroScale()const{
         auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
         return scene.actorScale(area,hero.pos.y);
@@ -94,6 +102,10 @@ public:
         hero.path.clear();
         hero.pose=0;
         hero.pos=nearest(walkmap,hero.pos).point;
+        resetLookoutPath();
+    }
+    void resetLookoutPath(){
+        approach={};hero.walkFrame=-1;
         trail={};
         trail.current=trail.destination=nearest(walkmap,hero.pos).area;
     }
@@ -103,15 +115,12 @@ public:
             return;
         }
         if(p.y>=top&&p.y<top+background.height){
-            approach={};hero.walkFrame=-1;
             walkTo({p.x,p.y-top});
             stairsReached=false;
         }
     }
     void step(){
-        auto before=hero.pos;
-        approach.stepScaled(hero,[this]{return heroScale();});
-        if(before!=hero.pos||hero.path.empty())trail.advance(walkmap,before,hero.path.size());
+        moveLookout();
         guard.step();fire.step();
         if(!freeWalk)openingScene.advance();
     }

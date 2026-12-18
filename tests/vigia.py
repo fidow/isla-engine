@@ -99,7 +99,14 @@ with sync_playwright() as pw:
     page.click('#load')
     page.wait_for_timeout(2400)
     click(98,89,'right')
-    page.wait_for_timeout(2500)
+    ink=pattern(lines['party'][0][:18])
+    until=monotonic()+8
+    while monotonic()<until:
+        frame=snapshot()
+        if all(frame.getpixel((13+x,154+y))==tuple(bytes.fromhex(palette[11])) for x,y in ink):
+            break
+    else:
+        raise AssertionError('No apareció la primera opción del vigía')
     page.keyboard.press('1')
     expect('party',0,15)
     expect('help',0,7)

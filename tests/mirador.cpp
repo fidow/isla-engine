@@ -6,6 +6,24 @@
 int main(int argc,char** argv){
     const bool timings=argc==2&&std::string_view(argv[1])=="--tiempos";
     using namespace lookout;
+    if(argc==2&&std::string_view(argv[1])=="--destinos"){
+        WalkMap map;
+        int count,queries;
+        while(std::cin>>count>>queries){
+            map.areas.resize(count);
+            for(auto& area:map.areas){
+                std::cin>>area.flags;
+                for(auto& p:area.corners)std::cin>>p.x>>p.y;
+            }
+            Point p;
+            for(int i=0;i<queries;++i){
+                std::cin>>p.x>>p.y;
+                auto hit=isla::walkTarget(map,p);
+                std::cout<<hit.area<<' '<<hit.point.x<<' '<<hit.point.y<<'\n';
+            }
+        }
+        return 0;
+    }
     if(argc==2&&std::string_view(argv[1])=="--fronteras"){
         Area a{},b{};
         Point p,q;
@@ -140,5 +158,11 @@ int main(int argc,char** argv){
     walk.click({154,122});
     for(int i=0;i<150;++i)walk.step();
     CHECK((walk.hero.pos==Point{154,106}))
+    walk.click({271,81+16});
+    for(int i=0;i<150;++i)walk.step();
+    CHECK((walk.hero.pos==Point{272,87}))
+    CHECK((isla::walkTarget(walkmap,{239,134}).point==Point{241,132}))
+    CHECK(isla::walkTarget(walkmap,{258,91}).area==4)
+    CHECK(isla::walkTarget(walkmap,{258,91},1).area==1)
     if(!positions)std::cout<<pages<<" pages, "<<ticks<<" ticks\n";
 }

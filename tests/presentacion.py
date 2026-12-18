@@ -101,6 +101,12 @@ with sync_playwright() as pw:
     page.wait_for_timeout(3500)
     moved=save(page,38)
     assert moved==(175,106) and moved!=start,(start,moved)
+    # En el juego interactivo no hay margen superior. Este clic cae fuera del camino.
+    page.locator('canvas').click(position={'x':271*3+1,'y':81*3+1})
+    page.wait_for_timeout(3500)
+    slope=save(page,38)
+    assert slope==(272,87),slope
+    print('OK clic en la pendiente del mirador',slope)
     def speed():
         return page.evaluate('Module._text_speed(0)')
     assert speed()==6
