@@ -117,20 +117,48 @@ struct Screen {
                 pixels[sy*width+sx]=roomPixel(src.pixels[y*src.width+x]);
         }
     }
+    // El umbral para cada columna o fila se repite cada 256 posiciones.
+    // La mitad anterior al origen invierte el orden dentro de grupos de
+    // 1, 2, 4, ... entradas. La siguiente usa índices consecutivos.
+    static constexpr auto thresholds=[]{
+        std::array<Byte,256> result{};
+        result[0]=255;
+        for(int i=1;i<256;++i){
+            int index=i-128;
+            if(i<128){
+                int distance=128-i,group=1;
+                while(group*2<=distance)group*=2;
+                index=256-2*group+(distance-group);
+            }
+            for(int bit=0;bit<8;++bit)
+                result[i]|=((index>>bit)&1)<<(7-bit);
+        }
+        return result;
+    }();
+    static int scaledOffset(int offset,int phase,int scale){
+        if(scale>=255)return offset;
+        int distance=std::abs(offset),count=0;
+        for(int i=0;i<distance;++i)count+=thresholds[Byte(phase+i)]<scale;
+        return offset<0?-count:count;
+    }
     void draw(Bitmap src,Cell c,Point origin,bool flip,int scale,int top,int depth,int ink=-1){
         const Byte* occlusion=plane(depth);
-        int w=std::max(1,c.w*scale/255), h=std::max(1,c.h*scale/255);
-        int start=origin.x+(flip?-c.x-c.w:c.x)*scale/255-(ink<0?camera:0);
-        for(int row=0;row<h;++row){
-            int y=origin.y+c.y*scale/255+row;
-            if(y+top<0||y+top>=height||(ink<0 && (y<0||y>=mask.height)))continue;
-            for(int col=0;col<w;++col){
-                int x=start+col;
+        const int direction=flip?-1:1;
+        const int phaseX=128-direction*std::abs(c.x),phaseY=128-std::abs(c.y);
+        const int start=origin.x+direction*scaledOffset(c.x,phaseX,scale)-(ink<0?camera:0);
+        int y=origin.y+scaledOffset(c.y,phaseY,scale);
+        for(int row=0;row<c.h;++row){
+            if(scale<255&&thresholds[Byte(phaseY+row)]>=scale)continue;
+            int destY=y++;
+            if(destY+top<0||destY+top>=height||(ink<0&&(destY<0||destY>=mask.height)))continue;
+            int next=start;
+            for(int col=0;col<c.w;++col){
+                // La columna se pinta incluso si la siguiente reutiliza su destino.
+                int x=next;
+                if(scale>=255||thresholds[Byte(phaseX+col)]<scale)next+=direction;
                 if(x<0||x>=width)continue;
-                if(occlusion&&y>=0&&x+camera>=0&&x+camera<mask.width&&y<mask.height&&occlusion[y*mask.width+x+camera])continue;
-                int u=c.u+(flip?w-col-1:col)*c.w/w;
-                int v=c.v+row*c.h/h;
-                auto pixel=src.pixels[v*src.width+u];
+                if(occlusion&&destY>=0&&x+camera>=0&&x+camera<mask.width&&destY<mask.height&&occlusion[destY*mask.width+x+camera])continue;
+                auto pixel=src.pixels[(c.v+row)*src.width+c.u+col];
                 if(!pixel)continue;
                 int color=ink;
                 if(ink<0){
@@ -138,7 +166,7 @@ struct Screen {
                     if(!(lights&actorColors))color=pixel==12?0:8;
                     else color=src.colors?src.colors[pixel]:pixel;
                 }
-                pixels[(y+top)*width+x]=inkColor(color);
+                pixels[(destY+top)*width+x]=inkColor(color);
             }
         }
     }

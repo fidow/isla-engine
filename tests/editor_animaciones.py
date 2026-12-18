@@ -165,13 +165,19 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             offsets(page,shared)
             preview(page,expected,12)
 
-            # La misma celda se refleja al cambiar de dirección.
+            # El primer píxel fuente está en el pie más o menos el desplazamiento.
+            # Al oeste es el último píxel del rectángulo seleccionado.
             for direction,sign in [('9',1),('8',-1)]:
                 page.select_option('#action',direction)
                 page.locator('#timeline button').first.click()
                 cell=original['frames'][7]
+                page.locator('#stage').scroll_into_view_if_needed()
                 box=page.locator('#stage').bounding_box()
-                x=box['x']+(160+sign*(cell['x']+cell['w']/2))*box['width']/320
+                first=160+sign*cell['x']
+                marker=page.locator('#selection').bounding_box()
+                left=(marker['x']-box['x'])*320/box['width']
+                assert abs(left-(first if sign==1 else first-cell['w']+1))<.1,(direction,left)
+                x=box['x']+(first+.5)*box['width']/320
                 y=box['y']+(120+cell['y']+cell['h']/2)*box['height']/200
                 page.mouse.move(x,y)
                 page.mouse.down()

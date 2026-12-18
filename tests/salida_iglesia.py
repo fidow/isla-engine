@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from escala_trajes import pixels
 
 assets=Path(__file__).resolve().parents[1]/'assets'
 costume=json.loads((assets/'animations/0105.json').read_bytes())
@@ -18,20 +19,9 @@ def models():
         for n in costume['actions']['32']['0']['frames']:
             c=costume['frames'][n]
             scale=255+int((143-144)*(100-255)/(101-144))
-            width=c['w']*scale//255
-            height=c['h']*scale//255
-            left=int((-c['x']-c['w'])*scale/255)
-            top=143+int(c['y']*scale/255)
-            pixels=[]
-            for j in range(height):
-                if top+j>=144:break
-                v=c['v']+j*c['h']//height
-                for i in range(width):
-                    u=c['u']+(width-i-1)*c['w']//width
-                    p=sheet.getpixel((u,v))
-                    if p:pixels.append((left+i,top+j,colors[p]))
-            assert len(pixels)>100
-            yield n,pixels
+            model={pos:colors[p] for pos,p in pixels(sheet,c,0,143,scale,True) if 125<=pos[1]<144}
+            assert len(model)>100
+            yield n,[(x,y,color) for (x,y),color in model.items()]
 
 def scene(room):
     palette=[int(c,16) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
@@ -45,15 +35,10 @@ def jacket(frame):
     # El torso inferior de LeChuck queda fuera de las capas de cara y pelo.
     suit=json.loads((assets/'animations/0032.json').read_bytes())
     c=suit['frames'][frame]
-    w,h=c['w']*100//255,c['h']*100//255
-    points=[]
     with Image.open(assets/'sprites/0032.png') as sheet:
-        for j in range(h//2,h):
-            for i in range(w):
-                p=sheet.getpixel((c['u']+i*c['w']//w,c['v']+j*c['h']//h))
-                if p:
-                    points.append([172+int(c['x']*100/255)+i,101+int(c['y']*100/255)+j,
-                                   int(palette[suit['palette'][p]],16)])
+        model=dict(pixels(sheet,c,172,101,100))
+    middle=(min(y for _,y in model)+max(y for _,y in model)+1)//2
+    points=[[x,y,int(palette[suit['palette'][p]],16)] for (x,y),p in model.items() if y>=middle]
     assert len(points)>20
     return points
 

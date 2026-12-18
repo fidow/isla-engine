@@ -1,4 +1,5 @@
 'use strict'
+function poseFlipped(data,side){return side===0&&!data.mirrorFlag}
 // La misma prioridad de capas que Actor::renderActions. Los controles no son imágenes.
 function poseCells(data,action,index,walking,overlayIndex=index){
   const side=Number(action)%4,pose=Math.floor(Number(action)/4),parts=Array(16).fill(null)
@@ -27,28 +28,53 @@ function poseCells(data,action,index,walking,overlayIndex=index){
   }
   return parts
 }
-// Screen::draw usa división entera hacia cero para los desplazamientos
-// negativos y conserva al menos un píxel por eje en cada celda.
+// El escalado DOS usa la misma tabla cíclica para el origen y los píxeles.
+const poseThresholds=Uint8Array.from({length:256},(_,i)=>{
+  if(i===0)return 255
+  let value=i-128
+  if(i<128){
+    const k=128-i,p=1<<Math.floor(Math.log2(k))
+    value=256-2*p+(k-p)
+  }
+  let reversed=0
+  for(let n=0;n<8;n++){reversed=(reversed<<1)|(value&1);value>>=1}
+  return reversed
+})
+function poseOffset(distance,phase,scale){
+  if(scale===255)return distance
+  let count=0
+  for(let i=0;i<Math.abs(distance);i++)if(poseThresholds[(phase+i)&255]<scale)count++
+  return Math.sign(distance)*count
+}
 function rasterPose(parts,x,y,flip,scale,width,height,plot){
-  const scaled=n=>Math.trunc(n*scale/255)
+  const direction=flip?-1:1
   for(const c of parts){
     if(!c)continue
-    const w=Math.max(1,scaled(c.w)),h=Math.max(1,scaled(c.h))
-    const left=x+scaled(flip?-c.x-c.w:c.x),top=y+scaled(c.y)
-    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-      const sx=left+i,sy=top+j
-      if(sx<0||sx>=width||sy<0||sy>=height)continue
-      const u=c.u+Math.floor((flip?w-i-1:i)*c.w/w),v=c.v+Math.floor(j*c.h/h)
-      plot(sx,sy,u,v)
+    const phaseX=128-direction*Math.abs(c.x),phaseY=128-Math.abs(c.y)
+    let sx=x+direction*poseOffset(c.x,phaseX,scale)
+    const top=y+poseOffset(c.y,phaseY,scale)
+    // Las filas se descartan antes de dibujar. Las columnas se superponen
+    // cuando no se avanza, de modo que un píxel transparente conserva el anterior.
+    for(let i=0;i<c.w;i++){
+      if(sx>=0&&sx<width){
+        let sy=top
+        for(let j=0;j<c.h&&sy<height;j++){
+          if(scale!==255&&poseThresholds[(phaseY+j)&255]>=scale)continue
+          if(sy>=0)plot(sx,sy,c.u+i,c.v+j)
+          sy++
+        }
+      }
+      if(scale===255||poseThresholds[(phaseX+i)&255]<scale)sx+=direction
     }
   }
 }
 function renderPose(ctx,data,sheet,action,index,x,y,walking,overlayIndex=index){
   ctx.imageSmoothingEnabled=false
-  const side=Number(action)%4,parts=poseCells(data,action,index,walking,overlayIndex)
+  const flip=poseFlipped(data,Number(action)%4),parts=poseCells(data,action,index,walking,overlayIndex)
   ctx.save()
-  ctx.translate(x,y)
-  if(side===0)ctx.scale(-1,1)
+  // Canvas refleja el borde de la celda. DOS refleja el primer píxel.
+  ctx.translate(flip?x+1:x,y)
+  if(flip)ctx.scale(-1,1)
   for(const c of parts)if(c)ctx.drawImage(sheet,c.u,c.v,c.w,c.h,c.x,c.y,c.w,c.h)
   ctx.restore()
   return parts

@@ -64,7 +64,7 @@ int main(){
     };
     const auto scales=silhouette(160);
     std::printf("Escalas: %08x\n",scales);
-    if(scales!=0xfd7795e4u)return 34;
+    if(scales!=0xc327520bu)return 34;
     // Cruzar de la primera zona al segundo plano sin cambiar de sala.
     if(test.hero.pos!=isla::Point{160,106})return 19;
     test.hero.walk(test.room().map,{244,106});
@@ -105,7 +105,7 @@ int main(){
     test.draw();
     const auto clipped=silhouette(220);
     std::printf("Escalas con recorte: %08x\n",clipped);
-    if(clipped!=0x9332bf28u)return 35;
+    if(clipped!=0x323d0c46u)return 35;
     const auto& hiddenActor=actors.at(stage).at(0);
     const auto& speaker=actors.at(stage).at(1);
     if(hiddenActor.depth!=1||speaker.depth!=2)return 22;

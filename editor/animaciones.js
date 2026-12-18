@@ -80,8 +80,8 @@ for(const field of ['costume','action','layer']){
 }
 function selectedBounds(parts){
   if(!Number.isInteger(current()))return null
-  const c=parts[layer],flip=Number(action)%4===0
-  return c?{left:160+(flip?-c.x-c.w:c.x),top:120+c.y,w:c.w,h:c.h,flip}:null
+  const c=parts[layer],flip=poseFlipped(data,Number(action)%4)
+  return c?{left:160+(flip?1-c.x-c.w:c.x),top:120+c.y,w:c.w,h:c.h,flip}:null
 }
 function draw(){
   const ctx=$('stage').getContext('2d')
@@ -671,7 +671,7 @@ const cast={
       const look=this.images.get(a.costume)
       if(!look)return false
       if(a.depth&&this.room.customMasks?.[a.depth-1].some(([lo,hi])=>lo<=pixel&&pixel<hi))return false
-      const dx=Number(a.action)%4===0?a.x-1-x:x-a.x,dy=y-a.y
+      const dx=poseFlipped(look.data,Number(a.action)%4)?a.x-x:x-a.x,dy=y-a.y
       return poseCells(look.data,a.action,this.step).some(c=>{
         if(!c||dx<c.x||dx>=c.x+c.w||dy<c.y||dy>=c.y+c.h)return false
         const {sheet}=look

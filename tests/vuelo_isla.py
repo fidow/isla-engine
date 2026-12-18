@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from escala_trajes import pixels
 
 assets=Path(__file__).resolve().parents[1]/'assets'
 costume=json.loads((assets/'animations/0083.json').read_bytes())
@@ -31,16 +32,9 @@ def flight():
         for step,(y,scale) in enumerate(zip(altitudes,scales)):
             canvas=sea.copy()
             c=costume['frames'][frames[(step//5)%len(frames)]]
-            w,h=c['w']*scale//255,c['h']*scale//255
-            left=164+int(c['x']*scale/255)-100
-            top=y+int(c['y']*scale/255)
-            for j in range(h):
-                if top+j<0:continue
-                v=c['v']+j*c['h']//h
-                for i in range(w):
-                    u=c['u']+i*c['w']//w
-                    p=sheet.getpixel((u,v))
-                    if p:canvas[(top+j)*128+left+i]=palette[costume['palette'][p]]
+            for (dx,dy),p in pixels(sheet,c,164-100,y,scale):
+                if 0<=dy<144 and 0<=dx<128:
+                    canvas[dy*128+dx]=palette[costume['palette'][p]]
             yield signature(canvas)
 
 with sync_playwright() as pw:

@@ -1,5 +1,15 @@
 # Estado del motor independiente
 
+## 0.62.118 · Escalado de trajes por umbrales
+
+El motor y el editor usan el [muestreo de la edición DOS](research/escalado.md). Se corrigieron el origen de los trajes reflejados, la superposición de columnas y las dos excepciones al reflejo (47 y 107). La prueba de recorrido reconoce los perfiles del navegante teniendo en cuenta la posición del brazo en el dibujo.
+
+El editor y F7 coinciden en 2.040 siluetas del protagonista. La cámara del laberinto coincide en 226 fotogramas. Chromium comprobó la iglesia, el vuelo, la campanilla, el tendero, la polea y la salida EGA.
+
+Las firmas de 2.040 dibujos sintéticos y 120 dibujos del traje 36 coinciden con la rutina original. Windows superó las 17 pruebas. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA y con 0.62.117.
+
+Falta comparar el recorte en los bordes de la pantalla y la superposición de dos planos con DOS.
+
 ## 0.62.117 · Desplazamiento entre capas de un traje
 
 El generador conserva los campos dx y dy en las celdas. El juego, F7 y el editor aplican la suma de las capas visibles antes de reflejar o escalar el dibujo. La composición de los perros de la mansión usa la misma regla con sus pistas independientes.

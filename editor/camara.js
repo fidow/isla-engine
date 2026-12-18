@@ -33,7 +33,7 @@ function caveCamera(art,costume){
       setPixel((row*320+col)*4,colors[pixels[row*640+camera+col]])
     const action=guide?(walking?17:guide[1]>3?12:13+guide[1]):walking?2:3
     const parts=poseCells(costume,action*4+facing,Math.floor(tick/5),walking,headIndex)
-    rasterPose(parts,x-camera,y,facing===0,scale,320,144,(sx,sy,u,v)=>{
+    rasterPose(parts,x-camera,y,poseFlipped(costume,facing),scale,320,144,(sx,sy,u,v)=>{
       if(mask[sy*640+camera+sx])return
       const ink=atlas[v*art.stride+u]
       if(ink)setPixel((sy*320+sx)*4,colors[costume.palette[ink]])

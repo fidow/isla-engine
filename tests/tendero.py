@@ -4,6 +4,7 @@ from pathlib import Path
 from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from escala_trajes import pixels
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -17,23 +18,17 @@ def first_step():
     # La caja de navegación junto al arco tiene escala fija 75. Los tres
     # pasos de este tramo no llegan al cambio de fotograma del quinto tick.
     scale=75
-    pixels={}
+    composed={}
     with Image.open(assets/'sprites/0028.png') as atlas:
         for layer in keeper['actions']['9'].values():
             if not layer or not isinstance(layer['frames'][0],int):continue
             cell=keeper['frames'][layer['frames'][0]]
-            w,h=[max(1,cell[k]*scale//255) for k in ('w','h')]
-            dx,dy=[int(cell[k]*scale/255) for k in ('x','y')]
-            for j in range(h):
-                for i in range(w):
-                    u=cell['u']+i*cell['w']//w
-                    v=cell['v']+j*cell['h']//h
-                    color=atlas.getpixel((u,v))
-                    if color:pixels[dx+i,dy+j]=colors[color]
+            for pos,color in pixels(atlas,cell,0,0,scale):
+                composed[pos]=colors[color]
     with Image.open(assets/'masks/0034-1.png') as mask:
         # Cámara 480. El segundo paso queda casi oculto detrás del arco.
         x,y=752,127
-        points=[[4*((y+j-72)*80+x+i-720),color] for (i,j),color in pixels.items()
+        points=[[4*((y+j-72)*80+x+i-720),color] for (i,j),color in composed.items()
                 if not mask.getpixel((x+i,y+j))]
         assert len(points)>40
         return points

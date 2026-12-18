@@ -65,6 +65,7 @@ struct Costume {
     Bitmap atlas;
     std::vector<Cell> cells;
     std::map<int,std::vector<Track>> actions;
+    bool keepOrientation=false;
 };
 struct Font {
     Bitmap atlas;

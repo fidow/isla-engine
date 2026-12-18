@@ -196,6 +196,8 @@ Recompila y abre F7. Pulsa **I** o **Variables** para ver todos los nombres y su
 
 ## Animaciones
 
+Al mirar a la izquierda se refleja la imagen respecto al píxel de apoyo del personaje. Los trajes 0047 y 0107 mantienen su orientación porque su archivo de animación activa `mirrorFlag`. Caminos y la cámara del laberinto aplican el mismo escalado por filas y columnas que el juego. Al reducir una figura pueden desaparecer detalles finos.
+
 En el traje 0036, elige la acción 6 y la capa 6. Al avanzar al quinto paso, la capa 4 eleva dos píxeles la capa seleccionada. El marco sigue su posición visible. Arrastrar una celda modifica sus coordenadas locales X e Y. El desplazamiento heredado se calcula de nuevo en cada paso y se conserva al guardar. Puedes cambiar los valores `dx` y `dy` en el JSON del traje para mover las capas posteriores. Un `dx` positivo las desplaza a la derecha antes del reflejo y un `dy` positivo las sube.
 
 Abre [Animaciones](http://127.0.0.1:8139/animaciones) y elige traje, acción y capa. El traje 0075 es Herman. La acción 9 corresponde a la marcha hacia la derecha. Pulsa **Reproducir** para ver la composición a seis pasos por segundo. **Repetir** afecta a la capa seleccionada.

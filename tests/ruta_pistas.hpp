@@ -33,17 +33,28 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     model->egaPairs=frame.egaPairs;
     const auto& suit=lookout::departure::navigator;
     auto profile=[&](int cell,int xmin=0,int xmax=Screen::width,bool flip=false){
-        // Probar cada tamaño rasterizado una sola vez. Las celdas miden
-        // 8 × 10 o 10 × 10 y pueden cambiar de ancho antes que de alto.
-        auto sprite=suit.cells.at(cell);
-        Point last{};
-        for(int scale=140;scale<=255;++scale){
-            Point size{sprite.w*scale/255,sprite.h*scale/255};
-            if(size==last)continue;
-            last=size;
-            model->pixels.fill(0);
-            model->draw(suit.atlas,sprite,{100,80},flip,scale,0,0);
-            if(visible(frame,*model,144,xmin,xmax))return true;
+        // El brazo cambia la fase de muestreo de la cabeza. Probar los tres
+        // orígenes posibles sin consultar la pose ni la posición del jugador.
+        for(int arm:{6,2,10}){
+            auto sprite=suit.cells.at(cell);
+            sprite.x+=suit.cells.at(arm).dx;
+            sprite.y-=suit.cells.at(arm).dy;
+            // Solo cambia el dibujo al cruzar el umbral de una fila o columna.
+            std::array<bool,256> changes{};
+            changes[140]=changes[255]=true;
+            auto thresholds=[&](int origin,int length){
+                for(int i=0;i<length;++i){
+                    int value=Screen::thresholds[Byte(origin+i)];
+                    if(value<255)changes[value+1]=true;
+                }
+            };
+            thresholds(128+(flip?1:-1)*std::abs(sprite.x),sprite.w);
+            thresholds(128-std::abs(sprite.y),sprite.h);
+            for(int scale=140;scale<=255;++scale)if(changes[scale]){
+                model->pixels.fill(0);
+                model->draw(suit.atlas,sprite,{100,80},flip,scale,0,0);
+                if(visible(frame,*model,144,xmin,xmax))return true;
+            }
         }
         return false;
     };

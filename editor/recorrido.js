@@ -92,7 +92,7 @@ const walkPreview={
     const parts=poseCells(this.data,action*4+facing,Math.floor(tick/5),walking,headIndex)
     const pixels=new Uint32Array(this.frame.data.buffer)
     pixels.fill(0)
-    rasterPose(parts,x,y,facing===0,scale,map.width,map.height,(sx,sy,u,v)=>{
+    rasterPose(parts,x,y,poseFlipped(this.data,facing),scale,map.width,map.height,(sx,sy,u,v)=>{
       const color=this.atlas[v*this.stride+u]
       if(color)pixels[sy*map.width+sx]=color
     })

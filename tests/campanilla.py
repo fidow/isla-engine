@@ -6,6 +6,7 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from escala_trajes import pixels
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -43,19 +44,11 @@ def label(key,x,y,ink=13):
 def body(x,y,depth,scale,flip):
     # Capa del cuerpo del traje 28, sin la cabeza que cambia al hablar.
     cell=keeper['frames'][keeper['actions']['12' if flip else '13']['3']['frames'][0]]
-    w,h=(cell[key]*scale//255 for key in ('w','h'))
-    left=x+int((-cell['x']-cell['w'] if flip else cell['x'])*scale/255)
-    top=y+int(cell['y']*scale/255)
     expected={}
     with Image.open(assets/'sprites/0028.png') as sheet, Image.open(assets/f'masks/0030-{depth}.png') as mask:
-        for j in range(h):
-            for i in range(w):
-                pos=left+i,top+j
-                if pos[1]<y-28*scale//255 or mask.getpixel(pos):continue
-                u=cell['u']+(w-i-1 if flip else i)*cell['w']//w
-                v=cell['v']+j*cell['h']//h
-                code=sheet.getpixel((u,v))
-                if code:expected[pos]=palette[keeper['palette'][code]]
+        for pos,code in pixels(sheet,cell,x,y,scale,flip):
+            if pos[1]<y-28*scale//255 or mask.getpixel(pos):continue
+            expected[pos]=palette[keeper['palette'][code]]
     assert len(expected)>100
     return expected
 

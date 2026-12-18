@@ -158,7 +158,7 @@ def costume(name,key,info=None):
             flags={'pause':-1,'resume':-2,'counter':-3,'control120':-4}
             emit(seq([layer,int(bool(track and track['loop'])),seq(flags.get(k,k) for k in keys)])+',')
         emit('}},')
-    emit('}};')
+    emit('},true};' if info.get('mirrorFlag') else '}};')
 def workshop_rule(rule):
     fields=[json.dumps(rule[k]) for k in ('required','expected','change','value')]
     fields+=['U'+json.dumps(rule.get(k,''),ensure_ascii=False) for k in ('blocked','success')]

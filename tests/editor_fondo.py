@@ -239,7 +239,7 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                     return (hash>>>0).toString(16)
                 }'''
                 scales=[page.evaluate(sweep,x) for x in (160,220)]
-                assert scales==['fd7795e4','9332bf28'],scales
+                assert scales==['c327520b','323d0c46'],scales
             page.click('#objectsTab')
         for level in (1,0,2):
             masks(dict(request,revision=read_room(rooms,first.stem)[2],
@@ -440,10 +440,19 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             const c=document.createElement('canvas')
             c.width=320;c.height=144
             const ctx=c.getContext('2d')
+            // Las acciones 5 y 4 del traje 0001 usan las mismas imágenes.
+            renderPose(ctx,look.data,look.sheet,'5',cast.step,a.x,a.y)
+            const east=ctx.getImageData(0,0,320,144).data
+            ctx.clearRect(0,0,320,144)
             renderPose(ctx,look.data,look.sheet,a.action,cast.step,a.x,a.y)
             const rgba=ctx.getImageData(0,0,320,144).data
             let count=0
             for(let i=0;i<320*144;i++){
+                const source=2*a.x-i%320
+                for(let channel=0;channel<4;channel++){
+                    const k=4*(i-i%320+source)+channel
+                    if(rgba[4*i+channel]!==((source>=0&&source<320)?east[k]:0))return false
+                }
                 const opaque=rgba[i*4+3]>0
                 if(opaque!==(cast.actorAt(i%320,Math.floor(i/320))===1))return false
                 if(opaque)count++
