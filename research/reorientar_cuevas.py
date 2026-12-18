@@ -94,19 +94,25 @@ def compare(exe):
             cases.append((2, stop, near, stop, stop))
         for delay in range(1, 7):
             cases.append((2, stop, 0, stop+delay, stop+delay+6))
+    cases = [(*case, flip) for case in cases for flip in (0, 1)]
     data = "".join(" ".join(map(str, row))+"\n" for row in cases)
     lines = subprocess.check_output([exe, "--reorientar-cuevas"], input=data, text=True)
     total = 0
     for case, line in zip(cases, lines.splitlines(), strict=True):
         actual = list(map(int, line.split()))
-        for flip in (False, True):
-            states, poses, events = measure(*case, flip=flip)
-            require(actual == states, (case, flip, actual, states))
-            require(poses[0] == (0, 16) and poses[1] == (2, 17), poses)
-            require(poses[-1][1] == 13+states[-1], poses)
-            require(any(n == "0xcc" for _, _, n in events), case)
-            total += len(states)
-    print(f"OK {len(cases)} marchas en dos órdenes de ejecución, {total} ciclos de rumbo")
+        states, poses, events = measure(*case)
+        require(actual[::2] == states, (case, actual[::2], states))
+        require(poses[0] == (0, 16) and poses[1] == (2, 17), poses)
+        require(poses[-1][1] == 13+states[-1], poses)
+        require(any(n == "0xcc" for _, _, n in events), case)
+        # Gana la última orden cuando SC 109 emite dos en el mismo ciclo.
+        changes = dict(poses)
+        action = None
+        for tick in range(len(states)):
+            action = changes.get(tick, action)
+            require(actual[2*tick+1] == action, (case, tick, actual[1::2], poses))
+        total += len(states)
+    print(f"OK {len(cases)//2} marchas en dos órdenes de ejecución, {total} ciclos de rumbo y pose")
 
 
 if __name__ == "__main__":

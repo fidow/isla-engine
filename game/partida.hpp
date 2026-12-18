@@ -174,6 +174,8 @@ inline std::string saveGame(const Coast& game){
             out<<" PROBE "<<caves.probeTicks<<' '<<int(caves.probeFacing);
         if(caves.bearingTicks||caves.bearingFacing!=Front)
             out<<" BEARING "<<caves.bearingTicks<<' '<<caves.readingExit<<' '<<int(caves.bearingFacing);
+        if(caves.turn.first||caves.turn.action)
+            out<<" HEADTURN "<<caves.turn.first<<' '<<caves.turn.action<<' '<<caves.turn.wait<<' '<<caves.turn.waitingActor;
         if(caves.reactions)out<<" DETAILS "<<caves.reactions<<' '<<caves.lastDetail;
         auto& nav=atlas.navigatorTalk;
         out<<" COLLAR "<<nav.memory<<' '<<nav.pleas<<' '<<nav.threats<<' '<<nav.worn;
@@ -872,6 +874,14 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                        ||(c.bearingTicks&&(room!=39||!c.target))
                                        ||(c.readingExit&&(!c.bearingTicks||c.bearingTicks>isla::ScriptClock::cycles(1))))return {};
                                     c.bearingFacing=Direction(facing);
+                                    in>>std::ws;
+                                }
+                                if(!in.eof()&&in.peek()=='H'){
+                                    auto& h=c.turn;
+                                    if(!(in>>tag>>h.first>>h.action>>h.wait>>h.waitingActor)||tag!="HEADTURN"
+                                       ||room!=39||!c.equipped||(h.action!=0&&h.action!=12&&h.action!=17)
+                                       ||h.wait<0||h.wait>=isla::ScriptClock::cycles(1)||(!h.action&&h.wait)
+                                       ||(h.waitingActor&&h.action!=17))return {};
                                     in>>std::ws;
                                 }
                                 if(!in.eof()&&in.peek()=='D'){

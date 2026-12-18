@@ -85,6 +85,21 @@ static bool indicaciones(){
     // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
     maze.legacySeed=17;
     if(maze.roll(0,true,11)!=12||maze.legacySeed!=1276228565u)return false;
+    for(bool first:{false,true}){
+        Maze check;
+        check.left=1;check.right=12;check.side=1;check.target=510;check.rebuild();
+        check.equipped=true;check.turn.first=first;
+        Actor actor{lookout::departure::navigator,{517,53},Front,{}};
+        actor.path.push_back({570,53});
+        for(int tick=0;tick<=10;++tick){
+            if(tick==4){actor.path.clear();actor.pos={570,53};}
+            int expected=tick<(first?10:9)?(first?17:12):13;
+            for(int i=0;i<ScriptClock::cycles(1);++i){
+                check.advanceGuide(actor);
+                if(check.guidePose(lookout::Location::Maze,actor)!=expected)return false;
+            }
+        }
+    }
     auto firstRoom=[](std::optional<unsigned> seed,int west,int east,int entrance){
         Maze caves;
         caves.legacySeed=seed;
@@ -335,10 +350,11 @@ static int reorientarCuevas(){
     using namespace lookout::departure;
     Catacombs maze;
     maze.left=1;maze.right=12;maze.side=1;maze.target=510;maze.equipped=true;maze.rebuild();
-    int start,stop,nearDoor,again,end;
-    while(std::scanf("%d%d%d%d%d",&start,&stop,&nearDoor,&again,&end)==5){
+    int start,stop,nearDoor,again,end,first;
+    while(std::scanf("%d%d%d%d%d%d",&start,&stop,&nearDoor,&again,&end,&first)==6){
         if(start<1||start>=stop||stop>end||end>100||again<stop||again>end)return 1;
         maze.clearSearch();
+        maze.turn.first=first!=0;
         maze.bearingFacing=isla::Front;
         isla::Actor actor{navigator,{517,53},isla::Front,{}};
         for(int tick=0;tick<end+10;++tick){
@@ -347,9 +363,9 @@ static int reorientarCuevas(){
             if(moving)actor.path.push_back({570,53});
             actor.pos.x=tick<stop||nearDoor?517:570;
             // Muestrear al inicio del ciclo de guiones, antes de mover los actores.
-            maze.advanceBearing(actor);
-            std::printf("%d ",maze.indication(actor.pos,moving));
-            for(int i=1;i<isla::ScriptClock::cycles(1);++i)maze.advanceBearing(actor);
+            maze.advanceGuide(actor);
+            std::printf("%d %d ",maze.indication(actor.pos,moving),maze.guidePose(lookout::Location::Maze,actor));
+            for(int i=1;i<isla::ScriptClock::cycles(1);++i)maze.advanceGuide(actor);
         }
         std::puts("");
     }
@@ -2779,6 +2795,12 @@ int main(int argc,char** argv){
         auto state=saveGame(*island);
         if(state.find(" NAVIGATOR 0 11 0 0")==std::string::npos)return 18;
         auto& pendingProbe=island->landing.atlas.caves;
+        if(!pendingProbe.turn.first)return 236;
+        pendingProbe.turn={true,17,2,false};
+        auto paused=lookout::loadGame(saveGame(*island));
+        pendingProbe.turn={true};
+        if(!paused||paused->landing.atlas.caves.turn.wait!=2||
+           paused->landing.atlas.caves.guidePose(paused->location,paused->hero)!=17)return 237;
         auto originalTicks=pendingProbe.probeTicks;
         pendingProbe.probeTicks=3;
         auto copy=lookout::loadGame(saveGame(*island));

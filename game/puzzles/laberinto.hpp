@@ -46,7 +46,38 @@ struct Catacombs {
         bearingTicks=turnDelay(bearingFacing,next);
         bearingFacing=next;
     }
+    // SC 109, 0013–004B. Si la cabeza lee el rumbo antes que LS 207,
+    // entra en WaitForActor y puede copiar el valor 4 justo al detenerse.
+    struct HeadTurn {
+        bool first=false;
+        int action=0,wait=0;
+        bool waitingActor=false;
+    } turn;
+    void advanceGuide(const Actor& hero){
+        bool moving=!hero.path.empty();
+        if(!equipped||!target||(!turn.action&&(!moving||searching()))){
+            advanceBearing(hero);
+            return;
+        }
+        bool pending=searching();
+        advanceBearing(hero);
+        if(turn.wait){--turn.wait;return;}
+        turn.wait=isla::ScriptClock::cycles(1)-1;
+        bool unknown=turn.first?pending:searching();
+        if(turn.waitingActor){
+            if(moving)return;
+            turn.waitingActor=false;
+            if(unknown)return; // 13 + 4, vigilar el cambio en el próximo ciclo.
+        }
+        if(turn.action==17&&!moving&&unknown)return;
+        if(unknown)turn.action=12;
+        else if(moving){
+            turn.action=17;
+            turn.waitingActor=true;
+        }else turn.action=turn.wait=0;
+    }
     void clearSearch(){
+        turn={};
         probeTicks=bearingTicks=0;
         readingExit=false;
     }
@@ -56,6 +87,7 @@ struct Catacombs {
     Direction headFacing=Front;
     int guidePose(L room,const Actor& hero)const{
         if(!equipped)return 0;
+        if(room==L::Maze&&turn.action)return turn.action;
         if(!hero.path.empty())return 17;
         if(room==L::Maze&&searching())return 12;
         int facing=room==L::Maze?direction(hero.pos):Right;
@@ -81,7 +113,7 @@ struct Catacombs {
     }
     bool handlingGuide()const{return stowDelay||searchTicks;}
     void putAway(){
-        equipped=false;headPose=headTick=0;watchHall=false;hintDelay=stowDelay=searchTicks=0;
+        turn={};equipped=false;headPose=headTick=0;watchHall=false;hintDelay=stowDelay=searchTicks=0;
     }
     int indication(Point pos,bool moving=false)const{
         return searching()||pan||moving?4:direction(pos);
@@ -117,7 +149,7 @@ struct Catacombs {
             else if(searchTicks>135)putAway();
             return true;
         }
-        if(room==L::Maze)advanceBearing(hero);
+        if(room==L::Maze)advanceGuide(hero);
         if(room==L::Maze&&hintDelay){
             if(hintDelay>1)--hintDelay;
             else if(!equipped||explained)hintDelay=0;
@@ -314,6 +346,7 @@ struct Catacombs {
         return actor;
     }
     void guide(Point from){
+        turn={turn.first};
         probeTicks=0;
         // LS 206 vuelve a sortear sobre la lista completa. Cada repetición
         // consume un número, incluso si ya se descartó esa opción.
@@ -349,6 +382,7 @@ struct Catacombs {
     }
     void enter(Actor& hero,L& room){
         int previous=left?piece(left).group:initialGroup;
+        turn={equipped};
         room=L::Maze;pan=0;lastDetail=0;
         watchHall=false;stowDelay=0;
         hintDelay=equipped&&!explained?firstHint:0;
