@@ -735,17 +735,20 @@ static void checkExcavation(Coast& game){
         CHECK(dig.active()&&saveGame(scene).empty());
         int finish=0,putAway=0,panTicks=0;
         bool digging=false,search=false,raise=false,lower=false,shovel=false;
-        auto audible=[&]{
-            for(int i=0;i<audio::sampleRate/30;++i)if(effects.sample()!=0)return true;
-            return false;
-        };
+        const isla::SoundCostume ladder(shore::ladder);
+        for(int cycle=0;cycle<8;++cycle)
+            CHECK(ladder.soundAfter(6*4+Front,cycle)==(cycle==1||cycle==5));
         for(int i=0;i<1800&&dig.active();++i){
             CHECK(!dig.complete&&!acquired());
+            CHECK(!effects.playing(sounds::effect0059)&&!effects.playing(sounds::effect0060));
+            CHECK(!dig.soundRequest());
             if(i%5==0)scene.draw();
             switch(dig.phase){
                 case Phase::Dig:
-                    if(!digging&&effects.playing(sounds::effect0059)){
-                        digging=audible();
+                    if(!digging&&dig.elapsed==12){
+                        auto pose=dig.currentPose();
+                        CHECK(pose.sampleLayers(pose.costume)[1]==4);
+                        digging=true;
                         if(skip){
                             scene.skip();
                             CHECK(dig.phase==Phase::Return&&!dig.complete&&!acquired());
@@ -763,7 +766,11 @@ static void checkExcavation(Coast& game){
                 case Phase::Finish:
                     CHECK(dig.actor.pose==8);
                     ++finish;
-                    if(!shovel&&effects.playing(sounds::effect0060))shovel=audible();
+                    if(dig.elapsed==27){
+                        auto pose=dig.currentPose();
+                        CHECK(pose.sampleLayers(pose.costume)[1]==-1);
+                        shovel=true;
+                    }
                     break;
                 case Phase::PutAway:CHECK(dig.actor.pose==7);++putAway;break;
                 default:break;
@@ -2334,7 +2341,7 @@ static int traceDrill(){
     }
     return 0;
 }
-static int traceTreasure(){
+static int traceTreasure(bool layers=false){
     using enum dig::Excavation::Phase;
     auto scene=std::make_unique<Coast>();
     auto& dig=scene->excavation;
@@ -2370,13 +2377,20 @@ static int traceTreasure(){
             case Idle:pc=0x219;break;
             default:break;
         }
-        if(pc>=0&&!dig.elapsed)std::cout<<pc<<" "<<tick<<"\n";
+        if(layers){
+            if(tick%3==0&&dig.usingShovel()){
+                auto actor=dig.currentPose();
+                auto cells=actor.sampleLayers(actor.costume);
+                std::cout<<tick/3<<" "<<actor.pose<<" "<<cells[0]<<" "<<cells[1]<<" "<<dig.soundRequest()<<"\n";
+            }
+        }else if(pc>=0&&!dig.elapsed)std::cout<<pc<<" "<<tick<<"\n";
         if(dig.complete)return 0;
         dig.step(scene->screen,scene->effects);
     }
     return 1;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--pala")return traceTreasure(true);
     if(argc==2&&std::string_view(argv[1])=="--tesoro")return traceTreasure();
     if(argc==2&&std::string_view(argv[1])=="--clase")return traceDrill();
     if(argc==2&&std::string_view(argv[1])=="--ruedas")return traceWheels();

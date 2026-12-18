@@ -18,7 +18,15 @@ La sonda ejecuta el planificador, las esperas, las pausas y los desplazamientos 
 | Último regreso y golpe de la pala | 403 y 426 |
 | Recogida de la camiseta | 443 |
 
-Son tiempos nominales sin intervención, con incremento de tres unidades por carácter. El ciclo 426 corresponde al cambio de pose. Queda medir el inicio audible de los efectos 59 y 60 y comparar el movimiento de la pala fotograma a fotograma.
+Son tiempos nominales sin intervención, con incremento de tres unidades por carácter. El ciclo 426 corresponde al cambio de pose. La animación y las solicitudes al controlador se comprueban por separado.
+
+## Capas y sonido de la pala
+
+Tras compilar las pruebas de Windows se puede ejecutar `python -B research/pala.py build/isla-windows-x64/Release/prueba_pueblo.exe`. La [sonda](pala.py) verifica que los datos de los trajes 35 y 43 están en DISK05.LEC. A partir de los tiempos de LS 200 reproduce las poses frontales de la excavación con D80A y DAA6. Registra las capas elegidas a la entrada de DE47 y omite la escritura en la pantalla. En cada ciclo ejecuta BC60 y captura las solicitudes a 8148 antes del controlador de audio.
+
+En DC13 el valor 7B omite la celda durante ese cuadro. Así desaparece la segunda capa en el décimo cuadro de la acción 8, tras nueve cuadros con la celda 4. En DC85–DCAB el valor 78 marca un sonido al pasar a la siguiente imagen. El traje 35 permite comprobar la detección con la acción 6 y el efecto 9 en los ciclos 1 y 5 contando desde cero.
+
+El traje 43 ocupa 269 ciclos del recorrido sin saltos. En la copia VGA española no solicita los efectos asignados por LS 200. Las versiones anteriores del motor añadían golpes periódicos y un golpe final. Se han retirado esas llamadas y se conservan ambos efectos editables. La comparación cubre las capas y las peticiones del traje. Queda cotejar los píxeles de la pala y la oclusión del agujero con el escenario completo.
 
 ## Evidencias y límites
 

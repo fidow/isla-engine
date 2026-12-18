@@ -73,8 +73,10 @@ struct Actor {
                 int n=int(track.frames.size());
                 if(!n)continue;
                 int at=track.loop?frameIndex%n:std::min(frameIndex,n-1);
-                while(at>0&&track.frames[at]<-2)--at;
+                while(at>0&&track.frames[at]==-4)--at;
                 int frame=track.frames[at];
+                // DC13. El comando 7B ocupa el cuadro y oculta esta capa.
+                if(frame==-3)frame=-1;
                 if(frame>=-1)layers.at(track.layer)=frame;
             }
         };

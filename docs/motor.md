@@ -4,6 +4,8 @@
 
 La secuencia de la sala 64 usa el reloj del motor para las pausas, los movimientos de cámara y los mensajes. Desde 0.62.162 el recorrido automático a la velocidad de lectura inicial dura 1.329 pasos desde la primera frase hasta recoger la camiseta. Los dos rótulos usan la fuente 4 y el resto de las frases usan la fuente 1. Escape omite la búsqueda y conserva el regreso y la entrega del objeto.
 
+Desde 0.62.163 la pala sigue las marcas de sonido de `assets/animations/0043.json`. En el recurso original la excavación es silenciosa. Para añadir un golpe, inserta `"control120"` entre dos imágenes de una pista. El aviso se procesa al salir de la primera imagen, sin gastar un cuadro. Las acciones de excavación tienen asignado el efecto 59 y las de regreso el 60. La entrada `"counter"` deja la capa sin imagen durante un cuadro.
+
 ## Mensajes durante el seguimiento
 
 Desde 0.62.161 la cámara del muelle, el callejón y el tesoro conserva durante tres pasos si se ha desplazado en el ciclo actual. Un cambio de franja cierra la página visible de la conversación general. La siguiente espera sin consumir tiempo hasta que se estabiliza la cámara. En los extremos se puede leer aunque continúe el seguimiento.

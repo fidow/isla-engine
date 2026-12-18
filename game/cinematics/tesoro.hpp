@@ -1,6 +1,7 @@
 #pragma once
 #include "game/cinematics/cartelas.hpp"
 #include "engine/graphics/camera.hpp"
+#include "engine/animation/costume_sound.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/dialogue/dialogue.hpp"
 
@@ -13,9 +14,27 @@ struct Excavation {
     bool complete=false;
     int elapsed=0;
     Dialogue pages;
-    Actor actor{digger,{392,108},Front,{}};
+    static const isla::SoundCostume& shovel(){
+        static const isla::SoundCostume animation(digger);
+        return animation;
+    }
+    Actor actor{shovel().suit,{392,108},Front,{}};
     bool active()const{return phase!=Phase::Idle;}
     using Clock=isla::ScriptClock;
+    bool usingShovel()const{
+        return active()&&phase!=Phase::Intro&&(phase<Phase::Bottom||phase>=Phase::Fill);
+    }
+    Actor currentPose()const{
+        auto pose=actor;
+        if(usingShovel()||phase==Phase::Raise||phase==Phase::Lower)
+            pose.tick=pose.tick/Clock::cycles(1)*5;
+        return pose;
+    }
+    int soundRequest()const{
+        if(!usingShovel()||actor.tick%Clock::cycles(1))return 0;
+        if(!shovel().soundAfter(4*actor.pose+int(actor.facing),actor.tick/Clock::cycles(1)))return 0;
+        return phase>=Phase::Return?60:59;
+    }
     void say(const Screen& screen,Cue cue){
         const bool caption=cue==Cue::later||cue==Cue::muchLater;
         for(const auto& page:lines.at(cue)){
@@ -52,8 +71,11 @@ struct Excavation {
     }
     void step(Screen& screen,audio::Effects& effects){
         using enum Phase;
+        switch(soundRequest()){
+            case 59:effects.play(sounds::effect0059);break;
+            case 60:effects.play(sounds::effect0060);break;
+        }
         ++elapsed;actor.step();pages.step();
-        if(actor.pose==2&&actor.tick%6==4)effects.play(sounds::effect0059);
         if(!pages.empty())return;
         auto after=[&](int cycles){return elapsed>=Clock::cycles(cycles);};
         auto arrived=[&](int target){return isla::FollowCamera::pan(screen.camera,target,elapsed);};
@@ -94,10 +116,7 @@ struct Excavation {
             case MuchLater:resume(BeforeReturn);break;
             case BeforeReturn:if(after(1))skip(screen,effects);break;
             case Return:if(arrived(176))resume(BeforeFinish);break;
-            case BeforeFinish:if(after(1)){
-                change(Finish,8);
-                effects.play(sounds::effect0060);
-            }break;
+            case BeforeFinish:if(after(1))change(Finish,8);break;
             case Finish:if(after(10))change(PutAway,7);break;
             case PutAway:if(after(7)){
                 effects.stop(sounds::effect0060);
@@ -113,10 +132,8 @@ struct Excavation {
         screen.background(treasure::background,0);
         bool hole=phase>=Later&&phase<=BeforeReturn;
         if(hole)screen.tile(img730,{352,88},0);
-        bool normal=phase==Intro||(phase>=Bottom&&phase<=Explain);
-        auto pose=actor;
-        // LS 200 deja siete ciclos para las siete imágenes de la acción 6.
-        if(!normal||phase==Raise||phase==Lower)pose.tick=pose.tick/Clock::cycles(1)*5;
+        bool normal=!usingShovel();
+        auto pose=currentPose();
         pose.render(screen,0,255,false,normal&&!pages.empty(),normal?&guybrush:nullptr);
         if(hole){
             // Sólo el borde delantero del agujero debe ocultar al actor.

@@ -30,7 +30,7 @@ def poses(number,room,action,layer,x,y,left=False):
         for frame in suit['actions'][str(action)][str(layer)]['frames']:
             if not isinstance(frame,int):continue
             c=suit['frames'][frame]
-            sprites.append([((x-1-dx if left else x+dx,y+c['y']+j),colors[suit['palette'][p]])
+            sprites.append([((x-dx if left else x+dx,y+c['y']+j),colors[suit['palette'][p]])
                             for j in range(c['h']) for i in range(c['w'])
                             if (p:=sheet.getpixel((c['u']+i,c['v']+j))) and y+c['y']+j<144
                             for dx in [c['x']+i]])

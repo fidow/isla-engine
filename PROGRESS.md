@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.163 · Capas y sonido de la pala
+
+La [prueba del traje 43](research/cartelas.md#capas-y-sonido-de-la-pala) detectó que el original asigna dos sonidos al personaje pero el traje nunca pide reproducirlos. Se retiraron los golpes añadidos y se corrigió la capa que seguía visible al terminar la acción 8. Los efectos siguen disponibles para modificar el juego.
+
+Windows superó las 19 pruebas. Las capas y solicitudes coinciden con DOS en 269 ciclos del traje 43. Chromium verificó la excavación con y sin Escape, los postes, el cañón y la salida del agua. Se corrigió el origen reflejado de la prueba de salida del agua de acuerdo con la rutina VGA. Los 503 cambios de sala y sus ciclos coinciden entre Windows y web en VGA y EGA y con la versión anterior.
+
+Queda comparar los píxeles del borde del agujero durante la excavación.
+
 ## 0.62.162 · Excavación del tesoro
 
 La [escena del tesoro](research/cartelas.md#excavación-del-tesoro) usa los ciclos de LS 200 para sus cuatro barridos, las ocho intervenciones y las poses. Las dos cartelas heredan la fila 8 de SC 7. A la velocidad inicial, la camiseta se recoge en el ciclo 443 desde la primera frase.

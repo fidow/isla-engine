@@ -82,10 +82,6 @@ with sync_playwright() as pw:
         page.wait_for_timeout(250)
         assert page.evaluate('window.peak')==0,errors
 
-    def sound(number):
-        page.wait_for_function('window.peak>.0001',timeout=5000)
-        print('Efecto',number,page.evaluate('window.peak'),flush=True)
-
     page.wait_for_timeout(500)
     page.keyboard.press('v')
     state=save()
@@ -129,7 +125,6 @@ with sync_playwright() as pw:
         click(392-176,110)
         visible('intro',text(lines['quick'][0],216,28,15))
         click(30,25)
-        sound(59)
         assert not save(),'Se permitió guardar durante la excavación'
         if skip:
             visible('primer-rotulo',text(lines['later'][0],160,8,10,font=4),15)
@@ -138,12 +133,9 @@ with sync_playwright() as pw:
             visible('hallazgo',text(lines['shirt'][0],219,60,15),30)
             visible('rotulo',text(lines['muchLater'][0],160,8,10,font=4),30)
             click(30,25)
-        # Los 22 ciclos de regreso de la cámara separan el ruido de la
-        # excavación del golpe final, también al saltar el primer rótulo.
-        page.wait_for_timeout(400)
-        silence()
-        sound(60)
+        # El traje 43 asigna dos efectos pero no contiene marcas 78h.
         visible('salto' if skip else 'premio',text('camiseta',261,189,11,False),8)
+        assert page.evaluate('window.peak')==0,errors
         done=save()
         assert done[2]=='64' and done[170]=='1' and done[198]=='2',done
         click(270,193)
