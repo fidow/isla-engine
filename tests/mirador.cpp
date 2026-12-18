@@ -1,10 +1,43 @@
 #include "game/rooms/mirador.hpp"
 #include <iostream>
+#include "engine/navigation/crossing.hpp"
 #include "engine/dialogue/dialogue.hpp"
 #define CHECK(x) if(!(x)){std::cerr<<"Error linea "<<__LINE__<<" "<<#x<<"\n";return 1;}
 int main(int argc,char** argv){
     const bool timings=argc==2&&std::string_view(argv[1])=="--tiempos";
     using namespace lookout;
+    if(argc==2&&std::string_view(argv[1])=="--fronteras"){
+        Area a{},b{};
+        Point p,q;
+        int last;
+        while(std::cin>>p.x>>p.y>>q.x>>q.y>>last){
+            for(auto& pt:a.corners)std::cin>>pt.x>>pt.y;
+            for(auto& pt:b.corners)std::cin>>pt.x>>pt.y;
+            auto hit=isla::crossing(a,b,p,q,last!=0);
+            if(!hit)std::cout<<"-1 0 0\n";
+            else std::cout<<hit->direct<<' '<<hit->point.x<<' '<<hit->point.y<<'\n';
+        }
+        return 0;
+    }
+    if(argc==2&&std::string_view(argv[1])=="--paseo"){
+        static Mirador sample;
+        int x,y;
+        while(std::cin>>x>>y){
+            if(x<0){
+                sample.hero.pos={-x,y};
+                sample.exploreLookout();
+                continue;
+            }
+            sample.click({x,y+16});
+            for(int i=0;!sample.hero.path.empty();++i){
+                CHECK(i<90)
+                for(int n=0;n<3;++n)sample.step();
+                std::cout<<sample.hero.pos.x<<' '<<sample.hero.pos.y<<' ';
+            }
+            std::cout<<'\n';
+        }
+        return 0;
+    }
     const bool positions=argc==2&&std::string_view(argv[1])=="--pasos";
     if(argc==2&&std::string_view(argv[1])=="--escalas"){
         Room sample=lookout::scene;

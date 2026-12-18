@@ -14,8 +14,11 @@ En la introducción del mirador, cada tres pasos a 30 Hz se actualiza la marcha 
 
 [La comparación de profundidad](../research/profundidad.py) lee los bloques SA y ejecuta DD5D–DDA1 de la copia de referencia. Contrasta las 200 alturas de cada una de las 42 tablas variables con C++ y Python. En el mirador se entregan los cuatro destinos de LS 203 al planificador de DOS con la tabla de la sala 38. El ensayo conserva la zona entre órdenes y registra cada tramo en C0BE. Compara los destinos intermedios y la posición del protagonista durante 216 pasos. La [primera parada](../research/presentacion.md#caminatas-de-la-introducción) conserva la zona de entrada aunque otra zona quede más cerca.
 
+La introducción y el modo de exploración V usan [AreaPath](../engine/navigation/crossing.hpp) para decidir si se puede atravesar directamente un borde. La prueba de [cruce de zonas](../research/presentacion.md#cruce-de-zonas) contrasta el cálculo aislado en 60 salas. Las demás escenas conservan sus planificadores actuales.
+
 ```powershell
 python -B research/profundidad.py build/isla-windows-x64/Release/prueba.exe
+python -B research/fronteras.py build/isla-windows-x64/Release/prueba.exe
 ```
 
 ## Velocidad del texto

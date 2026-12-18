@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/animation/walk.hpp"
+#include "engine/navigation/crossing.hpp"
 #include "engine/core/sequence.hpp"
 #include "engine/core/script_clock.hpp"
 #include "recursos.hpp"
@@ -7,6 +8,11 @@ namespace lookout {
 class Mirador {
     static constexpr int top=16;
     isla::WalkCycle approach;
+    isla::AreaPath trail;
+    void walkTo(Point goal){
+        hero.path=trail.plan(walkmap,hero.pos,goal);
+        hero.tick=hero.pose=0;
+    }
     int heroScale()const{
         auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
         return scene.actorScale(area,hero.pos.y);
@@ -20,11 +26,7 @@ class Mirador {
     Sequence introduction(){
         co_yield isla::ScriptClock::delay(60);
         openingStarted=true;
-        // LS 203. El alto junto al límite conserva la zona de entrada.
-        // Se cruza la frontera al reanudar la marcha hacia el vigía.
-        const int entryArea=nearest(walkmap,hero.pos).area;
-        hero.path={{257,92}};
-        hero.tick=hero.pose=0;
+        walkTo({257,92});
         while(!hero.path.empty())co_yield 1;
         hero.facing=Front;
         co_yield isla::ScriptClock::delay(30);
@@ -34,14 +36,14 @@ class Mirador {
             co_yield isla::ScriptClock::delay(30);
         }
         // LS 203, 0034–0038. La orden de caminar sustituye la pose sin espera.
-        hero.walk(walkmap,approach498,entryArea);
+        walkTo(approach498);
         while(!hero.path.empty())co_yield 1;
         hero.facing=Left;
         for(int i=0;i<12;++i){
             if(i==1)guard.facing=Front;
             if(i==3){guard.facing=Right;co_yield isla::ScriptClock::cycles(2);}
             if(i==9){
-                hero.walk(walkmap,{244,106});
+                walkTo({244,106});
                 guard.facing=Left;
                 while(!hero.path.empty())co_yield 1;
                 co_yield isla::ScriptClock::delay(60);
@@ -62,7 +64,7 @@ class Mirador {
             speaker=nullptr;
             line.clear();
         }
-        hero.walk(walkmap,approach494);
+        walkTo(approach494);
         while(!hero.path.empty())co_yield 1;
         stairsReached=true;
     }
@@ -92,6 +94,8 @@ public:
         hero.path.clear();
         hero.pose=0;
         hero.pos=nearest(walkmap,hero.pos).point;
+        trail={};
+        trail.current=trail.destination=nearest(walkmap,hero.pos).area;
     }
     void click(Point p){
         if(!freeWalk&&!openingScene.done()){
@@ -100,12 +104,15 @@ public:
         }
         if(p.y>=top&&p.y<top+background.height){
             approach={};hero.walkFrame=-1;
-            hero.walk(walkmap,{p.x,p.y-top});
+            walkTo({p.x,p.y-top});
             stairsReached=false;
         }
     }
     void step(){
-        approach.step(hero,heroScale());guard.step();fire.step();
+        auto before=hero.pos;
+        approach.stepScaled(hero,[this]{return heroScale();});
+        if(before!=hero.pos||hero.path.empty())trail.advance(walkmap,before,hero.path.size());
+        guard.step();fire.step();
         if(!freeWalk)openingScene.advance();
     }
     void draw(){

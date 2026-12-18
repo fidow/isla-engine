@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.149 · Cruces en el mirador
+
+La introducción y la exploración con V calculan el [cruce de cada borde](research/presentacion.md#cruce-de-zonas) a partir de las zonas y la trayectoria. Se ha eliminado la excepción para la primera caminata. Los tramos consecutivos consultan la escala al cruzar el borde y una orden que termina al iniciar el último tramo conserva el ciclo de espera.
+
+En 60 salas coinciden 12.304 consultas aisladas a C598 sobre 1.538 enlaces. La exploración del mirador reproduce las posiciones de 96 marchas durante 1.132 ciclos y la introducción conserva sus 216 pasos. Windows superó las 18 pruebas. Chromium confirmó el saludo y la exploración con V. Los 503 cambios de sala y sus tiempos coinciden en Windows y web con ambas paletas y respecto a 0.62.148.
+
+Queda contrastar los clics fuera de los caminos y los cambios de destino en plena marcha.
+
 ## 0.62.148 · Parada en el camino del mirador
 
 Guybrush va directamente a (257, 92) y cruza por (258, 91) después de la pausa. La [comparación de las cuatro órdenes](research/presentacion.md#caminatas-de-la-introducción) usa los puntos de paso que calcula DOS con los destinos de LS 203. Antes se comprobaba el avance con los tramos elegidos por el motor.

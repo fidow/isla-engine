@@ -33,15 +33,29 @@ struct WalkCycle {
     }
 
     void step(Actor& actor,int scale=255){
+        stepScaled(actor,[scale]{return scale;},false);
+    }
+    template<class Scale>
+    void stepScaled(Actor& actor,Scale scale,bool waitOnShortLeg=true){
         ++actor.tick;
         if(actor.gesture.action)++actor.gesture.steps;
         if(actor.path.empty()){phase=0;return;}
+        // El último tramo resuelto al iniciarse conserva la orden hasta
+        // el siguiente ciclo, cuando se selecciona la pose de reposo.
+        if(phase<0){
+            if(++phase==0){
+                actor.path.pop_front();
+                actor.walkFrame=-1;actor.tick=0;
+                updateLayers(actor,3);
+            }
+            return;
+        }
         if(!phase){
             leg.begin(actor.pos,actor.path.front());
             actor.walkFrame=0;
         }
         if(++phase%3)return;
-        bool restart=phase==3;
+        bool firstStep=phase==3,restart=firstStep;
         for(;;){
             auto facing=actor.facing;
             actor.facing=turn(actor.facing,leg.velocity);
@@ -50,9 +64,13 @@ struct WalkCycle {
                 actor.gesture.steps=0;
             }
             if(restart)updateLayers(actor,2);
-            actor.pos=leg.advance(actor.pos,scale);
+            actor.pos=leg.advance(actor.pos,scale());
             if(actor.pos!=leg.to){
                 actor.walkFrame=restart?0:actor.walkFrame+1;
+                return;
+            }
+            if(waitOnShortLeg&&firstStep&&actor.path.size()==1){
+                phase=-3;
                 return;
             }
             actor.path.pop_front();
@@ -67,6 +85,7 @@ struct WalkCycle {
             // Al alcanzar una frontera se da el primer paso del tramo siguiente
             // en el mismo ciclo, con ambos restos reiniciados.
             leg.begin(actor.pos,actor.path.front());
+            firstStep=true;
         }
     }
 };

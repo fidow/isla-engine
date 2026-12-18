@@ -68,4 +68,14 @@ SC 1 en 0E37 coloca al protagonista en (320, 72). El [ensayo](profundidad.py) pa
 | 023F | (199, 106), (244, 106) | 11 | 2 |
 | 02C0, objeto 494 | (233, 115), (256, 166) | 30 | 3 |
 
-Al terminar la primera orden, 4F55 conserva 4 y 3109 contiene 1. Si se calcula de nuevo la zona por proximidad en (257, 92), se pierde el primer tramo hacia el vigía. El motor mantiene el área de partida para esa segunda orden. La comprobación cubre las posiciones y los destinos a 30 Hz. Queda determinar cuándo conserva la zona el planificador para otros clics cerca de una frontera.
+Al terminar la primera orden, 4F55 conserva 4 y 3109 contiene 1. Si se calcula de nuevo la zona por proximidad en (257, 92), se pierde el primer tramo hacia el vigía. El motor mantiene el área de partida para esa segunda orden. La comprobación cubre las posiciones y los destinos a 30 Hz. La exploración libre utiliza ahora la misma regla de cruce.
+
+## Cruce de zonas
+
+En BD8A se prueba primero si el nuevo destino sigue dentro de la zona de destino anterior. En BEF0 se consulta la conexión que conduce a la zona solicitada. C598 recorre los lados de la siguiente zona y, para cada lado, los de la zona actual. Un lado puntual puede conectar dos caminos. Dos segmentos de longitud positiva que solo se tocan en un extremo no forman un paso.
+
+Para una frontera vertical, C7E6–C88E proyecta la altura de cruce hacia el objetivo si esta es la última frontera. En caso contrario usa la altura actual. C8C3–C961 hace lo mismo con la abscisa en una frontera horizontal. El producto intermedio conserva los 16 bits bajos con signo y la división trunca hacia cero. Si la proyección cabe en el intervalo común y es la última frontera, el actor va directo al destino. En los demás casos se recorta el valor al intervalo y se inicia un tramo hacia ese punto.
+
+En C381 se comprueba la pertenencia a la zona siguiente antes de aplicar el paso. La posición final por sí sola no indica siempre qué zona conservará la siguiente orden. Al encadenar dos tramos se vuelve a consultar la escala en el punto de cruce. Cuando el primer avance del tramo final alcanza el destino, el actor conserva la orden hasta el ciclo siguiente.
+
+[La prueba de fronteras](fronteras.py) lee BX, contrasta sus esquinas con los mapas editables y ejecuta C598 con ocho combinaciones de extremos y centros por enlace. Los centros son muestras geométricas y no presuponen que se pueda caminar hasta ellos. La prueba de marcha encadena ida y vuelta sin recolocar al actor entre las dos órdenes. Compara las coordenadas de cada ciclo con la exploración del mirador. No evalúa la orientación ni los clics fuera de los caminos.
