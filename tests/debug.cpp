@@ -2,6 +2,8 @@
 #include "game/cinematics/prologo.hpp"
 #include "game/cinematics/sala90.hpp"
 #include <cstdio>
+#include <string_view>
+#include "engine/core/random.hpp"
 static bool indicaciones(){
     using namespace isla;
     using Maze=lookout::departure::Catacombs;
@@ -184,7 +186,31 @@ static bool checkInspector(lookout::debug::Navigator& menu,lookout::Coast& g){
     menu.open=false;
     return !menu.inspector&&saveGame(g)==before;
 }
-int main(){
+// El mismo selector del juego con un flujo compartido de prueba. El
+// comparador externo ejecuta EN 39, LS 200 y LS 201 en este mismo orden.
+static bool sorteosCuevas(bool log){
+    using Maze=lookout::departure::Catacombs;
+    isla::ScriptRandom random;
+    int group=Maze::initialGroup;
+    for(int round=0;round<128;++round){
+        int previous=group;
+        group=Maze::chooseGroup(previous,random);
+        int west=Maze::choosePiece(group,false,0,random);
+        int east=Maze::choosePiece(group,true,0,random);
+        int nextWest=Maze::choosePiece(group,false,west,random);
+        int nextEast=Maze::choosePiece(group,true,east,random);
+        if(previous==group||west==nextWest||east==nextEast)return false;
+        if(!round&&(group!=2||west!=10||east!=17||nextWest!=9||nextEast!=18))return false;
+        if(log)std::printf("%d %d %d %d %d %u %u\n",group,west,east,nextWest,nextEast,
+                           unsigned(random.first),unsigned(random.second));
+    }
+    return true;
+}
+
+int main(int argc,char** argv){
+    bool trace=argc==2&&std::string_view(argv[1])=="--sorteos-cuevas";
+    if(!sorteosCuevas(trace))return 1;
+    if(trace)return 0;
     {
         auto g=std::make_unique<lookout::Coast>();
         lookout::debug::Navigator nav;

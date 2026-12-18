@@ -24,11 +24,22 @@ LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla 
 
 En 0.62.95 el grupo, la pieza y la puerta se eligen con repetición. El verificador `python -B research/guia_cuevas.py` contrasta las ramas de EN 39, los rangos de LS 200 y LS 201, la posición de las puertas de las 18 piezas y el orden de LS 204 con los bloques físicos.
 
-- EN 003E y 0043 reinician las piezas 166 y 167. En 004D se copia el grupo anterior y en 0052 se elige entre 0, 1 y 2 hasta obtener uno distinto. Para la primera entrada se supone que la variable 263 comienza a cero. No hay una asignación inicial explícita en EN. Un par sin cuevas móviles obliga a volver a generar la sala y puede dar entonces el grupo 0.
+- EN 003E y 0043 reinician las piezas 166 y 167. En 004D se copia el grupo anterior y en 0052 se elige entre 0, 1 y 2 hasta obtener uno distinto. El [borrado del banco global](#comprobación-del-banco-de-variables) establece el valor inicial cero. EN conserva el grupo previo y vuelve a sortear si se repite. Un par sin cuevas móviles obliga a volver a generar la sala y puede dar entonces el grupo 0.
 - Al cruzar se sortea entre todas las piezas del grupo y lado que se retiran. LS 200 en 023D y LS 201 en 026E rechazan la pieza anterior. El editor consume los mismos intentos al previsualizar la cámara.
 - LS 204 en 001B elige entre 510, 509, 507, 508 y 538. Las cuatro primeras opciones repiten el sorteo si falta la puerta. La quinta coloca al protagonista en 538 y en 00D4 le ordena caminar a (585, 53). Su punto de aproximación (612, 53) se proyecta en (611, 53). El motor inicia la guía mientras camina, sin esperar al final del trayecto.
 
 El ensayo con semilla local 22 obtiene primero las piezas 5 y 16 sin cueva móvil. Tras repetir el sorteo del grupo, elige 1 y 11 y descarta 507 antes de tomar 538. Estos valores prueban el consumo de números en el motor propio. No se ha reproducido la secuencia global de una partida DOS.
+
+### Comprobación del banco de variables
+
+`research/inicio_grupo.py` ejecuta fragmentos de la imagen DOS descomprimida con Unicorn en modo de 16 bits. Los desplazamientos de código se expresan en hexadecimal desde el comienzo de la imagen. Se comprueba la huella del ejecutable antes de usarlo.
+
+- El arranque en 14B78 establece el segmento de datos 197B. La secuencia 14BF8–14C06 llena de ceros el intervalo de datos [1CBA, 7B40).
+- La llamada de 00372 llega a 0088C. Dentro de esa rutina, 008EA–008F7 borra 0402 bytes a partir de DS:7730. Se prueban ambos borrados por separado sobre memoria no nula y se verifica que los bytes contiguos quedan intactos.
+- La lectura en 06DBC y la escritura en 06EA1 multiplican el índice de una variable global por dos y añaden 7730. Para la variable 263, el desplazamiento es 793E. Ambos borrados lo incluyen. Los accesos directos a esa variable en los listados recuperados se localizan en EN 39, LS 200 y LS 201. Este estudio no excluye escrituras indirectas posteriores.
+- El ensayo inicia el generador en 00E4A y utiliza el despachador de 064FE a 0652A para ejecutar el intervalo [0034, 0066) de EN 39 y las elecciones de LS 200 y LS 201. Se extraen los guiones directamente de los discos locales. Se detiene antes del dibujo y se ejecuta una sustitución de cada mitad por ronda.
+
+En la primera ronda aislada, EN descarta el grupo 0 y acepta el 2. Las piezas iniciales son 10 y 17. El oeste repite cinco veces la 10 antes de aceptar la 9. El este rechaza la 17 y acepta la 18. El ensayo compara los cinco resultados y el estado de los dos registros al final de cada una de las 128 rondas con `prueba_debug --sorteos-cuevas`. El ejecutable de prueba usa los selectores de producción con `ScriptRandom` compartido. El juego conserva el generador local del laberinto. Estas rondas no representan los sorteos intercalados de una partida DOS completa.
 
 ### Selección de la entrada fija
 

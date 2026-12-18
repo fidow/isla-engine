@@ -1,4 +1,4 @@
-# Investigación estática de la edición VGA española
+# Investigación de la edición VGA española
 
 La fuente de evidencia es la copia de MONKEY del usuario. Estos scripts se usan sólo para investigación y migración. El motor y CMake no dependen de esta carpeta.
 
@@ -7,6 +7,10 @@ La fuente de evidencia es la copia de MONKEY del usuario. Estos scripts se usan 
 `python research/respuestas.py --check` comprueba [respuestas.csv](respuestas.csv). Sin esa opción regenera el índice. La herramienta verifica las huellas de los listados OC y sigue las entradas de su tabla de verbos. Selecciona solo respuestas directas de Guybrush formadas por páginas literales y una terminación inmediata. Contrasta el texto CP850 y las pausas con `textos.json`. Busca coincidencias exactas en las listas de cadenas del primer nivel de los JSON de `game/dialogues`.
 
 Cada fila representa una entrada de verbo. Un objeto puede compartir una misma respuesta entre varios verbos. La columna `bloque` refleja el estado del bloque completo. Una clave vacía puede corresponder a texto construido en C++, anidado o modificado. Una coincidencia tampoco garantiza la interacción. Para la bodega, `python tests/respuestas.py` verifica las siete claves nuevas y la prueba nativa de depuración acciona los objetos. [Detalle de la bodega](bodega.md).
+
+## Comprobaciones aisladas de 16 bits
+
+Para contrastar el [arranque y los sorteos del laberinto](laberinto.md#comprobación-del-banco-de-variables), ejecuta `python -B research/inicio_grupo.py`. Añade `--comparar build/isla-windows-x64/Release/prueba_debug.exe` para comprobar los resultados con el motor compilado. En Linux o macOS indica la ruta de `prueba_debug`. Como en `sorteo_duelos.py`, se requieren los originales locales y los paquetes Python `capstone` y `unicorn`. El ensayo ejecuta fragmentos de la imagen verificada en memoria. Queda fuera de la compilación, del juego y del paquete de fuentes jugables.
 
 ## Llegada y campanilla de la tienda
 

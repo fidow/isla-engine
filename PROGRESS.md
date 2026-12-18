@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.96 · Inicialización y sorteos de las catacumbas
+
+El [ensayo de 16 bits](research/laberinto.md#comprobación-del-banco-de-variables) confirma que el arranque y el reinicio del banco global ponen a cero la variable 263. En una ejecución aislada de EN 39, el guion copia ese valor, descarta el grupo 0 y acepta el 2.
+
+Las 128 rondas aisladas consumieron 878 sorteos. Coincidieron los cinco resultados y los dos registros al final de cada ronda. Windows x64 superó 14 de 14 pruebas. Los 495 cambios de ubicación y las 58 entradas coinciden entre Windows y WebAssembly y conservan la traza de 0.62.95.
+
+La prueba nativa permite inyectar el generador compartido en los mismos selectores de grupo y de pieza que usa el juego. La partida normal mantiene su secuencia local y el formato de guardado. Falta comparar la intercalación de otros guiones durante una partida DOS completa.
+
 ## 0.62.95 · Generación de las catacumbas
 
 El motor repite el sorteo si obtiene el grupo anterior, una pieza que debe sustituir o una puerta ausente. El editor también consume los intentos descartados al cambiar de mitad. En la cueva 538 el personaje camina desde la puerta hasta (585, 53). La prueba de entradas comprueba el trayecto y la orientación final.

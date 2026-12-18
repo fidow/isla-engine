@@ -141,14 +141,24 @@ struct Catacombs {
         return id>0&&size_t(id)<=maze::pieces.size()&&piece(id).east==east;
     }
     int pick(int count){seed=seed*1664525u+1013904223u;return (seed>>8)%count;}
-    int roll(int group,bool east,int previous=0){
+    // Var[263] pertenece al banco global que se borra al inicializar el juego.
+    static constexpr int initialGroup=0;
+    static int chooseGroup(int previous,auto&& draw){
+        int next;
+        do{next=draw(3);}while(next==previous);
+        return next;
+    }
+    static int choosePiece(int group,bool east,int previous,auto&& draw){
         std::vector<int> choices;
         for(int i=1;i<=int(maze::pieces.size());++i)
             if(piece(i).east==east&&piece(i).group==group)choices.push_back(i);
         // LS 200/201. El cambio de mitad repite el sorteo si sale la misma.
         int next;
-        do{next=choices.at(pick(int(choices.size())));}while(next==previous);
+        do{next=choices.at(draw(int(choices.size())));}while(next==previous);
         return next;
+    }
+    int roll(int group,bool east,int previous=0){
+        return choosePiece(group,east,previous,[this](int count){return pick(count);});
     }
     // Sólo las cajas habilitadas y en contacto se comunican. Recalcular
     // el primer salto evita pasar por una rampa de la variante anterior.
@@ -249,14 +259,13 @@ struct Catacombs {
         if(!target)if(auto o=door(entry);o&&reachable(from,*o))target=entry;
     }
     void enter(Actor& hero,L& room){
-        int previous=left?piece(left).group:0;
+        int previous=left?piece(left).group:initialGroup;
         room=L::Maze;pan=0;lastDetail=0;
         watchHall=false;stowDelay=0;
         hintDelay=equipped&&!explained?16:0;
         do{
             // EN 0052 vuelve a elegir entre los tres grupos.
-            int g;
-            do{g=pick(3);}while(g==previous);
+            int g=chooseGroup(previous,[this](int count){return pick(count);});
             previous=g;left=roll(g,false);right=roll(g,true);
             rebuild();
         }while(doors.size()==3);
