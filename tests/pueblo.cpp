@@ -3423,7 +3423,7 @@ int main(int argc,char** argv){
                         game.effects.stop(*sound);
                     }
                 }
-                int phase=lesson.action()==T::LastHit?lesson.age:lesson.age%21;
+                int phase=lesson.action()==T::LastHit?lesson.age:lesson.age%18;
                 CHECK(hit==(phase<18&&phase%3==0));
                 if(hit&&lesson.action()!=T::Improving)++contacts;
                 if(lesson.action()==T::Drill){
@@ -3439,7 +3439,7 @@ int main(int argc,char** argv){
                 }
             }
         }
-        CHECK(announced&&shift==12&&depart>=72&&rollSteps==111&&rollSounds==9&&solo==105&&strikes==420&&last==24&&contacts==156);
+        CHECK(announced&&shift==12&&depart>=72&&rollSteps==111&&rollSounds==9&&solo==90&&strikes==360&&last==21&&contacts==156);
     }
     CHECK(game.training.pages.empty());
     checkTrainerExitClick(game,gym::Training::Menu::Farmer);

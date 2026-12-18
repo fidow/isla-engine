@@ -56,5 +56,16 @@ Un segundo ensayo inicia SC 57 en 13C2 y deja ejecutar las llamadas anidadas has
 | 0 | 1 | 2 | 3 | 140 |
 | 1 | 2 | 1 | 3 | 140 |
 | 2 | 3 | 1 | 2 | 120 |
+| 3 | 4 | 1 | 2 | 120 |
 
-Con una ranura anterior libre, SC 139 se ejecuta antes que el siguiente ataque cuando ambos coinciden. La opción `--clase` de la prueba de pueblo reproduce ese orden. Se contrasta cada ciclo con la misma semilla inicial en las diez velocidades de texto. En el nivel 6 las órdenes aparecen en los ciclos 0, 29, 58, 79, 100 y 121. La prueba no acredita que el hueco dejado por la puerta permanezca libre ni que los ejercicios sin SC 139 duren lo mismo.
+Con una ranura anterior libre, SC 139 se ejecuta antes que el siguiente ataque cuando ambos coinciden. La versión 0.62.140 contrastó ese orden. Se contrasta cada ciclo con la misma semilla inicial en las diez velocidades de texto. En el nivel 6 las órdenes aparecen en los ciclos 0, 29, 58, 79, 100 y 121. La prueba no acredita que el hueco dejado por la puerta permanezca libre ni que los ejercicios sin SC 139 duren lo mismo.
+
+## Desde la orden de abrir hasta los ejercicios
+
+La prueba de la puerta por separado omitía dos guiones. SC 2 en 039A invoca el objeto 592 antes de terminar en 03AE. El objeto inicia SC 57. Este llama a SC 17 con el modo 5, que en 0172 activa el modo 1 y detiene SC 23 en 0099. Al retornar, también terminan la puerta y la orden inicial. Con SC 23 en la ranura 1 y SC 2 en la 2, DOS deja las tres primeras libres y SC 57 en la 4. La prueba proporciona la dirección de la puerta, conserva la búsqueda del verbo y omite la actualización visual de los verbos y el contenido de SC 12. Cede tras la llamada de 000A.
+
+El diálogo y las cargas de sala se han revisado por separado. LS 200 de la sala 43 termina tras llamar a la puerta. En la sala 76 el guion local de parpadeo termina tras cuatro cesiones. SC 32 prepara las opciones y termina. La salida de 43 y la entrada a 60 gestionan recursos y colores. Los guiones globales 5, 6 y 7 tampoco mantienen una tarea periódica en este tramo. SC 110 prepara el traje y termina. Falta contrastar en una ejecución continua si otros guiones ocupan estas ranuras durante las elecciones.
+
+Con esa distribución se reanuda SC 57 por tramos. Desde 10AC hasta 1105 se miden 23 ciclos, cinco para desenvainar y seis para cada uno de los tres ataques. Entre 11BE y 11EA se miden doce. Entre 1444 y 1478, con el mensaje agotado, se mide un ataque de seis ciclos. Entre 14A5 y 14BC transcurren siete por la cesión adicional. Se omite la escritura de poses en los actores.
+
+En la serie de veinte ataques SC 139 ocupa la primera ranura y SC 98 la segunda. Al llegar a la cuarta, SC 57 puede iniciar otro ataque en el mismo ciclo en que acaba el anterior. La comparación con `--clase` utiliza esta distribución desde 0.62.141.

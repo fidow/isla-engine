@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.141 · Ejercicios de espada desde la orden de abrir
+
+[La prueba de la orden completa](research/reloj_guiones.md#desde-la-orden-de-abrir-hasta-los-ejercicios) muestra que la puerta, el control de los verbos y la orden dejan tres ranuras libres al iniciar la clase. El motor encadena los movimientos cada seis ciclos y conserva la pausa adicional del último. Los veinte ataques de la máquina duran doce segundos.
+
+Coinciden 1.200 ciclos con las diez velocidades de texto en la distribución de tres ranuras anteriores libres. Windows superó las 18 pruebas. Chromium confirmó las cartelas, sonido, guardado y migración. Los 499 cambios de sala coinciden en Windows y web con ambas paletas. Frente a 0.62.139 se conserva la secuencia de salas y cambian tiempos desde la llegada a casa de Carla.
+
+Queda comprobar la ocupación de las ranuras durante las elecciones y las cargas de sala en una ejecución continua.
+
 ## 0.62.140 · Comparación de la clase completa contra la máquina
 
 [El ensayo de la serie](research/reloj_guiones.md#veinte-intercambios-con-la-máquina) recorre las diez velocidades de texto y tres distribuciones de ranuras. Las 30 series de DOS suman 600 ataques y 3.600 solicitudes de sonido. En la distribución con una ranura anterior libre coinciden los 1.400 ciclos con C++, incluidas las órdenes del maestro y las cuatro acciones de los dos trajes.

@@ -124,8 +124,8 @@ struct Training {
                   RollIn, Drill, Improving, LastHit, FaceHold };
     Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
     Action current=Speech;
-    // SC 57 se consulta antes de SC 98. Seis sonidos y un ciclo hasta detectar el fin.
-    static constexpr int exchangeSteps=7*cycle;
+    // SC 2 y OC 592 liberan sus ranuras. SC 98 termina antes de la consulta de SC 57.
+    static constexpr int exchangeSteps=6*cycle;
     int age=0;
     int exchangeAge()const{return action()==LastHit?age:age%exchangeSteps;}
     int exchangeTick()const{return 5*std::min(5,exchangeAge()/cycle);}
@@ -280,7 +280,7 @@ struct Training {
             bool fixed=a==Repeat||a==LastHit||(a==Solo&&age==2*exchangeSteps);
             move=duel::Swordplay::exchange(fixed?3:1+draw(6),draw);
         }
-        if(exchangeAge()<6*cycle&&age%cycle==0)duel::Swordplay::strike(effects,draw(4));
+        if(exchangeAge()<exchangeSteps&&age%cycle==0)duel::Swordplay::strike(effects,draw(4));
     }
     // SC 57, 1DC9–1DEA. Un ciclo con la puerta abierta y delay(30) a 60 Hz.
     static constexpr int outsidePause=isla::ScriptClock::delay(30);

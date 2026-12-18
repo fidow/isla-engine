@@ -171,6 +171,67 @@ def verify(program=None):
         require(read(0x60ca+2*(first+1))==57 and read(0x6002+4*(first+1))==1,'inicio SC 57')
     print('OC 592 libera la ranura inmediatamente anterior cuando no hay huecos previos')
 
+    # SC 2 → OC 592 → SC 57 → SC 17. Mantener el asignador y el retorno anidado.
+    sentence=records[10,'SC_0002'][2][6:]
+    verbs=records[10,'SC_0017'][2][6:]
+    cpu.mem_write(0x4f000,door)
+    # Proporcionar la dirección del objeto de sala. 697E busca el verbo en su tabla.
+    def lookup(cpu,addr,size,user):
+        word(0x38dc,0)
+        word(0x38de,0x4f00)
+        cpu.reg_write(UC_X86_REG_AX,1)
+        cpu.reg_write(UC_X86_REG_IP,0xaa69)
+    cpu.hook_add(UC_HOOK_CODE,lookup,begin=0xaa56,end=0xaa56)
+    word(0x34ba,0)
+    word(0x34bc,0)
+    # Primera cesión tras ocultar los verbos. SC 12 solo actualiza la interfaz.
+    def nested(cpu,addr,size,user):
+        i=read(0x6000,1)
+        n=read(0x60ca+2*i)
+        code={592:door,57:lesson[:0x10]+bytes([0x80]),17:verbs,12:bytes([0xa0])}.get(n)
+        if code is not None:cpu.mem_write(BASE+i*8192,code)
+    loader=cpu.hook_add(UC_HOOK_CODE,nested,begin=0x65b8,end=0x65b8)
+    def skip_ui(cpu,addr,size,user):
+        i=read(0x6000,1)
+        if read(0x60ca+2*i)==17:
+            pc=read(0x6f5a)-1
+            if pc in (0x68,0xa5):
+                word(0x6f5a,0x99 if pc==0x68 else 0x172)
+                cpu.reg_write(UC_X86_REG_IP,0x652a)
+    cpu.hook_add(UC_HOOK_CODE,skip_ui,begin=0x6526,end=0x6526)
+    cpu.mem_write(DS+0x6052,bytes(20))
+    # SC 23 ocupa una ranura hasta stopScript(23) en SC 17.
+    slot(1,23)
+    cpu.mem_write(DS+0x6053,bytes([1]))
+    install(2,2,sentence,0x395)
+    word(0x6240+68,1)
+    word(0x6240+70,592)
+    word(0x6240+72,0)
+    run(0x649c,0x64d7)
+    require([read(0x6052+i,1) for i in range(1,6)]==[0,0,0,2,0],'retorno de SC 2, OC 592 y SC 17')
+    require(read(0x60ca+8)==57 and read(0x6002+16)==0x11,'SC 57 tras ocultar verbos')
+    cpu.hook_del(loader)
+    # Omitir las instrucciones de dibujo de los dos actores.
+    def pose(cpu,addr,size,user):
+        i=read(0x6000,1)
+        if read(0x60ca+2*i)==98 and read(0x6f5a)==0x1f5:
+            word(0x6f5a,0x20d)
+            cpu.reg_write(UC_X86_REG_IP,0x652a)
+    cpu.hook_add(UC_HOOK_CODE,pose,begin=0x6526,end=0x6526)
+    for begin,end,count,extra in [(0x10ac,0x1105,3,5),(0x11be,0x11ea,2,0),(0x1444,0x1478,1,0),(0x14a5,0x14bc,1,1)]:
+        hits.clear()
+        moves.clear()
+        word(0x7736,0)
+        install(4,57,lesson[:end]+bytes([0x80]),begin)
+        for tick in range(26):
+            run(0x649c,0x64d7)
+            if read(0x6002+16)==end+1:break
+        start=5 if begin==0x10ac else 0
+        require(tick==count*6+extra,(hex(begin),tick))
+        require([m[:2] for m in moves]==[(start+6*j,1) for j in range(count)],moves)
+        require([t for t,s in hits]==list(range(start,start+count*6)),hits)
+    print('SC 2, OC 592, SC 57 y SC 17. Tres ranuras libres, ejercicios de 23, 12, 6 y 7 ciclos')
+
     def series(parent):
         nonlocal tick,until
         cpu.mem_write(DS+0x6052,bytes(20))
@@ -187,11 +248,11 @@ def verify(program=None):
             if tick>=until:word(0x7736,0)
             run(0x649c,0x64d7)
             if read(0x6002+4*parent)==0x1406:break
-        interval=6 if parent==3 else 7
+        interval=6 if parent>=3 else 7
         require(tick==20*interval and len(hits)==120,(parent,level,tick,len(hits)))
         require([m[0] for m in moves]==list(range(0,tick,interval)),moves)
         require([t for t,s in hits]==[t for t in range(tick) if t%interval<6],hits)
-        require(all(m[1]==(2 if parent==3 else 3) for m in moves),moves)
+        require(all(m[1]==(2 if parent>=3 else 3) for m in moves),moves)
         require(calls and all(i==(2 if parent==1 else 1) for t,i,n in calls),calls)
         require(read(0x6052+calls[0][1],1)==0,'stopScript(139)')
         sounds=dict(hits)
@@ -200,16 +261,16 @@ def verify(program=None):
 
     expected=[]
     for level in range(10):
-        for parent in (1,2,3):
+        for parent in (1,2,3,4):
             result=series(parent)
-            if parent==2:expected.extend(result)
-    print('SC 57, 98 y 139. 30 series, 600 ataques y 3600 sonidos')
+            if parent==4:expected.extend(result)
+    print('SC 57, 98 y 139. 40 series, 800 ataques y 4800 sonidos')
     if program:
         raw=subprocess.check_output([program,'--clase'],text=True)
         actual=[tuple(map(int,line.split())) for line in raw.splitlines()]
         require(len(expected)==len(actual),len(actual))
         for a,b in zip(expected,actual):
             require(a==b,(a,b))
-        print('Coinciden 1400 ciclos de ataque, órdenes y sonido con una ranura anterior libre')
+        print('Coinciden 1200 ciclos de ataque, órdenes y sonido con tres ranuras anteriores libres')
 
 if __name__=='__main__':verify(sys.argv[1] if len(sys.argv)>1 else None)
