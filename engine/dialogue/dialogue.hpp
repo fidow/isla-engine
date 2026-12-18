@@ -62,7 +62,10 @@ struct Choice {
     int rowHeight=9;
     bool contains(int mouseY)const{return mouseY>=y&&mouseY<y+int(rows.size())*rowHeight;}
     bool overText(const Screen& screen,Point p)const{
-        return contains(p.y)&&p.x>=0&&p.x<screen.textWidth(rows[(p.y-y)/rowHeight]);
+        // B70A usa un solo rectángulo para todas las líneas del verbo.
+        if(!contains(p.y)||p.x<0)return false;
+        for(const auto& row:rows)if(p.x<screen.textWidth(row))return true;
+        return false;
     }
 };
 inline std::vector<Choice> layoutChoices(const Screen& screen,const std::vector<std::u32string>& options,
@@ -73,15 +76,20 @@ inline std::vector<Choice> layoutChoices(const Screen& screen,const std::vector<
         Choice item{int(choices.size()),height,{},rowHeight};
         std::u32string_view rest(option);
         while(!rest.empty()){
-            auto n=rest.size();
+            auto split=rest.find(U'\n');
+            auto n=split==rest.npos?rest.size():split;
             while(n>1&&screen.textWidth(rest.substr(0,n))>width){
                 auto prev=rest.rfind(U' ',n-1);
                 n=prev==rest.npos?n-1:prev;
             }
             item.rows.emplace_back(rest.substr(0,n));
             height+=rowHeight;
-            rest.remove_prefix(n);
-            while(!rest.empty()&&rest.front()==U' ')rest.remove_prefix(1);
+            if(n==split){
+                rest.remove_prefix(n+1);
+            }else{
+                rest.remove_prefix(n);
+                while(!rest.empty()&&rest.front()==U' ')rest.remove_prefix(1);
+            }
         }
         choices.push_back(std::move(item));
     }

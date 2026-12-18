@@ -7,6 +7,38 @@ from unicorn.x86_const import (UC_X86_REG_AX, UC_X86_REG_DS, UC_X86_REG_SS,
 from reloj_mirador import ROOT, DS, unpack, index_disks, require
 
 
+def check_speech(label):
+    from reloj_mirador import message_clock
+    cpu,records,run,word,glyphs=message_clock()
+    # SC 14, printEgo con getVerb(Local[1]). Resolver el verbo activo.
+    sc14=records[10,'SC_0014'][2][6:]
+    cpu.mem_write(DS+0x769c+1,bytes([121]))
+    for addr in [0x2012,0x5212]:cpu.mem_write(DS+addr+1,bytes([0]))
+    cpu.mem_write(DS+0x6fee+4,pack('<HH',0,0x4100))
+    cpu.mem_write(0x41006,label+bytes([0]))
+    cpu.mem_write(DS+0x6000,bytes([1]))
+    cpu.mem_write(DS+0x6242+34,pack('<H',121))
+    cpu.mem_write(DS+0x3d44,pack('<H',0x2fd2))
+    cpu.mem_write(0x42000,sc14[0xf9:0xfe])
+    cpu.mem_write(DS+0xf004,pack('<HH',0,0x4200))
+    run(0xa6de,0xa79a)
+    require(cpu.mem_read(DS+0x2fd2,len(label)+1)==label+bytes([0]),'getVerb')
+    for level in range(10):
+        glyphs.clear()
+        cpu.mem_write(DS+0x777a,pack('<H',9-level))
+        cpu.mem_write(DS+0x5108,pack('<H',243-64))
+        run(0xa353,0xa36e)
+        cpu.mem_write(DS+0x3e92,pack('<H',word(0x5108)))
+        cpu.mem_write(DS+0x3246,bytes([1]))
+        cpu.mem_write(DS+0x6156,bytes([0]))
+        cpu.mem_write(DS+0x2fd2,label+bytes(2))
+        run(0xa422,0xa4f2)
+        wrapped=bytes(cpu.mem_read(DS+0x2fd2,len(label)))
+        require(wrapped==label.replace(b' \xfe\x08     ',b'\r\xfe\x08@@@@@'),wrapped)
+        require(len(glyphs)==69 and word(0x5978)==60+69*(9-level),level)
+    print('Respuesta del casco. 69 caracteres en las diez velocidades')
+
+
 def verify():
     cpu=Uc(UC_ARCH_X86,UC_MODE_16)
     cpu.mem_map(0,0x50000)
@@ -59,7 +91,11 @@ def verify():
                 y=145+(j%6)*8
                 width,height=draw(raw,y)
                 if bytes.fromhex('fe08') in raw:
+                    check_speech(raw)
                     require(room==51 and (width,height)==(251,16),'casco')
+                    rows=[row.decode('cp850') for row in raw.split(bytes.fromhex('fe08'))]
+                    require(book['haveHelmet']==['\n'.join(rows)],rows)
+                    require([sum(glyphs[c]['w'] for c in row) for row in rows]==[251,101],rows)
                 else:
                     text=raw.replace(money,str(balance).encode()).decode('cp850')
                     require((width,height)==(sum(glyphs[c]['w'] for c in text),8),(text,width,height))

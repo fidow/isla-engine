@@ -2713,7 +2713,26 @@ int main(int argc,char** argv){
     save();
     walk(93,60);
     CHECK(game.show.music&&game.music()==&circusMusic);
-    waitFor(Interrupt);game.key('1');waitFor(Helmet);game.key('2');
+    waitFor(Interrupt);game.key('1');waitFor(Helmet);
+    for(Point outside:{Point{251,153},Point{251,168},Point{0,169}}){
+        game.click(outside);
+        CHECK(game.show.phase==Helmet&&game.show.lines.empty());
+    }
+    game.click({250,168});
+    CHECK(game.show.phase==Give&&!game.show.lines.empty());
+    CHECK(game.show.lines.current().text==U"Claro que tengo un casco.  ¿Qué clase de idiota \n     creéis que soy?");
+    CHECK(game.show.lines.current().duration==isla::TextSpeed::ticks(69));
+    {
+        int initial=isla::TextSpeed::level();
+        for(int level=0;level<10;++level){
+            while(isla::TextSpeed::level()!=level)isla::TextSpeed::change(level-isla::TextSpeed::level());
+            circus::Show reading;
+            reading.change(Helmet);
+            reading.select(1);
+            CHECK(reading.lines.current().duration==3*((60+69*(9-level)+5)/6));
+        }
+        while(isla::TextSpeed::level()!=initial)isla::TextSpeed::change(initial-isla::TextSpeed::level());
+    }
     waitFor(Give);
     checkCircusHelmet(game);
     game.click({170,175},true);

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.146 · Respuesta del casco en la carpa
+
+[El menú y la voz](research/circo.md#respuesta-del-casco) conservan el salto de línea y el tiempo de lectura de la respuesta afirmativa. Ambas líneas comparten una zona de 251 × 16 píxeles. El importador incluye las dos descripciones exteriores de la carpa para conservarlas al regenerar los textos.
+
+Windows superó las 18 pruebas. Chromium confirmó el resaltado de ambas líneas, la selección en el borde, la cacerola, el cobro y la compra del mapa. Los 503 cambios de sala y sus tiempos coinciden en Windows y web con las dos paletas. Frente a 0.62.145 ambos recorridos salen de la carpa diez pasos más tarde.
+
+Queda contrastar las zonas de los hermanos al entregar la cacerola y la selección de puntos de paso del mirador.
+
 ## 0.62.145 · Límites del puntero en los diálogos
 
 El puente usa las posiciones de SC 32 y conserva en una línea el insulto de 316 píxeles. La fuente de diálogos vuelve a mostrar el símbolo ™ con el glifo 15. [El detector de DOS](research/reloj_guiones.md#límites-de-los-verbos-de-texto) confirma los bordes en 1.072 consultas de 67 rectángulos.

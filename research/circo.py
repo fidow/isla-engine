@@ -8,6 +8,9 @@ def group(key,first,last=None,script=207):
     entries=catalog[f'051:LS#{script:04}']
     for i in range(first,(first if last is None else last)+1):
         name=key if last is None else key+str(i-first+1)
+        if name=='haveHelmet':
+            lines[name]=[p.replace('{espacio}','\n') for p in entries[i]]
+            continue
         lines[name]=[re.sub(r' *\{espacio\} *',' ',p).replace('{numero_100}','{pago}') for p in entries[i]]
 group('discussion',0,9)
 group('attention',10,14)
@@ -29,6 +32,9 @@ group('invalid',2,script=200)
 group('echo',0,1,202)
 group('argument',0,22,205)
 group('farewell',0,9,206)
+paid,look=catalog['052:OC#0621']
+lines['tentLook']=look
+lines['tentPaid']=paid
 output=root/'game/dialogues/circo.json'
 if '--check' in sys.argv:
     if json.loads(output.read_bytes())!=lines:

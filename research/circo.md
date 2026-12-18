@@ -25,3 +25,11 @@ LS 207 ordena la acción 8 durante la segunda frase de los hermanos en 0E0C y la
 En LS 202 Guybrush se acerca a (327,121), mira a la derecha y dice «ECO». Después de terminar la frase hay cuatro pausas. El segundo «eco» se imprime sin esperar su final, de modo que puede verse durante el regreso al cañón. El motor lo sitúa junto al punto de origen. El guion imprime como actor 255 sin coordenadas explícitas, así que la posición exacta del texto queda por contrastar.
 
 En 0ECF LS 207 manda al actor a (318,122), lo gira al frente y espera otros tres pasos antes de LS 203. Las comprobaciones de esta secuencia están en `tests/pueblo.cpp`.
+
+## Respuesta del casco
+
+LS 207 contiene dos espacios después de «idiota», FE 08 y cinco espacios antes de «creéis». El importador conserva las sangrías y representa FE 08 con un salto de línea. La primera fila ocupa 251 píxeles desde x=0 y la segunda 101, con el primer carácter visible tras 20 píxeles de sangría. B70A usa un único rectángulo de x=0 a 250 e y=153 a 168, ambos inclusive.
+
+[El ensayo de DOS](puntero.py) resuelve el verbo 121 a través de SC 14 en 00F7 y ejecuta el ajuste de texto desde la posición horizontal 179 del protagonista. El último espacio de la primera línea se convierte en retorno y los cinco espacios iniciales de la segunda en caracteres de relleno. El control 08 y el relleno cuentan en el reloj. El contador mide 60 unidades más 69 veces el incremento de lectura. En el nivel 6 son 267 unidades, 45 ciclos o 135 pasos del motor.
+
+La prueba de Windows compara las diez velocidades y el extremo inferior derecho. En Chromium se comprueban los colores de ambas líneas y los clics a cada lado del borde. Para volver a verificar la importación de los diálogos de las salas 51 y 52 se puede ejecutar `python research/circo.py --check`.

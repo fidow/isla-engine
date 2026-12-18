@@ -21,12 +21,22 @@ struct Show {
     void change(Phase next){phase=next;ticks=0;}
     void say(Cue cue,int who=3){
         for(auto text:script.at(cue)){
+            // Al hablar se sustituye el último espacio por el salto. DOS cuenta
+            // el control 08 y la sangría aunque no dibuje esos caracteres.
+            int duration=0;
+            if(cue==Cue::haveHelmet){
+                auto split=text.find(U" \n");
+                if(split!=text.npos){
+                    text.erase(split,1);
+                    duration=isla::TextSpeed::ticks(int(text.size()));
+                }
+            }
             auto at=text.find(U"{pago}");
             if(at!=text.npos){
                 auto amount=std::to_string(fee);
                 text.replace(at,6,std::u32string(amount.begin(),amount.end()));
             }
-            lines.say(who==1?Voice::Player:Voice::Other,std::move(text),who);
+            lines.say(who==1?Voice::Player:Voice::Other,std::move(text),who,duration);
         }
     }
     void exchange(Cue first,Cue last,int actor=3){

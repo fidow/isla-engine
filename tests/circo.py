@@ -131,7 +131,16 @@ with sync_playwright() as pw:
     press('Escape')
     press('1')
     press('Escape')
-    press('2')
+    first,second=lines['haveHelmet'][0].split('\n')
+    assert (width(first),width(second))==(251,101)
+    option=set(ink(first,0,153))|set(ink(second,0,161))
+    for x,y,active in [(251,153,False),(250,153,True),(250,168,True),(251,168,False),(0,169,False)]:
+        canvas.hover(position=point(x,y))
+        visible(f'circus-helmet-{x}-{y}',dict.fromkeys(option,palette[14 if active else 2]))
+    click(251,168)
+    visible('circus-helmet-outside',dict.fromkeys(option,palette[2]))
+    click(250,168)
+    page.wait_for_timeout(250)
     press('Escape')
     snap('circus-give')
     # LS 200. La misma negativa debe salir de la boca del destinatario.
