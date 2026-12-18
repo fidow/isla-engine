@@ -11,6 +11,8 @@ struct PlazaGate {
     Pinchos pinchos;
     bool opened=false,mushrooms=false;
     bool held=false,latched=false,signedArt=false;
+    // SC 43, 0180–0187. Ocho cesiones antes de colocar al mono en 139.
+    static constexpr int arrivalDelay=isla::ScriptClock::cycles(8);
     int frame=0,arrival=0;
     Actor ape{monkey,{208,134},Right,{}};
     static bool here(L l){return l==L::HellHall||l==L::Plaza||l==L::Sanctuary;}

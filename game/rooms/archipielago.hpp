@@ -156,6 +156,19 @@ struct Atlas {
     HermanVisit visitor;
     VillageVisit tribe;
     PlazaGate gate;
+    std::optional<isla::RoomWalk> plazaWalk;
+    void enterPlaza(Actor& hero,L& room,GroveVisit& visit,Point from,Point to){
+        enter(hero,room,L::Plaza,Foot,from,visit);
+        hero.facing=Front;
+        auto& motion=plazaWalk.emplace();
+        motion.reset(hero,plaza::scene);
+        motion.go(hero,terrain(room),to);
+    }
+    void cancelEntry(Actor& hero){
+        if(!plazaWalk)return;
+        plazaWalk.reset();
+        hero.walkFrame=-1;
+    }
     Catacombs caves;
     NavigatorTalk navigatorTalk;
     GhostVisit ghosts;
@@ -308,6 +321,7 @@ struct Atlas {
             visitor.exit();
             visitor.fortDone=false;
         }
+        cancelEntry(hero);
         sector=b;l=next;
         hero.pos=nearest(terrain(l),dest).point;hero.path.clear();hero.tick=0;
         if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){
@@ -329,7 +343,7 @@ struct Atlas {
         else if(id==847)enter(hero,l,L::West,Foot,{115,58},visit);
         else if(id==185||id==122)enter(hero,l,L::Terrace,Foot,id==185?terrace::approach247:terrace::approach246,visit);
         else if(id==247||id==52){
-            enter(hero,l,L::River,Foot,id==247?river::approach185:Point{164,137},visit);
+            enter(hero,l,L::River,Foot,id==247?river::approach185:river::approach186,visit);
             if(!water.noticedSun)CrackPuzzle::say(text,"riverHeat");
         }
         else if(id==246)enter(hero,l,L::Summit,Foot,summit::approach122,visit);
@@ -345,8 +359,8 @@ struct Atlas {
         }
         else if(id==123||id==127)shot.act(id,order,hero,text,art.angle);
         else if(id==64){
-            enter(hero,l,L::Plaza,Foot,{224,136},visit);
-            gate.arrival=visit.fed==5&&!gate.latched?8:0;
+            enterPlaza(hero,l,visit,plaza::approach139,{224,136});
+            gate.arrival=visit.fed==5&&!gate.latched?PlazaGate::arrivalDelay:0;
             if(gate.arrival)visitor.plazaSeen=true;
             gate.ape.pos=nearest(terrain(l),plaza::approach139).point;
             gate.ape.path.clear();gate.ape.facing=Right;
@@ -363,7 +377,7 @@ struct Atlas {
             CrackPuzzle::say(text,id==163?"rockTake":water.identified?"rockKnown":"rockUnknown");
             collect(l,text);
         }
-        else if(id==61||id==69)enter(hero,l,L::Pond,Foot,{150,143},visit);
+        else if(id==61||id==69)enter(hero,l,L::Pond,Foot,pond::approach575,visit);
         else if(id==575)enter(hero,l,L::Center,Foot,{227,162},visit);
         else if(id==843)inspectOptic(order,text);
         else if(id==844||id==845||id==846||id==848)fortAction(hero,id,order,text);

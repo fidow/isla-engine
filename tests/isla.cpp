@@ -1531,7 +1531,41 @@ static void checkHandle(bool trace){
         for(int i=1;i<=6;++i)CHECK(h.step(hero,*screen,true)==(i==6));
     }
 }
+static void plazaEntries(bool trace){
+    for(int id:{64,733}){
+        auto game=debug::create(debug::destinations[debug::EarStart]);
+        auto& land=game->landing;
+        auto& hero=game->hero;
+        game->location=id==64?Location::East:Location::Sanctuary;
+        land.atlas.visitor.plazaSeen=true;
+        land.atlas.gate.latched=id==733;
+        land.pending=id;land.order=Verb::Walk;
+        land.finish(hero,game->location);
+        CHECK(game->location==Location::Plaza&&land.atlas.plazaWalk);
+        CHECK((hero.pos==(id==64?Point{167,126}:Point{813,85})));
+        int tick=0;
+        for(;tick<150;++tick){
+            if(trace&&tick%3==0)
+                std::cout<<id<<' '<<tick<<' '<<hero.pos.x<<' '<<hero.pos.y<<' '<<int(hero.facing)<<std::endl;
+            if(!land.atlas.plazaWalk)break;
+            land.step(hero,game->location);
+        }
+        CHECK(tick==(id==64?21:48));
+        CHECK(!land.atlas.plazaWalk&&hero.path.empty());
+        CHECK((hero.pos==(id==64?Point{224,136}:Point{790,104})));
+        game->location=id==64?Location::East:Location::Sanctuary;
+        land.pending=id;land.order=Verb::Walk;
+        land.finish(hero,game->location);
+        for(int t=0;t<3;++t)land.step(hero,game->location);
+        CHECK(land.atlas.plazaWalk&&hero.walkFrame>=0);
+        const auto before=hero.pos;
+        land.click({190,132},false,hero,game->actions,id==64?0:640,game->location);
+        CHECK(!land.atlas.plazaWalk&&hero.walkFrame==-1&&hero.pos==before);
+    }
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--entradas-plaza"){plazaEntries(true);return 0;}
+    plazaEntries(false);
     if(argc==2&&std::string_view(argv[1])=="--manija"){checkHandle(true);return 0;}
     checkHandle(false);
     if(argc==2&&std::string_view(argv[1])=="--reloj-meathook"){houseClock(true);return 0;}

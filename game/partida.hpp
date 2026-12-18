@@ -676,7 +676,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(companion){
             auto& gate=game->landing.atlas.gate;
             if(room!=12||m.fed!=5||!(in>>tag>>gate.arrival>>gate.ape.pos.x>>gate.ape.pos.y)
-               ||tag!="COMPANION"||gate.arrival<0||gate.arrival>8||!valid(departure::plaza::scene,gate.ape.pos))return {};
+               ||tag!="COMPANION"||gate.arrival<0||gate.arrival>departure::PlazaGate::arrivalDelay||!valid(departure::plaza::scene,gate.ape.pos))return {};
             in>>std::ws;
         }
         if(!in.eof()){

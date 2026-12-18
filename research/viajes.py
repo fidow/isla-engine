@@ -1,0 +1,101 @@
+"""Órdenes loadRoomWithEgo de los discos y trayectos de entrada a la explanada."""
+import json
+from struct import pack, unpack_from
+import subprocess
+import sys
+from unicorn.x86_const import UC_X86_REG_DI, UC_X86_REG_BP
+
+from marcha import Original, ROOT, prepare, order, require
+from profundidad import table
+from reloj_mirador import DS, message_clock
+from sonda_cuevas import project
+
+
+def transitions():
+    cpu, records, run, word, _ = message_clock()
+    cpu.mem_write(DS+0x7732, pack('<H', 1))
+    rows = json.loads((ROOT/'research/conexiones.json').read_bytes())
+    direct = [r for r in rows if r.get('directo')]
+    require(len(direct) == 26, len(direct))
+    count = dynamic = 0
+    for row in rows:
+        if 'entrada' not in row:
+            continue
+        name = row['bloque']
+        raw = records[row['archivo'], name][2]
+        pc = int(row['posicion'], 16) + {'OC': 0, 'SC': 6, 'LS': 7}[name[:2]]
+        variable = not isinstance(row['entrada'], int)
+        if variable:
+            require((name, row['entrada'], row['destino']) ==
+                    ('SC_0118', 'Local[0]', 'Local[1]'), row)
+        require(raw[pc] == (0xe4 if variable else 0x24), row)
+        cpu.mem_write(0x40000, raw[pc:pc+9])
+        for case in (direct if variable else [row]):
+            entry, room = case['entrada'], case['destino']
+            if variable:
+                cpu.mem_write(DS+0x6000, bytes(1))
+                cpu.mem_write(DS+0x6240, pack('<HH', entry, room))
+                dynamic += 1
+            else:
+                count += 1
+            cpu.mem_write(DS+0x6f5a, pack('<HH', 0, 0x4000))
+            # Detener 7B16 antes de cargar otra sala. DI y [BP-6] son la marcha posterior.
+            run(0x64fe, 0x7b87)
+            bp = cpu.reg_read(UC_X86_REG_BP)
+            target = [cpu.reg_read(UC_X86_REG_DI), word(bp-6)]
+            require(word(0x777c) == entry and cpu.mem_read(DS+0x5be8, 1)[0] == room
+                    and target == (row['caminar'] or [65535, 65535]), (row, target))
+            physical = 58 if room >= 200 else room
+            obj = records[physical, f'OC_{entry:04}'][2]
+            scene = json.loads((ROOT/f'game/rooms/{physical:04}.json').read_bytes())
+            door = next(o for o in scene['objects'] if o['id'] == entry)
+            require(tuple(door['approach']) == unpack_from('<hh', obj, 13)
+                    and door['facing'] == obj[17] & 3, (room, entry))
+    require((count, dynamic) == (156, 26), (count, dynamic))
+    print('OK 156 viajes fijos y 26 pares de entrada y sala en SC 118')
+    # SC 43 espera ocho ciclos antes de comprobar si Guybrush sigue en la sala.
+    companion = records[21, 'SC_0043'][2][6:]
+    require(companion[0x180:0x188] == bytes([0x80])*8, 'espera del mono')
+    require(companion[0x1a1:0x1a8] == bytes.fromhex('2d 02 0c 0e 02 8b 00'), 'entrada por 139')
+    cpu.mem_write(0x40000, companion)
+    for room, expected in ((12, 0x194), (5, 0x1a8)):
+        cpu.mem_write(DS+0x5be8, bytes([room]))
+        cpu.mem_write(DS+0x6f5a, pack('<HH', 0x188, 0x4000))
+        for _ in range(2):
+            run(0x64fe, 0x652a)
+        require(word(0x6f5a) == expected, ('SC 43', room, word(0x6f5a)))
+    return [r for r in direct if r['destino'] == 12]
+
+
+def walk_in(row):
+    room = json.loads((ROOT/'game/rooms/0012.json').read_bytes())
+    door = next(o for o in room['objects'] if o['id'] == row['entrada'])
+    x, y = door['approach']
+    facing = door['facing'] ^ 1
+    vm = prepare(x, y, facing, 12, 0)
+    cpu = vm.cpu
+    cpu.mem_write(vm.DS+0x2e92, bytes([1]))
+    for i in range(9, 13):
+        cpu.mem_write(0x42001+20*i+17, bytes([128 if row['objeto'] == 64 else 0]))
+    cpu.mem_write(0x43006, table(Original(), room['scaling'][0]))
+    cpu.mem_write(vm.DS+0x6fb2, pack('<HH', 0, 0x4300))
+    x, y, zone = project(vm, x, y)
+    for address in (0x4f55, 0x3109, 0x3123):
+        cpu.mem_write(vm.DS+address, bytes([zone]))
+    for address, value in ((0x3d1c, x), (0x3d90, y), (0x38c4, room['areas'][zone]['scale']),
+                           (0x4fc2, 8), (0x4ffe, 2)):
+        cpu.mem_write(vm.DS+address, pack('<H', value))
+    yield row['objeto'], 0, x, y, facing
+    for tick, frame in enumerate(order(vm, *row['caminar']), 1):
+        yield row['objeto'], 3*tick, *frame[:3]
+
+
+if __name__ == '__main__':
+    entries = transitions()
+    if len(sys.argv) > 1:
+        result = subprocess.check_output([sys.argv[1], '--entradas-plaza'], text=True)
+        expected = [frame for row in sorted(entries, key=lambda e: e['objeto']) for frame in walk_in(row)]
+        require(len(expected) == 25, len(expected))
+        for frame, line in zip(expected, result.splitlines(), strict=True):
+            require(frame == tuple(map(int, line.split())), (frame, line))
+        print('OK dos posiciones iniciales y 23 ciclos de marcha en la explanada')

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.196 · Entradas a la explanada
+
+Guybrush recorre la distancia desde la entrada en lugar de aparecer al final. Se comprobaron [23 ciclos de marcha](docs/motor.md#la-explanada) y la interrupción mediante una nueva orden. El mono espera ocho ciclos del guion al llegar y conserva la espera pendiente al cargar. El [contraste de viajes](research/README.md#viajes-con-guybrush) cubre los argumentos de las 156 llamadas fijas y 26 combinaciones de la llamada indirecta de SC 118.
+
+Windows superó las 20 pruebas. Los dos finales coinciden en Windows y web con VGA y EGA. Se mantienen las 87 ubicaciones y las 178 conexiones recorridas. Las dos entradas desde el este y una desde el santuario añaden 90 pasos en cada recorrido respecto a 0.62.195.
+
 ## 0.62.195 · Primer plano al abrir la jaula
 
 El [primer plano de Guybrush](research/meathook.md#primer-plano-y-vuelta-a-la-escena) usa los tiempos del planificador de DOS. Se compararon las seis imágenes y las 48 peticiones de sonido durante 144 pasos. Si se invierte el orden de los guiones en la prueba de DOS, el plano termina tres pasos antes. Escape sólo salta la primera apertura.

@@ -16,8 +16,8 @@ report=analyse()
 totals=report['resumen']
 assert totals['pendientes']==totals['con_logica_por_revisar']
 assert len(report['sin_instrucciones'])==466 and len(report['solo_fin'])==31
-assert totals['solo_recursos']==len(report['solo_recursos'])==10
-assert '33/LS_0203' in report['solo_recursos'] and '44/EN' not in report['solo_recursos']
+assert totals['solo_recursos']==len(report['solo_recursos'])==11
+assert '33/LS_0203' in report['solo_recursos'] and '44/EN' in report['solo_recursos']
 remaining=set(report['individuales']).union(*(g['bloques'] for g in report['familias']))
 assert len(remaining)==totals['pendientes']
 assert remaining.isdisjoint(report['sin_instrucciones']+report['solo_fin'])

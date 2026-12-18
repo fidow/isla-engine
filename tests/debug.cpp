@@ -3007,15 +3007,16 @@ int main(int argc,char** argv){
     if(!travel(231,96,12))return 156;
     {
         auto& gate=island->landing.atlas.gate;
-        if(gate.arrival!=8||!island->landing.atlas.visitor.plazaSeen)return 231;
+        // Al terminar los siete ciclos de marcha queda un ciclo para el mono.
+        if(gate.arrival!=3||!island->landing.atlas.visitor.plazaSeen)return 231;
         auto original=gate.ape.pos;
-        run(3);
+        run(1);
         auto saved=saveGame(*island);
         auto copy=lookout::loadGame(saved);
-        if(!copy||copy->landing.atlas.gate.arrival!=5||copy->landing.atlas.gate.ape.pos!=original)return 232;
-        auto at=saved.find(" COMPANION 5 ");
-        if(at==std::string::npos||lookout::loadGame(std::string(saved).replace(at+11,1,"9")))return 233;
-        run(5);
+        if(!copy||copy->landing.atlas.gate.arrival!=2||copy->landing.atlas.gate.ape.pos!=original)return 232;
+        auto at=saved.find(" COMPANION 2 ");
+        if(at==std::string::npos||lookout::loadGame(std::string(saved).replace(at+11,1,"25")))return 233;
+        run(2);
         if(gate.arrival||gate.ape.pos!=original)return 234;
     }
     for(int n=0;n<5&&island->hero.pos.x<550;++n){

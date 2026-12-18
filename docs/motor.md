@@ -316,6 +316,10 @@ Usa el destino 4 para repetir el encuentro, el 5 para explorar la choza y el 6 p
 
 ### La explanada
 
+Guybrush entra desde el este por el objeto 139 y camina de (167,126) a (224,136) en siete ciclos. Si lo sigue el mono, SC 43 espera ocho ciclos para situarlo en esa entrada. Al acabar la marcha de Guybrush aún faltan tres pasos del motor para que aparezca. El campo `COMPANION` conserva la espera restante al guardar. Al volver del santuario, el objeto 160 está en (813,84). La proyección al suelo lo coloca en (813,85) y tarda dieciséis ciclos en alcanzar (790,104). Una nueva orden interrumpe el recorrido. Los puntos de entrada del río y la charca también proceden de los objetos de sus salas.
+
+[viajes.py](../research/viajes.py) contrasta las dos entradas y cada ciclo de marcha con las rutinas originales. Ejecutar `python research/viajes.py build/isla-windows-x64/Release/prueba_isla.exe` después de compilar las pruebas. Se usa una explanada sin visita de Herman para aislar la marcha.
+
 Con **F8 → Ídolo → 1** empiezas en el mapa este. El mono ya ha comido cinco plátanos, la barca espera en la playa este y la fruta del poblado ya está recogida. Todavía faltan las dos últimas piezas de fruta en la ruta normal.
 
 1. Pulsa en la explanada, en la parte derecha del mapa. Avanza hacia la derecha hasta los tótems. El destino 3 te deja directamente junto a ellos.

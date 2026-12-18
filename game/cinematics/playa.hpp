@@ -179,6 +179,7 @@ struct Landing {
         if(PlazaGate::here(where)){
             p.x+=camera;
             auto& gate=atlas.gate;
+            atlas.cancelEntry(hero);
             auto obj=gate.hit(where,p,atlas.tribe);
             order=obj&&secondary?gate.prefer(obj->id):actions.selected;
             gateItem=obj&&order==Verb::Use?selectedItem:0;
@@ -313,7 +314,7 @@ struct Landing {
             else if(id==139&&walk)atlas.enter(hero,where,Location::East,Atlas::Foot,east::approach64,visit);
             else if((id==138||id==160)&&walk&&gate.latched&&!gate.opened)
                 atlas.enter(hero,where,Location::Sanctuary,Atlas::Foot,{186,120},visit);
-            else if(id==733&&walk)atlas.enter(hero,where,Location::Plaza,Atlas::Foot,{790,104},visit);
+            else if(id==733&&walk)atlas.enterPlaza(hero,where,visit,plaza::approach160,{790,104});
             else gate.interact(id,order,hero,text,atlas.tribe,item);
             return;
         }
@@ -506,6 +507,10 @@ struct Landing {
                 else if(where==Location::Maze){
                     atlas.caves.stepMaze(hero,pending);
                     if(atlas.caves.blockedTicks||atlas.caves.crossing(pending))break;
+                }else if(where==Location::Plaza&&atlas.plazaWalk){
+                    auto& motion=*atlas.plazaWalk;
+                    motion.step(hero,plaza::scene,atlas.terrain(where));
+                    if(!motion.moving(hero))atlas.cancelEntry(hero);
                 }else hero.step(8,2);
                 if(atlas.magnet.interrupt(hero,where,text)){pending=selectedItem=0;break;}
                 if(pending&&hero.path.empty()){
