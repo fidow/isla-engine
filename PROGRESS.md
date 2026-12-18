@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.157 · Giro y última zancada del muelle
+
+Se corrigió el fotograma que se muestra al girar y terminar un tramo en el mismo ciclo. Si Guybrush cambia de destino y sigue en la misma dirección, mantiene el ritmo de la zancada. La [sonda del muelle](research/marcha_sala.md) contrasta las capas del traje en 263 recorridos y prueba 6.840 cambios de destino en ambas direcciones del paseo.
+
+Los cambios de destino coinciden con DOS en 627.891 ciclos y 634.731 selecciones de capa y celda. Windows superó las 18 pruebas. Chromium verificó la presentación, el regreso al muelle y el transeúnte. Las dos partidas completas conservan el orden y los tiempos de los 503 cambios de sala de 0.62.156 en Windows y web, tanto en VGA como en EGA.
+
+Queda comprobar el dibujo del personaje tras aplicar la escala y las máscaras del muelle.
+
 ## 0.62.156 · Marcha del muelle
 
 El muelle y el mirador comparten el cálculo de las rutas, el giro y la marcha a escala variable. En la sala 33 la [comparación con DOS](research/marcha_sala.md) coincide en 159 recorridos y 14.034 ciclos. El descenso inicial tarda 131 ciclos. Las pruebas del mirador mantienen las 460 órdenes de orientación y los 32.628 casos de interrupción sin diferencias.

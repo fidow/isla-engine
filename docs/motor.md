@@ -4,7 +4,7 @@
 
 El mirador y el muelle comparten [RoomWalk](../engine/animation/room_walk.hpp). Al entrar, `reset` fija la zona inicial. La orden `go` proyecta la meta y prepara los tramos. Cada llamada a `step` avanza un paso de simulación. La velocidad se calcula con la escala de la zona activa, incluso si se cruza una frontera durante un mismo ciclo. La consulta `moving` incluye el giro final necesario para interactuar.
 
-El [contraste de la sala 33](../research/marcha_sala.md) compara posición, orientación y fin de marcha. Las salas que todavía llaman a `Actor::step` directamente conservan su movimiento anterior.
+El [contraste de la sala 33](../research/marcha_sala.md) compara posición, orientación, fin de marcha y las capas del traje. El [último paso](../research/marcha_sala.md#última-zancada-e-interrupciones) conserva el fotograma del giro hasta que empieza el reposo. Las salas que todavía llaman a `Actor::step` directamente conservan su movimiento anterior.
 
 ## Cámara del muelle
 

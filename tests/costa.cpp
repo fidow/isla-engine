@@ -516,6 +516,31 @@ int main(int argc,char** argv){
     lookoutEntrance(true,trace);
     if(trace)return 0;
     {
+        // Al cambiar de meta antes de un giro, la zancada en curso continúa.
+        for(int tick=1;tick<=5;++tick){
+            isla::Actor walker{guybrush,{9,76},Right};
+            isla::RoomWalk path;
+            path.reset(walker,dock::scene);
+            path.go(walker,dock::scene,{990,113});
+            for(int i=0;i<tick;++i)path.step(walker,dock::scene);
+            path.go(walker,dock::scene,{48,124});
+            for(int i=tick;i<6;++i)path.step(walker,dock::scene);
+            CHECK((walker.pos==Point{11,76}&&walker.sampleLayers(guybrush)[0]==7));
+        }
+        // La última zancada cruza el borde y termina con un giro hacia el fondo.
+        isla::Actor actor{guybrush,{566,132},Front};
+        isla::RoomWalk movement;
+        movement.reset(actor,dock::scene);
+        movement.go(actor,dock::scene,{782,130});
+        for(int i=0;i<99;++i)movement.step(actor,dock::scene);
+        CHECK((actor.pos==Point{782,130}&&actor.facing==Back&&movement.moving(actor)));
+        auto walking=actor.sampleLayers(guybrush);
+        CHECK(walking[0]==18&&walking[1]==-1);
+        for(int i=0;i<3;++i)movement.step(actor,dock::scene);
+        auto idle=actor.sampleLayers(guybrush);
+        CHECK(!movement.moving(actor)&&idle[0]==4&&idle[1]==5);
+    }
+    {
         Purse purse;
         purse.change(10,0);
         purse.spentFlags.fill(true);

@@ -9,6 +9,7 @@ struct WalkCycle {
     int phase=0;
 
     int arrival=-1,turnTicks=0;
+    bool keepFrame=false;
 
     // Una nueva orden cambia la trayectoria, pero no reinicia el reloj.
     int elapsedInCycle()const{
@@ -17,13 +18,16 @@ struct WalkCycle {
     }
     void redirect(Actor& actor,int facing,bool stationary){
         int elapsed=elapsedInCycle();
+        bool walking=keepFrame||phase>=3||phase<0;
         *this={};
         arrival=facing;
-        actor.walkFrame=-1;
+        // BD0C cambia la meta sin reiniciar la acción si continúa la marcha.
+        keepFrame=walking&&!stationary&&actor.walkFrame>=0&&!actor.gesture.sinceWalk;
+        if(!keepFrame)actor.walkFrame=-1;
         if(stationary)turnTicks=3-elapsed;
         else if(elapsed&&!actor.path.empty()){
             leg.begin(actor.pos,actor.path.front());
-            actor.walkFrame=0;
+            if(!keepFrame)actor.walkFrame=0;
             phase=elapsed;
         }
     }
@@ -98,10 +102,11 @@ struct WalkCycle {
         }
         if(!phase){
             leg.begin(actor.pos,actor.path.front());
-            actor.walkFrame=0;
+            if(!keepFrame)actor.walkFrame=0;
         }
         if(++phase%3)return;
-        bool firstStep=phase==3,restart=firstStep;
+        bool firstStep=phase==3,restart=firstStep&&!keepFrame;
+        keepFrame=false;
         for(;;){
             auto facing=actor.facing;
             actor.facing=turn(actor.facing,leg.velocity);
@@ -111,11 +116,15 @@ struct WalkCycle {
             }
             if(restart)updateLayers(actor,2);
             actor.pos=leg.advance(actor.pos,scale());
+            // La última zancada sigue visible hasta la orden de reposo.
+            // También se reinicia al girar y completar el tramo en un ciclo.
+            auto frame=restart?0:actor.walkFrame+1;
             if(actor.pos!=leg.to){
-                actor.walkFrame=restart?0:actor.walkFrame+1;
+                actor.walkFrame=frame;
                 return;
             }
             if(waitOnShortLeg&&firstStep&&actor.path.size()==1){
+                actor.walkFrame=frame;
                 phase=-3;
                 return;
             }
@@ -127,6 +136,7 @@ struct WalkCycle {
             }
             if(actor.path.size()==1&&actor.path.front()==actor.pos){
                 // Llegada al destino en el propio borde. No hay un giro adicional.
+                actor.walkFrame=frame;
                 phase=-3;
                 return;
             }
