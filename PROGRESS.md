@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.193 · El cierre de la jaula de Meathook
+
+El loro sigue animado hasta que Meathook alcanza la manija. El descenso de la puerta y el movimiento del personaje se conservan al avanzar las frases con el ratón. Se verificaron [22 ciclos de marcha y 25 alturas de la puerta](docs/motor.md#reclutar-a-meathook).
+
+Windows superó las 20 pruebas. Los dos finales coinciden en Windows y web con VGA y EGA. Respecto a 0.62.192 se vuelve a la costa 144 pasos después en ambos recorridos y se alcanza el mapa en el mismo instante. Chromium también superó la prueba de huida, reclutamiento y regreso.
+
 ## 0.62.192 · Animaciones y respuestas en casa de Meathook
 
 El fondo evita repetir la imagen anterior y el loro alterna sus dos imágenes con pausas variables. Los [seis menús de Meathook](docs/motor.md#reclutar-a-meathook) comparten el generador con ambas animaciones. Se conserva la fase de cada una al guardar y cargar.

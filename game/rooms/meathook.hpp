@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/vudu.hpp"
+#include "engine/animation/room_walk.hpp"
 #include "engine/inventory/actions.hpp"
 
 namespace lookout::hook {
@@ -33,14 +34,15 @@ struct House:BranchDialogue {
                 birdWait=blink+isla::ScriptClock::delay(50+draw(101));
         }
     } animation;
+    enum class JoinStep { Touch, Approach, Believe, Handle, Close, Talk };
+    JoinStep join=JoinStep::Touch;
+    isla::RoomWalk hostWalk;
+    bool cageSound=false;
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
     void animate(isla::ScriptRandom& draw){
         if(phase==Phase::CloseUp){animation={};return;}
         bool bird=phase==Phase::Bird||(phase==Phase::Flee&&birdVisible);
-        // LS 205 detiene LS 202 después de «No me lo creo».
-        if(phase==Phase::Join&&speaking()){
-            const auto& text=pages.current().text;
-            bird=text==lines.at("squawk").front()||text==lines.at("believe").front();
-        }
+        if(phase==Phase::Join)bird=join<JoinStep::Close;
         animation.step(draw,!speaking()&&!menu.empty(),bird);
     }
     bool testing()const{return phase==Phase::Door||phase==Phase::Bird;}
@@ -190,14 +192,57 @@ struct House:BranchDialogue {
         }
         if(verb==Verb::Walk)return;
         birdVerb=-1;hero.facing=Back;hero.pose=12;
-        say("squawk");tell({"believe","bold","ashamed"});
+        phase=Phase::Join;join=JoinStep::Touch;tick=0;
+        host.path.clear();
+    }
+    // LS 205, 0019–00BB. El texto se puede adelantar sin omitir la marcha.
+    void advanceJoin(Actor& hero){
+        switch(join){
+        case JoinStep::Touch:
+            if(tick==2*cycle)say("squawk");
+            if(tick<2*cycle+isla::ScriptClock::delay(60))return;
+            pages.clear();hero.pose=0;
+            host.pos={137,140};host.facing=Right;
+            hostWalk.reset(host,scene);
+            hostWalk.go(host,scene,{275,130});
+            join=JoinStep::Approach;
+            return;
+        case JoinStep::Approach:
+            if(hostWalk.moving(host))return;
+            say("believe");join=JoinStep::Believe;
+            return;
+        case JoinStep::Believe:
+            if(speaking())return;
+            for(const auto& object:scene.objects)if(object.id==483){
+                hostWalk.go(host,scene,object.approach,object.facing);
+                break;
+            }
+            join=JoinStep::Handle;
+            return;
+        case JoinStep::Handle:
+            if(hostWalk.moving(host))return;
+            join=JoinStep::Close;tick=0;cageSound=true;
+            return;
+        case JoinStep::Close:
+            if(tick<26*cycle){
+                if(tick%cycle==0){
+                    birdDoor.pos.y=75+tick/cycle;
+                    cageSound=true;
+                }
+                return;
+            }
+            host.facing=hero.pos.x<host.pos.x?Left:Right;
+            join=JoinStep::Talk;
+            break;
+        case JoinStep::Talk:return;
+        }
+        tell({"bold","ashamed"});
         if(named)say("cheer",true);
         else{say("mister",true);say("meathook");say("mr",true);}
         say(tattoo?"kind":"nice",true);
         if(!tattoo){say("speaks");say("later",true);}
         say("decks",true);say("reallyNow");say("course",true);say("join");say("pack",true);
         say("thanks");
-        phase=Phase::Join;host.path={{275,130}};
     }
     const Hotspot* hit(Point p)const{
         for(auto& obj:scene.objects){
@@ -233,10 +278,14 @@ struct House:BranchDialogue {
         else pages.clear();
     }
     bool step(Actor& hero,Screen& s,bool fullCrew){
-        host.step();birdDoor.step();pages.step();++tick;
+        cageSound=false;
+        if(phase==Phase::Join&&(join==JoinStep::Approach||join==JoinStep::Handle))
+            hostWalk.step(host,scene);
+        else host.step();
+        birdDoor.step();pages.step();++tick;
         if(phase==Phase::Flee)return retreatStep(hero,s);
         if(phase==Phase::Arrive||phase==Phase::Lever||phase==Phase::WalkOut||phase==Phase::ReturnToDoor)hero.step();
-        if(phase==Phase::Join&&(!speaking()||pages.current().text!=lines.at("squawk").front()))hero.pose=0;
+        if(phase==Phase::Join&&join!=JoinStep::Talk){advanceJoin(hero);return false;}
         if(phase==Phase::Scream)birdDoor.pos.y=std::max(76,100-tick);
         if(phase==Phase::Join||phase==Phase::Exit)host.facing=Right;
         if(speaking()||!menu.empty())return false;
@@ -341,6 +390,7 @@ struct House:BranchDialogue {
         }
         else if(phase>=Phase::Door&&!leaving()){
             drawTile(481);
+            if(phase==Phase::Join&&join==JoinStep::Close&&tick<cycle)drawTile(483);
             if(animation.birdWait)drawTile(animation.birdImage());
             birdDoor.render(s,0,255,false);
             if(phase==Phase::Door&&tick<13){

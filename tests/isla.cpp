@@ -1475,7 +1475,44 @@ static void houseClock(bool trace){
         }
     }
 }
+static void checkHandle(bool trace){
+    using House=hook::House;
+    using Stage=House::JoinStep;
+    auto screen=std::make_unique<Screen>(hook::scene.colors,hook::scene.mask,font);
+    for(bool advance:{true,false}){
+        House h;
+        Actor hero{guybrush,{374,129},Back,{}};
+        h.phase=House::Phase::Bird;
+        h.birdDoor.pos.y=76;
+        h.host.pos={137,139};
+        isla::ScriptRandom draw;
+        h.animate(draw);
+        h.interact(486,Verb::Use,hero);
+        int sounds=0,steps=0,walking=0;
+        while(h.join!=Stage::Talk&&steps<600){
+            auto before=h.join;
+            if(advance&&h.speaking())h.pages.advance();
+            h.step(hero,*screen,true);
+            h.animate(draw);
+            ++steps;
+            CHECK((h.animation.birdWait>0)==(h.join<Stage::Close));
+            if(h.cageSound)++sounds;
+            if(before==Stage::Approach||before==Stage::Handle){
+                if(++walking%3==0&&trace&&advance)
+                    std::cout<<h.host.pos.x<<' '<<h.host.pos.y<<' '<<int(h.host.facing)<<'\n';
+            }
+            if(h.join==Stage::Close){
+                CHECK((h.host.pos==Point{299,130}));
+                CHECK(h.birdDoor.pos.y==std::max(76,75+h.tick/3));
+            }
+        }
+        CHECK(walking==66&&h.join==Stage::Talk&&sounds==26&&h.birdDoor.pos.y==100);
+        CHECK(h.speaking()&&h.pages.current().text==hook::lines.at("bold").front());
+    }
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--manija"){checkHandle(true);return 0;}
+    checkHandle(false);
     if(argc==2&&std::string_view(argv[1])=="--reloj-meathook"){houseClock(true);return 0;}
     houseClock(false);
     checkCrackEntrance();

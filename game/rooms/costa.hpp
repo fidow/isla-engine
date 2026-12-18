@@ -3632,6 +3632,7 @@ public:
                 leaveHouse();return;
             }
             house.animate(training.record.scriptRandom);
+            if(house.cageSound)effects.play(sounds::effect0007);
             if(previous!=house.phase){
                 using Phase=hook::House::Phase;
                 if(previous==Phase::Crank)effects.stop(sounds::effect0004);
