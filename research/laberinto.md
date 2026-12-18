@@ -93,7 +93,20 @@ Mientras la sonda está activa, la consulta devuelve la respuesta de confusión 
 
 Si el actor 9 termina en el ciclo N, LS 208 deja el resultado en N y LS 206 lo recoge en N+1. LS 207 ve el destino en N+2 si Guybrush está quieto. Para una puerta móvil cercana, indica el fondo en ese mismo ciclo. Para los demás destinos, ordena girar en N+5 y publica el rumbo entre N+6 y N+8 según la orientación inicial. Se verifican 64 combinaciones de giro, cuatro puertas cercanas y doce rechazos. Al colocar LS 206 en el turno 3 y dejar libre el primero, LS 208 termina antes de la consulta y el rechazo se detecta en N.
 
-Desde 0.62.172, el motor usa el orden de entrada para calcular la espera por intento. PROBE termina al elegir la salida y BEARING conserva la espera y orientación de LS 207. Se puede acertar la puerta mientras la cabeza aún gira. El ensayo no mide la distribución real de turnos al reiniciar los guiones tras cambiar de mitad. Falta comparar la trayectoria del actor 11, el cambio de posición del protagonista entre intentos y la reorientación al volver a caminar.
+Desde 0.62.172, el motor usa el orden de entrada para calcular la espera por intento. PROBE termina al elegir la salida y BEARING conserva la espera y orientación de LS 207. Se puede acertar la puerta mientras la cabeza aún gira. La distribución de turnos en una partida completa está pendiente. Las pruebas siguientes aíslan el cruce, el avance del actor 11 y la reorientación al caminar.
+
+### Búsqueda durante el cruce
+
+Desde 0.62.177 la misma prueba añade 60 cruces. Comienza en LS 202, 005E o 0091, con Guybrush detenido en X 304 o 336. Ejecuta las llamadas a LS 209 y LS 203, la espera de cámara y los arranques anidados de LS 200 o 201, LS 206 y LS 208. El ensayo suministra a la cámara las 40 franjas de ocho píxeles medidas por separado, omite el dibujo y la consulta de propiedad, y conserva las dos ramas que leen el bit 172. Fija como siguiente salida 509 o 510 en la mitad que se conserva, con tres ciclos de marcha para el actor 9. Se prueban las dos direcciones, tres pistas iniciales, cinco distribuciones de turnos y dos distancias.
+
+| Pista antes del cruce | Inicio de LS 206 | Entrega en Var[163] | Lectura por LS 207 |
+| --- | ---: | ---: | ---: |
+| 905 o 906 | 0 | 4 | 4 o 5 |
+| Puerta de la mitad retirada | 40 | 44 | 44 o 45 |
+
+LS 202 ocupa el turno 1 y LS 207 el 2 más los huecos ensayados. Si hay al menos dos libres antes de LS 207 en el primer caso, o tres en el segundo, LS 207 ve el destino en el mismo ciclo de la entrega. Con menos huecos lo ve en el siguiente. Una puerta próxima da el rumbo al leerla. Para el giro de frente a izquierda del ensayo se añaden cinco ciclos.
+
+El motor inicia la búsqueda al parar si la pista era 905 o 906. Al cambiar la pieza mantiene el resultado si sigue siendo accesible. Para las demás pistas espera al cambio de pieza. La prueba nativa de depuración comprueba que la salida elegida durante el desplazamiento sobrevive al cambio. El motor conserva el intervalo de un ciclo entre entrega y lectura. Falta rastrear los huecos reales, el sorteo de candidatos durante el desplazamiento y los intentos que continúan después del cambio de pieza.
 
 ### Orden de los intentos
 
@@ -190,7 +203,9 @@ El motor antes seleccionaba la imagen a partir del tiempo transcurrido desde que
 
 Con Guybrush de frente, las acciones 13 y 14 del [traje 92](../assets/animations/0092.json) usan las pistas 54 y 58 de la capa 3. Ambas recorren las celdas 7, 52, 51, 50, 11, 49 y 3. La acción 14 termina ahí, mirando a la derecha. La 13 continúa por 53, 7, 52 y 51 hasta mirar a la izquierda.
 
-La [prueba](../tests/ruta_pistas.hpp) busca los perfiles en las primeras 144 filas en el intervalo de las dos escalas de la sala. Prueba los desplazamientos de brazo de las celdas 6, 2 y 10 del traje 92 y los valores que cambian el [muestreo](escalado.md) de la cabeza. No consulta la pose ni la posición interna del actor. Reconoce el perfil final antes de buscar la cueva con el cursor. En el recorrido con la tripulación coteja la frase. En el recorrido con Herman no solicita el mensaje ni lo usa para elegir la salida. El propio juego conserva la primera explicación automática. Se comprueban trece entradas entre ambos recorridos, incluida la vuelta al vestíbulo.
+La [prueba](../tests/ruta_pistas.hpp) busca los perfiles en las primeras 144 filas en el intervalo de las dos escalas de la sala. Prueba los desplazamientos de brazo de las celdas 6, 2 y 10 del traje 92 y los valores que cambian el [muestreo](escalado.md) de la cabeza. No consulta la pose ni la posición interna del actor. Reconoce el perfil final antes de buscar la cueva con el cursor. En el recorrido con la tripulación coteja la frase. En el recorrido con Herman se prioriza el perfil y solo se consulta el inventario si no se reconoce ninguna orientación. El propio juego conserva la primera explicación automática. Se comprueban trece entradas entre ambos recorridos, incluida la vuelta al vestíbulo.
+
+En 0.62.177 la nueva secuencia de sorteos encadena cinco cruces inferiores antes de la primera cueva. Se amplió el límite de cuatro a doce y se mantiene la comprobación de «Ir a paso» con el cursor antes de cada cruce. Si no se distingue el perfil inicial se esperan 120 pasos adicionales. Cerca del borde, en (315,118), la indicación de fondo puede apuntar al paso por el que se acaba de entrar. La prueba intenta regresar por la unión a la misma altura y exige que el rótulo sea visible. La elección se basa en los píxeles y la última pulsación. Falta comparar la visibilidad de la cabeza en la entrada 508 de las piezas 1 y 11 con el original.
 
 En el editor, la [vista previa](../editor/recorrido.js) calcula la antigüedad de la pose a partir de los fotogramas anteriores. Al arrastrar el control de tiempo se obtiene la misma imagen sin tener que reproducir todo el cruce. La [comparación de cámara](../tests/camara_laberinto.py) contrasta los píxeles con el [recorrido nativo](../tests/camara_laberinto.cpp) mediante una suma de comprobación por imagen. Con las piezas 3 y 11 coinciden 626 imágenes entre ambos sentidos y los dos trajes.
 

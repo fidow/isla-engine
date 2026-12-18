@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.177 · El navegante busca la salida durante el cruce
+
+Cuando la pista era un pasadizo, la búsqueda empieza al detenerse Guybrush mientras la cámara se desplaza. Se conserva la salida si sigue siendo accesible al sustituir la otra mitad. La [prueba del planificador](research/laberinto.md#búsqueda-durante-el-cruce) comprueba 60 cruces y 80 secuencias de entrega y giro con el intérprete original. Queda medir qué turnos están libres en una partida completa.
+
+Windows superó las 20 pruebas. Los dos recorridos mantienen las salas de 0.62.176. La ruta de Herman tarda 1.344 pasos más en llegar al acantilado y la de la tripulación 807 más. El jugador automático ahora sigue cinco cruces consecutivos y vuelve a comprobar el rótulo del paso cuando la cabeza apunta al fondo junto a la unión. Coinciden los tiempos entre Windows y web con VGA y EGA. Se verificaron las 58 entradas al laberinto.
+
 ## 0.62.176 · Pasos breves durante el giro del navegante
 
 Si Guybrush vuelve a caminar y se detiene antes de que termine el giro, la cabeza mantiene el rumbo que estaba calculando. La indicación hablada y la animación conservan ese rumbo al recargar la partida. La [comparación con DOS](research/laberinto.md#reorientación-después-de-andar) abarca 108 secuencias y 4.908 ciclos en dos órdenes de ejecución.

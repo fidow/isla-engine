@@ -2954,10 +2954,16 @@ int main(int argc,char** argv){
         for(int i=0;i<100&&!m.pan;++i)island->step();
         if(!m.pan||island->hero.pos.x<=304||island->hero.pos.x>=336||
            island->hero.path.empty()||!saveGame(*island).empty())return 191;
+        int nextExit=0;
         for(int tick=0;tick<120;++tick){
+            if(m.searchedDuringPan){
+                if(!island->hero.path.empty()||!m.target||(nextExit&&nextExit!=m.target))return 239;
+                nextExit=m.target;
+            }
             if(m.pan!=120-tick||m.cameraLeft()!=8*(1+tick/3))return 191;
             run(1);
         }
+        if(!nextExit||m.searchedDuringPan||m.target!=nextExit)return 240;
         if(m.pan||!m.side||!island->hero.path.empty()||island->hero.pos.x<336)return 191;
     }
     island=create(destinations[CrossingStart]);

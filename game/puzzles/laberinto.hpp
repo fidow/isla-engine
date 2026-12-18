@@ -434,8 +434,15 @@ struct Catacombs {
         pan=panTicks;
         hero.walk(map,{side?336:304,hero.pos.y});
     }
+    bool searchedDuringPan=false;
     void advanceCamera(Actor& hero){
         hero.step(8,2);
+        // LS 202, 005E y 0091. LS 209 arranca LS 206 al parar en la
+        // otra mitad si la pista era un paso, antes de esperar a la cámara.
+        if(!searchedDuringPan&&hero.path.empty()&&!probeTicks&&crossing(target)){
+            guide(hero.pos);
+            searchedDuringPan=true;
+        }
         if(pan>1){--pan;return;}
         if(!hero.path.empty())return;
         // LS 203 espera tanto a la cámara como al actor antes de cambiar la pieza.
@@ -449,7 +456,11 @@ struct Catacombs {
         }
         int group=piece(left).group;
         if(side)left=roll(group,false,left);else right=roll(group,true,right);
-        rebuild();hero.pos=nearest(map,hero.pos).point;guide(hero.pos);
+        rebuild();hero.pos=nearest(map,hero.pos).point;
+        // LS 200/201 conservan la pista de la mitad que queda en pantalla.
+        auto exit=door(target);
+        if(!searchedDuringPan||!exit||!reachable(hero.pos,*exit))guide(hero.pos);
+        searchedDuringPan=false;
     }
     void finish(Actor& hero,L& room,int id,Verb order,Dialogue& text){
         if(room==L::Cliff){if(id==745)back(hero,room);return;}

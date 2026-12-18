@@ -61,7 +61,9 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     // La animación de búsqueda empieza como el giro al fondo. La cabeza
     // solo indica un rumbo cuando mantiene el mismo perfil al terminar.
     bool fromDoor=profile(3,224,320,true);
-    if(!fromDoor)r.check(profile(7),"Ver al navegante de frente al llegar");
+    // Si no se distingue el perfil inicial, dar tiempo a la búsqueda antes
+    // de consultar la indicación hablada desde el inventario.
+    if(!fromDoor&&!profile(7))r.run(120);
     auto settle=[&](bool reflected){
         constexpr int cells[]={51,3,7,11};
         int previous=-1,stable=0;
@@ -118,8 +120,9 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     // izquierda se llega al paso alto y con ella en el centro al bajo.
     // Si la guía manda regresar por la unión, repetir a la misma altura.
     int y=side==Front&&!profile(7,0,136)?117:53;
-    // Una rampa puede llevar a otro paso antes de mostrar la cueva.
-    for(int i=0;!volver&&i<4&&side!=Back;++i){
+    // La ruta inferior encadena cinco cruces antes de la primera cueva.
+    // Mantener un límite para detectar bucles y exigir el rótulo en cada paso.
+    for(int i=0;!volver&&i<12&&side!=Back;++i){
         model->pixels.fill(0xff000000);
         constexpr auto paso=U"Ir a paso";
         model->label(paso,{(320-model->textWidth(paso))/2,144},4);
@@ -137,6 +140,8 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         r.go(x,y,39);
         settle(x==3);
         side=readProfile(x==3);
+        // Junto a la unión puede señalar al fondo hacia el mismo paso.
+        if(side==Back)side=x==3?Right:Left;
     }
     bool nearLeft=!volver&&side==Right&&profile(3,0,64);
     int step=side==Left||side==Back?-16:16;
