@@ -748,7 +748,74 @@ static int verbosCuevas(bool dump){
     }
     return 0;
 }
+static bool salidaAnticipada(){
+    using namespace lookout::debug;
+    using namespace isla;
+    auto game=create(destinations[MazeStart]);
+    auto& m=game->landing.atlas.caves;
+    m.left=10;m.probeFacing=Right;m.random={825400200u,2539019475u};
+    m.enter(game->hero,game->location,true);
+    if(m.entry!=507||m.target!=906||m.probeTicks!=ScriptClock::cycles(16))return false;
+    for(int i=0;i<ScriptClock::cycles(5);++i)m.advanceGuide(game->hero);
+    auto saved=lookout::saveGame(*game);
+    auto start=saved.find(" TRIALS ");
+    if(start==std::string::npos)return false;
+    auto bad=saved;
+    bad.insert(start+8,"0 ");
+    if(lookout::loadGame(bad))return false;
+    auto copy=lookout::loadGame(saved);
+    if(!copy||lookout::saveGame(*copy)!=saved)return false;
+    auto& c=copy->landing.atlas.caves;
+    c.finish(copy->hero,copy->location,c.entry,Verb::Walk,copy->landing.text,true);
+    if(copy->location!=lookout::Location::HellHall||c.probeFacing!=Right||
+       c.random!=ScriptRandom{4031313906u,1286169689u})return false;
+    for(int i=0;i<ScriptClock::cycles(2);++i)m.advanceGuide(game->hero);
+    m.back(game->hero,game->location);
+    return m.random==ScriptRandom{1224208929u,747320702u};
+}
+static int interrumpirCuevas(){
+    using namespace lookout::debug;
+    using namespace lookout::departure;
+    int previous,facing;
+    unsigned first,second;
+    while(std::scanf("%d%u%u%d",&previous,&first,&second,&facing)==4){
+        if(previous<0||previous>2||facing<0||facing>3)return 1;
+        auto game=create(destinations[MazeStart]);
+        auto& m=game->landing.atlas.caves;
+        m.left=std::array{1,4,9}[previous];
+        m.random={first,second};m.probeFacing=isla::Direction(facing);
+        m.enter(game->hero,game->location,true);
+        int reloads=0;
+        while(m.probeTicks){
+            auto leave=[](auto& caves,auto hero){
+                auto room=lookout::Location::Maze;
+                isla::Dialogue text;
+                caves.finish(hero,room,caves.entry,isla::Verb::Walk,text,true);
+                return room==lookout::Location::HellHall&&!caves.searching()&&!caves.target;
+            };
+            auto test=m;
+            if(!leave(test,game->hero))return 2;
+            std::printf("%u %u %d ",unsigned(test.random.first),unsigned(test.random.second),int(test.probeFacing));
+            if(!m.walking(game->hero)){
+                auto saved=lookout::saveGame(*game);
+                auto copy=lookout::loadGame(saved);
+                if(!copy)return 3;
+                auto& restored=copy->landing.atlas.caves;
+                if(!leave(restored,copy->hero)||test.random!=restored.random||test.probeFacing!=restored.probeFacing)return 4;
+                ++reloads;
+            }
+            for(int j=0;j<isla::ScriptClock::cycles(1);++j){
+                m.advanceGuide(game->hero);
+                m.stepWalk(game->hero);
+            }
+        }
+        std::printf("%d\n",reloads);
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==1&&!salidaAnticipada()){std::fputs("LS 205: salida durante la búsqueda\n",stderr);return 1;}
+    if(argc==2&&std::string_view(argv[1])=="--interrumpir-cuevas")return interrumpirCuevas();
     if(argc==2&&std::string_view(argv[1])=="--verbos-cuevas")return verbosCuevas(true);
     if(argc==1&&verbosCuevas(false)){std::fputs("Verbos de las cuevas\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--serie-entradas")return serieEntradas(false);

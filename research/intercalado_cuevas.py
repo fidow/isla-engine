@@ -29,10 +29,10 @@ def doors(left, right):
 @lru_cache(None)
 def probe(active, start, end, candidate, facing):
     row = trial(active, scales, start, end, objects[candidate]["facing"], facing)
-    return len(row["frames"]), row["accepted"], row["frames"][-1][2]
+    return tuple(frame[2] for frame in row["frames"]), row["accepted"]
 
 
-def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=None, initial_facing=2):
+def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=None, initial_facing=2, samples=None):
     cpu, records, run, word, _ = message_clock(draw=True)
     segments = {n: 0x4000+0x80*(n-200) for n in (200, 201, 202, 203, 206, 208, 209)}
     for n, segment in segments.items():
@@ -42,6 +42,7 @@ def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=Non
     group = pieces[left-1]["group"]
     active = {0, 1, 3, *pieces[left-1]["areas"], *pieces[right-1]["areas"]}
     facing = initial_facing
+    headings = {}
     until = 0
 
     def w(addr, value):
@@ -98,7 +99,10 @@ def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=Non
             require(tick == until, (tick, until))
         if n == 208 and pc == 0:
             end = doors(variable(166), variable(167))[local]
-            duration, accepted, facing = probe(frozenset(active), (x, y), end, local, facing)
+            turns, accepted = probe(frozenset(active), (x, y), end, local, facing)
+            duration, facing = len(turns), turns[-1]
+            if samples is not None:
+                headings.update(enumerate(turns, tick+1))
             events.append((tick, n, local, duration, accepted))
             until = tick+duration
             b(0x4dce+9, 1)
@@ -127,6 +131,7 @@ def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=Non
     if arrival is not None:
         w(0x60cc, 206)
         w(0x6006, 0)
+    heading = initial_facing
     for tick in range(512):
         if arrival is not None:
             x, y = arrival[min(tick, len(arrival)-1)]
@@ -141,6 +146,11 @@ def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=Non
         run(0x3e8, 0x42f)
         run(0x43a, 0x442)
         run(0x649c, 0x64d7)
+        if samples is not None:
+            # Después del planificador, antes de mover los actores de este ciclo.
+            heading = headings.get(tick, heading)
+            registers = (unpack("<I", cpu.mem_read(DS+i, 4))[0] for i in (0x544c, 0x5564))
+            samples.append((*registers, heading))
         if tick >= delay and not any(cpu.mem_read(DS+0x6054, 18)) and (arrival is None or not cpu.mem_read(DS+0x6053, 1)[0]):
             break
     else:

@@ -75,7 +75,7 @@ def select(previous, state, owns):
     return left, right, entry, state, bool(scripts)
 
 
-def arrival(previous, state, owns, facing=2):
+def arrival(previous, state, owns, facing=2, samples=None):
     left, right, entry, state, search = select(previous, state, owns)
     if not search:
         return (left, right, entry, 0, *state, 0), [], facing
@@ -85,7 +85,7 @@ def arrival(previous, state, owns, facing=2):
         active = {0, 1, 3, *pieces[left-1]["areas"], *pieces[right-1]["areas"]}
         row = trial(active, scales, origin, (585, 53), 255, 2, (8, 2), probe=False)
         path = [row["start"][:2]]+[sample[:2] for sample in row["frames"]]
-    result, events = measure(left, right, *path[0], entry, 0, 0, state, arrival=path, initial_facing=facing)
+    result, events = measure(left, right, *path[0], entry, 0, 0, state, arrival=path, initial_facing=facing, samples=samples)
     return (left, right, entry, *result[2:5], *timing(events)), events, result[5]
 
 

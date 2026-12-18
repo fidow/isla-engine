@@ -85,7 +85,7 @@ En 228 órdenes por orientación se observaron 119 resultados a menos de ocho p�
 
 `python -B research/comparar_sonda.py build/isla-windows-x64/Release/prueba_debug.exe` ejecuta las dos inicializaciones del actor 9 y compara los 2.636 ciclos anteriores con `--sonda-cuevas`. Opcionalmente acepta las cuatro trazas JSON como argumentos adicionales. Se comprueban posición, orientación, zona y estado de marcha en cada ciclo. En las fronteras coincidentes con el destino, el último tramo de longitud cero puede actualizar la zona sin mover al actor.
 
-Desde 0.62.170, la búsqueda calcula por adelantado el recorrido de cada intento y acumula su duración. Mientras transcurre ese tiempo la cabeza en reposo mantiene la pose 12 y la flecha no se muestra. El bloque opcional PROBE guarda el tiempo restante y la orientación final para el intento siguiente. Las partidas anteriores empiezan sin espera y con orientación 2. En esa versión la respuesta hablada y la comprobación de la puerta aún tenían acceso al destino calculado. Las pruebas de entrada y de cruce que se detallan más adelante comparan los tiempos entre intentos. Queda estudiar las interrupciones del jugador durante la espera.
+Desde 0.62.170, la búsqueda calcula por adelantado el recorrido de cada intento y acumula su duración. Mientras transcurre ese tiempo la cabeza en reposo mantiene la pose 12 y la flecha no se muestra. El bloque opcional PROBE guarda el tiempo restante y la orientación final para el intento siguiente. Las partidas anteriores empiezan sin espera y con orientación 2. En esa versión la respuesta hablada y la comprobación de la puerta aún tenían acceso al destino calculado. Las pruebas de entrada y de cruce que se detallan más adelante comparan los tiempos entre intentos. La prueba de salida durante la búsqueda cubre las interrupciones por la puerta de entrada.
 
 ### Primera explicación y consulta manual
 
@@ -315,6 +315,16 @@ La sonda ejecuta los intervalos de selección de EN, LS 200, LS 201 y LS 204. Si
 El mismo comando ejecuta otras 128 entradas con el objeto 311. La inicialización general en 08D8 deja al actor 9 de frente. La operación de reinicio de LS 208 en 98B0 conserva la orientación en los cuatro casos medidos. EX de la sala 39 retira al actor 12 y detiene los efectos de paleta. SC 106 recarga la sala sin una orden explícita de giro para el actor 9.
 
 La comparación pasa la orientación final de cada búsqueda al siguiente intento de entrada junto con el estado del generador y el grupo. El actor empieza 66 veces a la derecha, 38 de espaldas, 20 a la izquierda y cuatro de frente. Reiniciarlo de frente cambiaría la espera en 66 entradas. El motor ya conservaba la orientación. Se compara la secuencia de piezas, entradas, objetivos, registros y tiempos con `--serie-entradas` y con `--serie-guardados`. Esta última guarda y carga tras cada búsqueda. Las entradas son llamadas consecutivas a la rutina de sala con las búsquedas terminadas. No se simulan las acciones intermedias de una partida ni la interrupción de un intento en curso.
+
+### Salir durante la búsqueda
+
+Ejecutar `python -B research/interrupcion_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe`. Para cada una de las 128 entradas encadenadas se registra el estado al terminar el turno de los guiones, antes de mover los actores. El ensayo lee los dos registros aleatorios de DOS y toma la orientación del actor 9 del último paso ejecutado en la instancia de marcha de LS 208. El motor recibe la orden de terminar en la puerta de entrada mientras la pista aún no se ha publicado. LS 205 en 0035 comprueba la entrada y en 003C lleva a la sala 65.
+
+Se comparan 1.163 instantes de interrupción. En 697 de ellos los registros difieren de los que quedarán al terminar la búsqueda y en 749 cambia la orientación. Los dos conjuntos se solapan. En los 935 casos en que Guybrush ya estaba quieto se repite la salida con una copia guardada y recuperada.
+
+El motor planifica la búsqueda por adelantado. Al cambiar de sala recupera el último estado que se habría alcanzado hasta ese momento. El bloque opcional `TRIALS` sigue a `PROBE`. Contiene el número de cambios y, por cada cambio, su tiempo relativo en pasos del motor, ambos registros, la semilla antigua y la orientación. El primer registro corresponde al momento del guardado y tiene tiempo cero. Al terminar la búsqueda se descarta la lista. Las partidas anteriores sin la lista mantienen el resultado precalculado si se interrumpe esa búsqueda.
+
+La prueba llama directamente a la resolución de la puerta, incluso durante el paseo desde la entrada fija. No presupone que cada instante sea alcanzable mediante un clic. Queda probar el efecto de desviar a Guybrush durante la marcha sin salir de la sala y los demás guiones activos.
 
 ### Verbos de las puertas
 

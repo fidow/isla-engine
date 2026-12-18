@@ -174,6 +174,16 @@ inline std::string saveGame(const Coast& game){
             out<<" NAVIGATOR "<<caves.explained<<' '<<caves.hintDelay<<' '<<caves.watchHall<<' '<<caves.emptySearchSeen;
         if(caves.probeTicks||caves.probeFacing!=Front)
             out<<" PROBE "<<caves.probeTicks<<' '<<int(caves.probeFacing);
+        if(caves.probeTicks&&!caves.probeMarks.empty()){
+            // Sólo persisten el estado actual y los cambios aún pendientes.
+            auto first=caves.probeMarks.begin(),last=caves.probeMarks.end();
+            while(first+1!=last&&(first+1)->at<=caves.probeAge)++first;
+            while(last!=first&&(last-1)->at-caves.probeAge>=caves.probeTicks)--last;
+            out<<" TRIALS "<<(last-first);
+            for(auto mark=first;mark!=last;++mark)
+                out<<' '<<std::max(0,mark->at-caves.probeAge)<<' '<<mark->random.first
+                   <<' '<<mark->random.second<<' '<<mark->legacy<<' '<<int(mark->facing);
+        }
         if(caves.bearingTicks||caves.bearingFacing!=Front)
             out<<" BEARING "<<caves.bearingTicks<<' '<<caves.readingExit<<' '<<int(caves.bearingFacing);
         if(caves.bearingFixed)out<<" FIXEDBEARING";
@@ -889,6 +899,21 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                     if(!(in>>tag>>c.probeTicks>>facing)||tag!="PROBE"||facing<0||facing>3
                                        ||c.probeTicks<0||(c.probeTicks&&room!=39))return {};
                                     c.probeFacing=Direction(facing);
+                                    in>>std::ws;
+                                }
+                                if(!in.eof()&&in.peek()=='T'){
+                                    int count;
+                                    if(!(in>>tag>>count)||tag!="TRIALS"||room!=39||count<1||count>c.probeTicks)return {};
+                                    for(int i=0;i<count;++i){
+                                        departure::Catacombs::ProbeMark mark{};
+                                        int facing;
+                                        if(!(in>>mark.at>>mark.random.first>>mark.random.second>>mark.legacy>>facing)
+                                           ||mark.at>=c.probeTicks||(i?mark.at<=c.probeMarks.back().at:mark.at!=0)
+                                           ||!(mark.random.first&0x7fffffffu)||!(mark.random.second&0x7fffffffu)
+                                           ||facing<0||facing>3)return {};
+                                        mark.facing=Direction(facing);
+                                        c.probeMarks.push_back(mark);
+                                    }
                                     in>>std::ws;
                                 }
                                 if(!in.eof()&&in.peek()=='B'){

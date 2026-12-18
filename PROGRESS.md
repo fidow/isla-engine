@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.189 · Salir mientras busca la guía
+
+Al abandonar la sala se conservan los sorteos y los giros realizados hasta la salida. Se compararon [1.163 interrupciones de la búsqueda](research/laberinto.md#salir-durante-la-búsqueda), incluidas 935 repetidas después de guardar y cargar.
+
+Windows superó las 20 pruebas. Ambos finales mantienen las salas y tiempos de 0.62.188 en Windows y web con VGA y EGA. Se verificaron también las 256 entradas con y sin la cabeza, las 128 entradas consecutivas con y sin recarga y las 60 combinaciones de puerta y verbo.
+
 ## 0.62.188 · Verbos de las cuevas y orientación de la guía
 
 Solo «Ir a» activa las cuatro puertas móviles. La fija conserva su comportamiento especial. Se contrastaron [60 combinaciones de puerta y verbo](research/laberinto.md#verbos-de-las-puertas) y [128 entradas consecutivas](research/laberinto.md#orientación-entre-entradas) con y sin recarga. Conservar la orientación del actor auxiliar afecta a 66 de las esperas medidas.

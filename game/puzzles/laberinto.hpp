@@ -15,6 +15,34 @@ struct Catacombs {
     static constexpr int firstHint=isla::ScriptClock::delay(30)+isla::ScriptClock::cycles(1);
     int probeTicks=0;
     Direction probeFacing=Front;
+    // La búsqueda se calcula al recibir la orden. Si LS 205 cambia de
+    // sala antes de terminar, sólo cuentan los sorteos y giros ya ocurridos.
+    struct ProbeMark {
+        int at;
+        isla::ScriptRandom random;
+        unsigned legacy;
+        Direction facing;
+    };
+    std::vector<ProbeMark> probeMarks;
+    int probeAge=0;
+    void markProbe(int offset,Direction facing){
+        int at=probeAge+offset;
+        if(!probeMarks.empty()){
+            auto& last=probeMarks.back();
+            if(last.at==at)probeMarks.pop_back();
+            else if(last.facing==facing&&last.random==random&&last.legacy==legacySeed.value_or(0))return;
+        }
+        probeMarks.push_back({at,random,legacySeed.value_or(0),facing});
+    }
+    void interruptProbe(){
+        if(probeTicks)for(auto& mark:probeMarks){
+            if(mark.at>probeAge)break;
+            random=mark.random;
+            if(legacySeed)legacySeed=mark.legacy;
+            probeFacing=mark.facing;
+        }
+        probeMarks.clear();probeAge=0;
+    }
     // Var[163] puede tener destino antes de que LS 207 publique Var[273].
     int bearingTicks=0;
     bool readingExit=false;
@@ -32,7 +60,11 @@ struct Catacombs {
         return isla::ScriptClock::cycles(3+cycles);
     }
     void advanceBearing(const Actor& hero){
-        if(probeTicks){--probeTicks;return;}
+        if(probeTicks){
+            ++probeAge;
+            if(!--probeTicks){probeMarks.clear();probeAge=0;}
+            return;
+        }
         // LS 207, 00B1–00CC. Una nueva marcha invalida el rumbo al
         // regresar al bucle. El giro ya iniciado termina antes de ese control.
         if(bearingTicks&&--bearingTicks)return;
@@ -83,6 +115,7 @@ struct Catacombs {
         }else turn.action=turn.wait=0;
     }
     void clearSearch(){
+        probeMarks.clear();probeAge=0;
         turn={};
         bearingFixed=false;
         probeTicks=bearingTicks=0;
@@ -419,6 +452,7 @@ struct Catacombs {
         turn={turn.first};
         bearingFixed=false;
         if(!resume){
+            probeMarks.clear();probeAge=0;
             probeTicks=0;
             triedDoors=triedPassages=0;
         }
@@ -449,8 +483,10 @@ struct Catacombs {
                         for(int t=0;t<start&&motion.moving(actor);++t)motion.step(actor,maze::scene,map);
                         origin=actor.pos;
                     }
-                    auto probe=probeExit(origin,*o,probeFacing,[&](const auto&){
+                    markProbe(start,probeFacing);
+                    auto probe=probeExit(origin,*o,probeFacing,[&](const auto& frame){
                         probeTicks+=isla::ScriptClock::cycles(1);
+                        markProbe(probeTicks,frame.facing);
                     });
                     // LS 203 libera su turno al cambiar la pieza. Desde el
                     // segundo intento LS 208 corre antes de LS 206 y entrega
@@ -473,6 +509,7 @@ struct Catacombs {
         bearingTicks=readingExit?isla::ScriptClock::cycles(1):0;
     }
     void enter(Actor& hero,L& room,bool ownsGuide,ProbeTrace* trace=nullptr){
+        interruptProbe();
         int previous=left?piece(left).group:initialGroup;
         turn={equipped};
         room=L::Maze;pan=returnEdge=0;lastDetail=0;
@@ -500,6 +537,7 @@ struct Catacombs {
         else{target=0;clearSearch();}
     }
     void back(Actor& hero,L& room){
+        interruptProbe();
         room=L::HellHall;hintDelay=stowDelay=0;watchHall=equipped;hero.path.clear();hero.facing=Left;
         hero.pos=nearest(hall::scene.map,{940,101}).point;
         clearSearch();progress=target=entry=side=pan=returnEdge=0;
@@ -562,6 +600,12 @@ struct Catacombs {
         // LS 200/201 conservan la pista de la mitad que queda en pantalla.
         auto exit=door(target);
         if(searchedDuringPan&&candidateEast==bool(side)){
+            // El sorteo de pieza ya se consumió incluso si se interrumpe
+            // el intento que sigue en marcha al terminar el desplazamiento.
+            for(auto& mark:probeMarks){
+                mark.random=random;
+                mark.legacy=legacySeed.value_or(0);
+            }
             if(!exit)guide(hero.pos,true,true,trace);
         }else if(searchedDuringPan||!exit||!visible(*exit)||crossing(target)){
             guide(hero.pos,true,false,trace);
