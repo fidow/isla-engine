@@ -1,4 +1,4 @@
-"""Importa un fondo RGB y restaura la plantilla de una copia para prueba_fondo.cpp."""
+"""Prueba fondos RGB y máscaras de profundidad y prepara dos salas para prueba_fondo.cpp."""
 import base64,hashlib,io,shutil,subprocess,sys,tempfile,threading
 from pathlib import Path
 from PIL import Image
@@ -64,14 +64,22 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             # Franja superior sin las marcas de entrada ni las áreas transitables.
             actual=page.evaluate("Array.from(ctx.getImageData(0,0,320,16).data)")
             assert bytes(actual)==expected.crop((0,0,320,16)).convert('RGBA').tobytes()
-        def post(data,status,origin=http.origin):
-            response=page.request.post(http.origin+'/room-background',headers={'Origin':origin},data=data)
+        def post(data,status,origin=http.origin,endpoint='/room-background'):
+            response=page.request.post(http.origin+endpoint,headers={'Origin':origin},data=data)
             assert response.status==status,(response.status,response.text())
+            return response
+        def masks(data,status):
+            return post(data,status,endpoint='/room-masks')
         page.goto(http.origin+'/salas')
         page.wait_for_selector('#path:text("0038.json")')
         assert page.is_hidden('#backgroundTools')
         first,before,initial,data=create('Fondo RGB')
         assert data['background']=='0038' and 'customBackground' not in data
+        depths=[area['depth'] for area in data['areas']]
+        request=dict(room=first.stem,revision=initial,masks=[[[0,1]],[]],depths=depths)
+        masks(request,400)
+        masks(dict(request,room='0038',revision=revision),400)
+        assert first.read_bytes()==before
         pixels(reference)
         assert page.is_disabled('#restoreBackground')
         payload=dict(room=first.stem,revision=initial,png=b64(png))
@@ -108,11 +116,125 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         pixels(image)
         page.fill('#coord4','175')
         assert page.is_disabled('#backgroundFile') and page.is_disabled('#restoreBackground')
+        assert page.is_disabled('#editMasks')
         page.click('#undo')
         assert page.is_enabled('#backgroundFile') and page.is_enabled('#restoreBackground')
+        # Cada plano contiene rangos lineales disjuntos, ordenados y ya fusionados.
+        request['revision']=updated
+        for invalid in (None,[],[[]],[[],[],[]],[None,[]],[[[0]],[]],[[[1,2,3]],[]],
+                        [[[-1,1]],[]],[[],[[46079,46081]]],[[[0,0]],[]],[[[2,1]],[]],
+                        [[[False,1]],[]],[[[0,1.5]],[]],[[[0,4],[3,7]],[]],
+                        [[[0,1],[1,2]],[]],[[],[[4,5],[0,2]]]):
+            masks(dict(request,masks=invalid),400)
+        wrong_values=[depths[:-1]+[x] for x in (-1,3,True,'1',1.5)]
+        for invalid in (None,depths[:-1],depths+[1],*wrong_values):
+            masks(dict(request,depths=invalid),400)
+        assert first.read_bytes()==saved
+        page.click('#editMasks')
+        page.wait_for_selector('#maskDialog')
+        assert page.input_value('#maskPlane')=='1' and page.input_value('#maskSize')=='1'
+        assert page.is_disabled('#maskSave')
+        page.select_option('#maskZoom','2')
+        canvas=page.locator('#maskCanvas')
+        canvas.scroll_into_view_if_needed()
+        box=canvas.bounding_box()
+        def point(x,y):
+            return box['x']+(x+.5)*box['width']/320,box['y']+(y+.5)*box['height']/144
+        page.click('#maskBrush')
+        page.mouse.move(*point(10,20))
+        page.mouse.down()
+        page.mouse.move(*point(14,20))
+        page.mouse.up()
+        page.click('#maskErase')
+        page.mouse.click(*point(12,20))
+        page.select_option('#maskPlane','2')
+        page.click('#maskBrush')
+        page.mouse.click(*point(11,20))
+        page.mouse.click(*point(15,20))
+        page.click('#maskUndo')
+        page.select_option('#maskArea','1')
+        assert page.input_value('#maskDepth')==str(depths[1])
+        page.select_option('#maskDepth','2')
+        edited=depths.copy()
+        edited[1]=2
+        strokes=[[[6410,6412],[6413,6415]],[[6411,6412]]]
+        with page.expect_response('**/room-masks') as painted:
+            page.click('#maskSave')
+        assert painted.value.ok,painted.value.text()
+        assert painted.value.request.post_data_json==dict(request,masks=strokes,depths=edited)
+        page.wait_for_selector('#backgroundStatus:text("Máscaras guardadas.")')
+        assert page.is_hidden('#maskDialog')
+        _,painted_raw,painted_revision,with_masks=read_room(rooms,first.stem)
+        def masked(planes,values):
+            return dict(room,customMasks=planes,areas=[
+                dict(area,customDepth=value) for area,value in zip(data['areas'],values)])
+        assert with_masks==masked(strokes,edited)
+        assert any(p.read_bytes()==saved for p in (temp/'copies').glob(f'*-{updated}.json'))
+        masks(request,409)
+        assert first.read_bytes()==painted_raw
+        page.click('#editMasks')
+        page.select_option('#maskArea','1')
+        assert page.input_value('#maskDepth')=='2'
+        page.click('#maskErase')
+        box=canvas.bounding_box()
+        page.mouse.click(*point(10,20))
+        assert page.is_enabled('#maskSave')
+        # Un PNG distinto invalida los dos planos y las profundidades propias.
+        alternate=encode(image.transpose(Image.Transpose.FLIP_LEFT_RIGHT))
+        post(dict(payload,revision=painted_revision,png=b64(alternate)),200)
+        _,other_raw,other_revision,other=read_room(rooms,first.stem)
+        assert other==dict(data,customBackground=hashlib.sha256(alternate).hexdigest())
+        # La pestaña antigua no debe sobrescribir el cambio de fondo.
+        with page.expect_response('**/room-masks') as stale:
+            page.click('#maskSave')
+        assert stale.value.status==409 and page.is_visible('#maskDialog')
+        page.once('dialog',lambda dialog:dialog.accept())
+        page.click('#maskCancel')
+        assert page.is_hidden('#maskDialog') and first.read_bytes()==other_raw
+        post(dict(payload,revision=other_revision),200)
+        # El plano 1 cubre la sala completa con un único rango que atraviesa todas las filas.
+        planes=[[[0,46080]],[[0,1]]]
+        # Comparar la composición con el mapa sin actor en los tres niveles.
+        def check_walk(depth):
+            page.click('#pathsTab')
+            page.click('#preview')
+            box=page.locator('#map').bounding_box()
+            for x in (160,244):
+                page.mouse.click(box['x']+(x+.5)*box['width']/320,box['y']+106.5*box['height']/144)
+            page.wait_for_selector('#walkTools:visible')
+            steps=page.evaluate('paths.result.depths')
+            if depth is None:
+                assert steps==[1]*10+[2]*13,steps
+            else:
+                assert all(d==depth for d in steps)
+            assert page.evaluate('walkPreview.frames.length>1')
+            covered=page.evaluate('''() => {
+                walkPreview.pause()
+                return walkPreview.frames.map((_,i)=>{
+                    walkPreview.show(i)
+                    return map.toDataURL()===walkPreview.backdrop.toDataURL()
+                })
+            }''')
+            assert covered==[d==1 for d in steps],(steps,covered)
+            page.click('#objectsTab')
+        for level in (1,0,2):
+            masks(dict(request,revision=read_room(rooms,first.stem)[2],
+                       masks=planes,depths=[level]*len(depths)),200)
+            page.reload()
+            page.wait_for_selector('#path:text("0038.json")')
+            show(first.stem)
+            check_walk(level)
+        levels=[1,0,2,1,1]
+        result=masks(dict(request,revision=read_room(rooms,first.stem)[2],masks=planes,depths=levels),200)
+        _,saved,final_revision,final_room=read_room(rooms,first.stem)
+        assert result.json()['revision']==final_revision and final_room==masked(planes,levels)
+        page.reload()
+        page.wait_for_selector('#path:text("0038.json")')
+        show(first.stem)
+        check_walk(None)
         # La copia comparte el PNG. Restaurar su plantilla no debe borrar el original.
         second,_,inherited,clone=create('Fondo plantilla')
-        assert clone==dict(room,name='Fondo plantilla')
+        assert clone==dict(final_room,name='Fondo plantilla')
         pixels(image)
         page.once('dialog',lambda dialog:dialog.accept())
         with page.expect_response('**/room-background') as restored:
@@ -157,4 +279,4 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         dest=root/'build/prueba-fondo'
         dest.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(temp/'recursos.hpp',dest/'recursos.hpp')
-    print('OK fondo RGB, revisión, copia, restauración de plantilla y generación de C++')
+    print('OK fondo RGB, máscaras, profundidades, revisión, copia, restauración de plantilla y generación de C++')

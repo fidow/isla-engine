@@ -203,7 +203,9 @@ def append_areas(room,shapes,templates):
         require(all(set(map(tuple,corners))!=set(map(tuple,a['corners'])) for a in areas),
                 f'La zona {i} coincide con otra existente.')
         template=areas[source]
-        areas.append(dict(corners=corners,depth=template['depth'],scale=template['scale'],flags=0))
+        area=dict(corners=corners,depth=template['depth'],scale=template['scale'],flags=0)
+        if 'customDepth' in template:area['customDepth']=template['customDepth']
+        areas.append(area)
         # El mástil solo tiene una zona y su tabla original está vacía.
         while len(room['routes'])<len(areas):
             n=len(room['routes'])

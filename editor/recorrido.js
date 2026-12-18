@@ -4,7 +4,7 @@ const walkPreview={
   reset(){
     cancelAnimationFrame(this.timer)
     this.timer=null
-    this.frames=null
+    this.frames=this.stencils=this.actorLayer=null
     this.scene=this.after=this.camera=null
     $('cameraPreview').hidden=true
     $('walkTools').hidden=true
@@ -19,6 +19,21 @@ const walkPreview={
     if(ticket!==paths.serial||!paths.active||!paths.testing)return
     this.frames=frames;this.sheet=sheet;this.data=data
     this.at=0
+    if(paths.result.depths){
+      const layer=()=>{
+        const surface=document.createElement('canvas')
+        surface.width=map.width;surface.height=map.height
+        return surface
+      }
+      this.actorLayer=layer()
+      this.stencils=room.customMasks.map(runs=>{
+        const mask=layer(),paint=mask.getContext('2d')
+        const image=paint.createImageData(map.width,map.height)
+        for(const [start,end] of runs)image.data.fill(255,4*start,4*end)
+        paint.putImageData(image,0,0)
+        return mask
+      })
+    }
     if(nextPair){
       this.camera=caveCamera(paths.result.art,data)
       this.scene=this.compose(maze.pair)
@@ -94,9 +109,22 @@ const walkPreview={
       $('cameraReadout').textContent='Cámara '+camera+' · Oeste '+west+' · Este '+east
       $('continueCross').disabled=!end
     }
-    drawActor(ctx,0)
+    const depth=paths.result.depths?.[i]
+    if(depth){
+      // Recortar únicamente el personaje. Se conservan el fondo y las guías.
+      const paint=this.actorLayer.getContext('2d')
+      paint.clearRect(0,0,map.width,map.height)
+      paint.imageSmoothingEnabled=false
+      drawActor(paint,0)
+      paint.save()
+      paint.globalCompositeOperation='destination-out'
+      paint.drawImage(this.stencils[depth-1],0,0)
+      paint.restore()
+      ctx.drawImage(this.actorLayer,0,0)
+    }else drawActor(ctx,0)
     $('walkTime').value=i
     $('walkPosition').textContent='X '+x+' · Y '+y+' · '+Math.round(scale*100/255)+' %'
+    if(depth!==undefined)$('walkPosition').textContent+=depth?' · Plano '+depth:' · Delante'
     if(end)this.pause()
   },
   pause(){

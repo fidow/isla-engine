@@ -922,6 +922,14 @@ Vuelve a mirar por el catalejo para ver qué ha cambiado. La terraza y la cumbre
 
 El [editor de animaciones](../editor/README.md#animaciones) modifica la secuencia de una capa y las posiciones de las imágenes compartidas del traje. El compilador lee las acciones de `assets/animations` y los PNG de `assets/sprites`. La clave de cada acción combina el número de pose multiplicado por cuatro con la orientación (0 izquierda, 1 derecha, 2 frente, 3 espalda). La vista previa se basa en `Actor::renderActions` y compone las capas con su orden numérico. No ejecuta los guiones particulares de cada sala.
 
+### Planos de profundidad de F7
+
+En una sala con fondo propio, `customMasks` contiene dos listas de intervalos de píxeles. El índice es `y * width + x`, contado desde cero. El inicio se incluye y el final se excluye. Los intervalos se ordenan, se fusionan cuando se tocan y pueden pasar de una fila a otra. Por ejemplo, `[[[0, 10]], []]` cubre los diez primeros píxeles en el primer plano y deja vacío el segundo.
+
+`customDepth` en cada zona transitable selecciona 0 para pasar por delante, 1 para aplicar el primer plano o 2 para aplicar el segundo. La profundidad de la plantilla queda intacta. El editor guarda ambos planos y las profundidades de forma conjunta tras comprobar la revisión. El generador valida los intervalos y crea dos mapas de bytes enlazados dentro del mismo bloque comprimido que el fondo.
+
+La previsualización consulta la zona a cada paso de 4 × 1 píxeles como máximo, igual que el protagonista de F7. El recorte del personaje se aplica antes de componerlo sobre las guías. El escalado del lienzo del navegador puede diferir en los bordes del sprite respecto al rasterizado del motor. Consulta las [instrucciones de dibujo](../editor/README.md#dibujar-máscaras-de-profundidad).
+
 ### Verificar los fondos personalizados
 
 En una consola de desarrollo de Visual Studio, desde la raíz, ejecuta
@@ -933,7 +941,7 @@ cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /I. /Ibuild/prueba-fondo tests/prueba
 ./build/prueba-fondo/prueba.exe
 ```
 
-La primera prueba usa Chromium y una copia temporal del proyecto. Genera dos salas que no se incorporan a tu partida. La prueba C++ comprueba el dibujo del visor F7, los 46.080 píxeles RGB sin el personaje encima, el recorte de cámara, la recuperación de la plantilla con sus máscaras y el regreso al fondo personalizado.
+La primera prueba usa Chromium y una copia temporal del proyecto. Genera dos salas que no se incorporan a tu partida. La prueba C++ comprueba el dibujo del visor F7, los 46.080 píxeles RGB sin el personaje encima, el recorte de cámara, el paso entre dos planos, la recuperación de la plantilla con sus máscaras y el regreso al fondo personalizado.
 
 ### Actores del visor F7
 

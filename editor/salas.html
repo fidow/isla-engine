@@ -20,6 +20,26 @@
     <div><button type="button" id="cancelRoom">Cancelar</button> <button id="confirmRoom">Crear sala</button></div>
   </form>
 </dialog>
+<dialog id="maskDialog" aria-labelledby="maskTitle">
+  <h2 id="maskTitle">Máscaras del fondo</h2>
+  <p>En el plano activo pinta lo que debe tapar al personaje. El contorno amarillo indica la zona transitable seleccionada.</p>
+  <div class="maskBar">
+    <label>Plano<select id="maskPlane"><option value="1">1 · Turquesa</option><option value="2">2 · Rosa</option></select></label>
+    <div class="tabs"><button id="maskBrush" aria-pressed="true">Pincel</button><button id="maskErase" aria-pressed="false">Goma</button></div>
+    <label>Tamaño<input type="number" id="maskSize" min="1" max="64" required value="1">px</label>
+    <button id="maskUndo">Deshacer</button>
+    <button id="maskClear">Limpiar plano</button>
+  </div>
+  <div id="maskViewport" tabindex="0" aria-label="Vista desplazable del fondo">
+    <canvas id="maskCanvas" aria-label="Dibuja o borra la máscara del plano activo"></canvas>
+  </div>
+  <div class="maskBar">
+    <label>Zoom<select id="maskZoom"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+    <label>Zona<select id="maskArea"></select></label>
+    <label>Profundidad<select id="maskDepth"><option value="0">0 · Sin máscara</option><option value="1">1 · Turquesa</option><option value="2">2 · Rosa</option></select></label>
+  </div>
+  <div class="row"><output id="maskStatus" role="status"></output><button id="maskCancel">Cancelar</button><button id="maskSave">Guardar máscaras</button></div>
+</dialog>
 <div id="workspace">
   <aside>
     <div class="filters">
@@ -105,6 +125,7 @@
       <p id="backgroundInfo"></p>
       <div class="row">
         <label>Subir PNG<input type="file" id="backgroundFile" accept="image/png,.png" aria-describedby="backgroundInfo backgroundHint"></label>
+        <button id="editMasks" hidden>Editar máscaras</button>
         <button id="restoreBackground" disabled>Restaurar fondo de plantilla</button>
       </div>
       <p id="backgroundHint">Se guarda al elegirlo. PNG opaco sin animación, RGB, paleta o RGBA, hasta 8 bits por canal y 4 MiB.</p>
@@ -209,4 +230,5 @@
 <script src="/laberinto.js"></script>
 <script src="/caminos.js"></script>
 <script src="/salas.js"></script>
+<script src="/mascaras.js"></script>
 </html>

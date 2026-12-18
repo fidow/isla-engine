@@ -25,6 +25,7 @@ static['/ramas.js']=base/'ramas.js'
 static['/ramas.css']=base/'ramas.css'
 static['/salas']=base/'salas.html'
 static['/salas.js']=base/'salas.js'
+static['/mascaras.js']=base/'mascaras.js'
 static['/pose.js']=base/'pose.js'
 static['/camara.js']=base/'camara.js'
 static['/recorrido.js']=base/'recorrido.js'
@@ -226,9 +227,7 @@ def read_custom_background(path):
         raise PathError('El fondo guardado no coincide con su identificador.')
     return raw
 
-def save_background(folder,assets,backups,request):
-    if set(request)!={'room','revision','png'}:
-        raise PathError('Indica sala, revisión e imagen PNG.')
+def custom_room_for_edit(folder,request):
     name=request['room']
     check_folder_entry(folder.parent)
     check_folder_entry(folder)
@@ -237,6 +236,32 @@ def save_background(folder,assets,backups,request):
     path,raw,revision,data=read_room(folder,name)
     if data.get('background') not in room_ids:raise PathError('Plantilla de sala desconocida.')
     if revision!=request['revision']:raise FileExistsError
+    return name,path,raw,revision,data
+
+def save_masks(folder,assets,backups,request):
+    if set(request)!={'room','revision','masks','depths'}:
+        raise PathError('Indica sala, revisión, máscaras y profundidades.')
+    name,path,raw,revision,data=custom_room_for_edit(folder,request)
+    digest=data.get('customBackground')
+    if not isinstance(digest,str):
+        raise PathError('Importa un fondo personalizado antes de guardar las máscaras.')
+    read_custom_background(background_path(assets,digest+'.png'))
+    from recursos import validate_masks
+    masks,depths=request['masks'],request['depths']
+    try:
+        validate_masks(masks,depths,data)
+    except ValueError as e:
+        raise PathError(str(e)) from e
+    data['customMasks']=masks
+    for area,depth in zip(data['areas'],depths,strict=True):
+        area['customDepth']=depth
+    return commit(folder,backups,path,'sala-'+name,raw,revision,data)
+
+def save_background(folder,assets,backups,request):
+    if set(request)!={'room','revision','png'}:
+        raise PathError('Indica sala, revisión e imagen PNG.')
+    name,path,raw,revision,data=custom_room_for_edit(folder,request)
+    previous=data.get('customBackground')
     encoded=request['png']
     if encoded is None:
         data.pop('customBackground',None)
@@ -265,6 +290,9 @@ def save_background(folder,assets,backups,request):
             finally:
                 Path(tmp.name).unlink(missing_ok=True)
         data['customBackground']=digest
+    if encoded is None or previous!=data['customBackground']:
+        data.pop('customMasks',None)
+        for area in data['areas']:area.pop('customDepth',None)
     return commit(folder,backups,path,'sala-'+name,raw,revision,data)
 
 def save_actors(folder,assets,backups,request):
@@ -437,7 +465,7 @@ class Editor(BaseHTTPRequestHandler):
             return self.send(200,result)
         self.send(404,{})
     def do_POST(self):
-        if self.path not in ('/save','/save-colors','/save-animation','/create-track','/save-actors','/create-room','/save-room','/room-background','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
+        if self.path not in ('/save','/save-colors','/save-animation','/create-track','/save-actors','/create-room','/save-room','/room-background','/room-masks','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length','0'))
@@ -446,6 +474,9 @@ class Editor(BaseHTTPRequestHandler):
             if self.path=='/room-background':
                 limit=6*1024*1024
                 if not 0<n<=limit:raise PathError('La solicitud debe ocupar entre 1 byte y 6 MiB.')
+            if self.path=='/room-masks':
+                limit=12*1024*1024
+                if not 0<n<=limit:raise PathError('La solicitud debe ocupar entre 1 byte y 12 MiB.')
             if not 0<n<=limit:raise ValueError
             request=json.loads(self.rfile.read(n))
             if not isinstance(request,dict):raise ValueError
@@ -525,6 +556,11 @@ class Editor(BaseHTTPRequestHandler):
                         result=preview(data,request['points'])
                         if name=='0039' and pair is not None:
                             result['frames']=walk_frames(data,result['path'])
+                        if data.get('customMasks'):
+                            # El visor F7 usa Actor::step() con pasos de 4 × 1.
+                            result['frames']=walk_frames(data,result['path'],4,1)
+                            areas=data['areas']
+                            result['depths']=[areas[nearest(areas,f[:2])[0]]['customDepth'] for f in result['frames']]
                         return self.send(200,result)
                     if not changed:raise PathError('No hay cambios en los caminos.')
                     if name=='0039' and pair is not None:
@@ -534,6 +570,8 @@ class Editor(BaseHTTPRequestHandler):
                     return self.send(200,dict(revision=revision,changed=changed,routes=data["routes"],areas=data["areas"]))
                 if self.path=='/room-background':
                     revision=save_background(self.server.rooms,self.server.assets,self.server.backups,request)
+                elif self.path=='/room-masks':
+                    revision=save_masks(self.server.rooms,self.server.assets,self.server.backups,request)
                 elif self.path=='/save-room':
                     revision=save_room(self.server.rooms,self.server.backups,request)
                 else:revision=save(self.server.folder,self.server.backups,request)

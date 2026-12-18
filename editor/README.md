@@ -139,9 +139,20 @@ En **Salas**, crea o abre una sala personalizada. Guarda los cambios pendientes.
 
 Se admite un PNG opaco de hasta 4 MiB, sin animación, de paleta, RGB o RGBA con hasta ocho bits por canal. El motor conserva los valores RGB sin reducir el número de colores. Elige sRGB para evitar diferencias entre navegadores con gestión de color y el dibujo directo del juego.
 
-Las zonas de interacción, los caminos y los personajes se mantienen. Revisa sus posiciones sobre la nueva imagen. Los personajes y los textos siguen usando la paleta de la plantilla. Mientras esté activo el fondo propio, el juego omite las máscaras de la plantilla, así que los personajes pasan por delante del decorado. **Restaurar fondo de plantilla** recupera también esas máscaras.
+Las zonas de interacción, los caminos y los personajes se mantienen. Revisa sus posiciones sobre la nueva imagen. Los personajes y los textos siguen usando la paleta de la plantilla. Si importas un fondo, el personaje camina por delante del decorado hasta que pintes sus máscaras. **Restaurar fondo de plantilla** recupera también esas máscaras.
 
 Al duplicar una sala, ambas usan inicialmente el mismo PNG. Puedes sustituir o restaurar el fondo de una sin cambiar la otra. El editor guarda los PNG en `assets/backgrounds/custom/` y conserva los anteriores para las copias de seguridad. Para actualizar una imagen editada, vuelve a subirla.
+
+### Dibujar máscaras de profundidad
+
+Para que el protagonista pase detrás de un árbol al caminar por un sendero y delante al acercarse, abre una sala con fondo propio y guarda los cambios pendientes.
+
+1. Pulsa **Editar máscaras**. Selecciona **1 · Turquesa** y pinta el tronco con el pincel. Ajusta el tamaño entre 1 y 64 píxeles y el zoom entre 1× y 8×. Usa la goma para afinar el borde.
+2. Elige la zona del sendero. Su contorno aparece en amarillo. Selecciona profundidad **1** para que el tronco tape al personaje. En la zona cercana selecciona **0 · Sin máscara**.
+3. Si otra zona necesita una silueta diferente, pinta el plano **2 · Rosa** y asígnale profundidad **2**. Cada zona usa un único plano. Para ocultar dos objetos a la vez, píntalos en ese mismo plano.
+4. Pulsa **Guardar máscaras**. Abre **Caminos → Probar ruta** y marca un origen y un destino. Usa el deslizador para revisar en qué momento cambia el plano. Recompila para jugar la sala con **F7**.
+
+**Deshacer** recupera hasta 40 cambios antes de guardar. **Limpiar plano** vacía solo el seleccionado. Duplicar una sala copia las máscaras y las profundidades. Si reemplazas el PNG por uno diferente o restauras la plantilla, se eliminan las máscaras propias de esa sala. Los personajes colocados desde Animaciones conservan su dibujo en primer plano.
 
 ### Crear un objeto interactivo
 

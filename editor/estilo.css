@@ -118,6 +118,18 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #backgroundHint{color:var(--muted)}
 #backgroundStatus:empty{display:none}
 #backgroundStatus.error{color:#ac2929}
+#maskDialog{width:min(900px,96vw);max-height:94dvh;padding:18px;border:0;border-radius:12px;color:var(--navy)}
+#maskDialog::backdrop{background:#071d3980}
+#maskDialog p{margin:6px 0;color:var(--muted)}
+#maskDialog .maskBar,#maskDialog .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0}
+#maskDialog .row{border-top:1px solid var(--line);padding-bottom:0}
+#maskDialog select,#maskSize{padding:6px}
+#maskSize{width:64px}
+#maskViewport{overflow:auto;max-height:48dvh;background:#102539;border-radius:6px;overscroll-behavior:contain}
+#maskCanvas{margin:0 auto;border-radius:0;cursor:crosshair;touch-action:none}
+#maskStatus{flex:1 1 190px;font-size:14px;color:var(--muted)}
+#maskStatus.error{color:#ac2929}
+#editMasks,#maskSave{background:var(--blue);color:white}
 #objectNameField[hidden],#exitOption[hidden]{display:none}
 #customObjects{margin-bottom:14px}
 #objectNameField{display:grid;margin-top:12px}

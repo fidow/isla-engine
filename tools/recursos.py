@@ -69,6 +69,35 @@ def read_background(raw,width,height):
     except (OSError,SyntaxError,Image.DecompressionBombError,EOFError,IndexError) as error:
         raise ValueError('El PNG está dañado.') from error
 
+def validate_masks(masks,depths,data):
+    if not isinstance(masks,list) or len(masks)!=2:
+        raise ValueError('Se necesitan dos planos de profundidad.')
+    if (not isinstance(depths,list) or len(depths)!=len(data['areas'])
+            or any(type(depth)!=int or not 0<=depth<=2 for depth in depths)):
+        raise ValueError('Cada zona necesita una profundidad de 0, 1 o 2.')
+    size=data['width']*data['height']
+    for plane in masks:
+        if not isinstance(plane,list):
+            raise ValueError('Cada plano debe ser una lista de tramos.')
+        last=-1
+        for run in plane:
+            if (not isinstance(run,list) or len(run)!=2 or not all(type(v)==int for v in run)
+                    or not last<run[0]<run[1]<=size):
+                raise ValueError('Tramo fuera del fondo, solapado o sin unir al anterior.')
+            last=run[1]
+
+def emit_masks(info,masks):
+    width,height=info['width'],info['height']
+    deeper='nullptr'
+    # Un segundo plano vacío debe ocultar cero píxeles aunque el primero esté lleno.
+    for name,runs in zip(('foreground2','foreground'),reversed(masks)):
+        plane=bytearray(width*height)
+        for start,end in runs:
+            plane[start:end]=b'\xff'*(end-start)
+        store_pixels(name,bytes(plane))
+        emit('inline constexpr Bitmap '+name+seq([width,height,name+'Data','nullptr',deeper])+';')
+        deeper='&'+name
+
 def custom_background(key,info):
     digest=info['customBackground']
     if not isinstance(digest,str) or not re.fullmatch('[a-f0-9]{64}',digest) or not re.fullmatch('[1-9][0-9]{3}',key):
@@ -183,9 +212,17 @@ def room(key,blocked=()):
     info=read(f'game/rooms/{key}.json')
     art=info.get('background',key)
     if not isinstance(art,str) or len(art)!=4 or not art.isdigit():raise ValueError(key)
+    depths=[a['depth'] for a in info['areas']]
+    custom='customMasks' in info
+    if custom:
+        if 'customBackground' not in info:
+            raise ValueError(f'{key}: las máscaras personalizadas requieren un fondo propio')
+        depths=[a.get('customDepth') for a in info['areas']]
+        validate_masks(info['customMasks'],depths,info)
     if 'customBackground' in info:
         custom_background(key,info)
         masks=[]
+        if custom:emit_masks(info,info['customMasks'])
     else:
         bitmap('background',f'backgrounds/{art}.png')
         masks=info['masks']
@@ -194,12 +231,12 @@ def room(key,blocked=()):
         label='foreground' if index==0 else 'foreground'+str(index+1)
         bitmap(label,'masks/'+info['masks'][index],next_plane=deeper,mask_size=(info['width'],info['height']))
         deeper=label
-    if not deeper:emit(f"inline constexpr Bitmap foreground{{{info['width']},{info['height']},nullptr}};")
+    if not deeper and not custom:emit(f"inline constexpr Bitmap foreground{{{info['width']},{info['height']},nullptr}};")
     emit('inline constexpr Color palette[]='+seq('0xff'+hexcode for hexcode in read(f'assets/palettes/{art}.json'))+';')
     emit('inline const WalkMap walkmap{{')
     for i,a in enumerate(info['areas']):
         flags=a['flags']|(128 if i in blocked else 0)
-        emit(seq([seq([seq(seq(pt) for pt in a['corners'])]),a['depth'],a['scale'],flags])+',')
+        emit(seq([seq([seq(seq(pt) for pt in a['corners'])]),depths[i],a['scale'],flags])+',')
     emit('},'+seq(seq(seq(r) for r in row) for row in info['routes'])+'};')
     emit('inline const Room scene{background,foreground,palette,walkmap,')
     emit(seq(seq(row) for row in info['scaling'])+',{')

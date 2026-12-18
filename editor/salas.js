@@ -126,6 +126,7 @@ function backgroundControls(){
   if(!room?.background)return
   const pending=!busy&&changed()
   $('backgroundFile').disabled=busy||pending
+  $('editMasks').disabled=busy||pending
   $('restoreBackground').disabled=busy||pending||!room.customBackground
   $('backgroundHint').textContent=pending?'Guarda o restablece los cambios antes de cambiar el fondo.':backgroundHint
 }
@@ -144,7 +145,10 @@ function readBackground(file){
 async function saveBackground(file){
   if(!room?.background||busy||changed())return
   if(file&&(!file.size||file.size>4*1024*1024))return backgroundStatus('Elige un PNG no vacío de hasta 4 MiB.',true)
-  if(!file&&(!room.customBackground||!confirm('¿Restaurar el fondo y las máscaras de la plantilla?')))return
+  if(file&&room.customMasks&&!confirm('Si el PNG es distinto, se borrarán las máscaras y las profundidades propias. ¿Continuar?'))return
+  if(!file&&(!room.customBackground||!confirm(room.customMasks?
+    '¿Restaurar la plantilla y borrar las máscaras y profundidades propias?':
+    '¿Restaurar el fondo y las máscaras de la plantilla?')))return
   lock(true)
   backgroundStatus('Guardando fondo…')
   try{
@@ -266,9 +270,10 @@ async function load(){
     $('newRoomButton').disabled=id==='0039'
     $('customHint').hidden=!room.background
     $('backgroundTools').hidden=!room.background
+    $('editMasks').hidden=!room.customBackground||missing
     $('backgroundInfo').textContent=room.width+' × '+room.height+' px exactos. '+(room.customBackground?
-      'Fondo propio. Las máscaras de la plantilla están suspendidas.':
-      'Fondo de plantilla. Al subir un fondo propio se suspenden las máscaras de la plantilla.')
+      'Fondo propio. Edita sus máscaras para ocultar al personaje detrás de objetos.':
+      'Fondo de plantilla. Al subir un fondo propio podrás dibujar sus máscaras.')
     backgroundStatus(missing?'No se pudo leer el PNG. Se muestra la plantilla. Vuelve a subir la imagen o restaura el fondo.':'',missing)
     paths.load(room)
     renderObjects()

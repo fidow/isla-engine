@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.106 · Máscaras para fondos propios
+
+En las salas de F7 se pueden pintar y borrar dos planos con ratón o pantalla táctil. Cada zona transitable puede mostrar al protagonista delante de ambos o recortarlo con uno de ellos. El editor de Caminos y el motor cambian de plano al entrar en la zona siguiente.
+
+En el recorrido de prueba de (160,106) a (244,106), el personaje reaparece en x=199 en el paso 10. Se verificó el cambio en Chromium y en el visor F7 compilado para Windows y WebAssembly. El bloque con ambas máscaras pasó los 91 casos de compresión. Windows superó 14 de 14 pruebas y las dos partidas mantienen los 495 cambios de sala con sus ciclos en ambas plataformas.
+
+Los actores colocados en la sala siguen en primer plano. El dibujo de máscaras se limita a fondos personalizados.
+
 ## 0.62.105 · Fondos personalizados para las salas de F7
 
 El editor permite importar un PNG opaco de las dimensiones de la sala, compartirlo al duplicarla y recuperar el fondo de plantilla. Se conservan los colores RGB de la imagen dentro del bloque comprimido. El editor de actores usa el mismo fondo seleccionado.
