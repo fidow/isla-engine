@@ -2109,7 +2109,7 @@ int main(int argc,char** argv){
         for(int speaker:{5,4,0,5,5,4,4,5,5}){
             if(speech.empty()||speech.current().pose!=speaker||
                speech.current().voice!=(speaker?isla::Voice::Other:isla::Voice::Player))return 238;
-            int ticks=30+2*int(speech.current().text.size());
+            int ticks=3*((65+3*int(speech.current().text.size()))/6);
             if(speech.current().duration!=ticks)return 239;
             for(int t=0;t<ticks;++t)speech.step();
         }

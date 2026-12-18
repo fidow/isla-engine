@@ -45,8 +45,7 @@ struct RootReturn {
     static int headFrame(const Dialogue& d){
         if(d.empty()||d.current().pose!=6||!d.current().cue)return -1;
         auto& p=d.current();
-        int frame=30+2*int(p.text.size())-p.duration;
-        if(p.text.empty())frame=BobIdle::drop-p.duration;
+        int frame=p.initial-p.duration;
         if(p.cue==DropAfterFive)frame-=5;
         return frame>=0&&frame<BobIdle::drop?frame:-1;
     }

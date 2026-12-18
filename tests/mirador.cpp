@@ -1,9 +1,32 @@
 #include "game/rooms/mirador.hpp"
 #include <iostream>
+#include "engine/dialogue/dialogue.hpp"
 #define CHECK(x) if(!(x)){std::cerr<<"Error linea "<<__LINE__<<" "<<#x<<"\n";return 1;}
 int main(int argc,char** argv){
     const bool timings=argc==2&&std::string_view(argv[1])=="--tiempos";
     using namespace lookout;
+    using Speed=isla::TextSpeed;
+    CHECK(Speed::level()==6)
+    Dialogue queued;
+    queued.say(Voice::Player,U"1234567");
+    queued.say(Voice::Player,U"1234567");
+    queued.say(Voice::Other,U"",0,17);
+    queued.say(Voice::Player,U"1234567",0,0,0,6);
+    for(int i=0;i<10;++i)Speed::change(1);
+    CHECK(Speed::level()==9&&queued.current().duration==42)
+    queued.advance();
+    CHECK(queued.current().duration==30)
+    for(int i=0;i<10;++i)Speed::change(-1);
+    CHECK(Speed::level()==0&&queued.current().duration==30)
+    queued.advance();
+    CHECK(queued.current().duration==17)
+    queued.advance();
+    CHECK(queued.current().duration==66)
+    for(int i=0;i<6;++i)Speed::change(1);
+    Dialogue saved;
+    saved.say(Voice::Other,U"1234567");
+    CHECK(!saved.resume(1,64)&&saved.resume(1,63))
+    CHECK(saved.current().duration==63)
     Mirador scene;
     CHECK(walkmap.areas.size()==5)
     CHECK((nearest(walkmap,approach498).point==Point{154,106}))

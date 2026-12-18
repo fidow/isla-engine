@@ -19,4 +19,17 @@ struct ScriptClock {
         return cycles(units/interval+1,interval);
     }
 };
+
+// Preferencia de lectura de la sesión, compartida al cambiar de partida o sala.
+// El contador ya cargado se conserva hasta que se presenta la página siguiente.
+class TextSpeed {
+    static inline thread_local int increment=3;
+public:
+    static int level(){return 9-increment;}
+    static void change(int direction){
+        if(direction>0&&increment>0)--increment;
+        if(direction<0&&increment<9)++increment;
+    }
+    static int ticks(int characters){return ScriptClock::message(characters,increment);}
+};
 }

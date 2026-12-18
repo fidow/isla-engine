@@ -10,18 +10,14 @@ static void rutaEsgrima(Recorrido& r){
     auto& record=g.training.record;
     auto& carla=g.carla;
     auto travel=[&](int x,int y,int room){
-        for(int attempt=0;attempt<12;++attempt){
+        if(g.location==L::Island){
+            // Reanudar el viaje al acabar la despedida, antes de otro encuentro.
+            r.melee(x,y);
+            r.run(640);
+        }else{
             r.click(x,y);
-            int ticks=0;
-            while(ticks++<640&&(room!=int(L::Island)||g.location!=L::Island))r.step();
+            for(int t=0;t<640&&(room!=int(L::Island)||g.location!=L::Island);++t)r.step();
             g.draw();
-            if(road.active()){
-                r.check(road.phase==E::Phase::Talk&&road.ready(),"Saludar al pirata del camino");
-                r.key(char('0'+road.topics().size()));
-                r.run(550);
-                continue;
-            }
-            if(g.location!=L::Island||int(g.location)==room)break;
         }
         r.check(int(g.location)==room,"Llegar por el camino a la sala prevista");
     };

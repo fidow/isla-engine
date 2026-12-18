@@ -44,7 +44,7 @@ class Mirador {
                 line=page;
                 int characters=0;
                 for(const auto& row:openingLines())characters+=int(row.size());
-                remaining=isla::ScriptClock::message(characters);
+                remaining=isla::TextSpeed::ticks(characters);
                 while(remaining>0){
                     co_yield 1;
                     --remaining;

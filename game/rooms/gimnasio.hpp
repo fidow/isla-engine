@@ -177,8 +177,7 @@ struct Training {
         pages.say(Voice::Other,U"",3,1,Wait);
         say(hours,false,3);
         auto& betterLine=lines.at(improving).front();
-        int duration=30+2*int(betterLine.size());
-        pages.say(Voice::Other,betterLine,2,((duration+5)/6)*6,Improving);
+        pages.say(Voice::Other,betterLine,2,0,Improving,6);
         pages.say(Voice::Other,U"",3,1,Wait);
         say(later,false,3);sequence(LastHit,6);
         for(auto line:{learned,secret,fighting,anyPirate,cut,timing,practiceNow,well,farmer})say(line,false,2);

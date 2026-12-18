@@ -1,5 +1,7 @@
 #pragma once
 #include "engine/graphics/screen.hpp"
+#include "engine/core/script_clock.hpp"
+#include <algorithm>
 #include <deque>
 namespace isla {
 enum class Voice {Player, Other};
@@ -9,24 +11,48 @@ struct Page {
     int duration;
     int pose=0;
     int cue=0;
+    int initial=0;
+    int cadence=0;
+    void start(){
+        if(cadence>0){
+            int ticks=TextSpeed::ticks(int(text.size()-std::count(text.begin(),text.end(),U'\n')));
+            duration=((ticks+cadence-1)/cadence)*cadence;
+        }
+        initial=duration;
+    }
 };
 class Dialogue {
     std::deque<Page> queue;
 public:
     bool empty()const{return queue.empty();}
     const Page& current()const{return queue.front();}
-    void say(Voice voice,std::u32string text,int pose=0,int duration=0,int cue=0){
-        int ticks=30+2*int(text.size());
-        queue.push_back({voice,std::move(text),duration?duration:ticks,pose,cue});
+    void say(Voice voice,std::u32string text,int pose=0,int duration=0,int cue=0,int cadence=1){
+        queue.push_back({voice,std::move(text),duration,pose,cue,0,duration?0:std::max(1,cadence)});
+        if(queue.size()==1)queue.front().start();
     }
     int remainingPages()const{return int(queue.size());}
     bool resume(int pages,int ticks){
-        if(pages<1||pages>remainingPages()||ticks<1||ticks>queue[queue.size()-pages].duration)return false;
+        if(pages<1||pages>remainingPages()||ticks<1)return false;
+        const auto& saved=queue[queue.size()-pages];
+        // Una partida puede proceder de otra velocidad o de la fórmula antigua.
+        int limit=saved.duration;
+        if(int period=saved.cadence){
+            int slowest=ScriptClock::message(int(saved.text.size()),9);
+            limit=((slowest+period-1)/period)*period;
+        }
+        if(ticks>limit)return false;
         while(remainingPages()>pages)queue.pop_front();
-        queue.front().duration=ticks;
+        auto& page=queue.front();
+        page.start();
+        page.initial=std::max(page.initial,ticks);
+        page.duration=ticks;
         return true;
     }
-    void advance(){if(!empty())queue.pop_front();}
+    void advance(){
+        if(empty())return;
+        queue.pop_front();
+        if(!empty())queue.front().start();
+    }
     void clear(){queue.clear();}
     void step(){if(!empty()&&--queue.front().duration<=0)advance();}
 };

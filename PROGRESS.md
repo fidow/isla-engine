@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.103 · Velocidad del texto
+
+El [ensayo de teclado](research/presentacion.md#control-de-velocidad) comprueba las diez posiciones del indicador desde ambas teclas, con y sin una página en curso. El mirador y los diálogos automáticos comparten la preferencia. Las pausas con duración explícita se mantienen y las partidas guardadas de la tienda admiten el tiempo restante de otra velocidad.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium se comprobaron las diez velocidades, los límites del teclado, el saludo completo y el regreso al mirador. La prueba de viaje retoma el camino al acabar la conversación con el pirata. Coinciden los 495 cambios de sala con sus ciclos y las 58 entradas del laberinto en Windows y WebAssembly.
+
+Fuera del saludo inicial aún falta medir los saltos automáticos de línea al calcular la duración. El [desglose del ejecutable](docs/motor.md#tamaño-del-ejecutable-de-windows) documenta la versión 0.62.102.
+
 ## 0.62.102 · Ritmo y líneas del mirador
 
 La [presentación](research/presentacion.md) inicia el paseo y la música en el paso 33. Las poses duran 18 pasos cada una. Las 25 páginas del saludo se ajustan según la posición de quien habla. El título del capítulo espera hasta el paso 321 si no se salta.

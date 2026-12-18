@@ -87,6 +87,13 @@ struct Application {
         last=SDL_GetTicks();
         until=0;
     }
+    void adjustText(int direction){
+        if(presenting()||debug.open||preview.active())return;
+        isla::TextSpeed::change(direction);
+        std::u32string bar(10,U'-');
+        bar[isla::TextSpeed::level()]=U'*';
+        notify(U"Texto   Lento  "+bar+U"  Rápido");
+    }
     void save(){
         if(presenting())return;
         if(debug.open||preview.active())return;
@@ -112,6 +119,10 @@ struct Application {
 };
 #ifdef __EMSCRIPTEN__
 static Application* live=nullptr;
+extern "C" EMSCRIPTEN_KEEPALIVE int text_speed(int direction){
+    if(live&&direction)live->adjustText(direction);
+    return isla::TextSpeed::level();
+}
 extern "C" EMSCRIPTEN_KEEPALIVE int prologue_active(){return live&&live->presenting();}
 extern "C" EMSCRIPTEN_KEEPALIVE int historical_active(){
     if(!live||!live->historical.active())return 0;
@@ -247,6 +258,15 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
             app.versionNotice=true;
             return SDL_APP_CONTINUE;
         }
+#ifndef __EMSCRIPTEN__
+        if(!(event->key.mod&(SDL_KMOD_CTRL|SDL_KMOD_ALT|SDL_KMOD_GUI))){
+            auto symbol=SDL_GetKeyFromScancode(event->key.scancode,event->key.mod,false);
+            if(symbol==SDLK_PLUS||key==SDLK_KP_PLUS||symbol==SDLK_MINUS||key==SDLK_KP_MINUS){
+                app.adjustText(symbol==SDLK_PLUS||key==SDLK_KP_PLUS?1:-1);
+                return SDL_APP_CONTINUE;
+            }
+        }
+#endif
         switch(key){
 #ifndef __EMSCRIPTEN__
         case SDLK_M:app.muted=!app.muted;app.notify(app.muted?U"Audio desactivado":U"Audio activado");break;

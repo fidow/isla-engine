@@ -78,6 +78,12 @@ var Module={canvas,onRuntimeInitialized(){
  window.addEventListener('keydown',event=>{
     if(event.ctrlKey||event.metaKey||event.altKey)return;
     let code=null;
+    if((event.key==='+'||event.key==='-')&&!Module._prologue_active()){
+       event.preventDefault();
+       event.stopImmediatePropagation();
+       if(!event.repeat)Module._text_speed(event.key==='+'?1:-1);
+       return;
+    }
     if(event.key!=='F3'){
        if(!Module._historical_active())return;
        if(event.key==='Enter'&&event.target instanceof HTMLButtonElement)return;

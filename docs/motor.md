@@ -1,5 +1,15 @@
 # Compilar y jugar con el motor independiente
 
+## Velocidad del texto
+
+Usa **+** para leer más rápido o **−** para leer más despacio. La marca del indicador se desplaza entre diez posiciones, de izquierda a derecha. Cada sesión comienza en la séptima. El cambio se aplica a la siguiente página automática del mirador o de la cola de diálogos. Las secuencias con una duración explícita conservan sus tiempos. La preferencia se mantiene al reiniciar una partida con R o cargar otra durante la sesión. Al cerrar el programa o recargar la web vuelve al valor inicial.
+
+## Tamaño del ejecutable de Windows
+
+La versión 0.62.102 ocupa 24.602.624 bytes sin comprimir. El ejecutable enlaza SDL3 estáticamente e incluye las matrices que genera `tools/recursos.py` a partir de las imágenes editables. La sección de código ocupa 5.056.512 bytes. La sección de datos de solo lectura contiene 19.227.136 bytes e incluye gráficos, tablas y constantes. En ella se localizaron al menos 14.953.824 bytes de píxeles sin comprimir al buscar las matrices de 4 KiB o más de `recursos.hpp`, contando cada intervalo una sola vez. La cabecera de C++ usa dígitos decimales y separadores que el compilador convierte en bytes.
+
+Para comparar descargas, el ZIP de Windows de esa versión ocupa 5.382.706 bytes. En la copia DOS, el ejecutable y los archivos LEC y LFL suman 4.528.411 bytes, sin instaladores ni partidas guardadas.
+
 ## Transeúnte del muelle
 
 Elige **F8 → Mêlée → 2**. Una vez en el muelle pulsa **F8 → I → 7 → F8**. La cámara encuadra el extremo derecho mientras pasa un transeúnte entre el bar y la calle. Repite el atajo para sortear el aspecto y el sentido de nuevo. Si abres la puerta antes de la prueba, seguirá abierta cuando termine.

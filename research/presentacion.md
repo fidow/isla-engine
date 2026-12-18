@@ -34,7 +34,11 @@ El [ensayo](reloj_mirador.py) ejecuta rutinas aisladas de la imagen descomprimid
 
 SC 7 en 000A configura el texto centrado sobre el personaje. Con la cámara fija, 0A353 limita el centro horizontal a 80–240. En 0A43F se duplica la menor distancia del centro a 0 y a 318. La medición empieza en uno. Para las posiciones horizontales 154, 107 y 244 el motor admite 307, 213 y 155 píxeles. Las páginas 13, 14 y 22 ocupan dos líneas. Los contadores suman 511 ciclos, equivalentes a 1.533 pasos de lectura automática.
 
-La comparación usa la fuente 1 y las posiciones del motor. Verifica los contadores iniciales y las longitudes de cada línea. Quedan por contrastar el dibujo píxel a píxel, la cadencia efectiva, la reanudación entre intervenciones, los desplazamientos y el efecto de los ajustes de velocidad. Las demás conversaciones mantienen sus reglas anteriores.
+La comparación usa la fuente 1 y las posiciones del motor. Verifica los contadores iniciales y las longitudes de cada línea. Quedan por contrastar el dibujo píxel a píxel, la cadencia efectiva, la reanudación entre intervenciones, los desplazamientos y el efecto de los ajustes de velocidad. Las colas de diálogo emplean también el contador por página desde 0.62.103. En ellas se cuentan los caracteres del texto antes del ajuste visual y se excluyen los saltos de línea explícitos. Falta trasladar a cada caso las medidas de la fuente y el ancho efectivo del texto que se dibuja.
+
+### Control de velocidad
+
+Ejecutar `python -B research/velocidad.py` para comprobar 40 combinaciones de tecla, nivel y contador en curso. En 00FC7, con DS:3952 a cero, los códigos 2D y 2B van a 010E4 y 010F8. El primero suma una unidad a DS:777A hasta nueve y el segundo resta una hasta cero. DS:5978 queda intacto. En 01104 se prepara una barra de diez posiciones con la marca en 9 menos el coste por carácter. El motor localiza la etiqueta en español y usa su propio aviso en pantalla. El ensayo se detiene antes del dibujo y no verifica la duración de ese aviso.
 
 ## Dos saltos distintos
 

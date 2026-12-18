@@ -101,6 +101,16 @@ with sync_playwright() as pw:
     page.wait_for_timeout(3500)
     moved=save(page,38)
     assert moved==(175,106) and moved!=start,(start,moved)
+    def speed():
+        return page.evaluate('Module._text_speed(0)')
+    assert speed()==6
+    for key, levels in [('NumpadAdd', [7,8,9,9]), ('-', [8,7,6,5,4,3,2,1,0,0]), ('Shift+Equal', [1])]:
+        for level in levels:
+            page.keyboard.press(key)
+            assert speed()==level,(key,speed(),level)
+    page.keyboard.press('r')
+    assert speed()==1
+    print('OK diez velocidades de lectura y límites del teclado')
     page.close()
     page=intro()
     check_greeting(page)
