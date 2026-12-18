@@ -6,9 +6,7 @@ namespace lookout::duel {
 // SC 98. Los dos actores superponen la acción de la espada a la del cuerpo.
 struct Swordplay {
     struct Exchange {int feet,blade,opponent,parry;};
-    isla::ScriptRandom random;
     // SC 98 conserva los pesos de las cinco variantes del segundo ataque.
-    Exchange exchange(int move){return exchange(move,random);}
     static Exchange exchange(int move,isla::ScriptRandom& random){
         constexpr int parries[]={15,14,16,15,16};
         switch(move){
@@ -22,7 +20,6 @@ struct Swordplay {
         default:return {6,16,7,13};
         }
     }
-    void strike(audio::Effects& effects){strike(effects,random(4));}
     static void strike(audio::Effects& effects,int sound){
         const audio::Effect* hits[]={&sounds::effect0038,&sounds::effect0039,&sounds::effect0040,&sounds::effect0041};
         effects.play(*hits[sound]);

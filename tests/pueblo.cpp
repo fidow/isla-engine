@@ -1750,17 +1750,17 @@ static void checkDuelMenus(){
         bout.opponent=0;bout.phase=E::Phase::Exchange;
         bout.fight.playerStarts=attacking;
         if(!attacking)bout.fight.pending=1;
-        auto expected=history.insults;
+        auto expected=history.scriptRandom;
         bout.advance(history);expected(2);
-        CHECK(history.insults==expected);
+        CHECK(history.scriptRandom==expected);
         bout.choose(6,history);
         bout.labels(history);bout.labels(history);
         bout.step(history,audioFx);bout.step(history,audioFx);
-        CHECK(history.insults==expected&&bout.scroll()==0);
+        CHECK(history.scriptRandom==expected&&bout.scroll()==0);
         bout.step(history,audioFx);expected(2);
-        CHECK(history.insults==expected);
+        CHECK(history.scriptRandom==expected);
         bout.choose(7,history);expected(2);
-        CHECK(history.insults==expected&&bout.scroll()==1);
+        CHECK(history.scriptRandom==expected&&bout.scroll()==1);
         bout.choose(6,history);expected(2);
         // SC 76/77. Rendición en la última fila.
         while(bout.scroll()+6<int(bout.fight.choices(history.known).size())){
@@ -1768,25 +1768,25 @@ static void checkDuelMenus(){
         }
         bout.choose(7,history);
         bout.choose(5,history);
-        CHECK(bout.fight.yielded&&!bout.animation&&history.insults==expected);
+        CHECK(bout.fight.yielded&&!bout.animation&&history.scriptRandom==expected);
         bout.skip(history);
-        CHECK(!bout.active()&&!history.lostByScore&&history.insults==expected);
+        CHECK(!bout.active()&&!history.lostByScore&&history.scriptRandom==expected);
     }
     std::stringstream save;
     history.write(save);
     duel::Record resumed;
-    CHECK(resumed.read(save)&&resumed.defeats==2&&!resumed.lostByScore&&resumed.insults==history.insults);
+    CHECK(resumed.read(save)&&resumed.defeats==2&&!resumed.lostByScore&&resumed.scriptRandom==history.scriptRandom);
     for(bool master:{false,true}){
         E bout;
         bout.phase=E::Phase::Exchange;
         bout.fight=duel::Contest{master};
         bout.fight.rival=bout.fight.target();
-        auto expected=resumed.insults;
+        auto expected=resumed.scriptRandom;
         constexpr const char* lines[]={"yieldAgain","uncle","trick","lostSword","monkey"};
         const char* key=master?lines[expected(5)]:"yieldFirst";
         bout.advance(resumed);
         CHECK(bout.pages.current().text==duel::road::lines.at(key).front());
-        CHECK(resumed.lostByScore&&resumed.insults==expected);
+        CHECK(resumed.lostByScore&&resumed.scriptRandom==expected);
         bout.skip(resumed);
         CHECK(!bout.active()&&resumed.defeats==(master?4:3));
     }
@@ -1801,13 +1801,13 @@ static void checkDuelMenus(){
         E point;
         bool win=move>=16&&move<33;
         if(!move){
-            win=reference.insults(11)>=duel::skill[0];
-            if(win)reference.insults(3);
-        }else if(move==33)reference.insults(4);
+            win=reference.scriptRandom(11)>=duel::skill[0];
+            if(win)reference.scriptRandom(3);
+        }else if(move==33)reference.scriptRandom(4);
         point.playerPoint=win;
         point.fence(reference);
         bout.choose(move-bout.scroll(),history);
-        CHECK(history.insults==reference.insults&&bout.playerPoint==win);
+        CHECK(history.scriptRandom==reference.scriptRandom&&bout.playerPoint==win);
         CHECK(bout.fight.player==int(win)&&bout.fight.rival==int(!win));
         if(move==16||move==32){
             bout.pages.advance();
@@ -2935,7 +2935,13 @@ int main(){
         bool announced=false;
         int rollSteps=0,rollSounds=0;
         for(int i=0;i<5100&&!lesson.pages.empty();++i){
+            auto before=lesson.record.scriptRandom;
             game.step();
+            if(lesson.action()==T::LastHit){
+                // El último ataque y su parada son fijos. Solo se elige el sonido.
+                before(4);
+                CHECK(lesson.record.scriptRandom==before);
+            }
             if(lesson.action()==T::Announce)announced|=game.effects.playing(sounds::effect0050);
             if(lesson.action()==T::RollIn){
                 // Traje 107, acción 8, pista 7. Las marcas 120 no consumen celdas.
@@ -3016,7 +3022,7 @@ int main(){
         duel::Record history=record;
         audio::Effects audioFx;
         // Primer punto desde la semilla de research/sorteo_duelos.py.
-        history.insults={};
+        history.scriptRandom={};
         constexpr int sequence[]={41,38,40,40,41,41,38,41,40,40,38,41,40,39,38,41,40,40,
                                   40,39,38,40,40,41,38,38,40,39,40,39};
         const audio::Effect* hits[]={&sounds::effect0038,&sounds::effect0039,&sounds::effect0040,&sounds::effect0041};
@@ -3029,7 +3035,7 @@ int main(){
             bout.fence(history);
             CHECK(bout.passCount==(point==0?5:point==1?4:2));
             if(!point){
-                CHECK(history.insults.first==2836606473u&&history.insults.second==3554616778u);
+                CHECK(history.scriptRandom.first==2836606473u&&history.scriptRandom.second==3554616778u);
                 constexpr duel::Swordplay::Exchange poses[]={
                     {2,16,2,15},{11,15,11,16},{11,16,11,15},{8,17,6,17},{6,14,7,15}};
                 for(int i=0;i<5;++i){
@@ -3089,11 +3095,11 @@ int main(){
     // Las versiones antiguas no guardaban el descubrimiento ni la semilla de visitas.
     auto legacyRecord=[&](){
         // Reconstruir los campos antiguos sin /R ni sorteos de los viajeros.
-        const auto rng=record.insults;
+        const auto rng=record.scriptRandom;
         const int visits=game.road.visits;
-        record.insults={};game.road.visits=0;
+        record.scriptRandom={};game.road.visits=0;
         auto data=saveGame(game);
-        record.insults=rng;game.road.visits=visits;
+        record.scriptRandom=rng;game.road.visits=visits;
         auto history=data.find(" @MELEEORDER ");
         if(history!=std::string::npos)data.erase(history,data.size()-1-history);
         std::string suffix=" @HOUSE";
@@ -3377,18 +3383,18 @@ int main(){
         duel::Record initial;
         initial.known.attacks.set();initial.known.replies.set();
         initial.victories=3;
-        for(int expected:{2,13,16,0,9,11})CHECK(initial.insults(17)==expected);
+        for(int expected:{2,13,16,0,9,11})CHECK(initial.scriptRandom(17)==expected);
         std::stringstream snapshot;
         initial.write(snapshot);
         duel::Record resumed;
-        CHECK(resumed.read(snapshot)&&resumed.insults==initial.insults);
-        for(int i=0;i<200;++i)CHECK(initial.insults(16)==resumed.insults(16));
+        CHECK(resumed.read(snapshot)&&resumed.scriptRandom==initial.scriptRandom);
+        for(int i=0;i<200;++i)CHECK(initial.scriptRandom(16)==resumed.scriptRandom(16));
         for(int practice:{1,2,3}){
             std::string legacy=" 65535 65535 0 3 1";
             if(practice!=3)legacy+=":"+std::to_string(practice);
             std::istringstream input(legacy+" 42");
-            resumed.insults(17);
-            CHECK(resumed.read(input)&&resumed.practice==practice&&resumed.insults==isla::ScriptRandom{});
+            resumed.scriptRandom(17);
+            CHECK(resumed.read(input)&&resumed.practice==practice&&resumed.scriptRandom==isla::ScriptRandom{});
             int following=0;
             CHECK((input>>following)&&following==42);
             std::ostringstream saved;
@@ -3959,7 +3965,7 @@ int main(){
             auto& fauna=run.fauna;
             CHECK(!fauna.frame);
             for(int i=0;i<14400;++i){
-                run.step(record);
+                run.step(record,game.training.record.scriptRandom);
                 CHECK(fauna.frame==i+1&&fauna.shoal.y>=65&&fauna.shoal.y<=85);
                 CHECK(std::abs(fauna.speed)>=4&&std::abs(fauna.speed)<=8);
                 CHECK(fauna.count>=0&&fauna.count<=5&&fauna.rest<=120);
@@ -3976,7 +3982,7 @@ int main(){
             }
             CHECK(left&&right&&rest&&turn&&forward);
             CHECK(!run.pages.empty()&&run.pages.current().text==pier::lines.at("air").front());
-            for(int i=0;i<3600;++i)run.step(record);
+            for(int i=0;i<3600;++i)run.step(record,game.training.record.scriptRandom);
             CHECK(run.phase==Fall::Drowned);
             run.click({127,120},true,game.actions);
             CHECK(run.phase==Fall::Drowned);
@@ -3984,7 +3990,7 @@ int main(){
             run.click({70,174},false,game.actions);
             CHECK(!run.choiceTicks);
             for(int i=1;i<=37;++i){
-                run.step(record);run.draw(game.screen,game.actions);
+                run.step(record,game.training.record.scriptRandom);run.draw(game.screen,game.actions);
                 CHECK(pier::Air::panel(run.ticks)==(i==37));
             }
             CHECK(pier::Air::elevation(37)==1&&pier::Air::elevation(81)==23);
@@ -3995,9 +4001,9 @@ int main(){
                 CHECK(run.lastChoice==i&&run.choiceTicks==30);
                 run.draw(game.screen,game.actions);
             }
-            for(int i=0;i<29;++i)run.step(record);
+            for(int i=0;i<29;++i)run.step(record,game.training.record.scriptRandom);
             CHECK(run.choiceTicks==1&&run.lastChoice==5);
-            run.step(record);
+            run.step(record,game.training.record.scriptRandom);
             CHECK(!run.choiceTicks&&!run.lastChoice);
             run.click({210,176},false,game.actions);
             CHECK(!run.choiceTicks);
@@ -4007,12 +4013,12 @@ int main(){
             Actions actions;
             run.click({18,60},false,actions);
             CHECK(run.ropeTarget==18&&run.player.path.front().x==74);
-            run.step(record);
+            run.step(record,game.training.record.scriptRandom);
             CHECK(run.player.pos.x==146&&run.rope().pose==2&&run.rope().facing==Right);
-            for(int i=0;i<22;++i)run.step(record);
+            for(int i=0;i<22;++i)run.step(record,game.training.record.scriptRandom);
             CHECK(run.player.pos.x==74&&run.rope().pose==8&&run.rope().facing==Left);
             run.click({161,60},false,actions);
-            for(int i=0;i<22;++i)run.step(record);
+            for(int i=0;i<22;++i)run.step(record,game.training.record.scriptRandom);
             CHECK(run.player.pos.x==161&&run.rope().pose==5);
             actions.selected=Verb::Look;
             run.click({100,60},false,actions);
@@ -4022,7 +4028,7 @@ int main(){
             run.skip();
         }
         if(answer==1){
-            for(int i=0;i<2770;++i)run.step(record);
+            for(int i=0;i<2770;++i)run.step(record,game.training.record.scriptRandom);
             CHECK(run.passers.phase==pier::Passers::Talk&&!run.passers.words.empty());
             CHECK(run.pages.empty()&&run.air==2770);
         }
@@ -4044,7 +4050,7 @@ int main(){
             CHECK(run.phase==phase&&!run.player.path.empty()&&run.player.path.front().x==x);
             for(int i=0;i<64&&run.phase==phase&&!run.player.path.empty();++i){
                 if(i==1)skipMotion();
-                run.step(record);
+                run.step(record,game.training.record.scriptRandom);
             }
             CHECK(run.player.pos.x==x&&run.player.pos.y==128);
         };
@@ -4052,21 +4058,21 @@ int main(){
         for(int t=0;t<27;++t){
             CHECK(run.phase==Fall::Lift&&run.ticks==t&&run.idolRemoved()==(t>=3));
             if(t==2||t==26)skipMotion();
-            run.step(record);
+            run.step(record,game.training.record.scriptRandom);
         }
         CHECK(run.idolRemoved());
         if(run.armed){
             arriveAt(Fall::Sword,252);
             CHECK(run.phase==Fall::Ladder&&!run.pages.empty()&&!run.swordRemoved());
             CHECK(run.pages.current().text==pier::lines.at("replace").front());
-            for(int t=0;t<16;++t)run.step(record);
+            for(int t=0;t<16;++t)run.step(record,game.training.record.scriptRandom);
             CHECK(!run.pages.empty()&&!run.swordRemoved()&&!run.ticks);
             run.skip();
             CHECK(run.pages.empty());
             for(int t=0;t<30;++t){
                 CHECK(run.phase==Fall::Ladder&&run.ticks==t&&run.swordRemoved()==(t>=15));
                 if(t==14||t==29)skipMotion();
-                run.step(record);
+                run.step(record,game.training.record.scriptRandom);
             }
             CHECK(run.swordRemoved());
         }
@@ -4076,13 +4082,13 @@ int main(){
             CHECK(run.phase==Fall::Climb&&run.ticks==t&&run.player.facing==Back);
             CHECK(run.player.pos.x==297&&run.player.pos.y==128);
             if(t==23)skipMotion();
-            run.step(record);
+            run.step(record,game.training.record.scriptRandom);
         }
         for(int t=0;t<12;++t){
             CHECK(run.phase==Fall::Emerge&&run.ticks==t);
             CHECK(run.player.pos.x==242&&run.player.pos.y==152&&run.player.facing==Left);
             if(t==11)skipMotion();
-            run.step(record);
+            run.step(record,game.training.record.scriptRandom);
         }
         CHECK(run.phase==(answer==2?Fall::Sailing:Fall::Reunion));
         CHECK(run.player.pos.x==245&&run.player.pos.y==121);
@@ -4108,9 +4114,18 @@ int main(){
     {
         Fall transition;
         transition.enterCloseup();
-        transition.leaveCloseup();
+        isla::ScriptRandom draw;
+        transition.leaveCloseup(draw);
         auto& effect=transition.reveal;
         CHECK(effect.active()&&effect.next==isla::RoomReveal::Style::Direct);
+        CHECK(draw.first==1699101953u&&draw.second==3706557262u);
+        auto digest=[](const isla::RoomReveal& reveal){
+            std::uint32_t hash=2166136261u;
+            for(auto value:reveal.offset)hash=(hash^value)*16777619u;
+            for(auto value:reveal.order)hash=(hash^value)*16777619u;
+            return hash;
+        };
+        CHECK(digest(effect)==1153830727u);
         CHECK(effect.offset[0]==8&&effect.offset[1]==39&&effect.order[0]==1&&effect.order[1]==14);
         auto surface=std::make_unique<isla::Screen>(game.screen);
         constexpr auto paint=0xffabcdefu;
@@ -4124,10 +4139,20 @@ int main(){
             CHECK(surface->pixels[320*y+x]==((y/4==6||y/4==16)?paint:0xff000000u));
         for(int i=1;i<10;++i)effect.step();
         CHECK(!effect.active());
+        CHECK(draw.first==1699101953u&&draw.second==3706557262u);
         transition.enterCloseup();
         transition.phase=Fall::Farewell;
         transition.skip();
         CHECK(transition.phase==Fall::Tied&&!effect.active()&&effect.next==isla::RoomReveal::Style::Direct);
+        transition.leaveCloseup(draw);
+        CHECK(draw(6)==5&&!effect.active());
+        // Registros tras el segundo combate aislado de research/sorteo_duelos.py.
+        draw={3327674210u,1041954972u};
+        transition.enterCloseup();
+        transition.leaveCloseup(draw);
+        CHECK(digest(effect)==2211243713u);
+        CHECK(draw.first==2886748603u&&draw.second==4184220428u);
+        CHECK(draw(6)==1);
     }
     {
         Fall reunion;
@@ -4143,7 +4168,7 @@ int main(){
         Fall oath;
         oath.kidnapping(true);oath.skip();oath.choose(0);
         CHECK(oath.phase==Fall::Oath&&!oath.theme.score());
-        for(int i=0;i<5000&&!oath.theme.score();++i)oath.step(progress);
+        for(int i=0;i<5000&&!oath.theme.score();++i)oath.step(progress,game.training.record.scriptRandom);
         CHECK(oath.theme.score()==&endingMusic&&!oath.pages.empty());
         CHECK(oath.pages.current().text==pier::lines.at("risk").front());
         oath.skip();
@@ -4153,14 +4178,30 @@ int main(){
         CHECK(dry.hasLetter&&!dry.theme.score());
         game.plunge.theme=reunion.theme;
     }
+    auto afterRescue=game.training.record.scriptRandom;
+    for(int i=0;i<90;++i)afterRescue(50);
     walk(315,120);
     CHECK(game.location==Dock&&!game.plunge.active());
+    CHECK(game.training.record.scriptRandom==afterRescue);
     CHECK(game.hero.pos.x==566&&game.screen.camera==552&&game.dockCamera.entry==566);
     save();
     {
         auto record=saveGame(game);
         auto intro=loadGame(record);
         CHECK(intro&&intro->music()==&endingMusic);
+        CHECK(intro->training.record.scriptRandom==afterRescue);
+        // Otra partida puede recuperar el ídolo antes de la clase y los viajeros.
+        auto early=loadGame(record);
+        CHECK(early&&early->prison.idol);
+        early->training.trained=false;
+        early->training.record={};
+        early->training.record.scriptRandom=afterRescue;
+        early->carla.attempts=0;
+        early->road.visits=0;
+        auto resumed=loadGame(saveGame(*early));
+        CHECK(resumed&&!resumed->training.trained&&resumed->training.record.scriptRandom==afterRescue);
+        early->training.record.victories=1;
+        CHECK(!loadGame(saveGame(*early)));
         CHECK(record.find(" PIER 117 DOCK 566")!=std::string::npos);
         for(int i=1;i<pier::PierMusic::loopAt;++i)intro->step();
         CHECK(intro->music()==&endingMusic);
@@ -4210,7 +4251,7 @@ int main(){
     for(int branch=0;branch<4;++branch){
         Fall scene;
         scene.kidnapping(branch==0,branch==1);
-        for(int tick=0;tick<95;++tick)scene.step(game.barTalk.memory);
+        for(int tick=0;tick<95;++tick)scene.step(game.barTalk.memory,game.training.record.scriptRandom);
         CHECK(scene.phase==Fall::News);
         bool rescued=false;
         while(!scene.pages.empty()){
@@ -4218,7 +4259,7 @@ int main(){
             scene.pages.advance();
         }
         CHECK(rescued==(branch==0));
-        scene.step(game.barTalk.memory);
+        scene.step(game.barTalk.memory,game.training.record.scriptRandom);
         CHECK(scene.options().size()==4);
         scene.choose(branch);
         CHECK(!scene.hasLetter);
@@ -4231,7 +4272,12 @@ int main(){
     CHECK(game.plunge.phase==Fall::News&&saveGame(game).empty());
     game.skip();game.key('3');step(3000);
     CHECK(game.plunge.phase==Fall::Pier&&game.plunge.hasLetter);
+    auto afterNews=game.training.record.scriptRandom;
+    for(int i=0;i<90;++i)afterNews(50);
+    game.crossing.reduceFlashes=true;
     walk(4,110);
+    game.crossing.reduceFlashes=false;
+    CHECK(game.training.record.scriptRandom==afterNews);
     CHECK(game.location==Dock&&game.hero.pos.x==308);
     CHECK(game.screen.camera==0&&game.dockCamera.entry==308);
     save();

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.98 · Esgrima y regreso al muelle
+
+La clase, los viajeros de Mêlée, los duelos y el barrido del muelle utilizan los mismos dos registros. El guardado admite el rescate del ídolo antes de la clase. La salida directa al agua conserva ambos valores. Reducir los destellos oculta el barrido sin cambiar las decisiones posteriores.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium se comprobaron el regreso al muelle, la puerta del gimnasio y Carla. Los dos finales, los 495 cambios de sala con sus ciclos y las 58 entradas de las cuevas coinciden entre Windows y WebAssembly. Se mantiene el orden de salas de 0.62.97 y cambia la duración de las partidas. Los dos ensayos aislados del [barrido](research/efecto_muelle.md#estado-compartido-con-la-esgrima) coinciden en la firma de las tablas, los registros finales y la llamada siguiente.
+
+Queda contrastar el orden de llamadas entre escenas durante una partida DOS completa y medir el ritmo de la transición.
+
 ## 0.62.97 · Recorridos de las catacumbas
 
 Las partidas nuevas usan los dos registros de ScriptRandom para elegir el grupo, las piezas, la puerta y las indicaciones del navegante. Las partidas que ya guardaban una semilla conservan su secuencia. El editor permite reproducir los cruces con cualquiera de los dos métodos.

@@ -56,10 +56,10 @@ struct Fall {
         // EN 83, 0023. La salida es directa y la próxima entrada se disuelve.
         reveal.next=RoomReveal::Style::Dissolve;
     }
-    void leaveCloseup(){
+    void leaveCloseup(ScriptRandom& random){
         // La entrada se elige antes de EX 83. EX vuelve a la entrada directa
         // para la siguiente sala sin anular la que acaba de seleccionarse.
-        reveal.begin();
+        reveal.begin(random);
         reveal.next=RoomReveal::Style::Direct;
     }
     Fauna fauna;
@@ -158,8 +158,7 @@ struct Fall {
         case Throw:phase=Farewell;say("lucky");break;
         case Farewell:
             // SC 62, 024A, restablece ambos efectos antes de seguir al actor.
-            reveal.next=RoomReveal::Style::Direct;
-            leaveCloseup();
+            reveal={};
             fauna.start();phase=Tied;player.pos={150,130};player.facing=Front;player.tick=0;break;
         case Oath:hasLetter=true;[[fallthrough]];
         case Reunion:phase=Pier;player.path.clear();player.pos={abducted?160:185,121};player.facing=Front;break;
@@ -255,7 +254,7 @@ struct Fall {
         }
         player.path={{std::clamp(p.x,74,184),128}};
     }
-    void step(tavern::Memory& memory){
+    void step(tavern::Memory& memory,ScriptRandom& random){
         if(underwater()){fauna.step();passers.step();}
         if(choiceTicks&&!--choiceTicks)lastChoice=0;
         // LS 203 espera la llegada y la última frase antes de contar las pausas.
@@ -310,7 +309,7 @@ struct Fall {
             }
             break;
         case Emerge:if(ticks>=12)surface(memory);break;
-        case Exit:if(player.path.empty()){leaveCloseup();phase=Idle;}break;
+        case Exit:if(player.path.empty()){leaveCloseup(random);phase=Idle;}break;
         default:break;
         }
     }

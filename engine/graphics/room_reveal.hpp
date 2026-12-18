@@ -13,11 +13,10 @@ struct RoomReveal {
     static constexpr int columns=40,rows=50,passesPerStep=5;
     Style next=Style::Direct;
     int passes=rows;
-    ScriptRandom random;
     std::array<Byte,columns> offset{};
     std::array<Byte,rows> order{};
     bool active()const{return passes<rows;}
-    void begin(){
+    void begin(ScriptRandom& random){
         passes=rows;
         if(next==Style::Direct)return;
         for(auto& start:offset)start=Byte(random(rows));

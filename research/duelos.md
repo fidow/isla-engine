@@ -71,7 +71,7 @@ Desde el estado inicial, con tres intercambios adicionales y un punto ordinario 
 
 Con los sorteos de cada punto intercalados, `tests/carla.py` verifica dos partidas de prueba en Chromium. La prueba detiene el reloj del navegador durante la elección para que solo cuenten la apertura y los desplazamientos efectivos. Desde el inicio de la secuencia obtiene 19, 30, 21, 20 y 25. Desde el estado posterior a dos sorteos obtiene 33, 28, 21, 17, 20 y 22. En la segunda se pierde el primer punto. Ambas comprueban las frases aprendidas, la recompensa y los registros finales guardados contra la rutina original.
 
-Los viajeros y sus conversaciones comparten el generador de esgrima. La clase y otras escenas todavía conservan estados separados.
+Los viajeros y sus conversaciones comparten el generador de esgrima. La clase y la [transición del muelle](efecto_muelle.md) comparten estos registros desde 0.62.98. Las partidas anteriores conservan el estado guardado de los duelos. No se pueden recuperar las llamadas de la clase anteriores al guardado.
 
 ### Contraste con el código del motor
 

@@ -149,3 +149,35 @@ for resumed in (False,True):
     assert attacks==([16,11,4,0,3,5] if resumed else [2,13,4,3,8])
     assert state()==((3327674210,1041954972) if resumed else (2646784881,3797711706))
     print('Ataques de Carla:',[17+i for i in attacks],'Estado final:',state())
+
+# Llamada real del barrido 80 hasta justo antes de consultar la pantalla.
+# Desde el estado inicial y tras los movimientos de Carla se cotejan las
+# dos tablas, los registros y la siguiente elección de rival.
+def dock_after_duel():
+    initial = state()
+    cpu.reg_write(UC_X86_REG_SP,0xF000)
+    cpu.emu_start(0xEAFE,0xEB7E,count=100000)
+    assert cpu.reg_read(UC_X86_REG_IP)==0xEB7E
+    offsets = unpack('<40H',cpu.mem_read(0x197B0+0x3456,80))
+    rows = unpack('<50H',cpu.mem_read(0x197B0+0x2F12,100))
+    final = state()
+    next_opponent = roll(5)
+    a,b = initial
+    picks = []
+    for _ in range(90):
+        a,b = clock(a,8),clock(b,13)
+        picks.append((((a+b)&65535)*50)>>16)
+    order = list(range(50))
+    for i,j in enumerate(picks[40:]):
+        order[i],order[j] = order[j],order[i]
+    assert offsets==tuple(picks[:40]) and rows==tuple(order) and (a,b)==final
+    assert next_opponent==(((clock(a,8)+clock(b,13))&65535)*6)>>16
+    digest = 2166136261
+    for value in offsets+rows:
+        digest = ((digest^value)*16777619)&0xffffffff
+    print('Muelle',initial,final,digest,next_opponent)
+    return final,digest,next_opponent
+
+assert dock_after_duel()==((2886748603,4184220428),2211243713,1)
+call(0xE4A)
+assert dock_after_duel()==((1699101953,3706557262),1153830727,5)

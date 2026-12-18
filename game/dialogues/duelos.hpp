@@ -25,15 +25,15 @@ struct Record {
     bool lostByScore=false; // Bit 506 no cambia al rendirse en un menú.
     // Var 279 permanece entre combates. Al llegar a uno se omiten los asaltos extra.
     int practice=3;
-    isla::ScriptRandom insults;
+    isla::ScriptRandom scriptRandom;
     bool eligible()const{return victories>=3;}
     void write(std::ostream& out)const{
         out<<' '<<known.attacks.to_ulong()<<' '<<known.replies.to_ulong()
            <<' '<<known.masterAttacks.to_ulong()<<' '<<victories<<' '<<defeats;
         if(defeats&&!lostByScore)out<<'~';
-        bool started=insults!=isla::ScriptRandom{};
+        bool started=scriptRandom!=isla::ScriptRandom{};
         if(practice!=3||started)out<<':'<<practice;
-        if(started)out<<':'<<insults.first<<':'<<insults.second;
+        if(started)out<<':'<<scriptRandom.first<<':'<<scriptRandom.second;
     }
     bool read(std::istream& in){
         int attacks,replies,master;
@@ -46,7 +46,7 @@ struct Record {
             if(!defeats)return false;
             in.get();lostByScore=false;
         }
-        practice=3;insults={};
+        practice=3;scriptRandom={};
         if(!in.eof()&&in.peek()==':'){
             in.get();
             if(!(in>>practice)||practice<1||practice>3)return false;
@@ -56,14 +56,14 @@ struct Record {
                 if(!(in>>a)||in.get()!=':'||!(in>>b)||a<=0||b<=0||a>4294967295LL||b>4294967295LL)return false;
                 // El bit más alto se descarta al avanzar. Por sí solo deja el registro a cero.
                 if(a==0x80000000LL||b==0x80000000LL)return false;
-                insults={std::uint32_t(a),std::uint32_t(b)};
+                scriptRandom={std::uint32_t(a),std::uint32_t(b)};
             }else if(practice==3)return false;
         }
         known.attacks=attacks;known.replies=replies;known.masterAttacks=master;
         return true;
     }
-    bool valid(bool trained,bool travellers=false)const{
-        if(!trained)return (travellers||insults==isla::ScriptRandom{})&&practice==3&&!victories&&!defeats&&known.attacks.none()
+    bool valid(bool trained,bool usedBeforeTraining=false)const{
+        if(!trained)return (usedBeforeTraining||scriptRandom==isla::ScriptRandom{})&&practice==3&&!victories&&!defeats&&known.attacks.none()
             &&known.replies.none()&&known.masterAttacks.none();
         Knowledge school;
         school.lesson();

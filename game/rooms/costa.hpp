@@ -3604,7 +3604,7 @@ public:
         if(location==Location::Bar&&barTalk.memory.allTrials())seated.step();
         if(cookTalk.active()){cookTalk.step();return;}
         if(plunge.active()){
-            plunge.step(barTalk.memory);
+            plunge.step(barTalk.memory,training.record.scriptRandom);
             if(!plunge.active()){
                 Point landing{plunge.exitX,132};
                 arrive(Location::Dock,landing,landing);

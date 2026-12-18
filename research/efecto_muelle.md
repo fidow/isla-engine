@@ -14,6 +14,17 @@ Las direcciones son desplazamientos hexadecimales de la imagen DOS descomprimida
 
 En 0EB05 se sortean 40 posiciones de inicio entre 0 y 49. En 0EB28 se numeran 50 filas y en 0EB41 se intercambia cada fila con otra elegida en todo el intervalo. Las 40 columnas comparten la misma tabla. En cada una de las 50 pasadas, cada columna consume una fila y avanza su posición circular incluso cuando la fila queda fuera de la vista. El dibujo de 0EEC6 corresponde a bloques de 8 × 4 píxeles.
 
-`engine/graphics/room_reveal.hpp` cubre en negro los bloques pendientes sobre la nueva escena. En el muelle solo afecta a las primeras 144 líneas. La opción de reducir destellos permite ver la escena de inmediato. Se usa una instancia local de ScriptRandom para que la transición no altere los sorteos de los puzles. La secuencia exacta de una partida DOS puede diferir. El ritmo de cinco pasadas por actualización es provisional. El efecto no bloquea la interacción ni se guarda en la partida.
+`engine/graphics/room_reveal.hpp` cubre en negro los bloques pendientes sobre la nueva escena. En el muelle solo afecta a las primeras 144 líneas. La opción de reducir destellos permite ver la escena de inmediato. Desde 0.62.98 los 90 números proceden del mismo generador que la clase y los duelos. Se consumen una sola vez al regresar al muelle, también al reducir destellos. La salida directa al agua de SC 62 no consume ninguno. La secuencia exacta de una partida DOS puede diferir. El ritmo de cinco pasadas por actualización es provisional. El efecto no bloquea la interacción ni se guarda en la partida.
 
 La prueba nativa contrasta las primeras filas y el límite inferior. La prueba web compara una franja de 200 bloques con el fondo de la sala 33 durante y después del cambio. Quedan por contrastar la duración con capturas DOS y los otros efectos de entrada, entre ellos el de LS 200.
+
+## Estado compartido con la esgrima
+
+En 0EB10 y 0EB4C se llama a 00E64, la misma función que usa el opcode 16h. La prueba opcional `python research/sorteo_duelos.py` ejecuta desde 0EAFE hasta 0EB7E, antes de leer la pantalla. Compara los valores en DS:3456 y DS:2F12 con el cálculo independiente. Para contrastar estas tablas con `tests/pueblo.cpp` se resume cada elemento como un byte con FNV-1a de 32 bits, primero las posiciones y después el orden de filas.
+
+| Estado de partida del ensayo | Registros tras el efecto | FNV-1a | Siguiente valor de 0 a 5 |
+| --- | --- | --- | --- |
+| 2839797301 y 933883175 | 1699101953 y 3706557262 | 1153830727 | 5 |
+| 3327674210 y 1041954972 | 2886748603 y 4184220428 | 2211243713 | 1 |
+
+La segunda fila parte del final del segundo ensayo aislado de Carla. La llamada siguiente comprueba la continuidad de los registros. La secuencia de escenas del ensayo se ha elegido para esta prueba.

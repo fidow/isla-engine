@@ -50,7 +50,7 @@ struct Encounter {
     // SC 97 y 85. Solo se desplazan durante el primer intercambio de un punto normal.
     void fence(Record& record){
         passCount=0;
-        auto& draw=record.insults;
+        auto& draw=record.scriptRandom;
         direction=fight.finished()?0:playerPoint?1:-1;
         if(direction){
             addPass(draw,1+draw(6),false);
@@ -98,7 +98,7 @@ struct Encounter {
         for(int i=0;i<count;++i){
             auto& t=walkers[i];
             t.wait=0;t.actor.path.clear();t.actor.facing=Right;t.actor.tick=0;
-            route(t,hero,true,record.insults);
+            route(t,hero,true,record.scriptRandom);
         }
     }
     int hit(Point p)const{
@@ -131,7 +131,7 @@ struct Encounter {
     bool needsMints=false,loan=false;
     void begin(int balance,Record& record,bool unlocked=false,bool hasMints=false){
         int next=0;
-        for(int i=0;i<20;++i){next=record.insults(6);if(next!=opponent)break;}
+        for(int i=0;i<20;++i){next=record.scriptRandom(6);if(next!=opponent)break;}
         opponent=next;
         if(meetings<3)++meetings;
         phase=Phase::Talk;night=false;poor=balance<2&&!hasMints;
@@ -139,12 +139,12 @@ struct Encounter {
         offset=replyOffset=animation=shift=direction=drawing=passCount=menuTicks=0;
         fight=Contest{false};
         constexpr const char* greetings[]={"gutter","risk","leaveRoad","important"};
-        say(greetings[record.insults(4)]);
+        say(greetings[record.scriptRandom(4)]);
     }
     void travel(Actor& hero,int balance,Record& record,bool unlocked,bool hasMints){
         for(int i=0;i<count;++i){
             auto& t=walkers[i];
-            if(t.wait){if(!--t.wait)route(t,hero.pos,false,record.insults);continue;}
+            if(t.wait){if(!--t.wait)route(t,hero.pos,false,record.scriptRandom);continue;}
             if(i!=following)t.actor.step(1,1);
             if(hero.path.empty()){
                 // Entre dos tramos, el pirata puede quedar fuera de las zonas transitables.
@@ -158,7 +158,7 @@ struct Encounter {
                     leaveMap();begin(balance,record,unlocked,hasMints);return;
                 }
             }
-            if(t.actor.path.empty()&&i!=following)t.wait=3+15*record.insults(5);
+            if(t.actor.path.empty()&&i!=following)t.wait=3+15*record.scriptRandom(5);
         }
     }
     std::vector<std::string> topics()const{
@@ -175,7 +175,7 @@ struct Encounter {
     static constexpr int menuCycle=3;
     int menuTicks=0;
     void openMenu(Record& record){
-        record.insults(2);
+        record.scriptRandom(2);
         menuTicks=menuCycle;
     }
     void advance(Record& record){
@@ -189,10 +189,10 @@ struct Encounter {
             if(fight.player>=fight.target())say(!record.eligible()?"surrender":fight.master?"win":"ready");
             else{
                 constexpr const char* lines[]={"yieldAgain","uncle","trick","lostSword","monkey"};
-                say(record.lostByScore?lines[record.insults(5)]:"yieldFirst",Voice::Player);
+                say(record.lostByScore?lines[record.scriptRandom(5)]:"yieldFirst",Voice::Player);
                 record.lostByScore=true;
             }
-        }else if(fight.prompt(record.known,record.insults)){
+        }else if(fight.prompt(record.known,record.scriptRandom)){
             pages.say(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));
         }else if(!menuTicks)openMenu(record);
     }
@@ -237,7 +237,7 @@ struct Encounter {
                         say("mints",Voice::Player);say("obvious");loan=true;
                     }else{
                         constexpr const char* excuses[]={"liar","never","apprentice","lastCoin"};
-                        say(excuses[record.insults(4)]);
+                        say(excuses[record.scriptRandom(4)]);
                     }
                 }
                 phase=Phase::Leave;
@@ -248,14 +248,14 @@ struct Encounter {
         int move=fight.choices(record.known)[scroll()+index];
         int prior=fight.player;
         if(fight.playerStarts){
-            int roll=move<16?record.insults(11):0;
+            int roll=move<16?record.scriptRandom(11):0;
             fight.challenge(record.known,move,opponent+2,roll);
             if(fight.yielded)return;
             if(move>=33){
                 constexpr const char* taunts[]={"rookie","laugh","classes","repeated"};
-                say(taunts[record.insults(4)]);
+                say(taunts[record.scriptRandom(4)]);
             }else if(move>=16)say("invalid");
-            else pages.say(Voice::Other,fight.reply(roll<skill[opponent]?move:16+record.insults(3)));
+            else pages.say(Voice::Other,fight.reply(roll<skill[opponent]?move:16+record.scriptRandom(3)));
         }else{
             fight.respond(record.known,move);
             if(move==19){

@@ -368,7 +368,8 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(g.challenged&&!g.knocked)||((room==43||room==60||g.knocked)&&!t.paid))return {};
         if(version==8&&g.trained)g.record.known.lesson();
         if(!duel::readRoad(in,game->road,room==85,g.trained))return {};
-        if(!g.record.valid(g.trained,game->road.visits>=4))return {};
+        // El rescate en el muelle puede preceder a la clase y a los viajeros.
+        if(!g.record.valid(g.trained,game->road.visits>=4||cell.idol))return {};
     }else if(room==43||room==60||room==57)return {};
     if(version>=7){
         auto& store=game->shop;

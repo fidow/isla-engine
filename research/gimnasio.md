@@ -55,7 +55,7 @@ SC 57, 1DAD–1E58, concede las dos parejas iniciales y devuelve al alumno al ex
 
 ## Límites de la reconstrucción
 
-Los desplazamientos de la clase son lineales. La conversión de tiempos de la llamada y de la puerta no se ha contrastado con una captura de DOS. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. La clase utiliza el algoritmo y la semilla inicial del generador de DOS. Sus sorteos aún son independientes de los duelos y del resto de escenas.
+Los desplazamientos de la clase son lineales. La conversión de tiempos de la llamada y de la puerta no se ha contrastado con una captura de DOS. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. Desde 0.62.98 las órdenes, el ataque, la parada y el sonido avanzan los mismos registros que los viajeros y los duelos. Un movimiento fijo como el último golpe solo elige el sonido. Saltar páginas puede cambiar el número de llamadas. Falta comparar la duración de las órdenes y la secuencia completa con DOS.
 
 ## Las dos caras de la puerta y la prueba F8
 

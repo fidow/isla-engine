@@ -121,7 +121,6 @@ struct Training {
     // SC 57, 100F–14BC. Las acciones sincronizadas ocupan su lugar entre las réplicas.
     enum Action { Speech, WalkIn, Intro, DrawSword, Solo, Repeat, Reposition, Announce, Wait, Leave,
                   RollIn, Drill, Improving, LastHit, FaceHold };
-    duel::Swordplay blades;
     Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
     Action current=Speech;
     int age=0;
@@ -238,18 +237,19 @@ struct Training {
         if(a==Announce&&!age)effects.play(sounds::effect0050);
         rollStep(effects);
         if(!striking())return;
+        auto& draw=record.scriptRandom;
         if(a==Drill){
             orders.step();
             if(orders.empty()){
                 auto& calls=lines.at(Cue::drillOrders);
-                orders.say(Voice::Other,calls[blades.random(5)]);
+                orders.say(Voice::Other,calls[draw(5)]);
             }
         }
         if(age%6==0){
             bool fixed=a==Repeat||a==LastHit||(a==Solo&&age==12);
-            move=blades.exchange(fixed?3:1+blades.random(6));
+            move=duel::Swordplay::exchange(fixed?3:1+draw(6),draw);
         }
-        blades.strike(effects);
+        duel::Swordplay::strike(effects,draw(4));
     }
     // SC 57, 1DC9–1DEA. Un ciclo con la puerta abierta y delay(30) a 60 Hz.
     static constexpr int outsidePause=15;
