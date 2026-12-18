@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.161 · Mensajes y desplazamiento de cámara
+
+La conversación general del muelle, el callejón y el tesoro espera a que se estabilice la vista. Si cambia la franja, el motor retira el mensaje visible y conserva el tiempo de la página siguiente. El [contraste de cámara y texto](research/camara_actor.md#texto-durante-el-seguimiento) coincide en 10.852 ciclos.
+
+Windows superó las 19 pruebas, incluida la recarga durante el desplazamiento. Chromium verificó el muelle, la iluminación, el callejón y el tesoro. Los 503 cambios de sala y sus ciclos coinciden en ambos finales entre Windows y web en VGA y EGA y con la versión anterior.
+
+Queda contrastar los mensajes durante las panorámicas dirigidas.
+
 ## 0.62.160 · Texto sobre los personajes de Mêlée
 
 El mirador y varias conversaciones del muelle y las calles calculan el espacio disponible desde la posición del personaje en pantalla. El [ensayo frente a DOS](research/presentacion.md#posición-y-dibujo-del-texto-de-los-actores) verifica 112 casos con 139 líneas y 33.455 píxeles de tinta, incluido el salto explícito de la oferta del mapa.

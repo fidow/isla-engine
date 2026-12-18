@@ -3417,18 +3417,23 @@ public:
         service.afterWarning(town);
     }
     void step(){
+        const bool visible=followsHero()&&!followCamera.moved&&!talk.pages.empty();
+        const auto previous=location;
+        const int remaining=talk.pages.remainingPages();
         trackInventory([&]{advanceScene();});
         if(!followsHero())return;
         if(location==Location::Dock){
-            if(!dockPasser.active()&&!plunge.active()&&!voyage.active())
-                dockCamera.follow(followCamera,screen.camera,hero.pos.x,room().background.width);
-            return;
-        }
-        if(excavation.active()&&excavation.phase>=dig::Excavation::Phase::PanLeft){
+            if(dockPasser.active()||plunge.active()||voyage.active()){
+                followCamera.moved=false;
+                return;
+            }
+            dockCamera.follow(followCamera,screen.camera,hero.pos.x,room().background.width);
+        }else if(excavation.active()&&excavation.phase>=dig::Excavation::Phase::PanLeft){
             followCamera={};
-            return;
-        }
-        followCamera.step(screen.camera,hero.pos.x,room().background.width);
+        }else followCamera.step(screen.camera,hero.pos.x,room().background.width);
+        // 4442 retira solo el mensaje ya impreso, nunca el siguiente.
+        if(visible&&previous==location&&followCamera.moved&&remaining==talk.pages.remainingPages())
+            talk.advance(training.record.scriptRandom);
     }
     void finishPassageCutscene(){
         // SC 19, modo 1. La cubierta sigue limitada a la mitad derecha
@@ -3865,7 +3870,7 @@ public:
         }
         guard.step();fire.step();
         bool talking=talk.active();
-        talk.step(training.record.scriptRandom);
+        if(!followsHero()||!followCamera.moved)talk.step(training.record.scriptRandom);
         if(talking&&!talk.active())guard.facing=Left;
         else if(talk.active())guard.facing=talk.facePlayer?Right:Front;
         if(pending&&hero.path.empty()&&(location!=Location::Lookout||!lookoutMoving())
@@ -4050,7 +4055,7 @@ public:
         const auto& floor=location==Location::Bar&&service.crossing?Service::doorFloor():current.map;
         int zone=location==Location::Dock?dockPath.area(hero,current):nearest(floor,hero.pos).area;
         auto& area=floor.areas.at(zone);
-        bool hasText=!talk.pages.empty();
+        bool hasText=!talk.pages.empty()&&(!followsHero()||!followCamera.moved);
         bool egoTalking=(!pirates.pages.empty()&&pirates.pages.current().voice==Voice::Player)||
                         (!cookTalk.pages.empty()&&cookTalk.pages.current().voice==Voice::Player)||
                         (!reservation.pages.empty()&&reservation.pages.current().voice==Voice::Player)||

@@ -23,7 +23,18 @@ Desde la raíz, en una consola de desarrollo de Visual Studio con Python y Unico
 ```powershell
 cl /nologo /std:c++20 /utf-8 /EHsc /I. tests/seguimiento.cpp /Fobuild/seguimiento.obj /Febuild/seguimiento.exe
 python -B research/camara_actor.py build/seguimiento.exe
+python -B research/camara_texto.py build/seguimiento.exe
 python -B research/camara_actor.py --muelle build/isla-windows-x64/Release/prueba_costa.exe
 ```
 
 La sonda necesita el original local. La prueba C++ y el juego son independientes de él. El contraste mide decisiones de encuadre y barridos desde los extremos. No reproduce toda la caminata de DOS ni acredita la sincronización de los diálogos de la excavación. Otras salas emplean todavía reglas específicas.
+
+## Texto durante el seguimiento
+
+En el bucle principal, 04B3 llama a 1570 para mover la cámara. En 04BD se llama a A2CC. La página puede empezar si el centro actual (21DC) y el objetivo (3950) pertenecen a la misma franja de ocho píxeles y el centro coincide con el del ciclo anterior (30D2). Al alcanzar la última franja hay que esperar al siguiente ciclo. Si la sala impide seguir avanzando, la cámara puede estar quieta aunque 728C siga activo.
+
+Cuando cambia el centro, 04442 comprueba si hay tinta (6F58). Si la hay, A5CC cancela el mensaje, pone a cero el reloj (5978) y limpia la máscara. Una página que aún espera su primer dibujo conserva la oportunidad de empezar con su duración completa.
+
+La [sonda](camara_texto.py) recorre las anchuras de las salas 32, 33 y 64, desde todas las franjas iniciales hacia los extremos y ambos lados de los umbrales de seguimiento. Ejecuta 1570, la entrada a A2CC y la decisión de 4442 con y sin tinta, omitiendo la restauración de un rectángulo real. Los 10.852 ciclos coinciden con la cámara C++ para esos recorridos de objetivo fijo. El [ensayo del muelle](../tests/pueblo.cpp) comprueba por separado la retirada de la primera página, la espera de la segunda y la reanudación tras guardar.
+
+El resultado se aplica al seguimiento ordinario. Las panorámicas dirigidas y las secuencias con su propio sistema de mensajes requieren contrastes específicos.

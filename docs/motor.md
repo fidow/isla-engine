@@ -1,5 +1,11 @@
 # Compilar y jugar con el motor independiente
 
+## Mensajes durante el seguimiento
+
+Desde 0.62.161 la cámara del muelle, el callejón y el tesoro conserva durante tres pasos si se ha desplazado en el ciclo actual. Un cambio de franja cierra la página visible de la conversación general. La siguiente espera sin consumir tiempo hasta que se estabiliza la cámara. En los extremos se puede leer aunque continúe el seguimiento.
+
+La etiqueta opcional `@SLIDE` después de `@FOLLOW` recuerda que el último ciclo desplazó la vista. Las partidas anteriores se cargan como si la última franja ya estuviese estable.
+
 ## Diálogos sobre los personajes
 
 Desde 0.62.160, `Screen::actorSpeech` recibe la posición de los pies en la sala, el color y el margen superior de la vista. El mirador usa un margen de 16 píxeles en la presentación. La cámara se descuenta una sola vez. Las letras de la fuente 1 se pintan sin contorno añadido, con ocho píxeles entre líneas. La presentación usa el mismo ancho para calcular la duración y dibujar cada página.

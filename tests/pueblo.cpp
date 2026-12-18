@@ -792,6 +792,33 @@ static void checkDockLights(const Coast& source){
     auto& g=*visit;
     auto& s=g.screen;
     CHECK(s.lights==11);
+    {
+        auto pan=loadGame(saveGame(source));
+        CHECK(pan);
+        pan->hero.pos={268,132};
+        pan->screen.camera=0;
+        pan->followCamera={};
+        auto& pages=pan->talk.pages;
+        pages.say(Voice::Player,U"Primera",0,90);
+        pages.say(Voice::Player,U"Segunda",0,90);
+        pan->step();
+        CHECK(pan->screen.camera==8&&pan->followCamera.moved);
+        CHECK(pages.remainingPages()==1&&pages.current().text==U"Segunda");
+        for(int i=1;i<39;++i){
+            pan->step();
+            CHECK(pan->followCamera.moved&&pages.current().duration==90);
+        }
+        CHECK(pan->screen.camera==104&&!pan->followCamera.tracking);
+        pan->step();
+        CHECK(!pan->followCamera.moved&&pages.current().duration==90);
+        pan->step();
+        CHECK(pages.current().duration==89);
+        pages.clear();
+        pan->screen.camera=0;
+        pan->step();
+        auto resumed=loadGame(saveGame(*pan));
+        CHECK(resumed&&resumed->followCamera.moved);
+    }
     auto frame=[&](int lights){
         s.lights=lights;
         g.draw();

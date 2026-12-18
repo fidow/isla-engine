@@ -221,6 +221,7 @@ inline std::string saveGame(const Coast& game){
         out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
     if(game.followsHero())
         out<<" @FOLLOW "<<game.screen.camera<<' '<<int(game.followCamera.tracking)<<' '<<game.followCamera.wait;
+    if(game.followsHero()&&game.followCamera.moved)out<<" @SLIDE";
     if(game.location==Location::Dock){
         const auto& path=game.dockPath.trail;
         int usual=nearest(dock::scene.map,game.hero.pos).area;
@@ -1060,6 +1061,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(savedFollow<0||savedFollow%camera.strip||
            camera.wait<0||camera.wait>=camera.period)return {};
         in>>std::ws;
+        if(!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@SLIDE")==0){
+            if(!(in>>tag)||tag!="@SLIDE")return {};
+            camera.moved=true;
+            in>>std::ws;
+        }
     }
     int dockArea=-1,dockGoal=-1;
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),9,"@DOCKAREA")==0){
