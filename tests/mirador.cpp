@@ -37,6 +37,29 @@ int main(int argc,char** argv){
         }
         return 0;
     }
+    if(argc==2&&std::string_view(argv[1])=="--giro"){
+        struct Sample : Mirador {
+            using Mirador::walkTo;
+            using Mirador::lookoutMoving;
+        };
+        static Sample sample;
+        int x,y,face,tx,ty,arrival;
+        while(std::cin>>x>>y>>face>>tx>>ty>>arrival){
+            sample.hero.pos={x,y};
+            sample.hero.facing=Direction(face);
+            sample.exploreLookout();
+            sample.walkTo({tx,ty},arrival);
+            int i=0;
+            do{
+                CHECK(++i<90)
+                for(int n=0;n<3;++n)sample.step();
+                std::cout<<sample.hero.pos.x<<' '<<sample.hero.pos.y<<' '
+                         <<int(sample.hero.facing)<<' '<<sample.lookoutMoving()<<' ';
+            }while(sample.lookoutMoving());
+            std::cout<<'\n';
+        }
+        return 0;
+    }
     if(argc==2&&std::string_view(argv[1])=="--desvio"){
         static Mirador sample;
         int x,y,face,tx,ty,cycles,u,v;

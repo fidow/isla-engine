@@ -10,19 +10,34 @@ class Mirador {
     isla::WalkCycle approach;
     isla::AreaPath trail;
 protected:
-    void walkTo(Point goal){
+    bool lookoutMoving()const{return !hero.path.empty()||approach.turnTicks;}
+    void walkToObject(int id){
+        for(const auto& object:scene.objects)if(object.id==id){
+            walkTo(object.approach,object.facing);
+            return;
+        }
+    }
+    void walkTo(Point goal,int facing=-1){
         auto finish=walkTarget(walkmap,goal,trail.destination);
         // BDD6–BE22. No se pierde el avance fraccionario al repetir
         // el destino ni al señalar la posición actual durante la marcha.
-        if(finish.area<0||finish.point==hero.pos||
-           (!hero.path.empty()&&finish.point==hero.path.back()))return;
-        approach={};hero.walkFrame=-1;
+        if(finish.area<0)return;
+        if(!hero.path.empty()&&finish.point==hero.path.back()&&facing==approach.arrival)return;
+        if(finish.point==hero.pos){
+            if(facing<0||hero.facing==facing)return;
+            hero.path.clear();
+            trail.legs.clear();
+            approach={};approach.arrival=facing;approach.turnTicks=3;
+            hero.walkFrame=-1;
+            return;
+        }
+        approach={};approach.arrival=facing;hero.walkFrame=-1;
         hero.path=trail.plan(walkmap,hero.pos,finish);
         hero.tick=hero.pose=0;
     }
     void moveLookout(){
         auto before=hero.pos;
-        approach.stepScaled(hero,[this]{return heroScale();});
+        approach.stepTo(hero,[this]{return heroScale();});
         if(before!=hero.pos||hero.path.empty())trail.advance(walkmap,before,hero.path.size());
     }
 private:
@@ -49,9 +64,8 @@ private:
             co_yield isla::ScriptClock::delay(30);
         }
         // LS 203, 0034–0038. La orden de caminar sustituye la pose sin espera.
-        walkTo(approach498);
-        while(!hero.path.empty())co_yield 1;
-        hero.facing=Left;
+        walkToObject(498);
+        while(lookoutMoving())co_yield 1;
         for(int i=0;i<12;++i){
             if(i==1)guard.facing=Front;
             if(i==3){guard.facing=Right;co_yield isla::ScriptClock::cycles(2);}
@@ -77,8 +91,8 @@ private:
             speaker=nullptr;
             line.clear();
         }
-        walkTo(approach494);
-        while(!hero.path.empty())co_yield 1;
+        walkToObject(494);
+        while(lookoutMoving())co_yield 1;
         stairsReached=true;
     }
 public:

@@ -14,13 +14,14 @@ En la introducción del mirador, cada tres pasos a 30 Hz se actualiza la marcha 
 
 [La comparación de profundidad](../research/profundidad.py) lee los bloques SA y ejecuta DD5D–DDA1 de la copia de referencia. Contrasta las 200 alturas de cada una de las 42 tablas variables con C++ y Python. En el mirador se entregan los cuatro destinos de LS 203 al planificador de DOS con la tabla de la sala 38. El ensayo conserva la zona entre órdenes y registra cada tramo en C0BE. Compara los destinos intermedios y la posición del protagonista durante 216 pasos. La [primera parada](../research/presentacion.md#caminatas-de-la-introducción) conserva la zona de entrada aunque otra zona quede más cerca.
 
-La introducción, la exploración con V y las visitas al mirador desde el mapa o el muelle usan [AreaPath](../engine/navigation/crossing.hpp) para decidir si se puede atravesar directamente un borde. [La proyección del destino](../research/presentacion.md#clics-fuera-del-camino) usa divisiones enteras y conserva la prioridad de las zonas en caso de empate. La prueba de [cruce de zonas](../research/presentacion.md#cruce-de-zonas) contrasta el cálculo aislado en 60 salas. Al [repetir el destino](../research/presentacion.md#interrupciones-de-la-marcha) se conserva el avance fraccionario y la animación. Las demás escenas conservan sus planificadores actuales.
+La introducción, la exploración con V y las visitas al mirador desde el mapa o el muelle usan [AreaPath](../engine/navigation/crossing.hpp) para decidir si se puede atravesar directamente un borde. [La proyección del destino](../research/presentacion.md#clics-fuera-del-camino) usa divisiones enteras y conserva la prioridad de las zonas en caso de empate. La prueba de [cruce de zonas](../research/presentacion.md#cruce-de-zonas) contrasta el cálculo aislado en 60 salas. Al [repetir el destino](../research/presentacion.md#interrupciones-de-la-marcha) se conserva el avance fraccionario y la animación. Al caminar hacia un objeto, el campo `facing` de la sala indica el [giro de llegada](../research/presentacion.md#giro-al-llegar). La interacción espera a que termine el giro. Las demás escenas conservan sus planificadores actuales.
 
 ```powershell
 python -B research/profundidad.py build/isla-windows-x64/Release/prueba.exe
 python -B research/fronteras.py build/isla-windows-x64/Release/prueba.exe
 python -B research/destinos.py build/isla-windows-x64/Release/prueba.exe
 python -B research/desvio.py build/isla-windows-x64/Release/prueba.exe
+python -B research/giro_mirador.py build/isla-windows-x64/Release/prueba.exe
 ```
 
 ## Velocidad del texto

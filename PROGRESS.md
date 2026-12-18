@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.152 · Orientación al llegar a los objetos del mirador
+
+El motor espera al [giro del protagonista](research/presentacion.md#giro-al-llegar) antes de ejecutar la interacción. La introducción consulta la orientación de los objetos en la sala editable. El ensayo compara 460 órdenes y 4.854 ciclos con el original, incluida la duración de la espera.
+
+Windows superó las 18 pruebas, incluida la media vuelta antes de mirar al vigía. Las 7.536 interrupciones de marcha conservan la posición y la orientación comprobadas. Chromium verificó el saludo, los clics repetidos, el regreso al mirador y el diálogo del vigía. Los 503 cambios de sala y sus tiempos coinciden entre Windows y web con ambas paletas y respecto a 0.62.151.
+
+Queda comparar las órdenes recibidas mientras el personaje está girando.
+
 ## 0.62.151 · Cambios de destino durante la marcha
 
 El mirador mantiene el movimiento al señalar el mismo destino o los pies del protagonista. La [prueba de desvíos](research/presentacion.md#interrupciones-de-la-marcha) compara también la orientación. Al detenerse sobre un punto de cruce se respeta el ciclo final sin desplazamiento que registra el original al emitir la misma coordenada dos veces.

@@ -4,7 +4,7 @@ from struct import pack
 from unicorn.x86_const import UC_X86_REG_SP,UC_X86_REG_SI,UC_X86_REG_DI
 import subprocess,sys
 
-def walk(x,tx,face,y=121,ty=121,direct=False,setup=None,*,room=83,zone=None):
+def walk(x,tx,face,y=121,ty=121,direct=False,setup=None,*,room=83,zone=None,arrival=255):
     o=Original()
     c=o.cpu
     def w(addr,v):c.mem_write(o.DS+addr,pack('<H',v&65535))
@@ -38,18 +38,20 @@ def walk(x,tx,face,y=121,ty=121,direct=False,setup=None,*,room=83,zone=None):
     byte(0x3109,zone)
     c.reg_write(UC_X86_REG_SP,0xf000)
     paint=setup(o) if setup else None
-    return order(o,tx,ty,paint)
+    return order(o,tx,ty,paint,arrival)
 
-def order(o,tx,ty,paint=None):
+def order(o,tx,ty,paint=None,arrival=255):
     # Reutilizar la posición y la zona que dejó la última orden.
     c=o.cpu
     def read(addr):return c.mem_read(o.DS+addr,1)[0]
     c.mem_write(o.DS+0x2e92,bytes([1]))
-    c.mem_write(o.DS+0x2283,bytes([255]))
+    c.mem_write(o.DS+0x2283,bytes([arrival]))
     c.mem_write(o.DS+0x563c,pack('<h',tx))
     c.mem_write(o.DS+0x59e4,pack('<h',ty))
     c.reg_write(UC_X86_REG_SP,0xf000)
-    o.run(0xbd0c,0xbe7a,limit=50000)
+    # BE3E vuelve directamente cuando la orden solo requiere girar.
+    c.mem_write(0x3f000,pack('<HH',0x7000,0))
+    o.run(0xbd0c,0x7000,limit=50000)
     out=[]
     for i in range(70):
         c.reg_write(UC_X86_REG_SP,0xf000)

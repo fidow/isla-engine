@@ -8,15 +8,43 @@ struct WalkCycle {
     Stride leg;
     int phase=0;
 
-    static Direction turn(Direction facing,Point velocity){
+    int arrival=-1,turnTicks=0;
+
+    static Direction heading(Point velocity){
         Direction target=velocity.x>0?Right:Left;
         if(3*std::abs(velocity.y)>std::abs(velocity.x))
             target=velocity.y>0?Front:Back;
+        return target;
+    }
+    static Direction turnToward(Direction facing,Direction target){
         // La media vuelta horizontal pasa por el frente. La vertical es asimétrica.
         if((facing==Left&&target==Right)||(facing==Right&&target==Left))return Front;
         if(facing==Front&&target==Back)return Right;
         if(facing==Back&&target==Front)return Left;
         return target;
+    }
+
+    static Direction turn(Direction facing,Point velocity){
+        return turnToward(facing,heading(velocity));
+    }
+
+    // C014 comprueba el fin del giro un ciclo después de mostrar la pose.
+    template<class Scale>
+    void stepTo(Actor& actor,Scale scale){
+        if(turnTicks){
+            ++actor.tick;
+            if(--turnTicks)return;
+            if(actor.facing==arrival)return;
+            actor.facing=turnToward(actor.facing,Direction(arrival));
+            actor.tick=0;
+            updateLayers(actor,3);
+            turnTicks=3;
+            return;
+        }
+        bool moving=!actor.path.empty();
+        stepScaled(actor,scale);
+        if(moving&&actor.path.empty()&&arrival>=0&&heading(leg.velocity)!=arrival)
+            turnTicks=3;
     }
 
     static void updateLayers(Actor& actor,int action){

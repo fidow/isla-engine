@@ -99,3 +99,11 @@ En BDD6–BDFD, si el actor ya está caminando y la orden conserva el destino pr
 Un caso límite parte de (160, 106) hacia (309, 74). Tras el primer ciclo se ordena ir a (199, 106). C0BE recibe ese punto dos veces, primero como límite entre las zonas 0 y 2 y después como destino. La posición ya es definitiva en el quinto ciclo desde la segunda orden. El estado de marcha pasa de 8 a 0 en el sexto, sin girar.
 
 La prueba con el navegador envía cien clics consecutivos hacia (175, 106) y comprueba la posición guardada. No se simulan las interrupciones de teclado ni las órdenes con orientación explícita de los guiones en este ensayo.
+
+## Giro al llegar
+
+SC 2 espera al actor después de caminar hacia un objeto en 01D9 y 02DE. El controlador 8184 llama a AC42 para leer los dos bits de orientación y proyectar el punto de acceso. La orden de marcha empieza en BD0C. Si el personaje ya ocupa ese punto, BE1D–BE3E puede iniciar el giro sin desplazamiento. Si camina, BFE8–C009 compara la dirección solicitada con la calculada para el último tramo. En un tramo muy corto la pose visible aún puede ser intermedia.
+
+El estado 4 de la marcha mantiene la orden pendiente. C014–C05A calcula una dirección por ciclo y llama a D80A para cambiar la pose. Cuando la dirección calculada coincide con la visible, el ciclo libera al actor. Por ejemplo, al mirar al vigía desde (154, 106) con Guybrush orientado a la derecha, el protagonista mira al frente en el tercer paso de 30 Hz y a la izquierda en el sexto. El texto se habilita en el noveno. La posición permanece fija.
+
+[El ensayo de giros](giro_mirador.py) prepara el traje 1, la tabla SA y las zonas BX de la sala 38. Para los objetos 494, 496 y 498 contrasta también el destino y la orientación de AC42. Incluye cinco puntos de partida, cuatro orientaciones iniciales y pruebas de giros sin desplazamiento, tramos cortos y pendientes. Compara las coordenadas, la orientación y si la orden sigue activa tras cada ciclo. Las acciones de SC 2 posteriores a la espera y la interrupción de un giro por otra orden quedan fuera de este ensayo.

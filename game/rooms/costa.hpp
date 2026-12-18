@@ -1700,7 +1700,8 @@ class Coast : public Mirador {
         if(verb==Verb::Use&&food.usingItem<0&&!usingSpade)verb=useDoor(object.id);
         using enum Verb;
         // SC 2 omite la aproximación al poste activo. Solo OC 599 ordena girar al mirarlo.
-        if(!(location==Location::Shore&&pole.phase==shore::Pole::Phase::Perched&&
+        // En el mirador la orden de marcha ya ha resuelto la orientación.
+        if(location!=Location::Lookout&&!(location==Location::Shore&&pole.phase==shore::Pole::Phase::Perched&&
              (object.id==598||object.id==599)))hero.facing=Direction(object.facing);
         if(location==Location::EarlyChurch){
             if(object.id==819||object.id==820)arrive(Location::HighStreet,high::approach447,high::approach447);
@@ -1887,7 +1888,6 @@ class Coast : public Mirador {
             if(verb==Use){fortuneMessage("shoreCable0");return;}
         }
         if(object.id==watchmanId){
-            hero.facing=Left;
             if(verb==Talk){talk.begin(barTalk.memory.allTrials());return;}
             if(verb==Look){respond("lookoutSleep");return;}
         }
@@ -3376,7 +3376,7 @@ public:
         }
         if(location==Location::Deck)p.x=std::min(p.x,319+stew.cameraLimit()-screen.camera);
         Point walkGoal=pending?pending->approach:Point{p.x+screen.camera,p.y};
-        if(location==Location::Lookout)walkTo(walkGoal);
+        if(location==Location::Lookout)walkTo(walkGoal,pending?pending->facing:-1);
         else hero.walk(location==Location::Kitchen?food.map():room().map,walkGoal);
         // LS 203 llama al cocinero al ordenar la marcha, antes de llegar a la puerta.
         if(location==Location::Bar&&pending&&pending->id==323&&service.phase&&!service.behind()
@@ -3850,7 +3850,7 @@ public:
         talk.step(training.record.scriptRandom);
         if(talking&&!talk.active())guard.facing=Left;
         else if(talk.active())guard.facing=talk.facePlayer?Right:Front;
-        if(pending&&hero.path.empty()){
+        if(pending&&hero.path.empty()&&(location!=Location::Lookout||!lookoutMoving())){
             auto target=pending;
             pending=nullptr;
             interact(*target,pendingAction);

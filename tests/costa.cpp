@@ -20,6 +20,23 @@ void select(Coast& game, Topic topic){
     CHECK(talk.pages.current().text==phrases.at(topic).front());
     finishReply(game);
 }
+void lookoutTurn(){
+    auto game=debug::create(debug::destinations[debug::LookoutStart]);
+    CHECK(game);
+    game->hero.pos={154,106};
+    game->hero.facing=Right;
+    game->resetLookoutPath();
+    game->click({110,164});
+    CHECK(game->actions.selected==Verb::Look);
+    game->click({103,88});
+    for(int tick=1;tick<=9;++tick){
+        game->step();
+        CHECK((game->hero.pos==Point{154,106}));
+        CHECK(game->hero.facing==(tick<3?Right:tick<6?Front:Left));
+        CHECK(bool(game->pending)==(tick<9));
+        CHECK(game->talk.pages.empty()==(tick<9));
+    }
+}
 void lookoutAfterTrials(){
     auto scene=debug::create(debug::destinations[debug::LookoutStart]);
     CHECK(scene);
@@ -449,6 +466,7 @@ int main(){
         purse.change(0,8);
         CHECK(purse.balance==0&&purse.name().empty());
     }
+    lookoutTurn();
     lookoutAfterTrials();
     dockPoster();
     streetPirates();
