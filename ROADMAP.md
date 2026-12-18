@@ -58,7 +58,7 @@ En el [santuario](research/santuario.md) falta cotejar en DOS la duración de la
 
 En la [apertura de la cabeza de mono](research/oreja.md) queda medir en DOS la transición de la oreja a la explanada, la cadencia y el instante de retorno del control. Sigue pendiente determinar si alguna ruta llama al cierre LS 201.
 
-En las [cartelas](research/cartelas.md) falta cotejar en DOS la posición heredada de los textos de la excavación, los saltos de línea, la duración de los mensajes y el instante de transición del mapa al rótulo aéreo.
+En las [cartelas](research/cartelas.md) falta cotejar en DOS los saltos de línea y tiempos de las demás escenas y la transición del mapa al rótulo aéreo.
 
 En la [travesía](research/travesia.md) falta cotejar en DOS la cadencia de la bandera, el ajuste de líneas y los efectos de transición.
 
@@ -92,7 +92,7 @@ En el [visor de salas](game/prueba_salas.hpp) quedan por añadir condiciones par
 
 En la [tienda](game/rooms/tienda.hpp) quedan por comparar con DOS la secuencia de ausencias, la velocidad de vuelta al mostrador y el solapamiento entre el saludo y las primeras órdenes.
 
-En la [excavación](game/cinematics/tesoro.hpp) queda comparar el instante de los dos sonidos y la velocidad de las panorámicas con DOS.
+La [excavación](research/cartelas.md#excavación-del-tesoro) usa los tiempos del guion para las cuatro panorámicas. Queda contrastar la animación de la pala y el instante de los dos sonidos.
 
 En el [bosque](game/rooms/luciernagas.hpp) faltan comparar las velocidades de las luciérnagas y la medida de distancia con DOS.
 

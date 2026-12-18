@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.162 · Excavación del tesoro
+
+La [escena del tesoro](research/cartelas.md#excavación-del-tesoro) usa los ciclos de LS 200 para sus cuatro barridos, las ocho intervenciones y las poses. Las dos cartelas heredan la fila 8 de SC 7. A la velocidad inicial, la camiseta se recoge en el ciclo 443 desde la primera frase.
+
+Los 25 eventos medidos coinciden con la sonda de DOS. Windows superó las 19 pruebas. Chromium comprobó los rótulos, los dos efectos y la entrega de la camiseta con y sin Escape. Los 503 cambios de sala de ambos finales y sus ciclos coinciden entre Windows y web en VGA y EGA y con la versión anterior.
+
+Queda medir el instante audible de los dos efectos de la pala.
+
 ## 0.62.161 · Mensajes y desplazamiento de cámara
 
 La conversación general del muelle, el callejón y el tesoro espera a que se estabilice la vista. Si cambia la franja, el motor retira el mensaje visible y conserva el tiempo de la página siguiente. El [contraste de cámara y texto](research/camara_actor.md#texto-durante-el-seguimiento) coincide en 10.852 ciclos.

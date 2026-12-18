@@ -16,7 +16,7 @@ def text(label,x,y,color,center=True,font=1):
     glyphs=json.loads((assets/f'fonts/{font}.json').read_bytes())['glyphs']
     if center:
         width=sum(glyphs[ch]['w'] for ch in label)
-        x=max(3,min(x-width//2,317-width))
+        x-=(width+1)//2
     expected={}
     with Image.open(assets/f'fonts/{font}.png') as atlas:
         for ch in label:
@@ -127,16 +127,16 @@ with sync_playwright() as pw:
         silence()
         click(270,175)
         click(392-176,110)
-        visible('intro',text(lines['quick'][0],216,44,15))
+        visible('intro',text(lines['quick'][0],216,28,15))
         click(30,25)
         sound(59)
         assert not save(),'Se permitió guardar durante la excavación'
         if skip:
-            visible('primer-rotulo',text(lines['later'][0],160,55,10,font=4),15)
+            visible('primer-rotulo',text(lines['later'][0],160,8,10,font=4),15)
             page.keyboard.press('Escape')
         else:
-            visible('hallazgo',text(lines['shirt'][0],219,76,15),30)
-            visible('rotulo',text(lines['muchLater'][0],160,55,10,font=4),30)
+            visible('hallazgo',text(lines['shirt'][0],219,60,15),30)
+            visible('rotulo',text(lines['muchLater'][0],160,8,10,font=4),30)
             click(30,25)
         # Los 22 ciclos de regreso de la cámara separan el ruido de la
         # excavación del golpe final, también al saltar el primer rótulo.

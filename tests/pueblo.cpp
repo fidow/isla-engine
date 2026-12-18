@@ -754,7 +754,7 @@ static void checkExcavation(Coast& game){
                     }
                     break;
                 case Phase::PanLeft:
-                    CHECK(scene.screen.camera==176-8*((dig.elapsed+2)/3));
+                    CHECK(scene.screen.camera==176-8*(1+dig.elapsed/3));
                     ++panTicks;
                     break;
                 case Phase::Search:CHECK(dig.actor.pose==11);search=true;break;
@@ -776,8 +776,8 @@ static void checkExcavation(Coast& game){
             }
             scene.step();
         }
-        CHECK(panTicks==(skip?0:67));
-        CHECK(digging&&shovel&&finish==10&&putAway==7);
+        CHECK(panTicks==(skip?0:66));
+        CHECK(digging&&shovel&&finish==30&&putAway==21);
         CHECK(search!=skip&&raise!=skip&&lower!=skip);
         CHECK(!effects.playing(sounds::effect0059)&&!effects.playing(sounds::effect0060));
         CHECK(dig.phase==Phase::Idle&&dig.complete&&acquired());
@@ -2334,7 +2334,50 @@ static int traceDrill(){
     }
     return 0;
 }
+static int traceTreasure(){
+    using enum dig::Excavation::Phase;
+    auto scene=std::make_unique<Coast>();
+    auto& dig=scene->excavation;
+    scene->screen.camera=176;
+    dig.begin(scene->screen);
+    for(int tick=0;tick<3500;++tick){
+        int pc=-1;
+        switch(dig.phase){
+            case Intro:pc=0xe;break;
+            case Start:pc=0x35;break;
+            case Dig:pc=0x40;break;
+            case PanLeft:pc=0x48;break;
+            case Later:pc=0x54;break;
+            case ResumeDig:pc=0x85;break;
+            case PanRight:pc=0x8a;break;
+            case Bottom:pc=0x96;break;
+            case Found:pc=0x9f;break;
+            case Search:pc=0xc4;break;
+            case Wow:pc=0xcc;break;
+            case Inspect:pc=0xd7;break;
+            case Shirt:pc=0xde;break;
+            case Size:pc=0xf4;break;
+            case Raise:pc=0x120;break;
+            case Lower:pc=0x128;break;
+            case Explain:pc=0x134;break;
+            case Fill:pc=0x176;break;
+            case Refill:pc=0x181;break;
+            case PanAway:pc=0x189;break;
+            case MuchLater:pc=0x192;break;
+            case Return:pc=0x1ee;break;
+            case Finish:pc=0x1f4;break;
+            case PutAway:pc=0x202;break;
+            case Idle:pc=0x219;break;
+            default:break;
+        }
+        if(pc>=0&&!dig.elapsed)std::cout<<pc<<" "<<tick<<"\n";
+        if(dig.complete)return 0;
+        dig.step(scene->screen,scene->effects);
+    }
+    return 1;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--tesoro")return traceTreasure();
     if(argc==2&&std::string_view(argv[1])=="--clase")return traceDrill();
     if(argc==2&&std::string_view(argv[1])=="--ruedas")return traceWheels();
     if(argc==2&&std::string_view(argv[1])=="--texto-muelle")return traceDockSpeech();

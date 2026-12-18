@@ -1,5 +1,9 @@
 # Compilar y jugar con el motor independiente
 
+## Excavación del tesoro
+
+La secuencia de la sala 64 usa el reloj del motor para las pausas, los movimientos de cámara y los mensajes. Desde 0.62.162 el recorrido automático a la velocidad de lectura inicial dura 1.329 pasos desde la primera frase hasta recoger la camiseta. Los dos rótulos usan la fuente 4 y el resto de las frases usan la fuente 1. Escape omite la búsqueda y conserva el regreso y la entrega del objeto.
+
 ## Mensajes durante el seguimiento
 
 Desde 0.62.161 la cámara del muelle, el callejón y el tesoro conserva durante tres pasos si se ha desplazado en el ciclo actual. Un cambio de franja cierra la página visible de la conversación general. La siguiente espera sin consumir tiempo hasta que se estabiliza la cámara. En los extremos se puede leer aunque continúe el seguimiento.

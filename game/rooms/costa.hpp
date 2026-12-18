@@ -1838,7 +1838,7 @@ class Coast : public Mirador {
         if(location==Location::Store||location==Location::HighStreet){shopAction(object.id,verb);return;}
         if(object.id==726&&verb==Use&&usingSpade&&shop.spade.paid){
             if(excavation.complete)narrate(woods::Line::twice);
-            else excavation.begin();
+            else excavation.begin(screen);
             return;
         }
         if(woods::contains(int(location))||location==Location::Treasure||location==Location::Master){
@@ -3003,7 +3003,7 @@ public:
         if(training.active()){training.skip(hero,purse);syncLessonRoom();return;}
         spadeSelected=false;
         if(excavation.active()){
-            excavation.skip(effects);
+            excavation.skip(screen,effects);
             return;
         }
         if(shop.active()){shop.skip();return;}
