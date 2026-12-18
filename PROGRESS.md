@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.194 · Escape al reclutar a Meathook
+
+Escape ya no termina el reclutamiento al tocar al loro ni durante «No me lo creo». Funciona desde que Meathook se dirige a la manija. La despedida normal espera dos ciclos completos. En [la rutina original](research/escape_meathook.py) se comprobaron el salto y las tres marcas de progreso que comparten las dos salidas.
+
+Windows superó las 20 pruebas y Chromium verificó el uso de Escape antes y después de la primera réplica. Los dos finales coinciden en Windows y web con VGA y EGA. Respecto a 0.62.193 la vuelta a la costa se retrasa cuatro pasos en ambas rutas y se alcanza el mapa en el mismo instante.
+
 ## 0.62.193 · El cierre de la jaula de Meathook
 
 El loro sigue animado hasta que Meathook alcanza la manija. El descenso de la puerta y el movimiento del personaje se conservan al avanzar las frases con el ratón. Se verificaron [22 ciclos de marcha y 25 alturas de la puerta](docs/motor.md#reclutar-a-meathook).

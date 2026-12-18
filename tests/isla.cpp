@@ -1491,6 +1491,17 @@ static void checkHandle(bool trace){
         int sounds=0,steps=0,walking=0;
         while(h.join!=Stage::Talk&&steps<600){
             auto before=h.join;
+            if(before<Stage::Handle){
+                bool speaking=h.speaking();
+                h.skip();
+                CHECK(h.phase==House::Phase::Join&&h.join==before&&!h.skipFarewell);
+                CHECK(h.speaking()==speaking);
+            }else{
+                auto copy=h;
+                auto player=hero;
+                copy.skip();
+                CHECK(copy.step(player,*screen,true)&&copy.recruited&&copy.named&&copy.tattoo);
+            }
             if(advance&&h.speaking())h.pages.advance();
             h.step(hero,*screen,true);
             h.animate(draw);
@@ -1508,6 +1519,16 @@ static void checkHandle(bool trace){
         }
         CHECK(walking==66&&h.join==Stage::Talk&&sounds==26&&h.birdDoor.pos.y==100);
         CHECK(h.speaking()&&h.pages.current().text==hook::lines.at("bold").front());
+        for(auto stage:{House::Phase::Join,House::Phase::Promise,House::Phase::RunOff,
+                        House::Phase::ReturnToDoor,House::Phase::Teach,House::Phase::LastWord}){
+            auto copy=h;
+            auto player=hero;
+            copy.phase=stage;
+            copy.skip();
+            CHECK(copy.step(player,*screen,true)&&copy.recruited&&copy.named&&copy.tattoo);
+        }
+        h.pages.clear();h.phase=House::Phase::LastWord;
+        for(int i=1;i<=6;++i)CHECK(h.step(hero,*screen,true)==(i==6));
     }
 }
 int main(int argc,char** argv){

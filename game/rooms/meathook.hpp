@@ -272,7 +272,9 @@ struct House:BranchDialogue {
             return;
         }
         if(recruiting()){
-            pages.clear();phase=Phase::LastWord;skipFarewell=true;return;
+            // LS 205, 0076. El salto a 04F6 sólo se instala tras la primera réplica.
+            if(phase==Phase::Join&&join<JoinStep::Handle)return;
+            host.path.clear();pages.clear();phase=Phase::LastWord;skipFarewell=true;return;
         }
         if(phase==Phase::CloseUp)tick=reactionEnd;
         else pages.clear();
@@ -351,7 +353,7 @@ struct House:BranchDialogue {
             hero.facing=Front;say("better",true);phase=Phase::LastWord;tick=0;break;
         case Phase::LastWord:
             hero.facing=Back;
-            if(!skipFarewell&&++exitDelay<2)break;
+            if(!skipFarewell&&++exitDelay<2*cycle)break;
             recruited=named=tattoo=true;hero.pose=0;return true;
         case Phase::Exit:
             hero.walk(scene.map,approach477);
