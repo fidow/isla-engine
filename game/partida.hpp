@@ -172,6 +172,8 @@ inline std::string saveGame(const Coast& game){
             out<<" NAVIGATOR "<<caves.explained<<' '<<caves.hintDelay<<' '<<caves.watchHall<<' '<<caves.emptySearchSeen;
         if(caves.probeTicks||caves.probeFacing!=Front)
             out<<" PROBE "<<caves.probeTicks<<' '<<int(caves.probeFacing);
+        if(caves.bearingTicks||caves.bearingFacing!=Front)
+            out<<" BEARING "<<caves.bearingTicks<<' '<<caves.readingExit<<' '<<int(caves.bearingFacing);
         if(caves.reactions)out<<" DETAILS "<<caves.reactions<<' '<<caves.lastDetail;
         auto& nav=atlas.navigatorTalk;
         out<<" COLLAR "<<nav.memory<<' '<<nav.pleas<<' '<<nav.threats<<' '<<nav.worn;
@@ -861,6 +863,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                     if(!(in>>tag>>c.probeTicks>>facing)||tag!="PROBE"||facing<0||facing>3
                                        ||c.probeTicks<0||(c.probeTicks&&room!=39))return {};
                                     c.probeFacing=Direction(facing);
+                                    in>>std::ws;
+                                }
+                                if(!in.eof()&&in.peek()=='B'){
+                                    int facing;
+                                    if(!(in>>tag>>c.bearingTicks>>c.readingExit>>facing)||tag!="BEARING"||facing<0||facing>3
+                                       ||c.bearingTicks<0||c.bearingTicks>isla::ScriptClock::cycles(6)
+                                       ||(c.bearingTicks&&(room!=39||!c.target))
+                                       ||(c.readingExit&&(!c.bearingTicks||c.bearingTicks>isla::ScriptClock::cycles(1))))return {};
+                                    c.bearingFacing=Direction(facing);
                                     in>>std::ws;
                                 }
                                 if(!in.eof()&&in.peek()=='D'){

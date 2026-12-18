@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.172 · Elección de la salida y giro del navegante
+
+La [prueba del planificador](research/laberinto.md#entrega-de-la-salida-y-giro) cubre 80 secuencias de los guiones 206, 207 y 208. La cabeza espera a leer el destino y completar el giro antes de indicar el rumbo. La partida conserva ambas esperas por separado. Queda verificar el orden de los turnos tras cambiar de mitad.
+
+Windows superó las 20 pruebas. Coinciden los ciclos y salas en Windows y web con VGA y EGA. Se verificaron 58 entradas y ambos finales. Frente a 0.62.171 el recorrido llega al acantilado 337 pasos después con Herman y 312 con la tripulación, sin cambiar el orden de salas.
+
 ## 0.62.171 · Consultar la cabeza durante la búsqueda
 
 La [primera explicación](research/laberinto.md#primera-explicación-y-consulta-manual) se solicita desde el séptimo ciclo cuando ya hay una dirección. Mirar antes devuelve la respuesta de confusión. Una entrada elegida mientras el guía aún busca no cuenta como acierto. El ensayo DOS verificó 39 casos del planificador y cinco respuestas del inventario.

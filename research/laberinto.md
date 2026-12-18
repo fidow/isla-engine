@@ -87,6 +87,14 @@ La prueba cubre trece instantes de disponibilidad con la cabeza equipada, guarda
 
 Mientras la sonda está activa, la consulta devuelve la respuesta de confusión y la puerta todavía no cuenta para el progreso. LS 206 borra la variable 163 al comenzar y LS 205 comprueba esa variable antes de sumar el acierto. Los tiempos comparados aquí terminan al solicitar la orden. Falta medir la cola de órdenes, la duración de LS 207 después de la búsqueda y el momento de publicación de 163 con todos los guiones en marcha.
 
+### Entrega de la salida y giro
+
+`python -B research/entrega_cuevas.py` ejecuta el planificador de 649C con los bloques originales de la sala 39. La entrada de la sala lanza LS 207 antes de LS 206. El ensayo coloca esos dos guiones en los turnos 1 y 2 y permite que LS 206 arranque LS 208 en el siguiente libre. Inicia en 0142 con un candidato ya elegido. Fija la duración del movimiento del actor 9 entre dos y cinco ciclos y coloca a los actores 8 y 9 a siete u ocho píxeles de separación. Ejecuta las esperas, la medida de distancia, la consulta del guion activo y la escritura de 163. Para la orientación fija las posiciones de 10 y 11 y ejecuta las tres cesiones, la orden de giro, la actualización del actor y la lectura de 273. La variante de puerta cercana inyecta distancia 25 en la comparación de 008A.
+
+Si el actor 9 termina en el ciclo N, LS 208 deja el resultado en N y LS 206 lo recoge en N+1. LS 207 ve el destino en N+2 si Guybrush está quieto. Para una puerta móvil cercana, indica el fondo en ese mismo ciclo. Para los demás destinos, ordena girar en N+5 y publica el rumbo entre N+6 y N+8 según la orientación inicial. Se verifican 64 combinaciones de giro, cuatro puertas cercanas y doce rechazos. Al colocar LS 206 en el turno 3 y dejar libre el primero, LS 208 termina antes de la consulta y el rechazo se detecta en N.
+
+Desde 0.62.172, el motor usa el orden de entrada para calcular la espera por intento. PROBE termina al elegir la salida y BEARING conserva la espera y orientación de LS 207. Se puede acertar la puerta mientras la cabeza aún gira. El ensayo no mide la distribución real de turnos al reiniciar los guiones tras cambiar de mitad. Falta comparar la trayectoria del actor 11, el cambio de posición del protagonista entre intentos y la reorientación al volver a caminar.
+
 ### Orden de los intentos
 
 El verificador contrasta LS 206 desde la puesta a cero de las siete marcas hasta el final. En 0028 el guion revisa qué opciones ha intentado. En 0096 sortea entre 509, 510, 507, 508 y 538 en ese orden. Un resultado repetido cuenta como otro sorteo. Solo después de probar las cinco sin éxito pasa a 0052 para elegir entre 905 y 906. En 004B recupera la entrada si fallan los dos pasos.

@@ -14,6 +14,35 @@ struct Catacombs {
     static constexpr int firstHint=isla::ScriptClock::delay(30)+isla::ScriptClock::cycles(1);
     int probeTicks=0;
     Direction probeFacing=Front;
+    // Var[163] puede tener destino antes de que LS 207 publique Var[273].
+    int bearingTicks=0;
+    bool readingExit=false;
+    Direction bearingFacing=Front;
+    bool searching()const{return probeTicks||bearingTicks;}
+    static int turnDelay(Direction from,Direction to){
+        int cycles=1;
+        while(from!=to){
+            from=isla::WalkCycle::turnToward(from,to);
+            ++cycles;
+        }
+        return isla::ScriptClock::cycles(3+cycles);
+    }
+    void advanceBearing(const Actor& hero){
+        if(probeTicks){--probeTicks;return;}
+        if(!bearingTicks||--bearingTicks||!readingExit)return;
+        if(!hero.path.empty()){bearingTicks=isla::ScriptClock::cycles(1);return;}
+        readingExit=false;
+        auto o=door(target);
+        // 0097 omite tanto el paseo del actor 11 como el giro del 10.
+        if(!o||(mobile(target)&&scriptDistance(hero.pos,destination(*o))<=25))return;
+        auto next=Direction(direction(hero.pos));
+        bearingTicks=turnDelay(bearingFacing,next);
+        bearingFacing=next;
+    }
+    void clearSearch(){
+        probeTicks=bearingTicks=0;
+        readingExit=false;
+    }
     // SC 109 arranca la pista de la cabeza al detenerse o cambiar de rumbo.
     // El reloj del cuerpo puede llevar muchos pasos al llegar a la puerta.
     int headPose=0,headTick=0;
@@ -21,7 +50,7 @@ struct Catacombs {
     int guidePose(L room,const Actor& hero)const{
         if(!equipped)return 0;
         if(!hero.path.empty())return 17;
-        if(room==L::Maze&&probeTicks)return 12;
+        if(room==L::Maze&&searching())return 12;
         int facing=room==L::Maze?direction(hero.pos):Right;
         return facing>3?12:13+facing;
     }
@@ -48,7 +77,7 @@ struct Catacombs {
         equipped=false;headPose=headTick=0;watchHall=false;hintDelay=stowDelay=searchTicks=0;
     }
     int indication(Point pos,bool moving=false)const{
-        return probeTicks||pan||moving?4:direction(pos);
+        return searching()||pan||moving?4:direction(pos);
     }
     void explain(Point pos,Dialogue& text){
         int facing=indication(pos);
@@ -81,7 +110,7 @@ struct Catacombs {
             else if(searchTicks>135)putAway();
             return true;
         }
-        if(room==L::Maze&&probeTicks)--probeTicks;
+        if(room==L::Maze)advanceBearing(hero);
         if(room==L::Maze&&hintDelay){
             if(hintDelay>1)--hintDelay;
             else if(!equipped||explained)hintDelay=0;
@@ -296,6 +325,9 @@ struct Catacombs {
                     auto probe=probeExit(from,*o,probeFacing,[&](const auto&){
                         probeTicks+=isla::ScriptClock::cycles(1);
                     });
+                    // En el orden de entrada LS 206 consulta antes de que LS 208
+                    // termine su turno. Lee el resultado en el ciclo siguiente.
+                    probeTicks+=isla::ScriptClock::cycles(1);
                     probeFacing=probe.facing;
                     if(withinExit(probe.pos,o->approach)&&reachable(from,*o))return id;
                 }
@@ -305,6 +337,8 @@ struct Catacombs {
         target=search(std::array{509,510,507,508,538});
         if(!target)target=search(std::array{905,906});
         if(!target)if(auto o=door(entry);o&&reachable(from,*o))target=entry;
+        readingExit=target!=0;
+        bearingTicks=readingExit?isla::ScriptClock::cycles(1):0;
     }
     void enter(Actor& hero,L& room){
         int previous=left?piece(left).group:initialGroup;
@@ -331,7 +365,7 @@ struct Catacombs {
     void back(Actor& hero,L& room){
         room=L::HellHall;hintDelay=stowDelay=0;watchHall=equipped;hero.path.clear();hero.facing=Left;
         hero.pos=nearest(hall::scene.map,{940,101}).point;
-        probeTicks=0;progress=target=entry=side=pan=0;
+        clearSearch();progress=target=entry=side=pan=0;
     }
     // La primera franja se desplaza en el mismo ciclo que panCameraTo.
     // LS 203 puede volver a ejecutarse al ciclo siguiente de la última franja.
@@ -375,7 +409,7 @@ struct Catacombs {
         if(order==Verb::Look)VillageVisit::say(text,"mazeCave");
         else if(equipped&&!probeTicks&&target==id){
             if(++progress==6){
-                room=L::Cliff;hintDelay=probeTicks=0;stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
+                room=L::Cliff;hintDelay=0;clearSearch();stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
                 hero.facing=Right;target=entry=side=0;
             }else enter(hero,room);
         }else if(id==entry)back(hero,room);
@@ -476,7 +510,7 @@ struct Catacombs {
     }
     void hint(Screen& s)const{
         auto o=door(target);
-        if(!pan&&!probeTicks&&equipped&&o){
+        if(!pan&&!searching()&&equipped&&o){
             int x=crossing(target)?(side?8:311):o->origin.x+o->size.x/2-s.camera;
             int y=crossing(target)?o->approach.y:o->origin.y+o->size.y/2;
             s.label(crossing(target)?(side?U"<":U">"):U"v",{x-2,y-4},14);

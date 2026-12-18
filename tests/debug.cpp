@@ -2729,11 +2729,31 @@ int main(int argc,char** argv){
         if(!copy)return 218;
         auto& restored=copy->landing.atlas.caves;
         if(restored.probeTicks!=3||restored.probeFacing!=pendingProbe.probeFacing)return 219;
+        auto invalid=saveGame(*copy);
+        auto mark=invalid.find(" BEARING 3 1 ");
+        if(mark==std::string::npos)return 234;
+        invalid[mark+9]='4';
+        if(lookout::loadGame(invalid))return 235;
         for(int i=3;i>0;--i){
             if(restored.guidePose(copy->location,copy->hero)!=12)return 220;
             copy->step();
         }
-        if(restored.probeTicks||restored.guidePose(copy->location,copy->hero)==12)return 221;
+        if(restored.probeTicks||!restored.readingExit||restored.bearingTicks!=3)return 221;
+        for(int i=0;i<3;++i)copy->step();
+        if(restored.readingExit)return 229;
+        if(restored.bearingTicks){
+            auto turning=lookout::loadGame(saveGame(*copy));
+            if(!turning||turning->landing.atlas.caves.bearingTicks!=restored.bearingTicks||
+               turning->landing.atlas.caves.bearingFacing!=restored.bearingFacing)return 230;
+        }
+        while(restored.bearingTicks)copy->step();
+        if(restored.guidePose(copy->location,copy->hero)==12)return 231;
+        copy->landing.text.clear();
+        restored.explained=false;
+        for(int from=0;from<4;++from)for(int to=0;to<4;++to){
+            int ticks=from==to?12:(from/2==to/2?18:15);
+            if(restored.turnDelay(isla::Direction(from),isla::Direction(to))!=ticks)return 232;
+        }
         // LS 212 sondea de tres en tres pasos, incluso si la respuesta
         // queda disponible entre dos ciclos del guion.
         for(int ready=0;ready<=36;++ready){
@@ -2775,8 +2795,16 @@ int main(int argc,char** argv){
         island=lookout::loadGame(state);
         if(!island)return 19;
         auto& pending=island->landing.atlas.caves;
+        auto intended=pending.door(pending.target);
+        if(!intended||!pending.readingExit||pending.bearingTicks!=3)return 233;
+        int readyAt=pending.probeTicks+3;
+        if(!pending.mobile(pending.target)||
+           pending.scriptDistance(island->hero.pos,pending.destination(*intended))>25){
+            int dir=pending.direction(island->hero.pos);
+            readyAt+=dir==isla::Front?12:dir==isla::Back?18:15;
+        }
         int wait=11;
-        while(wait<pending.probeTicks)wait+=3;
+        while(wait<readyAt)wait+=3;
         run(wait-1);
         if(!island->landing.text.empty())return 20;
         run(1);
@@ -2955,8 +2983,8 @@ int main(int argc,char** argv){
         if(!travel(304,85,39))return 186;
         for(int i=0;i<60&&island->location==lookout::Location::Maze;++i){
             auto& m=island->landing.atlas.caves;
-            for(int t=0;t<4000&&(m.probeTicks||m.hintDelay||!island->landing.text.empty());++t)island->step();
-            if(m.probeTicks||m.hintDelay||!island->landing.text.empty())return 225;
+            for(int t=0;t<4000&&(m.searching()||m.hintDelay||!island->landing.text.empty());++t)island->step();
+            if(m.searching()||m.hintDelay||!island->landing.text.empty())return 225;
             int id=m.target;
             if(!id||!m.door(id)||!m.reachable(island->hero.pos,*m.door(id))){
                 std::printf("lost %d,%d at %d,%d entry %d target %d\n",m.left,m.right,island->hero.pos.x,island->hero.pos.y,m.entry,id);return 187;
