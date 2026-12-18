@@ -1628,7 +1628,7 @@ class Coast : public Mirador {
         if(id==633&&prison.idol&&barTalk.memory.trials[1]<tavern::Progress::Acquired
            &&(action==Open||(action==Walk&&yard.open))){
             yard.open=true;
-            plunge.start(town,shop.blade.held,training.record.scriptRandom);
+            plunge.start(town,shop.blade.held,hero);
             return;
         }
         if(id==473||id==633){
@@ -2949,7 +2949,7 @@ public:
             else voodoo.skip();
             return;
         }
-        if(plunge.active()){plunge.skip();return;}
+        if(plunge.active()){plunge.skip(training.record.scriptRandom);return;}
         if(meeting.active()){meeting.skip(hero,screen);return;}
         if(theft.active()){
             if(theft.index<estate::Theft::windowIndex)theft.window(prison,estateState,screen,effects);
@@ -3189,7 +3189,7 @@ public:
         if(location==Location::Ship){(showHideout?hideout.remaining:interlude.remaining)=0;return;}
         if(inIntro()){Mirador::click(p);return;}
         if(location==Location::Chapter){enterDock();return;}
-        if(!talk.pages.empty()){talk.pages.advance();return;}
+        if(!talk.pages.empty()){talk.advance(training.record.scriptRandom);return;}
         if(talk.active()){
             if(secondary){talk.cancel();return;}
             for(const auto& c:choices())if(c.contains(p.y)){talk.select(c.index,training.record.scriptRandom);return;}

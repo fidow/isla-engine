@@ -3987,17 +3987,40 @@ int main(int argc,char** argv){
         auto predicted=scriptRandom;
         auto expectedName=mistakenName(predicted);
         auto townSeed=game.town.seed;
-        run.start(game.town,answer%2==0,scriptRandom);
+        tavern::Memory record;
+        auto arrival=game.hero;
+        arrival.pos={91,97};
+        run.start(game.town,answer%2==0,arrival);
+        for(int i=0;i<6;++i){
+            CHECK(run.phase==Fall::Approach&&run.pages.empty()&&run.player.pos==arrival.pos);
+            run.step(record,scriptRandom);
+        }
+        CHECK(run.phase==Fall::Approach&&!run.player.path.empty()&&run.player.pos!=arrival.pos);
+        CHECK(scriptRandom==game.training.record.scriptRandom);
+        auto interrupted=run;
+        interrupted.skip(scriptRandom);
+        CHECK(interrupted.phase==Fall::Threat&&interrupted.player.path.empty());
+        CHECK(scriptRandom==game.training.record.scriptRandom);
+        for(int i=0;i<30&&run.phase==Fall::Approach;++i)run.step(record,scriptRandom);
+        CHECK(run.phase==Fall::Door&&(run.player.pos==isla::Point{100,105}));
         CHECK(game.town.seed==townSeed&&scriptRandom==predicted);
         CHECK(run.pages.current().text.find(expectedName)!=std::u32string::npos);
-        run.next();
-        CHECK(run.options().size()==4);
+        run.pages.advance();run.step(record,scriptRandom);
+        predicted(2);
+        CHECK(run.options().size()==4&&scriptRandom==predicted);
+        for(int i=1;i<=7;++i){
+            run.step(record,scriptRandom);
+            if(i%3==0)predicted(2);
+            CHECK(scriptRandom==predicted);
+        }
+        auto skipMenu=run;
+        skipMenu.skip(scriptRandom);
+        CHECK(skipMenu.phase==Fall::Threat&&scriptRandom==predicted);
         run.choose(answer);
         run.pages.advance();
         CHECK(run.pages.current().text==pier::lines.at(answer==0?"depth":answer==1?"happy":"dip").front());
-        run.skip();run.skip();run.skip();
+        run.skip(scriptRandom);run.skip(scriptRandom);run.skip(scriptRandom);
         CHECK(run.phase==Fall::Tied);
-        tavern::Memory record;
         if(!answer){
             bool left=false,right=false,rest=false,turn=false,forward=false;
             auto& fauna=run.fauna;
@@ -4063,7 +4086,7 @@ int main(int argc,char** argv){
             CHECK(run.ropeTarget==161);
             run.click({295,83},false,actions);
             CHECK(run.ropeTarget==292&&!run.pages.empty());
-            run.skip();
+            run.skip(scriptRandom);
         }
         if(answer==1){
             for(int i=0;i<2770;++i)run.step(record,scriptRandom);
@@ -4081,7 +4104,7 @@ int main(int argc,char** argv){
             auto phase=run.phase;
             auto ticks=run.ticks;
             auto pos=run.player.pos;
-            run.skip();
+            run.skip(scriptRandom);
             CHECK(run.phase==phase&&run.ticks==ticks&&run.player.pos==pos);
         };
         auto arriveAt=[&](Fall::Phase phase,int x){
@@ -4105,7 +4128,7 @@ int main(int argc,char** argv){
             CHECK(run.pages.current().text==pier::lines.at("replace").front());
             for(int t=0;t<16;++t)run.step(record,scriptRandom);
             CHECK(!run.pages.empty()&&!run.swordRemoved()&&!run.ticks);
-            run.skip();
+            run.skip(scriptRandom);
             CHECK(run.pages.empty());
             for(int t=0;t<30;++t){
                 CHECK(run.phase==Fall::Ladder&&run.ticks==t&&run.swordRemoved()==(t>=15));
@@ -4180,7 +4203,7 @@ int main(int argc,char** argv){
         CHECK(draw.first==1699101953u&&draw.second==3706557262u);
         transition.enterCloseup();
         transition.phase=Fall::Farewell;
-        transition.skip();
+        transition.skip(draw);
         CHECK(transition.phase==Fall::Tied&&!effect.active()&&effect.next==isla::RoomReveal::Style::Direct);
         transition.leaveCloseup(draw);
         CHECK(draw(6)==5&&!effect.active());
@@ -4193,6 +4216,7 @@ int main(int argc,char** argv){
         CHECK(draw(6)==1);
     }
     {
+        auto dialogueRandom=game.training.record.scriptRandom;
         Fall reunion;
         tavern::Memory progress;
         reunion.surface(progress);
@@ -4201,18 +4225,18 @@ int main(int argc,char** argv){
         while(!reunion.pages.empty()&&!reunion.theme.score())reunion.click({120,70},false,actions);
         CHECK(!reunion.pages.empty()&&reunion.pages.current().text==pier::lines.at("ohGovernor").front());
         CHECK(reunion.theme.score()==&endingMusic);
-        reunion.skip();
+        reunion.skip(dialogueRandom);
         CHECK(reunion.phase==Fall::Pier&&reunion.theme.score()==&endingMusic);
         Fall oath;
-        oath.kidnapping(true);oath.skip();oath.choose(0);
+        oath.kidnapping(true);oath.skip(dialogueRandom);oath.choose(0);
         CHECK(oath.phase==Fall::Oath&&!oath.theme.score());
-        for(int i=0;i<5000&&!oath.theme.score();++i)oath.step(progress,game.training.record.scriptRandom);
+        for(int i=0;i<5000&&!oath.theme.score();++i)oath.step(progress,dialogueRandom);
         CHECK(oath.theme.score()==&endingMusic&&!oath.pages.empty());
         CHECK(oath.pages.current().text==pier::lines.at("risk").front());
-        oath.skip();
+        oath.skip(dialogueRandom);
         CHECK(oath.theme.score()==&creditsMusic&&oath.hasLetter);
         Fall dry;
-        dry.kidnapping(false);dry.skip();dry.choose(1);dry.skip();
+        dry.kidnapping(false);dry.skip(dialogueRandom);dry.choose(1);dry.skip(dialogueRandom);
         CHECK(dry.hasLetter&&!dry.theme.score());
         game.plunge.theme=reunion.theme;
     }
@@ -4288,8 +4312,10 @@ int main(int argc,char** argv){
     CHECK(game.barTalk.memory.allTrials()&&!game.plunge.hasLetter);
     for(int branch=0;branch<4;++branch){
         Fall scene;
+        auto dialogueRandom=game.training.record.scriptRandom;
+        auto expected=dialogueRandom;
         scene.kidnapping(branch==0,branch==1);
-        for(int tick=0;tick<95;++tick)scene.step(game.barTalk.memory,game.training.record.scriptRandom);
+        for(int tick=0;tick<95;++tick)scene.step(game.barTalk.memory,dialogueRandom);
         CHECK(scene.phase==Fall::News);
         bool rescued=false;
         while(!scene.pages.empty()){
@@ -4297,13 +4323,19 @@ int main(int argc,char** argv){
             scene.pages.advance();
         }
         CHECK(rescued==(branch==0));
-        scene.step(game.barTalk.memory,game.training.record.scriptRandom);
-        CHECK(scene.options().size()==4);
+        scene.step(game.barTalk.memory,dialogueRandom);
+        expected(2);
+        CHECK(scene.options().size()==4&&expected==dialogueRandom);
+        for(int i=1;i<=7;++i){
+            scene.step(game.barTalk.memory,dialogueRandom);
+            if(i%3==0)expected(2);
+            CHECK(expected==dialogueRandom);
+        }
         scene.choose(branch);
         CHECK(!scene.hasLetter);
         scene.pages.advance();
         CHECK(scene.pages.current().text==pier::lines.at(branch==0?"guard":branch==3?"difficult":"hideout").front());
-        scene.skip();CHECK(scene.hasLetter&&scene.phase==Fall::Pier);
+        scene.skip(dialogueRandom);CHECK(scene.hasLetter&&scene.phase==Fall::Pier);
     }
     game.location=Lookout;game.hero.pos={244,106};game.screen.camera=0;
     walk(242,125,false,200);

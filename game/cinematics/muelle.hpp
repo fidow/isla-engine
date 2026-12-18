@@ -1,6 +1,7 @@
 #pragma once
 #include "game/dialogues/taberna.hpp"
 #include "game/dialogues/apellido.hpp"
+#include "game/dialogues/espera.hpp"
 #include "engine/inventory/actions.hpp"
 #include "game/rooms/isla.hpp"
 #include "game/cinematics/fauna.hpp"
@@ -49,10 +50,11 @@ struct Fall {
     void checkMusic(){
         if(theme.tick<0&&!pages.empty()&&pages.current().cue==140)theme.tick=0;
     }
-    enum class Phase {Idle, Door, Excuse, Reply, Threat, Throw, Farewell, Tied, Drowned,
+    enum class Phase {Idle, Approach, Door, Excuse, Reply, Threat, Throw, Farewell, Tied, Drowned,
                       Lift, Sword, Ladder, ToLadder, ToRung, Climb, Emerge, Reunion, Sailing, News, Ask, Oath, Pier, Exit};
     using enum Phase;
     Phase phase=Idle;
+    ReplyWait wait;
     bool armed=false,abducted=false,fromWater=false,hasLetter=false;
     int ticks=0,air=0,exitX=0;
     Dialogue pages;
@@ -89,7 +91,7 @@ struct Fall {
     static constexpr const char* questions[]={"asleep","destination","why","crew"};
     bool active()const{return phase!=Idle;}
     bool underwater()const{return phase>=Tied&&phase<=Climb;}
-    bool inside()const{return phase>=Door&&phase<=Reply;}
+    bool inside()const{return phase>=Approach&&phase<=Reply;}
     void say(const char* key,bool ego=false){
         std::string_view id=key;
         int cue=(id=="ohGovernor"||id=="risk")?140:0;
@@ -98,9 +100,19 @@ struct Fall {
             cue=0;
         }
     }
-    void start(const Town& town,bool sword,ScriptRandom& draw){
+    void start(const Town& town,bool sword,const Actor& hero){
         passers.seed=town.seed;
-        armed=sword;phase=Door;
+        armed=sword;phase=Approach;ticks=0;
+        player.pos=hero.pos;player.facing=hero.facing;
+        player.path.clear();player.tick=player.pose=0;
+    }
+    void approachSheriff(ScriptRandom& draw){
+        // LS 217, 002E–003B. Dos cesiones del guion y un paseo antes de SC 141.
+        if(ticks<2*ReplyWait::cycle)return;
+        if(ticks==2*ReplyWait::cycle)player.walk(estate::foyer::broken.map,{100,105});
+        player.step(4,2);
+        if(!player.path.empty())return;
+        phase=Door;ticks=0;player.facing=Left;
         auto name=mistakenName(draw);
         for(auto text:lines.at("where")){
             insertSurname(text,U"{texto_30}",name);
@@ -128,13 +140,13 @@ struct Fall {
             if(fromWater)for(auto key:{"risk","love","realize","vow"})say(key,true);
         }
     }
-    void next(){
+    void next(ScriptRandom& draw){
         pages.clear();ticks=0;
         switch(phase){
-        case Door:phase=Excuse;break;
+        case Door:phase=Excuse;wait.open(draw);break;
         case Excuse:case Reply:
             enterCloseup();phase=Threat;
-            player.pos={136,121};player.facing=Left;
+            player.path.clear();player.pos={136,121};player.facing=Left;
             sheriff.pos={176,121};sheriff.facing=Left;
             for(auto key:{"end","trouble","plans","interfere","goodbye"})say(key);
             break;
@@ -147,7 +159,7 @@ struct Fall {
         case Oath:hasLetter=true;[[fallthrough]];
         case Reunion:phase=Pier;player.path.clear();player.pos={abducted?160:185,121};player.facing=Front;break;
         case Sailing:case News:
-            phase=Ask;player.path.clear();lookout.path.clear();
+            phase=Ask;wait.open(draw);player.path.clear();lookout.path.clear();
             player.pos={100,121};player.facing=Left;lookout.pos={60,121};lookout.facing=Right;
             break;
         default:break;
@@ -155,18 +167,19 @@ struct Fall {
     }
     bool idolRemoved()const{return phase>Lift||(phase==Lift&&ticks>=3);}
     bool swordRemoved()const{return !armed||phase>Ladder||(phase==Ladder&&ticks>=15);}
-    void skip(){
+    void skip(ScriptRandom& draw){
         if(phase>=Lift&&phase<=Emerge){
             if(phase==Ladder&&!pages.empty()){pages.clear();ticks=0;}
             return;
         }
-        if(phase==Excuse||phase==Ask||phase==Drowned)return;
+        if(phase==Ask||phase==Drowned)return;
         // LS 203, 070D–071E. Solo la variante 5 salta directamente al bucle.
         if(phase==Oath&&fromWater)theme.tick=PierMusic::loopAt;
-        if(phase==Door)phase=Reply;
+        // LS 217, 032C. Saltar antes de SC 141 omite la llamada y las excusas.
+        if(phase==Approach||phase==Door)phase=Reply;
         else if(phase==Threat)phase=Throw;
         else if(phase==Throw)phase=Farewell;
-        next();
+        next(draw);
     }
     void kidnapping(bool wet,bool east=false){
         enterCloseup();
@@ -244,6 +257,8 @@ struct Fall {
         // LS 203 espera la llegada y la última frase antes de contar las pausas.
         if((phase==Lift&&!player.path.empty())||(phase==Ladder&&!pages.empty()))ticks=0;
         else ++ticks;
+        if(phase==Approach){approachSheriff(random);return;}
+        if(phase==Excuse||phase==Ask)wait.step(random);
         player.step(phase>=Emerge?8:4,2);sheriff.step();lady.step();lookout.step();
         pages.step();
         checkMusic();
@@ -255,8 +270,8 @@ struct Fall {
         }
         if(!pages.empty())return;
         switch(phase){
-        case Door:case Reply:case Threat:case Farewell:case Reunion:case News:case Oath:next();break;
-        case Throw:if(ticks>=60)next();break;
+        case Door:case Reply:case Threat:case Farewell:case Reunion:case News:case Oath:next(random);break;
+        case Throw:if(ticks>=60)next(random);break;
         case Lift:
             if(!player.path.empty())break;
             if(ticks==0){player.tick=0;player.facing=Front;}

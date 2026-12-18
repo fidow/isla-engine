@@ -47,7 +47,20 @@ def check_calls(records):
     # Tras startScript(141,[]) ambos actores imprimen la misma cadena 30.
     watch = records[38, 'LS_0202'][2][7:]
     hall = records[53, 'LS_0217'][2][7:]
-    require(watch[0x338:0x33d] == bytes.fromhex('a8 6c80 3600'), 'LS 202 Bit 108')
+    h = bytes.fromhex
+    # El menú del vigía cede sin sortear. El override salta a 0EAB.
+    require(watch[0x316:0x329] == h('1a c100 0000 80 a8 c100 faff 5801 18 850b 11 02 fa'),
+            '38 LS 202 espera y override')
+    # La espera de ¡Socorro! termina antes de evaluar Bit 108. Sin él se salta a 0373.
+    require(watch[0x329:0x33d] == h('14 02 0f') + '¡Socorro!'.encode('cp850')
+            + h('00 ae02 a8 6c80 3600'), '38 LS 202 espera 0336 y Bit 108')
+    require(watch[0x35a:0x35c] == h('ae02'), '38 LS 202 espera del apellido')
+    # La opción 125 consume el sorteo al acabar «Ah, sí.», incluso si omite la réplica.
+    require(watch[0xdb7:0xdcb] == h('48 c100 7d00 3500 14 02 0f')
+            + 'Ah, sí.'.encode('cp850') + h('00 ae02'), '38 LS 202 espera 0DC9')
+    require(watch[0xdcb:0xdf0] == h('16 0000 01 a8 0000 1900 14 02 0f')
+            + '¿No dije eso mismo?'.encode('cp850') + h('00 ae02 18 33fc'),
+            '38 LS 202 sorteo 0DCB y regreso a 0A23')
     # Var 193 se pone a cero. Mientras falta una respuesta se repiten
     # getRandomNr(1), breakHere y la comprobación de Var 193.
     wait = bytes.fromhex('1a c100 0000 16 6400 01 80 a8 c100 f6ff')
@@ -61,6 +74,26 @@ def check_calls(records):
         prefix = bytes((0x0a, 141, 0xff, 0x14, actor, 0x0f))
         line = text.encode('cp850') + bytes.fromhex('ff 07 1e00') + mark + b'\0'
         require(code[start:end] == prefix + line, ('llamada SC 141', actor, start))
+
+    # LS 217. Antes del apellido, dos cesiones y espera de la caminata a (100,105).
+    require(hall[:0x14] == h('1a 2000 0e00 0a11 01 0500 ff 2c02 2c04 5801 18 1803'),
+            '53 LS 217 override 000F a 032C')
+    require(hall[0x14:0x3b] == h('0a19 01 7902 ff 1309 0a 0117 0e0c ff 1109fa 2d0935 '
+                                  '0109 5900 5e00 80 80 9e 0100 6400 6900 ae81 0100'),
+            '53 LS 217 caminata y espera 0037')
+    require(hall[0x62:0x6b] == h('91 0100 f7 ae02 0a20ff'), '53 LS 217 espera 0066')
+    # Al interrumpir se apagan los verbos 120..128 y se comprueba la espada.
+    require(hall[0x32c:0x35a] == h('a8 0500 2700 1a 6400 7800 fa 6400 07 ff 46 6400 '
+                                   '44 6400 8000 f1ff 10 0000 9201 c8 0000 0100 0400 '
+                                   '29 9201 0e 18 0200 5800'), '53 LS 217 salida override')
+    require(hall[0x35a:] == h('1a 2000 0400 0a11 01 0200 ff 2c01 2c03 29 7403 00 '
+                              '1a 1401 0100 24 5e03 53 ffff ffff a0'), '53 LS 217 salida a 83')
+
+    # Los dos menús sortean antes de ceder, incluso en la primera vuelta.
+    dock = records[83, 'LS_0203'][2][7:]
+    for code, start in ((hall, 0x1df), (dock, 0x3bd)):
+        require(code[start:start+20] == h('1a c100 0000 16 6400 01 80 a8 c100 f6ff 48 c100 7800'),
+                ('bucle de menú Var 193', start))
 
 
 def compare(path, expected):

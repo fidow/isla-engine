@@ -113,8 +113,19 @@ with sync_playwright() as pw:
     assert len(blocks)>=3 and blocks==sorted(set(blocks)) and blocks[-1]==200,(blocks,errors)
     result=save(33).split()
     assert result[3]=='566' and result[-2:]==['DOCK','566'],result
-    # SC 141 del sheriff consume cuatro valores antes de los 90 del barrido.
-    assert '0:3:1603571207:3127629559' in result,result
+    # Los cuatro de SC 141 y los 90 del barrido son fijos. El número de
+    # ciclos de la lista depende del tiempo que tarde Chromium en responder.
+    # El ensayo nativo mide la apertura y la cadencia paso por paso.
+    def advance(word,steps):
+        for _ in range(steps):
+            word=((word<<1)|(((word>>29)^(word>>30))&1))&0xffffffff
+        return word
+    a,b=1603571207,3127629559  # Estado tras 94 llamadas sin espera.
+    for cycles in range(1,81):
+        a,b=advance(a,8),advance(b,13)
+        if f'0:3:{a}:{b}' in result:break
+    else:raise AssertionError(('Espera del sheriff',result))
+    print('Ciclos de espera del sheriff',cycles)
     previous=result[:-2]
     assert previous[-14]=='2' and previous[-93]=='1',result
     def check_camera(name):

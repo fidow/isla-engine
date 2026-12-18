@@ -2,6 +2,7 @@
 #include "engine/dialogue/dialogue.hpp"
 #include "recursos.hpp"
 #include "game/dialogues/apellido.hpp"
+#include "game/dialogues/espera.hpp"
 namespace lookout {
 struct WatchmanMemory {
     // Campo de compatibilidad de las partidas antiguas. SC 141 ya usa el estado común.
@@ -14,12 +15,21 @@ class Conversation {
     Menu menu=Menu::Closed;
     bool pointedOut=false, allowComplaint=false, allowCorrection=false;
     // LS 202, 06A6 y 0C76. La primera lista de saludos no usa este bucle.
-    static constexpr int menuCycle=3;
-    int waitTicks=0;
+    ReplyWait wait;
+    enum class Pending { None, Familiar, Correction };
+    Pending pending=Pending::None;
     bool waiting()const{return pages.empty()&&(menu==Menu::Identity||menu==Menu::Duty);}
-    void poll(isla::ScriptRandom& draw){
-        draw(2);
-        waitTicks=menuCycle;
+    void finishPage(isla::ScriptRandom& draw){
+        if(!pages.empty())return;
+        auto reply=pending;
+        pending=Pending::None;
+        if(reply==Pending::Familiar)say(Topic::familiar,Voice::Other,mistakenName(draw));
+        if(reply==Pending::Correction&&draw(2))say(Topic::saidThat);
+        if(waiting())wait.step(draw);
+        if(pages.empty()&&menu==Menu::Goodbye){
+            memory.met=true;
+            menu=Menu::Closed;
+        }
     }
     void say(Topic key,Voice voice=Voice::Other,std::u32string_view surname={}){
         for(auto text:phrases.at(key)){
@@ -40,7 +50,7 @@ public:
     void begin(bool afterKidnapping=false){
         pointedOut=allowCorrection=allowComplaint=facePlayer=false;
         pages.clear();
-        waitTicks=0;
+        wait={};pending=Pending::None;
         menu=Menu::Greeting;
         if(afterKidnapping){
             if(!memory.governorAsked){
@@ -56,13 +66,15 @@ public:
     }
     void step(isla::ScriptRandom& draw){
         pages.step();
-        if(waiting()&&(!waitTicks||!--waitTicks))poll(draw);
-        if(pages.empty()&&menu==Menu::Goodbye){
-            memory.met=true;
-            menu=Menu::Closed;
-        }
+        finishPage(draw);
+    }
+    void advance(isla::ScriptRandom& draw){
+        if(pages.empty())return;
+        pages.advance();
+        finishPage(draw);
     }
     void cancel(){
+        pending=Pending::None;
         pages.clear();
         if(menu==Menu::Greeting){menu=Menu::Closed;return;}
         if(active()&&menu!=Menu::Goodbye)goodbye();
@@ -70,7 +82,7 @@ public:
     std::vector<Topic> options()const{
         using enum Topic;
         std::vector<Topic> items;
-        if(!pages.empty())return items;
+        if(!pages.empty()||pending!=Pending::None)return items;
         if(menu==Menu::Greeting){
             items={party,nightlife,riddle,novel};
             if(memory.occupation)items.push_back(joke);
@@ -96,15 +108,14 @@ public:
         using enum Topic;
         const auto available=options();
         if(i>=available.size())return;
-        // Un clic puede cerrar la última página y elegir antes del siguiente paso.
-        if(waiting()&&!waitTicks)poll(draw);
-        waitTicks=0;
+        if(waiting()&&!wait.remaining)wait.open(draw);
+        wait={};
         auto key=available[i];
         say(key,Voice::Player);
         if(menu==Menu::Greeting){
             say(help);
             if(memory.met){
-                say(familiar,Voice::Other,mistakenName(draw));
+                pending=Pending::Familiar; // 0336 espera a que termine «¡Socorro!».
                 allowCorrection=true;
             }else{
                 say(frightened);
@@ -151,7 +162,7 @@ public:
             say(sheriff);
             break;
         case spellName:
-            say(oh);if(draw(2))say(saidThat);break;
+            say(oh);pending=Pending::Correction;break;
         case askVisitors:
             memory.identityAsked=true;
             allowComplaint=false;

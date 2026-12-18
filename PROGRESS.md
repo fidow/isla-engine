@@ -1,5 +1,15 @@
 # Estado del motor independiente
 
+## 0.62.100 · Interrupciones en el mirador y en la mansión
+
+El vigía prepara el apellido cuando termina de pedir ayuda. Si el jugador lo corrige, la réplica opcional se decide al terminar «Ah, sí.». El clic y el fin natural de la página activan la misma rama. Escape descarta la intervención pendiente.
+
+Guybrush se aparta de la puerta hasta (100, 105) antes de que el sheriff pronuncie el apellido. Saltar la escena durante la caminata omite esa llamada. Las listas de excusas y de preguntas sobre el secuestro avanzan los registros al abrirse y en los ciclos de espera.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium pasaron el diálogo del vigía y la vuelta al muelle. Las dos partidas completas mantienen el orden de salas de 0.62.99 y tardan nueve pasos más desde el regreso al muelle. Coinciden los 495 cambios de sala con sus ciclos entre Windows y WebAssembly y las 58 entradas de las cuevas. El cotejo de SC 141 confirmó los 768 resultados.
+
+Queda medir en DOS la duración de cada ciclo y el ritmo del paseo. La conversión de seis unidades de reloj a tres pasos del motor sigue siendo una aproximación.
+
 ## 0.62.99 · El apellido de Guybrush
 
 El vigía y el sheriff usan la [misma rutina de SC 141](research/vigia.md#el-apellido-de-guybrush). Cada frase reutiliza el apellido entre páginas y marcadores. Las llamadas avanzan el mismo estado que los duelos y el efecto del muelle. También se han incorporado las esperas de las dos listas de respuestas y la réplica opcional del vigía.

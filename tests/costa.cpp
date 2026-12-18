@@ -537,9 +537,33 @@ int main(){
     run(game,5);
     CHECK(t.options().size()==5);
     CHECK(random==expectedRandom&&t.options().back()==joke);
+    auto cancelPending=[&]{
+        auto cancelled=t;
+        auto draw=random;
+        cancelled.cancel();
+        for(int i=0;i<500&&cancelled.active();++i)cancelled.step(draw);
+        CHECK(!cancelled.active()&&cancelled.pages.empty()&&draw==random);
+    };
+    auto waitLastTick=[&](Topic topic){
+        CHECK(!t.pages.empty()&&t.pages.current().text==phrases.at(topic).back());
+        run(game,t.pages.current().duration-1);
+        CHECK(!t.pages.empty()&&t.pages.current().duration==1&&random==expectedRandom);
+    };
     game.key('5');
-    for(int count:{8,6,4,4})expectedRandom(count);
     CHECK(random==expectedRandom&&!t.pages.empty()&&t.pages.current().text==phrases.at(joke).front());
+    game.click({120,70});
+    CHECK(random==expectedRandom&&!t.pages.empty()&&t.pages.current().text==phrases.at(help).front());
+    cancelPending();
+    waitLastTick(help);
+    // SC 141 se sortea al aparecer la respuesta, tanto por clic como por tiempo.
+    auto clicked=t;
+    auto clickedRandom=random;
+    clicked.advance(clickedRandom);
+    game.step();
+    for(int count:{8,6,4,4})expectedRandom(count);
+    CHECK(random==expectedRandom&&clickedRandom==expectedRandom);
+    CHECK(!t.pages.empty()&&!clicked.pages.empty()&&t.pages.current().text==clicked.pages.current().text);
+    CHECK(t.pages.current().text.find(U"{apellido}")==std::u32string::npos);
     while(!t.pages.empty()){
         auto text=t.pages.current().text;
         game.draw();game.draw();
@@ -563,8 +587,35 @@ int main(){
     }
     run(game,2);CHECK(random==expectedRandom);
     run(game,1);expectedRandom(2);CHECK(random==expectedRandom);
-    select(game,spellName);
-    expectedRandom(2); // Réplica opcional al corregir el apellido.
+    CHECK(!t.options().empty()&&t.options().front()==spellName);
+    game.key('1');
+    CHECK(random==expectedRandom&&!t.pages.empty()&&t.pages.current().text==phrases.at(spellName).front());
+    cancelPending();
+    t.advance(random);
+    CHECK(random==expectedRandom&&!t.pages.empty()&&t.pages.current().text==phrases.at(oh).front());
+    cancelPending();
+    waitLastTick(oh);
+    // Los dos primeros sorteos binarios desde el estado inicial son 0 y 1.
+    // Si hay réplica, el sondeo del menú espera a que termine.
+    for(bool reply:{false,true}){
+        auto branch=t;
+        isla::ScriptRandom draw;
+        if(reply)draw(2);
+        auto expectedDraw=draw;
+        CHECK(bool(expectedDraw(2))==reply);
+        branch.step(draw);
+        if(reply){
+            CHECK(draw==expectedDraw&&!branch.pages.empty()&&branch.pages.current().text==phrases.at(saidThat).front());
+            branch.pages.advance();branch.step(draw);
+        }
+        expectedDraw(2);
+        CHECK(draw==expectedDraw&&branch.pages.empty()&&!branch.options().empty());
+    }
+    game.step();
+    if(expectedRandom(2)){
+        CHECK(random==expectedRandom&&!t.pages.empty()&&t.pages.current().text==phrases.at(saidThat).front());
+        finishReply(game);
+    }else CHECK(t.pages.empty());
     expectedRandom(2); // Vuelve a abrirse el menú.
     CHECK(random==expectedRandom);
     select(game,blind);
