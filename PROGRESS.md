@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.173 · Dirección de la cabeza en las curvas
+
+El [actor 11](research/laberinto.md#tres-ciclos-del-actor-11) usa la escala del suelo y los bordes comunes entre zonas en sus tres primeros pasos. Desde (422,53) hacia la cueva 510 la cabeza señala a la derecha. Se compararon 693 posiciones y 231 orientaciones con la edición DOS. La prueba de cámara comprueba los píxeles de tres perfiles.
+
+Windows superó las 20 pruebas. Ambos recorridos mantienen el orden de salas y los tiempos de 0.62.172 en Windows y web con VGA y EGA. Se comprobaron las 58 entradas al laberinto y los 2.636 ciclos de la sonda de salidas.
+
 ## 0.62.172 · Elección de la salida y giro del navegante
 
 La [prueba del planificador](research/laberinto.md#entrega-de-la-salida-y-giro) cubre 80 secuencias de los guiones 206, 207 y 208. La cabeza espera a leer el destino y completar el giro antes de indicar el rumbo. La partida conserva ambas esperas por separado. Queda verificar el orden de los turnos tras cambiar de mitad.

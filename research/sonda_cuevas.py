@@ -20,7 +20,7 @@ def project(machine, x, y):
     return px, py, cpu.mem_read(machine.DS + 0x6f32, 1)[0]
 
 
-def trial(active, scales, start, end, facing, initial):
+def trial(active, scales, start, end, facing, initial, speed=(255, 255)):
     # Usar el primer actor del banco de marcha con los atributos de la sonda.
     machine = prepare(43, 114, initial, 39, 0)
     cpu = machine.cpu
@@ -36,7 +36,7 @@ def trial(active, scales, start, end, facing, initial):
     x, y, zone = project(machine, *start)
     require(zone in active, (start, zone))
     scale = unpack("<H", cpu.mem_read(0x42001 + 20*zone + 18, 2))[0]
-    for addr, value in ((0x3d1c, x), (0x3d90, y), (0x4fc2, 255), (0x4ffe, 255), (0x38c4, scale)):
+    for addr, value in ((0x3d1c, x), (0x3d90, y), (0x4fc2, speed[0]), (0x4ffe, speed[1]), (0x38c4, scale)):
         cpu.mem_write(machine.DS + addr, pack("<H", value))
     for addr in (0x4f55, 0x3109):
         cpu.mem_write(machine.DS + addr, bytes([zone]))
@@ -47,7 +47,7 @@ def trial(active, scales, start, end, facing, initial):
                 accepted=max(abs(px-end[0]), abs(py-end[1])) < 8)
 
 
-def cases(initial=0):
+def cases(initial=0, speed=(255, 255)):
     pieces = json.loads((ROOT / "game/rooms/laberinto.json").read_bytes())
     room = json.loads((ROOT / "game/rooms/0039.json").read_bytes())
     objects = {row["id"]: row for row in room["objects"]}
@@ -72,7 +72,7 @@ def cases(initial=0):
                 for candidate, end in doors.items():
                     if candidate == entry and entry != 538:
                         continue
-                    data = trial(active, scales, start, end, objects[candidate]["facing"], initial)
+                    data = trial(active, scales, start, end, objects[candidate]["facing"], initial, speed)
                     yield dict(pair=(l, r), entry=entry, candidate=candidate, initial=initial, **data)
 
 

@@ -2,9 +2,9 @@
 #include "game/debug_menu.hpp"
 #include <cstdio>
 
-// En estas dos posiciones el guion indica frente y fondo respectivamente.
+// El perfil indica derecha, fondo y frente en las tres posiciones.
 // Comprobar los píxeles de la cabeza tras terminar el giro del traje 92.
-static bool vertical(){
+static bool profiles(){
     using namespace lookout;
     using namespace lookout::departure;
     auto game=debug::create(debug::destinations[debug::MazeStart]);
@@ -14,7 +14,8 @@ static bool vertical(){
     caves.left=1;caves.right=12;caves.side=1;caves.target=510;caves.rebuild();
     caves.equipped=true;
     CaveLighting lights;
-    for(int x:{422,517}){
+    for(int x:{422,517,328}){
+        caves.target=x==328?905:510;
         hero.pos={x,53};hero.path.clear();hero.facing=Front;
         for(int tick=0;tick<=55;++tick)caves.animateHead(Location::Maze,hero,false);
         caves.draw(screen,Location::Maze,hero,{},{},55,false,lights);
@@ -32,14 +33,14 @@ static bool vertical(){
             }
             return visible>0;
         };
-        bool front=x==422;
-        if(matches(7)!=front||matches(11)==front)return false;
+        int expected=x==422?3:x==517?11:7;
+        for(int cell:{3,7,11})if(matches(cell)!=(cell==expected))return false;
     }
     return true;
 }
 
 int main(){
-    if(!vertical()){std::fputs("LS 207: perfil vertical incorrecto\n",stderr);return 3;}
+    if(!profiles()){std::fputs("LS 207: perfil incorrecto\n",stderr);return 3;}
     using namespace lookout;
     for(bool guided:{false,true})for(int east:{0,1}){
         auto game=debug::create(debug::destinations[debug::MazeStart]);

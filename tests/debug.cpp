@@ -58,9 +58,9 @@ static bool indicaciones(){
     maze.left=1;maze.right=12;maze.side=1;maze.target=510;maze.rebuild();
     if(maze.direction({517,53})!=Back||maze.direction({517,55})!=Back||
        maze.direction({516,53})!=Right)return false;
-    // En la curva, el primer punto está a la izquierda. Después de tres
-    // pasos el auxiliar ha vuelto a X 432, a diez píxeles del origen.
-    if(maze.direction({422,53})!=Front)return false;
+    // LS 207. El actor 11 sigue la línea superior a escala reducida.
+    constexpr std::array<Point,3> steps{{{427,53},{433,53},{438,53}}};
+    if(maze.bearingPath({422,53},*maze.door(510))!=steps||maze.direction({422,53})!=Right)return false;
     maze.left=3;maze.right=11;maze.target=538;maze.rebuild();
     if(maze.direction({587,53})!=Right||maze.direction({599,53})!=Right||
        maze.direction({600,53})!=Front||maze.direction({611,53})!=Front)return false;
@@ -300,7 +300,21 @@ static int sondaCuevas(){
     }
     return 0;
 }
+static int rumboCuevas(){
+    lookout::departure::Catacombs maze;
+    int l,r,x,y,id;
+    while(std::scanf("%d%d%d%d%d",&l,&r,&x,&y,&id)==5){
+        if(!maze.validPiece(l,false)||!maze.validPiece(r,true)||x<0||x>=640||y<0||y>=144)return 1;
+        if(l!=maze.left||r!=maze.right){maze.left=l;maze.right=r;maze.rebuild();}
+        if(!maze.door(id))return 1;
+        maze.target=id;
+        for(auto p:maze.bearingPath({x,y},*maze.door(id)))std::printf("%d %d ",p.x,p.y);
+        std::printf("%d\n",maze.direction({x,y}));
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--rumbo-cuevas")return rumboCuevas();
     if(argc==2&&std::string_view(argv[1])=="--sonda-cuevas")return sondaCuevas();
     bool exits=argc==2&&std::string_view(argv[1])=="--alcance-cuevas";
     bool routes=argc==2&&std::string_view(argv[1])=="--rutas-cuevas";

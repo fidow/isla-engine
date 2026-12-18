@@ -209,11 +209,15 @@ Ejecuta `python research/rumbo.py` con Capstone y los archivos originales. La he
 
 ### Alcance de las pruebas
 
-El motor proyecta los tres pasos con su propio movimiento y obtiene la orientación en el mismo ciclo de simulación. El editor hace el mismo cálculo. Con las piezas 1 y 12, desde (422,53) hacia la cueva 510, el primer punto es (416,53). Tras tres pasos se llega a (432,53). La diferencia horizontal de 10 da frente. Con las piezas 3 y 11, la cueva 538 desde (587,53) da derecha incluso a 24 píxeles.
+### Tres ciclos del actor 11
 
-La [prueba de cámara](../tests/camara_laberinto.cpp) prepara dos posiciones transitables con las piezas 1 y 12 y el destino 510. Al terminar el giro verifica los píxeles de la celda 7 en (422,53) y de la 11 en (517,53), y descarta la pose opuesta en cada caso. Esta comprobación aislada complementa las partidas completas, que siguen usando pistas laterales.
+`python -B research/pasos_navegante.py build/isla-windows-x64/Release/prueba_debug.exe` compara las tres posiciones del actor 11 y el rumbo resultante en cada ensayo. Usa el banco de marcha con velocidad (8,2), las tablas de escala de la sala y la matriz generada por DOS. Ejecuta el tramo 89EB–8A30 para obtener el rumbo a partir de las posiciones inicial y final. Si una cueva móvil está a 25 píxeles o menos, se comprueba la excepción de LS 207. En ese caso el recorrido de prueba mide también el movimiento que se omite en la partida.
 
-En la copia de prueba del editor con 40 combinaciones, [editor_laberinto.py](../tests/editor_laberinto.py) y [mapas_laberinto.cpp](../tests/mapas_laberinto.cpp) coincidieron en 4564 fotogramas de 81 cruces. Se calcularon 1410 indicaciones de izquierda, 2136 de derecha, 348 de frente y 670 de fondo. Son valores calculados en cada paso, incluso cuando el traje de marcha oculta el giro. Queda comparar con la ejecución DOS la proyección a las zonas, el redondeo del avance y la espera hasta que termina de girar el actor 10.
+Las 228 combinaciones de entrada y candidato, más tres puntos de la pieza 12, dan 693 posiciones y 231 orientaciones. Hay 47 hacia la izquierda, 53 hacia la derecha, 126 hacia delante y cinco hacia el fondo. Son ensayos de movimiento aislados. Algunas parejas de entrada y destino no se eligen en una partida normal.
+
+Desde 0.62.173, el motor cruza los bordes de las zonas y aplica la escala de cada tramo. Para 905 y 906 usa el punto de la unión, antes de prolongar la marcha del protagonista. Con las piezas 1 y 12, desde (422,53) hacia la cueva 510, las tres abscisas son 427, 433 y 438. La separación final de 16 indica derecha. El cálculo anterior terminaba en 432 e indicaba frente. La vista previa del editor opcional conserva el cálculo anterior.
+
+La [prueba de cámara](../tests/camara_laberinto.cpp) comprueba las celdas 3, 11 y 7 del traje 92 tras completar el giro desde (422,53), (517,53) y (328,53) respectivamente. Los dos primeros casos apuntan a 510 y el tercero al paso 905. Queda comparar las indicaciones al moverse durante la búsqueda y la cadencia del traje en DOS.
 
 ## Reloj de la cámara
 

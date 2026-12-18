@@ -457,6 +457,27 @@ struct Catacombs {
         }else p.x=std::clamp(p.x,side?336:0,side?639:304);
         hero.walk(map,p);
     }
+    // LS 207 observa al actor 11 tras tres ciclos de marcha a velocidad (8,2).
+    // El destino es el punto de uso real, incluso en los pasos 905 y 906.
+    std::array<Point,3> bearingPath(Point from,const Hotspot& exit)const{
+        auto start=walkTarget(map,from);
+        isla::AreaPath trail;
+        trail.current=start.area;
+        auto path=trail.plan(map,start.point,walkTarget(map,exit.approach));
+        Actor actor{navigator,start.point,Front,std::move(path)};
+        isla::WalkCycle walk;
+        std::array<Point,3> positions;
+        for(auto& pos:positions){
+            for(int step=0;step<isla::ScriptClock::cycles(1);++step){
+                walk.stepScaled(actor,[&]{
+                    trail.advance(map,actor.pos,actor.path.size());
+                    return maze::scene.actorScale(map.areas.at(trail.current),actor.pos.y);
+                });
+            }
+            pos=actor.pos;
+        }
+        return positions;
+    }
     int direction(Point from)const{
         auto o=door(target);
         if(!o)return 4;
@@ -465,9 +486,7 @@ struct Catacombs {
         if(mobile(target)&&scriptDistance(from,dest)<=25)
             return Back;
         // 009F–00AD. El actor 10 mira al 11 tras tres cesiones del guion.
-        Actor probe{navigator,from,Front,route(map,from,dest)};
-        for(int i=0;i<3&&!probe.path.empty();++i)probe.advance(8,2);
-        return facingProbe(from,probe.pos);
+        return facingProbe(walkTarget(map,from).point,bearingPath(from,*o).back());
     }
     static Direction facingProbe(Point from,Point probe){
         // faceActor compara la separación horizontal con la mitad del ancho (24).
