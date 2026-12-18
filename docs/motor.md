@@ -1248,7 +1248,7 @@ La prueba de CTest `recorrido` crea una instancia nueva de `lookout::Coast`, igu
 | [Mirador](../tests/ruta_inicio.hpp) y [circo](../tests/ruta_circo.hpp) | Encargo de los piratas, provisiones de cocina y pago de 478 doblones por el espectáculo. |
 | [Tesoro](../tests/ruta_tesoro.hpp) y [esgrima](../tests/ruta_esgrima.hpp) | Compra del mapa, pala y espada, excavación, pago al trol, entrenamiento, duelos y victoria contra Carla. |
 | [Ídolo](../tests/ruta_idolo.hpp) | Carne con pétalo, despacho, intercambio de Otis, rescate del fondo del mar y carta del secuestro. |
-| [Otis](../tests/ruta_otis.hpp) y [Meathook](../tests/ruta_meathook.hpp) | Trasvases de grog durante la marcha, liberación del primer recluta, pollo de goma, cable y loro. |
+| [Otis](../tests/ruta_otis.hpp) y [Meathook](../tests/ruta_meathook.hpp) | Trasvases de grog durante la marcha, liberación de Otis, pollo de goma, cable y loro. |
 | [Carla y Stan](../tests/ruta_stan.hpp) y [crédito](../tests/ruta_credito.hpp) | Reclutamiento, primera visita al astillero, observación de la combinación, apertura de la caja fuerte y negociación del barco. |
 
 [ruta_barco.hpp](../tests/ruta_barco.hpp) reúne los ingredientes, prepara la receta y dispara el cañón. Desde el vuelo, [recorrido.cpp](../tests/recorrido.cpp) y [ruta_mono.hpp](../tests/ruta_mono.hpp) usan las entradas de ratón y teclado del motor. El recorrido recoge el equipo del fuerte, abre la presa, orienta el artefacto hacia el platanero, recupera los remos, reúne los cinco plátanos, escapa de la choza y alimenta al mono. Luego abre el paso de la explanada, recoge el miniídolo, vuelve a la playa inicial para recuperar la barca y entrega el ídolo y el folleto en dos visitas al poblado.
@@ -1273,6 +1273,29 @@ python tests/recorrido_web.py build/isla-web
 ```
 
 El último comando admite otra carpeta que contenga `prueba_recorrido.js` y `prueba_recorrido.wasm`. Playwright sirve ambos archivos en la propia prueba. La distribución web normal los excluye.
+
+### Seis órdenes de reclutamiento
+
+La prueba `reclutar_meathook` de CTest recorre ambos finales empezando por Meathook. Puedes elegir otro orden con `prueba_recorrido --orden MCO`. Cada letra identifica a un personaje. M corresponde a Meathook, C a Carla y O a Otis. Para recorrer las seis permutaciones desde el mirador hasta los dos desenlaces, ejecuta desde la raíz con los objetivos nativo y web ya compilados el siguiente comando.
+
+```powershell
+python -B -X utf8 tests/tripulaciones.py build/isla-windows-x64/Release/prueba_recorrido.exe --web build/isla-web --json build/tripulaciones.json
+```
+
+Añade `--ega` para repetir la prueba con tramado EGA. Puedes omitir `--web` para comprobar solo la versión nativa. El informe guarda las ubicaciones y los ciclos de los recorridos. En cada entrada de `saves` registra el ciclo, la letra del último recluta, la suma de los valores de los miembros recuperados (Carla 1, Meathook 2 y Otis 4) y el número de interludios.
+
+La primera incorporación activa un único interludio. La prueba comprueba que al salir de la costa de Meathook o de casa de Carla se vuelve al mapa y que al salir de la cárcel se vuelve a la calle alta. Después de cada incorporación se carga una copia en cuanto el mapa admite guardar. Se comprueban la carta, la ubicación, la tripulación y el estado del interludio. La partida principal continúa con los controles normales.
+
+| Orden | Cambios de sala con Herman | Cambios de sala con la tripulación |
+|---|---:|---:|
+| Carla, Meathook, Otis | 282 | 234 |
+| Carla, Otis, Meathook | 277 | 229 |
+| Meathook, Carla, Otis | 279 | 231 |
+| Meathook, Otis, Carla | 279 | 231 |
+| Otis, Carla, Meathook | 274 | 226 |
+| Otis, Meathook, Carla | 274 | 226 |
+
+Las doce partidas suman 3.042 cambios entre ubicaciones y 179 conexiones dirigidas distintas. La cobertura se refiere a estos recorridos. Otras decisiones de diálogo, acciones opcionales y órdenes de resolución de puzles pueden producir rutas distintas.
 
 ### Cobertura de los dos recorridos
 

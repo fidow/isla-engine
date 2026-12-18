@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.166 · Los seis órdenes de reclutamiento
+
+La [prueba de tripulaciones](docs/motor.md#seis-órdenes-de-reclutamiento) juega doce partidas desde el mirador hasta el desenlace sin saltos de depuración. Reclutar primero a Meathook cubre la entrada al interludio del barco desde la costa. Se comprueba la vuelta al mapa o a la calle alta según el primer recluta.
+
+Windows superó las 20 pruebas. Para cada modo gráfico se verificaron 12 partidas, 36 recargas y 3.042 cambios de sala con 179 conexiones distintas. Los eventos y los ciclos coinciden entre Windows y Chromium en VGA y EGA. En la ruta habitual de la tripulación la prueba llega al astillero 1.473 pasos antes al evitar un clic ignorado durante la marcha automática. El código de juego no cambió.
+
+El recorrido de prueba espera a que termine el trayecto automático desde casa de Carla antes de guardar. La partida principal sigue sin cargar esas copias.
+
 ## 0.62.165 · Escape durante la excavación
 
 Se eliminó una espera de un ciclo si la cámara ya había llegado a su destino. La [prueba de interrupciones](research/cartelas.md#escape-durante-la-excavación) compara 443 puntos de la secuencia con el planificador de DOS. El encuadre y la pose coinciden en los 10.201 ciclos de regreso, con pulsaciones repetidas hasta la entrega.

@@ -4,7 +4,7 @@ Motor de aventuras gráficas en **C++20 y SDL3** y reconstrucción en curso de *
 
 **[Descargar la última versión](https://github.com/fidow/isla-engine/releases/latest)** · [Estado del juego](PROGRESS.md) · [Próximos pasos](ROADMAP.md) · [Guía del motor](docs/motor.md) · [Editor visual](editor/README.md)
 
-La [prueba de recorrido](tests/recorrido.cpp) completa dos partidas desde el mirador hasta el desenlace con los controles del jugador, sin activar la depuración. Cambia el orden de las pruebas, el primer recluta y el destino del barco. Puedes [ejecutarla en Chromium](docs/motor.md#dos-partidas-en-chromium). Quedan variantes por comprobar y diferencias con la edición DOS. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado.
+La [prueba de recorrido](tests/recorrido.cpp) completa dos partidas desde el mirador hasta el desenlace con los controles del jugador, sin activar la depuración. Cambia el orden de las pruebas, el primer recluta y el destino del barco. Puedes [ejecutarla en Chromium](docs/motor.md#dos-partidas-en-chromium) y probar [los seis órdenes de reclutamiento con ambos finales](docs/motor.md#seis-órdenes-de-reclutamiento). Quedan variantes por comprobar y diferencias con la edición DOS. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado.
 
 La [compilación de 0.62.0](https://github.com/fidow/isla-engine/actions/runs/49978660340) verificó Windows x64, Linux x86_64, macOS Apple Silicon, macOS Intel y web. Las cuatro plataformas nativas superaron las 14 pruebas, incluido el recorrido completo.
 

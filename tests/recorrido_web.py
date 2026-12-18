@@ -5,7 +5,9 @@ import sys
 from playwright.sync_api import sync_playwright
 
 
-def run(build, verbose=False, ega=False):
+def run(build, verbose=False, ega=False, order=None):
+    if order is not None and sorted(order) != list('CMO'):
+        raise ValueError(order)
     files = {'prueba_recorrido.js': 'text/javascript', 'prueba_recorrido.wasm': 'application/wasm'}
     for name in files:
         if not (build / name).is_file():
@@ -19,8 +21,11 @@ def run(build, verbose=False, ega=False):
             route.fulfill(content_type='text/html', body="""
                 <meta charset="utf-8">
                 <script>
+                const params = new URLSearchParams(location.search);
+                const options = params.has('ega') ? ['--ega'] : [];
+                if (params.has('orden')) options.push('--orden', params.get('orden'));
                 var Module = {
-                    arguments: location.search === '?ega' ? ['--ega'] : [],
+                    arguments: options,
                     onExit: code => window.exitCode = code,
                     onAbort: () => window.exitCode = -1
                 };
@@ -38,15 +43,17 @@ def run(build, verbose=False, ega=False):
             page.on('console', lambda message: logs.append(message.text))
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.route('http://localhost/**', serve)
-            page.goto('http://localhost/' + ('?ega' if ega else ''), timeout=120000)
+            query = (['ega'] if ega else []) + (['orden='+order] if order else [])
+            page.goto('http://localhost/?' + '&'.join(query), timeout=120000)
             page.wait_for_function('window.exitCode !== undefined', timeout=120000)
             assert page.evaluate('window.exitCode') == 0 and not errors
             assert ('VIDEO EGA' in logs)==ega
+            if order:assert 'ORDEN '+order in logs
             for result in ('OK regreso con Herman', 'OK regreso con la tripulación'):
                 assert result in logs, result
         finally:
             for line in logs + errors:
-                if verbose or not line.startswith(('LOCATION ', 'CAVE ')):
+                if verbose or not line.startswith(('LOCATION ', 'CAVE ', 'CREW ')):
                     print(line)
             browser.close()
         return logs

@@ -4,8 +4,9 @@ static void rutaOtis(Recorrido& r){
     using L=lookout::Location;
     auto& g=r.g;
     const auto& mugs=g.prison.mugs;
-    r.check(g.location==L::Dock&&g.plunge.hasLetter&&!mugs.otisFree&&g.carla.recruited==r.alterna&&
-            !g.house.recruited,"Muelle con la carta antes de liberar a Otis");
+    const bool first=!g.house.recruited&&!g.carla.recruited;
+    r.check(g.location==L::Dock&&g.plunge.hasLetter&&!mugs.otisFree&&g.hideoutSeen!=first,
+            "Muelle con la carta antes de liberar a Otis");
     // El reloj del grog sigue corriendo mientras Guybrush cruza el pueblo.
     auto go=[&](int x,int y,bool right=false){
         r.click(x,y,right);
@@ -55,8 +56,8 @@ static void rutaOtis(Recorrido& r){
     for(int i=0;i<5000&&g.prison.active();++i)r.step();
     r.check(!g.prison.active(),"Terminar la conversación con Otis");
     go(265,95);
-    if(!r.alterna)r.check(g.location==L::Ship&&g.showHideout,"Interludio del primer recluta");
-    else r.check(g.location==L::HighStreet,"No repetir el interludio con el segundo recluta");
+    if(first)r.check(g.location==L::Ship&&g.showHideout,"Interludio del primer recluta");
+    else r.check(g.location==L::HighStreet,"No repetir el interludio al liberar a Otis");
     for(int i=0;i<8000&&g.location==L::Ship;++i)r.step();
     r.check(g.location==L::HighStreet&&g.hideoutSeen,"Regreso a la calle alta");
     for(int i=0;i<3&&g.location==L::HighStreet;++i)go(300,135);

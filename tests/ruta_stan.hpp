@@ -46,7 +46,7 @@ static void rutaReclutarCarla(Recorrido& r){
     if(g.screen.camera){r.click(20,118);r.run(250);}
     r.click(9,119);
     for(int i=0;i<1000&&g.location==L::Master;++i)r.step();
-    if(r.alterna){
+    if(!g.house.recruited&&!g.prison.mugs.otisFree){
         r.check(g.location==L::Ship&&g.showHideout,"Interludio al reclutar primero a Carla");
         for(int i=0;i<8000&&g.location==L::Ship;++i)r.step();
     }

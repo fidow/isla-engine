@@ -10,9 +10,11 @@ struct Recorrido {
     bool alterna=false;
     bool observar=false;
     int ciclos=0,anterior=-1;
+    int interludios=0;
     void registrar(){
         if(!observar||int(g.location)==anterior)return;
         anterior=int(g.location);
+        if(g.location==lookout::Location::Ship&&g.showHideout)++interludios;
         std::printf("LOCATION %d %d\n",ciclos,anterior);
     }
     void step(){g.step();++ciclos;registrar();}
@@ -340,7 +342,61 @@ static void rutaFinal(Recorrido& r){
             restored->landing.atlas.home.withHerman==r.alterna,"Recargar el final y el destino del barco");
 }
 
-static void jugar(bool alterna,bool ega){
+static void rutaTripulacion(Recorrido& r,std::string_view order){
+    using L=lookout::Location;
+    auto& g=r.g;
+    unsigned crew=0;
+    for(char recruit:order){
+        if(g.location==L::Island&&(recruit=='O'||(recruit=='M'&&!g.voodoo.chicken))){
+            r.melee(66,124);r.run(180);
+            for(int i=0;i<5&&g.screen.camera<510;++i){r.click(305,138);r.run(240);}
+        }
+        if(recruit=='O'){
+            rutaOtis(r);
+        }else if(recruit=='C'){
+            if(g.location==L::Dock){
+                for(int i=0;i<8&&g.screen.camera>0;++i){r.click(10,137);r.run(240);}
+                r.click(15,75);r.run(480);
+                r.check(g.location==L::Lookout,"Subir al mirador con la carta");
+                r.click(300,72);r.run(500);
+            }
+            rutaReclutarCarla(r);
+        }else{
+            if(!g.voodoo.chicken){
+                for(int i=0;i<6&&g.screen.camera<688;++i){r.click(305,138);r.run(190);}
+                r.click(309,96);r.run(240);
+                r.click(5,130);r.run(240);r.click(10,125);r.run(240);
+                rutaPollo(r);
+                rutaSalirDelPueblo(r);
+            }
+            rutaMeathook(r);
+        }
+        if(g.location==L::Street){
+            if(!g.voodoo.chicken)rutaPollo(r);
+            rutaSalirDelPueblo(r);
+        }
+        crew|=recruit=='C'?1u:recruit=='M'?2u:4u;
+        auto members=[](const lookout::Coast& game){
+            return (game.carla.recruited?1u:0u)|(game.house.recruited?2u:0u)|(game.prison.mugs.otisFree?4u:0u);
+        };
+        r.check(members(g)==crew&&r.interludios==1,"Un único interludio y los reclutas previstos");
+        // El mapa aparece antes de que termine el camino de vuelta desde casa de Carla.
+        if(g.housePath.moving()){
+            r.check(recruit=='C'&&lookout::saveGame(g).empty(),"Bloquear el guardado durante el camino automático");
+            for(int i=0;i<200&&g.housePath.moving();++i)r.step();
+        }
+        auto data=lookout::saveGame(g);
+        r.check(!data.empty(),"Guardar la tripulación al recuperar el control del mapa");
+        auto restored=lookout::loadGame(data);
+        r.check(restored&&restored->location==L::Island&&members(*restored)==crew&&restored->hideoutSeen&&
+                restored->plunge.hasLetter,"Restaurar el mapa y la tripulación después de cada incorporación");
+        std::printf("CREW %d %c %u %d\n",r.ciclos,recruit,members(*restored),r.interludios);
+    }
+    r.check(g.location==L::Island&&g.house.recruited&&g.carla.recruited&&g.prison.mugs.otisFree,
+            "Tripulación completa antes de visitar el astillero");
+}
+
+static void jugar(bool alterna,bool ega,std::string_view order){
     auto partida=std::make_unique<lookout::Coast>();
     partida->screen.ega=ega;
     Recorrido r{*partida,alterna,true};
@@ -351,18 +407,7 @@ static void jugar(bool alterna,bool ega){
     if(alterna){rutaEsgrima(r);rutaTesoro(r);}
     else{rutaTesoro(r);rutaEsgrima(r);}
     rutaIdolo(r);
-    if(alterna){
-        for(int i=0;i<8&&r.g.screen.camera>0;++i){r.click(10,137);r.run(240);}
-        r.click(15,75);r.run(480);
-        r.check(r.g.location==lookout::Location::Lookout,"Subir al mirador con la carta");
-        r.click(300,72);r.run(500);
-        rutaReclutarCarla(r);
-        r.melee(66,124);r.run(180);
-        for(int i=0;i<5&&r.g.screen.camera<510;++i){r.click(305,138);r.run(240);}
-    }
-    rutaOtis(r);
-    rutaMeathook(r);
-    if(!alterna)rutaReclutarCarla(r);
+    rutaTripulacion(r,order.empty()?(alterna?"COM":"OMC"):order);
     rutaConsulta(r);
     rutaCredito(r);
     rutaStan(r);
@@ -377,10 +422,20 @@ static void jugar(bool alterna,bool ega){
     std::puts(alterna?"OK regreso con Herman":"OK regreso con la tripulación");
 }
 int main(int argc,char** argv){
-    const bool ega=argc==2&&std::string_view(argv[1])=="--ega";
+    bool ega=false;
+    std::string_view order;
+    for(int i=1;i<argc;++i){
+        std::string_view option=argv[i];
+        if(option=="--ega")ega=true;
+        else if(option=="--orden"&&i+1<argc){
+            order=argv[++i];
+            if(order.size()!=3||order.find('M')==order.npos||order.find('O')==order.npos||order.find('C')==order.npos)return 2;
+            std::printf("ORDEN %s\n",argv[i]);
+        }else return 2;
+    }
     if(ega)std::puts("VIDEO EGA");
     try{
-        jugar(true,ega);
-        jugar(false,ega);
+        jugar(true,ega,order);
+        jugar(false,ega,order);
     }catch(const std::runtime_error&){return 1;}
 }
