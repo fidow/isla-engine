@@ -46,7 +46,7 @@ La selección de campos se define en `game/debug_inspector.hpp`, `game/debug_mel
 
 El motor conserva los índices de los fondos hasta consultar los pares editables de `assets/ega.json`. El generador comprime las tablas junto con los mapas de píxeles. Duplicar una sala permite reutilizar la tabla de su fondo. Cada par viaja en el píxel de trabajo con una marca distinta de los colores ARGB opacos. El motor resuelve primero la profundidad, las transparencias y las paletas locales de cada traje. Al presentar el cuadro, `Screen::expandEga` coloca el primer color a la izquierda en las filas pares y a la derecha en las impares, según el [ensayo de las franjas](../research/ega.md). La textura mide 640 × 200. Las coordenadas de la cámara, la interfaz y el ratón siguen en 320 × 200.
 
-Los fondos personalizados RGB y las zonas pintadas directamente en ARGB conservan el color de ambos puntos. Las 16 tintas son aproximaciones modernas. Quedan por contrastar las modificaciones de registros de color durante las escenas, en particular las dos ramas que comparan la variable de vídeo con 14.
+Los fondos personalizados RGB y las zonas pintadas directamente en ARGB conservan el color de ambos puntos. Las 16 tintas son aproximaciones modernas. El [cambio de registros](../research/ega.md#registros-de-la-costa-y-del-claro) actúa sobre ambos puntos de cada índice. En el claro 215 las flores usan las tintas 14 y 6. En las otras tres salas que reutilizan la capa 659 se conservan las tintas de la tabla SP.
 
 La prueba `ega` de CTest recorre el mirador y compara el tramado con una segunda composición de índices. `recorrido_ega` comprueba ambas partidas. Para contrastar la traza de Windows con WebAssembly, añade `--ega` al comando de `tests/cobertura_recorrido.py`. Con la versión web servida en el puerto 8138, `python tests/ega.py` prueba la textura de SDL, los controles y el guardado en Chromium.
 
@@ -78,7 +78,7 @@ Pulsa **Páginas** para volver al inventario agrupado. El guardado recuerda la p
 
 ### Paleta del cruce del cable
 
-En la costa de los dos postes, abre **F8**, pulsa **I** y después **7** para probar la paleta del modo 14. Cierra el menú y pulsa **Q**. Al pasar el ratón por una fila de inventario, el nombre se resalta en rojo claro. El fondo VGA no usa los dos índices que alternan. La opción se desactiva al salir de la sala y no se guarda.
+En la costa de los dos postes, **F10** activa el ciclo de la paleta EGA junto con el tramado. Para probar la paleta por separado en VGA, abre **F8**, pulsa **I** y después **7**. Cierra el menú y pulsa **Q**. Al pasar el ratón por una fila de inventario, el nombre se resalta en rojo claro. El fondo VGA no usa los dos índices que alternan. La opción se desactiva al salir de la sala y no se guarda.
 
 ## Inventario en la isla
 

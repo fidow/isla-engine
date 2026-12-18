@@ -23,3 +23,18 @@ En 03100 se identifica SP mediante el nombre de DS:0533. Se leen 256 bytes por s
 El ensayo de 13CEA–140D7 entrega dos filas de ocho índices iguales entre sí, separadas por 320 bytes. Se registran las máscaras escritas en 03CF y las tintas enviadas a A000:7FFF. Cada fila produce dos grupos de ocho puntos. En la primera pasada (13D48) se usa primero la mitad alta y luego la baja. En la segunda (13F15) se invierte el orden. La paridad es relativa a la primera línea del bloque. El ensayo conserva la caché de ocho tintas entre grupos y comprueba también las escrituras omitidas al repetirse una tinta.
 
 El editor toma la fila superior del fondo como origen. Amplía horizontalmente el lienzo al doble de muestras y conserva su proporción visual. Las 16 tintas RGB son una aproximación. La prueba `python tests/editor_colores_web.py` compara dos filas de los 256 índices en las 83 tablas. No se simulan las escrituras dinámicas de los guiones, el monitor ni el dibujo de actores en esta vista.
+
+## Registros de la costa y del claro
+
+El ensayo toma los argumentos de SetPalColor de los bloques de los discos, los entrega al manejador en SI y DI y ejecuta 096EF–096F9. Comprueba el indicador de actualización y recoge las salidas a 03C0 de 0F3C2–0F3F1. Para las tintas 8 a 15 el programa emplea valores de registro 16 a 23. Se capturan las escrituras de la rutina aislada, sin medir la sincronización con el monitor.
+
+| Guion | Sustituciones sobre los puntos de SP | Pares registrados en 03C0, en decimal |
+|---|---|---|
+| 48 LS 200, 001C–0033 | 10 → 12 y 13 → 14 | (10,20), (13,22) |
+| 48 LS 200, 0036–0041 | 10 → 14 y 13 → 12 | (10,22), (13,20) |
+| 48 EX, 0007–0012 | 10 → 10 y 13 → 13 | (10,18), (13,21) |
+| 58 EN, 075E–0769 en 215 | 4 → 14 y 5 → 6 | (4,22), (5,6) |
+
+La costa inicia LS 200 en EN 0041. Cada fase termina con dos cesiones. El fondo 48, la puerta y los píxeles utilizados de los trajes 1, 35 y 36 carecen de puntos con las tintas 10 y 13. El nombre activo del inventario toma la tinta fija 12. La prueba nativa coloca una franja controlada con los 256 índices para comprobar el ciclo completo.
+
+En la capa 659 hay 148 píxeles del índice 196 (par 04) y 14 del 197 (par 55). En el claro 215 pasan a 0E y 66. Los colores VGA de esa sala siguen la rama 076D que cambia los índices 196 y 197 por 176 y 177. El fondo compartido y los demás claros conservan sus tablas.

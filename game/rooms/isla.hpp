@@ -223,18 +223,38 @@ public:
 };
 }
 
+// SetPalColor cambia el registro de los dos puntos después de consultar SP.
+// Los atlas y las tablas originales siguen compartidos por todas las salas.
+inline auto egaRegisters(const Bitmap& bg,int a,int first,int b,int second){
+    std::array<Byte,256> result{};
+    auto ink=[=](int n){return n==a?first:n==b?second:n;};
+    if(bg.egaPairs)for(int i=0;i<256;++i){
+        const int pair=bg.egaPairs[i];
+        result[i]=Byte((ink(pair>>4)<<4)|ink(pair&15));
+    }
+    return result;
+}
+
 namespace shore {
-// LF 48, LS 200. La rama de vídeo 14 no se activa con el fondo VGA.
+// LF 48, LS 200. F8 permite probar el cambio por separado sobre VGA.
 // Dos breakHere por fase, dos pasos del motor por cada breakHere.
 class CablePalette {
     std::array<Color,256> colors{};
-    int tick=-1;
+    int tick=-1,egaTick=0;
 public:
     bool active()const{return tick>=0;}
-    void stop(){tick=-1;}
+    void stop(){tick=-1;egaTick=0;}
     void toggle(){tick=active()?-1:0;}
-    void step(){if(active())tick=(tick+1)%8;}
-    int highlight()const{return active()?12:13;}
+    void step(){
+        if(active())tick=(tick+1)%8;
+        egaTick=(egaTick+1)%8;
+    }
+    int highlight(bool ega=false)const{return ega||active()?12:13;}
+    const Byte* pairs()const{
+        static const auto first=egaRegisters(background,13,14,10,12);
+        static const auto second=egaRegisters(background,13,12,10,14);
+        return (egaTick<4?first:second).data();
+    }
     const Color* apply(const Color* original){
         if(!active())return original;
         std::copy_n(original,colors.size(),colors.begin());

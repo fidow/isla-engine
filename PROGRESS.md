@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.113 · Colores EGA de los postes y las flores
+
+La sala 48 activa el resaltado de inventario y los cambios de registro de LS 200 en EGA. El claro 215 modifica las dos tintas de los pétalos sin afectar a los otros claros. El editor de Colores compone las diez capas del claro en el orden de la sala.
+
+Se cotejaron las escrituras de la rutina original en el puerto 03C0. Chromium verificó el resaltado en la costa y los 162 píxeles de los pétalos al pasar de 202 a 215 y regresar a 202. Windows superó 16 de 16 pruebas. Los 495 cambios de sala con sus ciclos coinciden en VGA y EGA entre Windows y web y con 0.62.112.
+
+El ritmo de cuatro pasos por fase conserva la conversión anterior de las dos cesiones de guion. Falta medir su duración en DOS.
+
 ## 0.62.112 · Salida EGA durante la partida
 
 F10 permite alternar la imagen VGA con el tramado de dos puntos durante el juego. La web incluye un botón equivalente. Se mantienen los clics lógicos de 320 × 200 y se presenta una textura de 640 × 200 en EGA.

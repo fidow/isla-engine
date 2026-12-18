@@ -69,12 +69,12 @@ with sync_playwright() as pw:
                 return image
         raise AssertionError(('EGA' if dither else 'VGA', x, y, actual, colors))
 
-    def save():
+    def save(room=38):
         page.evaluate("localStorage.removeItem('isla.coast.save')")
         page.click('#save')
         page.wait_for_function("localStorage.getItem('isla.coast.save')!==null", timeout=5000)
         fields = page.evaluate("localStorage.getItem('isla.coast.save')").split()
-        assert fields[0] == 'ISLA' and fields[2] == '38', fields[:6]
+        assert fields[0] == 'ISLA' and fields[2] == str(room), fields[:6]
         return tuple(map(int, fields[3:5]))
 
     def walk(x, y):
@@ -118,6 +118,32 @@ with sync_playwright() as pw:
     page.click('#ega')
     frame(False)
     assert save() == (210, 106)
+    # La misma capa 659 usa los registros 4 y 5 en 202 y 215.
+    # Contrastar los dos puntos de cada pétalo con el fondo del bosque.
+    forest = json.loads((assets/'ega.json').read_bytes())['0058']
+    with Image.open(assets/'objects/0058-0659.png') as layer:
+        petals = [(248+x,104+y,layer.getpixel((x,y))) for y in range(layer.height)
+                  for x in range(layer.width) if layer.getpixel((x,y)) in (196,197)]
+    assert len(petals)==162
+    state=page.evaluate("localStorage.getItem('isla.coast.save')").split()
+    state[7]='1'
+    page.click('#ega')
+    for room in (202,215,202):
+        state[2:5]=[str(room),'27','110']
+        page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')
+        page.click('#load')
+        page.wait_for_timeout(450)
+        assert save(room)[0]<200
+        assert page.evaluate("localStorage.getItem('isla.coast.save')").split()[2]==str(room)
+        mapping={4:14,5:6} if room==215 else {}
+        with Image.open(BytesIO(canvas.screenshot())) as raw:
+            image=raw.convert('RGB').resize((640,200), Image.Resampling.NEAREST)
+        for x,y,index in petals:
+            for dot in (0,1):
+                ink=int(forest[2*index+(dot^(y%2))],16)
+                color=image.getpixel((2*x+dot,y))
+                assert color==ega[mapping.get(ink,ink)],(room,x,y,index,dot,ink,color)
+    print('OK 162 píxeles de la capa 659 en los claros 202, 215 y 202')
     assert not errors, errors
     browser.close()
     print('OK F10 en el mirador, tramado del fondo y del traje, paseos EGA y VGA.', counts)

@@ -431,6 +431,45 @@ int main(int argc,char** argv){
         if(g.location!=lookout::Location::Island||g.cablePalette.active()||
            g.screen.palette!=lookout::island::palette)return 706;
     }
+    // Modo 14. Las sustituciones actúan sobre cada mitad de SP, incluso
+    // cuando el índice de origen está fuera de las primeras 16 tintas.
+    {
+        using namespace isla;
+        auto scene=create(destinations[LookoutStart]);
+        if(!scene)return 720;
+        auto& g=*scene;
+        auto checkPairs=[&](const Bitmap& original,int a,int first,int b,int second){
+            std::array<Byte,256> indices{};
+            for(int i=0;i<256;++i)indices[i]=Byte(i);
+            g.screen.tile({256,1,indices.data()},{g.screen.camera,0},0);
+            for(int i=0;i<256;++i){
+                auto c=original.egaPairs[i];
+                auto map=[&](int n){return n==a?first:n==b?second:n;};
+                if(g.screen.pixels[i]!=(Screen::pairTag|unsigned(map(c>>4)*16+map(c&15))))return false;
+            }
+            return true;
+        };
+        g.location=lookout::Location::Shore;
+        g.hero.pos={22,134};g.hero.path.clear();g.screen.camera=0;
+        g.screen.ega=true;
+        for(int t=0;t<16;++t){
+            g.draw();g.draw();
+            const bool first=t%8<4;
+            if(!checkPairs(lookout::shore::background,13,first?14:12,10,first?12:14))return 721;
+            if(g.cablePalette.highlight(g.screen.ega)!=12||g.cablePalette.active())return 722;
+            g.step();
+        }
+        g.location=lookout::Location(215);
+        g.hero.pos={160,106};
+        g.draw();
+        if(!checkPairs(lookout::woods::background,4,14,5,6))return 723;
+        g.screen.ega=false;g.draw();
+        if(g.screen.palette[196]!=lookout::woods::palette[176]||
+            g.screen.palette[197]!=lookout::woods::palette[177])return 724;
+        g.screen.ega=true;
+        g.location=lookout::Location(218);g.draw();
+        if(g.screen.egaPairs!=lookout::woods::background.egaPairs)return 725;
+    }
     // Sala 59. F8 activa LS 202 sin consumir el azar de las banderas de LS 205.
     {
         auto scene=create(destinations[Stan]);

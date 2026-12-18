@@ -129,7 +129,7 @@ def check_editor(browser,http,target):
     mobile.locator('#preview').evaluate('''c=>{
         c.onclick({offsetX:3.5*c.clientWidth/room.width,offsetY:0})
     }''')
-    expect(mobile.locator('#sample')).to_contain_text('Índice 196 · Fila par')
+    expect(mobile.locator('#sample')).to_contain_text('Índice 196 · Fila par 0 / 14')
     expect(mobile.locator('#save')).to_be_disabled()
     mobile.tap('#vga')
     mobile.tap('#dac')
@@ -196,6 +196,29 @@ with TemporaryDirectory() as name,sync_playwright() as pw:
         try:
             browser=pw.chromium.launch()
             check_editor(browser,http,target)
+            # La composición del claro existe cuando el proyecto incluye el bosque.
+            (temp/'game/rooms').mkdir(exist_ok=True)
+            shutil.copyfile(root/'game/rooms/bosque.json',temp/'game/rooms/bosque.json')
+            shutil.copytree(root/'assets/objects',temp/'assets/objects')
+            page=browser.new_page()
+            page.goto(http.origin+'/colores#0215')
+            page.click('#ega')
+            result=page.evaluate("""()=>{
+                const result=[]
+                for(let p=0;p<pixels.length;p++){
+                    const i=pixels.charCodeAt(p)
+                    if(i!==196&&i!==197)continue
+                    const x=p%320,y=Math.floor(p/320)
+                    const dots=Array.from(ctx.getImageData(2*x,y,2,1).data)
+                    result.push([i,y%2,dots])
+                }
+                return result
+            }""")
+            assert len(result)==162
+            for index,odd,dots in result:
+                pair=[[0,0,0,255],[255,255,85,255]] if index==196 else [[170,85,0,255]]*2
+                assert dots==pair[odd]+pair[1-odd],(index,odd,dots)
+            page.close()
             browser.close()
         finally:
             http.shutdown()

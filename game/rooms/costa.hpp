@@ -87,7 +87,7 @@ class Coast : public Mirador {
         if(location==Location::Gym&&dest!=location)training.doorOpen=false;
         if(location==Location::Bridge)toll.leave();
         if(location==Location::Island)road.leaveMap();
-        if(location==Location::Shore)cablePalette.stop();
+        if(location==Location::Shore||dest==Location::Shore)cablePalette.stop();
         if(location==Location::Shipyard)yard.lights.stop();
         if(woods::contains(int(dest)))fireflies.enter(int(dest));
         if(dest==Location::Master)housePath.discovered=true;
@@ -1169,7 +1169,7 @@ class Coast : public Mirador {
             while(!name.empty()&&screen.textWidth(name)>144)name.remove_suffix(1);
             bool active=slot.contains(actions.cursor)||selected==slot.id||
                         (slot.id==311&&landing.atlas.caves.equipped);
-            int highlight=location==Location::Shore?cablePalette.highlight():13;
+            int highlight=location==Location::Shore?cablePalette.highlight(screen.ega):13;
             screen.label(name,slot.origin,cave?(active?12:4):(active?highlight:5));
         }
     }
@@ -3903,7 +3903,16 @@ public:
         screen.palette=location==Location::Fortune?voodoo.palette(current.colors):
                        location==Location::Shore?cablePalette.apply(current.colors):current.colors;
         screen.mask=current.mask;
-        screen.background(current.background,0);
+        auto image=current.background;
+        if(screen.ega&&image.egaPairs){
+            if(location==Location::Shore)image.egaPairs=cablePalette.pairs();
+            else if(int(location)==215){
+                // LF 58, EN 075E y 0764. Solo el claro de los pétalos.
+                static const auto flowers=egaRegisters(woods::background,4,14,5,6);
+                image.egaPairs=flowers.data();
+            }
+        }
+        screen.background(image,0);
         if(aboard())supplies.draw(screen,location,hero.tick);
         if(location==Location::Cabin){
             using namespace departure::cabin;

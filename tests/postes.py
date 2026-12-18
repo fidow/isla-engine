@@ -21,7 +21,8 @@ def label(text,x,y,color):
                 if font.getpixel((g['u']+i,g['v']+j)):
                     points.append((x+g['x']+i,y+g['y']+j))
         x+=g['w']
-    return lambda im:all(im.getpixel(p)==palette[color] for p in points)
+    rgb=palette[color] if isinstance(color,int) else color
+    return lambda im:all(im.getpixel(p)==rgb for p in points)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -74,6 +75,10 @@ with sync_playwright() as pw:
                 assert matches(frame()),('Resaltado de inventario',color,errors)
                 page.wait_for_timeout(45)
 
+        highlight(13)
+        key('F10')
+        highlight((255,85,85))
+        key('F10')
         highlight(13)
         for active in (True,False):
             key('F8')

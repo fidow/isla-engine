@@ -61,14 +61,31 @@ def preview(rooms,assets,name):
         palette[196:198]=palette[176:178]
     with Image.open(assets/f'backgrounds/{key}.png') as image:
         require(image.mode=='P','Se necesita un fondo de color indexado.')
+        # El fondo 58 se construye por capas. Solo 215 usa esta composición.
+        forest=rooms/'bosque.json'
+        if name=='0215' and forest.is_file():
+            require(not forest.is_symlink(),'Revisa la ruta del bosque.')
+            layers=json.loads(forest.read_bytes()).get('215',{}).get('layers')
+            require(isinstance(layers,list),'Faltan las capas del claro.')
+            for item in layers:
+                require(isinstance(item,dict) and all(type(item.get(k)) is int for k in ('object','x','y')),
+                        'Revisa la posición y el objeto de cada capa.')
+                tile=assets/'objects'/f"0058-{item['object']:04}.png"
+                require(not tile.is_symlink(),'Revisa la ruta de la capa.')
+                with Image.open(tile) as part:
+                    require(part.mode=='P','La capa debe conservar sus índices.')
+                    image.paste(part,(item['x'],item['y']))
         pixels=b64encode(image.tobytes()).decode('ascii')
-        ega=assets/'ega.json'
+        width,height=image.size
+    ega=assets/'ega.json'
     table=json.loads(ega.read_bytes()).get(key) if ega.is_file() else None
     require(table is None or isinstance(table,str) and re.fullmatch('[a-fA-F0-9]{512}',table),
             'La tabla EGA necesita 256 pares hexadecimales.')
+    if name=='0215' and table:
+        table=table.translate(str.maketrans('45','e6'))
     return dict(ega=table,id=name,name=title(rooms,name),revision=revision,palette=palette,
-                    width=image.width,height=image.height,pixels=pixels,pairs=data.get(name,[]),
-                    inherited=data.get('0058',[]) if name=='0215' else [])
+                width=width,height=height,pixels=pixels,pairs=data.get(name,[]),
+                inherited=data.get('0058',[]) if name=='0215' else [])
 
 
 def edit(rooms,assets,request):

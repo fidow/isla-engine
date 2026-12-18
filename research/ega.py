@@ -6,7 +6,7 @@ from collections import Counter
 import sys
 from struct import pack
 from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_INSN, UC_HOOK_MEM_WRITE
-from unicorn.x86_const import (UC_X86_INS_OUT, UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_BP, UC_X86_REG_CS,
+from unicorn.x86_const import (UC_X86_INS_OUT, UC_X86_REG_DI, UC_X86_REG_SI, UC_X86_REG_AX, UC_X86_REG_DX, UC_X86_REG_BP, UC_X86_REG_CS,
     UC_X86_REG_DS, UC_X86_REG_SS, UC_X86_REG_SP, UC_X86_REG_IP)
 from analizar import ROOT, unpack
 from bloques import index_disks, children, read_block, require, transform
@@ -86,6 +86,58 @@ def verify(tables):
                     run(start,end)
                     require(cpu.mem_read(DS+0x7792,2)==pack('<H',expected),(args,a,b))
                 cases+=1
+
+    # El manejador de SetPalColor recibe origen en SI y destino en DI.
+    records=index_disks(ROOT/'MONKEY')
+    shore=records[48,'LS_0200'][2][7:]
+    exit48=records[48,'EX'][2][6:]
+    forest=records[58,'EN'][2][6:]
+    require(records[48,'EN'][2][6+0x41:6+0x44]==bytes.fromhex('2a c8 ff'),'inicio LS 200')
+    require(shore[0x34:0x36]==bytes([128,128]) and
+            shore[0x42:]==bytes.fromhex('80 80 18 e1 ff a0'),'cesiones LS 200')
+    require(shore[7:28]==bytes.fromhex('1a64006500 fa6400040cff 466400 4464006a00f0ff'),'resaltado')
+    require(exit48[0x13:0x28]==shore[7:16]+bytes([13])+shore[17:28],'salida del inventario')
+    ports=[]
+    def capture(cpu,port,size,value,user):
+        if port==0x3c0:ports.append(value)
+    cpu.hook_add(UC_HOOK_INSN,capture,None,1,0,UC_X86_INS_OUT)
+    def registers(block,start,count,expected):
+        ports.clear()
+        word(0x2098,0)
+        for i in range(start,start+6*count,6):
+            require(block[i:i+2]==bytes([0x33,4]),i)
+            cpu.reg_write(UC_X86_REG_SI,int.from_bytes(block[i+2:i+4],'little'))
+            cpu.reg_write(UC_X86_REG_DI,int.from_bytes(block[i+4:i+6],'little'))
+            run(0x96ef,0x96fa)
+        require(cpu.mem_read(DS+0x2098,1)==bytes([2]),'actualizar registros')
+        run(0xf3c2,0xf3f2)
+        require(ports==expected,(hex(start),ports))
+    run(0xf322,0xf339)
+    registers(shore,0x1c,4,[10,20,13,22])
+    registers(shore,0x36,2,[10,22,13,20])
+    registers(exit48,7,2,[10,18,13,21])
+    run(0xf322,0xf339)
+    registers(forest,0x75e,2,[4,22,5,6])
+    print('Registros EGA del cable, salida y flores verificados')
+    from PIL import Image
+    def counts(file,key,colors=None):
+        with Image.open(ROOT/'assets'/file) as image:
+            histogram=image.histogram()
+        table=bytes.fromhex(tables[key])
+        total=Counter()
+        for index,n in enumerate(histogram):
+            if not n or (colors and not index):continue
+            pair=table[colors[index] if colors else index]
+            total[pair>>4]+=n
+            total[pair&15]+=n
+        return total
+    samples=[counts('backgrounds/0048.png','0048'),counts('objects/0048-0596.png','0048')]
+    for suit in ['0001','0035','0036']:
+        colors=json.loads((ROOT/f'assets/animations/{suit}.json').read_bytes())['palette']
+        samples.append(counts(f'sprites/{suit}.png','0048',colors))
+    require(all(not c[10] and not c[13] for c in samples),'tintas alternas de 48')
+    flowers=counts('objects/0058-0659.png','0058')
+    require((flowers[4],flowers[5])==(148,28),'tintas de flores')
 
     # Cargar dos tablas de 256 tintas desde el bloque SP.
     cpu.reg_write(UC_X86_REG_BP,0xc000)
