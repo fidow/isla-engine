@@ -15,6 +15,16 @@ function poseCells(data,action,index,walking,overlayIndex=index){
   apply(4+side)
   if(pose!==1)apply(((walking??(pose===2))?8:12)+side)
   apply(action,overlayIndex)
+  // Solo las capas visibles de la pose final desplazan a las siguientes.
+  // Las coordenadas del atlas original siguen siendo las de edición.
+  let dx=0,dy=0
+  for(let slot=0;slot<parts.length;slot++){
+    const cell=parts[slot]
+    if(!cell)continue
+    if(dx||dy)parts[slot]={...cell,x:cell.x+dx,y:cell.y+dy}
+    dx+=cell.dx??0
+    dy-=cell.dy??0
+  }
   return parts
 }
 // Screen::draw usa división entera hacia cero para los desplazamientos
@@ -41,4 +51,5 @@ function renderPose(ctx,data,sheet,action,index,x,y,walking,overlayIndex=index){
   if(side===0)ctx.scale(-1,1)
   for(const c of parts)if(c)ctx.drawImage(sheet,c.u,c.v,c.w,c.h,c.x,c.y,c.w,c.h)
   ctx.restore()
+  return parts
 }

@@ -78,16 +78,19 @@ for(const field of ['costume','action','layer']){
     else reset(key)
   }
 }
+function selectedBounds(parts){
+  if(!Number.isInteger(current()))return null
+  const c=parts[layer],flip=Number(action)%4===0
+  return c?{left:160+(flip?-c.x-c.w:c.x),top:120+c.y,w:c.w,h:c.h,flip}:null
+}
 function draw(){
   const ctx=$('stage').getContext('2d')
   ctx.clearRect(0,0,320,200)
-  renderPose(ctx,data,sheet,action,index,160,120)
-  const side=Number(action)%4
-  const cell=data.frames[current()],marker=$('selection')
-  marker.hidden=!cell||!!timer
-  if(cell)Object.assign(marker.style,{
-    left:(160+(side===0?-cell.x-cell.w:cell.x))*100/320+'%',
-    top:(120+cell.y)/2+'%',width:cell.w*100/320+'%',height:cell.h/2+'%'
+  const parts=renderPose(ctx,data,sheet,action,index,160,120)
+  const box=selectedBounds(parts),marker=$('selection')
+  marker.hidden=!box||!!timer
+  if(box)Object.assign(marker.style,{
+    left:box.left*100/320+'%',top:box.top/2+'%',width:box.w*100/320+'%',height:box.h/2+'%'
   })
 }
 const stage=$('stage')
@@ -98,12 +101,13 @@ function logicalPoint(e){
 }
 stage.onpointerdown=e=>{
   if(busy||drag||e.button!==0)return
-  const c=data.frames[current()]
-  if(!c)return
+  const box=selectedBounds(poseCells(data,action,index))
+  if(!box)return
   const [x,y]=logicalPoint(e)
-  const flip=action%4===0
-  const left=160+(flip?-c.x-c.w:c.x),top=120+c.y
-  if(x<left||x>=left+c.w||y<top||y>=top+c.h)return
+  const {left,top,w,h,flip}=box
+  if(x<left||x>=left+w||y<top||y>=top+h)return
+  // El arrastre modifica la celda original solo por el delta del puntero.
+  const c=data.frames[current()]
   stop()
   stage.setPointerCapture(e.pointerId)
   drag={id:e.pointerId,x,y,flip,c,oldX:c.x,oldY:c.y}

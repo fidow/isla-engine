@@ -1,5 +1,15 @@
 # Estado del motor independiente
 
+## 0.62.117 · Desplazamiento entre capas de un traje
+
+El generador conserva los campos dx y dy en las celdas. El juego, F7 y el editor aplican la suma de las capas visibles antes de reflejar o escalar el dibujo. La composición de los perros de la mansión usa la misma regla con sus pistas independientes.
+
+Chromium comprobó el traje 0036 y una copia temporal con desplazamiento horizontal. La prueba compara el lienzo con la composición de los PNG, el área seleccionable con los píxeles visibles y el marcador con la capa desplazada. También verifica el arrastre y su reversión. Se comprobó la exportación de una escena de prueba y su ejecución en F7.
+
+Windows superó las 16 pruebas. Los 226 fotogramas de la cámara del laberinto coinciden entre el editor y C++. Chromium verificó el cruce en ambos sentidos y la recarga desde el poste lejano. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA y con 0.62.116.
+
+Falta cotejar el escalado final y la oclusión con capturas DOS en las escenas afectadas.
+
 ## 0.62.116 · Animación del enganche y del cruce
 
 Se ajustó la cadencia de los trajes 35 y 36. La pose de reposo se inicia al alcanzar el extremo, tres pasos antes de detener el efecto 10. La [sonda del cruce](research/postes.md#animación-y-sonidos) contrasta 107 ciclos en ambos sentidos, las órdenes de los efectos 10 y 12 y las imágenes de los dos atlas con DISK05.LEC.

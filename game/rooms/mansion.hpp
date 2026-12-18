@@ -186,8 +186,9 @@ struct Estate {
         apply(1,0,false);
         for(size_t i=0;i<tracks.size();++i)
             if(tracks[i].frame>=0)apply(idle[i].pose,tracks[i].frame/2,true);
+        Point offset{};
         for(int cell:layers)if(cell>=0)
-            screen.draw(dogs.atlas,dogs.cells.at(cell),pack.pos,false,255,0,false);
+            screen.draw(dogs.atlas,dogs.cells.at(cell).positioned(offset),pack.pos,false,255,0,false);
     }
     void drawFoyer(Screen& screen)const{
         if(open)screen.tile(foyer::img633,{72,48},0);

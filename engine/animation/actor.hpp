@@ -85,8 +85,9 @@ struct Actor {
         if(overlay)apply(overlay,overlayTick);
         if(expression)apply(expression);
         for(int action:extra)apply(action);
+        Point offset{};
         for(int index:layers)if(index>=0)
-            screen.draw(atlas,clothes.cells.at(index),pos,facing==Left,scale,top,depth);
+            screen.draw(atlas,clothes.cells.at(index).positioned(offset),pos,facing==Left,scale,top,depth);
     }
 };
 }

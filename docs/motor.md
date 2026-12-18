@@ -934,6 +934,8 @@ Vuelve a mirar por el catalejo para ver qué ha cambiado. La terraza y la cumbre
 
 ## Pistas de animación
 
+`Actor::renderActions` resuelve primero las sustituciones y capas ocultas. Después recorre las capas visibles por orden de índice. `Cell::positioned` aplica el desplazamiento acumulado al origen de una copia de la celda. A continuación suma `dx` y resta `dy` para la siguiente capa. Cada dibujo empieza con ambos acumuladores en cero. El reflejo y la escala se aplican después de la suma para evitar redondear cada término por separado. El editor usa la misma secuencia en `poseCells`. La [sonda de la edición DOS](../research/postes.md#desplazamientos-entre-capas) mide las coordenadas antes del escalado.
+
 El [editor de animaciones](../editor/README.md#animaciones) modifica la secuencia de una capa y las posiciones de las imágenes compartidas del traje. El compilador lee las acciones de `assets/animations` y los PNG de `assets/sprites`. La clave de cada acción combina el número de pose multiplicado por cuatro con la orientación (0 izquierda, 1 derecha, 2 frente, 3 espalda). La vista previa se basa en `Actor::renderActions` y compone las capas con su orden numérico. No ejecuta los guiones particulares de cada sala.
 
 ### Planos de profundidad de F7

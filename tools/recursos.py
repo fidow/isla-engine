@@ -7,7 +7,11 @@ from PIL import Image
 base=Path(__file__).resolve().parents[1]
 def read(rel): return json.loads((base/rel).read_text('utf8'))
 def seq(items):return '{'+','.join(map(str,items))+'}'
-def cell(item):return seq(item[k] for k in ('u','v','w','h','x','y'))
+def cell(item):
+    values=[item[k] for k in ('u','v','w','h','x','y')]
+    if item.get('dx') or item.get('dy'):
+        values.extend((item.get('dx',0),item.get('dy',0)))
+    return seq(values)
 mode4=read('game/colores_modo4.json')
 ega_tables=read('assets/ega.json')
 def room_colors(name,*keys):

@@ -4,6 +4,53 @@
 #include <cstdio>
 #include <string_view>
 #include "engine/core/random.hpp"
+static bool capasDeTraje(){
+    using namespace lookout;
+    const auto& original=shore::pulley;
+    const Font font{};
+    auto actual=std::make_unique<Screen>(shore::scene.colors,shore::scene.mask,font);
+    auto expected=std::make_unique<Screen>(*actual);
+    constexpr int shift[]={0,-1,-2,1};
+    constexpr int frames[]={0,0,1,1,2,2,3,3,0,0,2,2,0,0};
+    for(int scale:{40,119,255})for(auto direction:{Front,Back}){
+        for(int step=0;step<14;++step){
+            Actor actor{original,{160,56},direction,{},step*5,2};
+            actual->pixels.fill(0);expected->pixels.fill(0);
+            actor.render(*actual,0,scale,0);
+            int base=frames[step];
+            auto draw=[&](int i,int dy){
+                Cell c=original.cells.at(i);
+                c.y+=dy;
+                expected->draw(original.atlas,c,actor.pos,false,scale,0,0);
+            };
+            draw(base,0);
+            draw(direction==Front?4:9,shift[base]);
+            if(direction==Front)draw(5+base,shift[base]);
+            if(actual->pixels!=expected->pixels)return false;
+        }
+    }
+    // Capa oculta, sustitución y huecos. Solo las imágenes finales suman.
+    auto suit=original;
+    suit.actions.clear();
+    suit.actions[4]={{0,false,{0}},{2,false,{1}},{4,false,{4}},{8,false,{6}}};
+    suit.actions[32]={{0,false,{-1}},{2,false,{3}}};
+    suit.cells[0].dx=71;suit.cells[1].dy=66;
+    suit.cells[3].dx=13;suit.cells[3].dy=-5;
+    suit.cells[4].dx=-7;suit.cells[4].dy=14;
+    Actor actor{suit,{125,67},Left,{},0,8};
+    for(int scale:{91,255}){
+        actual->pixels.fill(0);expected->pixels.fill(0);
+        actor.render(*actual,0,scale,0);
+        auto draw=[&](int id,int x,int y){
+            auto c=suit.cells.at(id);
+            c.x+=x;c.y+=y;
+            expected->draw(suit.atlas,c,actor.pos,true,scale,0,0);
+        };
+        draw(3,0,0);draw(4,13,5);draw(6,6,-9);
+        if(actual->pixels!=expected->pixels)return false;
+    }
+    return true;
+}
 static bool indicaciones(){
     using namespace isla;
     using Maze=lookout::departure::Catacombs;
@@ -226,6 +273,7 @@ int main(int argc,char** argv){
     if(!coloresActores())return 765;
     if(!prologoModo4())return 764;
     if(!coloresSala())return 763;
+    if(!capasDeTraje()){std::fputs("Capas de traje desplazadas\n",stderr);return 1;}
     if(!indicaciones()){std::fputs("LS 207: dirección del navegante\n",stderr);return 1;}
     using namespace lookout::debug;
     {

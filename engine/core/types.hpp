@@ -43,7 +43,19 @@ struct Bitmap {
         return current->pixels;
     }
 };
-struct Cell { int u,v,w,h,x,y; };
+struct Cell {
+    int u,v,w,h,x,y;
+    int dx=0,dy=0;
+    // El desplazamiento de esta celda afecta solo a las capas posteriores.
+    Cell positioned(Point& offset)const{
+        Cell result=*this;
+        result.x+=offset.x;
+        result.y+=offset.y;
+        offset.x+=dx;
+        offset.y-=dy;
+        return result;
+    }
+};
 struct Track {
     int layer;
     bool loop;

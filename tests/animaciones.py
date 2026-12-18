@@ -270,8 +270,11 @@ def check_cpp(temp, data):
             raise AssertionError("Falta el traje 0075 en recursos.hpp")
         # Comprobar la posición de cada celda dentro del traje, no solo su presencia.
         cells = [tuple(map(int, row.split(","))) for row in re.findall(r"\{([^{}]+)\}", next(file))]
-        assert cells == [tuple(cell[k] for k in ("u", "v", "w", "h", "x", "y"))
-                         for cell in data["frames"]]
+        # Los dos últimos campos opcionales de Cell se inicializan en cero.
+        assert all(len(row) in (6, 8) for row in cells)
+        expanded = [row if len(row) == 8 else row + (0, 0) for row in cells]
+        assert expanded == [tuple(cell[k] for k in ("u", "v", "w", "h", "x", "y", "dx", "dy"))
+                            for cell in data["frames"]]
         found = set()
         for line in file:
             if line.strip() == "}};":
@@ -287,14 +290,14 @@ def check_cpp(temp, data):
         assert found == {8, 161}
         placements = next(line for line in file if "std::vector<std::vector<Placement>> actors=" in line)
         assert ('{&costume0075,161,{160,120},{U"Lina",U"¡Hola, viajero!",'
-                '{{U"¿Dónde estamos?",U"En la isla."},{U"¿Qué hora es?",U"Es mediodía."}}}}') in placements
-        assert '{&costume0075,1023,{0,0},{U"Sol",U"¡Hola!",{}}}' in placements
+                '{{U"¿Dónde estamos?",U"En la isla."},{U"¿Qué hora es?",U"Es mediodía."}}},0}') in placements
+        assert '{&costume0075,1023,{0,0},{U"Sol",U"¡Hola!",{}},0}' in placements
         assert '{U"¿Me das la llave?",U"Aquí tienes.",{"llave",false,"llave",true,U"",U""}}' in placements
         assert '{U"¿Cierras el cofre?",U"Cerrado.",{"abierta",true,"abierta",false,U"",U"",true,{{"permiso",true}}}}' in placements
         assert '{U"¿Y el faro?",U"Hablemos del faro.",{},"inicio","faro"}' in placements
         assert '{U"Volvamos.",U"Vale.",{},"faro","inicio"}' in placements
         assert '{U"Aquí está la llave.",U"Adiós.",{"llave",true,"llave",false,U"",U""},"faro","fin"}' in placements
-        assert re.search(r"\{&costume0075,4,\{\d+,\d+\},\{\}\}", placements)
+        assert re.search(r"\{&costume0075,4,\{\d+,\d+\},\{\},0\}", placements)
     if "--cxx" in sys.argv:
         dest=ROOT/"build/prueba-actores"
         dest.mkdir(parents=True,exist_ok=True)
