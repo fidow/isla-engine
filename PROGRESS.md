@@ -1,5 +1,15 @@
 # Estado del motor independiente
 
+## 0.62.154 · Entradas al mirador y alcance de la 1.0.0
+
+El [objetivo de la 1.0.0](docs/objetivo.md) abarca el juego y el motor. El editor visual se conserva como herramienta opcional sin condicionar el lanzamiento. Los recursos y el código deben seguir siendo modificables.
+
+Al volver desde el mapa o el muelle, Guybrush empieza mirando en la dirección opuesta a la del objeto de entrada. El inspector identifica el acceso 494 o 496. La [prueba de regreso](research/presentacion.md#regreso-al-mirador) abarca la colocación y la marcha posterior.
+
+Windows superó las 18 pruebas. Los 30 ciclos de marcha desde el muelle y los 32 desde el mapa coinciden con DOS en posición y orientación. Chromium verificó el regreso y las conversaciones con el vigía. Los 503 cambios de sala y sus tiempos coinciden entre Windows y web con ambas paletas y respecto a 0.62.153.
+
+Queda contrastar las transiciones y la cámara al entrar en otras salas.
+
 ## 0.62.153 · Órdenes durante un giro
 
 Al cambiar de destino durante una caminata o un giro en el mirador, se conservan los pasos del ciclo en curso. Repetir Mirar sobre el vigía ya no aplaza indefinidamente la respuesta. El guardado espera al final del giro aunque se haya cancelado la acción pendiente.

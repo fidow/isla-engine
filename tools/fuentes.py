@@ -8,7 +8,7 @@ folder = f'Isla-{version}-fuentes'
 output = root/'dist/nativo'/f'{folder}.zip'
 output.parent.mkdir(parents=True, exist_ok=True)
 patterns = [
-    'CMakeLists.txt', 'docs/motor.md', 'engine/**/*.cpp', 'engine/**/*.hpp',
+    'CMakeLists.txt', 'docs/objetivo.md', 'docs/motor.md', 'engine/**/*.cpp', 'engine/**/*.hpp',
     'game/**/*.hpp', 'game/**/*.json', 'game/web/index.html',
     'assets/**/*.json', 'assets/**/*.png', 'assets/**/*.mid',
     'tools/ramas.py','tools/recursos.py','tools/validar_inicio.py', 'tools/jugar.py', 'tools/preparar.ps1', 'tools/motor.ps1', 'tools/nativo.sh',

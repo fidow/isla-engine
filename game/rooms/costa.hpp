@@ -136,6 +136,12 @@ class Coast : public Mirador {
         }
         missingRoom=0;
         if(dest==Location::Lookout){
+            // 7BBA–7C13. La entrada mira en sentido opuesto al objeto.
+            for(const auto& object:room().objects)if(object.id==entry){
+                start=object.approach;
+                hero.facing=Direction(object.facing^1);
+                break;
+            }
             hero.pos=walkTarget(walkmap,start).point;
             resetLookoutPath();
             walkTo(end);
@@ -227,7 +233,7 @@ class Coast : public Mirador {
     void visit(int id){
         switch(id){
         case island::Town:if(!interceptDock(false))arrive(Location::Dock,dock::approach435,{307,133});break;
-        case island::Lookout:arrive(Location::Lookout,approach496,{228,141});break;
+        case island::Lookout:arrive(Location::Lookout,approach496,{228,141},path);break;
         case island::Circus:arrive(Location::Clearing,clearing::approach623,{430,130});break;
         case island::Island:case island::Coast:
             arrive(Location::Shore,shore::approach597,{22,134});break;
@@ -1317,7 +1323,7 @@ class Coast : public Mirador {
         }
     }
     void enterLookout(){
-        arrive(Location::Lookout,approach494,{244,106});
+        arrive(Location::Lookout,approach494,{244,106},stairs);
         guard.facing=Left;
     }
     const Hotspot* hit(Point p)const{

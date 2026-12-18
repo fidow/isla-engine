@@ -109,22 +109,16 @@ fuente de alto nivel, organizado por habitaciones y funcionalidades.
 El código resultante debe poder modificarse como un videojuego
 moderno desarrollado desde cero.
 
-FASE 5 — HERRAMIENTAS DE EDICIÓN
+ALCANCE DE LA VERSIÓN 1.0.0
 
-Crear un editor visual propio que permita:
+El objetivo abarca el juego y su motor. El editor visual es una
+herramienta opcional independiente. Su desarrollo y sus pruebas
+quedan fuera de los criterios de finalización. Los personajes,
+escenarios y diálogos deben poder modificarse directamente en las
+fuentes y recursos del proyecto. El juego conserva sus herramientas
+de depuración.
 
-- Modificar habitaciones.
-- Colocar personajes y objetos.
-- Editar diálogos.
-- Crear nuevas conversaciones.
-- Modificar zonas transitables.
-- Editar animaciones.
-- Cambiar eventos y condiciones.
-- Crear nuevos puzles.
-- Probar directamente una habitación.
-- Inspeccionar variables durante la ejecución.
-
-FASE 6 — COMPILACIÓN MULTIPLATAFORMA
+FASE 5 — COMPILACIÓN MULTIPLATAFORMA
 
 Generar compilaciones reproducibles desde el mismo código fuente:
 
@@ -136,7 +130,7 @@ Generar compilaciones reproducibles desde el mismo código fuente:
 Proporcionar scripts automatizados de compilación, instalación
 de dependencias y generación de paquetes.
 
-FASE 7 — VALIDACIÓN
+FASE 6 — VALIDACIÓN
 
 Comparar sistemáticamente la reconstrucción con la copia original:
 
@@ -185,7 +179,6 @@ ESTRUCTURA DE PROYECTO DESEADA
     /sounds
     /fonts
 
-/editor
 /tools
 /tests
 /docs
@@ -226,7 +219,7 @@ El objetivo solamente puede considerarse completado cuando:
 [ ] Todos los puzles pueden completarse.
 [ ] El juego puede completarse de principio a fin.
 [ ] Se pueden modificar personajes, escenarios y diálogos.
-[ ] Se pueden crear habitaciones completamente nuevas.
+[ ] Se pueden crear habitaciones nuevas desde las fuentes y los recursos.
 [ ] La compilación web funciona.
 [ ] La compilación nativa de Windows funciona.
 [ ] La compilación nativa de macOS funciona.

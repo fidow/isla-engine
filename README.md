@@ -8,7 +8,7 @@ La [prueba de recorrido](tests/recorrido.cpp) completa dos partidas desde el mir
 
 La [compilación de 0.62.0](https://github.com/fidow/isla-engine/actions/runs/49978660340) verificó Windows x64, Linux x86_64, macOS Apple Silicon, macOS Intel y web. Las cuatro plataformas nativas superaron las 14 pruebas, incluido el recorrido completo.
 
-## Empezar por el editor
+## Editor opcional
 
 Con Git y Python 3.12 puedes abrir los diálogos y las salas antes de compilar el juego.
 
@@ -102,7 +102,7 @@ Para generar un ZIP de fuentes con el motor, el editor y los recursos ejecuta `p
 
 ## Versiones y releases
 
-Durante el desarrollo, los cambios pequeños incrementan el último número (`0.61.0` → `0.61.1` → `0.61.2`). Se prueban localmente. Un cambio grande incrementa el segundo número y reinicia el último (`0.61.2` → `0.62.0`). Reservamos `1.0.0` para el juego terminado y verificado según los [criterios de finalización](docs/objetivo.md).
+Durante el desarrollo, los cambios pequeños incrementan el último número (`0.61.0` → `0.61.1` → `0.61.2`). Se prueban localmente. Un cambio grande incrementa el segundo número y reinicia el último (`0.61.2` → `0.62.0`). Reservamos `1.0.0` para el juego terminado y verificado según los [criterios de finalización](docs/objetivo.md). El editor visual queda fuera de estos criterios.
 
 Las compilaciones de GitHub se reservan para cambios grandes y la versión final.
 

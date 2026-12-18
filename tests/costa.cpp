@@ -469,7 +469,33 @@ void seasonStew(){
         }
     }
 }
-int main(){
+static void lookoutEntrance(bool map,bool trace){
+    auto game=debug::create(debug::destinations[map?debug::Map:debug::DockStart]);
+    CHECK(game);
+    game->screen.camera=0;
+    game->hero.pos=map?island::approach868:dock::approach435;
+    game->click(map?Point{76,115}:Point{15,75});
+    for(int t=0;t<180&&game->location!=Location::Lookout;++t)game->step();
+    CHECK(game->location==Location::Lookout);
+    CHECK(game->entryObject==(map?496:494));
+    CHECK((game->hero.pos==(map?Point{312,73}:Point{256,166})));
+    CHECK(game->hero.facing==(map?Left:Back));
+    int cycles=0;
+    for(;;){
+        if(trace)std::cout<<game->hero.pos.x<<' '<<game->hero.pos.y<<' '<<int(game->hero.facing)<<' ';
+        if(!game->lookoutMoving())break;
+        CHECK(++cycles<=32);
+        for(int i=0;i<3;++i)game->step();
+    }
+    if(trace)std::cout<<'\n';
+    CHECK(cycles==(map?32:30));
+    CHECK((game->hero.pos==(map?Point{242,134}:Point{244,106})));
+}
+int main(int argc,char** argv){
+    bool trace=argc==2&&std::string_view(argv[1])=="--entradas";
+    lookoutEntrance(false,trace);
+    lookoutEntrance(true,trace);
+    if(trace)return 0;
     {
         Purse purse;
         purse.change(10,0);

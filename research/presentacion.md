@@ -115,3 +115,16 @@ El estado 4 de la marcha mantiene la orden pendiente. C014–C05A calcula una di
 Cada ciclo de DOS corresponde a tres pasos del motor a 30 Hz. Para cada orden se compara la misma secuencia original con la orden entregada en C++ tras cero, uno y dos pasos del ciclo. El primer avance consume solo los pasos restantes y los siguientes vuelven a durar tres. Las tres variantes prueban cómo adapta el motor la entrada al reloj del juego. En DOS se ha muestreado una sola vez por ciclo. La comparación no mide cuándo el ratón físico entrega los eventos al intérprete.
 
 En la interacción con el vigía, repetir Mirar en cada paso conserva el cambio de pose y el momento de la respuesta. Pulsar sobre los pies cancela la descripción pendiente. Mientras continúa el giro se impide guardar, igual que durante un desplazamiento.
+
+## Regreso al mirador
+
+El barranco del muelle (OC 435) ordena entrar por las escaleras 494 y caminar hasta (244, 106). El puesto del mapa (OC 868) elige el camino 496 y pide (228, 141). En el segundo caso el destino se proyecta en la pendiente.
+
+[El ensayo](entradas_mirador.py) parte de 7BBA con el objeto ya localizado en la nueva sala. La rutina AC42 calcula el acceso. BA26 coloca al actor y B97E ajusta su zona y escala. Si el guion de entrada no ha colocado al protagonista ni ha cambiado su orientación, 7BF1–7C10 invierte el bit inferior de la dirección del objeto. Así se entra mirando hacia el interior. Se omite el seguimiento de cámara y se reanuda en 7C34 para entregar la orden de marcha sin orientación final.
+
+| Origen | Entrada y orientación | Última posición y orientación | Ciclos |
+|---|---|---|---:|
+| Muelle | (256, 166), de espaldas | (244, 106), de espaldas | 30 |
+| Mapa | (312, 73), izquierda | (242, 134), frente | 32 |
+
+La prueba nativa pulsa cada salida desde su sala y registra posición y orientación al entrar y tras cada ciclo. Se compara con las cuatro orientaciones anteriores en el ensayo aislado de DOS. El alcance comienza una vez localizada la entrada. No mide la carga de recursos, el fundido ni la espera previa al cambio de sala.
