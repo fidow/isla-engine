@@ -399,3 +399,26 @@ Para actualizar los catálogos ejecuta `python research/objetos.py` y `python re
 ### Auditoría de 0.61.0
 
 El [informe de gráficos](planos-vga.md) incluye la comparación de todos los fondos y objetos con datos de imagen y la comprobación de las máscaras. En `lotes.json`, `solo_fin` exige una cabecera SC, LS, EN o EX, longitud de un byte de código, una sola instrucción de terminación en 0000 y la etiqueta final en 0001. Los registros OC sin instrucciones se cuentan aparte. Ambas categorías tienen estados propios en el índice general y permanecen en las listas de lotes para poder consultarlas.
+
+## Sorteos de los guiones
+
+Desde la raíz, con la copia de referencia y el entorno de investigación, se puede generar un inventario sin compilar el juego.
+
+```sh
+python research/sorteos.py --csv build/sorteos.csv
+```
+
+El [verificador](sorteos.py) comprueba los hashes de los 1.649 listados. Para cada llamada comprueba el operador 16 o 96 hexadecimal, la variable de destino y el máximo inclusivo en los bloques físicos. El CSV indica la dirección de la sentencia y del operador en hexadecimal y la posición absoluta en el disco en decimal. OC cuenta desde la cabecera. Los demás bloques cuentan desde la primera instrucción.
+
+Hay 333 llamadas en 134 bloques. De ellas, 140 están dentro de expresiones y 33 reciben un máximo variable. En la sala 39, EN contiene una llamada, LS 200 y LS 201 contienen cuatro cada uno, LS 204 contiene una y LS 206 contiene dos. Los guiones globales 106, 169, 170 y 171 que se alcanzan por `startScript` y `chainScript` desde los bloques locales no añaden ninguna. En la sala 65 tampoco se encontraron llamadas locales ni en los globales alcanzados por esas instrucciones.
+
+Para comparar con [ScriptRandom](../engine/core/random.hpp), compilar la [sonda](sorteos.cpp) con un compilador C++20. Ejemplo en la consola de desarrollo de Visual Studio desde la raíz con el directorio build creado.
+
+```powershell
+cl /std:c++20 /utf-8 /EHsc /I. research/sorteos.cpp /Fobuild/sorteos.obj /Febuild/sorteos.exe
+python research/sorteos.py --comparar build/sorteos.exe
+```
+
+La prueba inicializa el generador una vez y ejecuta cada operador original aislado. Para cada máximo variable prueba 0, 1, 4, 232 y 255. En las 465 ejecuciones se comparan el valor escrito y ambos registros de 32 bits. Incluso los dos sorteos con máximo cero de LS 202 de la sala 29 cambian el estado que recibe la siguiente llamada.
+
+El orden de la prueba es el del inventario. La búsqueda estática parte de todos los bloques locales, incluidos los objetos. No demuestra qué ramas se recorren, qué guiones siguen activos desde otra sala ni en qué orden se intercalan en una partida. El motor aún mantiene generadores separados en distintos subsistemas.
