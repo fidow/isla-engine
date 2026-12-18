@@ -308,7 +308,17 @@ LS 206 actualiza Bit[172] cuando sortea una puerta, incluso si la rechaza. Los p
 
 La pista puede estar fuera de pantalla o haber quedado aislada. El motor conserva el destino y F8 señala primero un paso alcanzable, dando prioridad al más próximo en altura. Si tampoco existe un paso accesible, el motor busca una pista local. Esta ayuda y el criterio de recuperación son decisiones del proyecto. Se probaron además 1.024 estados iniciales del generador en una ampliación local de la prueba de 48 recorridos con guardado y carga.
 
-La sonda arranca al detenerse Guybrush y suministra las posiciones de cámara hasta el final. Sustituye el dibujo, la consulta del inventario y los estados de las puertas por los datos de las piezas. Para LS 208 mide la marcha en una instancia independiente y proporciona su duración y éxito al guion de espera. Compara los resultados finales, sin certificar la cadencia completa de los intentos en C++. No incluye la entrada aleatoria en la sala ni el consumo de otros guiones de la aventura.
+La sonda arranca al detenerse Guybrush y suministra las posiciones de cámara hasta el final. Sustituye el dibujo, la consulta del inventario y los estados de las puertas por los datos de las piezas. Para LS 208 mide la marcha en una instancia independiente y proporciona su duración y éxito al guion de espera. No incluye la entrada aleatoria en la sala ni el consumo de otros guiones de la aventura.
+
+### Cuándo se recoge cada intento
+
+Desde 0.62.186 el mismo comando compara el inicio de cada prueba, el candidato, la duración de la marcha, el éxito y el instante de lectura de Var[105] en LS 206, 0157. El ejecutable de prueba descuenta la espera antes de mover la cámara y después anima la cabeza, en el orden de `Landing`. La prueba anterior omitía el descuento y solo cotejaba las elecciones finales. Además de comparar el calendario que calcula el motor, ahora se comprueba cuándo el contador de la última búsqueda llega a cero.
+
+Mientras LS 203 espera, LS 208 se ejecuta después de LS 206. Este recoge el resultado al ciclo siguiente. Si la sustitución inicia otra búsqueda, en su primer intento siguen activos LS 203 y LS 200 o LS 201. Cuando terminan, el siguiente LS 208 ocupa un turno libre anterior al de LS 206. La lectura se adelanta un ciclo. También ocurre al reanudar una búsqueda que seguía en curso.
+
+Por ejemplo, con las piezas 5 y 13, llegada (304,116), entrada 538 y pista 906, LS 201 elige la pieza 15 en el ciclo 37. En ese mismo ciclo LS 206 ocupa la ranura 4 y LS 208 la 5. El actor tarda tres ciclos y la lectura ocurre en el 41. El siguiente intento usa la ranura 2, dura otros tres ciclos y se lee en el 44. El paso 906 se acepta en el ciclo 59.
+
+En las 170 búsquedas hay 422 intentos. LS 206 recoge 287 resultados un ciclo después y 133 en el ciclo de llegada. Dos intentos quedan cancelados por otra búsqueda antes de la lectura. La espera anterior añadía entre uno y nueve ciclos en 33 cruces. La distribución de ranuras se ha medido con estos guiones activos. Otros guiones simultáneos podrían alterar el orden.
 
 ## Reloj de la cámara
 

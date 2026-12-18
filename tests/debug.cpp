@@ -163,9 +163,11 @@ static bool indicaciones(){
         m.resetWalk(hero);
         m.pan=ScriptClock::cycles(32)+1;
         while(m.pan){
+            m.advanceGuide(hero);
             m.advanceCamera(hero);
             m.animateHead(lookout::Location::Maze,hero,false);
         }
+        if(m.probeTicks!=ScriptClock::cycles(4))return false;
         if(m.left!=6||m.target!=906||m.random!=ScriptRandom{941698294u,2338626883u})return false;
     }
     // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
@@ -616,12 +618,27 @@ static int intercaladoCuevas(){
         Actor hero{navigator,{x,y},Front,{}};
         m.resetWalk(hero);
         m.pan=ScriptClock::cycles(delay)+1;
-        while(m.pan){
-            m.advanceCamera(hero);
+        Catacombs::ProbeTrace trace;
+        int elapsed=0,ready=-1;
+        while(m.pan||m.probeTicks){
+            bool probing=m.probeTicks>0;
+            m.advanceGuide(hero);
+            if(probing&&!m.probeTicks)ready=elapsed;
+            auto previous=trace.size();
+            if(m.pan)m.advanceCamera(hero,&trace);
+            for(size_t i=previous;i<trace.size();++i){
+                trace[i].start+=elapsed;
+                trace[i].delivery+=elapsed;
+            }
             m.animateHead(lookout::Location::Maze,hero,false);
+            ++elapsed;
+            if(elapsed>ScriptClock::cycles(512))return 1;
         }
-        std::printf("%d %d %d %u %u\n",m.left,m.right,m.target,
-                    unsigned(m.random.first),unsigned(m.random.second));
+        std::printf("%d %d %d %u %u %d",m.left,m.right,m.target,
+                    unsigned(m.random.first),unsigned(m.random.second),ready);
+        for(auto attempt:trace)std::printf(" %d %d %d %d %d",attempt.start,attempt.id,
+            attempt.duration,attempt.delivery,int(attempt.accepted));
+        std::puts("");
     }
     return 0;
 }

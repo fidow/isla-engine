@@ -412,7 +412,10 @@ struct Catacombs {
             if(auto passage=door(id);passage&&reachable(from,*passage))return id;
         return 0;
     }
-    void guide(Point from,bool afterChange=false,bool resume=false){
+    struct ProbeAttempt { int start,id,duration,delivery;bool accepted; };
+    using ProbeTrace=std::vector<ProbeAttempt>;
+    void guide(Point from,bool afterChange=false,bool resume=false,ProbeTrace* trace=nullptr){
+        bool firstProbe=!resume;
         turn={turn.first};
         bearingFixed=false;
         if(!resume){
@@ -436,14 +439,20 @@ struct Catacombs {
                 if(mobile(id)&&id==entry)continue;
                 if(auto o=door(id)){
                     // LS 206 inicia LS 208 incluso cuando repite una puerta.
+                    int start=probeTicks;
                     auto probe=probeExit(from,*o,probeFacing,[&](const auto&){
                         probeTicks+=isla::ScriptClock::cycles(1);
                     });
-                    // En el orden de entrada LS 206 consulta antes de que LS 208
-                    // termine su turno. Lee el resultado en el ciclo siguiente.
-                    probeTicks+=isla::ScriptClock::cycles(1);
+                    // LS 203 libera su turno al cambiar la pieza. Desde el
+                    // segundo intento LS 208 corre antes de LS 206 y entrega
+                    // el resultado en el mismo ciclo. Al reanudar ya está libre.
+                    int duration=probeTicks-start;
+                    if(!afterChange||firstProbe)probeTicks+=isla::ScriptClock::cycles(1);
+                    firstProbe=false;
                     probeFacing=probe.facing;
-                    if(withinExit(probe.pos,o->approach)&&(pan||afterChange||reachable(from,*o)))return id;
+                    bool accepted=withinExit(probe.pos,o->approach);
+                    if(trace)trace->push_back({start,id,duration,probeTicks,accepted});
+                    if(accepted&&(pan||afterChange||reachable(from,*o)))return id;
                 }
             }
             return 0;
@@ -507,11 +516,11 @@ struct Catacombs {
         if(crossing(pending)&&!walking(hero)&&!beyondEdge(hero.pos))pending=0;
     }
     bool searchedDuringPan=false;
-    void advanceCamera(Actor& hero){
+    void advanceCamera(Actor& hero,ProbeTrace* trace=nullptr){
         // LS 202, 005E y 0091. LS 209 arranca LS 206 al parar en la
         // otra mitad si la pista era un paso, antes de esperar a la cámara.
         if(!searchedDuringPan&&!walking(hero)&&!probeTicks&&crossing(target)){
-            guide(hero.pos);
+            guide(hero.pos,false,false,trace);
             searchedDuringPan=true;
         }
         stepWalk(hero);
@@ -519,9 +528,9 @@ struct Catacombs {
         if(walking(hero))return;
         // LS 203 espera tanto a la cámara como al actor antes de cambiar la pieza.
         int group=piece(left).group;
-        replaceHalf(hero,side?roll(group,false,left):roll(group,true,right));
+        replaceHalf(hero,side?roll(group,false,left):roll(group,true,right),trace);
     }
-    void replaceHalf(Actor& hero,int replacement){
+    void replaceHalf(Actor& hero,int replacement,ProbeTrace* trace=nullptr){
         pan=0;
         // LS 202 conserva en Local[0] la X alcanzada tras ajustar el destino al suelo.
         returnEdge=hero.pos.x==(side?336:304)?0:hero.pos.x;
@@ -540,9 +549,9 @@ struct Catacombs {
         // LS 200/201 conservan la pista de la mitad que queda en pantalla.
         auto exit=door(target);
         if(searchedDuringPan&&candidateEast==bool(side)){
-            if(!exit)guide(hero.pos,true,true);
+            if(!exit)guide(hero.pos,true,true,trace);
         }else if(searchedDuringPan||!exit||!visible(*exit)||crossing(target)){
-            guide(hero.pos,true);
+            guide(hero.pos,true,false,trace);
         }
         // Si tampoco se puede volver por un paso, buscar una salida local.
         auto step=door(nextStep(hero.pos));

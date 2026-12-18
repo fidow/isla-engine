@@ -86,12 +86,16 @@ def measure(left, right, x, y, entry, delay, passage, state=None):
         if n == 206:
             if pc == 0:
                 events.append((tick, n, 0))
+            if pc == 0x157:
+                events.append((tick, n, -1, variable(105)))
             if pc == 0x139:
                 jump(0x142 if local in doors(variable(166), variable(167)) else 0x13f)
             if pc in (0x15c, 0x4b):
                 events.append((tick, n, local if pc == 0x15c else variable(265)))
         # Medir la marcha en una instancia aparte. Reproducir aquí la
         # duración y el resultado para dejar correr los demás guiones.
+        if n == 208 and pc == 0x64:
+            require(tick == until, (tick, until))
         if n == 208 and pc == 0:
             end = doors(variable(166), variable(167))[local]
             duration, accepted, facing = probe(frozenset(active), (x, y), end, local, facing)
@@ -151,6 +155,23 @@ def cases(rows):
         yield args, *measure(*args)
 
 
+def timing(events):
+    # LS 206 lee Var[105] en 0157. Un nuevo LS 206 puede cancelar
+    # la búsqueda antes de que se produzca esa lectura.
+    ready = max(t for t, n, value, *_ in events if n == 206 and value > 0)
+    fields = [3*ready]
+    for i, event in enumerate(events):
+        if event[1] != 208:
+            continue
+        start, _, candidate, duration, accepted = event
+        delivery, n, action, *rest = next(e for e in events[i+1:] if e[1] in (206, 208))
+        require(n == 206 and action in (-1, 0), (event, events))
+        if action == -1:
+            require(rest == [int(accepted)], (event, rest))
+        fields.extend((3*start, candidate, 3*duration, 3*delivery, int(accepted)))
+    return tuple(fields)
+
+
 def compare(exe):
     from cruce_guybrush import cross
     from marcha_cuevas import cases as approaches
@@ -167,10 +188,13 @@ def compare(exe):
     result = subprocess.check_output([exe, "--intercalado-cuevas"], text=True, input=data)
     for (key, expected, events), line in zip(rows, result.splitlines(), strict=True):
         actual = tuple(map(int, line.split()))
+        expected += timing(events)
         require(actual == expected, (key, expected, actual, events))
     searches = sum(event[1:3] == (206, 0) for _, _, events in rows for event in events)
     probes = sum(event[1] == 208 for _, _, events in rows for event in events)
-    print(f"OK {len(rows)} cruces, {searches} búsquedas y {probes} intentos en DOS")
+    reads = sum(event[1:3] == (206, -1) for _, _, events in rows for event in events)
+    require((searches, probes, reads) == (170, 422, 420), (searches, probes, reads))
+    print(f"OK {len(rows)} cruces, {searches} búsquedas, tiempos de {probes} intentos y {reads} lecturas")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.186 · Tiempo de espera de la guía
+
+La cabeza del navegante puede leer el resultado en el mismo ciclo al quedar libre un turno tras el cambio de pieza. La [prueba de tiempos](research/laberinto.md#cuándo-se-recoge-cada-intento) coteja 422 intentos en 112 cruces. Hay 420 lecturas y dos cancelaciones. El motor acumulaba de uno a nueve ciclos adicionales en 33 cruces.
+
+Windows superó las 20 pruebas. Los dos finales mantienen las salas de 0.62.185 y llegan al acantilado 55 pasos de simulación antes. Los tiempos coinciden en Windows y web con VGA y EGA. Se verificaron también 80 secuencias de giro y entrega, y 60 cruces con distintas distribuciones de turnos.
+
 ## 0.62.185 · La guía durante el cruce
 
 La guía conserva los intentos ya realizados si cambia una pieza mientras sigue buscando una salida. Cuando la puerta indicada queda fuera de alcance, F8 señala primero el paso disponible. La [comparación de 112 cruces](research/laberinto.md#la-guía-durante-el-cambio-de-pieza) comprueba las piezas elegidas, la pista y los registros aleatorios al terminar la búsqueda. La prueba ampliada de 1.024 recorridos del laberinto con guardado y carga llegó al acantilado en todos los casos.
