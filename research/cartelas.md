@@ -26,7 +26,15 @@ Tras compilar las pruebas de Windows se puede ejecutar `python -B research/pala.
 
 En DC13 el valor 7B omite la celda durante ese cuadro. Así desaparece la segunda capa en el décimo cuadro de la acción 8, tras nueve cuadros con la celda 4. En DC85–DCAB el valor 78 marca un sonido al pasar a la siguiente imagen. El traje 35 permite comprobar la detección con la acción 6 y el efecto 9 en los ciclos 1 y 5 contando desde cero.
 
-El traje 43 ocupa 269 ciclos del recorrido sin saltos. En la copia VGA española no solicita los efectos asignados por LS 200. Las versiones anteriores del motor añadían golpes periódicos y un golpe final. Se han retirado esas llamadas y se conservan ambos efectos editables. La comparación cubre las capas y las peticiones del traje. Queda cotejar los píxeles de la pala y la oclusión del agujero con el escenario completo.
+El traje 43 ocupa 269 ciclos del recorrido sin saltos. En la copia VGA española no solicita los efectos asignados por LS 200. Las versiones anteriores del motor añadían golpes periódicos y un golpe final. Se han retirado esas llamadas y se conservan ambos efectos editables. La comparación cubre las capas y las peticiones del traje. La comparación de la imagen compuesta se describe a continuación.
+
+## Primer plano del agujero
+
+LS 200 activa los objetos 728 y 730, añade las clases 150 y 149 y coloca al protagonista en (395, 140). Al regresar, quita las clases 22 y 21, retira los objetos y vuelve a (392, 108). La clase 21 fuerza el primer plano de oclusión en B917. El rectángulo de 728 en (360, 104) coincide tanto en color como en máscara con la zona correspondiente de 730 en (352, 88). El contorno irregular de la tierra empieza en la fila 105 en los extremos. Tapar todas las filas a partir de 128 dejaba parte del personaje por delante del terreno.
+
+La orden `python -B research/agujero.py build/isla-windows-x64/Release/prueba_pueblo.exe` contrasta el [dibujo de la sala 64](agujero.py) con el estado de la escena C++ cada tres pasos. La prueba comprueba los bloques BM y OI en el disco 5, decodifica sus colores y máscaras y reconstruye los cambios de traje y pose según los tiempos de LS 200. Ejecuta las rutinas originales de clases, selección de imágenes y dibujo del actor. Fuerza un repintado sobre el fondo nuevo incluso si la pose permanece quieta. La tinta de la segunda línea en 0134 procede de la rutina de texto de DOS.
+
+La comparación abarca las columnas de sala 352 a 447 que entran en la vista y las filas 70 a 143. Los 443 ciclos coinciden en posición de cámara y 360 muestran parte del sector, con 2.401.152 muestras RGB iguales. Se incluyen las dos poses de la camiseta, las bocas y la pala. El ensayo usa la velocidad inicial sin saltos. No comprueba toda la pantalla ni ejecuta una partida DOS completa.
 
 ## Evidencias y límites
 

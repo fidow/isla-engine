@@ -2341,7 +2341,7 @@ static int traceDrill(){
     }
     return 0;
 }
-static int traceTreasure(bool layers=false){
+static int traceTreasure(bool layers=false,bool pixels=false){
     using enum dig::Excavation::Phase;
     auto scene=std::make_unique<Coast>();
     auto& dig=scene->excavation;
@@ -2377,7 +2377,20 @@ static int traceTreasure(bool layers=false){
             case Idle:pc=0x219;break;
             default:break;
         }
-        if(layers){
+        if(pixels){
+            if(tick%3==0&&dig.active()){
+                auto& view=scene->screen;
+                dig.draw(view);
+                std::string row;
+                constexpr char hex[]="0123456789abcdef";
+                // Sector del agujero en coordenadas de sala. Limitar a la parte visible.
+                for(int y=70;y<144;++y)for(int x=352;x<std::min(448,view.camera+320);++x){
+                    auto color=view.pixels[y*320+x-view.camera];
+                    for(int shift=20;shift>=0;shift-=4)row+=hex[(color>>shift)&15];
+                }
+                std::cout<<tick/3<<" "<<view.camera<<" "<<row<<"\n";
+            }
+        }else if(layers){
             if(tick%3==0&&dig.usingShovel()){
                 auto actor=dig.currentPose();
                 auto cells=actor.sampleLayers(actor.costume);
@@ -2390,6 +2403,7 @@ static int traceTreasure(bool layers=false){
     return 1;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--agujero")return traceTreasure(false,true);
     if(argc==2&&std::string_view(argv[1])=="--pala")return traceTreasure(true);
     if(argc==2&&std::string_view(argv[1])=="--tesoro")return traceTreasure();
     if(argc==2&&std::string_view(argv[1])=="--clase")return traceDrill();

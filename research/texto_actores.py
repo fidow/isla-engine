@@ -25,7 +25,7 @@ def samples(records):
             yield 323, 117, 160, 12, line.replace('\n', '\r').replace('™', '\x0f').encode('cp850')
 
 
-def reference():
+def reference(cases=samples):
     cpu, records, run, word, _ = message_clock(draw=True)
     cpu.mem_map(0x50000, 0x20000)
 
@@ -42,7 +42,7 @@ def reference():
     w(0x1ff6, 1)
     w(0x7762, 1)
     run(0xa4e, 0xa54)
-    for x, y, camera, ink, raw in samples(records):
+    for x, y, camera, ink, raw in cases(records):
         w(0x3d1c, x)
         w(0x3d90, y)
         w(0x21dc, camera + 160)

@@ -6,6 +6,8 @@ La secuencia de la sala 64 usa el reloj del motor para las pausas, los movimient
 
 Desde 0.62.163 la pala sigue las marcas de sonido de `assets/animations/0043.json`. En el recurso original la excavación es silenciosa. Para añadir un golpe, inserta `"control120"` entre dos imágenes de una pista. El aviso se procesa al salir de la primera imagen, sin gastar un cuadro. Las acciones de excavación tienen asignado el efecto 59 y las de regreso el 60. La entrada `"counter"` deja la capa sin imagen durante un cuadro.
 
+Desde 0.62.164 el borde del agujero se edita en las máscaras de los objetos 728 y 730 de la sala 64. La escena dibuja ambos objetos antes del personaje y aplica el primer plano mientras está dentro del agujero. Las bocas y las poses de la camiseta avanzan una imagen por ciclo. La boca se cierra al desaparecer la frase, un ciclo antes de reanudar el guion.
+
 ## Mensajes durante el seguimiento
 
 Desde 0.62.161 la cámara del muelle, el callejón y el tesoro conserva durante tres pasos si se ha desplazado en el ciclo actual. Un cambio de franja cierra la página visible de la conversación general. La siguiente espera sin consumir tiempo hasta que se estabiliza la cámara. En los extremos se puede leer aunque continúe el seguimiento.

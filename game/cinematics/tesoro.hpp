@@ -26,8 +26,7 @@ struct Excavation {
     }
     Actor currentPose()const{
         auto pose=actor;
-        if(usingShovel()||phase==Phase::Raise||phase==Phase::Lower)
-            pose.tick=pose.tick/Clock::cycles(1)*5;
+        pose.tick=pose.tick/Clock::cycles(1)*5;
         return pose;
     }
     int soundRequest()const{
@@ -37,6 +36,7 @@ struct Excavation {
     }
     void say(const Screen& screen,Cue cue){
         const bool caption=cue==Cue::later||cue==Cue::muchLater;
+        if(!caption)actor.tick=0;
         for(const auto& page:lines.at(cue)){
             int count=0;
             if(caption)count=int(page.size());
@@ -131,16 +131,18 @@ struct Excavation {
         screen.mask=treasure::foreground;
         screen.background(treasure::background,0);
         bool hole=phase>=Later&&phase<=BeforeReturn;
-        if(hole)screen.tile(img730,{352,88},0);
+        // LS 200 activa los objetos 728 y 730 y la clase 21 del actor.
+        // Las teselas aportan su propio plano de oclusión a la sala.
+        if(hole){
+            screen.tile(img730,{352,88},0);
+            screen.tile(img728,{360,104},0);
+        }
         bool normal=!usingShovel();
         auto pose=currentPose();
-        pose.render(screen,0,255,false,normal&&!pages.empty(),normal?&guybrush:nullptr);
-        if(hole){
-            // Sólo el borde delantero del agujero debe ocultar al actor.
-            constexpr int lip=24;
-            screen.tile({img728.width,img728.height-lip,img728.pixels+lip*img728.width},{360,104+lip},0);
-        }
-        if(!pages.empty()){
+        // El último ciclo de espera ya tiene la boca cerrada y el texto borrado.
+        const bool visible=!pages.empty()&&pages.current().duration>Clock::cycles(1);
+        pose.render(screen,0,255,hole?1:0,normal&&visible,normal?&guybrush:nullptr);
+        if(visible){
             bool caption=phase==Later||phase==MuchLater;
             const auto& text=pages.current().text;
             if(caption){

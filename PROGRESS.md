@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.164 · Primer plano del agujero
+
+La excavación usa las máscaras de los dos objetos de la sala y sincroniza la boca con el reloj de las frases. La [comparación del sector del agujero](research/cartelas.md#primer-plano-del-agujero) verifica la cámara durante 443 ciclos y 2.401.152 píxeles RGB en los 360 ciclos que muestran la zona.
+
+Windows superó las 19 pruebas. Las capas de la pala y los 25 eventos de la excavación siguen coincidiendo con DOS. Chromium verificó la entrega de la camiseta con y sin Escape. Los 503 cambios de sala de ambos finales y sus ciclos coinciden entre Windows y web en VGA y EGA y con la versión anterior.
+
+Queda contrastar el salto de la excavación en mitad de los barridos.
+
 ## 0.62.163 · Capas y sonido de la pala
 
 La [prueba del traje 43](research/cartelas.md#capas-y-sonido-de-la-pala) detectó que el original asigna dos sonidos al personaje pero el traje nunca pide reproducirlos. Se retiraron los golpes añadidos y se corrigió la capa que seguía visible al terminar la acción 8. Los efectos siguen disponibles para modificar el juego.
