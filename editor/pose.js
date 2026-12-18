@@ -17,6 +17,22 @@ function poseCells(data,action,index,walking,overlayIndex=index){
   apply(action,overlayIndex)
   return parts
 }
+// Screen::draw usa división entera hacia cero para los desplazamientos
+// negativos y conserva al menos un píxel por eje en cada celda.
+function rasterPose(parts,x,y,flip,scale,width,height,plot){
+  const scaled=n=>Math.trunc(n*scale/255)
+  for(const c of parts){
+    if(!c)continue
+    const w=Math.max(1,scaled(c.w)),h=Math.max(1,scaled(c.h))
+    const left=x+scaled(flip?-c.x-c.w:c.x),top=y+scaled(c.y)
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+      const sx=left+i,sy=top+j
+      if(sx<0||sx>=width||sy<0||sy>=height)continue
+      const u=c.u+Math.floor((flip?w-i-1:i)*c.w/w),v=c.v+Math.floor(j*c.h/h)
+      plot(sx,sy,u,v)
+    }
+  }
+}
 function renderPose(ctx,data,sheet,action,index,x,y,walking,overlayIndex=index){
   ctx.imageSmoothingEnabled=false
   const side=Number(action)%4,parts=poseCells(data,action,index,walking,overlayIndex)

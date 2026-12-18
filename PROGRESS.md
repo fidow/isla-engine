@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.109 · Escala de Guybrush en Caminos
+
+La vista de rutas y la cámara del laberinto comparten el cálculo de las coordenadas de cada píxel. Al reducir una figura, cada capa se coloca y se muestrea con las mismas divisiones enteras que en Screen::draw.
+
+Se probaron 255 escalas y cuatro orientaciones alternando marcha y reposo. Chromium, Windows y WebAssembly dieron las mismas firmas para la serie sin recorte (fd7795e4) y la serie con el plano a partir de x=220 (9332bf28). Pasaron las pruebas del editor de caminos, del laberinto y de fondos, además de las 14 pruebas de Windows. Los paquetes de Windows y web conservan el contenido de 0.62.108.
+
+La comparación mide la silueta y el recorte. No mide la equivalencia de las paletas con DOS.
+
 ## 0.62.108 · Arrastre desde la silueta
 
 En Animaciones se puede agarrar un personaje por su parte visible. El editor consulta la transparencia de las capas del último fotograma mostrado en orden inverso de dibujo y descarta las zonas cubiertas por el plano elegido.

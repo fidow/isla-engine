@@ -32,20 +32,12 @@ function caveCamera(art,costume){
     for(let row=0;row<144;row++)for(let col=0;col<320;col++)
       setPixel((row*320+col)*4,colors[pixels[row*640+camera+col]])
     const action=guide?(walking?17:guide[1]>3?12:13+guide[1]):walking?2:3
-    const flip=facing===0
-    const scaled=n=>Math.trunc(n*scale/255)
-    for(const c of poseCells(costume,action*4+facing,Math.floor(tick/5),walking,headIndex)){
-      if(!c)continue
-      const w=Math.max(1,scaled(c.w)),h=Math.max(1,scaled(c.h))
-      const left=x+scaled(flip?-c.x-c.w:c.x)-camera,top=y+scaled(c.y)
-      for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-        const sx=left+i,sy=top+j
-        if(sx<0||sx>=320||sy<0||sy>=144||mask[sy*640+camera+sx])continue
-        const u=c.u+Math.floor((flip?w-i-1:i)*c.w/w),v=c.v+Math.floor(j*c.h/h)
-        const ink=atlas[v*art.stride+u]
-        if(ink)setPixel((sy*320+sx)*4,colors[costume.palette[ink]])
-      }
-    }
+    const parts=poseCells(costume,action*4+facing,Math.floor(tick/5),walking,headIndex)
+    rasterPose(parts,x-camera,y,facing===0,scale,320,144,(sx,sy,u,v)=>{
+      if(mask[sy*640+camera+sx])return
+      const ink=atlas[v*art.stride+u]
+      if(ink)setPixel((sy*320+sx)*4,colors[costume.palette[ink]])
+    })
     return frame
   }
 }

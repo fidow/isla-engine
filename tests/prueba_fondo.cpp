@@ -44,6 +44,27 @@ int main(){
     if(covered==visible)return 14;
     if(drawAt(2)!=visible)return 15;
     if(drawAt(1)!=covered)return 16;
+    // La misma serie que editor_fondo.py. El plano 2 solo tapa el origen.
+    auto silhouette=[&](int x){
+        unsigned scales=2166136261u;
+        auto model=test.hero;
+        model.pos={x,106};
+        for(int side=0;side<4;++side)for(int scale=1;scale<=255;++scale){
+            model.facing=isla::Direction(side);
+            model.tick=scale;
+            model.path.clear();
+            if(scale%2)model.path.push_back({200,106});
+            test.screen.pixels.fill(0);
+            model.render(test.screen,0,scale,2,false);
+            for(int p=0;p<320*144;++p)if(test.screen.pixels[p])
+                scales=(scales^unsigned(p))*16777619u;
+            scales=(scales^0xffffu)*16777619u;
+        }
+        return scales;
+    };
+    const auto scales=silhouette(160);
+    std::printf("Escalas: %08x\n",scales);
+    if(scales!=0xfd7795e4u)return 34;
     // Cruzar de la primera zona al segundo plano sin cambiar de sala.
     if(test.hero.pos!=isla::Point{160,106})return 19;
     test.hero.walk(test.room().map,{244,106});
@@ -81,6 +102,10 @@ int main(){
     const int stage=find(U" Reparto");
     if(stage<0||actors.at(stage).size()!=2)return 21;
     test.open(stage);
+    test.draw();
+    const auto clipped=silhouette(220);
+    std::printf("Escalas con recorte: %08x\n",clipped);
+    if(clipped!=0x9332bf28u)return 35;
     const auto& hiddenActor=actors.at(stage).at(0);
     const auto& speaker=actors.at(stage).at(1);
     if(hiddenActor.depth!=1||speaker.depth!=2)return 22;

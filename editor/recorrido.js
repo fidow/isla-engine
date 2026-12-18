@@ -4,7 +4,7 @@ const walkPreview={
   reset(){
     cancelAnimationFrame(this.timer)
     this.timer=null
-    this.frames=this.stencils=this.actorLayer=null
+    this.frames=this.stencils=this.actorLayer=this.atlas=this.frame=null
     this.scene=this.after=this.camera=null
     $('cameraPreview').hidden=true
     $('walkTools').hidden=true
@@ -17,15 +17,22 @@ const walkPreview={
     if(!res.ok)throw Error('No se pudo cargar el personaje.')
     const {data}=await res.json()
     if(ticket!==paths.serial||!paths.active||!paths.testing)return
-    this.frames=frames;this.sheet=sheet;this.data=data
+    this.frames=frames;this.data=data
+    const source=document.createElement('canvas')
+    source.width=sheet.width;source.height=sheet.height
+    const paint=source.getContext('2d')
+    paint.drawImage(sheet,0,0)
+    this.stride=sheet.width
+    this.atlas=new Uint32Array(paint.getImageData(0,0,sheet.width,sheet.height).data.buffer)
+    this.frame=new ImageData(map.width,map.height)
     this.at=0
+    const layer=()=>{
+      const surface=document.createElement('canvas')
+      surface.width=map.width;surface.height=map.height
+      return surface
+    }
+    this.actorLayer=layer()
     if(paths.result.depths){
-      const layer=()=>{
-        const surface=document.createElement('canvas')
-        surface.width=map.width;surface.height=map.height
-        return surface
-      }
-      this.actorLayer=layer()
       this.stencils=room.customMasks.map(runs=>{
         const mask=layer(),paint=mask.getContext('2d')
         const image=paint.createImageData(map.width,map.height)
@@ -81,14 +88,16 @@ const walkPreview={
             paths.result.guideFrames[start-1][1]===guide[1])start--
       headIndex=Math.floor((i-start)/5)
     }
-    const drawActor=(target,offset)=>{
-      target.save()
-      target.translate(x-offset,y)
-      target.scale(scale/255,scale/255)
-      const action=guide?(walking?17:guide[1]>3?12:13+guide[1]):walking?2:3
-      renderPose(target,this.data,this.sheet,action*4+facing,Math.floor(tick/5),0,0,walking,headIndex)
-      target.restore()
-    }
+    const action=guide?(walking?17:guide[1]>3?12:13+guide[1]):walking?2:3
+    const parts=poseCells(this.data,action*4+facing,Math.floor(tick/5),walking,headIndex)
+    const pixels=new Uint32Array(this.frame.data.buffer)
+    pixels.fill(0)
+    rasterPose(parts,x,y,facing===0,scale,map.width,map.height,(sx,sy,u,v)=>{
+      const color=this.atlas[v*this.stride+u]
+      if(color)pixels[sy*map.width+sx]=color
+    })
+    const paint=this.actorLayer.getContext('2d')
+    paint.putImageData(this.frame,0,0)
     ctx.drawImage(this.backdrop,0,0)
     if(this.scene){
       const world=end?this.after:this.scene
@@ -112,16 +121,12 @@ const walkPreview={
     const depth=paths.result.depths?.[i]
     if(depth){
       // Recortar únicamente el personaje. Se conservan el fondo y las guías.
-      const paint=this.actorLayer.getContext('2d')
-      paint.clearRect(0,0,map.width,map.height)
-      paint.imageSmoothingEnabled=false
-      drawActor(paint,0)
       paint.save()
       paint.globalCompositeOperation='destination-out'
       paint.drawImage(this.stencils[depth-1],0,0)
       paint.restore()
-      ctx.drawImage(this.actorLayer,0,0)
-    }else drawActor(ctx,0)
+    }
+    ctx.drawImage(this.actorLayer,0,0)
     $('walkTime').value=i
     $('walkPosition').textContent='X '+x+' · Y '+y+' · '+Math.round(scale*100/255)+' %'
     if(depth!==undefined)$('walkPosition').textContent+=depth?' · Plano '+depth:' · Delante'

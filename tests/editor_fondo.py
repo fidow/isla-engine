@@ -216,6 +216,30 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                 })
             }''')
             assert covered==[d==1 for d in steps],(steps,covered)
+            if depth==2:
+                # Comparar la capa transparente con el barrido de prueba_fondo.cpp.
+                sweep='''x=>{
+                    const preview=walkPreview,original=preview.frames
+                    const layer=preview.actorLayer.getContext('2d')
+                    // La segunda pasada reproduce el plano 2 de Reparto.
+                    const stencil=preview.stencils[1].getContext('2d')
+                    if(x===220)stencil.fillRect(220,0,100,144)
+                    let hash=2166136261
+                    for(let side=0;side<4;side++)for(let scale=1;scale<=255;scale++){
+                        preview.frames=[[x,106,side,scale,0,scale,!!(scale%2)]]
+                        preview.show(0)
+                        const pixels=layer.getImageData(0,0,320,144).data
+                        for(let p=0;p<320*144;p++)if(pixels[p*4+3])
+                            hash=Math.imul(hash^p,16777619)
+                        hash=Math.imul(hash^65535,16777619)
+                    }
+                    if(x===220)stencil.clearRect(220,0,100,144)
+                    preview.frames=original
+                    preview.show(0)
+                    return (hash>>>0).toString(16)
+                }'''
+                scales=[page.evaluate(sweep,x) for x in (160,220)]
+                assert scales==['fd7795e4','9332bf28'],scales
             page.click('#objectsTab')
         for level in (1,0,2):
             masks(dict(request,revision=read_room(rooms,first.stem)[2],
