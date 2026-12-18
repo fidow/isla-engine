@@ -23,6 +23,11 @@ struct Catacombs {
         unsigned legacy;
         Direction facing;
     };
+    struct Retry {
+        int at=0;
+        unsigned doors=0,passages=0;
+        bool afterChange=false;
+    } retry;
     std::vector<ProbeMark> probeMarks;
     int probeAge=0;
     void markProbe(int offset,Direction facing){
@@ -34,14 +39,14 @@ struct Catacombs {
         }
         probeMarks.push_back({at,random,legacySeed.value_or(0),facing});
     }
-    void interruptProbe(){
+    void interruptProbe(bool beforeDraw=false){
         if(probeTicks)for(auto& mark:probeMarks){
-            if(mark.at>probeAge)break;
+            if(mark.at>probeAge||(beforeDraw&&mark.at==probeAge))break;
             random=mark.random;
             if(legacySeed)legacySeed=mark.legacy;
             probeFacing=mark.facing;
         }
-        probeMarks.clear();probeAge=0;
+        probeMarks.clear();probeAge=0;retry={};
     }
     // Var[163] puede tener destino antes de que LS 207 publique Var[273].
     int bearingTicks=0;
@@ -62,7 +67,7 @@ struct Catacombs {
     void advanceBearing(const Actor& hero){
         if(probeTicks){
             ++probeAge;
-            if(!--probeTicks){probeMarks.clear();probeAge=0;}
+            if(!--probeTicks){probeMarks.clear();probeAge=0;retry={};}
             return;
         }
         // LS 207, 00B1–00CC. Una nueva marcha invalida el rumbo al
@@ -115,7 +120,7 @@ struct Catacombs {
         }else turn.action=turn.wait=0;
     }
     void clearSearch(){
-        probeMarks.clear();probeAge=0;
+        probeMarks.clear();probeAge=0;retry={};
         turn={};
         bearingFixed=false;
         probeTicks=bearingTicks=0;
@@ -228,6 +233,19 @@ struct Catacombs {
     void walk(Actor& hero,Point p){
         if(movement.trail.current<0)resetWalk(hero);
         auto finish=walkTarget(map,p,movement.trail.destination);
+        // BE68 conserva el bit 2 si el actor ya está dando pasos. Cuando
+        // no hay ruta, DOS espera un ciclo y termina sólo el tramo en curso.
+        if(!hero.path.empty()&&movement.approach.phase>=3&&finish.point!=hero.pos){
+            auto route=movement.trail;
+            if(route.plan(map,hero.pos,finish).empty()){
+                hero.path.resize(1);
+                auto& trail=movement.trail;
+                if(!trail.legs.empty())trail.legs.resize(1);
+                trail.destination=trail.current;
+                blockedTicks=isla::ScriptClock::cycles(1);
+                return;
+            }
+        }
         movement.go(hero,map,p);
         // B81C mantiene el indicador 8 un ciclo ante una zona sin ruta.
         // La orden de reposo llega en el segundo ciclo sin iniciar la marcha.
@@ -452,7 +470,7 @@ struct Catacombs {
         turn={turn.first};
         bearingFixed=false;
         if(!resume){
-            probeMarks.clear();probeAge=0;
+            probeMarks.clear();probeAge=0;retry={};
             probeTicks=0;
             triedDoors=triedPassages=0;
         }
@@ -464,6 +482,10 @@ struct Catacombs {
                 // LS 203 puede gastar el siguiente sorteo antes del nuevo
                 // intento de LS 206. Guardar qué opciones se han probado.
                 if(pan&&probeTicks>=pan-1)return 0;
+                // Guardar las opciones ya ensayadas antes del siguiente
+                // sorteo. LS 208 volverá a consultar la posición del actor.
+                if(!pan&&probeTicks&&!retry.at&&(entering||afterChange))
+                    retry={probeAge+probeTicks,triedDoors,triedPassages,afterChange};
                 const int index=pick(int(candidates.size()));
                 const unsigned bit=1u<<index;
                 seen|=bit;
@@ -504,6 +526,7 @@ struct Catacombs {
         };
         target=search(std::array{509,510,507,508,538},triedDoors);
         if(!target)target=search(std::array{905,906},triedPassages);
+        if(retry.at>=probeAge+probeTicks)retry={};
         if(!target&&!pan)if(auto o=door(entry);o&&reachable(from,*o))target=entry;
         readingExit=target!=0;
         bearingTicks=readingExit?isla::ScriptClock::cycles(1):0;
@@ -563,6 +586,18 @@ struct Catacombs {
             walk(hero,{side?336:304,hero.pos.y});
         }
         stepWalk(hero);
+        if(!pan&&retry.at&&probeAge==retry.at){
+            // Recuperar el estado anterior al sorteo de este ciclo. El
+            // intento en curso no cambia de origen al recibir otra orden.
+            auto next=retry;
+            auto currentTurn=turn;
+            interruptProbe(true);
+            triedDoors=next.doors;
+            triedPassages=next.passages;
+            probeTicks=0;
+            guide(hero.pos,next.afterChange,true,nullptr,&hero);
+            turn=currentTurn;
+        }
         if(crossing(pending)&&!walking(hero)&&!beyondEdge(hero.pos))pending=0;
     }
     bool searchedDuringPan=false;

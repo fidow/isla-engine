@@ -184,6 +184,9 @@ inline std::string saveGame(const Coast& game){
                 out<<' '<<std::max(0,mark->at-caves.probeAge)<<' '<<mark->random.first
                    <<' '<<mark->random.second<<' '<<mark->legacy<<' '<<int(mark->facing);
         }
+        auto& retry=caves.retry;
+        if(retry.at>caves.probeAge&&retry.at-caves.probeAge<caves.probeTicks)
+            out<<" RETRY "<<retry.at-caves.probeAge<<' '<<retry.doors<<' '<<retry.passages<<' '<<retry.afterChange;
         if(caves.bearingTicks||caves.bearingFacing!=Front)
             out<<" BEARING "<<caves.bearingTicks<<' '<<caves.readingExit<<' '<<int(caves.bearingFacing);
         if(caves.bearingFixed)out<<" FIXEDBEARING";
@@ -914,6 +917,14 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                         mark.facing=Direction(facing);
                                         c.probeMarks.push_back(mark);
                                     }
+                                    in>>std::ws;
+                                }
+                                if(!in.eof()&&in.peek()=='R'){
+                                    auto& retry=c.retry;
+                                    if(!(in>>tag>>retry.at>>retry.doors>>retry.passages>>retry.afterChange)
+                                       ||tag!="RETRY"||c.probeMarks.empty()||retry.at<=0||retry.at>=c.probeTicks
+                                       ||!retry.doors||retry.doors>31||retry.passages>3
+                                       ||(retry.passages&&retry.doors!=31))return {};
                                     in>>std::ws;
                                 }
                                 if(!in.eof()&&in.peek()=='B'){

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.190 · Cambiar de rumbo mientras la guía busca una salida
+
+Guybrush termina el tramo en curso si recibe una orden sin ruta. La guía usa su nueva posición en el siguiente intento. Se compararon [212 desvíos](research/laberinto.md#desviar-la-marcha-durante-la-búsqueda) con DOS, tanto en marcha continua como al recargar en reposo.
+
+Windows superó las 20 pruebas. Ambos finales mantienen las salas y tiempos de 0.62.189 en Windows y web con VGA y EGA. También pasaron las 1.163 interrupciones de la búsqueda y las 935 recargas.
+
 ## 0.62.189 · Salir mientras busca la guía
 
 Al abandonar la sala se conservan los sorteos y los giros realizados hasta la salida. Se compararon [1.163 interrupciones de la búsqueda](research/laberinto.md#salir-durante-la-búsqueda), incluidas 935 repetidas después de guardar y cargar.

@@ -170,6 +170,21 @@ static bool indicaciones(){
         if(m.probeTicks!=ScriptClock::cycles(4))return false;
         if(m.left!=6||m.target!=906||m.random!=ScriptRandom{941698294u,2338626883u})return false;
     }
+    // Desviar el paseo de la 538 a una zona aislada. El tramo actual
+    // se completa después de esperar un ciclo.
+    {
+        Maze m;
+        m.left=10;m.right=18;m.side=1;m.rebuild();
+        Actor hero{lookout::departure::navigator,{611,53},Front,{}};
+        m.resetWalk(hero);
+        m.walk(hero,{585,53});
+        int cycle=0;
+        for(int expected:{605,605,599,594,588,585}){
+            if(++cycle==2)m.walk(hero,{336,117});
+            for(int j=0;j<ScriptClock::cycles(1);++j)m.stepWalk(hero);
+            if(hero.pos!=Point{expected,53})return false;
+        }
+    }
     // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
     maze.legacySeed=17;
     if(maze.roll(0,true,11)!=12||maze.legacySeed!=1276228565u)return false;
@@ -806,14 +821,52 @@ static int interrumpirCuevas(){
             }
             for(int j=0;j<isla::ScriptClock::cycles(1);++j){
                 m.advanceGuide(game->hero);
-                m.stepWalk(game->hero);
+                int pending=0;
+                m.stepMaze(game->hero,pending);
             }
         }
         std::printf("%d\n",reloads);
     }
     return 0;
 }
+static int desvioCuevas(bool reload){
+    using namespace lookout::debug;
+    using namespace isla;
+    int previous,facing,y,repeat;
+    unsigned first,second;
+    while(std::scanf("%d%u%u%d%d%d",&previous,&first,&second,&facing,&y,&repeat)==6){
+        if(previous<0||previous>2||facing<0||facing>3||(y!=53&&y!=117))return 1;
+        auto game=create(destinations[MazeStart]);
+        auto& start=game->landing.atlas.caves;
+        start.left=std::array{1,4,9}[previous];
+        start.random={first,second};start.probeFacing=Direction(facing);
+        start.enter(game->hero,game->location,true);
+        int tick=0,pending=0;
+        while(game->landing.atlas.caves.probeTicks){
+            if(tick>512)return 2;
+            if(reload&&!game->landing.atlas.caves.walking(game->hero)){
+                game=lookout::loadGame(lookout::saveGame(*game));
+                if(!game)return 3;
+            }
+            auto& m=game->landing.atlas.caves;
+            if(tick==1)m.walk(game->hero,{m.side?336:304,y});
+            if(tick==4&&repeat)m.walk(game->hero,{m.side?570:120,170-y});
+            for(int j=0;j<ScriptClock::cycles(1);++j){
+                m.advanceGuide(game->hero);
+                m.stepMaze(game->hero,pending);
+            }
+            ++tick;
+        }
+        auto& m=game->landing.atlas.caves;
+        std::printf("%d %d %d %u %u %d %d %d %d\n",m.left,m.right,m.target,
+                    unsigned(m.random.first),unsigned(m.random.second),int(m.probeFacing),tick,
+                    game->hero.pos.x,game->hero.pos.y);
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--desvio-cuevas")return desvioCuevas(false);
+    if(argc==2&&std::string_view(argv[1])=="--desvio-guardado")return desvioCuevas(true);
     if(argc==1&&!salidaAnticipada()){std::fputs("LS 205: salida durante la búsqueda\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--interrumpir-cuevas")return interrumpirCuevas();
     if(argc==2&&std::string_view(argv[1])=="--verbos-cuevas")return verbosCuevas(true);

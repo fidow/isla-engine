@@ -324,7 +324,17 @@ Se comparan 1.163 instantes de interrupción. En 697 de ellos los registros difi
 
 El motor planifica la búsqueda por adelantado. Al cambiar de sala recupera el último estado que se habría alcanzado hasta ese momento. El bloque opcional `TRIALS` sigue a `PROBE`. Contiene el número de cambios y, por cada cambio, su tiempo relativo en pasos del motor, ambos registros, la semilla antigua y la orientación. El primer registro corresponde al momento del guardado y tiene tiempo cero. Al terminar la búsqueda se descarta la lista. Las partidas anteriores sin la lista mantienen el resultado precalculado si se interrumpe esa búsqueda.
 
-La prueba llama directamente a la resolución de la puerta, incluso durante el paseo desde la entrada fija. No presupone que cada instante sea alcanzable mediante un clic. Queda probar el efecto de desviar a Guybrush durante la marcha sin salir de la sala y los demás guiones activos.
+La prueba llama directamente a la resolución de la puerta, incluso durante el paseo desde la entrada fija. No presupone que cada instante sea alcanzable mediante un clic. El caso de una nueva orden de marcha se estudia a continuación.
+
+### Desviar la marcha durante la búsqueda
+
+En 53 de las 128 entradas consecutivas, LS 206 necesita más de un intento. [desvio_cuevas.py](desvio_cuevas.py) da una orden en el primer ciclo hacia la parte alta o baja de la sala. En la mitad de los casos da otra en el cuarto ciclo hacia la altura opuesta. Las órdenes se inyectan directamente en la marcha, sin pasar por la interfaz.
+
+La rutina de DOS en BE68 conserva el bit 2 del estado de marcha. Si la nueva orden carece de ruta, Guybrush espera un ciclo y termina el tramo que ya recorría. Por ejemplo, al entrar por 538 con las piezas 10 y 18 y pedir (336,117) desde (605,53), las siguientes abscisas son 605, 605, 599, 594, 588 y 585.
+
+LS 208 mantiene el origen de la prueba en curso. El siguiente intento parte de la posición actualizada de Guybrush. Con las piezas 10 y 17 y la puerta 509, el desvío hacia (304,53) puede adelantar la pista 905 del ciclo 40 al 39.
+
+Para repetir la comparación, ejecutar `python research/desvio_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe`. Se cotejan 212 casos con y sin recarga en reposo. Se comprueban las piezas, la pista, el estado del generador, la orientación del actor auxiliar, el ciclo de entrega y las coordenadas del protagonista.
 
 ### Verbos de las puertas
 
