@@ -61,6 +61,21 @@ Para medir las demás esperas se entra en el primer código de pausa de cada tra
 | LS 205, 006F y 0094, descenso | 1 + 3 × 8 | 75 |
 | EN, 0098, cierre al volver de la casa | 2 | 6 |
 
-Las marcas del traje 35 se emiten una vez al entrar en la imagen, en los pasos 6, 18, 30, 42, 54 y 66. En LS 203 se detiene el efecto 10 y se solicita el efecto 12 solo en la ida antes de las cinco cesiones. La duración de la espera se ha comprobado por separado del trayecto de 29 pasos. Queda medir el movimiento de WaitForActor en 00E0, la sincronización de audio y los tiempos de reloj real con carga.
+Las marcas del traje 35 se emiten una vez al entrar en la imagen, en los pasos 6, 18, 30, 42, 54 y 66. En LS 203 se detiene el efecto 10 y se solicita el efecto 12 solo en la ida antes de las cinco cesiones. La espera y el movimiento se miden por separado. Queda comprobar la sincronización de audio y los tiempos de reloj real con carga.
 
 El seguimiento del clic de LS 206 es parcial y se limita a las acciones conectadas de la costa.
+
+## Movimiento del traje 36
+
+Ejecuta `python -B research/meathook.py` para contrastar las 16 zonas BX y las cuatro filas SA de DISK05.LEC con el mapa editable. Después, `python -B research/cable.py` compara la marcha original con las 75 muestras de `tests/pueblo.cpp`. Los dos ensayos requieren los archivos de referencia. El juego y sus pruebas nativas funcionan por separado.
+
+La sonda coloca BX en memoria y ejecuta DD57–DDA1 para crear las 200 escalas de la primera fila SA. Instala los parámetros de las dos ramas de LS 203 y ejecuta desde 00C2 hasta antes de 00D7. Se omite la carga visual en D80A y se salta el inicio del sonido. Desde 00D9 el despachador ejecuta la orden de marcha y la espera en 00E0. Tras cada actualización de actores de B81C se vuelve al despachador hasta que alcanza 00E4. No se inyectan posiciones intermedias.
+
+| Salida | Zonas | Primera posición tras mover | Destino | Ciclos | Pasos a 30 Hz |
+|---|---|---|---|---:|---:|
+| Playa | 15 a 10 | (243,24) | (153,43) | 35 | 105 |
+| Casa | 10 a 15 | (153,43) | (248,21) | 40 | 120 |
+
+Para el actor 1 se leen X e Y en DS:3D1C y 3D90, zona en 4F55, escala en 38C4 y estado de marcha en 4DCF. El valor 8000 de escala consulta la tabla por Y. Las zonas 10 a 12 usan directamente 40. Las zonas 13 a 15 interpolan de 255 en y=21 a 50 en y=54.
+
+En C0BE se prepara un vector de velocidad con límites 16 y 4. En C22E se conserva la fracción de la posición, se desplaza la velocidad de punto fijo ocho bits a la derecha y se multiplica por la escala. Al alcanzar un vértice se inicia el siguiente segmento en el mismo ciclo. La asimetría procede de la cuantización y del cambio de escala. En el motor, `Pole::CableRide` reproduce la marcha de estas seis zonas contiguas. Los datos de prueba se cotejan cada tres pasos y durante las cinco cesiones posteriores a la llegada.

@@ -5113,12 +5113,33 @@ int main(int argc,char** argv){
                 run.step();
             }
             // LS 203 detiene el sonido al llegar. Las cinco cesiones aún mantienen el traje 36.
-            for(int t=0;t<44;++t){
+            // research/cable.py, una fila por ciclo del actor. Primero ida, después regreso.
+            static constexpr int samples[][4]={
+                {243,24,15,237},{238,28,15,212},{230,34,14,175},{225,36,14,162},{220,39,14,144},
+                {216,41,14,131},{210,43,13,119},{205,45,13,106},{201,47,13,94},{197,48,13,88},
+                {193,50,13,75},{190,51,13,69},{187,52,13,63},{185,53,13,57},{181,53,12,40},
+                {179,53,12,40},{176,53,12,40},{174,53,12,40},{171,53,12,40},{169,53,12,40},
+                {166,53,12,40},{164,53,12,40},{161,52,11,40},{160,51,11,40},{159,51,11,40},
+                {158,50,11,40},{157,49,11,40},{156,49,11,40},{154,47,10,40},{154,46,10,40},
+                {154,46,10,40},{153,45,10,40},{153,44,10,40},{153,44,10,40},{153,43,10,40},
+                {153,43,10,40},{153,44,10,40},{153,44,10,40},{153,45,10,40},{154,46,10,40},
+                {154,46,10,40},{154,47,10,40},{154,48,10,40},{155,48,11,40},{156,49,11,40},
+                {157,49,11,40},{158,50,11,40},{159,51,11,40},{160,51,11,40},{161,52,11,40},
+                {162,53,11,40},{165,53,12,40},{168,53,12,40},{170,53,12,40},{173,53,12,40},
+                {175,53,12,40},{178,53,12,40},{180,53,12,40},{183,53,12,40},{186,53,13,57},
+                {188,52,13,63},{191,51,13,69},{193,50,13,75},{197,49,13,82},{200,47,13,94},
+                {204,46,13,100},{208,44,13,113},{213,43,13,119},{219,40,14,137},{223,37,14,156},
+                {227,35,14,169},{232,32,14,187},{239,27,15,218},{243,24,15,237},{248,21,15,255},
+            };
+            const int duration=outbound?105:120;
+            for(int t=0;t<duration+15;++t){
                 CHECK(run.pole.phase==Phase::Slide&&run.pole.tick==t);
-                CHECK(run.effects.playing(sounds::effect0010)==(t<29));
-                if(t<29)CHECK(!run.effects.playing(sounds::effect0012));
-                if(t==29)CHECK(run.effects.playing(sounds::effect0012)==outbound);
-                if(t>=29)CHECK((run.hero.pos==(outbound?Point{153,43}:Point{248,21})));
+                const auto& [x,y,zone,scale]=samples[(outbound?0:35)+std::min(t,duration-1)/3];
+                CHECK((run.hero.pos==Point{x,y}));
+                CHECK(run.pole.ride.zone==zone&&run.pole.scale()==scale);
+                CHECK(run.effects.playing(sounds::effect0010)==(t<duration));
+                if(t<duration)CHECK(!run.effects.playing(sounds::effect0012));
+                if(t==duration)CHECK(run.effects.playing(sounds::effect0012)==outbound);
                 CHECK(saveGame(run).empty());
                 run.draw();run.step();
             }

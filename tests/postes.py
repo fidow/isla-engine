@@ -92,7 +92,7 @@ with sync_playwright() as pw:
             highlight(12 if active else 13)
         print('OK paleta del cable y resaltado 13 → 12 → 13',flush=True)
 
-    def check(x,y,perched,far,door=0,facing=None):
+    def check(x,y,perched,far,door=0,facing=None,returned=0):
         # No aceptar una partida anterior mientras el motor impide guardar
         # durante la subida, el cruce, el descenso o la caminata.
         page.evaluate("localStorage.removeItem('isla.coast.save')")
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
         assert saved[2:5]==['48',str(x),str(y)],saved
         if facing is not None:assert saved[5]==str(facing),saved
         assert saved[28]==str(perched) and saved[72]=='1',saved
-        assert saved[82:85]==[str(far),'0',str(door)],saved
+        assert saved[82:85]==[str(far),str(returned),str(door)],saved
         print('Posición',saved[3:5],'en poste',saved[28],'orilla y puerta',saved[82:85],flush=True)
 
     palette_test()
@@ -164,8 +164,19 @@ with sync_playwright() as pw:
     check(153,51,1,1,facing=2)
     click(132,55)
     check(153,51,1,1)
+    far_save=page.evaluate("localStorage.getItem('isla.coast.save')")
     # Un solo clic en la casa 606 debe bajar al jugador y abrir la puerta 596.
     click(220,32,'right')
     check(240,52,0,1,1)
+    # Restaurar el extremo de la casa y recorrer los seis tramos en sentido contrario.
+    page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",far_save)
+    page.reload()
+    page.wait_for_selector('#load:enabled',timeout=60000)
+    page.click('#load')
+    page.wait_for_timeout(800)
+    check(153,51,1,1)
+    click(17,192)
+    click(173,51)
+    check(248,73,1,0,returned=1)
     assert not errors,errors
     browser.close()

@@ -32,7 +32,7 @@ static void rutaMeathook(Recorrido& r){
         for(int i=0;i<3&&g.estateState.showLoot;++i)r.click(87,193);
         r.click(17,192);
         r.check(g.food.selected==391,"Seleccionar el pollo de goma");
-        walk(x,y);
+        walk(x,y,false,360);
     };
     cross(234,28);
     r.check(g.pole.far,"Cruzar el cable hacia la casa");

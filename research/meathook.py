@@ -1,5 +1,6 @@
 """Contrasta el cruce, las conversaciones y los controles especiales de la jaula."""
-import json,sys
+import json,sys,struct
+from bloques import children,read_block,require,transform
 from pathlib import Path
 from PIL import Image
 from vestuario import extract
@@ -18,8 +19,8 @@ check(29,'LS_0210','getObjectOwner(391)','Bit[489 + 2]','Var[195] >= 3','Var[293
 check(48,'OC_0602','Local[0] == 391','startScript(207')
 check(48,'LS_0207','doSentence(10,599','doSentence(10,598','startScript(203')
 check(48,'LS_0203','Local[1] = 248','Local[2] = 21','Local[3] = 153','Local[4] = 43','startScript(201',
-      'startScript(202','Costume(35)','animateCostume(VAR_EGO,8)','delay(60)','Costume(36)',
-      'startSound(10)','stopSound(10)','Local[7] == 251','startSound(12)','animateCostume(VAR_EGO,250)',
+      'startScript(202','Costume(35)','animateCostume(VAR_EGO,8)','delay(60)','Costume(36)','WalkSpeed(16,4)',
+      'startSound(10)','walkActorTo(VAR_EGO,Local[3],Local[4])','WaitForActor(VAR_EGO)','stopSound(10)','Local[7] == 251','startSound(12)','animateCostume(VAR_EGO,250)',
       'VAR_VERB_SCRIPT = 206','Bit[480] = 1')
 check(48,'EN','startScript(200,[],F)','setBoxFlags(6,128)','setBoxFlags(9,128)','Resource.loadCostume(35)',
       'Resource.loadSound(9)','Resource.loadCostume(36)','Resource.loadSound(10)','Resource.loadSound(12)')
@@ -41,6 +42,29 @@ check(48,'OC_0599','0023: VAR_RESULT = getActorWalkBox(VAR_EGO)','VAR_RESULT == 
       '002F: animateCostume(VAR_EGO,245)','0033: printEgo(')
 assert texts['048:OC#0598']==texts['048:OC#0599']
 shore=json.loads((root/'game/rooms/0048.json').read_text('utf8'))
+# Contrastar las zonas y pendientes del cable directamente con el quinto disco.
+disk=(root/'MONKEY/DISK05.LEC').read_bytes().translate(transform)
+tag,fo=read_block(disk,6)
+require(tag==b'FO',tag)
+tag,lf=read_block(disk,dict(struct.iter_unpack('<BI',fo[7:]))[48])
+require(tag==b'LF' and lf[6:8]==bytes([48,0]),48)
+tag,ro=read_block(lf,8)
+require(tag==b'RO',tag)
+blocks={kind:data for _,kind,data in children(ro,6) if kind in (b'BX',b'SA')}
+bx=blocks[b'BX']
+require(bx[6]==len(shore['areas'])==16,'BX 48')
+for i,area in enumerate(shore['areas']):
+    require(struct.unpack_from('<8hBBH',bx,7+i*20)==
+            (*sum(area['corners'],[]),area['depth'],area['flags'],area['scale']),('BX 48',i))
+require([list(row) for row in struct.iter_unpack('<4H',blocks[b'SA'][6:])]==shore['scaling'],'SA 48')
+require(shore['scaling'][0]==[255,21,50,54],'escala del cable')
+start=[153,43]
+for i in range(10,16):
+    area=shore['areas'][i]
+    a,b,c,d=area['corners']
+    require(start==a==b and c==d and area['scale']==(40 if i<13 else 32768),('cable',i))
+    start=c
+require(start==[248,21],'fin del cable')
 assert shore['areas'][6]['corners']==[[248,73]]*4 and shore['areas'][9]['corners']==[[153,51]]*4
 assert shore['areas'][4]['corners'][:2]==[[247,129],[268,129]] and shore['areas'][7]['corners'][0]==[154,67]
 for ls,near_y in ((204,73),(205,69)):

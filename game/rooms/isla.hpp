@@ -273,9 +273,8 @@ struct Pole {
     bool far=false, automatic=false, returned=false, doorOpen=false;
     Point perch()const{return far?Point{153,51}:Point{248,73};}
     bool moving()const{return phase!=Phase::Ground&&phase!=Phase::Perched;}
-    static constexpr int travel=29;
     bool onTop()const{return phase==Phase::Up&&tick>=ScriptClock::cycles(25);}
-    bool reachedCableEnd()const{return phase==Phase::Slide&&tick==travel;}
+    bool reachedCableEnd()const{return phase==Phase::Slide&&tick==ride.arrival;}
     // LS 206 intercepta solo los clics sobre la escena y devuelve la orden a SC 4.
     bool needsDescent(int object,int y)const{
         if(!object)return y>(far?55:109);
@@ -310,32 +309,64 @@ struct Pole {
         phase=Phase::Attach;tick=hero.tick=0;hero.pose=8;
         hero.facing=far?Front:Back;
     }
+    // LS 203. Al alcanzar un vértice, la marcha continúa en la zona
+    // siguiente dentro del mismo ciclo. La fracción se reinicia por tramo.
+    struct CableRide {
+        int zone=0,arrival=-1;
+        Point point{},target{},velocity{};
+        std::int64_t x=0,y=0;
+        int scale()const{return scene.actorScale(scene.map.areas.at(zone),point.y);}
+        void segment(int id,bool reverse){
+            zone=id;
+            const auto& corners=scene.map.areas.at(zone).corners;
+            point=corners[reverse?0:2];
+            target=corners[reverse?2:0];
+            constexpr int unit=65536;
+            x=point.x*unit;y=point.y*unit;
+            int dx=target.x-point.x,dy=target.y-point.y;
+            // WalkSpeed(16,4). Dividir en 16.16 antes de aplicar la escala.
+            int divisor=std::max(std::abs(dx),4*std::abs(dy));
+            auto speed=[&](int delta){
+                return divisor?int(std::int64_t(delta)*16*unit/divisor)>>8:0;
+            };
+            velocity={speed(dx),speed(dy)};
+        }
+        void advance(bool reverse,int tick){
+            for(;;){
+                int size=scale();
+                auto move=[&](std::int64_t& value,int speed,int end){
+                    value+=speed*size;
+                    int pixel=int(value>>16);
+                    return speed<0?std::max(end,pixel):std::min(end,pixel);
+                };
+                point={move(x,velocity.x,target.x),move(y,velocity.y,target.y)};
+                if(point!=target)return;
+                if(zone==(reverse?15:10)){
+                    arrival=tick+ScriptClock::cycles(1);
+                    return;
+                }
+                segment(zone+(reverse?1:-1),reverse);
+            }
+        }
+    } ride;
     int scale()const{
-        if(phase!=Phase::Slide)return far?40:255;
-        return std::clamp(50+(54-pathPoint().y)*205/33,40,255);
-    }
-    Point pathPoint()const{
-        constexpr Point cable[]={{248,21},{236,31},{216,42},{184,54},{163,53},{155,48},{153,43}};
-        constexpr int time[]={0,5,11,18,23,26,29};
-        int t=std::min(tick,travel);
-        if(far)t=travel-t;
-        int i=1;
-        while(t>time[i])++i;
-        auto a=cable[i-1],b=cable[i];
-        return {a.x+(b.x-a.x)*(t-time[i-1])/(time[i]-time[i-1]),
-                a.y+(b.y-a.y)*(t-time[i-1])/(time[i]-time[i-1])};
+        if(phase==Phase::Slide)return ride.scale();
+        return far?40:255;
     }
     bool step(Actor& hero){
         footstep=false;
         ++tick;
         if(phase==Phase::Attach){
             hero.tick=tick;
-            if(tick==ScriptClock::delay(60)){phase=Phase::Slide;tick=hero.tick=0;hero.pos=pathPoint();hero.pose=2;}
-            return false;
+            if(tick<ScriptClock::delay(60))return false;
+            phase=Phase::Slide;tick=0;hero.pose=2;
+            ride={};
+            ride.segment(far?10:15,far);
         }
         if(phase==Phase::Slide){
-            hero.pos=pathPoint();hero.tick=tick;
-            if(tick<travel+ScriptClock::cycles(5))return false;
+            if(ride.arrival<0&&tick%ScriptClock::cycles(1)==0)ride.advance(far,tick);
+            hero.pos=ride.point;hero.tick=tick;
+            if(ride.arrival<0||tick<ride.arrival+ScriptClock::cycles(5))return false;
             far=!far;automatic=false;
             phase=Phase::Perched;hero.pos=perch();hero.facing=Front;hero.pose=hero.tick=0;
             if(!far&&!returned){returned=true;return true;}

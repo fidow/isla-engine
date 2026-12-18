@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.115 · Trayecto de la polea
+
+La marcha del traje 36 sigue los seis tramos del mapa editable de la sala 48. La [sonda de LS 203](research/postes.md#movimiento-del-traje-36) registró 35 ciclos de ida y 40 de vuelta. La escala se mantiene en 40 al acercarse a la casa y varía en las tres zonas cercanas a la playa. Las muestras solo se usan en las pruebas.
+
+Windows superó las 16 pruebas. Se cotejaron las 75 posiciones, zonas y escalas con el movimiento original. Chromium comprobó ambos sentidos y la recarga desde el poste lejano. Los 495 cambios de sala y sus ciclos coinciden entre Windows y web en VGA y EGA. La prueba de cada final reserva 120 pasos adicionales por cruce respecto a 0.62.114.
+
+Queda contrastar la animación del traje y el audio con una partida DOS.
+
 ## 0.62.114 · Cadencia de la costa de los postes
 
 El [ensayo de la sala 48](research/postes.md#reloj-de-la-sala-48) comprobó 16 cambios de registros en 32 ciclos con el despachador original. La paleta cambia cada seis pasos del motor. Se ajustaron las esperas al subir, bajar, enganchar la polea, llegar al extremo y volver de la casa. Los sonidos de la polea cambian al llegar, antes de la pausa.
