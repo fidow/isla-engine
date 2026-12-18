@@ -4019,7 +4019,8 @@ public:
             return;
         }
         const auto& floor=location==Location::Bar&&service.crossing?Service::doorFloor():current.map;
-        auto& area=floor.areas.at(nearest(floor,hero.pos).area);
+        int zone=location==Location::Dock?dockPath.area(hero,current):nearest(floor,hero.pos).area;
+        auto& area=floor.areas.at(zone);
         bool hasText=!talk.pages.empty();
         bool egoTalking=(!pirates.pages.empty()&&pirates.pages.current().voice==Voice::Player)||
                         (!cookTalk.pages.empty()&&cookTalk.pages.current().voice==Voice::Player)||

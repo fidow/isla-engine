@@ -7,6 +7,9 @@ struct RoomWalk {
     WalkCycle approach;
     AreaPath trail;
     bool moving(const Actor& hero)const{return !hero.path.empty()||approach.turnTicks;}
+    int area(const Actor& hero,const Room& room)const{
+        return trail.current>=0?trail.current:nearest(room.map,hero.pos).area;
+    }
     void reset(Actor& hero,const Room& room){
         hero.path.clear();
         approach={};hero.walkFrame=-1;
@@ -32,6 +35,7 @@ struct RoomWalk {
     }
     void step(Actor& hero,const Room& room){
         auto before=hero.pos;
+        bool settling=approach.phase<0;
         approach.stepTo(hero,[&]{
             // Un ciclo puede agotar un tramo e iniciar otro. Al cruzar un
             // borde compartido, la nueva zona determina la escala del paso.
@@ -39,7 +43,10 @@ struct RoomWalk {
             if(trail.current<0)trail.current=nearest(room.map,hero.pos).area;
             return room.actorScale(room.map.areas.at(trail.current),hero.pos.y);
         });
-        if(before!=hero.pos||hero.path.empty())trail.advance(room.map,before,hero.path.size());
+        // Un tramo corto ya llegó en el ciclo anterior. Pasar a reposo
+        // no constituye otro paso dentro de la zona de destino.
+        if(settling&&hero.path.empty())trail.legs.clear();
+        else if(before!=hero.pos||hero.path.empty())trail.advance(room.map,before,hero.path.size());
     }
 };
 }

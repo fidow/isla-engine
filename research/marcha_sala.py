@@ -49,6 +49,14 @@ def cases(room,interrupt):
                         yield (x,y,zone,face,tx,ty,cycle*3+offset,u,v),expected
         return
 
+    for x,y,zone,face,tx,ty in routes():
+        frames = walk(x,tx,face,y,ty,setup=setup,room=33,zone=zone)
+        if x in (9,566):
+            print((x,y),'a',(tx,ty),len(frames),'ciclos, llegada',frames[-1][:2])
+        yield (x,y,zone,face,tx,ty,0),[(a,b,f,int(bool(m)),cells) for a,b,f,_,m,(_,cells) in frames]
+
+
+def routes():
     starts = [(15,76,0),(22,80,1),(24,87,2),(36,95,3),(45,103,4),(45,118,5),
               (100,128,6),(268,132,7),(346,133,8),(715,132,9),(800,126,10),
               (850,118,11),(990,113,12)]
@@ -60,11 +68,7 @@ def cases(room,interrupt):
         if x==566:
             targets = [(782,130)]
         for tx,ty in targets:
-            face = 2
-            frames = walk(x,tx,face,y,ty,setup=setup,room=33,zone=zone)
-            if x in (9,566):
-                print((x,y),'a',(tx,ty),len(frames),'ciclos, llegada',frames[-1][:2])
-            yield (x,y,zone,face,tx,ty,0),[(a,b,f,int(bool(m)),cells) for a,b,f,_,m,(_,cells) in frames]
+            yield x,y,zone,2,tx,ty
 
 
 def compare(exe,interrupt=False):

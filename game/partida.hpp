@@ -221,6 +221,12 @@ inline std::string saveGame(const Coast& game){
         out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
     if(game.followsHero())
         out<<" @FOLLOW "<<game.screen.camera<<' '<<int(game.followCamera.tracking)<<' '<<game.followCamera.wait;
+    if(game.location==Location::Dock){
+        const auto& path=game.dockPath.trail;
+        int usual=nearest(dock::scene.map,game.hero.pos).area;
+        if(path.current>=0&&path.destination>=0&&(path.current!=usual||path.destination!=usual))
+            out<<" @DOCKAREA "<<path.current<<' '<<path.destination;
+    }
     if(!game.onIsland())game.writeTownOrder(out);
     if(game.townList&&!game.onIsland()&&!departure::onShip(game.location))out<<" @MELEELIST "<<game.townOffset();
     game.writeCargo(out);
@@ -1055,6 +1061,16 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
            camera.wait<0||camera.wait>=camera.period)return {};
         in>>std::ws;
     }
+    int dockArea=-1,dockGoal=-1;
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),9,"@DOCKAREA")==0){
+        std::string tag;
+        const auto& map=dock::scene.map;
+        if(room!=int(Location::Dock)||!(in>>tag>>dockArea>>dockGoal)||tag!="@DOCKAREA")return {};
+        // El último paso de hasta ocho píxeles puede terminar al otro lado del borde.
+        if(dockArea<0||dockArea>=int(map.areas.size())||dockGoal<0||dockGoal>=int(map.areas.size())
+           ||nearest(map,pos,dockArea).distance>68||nearest(map,pos,dockGoal).distance>2)return {};
+        in>>std::ws;
+    }
     if(!onIsland&&!readTownOrder())return {};
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),10,"@MELEELIST")==0){
         std::string tag;
@@ -1144,6 +1160,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         game->followCamera.initial(pos.x,here.background.width):savedFollow;
     if(room==int(Location::Dock)){
         game->dockPath.reset(game->hero,here);
+        if(dockArea>=0){
+            game->dockPath.trail.current=dockArea;
+            game->dockPath.trail.destination=dockGoal;
+        }
         int left=game->dockCamera.target(pos.x,game->screen.camera);
         if(savedFollow>=0&&savedFollow!=left)return {};
         game->screen.camera=left;

@@ -516,6 +516,26 @@ int main(int argc,char** argv){
     lookoutEntrance(true,trace);
     if(trace)return 0;
     {
+        auto dockGame=debug::create(debug::destinations[debug::DockStart]);
+        CHECK(dockGame);
+        auto& hero=dockGame->hero;
+        hero.pos={787,133};
+        dockGame->screen.camera=624;
+        auto& movementAtEdge=dockGame->dockPath;
+        movementAtEdge.reset(hero,dock::scene);
+        movementAtEdge.go(hero,dock::scene,{787,131});
+        for(int i=0;i<6;++i)dockGame->step();
+        CHECK((hero.pos==Point{787,131}&&!movementAtEdge.moving(hero)));
+        CHECK(movementAtEdge.area(hero,dock::scene)==9&&movementAtEdge.trail.destination==10);
+        auto saved=saveGame(*dockGame);
+        auto at=saved.find(" @DOCKAREA 9 10");
+        CHECK(at!=std::string::npos);
+        auto restored=loadGame(saved);
+        CHECK(restored&&restored->dockPath.trail.current==9&&saveGame(*restored)==saved);
+        auto legacy=loadGame(saved.substr(0,at)+"\n");
+        CHECK(legacy&&legacy->dockPath.trail.current==10);
+        CHECK(!loadGame(saved.substr(0,at)+" @DOCKAREA 0 10\n"));
+        CHECK(!loadGame(saved.substr(0,at)+" @DOCKAREA 9 13\n"));
         // Al cambiar de meta antes de un giro, la zancada en curso continúa.
         for(int tick=1;tick<=5;++tick){
             isla::Actor walker{guybrush,{9,76},Right};

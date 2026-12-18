@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.158 · Profundidad y escala del muelle
+
+Se conserva la zona de la ruta al dibujar, pasar a reposo y cargar una partida en un borde. La [sonda VGA](research/marcha_sala.md#píxeles-y-profundidad) comprueba 277 rutas y 23.311 ciclos. Coinciden la zona, la escala, el plano y los 5.559.257 píxeles visibles de Guybrush. En los primeros 265 recorridos la zona anterior discrepaba en 472 ciclos sin cambiar los píxeles visibles.
+
+Windows superó las 18 pruebas, incluida la recuperación de la zona al cargar partidas en un borde. Chromium comprobó la presentación, el transeúnte, el regreso al muelle y la música. Las dos partidas completas mantienen el orden y los tiempos de los 503 cambios de sala de 0.62.157 en Windows y web con las paletas VGA y EGA.
+
+Queda comparar la composición con otros actores y con el texto sobre el muelle.
+
 ## 0.62.157 · Giro y última zancada del muelle
 
 Se corrigió el fotograma que se muestra al girar y terminar un tramo en el mismo ciclo. Si Guybrush cambia de destino y sigue en la misma dirección, mantiene el ritmo de la zancada. La [sonda del muelle](research/marcha_sala.md) contrasta las capas del traje en 263 recorridos y prueba 6.840 cambios de destino en ambas direcciones del paseo.

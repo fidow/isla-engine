@@ -6,6 +6,8 @@ El mirador y el muelle comparten [RoomWalk](../engine/animation/room_walk.hpp). 
 
 El [contraste de la sala 33](../research/marcha_sala.md) compara posición, orientación, fin de marcha y las capas del traje. El [último paso](../research/marcha_sala.md#última-zancada-e-interrupciones) conserva el fotograma del giro hasta que empieza el reposo. Las salas que todavía llaman a `Actor::step` directamente conservan su movimiento anterior.
 
+Al dibujar el muelle se usa la zona activa de la ruta para elegir la escala y el [plano de profundidad](../research/marcha_sala.md#píxeles-y-profundidad). La partida conserva la zona y el destino en `@DOCKAREA` cuando la posición por sí sola daría un resultado diferente. Se admite la carga de partidas anteriores, que recuperan la zona más cercana.
+
 ## Cámara del muelle
 
 En la sala 33 el fondo se desplaza en franjas de ocho píxeles. Al comenzar el seguimiento, la cámara intenta centrar a Guybrush hasta alcanzar su franja o el límite de la sala. El [estudio de la cámara](../research/camara_actor.md#muelle) detalla las restricciones temporales de cada entrada. Las partidas anteriores sin `@FOLLOW` recuperan el encuadre a partir de la posición del protagonista.

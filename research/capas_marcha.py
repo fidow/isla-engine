@@ -12,7 +12,7 @@ def atlas(number):
     _,cells,_,_=extract(p)
     return p.read_bytes(),cells
 
-def costume(o,number,face):
+def prepare_costume(o,number,face):
     c=o.cpu
     raw,cells=atlas(number)
     c.mem_write(0x46000,raw)
@@ -24,6 +24,11 @@ def costume(o,number,face):
         c.reg_write(UC_X86_REG_SP,0xf000)
         c.mem_write(0x3f004,pack('<H',action*4+face))
         o.run(0xd80a,0xd928)
+    return cells
+
+def costume(o,number,face):
+    cells=prepare_costume(o,number,face)
+    c=o.cpu
     frames=[]
     def draw(cpu,addr,size,user):
         offset=unpack_from('<H',cpu.mem_read(o.DS+0x555c,2))[0]
