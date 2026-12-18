@@ -864,7 +864,20 @@ static int desvioCuevas(bool reload){
     }
     return 0;
 }
+static int primerPlano(){
+    using namespace lookout;
+    auto game=std::make_unique<Coast>();
+    auto& h=game->house;
+    h.phase=hook::House::Phase::Scream;
+    for(int t=0;t<200;++t){
+        h.step(game->hero,game->screen,false);
+        if(h.phase==hook::House::Phase::Bird)return 0;
+        std::printf("%d %d %d\n",t,h.reactionFrame(),int(h.cageSound));
+    }
+    return 1;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--primer-plano")return primerPlano();
     if(argc==2&&std::string_view(argv[1])=="--desvio-cuevas")return desvioCuevas(false);
     if(argc==2&&std::string_view(argv[1])=="--desvio-guardado")return desvioCuevas(true);
     if(argc==1&&!salidaAnticipada()){std::fputs("LS 205: salida durante la búsqueda\n",stderr);return 1;}
@@ -1543,17 +1556,26 @@ int main(int argc,char** argv){
         }
         using Phase=hook::House::Phase;
         auto& h=g.house;
-        h.phase=Phase::CloseUp;
-        for(int t=0;t<120;++t){
-            int frame=t<10?0:t<14?607:t<18?608:t<22?609:t<26?610:t<60?611:612;
+        h.phase=Phase::Scream;h.seen=false;h.host.path.clear();
+        h.step(g.hero,s,false);
+        for(int t=0;t<144;++t){
+            int frame=t<15?0:t<21?607:t<27?608:t<33?609:t<39?610:t<78?611:612;
+            if(h.cageSound!=(t%3==0))return 719;
             if(h.phase!=Phase::CloseUp||h.reactionFrame()!=frame)return 715;
             h.closeUp(s);
             if(!restored())return 716;
             h.step(g.hero,s,false);
         }
         if(h.phase!=Phase::Bird||s.camera!=160)return 717;
-        h.phase=Phase::CloseUp;h.tick=7;h.skip();h.step(g.hero,s,false);
-        if(h.phase!=Phase::Bird||s.camera!=160)return 718;
+        if(h.cageSound)return 720;
+        for(int t=0;t<144;++t){
+            h.phase=Phase::CloseUp;h.tick=t;h.skip();h.step(g.hero,s,false);
+            if(h.phase!=Phase::Bird||s.camera!=160||h.cageSound)return 718;
+        }
+        h.phase=Phase::Scream;h.seen=false;h.say("scream");h.skip();h.step(g.hero,s,false);
+        if(!h.seen||h.phase!=Phase::Bird||h.speaking()||h.cageSound)return 721;
+        h.phase=Phase::Scream;h.say("shriek");h.skip();h.step(g.hero,s,false);
+        if(!h.speaking()||h.phase!=Phase::Scream)return 722;
     }
     // A bordo, «Usar» solo pide un segundo objeto para estas cuatro piezas en la cocina.
     for(bool kitchen:{false,true}){

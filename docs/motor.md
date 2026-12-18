@@ -832,7 +832,7 @@ Cada movimiento ocupa 24 pasos. Los pulsos azules comienzan en los pasos 6 y 14 
 
 ### Reclutar a Meathook
 
-Al entrar en la casa, LS 206 elige una de las imágenes 491 a 493 cada tres pasos del motor. El índice anterior empieza en cero, así que el primer sorteo descarta 491. Cada repetición consume otro sorteo. El guion se reinicia al regresar del primer plano de la sala 50.
+Al entrar en la casa, LS 206 elige una de las imágenes 491 a 493 cada tres pasos del motor. El índice anterior empieza en cero, así que el primer sorteo descarta 491. Cada repetición consume otro sorteo. El guion se reinicia al regresar del primer plano de la sala 50. La primera apertura permite saltar el [primer plano](../research/meathook.md#primer-plano-y-vuelta-a-la-escena) con Escape. El motor procesa SC 49 antes de LS 200 y vuelve a la casa tras 144 pasos. Las aperturas posteriores omiten el primer plano.
 
 Los seis menús de SC 60 también consumen un sorteo por ciclo de espera. Con el loro a la vista, LS 202 muestra la imagen 490 durante una espera de 50 a 150 unidades y la 486 durante tres ciclos. El bloque opcional `@HOOK` guarda la imagen de fondo, los pasos hasta el cambio y el tiempo del loro, incluidos los nueve pasos de la imagen 486. Al cargar partidas antiguas sin ese bloque se inicia una nueva secuencia.
 

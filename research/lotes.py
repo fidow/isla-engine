@@ -36,6 +36,24 @@ def transition(code):
     entry, room, x, y = map(int, match.groups())
     return dict(sala_destino=room, entrada=entry, posicion=None if (x,y)==(-1,-1) else [x,y])
 
+def feature_report(destination):
+    # Una asociación agrupa trabajo de validación, sin certificar las ramas.
+    groups = defaultdict(list)
+    with (base/'cobertura.csv').open(encoding='utf8') as stream:
+        for row in csv.DictReader(stream):
+            if row['estado'] == 'parcial':
+                key = row['fuente_cpp'], row['alcance_parcial']
+                groups[key].append(f"{row['sala_de_archivo']}/{row['bloque']}")
+    with destination.open('w', encoding='utf8', newline='') as stream:
+        out = csv.writer(stream)
+        out.writerow(('bloques', 'fuente_cpp', 'alcance_parcial', 'referencias'))
+        for key, refs in sorted(groups.items(), key=lambda item: (-len(item[1]), item[0])):
+            out.writerow((len(refs), *key, ' '.join(refs)))
+    shared = [len(refs) for refs in groups.values() if len(refs)>1]
+    print(f'{len(groups)} grupos por archivo y comportamiento. '
+          f'{len(shared)} reúnen {sum(shared)} bloques con alcance compartido.')
+
+
 def analyse():
     with (base/'cobertura.csv').open(encoding='utf8') as f:
         rows = list(csv.DictReader(f))
@@ -121,4 +139,13 @@ def report(check):
     print('Entradas sin OC local:', [d for d in data['transiciones'] if not d['entrada_catalogada']])
 
 if __name__ == '__main__':
-    report('--check' in sys.argv)
+    if '--por-funcion' in sys.argv:
+        import argparse
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument('--check', action='store_true')
+        parser.add_argument('--por-funcion', type=Path, required=True)
+        args = parser.parse_args()
+        report(True)
+        feature_report(args.por_funcion)
+    else:
+        report('--check' in sys.argv)

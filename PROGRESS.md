@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.195 · Primer plano al abrir la jaula
+
+El [primer plano de Guybrush](research/meathook.md#primer-plano-y-vuelta-a-la-escena) usa los tiempos del planificador de DOS. Se compararon las seis imágenes y las 48 peticiones de sonido durante 144 pasos. Si se invierte el orden de los guiones en la prueba de DOS, el plano termina tres pasos antes. Escape sólo salta la primera apertura.
+
+Windows superó las 20 pruebas y Chromium verificó la visita a Meathook. Los dos finales conservan los tiempos y ubicaciones de 0.62.194 en Windows y web con VGA y EGA. El informe opcional de research/lotes.py agrupa las 1.141 asociaciones parciales en 474 conjuntos por archivo y comportamiento.
+
 ## 0.62.194 · Escape al reclutar a Meathook
 
 Escape ya no termina el reclutamiento al tocar al loro ni durante «No me lo creo». Funciona desde que Meathook se dirige a la manija. La despedida normal espera dos ciclos completos. En [la rutina original](research/escape_meathook.py) se comprobaron el salto y las tres marcas de progreso que comparten las dos salidas.

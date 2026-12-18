@@ -46,7 +46,11 @@ EN de la sala 48, 008E–00A3, ejecuta LS 201 al volver de la casa, espera dos c
 
 ## Primer plano y vuelta a la escena
 
-En LF 37, SC 49 carga la sala 50 en 0090 y espera la variable 105. LS 200 de la sala 50 cede cinco veces, presenta 607–611 durante dos cesiones cada una, espera 60 unidades, muestra 612 y espera otras 120 unidades. Con la conversión del motor de dos pasos por cesión y 30 pasos por segundo, las imágenes empiezan en los pasos 10, 14, 18, 22, 26 y 60. La prueba vuelve al ave en el paso 120. Son tiempos derivados del listado, pendientes de medición en DOS.
+En LF 37, SC 49 carga la sala 50 en 0090 y espera la variable 105. LS 200 de la sala 50 cede cinco veces, presenta 607–611 durante dos cesiones cada una, espera 60 unidades, muestra 612 y espera otras 120 unidades. Con el intervalo normal, cada ciclo ocupa tres pasos de 30 Hz. Las esperas de 60 y 120 unidades se reanudan al bajar de cero, en 11 y 21 ciclos. Las seis imágenes empiezan en los pasos 15, 21, 27, 33, 39 y 78.
+
+[primer_plano_meathook.py](primer_plano_meathook.py) ejecuta el planificador de DOS con los dos bloques en memoria. Comienza en 0092 de SC 49 y 0000 de LS 200. Al procesar primero SC 49, este ve la nueva variable 105 en el ciclo 48 y se vuelve al ave en el paso 144. Al invertir las ranuras, SC 49 lee el cambio en el mismo ciclo 47 y se vuelve en el paso 141. El motor usa el primer orden. Queda verificar la asignación de ranuras en una partida completa.
+
+Ejecutar `python research/primer_plano_meathook.py build/isla-windows-x64/Release/prueba_debug.exe` para contrastar las imágenes seleccionadas y las peticiones del efecto 7 en cada paso. Se intercepta la orden de sonido antes de mezclar el audio. La prueba también ejecuta la condición del bit 323 y el salto de Escape desde 0033 hasta 009A. Al repetir la apertura, el guion pasa a 00AB sin instalar ese salto.
 
 EX de la sala 50 restituye el área de 144 filas y llama a SC 17 con argumento 2. Las salidas del mapa (63) y de la receta (84) hacen lo mismo y además restablecen los 256 colores y el juego de caracteres. En el motor, `Screen::FullScreen` conserva la cámara, la paleta y las máscaras de oclusión mientras genera una imagen de 320 × 200. Al terminar el dibujo solo permanecen los píxeles. La fuente del panel no cambia durante la lectura.
 

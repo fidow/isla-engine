@@ -258,9 +258,11 @@ struct House:BranchDialogue {
     }
     // Sala 50, LS 200. Cinco cesiones iniciales, dos por imagen y
     // dos esperas de 60 y 120 unidades de 1/60 s. Motor a 30 Hz.
-    static constexpr int reactionStart=5*2,reactionStride=2*2;
-    static constexpr int reactionLast=reactionStart+5*reactionStride+60/2;
-    static constexpr int reactionEnd=reactionLast+120/2;
+    static constexpr int reactionStart=5*cycle,reactionStride=2*cycle;
+    static constexpr int reactionLast=reactionStart+5*reactionStride+isla::ScriptClock::delay(60);
+    // SC 49 consulta Var[105] antes de que LS 200 la escriba en este ciclo.
+    static constexpr int reactionEnd=reactionLast+isla::ScriptClock::delay(120)+cycle;
+    bool skipOpening=false;
     int reactionFrame()const{
         if(tick<reactionStart)return 0;
         if(tick>=reactionLast)return 612;
@@ -276,11 +278,21 @@ struct House:BranchDialogue {
             if(phase==Phase::Join&&join<JoinStep::Handle)return;
             host.path.clear();pages.clear();phase=Phase::LastWord;skipFarewell=true;return;
         }
-        if(phase==Phase::CloseUp)tick=reactionEnd;
-        else pages.clear();
+        if(phase==Phase::Scream||phase==Phase::CloseUp){
+            // SC 49 sólo instala el salto 0033–009A en la primera apertura.
+            if(!seen||phase==Phase::CloseUp)skipOpening=true;
+            return;
+        }
+        pages.clear();
     }
     bool step(Actor& hero,Screen& s,bool fullCrew){
         cageSound=false;
+        if(skipOpening){
+            skipOpening=false;pages.clear();host.path.clear();host.pos={137,139};
+            hero.pose=0;birdDoor.pos.y=76;s.camera=160;
+            seen=true;phase=Phase::Bird;tick=0;
+            return false;
+        }
         if(phase==Phase::Join&&(join==JoinStep::Approach||join==JoinStep::Handle))
             hostWalk.step(host,scene);
         else host.step();
@@ -324,10 +336,14 @@ struct House:BranchDialogue {
             break;
         case Phase::Scream:
             if(host.path.empty()){
+                cageSound=!seen;
                 phase=seen?Phase::Bird:Phase::CloseUp;seen=true;tick=0;hero.pose=0;birdDoor.pos.y=76;
             }
             break;
-        case Phase::CloseUp:if(tick>=reactionEnd){s.camera=160;phase=Phase::Bird;}break;
+        case Phase::CloseUp:
+            if(tick>=reactionEnd){s.camera=160;phase=Phase::Bird;}
+            else cageSound=tick%cycle==0;
+            break;
         // LS 205, 040A–0508. Meathook se va, reaparece en la parte alta y se despide.
         case Phase::Join:
             host.path={{137,140}};phase=Phase::Promise;tick=0;break;
