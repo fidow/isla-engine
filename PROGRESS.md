@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.178 · Visibilidad del navegante en las entradas
+
+La [comparación del traje 92](research/laberinto.md#perfiles-ocultos-por-la-roca) coteja 1.856 dibujos con la rutina VGA de DOS. La roca oculta siete píxeles de la cabeza en la entrada 508 de las piezas 1 y 11. El recorrido reconoce las dos referencias parcialmente ocultas y vuelve a comprobar el perfil al llegar, sin esperar 120 pasos adicionales.
+
+Windows superó las 20 pruebas. Los dos recorridos mantienen las salas de 0.62.177. El jugador automático llega al acantilado 244 pasos antes con Herman y cinco antes con la tripulación. Coinciden los tiempos entre Windows y web con VGA y EGA. Se verificaron las 58 entradas al laberinto.
+
 ## 0.62.177 · El navegante busca la salida durante el cruce
 
 Cuando la pista era un pasadizo, la búsqueda empieza al detenerse Guybrush mientras la cámara se desplaza. Se conserva la salida si sigue siendo accesible al sustituir la otra mitad. La [prueba del planificador](research/laberinto.md#búsqueda-durante-el-cruce) comprueba 60 cruces y 80 secuencias de entrega y giro con el intérprete original. Queda medir qué turnos están libres en una partida completa.

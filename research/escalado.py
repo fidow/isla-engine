@@ -84,7 +84,7 @@ def renderer(lights=None, costume=None, overrides=None):
         expected=bytes(c if c!=255 else costume[8+i] for i,c in enumerate(overrides))
         require(cpu.mem_read(DS+0x7720,16)==expected,('paleta',lights))
     empty=bytes([254 if lights is not None else 0])*(320*144)
-    def draw(raw,scale,flip,x=160,y=72,mask=None,text=None,second=False):
+    def draw(raw,scale,flip,x=160,y=72,mask=None,text=None,second=False,offset=(0,0)):
         cpu.mem_write(0x30000,raw)
         cpu.mem_write(0x40006,empty)
         cpu.mem_write(0x50006,text or bytes(5760))
@@ -98,8 +98,8 @@ def renderer(lights=None, costume=None, overrides=None):
         word(0x555e,0x3000)
         word(0x6230,x)
         word(0x64e8,y)
-        word(0x4f44,0)
-        word(0x4f4c,0)
+        word(0x4f44,offset[0])
+        word(0x4f4c,offset[1])
         word(0x2284,scale)
         word(0x2e90,scale)
         word(0x6f26,int(not flip))

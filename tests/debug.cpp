@@ -385,7 +385,56 @@ static int reorientarCuevas(){
     }
     return 0;
 }
+// Comparación con el dibujante DOS en research/perfiles_cuevas.py.
+// Conservar los índices del traje, incluido el negro opaco, sin el fondo.
+static int perfilesCuevas(bool dump){
+    unsigned combined=2166136261u;
+    using namespace lookout;
+    using namespace lookout::departure;
+    Color palette[256]{};
+    for(int i=0;i<256;++i)palette[i]=i?i:256;
+    auto& room=maze::scene;
+    Font font{};
+    auto screen=std::make_unique<Screen>(palette,room.mask,font);
+    Catacombs m;
+    for(int l=1;l<=10;++l)for(int r=11;r<=18;++r){
+        if(m.piece(l).group!=m.piece(r).group)continue;
+        m.left=l;m.right=r;m.rebuild();
+        if(m.doors.size()==3)continue;
+        for(auto& o:m.doors){
+            if(m.crossing(o.id))continue;
+            Point pos=o.id==538?Point{585,53}:walkTarget(m.map,o.approach).point;
+            const auto& area=m.map.areas.at(nearest(m.map,pos).area);
+            int scale=room.actorScale(area,pos.y);
+            screen->camera=pos.x>=320?320:0;
+            screen->background(room.background,0);
+            m.drawPieces(*screen);
+            Actor actor{navigator,pos,Front,{}};
+            if(dump)std::printf("%d %d %d %d %d %d %d",l,r,o.id,pos.x,pos.y,scale,int(area.depth));
+            for(auto facing:{Left,Right,Front,Back})for(int frame=0;frame<8;++frame){
+                actor.facing=facing;
+                screen->pixels.fill(0);
+                actor.render(*screen,0,scale,area.depth,false,&navigator,12,0,5*frame);
+                unsigned hash=2166136261u;
+                for(unsigned i=0;i<320*144;++i)if(auto p=screen->pixels[i]){
+                    hash=(hash^i)*16777619u;
+                    hash=(hash^p)*16777619u;
+                }
+                combined=(combined^hash)*16777619u;
+                if(dump)std::printf(" %08x",hash);
+            }
+            if(dump)std::puts("");
+        }
+    }
+    if(!dump&&combined!=0xc2afbba6u){
+        std::fprintf(stderr,"Traje 92 en las 58 entradas: %08x\n",combined);
+        return 1;
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--perfiles-cuevas")return perfilesCuevas(true);
+    if(argc==1&&perfilesCuevas(false))return 1;
     if(argc==2&&std::string_view(argv[1])=="--reorientar-cuevas")return reorientarCuevas();
     if(argc==2&&std::string_view(argv[1])=="--rumbo-cuevas")return rumboCuevas();
     if(argc==2&&std::string_view(argv[1])=="--sonda-cuevas")return sondaCuevas();

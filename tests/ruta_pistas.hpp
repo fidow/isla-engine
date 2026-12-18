@@ -56,14 +56,33 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
                 if(visible(frame,*model,144,xmin,xmax))return true;
             }
         }
+        // Dos entradas recortan el perfil frontal. Construir los patrones
+        // desde el arte estático, sin preguntar qué sala o puerta está activa.
+        if(!flip&&xmin==0&&xmax==Screen::width){
+            struct Entrance { int id; Point origin,foot; int scale; };
+            using namespace lookout::departure;
+            for(auto entry:{Entrance{508,{144,24},{164,56},180},
+                            Entrance{507,{272,24},{293,55},179}}){
+                const auto& bitmap=maze::layers.at(entry.id).first;
+                if(!bitmap.localMask)continue;
+                model->composed.clear();
+                model->overlayMask(*bitmap.localMask,entry.origin);
+                model->pixels.fill(0);
+                model->draw(suit.atlas,suit.cells.at(cell),entry.foot,false,entry.scale,0,1);
+                int matched=0;
+                for(int i=0;i<320*144;++i)if(auto p=model->pixels[i]){
+                    if(p!=frame.pixels[i]){matched=0;break;}
+                    ++matched;
+                }
+                if(matched>0)return true;
+            }
+        }
         return false;
     };
     // La animación de búsqueda empieza como el giro al fondo. La cabeza
     // solo indica un rumbo cuando mantiene el mismo perfil al terminar.
     bool fromDoor=profile(3,224,320,true);
-    // Si no se distingue el perfil inicial, dar tiempo a la búsqueda antes
-    // de consultar la indicación hablada desde el inventario.
-    if(!fromDoor&&!profile(7))r.run(120);
+    if(!fromDoor)r.check(profile(7),"Ver al navegante de frente al llegar");
     auto settle=[&](bool reflected){
         constexpr int cells[]={51,3,7,11};
         int previous=-1,stable=0;
