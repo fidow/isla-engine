@@ -37,6 +37,26 @@ int main(int argc,char** argv){
         }
         return 0;
     }
+    if(argc==2&&std::string_view(argv[1])=="--desvio"){
+        static Mirador sample;
+        int x,y,face,tx,ty,cycles,u,v;
+        while(std::cin>>x>>y>>face>>tx>>ty>>cycles>>u>>v){
+            sample.hero.pos={x,y};
+            sample.hero.facing=Direction(face);
+            sample.exploreLookout();
+            sample.click({tx,ty+16});
+            for(int i=0;i<cycles*3;++i)sample.step();
+            CHECK(!sample.hero.path.empty())
+            sample.click({u,v+16});
+            for(int i=0;!sample.hero.path.empty();++i){
+                CHECK(i<90)
+                for(int n=0;n<3;++n)sample.step();
+                std::cout<<sample.hero.pos.x<<' '<<sample.hero.pos.y<<' '<<int(sample.hero.facing)<<' ';
+            }
+            std::cout<<'\n';
+        }
+        return 0;
+    }
     if(argc==2&&std::string_view(argv[1])=="--paseo"){
         static Mirador sample;
         int x,y;
@@ -164,5 +184,27 @@ int main(int argc,char** argv){
     CHECK((isla::walkTarget(walkmap,{239,134}).point==Point{241,132}))
     CHECK(isla::walkTarget(walkmap,{258,91}).area==4)
     CHECK(isla::walkTarget(walkmap,{258,91},1).area==1)
+    walk.hero.pos={160,106};
+    walk.exploreLookout();
+    walk.click({198,122});
+    for(int i=0;i<3;++i)walk.step();
+    CHECK((walk.hero.pos==Point{167,106}))
+    walk.click({167,122});
+    for(int i=0;i<3;++i)walk.step();
+    CHECK((walk.hero.pos==Point{175,106}))
+    for(int i=0;i<9;++i){
+        walk.click({198,122});
+        walk.step();
+    }
+    CHECK((walk.hero.pos==Point{197,106}))
+    walk.hero.pos={160,106};
+    walk.exploreLookout();
+    walk.click({309,90});
+    for(int i=0;i<3;++i)walk.step();
+    walk.click({199,122});
+    for(int i=0;i<15;++i)walk.step();
+    CHECK((walk.hero.pos==Point{199,106}&&!walk.hero.path.empty()))
+    for(int i=0;i<3;++i)walk.step();
+    CHECK(walk.hero.path.empty()&&walk.hero.facing==Right)
     if(!positions)std::cout<<pages<<" pages, "<<ticks<<" ticks\n";
 }

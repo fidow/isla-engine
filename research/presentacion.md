@@ -89,3 +89,13 @@ CE06 intercambia los ejes cuando la pendiente absoluta es mayor o igual a uno. C
 [El ensayo](destinos.py) ejecuta CAE2 para el protagonista ordinario en los 46.080 puntos del mirador. Añade muestras de esquinas, su entorno y una cuadrícula en los demás mapas BX. Contrasta tanto el identificador de zona como las coordenadas. No incluye las clases especiales que ignoran los caminos ni cambios de banderas durante la marcha.
 
 En la introducción la escena empieza 16 píxeles por debajo del borde superior. Al pulsar V, el controlador de la aventura toma el control y la escena empieza en la fila cero. [La prueba de Chromium](../tests/presentacion.py) envía el clic por el lienzo y comprueba la posición guardada. La prueba aislada de Mirador usa el margen de la introducción.
+
+## Interrupciones de la marcha
+
+En BDD6–BDFD, si el actor ya está caminando y la orden conserva el destino proyectado y la orientación solicitada, la ejecución vuelve sin sustituir el tramo. En BDFF–BE22 ocurre lo mismo al señalar los pies del actor sin pedirle que gire. Los clics normales del mirador no fuerzan una orientación final. Una orden distinta sustituye el destino y conserva la zona actual.
+
+[El ensayo de desvíos](desvio.py) parte de diez trayectos con las cuatro orientaciones iniciales. Después de cada ciclo previo a la llegada guarda registros y datos del actor. Desde el mismo estado ejecuta doce segundas órdenes, incluidas la repetición del destino, la posición actual, el regreso al origen y varios puntos de cruce. Las posiciones señaladas se proyectan antes de comprobar si coinciden. El ensayo compara las coordenadas y la orientación después de cada ciclo hasta que termina la orden.
+
+Un caso límite parte de (160, 106) hacia (309, 74). Tras el primer ciclo se ordena ir a (199, 106). C0BE recibe ese punto dos veces, primero como límite entre las zonas 0 y 2 y después como destino. La posición ya es definitiva en el quinto ciclo desde la segunda orden. El estado de marcha pasa de 8 a 0 en el sexto, sin girar.
+
+La prueba con el navegador envía cien clics consecutivos hacia (175, 106) y comprueba la posición guardada. No se simulan las interrupciones de teclado ni las órdenes con orientación explícita de los guiones en este ensayo.

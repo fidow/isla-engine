@@ -11,8 +11,13 @@ class Mirador {
     isla::AreaPath trail;
 protected:
     void walkTo(Point goal){
+        auto finish=walkTarget(walkmap,goal,trail.destination);
+        // BDD6–BE22. No se pierde el avance fraccionario al repetir
+        // el destino ni al señalar la posición actual durante la marcha.
+        if(finish.area<0||finish.point==hero.pos||
+           (!hero.path.empty()&&finish.point==hero.path.back()))return;
         approach={};hero.walkFrame=-1;
-        hero.path=trail.plan(walkmap,hero.pos,goal);
+        hero.path=trail.plan(walkmap,hero.pos,finish);
         hero.tick=hero.pose=0;
     }
     void moveLookout(){
@@ -105,6 +110,7 @@ public:
         resetLookoutPath();
     }
     void resetLookoutPath(){
+        hero.path.clear();
         approach={};hero.walkFrame=-1;
         trail={};
         trail.current=trail.destination=nearest(walkmap,hero.pos).area;

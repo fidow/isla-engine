@@ -107,6 +107,13 @@ with sync_playwright() as pw:
     slope=save(page,38)
     assert slope==(272,87),slope
     print('OK clic en la pendiente del mirador',slope)
+    # Repetir la orden antes de que transcurran los tres pasos de un ciclo.
+    box=page.locator('canvas').bounding_box()
+    for _ in range(100):
+        page.mouse.click(box['x']+175*3+1,box['y']+106*3+1)
+        page.wait_for_timeout(35)
+    assert save(page,38)==(175,106)
+    print('OK marcha con clics repetidos')
     def speed():
         return page.evaluate('Module._text_speed(0)')
     assert speed()==6

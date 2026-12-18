@@ -79,6 +79,11 @@ struct WalkCycle {
                 updateLayers(actor,3);
                 return;
             }
+            if(actor.path.size()==1&&actor.path.front()==actor.pos){
+                // Llegada al destino en el propio borde. No hay un giro adicional.
+                phase=-3;
+                return;
+            }
             // Al reanudar la ruta, DOS repite la acción de marcha si la última
             // orden de animación fue empezar o terminar una frase.
             if(actor.gesture.sinceWalk)restart=true;

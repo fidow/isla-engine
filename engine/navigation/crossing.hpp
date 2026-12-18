@@ -45,10 +45,9 @@ struct AreaPath {
     struct Leg {int area;bool boundary;};
     std::deque<Leg> legs;
 
-    std::deque<Point> plan(const WalkMap& map,Point from,Point to){
+    std::deque<Point> plan(const WalkMap& map,Point from,Projection finish){
         legs.clear();
         if(current<0)current=nearest(map,from).area;
-        auto finish=walkTarget(map,to,destination);
         if(finish.area<0)return {};
         destination=finish.area;
         std::deque<Point> path;
@@ -70,7 +69,9 @@ struct AreaPath {
             from=gate->point;
             area=next;
         }
-        if(finish.point!=from){
+        // Si el último borde coincide con el destino, DOS emite también
+        // la orden final sin desplazamiento dentro de la nueva zona.
+        if(finish.point!=from||!legs.empty()){
             path.push_back(finish.point);
             legs.push_back({destination,false});
         }

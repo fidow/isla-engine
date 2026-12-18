@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.151 · Cambios de destino durante la marcha
+
+El mirador mantiene el movimiento al señalar el mismo destino o los pies del protagonista. La [prueba de desvíos](research/presentacion.md#interrupciones-de-la-marcha) compara también la orientación. Al detenerse sobre un punto de cruce se respeta el ciclo final sin desplazamiento que registra el original al emitir la misma coordenada dos veces.
+
+Con 7.536 segundas órdenes coinciden posición y orientación durante 74.976 ciclos. Windows superó las 18 pruebas. Chromium confirmó que cien clics repetidos permiten alcanzar el destino y guardar. También se verificaron el regreso al mirador y el diálogo del vigía. Los 503 cambios de sala y sus tiempos coinciden entre Windows y web con ambas paletas y respecto a 0.62.150.
+
+Queda contrastar las órdenes de marcha que fijan una orientación al llegar.
+
 ## 0.62.150 · Clics fuera del camino
 
 El mirador resuelve las pendientes con divisiones enteras. La [prueba de destinos](research/presentacion.md#clics-fuera-del-camino) compara zona y punto. En 0.62.149 el ensayo aislado usaba los cruces nuevos pero al pulsar V el controlador de la aventura aún usaba la ruta anterior. Ahora comparte la marcha con la introducción y reinicia la zona al entrar, cargar o saltar desde depuración.
