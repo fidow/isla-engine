@@ -223,11 +223,19 @@ Ejecutar `python -B research/ritmo_navegante.py build/isla-windows-x64/Release/p
 
 En 16 ciclos por combinación se observan 384 ciclos del original. Se comparan las cuatro capas al inicio y en los dos pasos intermedios de cada ciclo, en total 4.608 valores del motor. La firma de regresión es `95c66107`. Desde 0.62.179 la búsqueda y el giro avanzan cada tres pasos a 30 Hz. De frente, la búsqueda repite las celdas 7, 53, 3, 49, 11, 50, 51 y 52. La indicación hacia la izquierda llega a la última celda en el paso 30, a la derecha en el 18, al frente en el 24 y al fondo en el 12.
 
-La comparación parte de un actor quieto al que se acaba de dar la orden. No fija la fase del ciclo al interrumpir una marcha ni el momento de cambiar de traje. Las partidas completas cubren entradas de frente e indicaciones laterales.
+La comparación parte de un actor quieto al que se acaba de dar la orden. El momento de cambiar de traje queda pendiente. Las partidas completas cubren entradas de frente e indicaciones laterales.
 
 ## Dirección en las curvas
 
 [LS 207](../src/salas/DISK_0006/LE/LF_0039/RO/LS_0207.sc) coloca a los actores auxiliares 10 y 11 en la posición de Guybrush. Entre 0058 y 009C solo las cuevas 507 a 510 fuerzan la dirección 3 cuando la distancia es como máximo 25. La cueva fija 538 y los dos pasos 905 y 906 omiten esa rama. En 009F se ordena caminar al actor 11 con velocidad (8,2). Tras tres cesiones del guion, el actor 10 se orienta hacia el 11 y la variable 273 recibe el resultado.
+
+### Marcha e interrupciones del giro
+
+Ejecutar `python -B research/marcha_navegante.py build/isla-windows-x64/Release/prueba_debug.exe`. En el traje 92 la acción 2 dibuja a Guybrush con la cabeza integrada en el cuerpo. Suspende el dibujo de las capas 1, 2 y 3. La rutina de animación sigue avanzando por sus secuencias. La acción 3 vuelve a mostrarlas. Si la orientación cambia, D8F3 llama a DA48 para volver al inicio de las capas afectadas antes de escribir la nueva orientación en 4E25.
+
+La [sonda](marcha_navegante.py) arranca la búsqueda 12, deja pasar dos ciclos, inicia la marcha y vuelve al reposo. Cruza las cuatro orientaciones iniciales con las cuatro finales y cinco duraciones. Para los doce cambios de orientación también prueba girar después de dos ciclos de marcha. Las 140 secuencias suman 1.744 ciclos de DOS y 5.232 pasos del motor con firma `be5f04d7`. Las órdenes se dan directamente a la rutina del traje. En el motor se mantiene la búsqueda activa para poder observar en qué celda reaparece la cabeza al parar.
+
+Por separado se ejecutan 32 marchas de ida y vuelta con BD0C y B81C desde (484,56) en la zona 49. Se observa el giro real de las capas, incluso si hay dos cambios antes de pintar. En 504 ciclos se comprueban las capas visibles y la fase de la cabeza al llegar. Es un control del comportamiento original. Falta comparar la trayectoria del protagonista y los tiempos de emisión de cada orden durante una partida completa.
 
 ### Comprobación en la copia DOS
 

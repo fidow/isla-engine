@@ -196,7 +196,7 @@ struct PlazaGate {
         }else if(answersGreeting(id))refusal(text,order);
     }
     void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,
-              const VillageVisit& tribe,bool follows,const CaveLighting& lights,bool holding,bool visitorBusy=false,int headTick=0)const{
+              const VillageVisit& tribe,bool follows,const CaveLighting& lights,bool holding,bool visitorBusy=false,Actor::OverlayTime guideTime=0)const{
         auto& room=*findRoom(int(l));
         s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
         s.palette=room.colors;
@@ -237,7 +237,7 @@ struct PlazaGate {
                 body.render(s,0,scale,area.depth,false,nullptr,11,0,5*age);
             }else Actor{earKey,hero.pos,Front,{},5*age,pose}.render(s,0,scale,area.depth);
         }else if(l==L::HellHall&&holding)
-            hero.render(s,0,scale,area.depth,!text.empty(),&navigator,hero.path.empty()?13+Right:17,0,Actor::OverlayTime::script(headTick));
+            hero.render(s,0,scale,area.depth,!text.empty(),&navigator,hero.path.empty()?13+Right:17,0,guideTime);
         else hero.render(s,0,scale,area.depth,!text.empty()&&text.current().voice==Voice::Player&&text.current().pose!=7);
         if(visitorBusy&&(text.empty()||text.current().pose==7))return;
         if(!text.empty()&&text.current().voice==Voice::Other&&l==L::Plaza&&latched)

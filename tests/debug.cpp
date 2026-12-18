@@ -448,7 +448,36 @@ static int ritmoNavegante(bool dump){
     if(!dump&&checksum!=0x95c66107u)return 1;
     return 0;
 }
+// Mismo calendario de órdenes que research/marcha_navegante.py.
+// Mantener la búsqueda activa para observar su fase al volver al reposo.
+static int marchaNavegante(bool dump){
+    using namespace lookout::departure;
+    using namespace isla;
+    unsigned checksum=2166136261u;
+    for(int first=0;first<4;++first)for(int last=0;last<4;++last)
+    for(int redirect=0;redirect<=int(first!=last);++redirect)for(int duration:{1,2,4,7,9}){
+        Catacombs maze;
+        maze.equipped=true;maze.turn.action=12;
+        Actor hero{navigator,{484,56},Direction(first),{}};
+        int stop=2+duration+2*redirect;
+        for(int tick=0;tick<ScriptClock::cycles(stop+5);++tick){
+            bool moving=!hero.path.empty();
+            if(tick==ScriptClock::cycles(2))hero.path.push_back({520,56});
+            if(tick==ScriptClock::cycles(2+2*redirect))hero.facing=Direction(last);
+            if(tick==ScriptClock::cycles(stop))hero.path.clear();
+            maze.animateHead(lookout::Location::Maze,hero,moving);
+            auto time=maze.guideTime(12,hero);
+            auto cells=hero.sampleLayers(navigator,0,false,12,0,{},true,time);
+            if(dump)std::printf("%d %d %d %d %d %d %d %d %d\n",first,last,duration,redirect,tick,
+                               cells[0],cells[1],cells[2],cells[3]);
+            for(int i=0;i<4;++i)checksum=(checksum^unsigned(cells[i]))*16777619u;
+        }
+    }
+    return !dump&&checksum!=0xbe5f04d7u;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--marcha-navegante")return marchaNavegante(true);
+    if(argc==1&&marchaNavegante(false)){std::fputs("SC 109: capas de marcha\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--ritmo-navegante")return ritmoNavegante(true);
     if(argc==1&&ritmoNavegante(false)){std::fputs("SC 109: cadencia del navegante\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--perfiles-cuevas")return perfilesCuevas(true);

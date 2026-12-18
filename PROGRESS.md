@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.180 · La cabeza del navegante durante la marcha
+
+El traje de marcha ya incluye la cabeza. Mientras Guybrush camina, el motor oculta la capa independiente y conserva su avance para que reaparezca al parar. Un cambio de orientación reinicia la animación. Se contrastan [140 secuencias](research/laberinto.md#marcha-e-interrupciones-del-giro) y se comprueba por separado la llegada en 32 marchas de DOS.
+
+Windows superó las 20 pruebas. Los dos finales conservan las salas y tiempos de 0.62.179. Las rutas coinciden en Windows y web con VGA y EGA. Se comprobaron las 58 entradas al laberinto, los 1.856 dibujos y los 5.232 pasos de marcha, giro y reposo.
+
 ## 0.62.179 · Velocidad del giro del navegante
 
 La búsqueda y el giro de la cabeza avanzan cada tres pasos a 30 Hz. Antes duraban cinco pasos por imagen. La [prueba de cadencia](research/laberinto.md#cadencia-del-giro) contrasta seis acciones y cuatro orientaciones en 384 ciclos de DOS. El cuerpo mantiene su propio reloj. La fase exacta al interrumpir la marcha queda pendiente.

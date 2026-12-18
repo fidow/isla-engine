@@ -89,7 +89,7 @@ struct Catacombs {
     }
     // SC 109 arranca la pista de la cabeza al detenerse o cambiar de rumbo.
     // El reloj del cuerpo puede llevar muchos pasos al llegar a la puerta.
-    int headPose=0,headTick=0;
+    int headPose=0,headTick=0,strideTick=-1;
     Direction headFacing=Front;
     int guidePose(L room,const Actor& hero)const{
         if(!equipped)return 0;
@@ -99,15 +99,22 @@ struct Catacombs {
         return facing>3?12:13+facing;
     }
     void animateHead(L room,const Actor& hero,bool wasMoving){
-        if(!equipped||(!here(room)&&room!=L::HellHall)){headPose=headTick=0;return;}
+        if(!equipped||(!here(room)&&room!=L::HellHall)){headPose=headTick=0;strideTick=-1;return;}
         int next=guidePose(room,hero);
-        if(next!=headPose||hero.facing!=headFacing||(wasMoving&&hero.path.empty()))headTick=0;
+        // El cuerpo inicia la marcha por separado. La pista oculta de
+        // la cabeza sigue avanzando hasta que la acción 3 la hace visible.
+        if(hero.path.empty())strideTick=-1;
+        else if(!wasMoving||strideTick<0||hero.facing!=headFacing)strideTick=0;
+        else if(strideTick<1000000000)++strideTick;
+        if(next!=headPose||hero.facing!=headFacing)headTick=0;
         else if(headTick<1000000000)++headTick;
         headPose=next;
         headFacing=hero.facing;
     }
-    int headAge(int pose,const Actor& hero)const{
-        return headPose==pose&&headFacing==hero.facing?headTick:0;
+    Actor::OverlayTime guideTime(int pose,const Actor& hero)const{
+        int age=headPose==pose&&headFacing==hero.facing?headTick:0;
+        int stride=hero.path.empty()?-1:std::max(0,strideTick);
+        return Actor::OverlayTime::script(age,stride);
     }
     // Bit 545 se comparte entre el primer uso (SC107) y la entrada (LS212).
     bool explained=false,emptySearchSeen=false,watchHall=false;
@@ -118,7 +125,7 @@ struct Catacombs {
     }
     bool handlingGuide()const{return stowDelay||searchTicks;}
     void putAway(){
-        turn={};equipped=false;headPose=headTick=0;watchHall=false;hintDelay=stowDelay=searchTicks=0;
+        turn={};equipped=false;headPose=headTick=0;strideTick=-1;watchHall=false;hintDelay=stowDelay=searchTicks=0;
     }
     int indication(Point pos,bool moving=false)const{
         if(searching()||pan||moving)return 4;
@@ -579,7 +586,7 @@ struct Catacombs {
         int scale=r.actorScale(area,hero.pos.y);
         int pose=guidePose(l,hero);
         hero.render(s,0,scale,area.depth,!text.empty(),equipped?&navigator:nullptr,
-                    pose,0,Actor::OverlayTime::script(headAge(pose,hero)));
+                    pose,0,guideTime(pose,hero));
         if(pan)return;
         if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-48,text.current().voice==Voice::Other?6:15);
         else{

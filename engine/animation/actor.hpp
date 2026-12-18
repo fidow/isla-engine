@@ -53,11 +53,12 @@ struct Actor {
     // Las animaciones temporizadas por el guion pueden avanzar a un ritmo
     // distinto del cuerpo. El valor negativo conserva el reloj del actor.
     struct OverlayTime {
-        int frame;
+        int frame,stride=-1;
         constexpr OverlayTime(int age):frame(age<0?-1:age/5){}
-        static constexpr OverlayTime script(int age){
+        static constexpr OverlayTime script(int age,int strideAge=-1){
             OverlayTime time{-1};
             if(age>=0)time.frame=age/ScriptClock::cycles(1);
+            if(strideAge>=0)time.stride=strideAge/ScriptClock::cycles(1);
             return time;
         }
     };
@@ -95,7 +96,7 @@ struct Actor {
         apply(1);
         if(includeMovement){
             if(path.empty())apply(3);
-            else apply(2,-1,walkFrame);
+            else if(overlayTick.stride<0)apply(2,-1,walkFrame);
         }
         if(gesture.action)apply(gesture.action,-1,std::max(0,gesture.steps)/3,gesture.replaced);
         else if(talking)apply(4);
@@ -107,6 +108,9 @@ struct Actor {
         if(overlay)apply(overlay,-1,overlayTick.frame);
         if(expression)apply(expression);
         for(int action:extra)apply(action);
+        // En los trajes con marcha temporizada, la acción 2 suspende las
+        // capas indicadas incluso si otra orden actualiza su fotograma.
+        if(includeMovement&&!path.empty()&&overlayTick.stride>=0)apply(2,-1,overlayTick.stride);
         return layers;
     }
     // Varios personajes pueden compartir un atlas con series de acciones y colores distintos.

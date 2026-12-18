@@ -538,7 +538,9 @@ struct Landing {
         }
         if(PlazaGate::here(where)){
             bool present=where==Location::Plaza&&atlas.visitor.phase!=HermanVisit::Waiting;
-            atlas.gate.draw(s,where,hero,actions,text,atlas.tribe,visit.fed==5,lights,atlas.caves.equipped,present&&atlas.visitor.busy(),atlas.caves.headTick);
+            auto time=atlas.caves.guideTime(atlas.caves.guidePose(where,hero),hero);
+            atlas.gate.draw(s,where,hero,actions,text,atlas.tribe,visit.fed==5,lights,
+                            atlas.caves.equipped,present&&atlas.visitor.busy(),time);
             if(present)atlas.visitor.draw(s,false,text,actions);
             return;
         }
