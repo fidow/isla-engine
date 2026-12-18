@@ -49,24 +49,44 @@ def tables(vm, exe):
 
 
 def motion(vm, row):
-    table(vm, row)
-    # C442 usa el bit 15 y toma la altura actual antes de aplicar el paso.
-    vm.cpu.mem_write(vm.DS+0x6fb2, pack('<HH', 0, 0x4200))
+    from marcha import walk, order
+    from unicorn import UC_HOOK_CODE
+    from unicorn.x86_const import UC_X86_REG_SP
+    from struct import unpack
+    scale = table(vm, row)
+    goals = []
+
+    def setup(actor):
+        nonlocal vm
+        vm = actor
+        cpu = vm.cpu
+        # BX ocupa 42000. Mantener SA en otro segmento durante las cuatro órdenes.
+        cpu.mem_write(0x43006, scale)
+        cpu.mem_write(vm.DS+0x6fb2, pack('<HH', 0, 0x4300))
+        cpu.mem_write(vm.DS+0x38c4, pack('<H', 32768))
+
+        def target(cpu, address, size, data):
+            sp = cpu.reg_read(UC_X86_REG_SP)
+            goals.append(unpack('<hh', cpu.mem_read(0x30004+sp, 4)))
+
+        cpu.hook_add(UC_HOOK_CODE, target, begin=0xc0be, end=0xc0be)
+        return lambda: goals[-1]
+
     point = (320, 72)
-    # Los portales corresponden a la ruta C++ actual. Se contrasta el avance
-    # de cada tramo, no la selección de los portales por el planificador.
-    for goals in (((258,91),(257,92)), ((243,106),(199,106),(154,106)),
-                  ((199,106),(244,106)), ((233,115),(256,166))):
+    # LS 203. El destino de cada objeto se entrega sin proyectar.
+    for i, (x, y) in enumerate(((257,92),(141,98),(244,106),(263,164))):
+        goals.clear()
+        if i == 0:
+            samples = walk(point[0], x, 2, point[1], y, setup=setup, room=38, zone=4)
+        else:
+            samples = order(vm, x, y, lambda: goals[-1])
         frames = []
-        for goal in goals:
-            trace = vm.trace(*point, *goal, -32768)
-            next(trace)
-            for i, (x, y, _, _) in enumerate(trace):
-                # El último paso sobre el portal comparte ciclo con el primero
-                # del siguiente tramo. Solo hay tres muestras por ciclo.
-                if i or not frames:
-                    frames.extend([(*point, *goal)]*3)
-                point = x, y
+        goal = goals[0]
+        for px, py, _, zone, _, next_goal in samples:
+            frames.extend([(*point, *goal)]*3)
+            point, goal = (px, py), next_goal
+        require(zone == (4,0,2,3)[i], (i, zone))
+        print('LS 203', goals, len(samples), 'ciclos, zona', zone)
         yield frames
 
 

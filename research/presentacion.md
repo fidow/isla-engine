@@ -56,3 +56,16 @@ EN ejecuta el guion 17 con el parámetro 1, fija la pantalla de 0 a 200 en 0006 
 LS 200 oculta el cursor y desactiva la entrada normal. En 0009–0012 inicia el sonido indicado por la variable 81 y consulta si sigue sonando. SC 1 de la sala 10 asigna a esa variable el tema 154 si la tarjeta de sonido vale 4 y el 104 en la otra rama (041C, 0437 y 0499).
 
 La correspondencia es parcial. El motor usa el tema 104 y consulta el fin previsto de la pista cada tres pasos. El primer ciclo que cubre los 4.924 intervalos a 464 Hz termina en el paso 321. Así se puede avanzar incluso sin dispositivo de audio. No consulta el estado de reproducción del controlador original ni selecciona el tema 154. El modo de capítulo del motor restringe las acciones y admite avanzar con un clic o con Esc. Queda contrastar el cursor, el guion 17 y la sincronización exacta con el audio original.
+
+## Caminatas de la introducción
+
+SC 1 en 0E37 coloca al protagonista en (320, 72). El [ensayo](profundidad.py) parte de esa posición en la zona 4. Carga BX y SA por separado y entrega a BD0C los destinos de LS 203 sin proyectarlos. El bucle B81C–B83D ejecuta cada ciclo. Al entrar en C0BE se leen las coordenadas del siguiente tramo en la pila. Se conserva la misma instancia para las cuatro órdenes, sin simular los gestos ni el diálogo intermedio.
+
+| Orden | Destinos que recibe C0BE | Ciclos | Zona al parar |
+|---|---|---:|---:|
+| 0011 | (257, 92) | 12 | 4 |
+| 0038, objeto 498 | (258, 91), (243, 106), (199, 106), (154, 106) | 19 | 0 |
+| 023F | (199, 106), (244, 106) | 11 | 2 |
+| 02C0, objeto 494 | (233, 115), (256, 166) | 30 | 3 |
+
+Al terminar la primera orden, 4F55 conserva 4 y 3109 contiene 1. Si se calcula de nuevo la zona por proximidad en (257, 92), se pierde el primer tramo hacia el vigía. El motor mantiene el área de partida para esa segunda orden. La comprobación cubre las posiciones y los destinos a 30 Hz. Queda determinar cuándo conserva la zona el planificador para otros clics cerca de una frontera.

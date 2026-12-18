@@ -25,10 +25,10 @@ class Original:
         size=4 if fmt=='i' else 2
         return unpack_from('<'+fmt,self.cpu.mem_read(self.DS+base+size,size))[0]
 
-    def run(self,start,end):
+    def run(self,start,end,limit=4000):
         c=self.cpu
         c.reg_write(UC_X86_REG_CS,0)
-        c.emu_start(start,end,count=4000)
+        c.emu_start(start,end,count=limit)
         require(c.reg_read(UC_X86_REG_CS)==0 and c.reg_read(UC_X86_REG_IP)==end,hex(start))
 
     def trace(self,x,y,tx,ty,scale=255,sx=8,sy=2):

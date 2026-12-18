@@ -19,9 +19,6 @@ def walk(x,tx,face,y=121,ty=121,direct=False,setup=None,*,room=83,zone=None):
     w(0x5be8,room)
     w(0x3d1c,x)
     w(0x3d90,y)
-    w(0x563c,tx)
-    w(0x59e4,ty)
-    byte(0x2283,255)
     if direct:
         # Reproducir las dos altas de clase de Stan en el actor de la sonda.
         script=(ROOT/'src/salas/DISK_0002/LE/LF_0083/RO/LS_0200.sc').read_text('latin1')
@@ -41,11 +38,22 @@ def walk(x,tx,face,y=121,ty=121,direct=False,setup=None,*,room=83,zone=None):
     byte(0x3109,zone)
     c.reg_write(UC_X86_REG_SP,0xf000)
     paint=setup(o) if setup else None
-    o.run(0xbd0c,0xbe7a)
+    return order(o,tx,ty,paint)
+
+def order(o,tx,ty,paint=None):
+    # Reutilizar la posición y la zona que dejó la última orden.
+    c=o.cpu
+    def read(addr):return c.mem_read(o.DS+addr,1)[0]
+    c.mem_write(o.DS+0x2e92,bytes([1]))
+    c.mem_write(o.DS+0x2283,bytes([255]))
+    c.mem_write(o.DS+0x563c,pack('<h',tx))
+    c.mem_write(o.DS+0x59e4,pack('<h',ty))
+    c.reg_write(UC_X86_REG_SP,0xf000)
+    o.run(0xbd0c,0xbe7a,limit=50000)
     out=[]
     for i in range(70):
         c.reg_write(UC_X86_REG_SP,0xf000)
-        o.run(0xb81c,0xb83d)
+        o.run(0xb81c,0xb83d,limit=50000)
         out.append((o.read(0x3d1a),o.read(0x3d8e),read(0x4e25),read(0x4f55),read(0x4dcf)))
         if paint:out[-1]+=(paint(),)
         if not read(0x4dcf):break

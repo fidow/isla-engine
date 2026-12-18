@@ -30,10 +30,10 @@ inline Projection nearest(const WalkMap& map,Point p,int only=-1){
     }
     return best;
 }
-inline std::deque<Point> route(const WalkMap& map, Point from,Point to){
+inline std::deque<Point> route(const WalkMap& map, Point from,Point to,int current=-1){
     const auto finish=nearest(map,to);
-    int current=nearest(map,from).area;
-    if(current<0)return {};
+    if(current<0)current=nearest(map,from).area;
+    if(current<0||current>=int(map.areas.size()))return {};
     std::deque<Point> path;
     for(int steps=0;current!=finish.area;++steps){
         if(steps>=int(map.areas.size())||current>=int(map.routes.size()))return {};

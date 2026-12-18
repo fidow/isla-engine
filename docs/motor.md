@@ -12,7 +12,7 @@ El campo `scale` de cada zona puede indicar una escala fija o seleccionar con el
 
 En la introducción del mirador, cada tres pasos a 30 Hz se actualiza la marcha con la escala de la altura anterior al movimiento. El dibujo usa la altura resultante. Se conservan las fracciones dentro del tramo y se reinician al pasar al siguiente. En el editor se comparte el cálculo de escala, pero la vista previa general de rutas sigue utilizando su propio ritmo.
 
-[La comparación de profundidad](../research/profundidad.py) lee los bloques SA y ejecuta DD5D–DDA1 de la copia de referencia. Contrasta las 200 alturas de cada una de las 42 tablas variables con C++ y Python. Para el movimiento usa C442–C467 dentro del avance original con la tabla de la sala 38 y los puntos de paso del motor. Comprueba las posiciones en los 210 pasos de las cuatro caminatas. La elección de fronteras por el planificador de DOS se investiga por separado.
+[La comparación de profundidad](../research/profundidad.py) lee los bloques SA y ejecuta DD5D–DDA1 de la copia de referencia. Contrasta las 200 alturas de cada una de las 42 tablas variables con C++ y Python. En el mirador se entregan los cuatro destinos de LS 203 al planificador de DOS con la tabla de la sala 38. El ensayo conserva la zona entre órdenes y registra cada tramo en C0BE. Compara los destinos intermedios y la posición del protagonista durante 216 pasos. La [primera parada](../research/presentacion.md#caminatas-de-la-introducción) conserva la zona de entrada aunque otra zona quede más cerca.
 
 ```powershell
 python -B research/profundidad.py build/isla-windows-x64/Release/prueba.exe

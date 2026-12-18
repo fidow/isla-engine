@@ -20,7 +20,11 @@ class Mirador {
     Sequence introduction(){
         co_yield isla::ScriptClock::delay(60);
         openingStarted=true;
-        hero.walk(walkmap,{257,92});
+        // LS 203. El alto junto al límite conserva la zona de entrada.
+        // Se cruza la frontera al reanudar la marcha hacia el vigía.
+        const int entryArea=nearest(walkmap,hero.pos).area;
+        hero.path={{257,92}};
+        hero.tick=hero.pose=0;
         while(!hero.path.empty())co_yield 1;
         hero.facing=Front;
         co_yield isla::ScriptClock::delay(30);
@@ -30,7 +34,7 @@ class Mirador {
             co_yield isla::ScriptClock::delay(30);
         }
         // LS 203, 0034–0038. La orden de caminar sustituye la pose sin espera.
-        hero.walk(walkmap,approach498);
+        hero.walk(walkmap,approach498,entryArea);
         while(!hero.path.empty())co_yield 1;
         hero.facing=Left;
         for(int i=0;i<12;++i){

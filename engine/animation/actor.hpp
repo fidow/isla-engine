@@ -25,8 +25,8 @@ struct Actor {
         }
     };
     SpeechGesture gesture{};
-    void walk(const WalkMap& map,Point goal){
-        path=route(map,pos,goal);
+    void walk(const WalkMap& map,Point goal,int currentArea=-1){
+        path=route(map,pos,goal,currentArea);
         tick=0;
         pose=0;
     }

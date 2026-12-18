@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.148 · Parada en el camino del mirador
+
+Guybrush va directamente a (257, 92) y cruza por (258, 91) después de la pausa. La [comparación de las cuatro órdenes](research/presentacion.md#caminatas-de-la-introducción) usa los puntos de paso que calcula DOS con los destinos de LS 203. Antes se comprobaba el avance con los tramos elegidos por el motor.
+
+Los 216 pasos del mirador y los 876 ciclos del muelle coinciden con el original en las pruebas de marcha. Windows superó las 18 pruebas y Chromium verificó las 25 páginas del saludo, los saltos y la exploración. Los 503 cambios de sala coinciden en Windows y web con ambas paletas. Frente a 0.62.147 el título de la primera parte llega seis pasos más tarde en ambos recorridos, sin más cambios de duración.
+
+Queda comprobar cómo se conserva la zona al caminar libremente cerca de una frontera.
+
 ## 0.62.147 · Destinatarios en la carpa
 
 Al dar un objeto, el motor obtiene la zona de cada hermano de las capas del traje 27. El [ensayo del original](research/circo.md#selección-de-los-hermanos) obtiene 1.104 puntos seleccionables por hermano y comprueba que hablar y volver al reposo conserva la misma zona.

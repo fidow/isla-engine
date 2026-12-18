@@ -57,11 +57,12 @@ int main(int argc,char** argv){
         scene.step();++ticks;
         CHECK(scene.openingStarted==(ticks>=33))
         if(ticks<33)CHECK(scene.hero.path.empty())
-        if(ticks==33)CHECK(!scene.hero.path.empty())
+        if(ticks==33)CHECK((scene.hero.path==std::deque<Point>{{257,92}}))
         if(scene.hero.pose==7)++pose7;
         if(scene.hero.pose==8)++pose8;
         if(pose8&&!walkingAfterPose&&scene.hero.pose!=8){
-            CHECK(!scene.hero.path.empty())
+            CHECK((scene.hero.pos==Point{257,92}))
+            CHECK((scene.hero.path==std::deque<Point>{{258,91},{243,106},{199,106},{154,106}}))
             walkingAfterPose=true;
         }
         if(pages==6&&scene.line.empty()&&scene.guard.facing==Right)++turn;
