@@ -309,6 +309,8 @@ En **Isla Mono · Herman Toothrot** se pueden revisar las 108 entradas de la con
 
 Desde **Salas**, abre **Colores** para editar el fondo compartido. También puedes abrir [el mirador](http://127.0.0.1:8139/colores#0038). Elige un índice del 0 al 15 en el lienzo o la primera paleta y pulsa el nuevo color en la segunda. Alterna VGA y Modo 4 para comparar el fondo fijo. Un punto amarillo indica una sustitución local. Quitarla en 0215 recupera el color heredado de 0058.
 
+Pulsa **EGA** para ver el tramado de dos puntos por píxel. Pulsa en el fondo para consultar cómo se alternan los colores entre filas. La tabla de cada sala está en `assets/ega.json`. Cada par hexadecimal representa las tintas izquierda y derecha de un índice de 0 a 255 en una fila par. En la fila siguiente se invierten. La vista EGA es de consulta y utiliza colores aproximados. El botón **Modo 4** permite explorar por separado las sustituciones condicionales de los guiones.
+
 Activa **Simular la salida VGA de 6 bits por canal** para comparar la imagen con una aproximación de la salida de la tarjeta. Pulsa cualquier píxel para ver el índice, la tinta aplicada, el RGB del archivo y los tres niveles enviados al convertidor VGA (DAC), de 0 a 63. Los índices superiores a 15 se pueden consultar sin cambiar la selección editable. Esta opción solo afecta a la vista previa.
 
 **Guardar cambios** actualiza `game/colores_modo4.json` y crea una copia de seguridad. Si otro editor ha guardado antes, conserva tus cambios aparte y recarga para aplicarlos sobre la revisión actual. Recompila para ver los cambios en el juego con F8 y C.

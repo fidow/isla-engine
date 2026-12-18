@@ -22,7 +22,7 @@ patterns = [
 paths = sorted({p.relative_to(root).as_posix() for pattern in patterns for p in root.glob(pattern)})
 readme = f"""# Isla {version} · Proyecto editable
 
-Reconstrucción parcial. La aventura todavía no se puede terminar. Los recursos artísticos proceden de la copia original y conservan su autoría. El motor y la lógica reconstruida están en C++20. SDL3 es una biblioteca externa que CMake descarga y verifica.
+Reconstrucción en curso. Se pueden completar los dos finales. Queda verificar la fidelidad de todas las escenas. Los recursos artísticos proceden de la copia original y conservan su autoría. El motor y la lógica reconstruida están en C++20. SDL3 es una biblioteca externa que CMake descarga y verifica.
 
 Consulta [la guía](docs/motor.md) para compilar en Windows, web, Linux y macOS. El paquete contiene las fuentes de la versión jugable, una selección de pruebas web y las pruebas nativas. Las referencias de la guía a investigación y otras pruebas corresponden al espacio de trabajo completo.
 

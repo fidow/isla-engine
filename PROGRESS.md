@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.111 · Tramas EGA de los fondos
+
+La vista de Colores convierte cada índice en un par de puntos y cambia su orden entre filas. Las 83 tablas de las salas están en `assets/ega.json`. El [ensayo de arranque](research/ega.md) distingue la selección EGA de la prueba de las sustituciones del modo 4.
+
+Se comprobaron 252 configuraciones de argumentos y detección, 220 comparaciones de la variable 49 y el orden de los dos puntos para 21.248 entradas SP. Chromium verificó ambas filas y la consulta móvil. Windows superó las 14 pruebas. Los binarios de Windows y web conservan los mismos bytes que en 0.62.110.
+
+La vista EGA se limita al fondo fijo del editor y emplea una paleta RGB aproximada.
+
 ## 0.62.110 · Vista previa del convertidor VGA
 
 El editor de Colores ofrece una simulación opcional de seis bits por canal y una lectura de cualquier índice del fondo. La [prueba del ejecutable](research/dac-vga.md) contrasta las escrituras completas e incrementales con los datos del proyecto.

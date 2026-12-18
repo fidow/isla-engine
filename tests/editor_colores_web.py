@@ -63,6 +63,8 @@ def check_editor(browser,http,target):
     pixels(page,'0090',[1],dac=True)
     page.click('#targets button[data-index="1"]')
     expect(page.locator('#sample')).to_contain_text('DAC 0, 0, 42')
+    tables=json.loads((http.assets/'ega.json').read_bytes())
+    inks='000000 0000aa 00aa00 00aaaa aa0000 aa00aa aa5500 aaaaaa 555555 5555ff 55ff55 55ffff ff5555 ff55ff ffff55 ffffff'.split()
     # Dibujar la rampa completa, incluidos los colores ausentes del PNG.
     for path in sorted((http.assets/'palettes').glob('*.json')):
         palette=json.loads(path.read_bytes())
@@ -75,6 +77,18 @@ def check_editor(browser,http,target):
         }''',path.stem)
         expected_rgb=[round((v//4)*255/63) for color in palette for v in (*bytes.fromhex(color),255)]
         assert actual==expected_rgb,path
+        dots=page.evaluate('''()=>{
+            const ramp=String.fromCharCode(...Array.from({length:256},(_,i)=>i))
+            pixels=ramp.padEnd(room.width,'\\0')+ramp
+            $('ega').click()
+            const result=Array.from(ctx.getImageData(0,0,512,2).data)
+            $('vga').click()
+            return result
+        }''')
+        table=bytes.fromhex(tables[path.stem])
+        expected_dots=[v for order in [(4,0),(0,4)] for pair in table for shift in order
+                       for v in (*bytes.fromhex(inks[(pair>>shift)&15]),255)]
+        assert dots==expected_dots,path
     page.evaluate("()=>load('0090')")
     page.uncheck('#dac')
     page.click('#vga')
@@ -108,6 +122,16 @@ def check_editor(browser,http,target):
     assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth')
     mobile.tap('#vga')
     pixels(mobile,'0058',[4,8,14,176,177])
+    mobile.tap('#ega')
+    expect(mobile.locator('#dac')).to_be_hidden()
+    expect(mobile.locator('#targets button').first).to_be_disabled()
+    assert mobile.evaluate('canvas.width===2*room.width&&document.documentElement.scrollWidth<=innerWidth')
+    mobile.locator('#preview').evaluate('''c=>{
+        c.onclick({offsetX:3.5*c.clientWidth/room.width,offsetY:0})
+    }''')
+    expect(mobile.locator('#sample')).to_contain_text('Índice 196 · Fila par')
+    expect(mobile.locator('#save')).to_be_disabled()
+    mobile.tap('#vga')
     mobile.tap('#dac')
     pixels(mobile,'0058',[4,8,14,176,177],dac=True)
     mobile.locator('#preview').evaluate('''c=>{
@@ -148,13 +172,15 @@ with TemporaryDirectory() as name,sync_playwright() as pw:
     colors=json.loads((root/'game'/target.name).read_bytes())
     colors.update({'0090':[[5,8],[3,1]],'0058':[[15,8],[15,14],[5,4]],'0215':[[15,4]]})
     target.write_text(json.dumps(colors),encoding='utf8')
+    (temp/'assets').mkdir()
+    shutil.copyfile(root/'assets/ega.json',temp/'assets/ega.json')
     for subdir in ('backgrounds','palettes'):
         shutil.copytree(root/'assets'/subdir,temp/'assets'/subdir)
     # Las paletas sin fondo también se prueban con una imagen índice temporal.
     for key in ('0088','0094'):
         blank=temp/f'assets/backgrounds/{key}.png'
         if not blank.exists():
-            strip=Image.new('P',(256,1))
+            strip=Image.new('P',(256,2))
             strip.putpalette(bytes.fromhex(''.join(json.loads((temp/f'assets/palettes/{key}.json').read_bytes()))))
             strip.save(blank)
     # El fondo original de 0058 solo contiene el índice 0.

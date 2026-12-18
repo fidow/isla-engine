@@ -52,7 +52,7 @@ def check_colors(http,target):
         source='0058' if room=='0215' else room
         palette=json.loads((http.assets/f'palettes/{source}.json').read_bytes())
         if room=='0215':palette[196:198]=palette[176:178]
-        assert data['palette']==palette
+        assert data['palette']==palette and data['ega'] is None
         with Image.open(http.assets/f'backgrounds/{source}.png') as image:
             assert (data['width'],data['height'])==image.size
             assert b64decode(data['pixels'],validate=True)==image.tobytes()

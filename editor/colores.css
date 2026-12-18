@@ -1,5 +1,6 @@
 main{display:grid;grid-template-columns:minmax(0,1fr) 386px;gap:26px;max-width:1450px;margin:auto;padding:26px;align-items:start}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#dacOption[hidden]{display:none}
 .bar select{max-width:100%}
 .bar [aria-pressed=true]{background:var(--blue);color:white}
 fieldset{min-width:0;margin:0;padding:22px;border:1px solid var(--line);border-radius:10px;background:white}

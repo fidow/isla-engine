@@ -35,6 +35,8 @@ if(EMSCRIPTEN)
 endif()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 file(GLOB_RECURSE ART CONFIGURE_DEPENDS assets/*.json assets/*.png game/*.json editor/animaciones.py editor/caminos.py)
+# El editor de fondos consulta SP directamente. No se incrusta en el motor.
+list(REMOVE_ITEM ART "${CMAKE_SOURCE_DIR}/assets/ega.json")
 set(RES "${CMAKE_BINARY_DIR}/recursos.hpp")
 add_custom_command(OUTPUT "${RES}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/recursos.py" "${RES}"
@@ -116,7 +118,7 @@ else()
 endif()
 install(FILES "${sdl3_SOURCE_DIR}/LICENSE.txt" DESTINATION licenses RENAME SDL3.txt)
 set(CPACK_PACKAGE_NAME Isla)
-set(CPACK_PACKAGE_VERSION 0.62.110)
+set(CPACK_PACKAGE_VERSION 0.62.111)
 set(CPACK_PACKAGE_FILE_NAME "Isla-${CPACK_PACKAGE_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
 if(EMSCRIPTEN)
     set(CPACK_PACKAGE_FILE_NAME "Isla-${CPACK_PACKAGE_VERSION}-web-wasm32")

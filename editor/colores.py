@@ -62,7 +62,11 @@ def preview(rooms,assets,name):
     with Image.open(assets/f'backgrounds/{key}.png') as image:
         require(image.mode=='P','Se necesita un fondo de color indexado.')
         pixels=b64encode(image.tobytes()).decode('ascii')
-        return dict(id=name,name=title(rooms,name),revision=revision,palette=palette,
+        ega=assets/'ega.json'
+    table=json.loads(ega.read_bytes()).get(key) if ega.is_file() else None
+    require(table is None or isinstance(table,str) and re.fullmatch('[a-fA-F0-9]{512}',table),
+            'La tabla EGA necesita 256 pares hexadecimales.')
+    return dict(ega=table,id=name,name=title(rooms,name),revision=revision,palette=palette,
                     width=image.width,height=image.height,pixels=pixels,pairs=data.get(name,[]),
                     inherited=data.get('0058',[]) if name=='0215' else [])
 

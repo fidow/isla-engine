@@ -1,6 +1,8 @@
 const $=id=>document.getElementById(id)
 const canvas=$('preview'), ctx=canvas.getContext('2d')
-let room,pixels,colors,pairs,target=0,mode=true,busy=false
+let room,pixels,colors,pairs,target=0,mode=true,busy=false,ega=false
+const egaColors='000000 0000aa 00aa00 00aaaa aa0000 aa00aa aa5500 aaaaaa 555555 5555ff 55ff55 55ffff ff5555 ff55ff ffff55 ffffff'
+  .split(' ').map(c=>[...c.match(/../g).map(x=>parseInt(x,16)),255])
 const dirty=()=>room && JSON.stringify(room.pairs)!==JSON.stringify(pairs)
 const lookup=(list,i)=>list.find(p=>p[1]===i)?.[0]
 const ink=i=>lookup(pairs,i)??lookup(room.inherited,i)??i
@@ -13,11 +15,17 @@ async function request(path,data){
 }
 function lock(value){
   busy=value
-  document.querySelector('fieldset').disabled=value||!room
+  document.querySelector('fieldset').disabled=value||!room||ega
   $('room').disabled=value
   $('save').disabled=value||!dirty()
 }
 function readout(index){
+  if(ega){
+    const pair=room.ega.slice(index*2,index*2+2)
+    const [a,b]=[...pair].map(n=>parseInt(n,16))
+    $('sample').textContent='Índice '+index+' · Fila par '+a+' / '+b+' · Fila impar '+b+' / '+a
+    return
+  }
   const source=mode?ink(index):index
   const rgb=colors[source].slice(0,3)
   const dac=rgb.map(v=>v>>2)
@@ -26,15 +34,33 @@ function readout(index){
 }
 let display,sampleIndex
 function draw(){
-  const image=ctx.createImageData(room.width,room.height)
+  const width=room.width*(ega?2:1)
+  if(canvas.width!==width)canvas.width=width
+  canvas.style.aspectRatio=room.width+' / '+room.height
+  const image=ctx.createImageData(width,room.height)
   const normalize=v=>Math.round((v>>2)*255/63)
   display=$('dac').checked?colors.map(([r,g,b])=>[normalize(r),normalize(g),normalize(b),255]):colors
-  const table=display.map((c,i)=>mode?display[ink(i)]:c)
-  for(let i=0;i<pixels.length;i++)image.data.set(table[pixels.charCodeAt(i)],4*i)
+  if(ega){
+    const dots=[...room.ega].map(n=>egaColors[parseInt(n,16)])
+    for(let i=0;i<pixels.length;i++){
+      const pair=pixels.charCodeAt(i)*2,odd=Math.floor(i/room.width)%2
+      image.data.set(dots[pair+odd],8*i)
+      image.data.set(dots[pair+1-odd],8*i+4)
+    }
+  }else{
+    const table=display.map((c,i)=>mode?display[ink(i)]:c)
+    for(let i=0;i<pixels.length;i++)image.data.set(table[pixels.charCodeAt(i)],4*i)
+  }
   ctx.putImageData(image,0,0)
   readout(sampleIndex??target)
   $('mode4').setAttribute('aria-pressed',mode)
-  $('vga').setAttribute('aria-pressed',!mode)
+  $('vga').setAttribute('aria-pressed',!mode&&!ega)
+  $('ega').setAttribute('aria-pressed',ega)
+  $('ega').disabled=!room.ega
+  $('dacOption').hidden=ega
+  $('egaInfo').hidden=!ega
+  $('editHint').hidden=$('gameHint').hidden=ega
+  document.querySelector('fieldset').disabled=ega||busy
 }
 function update(message='',sample){
   sampleIndex=sample
@@ -81,6 +107,7 @@ async function load(id){
     const next=await request('/colors/'+id)
     pixels=atob(next.pixels)
     room=next
+    if(!room.ega)ega=false
     colors=room.palette.map(c=>[...c.match(/../g).map(x=>parseInt(x,16)),255])
     canvas.width=room.width
     canvas.height=room.height
@@ -101,10 +128,11 @@ $('room').onchange=()=>{
 }
 canvas.onclick=e=>{
   if(!room||busy)return
-  const x=Math.floor(e.offsetX*canvas.width/canvas.clientWidth)
+  const x=Math.floor(e.offsetX*room.width/canvas.clientWidth)
   const y=Math.floor(e.offsetY*canvas.height/canvas.clientHeight)
-  const i=pixels.charCodeAt(y*canvas.width+x)
+  const i=pixels.charCodeAt(y*room.width+x)
   if(!Number.isInteger(i))return
+  if(ega){sampleIndex=i;readout(i);return}
   if(i<16){target=i;update()}
   else{
     sampleIndex=i
@@ -118,7 +146,12 @@ $('dac').onchange=()=>{
   if(!room)return
   update($('status').textContent,sampleIndex)
 }
-for(const id of ['vga','mode4'])$(id).onclick=()=>{if(room){mode=id==='mode4';draw()}}
+for(const id of ['vga','ega','mode4'])$(id).onclick=()=>{
+  if(!room||busy)return
+  mode=id==='mode4'
+  ega=id==='ega'
+  draw()
+}
 $('save').onclick=async()=>{
   lock(true)
   try{
