@@ -3762,7 +3762,7 @@ public:
             return;
         }
         if(pole.phase==shore::Pole::Phase::Returning){
-            if(++pole.tick==2){
+            if(++pole.tick==ScriptClock::cycles(2)){
                 setDoor(pole.doorOpen,false);
                 pole.phase=shore::Pole::Phase::Ground;
             }
@@ -3781,9 +3781,10 @@ public:
                 }else hero.walk(room().map,pending?pending->approach:clickPoint);
             }
             if(!sliding&&pole.phase==shore::Pole::Phase::Slide)effects.play(sounds::effect0010);
-            if(sliding&&pole.phase!=shore::Pole::Phase::Slide){
+            // LS 203 detiene la polea antes de esperar cinco ciclos en el extremo.
+            if(pole.reachedCableEnd()){
                 effects.stop(sounds::effect0010);
-                if(pole.far)effects.play(sounds::effect0012);
+                if(!pole.far)effects.play(sounds::effect0012);
             }
             return;
         }

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.114 · Cadencia de la costa de los postes
+
+El [ensayo de la sala 48](research/postes.md#reloj-de-la-sala-48) comprobó 16 cambios de registros en 32 ciclos con el despachador original. La paleta cambia cada seis pasos del motor. Se ajustaron las esperas al subir, bajar, enganchar la polea, llegar al extremo y volver de la casa. Los sonidos de la polea cambian al llegar, antes de la pausa.
+
+Windows superó 16 de 16 pruebas. Se verificaron los fotogramas de subida y bajada en ambas orillas, las seis pisadas y las órdenes de sonido al llegar. Chromium comprobó el cruce, las partidas guardadas y la puerta. Los 495 cambios de sala y sus ciclos coinciden entre Windows y web en VGA y EGA. Respecto a 0.62.113 se mantienen las salas en el mismo orden y 274 transiciones se producen 50 pasos más tarde.
+
+El desplazamiento por el cable conserva la interpolación de 29 pasos, aún sin cotejar con el original.
+
 ## 0.62.113 · Colores EGA de los postes y las flores
 
 La sala 48 activa el resaltado de inventario y los cambios de registro de LS 200 en EGA. El claro 215 modifica las dos tintas de los pétalos sin afectar a los otros claros. El editor de Colores compone las diez capas del claro en el orden de la sala.

@@ -80,6 +80,8 @@ Pulsa **Páginas** para volver al inventario agrupado. El guardado recuerda la p
 
 En la costa de los dos postes, **F10** activa el ciclo de la paleta EGA junto con el tramado. Para probar la paleta por separado en VGA, abre **F8**, pulsa **I** y después **7**. Cierra el menú y pulsa **Q**. Al pasar el ratón por una fila de inventario, el nombre se resalta en rojo claro. El fondo VGA no usa los dos índices que alternan. La opción se desactiva al salir de la sala y no se guarda.
 
+En la costa, la [subida al poste](../research/postes.md#reloj-de-la-sala-48) dura 78 pasos y la bajada 75. El enganche de la polea ocupa 33 pasos. El efecto 10 se detiene al llegar y en la ida se inicia el 12. Guybrush permanece en el extremo otros 15 pasos antes de recuperar el traje habitual. El juego admite guardar cuando vuelve a estar quieto.
+
 ## Inventario en la isla
 
 Pulsa **Lista** en la esquina inferior izquierda o usa **Q** y **A**. Elige un verbo y pulsa **1 a 6** o haz clic en un objeto. Cada plátano ocupa una fila. Los de la playa y los de la aldea tienen etiquetas distintas. Las dos cuerdas se pueden seleccionar por separado. Desplazar la lista permite buscar un segundo objeto sin perder el primero.

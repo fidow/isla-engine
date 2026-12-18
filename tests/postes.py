@@ -69,7 +69,7 @@ with sync_playwright() as pw:
             canvas.hover(position={'x':182*box['width']/320,'y':155*box['height']/200})
             page.wait_for_timeout(120)
             matches=label('100 doblones',176,152,color)
-            # El índice 13 alterna entre rojo y amarillo cada cuatro pasos en modo 14.
+            # El índice 13 alterna entre rojo y amarillo cada seis pasos en modo 14.
             # La fila activa debe conservar el rojo durante ambas fases del cable.
             for _ in range(6):
                 assert matches(frame()),('Resaltado de inventario',color,errors)

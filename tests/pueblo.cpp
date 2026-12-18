@@ -5048,18 +5048,20 @@ int main(int argc,char** argv){
             using Phase=shore::Pole::Phase;
             pole.far=far;
             pole.start(copy->hero,true);
-            int steps=0;
-            for(int t=1;t<=26;++t){
+            for(int t=1;t<=78;++t){
+                auto before=copy->hero.pos;
+                int frame=copy->hero.tick/5,pose=copy->hero.pose;
                 copy->step();copy->draw();
-                if(pole.footstep){
-                    ++steps;
-                    CHECK((t%8==2||t%8==6)&&copy->effects.playing(sounds::effect0009));
-                }
-                if(t<26)CHECK(saveGame(*copy).empty());
-                if(t==24)CHECK(copy->hero.pose==4);
-                if(t==25)CHECK(pole.onTop()&&copy->hero.pos==pole.perch());
+                if(t%3)CHECK(copy->hero.pos==before&&copy->hero.pose==pose&&copy->hero.tick/5==frame);
+                CHECK(pole.footstep==(t==6||t==18||t==30||t==42||t==54||t==66));
+                if(pole.footstep)CHECK(copy->effects.playing(sounds::effect0009));
+                CHECK(pole.onTop()==(t>=75&&t<78));
+                if(t<78)CHECK(pole.phase==Phase::Up&&saveGame(*copy).empty());
+                if(t<72)CHECK(copy->hero.pose==6&&copy->hero.pos.y==(far?66:128)-t/24*(far?4:20));
+                else if(t<75)CHECK(copy->hero.pose==4&&copy->hero.facing==Right);
+                else CHECK(copy->hero.pos==pole.perch()&&copy->hero.facing==Left);
             }
-            CHECK(steps==6&&pole.phase==Phase::Perched);
+            CHECK(pole.phase==Phase::Perched);
             auto restored=loadGame(saveGame(*copy));CHECK(restored);
             CHECK(restored->hero.facing==Left);
             restored->key('l');
@@ -5077,24 +5079,53 @@ int main(int argc,char** argv){
             restored->click({132,limit+1});
             CHECK(restored->pole.phase==Phase::Down&&!restored->pole.afterDescent);
             CHECK((restored->hero.pos==(far?Point{153,51}:Point{248,69})));
-            for(int t=1;t<=25;++t){
+            for(int t=1;t<=75;++t){
+                auto before=restored->hero.pos;
+                int frame=restored->hero.tick/5,pose=restored->hero.pose;
                 restored->step();restored->draw();
+                if(t%3)CHECK(restored->hero.pos==before&&restored->hero.pose==pose&&restored->hero.tick/5==frame);
                 CHECK(!restored->pole.footstep);
-                if(t<25)CHECK(restored->hero.pos.y==(far?55:89)+(t-1)/8*(far?4:20));
+                if(t<75)CHECK(restored->pole.phase==Phase::Down&&saveGame(*restored).empty());
+                if(t<3)CHECK(restored->hero.pose==4);
+                else if(t<75){
+                    CHECK(restored->hero.pose==7&&restored->hero.tick/5==(t-3)/3%8);
+                    CHECK(restored->hero.pos.y==(far?55:89)+(t-3)/24*(far?4:20));
+                }
             }
+            CHECK(restored->pole.phase==Phase::Ground);
             CHECK((restored->hero.pos==(far?Point{154,66}:Point{264,128})));
             CHECK(restored->hero.path.empty()&&loadGame(saveGame(*restored)));
             copy->click(far?Point{220,32}:Point{196,135},far);
             CHECK(pole.moving()&&pole.afterDescent);
             copy->skip();copy->click({55,95});
-            for(int t=0;t<120;++t)copy->step();
+            for(int t=0;t<180;++t)copy->step();
             CHECK(!pole.afterDescent&&!copy->pending&&pole.doorOpen==far);
             CHECK((copy->hero.pos==(far?shore::approach596:Point{196,135})));
         };
         checkPole(false);checkPole(true);
-        run.click({17,192});go(234,28);
-        CHECK(run.pole.far&&run.pole.phase==shore::Pole::Phase::Perched);verify();
-        CHECK(run.effects.playing(sounds::effect0012));
+        auto crossCable=[&](bool outbound){
+            using Phase=shore::Pole::Phase;
+            run.click({17,192});run.click(outbound?Point{234,28}:Point{173,51});
+            for(int i=0;i<300&&run.pole.phase!=Phase::Attach;++i)run.step();
+            for(int t=0;t<33;++t){
+                CHECK(run.pole.phase==Phase::Attach&&run.pole.tick==t&&run.hero.pose==8);
+                CHECK(!run.effects.playing(sounds::effect0010));
+                run.step();
+            }
+            // LS 203 detiene el sonido al llegar. Las cinco cesiones aún mantienen el traje 36.
+            for(int t=0;t<44;++t){
+                CHECK(run.pole.phase==Phase::Slide&&run.pole.tick==t);
+                CHECK(run.effects.playing(sounds::effect0010)==(t<29));
+                if(t<29)CHECK(!run.effects.playing(sounds::effect0012));
+                if(t==29)CHECK(run.effects.playing(sounds::effect0012)==outbound);
+                if(t>=29)CHECK((run.hero.pos==(outbound?Point{153,43}:Point{248,21})));
+                CHECK(saveGame(run).empty());
+                run.draw();run.step();
+            }
+            CHECK(run.pole.phase==Phase::Perched&&run.pole.far==outbound);
+            CHECK(run.hero.pos==run.pole.perch()&&!run.effects.playing(sounds::effect0010));
+        };
+        crossCable(true);verify();
         go(155,62);CHECK(run.pole.phase==shore::Pole::Phase::Ground);verify();
         // La prueba sin dispositivo no consume por sí sola el sonido 12 del cable.
         for(int i=0;i<2*audio::sampleRate&&run.effects.active();++i)run.effects.sample();
@@ -5126,7 +5157,18 @@ int main(int argc,char** argv){
         CHECK(!run.effects.playing(sounds::effect0002)&&!run.effects.playing(sounds::effect0003));
         ticks(1);
         CHECK(run.location==Shore&&run.pole.doorOpen&&saveGame(run).empty());
-        ticks(2);CHECK(!run.pole.doorOpen&&run.effects.playing(sounds::effect0003));verify();
+        // EN 48, 0098 y 0099. La puerta sigue abierta durante dos ciclos completos.
+        auto closeAfterReturn=[](Coast& coast){
+            using Phase=shore::Pole::Phase;
+            for(int t=0;t<6;++t){
+                CHECK(coast.pole.phase==Phase::Returning&&coast.pole.tick==t);
+                CHECK(coast.pole.doorOpen&&saveGame(coast).empty());
+                coast.step();
+            }
+            CHECK(coast.pole.phase==Phase::Ground&&!coast.pole.doorOpen);
+            CHECK(coast.effects.playing(sounds::effect0003));
+        };
+        closeAfterReturn(run);verify();
         go(238,46,true);go(238,46);
         run.skip();run.key('1');run.skip();
         CHECK(h.menu.size()==4);
@@ -5154,8 +5196,7 @@ int main(int argc,char** argv){
             order('w');CHECK(copy->location==House&&copy->suggestedVerb(477)==Verb::Open);
             order('o');CHECK(copy->pole.doorOpen&&copy->effects.playing(sounds::effect0002));
             order('w');CHECK(copy->location==Shore&&copy->pole.doorOpen);
-            copy->step();CHECK(copy->pole.doorOpen);
-            copy->step();CHECK(!copy->pole.doorOpen&&copy->effects.playing(sounds::effect0003));
+            closeAfterReturn(*copy);
         }
         // El cambio de cámara y el túnel arrancan LS 207 en las dos fases de la prueba.
         auto retreat=[&](bool bird){
@@ -5193,15 +5234,14 @@ int main(int argc,char** argv){
                 CHECK(home.fled==(mode!=0)&&remembered==(mode!=0));
                 if(mode)CHECK(reached);
                 CHECK(saveGame(*copy).empty());
-                copy->step();CHECK(copy->pole.doorOpen&&saveGame(*copy).empty());
-                copy->step();CHECK(!copy->pole.doorOpen&&copy->effects.playing(sounds::effect0003));
+                closeAfterReturn(*copy);
                 CHECK(loadGame(saveGame(*copy)));
             }
         };
         retreat(false);
         go(50,130);finish();
         CHECK(run.location==Shore&&h.fled&&!h.recruited);
-        ticks(2);CHECK(!run.pole.doorOpen);verify();
+        ticks(6);CHECK(!run.pole.doorOpen);verify();
         go(238,46,true);go(238,46);finish();CHECK(h.phase==hook::House::Phase::Door);
         go(215,80,true);finish();CHECK(h.phase==hook::House::Phase::Bird&&h.seen);verify();
         retreat(true);
@@ -5250,8 +5290,8 @@ int main(int argc,char** argv){
             ticks(1);
         }
         CHECK(crossedRoom&&taught&&replied&&run.location==Shore&&h.recruited);
-        ticks(2);CHECK(!run.pole.doorOpen);verify();
-        run.click({17,192});go(173,51);
+        closeAfterReturn(run);verify();
+        crossCable(false);
         CHECK(!run.pole.far&&run.pole.returned);run.skip();verify();
         go(264,122);go(8,138);
         CHECK(run.location==Ship&&run.showHideout);

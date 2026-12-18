@@ -414,11 +414,11 @@ int main(int argc,char** argv){
         grant(g,6);
         if(!grants(g)[6].owned||g.cablePalette.highlight()!=12)return 703;
         constexpr Byte sample[]={13,10,12,14};
-        for(int t=0;t<16;++t){
+        for(int t=0;t<24;++t){
             g.draw();g.draw();
             g.screen.tile({4,1,sample},{g.screen.camera,0},0);
             auto& pixels=g.screen.pixels;
-            if(pixels[0]!=original[t%8<4?14:12]||pixels[1]!=original[t%8<4?12:14]||
+            if(pixels[0]!=original[t%12<6?14:12]||pixels[1]!=original[t%12<6?12:14]||
                pixels[2]!=original[12]||pixels[3]!=original[14])return 704;
             g.step();
         }
@@ -452,9 +452,9 @@ int main(int argc,char** argv){
         g.location=lookout::Location::Shore;
         g.hero.pos={22,134};g.hero.path.clear();g.screen.camera=0;
         g.screen.ega=true;
-        for(int t=0;t<16;++t){
+        for(int t=0;t<24;++t){
             g.draw();g.draw();
-            const bool first=t%8<4;
+            const bool first=t%12<6;
             if(!checkPairs(lookout::shore::background,13,first?14:12,10,first?12:14))return 721;
             if(g.cablePalette.highlight(g.screen.ega)!=12||g.cablePalette.active())return 722;
             g.step();

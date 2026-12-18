@@ -26,9 +26,9 @@ Caminar al poste o usarlo ejecuta LS 204 desde el suelo y LS 205 si el actor ya 
 | 599 | (264,128) | 20 píxeles | (248,73) | (248,69) | (264,128) |
 | 598 | (154,66) | 4 píxeles | (153,51) | (153,51) | (154,66) |
 
-LS 204 repite tres veces la pose 6 del traje 35 con ocho pasos por tramo. Tras el tercer desplazamiento, la pose 4 mira a la derecha durante un paso. Se habilitan las zonas 6 y 9, se restaura el traje 1 y el protagonista queda arriba mirando a la izquierda. Tras otra pausa se ordena la pose 3, se instala LS 206 y se activa la clase 8 del poste.
+LS 204 repite tres veces la pose 6 del traje 35 con ocho ciclos de guion por tramo. Tras el tercer desplazamiento, la pose 4 mira a la derecha durante un ciclo de guion. Se habilitan las zonas 6 y 9, se restaura el traje 1 y el protagonista queda arriba mirando a la izquierda. Tras otra pausa se ordena la pose 3, se instala LS 206 y se activa la clase 8 del poste.
 
-LS 205 comienza con un paso de la pose 4 y luego reproduce tres tramos de la pose 7. Restablece el traje 1, bloquea las zonas 6 y 9, coloca al protagonista al pie del poste, restaura SC 4 y retira la clase 8. Termina con la orden 246. Ambos destinos del guion están un píxel por encima del borde de sus zonas transitables, en y 129 y 67 respectivamente.
+LS 205 comienza con un ciclo de guion en la pose 4 y luego reproduce tres tramos de la pose 7. Restablece el traje 1, bloquea las zonas 6 y 9, coloca al protagonista al pie del poste, restaura SC 4 y retira la clase 8. Termina con la orden 246. Ambos destinos del guion están un píxel por encima del borde de sus zonas transitables, en y 129 y 67 respectivamente.
 
 ## El efecto 9 y el cruce
 
@@ -38,10 +38,29 @@ Al usar el pollo 391 con el cable, OC 602 inicia LS 207. Desde las zonas 0–5 e
 
 ## Paleta de LS 200 y salida de la sala
 
-EN inicia LS 200 en 0041. Su primera condición termina el guion salvo cuando `VAR_VIDEOMODE` vale 14. En esa variante, los verbos de inventario 101–106 pasan al color de resaltado 12. Los índices 13 y 10 alternan entre los colores (14,12) y (12,14) cada dos pasos. EX repone ambos índices y restaura el resaltado 13.
+EN inicia LS 200 en 0041. Su primera condición termina el guion salvo cuando `VAR_VIDEOMODE` vale 14. En esa variante, los verbos de inventario 101–106 pasan al color de resaltado 12. Los índices 13 y 10 alternan entre los colores (14,12) y (12,14) cada dos ciclos de guion. EX repone ambos índices y restaura el resaltado 13.
 
 El fondo VGA de la sala y la imagen de puerta 596 no contienen píxeles con índices 10 o 13. Tampoco figuran en las paletas de los trajes 1, 35 y 36. La sala 58 en EN 0757–0773 distingue el modo 14 de la rama que modifica los índices 196 y 197. La partida normal conserva la paleta VGA. F10 aplica directamente los [registros EGA](ega.md#registros-de-la-costa-y-del-claro). En VGA, F8, I, 7 permite probar la paleta por separado. Al pasar el ratón sobre una fila de la lista, el texto usa el color 12 en lugar del 13. El propio texto resaltado no parpadea.
 
-`shore::CablePalette` mantiene una copia de la paleta de la escena. El dibujo no avanza el ciclo. Cada pareja de cesiones ocupa cuatro pasos del motor a 30 Hz. Al salir se descarta la variante y el inventario vuelve al índice 13. En `tests/debug.cpp`, una muestra de cuatro píxeles en VGA y otra de 256 en EGA comprueban dos ciclos. También se prueba la salida hacia el mapa. Queda comparar la duración con una ejecución original en modo 14 e identificar qué superficies de esa edición usaban ambos índices.
+`shore::CablePalette` mantiene una copia de la paleta de la escena. El dibujo no avanza el ciclo. Cada pareja de cesiones ocupa seis pasos del motor a 30 Hz. Al salir se descarta la variante y el inventario vuelve al índice 13. En `tests/debug.cpp`, una muestra de cuatro píxeles en VGA y otra de 256 en EGA comprueban dos ciclos. También se prueba la salida hacia el mapa. En el fondo, la puerta y los tres trajes de la escena no se han encontrado puntos dibujados con los registros 10 o 13.
+
+## Reloj de la sala 48
+
+Ejecuta `python -B research/reloj_postes.py` desde la raíz con los archivos de referencia, Capstone y Unicorn. El ensayo usa el código descomprimido y el despachador de la edición española. Se sustituye el acceso al recurso por el bloque extraído del disco. Se inyectan los pulsos del reloj, sin avance rápido, y se interceptan las escrituras en el puerto de vídeo. No se mide el tiempo que tarda el ordenador anfitrión.
+
+SC 1 fija la variable 19 en seis unidades en 0760. Se ensayaron los contadores de 0 a 24 en 003E8. Con menos de 24 pulsos se sigue esperando. Con 24 se despacha el siguiente ciclo, equivalente a tres pasos nominales de 30 Hz según `ScriptClock`. LS 200 se ejecutó desde el inicio durante 32 ciclos en modo 14. Los puntos de reanudación fueron 0035, 0036, 0043 y 0044. En 03C0 se observaron 16 cambios, alternando los dos pares ya cotejados. En modo 19 terminó sin escrituras.
+
+Para medir las demás esperas se entra en el primer código de pausa de cada tramo. La sonda se detiene justo antes de leer la orden posterior. Las repeticiones de las poses se cuentan según las tres vueltas de cada bucle, verificadas por `research/meathook.py`.
+
+| Bloque y posición | Ciclos de guion | Pasos del motor |
+|---|---:|---:|
+| LS 200, 0034, una fase de la paleta | 2 | 6 |
+| LS 203, 00BE, enganche con delay(60) | 11 | 33 |
+| LS 203, 00EF, espera en el extremo | 5 | 15 |
+| LS 204, 0071, 00AA y 00CE, subida | 3 × 8 + 1 + 1 | 78 |
+| LS 205, 006F y 0094, descenso | 1 + 3 × 8 | 75 |
+| EN, 0098, cierre al volver de la casa | 2 | 6 |
+
+Las marcas del traje 35 se emiten una vez al entrar en la imagen, en los pasos 6, 18, 30, 42, 54 y 66. En LS 203 se detiene el efecto 10 y se solicita el efecto 12 solo en la ida antes de las cinco cesiones. La duración de la espera se ha comprobado por separado del trayecto de 29 pasos. Queda medir el movimiento de WaitForActor en 00E0, la sincronización de audio y los tiempos de reloj real con carga.
 
 El seguimiento del clic de LS 206 es parcial y se limita a las acciones conectadas de la costa.

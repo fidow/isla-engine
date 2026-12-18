@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/animation/actor.hpp"
+#include "engine/core/script_clock.hpp"
 #include "recursos.hpp"
 #include <optional>
 #include "engine/core/random.hpp"
@@ -237,8 +238,9 @@ inline auto egaRegisters(const Bitmap& bg,int a,int first,int b,int second){
 
 namespace shore {
 // LF 48, LS 200. F8 permite probar el cambio por separado sobre VGA.
-// Dos breakHere por fase, dos pasos del motor por cada breakHere.
+// Dos cesiones del guion por fase, al ritmo habitual de la sala.
 class CablePalette {
+    static constexpr int half=ScriptClock::cycles(2);
     std::array<Color,256> colors{};
     int tick=-1,egaTick=0;
 public:
@@ -246,20 +248,20 @@ public:
     void stop(){tick=-1;egaTick=0;}
     void toggle(){tick=active()?-1:0;}
     void step(){
-        if(active())tick=(tick+1)%8;
-        egaTick=(egaTick+1)%8;
+        if(active())tick=(tick+1)%(2*half);
+        egaTick=(egaTick+1)%(2*half);
     }
     int highlight(bool ega=false)const{return ega||active()?12:13;}
     const Byte* pairs()const{
         static const auto first=egaRegisters(background,13,14,10,12);
         static const auto second=egaRegisters(background,13,12,10,14);
-        return (egaTick<4?first:second).data();
+        return (egaTick<half?first:second).data();
     }
     const Color* apply(const Color* original){
         if(!active())return original;
         std::copy_n(original,colors.size(),colors.begin());
-        colors[13]=original[tick<4?14:12];
-        colors[10]=original[tick<4?12:14];
+        colors[13]=original[tick<half?14:12];
+        colors[10]=original[tick<half?12:14];
         return colors.data();
     }
 };
@@ -271,7 +273,9 @@ struct Pole {
     bool far=false, automatic=false, returned=false, doorOpen=false;
     Point perch()const{return far?Point{153,51}:Point{248,73};}
     bool moving()const{return phase!=Phase::Ground&&phase!=Phase::Perched;}
-    bool onTop()const{return phase==Phase::Up&&tick==25;}
+    static constexpr int travel=29;
+    bool onTop()const{return phase==Phase::Up&&tick>=ScriptClock::cycles(25);}
+    bool reachedCableEnd()const{return phase==Phase::Slide&&tick==travel;}
     // LS 206 intercepta solo los clics sobre la escena y devuelve la orden a SC 4.
     bool needsDescent(int object,int y)const{
         if(!object)return y>(far?55:109);
@@ -313,8 +317,8 @@ struct Pole {
     Point pathPoint()const{
         constexpr Point cable[]={{248,21},{236,31},{216,42},{184,54},{163,53},{155,48},{153,43}};
         constexpr int time[]={0,5,11,18,23,26,29};
-        int t=std::min(tick,29);
-        if(far)t=29-t;
+        int t=std::min(tick,travel);
+        if(far)t=travel-t;
         int i=1;
         while(t>time[i])++i;
         auto a=cable[i-1],b=cable[i];
@@ -326,19 +330,23 @@ struct Pole {
         ++tick;
         if(phase==Phase::Attach){
             hero.tick=tick;
-            if(tick==30){phase=Phase::Slide;tick=hero.tick=0;hero.pos=pathPoint();hero.pose=2;}
+            if(tick==ScriptClock::delay(60)){phase=Phase::Slide;tick=hero.tick=0;hero.pos=pathPoint();hero.pose=2;}
             return false;
         }
         if(phase==Phase::Slide){
             hero.pos=pathPoint();hero.tick=tick;
-            if(tick<34)return false;
+            if(tick<travel+ScriptClock::cycles(5))return false;
             far=!far;automatic=false;
             phase=Phase::Perched;hero.pos=perch();hero.facing=Front;hero.pose=hero.tick=0;
             if(!far&&!returned){returned=true;return true;}
             return false;
         }
+        // Cada imagen permanece hasta la siguiente cesión de LS 204 o 205.
+        // Las marcas de pisada solo se disparan al entrar en la imagen.
+        if(tick%ScriptClock::cycles(1))return false;
+        const int cycle=tick/ScriptClock::cycles(1);
         bool up=phase==Phase::Up;
-        int local=up?tick:tick-1;
+        int local=up?cycle:cycle-1;
         if(local<24){
             int tier=local/8;
             hero.facing=Back;
@@ -348,13 +356,13 @@ struct Pole {
             else hero.tick=(local%8)*5;
             return false;
         }
-        if(up&&tick==24){
+        if(up&&cycle==24){
             hero.pos.y-=far?4:20;
             hero.pose=4;hero.tick=0;hero.facing=Right;
             return false;
         }
         // LS 204 devuelve el traje normal antes de habilitar los clics sobre el poste.
-        if(onTop()){
+        if(up&&cycle==25){
             hero.pos=perch();hero.facing=Left;hero.pose=hero.tick=0;
             return false;
         }
