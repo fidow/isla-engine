@@ -238,6 +238,34 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                     preview.show(0)
                     return (hash>>>0).toString(16)
                 }'''
+                # Barrido idéntico al de tests/escalado.cpp, con las firmas de la copia DOS.
+                edges=page.evaluate("""()=>{
+                    const cell={u:0,v:0,w:10,h:11,x:-5,y:-8}
+                    const origins=[[-2,72],[0,72],[1,72],[3,72],[5,72],[315,72],[316,72],
+                        [318,72],[319,72],[320,72],[321,72],[160,-1],[160,0],[160,2],
+                        [160,7],[160,143],[160,144],[160,146],[2,2],[318,142]]
+                    const pixels=new Uint8Array(320*144),result=[]
+                    for(const flip of [false,true])for(const mask of [false,true])for(const text of [false,true]){
+                        let hash=2166136261
+                        for(const [x,y] of origins)for(const scale of [1,40,70,119,150,170,198,219,254,255]){
+                            pixels.fill(0)
+                            rasterPose([cell],x,y,flip,scale,320,144,(sx,sy,u,v)=>{
+                                if(mask&&(sx+3*sy)%7===0||text&&(sx+5*sy)%11===0)return
+                                const color=(7*u+3*v)%16
+                                if(color)pixels[sy*320+sx]=color
+                            })
+                            for(let i=0;i<pixels.length;i++)if(pixels[i]){
+                                hash=Math.imul(hash^i,16777619)
+                                hash=Math.imul(hash^pixels[i],16777619)
+                            }
+                            hash=Math.imul(hash^scale,16777619)
+                        }
+                        result.push((hash>>>0).toString(16))
+                    }
+                    return result
+                }""")
+                assert edges==['677b273d','163bd8f9','ea46583d','706fda41',
+                               '6b7b49ab','3287fe77','c07b0285','3ca32f76'],edges
                 scales=[page.evaluate(sweep,x) for x in (160,220)]
                 assert scales==['c327520b','323d0c46'],scales
             page.click('#objectsTab')

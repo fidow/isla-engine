@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.119 · Recorte de los trajes en los bordes
+
+El motor y el editor reproducen el [recorte de columnas](research/escalado.md#recorte-y-máscaras) al entrar o salir de pantalla. Se comprobó qué partes del personaje ocultan el texto y el plano seleccionado cuando otro plano está completamente opaco. El editor coincide con el motor en 2.040 siluetas de F7 y 226 fotogramas de la cámara del laberinto.
+
+Las firmas de 4.480 dibujos coinciden con la rutina original. Windows superó las 17 pruebas. Chromium comprobó la iglesia, el vuelo, la polea y EGA. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA y con 0.62.118.
+
+Queda cotejar las variaciones de iluminación y los casos de cámara en movimiento con DOS.
+
 ## 0.62.118 · Escalado de trajes por umbrales
 
 El motor y el editor usan el [muestreo de la edición DOS](research/escalado.md). Se corrigieron el origen de los trajes reflejados, la superposición de columnas y las dos excepciones al reflejo (47 y 107). La prueba de recorrido reconoce los perfiles del navegante teniendo en cuenta la posición del brazo en el dibujo.

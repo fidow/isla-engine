@@ -53,18 +53,28 @@ function rasterPose(parts,x,y,flip,scale,width,height,plot){
     const phaseX=128-direction*Math.abs(c.x),phaseY=128-Math.abs(c.y)
     let sx=x+direction*poseOffset(c.x,phaseX,scale)
     const top=y+poseOffset(c.y,phaseY,scale)
-    // Las filas se descartan antes de dibujar. Las columnas se superponen
-    // cuando no se avanza, de modo que un píxel transparente conserva el anterior.
-    for(let i=0;i<c.w;i++){
-      if(sx>=0&&sx<width){
+    let first=0,end=c.w
+    if(sx<=0||sx>=width||sx-c.w<0||sx+c.w>width){
+      const span=poseOffset(c.w,phaseX,scale)
+      const left=flip?sx-span:sx,right=flip?sx:sx+span
+      if(left>=width||right<=0)continue
+      first=Math.max(0,flip?sx-width:-sx)
+      if(first)sx=flip?width-1:0
+      else end-=Math.max(0,flip?-1-left:right-width)
+    }
+    // El recorte descarta columnas fuente y reinicia la fase de muestreo.
+    for(let i=first;i<end;i++){
+      const wrap=flip&&width===320&&sx===width
+      if((sx>=0&&sx<width)||wrap){
         let sy=top
         for(let j=0;j<c.h&&sy<height;j++){
           if(scale!==255&&poseThresholds[(phaseY+j)&255]>=scale)continue
-          if(sy>=0)plot(sx,sy,c.u+i,c.v+j)
+          if(sy>=0&&(!wrap||sy+1<height))
+            plot(wrap?0:sx,wrap?sy+1:sy,c.u+i,c.v+j)
           sy++
         }
       }
-      if(scale===255||poseThresholds[(phaseX+i)&255]<scale)sx+=direction
+      if(scale===255||poseThresholds[(phaseX+i-first)&255]<scale)sx+=direction
     }
   }
 }

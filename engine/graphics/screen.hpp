@@ -145,19 +145,40 @@ struct Screen {
         const Byte* occlusion=plane(depth);
         const int direction=flip?-1:1;
         const int phaseX=128-direction*std::abs(c.x),phaseY=128-std::abs(c.y);
-        const int start=origin.x+direction*scaledOffset(c.x,phaseX,scale)-(ink<0?camera:0);
+        int start=origin.x+direction*scaledOffset(c.x,phaseX,scale)-(ink<0?camera:0);
         int y=origin.y+scaledOffset(c.y,phaseY,scale);
+        int first=0,end=c.w;
+        if(ink<0){
+            // E0F0–E169 recorta columnas fuente. Al entrar en pantalla la
+            // primera columna conservada vuelve a usar la fase inicial.
+            if(start<=0||start>=width||start-c.w<0||start+c.w>width){
+                const int span=scaledOffset(c.w,phaseX,scale);
+                const int left=flip?start-span:start,right=flip?start:start+span;
+                if(left>=width||right<=0)return;
+                first=std::max(0,flip?start-width:-start);
+                if(first)start=flip?width-1:0;
+                else end-=std::max(0,flip?-1-left:right-width);
+            }
+            if(y<0&&y+scaledOffset(c.h,phaseY,scale)<=0)return;
+        }
         for(int row=0;row<c.h;++row){
             if(scale<255&&thresholds[Byte(phaseY+row)]>=scale)continue;
             int destY=y++;
             if(destY+top<0||destY+top>=height||(ink<0&&(destY<0||destY>=mask.height)))continue;
             int next=start;
-            for(int col=0;col<c.w;++col){
+            for(int col=first;col<end;++col){
                 // La columna se pinta incluso si la siguiente reutiliza su destino.
                 int x=next;
-                if(scale>=255||thresholds[Byte(phaseX+col)]<scale)next+=direction;
+                if(scale>=255||thresholds[Byte(phaseX+col-first)]<scale)next+=direction;
+                int py=destY;
+                // En X 320 el primer píxel reflejado cae al principio de la
+                // fila siguiente en la superficie lineal. Respetar sus límites.
+                if(ink<0&&flip&&x==width){
+                    x=0;
+                    if(++py>=mask.height||py+top>=height)continue;
+                }
                 if(x<0||x>=width)continue;
-                if(occlusion&&destY>=0&&x+camera>=0&&x+camera<mask.width&&destY<mask.height&&occlusion[destY*mask.width+x+camera])continue;
+                if(occlusion&&py>=0&&x+camera>=0&&x+camera<mask.width&&py<mask.height&&occlusion[py*mask.width+x+camera])continue;
                 auto pixel=src.pixels[(c.v+row)*src.width+c.u+col];
                 if(!pixel)continue;
                 int color=ink;
@@ -166,7 +187,7 @@ struct Screen {
                     if(!(lights&actorColors))color=pixel==12?0:8;
                     else color=src.colors?src.colors[pixel]:pixel;
                 }
-                pixels[(destY+top)*width+x]=inkColor(color);
+                pixels[(py+top)*width+x]=inkColor(color);
             }
         }
     }

@@ -20,4 +20,12 @@ Se omite el registro de rectángulos modificados en E4C6. Se mantienen la selecc
 - El modo opcional `--polea` dibuja las diez celdas del traje 36 por separado, con escalas 40, 50, 119, 160, 237 y 255. La sonda obtiene los colores de CO y el motor de los recursos editables.
 - El barrido de F7 se contrasta con el editor mediante `tests/editor_fondo.py --cxx` y `tests/prueba_fondo.cpp`. La prueba de cámara del laberinto compara cada fotograma compuesto.
 
-Los casos DOS se sitúan dentro de la pantalla. Queda medir el recorte original al rebasar los bordes, la superposición de dos planos y las variaciones de iluminación. La comparación de capas individuales no acredita una escena completa.
+## Recorte y máscaras
+
+DDFC calcula el ancho visible por umbrales y descarta las celdas que quedan fuera. Cuando el dibujo avanza hacia la derecha y empieza en X negativa, DDA8 consume tantas columnas de origen como indica el desplazamiento. El dibujo se reanuda en cero con la fase inicial de escala. En sentido inverso, si X supera 320 se saltan X − 320 columnas y se empieza en 319. Si no se saltan columnas al comienzo, se descuenta del total el exceso del extremo opuesto.
+
+En el caso reflejado que empieza exactamente en 320, la dirección lineal de la primera columna coincide con el inicio de la fila siguiente. El motor y el editor limitan esta escritura a filas válidas de un lienzo de 320 píxeles.
+
+E221–E2E2 selecciona el dibujo según escala, plano (7708, tabla 6F28) y texto (6F58). La rutina 14699 combina mediante OR la máscara del texto y la del plano elegido. La sonda coloca el texto en 50006h y los planos a 5.760 y 11.520 bytes de esa base. El primer plano totalmente opaco permite detectar si se usa por error al seleccionar el segundo. En C++ se pinta después un glifo negro para comparar el resultado visible.
+
+Se añaden 1.600 casos sintéticos con 20 orígenes, diez escalas, dos sentidos, dos opciones de plano y texto activado o desactivado. El traje 36 se prueba en siete posiciones, con 120 dibujos interiores y 720 junto a los bordes. La comparación de capas individuales no acredita una escena completa. Queda medir la iluminación y el desplazamiento de la cámara en DOS.

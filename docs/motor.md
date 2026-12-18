@@ -934,6 +934,8 @@ Vuelve a mirar por el catalejo para ver qué ha cambiado. La terraza y la cumbre
 
 ## Pistas de animación
 
+Al cruzar un borde lateral se descartan columnas de origen antes del muestreo. El editor reproduce el recorte del motor en Caminos y Cámara. En un lienzo de 320 píxeles, una primera columna reflejada en X = 320 puede aparecer en X = 0 de la fila siguiente. Se comprueba que la fila de destino siga dentro del lienzo. El plano elegido oculta al personaje y el texto se pinta encima.
+
 El [escalado de trajes](../research/escalado.md) utiliza umbrales por fila y columna. Varias columnas de origen pueden pintar el mismo píxel y una fila puede omitirse entera. La primera columna reflejada se sitúa en la coordenada del actor menos el desplazamiento de la celda. La marca `mirrorFlag` de los trajes 0047 y 0107 conserva la orientación original aunque el actor mire a la izquierda. La prueba nativa `escalado` recorre todas las escalas de 1 a 255 y comprueba el dibujo con y sin máscara.
 
 `Actor::renderActions` resuelve primero las sustituciones y capas ocultas. Después recorre las capas visibles por orden de índice. `Cell::positioned` aplica el desplazamiento acumulado al origen de una copia de la celda. A continuación suma `dx` y resta `dy` para la siguiente capa. Cada dibujo empieza con ambos acumuladores en cero. El reflejo y la escala se aplican después de la suma para evitar redondear cada término por separado. El editor usa la misma secuencia en `poseCells`. La [sonda de la edición DOS](../research/postes.md#desplazamientos-entre-capas) mide las coordenadas antes del escalado.
