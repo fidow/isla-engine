@@ -216,7 +216,7 @@ with sync_playwright() as pw:
     press('2');press('Escape')
     snap('gym-question2')
     press('4');press('Escape')
-    page.wait_for_timeout(650)
+    page.wait_for_timeout(850)
     snap('gym-finished')
     press('Escape')
     result=wait(43,lambda data:data[-50]=='1')

@@ -4,19 +4,19 @@ from struct import pack
 from unicorn.x86_const import UC_X86_REG_SP,UC_X86_REG_SI,UC_X86_REG_DI
 import subprocess,sys
 
-def walk(x,tx,face,y=121,ty=121,direct=False,setup=None):
+def walk(x,tx,face,y=121,ty=121,direct=False,setup=None,*,room=83,zone=None):
     o=Original()
     c=o.cpu
     def w(addr,v):c.mem_write(o.DS+addr,pack('<H',v&65535))
     def byte(addr,v):c.mem_write(o.DS+addr,bytes([v]))
     def read(addr):return c.mem_read(o.DS+addr,1)[0]
-    bx=(ROOT/'src/salas/DISK_0002/LE/LF_0083/RO/BX').read_bytes()
+    bx=next((ROOT/'src/salas').glob(f'*/LE/LF_{room:04}/RO/BX')).read_bytes()
     c.mem_write(0x42000,bx[6:])
     w(0x2fce,0x5100)
     w(0x5100,0)
     w(0x5102,0x4200)
-    w(0x4f78,83)
-    w(0x5be8,83)
+    w(0x4f78,room)
+    w(0x5be8,room)
     w(0x3d1c,x)
     w(0x3d90,y)
     w(0x563c,tx)
@@ -34,7 +34,9 @@ def walk(x,tx,face,y=121,ty=121,direct=False,setup=None):
     w(0x38c4,255)
     byte(0x4e25,face)
     for i,base in enumerate((0x1d86,0x6158,0x7250,0x44d6,0x728e),1):byte(base+1,i)
-    zone=1 if x<100 else 0 if x>200 else 2
+    if zone is None:
+        require(room==83,room)
+        zone=1 if x<100 else 0 if x>200 else 2
     byte(0x4f55,zone)
     byte(0x3109,zone)
     c.reg_write(UC_X86_REG_SP,0xf000)

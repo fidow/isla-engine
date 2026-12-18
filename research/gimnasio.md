@@ -45,13 +45,20 @@ En la sala 88, SC 98 selecciona dos acciones para cada traje. La segunda variant
 
 ## Marcha de la máquina
 
-En 1362, SC 57 asigna el sonido 23 al traje 107. La acción 8 de [la máquina](../assets/animations/0107.json) intercala tres controles 120 entre las celdas de la capa 7. Estos controles indican cuándo solicitar el sonido y no añaden duración. El motor inicia el reloj de las ruedas al empezar el recorrido, en el paso 30 de la entrada. La pista izquierda conserva la orientación del dibujo. Con cinco pasos por celda, la secuencia 6, 6, 14, 14, 15, 15, 16, 16 produce golpes al entrar en las posiciones 2, 4 y 6. El primer golpe se repite en la segunda vuelta.
+La orden de 1228 desplaza al maestro de 200 a 210 en dos ciclos. Se vuelve hacia Guybrush y cede dos veces antes de hablar. Después del anuncio y la espera de 18 pasos, el maestro sale de 210 a 400 mientras Guybrush pregunta por la máquina. En 1359 y 135C se espera al actor y al mensaje. El tiempo de lectura puede variar sin adelantar la aparición de la máquina. La pausa de 135E ocupa 33 pasos a 30 Hz al ritmo normal.
 
-La prueba comprueba los 82 pasos de la entrada y aísla cada disparo del efecto 23 en 40, 50, 60 y 80. La duración de cada celda sigue la convención del motor y queda pendiente de medición en DOS.
+En 1362, SC 57 asigna el sonido 23 al traje 107. La máquina vuelve desde 400 hasta 194 en 26 ciclos. El primer ciclo conserva las capas de la pose inicial al girar por el frente. Después usa la acción izquierda del [traje 107](../assets/animations/0107.json). Los controles 120 de la capa 7 no consumen celdas. La rutina de DOS incrementa el contador de sonido en DC95 en los ciclos 3, 5, 7, 11, 13, 15, 19, 21 y 23. La celda siguiente se ve un ciclo después de cada marca. Contando desde el comienzo de la pausa, se solicita el efecto en los pasos 42, 48, 54, 66, 72, 78, 90, 96 y 102. La llegada se produce en el paso 111.
+
+[El contraste de las ruedas](ruedas.py) ejecuta las rutinas de marcha y animación de DOS con el mapa BX de la sala 60. Registra las capas antes de escribir en vídeo y el contador de órdenes de sonido. Se compara el actor en marcha y las capas al detenerse. La orientación final se omite porque el motor ya muestra al rival de la lección. El contador mide órdenes de sonido. El instante en que se oyen depende también del mezclador y del dispositivo.
+
+```powershell
+python -B research/gimnasio.py
+python -B research/ruedas.py build/isla-windows-x64/Release/prueba_pueblo.exe
+```
 
 ## Salida de la clase
 
-SC 57, 1DAD–1E58, concede las dos parejas iniciales y devuelve al alumno al exterior en el punto de la puerta 592. Se muestra un ciclo de tres pasos con la puerta abierta y sin el instructor. Al cerrarla se reproduce el efecto 3, se activa el entrenamiento y se esperan 15 pasos del motor para representar delay(30). El mensaje final tiene dos páginas. Los controles se recuperan después de la segunda. La prueba nativa verifica el cambio visual, la reproducción única, la pausa y las dos páginas. La prueba web conserva la posición y la orientación al guardar y volver a cargar.
+SC 57, 1DAD–1E58, concede las dos parejas iniciales y devuelve al alumno al exterior en el punto de la puerta 592. Se muestra un ciclo de tres pasos con la puerta abierta y sin el instructor. Al cerrarla se reproduce el efecto 3, se activa el entrenamiento y se esperan 18 pasos del motor para representar delay(30). El mensaje final tiene dos páginas. Los controles se recuperan después de la segunda. La prueba nativa verifica el cambio visual, la reproducción única, la pausa y las dos páginas. La prueba web conserva la posición y la orientación al guardar y volver a cargar.
 
 ## Entrada en la sala 60
 
@@ -61,7 +68,7 @@ SC 57 en 100F carga la sala 60. En 101B–1047 coloca al maestro en (140,123) y 
 
 ## Límites de la reconstrucción
 
-La entrada de la clase usa la marcha con restos en 16.16. Los desplazamientos posteriores de la máquina y del maestro siguen siendo lineales. La conversión de tiempos de la llamada y de la puerta no se ha contrastado con una captura de DOS. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. Desde 0.62.98 las órdenes, el ataque, la parada y el sonido avanzan los mismos registros que los viajeros y los duelos. Un movimiento fijo como el último golpe solo elige el sonido. Saltar páginas puede cambiar el número de llamadas. Falta comparar la duración de las órdenes y la secuencia completa con DOS.
+La entrada de la clase usa la marcha con restos en 16.16. Los tramos posteriores del maestro y de la máquina usan el mismo avance fraccionario. La conversión de tiempos de la llamada y de la puerta no se ha contrastado con una captura de DOS. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. Desde 0.62.98 las órdenes, el ataque, la parada y el sonido avanzan los mismos registros que los viajeros y los duelos. Un movimiento fijo como el último golpe solo elige el sonido. Saltar páginas puede cambiar el número de llamadas. Falta comparar la duración de las órdenes y la secuencia completa con DOS.
 
 ## Las dos caras de la puerta y la prueba F8
 

@@ -125,7 +125,7 @@ struct Training {
     Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
     Action current=Speech;
     int age=0;
-    bool repositioned=false,paired=false;
+    bool paired=false;
     duel::Swordplay::Exchange move{};
     Dialogue orders;
     void sequence(Action a,int duration){pages.say(Voice::Other,U"",0,duration,a);}
@@ -170,7 +170,7 @@ struct Training {
     }
     void lesson(){
         using enum Cue;
-        current=Speech;orders.clear();repositioned=paired=false;
+        current=Speech;orders.clear();paired=false;
         studentWalk={};coachWalk={};
         pupil.pos={67,123};pupil.facing=Right;pupil.path={{134,123}};
         coach.pos={140,123};coach.facing=Left;coach.path={{200,123}};
@@ -178,11 +178,12 @@ struct Training {
         for(auto& text:lines.at(louse))pages.say(Voice::Other,text,1,0,Intro);
         sequence(DrawSword,5);sequence(Solo,18);
         say(wow,false,1);say(waste,false,1);sequence(Repeat,12);
-        say(yesCoach,false,1);sequence(Reposition,5);say(know,false,1);say(introduce,false,1);
+        say(yesCoach,false,1);sequence(Reposition,4*cycle);say(know,false,1);say(introduce,false,1);
         pages.say(Voice::Other,lines.at(Cue::machine).front(),1,150,Announce);
-        sequence(Wait,15);
+        sequence(Wait,isla::ScriptClock::delay(30));
         for(auto& text:lines.at(question))pages.say(Voice::Player,text,1,0,Leave);
-        sequence(RollIn,82);
+        sequence(Leave,1); // Esperar al maestro si la lectura es rápida.
+        sequence(RollIn,1); // Esperar a que llegue la máquina.
         say(horror,true,2);say(attack,false,2);
         sequence(Drill,20*6);
         pages.say(Voice::Other,U"",3,1,Wait);
@@ -198,13 +199,15 @@ struct Training {
         return a==Solo||a==Repeat||a==Drill||a==Improving||a==LastHit;
     }
     // SC 57, 1362. El traje 107 se desplaza a la izquierda sin reflejar
-    // el dibujo (mirrorFlag). La marca control120 precede a la celda audible.
+    // el dibujo (mirrorFlag). DC95 marca el sonido al avanzar hacia la celda siguiente.
     struct Roll {
         Costume suit{machine};
         std::vector<int> sounds;
         Roll(){
-            auto& walk=suit.actions.at(4*2+Right);
-            walk=suit.actions.at(4*2+Left);
+            // Al cambiar de dirección conserva las capas de la pose inicial.
+            suit.actions[4+Front]=suit.actions.at(4+Right);
+            suit.actions[4+Left]=suit.actions.at(4+Right);
+            auto& walk=suit.actions.at(4*2+Left);
             for(auto& track:walk){
                 if(track.layer!=7)continue;
                 std::vector<int> cells;
@@ -222,27 +225,41 @@ struct Training {
     }
     bool rollSound=false;
     int rollCell=-1;
+    static constexpr int rollDelay=isla::ScriptClock::delay(60);
+    isla::WalkCycle wheels;
     void rollStep(audio::Effects& effects){
         rollSound=false;rollCell=-1;
-        if(current!=RollIn||age<30)return;
+        if(current!=RollIn||age<rollDelay)return;
+        if(age==rollDelay){
+            wheels={};device.pos={400,123};device.path={{194,123}};
+            device.facing=Right;device.tick=0;
+        }
         const auto& roll=rolling();
-        int elapsed=age-30;
-        for(const auto& track:roll.suit.actions.at(4*2+Right)){
+        rollCell=6;
+        if(device.facing!=Left||device.walkFrame<0)return;
+        for(const auto& track:roll.suit.actions.at(4*2+Left)){
             if(track.layer!=7||track.frames.empty())continue;
-            int frame=(elapsed/5)%int(track.frames.size());
+            int frame=device.walkFrame%int(track.frames.size());
             rollCell=track.frames[frame];
-            rollSound=elapsed%5==0&&std::find(roll.sounds.begin(),roll.sounds.end(),frame)!=roll.sounds.end();
+            rollSound=wheels.phase%cycle==0&&std::find(roll.sounds.begin(),roll.sounds.end(),frame+1)!=roll.sounds.end();
             if(rollSound)effects.play(sounds::effect0023);
         }
+    }
+    void parkMachine(){
+        device.pos={194,123};device.path.clear();device.facing=Right;
+        device.walkFrame=-1;device.pausedLayers=0;device.tick=0;
     }
     void animateLesson(audio::Effects& effects){
         auto a=action();
         if(a!=current){
             if(current==Announce)effects.stop(sounds::effect0050);
-            if(current==RollIn)effects.stop(sounds::effect0023);
+            if(current==RollIn){effects.stop(sounds::effect0023);parkMachine();}
+            if(a==Reposition||a==Leave){
+                coachWalk={};
+                coach.path={{a==Reposition?210:400,123}};
+            }
             orders.clear();current=a;age=0;
         }else ++age;
-        if(a==Reposition)repositioned=true;
         if(a==RollIn)paired=true;
         if(a==Announce&&!age)effects.play(sounds::effect0050);
         rollStep(effects);
@@ -262,7 +279,7 @@ struct Training {
         duel::Swordplay::strike(effects,draw(4));
     }
     // SC 57, 1DC9–1DEA. Un ciclo con la puerta abierta y delay(30) a 60 Hz.
-    static constexpr int outsidePause=15;
+    static constexpr int outsidePause=isla::ScriptClock::delay(30);
     int outsideTicks=0;
     void advance(Actor& hero){
         using enum Cue;
@@ -335,15 +352,27 @@ struct Training {
             }
             return;
         }
+        // Al adelantar la última frase con el ratón, iniciar la orden antes de mover.
+        if(action()==Reposition&&current!=Reposition){animateLesson(effects);return;}
         if(action()==WalkIn){
             studentWalk.step(pupil);coachWalk.step(coach);
             if(coach.path.empty())coach.facing=Left;
             if(pages.current().duration==1)finishEntrance();
-        }else{coach.step();pupil.step();}
-        device.step();
+        }else{
+            if(action()==Reposition||action()==Leave){
+                coachWalk.step(coach);
+                if(action()==Reposition&&coach.path.empty())coach.facing=Left;
+            }else coach.step();
+            pupil.step();
+        }
+        if(action()==RollIn&&!device.path.empty())wheels.step(device);
+        else device.step();
         if(portraitFrame())++smokeTick;
         if(action()==Announce&&current==Announce&&!effects.playing(sounds::effect0050))pages.advance();
-        else pages.step();
+        else if(action()==RollIn){
+            if(age>=rollDelay&&device.path.empty())pages.advance();
+        }else if(action()!=Leave||!pages.current().text.empty())pages.step();
+        if(action()==Leave&&pages.current().text.empty()&&coach.path.empty())pages.advance();
         advance(hero);
         if(insideGym()||current!=Speech)animateLesson(effects);
     }
@@ -355,6 +384,8 @@ struct Training {
         }
         if(insideGym()){
             if(action()==WalkIn)finishEntrance();
+            coach.path.clear();coach.walkFrame=-1;coach.facing=Left;
+            if(action()==RollIn)parkMachine();
             paired=true;orders.clear();
         }
         if(menu==Menu::Knocking||menu==Menu::StepAside||menu==Menu::Opening){
@@ -398,9 +429,7 @@ struct Training {
     void actorPair(Screen& screen,const Actor& hero,int pose,bool player,bool talking){
         auto a=action();
         Actor studentFrame=pupil;
-        Actor tutor=coach;tutor.pos={repositioned?210:200,123};
-        if(a==Reposition)tutor.pos.x=std::min(210,200+4*age);
-        if(a==WalkIn)tutor.pos=coach.pos;
+        Actor tutor=coach;
         if(a==DrawSword){studentFrame.pose=12;studentFrame.tick=5*age;}
         if(striking()){
             studentFrame.pose=move.feet;studentFrame.tick=5*(age%6);
@@ -410,20 +439,13 @@ struct Training {
         if(paired||pose==2||a==Drill||a==LastHit||a==RollIn){
             Actor machineFrame=device;
             if(a==RollIn){
-                if(age<30)return;
-                machineFrame.pos.x=std::max(194,400-4*(age-29));
-                machineFrame.path.push_back({194,123});
-                machineFrame.tick=age-30;
+                if(age<rollDelay)return;
                 machineFrame.render(screen,0,255,false,false,&rolling().suit);
                 return;
             }
             if(striking()){machineFrame.pose=move.opponent;machineFrame.tick=5*(age%6);}
             machineFrame.render(screen,0,255,false,false,nullptr,striking()?move.parry:0);
         }else{
-            if(a==Leave){
-                tutor.pos.x=std::min(400,210+4*age);
-                tutor.facing=Right;tutor.path.push_back({400,123});
-            }
             tutor.render(screen,0,255,false,talking&&!player);
         }
     }

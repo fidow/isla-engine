@@ -2183,7 +2183,28 @@ static int traceStrides(){
     }
     return 0;
 }
+static int traceWheels(){
+    using T=gym::Training;
+    T lesson;
+    audio::Effects effects;
+    Actor hero{guybrush,{134,123},Right};
+    lesson.menu=T::Menu::Farmer;
+    lesson.sequence(T::RollIn,1);
+    lesson.animateLesson(effects);
+    for(int t=1;t<=T::rollDelay+26*T::cycle;++t){
+        lesson.step(hero,effects);
+        if(t<=T::rollDelay||t%T::cycle)continue;
+        auto& actor=lesson.device;
+        std::cout<<actor.pos.x<<' '<<actor.pos.y<<' '<<int(actor.facing)<<' '<<lesson.rollSound;
+        auto cells=actor.sampleLayers(T::rolling().suit);
+        for(int i=0;i<16;++i)if(cells[i]>=0)std::cout<<' '<<i<<' '<<cells[i];
+        std::cout<<'\n';
+    }
+    CHECK(lesson.pages.empty()&&lesson.device.pos.x==194);
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--ruedas")return traceWheels();
     if(argc==2&&std::string_view(argv[1])=="--texto-muelle")return traceDockSpeech();
     if(argc==2&&std::string_view(argv[1])=="--habla-muelle")return traceDockWalks(true,true);
     if(argc==2&&std::string_view(argv[1])=="--capas-muelle")return traceDockWalks(true);
@@ -3323,7 +3344,7 @@ int main(int argc,char** argv){
         game.effects=audio::Effects{};
         int strikes=0,solo=0,last=0;
         bool announced=false;
-        int rollSteps=0,rollSounds=0;
+        int rollSteps=0,rollSounds=0,depart=0,shift=0;
         for(int i=0;i<5100&&!lesson.pages.empty();++i){
             auto before=lesson.record.scriptRandom;
             game.step();
@@ -3333,20 +3354,31 @@ int main(int argc,char** argv){
                 CHECK(lesson.record.scriptRandom==before);
             }
             if(lesson.action()==T::Announce)announced|=game.effects.playing(sounds::effect0050);
+            if(lesson.action()==T::Reposition){
+                CHECK(lesson.coach.pos.x==std::min(210,200+(shift/3)*2040/256));
+                ++shift;
+            }
+            if(lesson.action()==T::Leave){
+                CHECK(lesson.coach.pos.x==std::min(400,210+(depart/3)*2040/256));
+                ++depart;
+            }
             if(lesson.action()==T::RollIn){
+                CHECK(lesson.coach.pos.x==400&&lesson.coach.path.empty());
                 // Traje 107, acción 8, pista 7. Las marcas 120 no consumen celdas.
                 CHECK(lesson.age==rollSteps);
                 ++rollSteps;
                 constexpr int cells[]={6,6,14,14,15,15,16,16};
-                int expected=lesson.age<30?-1:cells[((lesson.age-30)/5)%8];
+                int cycle=(lesson.age-33)/3;
+                int expected=lesson.age<33?-1:cells[std::max(0,cycle-2)%8];
+                if(lesson.age>=33)CHECK(lesson.device.pos.x==400-8*cycle);
                 CHECK(lesson.rollCell==expected);
-                bool sound=lesson.age==40||lesson.age==50||lesson.age==60||lesson.age==80;
+                constexpr std::array<int,9> marks{42,48,54,66,72,78,90,96,102};
+                bool sound=std::find(marks.begin(),marks.end(),lesson.age)!=marks.end();
                 CHECK(lesson.rollSound==sound);
-                CHECK(game.effects.playing(sounds::effect0023)==(sound||lesson.age==81));
+                CHECK(game.effects.playing(sounds::effect0023)==sound);
                 if(sound){
                     ++rollSounds;
-                    // Aislar los disparos. Dejar sonar el último hasta salir de RollIn.
-                    if(lesson.age!=80)game.effects.stop(sounds::effect0023);
+                    game.effects.stop(sounds::effect0023);
                 }
             }else{
                 CHECK(!lesson.rollSound&&lesson.rollCell==-1);
@@ -3369,7 +3401,7 @@ int main(int argc,char** argv){
                 }
             }
         }
-        CHECK(announced&&rollSteps==82&&rollSounds==4&&solo==30&&strikes==120&&last==6);
+        CHECK(announced&&shift==12&&depart>=72&&rollSteps==111&&rollSounds==9&&solo==30&&strikes==120&&last==6);
     }
     CHECK(game.training.pages.empty());
     checkTrainerExitClick(game,gym::Training::Menu::Farmer);
@@ -3396,7 +3428,7 @@ int main(int argc,char** argv){
         CHECK(lesson.trained&&game.effects.playing(sounds::effect0003));
         CHECK(*openPixels!=game.screen.pixels&&lesson.pages.empty());
         game.effects.stop(sounds::effect0003);
-        for(int i=4;i<18;++i){
+        for(int i=4;i<21;++i){
             game.step();
             CHECK(lesson.menu==T::Menu::ReturnOutside&&lesson.pages.empty()&&!game.effects.playing(sounds::effect0003));
         }

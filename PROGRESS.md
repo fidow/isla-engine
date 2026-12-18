@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.138 · Máquina de esgrima y salida del maestro
+
+El maestro se aparta y sale con la velocidad de la sala 60. La máquina espera a que acaben el desplazamiento y la pregunta de Guybrush. [La prueba de las ruedas](research/ruedas.py) contrasta las marcas de sonido, las posiciones y las capas del traje 107 con la edición DOS.
+
+Coinciden 26 posiciones, 210 celdas y nueve marcas de sonido. Windows superó las 18 pruebas. Chromium verificó la clase, las dos cartelas, sonido y guardado. Los 499 cambios de sala de ambos finales conservan sus tiempos en Windows y web con las dos paletas.
+
+Queda comparar los intercambios de esgrima y la selección de puntos de paso del mirador.
+
 ## 0.62.137 · Entrada y salida del gimnasio durante la partida
 
 La clase de esgrima carga la sala 60 y devuelve al alumno a la puerta 592 de la sala 43. [La marcha de entrada](research/gimnasio.md#entrada-en-la-sala-60) conserva las fracciones de movimiento de ambos actores. La puerta interior sigue sin aceptar órdenes durante las preguntas. F8 permite explorarla por separado.
