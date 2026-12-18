@@ -7,16 +7,18 @@ void run(Coast& game,int steps){
     for(int i=0;i<steps;++i)game.step();
     game.draw();
 }
-void finishReply(Conversation& talk){
-    while(!talk.pages.empty()){talk.pages.advance();talk.step();}
+void finishReply(Coast& game){
+    auto& talk=game.talk;
+    while(!talk.pages.empty()){talk.pages.advance();talk.step(game.training.record.scriptRandom);}
 }
-void select(Conversation& talk, Topic topic){
+void select(Coast& game, Topic topic){
+    auto& talk=game.talk;
     auto list=talk.options();
     auto index=std::find(list.begin(),list.end(),topic);
     CHECK(index!=list.end());
-    talk.select(index-list.begin());
+    game.key(char('1'+(index-list.begin())));
     CHECK(talk.pages.current().text==phrases.at(topic).front());
-    finishReply(talk);
+    finishReply(game);
 }
 void lookoutAfterTrials(){
     auto scene=debug::create(debug::destinations[debug::LookoutStart]);
@@ -479,7 +481,7 @@ int main(){
     game.click({268-186,100},true);
     run(game,60);
     CHECK(game.talk.pages.current().text==U"Re-eliga a la Gobernadora Marley.");
-    finishReply(game.talk);
+    finishReply(game);
     for(int i=0;i<3;++i){
         game.click({305,138});
         run(game,90);
@@ -505,40 +507,79 @@ int main(){
     game.click({103,88});
     run(game,60);
     CHECK(game.talk.pages.current().text.find(U"dormido")!=std::u32string::npos);
-    finishReply(game.talk);
+    finishReply(game);
+    auto& random=game.training.record.scriptRandom;
+    auto expectedRandom=random;
+    CHECK(!game.talk.memory.met&&!game.training.trained);
     game.click({103,83},true);
     run(game,5);
     auto& t=game.talk;
     CHECK(t.options().size()==4);
     game.key('1');
     CHECK(t.pages.current().text==phrases.at(party).front());
-    finishReply(t);
-    select(t,alias);
-    select(t,correctName);
-    select(t,complain);
-    select(t,here);
-    select(t,profession);
-    select(t,visitorsQuestion);
-    select(t,farewell);
+    CHECK(random==expectedRandom);
+    finishReply(game);
+    expectedRandom(2); // Primer ciclo del menú de identidad.
+    CHECK(random==expectedRandom);
+    run(game,2);CHECK(random==expectedRandom);
+    run(game,1);expectedRandom(2);CHECK(random==expectedRandom);
+    for(auto option:{alias,correctName,complain,here,profession,visitorsQuestion}){
+        select(game,option);
+        expectedRandom(2);
+        CHECK(random==expectedRandom);
+    }
+    select(game,farewell);
     CHECK(t.memory.met&&!t.memory.busy&&!t.active());
+    CHECK(random==expectedRandom);
+    auto known=saveGame(game);
     game.key('t');
     game.click({102,80});
     run(game,5);
     CHECK(t.options().size()==5);
-    select(t,joke);
-    select(t,spellName);
-    select(t,blind);
-    select(t,farewell);
-    CHECK(t.memory.busy);
+    CHECK(random==expectedRandom&&t.options().back()==joke);
+    game.key('5');
+    for(int count:{8,6,4,4})expectedRandom(count);
+    CHECK(random==expectedRandom&&!t.pages.empty()&&t.pages.current().text==phrases.at(joke).front());
+    while(!t.pages.empty()){
+        auto text=t.pages.current().text;
+        game.draw();game.draw();
+        CHECK(random==expectedRandom&&t.pages.current().text==text);
+        t.pages.advance();t.step(random);
+    }
+    expectedRandom(2); // Primer ciclo del menú de ocupación.
+    CHECK(random==expectedRandom);
+    {
+        // Despedirse al abrir el menú conserva los cuatro sorteos del apellido y uno de espera.
+        auto again=loadGame(known);
+        CHECK(again&&again->talk.memory.met&&!again->training.trained&&again->road.visits<4);
+        again->talk.begin();
+        select(*again,party);
+        select(*again,farewell);
+        CHECK(again->training.record.scriptRandom==expectedRandom);
+        auto data=saveGame(*again);
+        auto restored=loadGame(data);
+        CHECK(restored&&!restored->training.trained&&restored->training.record.scriptRandom==expectedRandom);
+        CHECK(saveGame(*restored)==data);
+    }
+    run(game,2);CHECK(random==expectedRandom);
+    run(game,1);expectedRandom(2);CHECK(random==expectedRandom);
+    select(game,spellName);
+    expectedRandom(2); // Réplica opcional al corregir el apellido.
+    expectedRandom(2); // Vuelve a abrirse el menú.
+    CHECK(random==expectedRandom);
+    select(game,blind);
+    expectedRandom(2);
+    select(game,farewell);
+    CHECK(t.memory.busy&&random==expectedRandom);
     t.begin();
     CHECK(t.pages.current().text==phrases.at(busy).front());
-    finishReply(t);
+    finishReply(game);
     t.begin(true);
     CHECK(t.pages.current().text==phrases.at(askGovernor).front());
-    finishReply(t);
+    finishReply(game);
     t.begin(true);
     CHECK(t.pages.current().text==phrases.at(alreadyAnswered).front());
-    finishReply(t);
+    finishReply(game);
     game.click({245,128});
     run(game,200);
     CHECK(game.location==Location::Dock);
@@ -550,6 +591,7 @@ int main(){
     auto loaded=loadGame(encoded);
     CHECK(loaded&&loaded->location==Location::Dock&&loaded->hero.pos==game.hero.pos);
     CHECK(loaded->talk.memory.busy&&loaded->talk.memory.governorAsked);
+    CHECK(!loaded->training.trained&&loaded->training.record.scriptRandom==expectedRandom);
     CHECK(saveGame(*loaded)==encoded);
     CHECK(!loadGame(encoded+"x"));
     CHECK(!loadGame("ISLA 99 "+encoded.substr(7)));

@@ -1815,7 +1815,39 @@ static void checkDuelMenus(){
         }
     }
 }
-int main(){
+static void checkSurnames(bool list){
+    std::set<std::u32string> names;
+    for(int a=0;a<8;++a)for(int b=0;b<6;++b)
+    for(int c=0;c<4;++c)for(int d=0;d<4;++d){
+        int values[]={a,b,c,d},limits[]={8,6,4,4},i=0;
+        auto name=mistakenName([&](int limit){
+            CHECK(i<4&&limit==limits[i]);
+            return values[i++];
+        });
+        CHECK(i==4&&name.find(U'@')==name.npos);
+        names.insert(name);
+        if(list){
+            std::cout<<a<<' '<<b<<' '<<c<<' '<<d<<' ';
+            for(char32_t letter:name){
+                CHECK(letter<=0x7f);
+                std::cout<<static_cast<char>(letter);
+            }
+            std::cout<<'\n';
+        }
+    }
+    CHECK(names.size()==272);
+    isla::ScriptRandom draw;
+    auto name=mistakenName(draw);
+    CHECK(name==U"Threewink");
+    std::u32string phrase=U"{apellido} / {apellido}";
+    insertSurname(phrase,U"{apellido}",name);
+    CHECK(phrase==U"Threewink / Threewink");
+}
+
+int main(int argc,char** argv){
+    bool list=argc==2&&std::string_view(argv[1])=="--apellidos";
+    checkSurnames(list);
+    if(list)return 0;
     checkJailLights();
     checkTownList();
     checkTownOrder();
@@ -3951,7 +3983,13 @@ int main(){
     }
     for(int answer=0;answer<4;++answer){
         Fall run;
-        run.start(game.town,answer%2==0);
+        auto scriptRandom=game.training.record.scriptRandom;
+        auto predicted=scriptRandom;
+        auto expectedName=mistakenName(predicted);
+        auto townSeed=game.town.seed;
+        run.start(game.town,answer%2==0,scriptRandom);
+        CHECK(game.town.seed==townSeed&&scriptRandom==predicted);
+        CHECK(run.pages.current().text.find(expectedName)!=std::u32string::npos);
         run.next();
         CHECK(run.options().size()==4);
         run.choose(answer);
@@ -3965,7 +4003,7 @@ int main(){
             auto& fauna=run.fauna;
             CHECK(!fauna.frame);
             for(int i=0;i<14400;++i){
-                run.step(record,game.training.record.scriptRandom);
+                run.step(record,scriptRandom);
                 CHECK(fauna.frame==i+1&&fauna.shoal.y>=65&&fauna.shoal.y<=85);
                 CHECK(std::abs(fauna.speed)>=4&&std::abs(fauna.speed)<=8);
                 CHECK(fauna.count>=0&&fauna.count<=5&&fauna.rest<=120);
@@ -3982,7 +4020,7 @@ int main(){
             }
             CHECK(left&&right&&rest&&turn&&forward);
             CHECK(!run.pages.empty()&&run.pages.current().text==pier::lines.at("air").front());
-            for(int i=0;i<3600;++i)run.step(record,game.training.record.scriptRandom);
+            for(int i=0;i<3600;++i)run.step(record,scriptRandom);
             CHECK(run.phase==Fall::Drowned);
             run.click({127,120},true,game.actions);
             CHECK(run.phase==Fall::Drowned);
@@ -3990,7 +4028,7 @@ int main(){
             run.click({70,174},false,game.actions);
             CHECK(!run.choiceTicks);
             for(int i=1;i<=37;++i){
-                run.step(record,game.training.record.scriptRandom);run.draw(game.screen,game.actions);
+                run.step(record,scriptRandom);run.draw(game.screen,game.actions);
                 CHECK(pier::Air::panel(run.ticks)==(i==37));
             }
             CHECK(pier::Air::elevation(37)==1&&pier::Air::elevation(81)==23);
@@ -4001,9 +4039,9 @@ int main(){
                 CHECK(run.lastChoice==i&&run.choiceTicks==30);
                 run.draw(game.screen,game.actions);
             }
-            for(int i=0;i<29;++i)run.step(record,game.training.record.scriptRandom);
+            for(int i=0;i<29;++i)run.step(record,scriptRandom);
             CHECK(run.choiceTicks==1&&run.lastChoice==5);
-            run.step(record,game.training.record.scriptRandom);
+            run.step(record,scriptRandom);
             CHECK(!run.choiceTicks&&!run.lastChoice);
             run.click({210,176},false,game.actions);
             CHECK(!run.choiceTicks);
@@ -4013,12 +4051,12 @@ int main(){
             Actions actions;
             run.click({18,60},false,actions);
             CHECK(run.ropeTarget==18&&run.player.path.front().x==74);
-            run.step(record,game.training.record.scriptRandom);
+            run.step(record,scriptRandom);
             CHECK(run.player.pos.x==146&&run.rope().pose==2&&run.rope().facing==Right);
-            for(int i=0;i<22;++i)run.step(record,game.training.record.scriptRandom);
+            for(int i=0;i<22;++i)run.step(record,scriptRandom);
             CHECK(run.player.pos.x==74&&run.rope().pose==8&&run.rope().facing==Left);
             run.click({161,60},false,actions);
-            for(int i=0;i<22;++i)run.step(record,game.training.record.scriptRandom);
+            for(int i=0;i<22;++i)run.step(record,scriptRandom);
             CHECK(run.player.pos.x==161&&run.rope().pose==5);
             actions.selected=Verb::Look;
             run.click({100,60},false,actions);
@@ -4028,7 +4066,7 @@ int main(){
             run.skip();
         }
         if(answer==1){
-            for(int i=0;i<2770;++i)run.step(record,game.training.record.scriptRandom);
+            for(int i=0;i<2770;++i)run.step(record,scriptRandom);
             CHECK(run.passers.phase==pier::Passers::Talk&&!run.passers.words.empty());
             CHECK(run.pages.empty()&&run.air==2770);
         }
@@ -4050,7 +4088,7 @@ int main(){
             CHECK(run.phase==phase&&!run.player.path.empty()&&run.player.path.front().x==x);
             for(int i=0;i<64&&run.phase==phase&&!run.player.path.empty();++i){
                 if(i==1)skipMotion();
-                run.step(record,game.training.record.scriptRandom);
+                run.step(record,scriptRandom);
             }
             CHECK(run.player.pos.x==x&&run.player.pos.y==128);
         };
@@ -4058,21 +4096,21 @@ int main(){
         for(int t=0;t<27;++t){
             CHECK(run.phase==Fall::Lift&&run.ticks==t&&run.idolRemoved()==(t>=3));
             if(t==2||t==26)skipMotion();
-            run.step(record,game.training.record.scriptRandom);
+            run.step(record,scriptRandom);
         }
         CHECK(run.idolRemoved());
         if(run.armed){
             arriveAt(Fall::Sword,252);
             CHECK(run.phase==Fall::Ladder&&!run.pages.empty()&&!run.swordRemoved());
             CHECK(run.pages.current().text==pier::lines.at("replace").front());
-            for(int t=0;t<16;++t)run.step(record,game.training.record.scriptRandom);
+            for(int t=0;t<16;++t)run.step(record,scriptRandom);
             CHECK(!run.pages.empty()&&!run.swordRemoved()&&!run.ticks);
             run.skip();
             CHECK(run.pages.empty());
             for(int t=0;t<30;++t){
                 CHECK(run.phase==Fall::Ladder&&run.ticks==t&&run.swordRemoved()==(t>=15));
                 if(t==14||t==29)skipMotion();
-                run.step(record,game.training.record.scriptRandom);
+                run.step(record,scriptRandom);
             }
             CHECK(run.swordRemoved());
         }
@@ -4082,13 +4120,13 @@ int main(){
             CHECK(run.phase==Fall::Climb&&run.ticks==t&&run.player.facing==Back);
             CHECK(run.player.pos.x==297&&run.player.pos.y==128);
             if(t==23)skipMotion();
-            run.step(record,game.training.record.scriptRandom);
+            run.step(record,scriptRandom);
         }
         for(int t=0;t<12;++t){
             CHECK(run.phase==Fall::Emerge&&run.ticks==t);
             CHECK(run.player.pos.x==242&&run.player.pos.y==152&&run.player.facing==Left);
             if(t==11)skipMotion();
-            run.step(record,game.training.record.scriptRandom);
+            run.step(record,scriptRandom);
         }
         CHECK(run.phase==(answer==2?Fall::Sailing:Fall::Reunion));
         CHECK(run.player.pos.x==245&&run.player.pos.y==121);

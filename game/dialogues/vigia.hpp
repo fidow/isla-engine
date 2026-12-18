@@ -1,8 +1,11 @@
 #pragma once
 #include "engine/dialogue/dialogue.hpp"
 #include "recursos.hpp"
+#include "game/dialogues/apellido.hpp"
 namespace lookout {
 struct WatchmanMemory {
+    // Campo de compatibilidad de las partidas antiguas. SC 141 ya usa el estado común.
+    unsigned legacySeed=1;
     bool met=false, realName=false, alias=false, occupation=false, busy=false;
     bool visitors=false, blind=false, identityAsked=false, governorAsked=false;
 };
@@ -10,34 +13,17 @@ class Conversation {
     enum class Menu { Closed, Greeting, Identity, Duty, Goodbye };
     Menu menu=Menu::Closed;
     bool pointedOut=false, allowComplaint=false, allowCorrection=false;
-    std::uint32_t seed=1;
-    int choose(int count){
-        seed=std::uint32_t((48271ULL*seed)%2147483647ULL);
-        return int(seed%count);
+    // LS 202, 06A6 y 0C76. La primera lista de saludos no usa este bucle.
+    static constexpr int menuCycle=3;
+    int waitTicks=0;
+    bool waiting()const{return pages.empty()&&(menu==Menu::Identity||menu==Menu::Duty);}
+    void poll(isla::ScriptRandom& draw){
+        draw(2);
+        waitTicks=menuCycle;
     }
-    std::u32string mistakenName(){
-        std::u32string name=U"Threepwood";
-        name[5]=U"bdfkmntz"[choose(8)];
-        switch(choose(6)){
-        case 1:name[3]=name[4]=U'o';break;
-        case 2:name[3]=U'a';name[4]=U'@';break;
-        case 3:name[3]=U'u';name[4]=U'@';break;
-        case 4:name[5]=U'@';break;
-        case 5:name.replace(2,4,U"ump@");break;
-        }
-        switch(choose(4)){
-        case 1:name[8]=U'r';break;
-        case 2:name.replace(7,2,U"al");break;
-        case 3:name.replace(7,2,U"in");break;
-        }
-        if(!choose(4))name[9]=U'k';
-        std::erase(name,U'@');
-        return name;
-    }
-    void say(Topic key,Voice voice=Voice::Other){
+    void say(Topic key,Voice voice=Voice::Other,std::u32string_view surname={}){
         for(auto text:phrases.at(key)){
-            auto index=text.find(U"{apellido}");
-            if(index!=text.npos)text.replace(index,10,mistakenName());
+            if(!surname.empty())insertSurname(text,U"{apellido}",surname);
             pages.say(voice,std::move(text));
         }
     }
@@ -47,8 +33,6 @@ class Conversation {
         menu=Menu::Goodbye;
     }
 public:
-    unsigned randomState()const{return seed;}
-    void restoreRandom(unsigned state){seed=state;}
     WatchmanMemory memory;
     Dialogue pages;
     bool facePlayer=false;
@@ -56,6 +40,7 @@ public:
     void begin(bool afterKidnapping=false){
         pointedOut=allowCorrection=allowComplaint=facePlayer=false;
         pages.clear();
+        waitTicks=0;
         menu=Menu::Greeting;
         if(afterKidnapping){
             if(!memory.governorAsked){
@@ -69,8 +54,9 @@ public:
             menu=Menu::Goodbye;
         }
     }
-    void step(){
+    void step(isla::ScriptRandom& draw){
         pages.step();
+        if(waiting()&&(!waitTicks||!--waitTicks))poll(draw);
         if(pages.empty()&&menu==Menu::Goodbye){
             memory.met=true;
             menu=Menu::Closed;
@@ -106,16 +92,19 @@ public:
         }
         return items;
     }
-    void select(size_t i){
+    void select(size_t i,isla::ScriptRandom& draw){
         using enum Topic;
         const auto available=options();
         if(i>=available.size())return;
+        // Un clic puede cerrar la última página y elegir antes del siguiente paso.
+        if(waiting()&&!waitTicks)poll(draw);
+        waitTicks=0;
         auto key=available[i];
         say(key,Voice::Player);
         if(menu==Menu::Greeting){
             say(help);
             if(memory.met){
-                say(familiar);
+                say(familiar,Voice::Other,mistakenName(draw));
                 allowCorrection=true;
             }else{
                 say(frightened);
@@ -162,7 +151,7 @@ public:
             say(sheriff);
             break;
         case spellName:
-            say(oh);if(choose(2))say(saidThat);break;
+            say(oh);if(draw(2))say(saidThat);break;
         case askVisitors:
             memory.identityAsked=true;
             allowComplaint=false;

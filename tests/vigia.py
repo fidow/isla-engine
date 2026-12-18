@@ -50,9 +50,9 @@ with sync_playwright() as pw:
             if frame.crop(strip).tobytes()==expected:return
         frame.save(root/'build'/f'vigia-{room}-error.png')
         raise AssertionError((room,errors))
-    def expect(key,index,color):
+    def expect(key,index,color,exact=None):
         # El prefijo cabe en la primera línea incluso cuando la frase se reparte en dos.
-        ink=pattern(lines[key][index][:24])
+        ink=pattern(exact if exact is not None else lines[key][index][:24])
         rgb=tuple(bytes.fromhex(palette[color]))
         until=monotonic()+8
         while monotonic()<until:
@@ -86,6 +86,24 @@ with sync_playwright() as pw:
     page.keyboard.press('t')
     click(98,89)
     for i in range(3):expect('alreadyAnswered',i,7)
+    # Aislar el saludo de LS 202 sin consumir los ciclos del primer diálogo.
+    page.reload()
+    page.wait_for_selector('#save:enabled')
+    page.wait_for_timeout(500)
+    page.keyboard.press('v')
+    page.click('#save')
+    state=page.evaluate("localStorage.getItem('isla.coast.save')").split()
+    assert state[2]=='38' and state[10]=='0'
+    state[10]='1'  # Bit 108. El vigía ya conoce al protagonista.
+    page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')
+    page.click('#load')
+    page.wait_for_timeout(2400)
+    click(98,89,'right')
+    page.wait_for_timeout(2500)
+    page.keyboard.press('1')
+    expect('party',0,15)
+    expect('help',0,7)
+    expect('familiar',0,7,lines['familiar'][0].replace('{apellido}','Threewink'))
     assert not errors,errors
     browser.close()
-    print('OK regreso al mirador, carta y dos conversaciones con el vigía')
+    print('OK regreso al mirador, carta, dos conversaciones y apellido del vigía')

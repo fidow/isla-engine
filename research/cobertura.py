@@ -226,7 +226,7 @@ partial(10,'SC12','engine/inventory/actions.hpp','Construcción y dibujo del tí
 partial(10,'SC3','game/dialogues/respuestas.hpp','Siete respuestas de Guybrush, orden inválida en el panel del loro, fruta fuera de alcance y cancelación de la selección en la costa.')
 partial(10,'SC31','game/objects/puerta.hpp','Usar en las quince entradas de objeto. Selección de abrir o cerrar y delegación en el comportamiento de cada puerta.')
 partial(10,'SC25 SC26',coast,'Cambio de estado y sonido al abrir o cerrar puertas y armarios ya conectados. Pendientes las clases y otras parejas de objetos.')
-partial(10,'SC141','game/dialogues/vigia.hpp','Variaciones del apellido')
+partial(10,'SC141','game/dialogues/apellido.hpp','Cadena 30 compartida por el vigía y el sheriff. Comparación de las 768 combinaciones')
 partial(38,'EN LS201','game/rooms/mirador.hpp','Primera entrada y presentación')
 partial(38,'LS203','game/rooms/mirador.hpp','Saludo, poses, esperas y descenso al finalizar o saltar la presentación')
 partial(38,'LS200',coast,'Presencia del vigía y zona activa según las tres pruebas y la carta del muelle')

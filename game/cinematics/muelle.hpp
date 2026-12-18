@@ -1,5 +1,6 @@
 #pragma once
 #include "game/dialogues/taberna.hpp"
+#include "game/dialogues/apellido.hpp"
 #include "engine/inventory/actions.hpp"
 #include "game/rooms/isla.hpp"
 #include "game/cinematics/fauna.hpp"
@@ -8,25 +9,6 @@
 #include "game/cinematics/paseantes.hpp"
 
 namespace lookout::pier {
-// SC 141 changes three parts of the surname independently, then the final letter.
-inline std::u32string nickname(Town& town){
-    std::u32string name=U"Threepwood";
-    name[5]=U"bdfkmntz"[town.random(8)];
-    auto middle=town.random(6);
-    auto ending=town.random(4);
-    if(ending==1)name[8]='r';
-    if(ending==2)name.replace(7,2,U"al");
-    if(ending==3)name.replace(7,2,U"in");
-    if(!town.random(4))name[9]='k';
-    switch(middle){
-    case 1:name.replace(3,2,U"oo");break;
-    case 2:name.replace(3,2,U"a");break;
-    case 3:name.replace(3,2,U"u");break;
-    case 4:name.erase(5,1);break;
-    case 5:name.replace(2,4,U"ump");break;
-    }
-    return name;
-}
 // Sala 33, LS 201. Solo se limita el encuadre al volver de la sala 83.
 struct DockCamera {
     int entry=0;
@@ -116,12 +98,14 @@ struct Fall {
             cue=0;
         }
     }
-    void start(Town& town,bool sword){
+    void start(const Town& town,bool sword,ScriptRandom& draw){
         passers.seed=town.seed;
         armed=sword;phase=Door;
-        auto text=lines.at("where").front();
-        if(auto at=text.find(U"{texto_30}");at!=text.npos)text.replace(at,10,nickname(town));
-        pages.say(Voice::Other,text);
+        auto name=mistakenName(draw);
+        for(auto text:lines.at("where")){
+            insertSurname(text,U"{texto_30}",name);
+            pages.say(Voice::Other,std::move(text));
+        }
     }
     std::vector<std::u32string> options()const{
         std::vector<std::u32string> result;

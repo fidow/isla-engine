@@ -113,7 +113,8 @@ with sync_playwright() as pw:
     assert len(blocks)>=3 and blocks==sorted(set(blocks)) and blocks[-1]==200,(blocks,errors)
     result=save(33).split()
     assert result[3]=='566' and result[-2:]==['DOCK','566'],result
-    assert '0:3:1699101953:3706557262' in result,result
+    # SC 141 del sheriff consume cuatro valores antes de los 90 del barrido.
+    assert '0:3:1603571207:3127629559' in result,result
     previous=result[:-2]
     assert previous[-14]=='2' and previous[-93]=='1',result
     def check_camera(name):

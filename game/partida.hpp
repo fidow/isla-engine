@@ -19,7 +19,7 @@ inline std::string saveGame(const Coast& game){
        <<m.occupation<<' '<<m.busy<<' '<<m.visitors<<' '<<m.blind<<' '
        <<m.identityAsked<<' '<<m.governorAsked;
     for(bool spent:game.purse.spentFlags)out<<' '<<spent;
-    out<<' '<<game.talk.randomState()<<' '<<game.circusDiscovered<<' '
+    out<<' '<<m.legacySeed<<' '<<game.circusDiscovered<<' '
        <<(game.pole.phase==shore::Pole::Phase::Perched);
     const auto& town=game.town;
     out<<' '<<town.shipSeen<<' '<<town.shopOpen<<' '<<town.checkedClock<<' '<<town.clockVisits<<' '<<town.seed;
@@ -368,8 +368,8 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(g.challenged&&!g.knocked)||((room==43||room==60||g.knocked)&&!t.paid))return {};
         if(version==8&&g.trained)g.record.known.lesson();
         if(!duel::readRoad(in,game->road,room==85,g.trained))return {};
-        // El rescate en el muelle puede preceder a la clase y a los viajeros.
-        if(!g.record.valid(g.trained,game->road.visits>=4||cell.idol))return {};
+        // El vigía y el rescate pueden preceder a la clase y a los viajeros.
+        if(!g.record.valid(g.trained,m.met||game->road.visits>=4||cell.idol))return {};
     }else if(room==43||room==60||room==57)return {};
     if(version>=7){
         auto& store=game->shop;
@@ -1100,7 +1100,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     }
     game->exploreLookout();
     if(!game->landing.restoreFruit())return {};
-    game->talk.restoreRandom(seed);
+    m.legacySeed=seed;
     if((room==39||room==70||aboardGhost(Location(room)))&&game->landing.atlas.tribe.guide)game->cabin.page=3;
     if(room==80&&game->landing.atlas.hasFortItems())game->cabin.page=6;
     if(room==73||room==75||room==74)game->cabin.page=4;

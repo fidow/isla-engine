@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.99 · El apellido de Guybrush
+
+El vigía y el sheriff usan la [misma rutina de SC 141](research/vigia.md#el-apellido-de-guybrush). Cada frase reutiliza el apellido entre páginas y marcadores. Las llamadas avanzan el mismo estado que los duelos y el efecto del muelle. También se han incorporado las esperas de las dos listas de respuestas y la réplica opcional del vigía.
+
+El cotejo de SC 141 con los discos originales coincide en 768 de 768 combinaciones y produce 272 apellidos distintos. Windows x64 superó 14 de 14 pruebas. En Chromium se reconoció la frase completa del vigía con Threewink y se comprobó el guardado tras el sheriff y el barrido del muelle. Windows y WebAssembly coinciden en los 495 cambios de sala con sus ciclos y las 58 entradas del laberinto. Las dos rutas conservan la traza de 0.62.98.
+
+El intervalo de espera y el instante exacto en que se prepara cada frase siguen pendientes de contraste con una captura de DOS.
+
 ## 0.62.98 · Esgrima y regreso al muelle
 
 La clase, los viajeros de Mêlée, los duelos y el barrido del muelle utilizan los mismos dos registros. El guardado admite el rescate del ídolo antes de la clase. La salida directa al agua conserva ambos valores. Reducir los destellos oculta el barrido sin cambiar las decisiones posteriores.

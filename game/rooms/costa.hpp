@@ -1628,7 +1628,7 @@ class Coast : public Mirador {
         if(id==633&&prison.idol&&barTalk.memory.trials[1]<tavern::Progress::Acquired
            &&(action==Open||(action==Walk&&yard.open))){
             yard.open=true;
-            plunge.start(town,shop.blade.held);
+            plunge.start(town,shop.blade.held,training.record.scriptRandom);
             return;
         }
         if(id==473||id==633){
@@ -2894,7 +2894,7 @@ public:
         if(town.busy()||location==Location::Ship)return;
         if(inIntro()||location==Location::Chapter||location==Location::Island||pole.moving()||!talk.pages.empty())return;
         if(talk.active()){
-            if(code>='1'&&code<='9')talk.select(code-'1');
+            if(code>='1'&&code<='9')talk.select(code-'1',training.record.scriptRandom);
         }else if(aboard()&&(code=='q'||code=='a'))scrollCargo(code=='q'?-1:1);
         else if(aboard()&&cargoList&&code>='1'&&code<='6')chooseCargo(code-'1',false);
         else if(townInventory()&&(code=='q'||code=='a'))scrollTown(code=='q'?-1:1);
@@ -3192,7 +3192,7 @@ public:
         if(!talk.pages.empty()){talk.pages.advance();return;}
         if(talk.active()){
             if(secondary){talk.cancel();return;}
-            for(const auto& c:choices())if(c.contains(p.y)){talk.select(c.index);return;}
+            for(const auto& c:choices())if(c.contains(p.y)){talk.select(c.index,training.record.scriptRandom);return;}
             return;
         }
         if(p.x<0||p.x>=320||p.y<0||p.y>=200)return;
@@ -3808,7 +3808,7 @@ public:
         }
         guard.step();fire.step();
         bool talking=talk.active();
-        talk.step();
+        talk.step(training.record.scriptRandom);
         if(talking&&!talk.active())guard.facing=Left;
         else if(talk.active())guard.facing=talk.facePlayer?Right:Front;
         if(pending&&hero.path.empty()){

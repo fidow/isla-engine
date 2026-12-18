@@ -34,3 +34,24 @@ LS 202 del mirador comprueba en 0005 la variable 195. Si aún faltan pruebas, sa
 La sala 38 también contiene OC 497. Es un objeto de inventario. En 002E–0062 Mirar distingue un doblón de varios. En 006A–007E la operación 250 suma los ingresos y resta los gastos. Si aumenta el saldo neto, el bucle de 0085–0094 borra siete marcas, los bits 29 a 35. En 009B–00D0 el objeto deja de pertenecer al jugador con saldo inferior a uno. Con saldo positivo se actualiza el nombre en singular o plural y se asigna al protagonista.
 
 [Purse](../game/objects/doblones.hpp) calcula el saldo y el nombre, y [Coast](../game/rooms/costa.hpp) oculta la entrada a cero y muestra la descripción al examinarla. La partida conserva el saldo y las siete marcas. La correspondencia es parcial. El motor representa la propiedad mediante la disponibilidad en inventario, sin reproducir el propietario 14. Queda verificar cada uso de las siete marcas y el reenvío general del verbo Usar al otro objeto en 0063.
+
+## El apellido de Guybrush
+
+En la sala 38, LS 202 consulta el bit 108 en 0338. Cuando el vigía ya conoce al protagonista, 033D llama a SC 141 y 0340 imprime la cadena 30. En la sala 53, LS 217 llama al mismo guion en 003B y el sheriff usa esa cadena en 003E. Los dos textos conservan sus propios marcadores, `{apellido}` y `{texto_30}`. La [función C++](../game/dialogues/apellido.hpp) calcula el nombre una sola vez por intervención, incluso si una traducción repite el marcador o lo omite.
+
+En la sala de archivo 10, SC 141 parte de Threepwood. Cambia la consonante en 000E, la parte central desde 008A, la terminación desde 00F7 y la letra final desde 0132. Cada llamada usa respectivamente 8, 6, 4 y 4 posibilidades. El carácter @ oculta una letra sin cambiar los índices de las escrituras posteriores. Se elimina al terminar. Con los registros iniciales, los índices 1, 4, 3 y 0 producen Threewink.
+
+En LS 202 las esperas de 06A6 y 0C76 repiten una llamada con dos posibilidades hasta recibir la selección en Var 193. La lista inicial de saludos queda fuera de estos bucles. En 0DCB se decide si añadir la réplica después de corregir al vigía. El motor calcula tres pasos por ciclo de espera como en los menús de esgrima. Prepara los textos al elegir la opción, antes de que hayan terminado las páginas precedentes. Estos tiempos y el efecto de interrumpir una frase quedan pendientes de medir en DOS.
+
+Las partidas conservan el campo antiguo del vigía para leer y volver a guardar su valor. Las decisiones nuevas avanzan los dos registros guardados con los duelos, también antes de la clase. No se puede inferir el historial completo de llamadas de una partida anterior.
+
+### Comparación de SC 141
+
+Ejecutar desde la raíz en PowerShell después de compilar las pruebas de Windows, con la copia original en MONKEY.
+
+```powershell
+build/isla-windows-x64/Release/prueba_pueblo.exe --apellidos | Set-Content -Encoding ascii build/apellidos.txt
+python -B research/apellidos.py build/apellidos.txt
+```
+
+La [prueba independiente](apellidos.py) recorre las ramas y escrituras de SC 141 a partir del disco y coteja los 768 casos con C++. Comprueba también las llamadas en ambas salas, los dos bucles de espera y la réplica opcional. Hay 272 resultados distintos porque algunas ramas sobrescriben letras y tres de los cuatro valores finales conservan la d. El juego y sus compilaciones funcionan sin esta prueba ni los discos.
