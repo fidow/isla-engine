@@ -16,6 +16,9 @@ struct Voyage {
     // LS 200 076A y 09FB. El resultado se descarta, pero avanza el estado.
     isla::ScriptRandom menuRandom;
     int menuSteps=0;
+    // SC 14 conserva Local[1] hasta terminar la voz y ceder dos ciclos.
+    bool choicePending=false;
+    int answerDelay=0;
     void pollMenu(){
         menuRandom(2);
         menuSteps=3;
@@ -100,7 +103,10 @@ struct Voyage {
         for(auto key:scene.options())result.push_back(lines.at(std::string(key)).front());
         return result;
     }
-    void choose(int index){if(scene.choose(index))started=false;}
+    void choose(int index){
+        if(!scene.choose(index))return;
+        started=false;choicePending=true;answerDelay=0;
+    }
     // Solo la rama de salto de LS 200 coloca a Otis en 169 y fuerza la pose 8.
     void restoreSkippedDock(){
         prisoner.pos={169,121};prisoner.facing=Left;
@@ -161,6 +167,7 @@ struct Voyage {
             pages.clear();deckLine=13;wait=0;return;
         }
         if(mode!=Mode::Dock||scene.protectedReply())return;
+        if(choicePending&&scene.phase==Phase::CarlaReply)return;
         endGesture();
         if(scene.phase==Phase::AskCarla||scene.phase==Phase::AskOtis){
             if(!scene.lines.empty()){
@@ -172,6 +179,7 @@ struct Voyage {
         }
         auto before=scene.phase;scene.skip();
         if(before!=scene.phase){
+            choicePending=false;answerDelay=0;
             if(!scene.options().empty())pollMenu();
             if(hullSteps)stopHull(effects);
             pages.clear();wait=0;started=false;
@@ -350,8 +358,13 @@ struct Voyage {
         hull.step();spray.step();
         if(turnToOtis>0&&--turnToOtis==0)player.facing=Right;
         pages.step();
-        if(!scene.options().empty()&&--menuSteps<=0)pollMenu();
         if(pages.empty())endGesture();
+        if(choicePending&&started&&pages.empty()){
+            if(!answerDelay)answerDelay=ScriptClock::cycles(2);
+            else if(!--answerDelay)choicePending=false;
+        }
+        if((choicePending||!scene.options().empty())&&--menuSteps<=0)pollMenu();
+        if(choicePending&&answerDelay)return;
         if(farewell!=Farewell::Idle){stepFarewell();return;}
         if(scene.phase>=Phase::OtisReply&&scene.phase<=Phase::Crew){stepCrew();return;}
         if(!pages.empty())return;

@@ -1,5 +1,7 @@
 """Ejecuta los bucles y las ramas de LS 200 en la copia de referencia."""
 from struct import pack
+from unicorn import UC_HOOK_CODE
+from unicorn.x86_const import UC_X86_REG_IP
 from reloj_mirador import message_clock, DS
 from bloques import require
 
@@ -52,3 +54,79 @@ for start, destinations in [(0x76a, (0x7ed, 0x7a2, 0x7ed, 0x7a2)),
                 require(step(word(0x4cbe)) == 0xc23, 'destino del salto')
             require(step(0xc23) == 0xc25 and not word(0x4cbe), 'fin de la escena')
 print('DOS confirmó los dos bucles, ocho respuestas y tres registros de salto')
+
+# SC 14, turno 0. 6578 guarda una posición relativa a la base del guion.
+# Reiniciar la ranura tras cada breakHere, igual que al reanudarla.
+def resume(pc):
+    cpu.mem_write(DS+0x6000, b'\0')
+    return step(pc)
+
+
+def check_delivery():
+    code = records[10, 'SC_0014'][2][6:]
+    require(code[0xf7:0xfe] == bytes.fromhex('d8 0f ff05 0140 00'), 'voz de Local[1]')
+    cpu.mem_write(0x40000, code)
+    cpu.mem_write(DS+0x7704, pack('<HH', 0, 0x4000))
+    for value in range(120, 124):
+        cpu.mem_write(DS+0x6242, pack('<H', value))
+        for duration in (1, 3, 10, 60):
+            select(0)
+            cpu.mem_write(DS+0x7736, pack('<H', 1))
+            for _ in range(duration):
+                require(resume(0xfe) == word(0x6002) == 0xfe, 'voz todavía activa')
+                require(not word(0x7730+193*2), 'entrega durante la voz')
+            cpu.mem_write(DS+0x7736, pack('<H', 0))
+            require(resume(0xfe) == 0x100, 'fin del mensaje')
+            for pc in (0x100, 0x101):
+                require(resume(pc) == word(0x6002) == pc+1, 'cesión de SC 14')
+                require(cpu.mem_read(DS+0x6000, 1) == b'\xff', 'turno cedido')
+                require(not word(0x7730+193*2), 'entrega durante la pausa')
+            require(resume(0x102) == 0x105 and not word(0x7730+193*2), 'fin de voz 255')
+            require(resume(0x105) == 0x10a and word(0x7730+193*2) == value, 'respuesta')
+    print('SC 14 confirmó 16 entregas con dos cesiones después de la voz')
+
+
+check_delivery()
+
+
+def concurrent():
+    cpu, records, run, word, _ = message_clock()
+    def write(addr, value):
+        cpu.mem_write(DS+addr, pack('<H', value))
+
+    def load(c, addr, size, data):
+        slot = c.mem_read(DS+0x6000, 1)[0]
+        write(0x7704, 0)
+        write(0x7706, 0x4000+slot*0x100)
+        c.reg_write(UC_X86_REG_IP, 0x65a6)
+
+    cpu.hook_add(UC_HOOK_CODE, load, begin=0x65b8, end=0x65b8)
+    def install(i, number, code, pc):
+        cpu.mem_write(DS+0x6052+i, b'\x02')
+        cpu.mem_write(DS+0x60b6+i, b'\x02')
+        write(0x60ca+2*i, number)
+        cpu.mem_write(0x40000+i*4096, code)
+        write(0x6002+4*i, pc)
+        write(0x6004+4*i, 0)
+
+    for menu, voice in [(1, 2), (2, 1)]:
+        for start in (0x76a, 0x9fb):
+            cpu.mem_write(DS+0x6052, bytes(20))
+            write(0x7730+193*2, 0)
+            write(0x7736, 0)
+            write(0x6242+34*voice, 123)
+            # Acotar los fragmentos con breakHere después de escribir y leer Var[193].
+            install(voice, 14, records[10, 'SC_0014'][2][6:6+0x10a]+b'\x80'*8, 0xfe)
+            install(menu, 200, script[:start+10]+b'\x80'*8, start)
+            for cycle in range(4):
+                run(0x649c, 0x64d7)
+                require(word(0x7730+193*2) == (123 if cycle >= 2 else 0), 'escritura')
+                if word(0x6002+4*menu) == start+11:
+                    break
+                require(word(0x6002+4*menu) == start+5, 'espera del menú')
+            require(cycle == (3 if menu < voice else 2) and word(0x6002+4*menu) == start+11,
+                    ('lectura', menu, voice, cycle))
+    print('LS 200 lee en el ciclo 2 o 3 según el orden de las ranuras')
+
+
+concurrent()

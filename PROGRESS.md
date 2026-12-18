@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.134 · Entrega de la respuesta en el embarque
+
+Guybrush termina su frase y pasan dos ciclos antes de la contestación. Los clics repetidos no eliminan la pausa. El generador sigue avanzando durante la voz y la espera. [La prueba de SC 14](research/elecciones_embarque.py) comprueba las cuatro opciones con cuatro duraciones de mensaje en el intérprete original.
+
+Windows superó las 17 pruebas y Chromium reprodujo la travesía con música y efectos. Los 495 cambios de sala coinciden en Windows y web con las dos paletas. Frente a 0.62.133, ambos recorridos entran en el camarote 12 pasos más tarde y conservan el resto de intervalos.
+
+Queda medir la asignación de ranuras en una partida de DOS y el escalado variable en otras salas.
+
 ## 0.62.133 · Espera de las elecciones y salto de la tripulación
 
 [La comparación con DOS](research/elecciones_embarque.py) confirma las ocho respuestas y los dos bucles de espera. La cuarta respuesta a Carla omite el registro de salto, por lo que Esc mantiene la escena. El generador de la bodega continúa desde los menús del embarque.

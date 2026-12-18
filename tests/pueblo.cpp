@@ -1831,8 +1831,27 @@ static void checkCrewArrival(){
             CHECK(!seq.scene.lines.empty()&&seq.scene.lines.front().key==key);
             CHECK(!seq.pages.empty()&&seq.voice==seq.scene.lines.front().speaker);
         };
+        auto deliver=[&](){
+            auto expected=seq.menuRandom;
+            // Adelantar la frase no debe omitir las dos cesiones de SC 14.
+            for(int t=0;t<6;++t){
+                next();
+                CHECK(seq.pages.empty()&&seq.choicePending&&seq.options().empty());
+                CHECK(seq.answerDelay==6-t);
+                if(t==1||t==4)expected(2);
+                CHECK(seq.menuRandom==expected);
+                seq.choose(0);
+            }
+            next();CHECK(!seq.choicePending&&seq.menuRandom==expected);
+        };
         step();checkLine(Boarding::otis[i]);
-        next();
+        auto automatic=seq;
+        int ticks=automatic.pages.current().duration;
+        for(int t=0;t<ticks;++t)automatic.step(effects);
+        CHECK(automatic.pages.empty()&&automatic.answerDelay==6);
+        for(int t=0;t<6;++t)automatic.step(effects);
+        CHECK(!automatic.choicePending&&!automatic.pages.empty());
+        deliver();
         if(i==1||i==3){checkLine("stop");CHECK(!seq.carlaEntering);next();}
         checkLine(i%2?"help":"opportunity");
         CHECK(seq.carlaEntering&&seq.master.pos.x==-25);
@@ -1852,11 +1871,12 @@ static void checkCrewArrival(){
         step();step();CHECK(seq.player.facing==Right);step();
         CHECK(seq.player.facing==Left&&seq.options().empty());
         next();CHECK(seq.options().size()==4);
-        CHECK(seq.menuRandom.first==0x35f788c4u&&seq.menuRandom.second==0xfa3768d2u);
+        CHECK(seq.menuRandom.first==0x88c4bc31u&&seq.menuRandom.second==0x4872cdcbu);
         step();step();step();
-        CHECK(seq.menuRandom.first==0xf788c4bcu&&seq.menuRandom.second==0xed1a4396u);
+        CHECK(seq.menuRandom.first==0xc4bc3132u&&seq.menuRandom.second==0x59b97625u);
         seq.choose(j);step();checkLine(Boarding::carla[j]);
-        next();checkLine(j==3?"retort":"warning");
+        seq.skip(effects);checkLine(Boarding::carla[j]);
+        deliver();checkLine(j==3?"retort":"warning");
         auto escape=seq;
         escape.skip(effects);
         CHECK(escape.scene.phase==(j==3?CarlaReply:Title));
