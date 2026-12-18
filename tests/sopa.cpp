@@ -270,8 +270,42 @@ static int checkHermanMints(){
     CHECK(visit->landing.atlas.tribe.key&&!visit->landing.atlas.tribe.picker);
     return 0;
 }
+static int checkPotPetal(){
+    for(bool potFirst:{false,true}){
+        auto ship=debug::create(debug::destinations[debug::Recipe]);
+        CHECK(ship&&ship->location==Location::Galley&&ship->supplies.paper);
+        ship->forest.petal=true;
+        const auto ingredients=ship->stew.added;
+        for(int i=0;i<6&&ship->cabin.page!=2;++i)ship->click({85,193});
+        CHECK(ship->cabin.page==2);
+        ship->draw();
+        const Point pot{196-ship->screen.camera,94},petal{170,174};
+        ship->key('u');
+        ship->click(potFirst?pot:petal);
+        CHECK(ship->food.selected==(potFirst?176:670));
+        ship->click(potFirst?petal:pot);
+        CHECK(ship->pending&&ship->pending->id==176&&ship->food.usingItem==670);
+        for(int i=0;i<200&&(ship->pending||!ship->hero.path.empty());++i)ship->step();
+        CHECK(!ship->pending&&ship->hero.path.empty());
+        CHECK(ship->talk.pages.empty()==potFirst);
+        CHECK(ship->stew.discarded(670)==potFirst&&ship->stew.added==ingredients);
+        ship->talk.pages.clear();
+        ship=loadGame(saveGame(*ship));
+        CHECK(ship&&ship->stew.discarded(670)==potFirst&&ship->stew.added==ingredients);
+        ship->key('q');
+        bool found=false;
+        for(int i=0;i<40;++i){
+            for(const auto& item:ship->inventorySlots())if(item.id==670)found=true;
+            int previous=ship->cargoScroll;
+            ship->key('a');
+            if(ship->cargoScroll==previous)break;
+        }
+        CHECK(found==!potFirst);
+    }
+    return 0;
+}
 int main(){
-    if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints())return 1;
+    if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints()||checkPotPetal())return 1;
     Supplies stock;
     {
         Supplies ship;

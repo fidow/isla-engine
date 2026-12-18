@@ -74,6 +74,7 @@ class Coast : public Mirador {
     }
     void clearSentence(){
         pending=nullptr;
+        potFirst=false;
         pendingAction=actions.selected=Verb::Walk;
         food.selected=food.usingItem=-1;
         usingSpade=spadeSelected=false;
@@ -434,6 +435,8 @@ class Coast : public Mirador {
         }
         return false;
     }
+    // OC 670 rechaza el caldero. En el orden inverso es OC 176 quien recibe el pétalo.
+    bool potFirst=false;
     void shipAction(int id,Verb verb){
         auto before=shipPickups();
         applyShipAction(id,verb);
@@ -441,7 +444,9 @@ class Coast : public Mirador {
     }
     void applyShipAction(int id,Verb verb){
         using enum Verb;
-        if(location==Location::Galley&&verb==Use&&food.usingItem==670){
+        const bool usingPot=potFirst&&id==176;
+        potFirst=false;
+        if(location==Location::Galley&&verb==Use&&food.usingItem==670&&!usingPot){
             food.usingItem=-1;
             refusal(talk.pages,Verb::Use);return;
         }
@@ -1237,6 +1242,7 @@ class Coast : public Mirador {
             if(!secondary){
                 int item=cargoId(row);
                 for(const auto& pot:room().objects)if(pot.id==176){
+                    potFirst=true;
                     pending=&pot;pendingAction=Verb::Use;food.usingItem=item;
                     hero.walk(room().map,pot.approach);
                     return;
@@ -3268,6 +3274,7 @@ public:
             return;
         }
         pending=hit(p);
+        potFirst=false;
         if(location==Location::Bar&&!barTalk.memory.allTrials()){
             if(pending&&pending->id==323)service.waitBehindCurtain();
             else service.resume(town);

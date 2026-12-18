@@ -80,6 +80,60 @@
   "who": [
     "¿Quién eres?"
   ],
+  "crime": [
+    "¿Qué has hecho para acabar ahí dentro?"
+  ],
+  "recallFlowers": [
+    "¿Qué has dicho sobre flores?"
+  ],
+  "suspect": [
+    "Dime, ¿quién querría incriminarte?"
+  ],
+  "whyJail": [
+    "¿Péro por qué estás en la cárcel si eres inocente?"
+  ],
+  "doubt": [
+    "A mí no me parece que seas inocente."
+  ],
+  "framed": [
+    "¡Me han incriminado!",
+    "¡Nunca toqué esas estupidas flores!"
+  ],
+  "whichFlowers": [
+    "¿Qué flores?"
+  ],
+  "repeatFlowers": [
+    "¿Me podrías repetir el nombre de esas flores?"
+  ],
+  "whoFramed": [
+    "¿Quién te ha incriminado?"
+  ],
+  "prisonFood": [
+    "¿Qué tal la comida ahí dentro?"
+  ],
+  "repeatFood": [
+    "¿Qué me has dicho que comías ahí dentro?"
+  ],
+  "flowerName": [
+    "Las flores Dórmilus Caníchelus amarillas del bosque--",
+    "Es un delito cogerlas."
+  ],
+  "conspiracy": [
+    "No se exactamente quién^",
+    "Creo que fue una conspiración.",
+    "Y si hay algún tipo de piratería que no me gusta^",
+    "^es la CONS-piratación."
+  ],
+  "tooLong": [
+    "No lo harías aunque estuvieras aquí dentro tanto tiempo como yo."
+  ],
+  "denyCrime": [
+    "Yo no he hecho nada.",
+    "Sobre todo a esas estúpidas flores."
+  ],
+  "becauseFlowers": [
+    "Y por eso estoy aquí, debido a esas estúpidas flores^"
+  ],
   "food": [
     "Dime, ¿qué tal la comida ahí dentro?"
   ],

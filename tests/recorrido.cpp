@@ -30,11 +30,23 @@ struct Recorrido {
         while(ticks-->0)step();
         g.draw();
     }
-    void key(char code){g.key(code);registrar();}
+    int guardados=0;
+    void probarGuardado(){
+        if(!observar)return;
+        auto data=lookout::saveGame(g);
+        if(data.empty())return;
+        auto restored=lookout::loadGame(data);
+        check(restored&&restored->location==g.location&&restored->hero.pos==g.hero.pos,
+              "Restaurar una partida antes de la siguiente orden");
+        check(lookout::saveGame(*restored)==data,"Conservar los datos después de cargar");
+        ++guardados;
+    }
+    void key(char code){probarGuardado();g.key(code);registrar();}
     void click(int px,int py,bool right=false){
         x=px;y=py;
         check(x>=0&&x<320&&y>=0&&y<200,"Fuera de pantalla");
         g.draw();
+        probarGuardado();
         g.click({x,y},right);registrar();
     }
     void world(int px,int py,bool right=false){
@@ -419,6 +431,7 @@ static void jugar(bool alterna,bool ega,std::string_view order){
     rutaFantasma(r);
     rutaFinal(r);
     r.check(r.g.screen.ega==ega,"Conservar el modo de vídeo");
+    std::printf("Guardados verificados %d\n",r.guardados);
     std::puts(alterna?"OK regreso con Herman":"OK regreso con la tripulación");
 }
 int main(int argc,char** argv){

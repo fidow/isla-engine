@@ -1,6 +1,22 @@
 # Plan del motor propio
 
-El objetivo de la 1.0.0 abarca el motor y el juego. El [editor visual](editor/README.md) es opcional y sus tareas pendientes quedan fuera de la versión.
+## Alcance de 1.0.0
+
+El objetivo es publicar el juego estable y completo con motor y lógica propios y editables. La lista se limita a ocho requisitos funcionales.
+
+1. Rutas alternativas de puzles. Se verificaron los seis órdenes de reclutamiento con ambos finales.
+2. Diálogos pendientes. Se recuperaron las preguntas de Otis sobre la acusación.
+3. Bloqueos de progreso y combinaciones de acciones. Se corrigió la carga al volver a Mêlée.
+4. Guardado y restauración. Los recorridos comprueban los datos antes de las órdenes que permiten guardar.
+5. Generador aleatorio compartido. Quedan secuencias independientes.
+6. Inventario e interacciones. Se probaron ambos órdenes del pétalo y el caldero.
+7. Validación de la candidata en Windows, macOS, Linux y WebAssembly.
+8. Compilación limpia sin originales. Comprobada en Windows con las fuentes de 0.62.202. Repetir con la candidata.
+
+Cuando se cumplan los ocho requisitos, actualizar el README y publicar la 1.0.0 con sus compilaciones. El editor, la fidelidad audiovisual exacta, los retoques de tiempos y la limpieza estética quedan fuera de la versión.
+
+## Antecedentes y trabajo posterior
+
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 

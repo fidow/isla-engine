@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.203 · Guardado, diálogos e inventario
+
+Se recuperaron 12 guardados que fallaban al regresar a Mêlée. El cargador interpretaba los datos de la tienda como si empezara el desenlace. La prueba de recorrido comprobó 8.902 guardados antes de órdenes en los seis órdenes de reclutamiento con ambos finales. Cada copia conserva la ubicación, la posición y los datos al volver a guardarla. La partida principal continúa sin sustituirla por la copia.
+
+Otis explica la acusación, las flores y la conspiración. Las partidas conservan los temas tratados. Se mantiene la opción de preguntar por la comida antes de presentarse. En la cocina, usar el caldero con el pétalo lo consume sin añadir un ingrediente. El orden inverso conserva el pétalo. Pasaron las pruebas locales de Otis, cocina y pueblo.
+
 ## 0.62.202 · Entrega de los cinco plátanos
 
 El mono empieza a seguir a Guybrush en el paso 102 y el jugador recupera el control en el 105. La negativa al ofrecer la brújula tarda nueve pasos. La [sonda de la entrega](research/mono.md#entrega-de-fruta) contrasta 184 muestras con DOS. La prueba nativa comprueba qué plátano desaparece en cada entrega.

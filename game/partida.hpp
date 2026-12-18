@@ -49,6 +49,7 @@ inline std::string saveGame(const Coast& game){
     const auto& cell=game.prison;
     out<<' '<<game.shop.mintUnlocked<<' '<<game.shop.mintBought<<' '<<cell.fresh<<' '<<cell.met
        <<' '<<cell.named<<' '<<cell.asked<<' '<<cell.ate<<' '<<cell.exchanged<<' '<<cell.file<<' '<<cell.idol;
+    if(cell.explainedCrime)out<<" @OTIS "<<cell.explainedFlowers<<' '<<cell.explainedPlot;
     const auto& yard=game.estateState;
     out<<' '<<yard.raided<<' '<<yard.vaseGone<<' '<<yard.asleep<<' '<<yard.open<<' '<<yard.vase<<' '<<yard.study<<' '<<yard.upstairs
        <<' '<<yard.seasoned<<' '<<yard.fishSeasoned;
@@ -385,6 +386,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if((game->shop.mintBought&&!game->shop.mintUnlocked)||(cell.fresh&&!game->shop.mintBought)
            ||cell.met!=cell.fresh||((cell.named||cell.asked||cell.askedSheriff||cell.ate||cell.exchanged)&&!cell.met)
            ||((cell.idol||cell.file)&&!cell.exchanged)||(cell.idol&&cell.file))return {};
+        in>>std::ws;
+        if(in.peek()=='@'){
+            std::string topic;
+            if(!cell.named||!(in>>topic>>cell.explainedFlowers>>cell.explainedPlot)||topic!="@OTIS")return {};
+            cell.explainedCrime=true;
+        }
     }else if(room==31)return {};
     auto& yard=game->estateState;
     if(version>=12&&!(in>>yard.raided>>yard.vaseGone))return {};
@@ -1060,7 +1067,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                                             auto& w=atlas.wedding;
                                                             if(!(in>>tag>>w.pierClear>>w.streetClear>>w.door>>w.revealed)||tag!="WEDDING")return {};
                                                             in>>std::ws;
-                                                            if(!in.eof()){
+                                                            if(!in.eof()&&in.peek()=='F'){
                                                                 using F=departure::Finale;
                                                                 int stage;
                                                                 auto& f=w.finale;

@@ -7,6 +7,7 @@
 namespace lookout::jail {
 struct Prison {
     bool fresh=false,met=false,named=false,asked=false,ate=false;
+    bool explainedCrime=false,explainedFlowers=false,explainedPlot=false;
     bool exchanged=false,file=false,idol=false;
     grog::Mugs mugs;
     int pact=0; // 0 sin noticias, 1 nota leída, 2 promesa de embarcar
@@ -302,6 +303,8 @@ struct Prison {
     }
     Dialogue pages;
     bool conversation=false,meal=false;
+    enum class Inquiry { None, Innocence, Accusation };
+    Inquiry inquiry=Inquiry::None;
     Actor prisoner{otis,{21,122},Right,{}};
     Actor neighbour{cellmate,{126,112},Left,{}};
     bool active()const{return escape!=Escape::None||conversation||!pages.empty();}
@@ -392,9 +395,20 @@ struct Prison {
         if(visit==Visit::Answer)return {"innocentOtis","smellsOtis","privateOtis","lateOtis"};
         if(visit!=Visit::None)return {};
         if(meal)return {"gross","roast"};
+        if(inquiry==Inquiry::Innocence)return {"whyJail","doubt"};
+        if(inquiry==Inquiry::Accusation){
+            std::vector<std::string> topics{explainedFlowers?"repeatFlowers":"whichFlowers"};
+            if(!explainedPlot)topics.push_back("whoFramed");
+            topics.push_back(ate?"repeatFood":"prisonFood");
+            return topics;
+        }
         std::vector<std::string> out;
         if(!named)out.push_back("who");
-        if(!ate)out.push_back("food");
+        // LS 202, 01A0–030D. Tras la presentación se ofrece un tema pendiente cada vez.
+        if(named&&!explainedCrime)out.push_back("crime");
+        else if(!ate)out.push_back("food");
+        else if(named&&!explainedFlowers)out.push_back("recallFlowers");
+        else if(named&&!explainedPlot)out.push_back("suspect");
         if(!asked&&!exchanged)out.push_back(spray?"askFile":"help");
         if(!hasRemover&&!askedSheriff)out.push_back(knownSheriff?"mockSheriff":"askSheriff");
         if(hasLetter&&pact<2)out.push_back(pact?"enlist":"news");
@@ -422,10 +436,23 @@ struct Prison {
             story();return;
         }
         if(visit==Visit::Answer){answer(key);return;}
-        if(key=="who"){named=true;say("introduction");say("innocent");}
+        inquiry=Inquiry::None;
+        if(key=="who"){named=true;say("introduction");say("innocent");inquiry=Inquiry::Innocence;}
+        if(key=="doubt")say("tooLong");
+        if(key=="whyJail"||key=="crime"){
+            explainedCrime=true;say(key=="whyJail"?"framed":"denyCrime");inquiry=Inquiry::Accusation;
+        }
+        if(key=="whichFlowers"||key=="repeatFlowers"||key=="recallFlowers"){
+            explainedFlowers=true;
+            if(key=="recallFlowers")say("becauseFlowers");
+            say("flowerName");
+        }
+        if(key=="whoFramed"||key=="suspect"){explainedPlot=true;say("conspiracy");}
         if(key=="askFile"){asked=true;say("noFile");say("deal");}
         if(key=="help"){asked=true;say("free");say("vermin");say("trade");}
-        if(key=="food"){ate=meal=true;say("menu");if(!exchanged)say("aunt");say("leftovers");}
+        if(key=="food"||key=="prisonFood"||key=="repeatFood"){
+            ate=meal=true;say("menu");if(!exchanged)say("aunt");say("leftovers");
+        }
         if(key=="gross"||key=="roast"){meal=false;say(key=="gross"?"asked":"tail");}
         if(key=="leave")conversation=false;
     }
@@ -435,7 +462,7 @@ struct Prison {
             prisoner.path.clear();pages.clear();stage(Escape::None);return;
         }
         if(!pages.empty())pages.clear();
-        else if(visit==Visit::None)conversation=meal=false;
+        else if(visit==Visit::None){conversation=meal=false;inquiry=Inquiry::None;}
     }
     void interact(Verb verb,int item,store::Shop& shop){
         if(verb==Verb::Look){say("nervous",true);return;}
