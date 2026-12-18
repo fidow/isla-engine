@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.125 · Entrega del barco
+
+El casco se mueve después de la pregunta de Stan. Los efectos 15 y 16 se relevan antes de que los personajes vuelvan a mirarse. La pausa se puede saltar con Esc. [La prueba de referencia](research/zarpar.py) verifica las instrucciones y compara también las cuatro frases de la entrada a la bodega con las fuentes editables.
+
+Windows superó las 17 pruebas. Chromium confirmó el sonido, el silencio al saltar a Otis, el título musical, los cinco fotogramas de la bandera y la narración. La prueba usa el origen reflejado corregido en 0.62.118. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA. Respecto a 0.62.124, ambas rutas añaden 80 pasos al llegar al camarote y conservan ese desfase hasta el final.
+
+Queda medir el movimiento de Stan y la cadencia de sus despedidas en la sala 83.
+
 ## 0.62.124 · Prioridad y reloj común de los efectos
 
 Los grupos de efectos comparten el reloj de modulación. Durante la reproducción de una partitura se descartan los efectos pendientes al generar el audio, como en la [rama AdLib](research/audio_ad.md#prioridad-y-reloj-compartido). La sonda de DOS comprueba las 4.900 parejas ordenadas de efectos y las 1.400 combinaciones de partitura y efecto.

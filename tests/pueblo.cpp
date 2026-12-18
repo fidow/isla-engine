@@ -1679,8 +1679,39 @@ static void checkTrainerPortrait(Coast& game){
     CHECK(!trainer.portraitFrame()&&trainer.menu==T::Menu::Resolve);
     CHECK(game.screen.palette==gym::palette&&trainer.pages.empty());
 }
+static void checkHullSounds(){
+    using namespace departure;
+    for(int skipAt:{9,36,0}){
+        Voyage seq;
+        audio::Effects effects;
+        seq.begin();
+        for(int i=0;i<1200&&!seq.hullSteps;++i){
+            seq.click();seq.step(effects);
+        }
+        CHECK(seq.hullSteps==1);
+        for(int t=1;t<=81;++t){
+            CHECK(seq.hullSteps==t);
+            CHECK(effects.playing(sounds::effect0015)==(t>=9&&t<36));
+            CHECK(effects.playing(sounds::effect0016)==(t>=36));
+            CHECK(seq.hull.pose==(t<9?6:7));
+            CHECK(seq.pages.empty()==(t<81));
+            if(t==skipAt){
+                seq.skip(effects);
+                CHECK(seq.options().size()==4);
+                break;
+            }
+            if(t==81){
+                CHECK(seq.pages.current().text==departure::lines.at("deal").front());
+                CHECK(seq.dealer.facing==Left&&seq.player.facing==Right);
+            }
+            seq.click();seq.step(effects);
+        }
+        CHECK(!effects.active()&&!seq.hullSteps);
+    }
+}
 static void checkSeaNarration(){
     using namespace departure;
+    audio::Effects effects;
     Voyage seq;
     auto frame=std::make_unique<isla::Screen>(sea::scene.colors,sea::scene.mask,lookout::font);
     seq.mode=Voyage::Mode::Dock;
@@ -1688,12 +1719,12 @@ static void checkSeaNarration(){
     seq.advance();
     seq.draw(*frame);
     CHECK(std::all_of(frame->pixels.begin(),frame->pixels.end(),[](auto p){return p==0xff000000;}));
-    for(int t=0;t<30;++t){CHECK(!seq.titleCard());seq.click();seq.step();}
+    for(int t=0;t<30;++t){CHECK(!seq.titleCard());seq.click();seq.step(effects);}
     CHECK(seq.titleCard());
     seq.draw(*frame);
     CHECK(frame->palette==title::scene.colors);
-    for(int t=0;t<Voyage::titleSteps();++t){seq.click();seq.step();}
-    seq.step();
+    for(int t=0;t<Voyage::titleSteps();++t){seq.click();seq.step(effects);}
+    seq.step(effects);
     CHECK(seq.scene.phase==Boarding::Phase::Crossing);
     std::set<std::vector<isla::Color>> flags;
     for(int t=0;t<90;++t){
@@ -1702,22 +1733,22 @@ static void checkSeaNarration(){
         std::vector<isla::Color> patch;
         for(int y=62;y<68;++y)for(int x=164;x<174;++x)patch.push_back(frame->pixels[320*y+x]);
         flags.insert(patch);
-        seq.click();seq.step();
+        seq.click();seq.step(effects);
     }
     CHECK(flags.size()==5);
-    seq.step();
+    seq.step(effects);
     CHECK(!seq.pages.empty()&&seq.pages.current().text==departure::lines.at("sailing").front());
     seq.draw(*frame);
     CHECK(frame->pixels[20*320+23]==sea::scene.colors[0]);
     CHECK(frame->pixels[21*320+24]==sea::scene.colors[14]);
     auto skip=seq;
-    skip.skip();
+    skip.skip(effects);
     CHECK(skip.onDeck()&&skip.pages.empty());
-    seq.click();seq.step();seq.step();
+    seq.click();seq.step(effects);seq.step(effects);
     CHECK(!seq.pages.empty()&&seq.pages.current().text==departure::lines.at("plan").front());
     for(int t=0;t<240;++t){
         CHECK(!seq.pages.empty()&&seq.pages.current().duration==240-t);
-        seq.click();seq.step();
+        seq.click();seq.step(effects);
     }
     CHECK(seq.onDeck()&&seq.pages.empty());
 }
@@ -1872,6 +1903,7 @@ int main(int argc,char** argv){
     checkTownList();
     checkTownOrder();
     checkDuelMenus();
+    checkHullSounds();
     checkSeaNarration();
     checkUseDoors();
     checkJailVisit();

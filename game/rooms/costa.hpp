@@ -2947,7 +2947,7 @@ public:
             return;
         }
         if(crossing.busy()){advancePassage(true);return;}
-        if(voyage.active()){voyage.skip();return;}
+        if(voyage.active()){voyage.skip(effects);return;}
         if(cabin.arrival||supplies.carryingBox)return;
         if(supplies.chewing){supplies.chewing=1;return;}
         if(conversation()){
@@ -3106,7 +3106,7 @@ public:
         if(cabin.arrival||supplies.carryingBox)return;
         if(supplies.chewing){supplies.chewing=1;return;}
         if(voyage.active()){
-            if(secondary){voyage.skip();return;}
+            if(secondary){voyage.skip(effects);return;}
             for(const auto& item:choices())if(item.contains(p.y)){voyage.choose(item.index);return;}
             voyage.click();return;
         }
@@ -3519,7 +3519,7 @@ public:
             return;
         }
         if(voyage.active()){
-            voyage.step();
+            voyage.step(effects);
             if(voyage.onDeck())crewThemeStarted=true;
             if(voyage.mode==departure::Voyage::Mode::EnterCabin)setSail();
             return;

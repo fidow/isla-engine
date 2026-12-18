@@ -41,7 +41,7 @@ def flags():
                 for i in range(c['w']):
                     p = sheet.getpixel((c['u'] + i, c['v'] + j))
                     if p:
-                        pos = 156 - c['x'] - 1 - i, 108 + c['y'] + j
+                        pos = 156 - c['x'] - i, 108 + c['y'] + j
                         image.putpixel(pos, colors[costume['palette'][p]])
             yield signature(image.crop((164, 62, 174, 68)))
 
@@ -102,8 +102,22 @@ with sync_playwright() as pw:
 
     key('F8')
     key('ArrowRight')
-    key('6')
-    key('Escape')
+    key('6', 600)
+    # LS 200. Avanzar las réplicas de Stan, sin saltarse la entrega.
+    assert not page.evaluate('playing()')
+    for _ in range(90):
+        canvas.click(position={'x':120,'y':180})
+        page.wait_for_timeout(130)
+        if page.evaluate('playing()'):
+            break
+    else:
+        raise AssertionError('No se oyó el casco durante la entrega')
+    # El segundo efecto debe oírse pasado el corte del primero a los 0,9 s.
+    page.wait_for_timeout(1050)
+    page.wait_for_function('playing()', timeout=1000)
+    key('Escape', 400)
+    assert not page.evaluate('playing()')
+    print('OK sonido del casco y silencio al saltar a Otis', flush=True)
     key('1')  # Otis
     key('Escape', 2200)
     key('Escape')  # money

@@ -1109,6 +1109,12 @@ La posición inicial 2 apunta al barco. Al hundirlo cambia la vista del catalejo
 
 El archivo `game/cinematics/lanzamiento.hpp` contiene la trayectoria y los tiempos de las dos fases de vuelo. El guardado opcional `SHOT` conserva si se ha empujado la roca, si se ha colocado una de repuesto y qué variante está visible. Los estados de la fruta y el barco se conservan en `FRUIT` y `HERMAN`.
 
+## El casco durante la entrega
+
+En la sala 83, LS 200 entre 03B6 y 040D espera tres ciclos tras la pregunta de Stan, activa la pose 7 del actor 9 y arranca el efecto 15. Nueve ciclos después detiene el 15 antes de iniciar el 16. Ambos usan el mismo grupo y el segundo tiene menor prioridad. Tras otros quince ciclos los personajes se miran y Stan confirma el trato. La orden de detener el 16 llega al terminar ese mensaje.
+
+[Voyage](../game/cinematics/viaje.hpp) cuenta 9, 36 y 81 pasos acumulados a 30 Hz desde que termina la pregunta. Son tiempos nominales derivados del guion. El contador avanza aunque no haya dispositivo de sonido. Al saltar a Otis se cancelan los dos efectos sin borrar sonidos de otros grupos. [La prueba del pueblo](../tests/pueblo.cpp) observa las órdenes en cada paso y [la travesía en Chromium](../tests/travesia.py) comprueba la salida de audio.
+
 ## El cañón del Sea Monkey
 
 Tras despertar en la cocina, usa el papel de la receta con el fuego. La masa en llamas aparece en la segunda fila de la última página. Recoge la cuerda y otra ración de pólvora en la bodega. En cubierta, usa la cuerda con el cuerpo del cañón y la pólvora con la boquilla. Guarda en este punto si quieres ensayar el disparo.

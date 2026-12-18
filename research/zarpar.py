@@ -13,6 +13,14 @@ for source in (script(1,38,'RO/OC_0494'),script(4,85,'RO/OC_0872')):
 entry=script(2,83,'RO/EN')
 assert 'startScript(200,[])' in entry.split('Var[276] == 3')[1].split('Var[276] == 2')[0]
 scene=script(2,83,'RO/LS_0200')
+hull=scene[scene.index('03B6:'):scene.index('040F:')]
+commands=[line.split(': ',1)[1] for line in hull.splitlines()]
+assert commands==(['breakHere();']*3+['animateCostume(9,7);','startSound(15);']+
+                  ['breakHere();']*9+['stopSound(15);','startSound(16);']+
+                  ['breakHere();']*15+['faceActor(3,VAR_EGO);','faceActor(VAR_EGO,3);',
+                  'print(3,[Text("Pero, un trato es un trato, '+chr(92)+'xA8Verdad?")]);',
+                  'WaitForMessage();','stopSound(16);'])
+print('Casco del barco. Pausas de 3, 9 y 15 ciclos y relevo de los efectos 15 y 16')
 assert len(re.findall(r'VerbOps\(',scene))==8
 assert '0788: goto 07A2;' in scene and '0795: goto 07ED;' in scene
 assert '0A2C: unless (Var[193] == 123) goto 0A5C;' in scene
@@ -79,6 +87,7 @@ extra={
  '014:OC#0951':'burningMassLook alreadyBurning refuseBurn',
  '019:OC#0264':'cannonNeedFire cannonNeedFuse cannonPowder cannonWrong cannonNoFuse',
  '019:OC#0265':'cannonDeja cannonWrong cannonAtSea cannonNoPan cannonMisfire cannonDanger',
+ '008:EN#0008':'holdSmell',
  '008:OC#0098':'emptyBarrelsOpen emptyBarrelsLook',
  '008:OC#0106':'rustedChestsOpen rustedChestsLook',
  '008:OC#0108':'wineOpen wineClose wineLook',
@@ -93,7 +102,7 @@ for key,labels in extra.items():
         if name=='crewMutiny':pages=[page.replace('{espacio}   ','') for page in pages]
         assert expected.setdefault(name,pages)==pages,name
 assert expected==json.loads((root/'game/dialogues/camarote.json').read_text('utf8'))
-print('Cubierta, camarote, libro 80, marcapágina 92 y 129 entradas contrastados')
+print(f'Cubierta, camarote, libro 80, marcapágina 92 y {len(expected)} entradas contrastados')
 
 # Pares de accesos contrastados en los listados. La prueba de pueblo recorre cada enlace.
 for a,door_a,b,door_b in [(7,90,19,261),(19,262,9,109),(19,266,17,250),(9,110,8,93),(9,111,14,184)]:

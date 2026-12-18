@@ -21,7 +21,7 @@ struct Voyage {
     Actor spray{effect,{155,6},Front,{},0,6};
     Dialogue pages;
     Speaker voice=Speaker::Guybrush;
-    int wait=0,deckLine=0;
+    int wait=0,deckLine=0,hullSteps=0;
     bool started=false,splash=false,manual=false;
     bool active()const{return mode!=Mode::Idle;}
     static int titleSteps(){return (voyageTitleMusic.length*30+voyageTitleMusic.rate-1)/voyageTitleMusic.rate;}
@@ -71,7 +71,12 @@ struct Voyage {
         scene.advance();started=false;
         change(before);
     }
-    void skip(){
+    void stopHull(audio::Effects& effects){
+        effects.stop(sounds::effect0015);
+        effects.stop(sounds::effect0016);
+        hullSteps=0;
+    }
+    void skip(audio::Effects& effects){
         if(mode==Mode::Debate){
             pages.clear();deckLine=13;wait=0;return;
         }
@@ -82,6 +87,7 @@ struct Voyage {
         }
         auto before=scene.phase;scene.skip();
         if(before!=scene.phase){
+            if(hullSteps)stopHull(effects);
             pages.clear();wait=0;started=false;
             change(before);
         }
@@ -100,7 +106,7 @@ struct Voyage {
         if(key=="moment"){splash=true;spray.tick=0;}
         if(key=="changedMind"){dealer.pos.y=121;dealer.pose=0;dealer.facing=Left;splash=false;}
         if(key=="sell"){player.facing=dealer.facing=Back;}
-        if(key=="deal"){hull.pose=7;hull.tick=0;}
+        if(key=="deal"){dealer.facing=Left;player.facing=Right;}
         if(key=="bye"){hull.pose=8;dealer.facing=Left;}
         if(key=="leaving")dealer.path={{80,121}};
         if(key=="manual"){dealer.path={{120,121}};player.facing=Left;}
@@ -126,7 +132,20 @@ struct Voyage {
         prisoner.pose=deckLine==1||deckLine==9||deckLine==10?7:deckLine==11?8:0;
         say(role[deckLine],text[deckLine]);++deckLine;
     }
-    void step(){
+    // Sala 83, LS 200 03B6–040D. Cada cesión ocupa tres pasos a 30 Hz.
+    bool moveHull(audio::Effects& effects){
+        ++hullSteps;
+        if(hullSteps==3*3){
+            hull.pose=7;hull.tick=0;
+            effects.play(sounds::effect0015);
+        }
+        if(hullSteps==(3+9)*3){
+            effects.stop(sounds::effect0015);
+            effects.play(sounds::effect0016);
+        }
+        return hullSteps<(3+9+15)*3;
+    }
+    void step(audio::Effects& effects){
         if(scene.phase==Phase::Crossing)pennant.step();
         if(wait>0){--wait;return;}
         player.step();dealer.step();prisoner.step();master.step();sailor.step();hull.step();spray.step();
@@ -134,9 +153,14 @@ struct Voyage {
         if(!pages.empty())return;
         if(mode==Mode::Debate){debate();return;}
         if(!player.path.empty()||!dealer.path.empty()||!prisoner.path.empty()||!master.path.empty()||!sailor.path.empty())return;
-        if(started){advance();return;}
+        if(started){
+            if(hullSteps)stopHull(effects);
+            advance();return;
+        }
         if(!scene.lines.empty()){
-            auto line=scene.lines.front();act(line.key);say(line.speaker,line.key);started=true;
+            auto line=scene.lines.front();
+            if(line.key=="deal"&&moveHull(effects))return;
+            act(line.key);say(line.speaker,line.key);started=true;
         }else if(scene.options().empty())advance();
     }
     void draw(Screen& s)const{
