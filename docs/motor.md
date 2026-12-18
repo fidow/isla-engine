@@ -1109,6 +1109,12 @@ La posición inicial 2 apunta al barco. Al hundirlo cambia la vista del catalejo
 
 El archivo `game/cinematics/lanzamiento.hpp` contiene la trayectoria y los tiempos de las dos fases de vuelo. El guardado opcional `SHOT` conserva si se ha empujado la roca, si se ha colocado una de repuesto y qué variante está visible. Los estados de la fruta y el barco se conservan en `FRUIT` y `HERMAN`.
 
+## Saludo y presentación del barco
+
+En la sala 83 el texto se ajusta al ancho disponible alrededor del hablante al presentar la frase. El reloj cuenta los glifos después de sustituir los espacios de separación por saltos de línea. La posición horizontal se conserva durante el mensaje, incluso si el personaje se desplaza. Cada página vuelve a leer la preferencia de velocidad al comenzar.
+
+El saludo comienza un ciclo después de que Guybrush se acerque a menos de 100 píxeles de Stan. Las frases de la presentación en la voz 255 se dibujan en el centro superior, con tinta 13. Los clics avanzan las frases y respetan las pausas de la salpicadura. Esc sigue permitiendo saltar hasta Otis. [La prueba de referencia](../research/reloj_embarque.py) necesita la copia de DOS y la compilación de pruebas de Windows.
+
 ## El casco durante la entrega
 
 En la sala 83, LS 200 entre 03B6 y 040D espera tres ciclos tras la pregunta de Stan, activa la pose 7 del actor 9 y arranca el efecto 15. Nueve ciclos después detiene el 15 antes de iniciar el 16. Ambos usan el mismo grupo y el segundo tiene menor prioridad. Tras otros quince ciclos los personajes se miran y Stan confirma el trato. La orden de detener el 16 llega al terminar ese mensaje.
@@ -1117,7 +1123,7 @@ En la sala 83, LS 200 entre 03B6 y 040D espera tres ciclos tras la pregunta de S
 
 ## Despedida y entrega del manual
 
-En LS 200, las cuatro frases de 040F a 045D se sustituyen a los 12, 15, 12 y 12 pasos respectivamente. Un clic puede quitar el texto antes de tiempo. El siguiente mensaje mantiene su turno. Stan espera a terminar «Me voy» antes de caminar hacia X 80. Guybrush se vuelve al cabo de siete ciclos. El vendedor regresa a X 120 mientras ofrece el manual y Guybrush extiende la mano durante medio segundo cuando han terminado tanto la frase como el recorrido.
+En LS 200, las cuatro frases de 040F a 045D se sustituyen a los 12, 15, 12 y 12 pasos respectivamente. Un clic puede quitar el texto antes de tiempo. El siguiente mensaje mantiene su turno. Stan espera a terminar «Me voy» antes de caminar hacia X 80. Guybrush se vuelve al cabo de siete ciclos. El vendedor regresa a X 120 mientras ofrece el manual y Guybrush extiende la mano durante 18 pasos a 30 Hz cuando han terminado tanto la frase como el recorrido.
 
 Tras el regalo, Stan se acerca a 15 píxeles para su última frase y sale hacia X −25. Al cruzar X 20, Guybrush se vuelve hacia el jugador. Otis comienza su entrada quince pasos después, incluso si sigue en pantalla el comentario sobre la garantía. El saludo espera la llegada de Otis y el fin del comentario. Al saltar con Esc se descartan el recorrido, el gesto, los sonidos del casco y las esperas pendientes.
 

@@ -241,10 +241,13 @@ struct Screen {
     }
     enum class TextAnchor { Bottom, Top };
     std::vector<std::u32string> speechLines(std::u32string_view msg,int maxWidth=290)const{
+        return speechLines(font,msg,maxWidth);
+    }
+    static std::vector<std::u32string> speechLines(const Font& face,std::u32string_view msg,int maxWidth){
         std::vector<std::u32string> lines;
         while(!msg.empty()){
             size_t end=std::min(msg.size(),msg.find(U'\n'));
-            while(end>1&&textWidth(msg.substr(0,end))>maxWidth){
+            while(end>1&&textWidth(face,msg.substr(0,end))>maxWidth){
                 auto prev=msg.rfind(U' ',end-1);
                 end=prev==msg.npos?end-1:prev;
             }

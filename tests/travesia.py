@@ -1,6 +1,7 @@
 """Parte II. Embarque, título sin saltar, bandera y narración de la travesía."""
 import json
 from pathlib import Path
+from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -105,13 +106,16 @@ with sync_playwright() as pw:
     key('6', 600)
     # LS 200. Avanzar las réplicas de Stan, sin saltarse la entrega.
     assert not page.evaluate('playing()')
-    for _ in range(90):
+    start=monotonic()
+    for _ in range(150):
         canvas.click(position={'x':120,'y':180})
         page.wait_for_timeout(130)
         if page.evaluate('playing()'):
             break
     else:
         raise AssertionError('No se oyó el casco durante la entrega')
+    # Ni los clics ni el avance del texto omiten las tres pausas de la presentación.
+    assert monotonic()-start>=6.0
     # El segundo efecto debe oírse pasado el corte del primero a los 0,9 s.
     page.wait_for_timeout(1050)
     page.wait_for_function('playing()', timeout=1000)
@@ -138,7 +142,7 @@ with sync_playwright() as pw:
     key('6', 600)
     assert panel()!=otis
     heard=False
-    for _ in range(165):
+    for _ in range(230):
         canvas.click(position={'x':120,'y':180})
         page.wait_for_timeout(145)
         heard=heard or page.evaluate('playing()')
@@ -214,7 +218,6 @@ with sync_playwright() as pw:
     }''')
     import base64
     import io
-    from time import monotonic
     def capture(name=None):
         raw=base64.b64decode(page.evaluate('capture()').split(',')[1])
         if name:

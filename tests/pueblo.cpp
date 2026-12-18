@@ -1718,7 +1718,7 @@ static void checkStanFarewell(){
     auto step=[&]{seq.click();seq.step(effects);};
     for(int i=0;i<1200&&seq.farewell==Idle;++i)step();
     auto line=[&](const char* key){
-        CHECK(!seq.pages.empty()&&seq.pages.current().text==departure::lines.at(key).front());
+        CHECK(!seq.pages.empty()&&seq.pages.current().text==Voyage::dockText(departure::lines.at(key).front(),seq.speechX));
     };
     for(auto [key,ticks]:{std::pair{"right",12},{"bye",15},{"luck",12},{"enjoy",12}}){
         line(key);
@@ -1759,7 +1759,7 @@ static void checkStanFarewell(){
     auto skipped=seq;
     skipped.skip(effects);
     CHECK(skipped.options().size()==4&&skipped.player.pose==0&&skipped.farewell==Idle);
-    for(int i=0;i<15;++i){CHECK(seq.player.pose==10);step();}
+    for(int i=0;i<18;++i){CHECK(seq.player.pose==10);step();}
     CHECK(seq.player.pose==0);line("gift");step();
     CHECK(seq.farewell==Approach);
     for(int i=0;i<12&&seq.farewell==Approach;++i)step();
@@ -1789,13 +1789,17 @@ static void checkDockWalk(){
     departure::Voyage seq;
     audio::Effects effects;
     seq.begin();
-    seq.click();
+    for(int i=0;i<63;++i){
+        CHECK(seq.wait==63-i&&seq.player.path.empty());
+        seq.click();seq.step(effects);
+    }
     for(int x:{7,15,23,31,39,47,55,63,71,79,87,95,107,115,123,131,139,143}){
         auto before=seq.player.pos;
         seq.step(effects);seq.step(effects);
         CHECK(seq.player.pos==before);
         seq.step(effects);
         CHECK(seq.player.pos.x==x&&seq.player.pos.y==121&&seq.player.facing==Right);
+        CHECK(seq.pages.empty()==(x<79));
     }
     CHECK(seq.player.path.empty());
     seq.skip(effects);
@@ -1806,6 +1810,24 @@ static void checkDockWalk(){
         CHECK(seq.master.pos.x==x&&seq.master.pos.y==(x<=100?120:121));
     }
     CHECK(seq.master.path.empty());
+}
+static void checkShipPresentation(){
+    using namespace departure;
+    Voyage seq;
+    audio::Effects effects;
+    seq.begin();
+    auto step=[&]{seq.click();seq.step(effects);};
+    for(int i=0;i<400&&seq.scene.lines.front().key!="moment";++i)step();
+    CHECK(seq.scene.lines.front().key=="moment");
+    for(int t=1;t<=156;++t){
+        step();
+        CHECK(seq.splash==(t>=93&&t<156));
+        CHECK(seq.pages.empty()==(t<156));
+    }
+    CHECK(seq.voice==Voyage::Speaker::Narrator&&seq.dealer.gesture.action!=4);
+    step();
+    for(int t=1;t<=33;++t){step();CHECK(seq.pages.empty()==(t<33));}
+    CHECK(seq.voice==Voyage::Speaker::Stan&&seq.dealer.pose==0);
 }
 static void checkSeaNarration(){
     using namespace departure;
@@ -1993,6 +2015,31 @@ static void checkSurnames(bool list){
     CHECK(phrase==U"Threewink / Threewink");
 }
 
+static int traceDockSpeech(){
+    using namespace departure;
+    std::string key;
+    int x,level;
+    while(std::cin>>key>>x>>level){
+        while(TextSpeed::level()!=level)TextSpeed::change(level-TextSpeed::level());
+        Voyage seq;
+        seq.mode=Voyage::Mode::Dock;
+        seq.scene.phase=Boarding::Phase::Handover;
+        seq.dealer.pos.x=x;
+        seq.say(Voyage::Speaker::Stan,key);
+        while(!seq.pages.empty()){
+            const auto& page=seq.pages.current();
+            std::cout<<page.duration;
+            int count=0;
+            for(auto ch:page.text){
+                if(ch==U'\n'){std::cout<<' '<<count;count=0;}
+                else ++count;
+            }
+            std::cout<<' '<<count<<'\n';
+            seq.pages.advance();
+        }
+    }
+    return 0;
+}
 static int traceDockWalks(bool layers=false,bool speech=false){
     using namespace departure;
     int x,y,tx,ty,direction,direct;
@@ -2039,6 +2086,7 @@ static int traceStrides(){
     return 0;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--texto-muelle")return traceDockSpeech();
     if(argc==2&&std::string_view(argv[1])=="--habla-muelle")return traceDockWalks(true,true);
     if(argc==2&&std::string_view(argv[1])=="--capas-muelle")return traceDockWalks(true);
     if(argc==2&&std::string_view(argv[1])=="--muelle")return traceDockWalks();
@@ -2053,6 +2101,7 @@ int main(int argc,char** argv){
     checkHullSounds();
     checkStanFarewell();
     checkDockWalk();
+    checkShipPresentation();
     checkSeaNarration();
     checkUseDoors();
     checkJailVisit();

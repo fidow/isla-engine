@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.131 · El saludo de Stan y la presentación del barco
+
+El saludo empieza mientras Guybrush se acerca. Los tres comentarios del barco usan el rótulo de la voz 255. La salpicadura se retira antes de la frase sobre el momento especial. La entrega del manual dura 18 pasos. [La comparación de texto](research/reloj_guiones.md#presentación-y-diálogos-del-embarque) mide las 49 páginas a las diez velocidades de lectura.
+
+Coinciden con DOS las 490 mediciones de duración y saltos de línea del embarque y las 25 del mirador. Windows pasó las 17 pruebas y Chromium confirmó la travesía y las respuestas al saltar a Otis. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA. En ambas partidas automatizadas se llega al camarote 251 pasos después que en 0.62.130 y el desfase permanece constante.
+
+Queda comprobar la sincronización de las ramas de conversación al llegar Carla y la escala variable de otras salas.
+
 ## 0.62.130 · Gestos de conversación durante la marcha
 
 El embarque mantiene un reloj de conversación por personaje. La animación sigue avanzando bajo las capas ocultas y recupera las que se reanudan al detenerse. La [sonda de conversación](research/pasos.md#conversación-durante-la-marcha) alterna el inicio y el fin del habla con la marcha en el muelle.

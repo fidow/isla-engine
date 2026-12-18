@@ -50,7 +50,11 @@ struct Boarding {
         phase=Phase::Handover;
         for(auto key:{"welcome","offers","noDeal","course","beauty","elegant","floating","moment",
                       "changedMind","keep","refund","sell","deal","right","bye","luck","enjoy",
-                      "leaving","manual","gift","stans"})lines.push_back({Stan,key});
+                      "leaving","manual","gift","stans"}){
+            std::string_view name=key;
+            bool caption=name=="elegant"||name=="floating"||name=="moment";
+            lines.push_back({caption?Narrator:Stan,name});
+        }
         lines.push_back({Guybrush,"warranty"});
     }
     bool choose(int index){

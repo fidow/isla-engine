@@ -32,7 +32,7 @@ def pages(code):
             start += len(text) + 2
 
 
-def verify():
+def message_clock():
     image, meta = unpack((ROOT / 'MONKEY/MONKEY.EXE').read_bytes())
     records = index_disks(ROOT / 'MONKEY')
     require(meta['entry'] == 0x14b78 and unpack_from('<H', image, 0x14b86)[0]*16 == DS, 'DS')
@@ -85,6 +85,11 @@ def verify():
 
     require(image[0x65a6] == 0xcb, 'retf')
     cpu.hook_add(UC_HOOK_CODE, skip_drawing, begin=0xacaa, end=0xacaa)
+    return cpu, records, run, word, glyphs
+
+
+def verify():
+    cpu, records, run, word, glyphs = message_clock()
     results = []
     expected = []
     for x, pc, text, stop in pages(records[38, 'LS_0203'][2][7:]):

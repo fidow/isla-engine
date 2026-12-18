@@ -24,3 +24,11 @@ El planificador de 0649C avanza por las ranuras en orden ascendente. Los sonidos
 ## SC 62 en el muelle
 
 Tras la pausa inicial, el sheriff habla, gira a la derecha y espera dos ciclos antes de explicar sus planes. Gira a la izquierda y espera otro ciclo antes de continuar. Tras la despedida espera cinco ciclos. El lanzamiento del sheriff comienza cuatro ciclos antes que el del protagonista. Pasan otros 25 ciclos hasta la última frase. El sheriff camina hasta (345, 121) antes de entrar en la sala 42. Escape durante la amenaza pasa al lanzamiento y durante este o la despedida pasa al agua. La duración de cada texto y la velocidad de los actores aún necesitan contraste visual.
+
+## Presentación y diálogos del embarque
+
+Ejecutar `python -B research/reloj_embarque.py build/isla-windows-x64/Release/prueba_pueblo.exe`. [La sonda](reloj_embarque.py) reutiliza la preparación de la fuente y el reloj del mirador. Localiza las cadenas españolas en el bloque LS 200 de la sala 83, incluidas las ocho opciones de conversación, y conserva los separadores FF 03. Para cada nivel de lectura ejecuta el ajuste de línea A422–A4F2 y la resta del contador 0423–042F hasta cero. El trazado de los glifos se intercepta en ACAA. Las coordenadas de partida se fijan en la sonda. Se comprueban las duraciones y longitudes de las líneas, sin simular la partida completa.
+
+De las 49 páginas, siete pierden un espacio al cambiar de línea. Son la oferta inicial, la segunda página de la negativa, el manual, el regalo, la oportunidad de Otis, el atraque de Carla y el equipaje de Meathook. En la oferta inicial hay 77 bytes, 76 glifos visibles y dos líneas de 43 y 33 caracteres. En el nivel 6 el contador dura 288 unidades, equivalentes a 144 pasos de simulación.
+
+En 00DF, 02BE, 02D1, 0307 y 04CF aparecen las esperas de 120, 180, 120, 60 y 30 unidades. Con el planificador normal de seis unidades por ciclo equivalen a 63, 93, 63, 33 y 18 pasos. La espera de guion termina al pasar de cero, mientras que el mensaje se agota al llegar a cero. La prueba C++ comprueba el cruce del umbral del saludo, los límites exactos de la salpicadura y la pausa del manual. El contador de una página puede quedar interrumpido antes por un clic o por otra orden de texto.
