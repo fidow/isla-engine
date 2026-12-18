@@ -20,17 +20,21 @@ struct WalkCycle {
     }
 
     static void updateLayers(Actor& actor,int action){
+        actor.gesture.sinceWalk=false;
         auto found=actor.costume.actions.find(action*4+int(actor.facing));
         if(found==actor.costume.actions.end())return;
         for(const auto& track:found->second){
             if(track.pause)actor.pausedLayers|=1u<<track.layer;
             else if(!track.frames.empty()&&track.frames.front()==-2)
                 actor.pausedLayers&=~(1u<<track.layer);
+            else if(actor.gesture.action)
+                actor.gesture.replaced|=1u<<track.layer;
         }
     }
 
     void step(Actor& actor,int scale=255){
         ++actor.tick;
+        if(actor.gesture.action)++actor.gesture.steps;
         if(actor.path.empty()){phase=0;return;}
         if(!phase){
             leg.begin(actor.pos,actor.path.front());
@@ -41,7 +45,10 @@ struct WalkCycle {
         for(;;){
             auto facing=actor.facing;
             actor.facing=turn(actor.facing,leg.velocity);
-            if(actor.facing!=facing)restart=true;
+            if(actor.facing!=facing){
+                restart=true;
+                actor.gesture.steps=0;
+            }
             if(restart)updateLayers(actor,2);
             actor.pos=leg.advance(actor.pos,scale);
             if(actor.pos!=leg.to){
@@ -54,6 +61,9 @@ struct WalkCycle {
                 updateLayers(actor,3);
                 return;
             }
+            // Al reanudar la ruta, DOS repite la acción de marcha si la última
+            // orden de animación fue empezar o terminar una frase.
+            if(actor.gesture.sinceWalk)restart=true;
             // Al alcanzar una frontera se da el primer paso del tramo siguiente
             // en el mismo ciclo, con ambos restos reiniciados.
             leg.begin(actor.pos,actor.path.front());

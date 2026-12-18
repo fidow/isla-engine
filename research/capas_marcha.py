@@ -56,13 +56,13 @@ def samples():
         number=21 if direct else 13 if x==345 else 25 if y==120 else 2 if x==-25 else 1
         yield (*row,number)
 
-def compare(exe):
-    rows=list(samples())
+def compare(exe,option='--capas-muelle',cases_fn=samples,expected_fn=reference):
+    rows=list(cases_fn())
     data=''.join(' '.join(map(str,row))+'\n' for row in rows)
-    result=subprocess.run([exe,'--capas-muelle'],input=data,text=True,capture_output=True,check=True)
+    result=subprocess.run([exe,option],input=data,text=True,capture_output=True,check=True)
     total=count=0
     for row,line in zip(rows,result.stdout.splitlines(),strict=True):
-        expected=reference(row)
+        expected=expected_fn(row)
         values=iter(map(int,line.split()))
         for i,(position,cells) in enumerate(expected):
             at=next(values),next(values),next(values)

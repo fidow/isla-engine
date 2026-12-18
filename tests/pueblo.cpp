@@ -1732,6 +1732,21 @@ static void checkStanFarewell(){
     CHECK(seq.player.facing==Left);
     for(int i=0;i<20&&seq.farewell==Return;++i)step();
     CHECK(seq.dealer.pos.x==80);line("manual");
+    // Dejar que Stan termine el recorrido sin avanzar el texto del manual.
+    auto speaking=seq;
+    for(int t=1;t<=18;++t){
+        speaking.step(effects);
+        CHECK(!speaking.pages.empty()&&speaking.dealer.gesture.action==4);
+        auto cells=speaking.dealer.sampleLayers(speaking.dealer.costume,0,true);
+        if(t>=3&&t<18){
+            CHECK(cells[2]==-1&&cells[3]==-1&&cells[4]==-1&&cells[5]==-1&&cells[6]==-1);
+        }else if(t==18){
+            CHECK(cells[0]==0&&cells[2]==35&&cells[3]==41&&cells[4]==44&&cells[5]==-1&&cells[6]==5);
+        }
+    }
+    speaking.click();
+    CHECK(speaking.dealer.gesture.action==5);
+    CHECK(speaking.dealer.sampleLayers(speaking.dealer.costume)[2]==7);
     for(int x:{87,95,103,111,119,120}){
         step();step();step();
         CHECK(seq.dealer.pos.x==x);
@@ -1978,20 +1993,25 @@ static void checkSurnames(bool list){
     CHECK(phrase==U"Threewink / Threewink");
 }
 
-static int traceDockWalks(bool layers=false){
+static int traceDockWalks(bool layers=false,bool speech=false){
     using namespace departure;
     int x,y,tx,ty,direction,direct;
     while(std::cin>>x>>y>>tx>>ty>>direction>>direct){
         int number=1;
         if(layers)std::cin>>number;
+        int start=-1,stop=-1;
+        if(speech)std::cin>>start>>stop;
         const auto& clothes=number==21?shipyard::seller:number==13?jail::otis:
                             number==25?duel::carla::resident:number==2?hook::owner:guybrush;
         isla::Actor actor{clothes,{x,y},isla::Direction(direction),{}};
         if(direct)actor.path={{tx,ty}};
         else actor.walk(pier::scene.map,{tx,ty});
         isla::WalkCycle motion;
+        if(start==0)actor.gesture.start(true,true);
         for(int i=0;i<100&&!actor.path.empty();++i){
             for(int step=0;step<3;++step)motion.step(actor);
+            if(i+1==start)actor.gesture.start(true);
+            if(i+1==stop)actor.gesture.start(false);
             std::cout<<actor.pos.x<<' '<<actor.pos.y<<' '<<int(actor.facing)<<' ';
             if(layers){
                 auto cells=actor.sampleLayers(clothes);
@@ -2019,6 +2039,7 @@ static int traceStrides(){
     return 0;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--habla-muelle")return traceDockWalks(true,true);
     if(argc==2&&std::string_view(argv[1])=="--capas-muelle")return traceDockWalks(true);
     if(argc==2&&std::string_view(argv[1])=="--muelle")return traceDockWalks();
     if(argc==2&&std::string_view(argv[1])=="--pasos")return traceStrides();

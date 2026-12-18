@@ -1131,6 +1131,12 @@ Los cinco personajes usan [Stride](../engine/navigation/stride.hpp). Cada uno co
 
 En el embarque, `WalkCycle` mantiene el índice de marcha separado del reloj general de la pose. Cada actualización de posición selecciona un fotograma y lo mantiene durante tres pasos de simulación. El cambio de orientación reinicia la serie. Al llegar, el actor vuelve a la pose de reposo y las pistas pausadas esperan una orden de reanudación. Los actores sin este controlador conservan la cadencia anterior. [La prueba con los cinco trajes](../research/pasos.md#capas-durante-la-marcha) lee la misma selección de capas que emplea el renderizador.
 
+### Conversación durante el embarque
+
+Cada actor del muelle mantiene el gesto de hablar o callar junto con el fotograma de marcha. Al recibir una acción de movimiento, las pistas que esta sustituye dejan de mostrar el gesto previo. Las capas en pausa conservan la secuencia y su reloj hasta que una orden las reanuda. Una nueva frase comienza desde su primer fotograma. Los gestos se borran al pasar a la cubierta.
+
+Si el último cambio de animación fue empezar o terminar una frase, el siguiente cruce de zona vuelve a iniciar la marcha aunque el personaje mantenga su orientación. Esta es una excepción a la continuidad descrita en 0.62.129. [La comparación con DOS](../research/pasos.md#conversación-durante-la-marcha) cubre los cinco trajes de la escena.
+
 ## El cañón del Sea Monkey
 
 Tras despertar en la cocina, usa el papel de la receta con el fuego. La masa en llamas aparece en la segunda fila de la última página. Recoge la cuerda y otra ración de pólvora en la bodega. En cubierta, usa la cuerda con el cuerpo del cañón y la pólvora con la boquilla. Guarda en este punto si quieres ensayar el disparo.

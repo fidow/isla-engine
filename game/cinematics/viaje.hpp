@@ -39,7 +39,26 @@ struct Voyage {
         scene.start();mode=Mode::Dock;wait=60;
         player.walk(pier::scene.map,{143,121});
     }
+    Actor& speakerActor(Speaker who){
+        if(who==Speaker::Stan)return dealer;
+        if(who==Speaker::Otis)return prisoner;
+        if(who==Speaker::Carla)return master;
+        if(who==Speaker::Meathook)return sailor;
+        return player;
+    }
+    void endGesture(){
+        if(mode!=Mode::Dock||voice==Speaker::Narrator)return;
+        auto& current=speakerActor(voice).gesture;
+        if(current.action==4)current.start(false);
+    }
     void say(Speaker who,std::string_view key){
+        endGesture();
+        if(mode==Mode::Dock&&who!=Speaker::Narrator){
+            auto& actor=speakerActor(who);
+            // Si la orden se da al iniciar el recorrido, el primer dibujo llega
+            // en el mismo ciclo de marcha que el comienzo de la frase.
+            actor.gesture.start(true,!actor.path.empty());
+        }
         voice=who;
         for(auto& text:lines.at(std::string(key)))pages.say(who==Speaker::Guybrush?Voice::Player:Voice::Other,text,0,key=="plan"?240:0);
     }
@@ -73,6 +92,7 @@ struct Voyage {
             case Title:wait=30+titleSteps();break;
             case Crossing:pennant.tick=0;wait=90;break;
             case Deck:
+                for(auto actor:{&player,&dealer,&prisoner,&master,&sailor})actor->gesture={};
                 mode=Mode::Debate;wait=1;
                 player.pos={110,110};player.facing=Right;
                 sailor.pos={143,107};prisoner.pos={178,105};master.pos={208,110};
@@ -99,6 +119,7 @@ struct Voyage {
             pages.clear();deckLine=13;wait=0;return;
         }
         if(mode!=Mode::Dock)return;
+        endGesture();
         if(scene.phase==Phase::AskCarla||scene.phase==Phase::AskOtis){
             if(!scene.lines.empty()){
                 if(scene.phase==Phase::AskOtis)restoreSkippedDock();
@@ -117,8 +138,10 @@ struct Voyage {
         // SC 119 espera al tema, la pausa de entrada y el rótulo final. Esc salta la escena.
         if(scene.phase==Phase::Title)return;
         if(scene.phase==Phase::Crossing&&(pages.empty()||scene.lines.front().key=="plan"))return;
-        if(!pages.empty())pages.advance();
-        else if(wait)wait=0;
+        if(!pages.empty()){
+            pages.advance();
+            if(pages.empty())endGesture();
+        }else if(wait)wait=0;
     }
     void act(std::string_view key){
         if(key=="offers")player.facing=Right;
@@ -241,6 +264,7 @@ struct Voyage {
         hull.step();spray.step();
         if(turnToOtis>0&&--turnToOtis==0)player.facing=Right;
         pages.step();
+        if(pages.empty())endGesture();
         if(farewell!=Farewell::Idle){stepFarewell();return;}
         if(!pages.empty())return;
         if(mode==Mode::Debate){debate();return;}

@@ -62,3 +62,17 @@ En la vuelta de Stan desde X 80 se dibuja la celda 18 de frente. Después, ya mi
 ```powershell
 python -B research/capas_marcha.py build/isla-windows-x64/Release/prueba_pueblo.exe
 ```
+
+## Conversación durante la marcha
+
+[habla_muelle.py](habla_muelle.py) ejecuta las acciones 4 y 5 con la orientación actual en D80A. La primera activa la conversación y la segunda la termina. Las intercala en las 52 marchas anteriores antes de empezar o entre la actualización de posición y la llamada a DAA6. Las cinco programaciones comienzan en los ciclos 0, 1, 2, 3 y 0. Las dos últimas solicitan el fin de frase en los ciclos 5 y 3 respectivamente si el trayecto dura lo suficiente.
+
+En C2FA–C320 el controlador tiene en cuenta la última acción de animación registrada en DS:7672 por D8EF. Cuando llega a una frontera sin la marca de marcha activa, puede reiniciar el dibujo aunque la orientación no cambie. La comparación sin diálogo no ejercitaba esta rama.
+
+Al volver desde X 80 para entregar el manual, Stan gira y sigue andando mientras las capas de conversación están en pausa. Si la frase sigue activa al llegar a X 120, se ven las celdas 0, 35, 41, 44 y 5 en las capas 0, 2, 3, 4 y 6. La capa 5 permanece oculta. La prueba de pueblo verifica también esta situación dentro de la escena y el cambio al cerrar el mensaje.
+
+```powershell
+python -B research/habla_muelle.py build/isla-windows-x64/Release/prueba_pueblo.exe
+```
+
+El ensayo compara las posiciones, orientaciones y celdas visibles ante órdenes concretas. Los instantes de esas órdenes son entradas del ensayo. La prueba no mide la duración real de cada frase en DOS.

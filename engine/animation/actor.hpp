@@ -15,6 +15,16 @@ struct Actor {
     int pose=0;
     int walkFrame=-1;
     unsigned pausedLayers=0;
+    // Las acciones 4 y 5 conservan su propio reloj bajo las capas en pausa.
+    struct SpeechGesture {
+        int action=0,steps=0;
+        unsigned replaced=0;
+        bool sinceWalk=false;
+        void start(bool speaking,bool waitForWalk=false){
+            action=speaking?4:5;steps=waitForWalk?-3:0;replaced=0;sinceWalk=true;
+        }
+    };
+    SpeechGesture gesture{};
     void walk(const WalkMap& map,Point goal){
         path=route(map,pos,goal);
         tick=0;
@@ -54,11 +64,12 @@ struct Actor {
                        int overlayTick=-1,std::span<const ActionSample> previous={})const{
         std::array<int,16> layers;
         layers.fill(-1);
-        auto apply=[&](int action,int age=-1,int frameIndex=-1){
+        auto apply=[&](int action,int age=-1,int frameIndex=-1,unsigned excluded=0){
             if(frameIndex<0)frameIndex=(age<0?tick:age)/5;
             auto anim=clothes.actions.find((first+action)*4+int(facing));
             if(anim==clothes.actions.end())return;
             for(auto& track:anim->second){
+                if(excluded&(1u<<track.layer))continue;
                 int n=int(track.frames.size());
                 if(!n)continue;
                 int at=track.loop?frameIndex%n:std::min(frameIndex,n-1);
@@ -71,10 +82,11 @@ struct Actor {
         if(includeMovement){
             if(path.empty())apply(3);
             else apply(2,-1,walkFrame);
-            if(pausedLayers)for(int i=0;i<16;++i)
-                if(pausedLayers&(1u<<i))layers[i]=-1;
         }
-        if(talking)apply(4);
+        if(gesture.action)apply(gesture.action,-1,std::max(0,gesture.steps)/3,gesture.replaced);
+        else if(talking)apply(4);
+        if(includeMovement&&pausedLayers)for(int i=0;i<16;++i)
+            if(pausedLayers&(1u<<i))layers[i]=-1;
         // Una acción nueva puede modificar solo algunas capas del traje.
         for(auto sample:previous)apply(sample.action,sample.age);
         if(pose)apply(pose);

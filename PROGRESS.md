@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.130 · Gestos de conversación durante la marcha
+
+El embarque mantiene un reloj de conversación por personaje. La animación sigue avanzando bajo las capas ocultas y recupera las que se reanudan al detenerse. La [sonda de conversación](research/pasos.md#conversación-durante-la-marcha) alterna el inicio y el fin del habla con la marcha en el muelle.
+
+La prueba de conversación coincidió con DOS en 260 marchas, 4.380 ciclos y 5.191 celdas. Se repitieron también las 52 marchas sin diálogo y los 753 tramos. Windows pasó las 17 pruebas y Chromium confirmó la travesía y las respuestas de Otis. Los 495 cambios de sala y sus ciclos coinciden entre Windows y web en VGA y EGA y con 0.62.129.
+
+Queda contrastar el momento de cada orden de conversación en la ejecución completa del guion y el movimiento con escala variable en otras salas.
+
 ## 0.62.129 · Animaciones del embarque
 
 Los cinco personajes del embarque avanzan el dibujo de marcha una vez por ciclo. La secuencia se reinicia al girar y continúa al cruzar una zona sin cambiar de dirección. El generador de recursos distingue una orden de pausa de la eliminación de una capa. La [sonda de trajes](research/pasos.md#capas-durante-la-marcha) comprueba las capas elegidas por el dibujante.
