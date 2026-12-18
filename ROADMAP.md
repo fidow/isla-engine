@@ -8,7 +8,7 @@ La [compresión sin pérdida](docs/motor.md#compresión-sin-pérdida) cubre los 
 
 La [cobertura de las partidas completas](docs/motor.md#cobertura-de-los-dos-recorridos) incluye las 47 conexiones del bosque y comprueba el fondo interior del gimnasio durante la clase. Las [58 entradas del laberinto](docs/motor.md#entradas-del-laberinto) cuentan con pruebas de primer movimiento. La [cueva 538](research/laberinto.md#selección-de-la-entrada-fija) ya puede ser destino al entrar por ella. Se consumen los intentos descartados al [elegir grupo, piezas y entrada](research/laberinto.md#sorteos-al-llegar-y-al-cambiar-de-mitad) y al buscar la salida en LS 206. La partida y el editor usan el algoritmo de dos registros del [ensayo aislado](research/laberinto.md#comprobación-del-banco-de-variables) con estado local para el laberinto. Queda estudiar los sorteos intercalados entre guiones, los tiempos y las distancias de LS 208 y medir las alternativas de conversación.
 
-La [cámara del muelle](research/camara_actor.md#muelle) sigue al protagonista por franjas de ocho píxeles. Queda comparar la marcha completa con DOS y revisar la cámara de las calles.
+La [cámara del muelle](research/camara_actor.md#muelle) sigue al protagonista por franjas de ocho píxeles. La [marcha entre las 13 zonas](research/marcha_sala.md) se ha contrastado ciclo a ciclo. Queda comparar las interrupciones del muelle y revisar la cámara de las calles.
 
 El regreso de la sala 83 a la 33 usa la [disolución por bloques](research/efecto_muelle.md). Falta medir su duración en DOS y revisar los demás tipos de transición.
 

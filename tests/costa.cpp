@@ -474,7 +474,8 @@ static void lookoutEntrance(bool map,bool trace){
     auto game=debug::create(debug::destinations[map?debug::Map:debug::DockStart]);
     CHECK(game);
     game->screen.camera=0;
-    game->hero.pos=map?island::approach868:dock::approach435;
+    game->hero.pos=map?island::approach868:Point{9,76};
+    if(!map)game->dockPath={};
     game->click(map?Point{76,115}:Point{15,75});
     for(int t=0;t<180&&game->location!=Location::Lookout;++t)game->step();
     CHECK(game->location==Location::Lookout);
@@ -540,7 +541,10 @@ int main(int argc,char** argv){
         CHECK(!start->speaker&&start->line.empty()&&start->hero.path.empty());
         CHECK(start->music()==&chapterMusic&&saveGame(*start).empty());
         start->skip();
-        run(*start,160);
+        run(*start,392);
+        CHECK(!start->hero.path.empty());
+        start->step();
+        CHECK(start->hero.path.empty());
         CHECK(start->location==Location::Dock&&(start->hero.pos==Point{346,133}));
         CHECK(start->chapterShown&&loadGame(saveGame(*start)));
     }
@@ -557,7 +561,7 @@ int main(int argc,char** argv){
     CHECK(game.location==Location::Chapter&&game.music()==&chapterMusic);
     game.step();
     CHECK(game.location==Location::Dock);
-    run(game,200);
+    run(game,450);
     CHECK(game.location==Location::Dock);
     CHECK((game.hero.pos==Point{346,133}));
     CHECK(game.screen.camera==184);
@@ -579,10 +583,10 @@ int main(int argc,char** argv){
     CHECK(!game.doorOpen);
     for(int i=0;i<5&&game.screen.camera>0;++i){
         game.click({10,137});
-        run(game,90);
+        run(game,180);
     }
     if(game.location==Location::Dock)game.click({15,75});
-    run(game,260);
+    run(game,480);
     CHECK(game.location==Location::Lookout);
     CHECK((game.hero.pos==Point{244,106}));
     game.click({110,164});
@@ -717,7 +721,7 @@ int main(int argc,char** argv){
     game.click({245,128});
     for(int i=0;i<160&&game.location==Location::Lookout;++i)game.step();
     CHECK(game.location==Location::Dock);
-    for(int i=0;i<150&&!game.hero.path.empty();++i)game.step();
+    for(int i=0;i<393&&!game.hero.path.empty();++i)game.step();
     CHECK((game.hero.path.empty()&&game.hero.pos==Point{346,133}));
     game.draw();
     CHECK(game.chapterShown);

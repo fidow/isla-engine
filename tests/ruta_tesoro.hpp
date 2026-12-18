@@ -45,7 +45,7 @@ static void rutaCompras(Recorrido& r){
     r.world(437,85);r.run(320);
     r.check(g.location==L::Dock,"Salir del pueblo");
     for(int i=0;i<8&&g.location==L::Dock&&g.screen.camera>0;++i)walk(10,137);
-    if(g.location==L::Dock)walk(15,75,false,260);
+    if(g.location==L::Dock)walk(15,75,false,480);
     r.check(g.location==L::Lookout,"Subir al mirador con la pala");
     r.click(300,72);
     for(int i=0;i<500&&g.location==L::Lookout;++i)r.step();

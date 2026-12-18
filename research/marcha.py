@@ -61,7 +61,7 @@ def advance(o,paint=None):
     c=o.cpu
     def read(addr):return c.mem_read(o.DS+addr,1)[0]
     out=[]
-    for i in range(70):
+    for i in range(512):
         c.reg_write(UC_X86_REG_SP,0xf000)
         o.run(0xb81c,0xb83d,limit=50000)
         out.append((o.read(0x3d1a),o.read(0x3d8e),read(0x4e25),read(0x4f55),read(0x4dcf)))

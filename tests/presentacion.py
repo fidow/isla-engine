@@ -89,7 +89,13 @@ with sync_playwright() as pw:
         frame.save(root/'build/presentacion-error.png')
         raise AssertionError('No se mostró el título 0096 de la primera parte')
     page.keyboard.press('Escape')
-    page.wait_for_timeout(4500)
+    # La bajada dura 393 pasos de simulación. Durante la marcha no se guarda.
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
+    for _ in range(100):
+        page.wait_for_timeout(250)
+        page.click('#save')
+        if page.evaluate("localStorage.getItem('isla.coast.save')!==null"):break
+    else:raise AssertionError('No terminó el descenso al muelle')
     assert save(page,33)==(346,133)
     page.close()
 

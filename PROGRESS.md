@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.156 · Marcha del muelle
+
+El muelle y el mirador comparten el cálculo de las rutas, el giro y la marcha a escala variable. En la sala 33 la [comparación con DOS](research/marcha_sala.md) coincide en 159 recorridos y 14.034 ciclos. El descenso inicial tarda 131 ciclos. Las pruebas del mirador mantienen las 460 órdenes de orientación y los 32.628 casos de interrupción sin diferencias.
+
+Windows superó las 18 pruebas. En Chromium se verificaron la presentación, el transeúnte, el regreso al muelle y la música. Las dos rutas conservan las 87 ubicaciones y el orden de los 503 cambios de sala de 0.62.155. Los tiempos cambian con la nueva marcha y las esperas de las pruebas, y coinciden entre Windows y web con las paletas VGA y EGA.
+
+Queda contrastar las interrupciones y el dibujo del personaje en las escaleras del muelle.
+
 ## 0.62.155 · Seguimiento en el muelle
 
 La [cámara del muelle](research/camara_actor.md#muelle) deja caminar a Guybrush entre las columnas 10 y 30 antes de empezar a seguirlo. La partida conserva el encuadre, el seguimiento y la espera hasta el siguiente desplazamiento. Al volver del embarcadero se aplican los límites de la entrada correspondiente.

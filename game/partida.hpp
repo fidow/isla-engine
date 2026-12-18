@@ -7,6 +7,7 @@ namespace lookout {
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
     if(game.location==Location::Lookout&&game.lookoutMoving())return {};
+    if(game.location==Location::Dock&&game.dockPath.approach.turnTicks)return {};
     if(game.dockPasser.active()||game.housePath.moving()||game.visitAtHouse.active()||game.pirates.active()||game.ratBusy()||game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.supplies.burning||game.voyage.active()||game.cabin.arrival||game.yard.busy()||game.yard.locked()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
        ||game.shop.door.active()||game.voodoo.active()||game.voodoo.locked()||(game.location==Location::House&&game.house.busy())
        ||game.plunge.active()||game.meeting.active()||game.prison.active()||game.theft.active()||game.office.active()||game.estateState.active()||game.carla.active()||game.road.active()||game.toll.active()||game.training.active()||game.shop.active()||game.excavation.active()||game.signTicks||game.vendor.active()||game.barTalk.active()||game.talk.active()||!game.talk.pages.empty()||game.pending||!game.hero.path.empty()||game.pole.moving()
@@ -1142,6 +1143,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(game->followsHero())game->screen.camera=savedFollow<0?
         game->followCamera.initial(pos.x,here.background.width):savedFollow;
     if(room==int(Location::Dock)){
+        game->dockPath.reset(game->hero,here);
         int left=game->dockCamera.target(pos.x,game->screen.camera);
         if(savedFollow>=0&&savedFollow!=left)return {};
         game->screen.camera=left;

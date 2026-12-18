@@ -5,8 +5,6 @@ import subprocess
 import sys
 from pasos import Original, ROOT, require, UC_X86_REG_BP, UC_X86_REG_IP
 
-sys.path.insert(0, str(ROOT/'editor'))
-from caminos import walk_frames
 
 
 def table(vm, row):
@@ -22,6 +20,8 @@ def table(vm, row):
 
 
 def tables(vm, exe):
+    sys.path.insert(0, str(ROOT/'editor'))
+    from caminos import walk_frames
     rows = []
     for path in sorted((ROOT/'src/salas').glob('*/LE/*/RO/SA')):
         key = path.parent.parent.name[3:]

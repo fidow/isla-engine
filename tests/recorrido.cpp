@@ -353,7 +353,7 @@ static void jugar(bool alterna,bool ega){
     rutaIdolo(r);
     if(alterna){
         for(int i=0;i<8&&r.g.screen.camera>0;++i){r.click(10,137);r.run(240);}
-        r.click(15,75);r.run(260);
+        r.click(15,75);r.run(480);
         r.check(r.g.location==lookout::Location::Lookout,"Subir al mirador con la carta");
         r.click(300,72);r.run(500);
         rutaReclutarCarla(r);

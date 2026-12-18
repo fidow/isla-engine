@@ -841,7 +841,7 @@ static void checkDockLights(const Coast& source){
     }
     CHECK(g.location==Location::Dock&&!s.camera&&!s.lights);
     g.click({15,75});
-    for(int i=0;i<260&&g.location==Location::Dock;++i)g.step();
+    for(int i=0;i<480&&g.location==Location::Dock;++i)g.step();
     CHECK(g.location==Location::Lookout&&s.lights==11);
 }
 static void checkFootTraffic(const Coast& streetGame){
@@ -2664,7 +2664,7 @@ int main(int argc,char** argv){
     game.skip();
     walk(437-game.screen.camera,85);
     for(int i=0;i<8&&game.screen.camera>0;++i)walk(10,137);
-    if(game.location==Dock)walk(15,75,false,260);
+    if(game.location==Dock)walk(15,75,false,480);
     CHECK(game.location==Lookout);
     walk(300,72,false,500);
     walk(135,86,false,500);
@@ -3248,7 +3248,7 @@ int main(int argc,char** argv){
     if(game.screen.camera<145)walk(313,132);
     walk(437-game.screen.camera,85);
     for(int i=0;i<8&&game.screen.camera>0;++i)walk(10,137);
-    if(game.location==Dock)walk(15,75,false,260);
+    if(game.location==Dock)walk(15,75,false,480);
     CHECK(game.location==Lookout);
     walk(300,72,false,500);
     walk(70,87,false,500);
@@ -4894,7 +4894,9 @@ int main(int argc,char** argv){
         east->click({230,130});
         for(int i=0;i<200;++i)east->step();
         CHECK(east->hero.pos.x>726&&!east->dockCamera.entry);
-        CHECK(east->screen.camera==isla::FollowCamera::initial(east->hero.pos.x,1008));
+        // Al cruzar la franja del centro se detiene el seguimiento.
+        // La meta visible todavía queda dentro de las columnas 10–30.
+        CHECK(east->hero.pos.x==782&&east->screen.camera==552&&!east->followCamera.tracking);
         CHECK(saveGame(*east).find(" DOCK ")==std::string::npos);
         pier::DockCamera camera{566};
         CHECK(camera.target(726,566)==566);
@@ -4973,7 +4975,7 @@ int main(int argc,char** argv){
     CHECK(chapter.width==320&&chapter.height==200);
     for(int i=144*320;i<200*320;++i)
         CHECK(game.screen.pixels[i]==chapterPalette[chapter.pixels[i]]);
-    game.skip();step(150);
+    game.skip();step(393);
     CHECK(game.location==Dock&&!game.plunge.active());
     {
         // Tras las pruebas y el secuestro. Se cambia la posición entre zonas,

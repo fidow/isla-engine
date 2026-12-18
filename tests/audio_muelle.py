@@ -54,7 +54,7 @@ with sync_playwright() as pw:
         page.click('#save')
         return page.evaluate("localStorage.getItem('isla.coast.save')").split()
     def room(number):
-        until=monotonic()+12
+        until=monotonic()+(25 if number==38 else 12)
         while monotonic()<until:
             page.wait_for_timeout(250)
             saved=save()

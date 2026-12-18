@@ -1,16 +1,14 @@
 #pragma once
-#include "engine/animation/walk.hpp"
-#include "engine/navigation/crossing.hpp"
+#include "engine/animation/room_walk.hpp"
 #include "engine/core/sequence.hpp"
 #include "engine/core/script_clock.hpp"
 #include "recursos.hpp"
 namespace lookout {
 class Mirador {
     static constexpr int top=16;
-    isla::WalkCycle approach;
-    isla::AreaPath trail;
+    isla::RoomWalk lookoutPath;
 public:
-    bool lookoutMoving()const{return !hero.path.empty()||approach.turnTicks;}
+    bool lookoutMoving()const{return lookoutPath.moving(hero);}
 protected:
     void walkToObject(int id){
         for(const auto& object:scene.objects)if(object.id==id){
@@ -18,33 +16,9 @@ protected:
             return;
         }
     }
-    void walkTo(Point goal,int facing=-1){
-        auto finish=walkTarget(walkmap,goal,trail.destination);
-        // BDD6–BE22. No se pierde el avance fraccionario al repetir
-        // el destino ni al señalar la posición actual durante la marcha.
-        if(finish.area<0)return;
-        if(!hero.path.empty()&&finish.point==hero.path.back()&&facing==approach.arrival)return;
-        if(finish.point==hero.pos){
-            if(facing<0||hero.facing==facing)return;
-            hero.path.clear();
-            trail.legs.clear();
-            approach.redirect(hero,facing,true);
-            return;
-        }
-        hero.path=trail.plan(walkmap,hero.pos,finish);
-        approach.redirect(hero,facing,false);
-        hero.tick=hero.pose=0;
-    }
-    void moveLookout(){
-        auto before=hero.pos;
-        approach.stepTo(hero,[this]{return heroScale();});
-        if(before!=hero.pos||hero.path.empty())trail.advance(walkmap,before,hero.path.size());
-    }
+    void walkTo(Point goal,int facing=-1){lookoutPath.go(hero,scene,goal,facing);}
+    void moveLookout(){lookoutPath.step(hero,scene);}
 private:
-    int heroScale()const{
-        auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
-        return scene.actorScale(area,hero.pos.y);
-    }
     // 0A353 y 0A43F. El texto centrado queda limitado por el borde más cercano.
     int speechCenter()const{return std::clamp(speaker->pos.x,80,240);}
     int speechWidth()const{
@@ -117,18 +91,11 @@ public:
         line.clear();
         remaining=0;
         guard.facing=Left;
-        approach={};hero.walkFrame=-1;
-        hero.path.clear();
         hero.pose=0;
         hero.pos=nearest(walkmap,hero.pos).point;
         resetLookoutPath();
     }
-    void resetLookoutPath(){
-        hero.path.clear();
-        approach={};hero.walkFrame=-1;
-        trail={};
-        trail.current=trail.destination=nearest(walkmap,hero.pos).area;
-    }
+    void resetLookoutPath(){lookoutPath.reset(hero,scene);}
     void click(Point p){
         if(!freeWalk&&!openingScene.done()){
             if(speaker)remaining=0;

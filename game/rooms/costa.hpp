@@ -145,7 +145,12 @@ class Coast : public Mirador {
             hero.pos=walkTarget(walkmap,start).point;
             resetLookoutPath();
             walkTo(end);
+        }else if(dest==Location::Dock){
+            hero.pos=walkTarget(room().map,start).point;
+            dockPath.reset(hero,room());
+            dockPath.go(hero,room(),end);
         }else{
+            hero.walkFrame=-1;
             hero.pos=nearest(room().map,start).point;
             hero.walk(room().map,end);
         }
@@ -2605,6 +2610,7 @@ public:
     governor::Meeting meeting;
     pier::Fall plunge;
     pier::DockCamera dockCamera;
+    isla::RoomWalk dockPath;
     DockPasser dockPasser;
     bool canPreviewDock()const{
         return location==Location::Dock&&!dockPasser.active()&&!pending&&hero.path.empty()
@@ -3383,6 +3389,7 @@ public:
         if(location==Location::Deck)p.x=std::min(p.x,319+stew.cameraLimit()-screen.camera);
         Point walkGoal=pending?pending->approach:Point{p.x+screen.camera,p.y};
         if(location==Location::Lookout)walkTo(walkGoal,pending?pending->facing:-1);
+        else if(location==Location::Dock)dockPath.go(hero,room(),walkGoal,pending?pending->facing:-1);
         else hero.walk(location==Location::Kitchen?food.map():room().map,walkGoal);
         // LS 203 llama al cocinero al ordenar la marcha, antes de llegar a la puerta.
         if(location==Location::Bar&&pending&&pending->id==323&&service.phase&&!service.behind()
@@ -3842,7 +3849,7 @@ public:
             if(!toll.paid&&distance2(hero.pos,island::approach869)<=4){enterBridge(false);return;}
         }else if(location==Location::Lookout)moveLookout();
         else if(location==Location::HighStreet)hero.step(8,4);
-        else if(location==Location::Dock&&areaId<=5)hero.step(6,2);
+        else if(location==Location::Dock)dockPath.step(hero,room());
         else if(location==Location::Clearing){
             clearing::walk(hero,areaId);
             if(clearing::enterBend(areaId,hero.pos)){
@@ -3861,7 +3868,8 @@ public:
         talk.step(training.record.scriptRandom);
         if(talking&&!talk.active())guard.facing=Left;
         else if(talk.active())guard.facing=talk.facePlayer?Right:Front;
-        if(pending&&hero.path.empty()&&(location!=Location::Lookout||!lookoutMoving())){
+        if(pending&&hero.path.empty()&&(location!=Location::Lookout||!lookoutMoving())
+           &&(location!=Location::Dock||!dockPath.moving(hero))){
             auto target=pending;
             pending=nullptr;
             interact(*target,pendingAction);

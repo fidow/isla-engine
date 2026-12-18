@@ -12,7 +12,7 @@ static void rutaInicio(Recorrido& r){
     r.check(g.location==L::Lookout&&!g.chapterShown,"Empezar en el mirador");
     for(int i=0;i<2300&&g.location==L::Lookout;++i)r.step();
     r.check(g.location==L::Chapter&&g.chapterShown,"Presentación de la primera parte");
-    r.run(g.chapterTicks+200);
+    r.run(g.chapterTicks+450);
     r.check(g.location==L::Dock,"Llegada al muelle");
     for(int i=0;i<3;++i)walk(305,138);
     r.world(715,105,true);r.run(100);
@@ -63,7 +63,7 @@ static void rutaInicio(Recorrido& r){
     r.run(30);
     r.check(g.location==L::Dock,"Volver al muelle");
     for(int i=0;i<8&&g.location==L::Dock&&g.screen.camera>0;++i)walk(10,137);
-    if(g.location==L::Dock)walk(15,75);
+    if(g.location==L::Dock){r.click(15,75);r.run(480);}
     r.check(g.location==L::Lookout,"Regresar al mirador");
     walk(300,72);
     r.check(g.location==L::Island&&g.food.place[K::Pan]==K::Bag,"Mapa con la cacerola para el circo");

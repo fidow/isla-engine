@@ -416,7 +416,10 @@ inline std::unique_ptr<Coast> create(const Destination& d){
     }
     const auto& room=d.stop==MansionStart?estate::guarded:*findRoom(int(d.room),g.forest);
     g.hero.pos=nearest(g.onIsland()?g.landing.atlas.terrain(g.location):room.map,d.point).point;
-    if(g.location==Location::Dock)g.screen.camera=g.followCamera.initial(g.hero.pos.x,room.background.width);
+    if(g.location==Location::Dock){
+        g.dockPath.reset(g.hero,room);
+        g.screen.camera=g.followCamera.initial(g.hero.pos.x,room.background.width);
+    }
     if(g.location==Location::Lookout)g.resetLookoutPath();
     g.hero.path.clear();
     auto result=loadGame(saveGame(g));

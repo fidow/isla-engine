@@ -1,5 +1,11 @@
 # Compilar y jugar con el motor independiente
 
+## Marcha por zonas
+
+El mirador y el muelle comparten [RoomWalk](../engine/animation/room_walk.hpp). Al entrar, `reset` fija la zona inicial. La orden `go` proyecta la meta y prepara los tramos. Cada llamada a `step` avanza un paso de simulación. La velocidad se calcula con la escala de la zona activa, incluso si se cruza una frontera durante un mismo ciclo. La consulta `moving` incluye el giro final necesario para interactuar.
+
+El [contraste de la sala 33](../research/marcha_sala.md) compara posición, orientación y fin de marcha. Las salas que todavía llaman a `Actor::step` directamente conservan su movimiento anterior.
+
 ## Cámara del muelle
 
 En la sala 33 el fondo se desplaza en franjas de ocho píxeles. Al comenzar el seguimiento, la cámara intenta centrar a Guybrush hasta alcanzar su franja o el límite de la sala. El [estudio de la cámara](../research/camara_actor.md#muelle) detalla las restricciones temporales de cada entrada. Las partidas anteriores sin `@FOLLOW` recuperan el encuadre a partir de la posición del protagonista.

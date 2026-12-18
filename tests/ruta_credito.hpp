@@ -53,7 +53,7 @@ static void rutaCredito(Recorrido& r){
         r.go(10,137,33);
         for(int t=0;t<90&&g.screen.camera>0&&g.followCamera.tracking;++t)r.step();
     }
-    r.click(15,75);r.run(300);
+    r.click(15,75);r.run(480);
     r.check(g.location==L::Lookout,"Subir al mirador");
     r.click(300,72);
     for(int i=0;i<500&&g.location==L::Lookout;++i)r.step();
