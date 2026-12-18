@@ -78,5 +78,71 @@ int main(){
     test.open(own);
     test.draw();
     if(test.screen.pixels[319]!=expected(319,0))return 9;
+    const int stage=find(U" Reparto");
+    if(stage<0||actors.at(stage).size()!=2)return 21;
+    test.open(stage);
+    const auto& hiddenActor=actors.at(stage).at(0);
+    const auto& speaker=actors.at(stage).at(1);
+    if(hiddenActor.depth!=1||speaker.depth!=2)return 22;
+    test.draw();
+    const auto scene=capture();
+    if(test.hit(hiddenActor.pos)||test.hit(speaker.pos))return 23;
+
+    // Dibujar el mismo traje sin recorte para distinguir huecos del traje
+    // de píxeles que debería ocultar el decorado.
+    auto sample=speaker;
+    sample.depth=0;
+    test.screen.background(test.room().background,0);
+    test.drawActor(test.screen,sample);
+    const auto full=capture();
+    isla::Point shown{},blocked{};
+    int shownCount=0,blockedCount=0;
+    for(int p=0;p<320*144;++p){
+        const isla::Point point{p%320,p/320};
+        const bool painted=full[p]!=covered[p];
+        const bool show=painted&&point.x<220;
+        if(scene[p]!=(show?full[p]:covered[p]))return 24;
+        if(!painted)continue;
+        if(test.hit(point)!=(show?&speaker:nullptr))return 25;
+        if(show){shown=point;++shownCount;}
+        else{blocked=point;++blockedCount;}
+    }
+    if(!shownCount||!blockedCount)return 26;
+    // Cuando el protagonista pasa por delante, su silueta también bloquea el clic.
+    test.hero.pos=speaker.pos;
+    test.screen.background(test.room().background,0);
+    test.drawHero(test.screen);
+    int overlap=0;
+    for(int p=0;p<320*144;++p)if(scene[p]!=covered[p]&&test.screen.pixels[p]!=covered[p]){
+        if(test.hit({p%320,p/320}))return 31;
+        ++overlap;
+    }
+    if(!overlap)return 32;
+    test.open(stage);
+    test.click(blocked);
+    if(test.speaker)return 27;
+    test.open(stage);
+    test.click(shown);
+    if(test.speaker!=&speaker||test.phase!=Preview::Phase::Approach)return 28;
+    for(int i=0;i<100&&test.phase==Preview::Phase::Approach;++i)test.step();
+    if(test.phase!=Preview::Phase::Greeting)return 29;
+
+    // La animación de recibir un objeto también respeta el plano.
+    test.phase=Preview::Phase::Giving;
+    test.handover.start(test.hero.pos,speaker.pos);
+    int receiving=0;
+    for(int i=0;i<lookout::Handover::end;++i){
+        test.screen.background(test.room().background,0);
+        test.drawActor(test.screen,speaker);
+        int drawn=0;
+        for(int p=0;p<320*144;++p)if(test.screen.pixels[p]!=covered[p]){
+            if(p%320>=220)return 30;
+            ++drawn;
+        }
+        if(drawn&&i>=lookout::Handover::transfer)++receiving;
+        test.handover.step();
+    }
+    if(!receiving)return 33;
+    std::printf("Reparto: %d visibles, %d ocultos\n",shownCount,blockedCount);
     std::puts("OK F7 RGB 46080");
 }

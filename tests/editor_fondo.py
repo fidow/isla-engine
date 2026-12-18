@@ -1,4 +1,4 @@
-"""Prueba fondos RGB y máscaras de profundidad y prepara dos salas para prueba_fondo.cpp."""
+"""Prueba fondos RGB y planos de personajes y prepara tres salas para prueba_fondo.cpp."""
 import base64,hashlib,io,shutil,subprocess,sys,tempfile,threading
 from pathlib import Path
 from PIL import Image
@@ -252,6 +252,8 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         assert second.read_bytes()==clean and first.read_bytes()==saved and stored.read_bytes()==png
         show(first.stem)
         pixels(image)
+        third,_,cast_revision,cast_room=create('Reparto')
+        assert cast_room==dict(final_room,name='Reparto')
         show(second.stem)
         pixels(reference)
         # La sala debe seguir accesible aunque el PNG se haya movido fuera del proyecto.
@@ -272,6 +274,93 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
                 c.getContext('2d').getImageData(10,10,1,1).data[3]===255}''')
         actor_pixels=page.eval_on_selector('#scene',"c=>Array.from(c.getContext('2d').getImageData(0,0,320,144).data)")
         assert bytes(actor_pixels)==image.convert('RGBA').tobytes() and not errors,errors
+        assert page.is_hidden('#actorDepth')
+        def actor_room(target):
+            page.select_option('#actorRoom',target.stem)
+            page.wait_for_function('key=>cast.key===key&&!cast.loading',arg=target.stem)
+        def person(x,name,greeting,depth):
+            choices=[dict(question='¿Dónde estás?',answer='En el mirador.')]
+            return dict(costume='0001',action='5',x=x,y=106,depth=depth,
+                        dialogue=dict(name=name,greeting=greeting,choices=choices))
+        actors=[person(110,'Inés','Aquí detrás.',1),person(220,'Leo','Aquí delante.',2)]
+        plain=[{key:v for key,v in a.items() if key!='depth'} for a in actors]
+        def save_cast(expected):
+            with page.expect_response('**/save-actors') as sent:
+                page.click('#saveActors')
+            assert sent.value.ok,sent.value.text()
+            page.wait_for_function('()=>!cast.loading&&!cast.changed()')
+            assert read_room(rooms,third.stem)[3]==dict(cast_room,actors=expected)
+        def visible(x,expected,left=-30,right=30):
+            # La cruz de selección ocupa cuatro píxeles por encima de los pies.
+            actual=bytes(page.eval_on_selector('#scene',"""(c,[x,w])=>Array.from(
+                c.getContext('2d').getImageData(x,20,w,82).data)""",[x+left,right-left]))
+            base=image.crop((x+left,20,x+right,102)).convert('RGBA').tobytes()
+            different=sum(actual[i:i+4]!=base[i:i+4] for i in range(0,len(base),4))
+            assert (different>100 if expected else different==0),(x,left,right,different)
+        actor_room(second)
+        page.select_option('#action','5')
+        page.click('#addActor')
+        assert page.is_hidden('#actorDepth')
+        page.click('#resetActors')
+        post(dict(room=second.stem,revision=current,actors=actors),400,endpoint='/save-actors')
+        actor_room(third)
+        assert page.is_hidden('#actorDepth')
+        for actor in actors:
+            page.click('#addActor')
+            page.fill('#actorX',str(actor['x']))
+            page.fill('#actorY',str(actor['y']))
+            assert page.input_value('#actorDepth')=='0'
+            visible(actor['x'],True)
+            page.select_option('#actorDepth',str(actor['depth']))
+            visible(actor['x'],actor['depth']==2)
+            page.check('#actorTalk')
+            dialogue=actor['dialogue']
+            page.fill('#actorName',dialogue['name'])
+            page.fill('#actorGreeting',dialogue['greeting'])
+            page.click('#addChoice')
+            for key,value in dialogue['choices'][0].items():
+                page.fill('#actorChoices .'+key,value)
+        save_cast(actors)
+        post(dict(room=third.stem,revision=cast_revision,actors=plain),409,endpoint='/save-actors')
+        _,raw,rev,_=read_room(rooms,third.stem)
+        for invalid in (-1,3,True,'2',None,1.5):
+            post(dict(room=third.stem,revision=rev,actors=[dict(actors[0],depth=invalid)]),
+                 400,endpoint='/save-actors')
+            assert third.read_bytes()==raw
+        actor_room(first)
+        actor_room(third)
+        for i,actor in enumerate(actors):
+            page.select_option('#actorList',str(i))
+            assert page.input_value('#actorDepth')==str(actor['depth'])
+            assert page.input_value('#actorName')==actor['dialogue']['name']
+            visible(actor['x'],i==1)
+            page.select_option('#actorDepth','0')
+            visible(actor['x'],True)
+        save_cast(plain)
+        for i,actor in enumerate(actors):
+            page.select_option('#actorList',str(i))
+            page.select_option('#actorDepth',str(actor['depth']))
+        save_cast(actors)
+        # Cambiar el fondo retira los planos de los actores y conserva sus diálogos.
+        def cast_post(values,endpoint='/room-background',status=200):
+            return post(dict(room=third.stem,revision=read_room(rooms,third.stem)[2],**values),
+                        status,endpoint=endpoint)
+        cast_post(dict(png=b64(alternate)))
+        assert read_room(rooms,third.stem)[3]['actors']==plain
+        cast_post(dict(actors=actors),'/save-actors',400)
+        cast_post(dict(png=b64(png)))
+        cast_post(dict(masks=planes,depths=levels),'/room-masks')
+        cast_post(dict(actors=actors),'/save-actors')
+        # En la tercera sala el plano 2 tapa solo la parte derecha de Leo.
+        curtain=[planes[0],[[y*320+220,(y+1)*320] for y in range(144)]]
+        cast_post(dict(masks=curtain,depths=levels),'/room-masks')
+        assert read_room(rooms,third.stem)[3]==dict(cast_room,actors=actors,customMasks=curtain)
+        actor_room(first)
+        actor_room(third)
+        visible(110,False)
+        visible(220,True,right=0)
+        visible(220,False,left=0)
+        assert first.read_bytes()==saved and second.read_bytes()==clean and not errors,errors
         browser.close()
         http.shutdown()
     subprocess.run([sys.executable,'tools/recursos.py','recursos.hpp'],cwd=temp,check=True)
@@ -279,4 +368,4 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         dest=root/'build/prueba-fondo'
         dest.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(temp/'recursos.hpp',dest/'recursos.hpp')
-    print('OK fondo RGB, máscaras, profundidades, revisión, copia, restauración de plantilla y generación de C++')
+    print('OK fondo RGB, máscaras, profundidad de actores, revisión, copia, restauración y generación de C++')

@@ -163,8 +163,12 @@ def workshop_actors(name,data,costumes):
     result=[]
     for i,actor in enumerate(actors,1):
         error=f'{name}: personaje {i}'
-        if not isinstance(actor,dict) or set(actor)-{'dialogue'}!={'costume','action','x','y'}:
+        if not isinstance(actor,dict) or set(actor)-{'dialogue','depth'}!={'costume','action','x','y'}:
             raise ValueError(f'{error} inválido')
+        depth=actor.get('depth',0)
+        if 'depth' in actor and (type(depth)!=int or not 0<=depth<=2
+                or 'customBackground' not in data or 'customMasks' not in data):
+            raise ValueError(f'{error}: profundidad sin planos o fuera de rango')
         key,action=actor['costume'],actor['action']
         if not isinstance(key,str) or len(key)!=4 or not key.isascii() or not key.isdigit():
             raise ValueError(f'{error}: traje inválido')
@@ -206,7 +210,7 @@ def workshop_actors(name,data,costumes):
                 return seq(fields)
             choices=seq(exchange(c) for c in d['choices'])
             conversation=seq([literal(d['name']),literal(d['greeting']),choices])
-        result.append(seq(['&costume'+key,int(action),seq([x,y]),conversation]))
+        result.append(seq(['&costume'+key,int(action),seq([x,y]),conversation,depth]))
     return seq(result)
 def room(key,blocked=()):
     info=read(f'game/rooms/{key}.json')
@@ -943,7 +947,7 @@ def export():
     emit('inline const std::vector<std::pair<std::u32string,const Room*>> rooms='+seq(entries)+';')
     emit('struct Exchange {std::u32string question,answer;Rule rule{};std::string topic="inicio",nextTopic,give;};')
     emit('struct Conversation {std::u32string name,greeting;std::vector<Exchange> choices;};')
-    emit('struct Placement {const Costume* costume;int action;Point pos;Conversation dialogue;};')
+    emit('struct Placement {const Costume* costume;int action;Point pos;Conversation dialogue;int depth=0;};')
     emit('inline const std::vector<std::vector<Placement>> actors='+seq(actors)+';')
     emit('}\n}')
 if __name__=='__main__':

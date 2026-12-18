@@ -104,8 +104,13 @@ def validate_actors(assets,room,actors):
     require(isinstance(actors,list) and len(actors)<=32,'La sala admite hasta 32 actores.')
     costumes={}
     for actor in actors:
-        require(isinstance(actor,dict) and set(actor)-{'dialogue'}=={'costume','action','x','y'},
+        require(isinstance(actor,dict) and set(actor)-{'dialogue','depth'}=={'costume','action','x','y'},
                 'Indica el traje, la acción y las coordenadas del actor.')
+        if 'depth' in actor:
+            require(room.get('customBackground') and room.get('customMasks'),
+                    'Guarda las máscaras del fondo personalizado antes de asignar profundidad al actor.')
+            require(type(actor['depth']) is int and 0<=actor['depth']<=2,
+                    'La profundidad del actor debe ser 0, 1 o 2.')
         if 'dialogue' in actor:
             validate_dialogue(actor['dialogue'])
         name,action=actor['costume'],actor['action']

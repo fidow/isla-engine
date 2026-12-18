@@ -98,11 +98,21 @@ struct Preview {
         auto buffer=std::make_unique<Screen>(solid.data(),room().mask,font);
         auto& probe=*buffer;
         probe.camera=screen.camera;
+        const bool masked=room().background.rgb&&room().mask.pixels;
+        const int pixel=p.y*Screen::width+p.x;
+        // En salas con planos, resolver el clic en el orden inverso del dibujo.
+        // Un píxel cubierto por el protagonista o por un figurante no da acceso
+        // a una conversación detrás de él.
+        if(masked){
+            drawHero(probe);
+            if(probe.pixels[pixel])return nullptr;
+        }
         for(auto it=cast.rbegin();it!=cast.rend();++it){
-            if(it->dialogue.name.empty())continue;
+            if(!masked&&it->dialogue.name.empty())continue;
             drawActor(probe,*it);
-            if(probe.pixels[p.y*320+p.x]||
-                (std::abs(p.x+screen.camera-it->pos.x)<=6&&std::abs(p.y-it->pos.y)<=5))return &*it;
+            if(probe.pixels[pixel])return it->dialogue.name.empty()?nullptr:&*it;
+            if(!masked&&std::abs(p.x+screen.camera-it->pos.x)<=6&&std::abs(p.y-it->pos.y)<=5)
+                return &*it;
         }
         return nullptr;
     }
@@ -311,16 +321,27 @@ struct Preview {
         screen.camera+=std::clamp(goal-screen.camera,-6,6);
     }
     void drawActor(Screen& out,const Placement& actor){
-            const auto& suit=*actor.costume;
-            int side=actor.action%4,pose=actor.action/4;
-            // Las poses 1 a 3 ya seleccionan base, marcha o reposo.
-            if(phase==Phase::Giving&&speaker==&actor){
-                Actor receiver{suit,actor.pos,handover.receiver,{},handover.receiverAge(),handover.receiverPose()};
-                receiver.render(out,0,255,0,false);
-                return;
-            }
-            Actor sample{suit,actor.pos,Direction(side),{},ticks,pose};
-            sample.renderActions(out,0,255,0,suit,0,nullptr,false,0,0,{},pose>3);
+        const auto& suit=*actor.costume;
+        int side=actor.action%4,pose=actor.action/4;
+        // Las poses 1 a 3 ya seleccionan base, marcha o reposo.
+        if(phase==Phase::Giving&&speaker==&actor){
+            Actor receiver{suit,actor.pos,handover.receiver,{},handover.receiverAge(),handover.receiverPose()};
+            receiver.render(out,0,255,actor.depth,false);
+            return;
+        }
+        Actor sample{suit,actor.pos,Direction(side),{},ticks,pose};
+        sample.renderActions(out,0,255,actor.depth,suit,0,nullptr,false,0,0,{},pose>3);
+    }
+    void drawHero(Screen& out){
+        const auto& r=room();
+        auto area=nearest(r.map,hero.pos).area;
+        if(area>=0){
+            const auto& a=r.map.areas.at(area);
+            if(phase==Phase::Giving){
+                Actor giver{hero.costume,hero.pos,handover.giver,{},handover.giverAge(),handover.giverPose()};
+                giver.render(out,0,r.actorScale(a,hero.pos.y),a.depth,false);
+            }else hero.render(out,0,r.actorScale(a,hero.pos.y),a.depth,false);
+        }
     }
     void draw(){
         const auto& r=room();
@@ -328,14 +349,7 @@ struct Preview {
         if(inspecting){drawVariables();return;}
         screen.background(r.background,0);
         for(const auto& actor:actors.at(index))drawActor(screen,actor);
-        auto area=nearest(r.map,hero.pos).area;
-        if(area>=0){
-            const auto& a=r.map.areas.at(area);
-            if(phase==Phase::Giving){
-                Actor giver{hero.costume,hero.pos,handover.giver,{},handover.giverAge(),handover.giverPose()};
-                giver.render(screen,0,r.actorScale(a,hero.pos.y),a.depth,false);
-            }else hero.render(screen,0,r.actorScale(a,hero.pos.y),a.depth,false);
-        }
+        drawHero(screen);
         std::fill(screen.pixels.begin()+320*144,screen.pixels.end(),0xff091d32);
         if(speaker&&phase!=Phase::Approach){drawDialogue();return;}
         if(!message.empty())screen.speech(message,hero.pos.x-screen.camera,hero.pos.y-53,15);

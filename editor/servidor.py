@@ -293,6 +293,7 @@ def save_background(folder,assets,backups,request):
     if encoded is None or previous!=data['customBackground']:
         data.pop('customMasks',None)
         for area in data['areas']:area.pop('customDepth',None)
+        for actor in data.get('actors',[]):actor.pop('depth',None)
     return commit(folder,backups,path,'sala-'+name,raw,revision,data)
 
 def save_actors(folder,assets,backups,request):

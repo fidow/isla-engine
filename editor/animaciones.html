@@ -47,6 +47,13 @@
         <label>Personaje<select id="actorList"></select></label>
         <label>X<input type="number" id="actorX" min="0" required></label>
         <label>Y<input type="number" id="actorY" min="0" required></label>
+        <label id="actorDepthField" hidden>Profundidad
+          <select id="actorDepth">
+            <option value="0">0 · Delante</option>
+            <option value="1">1 · Turquesa</option>
+            <option value="2">2 · Rosa</option>
+          </select>
+        </label>
         <button id="replaceActor">Usar acción actual</button>
         <button id="removeActor">Retirar</button>
       </div>
@@ -120,7 +127,7 @@
         <button id="saveActors" disabled>Guardar sala</button>
       </div>
       <p id="sceneStatus" role="status"></p>
-      <p class="hint">Los personajes se dibujan en el orden de la lista, detrás del protagonista. Guarda la sala y recompila para probarla con F7.</p>
+      <p class="hint">Los personajes se dibujan en el orden de la lista, detrás del protagonista. Si uno queda oculto, selecciónalo en la lista y arrastra la cruz amarilla de sus pies. Guarda la sala y recompila para probarla con F7.</p>
     </div>
   </details>
   <div class="studio">

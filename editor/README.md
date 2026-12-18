@@ -152,7 +152,15 @@ Para que el protagonista pase detrás de un árbol al caminar por un sendero y d
 3. Si otra zona necesita una silueta diferente, pinta el plano **2 · Rosa** y asígnale profundidad **2**. Cada zona usa un único plano. Para ocultar dos objetos a la vez, píntalos en ese mismo plano.
 4. Pulsa **Guardar máscaras**. Abre **Caminos → Probar ruta** y marca un origen y un destino. Usa el deslizador para revisar en qué momento cambia el plano. Recompila para jugar la sala con **F7**.
 
-**Deshacer** recupera hasta 40 cambios antes de guardar. **Limpiar plano** vacía solo el seleccionado. Duplicar una sala copia las máscaras y las profundidades. Si reemplazas el PNG por uno diferente o restauras la plantilla, se eliminan las máscaras propias de esa sala. Los personajes colocados desde Animaciones conservan su dibujo en primer plano.
+**Deshacer** recupera hasta 40 cambios antes de guardar. **Limpiar plano** vacía solo el seleccionado. Duplicar una sala copia las máscaras y las profundidades. Si reemplazas el PNG por uno diferente o restauras la plantilla, se eliminan las máscaras propias de esa sala. Los personajes colocados desde Animaciones aparecen en primer plano por defecto.
+
+### Dar profundidad a un personaje
+
+Guarda las máscaras y abre **Animaciones → Colocar animaciones en una sala**. Selecciona la sala y el personaje. En **Profundidad** elige **0 · Delante**, **1 · Turquesa** o **2 · Rosa**. El plano de un personaje colocado se mantiene aunque lo muevas a otra zona. El protagonista sigue la profundidad de cada zona del camino.
+
+La cruz de los pies permite mover al personaje aun cuando la máscara lo tapa por completo. Si se solapan dos personajes, elige en la lista el que quieras mover. Pulsa **Guardar sala**, recompila y abre **F7**.
+
+En las salas con máscaras propias, pulsa sobre una parte visible del personaje para hablar con él. Deja una parte accesible si necesitas su conversación para resolver un puzle. Al cambiar de fondo o restaurar la plantilla, los personajes conservan su posición y sus diálogos, y vuelven al primer plano.
 
 ### Crear un objeto interactivo
 

@@ -941,7 +941,7 @@ cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /I. /Ibuild/prueba-fondo tests/prueba
 ./build/prueba-fondo/prueba.exe
 ```
 
-La primera prueba usa Chromium y una copia temporal del proyecto. Genera dos salas que no se incorporan a tu partida. La prueba C++ comprueba el dibujo del visor F7, los 46.080 píxeles RGB sin el personaje encima, el recorte de cámara, el paso entre dos planos, la recuperación de la plantilla con sus máscaras y el regreso al fondo personalizado.
+La primera prueba usa Chromium y una copia temporal del proyecto. Genera tres salas que no se incorporan a tu partida. La sala Reparto contiene un personaje totalmente cubierto y otro parcialmente visible. La prueba C++ comprueba el dibujo del visor F7, los 46.080 píxeles RGB sin el personaje encima, el recorte de cámara, el paso entre dos planos, la recuperación de la plantilla con sus máscaras y el regreso al fondo personalizado.
 
 ### Actores del visor F7
 
@@ -951,7 +951,11 @@ Cada actor puede incluir un campo opcional `dialogue`. El editor y el compilador
 {"name":"Lina","greeting":"¡Hola, viajero!","choices":[{"question":"¿Dónde estamos?","answer":"En la isla."}]}
 ```
 
-El visor detecta el dibujo del personaje y un margen junto a sus pies. Busca un punto transitable cercano y abre el diálogo tras alcanzarlo. Las preguntas largas pueden aparecer abreviadas en el menú y se muestran completas al elegirlas. Al cambiar de sala o salir de F7 se descarta la conversación. Las respuestas todavía son fijas.
+En salas con fondo y máscaras personalizados, cada registro de `actors` admite el entero opcional `depth` entre 0 y 2. Cero o la ausencia del campo deja el personaje delante del decorado. Los valores 1 y 2 eligen el plano que recorta el traje, incluida la animación al recibir objetos. La máscara solo recorta al personaje que se está dibujando, sin borrar los anteriores.
+
+Al pulsar en esas salas, el visor comprueba primero los píxeles del protagonista y luego los de los personajes colocados en orden inverso al dibujo. Una figura visible sin diálogo bloquea el acceso a los interlocutores que cubre. Las zonas transparentes y enmascaradas permiten seleccionar lo que se vea detrás. En las demás salas se mantiene la detección del dibujo del personaje con un margen junto a sus pies.
+
+Al seleccionar un interlocutor, el protagonista busca un punto transitable cercano y abre el diálogo tras alcanzarlo. Las preguntas largas pueden aparecer abreviadas en el menú y se muestran completas al elegirlas. Al cambiar de sala o salir de F7 se descarta la conversación. Las respuestas todavía son fijas.
 
 La lista opcional `actors` de una sala personalizada contiene registros como `{"costume":"0075","action":"161","x":160,"y":120}`. El ejemplo requiere crear antes la acción 161 en ese traje. El compilador comprueba que la acción contiene imágenes, valida los límites del fondo y genera una referencia al traje por cada personaje. F7 reinicia el contador de animación al entrar en la sala y cambia de fotograma cada cinco pasos. Las poses 1 a 3 permiten ver la base, la marcha o el reposo. Las demás se superponen al reposo.
 

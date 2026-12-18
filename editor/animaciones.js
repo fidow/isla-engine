@@ -566,6 +566,23 @@ const cast={
     $('composition').inert=value
     this.controls()
   },
+  prepareMasks(){
+    this.stencils=null;this.actorLayer=null
+    if(!this.room.customBackground||!this.room.customMasks)return
+    const layer=()=>{
+      const canvas=document.createElement('canvas')
+      canvas.width=this.room.width;canvas.height=this.room.height
+      return canvas.getContext('2d')
+    }
+    this.actorLayer=layer()
+    this.stencils=this.room.customMasks.map(ranges=>{
+      const stencil=layer()
+      const pixels=stencil.createImageData(this.room.width,this.room.height)
+      for(const [start,end] of ranges)pixels.data.fill(255,4*start,4*end)
+      stencil.putImageData(pixels,0,0)
+      return stencil.canvas
+    })
+  },
   async open(key){
     if(this.changed()&&!confirm('¿Descartar los cambios de la sala?')){
       $('actorRoom').value=this.key
@@ -588,6 +605,7 @@ const cast={
         : '/'+result.room.background+'.png'
       await Promise.all([img.decode(),...[...new Set((result.room.actors||[]).map(a=>a.costume))].map(k=>this.read(k))])
       this.key=key;this.room=result.room;this.revision=result.revision;this.photo=img
+      this.prepareMasks()
       $('scene').width=this.room.width;$('scene').height=this.room.height
       $('actorX').max=this.room.width-1;$('actorY').max=this.room.height-1
       $('composition').hidden=false
@@ -609,6 +627,8 @@ const cast={
     $('actorList').selectedIndex=n
     $('actorX').value=actor?.x??''
     $('actorY').value=actor?.y??''
+    $('actorDepthField').hidden=!actor||!this.stencils
+    $('actorDepth').value=actor?.depth??0
     showDialogue(actor)
     this.controls();this.draw()
   },
@@ -648,7 +668,19 @@ const cast={
     const step=Math.floor(performance.now()*6/1000)
     for(const a of this.actors){
       const look=this.images.get(a.costume)
-      if(look)renderPose(ctx,look.data,look.sheet,a.action,step,a.x,a.y)
+      if(!look)continue
+      const mask=a.depth&&this.stencils?.[a.depth-1]
+      const target=mask?this.actorLayer:ctx
+      if(mask)target.clearRect(0,0,this.room.width,this.room.height)
+      renderPose(target,look.data,look.sheet,a.action,step,a.x,a.y)
+      if(mask){
+        // Recortar solo este personaje, sin borrar a los que ya están en la sala.
+        target.save()
+        target.globalCompositeOperation='destination-out'
+        target.drawImage(mask,0,0)
+        target.restore()
+        ctx.drawImage(target.canvas,0,0)
+      }
     }
     const a=this.selectedActor()
     if(a){
@@ -684,6 +716,15 @@ const cast={
 }
 $('actorRoom').onchange=e=>cast.open(e.target.value)
 $('actorList').onchange=e=>cast.select(e.target.selectedIndex)
+$('actorDepth').onchange=e=>{
+  const actor=cast.selectedActor()
+  if(!actor||!cast.stencils)return
+  const depth=Number(e.target.value)
+  if(depth)actor.depth=depth
+  else delete actor.depth
+  cast.draw();cast.controls()
+  cast.message(cast.changed()?'Cambios sin guardar.':'')
+}
 $('actorTalk').onchange=e=>{
   const actor=cast.selectedActor()
   if(e.target.checked)actor.dialogue={name:'',greeting:'',choices:[]}
@@ -731,7 +772,8 @@ function scenePoint(e){
 scene.onpointerdown=e=>{
   if(e.button!==0||cast.pointer)return
   const [x,y]=scenePoint(e)
-  const n=cast.actors.findLastIndex(a=>Math.abs(a.x-x)<=6&&Math.abs(a.y-y)<=6)
+  const near=a=>Math.abs(a.x-x)<=6&&Math.abs(a.y-y)<=6
+  const n=cast.selectedActor()&&near(cast.selectedActor())?cast.selected:cast.actors.findLastIndex(near)
   if(n<0)return
   cast.select(n)
   const a=cast.selectedActor()

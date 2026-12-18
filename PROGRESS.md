@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.107 · Profundidad y selección de personajes
+
+El editor de Animaciones permite asignar un plano a cada personaje de una sala con máscaras propias. En F7 se recortan las poses habituales y la entrega de objetos. La detección del clic sigue el orden visible de las figuras.
+
+El visor de Windows y WebAssembly detectó los mismos 275 píxeles visibles y descartó los 194 cubiertos del interlocutor. También se comprobaron la superposición del protagonista, la entrega de objetos y el guardado de los planos en Chromium. Windows x64 superó 14 de 14 pruebas. Ambas partidas conservaron los 495 cambios de sala con sus ciclos en las dos plataformas.
+
+Las salas sin máscaras personalizadas conservan el margen de interacción alrededor de los pies.
+
 ## 0.62.106 · Máscaras para fondos propios
 
 En las salas de F7 se pueden pintar y borrar dos planos con ratón o pantalla táctil. Cada zona transitable puede mostrar al protagonista delante de ambos o recortarlo con uno de ellos. El editor de Caminos y el motor cambian de plano al entrar en la zona siguiente.
