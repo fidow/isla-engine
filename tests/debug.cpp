@@ -108,6 +108,25 @@ static bool indicaciones(){
             if(hero.pos!=Point{585,53}||!hero.path.empty()||m.walking(hero)!=(i<6))return false;
         }
     }
+    // LS 202 observa X 328 al ciclo siguiente de cruzar X 336.
+    // La primera franja coincide con el primer paso hacia X 304.
+    {
+        Maze m;
+        m.left=1;m.right=11;m.side=1;m.rebuild();
+        Actor hero{lookout::departure::navigator,{484,56},Front,{}};
+        int pending=906;
+        m.walk(hero,{323,117});
+        for(int cycle=1;cycle<=90;++cycle){
+            for(int j=0;j<ScriptClock::cycles(1);++j){
+                if(m.pan)m.advanceCamera(hero);
+                else m.stepMaze(hero,pending);
+            }
+            if(m.cameraLeft()!=320-8*std::max(0,cycle-50))return false;
+            if(cycle==50&&(hero.pos!=Point{328,116}||pending!=906))return false;
+            if(cycle==51&&(hero.pos!=Point{320,116}||pending))return false;
+            if(cycle>=52&&(hero.pos!=Point{315,116}||m.walking(hero)))return false;
+        }
+    }
     // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
     maze.legacySeed=17;
     if(maze.roll(0,true,11)!=12||maze.legacySeed!=1276228565u)return false;
@@ -490,7 +509,7 @@ static int marchaNavegante(bool dump){
     }
     return !dump&&checksum!=0xbe5f04d7u;
 }
-static int marchaCuevas(){
+static int marchaCuevas(bool cross=false){
     using namespace lookout::departure;
     using namespace isla;
     Catacombs maze;
@@ -500,11 +519,18 @@ static int marchaCuevas(){
         if(l!=maze.left||r!=maze.right){maze.left=l;maze.right=r;maze.rebuild();}
         Actor hero{navigator,walkTarget(maze.map,{x,y}).point,Direction(facing),{}};
         maze.resetWalk(hero);
+        maze.side=x>=320;
+        maze.pan=0;maze.searchedDuringPan=false;
         maze.walk(hero,{tx,ty});
+        int pending=cross?(ty==53?905:906):0;
         for(int i=0;i<512;++i){
-            for(int j=0;j<ScriptClock::cycles(1);++j)maze.stepWalk(hero);
+            for(int j=0;j<ScriptClock::cycles(1);++j){
+                if(maze.pan)maze.advanceCamera(hero);
+                else maze.stepMaze(hero,pending);
+            }
             std::printf("%d %d %d %d ",hero.pos.x,hero.pos.y,int(hero.facing),maze.movement.trail.current);
-            if(!maze.walking(hero))break;
+            if(cross)std::printf("%d %d ",maze.cameraLeft(),int(maze.walking(hero)));
+            if(!pending&&!maze.walking(hero)&&maze.pan<=ScriptClock::cycles(1))break;
         }
         if(maze.walking(hero))return 1;
         std::puts("");
@@ -512,6 +538,7 @@ static int marchaCuevas(){
     return 0;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--cruce-guybrush")return marchaCuevas(true);
     if(argc==2&&std::string_view(argv[1])=="--marcha-cuevas")return marchaCuevas();
     if(argc==2&&std::string_view(argv[1])=="--marcha-navegante")return marchaNavegante(true);
     if(argc==1&&marchaNavegante(false)){std::fputs("SC 109: capas de marcha\n",stderr);return 1;}

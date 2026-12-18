@@ -47,7 +47,7 @@ Ejecutar `python -B research/marcha_cuevas.py build/isla-windows-x64/Release/pru
 
 En las 24 combinaciones de entrada, el objeto 538 se proyecta en (611,53). El paseo de LS 204 hasta (585,53) pasa por X 605, 599, 594, 588 y 585. Para las 58 entradas se ensayan además dos destinos en X 316 o 323 y en Y 53 o 117. En 54 de esas 116 órdenes no existe camino hasta el paso. DOS deja el indicador de movimiento en 8 el primer ciclo y vuelve a reposo en el segundo, sin cambiar de posición. El motor conserva la espera y evita animar una marcha inexistente. Los 140 ensayos suman 3.790 ciclos.
 
-Estas órdenes aisladas mantienen el destino inicial hasta terminar. En una partida, LS 202 puede modificarlo al pasar por X 304 o 336. Falta comparar la fase de la nueva orden y el avance durante el desplazamiento de la cámara. La orientación y el punto de partida están preparados, incluida la orientación frontal al comenzar en 538.
+Estas órdenes aisladas mantienen el destino inicial hasta terminar. En una partida, LS 202 puede modificarlo al pasar por X 304 o 336. La [prueba del cruce](#segunda-orden-de-marcha) incorpora esa interrupción y el desplazamiento de la cámara. La orientación y el punto de partida están preparados, incluida la orientación frontal al comenzar en 538.
 
 ### Selección de la entrada fija
 
@@ -275,6 +275,14 @@ En esas 60 secuencias se comprueba que LS 207 solo llega una vez a 0014. En el m
 El ensayo registra las órdenes de traje sin dibujarlas. Cuando LS 207 va antes, SC 109 puede encadenar la acción de marcha 17 y la de búsqueda 12 en el mismo ciclo. Si SC 109 va primero, se observa la 17 durante la marcha y la indicación final puede aparecer un ciclo después. Desde 0.62.175 se cotejan la variable de rumbo y la última acción vigente en cada ciclo. En 0013 la espera puede empezar con rumbo disponible y terminar cuando la variable ya vale 4. En tal caso 0027 solicita la acción 17 (13 + 4) y 0039 vigila el próximo cambio. La partida guarda la espera y el orden en HEADTURN.
 
 El motor supone que SC 109 va primero si se entra con la cabeza equipada y después si se equipa dentro. Es una aproximación por orden de arranque. Falta observar la reutilización de los turnos en una partida real, incluido el cambio de pieza. La prueba parte de un rumbo establecido y deja fuera la entrada inicial y los píxeles del traje.
+
+## Segunda orden de marcha
+
+Desde 0.62.182, `python -B research/cruce_guybrush.py build/isla-windows-x64/Release/prueba_debug.exe` compara las dos órdenes en la misma instancia del intérprete. La primera se entrega a BD0C con el destino proyectado del clic. El planificador ejecuta LS 202 a partir de 0032 o 0065. Se omiten el bloqueo de la interfaz y la cancelación de la frase. Se mantienen la lectura de X, la orden de cámara, la lectura de Y, la marcha hacia X 304 o 336 y la espera del actor. La prueba detiene el guion antes de cerrar la escena y deja avanzar la cámara hasta la última franja.
+
+En el bucle principal, 046C ejecuta los guiones, 04AE mueve al actor y 04B3 actualiza la cámara. Por eso al superar el umbral la primera franja todavía no se mueve. En las piezas 1 y 11, desde (484,56) hacia (323,117), el ciclo 50 termina en (328,116) con la cámara en X 320. En el ciclo 51 la nueva orden lleva a Guybrush a (320,116) y la cámara a X 312. En el 52 el personaje se detiene en (315,116) y la cámara continúa.
+
+Se observan 38 cruces hacia la izquierda, 18 hacia la derecha y 60 órdenes sin cambio de mitad. En los 5.427 ciclos se comparan las dos coordenadas, la orientación, la zona, la posición de la cámara y si el actor sigue en marcha. Los 56 cruces completan 40 franjas cada uno. La sonda empieza en una entrada preparada y no ejecuta la sustitución de la pieza ni un segundo cruce desde el punto de llegada.
 
 ## Reloj de la cámara
 

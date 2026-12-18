@@ -20,7 +20,7 @@ def project(machine, x, y):
     return px, py, cpu.mem_read(machine.DS + 0x6f32, 1)[0]
 
 
-def trial(active, scales, start, end, facing, initial, speed=(255, 255), *, probe=True):
+def trial(active, scales, start, end, facing, initial, speed=(255, 255), *, probe=True, motion=order):
     # Usar el primer actor del banco de marcha con los atributos de la sonda.
     machine = prepare(43, 114, initial, 39, 0)
     cpu = machine.cpu
@@ -41,7 +41,7 @@ def trial(active, scales, start, end, facing, initial, speed=(255, 255), *, prob
     for addr in (0x4f55, 0x3109):
         cpu.mem_write(machine.DS + addr, bytes([zone]))
     tx, ty, dest = project(machine, *end)
-    frames = order(machine, tx, ty, arrival=facing)
+    frames = motion(machine, tx, ty, arrival=facing)
     px, py = frames[-1][:2]
     return dict(start=(x, y, zone), target=(tx, ty, dest), frames=frames,
                 accepted=max(abs(px-end[0]), abs(py-end[1])) < 8)

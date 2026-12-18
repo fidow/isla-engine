@@ -504,9 +504,8 @@ struct Landing {
                     }
                 }
                 else if(where==Location::Maze){
-                    atlas.caves.stepWalk(hero);
-                    if(atlas.caves.blockedTicks)break;
-                    atlas.caves.checkEdge(hero,pending);
+                    atlas.caves.stepMaze(hero,pending);
+                    if(atlas.caves.blockedTicks||atlas.caves.crossing(pending))break;
                 }else hero.step(8,2);
                 if(atlas.magnet.interrupt(hero,where,text)){pending=selectedItem=0;break;}
                 if(pending&&hero.path.empty()){

@@ -59,10 +59,10 @@ int main(){
         departure::CaveLighting lights;
         lights.step(Location::Maze,160);
         int i=0;
-        while(caves.pan||!hero.path.empty()){
+        while(caves.pan||pending||caves.walking(hero)){
             bool wasMoving=!hero.path.empty();
             if(caves.pan)caves.advanceCamera(hero);
-            else {caves.stepWalk(hero);caves.checkEdge(hero,pending);}
+            else caves.stepMaze(hero,pending);
             caves.animateHead(Location::Maze,hero,wasMoving);
             lights.step(Location::Maze,160);
             caves.draw(screen,Location::Maze,hero,actions,{},++i,false,lights);

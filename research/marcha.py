@@ -44,7 +44,7 @@ def prepare(x,y,face,room,zone,direct=False):
     c.reg_write(UC_X86_REG_SP,0xf000)
     return o
 
-def order(o,tx,ty,paint=None,arrival=255):
+def begin_order(o,tx,ty,arrival=255):
     # Reutilizar la posición y la zona que dejó la última orden.
     c=o.cpu
     c.mem_write(o.DS+0x2e92,bytes([1]))
@@ -55,6 +55,9 @@ def order(o,tx,ty,paint=None,arrival=255):
     # BE3E vuelve directamente cuando la orden solo requiere girar.
     c.mem_write(0x3f000,pack('<HH',0x7000,0))
     o.run(0xbd0c,0x7000,limit=50000)
+
+def order(o,tx,ty,paint=None,arrival=255):
+    begin_order(o,tx,ty,arrival)
     return advance(o,paint)
 
 def advance(o,paint=None):

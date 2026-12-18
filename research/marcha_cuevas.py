@@ -6,7 +6,7 @@ from struct import unpack
 from sonda_cuevas import ROOT, trial, table, Original, require
 
 
-def cases():
+def cases(crossing=None):
     pieces = json.loads((ROOT / "game/rooms/laberinto.json").read_bytes())
     objects = {o["id"]: o for o in json.loads((ROOT/"game/rooms/0039.json").read_bytes())["objects"]}
     sa = next((ROOT/"src/salas").glob("*/LE/LF_0039/RO/SA")).read_bytes()
@@ -27,11 +27,13 @@ def cases():
                 start = (585, 53) if door==538 else point
                 orders = [(start, 0 if door==538 else 2, (316 if start[0]<320 else 323, y))
                           for y in (53,117)]
-                if door==538:
+                if door==538 and not crossing:
                     orders.append((point, 2, start))
                 for origin, face, goal in orders:
-                    row = trial(active, scales, origin, goal, 255, face, (8,2), probe=False)
-                    yield (l, r, *origin, face, *goal), [f[:4] for f in row["frames"]]
+                    options = {"motion": crossing} if crossing else {}
+                    row = trial(active, scales, origin, goal, 255, face, (8,2), probe=False, **options)
+                    frames = row["frames"]
+                    yield (l, r, *origin, face, *goal), frames if crossing else [f[:4] for f in frames]
 
 
 def compare(exe, rows):

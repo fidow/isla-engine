@@ -458,27 +458,28 @@ struct Catacombs {
         int remaining=pan?8*((pan-1)/isla::ScriptClock::cycles(1)):0;
         return side?320-remaining:remaining;
     }
-    // LS 202 inicia el desplazamiento al rebasar el borde de la mitad visible.
-    void checkEdge(Actor& hero,int& pending){
-        if(!crossing(pending))return;
-        if(side?hero.pos.x>=336:hero.pos.x<=304){
-            if(hero.path.empty())pending=0;
-            return;
+    bool beyondEdge(Point p)const{return side?p.x<336:p.x>304;}
+    void stepMaze(Actor& hero,int& pending){
+        // 046C, 04AE, 04B3. LS 202 lee el paso anterior. La nueva
+        // orden se aplica antes de mover al actor y desplazar la cámara.
+        if(crossing(pending)&&beyondEdge(hero.pos)){
+            pending=0;
+            side=1-side;
+            pan=panTicks;
+            walk(hero,{side?336:304,hero.pos.y});
         }
-        pending=0;
-        side=1-side;
-        pan=panTicks;
-        walk(hero,{side?336:304,hero.pos.y});
+        stepWalk(hero);
+        if(crossing(pending)&&!walking(hero)&&!beyondEdge(hero.pos))pending=0;
     }
     bool searchedDuringPan=false;
     void advanceCamera(Actor& hero){
-        stepWalk(hero);
         // LS 202, 005E y 0091. LS 209 arranca LS 206 al parar en la
         // otra mitad si la pista era un paso, antes de esperar a la cámara.
         if(!searchedDuringPan&&!walking(hero)&&!probeTicks&&crossing(target)){
             guide(hero.pos);
             searchedDuringPan=true;
         }
+        stepWalk(hero);
         if(pan>1){--pan;return;}
         if(walking(hero))return;
         // LS 203 espera tanto a la cámara como al actor antes de cambiar la pieza.

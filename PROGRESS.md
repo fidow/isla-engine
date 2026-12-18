@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.182 · La cámara al cruzar el borde
+
+El laberinto comprueba el borde antes de mover a Guybrush, con el orden del bucle de DOS. La primera franja se desplaza al ejecutar la segunda orden de marcha. La [comparación del cruce](research/laberinto.md#segunda-orden-de-marcha) coteja 116 intentos en 5.427 ciclos, incluidos 56 cruces completos.
+
+Windows superó las 20 pruebas. Los dos recorridos mantienen las salas de 0.62.181. La llegada al acantilado se retrasa 11 pasos con Herman y ocho con la tripulación. Los tiempos de Windows y web coinciden en VGA y EGA. Se comprobaron las 58 entradas al laberinto.
+
 ## 0.62.181 · Pasos de Guybrush en el laberinto
 
 Guybrush recorre el suelo del laberinto con la escala de cada zona y conserva el avance fraccionario entre pasos. Desde la puerta 538 tarda cinco ciclos en llegar a (585,53). Si no hay camino, espera dos ciclos sin desplazarse. La [prueba de marcha](research/laberinto.md#marcha-de-guybrush-en-las-catacumbas) compara 140 órdenes aisladas con DOS. Queda medir las órdenes que cambian al rebasar el borde de la pantalla.

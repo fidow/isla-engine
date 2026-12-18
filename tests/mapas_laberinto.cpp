@@ -112,12 +112,9 @@ int main(int argc,char** argv){
                 int target,direction;
             };
             std::vector<Frame> frames;
-            while(crossing.pan||!actor.path.empty()){
+            while(crossing.pan||pending||crossing.walking(actor)){
                 if(crossing.pan)crossing.advanceCamera(actor);
-                else {
-                    crossing.stepWalk(actor);
-                    crossing.checkEdge(actor,pending);
-                }
+                else crossing.stepMaze(actor,pending);
                 const auto& area=crossing.map.areas.at(isla::nearest(crossing.map,actor.pos).area);
                 int scale=lookout::departure::maze::scene.actorScale(area,actor.pos.y);
                 int camera=crossing.cameraLeft();
