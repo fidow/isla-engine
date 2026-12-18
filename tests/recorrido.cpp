@@ -257,7 +257,13 @@ static void rutaCuevas(Recorrido& r){
     r.check(g.location==L::Maze,"Entrar en las catacumbas");
     if(r.alterna){
         auto entrada=pistas::buscarCueva(r,true);
+        // Al entrar por la puerta fija, el navegante puede indicar esa misma
+        // salida. Guardarlo antes de volver evita avanzar al siguiente tramo.
+        r.key('u');r.click(166,193);r.wait();
+        r.check(!a.caves.equipped,"Guardar al navegante para desandar el camino");
         r.go(entrada.x,entrada.y,65);
+        r.key('u');r.click(166,193);r.wait();
+        r.check(a.caves.equipped,"Volver a usar la cabeza del navegante");
         r.world(944,85);r.wait();
         r.check(g.location==L::Maze,"Volver al laberinto tras desandar el camino");
     }

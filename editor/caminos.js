@@ -50,7 +50,14 @@ const paths={
     $('upperPass').onclick=()=>this.cross(53)
     $('lowerPass').onclick=()=>this.cross(117)
     const resetGuide=()=>this.crossOrigin(this.points[0])
-    $('crossSeed').oninput=resetGuide
+    const seedFields=()=>{
+      const legacy=$('crossGenerator').value==='legacy'
+      $('crossSeed').closest('label').hidden=!legacy
+      for(const field of [$('crossSeedFirst'),$('crossSeedSecond')])field.closest('label').hidden=legacy
+    }
+    seedFields()
+    $('crossGenerator').onchange=()=>{seedFields();resetGuide()}
+    for(const field of [$('crossSeed'),$('crossSeedFirst'),$('crossSeedSecond')])field.oninput=resetGuide
     $('entryDoor').onchange=resetGuide
     $('guideHead').onchange=resetGuide
     $('caveLight').onchange=()=>{if(walkPreview.frames)walkPreview.show(walkPreview.at)}
@@ -62,7 +69,10 @@ const paths={
       maze.setPair(nextPair.join('-'))
       this.show()
       this.test(true,false,false,true)
-      $('crossSeed').value=seed
+      if(Array.isArray(seed)){
+        $('crossSeedFirst').value=seed[0]
+        $('crossSeedSecond').value=seed[1]
+      }else $('crossSeed').value=seed
       $('entryDoor').value=String(nextEntry)
       this.crossOrigin(frames.at(-1).slice(0,2),nextTarget,phase)
     }
@@ -79,9 +89,17 @@ const paths={
     $('guide').textContent=point?'Elige el paso para cruzar desde el '+(point[0]<320?'oeste.':'este.'):'Marca el punto de partida sobre el mapa.'
     this.draw()
   },
+  crossSeed(){
+    return $('crossGenerator').value==='legacy'?$('crossSeed').valueAsNumber:
+      [$('crossSeedFirst').valueAsNumber,$('crossSeedSecond').valueAsNumber]
+  },
   cross(y){
     if(!this.crossing||!this.points.length)return
-    if(!$('crossSeed').reportValidity()||!Number.isInteger($('crossSeed').valueAsNumber))
+    const seed=this.crossSeed()
+    if(Array.isArray(seed)){
+      if(seed.some(n=>!Number.isInteger(n)||n<1||n>4294967295||n===2147483648))
+        return status('Usa dos registros de 1 a 4294967295, excepto 2147483648.',true)
+    }else if(!$('crossSeed').reportValidity()||!Number.isInteger(seed))
       return status('Introduce una semilla entera de 0 a 4294967295.',true)
     this.crossOrigin(this.points[0],this.guideTarget,this.lightPhase)
     this.points.push([this.points[0][0]<320?319:320,y])
@@ -323,7 +341,7 @@ const paths={
   async request(endpoint){
     const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({room:id,revision,shapes:this.shapes,templates:this.templates,links:[...this.edits.values()],points:this.points,crossing:this.crossing,
-        guide:$('guideHead').checked,entry:Number($('entryDoor').value),guideTarget:this.guideTarget,seed:$('crossSeed').valueAsNumber,pair:maze.pair,layoutRevision:maze.data?.revision})})
+        guide:$('guideHead').checked,entry:Number($('entryDoor').value),guideTarget:this.guideTarget,seed:this.crossSeed(),pair:maze.pair,layoutRevision:maze.data?.revision})})
     const data=await res.json()
     if(!res.ok)throw Error(data.error||'No se pudo procesar el mapa.')
     return data

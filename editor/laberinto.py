@@ -162,7 +162,22 @@ def _reachable(room,obj,side,pos):
     except PathError:
         return False
 
+SCRIPT_SEED=(0xa943de35,0x37a9ed27)
+
+def _advance(word,steps):
+    # engine/core/random.hpp: cada registro se desplaza a su propio ritmo.
+    for _ in range(steps):
+        bit=((word>>29)^(word>>30))&1
+        word=((word<<1)|bit)&0xffffffff
+    return word
+
 def _pick(seed,choices):
+    if isinstance(seed,list):
+        first=_advance(seed[0],8)
+        second=_advance(seed[1],13)
+        sample=(first+second)&0xffff
+        return [first,second],choices[(sample*len(choices))>>16]
+    # Compatibilidad con los recorridos de una sola semilla.
     seed=(seed*1664525+1013904223)&0xffffffff
     return seed,choices[(seed>>8)%len(choices)]
 
@@ -199,7 +214,11 @@ def _direction(room,obj,side,pos):
 
 def crossing_preview(room,layouts,pair,points,seed,guide=False,entry=0,target=None):
     """Cruce de 905/906 en coordenadas globales, tras rebuild de la pareja."""
-    require(type(seed) is int and 0<=seed<=0xffffffff,'La semilla debe ser un entero de 0 a 4294967295.')
+    if isinstance(seed,list):
+        require(len(seed)==2 and all(type(n) is int and 0<=n<=0xffffffff and n&0x7fffffff for n in seed),
+                'Usa dos registros de 1 a 4294967295, excepto 2147483648.')
+    else:
+        require(type(seed) is int and 0<=seed<=0xffffffff,'La semilla debe ser un entero de 0 a 4294967295.')
     require(type(guide) is bool,'Indica si el navegante está equipado.')
     require(type(entry) is int and entry in (0,507,508,509,510,538),'Entrada del laberinto desconocida.')
     require(target is None or type(target) is int and target in (0,507,508,509,510,538,905,906),

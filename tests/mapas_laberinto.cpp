@@ -10,8 +10,9 @@ int main(int argc,char** argv){
     if(count!=20||!Catacombs::validPiece(19,false)||!Catacombs::validPiece(20,true)
         ||Catacombs::validPiece(19,true)||Catacombs::validPiece(20,false)
         ||Catacombs::validPiece(0,true)||Catacombs::validPiece(count+1,false))return 2;
-    for(bool east:{false,true}){
+    for(bool legacy:{false,true})for(bool east:{false,true}){
         Catacombs selector;
+        if(legacy)selector.legacySeed=7193;
         const int clone=east?20:19;
         int previous=0;
         bool seen=false;
@@ -89,9 +90,9 @@ int main(int argc,char** argv){
             for(auto range:maze.map.routes[i])std::printf(" %d %d %d",range.first,range.last,range.next);
             std::puts("");
         }
-        if(mode=="cross"||guided)for(int n=0;n<4;++n){
+        if(mode=="cross"||guided)for(bool legacy:{false,true})for(int n=0;n<4;++n){
             auto crossing=maze;
-            crossing.seed=7193;
+            if(legacy)crossing.legacySeed=7193;
             crossing.entry=0;
             crossing.equipped=guided;
             crossing.side=n%2;
@@ -107,7 +108,7 @@ int main(int argc,char** argv){
             if(!Catacombs::crossing(pending))continue;
             struct Frame {
                 int x,y,facing,scale,camera,tick,walking,left,right;
-                unsigned seed;
+                unsigned first,second;
                 int target,direction;
             };
             std::vector<Frame> frames;
@@ -121,13 +122,15 @@ int main(int argc,char** argv){
                 int scale=lookout::departure::maze::scene.actorScale(area,actor.pos.y);
                 int camera=crossing.side?320-crossing.pan*16:crossing.pan*16;
                 frames.push_back({actor.pos.x,actor.pos.y,int(actor.facing),scale,camera,actor.tick,
-                                  int(!actor.path.empty()),crossing.left,crossing.right,crossing.seed,
+                                  int(!actor.path.empty()),crossing.left,crossing.right,
+                                  crossing.legacySeed.value_or(crossing.random.first),crossing.random.second,
                                   crossing.target,guided?crossing.direction(actor.pos):0});
             }
             if(crossing.side==n%2)continue;
             for(const auto& f:frames){
-                std::printf("cruce %d %d %d %d %d %d %d %d %d %d %d %d %u",l,r,n,
-                            f.x,f.y,f.facing,f.scale,f.camera,f.tick,f.walking,f.left,f.right,f.seed);
+                std::printf("cruce %s %d %d %d %d %d %d %d %d %d %d %d %d %u",legacy?"legacy":"script",l,r,n,
+                            f.x,f.y,f.facing,f.scale,f.camera,f.tick,f.walking,f.left,f.right,f.first);
+                if(!legacy)std::printf(" %u",f.second);
                 if(guided)std::printf(" %d %d",f.target,f.direction);
                 std::puts("");
             }

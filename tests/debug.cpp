@@ -18,16 +18,17 @@ static bool indicaciones(){
     if(maze.direction({587,53})!=Right||maze.direction({599,53})!=Right||
        maze.direction({600,53})!=Front||maze.direction({611,53})!=Front)return false;
     // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
-    maze.seed=17;
-    if(maze.roll(0,true,11)!=12||maze.seed!=1276228565u)return false;
-    auto firstRoom=[](unsigned seed,int west,int east,int entrance){
+    maze.legacySeed=17;
+    if(maze.roll(0,true,11)!=12||maze.legacySeed!=1276228565u)return false;
+    auto firstRoom=[](std::optional<unsigned> seed,int west,int east,int entrance){
         Maze caves;
-        caves.seed=seed;
+        caves.legacySeed=seed;
         Actor hero{lookout::departure::navigator,{0,0},Front,{}};
         auto room=lookout::Location::HellHall;
         caves.enter(hero,room);
         return room==lookout::Location::Maze&&caves.left==west&&caves.right==east&&caves.entry==entrance;
     };
+    if(!firstRoom(std::nullopt,10,17,538))return false;
     // 7193 rechaza el grupo cero, 5 descarta una puerta ausente y 22
     // regenera el par 5/16 sin cuevas móviles antes de admitir el grupo cero.
     if(!firstRoom(7193,4,13,507)||!firstRoom(5,4,16,507)||!firstRoom(22,1,11,538))return false;
@@ -35,8 +36,8 @@ static bool indicaciones(){
     // aparece en el sorteo 11. Los dos siguientes dan 906 y 905.
     auto guide=[&](int a,int b,int entry,Point from,int expected,unsigned state){
         maze.left=a;maze.right=b;maze.entry=entry;maze.side=from.x>=320;
-        maze.seed=7193;maze.rebuild();maze.guide(from);
-        return maze.target==expected&&maze.seed==state;
+        maze.legacySeed=7193;maze.rebuild();maze.guide(from);
+        return maze.target==expected&&maze.legacySeed==state;
     };
     if(!guide(1,12,538,{585,53},510,101930660u)||
        !guide(4,14,538,{585,53},538,1912609246u)||
@@ -2576,7 +2577,10 @@ int main(int argc,char** argv){
         if(!island->landing.text.empty())return 16;
         island->skip();
         island=create(destinations[MazeStart]);island->draw();
+        // Entrar por 510 para medir la espera sin consumir pasos en el paseo de 538.
+        for(int i=0;i<6;++i)island->landing.atlas.caves.random(2);
         if(!travel(304,85,39))return 17;
+        if(island->landing.atlas.caves.entry!=510)return 17;
         run(10);
         auto state=saveGame(*island);
         if(state.find(" NAVIGATOR 0 6 0 0")==std::string::npos)return 18;
@@ -2634,11 +2638,38 @@ int main(int argc,char** argv){
         if(m.pan||!m.side||!island->hero.path.empty()||island->hero.pos.x<336)return 191;
     }
     island=create(destinations[CrossingStart]);
-    // Las dos franjas son accesibles. Con 7193 se prueba antes la inferior.
+    // LS 206 agota los cinco candidatos en 15 sorteos y elige la franja inferior.
+    {
+        auto& m=island->landing.atlas.caves;
+        if(m.legacySeed||m.random!=isla::ScriptRandom{3622033064u,2340757027u})return 191;
+        auto saved=saveGame(*island);
+        const std::string fields="RNG 3622033064 2340757027";
+        const auto pos=saved.find(" MAZE 1 1 "+fields+" ");
+        if(pos==std::string::npos)return 191;
+        auto recovered=lookout::loadGame(saved);
+        if(!recovered||recovered->landing.atlas.caves.legacySeed||
+           recovered->landing.atlas.caves.random!=m.random)return 191;
+        auto withState=[&](const std::string& state){
+            return std::string(saved).replace(pos+std::string_view(" MAZE 1 1 ").size(),fields.size(),state);
+        };
+        for(auto bad:{"RNG 0 1","RNG 1 0","RNG 2147483648 1","RNG 1 2147483648"})
+            if(lookout::loadGame(withState(bad)))return 191;
+        auto old=lookout::loadGame(withState("7193"));
+        if(!old||old->landing.atlas.caves.legacySeed!=7193||
+           saveGame(*old).find(" MAZE 1 1 7193 ")==std::string::npos)return 191;
+        auto& previous=old->landing.atlas.caves;
+        previous.guide(old->hero.pos);
+        if(previous.target!=906||previous.legacySeed!=2540484517u)return 191;
+    }
     if(island->landing.atlas.caves.target!=906||!mazeClick(906,39)||island->landing.atlas.caves.side!=1)return 191;
     island=create(destinations[CrossingStart]);
-    island->landing.atlas.caves.seed=7194;
-    island->landing.atlas.caves.guide(island->hero.pos);
+    {
+        auto& m=island->landing.atlas.caves;
+        // Once sorteos previos hacen que se elija la franja superior.
+        m.random={};
+        for(int i=0;i<11;++i)m.random(2);
+        m.guide(island->hero.pos);
+    }
     if(island->landing.atlas.caves.target!=905||!mazeClick(905,39)||island->landing.atlas.caves.side!=1)return 191;
     {
         using Caves=lookout::departure::Catacombs;
@@ -2715,8 +2746,11 @@ int main(int argc,char** argv){
         }
     }
     if(pairs!=30||starts<48)return 193;
+    isla::ScriptRandom mazeSeries;
     for(int n=0;n<48;++n){
-        island=create(destinations[MazeStart]);island->draw();island->landing.atlas.caves.seed+=n;
+        island=create(destinations[MazeStart]);island->draw();
+        island->landing.atlas.caves.random=mazeSeries;
+        mazeSeries(2);
         if(!travel(304,85,39))return 186;
         for(int i=0;i<60&&island->location==lookout::Location::Maze;++i){
             auto& m=island->landing.atlas.caves;

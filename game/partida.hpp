@@ -161,7 +161,10 @@ inline std::string saveGame(const Coast& game){
         out<<" HEAD "<<tribe.key<<' '<<atlas.gate.opened<<' '<<atlas.gate.mushrooms;
         auto& caves=atlas.caves;
         if(tribe.visitedHall&&!atlas.gate.mushrooms)out<<" HALL";
-        out<<" MAZE "<<tribe.guide<<' '<<caves.equipped<<' '<<caves.seed<<' '<<caves.left<<' '<<caves.right
+        out<<" MAZE "<<tribe.guide<<' '<<caves.equipped<<' ';
+        if(caves.legacySeed)out<<*caves.legacySeed;
+        else out<<"RNG "<<caves.random.first<<' '<<caves.random.second;
+        out<<' '<<caves.left<<' '<<caves.right
            <<' '<<caves.side<<' '<<caves.entry<<' '<<caves.target<<' '<<caves.progress;
         if(caves.explained||caves.hintDelay||caves.watchHall||caves.emptySearchSeen)
             out<<" NAVIGATOR "<<caves.explained<<' '<<caves.hintDelay<<' '<<caves.watchHall<<' '<<caves.emptySearchSeen;
@@ -809,8 +812,14 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                 auto& c=atlas.caves;
                                 // LS 203 y SC 101. El folleto se puede entregar antes
                                 // del intercambio con Herman. La llave abre la boca.
-                                if(!(in>>tag>>t.guide>>c.equipped>>c.seed>>c.left>>c.right>>c.side>>c.entry>>c.target>>c.progress)
-                                   ||tag!="MAZE"||(t.guide&&!t.accepted)||(c.equipped&&!t.guide)||c.progress<0||c.progress>6
+                                if(!(in>>tag>>t.guide>>c.equipped>>std::ws)||tag!="MAZE")return {};
+                                if(in.peek()=='R'){
+                                    // Sin bits activos en las 31 posiciones bajas el registro se queda a cero.
+                                    if(!(in>>tag>>c.random.first>>c.random.second)||tag!="RNG"
+                                       ||!(c.random.first&0x7fffffffu)||!(c.random.second&0x7fffffffu))return {};
+                                }else if(!(in>>c.legacySeed.emplace()))return {};
+                                if(!(in>>c.left>>c.right>>c.side>>c.entry>>c.target>>c.progress)
+                                   ||(t.guide&&!t.accepted)||(c.equipped&&!t.guide)||c.progress<0||c.progress>6
                                    ||(c.progress&&!t.guide)||((c.progress==6)!=(room==70||aboardGhost(Location(room)))))return {};
                                 if(c.left||c.right){
                                     if(!c.validPiece(c.left,false)||!c.validPiece(c.right,true)||c.piece(c.left).group!=c.piece(c.right).group)return {};

@@ -107,7 +107,10 @@
         <button id="lowerPass">Paso inferior</button>
         <label><input id="guideHead" type="checkbox"> Navegante</label>
         <label>Entrada<select id="entryDoor"><option value="0">Sin entrada</option></select></label>
-        <label>Semilla<input id="crossSeed" type="number" min="0" max="4294967295" step="1" value="7193"></label>
+        <label>Generador<select id="crossGenerator"><option value="script">Dos registros</option><option value="legacy">Antiguo</option></select></label>
+        <label>Registro 1<input id="crossSeedFirst" type="number" min="1" max="4294967295" step="1" required value="2839797301"></label>
+        <label>Registro 2<input id="crossSeedSecond" type="number" min="1" max="4294967295" step="1" required value="933883175"></label>
+        <label hidden>Semilla<input id="crossSeed" type="number" min="0" max="4294967295" step="1" required value="7193"></label>
       </div>
       <section id="cameraPreview" hidden aria-label="Vista de la cámara">
         <div class="row"><label><input id="caveLight" type="checkbox" checked> Luz de la cueva</label><output id="guideDirection" aria-live="off"></output></div>

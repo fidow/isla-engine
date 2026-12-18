@@ -168,7 +168,8 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 
 #crossTools:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
 #crossTools label{gap:6px;font-size:14px}
-#crossSeed{width:128px}
+#crossTools input[type=number]{width:136px}
+#crossTools label[hidden]{display:none}
 #cameraPreview .row{flex-wrap:wrap;margin-top:8px;font-size:14px;gap:8px}
 #cameraView{max-width:640px;margin:12px auto 0}
 #crossing[hidden],#crossTools[hidden],#cameraPreview[hidden]{display:none}

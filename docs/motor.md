@@ -1093,7 +1093,9 @@ El informe contrasta los pares observados con los orígenes y destinos de `paths
 
 ### Entradas del laberinto
 
-En copias de la partida del vestíbulo, `tests/ruta_entradas.hpp` cambia únicamente la semilla. Busca hasta 8192 semillas para reproducir cada combinación de mitades y entrada, pulsa el acceso al laberinto y recorre la primera salida señalada. Comprueba el progreso, guarda y vuelve a cargar la posición, la indicación y las piezas. Si falta un caso, la prueba falla. Los clics en estas copias usan el destino interno. Las dos partidas principales siguen las pistas visibles.
+Desde 0.62.97 la sección `MAZE` escribe `RNG` y dos enteros sin signo de 32 bits entre el indicador de cabeza equipada y la pieza izquierda. Si los 31 bits inferiores de cualquiera de los dos registros son cero, la carga se rechaza para evitar que el registro deje de avanzar. Si en lugar de `RNG` aparece un número, se lee y conserva como semilla del algoritmo anterior, incluso si vale cero. Las versiones anteriores del motor no leen el formato nuevo.
+
+En copias de la partida del vestíbulo, `tests/ruta_entradas.hpp` cambia únicamente el estado de los dos registros. Examina hasta 8192 estados consecutivos para reproducir cada combinación de mitades y entrada, pulsa el acceso al laberinto y recorre la primera salida señalada. Comprueba el progreso, guarda y vuelve a cargar la posición, la indicación y las piezas. Si falta un caso, la prueba falla. Los clics en estas copias usan el destino interno. Las dos partidas principales siguen las pistas visibles.
 
 El script de cobertura reconstruye el catálogo desde `game/rooms/laberinto.json` y exige un caso por entrada. El campo `caves` separa las pruebas de las trazas de las partidas. Los cruces 905 y 906 cambian de mitad sin avanzar el contador. Una puerta correcta lo incrementa. Los pares sin cueva móvil se descartan al generar la entrada, aunque pueden aparecer al mover la cámara. Esta comprobación solo mide el primer movimiento guiado.
 

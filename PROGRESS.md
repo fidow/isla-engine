@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.97 · Recorridos de las catacumbas
+
+Las partidas nuevas usan los dos registros de ScriptRandom para elegir el grupo, las piezas, la puerta y las indicaciones del navegante. Las partidas que ya guardaban una semilla conservan su secuencia. El editor permite reproducir los cruces con cualquiera de los dos métodos.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium se comprobó la carga dentro de las cuevas. Los dos finales, los 495 cambios de ubicación con sus ciclos y las 58 entradas con sus primeros movimientos coinciden entre Windows y WebAssembly. Se comprobaron 19 cruces y 39 puertas. El editor coincidió con C++ con y sin guía en ambos modos y se contrastaron 226 fotogramas de cámara con el generador nuevo. La comparación aislada con DOS volvió a coincidir en las 128 rondas.
+
+Queda medir cómo se intercalan las llamadas de otras escenas durante una partida DOS completa.
+
 ## 0.62.96 · Inicialización y sorteos de las catacumbas
 
 El [ensayo de 16 bits](research/laberinto.md#comprobación-del-banco-de-variables) confirma que el arranque y el reinicio del banco global ponen a cero la variable 263. En una ejecución aislada de EN 39, el guion copia ese valor, descarta el grupo 0 y acepta el 2.

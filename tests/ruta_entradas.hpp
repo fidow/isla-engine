@@ -1,7 +1,7 @@
 #pragma once
 #include <set>
 
-// En copias del vestíbulo, cambiar solo la semilla. Cada caso usa el acceso
+// En copias del vestíbulo, variar solo el estado del generador. Cada caso usa el acceso
 // normal y el primer clic de seguimiento. Nunca se altera la partida principal.
 static void probarEntradas(Recorrido& principal){
     using namespace lookout::departure;
@@ -24,11 +24,14 @@ static void probarEntradas(Recorrido& principal){
         if(movil)pendientes.insert({a,b,538});
     }
     principal.check(!pendientes.empty(),"Hay entradas de cueva");
-    for(unsigned semilla=1;semilla<=8192&&!pendientes.empty();++semilla){
+    isla::ScriptRandom serie;
+    for(unsigned intento=1;intento<=8192&&!pendientes.empty();++intento){
         auto modelo=base.landing.atlas.caves;
         auto actor=base.hero;
         auto lugar=base.location;
-        modelo.seed=semilla;
+        const auto estado=serie;
+        serie(2);
+        modelo.random=estado;
         modelo.enter(actor,lugar);
         Caso caso{modelo.left,modelo.right,modelo.entry};
         if(!pendientes.erase(caso))continue;
@@ -36,7 +39,8 @@ static void probarEntradas(Recorrido& principal){
         principal.check(bool(copia),"Recuperar el vestíbulo");
         Recorrido r{*copia};
         auto& m=copia->landing.atlas.caves;
-        m.seed=semilla;
+        r.check(!m.legacySeed,"Partida nueva con el generador de dos registros");
+        m.random=estado;
         r.world(944,85);r.wait();
         r.check(copia->location==L::Maze&&Caso{m.left,m.right,m.entry}==caso&&
                 m.equipped&&!m.progress,"Reproducir la entrada desde el vestíbulo");
@@ -60,28 +64,30 @@ static void probarEntradas(Recorrido& principal){
                     "Conservar la indicación de volver por la entrada");
             // Una partida anterior podía tener el paso inferior como destino.
             antes->landing.atlas.caves.target=906;
+            antes->landing.atlas.caves.legacySeed=7193;
             auto anterior=lookout::loadGame(lookout::saveGame(*antes));
-            r.check(anterior&&anterior->landing.atlas.caves.target==906,
+            r.check(anterior&&anterior->landing.atlas.caves.target==906&&
+                    anterior->landing.atlas.caves.legacySeed==7193,
                     "Respetar la indicación de la partida anterior");
         }
         bool paso=m.crossing(destino);
         int x=paso?(lado?3:316):puerta->origin.x+puerta->size.x/2-lado*320;
         int y=paso?puerta->approach.y:puerta->origin.y+puerta->size.y/2;
-        auto anterior=m.seed;
+        auto anterior=m.random;
         r.go(x,y,39);
         // Una composición sin cueva móvil obliga a repetir el sorteo.
         // El segundo intento puede regresar al grupo inicial.
         bool cambio=paso?(m.side!=lado&&(lado?m.left==caso[0]:m.right==caso[1])):
                           (m.entry!=0&&m.door(m.entry)&&m.target!=0);
-        if(m.progress!=int(!paso)||!cambio||m.seed==anterior)
-            std::fprintf(stderr,"Semilla %u, piezas %d y %d, entrada %d, destino %d\n",
-                         semilla,caso[0],caso[1],caso[2],destino);
-        r.check(m.progress==int(!paso)&&cambio&&m.seed!=anterior,"Seguir al navegante");
+        if(m.progress!=int(!paso)||!cambio||m.random==anterior)
+            std::fprintf(stderr,"Intento %u, piezas %d y %d, entrada %d, destino %d\n",
+                         intento,caso[0],caso[1],caso[2],destino);
+        r.check(m.progress==int(!paso)&&cambio&&m.random!=anterior,"Seguir al navegante");
         auto guardado=lookout::loadGame(lookout::saveGame(*copia));
         r.check(guardado&&guardado->location==L::Maze&&guardado->hero.pos==copia->hero.pos,
                 "Recuperar la posición tras el primer movimiento");
         auto& c=guardado->landing.atlas.caves;
-        r.check(c.seed==m.seed&&c.left==m.left&&c.right==m.right&&c.entry==m.entry&&
+        r.check(!c.legacySeed&&c.random==m.random&&c.left==m.left&&c.right==m.right&&c.entry==m.entry&&
                 c.target==m.target&&c.side==m.side&&c.progress==m.progress&&c.equipped,
                 "Recuperar el laberinto y su indicación");
         std::printf("CAVE %d %d %d %d %d\n",caso[0],caso[1],caso[2],destino,m.progress);

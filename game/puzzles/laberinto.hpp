@@ -1,4 +1,6 @@
 #pragma once
+#include <optional>
+#include "engine/core/random.hpp"
 #include "game/cinematics/luces_cueva.hpp"
 
 namespace lookout::departure {
@@ -85,7 +87,9 @@ struct Catacombs {
         return true;
     }
 
-    unsigned seed=7193;
+    isla::ScriptRandom random;
+    // Las partidas de hasta 0.62.96 guardaban una única semilla.
+    std::optional<unsigned> legacySeed;
     WalkMap map;
     std::vector<Hotspot> doors;
     // La identidad persiste aunque dos capas tengan el mismo nombre.
@@ -140,7 +144,12 @@ struct Catacombs {
     static bool validPiece(int id,bool east){
         return id>0&&size_t(id)<=maze::pieces.size()&&piece(id).east==east;
     }
-    int pick(int count){seed=seed*1664525u+1013904223u;return (seed>>8)%count;}
+    int pick(int count){
+        if(!legacySeed)return random(count);
+        auto& seed=*legacySeed;
+        seed=seed*1664525u+1013904223u;
+        return (seed>>8)%count;
+    }
     // Var[263] pertenece al banco global que se borra al inicializar el juego.
     static constexpr int initialGroup=0;
     static int chooseGroup(int previous,auto&& draw){

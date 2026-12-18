@@ -7,6 +7,8 @@ sys.path.insert(0,str(root))
 from editor.servidor import server,room_ids
 from editor import laberinto,caminos
 from copy import deepcopy
+SCRIPT_SEED=[0xa943de35,0x37a9ed27]
+LEGACY_SEED=7193
 def reference(rooms,cross=False,guide=False):
     room=json.loads((rooms/'0039.json').read_bytes())
     layouts=laberinto.read_layouts(rooms)[3]
@@ -27,20 +29,21 @@ def reference(rooms,cross=False,guide=False):
             rows.append(' '.join(map(str,row)))
         if cross:
             cases=([[43,114],[319,117]],[[600,110],[320,117]],[[43,114],[319,53]],[[600,110],[320,53]])
-            for n,points in enumerate(cases):
-                try:
-                    result=laberinto.crossing_preview(variant,layouts,pair,points,7193,guide)
-                except caminos.PathError:
-                    continue
-                frames=result['frames']
-                initial_seed=result['initialSeed']
-                for i,frame in enumerate(frames[1:],1):
-                    end=i==len(frames)-1
-                    pieces=result['nextPair'] if end else pair
-                    seed=result['seed'] if end else initial_seed
-                    values=pair+[n]+frame+pieces+[seed]
-                    if guide:values+=result['guideFrames'][i]
-                    rows.append('cruce '+' '.join(str(int(v)) for v in values))
+            for generator,start_seed in (('script',SCRIPT_SEED),('legacy',LEGACY_SEED)):
+                for n,points in enumerate(cases):
+                    try:
+                        result=laberinto.crossing_preview(variant,layouts,pair,points,start_seed,guide)
+                    except caminos.PathError:
+                        continue
+                    frames=result['frames']
+                    initial_seed=result['initialSeed']
+                    for i,frame in enumerate(frames[1:],1):
+                        end=i==len(frames)-1
+                        pieces=result['nextPair'] if end else pair
+                        seed=result['seed'] if end else initial_seed
+                        values=pair+[n]+frame+pieces+([seed] if generator=='legacy' else seed)
+                        if guide:values+=result['guideFrames'][i]
+                        rows.append(f'cruce {generator} '+' '.join(str(int(v)) for v in values))
     return ('\n'.join(rows)+'\n').encode()
 with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
     temp=Path(name)
@@ -63,9 +66,10 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         doors=list(laberinto._doors(variant,layouts,pair,1))
         lower=next(o for o in doors if o['id']==906)
         assert laberinto._reachable(variant,lower,1,[585,53])
-        seed,goal=laberinto._guide(variant,doors,1,[585,53],538,7193)
-        assert goal['id']==538 and seed==1912609246
-        assert laberinto._direction(variant,goal,1,[585,53])==1
+        for start,expected_seed in ((SCRIPT_SEED,[905414852,4197935314]),(LEGACY_SEED,1912609246)):
+            seed,goal=laberinto._guide(variant,doors,1,[585,53],538,start)
+            assert goal['id']==538 and seed==expected_seed
+            assert laberinto._direction(variant,goal,1,[585,53])==1
     for pair,target,cases in [
         ([1,12],510,[(517,53,3),(517,55,3),(516,53,1),(422,53,2)]),
         ([3,11],538,[(587,53,1),(599,53,1),(600,53,2),(611,53,2)]),
@@ -207,30 +211,50 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         page.wait_for_selector('#walkPlay:text("Repetir")')
         assert page.input_value('#walkTime')=='11' and page.is_disabled('#save')
         page.screenshot(path=root/'build/editor-recorrido.png')
-        page.click('#crossing')
-        assert page.is_hidden('#walkTools') and page.is_disabled('#lowerPass')
-        page.mouse.click(*screen(600,110))
-        with page.expect_response('**/preview-path') as crossing:
-            page.click('#lowerPass')
-        assert crossing.value.ok,crossing.value.text()
-        result=crossing.value.json()
-        assert result['initialSeed']==7193 and result['nextTarget']==906
-        assert result['nextPair']==[1,12] and result['seed']==2540484517
-        assert result['frames'][-1]==[315,110,0,238,0,20,False]
-        assert [f[4] for f in result['frames'][-21:]]==list(range(320,-1,-16))
-        page.wait_for_selector('#walkPlay:text("Repetir")')
-        assert page.inner_text('#cameraReadout')=='Cámara 0 · Oeste 1 · Este 12'
-        page.focus('#walkTime')
-        for _ in range(10):page.keyboard.press('ArrowLeft')
-        assert page.inner_text('#cameraReadout')=='Cámara 160 · Oeste 1 · Este 11'
-        assert page.is_disabled('#continueCross')
-        page.screenshot(path=root/'build/editor-cruce.png')
-        page.keyboard.press('End')
-        page.click('#continueCross')
-        assert page.input_value('#pair')=='1-12' and page.input_value('#crossSeed')=='2540484517'
-        assert page.evaluate('paths.points')==[[315,110]] and page.is_disabled('#save')
+        for generator,start_seed,end_seed in (('script',SCRIPT_SEED,[3622033064,2340757027]),
+                                              ('legacy',LEGACY_SEED,2540484517)):
+            page.click('#crossing')
+            assert page.is_hidden('#walkTools') and page.is_disabled('#lowerPass')
+            if generator=='legacy':
+                page.select_option('#crossGenerator','legacy')
+            assert page.input_value('#crossGenerator')==generator
+            assert page.is_visible('#crossSeed')==(generator=='legacy')
+            for selector in ('#crossSeedFirst','#crossSeedSecond'):
+                assert page.is_visible(selector)==(generator=='script')
+            box=page.locator('#map').bounding_box()
+            page.mouse.click(*screen(600,110))
+            with page.expect_response('**/preview-path') as crossing:
+                page.click('#lowerPass')
+            assert crossing.value.ok,crossing.value.text()
+            result=crossing.value.json()
+            assert crossing.value.request.post_data_json['seed']==start_seed
+            assert result['initialSeed']==start_seed and result['nextTarget']==906
+            assert result['nextPair']==[1,12] and result['seed']==end_seed
+            assert result['frames'][-1]==[315,110,0,238,0,20,False]
+            assert [f[4] for f in result['frames'][-21:]]==list(range(320,-1,-16))
+            page.wait_for_selector('#walkPlay:text("Repetir")')
+            assert page.inner_text('#cameraReadout')=='Cámara 0 · Oeste 1 · Este 12'
+            page.focus('#walkTime')
+            for _ in range(10):page.keyboard.press('ArrowLeft')
+            assert page.inner_text('#cameraReadout')=='Cámara 160 · Oeste 1 · Este 11'
+            assert page.is_disabled('#continueCross')
+            if generator=='script':page.screenshot(path=root/'build/editor-cruce.png')
+            page.keyboard.press('End')
+            page.click('#continueCross')
+            assert page.evaluate('paths.points')==[[315,110]] and page.is_disabled('#save')
+            assert page.input_value('#pair')=='1-12' and page.input_value('#crossGenerator')==generator
+            if generator=='script':
+                assert [int(page.input_value(key)) for key in ('#crossSeedFirst','#crossSeedSecond')]==end_seed
+                page.select_option('#pair','1-11')
+            else:
+                assert int(page.input_value('#crossSeed'))==end_seed
         payload=crossing.value.request.post_data_json
-        for invalid in (-1,4294967296,True,None):
+        default=post('/preview-path',{key:value for key,value in payload.items() if key!='seed'})
+        assert default.ok and default.json()['initialSeed']==SCRIPT_SEED
+        zero=post('/preview-path',dict(payload,seed=0))
+        assert zero.ok and zero.json()['initialSeed']==0
+        for invalid in (-1,4294967296,True,None,[],[1],[1,2,3],[True,1],[1,False],[0,1],[1,0],
+                        [2147483648,1],[1,2147483648],[-1,2],[1,4294967296]):
             assert post('/preview-path',dict(payload,seed=invalid)).status==400
         assert post('/preview-path',dict(payload,points=[[43,114],[320,117]])).status==400
         assert post('/preview-path',dict(payload,pair=None)).status==400
@@ -404,4 +428,4 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         (dest/'expected.txt').write_bytes(reference(rooms))
         (dest/'cross-expected.txt').write_bytes(reference(rooms,True))
         (dest/'guide-expected.txt').write_bytes(reference(rooms,True,True))
-    print('OK 30 combinaciones originales, 40 tras clonar y cambiar grupos, orden de capas, zonas, puertas, cámara y cambio de pieza')
+    print('OK 30 combinaciones originales, 40 tras clonar y cambiar grupos, orden de capas, zonas, puertas, cámara y cambio de pieza con ambos generadores')

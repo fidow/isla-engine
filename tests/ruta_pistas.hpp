@@ -88,7 +88,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             }
         }
         // Al salir del paso inferior la cabeza puede quedar fuera de pantalla.
-        if(!r.alterna||(reflected&&result<0)){
+        if(!r.alterna||result<0){
             r.click(166,193);
             g.draw();
             const auto& lines=lookout::departure::lines.at("mazeDirections");
@@ -109,12 +109,15 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         return result;
     };
     int side=readProfile(fromDoor);
+    // Las dos rampas empiezan hacia el frente. Con la cabeza a la
+    // izquierda se llega al paso alto y con ella en el centro al bajo.
+    // Si la guía manda regresar por la unión, repetir a la misma altura.
+    int y=side==Front&&!profile(7,0,136)?117:53;
     // Una rampa puede llevar a otro paso antes de mostrar la cueva.
     for(int i=0;!volver&&i<4&&side!=Back;++i){
         model->pixels.fill(0xff000000);
         constexpr auto paso=U"Ir a paso";
         model->label(paso,{(320-model->textWidth(paso))/2,144},4);
-        int y=side==Front?117:53;
         auto atEdge=[&](int x){
             g.actions.cursor={x,y};
             g.draw();

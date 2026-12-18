@@ -39,7 +39,7 @@ El ensayo con semilla local 22 obtiene primero las piezas 5 y 16 sin cueva móvi
 - La lectura en 06DBC y la escritura en 06EA1 multiplican el índice de una variable global por dos y añaden 7730. Para la variable 263, el desplazamiento es 793E. Ambos borrados lo incluyen. Los accesos directos a esa variable en los listados recuperados se localizan en EN 39, LS 200 y LS 201. Este estudio no excluye escrituras indirectas posteriores.
 - El ensayo inicia el generador en 00E4A y utiliza el despachador de 064FE a 0652A para ejecutar el intervalo [0034, 0066) de EN 39 y las elecciones de LS 200 y LS 201. Se extraen los guiones directamente de los discos locales. Se detiene antes del dibujo y se ejecuta una sustitución de cada mitad por ronda.
 
-En la primera ronda aislada, EN descarta el grupo 0 y acepta el 2. Las piezas iniciales son 10 y 17. El oeste repite cinco veces la 10 antes de aceptar la 9. El este rechaza la 17 y acepta la 18. El ensayo compara los cinco resultados y el estado de los dos registros al final de cada una de las 128 rondas con `prueba_debug --sorteos-cuevas`. El ejecutable de prueba usa los selectores de producción con `ScriptRandom` compartido. El juego conserva el generador local del laberinto. Estas rondas no representan los sorteos intercalados de una partida DOS completa.
+En la primera ronda aislada, EN descarta el grupo 0 y acepta el 2. Las piezas iniciales son 10 y 17. El oeste repite cinco veces la 10 antes de aceptar la 9. El este rechaza la 17 y acepta la 18. El ensayo compara los cinco resultados y el estado de los dos registros al final de cada una de las 128 rondas con `prueba_debug --sorteos-cuevas`. El ejecutable de prueba usa los selectores de producción con `ScriptRandom` compartido. Desde 0.62.97 una partida nueva usa ese mismo algoritmo en el laberinto, con registros locales. Estas rondas no representan los sorteos intercalados de una partida DOS completa.
 
 ### Selección de la entrada fija
 
@@ -55,7 +55,7 @@ El verificador contrasta LS 206 desde la puesta a cero de las siete marcas hasta
 
 Desde 0.62.94 el motor y la vista previa consumen también las repeticiones. Las rutas permanecen fijas durante la selección, así que se reutiliza el rechazo de una opción que ya falló. Con la semilla local 7193, la sucesión inicial es 510, 510, 509, 508, 507, 510, 509, 509, 508, 507 y 538. Si ninguna cueva sirve, siguen 906 y 905. La prueba `indicaciones` de `tests/debug.cpp` comprueba la semilla tras 1, 11, 12 y 13 intentos y la vuelta a la entrada. El editor devuelve `initialSeed` tras la primera indicación y `seed` después del cambio de mitad.
 
-La partida conserva el generador local de 32 bits del laberinto. El intérprete DOS comparte dos registros entre guiones. Los valores concretos, las rutas de los actores auxiliares y la duración de la espera de LS 208 pueden diferir. El motor mantiene el filtro de visibilidad para las puertas y solo vuelve a la entrada si sigue siendo alcanzable.
+Las partidas con una única semilla conservan el generador local de 32 bits del laberinto. El intérprete DOS comparte dos registros entre guiones. Los valores concretos, las rutas de los actores auxiliares y la duración de la espera de LS 208 pueden diferir. El motor mantiene el filtro de visibilidad para las puertas y solo vuelve a la entrada si sigue siendo alcanzable.
 
 ## Integración y límites del hito 39
 

@@ -441,7 +441,8 @@ class Editor(BaseHTTPRequestHandler):
                             if name!='0039' or pair is None:
                                 raise PathError('Elige dos piezas del laberinto para simular el cruce.')
                             guide=request.get('guide',False)
-                            result=laberinto.crossing_preview(data,layouts,pair,request['points'],request['seed'],
+                            seed=request.get('seed',list(laberinto.SCRIPT_SEED))
+                            result=laberinto.crossing_preview(data,layouts,pair,request['points'],seed,
                                 guide,request.get('entry',0),request.get('guideTarget'))
                             result['art']=laberinto.camera_art(self.server.assets,layouts,pair,result['nextPair'],guide)
                             return self.send(200,result)

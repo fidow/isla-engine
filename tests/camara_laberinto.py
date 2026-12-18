@@ -81,7 +81,7 @@ with server(0) as http,sync_playwright() as pw:
                 result=route.value.json()
                 page.click('#continueCross')
                 assert page.evaluate('paths.guideTarget')==result['nextTarget']
-                assert int(page.input_value('#crossSeed'))==result['seed']
+                assert [int(page.input_value('#crossSeed'+key)) for key in ('First','Second')]==result['seed']
                 page.select_option('#entryDoor','508')
                 assert page.evaluate('paths.guideTarget') is None
     # Al salir por el oeste se retira la mitad oriental, y viceversa.
