@@ -133,6 +133,16 @@ En **Diálogos** busca `mazeReactions` en el guion de la playa. Las primeras 25 
 3. Guarda los cambios y [vuelve a compilar el juego](../README.md). Abre la nueva compilación y pulsa **F7** o el botón web **Salas · F7**, que aparece cuando hay salas nuevas compiladas.
 4. Pulsa sobre el escenario para caminar. Usa las flechas izquierda y derecha o los botones inferiores para cambiar de sala. Vuelve a tu partida con **Esc**, **F7** o **Salir**.
 
+### Usar tu propio fondo
+
+En **Salas**, crea o abre una sala personalizada. Guarda los cambios pendientes. En **Fondo de la sala** elige **Subir PNG** y selecciona una imagen de las dimensiones indicadas. Por ejemplo, si usas el mirador como plantilla, prepara una imagen de 320 × 144 píxeles. La selección guarda el fondo al instante. Recompila para verlo en F7.
+
+Se admite un PNG opaco de hasta 4 MiB, sin animación, de paleta, RGB o RGBA con hasta ocho bits por canal. El motor conserva los valores RGB sin reducir el número de colores. Elige sRGB para evitar diferencias entre navegadores con gestión de color y el dibujo directo del juego.
+
+Las zonas de interacción, los caminos y los personajes se mantienen. Revisa sus posiciones sobre la nueva imagen. Los personajes y los textos siguen usando la paleta de la plantilla. Mientras esté activo el fondo propio, el juego omite las máscaras de la plantilla, así que los personajes pasan por delante del decorado. **Restaurar fondo de plantilla** recupera también esas máscaras.
+
+Al duplicar una sala, ambas usan inicialmente el mismo PNG. Puedes sustituir o restaurar el fondo de una sin cambiar la otra. El editor guarda los PNG en `assets/backgrounds/custom/` y conserva los anteriores para las copias de seguridad. Para actualizar una imagen editada, vuelve a subirla.
+
 ### Crear un objeto interactivo
 
 En una sala creada por ti, abre **Objetos** y pulsa **+ Nuevo objeto**. Escribe el nombre y arrastra sobre el fondo para dibujar la zona de clic. Elige **Punto de llegada** y pulsa donde deba situarse el personaje. Si activas **Interactuar sin caminar**, la acción será inmediata. Puedes elegir otra sala como destino.

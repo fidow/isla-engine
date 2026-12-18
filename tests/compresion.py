@@ -170,12 +170,12 @@ def header_case(path, add):
     # los punteros del generador particionen el destino sin huecos ni solapes.
     block = re.compile(
         rb'inline constexpr const Byte\* (\w+)Data=::isla::art::store\.pixels\+(\d+);\s*'
-        rb'inline constexpr Bitmap \1\{(\d+),(\d+),\1Data,')
+        rb'inline constexpr Bitmap \1\{(\d+),(\d+),\1Data,([^}]+)\};')
     offset = total = 0
     sizes = {}
     for match in block.finditer(source):
-        name, start, width, height = match.groups()
-        size = int(width)*int(height)
+        name, start, width, height, fields = match.groups()
+        size = int(width)*int(height)*(3 if fields.endswith(b',true') else 1)
         total += 1
         # Bitmap reutiliza el desplazamiento si los bytes son idénticos.
         if sizes.get(int(start)) == size:

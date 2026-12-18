@@ -100,6 +100,16 @@
       <p>Las piezas oeste y este se combinan dentro del mismo grupo. Crear una variante copia la pieza completa. Cambiar de grupo modifica la pieza seleccionada. Ambos botones guardan al pulsarlos.</p>
     </div>
     <p id="customHint" hidden>Guarda y recompila para probar la sala con F7. El punto de llegada de «Entrada» sitúa al personaje.</p>
+    <section id="backgroundTools" hidden aria-labelledby="backgroundTitle">
+      <h2 id="backgroundTitle">Fondo de la sala</h2>
+      <p id="backgroundInfo"></p>
+      <div class="row">
+        <label>Subir PNG<input type="file" id="backgroundFile" accept="image/png,.png" aria-describedby="backgroundInfo backgroundHint"></label>
+        <button id="restoreBackground" disabled>Restaurar fondo de plantilla</button>
+      </div>
+      <p id="backgroundHint">Se guarda al elegirlo. PNG opaco sin animación, RGB, paleta o RGBA, hasta 8 bits por canal y 4 MiB.</p>
+      <p id="backgroundStatus" role="status"></p>
+    </section>
     <div id="pathTools" hidden>
       <div class="tabs"><button id="vertices" aria-pressed="true">Mover vértices</button><button id="addArea" aria-pressed="false">Nueva zona</button><button id="links" aria-pressed="false">Conexiones</button><button id="preview" aria-pressed="false">Probar ruta</button><button id="crossing" hidden aria-pressed="false">Simular cruce</button></div>
       <div id="crossTools" hidden>

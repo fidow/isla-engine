@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.105 · Fondos personalizados para las salas de F7
+
+El editor permite importar un PNG opaco de las dimensiones de la sala, compartirlo al duplicarla y recuperar el fondo de plantilla. Se conservan los colores RGB de la imagen dentro del bloque comprimido. El editor de actores usa el mismo fondo seleccionado.
+
+Chromium verificó la carga, duplicación, restauración y recuperación ante un archivo ausente. El editor de actores y el visor F7 compilado para Windows y WebAssembly reprodujeron los 46.080 píxeles de la prueba RGB. El bloque personalizado superó los 91 casos de compresión. Windows x64 superó 14 de 14 pruebas y las dos partidas conservaron los 495 cambios de sala con sus ciclos en ambas plataformas.
+
+Las máscaras originales se suspenden al cambiar el fondo. Los personajes y los textos conservan la paleta de la plantilla.
+
 ## 0.62.104 · Compresión de gráficos sin pérdida
 
 Se compararon las 1.427 matrices de píxeles de 0.62.103 con sus nuevos desplazamientos tras descomprimirlas. Los 17.091.158 bytes originales coinciden. Al eliminar repeticiones quedan 15.716.042 bytes que se comprimen en 2.345.277. Las demás declaraciones de recursos coinciden con la cabecera anterior. El [lector C++20](engine/core/inflate.hpp) pasó 91 casos de prueba, incluido el bloque completo compilado para Windows.

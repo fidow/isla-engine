@@ -868,7 +868,7 @@ Pruebas con Python, Playwright, Chromium y un compilador C++20. Ejecuta desde la
 
 ## Prueba de salas con F7
 
-El editor guarda cada sala nueva en un JSON numerado de 1000 a 9999. El campo `background` identifica la sala de origen de los recursos gráficos. Las zonas de interacción y los caminos se copian al crear la sala. El generador de recursos incluye las salas nuevas en la compilación siguiente.
+El editor guarda cada sala nueva en un JSON numerado de 1000 a 9999. El campo `background` identifica la plantilla. El campo opcional `customBackground` identifica por SHA-256 el PNG de `assets/backgrounds/custom/`. El editor y el compilador validan el archivo. El generador guarda tres bytes RGB por píxel en el mismo bloque comprimido que las imágenes indexadas. F7 omite las máscaras de la plantilla mientras usa este fondo. Consulta [cómo importar una imagen](../editor/README.md#usar-tu-propio-fondo). Las zonas de interacción y los caminos se copian al crear la sala. El generador de recursos incluye las salas nuevas en la compilación siguiente.
 
 El editor asigna al objeto nuevo el siguiente número tras el mayor identificador actual de la sala. Conserva la entrada en primer lugar e inserta el objeto justo después. El visor omite la entrada al buscar la primera zona pulsada. Al eliminar una zona se elimina su enlace en la misma escritura del JSON. El servidor comprueba la revisión de la sala para evitar sobrescribir cambios de otra ventana.
 
@@ -921,6 +921,19 @@ Vuelve a mirar por el catalejo para ver qué ha cambiado. La terraza y la cumbre
 ## Pistas de animación
 
 El [editor de animaciones](../editor/README.md#animaciones) modifica la secuencia de una capa y las posiciones de las imágenes compartidas del traje. El compilador lee las acciones de `assets/animations` y los PNG de `assets/sprites`. La clave de cada acción combina el número de pose multiplicado por cuatro con la orientación (0 izquierda, 1 derecha, 2 frente, 3 espalda). La vista previa se basa en `Actor::renderActions` y compone las capas con su orden numérico. No ejecuta los guiones particulares de cada sala.
+
+### Verificar los fondos personalizados
+
+En una consola de desarrollo de Visual Studio, desde la raíz, ejecuta
+
+```powershell
+python -B tests/editor_fondo.py --cxx
+python -B tests/compresion.py --header build/prueba-fondo/recursos.hpp
+cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /I. /Ibuild/prueba-fondo tests/prueba_fondo.cpp /Fobuild/prueba-fondo/prueba.obj /Febuild/prueba-fondo/prueba.exe
+./build/prueba-fondo/prueba.exe
+```
+
+La primera prueba usa Chromium y una copia temporal del proyecto. Genera dos salas que no se incorporan a tu partida. La prueba C++ comprueba el dibujo del visor F7, los 46.080 píxeles RGB sin el personaje encima, el recorte de cámara, la recuperación de la plantilla con sus máscaras y el regreso al fondo personalizado.
 
 ### Actores del visor F7
 

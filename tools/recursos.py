@@ -1,5 +1,5 @@
 """Compila sólo PNG, JSON y texto independiente. No lee MONKEY ni src."""
-import io,json,sys,zlib
+import hashlib,io,json,re,sys,zlib
 from ramas import emit_graph, validate_rule
 from validar_inicio import validate_historical, validate_opening
 from pathlib import Path
@@ -38,6 +38,51 @@ def pack_pixels(out):
     print('    PixelStore(){if(!inflatePixels(packedPixels,pixels))std::abort();}',file=out)
     print('};\ninline const PixelStore store;\n}',file=out)
 
+def store_pixels(name,data):
+    if data not in offsets:
+        offsets[data]=len(pixels)
+        pixels.extend(data)
+    emit(f'inline constexpr const Byte* {name}Data=::isla::art::store.pixels+{offsets[data]};')
+
+def read_background(raw,width,height):
+    """El editor y el compilador aceptan el mismo formato de fondo."""
+    if len(raw)>4*1024*1024:
+        raise ValueError('El PNG supera 4 MiB.')
+    if len(raw)<33 or raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[12:16]!=b'IHDR':
+        raise ValueError('Se necesita un PNG válido.')
+    if not raw.endswith(bytes.fromhex('00000000 49454e44 ae426082')):
+        raise ValueError('Faltan datos de cierre del PNG.')
+    if (int.from_bytes(raw[16:20],'big'),int.from_bytes(raw[20:24],'big'))!=(width,height):
+        raise ValueError(f'El fondo debe medir {width} × {height} píxeles.')
+    if raw[24]>8 or raw[25] not in (2,3,6):
+        raise ValueError('Usa un PNG RGB, RGBA o con paleta de hasta 8 bits por canal.')
+    try:
+        with Image.open(io.BytesIO(raw),formats=['PNG']) as image:
+            image.verify()
+        with Image.open(io.BytesIO(raw),formats=['PNG']) as image:
+            if image.is_animated:
+                raise ValueError('El fondo debe ser un PNG sin animación.')
+            rgba=image.convert('RGBA')
+            if rgba.getchannel('A').getextrema()!=(255,255):
+                raise ValueError('El fondo debe ser opaco, sin transparencia.')
+            return rgba.convert('RGB').tobytes()
+    except (OSError,SyntaxError,Image.DecompressionBombError,EOFError,IndexError) as error:
+        raise ValueError('El PNG está dañado.') from error
+
+def custom_background(key,info):
+    digest=info['customBackground']
+    if not isinstance(digest,str) or not re.fullmatch('[a-f0-9]{64}',digest) or not re.fullmatch('[1-9][0-9]{3}',key):
+        raise ValueError(f'{key}: fondo personalizado inválido')
+    path=base/'assets/backgrounds/custom'/f'{digest}.png'
+    if path.is_symlink() or path.parent.is_symlink() or not path.is_file():
+        raise ValueError(f'{key}: falta el fondo {path.name}')
+    raw=path.read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=digest:
+        raise ValueError(f'{key}: el PNG ha cambiado. Vuelve a importarlo en el editor.')
+    width,height=info['width'],info['height']
+    store_pixels('background',read_background(raw,width,height))
+    emit('inline constexpr Bitmap background'+seq([width,height,'backgroundData','nullptr','nullptr','nullptr','nullptr','true'])+';')
+
 def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
     im=Image.open(base/'assets'/rel)
     if im.mode not in ['1','P']:raise ValueError(rel+' debe conservar su paleta')
@@ -59,10 +104,7 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
     if lut:
         assert max(data)<len(lut)
         emit('inline constexpr Byte '+name+'Colors[]='+seq(lut)+';')
-    if data not in offsets:
-        offsets[data]=len(pixels)
-        pixels.extend(data)
-    emit(f'inline constexpr const Byte* {name}Data=::isla::art::store.pixels+{offsets[data]};')
+    store_pixels(name,data)
     emit('inline constexpr Bitmap '+name+seq([im.width,im.height,name+'Data',name+'Colors' if lut else 'nullptr','&'+next_plane if next_plane else 'nullptr',local,colors])+';')
 def costume(name,key,info=None):
     if info is None:info=read(f'assets/animations/{key}.json')
@@ -141,9 +183,14 @@ def room(key,blocked=()):
     info=read(f'game/rooms/{key}.json')
     art=info.get('background',key)
     if not isinstance(art,str) or len(art)!=4 or not art.isdigit():raise ValueError(key)
-    bitmap('background',f'backgrounds/{art}.png')
+    if 'customBackground' in info:
+        custom_background(key,info)
+        masks=[]
+    else:
+        bitmap('background',f'backgrounds/{art}.png')
+        masks=info['masks']
     deeper=None
-    for index in reversed(range(len(info['masks']))):
+    for index in reversed(range(len(masks))):
         label='foreground' if index==0 else 'foreground'+str(index+1)
         bitmap(label,'masks/'+info['masks'][index],next_plane=deeper,mask_size=(info['width'],info['height']))
         deeper=label

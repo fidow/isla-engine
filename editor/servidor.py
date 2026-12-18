@@ -4,7 +4,7 @@ from copy import deepcopy
 from struct import unpack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock
-import hashlib,json,os,tempfile,webbrowser,sys
+import base64,hashlib,json,os,re,tempfile,webbrowser,sys
 
 base=Path(__file__).resolve().parent
 root=base.parent
@@ -201,6 +201,72 @@ def read_room(folder,name):
     raw=path.read_bytes()
     return path,raw,hashlib.sha256(raw).hexdigest(),json.loads(raw)
 
+background_limit=4*1024*1024
+
+def check_folder_entry(path):
+    # La carpeta del proyecto puede estar bajo un alias del sistema, como /tmp en macOS.
+    if path.is_symlink() or path.resolve()!=path.parent.resolve()/path.name:
+        raise PathError('No se permiten enlaces en los fondos personalizados.')
+
+def background_path(assets,filename):
+    if not re.fullmatch(r'[0-9a-f]{64}\.png',filename):
+        raise PathError('Nombre de fondo no válido.')
+    folder=assets/'backgrounds'/'custom'
+    path=folder/filename
+    for item in (assets,folder.parent,folder,path):
+        check_folder_entry(item)
+    return path
+
+def read_custom_background(path):
+    if not path.is_file():raise PathError('Fondo no encontrado.')
+    with path.open('rb') as image:
+        raw=image.read(background_limit+1)
+    if (len(raw)>background_limit or not raw.startswith(b'\x89PNG\r\n\x1a\n')
+            or hashlib.sha256(raw).hexdigest()!=path.stem):
+        raise PathError('El fondo guardado no coincide con su identificador.')
+    return raw
+
+def save_background(folder,assets,backups,request):
+    if set(request)!={'room','revision','png'}:
+        raise PathError('Indica sala, revisión e imagen PNG.')
+    name=request['room']
+    check_folder_entry(folder.parent)
+    check_folder_entry(folder)
+    if not custom_id(name) or not (folder/(name+'.json')).is_file():
+        raise PathError('Selecciona una sala personalizada.')
+    path,raw,revision,data=read_room(folder,name)
+    if data.get('background') not in room_ids:raise PathError('Plantilla de sala desconocida.')
+    if revision!=request['revision']:raise FileExistsError
+    encoded=request['png']
+    if encoded is None:
+        data.pop('customBackground',None)
+    else:
+        from recursos import read_background
+        if not isinstance(encoded,str):raise PathError('Se necesita una imagen PNG en base64.')
+        try:
+            png=base64.b64decode(encoded,validate=True)
+        except ValueError as e:
+            raise PathError('La imagen no está codificada en base64 válido.') from e
+        if len(png)>background_limit:raise PathError('El fondo no puede superar 4 MiB.')
+        try:
+            read_background(png,data['width'],data['height'])
+        except ValueError as e:
+            raise PathError(str(e)) from e
+        digest=hashlib.sha256(png).hexdigest()
+        target=background_path(assets,digest+'.png')
+        if target.exists():
+            read_custom_background(target)
+        else:
+            target.parent.mkdir(parents=True,exist_ok=True)
+            tmp=tempfile.NamedTemporaryFile(dir=target.parent,delete=False)
+            try:
+                with tmp:tmp.write(png)
+                os.replace(tmp.name,target)
+            finally:
+                Path(tmp.name).unlink(missing_ok=True)
+        data['customBackground']=digest
+    return commit(folder,backups,path,'sala-'+name,raw,revision,data)
+
 def save_actors(folder,assets,backups,request):
     name=request['room']
     if not custom_id(name) or not (folder/(name+'.json')).is_file():
@@ -302,6 +368,13 @@ class Editor(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
     def do_GET(self):
+        if self.path.startswith('/room-background/'):
+            try:
+                path=background_path(self.server.assets,self.path[len('/room-background/'):])
+                raw=read_custom_background(path)
+            except (OSError,ValueError,RuntimeError):
+                return self.send(404,dict(error='Fondo no encontrado.'))
+            return self.send(200,raw,'image/png')
         if self.path=='/colors' or self.path.startswith('/colors/'):
             try:
                 rooms,assets=self.server.rooms,self.server.assets
@@ -364,12 +437,15 @@ class Editor(BaseHTTPRequestHandler):
             return self.send(200,result)
         self.send(404,{})
     def do_POST(self):
-        if self.path not in ('/save','/save-colors','/save-animation','/create-track','/save-actors','/create-room','/save-room','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
+        if self.path not in ('/save','/save-colors','/save-animation','/create-track','/save-actors','/create-room','/save-room','/room-background','/save-paths','/path-links','/preview-path','/save-layer','/save-piece','/save-graph','/check-graph') or self.headers.get('Origin')!=self.server.origin or self.headers.get('Content-Type')!='application/json':
             return self.send(403,{})
         try:
             n=int(self.headers.get('Content-Length','0'))
             # 32 actores con 24 respuestas cada uno, incluso con caracteres escapados en JSON.
             limit=4*1024*1024 if self.path=='/save-actors' else 256000
+            if self.path=='/room-background':
+                limit=6*1024*1024
+                if not 0<n<=limit:raise PathError('La solicitud debe ocupar entre 1 byte y 6 MiB.')
             if not 0<n<=limit:raise ValueError
             request=json.loads(self.rfile.read(n))
             if not isinstance(request,dict):raise ValueError
@@ -456,7 +532,9 @@ class Editor(BaseHTTPRequestHandler):
                         data=before
                     revision=commit(self.server.rooms,self.server.backups,path,'sala-'+name,raw,revision,data)
                     return self.send(200,dict(revision=revision,changed=changed,routes=data["routes"],areas=data["areas"]))
-                if self.path=='/save-room':
+                if self.path=='/room-background':
+                    revision=save_background(self.server.rooms,self.server.assets,self.server.backups,request)
+                elif self.path=='/save-room':
                     revision=save_room(self.server.rooms,self.server.backups,request)
                 else:revision=save(self.server.folder,self.server.backups,request)
             self.send(200,dict(revision=revision))

@@ -109,6 +109,15 @@ canvas.movable{cursor:ns-resize;touch-action:none}
 #createError{color:#a12729}
 #confirmRoom,#newRoomButton{background:var(--blue);color:white}
 #customHint{color:var(--blue)}
+#backgroundTools{margin:12px 0;padding:14px;background:#eff6f8;border:1px solid var(--line);border-radius:8px}
+#backgroundTools h2{font-size:16px}
+#backgroundTools p{margin:6px 0 0;font-size:14px}
+#backgroundTools .row{margin-top:8px;flex-wrap:wrap}
+#backgroundTools label{gap:8px;min-width:0;font-weight:600}
+#backgroundFile{max-width:230px;padding:5px;font-weight:400}
+#backgroundHint{color:var(--muted)}
+#backgroundStatus:empty{display:none}
+#backgroundStatus.error{color:#ac2929}
 #objectNameField[hidden],#exitOption[hidden]{display:none}
 #customObjects{margin-bottom:14px}
 #objectNameField{display:grid;margin-top:12px}

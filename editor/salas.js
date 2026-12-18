@@ -1,6 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id)
 const map=$('map'),ctx=map.getContext('2d')
+const backgroundHint=$('backgroundHint').textContent
 let id,room,revision,selected,original,photo,start,mode='target',busy=false
 const inputs=['Zona X','Zona Y','Ancho','Alto','Llegada X','Llegada Y'].map((title,i)=>{
   const label=document.createElement('label'),input=document.createElement('input')
@@ -113,12 +114,56 @@ function allowed(){return !busy&&(!changed()||confirm('¿Descartar los cambios s
 function status(text,error=false){
   $('status').className=error?'error':''
   $('status').textContent=text
+  backgroundControls()
 }
 function lock(value){
   busy=value
   $('workspace').inert=value
   $('save').disabled=true
+  backgroundControls()
 }
+function backgroundControls(){
+  if(!room?.background)return
+  const pending=!busy&&changed()
+  $('backgroundFile').disabled=busy||pending
+  $('restoreBackground').disabled=busy||pending||!room.customBackground
+  $('backgroundHint').textContent=pending?'Guarda o restablece los cambios antes de cambiar el fondo.':backgroundHint
+}
+function backgroundStatus(message,error=false){
+  $('backgroundStatus').className=error?'error':''
+  $('backgroundStatus').textContent=message
+}
+function readBackground(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader()
+    reader.onload=()=>resolve(reader.result.split(',')[1])
+    reader.onerror=reader.onabort=()=>reject(Error('No se pudo leer el archivo.'))
+    reader.readAsDataURL(file)
+  })
+}
+async function saveBackground(file){
+  if(!room?.background||busy||changed())return
+  if(file&&(!file.size||file.size>4*1024*1024))return backgroundStatus('Elige un PNG no vacío de hasta 4 MiB.',true)
+  if(!file&&(!room.customBackground||!confirm('¿Restaurar el fondo y las máscaras de la plantilla?')))return
+  lock(true)
+  backgroundStatus('Guardando fondo…')
+  try{
+    const png=file?await readBackground(file):null
+    const response=await fetch('/room-background',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({room:id,revision,png})})
+    if(!response.ok)throw Error((await response.json()).error||'No se pudo guardar el fondo.')
+    lock(false)
+    if(!await load())throw Error('Fondo guardado. Recarga la página para ver los cambios.')
+    backgroundStatus(file?'Fondo guardado.':'Fondo de plantilla restaurado.')
+  }catch(e){backgroundStatus(e.message,true)}
+  finally{lock(false)}
+}
+$('backgroundFile').onchange=e=>{
+  const file=e.target.files[0]
+  e.target.value=''
+  if(file)saveBackground(file)
+}
+$('restoreBackground').onclick=()=>saveBackground(null)
 function refresh(){
   if(maze.active)return maze.draw()
   if(paths.active)return paths.draw()
@@ -204,8 +249,15 @@ async function load(){
     const response=await fetch('/room/'+next)
     if(!response.ok)throw Error()
     const result=await response.json(),image=new Image()
-    image.src='/'+(result.room.background||next)+'.png'
-    await image.decode()
+    const template='/'+(result.room.background||next)+'.png'
+    let missing=false
+    image.src=result.room.customBackground?'/room-background/'+result.room.customBackground+'.png':template
+    try{await image.decode()}catch(error){
+      if(!result.room.customBackground)throw error
+      missing=true
+      image.src=template
+      await image.decode()
+    }
     await maze.load(result.maze)
     id=next;room=result.room;revision=result.revision;photo=image
     $('colors').href='/colores#'+(room.background||next)
@@ -213,9 +265,15 @@ async function load(){
     $('path').textContent='game/rooms/'+id+'.json'
     $('newRoomButton').disabled=id==='0039'
     $('customHint').hidden=!room.background
+    $('backgroundTools').hidden=!room.background
+    $('backgroundInfo').textContent=room.width+' × '+room.height+' px exactos. '+(room.customBackground?
+      'Fondo propio. Las máscaras de la plantilla están suspendidas.':
+      'Fondo de plantilla. Al subir un fondo propio se suspenden las máscaras de la plantilla.')
+    backgroundStatus(missing?'No se pudo leer el PNG. Se muestra la plantilla. Vuelve a subir la imagen o restaura el fondo.':'',missing)
     paths.load(room)
     renderObjects()
     if(paths.active)paths.show();else choose(room.objects[0])
+    return true
   }catch(e){if(id)$('room').value=id;status('No se pudo cargar la sala.',true)}
   finally{lock(false)}
 }

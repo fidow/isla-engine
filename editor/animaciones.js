@@ -583,7 +583,9 @@ const cast={
       if(!response.ok)throw Error('No se pudo abrir la sala.')
       const result=await response.json()
       const img=new Image()
-      img.src='/'+result.room.background+'.png'
+      img.src=result.room.customBackground
+        ? '/room-background/'+result.room.customBackground+'.png'
+        : '/'+result.room.background+'.png'
       await Promise.all([img.decode(),...[...new Set((result.room.actors||[]).map(a=>a.costume))].map(k=>this.read(k))])
       this.key=key;this.room=result.room;this.revision=result.revision;this.photo=img
       $('scene').width=this.room.width;$('scene').height=this.room.height

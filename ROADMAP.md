@@ -8,7 +8,7 @@ La [cobertura de las partidas completas](docs/motor.md#cobertura-de-los-dos-reco
 
 El regreso de la sala 83 a la 33 usa la [disolución por bloques](research/efecto_muelle.md). Falta medir su duración en DOS y revisar los demás tipos de transición.
 
-El editor permite comparar los fondos fijos. En el modo 4 falta contrastar los colores con capturas DOS, revisar las variaciones de paleta durante las escenas y comprobar la iluminación al entrar.
+Las salas nuevas de F7 admiten [fondos PNG propios](editor/README.md#usar-tu-propio-fondo). Falta editar máscaras de profundidad sobre estas imágenes. El editor permite comparar los fondos fijos. En el modo 4 falta contrastar los colores con capturas DOS, revisar las variaciones de paleta durante las escenas y comprobar la iluminación al entrar.
 
 En el saludo de Carla queda comparar en DOS las pausas, la iluminación y la vuelta a la conversación después del primer plano.
 

@@ -71,9 +71,19 @@ struct Screen {
         roomColors=mode4||localMode4?bg.mode4Colors:nullptr;
         for(auto& plane:composed)plane.clear();
         pixels.fill(0xff000000);
-        for(int y=0;y<bg.height && y+top<height;++y)
-            for(int x=0;x<std::min(bg.width-camera,width);++x)
-                pixels[(y+top)*width+x]=roomPixel(bg.pixels[y*bg.width+x+camera]);
+        const int visible=std::min(bg.width-camera,width);
+        if(visible<=0)return;
+        for(int y=0;y<bg.height && y+top<height;++y){
+            auto* dst=pixels.data()+(y+top)*width;
+            const int start=y*bg.width+camera;
+            if(bg.rgb){
+                auto* src=bg.pixels+3*start;
+                for(int x=0;x<visible;++x,src+=3)
+                    dst[x]=0xff000000u|(Color(src[0])<<16)|(Color(src[1])<<8)|src[2];
+            }else{
+                for(int x=0;x<visible;++x)dst[x]=roomPixel(bg.pixels[start+x]);
+            }
+        }
     }
     void tile(Bitmap src,Point at,int top){
         if(src.localMask)overlayMask(*src.localMask,at);
