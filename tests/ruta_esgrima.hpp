@@ -57,9 +57,14 @@ static void rutaEsgrima(Recorrido& r){
     // El entrenamiento dibuja la sala 60 mientras la ubicación sigue en 43.
     r.check(g.location==L::Gym&&g.training.insideGym(),"Entrar en la sala de entrenamiento");
     const auto& fondo=gym::inside::background;
-    for(int y=16;y<48;++y)for(int x=0;x<320;++x)
-        r.check(g.screen.pixels[y*320+x]==gym::inside::palette[fondo.pixels[y*fondo.width+x]],
+    if(g.screen.ega)r.check(fondo.egaPairs!=nullptr,"Tabla SP del gimnasio");
+    for(int y=16;y<48;++y)for(int x=0;x<320;++x){
+        const auto index=fondo.pixels[y*fondo.width+x];
+        const auto expected=g.screen.ega?(isla::Screen::pairTag|fondo.egaPairs[index])
+                                         :gym::inside::palette[index];
+        r.check(g.screen.pixels[y*320+x]==expected,
                 "Comprobar el fondo interior antes de contestar al maestro");
+    }
     lesson(Cue::mother);lesson(Cue::cowAgain);
     r.check(g.training.trained&&g.training.paid&&g.purse.balance==173&&record.known.replies.count()==2,
             "Aprender las dos primeras réplicas y pagar treinta doblones");

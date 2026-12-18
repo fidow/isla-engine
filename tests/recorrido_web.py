@@ -5,14 +5,14 @@ import sys
 from playwright.sync_api import sync_playwright
 
 
-def run(build, verbose=False):
+def run(build, verbose=False, ega=False):
     files = {'prueba_recorrido.js': 'text/javascript', 'prueba_recorrido.wasm': 'application/wasm'}
     for name in files:
         if not (build / name).is_file():
             raise FileNotFoundError(f'Falta {build / name}. Compila el objetivo prueba_recorrido.')
 
     def serve(route):
-        name = route.request.url.split('/')[-1]
+        name = route.request.url.partition('?')[0].split('/')[-1]
         if name in files:
             route.fulfill(path=build / name, content_type=files[name])
         elif not name:
@@ -20,6 +20,7 @@ def run(build, verbose=False):
                 <meta charset="utf-8">
                 <script>
                 var Module = {
+                    arguments: location.search === '?ega' ? ['--ega'] : [],
                     onExit: code => window.exitCode = code,
                     onAbort: () => window.exitCode = -1
                 };
@@ -37,9 +38,10 @@ def run(build, verbose=False):
             page.on('console', lambda message: logs.append(message.text))
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.route('http://localhost/**', serve)
-            page.goto('http://localhost/', timeout=120000)
+            page.goto('http://localhost/' + ('?ega' if ega else ''), timeout=120000)
             page.wait_for_function('window.exitCode !== undefined', timeout=120000)
             assert page.evaluate('window.exitCode') == 0 and not errors
+            assert ('VIDEO EGA' in logs)==ega
             for result in ('OK regreso con Herman', 'OK regreso con la tripulación'):
                 assert result in logs, result
         finally:

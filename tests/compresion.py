@@ -170,13 +170,19 @@ def header_case(path, add):
     # los punteros del generador particionen el destino sin huecos ni solapes.
     block = re.compile(
         rb'inline constexpr const Byte\* (\w+)Data=::isla::art::store\.pixels\+(\d+);\s*'
-        rb'inline constexpr Bitmap \1\{(\d+),(\d+),\1Data,([^}]+)\};')
-    offset = total = 0
+        rb'(?:inline constexpr Bitmap \1\{(\d+),(\d+),\1Data,([^}]+)\};)?')
+    offset = total = tables = 0
     sizes = {}
     for match in block.finditer(source):
         name, start, width, height, fields = match.groups()
-        size = int(width)*int(height)*(3 if fields.endswith(b',true') else 1)
-        total += 1
+        if width is None:
+            if not name.endswith(b'Ega'):
+                raise ValueError(f'Tabla desconocida {name!r}')
+            tables += 1
+            size = 256
+        else:
+            size = int(width)*int(height)*(3 if fields.endswith(b',true') else 1)
+            total += 1
         # Bitmap reutiliza el desplazamiento si los bytes son idénticos.
         if sizes.get(int(start)) == size:
             continue
@@ -184,10 +190,10 @@ def header_case(path, add):
             raise ValueError(f'Bloque incorrecto para {name.decode()} en {int(start)}, se esperaba {offset}')
         sizes[offset] = size
         offset += size
-    if not total or total != source.count(b'=::isla::art::store.pixels+') or offset != len(plain):
+    if not total or total+tables != source.count(b'=::isla::art::store.pixels+') or offset != len(plain):
         raise ValueError(f'Índice incompleto: {total} imágenes cubren {offset} de {len(plain)} bytes')
     add('packedPixels', packed, len(plain), plain)
-    print(f'{path}: {total} imágenes, {len(sizes)} bloques, {len(packed)} bytes comprimidos, {len(plain)} bytes de píxeles')
+    print(f'{path}: {total} imágenes, {tables} tablas EGA, {len(sizes)} bloques, {len(packed)} bytes comprimidos, {len(plain)} bytes de píxeles')
 
 
 def main():

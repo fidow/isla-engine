@@ -64,6 +64,8 @@ Pulsa **F3** o **Inicio histórico** para ver el saludo y la pantalla de cuatro 
 
 Pulsa **F6** o el botón **Presentación** de la web para ver la secuencia musical de apertura. Esc, un clic o un toque te devuelven a la partida. El ejecutable admite `--prologue` para verla antes de llegar al mirador.
 
+Pulsa **F10** o el botón **EGA** de la web para alternar el [tramado de dos puntos](docs/motor.md#salida-ega) durante la partida. El cambio conserva la posición y no se guarda en la partida. La paleta de 16 tintas es aproximada.
+
 Abre **F8** o pulsa **Debug** en la web. Elige un destino y pulsa **I** para añadir objetos al inventario. Cierra el menú con **F8**. Usa **F9** para volver al modo normal. **F2** guarda y **F4** carga la partida.
 
 Pulsa **F8 → V** para consultar las [variables de la partida](docs/motor.md#variables-de-la-partida). Con las flechas puedes ver, por ejemplo, qué ingredientes has echado ya en la olla. Funciona también sin saltar de escena.

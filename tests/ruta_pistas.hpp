@@ -29,6 +29,8 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     r.page(3);
     const auto& frame=g.screen;
     auto model=std::make_unique<Screen>(frame.palette,frame.mask,frame.font);
+    model->ega=frame.ega;
+    model->egaPairs=frame.egaPairs;
     const auto& suit=lookout::departure::navigator;
     auto profile=[&](int cell,int xmin=0,int xmax=Screen::width,bool flip=false){
         // Probar cada tamaño rasterizado una sola vez. Las celdas miden

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.112 · Salida EGA durante la partida
+
+F10 permite alternar la imagen VGA con el tramado de dos puntos durante el juego. La web incluye un botón equivalente. Se mantienen los clics lógicos de 320 × 200 y se presenta una textura de 640 × 200 en EGA.
+
+La prueba del mirador cotejó 56 pasos con 4.205 píxeles de personaje tapados y 16.443 visibles en Windows y WebAssembly. Chromium verificó el fondo, el traje, F10, el botón de vídeo y el guardado después de caminar en ambos modos. Windows superó 16 de 16 pruebas. VGA y EGA conservaron los 495 cambios de sala con sus ciclos en las dos partidas y plataformas. El bloque gráfico comprimido pasó de 2.345.277 a 2.357.047 bytes y superó 91 casos de descompresión.
+
+Los fondos RGB propios conservan sus colores. La paleta de 16 tintas es aproximada y quedan pendientes los cambios de registro específicos del modo 14.
+
 ## 0.62.111 · Tramas EGA de los fondos
 
 La vista de Colores convierte cada índice en un par de puntos y cambia su orden entre filas. Las 83 tablas de las salas están en `assets/ega.json`. El [ensayo de arranque](research/ega.md) distingue la selección EGA de la prueba de las sustituciones del modo 4.

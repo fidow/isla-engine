@@ -40,6 +40,18 @@ La selección de campos se define en `game/debug_inspector.hpp`, `game/debug_mel
 
 ## Colores de los personajes
 
+### Salida EGA
+
+**F10** alterna VGA y EGA. En la web también se puede pulsar **EGA** debajo del lienzo. La selección de vídeo dura la sesión. Al activar la prueba global del modo 4 se abandona EGA. Al pulsar F10 se desactiva la prueba global.
+
+El motor conserva los índices de los fondos hasta consultar los pares editables de `assets/ega.json`. El generador comprime las tablas junto con los mapas de píxeles. Duplicar una sala permite reutilizar la tabla de su fondo. Cada par viaja en el píxel de trabajo con una marca distinta de los colores ARGB opacos. El motor resuelve primero la profundidad, las transparencias y las paletas locales de cada traje. Al presentar el cuadro, `Screen::expandEga` coloca el primer color a la izquierda en las filas pares y a la derecha en las impares, según el [ensayo de las franjas](../research/ega.md). La textura mide 640 × 200. Las coordenadas de la cámara, la interfaz y el ratón siguen en 320 × 200.
+
+Los fondos personalizados RGB y las zonas pintadas directamente en ARGB conservan el color de ambos puntos. Las 16 tintas son aproximaciones modernas. Quedan por contrastar las modificaciones de registros de color durante las escenas, en particular las dos ramas que comparan la variable de vídeo con 14.
+
+La prueba `ega` de CTest recorre el mirador y compara el tramado con una segunda composición de índices. `recorrido_ega` comprueba ambas partidas. Para contrastar la traza de Windows con WebAssembly, añade `--ega` al comando de `tests/cobertura_recorrido.py`. Con la versión web servida en el puerto 8138, `python tests/ega.py` prueba la textura de SDL, los controles y el guardado en Chromium.
+
+### Sustituciones del modo 4
+
 Pulsa **F8 → C → F8** para alternar el modo 4. En la terraza, el índice 6 de la escultura pasa a la tinta 12 y el mismo índice del fondo pasa a la 14. Los cambios de traje se expresan al dibujar el actor con `renderMode4`, mediante pares de índice local y tinta de sala. El motor conserva las dieciséis entradas originales del atlas compartido y usa una copia local para cada dibujo. El índice de píxel 0 sigue siendo transparente.
 
 ## Iluminación y variantes de vídeo

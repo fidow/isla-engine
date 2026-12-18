@@ -340,8 +340,9 @@ static void rutaFinal(Recorrido& r){
             restored->landing.atlas.home.withHerman==r.alterna,"Recargar el final y el destino del barco");
 }
 
-static void jugar(bool alterna){
+static void jugar(bool alterna,bool ega){
     auto partida=std::make_unique<lookout::Coast>();
+    partida->screen.ega=ega;
     Recorrido r{*partida,alterna,true};
     r.registrar();
     rutaInicio(r);
@@ -372,11 +373,14 @@ static void jugar(bool alterna){
     rutaCuevas(r);
     rutaFantasma(r);
     rutaFinal(r);
+    r.check(r.g.screen.ega==ega,"Conservar el modo de vídeo");
     std::puts(alterna?"OK regreso con Herman":"OK regreso con la tripulación");
 }
-int main(){
+int main(int argc,char** argv){
+    const bool ega=argc==2&&std::string_view(argv[1])=="--ega";
+    if(ega)std::puts("VIDEO EGA");
     try{
-        jugar(true);
-        jugar(false);
+        jugar(true,ega);
+        jugar(false,ega);
     }catch(const std::runtime_error&){return 1;}
 }

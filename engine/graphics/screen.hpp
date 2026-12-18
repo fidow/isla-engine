@@ -8,14 +8,37 @@ struct Screen {
     Bitmap mask;
     const Font& font;
     int camera=0;
-    bool mode4=false;
+    bool mode4=false,ega=false;
+    const Byte* egaPairs=nullptr;
+    // Un par SP viaja con el píxel durante la composición y las transiciones.
+    // Los colores ARGB opacos de la interfaz y los fondos RGB pasan intactos.
+    static constexpr Color pairTag=0x00e60000u;
+    Color inkColor(int index)const{
+        return ega&&egaPairs?pairTag|egaPairs[index]:palette[index];
+    }
+    void expandEga(Color* output)const{
+        static constexpr Color colors[]={
+            0xff000000,0xff0000aa,0xff00aa00,0xff00aaaa,0xffaa0000,0xffaa00aa,0xffaa5500,0xffaaaaaa,
+            0xff555555,0xff5555ff,0xff55ff55,0xff55ffff,0xffff5555,0xffff55ff,0xffffff55,0xffffffff
+        };
+        for(int y=0;y<height;++y){
+            const int odd=y&1;
+            for(int x=0;x<width;++x,output+=2){
+                Color c=pixels[y*width+x];
+                if((c&0xffffff00u)==pairTag){
+                    output[odd]=colors[(c>>4)&15];
+                    output[1-odd]=colors[c&15];
+                }else output[0]=output[1]=c;
+            }
+        }
+    }
     static constexpr Byte normalLights=11,roomLight=2,actorColors=8;
     Byte lights=normalLights;
     void resetLights(){lights=normalLights;}
     const Byte* roomColors=nullptr;
     Color roomPixel(Byte index)const{
-        if(!(lights&roomLight))return palette[0];
-        return palette[roomColors&&index<16?roomColors[index]:index];
+        if(!(lights&roomLight))return inkColor(0);
+        return inkColor(roomColors&&index<16?roomColors[index]:index);
     }
     // Copias de trabajo en coordenadas de sala. Nunca se modifica el fondo compartido.
     std::vector<std::vector<Byte>> composed;
@@ -26,18 +49,18 @@ struct Screen {
         const Color* palette;
         Bitmap mask;
         int camera;
-        const Byte* roomColors;
+        const Byte *roomColors,*pairs;
         std::vector<std::vector<Byte>> composed;
     public:
         FullScreen(Screen& s,const Color* colors,Bitmap foreground={}):
-            screen(s),palette(s.palette),mask(s.mask),camera(s.camera),roomColors(s.roomColors){
+            screen(s),palette(s.palette),mask(s.mask),camera(s.camera),roomColors(s.roomColors),pairs(s.egaPairs){
             composed.swap(s.composed);
-            s.palette=colors;s.mask=foreground;s.camera=0;
+            s.palette=colors;s.mask=foreground;s.camera=0;s.egaPairs=nullptr;
         }
         FullScreen(const FullScreen&)=delete;
         FullScreen& operator=(const FullScreen&)=delete;
         ~FullScreen(){
-            screen.palette=palette;screen.mask=mask;screen.camera=camera;screen.roomColors=roomColors;
+            screen.palette=palette;screen.mask=mask;screen.camera=camera;screen.roomColors=roomColors;screen.egaPairs=pairs;
             composed.swap(screen.composed);
         }
     };
@@ -68,6 +91,7 @@ struct Screen {
     }
     Screen(const Color* colors,Bitmap foreground,const Font& f):palette(colors),mask(foreground),font(f){}
     void background(Bitmap bg,int top,bool localMode4=false) {
+        egaPairs=bg.egaPairs;
         roomColors=mode4||localMode4?bg.mode4Colors:nullptr;
         for(auto& plane:composed)plane.clear();
         pixels.fill(0xff000000);
@@ -114,7 +138,7 @@ struct Screen {
                     if(!(lights&actorColors))color=pixel==12?0:8;
                     else color=src.colors?src.colors[pixel]:pixel;
                 }
-                pixels[(y+top)*width+x]=palette[color];
+                pixels[(y+top)*width+x]=inkColor(color);
             }
         }
     }
@@ -159,7 +183,7 @@ struct Screen {
                         const int px=at.x+cell.x+col;
                         if(px<left||px>=right)continue;
                         auto i=face.atlas.pixels[(cell.v+row)*face.atlas.width+cell.u+col];
-                        if(i)pixels[y*width+px]=palette[i==1&&ink>=0?ink:(face.atlas.colors?face.atlas.colors[i]:i)];
+                        if(i)pixels[y*width+px]=inkColor(i==1&&ink>=0?ink:(face.atlas.colors?face.atlas.colors[i]:i));
                     }
                 }
                 at.x+=cell.w;

@@ -34,6 +34,7 @@ struct Bitmap {
     const Byte* mode4Colors=nullptr;
     // Los fondos RGB personalizados usan tres bytes por píxel en orden R, G, B.
     bool rgb=false;
+    const Byte* egaPairs=nullptr;
     // Profundidad cero deja al actor delante de toda la escena.
     const Byte* plane(int depth)const{
         if(depth<=0)return nullptr;

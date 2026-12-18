@@ -113,15 +113,20 @@ def main():
     parser.add_argument('executable', type=Path, help='Ejecutable nativo prueba_recorrido')
     parser.add_argument('--web', type=Path, help='Carpeta web con prueba_recorrido.js y .wasm')
     parser.add_argument('--json', type=Path, help='Guardar ubicaciones, trazas y pruebas de cuevas')
+    parser.add_argument('--ega', action='store_true', help='Hacer las dos partidas con tramado EGA')
     args = parser.parse_args()
     names = locations()
-    output = subprocess.check_output([args.executable.resolve()], encoding='utf-8')
+    command = [args.executable.resolve()]
+    if args.ega:command.append('--ega')
+    output = subprocess.check_output(command, encoding='utf-8')
+    if ('VIDEO EGA' in output.splitlines()) != args.ega:
+        raise ValueError('El ejecutable no confirmó el modo de vídeo')
     routes = parse(output, names)
     catalog = cave_catalog()
     caves = parse_caves(output, catalog)
     if args.web:
         from recorrido_web import run
-        web_output = '\n'.join(run(args.web.resolve()))
+        web_output = '\n'.join(run(args.web.resolve(), ega=args.ega))
         web = parse(web_output, names)
         web_caves = parse_caves(web_output, catalog)
         for ending, events in routes.items():
