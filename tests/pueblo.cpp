@@ -5109,6 +5109,7 @@ int main(int argc,char** argv){
             for(int i=0;i<300&&run.pole.phase!=Phase::Attach;++i)run.step();
             for(int t=0;t<33;++t){
                 CHECK(run.pole.phase==Phase::Attach&&run.pole.tick==t&&run.hero.pose==8);
+                CHECK(run.hero.tick==5*(t/3)&&run.hero.facing==(outbound?Back:Front));
                 CHECK(!run.effects.playing(sounds::effect0010));
                 run.step();
             }
@@ -5137,6 +5138,9 @@ int main(int argc,char** argv){
                 const auto& [x,y,zone,scale]=samples[(outbound?0:35)+std::min(t,duration-1)/3];
                 CHECK((run.hero.pos==Point{x,y}));
                 CHECK(run.pole.ride.zone==zone&&run.pole.scale()==scale);
+                const bool resting=t>=duration-3;
+                CHECK(run.hero.pose==(resting?3:2)&&run.hero.facing==(outbound?Back:Front));
+                CHECK(run.hero.tick==5*((resting?t-duration+3:t)/3));
                 CHECK(run.effects.playing(sounds::effect0010)==(t<duration));
                 if(t<duration)CHECK(!run.effects.playing(sounds::effect0012));
                 if(t==duration)CHECK(run.effects.playing(sounds::effect0012)==outbound);

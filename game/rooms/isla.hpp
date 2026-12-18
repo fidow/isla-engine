@@ -357,7 +357,7 @@ struct Pole {
         footstep=false;
         ++tick;
         if(phase==Phase::Attach){
-            hero.tick=tick;
+            hero.tick=(tick/ScriptClock::cycles(1))*5;
             if(tick<ScriptClock::delay(60))return false;
             phase=Phase::Slide;tick=0;hero.pose=2;
             ride={};
@@ -365,7 +365,13 @@ struct Pole {
         }
         if(phase==Phase::Slide){
             if(ride.arrival<0&&tick%ScriptClock::cycles(1)==0)ride.advance(far,tick);
-            hero.pos=ride.point;hero.tick=tick;
+            hero.pos=ride.point;
+            // El actor se detiene antes de que WaitForActor reanude LS 203.
+            // La última actualización de la marcha ya dibuja la pose de reposo.
+            const bool stopped=ride.arrival>=0;
+            const int start=stopped?ride.arrival-ScriptClock::cycles(1):0;
+            hero.pose=stopped?3:2;
+            hero.tick=((tick-start)/ScriptClock::cycles(1))*5;
             if(ride.arrival<0||tick<ride.arrival+ScriptClock::cycles(5))return false;
             far=!far;automatic=false;
             phase=Phase::Perched;hero.pos=perch();hero.facing=Front;hero.pose=hero.tick=0;

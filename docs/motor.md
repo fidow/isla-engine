@@ -80,7 +80,7 @@ Pulsa **Páginas** para volver al inventario agrupado. El guardado recuerda la p
 
 En la costa de los dos postes, **F10** activa el ciclo de la paleta EGA junto con el tramado. Para probar la paleta por separado en VGA, abre **F8**, pulsa **I** y después **7**. Cierra el menú y pulsa **Q**. Al pasar el ratón por una fila de inventario, el nombre se resalta en rojo claro. El fondo VGA no usa los dos índices que alternan. La opción se desactiva al salir de la sala y no se guarda.
 
-En la costa, la [subida al poste](../research/postes.md#reloj-de-la-sala-48) dura 78 pasos y la bajada 75. El enganche de la polea ocupa 33 pasos. El [trayecto por el cable](../research/postes.md#movimiento-del-traje-36) ocupa 105 pasos de ida y 120 de vuelta. La velocidad depende del tamaño del personaje y de la inclinación de cada tramo. El efecto 10 se detiene al llegar y en la ida se inicia el 12. Guybrush permanece en el extremo otros 15 pasos antes de recuperar el traje habitual. El juego admite guardar cuando vuelve a estar quieto.
+En la costa, la [subida al poste](../research/postes.md#reloj-de-la-sala-48) dura 78 pasos y la bajada 75. El enganche de la polea ocupa 33 pasos. El [trayecto por el cable](../research/postes.md#movimiento-del-traje-36) ocupa 105 pasos de ida y 120 de vuelta. La velocidad depende del tamaño del personaje y de la inclinación de cada tramo. La secuencia de los trajes 35 y 36 avanza cada tres pasos. La [pose de reposo](../research/postes.md#animación-y-sonidos) empieza al llegar. Tres pasos después se detiene el efecto 10 y en la ida se inicia el 12. Guybrush permanece en el extremo otros 15 pasos antes de recuperar el traje habitual. El juego admite guardar cuando vuelve a estar quieto.
 
 ## Inventario en la isla
 

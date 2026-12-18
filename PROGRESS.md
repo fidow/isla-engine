@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.116 · Animación del enganche y del cruce
+
+Se ajustó la cadencia de los trajes 35 y 36. La pose de reposo se inicia al alcanzar el extremo, tres pasos antes de detener el efecto 10. La [sonda del cruce](research/postes.md#animación-y-sonidos) contrasta 107 ciclos en ambos sentidos, las órdenes de los efectos 10 y 12 y las imágenes de los dos atlas con DISK05.LEC.
+
+Windows superó las 16 pruebas. Chromium confirmó el cruce en ambos sentidos, la puerta y la recarga desde el poste lejano. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA y con 0.62.115.
+
+Queda aplicar los desplazamientos acumulados de capa en el motor y el editor, y contrastar el sonido que se escucha en DOS.
+
 ## 0.62.115 · Trayecto de la polea
 
 La marcha del traje 36 sigue los seis tramos del mapa editable de la sala 48. La [sonda de LS 203](research/postes.md#movimiento-del-traje-36) registró 35 ciclos de ida y 40 de vuelta. La escala se mantiene en 40 al acercarse a la casa y varía en las tres zonas cercanas a la playa. Las muestras solo se usan en las pruebas.

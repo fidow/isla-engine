@@ -122,7 +122,7 @@ En la taberna se han recuperado [los avisos del cocinero y sus rutas al señalar
 
 En la tienda vudú se han recuperado los destellos, la sincronización de la esfera con las profecías y las [esperas de la puerta y la música](research/puerta_vudu.md). Queda comparar la duración de cada pausa y el resultado de interrumpir la consulta antes y después de que reaparezca la vidente.
 
-En la costa, la orden original se reanuda al [bajar del poste](research/postes.md). F8 permite probar la paleta de LS 200 del modo 14. Las [75 posiciones del traje 36](research/postes.md#movimiento-del-traje-36) se cotejan con la marcha de LS 203. Falta comparar la animación del traje y el audio con DOS.
+En la costa, la orden original se reanuda al [bajar del poste](research/postes.md). F8 permite probar la paleta de LS 200 del modo 14. Las [75 posiciones del traje 36](research/postes.md#movimiento-del-traje-36) se cotejan con la marcha de LS 203. Se comprobaron [las poses y las órdenes de sonido](research/postes.md#animación-y-sonidos). Falta acumular los desplazamientos entre capas en motor y editor, verificar las siluetas y cotejar el audio reproducido.
 
 En la [casa de Meathook](research/meathook.md) funcionan los doce verbos especiales y la retirada por el túnel. Falta comparar la posición exacta que inicia el retroceso de cámara y revisar las acciones propias de la puerta interior 477.
 

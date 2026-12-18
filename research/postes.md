@@ -69,7 +69,7 @@ El seguimiento del clic de LS 206 es parcial y se limita a las acciones conectad
 
 Ejecuta `python -B research/meathook.py` para contrastar las 16 zonas BX y las cuatro filas SA de DISK05.LEC con el mapa editable. Después, `python -B research/cable.py` compara la marcha original con las 75 muestras de `tests/pueblo.cpp`. Los dos ensayos requieren los archivos de referencia. El juego y sus pruebas nativas funcionan por separado.
 
-La sonda coloca BX en memoria y ejecuta DD57–DDA1 para crear las 200 escalas de la primera fila SA. Instala los parámetros de las dos ramas de LS 203 y ejecuta desde 00C2 hasta antes de 00D7. Se omite la carga visual en D80A y se salta el inicio del sonido. Desde 00D9 el despachador ejecuta la orden de marcha y la espera en 00E0. Tras cada actualización de actores de B81C se vuelve al despachador hasta que alcanza 00E4. No se inyectan posiciones intermedias.
+La sonda coloca BX en memoria y ejecuta DD57–DDA1 para crear las 200 escalas de la primera fila SA. Instala los parámetros de las dos ramas de LS 203 y ejecuta desde 00AF. Desde 00D9 el despachador ejecuta la orden de marcha y la espera en 00E0. Tras cada actualización de actores de B81C se procesa el dibujo y se vuelve al despachador hasta que alcanza 00F4. No se inyectan posiciones intermedias.
 
 | Salida | Zonas | Primera posición tras mover | Destino | Ciclos | Pasos a 30 Hz |
 |---|---|---|---|---:|---:|
@@ -79,3 +79,22 @@ La sonda coloca BX en memoria y ejecuta DD57–DDA1 para crear las 200 escalas d
 Para el actor 1 se leen X e Y en DS:3D1C y 3D90, zona en 4F55, escala en 38C4 y estado de marcha en 4DCF. El valor 8000 de escala consulta la tabla por Y. Las zonas 10 a 12 usan directamente 40. Las zonas 13 a 15 interpolan de 255 en y=21 a 50 en y=54.
 
 En C0BE se prepara un vector de velocidad con límites 16 y 4. En C22E se conserva la fracción de la posición, se desplaza la velocidad de punto fijo ocho bits a la derecha y se multiplica por la escala. Al alcanzar un vértice se inicia el siguiente segmento en el mismo ciclo. La asimetría procede de la cuantización y del cambio de escala. En el motor, `Pole::CableRide` reproduce la marcha de estas seis zonas contiguas. Los datos de prueba se cotejan cada tres pasos y durante las cinco cesiones posteriores a la llegada.
+
+## Animación y sonidos
+
+`python -B research/cable.py` carga CO 35 y CO 36 del quinto disco y coteja los índices de color, dimensiones, coordenadas y píxeles de los dos atlas. Ejecuta las órdenes de traje, orientación y marcha del guion, así como DAA6, que procesa las capas de cada imagen. La sonda intercepta DE47 tras calcular las coordenadas y antes del escalado y la escritura de vídeo. Las llamadas de audio se registran en 8148 y 0F55:7C92 y se omite la reproducción. El ensayo no mide la señal acústica ni la latencia.
+
+| Tramo | Hacia la casa | Hacia la playa |
+|---|---:|---:|
+| Enganche con pose 8 del traje 35 | 11 ciclos | 11 ciclos |
+| Movimiento con pose 2 del traje 36 | 34 ciclos | 39 ciclos |
+| Última actualización de marcha con pose 3 | 1 ciclo | 1 ciclo |
+| Pausa con pose 3 | 5 ciclos | 5 ciclos |
+
+La orientación es 3 en la ida y 2 en la vuelta. La pose 8 agota sus cinco imágenes y mantiene la última. Las secuencias de marcha y reposo comparten imágenes, pero la de reposo se reinicia desde la primera. El primer dibujo en el destino se hace antes de que WaitForActor permita continuar. El efecto 10 se solicita al comenzar el desplazamiento y se detiene tras 35 o 40 ciclos. Solo en la ida se solicita inmediatamente el efecto 12.
+
+### Desplazamientos entre capas
+
+`python -B research/capas_traje.py` ejecuta DDFC–DE47 para las 3.052 celdas de 120 trajes con un desplazamiento inicial de prueba. Primero suma los acumuladores a las coordenadas de la celda. Después suma dx al acumulador horizontal y resta dy al vertical para la siguiente capa. Hay 184 celdas con desplazamiento. Un recuento estático localiza 315 acciones en 21 trajes con una de estas celdas antes de otra capa. Las capas heredadas de acciones anteriores pueden ampliar este conjunto.
+
+En el traje 36, la capa 4 puede mover las capas siguientes hasta dos píxeles hacia arriba o uno hacia abajo antes de escalar. Las coordenadas calculadas a partir del JSON coinciden con la sonda. En 0.62.116 la estructura Cell del motor aún descarta dx y dy y el editor tampoco aplica la suma. La verificación de la cadencia no implica que las siluetas sean idénticas.
