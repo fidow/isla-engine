@@ -678,7 +678,81 @@ static int entradaCuevas(){
     }
     return 0;
 }
+static int serieEntradas(bool reload){
+    using namespace lookout::debug;
+    using namespace lookout::departure;
+    auto game=create(destinations[MazeStart]);
+    for(int i=0;i<128;++i){
+        auto& m=game->landing.atlas.caves;
+        Catacombs::ProbeTrace trace;
+        int previous=int(m.probeFacing);
+        m.enter(game->hero,game->location,game->landing.atlas.tribe.guide,&trace);
+        std::printf("%d %d %d %d %d %d %u %u %d",previous,int(m.probeFacing),
+                    m.left,m.right,m.entry,m.target,unsigned(m.random.first),
+                    unsigned(m.random.second),m.probeTicks);
+        for(auto attempt:trace)std::printf(" %d %d %d %d %d",attempt.start,attempt.id,
+            attempt.duration,attempt.delivery,int(attempt.accepted));
+        std::puts("");
+        for(int tick=0;tick<2000&&(m.walking(game->hero)||m.searching()||m.hintDelay);++tick){
+            game->step();
+            if(!game->landing.text.empty())game->skip();
+        }
+        if(m.walking(game->hero)||m.searching()||m.hintDelay)return 2;
+        if(reload){
+            auto saved=lookout::saveGame(*game);
+            auto copy=lookout::loadGame(saved);
+            if(!copy||copy->landing.atlas.caves.probeFacing!=m.probeFacing||
+               copy->landing.atlas.caves.random!=m.random||copy->landing.atlas.caves.target!=m.target){
+                std::fprintf(stderr,"Entrada %d, piezas %d y %d, puerta %d\n",i,m.left,m.right,m.entry);
+                return 3;
+            }
+            game=std::move(copy);
+        }
+    }
+    return 0;
+}
+static int verbosCuevas(bool dump){
+    using namespace isla;
+    using namespace lookout::departure;
+    using enum Verb;
+    for(int id:{507,508,509,510,538}){
+        for(auto verb:{Open,Close,Push,Pull,Walk,Take,Talk,Give,Use,Look,TurnOn,TurnOff}){
+            Catacombs m;
+            m.left=id==507?4:1;m.right=id==510?12:id==507?13:11;
+            m.side=m.entranceSide(id);m.target=id;m.equipped=true;m.progress=5;
+            m.rebuild();
+            auto door=m.door(id);
+            if(!door)return 1;
+            Actor hero{navigator,door->approach,Front,{}};
+            Dialogue text;
+            auto room=lookout::Location::Maze;
+            auto before=m.random;
+            m.finish(hero,room,id,verb,text,true);
+            int action=0;
+            if(room==lookout::Location::Cliff){
+                if(!text.empty()||m.progress!=6)return 1;
+                action=2;
+            }else{
+                if(room!=lookout::Location::Maze||text.empty()||m.progress!=5||m.target!=id||
+                   m.random!=before||hero.pos!=door->approach)return 1;
+                if(text.current().text==lines.at("mazeCave").front())action=1;
+                else{
+                    Dialogue expected;
+                    lookout::refusal(expected,verb);
+                    if(expected.empty()||text.current().text!=expected.current().text)return 1;
+                }
+            }
+            if(dump)std::printf("%d %d\n",id,action);
+            if(action!=(verb==Look?int(id!=507&&id!=508):verb==Walk||id==538?2:0))return 1;
+        }
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--verbos-cuevas")return verbosCuevas(true);
+    if(argc==1&&verbosCuevas(false)){std::fputs("Verbos de las cuevas\n",stderr);return 1;}
+    if(argc==2&&std::string_view(argv[1])=="--serie-entradas")return serieEntradas(false);
+    if(argc==2&&std::string_view(argv[1])=="--serie-guardados")return serieEntradas(true);
     if(argc==2&&std::string_view(argv[1])=="--entrada-cuevas")return entradaCuevas();
     if(argc==2&&std::string_view(argv[1])=="--intercalado-cuevas")return intercaladoCuevas();
     if(argc==2&&std::string_view(argv[1])=="--relevo-cuevas")return marchaCuevas(true,true,true);

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.188 · Verbos de las cuevas y orientación de la guía
+
+Solo «Ir a» activa las cuatro puertas móviles. La fija conserva su comportamiento especial. Se contrastaron [60 combinaciones de puerta y verbo](research/laberinto.md#verbos-de-las-puertas) y [128 entradas consecutivas](research/laberinto.md#orientación-entre-entradas) con y sin recarga. Conservar la orientación del actor auxiliar afecta a 66 de las esperas medidas.
+
+Windows superó las 20 pruebas. Los dos finales conservan las salas y los tiempos de 0.62.187. Windows y web coinciden en VGA y EGA. Se verificaron también las 58 entradas con el primer movimiento y las 256 entradas de la prueba de posesión de la cabeza.
+
 ## 0.62.187 · Entrar con y sin la cabeza del navegante
 
 La búsqueda de una pista se inicia al entrar si Guybrush tiene la cabeza, aunque no la lleve en la mano. Cada intento usa la posición de Guybrush en ese momento del paseo. La [comparación de entradas](research/laberinto.md#la-primera-pista-al-entrar) cubre 256 entradas, las 24 combinaciones de piezas con puertas móviles y 290 intentos. La prueba ampliada de 1.024 recorridos con guardado y carga llegó al acantilado.

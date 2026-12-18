@@ -32,7 +32,7 @@ def probe(active, start, end, candidate, facing):
     return len(row["frames"]), row["accepted"], row["frames"][-1][2]
 
 
-def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=None):
+def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=None, initial_facing=2):
     cpu, records, run, word, _ = message_clock(draw=True)
     segments = {n: 0x4000+0x80*(n-200) for n in (200, 201, 202, 203, 206, 208, 209)}
     for n, segment in segments.items():
@@ -41,7 +41,7 @@ def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=Non
     east = x >= 320
     group = pieces[left-1]["group"]
     active = {0, 1, 3, *pieces[left-1]["areas"], *pieces[right-1]["areas"]}
-    facing = 2
+    facing = initial_facing
     until = 0
 
     def w(addr, value):
@@ -146,7 +146,8 @@ def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=Non
     else:
         raise ValueError(events)
     state = tuple(unpack("<I", cpu.mem_read(DS+i, 4))[0] for i in (0x544c, 0x5564))
-    return (variable(166), variable(167), variable(163), *state), events
+    result = (variable(166), variable(167), variable(163), *state)
+    return (result if arrival is None else (*result, facing)), events
 
 
 def cases(rows):

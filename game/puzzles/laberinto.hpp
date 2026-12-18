@@ -574,8 +574,13 @@ struct Catacombs {
     void finish(Actor& hero,L& room,int id,Verb order,Dialogue& text,bool ownsGuide){
         if(room==L::Cliff){if(id==745)back(hero,room);return;}
         if(auto d=detail(id)){inspect(*d,order,hero.pos,text);return;}
-        if(order==Verb::Look)VillageVisit::say(text,"mazeCave");
-        else if(equipped&&!probeTicks&&target==id){
+        // OC 507/508 sólo definen Ir a. OC 509/510 añaden Mirar.
+        // OC 538 usa la entrada comodín 255 para el paso al laberinto.
+        if(order==Verb::Look&&(id==509||id==510||id==538)){
+            VillageVisit::say(text,"mazeCave");return;
+        }
+        if(order!=Verb::Walk&&id!=538){refusal(text,order);return;}
+        if(equipped&&!probeTicks&&target==id){
             if(++progress==6){
                 room=L::Cliff;hintDelay=returnEdge=0;clearSearch();stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
                 hero.facing=Right;target=entry=side=0;

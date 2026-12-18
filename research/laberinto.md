@@ -308,7 +308,25 @@ El índice 0O de 000.LFL contiene 00 10 00 0F para el objeto 311. Su propietario
 
 LS 204 sitúa al protagonista en la puerta 538 y lo envía a (585,53). LS 208 consulta su posición cada vez que prueba un candidato. Si el primer intento apunta a la propia puerta, origen y destino coinciden en (611,53). La rutina BD0C termina en BE3E con una orden de giro. El actor 9 pasa de frente a derecha en el primer ciclo, termina en el segundo y LS 206 lee la respuesta en el tercero. Los intentos posteriores parten de la posición alcanzada durante el paseo.
 
-La sonda ejecuta los intervalos de selección de EN, LS 200, LS 201 y LS 204. Simula las consultas de estado mediante las capas de las piezas y repite la entrada al faltar puertas móviles, sin hacer la transición de SC 106. Suministra el propietario para ejecutar la condición de EN y mide LS 206 y LS 208 con el mismo método que en los cruces. Cada entrada comienza con el actor auxiliar de frente. No reproduce la continuidad de su orientación entre salas ni las órdenes del jugador durante la búsqueda.
+La sonda ejecuta los intervalos de selección de EN, LS 200, LS 201 y LS 204. Simula las consultas de estado mediante las capas de las piezas y repite la entrada al faltar puertas móviles, sin hacer la transición de SC 106. Suministra el propietario para ejecutar la condición de EN y mide LS 206 y LS 208 con el mismo método que en los cruces. En estas dos series cada entrada comienza con el actor auxiliar de frente.
+
+### Orientación entre entradas
+
+El mismo comando ejecuta otras 128 entradas con el objeto 311. La inicialización general en 08D8 deja al actor 9 de frente. La operación de reinicio de LS 208 en 98B0 conserva la orientación en los cuatro casos medidos. EX de la sala 39 retira al actor 12 y detiene los efectos de paleta. SC 106 recarga la sala sin una orden explícita de giro para el actor 9.
+
+La comparación pasa la orientación final de cada búsqueda al siguiente intento de entrada junto con el estado del generador y el grupo. El actor empieza 66 veces a la derecha, 38 de espaldas, 20 a la izquierda y cuatro de frente. Reiniciarlo de frente cambiaría la espera en 66 entradas. El motor ya conservaba la orientación. Se compara la secuencia de piezas, entradas, objetivos, registros y tiempos con `--serie-entradas` y con `--serie-guardados`. Esta última guarda y carga tras cada búsqueda. Las entradas son llamadas consecutivas a la rutina de sala con las búsquedas terminadas. No se simulan las acciones intermedias de una partida ni la interrupción de un intento en curso.
+
+### Verbos de las puertas
+
+La prueba `--verbos-cuevas` compara los doce verbos de SC 22 con las tablas de los cinco objetos en los discos. El punto de partida es la orden formada, con Guybrush al alcance de la puerta. Se comprueba cada respuesta y, para detectar cambios de progreso indebidos, se prepara el destino correcto tras cinco aciertos.
+
+| Objeto | Mirar | Ir a | Otros verbos de la prueba |
+| --- | --- | --- | --- |
+| 507 y 508 | Respuesta general de SC 3 | LS 205 | SC 3 |
+| 509 y 510 | Oscura y siniestra. | LS 205 | SC 3 |
+| 538 | Oscura y siniestra. | LS 205 | LS 205 por la entrada 255 |
+
+En 538 el verbo 90 tiene su propia entrada en 0023. No pertenece a los doce verbos de la prueba. Las respuestas generales no consumen sorteos ni alteran la sala, el progreso o el destino. La prueba no verifica la formación de órdenes con dos objetos en la interfaz.
 
 ## La guía durante el cambio de pieza
 

@@ -75,18 +75,18 @@ def select(previous, state, owns):
     return left, right, entry, state, bool(scripts)
 
 
-def arrival(previous, state, owns):
+def arrival(previous, state, owns, facing=2):
     left, right, entry, state, search = select(previous, state, owns)
     if not search:
-        return (left, right, entry, 0, *state, 0), []
+        return (left, right, entry, 0, *state, 0), [], facing
     origin = doors(left, right)[entry]
     path = [origin]
     if entry == 538:
         active = {0, 1, 3, *pieces[left-1]["areas"], *pieces[right-1]["areas"]}
         row = trial(active, scales, origin, (585, 53), 255, 2, (8, 2), probe=False)
         path = [row["start"][:2]]+[sample[:2] for sample in row["frames"]]
-    result, events = measure(left, right, *path[0], entry, 0, 0, state, arrival=path)
-    return (left, right, entry, *result[2:], *timing(events)), events
+    result, events = measure(left, right, *path[0], entry, 0, 0, state, arrival=path, initial_facing=facing)
+    return (left, right, entry, *result[2:5], *timing(events)), events, result[5]
 
 
 def cases():
@@ -94,10 +94,65 @@ def cases():
         previous = 0
         state = (0xa943de35, 0x37a9ed27)
         for _ in range(128):
-            result, events = arrival(previous, state, owns)
+            result, events, _ = arrival(previous, state, owns)
             yield (previous, *state, owns), result, events
             previous = pieces[result[0]-1]["group"]
             state = result[4:6]
+
+
+def series():
+    from comparar_sonda import initialization
+    initialization()
+    previous, facing = 0, 2
+    state = (0xa943de35, 0x37a9ed27)
+    for _ in range(128):
+        result, events, new_facing = arrival(previous, state, True, facing)
+        yield (facing, new_facing, *result), events
+        previous = pieces[result[0]-1]["group"]
+        state = result[4:6]
+        facing = new_facing
+
+
+def compare_series(exe, independent):
+    rows = list(series())
+    require(len(rows) == 128 and {r[0] for r, _ in rows} == set(range(4)), "orientaciones")
+    for mode in ("--serie-entradas", "--serie-guardados"):
+        result = subprocess.check_output([exe, mode], text=True)
+        for i, ((expected, events), line) in enumerate(zip(rows, result.splitlines(), strict=True)):
+            actual = tuple(map(int, line.split()))
+            require(actual == expected, (mode, i, expected, actual, events))
+    changed = sum(row[8] != ref[6] for (row, _), (_, ref, _) in zip(rows, independent, strict=True))
+    print(f"OK {len(rows)} entradas consecutivas con y sin recarga, {changed} esperas distintas al reiniciar el rumbo")
+
+
+def compare_verbs(exe):
+    from bloques import index_disks
+    records = index_disks(ROOT/"MONKEY")
+    # SC 22, en el orden de isla::Verb. Se compara la resolución en la
+    # puerta, una vez formada la orden y completada la aproximación.
+    verbs = (1, 2, 6, 7, 10, 11, 13, 3, 8, 9, 4, 5)
+    expected = []
+    for door in (507, 508, 509, 510, 538):
+        code = records[39, f"OC_{door:04}"][2]
+        offsets = {}
+        pos = 19
+        while code[pos]:
+            offsets[code[pos]] = int.from_bytes(code[pos+1:pos+3], "little")
+            pos += 3
+        for verb in verbs:
+            offset = offsets.get(verb, offsets.get(255))
+            if offset is None:
+                action = 0  # SC 3
+            elif code.startswith(b"\xd8\x0fOscura y siniestra.\0", offset):
+                action = 1
+            else:
+                require(code.startswith(bytes.fromhex("0a cd 81 07 00 ff"), offset), (door, verb))
+                action = 2  # LS 205
+            expected.append((door, action))
+    output = subprocess.check_output([exe, "--verbos-cuevas"], text=True)
+    actual = [tuple(map(int, line.split())) for line in output.splitlines()]
+    require(actual == expected, (expected, actual))
+    print(f"OK {len(expected)} combinaciones de puerta y verbo")
 
 
 def compare(exe):
@@ -114,6 +169,8 @@ def compare(exe):
     require(len(pairs) == 24 and entrances == {507, 508, 509, 510, 538}, (pairs, entrances))
     require(attempts == 290, attempts)
     print(f"OK {len(rows)} entradas, {len(pairs)} parejas, {len(entrances)} puertas y {attempts} intentos")
+    compare_series(exe, rows[128:])
+    compare_verbs(exe)
 
 
 if __name__ == "__main__":
