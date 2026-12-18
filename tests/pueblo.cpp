@@ -3340,6 +3340,20 @@ int main(int argc,char** argv){
     CHECK(game.training.topics&gym::Training::signRead);
     save();
     checkTrainerDoor(game);
+    {
+        auto visit=loadGame(saveGame(game));
+        CHECK(visit);
+        visit->training.begin();
+        visit->skip();
+        for(int i=0;i<9;++i)visit->step();
+        CHECK(visit->training.menu==gym::Training::Menu::Request);
+        auto state=visit->training.record.scriptRandom;
+        visit->skip();
+        for(int i=0;i<12;++i)visit->step();
+        CHECK(!visit->training.active()&&!visit->training.paid);
+        auto again=loadGame(saveGame(*visit));
+        CHECK(again&&again->training.record.scriptRandom==state);
+    }
     walk(135,73,true,90);
     CHECK(game.training.active());
     game.skip();
@@ -5870,6 +5884,28 @@ int main(int argc,char** argv){
             if(a.id<666||b.id<666)continue;
             Point from=nearest(room.map,a.approach).point,to=nearest(room.map,b.approach).point;
             CHECK(from==to||!route(room.map,from,to).empty());
+        }
+    }
+    {
+        using M=gym::Training::Menu;
+        for(auto menu:{M::Request,M::Resolve,M::Price,M::Sword,M::Farmer,M::Skewer}){
+            gym::Training prompt;
+            prompt.menu=menu;
+            Actor student{guybrush,{134,123},Right};
+            audio::Effects audio;
+            isla::ScriptRandom expected;
+            prompt.advance(student);
+            for(int t=0;t<30;++t){
+                if(t%3==0)expected(2);
+                CHECK(prompt.record.scriptRandom==expected);
+                prompt.step(student,audio);
+            }
+            Purse coins;
+            prompt.select(0,coins,true,true);
+            CHECK(!prompt.pages.empty()&&prompt.choiceTicks==0);
+            auto chosen=prompt.record.scriptRandom;
+            prompt.step(student,audio);
+            CHECK(prompt.record.scriptRandom==chosen);
         }
     }
     gym::Training tuition;

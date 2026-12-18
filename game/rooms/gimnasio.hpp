@@ -12,7 +12,7 @@ struct Training {
     enum class Menu {Closed, Knocking, StepAside, Opening, Closing, Request, Resolve, Price, Sword, Enter, Farmer, Skewer, EndLesson, ReturnOutside, Done};
     Menu menu=Menu::Closed;
     bool doorOpen=false;
-    int knockTick=0,doorTicks=0;
+    int knockTick=0,doorTicks=0,choiceTicks=0;
     static constexpr Point aside{113,87};
     static constexpr int cycle=3,turnSteps=2*cycle,openPause=15;
     void closeDoor(){
@@ -37,7 +37,7 @@ struct Training {
     }
     void begin(){
         using enum Cue;
-        repetitions=0;refused=false;
+        repetitions=0;refused=false;choiceTicks=0;
         firstVisit=!knocked;
         knocked=true;knockTick=doorTicks=0;menu=Menu::Knocking;
         if(firstVisit)say(knock,true);
@@ -83,6 +83,7 @@ struct Training {
         using enum Cue;
         auto items=options(purse.balance,hasSword,knowsMaster);
         if(n<0||n>=int(items.size()))return;
+        choiceTicks=0;
         auto key=items[n];
         say(key,true);
         switch(key){
@@ -288,7 +289,15 @@ struct Training {
     void advance(Actor& hero){
         using enum Cue;
         if(!pages.empty())return;
-        if(menu==Menu::Enter){
+        // SC 57, 0345, 08BF, 0BB6, 0E3F, 18CA y 1B9E. Cada espera
+        // sortea antes de ceder, aunque el valor no elija la respuesta.
+        if(menu==Menu::Request||menu==Menu::Resolve||menu==Menu::Price||
+           menu==Menu::Sword||menu==Menu::Farmer||menu==Menu::Skewer){
+            if(!choiceTicks){
+                record.scriptRandom(2);
+                choiceTicks=cycle;
+            }
+        }else if(menu==Menu::Enter){
             menu=Menu::Farmer;
             lesson();
         }else if(menu==Menu::EndLesson){
@@ -303,6 +312,7 @@ struct Training {
         }
     }
     void step(Actor& hero,audio::Effects& effects){
+        if(choiceTicks>0)--choiceTicks;
         if(menu==Menu::ReturnOutside){
             if(++outsideTicks==cycle){
                 doorOpen=false;

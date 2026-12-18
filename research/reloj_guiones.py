@@ -273,4 +273,127 @@ def verify(program=None):
             require(a==b,(a,b))
         print('Coinciden 1200 ciclos de ataque, órdenes y sonido con tres ranuras anteriores libres')
 
+    # Cada menú sortea al entrar y tras cada ciclo sin respuesta.
+    for start in (0x345,0x8bf,0xbb6,0xe3f,0x18ca,0x1b9e):
+        cpu.mem_write(DS+0x6052,bytes(20))
+        install(4,57,lesson[:start+10]+bytes([0x80]),start-5)
+        cpu.mem_write(DS+0x544c,pack('<I',0xa943de35))
+        cpu.mem_write(DS+0x5564,pack('<I',0x37a9ed27))
+        for tick in range(11):
+            if tick==10:word(0x7730+386,120)
+            run(0x649c,0x64d7)
+            require(read(0x6012)==start+(11 if tick==10 else 5),(start,tick,read(0x6012)))
+            if tick==0:require(read(0x7730+200)==0,'primer sorteo')
+            if tick==9:state=read(0x544c,4),read(0x5564,4)
+        require(state==(2609424047,1305466667),'diez sorteos')
+        require(state==(read(0x544c,4),read(0x5564,4)),'sorteo extra al elegir')
+    print('Seis menús, diez ciclos de espera',state)
+
+    # Conservar una única tabla de ranuras desde SC 2 hasta la última estocada.
+    import re
+    scripts={}
+    skip={}
+    def add(number,room,name):
+        key=room,name
+        data=records[key][2]
+        scripts[number]=data[0 if name.startswith('OC') else 7 if name.startswith('LS') else 6:]
+        path=next((ROOT/'src/salas').glob(f'*/LE/LF_{room:04d}/**/{name}.sc'))
+        lines=re.findall(r'^([0-9A-F]{4}): *(.*)$',path.read_text('latin1'),re.M)
+        for (addr,op),(after,_) in zip(lines,lines[1:]):
+            if op.startswith(('print','WaitForActor','WaitForMessage','ActorOps','animateCostume','walkActor','putActor','drawObject','setState','startSound','InitCharset','VerbOps','Userput','Cursor','cutscene','endCutscene','endOverride','Resource','RoomColor','lights','doSentence','setOwnerOf','setObjectName')):
+                skip[number,int(addr,16)]=int(after,16)
+    for n in (5,6,7,11,12,17,32):add(n,10,f'SC_{n:04d}')
+    add(57,43,'SC_0057')
+    add(110,88,'SC_0110')
+    add(497,38,'OC_0497')
+    scripts[592]=door
+    for r in (43,76,60):
+        add(r+100,r,'EN')
+        add(r+110,r,'EX')
+    for r in (43,76):add(r+200,r,'LS_0200')
+    # Adaptar loadRoom a llamadas a las salidas y entradas sin cambiar la
+    # longitud de las instrucciones del guion principal.
+    room=43
+    rooms=[]
+    bridge={}
+    script=bytearray(lesson[:0x14bc]+bytes([0x80]))
+    for addr,target in [(0x578,76),(0x76a,43),(0x100f,60),(0x1405,0),(0x142c,60),(0x1478,0),(0x14a3,60)]:
+        bridge[addr]=(len(script),target)
+        for n in [7]+([room+110] if room else [])+[5]+([target+100] if target else [])+[6]:
+            script.extend([0x0a,n,255])
+        script.extend(bytes([0x18])+pack('<h',addr+2-len(script)-3))
+        room=target
+    scripts[57]=bytes(script)
+    room=43
+    cpu.mem_write(0x4f100,scripts[497])
+    def resolve(cpu,addr,size,user):
+        if read(0x60ca+2*read(0x6000,1))==57:
+            word(0x38de,0x4f10)
+            cpu.reg_write(UC_X86_REG_AX,0)
+    def code(cpu,addr,size,user):
+        i=read(0x6000,1)
+        n=read(0x60ca+2*i)
+        if n==200:n+=room
+        if n in scripts:cpu.mem_write(BASE+i*8192,scripts[n])
+    def display(cpu,addr,size,user):
+        nonlocal room
+        i=read(0x6000,1)
+        n=read(0x60ca+2*i)
+        if n==200:n+=room
+        pc=read(0x6f5a)-1
+        target=None if n==57 and pc>=0x14bc else skip.get((n,pc))
+        if pc==0 and n in (243,276,110,32):starts.append(n)
+        if n==57:
+            if pc in bridge:
+                target,room=bridge[pc]
+                rooms.append(room)
+            if pc in (0x57b,0x1016):target=pc+5
+            if pc in (0xb56,0xcec,0xde4,0x131e):
+                word(0x7730,int(pc==0xcec))
+                target=pc+(4 if pc==0x131e else 5)
+            if pc in (0x34a,0x8c4,0xbbb,0xe44):
+                answers.append(pc)
+                word(0x7730+386,120)
+        if target is not None:
+            word(0x6f5a,target)
+            cpu.reg_write(UC_X86_REG_IP,0x652a)
+    cpu.hook_add(UC_HOOK_CODE,resolve,begin=0xaa56,end=0xaa56)
+    cpu.hook_add(UC_HOOK_CODE,code,begin=0x65b8,end=0x65b8)
+    cpu.hook_add(UC_HOOK_CODE,display,begin=0x6526,end=0x6526)
+    cpu.mem_write(DS+0x6052,bytes(20))
+    slot(1,23)
+    cpu.mem_write(DS+0x6053,bytes([1]))
+    install(2,2,sentence,0x395)
+    word(0x6240+68,1)
+    word(0x6240+70,592)
+    word(0x6240+72,0)
+    word(0x7730+388,100)
+    word(0x7730+2,1)
+    word(0x7736,0)
+    word(0x7756,6)
+    level=6
+    answers=[]
+    moves.clear()
+    hits.clear()
+    starts=[]
+    calls.clear()
+    until=0
+    for tick in range(500):
+        if tick>=until:word(0x7736,0)
+        if tick:
+            word(0x2ed0,24)
+            run(0x3e8,0x423)
+        run(0x649c,0x64d7)
+        if read(0x6012)==0x14bd:break
+    require(read(0x6012)==0x14bd,'última estocada')
+    require(rooms==[76,43,60,0,60,0,60],rooms)
+    require(answers==[0x34a,0x8c4,0x8c4,0x8c4,0xbbb,0xe44],answers)
+    require(starts==[243,32,276,276,32,32,32,32,32,110,110],starts)
+    require(read(0x7730+388)==70,'pago de 30')
+    require([m[1] for m in moves]==[1]*5+[2]*20+[1]*2,moves)
+    require(all(i==1 for t,i,n in calls) and calls,calls)
+    require([t for t,s in hits]==[m[0]+j for m in moves for j in range(6)],hits)
+    require(moves[24][0]-moves[5][0]==19*6,'ritmo de la máquina')
+    print('Desde la puerta hasta la última estocada. Seis respuestas, siete cargas y 27 ataques')
+
 if __name__=='__main__':verify(sys.argv[1] if len(sys.argv)>1 else None)

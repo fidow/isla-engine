@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.142 · Espera de respuestas en el gimnasio
+
+[Los seis menús de SC 57](research/reloj_guiones.md#elecciones-del-gimnasio-y-estado-del-azar) avanzan el generador de azar cada ciclo de espera. Se conserva el estado al abandonar el gimnasio sin pagar. El ensayo continuo de la ruta de pago mantiene los seis ciclos por movimiento al pasar de la puerta a la clase con entradas y salidas de sala instrumentadas.
+
+Windows superó las 18 pruebas. Chromium confirmó la clase, ambas cartelas, sonido, guardado y migración. Los 507 cambios de sala y sus tiempos coinciden entre Windows y web con las dos paletas. Frente a 0.62.141 cada recorrido añade dos regresos a casa de Carla y conserva el resto de la secuencia. Se visitan 87 de 87 ubicaciones.
+
+Queda medir la entrega de las respuestas por SC 14 y los reintentos tras rechazar la clase.
+
 ## 0.62.141 · Ejercicios de espada desde la orden de abrir
 
 [La prueba de la orden completa](research/reloj_guiones.md#desde-la-orden-de-abrir-hasta-los-ejercicios) muestra que la puerta, el control de los verbos y la orden dejan tres ranuras libres al iniciar la clase. El motor encadena los movimientos cada seis ciclos y conserva la pausa adicional del último. Los veinte ataques de la máquina duran doce segundos.

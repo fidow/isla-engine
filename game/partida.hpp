@@ -370,8 +370,8 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(g.challenged&&!g.knocked)||((room==43||room==60||g.knocked)&&!t.paid))return {};
         if(version==8&&g.trained)g.record.known.lesson();
         if(!duel::readRoad(in,game->road,room==85,g.trained))return {};
-        // El vigía y el rescate pueden preceder a la clase y a los viajeros.
-        if(!g.record.valid(g.trained,m.met||game->road.visits>=4||cell.idol))return {};
+        // El vigía, el rescate y las opciones de la puerta pueden consumir azar antes de entrenar.
+        if(!g.record.valid(g.trained,m.met||game->road.visits>=4||cell.idol||g.knocked))return {};
     }else if(room==43||room==60||room==57)return {};
     if(version>=7){
         auto& store=game->shop;
