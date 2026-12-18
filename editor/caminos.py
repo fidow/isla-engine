@@ -89,8 +89,10 @@ def walk_frames(room,path,speed_x=8,speed_y=2,*,limit=None):
         scale=areas[index]['scale']
         if scale&32768:
             a,low,b,high=room['scaling'][scale&32767]
-            # Room::actorScale trunca la división hacia cero, incluso al subir.
-            scale=a if low==high else max(1,min(255,a+int((y-low)*(b-a)/(high-low))))
+            # DD67–DD97 conserva la palabra baja y divide hacia cero.
+            def word(value):return (value+32768)%65536-32768
+            delta=word((y-low)*(b-a))
+            scale=a if low==high else max(0,min(255,word(a+int(delta/(high-low)))))
         return [x,y,facing,scale]
 
     x,y=path[0]

@@ -1,11 +1,16 @@
 #pragma once
-#include "engine/animation/actor.hpp"
+#include "engine/animation/walk.hpp"
 #include "engine/core/sequence.hpp"
 #include "engine/core/script_clock.hpp"
 #include "recursos.hpp"
 namespace lookout {
 class Mirador {
     static constexpr int top=16;
+    isla::WalkCycle approach;
+    int heroScale()const{
+        auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
+        return scene.actorScale(area,hero.pos.y);
+    }
     // 0A353 y 0A43F. El texto centrado queda limitado por el borde más cercano.
     int speechCenter()const{return std::clamp(speaker->pos.x,80,240);}
     int speechWidth()const{
@@ -79,6 +84,7 @@ public:
         line.clear();
         remaining=0;
         guard.facing=Left;
+        approach={};hero.walkFrame=-1;
         hero.path.clear();
         hero.pose=0;
         hero.pos=nearest(walkmap,hero.pos).point;
@@ -89,12 +95,13 @@ public:
             return;
         }
         if(p.y>=top&&p.y<top+background.height){
+            approach={};hero.walkFrame=-1;
             hero.walk(walkmap,{p.x,p.y-top});
             stairsReached=false;
         }
     }
     void step(){
-        hero.step();guard.step();fire.step();
+        approach.step(hero,heroScale());guard.step();fire.step();
         if(!freeWalk)openingScene.advance();
     }
     void draw(){
@@ -103,7 +110,7 @@ public:
         int scale=scene.actorScale(area,hero.pos.y);
         fire.render(screen,top,128,false);
         guard.render(screen,top,239,true,speaker==&guard);
-        hero.render(screen,top,std::clamp(scale,1,255),area.depth,speaker==&hero);
+        hero.render(screen,top,scale,area.depth,speaker==&hero);
         if(speaker)screen.speech(line,speechCenter(),speaker->pos.y+top-51,speaker==&hero?15:7,
                                  Screen::TextAnchor::Bottom,speechWidth());
     }

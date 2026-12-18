@@ -95,7 +95,11 @@ struct Room {
     int actorScale(const Area& area,int y)const{
         if(!(area.scale&32768))return area.scale;
         const auto& [a,low,b,high]=scaling.at(area.scale&32767);
-        return low==high?a:std::clamp(a+(y-low)*(b-a)/(high-low),1,255);
+        if(low==high)return a;
+        // DD67–DD97. El producto pierde la palabra alta antes de la división.
+        auto signedWord=[](std::int64_t n){return int(std::int16_t(n));};
+        int delta=signedWord((std::int64_t(y)-low)*(std::int64_t(b)-a));
+        return std::clamp(signedWord(a+delta/(high-low)),0,255);
     }
 };
 }

@@ -1,5 +1,17 @@
 # Compilar y jugar con el motor independiente
 
+## Escala por profundidad y movimiento del mirador
+
+El campo `scale` de cada zona puede indicar una escala fija o seleccionar con el bit 15 una fila de `scaling`. Cada fila contiene la escala inicial, la altura inicial, la escala final y la altura final. El motor y el editor calculan el valor a la altura de los pies. La interpolación conserva los 16 bits bajos del producto con signo, divide truncando hacia cero, suma la escala inicial y limita el resultado entre 0 y 255. En la tabla del cable de la sala 48, la altura 180 da 0 y la 181 da 255 por el desbordamiento de la multiplicación. Son alturas de prueba fuera del fondo visible. Las filas con ambas alturas iguales quedan sin rellenar en DOS y ninguna zona original las usa.
+
+En la introducción del mirador, cada tres pasos a 30 Hz se actualiza la marcha con la escala de la altura anterior al movimiento. El dibujo usa la altura resultante. Se conservan las fracciones dentro del tramo y se reinician al pasar al siguiente. En el editor se comparte el cálculo de escala, pero la vista previa general de rutas sigue utilizando su propio ritmo.
+
+[La comparación de profundidad](../research/profundidad.py) lee los bloques SA y ejecuta DD5D–DDA1 de la copia de referencia. Contrasta las 200 alturas de cada una de las 42 tablas variables con C++ y Python. Para el movimiento usa C442–C467 dentro del avance original con la tabla de la sala 38 y los puntos de paso del motor. Comprueba las posiciones en los 210 pasos de las cuatro caminatas. La elección de fronteras por el planificador de DOS se investiga por separado.
+
+```powershell
+python -B research/profundidad.py build/isla-windows-x64/Release/prueba.exe
+```
+
 ## Velocidad del texto
 
 Usa **+** para leer más rápido o **−** para leer más despacio. La marca del indicador se desplaza entre diez posiciones, de izquierda a derecha. Cada sesión comienza en la séptima. El cambio se aplica a la siguiente página automática del mirador o de la cola de diálogos. Las secuencias con una duración explícita conservan sus tiempos. La preferencia se mantiene al reiniciar una partida con R o cargar otra durante la sesión. Al cerrar el programa o recargar la web vuelve al valor inicial.

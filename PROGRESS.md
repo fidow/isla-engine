@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.135 · Movimiento con profundidad en el mirador
+
+La introducción aplica la escala de la altura actual a la velocidad de cada tramo. [La comparación con DOS](research/profundidad.py) verifica las 42 tablas variables en 8.400 alturas del motor y del editor, además de los 210 pasos de las cuatro caminatas con la ruta del motor.
+
+Windows superó las 17 pruebas. Chromium comprobó el editor de caminos y los dos modos de color. Las 25 páginas del mirador conservan los tiempos y los saltos de línea de DOS. Los 495 cambios de sala coinciden en Windows y web con las dos paletas. La introducción dura 69 pasos más que en 0.62.134 y el resto de intervalos se mantiene.
+
+Queda contrastar la elección de puntos de paso del mirador con el planificador original y extender la marcha a otras salas.
+
 ## 0.62.134 · Entrega de la respuesta en el embarque
 
 Guybrush termina su frase y pasan dos ciclos antes de la contestación. Los clics repetidos no eliminan la pausa. El generador sigue avanzando durante la voz y la espera. [La prueba de SC 14](research/elecciones_embarque.py) comprueba las cuatro opciones con cuatro duraciones de mensaje en el intérprete original.

@@ -5,6 +5,18 @@
 int main(int argc,char** argv){
     const bool timings=argc==2&&std::string_view(argv[1])=="--tiempos";
     using namespace lookout;
+    const bool positions=argc==2&&std::string_view(argv[1])=="--pasos";
+    if(argc==2&&std::string_view(argv[1])=="--escalas"){
+        Room sample=lookout::scene;
+        Area area{};area.scale=32768;
+        int a,y0,b,y1;
+        while(std::cin>>a>>y0>>b>>y1){
+            sample.scaling={{a,y0,b,y1}};
+            for(int y=0;y<200;++y)std::cout<<sample.actorScale(area,y)<<' ';
+            std::cout<<'\n';
+        }
+        return 0;
+    }
     using Speed=isla::TextSpeed;
     CHECK(Speed::level()==6)
     Dialogue queued;
@@ -38,6 +50,10 @@ int main(int argc,char** argv){
     int ticks=0,pose7=0,pose8=0,turn=0;
     bool walkingAfterPose=false;
     while(!scene.openingScene.done()&&ticks<5000){
+        if(positions&&!scene.hero.path.empty()){
+            auto p=scene.hero.pos,q=scene.hero.path.front();
+            std::cout<<ticks<<' '<<p.x<<' '<<p.y<<' '<<q.x<<' '<<q.y<<'\n';
+        }
         scene.step();++ticks;
         CHECK(scene.openingStarted==(ticks>=33))
         if(ticks<33)CHECK(scene.hero.path.empty())
@@ -72,6 +88,7 @@ int main(int argc,char** argv){
         }
         last=scene.line;
     }
+    if(positions)std::cout<<ticks<<' '<<scene.hero.pos.x<<' '<<scene.hero.pos.y<<" 0 0\n";
     CHECK(pages==expected)
     CHECK(pose7==18&&pose8==18&&walkingAfterPose&&turn==6)
     CHECK(scene.stairsReached)
@@ -89,5 +106,5 @@ int main(int argc,char** argv){
     walk.click({154,122});
     for(int i=0;i<150;++i)walk.step();
     CHECK((walk.hero.pos==Point{154,106}))
-    std::cout<<pages<<" pages, "<<ticks<<" ticks\n";
+    if(!positions)std::cout<<pages<<" pages, "<<ticks<<" ticks\n";
 }
