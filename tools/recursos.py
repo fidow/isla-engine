@@ -904,6 +904,7 @@ def export():
     glyphs=read('assets/fonts/1.json')['glyphs']
     # La fuente DOS no contiene la mayúscula acentuada del título «Ídolo».
     glyphs.setdefault('Í',glyphs['í'])
+    glyphs.setdefault('™',glyphs[chr(15)])
     for char,metrics in glyphs.items():
         emit(seq([ord(char),cell(metrics)])+',')
     emit('}};')

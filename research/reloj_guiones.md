@@ -86,6 +86,14 @@ Las opciones 123 de pago y 122 de espada requieren el objeto 391. La primera vue
 
 ## Teclas y filas del gimnasio
 
-SC 32 inicia la altura en 145 y la tecla en 49. SC 57 utiliza las variables 100, 228 y 229 para el número del verbo, la altura y la tecla. El ensayo comprueba los operandos de posición y tecla y lee esos valores justo antes de ejecutar cada orden de interfaz. A cada frase visible le corresponden ocho píxeles y la siguiente tecla desde 1, con independencia del número del verbo. El ancho de selección del motor se toma de la fuente, como en la carpa. Falta comparar los bordes con el detector de ratón de DOS.
+SC 32 inicia la altura en 145 y la tecla en 49. SC 57 utiliza las variables 100, 228 y 229 para el número del verbo, la altura y la tecla. El ensayo comprueba los operandos de posición y tecla y lee esos valores justo antes de ejecutar cada orden de interfaz. A cada frase visible le corresponden ocho píxeles y la siguiente tecla desde 1, con independencia del número del verbo. El ancho de selección del motor se toma de la fuente, como en la carpa. El [ensayo del puntero](puntero.py) contrasta los bordes con el detector de DOS.
 
 Las nueve elecciones de la clase y las tres de las visitas posteriores se complementan con cinco menús de prueba. Al principio, si la prueba de espada es desconocida, aparecen 120, 121 y 123. Al conocerla se añade 122. La opción de la voz marca el bit 505 en 0853 antes de la selección. Aunque se elija la primera respuesta, la tercera desaparece en las siguientes rondas. Con 30 doblones y el pollo aparecen 121, 122 y 123 en el menú de pago. Al enseñar el arma sin espada, con el pollo disponible, aparecen 121, 124 y 122 en ese orden.
+
+## Límites de los verbos de texto
+
+Ejecutar `python research/puntero.py` con Unicorn y los datos de la edición española. B5EC prepara el verbo, A062 expande el texto y ACAA procesa los glifos de la fuente 1. El ensayo omite la búsqueda de ventana y la escritura de píxeles. Conserva los desplazamientos, el avance y el ajuste de los extremos en AF87. B677 copia los extremos derecho e inferior a las tablas 537C y 5472.
+
+B70A recorre las ranuras en orden descendente. Para un verbo de texto activo sin guardar, la prueba llama a la rutina con cuatro valores de cada eje. Se prueban los dos extremos y los puntos anteriores a ellos. Los bordes izquierdo y superior se incluyen, el derecho y el inferior se excluyen. Se miden 25 opciones del gimnasio, 25 del puente y 14 del circo. Se añaden tres variantes del saldo, para un total de 67 rectángulos y 1.072 consultas.
+
+En el gimnasio el rótulo con Mêlée ocupa 300 píxeles, incluidos los diez del carácter 15. La pregunta sobre la Sword Master mide 318. En el puente el insulto mide 316. En el circo, FE 08 introduce un salto en la respuesta sobre el casco y el detector cubre ambas líneas con un único rectángulo de 251 × 16. Queda contrastar ese caso con la disposición de la carpa en C++.

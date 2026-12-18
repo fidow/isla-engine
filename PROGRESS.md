@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.145 · Límites del puntero en los diálogos
+
+El puente usa las posiciones de SC 32 y conserva en una línea el insulto de 316 píxeles. La fuente de diálogos vuelve a mostrar el símbolo ™ con el glifo 15. [El detector de DOS](research/reloj_guiones.md#límites-de-los-verbos-de-texto) confirma los bordes en 1.072 consultas de 67 rectángulos.
+
+Windows superó las 18 pruebas. Chromium confirmó el borde del precio del peaje, el glifo de Mêlée™, la clase, el sonido y el guardado. Los 503 cambios de sala de los dos finales mantienen los tiempos anteriores en Windows y web con las dos paletas.
+
+Queda comparar la respuesta de dos líneas del casco en la carpa y la selección de puntos de paso del mirador.
+
 ## 0.62.144 · Opciones visibles del maestro
 
 Las opciones del gimnasio se colocan en filas de ocho píxeles desde la altura 145. [El ensayo de 17 menús](research/reloj_guiones.md#teclas-y-filas-del-gimnasio) registra las teclas consecutivas aunque se oculten respuestas. Se ofrece la pregunta sobre la Sword Master solo si Guybrush la conoce y la broma sobre la voz desaparece después de su primera aparición.

@@ -29,6 +29,8 @@ cards=[title_card(key) for key in ('hours','later')]
 
 letters=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 
+letters.setdefault('™',letters[chr(15)])
+
 def text_pixels(text,x,y):
     points=set()
     with Image.open(assets/'fonts/1.png') as sheet:
@@ -162,7 +164,17 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1450)
     press('Escape')
     snap('bridge-talk')
-    press('3');press('Escape')
+    price=json.loads((root/'game/dialogues/puente.json').read_bytes())['price'][0]
+    width=sum(letters[c]['w'] for c in price)
+    def row(y):
+        frame=capture()
+        return {(x,k) for k in range(y,y+8) for x in range(320) if frame.getpixel((x,k))!=(0,0,0)}
+    assert row(161)==text_pixels(price,0,161)
+    click(width,161)
+    assert row(161)==text_pixels(price,0,161)
+    click(width-1,168)
+    page.wait_for_timeout(330)
+    press('Escape')
     snap('bridge-cost')
     press('Escape')
     press('g');click(170,181);click(135,99)
@@ -181,6 +193,7 @@ with sync_playwright() as pw:
     press('Escape')
     for i in range(6):
         snap('gym-choice'+str(i))
+        if i==0:assert row(145)==text_pixels(lines['best'][0],0,145)
         if i in (1,2,3):
             frame=capture()
             keys=['yes','right','voice'] if i==1 else ['insist','right']

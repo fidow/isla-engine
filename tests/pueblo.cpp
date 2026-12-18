@@ -1582,6 +1582,8 @@ static void checkTrainerKeys(const Coast& source){
         game.key(char('1'+n));
         CHECK(!t.answerPending);
     };
+    CHECK(game.screen.textWidth(gym::lines.at(G::best).front())==300);
+    CHECK(game.screen.textWidth(gym::lines.at(G::train).front())==318);
     verify({G::best,G::cold,G::cigar});
     game.barTalk.memory.trials[0]=tavern::Progress::Explained;
     verify({G::train,G::cold,G::where,G::cigar});
@@ -3362,7 +3364,24 @@ int main(int argc,char** argv){
     walk(204,70);
     if(!game.toll.pages.empty())game.skip();
     CHECK(game.toll.menu==bridge::Toll::Menu::First);
-    game.key('3');game.skip();
+    {
+        using C=bridge::Cue;
+        const int right=game.screen.textWidth(bridge::lines.at(C::price).front());
+        game.click({right,161});
+        CHECK(game.toll.pages.empty());
+        auto saved=game.toll.menu;
+        bool heard=game.toll.heardDog;
+        game.toll.menu=bridge::Toll::Menu::Challenge;
+        CHECK(game.screen.textWidth(bridge::lines.at(C::insult).front())==316);
+        game.click({316,153});
+        CHECK(game.toll.pages.empty());
+        game.click({315,160});
+        CHECK(!game.toll.pages.empty()&&game.toll.pages.current().text==bridge::lines.at(C::insult).front());
+        game.toll.pages.clear();
+        game.toll.menu=saved;
+        game.toll.heardDog=heard;
+    }
+    game.click({0,161});game.skip();
     CHECK(game.toll.menu==bridge::Toll::Menu::Offer);
     game.key('1');game.skip();
     CHECK(game.toll.menu==bridge::Toll::Menu::Guess);
