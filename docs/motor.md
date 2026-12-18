@@ -8,6 +8,8 @@ Desde 0.62.163 la pala sigue las marcas de sonido de `assets/animations/0043.jso
 
 Desde 0.62.164 el borde del agujero se edita en las máscaras de los objetos 728 y 730 de la sala 64. La escena dibuja ambos objetos antes del personaje y aplica el primer plano mientras está dentro del agujero. Las bocas y las poses de la camiseta avanzan una imagen por ciclo. La boca se cierra al desaparecer la frase, un ciclo antes de reanudar el guion.
 
+Desde 0.62.165, si la vista ya está centrada en el tesoro al pulsar Escape, el regreso a la partida tarda 18 ciclos, unos 1,8 segundos a velocidad normal. Si la cámara está desplazada, se añade una décima de segundo por cada franja de ocho píxeles. Pulsar Escape de nuevo durante el regreso conserva la animación en curso.
+
 ## Mensajes durante el seguimiento
 
 Desde 0.62.161 la cámara del muelle, el callejón y el tesoro conserva durante tres pasos si se ha desplazado en el ciclo actual. Un cambio de franja cierra la página visible de la conversación general. La siguiente espera sin consumir tiempo hasta que se estabiliza la cámara. En los extremos se puede leer aunque continúe el seguimiento.

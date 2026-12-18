@@ -36,6 +36,16 @@ La orden `python -B research/agujero.py build/isla-windows-x64/Release/prueba_pu
 
 La comparación abarca las columnas de sala 352 a 447 que entran en la vista y las filas 70 a 143. Los 443 ciclos coinciden en posición de cámara y 360 muestran parte del sector, con 2.401.152 muestras RGB iguales. Se incluyen las dos poses de la camiseta, las bocas y la pala. El ensayo usa la velocidad inicial sin saltos. No comprueba toda la pantalla ni ejecuta una partida DOS completa.
 
+## Escape durante la excavación
+
+La orden `python -B research/saltos_tesoro.py build/isla-windows-x64/Release/prueba_pueblo.exe` compara la [interrupción de LS 200](saltos_tesoro.py) con el motor. La prueba parte del ciclo siguiente a la primera frase y ensaya cada turno del guion hasta la entrega. Para cada interrupción restaura el segmento de datos, la pila y los registros de la ejecución normal tras medir la rama alternativa.
+
+En 0005 la orden 58 guarda la posición 0007 y el índice del guion. La prueba entra en 11B0 tras el reconocimiento de la tecla. El intérprete reactiva el guion, activa VAR_OVERRIDE y consume la dirección guardada. LS 200 salta a 01AF, imprime un espacio en 01B4 y continúa por 01BE. El recorrido normal pasa por 01BC y retira el salto. En ambos casos las pulsaciones posteriores ya no reinician la animación.
+
+Si el borde izquierdo está en 176, la espera de cámara de 01F1 termina de inmediato. Se conserva la cesión de 01F3 y las acciones 8 y 7 duran diez y siete ciclos. La camiseta se recoge 18 ciclos después de aceptar Escape. A esa duración se suma un ciclo por cada franja de ocho píxeles que falte para llegar a 176. El regreso más largo dura 40 ciclos.
+
+Se comparan el encuadre y la pose en cada ciclo hasta 0219 con pulsaciones repetidas. Son 443 puntos de interrupción, 23 posiciones iniciales de cámara y 10.201 ciclos de regreso. La prueba abarca las pulsaciones sin efecto una vez desactivado el salto. No mide la latencia del teclado ni la sincronización de entradas entre dos ciclos del guion.
+
 ## Evidencias y límites
 
 Las direcciones corresponden a los guiones indicados en [cobertura.csv](cobertura.csv). Las escenas anteriores usan aproximaciones a 30 pasos por segundo. La excavación convierte cada breakHere en un ciclo de tres pasos.

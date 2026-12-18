@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.165 · Escape durante la excavación
+
+Se eliminó una espera de un ciclo si la cámara ya había llegado a su destino. La [prueba de interrupciones](research/cartelas.md#escape-durante-la-excavación) compara 443 puntos de la secuencia con el planificador de DOS. El encuadre y la pose coinciden en los 10.201 ciclos de regreso, con pulsaciones repetidas hasta la entrega.
+
+Windows superó las 19 pruebas. Chromium verificó la entrega normal y los saltos con la cámara centrada, durante la primera cartela y con dos pulsaciones en pleno barrido. Los 503 cambios de sala y sus ciclos coinciden entre Windows y web en VGA y EGA y con la versión anterior.
+
+La medición utiliza el ritmo inicial de lectura y entradas en los límites de ciclo.
+
 ## 0.62.164 · Primer plano del agujero
 
 La excavación usa las máscaras de los dos objetos de la sala y sincroniza la boca con el reloj de las frases. La [comparación del sector del agujero](research/cartelas.md#primer-plano-del-agujero) verifica la cámara durante 443 ciclos y 2.401.152 píxeles RGB en los 360 ciclos que muestran la zona.

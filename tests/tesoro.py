@@ -113,7 +113,26 @@ with sync_playwright() as pw:
     page.wait_for_timeout(800)
     frame(248,88)
     print('Seguimiento del tesoro en X 247, X 248 y recarga',flush=True)
-    for skip in (False,True):
+    # Identificar la franja del barrido sin depender del tiempo que tarde Chromium.
+    with Image.open(assets/'backgrounds/0064.png') as background:
+        background.putpalette(bytes(channel for rgb in palette for channel in rgb))
+        view=background.convert('RGB')
+        strips={view.crop((left,40,left+120,60)).tobytes():left for left in range(0,177,8)}
+        assert len(strips)==23
+    def during_pan():
+        deadline=monotonic()+10
+        while monotonic()<deadline:
+            with Image.open(BytesIO(canvas.screenshot())) as raw:
+                image=raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+            left=strips.get(image.crop((0,40,120,60)).tobytes())
+            if left is not None and 56<=left<=136:
+                page.keyboard.press('Escape')
+                page.wait_for_timeout(120)
+                page.keyboard.press('Escape')
+                print('Escape durante el barrido en',left,flush=True)
+                return
+        raise AssertionError('No se detectó una franja intermedia del tesoro')
+    for skip in ('', 'cartela', 'barrido', 'centrada'):
         page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')
         page.click('#load')
         page.wait_for_timeout(900)
@@ -126,7 +145,11 @@ with sync_playwright() as pw:
         visible('intro',text(lines['quick'][0],216,28,15))
         click(30,25)
         assert not save(),'Se permitió guardar durante la excavación'
-        if skip:
+        if skip=='centrada':
+            page.keyboard.press('Escape')
+        elif skip=='barrido':
+            during_pan()
+        elif skip=='cartela':
             visible('primer-rotulo',text(lines['later'][0],160,8,10,font=4),15)
             page.keyboard.press('Escape')
         else:
@@ -134,10 +157,11 @@ with sync_playwright() as pw:
             visible('rotulo',text(lines['muchLater'][0],160,8,10,font=4),30)
             click(30,25)
         # El traje 43 asigna dos efectos pero no contiene marcas 78h.
-        visible('salto' if skip else 'premio',text('camiseta',261,189,11,False),8)
+        visible(skip or 'premio',text('camiseta',261,189,11,False),8)
         assert page.evaluate('window.peak')==0,errors
         done=save()
         assert done[2]=='64' and done[170]=='1' and done[198]=='2',done
+        assert done[done.index('@FOLLOW')+1]=='176',done
         click(270,193)
         page.wait_for_timeout(200)
         assert not save(),'La camiseta no abrió su descripción'

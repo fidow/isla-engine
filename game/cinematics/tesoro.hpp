@@ -56,9 +56,9 @@ struct Excavation {
         actor.pos={392,108};
         change(Phase::Intro);say(screen,Cue::quick);
     }
-    void pan(Screen& screen,Phase next,int target){
+    bool pan(Screen& screen,Phase next,int target){
         phase=next;elapsed=0;
-        isla::FollowCamera::pan(screen.camera,target,0);
+        return isla::FollowCamera::pan(screen.camera,target,0);
     }
     // El salto de LS 200 converge en 01BE con el cierre normal de la escena.
     void skip(Screen& screen,audio::Effects& effects){
@@ -67,7 +67,8 @@ struct Excavation {
         effects.stop(sounds::effect0059);
         actor.pos={392,108};
         change(Phase::Return,9);
-        pan(screen,Phase::Return,176);
+        // 01F1 no cede si la cámara ya está en la franja de destino.
+        if(pan(screen,Phase::Return,176))phase=Phase::BeforeFinish;
     }
     void step(Screen& screen,audio::Effects& effects){
         using enum Phase;

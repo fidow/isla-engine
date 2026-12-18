@@ -92,7 +92,7 @@ En el [visor de salas](game/prueba_salas.hpp) quedan por añadir condiciones par
 
 En la [tienda](game/rooms/tienda.hpp) quedan por comparar con DOS la secuencia de ausencias, la velocidad de vuelta al mostrador y el solapamiento entre el saludo y las primeras órdenes.
 
-La [excavación](research/cartelas.md#excavación-del-tesoro) usa los tiempos del guion para las cuatro panorámicas. El [traje de la pala](research/cartelas.md#capas-y-sonido-de-la-pala) se ha contrastado durante 269 ciclos. La [oclusión del agujero](research/cartelas.md#primer-plano-del-agujero) coincide con la referencia en los 360 ciclos con la zona visible. Queda comparar las interrupciones de la escena en mitad de cada barrido.
+La [excavación](research/cartelas.md#excavación-del-tesoro) usa los tiempos del guion para las cuatro panorámicas. El [traje de la pala](research/cartelas.md#capas-y-sonido-de-la-pala) se ha contrastado durante 269 ciclos. La [oclusión del agujero](research/cartelas.md#primer-plano-del-agujero) coincide con la referencia en los 360 ciclos con la zona visible. La [prueba de Escape](research/cartelas.md#escape-durante-la-excavación) cubre los cuatro barridos y las pulsaciones repetidas durante el cierre.
 
 En el [bosque](game/rooms/luciernagas.hpp) faltan comparar las velocidades de las luciérnagas y la medida de distancia con DOS.
 

@@ -20,7 +20,7 @@ def captions():
                 == (160, 8, 255, 10), ('posición y color', pc))
 
 
-def measure():
+def measure(skips=None):
     cpu, records, run, word, glyphs = message_clock()
     code = records[64, 'LS_0200'][2][7:]
     listing = next((ROOT/'src/salas').glob('*/LE/LF_0064/RO/LS_0200.sc'))
@@ -64,6 +64,11 @@ def measure():
             if code[pc] == 0x12:
                 events.append((pc, tick))
             return
+        # 58 instala y retira el salto. Ejecutar también las ramas reales
+        # de 0007, 01AF y 01B9 para distinguir Escape del cierre normal.
+        if pc in (5, 7, 0x1af, 0x1b9, 0x1bc):
+            events.append((pc, tick))
+            return
         if pc in messages:
             w(0x5978, messages[pc])
             uc.mem_write(DS+0x4ddd, b'\1')
@@ -72,7 +77,7 @@ def measure():
         if pc == 0x219:
             uc.reg_write(UC_X86_REG_IP, 0x64d7)
             return
-        w(0x6f5a, 0x1bc if pc == 0x1af else following[pc])
+        w(0x6f5a, following[pc])
         uc.reg_write(UC_X86_REG_IP, 0x652a)
 
     cpu.hook_add(UC_HOOK_CODE, load, begin=0x65b8, end=0x65b8)
@@ -82,7 +87,9 @@ def measure():
     cpu.mem_write(DS+0x60b7, b'\2')
     cpu.mem_write(DS+0x44e3, b'\0')
     w(0x60cc, 200)
-    w(0x6006, 0xe)
+    w(0x6006, 5)
+    w(0x32d2, 1)
+    w(0x773a, 0)
     w(0x6008, 0)
     w(0x5978, 0)
     w(0x7756, 6)
@@ -95,17 +102,55 @@ def measure():
     w(0x3950, 336)
     w(0x394a, 22)
     cpu.mem_write(DS+0x4e5f, b'\3')
-    for tick in range(900):
+
+    def cycle(escape=False):
         w(0x2ed0, 24)
         run(0x3e8, 0x42f)
         run(0x43a, 0x442)
+        if escape:
+            armed = word(0x4cc2) or word(0x4cc4)
+            run(0x11b0, 0x1202 if armed else 0x1236)
+            if armed:
+                require(word(0x6006) == 7 and word(0x773a) == 1, 'salto de LS 200')
         run(0x649c, 0x64d7)
         if events and events[-1][0] == 0x219:
-            return events
+            return True
         run(0x1570, 0x16fe)
         # A3DB y A5C2 borran el mensaje después del turno de los guiones.
         if not word(0x5978):
             cpu.mem_write(DS+0x4ddd, b'\0')
+        return False
+
+    def branch():
+        # Guardar los registros, el segmento de datos y la pila. El código y
+        # los recursos permanecen en memoria sin cambios entre los ensayos.
+        nonlocal tick
+        state = cpu.context_save()
+        data = bytes(cpu.mem_read(DS, 65536))
+        start, size = tick, len(events)
+        row = [tick, word(0x394a)*8]
+        armed = word(0x4cc2) == 7
+        for elapsed in range(42):
+            tick = start + elapsed
+            if cycle(True):
+                break
+            pose = next(code[pc+3] for pc, _ in reversed(events) if pc in (0x1ea, 0x1f4, 0x202))
+            row.extend((word(0x394a)*8, pose))
+        else:
+            raise ValueError(('sin entrega', start))
+        path = [pc for pc, _ in events[size:]]
+        require(path.count(7) == path.count(0x1b4) == int(armed), (start, path))
+        skips.append(row)
+        del events[size:]
+        tick = start
+        cpu.mem_write(DS, data)
+        cpu.context_restore(state)
+
+    for tick in range(900):
+        if skips is not None and tick:
+            branch()
+        if cycle():
+            return events
     raise ValueError((events, word(0x6006)))
 
 

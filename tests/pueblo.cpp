@@ -699,7 +699,51 @@ static void checkShopGift(const Coast& source,Point item,store::Cue reply){
     CHECK(shop.hasCredit()==source.shop.hasCredit()&&visit->excavation.complete==source.excavation.complete);
     CHECK(shop.mintBought==source.shop.mintBought&&visit->prison.fresh==source.prison.fresh);
 }
+// Pulsar Escape antes del turno del guion, desde el segundo ciclo hasta la entrega.
+static void treasureSkips(bool trace){
+    using enum dig::Excavation::Phase;
+    auto scene=std::make_unique<Coast>();
+    auto& screen=scene->screen;
+    auto& effects=scene->effects;
+    auto& live=scene->excavation;
+    screen.camera=176;
+    live.begin(screen);
+    const int period=isla::ScriptClock::cycles(1);
+    auto step=[&](dig::Excavation& dig){
+        for(int i=0;i<period;++i)dig.step(screen,effects);
+    };
+    int cycle=0;
+    while(live.active()){
+        CHECK(++cycle<900);
+        auto branch=live;
+        const int left=screen.camera;
+        const bool armed=branch.phase<Return;
+        branch.skip(screen,effects);
+        if(!armed)step(branch);
+        int elapsed=0;
+        if(trace)std::cout<<cycle<<" "<<left;
+        while(branch.active()){
+            CHECK(branch.pages.empty()&&!branch.complete&&elapsed<41);
+            CHECK((branch.actor.pos==Point{392,108}));
+            int pose=branch.actor.pose;
+            if(trace)std::cout<<" "<<screen.camera<<" "<<pose;
+            auto phase=branch.phase;
+            int camera=screen.camera;
+            branch.skip(screen,effects);
+            CHECK(branch.phase==phase&&camera==screen.camera);
+            step(branch);
+            ++elapsed;
+        }
+        CHECK(branch.complete&&screen.camera==176);
+        if(armed)CHECK(elapsed==18+(176-left)/8);
+        if(trace)std::cout<<"\n";
+        screen.camera=left;
+        step(live);
+    }
+    CHECK(cycle==443);
+}
 static void checkExcavation(Coast& game){
+    treasureSkips(false);
     using Phase=dig::Excavation::Phase;
     auto skipped=loadGame(saveGame(game));
     CHECK(skipped&&skipped->shop.spade.held);
@@ -751,7 +795,7 @@ static void checkExcavation(Coast& game){
                         digging=true;
                         if(skip){
                             scene.skip();
-                            CHECK(dig.phase==Phase::Return&&!dig.complete&&!acquired());
+                            CHECK(dig.phase==Phase::BeforeFinish&&!dig.complete&&!acquired());
                             CHECK(!effects.playing(sounds::effect0059));
                         }
                     }
@@ -2403,6 +2447,7 @@ static int traceTreasure(bool layers=false,bool pixels=false){
     return 1;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--saltos-tesoro"){treasureSkips(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--agujero")return traceTreasure(false,true);
     if(argc==2&&std::string_view(argv[1])=="--pala")return traceTreasure(true);
     if(argc==2&&std::string_view(argv[1])=="--tesoro")return traceTreasure();
