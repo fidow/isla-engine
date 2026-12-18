@@ -36,7 +36,9 @@ with sync_playwright() as pw:
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
     def save():
         page.click('#save')
-        return page.evaluate("localStorage.getItem('isla.coast.save')").split()
+        # Los índices negativos se refieren al bloque fijo de la partida.
+        data=page.evaluate("localStorage.getItem('isla.coast.save')").split()
+        return data[:data.index('@MELEEORDER')] if '@MELEEORDER' in data else data
     def silence():
         assert page.evaluate("window.meter.context.state")=='running'
         assert page.evaluate('window.measure(700)')==0,errors

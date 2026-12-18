@@ -52,10 +52,7 @@ public:
         int available=SDL_GetAudioStreamQueued(stream);
         for(int i=0;i<8&&available>=0&&available<sampleRate*int(sizeof(float))/12;++i){
             if(!track&&!effects.active())break;
-            synth.render(block);
-            if(effects.active()){
-                for(auto& value:block)value=std::clamp(value+effects.sample(),-1.f,1.f);
-            }
+            effects.render(synth,block);
             if(!SDL_PutAudioStreamData(stream,block.data(),sizeof(block)))break;
             available+=sizeof(block);
         }

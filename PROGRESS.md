@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.124 · Prioridad y reloj común de los efectos
+
+Los grupos de efectos comparten el reloj de modulación. Durante la reproducción de una partitura se descartan los efectos pendientes al generar el audio, como en la [rama AdLib](research/audio_ad.md#prioridad-y-reloj-compartido). La sonda de DOS comprueba las 4.900 parejas ordenadas de efectos y las 1.400 combinaciones de partitura y efecto.
+
+Las 4.900 parejas coinciden con DOS. Windows superó las 17 pruebas. Chromium confirmó el audio de la cocina, el muelle, el despacho, el retrato y la polea. La prueba del despacho lee las banderas antes del orden opcional del inventario. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA y con 0.62.123.
+
+Queda contrastar la señal FM con una grabación de referencia y medir los cambios de música dentro de un bloque de audio.
+
 ## 0.62.123 · Modulación y duración de los efectos AdLib
 
 El motor reproduce la progresión entera de tono, volumen y realimentación del controlador DOS. Se corrigieron los tiempos de inicio y fin, las pausas aleatorias compartidas y los reinicios de modulación. La [sonda de los puertos AdLib](research/audio_ad.md) cotejó 19.079 actualizaciones de los 70 efectos. En 61 se comprobó el final. En los nueve que continuaban se revisaron las primeras 1.200 actualizaciones.

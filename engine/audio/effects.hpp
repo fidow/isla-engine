@@ -145,9 +145,8 @@ struct Channel {
 struct Group {
     const Effect* effect=nullptr;
     Channel channels[3];
-    unsigned clock=0;
     void start(const Effect& e){
-        effect=&e;clock=0;
+        effect=&e;
         for(size_t i=0;i<3;++i){
             auto& c=channels[i];c={};
             if(i<e.lines.size())c.line=&e.lines[i];
@@ -158,17 +157,10 @@ struct Group {
         for(auto& c:channels)if(c.line){c.tick(random);any|=c.line!=nullptr;}
         if(!any)effect=nullptr;
     }
-    float sample(unsigned& random){
+    float sample(){
         if(!effect)return 0;
         float sum=0;
         for(auto& c:channels)if(c.line&&c.started)sum+=c.sample();
-        // El controlador AD actualiza los efectos cada cuatro interrupciones.
-        clock+=1193182;
-        constexpr unsigned period=sampleRate*2521u*4u;
-        if(clock>=period){
-            clock-=period;
-            tick(random);
-        }
         return sum;
     }
 };
@@ -177,6 +169,7 @@ class Effects {
     std::array<fx::Group,3> groups{};
     // El generador de las pausas aleatorias se comparte entre las voces.
     unsigned random=1;
+    unsigned clock=0;
 public:
     bool play(const Effect& e){
         auto& g=groups.at(e.group);
@@ -194,8 +187,26 @@ public:
     }
     float sample(){
         float mix=0;
-        for(auto& g:groups)mix+=g.sample(random);
+        for(auto& g:groups)mix+=g.sample();
+        // El divisor de cuatro interrupciones pertenece al controlador.
+        // Sustituir un efecto no reinicia la fase de los demás canales.
+        clock+=1193182;
+        constexpr unsigned period=sampleRate*2521u*4u;
+        if(clock>=period){
+            clock-=period;
+            for(auto& g:groups)if(g.effect)g.tick(random);
+        }
         return mix;
+    }
+    void render(Synth& music,std::span<float> block){
+        // Una partitura AD ocupa el controlador. Descartar las órdenes de
+        // efecto durante la música evita reproducirlas tarde al terminar.
+        if(music.playing()){
+            for(auto& g:groups)g.effect=nullptr;
+            music.render(block);
+            return;
+        }
+        for(auto& value:block)value=std::clamp(music.sample()+sample(),-1.f,1.f);
     }
 };
 }
