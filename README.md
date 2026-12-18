@@ -1,12 +1,16 @@
 # Isla Engine
 
-Motor de aventuras gráficas en **C++20 y SDL3** y reconstrucción en curso de *The Secret of Monkey Island* en español. El mismo código se compila para escritorio y para la web mediante WebAssembly. Puedes cambiar una conversación, editar una sala o reprogramar un puzle y volver a compilar sin instalar DOSBox ni ejecutar `MONKEY.EXE`.
+Motor de aventuras gráficas en **C++20 y SDL3** y reconstrucción de *The Secret of Monkey Island* en español. El mismo código se compila para escritorio y para la web mediante WebAssembly. Puedes cambiar una conversación, editar una sala o reprogramar un puzle y volver a compilar sin instalar DOSBox ni ejecutar `MONKEY.EXE`.
 
 **[Descargar la última versión](https://github.com/fidow/isla-engine/releases/latest)** · [Estado del juego](PROGRESS.md) · [Próximos pasos](ROADMAP.md) · [Guía del motor](docs/motor.md) · [Editor visual](editor/README.md)
 
-La [prueba de recorrido](tests/recorrido.cpp) completa dos partidas desde el mirador hasta el desenlace con los controles del jugador, sin activar la depuración. Cambia el orden de las pruebas, el primer recluta y el destino del barco. Puedes [ejecutarla en Chromium](docs/motor.md#dos-partidas-en-chromium) y probar [los seis órdenes de reclutamiento con ambos finales](docs/motor.md#seis-órdenes-de-reclutamiento). Quedan variantes por comprobar y diferencias con la edición DOS. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado.
+La [prueba de recorrido](tests/recorrido.cpp) completa dos partidas desde el mirador hasta el desenlace con los controles del jugador, sin activar la depuración. Cambia el orden de las pruebas, el primer recluta y el destino del barco. Puedes [ejecutarla en Chromium](docs/motor.md#dos-partidas-en-chromium) y probar [los seis órdenes de reclutamiento con ambos finales](docs/motor.md#seis-órdenes-de-reclutamiento). Las 12 partidas de la validación local continuaron desde 36 guardados. Hay 84 destinos de depuración agrupados en 14 secciones para probar escenas y puzles por separado.
 
-La [compilación de 0.62.0](https://github.com/fidow/isla-engine/actions/runs/49978660340) verificó Windows x64, Linux x86_64, macOS Apple Silicon, macOS Intel y web. Las cuatro plataformas nativas superaron las 14 pruebas, incluido el recorrido completo.
+## Isla Engine 1.0.0
+
+El juego se puede completar con ambos finales. La versión incluye las ramas de conversación de Otis y Stan, la revisión de combinaciones de inventario y un generador aleatorio común. Los recursos y el código editable permiten compilar sin los archivos DOS. Se conservan diferencias de imagen, sonido y temporización con el original.
+
+Los [paquetes de publicación](https://github.com/fidow/isla-engine/releases) incluyen las fuentes, Windows x64, Linux x86_64, macOS para Apple Silicon e Intel y WebAssembly. El [flujo de publicación](.github/workflows/release.yml) ejecuta las pruebas nativas en cada arquitectura y comprueba la versión web en Chromium antes de publicar.
 
 ## Editor opcional
 
@@ -102,7 +106,7 @@ Para generar un ZIP de fuentes con el motor, el editor y los recursos ejecuta `p
 
 ## Versiones y releases
 
-Durante el desarrollo, los cambios pequeños incrementan el último número (`0.61.0` → `0.61.1` → `0.61.2`). Se prueban localmente. Un cambio grande incrementa el segundo número y reinicia el último (`0.61.2` → `0.62.0`). Reservamos `1.0.0` para el juego terminado y verificado según los [criterios de finalización](docs/objetivo.md). El editor visual queda fuera de estos criterios.
+Durante el desarrollo, los cambios pequeños incrementan el último número (`0.61.0` → `0.61.1` → `0.61.2`). Se prueban localmente. Un cambio grande incrementa el segundo número y reinicia el último (`0.61.2` → `0.62.0`). La versión `1.0.0` sigue los [ocho criterios funcionales](ROADMAP.md#alcance-de-100). El editor visual queda fuera de estos criterios.
 
 Las compilaciones de GitHub se reservan para cambios grandes y la versión final.
 

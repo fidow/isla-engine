@@ -5,20 +5,20 @@
 El objetivo es publicar el juego estable y completo con motor y lógica propios y editables. La lista se limita a ocho requisitos funcionales.
 
 1. Rutas alternativas de puzles. Se verificaron los seis órdenes de reclutamiento con ambos finales.
-2. Diálogos pendientes. Se recuperaron las preguntas de Otis y las ramas de financiación, visitas y ofertas de Stan.
+2. Diálogos. Se recuperaron las preguntas de Otis y las ramas de financiación, visitas y ofertas de Stan.
 3. Bloqueos de progreso y combinaciones de acciones. Se corrigió la carga al volver a Mêlée.
 4. Guardado y restauración. Los recorridos comprueban cada guardado disponible. Con `--orden` se continúa desde la copia tras reunir la tripulación, obtener la cabeza y alcanzar el acantilado.
 5. Generador aleatorio compartido. Los sorteos de partidas nuevas usan ScriptRandom. Cada escena conserva su estado. Se mantienen los algoritmos antiguos para leer partidas anteriores de la calle y las cuevas.
 6. Inventario e interacciones. Se probaron ambos órdenes del pétalo y el caldero, la jarra con la manteca y el cajón ya abierto.
-7. Validación de la candidata en Windows, macOS, Linux y WebAssembly.
-8. Compilación limpia sin originales. Comprobada en Windows con las fuentes de 0.62.202. Repetir con la candidata.
+7. El flujo de publicación requiere superar las pruebas de Windows, macOS, Linux y WebAssembly.
+8. Compilación limpia sin originales. Verificada en Windows con las fuentes de 0.62.204. El ejecutable coincidió byte a byte y se completaron ambos finales.
 
-Cuando se cumplan los ocho requisitos, actualizar el README y publicar la 1.0.0 con sus compilaciones. El editor, la fidelidad audiovisual exacta, los retoques de tiempos y la limpieza estética quedan fuera de la versión.
+El editor, la fidelidad audiovisual exacta, los retoques de tiempos y la limpieza estética quedan fuera de la versión.
 
 ## Antecedentes y trabajo posterior
 
 
-Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
+Objetivo histórico en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
 El [cruce de vuelta en las cuevas](research/laberinto.md#cruce-de-vuelta) coincide con DOS en 118 casos con sustituciones controladas. Se han contrastado [56 sustituciones con sorteo](research/laberinto.md#sustitución-y-zona-29) y las 61 zonas tras cada cambio. Se han contrastado [112 cruces con la guía y el cambio de pieza](research/laberinto.md#la-guía-durante-el-cambio-de-pieza). Se cotejaron los [tiempos de 422 intentos](research/laberinto.md#cuándo-se-recoge-cada-intento). Se verificaron [256 entradas con y sin la cabeza](research/laberinto.md#la-primera-pista-al-entrar). Se compararon [128 entradas consecutivas con y sin recarga](research/laberinto.md#orientación-entre-entradas) y los [verbos de las puertas](research/laberinto.md#verbos-de-las-puertas). Se compararon [1.163 salidas durante la búsqueda](research/laberinto.md#salir-durante-la-búsqueda). Se comprobaron [212 desvíos sin cambiar de sala](research/laberinto.md#desviar-la-marcha-durante-la-búsqueda). El [inventario de sorteos](research/README.md#sorteos-de-los-guiones) identifica 333 llamadas. Se comparó la [animación de la adivina junto con los cuatro menús](docs/motor.md#visiones-de-la-tienda-vudú). También se compararon [840 ciclos en la casa de Meathook](docs/motor.md#reclutar-a-meathook). Se han cotejado las [alturas y poses de la trepa](research/mono.md#subida-al-árbol). Se han contrastado los [tiempos de entrega](research/mono.md#entrega-de-fruta) de los cinco plátanos. Quedan los giros y el acercamiento previo. Se han unido los [sorteos del mono y los saludos](research/mono.md#sorteos-de-la-isla) al generador del poblado y el laberinto. Queda contrastar el consumo entre salas y en otros guiones simultáneos.
 

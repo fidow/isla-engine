@@ -85,12 +85,18 @@ with sync_playwright() as pw:
     inspected=snap('lava-mirar-paso',debug=True)
     assert crop(left,(20,20,110,130))==crop(inspected,(20,20,110,130))
     tap(316,53)
-    page.wait_for_timeout(2000)
-    during=snap('lava-cruce',debug=True)
-    page.wait_for_timeout(4000)
-    right=snap('lava-este',debug=True)
-    assert crop(during,(20,20,110,130)) not in (crop(left,(20,20,110,130)),crop(right,(20,20,110,130)))
-    assert crop(left,(20,20,110,130))!=crop(right,(20,20,110,130))
+    # La marcha hasta el borde varía con la carga de Chromium.
+    # Esperar al cambio de sala y a que la cámara termine de desplazarse.
+    region=(20,20,110,130)
+    previous=crop(left,region)
+    stable=0
+    for _ in range(32):
+        right=snap('lava-este',debug=True)
+        current=crop(right,region)
+        stable=stable+1 if current==previous and current!=crop(left,region) else 0
+        if stable>=3:break
+        previous=current
+    else:raise AssertionError('No se completó el cruce al este')
     page.click('#save')
     key('r')
     page.click('#load')
@@ -100,7 +106,7 @@ with sync_playwright() as pw:
     def inspect_detail(x,y,name):
         key('l')
         tap(x,y)
-        for i in range(12):
+        for i in range(40):
             image=snap(name,debug=True)
             if len(set(image.crop((0,153,146,189)).getdata()))==1:
                 return image

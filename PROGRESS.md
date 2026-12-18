@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 1.0.0 · Validación de la versión
+
+La base jugable es 0.62.204. En Windows se compiló desde el ZIP de 2.333 archivos de fuentes y recursos, sin los archivos DOS. El ejecutable coincidió byte a byte con la compilación del repositorio y completó ambos finales. En Chromium se comprobaron la entrega del folleto, el cruce del laberinto, el guardado, la carga, el collar y la huida del barco fantasma. La prueba espera a que la cámara termine de desplazarse al este.
+
+Los [resultados por plataforma](https://github.com/fidow/isla-engine/actions/workflows/release.yml) determinan si se publican los paquetes.
+
 ## 0.62.204 · Azar, negociación y partidas restauradas
 
 Las escenas que guardan una sola semilla usan el mismo generador que los guiones. Los transeúntes y las cuevas conservan la compatibilidad con las partidas antiguas. Stan recuerda las visitas y el rechazo de ofertas en efectivo. Se probaron la financiación, los extras y las contraofertas.
