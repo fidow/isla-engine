@@ -51,7 +51,7 @@ with sync_playwright() as pw:
     key('F8')
     key('2')
     until=monotonic()+5
-    while not camera(frame(),147):
+    while not camera(frame(),144):
         assert monotonic()<until,('Entrada al muelle',errors)
         page.wait_for_timeout(50)
     key('F8')
@@ -73,7 +73,7 @@ with sync_playwright() as pw:
             bounds=ImageChops.difference(image.crop(strip),east.crop(strip)).getbbox()
             if bounds and bounds[3]-bounds[1]>15:
                 samples.append((monotonic(),strip[0]+(bounds[0]+bounds[2])/2))
-        elif samples and camera(image,147):
+        elif samples and camera(image,144):
             break
         page.wait_for_timeout(30)
     else:
@@ -89,9 +89,9 @@ with sync_playwright() as pw:
     assert 85<speed<155,(speed,positions)
 
     # La puerta queda fuera de plano al volver. Caminar hasta verla de nuevo.
-    for left in (290,433,576,688):
+    for left in (288,432,576,688):
         box=canvas.bounding_box()
-        canvas.tap(position={'x':303.5*box['width']/320,'y':138.5*box['height']/200})
+        canvas.tap(position={'x':311.5*box['width']/320,'y':138.5*box['height']/200})
         until=monotonic()+4
         while not camera(frame(),left):
             assert monotonic()<until,('Cámara al caminar',left)

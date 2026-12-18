@@ -2609,6 +2609,7 @@ int main(int argc,char** argv){
     CHECK(game.location==Dock);
     walk(300,135);
     walk(300,135);
+    for(int i=0;i<30&&game.screen.camera<688;++i)game.step();
     walk(310,100);
     CHECK(game.location==Street);
     checkFootTraffic(game);
@@ -4081,7 +4082,9 @@ int main(int argc,char** argv){
     // Las dos ramas parten del inventario ganado en el recorrido del mirador.
     walk(4,64);walk(51,85);
     CHECK(game.location==Dock);
-    walk(300,135);walk(300,135);walk(310,100);
+    walk(300,135);walk(300,135);
+    for(int i=0;i<30&&game.screen.camera<688;++i)game.step();
+    walk(310,100);
     CHECK(game.location==Street);
     walk(5,130);walk(10,125);
     walk(160-game.screen.camera,72);
@@ -4874,10 +4877,15 @@ int main(int argc,char** argv){
         CHECK(!loadGame(plain+" PIER 119\n"));
         auto silent=loadGame(plain+" DOCK 566\n");
         CHECK(silent&&!silent->music());
+        auto follow=record.find(" @FOLLOW 552 ");
+        CHECK(follow!=std::string::npos);
+        auto invalidCamera=record;
+        invalidCamera.replace(follow+9,3,"544");
+        CHECK(!loadGame(invalidCamera));
         auto flag=record.find(" DOCK 566");
         CHECK(flag!=std::string::npos);
         auto old=loadGame(record.substr(0,flag)+"\n");
-        CHECK(old&&!old->dockCamera.entry&&old->screen.camera==406);
+        CHECK(old&&!old->dockCamera.entry&&old->screen.camera==400);
         CHECK(!loadGame(record.substr(0,flag)+" DOCK 308\n"));
         CHECK(!loadGame(record.substr(0,flag)+" DOCK 0\n"));
         CHECK(!loadGame(record+" DOCK 566\n"));
@@ -4886,7 +4894,7 @@ int main(int argc,char** argv){
         east->click({230,130});
         for(int i=0;i<200;++i)east->step();
         CHECK(east->hero.pos.x>726&&!east->dockCamera.entry);
-        CHECK(east->screen.camera==east->hero.pos.x-160);
+        CHECK(east->screen.camera==isla::FollowCamera::initial(east->hero.pos.x,1008));
         CHECK(saveGame(*east).find(" DOCK ")==std::string::npos);
         pier::DockCamera camera{566};
         CHECK(camera.target(726,566)==566);
@@ -5397,7 +5405,9 @@ int main(int argc,char** argv){
             CHECK(mugs.active()==374+row);
         };
         pour(0);
-        go(300,135);go(300,135);go(310,100);
+        go(300,135);go(300,135);
+        for(int i=0;i<30&&run.screen.camera<688;++i)run.step();
+        go(310,100);
         CHECK(run.location==Street);
         go(5,130);go(10,125);
         pour(1);

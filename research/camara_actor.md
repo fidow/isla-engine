@@ -10,6 +10,12 @@ La sonda arranca cada caso con el objetivo anterior en el centro visible. Para c
 
 En LS 200 de la sala 64 se ejecuta la orden 12 en 0048, 008A, 0189 y 01EE. Alterna los centros 160 y 336. Cada barrido completo ocupa 22 ciclos con 3 pasos por ciclo y una observación final de la salida de espera. Se comparan las cuatro series con el motor, aplicando el [ritmo normal](laberinto.md#reloj-de-la-cámara). Al saltar una secuencia desde una posición intermedia solo se recorren las franjas restantes.
 
+## Muelle
+
+La sala 33 tiene 1.008 píxeles de ancho y 87 posiciones posibles de cámara. Al volver del embarcadero, LS 201 limita el centro a 160 mientras X esté entre 160 y 308 en la entrada oeste. En la entrada este permite centros de 712 a 848 mientras X esté entre 566 y 726. Al salir del intervalo se recuperan los límites generales incluso si el protagonista vuelve a pasar por la misma zona.
+
+La sonda configura los límites de LS 201 y ejecuta la rutina de seguimiento 1570–16FE con las 1.008 posiciones de Guybrush y ambos estados de seguimiento. Prueba las 87 posiciones generales, la única del oeste y las 18 del este. Compara el borde y el seguimiento con DOS y comprueba por separado la liberación del límite en C++. No ejecuta el guion LS 201 completo.
+
 ## Reproducción
 
 Desde la raíz, en una consola de desarrollo de Visual Studio con Python y Unicorn disponibles, se puede ejecutar la comparación sin SDL.
@@ -17,6 +23,7 @@ Desde la raíz, en una consola de desarrollo de Visual Studio con Python y Unico
 ```powershell
 cl /nologo /std:c++20 /utf-8 /EHsc /I. tests/seguimiento.cpp /Fobuild/seguimiento.obj /Febuild/seguimiento.exe
 python -B research/camara_actor.py build/seguimiento.exe
+python -B research/camara_actor.py --muelle build/isla-windows-x64/Release/prueba_costa.exe
 ```
 
 La sonda necesita el original local. La prueba C++ y el juego son independientes de él. El contraste mide decisiones de encuadre y barridos desde los extremos. No reproduce toda la caminata de DOS ni acredita la sincronización de los diálogos de la excavación. Otras salas emplean todavía reglas específicas.

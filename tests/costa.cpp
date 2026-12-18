@@ -231,6 +231,7 @@ void dockPoster(){
     cookAfterTrials(scene);
     scene->location=Location::Dock;
     scene->hero.pos=dock;
+    scene->screen.camera=scene->followCamera.initial(dock.x,1008);
     inspect("posterRescue",false);
     scene->heardAbduction=false;
     debug::trials(*scene);
@@ -492,6 +493,23 @@ static void lookoutEntrance(bool map,bool trace){
     CHECK((game->hero.pos==(map?Point{242,134}:Point{244,106})));
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--camara-muelle"){
+        std::cin.tie(nullptr);
+        int entry,left,active,x;
+        while(std::cin>>entry>>left>>active>>x){
+            pier::DockCamera dock{entry};
+            isla::FollowCamera camera;
+            camera.tracking=active!=0;
+            dock.follow(camera,left,x,1008);
+            std::cout<<left<<' '<<camera.tracking<<' '<<dock.entry<<'\n';
+            int before=left;
+            for(int i=1;i<isla::FollowCamera::period;++i){
+                dock.follow(camera,left,x,1008);
+                CHECK(left==before);
+            }
+        }
+        return 0;
+    }
     bool trace=argc==2&&std::string_view(argv[1])=="--entradas";
     lookoutEntrance(false,trace);
     lookoutEntrance(true,trace);
@@ -542,8 +560,8 @@ int main(int argc,char** argv){
     run(game,200);
     CHECK(game.location==Location::Dock);
     CHECK((game.hero.pos==Point{346,133}));
-    CHECK(game.screen.camera==186);
-    game.click({268-186,100},true);
+    CHECK(game.screen.camera==184);
+    game.click({268-game.screen.camera,100},true);
     run(game,60);
     CHECK(game.talk.pages.current().text==U"Re-eliga a la Gobernadora Marley.");
     finishReply(game);

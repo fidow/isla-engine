@@ -1141,7 +1141,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(savedFollow>=0&&(!game->followsHero()||savedFollow>here.background.width-320))return {};
     if(game->followsHero())game->screen.camera=savedFollow<0?
         game->followCamera.initial(pos.x,here.background.width):savedFollow;
-    if(room==int(Location::Dock))game->screen.camera=game->dockCamera.target(pos.x,game->screen.camera);
+    if(room==int(Location::Dock)){
+        int left=game->dockCamera.target(pos.x,game->screen.camera);
+        if(savedFollow>=0&&savedFollow!=left)return {};
+        game->screen.camera=left;
+    }
     if(upperStreet)game->highArch.enter(pos.x,game->screen);
     if(room==19)game->screen.camera=game->stew.seen&&pos.x>=320?192:std::min(game->stew.cameraLimit(),game->screen.camera);
     if(room==29)game->screen.camera=v.inside?176:0;

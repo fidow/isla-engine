@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.155 · Seguimiento en el muelle
+
+La [cámara del muelle](research/camara_actor.md#muelle) deja caminar a Guybrush entre las columnas 10 y 30 antes de empezar a seguirlo. La partida conserva el encuadre, el seguimiento y la espera hasta el siguiente desplazamiento. Al volver del embarcadero se aplican los límites de la entrada correspondiente.
+
+Los 213.696 estados de seguimiento del muelle coinciden con la rutina de DOS. Windows superó las 18 pruebas. Chromium verificó el guardado y la carga, la música, el transeúnte y el regreso al mirador. Los 503 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA. Se conserva el orden de las salas de 0.62.154, con diferencias de tiempo al ajustar los recorridos a la nueva cámara.
+
+Queda medir la cámara en las calles y la velocidad de los recorridos del muelle.
+
 ## 0.62.154 · Entradas al mirador y alcance de la 1.0.0
 
 El [objetivo de la 1.0.0](docs/objetivo.md) abarca el juego y el motor. El editor visual se conserva como herramienta opcional sin condicionar el lanzamiento. Los recursos y el código deben seguir siendo modificables.

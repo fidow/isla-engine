@@ -1,5 +1,9 @@
 # Compilar y jugar con el motor independiente
 
+## Cámara del muelle
+
+En la sala 33 el fondo se desplaza en franjas de ocho píxeles. Al comenzar el seguimiento, la cámara intenta centrar a Guybrush hasta alcanzar su franja o el límite de la sala. El [estudio de la cámara](../research/camara_actor.md#muelle) detalla las restricciones temporales de cada entrada. Las partidas anteriores sin `@FOLLOW` recuperan el encuadre a partir de la posición del protagonista.
+
 ## Órdenes de inventario que se reenvían
 
 Al combinar dos objetos que delegan siempre la acción Usar, el primer objeto la reenvía al segundo y cambia el orden de los argumentos. [OrderHistory](../game/objects/ordenes.hpp) cuenta las inversiones, conserva la pareja anterior y pide la respuesta genérica al superar tres. El contador solo interviene en las delegaciones mutuas de los siete objetos comprobados de Mêlée. Se puede ejecutar la prueba independiente con `ctest --test-dir build/isla-windows-x64 -C Release -R ordenes`.

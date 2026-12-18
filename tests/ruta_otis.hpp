@@ -38,7 +38,9 @@ static void rutaOtis(Recorrido& r){
         r.check(mugs.active()==374+row,"Trasvasar el grog a una jarra vacía");
     };
     pour(0);
-    go(300,135);go(300,135);go(310,100);
+    go(300,135);go(300,135);
+    for(int i=0;i<30&&g.screen.camera<688;++i)r.step();
+    go(310,100);
     r.check(g.location==L::Street,"Llegar a la calle baja con el grog");
     go(5,130);go(10,125);
     pour(1);

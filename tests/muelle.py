@@ -117,7 +117,12 @@ with sync_playwright() as pw:
     page.wait_for_timeout(2300)
     blocks=page.evaluate("()=>{clearInterval(window.dockTimer);return window.dockBlocks}")
     assert len(blocks)>=3 and blocks==sorted(set(blocks)) and blocks[-1]==200,(blocks,errors)
-    result=save(33).split()
+    def dock_save():
+        fields=save(33).split()
+        assert fields[-4:-2]==['@FOLLOW','552'] and fields[-2]=='1',fields[-6:]
+        assert int(fields[-1]) in range(3)
+        return fields[:-4]
+    result=dock_save()
     assert result[3]=='566' and result[-2:]==['DOCK','566'],result
     # Los cuatro de SC 141 y los 90 del barrido son fijos. El número de
     # ciclos de la lista depende del tiempo que tarde Chromium en responder.
@@ -142,11 +147,11 @@ with sync_playwright() as pw:
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')
     page.wait_for_timeout(700)
-    assert save(33).split()==result and not errors
+    assert dock_save()==result and not errors
     check_camera('derecha-carga')
     click(98,132)  # Avanzar dentro del intervalo sin cruzar x=726.
     page.wait_for_timeout(1700)
-    moved=save(33).split()
+    moved=dock_save()
     assert moved[3]=='650' and moved[-2:]==['DOCK','566'],moved
     check_camera('derecha-paseo')
     assert not errors,errors

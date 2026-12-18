@@ -7,6 +7,7 @@
 #include "game/rooms/isla.hpp"
 #include "game/cinematics/fauna.hpp"
 #include "engine/graphics/room_reveal.hpp"
+#include "engine/graphics/camera.hpp"
 #include "game/cinematics/aire.hpp"
 #include "game/cinematics/paseantes.hpp"
 
@@ -16,6 +17,10 @@ struct DockCamera {
     int entry=0;
     bool contains(int x)const{
         return (entry==308&&x>=160&&x<=308)||(entry==566&&x>=566&&x<=726);
+    }
+    void follow(isla::FollowCamera& camera,int& left,int x,int width){
+        if(!contains(x))entry=0;
+        camera.stepWithin(left,x,entry==566?552:0,entry==308?0:width-320);
     }
     int target(int x,int normal){
         if(!contains(x)){entry=0;return normal;}

@@ -1,4 +1,4 @@
-"""Compara el seguimiento en las salas 32 y 64 con la rutina original."""
+"""Compara el seguimiento en las salas 32, 33 y 64 con la rutina original."""
 import subprocess
 import sys
 from struct import pack
@@ -8,7 +8,7 @@ from analizar import ROOT,unpack
 from bloques import index_disks,require
 
 DS=0x197b0
-def measure(pans):
+def measure(pans,dock=False):
     code,_=unpack((ROOT/'MONKEY/MONKEY.EXE').read_bytes())
     records=index_disks(ROOT/'MONKEY')
     cpu=Uc(UC_ARCH_X86,UC_MODE_16)
@@ -25,12 +25,21 @@ def measure(pans):
         cpu.reg_write(UC_X86_REG_SP,0xf000)
         cpu.emu_start(start,stop,count=limit)
         return cpu.reg_read(UC_X86_REG_IP)
+    def advance(left,active,x):
+        word(0x21dc,left+160)
+        word(0x3950,left+160)
+        word(0x394a,left//8)
+        word(0x728c,active)
+        word(0x3d1c,x)
+        require(run(0x1570,0x16fe)==0x16fe,x)
+        return read(0x394a)*8,read(0x728c)%256
     require(run(0x981,0x98d)==0x98d,'arranque')
     require((read(0x1f9e),read(0x34aa))==(10,30),'umbrales')
     word(0x7752,160)
     word(0x7764,0)
     word(0x7766,0)
-    for room,width,entry in ((32,344,38),(64,496,119)):
+    rooms=((33,1008,5),) if dock else ((32,344,38),(64,496,119))
+    for room,width,entry in rooms:
         word(0x4f74,width//8)
         word(0x7754,width-160)
         word(0x4f78,room)
@@ -42,16 +51,21 @@ def measure(pans):
         cpu.mem_write(0x3f004,pack('<H',1))
         require(run(0x865e,0x86ea)==0x86ea,'entrada')
         require(read(0x4e5f)%256==2 and read(0x4ecf)%256==1,'seguimiento')
+        if dock:
+            for gate,first,last in ((0,0,688),(308,0,0),(566,552,688)):
+                for left in range(first,last+1,8):
+                    for active in (0,1):
+                        for x in range(width):
+                            west=gate==308 and 160<=x<=308
+                            east=gate==566 and 566<=x<=726
+                            word(0x7752,712 if east else 160)
+                            word(0x7754,160 if west else 848)
+                            yield (gate,left,active,x),advance(left,active,x)+(gate if east or west else 0,)
+            return
         for left in range(0,width-319,8):
             for active in (0,1):
                 for x in range(width):
-                    word(0x21dc,left+160)
-                    word(0x3950,left+160)
-                    word(0x394a,left//8)
-                    word(0x728c,active)
-                    word(0x3d1c,x)
-                    require(run(0x1570,0x16fe)==0x16fe,x)
-                    yield (width,left,active,x),(read(0x394a)*8,read(0x728c)%256)
+                    yield (width,left,active,x),advance(left,active,x)
         print('Sala',room,'con',width,'píxeles de ancho')
     script=records[64,'LS_0200'][2][7:]
     word(0x6f5c,0x4000)
@@ -73,6 +87,15 @@ def measure(pans):
     print('Cuatro barridos de 22 franjas en LS 200')
 
 if __name__=='__main__':
+    if sys.argv[1:2]==['--muelle']:
+        cases=list(measure([],dock=True))
+        data=''.join('%d %d %d %d\n'%inputs for inputs,_ in cases)
+        rows=subprocess.check_output([sys.argv[2],'--camara-muelle'],input=data,text=True).splitlines()
+        require(len(rows)==len(cases),len(rows))
+        for (inputs,expected),row in zip(cases,rows):
+            require(tuple(map(int,row.split()))==expected,(inputs,expected,row))
+        print('Coinciden',len(rows),'estados del muelle')
+        sys.exit()
     pans=[]
     cases=list(measure(pans))
     if len(sys.argv)>1:

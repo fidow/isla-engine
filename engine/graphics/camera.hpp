@@ -13,10 +13,13 @@ struct FollowCamera {
         return std::clamp(x/strip*strip-center,0,width-2*center);
     }
     void step(int& left,int x,int width){
+        stepWithin(left,x,0,width-2*center);
+    }
+    void stepWithin(int& left,int x,int minLeft,int maxLeft){
         if(wait){--wait;return;}
         int column=x/strip-left/strip;
         if(!tracking&&column>=10&&column<=30)return;
-        int target=initial(x,width);
+        int target=std::clamp(x/strip*strip-center,minLeft,maxLeft);
         int delta=std::clamp(target-left,-strip,strip);
         left+=delta;
         tracking=(left+center)/strip!=x/strip;

@@ -49,7 +49,10 @@ static void rutaCredito(Recorrido& r){
     if(g.screen.camera<145)r.go(313,132,35);
     r.world(437,85);r.run(300);
     r.check(g.location==L::Dock,"Regreso al muelle");
-    for(int i=0;i<8&&g.screen.camera>0;++i)r.go(10,137,33);
+    for(int i=0;i<8&&g.screen.camera>0;++i){
+        r.go(10,137,33);
+        for(int t=0;t<90&&g.screen.camera>0&&g.followCamera.tracking;++t)r.step();
+    }
     r.click(15,75);r.run(300);
     r.check(g.location==L::Lookout,"Subir al mirador");
     r.click(300,72);
