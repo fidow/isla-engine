@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/vestuario.hpp"
+#include "engine/graphics/actor_order.hpp"
 #include <istream>
 #include <ostream>
 
@@ -194,9 +195,20 @@ struct FootTraffic {
         for(const auto& p:walkers)if(p.door(id))return true;
         return false;
     }
+    // SC 47 asigna los actores 4 a 8 por turnos.
+    static constexpr int firstActor=4;
+    void collect(isla::ActorOrder& order)const{
+        for(int i=0;i<int(walkers.size());++i)
+            if(walkers[i].visible())order.add(firstActor+i,walkers[i].actor.pos.y);
+    }
+    void drawActor(Screen& s,int id)const{
+        const auto& p=walkers.at(id-firstActor);
+        drawPasser(s,p.actor,p.variant,p.shirt,p.trousers,p.hair,p.scale,p.depth);
+    }
     void draw(Screen& s)const{
-        for(const auto& p:walkers)if(p.visible())
-            drawPasser(s,p.actor,p.variant,p.shirt,p.trousers,p.hair,p.scale,p.depth);
+        isla::ActorOrder order;
+        collect(order);
+        order.each([&](int id){drawActor(s,id);});
     }
 };
 }

@@ -164,16 +164,12 @@ struct Town {
         draw(pirates.tick%90<30?369:368);
         pirates.render(screen,0,255,false);
     }
-    void streetView(Screen& screen)const{
+    void streetObjects(Screen& screen)const{
         auto draw=[&](int id){tile(screen,street::scene,street::tiles,id);};
         for(int id=452;id<=456;++id)
             if((id==452&&shopOpen)||(passage>0&&passage<=3&&id==source)
                ||(passage>=19&&id==target)||traffic.door(id))draw(id);
         for(int i=0;i<10;++i)if(lights[i])draw(462+i);
-        traffic.draw(screen);
-        citizen.render(screen,0,255,false);
-        gang.render(screen,0,255,false);
-        if(ratCount<5||!rodent.path.empty())rodent.render(screen,0,255,false);
     }
     const Hotspot* hit(Location loc,Point point,bool deserted=false)const{
         if(loc==Location::Street&&ratCount<5)for(auto& obj:street::scene.objects)

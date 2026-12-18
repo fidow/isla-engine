@@ -2,6 +2,29 @@
 
 Los [listados de la edición VGA española](cobertura.csv) identifican cada bloque por su archivo y su número. Los desplazamientos de esta página están en hexadecimal. Los identificadores de actor, objeto y color están en decimal.
 
+## Orden de dibujo
+
+B83E–B867 recorre los actores 1 a 12 y recoge en 5018 los identificadores de los que están en la sala indicada por 4F78. B872–B8B4 compara las coordenadas Y con signo en 3D8E y recorre todas las parejas. Si la primera Y es menor que la segunda, intercambia los números de actor. La lista resultante se dibuja de atrás hacia delante. B8BA–B8CE omite los actores sin traje al dibujar, después de la ordenación.
+
+La secuencia de intercambios importa al coincidir dos alturas. Con Guybrush y el actor 4 en Y 132, se dibuja primero Guybrush. Si se añade el tendero en Y 134, el orden pasa a 4, 1, 11. El [motor](../engine/graphics/actor_order.hpp) reproduce ambos casos.
+
+| Actor | Procedencia |
+| --- | --- |
+| 1 | Protagonista |
+| 2 y 10 | Rata y grupo de piratas en EN 35, 005B–00A2 |
+| 3 | Vendedor en LS 200 de la sala 35, 0032–0035 |
+| 4 a 8 | Transeúntes de SC 47, 0009–004D |
+| 8 | Encargado del arco en EN 34, 00B9–00D3, cuando ya no circulan transeúntes |
+| 11 | Tendero de SC 64, 0282–02DE |
+
+La [sonda de ordenación](orden_actores.py) ejecuta la rutina original con las 4.096 combinaciones de presencia, 2.187 combinaciones de alturas para siete actores y 208 alturas del protagonista junto al tendero y un transeúnte. Compara 40.509 posiciones en 6.491 escenas. Tras compilar las pruebas de Windows se puede repetir desde la raíz con Python y Unicorn.
+
+```powershell
+python -B research/orden_actores.py build/isla-windows-x64/Release/prueba_orden_actores.exe
+```
+
+La prueba de costa compara los píxeles superpuestos del protagonista y el transeúnte del muelle en Y 132, 136 y 140 con los colores de cada personaje dibujado por separado. El cruce del muelle se fuerza en la prueba. En el juego se ordenan los actores que el motor coloca en cada escena. Queda determinar si una presencia sin traje puede alterar los empates en las partidas reales.
+
 ## El muelle y la precarga de recursos
 
 Al llegar a la sala 33 desde la 38, la 96 o la 83 con menos de tres pruebas superadas, EN (001E–0046) inicia LS 203. Este bloque (0000–0036) reserva y carga el traje 18 y los guiones 46, 50–54, 47 y 48. La precarga no pone en marcha a los transeúntes. En el motor propio los recursos se incorporan al compilar.

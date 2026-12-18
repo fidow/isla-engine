@@ -1,5 +1,9 @@
 # Compilar y jugar con el motor independiente
 
+## Orden de los personajes
+
+El muelle y las dos calles de Mêlée usan [ActorOrder](../engine/graphics/actor_order.hpp) para decidir qué personaje queda delante al cruzarse. Se registra la coordenada vertical de los pies y el número de actor de cada participante. El [ensayo de ordenación](../research/transeuntes.md#orden-de-dibujo) incluye empates y el paso del tendero entre otros personajes. Cada traje sigue usando la máscara del escenario que le corresponde.
+
 ## Marcha por zonas
 
 El mirador y el muelle comparten [RoomWalk](../engine/animation/room_walk.hpp). Al entrar, `reset` fija la zona inicial. La orden `go` proyecta la meta y prepara los tramos. Cada llamada a `step` avanza un paso de simulación. La velocidad se calcula con la escala de la zona activa, incluso si se cruza una frontera durante un mismo ciclo. La consulta `moving` incluye el giro final necesario para interactuar.

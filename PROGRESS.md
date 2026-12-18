@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.159 · Cruces de personajes en Mêlée
+
+El muelle y las calles alta y baja usan la altura de los pies para decidir el orden de dibujo. La [sonda de la rutina B83E](research/transeuntes.md#orden-de-dibujo) confirma 40.509 posiciones en 6.491 escenas, incluidos empates en los que interviene un tercer personaje.
+
+Windows superó las 19 pruebas, incluida la superposición de Guybrush y el transeúnte en tres alturas. Chromium verificó el paseo del muelle, el tránsito de las dos calles, las puertas y el regreso por el arco. Los 503 cambios de sala de los dos finales mantienen los tiempos de 0.62.158 en Windows y web con las paletas VGA y EGA.
+
+Queda comprobar cómo se superpone el texto al movimiento de los actores.
+
 ## 0.62.158 · Profundidad y escala del muelle
 
 Se conserva la zona de la ruta al dibujar, pasar a reposo y cargar una partida en un borde. La [sonda VGA](research/marcha_sala.md#píxeles-y-profundidad) comprueba 277 rutas y 23.311 ciclos. Coinciden la zona, la escala, el plano y los 5.559.257 píxeles visibles de Guybrush. En los primeros 265 recorridos la zona anterior discrepaba en 472 ciclos sin cambiar los píxeles visibles.

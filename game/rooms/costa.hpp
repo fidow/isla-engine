@@ -3891,6 +3891,35 @@ public:
         if(location==Location::Foyer&&!(meeting.active()&&meeting.phase==governor::Meeting::Portrait))
             estate::Estate::foreground(screen);
     }
+    template<class DrawHero>
+    void drawTownActors(const Room& current,bool egoTalking,DrawHero drawHero){
+        // EN 34/35, LS 200 de la calle baja y SC 47/64.
+        enum {Player=1,Rat=2,Citizen=3,Attendant=8,Gang=10,Shopkeeper=11};
+        isla::ActorOrder order;
+        if(town.passage<2||town.passage>=20)order.add(Player,hero.pos.y);
+        bool attendant=location==Location::HighStreet&&barTalk.memory.allTrials();
+        if(location==Location::Dock){
+            if(dockPasser.visible())order.add(FootTraffic::firstActor,dockPasser.walker.actor.pos.y);
+        }else if(attendant)order.add(Attendant,highArch.attendant.pos.y);
+        else town.traffic.collect(order);
+        if(location==Location::Street){
+            if(town.ratCount<5||!town.rodent.path.empty())order.add(Rat,town.rodent.pos.y);
+            order.add(Citizen,town.citizen.pos.y);
+            order.add(Gang,town.gang.pos.y);
+        }
+        if(trail.room()==int(location)&&(trail.steps||trail.crossing))
+            order.add(Shopkeeper,trail.guide.pos.y);
+        order.each([&](int id){
+            if(id==Player)drawHero();
+            else if(id==Rat)town.rodent.render(screen,0,255,false);
+            else if(id==Citizen)town.citizen.render(screen,0,255,false);
+            else if(id==Gang)town.gang.render(screen,0,255,false);
+            else if(id==Shopkeeper)trail.draw(screen,current,int(location));
+            else if(location==Location::Dock)dockPasser.draw(screen,current);
+            else if(attendant)highArch.draw(screen,!reservation.pages.empty()&&!egoTalking);
+            else town.traffic.drawActor(screen,id);
+        });
+    }
     void draw(){
         if(encounter.busy()){encounter.draw(screen,hero,actions.cursor.y);return;}
         if(onIsland()){
@@ -4032,7 +4061,6 @@ public:
             if(watchmanPresent())guard.render(screen,0,239,true,hasText&&!egoTalking);
         }else if(location==Location::Dock){
             if(doorOpen)screen.tile(dock::openDoor,{696,80},0);
-            dockPasser.draw(screen,current);
         }
         else if(location==Location::GymInside&&training.doorOpen)screen.tile(gym::inside::door,{24,56},0);
         else if(location==Location::Gym&&training.doorOpen)screen.tile(gym::door,{120,56},0);
@@ -4045,42 +4073,47 @@ public:
             }else if(service.phase)service.cook.render(screen,0,255,true);
         }
         else if(location==Location::Kitchen)food.draw(screen,service);
-        else if(location==Location::Street)town.streetView(screen);
+        else if(location==Location::Street)town.streetObjects(screen);
         else if(location==Location::HighStreet){
             if(shop.open||town.traffic.door(446))screen.tile(high::img446,{656,96},0);
             if(churchOpen||town.traffic.door(447))screen.tile(high::img447,{528,80},0);
-            town.traffic.draw(screen);
-            if(barTalk.memory.allTrials())highArch.draw(screen,!reservation.pages.empty()&&!egoTalking);
         }
         else if(location==Location::EarlyChurch)landing.atlas.wedding.lights.draw(screen);
         else if(location==Location::Store)shop.draw(screen);
         else if(location==Location::Bridge&&(!toll.paid||toll.active()))
             toll.drawGuard(screen);
-        trail.draw(screen,current,int(location));
         int scale=current.actorScale(area,hero.pos.y);
         if(auto dialog=conversation();dialog&&dialog->speaking())egoTalking=dialog->pages.current().voice==Voice::Player;
         if(!toll.pages.empty())egoTalking=toll.pages.current().voice==Voice::Player;
         if(!prison.pages.empty())egoTalking=prison.pages.current().voice==Voice::Player;
         if(!shop.pages.empty())egoTalking=shop.pages.current().voice==Voice::Player;
-        if(hasText&&talk.pages.current().pose==940){
-            auto reading=hero;
-            reading.facing=Right;reading.pose=6;
-            reading.render(screen,0,scale,area.depth,false,&pier::reader);
-        }else if(town.archStep)hero.render(screen,0,std::clamp(18+4*(460-hero.pos.x),18,110),false);
-        else if(town.passage>=2&&town.passage<20){} // Fuera de vista entre las puertas.
-        else if(pole.moving()&&!pole.onTop())hero.render(screen,0,pole.scale(),false,false,pole.phase==shore::Pole::Phase::Slide?&shore::pulley:&shore::ladder);
-        else if(estateState.phase==estate::Estate::Phase::Feed&&estateState.tick<estate::Estate::meal){
-            Actor actor=hero;
-            actor.pose=estateState.tick<estate::Estate::release?6:7;
-            actor.tick=(estateState.tick-(actor.pose==7?estate::Estate::release:0))/2*5;
-            actor.render(screen,0,scale,false,false,&estate::thrower);
-        }else if(location==Location::Bridge&&toll.offerTicks){
-            auto giving=hero;giving.pose=10;giving.tick=(8-toll.offerTicks)/2*5;
-            giving.render(screen,0,scale,area.depth);
-        }else if(location==Location::Jail&&prison.pouring())prison.drawPour(screen,hero,scale);
-        else if(supplies.launch>0){} // El traje 80 sustituye al protagonista.
-        else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
-        else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
+        auto drawHero=[&]{
+            if(hasText&&talk.pages.current().pose==940){
+                auto reading=hero;
+                reading.facing=Right;reading.pose=6;
+                reading.render(screen,0,scale,area.depth,false,&pier::reader);
+            }else if(town.archStep)hero.render(screen,0,std::clamp(18+4*(460-hero.pos.x),18,110),false);
+            else if(town.passage>=2&&town.passage<20){} // Fuera de vista entre las puertas.
+            else if(pole.moving()&&!pole.onTop())hero.render(screen,0,pole.scale(),false,false,pole.phase==shore::Pole::Phase::Slide?&shore::pulley:&shore::ladder);
+            else if(estateState.phase==estate::Estate::Phase::Feed&&estateState.tick<estate::Estate::meal){
+                Actor actor=hero;
+                actor.pose=estateState.tick<estate::Estate::release?6:7;
+                actor.tick=(estateState.tick-(actor.pose==7?estate::Estate::release:0))/2*5;
+                actor.render(screen,0,scale,false,false,&estate::thrower);
+            }else if(location==Location::Bridge&&toll.offerTicks){
+                auto giving=hero;giving.pose=10;giving.tick=(8-toll.offerTicks)/2*5;
+                giving.render(screen,0,scale,area.depth);
+            }else if(location==Location::Jail&&prison.pouring())prison.drawPour(screen,hero,scale);
+            else if(supplies.launch>0){} // El traje 80 sustituye al protagonista.
+            else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
+            else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
+        };
+        if(location==Location::Dock||location==Location::Street||location==Location::HighStreet)
+            drawTownActors(current,egoTalking,drawHero);
+        else{
+            trail.draw(screen,current,int(location));
+            drawHero();
+        }
         if(location==Location::Dock&&!crossing.reduceFlashes)plunge.reveal.cover(screen,144);
         if(woods::contains(int(location)))fireflies.draw(screen);
         if(visitAtHouse.active()){

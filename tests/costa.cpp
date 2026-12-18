@@ -470,6 +470,34 @@ void seasonStew(){
         }
     }
 }
+static void dockOverlap(){
+    auto game=debug::create(debug::destinations[debug::DockStart]);
+    CHECK(game);
+    auto& hero=game->hero;
+    hero.pos={750,136};
+    game->dockPath.reset(hero,dock::scene);
+    game->previewDock(true);
+    auto& passer=game->dockPasser;
+    passer.phase=DockPasser::Walking;
+    for(int y:{132,136,140}){
+        passer.walker.actor.pos={750,y};
+        game->draw();
+        auto layer=std::make_unique<isla::Screen>(game->screen);
+        layer->pixels.fill(0);
+        hero.render(*layer,0,210,1);
+        auto player=layer->pixels;
+        layer->pixels.fill(0);
+        passer.draw(*layer,dock::scene);
+        int overlaps=0;
+        for(int i=0;i<320*144;++i){
+            auto a=player[i],b=layer->pixels[i];
+            if(!a||!b||a==b)continue;
+            ++overlaps;
+            CHECK(game->screen.pixels[i]==(hero.pos.y>y?a:b));
+        }
+        CHECK(overlaps>0);
+    }
+}
 static void lookoutEntrance(bool map,bool trace){
     auto game=debug::create(debug::destinations[map?debug::Map:debug::DockStart]);
     CHECK(game);
@@ -515,6 +543,7 @@ int main(int argc,char** argv){
     lookoutEntrance(false,trace);
     lookoutEntrance(true,trace);
     if(trace)return 0;
+    dockOverlap();
     {
         auto dockGame=debug::create(debug::destinations[debug::DockStart]);
         CHECK(dockGame);
