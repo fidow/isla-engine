@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.128 · Cruces y giros del muelle
+
+[La comparación de marchas](research/pasos.md#cruces-y-giros-del-muelle) sigue las zonas del muelle y conserva la excepción de Stan. Al cruzar una frontera el personaje puede completar un tramo y dar el primer paso del siguiente en el mismo ciclo. La media vuelta horizontal pasa por la vista frontal.
+
+La sonda de DOS y la prueba de Windows coincidieron en 876 ciclos de 52 marchas. También pasaron los 6.693 pasos de la prueba de tramos y las 17 pruebas de Windows. Chromium confirmó la travesía y las respuestas de Otis. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA. Ambas partidas llegan al camarote tres pasos antes que en 0.62.127 y conservan la diferencia hasta el final.
+
+Queda comprobar el inicio de la animación de marcha con los trajes cargados y la escala variable de otras salas.
+
 ## 0.62.127 · Movimiento de los cinco personajes del embarque
 
 La [comparación de trayectorias](research/pasos.md) contrasta las velocidades, posiciones y fracciones de píxel del cálculo en C++ con el original. Otis llega a X 168 y Carla a (118,121). La posición de Otis en X 169 y la orden de cambiar a la pose 8 del casco pertenecen exclusivamente a la rama del salto. Esto corrige la interpretación de 0.62.126.

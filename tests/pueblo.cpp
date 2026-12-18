@@ -1735,6 +1735,7 @@ static void checkStanFarewell(){
     for(int x:{87,95,103,111,119,120}){
         step();step();step();
         CHECK(seq.dealer.pos.x==x);
+        CHECK(seq.dealer.facing==(x==87?Front:Right));
     }
     CHECK(seq.dealer.pos.x==120);
     auto skipped=seq;
@@ -1765,6 +1766,28 @@ static void checkStanFarewell(){
     CHECK(seq.options().size()==4&&seq.hull.pose==7);
     CHECK(skipped.prisoner.pos.x==169&&skipped.hull.pose==8);
     CHECK(seq.options()==skipped.options()&&seq.options()==skippedGreeting.options());
+}
+static void checkDockWalk(){
+    departure::Voyage seq;
+    audio::Effects effects;
+    seq.begin();
+    seq.click();
+    for(int x:{7,15,23,31,39,47,55,63,71,79,87,95,107,115,123,131,139,143}){
+        auto before=seq.player.pos;
+        seq.step(effects);seq.step(effects);
+        CHECK(seq.player.pos==before);
+        seq.step(effects);
+        CHECK(seq.player.pos.x==x&&seq.player.pos.y==121&&seq.player.facing==Right);
+    }
+    CHECK(seq.player.path.empty());
+    seq.skip(effects);
+    seq.choose(0);seq.skip(effects);
+    CHECK(seq.scene.phase==departure::Boarding::Phase::CarlaArrives);
+    for(int x:{-17,-8,0,8,16,24,32,40,48,56,64,72,80,88,96,100,107,115,118}){
+        for(int i=0;i<3;++i)seq.step(effects);
+        CHECK(seq.master.pos.x==x&&seq.master.pos.y==(x<=100?120:121));
+    }
+    CHECK(seq.master.path.empty());
 }
 static void checkSeaNarration(){
     using namespace departure;
@@ -1952,6 +1975,22 @@ static void checkSurnames(bool list){
     CHECK(phrase==U"Threewink / Threewink");
 }
 
+static int traceDockWalks(){
+    using namespace departure;
+    int x,y,tx,ty,direction,direct;
+    while(std::cin>>x>>y>>tx>>ty>>direction>>direct){
+        isla::Actor actor{guybrush,{x,y},isla::Direction(direction),{}};
+        if(direct)actor.path={{tx,ty}};
+        else actor.walk(pier::scene.map,{tx,ty});
+        isla::WalkCycle motion;
+        for(int i=0;i<100&&!actor.path.empty();++i){
+            for(int step=0;step<3;++step)motion.step(actor);
+            std::cout<<actor.pos.x<<' '<<actor.pos.y<<' '<<int(actor.facing)<<' ';
+        }
+        std::cout<<'\n';
+    }
+    return 0;
+}
 static int traceStrides(){
     isla::Point p,q,s;
     int scale;
@@ -1968,6 +2007,7 @@ static int traceStrides(){
     return 0;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--muelle")return traceDockWalks();
     if(argc==2&&std::string_view(argv[1])=="--pasos")return traceStrides();
     bool list=argc==2&&std::string_view(argv[1])=="--apellidos";
     checkSurnames(list);
@@ -1978,6 +2018,7 @@ int main(int argc,char** argv){
     checkDuelMenus();
     checkHullSounds();
     checkStanFarewell();
+    checkDockWalk();
     checkSeaNarration();
     checkUseDoors();
     checkJailVisit();

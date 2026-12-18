@@ -38,3 +38,17 @@ python -B research/zarpar.py
 ```
 
 La primera prueba contrasta las velocidades, posiciones y restos de los nueve tramos del muelle y 744 casos adicionales con cuatro escalas y tres combinaciones de velocidad. Las diferencias de coordenadas cubren ambos sentidos, ejes inmóviles y diagonales. Se comprueban 6.693 actualizaciones. La sonda aísla el integrador con una escala fija por tramo. Omite las decisiones de giro, la transición entre zonas y el arranque de animaciones. Tampoco mide el intervalo real entre dos cuadros del juego completo.
+
+## Cruces y giros del muelle
+
+La [segunda sonda](marcha.py) usa las tres zonas y la tabla de rutas de BX en la sala 83. Ejecuta la orden desde BD0C, luego la actualización completa de los actores B81C–B83D hasta que desaparecen las marcas de marcha. Usa el actor 1 en una sala sin otros personajes y sin cargar trajes. Incluye los nueve trayectos del embarque y cuatro controles con las cuatro orientaciones iniciales. Se cotejan X, Y, orientación y número de ciclos con el código de [WalkCycle](../engine/animation/walk.hpp).
+
+- En 009F de LS 200, Stan recibe las clases 150 y 148. La sonda ejecuta 9A58–9AA9 con ambos valores y comprueba la máscara 28h. BD68 prueba el bit 20h y deja el campo de zona en 255. En este caso, el recorrido de X 80 a 120 tiene seis actualizaciones y pasa por X 103.
+- Con las zonas normales, el mismo trayecto pasa por 87, 95, 107, 115 y 120. En la tercera actualización DOS llega a 100 y reinicia el cálculo hacia 120. La primera posición visible del nuevo tramo es 107. Carla empieza en Y 120 y alcanza X 100 un ciclo antes de subir a Y 121.
+- C26D–C2E2 elige dirección vertical cuando el valor absoluto de la velocidad vertical multiplicado por tres supera al de la horizontal. CA34–CA4A consulta una tabla de cuatro por cuatro en DS:0FE2. Para invertir el sentido horizontal, el personaje mira primero al frente. El desplazamiento continúa durante el giro.
+
+```powershell
+python -B research/marcha.py build/isla-windows-x64/Release/prueba_pueblo.exe
+```
+
+La comparación abarca 52 marchas y 876 ciclos. El muelle no tiene pendientes ni escalas variables. Las direcciones verticales se deducen de la tabla y quedan fuera de esas rutas. La prueba tampoco coteja los fotogramas de los trajes.

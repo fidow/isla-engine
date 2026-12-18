@@ -1,6 +1,6 @@
 #pragma once
 #include "game/cinematics/zarpar.hpp"
-#include "engine/navigation/stride.hpp"
+#include "engine/animation/walk.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/dialogue/dialogue.hpp"
 #include "engine/inventory/actions.hpp"
@@ -25,21 +25,8 @@ struct Voyage {
     Actor hull{ship,{155,63},Front,{},0,6};
     Actor pennant{ship,{156,108},Left,{},0,9};
     Actor spray{effect,{155,6},Front,{},0,6};
-    // Cada actor conserva sus propios restos mientras varios caminan a la vez.
-    struct DockWalk {
-        isla::Stride leg;  // BX del muelle mantiene la escala 255 en sus tres zonas.
-        int phase=0;
-        void step(Actor& actor){
-            ++actor.tick;
-            if(actor.path.empty()){phase=0;return;}
-            if(!phase)leg.begin(actor.pos,actor.path.front());
-            if(++phase%3)return;
-            actor.facing=leg.to.x<leg.from.x?Left:Right;
-            actor.pos=leg.advance(actor.pos);
-            if(actor.pos==leg.to){actor.path.pop_front();phase=0;}
-        }
-    };
-    DockWalk playerWalk,dealerWalk,prisonerWalk,masterWalk,sailorWalk;
+    // LS 200 asigna la clase 150 a Stan, que camina directamente entre destinos.
+    isla::WalkCycle playerWalk,dealerWalk,prisonerWalk,masterWalk,sailorWalk;
     Dialogue pages;
     Speaker voice=Speaker::Guybrush;
     int wait=0,deckLine=0,hullSteps=0;
@@ -50,7 +37,7 @@ struct Voyage {
     bool onDeck()const{return mode==Mode::Debate;}
     void begin(){
         scene.start();mode=Mode::Dock;wait=60;
-        player.path={{143,121}};
+        player.walk(pier::scene.map,{143,121});
     }
     void say(Speaker who,std::string_view key){
         voice=who;
@@ -79,9 +66,9 @@ struct Voyage {
                 dealer.pos.x=-30;dealer.path.clear();splash=false;
                 if(scene.lines.empty())restoreSkippedDock();
                 break;
-            case CarlaArrives:master.path={{118,121}};player.facing=Left;break;
+            case CarlaArrives:master.walk(pier::scene.map,{118,121});player.facing=Left;break;
             case AskCarla:master.facing=Right;break;
-            case MeathookArrives:sailor.path={{93,121}};break;
+            case MeathookArrives:sailor.walk(pier::scene.map,{93,121});break;
             case Crew:sailor.facing=Right;master.facing=player.facing=prisoner.facing=Left;break;
             case Title:wait=30+titleSteps();break;
             case Crossing:pennant.tick=0;wait=90;break;
@@ -236,7 +223,7 @@ struct Voyage {
             case Warranty:
                 if(elapsed==5*3){
                     otisEntering=true;
-                    prisoner.path={{168,121}};
+                    prisoner.walk(pier::scene.map,{168,121});
                 }
                 if(otisEntering&&pages.empty()){
                     startBeat(Idle);

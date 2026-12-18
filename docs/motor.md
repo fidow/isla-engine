@@ -1125,7 +1125,7 @@ Las instrucciones están comprobadas en [research/zarpar.py](../research/zarpar.
 
 ## Movimiento del embarque
 
-Los cinco personajes usan [Stride](../engine/navigation/stride.hpp). Cada uno conserva los restos de su propio tramo y avanza una vez cada tres pasos a 30 Hz. Las zonas del muelle tienen escala 255. El [análisis de DOS](../research/pasos.md) explica por qué avanzar hacia la derecha y hacia la izquierda puede llevar distinto número de ciclos. En otras salas se conserva el movimiento anterior hasta verificar los cambios de zona y los giros.
+Los cinco personajes usan [Stride](../engine/navigation/stride.hpp). Cada uno conserva los restos de su propio tramo y avanza una vez cada tres pasos a 30 Hz. Las zonas del muelle tienen escala 255. El [análisis de DOS](../research/pasos.md) explica por qué avanzar hacia la derecha y hacia la izquierda puede llevar distinto número de ciclos. [WalkCycle](../engine/animation/walk.hpp) consume los puntos de paso que calcula la ruta de cada actor. Al tocar una frontera, reinicia las fracciones y empieza el tramo siguiente en ese mismo ciclo. El guion asigna a Stan la clase 150 y lo deja caminar directamente al destino, incluso al atravesar X 100. Las demás salas conservan el movimiento anterior mientras se comprueba la escala variable y la animación.
 
 ## El cañón del Sea Monkey
 
