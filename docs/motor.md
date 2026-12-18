@@ -1121,7 +1121,11 @@ En LS 200, las cuatro frases de 040F a 045D se sustituyen a los 12, 15, 12 y 12 
 
 Tras el regalo, Stan se acerca a 15 píxeles para su última frase y sale hacia X −25. Al cruzar X 20, Guybrush se vuelve hacia el jugador. Otis comienza su entrada quince pasos después, incluso si sigue en pantalla el comentario sobre la garantía. El saludo espera la llegada de Otis y el fin del comentario. Al saltar con Esc se descartan el recorrido, el gesto, los sonidos del casco y las esperas pendientes.
 
-Las instrucciones están comprobadas en [research/zarpar.py](../research/zarpar.py). La marcha de Stan durante la despedida se aproxima con ocho píxeles por ciclo y la de Otis conserva la interpolación del motor. El punto final X 169 de Otis procede de la colocación tras el salto en 05D7. Falta medir ambas trayectorias en DOS.
+Las instrucciones están comprobadas en [research/zarpar.py](../research/zarpar.py). En el recorrido normal Otis llega a X 168. El salto lo coloca en X 169 y fuerza la pose 8 del casco. Las respuestas coinciden en ambas rutas.
+
+## Movimiento del embarque
+
+Los cinco personajes usan [Stride](../engine/navigation/stride.hpp). Cada uno conserva los restos de su propio tramo y avanza una vez cada tres pasos a 30 Hz. Las zonas del muelle tienen escala 255. El [análisis de DOS](../research/pasos.md) explica por qué avanzar hacia la derecha y hacia la izquierda puede llevar distinto número de ciclos. En otras salas se conserva el movimiento anterior hasta verificar los cambios de zona y los giros.
 
 ## El cañón del Sea Monkey
 

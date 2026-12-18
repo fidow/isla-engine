@@ -1,5 +1,6 @@
 #pragma once
 #include "game/cinematics/zarpar.hpp"
+#include "engine/navigation/stride.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/dialogue/dialogue.hpp"
 #include "engine/inventory/actions.hpp"
@@ -24,6 +25,21 @@ struct Voyage {
     Actor hull{ship,{155,63},Front,{},0,6};
     Actor pennant{ship,{156,108},Left,{},0,9};
     Actor spray{effect,{155,6},Front,{},0,6};
+    // Cada actor conserva sus propios restos mientras varios caminan a la vez.
+    struct DockWalk {
+        isla::Stride leg;  // BX del muelle mantiene la escala 255 en sus tres zonas.
+        int phase=0;
+        void step(Actor& actor){
+            ++actor.tick;
+            if(actor.path.empty()){phase=0;return;}
+            if(!phase)leg.begin(actor.pos,actor.path.front());
+            if(++phase%3)return;
+            actor.facing=leg.to.x<leg.from.x?Left:Right;
+            actor.pos=leg.advance(actor.pos);
+            if(actor.pos==leg.to){actor.path.pop_front();phase=0;}
+        }
+    };
+    DockWalk playerWalk,dealerWalk,prisonerWalk,masterWalk,sailorWalk;
     Dialogue pages;
     Speaker voice=Speaker::Guybrush;
     int wait=0,deckLine=0,hullSteps=0;
@@ -46,6 +62,11 @@ struct Voyage {
         return result;
     }
     void choose(int index){if(scene.choose(index))started=false;}
+    // Solo la rama de salto de LS 200 coloca a Otis en 169 y fuerza la pose 8.
+    void restoreSkippedDock(){
+        prisoner.pos={169,121};prisoner.facing=Left;
+        player.facing=Right;hull.pose=8;hull.tick=0;
+    }
     void change(Phase before){
         using enum Boarding::Phase;
         if(scene.phase==before)return;
@@ -53,12 +74,12 @@ struct Voyage {
             case OtisArrives:
                 dealer.pos.x=-30;dealer.path.clear();player.facing=Back;break;
             case AskOtis:
-                farewell=Farewell::Idle;otisEntering=false;prisoner.pos={169,121};prisoner.path.clear();prisoner.facing=Left;
+                farewell=Farewell::Idle;otisEntering=false;prisoner.path.clear();prisoner.facing=Left;
                 player.pose=0;player.pos={143,121};player.path.clear();
                 dealer.pos.x=-30;dealer.path.clear();splash=false;
-                if(scene.lines.empty()){player.facing=Right;hull.pose=8;}
+                if(scene.lines.empty())restoreSkippedDock();
                 break;
-            case CarlaArrives:master.path={{118,120}};player.facing=Left;break;
+            case CarlaArrives:master.path={{118,121}};player.facing=Left;break;
             case AskCarla:master.facing=Right;break;
             case MeathookArrives:sailor.path={{93,121}};break;
             case Crew:sailor.facing=Right;master.facing=player.facing=prisoner.facing=Left;break;
@@ -77,7 +98,6 @@ struct Voyage {
         auto before=scene.phase;
         scene.advance();started=false;
         if(before==Phase::AskOtis&&scene.lines.empty()){
-            hull.pose=8;hull.tick=0;
             player.facing=Right;turnToOtis=0;
         }
         change(before);
@@ -93,7 +113,10 @@ struct Voyage {
         }
         if(mode!=Mode::Dock)return;
         if(scene.phase==Phase::AskCarla||scene.phase==Phase::AskOtis){
-            if(!scene.lines.empty()){pages.clear();advance();}
+            if(!scene.lines.empty()){
+                if(scene.phase==Phase::AskOtis)restoreSkippedDock();
+                pages.clear();advance();
+            }
             return;
         }
         auto before=scene.phase;scene.skip();
@@ -213,7 +236,7 @@ struct Voyage {
             case Warranty:
                 if(elapsed==5*3){
                     otisEntering=true;
-                    prisoner.path={{169,121}};
+                    prisoner.path={{168,121}};
                 }
                 if(otisEntering&&pages.empty()){
                     startBeat(Idle);
@@ -226,13 +249,9 @@ struct Voyage {
     void step(audio::Effects& effects){
         if(scene.phase==Phase::Crossing)pennant.step();
         if(wait>0){--wait;return;}
-        player.step();
-        if(farewell==Farewell::Idle)dealer.step();
-        else{
-            ++dealer.tick;
-            if((elapsed+1)%3==0)dealer.advance(8,2);
-        }
-        prisoner.step();master.step();sailor.step();hull.step();spray.step();
+        playerWalk.step(player);dealerWalk.step(dealer);prisonerWalk.step(prisoner);
+        masterWalk.step(master);sailorWalk.step(sailor);
+        hull.step();spray.step();
         if(turnToOtis>0&&--turnToOtis==0)player.facing=Right;
         pages.step();
         if(farewell!=Farewell::Idle){stepFarewell();return;}

@@ -47,6 +47,9 @@ assert steps==[
     'putActorInRoom(4,83);','putActor(4,345,121);','walkActorToActor(4,VAR_EGO,25);',
     'WaitForMessage();','animateCostume(VAR_EGO,247);','WaitForActor(4);',
     'print(4)',1,'animateCostume(VAR_EGO,245);','WaitForMessage();']
+assert '05B1: unless (VAR_OVERRIDE) goto 05F3;' in scene
+override=scene[scene.index('05B1:'):scene.index('05F3:')]
+assert '05D7: putActor(4,169,121);' in override and '05E0: animateCostume(9,8);' in override
 print('Despedidas, manual, salida de Stan y entrada de Otis contrastados')
 assert len(re.findall(r'VerbOps\(',scene))==8
 assert '0788: goto 07A2;' in scene and '0795: goto 07ED;' in scene

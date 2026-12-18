@@ -1732,7 +1732,10 @@ static void checkStanFarewell(){
     CHECK(seq.player.facing==Left);
     for(int i=0;i<20&&seq.farewell==Return;++i)step();
     CHECK(seq.dealer.pos.x==80);line("manual");
-    for(int i=0;i<30&&seq.farewell==Manual;++i)step();
+    for(int x:{87,95,103,111,119,120}){
+        step();step();step();
+        CHECK(seq.dealer.pos.x==x);
+    }
     CHECK(seq.dealer.pos.x==120);
     auto skipped=seq;
     skipped.skip(effects);
@@ -1746,15 +1749,22 @@ static void checkStanFarewell(){
     CHECK(seq.dealer.pos.x<20&&seq.player.facing==Front);line("warranty");
     for(int i=0;i<15;++i){CHECK(!seq.otisEntering);seq.step(effects);}
     CHECK(seq.otisEntering&&seq.prisoner.pos.x==345);
+    seq.step(effects);seq.step(effects);
+    CHECK(seq.prisoner.pos.x==345);
     seq.step(effects);
-    CHECK(seq.prisoner.pos.x<345);line("warranty");
+    CHECK(seq.prisoner.pos.x==337);line("warranty");
     for(int i=0;i<80&&seq.voice!=Voyage::Speaker::Otis;++i)step();
     line("otis");
-    CHECK(seq.prisoner.pos.x==169&&seq.hull.pose==7);
+    CHECK(seq.prisoner.pos.x==168&&seq.hull.pose==7);
+    auto skippedGreeting=seq;
+    skippedGreeting.skip(effects);
+    CHECK(skippedGreeting.prisoner.pos.x==169&&skippedGreeting.hull.pose==8);
     for(int i=0;i<3;++i){CHECK(seq.player.facing==Back);seq.step(effects);}
     CHECK(seq.player.facing==Right&&seq.hull.pose==7);
     step();
-    CHECK(seq.options().size()==4&&seq.hull.pose==8);
+    CHECK(seq.options().size()==4&&seq.hull.pose==7);
+    CHECK(skipped.prisoner.pos.x==169&&skipped.hull.pose==8);
+    CHECK(seq.options()==skipped.options()&&seq.options()==skippedGreeting.options());
 }
 static void checkSeaNarration(){
     using namespace departure;
@@ -1942,7 +1952,23 @@ static void checkSurnames(bool list){
     CHECK(phrase==U"Threewink / Threewink");
 }
 
+static int traceStrides(){
+    isla::Point p,q,s;
+    int scale;
+    while(std::cin>>p.x>>p.y>>q.x>>q.y>>scale>>s.x>>s.y){
+        isla::Stride leg;
+        leg.begin(p,q,s);
+        std::cout<<leg.velocity.x<<' '<<leg.velocity.y;
+        for(int i=0;p!=q&&i<2000;++i){
+            p=leg.advance(p,scale);
+            std::cout<<' '<<p.x<<' '<<p.y<<' '<<leg.remainder.x<<' '<<leg.remainder.y;
+        }
+        std::cout<<'\n';
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--pasos")return traceStrides();
     bool list=argc==2&&std::string_view(argv[1])=="--apellidos";
     checkSurnames(list);
     if(list)return 0;

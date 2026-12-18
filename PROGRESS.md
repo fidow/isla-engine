@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.127 · Movimiento de los cinco personajes del embarque
+
+La [comparación de trayectorias](research/pasos.md) contrasta las velocidades, posiciones y fracciones de píxel del cálculo en C++ con el original. Otis llega a X 168 y Carla a (118,121). La posición de Otis en X 169 y la orden de cambiar a la pose 8 del casco pertenecen exclusivamente a la rama del salto. Esto corrige la interpretación de 0.62.126.
+
+La sonda de movimiento coincidió con DOS en 6.693 pasos de 753 tramos. Windows pasó las 17 pruebas. Chromium confirmó el mismo panel de respuestas al saltar y al dejar avanzar la escena, la música, la bandera y la narración. Windows y web coinciden en los 495 cambios de sala en VGA y EGA. En ambas partidas automatizadas se llega al camarote 85 pasos después que en 0.62.126 y el desfase permanece constante.
+
+Queda comprobar los cambios de zona, giros y arranque de animaciones antes de extender el movimiento a otras salas.
+
 ## 0.62.126 · Despedida de Stan y regreso de Otis
 
 Las despedidas de Stan se suceden después de 4, 5, 4 y 4 ciclos. La entrega del manual espera tanto el regreso del vendedor como el final del mensaje. Otis entra durante la queja de Guybrush y el casco cambia de pose al terminar el saludo. [La comparación con LS 200](research/zarpar.py) cubre los movimientos, esperas y actores de 040F a 05B1.
