@@ -144,10 +144,10 @@ with sync_playwright() as pw:
     press('Escape')
     snap('circus-give')
     # LS 200. La misma negativa debe salir de la boca del destinatario.
-    for brother,x,color in [('alfredo',212,13),('bill',283,10)]:
+    for brother,x,color,edge in [('alfredo',212,13,(200,93)),('bill',283,10,(295,138))]:
         press('g')
         click(175,155)
-        click(x-64,110)
+        click(edge[0]-64,edge[1])
         visible('circus-coins-'+brother,speech(lines['invalid'][0],x,138,color))
         press('Escape')
     press('u')

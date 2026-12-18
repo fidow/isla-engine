@@ -128,10 +128,23 @@ struct Show {
     // cacerola desde el inventario lleva a la misma demostración.
     int recipient=3,shownItem=-1;
     int brotherAt(Point world)const{
-        auto hit=[&](Point pos){
-            return std::abs(world.x-pos.x)<20&&world.y>=pos.y-55&&world.y<=pos.y;
+        // LS 200, actorFromPos. En la carpa ambos están a escala completa.
+        // Las capas marcan franjas de ocho píxeles y comparten los límites verticales.
+        auto hit=[&](const Actor& actor){
+            Point offset{};
+            int top=144,bottom=-1;
+            bool strip=false;
+            for(int index:actor.sampleLayers(actor.costume))if(index>=0){
+                auto cell=actor.costume.cells.at(index).positioned(offset);
+                const bool mirror=actor.facing==Left&&!actor.costume.keepOrientation;
+                const int left=actor.pos.x+(mirror?-cell.x-cell.w:cell.x);
+                strip|=world.x/8>=left/8&&world.x/8<=(left+cell.w)/8;
+                top=std::min(top,actor.pos.y+cell.y);
+                bottom=std::max(bottom,actor.pos.y+cell.y+cell.h);
+            }
+            return strip&&world.y>=top&&world.y<=bottom;
         };
-        return hit(alfredo.pos)?3:hit(bill.pos)?4:0;
+        return hit(alfredo)?3:hit(bill)?4:0;
     }
     void give(int item,Kitchen& food,Actor& hero,int brother=3){
         if(!inventory()||item==-1)return;

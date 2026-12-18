@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.147 · Destinatarios en la carpa
+
+Al dar un objeto, el motor obtiene la zona de cada hermano de las capas del traje 27. El [ensayo del original](research/circo.md#selección-de-los-hermanos) obtiene 1.104 puntos seleccionables por hermano y comprueba que hablar y volver al reposo conserva la misma zona.
+
+Windows superó las 18 pruebas, incluida la comparación de los 46.080 puntos. Chromium confirmó la negativa de Alfredo en (200, 93) y de Bill en (295, 138), la cacerola, el cobro y la compra del mapa. Los 503 cambios de sala y sus tiempos coinciden entre Windows y web en VGA y EGA y se mantienen respecto a 0.62.146.
+
+Queda medir la detección de otros actores y la selección de puntos de paso del mirador.
+
 ## 0.62.146 · Respuesta del casco en la carpa
 
 [El menú y la voz](research/circo.md#respuesta-del-casco) conservan el salto de línea y el tiempo de lectura de la respuesta afirmativa. Ambas líneas comparten una zona de 251 × 16 píxeles. El importador incluye las dos descripciones exteriores de la carpa para conservarlas al regenerar los textos.

@@ -16,7 +16,7 @@ LS 204 da a los actores 3 y 4 la clase 133 y el mismo nombre de interfaz. Las pr
 
 La carpa recibe la misma lista de ranuras que dibuja el panel. Las coordenadas de la segunda columna ya no se resuelven como si fueran objetos de cocina. El cambio de página cancela la selección. Al hacer clic en un hermano se vuelve a comprobar que el objeto esté entre los visibles. Un rechazo deja el inventario intacto. Los objetos con identificadores locales negativos, como las actas, se distinguen del valor reservado para la ausencia de selección.
 
-En `tests/pueblo.cpp` se ejercitan las dos columnas, las actas en otra página, el pollo, los doblones, ambos hermanos y la cacerola. `tests/circo.py` compara los píxeles de la negativa sobre cada actor, muestra el casco y comprueba el saldo tras el pago y la compra del mapa. La detección de los hermanos todavía usa dos rectángulos. La acción Mirar en la carpa solo incluye las descripciones de los tres objetos de cocina.
+En `tests/pueblo.cpp` se ejercitan las dos columnas, las actas en otra página, el pollo, los doblones, ambos hermanos y la cacerola. `tests/circo.py` compara los píxeles de la negativa sobre cada actor, muestra el casco y comprueba el saldo tras el pago y la compra del mapa. La acción Mirar en la carpa solo incluye las descripciones de los tres objetos de cocina.
 
 ## Del casco al cañón
 
@@ -33,3 +33,11 @@ LS 207 contiene dos espacios después de «idiota», FE 08 y cinco espacios ante
 [El ensayo de DOS](puntero.py) resuelve el verbo 121 a través de SC 14 en 00F7 y ejecuta el ajuste de texto desde la posición horizontal 179 del protagonista. El último espacio de la primera línea se convierte en retorno y los cinco espacios iniciales de la segunda en caracteres de relleno. El control 08 y el relleno cuentan en el reloj. El contador mide 60 unidades más 69 veces el incremento de lectura. En el nivel 6 son 267 unidades, 45 ciclos o 135 pasos del motor.
 
 La prueba de Windows compara las diez velocidades y el extremo inferior derecho. En Chromium se comprueban los colores de ambas líneas y los clics a cada lado del borde. Para volver a verificar la importación de los diálogos de las salas 51 y 52 se puede ejecutar `python research/circo.py --check`.
+
+## Selección de los hermanos
+
+LS 208 termina tras 14 desplazamientos. Alfredo queda en (212, 138) y Bill en (283, 138). LS 204 asigna a ambos el traje 27. Bill usa las acciones 6 y 8 en lugar de 1 y 3. LS 200 en 0013 consulta el actor bajo el puntero con coordenadas de la sala.
+
+El [ensayo](hermanos.py) ejecuta cada serie de acciones en una ranura aislada con la máscara del destinatario y la cámara en x=64. La rutina E4C6 marca en 209A las franjas de ocho píxeles desde el extremo izquierdo hasta el derecho de cada capa. E195 a E1C1 amplía los límites verticales comunes. El ensayo omite la escritura en vídeo y reúne ambas máscaras para ejecutar 4924, llamada desde el controlador de D5. La rutina comprueba la franja, la clase y la altura del actor. Las partes transparentes también admiten clics.
+
+Con `python research/hermanos.py` se comprueban 320 × 144 posiciones. El intervalo vertical es 93 a 138 inclusive. Alfredo ocupa las franjas 25 a 27 (x=200 a 223) y Bill las 34 a 36 (x=272 a 295). Son 1.104 puntos por hermano y 43.872 sin destinatario. Terminar de hablar conserva los límites. Esta prueba aísla a los dos destinatarios a escala completa y no cubre solapamientos con otros actores.

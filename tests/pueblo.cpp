@@ -2735,6 +2735,15 @@ int main(int argc,char** argv){
     }
     waitFor(Give);
     checkCircusHelmet(game);
+    // Mapa completo de LS 200 medido con research/hermanos.py.
+    for(int y=0;y<144;++y)for(int x=64;x<384;++x){
+        int expected=0;
+        if(y>=93&&y<=138){
+            if(x>=200&&x<=223)expected=3;
+            if(x>=272&&x<=295)expected=4;
+        }
+        CHECK(game.show.brotherAt({x,y})==expected);
+    }
     game.click({170,175},true);
     CHECK(game.show.phase==Give&&!game.show.lines.empty());
     CHECK(game.show.lines.current().text==Kitchen::description(Kitchen::Pan).front());
