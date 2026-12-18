@@ -93,6 +93,21 @@ static bool indicaciones(){
     maze.left=3;maze.right=11;maze.target=538;maze.rebuild();
     if(maze.direction({587,53})!=Right||maze.direction({599,53})!=Right||
        maze.direction({600,53})!=Front||maze.direction({611,53})!=Front)return false;
+    {
+        Maze m;
+        m.left=1;m.right=11;m.side=1;m.rebuild();
+        Actor hero{lookout::departure::navigator,{611,53},Front,{}};
+        m.walk(hero,{585,53});
+        for(int x:{605,599,594,588,585}){
+            for(int i=0;i<ScriptClock::cycles(1);++i)m.stepWalk(hero);
+            if(hero.pos!=Point{x,53}||hero.facing!=Left||m.walking(hero)!=(x!=585))return false;
+        }
+        m.walk(hero,{323,53});
+        for(int i=1;i<=6;++i){
+            m.stepWalk(hero);
+            if(hero.pos!=Point{585,53}||!hero.path.empty()||m.walking(hero)!=(i<6))return false;
+        }
+    }
     // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
     maze.legacySeed=17;
     if(maze.roll(0,true,11)!=12||maze.legacySeed!=1276228565u)return false;
@@ -475,7 +490,29 @@ static int marchaNavegante(bool dump){
     }
     return !dump&&checksum!=0xbe5f04d7u;
 }
+static int marchaCuevas(){
+    using namespace lookout::departure;
+    using namespace isla;
+    Catacombs maze;
+    int l,r,x,y,facing,tx,ty;
+    while(std::scanf("%d%d%d%d%d%d%d",&l,&r,&x,&y,&facing,&tx,&ty)==7){
+        if(!maze.validPiece(l,false)||!maze.validPiece(r,true)||facing<0||facing>3)return 1;
+        if(l!=maze.left||r!=maze.right){maze.left=l;maze.right=r;maze.rebuild();}
+        Actor hero{navigator,walkTarget(maze.map,{x,y}).point,Direction(facing),{}};
+        maze.resetWalk(hero);
+        maze.walk(hero,{tx,ty});
+        for(int i=0;i<512;++i){
+            for(int j=0;j<ScriptClock::cycles(1);++j)maze.stepWalk(hero);
+            std::printf("%d %d %d %d ",hero.pos.x,hero.pos.y,int(hero.facing),maze.movement.trail.current);
+            if(!maze.walking(hero))break;
+        }
+        if(maze.walking(hero))return 1;
+        std::puts("");
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--marcha-cuevas")return marchaCuevas();
     if(argc==2&&std::string_view(argv[1])=="--marcha-navegante")return marchaNavegante(true);
     if(argc==1&&marchaNavegante(false)){std::fputs("SC 109: capas de marcha\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--ritmo-navegante")return ritmoNavegante(true);

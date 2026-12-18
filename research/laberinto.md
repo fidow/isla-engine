@@ -41,6 +41,14 @@ El ensayo con semilla local 22 obtiene primero las piezas 5 y 16 sin cueva móvi
 
 En la primera ronda aislada, EN descarta el grupo 0 y acepta el 2. Las piezas iniciales son 10 y 17. El oeste repite cinco veces la 10 antes de aceptar la 9. El este rechaza la 17 y acepta la 18. El ensayo compara los cinco resultados y el estado de los dos registros al final de cada una de las 128 rondas con `prueba_debug --sorteos-cuevas`. El ejecutable de prueba usa los selectores de producción con `ScriptRandom` compartido. Desde 0.62.97 una partida nueva usa ese mismo algoritmo en el laberinto, con registros locales. Estas rondas no representan los sorteos intercalados de una partida DOS completa.
 
+### Marcha de Guybrush en las catacumbas
+
+Ejecutar `python -B research/marcha_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe`. La [prueba de marcha](marcha_cuevas.py) usa las zonas activas de cada pareja y la tabla de escala original. Coloca al actor 1 en el punto proyectado, prepara la velocidad (8,2) sin las clases auxiliares de la sonda de salidas y entrega la orden a BD0C. Se registran las posiciones, orientaciones y zonas tras cada actualización de B81C. La prueba nativa usa el mismo mapa variable que el juego y avanza tres pasos a 30 Hz por ciclo.
+
+En las 24 combinaciones de entrada, el objeto 538 se proyecta en (611,53). El paseo de LS 204 hasta (585,53) pasa por X 605, 599, 594, 588 y 585. Para las 58 entradas se ensayan además dos destinos en X 316 o 323 y en Y 53 o 117. En 54 de esas 116 órdenes no existe camino hasta el paso. DOS deja el indicador de movimiento en 8 el primer ciclo y vuelve a reposo en el segundo, sin cambiar de posición. El motor conserva la espera y evita animar una marcha inexistente. Los 140 ensayos suman 3.790 ciclos.
+
+Estas órdenes aisladas mantienen el destino inicial hasta terminar. En una partida, LS 202 puede modificarlo al pasar por X 304 o 336. Falta comparar la fase de la nueva orden y el avance durante el desplazamiento de la cámara. La orientación y el punto de partida están preparados, incluida la orientación frontal al comenzar en 538.
+
 ### Selección de la entrada fija
 
 `python -B research/guia_cuevas.py` contrasta los desplazamientos con los bloques LS 205, 206 y 208 de los discos suministrados. En LS 206 las opciones 509, 510, 507 y 508 saltan a 012F. Allí se rechazan la puerta de entrada y los objetos con estado cero. La opción 538 salta desde 0129 a 0142 y omite ambos filtros. Todavía debe pasar la consulta de accesibilidad de LS 208. Los actores auxiliares 8 y 9 sirven para comprobar si la distancia final es inferior a ocho.
@@ -235,7 +243,7 @@ Ejecutar `python -B research/marcha_navegante.py build/isla-windows-x64/Release/
 
 La [sonda](marcha_navegante.py) arranca la búsqueda 12, deja pasar dos ciclos, inicia la marcha y vuelve al reposo. Cruza las cuatro orientaciones iniciales con las cuatro finales y cinco duraciones. Para los doce cambios de orientación también prueba girar después de dos ciclos de marcha. Las 140 secuencias suman 1.744 ciclos de DOS y 5.232 pasos del motor con firma `be5f04d7`. Las órdenes se dan directamente a la rutina del traje. En el motor se mantiene la búsqueda activa para poder observar en qué celda reaparece la cabeza al parar.
 
-Por separado se ejecutan 32 marchas de ida y vuelta con BD0C y B81C desde (484,56) en la zona 49. Se observa el giro real de las capas, incluso si hay dos cambios antes de pintar. En 504 ciclos se comprueban las capas visibles y la fase de la cabeza al llegar. Es un control del comportamiento original. Falta comparar la trayectoria del protagonista y los tiempos de emisión de cada orden durante una partida completa.
+Por separado se ejecutan 32 marchas de ida y vuelta con BD0C y B81C desde (484,56) en la zona 49. Se observa el giro real de las capas, incluso si hay dos cambios antes de pintar. En 504 ciclos se comprueban las capas visibles y la fase de la cabeza al llegar. Es un control del comportamiento original. La [marcha del protagonista](#marcha-de-guybrush-en-las-catacumbas) se mide por separado. Faltan los tiempos de emisión de cada orden durante una partida completa.
 
 ### Comprobación en la copia DOS
 

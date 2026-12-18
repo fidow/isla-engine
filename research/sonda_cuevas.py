@@ -20,13 +20,13 @@ def project(machine, x, y):
     return px, py, cpu.mem_read(machine.DS + 0x6f32, 1)[0]
 
 
-def trial(active, scales, start, end, facing, initial, speed=(255, 255)):
+def trial(active, scales, start, end, facing, initial, speed=(255, 255), *, probe=True):
     # Usar el primer actor del banco de marcha con los atributos de la sonda.
     machine = prepare(43, 114, initial, 39, 0)
     cpu = machine.cpu
     matrix(machine, active)
     cpu.mem_write(machine.DS + 0x2e92, b"\x01")
-    for value in (22, 148):
+    for value in ((22, 148) if probe else ()):
         cpu.reg_write(UC_X86_REG_SI, 1)
         cpu.reg_write(UC_X86_REG_DI, value)
         machine.run(0x9a58, 0x9aa9)

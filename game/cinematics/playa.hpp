@@ -72,7 +72,7 @@ struct Landing {
     Dialogue text;
     Actor animal{monkey,{90,90},Right,{}};
     Actor guest{castaway,{90,90},Right,{}};
-    bool busy()const{return mintTicks||atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
+    bool busy()const{return mintTicks||atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.blockedTicks||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
     void say(std::string key){
         for(auto& page:lines.at(key))text.say(Voice::Other,page);
     }
@@ -503,8 +503,11 @@ struct Landing {
                         }
                     }
                 }
-                else hero.step(8,2);
-                if(where==Location::Maze)atlas.caves.checkEdge(hero,pending);
+                else if(where==Location::Maze){
+                    atlas.caves.stepWalk(hero);
+                    if(atlas.caves.blockedTicks)break;
+                    atlas.caves.checkEdge(hero,pending);
+                }else hero.step(8,2);
                 if(atlas.magnet.interrupt(hero,where,text)){pending=selectedItem=0;break;}
                 if(pending&&hero.path.empty()){
                     if(where==Location::Sanctuary&&atlas.gate.beginIdol(pending,order,hero))break;

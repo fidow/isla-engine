@@ -1,5 +1,6 @@
 #pragma once
 #include <optional>
+#include "engine/animation/room_walk.hpp"
 #include "engine/core/random.hpp"
 #include "engine/navigation/exit_probe.hpp"
 #include "engine/core/script_clock.hpp"
@@ -35,7 +36,7 @@ struct Catacombs {
         // LS 207, 00B1–00CC. Una nueva marcha invalida el rumbo al
         // regresar al bucle. El giro ya iniciado termina antes de ese control.
         if(bearingTicks&&--bearingTicks)return;
-        if(!hero.path.empty()&&target){
+        if(walking(hero)&&target){
             bearingFixed=false;
             readingExit=true;
             bearingTicks=isla::ScriptClock::cycles(1);
@@ -59,7 +60,7 @@ struct Catacombs {
         bool waitingActor=false;
     } turn;
     void advanceGuide(const Actor& hero){
-        bool moving=!hero.path.empty();
+        bool moving=walking(hero);
         if(!equipped||!target||(!turn.action&&(!moving||searching()))){
             advanceBearing(hero);
             return;
@@ -166,7 +167,7 @@ struct Catacombs {
         if(room==L::Maze&&hintDelay){
             if(hintDelay>1)--hintDelay;
             else if(!equipped||explained)hintDelay=0;
-            else if(indication(hero.pos,!hero.path.empty())==4)hintDelay=isla::ScriptClock::cycles(1);
+            else if(indication(hero.pos,walking(hero))==4)hintDelay=isla::ScriptClock::cycles(1);
             else if(text.empty())explain(hero.pos,text);
         }
         if(watchHall&&room==L::HellHall&&hero.pos.x<900){
@@ -183,6 +184,33 @@ struct Catacombs {
     // Las partidas de hasta 0.62.96 guardaban una única semilla.
     std::optional<unsigned> legacySeed;
     WalkMap map;
+    isla::RoomWalk movement;
+    int blockedTicks=0;
+    bool walking(const Actor& hero)const{return blockedTicks||!hero.path.empty();}
+    void resetWalk(Actor& hero){
+        movement={};blockedTicks=0;
+        hero.path.clear();hero.walkFrame=-1;hero.pausedLayers=0;
+        movement.trail.current=movement.trail.destination=walkTarget(map,hero.pos).area;
+    }
+    void walk(Actor& hero,Point p){
+        if(movement.trail.current<0)resetWalk(hero);
+        auto finish=walkTarget(map,p,movement.trail.destination);
+        movement.go(hero,map,p);
+        // B81C mantiene el indicador 8 un ciclo ante una zona sin ruta.
+        // La orden de reposo llega en el segundo ciclo sin iniciar la marcha.
+        blockedTicks=hero.path.empty()&&finish.point!=hero.pos?isla::ScriptClock::cycles(2):0;
+        if(blockedTicks){
+            movement.trail.current=movement.trail.destination=walkTarget(map,hero.pos).area;
+            movement.trail.legs.clear();
+        }
+    }
+    void stepWalk(Actor& hero){
+        if(blockedTicks){
+            if(!--blockedTicks)hero.tick=0;
+            return;
+        }
+        movement.step(hero,maze::scene,map);
+    }
     std::vector<Hotspot> doors;
     // La identidad persiste aunque dos capas tengan el mismo nombre.
     enum DetailId { Brain=526, HeartWest=528, HeartEast=529, EyesWest=530, EyesEast=531,
@@ -414,7 +442,8 @@ struct Catacombs {
         hero.pos=walkTarget(map,start->approach).point;
         hero.facing=Front;hero.path.clear();
         // LS 204, 00CA..00D4. El paseo comienza en la puerta fija.
-        if(entry==538)hero.walk(map,{585,53});
+        resetWalk(hero);
+        if(entry==538)walk(hero,{585,53});
         guide(hero.pos);
     }
     void back(Actor& hero,L& room){
@@ -439,19 +468,19 @@ struct Catacombs {
         pending=0;
         side=1-side;
         pan=panTicks;
-        hero.walk(map,{side?336:304,hero.pos.y});
+        walk(hero,{side?336:304,hero.pos.y});
     }
     bool searchedDuringPan=false;
     void advanceCamera(Actor& hero){
-        hero.step(8,2);
+        stepWalk(hero);
         // LS 202, 005E y 0091. LS 209 arranca LS 206 al parar en la
         // otra mitad si la pista era un paso, antes de esperar a la cámara.
-        if(!searchedDuringPan&&hero.path.empty()&&!probeTicks&&crossing(target)){
+        if(!searchedDuringPan&&!walking(hero)&&!probeTicks&&crossing(target)){
             guide(hero.pos);
             searchedDuringPan=true;
         }
         if(pan>1){--pan;return;}
-        if(!hero.path.empty())return;
+        if(walking(hero))return;
         // LS 203 espera tanto a la cámara como al actor antes de cambiar la pieza.
         pan=0;
         // LS 200/201 retiran la entrada y consultan Var[169] después de LS 213,
@@ -463,7 +492,7 @@ struct Catacombs {
         }
         int group=piece(left).group;
         if(side)left=roll(group,false,left);else right=roll(group,true,right);
-        rebuild();hero.pos=nearest(map,hero.pos).point;
+        rebuild();hero.pos=nearest(map,hero.pos).point;resetWalk(hero);
         // LS 200/201 conservan la pista de la mitad que queda en pantalla.
         auto exit=door(target);
         if(!searchedDuringPan||!exit||!reachable(hero.pos,*exit))guide(hero.pos);
@@ -505,23 +534,23 @@ struct Catacombs {
             return;
         }
         if(o&&crossing(o->id)){
-            if(order!=Verb::Walk&&!secondary){hero.path.clear();return;}
+            if(order!=Verb::Walk&&!secondary){resetWalk(hero);return;}
             order=Verb::Walk;
             pending=o->id;
-            hero.walk(map,p);
+            walk(hero,p);
             return;
         }
         if(o)if(auto d=detail(o->id)){
             if(secondary)order=Verb::Look;
             pending=o->id;
-            hero.walk(map,d->walkToCursor?p:o->approach);
+            walk(hero,d->walkToCursor?p:o->approach);
             return;
         }
         if(o){
             if(!reachable(hero.pos,*o))return;
             p=destination(*o);pending=o->id;
         }else p.x=std::clamp(p.x,side?336:0,side?639:304);
-        hero.walk(map,p);
+        walk(hero,p);
     }
     // LS 207 observa al actor 11 tras tres ciclos de marcha a velocidad (8,2).
     // El destino es el punto de uso real, incluso en los pasos 905 y 906.

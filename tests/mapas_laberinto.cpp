@@ -115,7 +115,7 @@ int main(int argc,char** argv){
             while(crossing.pan||!actor.path.empty()){
                 if(crossing.pan)crossing.advanceCamera(actor);
                 else {
-                    actor.step(8,2);
+                    crossing.stepWalk(actor);
                     crossing.checkEdge(actor,pending);
                 }
                 const auto& area=crossing.map.areas.at(isla::nearest(crossing.map,actor.pos).area);

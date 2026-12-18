@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.181 · Pasos de Guybrush en el laberinto
+
+Guybrush recorre el suelo del laberinto con la escala de cada zona y conserva el avance fraccionario entre pasos. Desde la puerta 538 tarda cinco ciclos en llegar a (585,53). Si no hay camino, espera dos ciclos sin desplazarse. La [prueba de marcha](research/laberinto.md#marcha-de-guybrush-en-las-catacumbas) compara 140 órdenes aisladas con DOS. Queda medir las órdenes que cambian al rebasar el borde de la pantalla.
+
+Windows superó las 20 pruebas. Coinciden con DOS las posiciones, orientaciones y zonas en 3.790 ciclos. Las salas visitadas son las mismas que en 0.62.180. La llegada al acantilado se retrasa 1.064 pasos con Herman y 833 con la tripulación. Los tiempos de Windows y web coinciden en VGA y EGA. Se comprobaron las 58 entradas al laberinto.
+
 ## 0.62.180 · La cabeza del navegante durante la marcha
 
 El traje de marcha ya incluye la cabeza. Mientras Guybrush camina, el motor oculta la capa independiente y conserva su avance para que reaparezca al parar. Un cambio de orientación reinicia la animación. Se contrastan [140 secuencias](research/laberinto.md#marcha-e-interrupciones-del-giro) y se comprueba por separado la llegada en 32 marchas de DOS.
