@@ -21,6 +21,21 @@ La [sonda de LS 201](trepa.py) empieza en la espera del actor 2 una vez terminad
 
 El ciclo 32 restablece el traje 6. A 30 Hz el intervalo completo ocupa 96 pasos. El punto de interacción se desplaza con la altura. La prueba nativa guarda en el paso 49 y compara la imagen de la escena al continuar desde la partida recargada. Queda cotejar el desplazamiento hasta el árbol.
 
+## Entrega de fruta
+
+La [sonda](alimentar.py) ejecuta LS 202 a partir de 0010, tras la espera de los dos giros. Comprueba qué objeto llega a LS 203 y las órdenes de cambio de dueño antes de omitirlas. El planificador de DOS ejecuta las condiciones, el incremento de la variable 144 y las pausas. La sonda registra las poses y la llamada a SC 43 sin cargar los trajes ni ejecutar el seguimiento. En el rechazo termina al comenzar la frase, por lo que la pose del mono tras esa frase queda fuera de la comparación.
+
+| Ciclo | Paso a 30 Hz | Acción |
+|---|---|---|
+| 0 | 0 | El mono recibe el plátano y adopta la pose 9. |
+| 4 | 12 | Guybrush inicia la pose 10. |
+| 7 | 21 | Guybrush vuelve a reposo. |
+| 13 | 39 | El mono inicia la pose 10. |
+| 34 | 102 | El mono vuelve a reposo y se inicia SC 43. |
+| 35 | 105 | Termina la secuencia de entrega. |
+
+La prueba nativa elige primero la brújula, que se conserva al aparecer la negativa tras nueve pasos. Luego entrega los objetos 299, 273, 298, 274 y 275 con el teclado y el ratón. Comprueba el inventario antes y después de cada entrega y que no se pueda guardar durante la acción. La comparación abarca 184 muestras, incluidos el inicio y el final de cada intento.
+
 ## Encuentro
 
 La referencia de los bloques es [el inventario](cobertura.csv). Las rutas de esta tabla son relativas a la carpeta RO de cada sala. El motor usa [mono.hpp](../game/cinematics/mono.hpp) y [playa.hpp](../game/cinematics/playa.hpp), sin leer los listados durante el juego.
@@ -30,9 +45,9 @@ La referencia de los bloques es [el inventario](cobertura.csv). Las rutas de est
 | 2 | LS 200, 202 | El mono camina en torno a (151,126), con desplazamientos aleatorios de −2 a 2 en cada eje y una espera de 40 a 70 unidades del guion. | Se sortean las esperas al llegar. Falta cotejar la marcha entre destinos. |
 | 2 | LS 203, 201 | Pulsar en el mono o en el personaje a menos de cuatro unidades del mono inicia la visita. Se conserva el punto de entrada y se camina hacia (89,101). | Se amplía la zona de clic del mono para facilitar la interacción con ratón y pantalla táctil. |
 | 21 | EN, LS 200, 201 | El mono aparece en (214,106). Alterna paseos, pausas y subida desde (73,103). El guion cambia el traje 6 por el 74, espera seis ciclos, sube de 0 a 40 en incrementos de cuatro, baja y espera cuatro ciclos. | Se guarda la fase de animación. Queda contrastar el dibujo de las capas de cada traje. |
-| 21 | LS 202, 203, 204 | La fruta admitida corresponde a los objetos 273, 274, 275, 298 y 299. El guion incrementa la variable 144 y usa las poses 9 y 10. Otro regalo provoca una negativa. Mientras trepa hay una respuesta distinta. | Se conserva por separado la recogida de 273 y se agrupan las otras cuatro unidades, disponibles por depuración. Las esperas del listado son 4, 3, 6 y 21 instrucciones de espera, más una al iniciar el seguimiento. La versión 0.30.0 pasaba al seguimiento en el paso 33. La 0.31.0 completa las esperas y pasa al seguimiento en el paso 35. Falta contrastar los instantes de cambio en ejecución. |
+| 21 | LS 202, 203, 204 | La fruta admitida corresponde a los objetos 273, 274, 275, 298 y 299. El guion incrementa la variable 144 y usa las poses 9 y 10. Otro regalo provoca una negativa. Mientras trepa hay una respuesta distinta. | Quedan por cotejar el acercamiento y los giros previos a la entrega. |
 | 21 | LS 205 | Al mirar, la respuesta cambia en dos y cinco entregas. | Los textos se editan en [playa.json](../game/dialogues/playa.json). |
 | 21 | OC 279, OC 280, EX | Ambas salidas restauran el punto del mapa y colocan al mono tres unidades a la izquierda. | Se proyecta a la zona transitable más cercana si el punto cae fuera. |
 | 21 | SC 43 | Tras comer se acerca al personaje. Con las cinco entregas permanece cerca al volver al mapa. | Se han conectado el claro y el mapa sur. Queda el seguimiento entre las demás salas y la distancia exacta del juego original. |
 
-Las [pruebas nativas](../tests/debug.cpp) validan los estados. Las [pruebas de navegador](../tests/debug.py) usan el juego compilado y comparan los cambios visibles en el inventario y los diálogos. Las dos usan la entrega de fruta adicional del menú de depuración. No demuestran que se pueda conseguir toda la fruta durante la aventura.
+Las [pruebas nativas](../tests/debug.cpp) validan los estados. Las [pruebas de navegador](../tests/debug.py) usan el juego compilado y comparan los cambios visibles en el inventario y los diálogos. Las dos usan la entrega de fruta adicional del menú de depuración. El [recorrido completo](../tests/ruta_mono.hpp) obtiene y entrega la fruta sin ese menú.

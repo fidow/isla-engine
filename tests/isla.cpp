@@ -1531,6 +1531,52 @@ static void checkHandle(bool trace){
         for(int i=1;i<=6;++i)CHECK(h.step(hero,*screen,true)==(i==6));
     }
 }
+static void monkeyFeeding(bool trace){
+    auto game=debug::create(debug::destinations[debug::GroveStart]);
+    debug::grant(*game,2);
+    auto& land=game->landing;
+    auto& m=land.visit;
+    CHECK(land.heldFruit()==31&&game->yard.compass);
+    for(int row:{-1,4,0,3,1,2}){
+        bool fruit=row>=0;
+        int item=fruit?m.bananas[row]:800;
+        unsigned before=land.heldFruit();
+        int fed=m.fed;
+        game->cabin.page=0;
+        bool detailed=fruit&&land.fruit()>1;
+        if(detailed)game->click({166,156});
+        game->key('g');
+        game->click({166,156+(detailed?row:fruit?0:1)*9});
+        game->click({m.ape.pos.x,m.ape.pos.y-9});
+        CHECK(m.motion==m.Waiting);
+        for(int i=0;i<100&&m.motion==m.Waiting;++i){
+            CHECK(land.heldFruit()==before);
+            game->step();
+        }
+        CHECK(m.motion==(fruit?m.Eat:m.Refuse));
+        CHECK(m.fed==fed+int(fruit));
+        CHECK(land.heldFruit()==(fruit?before&~(1u<<row):before));
+        CHECK(game->yard.compass);
+        for(int tick=0;tick<=105;++tick){
+            if(trace&&tick%3==0)
+                std::cout<<item<<' '<<tick/3<<' '<<game->hero.pose<<' '<<m.ape.pose<<' '
+                         <<m.fed<<' '<<m.following<<' '<<!land.text.empty()<<' '<<!m.locked()<<'\n';
+            if(!m.locked()){
+                CHECK(tick==(fruit?105:9));
+                break;
+            }
+            CHECK(saveGame(*game).empty());
+            game->step();
+        }
+        CHECK(!m.locked()&&land.text.empty()==fruit);
+        if(!fruit){
+            CHECK(land.text.current().text==departure::lines.at("monkeyRefuse").front());
+            game->skip();
+        }
+        CHECK(!saveGame(*game).empty());
+    }
+    CHECK(m.fed==5&&m.following&&!land.heldFruit());
+}
 static void monkeyClimb(bool trace){
     auto game=debug::create(debug::destinations[debug::GroveStart]);
     auto& m=game->landing.visit;
@@ -1758,6 +1804,8 @@ int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--gestos-aldea"){villageGestures(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--azar-isla"){islandRandom(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--trepa"){monkeyClimb(true);return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--alimentar"){monkeyFeeding(true);return 0;}
+    monkeyFeeding(false);
     monkeyClimb(false);
     monkeyMapSave();
     islandRandom(false);

@@ -177,7 +177,7 @@ with sync_playwright() as pw:
     page.keyboard.press('g')
     point(166,156)
     point(214,96)
-    page.wait_for_timeout(2300)
+    page.wait_for_timeout(5100)
     ate=snap('mono-comio',debug=True)
     assert len(set(ate.crop((157,153,220,162)).getdata()))==1
     assert len(set(ate.crop((157,162,240,172)).getdata()))>1
@@ -203,7 +203,7 @@ with sync_playwright() as pw:
         page.keyboard.press('g')
         point(166,156)
         point(214,96)
-        page.wait_for_timeout(1450)
+        page.wait_for_timeout(4000)
         state=snap('entrega-'+str(count),debug=True)
         assert len(set(state.crop((157,162,240,172)).getdata()))>1
         assert (len(set(state.crop((157,153,220,162)).getdata()))==1)==(count==5)

@@ -160,22 +160,23 @@ struct GroveVisit {
                         delivered|=offeredFruit;
                         ++fed;motion=Eat;ape.pose=9;
                     }
-                    else{motion=Refuse;hero.pose=10;}
+                    else{motion=Refuse;hero.pose=10;hero.tick=0;}
                     offer=None;
                 }
                 break;
             case Refuse:
-                if(frame>=3){
+                if(frame>=isla::ScriptClock::cycles(3)){
                     hero.pose=ape.pose=0;say(text,"monkeyRefuse");
                     motion=following?Follow:Roam;
                 }
                 break;
             case Eat:
-                if(frame==4)hero.pose=10;
-                if(frame==7)hero.pose=0;
-                if(frame==13){ape.pose=10;ape.tick=0;}
-                if(frame==34)ape.pose=0;
-                if(frame>=35){following=true;motion=Follow;}
+                // LS 203 arranca SC 43 un ciclo antes de devolver el control.
+                if(frame==isla::ScriptClock::cycles(4)){hero.pose=10;hero.tick=0;}
+                if(frame==isla::ScriptClock::cycles(7)){hero.pose=0;hero.tick=0;}
+                if(frame==isla::ScriptClock::cycles(13)){ape.pose=10;ape.tick=0;}
+                if(frame==isla::ScriptClock::cycles(34)){ape.pose=0;ape.tick=0;following=true;}
+                if(frame>=isla::ScriptClock::cycles(35))motion=Follow;
                 break;
             case Follow:
                 followLarge(ape,hero,grove::scene.map);

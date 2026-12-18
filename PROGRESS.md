@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.202 · Entrega de los cinco plátanos
+
+El mono empieza a seguir a Guybrush en el paso 102 y el jugador recupera el control en el 105. La negativa al ofrecer la brújula tarda nueve pasos. La [sonda de la entrega](research/mono.md#entrega-de-fruta) contrasta 184 muestras con DOS. La prueba nativa comprueba qué plátano desaparece en cada entrega.
+
+Windows superó las 20 pruebas. En Chromium se comprobaron las cinco entregas y los tres mensajes de hambre. Ambos finales coinciden en Windows y web con VGA y EGA. Cada recorrido añade 350 pasos respecto a 0.62.201, con las mismas 87 ubicaciones y 178 conexiones.
+
 ## 0.62.201 · Guardado del mono en el claro
 
 El mono tarda 96 pasos en [trepar y bajar del árbol](research/mono.md#subida-al-árbol). El guardado conserva la ruta, la pausa y la animación. La prueba de DOS compara los 32 ciclos de la trepa y el regreso al traje de paseo.
