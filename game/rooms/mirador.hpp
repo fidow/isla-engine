@@ -19,12 +19,6 @@ protected:
     void walkTo(Point goal,int facing=-1){lookoutPath.go(hero,scene,goal,facing);}
     void moveLookout(){lookoutPath.step(hero,scene);}
 private:
-    // 0A353 y 0A43F. El texto centrado queda limitado por el borde más cercano.
-    int speechCenter()const{return std::clamp(speaker->pos.x,80,240);}
-    int speechWidth()const{
-        const int center=speechCenter();
-        return std::min(314,2*std::min(center,318-center)-1);
-    }
     Sequence introduction(){
         co_yield isla::ScriptClock::delay(60);
         openingStarted=true;
@@ -83,7 +77,7 @@ public:
     Mirador(){openingScene.advance();}
     Mirador(const Mirador&)=delete;
     std::vector<std::u32string> openingLines()const{
-        return screen.speechLines(line,speaker?speechWidth():290);
+        return screen.speechLines(line,speaker?screen.actorSpeechWidth(speaker->pos):290);
     }
     void exploreLookout(){
         freeWalk=true;
@@ -118,8 +112,7 @@ public:
         fire.render(screen,top,128,false);
         guard.render(screen,top,239,true,speaker==&guard);
         hero.render(screen,top,scale,area.depth,speaker==&hero);
-        if(speaker)screen.speech(line,speechCenter(),speaker->pos.y+top-51,speaker==&hero?15:7,
-                                 Screen::TextAnchor::Bottom,speechWidth());
+        if(speaker)screen.actorSpeech(line,speaker->pos,speaker==&hero?15:7,top);
     }
 };
 }

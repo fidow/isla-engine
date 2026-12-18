@@ -4153,7 +4153,7 @@ public:
             if(pages.empty())return;
             const auto& line=pages.current();
             int pose=line.pose;
-            if(egoTalking)screen.speech(line.text,hero.pos.x-screen.camera,hero.pos.y-48,15);
+            if(egoTalking)screen.actorSpeech(line.text,hero.pos,15);
             else if(pose==26){
                 auto split=line.text.find(U'.')+1;
                 auto first=line.text.substr(0,split);
@@ -4170,7 +4170,7 @@ public:
             auto& line=vendor.pages.current();
             bool player=line.voice==Voice::Player;
             auto at=player?hero.pos:town.citizen.pos;
-            screen.speech(line.text,at.x-screen.camera,at.y-50,player?15:12);
+            screen.actorSpeech(line.text,at,player?15:12);
         }
         if(!prison.pages.empty()){
             auto pos=egoTalking?hero.pos:prison.speaking()?prison.sheriff.pos:prison.prisoner.pos;
@@ -4181,7 +4181,7 @@ public:
                 const auto& page=cookTalk.pages.current();
                 auto pos=egoTalking?hero.pos:seated.pos;
                 if(page.pose==255)screen.speech(page.text,155,95,4);
-                else screen.speech(page.text,pos.x-screen.camera,pos.y-48,egoTalking?15:11);
+                else screen.actorSpeech(page.text,pos,egoTalking?15:11);
             }
             return;
         }
@@ -4217,7 +4217,9 @@ public:
             }
             bool lookout=location==Location::Lookout;
             auto who=egoTalking?hero.pos:lookout?guard.pos:replyAt;
-            screen.speech(talk.pages.current().text,who.x-screen.camera,who.y-50,egoTalking?15:lookout?7:replyColor);
+            if(lookout||(egoTalking&&(location==Location::Dock||location==Location::Street||location==Location::HighStreet)))
+                screen.actorSpeech(talk.pages.current().text,who,egoTalking?15:7);
+            else screen.speech(talk.pages.current().text,who.x-screen.camera,who.y-50,egoTalking?15:replyColor);
         }
     }
 };

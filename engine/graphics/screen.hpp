@@ -258,6 +258,20 @@ struct Screen {
         }
         return lines;
     }
+    // A309 y A422. Coordenadas de sala para actores sin elevación.
+    int actorSpeechCenter(Point feet)const{return std::clamp(feet.x-camera,80,240);}
+    int actorSpeechWidth(Point feet)const{
+        int center=actorSpeechCenter(feet);
+        return 2*std::min(center,318-center)-1;
+    }
+    void actorSpeech(std::u32string_view msg,Point feet,int ink,int top=0){
+        int center=actorSpeechCenter(feet);
+        int y=top+std::max(1,feet.y-80);
+        for(const auto& row:speechLines(msg,actorSpeechWidth(feet))){
+            label(row,{center-(textWidth(row)+1)/2,y},ink);
+            y+=8;
+        }
+    }
     void speech(std::u32string_view msg,int center,int y,int ink,TextAnchor anchor=TextAnchor::Bottom,int maxWidth=290){
         const auto lines=speechLines(msg,maxWidth);
         if(anchor==TextAnchor::Bottom)y=std::max(2,y-10*int(lines.size()));

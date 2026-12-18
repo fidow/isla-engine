@@ -4,11 +4,13 @@ Los desplazamientos son hexadecimales. Los números de sala, objeto, actor y var
 
 ## Posición y dibujo del texto de los actores
 
-La prueba `python -B research/texto_actores.py` ejecuta A309–A36E y A422–A4F2 de la edición VGA española con la fuente 1 ya cargada. Omite la selección de pantalla y la notificación de área modificada. Comprueba las 25 páginas del saludo y seis mensajes del cartel del muelle en cuatro posiciones cada uno. Las posiciones del cartel incluyen casos artificiales para probar los límites de la pantalla.
+La prueba `python -B research/texto_actores.py` ejecuta A309–A36E y A422–A4F2 de la edición VGA española con la fuente 1 ya cargada. Omite la selección de pantalla y la notificación de área modificada. Comprueba las 25 páginas del saludo y seis mensajes del cartel del muelle en cuatro posiciones cada uno y 63 textos del diálogo del vendedor con su posición y color de prueba. Las posiciones del cartel incluyen casos artificiales para probar los límites de la pantalla.
 
 Con elevación cero y el desplazamiento inicial de −80, el centro horizontal es la abscisa del actor menos el desplazamiento de cámara, limitada al intervalo 80–240. La primera fila comienza en la altura de los pies menos 80, con un mínimo de 1. Para estas frases basta agrupar palabras hasta alcanzar un ancho máximo de `2 × min(centro, 318 − centro) − 1`. Cada línea empieza en `centro − ⌊(ancho + 1) / 2⌋` y la siguiente se desplaza ocho píxeles hacia abajo.
 
-La prueba calcula los cortes desde el texto sin modificar y reconstruye los glifos desde el PNG y el JSON. Coinciden las 72 líneas, los 15 569 píxeles de tinta y sus máscaras. Esto verifica los recursos y las fórmulas frente a DOS. Queda aplicar y comprobar el dibujo en C++ y medir el efecto de la cámara en movimiento.
+La prueba calcula los cortes desde el texto sin modificar y reconstruye los glifos desde el PNG y el JSON. Con el ejecutable de [marcha_sala.cpp](../tests/marcha_sala.cpp) compilado con la cabecera de recursos, la orden `python -B research/texto_actores.py build/marcha_sala.exe` compara además todos los píxeles del motor con la memoria de vídeo de DOS. Coinciden las 139 líneas y los 33 455 píxeles de tinta. La máscara de DOS cubre exactamente esos píxeles. En C++ el texto se dibuja encima del actor.
+
+La oferta del mapa contiene un salto explícito FF 01 en LS 218 de la sala 35. El ensayo comprueba los bytes de esa frase en el guion. En el JSON se representa con un salto de línea y el carácter 0F con ™. La prueba aísla el texto sobre fondo uniforme. No valida qué actor dice cada frase ni la visibilidad mientras se desplaza la cámara.
 
 ## El saludo en la sala 38
 
@@ -42,7 +44,7 @@ El [ensayo](reloj_mirador.py) ejecuta rutinas aisladas de la imagen descomprimid
 
 SC 7 en 000A configura el texto centrado sobre el personaje. Con la cámara fija, 0A353 limita el centro horizontal a 80–240. En 0A43F se duplica la menor distancia del centro a 0 y a 318. La medición empieza en uno. Para las posiciones horizontales 154, 107 y 244 el motor admite 307, 213 y 155 píxeles. Las páginas 13, 14 y 22 ocupan dos líneas. Los contadores suman 511 ciclos, equivalentes a 1.533 pasos de lectura automática.
 
-La comparación usa la fuente 1 y las posiciones del motor. Verifica los contadores iniciales y las longitudes de cada línea. Quedan por contrastar el dibujo píxel a píxel, la cadencia efectiva, la reanudación entre intervenciones, los desplazamientos y el efecto de los ajustes de velocidad. Las colas de diálogo emplean también el contador por página desde 0.62.103. En ellas se cuentan los caracteres del texto antes del ajuste visual y se excluyen los saltos de línea explícitos. Falta trasladar a cada caso las medidas de la fuente y el ancho efectivo del texto que se dibuja.
+La comparación usa la fuente 1 y las posiciones del motor. Verifica los contadores iniciales y las longitudes de cada línea. Quedan por contrastar la cadencia efectiva, la reanudación entre intervenciones, los desplazamientos y el efecto de los ajustes de velocidad. Las colas de diálogo emplean también el contador por página desde 0.62.103. En ellas se cuentan los caracteres del texto antes del ajuste visual y se excluyen los saltos de línea explícitos. Falta trasladar a cada caso las medidas de la fuente y el ancho efectivo del texto que se dibuja.
 
 ### Control de velocidad
 

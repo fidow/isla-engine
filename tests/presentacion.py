@@ -30,10 +30,10 @@ def check_greeting(page):
             split = breaks.get(number)
             rows = [text] if split is None else [text[:split], text[split+1:]]
             pixels = []
-            y = 71 - 10*len(rows)
+            y = 16 + 106 - 80
             for row in rows:
                 width = sum(font[c]['w'] for c in row)
-                x = max(3, min(center - width//2, 317 - width))
+                x = center - (width + 1)//2
                 for c in row:
                     g = font[c]
                     for v in range(g['h']):
@@ -41,7 +41,7 @@ def check_greeting(page):
                             if atlas.getpixel((g['u']+u, g['v']+v)):
                                 pixels.append((x+g['x']+u, y+g['y']+v))
                     x += g['w']
-                y += 10
+                y += 8
             assert pixels
             deadline = monotonic() + (14 if number == 1 else 6)
             while monotonic() < deadline:

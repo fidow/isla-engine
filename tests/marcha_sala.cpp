@@ -7,10 +7,26 @@ int main(int argc,char** argv){
     using namespace isla;
     const auto& room=lookout::dock::scene;
     const auto& costume=lookout::guybrush;
-    Font font{};
     std::array<Color,256> indices{};
     for(int i=0;i<256;++i)indices[i]=i;
-    Screen screen(indices.data(),room.mask,font);
+    Screen screen(indices.data(),room.mask,lookout::font);
+    if(argc==2&&std::string_view(argv[1])=="--texto"){
+        Point feet;
+        int ink,length;
+        while(std::cin>>feet.x>>feet.y>>screen.camera>>ink>>length){
+            std::u32string line;
+            for(int i=0,code;i<length;++i){
+                if(!(std::cin>>code))return 4;
+                line.push_back(char32_t(code));
+            }
+            screen.pixels.fill(254);
+            screen.actorSpeech(line,feet,ink);
+            for(size_t i=0;i<screen.pixels.size();++i)
+                if(screen.pixels[i]!=254)std::cout<<i<<" "<<screen.pixels[i]<<" ";
+            std::cout<<"\n";
+        }
+        return 0;
+    }
     Point start,end;
     int area,face,interrupt;
     while(std::cin>>start.x>>start.y>>area>>face>>end.x>>end.y>>interrupt){

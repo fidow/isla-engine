@@ -1,5 +1,7 @@
 """Compara el texto VGA de los actores con la fuente editable y su máscara."""
+import argparse
 import json
+import subprocess
 from struct import pack
 
 from PIL import Image
@@ -16,6 +18,11 @@ def samples(records):
             for line in messages:
                 for x, y in ((100, 76), (268, 132), (303, 106), (400, 132)):
                     yield x, y, 144, 15, line.encode('cp850')
+
+    vendor = json.loads((ROOT / 'game/dialogues/vendedor.json').read_bytes())
+    for messages in vendor.values():
+        for line in messages:
+            yield 323, 117, 160, 12, line.replace('\n', '\r').replace('™', '\x0f').encode('cp850')
 
 
 def reference():
@@ -45,7 +52,10 @@ def reference():
         cpu.mem_write(DS + 0x3246, b'\1')
         cpu.mem_write(DS + 0x6156, b'\0')
         cpu.mem_write(DS + 0x38bc, bytes([ink]))
-        cpu.mem_write(DS + 0x2fd2, raw + b'\0')
+        script = raw.replace(b'\r', b'\xff\x01')
+        if b'\r' in raw:
+            require(script in records[35, 'LS_0218'][2], 'salto de la oferta del mapa')
+        cpu.mem_write(DS + 0x2fd2, script + b'\0')
         cpu.mem_write(0x50006, bytes([254]) * 46080)
         cpu.mem_write(0x60006, bytes(5760))
         run(0xa422, 0xa4f2)
@@ -55,28 +65,33 @@ def reference():
         for i in pixels:
             mask[i // 8] |= 128 >> (i % 8)
         require(mask == cpu.mem_read(0x60006, 5760), ('máscara', raw))
-        lines = bytes(cpu.mem_read(DS + 0x2fd2, len(raw))).decode('cp850').split('\r')
+        lines = bytes(cpu.mem_read(DS + 0x2fd2, len(script))).replace(b'\xff\x01', b'\r').decode('cp850').split('\r')
         yield x, y, camera, ink, raw, lines, pixels
 
 
 def main():
     glyphs = json.loads((ROOT / 'assets/fonts/1.json').read_bytes())['glyphs']
     atlas = Image.open(ROOT / 'assets/fonts/1.png').convert('RGBA').getchannel('A')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('motor', nargs='?', help='Ejecutable de prueba marcha_sala')
+    args = parser.parse_args()
+    inputs, frames = [], []
     total = count = rows = 0
     for x, y, camera, ink, raw, lines, pixels in reference():
         center = max(80, min(x - camera, 240))
         top = max(1, y - 80)
         limit = 2 * min(center, 318 - center) - 1
         wrapped = []
-        line = ''
-        for token in raw.decode('cp850').split(' '):
-            candidate = line + ' ' + token if line else token
-            if line and sum(glyphs[c]['w'] for c in candidate) > limit:
-                wrapped.append(line)
-                line = token
-            else:
-                line = candidate
-        wrapped.append(line)
+        for paragraph in raw.decode('cp850').split('\r'):
+            line, *tokens = paragraph.split(' ')
+            for token in tokens:
+                candidate = line + ' ' + token
+                if line and sum(glyphs[c]['w'] for c in candidate) > limit:
+                    wrapped.append(line)
+                    line = token
+                else:
+                    line = candidate
+            wrapped.append(line)
         require(wrapped == lines, (limit, wrapped, lines))
         expected = {}
         for line in lines:
@@ -90,9 +105,20 @@ def main():
                 left += g['w']
             top += 8
         require(expected == pixels, (raw, lines, len(expected), len(pixels), min(expected), min(pixels)))
+        codes = list(map(ord, raw.decode('cp850').replace('\r', '\n').replace(chr(15), '™')))
+        inputs.append(' '.join(map(str, (x, y, camera, ink, len(codes), *codes))))
+        frames.append(pixels)
         total += len(pixels)
         rows += len(lines)
         count += 1
+    if args.motor:
+        result = subprocess.run([args.motor, '--texto'], input='\n'.join(inputs)+'\n',
+                                capture_output=True, text=True, check=True)
+        for case, frame, line in zip(inputs, frames, result.stdout.splitlines(), strict=True):
+            data = iter(map(int, line.split()))
+            actual = dict(zip(data, data, strict=True))
+            require(actual == frame, (case, len(actual), len(frame)))
+        print('C++ coincide con DOS')
     print(f'{count} mensajes, {rows} líneas, {total} píxeles VGA y sus máscaras')
 
 

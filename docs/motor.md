@@ -1,5 +1,11 @@
 # Compilar y jugar con el motor independiente
 
+## Diálogos sobre los personajes
+
+Desde 0.62.160, `Screen::actorSpeech` recibe la posición de los pies en la sala, el color y el margen superior de la vista. El mirador usa un margen de 16 píxeles en la presentación. La cámara se descuenta una sola vez. Las letras de la fuente 1 se pintan sin contorno añadido, con ocho píxeles entre líneas. La presentación usa el mismo ancho para calcular la duración y dibujar cada página.
+
+El método se aplica también a las observaciones de Guybrush en el muelle y las calles de Mêlée, al diálogo del vendedor y a las intervenciones del cocinero sentado. Los mensajes con coordenadas de guion conservan sus posiciones.
+
 ## Orden de los personajes
 
 El muelle y las dos calles de Mêlée usan [ActorOrder](../engine/graphics/actor_order.hpp) para decidir qué personaje queda delante al cruzarse. Se registra la coordenada vertical de los pies y el número de actor de cada participante. El [ensayo de ordenación](../research/transeuntes.md#orden-de-dibujo) incluye empates y el paso del tendero entre otros personajes. Cada traje sigue usando la máscara del escenario que le corresponde.

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.160 · Texto sobre los personajes de Mêlée
+
+El mirador y varias conversaciones del muelle y las calles calculan el espacio disponible desde la posición del personaje en pantalla. El [ensayo frente a DOS](research/presentacion.md#posición-y-dibujo-del-texto-de-los-actores) verifica 112 casos con 139 líneas y 33.455 píxeles de tinta, incluido el salto explícito de la oferta del mapa.
+
+Windows superó las 19 pruebas. Chromium verificó las 25 páginas del saludo, las velocidades de lectura, la iluminación y el recorrido del muelle. Los 503 cambios de sala de ambos finales y sus ciclos coinciden entre Windows y web en VGA y EGA y con la versión anterior.
+
+Queda medir la visibilidad de los diálogos durante los desplazamientos de cámara.
+
 ## 0.62.159 · Cruces de personajes en Mêlée
 
 El muelle y las calles alta y baja usan la altura de los pies para decidir el orden de dibujo. La [sonda de la rutina B83E](research/transeuntes.md#orden-de-dibujo) confirma 40.509 posiciones en 6.491 escenas, incluidos empates en los que interviene un tercer personaje.
