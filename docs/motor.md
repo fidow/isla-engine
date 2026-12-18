@@ -1,5 +1,11 @@
 # Compilar y jugar con el motor independiente
 
+## Órdenes de inventario que se reenvían
+
+Al combinar dos objetos que delegan siempre la acción Usar, el primer objeto la reenvía al segundo y cambia el orden de los argumentos. [OrderHistory](../game/objects/ordenes.hpp) cuenta las inversiones, conserva la pareja anterior y pide la respuesta genérica al superar tres. El contador solo interviene en las delegaciones mutuas de los siete objetos comprobados de Mêlée. Se puede ejecutar la prueba independiente con `ctest --test-dir build/isla-windows-x64 -C Release -R ordenes`.
+
+El mismo archivo incluye `OrderReset`, una reproducción de SC 13 para probar el reinicio periódico. El juego original precarga el guion. No se ha identificado una llamada de inicio, así que las partidas normales no ejecutan el temporizador. [La comparación con DOS](../research/sc13.md) describe cómo probarlo de forma aislada y qué campos cambian.
+
 ## Escala por profundidad y movimiento del mirador
 
 El campo `scale` de cada zona puede indicar una escala fija o seleccionar con el bit 15 una fila de `scaling`. Cada fila contiene la escala inicial, la altura inicial, la escala final y la altura final. El motor y el editor calculan el valor a la altura de los pies. La interpolación conserva los 16 bits bajos del producto con signo, divide truncando hacia cero, suma la escala inicial y limita el resultado entre 0 y 255. En la tabla del cable de la sala 48, la altura 180 da 0 y la 181 da 255 por el desbordamiento de la multiplicación. Son alturas de prueba fuera del fondo visible. Las filas con ambas alturas iguales quedan sin rellenar en DOS y ninguna zona original las usa.

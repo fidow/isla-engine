@@ -1,5 +1,15 @@
 # Estado del motor independiente
 
+## 0.62.136 · Inventario de guiones y órdenes invertidas
+
+Los [1.649 bloques](research/cobertura.csv) tienen alguna revisión. De los 1.152 con instrucciones, 1.141 están vinculados parcialmente a C++ y 11 solo gestionan recursos. Los otros 497 contienen datos o una terminación. Este recuento no mide la equivalencia funcional.
+
+Se sustituyó la respuesta directa de los objetos que se reenvían Usar por el contador de SC 2. [El ensayo de SC 13](research/sc13.md) confirma el reinicio tras 33 pasos a ritmo normal. Solo se activa en la prueba porque no se encontró una llamada que lo inicie al jugar.
+
+El contraste de órdenes coincidió en 698 estados. Windows superó las 18 pruebas. Chromium conservó el orden del inventario al cargar. Los dos finales conservaron los 495 cambios de sala y sus tiempos en Windows y web con las dos paletas.
+
+Queda comprobar las órdenes fuera de los siete objetos y la selección de puntos de paso del mirador.
+
 ## 0.62.135 · Movimiento con profundidad en el mirador
 
 La introducción aplica la escala de la altura actual a la velocidad de cada tramo. [La comparación con DOS](research/profundidad.py) verifica las 42 tablas variables en 8.400 alturas del motor y del editor, además de los 210 pasos de las cuatro caminatas con la ruta del motor.

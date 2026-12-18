@@ -1,6 +1,7 @@
 #pragma once
 #include "game/rooms/mirador.hpp"
 #include "game/objects/puerta.hpp"
+#include "game/objects/ordenes.hpp"
 #include "game/rooms/luciernagas.hpp"
 #include "game/rooms/meathook.hpp"
 #include "game/rooms/circo.hpp"
@@ -2135,25 +2136,17 @@ class Coast : public Mirador {
         else if(p.x>=176&&p.y<200)chooseTown((p.y-152)/8,secondary);
         return true;
     }
-    // Estos OC de Mêlée delegan Usar en el otro objeto sin consultar su estado.
-    // Con dos reenvíos incondicionales SC 2 termina en SC 3 tras cuatro
-    // inversiones. No hay acciones intermedias que ejecutar entre los reenvíos.
-    static bool forwardsUse(int id){
-        switch(id){
-            case 333:case 410:case 497:case 630:case 683:case 889:case 890:return true;
-            default:return false;
-        }
-    }
+    OrderHistory forwardedOrders;
     void useTownItem(Point p,bool secondary){
         const int first=originalItem(selectedItem());
         spadeSelected=false;
-        const bool combine=!secondary&&actions.selected==Verb::Use&&forwardsUse(first);
+        const bool combine=!secondary&&actions.selected==Verb::Use&&OrderHistory::forwardsUse(first);
         if(!screen.lights||combine){
             for(const auto& item:townPage(estateState.showLoot,showMugs,showStan)){
                 if(!item.contains(p))continue;
                 if(!screen.lights&&darkLook(secondary?Verb::Look:actions.selected))return;
                 const int second=item.id==-2?683:originalItem(item.id);
-                if(combine&&first!=second&&forwardsUse(second)){
+                if(combine&&forwardedOrders.mutualUse(first,second)){
                     reject(Verb::Use);
                     return;
                 }
