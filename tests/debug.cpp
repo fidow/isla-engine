@@ -255,7 +255,29 @@ static bool sorteosCuevas(bool log){
     return true;
 }
 
+static bool alcanceCuevas(bool trace){
+    using Maze=lookout::departure::Catacombs;
+    for(int dx=-8;dx<=8;++dx)for(int dy=-8;dy<=8;++dy)
+        if(Maze::withinExit({320+dx,53+dy},{320,53})!=(dx>-8&&dx<8&&dy>-8&&dy<8))return false;
+    Maze maze;
+    int total=0,accepted=0;
+    for(int l=1;l<=10;++l)for(int r=11;r<=18;++r){
+        if(Maze::piece(l).group!=Maze::piece(r).group)continue;
+        maze.left=l;maze.right=r;maze.rebuild();
+        for(const auto& door:maze.doors){
+            auto p=door.approach;
+            auto floor=isla::scriptFloor(maze.map,p).point;
+            bool ok=Maze::withinExit(floor,p);
+            ++total;accepted+=ok;
+            if(trace)std::printf("%d %d %d %d %d %d %d %d\n",l,r,door.id,p.x,p.y,floor.x,floor.y,int(ok));
+        }
+    }
+    return total==124&&accepted==112;
+}
 int main(int argc,char** argv){
+    bool exits=argc==2&&std::string_view(argv[1])=="--alcance-cuevas";
+    if(!alcanceCuevas(exits))return 1;
+    if(exits)return 0;
     bool trace=argc==2&&std::string_view(argv[1])=="--sorteos-cuevas";
     if(!sorteosCuevas(trace))return 1;
     if(trace)return 0;

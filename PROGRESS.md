@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.168 · Alcance de las salidas de las catacumbas
+
+El [filtro de salidas](research/laberinto.md#alcance-de-las-salidas) aplica el límite estricto de ocho píxeles en ambos ejes. Los pasos entre pantallas se comprueban antes de extender el recorrido para cambiar de mitad. La prueba incluye 289 posiciones alrededor del límite.
+
+Coinciden las 11.956 proyecciones de bordes y los 124 puntos de salida de 30 combinaciones con la rutina DOS. De ellos, 112 superan la prueba de distancia. Queda medir el recorrido efectivo del actor 9. Windows superó las 20 pruebas y ambos finales conservan las mismas salas y ciclos en Windows y web con VGA y EGA.
+
 ## 0.62.167 · Alcance de los objetos del laberinto
 
 SC 2 permite actuar a 16 píxeles en ambos ejes a la vez. Se usa el punto de acceso ajustado al suelo y se conserva la excepción de los objetos que permiten caminar al cursor. La [comprobación de la rutina original](research/laberinto.md#alcance-de-los-detalles) cubre 4.225 posiciones.

@@ -12,9 +12,27 @@ inline Point onSegment(Point p,Point a,Point b){
     double f=std::clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/std::max(1.,distance2(a,b)),0.,1.);
     return {a.x+int(std::round(f*dx)),a.y+int(std::round(f*dy))};
 }
-inline Projection nearest(const WalkMap& map,Point p,int only=-1){
+// CE06 proyecta sobre el eje dominante con divisiones enteras separadas.
+// Redondear al final desplaza un píxel algunas rampas del laberinto.
+inline Point scriptSegment(Point p,Point a,Point b){
+    if(std::abs(b.x-a.x)>std::abs(b.y-a.y)){
+        Point q=scriptSegment({p.y,p.x},{a.y,a.x},{b.y,b.x});
+        return {q.y,q.x};
+    }
+    const std::int64_t dx=b.x-a.x,dy=b.y-a.y;
+    if(!dx)return {a.x,std::clamp(p.y,std::min(a.y,b.y),std::max(a.y,b.y))};
+    const auto offset=a.y*dx/dy;
+    const auto y=(p.y*dy/dx+offset-a.x+p.x)*dy*dx/(dx*dx+dy*dy);
+    if(y<std::min(a.y,b.y))return a.y<b.y?a:b;
+    if(y>std::max(a.y,b.y))return a.y>b.y?a:b;
+    return {int(y*dx/dy-offset+a.x),int(y)};
+}
+template<bool script>
+inline Projection projectToFloor(const WalkMap& map,Point p,int only){
     Projection best;
-    for(int i=0;i<int(map.areas.size());++i){
+    const int count=int(map.areas.size());
+    for(int idx=0;idx<count;++idx){
+        const int i=script?count-1-idx:idx;
         if((only!=-1 && only!=i)||map.areas[i].blocked())continue;
         auto& corners=map.areas[i].corners;
         bool pos=false,neg=false;
@@ -22,13 +40,20 @@ inline Projection nearest(const WalkMap& map,Point p,int only=-1){
             Point a=corners[j],b=corners[(j+1)%4];
             int cross=(b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x);
             pos|=cross>0; neg|=cross<0;
-            auto projected=onSegment(p,a,b);
+            auto projected=script?scriptSegment(p,a,b):onSegment(p,a,b);
             double distance=distance2(projected,p);
             if(distance<best.distance)best={projected,i,distance};
         }
         if(pos!=neg)return {p,i,0};
+        if(script&&best.distance==0)return best;
     }
     return best;
+}
+inline Projection nearest(const WalkMap& map,Point p,int only=-1){
+    return projectToFloor<false>(map,p,only);
+}
+inline Projection scriptFloor(const WalkMap& map,Point p){
+    return projectToFloor<true>(map,p,-1);
 }
 inline std::deque<Point> route(const WalkMap& map, Point from,Point to,int current=-1){
     const auto finish=nearest(map,to);

@@ -49,6 +49,16 @@ Al acertar con la cabeza equipada, LS 205 incrementa el progreso en 001B antes d
 
 Desde 0.62.93, `Catacombs::guide` y la vista previa del editor solo apartan la entrada inicial si su identificador está entre 507 y 510. En los pares (4, 14) y (8, 14) la pieza 14 activa la zona 57, una línea horizontal de X 512 a 611 en Y 53. Desde (585, 53) se alcanza (611, 53), a un píxel del destino de 538 en (612, 53). La puerta fija es válida y se elige antes del paso inferior 906. En otros pares puede competir con otra cueva visible. Una partida que ya tenga 906 seleccionado conserva su indicación al cargar.
 
+### Alcance de las salidas
+
+Desde 0.62.168 se aplica el límite estricto de LS 208 a las dos coordenadas. (7,7) está dentro del alcance y (8,0) fuera. Para 905 y 906 se evalúa el punto de uso original en X 320 antes de prolongar el camino de Guybrush a 304 o 336 para desplazar la cámara.
+
+`python -B research/alcance_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe` verifica LS 208 en el disco y ejecuta CAE2 en la sala 39 con las clases del actor 9. Usa el bloque BX original y activa las zonas indicadas en las piezas editables. Se comparan las coordenadas del objeto, el punto proyectado y el resultado del umbral para cada par y cada salida. La proyección identifica destinos posibles. No demuestra que exista un camino desde todas las entradas. El motor conserva las comprobaciones adicionales de visibilidad, continuidad de la unión y ruta. Quedan por medir los ciclos de marcha y la posición final cuando el actor no consigue llegar.
+
+En CE06–D0FF se elige el eje de mayor recorrido (el vertical en caso de empate), se calcula la proyección mediante divisiones enteras intermedias y se limita el resultado al segmento. El recorrido de CAE2 empieza en la última zona, que gana los empates. Con el redondeo geométrico anterior, diez combinaciones de la puerta 507 diferían en un píxel. `scriptFloor` aplica el cálculo entero a los destinos de las salidas. Las demás consultas de `nearest` mantienen su comportamiento.
+
+Para probar los segmentos por separado, compila `research/bordes_cuevas.cpp` como C++20 con la raíz del proyecto en la ruta de inclusión. Pasa el ejecutable como segundo argumento a `research/alcance_cuevas.py`. Se cotejan 49 posiciones por cada uno de los cuatro lados de las 61 zonas de BX con la ejecución aislada de CE06. La comprobación de los lados no abarca todas las reglas de activación de zonas del juego.
+
 ### Orden de los intentos
 
 El verificador contrasta LS 206 desde la puesta a cero de las siete marcas hasta el final. En 0028 el guion revisa qué opciones ha intentado. En 0096 sortea entre 509, 510, 507, 508 y 538 en ese orden. Un resultado repetido cuenta como otro sorteo. Solo después de probar las cinco sin éxito pasa a 0052 para elegir entre 905 y 906. En 004B recupera la entrada si fallan los dos pasos.

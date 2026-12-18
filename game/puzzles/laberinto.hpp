@@ -233,19 +233,25 @@ struct Catacombs {
     Point destination(const Hotspot& o)const{
         Point p=o.approach;
         if(crossing(o.id))p.x=side?304:336;
-        return nearest(map,p).point;
+        return scriptFloor(map,p).point;
+    }
+    // LS 208 mide la distancia al objeto antes de prolongar el paso
+    // al otro lado de la pantalla para activar el desplazamiento de cámara.
+    static bool withinExit(Point actor,Point object){
+        return scriptDistance(actor,object)<8;
     }
     bool reachable(Point from,const Hotspot& o)const{
         if(!visible(o))return false;
-        Point p=destination(o);
+        Point floor=scriptFloor(map,o.approach).point;
+        if(!withinExit(floor,o.approach))return false;
+        Point p=floor;
         if(crossing(o.id)){
+            p=destination(o);
             // Una proyección lejana puede alcanzar el otro lado por otra planta.
             // La guía solo debe señalar un paso que tenga suelo en la unión.
-            auto seam=nearest(map,o.approach);
-            if(seam.point.x!=320||std::abs(seam.point.y-o.approach.y)>14)return false;
+            if(floor.x!=320)return false;
             if(int(p.x>320)==side||p.x==320||std::abs(p.y-o.approach.y)>14)return false;
         }
-        if(!crossing(o.id)&&distance2(p,o.approach)>64)return false;
         if(from==p)return true;
         auto path=route(map,from,p);
         return !path.empty()&&path.back()==p;
