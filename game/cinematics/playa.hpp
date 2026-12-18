@@ -190,6 +190,7 @@ struct Landing {
             return;
         }
         if(VillageVisit::here(where)){
+            atlas.cancelEntry(hero);
             p.x+=camera;
             auto obj=atlas.tribe.hit(where,p);
             if(obj&&obj->id==294&&(atlas.notes&64))obj=nullptr;
@@ -466,7 +467,11 @@ struct Landing {
                 }
                 if(atlas.caves.guideStep(where,hero,text))break;
                 if(atlas.caves.pan){atlas.caves.advanceCamera(hero,nullptr,atlas.tribe.guide);break;}
-                if(atlas.tribe.step(hero,where,text,pending))break;
+                if(auto* entry=where==Location::Village&&atlas.entryWalk?&*atlas.entryWalk:nullptr;
+                   atlas.tribe.step(hero,where,text,pending,entry)){
+                    if(entry&&!entry->moving(hero))atlas.cancelEntry(hero);
+                    break;
+                }
                 if(atlas.gate.phase==PlazaGate::HandlingIdol){
                     if(!atlas.gate.handling(hero))finish(hero,where,mode4);
                     break;
@@ -507,9 +512,9 @@ struct Landing {
                 else if(where==Location::Maze){
                     atlas.caves.stepMaze(hero,pending);
                     if(atlas.caves.blockedTicks||atlas.caves.crossing(pending))break;
-                }else if(where==Location::Plaza&&atlas.plazaWalk){
-                    auto& motion=*atlas.plazaWalk;
-                    motion.step(hero,plaza::scene,atlas.terrain(where));
+                }else if((where==Location::Plaza||where==Location::Village)&&atlas.entryWalk){
+                    auto& motion=*atlas.entryWalk;
+                    motion.step(hero,where==Location::Village?village::scene:plaza::scene,atlas.terrain(where));
                     if(!motion.moving(hero))atlas.cancelEntry(hero);
                 }else hero.step(8,2);
                 if(atlas.magnet.interrupt(hero,where,text)){pending=selectedItem=0;break;}

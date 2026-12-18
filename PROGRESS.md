@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.197 · Entrada al poblado
+
+Al llegar desde el norte, Guybrush sigue la pendiente y se puede interrumpir su marcha. Si salen a recibirlo, cambia el destino tras el primer ciclo. La [prueba de viajes](research/README.md#viajes-con-guybrush) coteja con DOS 84 ciclos de cuatro rutas, incluidas las dos de la explanada. Queda medir el momento de la primera frase de los anfitriones.
+
+Windows superó las 20 pruebas. El servidor local entregó el HTML, el JavaScript y el WebAssembly del paquete web sin diferencias de contenido.
+
 ## 0.62.196 · Entradas a la explanada
 
 Guybrush recorre la distancia desde la entrada en lugar de aparecer al final. Se comprobaron [23 ciclos de marcha](docs/motor.md#la-explanada) y la interrupción mediante una nueva orden. El mono espera ocho ciclos del guion al llegar y conserva la espera pendiente al cargar. El [contraste de viajes](research/README.md#viajes-con-guybrush) cubre los argumentos de las 156 llamadas fijas y 26 combinaciones de la llamada indirecta de SC 118.

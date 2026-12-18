@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/animation/room_walk.hpp"
 #include "game/cinematics/entrega.hpp"
 #include <bitset>
 #include "game/objects/puerta.hpp"
@@ -42,10 +43,10 @@ struct VillageVisit {
         }
         return {x,index==0&&favor.knows(VillageFavor::Promise)?140:y};
     }
-    void welcome(Actor& hero,bool lost){
+    void welcome(Actor& hero,bool lost,isla::RoomWalk* entry=nullptr){
         if(!accepted||guide||favor.knows(VillageFavor::Promise))return;
         favor.shipLost=lost;begin(Welcome);
-        hero.walk(village::scene.map,{437,136});
+        if(!entry)hero.walk(village::scene.map,{437,136});
     }
     bool key=false,guide=false;
     int farewell=0;
@@ -178,7 +179,7 @@ struct VillageVisit {
         hero.pos=nearest(north::scene.map,{126,64}).point;
         hero.facing=Front;
     }
-    bool step(Actor& hero,L& l,Dialogue& text,int& pending){
+    bool step(Actor& hero,L& l,Dialogue& text,int& pending,isla::RoomWalk* entry=nullptr){
         if(!here(l))return false;
         ++clock;
         if(!busy()){
@@ -200,7 +201,11 @@ struct VillageVisit {
                 if(delivery.step(hero,text)){guide=true;begin(Free);}
                 break;
             case Welcome:
-                hero.step(8,2);
+                if(entry){
+                    // LS 214 cede un ciclo antes de cambiar el destino.
+                    entry->step(hero,village::scene);
+                    if(clock==3)entry->go(hero,village::scene,{437,136});
+                }else hero.step(8,2);
                 if(clock>=50&&hero.path.empty()){
                     hero.facing=Left;begin(Favor);favor.start(text,favor.shipLost);
                 }

@@ -156,17 +156,17 @@ struct Atlas {
     HermanVisit visitor;
     VillageVisit tribe;
     PlazaGate gate;
-    std::optional<isla::RoomWalk> plazaWalk;
+    std::optional<isla::RoomWalk> entryWalk;
     void enterPlaza(Actor& hero,L& room,GroveVisit& visit,Point from,Point to){
         enter(hero,room,L::Plaza,Foot,from,visit);
         hero.facing=Front;
-        auto& motion=plazaWalk.emplace();
+        auto& motion=entryWalk.emplace();
         motion.reset(hero,plaza::scene);
         motion.go(hero,terrain(room),to);
     }
     void cancelEntry(Actor& hero){
-        if(!plazaWalk)return;
-        plazaWalk.reset();
+        if(!entryWalk)return;
+        entryWalk.reset();
         hero.walkFrame=-1;
     }
     Catacombs caves;
@@ -368,8 +368,11 @@ struct Atlas {
         else if(id==78){
             enter(hero,l,L::Village,Foot,village::approach308,visit);
             tribe.west=false;
-            hero.walk(village::scene.map,{506,133});
-            tribe.welcome(hero,home.withHerman);
+            hero.facing=Left;
+            auto& motion=entryWalk.emplace();
+            motion.reset(hero,village::scene);
+            motion.go(hero,village::scene,{506,133});
+            tribe.welcome(hero,home.withHerman,&motion);
         }
         else if(id==186||id==190)enter(hero,l,L::Center,Foot,id==186?Point{116,134}:Point{120,135},visit);
         else if(id==163&&order==Verb::Look)water.examine(text);

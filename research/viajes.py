@@ -1,11 +1,11 @@
-"""Órdenes loadRoomWithEgo de los discos y trayectos de entrada a la explanada."""
+"""Órdenes loadRoomWithEgo de los discos y trayectos de entrada a la explanada y al poblado."""
 import json
 from struct import pack, unpack_from
 import subprocess
 import sys
 from unicorn.x86_const import UC_X86_REG_DI, UC_X86_REG_BP
 
-from marcha import Original, ROOT, prepare, order, require
+from marcha import Original, ROOT, prepare, begin_order, order, require
 from profundidad import table
 from reloj_mirador import DS, message_clock
 from sonda_cuevas import project
@@ -64,19 +64,43 @@ def transitions():
         for _ in range(2):
             run(0x64fe, 0x652a)
         require(word(0x6f5a) == expected, ('SC 43', room, word(0x6f5a)))
-    return [r for r in direct if r['destino'] == 12]
+    welcome = records[25, 'LS_0214'][2][7:]
+    require(welcome[:8] == bytes.fromhex('0c 09 65 0c 01 65 80 40'), 'inicio LS 214')
+    require(welcome[0x3c:0x47] == bytes.fromhex('9e 01 00 b5 01 88 00 ae 01 05 c0'),
+            'destino de Guybrush y espera del actor 5')
+    require(records[25, 'LS_0213'][2][12:14] == bytes([0x80])*2, 'inicio LS 213')
+    # LS 214 coloca a los tres anfitriones antes de darles las órdenes.
+    for index in range(3):
+        actor = 5-index
+        put = 0x0f+9*index
+        walk = 0x2a+6*index
+        require(welcome[put:put+5] == bytes([0x2d, actor, 25, 1, actor]), ('posición', actor))
+        require(welcome[walk:walk+2] == bytes([0x1e, actor]), ('orden', actor))
+        start = unpack_from('<hh', welcome, put+5)
+        goal = unpack_from('<hh', welcome, walk+2)
+        frames = list(march(25, actor, start, 1, goal))
+        require(len(frames) == 20 and frames[-1][2:4] == goal, (actor, frames))
+    print('LS 214, marcha aislada de los tres anfitriones a velocidad 8/2, 19 ciclos cada uno')
+    return [r for r in direct if r['destino'] in (12, 25)]
 
 
-def walk_in(row):
-    room = json.loads((ROOT/'game/rooms/0012.json').read_bytes())
+def walk_in(row, welcome=False):
+    scene = row['destino']
+    room = json.loads((ROOT/f'game/rooms/{scene:04}.json').read_bytes())
     door = next(o for o in room['objects'] if o['id'] == row['entrada'])
-    x, y = door['approach']
-    facing = door['facing'] ^ 1
-    vm = prepare(x, y, facing, 12, 0)
+    return march(scene, row['objeto'], door['approach'], door['facing'] ^ 1,
+                 row['caminar'], welcome)
+
+
+def march(scene, actor_id, start, facing, target, welcome=False):
+    room = json.loads((ROOT/f'game/rooms/{scene:04}.json').read_bytes())
+    x, y = start
+    vm = prepare(x, y, facing, scene, 0)
     cpu = vm.cpu
     cpu.mem_write(vm.DS+0x2e92, bytes([1]))
-    for i in range(9, 13):
-        cpu.mem_write(0x42001+20*i+17, bytes([128 if row['objeto'] == 64 else 0]))
+    if scene == 12:
+        for i in range(9, 13):
+            cpu.mem_write(0x42001+20*i+17, bytes([128 if actor_id == 64 else 0]))
     cpu.mem_write(0x43006, table(Original(), room['scaling'][0]))
     cpu.mem_write(vm.DS+0x6fb2, pack('<HH', 0, 0x4300))
     x, y, zone = project(vm, x, y)
@@ -85,17 +109,36 @@ def walk_in(row):
     for address, value in ((0x3d1c, x), (0x3d90, y), (0x38c4, room['areas'][zone]['scale']),
                            (0x4fc2, 8), (0x4ffe, 2)):
         cpu.mem_write(vm.DS+address, pack('<H', value))
-    yield row['objeto'], 0, x, y, facing
-    for tick, frame in enumerate(order(vm, *row['caminar']), 1):
-        yield row['objeto'], 3*tick, *frame[:3]
+    yield actor_id, 0, x, y, facing
+    if welcome:
+        # advance llama al observador después del primer ciclo de marcha.
+        redirected = False
+
+        def redirect():
+            nonlocal redirected
+            if not redirected:
+                redirected = True
+                begin_order(vm, 437, 136)
+
+        frames = order(vm, *target, paint=redirect)
+    else:
+        frames = order(vm, *target)
+    for tick, frame in enumerate(frames, 1):
+        yield actor_id, 3*tick, *frame[:3]
 
 
 if __name__ == '__main__':
     entries = transitions()
     if len(sys.argv) > 1:
         result = subprocess.check_output([sys.argv[1], '--entradas-plaza'], text=True)
-        expected = [frame for row in sorted(entries, key=lambda e: e['objeto']) for frame in walk_in(row)]
+        expected = [frame for row in sorted(entries, key=lambda e: e['objeto']) if row['destino'] == 12 for frame in walk_in(row)]
         require(len(expected) == 25, len(expected))
+        village, = [r for r in entries if r['objeto'] == 78]
+        result += subprocess.check_output([sys.argv[1], '--entradas-aldea'], text=True)
+        for welcome, cycles in ((False, 27), (True, 34)):
+            frames = list(walk_in(village, welcome))
+            require(len(frames) == cycles+1, (welcome, len(frames)))
+            expected.extend(frames)
         for frame, line in zip(expected, result.splitlines(), strict=True):
             require(frame == tuple(map(int, line.split())), (frame, line))
-        print('OK dos posiciones iniciales y 23 ciclos de marcha en la explanada')
+        print('OK cuatro entradas en la explanada y el poblado, ciclos de marcha', len(expected)-4)

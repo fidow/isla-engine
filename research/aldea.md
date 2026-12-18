@@ -1,5 +1,11 @@
 # El poblado y la choza
 
+## Entrada desde el norte
+
+OC 78 de la sala 6 lleva a la entrada 308 de la sala 25. El punto (569,104) se proyecta en (551,107). La marcha a (506,133) dura 27 ciclos. Con la bienvenida, LS 214 cede una vez en 0006 y en 003C cambia el destino a (437,136). Se alcanza en 34 ciclos contando el primero. El cambio de orden conserva la zona y la posición alcanzadas.
+
+La prueba de viajes lee las instrucciones de los discos, aplica las órdenes a la rutina de marcha de DOS y coteja posición y orientación con el motor cada tres pasos. La prueba de C++ verifica también la interrupción de la entrada libre y que se abre la conversación al volver. El momento de la primera frase sigue siendo aproximado. LS 214 espera al actor 5 en 0043 y LS 213 cede dos veces antes de hablar. La sonda lee las tres órdenes de LS 214 y ejecuta la marcha por separado con velocidad 8/2 y orientación inicial a la derecha. Cada anfitrión tarda 19 ciclos. Falta contrastar la orientación inicial y la planificación conjunta en la escena. El motor todavía espera a que llegue Guybrush. El regreso con la raíz usa SC 103 y se trata por separado.
+
 El objeto 78 del mapa 6 lleva a la sala 25. Los objetos 300, 303, 308, 309 y 975 delimitan los elementos interactivos. Al recoger la fruta se suman dos unidades una sola vez. El paso de oeste a este dispara el encuentro. Véanse EN, LS200, LS202, LS204, LS209 y LS210 de la sala 25 y los guiones SC102 y SC99.
 
 En LF_0025/RO/LS_0202.sc, 0094–0219, los nueve turnos de la primera visita corresponden a 5, 4, Guybrush, 5, 5, 4, 4, 5 y 5. Las pausas internas conservan el hablante. El campo pose de Dialogue identifica al hablante en esta sala. El cuarto argumento de say fija una duración explícita y se deja sin indicar para que el motor calcule la duración por longitud. Esta duración es una aproximación pendiente de comparar con DOS.
