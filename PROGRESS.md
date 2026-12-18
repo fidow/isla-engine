@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.183 · Volver por el laberinto
+
+La cámara espera a que Guybrush rebase el punto donde se detuvo al cruzar. Las partidas conservan ese límite cuando el suelo impide llegar a la posición prevista. La [prueba de vuelta](research/laberinto.md#cruce-de-vuelta) compara 118 órdenes en 4.969 ciclos con DOS, con la pieza de recambio fijada para cada caso.
+
+Windows superó las 20 pruebas. Ambos finales mantienen las mismas salas que en 0.62.182 y llegan al acantilado tres pasos de simulación después. Windows y web coinciden en VGA y EGA. Se comprobaron las 58 entradas del laberinto.
+
 ## 0.62.182 · La cámara al cruzar el borde
 
 El laberinto comprueba el borde antes de mover a Guybrush, con el orden del bucle de DOS. La primera franja se desplaza al ejecutar la segunda orden de marcha. La [comparación del cruce](research/laberinto.md#segunda-orden-de-marcha) coteja 116 intentos en 5.427 ciclos, incluidos 56 cruces completos.

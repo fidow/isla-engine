@@ -15,7 +15,7 @@ def script():
     return index_disks(ROOT/"MONKEY")[39, "LS_0202"][2][7:]
 
 
-def cross(vm, tx, ty, arrival):
+def cross(vm, tx, ty, arrival, *, threshold=None):
     cpu = vm.cpu
     east = vm.read(0x3d1a) >= 320
     cpu.mem_write(0x40000, script())
@@ -50,13 +50,13 @@ def cross(vm, tx, ty, arrival):
             uc.reg_write(UC_X86_REG_IP, 0x64d7)
 
     begin_order(vm, tx, ty, arrival)
-    cpu.hook_add(UC_HOOK_CODE, load, begin=0x65b8, end=0x65b8)
-    cpu.hook_add(UC_HOOK_CODE, dispatch, begin=0x6526, end=0x6526)
+    loader = cpu.hook_add(UC_HOOK_CODE, load, begin=0x65b8, end=0x65b8)
+    handler = cpu.hook_add(UC_HOOK_CODE, dispatch, begin=0x6526, end=0x6526)
     cpu.mem_write(vm.DS+0x6052, bytes(20))
     for addr, value in ((0x6053,2),(0x60b7,2),(0x44e3,0),(0x4e00,200)):
         cpu.mem_write(vm.DS+addr, bytes([value]))
     for addr, value in ((0x60cc,202),(0x6006,0x32 if east else 0x65),(0x6008,0),
-                        (0x6262,336 if east else 304),(0x32d2,1),(0x7732,1),
+                        (0x6262,threshold if threshold is not None else (336 if east else 304)),(0x32d2,1),(0x7732,1),
                         (0x7740,13),(0x7756,6),(0x4f74,80),(0x7752,160),(0x7754,480),
                         (0x7764,0),(0x7766,0),(0x21dc,480 if east else 160),
                         (0x394a,40 if east else 0)):
@@ -75,18 +75,22 @@ def cross(vm, tx, ty, arrival):
             vm.run(0x1570,0x16fe)
         x, y = vm.read(0x3d1a), vm.read(0x3d8e)
         frames.append((x, y, byte(0x4e25), byte(0x4f55), 8*read(0x394a), int(bool(byte(0x4dcf)))))
-        if started is None and not byte(0x4dcf) and (x>=336 if east else x<=304):
-            return frames
+        edge = read(0x6262)
+        if started is None and not byte(0x4dcf) and (x>=edge if east else x<=edge):
+            break
         if stopped is not None and tick>=started+39:
-            return frames
-    raise ValueError(frames[-3:])
+            require(edge == x, (edge, x))
+            break
+    else:
+        raise ValueError(frames[-3:])
+    cpu.hook_del(loader)
+    cpu.hook_del(handler)
+    return frames
 
 
-def compare(exe):
-    rows = list(cases(cross))
-    require(len(rows) == 116, len(rows))
+def compare_routes(exe, option, rows, expected_counts):
     data = "".join(" ".join(map(str, key))+"\n" for key,_ in rows)
-    result = subprocess.check_output([exe, "--cruce-guybrush"], text=True, input=data)
+    result = subprocess.check_output([exe, option], text=True, input=data)
     total = left = right = 0
     for (key, ref), line in zip(rows, result.splitlines(), strict=True):
         values = list(map(int, line.split()))
@@ -102,8 +106,12 @@ def compare(exe):
             require(stripes == list(expected), (key, stripes))
             left += int(offset == 320)
             right += int(offset == 0)
-    require((left,right)==(38,18), (left,right))
+    require((len(rows),left,right)==expected_counts, (len(rows),left,right))
     print(f"OK {len(rows)} órdenes, {left} cruces a la izquierda, {right} a la derecha, {total} ciclos")
+
+
+def compare(exe):
+    compare_routes(exe, "--cruce-guybrush", list(cases(cross)), (116,38,18))
 
 
 if __name__ == "__main__":

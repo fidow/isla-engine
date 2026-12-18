@@ -126,6 +126,18 @@ static bool indicaciones(){
             if(cycle==51&&(hero.pos!=Point{320,116}||pending))return false;
             if(cycle>=52&&(hero.pos!=Point{315,116}||m.walking(hero)))return false;
         }
+        m.advanceCamera(hero);
+        if(m.returnEdge!=315||m.pan)return false;
+        pending=906;
+        m.walk(hero,{316,117});
+        for(int cycle=1;cycle<=2;++cycle){
+            for(int j=0;j<ScriptClock::cycles(1);++j){
+                if(m.pan)m.advanceCamera(hero);
+                else m.stepMaze(hero,pending);
+            }
+            if(cycle==1&&(hero.pos!=Point{316,117}||m.cameraLeft()!=0))return false;
+            if(cycle==2&&(hero.pos!=Point{323,117}||m.cameraLeft()!=8))return false;
+        }
     }
     // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
     maze.legacySeed=17;
@@ -509,7 +521,7 @@ static int marchaNavegante(bool dump){
     }
     return !dump&&checksum!=0xbe5f04d7u;
 }
-static int marchaCuevas(bool cross=false){
+static int marchaCuevas(bool cross=false,bool back=false){
     using namespace lookout::departure;
     using namespace isla;
     Catacombs maze;
@@ -521,23 +533,34 @@ static int marchaCuevas(bool cross=false){
         maze.resetWalk(hero);
         maze.side=x>=320;
         maze.pan=0;maze.searchedDuringPan=false;
-        maze.walk(hero,{tx,ty});
-        int pending=cross?(ty==53?905:906):0;
-        for(int i=0;i<512;++i){
-            for(int j=0;j<ScriptClock::cycles(1);++j){
-                if(maze.pan)maze.advanceCamera(hero);
-                else maze.stepMaze(hero,pending);
+        maze.returnEdge=maze.entry=maze.target=0;
+        for(int leg=0;leg<=int(back);++leg){
+            if(leg){
+                int replacement;
+                if(std::scanf("%d",&replacement)!=1||!maze.validPiece(replacement,!maze.side)
+                   ||maze.piece(replacement).group!=maze.piece(l).group||!maze.pan)return 1;
+                maze.replaceHalf(hero,replacement);
+                tx=maze.side?323:316;
             }
-            std::printf("%d %d %d %d ",hero.pos.x,hero.pos.y,int(hero.facing),maze.movement.trail.current);
-            if(cross)std::printf("%d %d ",maze.cameraLeft(),int(maze.walking(hero)));
-            if(!pending&&!maze.walking(hero)&&maze.pan<=ScriptClock::cycles(1))break;
+            maze.walk(hero,{tx,ty});
+            int pending=cross?(ty==53?905:906):0;
+            for(int i=0;i<512;++i){
+                for(int j=0;j<ScriptClock::cycles(1);++j){
+                    if(maze.pan)maze.advanceCamera(hero);
+                    else maze.stepMaze(hero,pending);
+                }
+                if(leg==int(back))std::printf("%d %d %d %d ",hero.pos.x,hero.pos.y,int(hero.facing),maze.movement.trail.current);
+                if(cross&&leg==int(back))std::printf("%d %d ",maze.cameraLeft(),int(maze.walking(hero)));
+                if(!pending&&!maze.walking(hero)&&maze.pan<=ScriptClock::cycles(1))break;
+            }
+            if(maze.walking(hero))return 1;
         }
-        if(maze.walking(hero))return 1;
         std::puts("");
     }
     return 0;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--vuelta-cuevas")return marchaCuevas(true,true);
     if(argc==2&&std::string_view(argv[1])=="--cruce-guybrush")return marchaCuevas(true);
     if(argc==2&&std::string_view(argv[1])=="--marcha-cuevas")return marchaCuevas();
     if(argc==2&&std::string_view(argv[1])=="--marcha-navegante")return marchaNavegante(true);
@@ -3151,6 +3174,21 @@ int main(int argc,char** argv){
         if(previous.target!=906||previous.legacySeed!=2540484517u)return 191;
     }
     if(island->landing.atlas.caves.target!=906||!mazeClick(906,39)||island->landing.atlas.caves.side!=1)return 191;
+    {
+        auto& m=island->landing.atlas.caves;
+        int original=m.returnEdge;
+        m.returnEdge=326;
+        auto saved=saveGame(*island);
+        m.returnEdge=original;
+        auto restored=lookout::loadGame(saved);
+        auto edge=saved.find(" EDGE 326");
+        if(edge==std::string::npos||!restored||restored->landing.atlas.caves.returnEdge!=326)return 191;
+        for(auto invalid:{"315","337","-10"}){
+            auto broken=saved;
+            broken.replace(edge+6,3,invalid);
+            if(lookout::loadGame(broken))return 191;
+        }
+    }
     island=create(destinations[CrossingStart]);
     {
         auto& m=island->landing.atlas.caves;

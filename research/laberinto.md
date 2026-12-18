@@ -284,6 +284,14 @@ En el bucle principal, 046C ejecuta los guiones, 04AE mueve al actor y 04B3 actu
 
 Se observan 38 cruces hacia la izquierda, 18 hacia la derecha y 60 órdenes sin cambio de mitad. En los 5.427 ciclos se comparan las dos coordenadas, la orientación, la zona, la posición de la cámara y si el actor sigue en marcha. Los 56 cruces completan 40 franjas cada uno. La sonda empieza en una entrada preparada y no ejecuta la sustitución de la pieza ni un segundo cruce desde el punto de llegada.
 
+## Cruce de vuelta
+
+Ejecutar `python -B research/vuelta_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe` con los mismos datos que para el primer cruce. LS 202 escribe la X final del actor en Local[0] (DS:6262 en el contexto de la sonda). En seis de las 56 llegadas, el ajuste al suelo deja a Guybrush en X 315 o 326. La comparación estricta de la vuelta parte de esa coordenada. El campo opcional `EDGE` de la partida conserva el límite cuando difiere de 304 o 336. Si falta, se usa el valor inicial de la mitad correspondiente.
+
+Con las piezas 1 y 11 y llegada en (315,116), tras sustituir la 11 por la 12 se pide caminar a (316,117). El primer ciclo acaba en ese punto con la cámara aún en X 0. En el siguiente Guybrush está en (323,117) y la cámara en X 8.
+
+La sonda restaura cada llegada, fuerza por separado cada sustitución válida de la mitad oculta y recalcula la matriz de zonas. Repite la orden a la misma altura desde el otro lado. Compara 4.969 ciclos de 118 órdenes con las mismas seis medidas del primer cruce. Hay 45 cruces a la izquierda, 62 a la derecha y 11 intentos que terminan en la mitad de partida. Se controla la elección de pieza. La prueba no verifica el sorteo ni el redibujado de la sala en DOS.
+
 ## Reloj de la cámara
 
 Ejecutar `python -B research/camara_laberinto.py` con Unicorn y los datos de referencia. Se leen LS 202 y 203 de la sala 39, SC 1 y la tabla de despacho de la copia descomprimida. La prueba sitúa el centro en 160 o 480 en una sala de 80 franjas. Se desactivan el avance rápido y el guion opcional de desplazamiento.

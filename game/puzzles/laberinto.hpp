@@ -9,7 +9,7 @@
 namespace lookout::departure {
 struct Catacombs {
     using L=Location;
-    int left=0,right=0,entry=0,target=0,progress=0,side=0,pan=0;
+    int left=0,right=0,entry=0,target=0,progress=0,side=0,pan=0,returnEdge=0;
     bool equipped=false;
     // LS 212, 0000–0005. Tras delay(30) cede un ciclo antes de mirar Var[273].
     static constexpr int firstHint=isla::ScriptClock::delay(30)+isla::ScriptClock::cycles(1);
@@ -83,6 +83,7 @@ struct Catacombs {
         }else turn.action=turn.wait=0;
     }
     void clearSearch(){
+        returnEdge=0;
         turn={};
         bearingFixed=false;
         probeTicks=bearingTicks=0;
@@ -425,7 +426,7 @@ struct Catacombs {
     void enter(Actor& hero,L& room){
         int previous=left?piece(left).group:initialGroup;
         turn={equipped};
-        room=L::Maze;pan=0;lastDetail=0;
+        room=L::Maze;pan=returnEdge=0;lastDetail=0;
         watchHall=false;stowDelay=0;
         hintDelay=equipped&&!explained?firstHint:0;
         do{
@@ -458,7 +459,10 @@ struct Catacombs {
         int remaining=pan?8*((pan-1)/isla::ScriptClock::cycles(1)):0;
         return side?320-remaining:remaining;
     }
-    bool beyondEdge(Point p)const{return side?p.x<336:p.x>304;}
+    bool beyondEdge(Point p)const{
+        int edge=returnEdge?returnEdge:(side?336:304);
+        return side?p.x<edge:p.x>edge;
+    }
     void stepMaze(Actor& hero,int& pending){
         // 046C, 04AE, 04B3. LS 202 lee el paso anterior. La nueva
         // orden se aplica antes de mover al actor y desplazar la cámara.
@@ -483,7 +487,13 @@ struct Catacombs {
         if(pan>1){--pan;return;}
         if(walking(hero))return;
         // LS 203 espera tanto a la cámara como al actor antes de cambiar la pieza.
+        int group=piece(left).group;
+        replaceHalf(hero,side?roll(group,false,left):roll(group,true,right));
+    }
+    void replaceHalf(Actor& hero,int replacement){
         pan=0;
+        // LS 202 conserva en Local[0] la X alcanzada tras ajustar el destino al suelo.
+        returnEdge=hero.pos.x==(side?336:304)?0:hero.pos.x;
         // LS 200/201 retiran la entrada y consultan Var[169] después de LS 213,
         // antes de dibujar otra pieza que podría reutilizar el mismo objeto.
         if(entranceSide(entry)==1-side)entry=0;
@@ -491,8 +501,7 @@ struct Catacombs {
             auto d=detail(lastDetail);
             if(!d||int(d->object.origin.x>=320)!=side)lastDetail=0;
         }
-        int group=piece(left).group;
-        if(side)left=roll(group,false,left);else right=roll(group,true,right);
+        if(side)left=replacement;else right=replacement;
         rebuild();hero.pos=nearest(map,hero.pos).point;resetWalk(hero);
         // LS 200/201 conservan la pista de la mitad que queda en pantalla.
         auto exit=door(target);

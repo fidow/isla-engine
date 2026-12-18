@@ -168,6 +168,7 @@ inline std::string saveGame(const Coast& game){
         else out<<"RNG "<<caves.random.first<<' '<<caves.random.second;
         out<<' '<<caves.left<<' '<<caves.right
            <<' '<<caves.side<<' '<<caves.entry<<' '<<caves.target<<' '<<caves.progress;
+        if(caves.returnEdge)out<<" EDGE "<<caves.returnEdge;
         if(caves.explained||caves.hintDelay||caves.watchHall||caves.emptySearchSeen)
             out<<" NAVIGATOR "<<caves.explained<<' '<<caves.hintDelay<<' '<<caves.watchHall<<' '<<caves.emptySearchSeen;
         if(caves.probeTicks||caves.probeFacing!=Front)
@@ -854,6 +855,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                     if(c.target&&(!c.door(c.target)||!c.reachable(pos,*c.door(c.target))))return {};
                                 }else if(c.side||c.target||c.entry||(room!=70&&!aboardGhost(Location(room))&&c.progress))return {};
                                 in>>std::ws;
+                                if(!in.eof()&&in.peek()=='E'){
+                                    if(!(in>>tag>>c.returnEdge)||tag!="EDGE"||room!=39||c.returnEdge<304
+                                       ||c.returnEdge>336||int(c.returnEdge>=320)!=c.side)return {};
+                                    in>>std::ws;
+                                }
                                 if(!in.eof()&&in.peek()=='N'){
                                     if(!(in>>tag>>c.explained>>c.hintDelay>>c.watchHall>>c.emptySearchSeen)
                                        ||tag!="NAVIGATOR"||!t.guide||c.hintDelay<0||c.hintDelay>c.firstHint
