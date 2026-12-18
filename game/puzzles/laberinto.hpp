@@ -1,6 +1,7 @@
 #pragma once
 #include <optional>
 #include "engine/core/random.hpp"
+#include "engine/navigation/crossing.hpp"
 #include "engine/core/script_clock.hpp"
 #include "game/cinematics/luces_cueva.hpp"
 
@@ -179,25 +180,29 @@ struct Catacombs {
     void connect(){
         int n=int(map.areas.size());
         std::vector<std::vector<int>> edges(n);
-        auto touches=[&](int a,int b){
-            for(Point p:map.areas[a].corners)if(nearest(map,p,b).distance<=1)return true;
-            return false;
-        };
         for(int i=0;i<n;++i)if(!map.areas[i].blocked())
-            for(int j=0;j<i;++j)if(!map.areas[j].blocked()&&(touches(i,j)||touches(j,i))){
+            for(int j=0;j<i;++j)if(!map.areas[j].blocked()&&
+                isla::crossing(map.areas[i],map.areas[j],{},{},false)){
                 edges[i].push_back(j);edges[j].push_back(i);
             }
         map.routes.assign(n,{});
         for(int i=0;i<n;++i){
             std::vector<int> via(n,-1),queue{i};
             via[i]=i;
-            for(size_t k=0;k<queue.size();++k){
-                int a=queue[k];
-                for(int b:edges[a])if(via[b]<0){
-                    via[b]=a==i?b:via[a];
-                    queue.push_back(b);
-                    map.routes[i].push_back({b,b,via[b]});
+            // 5D47–5DA5. A igual distancia se procesa antes la zona
+            // de menor índice, incluso si se descubrió por otra rama.
+            for(size_t begin=0;begin<queue.size();){
+                const size_t end=queue.size();
+                std::sort(queue.begin()+begin,queue.end());
+                for(size_t k=begin;k<end;++k){
+                    int a=queue[k];
+                    for(int b:edges[a])if(via[b]<0){
+                        via[b]=a==i?b:via[a];
+                        queue.push_back(b);
+                        map.routes[i].push_back({b,b,via[b]});
+                    }
                 }
+                begin=end;
             }
         }
     }

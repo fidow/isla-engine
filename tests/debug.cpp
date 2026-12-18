@@ -255,15 +255,26 @@ static bool sorteosCuevas(bool log){
     return true;
 }
 
-static bool alcanceCuevas(bool trace){
+static bool alcanceCuevas(bool trace,bool routes){
     using Maze=lookout::departure::Catacombs;
     for(int dx=-8;dx<=8;++dx)for(int dy=-8;dy<=8;++dy)
         if(Maze::withinExit({320+dx,53+dy},{320,53})!=(dx>-8&&dx<8&&dy>-8&&dy<8))return false;
     Maze maze;
-    int total=0,accepted=0;
+    int total=0,accepted=0,hops=0,ties=0;
     for(int l=1;l<=10;++l)for(int r=11;r<=18;++r){
         if(Maze::piece(l).group!=Maze::piece(r).group)continue;
         maze.left=l;maze.right=r;maze.rebuild();
+        for(int i=0;i<int(maze.map.routes.size());++i){
+            for(auto range:maze.map.routes[i])for(int j=range.first;j<=range.last;++j){
+                if(i==j)continue;
+                if(l==3&&r==12){
+                    if(i==18&&(j==50||j==57)&&range.next==19)++ties;
+                    if(i==50&&j==18&&range.next==49)++ties;
+                }
+                ++hops;
+                if(routes)std::printf("%d %d %d %d %d\n",l,r,i,j,range.next);
+            }
+        }
         for(const auto& door:maze.doors){
             auto p=door.approach;
             auto floor=isla::scriptFloor(maze.map,p).point;
@@ -272,12 +283,13 @@ static bool alcanceCuevas(bool trace){
             if(trace)std::printf("%d %d %d %d %d %d %d %d\n",l,r,door.id,p.x,p.y,floor.x,floor.y,int(ok));
         }
     }
-    return total==124&&accepted==112;
+    return total==124&&accepted==112&&hops==6004&&ties==3;
 }
 int main(int argc,char** argv){
     bool exits=argc==2&&std::string_view(argv[1])=="--alcance-cuevas";
-    if(!alcanceCuevas(exits))return 1;
-    if(exits)return 0;
+    bool routes=argc==2&&std::string_view(argv[1])=="--rutas-cuevas";
+    if(!alcanceCuevas(exits,routes))return 1;
+    if(exits||routes)return 0;
     bool trace=argc==2&&std::string_view(argv[1])=="--sorteos-cuevas";
     if(!sorteosCuevas(trace))return 1;
     if(trace)return 0;

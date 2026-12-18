@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.169 · Rutas entre zonas de las catacumbas
+
+La [tabla de rutas](research/laberinto.md#reconstrucción-de-rutas) se reconstruye usando bordes comunes y priorizando el menor índice entre zonas a la misma distancia. En la combinación de piezas 3 y 12, los caminos desde 18 hacia 50 o 57 pasan por 19 y el camino de 50 a 18 pasa por 49.
+
+Coinciden los 6.004 primeros pasos entre zonas distintas de las 30 combinaciones. La [sonda aislada](research/laberinto.md#marcha-aislada-de-la-sonda-de-ls-208) registró 2.636 ciclos en 912 ejecuciones originales. Queda reproducir estos tiempos en el motor. Windows superó las 20 pruebas y ambos recorridos principales conservan las mismas salas y ciclos en Windows y web con VGA y EGA.
+
 ## 0.62.168 · Alcance de las salidas de las catacumbas
 
 El [filtro de salidas](research/laberinto.md#alcance-de-las-salidas) aplica el límite estricto de ocho píxeles en ambos ejes. Los pasos entre pantallas se comprueban antes de extender el recorrido para cambiar de mitad. La prueba incluye 289 posiciones alrededor del límite.

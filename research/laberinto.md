@@ -59,6 +59,20 @@ En CE06–D0FF se elige el eje de mayor recorrido (el vertical en caso de empate
 
 Para probar los segmentos por separado, compila `research/bordes_cuevas.cpp` como C++20 con la raíz del proyecto en la ruta de inclusión. Pasa el ejecutable como segundo argumento a `research/alcance_cuevas.py`. Se cotejan 49 posiciones por cada uno de los cuatro lados de las 61 zonas de BX con la ejecución aislada de CE06. La comprobación de los lados no abarca todas las reglas de activación de zonas del juego.
 
+### Reconstrucción de rutas
+
+LS 200 en 05FB y LS 201 en 05C4 ejecutan `createBoxMatrix`. El despachador 8E14 llama en 8E7C a 5AE2. El código de 5F90 excluye las zonas desactivadas y busca bordes compartidos. Dos esquinas próximas por sí solas no bastan. El motor usa el mismo criterio de borde horizontal o vertical que al planificar la marcha entre zonas.
+
+La búsqueda de 5D47–5DA5 conserva el primer mínimo de la lista de zonas pendientes. Con costes unitarios, ordenar cada nivel por índice antes de expandirlo reproduce la prioridad. El orden de descubrimiento por sí solo cambia tres primeros pasos en el par (3,12). Desde la zona 18 hacia 50 o 57 se sale por 19. De 50 a 18 se sale por 49.
+
+`python -B research/rutas_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe` carga BX de la sala 39, activa las zonas de cada par y proporciona tres bloques de memoria a 5AE2 en lugar de invocar el gestor de memoria DOS. El tramo 5B2C–5F70 produce las filas comprimidas. La prueba expande los intervalos y compara la lista completa de orígenes, destinos distintos y primeros pasos con `--rutas-cuevas`. Una ruta adicional o ausente también hace fallar la comparación. La comprobación no mide el tiempo de marcha.
+
+### Marcha aislada de la sonda de LS 208
+
+`python -B research/sonda_cuevas.py 0 build/sonda-0.json` acepta una orientación inicial de 0 a 3 y una ruta opcional de salida. El ensayo usa el primer actor del banco de marcha con clases 22 y 148, velocidad (255,255), las dos escalas SA originales, la matriz dinámica y la orientación de destino del objeto. Cada intento empieza de cero. Se toman las entradas móviles proyectadas y (585,53) para 538 tras el paseo. Se ensayan los candidatos de cada combinación inicial salvo la propia entrada móvil, incluidos pasos que LS 206 podría no necesitar. Los cuadros registran X, Y, orientación, zona y estado de marcha.
+
+En 228 órdenes por orientación se observaron 119 resultados a menos de ocho píxeles y 109 fuera del alcance. En 94 órdenes la posición final difiere del destino proyectado. La orientación de partida cambió la duración de 52 órdenes sin cambiar la posición final de ninguna. Las 912 ejecuciones suman 2.636 ciclos de marcha, de dos a cinco por orden. La prueba aísla las rutinas de movimiento. Queda determinar la orientación que deja la inicialización de la sonda, reproducir los ciclos en C++ y medir la espera de los guiones 206 y 208 con los demás actores activos.
+
 ### Orden de los intentos
 
 El verificador contrasta LS 206 desde la puesta a cero de las siete marcas hasta el final. En 0028 el guion revisa qué opciones ha intentado. En 0096 sortea entre 509, 510, 507, 508 y 538 en ese orden. Un resultado repetido cuenta como otro sorteo. Solo después de probar las cinco sin éxito pasa a 0052 para elegir entre 905 y 906. En 004B recupera la entrada si fallan los dos pasos.
