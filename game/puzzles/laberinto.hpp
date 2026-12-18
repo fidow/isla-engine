@@ -1,7 +1,7 @@
 #pragma once
 #include <optional>
 #include "engine/core/random.hpp"
-#include "engine/navigation/crossing.hpp"
+#include "engine/navigation/exit_probe.hpp"
 #include "engine/core/script_clock.hpp"
 #include "game/cinematics/luces_cueva.hpp"
 
@@ -10,6 +10,8 @@ struct Catacombs {
     using L=Location;
     int left=0,right=0,entry=0,target=0,progress=0,side=0,pan=0;
     bool equipped=false;
+    int probeTicks=0;
+    Direction probeFacing=Front;
     // SC 109 arranca la pista de la cabeza al detenerse o cambiar de rumbo.
     // El reloj del cuerpo puede llevar muchos pasos al llegar a la puerta.
     int headPose=0,headTick=0;
@@ -17,6 +19,7 @@ struct Catacombs {
     int guidePose(L room,const Actor& hero)const{
         if(!equipped)return 0;
         if(!hero.path.empty())return 17;
+        if(room==L::Maze&&probeTicks)return 12;
         int facing=room==L::Maze?direction(hero.pos):Right;
         return facing>3?12:13+facing;
     }
@@ -74,6 +77,7 @@ struct Catacombs {
             else if(searchTicks>135)putAway();
             return true;
         }
+        if(room==L::Maze&&probeTicks)--probeTicks;
         if(room==L::Maze&&hintDelay){
             if(hintDelay>1)--hintDelay;
             else if(!equipped||explained)hintDelay=0;
@@ -261,7 +265,15 @@ struct Catacombs {
         auto path=route(map,from,p);
         return !path.empty()&&path.back()==p;
     }
+    template<class Emit>
+    isla::ExitProbe probeExit(Point from,const Hotspot& exit,Direction initial,Emit emit)const{
+        auto start=walkTarget(map,from);
+        isla::ExitProbe actor{start.point,initial,start.area};
+        actor.run(map,maze::scene,walkTarget(map,exit.approach),exit.facing,emit);
+        return actor;
+    }
     void guide(Point from){
+        probeTicks=0;
         // LS 206 vuelve a sortear sobre la lista completa. Cada repetición
         // consume un número, incluso si ya se descartó esa opción.
         auto search=[&](const auto& candidates){
@@ -270,12 +282,18 @@ struct Catacombs {
             while(seen!=all){
                 const int index=pick(int(candidates.size()));
                 const unsigned bit=1u<<index;
-                if(seen&bit)continue;
                 seen|=bit;
                 const int id=candidates[index];
                 // 0129 salta a 0142. La entrada fija 538 sigue siendo candidata.
                 if(mobile(id)&&id==entry)continue;
-                if(auto o=door(id);o&&reachable(from,*o))return id;
+                if(auto o=door(id)){
+                    // LS 206 inicia LS 208 incluso cuando repite una puerta.
+                    auto probe=probeExit(from,*o,probeFacing,[&](const auto&){
+                        probeTicks+=isla::ScriptClock::cycles(1);
+                    });
+                    probeFacing=probe.facing;
+                    if(withinExit(probe.pos,o->approach)&&reachable(from,*o))return id;
+                }
             }
             return 0;
         };
@@ -299,7 +317,7 @@ struct Catacombs {
         const Hotspot* start=nullptr;
         do{start=door(entrances[pick(5)]);}while(!start);
         entry=start->id;side=start->approach.x>=320;
-        hero.pos=nearest(map,start->approach).point;
+        hero.pos=walkTarget(map,start->approach).point;
         hero.facing=Front;hero.path.clear();
         // LS 204, 00CA..00D4. El paseo comienza en la puerta fija.
         if(entry==538)hero.walk(map,{585,53});
@@ -308,7 +326,7 @@ struct Catacombs {
     void back(Actor& hero,L& room){
         room=L::HellHall;hintDelay=stowDelay=0;watchHall=equipped;hero.path.clear();hero.facing=Left;
         hero.pos=nearest(hall::scene.map,{940,101}).point;
-        progress=target=entry=side=pan=0;
+        probeTicks=0;progress=target=entry=side=pan=0;
     }
     // La primera franja se desplaza en el mismo ciclo que panCameraTo.
     // LS 203 puede volver a ejecutarse al ciclo siguiente de la última franja.
@@ -352,7 +370,7 @@ struct Catacombs {
         if(order==Verb::Look)VillageVisit::say(text,"mazeCave");
         else if(equipped&&target==id){
             if(++progress==6){
-                room=L::Cliff;hintDelay=0;stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
+                room=L::Cliff;hintDelay=probeTicks=0;stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
                 hero.facing=Right;target=entry=side=0;
             }else enter(hero,room);
         }else if(id==entry)back(hero,room);
@@ -453,7 +471,7 @@ struct Catacombs {
     }
     void hint(Screen& s)const{
         auto o=door(target);
-        if(!pan&&equipped&&o){
+        if(!pan&&!probeTicks&&equipped&&o){
             int x=crossing(target)?(side?8:311):o->origin.x+o->size.x/2-s.camera;
             int y=crossing(target)?o->approach.y:o->origin.y+o->size.y/2;
             s.label(crossing(target)?(side?U"<":U">"):U"v",{x-2,y-4},14);

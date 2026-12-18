@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.170 · Marcha del actor auxiliar en el laberinto
+
+La [sonda de la guía](research/laberinto.md#comparación-de-la-sonda-con-el-motor) recorre las zonas con velocidad (255,255) y conserva la orientación entre intentos. El tiempo de marcha retrasa la indicación visual y se guarda con la partida. La comparación aislada cubre 912 órdenes y 2.636 ciclos. Falta medir la espera entre guiones durante una partida DOS.
+
+Windows superó las 20 pruebas. Coinciden los ciclos entre Windows y web con VGA y EGA. Para distinguir la búsqueda del giro de fondo, el recorrido visual espera un perfil estable. Respecto a 0.62.169 llega al acantilado 251 pasos después con Herman y 246 con la tripulación, sin cambiar las salas visitadas.
+
 ## 0.62.169 · Rutas entre zonas de las catacumbas
 
 La [tabla de rutas](research/laberinto.md#reconstrucción-de-rutas) se reconstruye usando bordes comunes y priorizando el menor índice entre zonas a la misma distancia. En la combinación de piezas 3 y 12, los caminos desde 18 hacia 50 o 57 pasan por 19 y el camino de 50 a 18 pasa por 49.

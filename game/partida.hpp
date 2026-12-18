@@ -170,6 +170,8 @@ inline std::string saveGame(const Coast& game){
            <<' '<<caves.side<<' '<<caves.entry<<' '<<caves.target<<' '<<caves.progress;
         if(caves.explained||caves.hintDelay||caves.watchHall||caves.emptySearchSeen)
             out<<" NAVIGATOR "<<caves.explained<<' '<<caves.hintDelay<<' '<<caves.watchHall<<' '<<caves.emptySearchSeen;
+        if(caves.probeTicks||caves.probeFacing!=Front)
+            out<<" PROBE "<<caves.probeTicks<<' '<<int(caves.probeFacing);
         if(caves.reactions)out<<" DETAILS "<<caves.reactions<<' '<<caves.lastDetail;
         auto& nav=atlas.navigatorTalk;
         out<<" COLLAR "<<nav.memory<<' '<<nav.pleas<<' '<<nav.threats<<' '<<nav.worn;
@@ -852,6 +854,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                        ||tag!="NAVIGATOR"||!t.guide||c.hintDelay<0||c.hintDelay>16
                                        ||(c.hintDelay&&(room!=39||!c.equipped||c.explained))
                                        ||(c.watchHall&&(room!=65||!c.equipped)))return {};
+                                    in>>std::ws;
+                                }
+                                if(!in.eof()&&in.peek()=='P'){
+                                    int facing;
+                                    if(!(in>>tag>>c.probeTicks>>facing)||tag!="PROBE"||facing<0||facing>3
+                                       ||c.probeTicks<0||(c.probeTicks&&room!=39))return {};
+                                    c.probeFacing=Direction(facing);
                                     in>>std::ws;
                                 }
                                 if(!in.eof()&&in.peek()=='D'){

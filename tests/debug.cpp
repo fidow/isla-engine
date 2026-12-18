@@ -285,7 +285,23 @@ static bool alcanceCuevas(bool trace,bool routes){
     }
     return total==124&&accepted==112&&hops==6004&&ties==3;
 }
+static int sondaCuevas(){
+    lookout::departure::Catacombs maze;
+    int l,r,entry,id,initial;
+    while(std::scanf("%d%d%d%d%d",&l,&r,&entry,&id,&initial)==5){
+        if(!maze.validPiece(l,false)||!maze.validPiece(r,true)||initial<0||initial>3)return 1;
+        if(l!=maze.left||r!=maze.right){maze.left=l;maze.right=r;maze.rebuild();}
+        if(!maze.door(entry)||!maze.door(id))return 1;
+        auto start=entry==538?isla::Point{585,53}:maze.door(entry)->approach;
+        maze.probeExit(start,*maze.door(id),isla::Direction(initial),[](const auto& p){
+            std::printf("%d %d %d %d %d ",p.pos.x,p.pos.y,int(p.facing),p.area,p.phase);
+        });
+        std::puts("");
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--sonda-cuevas")return sondaCuevas();
     bool exits=argc==2&&std::string_view(argv[1])=="--alcance-cuevas";
     bool routes=argc==2&&std::string_view(argv[1])=="--rutas-cuevas";
     if(!alcanceCuevas(exits,routes))return 1;
@@ -2705,6 +2721,19 @@ int main(int argc,char** argv){
         run(10);
         auto state=saveGame(*island);
         if(state.find(" NAVIGATOR 0 6 0 0")==std::string::npos)return 18;
+        auto& pendingProbe=island->landing.atlas.caves;
+        auto originalTicks=pendingProbe.probeTicks;
+        pendingProbe.probeTicks=3;
+        auto copy=lookout::loadGame(saveGame(*island));
+        pendingProbe.probeTicks=originalTicks;
+        if(!copy)return 218;
+        auto& restored=copy->landing.atlas.caves;
+        if(restored.probeTicks!=3||restored.probeFacing!=pendingProbe.probeFacing)return 219;
+        for(int i=3;i>0;--i){
+            if(restored.guidePose(copy->location,copy->hero)!=12)return 220;
+            copy->step();
+        }
+        if(restored.probeTicks||restored.guidePose(copy->location,copy->hero)==12)return 221;
         island=lookout::loadGame(state);
         if(!island)return 19;
         run(5);

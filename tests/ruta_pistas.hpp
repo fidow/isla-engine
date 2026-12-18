@@ -58,37 +58,29 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         }
         return false;
     };
-    // La orientación hacia el fondo se distingue en la segunda celda.
+    // La animación de búsqueda empieza como el giro al fondo. La cabeza
+    // solo indica un rumbo cuando mantiene el mismo perfil al terminar.
     bool fromDoor=profile(3,224,320,true);
-    if(fromDoor){
-        // Al salir de la cueva fija se camina hacia la izquierda.
-        r.run(55);
-    }else{
-        r.check(profile(7),"Ver al navegante de frente al llegar");
-        r.run(5);
-        bool back=profile(53);
-        if(back){
-            for(int cell:{53,3,49,11}){
-                r.check(profile(cell),"Girar hacia la cueva de entrada");
-                r.run(5);
+    if(!fromDoor)r.check(profile(7),"Ver al navegante de frente al llegar");
+    auto settle=[&](bool reflected){
+        constexpr int cells[]={51,3,7,11};
+        int previous=-1,stable=0;
+        for(int i=0;i<120;++i){
+            r.run(5);
+            int side=-1;
+            for(int j:{Left,Right,Front,Back}){
+                if(profile(cells[j])||(reflected&&j<=Right&&profile(j==Left?3:51,224,320,true))){
+                    side=j;break;
+                }
             }
-            r.run(30);
-        }else{
-            for(int cell:{52,51,50,11,49,3}){
-                r.check(profile(cell),"Ver los fotogramas del giro al entrar en la cueva");
-                r.run(5);
-            }
-            if(profile(53)){
-                r.run(5);
-                r.check(profile(7),"Continuar el giro del navegante");
-                r.run(5);
-                bool turn=profile(52);
-                r.run(5);
-                r.check(profile(turn?51:7),"Completar el giro hacia la izquierda o al frente");
-                r.run(5);
-            }else r.run(20);
+            if(side==previous)++stable;
+            else{previous=side;stable=1;}
+            if(stable>=4&&side>=0)return;
+            if(side<0&&stable>=12)return; // Fuera de pantalla tras el paso inferior.
         }
-    }
+        r.check(false,"Esperar un perfil estable del navegante");
+    };
+    settle(fromDoor);
     r.wait();
     auto readProfile=[&](bool reflected=false){
         int result=-1;
@@ -143,7 +135,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             x=3;
         }
         r.go(x,y,39);
-        r.run(60);
+        settle(x==3);
         side=readProfile(x==3);
     }
     bool nearLeft=!volver&&side==Right&&profile(3,0,64);
