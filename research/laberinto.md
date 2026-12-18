@@ -20,6 +20,16 @@ LS204 vuelve a generar la sala mediante SC106 si no aparece ningún objeto de 50
 
 LS206 elige la indicación de la cabeza del navegante (variable 163). Contempla las cuevas y las zonas de cruce 905 y 906. LS205 contrasta la salida con la indicación cuando está activo el bit 426. Un acierto incrementa la variable 264. El sexto conduce a la sala 70 por el objeto 745. Volver por la entrada sin acertar lleva al pasillo por el objeto 732. Una salida incorrecta distinta de la entrada reduce el progreso hasta un mínimo de cero y regenera el escenario. La selección del motor da prioridad a una cueva alcanzable del lado visible y, en su defecto, a un paso que conecte ambos lados. La dirección se calcula [simulando tres pasos](#dirección-en-las-curvas).
 
+### Sorteos al llegar y al cambiar de mitad
+
+En 0.62.95 el grupo, la pieza y la puerta se eligen con repetición. El verificador `python -B research/guia_cuevas.py` contrasta las ramas de EN 39, los rangos de LS 200 y LS 201, la posición de las puertas de las 18 piezas y el orden de LS 204 con los bloques físicos.
+
+- EN 003E y 0043 reinician las piezas 166 y 167. En 004D se copia el grupo anterior y en 0052 se elige entre 0, 1 y 2 hasta obtener uno distinto. Para la primera entrada se supone que la variable 263 comienza a cero. No hay una asignación inicial explícita en EN. Un par sin cuevas móviles obliga a volver a generar la sala y puede dar entonces el grupo 0.
+- Al cruzar se sortea entre todas las piezas del grupo y lado que se retiran. LS 200 en 023D y LS 201 en 026E rechazan la pieza anterior. El editor consume los mismos intentos al previsualizar la cámara.
+- LS 204 en 001B elige entre 510, 509, 507, 508 y 538. Las cuatro primeras opciones repiten el sorteo si falta la puerta. La quinta coloca al protagonista en 538 y en 00D4 le ordena caminar a (585, 53). Su punto de aproximación (612, 53) se proyecta en (611, 53). El motor inicia la guía mientras camina, sin esperar al final del trayecto.
+
+El ensayo con semilla local 22 obtiene primero las piezas 5 y 16 sin cueva móvil. Tras repetir el sorteo del grupo, elige 1 y 11 y descarta 507 antes de tomar 538. Estos valores prueban el consumo de números en el motor propio. No se ha reproducido la secuencia global de una partida DOS.
+
 ### Selección de la entrada fija
 
 `python -B research/guia_cuevas.py` contrasta los desplazamientos con los bloques LS 205, 206 y 208 de los discos suministrados. En LS 206 las opciones 509, 510, 507 y 508 saltan a 012F. Allí se rechazan la puerta de entrada y los objetos con estado cero. La opción 538 salta desde 0129 a 0142 y omite ambos filtros. Todavía debe pasar la consulta de accesibilidad de LS 208. Los actores auxiliares 8 y 9 sirven para comprobar si la distancia final es inferior a ocho.

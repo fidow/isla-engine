@@ -270,11 +270,11 @@ def crossing_preview(room,layouts,pair,points,seed,guide=False,entry=0,target=No
         append(room,frame,320-offset if side else offset,tick,tick+1<len(walking))
 
     # Se reemplaza la mitad abandonada tras terminar ambos desplazamientos.
-    choices=[i for i,p in enumerate(layouts,1) if i!=pair[side] and
-             east(layouts,i)==side and p['group']==layouts[pair[0]-1]['group']]
-    require(choices,'No hay otra pieza del mismo grupo para sustituir esta mitad.')
+    choices=[i for i,p in enumerate(layouts,1) if east(layouts,i)==side and p['group']==layouts[pair[0]-1]['group']]
+    require(len(choices)>1,'No hay otra pieza del mismo grupo para sustituir esta mitad.')
     next_pair=pair.copy()
-    seed,next_pair[side]=_pick(seed,choices)
+    while next_pair[side]==pair[side]:
+        seed,next_pair[side]=_pick(seed,choices)
     scene=dict(room,areas=[a.copy() for a in room['areas']])
     rebuild(scene,layouts,next_pair)
     _,final=nearest(scene['areas'],walking[-1][:2])

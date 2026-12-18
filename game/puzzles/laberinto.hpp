@@ -144,8 +144,11 @@ struct Catacombs {
     int roll(int group,bool east,int previous=0){
         std::vector<int> choices;
         for(int i=1;i<=int(maze::pieces.size());++i)
-            if(i!=previous&&piece(i).east==east&&piece(i).group==group)choices.push_back(i);
-        return choices.at(pick(int(choices.size())));
+            if(piece(i).east==east&&piece(i).group==group)choices.push_back(i);
+        // LS 200/201. El cambio de mitad repite el sorteo si sale la misma.
+        int next;
+        do{next=choices.at(pick(int(choices.size())));}while(next==previous);
+        return next;
     }
     // Sólo las cajas habilitadas y en contacto se comunican. Recalcular
     // el primer salto evita pasar por una rampa de la variante anterior.
@@ -246,20 +249,27 @@ struct Catacombs {
         if(!target)if(auto o=door(entry);o&&reachable(from,*o))target=entry;
     }
     void enter(Actor& hero,L& room){
-        int previous=left?piece(left).group:-1;
+        int previous=left?piece(left).group:0;
         room=L::Maze;pan=0;lastDetail=0;
         watchHall=false;stowDelay=0;
         hintDelay=equipped&&!explained?16:0;
         do{
-            int g=pick(3);
-            if(g==previous)g=(g+1+pick(2))%3;
+            // EN 0052 vuelve a elegir entre los tres grupos.
+            int g;
+            do{g=pick(3);}while(g==previous);
             previous=g;left=roll(g,false);right=roll(g,true);
             rebuild();
         }while(doors.size()==3);
-        auto& start=doors.at(pick(int(doors.size())-2));
-        entry=start.id;side=start.approach.x>=320;
-        hero.pos=nearest(map,entry==538?Point{585,53}:start.approach).point;
-        hero.facing=Front;hero.path.clear();guide(hero.pos);
+        // LS 204, 001B. El orden de entrada difiere del de la guía.
+        constexpr std::array entrances{510,509,507,508,538};
+        const Hotspot* start=nullptr;
+        do{start=door(entrances[pick(5)]);}while(!start);
+        entry=start->id;side=start->approach.x>=320;
+        hero.pos=nearest(map,start->approach).point;
+        hero.facing=Front;hero.path.clear();
+        // LS 204, 00CA..00D4. El paseo comienza en la puerta fija.
+        if(entry==538)hero.walk(map,{585,53});
+        guide(hero.pos);
     }
     void back(Actor& hero,L& room){
         room=L::HellHall;hintDelay=stowDelay=0;watchHall=equipped;hero.path.clear();hero.facing=Left;

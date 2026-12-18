@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.95 · Generación de las catacumbas
+
+El motor repite el sorteo si obtiene el grupo anterior, una pieza que debe sustituir o una puerta ausente. El editor también consume los intentos descartados al cambiar de mitad. En la cueva 538 el personaje camina desde la puerta hasta (585, 53). La prueba de entradas comprueba el trayecto y la orientación final.
+
+Windows x64 superó 14 de 14 pruebas. En WebAssembly coinciden los 495 cambios de ubicación y las 58 entradas con Windows. Chromium superó las pruebas del laberinto, su editor y 226 fotogramas de cámara. Las 40 parejas editadas coinciden con C++ en los recorridos y los cruces con guía y sin ella.
+
+Los [sorteos al llegar](research/laberinto.md#sorteos-al-llegar-y-al-cambiar-de-mitad) se contrastan con los bloques físicos. El valor cero del primer grupo anterior es una inferencia. El generador de números sigue siendo local.
+
 ## 0.62.94 · Intentos del navegante
 
 El motor y el editor reproducen el [orden de los intentos de LS 206](research/laberinto.md#orden-de-los-intentos). El sorteo consume las repeticiones y los candidatos ausentes. El generador sigue siendo local al laberinto. Las partidas completas leen las cuatro orientaciones del navegante y los rótulos al pasar de una mitad a la otra.

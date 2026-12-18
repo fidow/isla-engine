@@ -40,6 +40,12 @@ static void probarEntradas(Recorrido& principal){
         r.world(944,85);r.wait();
         r.check(copia->location==L::Maze&&Caso{m.left,m.right,m.entry}==caso&&
                 m.equipped&&!m.progress,"Reproducir la entrada desde el vestíbulo");
+        if(m.entry==538){
+            r.check(actor.pos==isla::Point{611,53}&&!actor.path.empty()&&
+                    actor.path.back()==isla::Point{585,53},"Caminar desde la cueva fija");
+            r.check(copia->hero.pos==isla::Point{585,53}&&copia->hero.facing==isla::Left,
+                    "Terminar el paseo hacia la izquierda");
+        }
         int destino=m.target,lado=m.side;
         auto puerta=m.door(destino);
         r.check(puerta&&m.reachable(copia->hero.pos,*puerta),"Indicación alcanzable");

@@ -2,7 +2,7 @@
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-La [cobertura de las partidas completas](docs/motor.md#cobertura-de-los-dos-recorridos) incluye las 47 conexiones del bosque y comprueba el fondo interior del gimnasio durante la clase. Las [58 entradas del laberinto](docs/motor.md#entradas-del-laberinto) cuentan con pruebas de primer movimiento. La [cueva 538](research/laberinto.md#selección-de-la-entrada-fija) ya puede ser destino al entrar por ella. LS 206 ya consume los intentos descartados. Queda comparar el generador compartido, los tiempos y las distancias de LS 208 con DOS y medir las alternativas de conversación.
+La [cobertura de las partidas completas](docs/motor.md#cobertura-de-los-dos-recorridos) incluye las 47 conexiones del bosque y comprueba el fondo interior del gimnasio durante la clase. Las [58 entradas del laberinto](docs/motor.md#entradas-del-laberinto) cuentan con pruebas de primer movimiento. La [cueva 538](research/laberinto.md#selección-de-la-entrada-fija) ya puede ser destino al entrar por ella. Se consumen los intentos descartados al [elegir grupo, piezas y entrada](research/laberinto.md#sorteos-al-llegar-y-al-cambiar-de-mitad) y al buscar la salida en LS 206. Queda comparar el generador compartido, los tiempos y las distancias de LS 208 con DOS y medir las alternativas de conversación.
 
 El regreso de la sala 83 a la 33 usa la [disolución por bloques](research/efecto_muelle.md). Falta medir su duración en DOS y revisar los demás tipos de transición.
 

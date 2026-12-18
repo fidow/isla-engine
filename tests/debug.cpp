@@ -15,6 +15,20 @@ static bool indicaciones(){
     maze.left=3;maze.right=11;maze.target=538;maze.rebuild();
     if(maze.direction({587,53})!=Right||maze.direction({599,53})!=Right||
        maze.direction({600,53})!=Front||maze.direction({611,53})!=Front)return false;
+    // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
+    maze.seed=17;
+    if(maze.roll(0,true,11)!=12||maze.seed!=1276228565u)return false;
+    auto firstRoom=[](unsigned seed,int west,int east,int entrance){
+        Maze caves;
+        caves.seed=seed;
+        Actor hero{lookout::departure::navigator,{0,0},Front,{}};
+        auto room=lookout::Location::HellHall;
+        caves.enter(hero,room);
+        return room==lookout::Location::Maze&&caves.left==west&&caves.right==east&&caves.entry==entrance;
+    };
+    // 7193 rechaza el grupo cero, 5 descarta una puerta ausente y 22
+    // regenera el par 5/16 sin cuevas móviles antes de admitir el grupo cero.
+    if(!firstRoom(7193,4,13,507)||!firstRoom(5,4,16,507)||!firstRoom(22,1,11,538))return false;
     // Semilla local 7193. Con repeticiones, el quinto objeto distinto
     // aparece en el sorteo 11. Los dos siguientes dan 906 y 905.
     auto guide=[&](int a,int b,int entry,Point from,int expected,unsigned state){

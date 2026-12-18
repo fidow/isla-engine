@@ -30,7 +30,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     const auto& frame=g.screen;
     auto model=std::make_unique<Screen>(frame.palette,frame.mask,frame.font);
     const auto& suit=lookout::departure::navigator;
-    auto profile=[&](int cell,int xmin=0,int xmax=Screen::width){
+    auto profile=[&](int cell,int xmin=0,int xmax=Screen::width,bool flip=false){
         // Probar cada tamaño rasterizado una sola vez. Las celdas miden
         // 8 × 10 o 10 × 10 y pueden cambiar de ancho antes que de alto.
         auto sprite=suit.cells.at(cell);
@@ -40,41 +40,55 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             if(size==last)continue;
             last=size;
             model->pixels.fill(0);
-            model->draw(suit.atlas,sprite,{100,80},false,scale,0,0);
+            model->draw(suit.atlas,sprite,{100,80},flip,scale,0,0);
             if(visible(frame,*model,144,xmin,xmax))return true;
         }
         return false;
     };
-    // Al entrar de frente, las acciones 13 y 14 comparten siete imágenes.
-    // Verificarlas antes de identificar a qué lado termina mirando.
-    for(int cell:{7,52,51,50,11,49,3}){
-        g.draw();
-        r.check(profile(cell),"Ver los fotogramas del giro al entrar en la cueva");
+    // La orientación hacia el fondo se distingue en la segunda celda.
+    bool fromDoor=profile(3,224,320,true);
+    if(fromDoor){
+        // Al salir de la cueva fija se camina hacia la izquierda.
+        r.run(55);
+    }else{
+        r.check(profile(7),"Ver al navegante de frente al llegar");
         r.run(5);
-    }
-    bool extended=profile(53);
-    if(extended){
-        for(int cell:{53,7}){
-            r.check(profile(cell),"Continuar el giro del navegante");
-            r.run(5);
+        bool back=profile(53);
+        if(back){
+            for(int cell:{53,3,49,11}){
+                r.check(profile(cell),"Girar hacia la cueva de entrada");
+                r.run(5);
+            }
+            r.run(30);
+        }else{
+            for(int cell:{52,51,50,11,49,3}){
+                r.check(profile(cell),"Ver los fotogramas del giro al entrar en la cueva");
+                r.run(5);
+            }
+            if(profile(53)){
+                r.run(5);
+                r.check(profile(7),"Continuar el giro del navegante");
+                r.run(5);
+                bool turn=profile(52);
+                r.run(5);
+                r.check(profile(turn?51:7),"Completar el giro hacia la izquierda o al frente");
+                r.run(5);
+            }else r.run(20);
         }
-        bool turn=profile(52);
-        r.run(5);
-        r.check(profile(turn?51:7),"Completar el giro hacia la izquierda o al frente");
-        r.run(5);
-    }else r.run(20);
+    }
     r.wait();
-    auto readProfile=[&]{
+    auto readProfile=[&](bool reflected=false){
         int result=-1;
         for(int side:{Left,Right,Front,Back}){
             constexpr int cells[]={51,3,7,11};
-            if(profile(cells[side])){
+            bool mirrored=reflected&&side<=Right&&profile(side==Left?3:51,224,320,true);
+            if(mirrored||profile(cells[side])){
                 r.check(result<0,"Ver un solo perfil del navegante");
                 result=side;
             }
         }
-        r.check(result>=0,"Reconocer la orientación del navegante");
-        if(!r.alterna){
+        // Al salir del paso inferior la cabeza puede quedar fuera de pantalla.
+        if(!r.alterna||(reflected&&result<0)){
             r.click(166,193);
             g.draw();
             const auto& lines=lookout::departure::lines.at("mazeDirections");
@@ -87,38 +101,51 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
                     message=side;
                 }
             }
-            r.check(message==result,"El perfil del navegante concuerda con la frase");
+            r.check(message>=0&&(result<0||message==result),"Contrastar la pista de inventario");
+            result=message;
             r.wait();
         }
+        r.check(result>=0,"Reconocer la orientación del navegante");
         return result;
     };
-    int side=readProfile();
-    r.check(extended==(side==Left||side==Front),"Duración del giro al entrar");
-    // En el lado oeste la entrada queda sola. Según el lugar de aparición
-    // se baja por la rampa de la izquierda o por la del centro.
-    if(!volver&&(side==Front||side==Right)){
-        int y=side==Front&&!profile(7,0,136)?117:53;
+    int side=readProfile(fromDoor);
+    // Una rampa puede llevar a otro paso antes de mostrar la cueva.
+    for(int i=0;!volver&&i<4&&side!=Back;++i){
         model->pixels.fill(0xff000000);
         constexpr auto paso=U"Ir a paso";
         model->label(paso,{(320-model->textWidth(paso))/2,144},4);
-        g.actions.cursor={316,y};
-        g.draw();
-        bool crossing=std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
-                                 frame.pixels.begin()+144*320);
-        if(crossing){
-            r.go(316,y,39);
-            r.run(60);
-            side=readProfile();
-            r.check((side==Back&&profile(11,0,64))||(side==Right&&profile(3,0,64)),
-                    "Ver al navegante en el otro extremo tras el cruce");
+        int y=side==Front?117:53;
+        auto atEdge=[&](int x){
+            g.actions.cursor={x,y};
+            g.draw();
+            return std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
+                              frame.pixels.begin()+144*320);
+        };
+        int x=side==Left?3:316;
+        if(!atEdge(x)){
+            if(side!=Front||!atEdge(3))break;
+            x=3;
         }
+        r.go(x,y,39);
+        r.run(60);
+        side=readProfile(x==3);
     }
+    bool nearLeft=!volver&&side==Right&&profile(3,0,64);
     int step=side==Left||side==Back?-16:16;
     model->pixels.fill(0xff000000);
     constexpr auto label=U"Ir a cueva";
     model->label(label,{(320-model->textWidth(label))/2,144},4);
     auto begin=model->pixels.begin()+144*320,end=model->pixels.begin()+153*320;
     r.check(std::any_of(begin,end,[](Color pixel){return pixel!=0xff000000;}),"Rótulo de cueva legible");
+    // Tras el paso inferior, comprobar si hay una cueva cercana a la derecha
+    // del personaje antes de mirar al fondo de la sala.
+    if(nearLeft){
+        for(int x=64;x<136;x+=16){
+            g.actions.cursor={x,24};
+            g.draw();
+            if(std::equal(begin,end,frame.pixels.begin()+144*320))return {x,24};
+        }
+    }
     // Explorar desde el extremo indicado. Para volver, buscar en el opuesto.
     if(volver)step=-step;
     for(int x=step>0?311:8;x>=0&&x<320;x-=step){
