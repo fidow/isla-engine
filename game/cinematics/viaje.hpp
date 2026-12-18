@@ -1,5 +1,6 @@
 #pragma once
 #include "game/cinematics/zarpar.hpp"
+#include "engine/core/random.hpp"
 #include "engine/animation/walk.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/dialogue/dialogue.hpp"
@@ -12,6 +13,13 @@ struct Voyage {
     enum class Mode { Idle, Dock, Debate, EnterCabin };
     Mode mode=Mode::Idle;
     Boarding scene;
+    // LS 200 076A y 09FB. El resultado se descarta, pero avanza el estado.
+    isla::ScriptRandom menuRandom;
+    int menuSteps=0;
+    void pollMenu(){
+        menuRandom(2);
+        menuSteps=3;
+    }
     enum class Farewell { Idle, BriefLines, Leaving, Return, Manual, Receive, Gift, Approach, Shout, Exit, Warranty };
     Farewell farewell=Farewell::Idle;
     int elapsed=0;
@@ -132,6 +140,7 @@ struct Voyage {
     void advance(){
         auto before=scene.phase;
         scene.advance();started=false;
+        if(!scene.options().empty())pollMenu();
         if(before==Phase::Handover&&!scene.lines.empty()){
             auto key=scene.lines.front().key;
             if(key=="course")dealer.path={{158,121}};
@@ -151,7 +160,7 @@ struct Voyage {
         if(mode==Mode::Debate){
             pages.clear();deckLine=13;wait=0;return;
         }
-        if(mode!=Mode::Dock)return;
+        if(mode!=Mode::Dock||scene.protectedReply())return;
         endGesture();
         if(scene.phase==Phase::AskCarla||scene.phase==Phase::AskOtis){
             if(!scene.lines.empty()){
@@ -163,6 +172,7 @@ struct Voyage {
         }
         auto before=scene.phase;scene.skip();
         if(before!=scene.phase){
+            if(!scene.options().empty())pollMenu();
             if(hullSteps)stopHull(effects);
             pages.clear();wait=0;started=false;
             change(before);
@@ -340,6 +350,7 @@ struct Voyage {
         hull.step();spray.step();
         if(turnToOtis>0&&--turnToOtis==0)player.facing=Right;
         pages.step();
+        if(!scene.options().empty()&&--menuSteps<=0)pollMenu();
         if(pages.empty())endGesture();
         if(farewell!=Farewell::Idle){stepFarewell();return;}
         if(scene.phase>=Phase::OtisReply&&scene.phase<=Phase::Crew){stepCrew();return;}

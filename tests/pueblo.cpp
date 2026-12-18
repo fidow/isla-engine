@@ -1817,7 +1817,14 @@ static void checkCrewArrival(){
     for(int i=0;i<4;++i)for(int j=0;j<4;++j){
         Voyage seq;
         audio::Effects effects;
-        seq.begin();seq.skip(effects);seq.choose(i);
+        seq.begin();seq.skip(effects);
+        CHECK(seq.menuRandom.first==0x43de35f7u&&seq.menuRandom.second==0x3da4f63eu);
+        auto firstDraw=seq.menuRandom;
+        seq.step(effects);seq.step(effects);
+        CHECK(seq.menuRandom==firstDraw);
+        seq.step(effects);
+        CHECK(seq.menuRandom.first==0xde35f788u&&seq.menuRandom.second==0x9ec7d1bbu);
+        seq.choose(i);
         auto step=[&]{seq.step(effects);};
         auto next=[&]{seq.click();step();};
         auto checkLine=[&](std::string_view key){
@@ -1845,8 +1852,15 @@ static void checkCrewArrival(){
         step();step();CHECK(seq.player.facing==Right);step();
         CHECK(seq.player.facing==Left&&seq.options().empty());
         next();CHECK(seq.options().size()==4);
+        CHECK(seq.menuRandom.first==0x35f788c4u&&seq.menuRandom.second==0xfa3768d2u);
+        step();step();step();
+        CHECK(seq.menuRandom.first==0xf788c4bcu&&seq.menuRandom.second==0xed1a4396u);
         seq.choose(j);step();checkLine(Boarding::carla[j]);
         next();checkLine(j==3?"retort":"warning");
+        auto escape=seq;
+        escape.skip(effects);
+        CHECK(escape.scene.phase==(j==3?CarlaReply:Title));
+        CHECK(escape.pages.empty()==(j!=3));
         next();checkLine("junk");
         CHECK(seq.master.facing==Back);
         for(int t=0;t<9;++t){CHECK(seq.player.facing==Left);step();}
@@ -4858,6 +4872,7 @@ int main(int argc,char** argv){
             else if(!seq.pages.empty()||seq.wait)sold->click({90,38});
         }
         CHECK(prompts==2&&title&&crossing&&debate&&sold->location==Cabin);
+        CHECK(sold->supplies.holdRandom==sold->voyage.menuRandom);
         auto settleAboard=[&](){
             for(int i=0;i<150;++i){sold->step();if(i%10==0)sold->draw();}
             while(!sold->talk.pages.empty())sold->click({90,38});

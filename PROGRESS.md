@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.133 · Espera de las elecciones y salto de la tripulación
+
+[La comparación con DOS](research/elecciones_embarque.py) confirma las ocho respuestas y los dos bucles de espera. La cuarta respuesta a Carla omite el registro de salto, por lo que Esc mantiene la escena. El generador de la bodega continúa desde los menús del embarque.
+
+Windows superó las 17 pruebas. Chromium mantuvo la cuarta respuesta al pulsar Esc y reprodujo la música de la travesía. Los 495 cambios de sala con sus ciclos coincidieron en ambos finales, tanto en VGA como en EGA, entre Windows y web.
+
+Queda sincronizar SC 14 con la entrega de la respuesta y comprobar el escalado variable en otras salas.
+
 ## 0.62.132 · Tamaño de las compilaciones y llegada de la tripulación
 
 Windows y web optimizan el tamaño del código en Release. Los datos gráficos comprimidos coinciden byte a byte con la versión anterior. Carla empieza a andar durante la última respuesta de Otis y Meathook entra mientras Carla habla del barco.

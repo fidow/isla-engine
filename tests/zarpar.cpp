@@ -24,8 +24,17 @@ int main(){
         run.advance();CHECK(run.lines.back().key=="pay");
         drain();CHECK(run.options().size()==4&&run.choose(j));
         CHECK(run.lines[1].key==(j==3?"retort":"warning"));
+        auto checkSkip=[&](){
+            auto copy=run;
+            copy.skip();
+            return copy.phase==(j==3?run.phase:Title)&&
+                   copy.lines.size()==(j==3?run.lines.size():0);
+        };
+        CHECK(checkSkip());
         CHECK(!run.choose(2));drain();CHECK(run.phase==MeathookArrives);
+        CHECK(checkSkip());
         run.advance();CHECK(run.lines.size()==6&&run.lines.back().key=="hard");
+        CHECK(checkSkip());
         drain();CHECK(run.phase==Title);
         run.advance();CHECK(run.phase==Crossing&&run.lines.back().key=="plan");
         drain();CHECK(run.phase==Deck);
@@ -33,7 +42,7 @@ int main(){
     }
     Boarding fast;
     fast.start();fast.skip();CHECK(fast.choose(1));
-    fast.skip();fast.advance();fast.advance();fast.advance();CHECK(fast.choose(3));
+    fast.skip();fast.advance();fast.advance();fast.advance();CHECK(fast.choose(2));
     fast.skip();CHECK(fast.phase==Title);
     fast.skip();CHECK(fast.phase==Deck);
     std::cout<<"OK 64 condiciones, 16 conversaciones y saltos\n";

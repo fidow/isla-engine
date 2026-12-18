@@ -168,6 +168,11 @@ with sync_playwright() as pw:
         raise AssertionError('Faltan las respuestas de Carla')
     print('OK mismo panel de Carla con y sin salto',flush=True)
     key('4')  # Carla
+    # La cuarta respuesta evita el bloque de salto de LS 200.
+    canvas.click(position={'x':120,'y':180})
+    page.wait_for_timeout(500)
+    key('Escape')
+    assert page.evaluate('playing()') is False
     page.evaluate("""({title,models,line,blank})=>{
         const src=document.querySelector('canvas'), sample=document.createElement('canvas');
         sample.width=320;
@@ -208,6 +213,8 @@ with sync_playwright() as pw:
     }""", {'title': signature(background('0097').crop((0, 20, 320, 164))),
            'models': list(flags()), 'line': narration('sailing', 'Con el valeroso liderazgo del'),
            'blank': signature(sea.crop((20, 20, 300, 35)))})
+    page.wait_for_timeout(1500)
+    assert not page.evaluate('trip.start'), 'Esc omitió la cuarta respuesta de Carla'
     for _ in range(80):
         if page.evaluate('trip.start'):
             break

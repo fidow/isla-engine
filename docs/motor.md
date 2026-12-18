@@ -1121,7 +1121,11 @@ El saludo comienza un ciclo después de que Guybrush se acerque a menos de 100 p
 
 En la sala 83, Carla empieza a andar durante la última respuesta de Otis. Guybrush pregunta por el dinero sin esperar a que llegue. La respuesta de Carla requiere que haya terminado el recorrido y la frase de Guybrush. Meathook entra tres pasos después de empezar el comentario de Carla sobre el barco. Su primera frase espera tanto a Carla como al final del desplazamiento.
 
-La prueba de pueblo recorre las cuatro respuestas a Otis combinadas con las cuatro respuestas a Carla. [El contraste del guion](../research/zarpar.py) comprueba las esperas y los giros en LS 200. Queda comparar con DOS la espera en los menús y el salto con Esc tras la cuarta respuesta a Carla, que en el guion evita el inicio del bloque de salto.
+La prueba de pueblo recorre las cuatro respuestas a Otis combinadas con las cuatro respuestas a Carla. [El contraste del guion](../research/zarpar.py) comprueba las esperas y los giros en LS 200. Si se elige la cuarta respuesta a Carla, Esc y el botón secundario dejan terminar el encuentro con Meathook. El clic normal sigue avanzando las frases. En las otras tres ramas se puede saltar al título.
+
+[La prueba de las elecciones](../research/elecciones_embarque.py) ejecuta las instrucciones de la sala 83 con el intérprete de referencia. Los bucles 076A y 09FB sortean un valor entre 0 y 1, ceden un ciclo y comprueban la variable 193. Los valores 120 a 123 seleccionan las respuestas. El resultado aleatorio se descarta. El motor avanza los dos registros al mostrar cada menú y cada tres pasos mientras siga abierto. La bodega hereda esos registros al zarpar. La escena comienza con las semillas iniciales, por lo que queda pendiente reconstruir el estado acumulado de las salas anteriores.
+
+En 0A5C el intérprete guarda 0A5E en `DS:4CBE`. Esa instrucción salta a 0C23. La réplica de la cuarta opción pasa de 0A56 a 0A82 sin registrar el salto. En 0C23 se borra el destino. La prueba aísla estas instrucciones y omite la impresión del texto. Queda sincronizar la escritura de la variable 193 después de la frase elegida y las dos cesiones de SC 14 en 0100 y 0101.
 
 ## El casco durante la entrega
 

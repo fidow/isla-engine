@@ -38,6 +38,11 @@ struct Boarding {
     static constexpr std::array<int,10> leftBehind{402,410,630,586,331,373,374,375,376,377};
     Phase phase=Phase::Idle;
     std::deque<Line> lines;
+    // LS 200 0A33 salta a 0A82 sin instalar el salto de 0A5C.
+    bool carlaOverride=false;
+    bool protectedReply()const{
+        return !carlaOverride&&phase>=Phase::CarlaReply&&phase<=Phase::Crew;
+    }
     std::span<const std::string_view> options()const{
         if(!lines.empty())return {};
         if(phase==Phase::AskOtis)return otis;
@@ -70,6 +75,7 @@ struct Boarding {
             }else lines.push_back({Otis,"opportunity"});
         }else{
             phase=Phase::CarlaReply;
+            carlaOverride=index!=3;
             lines.push_back({Carla,index==3?"retort":"warning"});
             lines.push_back({Carla,"junk"});
             lines.push_back({Carla,"berth"});
@@ -101,6 +107,7 @@ struct Boarding {
         }
     }
     void skip(){
+        if(protectedReply())return;
         using enum Phase;
         switch(phase){
             case Handover:case OtisArrives:phase=AskOtis;break;

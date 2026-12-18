@@ -284,6 +284,7 @@ class Coast : public Mirador {
         arrive(Location::Cabin,departure::cabin::approach90,{160,140});
     }
     void setSail(){
+        supplies.holdRandom=voyage.menuRandom;
         voyage.mode=departure::Voyage::Mode::Idle;
         shop.spade.held=shop.blade.held=estateState.vase=prison.idol=false;
         if(food.place[Kitchen::Meat]==Kitchen::Bag)food.place[Kitchen::Meat]=Kitchen::Consumed;
