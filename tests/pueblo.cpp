@@ -5733,6 +5733,30 @@ int main(int argc,char** argv){
             waiting->step();
         }
         CHECK(!waiting->voodoo.musicDelay&&waiting->music()==&mysteryMusic);
+        {
+            auto restored=loadGame(saveGame(run));
+            CHECK(restored&&restored->voodoo.poseAge==v.poseAge&&v.poseAge>=0);
+            auto& shop=restored->voodoo;
+            auto& draw=restored->training.record.scriptRandom;
+            auto expected=draw;
+            int age=shop.poseAge;
+            shop.menu={"intro","leave"};
+            for(int t=0;t<310;++t){
+                age=(age+1)%306;
+                if(age%153==0)expected(1);
+                if(t%3==0)expected(2);
+                restored->step();
+                CHECK(shop.poseAge==age&&shop.lady.pose==(age<153?9:8)&&draw==expected);
+            }
+            shop.choose(1);
+            CHECK(!shop.reply.remaining);
+            shop.skip();shop.leave();
+            shop.vision=1;shop.enter(false,draw);
+            CHECK(shop.poseAge==-1&&draw==expected);
+            shop.start(false,false);
+            restored->step();expected(2);
+            CHECK(shop.poseAge==-1&&draw==expected);
+        }
         ticks(15);
         CHECK(!v.musicDelay&&run.music()==&mysteryMusic);
         run.key('p');go(244,111);CHECK(v.chicken);

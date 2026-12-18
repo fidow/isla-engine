@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.191 · La adivina y las respuestas de Guybrush
+
+La adivina cambia de postura cada 153 pasos y recupera su fase al cargar. La animación y los cuatro menús usan el mismo generador que el vigía. Se contrastaron [104 ciclos por menú](docs/motor.md#visiones-de-la-tienda-vudú) con los dos guiones de DOS en paralelo.
+
+Windows superó las 20 pruebas. Ambos finales mantienen las salas y tiempos de 0.62.190 en Windows y web con VGA y EGA. En Chromium se comprobó también la consulta, el cruce del cable, el reclutamiento de Meathook y la visita posterior.
+
 ## 0.62.190 · Cambiar de rumbo mientras la guía busca una salida
 
 Guybrush termina el tramo en curso si recibe una orden sin ruta. La guía usa su nueva posición en el siguiente intento. Se compararon [212 desvíos](research/laberinto.md#desviar-la-marcha-durante-la-búsqueda) con DOS, tanto en marcha continua como al recargar en reposo.

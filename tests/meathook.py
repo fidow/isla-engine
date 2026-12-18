@@ -136,6 +136,7 @@ with sync_playwright() as pw:
     snap('fortune-vision')
     press('Escape')
     state=save(29).split()
+    state[81]=state[81].split('/')[0]  # Se abandona la sala y termina LS 202.
     assert state[81]=='2',state
     state[74]='0'
     # El temporizador de música solo es válido dentro de la tienda vudú.
@@ -150,14 +151,24 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1300)
     snap('hook-slide')
     page.wait_for_timeout(1900)
+    def wait_shore(x,y,opened):
+        until=monotonic()+12
+        while monotonic()<until:
+            page.evaluate("localStorage.removeItem('isla.coast.save')")
+            page.click('#save')
+            record=page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
+            if record and record[2]=='48' and record[82]=='1' and record[84]==str(opened):
+                if x is None or record[3:5]==[str(x),str(y)]:
+                    return record
+            page.wait_for_timeout(200)
+        raise AssertionError((record[:6],record[82:85],errors))
+    state=wait_shore(153,51,0)
     snap('hook-far')
-    state=save(48).split()
-    assert state[82]=='1',state
     click(155,62)
-    page.wait_for_timeout(2050)
+    wait_shore(154,66,0)
     press('o')
-    click(220,32)
-    page.wait_for_timeout(1800)
+    click(238,46)
+    wait_shore(None,None,1)
     click(238,46)
     page.wait_for_timeout(3000)
     press('Escape')

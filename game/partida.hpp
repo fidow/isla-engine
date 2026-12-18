@@ -35,8 +35,10 @@ inline std::string saveGame(const Coast& game){
     const auto& v=game.voodoo;
     const auto& h=game.house;
     out<<' '<<v.chicken<<' '<<v.identified<<' '<<v.inside<<' '<<v.met<<' '<<v.introduced
-       <<' '<<v.askedPrice<<' '<<v.askedPalm<<' '<<v.refused<<' '<<v.curious<<' '<<v.vision
-       <<' '<<game.pole.far<<' '<<game.pole.returned<<' '<<game.pole.doorOpen
+       <<' '<<v.askedPrice<<' '<<v.askedPalm<<' '<<v.refused<<' '<<v.curious<<' '<<v.vision;
+    if(v.visited&&(!v.met||game.location==Location::Fortune))
+        out<<'/'<<(game.location==Location::Fortune?v.poseAge:-1);
+    out<<' '<<game.pole.far<<' '<<game.pole.returned<<' '<<game.pole.doorOpen
        <<' '<<h.met<<' '<<h.bobbin<<' '<<h.named<<' '<<h.insulted<<' '<<h.tattoo<<' '<<h.sign
        <<' '<<h.fled<<' '<<h.seen<<' '<<h.recruited<<' '<<(game.location==Location::House&&h.phase==hook::House::Phase::Bird);
     game.prison.mugs.write(out);
@@ -326,7 +328,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(version>=18){
         bool bird;
         if(!(in>>v.chicken>>v.identified>>v.inside>>v.met>>v.introduced>>v.askedPrice>>v.askedPalm
-           >>v.refused>>v.curious>>v.vision>>pole.far>>pole.returned>>pole.doorOpen
+           >>v.refused>>v.curious>>v.vision))return {};
+        if(in.peek()=='/'){
+            in.get();
+            if(version<23||!(in>>v.poseAge)||v.poseAge< -1||v.poseAge>=2*fortune::Shop::poseTime
+               ||(room!=int(Location::Fortune)&&v.poseAge!=-1))return {};
+            v.visited=true;
+            v.lady.pose=v.poseAge<fortune::Shop::poseTime?9:8;
+        }
+        if(!(in>>pole.far>>pole.returned>>pole.doorOpen
            >>h.met>>h.bobbin>>h.named>>h.insulted>>h.tattoo>>h.sign>>h.fled>>h.seen>>h.recruited>>bird))return {};
         if(v.vision<0||v.vision>2||(v.vision&&!v.met)||(v.askedPrice&&!v.chicken)
            ||(v.refused&&!v.askedPalm)||(v.curious&&!v.introduced))return {};
@@ -401,8 +411,8 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(g.challenged&&!g.knocked)||((room==43||room==60||g.knocked)&&!t.paid))return {};
         if(version==8&&g.trained)g.record.known.lesson();
         if(!duel::readRoad(in,game->road,room==85,g.trained))return {};
-        // El vigía, el rescate y las opciones de la puerta pueden consumir azar antes de entrenar.
-        if(!g.record.valid(g.trained,m.met||game->road.visits>=4||cell.idol||g.knocked))return {};
+        // El vigía, la adivina, el rescate y las opciones de la puerta pueden consumir azar antes de entrenar.
+        if(!g.record.valid(g.trained,m.met||v.visited||v.met||game->road.visits>=4||cell.idol||g.knocked))return {};
     }else if(room==43||room==60||room==57)return {};
     if(version>=7){
         auto& store=game->shop;

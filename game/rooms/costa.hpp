@@ -122,7 +122,7 @@ class Coast : public Mirador {
         if(dest==Location::Kitchen){food.enter();service.open=true;}
         if(location==Location::Street)voodoo.streetClose=0;
         if(location==Location::Fortune&&dest==Location::Street)voodoo.leave();
-        if(dest==Location::Fortune)voodoo.enter(previousRoom==Location::Street);
+        if(dest==Location::Fortune)voodoo.enter(previousRoom==Location::Street,training.record.scriptRandom);
         location=dest;
         carla.inside=false;
         // SC 6 restablece la orden, sin borrar el objeto de entrada de la sala nueva.
@@ -3611,17 +3611,17 @@ public:
             if(voodoo.entering&&voodoo.musicDelay>fortune::Shop::themeWait){
                 if(--voodoo.musicDelay==fortune::Shop::themeWait)
                     hero.walk(room().map,{122,106});
-                voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),true);
+                voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),true,training.record.scriptRandom);
                 return;
             }
             if(!voodoo.entering&&voodoo.musicDelay)--voodoo.musicDelay;
             if(voodoo.door.active()){
                 if(auto state=voodoo.door.step(hero))setDoor(town.shopOpen,*state);
-                voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),true);
+                voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),true,training.record.scriptRandom);
                 return;
             }
             bool busy=voodoo.active();
-            voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),pending||!hero.path.empty());
+            voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),pending||!hero.path.empty(),training.record.scriptRandom);
             if(busy||voodoo.active())return;
         }
         if(location==Location::House){

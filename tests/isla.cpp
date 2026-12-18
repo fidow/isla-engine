@@ -1762,6 +1762,21 @@ int main(){
         CHECK(seer.vision==2&&seer.menu.empty());
         // LS 210: primera visita, regreso y dos visiones en una sola visita.
         using Shop=fortune::Shop;
+        isla::ScriptRandom seerDraw;
+        {
+            // LS 202 y 210 en paralelo. research/reloj_adivina.py
+            Shop idle;
+            isla::ScriptRandom rng;
+            idle.enter(false,rng);
+            idle.menu={"intro","leave"};
+            for(int t=0;t<=306;++t){
+                idle.step(screen,game.hero,false,false,true,rng);
+                if(t==0)CHECK((rng==isla::ScriptRandom{3728078728u,2663895483u}));
+                if(t==150)CHECK((rng==isla::ScriptRandom{3204830099u,1693390681u}));
+                if(t==153)CHECK((rng==isla::ScriptRandom{3549659676u,1701415375u}));
+                if(t==306)CHECK((rng==isla::ScriptRandom{308203850u,1257739557u}));
+            }
+        }
         auto checkVision=[&](bool first,bool trials){
             Shop v;v.trials=trials;v.inside=true;v.predict(first);
             auto original=fortune::scene.colors;
@@ -1790,7 +1805,7 @@ int main(){
                 auto colors=v.palette(original);
                 if(index<0)CHECK(colors==original);
                 else CHECK(colors[0]==original[zero]&&colors[1]==original[index]&&colors[255]==original[index]);
-                v.step(screen,game.hero,trials,false,true);
+                v.step(screen,game.hero,trials,false,true,seerDraw);
             }
             CHECK(!v.active()&&rise==24&&sink==24&&appear==(first?0:64)&&vanish==19);
             CHECK(!v.visible&&v.water.pos.y==124&&v.vision==(trials?2:1));
@@ -1798,7 +1813,7 @@ int main(){
         checkVision(true,false);checkVision(false,true);checkVision(true,true);
         seer.inside=true;
         for(int i=0;i<2000&&seer.palette(fortune::scene.colors)==fortune::scene.colors;++i)
-            seer.step(screen,game.hero,true,true,true);
+            seer.step(screen,game.hero,true,true,true,seerDraw);
         CHECK(seer.effect()==Shop::Return);
         seer.skip();
         CHECK(!seer.active()&&seer.palette(fortune::scene.colors)==fortune::scene.colors&&!seer.visible);

@@ -820,6 +820,10 @@ Queda contrastar la pose al terminar, el ritmo de los vuelos y la duración de l
 
 ### Visiones de la tienda vudú
 
+LS 201 inicia LS 202 al entrar si la adivina sigue en la tienda. Las posturas 9 y 8 duran 51 ciclos cada una (153 pasos a 30 Hz). Cada postura consume un sorteo de una sola opción. El resultado siempre es cero, pero cambian los registros que también usan los diálogos del vigía y el entrenamiento. Las partidas pueden llevar un sufijo opcional tras el valor de la visión. Guarda la fase de 0 a 305 o −1 si el guion terminó y hay que recordar la visita antes de hablar con la adivina.
+
+Los cuatro menús de LS 210 consumen un sorteo de dos opciones al abrirse y cada tres pasos mientras esperan respuesta. [reloj_adivina.py](../research/reloj_adivina.py) ejecuta LS 202 y cada bucle de respuesta en paralelo durante 104 ciclos de DOS con el intervalo normal. Las pruebas nativas comparan los registros en los ciclos 0, 50, 51 y 102 y comprueban la reanudación tras guardar. Esta comparación empieza en el bucle de espera, sin medir la duración del texto previo.
+
 En la sala 29, `fortune::Shop` intercala acciones temporizadas entre las réplicas. Un clic adelanta el diálogo y deja terminar las acciones. La primera consulta empieza con la vidente presente. Al volver después de las pruebas, el cambio de visibilidad se produce tras dos cuadros verdes. La despedida invierte el cambio. Escape vacía la cola, baja la esfera y conserva el resultado de la consulta. El original distingue varios momentos para cancelar.
 
 Cada movimiento ocupa 24 pasos. Los pulsos azules comienzan en los pasos 6 y 14 contando desde cero. El motor calcula una paleta temporal de 256 entradas con dos colores por cuadro. El índice cero se trata por separado. Entre pulsos y al salir de la secuencia se vuelve a usar la paleta intacta de la sala.

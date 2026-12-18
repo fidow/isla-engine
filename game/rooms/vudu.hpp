@@ -1,5 +1,6 @@
 #pragma once
 #include <optional>
+#include "game/dialogues/espera.hpp"
 #include "game/objects/puerta.hpp"
 #include "game/rooms/pueblo.hpp"
 #include "engine/dialogue/dialogue.hpp"
@@ -44,7 +45,19 @@ struct Shop:BranchDialogue {
     bool entering=false;
     InteriorDoor door;
     bool locked()const{return door.active()||(entering&&musicDelay>themeWait);}
-    void enter(bool street){
+    // LS 201 inicia LS 202 sólo cuando la adivina está en la tienda.
+    static constexpr int poseTime=isla::ScriptClock::delay(300);
+    int poseAge=-1;
+    bool visited=false;
+    ReplyWait reply;
+    void startIdle(isla::ScriptRandom& draw){
+        if(vision)return;
+        visited=true;poseAge=0;lady.pose=9;
+        draw(1);
+    }
+    void enter(bool street,isla::ScriptRandom& draw){
+        reply={};poseAge=-1;
+        startIdle(draw);
         inside=false;
         entering=street;
         musicDelay=cameraWait+themeWait;
@@ -52,6 +65,7 @@ struct Shop:BranchDialogue {
     }
     void leave(){
         // EX detiene el tema. EN de la calle espera antes de cerrar 452 y 381.
+        reply={};poseAge=-1;
         entering=false;
         musicDelay=cameraWait+themeWait;
         streetClose=themeWait;
@@ -148,6 +162,7 @@ struct Shop:BranchDialogue {
     }
     void choose(int index){
         auto key=pick(index);
+        if(!key.empty())reply={};
         if(key.empty()||key=="leaveAgain")return;
         if(key=="hello"||key=="back"){if(trials)predict(false);else say("nobody",true);return;}
         if(key=="leave"){say("tired");return;}
@@ -196,9 +211,14 @@ struct Shop:BranchDialogue {
         }
         return nullptr;
     }
-    void step(Screen& screen,const Actor& hero,bool done,bool helpers,bool busy){
+    void step(Screen& screen,const Actor& hero,bool done,bool helpers,bool busy,isla::ScriptRandom& draw){
+        if(poseAge<0)startIdle(draw);
+        else{
+            poseAge=(poseAge+1)%(2*poseTime);
+            if(poseAge%poseTime==0)draw(1);
+        }
         lady.step();water.step();light.step();
-        lady.pose=speaking()&&pages.current().voice==Voice::Other?10:lady.tick%300<150?9:8;
+        lady.pose=speaking()&&pages.current().voice==Voice::Other?10:poseAge<poseTime?9:8;
         pages.step();
         if(predicting)animateVision();
         int zone=nearest(scene.map,hero.pos).area;
@@ -206,6 +226,9 @@ struct Shop:BranchDialogue {
             if(zone>4&&!inside){inside=true;start(done,helpers);}
             if(zone<4)inside=false;
         }
+        // Los cuatro menús de LS 210 esperan Var[193] con un sorteo por ciclo.
+        if(!speaking()&&!menu.empty())reply.step(draw);
+        else reply={};
         screen.camera+=std::clamp((inside?176:0)-screen.camera,-5,5);
     }
     void draw(Screen& s,bool open)const{
