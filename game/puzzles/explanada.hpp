@@ -237,7 +237,7 @@ struct PlazaGate {
                 body.render(s,0,scale,area.depth,false,nullptr,11,0,5*age);
             }else Actor{earKey,hero.pos,Front,{},5*age,pose}.render(s,0,scale,area.depth);
         }else if(l==L::HellHall&&holding)
-            hero.render(s,0,scale,area.depth,!text.empty(),&navigator,hero.path.empty()?13+Right:17,0,headTick);
+            hero.render(s,0,scale,area.depth,!text.empty(),&navigator,hero.path.empty()?13+Right:17,0,Actor::OverlayTime::script(headTick));
         else hero.render(s,0,scale,area.depth,!text.empty()&&text.current().voice==Voice::Player&&text.current().pose!=7);
         if(visitorBusy&&(text.empty()||text.current().pose==7))return;
         if(!text.empty()&&text.current().voice==Voice::Other&&l==L::Plaza&&latched)

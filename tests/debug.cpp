@@ -414,7 +414,7 @@ static int perfilesCuevas(bool dump){
             for(auto facing:{Left,Right,Front,Back})for(int frame=0;frame<8;++frame){
                 actor.facing=facing;
                 screen->pixels.fill(0);
-                actor.render(*screen,0,scale,area.depth,false,&navigator,12,0,5*frame);
+                actor.render(*screen,0,scale,area.depth,false,&navigator,12,0,Actor::OverlayTime::script(isla::ScriptClock::cycles(frame)));
                 unsigned hash=2166136261u;
                 for(unsigned i=0;i<320*144;++i)if(auto p=screen->pixels[i]){
                     hash=(hash^i)*16777619u;
@@ -432,7 +432,25 @@ static int perfilesCuevas(bool dump){
     }
     return 0;
 }
+static int ritmoNavegante(bool dump){
+    using namespace lookout::departure;
+    using namespace isla;
+    unsigned checksum=2166136261u;
+    for(auto facing:{Left,Right,Front,Back})for(int pose=12;pose<=17;++pose){
+        Actor hero{navigator,{484,56},facing,{}};
+        for(int tick=0;tick<48;++tick){
+            hero.tick=100+tick;
+            auto layers=hero.sampleLayers(navigator,0,false,pose,0,{},true,Actor::OverlayTime::script(tick));
+            if(dump)std::printf("%d %d %d %d %d %d %d\n",int(facing),pose,tick,layers[0],layers[1],layers[2],layers[3]);
+            for(int i=0;i<4;++i)checksum=(checksum^unsigned(layers[i]))*16777619u;
+        }
+    }
+    if(!dump&&checksum!=0x95c66107u)return 1;
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--ritmo-navegante")return ritmoNavegante(true);
+    if(argc==1&&ritmoNavegante(false)){std::fputs("SC 109: cadencia del navegante\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--perfiles-cuevas")return perfilesCuevas(true);
     if(argc==1&&perfilesCuevas(false))return 1;
     if(argc==2&&std::string_view(argv[1])=="--reorientar-cuevas")return reorientarCuevas();

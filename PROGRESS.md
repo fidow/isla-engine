@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.179 · Velocidad del giro del navegante
+
+La búsqueda y el giro de la cabeza avanzan cada tres pasos a 30 Hz. Antes duraban cinco pasos por imagen. La [prueba de cadencia](research/laberinto.md#cadencia-del-giro) contrasta seis acciones y cuatro orientaciones en 384 ciclos de DOS. El cuerpo mantiene su propio reloj. La fase exacta al interrumpir la marcha queda pendiente.
+
+Windows superó las 20 pruebas. Ambos recorridos mantienen las salas de 0.62.178. El jugador automático llega al acantilado 115 pasos antes con Herman y 90 antes con la tripulación. Los tiempos coinciden entre Windows y web con VGA y EGA. Se comprobaron los 1.856 dibujos y las 58 entradas al laberinto.
+
 ## 0.62.178 · Visibilidad del navegante en las entradas
 
 La [comparación del traje 92](research/laberinto.md#perfiles-ocultos-por-la-roca) coteja 1.856 dibujos con la rutina VGA de DOS. La roca oculta siete píxeles de la cabeza en la entrada 508 de las piezas 1 y 11. El recorrido reconoce las dos referencias parcialmente ocultas y vuelve a comprobar el perfil al llegar, sin esperar 120 pasos adicionales.

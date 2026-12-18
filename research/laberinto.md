@@ -213,11 +213,17 @@ Ejecutar `python -B research/perfiles_cuevas.py build/isla-windows-x64/Release/p
 
 En la combinación 1 y 11, la puerta 508 deja a Guybrush en (484,56) a escala 180. La celda frontal 7 pasa de 40 píxeles a 33 al aplicar el plano de la roca. En la pieza 8, junto a la puerta 507 en (293,55) a escala 179, se ven 27 píxeles. La prueba de recorrido crea las dos referencias parciales a partir de las máscaras de esas puertas y exige que coincidan todos los píxeles visibles. No lee la posición del personaje ni la puerta actual.
 
-Hay recorte de alguna celda en 37 entradas mirando a la derecha y 31 de frente. Hacia la izquierda y de espaldas no lo hay. Son posiciones preparadas. La posición, la profundidad y la escala se pasan desde la prueba nativa y la disposición de objetos se toma de las piezas editables. El contraste cubre el dibujo del personaje en índices VGA antes de la iluminación. Quedan la selección de esas posiciones en una partida real, el fondo completo y la cadencia de la animación.
+Hay recorte de alguna celda en 37 entradas mirando a la derecha y 31 de frente. Hacia la izquierda y de espaldas no lo hay. Son posiciones preparadas. La posición, la profundidad y la escala se pasan desde la prueba nativa y la disposición de objetos se toma de las piezas editables. El contraste cubre el dibujo del personaje en índices VGA antes de la iluminación. Quedan la selección de esas posiciones en una partida real y el fondo completo.
 
-En el editor, la [vista previa](../editor/recorrido.js) calcula la antigüedad de la pose a partir de los fotogramas anteriores. Al arrastrar el control de tiempo se obtiene la misma imagen sin tener que reproducir todo el cruce. La [comparación de cámara](../tests/camara_laberinto.py) contrasta los píxeles con el [recorrido nativo](../tests/camara_laberinto.cpp) mediante una suma de comprobación por imagen. Con las piezas 3 y 11 coinciden 626 imágenes entre ambos sentidos y los dos trajes.
+En el editor, la [vista previa](../editor/recorrido.js) calcula la antigüedad de la pose a partir de los fotogramas anteriores. Al arrastrar el control de tiempo se obtiene la misma imagen sin tener que reproducir todo el cruce. La [comparación de cámara](../tests/camara_laberinto.py) contrasta los píxeles con el [recorrido nativo](../tests/camara_laberinto.cpp) mediante una suma de comprobación por imagen. La comparación de 626 imágenes con las piezas 3 y 11 es anterior al cambio de cadencia de 0.62.179. No se ha actualizado la vista previa del editor.
 
-La cadencia de cinco pasos por imagen es la del motor. Falta medirla en DOS. Las partidas completas cubren entradas de frente e indicaciones laterales.
+### Cadencia del giro
+
+Ejecutar `python -B research/ritmo_navegante.py build/isla-windows-x64/Release/prueba_debug.exe`. En 0505 el bucle principal llama a B83E. El recorrido de actores invoca DAA6 en B96C. La [sonda](ritmo_navegante.py) instala el traje 92 y envía a D80A las acciones 12 a 17 de SC 109 en las cuatro orientaciones. Ejecuta DAA6 una vez por ciclo y registra la selección de celdas en DE47 antes de pintar. Cuando el contador del actor en 7713 llega a cero la última imagen se mantiene. Las pruebas de máscaras verifican los píxeles por separado.
+
+En 16 ciclos por combinación se observan 384 ciclos del original. Se comparan las cuatro capas al inicio y en los dos pasos intermedios de cada ciclo, en total 4.608 valores del motor. La firma de regresión es `95c66107`. Desde 0.62.179 la búsqueda y el giro avanzan cada tres pasos a 30 Hz. De frente, la búsqueda repite las celdas 7, 53, 3, 49, 11, 50, 51 y 52. La indicación hacia la izquierda llega a la última celda en el paso 30, a la derecha en el 18, al frente en el 24 y al fondo en el 12.
+
+La comparación parte de un actor quieto al que se acaba de dar la orden. No fija la fase del ciclo al interrumpir una marcha ni el momento de cambiar de traje. Las partidas completas cubren entradas de frente e indicaciones laterales.
 
 ## Dirección en las curvas
 
@@ -240,7 +246,7 @@ Las 228 combinaciones de entrada y candidato, más tres puntos de la pieza 12, d
 
 Desde 0.62.173, el motor cruza los bordes de las zonas y aplica la escala de cada tramo. Para 905 y 906 usa el punto de la unión, antes de prolongar la marcha del protagonista. Con las piezas 1 y 12, desde (422,53) hacia la cueva 510, las tres abscisas son 427, 433 y 438. La separación final de 16 indica derecha. El cálculo anterior terminaba en 432 e indicaba frente. La vista previa del editor opcional conserva el cálculo anterior.
 
-La [prueba de cámara](../tests/camara_laberinto.cpp) comprueba las celdas 3, 11 y 7 del traje 92 tras completar el giro desde (422,53), (517,53) y (328,53) respectivamente. Los dos primeros casos apuntan a 510 y el tercero al paso 905. Queda comparar la cadencia del traje en DOS.
+La [prueba de cámara](../tests/camara_laberinto.cpp) comprueba las celdas 3, 11 y 7 del traje 92 tras completar el giro desde (422,53), (517,53) y (328,53) respectivamente. Los dos primeros casos apuntan a 510 y el tercero al paso 905. La [cadencia del giro](#cadencia-del-giro) se coteja aparte.
 
 ### Reorientación después de andar
 

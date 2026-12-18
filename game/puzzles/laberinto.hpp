@@ -579,7 +579,7 @@ struct Catacombs {
         int scale=r.actorScale(area,hero.pos.y);
         int pose=guidePose(l,hero);
         hero.render(s,0,scale,area.depth,!text.empty(),equipped?&navigator:nullptr,
-                    pose,0,headAge(pose,hero));
+                    pose,0,Actor::OverlayTime::script(headAge(pose,hero)));
         if(pan)return;
         if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-48,text.current().voice==Voice::Other?6:15);
         else{

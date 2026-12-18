@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/graphics/screen.hpp"
+#include "engine/core/script_clock.hpp"
 #include <span>
 #include <initializer_list>
 #include <utility>
@@ -49,19 +50,30 @@ struct Actor {
         pos.y+=int(std::round(double(dy)/steps));
         if(pos==goal)path.pop_front();
     }
-    void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,int overlay=0,int expression=0,int overlayTick=-1)const{
+    // Las animaciones temporizadas por el guion pueden avanzar a un ritmo
+    // distinto del cuerpo. El valor negativo conserva el reloj del actor.
+    struct OverlayTime {
+        int frame;
+        constexpr OverlayTime(int age):frame(age<0?-1:age/5){}
+        static constexpr OverlayTime script(int age){
+            OverlayTime time{-1};
+            if(age>=0)time.frame=age/ScriptClock::cycles(1);
+            return time;
+        }
+    };
+    void render(Screen& screen,int top,int scale,int depth,bool talking=false,const Costume* alternate=nullptr,int overlay=0,int expression=0,OverlayTime overlayTick=-1)const{
         renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,overlay,expression,{},true,overlayTick);
     }
     using ColorChanges=std::initializer_list<std::pair<Byte,Byte>>;
     void renderMode4(Screen& screen,ColorChanges changes,int top,int scale,int depth,bool talking=false,
-                     const Costume* alternate=nullptr,int overlay=0,int expression=0,int overlayTick=-1)const{
+                     const Costume* alternate=nullptr,int overlay=0,int expression=0,OverlayTime overlayTick=-1)const{
         renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,
                       overlay,expression,{},true,overlayTick,{},changes);
     }
     struct ActionSample { int action,age; };
     std::array<int,16> sampleLayers(const Costume& clothes,int first=0,bool talking=false,
                        int overlay=0,int expression=0,std::span<const int> extra={},bool includeMovement=true,
-                       int overlayTick=-1,std::span<const ActionSample> previous={})const{
+                       OverlayTime overlayTick=-1,std::span<const ActionSample> previous={})const{
         std::array<int,16> layers;
         layers.fill(-1);
         auto apply=[&](int action,int age=-1,int frameIndex=-1,unsigned excluded=0){
@@ -92,7 +104,7 @@ struct Actor {
         // Una acción nueva puede modificar solo algunas capas del traje.
         for(auto sample:previous)apply(sample.action,sample.age);
         if(pose)apply(pose);
-        if(overlay)apply(overlay,overlayTick);
+        if(overlay)apply(overlay,-1,overlayTick.frame);
         if(expression)apply(expression);
         for(int action:extra)apply(action);
         return layers;
@@ -100,7 +112,7 @@ struct Actor {
     // Varios personajes pueden compartir un atlas con series de acciones y colores distintos.
     void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
                        int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0,
-                       std::span<const int> extra={},bool includeMovement=true,int overlayTick=-1,
+                       std::span<const int> extra={},bool includeMovement=true,OverlayTime overlayTick=-1,
                        std::span<const ActionSample> previous={},ColorChanges mode4={})const{
         auto atlas=clothes.atlas;
         if(colors)atlas.colors=colors;
