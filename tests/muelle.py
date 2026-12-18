@@ -49,6 +49,8 @@ with sync_playwright() as pw:
     page.wait_for_timeout(400)
     snap('pier-reply')
     press('Escape')
+    snap('pier-silence')
+    page.wait_for_timeout(2250)
     snap('pier-threat')
     press('Escape')
     press('Escape')
@@ -61,6 +63,10 @@ with sync_playwright() as pw:
         return Image.open(root/'build'/f'pier-{name}.png').convert('RGB').resize((320,200),Image.Resampling.NEAREST)
     def caption(image):
         return sum(min(image.getpixel((x,y)))>220 for x in range(320) for y in range(16,87))
+    sheriff=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0083.json').read_bytes())[12]))
+    def sheriff_text(name):
+        return list(frame(name).crop((0,43,320,74)).getdata()).count(sheriff)
+    assert sheriff_text('threat')>sheriff_text('silence')+80
     assert caption(frame('tied'))>caption(frame('sea'))+60
     press('Escape')
     press('p')

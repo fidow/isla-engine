@@ -3079,16 +3079,16 @@ int main(int argc,char** argv){
             auto finish=bout.passes.at(bout.passCount-1);
             CHECK((bout.playerPoint?finish.feet:finish.opponent)==6);
             CHECK((bout.playerPoint?finish.parry:finish.blade)==15);
+            CHECK(bout.animation==35*bout.passCount+20);
             int sounds=0;
             for(int t=0;bout.animation;++t){
                 CHECK(bout.position()==start+sign*(t<5?0:t<20?8:16));
                 audioFx=audio::Effects{};
                 bout.draw(game.screen,{},history);
                 bout.step(history,audioFx);
-                if(!point){
-                    CHECK(audioFx.active()==(t<150&&t%5==0));
-                    if(audioFx.active())CHECK(audioFx.playing(*hits[sequence[t/5]-38]));
-                }
+                bool strike=t<35*bout.passCount&&t%35<30&&t%5==0;
+                CHECK(audioFx.active()==strike);
+                if(!point&&strike)CHECK(audioFx.playing(*hits[sequence[sounds]-38]));
                 if(audioFx.active())++sounds;
             }
             CHECK(sounds==6*bout.passCount);
@@ -3099,7 +3099,7 @@ int main(int argc,char** argv){
             bout.pages.clear();
         }
         bout.playerPoint=false;bout.fight.score(false);bout.fence(history);
-        CHECK(bout.passCount==1&&bout.direction==0&&bout.passes[0].blade==13&&bout.passes[0].parry==16);
+        CHECK(bout.animation==55&&bout.passCount==1&&bout.direction==0&&bout.passes[0].blade==13&&bout.passes[0].parry==16);
         while(bout.animation)bout.step(history,audioFx);
         CHECK(bout.phase==duel::Encounter::Phase::Leave&&history.defeats==1);
         bout.draw(game.screen,{},history);
@@ -4019,7 +4019,35 @@ int main(int argc,char** argv){
         run.choose(answer);
         run.pages.advance();
         CHECK(run.pages.current().text==pier::lines.at(answer==0?"depth":answer==1?"happy":"dip").front());
-        run.skip(scriptRandom);run.skip(scriptRandom);run.skip(scriptRandom);
+        run.skip(scriptRandom);
+        CHECK(run.phase==Fall::Threat&&run.pages.empty());
+        if(!answer){
+            auto advance=[&](int count){while(count-->0)run.step(record,scriptRandom);};
+            advance(62);CHECK(run.pages.empty());
+            advance(1);CHECK(run.pages.current().text==pier::lines.at("end").front());
+            run.pages.clear();advance(1);
+            CHECK(run.sheriff.facing==isla::Right);
+            advance(5);CHECK(run.pages.empty());
+            advance(1);CHECK(run.pages.current().text==pier::lines.at("plans").front());
+            run.pages.clear();advance(1);
+            CHECK(run.sheriff.facing==isla::Left);
+            advance(2);CHECK(run.pages.empty());
+            advance(1);CHECK(run.pages.current().text==pier::lines.at("interfere").front());
+            run.pages.clear();advance(1);
+            advance(14);CHECK(run.phase==Fall::Threat);
+            advance(1);CHECK(run.phase==Fall::Throw&&run.sheriff.pose==6);
+            advance(11);CHECK(run.player.pose==0);
+            advance(1);CHECK(run.player.pose==6&&run.player.tick==0);
+            advance(74);CHECK(run.phase==Fall::Throw);
+            advance(1);CHECK(run.phase==Fall::Farewell&&run.pages.current().text==pier::lines.at("lucky").front());
+            run.pages.clear();advance(1);
+            CHECK(!run.sheriff.path.empty()&&run.sheriff.path.back().x==345);
+            for(int i=0;i<60&&run.phase==Fall::Farewell;++i)advance(1);
+            CHECK(run.sheriff.pos.x==345);
+        }else{
+            run.skip(scriptRandom);CHECK(run.phase==Fall::Throw);
+            run.skip(scriptRandom);
+        }
         CHECK(run.phase==Fall::Tied);
         if(!answer){
             bool left=false,right=false,rest=false,turn=false,forward=false;

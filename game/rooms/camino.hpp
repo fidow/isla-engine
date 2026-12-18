@@ -3,6 +3,7 @@
 #include "game/rooms/esgrima.hpp"
 #include "game/dialogues/duelos.hpp"
 #include "engine/dialogue/dialogue.hpp"
+#include "engine/core/script_clock.hpp"
 
 namespace lookout::duel {
 struct Encounter {
@@ -32,7 +33,13 @@ struct Encounter {
     std::array<std::array<int,6>,5> strikes{};
     std::array<Swordplay::Exchange,5> passes{};
     int passCount=0;
-    static constexpr int frameTicks=5,passTicks=6*frameTicks,restTicks=15;
+    // SC 97 mantiene VAR_TIMER_NEXT en 10 hasta después de delay(30).
+    // SC 98 cede seis veces. En el séptimo ciclo termina después de que
+    // SC 97 haya consultado su estado. Se mantiene la última pose sin sonido.
+    static constexpr int interval=10;
+    static constexpr int frameTicks=isla::ScriptClock::cycles(1,interval);
+    static constexpr int strikeTicks=6*frameTicks,passTicks=strikeTicks+frameTicks;
+    static constexpr int restTicks=isla::ScriptClock::delay(30,interval);
     int elapsed()const{return passCount*passTicks+restTicks-animation;}
     int position()const{
         if(!animation)return shift;
@@ -172,7 +179,7 @@ struct Encounter {
         return result;
     }
     // SC 76 y 77 consumen una tirada al abrir la lista y tras cada ciclo de espera.
-    static constexpr int menuCycle=3;
+    static constexpr int menuCycle=isla::ScriptClock::cycles(1);
     int menuTicks=0;
     void openMenu(Record& record){
         record.scriptRandom(2);
@@ -273,7 +280,7 @@ struct Encounter {
         if(!pages.empty())pages.step();
         else if(animation){
             const int t=elapsed();
-            if(t<passCount*passTicks&&t%frameTicks==0)
+            if(t<passCount*passTicks&&t%passTicks<strikeTicks&&t%frameTicks==0)
                 Swordplay::strike(effects,strikes.at(t/passTicks).at((t%passTicks)/frameTicks));
             --animation;
         }
@@ -306,7 +313,7 @@ struct Encounter {
         if(moving){
             int t=std::min(elapsed(),passCount*passTicks-1);
             auto& pass=passes.at(t/passTicks);
-            pupil.tick=pirate.tick=t%passTicks;
+            pupil.tick=pirate.tick=std::min(t%passTicks,strikeTicks-1);
             pupil.pose=pass.feet;pirate.pose=pass.opponent;
             leftLayer=pass.blade;rightLayer=pass.parry;
         }else if(phase==Phase::Exchange&&!fight.yielded){

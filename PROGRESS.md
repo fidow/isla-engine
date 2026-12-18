@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.101 · Pausas del sheriff y ritmo de los duelos
+
+El [ensayo del reloj](research/reloj_guiones.md) ejecuta el contador y el planificador originales con los guiones de la copia local. La espera se reanuda al pasar por debajo de cero. El sheriff espera 63 pasos antes de hablar, se gira entre frases y se marcha tras el lanzamiento. Los duelos conservan seis golpes sonoros por intercambio, un ciclo de silencio y una pausa final de 20 pasos.
+
+Windows x64 superó 14 de 14 pruebas. En Chromium se comprobaron la pausa inicial del sheriff, el regreso al muelle y el duelo con Carla. Windows y WebAssembly coinciden en los 495 cambios de sala con sus ciclos y las 58 entradas del laberinto. Las dos partidas conservan el orden de salas de 0.62.100 y tardan 802 y 857 pasos más, respectivamente.
+
+Se modela el orden habitual en el que SC 97 ocupa una ranura anterior a SC 98. Queda medir el ritmo de una partida DOS completa y los casos en que se reutiliza una ranura anterior.
+
 ## 0.62.100 · Interrupciones en el mirador y en la mansión
 
 El vigía prepara el apellido cuando termina de pedir ayuda. Si el jugador lo corrige, la réplica opcional se decide al terminar «Ah, sí.». El clic y el fin natural de la página activan la misma rama. Escape descarta la intervención pendiente.

@@ -22,7 +22,7 @@ El sufijo opcional `/R` del campo de temas del instructor guarda visitas, encuen
 
 ## Movimiento
 
-SC 71 de LF 88 asigna el punto y pasa su signo a SC 97. Durante el intercambio, VAR_TIMER_NEXT vale 10. Se usa una duración de cinco pasos del motor a 30 Hz por fotograma y una pausa final de 15 pasos para delay(30). El ajuste temporal exacto sigue pendiente de comparación en DOS.
+SC 71 de LF 88 asigna el punto y pasa su signo a SC 97. Durante el intercambio, VAR_TIMER_NEXT vale 10. Cada ciclo ocupa cinco pasos del motor a 30 Hz. El [ensayo con el planificador](reloj_guiones.md) comprueba seis ciclos de sonido y uno de espera si el padre se ejecuta primero. La última pose queda fija hasta el intercambio siguiente. Al terminar el punto, delay(30) mantiene el ritmo de combate cuatro ciclos más, equivalentes a 20 pasos.
 
 * SC 98 combina dos acciones por traje. En un punto normal ambos caminan con la acción 2 y superponen sus espadas. SC 85 desplaza a los dos actores ocho píxeles tras el primer ciclo y otros ocho tras el cuarto, según el signo del punto.
 * SC 1 de LF 10 inicia Var 279 en 3. SC 97, 007C–0114, añade esa cantidad de intercambios si es mayor que uno y la reduce hasta uno. Cada intercambio adicional puede invertir los papeles. Después se ejecuta la variante 7 con el ganador como atacante.

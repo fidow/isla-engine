@@ -2,6 +2,7 @@
 #include "game/dialogues/taberna.hpp"
 #include "game/dialogues/apellido.hpp"
 #include "game/dialogues/espera.hpp"
+#include "engine/core/script_clock.hpp"
 #include "engine/inventory/actions.hpp"
 #include "game/rooms/isla.hpp"
 #include "game/cinematics/fauna.hpp"
@@ -54,6 +55,8 @@ struct Fall {
                       Lift, Sword, Ladder, ToLadder, ToRung, Climb, Emerge, Reunion, Sailing, News, Ask, Oath, Pier, Exit};
     using enum Phase;
     Phase phase=Idle;
+    enum class ThreatBeat { Arrival, Trouble, TurnRight, Plans, TurnLeft, Goodbye, Pause };
+    ThreatBeat beat=ThreatBeat::Arrival;
     ReplyWait wait;
     bool armed=false,abducted=false,fromWater=false,hasLetter=false;
     int ticks=0,air=0,exitX=0;
@@ -145,16 +148,20 @@ struct Fall {
         switch(phase){
         case Door:phase=Excuse;wait.open(draw);break;
         case Excuse:case Reply:
-            enterCloseup();phase=Threat;
+            enterCloseup();phase=Threat;beat=ThreatBeat::Arrival;
             player.path.clear();player.pos={136,121};player.facing=Left;
-            sheriff.pos={176,121};sheriff.facing=Left;
-            for(auto key:{"end","trouble","plans","interfere","goodbye"})say(key);
+            sheriff.path.clear();sheriff.pos={176,121};sheriff.facing=Left;
+            sheriff.pose=player.pose=sheriff.tick=player.tick=0;
             break;
-        case Threat:phase=Throw;player.tick=sheriff.tick=0;break;
-        case Throw:phase=Farewell;say("lucky");break;
+        case Threat:
+            phase=Throw;player.tick=sheriff.tick=0;
+            sheriff.facing=Left;sheriff.pose=6;
+            break;
+        case Throw:
+            phase=Farewell;sheriff.pose=0;sheriff.tick=0;say("lucky");break;
         case Farewell:
             // SC 62, 024A, restablece ambos efectos antes de seguir al actor.
-            reveal={};
+            reveal={};sheriff.path.clear();sheriff.pose=player.pose=0;
             fauna.start();phase=Tied;player.pos={150,130};player.facing=Front;player.tick=0;break;
         case Oath:hasLetter=true;[[fallthrough]];
         case Reunion:phase=Pier;player.path.clear();player.pos={abducted?160:185,121};player.facing=Front;break;
@@ -164,6 +171,30 @@ struct Fall {
             break;
         default:break;
         }
+    }
+    // SC 62, 0046–01A5. Cada espera empieza al terminar el mensaje anterior.
+    void threatStep(ScriptRandom& draw){
+        switch(beat){
+        case ThreatBeat::Arrival:
+            if(ticks<ScriptClock::delay(120))return;
+            say("end");say("trouble");beat=ThreatBeat::Trouble;break;
+        case ThreatBeat::Trouble:
+            sheriff.facing=Right;beat=ThreatBeat::TurnRight;break;
+        case ThreatBeat::TurnRight:
+            if(ticks<ScriptClock::cycles(2))return;
+            say("plans");beat=ThreatBeat::Plans;break;
+        case ThreatBeat::Plans:
+            sheriff.facing=Left;beat=ThreatBeat::TurnLeft;break;
+        case ThreatBeat::TurnLeft:
+            if(ticks<ScriptClock::cycles(1))return;
+            say("interfere");say("goodbye");beat=ThreatBeat::Goodbye;break;
+        case ThreatBeat::Goodbye:
+            beat=ThreatBeat::Pause;break;
+        case ThreatBeat::Pause:
+            if(ticks<ScriptClock::cycles(5))return;
+            next(draw);break;
+        }
+        ticks=0;
     }
     bool idolRemoved()const{return phase>Lift||(phase==Lift&&ticks>=3);}
     bool swordRemoved()const{return !armed||phase>Ladder||(phase==Ladder&&ticks>=15);}
@@ -177,7 +208,7 @@ struct Fall {
         if(phase==Oath&&fromWater)theme.tick=PierMusic::loopAt;
         // LS 217, 032C. Saltar antes de SC 141 omite la llamada y las excusas.
         if(phase==Approach||phase==Door)phase=Reply;
-        else if(phase==Threat)phase=Throw;
+        // SC 62, 01A6 y 0224. La primera omisión conserva el lanzamiento.
         else if(phase==Throw)phase=Farewell;
         next(draw);
     }
@@ -270,8 +301,18 @@ struct Fall {
         }
         if(!pages.empty())return;
         switch(phase){
-        case Door:case Reply:case Threat:case Farewell:case Reunion:case News:case Oath:next(random);break;
-        case Throw:if(ticks>=60)next(random);break;
+        case Door:case Reply:case Reunion:case News:case Oath:next(random);break;
+        case Threat:threatStep(random);break;
+        case Throw:
+            if(ticks==ScriptClock::cycles(4)){player.pose=6;player.tick=0;}
+            if(ticks>=ScriptClock::cycles(4+25))next(random);
+            break;
+        case Farewell:
+            if(sheriff.pos.x==345)next(random);
+            else if(sheriff.path.empty()){
+                sheriff.path={{345,121}};sheriff.facing=Right;sheriff.tick=0;
+            }
+            break;
         case Lift:
             if(!player.path.empty())break;
             if(ticks==0){player.tick=0;player.facing=Front;}
@@ -325,11 +366,9 @@ struct Fall {
                 screen.tile(estate::foyer::img633,{72,48},0);
                 player.render(screen,0,255,false,ego);
             }else if(phase!=Farewell){
-                auto captive=player;
-                if(phase==Throw){captive.tick=std::max(0,ticks-8);captive.pose=6;}
-                captive.render(screen,0,255,false,false,&bound);
+                player.render(screen,0,255,false,false,&bound);
             }
-            sheriff.render(screen,0,255,false,speaking&&!ego,nullptr,phase==Throw?6:0);
+            sheriff.render(screen,0,255,false,speaking&&!ego);
             if(!ego){pos=sheriff.pos;color=12;}
         }else if(underwater()){
             fauna.draw(screen);
