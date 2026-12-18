@@ -4,7 +4,7 @@ from struct import pack
 from unicorn.x86_const import UC_X86_REG_SP,UC_X86_REG_SI,UC_X86_REG_DI
 import subprocess,sys
 
-def walk(x,tx,face,y=121,ty=121,direct=False):
+def walk(x,tx,face,y=121,ty=121,direct=False,setup=None):
     o=Original()
     c=o.cpu
     def w(addr,v):c.mem_write(o.DS+addr,pack('<H',v&65535))
@@ -38,14 +38,16 @@ def walk(x,tx,face,y=121,ty=121,direct=False):
     byte(0x4f55,zone)
     byte(0x3109,zone)
     c.reg_write(UC_X86_REG_SP,0xf000)
+    paint=setup(o) if setup else None
     o.run(0xbd0c,0xbe7a)
     out=[]
     for i in range(70):
         c.reg_write(UC_X86_REG_SP,0xf000)
         o.run(0xb81c,0xb83d)
         out.append((o.read(0x3d1a),o.read(0x3d8e),read(0x4e25),read(0x4f55),read(0x4dcf)))
+        if paint:out[-1]+=(paint(),)
         if not read(0x4dcf):break
-    require(out[-1][-1]==0,'marcha sin terminar')
+    require(out[-1][4]==0,'marcha sin terminar')
     return out
 
 def cases():

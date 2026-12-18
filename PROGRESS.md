@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.129 · Animaciones del embarque
+
+Los cinco personajes del embarque avanzan el dibujo de marcha una vez por ciclo. La secuencia se reinicia al girar y continúa al cruzar una zona sin cambiar de dirección. El generador de recursos distingue una orden de pausa de la eliminación de una capa. La [sonda de trajes](research/pasos.md#capas-durante-la-marcha) comprueba las capas elegidas por el dibujante.
+
+Las 1.000 celdas dibujadas coinciden con DOS en 876 ciclos de 52 marchas. También se verificaron los 6.693 pasos de la prueba de tramos. Windows pasó las 17 pruebas y Chromium confirmó la travesía con y sin salto. Los 495 cambios de sala y sus ciclos coinciden entre Windows y web en VGA y EGA y con 0.62.128.
+
+Queda comprobar las acciones de conversación superpuestas a la marcha y la escala variable de otras salas.
+
 ## 0.62.128 · Cruces y giros del muelle
 
 [La comparación de marchas](research/pasos.md#cruces-y-giros-del-muelle) sigue las zonas del muelle y conserva la excepción de Stan. Al cruzar una frontera el personaje puede completar un tramo y dar el primer paso del siguiente en el mismo ciclo. La media vuelta horizontal pasa por la vista frontal.

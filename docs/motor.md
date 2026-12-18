@@ -1127,6 +1127,10 @@ Las instrucciones están comprobadas en [research/zarpar.py](../research/zarpar.
 
 Los cinco personajes usan [Stride](../engine/navigation/stride.hpp). Cada uno conserva los restos de su propio tramo y avanza una vez cada tres pasos a 30 Hz. Las zonas del muelle tienen escala 255. El [análisis de DOS](../research/pasos.md) explica por qué avanzar hacia la derecha y hacia la izquierda puede llevar distinto número de ciclos. [WalkCycle](../engine/animation/walk.hpp) consume los puntos de paso que calcula la ruta de cada actor. Al tocar una frontera, reinicia las fracciones y empieza el tramo siguiente en ese mismo ciclo. El guion asigna a Stan la clase 150 y lo deja caminar directamente al destino, incluso al atravesar X 100. Las demás salas conservan el movimiento anterior mientras se comprueba la escala variable y la animación.
 
+### Dibujo durante la marcha
+
+En el embarque, `WalkCycle` mantiene el índice de marcha separado del reloj general de la pose. Cada actualización de posición selecciona un fotograma y lo mantiene durante tres pasos de simulación. El cambio de orientación reinicia la serie. Al llegar, el actor vuelve a la pose de reposo y las pistas pausadas esperan una orden de reanudación. Los actores sin este controlador conservan la cadencia anterior. [La prueba con los cinco trajes](../research/pasos.md#capas-durante-la-marcha) lee la misma selección de capas que emplea el renderizador.
+
 ## El cañón del Sea Monkey
 
 Tras despertar en la cocina, usa el papel de la receta con el fuego. La masa en llamas aparece en la segunda fila de la última página. Recoge la cuerda y otra ración de pólvora en la bodega. En cubierta, usa la cuerda con el cuerpo del cañón y la pólvora con la boquilla. Guarda en este punto si quieres ensayar el disparo.

@@ -156,7 +156,9 @@ def costume(name,key,info=None):
         for layer,track in layers.items():
             keys=track['frames'] if track else [-1]
             flags={'pause':-1,'resume':-2,'counter':-3,'control120':-4}
-            emit(seq([layer,int(bool(track and track['loop'])),seq(flags.get(k,k) for k in keys)])+',')
+            fields=[layer,int(bool(track and track['loop'])),seq(flags.get(k,k) for k in keys)]
+            if keys==['pause']:fields.append('true')
+            emit(seq(fields)+',')
         emit('}},')
     emit('},true};' if info.get('mirrorFlag') else '}};')
 def workshop_rule(rule):

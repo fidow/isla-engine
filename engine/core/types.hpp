@@ -60,6 +60,7 @@ struct Track {
     int layer;
     bool loop;
     std::vector<int> frames;
+    bool pause=false;
 };
 struct Costume {
     Bitmap atlas;

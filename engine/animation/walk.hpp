@@ -19,17 +19,41 @@ struct WalkCycle {
         return target;
     }
 
+    static void updateLayers(Actor& actor,int action){
+        auto found=actor.costume.actions.find(action*4+int(actor.facing));
+        if(found==actor.costume.actions.end())return;
+        for(const auto& track:found->second){
+            if(track.pause)actor.pausedLayers|=1u<<track.layer;
+            else if(!track.frames.empty()&&track.frames.front()==-2)
+                actor.pausedLayers&=~(1u<<track.layer);
+        }
+    }
+
     void step(Actor& actor,int scale=255){
         ++actor.tick;
         if(actor.path.empty()){phase=0;return;}
-        if(!phase)leg.begin(actor.pos,actor.path.front());
+        if(!phase){
+            leg.begin(actor.pos,actor.path.front());
+            actor.walkFrame=0;
+        }
         if(++phase%3)return;
+        bool restart=phase==3;
         for(;;){
+            auto facing=actor.facing;
             actor.facing=turn(actor.facing,leg.velocity);
+            if(actor.facing!=facing)restart=true;
+            if(restart)updateLayers(actor,2);
             actor.pos=leg.advance(actor.pos,scale);
-            if(actor.pos!=leg.to)return;
+            if(actor.pos!=leg.to){
+                actor.walkFrame=restart?0:actor.walkFrame+1;
+                return;
+            }
             actor.path.pop_front();
-            if(actor.path.empty()){phase=0;return;}
+            if(actor.path.empty()){
+                phase=0;actor.walkFrame=-1;actor.tick=0;
+                updateLayers(actor,3);
+                return;
+            }
             // Al alcanzar una frontera se da el primer paso del tramo siguiente
             // en el mismo ciclo, con ambos restos reiniciados.
             leg.begin(actor.pos,actor.path.front());

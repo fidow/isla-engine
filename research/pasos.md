@@ -52,3 +52,13 @@ python -B research/marcha.py build/isla-windows-x64/Release/prueba_pueblo.exe
 ```
 
 La comparación abarca 52 marchas y 876 ciclos. El muelle no tiene pendientes ni escalas variables. Las direcciones verticales se deducen de la tabla y quedan fuera de esas rutas. La prueba tampoco coteja los fotogramas de los trajes.
+
+## Capas durante la marcha
+
+[capas_marcha.py](capas_marcha.py) repite las 52 marchas con los trajes originales de Guybrush (1), Meathook (2), Otis (13), Stan (21) y Carla (25). Los casos de control adicionales usan el traje 1 o 13. El ensayo prepara la tabla de recursos en DS:5278, inicializa el traje y el reposo por D80A y llama a DAA6 después de cada actualización de los actores. El punto de observación DE47 recoge la capa en DS:3247 y la referencia de celda en DS:555C antes de escribir en vídeo. La extracción de vestuario relaciona esa referencia con el índice del atlas editable.
+
+En la vuelta de Stan desde X 80 se dibuja la celda 18 de frente. Después, ya mirando a la derecha, aparecen las celdas 12, 13, 14 y 15. En X 120 aparece el reposo con las capas 0, 2, 3, 4 y 6. La pista 5 recibe una secuencia nueva, pero sigue en pausa. Antes se confundía una pausa con el borrado de la capa. La prueba compara el orden y los índices de las celdas visibles en el punto de dibujo, además de la posición y la orientación. No compara los píxeles finales ni ejecuta los diálogos simultáneos de LS 200.
+
+```powershell
+python -B research/capas_marcha.py build/isla-windows-x64/Release/prueba_pueblo.exe
+```

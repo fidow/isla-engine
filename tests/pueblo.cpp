@@ -1736,6 +1736,9 @@ static void checkStanFarewell(){
         step();step();step();
         CHECK(seq.dealer.pos.x==x);
         CHECK(seq.dealer.facing==(x==87?Front:Right));
+        auto cells=seq.dealer.sampleLayers(seq.dealer.costume);
+        CHECK(cells[0]==(x==87?18:x==120?0:12+(x-95)/8));
+        CHECK(cells[5]==-1);
     }
     CHECK(seq.dealer.pos.x==120);
     auto skipped=seq;
@@ -1975,17 +1978,26 @@ static void checkSurnames(bool list){
     CHECK(phrase==U"Threewink / Threewink");
 }
 
-static int traceDockWalks(){
+static int traceDockWalks(bool layers=false){
     using namespace departure;
     int x,y,tx,ty,direction,direct;
     while(std::cin>>x>>y>>tx>>ty>>direction>>direct){
-        isla::Actor actor{guybrush,{x,y},isla::Direction(direction),{}};
+        int number=1;
+        if(layers)std::cin>>number;
+        const auto& clothes=number==21?shipyard::seller:number==13?jail::otis:
+                            number==25?duel::carla::resident:number==2?hook::owner:guybrush;
+        isla::Actor actor{clothes,{x,y},isla::Direction(direction),{}};
         if(direct)actor.path={{tx,ty}};
         else actor.walk(pier::scene.map,{tx,ty});
         isla::WalkCycle motion;
         for(int i=0;i<100&&!actor.path.empty();++i){
             for(int step=0;step<3;++step)motion.step(actor);
             std::cout<<actor.pos.x<<' '<<actor.pos.y<<' '<<int(actor.facing)<<' ';
+            if(layers){
+                auto cells=actor.sampleLayers(clothes);
+                for(int i=0;i<16;++i)if(cells[i]>=0)std::cout<<i<<' '<<cells[i]<<' ';
+                std::cout<<"-1 ";
+            }
         }
         std::cout<<'\n';
     }
@@ -2007,6 +2019,7 @@ static int traceStrides(){
     return 0;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--capas-muelle")return traceDockWalks(true);
     if(argc==2&&std::string_view(argv[1])=="--muelle")return traceDockWalks();
     if(argc==2&&std::string_view(argv[1])=="--pasos")return traceStrides();
     bool list=argc==2&&std::string_view(argv[1])=="--apellidos";

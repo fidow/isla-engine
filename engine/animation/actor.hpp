@@ -13,6 +13,8 @@ struct Actor {
     std::deque<Point> path;
     int tick=0;
     int pose=0;
+    int walkFrame=-1;
+    unsigned pausedLayers=0;
     void walk(const WalkMap& map,Point goal){
         path=route(map,pos,goal);
         tick=0;
@@ -47,6 +49,40 @@ struct Actor {
                       overlay,expression,{},true,overlayTick,{},changes);
     }
     struct ActionSample { int action,age; };
+    std::array<int,16> sampleLayers(const Costume& clothes,int first=0,bool talking=false,
+                       int overlay=0,int expression=0,std::span<const int> extra={},bool includeMovement=true,
+                       int overlayTick=-1,std::span<const ActionSample> previous={})const{
+        std::array<int,16> layers;
+        layers.fill(-1);
+        auto apply=[&](int action,int age=-1,int frameIndex=-1){
+            if(frameIndex<0)frameIndex=(age<0?tick:age)/5;
+            auto anim=clothes.actions.find((first+action)*4+int(facing));
+            if(anim==clothes.actions.end())return;
+            for(auto& track:anim->second){
+                int n=int(track.frames.size());
+                if(!n)continue;
+                int at=track.loop?frameIndex%n:std::min(frameIndex,n-1);
+                while(at>0&&track.frames[at]<-2)--at;
+                int frame=track.frames[at];
+                if(frame>=-1)layers.at(track.layer)=frame;
+            }
+        };
+        apply(1);
+        if(includeMovement){
+            if(path.empty())apply(3);
+            else apply(2,-1,walkFrame);
+            if(pausedLayers)for(int i=0;i<16;++i)
+                if(pausedLayers&(1u<<i))layers[i]=-1;
+        }
+        if(talking)apply(4);
+        // Una acción nueva puede modificar solo algunas capas del traje.
+        for(auto sample:previous)apply(sample.action,sample.age);
+        if(pose)apply(pose);
+        if(overlay)apply(overlay,overlayTick);
+        if(expression)apply(expression);
+        for(int action:extra)apply(action);
+        return layers;
+    }
     // Varios personajes pueden compartir un atlas con series de acciones y colores distintos.
     void renderActions(Screen& screen,int top,int scale,int depth,const Costume& clothes,
                        int first,const Byte* colors,bool talking=false,int overlay=0,int expression=0,
@@ -61,30 +97,7 @@ struct Actor {
             for(auto [index,color]:mode4)local.at(index)=color;
             atlas.colors=local.data();
         }
-        std::array<int,16> layers;
-        layers.fill(-1);
-        auto apply=[&](int action,int age=-1){
-            if(age<0)age=tick;
-            auto anim=clothes.actions.find((first+action)*4+int(facing));
-            if(anim==clothes.actions.end())return;
-            for(auto& track:anim->second){
-                int n=int(track.frames.size());
-                if(!n)continue;
-                int at=track.loop?(age/5)%n:std::min(age/5,n-1);
-                while(at>0&&track.frames[at]<-2)--at;
-                int frame=track.frames[at];
-                if(frame>=-1)layers.at(track.layer)=frame;
-            }
-        };
-        apply(1);
-        if(includeMovement)apply(path.empty()?3:2);
-        if(talking)apply(4);
-        // Una acción nueva puede modificar solo algunas capas del traje.
-        for(auto sample:previous)apply(sample.action,sample.age);
-        if(pose)apply(pose);
-        if(overlay)apply(overlay,overlayTick);
-        if(expression)apply(expression);
-        for(int action:extra)apply(action);
+        auto layers=sampleLayers(clothes,first,talking,overlay,expression,extra,includeMovement,overlayTick,previous);
         Point offset{};
         for(int index:layers)if(index>=0)
             screen.draw(atlas,clothes.cells.at(index).positioned(offset),pos,facing==Left&&!clothes.keepOrientation,scale,top,depth);
