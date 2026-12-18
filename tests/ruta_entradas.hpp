@@ -32,7 +32,7 @@ static void probarEntradas(Recorrido& principal){
         const auto estado=serie;
         serie(2);
         modelo.random=estado;
-        modelo.enter(actor,lugar);
+        modelo.enter(actor,lugar,base.landing.atlas.tribe.guide);
         Caso caso{modelo.left,modelo.right,modelo.entry};
         if(!pendientes.erase(caso))continue;
         auto copia=lookout::loadGame(inicio);
@@ -50,7 +50,10 @@ static void probarEntradas(Recorrido& principal){
             r.check(copia->hero.pos==isla::Point{585,53}&&copia->hero.facing==isla::Left,
                     "Terminar el paseo hacia la izquierda");
         }
-        int destino=m.target,lado=m.side;
+        int destino=m.nextStep(copia->hero.pos),lado=m.side;
+        auto objetivo=m.door(m.target);
+        r.check(objetivo&&(destino==m.target||(!m.visible(*objetivo)&&m.crossing(destino))),
+                "Una puerta fuera de pantalla requiere cruzar primero");
         auto puerta=m.door(destino);
         r.check(puerta&&m.reachable(copia->hero.pos,*puerta),"Indicación alcanzable");
         // LS 206. En la pieza 14 la entrada fija también compite con los pasos.

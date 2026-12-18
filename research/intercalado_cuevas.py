@@ -32,7 +32,7 @@ def probe(active, start, end, candidate, facing):
     return len(row["frames"]), row["accepted"], row["frames"][-1][2]
 
 
-def measure(left, right, x, y, entry, delay, passage, state=None):
+def measure(left, right, x, y, entry, delay, passage, state=None, *, arrival=None):
     cpu, records, run, word, _ = message_clock(draw=True)
     segments = {n: 0x4000+0x80*(n-200) for n in (200, 201, 202, 203, 206, 208, 209)}
     for n, segment in segments.items():
@@ -124,7 +124,14 @@ def measure(left, right, x, y, entry, delay, passage, state=None):
         w(addr, value)
     for n, value in ((163, passage), (166, left), (167, right), (263, group), (265, entry)):
         w(0x7730+2*n, value)
+    if arrival is not None:
+        w(0x60cc, 206)
+        w(0x6006, 0)
     for tick in range(512):
+        if arrival is not None:
+            x, y = arrival[min(tick, len(arrival)-1)]
+            w(0x3d1c, x)
+            w(0x3d90, y)
         camera = (480-8*max(0, delay-tick)) if east else (160+8*max(0, delay-tick))
         w(0x21dc, camera)
         w(0x7734, camera)
@@ -134,7 +141,7 @@ def measure(left, right, x, y, entry, delay, passage, state=None):
         run(0x3e8, 0x42f)
         run(0x43a, 0x442)
         run(0x649c, 0x64d7)
-        if tick >= delay and not any(cpu.mem_read(DS+0x6054, 18)):
+        if tick >= delay and not any(cpu.mem_read(DS+0x6054, 18)) and (arrival is None or not cpu.mem_read(DS+0x6053, 1)[0]):
             break
     else:
         raise ValueError(events)

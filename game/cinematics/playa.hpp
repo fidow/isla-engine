@@ -253,7 +253,7 @@ struct Landing {
                 else if(order==Verb::Walk||order==Verb::Use){
                     atlas.caves.equipped=false;atlas.ghosts.board(hero,where);
                 }
-            }else atlas.caves.finish(hero,where,id,order,text);
+            }else atlas.caves.finish(hero,where,id,order,text,atlas.tribe.guide);
             return;
         }
         if(where==Location::GhostDeck){
@@ -309,7 +309,7 @@ struct Landing {
             }else if(id==731&&walk){atlas.caves.putAway();gate.begin(PlazaGate::Up);}
             else if(id==732&&walk&&atlas.home.bottle){
                 atlas.caves.progress=6;atlas.home.cliffEntry(hero,where,text);
-            }else if(id==732&&walk)atlas.caves.enter(hero,where);
+            }else if(id==732&&walk)atlas.caves.enter(hero,where,atlas.tribe.guide);
             else if(id==139&&walk)atlas.enter(hero,where,Location::East,Atlas::Foot,east::approach64,visit);
             else if((id==138||id==160)&&walk&&gate.latched&&!gate.opened)
                 atlas.enter(hero,where,Location::Sanctuary,Atlas::Foot,{186,120},visit);
@@ -464,7 +464,7 @@ struct Landing {
                     break;
                 }
                 if(atlas.caves.guideStep(where,hero,text))break;
-                if(atlas.caves.pan){atlas.caves.advanceCamera(hero);break;}
+                if(atlas.caves.pan){atlas.caves.advanceCamera(hero,nullptr,atlas.tribe.guide);break;}
                 if(atlas.tribe.step(hero,where,text,pending))break;
                 if(atlas.gate.phase==PlazaGate::HandlingIdol){
                     if(!atlas.gate.handling(hero))finish(hero,where,mode4);

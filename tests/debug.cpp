@@ -193,10 +193,24 @@ static bool indicaciones(){
         caves.legacySeed=seed;
         Actor hero{lookout::departure::navigator,{0,0},Front,{}};
         auto room=lookout::Location::HellHall;
-        caves.enter(hero,room);
+        caves.enter(hero,room,false);
         return room==lookout::Location::Maze&&caves.left==west&&caves.right==east&&caves.entry==entrance;
     };
     if(!firstRoom(std::nullopt,10,17,538))return false;
+    // EN 007B ejecuta la guía si el objeto pertenece a Guybrush,
+    // aunque todavía no lo lleve en la mano.
+    for(bool owns:{false,true}){
+        Maze caves;
+        Actor hero{lookout::departure::navigator,{0,0},Front,{}};
+        auto room=lookout::Location::HellHall;
+        caves.enter(hero,room,owns);
+        if(caves.entry!=538||caves.equipped)return false;
+        if(owns){
+            if(caves.target!=538||caves.probeTicks!=ScriptClock::cycles(3)||
+               caves.random!=ScriptRandom{825400200u,2539019475u})return false;
+        }else if(caves.target||caves.searching()||
+                 caves.random!=ScriptRandom{3157340827u,784644786u})return false;
+    }
     // 7193 rechaza el grupo cero, 5 descarta una puerta ausente y 22
     // regenera el par 5/16 sin cuevas móviles antes de admitir el grupo cero.
     if(!firstRoom(7193,4,13,507)||!firstRoom(5,4,16,507)||!firstRoom(22,1,11,538))return false;
@@ -642,7 +656,30 @@ static int intercaladoCuevas(){
     }
     return 0;
 }
+static int entradaCuevas(){
+    using namespace lookout::departure;
+    using namespace isla;
+    int previous,owns;
+    unsigned first,second;
+    while(std::scanf("%d%u%u%d",&previous,&first,&second,&owns)==4){
+        if(previous<0||previous>2||owns<0||owns>1)return 1;
+        Catacombs m;
+        m.left=std::array{1,4,9}[previous];
+        m.random={first,second};
+        Actor hero{navigator,{0,0},Front,{}};
+        auto room=lookout::Location::HellHall;
+        Catacombs::ProbeTrace trace;
+        m.enter(hero,room,owns,&trace);
+        std::printf("%d %d %d %d %u %u %d",m.left,m.right,m.entry,m.target,
+                    unsigned(m.random.first),unsigned(m.random.second),m.probeTicks);
+        for(auto attempt:trace)std::printf(" %d %d %d %d %d",attempt.start,attempt.id,
+            attempt.duration,attempt.delivery,int(attempt.accepted));
+        std::puts("");
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--entrada-cuevas")return entradaCuevas();
     if(argc==2&&std::string_view(argv[1])=="--intercalado-cuevas")return intercaladoCuevas();
     if(argc==2&&std::string_view(argv[1])=="--relevo-cuevas")return marchaCuevas(true,true,true);
     if(argc==2&&std::string_view(argv[1])=="--vuelta-cuevas")return marchaCuevas(true,true);
@@ -3137,7 +3174,7 @@ int main(int argc,char** argv){
             auto actor=copy->hero;
             auto room=copy->location;
             auto text=copy->landing.text;
-            early.finish(actor,room,510,isla::Verb::Walk,text);
+            early.finish(actor,room,510,isla::Verb::Walk,text,true);
             if(room!=lookout::Location::HellHall||early.progress)return 228;
         }
         {
@@ -3202,6 +3239,7 @@ int main(int argc,char** argv){
     }
     island=create(destinations[LostStart]);island->draw();
     if(!travel(304,85,39))return 184;
+    if(island->landing.atlas.caves.target||island->landing.atlas.caves.searching())return 184;
     auto mazeClick=[&](int id,int room){
         island->draw();
         auto& m=island->landing.atlas.caves;
@@ -3323,7 +3361,7 @@ int main(int argc,char** argv){
         for(int i=3;i<=27;++i)
             if(!examine(i%2?96:164,i%2?28:124,std::min(i,26),true))return 47;
         auto& m=island->landing.atlas.caves;
-        m.enter(island->hero,island->location);
+        m.enter(island->hero,island->location,true);
         if(m.lastDetail||m.reactions!=26)return 48;
         std::array<bool,547> observed{};
         int count=0;

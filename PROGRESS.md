@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.187 · Entrar con y sin la cabeza del navegante
+
+La búsqueda de una pista se inicia al entrar si Guybrush tiene la cabeza, aunque no la lleve en la mano. Cada intento usa la posición de Guybrush en ese momento del paseo. La [comparación de entradas](research/laberinto.md#la-primera-pista-al-entrar) cubre 256 entradas, las 24 combinaciones de piezas con puertas móviles y 290 intentos. La prueba ampliada de 1.024 recorridos con guardado y carga llegó al acantilado.
+
+Windows superó las 20 pruebas. Los dos finales conservan las salas de 0.62.186. La llegada al acantilado con Herman se adelanta 35 pasos de simulación y la de la tripulación mantiene su tiempo. Windows y web coinciden en VGA y EGA. Las 58 entradas incluyen 20 cruces y 38 puertas como primer movimiento. Se verificaron también los 422 intentos de los cruces y las 912 órdenes de marcha del actor auxiliar.
+
 ## 0.62.186 · Tiempo de espera de la guía
 
 La cabeza del navegante puede leer el resultado en el mismo ciclo al quedar libre un turno tras el cambio de pieza. La [prueba de tiempos](research/laberinto.md#cuándo-se-recoge-cada-intento) coteja 422 intentos en 112 cruces. Hay 420 lecturas y dos cancelaciones. El motor acumulaba de uno a nueve ciclos adicionales en 33 cruces.

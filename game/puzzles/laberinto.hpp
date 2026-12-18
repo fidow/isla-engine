@@ -83,7 +83,6 @@ struct Catacombs {
         }else turn.action=turn.wait=0;
     }
     void clearSearch(){
-        returnEdge=0;
         turn={};
         bearingFixed=false;
         probeTicks=bearingTicks=0;
@@ -414,7 +413,8 @@ struct Catacombs {
     }
     struct ProbeAttempt { int start,id,duration,delivery;bool accepted; };
     using ProbeTrace=std::vector<ProbeAttempt>;
-    void guide(Point from,bool afterChange=false,bool resume=false,ProbeTrace* trace=nullptr){
+    void guide(Point from,bool afterChange=false,bool resume=false,ProbeTrace* trace=nullptr,
+               const Actor* entering=nullptr){
         bool firstProbe=!resume;
         turn={turn.first};
         bearingFixed=false;
@@ -440,7 +440,16 @@ struct Catacombs {
                 if(auto o=door(id)){
                     // LS 206 inicia LS 208 incluso cuando repite una puerta.
                     int start=probeTicks;
-                    auto probe=probeExit(from,*o,probeFacing,[&](const auto&){
+                    Point origin=from;
+                    // LS 208 vuelve a leer la posición de Guybrush en cada
+                    // intento mientras LS 204 lo aleja de la puerta 538.
+                    if(entering&&start&&entry==538){
+                        auto actor=*entering;
+                        auto motion=movement;
+                        for(int t=0;t<start&&motion.moving(actor);++t)motion.step(actor,maze::scene,map);
+                        origin=actor.pos;
+                    }
+                    auto probe=probeExit(origin,*o,probeFacing,[&](const auto&){
                         probeTicks+=isla::ScriptClock::cycles(1);
                     });
                     // LS 203 libera su turno al cambiar la pieza. Desde el
@@ -452,7 +461,7 @@ struct Catacombs {
                     probeFacing=probe.facing;
                     bool accepted=withinExit(probe.pos,o->approach);
                     if(trace)trace->push_back({start,id,duration,probeTicks,accepted});
-                    if(accepted&&(pan||afterChange||reachable(from,*o)))return id;
+                    if(accepted&&(entering||pan||afterChange||reachable(from,*o)))return id;
                 }
             }
             return 0;
@@ -463,7 +472,7 @@ struct Catacombs {
         readingExit=target!=0;
         bearingTicks=readingExit?isla::ScriptClock::cycles(1):0;
     }
-    void enter(Actor& hero,L& room){
+    void enter(Actor& hero,L& room,bool ownsGuide,ProbeTrace* trace=nullptr){
         int previous=left?piece(left).group:initialGroup;
         turn={equipped};
         room=L::Maze;pan=returnEdge=0;lastDetail=0;
@@ -485,12 +494,15 @@ struct Catacombs {
         // LS 204, 00CA..00D4. El paseo comienza en la puerta fija.
         resetWalk(hero);
         if(entry==538)walk(hero,{585,53});
-        guide(hero.pos);
+        // EN 007B..008D consulta el propietario del objeto 311.
+        // Guardarlo en el inventario no detiene los guiones 206 y 207.
+        if(ownsGuide)guide(hero.pos,false,false,trace,&hero);
+        else{target=0;clearSearch();}
     }
     void back(Actor& hero,L& room){
         room=L::HellHall;hintDelay=stowDelay=0;watchHall=equipped;hero.path.clear();hero.facing=Left;
         hero.pos=nearest(hall::scene.map,{940,101}).point;
-        clearSearch();progress=target=entry=side=pan=0;
+        clearSearch();progress=target=entry=side=pan=returnEdge=0;
     }
     // La primera franja se desplaza en el mismo ciclo que panCameraTo.
     // LS 203 puede volver a ejecutarse al ciclo siguiente de la última franja.
@@ -516,10 +528,10 @@ struct Catacombs {
         if(crossing(pending)&&!walking(hero)&&!beyondEdge(hero.pos))pending=0;
     }
     bool searchedDuringPan=false;
-    void advanceCamera(Actor& hero,ProbeTrace* trace=nullptr){
+    void advanceCamera(Actor& hero,ProbeTrace* trace=nullptr,bool ownsGuide=true){
         // LS 202, 005E y 0091. LS 209 arranca LS 206 al parar en la
         // otra mitad si la pista era un paso, antes de esperar a la cámara.
-        if(!searchedDuringPan&&!walking(hero)&&!probeTicks&&crossing(target)){
+        if(ownsGuide&&!searchedDuringPan&&!walking(hero)&&!probeTicks&&crossing(target)){
             guide(hero.pos,false,false,trace);
             searchedDuringPan=true;
         }
@@ -528,9 +540,9 @@ struct Catacombs {
         if(walking(hero))return;
         // LS 203 espera tanto a la cámara como al actor antes de cambiar la pieza.
         int group=piece(left).group;
-        replaceHalf(hero,side?roll(group,false,left):roll(group,true,right),trace);
+        replaceHalf(hero,side?roll(group,false,left):roll(group,true,right),trace,ownsGuide);
     }
-    void replaceHalf(Actor& hero,int replacement,ProbeTrace* trace=nullptr){
+    void replaceHalf(Actor& hero,int replacement,ProbeTrace* trace=nullptr,bool ownsGuide=true){
         pan=0;
         // LS 202 conserva en Local[0] la X alcanzada tras ajustar el destino al suelo.
         returnEdge=hero.pos.x==(side?336:304)?0:hero.pos.x;
@@ -546,6 +558,7 @@ struct Catacombs {
         bool zone29=opens29(replacement)||(!side&&!map.areas.at(29).blocked());
         if(side)left=replacement;else right=replacement;
         rebuild(zone29);hero.pos=nearest(map,hero.pos).point;resetWalk(hero);
+        if(!ownsGuide){target=0;clearSearch();searchedDuringPan=false;return;}
         // LS 200/201 conservan la pista de la mitad que queda en pantalla.
         auto exit=door(target);
         if(searchedDuringPan&&candidateEast==bool(side)){
@@ -558,17 +571,17 @@ struct Catacombs {
         if(!step||!reachable(hero.pos,*step))guide(hero.pos);
         searchedDuringPan=false;
     }
-    void finish(Actor& hero,L& room,int id,Verb order,Dialogue& text){
+    void finish(Actor& hero,L& room,int id,Verb order,Dialogue& text,bool ownsGuide){
         if(room==L::Cliff){if(id==745)back(hero,room);return;}
         if(auto d=detail(id)){inspect(*d,order,hero.pos,text);return;}
         if(order==Verb::Look)VillageVisit::say(text,"mazeCave");
         else if(equipped&&!probeTicks&&target==id){
             if(++progress==6){
-                room=L::Cliff;hintDelay=0;clearSearch();stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
+                room=L::Cliff;hintDelay=returnEdge=0;clearSearch();stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
                 hero.facing=Right;target=entry=side=0;
-            }else enter(hero,room);
+            }else enter(hero,room,ownsGuide);
         }else if(id==entry)back(hero,room);
-        else{progress=std::max(0,progress-1);enter(hero,room);}
+        else{progress=std::max(0,progress-1);enter(hero,room,ownsGuide);}
     }
     const Hotspot* hit(L l,Point p,bool gone=false)const{
         if(l==L::Cliff){

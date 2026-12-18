@@ -56,7 +56,7 @@ int main(int argc,char** argv){
     auto game=create(destinations[MazeStart]);
     auto& caves=game->landing.atlas.caves;
     for(int i=0;i<512&&(caves.left!=19||caves.right!=20);++i)
-        caves.enter(game->hero,game->location);
+        caves.enter(game->hero,game->location,game->landing.atlas.tribe.guide);
     if(caves.left!=19||caves.right!=20)return 7;
     auto restored=lookout::loadGame(saveGame(*game));
     if(!restored||restored->landing.atlas.caves.left!=19||restored->landing.atlas.caves.right!=20)return 8;

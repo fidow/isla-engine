@@ -12,6 +12,16 @@ struct ExitProbe {
     template<class Emit>
     void run(const WalkMap& map,const Room& room,Projection finish,int arrival,Emit emit){
         if(arrival<0||arrival>3||finish.area<0||area<0)return;
+        // BD0C termina en BE3E cuando el destino ya coincide con el
+        // origen. Sólo se ejecuta el giro pendiente, sin fase de llegada.
+        if(pos==finish.point){
+            while(facing!=arrival){
+                facing=WalkCycle::turnToward(facing,Direction(arrival));
+                phase=4;emit(*this);
+            }
+            phase=0;emit(*this);
+            return;
+        }
         AreaPath trail;
         trail.current=area;
         auto path=trail.plan(map,pos,finish);

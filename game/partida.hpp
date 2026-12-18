@@ -1166,6 +1166,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     }
     if((room==65||room==39||room==70||aboardGhost(Location(room)))&&!game->landing.atlas.gate.opened)return {};
     if(room==39&&game->landing.atlas.caves.map.areas.empty())return {};
+    // Las partidas anteriores podían contener una pista sin el objeto 311.
+    if(room==39&&!game->landing.atlas.tribe.guide){
+        auto& caves=game->landing.atlas.caves;
+        caves.target=0;
+        caves.clearSearch();
+    }
     if(room==71&&!game->landing.atlas.ghosts.oiled)return {};
     if(room==72&&(!game->landing.atlas.ghosts.open||pos.x<180))return {};
     if(room==74&&(!game->landing.atlas.magnet.hatch||(!game->landing.atlas.magnet.fed&&pos.x>150)))return {};

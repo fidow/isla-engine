@@ -85,7 +85,7 @@ En 228 órdenes por orientación se observaron 119 resultados a menos de ocho p�
 
 `python -B research/comparar_sonda.py build/isla-windows-x64/Release/prueba_debug.exe` ejecuta las dos inicializaciones del actor 9 y compara los 2.636 ciclos anteriores con `--sonda-cuevas`. Opcionalmente acepta las cuatro trazas JSON como argumentos adicionales. Se comprueban posición, orientación, zona y estado de marcha en cada ciclo. En las fronteras coincidentes con el destino, el último tramo de longitud cero puede actualizar la zona sin mover al actor.
 
-Desde 0.62.170, la búsqueda calcula por adelantado el recorrido de cada intento y acumula su duración. Mientras transcurre ese tiempo la cabeza en reposo mantiene la pose 12 y la flecha no se muestra. El bloque opcional PROBE guarda el tiempo restante y la orientación final para el intento siguiente. Las partidas anteriores empiezan sin espera y con orientación 2. En esa versión la respuesta hablada y la comprobación de la puerta aún tenían acceso al destino calculado. Queda comparar la ejecución concurrente de LS 206 y 208, incluida la entrada 538 durante el paseo, los tiempos entre intentos y la interacción del jugador durante la espera.
+Desde 0.62.170, la búsqueda calcula por adelantado el recorrido de cada intento y acumula su duración. Mientras transcurre ese tiempo la cabeza en reposo mantiene la pose 12 y la flecha no se muestra. El bloque opcional PROBE guarda el tiempo restante y la orientación final para el intento siguiente. Las partidas anteriores empiezan sin espera y con orientación 2. En esa versión la respuesta hablada y la comprobación de la puerta aún tenían acceso al destino calculado. Las pruebas de entrada y de cruce que se detallan más adelante comparan los tiempos entre intentos. Queda estudiar las interrupciones del jugador durante la espera.
 
 ### Primera explicación y consulta manual
 
@@ -122,7 +122,7 @@ El verificador contrasta LS 206 desde la puesta a cero de las siete marcas hasta
 
 Desde 0.62.94 el motor y la vista previa consumen también las repeticiones. Desde 0.62.170 el motor vuelve a ejecutar la sonda para una opción repetida que llega a LS 208. Con la semilla local 7193, la sucesión inicial es 510, 510, 509, 508, 507, 510, 509, 509, 508, 507 y 538. Si ninguna cueva sirve, siguen 906 y 905. La prueba `indicaciones` de `tests/debug.cpp` comprueba la semilla tras 1, 11, 12 y 13 intentos y la vuelta a la entrada. El editor devuelve `initialSeed` tras la primera indicación y `seed` después del cambio de mitad.
 
-Las partidas con una única semilla conservan el generador local de 32 bits del laberinto. El intérprete DOS comparte dos registros entre guiones. Los valores concretos, las rutas de los actores auxiliares y la duración de la espera de LS 208 pueden diferir. Al entrar en la sala, el motor filtra las puertas por visibilidad y solo vuelve a la entrada si sigue siendo alcanzable. Durante el cruce puede conservar una puerta de la otra mitad.
+Las partidas con una única semilla conservan el generador local de 32 bits del laberinto. El intérprete DOS comparte dos registros entre guiones. Los valores concretos, las rutas de los actores auxiliares y la duración de la espera de LS 208 pueden diferir. Al entrar o cambiar de pieza, el motor puede conservar una puerta de la otra mitad. La ayuda de F8 señala primero el paso disponible.
 
 ## Integración y límites del hito 39
 
@@ -299,6 +299,16 @@ Ejecutar `python -B research/relevo_cuevas.py build/isla-windows-x64/Release/pru
 LS 200 desactiva las zonas 4 a 35 antes de activar las de la pieza occidental. LS 201 desactiva las zonas 36 a 60 y la 2. Las piezas orientales 15 y 16 activan además la 29 en 0467 y 04C5. Por eso el orden de los cambios importa. Al pasar de 4 y 15 a 7 y 15 se cierra la 29 aunque la pieza 15 siga en pantalla. Al retirar la 15 para colocar la 13 puede seguir abierta si lo estaba antes. Las partidas guardan `ZONE29` únicamente cuando las dos piezas por sí solas no bastan para reconstruir el suelo.
 
 El ensayo comparte el estado del generador entre las 56 sustituciones consecutivas, con 27 parejas resultantes. Se comparan ambas piezas, los dos registros, las 61 zonas y 2.429 ciclos de marcha y cámara. Antes de la corrección había tres diferencias en la zona 29, sin desviación en las trayectorias de vuelta muestreadas. Esta secuencia aísla los sorteos de LS 200 y LS 201. La siguiente prueba incorpora los de la guía durante el cruce.
+
+## La primera pista al entrar
+
+Ejecutar `python -B research/entrada_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe`. Se encadenan 128 entradas sin el objeto 311 y otras 128 con él en el inventario, sin equiparlo. Cada serie conserva el grupo previo y ambos registros del generador. El cotejo cubre las 24 parejas con puerta móvil y las cinco entradas. Se comprueban las piezas, la puerta, el destino, el estado del generador y la duración de los 290 intentos.
+
+El índice 0O de 000.LFL contiene 00 10 00 0F para el objeto 311. Su propietario inicial es 15. EN 007B consulta el propietario y en 0080 compara con VAR_EGO. Si es Guybrush, inicia LS 207 y LS 206. La selección de la primera pista consume números aunque no lleve la cabeza en la mano. Con el generador recién inicializado se entra por la 538 en las piezas 10 y 17. Sin el objeto quedan los registros 3157340827 y 784644786. Con él, LS 206 indica la 538 tras tres ciclos y los registros quedan en 825400200 y 2539019475.
+
+LS 204 sitúa al protagonista en la puerta 538 y lo envía a (585,53). LS 208 consulta su posición cada vez que prueba un candidato. Si el primer intento apunta a la propia puerta, origen y destino coinciden en (611,53). La rutina BD0C termina en BE3E con una orden de giro. El actor 9 pasa de frente a derecha en el primer ciclo, termina en el segundo y LS 206 lee la respuesta en el tercero. Los intentos posteriores parten de la posición alcanzada durante el paseo.
+
+La sonda ejecuta los intervalos de selección de EN, LS 200, LS 201 y LS 204. Simula las consultas de estado mediante las capas de las piezas y repite la entrada al faltar puertas móviles, sin hacer la transición de SC 106. Suministra el propietario para ejecutar la condición de EN y mide LS 206 y LS 208 con el mismo método que en los cruces. Cada entrada comienza con el actor auxiliar de frente. No reproduce la continuidad de su orientación entre salas ni las órdenes del jugador durante la búsqueda.
 
 ## La guía durante el cambio de pieza
 
