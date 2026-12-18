@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.104 · Compresión de gráficos sin pérdida
+
+Se compararon las 1.427 matrices de píxeles de 0.62.103 con sus nuevos desplazamientos tras descomprimirlas. Los 17.091.158 bytes originales coinciden. Al eliminar repeticiones quedan 15.716.042 bytes que se comprimen en 2.345.277. Las demás declaraciones de recursos coinciden con la cabecera anterior. El [lector C++20](engine/core/inflate.hpp) pasó 91 casos de prueba, incluido el bloque completo compilado para Windows.
+
+El ejecutable de Windows pasó de 24.604.672 a 9.388.544 bytes y WebAssembly de 23.942.598 a 6.790.956 bytes. Windows x64 superó 14 de 14 pruebas. En Chromium se comprobaron el saludo, las velocidades de texto y el regreso al mirador. Los 495 cambios de sala con sus ciclos y las 58 entradas del laberinto coinciden entre Windows y web y con la versión anterior. La prueba de máscaras se actualizó tras confirmar también en 0.62.103 que se generan 581 imágenes distintas de objetos y 567 planos.
+
+El tamaño en memoria incluye los gráficos ya descomprimidos. Los archivos editables mantienen sus formatos y su contenido.
+
 ## 0.62.103 · Velocidad del texto
 
 El [ensayo de teclado](research/presentacion.md#control-de-velocidad) comprueba las diez posiciones del indicador desde ambas teclas, con y sin una página en curso. El mirador y los diálogos automáticos comparten la preferencia. Las pausas con duración explícita se mantienen y las partidas guardadas de la tienda admiten el tiempo restante de otra velocidad.

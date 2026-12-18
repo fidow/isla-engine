@@ -4,6 +4,20 @@
 
 Usa **+** para leer más rápido o **−** para leer más despacio. La marca del indicador se desplaza entre diez posiciones, de izquierda a derecha. Cada sesión comienza en la séptima. El cambio se aplica a la siguiente página automática del mirador o de la cola de diálogos. Las secuencias con una duración explícita conservan sus tiempos. La preferencia se mantiene al reiniciar una partida con R o cargar otra durante la sesión. Al cerrar el programa o recargar la web vuelve al valor inicial.
 
+## Compresión sin pérdida
+
+Desde 0.62.104, `tools/recursos.py` reúne los índices de color de las imágenes y las máscaras. Las secuencias idénticas se almacenan una vez. Cada imagen mantiene por separado su tamaño, paleta y enlaces a los planos de profundidad. El módulo `zlib` de la biblioteca estándar de Python comprime los datos durante la compilación. Se mantienen los PNG de edición sin cambios.
+
+Al iniciar el juego, [el lector C++20](../engine/core/inflate.hpp) reconstruye el bloque en memoria, comprueba los límites, la longitud y la suma Adler-32 antes de usarlo. La copia comprimida permanece en el binario. El ahorro corresponde al tamaño en disco y de descarga. En memoria se reservan además 15.716.042 bytes para los píxeles descomprimidos de esta edición. El juego no necesita instalar Python ni zlib.
+
+Para comprobar el descompresor, sus límites y el contenido de una compilación concreta se puede ejecutar desde la raíz
+
+```powershell
+python -B tests/compresion.py --header build/isla-windows-x64/recursos.hpp
+```
+
+La prueba compila un lector temporal y coteja sus resultados con Python. Admite también la cabecera de `build/isla-web`. En 0.62.104 las 1.427 imágenes usan 985 bloques únicos que ocupan 2.345.277 bytes en conjunto tras la compresión.
+
 ## Tamaño del ejecutable de Windows
 
 La versión 0.62.102 ocupa 24.602.624 bytes sin comprimir. El ejecutable enlaza SDL3 estáticamente e incluye las matrices que genera `tools/recursos.py` a partir de las imágenes editables. La sección de código ocupa 5.056.512 bytes. La sección de datos de solo lectura contiene 19.227.136 bytes e incluye gráficos, tablas y constantes. En ella se localizaron al menos 14.953.824 bytes de píxeles sin comprimir al buscar las matrices de 4 KiB o más de `recursos.hpp`, contando cada intervalo una sola vez. La cabecera de C++ usa dígitos decimales y separadores que el compilador convierte en bytes.

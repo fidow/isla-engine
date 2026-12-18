@@ -1,5 +1,5 @@
 """Compila sólo PNG, JSON y texto independiente. No lee MONKEY ni src."""
-import json,sys
+import io,json,sys,zlib
 from ramas import emit_graph, validate_rule
 from validar_inicio import validate_historical, validate_opening
 from pathlib import Path
@@ -18,6 +18,25 @@ def room_colors(name,*keys):
             indices[target]=source
     emit('inline constexpr Byte '+name+'Mode4[]='+seq(indices)+';')
     return name+'Mode4'
+
+# Un solo bloque sin pérdida. Dos imágenes con idénticos índices pueden
+# compartir píxeles aunque usen paletas, máscaras o dimensiones distintas.
+pixels=bytearray()
+offsets={}
+def pack_pixels(out):
+    packed=zlib.compress(pixels,9)
+    if zlib.decompress(packed)!=pixels:
+        raise ValueError('Los píxeles comprimidos no coinciden con el atlas')
+    print('#pragma once\n#include "engine/core/inflate.hpp"\n#include <cstdlib>',file=out)
+    print('namespace isla::art {',file=out)
+    print('inline constexpr unsigned char packedPixels[]={',file=out)
+    for i in range(0,len(packed),128):
+        print(','.join(map(str,packed[i:i+128]))+',',file=out)
+    print('};',file=out)
+    print('struct PixelStore {',file=out)
+    print(f'    unsigned char pixels[{len(pixels)}];',file=out)
+    print('    PixelStore(){if(!inflatePixels(packedPixels,pixels))std::abort();}',file=out)
+    print('};\ninline const PixelStore store;\n}',file=out)
 
 def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
     im=Image.open(base/'assets'/rel)
@@ -40,10 +59,10 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
     if lut:
         assert max(data)<len(lut)
         emit('inline constexpr Byte '+name+'Colors[]='+seq(lut)+';')
-    emit('inline constexpr Byte '+name+'Data[]={')
-    for i in range(0,len(data),128):
-        emit(','.join(map(str,data[i:i+128]))+',')
-    emit('};')
+    if data not in offsets:
+        offsets[data]=len(pixels)
+        pixels.extend(data)
+    emit(f'inline constexpr const Byte* {name}Data=::isla::art::store.pixels+{offsets[data]};')
     emit('inline constexpr Bitmap '+name+seq([im.width,im.height,name+'Data',name+'Colors' if lut else 'nullptr','&'+next_plane if next_plane else 'nullptr',local,colors])+';')
 def costume(name,key,info=None):
     if info is None:info=read(f'assets/animations/{key}.json')
@@ -343,7 +362,9 @@ def sound_effects():
     emit('}')
 
 def export():
-    emit('#pragma once\n#include "engine/core/types.hpp"\n#include "engine/inventory/actions.hpp"\n#include <set>\n#include "engine/audio/effects.hpp"\nnamespace lookout { using namespace isla;')
+    pixels.clear()
+    offsets.clear()
+    emit('#include "engine/core/types.hpp"\n#include "engine/inventory/actions.hpp"\n#include <set>\n#include "engine/audio/effects.hpp"\nnamespace lookout { using namespace isla;')
     sound_effects()
     prologue()
     sala90()
@@ -842,6 +863,9 @@ def export():
     emit('inline const std::vector<std::vector<Placement>> actors='+seq(actors)+';')
     emit('}\n}')
 if __name__=='__main__':
+    body=io.StringIO()
+    def emit(s): print(s,file=body)
+    export()
     with Path(sys.argv[1]).open('w',encoding='utf8') as out:
-        def emit(s): print(s,file=out)
-        export()
+        pack_pixels(out)
+        out.write(body.getvalue())

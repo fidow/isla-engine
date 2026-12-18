@@ -12,12 +12,22 @@ import recursos
 original=recursos.bitmap
 images={}
 declarations={}
+offsets={}
 def collect(line):
+    if line.startswith('inline constexpr const Byte* '):
+        key,offset=line.split('Byte* ')[1].split('=::isla::art::store.pixels+')
+        offsets[key]=int(offset.rstrip(';'))
     if line.startswith('inline constexpr Bitmap '):
         key,fields=line.split('Bitmap ')[1].split('{',1)
         declarations[key]=fields.rstrip('};').split(',')
 def record(name,path,*args,**kwargs):
     original(name,path,*args,**kwargs)
+    # Comprobar cada imagen, incluidas las máscaras y las referencias repetidas.
+    with Image.open(root/'assets'/path) as source:
+        expected=bytes(source.getdata())
+        assert tuple(map(int,declarations[name][:2]))==source.size,path
+    start=offsets[declarations[name][2]]
+    assert recursos.pixels[start:start+len(expected)]==expected,path
     if not path.startswith('objects/'):return
     key=Path(path).stem
     with Image.open(root/'assets'/path) as img:size=img.size
@@ -36,5 +46,5 @@ recursos.bitmap=record
 recursos.emit=collect
 recursos.export()
 counts=Counter(images.values())
-assert counts=={0:66,1:396,2:76},counts
+assert counts=={0:91,1:413,2:77},counts
 print(len(images),'imágenes distintas,',sum(images.values()),'planos de objeto,',counts)
