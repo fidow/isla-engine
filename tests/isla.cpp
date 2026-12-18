@@ -1531,6 +1531,59 @@ static void checkHandle(bool trace){
         for(int i=1;i<=6;++i)CHECK(h.step(hero,*screen,true)==(i==6));
     }
 }
+static void monkeyMapSave(){
+    auto game=debug::create(debug::destinations[debug::JungleStart]);
+    for(int tick=0;tick<120;++tick){
+        game->step();
+        auto& m=game->landing.visit;
+        if(tick==0||tick==16){
+            auto data=saveGame(*game);
+            CHECK(data.find(" ROAM ")!=std::string::npos);
+            auto copy=loadGame(data);
+            CHECK(copy&&saveGame(*copy)==data);
+            auto other=loadGame(data);
+            for(int i=0;i<60;++i){
+                game->step();copy->step();
+                auto& n=copy->landing.visit;
+                CHECK(n.pause==m.pause&&n.tiny.pos==m.tiny.pos&&n.tiny.path==m.tiny.path);
+                CHECK(copy->landing.atlas.caves.random==game->landing.atlas.caves.random);
+            }
+            game=std::move(other);
+        }
+    }
+}
+static void islandRandom(bool trace){
+    auto game=debug::create(debug::destinations[debug::JungleStart]);
+    auto& land=game->landing;
+    auto& rng=land.atlas.caves.random;
+    auto& water=land.atlas.water;
+    auto& visit=land.visit;
+    for(int count:{0,1,6,7,8,9,32767,32768,65535}){
+        for(int id:{62,138,141,142,143,144,157,158,159,572,584,734,735,736,737,738,739,740,741,742,743,744}){
+            game->location=Location::Jungle;
+            land.pending=2;land.order=Verb::Walk;
+            land.finish(game->hero,game->location);
+            CHECK(game->location==Location::Grove);
+            visit.pause=0;
+            land.step(game->hero,game->location);
+            int action=visit.motion==visit.ToTree?201:visit.ape.pose==8?244+int(visit.ape.facing):0;
+            game->location=id>=734?Location::Sanctuary:id>=572?Location::Pond:Location::Plaza;
+            land.text.clear();water.talks=count;
+            land.pending=id;land.order=Verb::Talk;
+            land.finish(game->hero,game->location);
+            CHECK(!land.text.empty()&&land.text.current().text==departure::lines.at("pondHello")[0]);
+            land.text.advance();
+            int choice=-1;
+            for(int i=0;i<6;++i)
+                if(land.text.current().text==departure::lines.at("pondTalk"+std::to_string(i))[0])choice=i;
+            if(land.text.current().text==departure::lines.at("pondHurry")[0])choice=6;
+            CHECK(choice>=0&&water.talks==(id==62?8:(count+1)&0xffff));
+            if(trace)std::cout<<id<<' '<<count<<' '<<visit.variant<<' '<<action<<' '<<choice<<' '
+                              <<water.talks<<' '<<rng.first<<' '<<rng.second<<'\n';
+            land.text.clear();
+        }
+    }
+}
 static void villageGestures(bool trace){
     auto game=debug::create(debug::destinations[debug::GuideStart]);
     std::unique_ptr<Coast> copy;
@@ -1649,6 +1702,9 @@ int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--entradas-plaza"){plazaEntries(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entradas-aldea"){villageEntries(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--gestos-aldea"){villageGestures(true);return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--azar-isla"){islandRandom(true);return 0;}
+    monkeyMapSave();
+    islandRandom(false);
     villageGestures(false);
     villageEntries(false);
     plazaEntries(false);

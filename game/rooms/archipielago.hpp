@@ -388,7 +388,7 @@ struct Atlas {
             if(order==Verb::Take)gap.held|=2;
             if(order==Verb::Look)CrackPuzzle::say(text,"crack842");
         }else if(id==583)CrackPuzzle::say(text,"crackReach");
-        else if(id==572||id==584)water.body(order,text,order==Verb::Talk?visit.random(6):0);
+        else if(id==572||id==584)water.body(order,text,order==Verb::Talk?caves.pick(6):0);
         else if(id==582){
             if(order==Verb::Take)gap.held|=1;
             if(order==Verb::Look)CrackPuzzle::say(text,"crack582");

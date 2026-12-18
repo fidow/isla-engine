@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.200 · El mono y los saludos de la isla
+
+El mono y los 22 objetos que admiten el saludo de SC 165 comparten los sorteos con el poblado y el laberinto. El contador sigue avanzando tras el octavo saludo. La [sonda](research/mono.md#sorteos-de-la-isla) comprueba 31 esperas en DOS y contrasta 198 secuencias con el motor. Las pruebas de guardado reanudan la marcha y la espera del mono en el mapa. El nuevo orden de sorteos reveló una rampa sin cueva visible. La prueba de recorrido busca el rótulo del otro paso y, al cambiar de altura, examina primero la cueva cercana.
+
+Windows superó las 20 pruebas. Los dos finales coinciden en Windows y web con VGA y EGA. Se mantienen las 87 ubicaciones y las 178 conexiones. Respecto a 0.62.199, el regreso con Herman requiere 211 pasos menos y el de la tripulación 1.976 menos.
+
 ## 0.62.199 · Gestos de los habitantes del poblado
 
 Los habitantes mantienen el gesto al cargar la partida y los sorteos continúan al salir del poblado. La prueba de [LS 215](research/aldea.md#gestos-después-de-la-promesa) compara 1.200 ciclos con DOS. La prueba nativa carga también una partida sin el nuevo campo y rechaza índices y tiempos fuera de rango.

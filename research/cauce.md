@@ -15,7 +15,7 @@ La restitución del agua se prueba desde el menú de depuración. [RiverState](.
 
 ## Inventario y conversación
 
-OC 163 y OC 295 permiten mirar la roca o recogerla junto con la nota. La cuarta nota utiliza el índice 6, tras las de índices 2, 3 y 5. La botella mantiene el índice 7. El nombre colectivo de cinco documentos procede de SC 163. Las respuestas de OC 572 y OC 584 comparten las seis variantes de SC 165, con la respuesta de prisa a partir del noveno intento. La elección usa el generador del encuentro con el mono, sin pretender reproducir su secuencia aleatoria exacta.
+OC 163 y OC 295 permiten mirar la roca o recogerla junto con la nota. La cuarta nota utiliza el índice 6, tras las de índices 2, 3 y 5. La botella mantiene el índice 7. El nombre colectivo de cinco documentos procede de SC 163. Las respuestas de OC 572 y OC 584 comparten las seis variantes de SC 165, con la respuesta de prisa a partir del noveno intento. La elección usa el [generador compartido de la isla](mono.md#sorteos-de-la-isla).
 
 ## Análisis de rutas
 

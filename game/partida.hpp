@@ -106,6 +106,10 @@ inline std::string saveGame(const Coast& game){
         out<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
            <<' '<<m.variant<<' '<<m.ape.pos.x<<' '<<m.ape.pos.y<<' '<<m.tiny.pos.x<<' '<<m.tiny.pos.y;
         auto& gap=game.landing.gap;
+        if(game.location==Location::Jungle&&m.fed<5&&!m.following&&(m.pause||!m.tiny.path.empty())){
+            out<<" ROAM "<<m.pause<<' '<<int(m.tiny.facing)<<' '<<m.tiny.path.size();
+            for(auto p:m.tiny.path)out<<' '<<p.x<<' '<<p.y;
+        }
         if(m.delivered)out<<" GIVEN "<<m.delivered;
         if(m.following&&m.fed<5)out<<" FOLLOW 1";
         if(game.location==Location::Plaza&&m.fed==5&&!game.landing.atlas.gate.latched){
@@ -664,13 +668,26 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(!valid(departure::jungle::scene,m.entrance)
            ||!valid(departure::grove::scene,m.ape.pos))return {};
         in>>std::ws;
+        bool roaming=!in.eof()&&data.compare(size_t(in.tellg()),5,"ROAM ")==0;
+        if(roaming){
+            int facing,count;
+            if(room!=2||m.fed>=5||!(in>>tag>>m.pause>>facing>>count)||m.pause< -1||m.pause>35||
+               facing<0||facing>3||count<0||count>320*200||(count&&m.pause>0))return {};
+            m.tiny.facing=Direction(facing);
+            for(int i=0;i<count;++i){
+                Point p;
+                if(!(in>>p.x>>p.y)||!valid(departure::jungle::scene,p))return {};
+                m.tiny.path.push_back(p);
+            }
+            in>>std::ws;
+        }
         if(!in.eof()&&data.compare(size_t(in.tellg()),6,"GIVEN ")==0){
             if(!(in>>tag>>m.delivered)||!m.delivered||m.delivered>31)return {};
             in>>std::ws;
         }
         m.following=m.fed==5;
         if(!in.eof()&&in.peek()=='F'){
-            if(!(in>>tag>>m.following)||tag!="FOLLOW"||!m.following||m.fed<1||m.fed>=5)return {};
+            if(roaming||!(in>>tag>>m.following)||tag!="FOLLOW"||!m.following||m.fed<1||m.fed>=5)return {};
             in>>std::ws;
         }
         if(room==21&&m.following)m.motion=departure::GroveVisit::Follow;
@@ -739,7 +756,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                         flight.refresh();
                     }
                     if(!(in>>water.flowing>>water.identified>>water.talks)||tag!="RIVER"
-                        ||water.talks<0||water.talks>8)return {};
+                        ||water.talks<0||water.talks>0xffff)return {};
                     hasRiver=true;in>>std::ws;
                     if(!in.eof()){
                         if(!(in>>tag))return {};

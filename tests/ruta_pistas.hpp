@@ -139,7 +139,23 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     // izquierda se llega al paso alto y con ella en el centro al bajo.
     // Si la guía manda regresar por la unión, repetir a la misma altura.
     int y=side==Front&&!profile(7,0,136)?117:53;
-    // La ruta inferior encadena cinco cruces antes de la primera cueva.
+    bool changedLevel=false;
+    auto scan=[&](int step)->Point{
+        model->pixels.fill(0xff000000);
+        constexpr auto label=U"Ir a cueva";
+        model->label(label,{(320-model->textWidth(label))/2,144},4);
+        for(int x=step>0?311:8;x>=0&&x<320;x-=step){
+            for(int row=12;row<144;row+=24){
+                g.actions.cursor={x,row};
+                g.draw();
+                if(std::equal(model->pixels.begin()+144*320,model->pixels.begin()+153*320,
+                              frame.pixels.begin()+144*320))return {x,row};
+            }
+        }
+        return {-1,-1};
+    };
+    // Si la rampa empieza en sentido contrario a la unión y no hay cueva
+    // en pantalla, cruzar por la otra altura y buscar primero la más cercana.
     // Mantener un límite para detectar bucles y exigir el rótulo en cada paso.
     for(int i=0;!volver&&i<12&&side!=Back;++i){
         model->pixels.fill(0xff000000);
@@ -153,8 +169,16 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         };
         int x=side==Left?3:316;
         if(!atEdge(x)){
-            if(side!=Front||!atEdge(3))break;
-            x=3;
+            if(side==Front&&atEdge(3))x=3;
+            else{
+                if(scan(16).x>=0)break;
+                model->pixels.fill(0xff000000);
+                model->label(paso,{(320-model->textWidth(paso))/2,144},4);
+                x=x==3?316:3;
+                y=y==53?117:53;
+                if(!atEdge(x))break;
+                changedLevel=true;
+            }
         }
         r.go(x,y,39);
         settle(x==3);
@@ -180,13 +204,8 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     }
     // Explorar desde el extremo indicado. Para volver, buscar en el opuesto.
     if(volver)step=-step;
-    for(int x=step>0?311:8;x>=0&&x<320;x-=step){
-        for(int y=12;y<144;y+=24){
-            g.actions.cursor={x,y};
-            g.draw();
-            if(std::equal(begin,end,frame.pixels.begin()+144*320))return {x,y};
-        }
-    }
+    auto cave=scan(changedLevel?-step:step);
+    if(cave.x>=0)return cave;
     r.check(false,"Localizar el rótulo Ir a cueva con el cursor");
     return {};
 }

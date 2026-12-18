@@ -302,7 +302,7 @@ struct Landing {
             gateItem=0;
             if(order==Verb::Talk&&gate.answersGreeting(id)){
                 if(id==62)atlas.water.talks=7;
-                atlas.water.greet(text,visit.random(6));
+                atlas.water.greet(text,atlas.caves.pick(6));
                 if(id==62)for(int page=1;page<=3;++page)VillageVisit::say(text,"plazaMonkey",2,page);
             }else if(id==744&&order==Verb::Use&&item==277&&atlas.tribe.key&&!gate.opened){
                 hero.facing=Front;gate.begin(PlazaGate::Ear);
@@ -347,7 +347,7 @@ struct Landing {
         if(id==32){
             where=Location::Crack;gap.enter(hero,mode4);
         }else if(id==2){
-            where=Location::Grove;visit.enter(hero);
+            where=Location::Grove;visit.enter(hero,atlas.caves.pick(2)!=0);
         }else if(id==279||id==280){
             where=Location::Jungle;visit.leave(hero);
         }else if(id==26||id==27){
@@ -495,13 +495,13 @@ struct Landing {
                 if(atlas.visitor.step(where,hero,text,atlas.tribe,atlas.peak.busy()||pending,
                     remoteBeach(where)?&atlas.terrain(where):nullptr,atlas.home.withHerman))break;
                 if(where==Location::Summit&&atlas.peak.step(hero,text)){pending=0;break;}
-                if(where==Location::Grove)visit.step(hero,text);
+                if(where==Location::Grove)visit.step(hero,text,[&](int count){return atlas.caves.pick(count);});
                 else if(mapRegion(where)){
                     // SC 33, 114 y 115. La orden hacia un objeto se cancela al pulsar terreno libre.
                     const int speed=pending?4:1;
                     hero.stepGrid(speed);
                     if(!gap.rowing&&!atlas.gate.latched&&atlas.monkeyRoom==where){
-                        if(where==Location::Jungle)visit.mapStep(hero,speed);
+                        if(where==Location::Jungle)visit.mapStep(hero,speed,[&](int count){return atlas.caves.pick(count);});
                         else{
                             auto& tiny=visit.tiny;
                             int gapToHero=GroveVisit::distance(hero.pos,tiny.pos);

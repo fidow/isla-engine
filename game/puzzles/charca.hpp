@@ -103,11 +103,10 @@ struct RiverState {
     // SC 165 comparte el contador de saludos entre las salas de Isla Mono.
     void greet(Dialogue& text,int choice){
         CrackPuzzle::say(text,"pondHello");
-        if(talks>=8)CrackPuzzle::say(text,"pondHurry");
-        else{
-            CrackPuzzle::say(text,("pondTalk"+std::to_string(choice)).c_str());
-            ++talks;
-        }
+        // Var[355] se compara con signo y el incremento conserva 16 bits.
+        if(talks>=8&&talks<0x8000)CrackPuzzle::say(text,"pondHurry");
+        else CrackPuzzle::say(text,("pondTalk"+std::to_string(choice)).c_str());
+        talks=(talks+1)&0xffff;
     }
     void body(Verb order,Dialogue& text,int choice){
         if(order==Verb::Talk)greet(text,choice);

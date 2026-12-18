@@ -33,11 +33,6 @@ struct GroveVisit {
     // LF 21 LS 202 y 203. El objeto elegido sale del inventario al llegar al mono.
     static constexpr int bananas[]={273,274,275,298,299};
     unsigned delivered=0,offeredFruit=0;
-    unsigned seed=907;
-    int random(int n){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>8)%unsigned(n));
-    }
     static int distance(Point a,Point b){
         return std::max(std::abs(a.x-b.x),std::abs(a.y-b.y));
     }
@@ -62,7 +57,7 @@ struct GroveVisit {
         }
         actor.path={destination};
     }
-    void mapStep(const Actor& hero,int speed=1){
+    template<class Draw> void mapStep(const Actor& hero,int speed,Draw random){
         if(following&&fed<5&&outsideTrail()){
             following=false;mapWalk(tiny,{151,126});
         }
@@ -70,21 +65,23 @@ struct GroveVisit {
             if(distance(hero.pos,tiny.pos)>4&&(tiny.path.empty()||tiny.path.back()!=hero.pos))mapWalk(tiny,hero.pos);
             if(distance(hero.pos,tiny.pos)<=2)tiny.path.clear();
         }else if(tiny.path.empty()){
-            if(pause>0)--pause;
+            // LS 200 de la sala 2 espera al actor antes de sortear la demora.
+            if(pause<0)pause=3*((40+random(31))/6+1)-1;
+            else if(pause>0)--pause;
             else{
                 mapWalk(tiny,{149+random(5),124+random(5)});
-                pause=(40+random(31))/2;
+                pause=-1;
             }
         }
         tiny.stepGrid(following||fed==5?speed:1);
     }
-    void enter(Actor& hero){
+    void enter(Actor& hero,bool alternate){
         entrance=hero.pos;
         hero.pos=nearest(grove::scene.map,grove::approach279).point;
         hero.walk(grove::scene.map,{89,101});
         ape.pos={214,106};ape.facing=Left;ape.path.clear();ape.pose=0;
         following=fed==5;motion=following?Follow:Roam;
-        pause=16;variant=random(2)!=0;offer=None;
+        pause=16;variant=alternate;offer=None;
     }
     void leave(Actor& hero){
         hero.pos=entrance;hero.facing=Front;
@@ -129,7 +126,7 @@ struct GroveVisit {
         }
         hero.walk(grove::scene.map,p);
     }
-    void step(Actor& hero,Dialogue& text){
+    template<class Draw> void step(Actor& hero,Dialogue& text,Draw random){
         hero.step(8,2);ape.step(8,2);++frame;
         switch(motion){
             case Roam:
@@ -137,7 +134,7 @@ struct GroveVisit {
                 if(pause){--pause;break;}
                 ape.pose=0;
                 if(random(4))ape.walk(grove::scene.map,{100+random(121),100+random(21)});
-                else if(random(2)){ape.facing=random(2)?Left:Right;ape.pose=8;pause=22;}
+                else if(random(2)){ape.facing=random(2)?Left:Right;ape.pose=8;pause=22*3-1;}
                 else{motion=ToTree;ape.walk(grove::scene.map,{73,103});}
                 break;
             case ToTree:
