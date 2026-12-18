@@ -336,7 +336,7 @@ def verify(program=None):
         if n==200:n+=room
         if n in scripts:cpu.mem_write(BASE+i*8192,scripts[n])
     def display(cpu,addr,size,user):
-        nonlocal room
+        nonlocal room,until
         i=read(0x6000,1)
         n=read(0x60ca+2*i)
         if n==200:n+=room
@@ -344,16 +344,23 @@ def verify(program=None):
         target=None if n==57 and pc>=0x14bc else skip.get((n,pc))
         if pc==0 and n in (243,276,110,32):starts.append(n)
         if n==57:
+            if pc==0x142f:
+                # La frase de mejora reemplaza la última orden de SC 139.
+                length=lesson.index(0,pc+3)-pc-3
+                until=tick+(60+(9-level)*length+5)//6
+                word(0x7736,1)
             if pc in bridge:
                 target,room=bridge[pc]
                 rooms.append(room)
             if pc in (0x57b,0x1016):target=pc+5
             if pc in (0xb56,0xcec,0xde4,0x131e):
-                word(0x7730,int(pc==0xcec))
+                word(0x7730,int(pc!=0x131e))
                 target=pc+(4 if pc==0x131e else 5)
-            if pc in (0x34a,0x8c4,0xbbb,0xe44):
+            if pc in (0xb71,0xdff,0xf28,0xfe0,0xc6b):
+                chicken.append(pc)
+            if pc in menus and read(0x7730+386):
+                require(tick==voiceEnd+2 and read(0x7730+386)==chosen,'entrega de SC 14')
                 answers.append(pc)
-                word(0x7730+386,120)
         if target is not None:
             word(0x6f5a,target)
             cpu.reg_write(UC_X86_REG_IP,0x652a)
@@ -373,13 +380,26 @@ def verify(program=None):
     word(0x7756,6)
     level=6
     answers=[]
+    chicken=[]
+    menus=(0x34a,0x8c4,0xbbb,0xe44)
+    choices=[120,120,120,120,123,120,122,124,120]
+    voice=records[10,'SC_0014'][2][6:6+0x10a]+bytes([0xa0])
+    voiceEnd=-3
     moves.clear()
     hits.clear()
     starts=[]
     calls.clear()
     until=0
     for tick in range(500):
-        if tick>=until:word(0x7736,0)
+        # Una voz de tres ciclos. SC 14 espera en 00FE y cede dos veces.
+        if tick>voiceEnd+2 and read(0x6012) in menus:
+            require(not read(0x6053,1),'ranura de la voz')
+            chosen=choices[len(answers)]
+            install(1,14,voice,0xfe)
+            word(0x6242+34,chosen)
+            voiceEnd=tick+3
+            word(0x7736,1)
+        if tick>=max(until,voiceEnd):word(0x7736,0)
         if tick:
             word(0x2ed0,24)
             run(0x3e8,0x423)
@@ -387,13 +407,37 @@ def verify(program=None):
         if read(0x6012)==0x14bd:break
     require(read(0x6012)==0x14bd,'última estocada')
     require(rooms==[76,43,60,0,60,0,60],rooms)
-    require(answers==[0x34a,0x8c4,0x8c4,0x8c4,0xbbb,0xe44],answers)
-    require(starts==[243,32,276,276,32,32,32,32,32,110,110],starts)
+    require(answers==[0x34a]+[0x8c4]*3+[0xbbb]*2+[0xe44]*3,answers)
+    require(chicken==[0xb71,0xc6b,0xb71,0xdff,0xf28,0xfe0],chicken)
+    require(starts==[243,32,276,276]+[32]*8+[110,110],starts)
     require(read(0x7730+388)==70,'pago de 30')
-    require([m[1] for m in moves]==[1]*5+[2]*20+[1]*2,moves)
+    require([m[1] for m in moves]==[1]*5+[2]*20+[1]*5,moves)
     require(all(i==1 for t,i,n in calls) and calls,calls)
     require([t for t,s in hits]==[m[0]+j for m in moves for j in range(6)],hits)
     require(moves[24][0]-moves[5][0]==19*6,'ritmo de la máquina')
-    print('Desde la puerta hasta la última estocada. Seis respuestas, siete cargas y 27 ataques')
+    print('Desde la puerta hasta la última estocada. Nueve respuestas, siete cargas y 30 ataques')
+
+    # Reutilizar los bits 106 y 107 del pago y reiniciar los locales de SC 57.
+    # Desde el saludo 0108, comprobar dos negativas y una nueva visita.
+    for refusals in (2,0):
+        cpu.mem_write(DS+0x6052,bytes(20))
+        cpu.mem_write(DS+0x6240+34*4,bytes(34))
+        install(4,57,scripts[57],0x108)
+        chicken.clear()
+        starts.clear()
+        word(0x7736,0)
+        run(0x649c,0x64d7)
+        require(read(0x6012)==0xe44 and chicken==[0xdff],'regreso al menú de espada')
+        for attempt in range(refusals):
+            chosen=124
+            install(1,14,voice,0xfe)
+            word(0x6242+34,chosen)
+            voiceEnd=tick+1
+            for _ in range(3):
+                tick+=1
+                run(0x649c,0x64d7)
+            require(read(0x6012)==(0xe44 if attempt==0 else 0x1002),'rechazo de espada')
+        require(read(0x7730+388)==70 and len(starts)==1+min(refusals,1),'pago repetido')
+    print('Dos negativas cierran la puerta. Al volver se conservan los 70 doblones y reaparece el pollo')
 
 if __name__=='__main__':verify(sys.argv[1] if len(sys.argv)>1 else None)

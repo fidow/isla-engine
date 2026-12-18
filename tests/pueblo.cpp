@@ -1593,7 +1593,10 @@ static void checkTrainerDoor(const Coast& source){
     }
     CHECK(t.menu==M::Request&&!t.pages.empty()&&t.pages.current().text==gym::lines.at(gym::Cue::worm).front());
     game.skip();game.key('2');
-    CHECK(t.menu==M::Done&&!t.pages.empty());
+    CHECK(t.menu==M::Request&&t.answerPending&&!(t.topics&1));
+    game.click({80,100});
+    for(int i=0;i<6;++i)game.step();
+    CHECK(t.menu==M::Done&&!t.pages.empty()&&(t.topics&1));
     for(int i=0;i<12&&!t.pages.empty();++i)game.click({80,100});
     CHECK(t.menu==M::Closing&&t.coach.facing==Back);
     game.skip();
@@ -1660,15 +1663,22 @@ static void checkTrainerPortrait(Coast& game){
         game.step();
     };
     auto blink=[&](){for(int frame:{794,795,794,793})hold(frame);};
-    line(G::best,0);line(G::except,0);line(G::everyone,0);
+    line(G::best,0);
+    for(int t=0;t<6;++t){
+        CHECK(trainer.action()==T::Deliver&&!trainer.challenged);
+        game.click({120,70});
+        game.step();
+    }
+    CHECK(trainer.challenged);
+    line(G::except,0);line(G::everyone,0);
     hold(793);
     line(G::better,793);blink();line(G::you,793);
     hold(793);hold(796);
     {
         auto shortened=trainer;
-        shortened.skip(game.hero);
+        shortened.skip(game.hero,game.purse);
         CHECK(shortened.portraitFrame()==796&&shortened.pages.current().text==gym::lines.at(G::guts).front());
-        shortened.skip(game.hero);
+        shortened.skip(game.hero,game.purse);
         CHECK(shortened.pages.empty()&&shortened.menu==T::Menu::Resolve);
     }
     for(int i=0;i<3;++i)line(G::laugh,796,i);
@@ -2189,10 +2199,11 @@ static int traceWheels(){
     audio::Effects effects;
     Actor hero{guybrush,{134,123},Right};
     lesson.menu=T::Menu::Farmer;
+    Purse coins;
     lesson.sequence(T::RollIn,1);
     lesson.animateLesson(effects);
     for(int t=1;t<=T::rollDelay+26*T::cycle;++t){
-        lesson.step(hero,effects);
+        lesson.step(hero,effects,coins);
         if(t<=T::rollDelay||t%T::cycle)continue;
         auto& actor=lesson.device;
         std::cout<<actor.pos.x<<' '<<actor.pos.y<<' '<<int(actor.facing)<<' '<<lesson.rollSound;
@@ -5894,17 +5905,17 @@ int main(int argc,char** argv){
             Actor student{guybrush,{134,123},Right};
             audio::Effects audio;
             isla::ScriptRandom expected;
+            Purse coins;
             prompt.advance(student);
             for(int t=0;t<30;++t){
                 if(t%3==0)expected(2);
                 CHECK(prompt.record.scriptRandom==expected);
-                prompt.step(student,audio);
+                prompt.step(student,audio,coins);
             }
-            Purse coins;
             prompt.select(0,coins,true,true);
-            CHECK(!prompt.pages.empty()&&prompt.choiceTicks==0);
+            CHECK(!prompt.pages.empty()&&prompt.answerPending);
             auto chosen=prompt.record.scriptRandom;
-            prompt.step(student,audio);
+            prompt.step(student,audio,coins);
             CHECK(prompt.record.scriptRandom==chosen);
         }
     }
@@ -5912,17 +5923,47 @@ int main(int argc,char** argv){
     Purse savings;
     savings.balance=30;
     tuition.knocked=tuition.challenged=tuition.persuaded=true;
-    tuition.begin();tuition.skip(game.hero);
+    tuition.begin();tuition.skip(game.hero,savings);
     CHECK(tuition.options(30,false,false).front()==G::free);
+    CHECK(tuition.options(30,false,false,true).back()==G::chicken);
+    tuition.select(2,savings,false,false,true);
+    CHECK(tuition.answerPending==G::chicken);
+    tuition.skip(game.hero,savings);
+    CHECK(!tuition.paid&&savings.balance==30&&tuition.options(30,false,false,true).back()==G::chicken);
     savings.balance=31;
-    tuition.select(0,savings,false,false);tuition.skip(game.hero);
+    tuition.select(0,savings,false,false);
+    auto draw=tuition.record.scriptRandom;
+    const int duration=tuition.pages.current().duration+6;
+    for(int t=1;t<=duration;++t){
+        CHECK(!tuition.paid&&savings.balance==31);
+        tuition.step(game.hero,game.effects,savings);
+        if(t%3==0&&t<duration)draw(2);
+        CHECK(tuition.record.scriptRandom==draw);
+    }
+    CHECK(tuition.paid&&!tuition.answerPending&&savings.balance==1);
+    tuition.skip(game.hero,savings);
     CHECK(savings.balance==1&&tuition.options(1,false,false).front()==G::forgot);
-    tuition.select(0,savings,false,false);tuition.skip(game.hero);
+    tuition.select(0,savings,false,false);tuition.skip(game.hero,savings);
     CHECK(tuition.menu==gym::Training::Menu::Closing);
-    for(int t=0;t<gym::Training::turnSteps;++t)tuition.step(game.hero,game.effects);
+    for(int t=0;t<gym::Training::turnSteps;++t)tuition.step(game.hero,game.effects,savings);
     CHECK(!tuition.active());
-    tuition.begin();tuition.skip(game.hero);
+    tuition.begin();tuition.skip(game.hero,savings);
     CHECK(tuition.options(1,true,false).front()==G::inspect);
+    CHECK(tuition.options(1,true,false,true).back()==G::dead);
+    tuition.select(2,savings,true,false,true);
+    CHECK(tuition.answerPending==G::dead);
+    tuition.skip(game.hero,savings);
+    CHECK(tuition.options(1,true,false,true).size()==2&&tuition.shownChicken);
+    for(int attempt=0;attempt<2;++attempt){
+        tuition.select(1,savings,true,false);
+        CHECK(tuition.answerPending&&tuition.menu==gym::Training::Menu::Sword);
+        tuition.skip(game.hero,savings);
+        CHECK(tuition.refused&&tuition.paid&&savings.balance==1);
+    }
+    CHECK(tuition.menu==gym::Training::Menu::Closing);
+    for(int t=0;t<gym::Training::turnSteps;++t)tuition.step(game.hero,game.effects,savings);
+    tuition.begin();tuition.skip(game.hero,savings);
+    CHECK(!tuition.refused&&tuition.options(1,true,false,true).back()==G::dead);
     store::Shop broke;
     Purse wallet;
     wallet.balance=74;

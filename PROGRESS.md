@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.143 · Respuestas del maestro y pollo de goma
+
+[SC 14 entrega la respuesta](research/reloj_guiones.md#entrega-de-la-respuesta-y-segunda-visita) dos ciclos después de la voz. Hasta entonces el maestro espera y el saldo no cambia. El pollo permite dos respuestas adicionales. La negativa a mostrar la espada se recuerda durante la visita y el pago se conserva al volver.
+
+Windows superó las 18 pruebas. Chromium confirmó el gimnasio, ambas cartelas, sonido, guardado y migración. Los 503 cambios de sala y sus tiempos coinciden entre Windows y web en VGA y EGA. Se visitan las 87 ubicaciones. Cada recorrido necesitó un regreso menos a casa de Carla que en 0.62.142.
+
+Queda comparar los atajos de teclado cuando se ocultan opciones y la selección de puntos de paso del mirador.
+
 ## 0.62.142 · Espera de respuestas en el gimnasio
 
 [Los seis menús de SC 57](research/reloj_guiones.md#elecciones-del-gimnasio-y-estado-del-azar) avanzan el generador de azar cada ciclo de espera. Se conserva el estado al abandonar el gimnasio sin pagar. El ensayo continuo de la ruta de pago mantiene los seis ciclos por movimiento al pasar de la puerta a la clase con entradas y salidas de sala instrumentadas.

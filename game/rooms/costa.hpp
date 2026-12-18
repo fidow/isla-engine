@@ -65,7 +65,7 @@ class Coast : public Mirador {
     bool knowsMaster()const{return barTalk.memory.trials[0]!=tavern::Progress::Unknown;}
     void selectEast(int index){
         if(toll.active())toll.select(index,purse.balance,food);
-        else training.select(index,purse,shop.blade.paid,knowsMaster());
+        else training.select(index,purse,shop.blade.paid,knowsMaster(),voodoo.chicken);
     }
     void enterBridge(bool east){
         toll.enter(toll.paid?0:town.random(4));
@@ -2031,7 +2031,7 @@ class Coast : public Mirador {
         if(meeting.active())return layoutChoices(screen,meeting.options());
         if(prison.active())for(auto key:prison.options(estateState.raided&&!prison.exchanged))labels.push_back((grog::lines.contains(key)?grog::lines:jail::lines).at(key).front());
         else if(toll.active())for(auto key:toll.options(purse.balance,food))labels.push_back(toll.title(key,purse.balance));
-        else if(training.active())for(auto key:training.options(purse.balance,shop.blade.paid,knowsMaster()))labels.push_back(gym::lines.at(key).front());
+        else if(training.active())for(auto key:training.options(purse.balance,shop.blade.paid,knowsMaster(),voodoo.chicken))labels.push_back(gym::lines.at(key).front());
         else if(shop.active())for(auto key:shop.options(purse))labels.push_back(store::lines.at(key).front());
         else if(vendor.active())for(auto key:vendor.options(purse))labels.push_back(merchant::lines.at(key).front());
         else if(location==Location::Tent){
@@ -2976,7 +2976,7 @@ public:
         if(carla.active()){carla.skip(training.record,barTalk.memory);return;}
         if(road.active()){road.skip(training.record);finishRoad();return;}
         if(toll.active()){toll.skip();return;}
-        if(training.active()){training.skip(hero);syncLessonRoom();return;}
+        if(training.active()){training.skip(hero,purse);syncLessonRoom();return;}
         spadeSelected=false;
         if(excavation.active()){
             excavation.skip(effects);
@@ -3676,7 +3676,7 @@ public:
             if(toll.step(hero))toMap({171,135});
             return;
         }
-        if(training.active()){training.step(hero,effects);syncLessonRoom();return;}
+        if(training.active()){training.step(hero,effects,purse);syncLessonRoom();return;}
         if(location==Location::Bridge&&!toll.paid)toll.guard.step();
         if(excavation.active()){
             excavation.step(screen,effects);

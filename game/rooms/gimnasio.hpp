@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include "game/cinematics/cartelas.hpp"
 #include "game/rooms/isla.hpp"
 #include "game/rooms/esgrima.hpp"
@@ -24,7 +25,7 @@ struct Training {
     bool knocked=false,challenged=false,persuaded=false,paid=false,trained=false;
     static constexpr int signRead=16;
     int topics=0,repetitions=0;
-    bool refused=false;
+    bool refused=false,shownChicken=false;
     Dialogue pages;
     Actor coach{smirk,{136,89},Left,{}};
     Actor pupil{student,{134,123},Left,{}};
@@ -37,7 +38,7 @@ struct Training {
     }
     void begin(){
         using enum Cue;
-        repetitions=0;refused=false;choiceTicks=0;
+        repetitions=0;refused=shownChicken=false;choiceTicks=0;
         firstVisit=!knocked;
         knocked=true;knockTick=doorTicks=0;menu=Menu::Knocking;
         if(firstVisit)say(knock,true);
@@ -54,7 +55,7 @@ struct Training {
         else if(persuaded){say(back);say(offer);menu=Menu::Price;}
         else menu=challenged?Menu::Resolve:Menu::Request;
     }
-    std::vector<Cue> options(int balance,bool hasSword,bool knowsMaster)const{
+    std::vector<Cue> options(int balance,bool hasSword,bool knowsMaster,bool hasChicken=false)const{
         using enum Cue;
         if(!pages.empty())return {};
         std::vector<Cue> items;
@@ -71,21 +72,34 @@ struct Training {
                 break;
             case Menu::Price:
                 if(balance>30)items.push_back(pay);
-                items.push_back(free);items.push_back(wait);break;
-            case Menu::Sword:items={hasSword?inspect:forgot,refuse};break;
+                items.push_back(free);items.push_back(wait);
+                if(hasChicken)items.push_back(chicken);
+                break;
+            case Menu::Sword:
+                items={hasSword?inspect:forgot,refuse};
+                if(hasChicken&&!shownChicken)items.push_back(dead);
+                break;
             case Menu::Farmer:items={really,mother,glue,thinking};break;
             case Menu::Skewer:items={reallyAgain,motherAgain,glueAgain,cowAgain};break;
             default:break;
         }
         return items;
     }
-    void select(int n,Purse& purse,bool hasSword,bool knowsMaster){
+    std::optional<Cue> answerPending;
+    void select(int n,const Purse& purse,bool hasSword,bool knowsMaster,bool hasChicken=false){
         using enum Cue;
-        auto items=options(purse.balance,hasSword,knowsMaster);
+        auto items=options(purse.balance,hasSword,knowsMaster,hasChicken);
         if(n<0||n>=int(items.size()))return;
+        answerPending=items[n];
+        say(*answerPending,true);
+        // SC 14, 00FE–0105. Esperar al final de la voz y dos cesiones.
+        sequence(Deliver,2*cycle);
+    }
+    void deliver(Purse& purse){
+        using enum Cue;
+        auto key=*answerPending;
+        answerPending.reset();
         choiceTicks=0;
-        auto key=items[n];
-        say(key,true);
         switch(key){
             case train:case best:
                 if(key==best){say(except);say(everyone,true);}
@@ -101,6 +115,8 @@ struct Training {
                 say(offer);menu=Menu::Price;break;
             case right:menu=Menu::Done;break;
             case voice:topics|=8;say(force);menu=Menu::Done;break;
+            case chicken:say(rubber);say(more);break;
+            case dead:shownChicken=true;say(maybe);say(show);break;
             case free:say(wrong);say(more);break;
             case wait:say(coward);menu=Menu::Done;break;
             case pay:purse.change(0,30);paid=true;say(enough);say(show);menu=Menu::Sword;break;
@@ -122,7 +138,7 @@ struct Training {
     }
     // SC 57, 100F–14BC. Las acciones sincronizadas ocupan su lugar entre las réplicas.
     enum Action { Speech, WalkIn, Intro, DrawSword, Solo, Repeat, Reposition, Announce, Wait, Leave,
-                  RollIn, Drill, Improving, LastHit, FaceHold };
+                  RollIn, Drill, Improving, LastHit, FaceHold, Deliver };
     Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
     Action current=Speech;
     // SC 2 y OC 592 liberan sus ranuras. SC 98 termina antes de la consulta de SC 57.
@@ -286,6 +302,12 @@ struct Training {
     // SC 57, 1DC9–1DEA. Un ciclo con la puerta abierta y delay(30) a 60 Hz.
     static constexpr int outsidePause=isla::ScriptClock::delay(30);
     int outsideTicks=0;
+    void waitForChoice(){
+        if(!choiceTicks){
+            record.scriptRandom(2);
+            choiceTicks=cycle;
+        }
+    }
     void advance(Actor& hero){
         using enum Cue;
         if(!pages.empty())return;
@@ -293,10 +315,7 @@ struct Training {
         // sortea antes de ceder, aunque el valor no elija la respuesta.
         if(menu==Menu::Request||menu==Menu::Resolve||menu==Menu::Price||
            menu==Menu::Sword||menu==Menu::Farmer||menu==Menu::Skewer){
-            if(!choiceTicks){
-                record.scriptRandom(2);
-                choiceTicks=cycle;
-            }
+            waitForChoice();
         }else if(menu==Menu::Enter){
             menu=Menu::Farmer;
             lesson();
@@ -311,7 +330,7 @@ struct Training {
             else closeDoor();
         }
     }
-    void step(Actor& hero,audio::Effects& effects){
+    void step(Actor& hero,audio::Effects& effects,Purse& purse){
         if(choiceTicks>0)--choiceTicks;
         if(menu==Menu::ReturnOutside){
             if(++outsideTicks==cycle){
@@ -387,10 +406,21 @@ struct Training {
             if(age>=rollDelay&&device.path.empty())pages.advance();
         }else if(action()!=Leave||!pages.current().text.empty())pages.step();
         if(action()==Leave&&pages.current().text.empty()&&coach.path.empty())pages.advance();
+        if(answerPending){
+            if(pages.empty())deliver(purse);
+            else waitForChoice();
+        }
         advance(hero);
         if(insideGym()||current!=Speech)animateLesson(effects);
     }
-    void skip(Actor& hero){
+    void skip(Actor& hero,Purse& purse){
+        if(answerPending){
+            pages.clear();
+            deliver(purse);
+            pages.clear();
+            advance(hero);
+            return;
+        }
         if(menu==Menu::ReturnOutside||menu==Menu::Closing)return;
         // El override termina en 0744, justo antes de la última frase.
         if(int frame=portraitFrame();frame&&pages.remainingPages()>int(lines.at(Cue::guts).size())){
