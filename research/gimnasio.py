@@ -69,12 +69,22 @@ def main():
         (0xe8e,'187e01'),
         (0xffe,'1103f7 8080 07500200 2d0300 1c03 183a0e'),
         (0x100f,'723c 1a9c810100 5801 18750d 2d033c 01038c007b00 1103f8 2d013c 010143007b00'),
+        (0x1030,'1101f9 1e0186007b00 1e03c8007b00 ae0103 1103f4 8080'),
         (0x142c,'723c'),(0x14a3,'723c'),
         (0x1dc9,'722b 13010101ff 2d012b 0e015002 1101fa 80 07500200 1c03 1a13800100 2e1e0000'),
         (0x1e4b,'9a20000040 0a11010200ff 2c01 2c03 a0')
     ])
     check(10,'SC_0014',[(0,'48004002007800 f5054014001500'),(0x43,'a805402d00 c8f920066005402400'),
                         (0xe4,'38014078001f00 04014080001800'),(0x105,'9ac1000140')])
+
+    # Velocidad de arranque y escala de los dos tramos de SC 57.
+    from pasos import Original
+    vm = Original()
+    for start, target, xs in [(67,134,[74,82,90,98,106,114,122,130,134]),
+                              (140,200,[147,155,163,171,179,187,195,200])]:
+        path = list(vm.trace(start,123,target,123))[1:]
+        require([(x,y) for x,y,_,_ in path] == [(x,123) for x in xs], (start, path))
+    print('Entrada de Guybrush y el maestro en nueve y ocho ciclos de marcha')
 
     # Las llamadas indirectas se analizan aparte. No se infieren destinos del byte 0x3c.
     loads = set()

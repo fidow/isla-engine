@@ -53,9 +53,15 @@ La prueba comprueba los 82 pasos de la entrada y aísla cada disparo del efecto 
 
 SC 57, 1DAD–1E58, concede las dos parejas iniciales y devuelve al alumno al exterior en el punto de la puerta 592. Se muestra un ciclo de tres pasos con la puerta abierta y sin el instructor. Al cerrarla se reproduce el efecto 3, se activa el entrenamiento y se esperan 15 pasos del motor para representar delay(30). El mensaje final tiene dos páginas. Los controles se recuperan después de la segunda. La prueba nativa verifica el cambio visual, la reproducción única, la pausa y las dos páginas. La prueba web conserva la posición y la orientación al guardar y volver a cargar.
 
+## Entrada en la sala 60
+
+SC 57 en 100F carga la sala 60. En 101B–1047 coloca al maestro en (140,123) y a Guybrush en (67,123). Los destinos son (200,123) y (134,123). Con velocidad inicial de ocho píxeles por ciclo y escala 255, el maestro completa el trayecto en ocho ciclos y Guybrush en nueve. El guion espera al maestro, lo gira y cede dos veces antes de la primera frase. Los dos últimos ciclos se solapan con el final del recorrido del alumno. La prueba `gimnasio.py` ejecuta la rutina de desplazamiento original con esos extremos. La duración conjunta hasta la primera frase se infiere del guion, sin capturar el planificador de la escena completa.
+
+`Coast::syncLessonRoom` aplica el cambio de sala al avanzar por reloj, clic o salto. El alumno conserva su posición interior mientras el controlador de respuestas ocupa la entrada. Al volver a la sala 43, el registro de sala anterior contiene 60. La vista previa libre sigue siendo independiente. Las dos cartelas de tiempo, que en DOS usan temporalmente la sala 0, se dibujan como parte de la clase sin una ubicación nueva.
+
 ## Límites de la reconstrucción
 
-Los desplazamientos de la clase son lineales. La conversión de tiempos de la llamada y de la puerta no se ha contrastado con una captura de DOS. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. Desde 0.62.98 las órdenes, el ataque, la parada y el sonido avanzan los mismos registros que los viajeros y los duelos. Un movimiento fijo como el último golpe solo elige el sonido. Saltar páginas puede cambiar el número de llamadas. Falta comparar la duración de las órdenes y la secuencia completa con DOS.
+La entrada de la clase usa la marcha con restos en 16.16. Los desplazamientos posteriores de la máquina y del maestro siguen siendo lineales. La conversión de tiempos de la llamada y de la puerta no se ha contrastado con una captura de DOS. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. Desde 0.62.98 las órdenes, el ataque, la parada y el sonido avanzan los mismos registros que los viajeros y los duelos. Un movimiento fijo como el último golpe solo elige el sonido. Saltar páginas puede cambiar el número de llamadas. Falta comparar la duración de las órdenes y la secuencia completa con DOS.
 
 ## Las dos caras de la puerta y la prueba F8
 

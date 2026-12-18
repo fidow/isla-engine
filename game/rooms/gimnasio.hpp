@@ -5,6 +5,7 @@
 #include "game/objects/doblones.hpp"
 #include "game/dialogues/duelos.hpp"
 #include "engine/dialogue/dialogue.hpp"
+#include "engine/animation/walk.hpp"
 
 namespace lookout::gym {
 struct Training {
@@ -160,10 +161,20 @@ struct Training {
         smoke.renderActions(screen,0,255,0,portrait::smoke,0,colors.data());
         if(!pages.current().text.empty())screen.speech(pages.current().text,180,20,10);
     }
+    // SC 57, 101B–1047. El maestro llega tras ocho ciclos. Guybrush
+    // continúa andando durante el primero de los dos ciclos de espera.
+    isla::WalkCycle studentWalk,coachWalk;
+    void finishEntrance(){
+        pupil.path.clear();pupil.pos={134,123};pupil.walkFrame=-1;pupil.facing=Left;
+        coach.path.clear();coach.pos={200,123};coach.walkFrame=-1;coach.facing=Left;
+    }
     void lesson(){
         using enum Cue;
         current=Speech;orders.clear();repositioned=paired=false;
-        sequence(WalkIn,19);
+        studentWalk={};coachWalk={};
+        pupil.pos={67,123};pupil.facing=Right;pupil.path={{134,123}};
+        coach.pos={140,123};coach.facing=Left;coach.path={{200,123}};
+        sequence(WalkIn,10*cycle);
         for(auto& text:lines.at(louse))pages.say(Voice::Other,text,1,0,Intro);
         sequence(DrawSword,5);sequence(Solo,18);
         say(wow,false,1);say(waste,false,1);sequence(Repeat,12);
@@ -261,6 +272,7 @@ struct Training {
             lesson();
         }else if(menu==Menu::EndLesson){
             record.known.lesson();
+            coach.pos=approach592;
             hero.path.clear();hero.pos=approach592;hero.facing=Front;
             hero.pose=hero.tick=0;
             menu=Menu::ReturnOutside;outsideTicks=0;
@@ -323,7 +335,12 @@ struct Training {
             }
             return;
         }
-        coach.step();pupil.step();device.step();
+        if(action()==WalkIn){
+            studentWalk.step(pupil);coachWalk.step(coach);
+            if(coach.path.empty())coach.facing=Left;
+            if(pages.current().duration==1)finishEntrance();
+        }else{coach.step();pupil.step();}
+        device.step();
         if(portraitFrame())++smokeTick;
         if(action()==Announce&&current==Announce&&!effects.playing(sounds::effect0050))pages.advance();
         else pages.step();
@@ -336,7 +353,10 @@ struct Training {
         if(int frame=portraitFrame();frame&&pages.remainingPages()>int(lines.at(Cue::guts).size())){
             pages.clear();say(Cue::guts,false,frame);return;
         }
-        if(insideGym()){paired=true;orders.clear();}
+        if(insideGym()){
+            if(action()==WalkIn)finishEntrance();
+            paired=true;orders.clear();
+        }
         if(menu==Menu::Knocking||menu==Menu::StepAside||menu==Menu::Opening){
             if(!trained){
                 hero.path.clear();hero.pos=nearest(scene.map,aside).point;
@@ -380,13 +400,7 @@ struct Training {
         Actor studentFrame=pupil;
         Actor tutor=coach;tutor.pos={repositioned?210:200,123};
         if(a==Reposition)tutor.pos.x=std::min(210,200+4*age);
-        if(a==WalkIn){
-            studentFrame.pos.x=std::min(134,67+4*age);
-            tutor.pos.x=std::min(200,140+4*age);
-            if(a==WalkIn&&age<17)studentFrame.path.push_back({134,123});
-            if(a==WalkIn&&age<15){tutor.facing=Right;tutor.path.push_back({200,123});}
-            studentFrame.facing=Right;
-        }
+        if(a==WalkIn)tutor.pos=coach.pos;
         if(a==DrawSword){studentFrame.pose=12;studentFrame.tick=5*age;}
         if(striking()){
             studentFrame.pose=move.feet;studentFrame.tick=5*(age%6);

@@ -1617,14 +1617,14 @@ static void checkTrainerExitClick(Coast& game,gym::Training::Menu menu){
     // OC 713 en la sala 60. SC 57 mantiene SC 14 durante los dos menús.
     const auto& lesson=game.training;
     CHECK(lesson.menu==menu&&lesson.pages.empty()&&lesson.insideGym());
-    CHECK(game.location==Location::Gym&&!game.pending&&game.hero.path.empty());
+    CHECK(game.location==Location::GymInside&&!game.pending&&game.hero.path.empty());
     auto options=lesson.options(game.purse.balance,game.shop.blade.paid,
         game.barTalk.memory.trials[0]!=tavern::Progress::Unknown);
     CHECK(options.size()==4);
     auto pos=game.hero.pos;
     game.click({40,88});
     game.step();
-    CHECK(game.location==Location::Gym&&!game.pending&&game.hero.path.empty()&&game.hero.pos==pos);
+    CHECK(game.location==Location::GymInside&&!game.pending&&game.hero.path.empty()&&game.hero.pos==pos);
     CHECK(lesson.menu==menu&&lesson.pages.empty()&&!lesson.trained);
     CHECK(lesson.options(game.purse.balance,game.shop.blade.paid,
         game.barTalk.memory.trials[0]!=tavern::Progress::Unknown)==options);
@@ -3307,7 +3307,16 @@ int main(int argc,char** argv){
     choose(G::pay);
     CHECK(game.purse.balance==173&&game.training.paid);
     choose(G::inspect);
-    CHECK(game.training.insideGym());
+    CHECK(game.training.insideGym()&&game.location==GymInside&&game.previousRoom==Gym);
+    CHECK((game.hero.pos==Point{67,123}&&game.training.coach.pos==Point{140,123}));
+    CHECK(saveGame(game).empty());
+    for(int t=1;t<=30;++t){
+        game.step();
+        CHECK(game.location==GymInside&&game.hero.pos==game.training.pupil.pos);
+        CHECK(game.hero.pos.x==std::min(134,67+(t/3)*2040/256));
+        CHECK(game.training.coach.pos.x==std::min(200,140+(t/3)*2040/256));
+        CHECK(game.training.action()==(t==30?gym::Training::Intro:gym::Training::WalkIn));
+    }
     {
         using T=gym::Training;
         auto& lesson=game.training;
@@ -3371,6 +3380,7 @@ int main(int argc,char** argv){
         using T=gym::Training;
         auto& lesson=game.training;
         CHECK(lesson.menu==T::Menu::ReturnOutside&&!lesson.trained);
+        CHECK(game.location==Gym&&game.previousRoom==GymInside&&lesson.doorOpen);
         CHECK(game.hero.pos==gym::approach592&&game.hero.facing==Front&&game.hero.path.empty());
         game.draw();
         auto openPixels=std::make_unique<decltype(game.screen.pixels)>(game.screen.pixels);

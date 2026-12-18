@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.137 · Entrada y salida del gimnasio durante la partida
+
+La clase de esgrima carga la sala 60 y devuelve al alumno a la puerta 592 de la sala 43. [La marcha de entrada](research/gimnasio.md#entrada-en-la-sala-60) conserva las fracciones de movimiento de ambos actores. La puerta interior sigue sin aceptar órdenes durante las preguntas. F8 permite explorarla por separado.
+
+Los recorridos visitan 87 de 87 ubicaciones sin depuración. Los 499 cambios de sala coinciden en Windows y web con las dos paletas. Windows superó las 18 pruebas. Chromium verificó ambas cartelas, sonido, guardado y migración desde ISLA 8, que carecía de los registros de azar de los duelos.
+
+Queda comparar los movimientos posteriores de la máquina y la selección de puntos de paso del mirador.
+
 ## 0.62.136 · Inventario de guiones y órdenes invertidas
 
 Los [1.649 bloques](research/cobertura.csv) tienen alguna revisión. De los 1.152 con instrucciones, 1.141 están vinculados parcialmente a C++ y 11 solo gestionan recursos. Los otros 497 contienen datos o una terminación. Este recuento no mide la equivalencia funcional.

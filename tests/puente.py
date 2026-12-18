@@ -221,7 +221,9 @@ with sync_playwright() as pw:
     press('Escape')
     result=wait(43,lambda data:data[-50]=='1')
     assert result[3:6]==['136','89','2'],result
-    assert result[1]=='23' and result[-65:-60]==['130','130','0','0','0'],result
+    assert result[1]=='23' and result[-65:-61]==['130','130','0','0'],result
+    defeats,practice,first,second=map(int,result[-61].split(':'))
+    assert (defeats,practice)==(0,3) and all(0<n<=0xffffffff and n!=0x80000000 for n in (first,second))
     assert result[9]=='173' and not errors,(result,errors)
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
@@ -236,5 +238,9 @@ with sync_playwright() as pw:
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     load(43,int(result[3]),int(result[4]))
-    assert save(43).split()==result
+    # ISLA 8 tampoco conservaba los registros de azar de los duelos.
+    migrated=result.copy()
+    migrated[-61]='0'
+    assert save(43).split()==migrated
+    print('OK gimnasio, dos cartelas, sonido, guardado actual y migración de ISLA 8',flush=True)
     browser.close()

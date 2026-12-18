@@ -2625,6 +2625,18 @@ public:
     shipyard::Yard yard;
     bridge::Toll toll;
     gym::Training training;
+    // SC 57 carga el interior en 100F y recupera el exterior en 1DC9.
+    void syncLessonRoom(){
+        if(training.insideGym()){
+            if(location==Location::Gym)arrive(Location::GymInside,training.pupil.pos,training.pupil.pos);
+            hero.pos=training.pupil.pos;
+            hero.facing=training.action()==gym::Training::Intro?Right:training.pupil.facing;
+        }else if(location==Location::GymInside&&training.menu==gym::Training::Menu::ReturnOutside){
+            arrive(Location::Gym,gym::approach592,gym::approach592);
+            hero.facing=Front;
+            training.doorOpen=true;
+        }
+    }
     void previewGym(){
         food.outside=toll.paid=true;
         food.place[Kitchen::Fish]=Kitchen::Consumed;
@@ -2964,7 +2976,7 @@ public:
         if(carla.active()){carla.skip(training.record,barTalk.memory);return;}
         if(road.active()){road.skip(training.record);finishRoad();return;}
         if(toll.active()){toll.skip();return;}
-        if(training.active()){training.skip(hero);return;}
+        if(training.active()){training.skip(hero);syncLessonRoom();return;}
         spadeSelected=false;
         if(excavation.active()){
             excavation.skip(effects);
@@ -3155,7 +3167,9 @@ public:
             auto& pages=toll.active()?toll.pages:training.pages;
             if(!pages.empty()){
                 if(training.active()&&training.action()!=gym::Training::Speech&&training.action()!=gym::Training::Intro)return;
-                pages.advance();if(training.active())training.advance(hero);return;
+                pages.advance();
+                if(training.active()){training.advance(hero);syncLessonRoom();}
+                return;
             }
             for(const auto& item:choices())if(item.contains(p.y)){selectEast(item.index);return;}
             return;
@@ -3662,7 +3676,7 @@ public:
             if(toll.step(hero))toMap({171,135});
             return;
         }
-        if(training.active()){training.step(hero,effects);return;}
+        if(training.active()){training.step(hero,effects);syncLessonRoom();return;}
         if(location==Location::Bridge&&!toll.paid)toll.guard.step();
         if(excavation.active()){
             excavation.step(screen,effects);
