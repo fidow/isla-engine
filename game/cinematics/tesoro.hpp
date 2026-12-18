@@ -1,5 +1,6 @@
 #pragma once
 #include "game/cinematics/cartelas.hpp"
+#include "engine/graphics/camera.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/dialogue/dialogue.hpp"
 
@@ -39,9 +40,9 @@ struct Excavation {
         // La cámara y los rótulos no reinician el ciclo de la pala.
         if(actor.pose==2&&actor.tick%6==4)effects.play(sounds::effect0059);
         if(!pages.empty())return;
-        auto pan=[&](int target){
-            screen.camera+=std::clamp(target-screen.camera,-4,4);
-            return screen.camera==target;
+        auto pan=[&](int target,int delay=0){
+            int tick=elapsed-1-delay;
+            return tick>=0&&isla::FollowCamera::pan(screen.camera,target,tick);
         };
         auto continueDigging=[&](Phase next){phase=next;elapsed=0;};
         switch(phase){
@@ -53,7 +54,7 @@ struct Excavation {
                 actor.pos={395,140};continueDigging(Later);say(Cue::later);
             }break;
             case Later:continueDigging(PanRight);break;
-            case PanRight:if(elapsed>2&&pan(176))continueDigging(Deep);break;
+            case PanRight:if(pan(176,2))continueDigging(Deep);break;
             case Deep:if(elapsed>=91){
                 effects.stop(sounds::effect0059);
                 change(Bottom);

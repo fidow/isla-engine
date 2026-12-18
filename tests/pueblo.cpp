@@ -703,6 +703,25 @@ static void checkExcavation(Coast& game){
     using Phase=dig::Excavation::Phase;
     auto skipped=loadGame(saveGame(game));
     CHECK(skipped&&skipped->shop.spade.held);
+    {
+        auto saved=saveGame(game);
+        auto tag=saved.find(" @FOLLOW ");
+        CHECK(tag!=std::string::npos);
+        auto legacy=saved.substr(0,tag);
+        CHECK(loadGame(legacy+"\n"));
+        CHECK(!loadGame(legacy+" @FOLLOW 7 0 0\n"));
+        CHECK(!loadGame(legacy+" @FOLLOW 184 1 1\n"));
+        CHECK(!loadGame(legacy+" @FOLLOW 16 1 3\n"));
+        auto mid=loadGame(legacy+" @FOLLOW 96 1 2\n");
+        CHECK(mid&&mid->screen.camera==96);
+        auto resumed=loadGame(saveGame(*mid));
+        CHECK(resumed&&resumed->followCamera.tracking&&resumed->followCamera.wait==2);
+        for(int tick=0;tick<36;++tick){
+            mid->step();resumed->step();
+            CHECK(mid->screen.camera==resumed->screen.camera);
+        }
+        CHECK(mid->screen.camera==176);
+    }
     auto run=[](Coast& scene,bool skip){
         auto& dig=scene.excavation;
         auto& effects=scene.effects;
@@ -714,7 +733,7 @@ static void checkExcavation(Coast& game){
         scene.click({392-scene.screen.camera,110});
         for(int i=0;i<120&&!dig.active();++i)scene.step();
         CHECK(dig.active()&&saveGame(scene).empty());
-        int finish=0,putAway=0;
+        int finish=0,putAway=0,panTicks=0;
         bool digging=false,search=false,raise=false,lower=false,shovel=false;
         auto audible=[&]{
             for(int i=0;i<audio::sampleRate/30;++i)if(effects.sample()!=0)return true;
@@ -733,6 +752,10 @@ static void checkExcavation(Coast& game){
                             CHECK(!effects.playing(sounds::effect0059));
                         }
                     }
+                    break;
+                case Phase::PanLeft:
+                    CHECK(scene.screen.camera==176-8*((dig.elapsed+2)/3));
+                    ++panTicks;
                     break;
                 case Phase::Search:CHECK(dig.actor.pose==11);search=true;break;
                 case Phase::Raise:CHECK(dig.actor.pose==7);raise=true;break;
@@ -753,6 +776,7 @@ static void checkExcavation(Coast& game){
             }
             scene.step();
         }
+        CHECK(panTicks==(skip?0:67));
         CHECK(digging&&shovel&&finish==10&&putAway==7);
         CHECK(search!=skip&&raise!=skip&&lower!=skip);
         CHECK(!effects.playing(sounds::effect0059)&&!effects.playing(sounds::effect0060));

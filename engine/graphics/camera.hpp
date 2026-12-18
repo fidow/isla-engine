@@ -1,0 +1,33 @@
+#pragma once
+#include <algorithm>
+#include "engine/core/script_clock.hpp"
+
+namespace isla {
+// El borde izquierdo y la posición del actor se expresan en píxeles de sala.
+struct FollowCamera {
+    static constexpr int strip=8,center=160,period=ScriptClock::cycles(1);
+    bool tracking=false;
+    int wait=0;
+
+    static int initial(int x,int width){
+        return std::clamp(x/strip*strip-center,0,width-2*center);
+    }
+    void step(int& left,int x,int width){
+        if(wait){--wait;return;}
+        int column=x/strip-left/strip;
+        if(!tracking&&column>=10&&column<=30)return;
+        int target=initial(x,width);
+        int delta=std::clamp(target-left,-strip,strip);
+        left+=delta;
+        tracking=(left+center)/strip!=x/strip;
+        wait=period-1;
+    }
+    // Un desplazamiento ordenado espera un ciclo tras mostrar la última franja.
+    static bool pan(int& left,int target,int tick){
+        if(tick%period)return false;
+        if(left==target)return true;
+        left+=std::clamp(target-left,-strip,strip);
+        return false;
+    }
+};
+}

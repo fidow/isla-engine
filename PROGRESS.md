@@ -1,5 +1,15 @@
 # Estado del motor independiente
 
+## 0.62.122 · Seguimiento en el callejón y el tesoro
+
+La cámara conserva el encuadre mientras Guybrush se mantiene en las franjas 10 a 30. Al rebasarlas lo sigue en pasos de ocho píxeles. En ambas salas el guardado conserva la posición y la espera hasta el siguiente movimiento. Se corrigieron también los cuatro desplazamientos de la excavación.
+
+El [contraste de cámara](research/camara_actor.md) cubre 25.568 estados de seguimiento y 268 muestras de desplazamientos ordenados, incluida la salida de la espera. Se verificó la carga de partidas anteriores en el tesoro.
+
+Windows superó las 17 pruebas. Chromium confirmó el umbral entre X 247 y X 248, la recarga, el callejón y la excavación completa y con Escape. Se corrigió la comprobación de rótulos para utilizar la fuente 4 y su contorno. Los 495 cambios de sala y sus ciclos coinciden entre Windows y web en VGA y EGA y con 0.62.121.
+
+Queda comprobar el seguimiento en las demás salas anchas y comparar el audio de la polea.
+
 ## 0.62.121 · Cámara del laberinto
 
 Se midió el [desplazamiento de la sala 39](research/laberinto.md#reloj-de-la-cámara) en las dos direcciones. La cámara avanza ocho píxeles por ciclo durante 40 ciclos. Cada cruce ocupa 120 pasos del motor a 30 Hz, frente a los 20 anteriores. El editor local y C++ coinciden en 626 fotogramas con y sin el navegante.

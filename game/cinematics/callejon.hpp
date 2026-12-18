@@ -83,7 +83,6 @@ struct Encounter {
         }
     }
     void draw(Screen& s,const Actor& hero,int mouseY)const{
-        s.camera=std::clamp(hero.pos.x-160,0,24);
         s.palette=scene.colors;s.mask=scene.mask;s.background(scene.background,0);
         bool ego=!text.empty()&&text.current().voice==Voice::Player;
         if(phase>=Reveal)sheriff.render(s,0,255,false,!ego&&!text.empty());

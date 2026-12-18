@@ -1,0 +1,87 @@
+"""Compara el seguimiento en las salas 32 y 64 con la rutina original."""
+import subprocess
+import sys
+from struct import pack
+from unicorn import Uc,UC_ARCH_X86,UC_MODE_16
+from unicorn.x86_const import UC_X86_REG_CS,UC_X86_REG_DS,UC_X86_REG_SS,UC_X86_REG_IP,UC_X86_REG_SP
+from analizar import ROOT,unpack
+from bloques import index_disks,require
+
+DS=0x197b0
+def measure(pans):
+    code,_=unpack((ROOT/'MONKEY/MONKEY.EXE').read_bytes())
+    records=index_disks(ROOT/'MONKEY')
+    cpu=Uc(UC_ARCH_X86,UC_MODE_16)
+    cpu.mem_map(0,0x50000)
+    cpu.mem_write(0,code)
+    cpu.reg_write(UC_X86_REG_DS,DS>>4)
+    cpu.reg_write(UC_X86_REG_SS,0x3000)
+    def word(address,value):
+        cpu.mem_write(DS+address,pack('<H',value))
+    def read(address):
+        return int.from_bytes(cpu.mem_read(DS+address,2),'little')
+    def run(start,stop,limit=5000):
+        cpu.reg_write(UC_X86_REG_CS,0)
+        cpu.reg_write(UC_X86_REG_SP,0xf000)
+        cpu.emu_start(start,stop,count=limit)
+        return cpu.reg_read(UC_X86_REG_IP)
+    require(run(0x981,0x98d)==0x98d,'arranque')
+    require((read(0x1f9e),read(0x34aa))==(10,30),'umbrales')
+    word(0x7752,160)
+    word(0x7764,0)
+    word(0x7766,0)
+    for room,width,entry in ((32,344,38),(64,496,119)):
+        word(0x4f74,width//8)
+        word(0x7754,width-160)
+        word(0x4f78,room)
+        word(0x5be8,room)
+        word(0x3d1c,entry)
+        word(0x394a,0)
+        word(0x21dc,160)
+        word(0x3950,160)
+        cpu.mem_write(0x3f004,pack('<H',1))
+        require(run(0x865e,0x86ea)==0x86ea,'entrada')
+        require(read(0x4e5f)%256==2 and read(0x4ecf)%256==1,'seguimiento')
+        for left in range(0,width-319,8):
+            for active in (0,1):
+                for x in range(width):
+                    word(0x21dc,left+160)
+                    word(0x3950,left+160)
+                    word(0x394a,left//8)
+                    word(0x728c,active)
+                    word(0x3d1c,x)
+                    require(run(0x1570,0x16fe)==0x16fe,x)
+                    yield (width,left,active,x),(read(0x394a)*8,read(0x728c)%256)
+        print('Sala',room,'con',width,'píxeles de ancho')
+    script=records[64,'LS_0200'][2][7:]
+    word(0x6f5c,0x4000)
+    cpu.mem_write(0x40000,script)
+    for pc,target in ((0x48,160),(0x8a,336),(0x189,160),(0x1ee,336)):
+        require(script[pc:pc+3]==pack('<BH',0x12,target),pc)
+        word(0x729b,0x12)
+        word(0x6f5a,pc+1)
+        word(0x21dc,496-target)
+        word(0x394a,(336-target)//8)
+        require(run(0x85f8,0x860d)==0x860d,pc)
+        frames=[]
+        for i in range(1,23):
+            require(run(0x1570,0x16fe)==0x16fe,i)
+            require(read(0x394a)==(i if target==336 else 22-i),(pc,i))
+            frames.extend([(8*read(0x394a),0)]*3)
+        frames.append((target-160,1))
+        pans.append(((496,336-target,2,target-160),frames))
+    print('Cuatro barridos de 22 franjas en LS 200')
+
+if __name__=='__main__':
+    pans=[]
+    cases=list(measure(pans))
+    if len(sys.argv)>1:
+        data=''.join('%d %d %d %d\n'%inputs for inputs,_ in cases)
+        data+=''.join('%d %d %d %d\n'%inputs for inputs,_ in pans)
+        rows=subprocess.check_output([sys.argv[1]],input=data,text=True).splitlines()
+        expected_pans=[row for _,frames in pans for row in frames]
+        require(len(rows)==len(cases)+len(expected_pans),len(rows))
+        require([tuple(map(int,row.split())) for row in rows[len(cases):]]==expected_pans,'barridos')
+        for (inputs,expected),row in zip(cases,rows):
+            require(tuple(map(int,row.split()))==expected,(inputs,expected,row))
+        print('Coinciden',len(cases),'estados y',len(expected_pans),'pasos de barrido con C++')

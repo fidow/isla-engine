@@ -217,6 +217,8 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Clearing&&
        (game.hero.pos.x==228||game.screen.camera!=game.clearingCamera))
         out<<" @CLEARING "<<game.screen.camera<<' '<<game.clearingCamera;
+    if(game.followsHero())
+        out<<" @FOLLOW "<<game.screen.camera<<' '<<int(game.followCamera.tracking)<<' '<<game.followCamera.wait;
     if(!game.onIsland())game.writeTownOrder(out);
     if(game.townList&&!game.onIsland()&&!departure::onShip(game.location))out<<" @MELEELIST "<<game.townOffset();
     game.writeCargo(out);
@@ -1042,6 +1044,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         game->clearingCamera=goal;
         in>>std::ws;
     }
+    int savedFollow=-1;
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),7,"@FOLLOW")==0){
+        std::string tag;
+        auto& camera=game->followCamera;
+        if(!(in>>tag>>savedFollow>>camera.tracking>>camera.wait)||tag!="@FOLLOW")return {};
+        if(savedFollow<0||savedFollow%camera.strip||
+           camera.wait<0||camera.wait>=camera.period)return {};
+        in>>std::ws;
+    }
     if(!onIsland&&!readTownOrder())return {};
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),10,"@MELEELIST")==0){
         std::string tag;
@@ -1125,6 +1136,9 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         else if(game->road.count&&(game->barTalk.memory.allTrials()||game->trail.room()))return {};
     }
     game->screen.camera=std::clamp(pos.x-160,0,here.background.width-320);
+    if(savedFollow>=0&&(!game->followsHero()||savedFollow>here.background.width-320))return {};
+    if(game->followsHero())game->screen.camera=savedFollow<0?
+        game->followCamera.initial(pos.x,here.background.width):savedFollow;
     if(room==int(Location::Dock))game->screen.camera=game->dockCamera.target(pos.x,game->screen.camera);
     if(upperStreet)game->highArch.enter(pos.x,game->screen);
     if(room==19)game->screen.camera=game->stew.seen&&pos.x>=320?192:std::min(game->stew.cameraLimit(),game->screen.camera);

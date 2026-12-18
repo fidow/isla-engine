@@ -612,7 +612,7 @@ La prueba `python tests/astillero.py` utiliza un perfil temporal con las tres pr
 
 En el mapa de la isla, pulsa en el cruce al norte del pueblo. Para ir al fondo, pulsa en el hueco entre árboles en la parte superior de la escena. Para ir a izquierda o derecha, pulsa en el borde correspondiente. Entra por el fondo y usa «Coger» sobre las flores amarillas si quieres guardar un pétalo. Sin un mapa o guía el protagonista se niega a continuar desde este punto. El guía aún no está implementado.
 
-El mapa del inventario se puede consultar sin salir del bosque. La ruta completa es fondo, izquierda, derecha, izquierda, derecha, fondo, derecha, izquierda y fondo. En el claro, camina a la derecha y usa clic derecho para examinar el cartel, la placa y la X. Vuelve por el camino del fondo a la izquierda para regresar al mapa de la isla. Para cavar pulsa en la pala del inventario y luego sobre la X. La cámara se aparta mientras pasan las horas. Esc permite saltar la secuencia y recibir la camiseta. Puedes leerla desde el inventario. Vuelve al bar, cruza la cortina y habla con los tres piratas de la mesa. Elige la opción de mostrarles la recompensa para que reconozcan la prueba del tesoro.
+El mapa del inventario se puede consultar sin salir del bosque. La ruta completa es fondo, izquierda, derecha, izquierda, derecha, fondo, derecha, izquierda y fondo. En el claro, camina a la derecha y usa clic derecho para examinar el cartel, la placa y la X. Vuelve por el camino del fondo a la izquierda para regresar al mapa de la isla. Para cavar pulsa en la pala del inventario y luego sobre la X. La cámara se aparta mientras pasan las horas. Cada desplazamiento completo de la excavación cubre 176 píxeles en unos 2,2 segundos. Esc permite saltar la secuencia y recibir la camiseta. Puedes leerla desde el inventario. Vuelve al bar, cruza la cortina y habla con los tres piratas de la mesa. Elige la opción de mostrarles la recompensa para que reconozcan la prueba del tesoro.
 
 Edita la tienda en `game/rooms/tienda.hpp`, la excavación en `game/cinematics/tesoro.hpp` y los textos en `game/dialogues/tienda.json` y `game/dialogues/tesoro.json`. La prueba del tesoro pasa de conseguida a aceptada en `game/dialogues/taberna.hpp`.
 
@@ -931,6 +931,10 @@ El campo opcional `OPTIC` de la partida conserva el catalejo recogido (1), la le
 En la terraza, elige **Empujar** y pulsa sobre la mitad izquierda de «arte primitivo» para avanzar una posición. **Tirar** en ese lado retrocede. En la mitad derecha las acciones se invierten. Antes del primer giro, el botón derecho describe la escultura. Después repite el último sentido desde cualquiera de los lados. Al llegar al tope, prueba la acción contraria.
 
 Vuelve a mirar por el catalejo para ver qué ha cambiado. La terraza y la cumbre comparten las siete vistas. El guardado recuerda la posición y el último sentido. Las partidas anteriores al cambio empiezan en la posición 2, sin un giro previo.
+
+## Seguimiento de cámara
+
+En el callejón y el claro del tesoro puedes caminar por la zona central de la pantalla sin que se mueva el fondo. Si Guybrush rebasa esa zona, la cámara avanza en pasos de ocho píxeles hasta alcanzar su franja central o el borde de la sala. El guardado incluye el encuadre y el estado del seguimiento en el bloque opcional `@FOLLOW`. Al cargar una partida anterior sin ese bloque se reconstruye el encuadre a partir de la posición del personaje.
 
 ## Pistas de animación
 

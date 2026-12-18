@@ -137,6 +137,8 @@ class Coast : public Mirador {
         hero.pos=nearest(room().map,start).point;
         hero.walk(room().map,end);
         screen.camera=std::clamp(hero.pos.x-160,0,room().background.width-320);
+        followCamera={};
+        if(followsHero())screen.camera=followCamera.initial(hero.pos.x,room().background.width);
         if(dest==Location::Clearing){
             flags=clearing::Flags{};
             clearingCamera=clearing::cameraTarget(hero.pos.x,screen.camera);
@@ -2649,6 +2651,8 @@ public:
     }
     duel::carla::Visit carla;
     dig::Excavation excavation;
+    isla::FollowCamera followCamera;
+    bool followsHero()const{return location==Location::Alley||location==Location::Treasure;}
     bool spadeSelected=false,usingSpade=false;
     audio::Effects effects;
     int signTicks=0;
@@ -3377,7 +3381,15 @@ public:
         if(!visible)setDoor(service.open,false);
         service.afterWarning(town);
     }
-    void step(){trackInventory([&]{advanceScene();});}
+    void step(){
+        trackInventory([&]{advanceScene();});
+        if(!followsHero())return;
+        if(excavation.active()&&excavation.phase>=dig::Excavation::Phase::PanLeft){
+            followCamera={};
+            return;
+        }
+        followCamera.step(screen.camera,hero.pos.x,room().background.width);
+    }
     void finishPassageCutscene(){
         // SC 19, modo 1. La cubierta sigue limitada a la mitad derecha
         // tras el avistamiento. LS 201 (modo 2) no cambia orden ni cámara.
@@ -3825,7 +3837,7 @@ public:
             clearingCamera=clearing::cameraTarget(hero.pos.x,clearingCamera);
             if(hero.pos.x<228)circusDiscovered=true;
             screen.camera+=std::clamp(clearingCamera-screen.camera,-6,6);
-        }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::HighStreet||location==Location::Alley||location==Location::Treasure||location==Location::Master||location==Location::Dock||location==Location::Street||location==Location::Bar){
+        }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::HighStreet||location==Location::Master||location==Location::Dock||location==Location::Street||location==Location::Bar){
             int goal=location==Location::Bar?(hero.pos.x<320?0:320):std::clamp(hero.pos.x-160,0,room().background.width-320);
             if(location==Location::HighStreet)goal=highArch.camera(hero.pos.x);
             if(location==Location::Dock)goal=dockCamera.target(hero.pos.x,goal);

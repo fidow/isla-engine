@@ -11,20 +11,21 @@ root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/tesoro.json').read_bytes())
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0064.json').read_bytes())]
-glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 
-def text(label,x,y,color,center=True):
+def text(label,x,y,color,center=True,font=1):
+    glyphs=json.loads((assets/f'fonts/{font}.json').read_bytes())['glyphs']
     if center:
         width=sum(glyphs[ch]['w'] for ch in label)
         x=max(3,min(x-width//2,317-width))
     expected={}
-    with Image.open(assets/'fonts/1.png') as atlas:
+    with Image.open(assets/f'fonts/{font}.png') as atlas:
         for ch in label:
             g=glyphs[ch]
             for j in range(g['h']):
                 for i in range(g['w']):
-                    if atlas.getpixel((g['u']+i,g['v']+j)):
-                        expected[x+g['x']+i,y+g['y']+j]=palette[color]
+                    ink=atlas.getpixel((g['u']+i,g['v']+j))
+                    if ink:
+                        expected[x+g['x']+i,y+g['y']+j]=palette[0 if font==4 and ink==2 else color]
             x+=g['w']
     return expected
 
@@ -92,6 +93,30 @@ with sync_playwright() as pw:
     state[2:5]=['64','392','108']
     state[7]='1'
     state[164:166]=['1','1']  # Pala en el inventario y pagada.
+    # En la franja 30 la cámara sigue en cero. La 31 inicia el seguimiento.
+    probe=state.copy()
+    probe[3:5]=['160','110']
+    page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(probe)+'\n')
+    page.click('#load')
+    page.wait_for_timeout(800)
+    def frame(x,left):
+        until=monotonic()+6
+        while monotonic()<until:
+            page.wait_for_timeout(200)
+            result=save()
+            if result and result[3]==str(x) and '@FOLLOW' in result:
+                index=result.index('@FOLLOW')
+                if result[index+1:index+4]==[str(left),'0','0']:return
+        raise AssertionError((x,left,result))
+    frame(160,0)
+    click(247,110)
+    frame(247,0)
+    click(248,110)
+    frame(248,88)
+    page.click('#load')
+    page.wait_for_timeout(800)
+    frame(248,88)
+    print('Seguimiento del tesoro en X 247, X 248 y recarga',flush=True)
     for skip in (False,True):
         page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')
         page.click('#load')
@@ -107,13 +132,13 @@ with sync_playwright() as pw:
         sound(59)
         assert not save(),'Se permitió guardar durante la excavación'
         if skip:
-            visible('primer-rotulo',text(lines['later'][0],160,55,10),15)
+            visible('primer-rotulo',text(lines['later'][0],160,55,10,font=4),15)
             page.keyboard.press('Escape')
         else:
             visible('hallazgo',text(lines['shirt'][0],219,76,15),30)
-            visible('rotulo',text(lines['muchLater'][0],160,55,10),30)
+            visible('rotulo',text(lines['muchLater'][0],160,55,10,font=4),30)
             click(30,25)
-        # Los 44 pasos de regreso de la cámara separan el ruido de la
+        # Los 22 ciclos de regreso de la cámara separan el ruido de la
         # excavación del golpe final, también al saltar el primer rótulo.
         page.wait_for_timeout(400)
         silence()
