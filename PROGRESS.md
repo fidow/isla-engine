@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.139 · Ritmo de la clase de esgrima
+
+Los seis sonidos de cada movimiento se solicitan cada tres pasos. El alumno tarda cinco ciclos en desenvainar y espera un ciclo adicional al terminar el último ataque. [El ensayo del planificador](research/reloj_guiones.md) compara las siete esperas de la clase con dos órdenes de ejecución.
+
+Windows superó las 18 pruebas. Chromium confirmó las dos cartelas, sonido y guardado. Los 499 cambios de sala y sus tiempos coinciden entre Windows y web con las dos paletas. Frente a 0.62.138 se conserva el orden de las salas y los tiempos cambian por primera vez al llegar a casa de Carla. Las órdenes del maestro y los duelos del camino comparten el generador de azar.
+
+Queda medir el orden de las ranuras durante la clase y la selección de puntos de paso del mirador.
+
 ## 0.62.138 · Máquina de esgrima y salida del maestro
 
 El maestro se aparta y sale con la velocidad de la sala 60. La máquina espera a que acaben el desplazamiento y la pregunta de Guybrush. [La prueba de las ruedas](research/ruedas.py) contrasta las marcas de sonido, las posiciones y las capas del traje 107 con la edición DOS.

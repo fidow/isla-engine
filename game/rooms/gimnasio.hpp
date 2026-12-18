@@ -124,7 +124,11 @@ struct Training {
                   RollIn, Drill, Improving, LastHit, FaceHold };
     Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
     Action current=Speech;
+    // SC 57 se consulta antes de SC 98. Seis sonidos y un ciclo hasta detectar el fin.
+    static constexpr int exchangeSteps=7*cycle;
     int age=0;
+    int exchangeAge()const{return action()==LastHit?age:age%exchangeSteps;}
+    int exchangeTick()const{return 5*std::min(5,exchangeAge()/cycle);}
     bool paired=false;
     duel::Swordplay::Exchange move{};
     Dialogue orders;
@@ -176,8 +180,8 @@ struct Training {
         coach.pos={140,123};coach.facing=Left;coach.path={{200,123}};
         sequence(WalkIn,10*cycle);
         for(auto& text:lines.at(louse))pages.say(Voice::Other,text,1,0,Intro);
-        sequence(DrawSword,5);sequence(Solo,18);
-        say(wow,false,1);say(waste,false,1);sequence(Repeat,12);
+        sequence(DrawSword,5*cycle);sequence(Solo,3*exchangeSteps);
+        say(wow,false,1);say(waste,false,1);sequence(Repeat,2*exchangeSteps);
         say(yesCoach,false,1);sequence(Reposition,4*cycle);say(know,false,1);say(introduce,false,1);
         pages.say(Voice::Other,lines.at(Cue::machine).front(),1,150,Announce);
         sequence(Wait,isla::ScriptClock::delay(30));
@@ -185,13 +189,13 @@ struct Training {
         sequence(Leave,1); // Esperar al maestro si la lectura es rápida.
         sequence(RollIn,1); // Esperar a que llegue la máquina.
         say(horror,true,2);say(attack,false,2);
-        sequence(Drill,20*6);
-        pages.say(Voice::Other,U"",3,1,Wait);
-        say(hours,false,3);
+        sequence(Drill,20*exchangeSteps);
+        pages.say(Voice::Other,U"",3,cycle,Wait);
+        say(hours,false,3);sequence(Wait,cycle);
         auto& betterLine=lines.at(improving).front();
-        pages.say(Voice::Other,betterLine,2,0,Improving,6);
-        pages.say(Voice::Other,U"",3,1,Wait);
-        say(later,false,3);sequence(LastHit,6);
+        pages.say(Voice::Other,betterLine,2,0,Improving,exchangeSteps);
+        pages.say(Voice::Other,U"",3,cycle,Wait);
+        say(later,false,3);sequence(LastHit,exchangeSteps+cycle);
         for(auto line:{learned,secret,fighting,anyPirate,cut,timing,practiceNow,well,farmer})say(line,false,2);
     }
     bool striking()const{
@@ -272,11 +276,11 @@ struct Training {
                 orders.say(Voice::Other,calls[draw(5)]);
             }
         }
-        if(age%6==0){
-            bool fixed=a==Repeat||a==LastHit||(a==Solo&&age==12);
+        if(exchangeAge()==0){
+            bool fixed=a==Repeat||a==LastHit||(a==Solo&&age==2*exchangeSteps);
             move=duel::Swordplay::exchange(fixed?3:1+draw(6),draw);
         }
-        duel::Swordplay::strike(effects,draw(4));
+        if(exchangeAge()<6*cycle&&age%cycle==0)duel::Swordplay::strike(effects,draw(4));
     }
     // SC 57, 1DC9–1DEA. Un ciclo con la puerta abierta y delay(30) a 60 Hz.
     static constexpr int outsidePause=isla::ScriptClock::delay(30);
@@ -430,9 +434,9 @@ struct Training {
         auto a=action();
         Actor studentFrame=pupil;
         Actor tutor=coach;
-        if(a==DrawSword){studentFrame.pose=12;studentFrame.tick=5*age;}
+        if(a==DrawSword){studentFrame.pose=12;studentFrame.tick=5*(age/cycle);}
         if(striking()){
-            studentFrame.pose=move.feet;studentFrame.tick=5*(age%6);
+            studentFrame.pose=move.feet;studentFrame.tick=exchangeTick();
         }
         if(a==WalkIn||a==Intro)studentFrame.facing=Right;
         studentFrame.render(screen,0,255,false,player,a==WalkIn||a==Intro?&hero.costume:nullptr,striking()?move.blade:0);
@@ -443,7 +447,7 @@ struct Training {
                 machineFrame.render(screen,0,255,false,false,&rolling().suit);
                 return;
             }
-            if(striking()){machineFrame.pose=move.opponent;machineFrame.tick=5*(age%6);}
+            if(striking()){machineFrame.pose=move.opponent;machineFrame.tick=exchangeTick();}
             machineFrame.render(screen,0,255,false,false,nullptr,striking()?move.parry:0);
         }else{
             tutor.render(screen,0,255,false,talking&&!player);

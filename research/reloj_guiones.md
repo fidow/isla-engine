@@ -32,3 +32,9 @@ Ejecutar `python -B research/reloj_embarque.py build/isla-windows-x64/Release/pr
 De las 49 páginas, siete pierden un espacio al cambiar de línea. Son la oferta inicial, la segunda página de la negativa, el manual, el regalo, la oportunidad de Otis, el atraque de Carla y el equipaje de Meathook. En la oferta inicial hay 77 bytes, 76 glifos visibles y dos líneas de 43 y 33 caracteres. En el nivel 6 el contador dura 288 unidades, equivalentes a 144 pasos de simulación.
 
 En 00DF, 02BE, 02D1, 0307 y 04CF aparecen las esperas de 120, 180, 120, 60 y 30 unidades. Con el planificador normal de seis unidades por ciclo equivalen a 63, 93, 63, 33 y 18 pasos. La espera de guion termina al pasar de cero, mientras que el mensaje se agota al llegar a cero. La prueba C++ comprueba el cruce del umbral del saludo, los límites exactos de la salpicadura y la pausa del manual. El contador de una página puede quedar interrumpido antes por un clic o por otra orden de texto.
+
+## Clase de esgrima
+
+El ensayo de SC 57 arranca en 10DB, 10FB, 11CA, 11E0, 13EF, 1469 y 14B1 con SC 98 en 020D. Sustituye la instrucción posterior a cada espera por una cesión para registrar el ciclo de llegada. Mantiene la cesión adicional de 14BB. Las 14 combinaciones de punto de inicio y orden de ranuras conservan seis solicitudes de sonido en los ciclos 0 a 5.
+
+Si SC 57 se procesa primero, detecta la terminación en el ciclo 7. En el orden inverso la detecta en el 6. La última frase llega en el 8 o el 7 respectivamente. La prueba aísla las esperas y no determina qué ranuras asigna la partida completa.

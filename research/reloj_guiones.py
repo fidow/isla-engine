@@ -55,7 +55,7 @@ def verify():
     def load_script(cpu,addr,size,user):
         i=read(0x6000,1)
         word(0x7704,0)
-        word(0x7706,(BASE>>4)+0x100*i)
+        word(0x7706,(BASE>>4)+0x200*i)
         cpu.reg_write(UC_X86_REG_IP,0x65a6) # retf
     cpu.hook_add(UC_HOOK_CODE,load_script,begin=0x65b8,end=0x65b8)
     cpu.mem_write(DS+0x6052,bytes(20))
@@ -68,7 +68,7 @@ def verify():
     cpu.mem_write(DS+0x44e3,b'\x00')
     def install(i,number,s,pc):
         slot(i,number)
-        cpu.mem_write(BASE+i*4096,s)
+        cpu.mem_write(BASE+i*8192,s)
         word(0x6002+4*i,pc)
         word(0x6004+4*i,0)
         cpu.mem_write(DS+0x6066+4*i,bytes(4))
@@ -109,5 +109,23 @@ def verify():
     install(1,62,pier,0x46)
     run(0x649c,0x64d7)
     countdown(1,120,6)
+
+    lesson=records[43,'SC_0057'][2][6:]
+    require(lesson[0x10ac:0x10b1]==bytes([0x80])*5,'desenvainar')
+    for pc in (0x10db,0x10fb,0x11ca,0x11e0,0x13ef,0x1469,0x14b1):
+        extra=int(pc==0x14b1)
+        end=pc+10+extra
+        for parent,actor in [(1,2),(2,1)]:
+            cpu.mem_write(DS+0x6052,bytes(20))
+            hits.clear()
+            # Detener el padre al alcanzar la instrucción siguiente.
+            install(parent,57,lesson[:end]+bytes([0x80]),pc)
+            install(actor,98,child,0x20d)
+            for tick in range(10):
+                run(0x649c,0x64d7)
+                if read(0x6002+4*parent)==end+1:break
+            require(tick==(7 if parent<actor else 6)+extra,(hex(pc),tick))
+            require([t for t,s in hits]==list(range(6)) and all(38<=s<=41 for t,s in hits),hits)
+            print('SC 57',hex(pc),'ranuras',parent,actor,'ciclos',tick)
 
 if __name__=='__main__':verify()

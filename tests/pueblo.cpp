@@ -3342,7 +3342,7 @@ int main(int argc,char** argv){
         using T=gym::Training;
         auto& lesson=game.training;
         game.effects=audio::Effects{};
-        int strikes=0,solo=0,last=0;
+        int strikes=0,solo=0,last=0,contacts=0;
         bool announced=false;
         int rollSteps=0,rollSounds=0,depart=0,shift=0;
         for(int i=0;i<5100&&!lesson.pages.empty();++i){
@@ -3350,7 +3350,7 @@ int main(int argc,char** argv){
             game.step();
             if(lesson.action()==T::LastHit){
                 // El último ataque y su parada son fijos. Solo se elige el sonido.
-                before(4);
+                if(lesson.age<18&&lesson.age%3==0)before(4);
                 CHECK(lesson.record.scriptRandom==before);
             }
             if(lesson.action()==T::Announce)announced|=game.effects.playing(sounds::effect0050);
@@ -3386,8 +3386,17 @@ int main(int argc,char** argv){
             }
             if(lesson.striking()){
                 game.draw();
-                CHECK(game.effects.playing(sounds::effect0038)||game.effects.playing(sounds::effect0039)||
-                      game.effects.playing(sounds::effect0040)||game.effects.playing(sounds::effect0041));
+                bool hit=false;
+                for(auto sound:{&sounds::effect0038,&sounds::effect0039,&sounds::effect0040,&sounds::effect0041}){
+                    if(game.effects.playing(*sound)){
+                        CHECK(!hit);
+                        hit=true;
+                        game.effects.stop(*sound);
+                    }
+                }
+                int phase=lesson.action()==T::LastHit?lesson.age:lesson.age%21;
+                CHECK(hit==(phase<18&&phase%3==0));
+                if(hit&&lesson.action()!=T::Improving)++contacts;
                 if(lesson.action()==T::Drill){
                     CHECK(lesson.age==strikes&&!lesson.orders.empty());
                     auto& calls=gym::lines.at(G::drillOrders);
@@ -3401,7 +3410,7 @@ int main(int argc,char** argv){
                 }
             }
         }
-        CHECK(announced&&shift==12&&depart>=72&&rollSteps==111&&rollSounds==9&&solo==30&&strikes==120&&last==6);
+        CHECK(announced&&shift==12&&depart>=72&&rollSteps==111&&rollSounds==9&&solo==105&&strikes==420&&last==24&&contacts==156);
     }
     CHECK(game.training.pages.empty());
     checkTrainerExitClick(game,gym::Training::Menu::Farmer);
