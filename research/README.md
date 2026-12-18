@@ -56,7 +56,7 @@ El [contraste con los ocho discos](bloques.md) distingue 466 objetos sin verbos 
 
 `python research/viajes.py` ejecuta la lectura de las 157 órdenes `loadRoomWithEgo` de los discos hasta 7B87, justo antes del cambio de sala. Contrasta las 156 órdenes con argumentos fijos y prueba la orden indirecta de SC 118 con los 26 pares de entrada y sala de las transiciones directas. Comprueba los parámetros de marcha y coteja las coordenadas y la orientación de cada objeto de llegada con los JSON. Las salas virtuales del bosque usan los objetos de la sala 58. También se comprueban las ocho cesiones de SC 43 y la condición que coloca al mono en la explanada si Guybrush sigue allí.
 
-Con el argumento `build/isla-windows-x64/Release/prueba_isla.exe` se compara además el trayecto del motor para OC 64, 733 y 78. Los cuatro recorridos suman 84 ciclos de marcha. OC 78 incluye la [bienvenida del poblado](aldea.md#entrada-desde-el-norte) y la entrada libre. La comprobación de parámetros por sí sola no ejecuta el cambio completo de sala ni las condiciones anteriores a cada llamada.
+Con el argumento `build/isla-windows-x64/Release/prueba_isla.exe` se compara además el trayecto del motor para OC 64, 733 y 78. Los cuatro recorridos suman 84 ciclos de marcha. OC 78 incluye la [bienvenida del poblado](aldea.md#la-bienvenida) y la entrada libre. Las 190 muestras incluyen 88 del protagonista y 102 de los anfitriones. La sonda verifica también cuándo imprime LS 213 la primera frase. La comprobación de parámetros por sí sola no ejecuta el cambio completo de sala ni las condiciones anteriores a cada llamada.
 
 ### Agrupación por comportamiento
 

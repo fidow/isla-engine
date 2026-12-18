@@ -3123,9 +3123,11 @@ int main(int argc,char** argv){
     for(int path=0;path<4;++path){
         island=create(destinations[GuideStart]);
         island->landing.atlas.home.withHerman=path%2;
-        grant(*island,5);run(60);
+        grant(*island,5);run(65);
         auto& t=island->landing.atlas.tribe;
         auto& d=island->landing.text;
+        if(t.choosing()||!d.empty())return 821;
+        run(1);
         if(!t.choosing()||d.empty())return 211;
         island->key('1');
         if(t.favor.topic!=Favor::Opening)return 212;

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.198 · La bienvenida del poblado
+
+El portavoz comienza a hablar mientras Guybrush termina de acercarse. Los tres anfitriones siguen las zonas transitables. La [prueba de viajes](research/aldea.md#la-bienvenida) compara 190 muestras con las rutas de DOS y usa el planificador original para verificar el comienzo de la primera frase en el paso 66. Guybrush llega en el paso 102.
+
+Windows superó las 20 pruebas. Los dos finales coinciden en Windows y web con VGA y EGA. Se mantienen las 87 ubicaciones y las 178 conexiones. Los cambios de entrada y bienvenida desde 0.62.196 añaden 134 pasos a cada recorrido.
+
 ## 0.62.197 · Entrada al poblado
 
 Al llegar desde el norte, Guybrush sigue la pendiente y se puede interrumpir su marcha. Si salen a recibirlo, cambia el destino tras el primer ciclo. La [prueba de viajes](research/README.md#viajes-con-guybrush) coteja con DOS 84 ciclos de cuatro rutas, incluidas las dos de la explanada. Queda medir el momento de la primera frase de los anfitriones.

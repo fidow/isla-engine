@@ -3,12 +3,58 @@ import json
 from struct import pack, unpack_from
 import subprocess
 import sys
-from unicorn.x86_const import UC_X86_REG_DI, UC_X86_REG_BP
+from unicorn import UC_HOOK_CODE
+from unicorn.x86_const import UC_X86_REG_IP, UC_X86_REG_DI, UC_X86_REG_BP
 
 from marcha import Original, ROOT, prepare, begin_order, order, require
 from profundidad import table
 from reloj_mirador import DS, message_clock
 from sonda_cuevas import project
+
+
+def first_line(walk_ticks):
+    cpu, records, run, word, _ = message_clock()
+    segments = {214: 0x4000, 213: 0x4100}
+    for script, segment in segments.items():
+        cpu.mem_write(segment*16, records[25, f'LS_{script:04}'][2][7:])
+
+    def number():
+        return word(0x60ca+2*(word(0x6000) & 255))
+
+    def load(uc, *_):
+        cpu.mem_write(DS+0x7704, pack('<HH', 0, segments[number()]))
+        uc.reg_write(UC_X86_REG_IP, 0x65a6)
+
+    # Se omiten el plano, la colocación ya medida y el dibujo del texto.
+    # El planificador ejecuta la espera, el lanzamiento de LS 213 y sus pausas.
+    heard = []
+
+    def dispatch(uc, *_):
+        pc = word(0x6f5a)-1
+        key = number(), pc
+        if key == (213, 7):
+            heard.append(tick)
+            uc.reg_write(UC_X86_REG_IP, 0x64d7)
+            return
+        skip = {(214, 7): 0x43, (214, 0x46): 0x47, (213, 0): 5}
+        if key in skip:
+            cpu.mem_write(DS+0x6f5a, pack('<H', skip[key]))
+            uc.reg_write(UC_X86_REG_IP, 0x652a)
+
+    cpu.hook_add(UC_HOOK_CODE, load, begin=0x65b8, end=0x65b8)
+    cpu.hook_add(UC_HOOK_CODE, dispatch, begin=0x6526, end=0x6526)
+    cpu.mem_write(DS+0x6052, bytes(20))
+    for addr, value in ((0x6053, 2), (0x60b7, 2), (0x4e00, 200), (0x4f78, 25), (0x4dcf, 2)):
+        cpu.mem_write(DS+addr, bytes([value]))
+    for addr, value in ((0x60cc, 214), (0x6006, 6), (0x6008, 0), (0x32d2, 1),
+                        (0x7756, 6), (0x7740, 13), (0x7732, 1)):
+        cpu.mem_write(DS+addr, pack('<H', value))
+    for tick in range(0, 150, 3):
+        cpu.mem_write(DS+0x4dd3, bytes([2 if tick < 3+walk_ticks else 0]))
+        run(0x649c, 0x64d7)
+        if heard:
+            return heard[0]
+    raise ValueError('LS 213 no habló')
 
 
 def transitions():
@@ -69,6 +115,7 @@ def transitions():
     require(welcome[0x3c:0x47] == bytes.fromhex('9e 01 00 b5 01 88 00 ae 01 05 c0'),
             'destino de Guybrush y espera del actor 5')
     require(records[25, 'LS_0213'][2][12:14] == bytes([0x80])*2, 'inicio LS 213')
+    hosts = []
     # LS 214 coloca a los tres anfitriones antes de darles las órdenes.
     for index in range(3):
         actor = 5-index
@@ -80,8 +127,15 @@ def transitions():
         goal = unpack_from('<hh', welcome, walk+2)
         frames = list(march(25, actor, start, 1, goal))
         require(len(frames) == 20 and frames[-1][2:4] == goal, (actor, frames))
-    print('LS 214, marcha aislada de los tres anfitriones a velocidad 8/2, 19 ciclos cada uno')
-    return [r for r in direct if r['destino'] in (12, 25)]
+        for facing in (0, 2, 3):
+            alternate = list(march(25, actor, start, facing, goal))
+            require([f[:4] for f in frames] == [f[:4] for f in alternate], (actor, facing))
+        hosts.append(frames)
+
+    require(welcome[0x47:0x4a] == bytes.fromhex('0a d5 ff'), 'inicio de LS 213')
+    require(records[25, 'LS_0213'][2][14:16] == bytes([0x14, 5]), 'voz del portavoz')
+    speech = first_line(hosts[0][-1][1])
+    return [r for r in direct if r['destino'] in (12, 25)], hosts, speech
 
 
 def walk_in(row, welcome=False):
@@ -128,7 +182,7 @@ def march(scene, actor_id, start, facing, target, welcome=False):
 
 
 if __name__ == '__main__':
-    entries = transitions()
+    entries, hosts, speech = transitions()
     if len(sys.argv) > 1:
         result = subprocess.check_output([sys.argv[1], '--entradas-plaza'], text=True)
         expected = [frame for row in sorted(entries, key=lambda e: e['objeto']) if row['destino'] == 12 for frame in walk_in(row)]
@@ -138,7 +192,13 @@ if __name__ == '__main__':
         for welcome, cycles in ((False, 27), (True, 34)):
             frames = list(walk_in(village, welcome))
             require(len(frames) == cycles+1, (welcome, len(frames)))
-            expected.extend(frames)
+            for frame in frames:
+                expected.append(frame)
+                tick = frame[1]
+                if welcome and tick:
+                    for path in hosts:
+                        actor, _, x, y, _ = path[min(tick//3-1, len(path)-1)]
+                        expected.append((actor, tick, x, y, int(tick >= speech)))
         for frame, line in zip(expected, result.splitlines(), strict=True):
             require(frame == tuple(map(int, line.split())), (frame, line))
-        print('OK cuatro entradas en la explanada y el poblado, ciclos de marcha', len(expected)-4)
+        print('OK cuatro entradas y tres anfitriones, muestras', len(expected), 'primera frase', speech)

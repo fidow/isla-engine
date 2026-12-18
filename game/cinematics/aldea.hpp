@@ -29,13 +29,34 @@ struct VillageVisit {
         gesturing=gesturing<0?2:pick(3);
         gestureTicks=(2+pick(4))*30;
     }
+    // LS 214. Las tres rutas dependen solo de la geometría del poblado.
+    static const std::vector<Point>& hostRoute(int index){
+        static const auto routes=[]{
+            std::array<std::vector<Point>,3> paths;
+            for(int i=0;i<3;++i){
+                auto start=nearest(village::scene.map,{230-25*i,136}).point;
+                Actor host{villagers,start,Right,{}};
+                isla::RoomWalk walk;
+                walk.reset(host,village::scene);
+                walk.go(host,village::scene,{380-25*i,i?136+2*i:135});
+                paths[i].push_back(start);
+                while(walk.moving(host)){
+                    walk.step(host,village::scene);
+                    paths[i].push_back(host.pos);
+                }
+            }
+            return paths;
+        }();
+        return routes[index];
+    }
+    static constexpr int hostStart=3;
+    static int hostArrival(int index){return hostStart+int(hostRoute(index).size())-1;}
     Point hostPosition(int index)const{
         int x=380-index*25;
         int y=index?136+index*2:135;
         if(phase==GivingGuide)return {x-delivery.offset(index),index==1?138:140};
         if(phase==Welcome){
-            int t=std::min(clock,50);
-            return {x-150+3*t,136+(y-136)*t/50};
+            return hostRoute(index)[std::clamp(clock,hostStart,hostArrival(index))-hostStart];
         }
         if(phase==Withdraw){
             int distance=clock*4;
@@ -196,18 +217,20 @@ struct VillageVisit {
             }
             return busy();
         }
+        if(entry){
+            entry->step(hero,village::scene);
+            if(phase==Welcome&&clock==hostStart)entry->go(hero,village::scene,{437,136});
+        }
         switch(phase){
             case GivingGuide:
                 if(delivery.step(hero,text)){guide=true;begin(Free);}
                 break;
             case Welcome:
-                if(entry){
-                    // LS 214 cede un ciclo antes de cambiar el destino.
-                    entry->step(hero,village::scene);
-                    if(clock==3)entry->go(hero,village::scene,{437,136});
-                }else hero.step(8,2);
-                if(clock>=50&&hero.path.empty()){
-                    hero.facing=Left;begin(Favor);favor.start(text,favor.shipLost);
+                if(!entry)hero.step(8,2);
+                // LS 214 espera al portavoz. LS 213 cede dos veces antes de hablar.
+                if(clock>=hostArrival(0)+6){
+                    if(!entry)hero.facing=Left;
+                    begin(Favor);favor.start(text,favor.shipLost);
                 }
                 break;
             case Favor:
@@ -419,10 +442,10 @@ struct VillageVisit {
         int who=text.empty()?-1:text.current().pose;
         Point speaker=hero.pos;
         int ink=15;
-        if(l==L::Village&&(phase==Welcome||phase==Favor||phase==Withdraw||phase==GivingGuide||(!busy()&&(hostsPresent()||(guide&&!text.empty()&&who>=3&&who<=5))))){
+        if(l==L::Village&&((phase==Welcome&&clock>=hostStart)||phase==Favor||phase==Withdraw||phase==GivingGuide||(!busy()&&(hostsPresent()||(guide&&!text.empty()&&who>=3&&who<=5))))){
             for(int i=0;i<3;++i){
                 Point p=hostPosition(i);
-                bool walking=phase==Welcome||phase==Withdraw||(phase==GivingGuide&&delivery.moving());
+                bool walking=(phase==Welcome&&clock<hostArrival(i))||phase==Withdraw||(phase==GivingGuide&&delivery.moving());
                 bool talking=who==5-i||(!busy()&&text.empty()&&gesturing==i);
                 int pose=walking?12-i*5:talking?14-i*5:i==2?5:13-i*5;
                 if(who==5-i){speaker=p;ink=i==0?12:i==1?7:14;}

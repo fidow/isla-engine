@@ -1546,6 +1546,16 @@ static void villageEntries(bool trace){
         for(;tick<300;++tick){
             if(trace&&tick%3==0)
                 std::cout<<78<<' '<<tick<<' '<<hero.pos.x<<' '<<hero.pos.y<<' '<<int(hero.facing)<<std::endl;
+            if(welcome){
+                CHECK(land.text.empty()==(tick<66));
+                if(tick==66)CHECK(tribe.phase==tribe.Favor&&!hero.path.empty());
+                if(trace&&tick%3==0&&tick>=3){
+                    for(int i=0;i<3;++i){
+                        auto p=tribe.hostPosition(i);
+                        std::cout<<5-i<<' '<<tick<<' '<<p.x<<' '<<p.y<<' '<<!land.text.empty()<<std::endl;
+                    }
+                }
+            }
             if(!land.atlas.entryWalk)break;
             land.step(hero,game->location);
         }
