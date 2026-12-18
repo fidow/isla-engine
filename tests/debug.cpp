@@ -2800,16 +2800,23 @@ int main(int argc,char** argv){
                 if(!hit||hit->id!=o.id||m.door(o.id))return 49;
                 if(!observed.at(o.id)){observed[o.id]=true;++count;}
                 auto& text=island->landing.text;
-                m.inspect(d,isla::Verb::Walk,o.approach,text);
+                const auto floor=isla::nearest(m.map,o.approach).point;
+                for(int dx:{-17,-16,0,16,17})for(int dy:{-17,-16,0,16,17}){
+                    m.inspect(d,isla::Verb::Walk,{floor.x+dx,floor.y+dy},text);
+                    bool rejected=!d.walkToCursor&&(std::abs(dx)>16||std::abs(dy)>16);
+                    if(text.empty()==rejected||(!text.empty()&&text.current().text!=lines.at("mazeTooFar")[0]))return 149;
+                    text.clear();
+                }
+                m.inspect(d,isla::Verb::Walk,floor,text);
                 if(!text.empty())return 50;
-                m.inspect(d,isla::Verb::Take,o.approach,text);
+                m.inspect(d,isla::Verb::Take,floor,text);
                 if(text.empty()||text.current().text!=lines.at(m.mushroom(o.id)?"mazeLeaveMushroom":"mazeLeaveDetail")[0])return 51;
                 text.clear();
                 m.inspect(d,isla::Verb::Look,{0,0},text);
                 if(text.empty()||((text.current().text==lines.at("mazeTooFar")[0])==d.walkToCursor))return 52;
                 text.clear();
                 int before=m.lastDetail;
-                m.inspect(d,isla::Verb::Look,o.approach,text);
+                m.inspect(d,isla::Verb::Look,floor,text);
                 if(text.empty())return 53;
                 if(m.mushroom(o.id)&&(before!=m.lastDetail||text.current().text!=
                     lines.at(o.id==Caves::MushroomWest?"mazeMushroomWest":"mazeMushroomEast")[0]))return 54;

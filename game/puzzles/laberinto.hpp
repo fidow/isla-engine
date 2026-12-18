@@ -113,9 +113,13 @@ struct Catacombs {
         for(auto& d:details)if(d.object.id==id)return &d;
         return nullptr;
     }
+    // getDist (70A0) recibe la posición del objeto ajustada al suelo por AC42.
+    static int scriptDistance(Point a,Point b){
+        return std::max(std::abs(a.x-b.x),std::abs(a.y-b.y));
+    }
     void inspect(const Detail& d,Verb order,Point from,Dialogue& text){
         int id=d.object.id;
-        if(!d.walkToCursor&&distance2(from,d.object.approach)>16*16){
+        if(!d.walkToCursor&&scriptDistance(from,nearest(map,d.object.approach).point)>16){
             VillageVisit::say(text,"mazeTooFar");return;
         }
         if(order==Verb::Walk)return;
@@ -390,7 +394,7 @@ struct Catacombs {
         if(!o)return 4;
         // LS 207, 0058–009C. Solo las cuatro cuevas móviles usan getDist.
         Point dest=destination(*o);
-        if(mobile(target)&&std::max(std::abs(dest.x-from.x),std::abs(dest.y-from.y))<=25)
+        if(mobile(target)&&scriptDistance(from,dest)<=25)
             return Back;
         // 009F–00AD. El actor 10 mira al 11 tras tres cesiones del guion.
         Actor probe{navigator,from,Front,route(map,from,dest)};

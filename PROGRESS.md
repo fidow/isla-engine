@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.167 · Alcance de los objetos del laberinto
+
+SC 2 permite actuar a 16 píxeles en ambos ejes a la vez. Se usa el punto de acceso ajustado al suelo y se conserva la excepción de los objetos que permiten caminar al cursor. La [comprobación de la rutina original](research/laberinto.md#alcance-de-los-detalles) cubre 4.225 posiciones.
+
+Windows superó las 20 pruebas. Los dos recorridos principales conservan las mismas salas y ciclos que en 0.62.166 en Windows y web con VGA y EGA. Se verificaron 58 entradas al laberinto. Queda comparar la marcha y la espera de los actores auxiliares al elegir puertas.
+
 ## 0.62.166 · Los seis órdenes de reclutamiento
 
 La [prueba de tripulaciones](docs/motor.md#seis-órdenes-de-reclutamiento) juega doce partidas desde el mirador hasta el desenlace sin saltos de depuración. Reclutar primero a Meathook cubre la entrada al interludio del barco desde la costa. Se comprueba la vuelta al mapa o a la calle alta según el primer recluta.
