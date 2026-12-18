@@ -740,6 +740,8 @@ Abre la puerta a la derecha del bar, entra y selecciona una jarra y el barril de
 
 En `Coast::arrive`, `previousRoom` guarda la sala lógica de origen. Por ejemplo, la entrada a la taberna distingue la cocina del muelle. `entryObject` identifica la entrada en los claros del bosque y vale cero si la llamada no especifica un objeto. Ambos valores describen la transición y se consumen al entrar. No se necesitan para reanudar una partida detenida en el claro. `clearSentence` descarta la orden pendiente y sus objetos sin quitar nada del inventario.
 
+En el gimnasio selecciona con las teclas 1 a 4 de arriba abajo o pulsa sobre el texto. Las opciones empiezan en la altura 145 y se separan ocho píxeles. La pregunta sobre dónde vive la Sword Master requiere haber oído hablar de ella. La broma sobre la voz del maestro se ofrece una sola vez, aunque elijas otra respuesta.
+
 Si llevas el pollo de goma, puedes ofrecerlo como pago y también enseñarlo cuando te pidan la espada. El maestro te lo devuelve en ambos casos. Puedes volver a ofrecerlo como pago, pero solo enseñarlo como arma una vez por visita. Si te niegas dos veces a mostrar la espada, la puerta se cierra. Al volver, el maestro recuerda que pagaste.
 
 El maestro recibe tu elección seis pasos después de terminar la frase de Guybrush. Un clic adelanta la frase y conserva esa pausa. Escape salta el intercambio y aplica la elección una sola vez.

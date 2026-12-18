@@ -1547,6 +1547,69 @@ static void checkTrainerKnocks(Coast& game){
         CHECK(std::equal(expected->pixels.begin(),expected->pixels.begin()+320*140,game.screen.pixels.begin()));
     }
 }
+static void checkTrainerKeys(const Coast& source){
+    using G=gym::Cue;
+    using M=gym::Training::Menu;
+    auto visit=loadGame(saveGame(source));
+    CHECK(visit);
+    auto& game=*visit;
+    auto& t=game.training;
+    t.begin();game.skip();
+    auto verify=[&](std::initializer_list<G> expected){
+        game.draw();
+        game.click({1,144});
+        CHECK(!t.answerPending);
+        auto restore=[&,visible=t.voiceVisible](){
+            t.pages.clear();
+            t.answerPending.reset();
+            t.voiceVisible=visible;
+        };
+        int n=0;
+        for(auto cue:expected){
+            int y=145+8*n;
+            int width=game.screen.textWidth(gym::lines.at(cue).front());
+            CHECK(width>0&&width<=320);
+            game.click({width,y});
+            CHECK(!t.answerPending);
+            game.click({width-1,y+7});
+            CHECK(t.answerPending==cue);
+            restore();
+            game.key(char('1'+n));
+            CHECK(t.answerPending==cue);
+            restore();
+            ++n;
+        }
+        game.key(char('1'+n));
+        CHECK(!t.answerPending);
+    };
+    verify({G::best,G::cold,G::cigar});
+    game.barTalk.memory.trials[0]=tavern::Progress::Explained;
+    verify({G::train,G::cold,G::where,G::cigar});
+    game.key('3');game.skip();
+    verify({G::train,G::cold,G::cigar});
+    game.key('1');game.skip();
+    verify({G::yes,G::right,G::voice});
+    game.key('1');game.skip();
+    verify({G::insist,G::right});
+    game.key('2');game.skip();
+    for(int i=0;i<6;++i)game.step();
+    CHECK(!t.active());
+    t.begin();game.skip();
+    verify({G::yes,G::right});
+    t.menu=M::Price;
+    game.purse.balance=30;
+    game.voodoo.chicken=true;
+    verify({G::free,G::wait,G::chicken});
+    game.purse.balance=31;
+    verify({G::pay,G::free,G::wait,G::chicken});
+    t.menu=M::Sword;
+    game.shop.blade.paid=false;
+    verify({G::forgot,G::refuse,G::dead});
+    game.shop.blade.paid=true;
+    verify({G::inspect,G::refuse,G::dead});
+    game.key('3');game.skip();
+    verify({G::inspect,G::refuse});
+}
 static void checkTrainerDoor(const Coast& source){
     using T=gym::Training;
     using M=T::Menu;
@@ -3351,6 +3414,7 @@ int main(int argc,char** argv){
     CHECK(game.training.topics&gym::Training::signRead);
     save();
     checkTrainerDoor(game);
+    checkTrainerKeys(game);
     {
         auto visit=loadGame(saveGame(game));
         CHECK(visit);

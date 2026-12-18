@@ -25,7 +25,7 @@ struct Training {
     bool knocked=false,challenged=false,persuaded=false,paid=false,trained=false;
     static constexpr int signRead=16;
     int topics=0,repetitions=0;
-    bool refused=false,shownChicken=false;
+    bool refused=false,shownChicken=false,voiceVisible=false;
     Dialogue pages;
     Actor coach{smirk,{136,89},Left,{}};
     Actor pupil{student,{134,123},Left,{}};
@@ -38,7 +38,7 @@ struct Training {
     }
     void begin(){
         using enum Cue;
-        repetitions=0;refused=shownChicken=false;choiceTicks=0;
+        repetitions=0;refused=shownChicken=voiceVisible=false;choiceTicks=0;
         firstVisit=!knocked;
         knocked=true;knockTick=doorTicks=0;menu=Menu::Knocking;
         if(firstVisit)say(knock,true);
@@ -63,12 +63,12 @@ struct Training {
             case Menu::Request:
                 items.push_back(knowsMaster?train:best);
                 if(!(topics&1))items.push_back(cold);
-                if(!(topics&2))items.push_back(where);
+                if(knowsMaster&&!(topics&2))items.push_back(where);
                 if(!(topics&4))items.push_back(cigar);
                 break;
             case Menu::Resolve:
                 items={repetitions?insist:yes,right};
-                if(!(topics&8))items.push_back(voice);
+                if(voiceVisible)items.push_back(voice);
                 break;
             case Menu::Price:
                 if(balance>30)items.push_back(pay);
@@ -90,6 +90,7 @@ struct Training {
         using enum Cue;
         auto items=options(purse.balance,hasSword,knowsMaster,hasChicken);
         if(n<0||n>=int(items.size()))return;
+        voiceVisible=false;
         answerPending=items[n];
         say(*answerPending,true);
         // SC 14, 00FE–0105. Esperar al final de la voz y dos cesiones.
@@ -114,7 +115,7 @@ struct Training {
                 if(!(topics&signRead)){say(signQuestion);topics|=signRead;}
                 say(offer);menu=Menu::Price;break;
             case right:menu=Menu::Done;break;
-            case voice:topics|=8;say(force);menu=Menu::Done;break;
+            case voice:say(force);menu=Menu::Done;break;
             case chicken:say(rubber);say(more);break;
             case dead:shownChicken=true;say(maybe);say(show);break;
             case free:say(wrong);say(more);break;
@@ -303,6 +304,11 @@ struct Training {
     static constexpr int outsidePause=isla::ScriptClock::delay(30);
     int outsideTicks=0;
     void waitForChoice(){
+        // SC 57, 084E–0858. El tema se agota al ofrecerlo por primera vez.
+        if(menu==Menu::Resolve&&!answerPending&&!(topics&8)){
+            topics|=8;
+            voiceVisible=true;
+        }
         if(!choiceTicks){
             record.scriptRandom(2);
             choiceTicks=cycle;

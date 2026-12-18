@@ -2031,7 +2031,11 @@ class Coast : public Mirador {
         if(meeting.active())return layoutChoices(screen,meeting.options());
         if(prison.active())for(auto key:prison.options(estateState.raided&&!prison.exchanged))labels.push_back((grog::lines.contains(key)?grog::lines:jail::lines).at(key).front());
         else if(toll.active())for(auto key:toll.options(purse.balance,food))labels.push_back(toll.title(key,purse.balance));
-        else if(training.active())for(auto key:training.options(purse.balance,shop.blade.paid,knowsMaster(),voodoo.chicken))labels.push_back(gym::lines.at(key).front());
+        else if(training.active()){
+            for(auto key:training.options(purse.balance,shop.blade.paid,knowsMaster(),voodoo.chicken))
+                labels.push_back(gym::lines.at(key).front());
+            return layoutChoices(screen,labels,145,8,320);
+        }
         else if(shop.active())for(auto key:shop.options(purse))labels.push_back(store::lines.at(key).front());
         else if(vendor.active())for(auto key:vendor.options(purse))labels.push_back(merchant::lines.at(key).front());
         else if(location==Location::Tent){
@@ -2424,12 +2428,12 @@ private:
             std::fill(screen.pixels.begin()+320*start,screen.pixels.end(),0xff000000);
             for(const auto& item:layout){
                 int y=item.y;
-                bool tent=location==Location::Tent;
-                bool selected=tent?item.overText(screen,actions.cursor):item.contains(actions.cursor.y);
-                int color=selected?14:tent?2:11;
-                if(!tent)screen.label(std::u32string(1,U'1'+item.index),{1,y},color);
+                bool scriptMenu=location==Location::Tent||training.active();
+                bool selected=scriptMenu?item.overText(screen,actions.cursor):item.contains(actions.cursor.y);
+                int color=selected?14:scriptMenu?2:11;
+                if(!scriptMenu)screen.label(std::u32string(1,U'1'+item.index),{1,y},color);
                 for(const auto& row:item.rows){
-                    screen.label(row,{tent?0:13,y},color);
+                    screen.label(row,{scriptMenu?0:13,y},color);
                     y+=item.rowHeight;
                 }
             }
@@ -3171,7 +3175,7 @@ public:
                 if(training.active()){training.advance(hero);syncLessonRoom();}
                 return;
             }
-            for(const auto& item:choices())if(item.contains(p.y)){selectEast(item.index);return;}
+            for(const auto& item:choices())if(training.active()?item.overText(screen,p):item.contains(p.y)){selectEast(item.index);return;}
             return;
         }
         if(excavation.active()){excavation.pages.advance();return;}

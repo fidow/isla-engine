@@ -24,7 +24,7 @@ En la [travesía](research/travesia.md) hay que comparar la nube, el sueño y el
 
 En los cambios de sala queda por comprobar el estado de los verbos durante las secuencias que no usan `Coast::arrive` y el momento exacto del primer paso en el bosque.
 
-En el [gimnasio](research/gimnasio.md) se han contrastado los [veinte intercambios](research/reloj_guiones.md#veinte-intercambios-con-la-máquina) de la máquina. El ensayo desde SC 2 conserva la tabla de ranuras durante nueve elecciones con SC 14. Incluye la oferta del pollo, el pago y el rechazo a mostrar la espada. Falta contrastar los atajos de teclado con los verbos visibles cuando se omiten opciones. Queda por comparar el ritmo de la llamada con DOS y comprobar la respuesta al intentar el cierre de la puerta exterior al salir desde F8.
+En el [gimnasio](research/gimnasio.md) se han contrastado los [veinte intercambios](research/reloj_guiones.md#veinte-intercambios-con-la-máquina) de la máquina. El ensayo desde SC 2 conserva la tabla de ranuras durante nueve elecciones con SC 14. Incluye la oferta del pollo, el pago y el rechazo a mostrar la espada. Se han contrastado las teclas y alturas de [17 menús](research/reloj_guiones.md#teclas-y-filas-del-gimnasio). Falta medir los límites exactos del puntero en DOS. Queda por comparar el ritmo de la llamada con DOS y comprobar la respuesta al intentar el cierre de la puerta exterior al salir desde F8.
 
 La [cárcel](research/carcel.md) conserva las tres antorchas al guardar. Falta comparar la duración audible del efecto 47 y la animación del traje de vertido con el original.
 

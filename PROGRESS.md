@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.144 · Opciones visibles del maestro
+
+Las opciones del gimnasio se colocan en filas de ocho píxeles desde la altura 145. [El ensayo de 17 menús](research/reloj_guiones.md#teclas-y-filas-del-gimnasio) registra las teclas consecutivas aunque se oculten respuestas. Se ofrece la pregunta sobre la Sword Master solo si Guybrush la conoce y la broma sobre la voz desaparece después de su primera aparición.
+
+Windows superó las 18 pruebas. Chromium confirmó los píxeles de tres menús consecutivos, la elección con ratón, ambas cartelas, sonido y guardado. Los 503 cambios de sala de los dos finales mantienen los tiempos anteriores en Windows y web con las dos paletas.
+
+Queda medir el límite del puntero en DOS y la selección de puntos de paso del mirador.
+
 ## 0.62.143 · Respuestas del maestro y pollo de goma
 
 [SC 14 entrega la respuesta](research/reloj_guiones.md#entrega-de-la-respuesta-y-segunda-visita) dos ciclos después de la voz. Hasta entonces el maestro espera y el saldo no cambia. El pollo permite dos respuestas adicionales. La negativa a mostrar la espada se recuerda durante la visita y el pago se conserva al volver.

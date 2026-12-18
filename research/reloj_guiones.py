@@ -293,6 +293,9 @@ def verify(program=None):
     import re
     scripts={}
     skip={}
+    menuRows=[]
+    owned={391,402}
+    options=set()
     def add(number,room,name):
         key=room,name
         data=records[key][2]
@@ -300,6 +303,11 @@ def verify(program=None):
         path=next((ROOT/'src/salas').glob(f'*/LE/LF_{room:04d}/**/{name}.sc'))
         lines=re.findall(r'^([0-9A-F]{4}): *(.*)$',path.read_text('latin1'),re.M)
         for (addr,op),(after,_) in zip(lines,lines[1:]):
+            if number==57 and op.startswith('VerbOps') and 'Key(Var[229])' in op:
+                pc=int(addr,16)
+                require(lesson[pc:pc+9]==h('fa6400450000e40002') and
+                        lesson[int(after,16)-5:int(after,16)]==h('0692e500ff'),op)
+                options.add(pc)
             if op.startswith(('print','WaitForActor','WaitForMessage','ActorOps','animateCostume','walkActor','putActor','drawObject','setState','startSound','InitCharset','VerbOps','Userput','Cursor','cutscene','endCutscene','endOverride','Resource','RoomColor','lights','doSentence','setOwnerOf','setObjectName')):
                 skip[number,int(addr,16)]=int(after,16)
     for n in (5,6,7,11,12,17,32):add(n,10,f'SC_{n:04d}')
@@ -343,7 +351,10 @@ def verify(program=None):
         pc=read(0x6f5a)-1
         target=None if n==57 and pc>=0x14bc else skip.get((n,pc))
         if pc==0 and n in (243,276,110,32):starts.append(n)
+        if n==32 and pc==0:menuRows.append([])
         if n==57:
+            if pc in options:
+                menuRows[-1].append(tuple(read(0x7730+2*j) for j in (100,228,229)))
             if pc==0x142f:
                 # La frase de mejora reemplaza la última orden de SC 139.
                 length=lesson.index(0,pc+3)-pc-3
@@ -354,7 +365,7 @@ def verify(program=None):
                 rooms.append(room)
             if pc in (0x57b,0x1016):target=pc+5
             if pc in (0xb56,0xcec,0xde4,0x131e):
-                word(0x7730,int(pc!=0x131e))
+                word(0x7730,int((402 if pc==0xcec else 391) in owned and pc!=0x131e))
                 target=pc+(4 if pc==0x131e else 5)
             if pc in (0xb71,0xdff,0xf28,0xfe0,0xc6b):
                 chicken.append(pc)
@@ -417,6 +428,14 @@ def verify(program=None):
     require(moves[24][0]-moves[5][0]==19*6,'ritmo de la máquina')
     print('Desde la puerta hasta la última estocada. Nueve respuestas, siete cargas y 30 ataques')
 
+    # Teclas consecutivas aunque los números de verbo no lo sean.
+    def check_keys(expected):
+        require(len(menuRows)==len(expected),menuRows)
+        for rows,verbs in zip(menuRows,expected):
+            require(rows==[(verb,145+8*j,49+j) for j,verb in enumerate(verbs)],rows)
+    check_keys([[120,121,123],[120,121,122],[120,121],[120,121],
+                [120,121,122,123],[120,121,122,123],[120,124,122],[120,124],[120,124]])
+    menuRows.clear()
     # Reutilizar los bits 106 y 107 del pago y reiniciar los locales de SC 57.
     # Desde el saludo 0108, comprobar dos negativas y una nueva visita.
     for refusals in (2,0):
@@ -439,5 +458,19 @@ def verify(program=None):
             require(read(0x6012)==(0xe44 if attempt==0 else 0x1002),'rechazo de espada')
         require(read(0x7730+388)==70 and len(starts)==1+min(refusals,1),'pago repetido')
     print('Dos negativas cierran la puerta. Al volver se conservan los 70 doblones y reaparece el pollo')
+
+    check_keys([[120,124,122],[120,124,122],[120,124,122]])
+    menuRows.clear()
+    # Volver a abrir las opciones sin pollo, sin espada o sin dinero suficiente.
+    for pc,cash,owned in [(0x140,70,set()),(0xa5a,30,set()),(0xa5a,30,{391}),
+                          (0xce9,30,{391}),(0xce9,30,{402})]:
+        cpu.mem_write(DS+0x6052,bytes(20))
+        cpu.mem_write(DS+0x6240+34*4,bytes(34))
+        word(0x7730+388,cash)
+        install(4,57,scripts[57],pc)
+        run(0x649c,0x64d7)
+        require(read(0x6012) in menus,'espera de respuesta')
+    check_keys([[120,121,122,123],[121,122],[121,122,123],[121,124,122],[120,124]])
+    print('SC 32 y SC 57. Teclas y alturas de 17 menús con opciones variables')
 
 if __name__=='__main__':verify(sys.argv[1] if len(sys.argv)>1 else None)

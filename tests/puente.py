@@ -181,7 +181,15 @@ with sync_playwright() as pw:
     press('Escape')
     for i in range(6):
         snap('gym-choice'+str(i))
-        press('1');press('Escape')
+        if i in (1,2,3):
+            frame=capture()
+            keys=['yes','right','voice'] if i==1 else ['insist','right']
+            expected=set().union(*(text_pixels(lines[key][0],0,145+8*j) for j,key in enumerate(keys)))
+            actual={(x,y) for y in range(144,200) for x in range(320) if frame.getpixel((x,y))!=(0,0,0)}
+            assert actual==expected,(i,len(actual),len(expected),sorted(actual^expected)[:8])
+        if i==2:click(4,148)
+        else:press('1')
+        press('Escape')
     snap('gym-lesson')
     # Dejar que SC 57 complete la clase y comprobar ambos carteles de tiempo.
     titles=0
