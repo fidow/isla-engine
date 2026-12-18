@@ -28,4 +28,18 @@ En el caso reflejado que empieza exactamente en 320, la dirección lineal de la 
 
 E221–E2E2 selecciona el dibujo según escala, plano (7708, tabla 6F28) y texto (6F58). La rutina 14699 combina mediante OR la máscara del texto y la del plano elegido. La sonda coloca el texto en 50006h y los planos a 5.760 y 11.520 bytes de esa base. El primer plano totalmente opaco permite detectar si se usa por error al seleccionar el segundo. En C++ se pinta después un glifo negro para comparar el resultado visible.
 
-Se añaden 1.600 casos sintéticos con 20 orígenes, diez escalas, dos sentidos, dos opciones de plano y texto activado o desactivado. El traje 36 se prueba en siete posiciones, con 120 dibujos interiores y 720 junto a los bordes. La comparación de capas individuales no acredita una escena completa. Queda medir la iluminación y el desplazamiento de la cámara en DOS.
+Se añaden 1.600 casos sintéticos con 20 orígenes, diez escalas, dos sentidos, dos opciones de plano y texto activado o desactivado. El traje 36 se prueba en siete posiciones, con 120 dibujos interiores y 720 junto a los bordes. La comparación de capas individuales no acredita una escena completa. Queda medir el desplazamiento de la cámara en DOS.
+
+## Iluminación VGA
+
+El comando de prueba del traje 36 también ejecuta la orden 70 del original en 8B34 con los operandos (valor, 0, 0). En 8B5E queda el valor en DS:7742. El guion SC 5 instala 11 al entrar. El resto de los valores se fuerzan para estudiar el dibujo.
+
+En 4891 se comprueba la máscara 2. Con ella se copia una franja de ocho columnas del fondo y sin ella se escribe cero. La sonda coteja los 65.536 bytes del segmento con y sin texto para tres filas de máscaras 00h, 96h y FFh. El caso oscuro con texto parcial tiene una anomalía. En 1438A se suma DX al destino cuando DH aún contiene bits de la máscara. Para la segunda fila las cuatro escrituras caen en 2D41h, 8542h, 9544h y D547h. La última queda fuera de 320 × 144. Este caso sintético se registra en la sonda. El motor pinta el texto encima sin propagar esas escrituras. La rama de 04F2 con la máscara 4 y el fondo apagado llama a E8B4 y se estudia por separado.
+
+La llamada en B967 prepara la paleta antes del dibujo. BCAE toma las 16 entradas de CO a partir del byte 8 salvo que el actor sustituya un color por un valor distinto de FFh. En 7720 queda la tabla que usa el dibujante. La sonda pasa por BCAE y DDFC y compara los píxeles de las diez celdas del traje 36 en ambos sentidos, a escalas 119 y 255. Se repite para cada máscara de 0 a 15. El fondo de prueba usa 254 para distinguirlo del negro opaco. La firma de cada grupo de 40 dibujos es 75dff84a con la paleta del traje y fce07856 al asignar 12 al índice 1 y 1 al índice 12. Los valores de luz no cambian esas firmas. El cotejo cubre las rutinas aisladas, sin reproducir el bucle completo de vídeo.
+
+### Ventana de luz
+
+Con Unicorn, `python -B research/iluminacion.py` verifica la bifurcación en 04EB para los 16 valores y el primer dibujo de E8B4 en 20 casos. Con el tercer operando igual a 1, la orden 70 configura el ancho y alto en unidades de ocho píxeles. La inicialización de 0993 fija ambos a 7. Un tamaño cero en cualquiera de los ejes suprime la copia.
+
+E951 centra la ventana en el actor indicado por 7732. La coordenada horizontal se redondea a franjas de ocho y se limita a las 40 franjas visibles desde 394A. La vertical se limita en píxeles. EA56 copia filas del fondo y EA95 redondea las cuatro esquinas con las tablas 121E y 125E. De fuera hacia dentro se retiran 8, 5, 4, 3, 2, 1, 1 y 0 píxeles por lado. Se probaron ventanas de 56 × 56 y 32 × 24, ancho o alto cero, dos orígenes de cámara y cinco posiciones por tamaño. La sonda empieza cada dibujo con la ventana anterior desactivada. No comprueba su borrado entre fotogramas. No se ha identificado una activación de este foco en los guiones de la aventura ni se ha añadido al motor.

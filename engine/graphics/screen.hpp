@@ -32,7 +32,7 @@ struct Screen {
             }
         }
     }
-    static constexpr Byte normalLights=11,roomLight=2,actorColors=8;
+    static constexpr Byte normalLights=11,roomLight=2;
     Byte lights=normalLights;
     void resetLights(){lights=normalLights;}
     const Byte* roomColors=nullptr;
@@ -181,12 +181,8 @@ struct Screen {
                 if(occlusion&&py>=0&&x+camera>=0&&x+camera<mask.width&&py<mask.height&&occlusion[py*mask.width+x+camera])continue;
                 auto pixel=src.pixels[(c.v+row)*src.width+c.u+col];
                 if(!pixel)continue;
-                int color=ink;
-                if(ink<0){
-                    // El índice 12 pertenece al traje, antes de consultar su paleta.
-                    if(!(lights&actorColors))color=pixel==12?0:8;
-                    else color=src.colors?src.colors[pixel]:pixel;
-                }
+                // La edición VGA mantiene la paleta del actor al apagar el fondo.
+                int color=ink>=0?ink:(src.colors?src.colors[pixel]:pixel);
                 pixels[(py+top)*width+x]=inkColor(color);
             }
         }

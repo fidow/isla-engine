@@ -56,7 +56,7 @@ Pulsa **F8 → C → F8** para alternar el modo 4. En la terraza, el índice 6 d
 
 ## Iluminación y variantes de vídeo
 
-Para probar la oscuridad, pulsa **F8 → 2** para ir al muelle. Pulsa **F8 → L → F8** o toca el botón de luz en la esquina inferior izquierda del menú. Elige Mirar y pulsa el cartel electoral. Guybrush responde «Está demasiado oscuro». Repite el atajo para encender la luz. La siguiente sala vuelve a la iluminación normal. Este ajuste de depuración no se guarda.
+Para probar la oscuridad, pulsa **F8 → 2** para ir al muelle. Pulsa **F8 → L → F8** o toca el botón de luz en la esquina inferior izquierda del menú. Elige Mirar y pulsa el cartel electoral. El fondo queda negro y Guybrush conserva sus colores. Responde «Está demasiado oscuro». Repite el atajo para encender la luz. La siguiente sala vuelve a la iluminación normal. Este ajuste de depuración no se guarda.
 
 Con **F8 → C → F8**, el inicio histórico de F3 usa la tinta 5 y el prólogo de F6 omite las nubes. Al entrar andando en la grieta se activa su frase de primera visita si todavía está pendiente. La opción local de la grieta sigue disponible independientemente.
 

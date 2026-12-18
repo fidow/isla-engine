@@ -338,7 +338,7 @@ La presencia del índice en el atlas no demuestra que aparezca en cada fotograma
 
 ## Iluminación de entrada
 
-`python -B research/iluminacion.py` verifica en los discos el registro de SC 5 en SC 1, su instrucción 70, las tres escrituras locales del mismo valor y la bifurcación de SC 2 en 0140. Solo se ha identificado la máscara 11 en la aventura. Las máscaras 0, 2 y 8 se ejercitan en pruebas del render. El bit 2 controla el fondo y los objetos, el 8 la paleta de los trajes. Con los colores de traje apagados, el índice local 12 se dibuja en negro y el resto de píxeles opacos en gris. El panel y la tinta del diálogo siguen visibles. El contraste con capturas DOS queda pendiente.
+`python -B research/iluminacion.py` verifica en los discos el registro de SC 5 en SC 1, su instrucción 70, las tres escrituras locales del mismo valor y la bifurcación de SC 2 en 0140. Solo se ha identificado la máscara 11 en la aventura. La [prueba VGA](escalado.md#iluminación-vga) contrasta los valores 0 a 15. La máscara 2 controla la copia del fondo. La paleta del actor se conserva incluso a oscuras. El panel y la tinta del diálogo siguen visibles. El contraste con capturas DOS queda pendiente.
 
 ## Bloques dedicados a la gestión de recursos
 

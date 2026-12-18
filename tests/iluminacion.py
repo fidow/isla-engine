@@ -39,7 +39,13 @@ with sync_playwright() as pw:
     key('l')
     key('F8')
     dark=image()
-    assert set(dark.crop(scene).getdata())=={palette[0],palette[8]}
+    # La luz de la sala no altera la paleta del actor en la edición VGA.
+    unlit=list(dark.crop(scene).getdata())
+    assert unlit.count(palette[0])>len(unlit)*0.90
+    colors={a for a,b in zip(unlit,normal.getdata()) if a==b and a!=palette[0]}
+    assert len(colors)>3,colors
+    assert sum(a==b and a!=palette[0] for a,b in zip(unlit,normal.getdata()))>20
+    print('Colores conservados con el fondo apagado',len(colors))
     assert len(set(dark.crop((0,153,320,200)).getdata()))>2
     key('l')
     tap(268-147,117)

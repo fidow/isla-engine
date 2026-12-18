@@ -70,6 +70,24 @@ int main(int argc,char** argv){
         // El índice de paleta 0 es negro opaco. Distinguirlo del fondo vacío.
         palette[0]=256;
         const auto& suit=lookout::shore::pulley;
+        for(bool custom:{false,true}){
+            auto atlas=suit.atlas;
+            std::array<Byte,16> colors{};
+            for(int i=0;i<16;++i)colors[i]=atlas.colors[i];
+            if(custom){colors[1]=12;colors[12]=1;}
+            atlas.colors=colors.data();
+            for(int light=0;light<16;++light){
+                screen->lights=light;
+                unsigned hash=2166136261u;
+                for(auto cell:suit.cells)for(bool flip:{false,true})for(int scale:{119,255}){
+                    screen->pixels.fill(0);
+                    screen->draw(atlas,cell,{160,72},flip,scale,0,0);
+                    append(hash,scale);
+                }
+                std::printf("%08x\n",hash);
+            }
+        }
+        screen->resetLights();
         constexpr Point positions[]={{160,72},{0,55},{2,55},{317,55},{319,55},{160,-37},{160,96}};
         for(bool edges:{false,true})for(bool flip:{false,true}){
             unsigned hash=2166136261u;

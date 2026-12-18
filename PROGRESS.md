@@ -1,5 +1,15 @@
 # Estado del motor independiente
 
+## 0.62.120 · Colores de los personajes con el fondo apagado
+
+En el muelle, F8 → L apaga el fondo y conserva los colores de Guybrush. Se eliminó la conversión a gris y negro al comprobar la [rutina VGA](research/escalado.md#iluminación-vga). La aventura usa el valor 11 en las entradas identificadas. Los demás valores se ensayan en depuración.
+
+La comparación cubre 1.280 dibujos adicionales con las 16 combinaciones de luz y dos paletas. La sonda también registra un fallo de escritura de DOS cuando se borra una franja con máscara de texto parcial. El motor mantiene el texto dentro del lienzo.
+
+Las firmas de 5.760 dibujos coinciden con DOS. Windows superó las 17 pruebas. Chromium confirmó 11 colores conservados en el muelle, el control táctil, EGA y la polea. Los dos finales coinciden en los 495 cambios de sala y sus ciclos entre Windows y web en VGA y EGA y con 0.62.119.
+
+Queda comparar la cámara en movimiento con DOS y verificar el audio de la polea.
+
 ## 0.62.119 · Recorte de los trajes en los bordes
 
 El motor y el editor reproducen el [recorte de columnas](research/escalado.md#recorte-y-máscaras) al entrar o salir de pantalla. Se comprobó qué partes del personaje ocultan el texto y el plano seleccionado cuando otro plano está completamente opaco. El editor coincide con el motor en 2.040 siluetas de F7 y 226 fotogramas de la cámara del laberinto.
