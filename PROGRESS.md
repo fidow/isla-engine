@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.121 · Cámara del laberinto
+
+Se midió el [desplazamiento de la sala 39](research/laberinto.md#reloj-de-la-cámara) en las dos direcciones. La cámara avanza ocho píxeles por ciclo durante 40 ciclos. Cada cruce ocupa 120 pasos del motor a 30 Hz, frente a los 20 anteriores. El editor local y C++ coinciden en 626 fotogramas con y sin el navegante.
+
+Se cotejaron 162 cruces guiados con las trazas de cámara. Windows superó las 17 pruebas. Chromium confirmó el desplazamiento, la carga y el modo EGA. Los 495 cambios de sala y sus tiempos coinciden entre Windows y web en VGA y EGA. En cada final, los cinco cruces añaden 500 pasos respecto a 0.62.120. Las demás duraciones se mantienen.
+
+Queda medir el seguimiento automático en otras salas y comparar el audio de la polea.
+
 ## 0.62.120 · Colores de los personajes con el fondo apagado
 
 En el muelle, F8 → L apaga el fondo y conserva los colores de Guybrush. Se eliminó la conversión a gris y negro al comprobar la [rutina VGA](research/escalado.md#iluminación-vga). La aventura usa el valor 11 en las entradas identificadas. Los demás valores se ensayan en depuración.

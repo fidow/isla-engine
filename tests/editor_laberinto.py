@@ -230,12 +230,12 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             assert crossing.value.request.post_data_json['seed']==start_seed
             assert result['initialSeed']==start_seed and result['nextTarget']==906
             assert result['nextPair']==[1,12] and result['seed']==end_seed
-            assert result['frames'][-1]==[315,110,0,238,0,20,False]
-            assert [f[4] for f in result['frames'][-21:]]==list(range(320,-1,-16))
+            assert result['frames'][-1]==[315,110,0,238,0,120,False]
+            assert [f[4] for f in result['frames'][-121:]]==[x for x in range(312,-1,-8) for _ in range(3)]+[0]
             page.wait_for_selector('#walkPlay:text("Repetir")')
             assert page.inner_text('#cameraReadout')=='Cámara 0 · Oeste 1 · Este 12'
             page.focus('#walkTime')
-            for _ in range(10):page.keyboard.press('ArrowLeft')
+            for _ in range(61):page.keyboard.press('ArrowLeft')
             assert page.inner_text('#cameraReadout')=='Cámara 160 · Oeste 1 · Este 11'
             assert page.is_disabled('#continueCross')
             if generator=='script':page.screenshot(path=root/'build/editor-cruce.png')

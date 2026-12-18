@@ -1,6 +1,7 @@
 #pragma once
 #include <optional>
 #include "engine/core/random.hpp"
+#include "engine/core/script_clock.hpp"
 #include "game/cinematics/luces_cueva.hpp"
 
 namespace lookout::departure {
@@ -294,6 +295,13 @@ struct Catacombs {
         hero.pos=nearest(hall::scene.map,{940,101}).point;
         progress=target=entry=side=pan=0;
     }
+    // La primera franja se desplaza en el mismo ciclo que panCameraTo.
+    // LS 203 puede volver a ejecutarse al ciclo siguiente de la última franja.
+    static constexpr int panTicks=isla::ScriptClock::cycles(40);
+    int cameraLeft()const{
+        int remaining=pan?8*((pan-1)/isla::ScriptClock::cycles(1)):0;
+        return side?320-remaining:remaining;
+    }
     // LS 202 inicia el desplazamiento al rebasar el borde de la mitad visible.
     void checkEdge(Actor& hero,int& pending){
         if(!crossing(pending))return;
@@ -303,7 +311,7 @@ struct Catacombs {
         }
         pending=0;
         side=1-side;
-        pan=20;
+        pan=panTicks;
         hero.walk(map,{side?336:304,hero.pos.y});
     }
     void advanceCamera(Actor& hero){
@@ -403,7 +411,7 @@ struct Catacombs {
         bool cave=l==L::Maze;
         auto& r=cave?maze::scene:cliff::scene;
         auto& m=cave?map:r.map;
-        s.camera=cave?(side?320-pan*16:pan*16):0;
+        s.camera=cave?cameraLeft():0;
         s.palette=r.colors;
         CaveLighting::Frame colorFrame(s,lights,cave);
         s.mask=r.mask;s.background(r.background,0);

@@ -120,7 +120,7 @@ int main(int argc,char** argv){
                 }
                 const auto& area=crossing.map.areas.at(isla::nearest(crossing.map,actor.pos).area);
                 int scale=lookout::departure::maze::scene.actorScale(area,actor.pos.y);
-                int camera=crossing.side?320-crossing.pan*16:crossing.pan*16;
+                int camera=crossing.cameraLeft();
                 frames.push_back({actor.pos.x,actor.pos.y,int(actor.facing),scale,camera,actor.tick,
                                   int(!actor.path.empty()),crossing.left,crossing.right,
                                   crossing.legacySeed.value_or(crossing.random.first),crossing.random.second,

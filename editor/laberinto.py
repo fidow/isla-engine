@@ -277,15 +277,16 @@ def crossing_preview(room,layouts,pair,points,seed,guide=False,entry=0,target=No
     try:
         continuation=route_from(room,edge,[304 if side else 336,edge[1]])['path']
     except PathError:
-        # Si la ruta queda vacía, advanceCamera continúa sus veinte ciclos.
+        # Si la ruta queda vacía, advanceCamera continúa sus cuarenta ciclos.
         continuation=[edge]
     for pos in continuation[1:]:waypoint(pos)
     walking=walk_frames(room,continuation)
-    append(room,frame,side*320,0,len(walking)>1)
-    duration=max(20,len(walking)-1)
+    # LS 202. La cámara ya avanza ocho píxeles en el ciclo de la orden.
+    append(room,frame,312 if side else 8,0,len(walking)>1)
+    duration=max(120,len(walking)-1)
     for tick in range(1,duration):
         frame=walking[tick] if tick<len(walking) else frame
-        offset=min(tick,19)*16
+        offset=min(40,1+tick//3)*8
         append(room,frame,320-offset if side else offset,tick,tick+1<len(walking))
 
     # Se reemplaza la mitad abandonada tras terminar ambos desplazamientos.
