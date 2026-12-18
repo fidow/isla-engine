@@ -1300,7 +1300,10 @@ class Coast : public Mirador {
         else {
             chapterShown=true;
             location=Location::Chapter;
-            chapterTicks=(chapterMusic.length*30+chapterMusic.rate-1)/chapterMusic.rate;
+            // LS 200 consulta el sonido una vez por ciclo, tras ceder el control.
+            constexpr int poll=isla::ScriptClock::cycles(1);
+            const int duration=(chapterMusic.length*30+chapterMusic.rate-1)/chapterMusic.rate;
+            chapterTicks=std::max(1,(duration+poll-1)/poll)*poll;
         }
     }
     void enterLookout(){

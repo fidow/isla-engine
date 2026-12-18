@@ -2,6 +2,7 @@
 from io import BytesIO
 import json
 from pathlib import Path
+from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -10,6 +11,52 @@ palette=json.loads((root/'assets/palettes/0096.json').read_bytes())
 with Image.open(root/'assets/backgrounds/0096.png') as source:
     source.putpalette(bytes.fromhex(''.join(palette)))
     title=source.convert('RGB')
+def check_greeting(page):
+    """Compara la tinta del texto en el lienzo con la fuente editable."""
+    speech = json.loads((root/'game/dialogues/mirador.json').read_bytes())
+    colors = json.loads((root/'assets/palettes/0038.json').read_bytes())
+    font = json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
+    atlas = Image.open(root/'assets/fonts/1.png')
+    canvas = page.locator('canvas')
+    # Longitudes anteriores al espacio sustituido por CR en LS 203.
+    breaks = {13: 32, 14: 40, 22: 25}
+    number = 0
+    for i, pages in enumerate(speech):
+        hero = i in (0, 2, 4, 7, 9, 11)
+        center = (154 if i < 9 else 240) if hero else 107
+        color = tuple(bytes.fromhex(colors[15 if hero else 7]))
+        for text in pages:
+            number += 1
+            split = breaks.get(number)
+            rows = [text] if split is None else [text[:split], text[split+1:]]
+            pixels = []
+            y = 71 - 10*len(rows)
+            for row in rows:
+                width = sum(font[c]['w'] for c in row)
+                x = max(3, min(center - width//2, 317 - width))
+                for c in row:
+                    g = font[c]
+                    for v in range(g['h']):
+                        for u in range(g['w']):
+                            if atlas.getpixel((g['u']+u, g['v']+v)):
+                                pixels.append((x+g['x']+u, y+g['y']+v))
+                    x += g['w']
+                y += 10
+            assert pixels
+            deadline = monotonic() + (14 if number == 1 else 6)
+            while monotonic() < deadline:
+                with Image.open(BytesIO(canvas.screenshot())) as raw:
+                    frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+                image = frame.load()
+                if all(image[p] == color for p in pixels):
+                    break
+            else:
+                frame.save(root/'build'/f'mirador-{number}-error.png')
+                raise AssertionError((number, rows))
+            page.keyboard.press('Enter')
+    assert number == 25
+    print('OK 25 páginas del saludo y tres saltos de línea en el lienzo')
+
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     errors=[]
@@ -54,6 +101,9 @@ with sync_playwright() as pw:
     page.wait_for_timeout(3500)
     moved=save(page,38)
     assert moved==(175,106) and moved!=start,(start,moved)
+    page.close()
+    page=intro()
+    check_greeting(page)
     assert not errors,errors
     browser.close()
     print('OK Esc → primera parte → Esc → muelle y V → exploración del mirador')

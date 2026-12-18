@@ -1,7 +1,8 @@
 #include "game/rooms/mirador.hpp"
 #include <iostream>
 #define CHECK(x) if(!(x)){std::cerr<<"Error linea "<<__LINE__<<" "<<#x<<"\n";return 1;}
-int main(){
+int main(int argc,char** argv){
+    const bool timings=argc==2&&std::string_view(argv[1])=="--tiempos";
     using namespace lookout;
     Mirador scene;
     CHECK(walkmap.areas.size()==5)
@@ -15,6 +16,9 @@ int main(){
     bool walkingAfterPose=false;
     while(!scene.openingScene.done()&&ticks<5000){
         scene.step();++ticks;
+        CHECK(scene.openingStarted==(ticks>=33))
+        if(ticks<33)CHECK(scene.hero.path.empty())
+        if(ticks==33)CHECK(!scene.hero.path.empty())
         if(scene.hero.pose==7)++pose7;
         if(scene.hero.pose==8)++pose8;
         if(pose8&&!walkingAfterPose&&scene.hero.pose!=8){
@@ -25,6 +29,18 @@ int main(){
         if(scene.line!=last&&!scene.line.empty()){
             scene.draw();
             ++pages;
+            const auto rows=scene.openingLines();
+            if(timings){
+                std::cout<<pages<<" "<<scene.remaining;
+                for(const auto& row:rows)std::cout<<" "<<row.size();
+                std::cout<<"\n";
+            }
+            if(pages==2)CHECK(rows.size()==1)
+            if(pages==13)CHECK(rows.size()==2&&rows.back()==U"hacienda.")
+            if(pages==14)CHECK(rows.size()==2&&rows.back()==U"habla con los piratas jefe.")
+            if(pages==22)CHECK(rows.size()==2&&rows.back()==U"encontrar a los piratas jefe?"&&scene.remaining==111)
+            if(pages==1)CHECK(scene.remaining==39)
+            if(pages==3)CHECK(scene.remaining==42)
             if(pages==1){
                 CHECK(scene.line==U"¡Hola!")
                 CHECK(scene.speaker==&scene.hero)
@@ -34,9 +50,17 @@ int main(){
         last=scene.line;
     }
     CHECK(pages==expected)
-    CHECK(pose7==15&&pose8==15&&walkingAfterPose&&turn==2)
+    CHECK(pose7==18&&pose8==18&&walkingAfterPose&&turn==6)
     CHECK(scene.stairsReached)
     CHECK(scene.hero.pos==nearest(walkmap,approach494).point)
+    Mirador fast;
+    for(const auto& speech:opening)for(const auto& page:speech){
+        for(int i=0;i<200&&!fast.speaker;++i)fast.step();
+        CHECK(fast.speaker&&fast.line==page)
+        fast.click({0,0});
+        fast.step();
+    }
+    CHECK(!fast.speaker&&fast.line.empty())
     Mirador walk;
     walk.exploreLookout();
     walk.click({154,122});

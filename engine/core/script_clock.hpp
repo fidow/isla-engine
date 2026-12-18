@@ -8,6 +8,11 @@ struct ScriptClock {
     static constexpr int cycles(int count,int interval=normal){
         return (count*interval+1)/2;
     }
+    // 00423 y 0A3DB. Los mensajes avanzan al llegar a cero.
+    static constexpr int message(int characters,int increment=3){
+        const int units=60+characters*increment;
+        return cycles((units+normal-1)/normal);
+    }
     // 07155–07163. Con cero aún se espera. El guion vuelve a estar listo
     // al primer ciclo que deja el contador de 32 bits por debajo de cero.
     static constexpr int delay(int units,int interval=normal){

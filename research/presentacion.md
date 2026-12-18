@@ -4,20 +4,37 @@ Los desplazamientos son hexadecimales. Los números de sala, objeto, actor y var
 
 ## El saludo en la sala 38
 
-LS 200 inicia LS 203 en 0054 durante la primera visita. El [mirador](../game/rooms/mirador.hpp) usa una corrutina y el [bucle de plataforma](../engine/platform/main.cpp) actualiza el juego 30 veces por segundo. La conversión de las esperas explícitas de LS 203 usa dos unidades del guion por paso del motor.
+LS 200 inicia LS 203 en 0054 durante la primera visita. El [mirador](../game/rooms/mirador.hpp) usa una corrutina y el [bucle de plataforma](../engine/platform/main.cpp) actualiza el juego 30 veces por segundo. Cada ciclo nominal abarca seis unidades y dura tres pasos. Las [pausas explícitas](reloj_guiones.md) esperan hasta que el contador sea negativo. El constructor inicia la primera pausa sin consumir un paso.
 
 | LS 203 | Acción en el listado | Espera en el motor |
 | --- | --- | --- |
-| 000A–0018 | Espera 60, inicia el sonido de la variable 85 y camina a (257,92). | 30 pasos y luego hasta terminar la ruta. |
-| 001C–0020 | Orden 246, de frente, y espera 30. | 15 pasos. |
-| 0024–0030 | Poses 7 y 8, cada una seguida por una espera de 30. | 15 pasos por pose. |
+| 000A–0018 | Espera 60, inicia el sonido de la variable 85 y camina a (257,92). | 33 pasos y luego hasta terminar la ruta. |
+| 001C–0020 | Orden 246, de frente, y espera 30. | 18 pasos. |
+| 0024–0030 | Poses 7 y 8, cada una seguida por una espera de 30. | 18 pasos por pose. |
 | 0034–0046 | Pose 5 y orden de caminar hacia el objeto 498. Tras llegar se orienta y saluda. | Sin pausa adicional tras la pose 5. Se espera a que termine el camino. |
 | 0089–00D1 | El vigía reacciona al saludo y el protagonista aclara dónde está. | Las páginas avanzan con el diálogo. |
-| 00D3–00D9 | El vigía se vuelve hacia el protagonista. Dos instrucciones `breakHere` preceden a la respuesta. | Dos pasos antes de «¡Ah!». |
-| 023F–0255 | El protagonista camina a (244,106), el vigía se gira, termina la ruta y se espera 60. | 30 pasos después de llegar. |
+| 00D3–00D9 | El vigía se vuelve hacia el protagonista. Dos instrucciones `breakHere` preceden a la respuesta. | Seis pasos antes de «¡Ah!». |
+| 023F–0255 | El protagonista camina a (244,106), el vigía se gira, termina la ruta y se espera 60. | 33 pasos después de llegar. |
 | 02C0–02C5 | El protagonista camina a las escaleras, objeto 494. | Hasta terminar la ruta. |
 
-El [diálogo editable](../game/dialogues/mirador.json) contiene 12 intervenciones y 25 páginas. El guion intercala esperas de mensaje. El tiempo de lectura automático del motor depende de la longitud del texto. Queda medir la duración real de los mensajes, los desplazamientos y las poses en la ejecución de referencia.
+El [diálogo editable](../game/dialogues/mirador.json) contiene 12 intervenciones y 25 páginas. El guion intercala esperas de mensaje. El tiempo de lectura automático se calcula por página. Se puede hacer clic para avanzar una página.
+
+## Comprobación reproducible
+
+Desde la raíz, con la copia local, las dependencias de análisis y la prueba nativa compilada, ejecutar
+
+```powershell
+python -B research/esperas.py
+python -B research/reloj_mirador.py --motor build/isla-windows-x64/Release/prueba.exe
+```
+
+El [inventario](esperas.py) coteja los 1.649 listados con los bloques originales. Hay 614 pausas literales en 156 bloques. El total cuenta instrucciones distintas, aunque una rama nunca se ejecute. No incluye esperas variables, consultas de sonido ni esperas de movimiento.
+
+El [ensayo](reloj_mirador.py) ejecuta rutinas aisladas de la imagen descomprimida, sin dibujar píxeles. En 008BF se fija una base de 60. SC 1 en 0655 y 065A fija el incremento inicial en 9 menos 6. En 0A422 se carga la base y en 0A5B7 se suman tres unidades por carácter impreso, incluidos los espacios. El salto de línea no suma. En 00423 se restan seis unidades por ciclo nominal y se limita el resultado a cero. La prueba de 0A3DB deja continuar al llegar a cero.
+
+SC 7 en 000A configura el texto centrado sobre el personaje. Con la cámara fija, 0A353 limita el centro horizontal a 80–240. En 0A43F se duplica la menor distancia del centro a 0 y a 318. La medición empieza en uno. Para las posiciones horizontales 154, 107 y 244 el motor admite 307, 213 y 155 píxeles. Las páginas 13, 14 y 22 ocupan dos líneas. Los contadores suman 511 ciclos, equivalentes a 1.533 pasos de lectura automática.
+
+La comparación usa la fuente 1 y las posiciones del motor. Verifica los contadores iniciales y las longitudes de cada línea. Quedan por contrastar el dibujo píxel a píxel, la cadencia efectiva, la reanudación entre intervenciones, los desplazamientos y el efecto de los ajustes de velocidad. Las demás conversaciones mantienen sus reglas anteriores.
 
 ## Dos saltos distintos
 
@@ -34,4 +51,4 @@ EN ejecuta el guion 17 con el parámetro 1, fija la pantalla de 0 a 200 en 0006 
 
 LS 200 oculta el cursor y desactiva la entrada normal. En 0009–0012 inicia el sonido indicado por la variable 81 y consulta si sigue sonando. SC 1 de la sala 10 asigna a esa variable el tema 154 si la tarjeta de sonido vale 4 y el 104 en la otra rama (041C, 0437 y 0499).
 
-La correspondencia es parcial. El motor usa el tema 104 y calcula la espera redondeando hacia arriba la duración de la pista a pasos de 1/30 de segundo. Así se puede avanzar incluso sin dispositivo de audio. No consulta el estado de reproducción del controlador original ni selecciona el tema 154. El modo de capítulo del motor restringe las acciones y admite avanzar con un clic o con Esc. Queda contrastar el cursor, el guion 17 y la sincronización exacta con el audio original.
+La correspondencia es parcial. El motor usa el tema 104 y consulta el fin previsto de la pista cada tres pasos. El primer ciclo que cubre los 4.924 intervalos a 464 Hz termina en el paso 321. Así se puede avanzar incluso sin dispositivo de audio. No consulta el estado de reproducción del controlador original ni selecciona el tema 154. El modo de capítulo del motor restringe las acciones y admite avanzar con un clic o con Esc. Queda contrastar el cursor, el guion 17 y la sincronización exacta con el audio original.

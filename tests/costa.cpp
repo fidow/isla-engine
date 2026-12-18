@@ -453,10 +453,11 @@ int main(){
     dockPoster();
     streetPirates();
     seasonStew();
-    for(int tick:{0,45,165,580}){
+    for(int tick:{0,32,33,45,165,580}){
         auto start=std::make_unique<Coast>();
         run(*start,tick);
         CHECK(start->location==Location::Lookout);
+        CHECK((start->music()==&openingMusic)==(tick>=33));
         start->skip();
         CHECK(start->location==Location::Chapter&&start->chapterShown);
         CHECK(!start->speaker&&start->line.empty()&&start->hero.path.empty());
@@ -474,7 +475,12 @@ int main(){
     CHECK(game.location==Location::Chapter);
     game.draw();
     CHECK(game.music()==&chapterMusic);
-    run(game,game.chapterTicks+200);
+    CHECK(game.chapterTicks==321);
+    run(game,320);
+    CHECK(game.location==Location::Chapter&&game.music()==&chapterMusic);
+    game.step();
+    CHECK(game.location==Location::Dock);
+    run(game,200);
     CHECK(game.location==Location::Dock);
     CHECK((game.hero.pos==Point{346,133}));
     CHECK(game.screen.camera==186);

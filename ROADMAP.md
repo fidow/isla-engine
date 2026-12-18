@@ -58,7 +58,7 @@ En la [travesía](research/travesia.md) falta cotejar en DOS la cadencia de la b
 
 En la [taberna](research/publicidad.md) queda comprobar la activación de la insignia del vendedor y los tiempos del anuncio en DOS. En los [retratos de Mancomb y Esteban](research/retratos.md) falta contrastar los tiempos de los gestos con DOS y verificar las interrupciones con Esc y los cambios de paleta de otros modos de vídeo.
 
-En los [duelos](research/duelos.md) las listas, las réplicas, los movimientos y los cierres comparten los sorteos. La clase y el [barrido del muelle](research/efecto_muelle.md) también avanzan esos registros. La [prueba del reloj](research/reloj_guiones.md) confirma el vencimiento de las pausas de SC 62 y 97. Queda medir en una partida DOS la espera al elegir una frase, contrastar las esperas de los viajeros y sincronizar las demás escenas.
+En los [duelos](research/duelos.md) las listas, las réplicas, los movimientos y los cierres comparten los sorteos. La clase y el [barrido del muelle](research/efecto_muelle.md) también avanzan esos registros. La [prueba del reloj](research/reloj_guiones.md) confirma el vencimiento de las pausas de SC 62 y 97. En la [presentación](research/presentacion.md) se han separado las pausas de guion, el tiempo por carácter y las consultas de sonido. Queda medir en una partida DOS la espera al elegir una frase, contrastar las esperas de los viajeros y sincronizar las demás escenas.
 
 En la [casa de Meathook](research/meathook.md) queda comprobar en DOS la persecución tras el insulto y si el jugador puede manejar la puerta interior antes de que intervenga LS 207.
 

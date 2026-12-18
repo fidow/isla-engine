@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.102 · Ritmo y líneas del mirador
+
+La [presentación](research/presentacion.md) inicia el paseo y la música en el paso 33. Las poses duran 18 pasos cada una. Las 25 páginas del saludo se ajustan según la posición de quien habla. El título del capítulo espera hasta el paso 321 si no se salta.
+
+Windows x64 superó 14 de 14 pruebas. Los 25 contadores y las longitudes de línea coinciden con el ensayo de las rutinas originales. Chromium mostró las 25 páginas, los dos saltos con Esc, la exploración con V y las conversaciones posteriores del vigía. Windows y WebAssembly coinciden en los 495 cambios de sala y las 58 entradas del laberinto. Ambas rutas llegan al muelle 219 pasos antes que en 0.62.101 y conservan los intervalos posteriores.
+
+Queda medir la sincronización con el dispositivo de audio y los tiempos entre intervenciones en una partida original.
+
 ## 0.62.101 · Pausas del sheriff y ritmo de los duelos
 
 El [ensayo del reloj](research/reloj_guiones.md) ejecuta el contador y el planificador originales con los guiones de la copia local. La espera se reanuda al pasar por debajo de cero. El sheriff espera 63 pasos antes de hablar, se gira entre frases y se marcha tras el lanzamiento. Los duelos conservan seis golpes sonoros por intercambio, un ciclo de silencio y una pausa final de 20 pasos.

@@ -161,11 +161,11 @@ struct Screen {
         }
     }
     enum class TextAnchor { Bottom, Top };
-    void speech(std::u32string_view msg,int center,int y,int ink,TextAnchor anchor=TextAnchor::Bottom){
+    std::vector<std::u32string> speechLines(std::u32string_view msg,int maxWidth=290)const{
         std::vector<std::u32string> lines;
         while(!msg.empty()){
             size_t end=std::min(msg.size(),msg.find(U'\n'));
-            while(end>1&&textWidth(msg.substr(0,end))>290){
+            while(end>1&&textWidth(msg.substr(0,end))>maxWidth){
                 auto prev=msg.rfind(U' ',end-1);
                 end=prev==msg.npos?end-1:prev;
             }
@@ -174,6 +174,10 @@ struct Screen {
             if(!msg.empty()&&msg.front()==U'\n')msg.remove_prefix(1);
             while(!msg.empty()&&msg.front()==U' ')msg.remove_prefix(1);
         }
+        return lines;
+    }
+    void speech(std::u32string_view msg,int center,int y,int ink,TextAnchor anchor=TextAnchor::Bottom,int maxWidth=290){
+        const auto lines=speechLines(msg,maxWidth);
         if(anchor==TextAnchor::Bottom)y=std::max(2,y-10*int(lines.size()));
         for(const auto& line:lines){
             int w=textWidth(line);
