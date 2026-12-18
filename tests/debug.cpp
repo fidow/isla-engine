@@ -2720,7 +2720,7 @@ int main(int argc,char** argv){
         if(island->landing.atlas.caves.entry!=510)return 17;
         run(10);
         auto state=saveGame(*island);
-        if(state.find(" NAVIGATOR 0 6 0 0")==std::string::npos)return 18;
+        if(state.find(" NAVIGATOR 0 11 0 0")==std::string::npos)return 18;
         auto& pendingProbe=island->landing.atlas.caves;
         auto originalTicks=pendingProbe.probeTicks;
         pendingProbe.probeTicks=3;
@@ -2734,9 +2734,50 @@ int main(int argc,char** argv){
             copy->step();
         }
         if(restored.probeTicks||restored.guidePose(copy->location,copy->hero)==12)return 221;
+        // LS 212 sondea de tres en tres pasos, incluso si la respuesta
+        // queda disponible entre dos ciclos del guion.
+        for(int ready=0;ready<=36;++ready){
+            auto sample=restored;
+            sample.probeTicks=ready;
+            sample.hintDelay=sample.firstHint;
+            auto actor=copy->hero;
+            auto text=copy->landing.text;
+            const int due=std::max(21,3*((ready+2)/3));
+            for(int step=1;step<=due;++step){
+                sample.guideStep(copy->location,actor,text);
+                if((step<due)!=text.empty())return 226;
+            }
+            if(!sample.explained||sample.hintDelay)return 227;
+        }
+        {
+            auto early=restored;
+            early.entry=early.target=510;
+            early.probeTicks=1;
+            auto actor=copy->hero;
+            auto room=copy->location;
+            auto text=copy->landing.text;
+            early.finish(actor,room,510,isla::Verb::Walk,text);
+            if(room!=lookout::Location::HellHall||early.progress)return 228;
+        }
+        restored.probeTicks=27;
+        restored.hintDelay=restored.firstHint;
+        copy->cabin.page=3;
+        copy->key('l');copy->click({166,193});
+        if(copy->landing.text.empty()||copy->landing.text.current().text!=
+           lookout::departure::lines.at("mazeDirections")[4]||restored.explained)return 222;
+        copy->landing.text.clear();
+        for(int i=1;i<=27;++i){
+            copy->step();
+            if((i<27)!=copy->landing.text.empty())return 223;
+        }
+        if(!restored.explained||copy->landing.text.current().text!=
+           lookout::departure::lines.at("mazeDirections")[restored.direction(copy->hero.pos)])return 224;
         island=lookout::loadGame(state);
         if(!island)return 19;
-        run(5);
+        auto& pending=island->landing.atlas.caves;
+        int wait=11;
+        while(wait<pending.probeTicks)wait+=3;
+        run(wait-1);
         if(!island->landing.text.empty())return 20;
         run(1);
         auto& m=island->landing.atlas.caves;
@@ -2914,6 +2955,8 @@ int main(int argc,char** argv){
         if(!travel(304,85,39))return 186;
         for(int i=0;i<60&&island->location==lookout::Location::Maze;++i){
             auto& m=island->landing.atlas.caves;
+            for(int t=0;t<4000&&(m.probeTicks||m.hintDelay||!island->landing.text.empty());++t)island->step();
+            if(m.probeTicks||m.hintDelay||!island->landing.text.empty())return 225;
             int id=m.target;
             if(!id||!m.door(id)||!m.reachable(island->hero.pos,*m.door(id))){
                 std::printf("lost %d,%d at %d,%d entry %d target %d\n",m.left,m.right,island->hero.pos.x,island->hero.pos.y,m.entry,id);return 187;

@@ -372,6 +372,8 @@ Con la cabeza guardada, **Mirar** fuera del laberinto abre un primer plano. Puls
 
 Cada cueva acertada suma un paso. Un fallo resta uno y volver por la entrada permite regresar al pasillo. El sexto acierto conduce al acantilado. Allí se ve el barco fantasma y puedes regresar por la cueva izquierda. Pulsa sobre el barco para embarcar.
 
+Si miras la cabeza mientras busca la salida, Guybrush dice que está mareada y confusa. La [primera explicación automática](../research/laberinto.md#primera-explicación-y-consulta-manual) espera a que tenga una dirección. El bloque opcional `PROBE` conserva la espera de la búsqueda y la orientación del actor auxiliar.
+
 Al completar las seis salidas, Guybrush espera un segundo y guarda la cabeza. Si vuelves al pasillo con ella en la mano, se guarda cuando te alejas de la cueva y terminas de caminar. El bloque opcional `NAVIGATOR` conserva la primera indicación, la espera pendiente, la vigilancia del pasillo y la primera búsqueda. Las partidas anteriores no conservan esos cuatro datos.
 
 El destino 2 permite probar la entrada sin el navegante. El 4 empieza junto al cruce superior, el 5 tiene cinco aciertos y el 6 muestra el acantilado. Puedes guardar antes o después del desplazamiento de la cámara.

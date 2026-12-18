@@ -1048,7 +1048,7 @@ class Coast : public Mirador {
                 else if(actions.selected==Verb::Use||!caves.equipped)
                     caves.useGuide(location,hero.pos,landing.text);
                 else landing.atlas.tribe.say(landing.text,"mazeDirections",0,
-                    location==Location::Maze?caves.direction(hero.pos):
+                    location==Location::Maze?caves.indication(hero.pos,!hero.path.empty()):
                     location==Location::Cliff&&landing.atlas.cargo.root?Left:Right);
                 actions.selected=Verb::Walk;return;
             }

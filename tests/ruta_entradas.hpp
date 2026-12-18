@@ -73,6 +73,7 @@ static void probarEntradas(Recorrido& principal){
         bool paso=m.crossing(destino);
         int x=paso?(lado?3:316):puerta->origin.x+puerta->size.x/2-lado*320;
         int y=paso?puerta->approach.y:puerta->origin.y+puerta->size.y/2;
+        r.run(m.probeTicks);r.wait();
         auto anterior=m.random;
         r.go(x,y,39);
         // Una composición sin cueva móvil obliga a repetir el sorteo.

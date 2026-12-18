@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.171 · Consultar la cabeza durante la búsqueda
+
+La [primera explicación](research/laberinto.md#primera-explicación-y-consulta-manual) se solicita desde el séptimo ciclo cuando ya hay una dirección. Mirar antes devuelve la respuesta de confusión. Una entrada elegida mientras el guía aún busca no cuenta como acierto. El ensayo DOS verificó 39 casos del planificador y cinco respuestas del inventario.
+
+Windows superó las 20 pruebas. Los dos recorridos conservan el orden de salas y tardan cinco pasos más que en 0.62.170. Las ubicaciones y los ciclos coinciden entre Windows y web con VGA y EGA. Se comprobaron las 58 entradas al laberinto y los 2.636 ciclos aislados de marcha.
+
 ## 0.62.170 · Marcha del actor auxiliar en el laberinto
 
 La [sonda de la guía](research/laberinto.md#comparación-de-la-sonda-con-el-motor) recorre las zonas con velocidad (255,255) y conserva la orientación entre intentos. El tiempo de marcha retrasa la indicación visual y se guarda con la partida. La comparación aislada cubre 912 órdenes y 2.636 ciclos. Falta medir la espera entre guiones durante una partida DOS.

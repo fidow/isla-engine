@@ -77,7 +77,15 @@ En 228 órdenes por orientación se observaron 119 resultados a menos de ocho p�
 
 `python -B research/comparar_sonda.py build/isla-windows-x64/Release/prueba_debug.exe` ejecuta las dos inicializaciones del actor 9 y compara los 2.636 ciclos anteriores con `--sonda-cuevas`. Opcionalmente acepta las cuatro trazas JSON como argumentos adicionales. Se comprueban posición, orientación, zona y estado de marcha en cada ciclo. En las fronteras coincidentes con el destino, el último tramo de longitud cero puede actualizar la zona sin mover al actor.
 
-Desde 0.62.170, la búsqueda calcula por adelantado el recorrido de cada intento y acumula su duración. Mientras transcurre ese tiempo la cabeza en reposo mantiene la pose 12 y la flecha no se muestra. El bloque opcional PROBE guarda el tiempo restante y la orientación final para el intento siguiente. Las partidas anteriores empiezan sin espera y con orientación 2. La respuesta hablada y la comprobación de la puerta siguen teniendo acceso al destino calculado. Queda comparar la ejecución concurrente de LS 206 y 208, incluida la entrada 538 durante el paseo, los tiempos entre intentos y la interacción del jugador durante la espera.
+Desde 0.62.170, la búsqueda calcula por adelantado el recorrido de cada intento y acumula su duración. Mientras transcurre ese tiempo la cabeza en reposo mantiene la pose 12 y la flecha no se muestra. El bloque opcional PROBE guarda el tiempo restante y la orientación final para el intento siguiente. Las partidas anteriores empiezan sin espera y con orientación 2. En esa versión la respuesta hablada y la comprobación de la puerta aún tenían acceso al destino calculado. Queda comparar la ejecución concurrente de LS 206 y 208, incluida la entrada 538 durante el paseo, los tiempos entre intentos y la interacción del jugador durante la espera.
+
+### Primera explicación y consulta manual
+
+`python -B research/reloj_navegante.py` ejecuta LS 212 en el planificador DOS con la variable 273 controlada. Se detiene antes de encolar la orden de Mirar o al final del guion. En el ciclo cero se inicia la demora de 30 unidades. Con el intervalo normal de seis, LS 212 reanuda en el ciclo seis, cede una vez y pregunta por primera vez en el siete. Si la variable sigue a cuatro, vuelve a preguntar cada ciclo. El motor lo traduce a 21 pasos de 30 Hz y reintentos cada tres. El contador pendiente de NAVIGATOR admite de cero a 21 y sigue leyendo los tiempos de partidas anteriores.
+
+La prueba cubre trece instantes de disponibilidad con la cabeza equipada, guardada o ya explicada. También ejecuta OC 311 desde 00C6 hasta las cinco instrucciones de impresión y coteja sus textos en CP850 con el archivo UTF-8. La consulta manual con dirección 4 toma la rama 0194. El primer uso en SC 107 marca el bit 545 antes de solicitar Mirar. La explicación automática de LS 212 espera a tener rumbo antes de marcarlo.
+
+Mientras la sonda está activa, la consulta devuelve la respuesta de confusión y la puerta todavía no cuenta para el progreso. LS 206 borra la variable 163 al comenzar y LS 205 comprueba esa variable antes de sumar el acierto. Los tiempos comparados aquí terminan al solicitar la orden. Falta medir la cola de órdenes, la duración de LS 207 después de la búsqueda y el momento de publicación de 163 con todos los guiones en marcha.
 
 ### Orden de los intentos
 

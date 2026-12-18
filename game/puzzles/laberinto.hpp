@@ -10,6 +10,8 @@ struct Catacombs {
     using L=Location;
     int left=0,right=0,entry=0,target=0,progress=0,side=0,pan=0;
     bool equipped=false;
+    // LS 212, 0000–0005. Tras delay(30) cede un ciclo antes de mirar Var[273].
+    static constexpr int firstHint=isla::ScriptClock::delay(30)+isla::ScriptClock::cycles(1);
     int probeTicks=0;
     Direction probeFacing=Front;
     // SC 109 arranca la pista de la cabeza al detenerse o cambiar de rumbo.
@@ -45,9 +47,11 @@ struct Catacombs {
     void putAway(){
         equipped=false;headPose=headTick=0;watchHall=false;hintDelay=stowDelay=searchTicks=0;
     }
+    int indication(Point pos,bool moving=false)const{
+        return probeTicks||pan||moving?4:direction(pos);
+    }
     void explain(Point pos,Dialogue& text){
-        int facing=direction(pos);
-        if(facing>3)return;
+        int facing=indication(pos);
         VillageVisit::say(text,"mazeDirections",0,facing);
         explained=true;hintDelay=0;
     }
@@ -81,7 +85,8 @@ struct Catacombs {
         if(room==L::Maze&&hintDelay){
             if(hintDelay>1)--hintDelay;
             else if(!equipped||explained)hintDelay=0;
-            else if(text.empty()&&!pan)explain(hero.pos,text);
+            else if(indication(hero.pos,!hero.path.empty())==4)hintDelay=isla::ScriptClock::cycles(1);
+            else if(text.empty())explain(hero.pos,text);
         }
         if(watchHall&&room==L::HellHall&&hero.pos.x<900){
             watchHall=false;
@@ -305,7 +310,7 @@ struct Catacombs {
         int previous=left?piece(left).group:initialGroup;
         room=L::Maze;pan=0;lastDetail=0;
         watchHall=false;stowDelay=0;
-        hintDelay=equipped&&!explained?16:0;
+        hintDelay=equipped&&!explained?firstHint:0;
         do{
             // EN 0052 vuelve a elegir entre los tres grupos.
             int g=chooseGroup(previous,[this](int count){return pick(count);});
@@ -368,7 +373,7 @@ struct Catacombs {
         if(room==L::Cliff){if(id==745)back(hero,room);return;}
         if(auto d=detail(id)){inspect(*d,order,hero.pos,text);return;}
         if(order==Verb::Look)VillageVisit::say(text,"mazeCave");
-        else if(equipped&&target==id){
+        else if(equipped&&!probeTicks&&target==id){
             if(++progress==6){
                 room=L::Cliff;hintDelay=probeTicks=0;stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
                 hero.facing=Right;target=entry=side=0;

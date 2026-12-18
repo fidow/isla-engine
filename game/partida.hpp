@@ -851,7 +851,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                 in>>std::ws;
                                 if(!in.eof()&&in.peek()=='N'){
                                     if(!(in>>tag>>c.explained>>c.hintDelay>>c.watchHall>>c.emptySearchSeen)
-                                       ||tag!="NAVIGATOR"||!t.guide||c.hintDelay<0||c.hintDelay>16
+                                       ||tag!="NAVIGATOR"||!t.guide||c.hintDelay<0||c.hintDelay>c.firstHint
                                        ||(c.hintDelay&&(room!=39||!c.equipped||c.explained))
                                        ||(c.watchHall&&(room!=65||!c.equipped)))return {};
                                     in>>std::ws;
