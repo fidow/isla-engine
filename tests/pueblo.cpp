@@ -2203,7 +2203,36 @@ static int traceWheels(){
     CHECK(lesson.pages.empty()&&lesson.device.pos.x==194);
     return 0;
 }
+static int traceDrill(){
+    using T=gym::Training;
+    const auto& calls=gym::lines.at(gym::Cue::drillOrders);
+    const audio::Effect* soundsById[]={&sounds::effect0038,&sounds::effect0039,&sounds::effect0040,&sounds::effect0041};
+    for(int level=0;level<=9;++level){
+        while(TextSpeed::level()!=level)TextSpeed::change(level-TextSpeed::level());
+        T lesson;
+        audio::Effects effects;
+        lesson.sequence(T::Drill,20*T::exchangeSteps);
+        for(int t=0;!lesson.pages.empty();++t){
+            lesson.animateLesson(effects);
+            const auto& page=lesson.orders.current();
+            if(t%3==0){
+                int call=1+int(std::find(calls.begin(),calls.end(),page.text)-calls.begin());
+                int sound=0;
+                for(int i=0;i<4;++i)if(effects.playing(*soundsById[i])){
+                    sound=i+38;
+                    effects.stop(*soundsById[i]);
+                }
+                auto m=lesson.move;
+                std::cout<<level<<' '<<t/3<<' '<<(page.duration==page.initial?call:0)<<' '
+                         <<m.feet<<' '<<m.blade<<' '<<m.opponent<<' '<<m.parry<<' '<<sound<<'\n';
+            }
+            lesson.pages.step();
+        }
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--clase")return traceDrill();
     if(argc==2&&std::string_view(argv[1])=="--ruedas")return traceWheels();
     if(argc==2&&std::string_view(argv[1])=="--texto-muelle")return traceDockSpeech();
     if(argc==2&&std::string_view(argv[1])=="--habla-muelle")return traceDockWalks(true,true);

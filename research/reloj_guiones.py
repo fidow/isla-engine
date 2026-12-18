@@ -1,4 +1,6 @@
 """Ensayo aislado del contador de espera de la edición DOS española."""
+import subprocess
+import sys
 from struct import pack, unpack_from
 from unicorn import Uc, UC_HOOK_CODE, UC_ARCH_X86, UC_MODE_16
 from unicorn.x86_const import (UC_X86_REG_CS, UC_X86_REG_DS, UC_X86_REG_SS,
@@ -9,7 +11,7 @@ from bloques import index_disks, require
 DS = 0x197b0
 BASE = 0x40000
 
-def verify():
+def verify(program=None):
     image,meta=unpack((ROOT/'MONKEY/MONKEY.EXE').read_bytes())
     records=index_disks(ROOT/'MONKEY')
     duel=records[88,'SC_0097'][2][6:]
@@ -40,7 +42,7 @@ def verify():
     def run(start,stop):
         cpu.reg_write(UC_X86_REG_CS,0)
         cpu.reg_write(UC_X86_REG_SP,0xf000)
-        cpu.emu_start(start,stop,count=5000)
+        cpu.emu_start(start,stop,count=50000)
         require(cpu.reg_read(UC_X86_REG_IP)==stop,(hex(start),hex(cpu.reg_read(UC_X86_REG_IP))))
     def read(offset,n=2):
         return int.from_bytes(cpu.mem_read(DS+offset,n),'little')
@@ -128,4 +130,86 @@ def verify():
             require([t for t,s in hits]==list(range(6)) and all(38<=s<=41 for t,s in hits),hits)
             print('SC 57',hex(pc),'ranuras',parent,actor,'ciclos',tick)
 
-if __name__=='__main__':verify()
+    # SC 57 llama realmente a SC 139 y SC 98. Se omiten el vídeo y el dispositivo de audio.
+    orders=next(v[2][6:] for (_,name),v in records.items() if name=='SC_0139')
+    def resource(cpu,addr,size,user):
+        i=read(0x6000,1)
+        n=read(0x60ca+2*i)
+        if n in (98,139):
+            cpu.mem_write(BASE+i*8192,child if n==98 else orders)
+    cpu.hook_add(UC_HOOK_CODE,resource,begin=0x65b8,end=0x65b8)
+    until=0
+    calls=[]
+    moves=[]
+    def opcode(cpu,addr,size,user):
+        nonlocal until
+        i=read(0x6000,1)
+        n=read(0x60ca+2*i)
+        pc=read(0x6f5a)-1
+        if n==139 and pc in (0x22,0x56,0x79,0xa9,0xdb):
+            end=orders.index(0,pc+3)
+            calls.append((tick,i,read(0x7730+200)))
+            until=tick+(60+(9-level)*(end-pc-3)+5)//6
+            word(0x7736,1)
+            word(0x6f5a,end+1)
+            cpu.reg_write(UC_X86_REG_IP,0x652a)
+        if n==98 and pc==0x20d:
+            moves.append((tick,i,*(read(0x6240+34*i+2*j) for j in (2,4,5,6,7))))
+    cpu.hook_add(UC_HOOK_CODE,opcode,begin=0x6526,end=0x6526)
+    # OC 592 en un hueco libre. Aislar el primer retorno de SC 57 con una
+    # cesión, sin ejecutar el diálogo ni cargar la sala en este ensayo.
+    door=records[43,'OC_0592'][2]
+    require(door[0x24:0x28]==h('0a39ff00'),'puerta 592')
+    for first in (1,2,3):
+        cpu.mem_write(DS+0x6052,bytes(20))
+        for i in range(1,first):
+            cpu.mem_write(DS+0x6052+i,b'\x01')
+        install(first,592,door,0x24)
+        cpu.mem_write(BASE+(first+1)*8192,b'\x80')
+        run(0x649c,0x64d7)
+        require(read(0x6052+first,1)==0 and read(0x6053+first,1)==2,'retorno de la puerta')
+        require(read(0x60ca+2*(first+1))==57 and read(0x6002+4*(first+1))==1,'inicio SC 57')
+    print('OC 592 libera la ranura inmediatamente anterior cuando no hay huecos previos')
+
+    def series(parent):
+        nonlocal tick,until
+        cpu.mem_write(DS+0x6052,bytes(20))
+        hits.clear()
+        calls.clear()
+        moves.clear()
+        install(parent,57,lesson[:0x1405]+bytes([0x80]),0x13c2)
+        cpu.mem_write(DS+0x544c,pack('<I',0xa943de35))
+        cpu.mem_write(DS+0x5564,pack('<I',0x37a9ed27))
+        word(0x7730+536,0)
+        word(0x7730+538,0)
+        until=0
+        for tick in range(145):
+            if tick>=until:word(0x7736,0)
+            run(0x649c,0x64d7)
+            if read(0x6002+4*parent)==0x1406:break
+        interval=6 if parent==3 else 7
+        require(tick==20*interval and len(hits)==120,(parent,level,tick,len(hits)))
+        require([m[0] for m in moves]==list(range(0,tick,interval)),moves)
+        require([t for t,s in hits]==[t for t in range(tick) if t%interval<6],hits)
+        require(all(m[1]==(2 if parent==3 else 3) for m in moves),moves)
+        require(calls and all(i==(2 if parent==1 else 1) for t,i,n in calls),calls)
+        require(read(0x6052+calls[0][1],1)==0,'stopScript(139)')
+        sounds=dict(hits)
+        ordersAt={t:n for t,i,n in calls}
+        return [(level,t,ordersAt.get(t,0),*moves[t//interval][3:],sounds.get(t,0)) for t in range(tick)]
+
+    expected=[]
+    for level in range(10):
+        for parent in (1,2,3):
+            result=series(parent)
+            if parent==2:expected.extend(result)
+    print('SC 57, 98 y 139. 30 series, 600 ataques y 3600 sonidos')
+    if program:
+        raw=subprocess.check_output([program,'--clase'],text=True)
+        actual=[tuple(map(int,line.split())) for line in raw.splitlines()]
+        require(len(expected)==len(actual),len(actual))
+        for a,b in zip(expected,actual):
+            require(a==b,(a,b))
+        print('Coinciden 1400 ciclos de ataque, órdenes y sonido con una ranura anterior libre')
+
+if __name__=='__main__':verify(sys.argv[1] if len(sys.argv)>1 else None)

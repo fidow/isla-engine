@@ -38,3 +38,23 @@ En 00DF, 02BE, 02D1, 0307 y 04CF aparecen las esperas de 120, 180, 120, 60 y 30 
 El ensayo de SC 57 arranca en 10DB, 10FB, 11CA, 11E0, 13EF, 1469 y 14B1 con SC 98 en 020D. Sustituye la instrucción posterior a cada espera por una cesión para registrar el ciclo de llegada. Mantiene la cesión adicional de 14BB. Las 14 combinaciones de punto de inicio y orden de ranuras conservan seis solicitudes de sonido en los ciclos 0 a 5.
 
 Si SC 57 se procesa primero, detecta la terminación en el ciclo 7. En el orden inverso la detecta en el 6. La última frase llega en el 8 o el 7 respectivamente. La prueba aísla las esperas y no determina qué ranuras asigna la partida completa.
+
+## Veinte intercambios con la máquina
+
+Para comparar el ejecutable de pruebas con los recursos de la edición española, ejecutar desde la raíz del proyecto con Unicorn instalado.
+
+```powershell
+python research/reloj_guiones.py build/isla-windows-x64/Release/prueba_pueblo.exe
+```
+
+OC 592 llama a SC 57 en 0024 y termina en 0027. Con las ranuras anteriores ocupadas, el asignador de DOS instala SC 57 en la siguiente y libera la de la puerta. Se comprueba con la puerta en las posiciones 1, 2 y 3 y una cesión en lugar del comienzo de la conversación. Esta prueba no conserva los guiones activos al cambiar de sala.
+
+Un segundo ensayo inicia SC 57 en 13C2 y deja ejecutar las llamadas anidadas hasta detener SC 139 en 1403. Se mantiene la selección de ranuras de 6CA4, los argumentos locales, el generador original, las esperas y los saltos. Los actores 268 y 269 se dejan a cero para registrar las acciones sin dibujar. La prueba intercepta las cinco órdenes de texto, calcula la duración según sus bytes visibles y la velocidad, y registra cada solicitud de sonido antes de mezclarla.
+
+| Ranuras libres anteriores a SC 57 | SC 57 | SC 139 | SC 98 | Ciclos en la serie |
+| --- | --- | --- | --- | --- |
+| 0 | 1 | 2 | 3 | 140 |
+| 1 | 2 | 1 | 3 | 140 |
+| 2 | 3 | 1 | 2 | 120 |
+
+Con una ranura anterior libre, SC 139 se ejecuta antes que el siguiente ataque cuando ambos coinciden. La opción `--clase` de la prueba de pueblo reproduce ese orden. Se contrasta cada ciclo con la misma semilla inicial en las diez velocidades de texto. En el nivel 6 las órdenes aparecen en los ciclos 0, 29, 58, 79, 100 y 121. La prueba no acredita que el hueco dejado por la puerta permanezca libre ni que los ejercicios sin SC 139 duren lo mismo.

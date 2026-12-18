@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.140 · Comparación de la clase completa contra la máquina
+
+[El ensayo de la serie](research/reloj_guiones.md#veinte-intercambios-con-la-máquina) recorre las diez velocidades de texto y tres distribuciones de ranuras. Las 30 series de DOS suman 600 ataques y 3.600 solicitudes de sonido. En la distribución con una ranura anterior libre coinciden los 1.400 ciclos con C++, incluidas las órdenes del maestro y las cuatro acciones de los dos trajes.
+
+Windows superó las 18 pruebas. Los binarios del juego para Windows y web son idénticos a los de 0.62.139. El cambio añade una traza al ejecutable de pruebas.
+
+Queda seguir las ranuras durante la conversación y el cambio de sala antes de la clase.
+
 ## 0.62.139 · Ritmo de la clase de esgrima
 
 Los seis sonidos de cada movimiento se solicitan cada tres pasos. El alumno tarda cinco ciclos en desenvainar y espera un ciclo adicional al terminar el último ataque. [El ensayo del planificador](research/reloj_guiones.md) compara las siete esperas de la clase con dos órdenes de ejecución.
