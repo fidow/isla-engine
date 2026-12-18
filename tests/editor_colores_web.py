@@ -33,9 +33,10 @@ def check_editor(browser,http,target):
         expect(page.locator('#targets button').first).to_be_enabled()
         expect(page.locator('#save')).to_be_disabled()
 
-    def pixels(page,room,indices):
+    def pixels(page,room,indices,dac=False):
         palette=json.loads((http.assets/f'palettes/{room}.json').read_bytes())
         rgba=[v for i in indices for v in (*bytes.fromhex(palette[i]),255)]
+        if dac:rgba=[round((v>>2)*255/63) for v in rgba]
         actual=page.locator('#preview').evaluate("""(canvas,count)=>
             Array.from(canvas.getContext('2d').getImageData(0,0,count,1).data)""",len(indices))
         assert actual==rgba,(room,indices,actual,rgba)
@@ -55,6 +56,27 @@ def check_editor(browser,http,target):
         assert json.loads(target.read_bytes())==expected
 
     page=open_editor()
+    page.check('#dac')
+    pixels(page,'0090',[3],dac=True)
+    expect(page.locator('#save')).to_be_disabled()
+    page.click('#vga')
+    pixels(page,'0090',[1],dac=True)
+    page.click('#targets button[data-index="1"]')
+    expect(page.locator('#sample')).to_contain_text('DAC 0, 0, 42')
+    # Dibujar la rampa completa, incluidos los colores ausentes del PNG.
+    for path in sorted((http.assets/'palettes').glob('*.json')):
+        palette=json.loads(path.read_bytes())
+        actual=page.evaluate('''async id=>{
+            await load(id)
+            if(room.id!==id)throw Error(id)
+            pixels=String.fromCharCode(...Array.from({length:256},(_,i)=>i))
+            draw()
+            return Array.from(ctx.getImageData(0,0,256,1).data)
+        }''',path.stem)
+        expected_rgb=[round((v//4)*255/63) for color in palette for v in (*bytes.fromhex(color),255)]
+        assert actual==expected_rgb,path
+    page.evaluate("()=>load('0090')")
+    page.uncheck('#dac')
     page.click('#vga')
     pixels(page,'0090',[1])
     page.click('#mode4')
@@ -66,6 +88,9 @@ def check_editor(browser,http,target):
     pixels(page,'0090',[1])
     page.click('#mode4')
     pixels(page,'0090',[6])
+    page.check('#dac')
+    pixels(page,'0090',[6],dac=True)
+    expect(page.locator('#sample')).to_contain_text('Tinta 6')
     save(page,'0090',[[5,8],[6,1]])
     page.reload()
     ready(page,'0090')
@@ -83,6 +108,15 @@ def check_editor(browser,http,target):
     assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth')
     mobile.tap('#vga')
     pixels(mobile,'0058',[4,8,14,176,177])
+    mobile.tap('#dac')
+    pixels(mobile,'0058',[4,8,14,176,177],dac=True)
+    mobile.locator('#preview').evaluate('''c=>{
+        c.onclick({offsetX:3.5*c.clientWidth/c.width,offsetY:0})
+    }''')
+    expect(mobile.locator('#sample')).to_contain_text('Índice 196 · Tinta 196')
+    assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    mobile.tap('#dac')
+    expect(mobile.locator('#sample')).to_contain_text('Índice 196')
     mobile.tap('#mode4')
     pixels(mobile,'0058',[15,15,15,176,177])
     # Al quitar la sustitución propia de 0215 reaparece el color heredado de 0058.
@@ -116,6 +150,13 @@ with TemporaryDirectory() as name,sync_playwright() as pw:
     target.write_text(json.dumps(colors),encoding='utf8')
     for subdir in ('backgrounds','palettes'):
         shutil.copytree(root/'assets'/subdir,temp/'assets'/subdir)
+    # Las paletas sin fondo también se prueban con una imagen índice temporal.
+    for key in ('0088','0094'):
+        blank=temp/f'assets/backgrounds/{key}.png'
+        if not blank.exists():
+            strip=Image.new('P',(256,1))
+            strip.putpalette(bytes.fromhex(''.join(json.loads((temp/f'assets/palettes/{key}.json').read_bytes()))))
+            strip.save(blank)
     # El fondo original de 0058 solo contiene el índice 0.
     path=temp/'assets/backgrounds/0058.png'
     with Image.open(path) as source:

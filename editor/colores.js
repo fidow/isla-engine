@@ -17,22 +17,34 @@ function lock(value){
   $('room').disabled=value
   $('save').disabled=value||!dirty()
 }
+function readout(index){
+  const source=mode?ink(index):index
+  const rgb=colors[source].slice(0,3)
+  const dac=rgb.map(v=>v>>2)
+  $('sample').textContent='Índice '+index+' · Tinta '+source+' · RGB #'+room.palette[source]+
+    ' · DAC '+dac.join(', ')+($('dac').checked?' · RGB aproximado '+display[source].slice(0,3).join(', '):'')
+}
+let display,sampleIndex
 function draw(){
   const image=ctx.createImageData(room.width,room.height)
-  const table=colors.map((c,i)=>mode?colors[ink(i)]:c)
+  const normalize=v=>Math.round((v>>2)*255/63)
+  display=$('dac').checked?colors.map(([r,g,b])=>[normalize(r),normalize(g),normalize(b),255]):colors
+  const table=display.map((c,i)=>mode?display[ink(i)]:c)
   for(let i=0;i<pixels.length;i++)image.data.set(table[pixels.charCodeAt(i)],4*i)
   ctx.putImageData(image,0,0)
+  readout(sampleIndex??target)
   $('mode4').setAttribute('aria-pressed',mode)
   $('vga').setAttribute('aria-pressed',!mode)
 }
-function update(message=''){
+function update(message='',sample){
+  sampleIndex=sample
   draw()
   const own=lookup(pairs,target), inherited=lookup(room.inherited,target)
   for(const name of ['targets','sources']){
     const first=name==='targets'
     for(const b of $(name).children){
       const i=Number(b.dataset.index)
-      b.style.backgroundColor='#'+room.palette[i]
+      b.style.backgroundColor='rgb('+display[i].slice(0,3).join(',')+')'
       b.setAttribute('aria-pressed',i===(first?target:ink(target)))
       b.title=first?'Índice '+i+' → '+ink(i):'Color '+i+' · #'+room.palette[i]
       b.classList.toggle('changed',first&&lookup(pairs,i)!==undefined)
@@ -92,11 +104,20 @@ canvas.onclick=e=>{
   const x=Math.floor(e.offsetX*canvas.width/canvas.clientWidth)
   const y=Math.floor(e.offsetY*canvas.height/canvas.clientHeight)
   const i=pixels.charCodeAt(y*canvas.width+x)
+  if(!Number.isInteger(i))return
   if(i<16){target=i;update()}
-  else $('status').textContent='El índice '+i+' queda fuera del modo 4.'
+  else{
+    sampleIndex=i
+    readout(i)
+    $('status').textContent='El índice '+i+' queda fuera del modo 4.'
+  }
 }
 $('remove').onclick=()=>{pairs=pairs.filter(p=>p[1]!==target);update()}
 $('reset').onclick=()=>{pairs=structuredClone(room.pairs);update()}
+$('dac').onchange=()=>{
+  if(!room)return
+  update($('status').textContent,sampleIndex)
+}
 for(const id of ['vga','mode4'])$(id).onclick=()=>{if(room){mode=id==='mode4';draw()}}
 $('save').onclick=async()=>{
   lock(true)

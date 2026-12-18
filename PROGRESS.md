@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.110 · Vista previa del convertidor VGA
+
+El editor de Colores ofrece una simulación opcional de seis bits por canal y una lectura de cualquier índice del fondo. La [prueba del ejecutable](research/dac-vga.md) contrasta las escrituras completas e incrementales con los datos del proyecto.
+
+Se cotejaron 21.248 entradas de 83 paletas y 188 cambios incrementales de prueba. En Chromium se comprobaron las 256 tintas de cada paleta, las sustituciones, el guardado y la vista móvil. Windows superó las 14 pruebas.
+
+La expansión proporcional a RGB moderno solo se aplica en el editor. Los archivos del juego mantienen sus colores.
+
 ## 0.62.109 · Escala de Guybrush en Caminos
 
 La vista de rutas y la cámara del laberinto comparten el cálculo de las coordenadas de cada píxel. Al reducir una figura, cada capa se coloca y se muestrea con las mismas divisiones enteras que en Screen::draw.
