@@ -1709,6 +1709,53 @@ static void checkHullSounds(){
         CHECK(!effects.active()&&!seq.hullSteps);
     }
 }
+static void checkStanFarewell(){
+    using namespace departure;
+    using enum Voyage::Farewell;
+    audio::Effects effects;
+    Voyage seq;
+    seq.begin();
+    auto step=[&]{seq.click();seq.step(effects);};
+    for(int i=0;i<1200&&seq.farewell==Idle;++i)step();
+    auto line=[&](const char* key){
+        CHECK(!seq.pages.empty()&&seq.pages.current().text==departure::lines.at(key).front());
+    };
+    for(auto [key,ticks]:{std::pair{"right",12},{"bye",15},{"luck",12},{"enjoy",12}}){
+        line(key);
+        for(int i=0;i<ticks;++i){
+            CHECK(seq.scene.lines.front().key==key&&seq.dealer.pos.x==158);
+            step();
+        }
+    }
+    line("leaving");step();
+    for(int i=0;i<21;++i){CHECK(seq.player.facing==Right);step();}
+    CHECK(seq.player.facing==Left);
+    for(int i=0;i<20&&seq.farewell==Return;++i)step();
+    CHECK(seq.dealer.pos.x==80);line("manual");
+    for(int i=0;i<30&&seq.farewell==Manual;++i)step();
+    CHECK(seq.dealer.pos.x==120);
+    auto skipped=seq;
+    skipped.skip(effects);
+    CHECK(skipped.options().size()==4&&skipped.player.pose==0&&skipped.farewell==Idle);
+    for(int i=0;i<15;++i){CHECK(seq.player.pose==10);step();}
+    CHECK(seq.player.pose==0);line("gift");step();
+    CHECK(seq.farewell==Approach);
+    for(int i=0;i<12&&seq.farewell==Approach;++i)step();
+    CHECK(seq.dealer.pos.x==128);line("stans");step();
+    for(int i=0;i<60&&seq.farewell==Exit;++i){CHECK(seq.dealer.pos.x>=20);step();}
+    CHECK(seq.dealer.pos.x<20&&seq.player.facing==Front);line("warranty");
+    for(int i=0;i<15;++i){CHECK(!seq.otisEntering);seq.step(effects);}
+    CHECK(seq.otisEntering&&seq.prisoner.pos.x==345);
+    seq.step(effects);
+    CHECK(seq.prisoner.pos.x<345);line("warranty");
+    for(int i=0;i<80&&seq.voice!=Voyage::Speaker::Otis;++i)step();
+    line("otis");
+    CHECK(seq.prisoner.pos.x==169&&seq.hull.pose==7);
+    for(int i=0;i<3;++i){CHECK(seq.player.facing==Back);seq.step(effects);}
+    CHECK(seq.player.facing==Right&&seq.hull.pose==7);
+    step();
+    CHECK(seq.options().size()==4&&seq.hull.pose==8);
+}
 static void checkSeaNarration(){
     using namespace departure;
     audio::Effects effects;
@@ -1904,6 +1951,7 @@ int main(int argc,char** argv){
     checkTownOrder();
     checkDuelMenus();
     checkHullSounds();
+    checkStanFarewell();
     checkSeaNarration();
     checkUseDoors();
     checkJailVisit();

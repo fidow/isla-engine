@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.126 · Despedida de Stan y regreso de Otis
+
+Las despedidas de Stan se suceden después de 4, 5, 4 y 4 ciclos. La entrega del manual espera tanto el regreso del vendedor como el final del mensaje. Otis entra durante la queja de Guybrush y el casco cambia de pose al terminar el saludo. [La comparación con LS 200](research/zarpar.py) cubre los movimientos, esperas y actores de 040F a 05B1.
+
+Windows pasó las 17 pruebas. Chromium mostró el mismo panel de respuestas de Otis con y sin Esc y verificó la travesía. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA. En ambos recorridos automatizados se llega al camarote 92 pasos después que en 0.62.125 y se conserva la diferencia hasta el final.
+
+Queda contrastar las velocidades y las posiciones intermedias de los actores con DOS.
+
 ## 0.62.125 · Entrega del barco
 
 El casco se mueve después de la pregunta de Stan. Los efectos 15 y 16 se relevan antes de que los personajes vuelvan a mirarse. La pausa se puede saltar con Esc. [La prueba de referencia](research/zarpar.py) verifica las instrucciones y compara también las cuatro frases de la entrada a la bodega con las fuentes editables.

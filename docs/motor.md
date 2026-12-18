@@ -1115,6 +1115,14 @@ En la sala 83, LS 200 entre 03B6 y 040D espera tres ciclos tras la pregunta de S
 
 [Voyage](../game/cinematics/viaje.hpp) cuenta 9, 36 y 81 pasos acumulados a 30 Hz desde que termina la pregunta. Son tiempos nominales derivados del guion. El contador avanza aunque no haya dispositivo de sonido. Al saltar a Otis se cancelan los dos efectos sin borrar sonidos de otros grupos. [La prueba del pueblo](../tests/pueblo.cpp) observa las órdenes en cada paso y [la travesía en Chromium](../tests/travesia.py) comprueba la salida de audio.
 
+## Despedida y entrega del manual
+
+En LS 200, las cuatro frases de 040F a 045D se sustituyen a los 12, 15, 12 y 12 pasos respectivamente. Un clic puede quitar el texto antes de tiempo. El siguiente mensaje mantiene su turno. Stan espera a terminar «Me voy» antes de caminar hacia X 80. Guybrush se vuelve al cabo de siete ciclos. El vendedor regresa a X 120 mientras ofrece el manual y Guybrush extiende la mano durante medio segundo cuando han terminado tanto la frase como el recorrido.
+
+Tras el regalo, Stan se acerca a 15 píxeles para su última frase y sale hacia X −25. Al cruzar X 20, Guybrush se vuelve hacia el jugador. Otis comienza su entrada quince pasos después, incluso si sigue en pantalla el comentario sobre la garantía. El saludo espera la llegada de Otis y el fin del comentario. Al saltar con Esc se descartan el recorrido, el gesto, los sonidos del casco y las esperas pendientes.
+
+Las instrucciones están comprobadas en [research/zarpar.py](../research/zarpar.py). La marcha de Stan durante la despedida se aproxima con ocho píxeles por ciclo y la de Otis conserva la interpolación del motor. El punto final X 169 de Otis procede de la colocación tras el salto en 05D7. Falta medir ambas trayectorias en DOS.
+
 ## El cañón del Sea Monkey
 
 Tras despertar en la cocina, usa el papel de la receta con el fuego. La masa en llamas aparece en la segunda fila de la última página. Recoge la cuerda y otra ración de pólvora en la bodega. En cubierta, usa la cuerda con el cuerpo del cañón y la pólvora con la boquilla. Guarda en este punto si quieres ensayar el disparo.

@@ -21,6 +21,33 @@ assert commands==(['breakHere();']*3+['animateCostume(9,7);','startSound(15);']+
                   'print(3,[Text("Pero, un trato es un trato, '+chr(92)+'xA8Verdad?")]);',
                   'WaitForMessage();','stopSound(16);'])
 print('Casco del barco. Pausas de 3, 9 y 15 ciclos y relevo de los efectos 15 y 16')
+# Comparar las esperas y los movimientos sin duplicar la traducción del diálogo.
+farewell=scene[scene.index('040F:'):scene.index('05B1:')]
+steps=[]
+for line in farewell.splitlines():
+    command=line.split(': ',1)[1]
+    if command=='breakHere();':
+        if steps and isinstance(steps[-1],int):steps[-1]+=1
+        else:steps.append(1)
+    elif command.startswith('printEgo('):
+        steps.append('printEgo')
+    elif command.startswith('print('):
+        steps.append(command.split(',',1)[0]+')')
+    else:
+        steps.append(command)
+assert steps==[
+    'print(3)',4,'print(3)',5,'print(3)',4,'print(3)',4,'print(3)','WaitForMessage();',
+    'walkActorTo(3,80,121);',7,'faceActor(VAR_EGO,3);','WaitForActor(3);',
+    'walkActorTo(3,120,121);','print(3)','WaitForActor(3);','WaitForMessage();',
+    'animateCostume(VAR_EGO,10);','delay(30);','animateCostume(VAR_EGO,3);',
+    'print(3)','WaitForMessage();','walkActorToActor(3,VAR_EGO,15);','WaitForActor(3);',
+    'print(3)','WaitForMessage();','walkActorTo(3,-25,121);',1,'VAR_RESULT = getActorX(3);',
+    'unless (VAR_RESULT < 20) goto 0530;','animateCostume(VAR_EGO,246);',
+    'printEgo',5,
+    'putActorInRoom(4,83);','putActor(4,345,121);','walkActorToActor(4,VAR_EGO,25);',
+    'WaitForMessage();','animateCostume(VAR_EGO,247);','WaitForActor(4);',
+    'print(4)',1,'animateCostume(VAR_EGO,245);','WaitForMessage();']
+print('Despedidas, manual, salida de Stan y entrada de Otis contrastados')
 assert len(re.findall(r'VerbOps\(',scene))==8
 assert '0788: goto 07A2;' in scene and '0795: goto 07ED;' in scene
 assert '0A2C: unless (Var[193] == 123) goto 0A5C;' in scene

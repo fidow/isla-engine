@@ -11,6 +11,11 @@ struct Voyage {
     enum class Mode { Idle, Dock, Debate, EnterCabin };
     Mode mode=Mode::Idle;
     Boarding scene;
+    enum class Farewell { Idle, BriefLines, Leaving, Return, Manual, Receive, Gift, Approach, Shout, Exit, Warranty };
+    Farewell farewell=Farewell::Idle;
+    int elapsed=0;
+    bool otisEntering=false;
+    int turnToOtis=0;
     Actor player{guybrush,{0,121},Right,{}};
     Actor dealer{shipyard::seller,{168,121},Left,{}};
     Actor prisoner{jail::otis,{345,121},Left,{}};
@@ -46,11 +51,13 @@ struct Voyage {
         if(scene.phase==before)return;
         switch(scene.phase){
             case OtisArrives:
-                dealer.pos.x=-30;prisoner.path={{169,121}};player.facing=Right;break;
+                dealer.pos.x=-30;dealer.path.clear();player.facing=Back;break;
             case AskOtis:
-                prisoner.pos={169,121};prisoner.path.clear();prisoner.facing=Left;
-                player.pose=0;player.pos={143,121};player.path.clear();player.facing=Right;
-                dealer.pos.x=-30;dealer.path.clear();hull.pose=8;splash=false;break;
+                farewell=Farewell::Idle;otisEntering=false;prisoner.pos={169,121};prisoner.path.clear();prisoner.facing=Left;
+                player.pose=0;player.pos={143,121};player.path.clear();
+                dealer.pos.x=-30;dealer.path.clear();splash=false;
+                if(scene.lines.empty()){player.facing=Right;hull.pose=8;}
+                break;
             case CarlaArrives:master.path={{118,120}};player.facing=Left;break;
             case AskCarla:master.facing=Right;break;
             case MeathookArrives:sailor.path={{93,121}};break;
@@ -69,6 +76,10 @@ struct Voyage {
     void advance(){
         auto before=scene.phase;
         scene.advance();started=false;
+        if(before==Phase::AskOtis&&scene.lines.empty()){
+            hull.pose=8;hull.tick=0;
+            player.facing=Right;turnToOtis=0;
+        }
         change(before);
     }
     void stopHull(audio::Effects& effects){
@@ -107,12 +118,7 @@ struct Voyage {
         if(key=="changedMind"){dealer.pos.y=121;dealer.pose=0;dealer.facing=Left;splash=false;}
         if(key=="sell"){player.facing=dealer.facing=Back;}
         if(key=="deal"){dealer.facing=Left;player.facing=Right;}
-        if(key=="bye"){hull.pose=8;dealer.facing=Left;}
-        if(key=="leaving")dealer.path={{80,121}};
-        if(key=="manual"){dealer.path={{120,121}};player.facing=Left;}
-        if(key=="gift"){player.pose=10;player.tick=0;}
-        if(key=="stans"){player.pose=0;dealer.path={{128,121}};}
-        if(key=="warranty"){dealer.path={{-25,121}};player.facing=Front;}
+        if(key=="otis")turnToOtis=3;
         if(key=="junk")master.facing=Back;
         if(key=="berth")master.facing=Right;
         if(key=="whereShip")player.facing=Right;
@@ -145,16 +151,100 @@ struct Voyage {
         }
         return hullSteps<(3+9+15)*3;
     }
+    void startBeat(Farewell next){
+        farewell=next;
+        elapsed=0;
+    }
+    void nextLine(Farewell next){
+        pages.clear();
+        advance();
+        const auto& line=scene.lines.front();
+        say(line.speaker,line.key);
+        startBeat(next);
+    }
+    // LS 200 040F–0594. Solo las esperas explícitas dependen del fin de la frase.
+    void stepFarewell(){
+        using enum Farewell;
+        ++elapsed;
+        switch(farewell){
+            case BriefLines:{
+                auto key=scene.lines.front().key;
+                int cycles=key=="bye"?5:4;
+                if(elapsed==cycles*3)nextLine(key=="enjoy"?Leaving:BriefLines);
+                break;
+            }
+            case Leaving:
+                if(pages.empty()){dealer.path={{80,121}};startBeat(Return);}
+                break;
+            case Return:
+                if(elapsed==7*3)player.facing=Left;
+                if(elapsed>=7*3&&dealer.path.empty()){
+                    dealer.path={{120,121}};
+                    nextLine(Manual);
+                }
+                break;
+            case Manual:
+                if(pages.empty()&&dealer.path.empty()){
+                    player.pose=10;player.tick=0;
+                    startBeat(Receive);
+                }
+                break;
+            case Receive:
+                if(elapsed==15){player.pose=0;nextLine(Gift);}
+                break;
+            case Gift:
+                if(pages.empty()){
+                    dealer.path={{player.pos.x-15,121}};
+                    startBeat(Approach);
+                }
+                break;
+            case Approach:
+                if(dealer.path.empty())nextLine(Shout);
+                break;
+            case Shout:
+                if(pages.empty()){dealer.path={{-25,121}};startBeat(Exit);}
+                break;
+            case Exit:
+                if(elapsed%3==0&&dealer.pos.x<20){
+                    player.facing=Front;
+                    nextLine(Warranty);
+                }
+                break;
+            case Warranty:
+                if(elapsed==5*3){
+                    otisEntering=true;
+                    prisoner.path={{169,121}};
+                }
+                if(otisEntering&&pages.empty()){
+                    startBeat(Idle);
+                    advance();
+                }
+                break;
+            case Idle:break;
+        }
+    }
     void step(audio::Effects& effects){
         if(scene.phase==Phase::Crossing)pennant.step();
         if(wait>0){--wait;return;}
-        player.step();dealer.step();prisoner.step();master.step();sailor.step();hull.step();spray.step();
+        player.step();
+        if(farewell==Farewell::Idle)dealer.step();
+        else{
+            ++dealer.tick;
+            if((elapsed+1)%3==0)dealer.advance(8,2);
+        }
+        prisoner.step();master.step();sailor.step();hull.step();spray.step();
+        if(turnToOtis>0&&--turnToOtis==0)player.facing=Right;
         pages.step();
+        if(farewell!=Farewell::Idle){stepFarewell();return;}
         if(!pages.empty())return;
         if(mode==Mode::Debate){debate();return;}
         if(!player.path.empty()||!dealer.path.empty()||!prisoner.path.empty()||!master.path.empty()||!sailor.path.empty())return;
         if(started){
-            if(hullSteps)stopHull(effects);
+            if(hullSteps){
+                stopHull(effects);
+                nextLine(Farewell::BriefLines);
+                return;
+            }
             advance();return;
         }
         if(!scene.lines.empty()){
@@ -184,7 +274,7 @@ struct Voyage {
             if(scene.phase==Phase::Handover)
                 dealer.renderMode4(s,{{1,0},{11,0},{7,0}},0,255,false,speaking(Speaker::Stan));
         }else s.tile(deck::img263,{304,32},0);
-        if(onDeck()||scene.phase>=Phase::OtisArrives)prisoner.render(s,0,255,false,speaking(Speaker::Otis));
+        if(otisEntering||onDeck()||scene.phase>=Phase::OtisArrives)prisoner.render(s,0,255,false,speaking(Speaker::Otis));
         if(onDeck()||scene.phase>=Phase::CarlaArrives)master.render(s,0,255,false,speaking(Speaker::Carla));
         // EN 19 reinicia al actor 8 sin la sustitución de paleta de LS 200 del muelle.
         if(onDeck())sailor.render(s,0,255,false,speaking(Speaker::Meathook));

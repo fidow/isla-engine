@@ -118,6 +118,36 @@ with sync_playwright() as pw:
     key('Escape', 400)
     assert not page.evaluate('playing()')
     print('OK sonido del casco y silencio al saltar a Otis', flush=True)
+    # La misma conversación debe aparecer tras la despedida completa.
+    def panel():
+        return canvas.evaluate('''src=>{
+            const c=document.createElement('canvas');
+            c.width=320;c.height=56;
+            const ctx=c.getContext('2d');
+            ctx.imageSmoothingEnabled=false;
+            ctx.drawImage(src,0,-144,320,200);
+            return c.toDataURL();
+        }''')
+    otis=panel()
+    page.reload()
+    page.wait_for_selector('#debug:enabled', timeout=60000)
+    page.add_style_tag(content="main,canvas{width:640px!important} canvas{height:400px!important}")
+    canvas.evaluate("c=>{c.parentElement.style.width='640px';c.parentElement.style.height='400px'}")
+    key('F8')
+    key('ArrowRight')
+    key('6', 600)
+    assert panel()!=otis
+    heard=False
+    for _ in range(165):
+        canvas.click(position={'x':120,'y':180})
+        page.wait_for_timeout(145)
+        heard=heard or page.evaluate('playing()')
+        if panel()==otis:
+            break
+    else:
+        raise AssertionError('El embarque sin Esc no llegó a las respuestas de Otis')
+    assert heard and not page.evaluate('playing()')
+    print('OK mismo panel de Otis con y sin salto',flush=True)
     key('1')  # Otis
     key('Escape', 2200)
     key('Escape')  # money
