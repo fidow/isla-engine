@@ -1455,7 +1455,29 @@ static void checkPrologue(){
     CHECK(!intro.active()&&seen.size()==17);
     intro.start();intro.stop();CHECK(!intro.active());
 }
-int main(){
+static void houseClock(bool trace){
+    for(bool menu:{false,true}){
+        hook::House::Animation animation;
+        isla::ScriptRandom draw;
+        for(int t=0;t<360;++t){
+            int last=animation.image;
+            animation.step(draw,menu,!menu);
+            CHECK((last!=animation.image)==(t%3==0));
+            if(t%3)continue;
+            if(trace)std::cout<<animation.image<<' '<<(menu?0:animation.birdImage())<<' '
+                              <<draw.first<<' '<<draw.second<<'\n';
+            if(t==0)CHECK((animation.image==493&&draw==isla::ScriptRandom{905414852u,4197935314u}));
+            if(!menu){
+                if(t==72||t==84)CHECK(animation.birdImage()==490);
+                if(t>=75&&t<84)CHECK(animation.birdImage()==486);
+                if(t==357)CHECK((draw==isla::ScriptRandom{2576271529u,870716600u}));
+            }
+        }
+    }
+}
+int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--reloj-meathook"){houseClock(true);return 0;}
+    houseClock(false);
     checkCrackEntrance();
     checkIslandList();
     checkIslandOrder();

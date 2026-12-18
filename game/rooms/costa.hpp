@@ -1874,6 +1874,7 @@ class Coast : public Mirador {
                 // SC 25 abre 596 y 477 a la vez. EN 37 no las cierra.
                 arrive(Location::House,hook::approach477,hook::approach477);
                 house.enter(hero,plunge.hasLetter);
+                house.animate(training.record.scriptRandom);
             }
             return;
         }
@@ -3630,6 +3631,7 @@ public:
             if(house.step(hero,screen,carla.recruited&&prison.mugs.otisFree)){
                 leaveHouse();return;
             }
+            house.animate(training.record.scriptRandom);
             if(previous!=house.phase){
                 using Phase=hook::House::Phase;
                 if(previous==Phase::Crank)effects.stop(sounds::effect0004);

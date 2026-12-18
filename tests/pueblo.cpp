@@ -6022,6 +6022,22 @@ int main(int argc,char** argv){
         go(238,46,true);go(238,46);finish();CHECK(h.phase==hook::House::Phase::Door);
         go(215,80,true);finish();CHECK(h.phase==hook::House::Phase::Bird&&h.seen);verify();
         retreat(true);
+        {
+            auto saved=saveGame(run);
+            auto first=loadGame(saved);
+            CHECK(first&&saved.find(" @HOOK ")!=std::string::npos);
+            auto broken=saved;
+            broken.replace(broken.find(" @HOOK ")+7,3,"494");
+            CHECK(!loadGame(broken));
+            auto second=loadGame(saved);
+            for(int step=0;step<330;++step){
+                first->step();second->step();
+                if(step%17==0)second=loadGame(saveGame(*second));
+                CHECK(second&&second->house.animation.image==first->house.animation.image
+                      &&second->house.animation.birdWait==first->house.animation.birdWait
+                      &&second->training.record.scriptRandom==first->training.record.scriptRandom);
+            }
+        }
         for(int i=0;i<12;++i){
             auto copy=loadGame(saveGame(run));CHECK(copy&&copy->house.birdPanel());
             copy->click(Actions::origin(i));CHECK(copy->house.birdVerb==i);

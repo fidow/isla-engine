@@ -12,6 +12,37 @@ struct House:BranchDialogue {
     bool met=false,bobbin=false,named=false,insulted=false,tattoo=false,sign=false;
     bool fled=false,seen=false,recruited=false,news=false;
     int tick=0;
+    // EN 37 inicia LS 206 antes de SC 60 y de la animación del loro.
+    struct Animation {
+        int image=491,remaining=0,birdWait=0;
+        ReplyWait reply;
+        static constexpr int blink=isla::ScriptClock::cycles(3);
+        static constexpr int longest=blink+isla::ScriptClock::delay(150);
+        int birdImage()const{return birdWait>blink?490:486;}
+        void step(isla::ScriptRandom& draw,bool menuOpen,bool birdActive){
+            if(!remaining||!--remaining){
+                int next;
+                do next=491+draw(3);while(next==image);
+                image=next;
+                remaining=isla::ScriptClock::cycles(1);
+            }
+            if(menuOpen)reply.step(draw);
+            else reply={};
+            if(!birdActive)birdWait=0;
+            else if(!birdWait||!--birdWait)
+                birdWait=blink+isla::ScriptClock::delay(50+draw(101));
+        }
+    } animation;
+    void animate(isla::ScriptRandom& draw){
+        if(phase==Phase::CloseUp){animation={};return;}
+        bool bird=phase==Phase::Bird||(phase==Phase::Flee&&birdVisible);
+        // LS 205 detiene LS 202 después de «No me lo creo».
+        if(phase==Phase::Join&&speaking()){
+            const auto& text=pages.current().text;
+            bird=text==lines.at("squawk").front()||text==lines.at("believe").front();
+        }
+        animation.step(draw,!speaking()&&!menu.empty(),bird);
+    }
     bool testing()const{return phase==Phase::Door||phase==Phase::Bird;}
     bool busy()const{return active()||!testing();}
     void topics(){
@@ -22,6 +53,7 @@ struct House:BranchDialogue {
         menu.push_back("mistake");
     }
     void enter(Actor& hero,bool note){
+        animation={};
         news=note;tick=0;exitDelay=0;skipFarewell=chasing=false;birdVerb=-1;birdVisible=false;phase=Phase::Arrive;menu.clear();pages.clear();
         host.pos={330,140};host.path={{155,129}};host.pose=0;
         hero.path={{105,129}};
@@ -47,6 +79,7 @@ struct House:BranchDialogue {
     void choose(int index){
         auto key=pick(index);
         if(key.empty())return;
+        animation.reply={};
         if(key=="bobbin"){bobbin=true;say("duck");phase=Phase::Exit;return;}
         if(key=="news"){
             say("absurd");say("really",true);say("note",true);tell({"horror","awful","plan"});
@@ -290,7 +323,7 @@ struct House:BranchDialogue {
     }
     void draw(Screen& s,bool doorOpen)const{
         auto drawTile=[&](int id){Town::tile(s,scene,tiles,id);};
-        drawTile(491+(host.tick/3)%3);
+        drawTile(animation.image);
         auto shutter=[&](const Costume& suit,int pose,int x,int y){
             Actor panel{suit,{x,y},Front,{},tick,pose};
             panel.render(s,0,255,false);
@@ -308,7 +341,7 @@ struct House:BranchDialogue {
         }
         else if(phase>=Phase::Door&&!leaving()){
             drawTile(481);
-            if(phase==Phase::Bird||recruiting()||(phase==Phase::Flee&&birdVisible))drawTile(host.tick%51<3?486:490);
+            if(animation.birdWait)drawTile(animation.birdImage());
             birdDoor.render(s,0,255,false);
             if(phase==Phase::Door&&tick<13){
                 shutter(steel,9,376-4*tick,100);

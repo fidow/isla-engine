@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.192 · Animaciones y respuestas en casa de Meathook
+
+El fondo evita repetir la imagen anterior y el loro alterna sus dos imágenes con pausas variables. Los [seis menús de Meathook](docs/motor.md#reclutar-a-meathook) comparten el generador con ambas animaciones. Se conserva la fase de cada una al guardar y cargar.
+
+Coinciden las imágenes elegidas y los dos registros en 840 ciclos de DOS. Windows superó las 20 pruebas. Ambos finales mantienen las salas y tiempos de 0.62.191 en Windows y web con VGA y EGA. En Chromium se comprobaron también la recarga ante la jaula, la huida, el reclutamiento y el regreso.
+
 ## 0.62.191 · La adivina y las respuestas de Guybrush
 
 La adivina cambia de postura cada 153 pasos y recupera su fase al cargar. La animación y los cuatro menús usan el mismo generador que el vigía. Se contrastaron [104 ciclos por menú](docs/motor.md#visiones-de-la-tienda-vudú) con los dos guiones de DOS en paralelo.

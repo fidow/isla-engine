@@ -236,6 +236,8 @@ inline std::string saveGame(const Coast& game){
     if(game.location==Location::Bridge&&!t.paid)out<<" @TROLL "<<t.idle<<' '<<t.shout;
     if(game.location==Location::Fortune&&v.musicDelay!=fortune::Shop::cameraWait+fortune::Shop::themeWait)
         out<<" @VOODOO "<<v.musicDelay;
+    if(game.location==Location::House&&h.animation.remaining)
+        out<<" @HOOK "<<h.animation.image<<' '<<h.animation.remaining<<' '<<h.animation.birdWait;
     if(game.location==Location::Street&&v.streetClose)out<<" @VUDUEXIT "<<v.streetClose;
     if(game.training.doorOpen)out<<" @GYMDOOR";
     if(game.location==Location::Jail)cell.writeLights(out);
@@ -412,7 +414,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(version==8&&g.trained)g.record.known.lesson();
         if(!duel::readRoad(in,game->road,room==85,g.trained))return {};
         // El vigía, la adivina, el rescate y las opciones de la puerta pueden consumir azar antes de entrenar.
-        if(!g.record.valid(g.trained,m.met||v.visited||v.met||game->road.visits>=4||cell.idol||g.knocked))return {};
+        if(!g.record.valid(g.trained,m.met||v.visited||v.met||h.met||game->road.visits>=4||cell.idol||g.knocked))return {};
     }else if(room==43||room==60||room==57)return {};
     if(version>=7){
         auto& store=game->shop;
@@ -1124,6 +1126,14 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string tag;
         if(room!=int(Location::Fortune)||!(in>>tag>>v.musicDelay)||tag!="@VOODOO"||
            v.musicDelay<0||v.musicDelay>fortune::Shop::cameraWait+fortune::Shop::themeWait)return {};
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),5,"@HOOK")==0){
+        auto& a=h.animation;
+        std::string tag;
+        if(room!=int(Location::House)||!(in>>tag>>a.image>>a.remaining>>a.birdWait)||tag!="@HOOK"
+           ||a.image<491||a.image>493||a.remaining<1||a.remaining>isla::ScriptClock::cycles(1)
+           ||a.birdWait<0||a.birdWait>a.longest||(a.birdWait>0)!=(h.phase==hook::House::Phase::Bird))return {};
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),9,"@VUDUEXIT")==0){

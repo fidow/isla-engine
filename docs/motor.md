@@ -832,6 +832,12 @@ Cada movimiento ocupa 24 pasos. Los pulsos azules comienzan en los pasos 6 y 14 
 
 ### Reclutar a Meathook
 
+Al entrar en la casa, LS 206 elige una de las imágenes 491 a 493 cada tres pasos del motor. El índice anterior empieza en cero, así que el primer sorteo descarta 491. Cada repetición consume otro sorteo. El guion se reinicia al regresar del primer plano de la sala 50.
+
+Los seis menús de SC 60 también consumen un sorteo por ciclo de espera. Con el loro a la vista, LS 202 muestra la imagen 490 durante una espera de 50 a 150 unidades y la 486 durante tres ciclos. El bloque opcional `@HOOK` guarda la imagen de fondo, los pasos hasta el cambio y el tiempo del loro, incluidos los nueve pasos de la imagen 486. Al cargar partidas antiguas sin ese bloque se inicia una nueva secuencia.
+
+Para comparar las elecciones de imagen y los dos registros con DOS, ejecutar `python research/reloj_meathook.py build/isla-windows-x64/Release/prueba_isla.exe`. Se prueban 120 ciclos con cada menú y otros 120 con el loro. [La prueba](../research/reloj_meathook.py) inicia las dos tareas juntas y compara cada ciclo. No mide la llegada a la casa ni los desplazamientos durante el reclutamiento. El motor usa el final de la réplica «No me lo creo» para detener la animación del loro. LS 205 también espera a que Meathook alcance el objeto 483.
+
 La prueba `python tests/postes.py` verifica la recarga en lo alto del poste, el descenso hacia un punto del suelo y la apertura de la casa desde el otro extremo del cable. Los clics en el fondo solo inician el descenso si la coordenada vertical supera 109 en el poste cercano o 55 en el lejano.
 
 1. Abre la tienda vudú de la calle y entra. Usa **Coger** sobre el pollo de la mesa inferior derecha. Camina hacia el fondo a la derecha para hablar con la adivina. Puedes preguntarle por el pollo o por tu futuro. Sus respuestas dependen de si ya has recibido la nota del secuestro. Regresa a la izquierda, abre la puerta y sal.
