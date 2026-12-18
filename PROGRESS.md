@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.185 · La guía durante el cruce
+
+La guía conserva los intentos ya realizados si cambia una pieza mientras sigue buscando una salida. Cuando la puerta indicada queda fuera de alcance, F8 señala primero el paso disponible. La [comparación de 112 cruces](research/laberinto.md#la-guía-durante-el-cambio-de-pieza) comprueba las piezas elegidas, la pista y los registros aleatorios al terminar la búsqueda. La prueba ampliada de 1.024 recorridos del laberinto con guardado y carga llegó al acantilado en todos los casos.
+
+Windows superó las 20 pruebas. Ambos finales mantienen las salas de 0.62.184. La llegada al acantilado se retrasa 106 pasos de simulación con Herman y 1.663 con la tripulación. Los tiempos de Windows y web coinciden en VGA y EGA. Se volvieron a verificar las 56 sustituciones y los 2.429 ciclos de regreso.
+
 ## 0.62.184 · El suelo tras sustituir una pieza
 
 La zona 29 del laberinto se abre o se cierra según el orden de sustitución de las piezas. Las partidas guardan la diferencia cuando hace falta. La [comparación con DOS](research/laberinto.md#sustitución-y-zona-29) detectó tres discrepancias al observar las zonas directamente. Tras corregirlas coinciden las 56 sustituciones, los registros del generador y los 2.429 ciclos de vuelta.

@@ -89,7 +89,7 @@ struct Navigator {
             for(int i=y;i<y+h;++i)std::fill_n(s.pixels.begin()+320*i+x,w,color);
         };
         if(!open){
-            if(g.location==Location::Maze&&g.hero.path.empty())g.landing.atlas.caves.hint(s);
+            if(g.location==Location::Maze&&g.hero.path.empty())g.landing.atlas.caves.hint(s,g.hero.pos);
             // Dejar libre la primera línea para los diálogos y las indicaciones.
             bool topUsed=(g.location==Location::Maze&&!g.landing.text.empty())||
                          g.carla.phase==duel::carla::Visit::Phase::Greeting;

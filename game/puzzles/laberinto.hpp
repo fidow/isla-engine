@@ -398,21 +398,41 @@ struct Catacombs {
         actor.run(map,maze::scene,walkTarget(map,exit.approach),exit.facing,emit);
         return actor;
     }
-    void guide(Point from){
+    // LS 206 conserva en Bit[172] el lado de la última puerta sorteada.
+    // Los pasos 905/906 no modifican ese bit.
+    bool candidateEast=false;
+    unsigned triedDoors=0,triedPassages=0;
+    int nextStep(Point from)const{
+        auto o=door(target);
+        if(!o||crossing(target)||reachable(from,*o))return target;
+        // La salida puede estar fuera del encuadre o quedar aislada
+        // tras el cambio de suelo. F8 indica primero el paso disponible.
+        auto passages=from.y<85?std::array{905,906}:std::array{906,905};
+        for(int id:passages)
+            if(auto passage=door(id);passage&&reachable(from,*passage))return id;
+        return 0;
+    }
+    void guide(Point from,bool afterChange=false,bool resume=false){
         turn={turn.first};
         bearingFixed=false;
-        probeTicks=0;
+        if(!resume){
+            probeTicks=0;
+            triedDoors=triedPassages=0;
+        }
         // LS 206 vuelve a sortear sobre la lista completa. Cada repetición
         // consume un número, incluso si ya se descartó esa opción.
-        auto search=[&](const auto& candidates){
-            unsigned seen=0;
+        auto search=[&](const auto& candidates,unsigned& seen){
             const unsigned all=(1u<<candidates.size())-1;
             while(seen!=all){
+                // LS 203 puede gastar el siguiente sorteo antes del nuevo
+                // intento de LS 206. Guardar qué opciones se han probado.
+                if(pan&&probeTicks>=pan-1)return 0;
                 const int index=pick(int(candidates.size()));
                 const unsigned bit=1u<<index;
                 seen|=bit;
                 const int id=candidates[index];
                 // 0129 salta a 0142. La entrada fija 538 sigue siendo candidata.
+                if(!crossing(id))candidateEast=id==510||id==508||id==538;
                 if(mobile(id)&&id==entry)continue;
                 if(auto o=door(id)){
                     // LS 206 inicia LS 208 incluso cuando repite una puerta.
@@ -423,14 +443,14 @@ struct Catacombs {
                     // termine su turno. Lee el resultado en el ciclo siguiente.
                     probeTicks+=isla::ScriptClock::cycles(1);
                     probeFacing=probe.facing;
-                    if(withinExit(probe.pos,o->approach)&&reachable(from,*o))return id;
+                    if(withinExit(probe.pos,o->approach)&&(pan||afterChange||reachable(from,*o)))return id;
                 }
             }
             return 0;
         };
-        target=search(std::array{509,510,507,508,538});
-        if(!target)target=search(std::array{905,906});
-        if(!target)if(auto o=door(entry);o&&reachable(from,*o))target=entry;
+        target=search(std::array{509,510,507,508,538},triedDoors);
+        if(!target)target=search(std::array{905,906},triedPassages);
+        if(!target&&!pan)if(auto o=door(entry);o&&reachable(from,*o))target=entry;
         readingExit=target!=0;
         bearingTicks=readingExit?isla::ScriptClock::cycles(1):0;
     }
@@ -519,7 +539,14 @@ struct Catacombs {
         rebuild(zone29);hero.pos=nearest(map,hero.pos).point;resetWalk(hero);
         // LS 200/201 conservan la pista de la mitad que queda en pantalla.
         auto exit=door(target);
-        if(!searchedDuringPan||!exit||!reachable(hero.pos,*exit))guide(hero.pos);
+        if(searchedDuringPan&&candidateEast==bool(side)){
+            if(!exit)guide(hero.pos,true,true);
+        }else if(searchedDuringPan||!exit||!visible(*exit)||crossing(target)){
+            guide(hero.pos,true);
+        }
+        // Si tampoco se puede volver por un paso, buscar una salida local.
+        auto step=door(nextStep(hero.pos));
+        if(!step||!reachable(hero.pos,*step))guide(hero.pos);
         searchedDuringPan=false;
     }
     void finish(Actor& hero,L& room,int id,Verb order,Dialogue& text){
@@ -646,12 +673,13 @@ struct Catacombs {
             actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gone),{4,4,4,14});
         }
     }
-    void hint(Screen& s)const{
-        auto o=door(target);
+    void hint(Screen& s,Point from)const{
+        int step=nextStep(from);
+        auto o=door(step);
         if(!pan&&!searching()&&equipped&&o){
-            int x=crossing(target)?(side?8:311):o->origin.x+o->size.x/2-s.camera;
-            int y=crossing(target)?o->approach.y:o->origin.y+o->size.y/2;
-            s.label(crossing(target)?(side?U"<":U">"):U"v",{x-2,y-4},14);
+            int x=crossing(step)?(side?8:311):o->origin.x+o->size.x/2-s.camera;
+            int y=crossing(step)?o->approach.y:o->origin.y+o->size.y/2;
+            s.label(crossing(step)?(side?U"<":U">"):U"v",{x-2,y-4},14);
         }
     }
 };

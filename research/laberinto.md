@@ -122,7 +122,7 @@ El verificador contrasta LS 206 desde la puesta a cero de las siete marcas hasta
 
 Desde 0.62.94 el motor y la vista previa consumen también las repeticiones. Desde 0.62.170 el motor vuelve a ejecutar la sonda para una opción repetida que llega a LS 208. Con la semilla local 7193, la sucesión inicial es 510, 510, 509, 508, 507, 510, 509, 509, 508, 507 y 538. Si ninguna cueva sirve, siguen 906 y 905. La prueba `indicaciones` de `tests/debug.cpp` comprueba la semilla tras 1, 11, 12 y 13 intentos y la vuelta a la entrada. El editor devuelve `initialSeed` tras la primera indicación y `seed` después del cambio de mitad.
 
-Las partidas con una única semilla conservan el generador local de 32 bits del laberinto. El intérprete DOS comparte dos registros entre guiones. Los valores concretos, las rutas de los actores auxiliares y la duración de la espera de LS 208 pueden diferir. El motor mantiene el filtro de visibilidad para las puertas y solo vuelve a la entrada si sigue siendo alcanzable.
+Las partidas con una única semilla conservan el generador local de 32 bits del laberinto. El intérprete DOS comparte dos registros entre guiones. Los valores concretos, las rutas de los actores auxiliares y la duración de la espera de LS 208 pueden diferir. Al entrar en la sala, el motor filtra las puertas por visibilidad y solo vuelve a la entrada si sigue siendo alcanzable. Durante el cruce puede conservar una puerta de la otra mitad.
 
 ## Integración y límites del hito 39
 
@@ -298,7 +298,17 @@ Ejecutar `python -B research/relevo_cuevas.py build/isla-windows-x64/Release/pru
 
 LS 200 desactiva las zonas 4 a 35 antes de activar las de la pieza occidental. LS 201 desactiva las zonas 36 a 60 y la 2. Las piezas orientales 15 y 16 activan además la 29 en 0467 y 04C5. Por eso el orden de los cambios importa. Al pasar de 4 y 15 a 7 y 15 se cierra la 29 aunque la pieza 15 siga en pantalla. Al retirar la 15 para colocar la 13 puede seguir abierta si lo estaba antes. Las partidas guardan `ZONE29` únicamente cuando las dos piezas por sí solas no bastan para reconstruir el suelo.
 
-El ensayo comparte el estado del generador entre las 56 sustituciones consecutivas, con 27 parejas resultantes. Se comparan ambas piezas, los dos registros, las 61 zonas y 2.429 ciclos de marcha y cámara. Antes de la corrección había tres diferencias en la zona 29, sin desviación en las trayectorias de vuelta muestreadas. Esta secuencia aísla los sorteos de LS 200 y LS 201. Falta intercalar los de la guía y los demás guiones como en una partida completa.
+El ensayo comparte el estado del generador entre las 56 sustituciones consecutivas, con 27 parejas resultantes. Se comparan ambas piezas, los dos registros, las 61 zonas y 2.429 ciclos de marcha y cámara. Antes de la corrección había tres diferencias en la zona 29, sin desviación en las trayectorias de vuelta muestreadas. Esta secuencia aísla los sorteos de LS 200 y LS 201. La siguiente prueba incorpora los de la guía durante el cruce.
+
+## La guía durante el cambio de pieza
+
+Ejecutar `python -B research/intercalado_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe`. Se toman la entrada, la posición de llegada y las franjas restantes de los 56 cruces medidos con LS 202. La orden a la altura de 53 se prepara con la pista 905 y la de 117 con la 906. Se ejecuta cada caso desde los registros iniciales y también encadenando el estado del generador de un caso al siguiente. En total el planificador de DOS inicia 170 búsquedas y 422 intentos en 112 ensayos. La comparación con C++ comprueba las dos piezas finales, Var[163] y ambos registros del generador.
+
+LS 206 actualiza Bit[172] cuando sortea una puerta, incluso si la rechaza. Los pasos no alteran ese bit. LS 200 y LS 201 lo consultan para saber si necesitan iniciar otra búsqueda. Si LS 203 sustituye una pieza durante las pruebas de LS 206 y la búsqueda continúa, las marcas de los candidatos descartados siguen vigentes. Con las piezas 8 y 16, entrada 507, llegada (336,117) y registros 1685046375 y 386847758, se sustituye la pieza 8 por la 6 en el ciclo 32. Se prueba el paso 906 en el 34 y se acepta en el 36. Reiniciar el sorteo de puertas en el 32 daba el mismo destino con registros distintos.
+
+La pista puede estar fuera de pantalla o haber quedado aislada. El motor conserva el destino y F8 señala primero un paso alcanzable, dando prioridad al más próximo en altura. Si tampoco existe un paso accesible, el motor busca una pista local. Esta ayuda y el criterio de recuperación son decisiones del proyecto. Se probaron además 1.024 estados iniciales del generador en una ampliación local de la prueba de 48 recorridos con guardado y carga.
+
+La sonda arranca al detenerse Guybrush y suministra las posiciones de cámara hasta el final. Sustituye el dibujo, la consulta del inventario y los estados de las puertas por los datos de las piezas. Para LS 208 mide la marcha en una instancia independiente y proporciona su duración y éxito al guion de espera. Compara los resultados finales, sin certificar la cadencia completa de los intentos en C++. No incluye la entrada aleatoria en la sala ni el consumo de otros guiones de la aventura.
 
 ## Reloj de la cámara
 

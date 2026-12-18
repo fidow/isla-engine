@@ -153,6 +153,21 @@ static bool indicaciones(){
         m.replaceHalf(hero,13);
         if(!m.changed29()||m.map.areas.at(29).blocked())return false;
     }
+    // LS 203 cambia la pieza en el ciclo 32. LS 206 ya ha agotado
+    // las cinco puertas y debe continuar por los pasos en el ciclo 34.
+    {
+        Maze m;
+        m.left=8;m.right=16;m.side=1;m.entry=507;m.target=906;m.equipped=true;
+        m.random={1685046375u,386847758u};m.rebuild();
+        Actor hero{lookout::departure::navigator,{336,117},Front,{}};
+        m.resetWalk(hero);
+        m.pan=ScriptClock::cycles(32)+1;
+        while(m.pan){
+            m.advanceCamera(hero);
+            m.animateHead(lookout::Location::Maze,hero,false);
+        }
+        if(m.left!=6||m.target!=906||m.random!=ScriptRandom{941698294u,2338626883u})return false;
+    }
     // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
     maze.legacySeed=17;
     if(maze.roll(0,true,11)!=12||maze.legacySeed!=1276228565u)return false;
@@ -588,7 +603,30 @@ static int marchaCuevas(bool cross=false,bool back=false,bool draw=false){
     }
     return 0;
 }
+static int intercaladoCuevas(){
+    using namespace lookout::departure;
+    using namespace isla;
+    int l,r,x,y,entry,delay,passage;
+    unsigned first,second;
+    while(std::scanf("%d%d%d%d%d%d%d%u%u",&l,&r,&x,&y,&entry,&delay,&passage,&first,&second)==9){
+        Catacombs m;
+        if(!m.validPiece(l,false)||!m.validPiece(r,true)||delay<1||delay>40)return 1;
+        m.left=l;m.right=r;m.side=x>=320;m.entry=entry;m.target=passage;m.equipped=true;
+        m.random={first,second};m.rebuild();
+        Actor hero{navigator,{x,y},Front,{}};
+        m.resetWalk(hero);
+        m.pan=ScriptClock::cycles(delay)+1;
+        while(m.pan){
+            m.advanceCamera(hero);
+            m.animateHead(lookout::Location::Maze,hero,false);
+        }
+        std::printf("%d %d %d %u %u\n",m.left,m.right,m.target,
+                    unsigned(m.random.first),unsigned(m.random.second));
+    }
+    return 0;
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--intercalado-cuevas")return intercaladoCuevas();
     if(argc==2&&std::string_view(argv[1])=="--relevo-cuevas")return marchaCuevas(true,true,true);
     if(argc==2&&std::string_view(argv[1])=="--vuelta-cuevas")return marchaCuevas(true,true);
     if(argc==2&&std::string_view(argv[1])=="--cruce-guybrush")return marchaCuevas(true);
@@ -3335,7 +3373,7 @@ int main(int argc,char** argv){
             auto& m=island->landing.atlas.caves;
             for(int t=0;t<4000&&(m.searching()||m.hintDelay||!island->landing.text.empty());++t)island->step();
             if(m.searching()||m.hintDelay||!island->landing.text.empty())return 225;
-            int id=m.target;
+            int id=m.nextStep(island->hero.pos);
             if(!id||!m.door(id)||!m.reachable(island->hero.pos,*m.door(id))){
                 std::printf("lost %d,%d at %d,%d entry %d target %d\n",m.left,m.right,island->hero.pos.x,island->hero.pos.y,m.entry,id);return 187;
             }

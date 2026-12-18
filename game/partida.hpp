@@ -861,7 +861,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                         // Las partidas anteriores conservaban la entrada de la mitad retirada.
                                         if(c.entranceSide(c.entry)!=c.side||!c.door(c.entry))c.entry=0;
                                     }
-                                    if(c.target&&(!c.door(c.target)||!c.reachable(pos,*c.door(c.target))))return {};
+                                    if(c.target){
+                                        auto goal=c.door(c.target);
+                                        auto step=c.door(c.nextStep(pos));
+                                        if(!goal||!step||!c.reachable(pos,*step))return {};
+                                        // Una pista obtenida antes del cambio de suelo puede
+                                        // haber quedado aislada en la mitad que se conserva.
+                                        if(goal!=step&&!c.visible(*goal)&&!c.withinExit(c.probeExit(pos,*goal,
+                                            c.probeFacing,[](const auto&){}).pos,goal->approach))return {};
+                                    }
                                 }else if(c.side||c.target||c.entry||(room!=70&&!aboardGhost(Location(room))&&c.progress))return {};
                                 in>>std::ws;
                                 if(!in.eof()&&in.peek()=='E'){
