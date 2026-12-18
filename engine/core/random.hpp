@@ -20,4 +20,15 @@ struct ScriptRandom {
     }
     bool operator==(const ScriptRandom&)const=default;
 };
+
+// Para escenas que guardan una sola palabra. El paso impar recorre los 2^32
+// estados, incluidos 0 y 0x80000000, sin depender de los ciclos del registro.
+inline int drawSeeded(unsigned& seed,int count){
+    seed=std::uint32_t(seed+0x9e3779b9u);
+    // Mezcla reversible para separar las entradas consecutivas de los dos registros.
+    std::uint32_t word=(seed^(seed>>16))*0x85ebca6bu;
+    word^=word>>13;
+    ScriptRandom draw{word,word^ScriptRandom{}.second};
+    return draw(count);
+}
 }

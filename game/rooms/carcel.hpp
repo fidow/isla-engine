@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/tienda.hpp"
 #include "game/puzzles/grog.hpp"
 #include "engine/core/random.hpp"
@@ -60,8 +61,7 @@ struct Prison {
         return true;
     }
     int randomBelow(int count){
-        randomState=1664525u*randomState+1013904223u;
-        return int((randomState>>8)%count);
+        return isla::drawSeeded(randomState,count);
     }
     void resetRat(bool sprayed=false){
         repelled=sprayed;waitRat=0;turnPending=false;

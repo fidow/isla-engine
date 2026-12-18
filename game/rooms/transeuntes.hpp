@@ -1,8 +1,10 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/vestuario.hpp"
 #include "engine/graphics/actor_order.hpp"
 #include <istream>
 #include <ostream>
+#include <string>
 
 namespace lookout {
 // SC 47 alterna los mismos cinco actores entre las rutas de cada calle.
@@ -127,17 +129,19 @@ struct FootTraffic {
     };
     std::array<Passer,5> walkers{};
     static constexpr unsigned initial=168;
-    bool highStreet=false,avoidAlley=false;
+    bool highStreet=false,avoidAlley=false,legacy=false;
     unsigned seed=initial,anchor=initial,cycle=initial;
     int next=0,delay=0,elapsed=0,cycleTicks=0;
     bool started()const{return delay!=0;}
     void reset(){
         for(auto& walker:walkers)walker.clear();
-        highStreet=avoidAlley=false;
+        highStreet=avoidAlley=legacy=false;
         seed=anchor=cycle=initial;
         next=delay=elapsed=cycleTicks=0;
     }
     int random(int n){
+        if(!legacy)return isla::drawSeeded(seed,n);
+        // Las partidas anteriores reconstruyen los paseantes con Park-Miller hasta salir de la calle.
         seed=unsigned((uint64_t(seed)*48271)%2147483647);
         return int(seed%unsigned(n));
     }
@@ -177,12 +181,22 @@ struct FootTraffic {
         }
         delay=interval();
     }
-    void write(std::ostream& out)const{out<<' '<<anchor<<' '<<elapsed;}
+    void write(std::ostream& out)const{
+        if(!legacy)out<<" S";
+        out<<' '<<anchor<<' '<<elapsed;
+    }
     bool read(std::istream& in,bool upper=false,bool occupied=false){
-        unsigned start;
+        in>>std::ws;
+        const bool old=in.peek()!='S';
+        if(!old){
+            std::string tag;
+            if(!(in>>tag)||tag!="S")return false;
+        }
+        std::int64_t start;
         int ticks;
-        if(!(in>>start>>ticks)||!start||start>=2147483647||ticks<0||ticks>=(upper?2700:4800))return false;
-        reset();seed=anchor=cycle=start;
+        if(!(in>>start>>ticks)||start<0||start>4294967295LL||ticks<0||ticks>=(upper?2700:4800))return false;
+        if(old&&(!start||start>=2147483647))return false;
+        reset();legacy=old;seed=anchor=cycle=unsigned(start);
         highStreet=upper;avoidAlley=occupied;
         for(int i=0;i<=ticks;++i)advance(true,upper,occupied);
         return anchor==start&&elapsed==ticks;

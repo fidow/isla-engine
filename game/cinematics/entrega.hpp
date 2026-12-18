@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/cinematics/favor.hpp"
 
 namespace lookout::departure {
@@ -50,7 +51,7 @@ struct GuideDelivery {
     void eyes(){
         if(pause>0){--pause;return;}
         if(gaze!=goal){gaze+=gaze<goal?1:-1;return;}
-        auto pick=[&](unsigned n){seed=seed*1664525u+1013904223u;return int((seed>>8)%n);};
+        auto pick=[&](int n){return isla::drawSeeded(seed,n);};
         pause=pick(51)/2;goal=pick(5);
         if(goal==2)goal=0;
     }

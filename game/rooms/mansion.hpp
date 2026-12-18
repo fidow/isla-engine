@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/cocina.hpp"
 #include "engine/dialogue/dialogue.hpp"
 #include <istream>
@@ -20,8 +21,7 @@ struct Estate {
     struct TrackState {int delay=0,frame=-1;};
     std::array<TrackState,std::size(idle)> tracks{};
     int random(int n){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>8)%n);
+        return isla::drawSeeded(seed,n);
     }
     int rest(){return (21+random(21))/2;}
     void restartDogs(){for(auto& t:tracks)t={rest(),-1};}

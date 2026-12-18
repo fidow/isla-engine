@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "engine/graphics/screen.hpp"
 
 namespace lookout::departure {
@@ -12,8 +13,7 @@ struct SkyShow {
     bool green=false,left=false;
     Point at{};
     int random(int maximum){
-        seed=seed*1664525u+1013904223u;
-        return int((seed>>8)%unsigned(maximum+1));
+        return isla::drawSeeded(seed,maximum+1);
     }
     void launch(Point origin,int animation,bool tint,bool flip,int effect){
         at=origin;pose=animation;green=tint;left=flip;age=0;sound=effect;

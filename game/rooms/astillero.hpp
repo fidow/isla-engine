@@ -28,6 +28,9 @@ struct Yard:BranchDialogue {
     Bargain trade;
     bool met=false,card=false,compass=false,unlimited=false;
     int seen=0,cashShown=0,chickenShown=0,noteShown=0,pitches=0;
+    int revisits=0; // Var 244. A partir de la cuarta visita se repite la misma réplica.
+    bool declinedCash=false; // Bit 36. No se activa al reconocer que no hay dinero.
+    isla::ScriptRandom budgetDraw;
     int boat=0,coins=0;
     bool chicken=false;
     enum class Phase { Idle, Greeting, Tour, Inspect, Budget, Negotiate, Extras, Offers,
@@ -38,11 +41,24 @@ struct Yard:BranchDialogue {
     void write(std::ostream& out)const{
         out<<' '<<met<<' '<<card<<' '<<compass<<' '<<unlimited<<' '<<seen
            <<' '<<cashShown<<' '<<chickenShown<<' '<<noteShown<<' '<<pitches;
+        if(revisits||declinedCash||budgetDraw!=isla::ScriptRandom{})
+            out<<':'<<revisits<<':'<<declinedCash<<':'<<budgetDraw.first<<':'<<budgetDraw.second;
         trade.write(out);
     }
     bool read(std::istream& in){
         if(!(in>>met>>card>>compass>>unlimited>>seen>>cashShown>>chickenShown>>noteShown>>pitches)
-           ||!trade.read(in)||seen<0||seen>15||pitches<0||pitches>11)return false;
+           ||seen<0||seen>15||pitches<0||pitches>11)return false;
+        revisits=0;declinedCash=false;budgetDraw={};
+        if(in.peek()==':'){
+            in.get();
+            std::int64_t first,second;
+            if(!(in>>revisits)||in.get()!=':'||!(in>>declinedCash)||revisits<0||revisits>4
+               ||!(seen&7)||(declinedCash&&!cashShown)
+               ||in.get()!=':'||!(in>>first)||in.get()!=':'||!(in>>second)
+               ||first<1||first>UINT32_MAX||second<1||second>UINT32_MAX)return false;
+            budgetDraw={std::uint32_t(first),std::uint32_t(second)};
+        }
+        if(!trade.read(in))return false;
         if((cashShown|chickenShown|noteShown)&~(seen&7))return false;
         if(!met&&(seen||card||compass||unlimited||pitches))return false;
         if((card&&!compass)||(bought()&&!compass)|| (pitches&&!(seen&4)) || (bought()&&!pitches))return false;
@@ -89,11 +105,16 @@ struct Yard:BranchDialogue {
         constexpr Point targets[]={approach678,approach674,approach675};
         boat=index;
         phase=resume?Phase::Resume:Phase::Inspect;
+        if(!resume&&std::max(std::abs(stan.pos.x-targets[index].x),std::abs(stan.pos.y-targets[index].y))>1)
+            say("follow");
         stan.walk(scene.map,targets[index]);
         hero.walk(scene.map,positions[index]);
     }
     void present(const store::Shop& shop){
-        if(seen&(1<<boat))say(boat==0?"rebuild":boat==1?"stuck":"story");
+        if(seen&(1<<boat)){
+            if(boat==0)tell({"rebuild","rebuildEnd"});
+            else say(boat==1?"stuck":"story");
+        }
         else if(boat==0)tell({"this","ballroomShip","ballroom","priceLead"});
         else if(boat==1)tell({"dominant","northern","fromThere","viking"});
         else{
@@ -101,12 +122,16 @@ struct Yard:BranchDialogue {
             say("monkeys",true);tell({"silence","favourite","untilBuyer"});
         }
         seen|=1<<boat;
-        say("budget");finance(shop);
+        static constexpr const char* questions[]={"budget","doubloons","spending","priceRange"};
+        say(questions[budgetDraw(4)]);finance(shop);
     }
     void pitch(bool advance=true){
-        static constexpr const char* sales[]={"shortTerm","wantIt","shipment","closeSale","noticed",
-            "trust","face","confused","testRide","withYou","realize","fund"};
-        if(advance){pitches=std::min(11,pitches+1);say(sales[pitches==11?0:pitches]);}
+        static constexpr const char* sales[]={"wantIt","shipment","closeSale","noticed",
+            "trust","confused","testRide","withYou","realize","fund","shortTerm"};
+        if(advance){
+            pitches=std::min(11,pitches+1);say(sales[pitches-1]);
+            if(pitches==5)say("face");
+        }
         phase=Phase::Negotiate;
         menu={"options","makeOffer","asking","forget"};
     }
@@ -132,10 +157,12 @@ struct Yard:BranchDialogue {
         if(phase==Phase::Tour){
             if(n==4){leave(hero);return;}
             if(n==3){say(seen&8?"notForSale":"understand");seen|=8;say("whatElse");tour();return;}
-            if(seen&(1<<n))say("sure");
-            else if(n==0)say("quality");
-            else if(n==1)tell({"affordableReply","fear","perfect"});
-            else say("knew");
+            if(seen&(1<<n)){
+                static constexpr const char* again[]={"knew","sure","ofCourse","whyNot"};
+                revisits=std::min(4,revisits+1);say(again[revisits-1]);
+            }else{
+                say(n==0?"quality":n==1?"affordableReply":"fear");say("perfect");
+            }
             inspect(hero,n);return;
         }
         if(phase==Phase::Budget){
@@ -151,8 +178,12 @@ struct Yard:BranchDialogue {
             else if(key=="chicken"){chickenShown|=flag;say("pulley");say("finance");}
             else{
                 cashShown|=flag;
-                if(!coins)say("noMoney");
-                say(boat==0?"misunderstanding":boat==1?"relieved":"lookHere");tell({"notEnough","finance"});
+                if(!coins)tell({"noMoney","finance"});
+                else{
+                    say(boat==0?"misunderstanding":boat==1?"relieved":"lookHere");
+                    if(declinedCash)say("tooLittle");
+                    else{declinedCash=true;tell({"notEnough","finance"});}
+                }
             }
             finance(shop);return;
         }
@@ -179,7 +210,7 @@ struct Yard:BranchDialogue {
             if(n==2){say("whereWereWe");pitch(false);return;}
             static constexpr const char* objections[]={"blame","safety","floats","cargo","wife","excessive","warning"};
             if(n==1)say(objections[int(trade.current())]);
-            else say(trade.has(trade.current())?"included":"changedMind");
+            else{say("investment");say(trade.has(trade.current())?"included":"changedMind");}
             trade.chooseExtra(n==0);say("more");extra();return;
         }
         if(phase!=Phase::Offers)return;
@@ -188,6 +219,7 @@ struct Yard:BranchDialogue {
         auto result=trade.offer(2000+1000*n);
         if(result!=Sold){
             say(result==First?"restart":result==Repeated?"insufficient":result==Raised?"better":"working");
+            if(result==Raised||result==Lowered)say("improve");
             pitch();return;
         }
         static constexpr const char* reactions[]={"rejectTwo","rejectThree","rejectFour","rejectFive"};

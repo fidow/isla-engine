@@ -296,9 +296,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     if(version<3&&(room==28||room==35||room==41))return {};
     if(version>=3){
         auto& town=game->town;
-        if(!(in>>town.shipSeen>>town.shopOpen>>town.checkedClock>>town.clockVisits>>town.seed)
-            ||town.clockVisits<0||town.clockVisits>2||!town.seed||town.seed>=2147483647u
+        long long townSeed;
+        if(!(in>>town.shipSeen>>town.shopOpen>>town.checkedClock>>town.clockVisits>>townSeed)
+            ||town.clockVisits<0||town.clockVisits>2||townSeed<0||townSeed>4294967295LL
             ||(town.checkedClock&&room!=35))return {};
+        town.seed=unsigned(townSeed);
         for(int& dest:town.exits)if(!(in>>dest)||dest<0||dest>3)return {};
         if(town.exits!=std::array<int,4>{}){
             int mask=0;

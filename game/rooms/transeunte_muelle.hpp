@@ -33,15 +33,11 @@ struct DockPasser {
         else cross(room);
     }
     bool choose(){
-        FootTraffic rolls;
-        rolls.seed=seed;
-        walker.variant=rolls.random(5);
-        walker.shirt=rolls.random(15);
-        walker.trousers=rolls.random(4);
-        walker.hair=rolls.random(17);
-        bool outward=rolls.random(2)!=0;
-        seed=rolls.seed;
-        return outward;
+        walker.variant=isla::drawSeeded(seed,5);
+        walker.shirt=isla::drawSeeded(seed,15);
+        walker.trousers=isla::drawSeeded(seed,4);
+        walker.hair=isla::drawSeeded(seed,17);
+        return isla::drawSeeded(seed,2)!=0;
     }
     template<class Door>
     void step(const Room& room,bool doorOpen,Door setDoor){

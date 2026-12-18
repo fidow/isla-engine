@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/puzzles/grieta.hpp"
 #include "game/dialogues/respuestas.hpp"
 
@@ -110,8 +111,7 @@ struct BoulderShot {
             ++hero.tick;
             if(tick==3){
                 hero.pose=hero.tick=0;
-                seed=1664525u*seed+1013904223u;
-                rock=123+int((seed>>8)%3);
+                rock=123+isla::drawSeeded(seed,3);
                 enter(Idle);
             }
             break;

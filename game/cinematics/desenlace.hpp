@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/cinematics/cartelas.hpp"
 #include "game/cinematics/raiz.hpp"
 #include "game/cinematics/fuegos.hpp"
@@ -58,11 +59,11 @@ struct Finale {
     }
     int site=59,destination=59,spin=6;
     bool initialYard=true;
-    unsigned seed=12;
+    static constexpr unsigned initialSeed=9;
+    unsigned seed=initialSeed;
     Point opponent()const{return initialYard?Point{243,104}:venue(site).rival;}
     int roll(int n){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>16)%n);
+        return isla::drawSeeded(seed,n);
     }
     void retry(){
         int point=roll(3);

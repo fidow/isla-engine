@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "engine/inventory/actions.hpp"
 #include "game/puzzles/credito.hpp"
 #include "game/objects/puerta.hpp"
@@ -33,8 +34,8 @@ struct Shop {
     bool greetingMessage=false;
     void arrive(bool following){
         quiet();
-        visitSeed=1664525u*visitSeed+1013904223u;
-        away=following||(visitSeed>>30)==0;
+        bool absent=isla::drawSeeded(visitSeed,4)==0;
+        away=following||absent;
         owner.path.clear();owner.pos={289,135};owner.facing=Left;owner.tick=0;
         greeting=away?0:30;
     }
@@ -101,8 +102,7 @@ struct Shop {
         if(waitForRemark>0)--waitForRemark;
         if(waitForRemark||busy||!remarks.empty())return;
         auto random=[this](int n){
-            remarkSeed=1664525u*remarkSeed+1013904223u;
-            return (remarkSeed>>8)%unsigned(n);
+            return isla::drawSeeded(remarkSeed,n);
         };
         int kind;
         Cue cue;

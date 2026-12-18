@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/cinematics/desenlace.hpp"
 
 namespace lookout::departure {
@@ -8,8 +9,7 @@ struct ChurchLights {
     unsigned flames=0;
     void step(){
         for(int i=0;i<8;++i){
-            seed=seed*1664525u+1013904223u;
-            unsigned tile=(seed>>8)%17;
+            unsigned tile=isla::drawSeeded(seed,17);
             if(tile==16)continue; // El archivo de esta sala termina en 836.
             unsigned bit=1u<<(tile%8);
             flames=tile<8?flames&~bit:flames|bit;

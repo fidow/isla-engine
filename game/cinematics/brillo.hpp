@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/cinematics/aldea.hpp"
 
 namespace lookout::departure {
@@ -16,9 +17,8 @@ struct GhostShimmer {
         if(pose){
             if(++frame<(pose==7?6:19))return;
             pose=frame=0;
-            seed=1664525u*seed+1013904223u;
             // Mismo factor de tiempo que los delay de SC 75 al subir a cubierta.
-            remaining=(int((seed>>16)%101u)+2)/3;
+            remaining=(isla::drawSeeded(seed,101)+2)/3;
         }
         if(remaining){--remaining;return;}
         pose=moving?7:6;

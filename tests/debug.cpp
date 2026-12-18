@@ -3945,6 +3945,14 @@ int main(int argc,char** argv){
         if(!travel(270,114,74)||island->landing.atlas.magnet.grease||island->hero.pos.x>70)return 230;
         island->key('u');island->click({166,174});
         if(!travel(reverse?176:114,reverse?118:131,74)||!island->landing.atlas.magnet.fed)return 231;
+        // OC 762. Probar la jarra en la tinaja no equivale a coger manteca.
+        island->key('u');island->click({166,174});
+        if(island->landing.selectedItem!=762)return 618;
+        island->click({270,114});
+        for(int t=0;t<400&&island->landing.text.empty();++t)island->step();
+        if(island->landing.text.empty()||island->landing.text.current().text!=lookout::departure::lines.at("crewJug")[3]
+           ||island->landing.atlas.magnet.grease||!island->landing.atlas.cargo.jug)return 619;
+        island->click({5,5});
         island->key('p');
         if(!travel(270,114,74)||!island->landing.atlas.magnet.grease)return 232;
         if(!travel(53,78,75)||!island->landing.atlas.magnet.grease)return 233;
@@ -3980,6 +3988,14 @@ int main(int argc,char** argv){
         island=lookout::loadGame(saveGame(*island));
         if(!island||island->location!=lookout::Location::Hull||!island->landing.atlas.cargo.crate)return 240;
         island->draw();
+        // OC 781. Repetir las herramientas con el cajón abierto no reinicia el trabajo.
+        island->key('u');island->click({166,157});
+        if(island->landing.selectedItem!=749)return 620;
+        island->click({312-island->screen.camera,88});
+        for(int t=0;t<400&&island->landing.text.empty();++t)island->step();
+        if(island->landing.text.empty()||island->landing.text.current().text!=lookout::departure::lines.at("hullCrate")[8]
+           ||island->landing.atlas.cargo.busy()||island->landing.atlas.cargo.root)return 621;
+        island->click({5,5});
         island->key('l');
         if(!travel(321-island->screen.camera,88,75)||!island->landing.atlas.cargo.root)return 241;
         auto good=saveGame(*island);
@@ -4250,7 +4266,7 @@ int main(int argc,char** argv){
         coinsCopy->key('p');coinsCopy->click({110,100});
         if(coinsCopy->landing.atlas.wedding.finale.stage!=F::Retry||coinsCopy->purse.balance!=previous+2)return 255;
         if(path=="1654"){
-            f.seed=12; // Misma secuencia que el acceso directo F8 Final 5.
+            f.seed=F::initialSeed; // Misma secuencia que el acceso directo F8 Final 5.
             run(275);if(f.stage!=F::Retry)return 230;
             run(180);if(f.stage!=F::Ready||f.site!=59)return 231;
             island->click({70,124});run(210);

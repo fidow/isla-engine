@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.204 · Azar, negociación y partidas restauradas
+
+Las escenas que guardan una sola semilla usan el mismo generador que los guiones. Los transeúntes y las cuevas conservan la compatibilidad con las partidas antiguas. Stan recuerda las visitas y el rechazo de ofertas en efectivo. Se probaron la financiación, los extras y las contraofertas.
+
+En el barco fantasma, usar la jarra con la manteca ya no recoge manteca. Repetir las herramientas sobre el cajón abierto ya no reinicia la apertura. Pasaron las 23 pruebas nativas en Windows. Se completaron 12 partidas con los seis órdenes de reclutamiento y ambos finales. Tras cada una de las 36 cargas se continuó jugando desde la copia restaurada.
+
 ## 0.62.203 · Guardado, diálogos e inventario
 
 Se recuperaron 12 guardados que fallaban al regresar a Mêlée. El cargador interpretaba los datos de la tienda como si empezara el desenlace. La prueba de recorrido comprobó 8.902 guardados antes de órdenes en los seis órdenes de reclutamiento con ambos finales. Cada copia conserva la ubicación, la posición y los datos al volver a guardarla. La partida principal continúa sin sustituirla por la copia.

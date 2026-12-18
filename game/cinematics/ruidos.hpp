@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/audio/effects.hpp"
 
@@ -32,8 +33,7 @@ struct OfficeEffects {
     };
     const audio::Effect* playing=nullptr;
     int random(int limit){
-        seed=seed*1664525u+1013904223u;
-        return int((seed>>8)%unsigned(limit+1));
+        return isla::drawSeeded(seed,limit+1);
     }
     void hide(){
         running=special=resume=false;

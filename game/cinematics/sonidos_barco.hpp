@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/audio/effects.hpp"
 
@@ -15,8 +16,7 @@ struct ShipSounds {
     Point offset{};
     const audio::Effect* tool=nullptr;
     int roll(int count){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>8)%unsigned(count));
+        return isla::drawSeeded(seed,count);
     }
     void guard(bool speech,audio::Effects& effects){
         if(wait){--wait;return;}

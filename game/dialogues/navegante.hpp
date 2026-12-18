@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/cinematics/aldea.hpp"
 
 namespace lookout::departure {
@@ -14,7 +15,7 @@ struct NavigatorTalk {
     void closeView(){examining=portrait=false;}
     int gaze=4,gazeGoal=4,delay=0,handover=0;
     unsigned random=137;
-    int roll(int n){random=random*1664525u+1013904223u;return int((random>>16)%n);}
+    int roll(int n){return isla::drawSeeded(random,n);}
     // SC 137 coloca los verbos 120–123 a partir de y=161. LS 204 usa toda la fila.
     static constexpr int firstRow=161,rowHeight=10;
     static int optionAt(int y){

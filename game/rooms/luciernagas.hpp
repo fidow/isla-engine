@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "engine/animation/actor.hpp"
 #include "recursos.hpp"
 
@@ -33,8 +34,7 @@ class Fireflies {
     // Generador independiente de los diálogos y los encuentros.
     unsigned seed=0;
     int random(int maximum){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>8)%unsigned(maximum+1));
+        return isla::drawSeeded(seed,maximum+1);
     }
     void aim(Firefly& f){
         f.start=f.pos;

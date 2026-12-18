@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <stdexcept>
 
-// Una partida nueva, sin saltos de depuración ni restauraciones sobre la partida principal.
+// Una partida nueva sin saltos. Con --orden se continúa desde tres partidas guardadas.
 // Registrar solo los estados observables entre entradas y ciclos del motor.
 // No se añaden sondas al juego distribuido ni se fuerza un dibujo adicional.
 struct Recorrido {
@@ -408,6 +408,19 @@ static void rutaTripulacion(Recorrido& r,std::string_view order){
             "Tripulación completa antes de visitar el astillero");
 }
 
+static Recorrido continuar(std::unique_ptr<lookout::Coast>& partida,const Recorrido& previo,bool cargar){
+    if(cargar){
+        auto copia=lookout::loadGame(lookout::saveGame(*partida));
+        previo.check(bool(copia),"Cargar el siguiente tramo");
+        copia->screen.ega=partida->screen.ega;
+        partida=std::move(copia);
+    }
+    Recorrido r{*partida,previo.alterna,previo.observar};
+    r.ciclos=previo.ciclos;r.anterior=previo.anterior;
+    r.interludios=previo.interludios;r.guardados=previo.guardados;
+    return r;
+}
+
 static void jugar(bool alterna,bool ega,std::string_view order){
     auto partida=std::make_unique<lookout::Coast>();
     partida->screen.ega=ega;
@@ -420,18 +433,21 @@ static void jugar(bool alterna,bool ega,std::string_view order){
     else{rutaTesoro(r);rutaEsgrima(r);}
     rutaIdolo(r);
     rutaTripulacion(r,order.empty()?(alterna?"COM":"OMC"):order);
-    rutaConsulta(r);
-    rutaCredito(r);
-    rutaStan(r);
-    rutaBarco(r);
-    rutaPlaya(r);
-    rutaMono(r);
-    rutaGuia(r);
-    rutaCuevas(r);
-    rutaFantasma(r);
-    rutaFinal(r);
-    r.check(r.g.screen.ega==ega,"Conservar el modo de vídeo");
-    std::printf("Guardados verificados %d\n",r.guardados);
+    auto barco=continuar(partida,r,!order.empty());
+    rutaConsulta(barco);
+    rutaCredito(barco);
+    rutaStan(barco);
+    rutaBarco(barco);
+    rutaPlaya(barco);
+    rutaMono(barco);
+    rutaGuia(barco);
+    auto cuevas=continuar(partida,barco,!order.empty());
+    rutaCuevas(cuevas);
+    auto final=continuar(partida,cuevas,!order.empty());
+    rutaFantasma(final);
+    rutaFinal(final);
+    final.check(final.g.screen.ega==ega,"Conservar el modo de vídeo");
+    std::printf("Guardados verificados %d\n",final.guardados);
     std::puts(alterna?"OK regreso con Herman":"OK regreso con la tripulación");
 }
 int main(int argc,char** argv){

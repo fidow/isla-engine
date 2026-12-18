@@ -76,7 +76,7 @@ struct FeatherPuzzle {
                 if(root)say("hullCrate",1);
                 else {say("hullCrate",0);root=true;}
             }else if(crate&&order==Verb::Close)crate=false;
-            else if(crate&&order==Verb::Open)say("hullCrate",8);
+            else if(crate&&(order==Verb::Open||order==Verb::Use||order==Verb::Push||order==Verb::Pull))say("hullCrate",8);
             else if(used==749&&order==Verb::Use){say("hullCrate",5);work=121;}
             else if(root&&look)say("hullCrate",4);
             else if(look){say("hullCrate",2);say("hullCrate",3);}

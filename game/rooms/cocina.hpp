@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/pueblo.hpp"
 namespace lookout {
 // LS_0211, 212, 216 del bar. Se puede entrar cuando el cocinero queda tras la cortina.
@@ -171,8 +172,7 @@ struct Kitchen {
     unsigned bubbleSeed=671;
     bool bubble(){
         if(bubbleDelay>0&&--bubbleDelay)return false;
-        bubbleSeed=bubbleSeed*1664525u+1013904223u;
-        bubbleDelay=std::max(1,3*int((bubbleSeed>>16)%5));
+        bubbleDelay=std::max(1,3*isla::drawSeeded(bubbleSeed,5));
         return true;
     }
     void depart(){

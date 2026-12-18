@@ -5,11 +5,11 @@
 El objetivo es publicar el juego estable y completo con motor y lógica propios y editables. La lista se limita a ocho requisitos funcionales.
 
 1. Rutas alternativas de puzles. Se verificaron los seis órdenes de reclutamiento con ambos finales.
-2. Diálogos pendientes. Se recuperaron las preguntas de Otis sobre la acusación.
+2. Diálogos pendientes. Se recuperaron las preguntas de Otis y las ramas de financiación, visitas y ofertas de Stan.
 3. Bloqueos de progreso y combinaciones de acciones. Se corrigió la carga al volver a Mêlée.
-4. Guardado y restauración. Los recorridos comprueban los datos antes de las órdenes que permiten guardar.
-5. Generador aleatorio compartido. Quedan secuencias independientes.
-6. Inventario e interacciones. Se probaron ambos órdenes del pétalo y el caldero.
+4. Guardado y restauración. Los recorridos comprueban cada guardado disponible. Con `--orden` se continúa desde la copia tras reunir la tripulación, obtener la cabeza y alcanzar el acantilado.
+5. Generador aleatorio compartido. Los sorteos de partidas nuevas usan ScriptRandom. Cada escena conserva su estado. Se mantienen los algoritmos antiguos para leer partidas anteriores de la calle y las cuevas.
+6. Inventario e interacciones. Se probaron ambos órdenes del pétalo y el caldero, la jarra con la manteca y el cajón ya abierto.
 7. Validación de la candidata en Windows, macOS, Linux y WebAssembly.
 8. Compilación limpia sin originales. Comprobada en Windows con las fuentes de 0.62.202. Repetir con la candidata.
 
@@ -166,7 +166,7 @@ El [muelle](research/muelle.md) conserva el encuadre al volver del primer plano 
 
 El cuadro y el sol admiten [interacción a distancia](research/distancia.md). Se identificaron los once objetos con la clase 8 inicial y se recuperó la franja de suelo de la cortina. Los [pasos del laberinto](research/laberinto.md#pasos-entre-mitades) responden al cursor. Se contrastaron el reloj, los cables y el reenvío de órdenes de la fachada. Falta comparar la orientación y los tiempos de las animaciones en el poste, los cambios dinámicos de clase y las demás combinaciones de Usar en SC 2.
 
-La [bodega](research/bodega.md) permite recoger la cuerda y examinarla antes y después de guardarla. Falta la rama Usar de OC 95. Ya reproduce las dos animaciones de LS 200 y responde al abrir y mirar los barriles vacíos y los baúles oxidados. La reacción de entrada se puede probar con F8. Falta encontrar una activación de la marca 321 en la partida, contrastar en DOS los tiempos y la selección de efectos y revisar el reenvío del verbo Usar del vino. Revisar las respuestas pendientes con [el índice de verbos](research/respuestas.csv), comprobando por separado el acceso al objeto y la ejecución de cada acción.
+La [bodega](research/bodega.md) permite recoger la cuerda y examinarla antes y después de guardarla. La cuerda permite instalar y reponer la mecha del cañón. Ya reproduce las dos animaciones de LS 200 y responde al abrir y mirar los barriles vacíos y los baúles oxidados. La reacción de entrada se puede probar con F8. Falta encontrar una activación de la marca 321 en la partida, contrastar en DOS los tiempos y la selección de efectos y revisar el reenvío del verbo Usar del vino. Revisar las respuestas pendientes con [el índice de verbos](research/respuestas.csv), comprobando por separado el acceso al objeto y la ejecución de cada acción.
 
 El motor compone por reemplazo los planos locales de los objetos dibujados. Queda contrastar el orden de las capas en cada sala, comprobar los trajes especiales y validar con la ejecución original los 80 píxeles inferidos en cinco imágenes de la taberna y el fuerte. [Resultados gráficos](research/planos-vga.md).
 

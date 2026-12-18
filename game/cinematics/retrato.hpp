@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "engine/dialogue/dialogue.hpp"
 
 namespace lookout::departure {
@@ -9,8 +10,7 @@ struct PortraitLights {
     bool white=false;
     mutable std::array<Color,256> palette{};
     int random(int n){
-        seed=seed*1664525u+1013904223u;
-        return int((seed>>8)%unsigned(n+1));
+        return isla::drawSeeded(seed,n+1);
     }
     void step(bool visible){
         if(!visible){age=period=0;return;}

@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/vestuario.hpp"
 
 namespace lookout::pier {
@@ -19,8 +20,7 @@ struct Passers {
     int wait=90*30,line=0;
     Dialogue words;
     int random(int n){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>8)%unsigned(n));
+        return isla::drawSeeded(seed,n);
     }
     void enter(){
         phase=Enter;

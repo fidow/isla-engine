@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/dialogue/dialogue.hpp"
 
@@ -33,8 +34,7 @@ struct StreetPirates {
         auto sound=replies::lines.at("streetSquawk").front();
         std::u32string letters;
         for(int i=0;i<2;++i){
-            seed=1664525u*seed+1013904223u;
-            letters.push_back(U'a'+(seed>>16)%26);
+            letters.push_back(U'a'+isla::drawSeeded(seed,26));
         }
         sound.replace(sound.find(U"{graznido}"),10,letters);
         pages.say(Voice::Other,sound,16);

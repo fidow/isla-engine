@@ -44,6 +44,10 @@ struct MagnetPuzzle {
     }
     void finish(Actor& h,L& l,int id,Verb verb,int item,Dialogue& d){
         bool look=verb==Verb::Look,take=verb==Verb::Take,walk=verb==Verb::Walk||verb==Verb::Use;
+        // OC 762. Solo el plato y el atajo de la rata admiten la jarra.
+        if(l==L::Cellar&&verb==Verb::Use&&item==762&&id!=767&&id!=770){
+            say(d,"crewJug",3);return;
+        }
         if(id==512||id==522||id==527)
             say(d,id==512?"brig512":id==522?"brig522":"brig527",look?0:1);
         if(id==749&&(take||look)){say(d,"brig749",look?1:0);if(take)tools=true;}

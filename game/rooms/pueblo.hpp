@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "game/rooms/isla.hpp"
 #include "game/rooms/transeuntes.hpp"
 namespace lookout {
@@ -28,8 +29,7 @@ struct Town {
     unsigned callSeed=350201;
     int callDelay=0,callCamera=-1,callTicks=0;
     void resetCall(){
-        callSeed=callSeed*1664525u+1013904223u;
-        callDelay=(801+int((callSeed>>16)%201))/2;
+        callDelay=(801+isla::drawSeeded(callSeed,201))/2;
         callCamera=-1;
         callTicks=0;
         citizen.pose=0;
@@ -58,8 +58,7 @@ struct Town {
     }
     unsigned seed=7919;
     int random(int n){
-        seed=unsigned((uint64_t(seed)*48271)%2147483647);
-        return int(seed%unsigned(n));
+        return isla::drawSeeded(seed,n);
     }
     std::array<int,4> exits{};
     // LS_0206 asigna destinos 3, 2 y 1. El hueco restante conserva el cero.

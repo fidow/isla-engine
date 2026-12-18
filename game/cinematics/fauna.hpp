@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/random.hpp"
 #include "engine/animation/actor.hpp"
 
 namespace lookout::pier {
@@ -16,8 +17,7 @@ struct Fauna {
     std::array<int,5> extra{};
     unsigned seed=420206;
     int random(int last){
-        seed=1664525u*seed+1013904223u;
-        return int((seed>>8)%unsigned(last+1));
+        return isla::drawSeeded(seed,last+1);
     }
     void route(Fish& f){
         do {f.goal.x=random(167)+random(167)+random(167)-90;}
