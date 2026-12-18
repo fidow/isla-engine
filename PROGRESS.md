@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.108 · Arrastre desde la silueta
+
+En Animaciones se puede agarrar un personaje por su parte visible. El editor consulta la transparencia de las capas del último fotograma mostrado en orden inverso de dibujo y descarta las zonas cubiertas por el plano elegido.
+
+Las siluetas completa y recortada de Leo dieron las mismas firmas en Chromium, Windows y WebAssembly sobre 320 × 144 posiciones. Quedaron 275 píxeles visibles y 194 tapados. Se probó también el reflejo hacia la izquierda, el arrastre y la selección entre dos personajes superpuestos. Windows superó las 14 pruebas y los binarios de juego de Windows y web coinciden byte a byte con 0.62.107.
+
+La cruz de los pies sigue disponible para mover un personaje oculto desde la lista.
+
 ## 0.62.107 · Profundidad y selección de personajes
 
 El editor de Animaciones permite asignar un plano a cada personaje de una sala con máscaras propias. En F7 se recortan las poses habituales y la entrega de objetos. La detección del clic sigue el orden visible de las figuras.

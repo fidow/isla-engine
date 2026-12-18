@@ -360,6 +360,73 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
         visible(110,False)
         visible(220,True,right=0)
         visible(220,False,left=0)
+        # Mismo mapa FNV-1a que prueba_fondo.cpp, antes y después del recorte.
+        def silhouette():
+            return page.evaluate("""()=>{
+                let hash=2166136261, left=null, right=null
+                for(let y=0;y<144;y++)for(let x=0;x<320;x++){
+                    const n=cast.actorAt(x,y)
+                    if(n===0)throw Error('Inés debería estar oculta')
+                    hash=Math.imul(hash^(n===1),16777619)
+                    if(n===1&&y<95){
+                        if(x<220)left=[x,y]
+                        else right=[x,y]
+                    }
+                }
+                return [(hash>>>0).toString(16),left,right]
+            }""")
+        page.select_option('#actorList','1')
+        page.select_option('#actorDepth','0')
+        full,left,right=silhouette()
+        assert full=='377e3be8' and left and right,(full,left,right)
+        page.select_option('#actorDepth','2')
+        page.select_option('#actorList','0')
+        clipped,shown,hidden=silhouette()
+        assert clipped=='b398b54c' and shown==left and hidden is None,(clipped,shown,hidden)
+        scene=page.locator('#scene')
+        scene.scroll_into_view_if_needed()
+        box=scene.bounding_box()
+        def point(x,y):
+            return box['x']+(x+.5)*box['width']/320,box['y']+(y+.5)*box['height']/144
+        page.mouse.click(*point(*right))
+        assert page.input_value('#actorName')=='Inés'
+        page.mouse.move(*point(*left))
+        page.mouse.down()
+        page.mouse.move(*point(left[0]-12,left[1]+4),steps=3)
+        page.mouse.up()
+        assert page.input_value('#actorName')=='Leo'
+        assert page.input_value('#actorX')=='208' and page.input_value('#actorY')=='110'
+        page.click('#resetActors')
+        # La mitad tapada deja seleccionar al personaje que se ve por detrás.
+        page.select_option('#actorList','0')
+        page.fill('#actorX','220')
+        page.select_option('#actorDepth','0')
+        scene.scroll_into_view_if_needed()
+        box=scene.bounding_box()
+        page.mouse.click(*point(*left))
+        assert page.input_value('#actorName')=='Leo'
+        page.mouse.click(*point(*right))
+        assert page.input_value('#actorName')=='Inés'
+        page.click('#resetActors')
+        # La pose oeste refleja cada capa alrededor de la coordenada del pie.
+        assert page.evaluate('''()=>{
+            const a=cast.actors[1],look=cast.images.get(a.costume)
+            a.action='4'
+            delete a.depth
+            const c=document.createElement('canvas')
+            c.width=320;c.height=144
+            const ctx=c.getContext('2d')
+            renderPose(ctx,look.data,look.sheet,a.action,cast.step,a.x,a.y)
+            const rgba=ctx.getImageData(0,0,320,144).data
+            let count=0
+            for(let i=0;i<320*144;i++){
+                const opaque=rgba[i*4+3]>0
+                if(opaque!==(cast.actorAt(i%320,Math.floor(i/320))===1))return false
+                if(opaque)count++
+            }
+            cast.reset()
+            return count>100
+        }''')
         assert first.read_bytes()==saved and second.read_bytes()==clean and not errors,errors
         browser.close()
         http.shutdown()

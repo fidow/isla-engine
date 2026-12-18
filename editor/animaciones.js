@@ -660,19 +660,42 @@ const cast={
     this.select(n)
     this.message('Posiciones sin guardar.')
   },
+  actorAt(x,y){
+    // Usar el último fotograma mostrado, incluso entre dos pulsos del reloj.
+    const pixel=y*this.room.width+x
+    return this.actors.findLastIndex(a=>{
+      const look=this.images.get(a.costume)
+      if(!look)return false
+      if(a.depth&&this.room.customMasks?.[a.depth-1].some(([lo,hi])=>lo<=pixel&&pixel<hi))return false
+      const dx=Number(a.action)%4===0?a.x-1-x:x-a.x,dy=y-a.y
+      return poseCells(look.data,a.action,this.step).some(c=>{
+        if(!c||dx<c.x||dx>=c.x+c.w||dy<c.y||dy>=c.y+c.h)return false
+        const {sheet}=look
+        if(!look.alpha){
+          const canvas=document.createElement('canvas')
+          canvas.width=sheet.width;canvas.height=sheet.height
+          const ctx=canvas.getContext('2d')
+          ctx.drawImage(sheet,0,0)
+          const rgba=ctx.getImageData(0,0,sheet.width,sheet.height).data
+          look.alpha=rgba.filter((_,i)=>i%4===3)
+        }
+        return look.alpha[(c.v+dy-c.y)*sheet.width+c.u+dx-c.x]!==0
+      })
+    })
+  },
   draw(){
     if(!this.room||!$('placements').open)return
     const ctx=$('scene').getContext('2d')
     ctx.clearRect(0,0,this.room.width,this.room.height)
     ctx.drawImage(this.photo,0,0)
-    const step=Math.floor(performance.now()*6/1000)
+    this.step=Math.floor(performance.now()*6/1000)
     for(const a of this.actors){
       const look=this.images.get(a.costume)
       if(!look)continue
       const mask=a.depth&&this.stencils?.[a.depth-1]
       const target=mask?this.actorLayer:ctx
       if(mask)target.clearRect(0,0,this.room.width,this.room.height)
-      renderPose(target,look.data,look.sheet,a.action,step,a.x,a.y)
+      renderPose(target,look.data,look.sheet,a.action,this.step,a.x,a.y)
       if(mask){
         // Recortar solo este personaje, sin borrar a los que ya están en la sala.
         target.save()
@@ -773,7 +796,8 @@ scene.onpointerdown=e=>{
   if(e.button!==0||cast.pointer)return
   const [x,y]=scenePoint(e)
   const near=a=>Math.abs(a.x-x)<=6&&Math.abs(a.y-y)<=6
-  const n=cast.selectedActor()&&near(cast.selectedActor())?cast.selected:cast.actors.findLastIndex(near)
+  let n=cast.selectedActor()&&near(cast.selectedActor())?cast.selected:cast.actorAt(x,y)
+  if(n<0&&!cast.stencils)n=cast.actors.findLastIndex(near)
   if(n<0)return
   cast.select(n)
   const a=cast.selectedActor()

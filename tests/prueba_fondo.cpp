@@ -97,17 +97,22 @@ int main(){
     const auto full=capture();
     isla::Point shown{},blocked{};
     int shownCount=0,blockedCount=0;
+    unsigned visibleMap=2166136261u,fullMap=2166136261u;
     for(int p=0;p<320*144;++p){
         const isla::Point point{p%320,p/320};
         const bool painted=full[p]!=covered[p];
         const bool show=painted&&point.x<220;
         if(scene[p]!=(show?full[p]:covered[p]))return 24;
+        visibleMap=(visibleMap^unsigned(show))*16777619u;
+        fullMap=(fullMap^unsigned(painted))*16777619u;
         if(!painted)continue;
         if(test.hit(point)!=(show?&speaker:nullptr))return 25;
         if(show){shown=point;++shownCount;}
         else{blocked=point;++blockedCount;}
     }
-    if(!shownCount||!blockedCount)return 26;
+    std::printf("Mapas de silueta: %08x %08x\n",visibleMap,fullMap);
+    // Las mismas siluetas de 320 × 144 se comprueban en editor_fondo.py.
+    if(visibleMap!=0xb398b54cu||fullMap!=0x377e3be8u)return 26;
     // Cuando el protagonista pasa por delante, su silueta también bloquea el clic.
     test.hero.pos=speaker.pos;
     test.screen.background(test.room().background,0);

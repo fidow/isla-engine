@@ -158,7 +158,7 @@ Para que el protagonista pase detrás de un árbol al caminar por un sendero y d
 
 Guarda las máscaras y abre **Animaciones → Colocar animaciones en una sala**. Selecciona la sala y el personaje. En **Profundidad** elige **0 · Delante**, **1 · Turquesa** o **2 · Rosa**. El plano de un personaje colocado se mantiene aunque lo muevas a otra zona. El protagonista sigue la profundidad de cada zona del camino.
 
-La cruz de los pies permite mover al personaje aun cuando la máscara lo tapa por completo. Si se solapan dos personajes, elige en la lista el que quieras mover. Pulsa **Guardar sala**, recompila y abre **F7**.
+Arrastra al personaje desde cualquier píxel visible. Al pulsar sobre un hueco transparente o una parte tapada, el editor busca al personaje visible que hay detrás. La cruz del personaje seleccionado permite moverlo aun cuando la máscara lo tapa por completo. Si se solapan dos personajes, elige en la lista el que quieras mover. Pulsa **Guardar sala**, recompila y abre **F7**.
 
 En las salas con máscaras propias, pulsa sobre una parte visible del personaje para hablar con él. Deja una parte accesible si necesitas su conversación para resolver un puzle. Al cambiar de fondo o restaurar la plantilla, los personajes conservan su posición y sus diálogos, y vuelven al primer plano.
 
