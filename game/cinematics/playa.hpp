@@ -467,6 +467,8 @@ struct Landing {
                 }
                 if(atlas.caves.guideStep(where,hero,text))break;
                 if(atlas.caves.pan){atlas.caves.advanceCamera(hero,nullptr,atlas.tribe.guide);break;}
+                if(where==Location::Village&&!atlas.tribe.busy()&&atlas.tribe.hostsPresent())
+                    atlas.tribe.idleGesture([&](int count){return atlas.caves.pick(count);});
                 if(auto* entry=where==Location::Village&&atlas.entryWalk?&*atlas.entryWalk:nullptr;
                    atlas.tribe.step(hero,where,text,pending,entry)){
                     if(entry&&!entry->moving(hero))atlas.cancelEntry(hero);

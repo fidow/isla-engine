@@ -14,6 +14,12 @@ En DOS se comprobó la marcha de cada personaje por separado. La [sonda](viajes.
 
 El regreso con la raíz usa SC 103 y se trata por separado.
 
+### Gestos después de la promesa
+
+LS 215 empieza por el actor 3 con la pose 4. Al terminar el gesto restablece la pose 5. Los actores 4 y 5 usan los pares 9/8 y 14/13. La primera iteración solo sortea la duración. Las siguientes eligen primero al actor entre 5, 4 y 3, con posibilidad de repetición. LS 215 recibe de 120 a 300 unidades de espera en múltiplos de 60. El planificador descuenta 6 por ciclo y reanuda el guion en el ciclo siguiente al cero. En el reloj de 30 Hz son 63, 93, 123 o 153 pasos.
+
+La [sonda](gestos_aldea.py) ejecuta el guion de la sala 25, con los registros de azar inicializados por el ejecutable. Compara 1.200 ciclos desde el inicio de LS 215 con la escena de depuración del segundo folleto. No se simulan otros guiones simultáneos en DOS. El motor comparte los sorteos con el laberinto. Falta integrar los demás consumidores del juego y cotejar los instantes de reinicio después de cada conversación.
+
 El objeto 78 del mapa 6 lleva a la sala 25. Los objetos 300, 303, 308, 309 y 975 delimitan los elementos interactivos. Al recoger la fruta se suman dos unidades una sola vez. El paso de oeste a este dispara el encuentro. Véanse EN, LS200, LS202, LS204, LS209 y LS210 de la sala 25 y los guiones SC102 y SC99.
 
 En LF_0025/RO/LS_0202.sc, 0094–0219, los nueve turnos de la primera visita corresponden a 5, 4, Guybrush, 5, 5, 4, 4, 5 y 5. Las pausas internas conservan el hablante. El campo pose de Dialogue identifica al hablante en esta sala. El cuarto argumento de say fija una duración explícita y se deja sin indicar para que el motor calcule la duración por longitud. Esta duración es una aproximación pendiente de comparar con DOS.

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.199 · Gestos de los habitantes del poblado
+
+Los habitantes mantienen el gesto al cargar la partida y los sorteos continúan al salir del poblado. La prueba de [LS 215](research/aldea.md#gestos-después-de-la-promesa) compara 1.200 ciclos con DOS. La prueba nativa carga también una partida sin el nuevo campo y rechaza índices y tiempos fuera de rango.
+
+Windows superó las 20 pruebas. Los dos finales coinciden en Windows y web con VGA y EGA. Se mantienen las 87 ubicaciones y las 178 conexiones, con la misma secuencia de salas y duración total que en 0.62.198.
+
 ## 0.62.198 · La bienvenida del poblado
 
 El portavoz comienza a hablar mientras Guybrush termina de acercarse. Los tres anfitriones siguen las zonas transitables. La [prueba de viajes](research/aldea.md#la-bienvenida) compara 190 muestras con las rutas de DOS y usa el planificador original para verificar el comienzo de la primera frase en el paso 66. Guybrush llega en el paso 102.

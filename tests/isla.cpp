@@ -1531,6 +1531,43 @@ static void checkHandle(bool trace){
         for(int i=1;i<=6;++i)CHECK(h.step(hero,*screen,true)==(i==6));
     }
 }
+static void villageGestures(bool trace){
+    auto game=debug::create(debug::destinations[debug::GuideStart]);
+    std::unique_ptr<Coast> copy;
+    for(int tick=0;tick<3600;++tick){
+        game->step();
+        auto& atlas=game->landing.atlas;
+        auto& t=atlas.tribe;
+        auto& rng=atlas.caves.random;
+        CHECK(t.gesturing>=0&&t.gesturing<3);
+        if(tick==17){
+            auto data=saveGame(*game);
+            auto first=data.find(" GESTURE "),last=data.find(" PLAZA ");
+            CHECK(first!=std::string::npos&&last!=std::string::npos&&last>first);
+            auto old=data.substr(0,first),tail=data.substr(last);
+            CHECK(loadGame(old+tail));
+            for(auto bad:{" 3 1"," -1 1"," 0 0"," 0 154"})
+                CHECK(!loadGame(old+" GESTURE"+bad+tail));
+            copy=loadGame(data);
+            CHECK(copy&&saveGame(*copy)==data);
+        }else if(copy){
+            copy->step();
+            auto& restored=copy->landing.atlas;
+            CHECK(restored.tribe.gesturing==t.gesturing&&restored.tribe.gestureTicks==t.gestureTicks);
+            CHECK(restored.caves.random==rng);
+        }
+        if(trace&&tick%3==0)
+            std::cout<<tick/3<<' '<<5-t.gesturing<<' '<<t.hostPose(t.gesturing,false,true)<<' '
+                     <<(t.gestureTicks-3)*2<<' '<<rng.first<<' '<<rng.second<<'\n';
+    }
+    auto& a=game->landing.atlas;
+    auto random=a.caves.random;
+    a.tribe.leaveVillage();
+    CHECK(a.tribe.gesturing==-1&&!a.tribe.gestureTicks);
+    game->step();
+    random(4);
+    CHECK(a.tribe.gesturing==2&&a.caves.random==random);
+}
 static void villageEntries(bool trace){
     for(bool welcome:{false,true}){
         auto game=debug::create(debug::destinations[debug::VillageStart]);
@@ -1611,6 +1648,8 @@ static void plazaEntries(bool trace){
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--entradas-plaza"){plazaEntries(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entradas-aldea"){villageEntries(true);return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--gestos-aldea"){villageGestures(true);return 0;}
+    villageGestures(false);
     villageEntries(false);
     plazaEntries(false);
     if(argc==2&&std::string_view(argv[1])=="--manija"){checkHandle(true);return 0;}

@@ -159,8 +159,10 @@ inline std::string saveGame(const Coast& game){
            <<' '<<tribe.skull<<' '<<tribe.hole<<' '<<tribe.picker<<' '<<tribe.escaped
            <<" GIFT "<<tribe.idol<<' '<<tribe.accepted<<(tribe.hutClosed?" CLOSED":"")
            <<" HUTS "<<tribe.inspected.to_ulong()
-           <<" FAVOR "<<tribe.favor.facts
-           <<" PLAZA "<<atlas.gate.latched<<' '<<atlas.gate.held<<' '<<atlas.gate.signedArt;
+           <<" FAVOR "<<tribe.favor.facts;
+        if(game.location==Location::Village&&tribe.hostsPresent()&&tribe.gesturing>=0)
+            out<<" GESTURE "<<tribe.gesturing<<' '<<tribe.gestureTicks;
+        out<<" PLAZA "<<atlas.gate.latched<<' '<<atlas.gate.held<<' '<<atlas.gate.signedArt;
         if(atlas.gate.pinchos.first)out<<" PINCHOS "<<atlas.gate.pinchos.first;
         out<<" HEAD "<<tribe.key<<' '<<atlas.gate.opened<<' '<<atlas.gate.mushrooms;
         auto& caves=atlas.caves;
@@ -829,6 +831,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                     if(!(in>>tag>>t.favor.facts)||tag!="FAVOR"||!t.favor.valid()||(t.favor.facts&&!t.accepted))return {};
                                     in>>std::ws;
                                 }
+                                if(in.peek()=='G'){
+                                    if(room!=25||!t.hostsPresent()||!(in>>tag>>t.gesturing>>t.gestureTicks)
+                                       ||tag!="GESTURE"||t.gesturing<0||t.gesturing>2
+                                       ||t.gestureTicks<1||t.gestureTicks>153)return {};
+                                }
                                 auto& gate=atlas.gate;
                                 if(!(in>>tag>>gate.latched>>gate.held>>gate.signedArt)||tag!="PLAZA"
                                    ||(gate.latched&&m.fed!=5)||(room==69&&!gate.latched)
@@ -865,7 +872,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                        ||!(c.random.first&0x7fffffffu)||!(c.random.second&0x7fffffffu))return {};
                                 }else if(!(in>>c.legacySeed.emplace()))return {};
                                 if(!(in>>c.left>>c.right>>c.side>>c.entry>>c.target>>c.progress)
-                                   ||(t.guide&&!t.accepted)||(c.equipped&&!t.guide)||c.progress<0||c.progress>6
+                                   ||(t.guide&&(!t.accepted||t.gesturing>=0))||(c.equipped&&!t.guide)||c.progress<0||c.progress>6
                                    ||(c.progress&&!t.guide)||((c.progress==6)!=(room==70||aboardGhost(Location(room)))))return {};
                                 if(c.left||c.right){
                                     if(!c.validPiece(c.left,false)||!c.validPiece(c.right,true)||c.piece(c.left).group!=c.piece(c.right).group)return {};

@@ -1335,6 +1335,8 @@ El informe contrasta los pares observados con los orígenes y destinos de `paths
 
 ### Entradas del laberinto
 
+Desde 0.62.199, al guardar en el poblado con los anfitriones presentes, el campo opcional `GESTURE` entre `FAVOR` y `PLAZA` conserva el índice del habitante (0 a 2) y los pasos restantes (1 a 153). Sin este campo, los [gestos](../research/aldea.md#gestos-después-de-la-promesa) comienzan por el actor 3. Salir cancela el gesto y mantiene el estado del generador compartido con el laberinto. Las versiones anteriores no leen partidas con el nuevo campo.
+
 Desde 0.62.97 la sección `MAZE` escribe `RNG` y dos enteros sin signo de 32 bits entre el indicador de cabeza equipada y la pieza izquierda. Si los 31 bits inferiores de cualquiera de los dos registros son cero, la carga se rechaza para evitar que el registro deje de avanzar. Si en lugar de `RNG` aparece un número, se lee y conserva como semilla del algoritmo anterior, incluso si vale cero. Las versiones anteriores del motor no leen el formato nuevo.
 
 En copias de la partida del vestíbulo, `tests/ruta_entradas.hpp` cambia únicamente el estado de los dos registros. Examina hasta 8192 estados consecutivos para reproducir cada combinación de mitades y entrada, pulsa el acceso al laberinto y recorre la primera salida señalada. Comprueba el progreso, guarda y vuelve a cargar la posición, la indicación y las piezas. Si falta un caso, la prueba falla. Los clics en estas copias usan el destino interno. Las dos partidas principales siguen las pistas visibles.

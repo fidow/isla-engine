@@ -12,22 +12,19 @@ struct VillageVisit {
     bool visitedHall=false;
     VillageFavor favor;
     bool hostsPresent()const{return phase!=GivingGuide&&accepted&&!guide&&favor.knows(VillageFavor::Promise);}
-    // Las poses de LS 215 son decorativas. No consumen el azar de los puzles.
-    unsigned gestureSeed=25;
     int gesturing=-1,gestureTicks=0;
     void leaveVillage(){
         gesturing=-1;
         gestureTicks=0;
-        gestureSeed=25;
     }
-    void idleGesture(){
+    template<class Draw> void idleGesture(Draw draw){
         if(gestureTicks>0&&--gestureTicks)return;
-        auto pick=[&](unsigned limit){
-            gestureSeed=gestureSeed*1664525u+1013904223u;
-            return int((gestureSeed>>8)%limit);
-        };
-        gesturing=gesturing<0?2:pick(3);
-        gestureTicks=(2+pick(4))*30;
+        // LS 215 inicia al actor 3. La espera se reanuda al pasar de cero.
+        gesturing=gesturing<0?2:draw(3);
+        gestureTicks=(2+draw(4))*30+3;
+    }
+    static int hostPose(int i,bool walking,bool talking){
+        return walking?12-i*5:talking?14-i*5:i==2?5:13-i*5;
     }
     // LS 214. Las tres rutas dependen solo de la geometría del poblado.
     static const std::vector<Point>& hostRoute(int index){
@@ -113,7 +110,10 @@ struct VillageVisit {
         for(int i=0;i<int(pages.size());++i)if(index<0||index==i)
             text.say(who?Voice::Other:Voice::Player,pages[i],who);
     }
-    void begin(Phase next){phase=next;clock=0;}
+    void begin(Phase next){
+        if(next==GivingGuide||next==Favor)leaveVillage();
+        phase=next;clock=0;
+    }
     void intro(Dialogue& text){
         begin(Intro);
         encounters=std::min(encounters+1,6);
@@ -205,7 +205,6 @@ struct VillageVisit {
         ++clock;
         if(!busy()){
             if(l==L::Village){
-                if(hostsPresent()&&text.empty())idleGesture();
                 if(hero.pos.x<260)west=true;
                 if(west&&hero.pos.x>268){
                     west=false;
@@ -446,8 +445,8 @@ struct VillageVisit {
             for(int i=0;i<3;++i){
                 Point p=hostPosition(i);
                 bool walking=(phase==Welcome&&clock<hostArrival(i))||phase==Withdraw||(phase==GivingGuide&&delivery.moving());
-                bool talking=who==5-i||(!busy()&&text.empty()&&gesturing==i);
-                int pose=walking?12-i*5:talking?14-i*5:i==2?5:13-i*5;
+                bool talking=who==5-i||(!busy()&&gesturing==i);
+                int pose=hostPose(i,walking,talking);
                 if(who==5-i){speaker=p;ink=i==0?12:i==1?7:14;}
                 Actor{villagers,p,phase==Withdraw||(phase==GivingGuide&&delivery.moving())?Left:Right,{},tick,pose}.render(s,0,255,false);
             }
