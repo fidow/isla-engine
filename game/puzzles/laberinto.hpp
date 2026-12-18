@@ -329,7 +329,14 @@ struct Catacombs {
         for(auto& o:maze::scene.objects)if(o.id==id)return o;
         return {};
     }
-    void rebuild(){
+    static bool opens29(int id){
+        auto& areas=piece(id).areas;
+        return std::find(areas.begin(),areas.end(),29)!=areas.end();
+    }
+    bool changed29()const{
+        return map.areas.at(29).blocked()==(opens29(left)||opens29(right));
+    }
+    void rebuild(std::optional<bool> zone29={}){
         map=maze::scene.map;doors.clear();details.clear();
         for(int i=0;i<int(map.areas.size());++i)if(i>=4||i==2)map.areas[i].flags|=128;
         for(int id:{left,right}){
@@ -342,6 +349,10 @@ struct Catacombs {
                 if(mobile(layer.id))doors.push_back(o);
                 else details.push_back({o,layer.walkToCursor});
             }
+        }
+        if(zone29){
+            if(*zone29)map.areas.at(29).flags&=~128;
+            else map.areas.at(29).flags|=128;
         }
         doors.push_back(original(538));
         for(int id:{905,906}){
@@ -501,8 +512,11 @@ struct Catacombs {
             auto d=detail(lastDetail);
             if(!d||int(d->object.origin.x>=320)!=side)lastDetail=0;
         }
+        // LS 200 cierra 4..35. LS 201 cierra 36..60 y 2, pero las
+        // piezas 15 y 16 pueden abrir la zona 29 sin cerrarla al salir.
+        bool zone29=opens29(replacement)||(!side&&!map.areas.at(29).blocked());
         if(side)left=replacement;else right=replacement;
-        rebuild();hero.pos=nearest(map,hero.pos).point;resetWalk(hero);
+        rebuild(zone29);hero.pos=nearest(map,hero.pos).point;resetWalk(hero);
         // LS 200/201 conservan la pista de la mitad que queda en pantalla.
         auto exit=door(target);
         if(!searchedDuringPan||!exit||!reachable(hero.pos,*exit))guide(hero.pos);

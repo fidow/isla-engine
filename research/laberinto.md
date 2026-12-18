@@ -292,6 +292,14 @@ Con las piezas 1 y 11 y llegada en (315,116), tras sustituir la 11 por la 12 se 
 
 La sonda restaura cada llegada, fuerza por separado cada sustitución válida de la mitad oculta y recalcula la matriz de zonas. Repite la orden a la misma altura desde el otro lado. Compara 4.969 ciclos de 118 órdenes con las mismas seis medidas del primer cruce. Hay 45 cruces a la izquierda, 62 a la derecha y 11 intentos que terminan en la mitad de partida. Se controla la elección de pieza. La prueba no verifica el sorteo ni el redibujado de la sala en DOS.
 
+## Sustitución y zona 29
+
+Ejecutar `python -B research/relevo_cuevas.py build/isla-windows-x64/Release/prueba_debug.exe`. Para cada una de las 56 llegadas se ejecuta en otra ranura el intervalo [01B4,05F6) de LS 200 si cambia el oeste o [01E1,05BF) de LS 201 si cambia el este. Se omiten el dibujo de objetos, los cambios de clase y la llamada a LS 211. Se lee el estado de las 61 zonas directamente de BX y se reconstruye la matriz con 5AE2. La vuelta conserva Local[0] de LS 202. La variante exhaustiva de `vuelta_cuevas.py` salta sólo la elección de pieza en esos intervalos para ensayar cada sustitución posible.
+
+LS 200 desactiva las zonas 4 a 35 antes de activar las de la pieza occidental. LS 201 desactiva las zonas 36 a 60 y la 2. Las piezas orientales 15 y 16 activan además la 29 en 0467 y 04C5. Por eso el orden de los cambios importa. Al pasar de 4 y 15 a 7 y 15 se cierra la 29 aunque la pieza 15 siga en pantalla. Al retirar la 15 para colocar la 13 puede seguir abierta si lo estaba antes. Las partidas guardan `ZONE29` únicamente cuando las dos piezas por sí solas no bastan para reconstruir el suelo.
+
+El ensayo comparte el estado del generador entre las 56 sustituciones consecutivas, con 27 parejas resultantes. Se comparan ambas piezas, los dos registros, las 61 zonas y 2.429 ciclos de marcha y cámara. Antes de la corrección había tres diferencias en la zona 29, sin desviación en las trayectorias de vuelta muestreadas. Esta secuencia aísla los sorteos de LS 200 y LS 201. Falta intercalar los de la guía y los demás guiones como en una partida completa.
+
 ## Reloj de la cámara
 
 Ejecutar `python -B research/camara_laberinto.py` con Unicorn y los datos de referencia. Se leen LS 202 y 203 de la sala 39, SC 1 y la tabla de despacho de la copia descomprimida. La prueba sitúa el centro en 160 o 480 en una sala de 80 franjas. Se desactivan el avance rápido y el guion opcional de desplazamiento.

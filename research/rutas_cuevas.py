@@ -14,6 +14,11 @@ def matrix(machine, active):
     require(count == 61, count)
     for i in range(count):
         cpu.mem_write(0x42000 + 1 + 20*i + 17, bytes([0 if i in active else 128]))
+    return rebuild_matrix(machine)
+
+
+def rebuild_matrix(machine):
+    cpu = machine.cpu
     # 8E7C llama a 5AE2. Se sustituyen únicamente la reserva y liberación
     # de los tres bloques temporales del gestor de memoria.
     cpu.reg_write(UC_X86_REG_SP, 0xf000)

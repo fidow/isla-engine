@@ -4,7 +4,7 @@ El objetivo de la 1.0.0 abarca el motor y el juego. El [editor visual](editor/RE
 
 Objetivo íntegro en [docs/objetivo.md](docs/objetivo.md). Estado comprobable en [PROGRESS.md](PROGRESS.md).
 
-El [cruce de vuelta en las cuevas](research/laberinto.md#cruce-de-vuelta) coincide con DOS en 118 casos con sustituciones controladas. Queda verificar la secuencia completa con el sorteo de piezas durante la partida.
+El [cruce de vuelta en las cuevas](research/laberinto.md#cruce-de-vuelta) coincide con DOS en 118 casos con sustituciones controladas. Se han contrastado [56 sustituciones con sorteo](research/laberinto.md#sustitución-y-zona-29) y las 61 zonas tras cada cambio. Queda intercalar las elecciones de la guía y los demás guiones en una partida completa.
 
 La [compresión sin pérdida](docs/motor.md#compresión-sin-pérdida) cubre los píxeles de fondos, objetos, máscaras, personajes y fuentes. Queda medir el arranque en macOS y Linux con el nuevo bloque de gráficos.
 

@@ -139,6 +139,20 @@ static bool indicaciones(){
             if(cycle==2&&(hero.pos!=Point{323,117}||m.cameraLeft()!=8))return false;
         }
     }
+    // LS 200 cierra la zona 29 aunque siga visible la pieza 15.
+    {
+        Maze m;
+        m.left=4;m.right=15;m.side=1;m.rebuild();
+        Actor hero{lookout::departure::navigator,{336,117},Front,{}};
+        if(m.map.areas.at(29).blocked())return false;
+        m.replaceHalf(hero,7);
+        if(!m.changed29()||!m.map.areas.at(29).blocked())return false;
+        m.side=0;
+        m.replaceHalf(hero,16);
+        if(m.changed29()||m.map.areas.at(29).blocked())return false;
+        m.replaceHalf(hero,13);
+        if(!m.changed29()||m.map.areas.at(29).blocked())return false;
+    }
     // LS 201. La semilla 17 da tres veces la pieza 11 antes de elegir la 12.
     maze.legacySeed=17;
     if(maze.roll(0,true,11)!=12||maze.legacySeed!=1276228565u)return false;
@@ -521,14 +535,15 @@ static int marchaNavegante(bool dump){
     }
     return !dump&&checksum!=0xbe5f04d7u;
 }
-static int marchaCuevas(bool cross=false,bool back=false){
+static int marchaCuevas(bool cross=false,bool back=false,bool draw=false){
     using namespace lookout::departure;
     using namespace isla;
     Catacombs maze;
+    ScriptRandom stream;
     int l,r,x,y,facing,tx,ty;
     while(std::scanf("%d%d%d%d%d%d%d",&l,&r,&x,&y,&facing,&tx,&ty)==7){
         if(!maze.validPiece(l,false)||!maze.validPiece(r,true)||facing<0||facing>3)return 1;
-        if(l!=maze.left||r!=maze.right){maze.left=l;maze.right=r;maze.rebuild();}
+        if(back||l!=maze.left||r!=maze.right){maze.left=l;maze.right=r;maze.rebuild();}
         Actor hero{navigator,walkTarget(maze.map,{x,y}).point,Direction(facing),{}};
         maze.resetWalk(hero);
         maze.side=x>=320;
@@ -537,9 +552,23 @@ static int marchaCuevas(bool cross=false,bool back=false){
         for(int leg=0;leg<=int(back);++leg){
             if(leg){
                 int replacement;
-                if(std::scanf("%d",&replacement)!=1||!maze.validPiece(replacement,!maze.side)
-                   ||maze.piece(replacement).group!=maze.piece(l).group||!maze.pan)return 1;
+                if(!maze.pan)return 1;
+                if(draw){
+                    // Sólo los sorteos de LS 200/201 comparten este estado de prueba.
+                    maze.random=stream;
+                    replacement=maze.roll(maze.piece(l).group,!maze.side,maze.side?l:r);
+                    stream=maze.random;
+                }else if(std::scanf("%d",&replacement)!=1||!maze.validPiece(replacement,!maze.side)
+                         ||maze.piece(replacement).group!=maze.piece(l).group)return 1;
                 maze.replaceHalf(hero,replacement);
+                if(draw){
+                    unsigned long long active=0;
+                    if(maze.map.areas.size()!=61)return 1;
+                    for(size_t i=0;i<maze.map.areas.size();++i)
+                        if(!maze.map.areas[i].blocked())active|=1ull<<i;
+                    std::printf("%d %d %u %u %llu ",maze.left,maze.right,
+                                unsigned(stream.first),unsigned(stream.second),active);
+                }
                 tx=maze.side?323:316;
             }
             maze.walk(hero,{tx,ty});
@@ -560,6 +589,7 @@ static int marchaCuevas(bool cross=false,bool back=false){
     return 0;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--relevo-cuevas")return marchaCuevas(true,true,true);
     if(argc==2&&std::string_view(argv[1])=="--vuelta-cuevas")return marchaCuevas(true,true);
     if(argc==2&&std::string_view(argv[1])=="--cruce-guybrush")return marchaCuevas(true);
     if(argc==2&&std::string_view(argv[1])=="--marcha-cuevas")return marchaCuevas();
@@ -3148,6 +3178,21 @@ int main(int argc,char** argv){
         }
         if(!nextExit||m.searchedDuringPan||m.target!=nextExit)return 240;
         if(m.pan||!m.side||!island->hero.path.empty()||island->hero.pos.x<336)return 191;
+    }
+    island=create(destinations[CrossingStart]);
+    for(bool open:{false,true}){
+        auto& m=island->landing.atlas.caves;
+        m.left=7;m.right=open?13:15;m.side=open?0:1;
+        m.clearSearch();m.entry=m.target=0;
+        m.rebuild(open);
+        island->hero.pos=walkTarget(m.map,{open?290:350,117}).point;
+        auto saved=saveGame(*island);
+        auto restored=lookout::loadGame(saved);
+        auto offset=saved.find(" ZONE29 ");
+        if(offset==std::string::npos||!restored||
+           restored->landing.atlas.caves.map.areas.at(29).blocked()==open)return 191;
+        saved[offset+8]=open?'0':'1';
+        if(lookout::loadGame(saved))return 191;
     }
     island=create(destinations[CrossingStart]);
     // LS 206 agota los cinco candidatos en 15 sorteos y elige la franja inferior.

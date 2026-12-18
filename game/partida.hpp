@@ -168,6 +168,7 @@ inline std::string saveGame(const Coast& game){
         else out<<"RNG "<<caves.random.first<<' '<<caves.random.second;
         out<<' '<<caves.left<<' '<<caves.right
            <<' '<<caves.side<<' '<<caves.entry<<' '<<caves.target<<' '<<caves.progress;
+        if(caves.left&&caves.right&&caves.changed29())out<<" ZONE29 "<<!caves.map.areas.at(29).blocked();
         if(caves.returnEdge)out<<" EDGE "<<caves.returnEdge;
         if(caves.explained||caves.hintDelay||caves.watchHall||caves.emptySearchSeen)
             out<<" NAVIGATOR "<<caves.explained<<' '<<caves.hintDelay<<' '<<caves.watchHall<<' '<<caves.emptySearchSeen;
@@ -843,7 +844,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                    ||(c.progress&&!t.guide)||((c.progress==6)!=(room==70||aboardGhost(Location(room)))))return {};
                                 if(c.left||c.right){
                                     if(!c.validPiece(c.left,false)||!c.validPiece(c.right,true)||c.piece(c.left).group!=c.piece(c.right).group)return {};
-                                    c.rebuild();
+                                    in>>std::ws;
+                                    std::optional<bool> zone29;
+                                    if(!in.eof()&&in.peek()=='Z'){
+                                        bool open;
+                                        if(!(in>>tag>>open)||tag!="ZONE29"||c.piece(c.left).group!=1
+                                           ||c.opens29(c.left)||open==c.opens29(c.right))return {};
+                                        zone29=open;
+                                    }
+                                    c.rebuild(zone29);
                                 }
                                 if(room==39){
                                     if(c.left==0||c.side<0||c.side>1||((pos.x>=320)!=bool(c.side)))return {};

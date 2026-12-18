@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.184 · El suelo tras sustituir una pieza
+
+La zona 29 del laberinto se abre o se cierra según el orden de sustitución de las piezas. Las partidas guardan la diferencia cuando hace falta. La [comparación con DOS](research/laberinto.md#sustitución-y-zona-29) detectó tres discrepancias al observar las zonas directamente. Tras corregirlas coinciden las 56 sustituciones, los registros del generador y los 2.429 ciclos de vuelta.
+
+Windows superó las 20 pruebas. Los dos finales conservan salas y tiempos de 0.62.183 en Windows y web con VGA y EGA. También coinciden las 118 vueltas controladas en 4.969 ciclos.
+
 ## 0.62.183 · Volver por el laberinto
 
 La cámara espera a que Guybrush rebase el punto donde se detuvo al cruzar. Las partidas conservan ese límite cuando el suelo impide llegar a la posición prevista. La [prueba de vuelta](research/laberinto.md#cruce-de-vuelta) compara 118 órdenes en 4.969 ciclos con DOS, con la pieza de recambio fijada para cada caso.
