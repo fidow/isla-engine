@@ -49,7 +49,7 @@ inline void rutaMono(Recorrido& r){
     r.go(monkey.tiny.pos.x,monkey.tiny.pos.y,21);
     r.page(0);
     for(int i=1;i<=5;++i){
-        for(int t=0;t<40&&monkey.motion==Visit::Climb;++t)r.run(1);
+        for(int t=0;t<Visit::climbTicks&&monkey.motion==Visit::Climb;++t)r.run(1);
         r.key('g');
         r.click(166,156);
         r.click(monkey.ape.pos.x,monkey.ape.pos.y-9-monkey.elevation());

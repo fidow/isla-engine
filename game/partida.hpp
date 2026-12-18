@@ -112,6 +112,11 @@ inline std::string saveGame(const Coast& game){
         }
         if(m.delivered)out<<" GIVEN "<<m.delivered;
         if(m.following&&m.fed<5)out<<" FOLLOW 1";
+        if(game.location==Location::Grove){
+            out<<" TREE "<<int(m.motion)<<' '<<(m.motion==m.Climb?m.frame:0)<<' '<<m.pause
+               <<' '<<int(m.ape.facing)<<' '<<m.ape.pose<<' '<<m.ape.tick<<' '<<m.ape.path.size();
+            for(auto p:m.ape.path)out<<' '<<p.x<<' '<<p.y;
+        }
         if(game.location==Location::Plaza&&m.fed==5&&!game.landing.atlas.gate.latched){
             const auto& gate=game.landing.atlas.gate;
             out<<" COMPANION "<<gate.arrival<<' '<<gate.ape.pos.x<<' '<<gate.ape.pos.y;
@@ -690,7 +695,24 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             if(roaming||!(in>>tag>>m.following)||tag!="FOLLOW"||!m.following||m.fed<1||m.fed>=5)return {};
             in>>std::ws;
         }
-        if(room==21&&m.following)m.motion=departure::GroveVisit::Follow;
+        if(room==21&&m.following)m.motion=m.Follow;
+        if(!in.eof()&&data.compare(size_t(in.tellg()),5,"TREE ")==0){
+            int motion,facing,count;
+            if(room!=21||!(in>>tag>>motion>>m.frame>>m.pause>>facing>>m.ape.pose>>m.ape.tick>>count)
+               ||(motion!=m.Roam&&motion!=m.ToTree&&motion!=m.Climb&&motion!=m.Follow)
+               ||(motion==m.Follow)!=m.following||m.frame<0||m.frame>=m.climbTicks
+               ||(motion!=m.Climb&&m.frame)||m.pause<0||m.pause>65||facing<0||facing>3
+               ||(m.ape.pose!=0&&m.ape.pose!=8)||m.ape.tick<0||m.ape.tick>0x3fffffff
+               ||count<0||count>320*200||(motion==m.Climb&&(count||m.pause||facing!=Left||m.ape.pose)))return {};
+            m.motion=departure::GroveVisit::Motion(motion);
+            m.ape.facing=Direction(facing);
+            for(int i=0;i<count;++i){
+                Point p;
+                if(!(in>>p.x>>p.y)||!valid(departure::grove::scene,p))return {};
+                m.ape.path.push_back(p);
+            }
+            in>>std::ws;
+        }
         bool companion=!in.eof()&&in.peek()=='C';
         if(companion){
             auto& gate=game->landing.atlas.gate;

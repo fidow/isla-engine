@@ -2202,19 +2202,19 @@ int main(int argc,char** argv){
     auto& m=island->landing.visit;
     using Visit=lookout::departure::GroveVisit;
     if(!look("monkeyHungry"))return 82;
-    for(int i=0;i<32&&m.motion==Visit::Climb;++i)run(1);
+    for(int i=0;i<Visit::climbTicks&&m.motion==Visit::Climb;++i)run(1);
     offer(1);
     if(island->landing.text.empty()||island->landing.fruit()!=1||
         island->landing.text.current().text!=lookout::departure::lines.at("monkeyRefuse").front())return 83;
     island->skip();
     for(int i=0;i<2000&&(m.motion!=Visit::Climb||m.frame!=0);++i)run(1);
     if(m.motion!=Visit::Climb)return 84;
-    run(13);
-    if(!m.elevation())return 85;
+    run(39);
+    if(m.elevation()!=28)return 85;
     island->key('g');island->click({166,156});island->click(target());
     if(island->landing.text.empty()||m.fed||
         island->landing.text.current().text!=lookout::departure::lines.at("monkeyWait").front())return 86;
-    island->skip();run(19);
+    island->skip();run(Visit::climbTicks-39);
     offer(0);
     if(island->landing.fruit()||m.fed!=1)return 87;
     auto entry=m.entrance;
@@ -2428,7 +2428,7 @@ int main(int argc,char** argv){
     if(island->location!=lookout::Location::Grove)return 41;
     for(int i=1;i<=5;++i){
         auto& companion=island->landing.visit;
-        for(int t=0;t<40&&companion.motion==Visit::Climb;++t)run(1);
+        for(int t=0;t<Visit::climbTicks&&companion.motion==Visit::Climb;++t)run(1);
         offer(0);
         if(companion.fed!=i||island->landing.fruit()!=5-i)return 42;
     }

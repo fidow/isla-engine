@@ -1531,6 +1531,60 @@ static void checkHandle(bool trace){
         for(int i=1;i<=6;++i)CHECK(h.step(hero,*screen,true)==(i==6));
     }
 }
+static void monkeyClimb(bool trace){
+    auto game=debug::create(debug::destinations[debug::GroveStart]);
+    auto& m=game->landing.visit;
+    auto checkSave=[&]{
+        auto data=saveGame(*game);
+        auto at=data.find(" TREE ");
+        CHECK(at!=std::string::npos);
+        auto end=data.find(" GAP ",at);
+        CHECK(end!=std::string::npos&&loadGame(data.substr(0,at)+data.substr(end)));
+        auto copy=loadGame(data);
+        CHECK(copy&&saveGame(*copy)==data);
+        auto& next=copy->landing.visit;
+        for(int i=0;i<110;++i){
+            CHECK(next.motion==m.motion&&next.pause==m.pause&&next.ape.pos==m.ape.pos);
+            if(m.motion==m.Climb){
+                game->draw();copy->draw();
+                CHECK(std::equal(game->screen.pixels.begin(),game->screen.pixels.begin()+320*144,
+                                 copy->screen.pixels.begin()));
+            }
+            CHECK(next.ape.tick==m.ape.tick&&next.ape.pose==m.ape.pose&&next.ape.facing==m.ape.facing);
+            CHECK(next.ape.path==m.ape.path&&next.climbPose()==m.climbPose()&&next.elevation()==m.elevation());
+            CHECK(game->landing.atlas.caves.random==copy->landing.atlas.caves.random);
+            copy->step();game->step();
+        }
+    };
+    if(!trace)checkSave();
+    for(int i=0;i<4000&&m.motion!=m.ToTree;++i)game->step();
+    CHECK(m.motion==m.ToTree);
+    if(!trace){
+        auto copy=loadGame(saveGame(*game));
+        CHECK(copy&&copy->landing.visit.ape.path==m.ape.path);
+    }
+    for(int i=0;i<100&&m.motion==m.ToTree;++i)game->step();
+    CHECK(m.motion==m.Climb&&m.frame==0);
+    for(int tick=0;tick<=m.climbTicks;++tick){
+        if(tick%3==0&&trace)std::cout<<tick/3<<' '<<m.climbPose()<<' '<<m.elevation()<<'\n';
+        if(tick==49){
+            CHECK(m.elevation()==40&&m.hit({m.ape.pos.x,m.ape.pos.y-48}));
+            auto data=saveGame(*game);
+            auto at=data.find(" TREE 2 49 ");
+            CHECK(at!=std::string::npos);
+            for(auto bad:{" TREE 2 96 "," TREE 3 49 "," TREE 2 -1 "}){
+                auto invalid=data;
+                invalid.replace(at,11,bad);
+                CHECK(!loadGame(invalid));
+            }
+            auto copy=loadGame(data);
+            CHECK(copy&&copy->landing.visit.frame==49);
+            if(!trace){checkSave();return;}
+        }
+        if(tick<m.climbTicks)game->step();
+    }
+    CHECK(m.motion==m.Roam);
+}
 static void monkeyMapSave(){
     auto game=debug::create(debug::destinations[debug::JungleStart]);
     for(int tick=0;tick<120;++tick){
@@ -1703,6 +1757,8 @@ int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--entradas-aldea"){villageEntries(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--gestos-aldea"){villageGestures(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--azar-isla"){islandRandom(true);return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--trepa"){monkeyClimb(true);return 0;}
+    monkeyClimb(false);
     monkeyMapSave();
     islandRandom(false);
     villageGestures(false);

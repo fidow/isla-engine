@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.201 · Guardado del mono en el claro
+
+El mono tarda 96 pasos en [trepar y bajar del árbol](research/mono.md#subida-al-árbol). El guardado conserva la ruta, la pausa y la animación. La prueba de DOS compara los 32 ciclos de la trepa y el regreso al traje de paseo.
+
+La escena coincide píxel a píxel al continuar desde el paso 49 con y sin recarga. Windows superó las 20 pruebas. Ambos finales coinciden en Windows y web con VGA y EGA. Se mantienen las 87 ubicaciones y las 178 conexiones, con la misma secuencia y duración total que en 0.62.200.
+
 ## 0.62.200 · El mono y los saludos de la isla
 
 El mono y los 22 objetos que admiten el saludo de SC 165 comparten los sorteos con el poblado y el laberinto. El contador sigue avanzando tras el octavo saludo. La [sonda](research/mono.md#sorteos-de-la-isla) comprueba 31 esperas en DOS y contrasta 198 secuencias con el motor. Las pruebas de guardado reanudan la marcha y la espera del mono en el mapa. El nuevo orden de sorteos reveló una rampa sin cueva visible. La prueba de recorrido busca el rótulo del otro paso y, al cambiar de altura, examina primero la cueva cercana.

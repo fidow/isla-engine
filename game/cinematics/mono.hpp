@@ -66,7 +66,7 @@ struct GroveVisit {
             if(distance(hero.pos,tiny.pos)<=2)tiny.path.clear();
         }else if(tiny.path.empty()){
             // LS 200 de la sala 2 espera al actor antes de sortear la demora.
-            if(pause<0)pause=3*((40+random(31))/6+1)-1;
+            if(pause<0)pause=isla::ScriptClock::delay(40+random(31))-1;
             else if(pause>0)--pause;
             else{
                 mapWalk(tiny,{149+random(5),124+random(5)});
@@ -89,9 +89,17 @@ struct GroveVisit {
         if(!following&&fed<5)mapWalk(tiny,{151,126});
         pause=0;offer=None;motion=Roam;
     }
+    static constexpr int climbTicks=isla::ScriptClock::cycles(32);
+    int climbCycle()const{return frame/isla::ScriptClock::cycles(1);}
+    int climbPose()const{
+        if(motion!=Climb)return 0;
+        int cycle=climbCycle();
+        return cycle<6?6:cycle<17?7:cycle<28?11:12;
+    }
     int elevation()const{
         if(motion!=Climb)return 0;
-        return 4*std::clamp(std::min(frame-6,27-frame),0,10);
+        int cycle=climbCycle();
+        return 4*std::clamp(std::min(cycle-6,27-cycle),0,10);
     }
     bool hit(Point p)const{
         int dy=ape.pos.y-elevation()-p.y;
@@ -134,14 +142,14 @@ struct GroveVisit {
                 if(pause){--pause;break;}
                 ape.pose=0;
                 if(random(4))ape.walk(grove::scene.map,{100+random(121),100+random(21)});
-                else if(random(2)){ape.facing=random(2)?Left:Right;ape.pose=8;pause=22*3-1;}
+                else if(random(2)){ape.facing=random(2)?Left:Right;ape.pose=8;pause=isla::ScriptClock::cycles(22)-1;}
                 else{motion=ToTree;ape.walk(grove::scene.map,{73,103});}
                 break;
             case ToTree:
                 if(ape.path.empty()){motion=Climb;frame=0;ape.facing=Left;}
                 break;
             case Climb:
-                if(frame>=32)motion=Roam;
+                if(frame>=climbTicks){motion=Roam;frame=0;ape.tick=0;}
                 break;
             case Waiting:
                 if(hero.path.empty()){
@@ -182,8 +190,10 @@ struct GroveVisit {
         };
         auto drawApe=[&]{
             if(motion==Climb){
-                Actor climber{climbing,{ape.pos.x,ape.pos.y-elevation()},Left,{},frame,
-                    frame<6?6:frame<17?7:frame<28?11:12};
+                int cycle=climbCycle();
+                int start=cycle<6?0:cycle<17?6:cycle<28?17:28;
+                Actor climber{climbing,{ape.pos.x,ape.pos.y-elevation()},Left,{},
+                              frame-isla::ScriptClock::cycles(start),climbPose()};
                 climber.render(s,0,255,behind(ape.pos));
             }else ape.render(s,0,255,behind(ape.pos));
         };

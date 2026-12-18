@@ -503,6 +503,8 @@ La prueba nativa de este recorrido prepara el evento de caída de fruta en la pl
 
 Si llevas varios plátanos, pulsa el grupo con **Ir a** para ver cada uno y su procedencia. Hay tres posiciones de la playa y dos de la aldea. Las posiciones vacías corresponden a fruta que aún no has recogido o que ya entregaste. Pulsa con el botón derecho para examinar una unidad. En el claro, elige **Dar**, una fila y el mono. También puedes usar **Dar** sobre el grupo para entregar la primera unidad disponible. **Volver** cierra el detalle.
 
+Desde 0.62.201 el campo opcional `TREE` del claro conserva la actividad del mono, el paso de la trepa, la pausa, la orientación, la pose, el reloj del traje y la ruta pendiente. Las partidas anteriores conservan la posición y el seguimiento, sin información sobre la fase de la trepa. Las versiones anteriores no reconocen `TREE`.
+
 Desde 0.62.200 el bloque opcional `ROAM` conserva la espera, la orientación y los puntos restantes del camino del mono en la jungla mientras no sigue al protagonista. El valor −1 indica que debe sortear la espera al llegar. Las partidas sin este bloque conservan la posición. El contador de saludos en `RIVER` admite los 16 bits de la variable original. Las versiones anteriores pueden rechazar partidas con `ROAM` o con más de ocho saludos.
 
 El campo opcional `GIVEN` conserva las unidades entregadas según el orden 273, 274, 275, 298 y 299. Si solo existe el contador antiguo, se asignan las entregas a los primeros plátanos recogidos en ese orden. El formato anterior no permite saber qué unidad se eligió.
