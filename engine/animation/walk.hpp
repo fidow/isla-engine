@@ -10,6 +10,24 @@ struct WalkCycle {
 
     int arrival=-1,turnTicks=0;
 
+    // Una nueva orden cambia la trayectoria, pero no reinicia el reloj.
+    int elapsedInCycle()const{
+        if(turnTicks)return 3-turnTicks;
+        return phase<0?3+phase:phase%3;
+    }
+    void redirect(Actor& actor,int facing,bool stationary){
+        int elapsed=elapsedInCycle();
+        *this={};
+        arrival=facing;
+        actor.walkFrame=-1;
+        if(stationary)turnTicks=3-elapsed;
+        else if(elapsed&&!actor.path.empty()){
+            leg.begin(actor.pos,actor.path.front());
+            actor.walkFrame=0;
+            phase=elapsed;
+        }
+    }
+
     static Direction heading(Point velocity){
         Direction target=velocity.x>0?Right:Left;
         if(3*std::abs(velocity.y)>std::abs(velocity.x))

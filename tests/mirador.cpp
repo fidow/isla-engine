@@ -37,7 +37,8 @@ int main(int argc,char** argv){
         }
         return 0;
     }
-    if(argc==2&&std::string_view(argv[1])=="--giro"){
+    const bool interrupt=argc==2&&std::string_view(argv[1])=="--interrumpir-giro";
+    if(interrupt||(argc==2&&std::string_view(argv[1])=="--giro")){
         struct Sample : Mirador {
             using Mirador::walkTo;
             using Mirador::lookoutMoving;
@@ -49,10 +50,20 @@ int main(int argc,char** argv){
             sample.hero.facing=Direction(face);
             sample.exploreLookout();
             sample.walkTo({tx,ty},arrival);
+            int offset=0;
+            if(interrupt){
+                int ticks,u,v,facing;
+                CHECK(std::cin>>ticks>>u>>v>>facing)
+                for(int n=0;n<ticks;++n)sample.step();
+                CHECK(sample.lookoutMoving())
+                sample.walkTo({u,v},facing);
+                offset=ticks%3;
+            }
             int i=0;
             do{
                 CHECK(++i<90)
-                for(int n=0;n<3;++n)sample.step();
+                for(int n=offset;n<3;++n)sample.step();
+                offset=0;
                 std::cout<<sample.hero.pos.x<<' '<<sample.hero.pos.y<<' '
                          <<int(sample.hero.facing)<<' '<<sample.lookoutMoving()<<' ';
             }while(sample.lookoutMoving());
@@ -62,18 +73,19 @@ int main(int argc,char** argv){
     }
     if(argc==2&&std::string_view(argv[1])=="--desvio"){
         static Mirador sample;
-        int x,y,face,tx,ty,cycles,u,v;
-        while(std::cin>>x>>y>>face>>tx>>ty>>cycles>>u>>v){
+        int x,y,face,tx,ty,cycles,u,v,offset;
+        while(std::cin>>x>>y>>face>>tx>>ty>>cycles>>u>>v>>offset){
             sample.hero.pos={x,y};
             sample.hero.facing=Direction(face);
             sample.exploreLookout();
             sample.click({tx,ty+16});
-            for(int i=0;i<cycles*3;++i)sample.step();
+            for(int i=0;i<cycles*3+offset;++i)sample.step();
             CHECK(!sample.hero.path.empty())
             sample.click({u,v+16});
             for(int i=0;!sample.hero.path.empty();++i){
                 CHECK(i<90)
-                for(int n=0;n<3;++n)sample.step();
+                for(int n=offset;n<3;++n)sample.step();
+                offset=0;
                 std::cout<<sample.hero.pos.x<<' '<<sample.hero.pos.y<<' '<<int(sample.hero.facing)<<' ';
             }
             std::cout<<'\n';

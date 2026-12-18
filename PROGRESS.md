@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.153 · Órdenes durante un giro
+
+Al cambiar de destino durante una caminata o un giro en el mirador, se conservan los pasos del ciclo en curso. Repetir Mirar sobre el vigía ya no aplaza indefinidamente la respuesta. El guardado espera al final del giro aunque se haya cancelado la acción pendiente.
+
+Se han comparado 3.340 órdenes durante un giro y 7.536 durante la marcha en tres momentos de cada ciclo, con 32.628 casos coincidentes. Windows superó las 18 pruebas, incluida la cancelación de la descripción mientras continúa el giro. Chromium verificó el saludo, los clics repetidos y las conversaciones del vigía. Los 503 cambios de sala y sus tiempos coinciden entre Windows y web con ambas paletas y respecto a 0.62.152.
+
+Queda contrastar la entrada al mirador desde el muelle y desde el mapa.
+
 ## 0.62.152 · Orientación al llegar a los objetos del mirador
 
 El motor espera al [giro del protagonista](research/presentacion.md#giro-al-llegar) antes de ejecutar la interacción. La introducción consulta la orientación de los objetos en la sala editable. El ensayo compara 460 órdenes y 4.854 ciclos con el original, incluida la duración de la espera.

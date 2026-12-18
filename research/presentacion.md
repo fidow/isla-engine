@@ -107,3 +107,11 @@ SC 2 espera al actor después de caminar hacia un objeto en 01D9 y 02DE. El cont
 El estado 4 de la marcha mantiene la orden pendiente. C014–C05A calcula una dirección por ciclo y llama a D80A para cambiar la pose. Cuando la dirección calculada coincide con la visible, el ciclo libera al actor. Por ejemplo, al mirar al vigía desde (154, 106) con Guybrush orientado a la derecha, el protagonista mira al frente en el tercer paso de 30 Hz y a la izquierda en el sexto. El texto se habilita en el noveno. La posición permanece fija.
 
 [El ensayo de giros](giro_mirador.py) prepara el traje 1, la tabla SA y las zonas BX de la sala 38. Para los objetos 494, 496 y 498 contrasta también el destino y la orientación de AC42. Incluye cinco puntos de partida, cuatro orientaciones iniciales y pruebas de giros sin desplazamiento, tramos cortos y pendientes. Compara las coordenadas, la orientación y si la orden sigue activa tras cada ciclo. Las acciones de SC 2 posteriores a la espera y la interrupción de un giro por otra orden quedan fuera de este ensayo.
+
+## Órdenes durante un giro
+
+[El ensayo de interrupciones](interrumpir_giro.py) guarda los registros y los datos del actor antes de ejecutar B81C cuando el estado de marcha es 4. Desde el mismo estado entrega una nueva orden a BD0C. Incluye giros en el sitio y al terminar de caminar, el destino anterior, tres puntos de la sala y las cuatro orientaciones finales además de la marcha sin orientación obligatoria. Se comparan las posiciones, la orientación y el momento en que se libera al actor.
+
+Cada ciclo de DOS corresponde a tres pasos del motor a 30 Hz. Para cada orden se compara la misma secuencia original con la orden entregada en C++ tras cero, uno y dos pasos del ciclo. El primer avance consume solo los pasos restantes y los siguientes vuelven a durar tres. Las tres variantes prueban cómo adapta el motor la entrada al reloj del juego. En DOS se ha muestreado una sola vez por ciclo. La comparación no mide cuándo el ratón físico entrega los eventos al intérprete.
+
+En la interacción con el vigía, repetir Mirar en cada paso conserva el cambio de pose y el momento de la respuesta. Pulsar sobre los pies cancela la descripción pendiente. Mientras continúa el giro se impide guardar, igual que durante un desplazamiento.

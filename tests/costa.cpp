@@ -30,12 +30,27 @@ void lookoutTurn(){
     CHECK(game->actions.selected==Verb::Look);
     game->click({103,88});
     for(int tick=1;tick<=9;++tick){
+        // Repetir la misma interacción en cada paso no aplaza el giro.
+        game->click({110,164});
+        game->click({103,88});
         game->step();
         CHECK((game->hero.pos==Point{154,106}));
         CHECK(game->hero.facing==(tick<3?Right:tick<6?Front:Left));
         CHECK(bool(game->pending)==(tick<9));
         CHECK(game->talk.pages.empty()==(tick<9));
     }
+    finishReply(*game);
+    game->hero.facing=Right;
+    game->click({110,164});
+    game->click({103,88});
+    game->step();
+    // Una orden a los pies cancela la descripción, pero sigue el giro.
+    game->click({154,106});
+    CHECK(!game->pending&&game->hero.path.empty());
+    CHECK(game->lookoutMoving()&&saveGame(*game).empty());
+    for(int tick=1;tick<9;++tick)game->step();
+    CHECK(!game->lookoutMoving()&&game->hero.facing==Left);
+    CHECK(game->talk.pages.empty()&&!saveGame(*game).empty());
 }
 void lookoutAfterTrials(){
     auto scene=debug::create(debug::destinations[debug::LookoutStart]);

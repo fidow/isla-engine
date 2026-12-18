@@ -9,8 +9,9 @@ class Mirador {
     static constexpr int top=16;
     isla::WalkCycle approach;
     isla::AreaPath trail;
-protected:
+public:
     bool lookoutMoving()const{return !hero.path.empty()||approach.turnTicks;}
+protected:
     void walkToObject(int id){
         for(const auto& object:scene.objects)if(object.id==id){
             walkTo(object.approach,object.facing);
@@ -27,12 +28,11 @@ protected:
             if(facing<0||hero.facing==facing)return;
             hero.path.clear();
             trail.legs.clear();
-            approach={};approach.arrival=facing;approach.turnTicks=3;
-            hero.walkFrame=-1;
+            approach.redirect(hero,facing,true);
             return;
         }
-        approach={};approach.arrival=facing;hero.walkFrame=-1;
         hero.path=trail.plan(walkmap,hero.pos,finish);
+        approach.redirect(hero,facing,false);
         hero.tick=hero.pose=0;
     }
     void moveLookout(){

@@ -32,7 +32,9 @@ def cases():
                     vm.cpu.context_restore(state)
                     vm.cpu.mem_write(vm.DS, data)
                     result = order(vm,u,v)
-                    yield (x,y,face,tx,ty,cycle,u,v), [f[:3] for f in result]
+                    frames_after = [f[:3] for f in result]
+                    for offset in range(3):
+                        yield (x,y,face,tx,ty,cycle,u,v,offset), frames_after
 
 
 def check(exe):
@@ -47,7 +49,7 @@ def check(exe):
             i = next((i for i,(a,b) in enumerate(zip(actual,expected)) if a!=b),
                      min(len(actual),len(expected)))
             errors.append((row,i,actual[i:i+1],expected[i:i+1]))
-    print(len(rows),'órdenes,',sum(len(path) for _,path in rows),'ciclos,',len(errors),'diferencias')
+    print(len(rows)//3,'órdenes,',len(rows),'casos,',sum(len(path) for _,path in rows),'ciclos,',len(errors),'diferencias')
     require(not errors, errors[:6])
 
 
