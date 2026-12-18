@@ -2,6 +2,14 @@
 
 Los desplazamientos son hexadecimales. Los números de sala, objeto, actor y variable son decimales. Los [listados de la edición VGA española](cobertura.csv) se encuentran bajo `src/salas/DISK_0001/LE`.
 
+## Posición y dibujo del texto de los actores
+
+La prueba `python -B research/texto_actores.py` ejecuta A309–A36E y A422–A4F2 de la edición VGA española con la fuente 1 ya cargada. Omite la selección de pantalla y la notificación de área modificada. Comprueba las 25 páginas del saludo y seis mensajes del cartel del muelle en cuatro posiciones cada uno. Las posiciones del cartel incluyen casos artificiales para probar los límites de la pantalla.
+
+Con elevación cero y el desplazamiento inicial de −80, el centro horizontal es la abscisa del actor menos el desplazamiento de cámara, limitada al intervalo 80–240. La primera fila comienza en la altura de los pies menos 80, con un mínimo de 1. Para estas frases basta agrupar palabras hasta alcanzar un ancho máximo de `2 × min(centro, 318 − centro) − 1`. Cada línea empieza en `centro − ⌊(ancho + 1) / 2⌋` y la siguiente se desplaza ocho píxeles hacia abajo.
+
+La prueba calcula los cortes desde el texto sin modificar y reconstruye los glifos desde el PNG y el JSON. Coinciden las 72 líneas, los 15 569 píxeles de tinta y sus máscaras. Esto verifica los recursos y las fórmulas frente a DOS. Queda aplicar y comprobar el dibujo en C++ y medir el efecto de la cámara en movimiento.
+
 ## El saludo en la sala 38
 
 LS 200 inicia LS 203 en 0054 durante la primera visita. El [mirador](../game/rooms/mirador.hpp) usa una corrutina y el [bucle de plataforma](../engine/platform/main.cpp) actualiza el juego 30 veces por segundo. Cada ciclo nominal abarca seis unidades y dura tres pasos. Las [pausas explícitas](reloj_guiones.md) esperan hasta que el contador sea negativo. El constructor inicia la primera pausa sin consumir un paso.

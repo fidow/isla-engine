@@ -32,7 +32,7 @@ def pages(code):
             start += len(text) + 2
 
 
-def message_clock():
+def message_clock(draw=False):
     image, meta = unpack((ROOT / 'MONKEY/MONKEY.EXE').read_bytes())
     records = index_disks(ROOT / 'MONKEY')
     require(meta['entry'] == 0x14b78 and unpack_from('<H', image, 0x14b86)[0]*16 == DS, 'DS')
@@ -46,7 +46,7 @@ def message_clock():
         cpu.reg_write(UC_X86_REG_CS, 0)
         cpu.reg_write(UC_X86_REG_BP, 0xf100)
         cpu.reg_write(UC_X86_REG_SP, 0xf000)
-        cpu.emu_start(start, end, count=50000)
+        cpu.emu_start(start, end, count=500000 if draw else 50000)
         require(cpu.reg_read(UC_X86_REG_IP) == end, (hex(start), hex(cpu.reg_read(UC_X86_REG_IP))))
 
     def word(address):
@@ -84,7 +84,8 @@ def message_clock():
         cpu.reg_write(UC_X86_REG_IP, 0x65a6)
 
     require(image[0x65a6] == 0xcb, 'retf')
-    cpu.hook_add(UC_HOOK_CODE, skip_drawing, begin=0xacaa, end=0xacaa)
+    if not draw:
+        cpu.hook_add(UC_HOOK_CODE, skip_drawing, begin=0xacaa, end=0xacaa)
     return cpu, records, run, word, glyphs
 
 
