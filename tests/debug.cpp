@@ -78,6 +78,17 @@ static bool indicaciones(){
         actor.path.clear();actor.pos={517,53};
         maze.advanceBearing(actor);
         if(maze.indication(actor.pos)!=Back||maze.searching())return false;
+        maze.equipped=true;maze.bearingFacing=Front;
+        actor.path.push_back({570,53});
+        for(int i=0;i<3;++i)maze.advanceBearing(actor);
+        actor.path.clear();actor.pos={570,53};
+        for(int i=0;i<3;++i)maze.advanceBearing(actor);
+        actor.path.push_back({567,53});
+        for(int i=0;i<3;++i)maze.advanceBearing(actor);
+        actor.path.clear();actor.pos={567,53};
+        for(int i=0;i<10;++i)maze.advanceBearing(actor);
+        if(maze.direction(actor.pos)!=Back||maze.indication(actor.pos)!=Left||
+           maze.guidePose(lookout::Location::Maze,actor)!=13)return false;
     }
     maze.left=3;maze.right=11;maze.target=538;maze.rebuild();
     if(maze.direction({587,53})!=Right||maze.direction({599,53})!=Right||
@@ -361,7 +372,10 @@ static int reorientarCuevas(){
             bool moving=(tick>=start&&tick<stop)||(tick>=again&&tick<end);
             actor.path.clear();
             if(moving)actor.path.push_back({570,53});
-            actor.pos.x=tick<stop||nearDoor?517:570;
+            // La segunda marcha corta termina al otro lado del umbral
+            // de 25. La sonda de la primera parada sigue mirando a la izquierda.
+            bool brief=again>stop&&end<=stop+5;
+            actor.pos.x=tick<stop||nearDoor?517:brief&&tick>=end?567:570;
             // Muestrear al inicio del ciclo de guiones, antes de mover los actores.
             maze.advanceGuide(actor);
             std::printf("%d %d ",maze.indication(actor.pos,moving),maze.guidePose(lookout::Location::Maze,actor));
@@ -2857,6 +2871,14 @@ int main(int argc,char** argv){
             auto text=copy->landing.text;
             early.finish(actor,room,510,isla::Verb::Walk,text);
             if(room!=lookout::Location::HellHall||early.progress)return 228;
+        }
+        {
+            auto saved=restored;
+            restored.bearingFixed=true;restored.bearingFacing=isla::Left;
+            auto frozen=lookout::loadGame(saveGame(*copy));
+            if(!frozen||!frozen->landing.atlas.caves.bearingFixed||
+               frozen->landing.atlas.caves.indication(frozen->hero.pos)!=isla::Left)return 238;
+            restored=saved;
         }
         restored.probeTicks=27;
         restored.hintDelay=restored.firstHint;

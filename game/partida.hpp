@@ -174,6 +174,7 @@ inline std::string saveGame(const Coast& game){
             out<<" PROBE "<<caves.probeTicks<<' '<<int(caves.probeFacing);
         if(caves.bearingTicks||caves.bearingFacing!=Front)
             out<<" BEARING "<<caves.bearingTicks<<' '<<caves.readingExit<<' '<<int(caves.bearingFacing);
+        if(caves.bearingFixed)out<<" FIXEDBEARING";
         if(caves.turn.first||caves.turn.action)
             out<<" HEADTURN "<<caves.turn.first<<' '<<caves.turn.action<<' '<<caves.turn.wait<<' '<<caves.turn.waitingActor;
         if(caves.reactions)out<<" DETAILS "<<caves.reactions<<' '<<caves.lastDetail;
@@ -874,6 +875,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                        ||(c.bearingTicks&&(room!=39||!c.target))
                                        ||(c.readingExit&&(!c.bearingTicks||c.bearingTicks>isla::ScriptClock::cycles(1))))return {};
                                     c.bearingFacing=Direction(facing);
+                                    in>>std::ws;
+                                }
+                                if(!in.eof()&&in.peek()=='F'){
+                                    if(!(in>>tag)||tag!="FIXEDBEARING"||room!=39||!c.target||c.probeTicks||c.readingExit)return {};
+                                    c.bearingFixed=true;
                                     in>>std::ws;
                                 }
                                 if(!in.eof()&&in.peek()=='H'){

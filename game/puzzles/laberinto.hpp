@@ -18,6 +18,9 @@ struct Catacombs {
     int bearingTicks=0;
     bool readingExit=false;
     Direction bearingFacing=Front;
+    // LS 207 coloca a los auxiliares al inicio del giro. Un paso breve
+    // entre 009F y 00B1 no los desplaza aunque cambie la posición del héroe.
+    bool bearingFixed=false;
     bool searching()const{return probeTicks||bearingTicks;}
     static int turnDelay(Direction from,Direction to){
         int cycles=1;
@@ -33,6 +36,7 @@ struct Catacombs {
         // regresar al bucle. El giro ya iniciado termina antes de ese control.
         if(bearingTicks&&--bearingTicks)return;
         if(!hero.path.empty()&&target){
+            bearingFixed=false;
             readingExit=true;
             bearingTicks=isla::ScriptClock::cycles(1);
             return;
@@ -43,6 +47,7 @@ struct Catacombs {
         // 0097 omite tanto el paseo del actor 11 como el giro del 10.
         if(!o||(mobile(target)&&scriptDistance(hero.pos,destination(*o))<=25))return;
         auto next=Direction(direction(hero.pos));
+        bearingFixed=true;
         bearingTicks=turnDelay(bearingFacing,next);
         bearingFacing=next;
     }
@@ -78,6 +83,7 @@ struct Catacombs {
     }
     void clearSearch(){
         turn={};
+        bearingFixed=false;
         probeTicks=bearingTicks=0;
         readingExit=false;
     }
@@ -89,8 +95,7 @@ struct Catacombs {
         if(!equipped)return 0;
         if(room==L::Maze&&turn.action)return turn.action;
         if(!hero.path.empty())return 17;
-        if(room==L::Maze&&searching())return 12;
-        int facing=room==L::Maze?direction(hero.pos):Right;
+        int facing=room==L::Maze?indication(hero.pos):Right;
         return facing>3?12:13+facing;
     }
     void animateHead(L room,const Actor& hero,bool wasMoving){
@@ -116,7 +121,8 @@ struct Catacombs {
         turn={};equipped=false;headPose=headTick=0;watchHall=false;hintDelay=stowDelay=searchTicks=0;
     }
     int indication(Point pos,bool moving=false)const{
-        return searching()||pan||moving?4:direction(pos);
+        if(searching()||pan||moving)return 4;
+        return bearingFixed?int(bearingFacing):direction(pos);
     }
     void explain(Point pos,Dialogue& text){
         int facing=indication(pos);
@@ -347,6 +353,7 @@ struct Catacombs {
     }
     void guide(Point from){
         turn={turn.first};
+        bearingFixed=false;
         probeTicks=0;
         // LS 206 vuelve a sortear sobre la lista completa. Cada repetición
         // consume un número, incluso si ya se descartó esa opción.

@@ -1,5 +1,11 @@
 # Estado del motor independiente
 
+## 0.62.176 · Pasos breves durante el giro del navegante
+
+Si Guybrush vuelve a caminar y se detiene antes de que termine el giro, la cabeza mantiene el rumbo que estaba calculando. La indicación hablada y la animación conservan ese rumbo al recargar la partida. La [comparación con DOS](research/laberinto.md#reorientación-después-de-andar) abarca 108 secuencias y 4.908 ciclos en dos órdenes de ejecución.
+
+Windows superó las 20 pruebas. Los dos recorridos mantienen las salas de 0.62.175 y acumulan cinco pasos más desde el acantilado hasta el final. Coinciden los tiempos entre Windows y web con VGA y EGA. Se verificaron las 58 entradas al laberinto.
+
 ## 0.62.175 · La cabeza del navegante al cambiar de rumbo
 
 La cabeza puede seguir en la postura de marcha o pasar a la de búsqueda según cuándo lea la dirección. La partida conserva esa espera. El [ensayo de reorientación](research/laberinto.md#reorientación-después-de-andar) coteja con DOS el rumbo y la última orden de animación en 2.348 ciclos. Se estima el orden de los guiones según cuándo se equipa la cabeza. Falta verificarlo durante los cruces y comparar las imágenes con DOS.

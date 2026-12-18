@@ -33,7 +33,8 @@ def measure(start, stop, near, again, end, flip=False):
         # El planificador conserva las esperas, los saltos y el giro de 10.
         if slot()==guide and pc==0x14:
             w(0x7730, 25)
-            w(0x6f5a, 0x8a if near else 0xa3)
+            brief = again > stop and end <= stop+5
+            w(0x6f5a, 0x8a if near or (brief and tick >= end) else 0xa3)
             uc.reg_write(UC_X86_REG_IP, 0x652a)
         # Registrar animateCostume sin dibujar el traje.
         if slot()==head and pc in (7, 0x27, 0x47):
@@ -94,6 +95,9 @@ def compare(exe):
             cases.append((2, stop, near, stop, stop))
         for delay in range(1, 7):
             cases.append((2, stop, 0, stop+delay, stop+delay+6))
+        for delay in range(1, 5):
+            for duration in range(1, 6-delay):
+                cases.append((2, stop, 0, stop+delay, stop+delay+duration))
     cases = [(*case, flip) for case in cases for flip in (0, 1)]
     data = "".join(" ".join(map(str, row))+"\n" for row in cases)
     lines = subprocess.check_output([exe, "--reorientar-cuevas"], input=data, text=True)
@@ -105,6 +109,10 @@ def compare(exe):
         require(poses[0] == (0, 16) and poses[1] == (2, 17), poses)
         require(poses[-1][1] == 13+states[-1], poses)
         require(any(n == "0xcc" for _, _, n in events), case)
+        _, stop, _, again, end, flip = case
+        if again > stop and end <= stop+5:
+            reads = [t for t, slot, pc in events if slot == 1+flip and pc == "0x14"]
+            require(reads == [stop] and states[stop+5] == 0, (case, reads, states))
         # Gana la última orden cuando SC 109 emite dos en el mismo ciclo.
         changes = dict(poses)
         action = None
