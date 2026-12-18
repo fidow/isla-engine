@@ -17,6 +17,18 @@ struct Voyage {
     int elapsed=0;
     bool otisEntering=false;
     int turnToOtis=0;
+    bool carlaEntering=false,hookEntering=false;
+    int crewSteps=0,crewPause=0;
+    void enterCarla(){
+        if(carlaEntering)return;
+        carlaEntering=true;
+        master.walk(pier::scene.map,{118,121});
+    }
+    void enterMeathook(){
+        if(hookEntering)return;
+        hookEntering=true;
+        sailor.walk(pier::scene.map,{93,121});
+    }
     int greeting=0,presentation=0,speechX=160;
     static int speechWidth(int center){return std::min(314,2*std::min(center,318-center)-1);}
     static std::u32string dockText(std::u32string_view text,int center){
@@ -98,11 +110,14 @@ struct Voyage {
                 dealer.pos.x=-30;dealer.path.clear();splash=false;
                 if(scene.lines.empty())restoreSkippedDock();
                 break;
-            case CarlaArrives:master.walk(pier::scene.map,{118,121});player.facing=Left;break;
-            case AskCarla:master.facing=Right;break;
-            case MeathookArrives:sailor.walk(pier::scene.map,{93,121});break;
-            case Crew:sailor.facing=Right;master.facing=player.facing=prisoner.facing=Left;break;
-            case Title:wait=30+titleSteps();break;
+            case CarlaArrives:enterCarla();break;
+            case AskCarla:break;
+            case MeathookArrives:enterMeathook();break;
+            case Crew:sailor.facing=Right;break;
+            case Title:
+                master.path.clear();sailor.path.clear();
+                crewPause=crewSteps=0;
+                wait=30+titleSteps();break;
             case Crossing:pennant.tick=0;wait=90;break;
             case Deck:
                 for(auto actor:{&player,&dealer,&prisoner,&master,&sailor})actor->gesture={};
@@ -141,6 +156,7 @@ struct Voyage {
         if(scene.phase==Phase::AskCarla||scene.phase==Phase::AskOtis){
             if(!scene.lines.empty()){
                 if(scene.phase==Phase::AskOtis)restoreSkippedDock();
+                else if(!master.path.empty()&&scene.lines.front().key=="pay")return;
                 pages.clear();advance();
             }
             return;
@@ -169,10 +185,49 @@ struct Voyage {
         if(key=="sell"){player.facing=dealer.facing=Back;}
         if(key=="deal"){dealer.facing=Left;player.facing=Right;}
         if(key=="otis")turnToOtis=3;
+        if(key=="whereShip")player.facing=Right;
+        if(key=="whereCrew")player.facing=Left;
+    }
+    // LS 200 07A2–0C21. Las entradas y los giros no esperan siempre al texto.
+    void stepCrew(){
+        using enum Boarding::Phase;
+        if(crewPause>0&&--crewPause>0)return;
+        if(started){
+            auto key=scene.lines.front().key;
+            ++crewSteps;
+            if(key=="pay"){
+                if(crewSteps<3)return;
+                player.facing=Left;
+            }else if(key=="junk"){
+                if(crewSteps<9)return;
+                prisoner.facing=player.facing=Back;
+            }else if(key=="berth"){
+                if(crewSteps<3)return;
+                player.facing=prisoner.facing=Left;
+                enterMeathook();
+            }else if(key=="boy"){
+                if(crewSteps<3)return;
+                master.facing=player.facing=prisoner.facing=Left;
+            }
+            if(!pages.empty()||(key=="money"&&!master.path.empty()))return;
+            advance();
+            if(key=="luggage"){master.facing=Right;crewPause=6;return;}
+            if(key=="whereCrew"){player.facing=Front;crewPause=3;return;}
+            if(scene.phase==Title)return;
+        }
+        // Guybrush pregunta por el dinero aunque Carla aún esté en camino.
+        if(scene.phase==CarlaArrives)advance();
+        if(scene.phase==MeathookArrives){
+            if(!sailor.path.empty())return;
+            advance();
+        }
+        if(scene.lines.empty())return;
+        auto [who,key]=scene.lines.front();
+        if(key=="pay"&&!master.path.empty())return;
         if(key=="junk")master.facing=Back;
         if(key=="berth")master.facing=Right;
-        if(key=="whereShip")player.facing=Right;
-        if(key=="hard")player.facing=Front;
+        act(key);say(who,key);started=true;crewSteps=0;
+        if(key=="help"||key=="opportunity")enterCarla();
     }
     void debate(){
         static constexpr const char* text[]={"first","pleasure","journey","duties","kidding","list","joke",
@@ -287,6 +342,7 @@ struct Voyage {
         pages.step();
         if(pages.empty())endGesture();
         if(farewell!=Farewell::Idle){stepFarewell();return;}
+        if(scene.phase>=Phase::OtisReply&&scene.phase<=Phase::Crew){stepCrew();return;}
         if(!pages.empty())return;
         if(mode==Mode::Debate){debate();return;}
         // LS 200 00EA–012F. Stan saluda antes de que Guybrush termine de andar.
@@ -341,10 +397,10 @@ struct Voyage {
                 dealer.renderMode4(s,{{1,0},{11,0},{7,0}},0,255,false,speaking(Speaker::Stan));
         }else s.tile(deck::img263,{304,32},0);
         if(otisEntering||onDeck()||scene.phase>=Phase::OtisArrives)prisoner.render(s,0,255,false,speaking(Speaker::Otis));
-        if(onDeck()||scene.phase>=Phase::CarlaArrives)master.render(s,0,255,false,speaking(Speaker::Carla));
+        if(carlaEntering||onDeck()||scene.phase>=Phase::CarlaArrives)master.render(s,0,255,false,speaking(Speaker::Carla));
         // EN 19 reinicia al actor 8 sin la sustitución de paleta de LS 200 del muelle.
         if(onDeck())sailor.render(s,0,255,false,speaking(Speaker::Meathook));
-        else if(scene.phase>=Phase::MeathookArrives)
+        else if(hookEntering||scene.phase>=Phase::MeathookArrives)
             sailor.renderMode4(s,{{7,0}},0,255,false,speaking(Speaker::Meathook));
         player.render(s,0,255,false,speaking(Speaker::Guybrush),manual?&pier::reader:nullptr);
         if(pages.empty())return;

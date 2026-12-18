@@ -1811,6 +1811,70 @@ static void checkDockWalk(){
     }
     CHECK(seq.master.path.empty());
 }
+static void checkCrewArrival(){
+    using namespace departure;
+    using enum Boarding::Phase;
+    for(int i=0;i<4;++i)for(int j=0;j<4;++j){
+        Voyage seq;
+        audio::Effects effects;
+        seq.begin();seq.skip(effects);seq.choose(i);
+        auto step=[&]{seq.step(effects);};
+        auto next=[&]{seq.click();step();};
+        auto checkLine=[&](std::string_view key){
+            CHECK(!seq.scene.lines.empty()&&seq.scene.lines.front().key==key);
+            CHECK(!seq.pages.empty()&&seq.voice==seq.scene.lines.front().speaker);
+        };
+        step();checkLine(Boarding::otis[i]);
+        next();
+        if(i==1||i==3){checkLine("stop");CHECK(!seq.carlaEntering);next();}
+        checkLine(i%2?"help":"opportunity");
+        CHECK(seq.carlaEntering&&seq.master.pos.x==-25);
+        for(int t=0;t<6;++t)step();
+        CHECK(seq.master.pos.x==-8&&!seq.pages.empty());
+        auto skipped=seq;
+        skipped.skip(effects);skipped.step(effects);
+        CHECK(skipped.master.pos.x==-8&&skipped.voice==Voyage::Speaker::Guybrush);
+        next();checkLine("money");
+        CHECK(!seq.master.path.empty());
+        next();
+        for(int t=0;t<60&&!seq.master.path.empty();++t){
+            CHECK(seq.pages.empty()&&seq.options().empty());step();
+        }
+        checkLine("pay");
+        CHECK(seq.master.pos.x==118&&seq.player.facing==Right);
+        step();step();CHECK(seq.player.facing==Right);step();
+        CHECK(seq.player.facing==Left&&seq.options().empty());
+        next();CHECK(seq.options().size()==4);
+        seq.choose(j);step();checkLine(Boarding::carla[j]);
+        next();checkLine(j==3?"retort":"warning");
+        next();checkLine("junk");
+        CHECK(seq.master.facing==Back);
+        for(int t=0;t<9;++t){CHECK(seq.player.facing==Left);step();}
+        CHECK(seq.player.facing==Back&&seq.prisoner.facing==Back);
+        next();checkLine("berth");
+        CHECK(seq.master.facing==Right);
+        for(int t=0;t<3;++t){CHECK(!seq.hookEntering);step();}
+        CHECK(seq.hookEntering&&seq.player.facing==Left&&seq.prisoner.facing==Left);
+        for(int t=0;t<6;++t)step();
+        CHECK(seq.sailor.pos.x==-8&&!seq.pages.empty());
+        next();
+        CHECK(seq.scene.phase==MeathookArrives);
+        for(int t=0;t<50&&!seq.sailor.path.empty();++t){CHECK(seq.pages.empty());step();}
+        checkLine("boy");
+        for(int t=0;t<3;++t){CHECK(seq.master.facing==Right);step();}
+        CHECK(seq.master.facing==Left);
+        next();checkLine("luggage");
+        next();CHECK(seq.master.facing==Right);
+        for(int t=0;t<6;++t){CHECK(seq.pages.empty());step();}
+        checkLine("happening");
+        next();checkLine("whereShip");CHECK(seq.player.facing==Right);
+        next();checkLine("whereCrew");CHECK(seq.player.facing==Left);
+        next();CHECK(seq.player.facing==Front);
+        for(int t=0;t<3;++t){CHECK(seq.pages.empty());step();}
+        checkLine("hard");
+        next();CHECK(seq.scene.phase==Title);
+    }
+}
 static void checkShipPresentation(){
     using namespace departure;
     Voyage seq;
@@ -2102,6 +2166,7 @@ int main(int argc,char** argv){
     checkStanFarewell();
     checkDockWalk();
     checkShipPresentation();
+    checkCrewArrival();
     checkSeaNarration();
     checkUseDoors();
     checkJailVisit();

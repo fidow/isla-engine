@@ -133,6 +133,12 @@ with sync_playwright() as pw:
             return c.toDataURL();
         }''')
     otis=panel()
+    key('1')
+    key('Escape', 2800)
+    key('Escape')
+    key('Escape')
+    carla=panel()
+    assert carla!=otis
     page.reload()
     page.wait_for_selector('#debug:enabled', timeout=60000)
     page.add_style_tag(content="main,canvas{width:640px!important} canvas{height:400px!important}")
@@ -152,11 +158,16 @@ with sync_playwright() as pw:
         raise AssertionError('El embarque sin Esc no llegó a las respuestas de Otis')
     assert heard and not page.evaluate('playing()')
     print('OK mismo panel de Otis con y sin salto',flush=True)
-    key('1')  # Otis
-    key('Escape', 2200)
-    key('Escape')  # money
-    key('Escape')  # pay
-    key('1')  # Carla
+    key('4')  # Otis
+    for _ in range(60):
+        canvas.click(position={'x':120,'y':180})
+        page.wait_for_timeout(145)
+        if panel()==carla:
+            break
+    else:
+        raise AssertionError('Faltan las respuestas de Carla')
+    print('OK mismo panel de Carla con y sin salto',flush=True)
+    key('4')  # Carla
     page.evaluate("""({title,models,line,blank})=>{
         const src=document.querySelector('canvas'), sample=document.createElement('canvas');
         sample.width=320;
@@ -197,7 +208,11 @@ with sync_playwright() as pw:
     }""", {'title': signature(background('0097').crop((0, 20, 320, 164))),
            'models': list(flags()), 'line': narration('sailing', 'Con el valeroso liderazgo del'),
            'blank': signature(sea.crop((20, 20, 300, 35)))})
-    key('Escape')  # Desde aquí, el título y la travesía avanzan sin intervención.
+    for _ in range(80):
+        if page.evaluate('trip.start'):
+            break
+        canvas.click(position={'x':120,'y':180})
+        page.wait_for_timeout(145)
     try:
         page.wait_for_function('trip.text > 0', timeout=30000)
     finally:

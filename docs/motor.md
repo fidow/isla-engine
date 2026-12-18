@@ -8,7 +8,9 @@ Usa **+** para leer más rápido o **−** para leer más despacio. La marca del
 
 Desde 0.62.104, `tools/recursos.py` reúne los índices de color de las imágenes y las máscaras. Las secuencias idénticas se almacenan una vez. Cada imagen mantiene por separado su tamaño, paleta y enlaces a los planos de profundidad. El módulo `zlib` de la biblioteca estándar de Python comprime los datos durante la compilación. Se mantienen los PNG de edición sin cambios.
 
-Al iniciar el juego, [el lector C++20](../engine/core/inflate.hpp) reconstruye el bloque en memoria, comprueba los límites, la longitud y la suma Adler-32 antes de usarlo. La copia comprimida permanece en el binario. El ahorro corresponde al tamaño en disco y de descarga. En memoria se reservan además 15.716.042 bytes para los píxeles descomprimidos de esta edición. El juego no necesita instalar Python ni zlib.
+Al iniciar el juego, [el lector C++20](../engine/core/inflate.hpp) reconstruye el bloque en memoria, comprueba los límites, la longitud y la suma Adler-32 antes de usarlo. La copia comprimida permanece en el binario. El ahorro corresponde al tamaño en disco y de descarga. En memoria se reservan además 15.734.986 bytes para los píxeles descomprimidos de esta edición. El juego no necesita instalar Python ni zlib.
+
+Desde 0.62.132, la compilación Release usa `/O1` y optimización global durante el enlace en Windows con MSVC. La versión web usa `-Oz` al compilar y enlazar. Se reservan 4 MiB de pila en memoria para evitar un fallo al inicializar los recursos en Chromium. Estos ajustes reducen el tamaño del código sin modificar las imágenes, las paletas o el audio.
 
 Para comprobar el descompresor, sus límites y el contenido de una compilación concreta se puede ejecutar desde la raíz
 
@@ -1114,6 +1116,12 @@ El archivo `game/cinematics/lanzamiento.hpp` contiene la trayectoria y los tiemp
 En la sala 83 el texto se ajusta al ancho disponible alrededor del hablante al presentar la frase. El reloj cuenta los glifos después de sustituir los espacios de separación por saltos de línea. La posición horizontal se conserva durante el mensaje, incluso si el personaje se desplaza. Cada página vuelve a leer la preferencia de velocidad al comenzar.
 
 El saludo comienza un ciclo después de que Guybrush se acerque a menos de 100 píxeles de Stan. Las frases de la presentación en la voz 255 se dibujan en el centro superior, con tinta 13. Los clics avanzan las frases y respetan las pausas de la salpicadura. Esc sigue permitiendo saltar hasta Otis. [La prueba de referencia](../research/reloj_embarque.py) necesita la copia de DOS y la compilación de pruebas de Windows.
+
+## Llegada de la tripulación
+
+En la sala 83, Carla empieza a andar durante la última respuesta de Otis. Guybrush pregunta por el dinero sin esperar a que llegue. La respuesta de Carla requiere que haya terminado el recorrido y la frase de Guybrush. Meathook entra tres pasos después de empezar el comentario de Carla sobre el barco. Su primera frase espera tanto a Carla como al final del desplazamiento.
+
+La prueba de pueblo recorre las cuatro respuestas a Otis combinadas con las cuatro respuestas a Carla. [El contraste del guion](../research/zarpar.py) comprueba las esperas y los giros en LS 200. Queda comparar con DOS la espera en los menús y el salto con Esc tras la cuarta respuesta a Carla, que en el guion evita el inicio del bloque de salto.
 
 ## El casco durante la entrega
 

@@ -51,6 +51,27 @@ assert '05B1: unless (VAR_OVERRIDE) goto 05F3;' in scene
 override=scene[scene.index('05B1:'):scene.index('05F3:')]
 assert '05D7: putActor(4,169,121);' in override and '05E0: animateCostume(9,8);' in override
 print('Despedidas, manual, salida de Stan y entrada de Otis contrastados')
+def actions(start,end):
+    result=[]
+    for line in scene[scene.index(start+':'):scene.index(end+':')].splitlines():
+        command=line.split(': ',1)[1]
+        result.append(command.split('[Text(',1)[0].rstrip(',') if command.startswith('print') else command)
+    return result
+pause='breakHere();'
+wait='WaitForMessage();'
+assert actions('083D','0890')==[
+    'endOverride();','putActorInRoom(5,83);','putActor(5,-25,120);','walkActorToActor(5,VAR_EGO,25);',
+    wait,'printEgo(','WaitForActor(5);',wait,'print(5',pause,'animateCostume(VAR_EGO,244);',wait]
+assert actions('0A82','0C23')==[
+    'animateCostume(5,247);','print(5',pause,pause,pause,'animateCostume(4,247);',
+    'animateCostume(VAR_EGO,247);',wait,'faceActor(5,VAR_EGO);','print(5',pause,
+    'faceActor(VAR_EGO,5);','faceActor(4,5);','putActorInRoom(8,83);','putActor(8,-25,121);',
+    'walkActorToActor(8,VAR_EGO,50);',wait,'WaitForActor(8);','print(8',pause,
+    'animateCostume(5,244);','animateCostume(VAR_EGO,244);','animateCostume(4,244);',wait,
+    'print(8',wait,'animateCostume(5,245);',pause,pause,'print(5',wait,'print(4',
+    'animateCostume(VAR_EGO,245);',wait,'print(8','animateCostume(VAR_EGO,244);',wait,
+    'animateCostume(VAR_EGO,246);',pause,'printEgo(',wait]
+print('Entradas, giros y pausas de Carla y Meathook contrastados')
 assert len(re.findall(r'VerbOps\(',scene))==8
 assert '0788: goto 07A2;' in scene and '0795: goto 07ED;' in scene
 assert '0A2C: unless (Var[193] == 123) goto 0A5C;' in scene

@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.132 · Tamaño de las compilaciones y llegada de la tripulación
+
+Windows y web optimizan el tamaño del código en Release. Los datos gráficos comprimidos coinciden byte a byte con la versión anterior. Carla empieza a andar durante la última respuesta de Otis y Meathook entra mientras Carla habla del barco.
+
+El EXE pasó de 9.490.944 a 9.148.416 bytes y el WASM de 6.863.041 a 6.434.746. Se verificaron 1.427 imágenes y 84 tablas EGA. Windows superó las 17 pruebas, incluidas las 16 combinaciones de respuestas. Chromium reprodujo los efectos y la música y mostró los mismos paneles con y sin salto. Los 495 cambios de sala con sus ciclos coinciden entre Windows y web en VGA y EGA.
+
+Queda medir la espera de las dos elecciones en DOS y la escala variable de otras salas.
+
 ## 0.62.131 · El saludo de Stan y la presentación del barco
 
 El saludo empieza mientras Guybrush se acerca. Los tres comentarios del barco usan el rótulo de la voz 255. La salpicadura se retira antes de la frase sobre el momento especial. La entrega del manual dura 18 pasos. [La comparación de texto](research/reloj_guiones.md#presentación-y-diálogos-del-embarque) mide las 49 páginas a las diez velocidades de lectura.
