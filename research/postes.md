@@ -91,7 +91,7 @@ En C0BE se prepara un vector de velocidad con límites 16 y 4. En C22E se conser
 | Última actualización de marcha con pose 3 | 1 ciclo | 1 ciclo |
 | Pausa con pose 3 | 5 ciclos | 5 ciclos |
 
-La orientación es 3 en la ida y 2 en la vuelta. La pose 8 agota sus cinco imágenes y mantiene la última. Las secuencias de marcha y reposo comparten imágenes, pero la de reposo se reinicia desde la primera. El primer dibujo en el destino se hace antes de que WaitForActor permita continuar. El efecto 10 se solicita al comenzar el desplazamiento y se detiene tras 35 o 40 ciclos. Solo en la ida se solicita inmediatamente el efecto 12.
+La orientación es 3 en la ida y 2 en la vuelta. La pose 8 agota sus cinco imágenes y mantiene la última. Las secuencias de marcha y reposo comparten imágenes, pero la de reposo se reinicia desde la primera. El primer dibujo en el destino se hace antes de que WaitForActor permita continuar. El efecto 10 se solicita al comenzar el desplazamiento y se detiene tras 35 o 40 ciclos. Solo en la ida se solicita inmediatamente el efecto 12. El [controlador AdLib](audio_ad.md) completa el efecto 10 en 612 actualizaciones si no se detiene antes. El 12 termina en 36.
 
 ### Desplazamientos entre capas
 

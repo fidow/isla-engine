@@ -1,5 +1,13 @@
 # Estado del motor independiente
 
+## 0.62.123 · Modulación y duración de los efectos AdLib
+
+El motor reproduce la progresión entera de tono, volumen y realimentación del controlador DOS. Se corrigieron los tiempos de inicio y fin, las pausas aleatorias compartidas y los reinicios de modulación. La [sonda de los puertos AdLib](research/audio_ad.md) cotejó 19.079 actualizaciones de los 70 efectos. En 61 se comprobó el final. En los nueve que continuaban se revisaron las primeras 1.200 actualizaciones.
+
+Windows superó las 17 pruebas. Chromium detectó señal durante ambos cruces de la polea y comprobó los efectos de la excavación y la cocina. Los 495 cambios de sala y sus ciclos coinciden entre Windows y web en VGA y EGA y con 0.62.122.
+
+Queda comparar la síntesis con una señal de referencia y probar interrupciones y mezclas entre grupos.
+
 ## 0.62.122 · Seguimiento en el callejón y el tesoro
 
 La cámara conserva el encuadre mientras Guybrush se mantiene en las franjas 10 a 30. Al rebasarlas lo sigue en pasos de ocho píxeles. En ambas salas el guardado conserva la posición y la espera hasta el siguiente movimiento. Se corrigieron también los cuatro desplazamientos de la excavación.

@@ -29,9 +29,39 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    page.add_init_script("""
+        const connect=AudioNode.prototype.connect;
+        AudioNode.prototype.connect=function(destination,...args){
+            if(destination===this.context.destination && !window.meter){
+                window.meter=this.context.createAnalyser();
+                connect.call(this,window.meter);
+                const samples=new Float32Array(window.meter.fftSize);
+                window.peak=0;window.audible=0;
+                setInterval(()=>{
+                    window.meter.getFloatTimeDomainData(samples);
+                    let level=0;
+                    for(const s of samples)level=Math.max(level,Math.abs(s));
+                    window.peak=Math.max(window.peak,level);
+                    if(level>.0001)++window.audible;
+                },15);
+            }
+            return connect.call(this,destination,...args);
+        };
+    """)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#save:enabled',timeout=60000)
     canvas=page.locator('canvas')
+
+    def silence():
+        page.evaluate('window.peak=0;window.audible=0')
+        page.wait_for_timeout(170)
+        assert page.evaluate('window.meter.context.state')=='running'
+        assert page.evaluate('window.peak')==0,errors
+
+    def cable_audio():
+        peak,samples=page.evaluate('[window.peak,window.audible]')
+        print('Pico y ventanas con sonido durante el cruce',peak,samples,flush=True)
+        assert .0001<peak<1 and samples>40
 
     def click(x,y,button='left'):
         box=canvas.bounding_box()
@@ -157,9 +187,11 @@ with sync_playwright() as pw:
     click(196,135)
     check(196,135,0,0)
 
+    silence()
     click(17,192)  # Pollo con polea.
     click(234,28)
     check(153,51,1,1)
+    cable_audio()
     look(155,62)
     check(153,51,1,1,facing=2)
     click(132,55)
@@ -175,8 +207,10 @@ with sync_playwright() as pw:
     page.click('#load')
     page.wait_for_timeout(800)
     check(153,51,1,1)
+    silence()
     click(17,192)
     click(173,51)
     check(248,73,1,0,returned=1)
+    cable_audio()
     assert not errors,errors
     browser.close()

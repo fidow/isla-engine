@@ -1,9 +1,29 @@
 #include "recursos.hpp"
 #include <cstdio>
+#include <string_view>
 using namespace lookout::sounds;
 using namespace isla::audio;
 #define CHECK(test) do{if(!(test)){std::fprintf(stderr,"Error %d: %s\n",__LINE__,#test);return 1;}}while(false)
-int main(){
+int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--trace"){
+        for(auto sound:bank){
+            fx::Group group;
+            group.start(*sound);
+            unsigned random=1;
+            for(int i=0;i<1200&&group.effect;++i){
+                group.tick(random);
+                for(auto& c:group.channels){
+                    if(!c.line)std::printf(" -");
+                    else std::printf(" %d,%d,%d,%d,%d,%d,%d,%d,%d",c.pending?1:2,c.values[0],c.patch().high|32,
+                        c.values[1],c.values[2],c.values[3],c.values[4],c.values[5],int(c.age==0));
+                    if(c.line)++c.age;
+                }
+                std::puts("");
+            }
+            std::puts("end");
+        }
+        return 0;
+    }
     // La carga reconstruye también las notas que ya estaban sonando.
     for(auto score:{&lookout::endingMusic,&lookout::creditsMusic}){
         Synth uninterrupted,restored;
@@ -45,9 +65,15 @@ int main(){
     CHECK(fx.playing(effect0036)&&!fx.playing(effect0007));
     fx.stop(effect0036);
     CHECK(!fx.active());
-    CHECK(fx.play(effect0021));
-    int samples=0;
-    while(samples<sampleRate&&fx.active()){fx.sample();++samples;}
-    CHECK(samples==(20LL*sampleRate*2521*4+1193181)/1193182);
+    // Duraciones desde la orden hasta la retirada de la última voz.
+    auto duration=[&](const Effect& sound,int ticks){
+        fx.play(sound);
+        int samples=0;
+        while(samples<sampleRate*6&&fx.active()){fx.sample();++samples;}
+        return !fx.active()&&samples==(1LL*ticks*sampleRate*2521*4+1193181)/1193182;
+    };
+    CHECK(duration(effect0021,22));
+    CHECK(duration(effect0010,612));
+    CHECK(duration(effect0012,36));
     std::printf("OK %d effects, groups, priority, clock and loop\n",audible);
 }

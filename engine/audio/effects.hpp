@@ -22,18 +22,20 @@ namespace fx {
 constexpr int times[]={1,4,6,8,10,14,18,24,36,64,100,160,240,340,600,1200};
 constexpr int maxima[]={255,7,63,15,63,15,0};
 struct Envelope {
-    int phase=0,elapsed=0,duration=1,from=0,to=0,age=0;
+    int phase=0,elapsed=0,duration=1,from=0,to=0,age=0,initial=0;
+    bool hasInitial=false;
     void enter(const Modulation& m,int start,unsigned& random){
         elapsed=0;from=to=start;
         if(phase<2){
             auto ramp=phase==0?m.first:m.second;
             duration=times[ramp.time];
-            to=(maxima[m.target]*ramp.value+7)/15;
+            // El controlador conserva la mitad alta del producto de 16 bits.
+            to=(maxima[m.target]*ramp.value*0x1111)>>16;
         }else if(phase==2){
             duration=times[m.hold];
             if(m.randomHold){
-                random=random*1664525u+1013904223u;
-                duration=1+int((random>>16)*unsigned(duration)/65536);
+                random=(random>>1)^((random&1)?0xb8u:0u);
+                duration=1+int(random*unsigned(duration)/256);
             }
         }else{duration=times[m.release];to=0;}
     }
@@ -41,17 +43,16 @@ struct Envelope {
         if(!m.enabled)return false;
         ++age;
         ++elapsed;
-        value=from+(to-from)*elapsed/duration;
-        if(m.limit&&age>=m.limit)return true;
+        if(phase!=2)value=from+(to-from)*elapsed/duration;
         if(elapsed==duration){
             if(++phase==4){
                 if(!m.repeat)return true;
                 phase=0;
                 trigger|=m.retrigger;
             }
-            enter(m,value,random);
+            enter(m,phase==0&&hasInitial?initial:value,random);
         }
-        return false;
+        return m.limit&&age>=m.limit;
     }
 };
 struct Channel {
@@ -62,7 +63,7 @@ struct Channel {
     Oscillator mod,carrier;
     float amp=0,decay=1,sustain=0,last=0;
     int age=0,attack=1;
-    unsigned random=71;
+    bool pending=true,started=false;
     const Segment& patch()const{return line->segments[segment];}
     void tune(bool trigger){
         auto& p=patch();
@@ -84,7 +85,7 @@ struct Channel {
             sustain=(op.characteristics&32)?float(std::exp2(-(op.sustainRelease>>4)/2.)):0;
         }
     }
-    void begin(){
+    void begin(unsigned& random){
         auto& p=patch();
         if(!change){
             values[0]=p.low;values[1]=(p.patch.feedback>>1)&7;
@@ -95,25 +96,42 @@ struct Channel {
         for(int i=0;i<2;++i){
             auto& m=p.changes[change].controls[i];
             envelope[i]={};
-            if(m.enabled)envelope[i].enter(m,values[m.target],random);
+            if(!m.enabled)continue;
+            int base[]={p.low,p.patch.feedback,p.patch.carrier.level,p.patch.carrier.characteristics,
+                        p.patch.modulator.level,p.patch.modulator.characteristics,0};
+            auto& e=envelope[i];
+            int raw=base[m.target];
+            e.hasInitial=raw!=0;
+            if(raw){
+                if(m.target==2||m.target==4)e.initial=63-(raw&63);
+                else if(m.target==1)e.initial=(raw>>1)&7;
+                else e.initial=raw&maxima[m.target];
+            }
+            e.enter(m,raw?e.initial:values[m.target],random);
         }
         tune(true);
     }
-    void tick(){
-        bool next=false,trigger=false;
+    void tick(unsigned& random){
+        // Una actualización de efectos separa la lectura de órdenes del último
+        // paso de modulación. El fin de voz también se procesa en esa lectura.
+        if(pending){
+            if(started&&++change==patch().changes.size()){
+                change=0;
+                if(++segment==line->segments.size()){
+                    if(!line->loop){line=nullptr;return;}
+                    segment=0;
+                }
+            }
+            pending=false;started=true;
+            begin(random);
+            return;
+        }
+        bool trigger=false;
         for(int i=0;i<2;++i){
             auto& m=patch().changes[change].controls[i];
-            if(m.enabled)next|=envelope[i].advance(m,values[m.target],random,trigger);
+            if(m.enabled)pending|=envelope[i].advance(m,values[m.target],random,trigger);
         }
-        if(!next){tune(trigger);return;}
-        if(++change==patch().changes.size()){
-            change=0;
-            if(++segment==line->segments.size()){
-                if(!line->loop){line=nullptr;return;}
-                segment=0;
-            }
-        }
-        begin();
+        tune(trigger);
     }
     float sample(){
         float gain=age<attack?float(age)/attack:sustain+(1-sustain)*amp;
@@ -132,21 +150,24 @@ struct Group {
         effect=&e;clock=0;
         for(size_t i=0;i<3;++i){
             auto& c=channels[i];c={};
-            if(i<e.lines.size()){c.line=&e.lines[i];c.begin();}
+            if(i<e.lines.size())c.line=&e.lines[i];
         }
     }
-    float sample(){
+    void tick(unsigned& random){
+        bool any=false;
+        for(auto& c:channels)if(c.line){c.tick(random);any|=c.line!=nullptr;}
+        if(!any)effect=nullptr;
+    }
+    float sample(unsigned& random){
         if(!effect)return 0;
         float sum=0;
-        for(auto& c:channels)if(c.line)sum+=c.sample();
+        for(auto& c:channels)if(c.line&&c.started)sum+=c.sample();
         // El controlador AD actualiza los efectos cada cuatro interrupciones.
         clock+=1193182;
         constexpr unsigned period=sampleRate*2521u*4u;
         if(clock>=period){
             clock-=period;
-            bool any=false;
-            for(auto& c:channels)if(c.line){c.tick();any|=c.line!=nullptr;}
-            if(!any)effect=nullptr;
+            tick(random);
         }
         return sum;
     }
@@ -154,6 +175,8 @@ struct Group {
 }
 class Effects {
     std::array<fx::Group,3> groups{};
+    // El generador de las pausas aleatorias se comparte entre las voces.
+    unsigned random=1;
 public:
     bool play(const Effect& e){
         auto& g=groups.at(e.group);
@@ -171,7 +194,7 @@ public:
     }
     float sample(){
         float mix=0;
-        for(auto& g:groups)mix+=g.sample();
+        for(auto& g:groups)mix+=g.sample(random);
         return mix;
     }
 };
