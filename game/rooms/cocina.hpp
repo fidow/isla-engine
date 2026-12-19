@@ -305,10 +305,11 @@ struct Kitchen {
         auto tile=[&](int id){Town::tile(screen,galley::scene,galley::tiles,id);};
         if(service.open)tile(894);
         if(outside)tile(324);
-        if(place[Meat]==Counter)tile(331);
-        if(place[Pan]==Counter)tile(333);
+        // El fondo incluye los tres objetos. Sus imágenes restauran el hueco al retirarlos.
+        if(place[Meat]!=Counter)tile(331);
+        if(place[Pan]!=Counter)tile(333);
         tile(898+time/3%3);
-        if(outside&&place[Fish]==Counter)tile(378);
+        if(outside&&place[Fish]!=Counter)tile(378);
         if(air&&air<5)tile(902);
     }
     bool birdVisible()const{return gullSeen&&(place[Fish]==Counter||air||leaving);}

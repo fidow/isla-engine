@@ -72,6 +72,33 @@ static void checkTownList(){
         CHECK(loadGame(saveGame(*copy)));
     }
 }
+// El fondo de la sala 41 ya incluye los tres objetos. Comprobar el resultado
+// antes de superponer a Guybrush y la gaviota, que pueden ocultar el objeto.
+static void checkKitchenImages(const Coast& game){
+    auto restored=loadGame(saveGame(game));
+    CHECK(restored&&restored->food.place==game.food.place);
+    const auto& room=galley::scene;
+    auto layer=std::make_unique<isla::Screen>(room.colors,room.mask,lookout::font);
+    for(const Coast* state:{&game,static_cast<const Coast*>(restored.get())}){
+        layer->background(room.background,0);
+        state->food.draw(*layer,state->service);
+        for(const auto& obj:room.objects){
+            int index=Kitchen::item(obj.id);
+            if(index<0||(index==Kitchen::Fish&&!state->food.outside))continue;
+            const auto& empty=galley::tiles.at(obj.id);
+            bool present=state->food.place[index]==Kitchen::Counter;
+            bool different=false;
+            for(int y=0;y<empty.height;++y)for(int x=0;x<empty.width;++x){
+                int pos=(obj.origin.y+y)*room.background.width+obj.origin.x+x;
+                int full=room.background.pixels[pos],removed=empty.pixels[y*empty.width+x];
+                different|=full!=removed;
+                CHECK(layer->pixels[pos]==room.colors[present?full:removed]);
+            }
+            CHECK(different);
+        }
+    }
+}
+
 static void checkPanAndCoins(const std::string& saved){
     for(bool list:{false,true})for(bool coinsFirst:{false,true}){
         auto run=loadGame(saved);
@@ -2682,11 +2709,13 @@ int main(int argc,char** argv){
     checkKitchenCrossing(game,false);
     CHECK(game.location==Kitchen);
     save();
+    checkKitchenImages(game);
     checkGullArrival(game);
     game.key('p');walk(80,100);
     CHECK(game.food.place[0]==1);
     game.key('p');walk(111,115);
     CHECK(game.food.place[1]==1);
+    checkKitchenImages(game);
     walk(161,164);
     walk(169,94);
     CHECK(game.food.contents()==0);
@@ -2695,6 +2724,7 @@ int main(int argc,char** argv){
     game.skip();
     walk(211,90,true);
     CHECK(game.food.outside);
+    checkKitchenImages(game);
     game.key('p');walk(239,131,false,48);
     CHECK(game.food.place[2]==0&&!game.talk.pages.empty());
     game.skip();
@@ -2731,6 +2761,7 @@ int main(int argc,char** argv){
     }
     game.key('p');walk(239,131,false,45);
     CHECK(game.food.place[2]==1);
+    checkKitchenImages(game);
     save();
     {
         auto taken=loadGame(saveGame(game));

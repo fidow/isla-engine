@@ -2375,6 +2375,25 @@ int main(int argc,char** argv){
         }
         island=std::move(copy);return true;
     };
+    // Las imágenes de los objetos 842 y 780 borran la cuerda y la pluma del fondo.
+    for(bool rope:{true,false}){
+        auto room=create(destinations[rope?FortStart:HullStart]);
+        if(!room)return 823;
+        auto pixel=[&](){
+            room->draw();
+            int x=(rope?146:204)-room->screen.camera;
+            if(x<0||x>=320)return -1;
+            return int(room->screen.pixels[(rope?128:121)*320+x]);
+        };
+        auto& data=*lookout::findRoom(int(room->location));
+        if(pixel()!=int(data.colors[rope?0:83]))return 824;
+        if(rope)room->landing.gap.held|=2;
+        else room->landing.atlas.cargo.feather=true;
+        room=lookout::loadGame(saveGame(*room));
+        if(!room)return 825;
+        int empty=rope?lookout::departure::fort::img842.pixels[8*32+10]:0;
+        if(pixel()!=int(data.colors[empty]))return 826;
+    }
     // SC 33/114/115. Recorre cuatro celdas hacia una salida y una al desviar el rumbo.
     {
         auto state=saveGame(*island);
@@ -2402,7 +2421,15 @@ int main(int argc,char** argv){
     if(!island||!island->landing.atlas.visitor.beachSeen||island->landing.atlas.visitor.talk.encounters!=1)return 372;
     island->draw();
     if(!travel(100,111,3,true)||!travel(218,196,2))return 116;
-    if(!travel(302,2,5)||!travel(128,117,131)||!travel(69,106,131,true)||island->landing.atlas.notes!=9||!travel(105,111,5,true)||!travel(61,3,6)
+    if(!travel(302,2,5)||!travel(128,117,131)||!travel(69,106,131,true)||island->landing.atlas.notes!=9)return 117;
+    // travel restaura desde el guardado. La botella vacía dura hasta salir de la playa.
+    auto bottle=[&]{
+        auto& state=island->landing;
+        auto hit=state.atlas.hit(lookout::Location::EastBeach,{69,106},state.gap);
+        return hit&&hit->id==293;
+    };
+    if(!bottle()||!travel(105,111,5,true)||bottle())return 822;
+    if(!travel(61,3,6)
        ||!travel(266,157,132)||!travel(289,118,132,true)||island->landing.atlas.notes!=11||!travel(100,111,6,true)||!travel(300,196,5)||!travel(76,197,2))return 117;
     island->click({151,148});run(180);
     if(island->location!=lookout::Location::Beach||island->landing.gap.rowing||!island->landing.gap.equipped)return 112;

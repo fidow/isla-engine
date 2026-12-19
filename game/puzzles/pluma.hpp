@@ -120,7 +120,7 @@ struct FeatherPuzzle {
             constexpr int cycle[]={0,1,2,1};
             layer(785+cycle[tick/2%4]);layer(788+cycle[tick/2%4]);
             for(int i=0;i<3;++i)if(ambient.birds[i])layer(777+i);
-            if(!feather)layer(780);
+            if(feather)layer(780);
             if(hatch)layer(784);
             if(crate)layer(781);
             Actor{pigs,{255,143},Front,{},tick,tick%36>=20?6:0}.render(s,0,255,false);

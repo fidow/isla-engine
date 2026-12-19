@@ -133,6 +133,9 @@ struct Atlas {
     enum Sector { Foot, Upper, Sea, Northwest, Northeast, Southeast };
     int sector=Foot;
     int notes=0;
+    // La botella vacía sigue en la arena hasta abandonar la playa.
+    bool emptyBottle=false;
+    bool bottleVisible()const{return !(notes&8)||emptyBottle;}
     RiverState water;
     SeaBirds sky;
     BoatWake wake;
@@ -205,6 +208,7 @@ struct Atlas {
     void collect(L l,Dialogue& text){
         if(l==L::EastBeach){
             if(notes&8){CrackPuzzle::say(text,"bottleOld");return;}
+            emptyBottle=true;
             CrackPuzzle::say(text,"bottleOpen");
         }
         if(!notes)CrackPuzzle::say(text,"memoFirst");
@@ -310,7 +314,7 @@ struct Atlas {
                 if(id==575)exit=&o;
             }else if(remoteBeach(l)){
                 if(id==18&&dock==l)return &o;
-                if(l==L::EastBeach?id==293:id==296&&!(notes&paper(l)))return &o;
+                if(l==L::EastBeach?id==293&&bottleVisible():id==296&&!(notes&paper(l)))return &o;
                 if(l==L::EastBeach?(id==71||id==72):(id==17||id==46))exit=&o;
             }
         }
@@ -322,6 +326,7 @@ struct Atlas {
             visitor.fortDone=false;
         }
         cancelEntry(hero);
+        if(l!=next)emptyBottle=false;
         sector=b;l=next;
         hero.pos=nearest(terrain(l),dest).point;hero.path.clear();hero.tick=0;
         if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){
@@ -476,7 +481,7 @@ struct Atlas {
             Actor{sculpture,{256,110},Front,{},tick,art.angle}.renderMode4(s,{{6,12}},0,255,false);
         }
         if(l==L::Fort){
-            if(!(gap.acquired()&2))s.tile(fort::img842,{136,120},0);
+            if(gap.acquired()&2)s.tile(fort::img842,{136,120},0);
             if(hasOptic())s.tile(fort::img843,{224,120},0);
             if(spilled()){
                 if(!cannonball)s.tile(fort::img846,{192,128},0);
@@ -492,7 +497,7 @@ struct Atlas {
         if(l==L::EastBeach)s.tile(coast::img20,{176,112},0);
         if(l==L::NorthBeach)s.tile(coast::img19,{56,0},0);
         if(l==L::Pond&&(notes&4))s.tile(pond::img297,{72,128},0);
-        if(l==L::EastBeach&&!(notes&8))s.tile(coast::img293,{64,104},0);
+        if(l==L::EastBeach&&bottleVisible())s.tile(coast::img293,{64,104},0);
         if((l==L::WestBeach||l==L::NorthBeach)&&!(notes&paper(l)))s.tile(coast::img296,{280,112},0);
         if(remoteBeach(l)&&dock==l)s.tile(coast::img18,{88,104},0);
         // Los objetos 19 y 21 sustituyen parte del cielo en las playas norte y oeste.

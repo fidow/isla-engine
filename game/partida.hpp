@@ -128,6 +128,7 @@ inline std::string saveGame(const Coast& game){
            <<' '<<(int(gap.visited)+2*int(gap.mode4));
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
+        if(game.location==Location::EastBeach&&atlas.emptyBottle)out<<" BOTTLE";
         const auto& sky=atlas.sky;
         if(sky.random!=ScriptRandom{}){
             bool active=sky.previous==game.location&&sky.limits(game.location).has_value();
@@ -767,6 +768,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 if(!in.eof()){
                     auto& water=atlas.water;
                     if(!(in>>tag))return {};
+                    if(tag=="BOTTLE"){
+                        if(room!=int(Location::EastBeach)||!(atlas.notes&8)||!(in>>tag))return {};
+                        atlas.emptyBottle=true;
+                    }
                     if(tag=="BIRDS"){
                         auto& sky=atlas.sky;
                         bool active=false;
