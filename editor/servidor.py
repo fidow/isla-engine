@@ -16,8 +16,8 @@ else:
     import animaciones,laberinto,capas,colores
     from caminos import PathError,apply_paths,connections,preview,nearest,walk_frames
 from ramas import validate_rule, validate, GraphError, FLAGS, TOPICS
-from validar_inicio import validate_prologue, validate_sala90
-books=('prologo','sala90','taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','herman','respuestas','callejon','astillero','boda','desenlace','creditos')
+from validar_inicio import validate_prologue
+books=('prologo','taberna','vigia','mirador','barco','circo','vendedor','bosque','tienda','tesoro','puente','gimnasio','esgrima','duelos','carla','mansion','despacho','carcel','gobernadora','muelle','escondrijo','grog','vudu','meathook','stan','zarpar','camarote','sopa','playa','herman','respuestas','callejon','astillero','boda','desenlace','creditos')
 static={f'/{p}':base/p for p in ['editor.js','inicio.js','estilo.css']}
 static['/']=base/'index.html'
 static['/ramas']=base/'ramas.html'
@@ -49,10 +49,10 @@ room_ids={'0078':(819,820),'0034':(440,441,442,443,446,447),'0032':(433,434,953)
 room_ids.update({'0039': (538,905,906), '0070': (745,746,747,748), '0077': (801,803,804,805,806,818,995), '0071':(512,522,527,749,750), '0072':(301,754,755,756,757,758,759), '0074':tuple(range(766,772)), '0073':tuple(range(760,766)), '0075':(*range(776,783),784), '0065': (731,732), '0012': (62,138,139,141,142,143,144,149,157,158,159,160,958), '0069': tuple(range(733,745)), '0025': (300,303,308,309,957,959,960,961,962,963,975), '0027': (294,*range(313,322)), '0001': (17, 18, 46, 71, 72, 293, 296), '0011': (122, 123), '0015': (163, 185, 186, 190, 194, 295), '0016': (246, 247, 248, 249, 291), '0040': (297, 572, 575, 582, 583, 584), '0080': (842, 843, 847), '0018': (253, 256, 257), '0020': (269, 270, 271, 272, 273, 276, 278, 290), '0021': (279, 280)})
 static['/font.png']=root/'assets/fonts/1.png'
 static['/font.json']=root/'assets/fonts/1.json'
-for code in ('0010','0090'):
+for code in ('0010',):
     static[f'/{code}.png']=root/f'assets/backgrounds/{code}.png'
     static[f'/palettes/{code}.json']=root/f'assets/palettes/{code}.json'
-for image in ('0010-0113','0090-0976','0090-0985'):
+for image in ('0010-0113',):
     static[f'/{image}.png']=root/f'assets/objects/{image}.png'
 for number in (2,4):
     for extension in ('png','json'):
@@ -81,8 +81,6 @@ def read_book(folder,name):
 def entries(data):
     if isinstance(data,dict) and 'cards' in data:
         return {card['offset']:card['variants'] for card in data['cards']}
-    if isinstance(data,dict) and 'spaces' in data and 'reply' in data:
-        return {key:pages for key,pages in data.items() if key!='spaces'}
     if isinstance(data,list) and data and isinstance(data[0],dict) and 'ticks' in data[0] and 'lines' in data[0]:
         return {str(i):[line[2] for line in card['lines']] for i,card in enumerate(data,1)}
     if isinstance(data,dict) and 'pairs' in data:
@@ -119,12 +117,10 @@ def save(folder,backups,request):
     for i,s in enumerate(pages):
         if name=='herman' and old[i]==' ':continue
         if not isinstance(s,str) or len(s)>600 or not all((line.strip() or ((recipe or name=='prologo') and line==' ')) and line.isprintable() for line in s.split('\n')):raise ValueError
-    if name in ('prologo','sala90','despacho','carcel','callejon','boda','desenlace','creditos') and len(pages)!=len(old):raise ValueError
+    if name in ('prologo','despacho','carcel','callejon','boda','desenlace','creditos') and len(pages)!=len(old):raise ValueError
     if name=='prologo':
         card=next(card for card in data['cards'] if card['offset']==key)
         validate_prologue(card,pages,json.loads(static[f'/fonts/{card["font"]}.json'].read_bytes()))
-    if name=='sala90':
-        validate_sala90(key,pages,json.loads(static['/fonts/4.json'].read_bytes()))
     if (name=='duelos' or (name=='mansion' and key not in ('vase','books','dogPainting','hatPainting'))) and len(pages)!=1:raise ValueError
     for marker in ('{apellido}','{pago}','{saldo}','{victorias}','{graznido}'):
         if ''.join(old).count(marker)!=''.join(pages).count(marker):raise ValueError
@@ -455,8 +451,6 @@ class Editor(BaseHTTPRequestHandler):
             if self.path=='/book/prologo':
                 fields=('font','ink','y','ticks','music','until','fastOnly')
                 result['prologue']={card['offset']:{field:card[field] for field in fields} for card in data['cards']}
-            if self.path=='/book/sala90':
-                result['spacings']=[len(text) for text in data['spaces']]
             if self.path=='/book/creditos':
                 result['cards']=[dict(ticks=c['ticks'],layout=[line[:2] for line in c['lines']]) for c in data]
                 result['palette']=json.loads((root/'assets/palettes/0089.json').read_text('utf8'))

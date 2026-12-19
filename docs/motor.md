@@ -124,7 +124,7 @@ Pulsa **F8 → C → F8** para alternar el modo 4. En la terraza, el índice 6 d
 
 Para probar la oscuridad, pulsa **F8 → 2** para ir al muelle. Pulsa **F8 → L → F8** o toca el botón de luz en la esquina inferior izquierda del menú. Elige Mirar y pulsa el cartel electoral. El fondo queda negro y Guybrush conserva sus colores. Responde «Está demasiado oscuro». Repite el atajo para encender la luz. La siguiente sala vuelve a la iluminación normal. Este ajuste de depuración no se guarda.
 
-Con **F8 → C → F8**, el inicio histórico de F3 usa la tinta 5 y el prólogo de F6 omite las nubes. Al entrar andando en la grieta se activa su frase de primera visita si todavía está pendiente. La opción local de la grieta sigue disponible independientemente.
+Con **F8 → C → F8**, el prólogo de F6 omite las nubes. Al entrar andando en la grieta se activa su frase de primera visita si todavía está pendiente. La opción local de la grieta sigue disponible independientemente.
 
 ## Versión de referencia
 
@@ -1360,10 +1360,6 @@ Cada partida empieza con un motor nuevo. La segunda fila exige hundir el barco, 
 La prueba llama a los controles del motor y consulta su estado para elegir respuestas de diálogo. Las salidas del laberinto se eligen con [las pistas en pantalla](../tests/ruta_pistas.hpp). El recorrido en Chromium verifica el código WebAssembly. Para probar la entrada desde el navegador y el dibujo del lienzo se utilizan las pruebas de interfaz, como `tests/puente.py`.
 
 ## Presentación musical
-
-Con F3, el botón Inicio histórico o `--historical` se reproduce primero la [sala 90](../research/sala90.md) de esta edición. Esc adelanta los saludos hasta el aviso de Intro. Espera un instante antes de pulsar Intro o tocar el lienzo. Escribe cuatro cifras con el teclado o los botones de la web. Retroceso limpia las cuatro posiciones. La cuarta cifra inicia una espera de medio segundo antes de los créditos. F3 cancela la secuencia completa. El arranque normal sigue en el mirador.
-
-El [editor de inicio](../editor/README.md#inicio-histórico-y-prólogo) guarda los textos en `game/dialogues/sala90.json`. La prueba `python tests/sala90.py` compara las dos mitades de la cara con los PNG y comprueba la vuelta a la partida en la misma configuración que la prueba del prólogo.
 
 Pulsa F6 o el botón Presentación en la web para suspender la partida y reproducir los créditos iniciales. Para salir, pulsa Esc, F6, haz clic o toca el lienzo. La partida se reanuda automáticamente al terminar la música. Si estás en el editor de salas o el menú de depuración, ciérralo primero. En el ejecutable puedes usar `--prologue` para arrancar con la presentación y `--reduce-flashes` para omitir los destellos. En la web se respeta la preferencia del dispositivo de reducir el movimiento.
 

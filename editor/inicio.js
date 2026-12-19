@@ -1,5 +1,5 @@
 'use strict'
-// Cartelas de SC 149 y pantalla histórica de SC 151 y 152.
+// Cartelas de SC 149.
 const openingPreview=(()=>{
   let resources
   const tinted=new Map()
@@ -16,12 +16,11 @@ const openingPreview=(()=>{
   }
   async function load(){
     if(resources)return
-    const [small,large,smallImage,largeImage,sea,screen,title,upper,lower]=await Promise.all([
+    const [small,large,smallImage,largeImage,sea,title]=await Promise.all([
       read('/fonts/2.json'),read('/fonts/4.json'),picture('/fonts/2.png'),picture('/fonts/4.png'),
-      read('/palettes/0010.json'),read('/palettes/0090.json'),picture('/0010-0113.png'),
-      picture('/0090-0985.png'),picture('/0090-0976.png')
+      read('/palettes/0010.json'),picture('/0010-0113.png')
     ])
-    resources={fonts:{2:small,4:large},atlases:{2:smallImage,4:largeImage},sea,screen,title,upper,lower}
+    resources={fonts:{2:small,4:large},atlases:{2:smallImage,4:largeImage},sea,title}
   }
   function atlasFor(number,hex){
     const id=number+'-'+hex
@@ -84,74 +83,27 @@ const openingPreview=(()=>{
     $('introTools').hidden=!isOpening()
     if(!isOpening())return
     const meta=source.prologue?.[key]
-    $('spacingLabel').hidden=key!=='reply'
-    if(meta){
-      $('introInfo').textContent='Fuente '+meta.font+' · Tinta '+meta.ink+' · Altura '+meta.y+
-        ' · '+meta.ticks+' fotogramas'+(meta.music?' · Marca musical '+meta.music:'')+
-        (meta.until?' · Hasta la marca '+meta.until:'')
-    }else{
-      $('introInfo').textContent=({
-        greetings:'Saludo inicial · Las frases se muestran en orden.',
-        enter:'Aviso antes de introducir las cifras.',
-        prompt:'Conserva XXXX al final. La muestra usa 1234.',
-        variants:'Variantes de la cadena 38. El juego sortea una, pero no la muestra en pantalla.',
-        reply:'Conserva {spaces}. El juego elige una de siete separaciones.'
-      })[key]
-      $('spacing').replaceChildren(...source.spacings.map((n,i)=>new Option((i+1)+' · '+n,n)))
-      $('spacing').onchange=preview
-    }
+    $('introInfo').textContent='Fuente '+meta.font+' · Tinta '+meta.ink+' · Altura '+meta.y+
+      ' · '+meta.ticks+' fotogramas'+(meta.music?' · Marca musical '+meta.music:'')+
+      (meta.until?' · Hasta la marca '+meta.until:'')
   }
   function error(){
     const meta=source.prologue?.[key]
     const face=resources.fonts[meta?.font||4]
-    const text=pages.join('').replaceAll('{spaces}','')
+    const text=pages.join('')
     const missing=[...new Set(Array.from(text).filter(ch=>ch!=='\n'&&!face.glyphs[ch]))]
     if(missing.length)return 'La fuente no contiene estos caracteres · '+missing.join(' ')
-    if(meta){
-      if(pages.some(p=>meta.y+rows(p,face,314).length*face.height>200))
-        return 'El texto supera la altura disponible en esta cartela.'
-    }else{
-      if(pages.some(p=>p.includes('\n')))return 'Escribe cada frase sin saltos de línea.'
-      if(key==='prompt'){
-        if(!text.endsWith('XXXX')||text.indexOf('XXXX')!==text.length-4)
-          return 'Conserva XXXX una sola vez al final.'
-        const width=Array.from(text.slice(0,-4)).reduce((sum,c)=>sum+face.glyphs[c].w,0)
-        const widest=Math.max(...Array.from('0123456789',c=>face.glyphs[c].w))
-        if(width+4*widest>320)return 'El aviso no cabe con las cuatro cifras.'
-      }else if(key==='reply'){
-        const longest=pages[0].replace('{spaces}',' '.repeat(10))
-        if(5+face.height*rows(longest,face,320).length>140)
-          return 'La respuesta invade la línea de cifras.'
-      }else if(pages.some(p=>92+face.height*rows(p,face,314).length>200)){
-        return 'La frase no cabe en la pantalla de inicio.'
-      }
-    }
+    if(pages.some(p=>meta.y+rows(p,face,314).length*face.height>200))
+      return 'El texto supera la altura disponible en esta cartela.'
     return ''
   }
   function draw(){
     canvas.height=200
-    const {sea,screen,title,upper,lower}=resources
-    const meta=source.prologue?.[key]
-    if(meta){
-      ctx.drawImage(back,0,0)
-      if(Object.keys(source.prologue).indexOf(key)>=2)ctx.drawImage(title,48,24)
-      textAt(ctx,pages[active],meta.font,sea[meta.ink],meta.y)
-      return
-    }
-    if(['greetings','enter','variants'].includes(key)){
-      ctx.fillStyle='#'+screen[0]
-      ctx.fillRect(0,0,320,200)
-      textAt(ctx,pages[active],4,screen[11],92)
-      return
-    }
+    const {sea,title}=resources
+    const meta=source.prologue[key]
     ctx.drawImage(back,0,0)
-    ctx.drawImage(upper,136,56)
-    ctx.drawImage(lower,136,88)
-    const line=id=>id===key?pages[0]:source.lines[id][0]
-    textAt(ctx,line('reply').replace('{spaces}',' '.repeat(Number($('spacing').value))),4,screen[3],5,false,320)
-    ctx.fillStyle='#'+screen[1]
-    ctx.fillRect(0,140,320,21)
-    textAt(ctx,line('prompt').replace(/XXXX$/,'1234'),4,screen[3],140,true,320)
+    if(Object.keys(source.prologue).indexOf(key)>=2)ctx.drawImage(title,48,24)
+    textAt(ctx,pages[active],meta.font,sea[meta.ink],meta.y)
   }
   return {load,info,error,draw}
 })()

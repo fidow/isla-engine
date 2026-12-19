@@ -1,6 +1,5 @@
 #include "game/debug_menu.hpp"
 #include "game/cinematics/prologo.hpp"
-#include "game/cinematics/sala90.hpp"
 #include <cstdio>
 #include <string_view>
 #include "engine/core/random.hpp"
@@ -303,23 +302,7 @@ static bool prologoModo4(){
         if(tick==p::titleAt)model->tile(p::img113,{48,24},0);
         if(s->pixels!=model->pixels)return false;
     }
-    sala90::Page page;
-    page.start();
-    for(int i=0;i<9;++i)page.step();
-    auto hasInk=[&](int first,int end){
-        auto a=s->pixels.begin()+first*320,b=s->pixels.begin()+end*320;
-        return std::find(a,b,sala90::palette[5])!=b;
-    };
-    page.draw(*s);
-    if(!hasInk(92,112))return false;
-    page.key(27);
-    page.draw(*s);
-    if(!hasInk(92,112))return false;
-    for(int i=0;i<11;++i)page.step();
-    page.key(13);
-    page.key('7');
-    page.draw(*s);
-    return page.input()&&hasInk(5,25)&&hasInk(140,161)&&s->pixels[140*320]==sala90::palette[3];
+    return true;
 }
 static bool coloresSala(){
     using namespace lookout;
@@ -355,7 +338,6 @@ static bool coloresSala(){
            check(duel::road::background,{{12,8},{0,1},{3,0}})&&
            check(gym::inside::background,{{15,7},{5,8}})&&
            check(departure::sanctuary::background,{{5,8},{3,4}})&&
-           check(sala90::background,{{5,8},{3,1}})&&
            check(woods::clearings.at(215).room->background,{{15,8},{15,14},{15,4}})&&
            check(woods::clearings.at(218).room->background,{{15,8},{15,14},{5,4}});
 }

@@ -293,13 +293,11 @@ Las variables pertenecen a la sesión de F7. Puedes escribir el mismo nombre en 
 
 Selecciona este libro en el editor para cambiar las siete respuestas de `game/dialogues/respuestas.json`. La vista previa sitúa `parrot` en la casa de Meathook y `reach` en la playa. Las demás respuestas se muestran sobre la calle alta y se comparten entre varias salas. Guarda y recompila para verlas en el juego.
 
-## Inicio histórico y prólogo
-
-En **Inicio histórico · Sala 90**, selecciona `greetings` para cambiar los saludos o `enter` para editar el aviso. En `prompt` conserva las cuatro X al final. La vista previa las sustituye por 1234. En `reply` conserva `{spaces}`. Usa **Espacios de muestra** para ver las siete separaciones posibles sin modificar sus valores. La entrada `variants` contiene las alternativas que sortea el juego para la cadena 38. El motor actual no muestra esa cadena durante la partida.
+## Prólogo
 
 En **Prólogo · Presentación**, selecciona una cartela y pulsa en el campo de la variante que quieras previsualizar. La imagen fija muestra la fuente, la tinta y la altura de la cartela en una pantalla de 320 × 200. Las entradas 07CF y 088D usan una línea inicial con un espacio. El editor conserva las variantes y los tiempos de cada tarjeta. Para cambiar el ritmo o la cantidad de tarjetas edita `game/dialogues/prologo.json`.
 
-Pulsa **Guardar cambios** y recompila. En el juego usa F3 para recorrer el inicio histórico o F6 para ir al prólogo. La vista previa del editor no reproduce la música, los movimientos de las nubes ni los sorteos.
+Pulsa **Guardar cambios** y recompila. En el juego usa F6 para ir al prólogo. La vista previa del editor no reproduce la música, los movimientos de las nubes ni los sorteos.
 
 ## Respuestas de objetos y conversaciones de Herman
 

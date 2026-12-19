@@ -1,7 +1,7 @@
 """Compila sólo PNG, JSON y texto independiente. No lee MONKEY ni src."""
 import hashlib,io,json,re,sys,zlib
 from ramas import emit_graph, validate_rule
-from validar_inicio import validate_historical, validate_opening
+from validar_inicio import validate_opening
 from pathlib import Path
 from PIL import Image
 base=Path(__file__).resolve().parents[1]
@@ -281,25 +281,6 @@ def music(key,name,song=None):
     emit('};')
     if song['ticksPerSecond']<=0:raise ValueError('Tempo inválido')
     emit('inline constexpr audio::Score '+name+seq([song['ticksPerSecond'],song['length'],int(song['loop']),name+'Instruments',name+'Notes'])+';')
-def sala90():
-    book=read('game/dialogues/sala90.json')
-    validate_historical(book,read('assets/fonts/4.json'))
-    emit('namespace sala90 {')
-    room('0090')
-    emit('struct Face {Bitmap image; Point at;};')
-    objects={o['id']:o for o in read('game/rooms/0090.json')['objects']}
-    for i in range(976,994):
-        bitmap(f'img{i}',f'objects/0090-{i:04}.png')
-    emit('inline const std::map<int,Face> faces={')
-    for i in range(976,994):
-        o=objects[i]
-        emit(seq([i,seq([f'img{i}',seq([o['x'],o['y']])])])+',')
-    emit('};')
-    emit('inline const std::map<std::string,std::vector<std::u32string>> lines={')
-    for key,texts in book.items():
-        emit(seq([json.dumps(key),seq('U'+json.dumps(text,ensure_ascii=False) for text in texts)])+',')
-    emit('};}')
-
 def prologue():
     data=read('game/dialogues/prologo.json')
     small=read('assets/fonts/2.json')
@@ -468,7 +449,6 @@ def export():
     emit('#include "engine/core/types.hpp"\n#include "engine/inventory/actions.hpp"\n#include <set>\n#include "engine/audio/effects.hpp"\nnamespace lookout { using namespace isla;')
     sound_effects()
     prologue()
-    sala90()
     music('0106','landingMusic')
     music('0107','returnMusic')
     music('0103','churchMusic')

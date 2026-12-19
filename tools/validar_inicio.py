@@ -1,6 +1,5 @@
 """Comprobaciones compartidas por el editor y el generador de la presentación."""
 
-COUNTS={'greetings':3,'enter':1,'prompt':1,'variants':3,'spaces':7,'reply':1}
 MAX_INT=2**31-1
 
 
@@ -44,28 +43,6 @@ def validate_prologue(card,variants,font):
                 'La cartela sobrepasa el borde inferior de la pantalla.')
 
 
-def validate_sala90(key,pages,font):
-    require(key in COUNTS and isinstance(pages,list) and len(pages)==COUNTS[key],
-            f'Número de textos incorrecto en sala90.json, {key}.')
-    for text in pages:
-        require(isinstance(text,str) and text.isprintable(),'Usa una sola línea en la sala 90.')
-        if key=='spaces':
-            require(1<=len(text)<=10 and not text.strip(' '),'Se necesitan de 1 a 10 espacios.')
-            continue
-        require(text.strip(),'El texto no puede estar vacío.')
-        require(text.count('{spaces}')==int(key=='reply'),'Conserva {spaces} solo en reply.')
-        text=text.replace('{spaces}',' '*10)
-        if key=='prompt':
-            require(text.endswith('XXXX') and text.find('XXXX')==len(text)-4,
-                    'El aviso debe terminar en un único marcador XXXX.')
-            digit=max('0123456789',key=lambda c:width(c,font))
-            require(width(text[:-4]+digit*4,font)<=320,'El aviso no cabe con las cuatro cifras.')
-        elif key=='reply':
-            require(5+font['height']*rows(text,font,320)<=140,'La respuesta invade la línea de cifras.')
-        else:
-            require(92+font['height']*rows(text,font,314)<=200,'El texto de la sala 90 no cabe.')
-
-
 def validate_opening(data,fonts,tempo):
     require(isinstance(data,dict) and isinstance(data.get('cards'),list) and data['cards'],
             'Faltan las cartelas en prologo.json.')
@@ -96,9 +73,3 @@ def validate_opening(data,fonts,tempo):
         at=max(start+card['ticks'],music_tick(card.get('until')))
         require(at<=MAX_INT,'La duración acumulada excede el reloj del motor.')
         validate_prologue(card,card.get('variants'),fonts[card['font']])
-
-
-def validate_historical(book,font):
-    require(isinstance(book,dict) and book.keys()==COUNTS.keys(),'Revisa las claves de sala90.json.')
-    for key,pages in book.items():
-        validate_sala90(key,pages,font)

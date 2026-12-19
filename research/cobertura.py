@@ -31,7 +31,6 @@ for room,scene in [(9,'Pasillo del barco'),(43,'Exterior del gimnasio'),
                    (60,'Interior del gimnasio'),(69,'Santuario')]:
     partial(room,'EN','engine/graphics/screen.hpp',scene+' en modo 4, tabla de índices aplicada sin píxeles afectados en la copia')
 partial(49,'EN','engine/graphics/screen.hpp','Tres sustituciones en modo 4 durante los duelos de camino, solo el índice 0 aparece en el fondo')
-partial(90,'EN','engine/graphics/screen.hpp','Dos sustituciones en modo 4 para el fondo y las caras tras el saludo')
 partial(10,'SC6',coast,'Objeto de llegada en el bosque, cancelación de la orden y limpieza de selecciones de costa en arrive')
 partial(10,'SC7',coast,'Registro de la sala lógica anterior al cambiar de escenario en arrive, con usos en el bar y la tienda de vudú')
 partial(10,'SC18',coast,'Receta y avistamiento en modo 1 con cancelación y panel oculto, despertar en modo 2 conservando la orden')
@@ -43,7 +42,6 @@ island='game/rooms/isla.hpp'
 landing='game/cinematics/playa.hpp'
 partial(10,'EN EX LS201','engine/platform/main.cpp','Presentación opcional, fin por entrada del jugador y retorno a la escena conservada')
 partial(10,'LS202 LS203 LS204','game/cinematics/portada.hpp','Nubes, once destellos y barrido de la marca en la presentación VGA')
-partial(90,'SC150 SC151 SC152 SC153 SC155 SC156','game/cinematics/sala90.hpp','Inicio histórico opcional, saludos, selección de caras, sorteo de fondo local y entrada de cuatro cifras')
 partial(10,'SC149','game/cinematics/prologo.hpp','Presentación musical AD opcional, cámara, rótulos, título, 17 cartelas y final de la pista 110')
 partial(51,'LS210','game/rooms/circo.hpp','Secuencia aislada de la cacerola y rechazo de otros objetos. Sin llamada inicial identificada')
 partial(70,'LS202','game/cinematics/raiz.hpp','Bucle aislado de Bob con nueve pasos de caída. Sin llamada inicial identificada')

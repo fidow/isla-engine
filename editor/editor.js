@@ -91,7 +91,7 @@ function list(){
   }
   $('count').textContent=count?count+' de '+Object.keys(source.lines).length+' intervenciones':'No hay coincidencias'
 }
-const isOpening=()=>book==='prologo'||book==='sala90'
+const isOpening=()=>book==='prologo'
 const fixedPages=()=>isOpening()||(book==='playa'&&key==='mazeReactions')||
   (book==='respuestas'&&['coinsOne','coinsMany','streetSquawk'].includes(key))||
   ['callejon','boda','desenlace','creditos','herman'].includes(book)
@@ -230,7 +230,7 @@ function inputs(){
     }
     if(isRecipe()||book==='creditos')section.querySelector('label').textContent='Línea '+(i+1)
     if(book==='playa'&&key==='mazeReactions')section.querySelector('label').textContent=i===25?'A partir del cambio 26':'Respuesta '+(i+1)
-    if(book==='prologo'||(book==='sala90'&&key==='variants'))
+    if(book==='prologo')
       section.querySelector('label').textContent='Variante '+(i+1)
     if(isOpening())field.rows=Math.min(8,Math.max(2,page.split('\n').length))
     field.value=page
@@ -349,7 +349,7 @@ function openLine(id){
   $('scene').disabled=isOpening()||book==='creditos'
   $('key').textContent=book==='creditos'?'Tarjeta '+key+' de '+source.cards.length:key
   const keys=Object.keys(source.lines),i=keys.indexOf(id)
-  $('scene').value=book==='prologo'?'0010':book==='sala90'?'0090':book==='taberna'?(i>=keys.indexOf('yes')?'0082':i>=keys.indexOf('staring')?'0081':i>=keys.indexOf('stranger')?'0079':'0028'):
+  $('scene').value=book==='prologo'?'0010':book==='taberna'?(i>=keys.indexOf('yes')?'0082':i>=keys.indexOf('staring')?'0081':i>=keys.indexOf('stranger')?'0079':'0028'):
     book==='vudu'?(key.startsWith('streetClock')?'0035':key==='bothWays'||key.startsWith('shore')?'0048':'0029'):
     book==='camarote'?(isRecipe()?'0084':i<keys.indexOf('lost')||key==='tied'?'0019':
       ['balloon','flag'].includes(key)?'0017':['sick','shut'].includes(key)?'0009':
@@ -398,7 +398,7 @@ async function load(){
   try{
     const response=await fetch('/book/'+next)
     if(!response.ok)throw Error('No se pudo leer el guion.')
-    if(next==='prologo'||next==='sala90')await openingPreview.load()
+    if(next==='prologo')await openingPreview.load()
     source=await response.json()
     book=next
     $('path').textContent=book==='creditos'?'game/creditos.json · Cada tarjeta guarda el texto, la altura, el color y la duración. Recompila para ver los cambios.':book==='duelos'?'game/duelos.json · Cada pareja de insultos comparte una respuesta. Recompila para ver los cambios en el camino.':

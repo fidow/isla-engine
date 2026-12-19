@@ -70,7 +70,7 @@ En el [inventario de la cocina](research/inventario_cocina.md) queda por comprob
 
 En el [cañón del barco](research/canon-barco.md) falta cotejar en DOS la pose de la mecha al regresar a cubierta tras interrumpir el encendido y el instante del sonido durante el lanzamiento.
 
-La [presentación musical](research/prologo.md) se puede reproducir con F6 y al arrancar con `--prologue`. Falta contrastar tiempos, máscaras, ajuste de líneas y síntesis con DOS. El [inicio histórico de la sala 90](research/sala90.md) está disponible con F3. Falta comparar la composición y duración de los mensajes, el resultado de la comparación de las cifras y la cadencia del sorteo de fondo con la copia aportada.
+La [presentación musical](research/prologo.md) se puede reproducir con F6 y al arrancar con `--prologue`. Falta contrastar tiempos, máscaras, ajuste de líneas y síntesis con DOS.
 
 En el [poblado](research/aldea.md#entrada-desde-el-norte) se han cotejado las dos rutas de Guybrush desde el norte. La [bienvenida](research/aldea.md#la-bienvenida) ya comienza mientras Guybrush sigue caminando. Los [gestos de LS 215](research/aldea.md#gestos-después-de-la-promesa) comparten el generador del laberinto. Queda cotejar el giro inicial de los anfitriones y el reinicio de los gestos después de conversar.
 

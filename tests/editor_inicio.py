@@ -1,4 +1,4 @@
-"""Comprueba el editor del prólogo y de la sala 90 con copias temporales."""
+"""Comprueba el editor del prólogo con copias temporales."""
 import json
 from pathlib import Path
 import shutil
@@ -46,10 +46,9 @@ def preview(page,room,text,font,ink,y):
 
 def check_books(page,http):
     folder=http.folder
-    originals={book:(folder/f'{book}.json').read_bytes() for book in ('prologo','sala90')}
+    originals={'prologo':(folder/'prologo.json').read_bytes()}
     prologue=json.loads(originals['prologo'])
     cards={c['offset']:c for c in prologue['cards']}
-    history=json.loads(originals['sala90'])
     fields=('font','ink','y','ticks','music','until','fastOnly')
 
     def api(book):
@@ -59,9 +58,6 @@ def check_books(page,http):
         if book=='prologo':
             assert data['lines']=={key:c['variants'] for key,c in cards.items()}
             assert data['prologue']=={key:{f:c[f] for f in fields} for key,c in cards.items()}
-        else:
-            assert data['lines']=={k:v for k,v in history.items() if k!='spaces'}
-            assert data['spacings']==[len(text) for text in history['spaces']]
         return data
 
     def reject(book,key,pages):
@@ -76,25 +72,17 @@ def check_books(page,http):
     reject('prologo','02C3',variants+['Otra variante'])
     for bad in ('A\nB\nC\nD','W'*200,'Texto 🐒'):
         reject('prologo','02C3',[bad,*variants[1:]])
-    reject('sala90','spaces',['Cambio']*len(history['spaces']))
-    reject('sala90','greetings',history['greetings'][:-1])
-    reject('sala90','variants',history['variants']+['Otra'])
-    for bad in ('Faltan cifras','XXXX al principio','XXXX XXXX','Saludo\nXXXX','W'*40+'XXXX'):
-        reject('sala90','prompt',[bad])
-    reject('sala90','reply',['Sin marcador'])
-    reject('sala90','reply',['Dos {spaces} {spaces}'])
-    reject('sala90','enter',['Primera\nSegunda'])
 
     def select(book,key):
         if page.input_value('#book')!=book:
             page.select_option('#book',book)
         expect(page.locator('#path')).to_contain_text(book+'.json')
         page.locator('#list').get_by_text(key,exact=True).click()
-        expect(page.locator('#scene')).to_have_value('0010' if book=='prologo' else '0090')
+        expect(page.locator('#scene')).to_have_value('0010')
         expect(page.locator('#add')).to_be_disabled()
         expect(page.locator('#pages button:enabled')).to_have_count(0)
         expect(page.locator('#save')).to_be_disabled()
-        texts=cards[key]['variants'] if book=='prologo' else history[key]
+        texts=cards[key]['variants']
         expect(page.locator('#pages textarea')).to_have_count(len(texts))
         for i,text in enumerate(texts):
             expect(page.locator(f'#p{i}')).to_have_value(text)
@@ -104,7 +92,7 @@ def check_books(page,http):
             page.click('#save')
         assert saved.value.ok,saved.value.text()
         expect(page.locator('#status')).to_contain_text('Guardado.')
-        expected=prologue if book=='prologo' else history
+        expected=prologue
         assert json.loads((folder/f'{book}.json').read_bytes())==expected
         assert api(book)['revision']==saved.value.json()['revision']
 
@@ -121,38 +109,17 @@ def check_books(page,http):
     page.fill('#p0',small[0])
     preview(page,'0010',small[0],2,5,150)
     save('prologo')
-    select('sala90','prompt')
-    expect(page.locator('#list .key')).to_have_count(len(history)-1)
-    expect(page.locator('#list').get_by_text('spaces',exact=True)).to_have_count(0)
-    for bad in ('Tu clave XXX','Tu clave XXXXX','W'*60+' XXXX'):
-        page.fill('#p0',bad)
-        expect(page.locator('#save')).to_be_disabled()
-    history['prompt'][0]='Tu clave XXXX'
-    page.fill('#p0',history['prompt'][0])
-    preview(page,'0090','Tu clave 1234',4,3,140)
-    save('sala90')
-    select('sala90','reply')
-    page.fill('#p0','Sin marcador')
-    expect(page.locator('#save')).to_be_disabled()
-    history['reply'][0]='Escribe {spaces} ahora'
-    page.fill('#p0',history['reply'][0])
-    page.wait_for_timeout(80)
-    sample=page.locator('canvas').evaluate('(c)=>c.toDataURL()')
-    page.select_option('#spacing',value='10')
-    assert page.locator('canvas').evaluate('(c)=>c.toDataURL()')!=sample
-    expect(page.locator('#p0')).to_have_value(history['reply'][0])
-    save('sala90')
     page.reload()
     page.wait_for_selector('#p0')
-    for book,key in [('prologo','02C3'),('prologo','01A4'),('sala90','prompt'),('sala90','reply')]:
+    for book,key in [('prologo','02C3'),('prologo','01A4')]:
         select(book,key)
     for book,raw in originals.items():
         backup=http.backups/f"{book}-{before[book]['revision']}.json"
         assert backup.read_bytes()==raw
-    return cards,history
+    return cards
 
 
-def check_generated(temp,cards,history):
+def check_generated(temp,cards):
     subprocess.run([sys.executable,'-B','tools/recursos.py','recursos.hpp'],cwd=temp,check=True)
     output=(temp/'recursos.hpp').read_text('utf8')
     def literals(lines):
@@ -161,8 +128,6 @@ def check_generated(temp,cards,history):
         c=cards[offset]
         timing=','.join(str(c[f]) for f in ('font','ink','y','ticks','music','until'))
         assert '{'+literals(c['variants'])+','+timing+'},' in output
-    for key in ('prompt','reply','spaces'):
-        assert '{"'+key+'",'+literals(history[key])+'},' in output
 
 
 with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
@@ -181,11 +146,11 @@ with tempfile.TemporaryDirectory() as name,sync_playwright() as pw:
             page.set_default_timeout(6000)
             errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
-            cards,history=check_books(page,http)
+            cards=check_books(page,http)
             assert not errors,errors
             browser.close()
         finally:
             http.shutdown()
             thread.join()
-    check_generated(temp,cards,history)
-    print('OK prólogo y sala 90, metadatos, marcadores, vistas previas y recursos.hpp')
+    check_generated(temp,cards)
+    print('OK prólogo, metadatos, marcadores, vistas previas y recursos.hpp')

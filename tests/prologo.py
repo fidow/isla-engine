@@ -53,6 +53,10 @@ with sync_playwright() as pw:
         frame.save(root/'build'/('prologo-'+name+'.png'))
         return frame
 
+    assert page.locator('#historical, #historicalKeys').count()==0
+    assert page.evaluate("typeof Module._historical_toggle==='undefined'")
+    page.keyboard.press('F3')
+    assert not page.evaluate('Module._prologue_active()')
     before = save()
     assert before.split()[2]=='38'
     page.click('#prologue')
