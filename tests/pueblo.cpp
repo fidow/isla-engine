@@ -1297,7 +1297,7 @@ static void checkGullArrival(const Coast& game){
     }
     visit->step();
     CHECK((!food.arrival&&food.bird.pos==Point{252,133}));
-    for(int left=6;left>0;--left){
+    for(int left=18;left>0;--left){
         CHECK(food.landed==left&&food.bird.pose==6);
         visit->step();
     }
@@ -2535,6 +2535,19 @@ int main(int argc,char** argv){
         auto tavern=loadGame(saveGame(game));
         CHECK(tavern);
         auto& service=tavern->service;
+        for(bool old:{false,true}){
+            service.reset(0,0);
+            service.legacyWalk=old;
+            for(int t=0;t<80;++t)service.step();
+            auto record=saveGame(*tavern);
+            CHECK((record.find("@WALK28")==std::string::npos)==old);
+            auto copy=loadGame(record);
+            CHECK(copy&&copy->service.legacyWalk==old);
+            for(int t=0;t<60;++t){
+                CHECK(copy->service.cook.pos==service.cook.pos);
+                copy->service.step();service.step();
+            }
+        }
         for(int table=0;table<29;++table){
             service.reset(0,table);
             for(int i=0;i<60&&service.phase!=2;++i)service.step();
@@ -2561,7 +2574,8 @@ int main(int argc,char** argv){
     walk(313,65);
     CHECK(game.screen.camera==320);
     save();
-    walk(210,69,true,75);
+    game.click({210,69},true);
+    for(int t=0;t<180&&game.talk.pages.empty();++t)game.step();
     CHECK(!game.talk.pages.empty()&&game.talk.pages.current().text==U"Acogedor.");
     game.skip();
     // LS 203 y 215. La decisión se toma en el clic, no al llegar al umbral.
@@ -2606,7 +2620,8 @@ int main(int argc,char** argv){
             CHECK(run.effects.playing(sounds::effect0003)&&run.location==Location::Bar);
         }
     }
-    walk(285,91,true,50);
+    game.click({285,91},true);
+    for(int t=0;t<180&&game.talk.pages.empty();++t)game.step();
     CHECK(game.service.warning&&!game.talk.pages.empty());
     game.skip();
     step(1);
@@ -2694,8 +2709,9 @@ int main(int argc,char** argv){
             do{
                 kitchen.tick(actor);
                 if(kitchen.flap)++calls;
-                CHECK(++ticks<100);
+                CHECK(++ticks<300);
             }while(kitchen.air||kitchen.landed);
+            if(count==0)CHECK(ticks==31);
             CHECK(calls==count);
             CHECK(kitchen.bird.pos.x==252&&kitchen.bird.pos.y==133);
         }
@@ -2703,7 +2719,7 @@ int main(int argc,char** argv){
         actor.pos=galley::approach902;
         kitchen.tick(actor);
         kitchen.place[lookout::Kitchen::Fish]=lookout::Kitchen::Bag;
-        for(int i=0;i<200;++i)kitchen.tick(actor);
+        for(int i=0;i<450;++i)kitchen.tick(actor);
         CHECK(!kitchen.leaving&&kitchen.bird.pos.x>=340&&kitchen.jumps==3);
     }
     for(int j=0;j<3;++j){
@@ -2711,7 +2727,7 @@ int main(int argc,char** argv){
         walk(301,134,false,1);
         for(int i=0;i<35&&!game.food.air;++i)game.step();
         CHECK(game.food.air&&game.effects.playing(sounds::effect0069));
-        if(j<2)step(34);
+        if(j<2)for(int t=0;t<80&&(game.food.air||game.food.landed);++t)game.step();
     }
     game.key('p');walk(239,131,false,45);
     CHECK(game.food.place[2]==1);
@@ -2728,7 +2744,8 @@ int main(int argc,char** argv){
     CHECK(game.location==Bar);
     walk(4,64);
     CHECK(game.screen.camera==0);
-    walk(51,85,false,100);
+    game.click({51,85});
+    for(int t=0;t<200&&game.interlude.turn<0;++t)game.step();
     CHECK(game.location==Ship&&saveGame(game).empty());
     CHECK(game.interlude.turn==0&&game.music()!=&shipMusic);
     for(int t=0;t<61&&game.interlude.turn==0;++t)game.step();
@@ -4307,7 +4324,8 @@ int main(int argc,char** argv){
     retry({313,65},180);
     for(int i=0;i<2000&&!raw->service.behind();++i)raw->step();
     CHECK(raw->service.behind());
-    retry({284,92},100);
+    raw->click({284,92});
+    for(int t=0;t<240&&raw->location==Bar;++t)raw->step();
     CHECK(raw->location==Kitchen);
     raw->key('p');retry({80,100});
     CHECK(raw->food.place[0]==Kitchen::Bag&&raw->forest.petal);

@@ -308,7 +308,8 @@ struct Yard:BranchDialogue {
         else tile(682);
         if(lights.active())tile(lights.image);
         for(int id:flags)if(id)tile(id);
-        if(!busy())return;
+    }
+    void drawStan(Screen& screen)const{
         auto index=nearest(scene.map,stan.pos).area;
         auto& area=scene.map.areas[index];
         stan.renderMode4(screen,{{1,0},{11,0},{7,0}},0,scene.actorScale(area,stan.pos.y),area.depth,

@@ -77,6 +77,7 @@ inline std::string saveGame(const Coast& game){
     const auto& service=game.service;
     out<<' '<<food.outside<<' '<<food.jumps<<' '<<service.delay<<' '<<service.table
        <<' '<<service.elapsed<<' '<<service.open;
+    if(service.elapsed&&!service.legacyWalk)out<<" @WALK28";
     if(service.shortWait)out<<" @RECHECK";
     if(service.waiting)out<<" @CURTAIN";
     if(service.departure.x)out<<" @DETOUR "<<service.departure.x<<' '<<service.departure.y<<' '<<int(service.heading);
@@ -463,6 +464,16 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(!food.outside&&food.place[Kitchen::Fish]!=Kitchen::Counter))return {};
         game->service.reset(delay,table);
         in>>std::ws;
+        if(elapsed){
+            // Reconstruir el trayecto con la misma cadencia que al guardar.
+            game->service.legacyWalk=true;
+            if(version>=23&&!in.eof()&&data.compare(size_t(in.tellg()),7,"@WALK28")==0){
+                std::string tag;
+                if(!(in>>tag)||tag!="@WALK28")return {};
+                game->service.legacyWalk=false;
+                in>>std::ws;
+            }
+        }
         if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),8,"@RECHECK")==0){
             std::string tag;
             if(!(in>>tag)||tag!="@RECHECK"||elapsed||delay>300||open)return {};

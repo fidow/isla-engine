@@ -136,10 +136,12 @@ struct Town {
     void tick(Location location){
         if(location==Location::Bar){
             pirates.step();
+            // LS 200, 206 y 208–210 avanzan por ciclo de guion.
+            if((pirates.tick-1)%ScriptClock::cycles(1))return;
             fire=325+random(3);
             if(--diners.wait<=0){
                 int seat=random(9);
-                diners.begin(seat,(25+random(19))/2);
+                diners.begin(seat,ScriptClock::delay(24+random(19))/ScriptClock::cycles(1));
             }
             diners.advance();
         }else if(location==Location::Street){
@@ -158,9 +160,11 @@ struct Town {
         draw(fire);
         if(deserted)return;
         for(int i=0;i<9;++i)draw(341+3*i+diners.poses[i]);
-        draw(335+pirates.tick%6);
-        draw(370+pirates.tick%3);
-        draw(pirates.tick%90<30?369:368);
+        int cycle=std::max(0,pirates.tick-1)/ScriptClock::cycles(1);
+        draw(335+cycle%6);
+        draw(370+cycle%3);
+        constexpr int first=ScriptClock::delay(60),second=ScriptClock::delay(120);
+        draw(std::max(0,pirates.tick-1)%(first+second)<first?369:368);
         pirates.render(screen,0,255,false);
     }
     void streetObjects(Screen& screen)const{

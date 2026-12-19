@@ -3782,7 +3782,7 @@ public:
         }
         town.tick(location);
         if(location==Location::Bar&&service.crossing){
-            hero.step();
+            Service::walkStep(hero,hero.tick);
             if(hero.path.empty())arrive(Location::Kitchen,galley::approach894,galley::approach894);
             return;
         }
@@ -3863,6 +3863,7 @@ public:
             if(road.active())return;
             if(!toll.paid&&distance2(hero.pos,island::approach869)<=4){enterBridge(false);return;}
         }else if(location==Location::Lookout)moveLookout();
+        else if(location==Location::Bar)Service::walkStep(hero,hero.tick);
         else if(location==Location::HighStreet)hero.step(8,4);
         else if(location==Location::Dock)dockPath.step(hero,room());
         else if(location==Location::Clearing){
@@ -3909,12 +3910,22 @@ public:
     template<class DrawHero>
     void drawTownActors(const Room& current,bool egoTalking,DrawHero drawHero){
         // EN 34/35, LS 200 de la calle baja y SC 47/64.
-        enum {Player=1,Rat=2,Citizen=3,Attendant=8,Gang=10,Shopkeeper=11};
+        enum {Player=1,Rat=2,Citizen=3,Stan=3,Otis=4,Cook=6,Gull=7,Attendant=8,Gang=10,Shopkeeper=11};
         isla::ActorOrder order;
         if(town.passage<2||town.passage>=20)order.add(Player,hero.pos.y);
         bool attendant=location==Location::HighStreet&&barTalk.memory.allTrials();
         if(location==Location::Dock){
             if(dockPasser.visible())order.add(FootTraffic::firstActor,dockPasser.walker.actor.pos.y);
+        }else if(location==Location::Bar){
+            if(service.phase&&!barTalk.memory.allTrials())order.add(Cook,service.cook.pos.y);
+        }else if(location==Location::Kitchen){
+            if(food.birdVisible())order.add(Gull,food.bird.pos.y);
+        }else if(location==Location::Store){
+            if(!shop.away)order.add(Shopkeeper,shop.owner.pos.y);
+        }else if(location==Location::Shipyard){
+            if(yard.busy())order.add(Stan,yard.stan.pos.y);
+        }else if(location==Location::Jail){
+            if(prison.outsideCell())order.add(Otis,prison.prisoner.pos.y);
         }else if(attendant)order.add(Attendant,highArch.attendant.pos.y);
         else town.traffic.collect(order);
         if(location==Location::Street){
@@ -3922,14 +3933,23 @@ public:
             order.add(Citizen,town.citizen.pos.y);
             order.add(Gang,town.gang.pos.y);
         }
-        if(trail.room()==int(location)&&(trail.steps||trail.crossing))
+        if(location!=Location::Store&&trail.room()==int(location)&&(trail.steps||trail.crossing))
             order.add(Shopkeeper,trail.guide.pos.y);
         order.each([&](int id){
             if(id==Player)drawHero();
+            else if(location==Location::Kitchen&&id==Gull)food.bird.render(screen,0,255,0);
+            else if(location==Location::Store&&id==Shopkeeper)shop.drawKeeper(screen);
+            else if(location==Location::Shipyard&&id==Stan)yard.drawStan(screen);
+            else if(location==Location::Jail&&id==Otis)prison.drawFreed(screen);
             else if(id==Rat)town.rodent.render(screen,0,255,false);
             else if(id==Citizen)town.citizen.render(screen,0,255,false);
             else if(id==Gang)town.gang.render(screen,0,255,false);
             else if(id==Shopkeeper)trail.draw(screen,current,int(location));
+            else if(location==Location::Bar&&id==Cook){
+                const auto& map=Service::doorFloor();
+                const auto zone=nearest(map,service.cook.pos).area;
+                service.cook.render(screen,0,255,map.areas.at(zone).depth);
+            }
             else if(location==Location::Dock)dockPasser.draw(screen,current);
             else if(attendant)highArch.draw(screen,!reservation.pages.empty()&&!egoTalking);
             else town.traffic.drawActor(screen,id);
@@ -4085,7 +4105,7 @@ public:
             if(barTalk.memory.allTrials()){
                 seated.render(screen,0,255,!cookTalk.pages.empty()&&cookTalk.pages.current().pose==6);
                 for(int id=373;id<=377;++id)if(prison.mugs.available(id,true))Town::tile(screen,bar::scene,bar::tiles,id);
-            }else if(service.phase)service.cook.render(screen,0,255,true);
+            }
         }
         else if(location==Location::Kitchen)food.draw(screen,service);
         else if(location==Location::Street)town.streetObjects(screen);
@@ -4123,7 +4143,9 @@ public:
             else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
             else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
         };
-        if(location==Location::Dock||location==Location::Street||location==Location::HighStreet)
+        if(location==Location::Bar||location==Location::Kitchen||location==Location::Store||
+           location==Location::Shipyard||location==Location::Jail||location==Location::Dock||
+           location==Location::Street||location==Location::HighStreet)
             drawTownActors(current,egoTalking,drawHero);
         else{
             trail.draw(screen,current,int(location));

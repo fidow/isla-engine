@@ -436,6 +436,8 @@ struct Shop {
         if(away)return;
         screen.tile(img412,{248,104},0);
         screen.tile(img932,{264,112},0);
+    }
+    void drawKeeper(Screen& screen)const{
         const auto& area=keeperMap().areas.at(nearest(keeperMap(),owner.pos).area);
         owner.render(screen,0,scene.actorScale(area,owner.pos.y),area.depth,(!pages.empty()&&pages.current().voice==Voice::Other)||!remarks.empty());
     }

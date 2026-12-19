@@ -218,7 +218,53 @@ static void portraitTiming(Coast& world){
         }
     }
 }
+static void barTimingAndDepth(){
+    auto game=std::make_unique<Coast>();
+    auto& g=*game;
+    g.location=Location::Bar;
+    auto& s=g.service;
+    g.screen.camera=320;
+    g.screen.palette=bar::palette;
+    g.screen.mask=bar::foreground;
+    s.reset(0,0);
+    s.phase=2;
+    auto checkLayers=[&](Point chef,Point hero,int depth,bool chefFirst){
+        s.cook.pos=chef;g.hero.pos=hero;
+        auto player=[&]{g.hero.render(g.screen,0,255,0);};
+        auto cook=[&]{s.cook.render(g.screen,0,255,depth);};
+        g.screen.pixels.fill(0);
+        g.drawTownActors(bar::scene,false,player);
+        auto actual=std::make_unique<decltype(g.screen.pixels)>(g.screen.pixels);
+        g.screen.pixels.fill(0);
+        if(chefFirst){cook();player();}else{player();cook();}
+        CHECK(g.screen.pixels==*actual);
+        g.screen.pixels.fill(0);
+        if(chefFirst){player();cook();}else{cook();player();}
+        CHECK(g.screen.pixels!=*actual);
+    };
+    checkLayers({440,140},{440,110},0,false);
+    checkLayers({440,110},{440,140},1,true);
+    checkLayers({550,120},{550,125},0,true);
+    checkLayers({550,125},{550,120},0,false);
+    for(int t=0;t<30;t+=3){
+        g.town.tick(Location::Bar);
+        auto seed=g.town.seed;
+        int fire=g.town.fire;
+        for(int i=0;i<2;++i){
+            g.town.tick(Location::Bar);
+            CHECK(g.town.seed==seed&&g.town.fire==fire);
+        }
+    }
+    // El tramo horizontal de la zona 3 dura 23 ciclos en el original.
+    g.hero.pos={330,135};
+    g.hero.path={{150,135}};
+    for(int t=0;t<66;++t)Service::walkStep(g.hero,t);
+    CHECK(g.hero.pos.x>150);
+    Service::walkStep(g.hero,66);
+    CHECK(g.hero.pos.x==150&&g.hero.path.empty());
+}
 int main(){
+    barTimingAndDepth();
     alternatives();
     Coast world;
     portraitTiming(world);

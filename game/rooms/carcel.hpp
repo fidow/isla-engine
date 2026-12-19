@@ -496,6 +496,14 @@ struct Prison {
         }else if(prisoner.path.empty())prisoner.path.push_back(prisoner.pos.x<50?Point{73,118}:Point{21,122});
         prisoner.step(2,1);
     }
+    bool outsideCell()const{
+        return mugs.otisFree&&escape>=Escape::Open&&escape<Escape::Realize&&
+            !(escape>=Escape::Chase&&escape<=Escape::WaitReturn&&prisoner.path.empty());
+    }
+    void drawFreed(Screen& screen)const{
+        bool talking=!pages.empty()&&pages.current().voice==Voice::Other&&!speaking();
+        prisoner.render(screen,0,255,0,talking);
+    }
     void draw(Screen& screen)const{
         const Bitmap flames[]={img424,img425,img426,img427,img428,img429,img430,img431,img432};
         for(int i=0;i<3;++i)screen.tile(flames[3*i+lights[i]],{96+96*i,72},0);
@@ -514,8 +522,7 @@ struct Prison {
                 screen.tile(img414,{32,72},0);
                 if(escape==Escape::Cross)screen.tile(img421,{56,96},0);
             }else if(escape<=Escape::Rat||escape>=Escape::Melt)screen.tile(img420,{72,88},0);
-            if(escape<=Escape::Rat||escape>=Escape::Realize||
-               (escape>=Escape::Chase&&escape<=Escape::WaitReturn&&prisoner.path.empty()))return;
+            if(escape<=Escape::Rat||escape>=Escape::Open)return;
             if(escape<Escape::Hatch||escape>=Escape::Rust){
                 prisoner.render(screen,0,255,escape<Escape::Open,talking);
                 return;

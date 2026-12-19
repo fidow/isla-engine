@@ -38,7 +38,7 @@ with sync_playwright() as pw:
         page.click('#save')
         return page.evaluate("localStorage.getItem('isla.coast.save')").split()
     def fields(data):
-        return data[:data.index('GULL')] if 'GULL' in data else data
+        return data[:next((i for i,v in enumerate(data) if v in ('GULL','@MELEEORDER')),len(data))]
     def frame():
         with Image.open(BytesIO(canvas.screenshot())) as raw:
             return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
@@ -85,22 +85,23 @@ with sync_playwright() as pw:
         click(301,134)
         page.wait_for_timeout(330)
         canvas.screenshot(path=root/'build'/f'gaviota-{i}.png')
-        limit=monotonic()+7
+        limit=monotonic()+14
         while monotonic()<limit:
             data=save()
             if fields(data)[-5]==str(expected):break
             page.wait_for_timeout(160)
         assert 'GULL' not in data and fields(data)[-5]==str(expected),(expected,data[-12:],errors)
-        page.wait_for_timeout(300)
+        page.wait_for_timeout(700)
         if expected in (3,4):load(data)
     click(301,134)
     page.wait_for_timeout(220)
     page.keyboard.press('p')
     click(239,131)
-    page.wait_for_timeout(5400)
+    page.wait_for_timeout(10000)
     canvas.screenshot(path=root/'build'/'gaviota-salida.png')
     result=save()
-    assert result[-10]=='1' and result[-5]=='2',(result[-12:],errors)
+    assert result[-3:]==['@MELEEORDER','1','378'],result
+    assert fields(result)[-10]=='1' and fields(result)[-5]=='2',(result[-12:],errors)
     letters=plank_text()
     click(301,134)
     limit=monotonic()+7
@@ -116,7 +117,7 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.wait_for_timeout(300)
     stuck=save()
-    assert stuck[2:5]==['41','294','131'] and stuck[-10]=='1' and stuck[-5]=='2',stuck
+    assert stuck[2:5]==['41','294','131'] and fields(stuck)[-10]=='1' and fields(stuck)[-5]=='2',stuck
     assert not errors,errors
     browser.close()
     print('OK llegada, recarga, vuelos 0,1,2,3,4,2, pescado y tablón enganchado')

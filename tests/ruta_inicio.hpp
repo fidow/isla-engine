@@ -51,7 +51,7 @@ static void rutaInicio(Recorrido& r){
         r.click(301,134);
         for(int n=0;n<40&&!g.food.air;++n)r.step();
         r.check(g.food.air,"Ahuyentar a la gaviota");
-        if(i<2)r.run(34);
+        if(i<2)for(int t=0;t<80&&(g.food.air||g.food.landed);++t)r.step();
     }
     r.key('p');walk(239,131);
     r.check(g.food.place[K::Fish]==K::Bag,"Recoger el pescado para el puente");

@@ -355,7 +355,8 @@ struct Show {
         bool approaching=phase==Phase::Approach&&ticks>9&&ticks<=23;
         alfredo.pose=approaching?2:0;
         bill.pose=approaching||!bill.path.empty()?7:who==4?9:8;
-        alfredo.render(screen,0,255,false,who==3);
+        bool alfredoInFront=phase==Phase::WalkAcross&&alfredo.pos.y>hero.pos.y;
+        if(!alfredoInFront)alfredo.render(screen,0,255,false,who==3);
         auto colors=std::array<Color,256>{};
         std::copy_n(scene.colors,256,colors.begin());
         colors[brothersSheet.colors[5]]=scene.colors[2];
@@ -379,6 +380,7 @@ struct Show {
             auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
             hero.render(screen,0,scene.actorScale(area,hero.pos.y),area.depth,who==1);
         }
+        if(alfredoInFront)alfredo.render(screen,0,255,false,who==3);
         if(!echo.empty())screen.speech(echo.current().text,327-screen.camera,71,15);
         if(who){
             Point foot=who==3?alfredo.pos:who==4?bill.pos:phase==Phase::Pay?airborne.pos:hero.pos;

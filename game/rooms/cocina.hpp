@@ -9,6 +9,12 @@ struct Service {
     bool open=false,warning=false,waiting=false,returning=false;
     int warningTicks=0;
     bool shortWait=false;
+    bool legacyWalk=false;
+    // Un paso de marcha por ciclo de guion. El reloj de la animación sigue a 30 Hz.
+    static void walkStep(Actor& actor,int age){
+        if(age%ScriptClock::cycles(1)==0)actor.step(8,2);
+        else ++actor.tick;
+    }
     // LS 211 y 212 solo comprueban la conversación y la puerta al vencer el plazo.
     bool waitForService(Town& town,bool busy){
         if(delay>0){--delay;return true;}
@@ -67,7 +73,7 @@ struct Service {
             redirect(town.random(29),cook.pos,cook.facing);
     }
     void reset(int ticks,int index){
-        departure={};heading=Left;
+        departure={};heading=Left;legacyWalk=false;
         delay=ticks;table=index;phase=elapsed=0;
         waiting=open=warning=returning=shortWait=crossing=false;warningTicks=0;
         cook.path.clear();
@@ -97,7 +103,8 @@ struct Service {
             cook.path.push_back(bar::approach323);
         }
         ++elapsed;
-        cook.step(4,2);
+        if(legacyWalk)cook.step(4,2);
+        else walkStep(cook,elapsed-1);
         if(!cook.path.empty())return;
         if(phase==1){
             cook.walk(bar::walkmap,target());
@@ -167,7 +174,7 @@ struct Kitchen {
     // cambio de altura. En los descensos acelerados se multiplica por el paso.
     struct Leg {int ticks,x,speed,rise;bool accelerating=false;};
     bool flap=false;
-    int leaving=0,landed=0;
+    int leaving=0,landed=0,flightWait=0;
     int bubbleDelay=0;
     unsigned bubbleSeed=671;
     bool bubble(){
@@ -179,11 +186,13 @@ struct Kitchen {
         // LS 211. El ave busca el pescado antes de alejarse.
         constexpr Direction looks[]={Left,Front,Left,Front,Right,Back,Right};
         int elapsed=leaving-1;
-        if(elapsed<15)bird.pose=10;
-        else if(elapsed<85)bird.facing=looks[(elapsed-15)/10];
-        else if(elapsed<92)bird.pose=7;
+        constexpr int pause=ScriptClock::delay(30),turn=ScriptClock::delay(20);
+        constexpr int lift=pause+7*turn,departAt=lift+ScriptClock::cycles(7);
+        if(elapsed<pause)bird.pose=10;
+        else if(elapsed<lift)bird.facing=looks[(elapsed-pause)/turn];
+        else if(elapsed<departAt)bird.pose=7;
         else{
-            if(elapsed==92){bird.pose=7;bird.pos={260,120};bird.facing=Right;}
+            if(elapsed==departAt){bird.pose=7;bird.pos={260,120};bird.facing=Right;}
             bird.pos.x+=4;
             bird.pos.y=120-(bird.pos.x-260)*25/80;
             if(bird.pos.x>=340){leaving=0;return;}
@@ -228,13 +237,13 @@ struct Kitchen {
         bird.pos={252,133};
         bird.facing=Left;
         bird.pose=jumps?6:8;
-        landed=jumps?6:0;
+        landed=jumps?ScriptClock::cycles(6):0;
         air=0;
         if(place[Fish]!=Counter)leaving=1;
         else jumps=jumps==4?2:jumps+1;
     }
     void enter(){
-        bubbleDelay=leaving=landed=air=arrival=0;
+        bubbleDelay=leaving=landed=flightWait=air=arrival=0;
         stuck=flap=false;
         bird.path.clear();
         bird.pos={252,133};
@@ -257,7 +266,7 @@ struct Kitchen {
             arrival=0;
             bird.pos={252,133};
             bird.pose=6;
-            landed=6;
+            landed=ScriptClock::cycles(6);
         }
     }
     void tick(Actor& hero){
@@ -281,12 +290,16 @@ struct Kitchen {
         if(leaving){depart();return;}
         if(!outside||(!air&&place[Fish]!=Counter))return;
         if(!air&&hero.path.empty()&&distance2(hero.pos,galley::approach902)<9){
-            air=1;
+            air=1;flightWait=0;
             hero.pos={294,131};
             bird.tick=0;
             bird.pose=10;
         }
-        if(air)flight();
+        if(air){
+            if(flightWait){--flightWait;return;}
+            flight();
+            flightWait=ScriptClock::cycles(1)-1;
+        }
     }
     void draw(Screen& screen,const Service& service)const{
         auto tile=[&](int id){Town::tile(screen,galley::scene,galley::tiles,id);};
@@ -297,8 +310,7 @@ struct Kitchen {
         tile(898+time/3%3);
         if(outside&&place[Fish]==Counter)tile(378);
         if(air&&air<5)tile(902);
-        if(gullSeen&&(place[Fish]==Counter||air||leaving))
-            bird.render(screen,0,255,false);
     }
+    bool birdVisible()const{return gullSeen&&(place[Fish]==Counter||air||leaving);}
 };
 }

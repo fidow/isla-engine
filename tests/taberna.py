@@ -92,6 +92,7 @@ with sync_playwright() as pw:
     snap('trials-repeated')
     select(5)
     data=save(28).split()
+    if "@WALK28" in data:data=data[:data.index("@WALK28")]
     assert data[1]=='23' and data[-40:-37]==['1','0','1'],data
     assert data[-15:-12]==['1','1','1'],data
     page.reload()
