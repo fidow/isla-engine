@@ -1,6 +1,6 @@
 # Isla Engine
 
-Motor de aventuras gráficas en **C++20 y SDL3** y reconstrucción de *The Secret of Monkey Island* en español. El mismo código se compila para escritorio y para la web mediante WebAssembly. Puedes cambiar una conversación, editar una sala o reprogramar un puzle y volver a compilar sin instalar DOSBox ni ejecutar `MONKEY.EXE`.
+Motor de aventuras gráficas en **C++20 y SDL3** y reconstrucción de *The Secret of Monkey Island* en español. El mismo código se compila para escritorio y para la web mediante WebAssembly. Puedes cambiar una conversación, editar una sala o reprogramar un puzle y volver a compilar.
 
 **[Descargar la última versión](https://github.com/fidow/isla-engine/releases/latest)** · [Estado del juego](PROGRESS.md) · [Próximos pasos](ROADMAP.md) · [Guía del motor](docs/motor.md) · [Editor visual](editor/README.md)
 
