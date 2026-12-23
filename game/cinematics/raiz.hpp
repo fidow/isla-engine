@@ -443,7 +443,7 @@ struct RootReturn {
             s.camera=0;s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
             if(phase==Arrival){
                 h.render(s,0,255,false,!d.empty());
-                if(!d.empty())s.speech(d.current().text,80,65,15);
+                if(!d.empty())s.actorSpeech(d.current().text,h.pos,15);
             }
             return;
         }
@@ -509,7 +509,10 @@ struct RootReturn {
             bool receiving=(phase==Collect&&tick>=49)||(phase==Leave&&who>0);
             h.render(s,0,255,false,who==0,receiving?&bottleHero:nullptr,receiving?8:phase==Deliver?10:0);
         }
-        if(!d.empty()&&!d.current().text.empty())s.speech(d.current().text,speaker.x-s.camera,speaker.y-54,ink);
+        if(!d.empty()&&!d.current().text.empty()){
+            if(phase>=Greeting)s.actorSpeech(d.current().text,speaker,ink);
+            else s.speech(d.current().text,speaker.x-s.camera,speaker.y-54,ink);
+        }
         if(d.empty()||chatter())for(auto& c:layoutChoices(s,options())){
             int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
             for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}

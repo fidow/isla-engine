@@ -46,7 +46,8 @@ struct Theft {
     void land(Actor& hero,Screen& screen,audio::Effects& effects){
         fx.stop(effects,true);
         index=-1;
-        hero.pos=nearest(foyer::damaged,{460,120}).point;
+        // LS 215, 0067. putActor proyecta sobre el borde de la zona 6.
+        hero.pos=walkTarget(foyer::damaged,{460,120}).point;
         hero.facing=Front;
         hero.path.clear();
         screen.camera=320;

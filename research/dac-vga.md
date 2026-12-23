@@ -1,5 +1,7 @@
 # Salida VGA de la edición española
 
+[Captura de memoria de vídeo y contraste de los fondos](fidelidad/mirador.md#33--fondos-color-e-iluminación).
+
 Ejecuta `python research/dac_vga.py` con la copia local de investigación y sus dependencias Capstone y Unicorn. El ensayo usa la imagen descomprimida por `analizar.py`, sin arrancar el juego. Intercepta las instrucciones de entrada y salida en memoria. El editor y el motor funcionan con los recursos del proyecto sin acceder a estos discos ni al ejecutable.
 
 ## Selección del adaptador

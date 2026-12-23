@@ -28,6 +28,8 @@ El disco 2, LF_0083/RO, diferencia las visitas tempranas de la última mediante 
 
 LS_0204, 0007, presenta al actor 7 con traje 105 y color 11. En 0086–008D las posiciones son (128,121) y (210,121). Las cuatro opciones aparecen en 00BF, 011A, 016B y 01BC. En 03AC se desactiva la clase 6 de 863. El cambio debe persistir al guardar para no repetir el encuentro.
 
+La [comparación de mensajes](fidelidad/finales.md#mensajes-del-laberinto-y-del-barco) incluye LS 208 en 01D1 y SC 128 en 005C, con la marca de la isla y la colocación de la frase sobre el personaje.
+
 ## 0.49.0 · Herman y la tripulación
 
 En la sala 70, LS 205 ofrece dos recorridos según la presencia de Bob. Si está, Herman le ofrece el barco y LS 207 llama al marcharse. La opción 018C anticipa la llamada. En su ausencia se abre el menú 0227 y la explicación del viaje con cuatro respuestas (0326–042D). La pregunta sobre la cabeza se comparte entre ambos menús (bit 444). Las preguntas por el barco y las reglas de rescate consumen las opciones de los bits 443 y 445. La opción 05AE inicia el acuerdo. Los textos rescue y rescueCall proceden de LS 205 y 207, decodificados como CP850 en game/dialogues/playa.json.

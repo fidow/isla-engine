@@ -1,5 +1,7 @@
 # Seguimiento horizontal de un actor
 
+[Cámara, superposiciones y barridos en las calles](fidelidad/mirador.md#29-y-199--seguimiento-texto-y-desplazamiento).
+
 El [motor](../engine/graphics/camera.hpp) usa esta rutina en el callejón (32, 344 píxeles) y en el claro del tesoro (64, 496 píxeles). Los puntos de entrada de los objetos 433 y 727 están en X 38 y 119. El borde izquierdo parte de cero. Las dos salas admiten respectivamente cuatro y veintitrés encuadres alineados a ocho píxeles.
 
 ## Evidencia
@@ -14,7 +16,7 @@ En LS 200 de la sala 64 se ejecuta la orden 12 en 0048, 008A, 0189 y 01EE. Alter
 
 La sala 33 tiene 1.008 píxeles de ancho y 87 posiciones posibles de cámara. Al volver del embarcadero, LS 201 limita el centro a 160 mientras X esté entre 160 y 308 en la entrada oeste. En la entrada este permite centros de 712 a 848 mientras X esté entre 566 y 726. Al salir del intervalo se recuperan los límites generales incluso si el protagonista vuelve a pasar por la misma zona.
 
-La sonda configura los límites de LS 201 y ejecuta la rutina de seguimiento 1570–16FE con las 1.008 posiciones de Guybrush y ambos estados de seguimiento. Prueba las 87 posiciones generales, la única del oeste y las 18 del este. Compara el borde y el seguimiento con DOS y comprueba por separado la liberación del límite en C++. No ejecuta el guion LS 201 completo.
+La sonda ejecuta LS 201 desde ambos extremos hasta su primera cesión y repite el ciclo siguiente para las 1.008 posiciones posibles de Guybrush. Sustituye la instrucción final de parada por una cesión que permita observar el resultado. Con los límites obtenidos se ejecuta 1570–16FE para ambos estados de seguimiento, las 87 posiciones generales, la única del oeste y las 18 del este. Las 213.696 comparaciones del borde, el seguimiento y la liberación del límite coinciden con el motor.
 
 ## Reproducción
 

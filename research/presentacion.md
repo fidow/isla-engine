@@ -1,5 +1,7 @@
 # Del saludo del mirador al primer capítulo
 
+[Comparaciones de texto y reloj de las elecciones](fidelidad/mirador.md#87--conversaciones-y-espera-del-jugador).
+
 Los desplazamientos son hexadecimales. Los números de sala, objeto, actor y variable son decimales. Los [listados de la edición VGA española](cobertura.csv) se encuentran bajo `src/salas/DISK_0001/LE`.
 
 ## Posición y dibujo del texto de los actores
@@ -44,7 +46,7 @@ El [ensayo](reloj_mirador.py) ejecuta rutinas aisladas de la imagen descomprimid
 
 SC 7 en 000A configura el texto centrado sobre el personaje. Con la cámara fija, 0A353 limita el centro horizontal a 80–240. En 0A43F se duplica la menor distancia del centro a 0 y a 318. La medición empieza en uno. Para las posiciones horizontales 154, 107 y 244 el motor admite 307, 213 y 155 píxeles. Las páginas 13, 14 y 22 ocupan dos líneas. Los contadores suman 511 ciclos, equivalentes a 1.533 pasos de lectura automática.
 
-La comparación usa la fuente 1 y las posiciones del motor. Verifica los contadores iniciales y las longitudes de cada línea. Quedan por contrastar la cadencia efectiva, la reanudación entre intervenciones, los desplazamientos y el efecto de los ajustes de velocidad. Las colas de diálogo emplean también el contador por página desde 0.62.103. En ellas se cuentan los caracteres del texto antes del ajuste visual y se excluyen los saltos de línea explícitos. Falta trasladar a cada caso las medidas de la fuente y el ancho efectivo del texto que se dibuja.
+La comparación usa la fuente 1 y las posiciones del motor. Verifica los contadores iniciales y las longitudes de cada línea. Se cotejaron 511 ciclos de mensajes, los ajustes de velocidad y las marchas por separado. La inyección de la posición del hablante impide verificar en esa misma traza el instante de reanudación tras un desplazamiento. Las colas de diálogo emplean también el contador por página desde 0.62.103. En ellas se cuentan los caracteres del texto antes del ajuste visual y se excluyen los saltos de línea explícitos. Falta trasladar a cada caso las medidas de la fuente y el ancho efectivo del texto que se dibuja.
 
 ### Control de velocidad
 
@@ -65,7 +67,7 @@ EN ejecuta el guion 17 con el parámetro 1, fija la pantalla de 0 a 200 en 0006 
 
 LS 200 oculta el cursor y desactiva la entrada normal. En 0009–0012 inicia el sonido indicado por la variable 81 y consulta si sigue sonando. SC 1 de la sala 10 asigna a esa variable el tema 154 si la tarjeta de sonido vale 4 y el 104 en la otra rama (041C, 0437 y 0499).
 
-La correspondencia es parcial. El motor usa el tema 104 y consulta el fin previsto de la pista cada tres pasos. El primer ciclo que cubre los 4.924 intervalos a 464 Hz termina en el paso 321. Así se puede avanzar incluso sin dispositivo de audio. No consulta el estado de reproducción del controlador original ni selecciona el tema 154. El modo de capítulo del motor restringe las acciones y admite avanzar con un clic o con Esc. Queda contrastar el cursor, el guion 17 y la sincronización exacta con el audio original.
+La correspondencia es parcial. El motor usa el tema 104 y consulta el fin previsto de la pista cada tres pasos. La [medición del tema 104](fidelidad/sonidos.md#r197-y-r198--banco-de-sonido-y-eventos) da 405.037 muestras y la primera consulta posterior al fin se produce en el paso 276. Así se puede avanzar incluso sin dispositivo de audio. No consulta el estado de reproducción del controlador original ni selecciona el tema 154. El modo de capítulo del motor restringe las acciones y admite avanzar con un clic o con Esc. Queda contrastar el cursor, el guion 17 y la sincronización exacta con el audio original.
 
 ## Caminatas de la introducción
 

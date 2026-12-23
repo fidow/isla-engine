@@ -3732,6 +3732,8 @@ int main(int argc,char** argv){
             auto& m=island->landing.atlas.caves;
             if(text.empty()||text.current().text!=lines.at("mazeReactions")[step-1]||
                m.reactions!=step||m.target!=hint||m.progress||m.side!=1)return false;
+            if(step==18&&text.current().text!=U"Innecesario y morboso.")return false;
+            if(step==22&&text.current().text!=U"Hmmm…  Sabes, me están cayendo simpáticas algunas de éstas cosas.")return false;
             text.clear();
             return true;
         };
@@ -4119,6 +4121,40 @@ int main(int argc,char** argv){
         }
         if(!text.empty()||island->landing.atlas.ghosts.squeaked)return 45;
         if(!travel(369-island->screen.camera,124,73))return 46;
+    }
+    // OC 760, 761 y 782. El mensaje, los verbos válidos y el silencio
+    // al intentar cerrar el pasadizo cambian según el lado de la puerta.
+    {
+        island=create(destinations[GhostStart]);island->draw();
+        if(!travel(258,124,73))return 850;
+        auto response=[&](char key,int x,int y,int room,std::u32string_view expected){
+            island->draw();island->key(key);island->click({x-island->screen.camera,y});
+            auto& text=island->landing.text;
+            for(int t=0;t<400&&text.empty();++t){
+                island->step();
+                if(!island->landing.busy()&&island->hero.path.empty())break;
+            }
+            if(int(island->location)!=room||!island->hero.path.empty())return false;
+            if(room==73||x==67){
+                auto feet=room==75?isla::Point{74,104}:x==271?isla::Point{267,100}:isla::Point{54,102};
+                if(island->hero.pos!=feet||island->hero.facing!=(x==271?isla::Right:isla::Left))return false;
+            }
+            if(expected.empty())return text.empty();
+            if(text.remainingPages()!=1||text.current().voice!=isla::Voice::Player||text.current().text!=expected)return false;
+            island->draw();island->click({5,5});
+            return text.empty();
+        };
+        for(char key:{'o','c'})for(int x:{271,35})
+            if(!response(key,x,72,73,U"Sólo es una apertura, no hay puerta."))return 851;
+        if(!response('u',271,72,73,U"Eso no parece funcionar."))return 852;
+        if(!travel(271,72,75,true)||island->hero.pos!=isla::Point{74,104})return 853;
+        for(char key:{'o','c'})if(!response(key,67,77,75,U""))return 854;
+        if(!response('u',67,77,75,U"Eso no parece funcionar."))return 855;
+        if(!response('l',174,115,75,U"Parecen pollos.")||!response('l',184,126,75,U"Parecen pollos.")
+           ||!response('l',215,115,75,U"Parecen pollos"))return 856;
+        if(!travel(67-island->screen.camera,77,73))return 857;
+        island->key('u');
+        if(!travel(35,72,77))return 858;
     }
     for(int bird:{174,184,200,215}){
         island=create(destinations[GhostStart]);island->draw();

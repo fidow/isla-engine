@@ -8,6 +8,7 @@ struct NavigatorTalk : NavigatorEyes {
     enum Memory { Met=1, Greeted=2, Thanked=4, Goodbye=8, Asked=16, Explained=32 };
     int memory=0,pleas=0,threats=0;
     bool active=false,worn=false,portrait=false,examining=false;
+    bool collarExplained=false; // SC 107, bit 555.
     void examine(){
         examining=portrait=true;
         watch(-1);handover=-1;

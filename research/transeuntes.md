@@ -1,5 +1,7 @@
 # Transeúntes de las calles baja y alta
 
+[Rutas, vestidos, azar y restauración en ambas calles](fidelidad/mirador.md#29-y-165--transeúntes-salidas-y-objetos).
+
 Los [listados de la edición VGA española](cobertura.csv) identifican cada bloque por su archivo y su número. Los desplazamientos de esta página están en hexadecimal. Los identificadores de actor, objeto y color están en decimal.
 
 ## Orden de dibujo
@@ -103,8 +105,8 @@ Las otras dos llamadas de vestuario de SC 46 son SC 53 y SC 54. Ambos listados s
 
 ## Alcance en el motor
 
-[FootTraffic](../game/rooms/transeuntes.hpp) mantiene cinco actores. [Coast](../game/rooms/costa.hpp) activa el ciclo en las dos calles antes de superar las tres pruebas y lo reinicia al abandonar la sala. El motor calcula esperas de 300 a 480 pasos en la calle baja y de 180 a 270 en la alta, a 30 Hz, y usa un generador independiente. [El vestuario](../game/rooms/vestuario.hpp) copia la paleta por actor y selecciona sus animaciones sin alterar el traje compartido. El [guardado](../game/partida.hpp) conserva una semilla y el número de pasos para reconstruir el tránsito.
+[FootTraffic](../game/rooms/transeuntes.hpp) mantiene cinco actores. [Coast](../game/rooms/costa.hpp) activa el ciclo en las dos calles antes de superar las tres pruebas y lo reinicia al abandonar la sala. El motor calcula esperas de 303 a 483 pasos en la calle baja y de 183 a 273 en la alta, a 30 Hz, y usa un generador independiente. [El vestuario](../game/rooms/vestuario.hpp) copia la paleta por actor y selecciona sus animaciones sin alterar el traje compartido. El [guardado](../game/partida.hpp) conserva los registros del sorteo y el estado de cada tránsito.
 
-En la calle alta, el motor determina el sector inicial al entrar o cargar la partida. El sector occidental corresponde a X menor que 320. Cruzar hacia el jardín desactiva los transeúntes y regresar al pueblo permite reanudar el ciclo si quedan pruebas pendientes. Para excluir el índice 1 se consulta si falta el encuentro del callejón (`!encounter.met`). No se simula la consulta de guiones activos. Cuando cambia esa condición se reinicia el ciclo. Los peatones avanzan con pasos máximos de (6,2) en la calle alta y (4,1) en la baja.
+En la calle alta, el motor determina el sector inicial al entrar o cargar la partida. El sector occidental corresponde a X menor que 320. Cruzar hacia el jardín desactiva los transeúntes y regresar al pueblo permite reanudar el ciclo si quedan pruebas pendientes. Para excluir el índice 1 se consulta si falta el encuentro del callejón (`!encounter.met`). No se simula la consulta de guiones activos. Cuando cambia esa condición se reinicia el ciclo. Los peatones avanzan con límites por ciclo de (12,4) en la calle alta y (8,2) en la baja.
 
-Todas estas correspondencias son parciales. Queda contrastar la cadencia y el orden exacto del azar con el original, el tratamiento de la velocidad de máquina y las pausas de SC 47 durante los diálogos de LS 216 y LS 218. El control de las puertas se basa en las fases del recorrido. No demuestra equivalencia general con SC 25 y SC 26 ni que los transeúntes mantengan diálogos. Las rutas del protagonista en [pueblo.hpp](../game/rooms/pueblo.hpp) y el regreso durante la [boda](../game/cinematics/boda.hpp) se estudian aparte.
+Se comprobaron los registros y la cadencia de 600 apariciones, 66 rutas y el reinicio del tránsito tras las conversaciones de LS 216 y 218. Se fijó la velocidad normal de máquina y se aisló el generador del tráfico. El control de las puertas se basa en las fases del recorrido. No demuestra equivalencia general con SC 25 y SC 26 ni que los transeúntes mantengan diálogos. Las rutas del protagonista en [pueblo.hpp](../game/rooms/pueblo.hpp) y el regreso durante la [boda](../game/cinematics/boda.hpp) se estudian aparte.

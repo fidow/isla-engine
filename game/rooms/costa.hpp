@@ -1012,6 +1012,12 @@ class Coast : public Mirador {
     void inspectIslandRow(int row,bool secondary){
         if(islandBag()[row].empty())return;
         if(darkLook(secondary?Verb::Look:actions.selected))return;
+        if(!secondary&&actions.selected==Verb::Give&&!landing.atlas.tribe.offering()&&
+           ((location==Location::Village&&(landing.atlas.tribe.hostsPresent()||landing.atlas.tribe.herman()))||
+              landing.atlas.visitor.phase==departure::HermanVisit::Remain)){
+            landing.selectedItem=islandIds[cabin.page][row];landing.gap.selected=0;
+            return;
+        }
         if(!secondary&&actions.selected==Verb::Use&&landing.selectedItem==88&&
            cabin.page>=0&&cabin.page<=luggagePage){
             int target=islandIds[cabin.page][row];
@@ -1084,10 +1090,6 @@ class Coast : public Mirador {
         if(cabin.page==1&&row<3&&secondary&&!landing.atlas.tribe.offering()){
             readIslandLeaflet(row);
             return;
-        }
-        if(!secondary&&location==Location::Village&&landing.atlas.tribe.hostsPresent()&&actions.selected==Verb::Give
-           &&((!cabin.page&&(row==1||row==2))||(cabin.page==1&&row<3))){
-            landing.selectedItem=islandIds[cabin.page][row];return;
         }
         if(landing.atlas.tribe.offering()){
             if(cabin.page==fruitPage)landing.atlas.tribe.offer(0,0,landing.text);
@@ -1170,16 +1172,31 @@ class Coast : public Mirador {
         }
         if(cabin.page==3){
             if(row==4){
-                if(actions.selected==Verb::Talk){
+                if(!secondary&&actions.selected==Verb::Talk){
                     landing.atlas.navigatorTalk.begin(landing.text,location);
                     actions.selected=Verb::Walk;return;
                 }
-                if(aboardGhost(location)){actions.selected=Verb::Walk;return;}
                 auto& caves=landing.atlas.caves;
-                if(actions.selected==Verb::Look&&!caves.equipped&&location!=Location::Maze)
+                auto verb=secondary?Verb::Look:actions.selected;
+                if(verb==Verb::Push||verb==Verb::Pull)departure::CrackPuzzle::say(landing.text,"navigatorPush");
+                else if(verb==Verb::Open&&caves.equipped)departure::CrackPuzzle::say(landing.text,"navigatorOpen");
+                else if(aboardGhost(location)||(verb==Verb::Close&&!caves.equipped)){
+                    actions.selected=Verb::Walk;return;
+                }
+                else if(verb==Verb::Look&&!caves.equipped&&location!=Location::Maze)
                     landing.atlas.navigatorTalk.examine();
-                else if(actions.selected==Verb::Use||!caves.equipped)
-                    caves.useGuide(location,hero,landing.text);
+                else if(verb==Verb::Use||verb==Verb::Close||!caves.equipped){
+                    auto& nav=landing.atlas.navigatorTalk;
+                    if(!caves.equipped&&location==Location::Crack)departure::CrackPuzzle::say(landing.text,"navigatorUnavailable");
+                    else if(!caves.equipped&&nav.worn&&
+                            !(location==Location::Cliff&&caves.restricted(hero.pos))){
+                        nav.worn=false;
+                        if(!nav.collarExplained){
+                            nav.collarExplained=true;caves.collarWarning=true;
+                            departure::CrackPuzzle::say(landing.text,"navigatorCollar");
+                        }else caves.useGuide(location,hero,landing.text);
+                    }else caves.useGuide(location,hero,landing.text);
+                }
                 else landing.atlas.tribe.say(landing.text,"mazeDirections",0,
                     location==Location::Maze?caves.indication(hero.pos,caves.walking(hero)):
                     location==Location::Cliff&&landing.atlas.cargo.root?Left:Right);
@@ -1834,11 +1851,14 @@ class Coast : public Mirador {
             return;
         }
         if(id==632||id==634){
-            if(yard.raided){
-                if(id==634&&action==Open&&!prison.idol)message(jail::lines.at("sheriff").front());
+            bool& open=id==632?yard.study:yard.upstairs;
+            // SC 25, 0010. La puerta superior recupera la clase 6 al
+            // terminar LS 214. El despacho la adquiere durante LS 210.
+            if(action==Open&&!open&&(id==634||yard.raided)){
+                if(id==634&&yard.raided&&!prison.idol)message(jail::lines.at("sheriff").front());
+                else respond("lockedDoor");
                 return;
             }
-            bool& open=id==632?yard.study:yard.upstairs;
             if(action==Open||action==Close)open=action==Open;
             if(id==632&&open&&action==Walk)office.start();
         }
@@ -2715,8 +2735,7 @@ public:
             case 261:return doorAction(cabin.door);
             case 248:case 249:return landing.atlas.art.preferred(id);
             case 303:case 314:
-                if(landing.atlas.tribe.accepted)return doorAction(!landing.atlas.tribe.hutClosed);
-                return {};
+                return landing.atlas.tribe.prefer(id);
             case 750:case 801:return doorAction(landing.atlas.ghosts.open);
             case 784:return doorAction(landing.atlas.magnet.hatch);
             case 803:return doorAction(landing.atlas.ghosts.rightOpen);
@@ -3296,9 +3315,13 @@ public:
             return;
         }
         if(onIsland()){
-            if(landing.mintTicks)return;
+            if(landing.mintTicks||landing.giftTicks||landing.atlas.fortHint)return;
             auto& tribe=landing.atlas.tribe;
             auto& nav=landing.atlas.navigatorTalk;
+            if(landing.text.empty()&&actions.selected==Verb::Give&&landing.selectedItem&&!secondary&&
+               landing.atlas.visitor.pointedAt(p,screen)){
+                landing.offerHerman(hero,location);actions.selected=Verb::Walk;return;
+            }
             if(landing.text.empty()&&landing.atlas.visitor.click(p,screen,hero,location,landing.text,tribe))return;
             auto& home=landing.atlas.home;
             if(home.active()){
@@ -3334,6 +3357,7 @@ public:
             }
             if(tribe.offering()&&landing.text.empty()){
                 if(p.y>=(islandList?152:153))inspectIsland(p);
+                else if(tribe.waitingGroup({p.x+screen.camera,p.y}))tribe.say(landing.text,"villageWaiting");
                 else if(p.y<144&&!tribe.warned){
                     tribe.warned=true;tribe.say(landing.text,"villageBlock",5);
                 }

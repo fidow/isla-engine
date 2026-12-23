@@ -8,7 +8,7 @@
 namespace lookout::departure {
 struct VillageVisit {
     using L=Location;
-    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, ReturnTool, WalkToRack, FaceRack, BackToHole, ClimbThrough, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw, GivingGuide, ResumeHosts };
+    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, LockDoor, ReturnTool, WalkToRack, FaceRack, BackToHole, ClimbThrough, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw, GivingGuide, ResumeHosts };
     GuideDelivery delivery;
     bool visitedHall=false;
     VillageFavor favor;
@@ -73,7 +73,7 @@ struct VillageVisit {
         favor.shipLost=lost;begin(Welcome);
         if(!entry)hero.walk(village::scene.map,{437,136});
     }
-    bool key=false,guide=false;
+    bool key=false,keyReturned=false,guide=false;
     int farewell=0;
     std::bitset<5> inspected;
     static constexpr int distant=963;
@@ -163,6 +163,11 @@ struct VillageVisit {
         begin(Reply);
     }
     bool offering()const{return phase==WaitGift;}
+    bool waitingGroup(Point p)const{
+        if(!offering())return false;
+        for(auto& obj:village::scene.objects)if(obj.id==972)return obj.contains(p);
+        return false;
+    }
     void offer(int page,int row,Dialogue& text){
         if(!offering()||!text.empty())return;
         if(page==3&&row==2&&idol){
@@ -177,9 +182,13 @@ struct VillageVisit {
         else say(text,"villageReject",5,clock%7);
     }
     // LS 203. Tras la promesa solo el folleto de navegación inicia SC 101.
-    void refuseStanItem(Actor& hero,int item,Dialogue& text){
+    void answerGift(Actor& hero,int item,bool opened,Dialogue& text){
         hero.facing=Left;
-        if(item==800){
+        if(item==277&&key){
+            // LS 203, 0036–00A5. La puerta 156 decide si pueden quedarse la llave.
+            if(opened){key=false;keyReturned=true;}
+            say(text,opened?"villageTakeKey":"villageKeepKey",5);
+        }else if(item==800){
             for(int i=0;i<3;++i)say(text,"villageRejectCompass",i==1?4:5,i);
         }else say(text,"villageRejectEnough",5);
     }
@@ -239,6 +248,31 @@ struct VillageVisit {
     static void escapeDialogue(Dialogue& text){
         for(int i=0;i<int(lines.at("villageEscape").size());++i)
             say(text,"villageEscape",i==2||i==4||i>=6?4:5,i);
+    }
+    // SC 102. Tras cerrar 314 se ve desde fuera el cerrojo de cada captura.
+    static constexpr int doorSpeech=12*cycle,doorExit=20*cycle;
+    static HostFrame doorActor(int i,int elapsed){
+        static const auto frames=[]{
+            std::array<std::array<HostFrame,doorExit+1>,3> path{};
+            for(int i=0;i<3;++i){
+                Actor host{villagers,{i==0?206:i==1?159:230,138},i==1?Right:Left,{}};
+                isla::RoomWalk walk;
+                walk.reset(host,village::scene);
+                walk.go(host,village::scene,{700,0});
+                for(auto& step:path[i]){
+                    step={host.pos,host.facing};
+                    walk.step(host,village::scene);
+                }
+            }
+            return path;
+        }();
+        return frames[i][std::min(doorExit,elapsed)];
+    }
+    int doorWalk=0;
+    bool skipDoor=false;
+    void putInHut(Actor& hero,L& l){
+        l=L::Hut;hero.pos=nearest(hut::scene.map,{230,140}).point;
+        hero.facing=Left;hero.path.clear();begin(Free);
     }
     void leave(Actor& hero,L& room){
         begin(Free);room=L::North;hero.path.clear();west=false;
@@ -311,9 +345,14 @@ struct VillageVisit {
                 if(hero.pos.x>200&&hero.path.empty())hero.walk(village::scene.map,village::approach303);
                 hero.step(8,2);
                 if(hero.path.empty()){
-                    l=L::Hut;hero.pos=nearest(hut::scene.map,{230,140}).point;
-                    hero.facing=Left;begin(Free);
+                    if(encounters<=4){doorWalk=0;skipDoor=false;begin(LockDoor);}
+                    else putInHut(hero,l);
                 }
+                break;
+            case LockDoor:
+                if(skipDoor){skipDoor=false;putInHut(hero,l);break;}
+                if(clock==doorSpeech)say(text,"villageLocked",5);
+                if(clock>doorSpeech&&text.empty()&&++doorWalk>=doorExit)putInHut(hero,l);
                 break;
             case Exchange:
                 if(text.empty()){
@@ -367,7 +406,7 @@ struct VillageVisit {
             }else{
                 if(id==317&&skull)continue;
                 if(id==316&&!skull)continue;
-                if(id==321&&(picker||key))continue;
+                if(id==321&&(picker||key||keyReturned))continue;
                 if(id==294||id==317)return &o;
                 if(id>=313&&id<=321)fallback=&o;
             }
@@ -377,7 +416,7 @@ struct VillageVisit {
     Verb prefer(int id)const{
         if(id==7||id==972)return Verb::Talk;
         if(id==308)return Verb::Walk;
-        if(accepted&&(id==303||id==314))return doorAction(!hutClosed);
+        if(id==303||id==314)return doorAction(accepted&&!hutClosed);
         if(id==309||id==317)return Verb::Take;
         if(id==316)return hole?Verb::Walk:Verb::Open;
         return Verb::Look;
@@ -412,14 +451,17 @@ struct VillageVisit {
             else{say(text,"villageHead",0,2);say(text,"villageHead",0,3);}
         }else if(id==303||id==314){
             // OC 303 comparte la misma entrada para Empujar, Tirar y Usar.
-            if(accepted&&(order==Verb::Use||(id==303&&(order==Verb::Push||order==Verb::Pull))))
-                order=doorAction(!hutClosed);
-            if(accepted&&(order==Verb::Open||order==Verb::Close)){
-                hutClosed=order==Verb::Close;
+            if(order==Verb::Use||(id==303&&(order==Verb::Push||order==Verb::Pull)))
+                order=prefer(id);
+            if(order==Verb::Open||order==Verb::Close){
+                // LS 205, 0252–0261. Al aceptar el ídolo se abren ambas
+                // caras y se quita la clase 6 que conduce a SC 25, 003A.
+                if(accepted)hutClosed=order==Verb::Close;
+                else if(order==Verb::Open)text.say(Voice::Player,replies::lines.at("lockedDoor").front());
                 return;
             }
-            if(accepted&&order==Verb::Walk){
-                if(hutClosed)return;
+            if(order==Verb::Walk){
+                if(!accepted||hutClosed)return;
                 l=id==303?L::Hut:L::Village;
                 west=l==L::Village;
                 hero.path.clear();
@@ -467,11 +509,23 @@ struct VillageVisit {
         if(phase==Withdraw||(phase==Favor&&!favor.knows(VillageFavor::Promise)))s.camera=240;
         if(phase==GivingGuide&&delivery.stage<=GuideDelivery::Thanks)s.camera=delivery.camera;
         if(escaping)s.camera=escapeCamera;
+        if(phase==LockDoor)s.camera=0;
         s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         auto tile=[&](int id){
             auto& [pic,origin]=(l==L::Village?village::layers:hut::layers).at(id);
             s.tile(pic,origin,0);
         };
+        if(phase==LockDoor){
+            if(clock>=5*cycle)tile(303+encounters);
+            for(int i=0;i<3;++i){
+                auto frame=doorActor(i,doorWalk);
+                bool talking=i==0&&!text.empty();
+                int pose=doorWalk?12-5*i:talking?14:13-5*i;
+                Actor{villagers,frame.pos,frame.facing,{},tick,pose}.render(s,0,255,false);
+            }
+            if(!text.empty())s.speech(text.current().text,206,84,12);
+            return;
+        }
         if(l==L::Village){
             if(picked)tile(309);
             if(accepted&&!hutClosed&&(!busy()||phase==Welcome||phase==Favor||phase==Withdraw||phase==GivingGuide||phase==ResumeHosts))tile(303);
@@ -484,7 +538,7 @@ struct VillageVisit {
             if(note)tile(294);
             if(skull)tile(317);
             if(hole)tile(316);
-            if(picker||key)tile(321);
+            if(picker||key||keyReturned)tile(321);
         }
         int who=text.empty()?-1:text.current().pose;
         Point speaker=hero.pos;

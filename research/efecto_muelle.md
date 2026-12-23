@@ -1,5 +1,7 @@
 # La transición del primer plano al muelle
 
+[Cobertura y duración de los tres tipos de transición](fidelidad/mirador.md#31--transiciones).
+
 En la sala 83, EN 0023 elige 8081 en el orden de los bytes del listado (80 para la próxima entrada y 81 para la salida). EX contiene 5C 03 81 81 00. El cambio a 81 llega cuando el motor ya ha elegido la entrada. En cambio, al caer al agua, SC 62 ejecuta 5C 03 81 81 en 024A antes del cambio de cámara y evita el efecto.
 
 ## Orden de ejecución
@@ -16,7 +18,7 @@ En 0EB05 se sortean 40 posiciones de inicio entre 0 y 49. En 0EB28 se numeran 50
 
 `engine/graphics/room_reveal.hpp` cubre en negro los bloques pendientes sobre la nueva escena. En el muelle solo afecta a las primeras 144 líneas. La opción de reducir destellos permite ver la escena de inmediato. Desde 0.62.98 los 90 números proceden del mismo generador que la clase y los duelos. Se consumen una sola vez al regresar al muelle, también al reducir destellos. La salida directa al agua de SC 62 no consume ninguno. La secuencia exacta de una partida DOS puede diferir. El ritmo de cinco pasadas por actualización es provisional. El efecto no bloquea la interacción ni se guarda en la partida.
 
-La prueba nativa contrasta las primeras filas y el límite inferior. La prueba web compara una franja de 200 bloques con el fondo de la sala 33 durante y después del cambio. Quedan por contrastar la duración con capturas DOS y los otros efectos de entrada, entre ellos el de LS 200.
+La prueba nativa contrasta las primeras filas y el límite inferior. La prueba web compara una franja de 200 bloques con el fondo de la sala 33 durante y después del cambio. El [contraste de máscaras](barridos.py) reproduce las cincuenta pasadas y el cierre en anillos. El bucle de disolución no espera un número de pulsos, por lo que el tiempo de pared depende del equipo.
 
 ## Estado compartido con la esgrima
 

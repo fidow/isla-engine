@@ -33,6 +33,36 @@ struct Landing {
     int tick=0,speech=0,pending=0,selectedItem=0;
     bool mintsGiven=false;
     int mintTicks=0;
+    int giftTicks=0,hermanItem=0;
+    // SC 93. Las ofertas sin intercambio dejan la propiedad intacta.
+    void offerHerman(Actor& hero,Location room){
+        hermanItem=selectedItem;selectedItem=pending=0;hero.path.clear();
+        bool village=room==Location::Village;
+        hero.facing=village||hero.pos.x<atlas.visitor.pos.x?Right:Left;
+        if(!village){
+            atlas.visitor.facing=hero.facing==Left?Right:Left;
+            atlas.visitor.phase=HermanVisit::GiftReply;
+        }
+        giftTicks=isla::ScriptClock::cycles(4);
+    }
+    void hermanAnswer(Actor& hero,Location room){
+        int item=hermanItem;hermanItem=0;
+        hero.pose=hero.tick=0;
+        if(item==321&&atlas.tribe.picker){
+            if(room==Location::Village)atlas.tribe.exchange(text);
+            else{
+                auto& visitor=atlas.visitor;
+                visitor.phase=HermanVisit::Conversation;
+                visitor.talk.active=false;visitor.talk.key=visitor.talk.immediateExit=true;
+                for(int i=0;i<5;++i)VillageVisit::say(text,"villageExchange",i<3?7:0,i);
+            }
+            return;
+        }
+        if(item==409&&!mintsGiven){hero.pose=10;mintTicks=isla::ScriptClock::cycles(2);return;}
+        const char* reply=item==843&&atlas.optic==Atlas::Spyglass?"hermanGiftScope":
+            item==497?"hermanGiftMoney":item==292?"hermanGiftNotes":item==253?"hermanGiftOars":"hermanGiftOther";
+        VillageVisit::say(text,reply,7);
+    }
     int remoteTicks=0,sunTurn=0;
     int gateItem=0;
     bool banana=false;
@@ -74,7 +104,7 @@ struct Landing {
     Dialogue text;
     Actor animal{monkey,{90,90},Right,{}};
     Actor guest{castaway,{90,90},Right,{}};
-    bool busy()const{return mintTicks||atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.blockedTicks||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
+    bool busy()const{return giftTicks||atlas.fortHint||mintTicks||atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.blockedTicks||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
     void say(std::string key){
         for(auto& page:lines.at(key))text.say(Voice::Other,page);
     }
@@ -105,6 +135,7 @@ struct Landing {
         selectedItem=0;
         if(atlas.tribe.phase==VillageVisit::WaitGift)atlas.tribe.clock=isla::ScriptClock::delay(1200);
         if(atlas.tribe.phase==VillageVisit::Escape)atlas.tribe.skipEscape=true;
+        if(atlas.tribe.phase==VillageVisit::LockDoor)atlas.tribe.skipDoor=true;
         if(!gap.busy())gap.selected=0;
         if(!visit.locked())visit.offer=GroveVisit::None;
         if(stage==Flight)enter(Title);
@@ -126,7 +157,7 @@ struct Landing {
         return nullptr;
     }
     void click(Point p,bool secondary,Actor& hero,Actions& actions,int camera,Location where){
-        if(mintTicks)return;
+        if(mintTicks||giftTicks||atlas.fortHint)return;
         if(!text.empty()){text.advance();return;}
         if(atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.magnet.busy()||atlas.ghosts.busy()||atlas.cargo.busy())return;
         if(stage==Buried&&p.x>=0){enter(Rise);return;}
@@ -195,12 +226,9 @@ struct Landing {
             auto obj=atlas.tribe.hit(where,p);
             if(obj&&obj->id==294&&(atlas.notes&64))obj=nullptr;
             order=obj&&secondary?atlas.tribe.prefer(obj->id):actions.selected;
-            bool gift=obj&&obj->id==972&&order==Verb::Give&&
-                      (selectedItem==800||selectedItem==683||(selectedItem>=859&&selectedItem<=861));
-            if(obj&&obj->id==972&&order==Verb::Give&&!gift)order=Verb::Talk;
-            bool mints=obj&&obj->id==7&&order==Verb::Give&&selectedItem==409&&!mintsGiven;
-            if(obj&&obj->id==7&&order==Verb::Give&&selectedItem!=321&&!mints)order=Verb::Talk;
-            if(!mints&&!gift&&!(obj&&order==Verb::Use&&selectedItem==88))selectedItem=0;
+            bool recipient=obj&&(obj->id==972||obj->id==7)&&order==Verb::Give;
+            if(recipient&&!selectedItem)order=Verb::Talk;
+            if(!recipient&&!(obj&&order==Verb::Use&&selectedItem==88))selectedItem=0;
             actions.selected=Verb::Walk;
             if(obj)pending=obj->id;
             atlas.walkOnFoot(hero,where,obj?obj->approach:p);
@@ -356,9 +384,8 @@ struct Landing {
             return;
         }
         if(VillageVisit::here(where)){
-            if(id==7&&order==Verb::Give&&selectedItem==409&&atlas.tribe.herman()&&!mintsGiven){
-                // SC 93, 0183–0199. Dos ciclos de entrega antes de cambiar el propietario.
-                selectedItem=0;hero.facing=Right;hero.tick=0;hero.pose=10;mintTicks=6;
+            if(id==7&&order==Verb::Give&&selectedItem&&atlas.tribe.herman()){
+                offerHerman(hero,where);
                 return;
             }
             if(id==308&&order==Verb::Walk&&atlas.home.bottle){
@@ -368,7 +395,7 @@ struct Landing {
             if(id==294&&(order==Verb::Look||order==Verb::Take)){
                 if(!(atlas.notes&64))atlas.collect(where,text);
             }else if(id==972&&order==Verb::Give&&selectedItem&&selectedItem!=860)
-                atlas.tribe.refuseStanItem(hero,selectedItem,text);
+                atlas.tribe.answerGift(hero,selectedItem,atlas.gate.opened,text);
             else atlas.tribe.interact(id,order,hero,where,text,visit,atlas.home.withHerman);
             selectedItem=0;
             return;
@@ -446,6 +473,11 @@ struct Landing {
     void advanceScene(Actor& hero,Location& where,bool mode4=false){
         if(sunTurn&&!--sunTurn&&where==Location::River&&hero.path.empty()&&hero.facing==Left)
             hero.facing=Front;
+        if(giftTicks){
+            if(!--giftTicks)hermanAnswer(hero,where);
+            else if(giftTicks==isla::ScriptClock::cycles(2)){hero.pose=10;hero.tick=0;}
+            return;
+        }
         if(mintTicks){
             ++hero.tick;
             if(!--mintTicks){
@@ -455,6 +487,7 @@ struct Landing {
             return;
         }
         ++tick;text.step();
+        if(atlas.fortHint&&!--atlas.fortHint)CrackPuzzle::say(text,"fortPath");
         if(stage==Flight){
             if(tick%SeaFlight::cycle==0&&!flight.advance(tick/SeaFlight::cycle))enter(Title);
             return;

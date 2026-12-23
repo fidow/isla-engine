@@ -1,5 +1,7 @@
 # Cartelas narrativas
 
+[Saltos de línea, posiciones y tiempos de cada cartela](fidelidad/mirador.md#81--cartelas-camarote-y-créditos).
+
 La [fuente 4](../assets/fonts/4.json) conserva el avance y los desplazamientos de cada glifo. El índice 1 del PNG toma el color de la orden de impresión. El 2 conserva el contorno negro. El carácter 15 de SC 134 se puede escribir como ™ en el diálogo editable. La narración de la travesía mantiene su tinta amarilla predeterminada.
 
 ## Excavación del tesoro
@@ -50,18 +52,18 @@ Se comparan el encuadre y la pose en cada ciclo hasta 0219 con pulsaciones repet
 
 ## Evidencias y límites
 
-Las direcciones corresponden a los guiones indicados en [cobertura.csv](cobertura.csv). Las escenas anteriores usan aproximaciones a 30 pasos por segundo. La excavación convierte cada breakHere en un ciclo de tres pasos.
+Las direcciones corresponden a los guiones indicados en [cobertura.csv](cobertura.csv). El motor expresa los tiempos en pasos de 1/30 de segundo. Cada cesión consume tres pasos y el intérprete vence una espera literal al pasar de su valor.
 
 | Sala y bloque | Instrucciones | Aplicación |
 |---|---|---|
-| 38, SC 117 | 0007–00AF | Tinta 11 en (5,5) y (20,60), con límite derecho 300 sobre el río. Un paso sin texto al cambiar de fondo. |
-| 38, SC 118 | 0007–00E9 | Música desde el fondo negro. La segunda leyenda va en (20,40) tras 31 pasos del río. El salto de 00DB permite pasar al camarote. |
-| 43, SC 57 | 1405–142C y 1478–14A3 | Un paso negro y texto en (10,10) con tinta 15 en las dos pausas de la clase. |
+| 38, SC 117 | 0007–00AF | Tinta 11 en (5,5) y (20,60), con límite derecho 300 sobre el río. Texto sobre negro en el paso 33 y del río en el 99. |
+| 38, SC 118 | 0007–00E9 | Música desde el fondo negro. Texto sobre negro en el paso 63 y en (20,40) en el 162. El salto de 00DB permite pasar al camarote. |
+| 43, SC 57 | 1405–142C y 1478–14A3 | Texto en (10,10) con tinta 15. Las dos esperas de mensaje duran 57 y 63 pasos. |
 | 64, LS 200 | 0051–0085 y 018F–01B4 | Tinta 10. Las dos órdenes heredan de SC 7 el centro 160 y el borde superior 8. |
-| 70, SC 167 y 25, SC 168 | 0017–0070 y 0012–0046 | Quince pasos en negro y mensaje a la izquierda en (5,5), tintas 10 y 12. La espera depende de la duración del diálogo del motor. |
-| 78, SC 129 | 010C–014F | Después de 30 pasos, cinco ciclos de diez visibles y uno sin texto en (160,120). |
-| SC 134 | 004B–0083 | Cuatro ciclos de quince visibles y uno sin texto en (160,160). Se conservan dos pasos iniciales para cargar y presentar el mapa y el sonido en el paso 66. Falta medir el primer fotograma en DOS. |
-| 95 y 96, EN y EX | 0006 y 0000 | La portada ocupa 320 × 200. Al salir se recupera la vista normal de 144 filas y la zona inferior del juego. La comprobación de salida cubre el cambio de escena, falta contrastar las transiciones visuales. |
+| 70, SC 167 y 25, SC 168 | 0017–0070 y 0012–0046 | Dieciocho pasos en negro y mensaje a la izquierda en (5,5), tintas 10 y 12. Las esperas duran 126 y 75 pasos. |
+| 78, SC 129 | 010C–014F | Después de 33 pasos, cinco ciclos de doce visibles y tres sin texto en (160,120). |
+| SC 134 | 004B–0083 | Tras tres pasos, cuatro ciclos de dieciocho visibles y tres sin texto en (160,160). La explosión empieza en el paso 87. |
+| 95 y 96, EN y EX | 0006 y 0000 | La portada ocupa 320 × 200. Al salir se recupera la vista normal de 144 filas y la zona inferior del juego. Se comprueba el cambio de escena y se cotejan las máscaras de ambas alturas. |
 
 ## Pruebas
 
@@ -69,4 +71,4 @@ Las direcciones corresponden a los guiones indicados en [cobertura.csv](cobertur
 - [Isla](../tests/isla.cpp) comprueba los retornos, la portada del capítulo cuarto, las pausas de cada destello y el sonido de la explosión.
 - [Puente](../tests/puente.py) compara las dos cartelas del gimnasio en Chromium con imágenes calculadas directamente a partir del PNG, las métricas y la paleta. Requiere la versión web servida en el puerto 8138.
 
-Estas comprobaciones usan los recursos y los guiones recuperados. Queda comparar capturas de la ejecución original para medir las esperas, la alineación y el ajuste de líneas.
+La [sonda de impresión](cartelas_pueblo.py) coteja con el motor los píxeles VGA de estas leyendas y de los créditos. Los límites de las mediciones de tiempo se indican por separado en el informe.

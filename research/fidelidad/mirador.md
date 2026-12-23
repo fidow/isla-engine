@@ -106,8 +106,10 @@ python -B research/reloj_mirador.py --motor build/mirador.exe
 python -B research/velocidad.py
 python -B research/esperas.py
 python -B research/vigia.py build/vigia.exe
+python -B research/camara_actor.py --muelle build/costa.exe
 python -B research/entradas_mirador.py build/costa.exe
 python -B research/otis_respuestas.py build/otis.exe
+python -B research/puertas_cerradas.py build/pueblo.exe
 python -B research/reloj_ordenes.py build/ordenes.exe
 python -B research/comercio.py build/pueblo.exe
 build/pueblo.exe --apellidos | Set-Content -Encoding ascii build/apellidos.txt
@@ -125,6 +127,18 @@ build/pueblo.exe
 **Reloj, comparación directa.** En las 25 páginas de LS 203 del mirador, [el contador](../reloj_mirador.py) detecta tres saltos automáticos y 511 ciclos hasta cero. [Velocidad](../velocidad.py) comprueba 40 pulsaciones en los diez niveles y la permanencia del contador activo. El [inventario de pausas](../esperas.py) localiza 614 instrucciones con duración literal en 156 de 1.649 bloques. Es una lectura de guiones. Los intervalos a partir de la entrada de sonido se miden por separado en [el prólogo](sonidos.md#r73--presentación-musical).
 
 **Elección, comparación directa y límite físico.** [Vigía](../vigia.py) localiza 120 copias de la secuencia exacta de espera de la variable 193. Se ejecutan en el despachador cuatro bucles de 61 sorteos cada uno, dos de LS 202 de 38 en 06A6 y 0C76, otro de LS 217 de 53 en 01E4 y el de LS 203 de 83 en 03C2. Ambos registros aleatorios coinciden con el motor en los pasos 0 a 180. Una respuesta 120 inyectada tras la última cesión termina la espera sin consumir otro sorteo. Se fija un ciclo de seis unidades. La duración real entre el gesto del jugador y su lectura no se obtiene inyectando la variable. Para las esperas distintas de los viajeros se conservan los ensayos de [viajeros y duelos](duelos.md#viajeros-y-duelos).
+
+### Puertas cerradas y condición de depuración
+
+**SC 25, corregido y comparado.** [La sonda de puertas](../puertas_cerradas.py) toma las clases de 000.LFL, ejecuta las instrucciones de cambio de clase y el despacho de la acción hasta el comienzo de la apertura en 0019, el aviso de 003A o la salida de 0065. Para Usar se comprueba la orden que SC 31 encola. Para el botón secundario se comprueba la sugerencia de cada OC. En [Pueblo](../../tests/pueblo.cpp), `--puertas` comprueba las palabras que aparecen y si el paso queda abierto. Coinciden **30 acciones**. Se aíslan los cambios de estado de la marcha y del sonido de cada puerta.
+
+| Objeto | Contraste |
+|---|---|
+| 303 y 314 | Al intentar abrir la choza antes de entregar el mini-ídolo se muestra la advertencia y no se cambia de sala. Usar hace lo mismo, al igual que Empujar y Tirar en 303. LS 205 en 0252–0261 abre ambas caras y elimina la clase 6. Tras cerrar, Usar permite abrir de nuevo. |
+| 632 y 634 | Antes del primer robo solo el despacho permite abrir. LS 210 activa la clase 6 de 632 y LS 214 restaura la de 634 después de la huida. OC 634 inicia la frase sobre el sheriff si todavía se posee 890. Al perder el manual se recupera el aviso general. Las pruebas usan las órdenes Abrir, Usar y el clic secundario en cada una de las tres etapas. |
+| 784 | El ensayo del original confirma que esta escotilla sí tiene clase 6 al inicio, pero OC 784 deriva a su propia respuesta de 004E. Al usar 759 se elimina la clase y se alcanza SC 25 sin bloqueo. Se excluye del recuento de 30. |
+
+**SC 14, condición de depuración demostrada.** La página de 0162 figura en el inventario porque la edición original contempla un atajo para obtener el barco. En 010A–013B, con los locales 4 y 64, se probaron en el despachador las cuatro combinaciones de `VAR_DEBUGMODE` y SC 56 activo. Solo cuando ambos son verdaderos se alcanza 0140. Las otras tres combinaciones saltan a 018F. No se añade este atajo al juego normal. La sonda observa la decisión de entrada, sin ejecutar la interrupción de la compra ni la rama de depuración posterior.
 
 ### Otis y la lima
 
@@ -148,6 +162,8 @@ python -B tests/repelente.py
 
 ## 165 · Promesa y regreso del muelle
 
+**Restricción de cámara, comparación directa.** [LS 201 de 33](../camara_actor.py) se ejecuta desde ambas salidas de 83, con X inicial 308 o 566. Tras la primera cesión se prueban todas las posiciones de 0 a 1.007 y se sustituye la parada por una última cesión observable. Con los límites obtenidos se ejecuta 1570. [Costa](../../tests/costa.cpp) coincide en los 213.696 estados de posición, encuadre, seguimiento y liberación de la restricción.
+
 **Entrada musical corregida.** En la sala 83, LS 203 espera la salida del interlocutor en 05A3, inicia el movimiento en 05AD, arranca SC 140 en 05B4 y solo entonces espera la llegada en 05B7. [La comprobación de sonido](sonidos.md#otras-escenas) distingue la lectura de los bytes y la prueba funcional de que la música ya suena durante la marcha. El cambio de 117 a 118 se mide en el controlador. Las salidas a la sala 33, el objeto 439 y el caso de LS 200 sin llamada identificada están documentados en [transeúntes y objetos](#29-y-165--transeúntes-salidas-y-objetos). Los dos paseantes sobre el agua pertenecen a los guiones 208 y 210 de 42, con [quince páginas y dos interrupciones probadas](pueblo.md#fauna-y-paseantes).
 
 ## 199 · Vigía, clases, apellido y moneda
@@ -155,7 +171,7 @@ python -B tests/repelente.py
 | Comprobación | Resultado |
 |---|---|
 | Antes de la marcha | **Coincidente, comparación directa.** [Vigía](../vigia.py) ejecuta LS 203 de 38 desde el `delay(60)` de 000A. El primer destino (257,92) llega a los once ciclos, paso 33 en [el motor](../../tests/vigia.cpp). Se omite la llamada al controlador musical de 000E. Una carga de sonido desde un disco real podría añadir latencia. |
-| Clases de los actores | **Coincidente para la colocación observada.** LS 200 en 0029 y LS 201 en 000B fijan los bits de clase 150 y 149 en los actores 2 y 3. La máscara leída es 30h. El vigía queda en (107,106) a escala 239 y el acompañante en (134,97) a 128. No se asignan al protagonista esas clases en la sala. El motor representa a los dos personajes en posiciones fijas. El guion no propone una marcha libre de esos personajes para medir el efecto de las dos clases en movimiento. |
+| Clases de los actores | **Coincidente para la colocación observada.** LS 200 en 0029 y LS 201 en 000B fijan los bits de clase 150 y 149 en los actores 2 y 3. La máscara leída es 30h. El vigía queda en (107,106) a escala 239 y la hoguera en (134,97) a 128. No se asignan al protagonista esas clases en la sala. El motor coloca ambos actores en posiciones fijas. El guion no propone una marcha libre de esos actores para medir el efecto de las dos clases en movimiento. |
 | Selección del vigía | **Coincidente.** Se ejecuta LS 200 desde 0000 con las ocho combinaciones de cero a tres pruebas y bit 449. Al aislar el cambio de clase 24 de 498 se omite la colocación del actor. [La lectura de selección](../seleccion_dos.py) y el nombre de la orden de C++ coinciden en 5.760 muestras, 40×18 celdas por estado. Solo queda oculto con tres pruebas y bit 449 apagado. El motor usa la posesión de la carta al recuperar el control. La diferencia transitoria entre el comienzo de LS 202 y la entrega de la carta no es comprobable al volver al mirador porque la escena no admite esa salida. |
 | Cámara y entradas | **Coincidente.** En el mirador la cámara no se mueve. [Entradas](../entradas_mirador.py) compara el paso por 7BBA y la marcha con [Costa](../../tests/costa.cpp) para las cuatro orientaciones anteriores. Desde 435 a 494 se va de (256,166) a (244,106) en 30 ciclos. Desde 868 a 496 se va de (312,73) a (242,134) en 32. Se omite la llamada a la cámara que se mide en [seguimiento](#29-y-199--seguimiento-texto-y-desplazamiento). |
 | Apellido | **Coincidente.** [SC 141](../apellidos.py) coteja con el motor 768 combinaciones y 272 resultados distintos en las llamadas desde 38 y 53. Las esperas de la elección se ensayan aparte. |

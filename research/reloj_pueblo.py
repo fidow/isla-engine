@@ -703,11 +703,19 @@ def hall_cycles():
         # EN 0028, suelo después de los dos robos. putActor real proyecta
         # sobre el tramo transitable antes de aplicar la primera orden.
         cpu.mem_write(0x42000+1+20*15+17, bytes([128]))
-        cpu.mem_write(0x41000, pack('<BBhh', 1, 1, x, y))
+        instruction = pack('<BBhh', 1, 1, x, y)
+        if (x, y) == (460, 120):
+            window = initial_memory()[1][53, 'LS_0215'][2][7:]
+            instruction = window[0x67:0x6e]
+            require(instruction == pack('<BHhh', 0x81, 1, x, y), 'LS 215, 0067')
+        cpu.mem_write(0x41000, instruction)
         cpu.mem_write(DS+0x6f5a, pack('<HH', 0, 0x4100))
         cpu.mem_write(DS+0x2e92, bytes([1]))
         cpu.reg_write(UC_X86_REG_SP, 0xf000)
         actor.run(0x64fe, 0x652a, limit=80000)
+        if (x, y) == (460, 120):
+            pos = actor.read(0x3d1a), actor.read(0x3d8e), cpu.mem_read(DS+0x4f55, 1)[0]
+            require(pos == (459, 121, 6), ('LS 215, aterrizaje', pos))
         for tx, ty, *turn in targets:
             if turn:
                 cpu.mem_write(DS+0x4e25, bytes(turn))

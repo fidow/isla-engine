@@ -794,7 +794,7 @@ def export():
     emit('namespace replies { inline const std::map<std::string,std::vector<std::u32string>> lines={')
     replies=read('game/dialogues/respuestas.json')
     required={
-        'parrot','open','move','look','take','reach','other','dark','coinsOne','coinsMany','streetSquawk',
+        'parrot','open','lockedDoor','move','look','take','reach','other','dark','coinsOne','coinsMany','streetSquawk',
         'kitchenBird','kitchenBoil','kitchenMeatStew','kitchenFishStew','kitchenGrab',
         'kitchenOn','kitchenOff','kitchenLeaf','kitchenMix','kitchenReject','kitchenBoard',
         'kitchenMeat','kitchenPan','kitchenFish','lookoutSleep','streetSign','streetStare',

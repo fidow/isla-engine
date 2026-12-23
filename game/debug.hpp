@@ -327,6 +327,7 @@ inline std::unique_ptr<Coast> create(const Destination& d){
     if(d.stop>=Land){g.stew.added.set();g.stew.stirred=g.stew.seen=true;}
     if(d.stop==GroveStart)g.landing.banana=true;
     if(d.stop==CrackStart)g.landing.gap.held=3;
+    if(d.stop==FortStart)g.landing.atlas.fortSeen=true;
     if(d.stop>=RiverStart&&d.stop<=PondStart)g.landing.gap.held=2;
     if(d.stop==PondStart)g.landing.atlas.water.flowing=true;
     if(d.stop>=NorthStart&&d.stop<=EscapeStart){

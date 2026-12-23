@@ -4,6 +4,8 @@
 
 Evidencias del hito 43. El juego distingue la visita jugable (72) de la cinemática (identificador interno 272). Las frases de alarma se alternan de forma determinista. Los tiempos y gestos son aproximados.
 
+[Las pruebas de los pasadizos y la escalera](fidelidad/finales.md#mensajes-del-laberinto-y-del-barco) comprueban los verbos de 760, 761 y 782, las posiciones y las tres descripciones de los pollos en la bodega.
+
 ## Sala 72
 
 - LF_0077/RO/OC_0801 abre la puerta izquierda y, al caminar hacia ella abierta, entra en 72 por el objeto 754 con destino (249,117). LF_0072/RO/OC_0754, 0025 vuelve a 77 por 801.

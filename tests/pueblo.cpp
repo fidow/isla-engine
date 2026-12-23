@@ -16,6 +16,65 @@ static int findTownRow(Coast& g,int id){
     }
     return -1;
 }
+// SC 25, 003A. Abrir una puerta con clase 6 no la mueve. El objeto
+// 634 consulta antes si todavía conservamos el manual 890.
+static void checkLockedDoors(bool trace=false){
+    auto answer=[&](int id,int stage,const Dialogue& pages,bool open){
+        int result=open?1:0;
+        if(!pages.empty()){
+            CHECK(!open&&pages.remainingPages()==1&&pages.current().voice==Voice::Player);
+            if(pages.current().text==replies::lines.at("lockedDoor").front())result=2;
+            else{
+                CHECK(id==634&&pages.current().text==jail::lines.at("sheriff").front());
+                result=3;
+            }
+        }
+        if(trace)std::cout<<id<<' '<<stage<<' '<<result<<'\n';
+        return result;
+    };
+    for(int id:{303,314}){
+        for(char key:std::string(id==303?"ousyr":"our")){
+            auto g=debug::create(debug::destinations[id==303?debug::BowlStart:debug::HutStart]);
+            auto& land=g->landing;
+            auto& tribe=land.atlas.tribe;
+            CHECK(!tribe.accepted&&tribe.prefer(id)==Verb::Open);
+            if(key!='r')g->key(key);
+            g->click(id==303?Point{182,99}:Point{232,95},key=='r');
+            CHECK(land.pending==id);
+            for(int t=0;t<250&&land.text.empty();++t)g->step();
+            CHECK(answer(id,0,land.text,false)==2&&!tribe.accepted);
+            land.text.clear();
+            for(auto verb:{Verb::Close,Verb::Walk}){
+                auto room=g->location;
+                tribe.interact(id,verb,g->hero,g->location,land.text,land.visit);
+                CHECK(land.text.empty()&&g->location==room);
+            }
+        }
+        auto g=debug::create(debug::destinations[debug::PickerStart]);
+        auto& land=g->landing;
+        auto& tribe=land.atlas.tribe;
+        CHECK(tribe.accepted&&!tribe.hutClosed);
+        for(auto verb:{Verb::Close,Verb::Use}){
+            tribe.interact(id,verb,g->hero,g->location,land.text,land.visit);
+            CHECK(answer(id,1,land.text,!tribe.hutClosed)==(verb==Verb::Use));
+        }
+    }
+    for(int id:{632,634})for(int stage:{0,1,2})for(char key:std::string("our")){
+        auto g=debug::create(debug::destinations[debug::MansionStart]);
+        auto& yard=g->estateState;
+        g->location=Location::Foyer;
+        yard.asleep=true;yard.raided=stage>0;g->prison.idol=stage>1;
+        g->hero.pos=id==632?Point{140,110}:Point{530,57};
+        g->hero.path.clear();g->screen.camera=id==632?0:320;
+        if(key!='r')g->key(key);
+        g->click(id==632?Point{178,76}:Point{219,25},key=='r');
+        CHECK(g->pending&&g->pending->id==id);
+        for(int t=0;t<250&&g->pending;++t)g->step();
+        CHECK(!g->pending);
+        int expected=id==632&&stage==0?1:id==634&&stage==1?3:2;
+        CHECK(answer(id,stage,g->talk.pages,id==632?yard.study:yard.upstairs)==expected);
+    }
+}
 static void checkTownList(){
     auto visit=debug::create(debug::destinations[debug::MansionStart]);
     CHECK(visit&&!visit->townList);
@@ -2590,6 +2649,7 @@ static int traceTreasure(bool layers=false,bool pixels=false){
 #include "reloj_pueblo.hpp"
 
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--puertas"){checkLockedDoors(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--reloj-pueblo")return traceVillageClock();
     if(argc==2&&std::string_view(argv[1])=="--comercio"){
         checkStanObjects();checkMachine();checkShipyardPassages();
@@ -2610,6 +2670,7 @@ int main(int argc,char** argv){
     checkSurnames(list);
     if(list)return 0;
     checkJailLights();
+    checkLockedDoors();
     checkTownList();
     checkTownOrder();
     checkDuelMenus();
@@ -4817,6 +4878,7 @@ int main(int argc,char** argv){
     CHECK(reprise->theft.active()&&reprise->theft.fx.pose==13&&reprise->effects.playing(sounds::effect0034));
     CHECK(reprise->prison.idol&&!reprise->prison.file&&!reprise->estateState.open&&saveGame(*reprise).empty());
     reprise->skip();
+    CHECK((reprise->hero.pos==Point{459,121}));
     CHECK(!reprise->meeting.visibleSheriff);
     CHECK(!reprise->theft.active()&&reprise->meeting.active()&&reprise->prison.idol&&!reprise->prison.file&&!reprise->theft.fx.noisy);
     for(auto noise:estate::OfficeEffects::noises)CHECK(!reprise->effects.playing(*noise.effect));
@@ -4841,6 +4903,7 @@ int main(int argc,char** argv){
     CHECK(theftSound&&theftPan&&!game.theft.fx.running&&!game.theft.fx.noisy);
     CHECK(game.prison.idol&&!game.prison.file&&!game.theft.active()&&!game.estateState.open);
     CHECK(game.meeting.active()&&!game.meeting.visibleSheriff&&saveGame(game).empty());
+    CHECK((game.hero.pos==Point{459,121}));
     for(int i=0;i<1000&&!game.meeting.visibleSheriff;++i)game.step();
     CHECK(game.meeting.visibleSheriff&&game.meeting.doorOpen&&game.meeting.pages.empty());
     CHECK((game.meeting.sheriff.pos==Point{532,59}&&game.hero.facing==Back));

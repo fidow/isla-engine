@@ -68,6 +68,8 @@ build/pueblo_isla.exe
 
 LS 212 sigue al segundo robo. LS 217 comienza al abrir 633 con el ídolo. Se ejecutaron las comparaciones de variables, los retardos y las rutinas de Escape y de marcha. Las órdenes que llaman a otros guiones se cotejaron por los bytes del disco y sus argumentos. Las pruebas nativas cubren las esperas que dependen de acabar una frase o de caminar.
 
+Se ejecutó la instrucción `putActor` de LS 215, 0067, con el actor principal y el suelo del vestíbulo modificado. El destino (460,120) se proyecta en **(459,121), zona 6**. [La caída](../../game/cinematics/idolo.hpp) usaba (460,121) mientras duraban las tres primeras páginas. Se corrigió el desplazamiento de un píxel y [la prueba nativa](../../tests/pueblo.cpp) verifica la posición al ver la ventana completa y al saltarla.
+
 **Volver al agujero.** En el verbo 10 de OC 886 faltaba el mensaje de 006F. Se ejecutaron las comparaciones de propietario y de clase con cuatro estados. La lima conduce a 003C y arranca el segundo robo. Con el pastel cerrado o sin él pero con 890, se llega a 0054. Al terminar el robo, LS 211 retira 890 y 893 tanto por la ruta normal como al abreviarlo. En ese estado OC 886 llega a 006F. Se recuperó [la respuesta](../../game/dialogues/mansion.json) y se comprobó su texto desde el disco, además de volver a pulsar el agujero en una partida guardada tras la conversación. El ídolo sigue en poder del jugador.
 
 | Guion | Llamadas verificadas | Efecto |
@@ -167,6 +169,7 @@ python -B research/carcel.py --check --comparar
 python -B research/grog.py --check --comparar
 python -B research/muelle.py --check --comparar
 python -B research/gobernadora.py
+python -B research/idolo.py --check --comparar
 python -B research/iglesia.py
 python -B research/luces_carcel.py
 python -B research/mansion.py --check

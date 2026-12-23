@@ -1,5 +1,7 @@
 # Marcha en la sala 33
 
+[Marcha con la velocidad de cada zona del muelle](fidelidad/mirador.md#29-y-199--seguimiento-texto-y-desplazamiento).
+
 La [sonda](marcha_sala.py) carga las zonas BX de la copia local y el traje 1. Usa la rutina DD5D para las dos tablas de escala SA, proporciona las tablas al actor y ejecuta la orden BD0C y el avance B81C–B83D. El [comparador C++](../tests/marcha_sala.cpp) usa directamente la sala y el traje del archivo generado `recursos.hpp` y avanza el mismo [RoomWalk](../engine/animation/room_walk.hpp) que utiliza el juego.
 
 Se toma un origen por zona y se camina hacia los otros doce en ambos sentidos. Se añaden ocho destinos por origen en torno a los bordes, los dos descensos y una salida del intervalo de la cámara este. En cada ciclo se comprueban X, Y, orientación, si el actor sigue andando y la secuencia de capas y celdas que dibuja. Los 263 recorridos suman 22.788 ciclos y 23.051 celdas.

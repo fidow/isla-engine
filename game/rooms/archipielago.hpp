@@ -86,6 +86,8 @@ struct Atlas {
     static constexpr int fortCycle=isla::ScriptClock::cycles(1);
     static constexpr int rollTime=15*fortCycle;
     int cannonTicks=0,pickupTicks=0,fortItem=0;
+    bool fortSeen=false;
+    int fortHint=0;
     bool fortBusy()const{return cannonTicks||pickupTicks;}
     // EN 00E0–011E de la sala 3 activa LS 200 solo en las zonas 0 a 18.
     bool nearFort(L room,Point p)const{
@@ -341,6 +343,7 @@ struct Atlas {
         return exit;
     }
     void enter(Actor& hero,L& l,L next,int b,Point dest,GroveVisit& visit){
+        if(l==L::Fort)fortSeen=true; // Una partida antigua puede estar dentro del fuerte.
         if(HermanVisit::here(l)&&l!=next){
             visitor.exit();
             visitor.fortDone=false;
@@ -348,6 +351,8 @@ struct Atlas {
         cancelEntry(hero);
         if(l!=next)emptyBottle=false;
         sector=b;l=next;
+        // LF 80 EN, 0098–00A3. El bit 541 evita repetir la frase al regresar.
+        if(l==L::Fort&&!fortSeen){fortSeen=true;fortHint=isla::ScriptClock::cycles(1);}
         hero.pos=nearest(terrain(l),dest).point;hero.path.clear();hero.tick=0;
         if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){
             monkeyRoom=l;visit.tiny.pos=hero.pos;visit.tiny.path.clear();

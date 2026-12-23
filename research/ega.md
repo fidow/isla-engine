@@ -1,5 +1,7 @@
 # Selección de vídeo y tramado EGA
 
+[Contraste de los pares de color en 111 vistas](fidelidad/mirador.md#33--fondos-color-e-iluminación).
+
 Desde la raíz, ejecuta `python -B research/ega.py` con la copia de referencia, Capstone y Unicorn. La opción `--export` vuelve a escribir [las tablas editables](../assets/ega.json) desde los discos y sobrescribe cualquier personalización de ese archivo. El editor solo lee el JSON. Las direcciones son hexadecimales relativas a la imagen desempaquetada.
 
 ## Arranque

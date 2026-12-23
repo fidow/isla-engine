@@ -4,7 +4,7 @@
 namespace lookout::departure {
 // LS 200, 202 y 206 esperan al primer movimiento. Las tres playas comparten el bit 361.
 struct HermanVisit {
-    enum Phase { Waiting, Entering, Approach, FortGreeting, FortWalk, FortComplaint, Conversation, Remain, Return, Leaving };
+    enum Phase { Waiting, Entering, Approach, FortGreeting, FortWalk, FortComplaint, Conversation, Remain, Return, Leaving, GiftReply };
     Phase phase=Waiting;
     HermanTalk talk;
     bool summitSeen=false,pondSeen=false,plazaSeen=false,nearHead=false;
@@ -65,7 +65,7 @@ struct HermanVisit {
         phase=Conversation;age=0;
         facing=hero.pos.x<pos.x?Left:Right;
         hero.facing=facing==Left?Right:Left;
-        talk.picker=tribe.picker;talk.key=tribe.key;
+        talk.picker=tribe.picker;talk.key=tribe.key||tribe.keyReturned;
         talk.begin(text,room,shipLost);
     }
     static int cameraCenter(const Actor& hero){
@@ -153,10 +153,13 @@ struct HermanVisit {
             break;
         case Conversation:
             if(!text.empty())break;
-            if(talk.key&&!tribe.key){tribe.key=true;tribe.picker=false;}
+            if(talk.key&&!tribe.key&&!tribe.keyReturned){tribe.key=true;tribe.picker=false;}
             if(talk.active)break;
             if(!talk.immediateExit){phase=Remain;delay=stayDelay;return false;}
             depart(room,shore);
+            break;
+        case GiftReply:
+            if(text.empty())phase=Remain;
             break;
         case Remain:
             if(--delay>0)return false;
@@ -176,8 +179,11 @@ struct HermanVisit {
         else if(room==Location::Summit)move(Return,{120,141});
         else move(Leaving,{154,190});
     }
+    bool pointedAt(Point p,const Screen& screen)const{
+        return phase==Remain&&std::abs(p.x+screen.camera-pos.x)<=15&&p.y<=pos.y&&p.y>=pos.y-48;
+    }
     bool click(Point p,const Screen& screen,Actor& hero,Location room,Dialogue& text,const VillageVisit& tribe){
-        if(phase==Remain&&std::abs(p.x+screen.camera-pos.x)<=15&&p.y<=pos.y&&p.y>=pos.y-48){
+        if(pointedAt(p,screen)){
             begin(hero,text,room,tribe);return true;
         }
         if(!busy())return false;
@@ -186,7 +192,7 @@ struct HermanVisit {
         return true;
     }
     void draw(Screen& s,bool summit,const Dialogue& text,const Actions& actions,const WalkMap* shore=nullptr)const{
-        bool moving=phase!=Conversation&&phase!=Remain&&phase!=FortGreeting&&phase!=FortComplaint;
+        bool moving=phase!=Conversation&&phase!=Remain&&phase!=GiftReply&&phase!=FortGreeting&&phase!=FortComplaint;
         Actor guest{castaway,pos,facing,{},age};
         if(moving){
             guest.path.push_back(goal);
@@ -206,11 +212,12 @@ struct HermanVisit {
             if(speaking&&text.current().text==lines.at("herman025B").front())guest.facing=Front;
         }
         guest.render(s,0,scale,depth,speaking);
-        if(phase!=Conversation&&phase!=FortGreeting&&phase!=FortComplaint)return;
+        if(phase!=Conversation&&phase!=FortGreeting&&phase!=FortComplaint&&phase!=GiftReply)return;
         if(!text.empty()){
             if(speaking)s.speech(text.current().text,pos.x-s.camera,pos.y-(summit?30:52*scale/255),14);
             return;
         }
+        if(phase==GiftReply)return;
         for(auto& c:layoutChoices(s,talk.options())){
             int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
             for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}

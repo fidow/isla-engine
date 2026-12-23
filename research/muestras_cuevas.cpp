@@ -214,10 +214,50 @@ static void sinking(){
     }
 }
 
+// Dos dibujos idénticos salvo el mensaje. La sonda coloca sobre el segundo
+// los píxeles de A422 y compara también los que deberían quedar despejados.
+static bool speech(){
+    int room,who,index,count;
+    Point feet;
+    std::string key;
+    if(!(std::cin>>room>>who>>feet.x>>feet.y>>key>>index>>count))return false;
+    auto line=lines.at(key).at(index);
+    auto draw=[&](std::u32string value){
+        auto screen=std::make_unique<Screen>(dock::scene.colors,dock::scene.mask,font);
+        Actor hero{guybrush,who==6?Point{124,98}:feet,Right};
+        Dialogue d;
+        d.say(who?Voice::Other:Voice::Player,std::move(value),who);
+        Actions actions;
+        if(room==39){
+            Catacombs maze;maze.left=4;maze.right=15;maze.side=0;maze.rebuild();
+            maze.draw(*screen,Location::Maze,hero,actions,d,0,false,{});
+        }else if(room==73||room==75){
+            FeatherPuzzle cargo;
+            cargo.draw(*screen,Location(room),hero,actions,d,0,false,{},{});
+        }else{
+            RootReturn home;
+            home.phase=room==70?RootReturn::CrewMenu:RootReturn::Arrival;
+            home.draw(*screen,hero,actions,d);
+        }
+        return screen;
+    };
+    auto actual=draw(line),expected=draw(U" ");
+    for(int i=0;i<count;++i){
+        int at,color;
+        if(!(std::cin>>at>>color)||at<0||at>=320*144||color<0||color>255)return false;
+        expected->pixels[at]=expected->palette[color];
+    }
+    int diff=0;
+    for(size_t i=0;i<actual->pixels.size();++i)diff+=actual->pixels[i]!=expected->pixels[i];
+    std::cout<<diff<<'\n';
+    return true;
+}
+
 int main(){
     std::string action;
     while(std::cin>>action){
         if(action=="detail"){if(!detail())std::cout<<"invalid\n";}
+        else if(action=="speech"){if(!speech())return 2;}
         else if(action=="gaze")portrait();
         else if(action=="handover")handover();
         else if(action=="lights")lights();

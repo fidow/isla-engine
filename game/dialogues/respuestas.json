@@ -8,6 +8,9 @@
   "open": [
     "No parece que se abra."
   ],
+  "lockedDoor": [
+    "Vaya.  Esta puerta parece estar cerrada."
+  ],
   "move": [
     "No lo puedo mover."
   ],

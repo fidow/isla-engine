@@ -1,5 +1,7 @@
 # La visita del sheriff y las fugas de la cárcel
 
+[Las despedidas de Otis y la lima al recargar](fidelidad/mirador.md#otis-y-la-lima).
+
 Los listados proceden de `src/salas/DISK_0003/LE/LF_0031/RO`. Los números 120 a 123 identifican opciones del guion. Su posición en pantalla puede variar al ocultarse otros temas. `python research/carcel.py --check --comparar` verifica el recorrido y contrasta las páginas de `game/dialogues/carcel.json` con `research/textos.json`.
 
 ## Luces, celdas y salida
@@ -145,6 +147,6 @@ LS 201 prepara al actor 4 con traje 13, voz 14 y escala 255. El objeto 418 recib
 
 En la ruta sin promesa, Esc permite terminar LS 208 desde la oferta de ayuda hasta el comentario del truco. Si Otis se está presentando o se ejecuta la rama con promesa, Esc avanza el diálogo en curso y conserva el resto de la secuencia.
 
-`Prison::advanceEscape` distingue los pasos de `breakHere` y las demoras de SC 67 y LS 208, convertidas a la mitad de pasos para el reloj de 30 Hz. Las distancias entre actores se aproximan mediante desplazamientos horizontales. Las órdenes de orientación, la simultaneidad de los mensajes y los movimientos requieren cotejo en ejecución. `research/grog.py` comprueba la secuencia de instrucciones, los intervalos del efecto 47 y las llamadas a SC 25 y SC 26. Los efectos 2 y 3 de la puerta de Otis se registran en esos dos guiones generales.
+[Prison](../game/rooms/carcel.hpp) emplea tres pasos de 30 Hz por cesión. Se comprobó que las demoras de 30, 60 y 120 unidades ocupan 18, 33 y 63 pasos. La ejecución de las dos órdenes de acercamiento de LS 208 dio (125,136) y (170,136). Se cotejaron las posiciones y orientaciones de Otis al marcharse por 413 desde ambos puntos de partida. La sincronía con los mensajes depende de cuándo se avance cada frase. [La prueba del grog](grog.py) comprueba la secuencia de instrucciones, los intervalos del efecto 47 y las llamadas a SC 25 y SC 26. Los efectos 2 y 3 de la puerta de Otis se registran en esos dos guiones generales.
 
 [Mediciones y pruebas de regresión de esta escena](fidelidad/pueblo.md#callejón-y-cárcel).

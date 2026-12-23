@@ -1,5 +1,7 @@
 # El arco de la calle alta y la reserva
 
+[Tiempo de cruce y seguimiento en el arco](fidelidad/mirador.md#29-y-199--seguimiento-texto-y-desplazamiento).
+
 Las referencias de [cobertura.csv](cobertura.csv) para la sala 34 corresponden a `src/salas/DISK_0003/LE/LF_0034/RO`. Los desplazamientos están en hexadecimal y las posiciones en píxeles de la sala.
 
 ## El recorrido y la cámara
@@ -35,8 +37,8 @@ El salto de la secuencia (0014–0016) y la despedida inicial (0945) confluyen e
 
 ## Correspondencia y límites
 
-[HighArch](../game/rooms/arco.hpp) determina el sector inicial a partir de la posición del protagonista. Una X menor que 320 corresponde al sector del jardín. En el cruce mueve la cámara hasta ocho píxeles por paso y espera tanto a la ruta como a la cámara. La [calle alta](../game/rooms/costa.hpp) detiene los transeúntes al pasar al sector occidental. Al completar las pruebas muestra al encargado con el traje 13, cambiando los índices locales 6 y 8 a 11 y 3 respectivamente.
+[HighArch](../game/rooms/arco.hpp) determina el sector inicial a partir de la posición del protagonista. Una X menor que 320 corresponde al sector del jardín. En el cruce mueve la cámara hasta ocho píxeles por ciclo de tres pasos y devuelve el control al llegar el personaje, aunque la cámara pueda seguir desplazándose. La [calle alta](../game/rooms/costa.hpp) detiene los transeúntes al pasar al sector occidental. Al completar las pruebas muestra al encargado con el traje 13, cambiando los índices locales 6 y 8 a 11 y 3 respectivamente.
 
 [Reservation](../game/dialogues/reserva.hpp) usa tres marcas para los bits 551, 552 y 553 y toma las frases de [callejon.json](../game/dialogues/callejon.json). La [partida](../game/partida.hpp) conserva el progreso con la etiqueta `RESERVE` y bloquea el guardado durante el cruce y la conversación.
 
-Las correspondencias son parciales. Queda contrastar la cadencia del desplazamiento de cámara y las esperas, la sincronización de los gestos y la equivalencia del salto de diálogo en cada fase.
+La [prueba de panorámicas](panoramas.py) coteja 1.120 ciclos del cruce. Las posiciones de inicio inyectadas aíslan la marcha y la cámara de la conversación con el encargado. No permiten contrastar el gesto ni el salto de diálogo en cada fase.

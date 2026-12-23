@@ -176,6 +176,7 @@ inline std::string saveGame(const Coast& game){
         if(shot.used||shot.placed||shot.rock!=123)
             out<<" SHOT "<<shot.used<<' '<<shot.placed<<' '<<shot.rock;
         const auto& guest=atlas.visitor;
+        if(atlas.fortSeen)out<<" FORTSEEN";
         if(guest.plazaSeen||guest.nearHead)out<<" PLAZAGUEST "<<guest.plazaSeen<<' '<<guest.nearHead;
         if(guest.beachSeen)out<<" SHOREVISIT";
         if(guest.fortReady)out<<" FORTVISIT "<<guest.talk.fortMet<<' '<<guest.fortDone;
@@ -198,6 +199,7 @@ inline std::string saveGame(const Coast& game){
         if(atlas.gate.pinchos.first)out<<" PINCHOS "<<atlas.gate.pinchos.first;
         out<<" HEAD "<<tribe.key<<' '<<atlas.gate.opened<<' '<<atlas.gate.mushrooms;
         auto& caves=atlas.caves;
+        if(tribe.keyReturned)out<<" KEYGIFT";
         if(tribe.visitedHall&&!atlas.gate.mushrooms)out<<" HALL";
         out<<" MAZE "<<tribe.guide<<' '<<caves.equipped<<' ';
         if(caves.legacySeed)out<<*caves.legacySeed;
@@ -231,6 +233,7 @@ inline std::string saveGame(const Coast& game){
         if(caves.reactions)out<<" DETAILS "<<caves.reactions<<' '<<caves.lastDetail;
         auto& nav=atlas.navigatorTalk;
         out<<" COLLAR "<<nav.memory<<' '<<nav.pleas<<' '<<nav.threats<<' '<<nav.worn;
+        if(nav.collarExplained)out<<" RETURNEDCOLLAR";
         out<<" GHOST "<<atlas.ghosts.caught<<' '<<atlas.ghosts.open;
         out<<" CARGO "<<atlas.cargo.feather<<' '<<atlas.cargo.tickles<<' '<<atlas.cargo.jug;
         auto& magnet=atlas.magnet;
@@ -917,6 +920,9 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                             }else if(shot.rock&&(!shot.placed||shot.rock<123||shot.rock>125))return {};
                             in>>std::ws;
                         }
+                        if(!in.eof()&&data.compare(size_t(in.tellg()),9,"FORTSEEN ")==0){
+                            in>>tag>>std::ws;atlas.fortSeen=true;
+                        }
                         if(!in.eof()&&data.compare(size_t(in.tellg()),11,"PLAZAGUEST ")==0){
                             auto& g=atlas.visitor;
                             if(!(in>>tag>>g.plazaSeen>>g.nearHead)||(g.nearHead&&(room!=12||g.plazaSeen)))return {};
@@ -1006,10 +1012,16 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                             }
                             if(!in.eof()){
                                 auto& gate=atlas.gate;
-                                if(!(in>>tag>>t.key>>gate.opened>>gate.mushrooms)||tag!="HEAD"
-                                  ||(t.key&&(!t.accepted||t.picker))||(gate.opened&&(!t.key||!gate.latched||room==69))
-                                  ||(gate.mushrooms&&!gate.opened))return {};
+                                if(!(in>>tag>>t.key>>gate.opened>>gate.mushrooms)||tag!="HEAD")return {};
                                 in>>std::ws;
+                                if(in.peek()=='K'){
+                                    if(!(in>>tag)||tag!="KEYGIFT"||!gate.opened||t.key||
+                                       !t.favor.knows(departure::VillageFavor::Promise))return {};
+                                    t.keyReturned=true;in>>std::ws;
+                                }
+                                if(((t.key||t.keyReturned)&&(!t.accepted||t.picker))||
+                                   (gate.opened&&((!t.key&&!t.keyReturned)||!gate.latched||room==69))||
+                                   (gate.mushrooms&&!gate.opened))return {};
                             }
                             if(!in.eof()){
                                 t.visitedHall=atlas.gate.mushrooms||room==65;
@@ -1134,6 +1146,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                     if(!(in>>tag>>nav.memory>>nav.pleas>>nav.threats>>nav.worn)
                                         ||tag!="COLLAR"||!nav.valid(t.guide))return {};
                                     in>>std::ws;
+                                    if(in.peek()=='R'){
+                                        if(!(in>>tag)||tag!="RETURNEDCOLLAR"||!nav.allowed())return {};
+                                        nav.collarExplained=true;in>>std::ws;
+                                    }
                                     if(!in.eof()){
                                         auto& g=atlas.ghosts;
                                         if(!(in>>tag>>g.caught>>g.open)||tag!="GHOST"||(g.caught&&!t.guide)||(g.open&&!nav.allowed()))return {};

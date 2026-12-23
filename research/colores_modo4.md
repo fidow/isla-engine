@@ -1,5 +1,7 @@
 # Colores de entrada en modo 4
 
+[Ramas de paleta y límite de activación](fidelidad/mirador.md#33--fondos-color-e-iluminación).
+
 `python research/colores_modo4.py` lee los bloques EN de los ocho discos y coteja sus instrucciones con los listados y [la tabla editable](../game/colores_modo4.json). En 68 salas aparecen 189 llamadas a `RoomColor`. Cada una va precedida de una comparación de la variable 49 con 4 y un salto de seis bytes si la comparación falla. Se conservan el orden y los dos argumentos de cada llamada. Las claves del JSON son las 68 salas físicas y una variante de la sala 58.
 
 ## El claro 215

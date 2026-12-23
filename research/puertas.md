@@ -1,5 +1,7 @@
 # Puertas y orden Usar
 
+[Aviso de SC 25 al abrir las puertas de la choza y el vestíbulo](fidelidad/mirador.md#puertas-cerradas-y-condición-de-depuración).
+
 En la sala de archivo 10, SC 31 toma el objeto indicado o el objeto actual si el argumento es cero. En 000A consulta su estado. Si vale uno encola Cerrar (2) en 0010. Si está cerrado encola Abrir (1) en 0019. La implementación resuelve el verbo justo al llegar y pasa la acción al mismo código que atiende la orden explícita. Así no se eluden las condiciones de la sala ni se activa automáticamente Ir a.
 
 Se cotejó el desplazamiento de cada llamada con la tabla de verbos de su objeto. Las quince entradas siguientes admiten Usar (8).
@@ -18,7 +20,7 @@ Se cotejó el desplazamiento de cada llamada con la tabla de verbos de su objeto
 
 En la cara exterior 303 también apuntan a 005B Empujar (6) y Tirar (7). El motor guarda el cierre de la choza separado del estado de aceptación para que la entrada vuelva a estar disponible al abrirla.
 
-Quedan por contrastar el sonido de la choza, el tiempo entre órdenes y las clases que regulan el acceso antes de entregar el ídolo. En la sala 43 el motor solo representa la llamada al instructor. Las pruebas de pueblo y depuración cubren la interacción y el guardado. La prueba web `tests/usar_puerta.py` acciona ambos lados de la puerta de la tienda.
+La [prueba de las puertas](puertas_cerradas.py) incluye las clases que regulan el acceso antes de entregar el ídolo. Termina antes de reproducir el sonido y de resolver la pausa hasta la siguiente orden. En la sala 43 se ha [comprobado también Cerrar](fidelidad/duelos.md#puerta-y-clase-de-esgrima). Las pruebas de pueblo y depuración cubren la interacción y el guardado. La prueba web `tests/usar_puerta.py` acciona ambos lados de la puerta de la tienda.
 
 ## El mostrador y la puerta de la tienda
 

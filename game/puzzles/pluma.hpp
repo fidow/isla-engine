@@ -1,6 +1,7 @@
 #pragma once
 #include "game/cinematics/brillo.hpp"
 #include "game/cinematics/sonidos_barco.hpp"
+#include "game/dialogues/respuestas.hpp"
 
 namespace lookout::departure {
 struct FeatherPuzzle {
@@ -21,7 +22,8 @@ struct FeatherPuzzle {
     static void enter(Actor& h,L& room,L next,Point at,Direction facing){
         room=next;
         h.path.clear();h.pose=0;h.facing=facing;
-        h.pos=nearest(findRoom(int(next))->map,at).point;
+        auto& map=findRoom(int(next))->map;
+        h.pos=(here(next)?scriptFloor(map,at):nearest(map,at)).point;
     }
     const Hotspot* hit(L l,Point p,bool near)const{
         for(auto& o:findRoom(int(l))->objects){
@@ -44,7 +46,8 @@ struct FeatherPuzzle {
                 order=pending==760||pending==761||pending==782?Verb::Walk:pending==784?Verb::Open:Verb::Look;
                 item=0;
             }
-            p=o->approach;
+            // CAE2 ajusta la rampa del pasadizo 782 a (74,104).
+            p=scriptFloor(findRoom(int(l))->map,o->approach).point;
         }
         h.walk(findRoom(int(l))->map,p);
     }
@@ -58,9 +61,18 @@ struct FeatherPuzzle {
             return;
         }
         switch(id){
-        case 760:if(walk)enter(h,room,L::Hull,{74,98},Right);break;
-        case 761:if(walk)enter(h,room,L::GhostDeck,{385,122},Left);break;
-        case 782:if(walk)enter(h,room,L::Bunks,{267,103},Left);break;
+        case 760:case 761:case 782:
+            // OC 760 y 761 comparten la respuesta. OC 782, al otro lado,
+            // termina en silencio. Solo la escalera admite también Usar.
+            h.facing=id==760?Right:Left;
+            if(order==Verb::Open||order==Verb::Close){
+                if(id!=782)say("crewOpening");
+            }else if(order==Verb::Walk||(id==761&&order==Verb::Use)){
+                if(id==760)enter(h,room,L::Hull,{74,98},Right);
+                else if(id==761)enter(h,room,L::GhostDeck,{385,122},Left);
+                else enter(h,room,L::Bunks,{267,103},Left);
+            }else refusal(d,order);
+            break;
         case 762:
             if(take&&tickles==2)jug=true;
             else if(look||order==Verb::Open||order==Verb::Close)say("crewJug",look?2:order==Verb::Open?0:1);
@@ -70,7 +82,7 @@ struct FeatherPuzzle {
         case 765:if(look||take)say("crewBottle",take?1:0);break;
         case 776:if(look)say("hullPigs");break;
         case 777:case 778:case 779:
-            if(look)say("hullBirds");
+            if(look)say("hullBirds",id==779?1:0);
             else if(order!=Verb::Walk){chicken=id;animation=Clock::cycles(7);}
             break;
         case 780:if(take)feather=true;else if(look)say("hullFeather",2);break;
@@ -136,7 +148,7 @@ struct FeatherPuzzle {
             constexpr Point birds[]={{174,111},{185,123},{213,115}};
             auto p=birds[chicken-777];
             s.speech(lines.at("hullCluck")[(Clock::cycles(7)-animation)/cycle],p.x-s.camera,p.y,11);
-        }else if(!d.empty())s.speech(d.current().text,h.pos.x-s.camera,h.pos.y-48,15);
+        }else if(!d.empty())s.actorSpeech(d.current().text,h.pos,15);
         else if(!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},h.pos.x<120));
     }
 };

@@ -8,6 +8,34 @@ from analizar import ROOT,unpack
 from bloques import index_disks,require
 
 DS=0x197b0
+
+
+def dock_limits(width):
+    """Ejecuta LS 201 desde ambas salidas y recorre todas las X tras la primera cesión."""
+    from panoramas import Script,disks
+    script=Script()
+    script.pan(0,0,0,width-320)
+    for off,value in ((0x4f74,width//8),(0x4f78,33),(0x5be8,33),(0x7732,1)):
+        script.w(off,value)
+    code=disks()[33,'LS_0201'][2][7:]
+    require(len(code)==0x77 and code[-1]==0xa0,'LS 201')
+    result={}
+    for entry,pc,first,last in ((308,0x18,160,160),(566,0x49,712,848)):
+        for x in range(width):
+            script.w(0x3d1c,entry)
+            # Cambiar solo el stop final por una última cesión visible.
+            script.install(201,code[:-1]+b'\x80')
+            script.dispatch()
+            require((script.read(0x6006),script.read(0x7752),script.read(0x7754))==(pc,first,last),entry)
+            script.next_cycle()
+            script.w(0x3d1c,x)
+            script.dispatch()
+            point=script.read(0x6006)
+            require(point in (pc,len(code)),(entry,x,point))
+            result[entry,x]=(script.read(0x7752),script.read(0x7754),entry if point==pc else 0)
+    return result
+
+
 def measure(pans,dock=False,wide_room=None):
     code,_=unpack((ROOT/'MONKEY/MONKEY.EXE').read_bytes())
     records=index_disks(ROOT/'MONKEY')
@@ -53,15 +81,15 @@ def measure(pans,dock=False,wide_room=None):
         require(run(0x865e,0x86ea)==0x86ea,'entrada')
         require(read(0x4e5f)%256==2 and read(0x4ecf)%256==1,'seguimiento')
         if dock:
+            limits=dock_limits(width)
             for gate,first,last in ((0,0,688),(308,0,0),(566,552,688)):
                 for left in range(first,last+1,8):
                     for active in (0,1):
                         for x in range(width):
-                            west=gate==308 and 160<=x<=308
-                            east=gate==566 and 566<=x<=726
-                            word(0x7752,712 if east else 160)
-                            word(0x7754,160 if west else 848)
-                            yield (gate,left,active,x),advance(left,active,x)+(gate if east or west else 0,)
+                            low,high,remaining=limits.get((gate,x),(160,width-160,0))
+                            word(0x7752,low)
+                            word(0x7754,high)
+                            yield (gate,left,active,x),advance(left,active,x)+(remaining,)
             return
         for left in range(0,width-319,8):
             for active in (0,1):

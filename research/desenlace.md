@@ -1,5 +1,7 @@
 # Del altar a los créditos
 
+[Píxeles y tiempos de SC 127, 129 y 134](fidelidad/mirador.md#81--cartelas-camarote-y-créditos).
+
 [Interrupción de 927, persecución y turnos de reacción](fidelidad/finales.md#boda-vuelos-y-combate). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
 
 El código de game/cinematics/desenlace.hpp utiliza recursos generados desde los PNG y JSON del proyecto. Las claves de game/dialogues/desenlace.json conservan los desplazamientos de cada texto. No se consulta el ejecutable ni se ejecutan los guiones originales durante la partida.
@@ -110,15 +112,15 @@ Al cargar o quitar el silencio, el sintetizador reconstruye las notas activas, l
 
 ### Tarjetas de SC 127
 
-SC 135 espera 60 unidades después del último mensaje y llama a SC 127 sin argumentos. SC 127 carga la sala 0 y espera 30 unidades en negro antes de la primera tarjeta. La ruta normal salta a 007E y omite la rama opcional que reproduce Var[92]. Las dieciséis duraciones de game/creditos.json coinciden con las esperas originales a 30 pasos por segundo. Hay 15 pasos de negro entre tarjetas.
+SC 135 espera 60 unidades después del último mensaje y llama a SC 127 sin argumentos. SC 127 carga la sala 0 y espera 30 unidades en negro antes de la primera tarjeta. La ruta normal salta a 007E y omite la rama opcional que reproduce Var[92]. Las dieciséis duraciones de game/creditos.json conservan el valor nominal a 30 pasos por segundo. Para cada espera se consume un ciclo más al llegar a cero. Hay 18 pasos de negro entre tarjetas.
 
 | Paso desde la entrada en SC 127 sin saltos | Tarjeta | Suceso |
 |---|---|---|
-| 15 | 1 | Aparece el título por primera vez. Continúa la música del retrato. |
-| 2.595 | 13 | Vuelve el título. En la rama de disco fijo, 0A94 inicia Var[76], tema 100. |
-| 2.940 | 16 | Empieza el aviso final. El tema 100 continúa en bucle. |
+| 18 | 1 | Aparece el título por primera vez. Continúa la música del retrato. |
+| 2.670 | 13 | Vuelve el título. En la rama de disco fijo, 0A94 inicia Var[76], tema 100. |
+| 3.033 | 16 | Empieza el aviso final. El tema 100 continúa en bucle. |
 
-El aviso se muestra 60 unidades. Tras borrarlo, las esperas de 30, 60 y 30 unidades dejan la pantalla en negro. El salto de 0BA2 a 0B53 repite indefinidamente el aviso sin detener la música. En el motor equivale a 30 pasos visibles y 60 ocultos.
+El aviso se muestra 60 unidades. Tras borrarlo, las esperas de 30, 60 y 30 unidades dejan la pantalla en negro. El salto de 0BA2 a 0B53 repite indefinidamente el aviso sin detener la música. En el motor equivale a 33 pasos visibles y 69 ocultos.
 
 `python research/retrato.py` verifica la llamada musical, la espera de la capa 289, la secuencia de tarjetas y el aviso final. `python research/temas.py --check` comprueba la rama de partituras, las frecuencias y las posiciones en los cambios de tema y de vuelta. La prueba web tests/audio_retrato.py cubre la carga de las preguntas y la reanudación tras quitar el silencio.
 

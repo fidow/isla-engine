@@ -188,9 +188,10 @@ struct Catacombs {
         if(searchTicks>=sound)return searchTicks-sound;
         return std::max(0,searchTicks-1);
     }
-    bool handlingGuide()const{return stowDelay||searchTicks||handTicks;}
+    bool collarWarning=false;
+    bool handlingGuide()const{return collarWarning||stowDelay||searchTicks||handTicks;}
     void putAway(){
-        turn={};equipped=false;headPose=headTick=0;strideTick=-1;watchHall=false;
+        turn={};equipped=collarWarning=false;headPose=headTick=0;strideTick=-1;watchHall=false;
         hintDelay=stowDelay=searchTicks=handTicks=turnTicks=0;
     }
     int indication(Point pos,bool moving=false)const{
@@ -214,6 +215,10 @@ struct Catacombs {
         if(!turnTicks)equipped=true;
     }
     bool guideStep(L room,Actor& hero,Dialogue& text){
+        if(collarWarning){
+            if(text.empty()){collarWarning=false;useGuide(room,hero,text);}
+            return true;
+        }
         if(turnTicks){
             if(--turnTicks%Clock::cycles(1)==0){
                 hero.facing=isla::WalkCycle::turnToward(hero.facing,Right);
@@ -823,8 +828,10 @@ struct Catacombs {
         hero.render(s,0,scale,area.depth,!text.empty(),equipped?&navigator:nullptr,
                     pose,0,guideTime(pose,hero));
         if(pan)return;
-        if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-48,text.current().voice==Voice::Other?6:15);
-        else{
+        if(!text.empty()){
+            if(text.current().voice==Voice::Player)s.actorSpeech(text.current().text,hero.pos,15);
+            else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-48,6);
+        }else{
             actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gone),{4,4,4,14});
         }
     }

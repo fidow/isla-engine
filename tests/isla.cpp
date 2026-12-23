@@ -8,6 +8,8 @@
 using namespace lookout;
 #define CHECK(x) do { if(!(x)){std::cerr<<"Error linea "<<__LINE__<<" "<<#x<<"\n";std::exit(1);} } while(0)
 
+#include "entregas_isla.hpp"
+
 static void walk(Coast& game,Point target,Location expected,int steps=560){
     game.click(target);
     for(int tick=0;tick<steps;++tick){
@@ -1902,6 +1904,7 @@ static void cuartoActo(){
     for(int roomId:{59,43,32,83})std::cout<<Finale::venue(roomId).camera()<<'\n';
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--entregas-isla"){checkIslandGifts();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--prologo-vga"){prologueTrace();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--cuarta-parte"){cuartoActo();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entradas-plaza"){plazaEntries(true);return 0;}
@@ -1944,6 +1947,7 @@ int main(int argc,char** argv){
     checkPlazaNames();
     checkPlazaVisit();
     checkHerman();
+    checkIslandGifts();
     checkFlights(game.screen);
     checkRetries(game.screen);
     checkPortrait(game.screen);

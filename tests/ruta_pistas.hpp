@@ -121,11 +121,19 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             const auto& lines=lookout::departure::lines.at("mazeDirections");
             int message=-1;
             for(int side:{Left,Right,Front,Back}){
-                model->pixels.fill(0);
-                model->speech(lines.at(side),160,100,15);
-                if(visible(frame,*model,144)){
+                // A422 ajusta las líneas al espacio disponible a ambos lados.
+                // Probar cada reparto distinto sin leer la posición de Guybrush.
+                std::vector<std::u32string> previous;
+                for(int center=159;center<=240;++center){
+                    auto rows=model->speechLines(lines.at(side),Screen::fixedSpeechWidth(center));
+                    if(rows==previous)continue;
+                    previous=std::move(rows);
+                    model->pixels.fill(0);
+                    model->actorSpeech(lines.at(side),{center,106},15);
+                    if(!visible(frame,*model,144))continue;
                     r.check(message<0,"La pista debe indicar un solo lado");
                     message=side;
+                    break;
                 }
             }
             r.check(message>=0&&(result<0||message==result),"Contrastar la pista de inventario");

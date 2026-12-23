@@ -1,5 +1,7 @@
 # Regreso al muelle desde el primer plano
 
+[Promesa, objeto 439 y retorno a la panorámica](fidelidad/mirador.md#165--promesa-y-regreso-del-muelle).
+
 La [transición por bloques](efecto_muelle.md) se selecciona antes de ejecutar la salida del primer plano.
 
 La llegada desde el vestíbulo se documenta en [los interrogatorios de la sala 53](fidelidad/pueblo.md#interrogatorios-del-vestíbulo). LS 217 conserva la pregunta con el apellido equivocado, los cuatro desenlaces de las excusas y el giro antes de salir hacia el muelle. Las respuestas 122 y 123 comparten frase.
@@ -34,7 +36,7 @@ La bajada normal del mirador 38 o del capítulo 96 usa la entrada 435 con destin
 
 [Coast](../game/rooms/costa.hpp) borra el estado anterior al cambiar de sala. Al terminar la salida del primer plano registra la coordenada de llegada en [DockCamera](../game/cinematics/muelle.hpp) y aplica el límite inmediatamente. La [partida](../game/partida.hpp) guarda `DOCK 308` o `DOCK 566` mientras el protagonista siga en la franja. Una partida anterior sin etiqueta usa el seguimiento normal. Se rechazan entradas incompatibles con la posición guardada.
 
-La cobertura de EN y LS 201 es parcial. El motor calcula el encuadre en cada paso y queda por comparar su cadencia con el original. Esta asociación no acredita los cambios de paleta, el reinicio del objeto 439 ni la precarga de LS 203.
+El [ensayo de cámara](camara_actor.md#muelle) ejecuta LS 201 desde las dos entradas y comprueba la liberación de los límites antes del seguimiento. Las restricciones, los bordes y la activación del seguimiento coinciden en 213.696 casos. El [estado de 439 y su rectángulo](fidelidad/mirador.md#29-y-165--transeúntes-salidas-y-objetos) se comprueban aparte.
 
 ## Música del reencuentro y del juramento
 
@@ -81,7 +83,7 @@ La visita de la sala 42 inicia SC 46 directamente para dos actores concretos. La
 
 [DockPasser](../game/rooms/transeunte_muelle.hpp) reproduce el recorrido a petición con **F8 → Mêlée → 2** y **F8 → I → 7 → F8**. El encuadre temporal de cámara en 688 permite verlo sin mover al protagonista. El depurador elige un traje y el sentido con un generador independiente del tránsito de las calles. La cámara temporal y el bloqueo de órdenes son decisiones del depurador. No son instrucciones de LS 200.
 
-Las coordenadas de 437 y 436 se proyectan al mapa de navegación en (715, 132) y (1020, 113). Se usan pasos de hasta cuatro píxeles horizontales y uno vertical a 30 Hz y tres pasos por cesión. Falta comparar la cadencia con DOS. El control de puerta y los efectos 2 y 3 se comparten con el manejo por el jugador.
+Las coordenadas de 437 y 436 se proyectan al mapa de navegación en (715, 132) y (1020, 113). Se usan límites de (8,2) por ciclo de tres pasos. La [sonda de la panorámica](panoramas.py), grupo D, compara con el original las posiciones en los 49 y 51 ciclos de los dos recorridos. El control de puerta y los efectos 2 y 3 se comparten con el manejo por el jugador.
 
 [LS 200](../src/salas/DISK_0001/LE/LF_0033/RO/LS_0200.sc) recibe el actor en `Local[0]` y sortea el sentido con `getRandomNr(1)`. Si encuentra 437 cerrada, usa [SC 25](../src/salas/DISK_0001/LE/LF_0010/SC_0025.sc) y [SC 26](../src/salas/DISK_0001/LE/LF_0010/SC_0026.sc) sobre la pareja 437 y 322. Con la puerta ya abierta omite ambas llamadas y las cesiones asociadas.
 

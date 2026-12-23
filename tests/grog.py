@@ -248,8 +248,9 @@ with sync_playwright() as pw:
     load(31,90,128)
     press('t')
     click(54,91)
+    # La primera charla de LS 202 ya pasó y tenemos la nota. La conversación
+    # vuelve directamente a las opciones, donde Escape cerraría el menú.
     page.wait_for_timeout(600)
-    press('Escape')
     snap('grog-news')
     press('3')
     press('Escape')

@@ -155,6 +155,7 @@
   "crack73": [
     "Es horripilante y no pienso seguir."
   ],
+  "fortPath": ["La senda acaba aquí."],
   "fortCannonLook": [
     "Está oxidado.",
     "No creo que funcione."
@@ -278,11 +279,14 @@
     "Es una botella de grog fantasmal.",
     "Creo que prefiero guardarla."
   ],
+  "crewOpening": [
+    "Sólo es una apertura, no hay puerta."
+  ],
   "crewSleeping": [
     "Parece estar frito."
   ],
   "dockReturn005C": [
-    "Vaya, ciertamente, ha sido más fácil que viajar a Monkey Island."
+    "Vaya, ciertamente, ha sido más fácil que viajar a Monkey Island™."
   ],
   "dockReturn00A7": [
     "¿Dónde se habrá metido Toothrot?",
@@ -592,7 +596,7 @@
   ],
   "friends01D1": [
     "Vaya, eso estaría muy bien, pero intento conseguir  que me lleven a la boda en Mêlée",
-    "Island."
+    "Island™."
   ],
   "friends0235": [
     "De todas formas, íbamos en esa dirección.",
@@ -643,7 +647,8 @@
     "No creo que sea buena idea."
   ],
   "hullBirds": [
-    "Parecen pollos."
+    "Parecen pollos.",
+    "Parecen pollos"
   ],
   "hullCluck": [
     "C",
@@ -740,6 +745,10 @@
     "No se abre.",
     "Ya está cerrada."
   ],
+  "navigatorOpen": ["No creo que funcionase bien si lo hiciese."],
+  "navigatorPush": ["Preferiría meterme con algien de mi tamaño."],
+  "navigatorUnavailable": ["No puedo sacar eso aquí."],
+  "navigatorCollar": ["Mejor pongo el collar en la misma posición en la que la tenían los nativos."],
   "navigatorSearch": [
     "A ver...",
     "Creo que ésto no está detectando nada de momento."
@@ -787,7 +796,7 @@
     "Extremadamente desagradable.",
     "Repugnante, pero aún así, estoy atraído por eso.",
     "De hecho, ésto no está tan mal.",
-    "Hmmm...  Sabes, me están cayendo simpáticas algunas de éstas cosas.",
+    "Hmmm…  Sabes, me están cayendo simpáticas algunas de éstas cosas.",
     "¡Cómo mola!",
     "¡Alucinante!",
     "¡Guay!",
@@ -1485,6 +1494,8 @@
     "O es una representación penetrante de la inutilidad del hombre^",
     "^o es un tronco con un par de rocas."
   ],
+  "villageLocked": ["ESO bastará."],
+  "villageWaiting": ["Creo que están esperando que les de algo."],
   "villageArrest": [
     "Quizás te comamos, o quizás no.",
     "Lo tendremos que consultar con el nutricionista del pueblo.",
@@ -1568,6 +1579,11 @@
     "Podría ser una trampa.",
     " "
   ],
+  "hermanGiftScope": ["No, gracias, ya tengo uno.", "Ojalá lo pudiese encontrar."],
+  "hermanGiftOther": ["¿Qué demonios voy a hacer con eso?"],
+  "hermanGiftMoney": ["El dinero no sirve de mucho aquí."],
+  "hermanGiftNotes": ["Ya he leído tantos memos como para que me duren toda la vida."],
+  "hermanGiftOars": ["No gracias, tengo el mío aunque alguien me lo tiró a un abismo."],
   "hermanMints": [
     "¡Vaya, CARAMELOS DE MENTA!",
     "Esto es lo que más echo de menos de la civilización."
@@ -1623,6 +1639,8 @@
   "villageKey": [
     "Parece un bastoncillo gigante."
   ],
+  "villageTakeKey": ["Ah, la llave del Gran Mono.", "Muchas gracias."],
+  "villageKeepKey": ["Porque no te quedas con eso de momento."],
   "villageRejectGuide": ["Gracias, pero ya tenemos el nuestro."],
   "villageRejectEnough": ["No podríamos aceptarlo.  Nos has dado tantas cosas ya."],
   "villageRejectCompass": [
