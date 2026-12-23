@@ -150,8 +150,10 @@ def speech():
         code = records[25, script][2]
         durations = []
         for i, (text, x) in enumerate(zip(lines[key], centers, strict=True)):
-            # El signo 0F tras el nombre se cuenta aunque no esté en la fuente de Isla.
-            raw = text.replace('\n',' ').encode('cp850').replace(b'Monkey Island!', b'Monkey Island\x0f!')
+            # La marca ™ corresponde a 0F. DOS vuelve a ajustar las filas
+            # desde los espacios del guion, sin los saltos de presentación.
+            encoded = text.replace('™', chr(15)).encode('cp850')
+            raw = encoded.replace(b'\n', b' ')
             require(raw in code, (script, i))
             glyphs.clear()
             cpu.mem_write(DS+0x5108, pack('<H', x))
@@ -162,7 +164,7 @@ def speech():
             cpu.mem_write(DS+0x2fd2, raw+b'\0')
             run(0xa422, 0xa4f2)
             wrapped = bytes(cpu.mem_read(DS+0x2fd2, len(raw)))
-            require(wrapped.replace(b'\x0f', b'').replace(b'\r', b'\n') == text.encode('cp850'), (script,i,wrapped))
+            require(wrapped.replace(b'\r', b'\n') == encoded, (script,i,wrapped))
             require(word(0x5978)==60+len(glyphs)*3, (script,i))
             durations.append((word(0x5978)+5)//6*3)
         yield durations

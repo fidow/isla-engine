@@ -24,7 +24,7 @@ struct InventorySlot {
         return p.x>=(origin.x==261?255:origin.x)&&p.x<end&&p.y>=origin.y&&p.y<origin.y+height;
     }
 };
-struct ActionColors { int verb=2,selected=11,title=11,hover=14; };
+struct ActionColors { int verb=2,selected=11,title=3,hover=14,issued=11; };
 struct Actions {
     Verb selected=Verb::Walk;
     Point cursor{-1,-1};
@@ -33,6 +33,8 @@ struct Actions {
     std::function<bool(int)> allowed;
     std::function<std::optional<Verb>(int)> suggest;
     int inventoryId=0;
+    // SC 4 guarda la frase enviada mientras SC 2 acerca al actor.
+    std::u32string issued;
     static Point origin(int index){
         constexpr int x[]={2,48,100};
         return {x[index/4],153+9*(index%4)};
@@ -62,7 +64,8 @@ struct Actions {
             auto& btn=verbs[i];
             screen.label(btn.label,origin(i),hit(cursor)==i?colors.hover:hint==btn.verb?14:selected==btn.verb?colors.selected:colors.verb);
         }
-        screen.label(title,{(320-screen.textWidth(title))/2,144},colors.title);
+        if(!issued.empty())title=issued;
+        screen.label(title,{(320-screen.textWidth(title))/2,144},issued.empty()?colors.title:colors.issued);
     }
     void draw(Screen& screen,const Hotspot* obj,ActionColors colors={})const{
         int id=inventoryTarget.empty()?(obj?obj->id:0):inventoryId;

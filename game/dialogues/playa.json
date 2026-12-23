@@ -333,10 +333,10 @@
   ],
   "favor0552": [
     "¿Aquí?",
-    "¿En Monkey Island?"
+    "¿En Monkey Island™?"
   ],
   "favor0573": [
-    "Somos los únicos seres que vivimos en Monkey Island."
+    "Somos los únicos seres que vivimos en Monkey Island™."
   ],
   "favor05AE": [
     "Bueno, los únicos seres civilizados."
@@ -810,7 +810,7 @@
     "Creo que está un poco mareado y confuso."
   ],
   "memo0": [
-    "`A los caníbales de Monkey Island:`",
+    "`A los caníbales de Monkey Island™:`",
     "`Ruego dejen de tocar esto.`",
     "`Está equilibrado con precisión.`",
     "`--Herman Toothrot`"
@@ -827,7 +827,7 @@
     "`Te rogamos una vez más que abrevies tus actividades nocturnas en la zona de la Cabeza de Mono Sagrada.`",
     "¡Hay personas decentes que intentan dormir!`",
     "`Rogamos reduzca el nivel de sonido.`",
-    "`--Los Caníbales de Monkey Island`",
+    "`--Los Caníbales de Monkey Island™`",
     "`P.D.--`",
     "`¡Vimos como te llevabas a una mujer con chal allí abajo!`"
   ],
@@ -842,7 +842,7 @@
     "`Al pirata fantasma LeChuck:`",
     "`Protestamos por tu 'adquisición' de nuestra anti-raíz vudú.`",
     "Sabemos que es peligrosa para ti y tu tripulación, ¡pero nos la has robado!`",
-    "`--Los Caníbales de Monkey Island`"
+    "`--Los Caníbales de Monkey Island™`"
   ],
   "memo5": [
     "`Herman--`",
@@ -1083,7 +1083,7 @@
     "¡Debo darme prisa en rescatar a la Gobernadora y salir cuanto antes de aquí!"
   ],
   "pondTalk0": [
-    "He venido para rescatar a la Gobernadora de Mêlée Island."
+    "He venido para rescatar a la Gobernadora de Mêlée Island™."
   ],
   "pondTalk1": [
     "Soy un poderoso pirata."
@@ -1606,7 +1606,7 @@
   ],
   "villageIntro1": [
     "Es un plátano lo que llevas en el bolsillo ¿O estás\ncontento de vernos?",
-    "¡Tienes mucha cara al venir a robar a los célebres\ncaníbales de Monkey Island!",
+    "¡Tienes mucha cara al venir a robar a los célebres\ncaníbales de Monkey Island™!",
     "¡¿Sois caníbales?!",
     "Pues, sí.",
     "Aunque últimamente hemos intentado no comer carne\ncruda.",
@@ -1730,7 +1730,7 @@
     "Deberíamos llevarlo al Gran Mono.",
     "Sí, estoy de acuerdo.",
     "Estamos muy agradecidos por este regalo.",
-    "Si alguna vez necesitas algo en Monkey Island, dínoslo."
+    "Si alguna vez necesitas algo en Monkey Island™, dínoslo."
   ],
   "villageWait": [
     "Obviamente, no tienes nada para nosotros."

@@ -49,7 +49,25 @@ with sync_playwright() as pw:
     assert len(set(options.crop((10,164,309,194)).getdata()))>1
     key('3')
     for _ in range(3):key('Escape')
-    page.wait_for_timeout(2600)
+    # SC 102 vuelve al exterior para la réplica del portavoz. Comprueba los
+    # píxeles del texto antes de saltar su retirada y actuar en la choza.
+    assets=root/'assets'
+    glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+    phrase=json.loads((root/'game/dialogues/playa.json').read_bytes())['villageLocked'][0]
+    ink=tuple(bytes.fromhex(json.loads((assets/'palettes/0025.json').read_bytes())[12]))
+    x=206-sum(glyphs[c]['w'] for c in phrase)//2
+    points=[]
+    with Image.open(assets/'fonts/1.png') as atlas:
+        for c in phrase:
+            g=glyphs[c]
+            points.extend((x+g['x']+i,74+g['y']+j) for j in range(g['h']) for i in range(g['w'])
+                          if atlas.getpixel((g['u']+i,g['v']+j)))
+            x+=g['w']
+    for _ in range(24):
+        locked=snap('aldea-cerrojo',debug=True)
+        if all(locked.getpixel(point)==ink for point in points):break
+    else:raise AssertionError('No se vio la réplica del cerrojo')
+    key('Escape')
     hut=snap('aldea-choza',debug=True)
     key('p')
     tap(96,128)

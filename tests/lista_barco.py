@@ -28,7 +28,7 @@ def label(text,x,y,color):
 
 def command(text):
     width=sum(glyphs[ch]['w'] for ch in text)
-    return label(text,(320-width)//2,144,11)
+    return label(text,(320-width)//2,144,3)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

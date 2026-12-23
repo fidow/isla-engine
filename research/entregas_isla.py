@@ -123,8 +123,10 @@ def main():
     text(head, 0x88, 0, 'navigatorPush')
     crack = load(18, 'EN')
     require(crack[0x10:0x19] == bytes.fromhex('930100014f040802ff'), 'traje 79')
+    deck = load(77, 'SC_0069')
+    require(deck[:6] == bytes.fromhex('9301000133ff'), 'traje 51')
     draw = load(25, 'SC_0107')
-    for suit in (1, 79):
+    for suit in (1, 79, 51):
         cpu.mem_write(DS+0x7730, pack('<H', suit))  # Resultado de getActorCostume.
         jump(5, 0x2a if suit == 1 else 0xc)
     bit(357, 1)

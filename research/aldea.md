@@ -2,6 +2,8 @@
 
 Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#poblado).
 
+La [sonda de entregas](entregas_isla.py) comprueba [las ofertas a los grupos 972 y 310, la captura y la llave](fidelidad/isla.md#entregas-y-respuestas-de-inventario).
+
 ## Entrada desde el norte
 
 OC 78 de la sala 6 lleva a la entrada 308 de la sala 25. El punto (569,104) se proyecta en (551,107). La marcha a (506,133) dura 27 ciclos. Con la bienvenida, LS 214 cede una vez en 0006 y en 003C cambia el destino a (437,136). Se alcanza en 34 ciclos contando el primero. El cambio de orden conserva la zona y la posición alcanzadas.

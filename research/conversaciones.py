@@ -22,6 +22,22 @@ def cases(records, missing=None):
     strings = set()
     for path in (ROOT/'game/dialogues').rglob('*.json'):
         strings.update(texts(json.loads(path.read_bytes())))
+    # Estas páginas deben coincidir en su propia clave y en su propia rama.
+    # En SC 161 la carta 0370 conserva la mayúscula y omite la marca.
+    playa = json.loads((ROOT/'game/dialogues/playa.json').read_bytes())
+    callejon = json.loads((ROOT/'game/dialogues/callejon.json').read_bytes())
+    checked = {
+        (20,'SC_0161',0x003d,1): playa['memo0'][0],
+        (20,'SC_0161',0x02d3,2): playa['memo2'][4],
+        (20,'SC_0161',0x0370,1): playa['memo3'][0],
+        (20,'SC_0161',0x048b,4): playa['memo4'][3],
+        (20,'SC_0165',0x0098,1): playa['pondTalk0'][0],
+        (25,'LS_0202',0x00e1,1): playa['villageIntro1'][1].replace('\n',' '),
+        (25,'LS_0205',0x019d,1): playa['villageThanks'][12],
+        (25,'LS_0213',0x0552,2): playa['favor0552'][1],
+        (25,'LS_0213',0x0573,1): playa['favor0573'][0],
+        (32,'LS_0200',0x054e,1): callejon['meet054E'][0],
+    }
     total = Counter()
     seen = set()
     rooms = set()
@@ -49,6 +65,9 @@ def cases(records, missing=None):
                     total['control']+=1
                     continue
                 text = page.decode('cp850').replace(chr(15),'™')
+                address = room,path.stem,at-skip,number
+                if address in checked:
+                    require(checked.pop(address)==text, address)
                 # El glifo DOS 60h coincide en imagen y avance con el de 22h.
                 variants = (text,text.replace(chr(96),'"'),text.replace('^','…'))
                 if not any(value in strings for value in variants):
@@ -63,6 +82,7 @@ def cases(records, missing=None):
                 seen.add(page)
                 rooms.add(room)
                 yield 160,106,0,15 if actor==1 else 7,page
+    require(not checked, list(checked))
     print(dict(total),len(seen),'únicas',len(rooms),'salas')
 
 

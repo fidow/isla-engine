@@ -2,6 +2,8 @@
 
 [Resultados por prueba de marcha, guía, detalles, paletas y sorteos](fidelidad/finales.md#laberinto-y-guía). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
 
+La [sonda de entregas](entregas_isla.py) comprueba [las órdenes de OC 311, la restricción por traje y la devolución del collar](fidelidad/isla.md#entregas-y-respuestas-de-inventario).
+
 Ejecuta `python research/laberinto.py` para regenerar `research/laberinto.json` a partir de los guiones ya extraídos. El fichero de investigación describe capas, posiciones en píxeles, zonas transitables y puntos de entrada. El juego utiliza las variantes editables de game/rooms/laberinto.json. La generación de recursos lee ese archivo y las imágenes sin necesitar las fuentes DOS.
 
 ## Entrada

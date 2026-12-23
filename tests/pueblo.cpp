@@ -1302,6 +1302,17 @@ static void checkOfficeEffects(){
     }
 }
 static void checkBrokenVase(const Coast& foyer){
+    Kitchen kitchen;
+    auto seed=kitchen.bubbleSeed;
+    int seen=0;
+    for(int repeat=0;repeat<64;++repeat){
+        const int choice=isla::drawSeeded(seed,5);
+        const int delay=3*(choice+1);
+        CHECK(kitchen.bubble()&&kitchen.bubbleDelay==delay);
+        for(int tick=1;tick<delay;++tick)CHECK(!kitchen.bubble());
+        seen|=1<<choice;
+    }
+    CHECK(seen==31);
     auto visit=loadGame(saveGame(foyer));
     CHECK(visit&&visit->location==Location::Foyer&&visit->estateState.vase&&!visit->estateState.raided);
     auto returnPoint=visit->hero.pos;
@@ -1318,8 +1329,8 @@ static void checkBrokenVase(const Coast& foyer){
     visit->click({17,124});
     CHECK(visit->pending&&visit->pending->id==380);
     for(int tick=0;tick<150&&visit->pending;++tick)visit->step();
-    CHECK(!visit->pending&&visit->pourTicks==30);
-    for(int left=30;left>0;--left){
+    CHECK(!visit->pending&&visit->pourTicks==33);
+    for(int left=33;left>0;--left){
         CHECK(visit->pourTicks==left&&visit->talk.pages.empty());
         CHECK(!visit->effects.playing(sounds::effect0067)&&visit->effects.playing(sounds::effect0048));
         CHECK(saveGame(*visit).empty());

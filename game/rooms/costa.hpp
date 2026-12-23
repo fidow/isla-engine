@@ -74,6 +74,7 @@ class Coast : public Mirador {
         else arrive(Location::Bridge,bridge::approach635,{78,136});
     }
     void clearSentence(){
+        actions.issued.clear();
         pending=nullptr;
         shipTargetFirst=false;
         pendingAction=actions.selected=Verb::Walk;
@@ -285,6 +286,7 @@ class Coast : public Mirador {
     }
     bool inIntro()const{return !freeWalk&&!openingScene.done();}
     void selectVerb(Verb verb){
+        actions.issued.clear();
         spadeSelected=false;
         food.selected=-1;
         actions.selected=verb;
@@ -1042,7 +1044,7 @@ class Coast : public Mirador {
             return;
         }
         if(!secondary&&actions.selected==Verb::Use&&(location==Location::Plaza||location==Location::Sanctuary)
-           &&cabin.page>=0&&cabin.page<=luggagePage&&cabin.page!=fruitPage&&islandIds[cabin.page][row]){
+           &&!(cabin.page==3&&row==4)&&cabin.page>=0&&cabin.page<=luggagePage&&cabin.page!=fruitPage&&islandIds[cabin.page][row]){
             landing.selectedItem=islandIds[cabin.page][row];
             return;
         }
@@ -1180,15 +1182,18 @@ class Coast : public Mirador {
                 auto verb=secondary?Verb::Look:actions.selected;
                 if(verb==Verb::Push||verb==Verb::Pull)departure::CrackPuzzle::say(landing.text,"navigatorPush");
                 else if(verb==Verb::Open&&caves.equipped)departure::CrackPuzzle::say(landing.text,"navigatorOpen");
-                else if(aboardGhost(location)||(verb==Verb::Close&&!caves.equipped)){
+                else if((verb==Verb::Open||verb==Verb::Use)&&!caves.equipped&&
+                        (location==Location::Crack||aboardGhost(location))){
+                    // EN 18 y SC 69. Los trajes 79 y 51 impiden iniciar SC 107.
+                    departure::CrackPuzzle::say(landing.text,"navigatorUnavailable");
+                }else if(aboardGhost(location)||(verb==Verb::Close&&!caves.equipped)){
                     actions.selected=Verb::Walk;return;
                 }
                 else if(verb==Verb::Look&&!caves.equipped&&location!=Location::Maze)
                     landing.atlas.navigatorTalk.examine();
                 else if(verb==Verb::Use||verb==Verb::Close||!caves.equipped){
                     auto& nav=landing.atlas.navigatorTalk;
-                    if(!caves.equipped&&location==Location::Crack)departure::CrackPuzzle::say(landing.text,"navigatorUnavailable");
-                    else if(!caves.equipped&&nav.worn&&
+                    if(!caves.equipped&&nav.worn&&
                             !(location==Location::Cliff&&caves.restricted(hero.pos))){
                         nav.worn=false;
                         if(!nav.collarExplained){
@@ -1560,7 +1565,7 @@ class Coast : public Mirador {
     // LS 215 tarda 60 unidades a 60 Hz. SC 65 comienza al terminar el vertido.
     void pourBarrel(int container){
         pourTarget=container;
-        pourTicks=30;
+        pourTicks=ScriptClock::delay(60);
         hero.pose=11;
         effects.stop(sounds::effect0067);
         effects.play(sounds::effect0048);
@@ -2746,10 +2751,13 @@ public:
     bool commandTarget(int id,bool second)const{
         if(actions.selected==Verb::Talk){
             if(id==332&&(cookTalk.memory&12)==12)return false;
-            return talkTargets.contains(id)||id==7||id==972;
+            return talkTargets.contains(id)||id==7;
         }
-        if(actions.selected==Verb::Give&&second)
+        if(actions.selected==Verb::Give&&second){
+            // EN 28, 0047. El cocinero conserva OC 332, sin la clase de entrega.
+            if(id==332&&barTalk.memory.allTrials())return false;
             return giftTargets.contains(id)||id==7||(id==2&&location==Location::Grove);
+        }
         return true;
     }
     Actions islandActions()const{return islandActions(islandBag(),islandSelection());}
@@ -3017,7 +3025,10 @@ public:
     int missingRoom=0,chapterTicks=0;
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
-    void key(char code){trackInventory([&]{handleKey(code);});}
+    void key(char code){
+        trackInventory([&]{handleKey(code);});
+        if(actions.selected!=Verb::Walk||house.birdVerb>=0)actions.issued.clear();
+    }
     bool readingDocument()const{return supplies.reading||vendor.viewing||vendor.mapMoving();}
     void advanceVendor(bool skipping=false){
         if(skipping)vendor.skip();
@@ -3075,7 +3086,7 @@ public:
             return;
         }
         if(onIsland()){
-            if(landing.mintTicks)return;
+            if(landing.beforeReply())return;
             auto& visitor=landing.atlas.visitor;
             if(visitor.busy()){
                 if(visitor.talk.active&&code>='1'&&code<='9')visitor.talk.choose(code-'1',landing.text);
@@ -3265,7 +3276,11 @@ public:
         food.usingItem=-1;
         pending=nullptr;
     }
-    void click(Point p,bool secondary=false){trackInventory([&]{handleClick(p,secondary);});}
+    void click(Point p,bool secondary=false){
+        actions.issued.clear();
+        trackInventory([&]{handleClick(p,secondary);});
+        if(!pending&&!landing.pending)actions.issued.clear();
+    }
     void handleClick(Point p,bool secondary){
         if(dockPasser.active())return;
         if(readingDocument()){closeDocument();return;}
@@ -3315,7 +3330,7 @@ public:
             return;
         }
         if(onIsland()){
-            if(landing.mintTicks||landing.giftTicks||landing.atlas.fortHint)return;
+            if(landing.beforeReply())return;
             auto& tribe=landing.atlas.tribe;
             auto& nav=landing.atlas.navigatorTalk;
             if(landing.text.empty()&&actions.selected==Verb::Give&&landing.selectedItem&&!secondary&&
@@ -3372,7 +3387,19 @@ public:
                ((islandList&&!weddingRoom(location)&&p.y>=152&&p.x>=149)||
                 (p.y>=153&&Actions::hit(p)<0)))inspectIsland(p,secondary);
             else if(p.y<144&&p.x>=0&&p.y>=0&&!secondary&&!mapRegion(location)&&!landing.busy()&&darkLook(actions.selected))return;
-            else landing.click(p,secondary,hero,actions,screen.camera,location);
+            else if(p.y<144&&!mapRegion(location)&&!landing.busy()){
+                auto phrase=islandActions();
+                landing.click(p,secondary,hero,actions,screen.camera,location);
+                if(landing.pending){
+                    phrase.selected=landing.order;
+                    if(auto current=findRoom(int(location))){
+                        for(auto& obj:current->objects)if(obj.id==landing.pending){
+                            actions.issued=phrase.sentence(obj.name,phrase.firstItem,phrase.link);
+                            break;
+                        }
+                    }
+                }
+            }else landing.click(p,secondary,hero,actions,screen.camera,location);
             return;
         }
         if(crossing.busy()){advancePassage(secondary);return;}
@@ -3510,6 +3537,13 @@ public:
             return;
         }
         pending=hit(p);
+        if(pending&&!secondary&&actions.selected==Verb::Give&&selectedItem()!=-1&&
+           pending->id==332&&!commandTarget(pending->id,true)){
+            // Sin destinatario SC 4 conserva el primer objeto y espera otro clic.
+            pending=nullptr;
+            return;
+        }
+        if(pending&&!secondary)actions.issued=commandTitle();
         shipTargetFirst=false;
         if(location==Location::Bar&&!barTalk.memory.allTrials()){
             if(pending&&pending->id==323)service.waitBehindCurtain();
@@ -3587,6 +3621,15 @@ public:
             else pendingAction=Verb::Walk;
         }
         if(pending&&darkLook(pendingAction))return;
+        if(pending&&secondary){
+            Actions phrase;
+            phrase.selected=pendingAction;
+            actions.issued=phrase.sentence(pending->name);
+        }
+        if(pending&&pending->id==486&&house.birdPanel()){
+            int choice=secondary?0:house.birdVerb;
+            if(choice>=0)actions.issued=hook::lines.at("birdVerbs").at(choice)+U" "+pending->name;
+        }
         if(location==Location::HighStreet)trail.order(pending?pending->id:0,pendingAction);
         actions.selected=Verb::Walk;
         if(location==Location::House){
@@ -3696,6 +3739,7 @@ public:
         const auto previous=location;
         const int remaining=talk.pages.remainingPages();
         trackInventory([&]{advanceScene();});
+        if(!pending&&!landing.pending)actions.issued.clear();
         if(!followsHero())return;
         if(location==Location::Dock){
             if(dockPasser.active()||plunge.active()||voyage.active()){
@@ -4269,7 +4313,7 @@ public:
             int chosen=islandSelection();
             auto panel=islandActions(bag,chosen);
             landing.draw(screen,hero,panel,location);
-            if(!landing.mintTicks&&!landing.atlas.shot.busy()&&!landing.atlas.water.busy()&&!landing.atlas.fortBusy()&&!landing.atlas.visitor.busy()&&!landing.atlas.art.busy()&&!landing.atlas.telescope.busy()&&location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&landing.text.empty()){
+            if(!landing.beforeReply()&&!landing.atlas.shot.busy()&&!landing.atlas.water.busy()&&!landing.atlas.fortBusy()&&!landing.atlas.visitor.busy()&&!landing.atlas.art.busy()&&!landing.atlas.telescope.busy()&&location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&landing.text.empty()){
                 bool cave=departure::CaveLighting::underground(location);
                 if(!weddingRoom(location)){
                     screen.label(islandList?U"Páginas":U"Lista",{2,189},cave?12:14);

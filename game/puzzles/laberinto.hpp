@@ -832,7 +832,7 @@ struct Catacombs {
             if(text.current().voice==Voice::Player)s.actorSpeech(text.current().text,hero.pos,15);
             else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-48,6);
         }else{
-            actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gone),{4,4,4,14});
+            actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gone),{4,4,4,14,12});
         }
     }
     void hint(Screen& s,Point from)const{

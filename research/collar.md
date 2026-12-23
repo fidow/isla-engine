@@ -2,6 +2,8 @@
 
 [Medidas de los ojos, la entrega del collar y el cambio de traje](fidelidad/finales.md#laberinto-y-guía). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
 
+La [sonda de entregas](entregas_isla.py) comprueba [la devolución del collar al sacar la cabeza y los bits 357 y 555](fidelidad/isla.md#entregas-y-respuestas-de-inventario).
+
 Evidencias de los archivos extraídos en src/salas. El hito 40 cubre el diálogo, permiso y equipamiento. El hito 41 añade el efecto de SC_0138, el embarque y la huida. La duración del efecto y el movimiento de los actores son aproximados.
 
 ## Conversación

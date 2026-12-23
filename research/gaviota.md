@@ -55,6 +55,6 @@ En [Kitchen](../game/rooms/cocina.hpp), `approach` comprueba el umbral de 170 y 
 
 EN y EX tienen cobertura parcial. El motor gestiona los recursos de sonido y los guiones de forma distinta a las operaciones de carga y liberación de la sala original.
 
-[Kitchen](../game/rooms/cocina.hpp) usa un generador independiente para el ambiente. Multiplica el valor de 0 a 4 por tres pasos de motor y aplica un mínimo de un paso para evitar repeticiones dentro del mismo fotograma. [Coast](../game/rooms/costa.hpp) da prioridad al tablón y a las fases de vuelo sobre el ambiente, corta el efecto 67 al verter, lo reinicia al terminar y detiene los efectos 67 y 70 al abandonar la cocina.
+[Kitchen](../game/rooms/cocina.hpp) usa un generador independiente para el ambiente. Las [cinco pausas de LS 201](fidelidad/cocina.md) duran 3, 6, 9, 12 o 15 pasos según el sorteo de 0 a 4. [Coast](../game/rooms/costa.hpp) da prioridad al tablón y a las fases de vuelo sobre el ambiente, corta el efecto 67 al verter, lo reinicia al terminar y detiene los efectos 67 y 70 al abandonar la cocina.
 
 `flight` reproduce la elevación y el ciclo de trayectorias. La marca `flap` dispara el sonido al comienzo de cada tramo de LS 208–210. Al aterrizar, `air` vuelve a cero antes de la espera de seis pasos de `landed`. `depart` conserva la espera inicial de 15 pasos, los siete cambios de dirección separados por diez pasos y los siete pasos en la pose 7. La cobertura es parcial. Se ha seguido la rama de la tarjeta 3 y queda contrastar la cadencia con la reproducción original.

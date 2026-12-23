@@ -33,6 +33,8 @@ static void checkIslandGifts(){
         game->click({521-game->screen.camera,115});
         for(int i=0;i<100&&!land.giftTicks;++i)game->step();
         CHECK(land.giftTicks==12&&land.text.empty()&&saveGame(*game).empty());
+        game->key('u');game->click({111,47});
+        CHECK(game->actions.selected==Verb::Walk&&!land.pending);
         for(int i=0;i<12;++i){
             CHECK(land.text.empty()&&(game->hero.pose==10)==(i>=6));
             game->step();
@@ -64,7 +66,14 @@ static void checkIslandGifts(){
         game->draw();item(*game,Verb::Give,3,3);
         CHECK(game->landing.selectedItem==277);
         game->click({355-game->screen.camera,116});
-        for(int i=0;i<160&&game->landing.text.empty();++i)game->step();
+        for(int i=0;i<160&&tribe.phase!=VillageVisit::ShowingGift;++i)game->step();
+        CHECK(tribe.phase==VillageVisit::ShowingGift);
+        for(int i=0;i<12;++i){
+            CHECK(tribe.key&&!tribe.keyReturned&&game->landing.text.empty());
+            CHECK((game->hero.pose==10)==(i<6));
+            if(i>=6)CHECK(tribe.gesturing==-1);
+            game->step();
+        }
         CHECK(tribe.key!=opened&&tribe.keyReturned==opened&&!tribe.guide);
         phrase(game->landing.text,opened?"villageTakeKey":"villageKeepKey",5);
         game->step();
@@ -109,10 +118,15 @@ static void checkIslandGifts(){
         auto& t=game->landing.atlas.tribe;
         t.encounters=count;t.west=false;t.begin(VillageVisit::March);
         game->hero.path.clear();game->hero.pos=village::approach303;
-        for(int i=0;i<160&&game->location==Location::Village&&t.phase!=VillageVisit::LockDoor;++i)game->step();
+        for(int i=0;i<160&&t.phase!=VillageVisit::EnterHut;++i)game->step();
+        CHECK(t.phase==VillageVisit::EnterHut&&saveGame(*game).empty());
+        auto landing=game->hero.pos;
+        for(int i=0;i<6;++i){game->draw();CHECK(game->hero.pos==landing);game->step();}
+        for(int i=0;i<160&&t.phase!=VillageVisit::LockDoor;++i)game->step();
+        CHECK(t.phase==VillageVisit::LockDoor&&saveGame(*game).empty());
+        for(int i=0;i<15;++i){game->draw();CHECK(game->landing.text.empty());game->step();}
         if(count<=4){
-            CHECK(t.phase==VillageVisit::LockDoor&&saveGame(*game).empty());
-            for(int i=0;i<36;++i){CHECK(game->landing.text.empty());game->step();}
+            for(int i=0;i<21;++i){CHECK(game->landing.text.empty());game->step();}
             game->draw();
             CHECK(game->screen.camera==0);
             phrase(game->landing.text,"villageLocked",5);
@@ -155,17 +169,28 @@ static void checkIslandGifts(){
         auto legacy=loadGame(state);
         CHECK(legacy&&!legacy->landing.atlas.navigatorTalk.collarExplained);
     }
-    {
-        auto game=create(destinations[CrackStart]);
+    for(auto scene:{CrackStart,GhostStart,BunksStart,HullStart,CaptainStart}){
+        auto game=create(destinations[scene]);
+        auto& atlas=game->landing.atlas;
+        atlas.tribe.guide=true;
+        auto worn=atlas.navigatorTalk.worn;
+        for(auto verb:{Verb::Use,Verb::Open}){
+            item(*game,verb,3,4);
+            phrase(game->landing.text,"navigatorUnavailable",0);
+            CHECK(!atlas.caves.handlingGuide()&&atlas.navigatorTalk.worn==worn);
+        }
+    }
+    for(auto scene:{EarStart,GateStart}){
+        auto game=create(destinations[scene]);
         game->landing.atlas.tribe.guide=true;
         item(*game,Verb::Use,3,4);
-        phrase(game->landing.text,"navigatorUnavailable",0);
-        CHECK(!game->landing.atlas.caves.handlingGuide());
+        CHECK(!game->landing.selectedItem&&game->landing.atlas.caves.handlingGuide());
     }
     {
         auto game=create(destinations[JungleStart]);
         auto& land=game->landing;
         land.atlas.enter(game->hero,game->location,Location::Fort,Atlas::Foot,{225,127},land.visit);
+        game->key('u');CHECK(game->actions.selected==Verb::Walk);
         for(int i=0;i<3;++i){CHECK(land.text.empty()&&land.busy());game->step();}
         phrase(land.text,"fortPath",0);
         auto state=saveGame(*game);

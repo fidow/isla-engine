@@ -2,6 +2,8 @@
 
 Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#santuario-y-cabeza).
 
+La [sonda de entregas](entregas_isla.py) comprueba [la devolución de la llave según el estado de la boca 156](fidelidad/isla.md#entregas-y-respuestas-de-inventario).
+
 Las referencias a los guiones proceden de la copia local y de `src/salas/DISK_0006/LE/LF_0012` y `LF_0069`. Las posiciones son hexadecimales. Los números de guion local se interpretan en la sala activa.
 
 ## Camino hasta SC91

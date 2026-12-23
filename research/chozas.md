@@ -2,6 +2,8 @@
 
 Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#poblado).
 
+La [sonda de entregas](entregas_isla.py) comprueba [la réplica del cerrojo y las seis capturas de SC 102](fidelidad/isla.md#entregas-y-respuestas-de-inventario).
+
 La referencia es LF_0025 del disco 8. Los objetos 957 y 959–962 comparten los verbos 9 y 10. En la primera visita, LS 211 asigna la clase 134, incrementa la variable 288 y elige una de cinco frases. En las siguientes, 0009 da una respuesta para Mirar. Los objetos desvían Ir a cuando ya tienen la clase 134. El objeto 963 comparte ambos verbos. Consulta la variable 288 tras la primera frase y añade una segunda si se ha visitado alguna de las otras cinco chozas. Nunca incrementa el contador.
 
 VillageVisit::inspectHut usa una marca por choza. La cantidad de marcas activas sustituye a la variable 288. HUTS es opcional entre GIFT y FAVOR y contiene un entero entre 0 y 31. Los guardados anteriores empiezan sin marcas. Las zonas de los actores conservan prioridad sobre los fondos. La habitación de invitados sigue siendo una sala distinta.

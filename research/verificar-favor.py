@@ -14,7 +14,7 @@ for script, suffix in [('LS_0213',''), ('LS_0216','Again'), ('OC_0310','Look')]:
     for line in (base/(script+'.sc')).read_text('utf8').splitlines():
         if 'Text(' not in line:
             continue
-        pages = [ast.literal_eval('b'+v).decode('cp850').replace(chr(15),'').replace('^','…')
+        pages = [ast.literal_eval('b'+v).decode('cp850').replace(chr(15),'™').replace('^','…')
                  for v in re.findall('"[^"]*"',line)]
         if not ''.join(pages).strip():
             continue

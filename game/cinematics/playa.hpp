@@ -34,6 +34,7 @@ struct Landing {
     bool mintsGiven=false;
     int mintTicks=0;
     int giftTicks=0,hermanItem=0;
+    bool beforeReply()const{return giftTicks||mintTicks||atlas.fortHint;}
     // SC 93. Las ofertas sin intercambio dejan la propiedad intacta.
     void offerHerman(Actor& hero,Location room){
         hermanItem=selectedItem;selectedItem=pending=0;hero.path.clear();
@@ -104,7 +105,7 @@ struct Landing {
     Dialogue text;
     Actor animal{monkey,{90,90},Right,{}};
     Actor guest{castaway,{90,90},Right,{}};
-    bool busy()const{return giftTicks||atlas.fortHint||mintTicks||atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.blockedTicks||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
+    bool busy()const{return beforeReply()||atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.blockedTicks||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
     void say(std::string key){
         for(auto& page:lines.at(key))text.say(Voice::Other,page);
     }
@@ -135,7 +136,7 @@ struct Landing {
         selectedItem=0;
         if(atlas.tribe.phase==VillageVisit::WaitGift)atlas.tribe.clock=isla::ScriptClock::delay(1200);
         if(atlas.tribe.phase==VillageVisit::Escape)atlas.tribe.skipEscape=true;
-        if(atlas.tribe.phase==VillageVisit::LockDoor)atlas.tribe.skipDoor=true;
+        if(atlas.tribe.phase==VillageVisit::EnterHut||atlas.tribe.phase==VillageVisit::LockDoor)atlas.tribe.skipDoor=true;
         if(!gap.busy())gap.selected=0;
         if(!visit.locked())visit.offer=GroveVisit::None;
         if(stage==Flight)enter(Title);
@@ -157,7 +158,7 @@ struct Landing {
         return nullptr;
     }
     void click(Point p,bool secondary,Actor& hero,Actions& actions,int camera,Location where){
-        if(mintTicks||giftTicks||atlas.fortHint)return;
+        if(beforeReply())return;
         if(!text.empty()){text.advance();return;}
         if(atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.magnet.busy()||atlas.ghosts.busy()||atlas.cargo.busy())return;
         if(stage==Buried&&p.x>=0){enter(Rise);return;}
@@ -226,7 +227,7 @@ struct Landing {
             auto obj=atlas.tribe.hit(where,p);
             if(obj&&obj->id==294&&(atlas.notes&64))obj=nullptr;
             order=obj&&secondary?atlas.tribe.prefer(obj->id):actions.selected;
-            bool recipient=obj&&(obj->id==972||obj->id==7)&&order==Verb::Give;
+            bool recipient=obj&&(obj->id==310||obj->id==7)&&order==Verb::Give;
             if(recipient&&!selectedItem)order=Verb::Talk;
             if(!recipient&&!(obj&&order==Verb::Use&&selectedItem==88))selectedItem=0;
             actions.selected=Verb::Walk;
@@ -394,8 +395,8 @@ struct Landing {
             }
             if(id==294&&(order==Verb::Look||order==Verb::Take)){
                 if(!(atlas.notes&64))atlas.collect(where,text);
-            }else if(id==972&&order==Verb::Give&&selectedItem&&selectedItem!=860)
-                atlas.tribe.answerGift(hero,selectedItem,atlas.gate.opened,text);
+            }else if(id==310&&order==Verb::Give&&selectedItem&&selectedItem!=860)
+                atlas.tribe.showGift(hero,selectedItem,atlas.gate.opened);
             else atlas.tribe.interact(id,order,hero,where,text,visit,atlas.home.withHerman);
             selectedItem=0;
             return;
@@ -474,6 +475,7 @@ struct Landing {
         if(sunTurn&&!--sunTurn&&where==Location::River&&hero.path.empty()&&hero.facing==Left)
             hero.facing=Front;
         if(giftTicks){
+            ++hero.tick;
             if(!--giftTicks)hermanAnswer(hero,where);
             else if(giftTicks==isla::ScriptClock::cycles(2)){hero.pose=10;hero.tick=0;}
             return;
@@ -554,7 +556,7 @@ struct Landing {
                 }
                 if(atlas.caves.guideStep(where,hero,text))break;
                 if(atlas.caves.pan){atlas.caves.advanceCamera(hero,nullptr,atlas.tribe.guide);break;}
-                if(where==Location::Village&&atlas.tribe.hostGestures())
+                if(where==Location::Village&&atlas.tribe.hostGestures()&&(text.empty()||atlas.tribe.gesturing>=0))
                     atlas.tribe.idleGesture([&](int count){return atlas.caves.pick(count);});
                 if(auto* entry=where==Location::Village&&atlas.entryWalk?&*atlas.entryWalk:nullptr;
                    atlas.tribe.step(hero,where,text,pending,entry)){
@@ -663,7 +665,7 @@ struct Landing {
             return;
         }
         if(VillageVisit::here(where)){
-            atlas.tribe.draw(s,where,hero,actions,text,tick,atlas.notes&64);return;
+            atlas.tribe.draw(s,where,hero,actions,text,tick,atlas.notes&64,beforeReply());return;
         }
         if(Atlas::handles(where)){
             atlas.draw(s,hero,where,actions,gap,visit,text,tick);return;

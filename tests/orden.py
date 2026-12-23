@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         page.click('#save')
         return page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
 
-    def check(name,text,selected=False):
+    def check(name,text,selected=False,title=3):
         width=sum(glyphs[ch]['w'] for ch in text)
         expected=set(ink(text,(320-width)//2,144))
         item=set(ink(shovel,261,171))
@@ -53,7 +53,7 @@ with sync_playwright() as pw:
             with Image.open(BytesIO(png)) as image:
                 frame=image.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
             actual={(x,y) for y in range(144,153) for x in range(320)
-                    if frame.getpixel((x,y))==palette[11]}
+                    if frame.getpixel((x,y))==palette[title]}
             if actual==expected and all(frame.getpixel(p)==palette[14 if selected else 11] for p in item):
                 (root/f'build/orden-{name}.png').write_bytes(png)
                 print(text,len(actual),flush=True)
@@ -82,5 +82,14 @@ with sync_playwright() as pw:
     check('mirar',f'Mirar {keeper}')
     canvas.hover(position=point(270,175))
     check('inventario',f'Mirar {shovel}')
+    # SC 12 usa la tinta 3 al mover el puntero. Al enviar la orden, SC 4
+    # pasa a 11 y conserva el destino mientras Guybrush se acerca a la puerta.
+    page.keyboard.press('o')
+    canvas.hover(position=point(75,109))
+    check('puerta',f'Abrir {objects[401]}')
+    canvas.click(position=point(75,109))
+    canvas.hover(position=point(30,50))
+    check('en-curso',f'Abrir {objects[401]}',title=11)
+    check('ejecutada','Ir a')
     assert not errors,errors
     browser.close()

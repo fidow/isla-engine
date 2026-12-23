@@ -1,4 +1,91 @@
+static void checkCursorOrders(){
+    auto game=std::make_unique<Coast>();
+    game->key('v');
+    auto& screen=game->screen;
+    screen.palette=store::scene.colors;
+    auto reference=std::make_unique<Screen>(screen);
+    auto label=[&](std::u32string_view title,int color){
+        reference->pixels.fill(0);
+        reference->label(title,{(320-reference->textWidth(title))/2,144},color);
+        CHECK(std::equal(reference->pixels.begin()+144*320,reference->pixels.begin()+153*320,
+                         screen.pixels.begin()+144*320));
+    };
+    for(bool cave:{false,true}){
+        Actions panel;
+        auto colors=cave?ActionColors{4,4,4,14,12}:ActionColors{};
+        screen.pixels.fill(0);panel.drawCommand(screen,U"Mirar puerta",colors);
+        label(U"Mirar puerta",cave?4:3);
+        panel.issued=U"Abrir puerta";
+        screen.pixels.fill(0);panel.drawCommand(screen,U"Ir a",colors);
+        label(U"Abrir puerta",cave?12:11);
+    }
+    game->location=Location::Store;
+    game->hero.pos={232,135};game->hero.path.clear();screen.camera=0;
+    game->key('o');game->click({75,109});
+    CHECK(game->pending&&game->pending->id==401&&game->actions.issued==U"Abrir puerta");
+    game->actions.cursor={30,50};
+    game->step();
+    CHECK(game->actions.issued==U"Abrir puerta");
+    for(int t=0;t<270&&game->pending;++t)game->step();
+    CHECK(!game->pending&&game->actions.issued.empty());
+    game->location=Location::Bar;
+    game->actions.selected=Verb::Give;
+    CHECK(game->commandTarget(332,true));
+    game->barTalk.memory.trials.fill(tavern::Progress::Acquired);
+    CHECK(!game->commandTarget(332,true));
+    game->actions.selected=Verb::Talk;
+    CHECK(game->commandTarget(332,false));
+    game->cookTalk.memory=12;
+    CHECK(!game->commandTarget(332,false));
+    game->location=Location::Village;
+    CHECK(!game->commandTarget(972,false)&&game->commandTarget(310,false));
+    game->actions.selected=Verb::Give;
+    CHECK(game->commandTarget(972,true)&&game->commandTarget(310,true));
+    game->location=Location::Grove;
+    CHECK(game->commandTarget(2,true));
+    game->location=Location::Village;
+    CHECK(!game->commandTarget(2,true));
+
+    auto& home=game->house;
+    game->location=Location::House;
+    home.phase=hook::House::Phase::Door;
+    CHECK(game->suggestedVerb(486)==Verb::Open);
+    home.phase=hook::House::Phase::Bird;
+    auto bird=home.hit({375,80});
+    CHECK(bird&&bird->id==486&&!game->suggestedVerb(486));
+    auto& labels=hook::lines.at("birdVerbs");
+    screen.palette=reference->palette=hook::scene.colors;
+    game->actions.cursor={215,80};
+    for(int selected=0;selected<12;++selected){
+        home.birdVerb=selected;
+        screen.pixels.fill(0);reference->pixels.fill(0);
+        home.birdActions(screen,game->actions,bird);
+        for(int i=0;i<12;++i)
+            reference->label(labels.at(i),Actions::origin(i),i==0?14:i==selected?11:2);
+        CHECK(std::equal(reference->pixels.begin()+153*320,reference->pixels.end(),
+                         screen.pixels.begin()+153*320));
+        label(labels.at(selected)+U" "+bird->name,3);
+    }
+    auto gym=debug::create(debug::destinations[debug::Map]);
+    CHECK(gym);
+    debug::grant(*gym,6);
+    CHECK(gym->location==Location::GymInside&&gym->suggestedVerb(713)==Verb::Open);
+    auto door=[&](bool secondary=false){
+        gym->draw();gym->click({40,86},secondary);
+        for(int i=0;i<120&&(gym->pending||!gym->hero.path.empty());++i)gym->step();
+    };
+    door(true);
+    CHECK(gym->training.doorOpen&&!gym->suggestedVerb(713));
+    gym=loadGame(saveGame(*gym));
+    CHECK(gym&&gym->training.doorOpen&&!gym->suggestedVerb(713));
+    gym->key('c');door();
+    CHECK(!gym->training.doorOpen&&gym->suggestedVerb(713)==Verb::Open);
+    gym->key('o');door();door();
+    CHECK(gym->location==Location::Gym&&gym->suggestedVerb(592)==Verb::Close);
+}
+
 static void checkStanObjects(){
+    checkCursorOrders();
     using namespace shipyard;
     // EX de 34, 0013–0027. Solo corta la partitura al cargar la sala 63.
     for(Location place:{Location::HighStreet,Location::Street}){

@@ -151,14 +151,14 @@ struct House:BranchDialogue {
     void birdActions(Screen& s,const Actions& actions,const Hotspot* obj)const{
         const auto& labels=lines.at("birdVerbs");
         int hover=Actions::hit(actions.cursor);
-        for(int i=0;i<12;++i){
-            s.label(labels.at(i),Actions::origin(i),hover==i?14:birdVerb==i?11:2);
-            if(birdVerb==i){
-                auto title=labels.at(i);
-                if(obj)title+=U" "+obj->name;
-                s.label(title,{(320-s.textWidth(title))/2,144},11);
-            }
-        }
+        // Tras retirar la clase 6, la entrada 90 de OC 486 sugiere el verbo 18.
+        int hint=obj&&obj->id==486?0:-1;
+        for(int i=0;i<12;++i)
+            s.label(labels.at(i),Actions::origin(i),hover==i||hint==i?14:birdVerb==i?11:2);
+        auto title=birdVerb>=0?labels.at(birdVerb):std::u32string(verbs[int(Verb::Walk)].label);
+        if(obj&&!obj->name.empty())title+=U" "+obj->name;
+        if(!actions.issued.empty())title=actions.issued;
+        s.label(title,{(320-s.textWidth(title))/2,144},actions.issued.empty()?3:11);
     }
     // LS 207. Huir por el túnel y hacer retroceder la cámara comparten la despedida.
     enum class Retreat { CatchUp, Challenge, Accuse, Retort, Door, Last, Farewell, Open };

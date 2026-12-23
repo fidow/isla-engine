@@ -12,6 +12,7 @@ assets=root/'assets'
 lines=json.loads((root/'game/dialogues/herman.json').read_bytes())
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0001.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+glyphs.setdefault('…',glyphs['^'])  # Mismo glifo de ocho píxeles que en recursos.py.
 atlas=Image.open(assets/'fonts/1.png')
 suit=json.loads((assets/'animations/0075.json').read_bytes())
 herman=palette[suit['palette'][13]]

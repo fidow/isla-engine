@@ -1014,7 +1014,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                 auto& gate=atlas.gate;
                                 if(!(in>>tag>>t.key>>gate.opened>>gate.mushrooms)||tag!="HEAD")return {};
                                 in>>std::ws;
-                                if(in.peek()=='K'){
+                                if(!in.eof()&&in.peek()=='K'){
                                     if(!(in>>tag)||tag!="KEYGIFT"||!gate.opened||t.key||
                                        !t.favor.knows(departure::VillageFavor::Promise))return {};
                                     t.keyReturned=true;in>>std::ws;
@@ -1146,7 +1146,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                     if(!(in>>tag>>nav.memory>>nav.pleas>>nav.threats>>nav.worn)
                                         ||tag!="COLLAR"||!nav.valid(t.guide))return {};
                                     in>>std::ws;
-                                    if(in.peek()=='R'){
+                                    if(!in.eof()&&in.peek()=='R'){
                                         if(!(in>>tag)||tag!="RETURNEDCOLLAR"||!nav.allowed())return {};
                                         nav.collarExplained=true;in>>std::ws;
                                     }

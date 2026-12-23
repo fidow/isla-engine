@@ -264,7 +264,7 @@ struct Kitchen {
     unsigned bubbleSeed=671;
     bool bubble(){
         if(bubbleDelay>0&&--bubbleDelay)return false;
-        bubbleDelay=std::max(1,3*isla::drawSeeded(bubbleSeed,5));
+        bubbleDelay=ScriptClock::delay(6*isla::drawSeeded(bubbleSeed,5));
         return true;
     }
     void depart(){

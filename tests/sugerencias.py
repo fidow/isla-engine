@@ -62,7 +62,7 @@ with sync_playwright() as pw:
             with Image.open(BytesIO(png)) as image:
                 frame=image.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
             actual={(x,y) for y in range(144,153) for x in range(320)
-                    if frame.getpixel((x,y))==palette[11]}
+                    if frame.getpixel((x,y))==palette[3]}
             if actual==title and all(frame.getpixel(p)==rgb for p,rgb in expected.items()):
                 (root/f'build/sugerencias-{name}.png').write_bytes(png)
                 print(text,hint,flush=True)

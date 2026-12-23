@@ -2,6 +2,8 @@
 
 Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#herman-cumbre-y-desenlace-del-lanzamiento).
 
+La [sonda de entregas](entregas_isla.py) comprueba [los objetos que se pueden ofrecer a Herman y la primera entrada en el fuerte](fidelidad/isla.md#entregas-y-respuestas-de-inventario).
+
 Desde la raíz, `python research/herman.py` compara `game/dialogues/herman.json`
 con `src/salas/DISK_0007/LE/LF_0020/SC_0092.sc` y verifica instrucciones
 de entrada, conversación y salida de los listados. Es una comprobación de

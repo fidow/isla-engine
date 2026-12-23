@@ -2,6 +2,8 @@
 
 Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#poblado).
 
+La [sonda de entregas](entregas_isla.py) comprueba [las dos respuestas al devolver la llave en LS 203 y su guardado](fidelidad/isla.md#entregas-y-respuestas-de-inventario).
+
 Situación anterior en 0.51.0. En game/cinematics/aldea.hpp, VillageVisit::interact atiende el grupo 972 cuando key está activo y guide no lo está. Hablar solo muestra la primera página de villageFavor. Dar usa las primeras quince de villageGuide y marca guide. Hablar abre la conversación. La entrega de la cabeza exige completar el favor y entregar el folleto.
 
 El disco 8, LF_0025/RO/LS_0213.sc, es el guion de referencia. El inicio 0007–0191 ofrece pedir algo (0063) o declinar (00B4). La siguiente lista 01AC–0336 permite buscar a alguien, hablar del barco, pedir dinero o despedirse. El bit 436 elige la variante de barco, que ya se representa con home.withHerman. Las respuestas 038D y 043F consumen el tema del barco (508). La de 04D4 consume el de dinero (509). El texto 0515 vuelve al menú. La respuesta 0552 continúa la búsqueda.

@@ -1,5 +1,7 @@
 #pragma once
+#include "engine/core/script_clock.hpp"
 #include <array>
+#include <string>
 #include <istream>
 #include <ostream>
 
@@ -11,23 +13,28 @@ enum class Result { Ignore, Taken, Filled, Transferred, EmptyPair, CannotPour,
 enum class Change { None, Melting, NearlyGone, Scrap, Removed };
 class Mugs {
     static constexpr int first=373, last=377;
-    static constexpr int delay=150; // 300 script units at 30 simulation steps per second
+    static constexpr int delay=isla::ScriptClock::delay(300);
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
     static constexpr int strength=500;
     std::array<State,5> containers{};
     int current=0,remaining=0;
+    // SC 65, 0049–007C. Se mide el desgaste de la sala al iniciar el ciclo
+    // y solo se comprueba si la jarra sigue entera al reanudar el guion.
+    int wearTicks=0,wearLoss=0;
+    void startWear(int room){wearTicks=cycle;wearLoss=wear(room);}
     void begin(int id){
         current=id;remaining=delay;containers[id-first]=State::Full;
     }
     void discard(){
-        containers[current-first]=State::Bar;current=remaining=0;
+        containers[current-first]=State::Bar;current=remaining=wearTicks=wearLoss=0;
     }
 public:
     bool warned=false,otisFree=false,ratFree=false;
     static bool isMug(int id){return id>=first&&id<=last;}
     State state(int id)const{return containers.at(id-first);}
-    void leaveBehind(){containers.fill(State::Bar);current=remaining=0;}
+    void leaveBehind(){containers.fill(State::Bar);current=remaining=wearTicks=wearLoss=0;}
     int active()const{return current;}
-    int left()const{return remaining;}
+    int left()const{return remaining-wearLoss;}
     bool available(int id,bool trialsDone)const{
         return trialsDone&&isMug(id)&&state(id)==State::Bar;
     }
@@ -65,11 +72,16 @@ public:
     Change step(int room){
         if(!current)return Change::None;
         auto& stage=containers[current-first];
-        remaining-=stage==State::Melting?wear(room):1;
-        if(remaining>0)return Change::None;
+        if(stage==State::Melting){
+            if(!wearTicks)startWear(room); // Partida anterior sin fase guardada.
+            if(--wearTicks)return Change::None;
+            remaining-=wearLoss;
+            wearLoss=0;
+            if(remaining>0){startWear(room);return Change::None;}
+        }else if(--remaining>0)return Change::None;
         remaining=delay;
         switch(stage){
-        case State::Full:stage=State::Melting;remaining=strength;return Change::Melting;
+        case State::Full:stage=State::Melting;remaining=strength;startWear(room);return Change::Melting;
         case State::Melting:stage=State::NearlyGone;return Change::NearlyGone;
         case State::NearlyGone:stage=State::Scrap;return Change::Scrap;
         case State::Scrap:discard();return Change::Removed;
@@ -91,6 +103,7 @@ public:
     void write(std::ostream& out)const{
         for(auto stage:containers)out<<' '<<int(stage);
         out<<' '<<remaining<<' '<<warned<<' '<<otisFree<<' '<<ratFree;
+        if(wearTicks)out<<" @WEAR65 "<<wearTicks<<' '<<wearLoss;
     }
     bool read(std::istream& in){
         Mugs restored;
@@ -106,6 +119,16 @@ public:
         if(!(in>>restored.remaining>>restored.warned>>restored.otisFree>>restored.ratFree))return false;
         int maximum=!restored.current?0:restored.state(restored.current)==State::Melting?strength:delay;
         if(restored.remaining>maximum||restored.remaining<(restored.current?1:0))return false;
+        if(restored.current&&restored.state(restored.current)==State::Melting&&!in.eof()){
+            in>>std::ws;
+            if(!in.eof()&&in.peek()=='@'){
+                std::string tag;
+                if(!(in>>tag>>restored.wearTicks>>restored.wearLoss)||tag!="@WEAR65"
+                   ||restored.wearTicks<1||restored.wearTicks>cycle)return false;
+                int loss=restored.wearLoss;
+                if(loss!=1&&loss!=2&&loss!=3&&loss!=5)return false;
+            }
+        }
         *this=restored;
         return true;
     }
