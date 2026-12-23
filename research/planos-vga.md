@@ -49,13 +49,27 @@ El control final 82h pide un byte que ya queda fuera del objeto. Si los bloques 
 | 28 | 377 | 02 | 89530 | 08 |
 | 80 | 842 | 08 | 459694 | C8 |
 
-`python research/mascaras_objetos.py` revisa los fragmentos de código, localiza cada bloque completo una sola vez en la copia aportada y contrasta dos formas de completar los 80 píxeles. Con `--extract` crea solo los PNG ausentes. Los valores siguen siendo inferencias hasta comparar la disposición en memoria o una captura original. No se modifica la copia de referencia.
+`python research/mascaras_objetos.py` revisa los fragmentos de código, localiza cada bloque completo una sola vez en la copia aportada y contrasta dos formas de completar los 80 píxeles. Con `--extract` crea solo los PNG ausentes. La comprobación siguiente resuelve la duda sobre la continuidad en memoria.
+
+## Los 80 píxeles de los cinco objetos
+
+**Comparado y coincidente.** Con la copia local, Unicorn y Pillow, ejecutar desde la raíz `python -B -X utf8 research/planos_dos.py`. La [sonda](planos_dos.py) usa [el cargador de sala](seleccion_dos.py) de la edición VGA. Ejecuta 3256 sobre cada bloque RO completo, confirma las 606 direcciones de imágenes OI y recorre las columnas con 046CF y 140E8. La comparación usa los bits escritos en memoria de vídeo emulada.
+
+| Dato | Medida |
+| --- | ---: |
+| Planos de fondo | 63 |
+| Planos de objetos | 598 |
+| Columnas de ocho píxeles | 6.283 |
+| Bits idénticos | 5.051.840 |
+| Último byte de 356, 357, 358, 377 y 842, en decimal | 170, 160, 145, 8, 200 |
+
+En los cinco casos, la rutina toma el byte siguiente a la imagen y lo repite en las dos últimas filas de la columna. Los diez bytes coinciden con los PNG del proyecto. Esta medida comprueba el contenido de los planos. El orden de actores y la elección del plano durante el juego son comprobaciones separadas.
 
 ## Uso en el juego
 
 `tools/recursos.py` enlaza los planos de sala en el orden de `masks`. `Screen::draw` elige uno por profundidad y aplica la cámara al consultar el bit. `tests/debug.cpp` pinta filas opacas en los seis mapas con dos planos y contrasta las doce huellas de la silueta obtenida. También verifica la profundidad cero sin oclusión. Las huellas del dibujo se calculan con un byte 0 o 1 por píxel.
 
-El compilador enlaza 536 de los 598 planos disponibles en las imágenes que se usan actualmente. Falta validar la secuencia de dibujo de cada sala, las excepciones de trajes y las cinemáticas.
+La prueba `python -B -X utf8 tests/mascaras_objetos.py` cuenta los planos enlazados en la compilación, incluidos los objetos que comparten imágenes. El número de planos archivados también incluye imágenes que la partida no dibuja.
 
 ### Referencia para la composición del laberinto
 
