@@ -4292,7 +4292,7 @@ public:
             else if(location==Location::Bar&&id==Leaders)town.pirates.render(screen,0,255,0);
             else if(location==Location::Bar&&id==Cook&&barTalk.memory.allTrials())
                 seated.render(screen,0,255,0,!cookTalk.pages.empty()&&cookTalk.pages.current().pose==6);
-            else if(location==Location::Kitchen&&id==Gull)food.bird.render(screen,0,255,0);
+            else if(location==Location::Kitchen&&id==Gull)food.drawBird(screen);
             else if(location==Location::Store&&id==Shopkeeper)shop.drawKeeper(screen);
             else if(location==Location::Shipyard&&id==Stan)yard.drawStan(screen);
             else if(location==Location::Jail&&id==Otis)prison.drawFreed(screen);

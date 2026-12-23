@@ -67,6 +67,8 @@ En los cinco casos, la rutina toma el byte siguiente a la imagen y lo repite en 
 
 ## Uso en el juego
 
+[Comparación de las 6.283 columnas, verificación de vínculos y 126 recortes de escenas](fidelidad/planos.md).
+
 `tools/recursos.py` enlaza los planos de sala en el orden de `masks`. `Screen::draw` elige uno por profundidad y aplica la cámara al consultar el bit. `tests/debug.cpp` pinta filas opacas en los seis mapas con dos planos y contrasta las doce huellas de la silueta obtenida. También verifica la profundidad cero sin oclusión. Las huellas del dibujo se calculan con un byte 0 o 1 por píxel.
 
 La prueba `python -B -X utf8 tests/mascaras_objetos.py` cuenta los planos enlazados en la compilación, incluidos los objetos que comparten imágenes. El número de planos archivados también incluye imágenes que la partida no dibuja.

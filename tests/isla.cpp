@@ -1270,6 +1270,54 @@ static void checkChurchExit(){
     CHECK(w.groomPos==W::groomGoal&&w.approachingGroom().facing==Left);
     CHECK(!text.empty()&&text.current().pose==9);
 }
+static void checkCaptainKey(){
+    auto game=debug::create(debug::destinations[debug::CaptainStart]);
+    CHECK(game);
+    auto before=saveGame(*game);
+    const auto& scene=departure::captainRoom::scene;
+    const auto& wall=departure::captainRoom::img759;
+    CHECK(wall.width==16&&wall.height==16&&wall.localMask);
+    auto checkWall=[&](bool picked){
+        CHECK(game&&game->location==Location::CaptainRoom);
+        const auto& puzzle=game->landing.atlas.magnet;
+        CHECK(puzzle.key==picked);
+        auto item=puzzle.hit(game->location,{149,63});
+        CHECK((item&&item->id==759)==!picked);
+        game->draw();
+        int changed=0;
+        for(int y=0;y<16;++y)for(int x=0;x<16;++x){
+            int i=(56+y)*320+144+x,j=y*16+x;
+            auto base=scene.background.pixels[i];
+            changed+=base!=wall.pixels[j];
+            CHECK(game->screen.pixels[i]==scene.colors[picked?wall.pixels[j]:base]);
+            CHECK(game->screen.plane(1)[i]==(picked?wall.localMask->pixels[j]:scene.mask.pixels[i]));
+        }
+        CHECK(changed==225);
+    };
+    auto keyImage=[&]{
+        game->draw();
+        std::array<isla::Color,256> result{};
+        for(int y=0;y<16;++y)
+            std::copy_n(game->screen.pixels.begin()+(56+y)*320+144,16,result.begin()+y*16);
+        return result;
+    };
+    auto withKey=keyImage();
+    game->key('u');game->click({166,165});game->click({149,63});
+    const auto& magnet=game->landing.atlas.magnet;
+    for(int t=0;t<200&&magnet.clock<62;++t)game->step();
+    // Al final del vuelo ya no hay un actor sobre el recorte, pero aún
+    // falta ejecutar pickupObject. Solo entonces cambia el plano 759.
+    CHECK(magnet.phase==magnet.Attract&&magnet.clock==62);
+    checkWall(false);
+    game->step();checkWall(true);
+    game=loadGame(saveGame(*game));checkWall(true);
+    walk(*game,{280,80},Location::GhostDeck);
+    walk(*game,{70,80},Location::CaptainRoom);
+    checkWall(true);
+    game=loadGame(before);
+    CHECK(game&&!game->landing.atlas.magnet.key);
+    CHECK(keyImage()==withKey);
+}
 static void checkBobIdle(){
     using namespace departure;
     const auto& room=cliff::scene;
@@ -1928,6 +1976,7 @@ int main(int argc,char** argv){
     checkIslandList();
     checkIslandOrder();
     checkPrologue();
+    checkCaptainKey();
     checkBobIdle();
     checkReturnTitles();
     checkRoadPursuit();

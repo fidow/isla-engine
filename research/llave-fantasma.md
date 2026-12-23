@@ -13,6 +13,12 @@ Evidencias del hito 43. El juego distingue la visita jugable (72) de la cinemát
 - LS_0200 coloca al capitán en (121,116), traje 32. LS_0201, 0006 detecta que Guybrush cruza a x menor de 180, cancela la acción, le hace retroceder a (250,116) y elige una de cuatro frases. El capitán avanza hasta (175,116), vuelve a (121,116) y dice una de otras cuatro frases. El bucle permite intentarlo otra vez.
 - LS_0202, 0000–0035 reconoce el verbo 8 sobre 800 y 759 en ambos órdenes. El primero es la brújula de LF_0059/RO/OC_0800. La ruta especial termina en (181,116), justo antes del límite de 180. La llave tiembla tres veces entre x=148 y x=150. A partir de 007A se desplaza por incrementos de (4,4) desde (148,60) hasta que x supera 182. En 0095–0098 se entrega 759 y se retira al actor 5.
 
+### Pared del camarote al recoger la llave
+
+En VGA, [el ensayo del original](fidelidad/sueltos.md#recogidas) ejecuta la recogida de 0095. El registro de 759 cambia de `0F` a `11` (propietario 1 y estado 1). Al copiar los estados y repintar la habitación, la copia dibuja OI 759 en (144,56). Los 256 índices del recorte coinciden con [la imagen](../assets/objects/0072-0759.png). De ellos, 225 cambian frente al fondo. Los 252 píxeles de índice 0 son opacos. La máscara conserva sus valores.
+
+El motor retiraba al actor y dejaba el fondo inicial. Ahora [el dibujo](../game/puzzles/iman.hpp) usa el estado de posesión que ya conservaba el guardado. [La prueba nativa](../tests/isla.cpp) compara la zona antes de `pickupObject` (paso 62), al recoger (63), después de restaurar, al volver desde cubierta y tras cargar el estado anterior. [La prueba web](../tests/iman.py) contrasta el recorte RGB al adquirir la llave, cargar la partida y regresar. Ambas comprueban el motor, sin reproducir las entradas del usuario en el original.
+
 ## Salas 75 y 74
 
 - LF_0072/RO/OC_0759, 0027–003B cambia la clase de 784 y solicita su apertura. LF_0075/RO/OC_0784, 00B6–00C4 lleva a 74 por la escalera 771 si la escotilla está abierta.

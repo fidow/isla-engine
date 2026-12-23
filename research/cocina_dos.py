@@ -38,7 +38,20 @@ def mug(scheduler, code, room):
         yield room, 3*t, stage, left
 
 
-def check(exe):
+def poses(exe, script, duration):
+    from tiempos_cuevas import sequence
+
+    require(script[5:8] == script[0x16:0x19] == bytes.fromhex('91 01 00'), 'actor de LS 215')
+    actions = {0: script[8], duration: script[0x19]}
+    require(actions == {0: 11, 11: 3}, actions)
+    expected = [cells for face in range(4) for cells in sequence(1, face, actions, duration+2)]
+    rows = subprocess.check_output([exe, '--poses-barril'], text=True).splitlines()
+    for i, (row, cells) in enumerate(zip(rows, expected, strict=True)):
+        require(tuple(map(int, row.split())) == cells, (i, row, cells))
+    print(len(expected), 'composiciones de las acciones 11 y 3 en el traje 1')
+
+
+def check(exe, town=None):
     blocks = index_disks(root / 'MONKEY')
     s = Scheduler()
     code = blocks[41, 'SC_0065'][2][6:]
@@ -50,9 +63,11 @@ def check(exe):
     bubbles = [s.run(blocks[41, 'LS_0201'][2][7:], 0x18, 0x1b, local={0: 6*i})
                for i in range(5)]
     require(pour == 11 and bubbles == [1, 2, 3, 4, 5], (pour, bubbles))
+    if town:
+        poses(town, blocks[41, 'LS_0215'][2][7:], pour)
     print(len(expected), 'muestras de SC 65. LS 215 en', 3*pour,
           'pasos. LS 201 en', [3*t for t in bubbles], 'pasos')
 
 
 if __name__ == '__main__':
-    check(sys.argv[1])
+    check(*sys.argv[1:])

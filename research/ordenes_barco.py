@@ -343,7 +343,7 @@ def cargo(m):
                 colors = len(art.getcolors())
             found = {hit.hit(x+i, y+j) for i in range(8) for j in range(8)}
             require(found == {expected}, (obj,found))
-            print(f'OC {obj} · ({x},{y}) · {colors} índices · estado 0 · findObject {expected} en 64 puntos')
+            print(f'OC {obj} · ({x},{y}) · {colors} índices · estado inicial 0 · findObject {expected} en 64 puntos')
         if room == 8:
             corner(hit,8,108,((1,0x39),(2,0x4f),(9,0x8e)),(100,123))
         elif room == 14:

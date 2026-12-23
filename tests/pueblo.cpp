@@ -1331,13 +1331,14 @@ static void checkBrokenVase(const Coast& foyer){
     for(int tick=0;tick<150&&visit->pending;++tick)visit->step();
     CHECK(!visit->pending&&visit->pourTicks==33);
     for(int left=33;left>0;--left){
-        CHECK(visit->pourTicks==left&&visit->talk.pages.empty());
+        CHECK(visit->pourTicks==left&&visit->hero.pose==11&&visit->talk.pages.empty());
         CHECK(!visit->effects.playing(sounds::effect0067)&&visit->effects.playing(sounds::effect0048));
         CHECK(saveGame(*visit).empty());
         visit->step();
     }
     CHECK(visit->effects.playing(sounds::effect0067)&&!visit->effects.playing(sounds::effect0048));
-    CHECK(!visit->pourTicks&&visit->estateState.vaseGone&&!visit->estateState.vase);
+    CHECK(!visit->pourTicks&&!visit->hero.pose&&visit->hero.path.empty());
+    CHECK(visit->estateState.vaseGone&&!visit->estateState.vase);
     CHECK(!visit->estateState.raided&&!visit->prison.mugs.active());
     const auto& lines=grog::lines.at("shattered");
     CHECK(lines.size()==2);
@@ -1378,6 +1379,51 @@ static void checkBrokenVase(const Coast& foyer){
     }
     CHECK(sawOrder&&visit->estateState.vaseGone&&!visit->estateState.vase);
 }
+static int traceKitchenPoses(){
+    for(Direction facing:{Left,Right,Front,Back}){
+        Actor actor{guybrush,{17,124},facing};
+        for(int tick=0;tick<39;tick+=3){
+            actor.tick=tick;
+            actor.pose=tick<33?11:0;
+            const auto layers=actor.sampleLayers(actor.costume);
+            for(int cell:layers)if(cell>=0)std::cout<<cell<<' ';
+            std::cout<<'\n';
+        }
+    }
+    return 0;
+}
+static int traceGull(){
+    auto sample=[](const Kitchen& k,int jump,int fish,int t){
+        const auto& b=k.bird;
+        const int action=b.pose?b.pose:b.path.empty()?3:2;
+        std::cout<<jump<<' '<<fish<<' '<<t<<' '<<b.pos.x<<' '<<b.pos.y<<' '
+                 <<k.elevation<<' '<<int(b.facing)<<' '<<action<<' '<<k.flap<<' '<<bool(k.air)<<' '
+                 <<b.sampleLayers(b.costume,0,false,b.pose,0,{},true,k.poseClock())[0]<<'\n';
+    };
+    Kitchen arrival;
+    Actor hero{galley::gull,{171,130},Left};
+    arrival.tick(hero);
+    for(int t=0;t<11;++t){
+        for(int i=0;i<3;++i)arrival.tick(hero);
+        sample(arrival,-1,1,t);
+    }
+    for(int jump=0;jump<5;++jump)for(int fish:{1,0}){
+        Kitchen k;
+        k.enter();
+        k.outside=k.gullSeen=true;
+        k.jumps=jump;
+        hero.pos=galley::approach902;
+        for(int tick=0;tick<600;++tick){
+            k.tick(hero);
+            if(!tick&&!fish)k.place[Kitchen::Fish]=Kitchen::Bag;
+            if(tick%3==0)sample(k,jump,fish,tick/3);
+            if(!k.air&&!k.landed&&!k.leaving)break;
+        }
+        CHECK(!k.air&&!k.landed&&!k.leaving);
+        CHECK(k.birdVisible()==bool(fish));
+    }
+    return 0;
+}
 static void checkGullArrival(const Coast& game){
     auto visit=loadGame(saveGame(game));
     CHECK(visit&&visit->location==Location::Kitchen&&!visit->food.outside);
@@ -1388,10 +1434,12 @@ static void checkGullArrival(const Coast& game){
     visit->hero.pos.x=171;
     visit->step();
     CHECK((food.gullSeen&&food.arrival>0&&food.bird.pos==Point{340,100}));
-    for(int tick=1;tick<=20;++tick){
+    constexpr Point approach[]={{340,100},{332,101},{324,103},{316,105},{308,107},{300,109},
+                                {292,111},{284,113},{276,115},{268,117},{260,119},{260,120}};
+    for(int tick=1;tick<=33;++tick){
         CHECK(saveGame(*visit).empty());
         visit->step();
-        CHECK((food.bird.pos==Point{340-4*tick,100+tick}));
+        CHECK(food.bird.pos==approach[tick/3]);
         visit->draw();
     }
     visit->step();
@@ -2660,6 +2708,8 @@ static int traceTreasure(bool layers=false,bool pixels=false){
 #include "reloj_pueblo.hpp"
 
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--poses-barril")return traceKitchenPoses();
+    if(argc==2&&std::string_view(argv[1])=="--gaviota")return traceGull();
     if(argc==2&&std::string_view(argv[1])=="--puertas"){checkLockedDoors(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--reloj-pueblo")return traceVillageClock();
     if(argc==2&&std::string_view(argv[1])=="--comercio"){
@@ -2940,7 +2990,8 @@ int main(int argc,char** argv){
                 if(kitchen.flap)++calls;
                 CHECK(++ticks<300);
             }while(kitchen.air||kitchen.landed);
-            if(count==0)CHECK(ticks==31);
+            const int cycles[]={11,22,46,68,90};
+            CHECK(ticks==1+3*cycles[count?(count+1)/3:0]);
             CHECK(calls==count);
             CHECK(kitchen.bird.pos.x==252&&kitchen.bird.pos.y==133);
         }

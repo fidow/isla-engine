@@ -56,17 +56,27 @@ with sync_playwright() as pw:
     key('u')
     tap(166,165)
     tap(149,63)
-    page.wait_for_timeout(1600)
-    picked=snap('iman-llave',debug=True)
-    assert crop(cabin,(145,54,157,73))!=crop(picked,(145,54,157,73))
+    # Tras los 63 pasos de LS 202 se restablece la interfaz. Comparar todo
+    # el OI 759 distingue la pared repintada de la mera retirada del actor.
+    for _ in range(15):
+        picked=snap('iman-llave',debug=True)
+        if len(set(picked.crop((157,180,291,189)).getdata()))>1:break
     assert len(set(picked.crop((157,180,291,189)).getdata()))>1
+    rect=(144,56,160,72)
+    with Image.open(root/'assets/objects/0072-0759.png') as image:
+        wall=image.convert('RGB').tobytes()
+    assert crop(cabin,rect)!=wall and crop(picked,rect)==wall
     page.click('#save')
     key('r')
     page.click('#load')
     loaded=snap('iman-carga',debug=True)
-    assert crop(picked,(145,54,157,73))==crop(loaded,(145,54,157,73))
+    assert crop(loaded,rect)==wall
     tap(280,80)
     page.wait_for_timeout(1000)
+    assert crop(snap('iman-cubierta',debug=True),rect)!=wall
+    tap(70,80)
+    page.wait_for_timeout(900)
+    assert crop(snap('iman-regreso',debug=True),rect)==wall
     key('F8')
     tap(192,162)
     key('4')

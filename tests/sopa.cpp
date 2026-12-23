@@ -3,6 +3,72 @@
 using namespace lookout;
 using namespace lookout::departure;
 #define CHECK(test) do{if(!(test)){std::cerr<<__LINE__<<" "<<#test<<"\n";return 1;}}while(false)
+static int checkCabinLoot(){
+    auto visit=debug::create(debug::destinations[debug::Key]);
+    CHECK(visit&&visit->location==Location::Cabin);
+    auto& stock=visit->supplies;
+    stock.cupboard=stock.moved=stock.open=true;
+    auto corner=[](Coast& g,bool taken){
+        const auto& room=departure::cabin::scene;
+        g.draw();
+        if(g.location!=Location::Cabin||g.supplies.paper!=taken)return false;
+        for(int y=7;y<=16;++y)for(int x=7;x<=16;++x){
+            int i=y*320+x;
+            bool inside=x>=8&&x<16&&y>=8&&y<16;
+            int index=inside&&taken?69:room.background.pixels[i];
+            if(g.screen.pixels[i]!=room.colors[index])return false;
+            if(inside&&g.supplies.hit(room,{x,y},g.cabin.pen,g.cabin.ink))return false;
+        }
+        return true;
+    };
+    auto act=[](Coast& g,char verb,int x,int y){
+        g.draw();g.key(verb);g.click({x-g.screen.camera,y});
+        for(int i=0;i<150;++i)g.step();
+        for(int i=0;i<12&&!g.talk.pages.empty();++i)g.click({90,38});
+    };
+    CHECK(corner(*visit,false));
+    auto copy=loadGame(saveGame(*visit));
+    CHECK(copy&&corner(*copy,false));
+    act(*copy,'l',150,121);
+    CHECK(corner(*copy,true));
+    copy=loadGame(saveGame(*copy));
+    CHECK(copy&&corner(*copy,true));
+    act(*copy,'c',150,121);
+    CHECK(!copy->supplies.open&&corner(*copy,true));
+    act(*copy,'w',14,130);
+    CHECK(copy->location==Location::Deck);
+    copy=loadGame(saveGame(*copy));
+    CHECK(copy&&copy->location==Location::Deck&&copy->supplies.paper);
+    act(*copy,'w',109,60);
+    CHECK(corner(*copy,true));
+    return 0;
+}
+// Fondo y dos planos sin actores, cursor ni texto, para camarote_vga.py.
+static void traceCabin(){
+    isla::Color indices[256];
+    for(int i=0;i<256;++i)indices[i]=i;
+    const auto& room=departure::cabin::scene;
+    isla::Screen surface{indices,room.mask,font};
+    Supplies stock;
+    stock.pantry=stock.cereal=stock.prize=stock.identified=true;
+    stock.cupboard=stock.moved=stock.open=true;
+    for(bool taken:{false,true}){
+        stock.paper=taken;
+        surface.background(room.background,0);
+        stock.draw(surface,Location::Cabin,0);
+        for(int i=0;i<320*144;++i)std::cout<<surface.pixels[i]<<' ';
+        std::cout<<'\n';
+        for(int depth:{1,2}){
+            auto mask=surface.plane(depth);
+            for(int i=0;i<320*144;i+=8){
+                int bits=0;
+                for(int k=0;k<8;++k)bits=2*bits+(mask[i+k]!=0);
+                std::cout<<bits<<' ';
+            }
+            std::cout<<'\n';
+        }
+    }
+}
 static int checkCargo(){
     auto visit=debug::create(debug::destinations[debug::Recipe]);
     CHECK(visit&&visit->location==Location::Galley);
@@ -524,6 +590,8 @@ static void traceSea(){
 }
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--mar"){traceSea();return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--camarote"){traceCabin();return 0;}
+    if(checkCabinLoot())return 1;
     if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints()||checkPotPetal()||checkForwarding())return 1;
     Supplies stock;
     {

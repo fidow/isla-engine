@@ -189,6 +189,12 @@ struct Supplies {
     void draw(Screen& s,Location location,int tick)const{
         using enum Location;
         if(location==Cabin){
+            // OC 83 deja activos ambos objetos al recogerlos. Comparten la
+            // misma posición y la sala los dibuja en orden inverso.
+            if(paper){
+                s.tile(cabin::img904,{8,8},0);
+                s.tile(cabin::img91,{8,8},0);
+            }
             if(cupboard){
                 s.tile(cabin::img85,{264,80},0);
                 s.tile(cabin::img86,{280,80},0);

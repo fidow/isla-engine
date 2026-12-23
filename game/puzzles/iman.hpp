@@ -147,6 +147,12 @@ struct MagnetPuzzle {
             int n=std::min(7,ambient.snores);
             if(n&&d.empty())s.speech(std::u32string(n,U'z'),70,83,3);
         }else if(l==L::CaptainRoom){
+            // LS 202, 0095. La recogida activa la imagen de la pared antes
+            // de retirar al actor 5. Mientras vuela, aún se ve el fondo.
+            if(key){
+                auto& [pic,origin]=captainRoom::layers.at(759);
+                s.tile(pic,origin,0);
+            }
             captain.render(s,0,255,false,talking);
             if(!key){
                 Actor{floatingKey,keyPosition(),Front,{},tick}.render(s,0,255,false);

@@ -255,9 +255,6 @@ struct Kitchen {
         }
         return nullptr;
     }
-    // LS 206–210. Cada tramo especifica duración, destino, velocidad y
-    // cambio de altura. En los descensos acelerados se multiplica por el paso.
-    struct Leg {int ticks,x,speed,rise;bool accelerating=false;};
     bool flap=false;
     int leaving=0,landed=0,flightWait=0;
     int bubbleDelay=0;
@@ -267,90 +264,129 @@ struct Kitchen {
         bubbleDelay=ScriptClock::delay(6*isla::drawSeeded(bubbleSeed,5));
         return true;
     }
+    // LS 204, 205 y 208–211. La elevación desplaza el dibujo del traje,
+    // sin cambiar la posición del actor respecto al resto de la sala.
+    WalkCycle flightPath;
+    Point speed={8,2};
+    int elevation=0;
+    void pose(int action){
+        bird.pose=action;
+        bird.tick=0;
+    }
+    void placeBird(Point where){
+        bird.pos=where;
+        bird.path.clear();
+        bird.walkFrame=-1;
+        flightPath={};
+        elevation=0;
+    }
+    void aim(Point destination){
+        bird.path.assign(1,destination);
+        flightPath.redirect(bird,-1,false,speed);
+        pose(0);
+    }
+    void advanceBird(){
+        // El guion emite sus órdenes antes de B81C en cada ciclo.
+        for(int i=0;i<ScriptClock::cycles(1);++i)
+            flightPath.stepScaled(bird,[]{return 255;},false,speed,[]{return 0;});
+    }
     void depart(){
-        // LS 211. El ave busca el pescado antes de alejarse.
         constexpr Direction looks[]={Left,Front,Left,Front,Right,Back,Right};
         int elapsed=leaving-1;
         constexpr int pause=ScriptClock::delay(30),turn=ScriptClock::delay(20);
         constexpr int lift=pause+7*turn,departAt=lift+ScriptClock::cycles(7);
-        if(elapsed<pause)bird.pose=10;
-        else if(elapsed<lift)bird.facing=looks[(elapsed-pause)/turn];
-        else if(elapsed<departAt)bird.pose=7;
-        else{
-            if(elapsed==departAt){bird.pose=7;bird.pos={260,120};bird.facing=Right;}
-            bird.pos.x+=4;
-            bird.pos.y=120-(bird.pos.x-260)*25/80;
-            if(bird.pos.x>=340){leaving=0;return;}
+        if(!elapsed)pose(10);
+        if(elapsed>=pause&&elapsed<lift)bird.facing=looks[(elapsed-pause)/turn];
+        if(elapsed==lift)pose(7);
+        if(elapsed==departAt){
+            placeBird({260,120});
+            aim({340,95});
+        }
+        if(elapsed>=departAt&&(elapsed-departAt)%ScriptClock::cycles(1)==0){
+            // LS 211 conserva la velocidad que dejó el último vuelo.
+            advanceBird();
+            if(bird.path.empty()){leaving=0;return;}
         }
         ++leaving;
     }
     void flight(){
-        constexpr int lift[]={0,30,54,72,84,90};
-        int t=air++;
-        if(t<=5){bird.pos.y=133-lift[t];return;}
-        if(jumps<2)bird.pose=3;
-        t-=6;
-        if(!jumps&&t<5){
-            bird.pos.y=43+3*(t+1)*(t+2);
-            return;
-        }
-        auto leg=[&](Leg part){
-            if(t>=part.ticks){t-=part.ticks;return false;}
-            flap=t==0;
-            bird.facing=bird.pos.x<part.x?Right:Left;
-            bird.pos.x+=std::clamp(part.x-bird.pos.x,-part.speed,part.speed);
-            bird.pos.y-=part.rise*(part.accelerating?t+1:1);
+        constexpr int rise[]={30,54,72,84,90};
+        int t=air++-1;
+        if(t<5){elevation=rise[t];return;}
+        t-=5;
+        auto leg=[&](int count,int x,int dz,Point velocity={},bool accelerated=false){
+            if(t>=count){t-=count;return false;}
+            if(!t){
+                flap=true;
+                if(velocity.x)speed=velocity;
+                aim({x,133});
+            }
+            elevation+=dz*(accelerated?t+1:1);
+            advanceBird();
             return true;
         };
-        if(jumps==1){
-            if(t==0){bird.pos.y=45;bird.facing=Right;return;}
+        if(!jumps){
+            if(t<5){
+                if(!t)pose(3);
+                elevation=90-3*(t+1)*(t+2);
+                return;
+            }
+        }else if(jumps==1){
+            if(!t){elevation=88;bird.facing=Right;pose(3);return;}
             --t;
-            if(leg({5,282,6,-4,true})||leg({4,260,4,-2,true}))return;
-        }else if(jumps>=2){
-            if(!t)bird.pos.y=45;
+            if(t<5){
+                flap=!t;
+                bird.pos.x+=6;
+                elevation-=4*(t+1);
+                return;
+            }
+            t-=5;
+            if(leg(4,260,-2,{4,3},true))return;
+        }else{
+            if(!t)elevation=88;
             auto loop=[&](){
-                return leg({9,400,6,2})||leg({6,200,4,-5})||leg({6,200,5,2});
+                if(leg(9,400,2,{6,6})||leg(6,200,-5,{4,4})||leg(6,200,2,{5,5}))return true;
+                // LS 209 consulta LS 210 antes de que este termine su último ciclo.
+                if(!t){advanceBird();return true;}
+                --t;return false;
             };
-            if(leg({10,310,7,3}))return;
-            if(!t){bird.facing=Left;bird.pos.x-=4;return;}
+            if(leg(10,310,3,{7,7}))return;
+            if(!t){speed={4,4};aim({290,133});advanceBird();return;}
             --t;
-            if(leg({5,290,4,-2,true})||leg({3,250,4,-4}))return;
-            if(jumps>2&&loop())return;
-            if(leg({7,290,4,-3})||leg({8,260,4,-5}))return;
-            if(jumps>3&&loop())return;
+            if(t<5){flap=!t;elevation-=2*(t+1);advanceBird();return;}
+            t-=5;
+            if(leg(3,250,-4)||(jumps>2&&loop()))return;
+            if(leg(7,290,-3)||leg(8,260,-5)||(jumps>3&&loop()))return;
         }
-        bird.pos={252,133};
+        placeBird({252,133});
         bird.facing=Left;
-        bird.pose=jumps?6:8;
-        landed=jumps?ScriptClock::cycles(6):0;
+        if(jumps)pose(6);
+        // Tras las seis cesiones de aterrizaje, LS 206 reanuda en el ciclo siguiente.
+        landed=ScriptClock::cycles(jumps?7:1);
         air=0;
-        if(place[Fish]!=Counter)leaving=1;
-        else jumps=jumps==4?2:jumps+1;
+        if(jumps==4)jumps=1;
+        if(place[Fish]==Counter)++jumps;
     }
     void enter(){
         bubbleDelay=leaving=landed=flightWait=air=arrival=0;
         stuck=flap=false;
-        bird.path.clear();
-        bird.pos={252,133};
+        speed={8,2};
+        placeBird({252,133});
         bird.facing=Left;
-        bird.pose=8;
+        pose(8);
     }
     void approach(const Actor& hero){
         if(place[Fish]!=Counter)return;
         if(!gullSeen&&hero.pos.x>170){
             gullSeen=true;
             arrival=1;
-            bird.pos={340,100};
+            placeBird({340,100});
             bird.facing=Left;
-            bird.pose=0;
-            bird.tick=0;
-            // La trayectoria aérea no sigue las zonas transitables del muelle.
-            bird.path.clear();
-            bird.path.push_back({260,120});
+            aim({260,120});
         }else if(arrival&&bird.path.empty()){
             arrival=0;
-            bird.pos={252,133};
-            bird.pose=6;
+            placeBird({252,133});
+            pose(6);
             landed=ScriptClock::cycles(6);
         }
     }
@@ -360,16 +396,19 @@ struct Kitchen {
         bool approaching=arrival!=0;
         approach(hero);
         if(approaching||arrival){
-            if(approaching&&arrival)bird.step(4,1);
+            if(approaching&&arrival)flightPath.step(bird);
             return;
         }
-        bird.step();
+        ++bird.tick;
         if(outside&&place[Fish]!=Counter&&hero.path.empty()&&distance2(hero.pos,galley::approach902)<9){
             hero.pos={294,131};
             stuck=true;
         }
         if(landed){
-            if(!--landed)bird.pose=8;
+            if(!--landed){
+                if(place[Fish]==Counter)pose(8);
+                else{leaving=1;depart();}
+            }
             return;
         }
         if(leaving){depart();return;}
@@ -377,14 +416,17 @@ struct Kitchen {
         if(!air&&hero.path.empty()&&distance2(hero.pos,galley::approach902)<9){
             air=1;flightWait=0;
             hero.pos={294,131};
-            bird.tick=0;
-            bird.pose=10;
+            pose(10);
         }
         if(air){
             if(flightWait){--flightWait;return;}
             flight();
             flightWait=ScriptClock::cycles(1)-1;
         }
+    }
+    Actor::OverlayTime poseClock()const{return Actor::OverlayTime::script(bird.tick);}
+    void drawBird(Screen& screen)const{
+        bird.render(screen,-elevation,255,0,false,nullptr,bird.pose,0,poseClock());
     }
     void draw(Screen& screen,const Service& service)const{
         auto tile=[&](int id){Town::tile(screen,galley::scene,galley::tiles,id);};
@@ -395,7 +437,7 @@ struct Kitchen {
         if(place[Pan]!=Counter)tile(333);
         tile(898+time/3%3);
         if(outside&&place[Fish]!=Counter)tile(378);
-        if(air&&air<5)tile(902);
+        if(air&&air<=3)tile(902);
     }
     bool birdVisible()const{return gullSeen&&(place[Fish]==Counter||air||leaving);}
 };

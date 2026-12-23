@@ -662,7 +662,7 @@ def export():
         emit('namespace '+ns+' {')
         room(key,range(9,18) if ns=='jungle' else ())
         if ns=='altar':bitmap('img967','objects/0045-0967.png')
-        for obj in {'coast':[18,19,20,21,22,23,293,296],'west':[45],'east':[43],'north':[79],'pond':[297],'fort':[842,843,846,848],'crack':[253,254,255],'grove':[281],'beach':[271,273,278],'jungle':[33],'deck':[261,263],'cabin':[81,82,83,84,85,86,87,88,89],'galley':[177,178,179,180,181,182,183],'hold':[95,96,99,100,101,102,103,104]}.get(ns,[]):
+        for obj in {'coast':[18,19,20,21,22,23,293,296],'west':[45],'east':[43],'north':[79],'pond':[297],'fort':[842,843,846,848],'crack':[253,254,255],'grove':[281],'beach':[271,273,278],'jungle':[33],'deck':[261,263],'cabin':[81,82,83,84,85,86,87,88,89,91,904],'galley':[177,178,179,180,181,182,183],'hold':[95,96,99,100,101,102,103,104]}.get(ns,[]):
             bitmap('img'+str(obj),f'objects/{key}-{obj:04}.png')
         layouts=read('game/rooms/laberinto.json')
         if ns=='maze':
@@ -679,7 +679,7 @@ def export():
             if any(sides.count((g,e))<2 for g in range(3) for e in (False,True)):
                 raise ValueError('Cada grupo del laberinto necesita dos piezas por lado como mínimo')
             emit('};')
-        layers={'portraitEnd':list(range(283,290)),'church':[*range(821,837),973,974],'maze':sorted({layer[0] for variant in layouts for layer in variant['layers']}),'cliff':[746,747,748,*range(908,920)],'ghostDeck':[801,802,803,*range(805,818)],'bunks':[762],'cellar':[772,773,774],'brig':[749,750,751,752,753],'hull':[777,778,779,780,781,784,*range(785,791)],'navigatorView':list(range(873,884)),'plaza':list(range(145,157)),'sanctuary':[738],'village':[303,304,305,306,307,309,964,965],'hut':[294,314,316,317,321],'summit':[*range(123,127),*range(128,138),952],'terrace':[291],'river':[163,187,188,189,193,295,*range(195,246)],'pond':[*range(567,575),*range(576,583),584],'center':[59],'east':[68,69]}.get(ns,[])
+        layers={'portraitEnd':list(range(283,290)),'church':[*range(821,837),973,974],'maze':sorted({layer[0] for variant in layouts for layer in variant['layers']}),'cliff':[746,747,748,*range(908,920)],'ghostDeck':[801,802,803,*range(805,818)],'bunks':[762],'captainRoom':[759],'cellar':[772,773,774],'brig':[749,750,751,752,753],'hull':[777,778,779,780,781,784,*range(785,791)],'navigatorView':list(range(873,884)),'plaza':list(range(145,157)),'sanctuary':[738],'village':[303,304,305,306,307,309,964,965],'hut':[294,314,316,317,321],'summit':[*range(123,127),*range(128,138),952],'terrace':[291],'river':[163,187,188,189,193,295,*range(195,246)],'pond':[*range(567,575),*range(576,583),584],'center':[59],'east':[68,69]}.get(ns,[])
         if layers:
             coords={o['id']:(o['x'],o['y']) for o in read(f'game/rooms/{key}.json')['objects']}
             for obj in layers:
