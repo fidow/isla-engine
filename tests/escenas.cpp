@@ -264,7 +264,63 @@ static void dispatch(){
     }
 }
 
+static void forestDoors(bool report){
+    auto g=std::make_unique<Coast>();
+    int visits=0;
+    for(int number=201;number<=220;++number){
+        for(int id:{666,668,669}){
+            g->forest.eastBank=number==207&&id==668;
+            g->forest.ravineOpen=number==209&&id==668;
+            const auto& room=*g->forest.get(number).room;
+            for(const auto& object:room.objects){
+                if(object.id!=id)continue;
+                ++visits;
+                auto& actor=g->hero;
+                auto& walk=g->forestPath;
+                walk.enter(actor,room,object);
+                auto sample=[&](int t){
+                    if(report)std::cout<<number<<' '<<id<<' '<<t<<' '<<actor.pos.x<<' '
+                        <<actor.pos.y<<' '<<int(actor.facing)<<' '<<walk.area(actor,room)<<'\n';
+                };
+                sample(0);
+                CHECK(actor.facing==Direction(object.facing^1));
+                if(id==666){CHECK(actor.path.empty());continue;}
+                const int cycles=id==668?4:6;
+                for(int i=1;i<=cycles;++i){
+                    auto before=actor.pos;
+                    for(int t=0;t<2;++t){
+                        walk.step(actor,room);
+                        CHECK(actor.pos==before);
+                    }
+                    walk.step(actor,room);
+                    sample(i);
+                    CHECK(actor.pos.y==before.y);
+                }
+                CHECK(actor.path.empty());
+                CHECK(actor.pos.x==(id==668?294:27));
+            }
+        }
+    }
+    CHECK(visits==47);
+}
+
+static void sceneOrders(){
+    auto g=std::make_unique<Coast>();
+    g->actions.selected=g->pendingAction=g->landing.order=Verb::Use;
+    g->food.selected=g->food.usingItem=333;
+    g->spadeSelected=g->usingSpade=true;
+    g->entryObject=669;
+    g->skip();
+    CHECK(g->location==Location::Chapter&&g->previousRoom==Location::Lookout);
+    CHECK(g->actions.selected==Verb::Walk&&g->pendingAction==Verb::Walk&&g->landing.order==Verb::Walk);
+    CHECK(!g->pending&&!g->entryObject&&!g->spadeSelected&&!g->usingSpade);
+    CHECK(g->food.selected==-1&&g->food.usingItem==-1);
+}
+
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--bosque"){forestDoors(true);return 0;}
+    sceneOrders();
+    forestDoors(false);
     if(argc==2&&std::string_view(argv[1])=="--dispatch"){dispatch();return 0;}
     chase(argc==2&&std::string_view(argv[1])=="--chase");
     robberies(argc==2&&std::string_view(argv[1])=="--robberies");

@@ -136,12 +136,6 @@ class Coast : public Mirador {
         // SC 6 restablece la orden, sin borrar el objeto de entrada de la sala nueva.
         clearSentence();
         entryObject=entry;
-        if(woods::contains(int(dest))){
-            // EN 58, 0981–09AB. Las tres órdenes consecutivas no esperan
-            // entre sí. Solo la última llega a mover al personaje.
-            if(entryObject==669)end={27,120};
-            if(entryObject==668)end={294,120};
-        }
         missingRoom=0;
         if(dest==Location::Lookout){
             // 7BBA–7C13. La entrada mira en sentido opuesto al objeto.
@@ -153,6 +147,11 @@ class Coast : public Mirador {
             hero.pos=walkTarget(walkmap,start).point;
             resetLookoutPath();
             walkTo(end);
+        }else if(woods::contains(int(dest))){
+            for(const auto& object:room().objects)if(object.id==entryObject){
+                forestPath.enter(hero,room(),object);
+                break;
+            }
         }else if(dest==Location::Clearing){
             hero.pos=walkTarget(room().map,start).point;
             circusPath.reset(hero);
@@ -905,8 +904,18 @@ class Coast : public Mirador {
     void trackInventory(Event event){
         auto origin=location;
         trackItems(event);
-        // Hay secuencias que cambian de sala sin pasar por arrive.
-        if(origin!=location)screen.resetLights();
+        if(origin!=location){
+            screen.resetLights();
+            // SC 6 y 7 también se ejecutan al pasar directamente a otra escena.
+            // Las llegadas con puerta por arrive ya conservaron su objeto de acceso.
+            if(onIsland()||location==Location::Ship||location==Location::Chapter||location==Location::Tent){
+                previousRoom=origin;
+                entryObject=0;
+                clearSentence();
+                landing.order=Verb::Walk;
+                landing.selectedItem=landing.gap.selected=0;
+            }
+        }
         int portrait=portraitRoom();
         if(portrait!=activePortrait){
             activePortrait=portrait;
@@ -2836,6 +2845,7 @@ public:
     merchant::Seller vendor;
     Service service;
     woods::State forest;
+    woods::Path forestPath;
     woods::Fireflies fireflies;
     store::Shop shop;
     shipyard::Yard yard;
@@ -3612,6 +3622,7 @@ public:
         else if(location==Location::HighStreet)highArch.path.go(hero,room(),walkGoal);
         else if(location==Location::Street)town.path.go(hero,room(),walkGoal);
         else if(location==Location::Bar)service.go(hero,walkGoal);
+        else if(woods::contains(int(location)))forestPath.go(hero,room(),walkGoal);
         else hero.walk(location==Location::Kitchen?food.map():room().map,walkGoal);
         // LS 203 llama al cocinero al ordenar la marcha, antes de llegar a la puerta.
         if(location==Location::Bar&&pending&&pending->id==323&&service.phase&&!service.behind()
@@ -4119,6 +4130,7 @@ public:
             road.stepCaption(training.record);
         }else if(location==Location::Lookout)moveLookout();
         else if(location==Location::Bar)service.player.step(hero,bar::scene);
+        else if(woods::contains(int(location)))forestPath.step(hero,room());
         else if(location==Location::HighStreet)highArch.path.step(hero,room());
         else if(location==Location::Street)town.path.step(hero,room());
         else if(location==Location::Dock)dockPath.step(hero,room());
@@ -4358,6 +4370,7 @@ public:
         const auto& floor=location==Location::Bar&&service.crossing?Service::doorFloor():current.map;
         int zone=location==Location::Dock?dockPath.area(hero,current):
                  location==Location::Clearing?circusPath.area(hero):
+                 woods::contains(int(location))?forestPath.area(hero,current):
                  location==Location::HighStreet?highArch.path.area(hero,current):
                  location==Location::Street?town.path.area(hero,current):nearest(floor,hero.pos).area;
         auto& area=floor.areas.at(zone);

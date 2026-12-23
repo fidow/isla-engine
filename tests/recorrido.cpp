@@ -13,6 +13,15 @@ struct Recorrido {
     int interludios=0;
     void registrar(){
         if(!observar||int(g.location)==anterior)return;
+        if(anterior!=-1){
+            using isla::Verb;
+            check(!g.pending&&g.pendingAction==Verb::Walk&&g.actions.selected==Verb::Walk,
+                  "La sala nueva conserva una orden");
+            check(!g.spadeSelected&&!g.usingSpade&&g.food.selected==-1&&g.food.usingItem==-1,
+                  "La sala nueva conserva una selección de inventario");
+            check(!g.landing.selectedItem&&!g.landing.gap.selected&&g.landing.order==Verb::Walk,
+                  "La isla conserva una combinación de la sala anterior");
+        }
         anterior=int(g.location);
         if(g.location==lookout::Location::Ship&&g.showHideout)++interludios;
         std::printf("LOCATION %d %d\n",ciclos,anterior);

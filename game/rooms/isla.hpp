@@ -19,6 +19,20 @@ inline bool islandLocation(Location l){
 }
 namespace woods {
 inline bool contains(int id){return id>=201&&id<=220;}
+
+// EN de LF 58 cede una vez antes de consultar el acceso que guardó SC 6.
+// Las tres órdenes de marcha llegan en un mismo ciclo antes de mover al actor.
+struct Path : isla::RoomWalk {
+    void enter(Actor& hero,const Room& room,const Hotspot& object){
+        const auto first=walkTarget(room.map,object.approach);
+        hero.pos=first.point;
+        hero.facing=Direction(object.facing^1);
+        reset(hero,room);
+        trail.current=trail.destination=first.area;
+        if(object.id==668||object.id==669)
+            go(hero,room,{object.id==668?294:27,120});
+    }
+};
 struct State {
     bool ravineOpen=false,eastBank=false,petal=false,rootSeen=false,explored=false;
     const Clearing& get(int id)const{
