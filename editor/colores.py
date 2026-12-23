@@ -77,13 +77,7 @@ def preview(rooms,assets,name):
                     image.paste(part,(item['x'],item['y']))
         pixels=b64encode(image.tobytes()).decode('ascii')
         width,height=image.size
-    ega=assets/'ega.json'
-    table=json.loads(ega.read_bytes()).get(key) if ega.is_file() else None
-    require(table is None or isinstance(table,str) and re.fullmatch('[a-fA-F0-9]{512}',table),
-            'La tabla EGA necesita 256 pares hexadecimales.')
-    if name=='0215' and table:
-        table=table.translate(str.maketrans('45','e6'))
-    return dict(ega=table,id=name,name=title(rooms,name),revision=revision,palette=palette,
+    return dict(id=name,name=title(rooms,name),revision=revision,palette=palette,
                 width=width,height=height,pixels=pixels,pairs=data.get(name,[]),
                 inherited=data.get('0058',[]) if name=='0215' else [])
 

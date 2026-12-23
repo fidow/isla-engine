@@ -45,6 +45,7 @@ def check_colors(http,target):
 
     def read(room):
         data=request('/colors/'+room)
+        assert set(data)=={'id','name','revision','palette','width','height','pixels','pairs','inherited'}
         assert data['id']==room and data['name']==names[room]
         assert data['revision']==sha256(target.read_bytes()).hexdigest()
         assert data['pairs']==expected.get(room,[])
@@ -52,7 +53,7 @@ def check_colors(http,target):
         source='0058' if room=='0215' else room
         palette=json.loads((http.assets/f'palettes/{source}.json').read_bytes())
         if room=='0215':palette[196:198]=palette[176:178]
-        assert data['palette']==palette and data['ega'] is None
+        assert data['palette']==palette
         with Image.open(http.assets/f'backgrounds/{source}.png') as image:
             assert (data['width'],data['height'])==image.size
             assert b64decode(data['pixels'],validate=True)==image.tobytes()

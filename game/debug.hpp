@@ -182,7 +182,7 @@ inline std::vector<Grant> grants(const Coast& g){
         if(g.location==Location::Master)
             result.push_back({U"Carla (modo 4)",g.carla.portraitMode4,true});
         if(g.location==Location::Shore)
-            result.push_back({U"Paleta del cable (modo 14)",g.cablePalette.active(),true});
+            result.push_back({U"Paleta del cable",g.cablePalette.active(),true});
         if(g.location==Location::Bar){
             if(g.barTalk.guest==tavern::Guest::Vendor)
                 result.push_back({g.barTalk.vendorFrame()==857?U"LS 201 · objeto 857":

@@ -1,4 +1,6 @@
 """Editor de colores en Chromium, con datos aislados y una muestra de los índices del bosque."""
+from base64 import b64decode
+from io import BytesIO
 import json
 from pathlib import Path
 import shutil
@@ -28,6 +30,9 @@ def check_editor(browser,http,target):
 
     def ready(page,room):
         expect(page.locator('#room')).to_have_value(room)
+        expect(page.locator('.bar button')).to_have_text(['VGA','Modo 4'])
+        expect(page.locator('.bar [aria-pressed=true]')).to_have_count(1)
+        expect(page.locator('#dac')).to_be_visible()
         expect(page.locator('#targets button')).to_have_count(16)
         expect(page.locator('#sources button')).to_have_count(16)
         expect(page.locator('#targets button').first).to_be_enabled()
@@ -63,32 +68,23 @@ def check_editor(browser,http,target):
     pixels(page,'0090',[1],dac=True)
     page.click('#targets button[data-index="1"]')
     expect(page.locator('#sample')).to_contain_text('DAC 0, 0, 42')
-    tables=json.loads((http.assets/'ega.json').read_bytes())
-    inks='000000 0000aa 00aa00 00aaaa aa0000 aa00aa aa5500 aaaaaa 555555 5555ff 55ff55 55ffff ff5555 ff55ff ffff55 ffffff'.split()
     # Dibujar la rampa completa, incluidos los colores ausentes del PNG.
     for path in sorted((http.assets/'palettes').glob('*.json')):
         palette=json.loads(path.read_bytes())
-        actual=page.evaluate('''async id=>{
+        original,converted=page.evaluate('''async id=>{
             await load(id)
             if(room.id!==id)throw Error(id)
+            if(canvas.width!==room.width||canvas.height!==room.height)throw Error('Tamaño '+id)
             pixels=String.fromCharCode(...Array.from({length:256},(_,i)=>i))
-            draw()
-            return Array.from(ctx.getImageData(0,0,256,1).data)
+            return [false,true].map(dac=>{
+                $('dac').checked=dac
+                draw()
+                return Array.from(ctx.getImageData(0,0,256,1).data)
+            })
         }''',path.stem)
-        expected_rgb=[round((v//4)*255/63) for color in palette for v in (*bytes.fromhex(color),255)]
-        assert actual==expected_rgb,path
-        dots=page.evaluate('''()=>{
-            const ramp=String.fromCharCode(...Array.from({length:256},(_,i)=>i))
-            pixels=ramp.padEnd(room.width,'\\0')+ramp
-            $('ega').click()
-            const result=Array.from(ctx.getImageData(0,0,512,2).data)
-            $('vga').click()
-            return result
-        }''')
-        table=bytes.fromhex(tables[path.stem])
-        expected_dots=[v for order in [(4,0),(0,4)] for pair in table for shift in order
-                       for v in (*bytes.fromhex(inks[(pair>>shift)&15]),255)]
-        assert dots==expected_dots,path
+        expected_rgb=[v for color in palette for v in (*bytes.fromhex(color),255)]
+        assert original==expected_rgb,path
+        assert converted==[round((v//4)*255/63) for v in expected_rgb],path
     page.evaluate("()=>load('0090')")
     page.uncheck('#dac')
     page.click('#vga')
@@ -122,26 +118,20 @@ def check_editor(browser,http,target):
     assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth')
     mobile.tap('#vga')
     pixels(mobile,'0058',[4,8,14,176,177])
-    mobile.tap('#ega')
-    expect(mobile.locator('#dac')).to_be_hidden()
-    expect(mobile.locator('#targets button').first).to_be_disabled()
-    assert mobile.evaluate('canvas.width===2*room.width&&document.documentElement.scrollWidth<=innerWidth')
-    mobile.locator('#preview').evaluate('''c=>{
-        c.onclick({offsetX:3.5*c.clientWidth/room.width,offsetY:0})
-    }''')
-    expect(mobile.locator('#sample')).to_contain_text('Índice 196 · Fila par 0 / 14')
-    expect(mobile.locator('#save')).to_be_disabled()
-    mobile.tap('#vga')
+    expect(mobile.locator('#vga')).to_have_attribute('aria-pressed','true')
+    assert mobile.evaluate('canvas.width===room.width&&canvas.height===room.height')
     mobile.tap('#dac')
     pixels(mobile,'0058',[4,8,14,176,177],dac=True)
     mobile.locator('#preview').evaluate('''c=>{
         c.onclick({offsetX:3.5*c.clientWidth/c.width,offsetY:0})
     }''')
     expect(mobile.locator('#sample')).to_contain_text('Índice 196 · Tinta 196')
+    expect(mobile.locator('#save')).to_be_disabled()
     assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth')
     mobile.tap('#dac')
     expect(mobile.locator('#sample')).to_contain_text('Índice 196')
     mobile.tap('#mode4')
+    expect(mobile.locator('#mode4')).to_have_attribute('aria-pressed','true')
     pixels(mobile,'0058',[15,15,15,176,177])
     # Al quitar la sustitución propia de 0215 reaparece el color heredado de 0058.
     mobile.tap('#targets button[data-index="4"]')
@@ -172,8 +162,6 @@ with TemporaryDirectory() as name,sync_playwright() as pw:
     colors=json.loads((root/'game'/target.name).read_bytes())
     colors.update({'0090':[[5,8],[3,1]],'0058':[[15,8],[15,14],[5,4]],'0215':[[15,4]]})
     target.write_text(json.dumps(colors),encoding='utf8')
-    (temp/'assets').mkdir()
-    shutil.copyfile(root/'assets/ega.json',temp/'assets/ega.json')
     for subdir in ('backgrounds','palettes'):
         shutil.copytree(root/'assets'/subdir,temp/'assets'/subdir)
     # Las paletas sin fondo también se prueban con una imagen índice temporal.
@@ -202,22 +190,26 @@ with TemporaryDirectory() as name,sync_playwright() as pw:
             shutil.copytree(root/'assets/objects',temp/'assets/objects')
             page=browser.new_page()
             page.goto(http.origin+'/colores#0215')
-            page.click('#ega')
-            result=page.evaluate("""()=>{
-                const result=[]
-                for(let p=0;p<pixels.length;p++){
-                    const i=pixels.charCodeAt(p)
-                    if(i!==196&&i!==197)continue
-                    const x=p%320,y=Math.floor(p/320)
-                    const dots=Array.from(ctx.getImageData(2*x,y,2,1).data)
-                    result.push([i,y%2,dots])
-                }
-                return result
-            }""")
-            assert len(result)==162
-            for index,odd,dots in result:
-                pair=[[0,0,0,255],[255,255,85,255]] if index==196 else [[170,85,0,255]]*2
-                assert dots==pair[odd]+pair[1-odd],(index,odd,dots)
+            expect(page.locator('#targets button').first).to_be_enabled()
+            layers=json.loads((http.rooms/'bosque.json').read_bytes())['215']['layers']
+            for layer in layers:
+                with Image.open(http.assets/f"objects/0058-{layer['object']:04}.png") as tile:
+                    forest.paste(tile,(layer['x'],layer['y']))
+            palette=json.loads((http.assets/'palettes/0058.json').read_bytes())
+            palette[196:198]=palette[176:178]
+            assert sum(forest.histogram()[196:198])==162
+            pairs=json.loads(target.read_bytes())
+            for button in ('vga','mode4'):
+                page.click('#'+button)
+                indices=list(range(256))
+                if button=='mode4':
+                    for source,index in pairs['0058']+pairs['0215']:
+                        indices[index]=source
+                forest.putpalette(bytes.fromhex(''.join(palette[i] for i in indices)))
+                png=page.locator('#preview').evaluate("c=>c.toDataURL().split(',')[1]")
+                with Image.open(BytesIO(b64decode(png))) as actual:
+                    assert actual.size==forest.size
+                    assert actual.convert('RGBA').tobytes()==forest.convert('RGBA').tobytes(),button
             page.close()
             browser.close()
         finally:

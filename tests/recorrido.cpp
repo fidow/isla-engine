@@ -421,7 +421,6 @@ static Recorrido continuar(std::unique_ptr<lookout::Coast>& partida,const Recorr
     if(cargar){
         auto copia=lookout::loadGame(lookout::saveGame(*partida));
         previo.check(bool(copia),"Cargar el siguiente tramo");
-        copia->screen.ega=partida->screen.ega;
         partida=std::move(copia);
     }
     Recorrido r{*partida,previo.alterna,previo.observar};
@@ -430,9 +429,8 @@ static Recorrido continuar(std::unique_ptr<lookout::Coast>& partida,const Recorr
     return r;
 }
 
-static void jugar(bool alterna,bool ega,std::string_view order){
+static void jugar(bool alterna,std::string_view order){
     auto partida=std::make_unique<lookout::Coast>();
-    partida->screen.ega=ega;
     Recorrido r{*partida,alterna,true};
     r.registrar();
     rutaInicio(r);
@@ -455,25 +453,21 @@ static void jugar(bool alterna,bool ega,std::string_view order){
     auto final=continuar(partida,cuevas,!order.empty());
     rutaFantasma(final);
     rutaFinal(final);
-    final.check(final.g.screen.ega==ega,"Conservar el modo de vídeo");
     std::printf("Guardados verificados %d\n",final.guardados);
     std::puts(alterna?"OK regreso con Herman":"OK regreso con la tripulación");
 }
 int main(int argc,char** argv){
-    bool ega=false;
     std::string_view order;
     for(int i=1;i<argc;++i){
         std::string_view option=argv[i];
-        if(option=="--ega")ega=true;
-        else if(option=="--orden"&&i+1<argc){
+        if(option=="--orden"&&i+1<argc){
             order=argv[++i];
             if(order.size()!=3||order.find('M')==order.npos||order.find('O')==order.npos||order.find('C')==order.npos)return 2;
             std::printf("ORDEN %s\n",argv[i]);
         }else return 2;
     }
-    if(ega)std::puts("VIDEO EGA");
     try{
-        jugar(true,ega,order);
-        jugar(false,ega,order);
+        jugar(true,order);
+        jugar(false,order);
     }catch(const std::runtime_error&){return 1;}
 }

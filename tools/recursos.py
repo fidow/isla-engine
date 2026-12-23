@@ -13,7 +13,6 @@ def cell(item):
         values.extend((item.get('dx',0),item.get('dy',0)))
     return seq(values)
 mode4=read('game/colores_modo4.json')
-ega_tables=read('assets/ega.json')
 def room_colors(name,*keys):
     indices=list(range(16))
     for key in keys:
@@ -131,13 +130,7 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
             bitmap(label,f'object-masks/{key}-{index}.png',next_plane=deeper,mask_size=im.size)
             deeper=label
         if deeper:local='&'+deeper
-    colors=ega='nullptr'
-    if rel.startswith('backgrounds/') and Path(rel).stem in ega_tables:
-        table=ega_tables[Path(rel).stem]
-        if not isinstance(table,str) or not re.fullmatch('[a-fA-F0-9]{512}',table):
-            raise ValueError(f'Tabla EGA no válida para {rel}')
-        store_pixels(name+'Ega',bytes.fromhex(table))
-        ega=name+'EgaData'
+    colors='nullptr'
     if rel.startswith('backgrounds/') and Path(rel).stem in mode4:
         colors=room_colors(name,Path(rel).stem)
     data=bytes(im.getdata())
@@ -145,7 +138,7 @@ def bitmap(name,rel,lut=None,*,next_plane=None,mask_size=None):
         assert max(data)<len(lut)
         emit('inline constexpr Byte '+name+'Colors[]='+seq(lut)+';')
     store_pixels(name,data)
-    emit('inline constexpr Bitmap '+name+seq([im.width,im.height,name+'Data',name+'Colors' if lut else 'nullptr','&'+next_plane if next_plane else 'nullptr',local,colors,'false',ega])+';')
+    emit('inline constexpr Bitmap '+name+seq([im.width,im.height,name+'Data',name+'Colors' if lut else 'nullptr','&'+next_plane if next_plane else 'nullptr',local,colors])+';')
 def costume(name,key,info=None):
     if info is None:info=read(f'assets/animations/{key}.json')
     bitmap(name+'Sheet',f'sprites/{key}.png',info['palette'])

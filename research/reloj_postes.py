@@ -1,7 +1,7 @@
-"""Cronometra LS 200 de la sala 48 con el despachador y el controlador EGA originales."""
+"""Comprueba la salida VGA de LS 200 y cronometra los guiones del cable."""
 from struct import pack
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE, UC_HOOK_INSN
-from unicorn.x86_const import (UC_X86_INS_OUT, UC_X86_REG_CS, UC_X86_REG_DS,
+from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
+from unicorn.x86_const import (UC_X86_REG_CS, UC_X86_REG_DS,
                               UC_X86_REG_IP, UC_X86_REG_SP, UC_X86_REG_SS)
 from analizar import ROOT, unpack
 from bloques import index_disks, require
@@ -34,10 +34,6 @@ def verify():
         word(0x7706,BASE>>4)
         cpu.reg_write(UC_X86_REG_IP,0x65a6)
     cpu.hook_add(UC_HOOK_CODE,load,begin=0x65b8,end=0x65b8)
-    ports=[]
-    def capture(cpu,port,size,value,user):
-        if port==0x3c0:ports.append(value)
-    cpu.hook_add(UC_HOOK_INSN,capture,None,1,0,UC_X86_INS_OUT)
     def install(data,pc,number):
         cpu.mem_write(BASE,data)
         cpu.mem_write(DS+0x6052,bytes(20))
@@ -48,8 +44,7 @@ def verify():
         word(0x6008,0)
         cpu.mem_write(DS+0x606a,bytes(4))
         word(0x2098,0)
-    install(script,0,200)
-    word(0x7792,14)
+    word(0x7792,19)
     cpu.mem_write(DS+0x44e3,bytes([0]))
     require(init[0x760:0x765]==bytes.fromhex('1a13000600'),'ritmo habitual')
     interval=int.from_bytes(init[0x763:0x765],'little')
@@ -65,23 +60,28 @@ def verify():
         word(0x2ed0,interval*4)
         run(0x3e8,0x423)
         run(0x649c,0x64d7)
-        ports.clear()
-        if read(0x2098,1)&2:
-            run(0xf3c2,0xf3f2)
-            word(0x2098,0)
 
+    # En el arranque VGA, LS 200 termina sin solicitar un cambio de paleta.
+    install(script,0,200)
+    dispatch()
+    require(not (read(0x2098,1)&2) and read(0x6053,1)==0,'salida VGA')
+
+    # F8 permite ensayar en la paleta VGA la secuencia omitida en partida.
+    # Entrar en su primera orden de paleta y leer las 256 correspondencias
+    # internas antes de que el controlador las envíe a la pantalla.
+    install(script,0x1c,200)
     changes=[]
     for cycle in range(32):
         dispatch()
         require(read(0x6006)==[0x35,0x36,0x43,0x44][cycle%4],cycle)
-        if ports:changes.append((cycle,ports.copy()))
-    expected=[(c,[10,20,13,22] if c%4==0 else [10,22,13,20]) for c in range(0,32,2)]
-    require(changes==expected,changes)
-    print('LS 200:',len(changes),'escrituras de pares en 32 ciclos, pasos por fase:',(changes[1][0]-changes[0][0])*interval//2)
-    word(0x7792,19)
-    install(script,0,200)
-    dispatch()
-    require(not ports and read(0x6053,1)==0,'salida VGA')
+        if read(0x2098,1)&2:
+            changes.append(cycle)
+            word(0x2098,0)
+        expected = list(range(256))
+        expected[10],expected[13] = (12,14) if cycle%4<2 else (14,12)
+        require(cpu.mem_read(DS+0x36b2,512)==pack('<256H',*expected),cycle)
+    require(changes==list(range(0,32,2)),changes)
+    print('LS 200, salida VGA y diagnóstico.',len(changes),'cambios en 32 ciclos, pasos por fase:',(changes[1]-changes[0])*interval//2)
 
     # Parar en la siguiente orden, antes de tocar al actor o cargar recursos.
     def reached(cpu,addr,size,user):

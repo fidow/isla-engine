@@ -11,23 +11,7 @@
 struct Application {
     SDL_Window* window=nullptr;
     SDL_Renderer* renderer=nullptr;
-    SDL_Texture *frame=nullptr,*wideFrame=nullptr;
-    bool ega=false;
-    std::vector<isla::Color> dots;
-    void toggleEga(){
-        if(!wideFrame){
-            wideFrame=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,640,200);
-            if(!wideFrame||!SDL_SetTextureScaleMode(wideFrame,SDL_SCALEMODE_NEAREST)){
-                SDL_DestroyTexture(wideFrame);
-                wideFrame=nullptr;
-                notify(U"No se pudo activar EGA.");
-                return;
-            }
-            dots.resize(640*200);
-        }
-        ega=!ega;
-        debug.mode4=false;
-    }
+    SDL_Texture* frame=nullptr;
     std::unique_ptr<lookout::Coast> scene=std::make_unique<lookout::Coast>();
     Uint64 last=0;
     Uint64 elapsed=0;
@@ -83,7 +67,7 @@ struct Application {
             if(s.lights)s.lights=0;
             else s.resetLights();
         }
-        else if(item==23){ega=false;debug.mode4=!debug.mode4;}
+        else if(item==23)debug.mode4=!debug.mode4;
         else if(item==15)debug.changePanel();
         else if(item<7&&debug.inventory&&debug.active())lookout::debug::grant(*scene,item);
         else if(item<6)debug.jump(scene,paused,debug.tab*6+item);
@@ -118,7 +102,6 @@ struct Application {
         notify(U"Partida cargada.");
     }
     ~Application(){
-        SDL_DestroyTexture(wideFrame);
         SDL_DestroyTexture(frame);
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
@@ -126,11 +109,6 @@ struct Application {
 };
 #ifdef __EMSCRIPTEN__
 static Application* live=nullptr;
-extern "C" EMSCRIPTEN_KEEPALIVE int ega_video(int toggle){
-    if(!live)return 0;
-    if(toggle)live->toggleEga();
-    return live->ega;
-}
 extern "C" EMSCRIPTEN_KEEPALIVE int text_speed(int direction){
     if(live&&direction)live->adjustText(direction);
     return isla::TextSpeed::level();
@@ -184,10 +162,6 @@ SDL_AppResult SDL_AppInit(void** state,int argc,char** argv){
 SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
     auto& app=*static_cast<Application*>(state);
     if(event->type==SDL_EVENT_QUIT)return SDL_APP_SUCCESS;
-    if(event->type==SDL_EVENT_KEY_DOWN&&event->key.key==SDLK_F10){
-        if(!event->key.repeat)app.toggleEga();
-        return SDL_APP_CONTINUE;
-    }
     if(event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat&&event->key.key==SDLK_F6){
         app.presentation();return SDL_APP_CONTINUE;
     }
@@ -315,7 +289,6 @@ SDL_AppResult SDL_AppIterate(void* state){
         app.output.update(&lookout::prologue::theme,app.introEffects,false,app.muted,
                           app.intro.tick*(isla::audio::sampleRate/30));
     else app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open||app.preview.active(),app.muted,app.scene->musicOffset());
-    app.scene->screen.ega=app.introFrame.ega=app.preview.screen.ega=app.ega;
     app.scene->screen.mode4=app.introFrame.mode4=app.debug.mode4;
     if(app.intro.active())app.intro.draw(app.introFrame,app.reduceFlashes);
     else if(app.preview.active())app.preview.draw();
@@ -334,12 +307,9 @@ SDL_AppResult SDL_AppIterate(void* state){
     }
     if(!app.presenting()&&!app.preview.active()&&(app.debug.open||app.debug.active()))app.debug.draw(*app.scene);
     auto& screen=app.intro.active()?app.introFrame:app.preview.active()?app.preview.screen:app.scene->screen;
-    if(app.ega)screen.expandEga(app.dots.data());
-    auto* texture=app.ega?app.wideFrame:app.frame;
-    const auto* data=app.ega?app.dots.data():screen.pixels.data();
-    if(!SDL_UpdateTexture(texture,nullptr,data,(app.ega?640:320)*4)||
+    if(!SDL_UpdateTexture(app.frame,nullptr,screen.pixels.data(),isla::Screen::width*int(sizeof(isla::Color)))||
        !SDL_RenderClear(app.renderer)||
-       !SDL_RenderTexture(app.renderer,texture,nullptr,nullptr)||
+       !SDL_RenderTexture(app.renderer,app.frame,nullptr,nullptr)||
        !SDL_RenderPresent(app.renderer))return SDL_APP_FAILURE;
     if(app.smokeTest)return SDL_APP_SUCCESS;
 #ifndef __EMSCRIPTEN__

@@ -56,11 +56,9 @@ static void rutaEsgrima(Recorrido& r){
     lesson(Cue::pay);lesson(Cue::inspect);
     r.check(g.location==L::GymInside&&g.previousRoom==L::Gym&&g.training.insideGym(),"Entrar en la sala de entrenamiento");
     const auto& fondo=gym::inside::background;
-    if(g.screen.ega)r.check(fondo.egaPairs!=nullptr,"Tabla SP del gimnasio");
     for(int y=16;y<48;++y)for(int x=0;x<320;++x){
         const auto index=fondo.pixels[y*fondo.width+x];
-        const auto expected=g.screen.ega?(isla::Screen::pairTag|fondo.egaPairs[index])
-                                         :gym::inside::palette[index];
+        const auto expected=gym::inside::palette[index];
         r.check(g.screen.pixels[y*320+x]==expected,
                 "Comprobar el fondo interior antes de contestar al maestro");
     }

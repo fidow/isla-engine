@@ -106,15 +106,9 @@ La selección de campos se define en `game/debug_inspector.hpp`, `game/debug_mel
 
 ## Colores de los personajes
 
-### Salida EGA
+### Salida VGA
 
-**F10** alterna VGA y EGA. En la web también se puede pulsar **EGA** debajo del lienzo. La selección de vídeo dura la sesión. Al activar la prueba global del modo 4 se abandona EGA. Al pulsar F10 se desactiva la prueba global.
-
-El motor conserva los índices de los fondos hasta consultar los pares editables de `assets/ega.json`. El generador comprime las tablas junto con los mapas de píxeles. Duplicar una sala permite reutilizar la tabla de su fondo. Cada par viaja en el píxel de trabajo con una marca distinta de los colores ARGB opacos. El motor resuelve primero la profundidad, las transparencias y las paletas locales de cada traje. Al presentar el cuadro, `Screen::expandEga` coloca el primer color a la izquierda en las filas pares y a la derecha en las impares, según el [ensayo de las franjas](../research/ega.md). La textura mide 640 × 200. Las coordenadas de la cámara, la interfaz y el ratón siguen en 320 × 200.
-
-Los fondos personalizados RGB y las zonas pintadas directamente en ARGB conservan el color de ambos puntos. Las 16 tintas son aproximaciones modernas. El [cambio de registros](../research/ega.md#registros-de-la-costa-y-del-claro) actúa sobre ambos puntos de cada índice. En el claro 215 las flores usan las tintas 14 y 6. En las otras tres salas que reutilizan la capa 659 se conservan las tintas de la tabla SP.
-
-La prueba `ega` de CTest recorre el mirador y compara el tramado con una segunda composición de índices. `recorrido_ega` comprueba ambas partidas. Para contrastar la traza de Windows con WebAssembly, añade `--ega` al comando de `tests/cobertura_recorrido.py`. Con la versión web servida en el puerto 8138, `python tests/ega.py` prueba la textura de SDL, los controles y el guardado en Chromium.
+El motor compone 320 × 200 píxeles. La textura del juego y la salida web usan la misma imagen. La selección de vídeo de las versiones anteriores se mantenía en memoria y no formaba parte del archivo de partida.
 
 ### Sustituciones del modo 4
 
@@ -144,7 +138,7 @@ Pulsa **Páginas** para volver al inventario agrupado. El guardado recuerda la p
 
 ### Paleta del cruce del cable
 
-En la costa de los dos postes, **F10** activa el ciclo de la paleta EGA junto con el tramado. Para probar la paleta por separado en VGA, abre **F8**, pulsa **I** y después **7**. Cierra el menú y pulsa **Q**. Al pasar el ratón por una fila de inventario, el nombre se resalta en rojo claro. El fondo VGA no usa los dos índices que alternan. La opción se desactiva al salir de la sala y no se guarda.
+Para probar la paleta del cable en la costa de los dos postes, abre **F8**, pulsa **I** y después **7**. Cierra el menú y pulsa **Q**. Al pasar el ratón por una fila de inventario, el nombre se resalta en rojo claro. El fondo VGA no usa los dos índices que alternan. La opción se desactiva al salir de la sala y no se guarda.
 
 En la costa, la [subida al poste](../research/postes.md#reloj-de-la-sala-48) dura 78 pasos y la bajada 75. El enganche de la polea ocupa 33 pasos. El [trayecto por el cable](../research/postes.md#movimiento-del-traje-36) ocupa 105 pasos de ida y 120 de vuelta. La velocidad depende del tamaño del personaje y de la inclinación de cada tramo. La secuencia de los trajes 35 y 36 avanza cada tres pasos. La [pose de reposo](../research/postes.md#animación-y-sonidos) empieza al llegar. Tres pasos después se detiene el efecto 10 y en la ida se inicia el 12. Guybrush permanece en el extremo otros 15 pasos antes de recuperar el traje habitual. El juego admite guardar cuando vuelve a estar quieto.
 
@@ -1308,7 +1302,7 @@ La prueba `reclutar_meathook` de CTest recorre ambos finales empezando por Meath
 python -B -X utf8 tests/tripulaciones.py build/isla-windows-x64/Release/prueba_recorrido.exe --web build/isla-web --json build/tripulaciones.json
 ```
 
-Añade `--ega` para repetir la prueba con tramado EGA. Puedes omitir `--web` para comprobar solo la versión nativa. El informe guarda las ubicaciones y los ciclos de los recorridos. En cada entrada de `saves` registra el ciclo, la letra del último recluta, la suma de los valores de los miembros recuperados (Carla 1, Meathook 2 y Otis 4) y el número de interludios.
+Puedes omitir `--web` para comprobar solo la versión nativa. El informe guarda las ubicaciones y los ciclos de los recorridos. En cada entrada de `saves` registra el ciclo, la letra del último recluta, la suma de los valores de los miembros recuperados (Carla 1, Meathook 2 y Otis 4) y el número de interludios.
 
 La primera incorporación activa un único interludio. La prueba comprueba que al salir de la costa de Meathook o de casa de Carla se vuelve al mapa y que al salir de la cárcel se vuelve a la calle alta. Después de cada incorporación se carga una copia en cuanto el mapa admite guardar. Se comprueban la carta, la ubicación, la tripulación y el estado del interludio. La partida principal continúa con los controles normales.
 

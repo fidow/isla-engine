@@ -8,30 +8,8 @@ struct Screen {
     Bitmap mask;
     const Font& font;
     int camera=0;
-    bool mode4=false,ega=false;
-    const Byte* egaPairs=nullptr;
-    // Un par SP viaja con el píxel durante la composición y las transiciones.
-    // Los colores ARGB opacos de la interfaz y los fondos RGB pasan intactos.
-    static constexpr Color pairTag=0x00e60000u;
-    Color inkColor(int index)const{
-        return ega&&egaPairs?pairTag|egaPairs[index]:palette[index];
-    }
-    void expandEga(Color* output)const{
-        static constexpr Color colors[]={
-            0xff000000,0xff0000aa,0xff00aa00,0xff00aaaa,0xffaa0000,0xffaa00aa,0xffaa5500,0xffaaaaaa,
-            0xff555555,0xff5555ff,0xff55ff55,0xff55ffff,0xffff5555,0xffff55ff,0xffffff55,0xffffffff
-        };
-        for(int y=0;y<height;++y){
-            const int odd=y&1;
-            for(int x=0;x<width;++x,output+=2){
-                Color c=pixels[y*width+x];
-                if((c&0xffffff00u)==pairTag){
-                    output[odd]=colors[(c>>4)&15];
-                    output[1-odd]=colors[c&15];
-                }else output[0]=output[1]=c;
-            }
-        }
-    }
+    bool mode4=false;
+    Color inkColor(int index)const{return palette[index];}
     static constexpr Byte normalLights=11,roomLight=2;
     Byte lights=normalLights;
     void resetLights(){lights=normalLights;}
@@ -49,18 +27,18 @@ struct Screen {
         const Color* palette;
         Bitmap mask;
         int camera;
-        const Byte *roomColors,*pairs;
+        const Byte* roomColors;
         std::vector<std::vector<Byte>> composed;
     public:
         FullScreen(Screen& s,const Color* colors,Bitmap foreground={}):
-            screen(s),palette(s.palette),mask(s.mask),camera(s.camera),roomColors(s.roomColors),pairs(s.egaPairs){
+            screen(s),palette(s.palette),mask(s.mask),camera(s.camera),roomColors(s.roomColors){
             composed.swap(s.composed);
-            s.palette=colors;s.mask=foreground;s.camera=0;s.egaPairs=nullptr;
+            s.palette=colors;s.mask=foreground;s.camera=0;
         }
         FullScreen(const FullScreen&)=delete;
         FullScreen& operator=(const FullScreen&)=delete;
         ~FullScreen(){
-            screen.palette=palette;screen.mask=mask;screen.camera=camera;screen.roomColors=roomColors;screen.egaPairs=pairs;
+            screen.palette=palette;screen.mask=mask;screen.camera=camera;screen.roomColors=roomColors;
             composed.swap(screen.composed);
         }
     };
@@ -91,7 +69,6 @@ struct Screen {
     }
     Screen(const Color* colors,Bitmap foreground,const Font& f):palette(colors),mask(foreground),font(f){}
     void background(Bitmap bg,int top,bool localMode4=false) {
-        egaPairs=bg.egaPairs;
         roomColors=mode4||localMode4?bg.mode4Colors:nullptr;
         for(auto& plane:composed)plane.clear();
         pixels.fill(0xff000000);

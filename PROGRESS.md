@@ -1,5 +1,9 @@
 # Estado del motor independiente
 
+## 1.2.0 · Salida VGA
+
+El juego, el editor y los paquetes usan VGA. Se han retirado el selector de vídeo, el acceso con F10 y las tablas y pruebas EGA. La elección anterior se mantenía solo durante la sesión. Las partidas siguen teniendo el mismo formato. Se compararon 111 vistas antes y después del cambio, con 5.437.440 píxeles idénticos. Las versiones anteriores se describen con los modos que admitían en su momento.
+
 ## 1.0.0 · Validación de la versión
 
 La base jugable es 0.62.204. En Windows se compiló desde el ZIP de 2.333 archivos de fuentes y recursos, sin los archivos DOS. El ejecutable coincidió byte a byte con la compilación del repositorio y completó ambos finales. En Chromium se comprobaron la entrega del folleto, el cruce del laberinto, el guardado, la carga, el collar y la huida del barco fantasma. La prueba espera a que la cámara termine de desplazarse al este.
@@ -688,7 +692,7 @@ Los fondos RGB propios conservan sus colores. La paleta de 16 tintas es aproxima
 
 ## 0.62.111 · Tramas EGA de los fondos
 
-La vista de Colores convierte cada índice en un par de puntos y cambia su orden entre filas. Las 83 tablas de las salas están en `assets/ega.json`. El [ensayo de arranque](research/ega.md) distingue la selección EGA de la prueba de las sustituciones del modo 4.
+La vista de Colores convierte cada índice en un par de puntos y cambia su orden entre filas. Las 83 tablas de las salas están en `assets/ega.json`. El [ensayo de arranque de aquella versión](https://github.com/fidow/isla-engine/blob/b8e7a4ce0410007238b1f5598b100ab57dfe2835/research/ega.md) distingue la selección EGA de la prueba de las sustituciones del modo 4.
 
 Se comprobaron 252 configuraciones de argumentos y detección, 220 comparaciones de la variable 49 y el orden de los dos puntos para 21.248 entradas SP. Chromium verificó ambas filas y la consulta móvil. Windows superó las 14 pruebas. Los binarios de Windows y web conservan los mismos bytes que en 0.62.110.
 

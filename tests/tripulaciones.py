@@ -8,10 +8,10 @@ import subprocess
 from cobertura_recorrido import ENDINGS, cave_catalog, locations, parse, parse_caves
 
 
-def check(output, order, ega):
+def check(output, order):
     lines = output.splitlines()
-    if lines.count('ORDEN '+order) != 1 or ('VIDEO EGA' in lines) != ega:
-        raise ValueError(f'Orden o vídeo inesperado en {order}')
+    if lines.count('ORDEN '+order) != 1:
+        raise ValueError(f'Orden inesperado en {order}')
     names = locations()
     routes = parse(output, names)
     parse_caves(output, cave_catalog())
@@ -48,21 +48,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path)
     parser.add_argument('--web', type=Path, help='Comparar también con WebAssembly en Chromium')
-    parser.add_argument('--ega', action='store_true')
     parser.add_argument('--json', type=Path)
     args = parser.parse_args()
     results = {}
     for letters in permutations('CMO'):
         order = ''.join(letters)
         command = [args.executable.resolve(), '--orden', order]
-        if args.ega:
-            command.append('--ega')
         native = subprocess.check_output(command, encoding='utf-8')
-        results[order] = check(native, order, args.ega)
+        results[order] = check(native, order)
         if args.web:
             from recorrido_web import run
-            web = run(args.web.resolve(), ega=args.ega, order=order)
-            if check('\n'.join(web), order, args.ega) != results[order]:
+            web = run(args.web.resolve(), order=order)
+            if check('\n'.join(web), order) != results[order]:
                 raise ValueError(f'Difieren las rutas o los guardados del ejecutable nativo y la web en {order}')
         print(order, 'cambios de sala por final', *(len(r)-1 for r in results[order]['routes'].values()), flush=True)
     edges = set()
@@ -74,7 +71,7 @@ def main():
             edges.update(zip(rooms, rooms[1:]))
     print(changes, 'cambios de sala y', len(edges), 'conexiones dirigidas distintas')
     if args.json:
-        report = dict(ega=args.ega, web_compared=bool(args.web), orders=results)
+        report = dict(web_compared=bool(args.web), orders=results)
         args.json.write_text(json.dumps(report, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     print('OK 6 órdenes, 12 partidas completas y 36 recargas')
 
