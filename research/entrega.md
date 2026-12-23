@@ -6,16 +6,16 @@ Ejecutar `python -B research/entrega.py` desde la raíz. El [verificador](entreg
 
 [SC 10](../src/salas/DISK_0001/LE/LF_0010/SC_0010.sc) recibe el objeto en Local[0], el actor que lo ofrece en Local[1], el destinatario en Local[2] y la pose en Local[3]. En 0000 abre una escena con argumento 2. Si la pose vale cero, 0005–000A le asigna 10. En 000F–0014 orienta primero al destinatario hacia quien entrega y luego al emisor hacia el destinatario.
 
-| Dirección | Acción | Unidades acumuladas | Paso estimado de F7 |
+| Dirección | Acción | Unidades transcurridas | Paso de F7 |
 |---|---|---:|---:|
 | 0019–001B | Dos cesiones y pose del emisor | 12 | 6 |
-| 0020–002E | Espera de 15, pose del receptor y cambio de dueño si el objeto es distinto de cero | 27 | 14 |
-| 0033–0037 | Espera de 15 y pose 3 del emisor | 42 | 21 |
-| 003B–0044 | Espera de 15, pose 3 del receptor y fin de escena | 57 | 29 |
+| 0020–002E | Espera de 15, pose del receptor y cambio de dueño si el objeto es distinto de cero | 30 | 15 |
+| 0033–0037 | Espera de 15 y pose 3 del emisor | 48 | 24 |
+| 003B–0044 | Espera de 15, pose 3 del receptor y fin de escena | 66 | 33 |
 
 El salto de 0029 omite solo el cambio de dueño. Con objeto cero se conservan ambos gestos. SC 10 no contiene desplazamiento, diálogo, sonido ni una comprobación propia de la distancia.
 
-**Límite temporal.** SC 1 en 0760 fija `VAR_TIMER_NEXT` en 6. Para la vista de F7 se cuentan seis unidades por cesión inicial y las tres cantidades literales de `delay(15)`. Se aproxima cada instante acumulado al siguiente paso de 30 Hz mediante `(unidades + 1) // 2`, con una referencia de 60 unidades por segundo. Falta medir cómo reanuda el ejecutable original cada espera. Estos pasos permiten ensayar la secuencia en el visor y no acreditan su duración exacta en DOS.
+**R37. Cadencia corregida y cubierta.** [La sonda del planificador](ordenes_dos.py) ejecuta el guion de la copia local con el intervalo 6 fijado por SC 1. Cada espera de 15 se reanuda en el tercer ciclo. En las cuatro combinaciones de objeto 0 o 333 y pose 0 o 7 se miden los ciclos 2, 5, 8 y 11. El punto de cambio de dueño se alcanza solo con objeto. La prueba aísla los efectos de dibujo y de escritura sobre un inventario real. [Handover](../game/cinematics/entrega_objeto.hpp) usa esos tiempos. [El ensayo de la llave](../tests/prueba_salas.cpp) comprueba las poses, el propietario, el final de la acción, la pausa y la cancelación en los pasos 14 y 15. Se prepara con `python tests/editor_crear.py --cxx` y se compila con `build/prueba-salas` como directorio de inclusión de `recursos.hpp`. La activación en partida ordinaria queda limitada a la evidencia de selección que se detalla a continuación.
 
 ## Cómo decide SC 2
 

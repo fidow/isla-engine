@@ -3980,7 +3980,7 @@ public:
                 if(service.phase)stepService(true);
                 else service.waitForService(town,true,true);
             }
-            barTalk.step();
+            barTalk.step(&training.record.scriptRandom);
             if(!barTalk.portrait())town.tick(location);
             updateBarPose();
             if(barTalk.guest==tavern::Guest::Dog)screen.camera+=std::clamp(80-screen.camera,-6,6);

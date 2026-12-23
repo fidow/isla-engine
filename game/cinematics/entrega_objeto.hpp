@@ -1,11 +1,13 @@
 #pragma once
 #include "engine/animation/actor.hpp"
+#include "engine/core/script_clock.hpp"
 
 namespace lookout {
-// SC 10. Dos cesiones de seis unidades y tres esperas de quince a 60 Hz.
-// Redondear el tiempo acumulado evita sumar medio fotograma en cada espera.
+// SC 10. Cada delay(15) se reanuda en el tercer ciclo de seis unidades.
 struct Handover {
-    static constexpr int turn=6,transfer=14,release=21,end=29;
+    static constexpr int turn=isla::ScriptClock::cycles(2);
+    static constexpr int pause=isla::ScriptClock::delay(15);
+    static constexpr int transfer=turn+pause,release=transfer+pause,end=release+pause;
     int tick=0,gesture=10;
     Direction giver=Right,receiver=Left;
     void start(Point from,Point to,int pose=0){

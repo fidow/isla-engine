@@ -98,17 +98,17 @@ int main(){
     if(test.phase!=Phase::Question||test.choice!=0||!test.flags.contains("llave"))return 32;
     test.advance();
     if(test.phase!=Phase::Giving||test.speaker!=simon)return 33;
-    for(int stop:{13,14}){
+    for(int stop:{14,15}){
         auto cancelled=std::make_unique<Preview>(test);
         for(int i=0;i<stop;++i)cancelled->step();
         cancelled->finish();
         if(cancelled->speaker||cancelled->phase!=Phase::Idle)return 44;
-        if(cancelled->flags.contains("llave")!=(stop<14)||
-           cancelled->owners.contains("llave")!=(stop>=14)||
-           cancelled->flags.contains("abierta")!=(stop>=14))return 45;
+        if(cancelled->flags.contains("llave")!=(stop<15)||
+           cancelled->owners.contains("llave")!=(stop>=15)||
+           cancelled->flags.contains("abierta")!=(stop>=15))return 45;
     }
-    for(int i=1;i<=29;++i){
-        if(i==14){
+    for(int i=1;i<=33;++i){
+        if(i==15){
             test.inspect();
             const int paused=test.ticks;
             for(int j=0;j<35;++j)test.step();
@@ -119,12 +119,12 @@ int main(){
         }
         test.step();
         test.draw();
-        if(test.speaker!=simon||test.phase!=(i<29?Phase::Giving:Phase::Answer))return 35;
-        if(test.handover.giverPose()!=(i>=6&&i<21?10:3)||
-           test.handover.receiverPose()!=(i>=14&&i<29?10:3)||
+        if(test.speaker!=simon||test.phase!=(i<33?Phase::Giving:Phase::Answer))return 35;
+        if(test.handover.giverPose()!=(i>=6&&i<24?10:3)||
+           test.handover.receiverPose()!=(i>=15&&i<33?10:3)||
            test.handover.giver==test.handover.receiver)return 46;
-        if(test.flags.contains("llave")!=(i<14)||test.flags.contains("abierta")!=(i==29))return 36;
-        if(i<14){
+        if(test.flags.contains("llave")!=(i<15)||test.flags.contains("abierta")!=(i==33))return 36;
+        if(i<15){
             if(!test.owners.empty())return 37;
         }else if(!test.owners.contains("llave")||test.owners.at("llave")!=test.speaker)return 38;
     }

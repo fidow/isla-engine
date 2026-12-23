@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/dialogue/dialogue.hpp"
+#include "engine/core/random.hpp"
 #include "game/rooms/pueblo.hpp"
 #include <sstream>
 
@@ -46,7 +47,7 @@ struct Memory {
     }
 };
 class Session {
-    int heldFace=0;
+    int heldFace=0,menuTick=0;
     static constexpr int silentFrame=-1,clearEstevanLayer=-2;
     static constexpr int cycle=3; // SC 1, seis unidades a 60 Hz por cesión.
     void holdFace(int image,int cycles=1,int cue=silentFrame){
@@ -222,7 +223,9 @@ class Session {
     enum PitchCue { Opening=1, Magic, Features, Extra, Closing };
     struct Advertisement {
         int start=-1,blink=-1;
-        bool visible(int now)const{return start>=0&&now>=start&&((now-start)/15)%2==0;}
+        static constexpr int interval=isla::ScriptClock::delay(30);
+        bool dismissed=false;
+        bool visible(int now)const{return start>=0&&now>=start&&((now-start)/interval)%2==0;}
         int eyes(int now)const{
             constexpr int frames[]={855,856,855,858};
             return blink>=0&&now>=blink&&now-blink<4*cycle?frames[(now-blink)/cycle]:0;
@@ -258,8 +261,8 @@ class Session {
                 ad.start=-1;
                 ad.blink=tick;
             }else if(pages.current().cue==Magic&&ad.start<0){
-                // SC 90 espera 30 unidades a 60 Hz. LS 202 cede dos veces antes de encender el rótulo.
-                ad.start=tick+15+2*cycle;
+                // SC 90, 02C4. LS 202 empieza después del retardo y cede dos veces.
+                ad.start=tick+Advertisement::interval+2*cycle;
             }
         }
         if(pages.empty()){quiet=false;if(menu==Menu::End)close();}
@@ -285,7 +288,7 @@ public:
     bool portrait()const{return guest==Guest::Mancomb||guest==Guest::Estevan||guest==Guest::Vendor;}
     void begin(Guest who,Town& town){
         using enum Line;
-        ad={};vendorLoopStart=-1;estevanLayer=false;heldFace=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
+        ad={};vendorLoopStart=-1;estevanLayer=false;heldFace=menuTick=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
         switch(who){
         case Guest::Leaders:leaders();break;
         case Guest::Dog:
@@ -304,6 +307,7 @@ public:
     void select(int index){
         auto items=options();
         if(index<0||index>=int(items.size()))return;
+        menuTick=0;
         auto key=items[index];player(key);
         switch(guest){
         case Guest::Leaders:council(key);break;
@@ -314,20 +318,26 @@ public:
         default:break;
         }
     }
-    bool holding()const{return !pages.empty()&&(pages.current().cue==silentFrame||pages.current().cue==clearEstevanLayer);}
+    bool holding()const{return !pages.empty()&&(ad.dismissed||pages.current().cue==silentFrame||pages.current().cue==clearEstevanLayer);}
     void close(){vendorLoopStart=-1;estevanLayer=false;heldFace=0;guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
     void advance(){
         if(holding())return;
         if(!portrait()){pages.advance();step();return;}
+        // Un clic retira el mensaje. El guion sigue dormido hasta 02C8.
+        if(guest==Guest::Vendor&&!pages.empty()&&pages.current().cue==Magic&&ad.start>tick+2*cycle){
+            ad.dismissed=true;
+            return;
+        }
         pages.advance();afterPage();
     }
     void skip(){
         if(pages.empty()){close();return;}
         if(guest==Guest::Vendor){
-            if(holding())return;
+            if(holding()&&!ad.dismissed)return;
             const int cue=pages.current().cue;
             if(cue==Opening||cue==Magic||cue==Features){
                 // El override de SC 90 lleva a una segunda oferta en lugar de cerrar la charla.
+                ad.dismissed=false;
                 if(ad.start<0||ad.start>tick+2*cycle)ad.start=tick+2*cycle;
                 pages.clear();
                 pitch(Line::wait,Extra);pitch(Line::never,Extra);pitch(Line::getIt,Closing);
@@ -346,10 +356,19 @@ public:
         }else pages.clear();
         afterPage();
     }
-    void step(){
+    void step(isla::ScriptRandom* random=nullptr){
         ++tick;
+        // SC 88, 89 y 90 sortean una vez por ciclo mientras esperan la elección.
+        if(portrait()&&pages.empty()){
+            if(!menuTick&&random)(*random)(2);
+            menuTick=(menuTick+1)%cycle;
+        }
         const int before=pages.remainingPages();
-        pages.step();
+        if(ad.dismissed){
+            if(tick+2*cycle<ad.start)return;
+            ad.dismissed=false;
+            pages.advance();
+        }else pages.step();
         if(before!=pages.remainingPages()||(!before&&guest!=Guest::Vendor))afterPage();
     }
     void drawPortrait(Screen& screen)const;
