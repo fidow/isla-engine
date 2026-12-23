@@ -82,7 +82,7 @@ static void rutaIdolo(Recorrido& r){
         r.check(it!=choices.end(),"Encontrar la respuesta para Otis");
         r.key(char('1'+(it-choices.begin())));
     };
-    answer("askFile");answer("leave");
+    answer("askFile"); // 13BB vuelve directamente a 19E9.
     until([&]{return !prison.active();},"Terminar la conversación con Otis");
     r.check(prison.fresh&&prison.asked,"Preguntar a Otis por la lima");
     r.click(170,184);walk(53,92);
@@ -98,7 +98,7 @@ static void rutaIdolo(Recorrido& r){
     r.check(g.location==L::Foyer,"Regresar al vestíbulo con la lima");
     r.click(284,63);
     until([&]{return g.meeting.waiting();},"Robar el ídolo y enfrentarse al sheriff");
-    r.check(prison.idol&&!prison.file&&g.meeting.options().size()==5,"Obtener el ídolo");
+    r.check(prison.idol&&!prison.file&&g.meeting.options().size()==4,"Obtener el ídolo");
     r.key('3');
     for(int round=0;round<3;++round){
         until([&]{return g.meeting.waiting();},"Esperar una pregunta de la gobernadora");

@@ -22,6 +22,8 @@ Al hablar con los perros despiertos, LS 204 espera a que acabe la frase de Guybr
 
 En el vestíbulo, LS 202 de la sala 53 mueve cinco piezas de decorado según la cámara. EX 53 desactiva el guion de desplazamiento. El motor calcula estas piezas al dibujar el vestíbulo y las excluye del retrato y de las otras salas.
 
+[El contraste del vestíbulo](fidelidad/pueblo.md#interrogatorios-del-vestíbulo) incluye los cuatro estados al pulsar el agujero 886, las conversaciones de LS 212 y 217, la puerta superior y los 17 tramos medidos al enfrentarse al sheriff y volver del retrato.
+
 `python -B research/mansion.py --check` comprueba la secuencia de comida, el intervalo de los movimientos, los ladridos y ambas salidas contra los discos. También coteja las duraciones con el traje extraído. La prueba nativa de pueblo compara los píxeles de los perros con una partida recargada repetidamente.
 
 [Mediciones y pruebas de regresión de esta escena](fidelidad/pueblo.md#mansión-y-caniches).

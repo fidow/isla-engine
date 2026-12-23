@@ -50,6 +50,7 @@ inline std::string saveGame(const Coast& game){
     out<<' '<<game.shop.mintUnlocked<<' '<<game.shop.mintBought<<' '<<cell.fresh<<' '<<cell.met
        <<' '<<cell.named<<' '<<cell.asked<<' '<<cell.ate<<' '<<cell.exchanged<<' '<<cell.file<<' '<<cell.idol;
     if(cell.explainedCrime)out<<" @OTIS "<<cell.explainedFlowers<<' '<<cell.explainedPlot;
+    if(cell.toldEverything)out<<":1";
     const auto& yard=game.estateState;
     out<<' '<<yard.raided<<' '<<yard.vaseGone<<' '<<yard.asleep<<' '<<yard.open<<' '<<yard.vase<<' '<<yard.study<<' '<<yard.upstairs
        <<' '<<yard.seasoned<<' '<<yard.fishSeasoned;
@@ -418,6 +419,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             std::string topic;
             if(!cell.named||!(in>>topic>>cell.explainedFlowers>>cell.explainedPlot)||topic!="@OTIS")return {};
             cell.explainedCrime=true;
+            if(in.peek()==':'){
+                in.get();
+                if(in.get()!='1'||in.peek()!=' '||!cell.ate||!cell.explainedFlowers||!cell.explainedPlot)return {};
+                cell.toldEverything=true;
+            }
         }
     }else if(room==31)return {};
     auto& yard=game->estateState;
@@ -1482,7 +1488,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(savedPan<0)game->clearingCamera=clearing::cameraTarget(pos.x,0);
         game->screen.camera=savedPan<0?game->clearingCamera:savedPan;
     }
-    if(room==53&&cell.idol&&meeting.excuse<0)meeting.start();
+    if(room==53&&cell.idol&&meeting.excuse<0)meeting.start(game->barTalk.memory);
     return game;
 }
 }

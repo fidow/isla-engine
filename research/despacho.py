@@ -54,8 +54,14 @@ else:
 if '--comparar' in sys.argv:
     # Comparación opcional. Editar las frases del juego no invalida el informe de extracción.
     lines=json.loads((root/'game/dialogues/despacho.json').read_text('utf8'))
-    code=(root/'game/cinematics/despacho.hpp').read_text('utf8').split('int index=',1)[0]
+    source=(root/'game/cinematics/despacho.hpp').read_text('utf8')
+    code=source.split('int index=',1)[0]
     commands=re.findall(r'[{]Order,[0-9]+,"([A-Za-z]+)"',code)
+    # La orden del botón se compone al mismo tiempo que la primera protesta.
+    assert 'std::string_view(cue.text)=="red"' in source and 'buttonOrder=true' in source
+    assert 'if(buttonOrder)order.draw(screen,foyer::script.at("button"))' in source
+    assert commands[0]=='hypnotize'
+    commands.insert(1,'button')
     assert commands[7:9]==['walkBooks','takeBook']
     assert lines['walkBooks']==['Ir a',name(631)]
     assert lines['takeBook']==['Coger',name(890)]
@@ -64,14 +70,17 @@ if '--comparar' in sys.argv:
         if 'destino' in action:
             expected.append({130:'con ',131:'en '}[action['enlace']]+action['destino'])
         assert lines[key]==expected,(key,expected,lines[key])
-    assert [int(x)+160 for x in re.findall(r'[{]Pan,[0-9]+,"",([0-9]+)',code)]==camera
+    # La orden expresa el centro. El borde de la cámara se alinea a franjas de ocho.
+    edges=[int(x) for x in re.findall(r'[{]Pan,[0-9]+,"",([0-9]+)',code)]
+    assert edges==[(center-160)//8*8 for center in camera], (edges,camera)
     assert lines['exit']==data['salida'] and lines['items']==data['inventario']
     for key,index in [('red',1),('description',2),('stuck',4),('moo',6),
                       ('nuts',7),('beautiful',11),('closed',13),('oops',14)]:
         assert lines[key]==texts['053:LS#0210'][index],key
     for key,block in [('fester','LS#0216'),('returnVase','LS#0206'),('need','LS#0204'),
-                      ('mad','LS#0213'),('file','OC#0886'),('toolLook','OC#0892'),
+                      ('mad','LS#0213'),('file','OC#0886'),('toolUse','OC#0892'),
                       ('manualLook','OC#0890'),('lipsLook','OC#0891'),('sprayLook','OC#0889')]:
         assert lines[key]==texts['053:'+block][0],key
+    assert lines['toolLook']==texts['053:OC#0892'][1]
     print('Coinciden las órdenes, las posiciones de cámara, el inventario y los textos de la secuencia.')
 print(len(steps),'acciones automáticas y',len(camera),'destinos de cámara')

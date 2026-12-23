@@ -81,8 +81,8 @@ inline void Session::drawSpeech(Screen& screen,Point hero)const{
         if(page.voice==Voice::Player)screen.speech(page.text,left?240:80,8,15);
         else if(guest==Guest::Vendor)screen.speech(page.text,184,34,9);
         else screen.speech(page.text,left?80:240,8,left?12:6);
-    }else if(page.voice==Voice::Player)screen.speech(page.text,hero.x-screen.camera,hero.y-50,15);
-    else if(guest==Guest::Dog)screen.speech(page.text,290-screen.camera,60,7);
+    }else if(page.voice==Voice::Player)screen.actorSpeech(page.text,hero,15);
+    else if(guest==Guest::Dog)screen.fixedSpeech(page.text,dogPan?210:280,60,7);
     else if(page.pose==9){
         constexpr int inks[]={9,14,13};
         for(int i=0;i<3;++i)screen.speech(page.text,80+i*60,34+i*12,inks[i]);

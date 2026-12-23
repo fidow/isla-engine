@@ -71,7 +71,9 @@ struct Fall {
     bool armed=false,abducted=false,fromWater=false,hasLetter=false;
     int ticks=0,air=0,exitX=0;
     Dialogue pages;
-    Actor sheriff{estate::foyer::sheriff,{89,94},Right,{}};
+    Actor sheriff{estate::foyer::sheriff,{89,94},Front,{}};
+    RoomWalk approachWalk;
+    bool turning=false;
     Actor player{guybrush,{100,105},Left,{}};
     int ropeTarget=128;
     bool takingIdol=false;
@@ -111,11 +113,24 @@ struct Fall {
     bool active()const{return phase!=Idle;}
     bool underwater()const{return phase>=Tied&&phase<=Climb;}
     bool inside()const{return phase>=Approach&&phase<=Reply;}
+    void hallLine(Voice voice,std::u32string_view text){
+        // A422 sustituye por CR los espacios del ajuste de línea. El contador
+        // ignora esos caracteres tanto en la elección como en su respuesta.
+        int x=voice==Voice::Player?player.pos.x:sheriff.pos.x;
+        auto width=Screen::fixedSpeechWidth(std::clamp(x,80,240));
+        std::u32string formatted;
+        for(const auto& row:Screen::speechLines(font,text,width)){
+            if(!formatted.empty())formatted+=U'\n';
+            formatted+=row;
+        }
+        pages.say(voice,std::move(formatted));
+    }
     void say(const char* key,bool ego=false){
         std::string_view id=key;
         int cue=id=="ohGovernor"?140:0;
         for(const auto& line:lines.at(key)){
-            pages.say(ego?Voice::Player:Voice::Other,line,0,0,cue);
+            if(inside())hallLine(ego?Voice::Player:Voice::Other,line);
+            else pages.say(ego?Voice::Player:Voice::Other,line,0,0,cue);
             cue=0;
         }
     }
@@ -123,19 +138,23 @@ struct Fall {
         passers.seed=town.seed;
         armed=sword;phase=Approach;ticks=0;
         player.pos=hero.pos;player.facing=hero.facing;
-        player.path.clear();player.tick=player.pose=0;
+        approachWalk.reset(player,estate::foyer::broken);
+        player.tick=player.pose=0;
     }
     void approachSheriff(ScriptRandom& draw){
         // LS 217, 002E–003B. Dos cesiones del guion y un paseo antes de SC 141.
         if(ticks<2*ReplyWait::cycle)return;
-        if(ticks==2*ReplyWait::cycle)player.walk(estate::foyer::broken.map,{100,105});
-        player.step(4,2);
-        if(!player.path.empty())return;
-        phase=Door;ticks=0;player.facing=Left;
+        if(ticks==2*ReplyWait::cycle){
+            approachWalk.go(player,estate::foyer::broken,{100,105});
+            return;
+        }
+        approachWalk.step(player,estate::foyer::broken);
+        if(approachWalk.moving(player))return;
+        phase=Door;ticks=0;player.facing=Back;
         auto name=mistakenName(draw);
         for(auto text:lines.at("where")){
             insertSurname(text,U"{texto_30}",name);
-            pages.say(Voice::Other,std::move(text));
+            hallLine(Voice::Other,text);
         }
     }
     std::vector<std::u32string> options()const{
@@ -150,7 +169,7 @@ struct Fall {
             phase=Reply;say(excuses[i],true);
             say(i==0?"depth":i==1?"happy":"dip");
             if(armed)say("surrender");
-            say("oops",true);
+            turning=false;
         }else if(phase==Ask){
             phase=Oath;oathBeat=OathBeat::Letter;say(questions[i],true);
             if(i==0)say("guard");
@@ -346,7 +365,14 @@ struct Fall {
         // LS 203 solo espera al texto de la espada. El aviso de falta de aire puede seguir en pantalla.
         if(!pages.empty()&&(phase<Lift||phase>Emerge||phase==Ladder))return;
         switch(phase){
-        case Door:case Reply:case Reunion:case News:next(random);break;
+        case Reply:
+            // LS 217, 031B–032A. Tras entregar la espada, Guybrush se
+            // vuelve hacia la pantalla y espera dos ciclos antes de hablar.
+            if(!turning){turning=true;player.facing=Front;ticks=0;}
+            else if(ticks==ScriptClock::cycles(2))say("oops",true);
+            else if(ticks>ScriptClock::cycles(2))next(random);
+            break;
+        case Door:case Reunion:case News:next(random);break;
         case Oath:oathStep(random);break;
         case Threat:threatStep(random);break;
         case Throw:
@@ -436,11 +462,14 @@ struct Fall {
         if(inside()||phase==Threat||phase==Throw||phase==Farewell){
             if(inside()){
                 screen.tile(estate::foyer::img633,{72,48},0);
-                player.render(screen,0,255,false,ego);
+                const auto& zone=current.map.areas.at(approachWalk.area(player,current));
+                const auto& stairs=current.map.areas.at(walkTarget(current.map,sheriff.pos).area);
+                sheriff.render(screen,0,current.actorScale(stairs,sheriff.pos.y),stairs.depth,speaking&&!ego);
+                player.render(screen,0,current.actorScale(zone,player.pos.y),zone.depth,ego);
             }else if(phase!=Farewell){
                 player.render(screen,0,255,false,false,&bound);
             }
-            sheriff.render(screen,0,255,false,speaking&&!ego);
+            if(!inside())sheriff.render(screen,0,255,false,speaking&&!ego);
             if(!ego){pos=sheriff.pos;color=12;}
         }else if(underwater()){
             if(idolRemoved())screen.tile(sea::cover586,{120,112},0);
@@ -472,7 +501,8 @@ struct Fall {
                 screen.label(U"Ir a muelle",{122,150},11);
             }
         }
-        if(speaking)screen.speech(pages.current().text,pos.x,pos.y-48,color);
+        if(speaking&&inside())screen.actorSpeech(pages.current().text,pos,color);
+        else if(speaking)screen.speech(pages.current().text,pos.x,pos.y-48,color);
     }
 };
 }

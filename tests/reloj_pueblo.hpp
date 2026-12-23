@@ -8,11 +8,11 @@ static int traceVillageClock(){
     std::array<isla::Color,256> ink{};
     for(unsigned i=0;i<ink.size();++i)ink[i]=0xff000000u|i;
     screen.palette=ink.data();
-    auto pages=[&](isla::Dialogue& words,int x,int color){
+    auto pages=[&](isla::Dialogue& words,int x,int color,int y=8){
         while(!words.empty()){
             screen.pixels.fill(0);
             auto& current=words.current();
-            screen.actorSpeech(current.text,{x,88},color);
+            screen.actorSpeech(current.text,{x,y+80},color);
             std::uint32_t hash=2166136261u;
             int count=0;
             for(unsigned offset=0;offset<screen.pixels.size();++offset){
@@ -38,6 +38,15 @@ static int traceVillageClock(){
         passers.say(i);
         pages(passers.words,160,passers.color());
     }
+    pier::Fall questions;
+    questions.phase=pier::Fall::Reply;
+    questions.player.pos={100,105};
+    for(auto key:{"depth","happy","dip","surrender"}){
+        questions.say(key);
+        pages(questions.pages,89,12,14);
+    }
+    questions.say("oops",true);
+    pages(questions.pages,100,15,25);
     departure::ChurchLights candles;
     std::cout<<"velas";
     for(int i=0;i<72;++i){
@@ -171,6 +180,30 @@ static int traceVillageClock(){
         }
         std::cout<<"\n";
     }
+    // LS 212 y 217. Encadenar las órdenes de cada actor sin recalcular la
+    // zona inicial en las fronteras de las escaleras.
+    using Meeting=governor::Meeting;
+    auto hallWalk=[&](Point start,Direction facing,std::initializer_list<std::pair<Point,int>> orders){
+        auto actor=visit->hero;
+        isla::RoomWalk path;
+        Meeting::place(actor,path,start,facing);
+        for(auto [dest,face]:orders){
+            if(face>=0)actor.facing=Direction(face);
+            path.go(actor,Meeting::hall(),dest);
+            std::cout<<"recibidor";
+            for(int i=1;i<500&&path.moving(actor);++i){
+                path.step(actor,Meeting::hall());
+                if(i%3==0)std::cout<<' '<<actor.pos.x<<' '<<actor.pos.y<<' '<<int(actor.facing);
+            }
+            std::cout<<"\n";
+        }
+    };
+    hallWalk({533,59},Front,{{{510,82},-1},{{487,106},-1},{{425,125},Left},{{400,131},-1},
+                            {{375,131},-1},{{344,131},Right},{{200,131},-1}});
+    hallWalk({460,120},Front,{{{400,125},-1},{{375,131},Right},{{350,131},Right},{{325,131},Right}});
+    hallWalk({540,28},Front,{{{400,131},-1},{{300,131},-1}});
+    hallWalk({91,97},Back,{{{100,105},-1}});
+    hallWalk({325,131},Left,{{{335,131},Right},{{350,131},-1},{{365,131},-1}});
     estate::Estate active;
     for(int tick=0;tick<96;++tick){
         std::cout<<"llamas";

@@ -197,7 +197,7 @@ class Coast : public Mirador {
             screen.camera=0;
             crossing.sight(hero);
         }
-        if(dest==Location::Foyer&&prison.idol&&meeting.excuse<0){hero.path.clear();encounter.met=true;meeting.start();}
+        if(dest==Location::Foyer&&prison.idol&&meeting.excuse<0){hero.path.clear();encounter.met=true;meeting.start(barTalk.memory);}
         if(dest==Location::Shipyard)shipyardDiscovered=true;
         if(dest==Location::Island)enterRoad();
     }
@@ -818,12 +818,23 @@ class Coast : public Mirador {
     // La cartera tiene un puesto reservado desde EN 38. El dueño 13
     // de la olla y el 14 de las mentas conservan los puestos temporalmente.
     InventoryOrder townOrder;
+    std::array<int,5> townLoot()const{
+        auto items=prison.inventory(estateState.raided,shop);
+        // LS 217 quita 884 en el vestíbulo. LS 203 de 42 recoge 586,
+        // que se entrega a los piratas en LS 220, 1566.
+        if(items[3]==884){
+            auto stage=barTalk.memory.trials[int(tavern::Trial::Idol)];
+            if(stage==tavern::Progress::Acquired)items[3]=586;
+            if(stage==tavern::Progress::Accepted)items[3]=0;
+        }
+        return items;
+    }
     auto townSnapshot()const{
         auto kitchenItem=[&](int i,int id){
             return food.place[i]==Kitchen::Bag||food.place[i]==Kitchen::Stew?id:0;
         };
         auto mug=[&](int id){return prison.mugs.state(id)==grog::State::Bar?0:id;};
-        auto loot=prison.inventory(estateState.raided,shop);
+        auto loot=townLoot();
         return std::array{
             kitchenItem(Kitchen::Meat,331),kitchenItem(Kitchen::Pan,333),kitchenItem(Kitchen::Fish,378),
             carla.hasShirt(barTalk.memory)?721:0,vendor.owns?449:0,forest.petal?670:0,
@@ -1645,7 +1656,7 @@ class Coast : public Mirador {
     }
     // Dar conserva el verbo hasta que se elija el destinatario. Los índices
     // de los alimentos son locales al inventario y se usan como tales.
-    bool selectShopGift(Point p){
+    bool selectTownGift(Point p){
         if(p.y<153||p.y>=198)return false;
         int row=(p.y-153)/9;
         if(p.x<63&&row==4){
@@ -1661,7 +1672,7 @@ class Coast : public Mirador {
             if(showStan||showMugs)return false;
             if(row==0&&p.x>=258&&pirates.minutes)return false;
             if(row==1&&plunge.hasLetter)item=940;
-            else if(int id=prison.inventory(estateState.raided,shop)[row])item=id;
+            else if(int id=townLoot()[row])item=id;
         }else if(p.x>=255){
             if(row==0&&vendor.owns)item=449;
             if(row==1&&forest.petal)item=estate::Estate::petal;
@@ -1790,7 +1801,7 @@ class Coast : public Mirador {
         }
         if(id==633&&prison.idol&&barTalk.memory.trials[1]<tavern::Progress::Acquired
            &&(action==Open||(action==Walk&&yard.open))){
-            yard.open=true;
+            setDoor(yard.open,true);
             plunge.start(town,shop.blade.held,hero);
             return;
         }
@@ -1805,6 +1816,8 @@ class Coast : public Mirador {
             if(action!=Walk&&action!=Use)return;
             if(prison.file)theft.start();
             else if(!prison.idol)message(estate::foyer::script.at("file").front());
+            // OC 886, 006F. Tras el segundo robo ya no se poseen ni 893 ni 890.
+            else if(action==Walk)say("refuseHole");
             return;
         }
         if(id==887){
@@ -1925,6 +1938,8 @@ class Coast : public Mirador {
             }else if(food.usingItem==889&&estateState.raided&&!prison.exchanged&&(verb==Use||verb==Give)&&object.id>=414&&object.id<=417){
                 if(object.id==415)prison.repel();
                 else message(jail::lines.at("cannotUnlock").front());
+            }else if(object.id==414&&food.usingItem==893&&prison.file&&verb==Use){
+                message(jail::lines.at("wasteFile").front());
             }else if(object.id==418){
                 prison.hasLetter=plunge.hasLetter;
                 prison.hasRemover=estateState.raided;
@@ -2089,6 +2104,10 @@ class Coast : public Mirador {
                 return;
             }
         }
+        if(location==Location::Bar&&verb==Give&&food.usingItem>=0&&(object.id==332||object.id==350)){
+            barTalk.offer(object.id==332?tavern::Guest::Leaders:tavern::Guest::Dog,originalItem(food.usingItem));
+            food.usingItem=-1;updateBarPose();return;
+        }
         if((verb==Talk||verb==Look)&&location==Location::Bar){
             using enum tavern::Guest;
             switch(object.id){
@@ -2252,9 +2271,10 @@ class Coast : public Mirador {
             }
         }else{
             if(pirates.minutes)add(-3,U"actas",0,261);
-            auto items=prison.inventory(estateState.raided,shop);
+            auto items=townLoot();
             for(int i=0;i<5;++i){
                 if(i==1&&plunge.hasLetter)add(940,pier::lines.at("letter").front(),1);
+                else if(items[i]==586)add(586,U"ídolo fabuloso",i);
                 else if(items[i])add(items[i],prison.title(items[i]),i,157,i==0&&pirates.minutes?258:320);
             }
         }
@@ -2329,7 +2349,7 @@ class Coast : public Mirador {
                 }
             }
         }
-        if(location==Location::Store&&!secondary&&actions.selected==Verb::Give&&selectShopGift(p))return;
+        if((location==Location::Store||location==Location::Bar)&&!secondary&&actions.selected==Verb::Give&&selectTownGift(p))return;
         else if(shop.hasCredit()&&estateState.showLoot&&p.x<63&&p.y>=189){
             if(!secondary&&actions.selected==Verb::Give)food.selected=411;
             else{readLabel(store::Cue::creditLabel);food.selected=-1;actions.selected=Verb::Walk;}
@@ -2366,7 +2386,7 @@ class Coast : public Mirador {
                 mugMessage(food.selected==890?"minutes0054":"minutes0020");
                 food.selected=-1;actions.selected=Verb::Walk;return;
             }
-            int id=prison.inventory(estateState.raided,shop)[row];
+            int id=townLoot()[row];
             if(id==890&&actions.selected==Verb::Use&&!secondary){food.selected=id;return;}
             if(!id)return;
             if(id==889&&location==Location::Bridge&&!secondary&&actions.selected==Verb::Use){
@@ -2376,10 +2396,12 @@ class Coast : public Mirador {
                 food.selected=id;actions.selected=Verb::Give;return;
             }
             if(id==893){
+                if(prison.file&&actions.selected==Verb::Use&&!secondary){food.selected=id;return;}
                 if(!prison.file&&actions.selected!=Verb::Look){
                     prison.file=true;message(jail::lines.at("found").front());
                 }else message(jail::lines.at(prison.file?"metal":"heavy").front());
             }else if(id==409||id==884)message(jail::lines.at(id==409?"label":"pretty").front());
+            else if(id==586)message(pier::lines.at("look586").front());
             else if(id==892)message(stapleReply(secondary));
             else message(estate::foyer::script.at(names[row]).front());
             actions.selected=Verb::Walk;food.selected=-1;
@@ -2507,7 +2529,13 @@ public:
         out<<" @MELEEORDER "<<ids.size();
         for(int id:ids)out<<' '<<id;
     }
-    bool restoreTownOrder(const std::vector<int>& ids){
+    bool restoreTownOrder(std::vector<int> ids){
+        // Las partidas anteriores conservaban el identificador de vestíbulo.
+        if(prison.idol&&!aboard()&&!onIsland()){
+            if(std::count(ids.begin(),ids.end(),884)>1)return false;
+            if(townLoot()[3]==586)std::replace(ids.begin(),ids.end(),884,586);
+            else if(!townLoot()[3])std::erase(ids,884);
+        }
         return !weddingRoom(location)&&townOrder.restore(ids,carriedTownIds());
     }
     bool townList=false;
@@ -3171,7 +3199,7 @@ public:
         if(meeting.active()){meeting.skip(hero,screen);return;}
         if(theft.active()){
             if(theft.index<estate::Theft::windowIndex)theft.window(prison,estateState,screen,effects);
-            else {theft.land(hero,screen,effects);encounter.met=true;meeting.start();}
+            else {theft.land(hero,screen,effects);encounter.met=true;meeting.start(barTalk.memory);}
             return;
         }
         if(location==Location::House)house.birdVerb=-1;
@@ -3904,10 +3932,14 @@ public:
             }
             return;
         }
-        if(meeting.active()){meeting.step(hero,screen);return;}
+        if(meeting.active()){
+            meeting.step(hero,screen,effects);
+            if(meeting.waiting())meeting.menu.step(training.record.scriptRandom);
+            return;
+        }
         if(theft.active()){
             theft.step(prison,estateState,hero,screen,effects);
-            if(!theft.active()){encounter.met=true;meeting.start();}
+            if(!theft.active()){encounter.met=true;meeting.start(barTalk.memory);}
             return;
         }
         if(location==Location::Jail){
@@ -3983,7 +4015,9 @@ public:
             barTalk.step(&training.record.scriptRandom);
             if(!barTalk.portrait())town.tick(location);
             updateBarPose();
-            if(barTalk.guest==tavern::Guest::Dog)screen.camera+=std::clamp(80-screen.camera,-6,6);
+            if(barTalk.guest==tavern::Guest::Dog&&barTalk.dogPan){
+                if(barTalk.tick%3==0)screen.camera+=std::clamp(80-screen.camera,-8,8);
+            }
             else screen.camera=hero.pos.x<320?0:320;
             return;
         }

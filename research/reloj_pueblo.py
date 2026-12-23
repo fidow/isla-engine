@@ -108,6 +108,10 @@ class Clock:
             return
         if op in (0xa, 0x2a) and code[pc+1] in self.scripts:
             return
+        if self.room == 53 and n == 886 and pc in (0x27, 0x2c, 0x33, 0x48, 0x4d):
+            return
+        if self.room == 53 and n in (212, 217) and op in (0x48, 0xa8, 0x16):
+            return
         if self.room == 36 and n == 204:
             if pc in (0xf, 0x1c, 0x29, 0x2d):
                 return
@@ -208,6 +212,87 @@ def check_blink():
     print('SC 116, entrada, 7 esperas del parpadeo con 2 órdenes de ranura y sonrisa.')
 
 
+def check_hole():
+    import json
+    _, records = initial_memory()
+    hole = records[53, 'OC_0886'][2]
+    theft = records[53, 'LS_0211'][2][7:]
+    require(hole[19:23] == bytes.fromhex('0a270000'), 'Ir a 886')
+    for offset, obj in ((0x77, 890), (0x168, 893), (0x1bf, 890), (0x1cf, 893)):
+        require(theft[offset:offset+8] == pack('<BHBBHB', 41, obj, 0, 41, obj, 14), ('retirada', obj))
+    # OC 886. La clase 6 distingue el pastel cerrado de la lima en el objeto 893.
+    for owner, tool, cake, end in ((1, 1, False, 0x3c), (1, 1, True, 0x54),
+                                    (15, 1, False, 0x54), (14, 14, False, 0x6f)):
+        c = Clock(53, 'OC_0886', 0x27)
+        c.w(0x7732, 1)
+        c.cpu.mem_write(DS+0x456a+893, bytes([owner]))
+        c.cpu.mem_write(DS+0x456a+890, bytes([tool]))
+        c.cpu.mem_write(DS+0x228a+3*893, bytes([32 if cake else 0]))
+        c.until([(886, p) for p in (0x3c, 0x54, 0x6f)])
+        require(c.events[-1][2] == end, ('OC 886', owner, tool, cake, end))
+    for pc, group, key in ((0x54, 'despacho', 'file'), (0x6f, 'mansion', 'refuseHole')):
+        messages = json.loads((ROOT / f'game/dialogues/{group}.json').read_bytes())
+        require(hole[pc:pc+2] == b'\xd8\x0f' and
+                hole[pc+2:].split(b'\0')[0].decode('cp850') == messages[key][0], ('texto de 886', pc))
+    print('OC 886, cuatro estados, dos textos y las retiradas de 890 y 893 en las dos rutas.')
+
+
+def check_hall():
+    # Firmas de las llamadas SC de la entrada, los menús y la devolución del control.
+    for n, calls in (
+        (212, {0x1a: '0a19017803ff', 0x31: '0a1a017803ff', 0x2c9: '0a11010500ff',
+               0x2cf: '0a20ff', 0x4e1: '0a11010200ff', 0x8b3: '0a74ff'}),
+        (217, {0x05: '0a11010500ff', 0x14: '0a19017902ff', 0x3b: '0a8dff',
+               0x68: '0a20ff', 0x35f: '0a11010200ff'})):
+        c = Clock(53, f'LS_{n:04}')
+        seen = {pc: c.scripts[n][pc:c.next[n][pc]].hex() for pc, line in c.labels[n].items()
+                if line.startswith('startScript(')}
+        require(seen == calls, ('llamadas', n, seen))
+    for n, start, end, ticks in (
+        (212, 0x1a, 0x37, 4), (212, 0x64, 0x66, 2), (212, 0xfe, 0xff, 1),
+        (212, 0x118, 0x11a, 2), (212, 0x192, 0x194, 2), (212, 0x1ef, 0x1f1, 2),
+        (212, 0x51f, 0x520, 1), (212, 0x81a, 0x82a, 10), (212, 0x82d, 0x839, 12),
+        (212, 0x8b0, 0x8b3, 2), (217, 0x2e, 0x30, 2), (217, 0x31f, 0x321, 2)):
+        c = interval(53, f'LS_{n:04}', start, end, ticks)
+        if start == 0x82d:
+            require(c.at(n, 0x833) == [6], 'dos sonidos de LS 212')
+    for start, end, ticks in (
+        (0x7f0, 0x7f2, 2), (0x80b, 0x80d, 2), (0x813, 0x824, 13),
+        (0x83d, 0x841, 6), (0x85b, 0x85f, 6), (0x878, 0x891, 19),
+        (0x8a4, 0x8a8, 6), (0x8fe, 0x8ff, 1)):
+        interval(23, 'SC_0116', start, end, ticks)
+    for n, start, end in ((212, 0x15, 0x26f), (212, 0x503, 0x886), (217, 0xf, 0x32c)):
+        c = Clock(53, f'LS_{n:04}', start)
+        c.end = {(n, end)}
+        c.cycle()
+        c.cycle(escape=True)
+        require(c.done and c.word(0x773a) == 1, ('Escape', n, start, end))
+    for trial in range(4):
+        c = Clock(53, 'LS_0212', 0x3c0)
+        c.w(0x7730+199*2, trial)
+        c.until([(212, 0x3c7), (212, 0x426)])
+        require(c.events[-1][2] == (0x3c7 if trial else 0x426), ('opción 4', trial))
+    for n, start, end, count in ((212, 0x47d, 0x4d2, 5), (217, 0x1e4, 0x2f4, 4)):
+        for response in range(count):
+            c = Clock(53, f'LS_{n:04}', start)
+            c.w(0x7730+193*2, 0)
+            for _ in range(4):
+                c.cycle()
+            c.w(0x7730+193*2, 120+response)
+            require(c.until([(n, end)]) == 4 and c.at(n, start) == [0, 1, 2, 3], ('espera', n, response))
+            if n == 212:
+                require(c.word(0x7730+272*2) == response, ('excusa', response))
+                charge = (0x572, 0x5b5, 0x608, 0x652, 0x6d7)[response]
+                answer = (0x591, 0x5e0, 0x631, 0x688, 0x6fd)[response]
+                c = Clock(53, 'LS_0212', 0x56b)
+                c.w(0x7730+272*2, response)
+                c.until([(n, 0x71a)])
+                require(c.at(n, charge) == [0] and c.at(n, answer) == [0], ('réplicas', response))
+            else:
+                require(c.at(n, (0x1f5, 0x25e, 0x2ce, 0x2ce)[response]) == [4], ('rama', response))
+    print('LS 212 y 217, once llamadas, 20 intervalos con SC 116, tres saltos, cinco y cuatro réplicas.')
+
+
 def check_waves():
     for number, start, stop, cycles in (
             (203, 0x1b, 0x2f, 9), (203, 0x7e, 0x96, 12),
@@ -278,6 +363,14 @@ def captions():
     v.w(0x7762, 255)
     v.w(0x1ff6, 1)
     v.run(0xa4e, 0xa54)
+    def render(page, center, y, color):
+        rows, units, pixels = v.draw(page, center, y, color, center=True)
+        require(units == 60 + 3*sum(map(len, rows)), ('contador', page, units))
+        digest = 2166136261
+        for index, ink in pixels.items():
+            digest = ((digest ^ ((ink << 16) | index))*16777619) & 0xffffffff
+        return 'texto', center, color, 3*((units+5)//6), len(pixels), digest
+
     for room, script, center, offsets in (
         (23, 'SC_0116', 80, (0x3a, 0x75, 0xae, 0xe8, 0x12c, 0x175, 0x2d8, 0x320,
                               0x4ae, 0x52c, 0x58c, 0x5bc, 0x6ff, 0x750)),
@@ -289,12 +382,14 @@ def captions():
             header = bytes((0x14, 255, 1, color)) + (b'\0\x50\0\x08\0' if room == 23 else b'') + b'\x0f'
             require(code.startswith(header, pc), (script, hex(pc), 'cabecera'))
             for page in code[pc+len(header):].split(b'\0')[0].split(b'\xff\x03'):
-                rows, units, pixels = v.draw(page, center, 8, color, center=True)
-                require(units == 60 + 3*sum(map(len, rows)), ('contador', script, pc, units))
-                digest = 2166136261
-                for index, ink in pixels.items():
-                    digest = ((digest ^ ((ink << 16) | index))*16777619) & 0xffffffff
-                yield 'texto', center, color, 3*((units+5)//6), len(pixels), digest
+                yield render(page, center, 8, color)
+    code = v.records[53, 'LS_0217'][2][7:]
+    for pc in (0x1f5, 0x25e, 0x2ce, 0x302, 0x321):
+        hero = pc == 0x321
+        header = b'\xd8\x0f' if hero else b'\x14\x09\x0f'
+        require(code.startswith(header, pc), ('LS 217', hex(pc)))
+        for page in code[pc+len(header):].split(b'\0')[0].split(b'\xff\x03'):
+            yield render(page, 100, 25, 15) if hero else render(page, 89, 14, 12)
 
 
 def rope():
@@ -592,6 +687,34 @@ def corridor():
         yield 'salida', *samples
 
 
+def hall_cycles():
+    from marcha import order
+    from marcha_pueblo import machine
+    for start, targets in (
+        ((533, 59, 2), ((510, 82), (487, 106), (425, 125, 0), (400, 131),
+                        (375, 131), (344, 131, 1), (200, 131))),
+        ((460, 120, 2), ((400, 125), (375, 131, 1), (350, 131, 1), (325, 131, 1))),
+        ((540, 28, 2), ((400, 131), (300, 131))),
+        ((91, 97, 3), ((100, 105),)),
+        ((325, 131, 0), ((335, 131, 1), (350, 131), (365, 131)))):
+        x, y, facing = start
+        actor, _ = machine(53, x, y, 0, facing)
+        cpu = actor.cpu
+        # EN 0028, suelo después de los dos robos. putActor real proyecta
+        # sobre el tramo transitable antes de aplicar la primera orden.
+        cpu.mem_write(0x42000+1+20*15+17, bytes([128]))
+        cpu.mem_write(0x41000, pack('<BBhh', 1, 1, x, y))
+        cpu.mem_write(DS+0x6f5a, pack('<HH', 0, 0x4100))
+        cpu.mem_write(DS+0x2e92, bytes([1]))
+        cpu.reg_write(UC_X86_REG_SP, 0xf000)
+        actor.run(0x64fe, 0x652a, limit=80000)
+        for tx, ty, *turn in targets:
+            if turn:
+                cpu.mem_write(DS+0x4e25, bytes(turn))
+            frames = order(actor, tx, ty)
+            yield 'recibidor', *(v for frame in frames for v in frame[:3])
+
+
 class Parallel(Clock):
     """Réplicas activas de LS 202 o LS 207 en las ranuras de entrada."""
 
@@ -667,12 +790,14 @@ def main():
     args = parser.parse_args()
     check_vision()
     check_blink()
+    check_hole()
+    check_hall()
     check_waves()
     rope()
     encounters()
     trace = [*captions(), *candles(), *doors(), *air(), *dogs_and_pouring(),
-             *palettes(), *draw_order(), *walk_cycles(), *corridor(), *torches_and_idle()]
-    require(len(trace) == 432, ('registros', len(trace)))
+             *palettes(), *draw_order(), *walk_cycles(), *corridor(), *hall_cycles(), *torches_and_idle()]
+    require(len(trace) == 457, ('registros', len(trace)))
     if args.comparar:
         out = subprocess.check_output([args.comparar, '--reloj-pueblo'], text=True)
         actual = out.splitlines()
@@ -682,7 +807,7 @@ def main():
             if ' '.join(map(str, a)) != b:
                 errors.append((i, a, b))
         require(not errors, ('DOS / Isla', len(errors), errors[:5]))
-        print(f'DOS e Isla coinciden en {len(trace)} registros, incluidas 35 páginas VGA y 188 muestras de trajes.')
+        print(f'DOS e Isla coinciden en {len(trace)} registros, incluidas 43 páginas VGA y 188 muestras de trajes.')
     else:
         for record in trace:
             print(*record)

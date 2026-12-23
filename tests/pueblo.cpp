@@ -1419,9 +1419,9 @@ static void checkJailVisit(){
         cell.fresh=cell.met=true;
         run->encounter.met=cell.knownSheriff=branch==3;
         CHECK(loadGame(saveGame(*run)));
-        cell.begin();cell.skip();
-        CHECK(cell.options(false).at(3)==(branch==3?"mockSheriff":"askSheriff"));
-        run->key('4');cell.skip();
+        cell.begin();
+        CHECK(cell.options(false).at(2)==(branch==3?"mockSheriff":"askSheriff"));
+        run->key('3');cell.skip();
         if(branch!=3){
             CHECK(cell.visit==Visit::Questions&&cell.options(false).size()==4);
             run->key(branch==4?'4':'1'+branch);
@@ -1458,7 +1458,7 @@ static void checkJailVisit(){
         toAlley.enter(loaded->hero);
         CHECK(toAlley.busy()==(branch==4));
         CHECK(loaded->prison.introducedBySheriff==(branch<4));
-        loaded->prison.begin();loaded->prison.skip();
+        loaded->prison.begin();
         CHECK(loaded->prison.options(false).at(3)=="leave");
     }
 }
@@ -4782,7 +4782,7 @@ int main(int argc,char** argv){
     CHECK(game.prison.fresh&&game.prison.conversation);
     game.skip();
     CHECK(game.prison.options(true).at(2)=="askFile");
-    game.key('3');game.skip();game.skip();
+    game.key('3');game.skip();
     CHECK(game.prison.asked&&!game.prison.active());
     save();
     game.click({170,184});
@@ -4794,6 +4794,13 @@ int main(int argc,char** argv){
     CHECK(game.prison.file);
     game.skip();
     save();
+    // OC 893 reenvía Usar a la celda. La lima se conserva para el ídolo.
+    game.key('u');game.click({170,184});
+    CHECK(game.food.selected==893&&game.actions.selected==Verb::Use);
+    game.click({76,75});
+    for(int t=0;t<140&&game.talk.pages.empty();++t)game.step();
+    CHECK(game.prison.file&&!game.talk.pages.empty()&&game.talk.pages.current().text==jail::lines.at("wasteFile").front());
+    game.skip();
     walk(265,95,false,350);
     CHECK(game.location==HighStreet);
     for(int i=0;i<6&&game.screen.camera>0;++i)walk(18,115);
@@ -4835,15 +4842,55 @@ int main(int argc,char** argv){
     CHECK(game.prison.idol&&!game.prison.file&&!game.theft.active()&&!game.estateState.open);
     CHECK(game.meeting.active()&&!game.meeting.visibleSheriff&&saveGame(game).empty());
     for(int i=0;i<1000&&!game.meeting.visibleSheriff;++i)game.step();
-    CHECK(game.meeting.visibleSheriff&&game.meeting.speaker==governor::Meeting::Sheriff);
+    CHECK(game.meeting.visibleSheriff&&game.meeting.doorOpen&&game.meeting.pages.empty());
+    CHECK((game.meeting.sheriff.pos==Point{532,59}&&game.hero.facing==Back));
+    for(int t=0;t<6;++t)game.step();
+    CHECK(!game.meeting.doorOpen&&game.meeting.speaker==governor::Meeting::Sheriff);
+    CHECK(game.meeting.pages.current().text==governor::lines.at("caught").front());
     game.skip();
-    CHECK(game.meeting.options().size()==5&&game.meeting.visibleSheriff);
+    CHECK(game.meeting.options().size()==4&&game.meeting.visibleSheriff);
+    {
+        auto& m=reprise->meeting;
+        int opened=-1,closed=-1;
+        for(int tick=0;tick<2000&&!m.waiting();++tick){
+            reprise->step();
+            if(tick%6==0)reprise->draw();
+            if(opened<0&&m.doorOpen){opened=tick;CHECK(reprise->effects.playing(sounds::effect0002));}
+            if(opened>=0&&!m.doorOpen&&closed<0){closed=tick;CHECK(reprise->effects.playing(sounds::effect0003));}
+        }
+        CHECK(opened>0&&closed-opened==12&&m.waiting()&&reprise->screen.camera==200);
+        CHECK((m.sheriff.pos==Point{375,131}&&reprise->hero.pos==Point{325,131}));
+        auto expected=reprise->training.record.scriptRandom;
+        for(int tick=1;tick<=7;++tick){
+            if(tick%3==0)expected(2);
+            reprise->step();
+            CHECK(reprise->training.record.scriptRandom==expected);
+        }
+        reprise->key('3');
+        int firstSound=-1,secondSound=-1;
+        bool arrival=false,separated=false;
+        for(int tick=0;tick<2000&&m.phase==governor::Meeting::Defence;++tick){
+            reprise->step();
+            if(tick%6==0)reprise->draw();
+            if(m.visibleLady&&reprise->screen.camera==248&&m.lady.pos==Point{543,57})arrival=true;
+            if(m.sheriff.pos==Point{344,131})separated=true;
+            if(tick>400&&firstSound<0&&reprise->effects.playing(sounds::effect0002))firstSound=tick;
+            if(firstSound>=0&&secondSound<0&&reprise->effects.playing(sounds::effect0003))secondSound=tick;
+        }
+        CHECK(arrival&&separated&&firstSound>0&&secondSound-firstSound==18);
+        CHECK(m.phase==governor::Meeting::Portrait&&!m.visibleSheriff&&m.pause==6);
+    }
     for(int i=0;i<5;++i){
         governor::Meeting branch;
         Actor player=game.hero;
-        branch.start();
+        tavern::Memory context;
+        if(i==3)context.trials[1]=tavern::Progress::Explained;
+        branch.start(context);
         branch.skip(player,game.screen);
-        branch.choose(i);
+        CHECK(branch.options().size()==4);
+        CHECK(branch.options()[3]==governor::lines.at(i==3?"leaders":"walk").front());
+        branch.choose(4);CHECK(branch.excuse==-1);
+        branch.choose(std::min(i,3));
         CHECK(branch.excuse==i);
         CHECK(std::string_view(branch.script.at(4).key)==governor::excuses[i].charge);
         CHECK(std::string_view(branch.script.at(5).key)==governor::excuses[i].answer);
@@ -4859,7 +4906,7 @@ int main(int argc,char** argv){
         branch.excuse=0;
         branch.smile=true;branch.blink=7;
         branch.portrait(player,game.screen);
-        auto advance=[&](){branch.step(player,game.screen);};
+        auto advance=[&](){branch.step(player,game.screen,game.effects);};
         CHECK(!branch.smile&&!branch.blink&&!branch.eyeObject());
         for(int i=0;i<6;++i){CHECK(branch.pages.empty());advance();}
         CHECK(branch.pages.current().duration==69);
@@ -4925,7 +4972,20 @@ int main(int argc,char** argv){
         step(2200);
     }
     CHECK(!game.meeting.active()&&game.meeting.excuse==2);
+    CHECK((game.hero.pos==Point{365,131}));
     save();
+    {
+        auto revisit=loadGame(saveGame(game));
+        CHECK(revisit&&revisit->prison.idol&&!revisit->prison.file);
+        revisit->click({284-revisit->screen.camera,63});
+        CHECK(revisit->pending&&revisit->pending->id==886);
+        for(int i=0;i<200&&revisit->talk.pages.empty();++i)revisit->step();
+        CHECK(!revisit->talk.pages.empty()&&revisit->talk.pages.current().voice==isla::Voice::Player);
+        CHECK(revisit->talk.pages.current().text==U"¡No pienso volver a meterme allí dentro!");
+        CHECK(revisit->prison.idol&&!revisit->theft.active());
+        revisit->skip();
+        CHECK(loadGame(saveGame(*revisit)));
+    }
     {
         auto window=loadGame(saveGame(game));
         CHECK(window&&window->prison.idol);
@@ -5007,14 +5067,16 @@ int main(int argc,char** argv){
             CHECK(run.phase==Fall::Approach&&run.pages.empty()&&run.player.pos==arrival.pos);
             run.step(record,scriptRandom);
         }
-        CHECK(run.phase==Fall::Approach&&!run.player.path.empty()&&run.player.pos!=arrival.pos);
+        CHECK(run.phase==Fall::Approach&&!run.player.path.empty()&&run.player.pos==arrival.pos);
         CHECK(scriptRandom==game.training.record.scriptRandom);
         auto interrupted=run;
         interrupted.skip(scriptRandom);
         CHECK(interrupted.phase==Fall::Threat&&interrupted.player.path.empty());
         CHECK(scriptRandom==game.training.record.scriptRandom);
-        for(int i=0;i<30&&run.phase==Fall::Approach;++i)run.step(record,scriptRandom);
-        CHECK(run.phase==Fall::Door&&(run.player.pos==isla::Point{100,105}));
+        for(int i=0;i<17;++i)run.step(record,scriptRandom);
+        CHECK(run.phase==Fall::Approach&&run.pages.empty());
+        run.step(record,scriptRandom);
+        CHECK(run.phase==Fall::Door&&(run.player.pos==isla::Point{100,105})&&run.player.facing==Back);
         CHECK(game.town.seed==townSeed&&scriptRandom==predicted);
         CHECK(run.pages.current().text.find(expectedName)!=std::u32string::npos);
         run.pages.advance();run.step(record,scriptRandom);
@@ -5031,6 +5093,18 @@ int main(int argc,char** argv){
         run.choose(answer);
         run.pages.advance();
         CHECK(run.pages.current().text==pier::lines.at(answer==0?"depth":answer==1?"happy":"dip").front());
+        auto reply=run;
+        while(reply.pages.remainingPages()>1)reply.pages.advance();
+        if(reply.armed)CHECK(reply.pages.current().text==pier::lines.at("surrender").front());
+        reply.pages.advance();reply.step(record,scriptRandom);
+        CHECK(reply.turning&&reply.player.facing==Front);
+        for(int t=0;t<6;++t){
+            CHECK(reply.phase==Fall::Reply&&reply.pages.empty());
+            reply.step(record,scriptRandom);
+        }
+        CHECK(reply.pages.current().text==pier::lines.at("oops").front());
+        reply.pages.advance();reply.step(record,scriptRandom);
+        CHECK(reply.phase==Fall::Threat&&reply.pages.empty());
         run.skip(scriptRandom);
         CHECK(run.phase==Fall::Threat&&run.pages.empty());
         if(!answer){

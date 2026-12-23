@@ -2,6 +2,8 @@
 
 La [transición por bloques](efecto_muelle.md) se selecciona antes de ejecutar la salida del primer plano.
 
+La llegada desde el vestíbulo se documenta en [los interrogatorios de la sala 53](fidelidad/pueblo.md#interrogatorios-del-vestíbulo). LS 217 conserva la pregunta con el apellido equivocado, los cuatro desenlaces de las excusas y el giro antes de salir hacia el muelle. Las respuestas 122 y 123 comparten frase.
+
 La sala 83 muestra el primer plano del muelle. La sala 33 contiene la vista panorámica de 1008 × 144 píxeles. En ambas hay un LS 201. En la sala 83 corresponde al encuentro tras salir del agua y en la sala 33 regula la cámara al regresar. Los desplazamientos de los [listados](cobertura.csv) se expresan en hexadecimal.
 
 ## Cómo se identifica la sala anterior

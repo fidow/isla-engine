@@ -9,6 +9,7 @@ namespace lookout::jail {
 struct Prison {
     bool fresh=false,met=false,named=false,asked=false,ate=false;
     bool explainedCrime=false,explainedFlowers=false,explainedPlot=false;
+    bool toldEverything=false; // Bit 487. Una respuesta abreviada en la visita siguiente.
     bool exchanged=false,file=false,idol=false;
     grog::Mugs mugs;
     int pact=0; // 0 sin noticias, 1 nota leída, 2 promesa de embarcar
@@ -404,10 +405,30 @@ struct Prison {
         default:break;
         }
     }
+    // LS 202, 00A0–0150. Se vuelve aquí después de cada tema cerrado.
+    void resumeTopics(bool entered){
+        if(!hasLetter&&(exchanged||!hasRemover||asked)&&(hasRemover||askedSheriff)&&named){
+            if(ate&&explainedFlowers&&explainedPlot){
+                say(toldEverything?"alreadyTold":"noMore");
+                toldEverything=true;conversation=false;
+                return;
+            }
+            if(entered)say("again");
+        }
+        toldEverything=false;
+    }
     void begin(){
         conversation=true;
-        say(met?"again":"rescue");
-        met=true;
+        if(!met){met=true;say("rescue");return;}
+        if(pact==2){
+            // 0098 → 17F8. Solo una nueva visita después de la promesa.
+            conversation=false;
+            say("needLawyer");
+            pages.say(Voice::Other,lines.at("dissolveLock").front(),0,0,11);
+            say("enoughTalk");
+            return;
+        }
+        resumeTopics(true);
     }
     std::vector<std::string> options(bool spray)const{
         if(!conversation||!pages.empty())return {};
@@ -429,9 +450,9 @@ struct Prison {
         else if(!ate)out.push_back("food");
         else if(named&&!explainedFlowers)out.push_back("recallFlowers");
         else if(named&&!explainedPlot)out.push_back("suspect");
-        if(!asked&&!exchanged)out.push_back(spray?"askFile":"help");
         if(!hasRemover&&!askedSheriff)out.push_back(knownSheriff?"mockSheriff":"askSheriff");
         if(hasLetter&&pact<2)out.push_back(pact?"enlist":"news");
+        else if(!hasLetter&&!asked&&!exchanged)out.push_back(spray?"askFile":"help");
         out.push_back("leave");
         return out;
     }
@@ -457,7 +478,7 @@ struct Prison {
         }
         if(visit==Visit::Answer){answer(key);return;}
         inquiry=Inquiry::None;
-        if(key=="who"){named=true;say("introduction");say("innocent");inquiry=Inquiry::Innocence;}
+        if(key=="who"){named=true;ate=false;say("introduction");say("innocent");inquiry=Inquiry::Innocence;}
         if(key=="doubt")say("tooLong");
         if(key=="whyJail"||key=="crime"){
             explainedCrime=true;say(key=="whyJail"?"framed":"denyCrime");inquiry=Inquiry::Accusation;
@@ -468,13 +489,14 @@ struct Prison {
             say("flowerName");
         }
         if(key=="whoFramed"||key=="suspect"){explainedPlot=true;say("conspiracy");}
-        if(key=="askFile"){asked=true;say("noFile");say("deal");}
+        if(key=="askFile"){asked=true;say("noFile");say("deal");conversation=false;return;}
         if(key=="help"){asked=true;say("free");say("vermin");say("trade");}
         if(key=="food"||key=="prisonFood"||key=="repeatFood"){
             ate=meal=true;say("menu");if(!exchanged)say("aunt");say("leftovers");
         }
         if(key=="gross"||key=="roast"){meal=false;say(key=="gross"?"asked":"tail");}
-        if(key=="leave")conversation=false;
+        if(key=="leave"){say("grateful");conversation=false;return;}
+        if(!meal&&inquiry==Inquiry::None)resumeTopics(false);
     }
     void skip(){
         // El override de LS 208 empieza tras la presentación. SC 67 no lo instala.
@@ -568,6 +590,10 @@ struct Prison {
         int age=prisoner.tick/cycle;
         if(visit==Visit::End){pose=10;age=(3*cycle-pause)/cycle;}
         else if(escape==Escape::Hatch){pose=10;age=elapsed/cycle;}
+        else if(!pages.empty()&&pages.current().cue==11){
+            int after=pages.current().initial-pages.current().duration-ScriptClock::delay(60);
+            if(after>=0){pose=11;age=after/cycle;}
+        }
         const auto& tracks=otis.actions.at(4*pose+Right);
         for(auto& layer:tracks){
             if(layer.frames.empty()||layer.layer<2)continue;

@@ -1,6 +1,10 @@
 #pragma once
 #include "game/rooms/mansion.hpp"
 #include "game/rooms/carcel.hpp"
+#include "game/dialogues/espera.hpp"
+#include "game/dialogues/taberna.hpp"
+#include "engine/graphics/camera.hpp"
+#include "engine/graphics/actor_order.hpp"
 
 namespace lookout::governor {
 struct Explanation {
@@ -54,21 +58,44 @@ struct Meeting {
     Dialogue pages;
     Speaker speaker=Hero;
     bool visibleLady=false,visibleSheriff=false,smile=false;
-    int cameraGoal=320;
+    bool knowsIdol=false,doorOpen=false;
+    int cameraGoal=320,cameraTick=0,cueTick=0;
+    int turnHero=-1,turnSheriff=-1;
+    ReplyWait menu;
+    isla::RoomWalk heroWalk,guardWalk,ladyWalk;
+    static const Room& hall(){return estate::foyer::broken;}
+    static void place(Actor& actor,isla::RoomWalk& walk,Point dest,Direction face){
+        actor.pos=walkTarget(hall().map,dest).point;
+        actor.facing=face;actor.tick=actor.pose=0;
+        walk.reset(actor,hall());
+    }
+    void pan(int goal){cameraGoal=goal;cameraTick=0;}
+    void moveActors(Actor& hero,Screen& screen){
+        if(cameraTick>=0&&FollowCamera::pan(screen.camera,cameraGoal,cameraTick++))cameraTick=-1;
+        heroWalk.step(hero,hall());
+        if(visibleSheriff)guardWalk.step(sheriff,hall());
+        if(visibleLady)ladyWalk.step(lady,hall());
+        if(turnHero>=0&&hero.path.empty()){hero.facing=Direction(turnHero);turnHero=-1;}
+        if(turnSheriff>0&&!--turnSheriff)sheriff.facing=Right;
+        if(sheriff.pos==Point{200,131})visibleSheriff=false;
+    }
+    int explanation(int index)const{return index==3&&!knowsIdol?4:index;}
     bool active()const{return phase!=Idle;}
     bool waiting()const{return active()&&!blink&&!pause&&after==AfterLine::None&&script.empty()&&pages.empty()&&(phase==Question||phase==Portrait);}
     std::vector<std::u32string> options()const{
         std::vector<std::u32string> labels;
         if(!waiting())return labels;
         if(phase==Question){
-            for(auto& branch:excuses)labels.push_back(lines.at(branch.choice).front());
+            // LS 212, 03C0. La cuarta frase depende de la explicación de los jefes.
+            for(int i=0;i<4;++i)labels.push_back(lines.at(excuses[explanation(i)].choice).front());
         }else if(round<3){
             for(auto key:replies[round])labels.push_back(lines.at(key).front());
         }
         return labels;
     }
     void say(Speaker who,const char* key){script.push_back({who,key});}
-    void start(){
+    void start(const tavern::Memory& memory){
+        knowsIdol=memory.trials[int(tavern::Trial::Idol)]!=tavern::Progress::Unknown;
         phase=Pursuit;
         visibleSheriff=false;
         for(auto& text:jail::lines.at("escape"))pages.say(Voice::Player,text);
@@ -77,14 +104,17 @@ struct Meeting {
                 {Hero,"ajar"},{Sheriff,"art"},{Hero,"wrong"},{Sheriff,"really"},{Sheriff,"listen"}};
     }
     void question(Actor& hero,Screen& screen){
-        visibleSheriff=true;
-        hero.path.clear();hero.pos={325,131};hero.facing=Right;
-        sheriff.path.clear();sheriff.pos={375,131};sheriff.facing=Left;
-        screen.camera=cameraGoal=200;
+        visibleSheriff=true;doorOpen=false;
+        cueTick=0;turnHero=turnSheriff=-1;
+        place(hero,heroWalk,{325,131},Right);
+        place(sheriff,guardWalk,{375,131},Left);
+        screen.camera=cameraGoal=200;cameraTick=-1;
         phase=Question;
     }
     void portrait(Actor& hero,Screen& screen){
         resetPortrait();
+        cueTick=0;turnHero=turnSheriff=-1;
+        doorOpen=true;
         phase=Portrait;
         visibleSheriff=false;visibleLady=true;
         lady.path.clear();lady.pos={300,131};lady.facing=Right;
@@ -96,11 +126,11 @@ struct Meeting {
         say(Elaine,excuses[excuse].echo);
     }
     void choose(int index){
-        if(!waiting()||index<0)return;
+        if(!waiting()||index<0||index>=4)return;
+        menu={};
         if(phase==Question){
-            if(index>=5)return;
-            excuse=index;
-            auto branch=excuses[index];
+            excuse=explanation(index);
+            auto branch=excuses[excuse];
             phase=Defence;
             script={{Hero,branch.choice},{Sheriff,"laugh"},{Elaine,"arrival"},{Sheriff,"charge"},
                     {Sheriff,branch.charge},{Elaine,branch.answer},{Sheriff,"what"},{Elaine,"heard"},
@@ -115,14 +145,14 @@ struct Meeting {
     }
     void regret(Actor& hero,Screen& screen,bool skipped){
         phase=Regret;
-        visibleLady=visibleSheriff=false;
-        hero.path.clear();hero.facing=Front;
-        hero.pos=nearest(estate::foyer::damaged,{skipped?365:335,131}).point;
-        screen.camera=cameraGoal=hero.pos.x-160;
+        visibleLady=visibleSheriff=doorOpen=false;
+        cueTick=0;
+        place(hero,heroWalk,{365,131},Front);
+        if(skipped)screen.camera=cameraGoal=FollowCamera::initial(hero.pos.x,hall().background.width);
         say(Hero,"regret");
     }
     void skip(Actor& hero,Screen& screen){
-        script.clear();pages.clear();resetPortrait();
+        script.clear();pages.clear();resetPortrait();cueTick=0;menu={};
         switch(phase){
         case Pursuit:question(hero,screen);break;
         case Defence:portrait(hero,screen);break;
@@ -131,22 +161,104 @@ struct Meeting {
         default:break;
         }
     }
+    // LS 212. El contador avanza entre mensajes. Los movimientos ya iniciados
+    // continúan cada ciclo aunque el texto siga visible.
+    bool readyForLine(Actor& hero,std::string_view key,audio::Effects& effects){
+        if((key=="explain"||key=="sleeping"||key=="ajar"||key=="wrong")&&heroWalk.moving(hero))return false;
+        if(key=="meToo"&&guardWalk.moving(sheriff))return false;
+        int t=cueTick++;
+        if(key=="caught"){
+            if(!t){
+                place(hero,heroWalk,{460,120},Front);
+                doorOpen=true;effects.play(sounds::effect0002);
+            }
+            if(t==Clock::cycles(2)){
+                hero.facing=Back;
+                visibleSheriff=true;
+                place(sheriff,guardWalk,{533,59},Front);
+            }
+            if(t<Clock::cycles(4))return false;
+            doorOpen=false;effects.play(sounds::effect0003);
+        }else if(key=="uh"){
+            hero.facing=Front;
+            if(t<Clock::cycles(2))return false;
+            guardWalk.go(sheriff,hall(),{510,82});
+        }else if(key=="idol"){
+            if(!t){heroWalk.go(hero,hall(),{400,125});turnHero=Right;}
+            if(cameraTick>=0)return false;
+        }else if(key=="explain"){
+            guardWalk.go(sheriff,hall(),{487,106});
+        }else if(key=="meToo"){
+            sheriff.facing=Left;
+            if(t<Clock::cycles(1))return false;
+        }else if(key=="poison"){
+            if(!t){heroWalk.go(hero,hall(),{375,131});turnHero=Right;}
+            if(t==Clock::cycles(2)){
+                guardWalk.go(sheriff,hall(),{425,125});
+                pan(200);
+            }
+            if(t<Clock::cycles(2)||guardWalk.moving(sheriff)||cameraTick>=0)return false;
+        }else if(key=="house"||key=="art"){
+            if(!t)guardWalk.go(sheriff,hall(),{key=="house"?400:375,131});
+            if(t==Clock::cycles(2)){heroWalk.go(hero,hall(),{key=="house"?350:325,131});turnHero=Right;}
+            if(t<Clock::cycles(2)||guardWalk.moving(sheriff))return false;
+        }else if(key=="arrival"){
+            if(!t){
+                visibleLady=doorOpen=true;
+                place(lady,ladyWalk,{540,28},Front);
+                pan(248);
+            }
+            if(cameraTick>=0)return false;
+            turnSheriff=Clock::cycles(1);
+        }else if(key=="charge"){
+            ladyWalk.go(lady,hall(),{400,131});
+        }else if(key=="later"){
+            if(!t)guardWalk.go(sheriff,hall(),{hero.pos.x+19,131});
+            if(guardWalk.moving(sheriff))return false;
+        }else if(key=="excuse"){
+            if(!t){
+                guardWalk.go(sheriff,hall(),{200,131});
+                ladyWalk.go(lady,hall(),{hero.pos.x-25,131});
+            }
+            constexpr int turn=Clock::delay(24),sound=Clock::delay(30);
+            if(t==turn)hero.facing=Front;
+            if(t<2*turn)return false;
+            hero.facing=Left;
+            if(ladyWalk.moving(lady)){--cueTick;return false;}
+            if(t==2*turn)effects.play(sounds::effect0002);
+            if(t==2*turn+sound)effects.play(sounds::effect0003);
+            if(t<2*turn+2*sound)return false;
+            lady.facing=Right;
+        }else if(phase==Departure){
+            // SC 116, 07F0–08A8. Elaine vuelve al piso superior y Guybrush
+            // avanza entre sus tres intentos de hablar.
+            constexpr int pause30=Clock::delay(30);
+            if(key=="bgglw"){
+                if(t==Clock::cycles(2))ladyWalk.go(lady,hall(),{300,136});
+                if(t==Clock::cycles(4))ladyWalk.go(lady,hall(),{540,28});
+                if(t==Clock::cycles(4)+pause30)hero.facing=Front;
+                if(t==Clock::cycles(5)+pause30)hero.facing=Right;
+                if(t<Clock::cycles(5)+2*pause30)return false;
+                if(t==Clock::cycles(5)+2*pause30)heroWalk.go(hero,hall(),{335,131});
+            }else if(key=="gosh"){
+                if(t==pause30&&!doorOpen){doorOpen=true;effects.play(sounds::effect0002);}
+                if(t==pause30+Clock::cycles(2)){
+                    visibleLady=doorOpen=false;effects.play(sounds::effect0003);
+                }
+                if(t<pause30+Clock::cycles(2)+Clock::delay(60))return false;
+                hero.pose=5;hero.tick=0;
+            }else{
+                if(t<pause30)return false;
+                if(t==pause30)heroWalk.go(hero,hall(),{key=="mfrnkf"?350:365,131});
+            }
+            if(heroWalk.moving(hero))return false;
+        }
+        cueTick=0;
+        return true;
+    }
     void beginLine(Actor& hero,Screen& screen,Line line){
         speaker=line.who;
         std::string_view key=line.key;
-        if(phase==Pursuit){
-            if(key=="caught")visibleSheriff=true;
-            hero.facing=Right;
-            if(key=="idol"){sheriff.path={{510,82}};hero.path={{400,125}};}
-            if(key=="meToo")sheriff.path={{487,106}};
-            if(key=="poison"){hero.path={{375,131}};sheriff.path={{425,125}};cameraGoal=200;}
-            if(key=="house"){hero.path={{350,131}};sheriff.path={{400,131}};}
-            if(key=="art"){hero.path={{325,131}};sheriff.path={{375,131}};}
-        }
-        if(key=="arrival"){visibleLady=true;cameraGoal=248;}
-        if(key=="charge"){lady.path={{510,82},{487,106},{400,131}};sheriff.facing=Right;}
-        if(key=="later"){sheriff.path={{344,131}};}
-        if(key=="excuse"){sheriff.path={{200,131}};lady.path={{300,131}};hero.facing=Left;}
         if(phase==Portrait){
             if(key=="governor"||key=="relax"||key=="lookout"||key=="pirate"||key=="see"
                ||key=="sweet"||key==excuses[excuse].echo)after=AfterLine::Blink;
@@ -155,23 +267,19 @@ struct Meeting {
         }
         for(const auto& text:lines.at(line.key)){
             auto voice=speaker==Hero?Voice::Player:Voice::Other;
-            if(phase!=Portrait){pages.say(voice,text);continue;}
+            Point feet=phase==Portrait?Point{speaker==Hero?240:80,88}:
+                speaker==Hero?hero.pos:speaker==Elaine?lady.pos:sheriff.pos;
             // Los espacios sustituidos por cambios de línea no incrementan el contador.
             std::u32string formatted;
-            for(const auto& row:screen.speechLines(text,screen.actorSpeechWidth({speaker==Hero?240:80,88}))){
+            for(const auto& row:screen.speechLines(text,screen.actorSpeechWidth(feet))){
                 if(!formatted.empty())formatted+=U'\n';
                 formatted+=row;
             }
             pages.say(voice,std::move(formatted));
         }
     }
-    void step(Actor& hero,Screen& screen){
-        if(phase!=Portrait){
-            screen.camera+=std::clamp(cameraGoal-screen.camera,-4,4);
-            hero.step();sheriff.step(3,2);lady.step(3,2);
-            if(sheriff.pos.x==200)visibleSheriff=false;
-            if(phase==Departure&&lady.path.empty())visibleLady=false;
-        }
+    void step(Actor& hero,Screen& screen,audio::Effects& effects){
+        if(phase!=Portrait)moveActors(hero,screen);
         pages.step();
         if(!pages.empty())return;
         if(phase==Portrait){
@@ -192,20 +300,26 @@ struct Meeting {
             if(cue==AfterLine::Relax){smile=false;pause=6;return;}
         }
         if(!script.empty()){
+            if(phase!=Portrait&&!readyForLine(hero,script.front().key,effects))return;
             auto line=script.front();script.pop_front();
             beginLine(hero,screen,line);
             return;
         }
         if(phase==Pursuit)question(hero,screen);
-        else if(phase==Defence)portrait(hero,screen);
+        else if(phase==Defence){
+            if(guardWalk.moving(sheriff)||cueTick++<Clock::cycles(2))return;
+            portrait(hero,screen);
+        }
         else if(phase==Portrait&&round==3){
             phase=Departure;
-            screen.camera=cameraGoal=165;
-            hero.path={{335,131}};
-            lady.path={{400,131},{487,106},{510,82},{540,28}};
+            screen.camera=cameraGoal=FollowCamera::initial(325,hall().background.width);
+            cameraTick=-1;cueTick=0;
+            place(hero,heroWalk,{325,131},Left);
+            place(lady,ladyWalk,{300,131},Right);
             for(auto key:{"bgglw","mfrnkf","dmnkly","gosh"})say(Hero,key);
-        }else if(phase==Departure&&lady.path.empty())regret(hero,screen,false);
-        else if(phase==Regret)phase=Idle;
+        }else if(phase==Departure){
+            if(cueTick++>=Clock::delay(30))regret(hero,screen,false);
+        }else if(phase==Regret)phase=Idle;
     }
     void draw(Screen& screen,const Actor& hero)const{
         bool speaking=!pages.empty();
@@ -219,13 +333,23 @@ struct Meeting {
             if(speaking)screen.actorSpeech(pages.current().text,{speaker==Hero?240:80,88},speaker==Hero?15:13);
             return;
         }
-        if(visibleLady&&lady.pos.y<35)screen.tile(upperDoor,{536,8},0);
-        if(visibleLady)lady.render(screen,0,255,false,speaking&&speaker==Elaine);
-        if(visibleSheriff)sheriff.render(screen,0,255,false,speaking&&speaker==Sheriff);
-        hero.render(screen,0,255,false,speaking&&speaker==Hero);
+        if(doorOpen)screen.tile(upperDoor,{536,8},0);
+        auto drawActor=[&](const Actor& actor,const RoomWalk& walk,Speaker who){
+            const auto& area=hall().map.areas.at(walk.area(actor,hall()));
+            actor.render(screen,0,hall().actorScale(area,actor.pos.y),area.depth,speaking&&speaker==who);
+        };
+        isla::ActorOrder order;
+        order.add(1,hero.pos.y);
+        if(visibleSheriff)order.add(9,sheriff.pos.y);
+        if(visibleLady)order.add(10,lady.pos.y);
+        order.each([&](int actor){
+            if(actor==9)drawActor(sheriff,guardWalk,Sheriff);
+            else if(actor==10)drawActor(lady,ladyWalk,Elaine);
+            else drawActor(hero,heroWalk,Hero);
+        });
         if(speaking){
             auto pos=speaker==Hero?hero.pos:speaker==Elaine?lady.pos:sheriff.pos;
-            screen.speech(pages.current().text,pos.x-screen.camera,pos.y-48,speaker==Hero?15:speaker==Elaine?13:12);
+            screen.actorSpeech(pages.current().text,pos,speaker==Hero?15:speaker==Elaine?13:12);
         }
     }
 };

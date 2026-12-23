@@ -12,7 +12,7 @@ Las referencias R corresponden a las líneas de [ROADMAP.md](../../ROADMAP.md) e
 | R147 | Pausas, reaparición e interrupciones | [Corregidas y probadas](#puertas-y-consulta-vudú). Se ejecutaron 23 pausas y tres destinos de Escape. |
 | R153 | Acercamiento del sheriff y regreso de Otis a la mirilla | [Corregidos y probados](#callejón-y-cárcel). Se compararon los 46 ciclos del sheriff con escala y profundidad de sala. |
 | R155 | Capas de los caniches y ritmo de los ladridos | [Corregidos y probados](#mansión-y-caniches). Se midieron 96 ciclos de reposo y las cuatro acciones de comida. |
-| R157 | Intervenciones, animaciones y llamadas de la sala 53 | Las dos búsquedas y el resto de llamadas se detallan en [el despacho](despacho.md). |
+| R157 | Intervenciones, animaciones y llamadas de la sala 53 | [Corregidas y probadas](#interrogatorios-del-vestíbulo) las salidas de LS 212 y 217. Las dos búsquedas y los demás guiones se detallan en [el despacho](despacho.md). |
 | R161 | Coordenadas de la cuerda y cadencia del aire | [Corregidas y probadas](#cuerda-aire-y-salida-del-agua). Se midieron las 14 cabeceras y los cambios de paleta y elevación. |
 | R163 | Giros, superposición y voces de los paseantes | [Corregidos y probados](#fauna-y-paseantes). Se cotejaron 72 combinaciones de profundidad y 15 páginas. |
 | R187 | Luces de la iglesia y música | [Corregidas y probadas](#iglesia). La comparación de la música está en [sonido](sonidos.md). |
@@ -32,11 +32,11 @@ build/pueblo_qa.exe
 build/pueblo_isla.exe
 ```
 
-[La sonda](../reloj_pueblo.py) y [la salida de prueba de Isla](../../tests/reloj_pueblo.hpp) coinciden en **430 registros**. Al omitir `--comparar` se imprimen las filas de referencia. Para ver por separado el resultado de Isla se usa `build/pueblo_qa.exe --reloj-pueblo`.
+[La sonda](../reloj_pueblo.py) y [la salida de prueba de Isla](../../tests/reloj_pueblo.hpp) coinciden en **457 registros**. Al omitir `--comparar` se imprimen las filas de referencia. Para ver por separado el resultado de Isla se usa `build/pueblo_qa.exe --reloj-pueblo`.
 
 | Registros | Qué se compara |
 | ---: | --- |
-| 35 | Páginas de texto. Duración, posición, tinta, número de píxeles y firma FNV de las parejas índice de color y coordenada lineal. |
+| 43 | Páginas de texto. Duración, posición, tinta, número de píxeles y firma FNV de las parejas índice de color y coordenada lineal. |
 | 1 | Máscaras de las velas durante 24 ciclos. |
 | 2 | Cambio de puerta y devolución de control al abrir y cerrar. |
 | 2 | Cronología del aire y 86 alturas. |
@@ -46,6 +46,8 @@ build/pueblo_isla.exe
 | 72 | Orden de dibujo de la sala 42 según altura, banco de peces, paseantes y cuerda. |
 | 11 | Posiciones y orientación en cada ciclo de 11 tramos de marcha. |
 | 4 | Tramos de marcha del sheriff en la cárcel. Posición, orientación, zona, escala y plano en los 46 ciclos. |
+| 2 | Despedidas de Otis en el pasillo. Posición, orientación, zona, escala y plano en 34 ciclos. |
+| 17 | Marchas de la sala 53, incluidos el acceso a la salida y el regreso desde la sala 23. |
 | 192 | 96 ciclos de las tres antorchas y 96 de los cinco guiones de reposo de los caniches. |
 
 **Comparación directa.** El reloj recibe 24 pulsos por ciclo, equivalentes a 6 unidades de guion o 3 pasos de Isla a 30 Hz. Un retardo vence cuando el contador se hace negativo. Se ejecutan el reloj original en 03E8 y el despachador en 649C. La sonda coloca en memoria los guiones del disco, registra las órdenes en 6526 y evita las instrucciones ajenas a cada tramo, por ejemplo el acceso al hardware y las esperas que dependen de la entrada del jugador. Las pruebas de capas, VGA, marcha y orden de actores llaman por separado a las rutinas originales correspondientes. Un reloj regular permite medir ciclos lógicos. No determina los milisegundos de una máquina física ni el tiempo de acceso al disco.
@@ -61,6 +63,30 @@ build/pueblo_isla.exe
 - La rutina original de Escape en 11B0 conduce de 08D2 a 0BCA, de 0DB0 a 12E4 y de 0DDF a 07BF. Se corrigió el estado final de cada salto. El primero conserva la primera visión, el segundo completa la segunda y el tercero devuelve a la vidente para la despedida breve. [Visiones](../../tests/visiones.py) y [regreso](../../tests/meathook.py) comprueban la escena, el fin del movimiento y el guardado.
 
 **Límite.** Con el padre detrás de los hijos los mismos tramos duran 24, 29, 25 y 35 ciclos. El segundo azul puede adelantarse un ciclo. Isla utiliza el orden del padre primero. Sin una instantánea completa de las ranuras de una partida concreta no se puede atribuir a todas las rutas uno de esos órdenes. Las interrupciones se comparan por destino y resultado, sin cotejar cada imagen de una esfera interrumpida a media altura.
+
+## Interrogatorios del vestíbulo
+
+LS 212 sigue al segundo robo. LS 217 comienza al abrir 633 con el ídolo. Se ejecutaron las comparaciones de variables, los retardos y las rutinas de Escape y de marcha. Las órdenes que llaman a otros guiones se cotejaron por los bytes del disco y sus argumentos. Las pruebas nativas cubren las esperas que dependen de acabar una frase o de caminar.
+
+**Volver al agujero.** En el verbo 10 de OC 886 faltaba el mensaje de 006F. Se ejecutaron las comparaciones de propietario y de clase con cuatro estados. La lima conduce a 003C y arranca el segundo robo. Con el pastel cerrado o sin él pero con 890, se llega a 0054. Al terminar el robo, LS 211 retira 890 y 893 tanto por la ruta normal como al abreviarlo. En ese estado OC 886 llega a 006F. Se recuperó [la respuesta](../../game/dialogues/mansion.json) y se comprobó su texto desde el disco, además de volver a pulsar el agujero en una partida guardada tras la conversación. El ídolo sigue en poder del jugador.
+
+| Guion | Llamadas verificadas | Efecto |
+| --- | --- | --- |
+| 212 | 001A y 0031 a SC 25 y 26 con 888 | Apertura y cierre. Fester aparece en el ciclo 2. La primera frase comienza en el 4. |
+| 212 | 02C9 y 04E1 a SC 17 con 5 y 2, 02CF a SC 32 | Suspensión y recuperación de controles y preparación del menú. |
+| 212 | 08B3 a SC 116 | Tras dos cesiones se pasa al retrato. |
+| 217 | 0005 y 035F a SC 17 con 5 y 2, 0068 a SC 32 | Menú de cuatro excusas antes del muelle. |
+| 217 | 0014 a SC 25 con 633, 003B a SC 141 | Se abre la puerta. Tras dos cesiones y el paseo, el sheriff deforma el apellido. |
+
+Se midieron **20 intervalos** entre LS 212, LS 217 y SC 116. Entre ellos están los dos retardos de 24 unidades antes de que Guybrush se vuelva hacia Elaine, de 15 pasos cada uno. Tras la llegada de Elaine los efectos 2 y 3 se separan por 18 pasos. Transcurren otros 18 antes de que ella lo disculpe. En el retorno desde el retrato los tres avances terminan en X igual a 335, 350 y 365. Se corrigió la posición al devolver el control en la salida normal, que se quedaba en 335.
+
+Los **17 tramos** se repiten con la zona 15 bloqueada y cada posición de entrada proyectada por la copia. Las posiciones y orientaciones coinciden en los 166 ciclos. Las siete marchas del sheriff en LS 212 ocupan 15, 15, 14, 4, 3, 4 y 18 ciclos. Las de Guybrush, 8, 4, 4 y 4. Elaine recorre sus dos tramos en 49 y 12 ciclos. Se probaron tres marchas de dos ciclos al volver de la sala 23. La última marcha comprobada es la de LS 217 de (91,97) a (100,105), seis ciclos tras dos cesiones. [El encuentro](../../game/cinematics/gobernadora.hpp) usa las zonas, escalas y planos de la sala. El ensayo nativo mide también los bordes de cámara 200 y 248 y los pasos de los efectos.
+
+- LS 212, 03C0, muestra cuatro opciones de cinco posibles. Se probaron los cuatro valores de la variable 199 y las cinco asignaciones de la variable 272. Cuando la prueba del ídolo es desconocida, la cuarta excusa es sacarlo de paseo. Si los jefes explicaron la prueba, la cuarta excusa los culpa del robo. Se verificaron las cinco parejas de réplicas y el eco de cada excusa en el retrato.
+- LS 217, 01E4, y LS 212, 047D, consumen un sorteo antes de la primera cesión y otro por ciclo sin respuesta. El ensayo retiene cuatro ciclos y entrega cada código de respuesta. En LS 217, 120 y 121 tienen réplicas propias y 122 y 123 comparten la de 02CE. La entrega de la espada es condicional. Guybrush se vuelve hacia el jugador y espera seis pasos antes de hablar.
+- En LS 217 se comprobaron ocho páginas VGA a partir de 01F5, 025E, 02CE, 0302 y 0321. Sus duraciones en pasos son 51, 102, 69, 36, 147, 78, 54 y 39. La segunda y la quinta tardaban tres pasos más por contar los espacios sustituidos al cambiar de línea. La prueba nativa de [la salida](../../game/cinematics/muelle.hpp) recorre las cuatro respuestas, con espada y sin ella, y comprueba el traslado a la escena de la amenaza.
+
+**Límite.** La copia salta a 026F y 0886 en LS 212 y a 032C en LS 217. El atajo de Isla conserva la posibilidad de abrir directamente el menú o el primer plano. Al abreviar la persecución omite la invitación final a explicarse. La prueba verifica el estado de llegada y las salidas naturales, sin atribuir tiempos originales a esos atajos. Las marchas se comparan por tramos, con las posiciones y órdenes del guion. El momento exacto al avanzar manualmente cada mensaje puede alterar el solapamiento de dos trayectos.
 
 ## Retrato de la gobernadora
 
@@ -92,6 +118,8 @@ LS 204 espera la lectura de cinco caracteres de `Woof.` y emite 15 respuestas se
 - El sheriff se dibujaba a escala 255 delante de la puerta. Se ejecutó `putActor` de LS 202, 0EDA, y se comprobó que la posición inicial (289,116) se proyecta en (288,117) con escala 194 y plano 1. Los cuatro trayectos de LS 202 y 209 duran 5, 18, 18 y 5 ciclos con las zonas BX y la tabla SA de la sala. En (262,120) la escala es 207. Junto al protagonista en (140,128) es 242. En ambas posiciones se aplica el plano 0. La salida por (294,116) recupera el plano 1 con escala 190. El motor reproduce los cuatro tramos completos y usa el plano al dibujar.
 - En SC 67 se contrastaron capa por capa las acciones 3, 6 y 7 del traje 47. Los ciclos 0–19 del vertido llegan hasta la parada del efecto. En el 20 aún se ve la última celda de líquido y en el 21 desaparece. Se corrigió la supresión anticipada. Las dos celdas ordenan el efecto 47 en el paso 15 y lo detienen en el 60. El intervalo programado es 45 pasos. Véase [medición de efectos](medidas.md).
 - Con promesa, SC 67 hace caminar a Otis por (150,136) y (200,136), deja a Guybrush en (128,127) y programa 33 pasos antes de la última vuelta. Sin promesa se ejecuta LS 208. Hay cinco ciclos antes del acercamiento, 33 pasos de reflexión, seis tras la vuelta de Otis y 33 más tres antes de la reacción final. Las dos salidas se probaron con Dar y Usar. Dar añade la exclamación y cambia la espera posterior a la corrosión de 63 a 18 pasos.
+
+- En 01BA y 01EF, SC 67 retira las clases 22 y 21 de Otis. Se corrigió el paso por el pasillo al salir en ambas despedidas. Desde (200,136) con promesa y desde (170,136) sin ella se pasa por (212,126) y (265,119) hacia la puerta 413. La primera orientación es distinta y ambas salidas tardan 17 ciclos.
 
 **Pruebas funcionales.** `checkJailVisit` cubre las cuatro respuestas, la salida anticipada y una visita después de encontrarse en el callejón. El encuentro queda compartido mediante `encounter.met` y la marca `ALLEY`. Se verificó que el encuentro en la cárcel evita la presentación posterior y que despedirse antes conserva el encuentro pendiente. [Callejón](../../tests/callejon.py), [intercambio de Otis](../../tests/carcel.py) y [grog](../../tests/grog.py) prueban el regreso, la carga, las dos puertas y las dos despedidas en navegador.
 

@@ -48,8 +48,9 @@ else:
 if '--comparar' in sys.argv:
     story=json.loads((root/'game/dialogues/carcel.json').read_text('utf8'))
     code=(root/'game/cinematics/idolo.hpp').read_text('utf8')
-    check(code,'void window(','fx.pose=13','fx.pos={515,20}','effects.play(sounds::effect0034)',
-          'void land(','{460,120}','if(tick==5)fx.hide()')
+    check(code,'flash=Clock::cycles(6)','landing=Clock::cycles(21)+Clock::delay(45)',
+          'void window(','fx.pose=13','fx.pos={515,20}','effects.play(sounds::effect0034)',
+          'void land(','{460,120}','if(tick==flash)fx.hide()')
     verbs={3:'Dar',8:'Usar',11:'Coger',60:'Tirar'}
     links={129:'en',130:'con',131:'en',132:'a'}
     names={i:texts[f'053:ON#{i:04}'][0][0].rstrip('@') for i in (890,891,941,942,884)}

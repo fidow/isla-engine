@@ -532,7 +532,60 @@ int main(int argc,char** argv){
     begin({259,108},Guest::Vendor);
     choose(Line::hat);choose(Line::game);choose(Line::advert);choose(Line::goodbye);
     CHECK(!session.active()&&m.heardPitch);
+    {
+        // OC 350 y 332 al dar objetos. Las respuestas no consumen el
+        // pescado ni las camisetas. LS 220 sí retira el ídolo 586.
+        auto run=std::make_unique<Coast>();
+        run->key('v');run->location=Location::Bar;
+        auto& pubTalk=run->barTalk;
+        auto& record=pubTalk.memory;
+        auto offer=[&](Point item,Guest guest){
+            bool dog=guest==Guest::Dog;
+            run->screen.camera=dog?0:320;
+            run->hero.pos=dog?Point{290,137}:Point{455,136};
+            run->hero.path.clear();
+            run->key('g');run->click(item);
+            CHECK(run->food.selected>=0);
+            run->click(dog?Point{295,116}:Point{120,100});
+            for(int i=0;i<220&&!pubTalk.active();++i)run->step();
+            CHECK(pubTalk.guest==guest&&run->food.usingItem==-1);
+        };
+        auto expect=[&](Line line,Voice who=Voice::Other){
+            for(auto& text:pub::script.at(line)){
+                CHECK(!pubTalk.pages.empty()&&pubTalk.pages.current().text==text&&pubTalk.pages.current().voice==who);
+                run->draw();run->click({-1,-1});
+            }
+        };
+        run->food.place[Kitchen::Fish]=Kitchen::Bag;
+        offer({160,156+9*(1+Kitchen::Fish)},Guest::Dog);
+        CHECK(!pubTalk.dogPan);
+        expect(Line::snarl);expect(Line::dogBone,Voice::Player);
+        CHECK(!pubTalk.active()&&!record.dogStory&&run->screen.camera==0);
+        offer({160,156+9*(1+Kitchen::Fish)},Guest::Leaders);
+        CHECK(run->town.pirates.pose==7);expect(Line::wrongProof);
+        CHECK(!pubTalk.active()&&!record.applicant&&run->food.place[Kitchen::Fish]==Kitchen::Bag);
+        record.acquire(pub::Trial::Sword);
+        offer({160,192},Guest::Leaders);
+        expect(Line::alreadyKnows);expect(Line::acceptSword);
+        CHECK(record.applicant&&record.trials[0]==Progress::Accepted&&pubTalk.menu==pub::Menu::Trials);
+        pubTalk.close();offer({160,192},Guest::Leaders);
+        expect(Line::shown);pubTalk.close();
+        run->prison.idol=run->estateState.showLoot=true;
+        record.acquire(pub::Trial::Idol);
+        CHECK(run->restoreTownOrder({884})&&!run->restoreTownOrder({586,884}));
+        offer({160,182},Guest::Leaders);
+        expect(Line::acceptIdol);pubTalk.close();
+        CHECK(record.trials[1]==Progress::Accepted&&run->restoreTownOrder({884})&&!run->restoreTownOrder({586}));
+        for(auto& slot:run->inventorySlots())CHECK(slot.id!=586&&slot.id!=884);
+        run->estateState.showLoot=false;
+        record.trials[1]=Progress::Unknown;
+        run->excavation.complete=true;
+        record.acquire(pub::Trial::Treasure);
+        offer({269,192},Guest::Leaders);expect(Line::acceptGold);
+        CHECK(record.trials[2]==Progress::Accepted);
+    }
     begin({295,116},Guest::Dog);
+    CHECK(session.dogPan&&world.screen.camera==80);
     choose(Line::guau);choose(Line::wuf);
     CHECK(m.dogStory&&!session.active());
     checkSave();

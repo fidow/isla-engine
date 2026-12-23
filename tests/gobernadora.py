@@ -105,12 +105,12 @@ with sync_playwright() as pw:
             click(100,50)
             page.wait_for_timeout(125)
         raise AssertionError(('sin opciones',count,errors))
-    menu(5)
+    menu(4)
     snap('meeting-explanations')
-    click(130,176)
+    click(130,185)
     page.wait_for_timeout(500)
     snap('meeting-choice')
-    for _ in range(36):
+    for _ in range(80):
         im=image()
         # El fondo del retrato es rojo en la esquina superior derecha del pelo.
         if im.getpixel((182,55))[0]>135 and im.getpixel((182,55))[1]<75:break
@@ -122,7 +122,7 @@ with sync_playwright() as pw:
         menu(4)
         snap('meeting-round-'+str(i))
         press(str(i+1))
-    for _ in range(55):
+    for _ in range(90):
         click(100,48)
         page.wait_for_timeout(150)
         page.click('#save')
@@ -176,13 +176,17 @@ with sync_playwright() as pw:
 
     sequences=[]
     for branch,key in enumerate(echoes):
-        page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(state)+'\n')
+        # LS 212, 03C0. La explicación del robo se guarda entre las pruebas
+        # de espada y tesoro, justo antes de los doce campos de cocina.
+        candidate=state.copy()
+        candidate[-14]='1' if branch==3 else '0'
+        page.evaluate("record=>localStorage.setItem('isla.coast.save',record)",' '.join(candidate)+'\n')
         page.click('#load')
         # La notificación de carga ocupa la misma franja que el diálogo durante 2400 ms.
         page.wait_for_timeout(2600)
         press('Escape')
-        menu(5)
-        press(str(branch+1))
+        menu(4)
+        press(str(min(branch+1,4)))
         press('Escape')
         sequences.append(watch_echo(key))
         snap('meeting-echo-'+str(branch))

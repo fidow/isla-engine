@@ -97,9 +97,10 @@ with sync_playwright() as pw:
     press('t')
     click(54,91)
     page.wait_for_timeout(750)
-    press('Escape')
-    wait_menu('12345','4','askSheriff')
-    press('4')
+    # LS 202, 01A0–030D. El sheriff precede a la petición de ayuda.
+    # Si el preso ya nos conoce, el menú se abre directamente.
+    wait_menu('12345','3','askSheriff')
+    press('3')
     press('Escape')
     wait_menu('1234','1','festerWhat')
     press('1')

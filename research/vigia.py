@@ -82,6 +82,47 @@ def waits():
         yield [registers[n//3] for n in range(181)]
 
 
+def offers():
+    import json
+    from reloj_mirador import ROOT
+    cpu,records,run,word,_ = message_clock()
+    lines = json.loads((ROOT/'game/dialogues/taberna.json').read_bytes())
+    def jump(pc):
+        cpu.mem_write(DS+0x6f5a,pack('<HH',pc,0x4000))
+        run(0x64fe,0x652a)
+        return word(0x6f5a)
+    def pages(data,at,key):
+        raw = data[at:data.index(0,at)]
+        require([v.decode('cp850') for v in raw.split(b'\xff\x03')]==lines[key],key)
+    chiefs = records[28,'OC_0332'][2]
+    cpu.mem_write(0x40000,chiefs)
+    ids = {int(key[3:]) for _,key in records if key.startswith("OC_")}
+    require(len(ids)==939,"tabla de objetos")
+    for item in sorted(ids):
+        cpu.mem_write(DS+0x6240,pack('<H',item))
+        pc = 0x48
+        for _ in range(3):
+            pc = jump(pc)
+            if pc not in (0x58,0x68):
+                break
+        trial = {721:1,729:3,586:2}.get(item,0)
+        require(chiefs[pc:pc+6] == pack('<3BHB',10,220 if trial else 221,1,trial or 7,255),item)
+    pages(chiefs,0x87,'wrongProof')
+    dog = records[28,'OC_0350'][2]
+    require(dog[0x30:0x3a]==bytes.fromhex('14 ff 01 07 00 18 01 3c 00 0f'),'voz 255, tinta 7')
+    require(dog[0x43:0x47]==bytes.fromhex('ae02 d80f'),'espera y protagonista')
+    pages(dog,0x3a,'snarl')
+    pages(dog,0x47,'dogBone')
+    intro = records[28,'LS_0222'][2][7:]
+    require(intro[0xdf:0xec]==bytes.fromhex('12 f0 00 ae03 14ff 00 d200 3c00 ff'),'centro de cámara 240 y texto 210')
+    script = records[28,'LS_0220'][2][7:]
+    for pc,key in ((0x35,'alreadyKnows'),(0x8a,'shown'),(0x1469,'acceptSword'),
+                   (0x1503,'acceptIdol'),(0x1594,'acceptGold')):
+        pages(script,pc+3,key)
+    require(script[0x1566:0x156a]==bytes.fromhex('29 4a02 00'),'retirada del ídolo')
+    print('OC 332, 939 ofrecimientos, respuestas de LS 220 y OC 350')
+
+
 def coins():
     cpu,records,run,word,_ = message_clock()
     def jump(pc):
@@ -144,3 +185,4 @@ if __name__ == '__main__':
         require(tuple(map(int,next(rows).split()))==expected,('497',i))
     require(next(rows,None) is None,'datos sobrantes')
     print('7 reenvíos, 7 marcas y 512 cambios de saldo y ofertas')
+    offers()

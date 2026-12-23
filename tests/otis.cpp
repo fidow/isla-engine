@@ -34,20 +34,20 @@ static void checkInquiry(int branch){
     CHECK((otis.options(false)==std::vector<std::string>{"whyJail","doubt"}));
     if(branch==0){
         ask("doubt",{"tooLong"});
-        ask("leave",{});
-        otis.begin();read("again");
+        ask("leave",{"grateful"});
+        otis.begin();
         ask("crime",{"denyCrime"});
     }else ask("whyJail",{"framed"});
     CHECK((otis.options(false)==std::vector<std::string>{"whichFlowers","whoFramed","prisonFood"}));
     if(branch==0)ask("whichFlowers",{"flowerName"});
     if(branch==1)ask("whoFramed",{"conspiracy"});
     if(branch!=2){
-        ask("leave",{});
+        ask("leave",{"grateful"});
         auto partial=loadGame(saveGame(*game));
         CHECK(partial&&partial->prison.explainedCrime);
         CHECK(partial->prison.explainedFlowers==(branch==0));
         CHECK(partial->prison.explainedPlot==(branch==1));
-        otis.begin();read("again");
+        otis.begin();
     }
     ask(branch==2?"prisonFood":"food",{"menu","aunt","leftovers"});
     if(branch==2)ask("roast",{"tail"});
@@ -56,19 +56,66 @@ static void checkInquiry(int branch){
     if(branch!=1)ask("suspect",{"conspiracy"});
     CHECK(otis.explainedCrime&&otis.explainedFlowers&&otis.explainedPlot);
     const auto remaining=otis.options(true);
-    CHECK((remaining==std::vector<std::string>{"askFile","askSheriff","leave"}));
-    ask("leave",{});
+    CHECK((remaining==std::vector<std::string>{"askSheriff","askFile","leave"}));
+    ask("leave",{"grateful"});
     CHECK(!otis.active());
     auto copy=loadGame(saveGame(*game));
     CHECK(copy);
-    copy->prison.begin();copy->prison.skip();
+    copy->prison.begin();
     CHECK(copy->prison.options(true)==remaining);
+    // Una vez agotados los demás temas y el del sheriff se cierra sin menú.
+    otis.askedSheriff=true;
+    otis.begin();read("noMore");
+    CHECK(!otis.active()&&otis.toldEverything);
+    const auto saved=saveGame(*game);
+    CHECK(saved.find(" @OTIS 1 1:1 ")!=std::string::npos);
+    auto done=loadGame(saved);
+    CHECK(done&&done->prison.toldEverything);
+    otis.begin();read("alreadyTold");CHECK(!otis.active());
+    otis.hasLetter=true;
+    otis.begin();
+    CHECK(!otis.toldEverything&&(otis.options(false)==std::vector<std::string>{"news","leave"}));
+    otis.skip();
+    otis.pact=2;
+    otis.begin();read("needLawyer");
+    CHECK(otis.pages.current().cue==11);
+    read("dissolveLock");read("enoughTalk");CHECK(!otis.active());
+    otis.hasLetter=false;otis.pact=0;otis.explainedPlot=false;
+    otis.begin();read("again");
+    ask("suspect",{"conspiracy","noMore"});
+    CHECK(!otis.active()&&otis.toldEverything);
     otis.named=false;
     auto invalid=saveGame(*game);
     CHECK(invalid.find(" @OTIS ")!=std::string::npos&&!loadGame(invalid));
 }
 
-int main(){
+// El guion usa las mismas marcas para decidir la primera respuesta y la
+// disponibilidad de temas. La sonda también inyecta estados no alcanzables.
+static void responses(){
+    for(int bits=0;bits<2048;++bits){
+        jail::Prison p;
+        p.met=p.fresh=true;
+        p.named=bits&1;p.ate=bits&2;
+        p.explainedFlowers=bits&4;p.explainedPlot=bits&8;
+        p.hasRemover=bits&16;p.exchanged=bits&32;
+        p.asked=bits&64;p.askedSheriff=bits&128;
+        p.hasLetter=bits&256;p.pact=bits&512?2:0;p.toldEverything=bits&1024;
+        p.begin();
+        int pc=0x14b;
+        if(!p.pages.empty()){
+            const auto& text=p.pages.current().text;
+            if(text==jail::lines.at("again").front())pc=0x110;
+            else if(text==jail::lines.at("needLawyer").front())pc=0x17f8;
+            else if(text==jail::lines.at("noMore").front())pc=0x16c8;
+            else if(text==jail::lines.at("alreadyTold").front())pc=0x17bf;
+            else CHECK(false);
+        }
+        std::cout<<pc<<' '<<p.toldEverything<<' '<<p.conversation<<'\n';
+    }
+}
+
+int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--respuesta"){responses();return 0;}
     for(int branch=0;branch<3;++branch)checkInquiry(branch);
     std::cout<<"Otis LS 202 OK\n";
 }

@@ -1,5 +1,4 @@
 """Coteja SC 57, 117, 118, 127, 129, 134, 167, 168 y LS 200 de la sala 64."""
-from collections import Counter
 import json
 from struct import pack
 import subprocess

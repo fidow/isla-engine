@@ -18,7 +18,7 @@ def texts(value):
         yield value
 
 
-def cases(records):
+def cases(records, missing=None):
     strings = set()
     for path in (ROOT/'game/dialogues').rglob('*.json'):
         strings.update(texts(json.loads(path.read_bytes())))
@@ -43,15 +43,20 @@ def cases(records):
             start = at+(2 if raw[at]==0xd8 else 3)
             require(raw[start-1]==15,(room,path.stem,hex(at)))
             pages = raw[start:raw.index(0,start)].split(b'\xff\x03')
-            for page in pages:
+            for number,page in enumerate(pages,1):
                 total['páginas']+=1
                 if b'\xff' in page or b'\xfe' in page or not page.strip() or len(page)>250:
                     total['control']+=1
                     continue
                 text = page.decode('cp850').replace(chr(15),'™')
-                if text not in strings and text.replace('^','…') not in strings:
+                # El glifo DOS 60h coincide en imagen y avance con el de 22h.
+                variants = (text,text.replace(chr(96),'"'),text.replace('^','…'))
+                if not any(value in strings for value in variants):
                     total['sin literal']+=1
-                    continue
+                    if missing is not None:
+                        missing.append((room,path.stem,at-skip,number,actor,text))
+                # Probar también el renderizador con los literales del disco
+                # que las traducciones del motor no conservan literalmente.
                 if page in seen:
                     total['repetidas']+=1
                     continue
@@ -59,6 +64,29 @@ def cases(records):
                 rooms.add(room)
                 yield 160,106,0,15 if actor==1 else 7,page
     print(dict(total),len(seen),'únicas',len(rooms),'salas')
+
+
+def inventory():
+    """Localiza diferencias de contenido sin confundirlas con las de dibujo."""
+    from marcha_pueblo import disks
+    missing = []
+    list(cases(disks(), missing))
+    def key(s):
+        s = s.replace('™','').replace(chr(96),'"').replace('…','^')
+        return ' '.join(s.split()).strip('" .').casefold()
+    candidates = {}
+    for path in sorted((ROOT/'game/dialogues').rglob('*.json')):
+        for value in texts(json.loads(path.read_bytes())):
+            candidates.setdefault(key(value), set()).add(path.name)
+    lines = ['sala\tguion\tpc\tpágina\tactor\tcandidatos normalizados']
+    matched = 0
+    for room,block,pc,page,actor,text in sorted(missing):
+        found = sorted(candidates.get(key(text), ()))
+        matched += bool(found)
+        lines.append(f'{room}\t{block}\t{pc:04X}\t{page}\t{actor}\t{", ".join(found) or "-"}')
+    target = ROOT/'research/fidelidad/textos.tsv'
+    target.write_bytes(('\n'.join(lines)+'\n').encode('utf-8'))
+    print(len(missing),'diferencias,',matched,'con candidato,',len(missing)-matched,'sin candidato')
 
 
 def compare(exe):
@@ -84,4 +112,7 @@ def compare(exe):
 
 
 if __name__ == '__main__':
-    compare(sys.argv[1])
+    if sys.argv[1]=='--inventario':
+        inventory()
+    else:
+        compare(sys.argv[1])

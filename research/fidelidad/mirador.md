@@ -73,3 +73,91 @@ python -B research/retrato.py
 | 89, SC 127 | **Corregido y comparado**. De la primera a la última tarjeta se reproducen las 65 filas visibles con las fuentes 4, 1 y 2, el pie de página izquierdo en (20,180), los tres signos de marca registrada de 09AE y el aviso final en Y=90. Coinciden 70.794 píxeles. La orden 254 admite una fila de 319 píxeles sin partir la última palabra. [Retrato](../retrato.py) contrasta las esperas del listado. [Isla](../../tests/isla.cpp) verifica la tarjeta 1 en 18, cambio de tema en 2.670, tarjeta 16 en 3.033 y dos bucles de 33 pasos visibles y 69 ocultos. Se sigue la llamada normal de SC 135 sin argumento de puntuación. |
 
 En las portadas 95 y 96, el listado de entrada y salida fija 200 y 144 líneas. La comparación de coberturas de [transiciones](#31--transiciones) ensaya esas dos alturas. Las portadas completas y la vuelta a la escena se verifican en [Pueblo](../../tests/pueblo.cpp) e [Isla](../../tests/isla.cpp). El propio ensayo de cobertura usa índices uniformes y no captura el cambio físico de modo de vídeo junto con la tarjeta de sonido.
+
+## 33 · Fondos, color e iluminación
+
+```powershell
+cl /nologo /std:c++20 /utf-8 /EHsc /I. tests/luz_entrada.cpp /Fobuild/luz_entrada.obj /Febuild/luz_entrada.exe /link /STACK:33554432
+python -B research/luz_entrada.py build/luz_entrada.exe
+python -B research/dac_vga.py
+python -B research/ega.py
+python -B research/colores_modo4.py
+python -B research/iluminacion.py
+```
+
+- **VGA, comparación directa de las tramas.** [Luz de entrada](../luz_entrada.py) descomprime el BM de cada disco y toma el contenido final de A000 tras ejecutar el barrido EAFE–EC71. Selecciona cada encuadre de 320 columnas y añade el extremo derecho si queda un resto. [El motor](../../tests/luz_entrada.cpp) recibe el PNG y las tablas editables, dibuja el fondo con la luz apagada y repite tras restaurarla. Coinciden **81 fondos, 111 vistas y 5.437.440 píxeles**, comparando los canales a los seis bits escritos en 03C9. Las dos salas sin altura de imagen no aportan tramas. Se usa una captura de memoria de vídeo con las paletas de los discos, antes de añadir otros personajes y objetos.
+- **Precisión de color, limitación concreta.** [DAC](../dac_vga.py) reproduce las escrituras de 83 paletas, 21.248 entradas y 188 sustituciones de prueba. Si se reescala al entero de ocho bits más próximo, cambian 43.100 componentes del conjunto de paletas. Se conserva el dato de ocho bits del recurso. La igualdad a seis bits no demuestra el mismo RGB de salida en una captura de monitor.
+- **EGA, datos originales y prueba del motor.** [Arranque y puertos](../ega.py) comprueba 252 configuraciones, las 220 consultas de la variable 49, las 83 tablas SP con 75 distintas y los registros de la costa y del claro 215. Se contrastan con los datos del disco los dos puntos por píxel de `expandEga`, con inversión en las filas impares. Coinciden **10.874.880 puntos** en los mismos encuadres con la asignación nominal de dieciséis colores. Este segundo ensayo usa A000 como referencia de índices y las tablas SP originales. No se capturaron las cuatro memorias de planos EGA tras ejecutar una partida completa.
+- **Variaciones, comparación directa del manejador.** Se ejecutan las 64 instrucciones `SetPalColor` encontradas, cuatro veces cada una con entradas de prueba. La tabla de 256 elementos cambia en el sentido destino ← origen y queda marcada para actualizarse. Las salas 14, 15, 29, 39, 48, 58, 63, 65, 84 y 89 contienen 3, 2, 3, 1, 8, 4, 3, 22, 3 y 15 instrucciones respectivamente. Se aíslan los operandos locales y variables. Para la cadencia en las escenas véanse [cable](../postes.md#reloj-de-la-sala-48), [claro](../ega.md#registros-de-la-costa-y-del-claro), [barco y fuegos](sonidos.md#r133-y-r135--retrato-bucles-y-fuegos). Ejecutar las órdenes aisladas no reproduce el orden entre guiones simultáneos.
+- **Modo 4, limitación de activación.** Se verificaron [189 órdenes de cambio](../colores_modo4.py) en 68 entradas, incluido el claro 215, y los efectos sobre seis fondos. El arranque y la selección de modos no proporcionan una secuencia que active el valor 4 jugando. La prueba fuerza esa condición. Las diferencias de ese modo no justifican un cambio en el arranque habitual.
+- **Iluminación, coincidente.** Se ejecutó el despachador en SC 5 y EN de 1, 20 y 62, partiendo de los dieciséis niveles en cada entrada. Los 64 resultados dan luz 11. El motor comprueba `resetLights` tras luz 0 en cada una de las vistas anteriores. [Foco](../iluminacion.py) comprueba la rutina E8B4 con 20 combinaciones de tamaño, posición y cámara.
+
+## 87 · Conversaciones y espera del jugador
+
+```powershell
+foreach ($p in 'marcha_sala','mirador','vigia','costa','ordenes','otis','stan_dialogo','pueblo','taberna') {
+    cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /I. /Ibuild "tests/$p.cpp" "/Fobuild/$p.obj" "/Febuild/$p.exe" /link /STACK:33554432
+    if ($LASTEXITCODE) { throw $p }
+}
+python -B research/texto_actores.py build/marcha_sala.exe
+python -B research/conversaciones.py build/marcha_sala.exe
+python -B research/conversaciones.py --inventario
+python -B research/reloj_mirador.py --motor build/mirador.exe
+python -B research/velocidad.py
+python -B research/esperas.py
+python -B research/vigia.py build/vigia.exe
+python -B research/entradas_mirador.py build/costa.exe
+python -B research/otis_respuestas.py build/otis.exe
+python -B research/reloj_ordenes.py build/ordenes.exe
+python -B research/comercio.py build/pueblo.exe
+build/pueblo.exe --apellidos | Set-Content -Encoding ascii build/apellidos.txt
+python -B research/apellidos.py build/apellidos.txt
+build/otis.exe
+build/stan_dialogo.exe
+build/taberna.exe
+build/pueblo.exe
+```
+
+**Dibujo, comparación directa.** [Texto de actores](../texto_actores.py) coteja con el motor 112 páginas situadas según el hablante, 139 filas y 33.455 píxeles. [Conversaciones](../conversaciones.py) amplía la comparación de las rutinas A309 y A422 a los literales simples del protagonista y de los personajes con identificador fijo de 1 a 13. Se leen 3.056 páginas. Se separan 25 vacías, demasiado largas o con controles y 266 duplicados. Las **2.765 páginas únicas en 59 salas** producen 3.091 filas y 938.124 píxeles coincidentes en posición e índice. En esta segunda prueba ambos motores reciben las letras del disco, sobre fondo uniforme, con el actor en (160,106), cámara 0 y tinta 15 o 7.
+
+**Contenido, límite del ensayo.** El [inventario de textos](textos.tsv) recoge cada página sencilla sin igualdad literal en los JSON de diálogo. Incluye la sala, el guion, el desplazamiento del listado, el número de página dentro del mensaje y el hablante. Se admiten los alias gráficos de comillas y puntos suspensivos. Los candidatos de la última columna se obtienen ignorando además espacios, mayúsculas, marcas y puntuación exterior. Un guion indica que no se halló un candidato con esa normalización. La existencia de una cadena en el repertorio no demuestra que aparezca en la rama adecuada. Se requiere reconstruir los parámetros del guion, el inventario y los estados de entrada para saber si puede alcanzarse. Las sustituciones dinámicas y la posición real de los actores fuera de los ensayos específicos quedan sin verificar con esta sonda.
+
+**Reloj, comparación directa.** En las 25 páginas de LS 203 del mirador, [el contador](../reloj_mirador.py) detecta tres saltos automáticos y 511 ciclos hasta cero. [Velocidad](../velocidad.py) comprueba 40 pulsaciones en los diez niveles y la permanencia del contador activo. El [inventario de pausas](../esperas.py) localiza 614 instrucciones con duración literal en 156 de 1.649 bloques. Es una lectura de guiones. Los intervalos a partir de la entrada de sonido se miden por separado en [el prólogo](sonidos.md#r73--presentación-musical).
+
+**Elección, comparación directa y límite físico.** [Vigía](../vigia.py) localiza 120 copias de la secuencia exacta de espera de la variable 193. Se ejecutan en el despachador cuatro bucles de 61 sorteos cada uno, dos de LS 202 de 38 en 06A6 y 0C76, otro de LS 217 de 53 en 01E4 y el de LS 203 de 83 en 03C2. Ambos registros aleatorios coinciden con el motor en los pasos 0 a 180. Una respuesta 120 inyectada tras la última cesión termina la espera sin consumir otro sorteo. Se fija un ciclo de seis unidades. La duración real entre el gesto del jugador y su lectura no se obtiene inyectando la variable. Para las esperas distintas de los viajeros se conservan los ensayos de [viajeros y duelos](duelos.md#viajeros-y-duelos).
+
+### Otis y la lima
+
+**Corregido y comparado.** [Respuestas de Otis](../otis_respuestas.py) ejecuta LS 202 de la sala 31 desde 005C, con Otis conocido, los indicadores de conversación y el inventario controlados. Se omite la llamada para ocultar el panel de 0106. En [el motor](../../tests/otis.cpp) coinciden el punto de continuación, la disponibilidad del menú y la marca 487 para 2.048 combinaciones. Se incluyen estados forzados. Los recuentos son 864 en 014B, 140 en 0110, 10 en 16C8, 10 en 17BF y 1.024 en 17F8. Se contrastan las once páginas de las despedidas y el agradecimiento, el gesto 11 tras la pausa de 60 unidades y el salto de 13BB a 19E9. El menú vuelve a ofrecer el tema del sheriff antes que la ayuda.
+
+La misma sonda distingue las dos clases de OC 893, pastel y lima, y comprueba la cola de la orden de Usar con OC 414 y el aviso de 007E. [Pueblo](../../tests/pueblo.cpp) cubre el clic en los barrotes tras encontrar la lima. La prueba nativa de Otis recorre las tres ramas de acusación, el menú al volver, su cierre al agotar los temas y el comienzo de otra conversación después de la promesa.
+
+**Pruebas funcionales en Chromium.** Con la aplicación servida en el puerto 8138, Python, Pillow y Playwright, se comprobaron las cinco intervenciones largas al agotar los temas, la corta al recargar, la persistencia del sufijo `@OTIS 1 1:1`, la entrevista con el sheriff y el intercambio del repelente. Se parte de una partida ISLA 23 preparada en la cárcel. La detección de cada intervención de la despedida comprueba los primeros doce caracteres sobre el lienzo. La comparación completa del contenido se hace en la sonda de los discos.
+
+```powershell
+python -B tests/otis.py
+python -B tests/fester.py
+python -B tests/repelente.py
+```
+
+### Objetos ofrecidos al perro y a los tres piratas
+
+**Corregido con prueba.** El despachador en OC 332, 0048–0078, se ha probado con los 939 identificadores OC, incluidos objetos imposibles de llevar a la taberna. Solo 721, 729 y 586 eligen LS 220 con los argumentos 1, 3 y 2, respectivamente. Los demás llaman a LS 221 con 7. [La sonda](../vigia.py) contrasta también las páginas de reconocimiento, el rechazo, la segunda presentación de una camiseta y la retirada del ídolo en 1566. En OC 350 se comprueban las letras, la posición (280,60), el color 7, la espera y la réplica del protagonista. La conversación normal de LS 222 usa una panorámica hasta 240 y la primera intervención en (210,60).
+
+[Taberna](../../tests/taberna.cpp) prueba la acción Dar desde el inventario con el pescado, las dos camisetas y el ídolo, la conservación de las prendas y la retirada del ídolo aceptado. El objeto 884 obtenido en el vestíbulo se sustituye por 586 al acreditar el robo tras salir del agua. Se migran las listas antiguas de inventario y se rechaza la duplicación. Se prueba el giro de los jefes ante un objeto inadecuado y que al ofrecer algo al perro se conservan el encuadre y el objeto. Es una prueba del motor de los clics y el resultado, con el despacho del original contrastado por separado.
+
+## 165 · Promesa y regreso del muelle
+
+**Entrada musical corregida.** En la sala 83, LS 203 espera la salida del interlocutor en 05A3, inicia el movimiento en 05AD, arranca SC 140 en 05B4 y solo entonces espera la llegada en 05B7. [La comprobación de sonido](sonidos.md#otras-escenas) distingue la lectura de los bytes y la prueba funcional de que la música ya suena durante la marcha. El cambio de 117 a 118 se mide en el controlador. Las salidas a la sala 33, el objeto 439 y el caso de LS 200 sin llamada identificada están documentados en [transeúntes y objetos](#29-y-165--transeúntes-salidas-y-objetos). Los dos paseantes sobre el agua pertenecen a los guiones 208 y 210 de 42, con [quince páginas y dos interrupciones probadas](pueblo.md#fauna-y-paseantes).
+
+## 199 · Vigía, clases, apellido y moneda
+
+| Comprobación | Resultado |
+|---|---|
+| Antes de la marcha | **Coincidente, comparación directa.** [Vigía](../vigia.py) ejecuta LS 203 de 38 desde el `delay(60)` de 000A. El primer destino (257,92) llega a los once ciclos, paso 33 en [el motor](../../tests/vigia.cpp). Se omite la llamada al controlador musical de 000E. Una carga de sonido desde un disco real podría añadir latencia. |
+| Clases de los actores | **Coincidente para la colocación observada.** LS 200 en 0029 y LS 201 en 000B fijan los bits de clase 150 y 149 en los actores 2 y 3. La máscara leída es 30h. El vigía queda en (107,106) a escala 239 y el acompañante en (134,97) a 128. No se asignan al protagonista esas clases en la sala. El motor representa a los dos personajes en posiciones fijas. El guion no propone una marcha libre de esos personajes para medir el efecto de las dos clases en movimiento. |
+| Selección del vigía | **Coincidente.** Se ejecuta LS 200 desde 0000 con las ocho combinaciones de cero a tres pruebas y bit 449. Al aislar el cambio de clase 24 de 498 se omite la colocación del actor. [La lectura de selección](../seleccion_dos.py) y el nombre de la orden de C++ coinciden en 5.760 muestras, 40×18 celdas por estado. Solo queda oculto con tres pruebas y bit 449 apagado. El motor usa la posesión de la carta al recuperar el control. La diferencia transitoria entre el comienzo de LS 202 y la entrega de la carta no es comprobable al volver al mirador porque la escena no admite esa salida. |
+| Cámara y entradas | **Coincidente.** En el mirador la cámara no se mueve. [Entradas](../entradas_mirador.py) compara el paso por 7BBA y la marcha con [Costa](../../tests/costa.cpp) para las cuatro orientaciones anteriores. Desde 435 a 494 se va de (256,166) a (244,106) en 30 ciclos. Desde 868 a 496 se va de (312,73) a (242,134) en 32. Se omite la llamada a la cámara que se mide en [seguimiento](#29-y-199--seguimiento-texto-y-desplazamiento). |
+| Apellido | **Coincidente.** [SC 141](../apellidos.py) coteja con el motor 768 combinaciones y 272 resultados distintos en las llamadas desde 38 y 53. Las esperas de la elección se ensayan aparte. |
+| Moneda y Stan | **Corregido y probado.** OC 497 y SC 56 compartían las marcas 29 a 35. El motor ahora consulta esas mismas marcas al repetir una oferta de efectivo. El original calcula el índice restando 672, dando 6, 2 y 3 para los objetos 678, 674 y 675. Se prueban las siete posiciones y 128 máscaras con cuatro operaciones de saldo, 512 casos. Un aumento neto reactiva las ofertas y deja intacto el bit 36. [Stan](../../tests/stan_dialogo.cpp) verifica la continuidad al cargar registros anteriores. |
+| Usar y moneda | **Comparado con límite.** OC 497 en 0063 encola la orden 8 con los objetos en orden inverso para los siete valores ensayados. [El reloj de órdenes](../reloj_ordenes.py) coteja 698 estados, 374 ciclos y 32 reinicios. No se ejecutan las reacciones de todas las parejas posibles. El motor deduce la disponibilidad a partir del saldo y no mantiene por separado el propietario temporal 14. |

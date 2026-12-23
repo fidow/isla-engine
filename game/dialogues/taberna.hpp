@@ -283,17 +283,20 @@ public:
     Menu menu=Menu::End;
     Dialogue pages;
     bool quiet=false,ownsSword=false;
+    // OC 350 y las visitas posteriores de LS 222 no desplazan la cámara.
+    bool dogPan=false;
     int tick=0;
     bool active()const{return guest!=Guest::None;}
     bool portrait()const{return guest==Guest::Mancomb||guest==Guest::Estevan||guest==Guest::Vendor;}
     void begin(Guest who,Town& town){
         using enum Line;
+        dogPan=who==Guest::Dog&&!memory.dogStory;
         ad={};vendorLoopStart=-1;estevanLayer=false;heldFace=menuTick=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
         switch(who){
         case Guest::Leaders:leaders();break;
         case Guest::Dog:
             if(memory.dogStory){constexpr Line barkList[]={roof,bark,sniff,arf,howl,growl};say(barkList[town.random(6)]);}
-            else{say(dogHello);menu=Menu::Bark;}
+            else{holdFace(0,10);say(dogHello);menu=Menu::Bark;}
             break;
         case Guest::Mancomb:
             holdFace(0,3);say(memory.metMancomb?glad:stranger);memory.metMancomb=true;regularMenu();break;
@@ -302,6 +305,22 @@ public:
         case Guest::Vendor:holdFace(0,3);say(yes);menu=Menu::Sales;break;
         default:break;
         }
+    }
+    void offer(Guest who,int item){
+        using enum Line;
+        // OC 332, 0048–00A6 y OC 350, 0030–0069. El perro conserva el
+        // hueso. Los jefes solo llaman a LS 220 con pruebas reconocidas.
+        close();
+        guest=who;tick=0;dogPan=false;
+        if(who==Guest::Dog){
+            say(snarl);player(dogBone);return;
+        }
+        int trial=item==721?0:item==586?1:item==729?2:-1;
+        if(trial<0||memory.trials[trial]<Progress::Acquired){say(wrongProof,7);return;}
+        if(!memory.applicant){memory.applicant=true;say(alreadyKnows,7);}
+        menu=Menu::Trials;
+        if(memory.trials[trial]==Progress::Accepted)say(shown,6);
+        else council(trial==0?showSword:trial==1?showIdol:showGold);
     }
     std::vector<Line> options()const;
     void select(int index){

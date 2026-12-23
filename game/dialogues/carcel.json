@@ -33,6 +33,9 @@
   "needFile": [
     "Pero la necesito para coger el ídolo."
   ],
+  "wasteFile": [
+    "No debería gastarla antes de coger el ídolo."
+  ],
   "fresh": [
     "¡Qué bien!",
     "¡Menta de Grog!",
@@ -76,6 +79,29 @@
   ],
   "again": [
     "Has venido para interrogarme otra vez, ¿eh?"
+  ],
+  "noMore": [
+    "Verás, me gustan las visitas,",
+    "pero no tengo nada más que decir.",
+    "Es más, se me esta secando la garganta de hablar tanto.",
+    "¿Por qué no te buscas a otra persona para charlar?",
+    "Verás, no soy el UNICO pirata de la isla ¿Sabes?"
+  ],
+  "alreadyTold": [
+    "Ya te he dicho que no se que más contarte."
+  ],
+  "needLawyer": [
+    "Mira, aprecio que te hayas molestado en hacerme compañía^ Pero",
+    "a no ser a que seas un abogado^"
+  ],
+  "dissolveLock": [
+    "^o que conozcas alguna forma mágica de poder disolver esta cerradura^"
+  ],
+  "enoughTalk": [
+    "^No le encuentro sentido a esta conversación."
+  ],
+  "grateful": [
+    "Muchas gracias."
   ],
   "who": [
     "¿Quién eres?"
@@ -303,7 +329,7 @@
     "¡Uno barato!"
   ],
   "wicked": [
-    "Fester Shinetop es el hombre más malvado de Mêlée Island.",
+    "Fester Shinetop es el hombre más malvado de Mêlée Island™.",
     "Menos mal que la Gobernadora le vigila casi siempre."
   ],
   "oldSheriff": [
@@ -364,7 +390,7 @@
     "Así que ya lo puedes ir olvidando."
   ],
   "watching": [
-    "Vayas donde vayas en Mêlée, te estaré vigilando.",
+    "Vayas donde vayas en Mêlée™, te estaré vigilando.",
     "Y si tramas algo, te encerraré para el resto de tus días."
   ],
   "foolOtis": [
