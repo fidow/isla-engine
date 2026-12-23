@@ -14,7 +14,7 @@ Para contrastar el [arranque y los sorteos del laberinto](laberinto.md#comprobac
 
 ## Llegada y campanilla de la tienda
 
-EN 00A1–00D7 elige entre cuatro valores. El cero deja la tienda vacía y SC 64 activo fuerza esa misma rama. LS 200 coloca al tendero en (289,135) y espera 60 unidades. El bit 324 cambia la bienvenida. El bit 326 indica un recado pendiente y la variable 246 distingue dos despedidas del relato. La secuencia de números aleatorios es propia.
+EN 00A1–00D7 elige entre cuatro valores. El cero deja la tienda vacía y SC 64 activo fuerza esa misma rama. LS 200 coloca al tendero en (289,135) y espera 60 unidades. El bit 324 cambia la bienvenida. El bit 326 indica un recado pendiente y la variable 246 distingue dos despedidas del relato. [La comparación de 40 entradas](fidelidad/comercio.md#113--tienda) obtuvo las mismas cinco ausencias al igualar los registros del generador en cada visita.
 
 LS 207 interrumpe el seguimiento y reproduce el efecto 21. Transcurridas 60 unidades aparece el tendero en (80,126). Pasadas otras 30 comienza el tramo que se puede saltar. El bit 454 distingue la primera llamada de las siguientes. El tendero vuelve a (289,135) y, si el recado seguía pendiente, transmite la respuesta de Carla. En 0154 borra la marca y abre LS 211. El salto omite el resto del recorrido y pasa al mismo menú. La prueba `python research/tienda.py --check` comprueba la secuencia de llamadas y los textos.
 
@@ -22,13 +22,13 @@ LS 207 interrumpe el seguimiento y reproduce el efecto 21. Transcurridas 60 unid
 
 LS 204 cuenta los artículos pendientes y permite salir cuando no queda deuda. Con el tendero fuera, la entrada arranca en (335,175) y llega a (215,156). En 0087 pregunta si SC 64 está activo. En ese caso lo interrumpe e incrementa la variable 246. Sus primeros seis valores seleccionan seis respuestas distintas. Los siguientes comparten la última. Si SC 64 ya terminó, el reproche distingue la primera vez de las demás por el bit 324.
 
-En 030F los dos personajes vuelven al mostrador. El tendero pasa por (300,143) y acaba en (289,135). Guybrush camina hasta la aproximación de OC 408. Cuando el contador supera uno, el tendero exige el pago directamente. LS 211 omite la pregunta de bienvenida por el bit 309. La implementación abre directamente el menú de compra después de la reclamación. La campanilla conserva su efecto exclusivamente al accionarla. El recorrido fuera de las zonas transitables usa segmentos rectos. Sigue pendiente comparar el giro y la velocidad de cada personaje con DOS.
+En 030F los dos personajes vuelven al mostrador. El tendero pasa por (300,143) y acaba en (289,135). Guybrush camina hasta la aproximación de OC 408. Cuando el contador supera uno, el tendero exige el pago directamente. LS 211 omite la pregunta de bienvenida por el bit 309. El menú espera al comprador. La campanilla conserva su efecto exclusivamente al accionarla. [La medición de LS 204](fidelidad/comercio.md#113--tienda) compara por ciclo los tres tramos del tendero, el giro y la marcha de Guybrush.
 
 ## Entregas y espera en la tienda
 
 OC 408 lleva el objeto ofrecido a LS 210. Con un artículo pendiente de pago se inicia LS 211. Los ya pagados se conservan. La nota de crédito produce una intervención del protagonista y dos páginas del tendero. LS 208 retira el cartel y la campanilla al volver el tendero. La implementación condiciona ambos puntos interactivos y su dibujo a la presencia del personaje.
 
-LS 212 espera 900 unidades y después intervalos de 600 a 1.200. Excluye la oferta de cada artículo pagado y reserva el reproche por robo para después de la intervención de LS 204 al intentar salir sin pagar con el tendero ausente. El juego usa una secuencia pseudoaleatoria propia y reinicia la espera al entrar o cargar. Las pruebas nativas comprueban los textos, los intervalos y que los comentarios no bloqueen las acciones. Falta comparar la cadencia y el orden exacto con DOS.
+LS 212 espera 900 unidades y después intervalos de 600 a 1.200. Excluye la oferta de cada artículo pagado y reserva el reproche por robo para después de la intervención de LS 204 al intentar salir sin pagar con el tendero ausente. `@BROWSE` conserva la semilla, la espera, el saludo y el comentario en curso. [La sonda de LS 212](fidelidad/comercio.md#113--tienda) mide 453 pasos y luego de 303 a 603. Coinciden los 320 sorteos de ocho combinaciones de hurto y compras.
 
 ## Luces del bosque
 
@@ -193,7 +193,7 @@ En LF_0064, EN detiene la música del bosque. Si Guybrush tiene la pala 410, el 
 
 `python research/tesoro.py` verifica los textos, los tiempos y las acciones. La [prueba del traje de la pala](cartelas.md#capas-y-sonido-de-la-pala) distingue la asignación del efecto al actor de la orden de reproducirlo. El traje original de esta edición carece de marcas de sonido. `tests/pueblo.cpp` verifica los efectos y la entrega por las dos rutas. `tests/tesoro.py` mide la señal de salida en Chromium.
 
-El tendero se mantiene presente en esta versión. En EN de la sala 30 hay una rama aleatoria y otra asociada al seguimiento del tendero. LS_0208 muestra el cartel y la campanilla cuando se ausenta. LS_0209 los retira al regresar. La devolución de artículos restituye su disponibilidad directamente, sin la caminata y los gestos de LS_0211.
+La presencia del tendero depende del sorteo de EN 30 y del seguimiento. LS 209 muestra el cartel y la campanilla cuando se ausenta. LS 208 los retira al regresar. Al [devolver un artículo sin pagar](fidelidad/comercio.md#113--tienda), LS 211 mueve a Guybrush hasta la espada o la pala, repone la pieza durante el gesto y cambia su propietario al llegar al mostrador.
 
 `python research/tienda.py --check` valida las claves de tienda.json y tesoro.json frente al catálogo. La importación sin opciones crea archivos nuevos y se niega a sobrescribir los guiones editados.
 
@@ -310,7 +310,7 @@ Ejecuta `python research/stan.py` para revisar los operandos originales y los li
 
 En la tienda LS 205 genera cuatro cantidades de 1 a 4. LS 211 demuestra dos veces la secuencia tirar, empujar, tirar, empujar. LS 201 cambia la imagen entre 404 y 407. LS 202 compara cada tramo al invertir la dirección y abre al acertar el último. El indicador 320 impide volver a recibir la nota 411. La sala 30 consume el modelo de la caja. OC 404 delega en LS 202 con 1 para empujar y 0 para tirar. Cuando el tendero está presente advierte al jugador. OC 932 llama a LS 207 para que el tendero vuelva. La rama de crédito de LS 211 consulta el bit 28, que SC 56 activa en 18B7. En el motor esta condición se llama referred. La prueba de la tienda la prepara directamente. El recorrido del astillero la obtiene al preguntar por la financiación.
 
-El archivo game/dialogues/stan.json conserva 203 entradas con claves descriptivas. Las tres pausas en blanco de SC 56 (2, 17 y 204) quedan en el listado. La herramienta research/stan.py verifica todas las páginas contra la extracción y solo crea el archivo con --extract si no existe. No sobrescribe cambios de edición. La sala 59 utiliza este guion junto con game/dialogues/astillero.json para las 25 entradas de objetos, estados y efectos escritos. [Máquina de grog y banderines](astillero.md).
+El archivo game/dialogues/stan.json conserva 203 entradas con claves descriptivas. Las tres pausas en blanco de SC 56 (2, 17 y 204) quedan en el listado. La herramienta research/stan.py verifica todas las páginas contra la extracción y solo crea el archivo con --extract si no existe. No sobrescribe cambios de edición. La sala 59 utiliza este guion junto con game/dialogues/astillero.json para las 28 entradas de objetos, estados y efectos escritos. [Máquina de grog y banderines](astillero.md).
 
 ### Comprar el barco y zarpar
 

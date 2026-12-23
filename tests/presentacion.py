@@ -89,7 +89,8 @@ with sync_playwright() as pw:
         frame.save(root/'build/presentacion-error.png')
         raise AssertionError('No se mostró el título 0096 de la primera parte')
     page.keyboard.press('Escape')
-    # La bajada dura 393 pasos de simulación. Durante la marcha no se guarda.
+    # LS 202 cambia la velocidad en la bajada de 86 ciclos (258 pasos).
+    # Durante la marcha no se guarda.
     page.evaluate("localStorage.removeItem('isla.coast.save')")
     for _ in range(100):
         page.wait_for_timeout(250)

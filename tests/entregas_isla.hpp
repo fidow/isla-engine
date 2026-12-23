@@ -169,6 +169,24 @@ static void checkIslandGifts(){
         auto legacy=loadGame(state);
         CHECK(legacy&&!legacy->landing.atlas.navigatorTalk.collarExplained);
     }
+    // Antes, la ruta por defecto iniciaba la preparación de la cabeza en
+    // la grieta. El contador de la mano nunca se actualiza con el traje 79.
+    for(auto verb:{Verb::Walk,Verb::Take,Verb::Give,Verb::TurnOn,Verb::TurnOff}){
+        auto game=create(destinations[CrackStart]);
+        auto& land=game->landing;
+        land.atlas.tribe.guide=true;
+        item(*game,verb,3,4);
+        CHECK(!land.atlas.caves.handlingGuide()&&!land.atlas.caves.equipped);
+        if(verb==Verb::Give)CHECK(land.selectedItem==311&&land.text.empty());
+        else if(verb==Verb::Walk)CHECK(land.text.empty());
+        else{
+            CHECK(!land.text.empty());
+            CHECK(land.text.current().text==replies::lines.at(verb==Verb::Take?"take":"other").front());
+            land.text.advance();
+        }
+        game->key('u');
+        CHECK(!land.busy()&&game->actions.selected==Verb::Use&&!land.selectedItem);
+    }
     for(auto scene:{CrackStart,GhostStart,BunksStart,HullStart,CaptainStart}){
         auto game=create(destinations[scene]);
         auto& atlas=game->landing.atlas;

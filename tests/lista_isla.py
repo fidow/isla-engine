@@ -91,6 +91,8 @@ with sync_playwright() as pw:
     click(20,193)
     expect('Vista por páginas',label('Lista',2,189,14))
     page.click('#load')
+    # Dejar el cursor fuera de las filas para medir solo la selección guardada.
+    canvas.hover(position={'x':40,'y':60})
     listing(1)
     key('q')
     listing(0)

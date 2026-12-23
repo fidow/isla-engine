@@ -1180,7 +1180,15 @@ class Coast : public Mirador {
                 }
                 auto& caves=landing.atlas.caves;
                 auto verb=secondary?Verb::Look:actions.selected;
-                if(verb==Verb::Push||verb==Verb::Pull)departure::CrackPuzzle::say(landing.text,"navigatorPush");
+                // SC 4, 0339 y 03D5. Ir a no ejecuta una acción sobre la casilla.
+                // Dar espera al destinatario. Solo OC 311 puede iniciar SC 107.
+                if(verb==Verb::Walk)return;
+                if(verb==Verb::Give){
+                    landing.selectedItem=311;landing.gap.selected=0;
+                    return;
+                }
+                if(verb==Verb::Take||verb==Verb::TurnOn||verb==Verb::TurnOff)refusal(landing.text,verb);
+                else if(verb==Verb::Push||verb==Verb::Pull)departure::CrackPuzzle::say(landing.text,"navigatorPush");
                 else if(verb==Verb::Open&&caves.equipped)departure::CrackPuzzle::say(landing.text,"navigatorOpen");
                 else if((verb==Verb::Open||verb==Verb::Use)&&!caves.equipped&&
                         (location==Location::Crack||aboardGhost(location))){
@@ -1191,7 +1199,8 @@ class Coast : public Mirador {
                 }
                 else if(verb==Verb::Look&&!caves.equipped&&location!=Location::Maze)
                     landing.atlas.navigatorTalk.examine();
-                else if(verb==Verb::Use||verb==Verb::Close||!caves.equipped){
+                else if(verb==Verb::Use||verb==Verb::Open||verb==Verb::Close||
+                        (verb==Verb::Look&&!caves.equipped&&location==Location::Maze)){
                     auto& nav=landing.atlas.navigatorTalk;
                     if(!caves.equipped&&nav.worn&&
                             !(location==Location::Cliff&&caves.restricted(hero.pos))){
@@ -2946,7 +2955,7 @@ public:
         if(shop.menu==store::Shop::Menu::Collect){
             shop.customerWalk.step(hero,store::scene);
             shop.collectionStep(hero);
-        }
+        }else if(shop.menu==store::Shop::Menu::Restock)shop.restockStep(hero);
         if(!wasAway&&shop.away&&!carla.recruited)trail.start();
         if(shop.display!=previous)effects.play(sounds::effect0007);
     }
@@ -3255,7 +3264,7 @@ public:
             excavation.skip(screen,effects);
             return;
         }
-        if(shop.active()){shop.skip();return;}
+        if(shop.active()){shop.skip(hero);return;}
         if(vendor.active()){advanceVendor(true);return;}
         if(location==Location::Tent){show.skip();return;}
         if(barTalk.active()){
@@ -3471,7 +3480,7 @@ public:
         if(excavation.active()){excavation.pages.advance();return;}
         if(shop.active()){
             if(!shop.pages.empty()){shop.pages.advance();shopStep();return;}
-            if(secondary){shop.skip();return;}
+            if(secondary){shop.skip(hero);return;}
             for(const auto& item:choices())if(item.contains(p.y)){shop.select(item.index,purse);return;}
             return;
         }

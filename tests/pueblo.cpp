@@ -2696,6 +2696,7 @@ int main(int argc,char** argv){
     checkJailVisit();
     checkShipyardPassages();
     checkMachine();
+    checkRestock();
     checkStanObjects();
     using enum Location;
     Coast game;
@@ -3491,6 +3492,8 @@ int main(int argc,char** argv){
     game.key('1');game.skip();
     game.key('3');game.skip();
     CHECK(!game.shop.spade.held&&game.purse.balance==378);
+    CHECK(game.shop.pages.current().text==store::lines.at(store::Cue::afford).front());
+    game.skip();
     game.skip();
     game.key('p');walk(143,60);
     CHECK(game.shop.spade.due());
@@ -6827,12 +6830,14 @@ int main(int argc,char** argv){
     Purse wallet;
     wallet.balance=74;
     broke.spade.held=true;
-    broke.begin();broke.skip();broke.select(0,wallet);broke.skip();broke.select(0,wallet);broke.skip();
+    broke.begin();broke.skip(game.hero);broke.select(0,wallet);broke.skip(game.hero);broke.select(0,wallet);broke.skip(game.hero);
     CHECK(broke.options(wallet).size()==2&&!broke.spade.paid);
     broke.select(0,wallet);
+    CHECK(broke.spade.due()&&broke.menu==store::Shop::Menu::Restock);
+    broke.skip(game.hero);
     CHECK(!broke.spade.held&&wallet.balance==74);
-    wallet.balance=100;broke.blade.held=true;broke.skip();
-    broke.select(0,wallet);broke.skip();broke.select(0,wallet);broke.skip();
+    wallet.balance=100;broke.blade.held=true;broke.skip(game.hero);
+    broke.select(0,wallet);broke.skip(game.hero);broke.select(0,wallet);broke.skip(game.hero);
     CHECK(broke.blade.paid&&wallet.balance==0&&!broke.owes());
     merchant::Seller poor;
     Purse empty;

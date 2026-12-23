@@ -26,11 +26,13 @@ python -B research/preposiciones.py
 
 Para conservar la salida independiente del motor se puede ejecutar `prueba_pueblo.exe --comercio > comercio.txt`. La sonda obtiene esa misma salida en memoria y falla en la primera diferencia. Las pruebas que adelantan diálogos con clics miden el orden de las operaciones y las esperas que permanecen tras omitir el texto.
 
-Como prueba funcional web, con Chromium de Playwright y el juego servido en `http://127.0.0.1:8138/`, ejecutar también los tres recorridos siguientes.
+Como prueba funcional web, con Chromium de Playwright y el juego servido en `http://127.0.0.1:8138/`, ejecutar también los siguientes recorridos.
 
 ```powershell
 python -B tests/tendero.py
 python -B tests/campanilla.py
+python -B tests/tienda.py
+python -B tests/salida_tienda.py
 python -B tests/puente.py
 ```
 
@@ -55,6 +57,11 @@ En la compilación web comprobada, el cruce del arco conserva los 84 píxeles co
 | Saludo, campanilla y primeras órdenes | **Corregidos y probados.** LS 200 espera 33 pasos. LS 207 incorpora al tendero en el paso 33 y permite la intervención en el 51. El saludo iniciado se conserva al pedir conversación. Se comprueba también el caso de pedirla durante la espera, la interrupción del seguimiento y la omisión de texto. Las esperas se miden con el reloj original. El solapamiento de clics se prueba en C++. |
 | Vuelta al mostrador | **Corregida y probada.** LS 207 tarda 30 ciclos de marcha y un giro desde (80,126). Para LS 204, `check_shop` compara los tres tramos del tendero de 15, 11 y 4 ciclos, el giro y los 21 del comprador. En la prueba se adelanta el reproche en el paso 46. El tendero puede reclamar al llegar y el menú espera al comprador hasta el paso 109. |
 | Comentarios al curiosear | **Corregidos y probados.** LS 212 espera 453 pasos y después entre 303 y 603 en incrementos de 30. La sonda ejecuta las escrituras originales de los bits 324, 98 y 99 y compara 40 elecciones para cada una de las ocho combinaciones. Coinciden los 320 índices de frase, los intervalos y el consumo de sorteos. |
+| Devoluciones sin pagar | **Corregidas y probadas.** Antes desaparecía la deuda al pulsar una respuesta. En LS 211, 0681–06C9 y 09F7–0A44, Guybrush camina hasta la espada en (232,127) o sube hasta la pala en (155,77). La pieza reaparece al iniciar la acción 10. Tras tres ciclos vuelve al mostrador (232,135), se retira la pieza del inventario y se muestra la última frase. La espada requiere 4 ciclos de ida, 3 de gesto y 7 de vuelta incluido el giro. La pala requiere 60, 3 y 61, con la mano levantada solo durante los primeros 2 ciclos del gesto. Son 42 y 372 pasos nominales desde el inicio de la marcha. |
+
+`check_restock` ejecuta la marcha del original y las cesiones de LS 211, lee los operandos de pose, estado y propiedad y compara las 138 muestras de `checkRestock`. La sonda omite la impresión y la animación del traje. La prueba nativa coteja el fondo compuesto de la tienda al reponer el objeto, impide guardar a mitad del recorrido y comprueba la omisión en la ida, el gesto y la vuelta sin cobrar. El dibujo de la mano y el instante de pulsación de la tecla de salto en el original quedan fuera de esta medición.
+
+En Web 1.2.1, [salida_tienda.py](../../tests/salida_tienda.py) prepara 70 doblones y un artículo sin pagar en cada ensayo de devolución. Distingue el tapado y la reaparición de 14 píxeles de la espada fuera de la silueta de Guybrush y de los 136 que cambian en la pala. Comprueba las dos respuestas del tendero por artículo, la vuelta del menú y la carga del guardado con el mismo saldo en (232,135), mirando a la derecha y sin el artículo. Las capturas se regeneran en `build/salida-*.png`. [tienda.py](../../tests/tienda.py) recorre la compra desde 378 hasta 303 doblones, la devolución rechazada de la pala pagada y su uso en el tesoro.
 
 **Límite.** La semilla de tienda se guarda por separado. Igualar los dos registros al inicio de cada sorteo acredita esa selección, pero no predice la sucesión de ausencias tras consumir aleatorios en otros guiones. Los clics que solapan el saludo se simulan en el motor porque la sonda de tiempos omite el tratamiento de entrada y la impresión de voz.
 
@@ -105,3 +112,39 @@ En la compilación web comprobada, el cruce del arco conserva los 84 píxeles co
 **Límite.** El generador de banderines está aislado de los demás guiones. La sonda no mezcla sorteos de Stan con los de LS 205. La sonda de la máquina ejecuta la condición de espera de OC 671 con 321 centros posibles y el giro 246. Con destino 268, solo se puede continuar en la franja 264–271. La medición de sus ruidos omite el dibujo del texto. No se midió cuánto permanece visible una impresión en blanco al volver al despachador.
 
 Los operandos y ejemplos de clic se detallan en [astillero](../astillero.md) y las vías de inicio revisadas en [luces](../astillero_luces.md).
+
+## Órdenes del inventario y sugerencias del cursor
+
+La [nota de órdenes](../ordenes.md) distingue SC 4, que decide si se envía la orden, de SC 12 y SC 23, que presentan la frase y el verbo sugerido. [cursor_dos.py](../cursor_dos.py) ejecuta las rutinas originales con estados controlados. Para reproducir las comprobaciones del original y la prueba nativa de [ruta_comercio.hpp](../../tests/ruta_comercio.hpp), ejecutar desde la raíz con las dependencias indicadas arriba.
+
+```powershell
+python -B research/cursor_dos.py
+python -B research/preposiciones.py
+python -B research/sugerencias.py
+python -B research/inventario_seis.py
+python -B research/comercio.py build/isla-windows-x64/Release/prueba_pueblo.exe
+```
+
+| Comprobación | Comparación directa y prueba funcional |
+|---|---|
+| Tintas de la orden | **Corregidas.** SC 171 y 172 cambian Var[357]. SC 12 usa 3 en reposo y SC 4 usa 11 al emitir una orden sobre un objeto. En la variante de las cuevas usa 4 y 12. SC 23 repone la sugerencia anterior a 2 o 4. `checkCursorOrders` compara los píxeles de los dos modos. En la tienda, al pulsar en 401 y apartar el cursor, se mantiene «Abrir puerta» hasta terminar la marcha. La prueba web distingue los 128 píxeles de la frase antes y después de enviarla. |
+| Selección del inventario | **Coincidente en la lista de seis filas.** SC 4 distingue los doce casos de primer y segundo objeto de Dar. SC 9 conserva el verbo, los objetos y el enlace en 16 desplazamientos de Dar y Usar incluidos ambos límites. Los 24 botones habituales y del loro limpian los objetos al cambiar de verbo. SC 8 da el mismo enlace que la tabla editable en los 1.000 identificadores, con las clases iniciales. |
+| Rutas de SC 4 | **Medidas hasta la decisión de envío.** Se prueban 16 combinaciones de botón, bit 547, verbo y objeto, los clics sobre el hueco, el título y el inventario al andar, la petición de hablar con Herman y el envío con cero, uno y dos objetos. Se comprueba que la orden incompleta espera y que el dueño del objeto impide caminar al inventario. La sonda se detiene antes de la marcha o de invocar el guion de la acción. |
+| Prioridad de actores | **Comparación directa con superposición preparada.** La rutina 4924 elige el menor identificador visible dentro de la franja y de la altura. Se ensayan los 66 pares entre 1 y 12, los ocho píxeles de X 176–183, los dos extremos Y 93 y 138, ocultación y límites exteriores. Para Dar, SC 23 prefiere 408 y permite buscar un actor sobre 410. Si el primer actor carece de clase de entrega, descarta el destino. No vuelve a buscar otro actor. |
+| Clases durante la historia | **Corregidas.** En 28, EN 0047 quita la clase de entrega al objeto 332 al sustituir a los piratas por el cocinero. SC 59, 08A1, le quita la de conversación. En 25, 972 acepta una ofrenda. El objeto 310 admite además conversación tras el regreso. Se prueban sus dos rectángulos de 63 casillas cada uno al retirar la clase de ocultación. La sonda comprueba también la entrada y salida del mono, las cinco visitas de Herman y su retirada, y la conversación con el fantasma 923. Las pruebas nativas cubren 332, 972, 310 y el mono. |
+| Panel del loro | **Corregido.** OC 486 sugiere Abrir (1) mientras conserva la clase 6. Tras SC 49, 010B, sugiere el primero de los doce verbos especiales (18). SC 17 habilita 18–29 y SC 23 marca 18 con tinta 14. LS 208 restaura 1–13. La prueba nativa compara los doce botones y la frase en cada elección, con el puntero sobre el loro. |
+| Puerta interior 713 | **Coincidente en ambos estados.** La entrada 90 de OC 713 sugiere Abrir solo si está cerrada. La entrada de paso en 003B tiene salida hacia 592 solo abierta. La prueba nativa prepara el interior mediante F8, abre con clic derecho, guarda, carga, cierra, vuelve a abrir y atraviesa hasta la otra cara. La sonda no comprueba el acceso ordinario al interior antes o después del entrenamiento. |
+
+**Pruebas web del motor.** Sobre `http://127.0.0.1:8138/` con Chromium de Playwright se comprueban rótulos, resaltado, desplazamiento y posición tras cargar en los tres capítulos. En los ensayos de carga se aparta el cursor de la lista para distinguir la selección del resaltado al pasar el ratón.
+
+```powershell
+python -B tests/orden.py
+python -B tests/sugerencias.py
+python -B tests/orden_isla.py
+python -B tests/lista_melee.py
+python -B tests/lista_barco.py
+python -B tests/lista_isla.py
+python -B tests/meathook.py
+```
+
+**Límites.** Se leen los registros de verbos tras analizar los argumentos. La sonda omite la reserva de texto 9563–95D9 y el dibujo 90ED–9104. Las máscaras del solapamiento se escriben en memoria para probar cada par con las mismas coordenadas. Falta una captura continua de los actores cruzándose en el original para atribuir un resultado a una pose concreta. Los ensayos de SC 4 usan eventos ya entregados. No miden la repetición de teclas, los atajos de depuración ni la carrera completa hacia Herman. La vista por páginas de Isla Engine es propia. El contraste histórico de conservación de la selección se limita a las seis filas y sus flechas.

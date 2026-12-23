@@ -1,3 +1,72 @@
+static void checkRestock(bool trace=false){
+    using Shop=store::Shop;
+    for(bool shovel:{false,true})for(int skipAt:{-1,1,2,3}){
+        auto game=std::make_unique<Coast>();
+        auto& run=*game;
+        run.key('v');
+        run.location=Location::Store;
+        run.hero.pos=store::approach408;
+        run.hero.facing=Right;
+        run.hero.path.clear();
+        run.screen.camera=0;
+        run.purse.balance=70;
+        auto& shop=run.shop;
+        auto& article=shovel?shop.spade:shop.blade;
+        article.held=true;
+        shop.begin();
+        run.skip();
+        run.key('1');run.skip();
+        run.key('3');
+        CHECK(shop.menu==Shop::Menu::Restock&&article.due());
+        CHECK(!shop.pages.empty()&&shop.pages.current().voice==Voice::Player);
+        run.click({0,0});
+        CHECK(!shop.pages.empty()&&shop.pages.current().text==store::lines.at(
+              shovel?store::Cue::putBack:store::Cue::expected).front());
+        run.click({0,0});
+        CHECK(shop.restock==Shop::Restock::Outward&&shop.pages.empty());
+        auto sample=std::make_unique<Screen>(store::scene.colors,store::scene.mask,lookout::font);
+        auto shelf=[&]{
+            sample->background(store::scene.background,0);
+            store::Shop full;
+            full.draw(*sample);
+            auto before=sample->pixels;
+            sample->background(store::scene.background,0);
+            shop.draw(*sample);
+            return sample->pixels==before;
+        };
+        CHECK(!shelf()&&saveGame(run).empty());
+        int elapsed=0;
+        const int distance=shovel?60:4,returning=shovel?61:7;
+        while(shop.menu==Shop::Menu::Restock&&elapsed<400){
+            if(skipAt==int(shop.restock)){
+                run.skip();
+                break;
+            }
+            run.step();++elapsed;
+            const int since=elapsed-3*distance;
+            if(trace&&skipAt<0&&elapsed%3==0)
+                std::cout<<"restock "<<(shovel?410:402)<<' '<<elapsed<<' '<<run.hero.pos.x<<' '
+                         <<run.hero.pos.y<<' '<<int(run.hero.facing)<<' '<<run.hero.pose<<' '
+                         <<shelf()<<' '<<article.held<<'\n';
+            if(skipAt<0){
+                CHECK(run.hero.pose==(since>=0&&since<(shovel?6:9)?10:0));
+                if(since==-1||since==0||since==9)CHECK(shelf()==(since>=0));
+                if(elapsed<3*(distance+3+returning))CHECK(article.due()&&shop.options(run.purse).empty());
+            }
+        }
+        if(skipAt<0)CHECK(elapsed==3*(distance+3+returning));
+        CHECK(shop.menu==Shop::Menu::Ask&&!shop.pages.empty()&&shelf());
+        CHECK(!article.held&&!article.paid&&run.purse.balance==70);
+        CHECK(run.hero.pos==store::approach408&&run.hero.facing==Right&&run.hero.pose==0&&run.hero.path.empty());
+        CHECK(shop.pages.current().text==store::lines.at(shovel?store::Cue::afford:store::Cue::waste).front());
+        run.click({0,0});
+        CHECK(shop.options(run.purse)==std::vector{store::Cue::browse});
+        run.skip();
+        auto target=shop.hit(shovel?Point{143,60}:Point{226,95});
+        CHECK(!shop.active()&&target&&target->id==(shovel?410:402));
+    }
+}
+
 static void checkCursorOrders(){
     auto game=std::make_unique<Coast>();
     game->key('v');
@@ -233,6 +302,7 @@ static void checkStanObjects(){
 // Salida para research/comercio.py. Usa los controladores jugables y las salas
 // del paquete. Los datos de la copia de referencia solo los consume la sonda.
 static int traceTrade(){
+    checkRestock(true);
     auto game=std::make_unique<Coast>();
     auto& run=*game;
     run.key('v');

@@ -120,7 +120,7 @@ struct Shop {
         queueRemark(kind);
         waitForRemark=isla::ScriptClock::delay(60*(10+random(11)));
     }
-    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect, Greeting };
+    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect, Greeting, Restock };
     Menu menu=Menu::Closed;
     bool redeemed=false;
     bool referred=false,askedJob=false,away=false,rang=false,masterKnown=false;
@@ -424,10 +424,53 @@ struct Shop {
             menu=Menu::Done;
         }else{
             say(sellingSpade?putBack:expected);
-            article.held=false;
-            say(sellingSpade?afford:waste);
-            menu=Menu::Ask;
+            restock=Restock::Prompt;
+            menu=Menu::Restock;
         }
+    }
+    // LS 211, 0681 y 09F7. La pieza reaparece al alargar el brazo. El
+    // cambio de propietario se hace al acabar el regreso hasta el tendero.
+    enum class Restock { Prompt, Outward, Reach, Counter };
+    Restock restock=Restock::Prompt;
+    int reachSteps=0;
+    bool onShelf(bool shovel)const{
+        return menu==Menu::Restock&&sellingSpade==shovel&&
+               (restock==Restock::Reach||restock==Restock::Counter);
+    }
+    void finishRestock(Actor& hero){
+        hero.pos=approach408;
+        hero.facing=Right;
+        hero.tick=hero.pose=0;
+        customerWalk.reset(hero,scene);
+        (sellingSpade?spade:blade).held=false;
+        pages.clear();
+        say(sellingSpade?Cue::afford:Cue::waste);
+        menu=Menu::Ask;
+    }
+    void restockStep(Actor& hero){
+        if(!pages.empty())return;
+        if(restock==Restock::Prompt){
+            customerWalk.reset(hero,scene);
+            customerWalk.go(hero,scene,sellingSpade?Point{155,77}:approach402);
+            restock=Restock::Outward;
+            return;
+        }
+        if(restock==Restock::Reach){
+            ++reachSteps;
+            hero.tick=5*(reachSteps/isla::ScriptClock::cycles(1));
+            if(reachSteps==isla::ScriptClock::cycles(sellingSpade?2:3))
+                hero.pose=hero.tick=0;
+            if(reachSteps==isla::ScriptClock::cycles(3)){
+                customerWalk.go(hero,scene,approach408,sellingSpade?-1:Right);
+                restock=Restock::Counter;
+            }
+            return;
+        }
+        customerWalk.step(hero,scene);
+        if(customerWalk.moving(hero))return;
+        if(restock==Restock::Counter){finishRestock(hero);return;}
+        hero.pose=10;hero.tick=reachSteps=0;
+        restock=Restock::Reach;
     }
     void step(){
         if(menu==Menu::Greeting){
@@ -453,7 +496,8 @@ struct Shop {
             }
         }else if(menu==Menu::Done||menu==Menu::OpenSafe)menu=Menu::Closed;
     }
-    void skip(){
+    void skip(Actor& hero){
+        if(menu==Menu::Restock){finishRestock(hero);return;}
         if(menu==Menu::Greeting){greeting=0;begin();return;}
         if(menu==Menu::ComeBack){if(!bellDelay)answerBell();return;}
         if(menu==Menu::Collect){pages.clear();return;}
@@ -464,8 +508,8 @@ struct Shop {
     }
     void draw(Screen& screen)const{
         if(open)screen.tile(img401,{56,72},0);
-        if(blade.held)screen.tile(img402,{216,88},0);
-        if(spade.held)screen.tile(img410,{136,48},0);
+        if(blade.held&&!onShelf(false))screen.tile(img402,{216,88},0);
+        if(spade.held&&!onShelf(true))screen.tile(img410,{136,48},0);
         if(menu==Menu::OpenSafe||motion==Motion::Showing)screen.tile(img403,{160,40},0);
         else screen.tile(display==405?img405:display==406?img406:display==407?img407:img404,{176,56},0);
         if(away)return;

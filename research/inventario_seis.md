@@ -54,7 +54,7 @@ La secuencia se deduce de los listados de las salas 7, 8, 14 y 19. Los desplazam
 
 El motor compara los identificadores antes y después de cada acción. Los objetos que permanecen en la bolsa conservan su posición. La cocina muestra el premio al terminar de masticar y lo sitúa inmediatamente después de la caja. El papel y la canela se incorporan en el mismo paso del motor, todavía sin la espera intermedia del guion.
 
-El sufijo opcional `@CARGO posición cantidad ids…` de ISLA 23 guarda solo las nuevas recogidas que siguen presentes a bordo. La posición −1 indica la vista por páginas. Las demás posiciones son desplazamientos de la lista desde cero. El lector comprueba los límites, la propiedad y las repeticiones. En partidas antiguas y al embarcar, la lista parte del orden de las páginas. El historial de tierra sigue pendiente.
+El sufijo opcional `@CARGO posición cantidad ids…` de ISLA 23 guarda solo las nuevas recogidas que siguen presentes a bordo. La posición −1 indica la vista por páginas. Las demás posiciones son desplazamientos de la lista desde cero. El lector comprueba los límites, la propiedad y las repeticiones. En partidas antiguas sin historial, la lista parte del orden de las páginas. El orden de tierra se conserva mediante [@MELEEORDER](#orden-de-recogida-en-mêlée).
 
 ## Aplicación en Mêlée
 
@@ -96,6 +96,6 @@ Cuando una sola acción entrega varios objetos, el orden también importa. En LF
 
 ## Control reproducible
 
-`python -B research/inventario_seis.py` compara SC 9 completo y los tramos relacionados de SC 1, 4, 17, 22 y 23 contra los discos de `MONKEY`. Comprueba los listados de los seis rótulos y las dimensiones de los glifos en `assets/fonts/1.json`. La entrega de eventos del intérprete se estudió en el código de referencia y queda fuera de ese control estático.
+`python -B research/inventario_seis.py` compara SC 9 completo y los tramos relacionados de SC 1, 4, 17, 22 y 23 contra los discos de `MONKEY`. Comprueba los listados de los seis rótulos y las dimensiones de los glifos en `assets/fonts/1.json`. La entrega de eventos del intérprete se estudió en el código de referencia y queda fuera de ese control estático. El [ensayo de SC 4 y SC 9 con eventos preparados](fidelidad/comercio.md#órdenes-del-inventario-y-sugerencias-del-cursor) mide la conservación de la selección y los límites de desplazamiento.
 
 [Uso de la tinta tras desembarcar y guardado de las respuestas del río](fidelidad/mar.md#r65-y-r69-tinta-en-tierra-y-pétalo-en-la-cocina).

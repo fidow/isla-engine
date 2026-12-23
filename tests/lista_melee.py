@@ -12,7 +12,7 @@ palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0031.json
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
 items=['478 doblones','camiseta Carla','mapa','pétalo','pala','espada','camiseta',
-       'pollo','quita grapas','nota','fabuloso ídolo']
+       'pollo','quita grapas','nota','ídolo fabuloso']
 
 def letters(text):
     points=set()
@@ -101,6 +101,8 @@ with sync_playwright() as pw:
     key('q')
     listing(0)
     page.click('#load')
+    # Dejar el cursor fuera de las filas para medir solo la selección guardada.
+    canvas.hover(position={'x':40,'y':60})
     listing(4)
     key('q')
     listing(3)

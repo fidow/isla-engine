@@ -76,7 +76,19 @@ with sync_playwright() as pw:
     wait_room('0061')
     click(11,110)
     wait_room('0085')
-    page.wait_for_timeout(1600)  # Dejar pasar a los caminantes del mapa.
+    # LS 203 no acepta órdenes durante el trayecto automático desde casa
+    # de Carla. El rótulo de la zona solo aparece al recuperar el control.
+    box=canvas.bounding_box()
+    canvas.hover(position={'x':76.5*box['width']/320,'y':115.5*box['height']/200})
+    ink=pattern('puesto de vigía')
+    white=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0085.json').read_bytes())[15]))
+    until=monotonic()+15
+    while monotonic()<until:
+        frame=snapshot()
+        if all(frame.getpixel((37+x,105+y))==white for x,y in ink):break
+    else:
+        frame.save(root/'build/vigia-mapa-error.png')
+        raise AssertionError('No se pudo elegir el puesto de vigía tras salir de casa de Carla')
     click(76,115)
     wait_room('0038')
     click(98,89,'right')

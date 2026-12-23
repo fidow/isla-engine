@@ -12,7 +12,7 @@ En Isla Mono, `Coast::islandActions` reúne la selección de la bolsa, las dos c
 
 En la sala 72, EN 0046 a 0070 añade la clase 130 a la brújula mientras la llave 759 esté en la pared. El motor calcula ese enlace al dibujar, por lo que desaparece al recoger la llave o salir. Si primero se elige la llave, el destino puede ser la brújula del inventario. La prueba nativa de depuración recorre ambos órdenes. `tests/orden_isla.py` compara los píxeles de la pluma y de la llave de la cabeza de mono.
 
-Quedan por contrastar el color alternativo de SC 12, la conservación de la selección entre páginas y el resto de rutas del controlador SC 4. La prueba web `tests/orden.py` compara los píxeles de la frase y la selección. La prueba nativa de pueblo incluye Dar, Mirar y Usar.
+[Las pruebas de órdenes](fidelidad/comercio.md#órdenes-del-inventario-y-sugerencias-del-cursor) distinguen el título en reposo de la orden en curso. SC 12 usa las tintas 3 o 4 según Var[357]. SC 4 cambia a 11 o 12. [orden.py](../tests/orden.py) mide ambas durante la aproximación a la puerta de la tienda. [La sonda del original](cursor_dos.py) comprueba además las decisiones de envío, los 24 botones, las seis filas y la conservación de la selección con las dos flechas. La interfaz por páginas se prueba solo en el motor.
 
 ## Sugerencias del cursor
 
@@ -20,4 +20,4 @@ SC 23 busca el objeto bajo el cursor en la escena o en el inventario. Entre 003F
 
 `python research/sugerencias.py` compara los archivos editables con las tablas de verbos, los listados de 939 objetos y el directorio 0O. Con `--write` reemplaza ambos JSON. De 286 entradas para el verbo 90, 215 sugieren siempre la misma acción, 35 terminan sin elegir y 36 consultan el estado de la escena. El directorio inicial contiene 46 destinos de conversación y 11 de entrega. En la isla se incluyen además actores como Herman y el mono.
 
-`tests/sugerencias.py` comprueba el color de los doce verbos y el texto de la orden en la tienda. Quedan por contrastar la prioridad de actores superpuestos, los cambios de clase durante la historia, el panel especial del loro y la puerta interior 713. La interfaz mantiene sus propias posiciones de inventario y los atajos de clic derecho ya implementados.
+`tests/sugerencias.py` comprueba el color de los doce verbos y el texto de la orden en la tienda. [cursor_dos.py](cursor_dos.py) comprueba los 66 pares de actores con máscaras preparadas, la prioridad de los objetos, las clases de entrega y conversación en diferentes visitas, el panel especial del loro y ambos estados de la puerta interior 713. Las [pruebas nativas](../tests/ruta_comercio.hpp) comprueban tintas, selección y paso por la puerta tras recargar. [Resultados y límites de la comparación](fidelidad/comercio.md#órdenes-del-inventario-y-sugerencias-del-cursor).

@@ -1,5 +1,6 @@
 """Prueba el selector en la compilación web con un perfil desechable."""
 from pathlib import Path
+from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -28,6 +29,16 @@ with sync_playwright() as pw:
             assert (frame.getpixel((4,42))==(10,16,33))==menu, name
             assert (frame.getpixel((271,3))==(18,25,49))==debug, name
             return frame
+    def panel(frame):
+        return len(set(frame.crop((0,153,148,190)).getdata()))>1
+    def wait_scene(name,ready,timeout=18):
+        # En las transiciones el inventario queda negro. Esperar también al
+        # panel evita interpretar las casillas ocultas como objetos entregados.
+        until=monotonic()+timeout
+        while monotonic()<until:
+            frame=snap(name,debug=True)
+            if panel(frame) and ready(frame):return frame
+        raise AssertionError((name,'no se alcanzó el estado esperado',errors))
     def saved():
         return page.evaluate("localStorage.getItem('isla.coast.save')")
     key('v')
@@ -74,7 +85,7 @@ with sync_playwright() as pw:
     snap('isla-menu',menu=True)
     key('1')
     def music(value):
-        page.wait_for_function("s=>document.querySelector('#audio').textContent===s",arg=value,timeout=10000)
+        page.wait_for_function("s=>document.querySelector('#audio').textContent===s",arg=value,timeout=18000)
     music('Música en curso')
     snap('titulo3',debug=True)
     key('Escape')
@@ -117,31 +128,31 @@ with sync_playwright() as pw:
     assert len(set(three.crop(slot).getdata()))>1
     key('F8')
     key('6')
-    rim=snap('grieta',debug=True)
     def rowOccupied(frame,row):
         y=153+9*row
         return len(set(frame.crop((157,y,221,y+9)).getdata()))>1
-    assert rowOccupied(rim,0) and rowOccupied(rim,1)
+    rim=wait_scene('grieta',lambda f:rowOccupied(f,0) and rowOccupied(f,1))
     def tie(row,x,y):
         key('u')
         tap(166,156+row*9)
         tap(x,y)
-        page.wait_for_timeout(2950)
     tie(0,106,103)
-    ledge=snap('rama',debug=True)
-    assert not rowOccupied(ledge,0) and rowOccupied(ledge,1)
+    branch_area=(104,80,128,112)
+    ledge=wait_scene('rama',lambda f:not rowOccupied(f,0) and rowOccupied(f,1)
+                     and f.crop(branch_area).tobytes()!=rim.crop(branch_area).tobytes())
     tie(1,138,70)
-    ropes=snap('raiz',debug=True)
-    assert ledge.crop((136,64,160,80)).tobytes()!=ropes.crop((136,64,160,80)).tobytes()
+    root_area=(136,64,160,80)
+    ropes=wait_scene('raiz',lambda f:ledge.crop(root_area).tobytes()!=f.crop(root_area).tobytes())
     key('p')
     tap(180,54)
-    page.wait_for_timeout(2150)
-    floor=snap('remos',debug=True)
-    assert rowOccupied(floor,2) and not rowOccupied(floor,0)
+    oar_area=(176,48,192,56)
+    floor=wait_scene('remos',lambda f:rowOccupied(f,2) and not rowOccupied(f,0)
+                     and f.crop(oar_area).tobytes()!=ropes.crop(oar_area).tobytes())
     page.click('#save')
     key('r')
     page.click('#load')
-    snap('grieta-cargada',debug=True)
+    wait_scene('grieta-cargada',lambda f:all(f.crop(area).tobytes()==floor.crop(area).tobytes()
+                                             for area in (branch_area,root_area,oar_area)))
     tap(13,136)
     music('Música en curso')
     tap(151,149)

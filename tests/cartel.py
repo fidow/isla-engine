@@ -43,18 +43,18 @@ with sync_playwright() as pw:
     def frame():
         with Image.open(BytesIO(canvas.screenshot())) as raw:
             return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
-    def visible(image,letters,color=white):
+    def visible(image,letters,color=white,rows=range(40,90)):
         pixels=image.load()
         # El escalado CSS puede desplazar un trazo al volver a los 320 × 200 píxeles.
         return any(sum(pixels[x,y+j]==tuple(color) for x,j in letters)>=.95*len(letters)
-                   for y in range(40,90))
-    def expect(name,letters,color=white):
+                   for y in rows)
+    def expect(name,letters,color=white,rows=range(40,90)):
         until=monotonic()+10
         while monotonic()<until:
             image=frame()
-            if visible(image,letters,color):
+            if visible(image,letters,color,rows):
                 image.save(root/'build'/f'cartel-{name}.png')
-                return
+                return image
         image.save(root/'build'/f'cartel-{name}-error.png')
         raise AssertionError(name)
     page.keyboard.press('F8')
@@ -96,8 +96,12 @@ with sync_playwright() as pw:
     page.keyboard.press('2')
     wait_room('0061')
     click(11,110)
-    wait_room('0085')
-    page.wait_for_timeout(1600)
+    colors=wait_room('0085')
+    # LS 203 descarta el clic hasta terminar el camino de salida de Carla.
+    # Que el rótulo aparezca bajo el cursor demuestra que ya hay control.
+    box=canvas.bounding_box()
+    canvas.hover(position={'x':76.5*box['width']/320,'y':115.5*box['height']/200})
+    expect('vigia',pattern('puesto de vigía',76),colors[15],(105,))
     click(76,115)
     wait_room('0038')
     click(242,125)
@@ -105,8 +109,15 @@ with sync_playwright() as pw:
     # La cámara sigue en el extremo izquierdo antes de iniciar el paseo por el muelle.
     click(268,117,'right')
     text=json.loads((root/'game/dialogues/muelle.json').read_bytes())['posterRescue'][0]
-    answer=pattern(text,160)
-    expect('elaine',answer,dock[15])
+    # OC 438 lleva los pies a (268,132). La cámara avanza en bandas de
+    # ocho píxeles y la línea se ancla 80 píxeles sobre el personaje.
+    camera=104
+    answer=pattern(text,268-camera)
+    image=expect('elaine',answer,dock[15],(132-80,))
+    assert all(image.getpixel((x,52+y))==tuple(dock[15]) for x,y in answer)
+    with Image.open(root/'assets/backgrounds/0033.png') as bg:
+        strip=bg.crop((camera,14,camera+286,24))
+        assert image.crop((0,14,286,24)).tobytes()==b''.join(dock[i] for i in strip.getdata())
     click(30,40)
     page.wait_for_timeout(300)
     assert not visible(frame(),answer,dock[15])

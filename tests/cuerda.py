@@ -22,7 +22,8 @@ def sprite(costume,index,x,y,left):
             for j in range(cell['h']):
                 color=atlas.getpixel((cell['u']+i,cell['v']+j))
                 if color:
-                    p=(x-1-dx if left else x+dx,y+cell['y']+j)
+                    # DE7B–E028. El reflejo parte del pie menos el desplazamiento.
+                    p=(x-dx if left else x+dx,y+cell['y']+j)
                     pixels[p]=palette[info['palette'][color]]
     return pixels
 
@@ -40,6 +41,9 @@ with sync_playwright() as pw:
     def click(x,y):
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    def capture():
+        with Image.open(BytesIO(canvas.screenshot())) as raw:
+            return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
     def save():
         page.click('#save')
         return page.evaluate("localStorage.getItem('isla.coast.save')").split()
@@ -80,16 +84,27 @@ with sync_playwright() as pw:
         # El torso y los pies del traje 38 permanecen fijos al pararse.
         body=sprite(38,0,x,128,facing_left)
         rope=sprite(39,pose-1,128,129,x<128)
-        visible={p:rgb for p,rgb in rope.items() if p not in body}
-        assert len(visible)>30,(pose,len(visible))
-        page.wait_for_timeout(1300)
-        for _ in range(2):
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
-            scores=score(frame,body),score(frame,visible)
+        # B83E–B8B4 ordena los pies del actor 11 en Y=144, por delante del
+        # traje 38 en Y=128. Se cotejan todos los píxeles de la cuerda.
+        exposed=len(rope.keys()-body.keys())
+        assert exposed>30,(pose,exposed)
+        visible_body={p:rgb for p,rgb in body.items() if p not in rope}
+        # Desde (150,130) hasta (74,128) hay 19 ciclos solo de marcha.
+        # Esperar al destino y comprobar que la pose se mantiene 250 ms.
+        until=monotonic()+10
+        while monotonic()<until:
+            frame=capture()
+            scores=score(frame,visible_body),score(frame,rope)
+            if min(scores)>.98:break
+            page.wait_for_timeout(100)
+        else:raise AssertionError((target,x,pose,scores,errors))
+        for sample in range(2):
+            if sample:
+                page.wait_for_timeout(250)
+                frame=capture()
+                scores=score(frame,visible_body),score(frame,rope)
             print('Objetivo',target,'posición',x,'pose',pose,'coincidencias',scores,flush=True)
             assert min(scores)>.98,(target,x,pose,scores,errors)
-            page.wait_for_timeout(250)
 
     check(18,74,8,True)
     check(103,103,4,False)
@@ -107,9 +122,6 @@ with sync_playwright() as pw:
             function advance(){if(!window.normalTime){bias+=175;requestAnimationFrame(advance)}}
             requestAnimationFrame(advance);
         }""")
-        def capture():
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
         def body_colors(frame):
             return {rgb:n for n,rgb in frame.crop((174,78,194,128)).getcolors(1000)}
         limit=monotonic()+145

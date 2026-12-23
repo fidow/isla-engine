@@ -389,6 +389,40 @@ def across_bridge():
 
 
 
+def check_restock(rows):
+    _,records,_,_,_=message_clock()
+    code=records[30,'LS_0211'][2][7:]
+    room=json.loads((ROOT/'game/rooms/0030.json').read_bytes())
+    point=next(obj for obj in room['objects'] if obj['id']==408)
+    x,y=point['approach']
+    for obj,start,rest,back,owner in [(402,0x681,0x697,0x69b,0x6b6),(410,0x9f7,0xa0c,0xa11,0xa35)]:
+        tx,ty=unpack('<HH',code[start+3:start+7])
+        vm=actor(30,x,y,point['facing'],0)
+        outward=order(vm,tx,ty)
+        require(code[start+11:start+19]==pack('<BHBBHB',0x91,1,10,7,obj,0),'pose y estado')
+        require(code[rest:rest+4]==pack('<BHB',0x91,1,3),'fin del gesto')
+        # Se omite la orden de postura. Se cuentan las cesiones anteriores y posteriores.
+        marks=timeline(30,'LS_0211',start+19,back,keep=[rest],skip={rest:rest+4})
+        reach,pause=(mark[1] for mark in marks)
+        if obj==402:
+            require(code[back:back+5]==pack('<BHH',0xb6,1,408),'volver al tendero')
+            home=order(vm,x,y,arrival=point['facing'])
+        else:
+            require(code[back:back+7]==pack('<BHHH',0x9e,1,x,y),'regreso de la escalera')
+            home=order(vm,x,y)
+        require(code[owner:owner+15]==pack('<BHBBHBBHBHB',0x29,obj,0,0x29,obj,15,0x5d,obj,1,24,255),
+                'propietario y clase')
+        expected=[]
+        for i,p in enumerate(outward+[outward[-1]]*(pause//3)+home,1):
+            t=3*(i-len(outward))
+            expected.append((obj,3*i,*p[:3],10 if 0<=t<reach else 0,int(t>=0),int(t<pause+3*len(home))))
+        found=[f for f in rows['restock'] if f[0]==obj]
+        require(found==expected,('devolución',obj,len(found),len(expected),
+                                   next(((f,e) for f,e in zip(found,expected) if f!=e),None)))
+        print('LS 211',obj,'ida',len(outward),'gesto',reach,'de',pause,'pasos, vuelta',len(home),
+              'ciclos, total',expected[-1][1],'pasos')
+
+
 def check_shop(rows):
     a=delay(30,'LS_0200',0x1b,0x1f)
     b=delay(30,'LS_0212',0,4)
@@ -563,6 +597,7 @@ def main(exe):
     check_visits(rows)
     check_selection(rows)
     check_shop(rows)
+    check_restock(rows)
     check_guide(rows)
     check_visit(rows)
     check_house(rows)

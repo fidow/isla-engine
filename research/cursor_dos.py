@@ -1,4 +1,5 @@
 """Órdenes, clases y botones de SC 4, SC 12 y SC 23 en la copia local."""
+import json
 from itertools import combinations
 from struct import pack
 from unicorn import UC_HOOK_CODE
@@ -187,6 +188,51 @@ def ink():
     print('SC 12 y SC 4, título 3/11 o 4/12. SC 23 restaura los verbos con 2 o 4')
 
 
+def activate():
+    p=Panel()
+    for flag in (0,1):
+        p.cpu.mem_write(DS+0x4d44+547//8,bytes([flag<<(547%8)]))
+        for button in (1,2):
+            for verb,first,link in [(10,0,0),(10,410,0),(3,410,132),(8,410,0)]:
+                p.put(0x6244,button)
+                p.var(107,verb)
+                p.var(108,first)
+                p.var(110,link)
+                p.var(181,9)
+                p.script(10,'SC_0004',0,(0x34,))
+                use_hint=(first and verb==10) if flag else (button==2 and not link)
+                require(p.var(107)==(9 if use_hint else verb),'clic y sugerencia')
+    p.put(0x6240,1)
+    p.var(107,10)
+    for slot,stop in [(0,0x302),(100,0x30b),(101,0x36c)]:
+        p.put(0x6242,slot)
+        require(p.script(10,'SC_0004',0x2f6,(0x302,0x30b,0x36c,0x387))==stop,'clic sin orden')
+    p.var(107,13)
+    p.var(108,7)
+    require(p.script(10,'SC_0004',0x387,(0x395,0x3be))==0x395,'hablar a Herman')
+    p.put(0x6240,2)
+    p.var(111,10)
+    for verb,obj,link,dest,stop in [(0,0,0,0,0x470),(10,410,0,0,0x446),(3,410,132,0,0x4a4),
+                                   (3,410,132,408,0x446),(9,410,0,0,0x446),(9,0,0,0,0x482)]:
+        for i,val in enumerate([verb,obj,dest,link],107):
+            p.var(i,val)
+        p.put(0x624c,0)
+        p.script(10,'SC_0004',0x3e6,(0x40e,))
+        require(p.var(107)==(verb or 10),'verbo por omisión')
+        end=p.script(10,'SC_0004',0x411,(0x444,0x446,0x470,0x482,0x4a4))
+        require(end==stop,('enviar orden',verb,obj,link,dest,end))
+    p.cpu.mem_write(DS+0x456a+410,b'\1')
+    p.var(107,10)
+    p.var(108,410)
+    require(p.script(10,'SC_0004',0x411,(0x444,0x446))==0x444,'no caminar al inventario')
+    prep=json.loads((ROOT/'game/objects/preposiciones.json').read_text('utf8'))
+    for obj in range(1000):
+        p.put(0x6240,obj)
+        p.script(10,'SC_0008',0,(0x22,))
+        require(p.var(105)==prep.get(str(obj),0),('enlace',obj,p.var(105)))
+    print('SC 4, clics, omisión, destino y envío de orden. SC 8, 1.000 identificadores')
+
+
 def scroll():
     p=Panel()
     items=[410,402,497,411,683,800,860,861,859]
@@ -236,4 +282,5 @@ if __name__=='__main__':
     classes()
     advice()
     ink()
+    activate()
     scroll()

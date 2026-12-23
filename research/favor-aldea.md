@@ -14,7 +14,7 @@ En 0DE4–0DEE la decisión de buscar la raíz se ofrece con 510 y 511 activos y
 
 VillageFavor guarda ocho indicadores. En orden de menor a mayor peso representan los bits 508, 509, 510, 511, 512, 513, 519 y 540. FAVOR es opcional entre GIFT y PLAZA. Si falta, se parte de cero. Se rechazan estados incompatibles, por ejemplo una promesa sin conocer la pócima y las cuevas. Los menús calculan de nuevo sus índices visibles al retirar opciones. La cola de diálogo conserva las pausas de cada intervención.
 
-LS 200 en 00A7–00D0 distingue el regreso desde el norte de la vuelta desde la choza. LS 214 mueve a los tres actores y a Guybrush antes de iniciar LS 213. LS 217 recoloca al grupo si ya existe la promesa. OC 310, 0035 y 0042, permite preguntar o mirar. LS 216 usa el bit 540 para abreviar la segunda insistencia. La interacción mantiene el identificador interno 972 que ya se usaba para el grupo.
+LS 200 en 00A7–00D0 distingue el regreso desde el norte de la vuelta desde la choza. LS 214 mueve a los tres actores y a Guybrush antes de iniciar LS 213. LS 217 recoloca al grupo si ya existe la promesa. OC 310, 0035 y 0042, permite preguntar o mirar. LS 216 usa el bit 540 para abreviar la segunda insistencia. La primera ofrenda usa 972. Al volver, el grupo se selecciona con el objeto 310, que admite tanto Dar como Hablar a. [Áreas y clases medidas en la copia original](fidelidad/comercio.md#órdenes-del-inventario-y-sugerencias-del-cursor).
 
 En 0.52.0, accepted y guide controlaban el encuentro. Los gestos se alternaban a intervalos fijos y era posible hablar de nuevo sin salir. Desde entonces se activó la pérdida del barco con el lanzamiento en el ángulo 2.
 

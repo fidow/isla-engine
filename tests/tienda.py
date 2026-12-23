@@ -93,8 +93,8 @@ with sync_playwright() as pw:
     click(188,111)
     wait(30)
     snap('shop-entry')
-    # La semilla inicial elige la frase del museo. El comentario no abre un menú.
-    visible('shop-idle',label('museum',None,72,13),26)
+    # LS 212 con semilla 30 elige el quinto comentario, sin abrir el menú.
+    visible('shop-idle',label('buy',None,72,13),26)
     assert save(30)[9]=='378'
     press('p');click(143,60)
     taken=wait(30,lambda d:d[164]=='1')

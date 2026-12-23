@@ -1,4 +1,4 @@
-"""OC 401. Intentar salir de la tienda con una pala pendiente de pago."""
+"""OC 401 y LS 211. Salir sin pagar y devolver la espada y la pala."""
 from io import BytesIO
 import json
 from pathlib import Path
@@ -6,6 +6,7 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from escala_trajes import pixels
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -31,18 +32,24 @@ def label(key,x,y,ink=13):
             x+=g['w']
     return expected
 
+def shelf(number,placed):
+    # La imagen del objeto cubre el artículo que forma parte del fondo.
+    # Medir la punta de la espada fuera de la silueta de Guybrush en 408.
+    x,y=(216,88) if number==402 else (136,48)
+    with Image.open(assets/'backgrounds/0030.png') as bg, Image.open(assets/f'objects/0030-{number:04}.png') as empty:
+        return {(x+i,y+j):palette[a if placed else b]
+                for i in range(4 if number==402 else empty.width) for j in range(empty.height)
+                if (a:=bg.getpixel((x+i,y+j)))!=(b:=empty.getpixel((i,j)))}
+
 def body(x,y,depth):
     # Traje 28, mirando a la izquierda. Se excluyen la cabeza animada,
     # la parte oculta por el mostrador y las filas bajo la escena.
     cell=keeper['frames'][keeper['actions']['12']['3']['frames'][0]]
     expected={}
     with Image.open(assets/'sprites/0028.png') as sheet, Image.open(assets/f'masks/0030-{depth}.png') as mask:
-        for j in range(cell['h']):
-            for i in range(cell['w']):
-                pos=x-cell['x']-1-i,y+cell['y']+j
-                if pos[1]<y-28 or pos[1]>=144 or mask.getpixel(pos):continue
-                code=sheet.getpixel((cell['u']+i,cell['v']+j))
-                if code:expected[pos]=palette[keeper['palette'][code]]
+        for pos,code in pixels(sheet,cell,x,y,255,True):
+            if pos[1]<y-28 or pos[1]>=144 or mask.getpixel(pos):continue
+            expected[pos]=palette[keeper['palette'][code]]
     assert len(expected)>300
     return expected
 
@@ -60,8 +67,8 @@ with sync_playwright() as pw:
         page.click('#save')
         return page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
 
-    def visible(name,expected):
-        until=monotonic()+12
+    def visible(name,expected,timeout=12):
+        until=monotonic()+timeout
         best=0
         while monotonic()<until:
             png=canvas.screenshot()
@@ -79,6 +86,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(500)
     page.keyboard.press('v')
     state=save()
+    initial=state.copy()
     assert state[:3]==['ISLA','23','38']
     state[2:5]=['30','104','135']
     state[9]='378'
@@ -112,5 +120,43 @@ with sync_playwright() as pw:
             start=state.index('@BROWSE')
             del state[start:start+7]
         state[64]=state[163]='1'
+    # LS 211. Confirmar que no se paga, el artículo reaparece y Guybrush
+    # vuelve al mostrador antes de que el tendero permita otra elección.
+    def click(x,y):
+        box=canvas.bounding_box()
+        canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    for obj,slot,item,prompt,last in [(402,167,'sword','expected','waste'),(410,164,'shovel','putBack','afford')]:
+        state=initial.copy()
+        state[2:6]=['30','232','135','1']
+        state[9]='70'
+        state[slot]='1'
+        page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')
+        page.click('#load')
+        page.wait_for_timeout(600)
+        assert save()[slot:slot+2]==['1','0']
+        page.keyboard.press('t')
+        click(290,110)
+        visible(item,label(item,13,181,11)|shelf(obj,False))
+        page.keyboard.press('1')
+        page.keyboard.press('Escape')
+        visible('decline-'+item,label('decline',13,190,11))
+        page.keyboard.press('3')
+        click(30,40)
+        visible(prompt,label(prompt,289,135))
+        start=monotonic()
+        click(30,40)
+        visible(last,label(last,289,135),35)
+        assert monotonic()-start>=(.8 if obj==402 else 8),'La reposición ha omitido el recorrido'
+        click(30,40)
+        visible('returned-'+item,label('browse',13,190,11)|shelf(obj,True))
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(300)
+        done=save()
+        assert done[2:6]==state[2:6] and done[9]=='70' and done[slot:slot+2]==['0','0'],done
+        page.click('#load')
+        page.wait_for_timeout(600)
+        loaded=save()
+        assert loaded[2:6]==done[2:6] and loaded[9]==done[9] and loaded[slot:slot+2]==['0','0'],loaded
+        visible('restored-'+item,shelf(obj,True))
     assert not errors,errors
     browser.close()

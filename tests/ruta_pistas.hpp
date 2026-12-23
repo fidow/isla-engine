@@ -114,7 +114,8 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         // Al salir del paso inferior la cabeza puede quedar fuera de pantalla.
         bool consult=!r.alterna||result<0;
         if(consult){
-            r.click(166,193);
+            // El botón secundario consulta la cabeza. Ir a deja intacto el inventario.
+            r.click(166,193,true);
             g.draw();
             const auto& lines=lookout::departure::lines.at("mazeDirections");
             int message=-1;

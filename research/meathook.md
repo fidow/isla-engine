@@ -20,7 +20,7 @@ SC 49 espera un ciclo tras el giro inicial. En la primera apertura, el efecto 7 
 
 Al comenzar la prueba, LS 201 activa las clases 24 y 6 del objeto 486. Al acabar la preparación retira la 24 en 05CF. Si el jugador salta esa parte, LS 204 la retira en 0048. Con la clase 6 presente, el verbo predeterminado de OC 486 es abrir (1). Abrir inicia SC 49. Caminar (10) termina en 005D. En la rama genérica Meathook pide que se abra la puerta.
 
-SC 49 interrumpe LS 201. La primera vez marca el bit 323 y muestra la sala 50. Las dos variantes convergen en 0105, sitúan al actor 5 en (376,76), retiran la clase 6 de 486 y cambian el nombre a «demonio asesino con alas». En 0133 se llama a SC 17 con argumento 7. El verbo predeterminado pasa a 18. Las doce acciones especiales comparten la rama de 005E de OC 486 y llevan al reclutamiento por LS 205.
+SC 49 interrumpe LS 201. La primera vez marca el bit 323 y muestra la sala 50. Las dos variantes convergen en 0105, sitúan al actor 5 en (376,76), retiran la clase 6 de 486 y cambian el nombre a «demonio asesino con alas». En 0133 se llama a SC 17 con argumento 7. El verbo predeterminado pasa a 18. Las doce acciones especiales comparten la rama de 005E de OC 486 y llevan al reclutamiento por LS 205. [El panel y la sugerencia](fidelidad/comercio.md#órdenes-del-inventario-y-sugerencias-del-cursor) se contrastan leyendo la tabla de verbos original y comparando los píxeles de las doce selecciones del motor.
 
 ## Panel especial
 
@@ -48,7 +48,7 @@ La opción de saltar de 003E a 018A precede a la primera intervención. El bit 3
 
 En el recorrido normal, Guybrush termina su primer trayecto, protesta y camina hacia la puerta 477 en (94,107). Recibe las órdenes 246 y 247 antes y después del intercambio final. En 018C, tanto al saltar como al agotar la conversación, SC 25 recibe la pareja 477 y 596. Tras dos ciclos, seis pasos de simulación, se vuelve a la sala 48 por el objeto 596 en (240,52).
 
-Las [mediciones de cámara y puerta](fidelidad/comercio.md) cubren LS 201 y SC 49. Con borde izquierdo 160, la primera coordenada que produce retroceso al ir hacia la izquierda es X 239. La vista pasa entonces a 152. La puerta 477 ocupa X 48–111 e Y 64–111, fuera del encuadre en ambos momentos. La selección original reconoce sus 48 casillas tanto abierta como cerrada. La prueba nativa de sus verbos parte de una posición preparada. No se halló acceso manual antes de LS 207 en las dos ramas estudiadas. La selección visual de botones y el solapamiento de impresión y movimiento requieren una captura de pantalla continua.
+Las [mediciones de cámara y puerta](fidelidad/comercio.md) cubren LS 201 y SC 49. Con borde izquierdo 160, la primera coordenada que produce retroceso al ir hacia la izquierda es X 239. La vista pasa entonces a 152. La puerta 477 ocupa X 48–111 e Y 64–111, fuera del encuadre en ambos momentos. La selección original reconoce sus 48 casillas tanto abierta como cerrada. La prueba nativa de sus verbos parte de una posición preparada. No se halló acceso manual antes de LS 207 en las dos ramas estudiadas. Para comparar la imagen final de los botones y el solapamiento de impresión y movimiento en el original se necesitaría una captura continua.
 
 ### Despedida y regreso a la costa
 

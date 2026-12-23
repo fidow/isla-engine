@@ -34,13 +34,13 @@ def main():
         require(word(0x6f5a) == expected, ('destino', hex(pc), hex(word(0x6f5a)), hex(expected)))
         checks += 1
 
-    def text(script, pc, actor, key):
+    def text(script, pc, actor, key, catalog=lines):
         nonlocal pages
         prefix = bytes([0x14, actor, 0x0f]) if actor else b'\xd8\x0f'
         require(script.startswith(prefix, pc), ('actor', key))
         raw = script[pc+len(prefix):script.index(0, pc+len(prefix))]
         values = [part.decode('cp850') for part in raw.split(b'\xff\x03')]
-        require(values == lines[key], (key, values, lines[key]))
+        require(values == catalog[key], (key, values, catalog[key]))
         pages += len(values)
 
     # La clase 134 del catalejo se lee de 0O. OC 843 la quita al abrirlo.
@@ -114,13 +114,34 @@ def main():
     text(lock, 0x184, 5, 'villageLocked')
 
     head = load(25, 'OC_0311')
-    require(head[19:31] == bytes.fromhex('014600027f00068800078800'), 'tabla de 311')
+    require(head[19:44] == bytes.fromhex('014600027f0006880007880008b70009c6000dd3015a400000'), 'tabla de 311')
     for equipped in (0, 1):
         bit(426, equipped)
         jump(0x46, 0x51 if equipped else 0x4b)
         jump(0x7f, 0x84 if equipped else 0x87)
     text(head, 0x51, 0, 'navigatorOpen')
     text(head, 0x88, 0, 'navigatorPush')
+    # SC 4, clic en una casilla de inventario. Ir a termina sin activar OC 311.
+    load(10, 'SC_0004')
+    cpu.mem_write(DS+0x7730+107*2, pack('<HHHH', 10, 0, 0, 0))
+    jump(0x339, 0x36c)
+    # Dar [311] sin destinatario mantiene la preposición y espera otro clic.
+    cpu.mem_write(DS+0x7730+107*2, pack('<HHHH', 3, 311, 0, 0))
+    for pc, target in [(0x339, 0x340), (0x3d5, 0x3dc), (0x3dc, 0x3e1), (0x3e1, 0x3e6),
+                       (0x41b, 0x420), (0x420, 0x42b), (0x42b, 0x4a4)]:
+        jump(pc, target)
+    require(word(0x7730+2*110) == 132, 'Dar a')
+    # Sin entrada específica en OC 311 se prueba la respuesta común de SC 3.
+    fallback = load(10, 'SC_0003')
+    for verb in (11, 4, 5):
+        item(verb)
+        jump(0xcd, 0xd4 if verb == 11 else 0xed)
+        if verb != 11:
+            jump(0xed, 0x10e)
+    replies = json.loads((ROOT/'game/dialogues/respuestas.json').read_bytes())
+    text(fallback, 0xd4, 0, 'take', replies)
+    text(fallback, 0x10e, 0, 'other', replies)
+
     crack = load(18, 'EN')
     require(crack[0x10:0x19] == bytes.fromhex('930100014f040802ff'), 'traje 79')
     deck = load(77, 'SC_0069')

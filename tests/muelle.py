@@ -1,5 +1,7 @@
 from pathlib import Path
+import io
 import json
+from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
@@ -71,7 +73,16 @@ with sync_playwright() as pw:
     press('Escape')
     press('p')
     click(126,120)
-    page.wait_for_timeout(4700)
+    # La salida recorre la escalera y el ascenso antes del reencuentro.
+    # Escape durante la subida no salta la conversación posterior.
+    pink=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0083.json').read_bytes())[13]))
+    until=monotonic()+25
+    while monotonic()<until:
+        image=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+        if list(image.crop((0,43,320,84)).getdata()).count(pink)>80:break
+    else:
+        snap('pier-ascent-error')
+        raise AssertionError(('No apareció la bienvenida de la gobernadora',errors))
     snap('pier-return')
     press('Escape')
     # Franja única del paisaje del muelle. Evita la puerta, el personaje
@@ -114,14 +125,17 @@ with sync_playwright() as pw:
         },12);
     }""",list(reference))
     click(315,120)
-    page.wait_for_timeout(2300)
+    page.wait_for_function('window.dockBlocks.at(-1)===200',timeout=12000)
     blocks=page.evaluate("()=>{clearInterval(window.dockTimer);return window.dockBlocks}")
     assert len(blocks)>=3 and blocks==sorted(set(blocks)) and blocks[-1]==200,(blocks,errors)
     def dock_save():
         fields=save(33).split()
-        assert fields[-4:-2]==['@FOLLOW','552'] and fields[-2]=='1',fields[-6:]
-        assert int(fields[-1]) in range(3)
-        return fields[:-4]
+        at=fields.index('@FOLLOW')
+        assert fields[at+1:at+3]==['552','1'] and int(fields[at+3]) in range(3),fields[at:]
+        # El ídolo recogido bajo el agua reemplaza al del vestíbulo
+        # y se guarda como primer objeto del inventario de Mêlée.
+        assert fields[at+4:]==['@MELEEORDER','1','586'],fields[at:]
+        return fields[:at]
     result=dock_save()
     assert result[3]=='566' and result[-2:]==['DOCK','566'],result
     # Los cuatro de SC 141 y los 90 del barrido son fijos. El número de
