@@ -8,13 +8,27 @@ struct Toll {
     Menu menu=Menu::Closed;
     Actor guard{troll,{135,120},Front,{}};
     Dialogue pages;
+    isla::RoomWalk crossing;
+    static const WalkMap& openMap(){
+        // LS 204, 0050 y 0054 sustituyen ambas banderas por cero. En
+        // particular, la zona 1 ya no fuerza una orientación vertical.
+        static const WalkMap map=[](){
+            auto copy=walkmap;
+            copy.areas.at(1).flags=copy.areas.at(2).flags=0;
+            return copy;
+        }();
+        return map;
+    }
     bool paid=false,greeted=false,heardDog=false,guessed=false;
     int asked=0,attempts=0,animation=0;
-    static constexpr int shoutDuration=45;
-    static constexpr int warningDelay(int choice){return (4+choice)*30;}
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
+    static constexpr int offerDuration=4*cycle;
+    // Un guardado puede proceder de la velocidad de texto más lenta.
+    static constexpr int shoutDuration=isla::ScriptClock::message(16,9);
+    static constexpr int warningDelay(int choice){return isla::ScriptClock::delay((4+choice)*60);}
     int idle=warningDelay(0),shout=0;
     bool active()const{return menu!=Menu::Closed;}
-    // LS 205. Cada cesión dura dos pasos del motor a 30 Hz.
+    // LS 205. Cada valor indica las cesiones entre dos órdenes de animación.
     static constexpr int cycles[]={11,12,17,10,6,9,10};
     enum class Stage { None, HandOver, Walk, Reaction, LookBack };
     Stage stage=Stage::None;
@@ -32,7 +46,7 @@ struct Toll {
         if(active())shout=0;
         else if(shout)--shout;
         if(--idle==0){
-            if(!active())shout=shoutDuration;
+            if(!active())shout=isla::TextSpeed::ticks(int(lines.at(Cue::none).front().size()));
             idle=warningDelay(draw());
         }
     }
@@ -41,15 +55,20 @@ struct Toll {
         say(Cue::squirrel);
         menu=Menu::Done;
     }
-    void drawGuard(Screen& screen)const{
-        bool speaking=shout||(!pages.empty()&&pages.current().voice==Voice::Other);
-        if(stage==Stage::None){guard.render(screen,0,255,false,speaking);return;}
-        std::array<Actor::ActionSample,8> previous{};
+    using Samples=std::array<Actor::ActionSample,8>;
+    int history(Samples& previous)const{
         int n=0;
         if(guard.pose>6)previous[n++]={6,9*5};
         if(guard.pose>7)previous[n++]={7,0};
         for(int action=8;action<guard.pose;++action)
             previous[n++]={action,(cycles[action-8]-1)*5};
+        return n;
+    }
+    void drawGuard(Screen& screen)const{
+        bool speaking=shout||(!pages.empty()&&pages.current().voice==Voice::Other);
+        if(stage==Stage::None){guard.render(screen,0,255,false,speaking);return;}
+        Samples previous{};
+        int n=history(previous);
         guard.renderActions(screen,0,255,0,guard.costume,0,nullptr,speaking,0,0,{},true,-1,
                             std::span(previous).first(n));
     }
@@ -128,7 +147,7 @@ struct Toll {
             guard.pose=6;say(herring);say(pass);
             menu=Menu::Crossing;
         }else{
-            offerTicks=8;
+            offerTicks=offerDuration;
             say(item==497?small:item==586?attractive:wrong);
             if(attempts==3)say(distraction);
             if(attempts==6)say(salty);
@@ -154,24 +173,27 @@ struct Toll {
         // dos antes de retirarlo. El gesto continúa al adelantar el texto.
         if(stage==Stage::HandOver){
             ++animation;
-            hero.pose=animation>=4&&animation<8?10:0;
-            if(animation<20){guard.tick=animation/2*5;return false;}
-            guard.pose=7;guard.tick=0;
+            hero.pose=animation>=2*cycle&&animation<4*cycle?10:0;
+            if(animation<10*cycle){guard.tick=animation/cycle*5;return false;}
+            guard.pose=7;guard.tick=(animation/cycle-10)*5;
             if(!pages.empty())return false;
-            hero.walk(walkmap,approach636);
+            crossing.reset(hero,scene);
+            crossing.go(hero,openMap(),approach636,Back);
             stage=Stage::Walk;
+            return false;
         }
         if(stage==Stage::Walk){
-            if(!hero.path.empty()){hero.step();return false;}
+            crossing.step(hero,scene,openMap());
+            if(crossing.moving(hero))return false;
             stage=Stage::Reaction;animation=0;
         }
         if(stage==Stage::Reaction){
             int remaining=animation++;
             for(int i=0;i<7;++i){
-                int duration=cycles[i]*2;
+                int duration=cycles[i]*cycle;
                 if(remaining<duration){
                     guard.pose=8+i;
-                    guard.tick=remaining/2*5;
+                    guard.tick=remaining/cycle*5;
                     return false;
                 }
                 remaining-=duration;
@@ -179,9 +201,13 @@ struct Toll {
             stage=Stage::LookBack;animation=0;
         }
         // LS 204, 0081–0095. Mirar atrás y volver a encarar el camino.
-        if(animation==15)hero.facing=Left;
-        if(animation==45)hero.facing=Right;
-        if(animation++<51)return false;
+        constexpr int turn=isla::ScriptClock::delay(30),resume=turn+isla::ScriptClock::delay(60);
+        // 246 y 247. La media vuelta pasa por un perfil durante un ciclo.
+        if(animation==turn||animation==turn+cycle)
+            hero.facing=isla::WalkCycle::turnToward(hero.facing,Front);
+        if(animation==resume||animation==resume+cycle)
+            hero.facing=isla::WalkCycle::turnToward(hero.facing,Back);
+        if(animation++<resume+3*cycle)return false;
         leave();
         return true;
     }

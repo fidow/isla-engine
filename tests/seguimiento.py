@@ -37,9 +37,10 @@ with sync_playwright() as pw:
     page.keyboard.press('g')
     point(166,156)
     point(214,96)
-    page.wait_for_timeout(2400)
+    # Hay 35 ciclos de entrega tras acercarse y girar hacia el mono.
+    page.wait_for_timeout(5800)
     tap(300,93)
-    page.wait_for_timeout(1600)
+    page.wait_for_timeout(2900)
     initial=snap('rastro-salida',debug=True)
     page.click('#save')
     key('r')

@@ -84,7 +84,7 @@ def extraer():
             fuente = int(m[1])
         if visible and (m := re.match(r"delay\((\d+)\)", op)):
             assert not visible["ticks"] and int(m[1]) % 2 == 0
-            visible["ticks"] = int(m[1]) // 2
+            visible["ticks"] = 3 * (int(m[1]) // 6 + 1)
         if not op.startswith("print(255,"):
             continue
         if m := re.search(r"Color\((\d+)\)", op):
@@ -108,7 +108,7 @@ def extraer():
         cards.append(visible)
         marca = 0
     assert len(cards) == 17 and sum(len(c["variants"]) for c in cards) == 19
-    assert [c["ticks"] for c in cards] == [60,60,60,90,120,90,90,120,60,60,80,120,30,30,30,120,150]
+    assert [c["ticks"] for c in cards] == [63,63,63,93,123,93,93,123,63,63,81,123,33,33,33,123,153]
     assert [c["music"] for c in cards] == [0,0,61,75,88,106,121,0,143,155,168,200,210,217,222,231,247]
     assert [c["until"] for c in cards if c["until"]] == [155,168,217,222,228]
     assert [c["offset"] for c in cards if c["font"] == 2] == ["01A4","04C9","0723","07CF","088D"]

@@ -1,5 +1,7 @@
 # La carrera durante la ceremonia
 
+[Medidas de la carrera, el giro y las dos marchas](fidelidad/finales.md#boda-vuelos-y-combate). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
+
 La sala 78 distingue la visita temprana de la boda. En [EN](../src/salas/DISK_0003/LE/LF_0078/RO/EN.sc), 0041 inicia las luces y 0044–004E comprueba la música. La rama de la ceremonia empieza en 0051 si el protagonista lleva el objeto 783. Solo entonces activa 973 y 974 y llama a LS 201.
 
 ## Cuándo cruza el actor
@@ -31,9 +33,9 @@ Se cotejaron las acciones 32 y 33 con la extracción de [vestuario.py](vestuario
 
 ## Alcance del motor
 
-En [boda.hpp](../game/cinematics/boda.hpp), ChurchExit comienza al terminar la lectura o al llegar directamente a la objeción. La marcha avanza incluso mientras se muestra una respuesta. El actor recorre 366 píxeles en 23 pasos. Al llegar a 819 deja de dibujarse y no se reinicia mientras se espera la elección. La escala interpolada a la altura 143 es 252 sobre 255.
+En [boda.hpp](../game/cinematics/boda.hpp), ChurchExit comienza al terminar la lectura o al llegar directamente a la objeción. La marcha avanza incluso mientras se muestra una respuesta. El actor recorre 366 píxeles en 23 avances y se retira al terminar la orden. Al llegar a 819 deja de dibujarse y no se reinicia mientras se espera la elección. La escala interpolada a la altura 143 es 252 sobre 255.
 
-[checkChurchExit](../tests/isla.cpp) comprueba el inicio, las cuatro opciones, el avance durante la objeción y el vencimiento del plazo. La [prueba del navegador](../tests/salida_iglesia.py) busca las imágenes en pantalla y comprueba el sentido del movimiento y la retirada. La cobertura es parcial. El motor reproduce la rama de disco fijo y cambia de imagen cada cinco pasos. El listado de LS 203 no especifica ese intervalo.
+[checkChurchExit](../tests/isla.cpp) comprueba el inicio, las cuatro opciones, el avance durante la objeción y el vencimiento del plazo. La [prueba del navegador](../tests/salida_iglesia.py) busca las imágenes en pantalla y comprueba el sentido del movimiento y la retirada. El motor reproduce la rama de disco fijo y cambia de imagen cada tres pasos. La ejecución aislada de la marcha y el traje 105 confirmó las imágenes y posiciones.
 
 ## Del pasillo al primer plano
 
@@ -50,7 +52,7 @@ Las órdenes de giro y de orientación se distinguen en los listados. Los cuatro
 | 45 LS 200, 0018 | 9 | 248 | Mira a la izquierda tras llegar a (178,132). |
 | 45 LS 200, 0029 | Protagonista | 249 | Mira a la derecha tras llegar a (110,132). |
 
-El área 1 de 78 usa la escala interpolada de 255 en y = 144 a 100 en y = 101. Los dos personajes del altar están en la línea superior y se dibujan a escala 100. Al acabar la pregunta de 0231, la orden de marcha de 0259 fija el destino del protagonista en (145,110). Las diez instrucciones de 0260 a 0269 ceden un ciclo cada una, sin esperar al actor. El motor avanza dos píxeles verticales por paso y corta la marcha en (145,122). Ese valor intermedio procede del movimiento del motor. El listado solo fija el destino y el número de ciclos.
+El área 1 de 78 usa la escala interpolada de 255 en y = 144 a 100 en y = 101. Los dos personajes del altar están en la línea superior y se dibujan a escala 100. Al acabar la pregunta de 0231, la orden de marcha de 0259 fija el destino del protagonista en (145,110). Las diez instrucciones de 0260 a 0269 ceden un ciclo cada una, sin esperar al actor. Con la escala de la sala la marcha se corta en (145,124). Se cotejaron los diez ciclos con la rutina B81C.
 
 En 026A–027F el protagonista recibe las clases [150,148], pasa a la sala 45, aparece en (140,160) y la cámara lo sigue. La coordenada inicial está por debajo del borde inferior de la zona transitable de [0045.json](../game/rooms/0045.json), que termina en y = 141. Proyectarla sobre el suelo borraría la entrada desde fuera del encuadre.
 
@@ -58,7 +60,7 @@ En 026A–027F el protagonista recibe las clases [150,148], pasa a la sala 45, a
 
 [LS 200 de 45](../src/salas/DISK_0003/LE/LF_0045/RO/LS_0200.sc) deja un ciclo en 0007 y ordena las dos marchas seguidas, en 0008 y 000F. Espera al novio antes de orientarlo a la izquierda y después espera al protagonista. A este último le devuelve las clases [22,20], lo orienta a la derecha y lo fija en las coordenadas leídas en Var[140] y Var[141]. Solo entonces llega la réplica de 003E y, tras ella, las respuestas 124, 122, 123 y 121 en ese orden.
 
-La implementación en [boda.hpp](../game/cinematics/boda.hpp) representa el giro de 246 con el cambio al frente. El desplazamiento simultáneo se calcula con el caminante del motor. La velocidad inicial exacta del novio y la duración de su giro no constan en estos bloques.
+La orden 246 gira de espaldas al frente pasando por la izquierda. B81C devuelve izquierda, frente y frente en los tres ciclos. Con velocidad (8,2), los dos recorridos del altar tardan 14 ciclos cada uno.
 
 ## Comprobación
 

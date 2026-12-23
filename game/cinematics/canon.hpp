@@ -5,10 +5,12 @@
 namespace lookout::departure {
 // LS 250, LS 251 y SC 104 de cubierta. El reloj de la escena corre a 30 Hz.
 struct CannonTiming {
-    static constexpr int cycle=3;
-    static constexpr int spark=24*cycle,timeout=spark+60;
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
+    static constexpr int spark=24*cycle,timeout=spark+isla::ScriptClock::delay(120);
     static constexpr int smoke=7*cycle,helmet=8*cycle;
-    static constexpr int report=helmet+26*cycle,flight=helmet+31*cycle;
+    // DC95 avanza la marca de sonido al terminar la celda 23. BC60 la
+    // atiende en ese mismo ciclo, antes del siguiente dibujo (celda 24).
+    static constexpr int report=helmet+25*cycle,afterSound=report+cycle,flight=helmet+31*cycle;
 };
 inline void drawCannon(Screen& s,int fuseFrame,int blast,int launch,int fuseTick=0){
     using T=CannonTiming;
@@ -26,7 +28,7 @@ inline void drawCannon(Screen& s,int fuseFrame,int blast,int launch,int fuseTick
     if(launch>T::helmet&&launch<=T::flight){
         // control120 dispara el sonido 29 y se continúa con la siguiente celda.
         int elapsed=launch-1-T::helmet;
-        if(launch>T::report)elapsed+=T::cycle;
+        if(launch>T::afterSound)elapsed+=T::cycle;
         draw(cannonPassenger,{301,108},7,elapsed);
     }
 }

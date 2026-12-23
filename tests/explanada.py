@@ -51,6 +51,11 @@ with sync_playwright() as pw:
             assert (frame.getpixel((4,42))==(10,16,33))==menu, name
             assert (frame.getpixel((271,3))==(18,25,49))==debug, name
             return frame
+    def control(name):
+        for _ in range(32):
+            frame=snap(name,debug=True)
+            if len(set(frame.crop((0,153,148,190)).getdata()))>1:return frame
+        raise AssertionError('No se recuperó el control en '+name)
     def jump(n):
         key('F8')
         tap(226,32)
@@ -61,7 +66,7 @@ with sync_playwright() as pw:
     snap('explanada-solo',debug=True)
     key('y')
     tap(194,55)
-    page.wait_for_timeout(900)
+    page.wait_for_timeout(2300)
     opened=snap('explanada-tirar',debug=True)
     page.click('#save')
     key('r')
@@ -74,20 +79,20 @@ with sync_playwright() as pw:
     jump(3)
     key('y')
     tap(194,55)
-    page.wait_for_timeout(900)
+    page.wait_for_timeout(2300)
     tap(204,132)
-    page.wait_for_timeout(2700)
-    held=snap('explanada-mono',debug=True)
+    page.wait_for_timeout(1500)
+    held=control('explanada-mono')
     page.click('#save')
     key('r')
     page.click('#load')
     restored=snap('explanada-carga',debug=True)
     assert crop(held,(213,72,245,136))==crop(restored,(213,72,245,136))
     tap(271,52)
-    page.wait_for_timeout(1800)
-    idols=snap('explanada-idolos',debug=True)
+    page.wait_for_timeout(3800)
+    idols=control('explanada-idolos')
     key('p')
-    # La pose dura menos que la espera de tap(). Comprobar cada cuadro
+    # La pose dura doce pasos. Comprobar cada cuadro
     # en Chromium y dejar transparentes los huecos por donde se ve el fondo.
     canvas.evaluate("""(src,[x,y,w,h,opaque])=>{
         const sample=document.createElement('canvas');
@@ -109,11 +114,14 @@ with sync_playwright() as pw:
         const timer=setInterval(check,12);
     }""",pickup_pose())
     tap(190,112)
-    page.wait_for_timeout(700)
-    matches=page.evaluate('window.pickupMatches')
+    for _ in range(50):
+        matches=page.evaluate('window.pickupMatches')
+        if matches==418:break
+        page.wait_for_timeout(100)
     assert matches==418, f'Pose 11 del mini-ídolo: {matches}/418 píxeles'
+    page.wait_for_timeout(550)
     key('Escape')
-    taken=snap('explanada-recogida',debug=True)
+    taken=control('explanada-recogida')
     assert len(set(taken.crop((157,171,270,180)).getdata()))>1
     assert crop(idols,(157,171,270,180))!=crop(taken,(157,171,270,180))
     assert not errors,errors

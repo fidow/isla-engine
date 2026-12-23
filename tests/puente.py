@@ -139,7 +139,7 @@ with sync_playwright() as pw:
         assert record.count('@TROLL')==1,record
         i=record.index('@TROLL')+1
         delay,active=map(int,record[i:i+2])
-        assert 1<=delay<=210 and 0<=active<=45,(delay,active)
+        assert 1<=delay<=213 and 0<=active<=102,(delay,active)
         # Acortar la espera del primer aviso sin iniciar una conversación.
         record[i:i+2]=['24','0']
         page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(record)+'\n')
@@ -180,7 +180,7 @@ with sync_playwright() as pw:
     press('g');click(170,181);click(135,99)
     page.wait_for_timeout(1650)
     snap('bridge-fish')
-    # LS 205 añade 150 + 51 pasos, además de las frases y el paseo hasta la salida.
+    # LS 205 añade 225 pasos y LS 204 otros 60 al final, además de las frases y el paseo.
     result=wait(85,lambda data:data[3:5]==['171','135'],timeout=35)
     assert result[-60]=='1' and result[-10]=='3' and result[9]=='203',result
     click(271,104)
@@ -216,7 +216,7 @@ with sync_playwright() as pw:
         with Image.open(root/'build/gym-current.png') as image:
             frame=image.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
         scene=frame.crop((0,0,320,144))
-        # SC 57 deja un paso completamente negro antes de cada cartela.
+        # SC 57 deja un ciclo completamente negro antes de cada cartela.
         if scene.getbbox() is None:
             continue
         title=scene.crop((0,35,320,144)).getbbox() is None
@@ -232,11 +232,8 @@ with sync_playwright() as pw:
             frame.save(root/'build'/f'gym-machine{len(frames)}.png')
         black=title
     assert titles==2 and len(frames)>=2 and max(peaks)>0.001,(titles,len(frames),peaks,errors)
+    # El override 1016 salta ambas preguntas. La ruta nativa también las contesta.
     press('Escape')
-    snap('gym-question1')
-    press('2');press('Escape')
-    snap('gym-question2')
-    press('4');press('Escape')
     page.wait_for_timeout(850)
     snap('gym-finished')
     press('Escape')

@@ -85,14 +85,16 @@ with sync_playwright() as pw:
     state[-102]='1'
     state[-49]+='/R:4:0:-1:0:1:0:0:3:49:86:1:0:1:72:86'
     load(85,72,86)
-    page.wait_for_timeout(800)
+    # LS 202 avanza un píxel cada tres pasos.
+    page.wait_for_timeout(2050)
     page.keyboard.press('Escape')
     page.wait_for_timeout(150)
     page.keyboard.press('2')
     page.wait_for_timeout(150)
-    for _ in range(3):
+    for i in range(3):
         click(130,53)
-        page.wait_for_timeout(120)
+        # Tras la voz del jugador, SC 14 conserva dos cesiones.
+        page.wait_for_timeout(320 if i==0 else 120)
     snap('road-mints')
     click(130,53)
     page.wait_for_timeout(150)

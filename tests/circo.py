@@ -35,8 +35,8 @@ def ink(text,left,top):
                         yield left+g['x']+i,top+g['y']+j
             left+=g['w']
 def speech(text,x,y,color):
-    left=max(3,min(x-64-width(text)//2,317-width(text)))
-    return dict.fromkeys(ink(text,left,y-60),palette[color])
+    left=max(80,min(x-64,240))-(width(text)+1)//2
+    return dict.fromkeys(ink(text,left,max(1,y-80)),palette[color])
 helmet.update(speech(approval,283,138,10))
 rows=[set(ink(text,0,145+8*i)) for i,text in enumerate(attention)]
 
@@ -103,12 +103,12 @@ with sync_playwright() as pw:
     click(93,60)
     page.wait_for_timeout(650)
     stopped=save(52).split()
-    assert 200<int(stopped[3])<215 and int(stopped[9])==coins,stopped
+    assert stopped[3:5]==['210','117'] and int(stopped[9])==coins,stopped
     def press(key,delay=240):
         page.keyboard.press(key)
         page.wait_for_timeout(delay)
     click(93,60)
-    page.wait_for_timeout(3300)
+    page.wait_for_timeout(6800)
     press('Escape',2700)
     # LS 209. La zona activa empieza en x=0 y termina con el texto de cada fila.
     highlight(0,144)
@@ -188,6 +188,8 @@ with sync_playwright() as pw:
     press('2');press('Escape')
     assert int(save(35).split()[9])==coins+478-100
     click(270,155)
+    # El despliegue del mapa y el giro previo ocupan 60 o 63 pasos.
+    page.wait_for_timeout(2250)
     press('Escape')
     snap('treasure-map')
     click(150,90)

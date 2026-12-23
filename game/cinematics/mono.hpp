@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/isla.hpp"
+#include "engine/animation/room_walk.hpp"
 #include "engine/navigation/grid.hpp"
 #include "engine/inventory/actions.hpp"
 #include "engine/dialogue/dialogue.hpp"
@@ -10,6 +11,70 @@ struct GroveVisit {
     Motion motion=Roam;
     Actor tiny{smallMonkey,{141,128},Right,{}};
     Actor ape{monkey,{214,106},Left,{}};
+    isla::RoomWalk heroWalk,apeWalk;
+    // LF 21 EN fija el ancho de los dos actores en 24. SC 2 pasa 255
+    // al acercarse, de modo que DOS suma el ancho propio y medio ajeno.
+    static constexpr int actorWidth=24,spacing=actorWidth+actorWidth/2;
+    static Point approach(Point from,Point to){
+        return {to.x+(from.x<=to.x?-spacing:spacing),to.y};
+    }
+    Point apeStart{};
+    Direction apeFacing=Left;
+    int apeElapsed=-1;
+    enum ApproachStage { TurnMonkey, WalkToMonkey, FaceEachOther };
+    ApproachStage approachStage=TurnMonkey;
+    void walkApe(Point goal){
+        apeStart=ape.pos;apeFacing=ape.facing;
+        apeWalk.reset(ape,grove::scene);
+        apeWalk.go(ape,grove::scene,goal);
+        apeElapsed=ape.path.empty()?-1:0;
+    }
+    void moveApe(){
+        if(apeElapsed<0){ape.step(8,2);return;} // Tramo heredado de una partida anterior.
+        apeWalk.step(ape,grove::scene);
+        if(ape.path.empty())apeElapsed=-1;
+        else ++apeElapsed;
+    }
+    bool replayApe(Point start,Direction facing,int elapsed){
+        if(elapsed<0||elapsed>512||ape.path.empty())return false;
+        auto stored=ape;
+        ape.pos=start;ape.facing=facing;
+        walkApe(stored.path.back());
+        for(int i=0;i<elapsed;++i)moveApe();
+        return apeElapsed==elapsed&&ape.path==stored.path&&ape.facing==stored.facing
+            &&ape.tick==stored.tick&&ape.pos==stored.pos;
+    }
+    void walkHero(Actor& hero,Point p){
+        if(hero.path.empty())heroWalk.reset(hero,grove::scene);
+        heroWalk.go(hero,grove::scene,p);
+    }
+    void beginApproach(Actor& hero){
+        apeElapsed=-1;
+        motion=Waiting;approachStage=TurnMonkey;
+        apeWalk.reset(ape,grove::scene);
+        ape.pose=ape.tick=0;
+        apeWalk.go(ape,grove::scene,ape.pos,hero.pos.x<ape.pos.x?Left:Right);
+        if(!apeWalk.moving(ape))startWalkToMonkey(hero);
+    }
+    void startWalkToMonkey(Actor& hero){
+        approachStage=WalkToMonkey;
+        ape.pose=8;ape.tick=0;
+        walkHero(hero,approach(hero.pos,ape.pos));
+    }
+    bool approached(Actor& hero){
+        if(approachStage==TurnMonkey){
+            apeWalk.step(ape,grove::scene);
+            if(!apeWalk.moving(ape))startWalkToMonkey(hero);
+            return false;
+        }
+        heroWalk.step(hero,grove::scene);
+        if(heroWalk.moving(hero))return false;
+        if(approachStage==WalkToMonkey){
+            approachStage=FaceEachOther;
+            heroWalk.go(hero,grove::scene,hero.pos,hero.pos.x<ape.pos.x?Right:Left);
+        }
+        return !heroWalk.moving(hero);
+    }
     Point entrance{151,126};
     int pause=0,frame=0,fed=0,extra=0;
     bool variant=false;
@@ -78,8 +143,9 @@ struct GroveVisit {
     void enter(Actor& hero,bool alternate){
         entrance=hero.pos;
         hero.pos=nearest(grove::scene.map,grove::approach279).point;
-        hero.walk(grove::scene.map,{89,101});
-        ape.pos={214,106};ape.facing=Left;ape.path.clear();ape.pose=0;
+        heroWalk.reset(hero,grove::scene);
+        walkHero(hero,{89,101});
+        ape.pos={214,106};ape.facing=Left;apeWalk.reset(ape,grove::scene);ape.pose=0;apeElapsed=-1;
         following=fed==5;motion=following?Follow:Roam;
         pause=16;variant=alternate;offer=None;
     }
@@ -115,35 +181,37 @@ struct GroveVisit {
         auto verb=actions.selected;
         actions.selected=Verb::Walk;
         if(hit(p)&&(verb==Verb::Look||secondary||offer!=None)){
-            hero.path.clear();
-            hero.facing=hero.pos.x<ape.pos.x?Right:Left;
+            heroWalk.reset(hero,grove::scene);
+            if(offer==None||motion==Climb)hero.facing=hero.pos.x<ape.pos.x?Right:Left;
             if(offer==None){
                 say(text,fed<2?"monkeyHungry":fed<5?"monkeyMore":"monkeyHappy");
             }else if(motion==Climb){
                 say(text,"monkeyWait");offer=None;
             }else{
-                motion=Waiting;ape.path.clear();ape.pose=8;ape.tick=0;
-                ape.facing=hero.pos.x<ape.pos.x?Left:Right;
-                hero.walk(grove::scene.map,{ape.pos.x+(hero.pos.x<ape.pos.x?-26:26),ape.pos.y});
+                beginApproach(hero);
             }
             return;
         }
         offer=None;
         for(auto& obj:grove::scene.objects)if((obj.id==279||obj.id==280)&&obj.contains(p)){
-            pending=obj.id;hero.walk(grove::scene.map,obj.approach);return;
+            pending=obj.id;walkHero(hero,obj.approach);return;
         }
-        hero.walk(grove::scene.map,p);
+        walkHero(hero,p);
     }
     template<class Draw> void step(Actor& hero,Dialogue& text,Draw random){
-        hero.step(8,2);ape.step(8,2);++frame;
+        ++frame;
+        if(motion!=Waiting){
+            heroWalk.step(hero,grove::scene);
+            moveApe();
+        }
         switch(motion){
             case Roam:
                 if(!ape.path.empty())break;
                 if(pause){--pause;break;}
                 ape.pose=0;
-                if(random(4))ape.walk(grove::scene.map,{100+random(121),100+random(21)});
+                if(random(4))walkApe({100+random(121),100+random(21)});
                 else if(random(2)){ape.facing=random(2)?Left:Right;ape.pose=8;pause=isla::ScriptClock::cycles(22)-1;}
-                else{motion=ToTree;ape.walk(grove::scene.map,{73,103});}
+                else{motion=ToTree;walkApe({73,103});}
                 break;
             case ToTree:
                 if(ape.path.empty()){motion=Climb;frame=0;ape.facing=Left;}
@@ -152,7 +220,7 @@ struct GroveVisit {
                 if(frame>=climbTicks){motion=Roam;frame=0;ape.tick=0;}
                 break;
             case Waiting:
-                if(hero.path.empty()){
+                if(approached(hero)){
                     hero.facing=hero.pos.x<ape.pos.x?Right:Left;
                     ape.facing=hero.facing==Left?Right:Left;
                     frame=ape.tick=0;
@@ -179,7 +247,8 @@ struct GroveVisit {
                 if(frame>=isla::ScriptClock::cycles(35))motion=Follow;
                 break;
             case Follow:
-                followLarge(ape,hero,grove::scene.map);
+                if(distance(hero.pos,ape.pos)>96&&ape.path.empty())walkApe(approach(ape.pos,hero.pos));
+                else if(ape.path.empty())ape.facing=hero.pos.x<ape.pos.x?Left:Right;
                 break;
         }
     }
@@ -194,7 +263,7 @@ struct GroveVisit {
                 int cycle=climbCycle();
                 int start=cycle<6?0:cycle<17?6:cycle<28?17:28;
                 Actor climber{climbing,{ape.pos.x,ape.pos.y-elevation()},Left,{},
-                              frame-isla::ScriptClock::cycles(start),climbPose()};
+                              (cycle-start)*5,climbPose()};
                 climber.render(s,0,255,behind(ape.pos));
             }else ape.render(s,0,255,behind(ape.pos));
         };

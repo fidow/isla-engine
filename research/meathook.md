@@ -2,6 +2,20 @@
 
 Los listados del interior están en `src/salas/DISK_0005/LE/LF_0037`. Los controles generales SC 17, SC 22 y SC 25 se encuentran en la sala 10 del primer disco. `python research/meathook.py` comprueba las condiciones, los siete grupos de diálogo de la retirada y las doce etiquetas y teclas del ave. También contrasta los libros de Meathook y la tienda vudú con la extracción.
 
+## Compuertas y sonidos
+
+[reloj_sonidos.py](reloj_sonidos.py) conserva los bucles y las órdenes originales de sonido y registra las llamadas en 8148. Se omiten las escrituras sobre la pantalla y los actores. El instante cero se cuenta por separado desde la espera anterior a cada mando. [Las pruebas de pueblo](../tests/pueblo.cpp) recorren ambas variantes y retiran los efectos breves tras cada observación para que las repeticiones se distingan. La prueba de [mezcla AdLib](fidelidad/sonidos.md) trata la aceptación de estas órdenes por separado.
+
+| Tramo LS 201 | Efectos y pasos a 30 Hz | Movimiento |
+|---|---|---|
+| 01C8–023F | 7 en 3 y 9. El 4 empieza en 9 y termina en 66. | Dos hojas durante 19 ciclos. |
+| 0282–02D9 | 7 en 0 y 6. El 5 se pide cada tres pasos de 15 a 75. | 21 ciclos hasta 78. |
+| 0390–0418 | 7 en 0. El 6 se pide cada tres pasos de 3 a 39. | 13 ciclos hasta 42. |
+
+Se corrigieron la cadencia y los mecanismos 482–485, incluidos los cambios de las hojas. Al terminar el segundo tramo, el bit 322 elige la página de 02E5 la primera vez y la de 0342 tras la huida. El motor antes mostraba las dos seguidas la primera vez.
+
+SC 49 espera un ciclo tras el giro inicial. En la primera apertura, el efecto 7 se solicita cada tres pasos de 3 a 36. La coordenada Y baja de 100 a 95 y después de 95 a 90. El grito coincide con la segunda posición 95, en 21. Al repetir, se pide el efecto de 3 a 78, con los tramos 100–88 y 88–76 y el grito en 42. Las esperas del actor se alcanzan a 39 y 81, respectivamente. [El motor](../game/rooms/meathook.hpp) mantiene esa cadencia antes del primer plano o del regreso al ave.
+
 ## Acciones sobre la jaula
 
 Al comenzar la prueba, LS 201 activa las clases 24 y 6 del objeto 486. Al acabar la preparación retira la 24 en 05CF. Si el jugador salta esa parte, LS 204 la retira en 0048. Con la clase 6 presente, el verbo predeterminado de OC 486 es abrir (1). Abrir inicia SC 49. Caminar (10) termina en 005D. En la rama genérica Meathook pide que se abra la puerta.
@@ -32,15 +46,15 @@ LS 207 detiene SC 49 y LS 201, restaura los verbos con LS 208 y espera a la cám
 
 La opción de saltar de 003E a 018A precede a la primera intervención. El bit 322 se activa en 0074, después de la pregunta inicial. Saltar antes de la acusación evita que se registre la primera huida. Si el bit ya estaba activo, se usa la réplica de 009D y SC 60 reconoce el regreso en 020E.
 
-En el recorrido normal, Guybrush termina su primer trayecto, protesta y camina hacia la puerta 477 en (94,107). Recibe las órdenes 246 y 247 antes y después del intercambio final. En 018C, tanto al saltar como al agotar la conversación, SC 25 recibe la pareja 477 y 596. Tras dos pasos se vuelve a la sala 48 por el objeto 596 en (240,52).
+En el recorrido normal, Guybrush termina su primer trayecto, protesta y camina hacia la puerta 477 en (94,107). Recibe las órdenes 246 y 247 antes y después del intercambio final. En 018C, tanto al saltar como al agotar la conversación, SC 25 recibe la pareja 477 y 596. Tras dos ciclos, seis pasos de simulación, se vuelve a la sala 48 por el objeto 596 en (240,52).
 
-La llamada a SC 25 desde LS 207 no acredita que estén resueltas las acciones propias de OC 477. Ese bloque sigue pendiente. Quedan por cotejar el seguimiento de cámara, los tiempos de los movimientos concurrentes y la selección visual de cada botón en DOS.
+Las [mediciones de cámara y puerta](fidelidad/comercio.md) cubren LS 201 y SC 49. Con borde izquierdo 160, la primera coordenada que produce retroceso al ir hacia la izquierda es X 239. La vista pasa entonces a 152. La puerta 477 ocupa X 48–111 e Y 64–111, fuera del encuadre en ambos momentos. La selección original reconoce sus 48 casillas tanto abierta como cerrada. La prueba nativa de sus verbos parte de una posición preparada. No se halló acceso manual antes de LS 207 en las dos ramas estudiadas. La selección visual de botones y el solapamiento de impresión y movimiento requieren una captura de pantalla continua.
 
 ### Despedida y regreso a la costa
 
-SC 60, 1798–17BB, hace caminar a Guybrush hasta el objeto 477 y llama a SC 25 antes del cambio de sala. El destino de la puerta (94,107) se proyecta en el borde transitable (94,109). En 17C5–1809 Meathook lo persigue. El motor inicia ambos desplazamientos juntos en esta variante. Falta comparar la separación de los personajes con la edición DOS.
+SC 60, 1798–17BB, hace caminar a Guybrush hasta el objeto 477 y llama a SC 25 antes del cambio de sala. (94,107) se proyecta en el borde transitable (94,109). En 17C5–1809 Meathook lo persigue. El amago hasta (145,129) empieza durante su última frase. En los pasos 9 y 15 se dan las órdenes de salida a Guybrush y a Meathook respectivamente. En el paso 42 se abre la puerta con los personajes en (94,109) y (99,112). [check_house](comercio.py) coteja sus movimientos y giros por ciclo.
 
-LS 205, 040A–0452, separa el agradecimiento de la promesa. El actor 8 sale por la izquierda al cruzar el umbral del centro de la cámara menos 175. En 0458–04CC Guybrush regresa a la puerta mientras el actor 8 vuelve a (137,0). El motor convierte delay(60) en 30 pasos y espera a que terminen los dos desplazamientos y el movimiento de cámara antes del diálogo final. En el guion la primera frase solo espera al actor 8 y la cámara. La orden de carga 0508 no llama a SC 25.
+LS 205, 040A–0452, separa el agradecimiento de la promesa. El actor 8 sale por la izquierda al cruzar el umbral del centro de la cámara menos 175. En 0458–04CC Guybrush regresa a la puerta mientras el actor 8 vuelve a (137,0). El motor convierte delay(60) en 33 pasos. La primera frase espera solo al actor 8 y la cámara. Guybrush puede seguir andando mientras oye esa frase y no contesta hasta llegar al umbral. La orden de carga 0508 no llama a SC 25.
 
 EN de la sala 48, 008E–00A3, ejecuta LS 201 al volver de la casa, espera dos ciclos y llama a SC 26 sobre 596 y 477. El motor conserva visible el exterior abierto durante esos dos ciclos, impide guardar a mitad del cierre y solicita el efecto 3 al cerrar. Esta transición no se aplica a una partida cargada en la costa.
 
@@ -55,3 +69,5 @@ Ejecutar `python research/primer_plano_meathook.py build/isla-windows-x64/Releas
 EX de la sala 50 restituye el área de 144 filas y llama a SC 17 con argumento 2. Las salidas del mapa (63) y de la receta (84) hacen lo mismo y además restablecen los 256 colores y el juego de caracteres. En el motor, `Screen::FullScreen` conserva la cámara, la paleta y las máscaras de oclusión mientras genera una imagen de 320 × 200. Al terminar el dibujo solo permanecen los píxeles. La fuente del panel no cambia durante la lectura.
 
 SC 120 y OC 91 instalan SC 63 y esperan la variable 193. SC 63 delega el teclado a SC 4 y los demás eventos incrementan 193. La reconstrucción consume el clic al cerrar, admite Escape para saltar y no pasa las órdenes de inventario al panel oculto. No reproduce las combinaciones de diagnóstico de SC 4. La prueba de navegador en `tests/camisetas.py` compara las filas antes y después de leer.
+
+[Cadencia del primer plano, límite de las ranuras y transiciones de ambos documentos](fidelidad/mar.md#r63-primer-plano-mapa-y-receta).

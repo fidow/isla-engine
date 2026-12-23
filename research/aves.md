@@ -1,5 +1,7 @@
 # Las dos aves de SC45
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#aves-mapa-y-estela).
+
 El guion está en `src/salas/DISK_0007/LE/LF_0020/SC_0045.sc`. Las entradas y salidas se encuentran en `RO/EN.sc` y `RO/EX.sc` de cada recurso. Las posiciones de instrucción son hexadecimales. Los actores 3 y 4 usan el traje 17 en estas salas. Los vuelos de los mismos números de actor en el mapa tienen [otros guiones](buitres.md).
 
 ## Entradas y salidas
@@ -45,7 +47,7 @@ Las playas secundarias utilizan el caso general de 00A7. El extremo X=320 es un 
 
 SC45 no incluye `delay` ni un número fijo de `breakHere`. La duración depende del desplazamiento. En la referencia local, `o5_wait` de `motor/engines/scumm/script_v5.cpp` vuelve a la misma instrucción y cede mientras el actor se mueve. SC1 0760 configura `VAR_TIMER_NEXT = 6`. La aproximación a 30 Hz es un ciclo cada tres pasos. El cambio temporal a 12 de SC44 ocurre tras pasar la cámara al actor 10 de la sala 4, fuera del encuadre del río.
 
-`SeaBirds` en `game/cinematics/cumbre.hpp` elige el origen y el primer objetivo al entrar y luego avanza a velocidad (1,1) cada tres pasos. Mantiene un generador independiente para las dos aves y aproxima el centro de cámara a partir del protagonista y los límites del fondo. Una tirada que coincide con la posición actual deja al ave en reposo hasta el ciclo siguiente. El listado por sí solo no demuestra una pausa de duración fija en ese caso ni una coincidencia exacta de las secuencias aleatorias con la partida original.
+`SeaBirds` en `game/cinematics/cumbre.hpp` elige el origen y el primer objetivo al entrar y luego avanza a velocidad (1,1) cada tres pasos. Utiliza la secuencia compartida de la isla y aproxima el centro de cámara a partir del protagonista y los límites del fondo. Una tirada que coincide con la posición actual se repite en el mismo ciclo. El listado por sí solo no demuestra una pausa de duración fija en ese caso ni una coincidencia exacta de las secuencias aleatorias con la partida original.
 
 ## Verificación
 

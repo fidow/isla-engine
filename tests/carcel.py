@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         page.keyboard.press(key)
         page.wait_for_timeout(delay)
     # Partida previa al intercambio, con la menta y los objetos del despacho.
-    assert state[1]=='23'
+    assert state[1]=='23' and len(state)==211
     state[-102]=state[-101]=state[-92]=state[-90]=state[-89]='1'
     load(31,90,128)
     snap('jail-entry')
@@ -51,14 +51,14 @@ with sync_playwright() as pw:
     press('Escape')
     press('Escape')
     check=save(31).split()
-    assert check[-100]=='1' and check[-97]=='1',check
+    assert check[111]=='1' and check[114]=='1' and '@TORCHES' in check,check
     click(170,183)
     click(55,94)
     page.wait_for_timeout(600)
     snap('jail-spray')
     press('Escape')
     state=save(31).split()
-    assert state[-95:-92]==['1','0','0'],state
+    assert state[116:119]==['1','0','0'],state
     snap('jail-cake')
     press('o')
     click(170,183)
@@ -66,12 +66,15 @@ with sync_playwright() as pw:
     snap('jail-file')
     press('Escape')
     state=save(31).split()
-    assert state[-95:-92]==['1','1','0'],state
+    assert state[116:119]==['1','1','0'],state
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')
     page.wait_for_timeout(600)
-    assert save(31).split()==state
+    # La luz de las antorchas continúa tras la carga. Su estado solo pertenece a sala 31.
+    reloaded=save(31).split()
+    assert reloaded[:211]==state[:211] and '@TORCHES' in reloaded
+    state=state[:211]
     load(53,318,135)
     click(130,65)
     page.wait_for_timeout(6400)
@@ -96,7 +99,7 @@ with sync_playwright() as pw:
     press('Escape')
     press('Escape')
     after=save(53).split()
-    assert after[-103]=='2' and after[-95:-92]==['1','0','1'] and after[-89]=='0',after
+    assert after[108]=='2' and after[116:119]==['1','0','1'] and after[122]=='0',after
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')

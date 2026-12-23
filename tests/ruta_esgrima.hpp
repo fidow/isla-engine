@@ -91,7 +91,7 @@ static void rutaEsgrima(Recorrido& r){
         }
         r.check(!contest.active(),"Terminar el duelo");
     };
-    for(int match=0;match<100&&!record.eligible();++match){
+    for(int match=0;match<100&&(!record.eligible()||record.known.replies.count()<10);++match){
         for(int tick=0;tick<800&&!road.active();++tick){
             if(g.hero.path.empty()){
                 for(auto& walker:road.walkers)if(!walker.wait&&walker.actor.pos.y>=3&&
@@ -109,7 +109,7 @@ static void rutaEsgrima(Recorrido& r){
         r.key(char('1'+(challenge-topics.begin())));
         exchange(road);
     }
-    r.check(record.eligible()&&record.known.replies.count()>2,"Ganar tres duelos y aprender nuevas respuestas");
+    r.check(record.eligible()&&record.known.replies.count()>=10,"Ganar tres duelos y reunir diez réplicas por la vía normal");
     for(int visit=0;visit<50&&!V::hasShirt(g.barTalk.memory);++visit){
         // La visita inicial al bosque ya ha descubierto la casa en el mapa.
         for(int t=0;t<640&&g.housePath.moving();++t)r.step();

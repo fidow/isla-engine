@@ -12,8 +12,7 @@ def expected():
         return int(match[1])
     def wait(offset):
         duration=number(offset,r'delay\((\d+)\);')
-        assert duration%2==0
-        return duration//2
+        return 3*(duration//6+1)
     def limit(offset):
         return number(offset,r'unless \(Local\[0\] > (\d+)\) goto \w+;')
     def start(offset):
@@ -22,23 +21,23 @@ def expected():
     trace=[]
     def hold(n):
         trace.extend([(x,y,0)]*n)
-    hold(limit('0026')-start('0016')+1+wait('0035')+wait('003D'))
+    hold(3*(limit('0026')-start('0016')+1)+wait('0035')+wait('003D'))
     for dy in range(start('004D'),limit('0062')+1):
         y+=dy
-        hold(1)
-    hold(wait('0070')+limit('0084')-start('0074')+1+wait('008B'))
+        hold(3)
+    hold(wait('0070')+3*(limit('0084')-start('0074')+1)+wait('008B'))
     for _ in range(start('008F'),limit('00A4')+1):
         y-=number('0094',r'Local\[1\] \+= (\d+);')
-        hold(1)
+        hold(3)
     for dy in range(start('00AB'),0,-1):
         y-=dy
         x=number('00BC',r'Exprmode Var\[100\] = \((\d+) \+ Local\[0\]\);')+dy
-        hold(1)
+        hold(3)
     for dy in range(start('00E0'),limit('0107')+1):
         y+=dy
         x=number('00F1',r'Exprmode Var\[100\] = \((\d+) - Local\[0\]\);')-dy
-        hold(1)
-    hold(wait('010E')+sum(lines[k]=='breakHere();' for k in ('0125','0126')))
+        hold(3)
+    hold(wait('010E')+3*sum(lines[k]=='breakHere();' for k in ('0125','0126')))
     trace.append((x,y,1))
     return [(t,*sample) for t,sample in enumerate(trace,1)]
 

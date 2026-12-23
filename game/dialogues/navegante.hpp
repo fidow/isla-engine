@@ -4,18 +4,23 @@
 
 namespace lookout::departure {
 // SC 137. El permiso (clase 6 de 312) se obtiene al agotar una serie.
-struct NavigatorTalk {
+struct NavigatorTalk : NavigatorEyes {
     enum Memory { Met=1, Greeted=2, Thanked=4, Goodbye=8, Asked=16, Explained=32 };
     int memory=0,pleas=0,threats=0;
     bool active=false,worn=false,portrait=false,examining=false;
     void examine(){
         examining=portrait=true;
-        gaze=4;gazeGoal=roll(5);delay=handover=0;
+        watch(-1);handover=-1;
     }
     void closeView(){examining=portrait=false;}
-    int gaze=4,gazeGoal=4,delay=0,handover=0;
-    unsigned random=137;
-    int roll(int n){return isla::drawSeeded(random,n);}
+    int gazeAge=0,handover=-1;
+    // SC 137, 0BE1–0C00. LS 201 va de 4 a 2. La capa 883 aparece
+    // cuando el padre vuelve a ejecutarse tras terminar el hijo.
+    static constexpr int bareAt=Clock::cycles(5);
+    static constexpr int classAt=bareAt+Clock::delay(120);
+    int visibleGaze()const{
+        return handover<Clock::cycles(1)?gaze:std::max(2,5-handover/Clock::cycles(1));
+    }
     // SC 137 coloca los verbos 120–123 a partir de y=161. LS 204 usa toda la fila.
     static constexpr int firstRow=161,rowHeight=10;
     static int optionAt(int y){
@@ -26,18 +31,13 @@ struct NavigatorTalk {
         if(!portrait)return;
         if(d.empty())respond(d);
         if(!examining&&!active&&d.empty()){
-            if(!allowed()||++handover>63)portrait=false;
+            if(!agreed()||++handover>=classAt)portrait=false;
             return;
         }
-        // LS 200 y 201. Tras mirar alrededor, fija la vista en Guybrush.
-        if(delay>0){--delay;return;}
-        if(examining){
-            if(gaze!=gazeGoal)gaze+=gaze<gazeGoal?1:-1;
-            else {delay=roll(51)/2;gazeGoal=roll(5);}
-        }else if(gaze<4)++gaze;
+        eyes(!examining&&++gazeAge>=Clock::delay(30));
     }
     void draw(Screen& s,const Actions& actions,const Dialogue& d)const{
-        drawNavigatorPortrait(s,handover?std::max(2,5-handover):gaze,handover>3);
+        drawNavigatorPortrait(s,visibleGaze(),handover>=bareAt);
         if(!d.empty())s.speech(d.current().text,160,18,d.current().voice==Voice::Player?15:6);
         else if(active){
             auto choices=options();
@@ -45,7 +45,8 @@ struct NavigatorTalk {
                 s.label(choices[i],{0,firstRow+i*rowHeight},optionAt(actions.cursor.y)==i?14:2);
         }
     }
-    bool allowed()const{return pleas==4||threats==4;}
+    bool agreed()const{return pleas==4||threats==4;}
+    bool allowed()const{return agreed()&&(!portrait||examining);}
     bool valid(bool guide)const{
         if(memory<0||memory>63||pleas<0||pleas>4||threats<0||threats>4||(pleas==4&&threats==4))return false;
         if(memory&&(!guide||!(memory&Met)))return false;
@@ -59,7 +60,7 @@ struct NavigatorTalk {
         if(room!=Location::Cliff||allowed()){
             say(d,"nav0048",Voice::Player);say(d,"nav0085");return;
         }
-        active=portrait=true;gaze=roll(4);delay=roll(26);handover=0;
+        active=portrait=true;watch(4);gazeAge=0;handover=-1;
         say(d,memory&Asked?"nav0162":memory&Met?"nav01F0":"nav01B7");
         memory|=Met;
     }
@@ -101,11 +102,12 @@ struct NavigatorTalk {
         case 1:say(d,++pleas==4?"nav0A86":"nav0A44");break;
         case 2:{
             static constexpr const char* answers[]={"nav0AB0","nav0ADF","nav0B12","nav0B80"};
+            if(threats==3)d.say(Voice::Other,U"",0,Clock::delay(120));
             say(d,answers[threats++]);break;
         }
         case 3:say(d,"nav0987");active=false;break;
         }
-        if(allowed()){say(d,"nav0BA4");active=false;}
+        if(agreed()){say(d,"nav0BA4");active=false;}
     }
     void interact(Dialogue& d,Location room,Verb verb,bool holding){
         if(verb==Verb::Look)say(d,worn?"neck00A5":"neck00E3",Voice::Player);

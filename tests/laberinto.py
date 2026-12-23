@@ -43,15 +43,24 @@ with sync_playwright() as pw:
     for i in range(6):
         if i==4:page.wait_for_timeout(450)
         tap(158,90)
-    page.wait_for_timeout(420)
-    handoff=snap('navegante-entrega',debug=True)
+    # La marcha y la recogida de la cabeza siguen sus propios ciclos.
+    # El fondo del primer plano ocupa también el área de los verbos.
+    for _ in range(10):
+        handoff=snap('navegante-entrega',debug=True)
+        if len(set(handoff.crop((0,153,146,189)).getdata()))>10:break
+        tap(158,90)
+    else:raise AssertionError('No se abrió el primer plano del navegante')
     key('Escape')
-    advice=snap('navegante-consejo',debug=True)
+    for _ in range(8):
+        advice=snap('navegante-consejo',debug=True)
+        if len(set(advice.crop((0,153,146,189)).getdata()))==1:break
+    else:raise AssertionError('No se volvió al poblado para el consejo')
     assert crop(handoff,(12,115,300,140))!=crop(advice,(12,115,300,140))
     key('Escape')
-    page.wait_for_timeout(1750)
-    guide=snap('lava-guia',debug=True)
-    assert len(set(guide.crop((157,189,292,198)).getdata()))>1
+    for _ in range(20):
+        guide=snap('lava-guia',debug=True)
+        if len(set(guide.crop((157,189,292,198)).getdata()))>1:break
+    else:raise AssertionError('La cabeza no llegó al inventario')
     key('l')
     tap(166,193)
     portrait=snap('navegante-mirar',debug=True)

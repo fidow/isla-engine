@@ -1,5 +1,7 @@
 # La llave de la cabeza de mono
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#santuario-y-cabeza).
+
 Las referencias a los guiones proceden de la copia local y de `src/salas/DISK_0006/LE/LF_0012` y `LF_0069`. Las posiciones son hexadecimales. Los números de guion local se interpretan en la sala activa.
 
 ## Camino hasta SC91
@@ -13,7 +15,7 @@ Las referencias a los guiones proceden de la copia local y de `src/salas/DISK_00
 
 SC91 abre una escena, asigna la clase 152 a 160, ordena girar al frente con 246 y espera al actor antes de vestirlo con el traje 78. El paso cero de la tabla es el comienzo de la pose 6. El desplazamiento y el giro previos no tienen una duración fija en este bloque.
 
-SC1 de la sala 10 fija `VAR_TIMER_NEXT = 6` en 0760. A 30 Hz la adaptación usa tres pasos por `breakHere` y convierte las esperas explícitas de 120 y 30 unidades en 60 y 15 pasos. Las esperas de la tabla se han contado en los listados y en los bytes de SC91.
+SC1 de la sala 10 fija `VAR_TIMER_NEXT = 6` en 0760. A 30 Hz la adaptación usa tres pasos por `breakHere` y reanuda las esperas de 120 y 30 unidades después de 63 y 18 pasos. Las esperas de la tabla se han contado en los listados y en los bytes de SC91.
 
 | Pose | Orden | Intervalo de `breakHere` | Cantidad | `delay` adicional | Inicio a 30 Hz |
 |---|---|---|---:|---:|---:|
@@ -21,12 +23,12 @@ SC1 de la sala 10 fija `VAR_TIMER_NEXT = 6` en 0760. A 30 Hz la adaptación usa 
 | 7 | 0035 | 0039–003E | 6 | 0 | 78 |
 | 8 | 003F | 0043–0049 | 7 | 0 | 96 |
 | 9 | 004A | Ninguno | 0 | 120 | 117 |
-| 10 | 0052 | 0056–0059 | 4 | 0 | 177 |
-| 11 | 005A | 005E–0062 | 5 | 30 | 189 |
+| 10 | 0052 | 0056–0059 | 4 | 0 | 180 |
+| 11 | 005A | 005E–0062 | 5 | 30 | 192 |
 
 Las acciones frontales 26, 30 y 34 de `assets/animations/0078.json` tienen 26, 6 y 7 celdas, incluidas las repeticiones. La acción 38 repite 28, 28, 29, 29, 27, 27. La 42 termina con el cuerpo 30 y la cabeza 31. La 46 solo modifica la segunda capa, pasa de 31 a 35 y conserva el cuerpo 30. La espera de 0063 mantiene la pose final.
 
-En el paso 219, SC91 0067–007C recupera el traje 1, vuelve a la sala 12 en (876,80), mira a la izquierda con 248 y sigue al actor con la cámara. Tras `delay(30)` en 007F, dibuja 151, 152, 153, 154, 155 y 156 en los pasos 234, 237, 240, 243, 246 y 249. Cede también después de 156 y termina en el paso 252.
+En el paso 225, SC91 0067–007C recupera el traje 1, vuelve a la sala 12 en (876,80), mira a la izquierda con 248 y sigue al actor con la cámara. Tras `delay(30)` en 007F, dibuja 151, 152, 153, 154, 155 y 156 en los pasos 243, 246, 249, 252, 255 y 258. Cede también después de 156 y termina en el paso 261.
 
 ## Cierre y reapertura en depuración
 

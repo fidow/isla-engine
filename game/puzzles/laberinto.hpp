@@ -132,6 +132,7 @@ struct Catacombs {
     Direction headFacing=Front;
     int guidePose(L room,const Actor& hero)const{
         if(!equipped)return 0;
+        if(!turnTicks&&searchPose())return searchPose();
         if(room==L::Maze&&turn.action)return turn.action;
         if(!hero.path.empty())return 17;
         int facing=room==L::Maze?indication(hero.pos):Right;
@@ -151,20 +152,46 @@ struct Catacombs {
         headFacing=hero.facing;
     }
     Actor::OverlayTime guideTime(int pose,const Actor& hero)const{
+        if(searchPose()&&!turnTicks)return Actor::OverlayTime::script(searchAge());
         int age=headPose==pose&&headFacing==hero.facing?headTick:0;
         int stride=hero.path.empty()?-1:std::max(0,strideTick);
         return Actor::OverlayTime::script(age,stride);
     }
     // Bit 545 se comparte entre el primer uso (SC107) y la entrada (LS212).
     bool explained=false,emptySearchSeen=false,watchHall=false;
-    int hintDelay=0,stowDelay=0,searchTicks=0;
+    using Clock=isla::ScriptClock;
+    static constexpr int drawTime=Clock::cycles(4),putTime=Clock::cycles(1);
+    // El cero indica que no se busca. El primer paso visible lleva el uno.
+    static constexpr int question=1+Clock::delay(120);
+    static constexpr int sound=question+Clock::delay(48),repeat=sound+Clock::cycles(8);
+    static constexpr int silence=repeat+Clock::cycles(12),nothing=silence+Clock::delay(60);
+    int hintDelay=0,stowDelay=0,searchTicks=0,handTicks=0,turnTicks=0;
     bool searchSound()const{
-        // SC107 01C1 y el bucle de cinco repeticiones en 01DC.
-        return searchTicks==85||(searchTicks>=93&&searchTicks<=101&&searchTicks%2==1);
+        // SC 107, 01C1 y las cinco repeticiones de 01DC.
+        return searchTicks==sound||(searchTicks>=repeat&&searchTicks<repeat+Clock::cycles(10)
+                                    &&(searchTicks-repeat)%Clock::cycles(2)==0);
     }
-    bool handlingGuide()const{return stowDelay||searchTicks;}
+    int searchPose()const{
+        if(handTicks)return 10;
+        if(!searchTicks)return 0;
+        return (searchTicks>=sound&&searchTicks<sound+Clock::cycles(4))||
+               (searchTicks>=repeat&&searchTicks<silence)?10:12;
+    }
+    int searchAge()const{
+        if(handTicks)return handTicks>0?drawTime-handTicks:putTime+handTicks;
+        if(searchTicks>=silence)return searchTicks-silence;
+        if(searchTicks>=repeat){
+            int cycle=std::min(4,(searchTicks-repeat)/Clock::cycles(2));
+            return searchTicks-repeat-cycle*Clock::cycles(2);
+        }
+        if(searchTicks>=sound+Clock::cycles(4))return searchTicks-sound-Clock::cycles(4);
+        if(searchTicks>=sound)return searchTicks-sound;
+        return std::max(0,searchTicks-1);
+    }
+    bool handlingGuide()const{return stowDelay||searchTicks||handTicks;}
     void putAway(){
-        turn={};equipped=false;headPose=headTick=0;strideTick=-1;watchHall=false;hintDelay=stowDelay=searchTicks=0;
+        turn={};equipped=false;headPose=headTick=0;strideTick=-1;watchHall=false;
+        hintDelay=stowDelay=searchTicks=handTicks=turnTicks=0;
     }
     int indication(Point pos,bool moving=false)const{
         if(searching()||pan||moving)return 4;
@@ -179,26 +206,42 @@ struct Catacombs {
         int area=nearest(cliff::scene.map,pos).area;
         return area==8||area==9||area==12;
     }
-    void useGuide(L room,Point pos,Dialogue& text){
-        if(room==L::Cliff&&restricted(pos))return;
-        if(equipped){putAway();return;}
-        equipped=true;
-        if(room==L::Maze){
-            if(!explained)explain(pos,text);
-        }else if(room!=L::HellHall&&room!=L::Cliff)searchTicks=1;
+    void useGuide(L room,Actor& hero,Dialogue&){
+        if(room==L::Cliff&&restricted(hero.pos))return;
+        // SC 107 y 108 giran primero hacia la derecha si se mira a la izquierda.
+        turnTicks=hero.facing==Left?Clock::cycles(3):0;
+        handTicks=equipped?-putTime:drawTime;
+        if(!turnTicks)equipped=true;
     }
-    // El motor avanza a 30 Hz. Las esperas originales se expresan a 60 Hz.
     bool guideStep(L room,Actor& hero,Dialogue& text){
+        if(turnTicks){
+            if(--turnTicks%Clock::cycles(1)==0){
+                hero.facing=isla::WalkCycle::turnToward(hero.facing,Right);
+                if(!turnTicks)equipped=true;
+            }
+            return true;
+        }
+        if(handTicks<0){
+            if(!++handTicks)putAway();
+            return true;
+        }
+        if(handTicks>0){
+            if(--handTicks)return true;
+            if(room==L::Maze){
+                if(!explained)explain(hero.pos,text);
+            }else if(room!=L::HellHall&&room!=L::Cliff)searchTicks=1;
+            return true;
+        }
         if(searchTicks){
             if(!text.empty())return true;
-            if(++searchTicks==61){
-                if(emptySearchSeen)searchTicks=85;
+            if(++searchTicks==question){
+                if(emptySearchSeen)searchTicks=sound;
                 else{
                     emptySearchSeen=true;
                     VillageVisit::say(text,"navigatorSearch");
                 }
-            }else if(searchTicks==135)VillageVisit::say(text,"navigatorNothing");
-            else if(searchTicks>135)putAway();
+            }else if(searchTicks==nothing)VillageVisit::say(text,"navigatorNothing");
+            else if(searchTicks>nothing){searchTicks=0;useGuide(room,hero,text);}
             return true;
         }
         if(room==L::Maze)advanceGuide(hero);
@@ -210,11 +253,11 @@ struct Catacombs {
         }
         if(watchHall&&room==L::HellHall&&hero.pos.x<900){
             watchHall=false;
-            stowDelay=30;
+            stowDelay=Clock::delay(60);
         }
         if(!stowDelay)return false;
         if(!hero.path.empty()){hero.step(8,2);return true;}
-        if(!--stowDelay&&!(room==L::Cliff&&restricted(hero.pos)))putAway();
+        if(!--stowDelay)useGuide(room,hero,text);
         return true;
     }
 
@@ -224,13 +267,13 @@ struct Catacombs {
     WalkMap map;
     isla::RoomWalk movement;
     int blockedTicks=0;
-    bool walking(const Actor& hero)const{return blockedTicks||!hero.path.empty();}
+    bool walking(const Actor& hero)const{return blockedTicks||movement.moving(hero);}
     void resetWalk(Actor& hero){
         movement={};blockedTicks=0;
         hero.path.clear();hero.walkFrame=-1;hero.pausedLayers=0;
         movement.trail.current=movement.trail.destination=walkTarget(map,hero.pos).area;
     }
-    void walk(Actor& hero,Point p){
+    void walk(Actor& hero,Point p,int facing=-1){
         if(movement.trail.current<0)resetWalk(hero);
         auto finish=walkTarget(map,p,movement.trail.destination);
         // BE68 conserva el bit 2 si el actor ya está dando pasos. Cuando
@@ -246,7 +289,7 @@ struct Catacombs {
                 return;
             }
         }
-        movement.go(hero,map,p);
+        movement.go(hero,map,p,facing);
         // B81C mantiene el indicador 8 un ciclo ante una zona sin ruta.
         // La orden de reposo llega en el segundo ciclo sin iniciar la marcha.
         blockedTicks=hero.path.empty()&&finish.point!=hero.pos?isla::ScriptClock::cycles(2):0;
@@ -257,7 +300,11 @@ struct Catacombs {
     }
     void stepWalk(Actor& hero){
         if(blockedTicks){
-            if(!--blockedTicks)hero.tick=0;
+            if(!--blockedTicks){
+                hero.tick=0;
+                // BD0C conserva la orientación del objeto incluso sin ruta.
+                if(movement.approach.arrival>=0)movement.approach.turnTicks=isla::ScriptClock::cycles(1);
+            }
             return;
         }
         movement.step(hero,maze::scene,map);
@@ -661,7 +708,7 @@ struct Catacombs {
         if(order!=Verb::Walk&&id!=538){refusal(text,order);return;}
         if(equipped&&!probeTicks&&target==id){
             if(++progress==6){
-                room=L::Cliff;hintDelay=returnEdge=0;clearSearch();stowDelay=equipped?30:0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
+                room=L::Cliff;hintDelay=returnEdge=0;clearSearch();stowDelay=equipped?Clock::delay(60):0;hero.pos=nearest(cliff::scene.map,{110,96}).point;
                 hero.facing=Right;target=entry=side=0;
             }else enter(hero,room,ownsGuide);
         }else if(id==entry)back(hero,room);
@@ -700,7 +747,9 @@ struct Catacombs {
         if(o)if(auto d=detail(o->id)){
             if(secondary)order=Verb::Look;
             pending=o->id;
-            walk(hero,d->walkToCursor?p:o->approach);
+            // SC 2, 02BF–02D9. La clase 138 camina al cursor. Los demás
+            // detalles usan walkActorToObject con orientación de llegada.
+            walk(hero,d->walkToCursor?p:o->approach,d->walkToCursor?-1:o->facing);
             return;
         }
         if(o){

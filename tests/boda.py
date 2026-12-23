@@ -83,7 +83,7 @@ with sync_playwright() as pw:
     assert crop(street,(157,162,315,171))!=crop(bottle,(157,162,315,171))
     tap(80,110)
     view('rociando',1620)
-    page.wait_for_timeout(2650)
+    page.wait_for_timeout(5700)
     key('Escape')
     direct=view('sin-invitacion')
     page.click('#load')
@@ -98,7 +98,7 @@ with sync_playwright() as pw:
         key(k)
         key('Escape')
         if i<5:prompt('pregunta'+str(i))
-    page.wait_for_timeout(2800)
+    page.wait_for_timeout(5900)
     key('Escape')
     free=view('arco')
     # La conversación y el uso directo dejan la calle libre en el mismo encuadre.
@@ -110,13 +110,13 @@ with sync_playwright() as pw:
     tap(64,92)
     view('puerta',5000)
     tap(160,94)
-    view('iglesia',750)
+    view('iglesia',2600)
     page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso' && window.peak()>0.001",timeout=6000)
     key('Escape')
     prompt('votos')
     key('4')
     key('Escape')
-    page.wait_for_timeout(900)
+    page.wait_for_timeout(2750)
     key('Escape')
     prompt('altar')
     key('1')
@@ -141,7 +141,10 @@ with sync_playwright() as pw:
         with Image.open(root/'assets/backgrounds'/f'{key}.png') as im, Image.open(root/'build'/f'debug-boda-{label}.png') as raw:
             reference=im.convert('RGB').crop((im.width-320,0,im.width,144))
             actual=raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert crop(actual,(5,18,55,67))==crop(reference,(5,18,55,67)),label
+            # En la iglesia, la primera línea del sacerdote alcanza x=48 en y=34.
+            # Comparar el mismo tamaño de fondo debajo de esa línea.
+            rect=(5,41,55,90) if label=="iglesia" else (5,18,55,67)
+            assert crop(actual,rect)==crop(reference,rect),label
     assert not errors,errors
     browser.close()
     print('OK muelle, calles, invitación, iglesia y altar')

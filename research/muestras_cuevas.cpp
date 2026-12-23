@@ -1,0 +1,233 @@
+// Sonda para research/tiempos_cuevas.py. Usa los objetos y acciones del juego real.
+#include "game/partida.hpp"
+#include <iostream>
+
+using namespace lookout;
+using namespace lookout::departure;
+
+static bool detail(){
+    Catacombs maze;
+    Point start,click,target;
+    int area,face,id;
+    if(!(std::cin>>maze.left>>maze.right>>id>>start.x>>start.y>>area>>click.x>>click.y
+                 >>target.x>>target.y>>face))return false;
+    maze.side=click.x>=320;
+    maze.rebuild();
+    const auto* d=maze.detail(id);
+    if(!d)return false;
+    Actor hero{guybrush,start,Left};
+    maze.movement.trail.current=maze.movement.trail.destination=area;
+    Actions actions;
+    actions.selected=Verb::Look;
+    int pending=0;
+    Verb order;
+    maze.click({click.x-320*maze.side,click.y},Location::Maze,hero,pending,order,actions);
+    if(pending!=id||order!=Verb::Look)return false;
+    Point raw=d->walkToCursor?click:d->object.approach;
+    if(raw!=target||face!=(d->walkToCursor?255:d->object.facing))return false;
+    auto projected=nearest(maze.map,raw).point;
+    int count=0;
+    do{
+        for(int tick=0;tick<3;++tick)maze.stepMaze(hero,pending);
+        if(++count==512)return false;
+    }while(maze.walking(hero));
+    Dialogue text;
+    auto accepts=[&](Point p){
+        text.clear();maze.inspect(*d,Verb::Look,p,text);
+        return !text.empty()&&text.current().text!=lines.at("mazeTooFar").front();
+    };
+    std::cout<<projected.x<<' '<<projected.y<<' '<<hero.pos.x<<' '<<hero.pos.y<<' '<<hero.facing
+             <<' '<<count<<' '<<accepts(hero.pos);
+    for(int delta:{15,16,17})std::cout<<' '<<accepts({projected.x+delta,projected.y-delta});
+    std::cout<<'\n';
+    return true;
+}
+
+static void portrait(){
+    int mode,steps,stop;
+    isla::ScriptRandom seed;
+    std::cin>>mode>>steps>>stop>>seed.first>>seed.second;
+    NavigatorEyes g;
+    g.random=seed;
+    g.watch(mode==101?2:mode==137?4:-1);
+    for(int tick=0;tick<steps;++tick){
+        if(tick)g.eyes(stop>=0&&tick>=stop);
+        std::cout<<g.gaze<<' '<<g.fixed<<' '<<g.random.first<<' '<<g.random.second<<'\n';
+    }
+}
+
+static void handover(){
+    for(int choice:{1,2}){
+        NavigatorTalk nav;
+        Dialogue text;
+        nav.memory=nav.Met|nav.Asked;
+        nav.pleas=choice==1?3:0;nav.threats=choice==2?3:0;
+        nav.begin(text,Location::Cliff);
+        text.clear();
+        nav.choose(choice,text);
+        nav.advance(text);
+        if(choice==2)std::cout<<text.current().duration<<'\n';
+        text.clear();
+        for(int tick=0;tick<=78;++tick){
+            nav.step(text);
+            std::cout<<nav.visibleGaze()<<' '<<(nav.handover>=nav.bareAt)<<' '<<nav.allowed()<<' '<<nav.portrait<<'\n';
+        }
+    }
+}
+
+static void lights(){
+    CaveLighting state;
+    for(int tick=0;tick<72;++tick){
+        state.step(Location::Maze,160);
+        std::array<isla::Color,256> palette{};
+        for(int n=0;n<256;++n)palette[n]=n;
+        state.apply(palette.data());
+        for(int n:{3,2,10,1,9,11})std::cout<<palette[n]<<' ';
+        std::cout<<'\n';
+    }
+}
+
+static void magnet(){
+    Actor hero{guybrush,{181,116},Left};
+    Location room=Location::CaptainRoom;
+    Dialogue text;
+    MagnetPuzzle puzzle;
+    puzzle.finish(hero,room,759,Verb::Use,800,text);
+    for(int t=0;t<=63;++t){
+        auto pos=puzzle.keyPosition();
+        std::cout<<puzzle.key<<' '<<pos.x<<' '<<pos.y<<'\n';
+        puzzle.step(hero,text);
+    }
+}
+
+static void bob(){
+    for(auto g:{RootReturn::DropHead,RootReturn::DropAfterFive}){
+        Dialogue d;
+        RootReturn::ghost(d,g==RootReturn::DropHead?"0024":"01E7",false,g);
+        for(int t=0;t<=42;++t){
+            std::cout<<RootReturn::headFrame(d)<<'\n';
+            d.step();
+        }
+    }
+    std::cout<<BobIdle::rest<<' '<<BobIdle::drop<<'\n';
+}
+
+static void head(){
+    for(bool seen:{false,true}){
+        Catacombs maze;maze.emptySearchSeen=seen;
+        Dialogue text;
+        Actor hero{guybrush,{410,128},Right};
+        maze.useGuide(Location::Village,hero,text);
+        for(int tick=0;tick<=210;++tick){
+            const auto pose=maze.guidePose(Location::Village,hero);
+            std::cout<<tick<<' '<<pose<<' '<<maze.searchSound()<<' '<<maze.equipped
+                     <<' '<<!text.empty()<<' '<<maze.guideTime(pose,hero).frame<<'\n';
+            if(!maze.handlingGuide())break;
+            bool end=maze.searchTicks==maze.nothing;
+            text.clear();
+            maze.guideStep(Location::Village,hero,text);
+            // SC 108 arranca en el ciclo de WaitForMessage que observó el final.
+            if(end&&maze.handTicks<0)--tick;
+        }
+    }
+}
+
+static void cliffRoutes(){
+    RootReturn::RescueWalk r;
+    auto run=[](isla::RoomWalk& w,Actor& a){
+        for(int count=0;w.moving(a)&&count<80;++count){
+            for(int t=0;t<3;++t)w.step(a,cliff::scene);
+            std::cout<<a.pos.x<<' '<<a.pos.y<<' '<<a.facing<<'\n';
+        }
+    };
+    r.arrive(false);run(r.approach,r.herman);
+    r.turnBack();run(r.approach,r.herman);run(r.follow,r.bob);
+    r.arrive(true);run(r.approach,r.herman);
+    auto h=Actor{guybrush,{87,98},Left};
+    r.player.reset(h,cliff::scene);r.player.go(h,cliff::scene,r.exit(),Left);run(r.player,h);
+}
+
+static void crewRoutes(){
+    auto h=Actor{guybrush,{124,98},Left};
+    auto room=lookout::Location::Cliff;
+    Dialogue text;
+    auto sample=[&](const RootReturn& r,int tag,int cycle){
+        std::cout<<tag<<' '<<cycle;
+        auto& crew=r.crew;
+        for(auto* member:{&crew.carla,&crew.otis,&crew.meathook,&crew.bob}){
+            const auto& a=member->actor;
+            if(member->present)std::cout<<' '<<a.pos.x<<' '<<a.pos.y<<' '<<a.facing;
+            else std::cout<<" -1 -1 -1";
+        }
+        std::cout<<' '<<h.pos.x<<' '<<h.pos.y<<' '<<h.facing<<'\n';
+    };
+    for(bool invited:{false,true}){
+        RootReturn r;
+        text.clear();r.resumeCrew(h);
+        for(int tick=0;tick<=150;++tick){
+            if(tick)r.step(h,room,text);
+            if(!invited&&tick%3==0)sample(r,0,tick/3);
+            if(r.phase==RootReturn::Welcome)break;
+        }
+        if(r.phase!=RootReturn::Welcome)throw std::runtime_error("La tripulación no llegó al acantilado");
+        r.invited=invited;
+        text.clear();r.start(RootReturn::Depart);
+        for(int tick=0;tick<=180;++tick){
+            r.step(h,room,text);
+            if(tick%3==0)sample(r,1+int(invited),tick/3);
+            if(r.phase==RootReturn::PartFour)break;
+        }
+        if(r.phase!=RootReturn::PartFour)throw std::runtime_error("No se terminó la salida de la tripulación");
+    }
+}
+
+static void layers(const Actor& actor){
+    for(int cell:actor.sampleLayers(actor.costume))if(cell>=0)std::cout<<cell<<' ';
+    std::cout<<-1<<'\n';
+}
+
+static void spray(){
+    Wedding wedding;
+    wedding.start(Wedding::StreetExit);
+    Actor hero{guybrush,{268,128},Left};
+    for(wedding.tick=1;wedding.tick<Wedding::streetEnd;++wedding.tick){
+        layers(wedding.streetHero(hero));
+        if(wedding.tick>=Wedding::guestHit&&wedding.tick<Wedding::guestGone)
+            layers(wedding.streetVisitor(0));
+    }
+}
+
+static void sinking(){
+    bool sunk=false;
+    for(int pass=0;pass<2;++pass){
+        BoulderShot shot;
+        Actor hero{guybrush,{95,137},Right};
+        Dialogue text;
+        shot.impact(text,sunk,false);
+        for(int tick=0;tick<100;++tick){
+            bool showing=shot.phase==BoulderShot::Sink||shot.phase==BoulderShot::Splash;
+            std::cout<<sunk<<' '<<shot.sound<<' '<<showing<<' '<<!text.empty()<<'\n';
+            if(!showing)break;
+            layers(shot.impactActor());
+            shot.step(hero,text,sunk,false);
+        }
+    }
+}
+
+int main(){
+    std::string action;
+    while(std::cin>>action){
+        if(action=="detail"){if(!detail())std::cout<<"invalid\n";}
+        else if(action=="gaze")portrait();
+        else if(action=="handover")handover();
+        else if(action=="lights")lights();
+        else if(action=="magnet")magnet();
+        else if(action=="bob")bob();
+        else if(action=="head")head();
+        else if(action=="cliff")cliffRoutes();
+        else if(action=="crew")crewRoutes();
+        else if(action=="sinking")sinking();
+        else if(action=="spray")spray();
+        else return 1;
+    }
+}

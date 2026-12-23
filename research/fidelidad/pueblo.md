@@ -1,0 +1,149 @@
+# Mêlée, la consulta, la cárcel y el muelle
+
+Las referencias R corresponden a las líneas de [ROADMAP.md](../../ROADMAP.md) en la revisión `729719a`. La prueba separa las instrucciones originales, el resultado que produce el motor y las observaciones en navegador. El alcance es el de los casos de esta tabla.
+
+| Referencia | Comprobación | Resultado |
+| --- | --- | --- |
+| R51 | Vertido en la cárcel y efecto 47 | [Corregido y probado](#callejón-y-cárcel). Se miden las capas del traje y las órdenes del efecto. [El informe sonoro](sonidos.md) distingue la duración audible. |
+| R53 | Gesto y efecto de las dos puertas interiores | [Comparados y coincidentes](#puertas-y-consulta-vudú). Los efectos se miden en [sonido](sonidos.md). |
+| R67 | Escalera, salida, paleta y variante sin disco fijo | [Corregido y probado](#cuerda-aire-y-salida-del-agua). Ambas ramas se midieron en la copia. Isla usa la de disco fijo. |
+| R107 | Entrada en el retrato, frases y reanudación | [Corregido y probado](#retrato-de-la-gobernadora). Se midieron dos órdenes de ejecución del parpadeo. |
+| R137 | Despedidas de Otis | [Corregidas y probadas](#callejón-y-cárcel). Se verificaron los puntos de aproximación, las distancias y las pausas de los giros. |
+| R147 | Pausas, reaparición e interrupciones | [Corregidas y probadas](#puertas-y-consulta-vudú). Se ejecutaron 23 pausas y tres destinos de Escape. |
+| R153 | Acercamiento del sheriff y regreso de Otis a la mirilla | [Corregidos y probados](#callejón-y-cárcel). Se compararon los 46 ciclos del sheriff con escala y profundidad de sala. |
+| R155 | Capas de los caniches y ritmo de los ladridos | [Corregidos y probados](#mansión-y-caniches). Se midieron 96 ciclos de reposo y las cuatro acciones de comida. |
+| R157 | Intervenciones, animaciones y llamadas de la sala 53 | Las dos búsquedas y el resto de llamadas se detallan en [el despacho](despacho.md). |
+| R161 | Coordenadas de la cuerda y cadencia del aire | [Corregidas y probadas](#cuerda-aire-y-salida-del-agua). Se midieron las 14 cabeceras y los cambios de paleta y elevación. |
+| R163 | Giros, superposición y voces de los paseantes | [Corregidos y probados](#fauna-y-paseantes). Se cotejaron 72 combinaciones de profundidad y 15 páginas. |
+| R187 | Luces de la iglesia y música | [Corregidas y probadas](#iglesia). La comparación de la música está en [sonido](sonidos.md). |
+| R189 | Encuentro inicial, gestos y estado compartido del sheriff | [Corregido y probado](#callejón-y-cárcel). Las pruebas de ambas salas incluyen reentrada y restauración. |
+
+## Reproducción
+
+En PowerShell para desarrolladores de Visual Studio, desde la raíz y con Python 3, Unicorn y Pillow. Solo las sondas de investigación leen los discos situados en `MONKEY/` y los listados de `src/salas/`.
+
+```powershell
+New-Item -ItemType Directory -Force build/pueblo_recursos | Out-Null
+python -B tools/recursos.py build/pueblo_recursos/recursos.hpp
+cl /nologo /EHsc /std:c++20 /utf-8 /bigobj /Od /I. /Ibuild/pueblo_recursos tests/pueblo.cpp /Fo:build/pueblo_qa.obj /Fe:build/pueblo_qa.exe /link /STACK:8388608
+cl /nologo /EHsc /std:c++20 /utf-8 /bigobj /Od /I. /Ibuild/pueblo_recursos tests/isla.cpp /Fo:build/pueblo_isla.obj /Fe:build/pueblo_isla.exe /link /STACK:8388608
+python -B research/reloj_pueblo.py --comparar build/pueblo_qa.exe
+build/pueblo_qa.exe
+build/pueblo_isla.exe
+```
+
+[La sonda](../reloj_pueblo.py) y [la salida de prueba de Isla](../../tests/reloj_pueblo.hpp) coinciden en **430 registros**. Al omitir `--comparar` se imprimen las filas de referencia. Para ver por separado el resultado de Isla se usa `build/pueblo_qa.exe --reloj-pueblo`.
+
+| Registros | Qué se compara |
+| ---: | --- |
+| 35 | Páginas de texto. Duración, posición, tinta, número de píxeles y firma FNV de las parejas índice de color y coordenada lineal. |
+| 1 | Máscaras de las velas durante 24 ciclos. |
+| 2 | Cambio de puerta y devolución de control al abrir y cerrar. |
+| 2 | Cronología del aire y 86 alturas. |
+| 92 | Capas visibles en 58 ciclos de los caniches comiendo y 34 del vertido. |
+| 15 | Instante, posición y color de cada respuesta de los perros. |
+| 4 | Paleta del traje del buceador. La última fila cubre cada ciclo de los destellos y el comienzo de la flotación. |
+| 72 | Orden de dibujo de la sala 42 según altura, banco de peces, paseantes y cuerda. |
+| 11 | Posiciones y orientación en cada ciclo de 11 tramos de marcha. |
+| 4 | Tramos de marcha del sheriff en la cárcel. Posición, orientación, zona, escala y plano en los 46 ciclos. |
+| 192 | 96 ciclos de las tres antorchas y 96 de los cinco guiones de reposo de los caniches. |
+
+**Comparación directa.** El reloj recibe 24 pulsos por ciclo, equivalentes a 6 unidades de guion o 3 pasos de Isla a 30 Hz. Un retardo vence cuando el contador se hace negativo. Se ejecutan el reloj original en 03E8 y el despachador en 649C. La sonda coloca en memoria los guiones del disco, registra las órdenes en 6526 y evita las instrucciones ajenas a cada tramo, por ejemplo el acceso al hardware y las esperas que dependen de la entrada del jugador. Las pruebas de capas, VGA, marcha y orden de actores llaman por separado a las rutinas originales correspondientes. Un reloj regular permite medir ciclos lógicos. No determina los milisegundos de una máquina física ni el tiempo de acceso al disco.
+
+**Pruebas del motor.** [Pueblo](../../tests/pueblo.cpp) e [Isla](../../tests/isla.cpp) se ejecutaron también sin argumentos. Comprueban las rutas jugables, las ramas, los límites del contador y los guardados. Las pruebas web citadas usan Chromium con Playwright y el servidor de desarrollo en `http://127.0.0.1:8138/`. Sus capturas locales quedan en `build/`.
+
+## Puertas y consulta vudú
+
+- En OC 381 de la sala 29 y OC 401 de la 30 la apertura cambia a la pose 10 en el paso 3, modifica la puerta en el 9 y devuelve el control en el 12. El cierre tarda 6. La [puerta interior](../../game/objects/puerta.hpp) comparte la secuencia. [Puerta vudú](../puerta_vudu.md) explica los dos lados.
+- LS 200 cede dos veces alrededor del centrado. Son 6 pasos de cámara y 33 de espera tras el paseo opcional. EN 35, 0157, también espera 33 al salir. [La prueba web de la puerta](../../tests/puerta_vudu.py) localiza la hoja en la posición efectiva de cámara y observó la secuencia 452 abierta, 381 abierta, 381 cerrada en (122,106), reapertura y cierre exterior.
+- En [la consulta](../../game/rooms/vudu.hpp) se ajustaron las 23 pausas de LS 210. Los retardos 20, 30, 60, 120 y 180 dan 12, 18, 33, 63 y 93 pasos. Los de 036E y 0577 separan el apellido y la respuesta sobre el precio. Se usa el estado de las tres pruebas, incluso si todavía no se ha recibido la carta.
+- Se ejecutaron los cuatro tramos 090C, 0BCA, 0DB0 y 12E4 colocando al padre en las ranuras 1, 2 y 3. Con el padre primero duran 25, 31, 26 y 37 ciclos. En el ascenso y el descenso los azules comienzan en 6 y 15 y duran 4 ciclos. En la desaparición el verde comienza en 26 y la vidente se oculta en 28. En la reaparición comienza en 21 y la vidente aparece en 23.
+- La rutina original de Escape en 11B0 conduce de 08D2 a 0BCA, de 0DB0 a 12E4 y de 0DDF a 07BF. Se corrigió el estado final de cada salto. El primero conserva la primera visión, el segundo completa la segunda y el tercero devuelve a la vidente para la despedida breve. [Visiones](../../tests/visiones.py) y [regreso](../../tests/meathook.py) comprueban la escena, el fin del movimiento y el guardado.
+
+**Límite.** Con el padre detrás de los hijos los mismos tramos duran 24, 29, 25 y 35 ciclos. El segundo azul puede adelantarse un ciclo. Isla utiliza el orden del padre primero. Sin una instantánea completa de las ranuras de una partida concreta no se puede atribuir a todas las rutas uno de esos órdenes. Las interrupciones se comparan por destino y resultado, sin cotejar cada imagen de una esfera interrumpida a media altura.
+
+## Retrato de la gobernadora
+
+La entrada de SC 116 en 0038–003A ocupa 6 pasos. En 0061, 01B5, 0313, 051F, 057F, 05D0 y 0743 el hijo LS 200 dibuja cuatro estados en los ciclos 1–4 y termina en el 10. El padre anterior a su hijo retoma la conversación en el 11. Se ajustaron los 33 pasos del parpadeo, los 36 de la sonrisa y los 6 de relajación. Cuando el hijo ya se ha ejecutado antes que el padre en ese ciclo, la reanudación es a los 30 pasos. Esta variante depende del orden de ranuras descrito arriba.
+
+Se ejecutó el trazador VGA con la fuente 1 y las 20 páginas de Elaine en el retrato, incluidas las cinco explicaciones. [El diálogo de Isla](../../game/cinematics/gobernadora.hpp) calcula las líneas desde (80,8) y descuenta los espacios convertidos en saltos. La primera página dura 69 pasos. La siguiente, con filas de 31 y 4 caracteres, dura 84. Las 20 firmas coinciden. [La prueba web](../../tests/gobernadora.py) ejercita las cinco excusas y el regreso al vestíbulo. Las respuestas elegidas por el jugador y la transición completa desde la sala anterior se comprobaron en el motor. La comparación VGA empieza en la sala 23 y no incluye la latencia de carga de la imagen.
+
+## Mansión y caniches
+
+Los cambios de [LS 201](../mansion.md) se producen en los pasos 18, 54, 87, 120, 183, 228, 261 y 264. Sin condimento los cinco canales se reanudan en el 183. Con el pétalo comienza la acción 13, se desbloquea el paso en 228 y aparece el cartel. La rutina de trajes confirmó las celdas de cada capa visible durante 11 ciclos de la acción 9, 11 de la 10, 21 de la 11 y 15 de la 13. El comando de contador 7B oculta la capa mientras está activo.
+
+La prueba ejecuta cinco instancias de LS 202 en paralelo con sus duraciones originales y compara las capas durante 96 ciclos. Los 21 valores posibles del retardo variable de reposo dan 4, 5, 6 o 7 ciclos. Se corrigió el reloj y se guarda el estado de los dos registros de azar, los cinco canales y sus esperas. Al leer el formato anterior con una semilla se preserva el estado visible y se convierte el contador. Ese formato no contenía el segundo registro para reconstruir los sorteos posteriores.
+
+LS 204 espera la lectura de cinco caracteres de `Woof.` y emite 15 respuestas separadas por 6 pasos. Con los registros iniciales y el guion aislado, la primera cae en (64,108) y la última en (102,97), ambas con tinta 15. La secuencia de sorteos de una visita concreta depende también de los otros guiones activos. [Mansión web](../../tests/mansion.py) comprueba el movimiento, las respuestas, el aviso y el regreso con los perros dormidos. La animación se contrasta por índices de celda de todas las capas, sin comparar los colores de un fotograma compuesto de toda la sala.
+
+## Callejón y cárcel
+
+**Comparación directa.** Al ejecutar `walkActorToActor` se capturaron las metas antes y después de la proyección en la sala. Se repitieron además tramos completos con el reloj de marcha, orientaciones conocidas y escala 255.
+
+| Guion, desplazamiento | Estado de partida | Resultado |
+| --- | --- | --- |
+| 32 LS 200, 02B9 | Sheriff en (150,134) y Guybrush en (200,134) | El sheriff se acerca hasta (175,134). |
+| 31 LS 202, 0F47 | Sheriff en (262,120) y Guybrush en (90,128) | El sheriff se queda a 50 en (140,128). |
+| 31 LS 208, 0062 | Guybrush en (98,127) y Otis en (150,136) | Guybrush va a (125,136). Se corrigió la Y anterior de 127. |
+| 31 LS 208, 0182 | Otis en (150,136) y Guybrush en (125,136) | Otis se aparta hasta (170,136), a 45. |
+
+- En [el callejón](../../game/cinematics/callejon.hpp) se ajustó la pausa de 18 pasos antes de caminar en paralelo. Se sustituye el primer destino del sheriff al acabar el avance de Guybrush. La aproximación 150→175 a velocidad (8,2) dura cuatro ciclos, el retroceso 175→125 dura siete y salir desde 125 dura dieciséis. La advertencia se produce dos ciclos después de girar y la frase final un ciclo después de volverse Guybrush.
+- En [la cárcel](../../game/rooms/carcel.hpp) se ajustaron las tres cesiones al entrar, las dos de la advertencia y las cuatro que preceden a la recuperación de la mirilla. El regreso de Otis de (15,118) a (54,125) ocupa cinco ciclos con escala fija. Al girar, la mirilla aparece un ciclo después y la acción 10 dura tres ciclos antes de las acciones 12 y 13.
+- El sheriff se dibujaba a escala 255 delante de la puerta. Se ejecutó `putActor` de LS 202, 0EDA, y se comprobó que la posición inicial (289,116) se proyecta en (288,117) con escala 194 y plano 1. Los cuatro trayectos de LS 202 y 209 duran 5, 18, 18 y 5 ciclos con las zonas BX y la tabla SA de la sala. En (262,120) la escala es 207. Junto al protagonista en (140,128) es 242. En ambas posiciones se aplica el plano 0. La salida por (294,116) recupera el plano 1 con escala 190. El motor reproduce los cuatro tramos completos y usa el plano al dibujar.
+- En SC 67 se contrastaron capa por capa las acciones 3, 6 y 7 del traje 47. Los ciclos 0–19 del vertido llegan hasta la parada del efecto. En el 20 aún se ve la última celda de líquido y en el 21 desaparece. Se corrigió la supresión anticipada. Las dos celdas ordenan el efecto 47 en el paso 15 y lo detienen en el 60. El intervalo programado es 45 pasos. Véase [medición de efectos](medidas.md).
+- Con promesa, SC 67 hace caminar a Otis por (150,136) y (200,136), deja a Guybrush en (128,127) y programa 33 pasos antes de la última vuelta. Sin promesa se ejecuta LS 208. Hay cinco ciclos antes del acercamiento, 33 pasos de reflexión, seis tras la vuelta de Otis y 33 más tres antes de la reacción final. Las dos salidas se probaron con Dar y Usar. Dar añade la exclamación y cambia la espera posterior a la corrosión de 63 a 18 pasos.
+
+**Pruebas funcionales.** `checkJailVisit` cubre las cuatro respuestas, la salida anticipada y una visita después de encontrarse en el callejón. El encuentro queda compartido mediante `encounter.met` y la marca `ALLEY`. Se verificó que el encuentro en la cárcel evita la presentación posterior y que despedirse antes conserva el encuentro pendiente. [Callejón](../../tests/callejon.py), [intercambio de Otis](../../tests/carcel.py) y [grog](../../tests/grog.py) prueban el regreso, la carga, las dos puertas y las dos despedidas en navegador.
+
+**Límite.** El ensayo del pasillo reproduce la primera presentación del sheriff con Guybrush en (90,128). Utiliza el actor de la primera ranura para ejecutar las órdenes de movimiento del actor 9 y conserva las zonas al cambiar de tramo. La sincronía de estas acciones con la desaparición de cada frase depende del instante en que se avanza el texto. La entrada de la sala 34 se prueba con el recorrido del motor. No hay una captura original sincronizada de la llamada fuera del callejón.
+
+## Cuerda, aire y salida del agua
+
+En la sala 42 se ejecutó LS 204 en 0013 con la zona 0 cerrada, igual que hace EN en 00C6. Los **14 resultados de getActorX** se agrupan en la tabla. Y vale 128 en todos los casos. Un clic sobre suelo sin objeto sigue guardando la X del ratón.
+
+| Objetos | X del destino de la cuerda |
+| --- | ---: |
+| 587–591, 944, 945 | 74 |
+| 586 | 137 |
+| 585, 946–950 | 184 |
+
+- La escalera 585 tenía una aproximación de 292. Se corrigió su proyección cuando el héroe sigue atado. La prueba de marcha verifica todas las coordenadas del trayecto de (150,130) a (74,128) a velocidad (4,2) en 19 ciclos.
+- El contraste estático de 0O, SC 2 en 029F–02EF y 0395, OC 586 en 002C y LS 203 en 0002–0026 demuestra que la orden de recoger el ídolo espera a que el actor llegue. Se corrigió el inicio prematuro de la liberación de la cuerda, la interrupción de los paseantes y la parada del reloj del aire. La prueba nativa cubre la cancelación, el aviso durante el trayecto y el ahogamiento a un paso de agotar el aire.
+- [El reloj del aire](../../game/cinematics/aire.hpp) cambia en los pasos 14 403, 16 206, 17 109, 17 562 y 18 015. Después hay doce cambios de color separados por nueve pasos, tres pasos de pose 5 y apertura del panel en el 111. Coinciden los índices 4 y 12 de la paleta con las instrucciones originales. La primera subida y un ciclo completo de flotación coinciden en 86 muestras. Cada pulsación sobre el panel persiste 33 pasos.
+- LS 203 tarda 27 pasos en levantar el ídolo y dos periodos de 18 al reponer la espada. [La escalada y la salida](../salida_agua.md) se probaron en la copia poniendo `VAR_FIXEDDISK` a 1 y a 0. En 42 LS 200, 0065–0082, la escalada dura 8 o 0 ciclos. En 83 LS 201, 0037–0073, y LS 203, 0059–0095, emerger dura 4 o 0 ciclos. Ambas rutas acaban en (245,121). [Salida web](../../tests/salida_agua.py) confirma el inventario y el regreso al muelle.
+
+**Límite.** Isla incorpora los recursos al compilar y reproduce la variante con disco fijo. No hay un modo de intercambio de disquetes que permita ejecutar la otra rama en el motor. En la copia se varió el indicador al llegar a la bifurcación, sin simular lecturas físicas. Las muestras de color son asignaciones de paleta, sin captura de la señal analógica VGA.
+
+## Fauna y paseantes
+
+La [superficie y los peces](../../game/cinematics/fauna.hpp) avanzan en ciclos de tres pasos. Las acciones 3 y 4 del giro de LS 206 duran tres ciclos cada una. Los cuatro retardos variables de LS 207 duran 11, 21, 31 y 41 ciclos. Se corrigió la velocidad inicial y regular de los peces y se sustituyó el redondeo por el avance con resto de 16 bits fraccionarios.
+
+La rutina original B83E–B8B4 y `Fall::waterOrder` coinciden en **72 composiciones**. Se combinaron tres alturas para cada pez, con y sin banco, con y sin paseantes y con y sin cuerda. En los empates interviene el número de actor. La cuerda se ordena con Y igual a 144 antes de aplicar la elevación de 15. Las imágenes de los objetos retirados se aplican antes de los personajes. [Fauna web](../../tests/fauna.py) encontró las cinco olas y cuadros de los trajes 61, 62 y 64.
+
+[Los dos paseantes](../../game/cinematics/paseantes.hpp) entran en el paso 2703. Con las trayectorias de LS 208 llegan a 170 y 190 en 25 y 21 ciclos. La pausa de 180 unidades dura 93 pasos. Los tiempos a la velocidad inicial de las 15 páginas son `90 111 36 57 54 60 57 93 90 66 72 48 81 48 48`. Se corrigió el centrado del texto en (160,8). La prueba de interrupción cubre los dos lados de X igual a 30 en los pasos 20 y 21 del acercamiento.
+
+**Límite.** LS 203 consulta LS 208 al ejecutar la recogida del ídolo. El momento exacto al compartir la pantalla con una frase del protagonista depende de la entrada, de la caminata y del mensaje activo. Se midieron las páginas separadas y las dos salidas. No se reprodujo ese solapamiento en una sesión original interactiva ni se determinó qué guion tiene prioridad si el último paso y el agotamiento del aire coinciden en el mismo ciclo. Isla da prioridad a la llegada. La velocidad de los giros y el orden de dibujo se verificaron con estados controlados. La secuencia de posiciones aleatorias durante una visita completa sigue dependiendo de la historia del generador.
+
+## Iglesia
+
+En [la visita temprana](../iglesia-temprana.md), LS 200 de la sala 78 ejecuta ocho sorteos por ciclo. La primera tanda es `823 834 837 821 830 832 836 837`. El valor 837 carece de imagen y conserva el estado anterior. Tras 192 órdenes coinciden las 24 máscaras de luces con el mismo estado inicial del generador. Se corrigió el ritmo a tres pasos por iteración.
+
+Se guardan la máscara, la fase y el estado compartido de azar. Al volver a la calle, la visita persiste aunque se cierre la puerta. Se corrigió el rechazo de esas partidas antes del entrenamiento. La prueba nativa compara 36 pasos tras cargar y admite partidas sin el sufijo nuevo. [Iglesia web](../../tests/iglesia.py) comprobó carga, música y ambas salidas. La medida del tema AD 103 figura en [sonido](sonidos.md).
+
+## Comprobaciones de los recursos
+
+Estas órdenes cotejan la estructura de los guiones, datos y textos con la copia local. `reloj_adivina.py` ejecuta además la postura y los sorteos de los cuatro menús. Los ensayos se ejecutaron con resultado correcto.
+
+```powershell
+python -B research/carcel.py --check --comparar
+python -B research/grog.py --check --comparar
+python -B research/muelle.py --check --comparar
+python -B research/gobernadora.py
+python -B research/iglesia.py
+python -B research/luces_carcel.py
+python -B research/mansion.py --check
+python -B research/puerta_vudu.py
+python -B research/reloj_adivina.py
+python -B research/salida_agua.py
+python -B research/vudu.py
+```

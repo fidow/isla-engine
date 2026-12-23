@@ -108,6 +108,30 @@ def parse_caves(output, catalog):
     return results
 
 
+def parse_guides(output, routes):
+    """Registra las pistas leídas durante la partida, aparte de los casos preparados."""
+    result, samples = {}, []
+    for line in output.splitlines():
+        if line.startswith('PISTA '):
+            if not re.fullmatch(r'PISTA [0-9]+ [0-3] [01]', line):
+                raise ValueError(f'Formato de pista inválido en {line}')
+            tick, side, query = map(int, line.split()[1:])
+            if samples and tick <= samples[-1][0]:
+                raise ValueError(f'Pista fuera de orden en {line}')
+            samples.append((tick, side, query))
+        elif line.startswith('OK regreso con '):
+            ending = line.removeprefix('OK regreso con ')
+            events = routes[ending]
+            if not samples or any(next((room for t, room in reversed(events) if t <= tick), None) != 39
+                                  for tick, _, _ in samples):
+                raise ValueError(f'Faltan pistas o se leyeron fuera del laberinto con {ending}')
+            result[ending] = samples
+            samples = []
+    if samples or tuple(result) != ENDINGS:
+        raise ValueError('Faltan las dos series de pistas')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('executable', type=Path, help='Ejecutable nativo prueba_recorrido')
@@ -122,6 +146,7 @@ def main():
     if ('VIDEO EGA' in output.splitlines()) != args.ega:
         raise ValueError('El ejecutable no confirmó el modo de vídeo')
     routes = parse(output, names)
+    guides = parse_guides(output, routes)
     catalog = cave_catalog()
     caves = parse_caves(output, catalog)
     if args.web:
@@ -129,6 +154,8 @@ def main():
         web_output = '\n'.join(run(args.web.resolve(), ega=args.ega))
         web = parse(web_output, names)
         web_caves = parse_caves(web_output, catalog)
+        if parse_guides(web_output, web) != guides:
+            raise ValueError('Difieren las pistas leídas en nativo y web')
         for ending, events in routes.items():
             if events != web[ending]:
                 raise ValueError(f'Difieren los ciclos o las ubicaciones del regreso con {ending}')
@@ -138,6 +165,10 @@ def main():
         print('Coinciden las ubicaciones, los ciclos y las pruebas de cuevas en nativo y web.')
     visited, edges = set(), set()
     for ending, events in routes.items():
+        samples = guides[ending]
+        vertical = [sum(side == direction for _, side, _ in samples) for direction in (2, 3)]
+        print(f'Pistas con {ending} · {vertical[0]} de frente, {vertical[1]} de espaldas, '
+              f'{sum(query for _, _, query in samples)} consultas al inventario')
         rooms = [room for tick, room in events]
         visited.update(rooms)
         edges.update(zip(rooms, rooms[1:]))
@@ -163,6 +194,7 @@ def main():
     if args.json:
         data = dict(locations=names, routes=routes, web_compared=bool(args.web),
                     forest_connections=len(paths), forest_missing=missing,
+                    guides=dict(columns=['tick', 'side', 'query'], cases=guides),
                     caves=dict(pairs=pairs, entries=len(caves), crossings=crossings,
                                doors=len(caves)-crossings,
                                columns=['left', 'right', 'entry', 'target', 'progress'],

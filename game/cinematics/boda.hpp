@@ -1,15 +1,20 @@
 #pragma once
 #include "engine/core/random.hpp"
+#include "engine/animation/walk.hpp"
 #include "game/cinematics/desenlace.hpp"
 
 namespace lookout::departure {
 // LF 78, LS 200. Las ocho posiciones conservan el último dibujo elegido.
 struct ChurchLights {
-    unsigned seed=7819;
+    isla::ScriptRandom ceremony;
     unsigned flames=0;
-    void step(){
+    int wait=0;
+    void step(){step(ceremony);}
+    void step(isla::ScriptRandom& draw){
+        if(wait){--wait;return;}
+        wait=isla::ScriptClock::cycles(1)-1;
         for(int i=0;i<8;++i){
-            unsigned tile=isla::drawSeeded(seed,17);
+            unsigned tile=draw(17);
             if(tile==16)continue; // El archivo de esta sala termina en 836.
             unsigned bit=1u<<(tile%8);
             flames=tile<8?flames&~bit:flames|bit;
@@ -25,42 +30,57 @@ struct ChurchLights {
 // LF 78, LS 203. El invitado cruza mientras se puede contestar.
 struct ChurchExit {
     Point pos=church::approach820;
+    isla::Stride leg;
     int age=-1;
     bool visible()const{return age>=0&&pos!=church::approach819;}
     void step(bool ready){
-        if(age<0){if(ready)age=0;return;}
-        if(!visible())return;
-        Actor guest{pierGhost,pos,Left,{church::approach819}};
-        guest.step(16,4);
-        pos=guest.pos;
-        ++age;
+        if(age<0){
+            if(!ready)return;
+            leg.begin(pos,church::approach819,{16,4});
+        }else if(!visible())return;
+        if(++age%isla::ScriptClock::cycles(1)==0){
+            auto& room=church::scene;
+            auto& area=room.map.areas.at(nearest(room.map,pos).area);
+            pos=leg.advance(pos,room.actorScale(area,pos.y));
+        }
+    }
+    int cell()const{
+        auto& frames=pierGhost.actions.at(8*4+Left).front().frames;
+        return frames.empty()||!visible()?-1:frames[(age/isla::ScriptClock::cycles(1))%frames.size()];
     }
     void draw(Screen& s)const{
         if(!visible())return;
         auto& room=church::scene;
         auto& area=room.map.areas.at(nearest(room.map,pos).area);
         // La pose 8 sustituye el cuerpo entero. Las demás capas solo cuentan ciclos.
-        auto& frames=pierGhost.actions.at(8*4+Left).front().frames;
-        if(frames.empty())return;
-        int cell=frames[(age/5)%frames.size()];
-        if(cell>=0)s.draw(pierGhost.atlas,pierGhost.cells.at(cell),pos,true,room.actorScale(area,pos.y),0,area.depth);
+        int frame=cell();
+        if(frame>=0)s.draw(pierGhost.atlas,pierGhost.cells.at(frame),pos,true,room.actorScale(area,pos.y),0,area.depth);
     }
 };
 // Parte IV. Las dos calles reutilizan los fondos de la primera visita.
 struct Wedding {
     using L=Location;
     enum Phase { Free, Stop, PierTalk, PierExit, ApproachGuest, Invitation, Proof, StepAway, StepBack, Skin, VoiceTest, Smell, Cap,
-                 StreetExit, Arch, ChurchEntry, Ceremony, Objection, AltarEntry, Challenge, Unmask, Governor, Dress, Escape, Pursuit, Ending };
+                 StreetExit, Arch, ChurchEntry, Ceremony, Objection, AltarEntry, Challenge, Unmask, Governor, Dress, Escape, Pursuit, Chase, Ending };
     Phase phase=Free;
     Finale finale;
     ChurchLights lights;
     ChurchExit guestExit;
+    isla::WalkCycle churchWalk;
+    isla::Stride groomLeg;
     Point groomPos{184,105};
     static constexpr Point groomGoal{178,132};
     static constexpr Point heroGoal{110,132};
+    Direction distantGroom()const{
+        // La media vuelta de espaldas al frente pasa por la izquierda.
+        return phase!=Objection||!tick?Back:tick<=isla::ScriptClock::cycles(1)?Left:Front;
+    }
     Actor approachingGroom()const{
         Actor actor{groom,groomPos,Front,{},tick};
-        if(groomPos!=groomGoal)actor.path.push_back(groomGoal);
+        if(groomPos!=groomGoal){
+            actor.path.push_back(groomGoal);
+            actor.walkFrame=std::max(0,tick/isla::ScriptClock::cycles(1)-1);
+        }
         else actor.facing=Left;
         return actor;
     }
@@ -69,9 +89,121 @@ struct Wedding {
     int tick=0,pending=0;
     Verb order=Verb::Walk;
     bool sprayGuest=false;
-    static constexpr std::pair<int,int> streetPoses[]={{1,6},{12,7},{27,8},{35,9},{39,10},{54,8},{69,11}};
+    using Clock=isla::ScriptClock;
+    // LS 213 en la calle. Los dos delay(30) ocupan seis ciclos cada uno.
+    static constexpr std::pair<int,int> streetPoses[]={{0,6},{11,7},{17,8},{25,9},{29,10},{44,8},{50,11}};
+    static constexpr int guestHit=Clock::cycles(35)+1,guestGone=Clock::cycles(44)+1;
+    static constexpr int streetEnd=Clock::cycles(56)+1;
+    static constexpr int ceremonyTimeout=Clock::delay(600);
+    Actor streetVisitor(int clock)const{
+        bool sprayed=phase==StreetExit&&tick>=guestHit;
+        int age=sprayed?5*((tick-guestHit)/Clock::cycles(1)):clock;
+        return {weddingGuest,{240,128},Right,{},age,sprayed?6:0};
+    }
+    Actor streetHero(const Actor& h)const{
+        // LS 213. Cada cambio de postura inicia su propia pista del traje 101.
+        Actor spraying{bottleHero,h.pos,h.facing};
+        int cycle=(tick-1)/Clock::cycles(1);
+        for(auto [first,pose]:streetPoses)if(cycle>=first){
+            spraying.pose=pose;spraying.tick=5*(cycle-first);
+        }
+        return spraying;
+    }
+    // LS 200 de la sala 45. La imagen 967 entra con la acción 9.
+    static constexpr int dressSeven=Clock::cycles(11)+Clock::delay(60);
+    static constexpr int dressEight=dressSeven+Clock::cycles(26)+Clock::delay(60);
+    static constexpr int dressDown=dressEight+Clock::cycles(8);
+    static constexpr int dressEnd=dressDown+Clock::delay(60);
+    static constexpr std::pair<int,int> dressPoses[]={{0,6},{dressSeven,7},{dressEight,8},{dressDown,9}};
+    // La acción 9 sigue animándose al comenzar el diálogo. LS 200 inicia la
+    // marcha en paralelo a la última frase y retira a cada actor al llegar.
+    struct ExitWalk {
+        isla::RoomWalk path;
+        Point feet{};
+        Direction facing=Front;
+        std::deque<Point> steps;
+        int frame=-1;
+        Actor figure(const Costume& costume)const{
+            return Actor{costume,feet,facing,steps,0,0,frame};
+        }
+        void begin(const Costume& costume,Point origin,Direction dir,Point speed){
+            path={};path.speed=speed;feet=origin;facing=dir;steps.clear();frame=-1;
+            auto actor=figure(costume);
+            path.go(actor,altar::scene,{340,105});
+            steps=actor.path;
+        }
+        void step(const Costume& costume){
+            auto actor=figure(costume);
+            path.step(actor,altar::scene);
+            feet=actor.pos;facing=actor.facing;frame=actor.walkFrame;steps=actor.path;
+        }
+        void draw(Screen& screen,const Costume& costume,int pose=0)const{
+            auto actor=figure(costume);
+            actor.pose=pose;
+            actor.tick=5*std::max(0,frame);
+            int depth=altar::scene.map.areas.at(path.area(actor,altar::scene)).depth;
+            actor.render(screen,0,255,depth);
+        }
+    };
+    ExitWalk leaving;
+    isla::RoomWalk chase;
+    int dressAge=0,afterExit=0;
+    bool running=false;
+    void escape(Actor& hero,Dialogue& d){
+        if(phase==Escape){
+            ++dressAge;
+            if(!tick&&!d.empty()&&d.current().text!=lines.at("altar078F").front())return;
+            ++tick;
+            constexpr int wait=Clock::delay(60);
+            if(tick==wait){
+                chase={};chase.go(hero,altar::scene,{100,105});
+            }else if(tick>wait&&!running){
+                chase.step(hero,altar::scene);
+                if(!chase.moving(hero)){
+                    hero.facing=Right;
+                    leaving.begin(bride,{140,105},Front,{12,4});
+                    running=true;
+                }
+            }else if(running){
+                if(!leaving.steps.empty())leaving.step(bride);
+                else if(++afterExit==wait){
+                    say(d,"altar07DC");
+                    start(Pursuit);
+                }
+            }
+        }else if(phase==Pursuit){
+            if(!tick){
+                if(!d.empty())return;
+                chase.go(hero,altar::scene,{136,132});
+                say(d,"altar07F3",10);
+            }else if(chase.moving(hero)){
+                chase.step(hero,altar::scene);
+                if(!chase.moving(hero))hero.facing=Right;
+            }else if(d.empty()){
+                leaving.begin(governor,{220,124},Right,{8,2});
+                start(Chase);
+                say(d,"altar085C");
+                return;
+            }
+            ++tick;
+        }else{
+            if(!leaving.steps.empty())leaving.step(governor);
+            else if(d.empty()){start(Ending);say(d,"altar08B0",9);}
+        }
+    }
     bool busy()const{return phase!=Free||pending!=0||(finale.active()&&!finale.resting());}
-    void start(Phase p){if(p==Ceremony)guestExit={};phase=p;tick=0;pending=0;}
+    void start(Phase p){
+        if(p==Ceremony)guestExit={};
+        if(p==ChurchEntry||p==Objection||p==AltarEntry)churchWalk={};
+        phase=p;tick=0;pending=0;
+    }
+    void walkInChurch(Actor& hero){
+        churchWalk.stepScaled(hero,[&]{
+            auto& room=church::scene;
+            auto& area=room.map.areas.at(nearest(room.map,hero.pos).area);
+            return room.actorScale(area,hero.pos.y);
+        });
+    }
     static void say(Dialogue& d,const char* key,int actor=0){RootReturn::page(d,key,actor);}
     std::vector<std::u32string> options()const{
         auto list=[](std::initializer_list<const char*> keys){
@@ -146,7 +278,8 @@ struct Wedding {
             hero.path.clear();hero.pos=street::approach116;hero.facing=Left;start(Skin);
         }
         else if(phase==Unmask){revealed=true;start(Governor);}
-        else if(phase==Dress||phase==Escape||phase==Pursuit){
+        else if(phase>=Dress&&phase<Ending){
+            hero.path.clear();hero.walkFrame=-1;
             hero.pos={136,132};hero.facing=Right;start(Ending);say(d,"altar08B0",9);
         }
     }
@@ -195,6 +328,7 @@ struct Wedding {
             }
             return;
         }
+        if(phase>=Escape&&phase<=Chase){escape(h,d);return;}
         if(!d.empty()&&phase!=Stop&&phase!=ApproachGuest)return;
         ++tick;
         switch(phase){
@@ -222,39 +356,39 @@ struct Wedding {
             }
             return;
         case StreetExit:
-            if(tick==75){streetClear=true;start(Free);say(d,"free0075");}
+            if(tick==streetEnd){streetClear=true;start(Free);say(d,"free0075");}
             return;
         case Arch:
             if(tick>=22)enter(h,l,L::ReturnHigh,{750,128},Left);
             return;
         case ChurchEntry:
             // La salida de la calle alta (34 EX) restaura esta velocidad.
-            h.step(8,2);
+            walkInChurch(h);
             if(h.path.empty()){
                 h.facing=Back;
                 start(Ceremony);say(d,"church004A",1);
             }
             return;
         case Ceremony:
-            if(tick>=300){say(d,"church0231",1);start(Objection);}
+            if(tick>=ceremonyTimeout){say(d,"church0231",1);start(Objection);}
             return;
         case Objection:
             // LS 201 cede diez ciclos sin esperar que termine la marcha.
             if(tick==1){h.path={{145,110}};h.tick=0;}
-            if(tick<=10){h.step(8,2);return;}
+            if(tick<=Clock::cycles(10)){walkInChurch(h);return;}
             // La entrada del primer plano queda fuera del área transitable.
             l=L::Altar;
             h.pos={140,160};h.path.clear();h.tick=0;h.facing=Back;
             groomPos={184,105};
+            groomLeg.begin(groomPos,groomGoal);
             start(AltarEntry);
             return;
         case AltarEntry:{
             // LS 200 arranca ambas marchas tras el primer fotograma.
             if(tick==1)h.path.push_back(heroGoal);
-            auto partner=approachingGroom();
-            partner.step(4,2);
-            groomPos=partner.pos;
-            h.step(8,2);
+            if(tick%Clock::cycles(1)==0&&groomPos!=groomGoal)
+                groomPos=groomLeg.advance(groomPos);
+            churchWalk.step(h);
             if(groomPos==groomGoal&&h.path.empty()){
                 h.facing=Right;
                 start(Challenge);say(d,"altar003E",9);
@@ -269,20 +403,12 @@ struct Wedding {
             }
             return;
         case Dress:
-            if(tick==114){
+            if(tick==dressEnd){
                 say(d,"altar0734");say(d,"altar0740",10);say(d,"altar078F");
+                dressAge=dressEnd-dressDown;
+                running=false;afterExit=0;
                 start(Escape);
             }
-            return;
-        case Escape:
-            if(tick>30&&tick<=44){h.pos={100,std::max(105,132-(tick-30)*2)};h.facing=Back;}
-            if(tick==90){
-                h.pos={136,132};h.facing=Right;
-                say(d,"altar07DC");say(d,"altar07F3",10);start(Pursuit);
-            }
-            return;
-        case Pursuit:
-            if(tick==32){say(d,"altar085C");say(d,"altar08B0",9);start(Ending);}
             return;
         case Ending:start(Free);finale.begin();return;
         default:return;
@@ -342,9 +468,8 @@ struct Wedding {
                 Actor{pierGhost,{x,121},pose==8?Right:Left,{},clock,pose}.render(s,0,255,false,who==7);
                 if(who==7){speaker={x,121};color=11;}
             }
-        }else if(l==L::ReturnStreet&&!streetClear&&(phase!=StreetExit||tick<54)){
-            bool sprayed=phase==StreetExit&&tick>=45;
-            Actor{weddingGuest,{240,128},Right,{},sprayed?5*(tick-45):clock,sprayed?6:0}.render(s,0,255,false,who==9);
+        }else if(l==L::ReturnStreet&&!streetClear&&(phase!=StreetExit||tick<guestGone)){
+            streetVisitor(clock).render(s,0,255,false,who==9);
             if(who==9){speaker={240,128};color=11;}
         }else if(l==L::ReturnHigh&&door)s.tile(high::img447,{528,80},0);
         else if(l==L::Church){
@@ -356,21 +481,28 @@ struct Wedding {
                 Actor{suit,pos,face,{},clock}.render(s,0,r.actorScale(area,pos.y),area.depth);
             };
             distant(bride,{147,101},Front);
-            distant(groom,{172,101},phase==Objection&&tick>0?Front:Back);
+            distant(groom,{172,101},distantGroom());
         }else if(l==L::Altar){
-            if(phase!=Free&&phase<Pursuit){
-                int pose=phase==Dress&&tick?(tick<18?6:tick<76?7:tick<89?8:9):phase==Escape?9:0;
-                int dx=phase==Escape?12*std::max(0,tick-44):0;
-                Actor{bride,{140+dx,105},dx?Right:Front,{},tick,dx?10:pose}.render(s,0,255,false);
+            if((phase==Dress&&tick>=dressDown)||phase>=Escape)s.tile(altar::img967,{112,88},0);
+            if(phase==Escape&&running){
+                if(!leaving.steps.empty())leaving.draw(s,bride,10);
+            }else if(phase!=Free&&phase<Pursuit){
+                int pose=phase==Escape?9:0,age=phase==Escape?5*(dressAge/Clock::cycles(1)):tick;
+                if(phase==Dress)for(auto [first,action]:dressPoses)if(tick>=first){
+                    pose=action;
+                    age=5*((tick-first)/Clock::cycles(1));
+                }
+                Actor{bride,{140,105},Front,{},age,pose}.render(s,0,255,false);
             }
             bool present=revealed&&phase!=Free&&phase<Ending;
             if(phase==AltarEntry){
                 if(!tick)Actor{groom,groomPos,Front,{}}.render(s,0,255,false);
                 else approachingGroom().render(s,0,255,false);
             }else Actor{groom,groomGoal,present?Right:Left,{},clock}.render(s,0,255,false,who==9);
-            if(present){
-                int dx=phase==Pursuit?tick*4:0;
-                Actor{governor,{220+dx,124-dx/6},dx?Right:Left,{},clock}.render(s,0,255,false,who==10);
+            if(phase==Chase){
+                if(!leaving.steps.empty())leaving.draw(s,governor);
+            }else if(present){
+                Actor{governor,{220,124},phase==Escape&&running?Right:Left,{},clock}.render(s,0,255,false,who==10);
             }
             else if(phase==Unmask&&tick)Actor{reveal,{220,124},Left,{},tick,tick<14?6:tick<26?3:tick<40?8:7}.render(s,0,255,false);
             if(who==9||who==10){speaker=who==9?Point{178,132}:Point{220,124};color=who==9?11:13;}
@@ -378,12 +510,7 @@ struct Wedding {
         int scale=r.actorScale(r.map.areas.at(nearest(r.map,h.pos).area),h.pos.y);
         if(phase==Arch)scale=std::max(1,85-4*tick);
         if(phase==StreetExit&&tick){
-            // LS 213. Cada cambio de postura inicia su propia pista del traje 101.
-            auto spraying=h;
-            for(auto [first,pose]:streetPoses)if(tick>=first){
-                spraying.pose=pose;spraying.tick=5*(tick-first);
-            }
-            spraying.render(s,0,scale,false,false,&bottleHero,spraying.pose);
+            streetHero(h).render(s,0,scale,false);
         }else if(phase==PierExit&&tick){
             int pose=tick<11?6:tick<26?7:tick<34?8:tick<38?9:tick<56?10:tick<72?8:11;
             h.render(s,0,scale,false,false,&bottleHero,pose);

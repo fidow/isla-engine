@@ -1,11 +1,14 @@
 #pragma once
 #include "game/rooms/isla.hpp"
 #include "engine/dialogue/dialogue.hpp"
+#include "engine/animation/walk.hpp"
 
 namespace lookout::alley {
 // Sala 32, LS 200. Las dos rondas de preguntas separan las partes omitibles.
 struct Encounter {
-    enum Phase { Free, Enter, Search, Pause, Reveal, Warning, Reply, Name, Advice, Retreat, Exit };
+    enum Phase { Free, Enter, Search, Pause, Reveal, Warning, Reply, Name, Advice, Retreat, Face, Exit, Relief };
+    WalkCycle heroWalk,sheriffWalk;
+    int turn=0;
     Phase phase=Free;
     bool met=false;
     int tick=0,callTimer=0,callVariant=0,callLength=0;
@@ -27,7 +30,10 @@ struct Encounter {
         if(phase!=Free&&phase<Reply){
             hero.pos={200,134};hero.facing=Left;hero.path.clear();
             sheriff.pos={150,134};sheriff.path.clear();start(Reply);
-        }else if(phase>=Advice){hero.facing=Front;start(Free);}
+            heroWalk={};sheriffWalk={};hero.walkFrame=sheriff.walkFrame=-1;turn=0;
+        }else if(phase>=Advice){
+            hero.facing=Front;sheriff.path.clear();start(Free);
+        }
     }
     std::vector<std::u32string> options()const{
         if(!text.empty())return {};
@@ -50,34 +56,47 @@ struct Encounter {
     }
     void step(Actor& hero){
         text.step();
-        if(!sheriff.path.empty())sheriff.step(3,1);
+        if(!sheriff.path.empty())sheriffWalk.step(sheriff);
+        if(turn&&!--turn)hero.facing=Left;
         if(!text.empty())return;
         ++tick;
         switch(phase){
         case Enter:
-            hero.step(4,2);
+            heroWalk.step(hero);
             if(hero.path.empty()){say("meet0038",true);hero.walk(scene.map,{150,134});start(Search);}
             break;
         case Search:
-            hero.step(4,2);
+            heroWalk.step(hero);
             if(hero.path.empty()){say("meet0050",true);start(Pause);}
             break;
         case Pause:
-            if(tick==15){hero.walk(scene.map,{200,134});sheriff.path={{100,134},{150,134}};start(Reveal);}
+            if(tick==ScriptClock::delay(30)){
+                hero.walk(scene.map,{200,134});sheriff.path={{100,134}};start(Reveal);
+            }
             break;
         case Reveal:
-            hero.step(4,2);
-            if(hero.path.empty()){say("meet0079",true);start(Warning);}
+            heroWalk.step(hero);
+            if(hero.path.empty()){
+                // LS 200 interrumpe el primer trayecto cuando Guybrush acaba el suyo.
+                sheriff.path={{150,134}};sheriffWalk.redirect(sheriff,-1,false);
+                say("meet0079",true);start(Warning);
+            }
             break;
         case Warning:
-            hero.facing=Left;say("meet00A8");say("meet0106");start(Reply);break;
+            turn=ScriptClock::cycles(1);say("meet00A8");say("meet0106");start(Reply);break;
         case Advice:sheriff.path={{125,134}};start(Retreat);break;
         case Retreat:
-            if(sheriff.path.empty()){sheriff.facing=Right;say("meet05EF");start(Exit);}
+            if(sheriff.path.empty()){sheriff.facing=Right;start(Face);}
+            break;
+        case Face:
+            if(tick==ScriptClock::cycles(2)){say("meet05EF");start(Exit);}
             break;
         case Exit:
             if(tick==1)sheriff.path={{0,134}};
-            if(sheriff.path.empty()){hero.facing=Front;say("meet0621",true);start(Free);}
+            if(sheriff.path.empty()){hero.facing=Front;start(Relief);}
+            break;
+        case Relief:
+            if(tick==ScriptClock::cycles(1)){say("meet0621",true);start(Free);}
             break;
         default:break;
         }

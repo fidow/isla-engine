@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(3900)
     press('Escape')
     before=save()
-    assert before[2]=='29' and before[-139]=='1' and before[-130]=='0',before
+    assert before[2]=='29' and before[72]=='1' and before[81].split('/')[0]=='0',before
 
     for interrupt in (False,True):
         if interrupt:
@@ -118,18 +118,19 @@ with sync_playwright() as pw:
         else:raise AssertionError((interrupt,observed,errors))
         if interrupt:
             page.keyboard.press('Escape')
-        page.wait_for_timeout(1200)
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        page.wait_for_function("""()=>{
+            Module._save_slot();
+            return localStorage.getItem('isla.coast.save')!==null;
+        }""",polling=250,timeout=20000)
         observed=page.evaluate('()=>{const result=window.samples;window.samples=null;return result}')
         normal()
         blues=[i for i,c in enumerate(observed) if c in blue]
         greens=[i for i,c in enumerate(observed) if c in green]
         assert blues and not errors,(observed,errors)
-        if interrupt:
-            assert not greens,observed
-        else:
-            assert greens and max(blues)<min(greens),observed
-        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        assert greens and max(blues)<min(greens),observed
         after=save()
-        assert after and after[2]=='29' and after[-130]=='2',after
+        assert after[2:5]==['29','200','107'],after
+        assert after[81].split('/')[0]==('1' if interrupt else '2'),after
         print('Escape' if interrupt else 'Visión completa',len(blues),len(greens),flush=True)
     browser.close()

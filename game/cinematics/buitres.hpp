@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/core/types.hpp"
+#include "engine/core/script_clock.hpp"
 
 namespace lookout::departure {
 using isla::Point;
@@ -32,21 +33,24 @@ struct Vultures {
         -99,-99,-98,-95,-92,-88,-83,-77,-70,-63,-55,-47,-38,-29,-19,-9
     };
     static constexpr int poses[16]={25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,26};
-    // SC 1 fija VAR_TIMER_NEXT=6 a 60 Hz. Cada breakHere dura tres pasos
-    // del motor. Los delay de SC 41 siguen contando unidades de 60 Hz.
-    static constexpr int cycle=3,returnAt=60+210,spiralAt=returnAt+27*cycle;
-    static constexpr int completeAt=spiralAt+30+2*cycle;
-    static constexpr int stableAt=spiralAt+30+51*cycle,period=64*cycle;
-    int orbitAge(int i)const{return elapsed/cycle-((flyby?spiralAt:cycle)+30*i)/cycle;}
+    // Los guardados hasta 1.0.3 conservan las posiciones de una pasada ya iniciada.
+    bool legacy=false;
+    static constexpr int cycle=isla::ScriptClock::cycles(1),period=64*cycle;
+    int delay(int units)const{return legacy?units/2:isla::ScriptClock::delay(units);}
+    int returnAt()const{return delay(120)+delay(420);}
+    int spiralAt()const{return returnAt()+27*cycle;}
+    int completeAt()const{return spiralAt()+delay(60)+2*cycle;}
+    int stableAt()const{return spiralAt()+delay(60)+51*cycle;}
+    int orbitAge(int i)const{return elapsed/cycle-((flyby?spiralAt():cycle)+delay(60)*i)/cycle;}
 
     void leave(){
         birds={};centers={};lastHero={};
-        elapsed=-1;flyby=false;
+        elapsed=-1;flyby=legacy=false;
     }
     void enter(Point hero){
         leave();
         if(stage==0){
-            if(!wait)wait=300;
+            if(!wait)wait=isla::ScriptClock::delay(600);
             return;
         }
         flyby=stage==1;
@@ -60,8 +64,8 @@ struct Vultures {
         ++elapsed;
         if(elapsed%cycle)return;
         // Al completarse la primera vuelta estable ya no cambia ninguna pose.
-        if(elapsed==stableAt+period)elapsed-=period;
-        if(flyby&&elapsed==completeAt)stage=2;
+        if(elapsed==stableAt()+period)elapsed-=period;
+        if(flyby&&elapsed==completeAt())stage=2;
         for(int i=0;i<2;++i){
             int n=orbitAge(i);
             auto& at=centers[i];
@@ -84,7 +88,7 @@ struct Vultures {
             int n=orbitAge(i);
             if(n<0){
                 if(!flyby)continue;
-                int first=elapsed/cycle-60*i/cycle,back=elapsed/cycle-(returnAt+30*i)/cycle;
+                int first=elapsed/cycle-delay(120)*i/cycle,back=elapsed/cycle-(returnAt()+delay(60)*i)/cycle;
                 if(first>=0&&first<40){
                     // SC 38 mueve al actor antes de la primera cesión.
                     b.age=first;
@@ -111,9 +115,9 @@ struct Vultures {
         }
     }
     bool valid(bool onMap)const{
-        if(stage<0||stage>2||wait<0||wait>300||(stage&&wait))return false;
+        if(stage<0||stage>2||wait<0||wait>delay(600)||(stage&&wait))return false;
         if(elapsed==-1)return !flyby&&lastHero==Point{}&&centers==std::array<Point,2>{};
-        if(!onMap||elapsed<0||elapsed>=stableAt+period||stage!=(flyby&&elapsed<completeAt?1:2))return false;
+        if(!onMap||elapsed<0||elapsed>=stableAt()+period||stage!=(flyby&&elapsed<completeAt()?1:2))return false;
         auto inside=[](Point p){return p.x>=0&&p.x<320&&p.y>=0&&p.y<200;};
         if(!inside(lastHero))return false;
         for(int i=0;i<2;++i){

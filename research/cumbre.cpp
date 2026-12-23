@@ -8,7 +8,7 @@ int main(){
     SummitScene peak;
     Actor hero{hiker,{343,121},Front,{}};
     Dialogue text;
-    for(int t=1;t<=300;++t){
+    for(int t=1;t<=450;++t){
         if(!peak.step(hero,text))return 1;
         Point p=peak.position(hero.pos);
         std::printf("%d,%d,%d,%d\n",t,p.x,p.y,int(peak.broken));

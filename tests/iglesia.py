@@ -82,14 +82,14 @@ with sync_playwright() as pw:
     wait(178,lambda d:int(d[4])<=106)
     for side in [9,308]:
         click(side,119)
-        wait(34,lambda d:'CHURCH' in d)
+        wait(34,lambda d:'CHURCH_OPEN' in d)
         page.wait_for_function("window.peak()===0",timeout=5000)
         if side==9:
             click(156,93)
             wait(178)
     press('c')
     click(156,93)
-    wait(34,lambda d:'CHURCH' not in d)
+    wait(34,lambda d:'CHURCH_SHUT' in d)
     snap('iglesia-cerrada')
     assert not errors,errors
     browser.close()

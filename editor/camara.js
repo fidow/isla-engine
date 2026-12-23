@@ -19,7 +19,8 @@ function caveCamera(art,costume){
     const {pixels,mask}=end?after:before
     const colors=palette.slice()
     if(lit){
-      const slow=ember[Math.floor(step/2)%3],fast=glow[step%3]
+      const cycle=Math.floor(step/3)
+      const slow=ember[Math.floor(cycle/2)%3],fast=glow[cycle%3]
       for(const [i,index] of [3,2,10].entries())colors[index]=palette[slow[i]]
       for(const [i,index] of [1,9,11].entries())colors[index]=palette[fast[i]]
     }

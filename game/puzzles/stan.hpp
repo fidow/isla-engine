@@ -16,7 +16,7 @@ private:
     std::size_t next=0, concessions=0;
     std::array<bool,7> included{true,true,true,true,true,true,true};
     // El índice de la conversación empieza en cero, pero las asignaciones
-    // de 450 empiezan en uno. El valor inicial de las luces aún requiere cotejo.
+    // de 450 empiezan en uno. SC 56 deja Var[208] a cero en el primer trato.
     const std::array<int,7> costs;
     static constexpr std::array<int,3> discounts{1000,500,100};
     bool sold=false;

@@ -52,20 +52,20 @@ Detener LS 207 y ocultar al actor 12 permite que LS 208 siga sonando. Así ocurr
 
 [Estate](../game/rooms/mansion.hpp) calcula las cinco posiciones al dibujar el primer plano del vestíbulo. Usa el borde izquierdo más 160 como centro de cámara y convierte las elevaciones en las alturas de pantalla 0, 61, 143, 157 y 149. El motor reproduce la variante de velocidad 2 sin consultar la velocidad de la máquina.
 
-[OfficeEffects](../game/cinematics/ruidos.hpp) mantiene por separado el ciclo visual, la reproducción de sonidos y las apariciones puntuales. [La secuencia del despacho](../game/cinematics/despacho.hpp) usa esos estados durante el primer robo. El efecto 34 también se activa directamente en LS 210 (00ED) y LS 203 (0052). Al finalizar o saltar la escena, el motor detiene los nueve efectos para evitar que se sigan oyendo en el vestíbulo.
+[OfficeEffects](../game/cinematics/ruidos.hpp) mantiene por separado el ciclo visual, la reproducción de sonidos y las apariciones puntuales. [La secuencia del despacho](../game/cinematics/despacho.hpp) usa esos estados durante el primer robo. El efecto 34 también se activa directamente en LS 210 (00ED) y LS 203 (0052). LS 209 detiene expresamente 27, 11 y 26. Al saltar con Esc, el motor silencia los nueve para que la acción descartada no continúe sonando en el vestíbulo.
 
 ## Cámara y segundo robo
 
-En LS 220, la espera inicial de 60 unidades precede a la activación de LS 207 y al movimiento de cámara. Tras alcanzar el destino, espera otras 60, detiene el ciclo con LS 209 y espera 60 más. Ambos robos usan `OfficeEffects::pan` a 60 Hz. La cámara avanza hasta tres píxeles por paso y el destino del motor corresponde al borde izquierdo.
+En LS 220, la espera inicial de 60 unidades precede a la activación de LS 207 y al movimiento de cámara. Tras alcanzar el destino, espera otras 60, detiene el ciclo con LS 209 y espera 60 más. Ambos robos usan `OfficeEffects::pan` a 30 pasos por segundo. Cada espera de 60 unidades ocupa 33 pasos y la cámara avanza ocho píxeles por ciclo de tres pasos. La última columna indica el borde izquierdo alineado a una franja de ocho píxeles.
 
 | Guion | Llamadas a LS 220 | Centros originales | Destinos del motor |
 | --- | --- | --- | --- |
-| LS 210 | 00A5, 0101, 0262, 0352, 041B | 240, 290, 360, 440, 480 | 80, 130, 200, 280, 320 |
-| LS 211 | 001B, 0098, 00DD, 0170 | 320, 370, 420, 480 | 160, 210, 260, 320 |
+| LS 210 | 00A5, 0101, 0262, 0352, 041B | 240, 290, 360, 440, 480 | 80, 128, 200, 280, 320 |
+| LS 211 | 001B, 0098, 00DD, 0170 | 320, 370, 420, 480 | 160, 208, 256, 320 |
 
-En el [segundo robo](../game/cinematics/idolo.hpp), LS 211 inicia el ruido antes del primer desplazamiento (0018). Lo reactiva durante 60 unidades antes del cerrojo (0120–0127) y durante 120 al cerrar la puerta 633 (0184–018B). Al saltar la secuencia, 019F–01A3 interrumpe el movimiento y llama a LS 209. El motor detiene todos los efectos del despacho tanto al terminar como al saltar.
+En el [segundo robo](../game/cinematics/idolo.hpp), LS 211 inicia el ruido antes del primer desplazamiento (0018). Lo reactiva durante 60 unidades antes del cerrojo (0120–0127) y durante 120 al cerrar la puerta 633 (0184–018B). Al saltar la secuencia, 019F–01A3 interrumpe el movimiento y llama a LS 209. Las dos esperas de 60 y 120 unidades ocupan 33 y 63 pasos.
 
-La cobertura es parcial. El motor usa su propio generador y omite el sorteo sin efecto de 0067. Queda comparar la cadencia con la edición original.
+El sorteo de 0067 avanza los dos registros aunque el valor no cambie la espera. La [comparación de ambos robos](fidelidad/despacho.md) incluye posiciones, cámaras, ruidos, tiempos y las condiciones preparadas para medirlos.
 
 ## Rotura de la ventana
 
@@ -80,6 +80,6 @@ En LS 211, la ruta normal y la que omite el robo confluyen en 01DB. Tras cerrar 
 
 El efecto 34 se activa directamente, sin pasar por el sorteo de LS 208. La pose 13 usa una posición fija, a diferencia de las apariciones de LS 219. [El control del segundo robo](idolo.py) comprueba el orden de las instrucciones y las seis pausas entre el sonido y la retirada del actor 12.
 
-En [Theft](../game/cinematics/idolo.hpp), la salida normal y el primer Esc durante la búsqueda llevan a `window`. Se detienen los ruidos anteriores, se activa la pose 13 durante seis pasos y se reproduce el efecto 34. La animación de la ventana ocupa 50 pasos de motor, 44 en la pose 6 del actor 8 y seis en la pose 7. El segundo Esc permite omitir el resto de esta animación. Es una opción del motor, ya que el bloque de salto original termina antes de LS 215.
+En [Theft](../game/cinematics/idolo.hpp), la salida normal y el primer Esc durante la búsqueda llevan a `window`. Se detienen los ruidos anteriores, se activa la pose 13 durante seis ciclos de tres pasos y se reproduce el efecto 34. La animación de la ventana ocupa 105 pasos de motor, 87 en la pose 6 del actor 8 y 18 en la pose 7. El segundo Esc permite omitir el resto de esta animación. Es una opción del motor, ya que el bloque de salto original termina antes de LS 215.
 
 [Coast](../game/rooms/costa.hpp) conserva la ventana rota al regresar al vestíbulo. El protagonista aterriza en (460,121), el punto transitable más cercano al indicado por el guion. [El encuentro](../game/cinematics/gobernadora.hpp) presenta primero las tres páginas del protagonista y muestra al sheriff cuando empieza su intervención.

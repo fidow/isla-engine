@@ -11,10 +11,9 @@ root=Path(__file__).resolve().parents[1]
 lines=json.loads((root/'game/dialogues/desenlace.json').read_bytes())
 glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
 atlas=Image.open(root/'assets/fonts/1.png')
-score=json.loads((root/'assets/music/0117.json').read_bytes())
-rate=score['ticksPerSecond']
-loop=(30*score['length']+rate-1)//rate
-assert loop==1976
+# SC 140 vuelve a consultar AD 117 cada tres pasos. La traza original
+# de research/partituras_ad.py termina en la muestra 2.481.095.
+loop=1689
 
 def letters(key,menu=False):
     row=[glyphs[c] for c in lines[key][0] if c in glyphs]
@@ -47,8 +46,8 @@ with sync_playwright() as pw:
         window.measure=ms=>new Promise(resolve=>{
             const wave=new Float32Array(meter.fftSize);
             const spectrum=new Float32Array(meter.frequencyBinCount);
-            // AD 118 abre con la nota 36 en el canal 4, portadora x2.
-            const bin=Math.round(130.81*meter.fftSize/meter.context.sampleRate);
+            // AD 118 abre con A0=ABh, B0=22h y portadora x2.
+            const bin=Math.round(64.77*meter.fftSize/meter.context.sampleRate);
             let peak=0,bass=0;
             const timer=setInterval(()=>{
                 meter.getFloatTimeDomainData(wave);

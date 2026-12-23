@@ -19,7 +19,8 @@ struct DockPasser {
         remaining=cycles*cycle;
     }
     void cross(const Room& room){
-        walker.actor.walk(room.map,fromBar?dock::approach436:dock::approach437);
+        walker.path.reset(walker.actor,room);
+        walker.path.go(walker.actor,room,fromBar?dock::approach436:dock::approach437);
         phase=Walking;
     }
     void start(const Room& room,bool outward,bool doorOpen){
@@ -36,7 +37,7 @@ struct DockPasser {
         walker.variant=isla::drawSeeded(seed,5);
         walker.shirt=isla::drawSeeded(seed,15);
         walker.trousers=isla::drawSeeded(seed,4);
-        walker.hair=isla::drawSeeded(seed,17);
+        walker.hair=walker.variant?isla::drawSeeded(seed,17):0;
         return isla::drawSeeded(seed,2)!=0;
     }
     template<class Door>
@@ -47,8 +48,8 @@ struct DockPasser {
             case Opening:wait(Emerging,2);break;
             case Emerging:setDoor(false);cross(room);break;
             case Walking:
-                walker.actor.step();
-                if(!walker.actor.path.empty())break;
+                walker.path.step(walker.actor,room);
+                if(walker.path.moving(walker.actor))break;
                 if(fromBar||doorOpen)phase=Idle;
                 else{setDoor(true);wait(Entering,2);}
                 break;
@@ -60,7 +61,7 @@ struct DockPasser {
     void draw(Screen& screen,const Room& room)const{
         if(!visible())return;
         auto& p=walker;
-        int index=nearest(room.map,p.actor.pos).area;
+        int index=p.path.area(p.actor,room);
         if(index<0)return;
         auto& area=room.map.areas.at(index);
         drawPasser(screen,p.actor,p.variant,p.shirt,p.trousers,p.hair,

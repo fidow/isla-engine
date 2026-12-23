@@ -2,7 +2,7 @@
 #include "engine/core/random.hpp"
 #include "game/rooms/tienda.hpp"
 #include "game/puzzles/grog.hpp"
-#include "engine/core/random.hpp"
+#include "engine/animation/room_walk.hpp"
 #include "engine/inventory/actions.hpp"
 
 namespace lookout::jail {
@@ -16,7 +16,7 @@ struct Prison {
     enum class Escape {
         None, Rat, Approach, Hatch, Raise, Drink, Tip, Rust, Melt, Recover, Return, Recall,
         Open, Cross, Free, WalkOut, Thanks, Taunt, Laugh, Leave, Chase, Deal, WaitReturn,
-        Name, Offer, Recruit, Think, StepBack, Hesitate, Turn, Distract, Trick, Run, Realize, Clever
+        Name, Offer, Recruit, Think, StepBack, Hesitate, Turn, Distract, Trick, Run, Realize, Clever, LastTurn
     };
     Escape escape=Escape::None;
     bool offeredMug=false;
@@ -28,7 +28,15 @@ struct Prison {
     int waitRat=0;
     unsigned randomState=310204;
     // SC 1 fija seis unidades a 60 Hz por ciclo de guion.
-    static constexpr int cycle=3,hissStart=5*cycle,hissEnd=hissStart+15*cycle;
+    static constexpr int cycle=ScriptClock::cycles(1),hissStart=5*cycle,hissEnd=hissStart+15*cycle;
+    static constexpr int wait60=ScriptClock::delay(60);
+    WalkCycle heroWalk,otisWalk;
+    RoomWalk sheriffWalk,otisExit;
+    static void walk(Actor& actor,WalkCycle& motion){
+        if(!actor.path.empty()&&motion.phase&&actor.path.front()!=motion.leg.to)
+            motion.redirect(actor,-1,false);
+        motion.step(actor);
+    }
     int lightTick=0;
     ScriptRandom lightRandom;
     std::array<int,3> lights{};
@@ -93,26 +101,27 @@ struct Prison {
         if(escape==Escape::Rat)return flight>=Flight::Raise&&flight<=Flight::Melt;
         return escape>=Escape::Hatch&&escape<=(offeredMug?Escape::Melt:Escape::Cross);
     }
-    void drawPour(Screen& screen,const Actor& hero,int scale)const{
+    Actor pourActor(Point feet)const{
         // El traje 47 ya mira a la izquierda. Su segunda capa termina al corroer el cierre.
         bool rat=escape==Escape::Rat;
         int pose=rat?(flight==Flight::Raise?6:7):escape==Escape::Hatch?3:escape<Escape::Rust?6:7;
-        bool splashing=rat?flight!=Flight::Melt:escape==Escape::Rust;
-        int tick=!rat&&escape>Escape::Rust?22:!rat&&escape>=Escape::Drink&&escape<=Escape::Tip?3:elapsed/cycle;
-        for(const auto& track:pourCostume.actions.at(4*pose+Left)){
-            if(track.frames.empty())continue;
-            int at=std::min(tick,int(track.frames.size())-1);
-            while(at>0&&track.frames[at]<-2)--at;
-            int frame=track.frames[at];
-            if(frame>=0&&(track.layer!=2||splashing))
-                screen.draw(pourCostume.atlas,pourCostume.cells.at(frame),hero.pos,false,scale,0,0);
-        }
+        // La última celda de líquido sigue dibujada durante el ciclo de stopSound.
+        int tick=elapsed/cycle;
+        if(!rat&&escape>=Escape::Drink&&escape<=Escape::Tip)tick=3;
+        if(!rat&&escape==Escape::Melt)tick+=hissEnd/cycle;
+        if(!rat&&escape>Escape::Melt)tick=21;
+        return {pourCostume,feet,Left,{},tick*5,pose};
+    }
+    void drawPour(Screen& screen,const Actor& hero,int scale)const{
+        auto pouring=pourActor(hero.pos);
+        for(int frame:pouring.sampleLayers(pourCostume))
+            if(frame>=0)screen.draw(pourCostume.atlas,pourCostume.cells.at(frame),hero.pos,false,scale,0,0);
     }
     // SC 67, 0308–04C5. SC 26 vuelve a cerrar la celda tras cruzar el umbral.
     void advanceRat(Actor& hero,audio::Effects& effects){
         using enum Flight;
         ++elapsed;
-        prisoner.step(2,1);
+        walk(prisoner,otisWalk);
         neighbour.step(repelled?10:4,2);
         switch(flight){
         case Approach:
@@ -123,7 +132,7 @@ struct Prison {
             }
             hero.facing=Left;elapsed=0;flight=Face;break;
         case Face:
-            if(elapsed<9)break;
+            if(elapsed<ScriptClock::delay(18)+cycle)break;
             flight=Raise;elapsed=0;
             neighbour.path={{126,112}};
             if(!mugs.otisFree)prisoner.path={{54,125}};
@@ -139,7 +148,7 @@ struct Prison {
             if(elapsed==hissEnd){effects.stop(sounds::effect0047);flight=Melt;}
             break;
         case Melt:
-            if(elapsed<hissEnd+30)break;
+            if(elapsed<hissEnd+wait60)break;
             effects.play(sounds::effect0002);flight=Out;
             neighbour.path={{173,125}};break;
         case Out:
@@ -147,10 +156,10 @@ struct Prison {
             hero.facing=Front;neighbour.facing=Right;
             effects.play(sounds::effect0003);flight=Turn;elapsed=0;break;
         case Turn:
-            if(elapsed==30){neighbour.facing=Left;flight=Look;}
+            if(elapsed==wait60){neighbour.facing=Left;flight=Look;}
             break;
         case Look:
-            if(elapsed==60){flight=Run;neighbour.path={approach413};neighbour.tick=0;}
+            if(elapsed==2*wait60){flight=Run;neighbour.path={approach413};neighbour.tick=0;}
             break;
         case Run:
             if(!neighbour.path.empty())break;
@@ -181,7 +190,9 @@ struct Prison {
     void advanceEscape(Actor& hero,audio::Effects& effects){
         using enum Escape;
         ++elapsed;
-        hero.step();prisoner.step(3,1);
+        walk(hero,heroWalk);
+        if(escape==Chase||escape==Run)otisExit.step(prisoner,scene);
+        else walk(prisoner,otisWalk);
         bool waiting=!pages.empty();
         switch(escape){
         case Approach:
@@ -193,7 +204,7 @@ struct Prison {
             if(prisoner.path.empty()){prisoner.facing=Right;stage(Hatch);}
             break;
         case Hatch:
-            if(elapsed==18)stage(Raise);
+            if(elapsed==cycle+2*ScriptClock::delay(18))stage(Raise);
             break;
         case Raise:
             if(elapsed==3*cycle){line("drink");stage(Drink);}
@@ -202,7 +213,7 @@ struct Prison {
             if(!waiting)stage(Tip);
             break;
         case Tip:
-            if(elapsed<6)break;
+            if(elapsed<ScriptClock::delay(12))break;
             mugs.finishPour();
             line("darn");prisoner.path={{15,118}};stage(Rust);break;
         case Rust:
@@ -210,7 +221,7 @@ struct Prison {
             if(elapsed==hissEnd){effects.stop(sounds::effect0047);stage(Melt);}
             break;
         case Melt:
-            if(elapsed<(offeredMug?15:60))break;
+            if(elapsed<ScriptClock::delay(offeredMug?30:120))break;
             if(offeredMug)line("oops",true);
             stage(Recover);break;
         case Recover:
@@ -223,7 +234,8 @@ struct Prison {
             if(!waiting){effects.play(sounds::effect0002);stage(Open);}
             break;
         case Open:
-            prisoner.path={{72,136}};stage(Cross);break;
+            if(elapsed==cycle){prisoner.path={{72,136}};stage(Cross);}
+            break;
         case Cross:
             if(!prisoner.path.empty())break;
             hero.facing=Front;line("free");effects.play(sounds::effect0003);stage(Free);break;
@@ -231,7 +243,7 @@ struct Prison {
             if(!waiting){prisoner.path={{150,136}};stage(WalkOut);}
             break;
         case WalkOut:
-            if(elapsed==6)hero.facing=Right;
+            if(elapsed==6*cycle)hero.facing=Right;
             if(prisoner.path.empty()){prisoner.facing=Left;line("thanks");stage(Thanks);}
             break;
         case Thanks:
@@ -250,32 +262,33 @@ struct Prison {
             break;
         case Leave:
             if(waiting)break;
-            prisoner.path={approach413};hero.path={{hero.pos.x+30,127}};stage(Chase);break;
+            otisExit.go(prisoner,scene,approach413,Right);
+            hero.path={{hero.pos.x+30,127}};stage(Chase);break;
         case Chase:
-            if(elapsed==1)line("but",true);
+            if(elapsed==cycle)line("but",true);
             if(!prisoner.path.empty()||!hero.path.empty()||!pages.empty())break;
             line("deal",true);stage(Deal);break;
         case Deal:
             if(!waiting)stage(WaitReturn);
             break;
         case WaitReturn:
-            if(elapsed==30){hero.facing=Front;line("return",true);stage(None);}
+            if(elapsed==wait60){hero.facing=Front;line("return",true);stage(None);}
             break;
         case Name:
             if(!waiting){line("offer");stage(Offer);}
             break;
         case Offer:
-            if(elapsed==5)hero.path={{prisoner.pos.x-25,127}};
-            if(elapsed<=5||!hero.path.empty()||waiting)break;
+            if(elapsed==5*cycle)hero.path={{prisoner.pos.x-25,prisoner.pos.y}};
+            if(elapsed<=5*cycle||!hero.path.empty()||waiting)break;
             line("crew",true);line("captive",true);stage(Recruit);break;
         case Recruit:
             if(!waiting)stage(Think);
             break;
         case Think:
-            if(elapsed==30){line("see");stage(StepBack);}
+            if(elapsed==wait60){line("see");stage(StepBack);}
             break;
         case StepBack:
-            if(!waiting){prisoner.path={{hero.pos.x+45,136}};stage(Hesitate);}
+            if(!waiting){prisoner.path={{hero.pos.x+45,hero.pos.y}};stage(Hesitate);}
             break;
         case Hesitate:
             if(prisoner.path.empty()){line("well");stage(Turn);}
@@ -284,19 +297,23 @@ struct Prison {
             if(!waiting){prisoner.facing=Left;stage(Distract);}
             break;
         case Distract:
-            if(elapsed==2){line("pirate");line("distraction");stage(Trick);}
+            if(elapsed==2*cycle){line("pirate");line("distraction");stage(Trick);}
             break;
         case Trick:
-            if(!waiting){hero.facing=Left;prisoner.path={approach413};stage(Run);}
+            if(!waiting){hero.facing=Left;otisExit.go(prisoner,scene,approach413,Right);stage(Run);}
             break;
         case Run:
             if(prisoner.path.empty()){hero.facing=Right;stage(Realize);}
             break;
         case Realize:
-            if(elapsed==30){hero.facing=Front;line("trick",true);stage(Clever);}
+            if(elapsed==wait60)hero.facing=Front;
+            if(elapsed==wait60+cycle){line("trick",true);stage(Clever);}
             break;
         case Clever:
-            if(!waiting){hero.facing=Right;line("clever",true);stage(None);}
+            if(!waiting){hero.facing=Right;stage(LastTurn);}
+            break;
+        case LastTurn:
+            if(elapsed==cycle){line("clever",true);stage(None);}
             break;
         default:break;
         }
@@ -327,10 +344,12 @@ struct Prison {
     enum class Visit { None, Questions, Story, Enter, Interrupt, Approach, Answer, Retort,
                        Reply, Withdraw, Warning, Exit, Return, End };
     Visit visit=Visit::None;
-    Actor sheriff{estate::foyer::sheriff,{289,116},Left,{}};
+    // putActor proyecta (289,116) sobre el segmento de entrada antes de dibujar.
+    Actor sheriff{estate::foyer::sheriff,walkTarget(scene.map,{289,116}).point,Left,{}};
     bool introducedBySheriff=false,askedSheriff=false,knownSheriff=false,hasRemover=false;
     int pause=0;
     bool visible()const{return visit>=Visit::Enter&&visit<=Visit::Exit;}
+    const Area& sheriffArea()const{return scene.map.areas.at(sheriffWalk.area(sheriff,scene));}
     bool speaking()const{return !pages.empty()&&pages.current().cue==9;}
     void fester(const std::string& key){
         for(auto& text:lines.at(key))pages.say(Voice::Other,text,0,0,9);
@@ -348,19 +367,20 @@ struct Prison {
     }
     void advanceVisit(Actor& hero,bool& metSheriff){
         using enum Visit;
-        if(pause){--pause;return;}
-        sheriff.step();
-        if(visit>=Approach&&visit<=Return)prisoner.step(2,1);
+        if(pause&&--pause)return;
+        sheriffWalk.step(sheriff,scene);
+        if(visit>=Approach&&visit<=Return)walk(prisoner,otisWalk);
         if(!pages.empty()||!sheriff.path.empty())return;
         switch(visit){
         case Story:
             introducedBySheriff=metSheriff=true;
-            say("suspicious");pause=3;sheriff.path={{262,120}};visit=Enter;break;
+            // LS 202 conserva las zonas del corredor y la tabla SA del actor 9.
+            say("suspicious");pause=3*cycle;sheriffWalk.go(sheriff,scene,{262,120});visit=Enter;break;
         case Enter:
             sheriff.facing=Left;hero.facing=Right;
             fester("enoughOtis");say("surprised");visit=Interrupt;break;
         case Interrupt:
-            prisoner.path={{15,118}};sheriff.path={{hero.pos.x+50,hero.pos.y}};
+            prisoner.path={{15,118}};sheriffWalk.go(sheriff,scene,{hero.pos.x+50,hero.pos.y});
             visit=Approach;break;
         case Approach:
             fester("vagrant");visit=Answer;break;
@@ -368,17 +388,17 @@ struct Prison {
             if(!prisoner.path.empty())break;
             say("sarcastic");fester("citizens");say("pardon",true);fester("illegal");visit=Reply;break;
         case Reply:
-            sheriff.path={{262,120}};visit=Withdraw;break;
+            sheriffWalk.go(sheriff,scene,{262,120});visit=Withdraw;break;
         case Withdraw:
-            sheriff.facing=Left;pause=2;visit=Warning;break;
+            sheriff.facing=Left;pause=2*cycle;visit=Warning;break;
         case Warning:
             fester("watching");visit=Exit;break;
         case Exit:
-            if(sheriff.pos!=approach413){sheriff.path={approach413};break;}
+            if(sheriff.pos!=approach413){sheriffWalk.go(sheriff,scene,approach413,Right);break;}
             prisoner.path={{54,125}};visit=Return;break;
         case Return:
             if(!prisoner.path.empty())break;
-            prisoner.facing=Right;pause=4;visit=End;break;
+            prisoner.facing=Right;pause=4*cycle;visit=End;break;
         case End:
             say("foolOtis");say("troubleOtis");conversation=false;visit=None;break;
         default:break;
@@ -458,7 +478,7 @@ struct Prison {
     }
     void skip(){
         // El override de LS 208 empieza tras la presentación. SC 67 no lo instala.
-        if(escape>=Escape::Offer&&escape<=Escape::Clever){
+        if(escape>=Escape::Offer&&escape<=Escape::LastTurn){
             prisoner.path.clear();pages.clear();stage(Escape::None);return;
         }
         if(!pages.empty())pages.clear();
@@ -502,12 +522,20 @@ struct Prison {
     }
     void drawFreed(Screen& screen)const{
         bool talking=!pages.empty()&&pages.current().voice==Voice::Other&&!speaking();
-        prisoner.render(screen,0,255,0,talking);
+        // SC 67 quita la clase 21 en 01EF al cruzar la puerta. Las dos
+        // despedidas se dirigen a 413 por la misma salida que el sheriff.
+        if(escape==Escape::Run||escape==Escape::Chase){
+            auto& area=scene.map.areas.at(otisExit.area(prisoner,scene));
+            prisoner.render(screen,0,scene.actorScale(area,prisoner.pos.y),area.depth,talking);
+        }else prisoner.render(screen,0,255,escape<=Escape::Cross,talking);
     }
     void draw(Screen& screen)const{
         const Bitmap flames[]={img424,img425,img426,img427,img428,img429,img430,img431,img432};
         for(int i=0;i<3;++i)screen.tile(flames[3*i+lights[i]],{96+96*i,72},0);
-        if(visible())sheriff.render(screen,0,255,false,speaking());
+        if(visible()){
+            auto& area=sheriffArea();
+            sheriff.render(screen,0,scene.actorScale(area,sheriff.pos.y),area.depth,speaking());
+        }
         bool talking=!pages.empty()&&pages.current().voice==Voice::Other&&!speaking();
         if(flight==Flight::Out){
             screen.tile(img415,{136,80},0);screen.tile(img423,{160,96},0);
@@ -528,16 +556,23 @@ struct Prison {
                 return;
             }
         }
-        if(!active()||prisoner.pos!=Point{54,125}||(visit>=Visit::Approach&&visit<=Visit::Return)){
+        if(!active()||prisoner.pos!=Point{54,125}||(visit>=Visit::Approach&&visit<=Visit::Return)||
+           (visit==Visit::End&&pause>3*cycle)){
             prisoner.render(screen,0,255,true,talking);
             return;
         }
-        // LS 202 abre la mirilla antes de colocar los brazos y la cabeza.
+        // LS 209, 05A4–05B5. Abre la mirilla un ciclo después de girar
+        // y conserva la acción 10 durante tres ciclos antes de hablar.
         screen.tile(img419,{48,80},0);
-        const auto& tracks=otis.actions.at(4*(talking?12:13)+Right);
+        int pose=talking?12:13;
+        int age=prisoner.tick/cycle;
+        if(visit==Visit::End){pose=10;age=(3*cycle-pause)/cycle;}
+        else if(escape==Escape::Hatch){pose=10;age=elapsed/cycle;}
+        const auto& tracks=otis.actions.at(4*pose+Right);
         for(auto& layer:tracks){
             if(layer.frames.empty()||layer.layer<2)continue;
-            int frame=layer.frames[(prisoner.tick/5)%layer.frames.size()];
+            int index=layer.loop?age%int(layer.frames.size()):std::min(age,int(layer.frames.size())-1);
+            int frame=layer.frames[index];
             if(frame>=0)screen.draw(otis.atlas,otis.cells.at(frame),prisoner.pos,false,255,0,layer.layer==2);
         }
     }

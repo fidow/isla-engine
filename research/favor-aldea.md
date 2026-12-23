@@ -1,6 +1,8 @@
 # Regreso al poblado · conversación sobre el favor
 
-Situación anterior en 0.51.0. En game/cinematics/aldea.hpp, VillageVisit::interact atiende el grupo 972 cuando key está activo y guide no lo está. Hablar solo muestra la primera página de villageFavor. Dar usa las primeras quince de villageGuide y marca guide. Queda reconstruir la conversación sin conceder automáticamente la cabeza por hablar.
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#poblado).
+
+Situación anterior en 0.51.0. En game/cinematics/aldea.hpp, VillageVisit::interact atiende el grupo 972 cuando key está activo y guide no lo está. Hablar solo muestra la primera página de villageFavor. Dar usa las primeras quince de villageGuide y marca guide. Hablar abre la conversación. La entrega de la cabeza exige completar el favor y entregar el folleto.
 
 El disco 8, LF_0025/RO/LS_0213.sc, es el guion de referencia. El inicio 0007–0191 ofrece pedir algo (0063) o declinar (00B4). La siguiente lista 01AC–0336 permite buscar a alguien, hablar del barco, pedir dinero o despedirse. El bit 436 elige la variante de barco, que ya se representa con home.withHerman. Las respuestas 038D y 043F consumen el tema del barco (508). La de 04D4 consume el de dinero (509). El texto 0515 vuelve al menú. La respuesta 0552 continúa la búsqueda.
 
@@ -12,7 +14,7 @@ VillageFavor guarda ocho indicadores. En orden de menor a mayor peso representan
 
 LS 200 en 00A7–00D0 distingue el regreso desde el norte de la vuelta desde la choza. LS 214 mueve a los tres actores y a Guybrush antes de iniciar LS 213. LS 217 recoloca al grupo si ya existe la promesa. OC 310, 0035 y 0042, permite preguntar o mirar. LS 216 usa el bit 540 para abreviar la segunda insistencia. La interacción mantiene el identificador interno 972 que ya se usaba para el grupo.
 
-En 0.52.0, accepted y guide controlaban el encuentro. Los gestos se alternaban a intervalos fijos y era posible hablar de nuevo sin salir. Falta contrastar tiempos, cámara y posiciones. La variante de pérdida del barco usa home.withHerman, aún sin el evento que la active en el recorrido normal.
+En 0.52.0, accepted y guide controlaban el encuentro. Los gestos se alternaban a intervalos fijos y era posible hablar de nuevo sin salir. Desde entonces se activó la pérdida del barco con el lanzamiento en el ángulo 2.
 
 tests/debug.cpp cubre ambos órdenes, las cuatro respuestas finales, los dos barcos posibles, la despedida, las dos insistencias y la compatibilidad de guardados. tests/favor.py reproduce en Chromium el inicio táctil, consume barco y dinero, sigue por las cuevas y comprueba la entrega después de recargar.
 
@@ -41,7 +43,7 @@ LS 214 desplaza la cámara hasta el centro X 400. En el motor equivale al borde 
 
 Al declinar la primera oferta o despedirse en el menú de peticiones, LS 213 converge en 18B3. Los tres se dirigen a (0, 141). Guybrush gira a la izquierda cuando el actor 5 pasa a su izquierda. Cuando el actor 4 baja de X 160, los tres abandonan la sala. El motor bloquea la interacción y el guardado durante esa marcha. Después de la retirada, la llave por sí sola ya no activa el grupo. La siguiente entrada por el norte reabre la oferta y mantiene las preguntas consumidas. Si ya existe la promesa, LS 217 mantiene al grupo disponible para hablar o entregar el folleto.
 
-LS 215 empieza por el actor 3 y elige una duración de dos a cinco segundos. Después sortea uno de los tres actores, con posibilidad de repetición. Se usa una secuencia local de animación que no se guarda. Quedan por contrastar las velocidades, la interpolación del recorrido y de la cámara, la secuencia de números aleatorios y los colores de los trajes con la ejecución original.
+LS 215 empieza por el actor 3 y elige una duración de dos a cinco segundos. Después sortea uno de los tres actores, con posibilidad de repetición. Se cotejaron 1.200 ciclos del generador compartido, 156 muestras de retirada y 99 de la entrega. Los cambios de paleta de los trajes durante los fundidos carecen de captura sincronizada.
 
 ## Entrega del navegante en 0.61.9
 
@@ -51,7 +53,7 @@ Las quince primeras páginas son comunes. En 03BB y 03C0 el juego omite las seis
 
 La marca opcional HALL tras HEAD recuerda una visita sin llegar hasta las setas. En partidas antiguas se puede inferir la visita al estar en la sala 65 o si ya se vieron las setas. No se puede deducir una visita anterior que no dejó ninguna de esas dos señales. La partida conserva el formato 23.
 
-En 0.61.9 la tecla Esc terminaba el intercambio en una sola acción. El original distingue varios tramos de salto. Quedan por contrastar esos tramos, los fundidos, la velocidad de los actores y los tiempos de mirada. El motor usa una secuencia pseudoaleatoria local para los ojos.
+En 0.61.9 la tecla Esc terminaba el intercambio en una sola acción. El original distingue varios tramos de salto. Los tramos se prueban en verificar-favor.py. Véase [el primer plano](fidelidad/finales.md) para los tiempos de mirada.
 
 ## Saltos por tramos en 0.61.10
 

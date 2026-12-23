@@ -14,8 +14,22 @@ struct Encounter {
     std::array<Traveller,3> walkers;
     unsigned seed=19687;
     int visits=0,count=0,meetings=0,opponent=-1,following=-1;
-    static constexpr int captionDuration=60;
-    int nameTicks=0;
+    // EN 85 oculta el rótulo al vencer delay(120). LS 202 cede una vez más.
+    static constexpr int captionDuration=isla::ScriptClock::delay(120);
+    static constexpr int travellerWait(int draw){
+        return isla::ScriptClock::delay(30*draw)+isla::ScriptClock::cycles(1);
+    }
+    // EN 85 arranca SC 24 tras una cesión y muestra el nombre tras otra.
+    static constexpr int cycle=isla::ScriptClock::cycles(1),titleStart=2*cycle;
+    int nameTicks=0,mapTicks=0;
+    int visibleTitle()const{return mapTicks<titleStart?0:nameTicks;}
+    void stepCaption(Record& record){
+        if(!visits)return;
+        if(mapTicks>=titleStart&&nameTicks)--nameTicks;
+        if(++mapTicks==titleStart+cycle)mapTicks=titleStart;
+        // La lectura de los rótulos sortea aunque el ratón no señale nada.
+        if(mapTicks%cycle==0)record.scriptRandom(2);
+    }
     // EX 85. La conversación de SC 111 se desarrolla fuera del mapa.
     void leaveMap(){
         nameTicks=0;
@@ -98,7 +112,7 @@ struct Encounter {
         a.walk(island::walkmap,stops[end]);
     }
     void enter(Point hero,bool learned,Record& record,bool blocked=false){
-        trained=learned;following=-1;nameTicks=captionDuration;
+        trained=learned;following=-1;nameTicks=captionDuration;mapTicks=0;
         // EN 85 comprueba Var[289] antes de incrementarla.
         if(visits<4)++visits;
         count=blocked||visits<4?0:trained?3:1;
@@ -144,6 +158,7 @@ struct Encounter {
         phase=Phase::Talk;night=false;poor=balance<2&&!hasMints;
         needsMints=unlocked;loan=false;
         offset=replyOffset=animation=shift=direction=drawing=passCount=menuTicks=0;
+        selection=-1;
         fight=Contest{false};
         constexpr const char* greetings[]={"gutter","risk","leaveRoad","important"};
         say(greetings[record.scriptRandom(4)]);
@@ -152,20 +167,20 @@ struct Encounter {
         for(int i=0;i<count;++i){
             auto& t=walkers[i];
             if(t.wait){if(!--t.wait)route(t,hero.pos,false,record.scriptRandom);continue;}
-            if(i!=following)t.actor.step(1,1);
+            if(i!=following&&++t.actor.tick%isla::ScriptClock::cycles(1)==0)t.actor.advance(1,1);
             if(hero.path.empty()){
                 // Entre dos tramos, el pirata puede quedar fuera de las zonas transitables.
-                // Al seguirlo, comprobar también el destino ajustado que usa Actor::walk.
+                // Al seguirlo, comprobar también el destino ajustado por RoomWalk.
                 bool reached=distance2(t.actor.pos,hero.pos)<4;
                 if(i==following){
-                    reached=reached||hero.pos==nearest(island::walkmap,t.actor.pos).point;
+                    reached=reached||hero.pos==walkTarget(island::walkmap,t.actor.pos,-1).point;
                     following=-1;
                 }
                 if(reached){
                     leaveMap();begin(balance,record,unlocked,hasMints);return;
                 }
             }
-            if(t.actor.path.empty()&&i!=following)t.wait=3+15*record.scriptRandom(5);
+            if(t.actor.path.empty()&&i!=following)t.wait=travellerWait(record.scriptRandom(5));
         }
     }
     std::vector<std::string> topics()const{
@@ -178,7 +193,9 @@ struct Encounter {
         result.push_back("sorry");
         return result;
     }
-    // SC 76 y 77 consumen una tirada al abrir la lista y tras cada ciclo de espera.
+    // LS 200 de la sala 49 y SC 76/77 sortean al abrir la lista y en cada
+    // ciclo de espera, incluso mientras SC 14 pronuncia la respuesta.
+    int selection=-1,quiet=0;
     static constexpr int menuCycle=isla::ScriptClock::cycles(1);
     int menuTicks=0;
     void openMenu(Record& record){
@@ -186,7 +203,7 @@ struct Encounter {
         menuTicks=menuCycle;
     }
     void advance(Record& record){
-        if(!pages.empty()||animation)return;
+        if(!pages.empty()||animation||selection>=0)return;
         if(phase==Phase::Leave){phase=Phase::Map;return;}
         if(phase==Phase::Talk&&!menuTicks)openMenu(record);
         if(phase!=Phase::Exchange)return;
@@ -203,7 +220,7 @@ struct Encounter {
             pages.say(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));
         }else if(!menuTicks)openMenu(record);
     }
-    bool ready()const{return pages.empty()&&!animation&&active();}
+    bool ready()const{return pages.empty()&&!animation&&selection<0&&active();}
     int& scroll(){return fight.playerStarts?offset:replyOffset;}
     std::vector<std::u32string> labels(const Record& record){
         std::vector<std::u32string> rows;
@@ -230,12 +247,18 @@ struct Encounter {
         auto rows=labels(record);
         if(index<0||index>=int(rows.size()))return;
         pages.say(Voice::Player,rows[index]);
+        selection=index;
+        quiet=2*menuCycle;
+    }
+    void deliver(Record& record){
+        int index=selection;
+        selection=-1;
         if(phase==Phase::Talk){
             menuTicks=0;
             auto key=topics()[index];
             if(key=="night"){night=true;say("hope");}
             else if(key=="speech"){askedSpeech=true;say("pirateTalk");}
-            else if(key=="roads"){meetings=4;pages.say(Voice::Other,U"",0,30);say("tired");}
+            else if(key=="roads"){meetings=4;pages.say(Voice::Other,U"",0,isla::ScriptClock::delay(60));say("tired");}
             else if(key=="challenge"){phase=Phase::Exchange;fight.playerStarts=true;drawing=30;}
             else{
                 if(key=="coins"){
@@ -276,6 +299,18 @@ struct Encounter {
         fence(record);
     }
     void step(Record& record,audio::Effects& effects){
+        if(selection>=0){
+            // SC 14, 00FE–0105. Esperar al mensaje y dos cesiones antes de
+            // escribir la elección. La última consulta ya no consume sorteo.
+            if(!pages.empty())pages.step();
+            else if(!--quiet){
+                deliver(record);
+                advance(record);
+                return;
+            }
+            if(!menuTicks||!--menuTicks)openMenu(record);
+            return;
+        }
         if((phase==Phase::Talk||phase==Phase::Exchange)&&ready()&&menuTicks)--menuTicks;
         if(!pages.empty())pages.step();
         else if(animation){
@@ -288,6 +323,7 @@ struct Encounter {
         advance(record);
     }
     void skip(Record& record){
+        if(selection>=0)deliver(record);
         pages.clear();animation=drawing=0;advance(record);
     }
     void click(Point p,Screen& screen,Record& record){

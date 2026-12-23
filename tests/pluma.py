@@ -60,7 +60,7 @@ with sync_playwright() as pw:
         key('u')
         tap(166,165)
         tap(135,55)
-        page.wait_for_timeout(1650)
+        page.wait_for_timeout(2650)
         if n==1:
             page.click('#save')
             key('r')

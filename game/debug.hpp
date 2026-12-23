@@ -416,10 +416,9 @@ inline std::unique_ptr<Coast> create(const Destination& d){
     }
     const auto& room=d.stop==MansionStart?estate::guarded:*findRoom(int(d.room),g.forest);
     g.hero.pos=nearest(g.onIsland()?g.landing.atlas.terrain(g.location):room.map,d.point).point;
-    if(g.location==Location::Dock){
-        g.dockPath.reset(g.hero,room);
-        g.screen.camera=g.followCamera.initial(g.hero.pos.x,room.background.width);
-    }
+    if(g.location==Location::Dock)g.dockPath.reset(g.hero,room);
+    if(g.followsHero())g.screen.camera=g.followCamera.initial(g.hero.pos.x,room.background.width);
+    if(g.location==Location::HighStreet)g.highArch.enter(g.hero.pos.x,g.screen);
     if(g.location==Location::Lookout)g.resetLookoutPath();
     g.hero.path.clear();
     auto result=loadGame(saveGame(g));
@@ -439,7 +438,7 @@ inline std::unique_ptr<Coast> create(const Destination& d){
     }
     if(d.stop==GhostTalk)home.cliffEntry(result->hero,result->location,result->landing.text);
     if(d.stop==GuideStart)result->cabin.page=1;
-    if(d.stop==Stan)result->yard.enter(result->hero,true,result->purse.balance,true);
+    if(d.stop==Stan)result->yard.enter(result->hero,true,result->purse,true);
     if(d.stop==Boarding)result->voyage.begin();
     if(d.stop==PartThree)result->landing.enter(departure::Landing::Flight);
     if(d.stop==GroveStart)result->landing.visit.pause=16;

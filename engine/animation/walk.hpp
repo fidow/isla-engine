@@ -16,7 +16,7 @@ struct WalkCycle {
         if(turnTicks)return 3-turnTicks;
         return phase<0?3+phase:phase%3;
     }
-    void redirect(Actor& actor,int facing,bool stationary){
+    void redirect(Actor& actor,int facing,bool stationary,Point speed={8,2}){
         int elapsed=elapsedInCycle();
         bool walking=keepFrame||phase>=3||phase<0;
         *this={};
@@ -26,7 +26,7 @@ struct WalkCycle {
         if(!keepFrame)actor.walkFrame=-1;
         if(stationary)turnTicks=3-elapsed;
         else if(elapsed&&!actor.path.empty()){
-            leg.begin(actor.pos,actor.path.front());
+            leg.begin(actor.pos,actor.path.front(),speed);
             if(!keepFrame)actor.walkFrame=0;
             phase=elapsed;
         }
@@ -46,13 +46,24 @@ struct WalkCycle {
         return target;
     }
 
-    static Direction turn(Direction facing,Point velocity){
+    static Direction turn(Direction facing,Point velocity,int flags=0){
+        // C96E. Inversiones de los ejes y orientaciones forzadas al caminar.
+        if(flags&8)velocity.x=-velocity.x;
+        if(flags&16)velocity.y=-velocity.y;
+        switch(flags&7){
+        case 1:return velocity.x>0?Right:Left;
+        case 2:return velocity.y>0?Front:Back;
+        case 3:return Left;
+        case 4:return Right;
+        case 5:return Back;
+        case 6:return Front;
+        }
         return turnToward(facing,heading(velocity));
     }
 
     // C014 comprueba el fin del giro un ciclo después de mostrar la pose.
-    template<class Scale>
-    void stepTo(Actor& actor,Scale scale){
+    template<class Scale,class Flags>
+    void stepTo(Actor& actor,Scale scale,Point speed,Flags flags){
         if(turnTicks){
             ++actor.tick;
             if(--turnTicks)return;
@@ -64,7 +75,7 @@ struct WalkCycle {
             return;
         }
         bool moving=!actor.path.empty();
-        stepScaled(actor,scale);
+        stepScaled(actor,scale,true,speed,flags);
         if(moving&&actor.path.empty()&&arrival>=0&&heading(leg.velocity)!=arrival)
             turnTicks=3;
     }
@@ -87,6 +98,10 @@ struct WalkCycle {
     }
     template<class Scale>
     void stepScaled(Actor& actor,Scale scale,bool waitOnShortLeg=true){
+        stepScaled(actor,scale,waitOnShortLeg,{8,2},[]{return 0;});
+    }
+    template<class Scale,class Flags>
+    void stepScaled(Actor& actor,Scale scale,bool waitOnShortLeg,Point speed,Flags flags){
         ++actor.tick;
         if(actor.gesture.action)++actor.gesture.steps;
         if(actor.path.empty()){phase=0;return;}
@@ -101,7 +116,7 @@ struct WalkCycle {
             return;
         }
         if(!phase){
-            leg.begin(actor.pos,actor.path.front());
+            leg.begin(actor.pos,actor.path.front(),speed);
             if(!keepFrame)actor.walkFrame=0;
         }
         if(++phase%3)return;
@@ -109,13 +124,14 @@ struct WalkCycle {
         keepFrame=false;
         for(;;){
             auto facing=actor.facing;
-            actor.facing=turn(actor.facing,leg.velocity);
+            auto factor=scale(); // El cambio de zona afecta también a la orientación.
+            actor.facing=turn(actor.facing,leg.velocity,flags());
             if(actor.facing!=facing){
                 restart=true;
                 actor.gesture.steps=0;
             }
             if(restart)updateLayers(actor,2);
-            actor.pos=leg.advance(actor.pos,scale());
+            actor.pos=leg.advance(actor.pos,factor);
             // La última zancada sigue visible hasta la orden de reposo.
             // También se reinicia al girar y completar el tramo en un ciclo.
             auto frame=restart?0:actor.walkFrame+1;
@@ -145,7 +161,7 @@ struct WalkCycle {
             if(actor.gesture.sinceWalk)restart=true;
             // Al alcanzar una frontera se da el primer paso del tramo siguiente
             // en el mismo ciclo, con ambos restos reiniciados.
-            leg.begin(actor.pos,actor.path.front());
+            leg.begin(actor.pos,actor.path.front(),speed);
             firstStep=true;
         }
     }

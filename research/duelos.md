@@ -1,10 +1,12 @@
 # Duelos del camino y de Carla
 
+[Resultados reproducibles y límites de la comparación](fidelidad/duelos.md#viajeros-y-duelos).
+
 ## Encuentros en el mapa
 
 La entrada de la sala 85 en 00D8–0110 comprueba el contador de visitas antes de incrementarlo. En el recorrido normal, a partir de la cuarta visita aparece un viajero, o tres tras la clase. Se omiten mientras se sigue al tendero o cuando se han completado las tres pruebas. El motor satura el contador en cuatro, suficiente para distinguir las entradas que tienen viajeros.
 
-LS 202 sortea X entre 0 y 64 e Y entre 0 y 200 y proyecta la posición sobre el camino. Repite si ambas coordenadas están a 20 píxeles o menos de Guybrush. Después elige color, nombre y uno de cuatro destinos (868, 866, 867 y 865). Al llegar se retira, espera de cero a cuatro intervalos de 30 unidades a 60 Hz y una cesión. Vuelve a aparecer en uno de esos cuatro puntos o en 871. Se repite el sorteo de destino si coincide con el origen. En el motor se cuentan tres pasos por cesión y quince por intervalo. Para evitar bloquear una sala modificada sin posiciones válidas, tras 64 intentos iniciales el actor queda en espera.
+LS 202 sortea X entre 0 y 64 e Y entre 0 y 200 y proyecta la posición sobre el camino. Repite si ambas coordenadas están a 20 píxeles o menos de Guybrush. Después elige color, nombre y uno de cuatro destinos (868, 866, 867 y 865). Al llegar se retira, espera de cero a cuatro intervalos de 30 unidades a 60 Hz y una cesión. Vuelve a aparecer en uno de esos cuatro puntos o en 871. Se repite el sorteo de destino si coincide con el origen. El planificador da esperas de 6, 21, 36, 51 o 66 pasos a 30 Hz, contando la cesión. Para evitar bloquear una sala modificada sin posiciones válidas, tras 64 intentos iniciales el actor queda en espera.
 
 SC 111 sortea un rival entre 2 y 7 con hasta veinte intentos para evitar repetir el anterior. Tras el encuentro regresa al mapa y se generan los viajeros de la nueva visita. El seguimiento con clic se mantiene como ayuda de control. El actor seleccionado espera a que se llegue a su posición ajustada al camino.
 
@@ -14,7 +16,7 @@ Con los guiones extraídos disponibles, `python research/viajeros.py` compara lo
 
 ### Salida y regreso al mapa
 
-SC 111 cambia a la sala 49 para el encuentro y devuelve al protagonista al mapa en el mismo punto. EX 85 retira a los viajeros, detiene el tema del mapa y limpia el rótulo de la variable 354. La vuelta vuelve a ejecutar la entrada de la sala. El nombre aparece durante 120 unidades del original, equivalentes a 60 pasos del motor, si el cursor no señala otro destino. El sufijo opcional `/N` al final de `/R` conserva entre 1 y 60 pasos. Sin él no se vuelve a iniciar la cuenta al cargar viajeros guardados.
+SC 111 cambia a la sala 49 para el encuentro y devuelve al protagonista al mapa en el mismo punto. EX 85 retira a los viajeros, detiene el tema del mapa y limpia el rótulo de la variable 354. La vuelta vuelve a ejecutar la entrada de la sala. El nombre aparece tras dos cesiones y se conserva 63 pasos si el cursor no señala otro destino. El sufijo `/N` de `/R` conserva entre 1 y 63 pasos. `/C` registra la fase de SC 24. Las partidas sin `/C` reanudan el ciclo sin gastar tiradas al cargar.
 
 ### Continuación de la partida
 
@@ -59,7 +61,7 @@ SC 79 distingue tres casos. Ante un ataque de 1 a 16 sortea de 0 a 10 y compara 
 
 SC 71 activa el bit 506 al perder por puntos. La primera vez usa una frase fija y a partir de entonces se sortea una de cinco, también al enfrentarse a Carla. Rendirse incrementa el total de derrotas sin activar ese bit. El guardado distingue el caso en que solo hubo rendiciones mediante un `~` después del número de derrotas. Las partidas anteriores con derrotas carecen de ese dato y se interpretan como si ya hubiera ocurrido una derrota por puntos.
 
-El motor resuelve la selección en el momento de pulsar. Queda medir la espera de SC 14 durante la locución de la frase elegida y contrastar el reloj de las listas con DOS.
+SC 14 conserva dos cesiones después de la locución. El motor mantiene el sorteo de las listas mientras el jugador habla y durante esos dos ciclos. La sonda conjunta de SC 14 con SC 76, SC 77 y LS 200 reproduce doce elecciones.
 
 ### Orden de los sorteos de cada punto
 

@@ -304,8 +304,227 @@ static int checkPotPetal(){
     }
     return 0;
 }
-int main(){
-    if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints()||checkPotPetal())return 1;
+static int checkForwarding(){
+    auto visit=debug::create(debug::destinations[debug::Hold]);
+    CHECK(visit&&visit->location==Location::Hold);
+    auto& hold=*visit;
+    auto input=[](Coast& g,char key,Point p){
+        if(key)g.key(key);
+        g.click(p);
+        for(int i=0;i<240&&(g.pending||!g.hero.path.empty());++i)g.step();
+        return !g.pending&&g.hero.path.empty();
+    };
+    auto speech=[](isla::Dialogue& pages,const auto& expected){
+        for(const auto& line:expected){
+            if(pages.empty()||pages.current().text!=line)return false;
+            pages.advance();
+        }
+        return pages.empty();
+    };
+    struct Sample {Point at;int id;char key;const char* text;};
+    // Los dos rectángulos de 8 × 8 existen antes de recoger los objetos,
+    // aunque la imagen del objeto esté en el estado cero.
+    for(auto sample:std::array<Sample,3>{{
+        {{3,18},108,'l',"wineLook"},{{0,16},108,'o',"wineOpen"},{{7,23},108,'c',"wineClose"}}}){
+        CHECK(input(hold,sample.key,sample.at));
+        CHECK((hold.hero.pos==Point{100,123})&&!hold.supplies.wine);
+        CHECK(speech(hold.talk.pages,departure::lines.at(sample.text)));
+    }
+    CHECK(input(hold,'u',{3,18})&&hold.food.selected==108);
+    CHECK(input(hold,0,{104,107})&&!hold.stew.portion&&!hold.supplies.wine);
+    CHECK(speech(hold.talk.pages,replies::lines.at("other")));
+    // Las trece entradas de la sala 8 en research/respuestas.csv.
+    for(auto sample:std::array<Sample,10>{{
+        {{104,107},94,'l',"barrels"}, {{150,84},97,'o',"rustLocked"}, {{150,84},97,'l',"rusty"},
+        {{275,104},98,'o',"emptyBarrelsOpen"}, {{275,104},98,'l',"emptyBarrelsLook"},
+        {{175,109},106,'o',"rustedChestsOpen"}, {{175,109},106,'l',"rustedChestsLook"},
+        {{128,68},107,'o',"blackLocked"}, {{128,68},107,'l',"blackChest"},
+        {{289,121},96,'l',"oldChest"}}}){
+        auto obj=hold.supplies.hit(departure::hold::scene,sample.at,false,false);
+        CHECK(obj&&obj->id==sample.id);
+        CHECK(input(hold,sample.key,sample.at));
+        CHECK(speech(hold.talk.pages,departure::lines.at(sample.text)));
+    }
+    CHECK(input(hold,'o',{289,121})&&hold.supplies.locker);
+    CHECK(input(hold,'l',{289,121})&&hold.supplies.wine);
+    CHECK(!hold.supplies.hit(departure::hold::scene,{3,18},false,false));
+    CHECK(speech(hold.talk.pages,departure::lines.at("wine")));
+    CHECK(input(hold,'l',{289,121})&&speech(hold.talk.pages,departure::lines.at("noWine")));
+    CHECK(hold.cabin.page==4);
+    for(auto sample:std::array<Sample,3>{{
+        {{170,174},108,'o',"wineOpen"},{{170,174},108,'c',"wineClose"},{{170,174},108,'l',"wineLook"}}}){
+        auto slots=hold.inventorySlots();
+        CHECK(std::any_of(slots.begin(),slots.end(),[&](const auto& row){return row.id==sample.id;}));
+        CHECK(input(hold,sample.key,sample.at));
+        CHECK(speech(hold.talk.pages,departure::lines.at(sample.text)));
+    }
+    CHECK(input(hold,'p',{108,107})&&hold.stew.portion);
+    hold.talk.pages.clear();
+    CHECK(input(hold,'l',{170,183})&&speech(hold.talk.pages,departure::lines.at("powderLook")));
+    CHECK(input(hold,'u',{170,174})&&hold.food.selected==108);
+    CHECK(input(hold,0,{214,131})&&hold.supplies.holdRope&&hold.supplies.wine);
+    CHECK(speech(hold.talk.pages,replies::lines.at("other")));
+    auto scene=debug::create(debug::destinations[debug::Recipe]);
+    CHECK(scene&&scene->location==Location::Galley);
+    auto& pot=*scene;
+    CHECK(input(pot,'l',{3,18})&&!pot.supplies.flame);
+    CHECK((pot.hero.pos==Point{46,135})&&speech(pot.talk.pages,departure::lines.at("burningMassLook")));
+    CHECK(input(pot,'u',{3,18})&&pot.food.selected==951);
+    CHECK(input(pot,0,{192,116})&&!pot.supplies.flame);
+    CHECK(speech(pot.talk.pages,replies::lines.at("other")));
+    pot.supplies.flame=true;
+    CHECK(!pot.supplies.hit(departure::galley::scene,{3,18},false,false));
+    pot.supplies.flame=false;
+    pot.forest.petal=true;
+    for(int page:{2,4,1}){
+        for(int i=0;i<6&&pot.cabin.page!=page;++i)pot.click({85,193});
+        CHECK(pot.cabin.page==page);
+        CHECK(input(pot,'u',{170,page==1?165:174}));
+        CHECK(pot.food.selected==(page==1?88:page==4?108:670));
+        CHECK(input(pot,0,{192,116})&&!pot.supplies.flame&&!(pot.supplies.burnt&Supplies::burnBit(670)));
+        if(page==2)CHECK(speech(pot.talk.pages,replies::lines.at("other")));
+        else CHECK(speech(pot.talk.pages,departure::lines.at("fireWontLight")));
+    }
+    auto aboard=debug::create(debug::destinations[debug::Land]);
+    CHECK(aboard&&aboard->location==Location::Deck);
+    auto& deck=*aboard;
+    deck.hero.pos={301,108};deck.screen.camera=141;
+    deck.cabin.page=4;
+    deck.supplies.holdRope=true;
+    CHECK(input(deck,'u',{272-deck.screen.camera,85})&&deck.food.selected==264);
+    CHECK(input(deck,0,{165,193})&&!deck.supplies.fuse);
+    CHECK(speech(deck.talk.pages,departure::lines.at("cannonWrong")));
+    CHECK(input(deck,'u',{165,193})&&deck.food.selected==95);
+    CHECK(input(deck,0,{272-deck.screen.camera,85})&&deck.supplies.fuse);
+    for(int t=0;t<6;++t)deck.step();
+    CHECK(input(deck,'u',{272-deck.screen.camera,85})&&deck.food.selected==264);
+    for(int t=0;t<12;++t)deck.step();
+    CHECK(!deck.supplies.burning&&deck.hero.path.empty());
+    deck.supplies.flame=true;
+    CHECK(input(deck,'u',{242-deck.screen.camera,76})&&deck.food.selected==260);
+    CHECK(input(deck,0,{85,193})&&deck.cabin.page==5&&deck.food.selected==260);
+    CHECK(input(deck,0,{165,165})&&deck.supplies.burning==1);
+    auto river=debug::create(debug::destinations[debug::RiverStart]);
+    CHECK(river&&river->location==Location::River&&river->cabin.ink);
+    auto& g=*river;
+    auto& land=g.landing;
+    auto ink=[&]{
+        for(int t=0;t<10&&g.cabin.page!=8;++t)g.click({85,193});
+        g.key('u');g.click({170,156});
+        return land.selectedItem==88&&g.actions.selected==isla::Verb::Use;
+    };
+    auto start=g.hero.pos;
+    g.hero.facing=isla::Back;
+    g.actions.selected=isla::Verb::Walk;
+    g.click({280,12});
+    for(int t=1;t<=6;++t){
+        g.step();
+        CHECK(g.hero.pos==start&&g.hero.path.empty());
+        CHECK(g.hero.facing==(t<3?isla::Back:t<6?isla::Left:isla::Front));
+        CHECK(land.text.empty()==(t<3));
+    }
+    CHECK(speech(land.text,departure::lines.at("sunWalk")));
+    land.atlas.water.noticedSun=false;
+    for(Point p:{Point{280,12},Point{205,111}}){
+        CHECK(ink());
+        g.click(p);
+        for(int i=0;i<180&&(land.pending||!g.hero.path.empty());++i)g.step();
+        CHECK(speech(land.text,replies::lines.at("other")));
+        CHECK(!land.selectedItem&&g.cabin.ink&&!land.atlas.water.primed);
+        if(p.y==12)CHECK(g.hero.pos==start&&land.atlas.water.noticedSun);
+    }
+    CHECK(ink());
+    g.click({85,193}); // Mantener la tinta al cambiar a otra página de inventario.
+    CHECK(land.selectedItem==88&&g.cabin.page==0);
+    g.click({170,174});
+    CHECK(!land.selectedItem&&speech(land.text,replies::lines.at("other")));
+    CHECK(g.cabin.ink);
+    auto saved=loadGame(saveGame(g));
+    CHECK(saved&&saved->cabin.ink&&saved->location==Location::River&&saved->landing.atlas.water.noticedSun);
+    for(bool known:{false,true}){
+        land.atlas.water.identified=known;
+        CHECK(land.useInk(163,g.hero,g.location,true));
+        if(known)CHECK(speech(land.text,departure::lines.at("flintMetal")));
+        else CHECK(speech(land.text,replies::lines.at("other")));
+    }
+    for(int id:{582,842,317,846,321}){
+        CHECK(land.useInk(id,g.hero,g.location,false));
+        if(id==321){
+            CHECK(!land.text.empty()&&land.text.current().text==departure::lines.at("hutPicker")[3]);
+            land.text.advance();
+        }else CHECK(speech(land.text,replies::lines.at("other")));
+    }
+    CHECK(land.gap.held==3&&land.atlas.tribe.skull&&land.atlas.tribe.picker&&land.atlas.cannonball);
+    return 0;
+}
+// research/reloj_barco.py contrasta cada píxel con la pantalla VGA y
+// cada posición con la marcha de las salas 14 y 19 en la copia de estudio.
+static void traceSea(){
+    isla::Color indices[256];
+    for(unsigned i=0;i<256;++i)indices[i]=i;
+    isla::Screen surface{indices,sea::scene.mask,font};
+    for(std::string key:{"sailing","plan","faint","courseSoup","days"}){
+        int x=key=="faint"?10:20;
+        surface.pixels.fill(254);
+        surface.paragraph(narrationFont,departure::lines.at(key).front(),{x,20},320-x,narrationHeight);
+        std::cout<<key;
+        for(int i=0;i<320*200;++i)if(surface.pixels[i]!=254)std::cout<<" "<<i<<" "<<surface.pixels[i];
+        std::cout<<"\n";
+    }
+    isla::Actor hero{guybrush,{197,126},isla::Back};
+    PassageScene scene;
+    Supplies stock;
+    for(bool deckView:{false,true}){
+        if(deckView){hero.pos={164,79};scene.sight(hero);}
+        else scene.start(hero);
+        const auto& room=deckView?deck::scene:departure::galley::scene;
+        for(int t=1;t<=150;++t){
+            scene.step(hero,surface,stock);
+            if(scene.stage==PassageScene::Land){std::cout<<"land "<<t<<"\n";break;}
+            if(t%3)continue;
+            int zone=scene.motion.area(hero,room);
+            std::cout<<(deckView?"deck":"galley")<<" "<<t<<" "<<hero.pos.x<<" "<<hero.pos.y
+                     <<" "<<int(hero.facing)<<" "<<zone<<" "<<surface.camera<<"\n";
+            if(!deckView&&!scene.motion.moving(hero))break;
+        }
+    }
+    for(auto facing:{isla::Left,isla::Right,isla::Front,isla::Back}){
+        auto river=debug::create(debug::destinations[debug::RiverStart]);
+        river->hero.facing=facing;
+        river->actions.selected=isla::Verb::Walk;
+        river->click({280,12});
+        for(int t=1;t<=9;++t){
+            river->step();
+            if(t%3==0)std::cout<<"sun "<<int(facing)<<" "<<t<<" "<<river->hero.pos.x<<" "
+                                <<river->hero.pos.y<<" "<<int(river->hero.facing)<<"\n";
+        }
+    }
+    auto island=debug::create(debug::destinations[debug::PartThree]);
+    for(int count=1;count<=45;++count){
+        Supplies fuse;
+        fuse.holdRope=fuse.fuse=fuse.loaded=true;
+        fuse.cuts=1;fuse.burning=3*count+1;
+        fuse.leaveDeck();
+        std::cout<<"fuse";
+        for(int i=0;i<12;++i){
+            int age=fuse.fuseAge()-1;
+            bool loop=age>=CannonTiming::spark;
+            if(loop)age-=CannonTiming::spark;
+            isla::Actor actor{cannonFuse,{252,82},isla::Front,{},5*(age/3),loop?7:6};
+            std::cout<<" "<<actor.sampleLayers(cannonFuse)[0];
+            for(int j=0;j<3;++j)fuse.resumeFuse();
+        }
+        std::cout<<"\n";
+    }
+    while(island->landing.stage==Landing::Flight){
+        const auto& state=island->landing;
+        std::cout<<"flight "<<state.tick<<" "<<state.flight.y<<" "<<state.flight.scale<<"\n";
+        island->step();
+    }
+}
+int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--mar"){traceSea();return 0;}
+    if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints()||checkPotPetal()||checkForwarding())return 1;
     Supplies stock;
     {
         Supplies ship;
@@ -350,6 +569,21 @@ int main(){
         CHECK(ship.decode(legacy,false)&&!ship.burnt&&!ship.flame&&!ship.loaded&&!ship.holdRope);
         CHECK(ship.decode(legacy+"@0100000000000",true)&&ship.loaded&&!ship.holdRope);
         CHECK(!ship.decode(legacy+"@0001000000000",true)); // Cortes sin cuerda.
+        Supplies fuse;
+        fuse.fuse=fuse.holdRope=fuse.loaded=true;
+        fuse.cuts=1;
+        for(int t=1;t<=135;++t){
+            fuse.burning=t;
+            fuse.leaveDeck();
+            CHECK(!fuse.burning&&fuse.fusePose&&fuse.loaded&&fuse.fuse);
+            Supplies copy;
+            CHECK(copy.decode(fuse.encode(),true)&&copy.fusePose==fuse.fusePose);
+            for(int i=0;i<180;++i)copy.resumeFuse();
+            CHECK(copy.fusePose>=72&&copy.fusePose<=105&&!copy.burning&&copy.loaded);
+            CHECK(copy.fusePose>72||t<=73);
+        }
+        for(auto tail:{"F","F0","F01","F106","F-5","F1F"})
+            CHECK(!ship.decode(legacy+"1@1101000000000"+tail,true));
         for(auto bad:{"","0000000000000","1000000000000","0006000000000",
                       "0010000000000","0000100000000","010000000000x","01000000000000"})
             CHECK(!ship.decode(legacy+"1@"+bad,true));
@@ -364,7 +598,8 @@ int main(){
         PassageScene scene;
         scene.start(hero);
         constexpr int fills[]={2,10,15,2},zeros[]={0,2,10,0};
-        for(int frame=0;frame<4;++frame){
+        for(int step=0;step<12;++step){
+            int frame=step/3;
             auto& palette=PassageScene::vapourColors[frame];
             for(int i=0;i<256;++i)CHECK(palette[i]==departure::galley::palette[i?fills[frame]:zeros[frame]]);
             scene.draw(surface,hero,stock);
@@ -396,7 +631,7 @@ int main(){
         CHECK(scene.stage==PassageScene::Sleeping&&surface.palette==departure::galley::palette);
         stock.galleyTick=3;
         scene.enter(PassageScene::Sea);
-        for(int i=0;i<30;++i){
+        for(int i=0;i<33;++i){
             CHECK(scene.text.empty());
             scene.draw(surface,hero,stock);
             for(int y=62;y<68;++y)for(int x=164;x<174;++x)
@@ -404,21 +639,27 @@ int main(){
             scene.step(hero,surface,stock);
         }
         CHECK(!scene.text.empty()&&scene.text.current().text==departure::lines.at("faint").front());
+        CHECK(scene.text.current().duration==147);
+        auto automatic=scene;
+        for(int i=0;i<147;++i)automatic.step(hero,surface,stock);
+        CHECK(automatic.text.current().duration==192);
+        for(int i=0;i<192;++i)automatic.step(hero,surface,stock);
+        CHECK(automatic.stage==PassageScene::Days);
         scene.draw(surface,hero,stock);
         CHECK(std::count(surface.pixels.begin()+320*20,surface.pixels.begin()+320*35,sea::scene.colors[14])>60);
         while(!scene.text.empty())scene.advance(false,stock);
         scene.step(hero,surface,stock);
         CHECK(scene.stage==PassageScene::Days);
-        for(int i=0;i<15;++i){CHECK(scene.text.empty());scene.step(hero,surface,stock);}
-        for(int i=0;i<119;++i){
-            CHECK(!scene.text.empty()&&scene.text.current().duration==120-i);
+        for(int i=0;i<18;++i){CHECK(scene.text.empty());scene.step(hero,surface,stock);}
+        for(int i=0;i<122;++i){
+            CHECK(!scene.text.empty()&&scene.text.current().duration==123-i);
             scene.advance(false,stock);scene.step(hero,surface,stock);
         }
         scene.step(hero,surface,stock);
         CHECK(scene.stage==PassageScene::Sleeping&&stock.galleyTick==0);
         CHECK(!scene.hidesVerbs()&&!scene.waking());
         isla::ScriptRandom expected;
-        int next=15;
+        int next=18;
         for(int i=0;i<24;++i){
             while(scene.tick+1<next){
                 scene.step(hero,surface,stock);
@@ -434,25 +675,32 @@ int main(){
                 CHECK(scene.random==expected);
             }
             scene.step(hero,surface,stock);
-            next=scene.tick+60+8*expected(16);
+            next=scene.tick+3+3*((120+16*expected(16))/6+1);
             CHECK(scene.nextSound==next&&scene.random==expected);
         }
         scene.advance(false,stock);
         CHECK(scene.waking()&&!scene.hidesVerbs());
-        for(int t=1;t<=46;++t){
+        for(int t=1;t<=48;++t){
             scene.step(hero,surface,stock);
-            CHECK(scene.text.empty()==(t<46));
+            CHECK(scene.text.empty()==(t<48));
             CHECK(scene.random==expected);
         }
         CHECK(scene.stage==PassageScene::Awake);
         scene.advance(false,stock);scene.step(hero,surface,stock);
         CHECK(!scene.busy());
-        scene.sight(hero);surface.camera=0;
+        hero.pos={164,79};scene.sight(hero);surface.camera=0;
         CHECK(scene.hidesVerbs()&&hero.path.empty());
         for(int t=1;t<=3;++t){
             scene.step(hero,surface,stock);
-            CHECK(surface.camera==(t==3?4:0));
+            CHECK(surface.camera==(t==3?8:0));
         }
+        CHECK(hero.pos==(isla::Point{171,79})&&hero.facing==isla::Right);
+        for(int t=4;t<=105;++t){
+            scene.step(hero,surface,stock);
+            CHECK(surface.camera==std::min(192,8*(t/3)));
+            CHECK(scene.stage==(t<105?PassageScene::Approach:PassageScene::Land));
+        }
+        CHECK(hero.pos==(isla::Point{326,121})&&hero.facing==isla::Right);
     }
     stock.cereal=stock.prize=stock.moved=stock.paper=stock.flag=stock.wine=true;
     std::array<int,8> order{88,105,108,182,251,391,409,904};

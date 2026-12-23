@@ -32,9 +32,10 @@ struct Finale {
     std::array<int,3> mapPoses{6,7,7};
     std::vector<MapFlight> flight;
     bool captionVisible()const{
-        // SC 129 y SC 134 dejan un paso en blanco entre destellos.
-        if(stage==Replay)return tick>=30&&tick<85&&(tick-30)%11<10;
-        return stage==Aerial&&tick>=2&&tick<66&&(tick-2)%16<15;
+        // SC 129 y SC 134 dejan un ciclo en blanco entre destellos.
+        if(stage==Replay)return tick>=replayStart&&tick<replayEnd&&(tick-replayStart)%replayLoop<replayText;
+        return stage==Aerial&&tick>=SkyShow::cycle&&tick<SkyShow::boom&&
+            (tick-SkyShow::cycle)%SkyShow::captionLoop<SkyShow::caption;
     }
     void start(Stage next){
         stage=next;tick=0;selected=false;verb=Verb::Walk;
@@ -73,22 +74,42 @@ struct Finale {
         if(venue(site).map==venue(destination).map)spin=roll(3)?6:7;
         start(Retry);
     }
-    static constexpr int launchSteps=22,dropSteps=11+30+22+12;
-    int flightSteps()const{return int(flight.size());}
-    int landingTime()const{return tick-launchSteps-flightSteps()-30;}
-    int retryLength()const{return launchSteps+flightSteps()+30+dropSteps+(site!=destination?20:0);}
+    using Clock=isla::ScriptClock;
+    static constexpr int cycle=Clock::cycles(1);
+    static constexpr int replayStart=Clock::delay(60),replayText=Clock::delay(20);
+    static constexpr int replayLoop=replayText+cycle,replayEnd=replayStart+5*replayLoop;
+    static constexpr int blinkWait=Clock::delay(60)+PortraitLights::eyelids;
+    static constexpr int greeting=blinkWait+Clock::delay(30);
+    static constexpr int question=greeting+blinkWait+Clock::delay(60);
+    static constexpr int replyWait=Clock::delay(30)+PortraitLights::eyelids;
+    static constexpr int readyWait=Clock::cycles(2)+3*Clock::delay(180);
+    static constexpr int launchSteps=Clock::cycles(22),startFlight=launchSteps+cycle;
+    static constexpr int dropPose6=Clock::cycles(11),dropPose7=dropPose6+Clock::delay(60);
+    static constexpr int dropPose8=dropPose7+Clock::cycles(7)+Clock::delay(30);
+    static constexpr int dropSteps=dropPose8+Clock::cycles(12);
+    // SC 125 cede un ciclo tras cada llamada antes de observar que acabó el hijo.
+    int flightSteps()const{return Clock::cycles(int(flight.size()));}
+    int endFlight()const{return startFlight+flightSteps()+cycle;}
+    int landingTime()const{return tick-endFlight()-Clock::delay(60);}
+    int retryLength()const{
+        return endFlight()+Clock::delay(60)+dropSteps+cycle+(site!=destination?Clock::cycles(21):0)+cycle;
+    }
     void drawDrop(Screen& s)const{
         auto& next=venue(destination);
         int t=landingTime();
         if(t>=0){
-            int pose=t<11?0:t<41?6:t<63?7:8;
-            int age=std::min(t,dropSteps-1)-(pose==8?63:pose==7?41:pose==6?11:0);
+            int pose=t<dropPose6?0:t<dropPose7?6:t<dropPose8?7:8;
+            int age=std::min(t,dropSteps-1)-(pose==8?dropPose8:pose==7?dropPose7:pose==6?dropPose6:0);
             Point p=next.hero;
-            p.y-=20*std::max(0,10-t);
-            Actor{fallen,p,Front,{},age*5,pose}.render(s,0,255,false);
+            p.y-=20*std::max(0,10-t/cycle);
+            Actor{fallen,p,Front,{},(age/cycle)*5,pose}.render(s,0,255,false);
         }
         if(site==destination)Actor{angry,opponent(),Right,{},tick,11}.render(s,0,255,false);
-        else if(t>=dropSteps)Actor{descending,next.rival,Front,{},(t-dropSteps)*5,6}.render(s,0,255,false);
+        else if(t>=dropSteps+cycle){
+            int age=(t-dropSteps-cycle)/cycle;
+            if(age<20)Actor{descending,next.rival,Front,{},age*5,6}.render(s,0,255,false);
+            else Actor{groom,next.rival,Right,{}}.render(s,0,255,false);
+        }
     }
     void begin(){used=0;start(Retort);}
     static void say(Dialogue& d,const char* key,int actor=9){RootReturn::page(d,key,actor);}
@@ -123,7 +144,7 @@ struct Finale {
         }
         if(stage==Lesson){
             lesson=i;
-            d.say(Voice::Other,U"",0,1); // SC 135, 0661 tras retirar la capa 289.
+            d.say(Voice::Other,U"",0,cycle); // SC 135, 0661 tras retirar la capa 289.
             say(d,i==0?"end0669":i==1?"end06CD":"end06F7",10);
             start(LastWords);return;
         }
@@ -217,24 +238,24 @@ struct Finale {
     void step(Dialogue& d){
         advanceStory(d);
         auto mode=SkyShow::Quiet;
-        if(stage==Fireworks)mode=tick<66?SkyShow::Opening:SkyShow::Visible;
-        else if(stage==Reunion||stage==StanCut)mode=SkyShow::Offscreen;
+        if(stage==Fireworks)mode=tick<SkyShow::variable?SkyShow::Opening:SkyShow::Visible;
+        else if((stage==Reunion&&tick>=cycle)||stage==StanCut)mode=SkyShow::Offscreen;
         else if(stage>=Portrait&&stage<Credits&&stage!=HermanCut)mode=SkyShow::Visible;
         lights.step(mode==SkyShow::Visible&&stage!=Fireworks);
         sky.update(mode,tick);
-        if(stage==Aerial&&tick==66)sky.sound=20;
+        if(stage==Aerial&&tick==SkyShow::boom)sky.sound=20;
     }
     void advanceStory(Dialogue& d){
         if(musicTick<0){
-            if(stage>=Offer||(stage==Portrait&&tick==57&&(d.empty()||d.current().cue==Romantic)))
+            if(stage>=Offer||(stage==Portrait&&tick==greeting&&(d.empty()||d.current().cue==Romantic)))
                 musicTick=0;
         }else if(stage<Complete&&musicTick<1000000000)++musicTick;
         if(stage!=Ready&&stage!=Retry&&!d.empty()){
             if(d.current().cue==Romantic||d.current().cue==StanReply)++gestureTick;
             return;
         }
-        if(stage==Portrait&&tick==57&&gestureTick<42){++gestureTick;return;}
-        if(stage==Offer&&answering&&!tick&&gestureTick<27){++gestureTick;return;}
+        if(stage==Portrait&&tick==greeting&&gestureTick<blinkWait){++gestureTick;return;}
+        if(stage==Offer&&answering&&!tick&&gestureTick<replyWait){++gestureTick;return;}
         ++tick;
         switch(stage){
         case Jam:
@@ -247,7 +268,7 @@ struct Finale {
             if(tick>=119)start(Map);
             break;
         case Map:if(tick>=IslandChase::sequence().end)start(Crash);break;
-        case Crash:if(tick>=54)start(Stan);break;
+        case Crash:if(tick>=Clock::delay(60)+Clock::cycles(23))start(Stan);break;
         case Stan:
             if(tick==69){say(d,"yard0238",3);say(d,"yard026E",3);}
             if(tick>=129)start(Greeting);
@@ -262,10 +283,10 @@ struct Finale {
             break;
         case Fall:if(tick>=20)start(Inside);break;
         case Inside:if(tick>=175)start(Trapped);break;
-        case Rising:if(tick>=14)start(Ready);break;
-        case Ready:if(tick>=272)retry();break;
+        case Rising:if(tick>=Clock::cycles(12))start(Ready);break;
+        case Ready:if(tick>=readyWait)retry();break;
         case Retry:
-            if(tick==5)d.clear();
+            if(tick==Clock::cycles(5))d.clear();
             if(tick>=retryLength()){
                 if(site!=destination)initialYard=false;
                 site=destination;
@@ -278,19 +299,19 @@ struct Finale {
             if(tick==102)say(d,"foam00B8");
             if(tick>=151){start(repeated?Aerial:Replay);repeated=true;}
             break;
-        case Replay:if(tick>=85){start(Spray);tick=50;}break;
-        case Aerial:if(tick>=138)start(Fireworks);break;
-        case Fireworks:if(tick>=216)start(Reunion);break;
+        case Replay:if(tick>=replayEnd){start(Spray);tick=50;}break;
+        case Aerial:if(tick>=SkyShow::mapEnd)start(Fireworks);break;
+        case Fireworks:if(tick>=SkyShow::finish)start(Reunion);break;
         case Reunion:
             if(tick==47){say(d,"back0084",10);say(d,"back0096",0);say(d,"back00BE",10);say(d,"back00CC",0);}
             if(tick>=62)start(Portrait);
             break;
         case Portrait:
-            if(tick==57){
+            if(tick==greeting){
                 gestureTick=0;say(d,"end003C",0);gesture(d,"end00AA",10,Question);
                 say(d,"end00C7",0);gesture(d,"end0110",10,Romantic);
             }
-            if(tick==129){say(d,"end0183",10);start(Offer);}
+            if(tick==question){say(d,"end0183",10);start(Offer);}
             break;
         case Offer:
             if(answering){
@@ -310,15 +331,25 @@ struct Finale {
             if(crewStranded&&tick==90)say(d,"hermit0128",4);
             if(tick>=(crewStranded?120:20)){say(d,"end0451",0);gesture(d,"end0484",10,ElaineAsks);start(Lesson);}break;
         case LastWords:{
-            int wait=lesson==0?60:lesson==2?30:0;
+            int wait=lesson==0?Clock::delay(120):lesson==2?Clock::delay(60):0;
             if(wait&&tick==wait)say(d,lesson==0?"end06A4":"end071B",0);
-            if(tick>=wait+30){start(Credits);tick=-15;}
+            if(tick>=wait+Clock::delay(60)){start(Credits);tick=-creditGap;}
             break;
         }
-        case Credits:if(tick>=cards[card].ticks+15)nextCard();
+        case Credits:if(tick>=creditTime(cards[card])+creditGap)nextCard();
             break;
         default:break;
         }
+    }
+    // SC 127. En el JSON se conservan las duraciones nominales a 30 Hz.
+    static constexpr int creditGap=Clock::delay(30);
+    static constexpr int creditTime(const Card& c){return Clock::delay(c.ticks*2);}
+    static void creditLine(Screen& screen,int index,const Credit& text){
+        const bool footnote=index==6&&text.y==180;
+        const auto& face=index==0||index==12?narrationFont:
+            index==1||footnote?font:prologue::smallFont;
+        int x=footnote?20:std::max(0,160-(Screen::paragraphWidth(face,text.label)+1)/2);
+        screen.paragraph(face,text.label,{x,text.y},320,prologue::smallHeight,text.color,false);
     }
     void nextCard(){
         if(card+1<int(cards.size())-1){++card;tick=0;}
@@ -330,13 +361,10 @@ struct Finale {
         if(stage>=Credits){
             s.pixels.fill(0xff000000);
             auto& current=stage==Complete?cards.back():cards.at(card);
-            if(stage==Complete&&tick%(current.ticks+60)>=current.ticks)return;
-            if(stage==Credits&&(tick<0||tick>=current.ticks))return;
-            for(auto& text:current.lines){
-                int width=s.textWidth(text.label);
-                if(width>312)s.speech(text.label,160,text.y+14,text.color);
-                else s.label(text.label,{(320-width)/2,text.y},text.color);
-            }
+            int visible=creditTime(current);
+            if(stage==Complete&&tick%(visible+2*creditGap+Clock::delay(60))>=visible)return;
+            if(stage==Credits&&(tick<0||tick>=visible))return;
+            for(auto& text:current.lines)creditLine(s,stage==Complete?int(cards.size())-1:card,text);
             return;
         }
         if(stage!=StanCut&&stage!=HermanCut)s.palette=lights.colors(r.colors);
@@ -362,14 +390,14 @@ struct Finale {
             int cue=d.empty()?0:d.current().cue;
             int eye=0;
             if(stage==Portrait){
-                if(tick<57)eye=PortraitLights::blink(285,tick-30);
-                else if(tick==57)eye=PortraitLights::blink(283,gestureTick-30);
-                else eye=PortraitLights::blink(285,tick-87);
-            }else if(stage==Offer&&answering)eye=PortraitLights::blink(283,gestureTick-15);
+                if(tick<greeting)eye=PortraitLights::blink(285,tick-Clock::delay(60));
+                else if(tick==greeting)eye=PortraitLights::blink(283,gestureTick-Clock::delay(60));
+                else eye=PortraitLights::blink(285,tick-greeting-Clock::delay(60));
+            }else if(stage==Offer&&answering)eye=PortraitLights::blink(283,gestureTick-Clock::delay(30));
             if(eye)tile(eye);
             if(stage==Offer||(stage==Lesson&&(d.empty()||cue==ElaineAsks))||stage==LastWords)tile(288);
             if(cue==Question||cue==Answer||(stage==Lesson&&(d.empty()||cue==ElaineAsks)))tile(289);
-            if(stage==LastWords&&tick>0&&(lesson==0||(lesson==2&&tick<30)))tile(287);
+            if(stage==LastWords&&tick>0&&(lesson==0||(lesson==2&&tick<Clock::delay(60))))tile(287);
             if(d.empty()&&prompt())PortraitLights::menu(s,stage==Lesson,actions.cursor.y,options());
         }
         if(!d.empty()){
@@ -377,9 +405,14 @@ struct Finale {
             s.speech(d.current().text,actor==10?92:actor==7?168:220,actor==7?64:32,actor==10?13:actor==7?14:15);
         }
     }
+    static void boomCaption(Screen& s,Point at){
+        const auto text=line("air0083");
+        int x=at.x-(Screen::paragraphWidth(prologue::smallFont,text)+1)/2;
+        s.paragraph(prologue::smallFont,text,{x,at.y},320,prologue::smallHeight,11);
+    }
     void draw(Screen& s,const Actions& a,const Dialogue& d,int clock)const{
         if(stage>=Portrait){endDraw(s,a,d,clock);return;}
-        bool arriving=stage==Retry&&tick>=launchSteps+flightSteps();
+        bool arriving=stage==Retry&&tick>=endFlight();
         auto& here=venue(arriving?destination:site);
         auto hero=here.hero,rival=opponent();
         bool inAir=stage==Map||stage==Aerial||(stage==Retry&&tick>=launchSteps&&!arriving);
@@ -392,11 +425,16 @@ struct Finale {
         if(inAir){
             if(stage==Aerial){
                 if(captionVisible())centeredCaption(s,line("air0056"),160,15);
-                if(tick>=66&&tick<96)s.speech(line("air0083"),here.map.x,here.map.y,11);
-                if(tick>=96)actor(burst,here.map.x,here.map.y,Front,6,tick-96,std::min(245,5+20*(tick-96)));
+                if(tick>=SkyShow::boom&&tick<SkyShow::burstAt)boomCaption(s,here.map);
+                if(tick>=SkyShow::burstAt){
+                    int frame=(tick-SkyShow::burstAt)/cycle;
+                    actor(burst,here.map.x,here.map.y,Front,6,frame*5,std::min(245,5+20*frame));
+                }
             }else if(stage==Retry){
-                int age=tick-launchSteps;
-                flight.at(age).draw(s,tumbling,Front,spin,age);
+                if(tick>=startFlight&&tick<startFlight+flightSteps()){
+                    int age=(tick-startFlight)/cycle;
+                    flight.at(age).draw(s,tumbling,Front,spin,age);
+                }
             }else IslandChase::sequence().draw(s,tick,mapPoses);
             return;
         }
@@ -423,11 +461,12 @@ struct Finale {
             return;
         }
         if(stage==Crash){
-            if(tick>=30){
+            if(tick>=Clock::delay(60)){
                 // SC 130 aplica los colores al actor 12, solo en el traje 117.
-                Actor hit{impact,{270,93},Front,{},(tick-30)*3,6};
+                int age=(tick-Clock::delay(60))/cycle;
+                Actor hit{impact,{270,93},Front,{},age*5,6};
                 hit.renderMode4(s,{{1,3},{4,5},{6,15},{7,7}},0,255,false);
-                actor(shards,270,93,Front,6,(tick-30)*3);
+                actor(shards,270,93,Front,6,age*5);
             }
             return;
         }
@@ -449,12 +488,14 @@ struct Finale {
             actor(machine,247,102,Back,pose,tick);
             if(stage!=Inside)actor(groom,243,104,Right,0,clock);
         }else if(stage==Ready||stage==Retry){
-            if(stage==Retry&&tick>=5){
-                int fly=std::max(0,tick-9);
-                if(tick<20)actor(flying,hero.x+20*fly,hero.y-15*fly,Right,6,tick-5);
+            int step=tick/cycle;
+            if(stage==Retry&&step>=5){
+                int fly=std::max(0,step-9);
+                if(step<20)actor(flying,hero.x+20*fly,hero.y-15*fly,Right,6,(step-5)*5);
             }else actor(guybrush,hero.x,hero.y,Left,0,clock,255,who==0);
-            int pose=stage==Retry?(tick<20?10:11):tick<2?6:7+(tick-2)/90;
-            int age=stage==Retry?(tick<20?tick:tick-20):tick<2?tick:(tick-2)%90;
+            constexpr int hold=Clock::delay(180)/cycle;
+            int pose=stage==Retry?(step<20?10:11):step<2?6:7+(step-2)/hold;
+            int age=stage==Retry?(step<20?step:step-20):step<2?step:(step-2)%hold;
             actor(angry,rival.x,rival.y,Right,pose,age*5);
             if(stage==Ready&&d.empty()){
                 Actions controls=a;controls.selected=verb;

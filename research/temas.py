@@ -46,13 +46,14 @@ assert not remainder and step==1470
 for number,rate,length,repeat in [(117,448,29494,False),(118,448,23034,True),(100,662,23035,True)]:
     score=json.loads((root/f'assets/music/{number:04d}.json').read_bytes())
     assert (score['ticksPerSecond'],score['length'],score['loop'])==(rate,length,repeat)
-    samples=(length*sample_rate+rate-1)//rate
+    # El MIDI conserva las unidades de edición. La reproducción usa el
+    # controlador AD, medido por partituras_ad.py con las partituras originales.
+    samples={117:2481095,118:1936760,100:1315275}[number]
     if number==117:
-        loop_at=(length*30+rate-1)//rate
-        assert loop_at==1976 and (loop_at-1)*step < samples <= loop_at*step
+        loop_at=((samples+step*3-1)//(step*3))*3
+        assert loop_at==1689 and (loop_at-3)*step < samples <= loop_at*step
     elif number==118:
-        assert samples==2267410
-        assert [(cue-loop_at)*step%samples for cue in [1976,1977,3518,3519]]==[0,1470,2266740,800]
+        assert (3006-loop_at)*step<samples<=(3007-loop_at)*step
 assert blocks[83,'SC_0140'].splitlines()[2:8]==[
     '0000: startSound(Var[96]);','0003: breakHere();','0004: VAR_RESULT = isSoundRunning(Var[96]);',
     '0009: unless (!VAR_RESULT) goto 0003;','000E: startSound(Var[97]);','0011: stopObjectCode();']

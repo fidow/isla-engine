@@ -79,6 +79,22 @@ objects=json.loads((root/'game/dialogues/astillero.json').read_text('utf8'))
 source=json.loads((root/'research/textos.json').read_text('utf8'))
 for name,item,offset in [('readCard',683,0),('readCompass',800,0),('vacation',712,0),('away',712,1),('machine',671,0)]:
     assert objects[name]==source[f'059:OC#{item:04}'][offset]
+assert objects['compassIsland']==source['059:OC#0800'][2]
+assert objects['compassHere']==source['059:OC#0800'][3]
+# Ni la entrega de los folletos ni el paso al barco alteran Var[276].
+for stage in ('DISK_0002/LE/LF_0083/RO/LS_0200.sc','DISK_0005/LE/LF_0097/SC_0119.sc'):
+    chunk=(root/'src/salas'/stage).read_text('latin1')
+    assert 'Var[276]' not in chunk and 'Bit[453]' not in chunk
+assert objects['burnCard']==source['028:OC#0329'][2]
+assert '21D9: unless (Var[277] >= 5)' in script
+assert '24FE: unless (Var[277] < 5)' in script and '2505: Var[277]++;' in script
+assert '0035: doSentence(8,Local[0],VAR_ME);' in (yard/'OC_0683.sc').read_text('latin1')
+chimney=(root/'src/salas/DISK_0002/LE/LF_0028/RO/OC_0329.sc').read_text('latin1')
+assert '0047: unless (Local[0] == 683)' in chimney and '007F: Var[277] = 0;' in chimney
+village=json.loads((root/'game/dialogues/playa.json').read_text('utf8'))
+gift=source['025:LS#0203']
+assert village['villageRejectCompass']==[line for page in gift[2:5] for line in page]
+assert village['villageRejectEnough']==gift[6] and village['villageRejectGuide']==gift[12]
 for i,label in enumerate(['blue','small','viking','seaMonkey','wreck','plain','luxury'],672):
     for j,prefix in enumerate(['after_','before_']):
         assert objects[prefix+label]==source[f'059:OC#{i:04}'][j]
@@ -109,7 +125,7 @@ assert list(map(int,re.findall(r'Local\[[12]\] = (\d+);',flags)))==[693,701,696,
 for step in ('Local[4] = 1','getRandomNr(Local[0])','unless (getState(Local[3]) == 0) goto 007E',
              'drawObject(Local[3],255,255)','Local[4]++','unless (Local[4] > 3) goto 007E'):
     assert step in flags
-print('Mapa, crédito, entrega de la carta, máquina de grog, banderines y 25 entradas contrastados')
+print('Mapa, crédito, entrega de la carta, máquina de grog, banderines y',len(objects),'entradas contrastados')
 
 overlap=(675,678,680,681)
 assert [i for i in by_id if i in overlap]==list(overlap)

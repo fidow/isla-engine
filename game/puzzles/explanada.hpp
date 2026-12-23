@@ -6,7 +6,7 @@
 namespace lookout::departure {
 struct PlazaGate {
     using L=Location;
-    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms, HandlingIdol, PreviewMouth };
+    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms, HandlingIdol, PreviewMouth, ClimbNose };
     Phase phase=Idle;
     Pinchos pinchos;
     bool opened=false,mushrooms=false;
@@ -44,12 +44,13 @@ struct PlazaGate {
         return Verb::Look;
     }
     void begin(Phase p){phase=p;frame=0;}
-    // SC 91. A 30 Hz, cada cesión del guion dura tres pasos. Las esperas
-    // de 120 y 30 unidades duran 60 y 15 pasos respectivamente.
-    static constexpr int cycle=3;
-    static constexpr int keyStarts[]={0,26*cycle,32*cycle,39*cycle,39*cycle+60,43*cycle+60};
-    static constexpr int earDuration=48*cycle+60+15;
-    static constexpr int mouthDelay=15,mouthDuration=mouthDelay+6*cycle;
+    // SC 91. Las pausas de guion se reanudan cuando el contador baja de cero.
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
+    static constexpr int turnDelay=isla::ScriptClock::delay(120);
+    static constexpr int keyStarts[]={0,26*cycle,32*cycle,39*cycle,39*cycle+turnDelay,43*cycle+turnDelay};
+    static constexpr int mouthDelay=isla::ScriptClock::delay(30);
+    static constexpr int earDuration=48*cycle+turnDelay+mouthDelay;
+    static constexpr int mouthDuration=mouthDelay+6*cycle;
     static std::pair<int,int> keyPose(int tick){
         int index=0;
         while(index<5&&tick>=keyStarts[index+1])++index;
@@ -110,8 +111,15 @@ struct PlazaGate {
         }
         return false;
     }
+    // LS 203 y 205 arrancan juntos. La pausa de LS 205 incluye el cierre.
+    static constexpr int copyWait=isla::ScriptClock::delay(60);
+    static constexpr int lift=6*cycle,noseUp=lift+4*cycle,pull=noseUp+9*cycle;
+    static constexpr int copyDone=pull+3*cycle;
+    isla::RoomWalk heroWalk,apeWalk;
+    int waitHero=0;
+    bool turnedApe=false;
     void release(Actor& hero,int& pending){
-        held=false;hero.path.clear();pending=0;begin(Closing);
+        held=false;hero.path.clear();hero.pose=0;pending=0;begin(Closing);
     }
     bool step(Actor& hero,int& pending,bool follows,const WalkMap& map){
         if(held&&!hero.path.empty())release(hero,pending);
@@ -124,21 +132,28 @@ struct PlazaGate {
             return false;
         }
         ++frame;
-        if(phase==Opening&&frame>=9){held=true;hero.pose=0;begin(Idle);}
-        else if(phase==Closing&&frame>=6){
-            if(!follows){begin(Idle);return true;}
-            hero.walk(map,{699,126});
-            ape.walk(map,plaza::approach149);
+        if(phase==Opening&&frame>=4*cycle){held=true;hero.pose=0;begin(Idle);}
+        else if(phase==Closing){
+            if(!follows&&frame>=2*cycle){begin(Idle);return true;}
+            if(frame<copyWait)return true;
+            heroWalk.reset(hero,plaza::scene);
+            apeWalk.reset(ape,plaza::scene);
+            heroWalk.go(hero,map,{699,126},Left);
+            apeWalk.go(ape,map,plaza::approach149,Front);
+            waitHero=0;turnedApe=false;
             begin(Copying);
         }else if(phase==Copying){
-            if(frame<30)return true;
-            hero.step(8,2);ape.step(8,2);
-            if(!hero.path.empty()||!ape.path.empty())frame=30;
-            else{
-                hero.facing=Left;
-                if(frame>=58){latched=true;begin(Idle);}
+            heroWalk.step(hero,plaza::scene,map);
+            apeWalk.step(ape,plaza::scene,map);
+            if(!hero.path.empty())return true;
+            if(waitHero++<2*cycle||apeWalk.moving(ape))return true;
+            if(!turnedApe){
+                turnedApe=true;
+                apeWalk.go(ape,map,ape.pos,Left);
+                if(apeWalk.moving(ape))return true;
             }
-        }
+            begin(ClimbNose);
+        }else if(phase==ClimbNose&&frame>=copyDone){latched=true;begin(Idle);}
         return true;
     }
     // SC 2, 016A y 032C–039A. Los nueve ídolos tienen clase 144.
@@ -158,7 +173,7 @@ struct PlazaGate {
     }
     bool handling(Actor& hero){
         // delay(20) a 60 Hz. La pose 3 de reposo se aplica antes de OC.
-        if(++frame<10){++hero.tick;return true;}
+        if(++frame<isla::ScriptClock::delay(20)){++hero.tick;return true;}
         hero.pose=0;hero.tick=0;
         begin(Idle);
         return false;
@@ -218,14 +233,15 @@ struct PlazaGate {
             if(tribe.idol||tribe.accepted)tile(738);
         }else{
             if(int mouth=mouthTile())tile(mouth);
-            tile(held||latched||phase==Opening||(phase==Copying&&frame>=40)?148:149);
+            tile(held||latched||(phase==Opening&&frame>=cycle)||(phase==ClimbNose&&frame>=noseUp)?148:149);
             if(held||latched)tile(147);
-            else if(phase==Opening)tile(145+frame/3);
-            else if(phase==Closing)tile(146-frame/3);
-            else if(phase==Copying&&frame>=49)tile(145+(frame-49)/3);
-            if(latched||(phase==Copying&&frame>=31)){
-                int pose=latched||frame>=49?9:frame>=37?8:6;
-                Actor{climbing,plaza::approach149,Left,{},frame,pose}.render(s,0,255,false);
+            else if(phase==Opening&&frame>=cycle)tile(144+frame/cycle);
+            else if(phase==Closing&&frame<2*cycle)tile(146-frame/cycle);
+            else if(phase==ClimbNose&&frame>=pull)tile(145+(frame-pull)/cycle);
+            if(latched||phase==ClimbNose){
+                int pose=latched||frame>=pull?9:frame>=lift?8:6;
+                int age=latched?0:frame-(pose==9?pull:pose==8?lift:0);
+                Actor{climbing,plaza::approach149,Left,{},5*(age/cycle),pose}.render(s,0,255,false);
             }else if(follows&&!arrival)ape.render(s,0,255,false);
         }
         const auto& area=room.map.areas.at(nearest(room.map,hero.pos).area);
@@ -238,6 +254,10 @@ struct PlazaGate {
                 Actor body{earKey,hero.pos,Front,{},15,10};
                 body.render(s,0,scale,area.depth,false,nullptr,11,0,5*age);
             }else Actor{earKey,hero.pos,Front,{},5*age,pose}.render(s,0,scale,area.depth);
+        }else if(phase==Opening&&frame<cycle){
+            auto raised=hero;
+            raised.pos.y-=5;
+            raised.render(s,0,scale,area.depth,false);
         }else if(l==L::HellHall&&holding)
             hero.render(s,0,scale,area.depth,!text.empty(),&navigator,hero.path.empty()?13+Right:17,0,guideTime);
         else hero.render(s,0,scale,area.depth,!text.empty()&&text.current().voice==Voice::Player&&text.current().pose!=7);

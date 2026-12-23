@@ -26,13 +26,13 @@ struct TerraceArt {
     }
     void turn(int id,Verb verb,Actor& hero){
         last=(id==248)==(verb==Verb::Push)?1:-1;
-        remaining=6;
+        remaining=isla::ScriptClock::cycles(3);
         hero.pose=10;hero.tick=0;
     }
     void step(Actor& hero,Dialogue& text){
         ++hero.tick;
         // Dos esperas antes de cambiar de posición y una antes de soltar.
-        if(--remaining==2){
+        if(--remaining==isla::ScriptClock::cycles(1)){
             int next=angle+last;
             if(next>=1&&next<=7)angle=next;
             else CrackPuzzle::say(text,"terraceLimit");
@@ -83,8 +83,15 @@ struct Atlas {
     }
     bool powder=false,cannonball=false;
     bool hasFortItems()const{return hasOptic()||powder||cannonball;}
+    static constexpr int fortCycle=isla::ScriptClock::cycles(1);
+    static constexpr int rollTime=15*fortCycle;
     int cannonTicks=0,pickupTicks=0,fortItem=0;
     bool fortBusy()const{return cannonTicks||pickupTicks;}
+    // EN 00E0–011E de la sala 3 activa LS 200 solo en las zonas 0 a 18.
+    bool nearFort(L room,Point p)const{
+        auto door=west::approach44;
+        return room==L::West&&sector==Foot&&std::max(std::abs(p.x-door.x),std::abs(p.y-door.y))<=2;
+    }
     bool spilled()const{return visitor.fortReady&&!cannonTicks;}
     // OC 844 y LS 200. El bit 137 dispara también la visita de Herman.
     void fortAction(Actor& hero,int id,Verb order,Dialogue& text){
@@ -94,22 +101,21 @@ struct Atlas {
         if(order==Verb::Look){
             CrackPuzzle::say(text,id==844?"fortCannonLook":id==846?"fortBallLook":"fortPowderLook");
         }else if(id==844&&(order==Verb::Push||order==Verb::Pull)&&!visitor.fortReady){
-            visitor.fortReady=true;
-            cannonTicks=15;
+            cannonTicks=rollTime;
         }else if((id==846||id==848)&&order==Verb::Take){
             // OC 848 permanece en el suelo. Solo se lleva el puñado (845).
             if(id==848&&powder){CrackPuzzle::say(text,"fortEnough");return;}
             fortItem=id==848?845:846;
-            pickupTicks=3;
+            pickupTicks=3*fortCycle;
             hero.pose=11;hero.tick=0;
         }else refusal(text,order);
     }
     // LS 201. El cambio de propietario se produce tras dos esperas.
     bool fortStep(Actor& hero){
-        if(cannonTicks){--cannonTicks;return true;}
+        if(cannonTicks){if(!--cannonTicks)visitor.fortReady=true;return true;}
         if(!pickupTicks)return false;
         ++hero.tick;
-        if(--pickupTicks==1){
+        if(--pickupTicks==fortCycle){
             if(fortItem==845)powder=true;
             else cannonball=true;
         }
@@ -133,6 +139,13 @@ struct Atlas {
     enum Sector { Foot, Upper, Sea, Northwest, Northeast, Southeast };
     int sector=Foot;
     int notes=0;
+    // SC 161–163. El bit 538 fija la réplica en la primera lectura del segundo memo.
+    static constexpr int firstMemo=32,secondMemo=128,palmWarning=256;
+    bool memoOnTerrace()const{return !(notes&(shot.used?secondMemo:firstMemo));}
+    void readWarning(Dialogue& text)const{
+        for(int page:{0,1,(notes&palmWarning)?2:3,4})
+            text.say(Voice::Player,lines.at("memo1").at(page));
+    }
     // La botella vacía sigue en la arena hasta abandonar la playa.
     bool emptyBottle=false;
     bool bottleVisible()const{return !(notes&8)||emptyBottle;}
@@ -167,6 +180,12 @@ struct Atlas {
         motion.reset(hero,plaza::scene);
         motion.go(hero,terrain(room),to);
     }
+    // Una nueva orden conserva la zona y el paso fraccionario de la entrada.
+    void walkOnFoot(Actor& hero,L room,Point destination){
+        if(room!=L::Village&&room!=L::Plaza){walk(hero,room,destination);return;}
+        if(!entryWalk)entryWalk.emplace().reset(hero,room==L::Village?village::scene:plaza::scene);
+        entryWalk->go(hero,terrain(room),destination);
+    }
     void cancelEntry(Actor& hero){
         if(!entryWalk)return;
         entryWalk.reset();
@@ -192,15 +211,16 @@ struct Atlas {
     static int paper(L l){return l==L::WestBeach?1:l==L::NorthBeach?2:l==L::Pond?4:l==L::River?16:l==L::Hut?64:8;}
     int papers()const{return int(bool(notes&1))+int(bool(notes&2))+int(bool(notes&4))+int(bool(notes&16))+int(bool(notes&64));}
     std::u32string title()const{
-        static constexpr const char32_t* names[]={U"",U"memo",U"memos",U"pocos memos",U"varios memos",U"un taco de memos",U"una pila de memos",U"mogollón de memos"};
-        return names[papers()+int(bool(notes&8))+int(bool(notes&32))];
+        static constexpr const char32_t* names[]={U"",U"memo",U"memos",U"pocos memos",U"varios memos",U"un taco de memos",U"una pila de memos",U"mogollón de memos",U"demasiados memos"};
+        return names[papers()+int(bool(notes&8))+int(bool(notes&firstMemo))+int(bool(notes&secondMemo))];
     }
     static void memo(Dialogue& text,int index){
         static const char* keys[]={"memo2","memo3","memo5","memo6","memo4","memo7"};
         CrackPuzzle::say(text,keys[index]);
     }
     void reread(Dialogue& text)const{
-        if(notes&32)CrackPuzzle::say(text,"memo0");
+        if(notes&firstMemo)CrackPuzzle::say(text,"memo0");
+        if(notes&secondMemo)readWarning(text);
         if(papers()==5){for(int i:{0,1,4,2,3})memo(text,i);}
         else for(int i=0;i<papers();++i)memo(text,i);
         if(notes&8)memo(text,5);
@@ -300,7 +320,7 @@ struct Atlas {
                 if(!water.flowing&&(id==191||id==192))return &o;
                 if(id==194||id==185||id==186||id==190||((id==163||id==295)&&!(notes&16)))return &o;
             }else if(l==L::Terrace){
-                if(id==291&&!(notes&32))return &o;
+                if(id==291&&memoOnTerrace())return &o;
                 if(id==246||id==247)return &o;
                 if(id==248||id==249)exit=&o;
             }else if(l==L::Summit){
@@ -333,7 +353,7 @@ struct Atlas {
             monkeyRoom=l;visit.tiny.pos=hero.pos;visit.tiny.path.clear();
         }
     }
-    void finish(Actor& hero,L& l,int id,Verb order,CrackPuzzle& gap,GroveVisit& visit,Dialogue& text){
+    void finish(Actor& hero,L& l,int id,Verb order,CrackPuzzle& gap,GroveVisit& visit,Dialogue& text,bool fruitFell=false){
         Point p=hero.pos;
         if(id==194){
             water.noticedSun=true;
@@ -352,10 +372,17 @@ struct Atlas {
             if(!water.noticedSun)CrackPuzzle::say(text,"riverHeat");
         }
         else if(id==246)enter(hero,l,L::Summit,Foot,summit::approach122,visit);
-        else if(id==291&&(order==Verb::Look||order==Verb::Take)){
+        else if(id==291&&memoOnTerrace()&&(order==Verb::Look||order==Verb::Take)){
             if(!notes)CrackPuzzle::say(text,"memoFirst");
-            CrackPuzzle::say(text,"memo0");
-            notes|=32;reading=true;
+            if(shot.used){
+                notes|=secondMemo;
+                if(!fruitFell)notes|=palmWarning;
+                readWarning(text);
+            }else{
+                notes|=firstMemo;
+                CrackPuzzle::say(text,"memo0");
+            }
+            reading=true;
         }
         else if(id==248||id==249){
             for(const auto& part:terrace::scene.objects)if(part.id==id)hero.facing=Direction(part.facing);
@@ -372,7 +399,7 @@ struct Atlas {
         }
         else if(id==78){
             enter(hero,l,L::Village,Foot,village::approach308,visit);
-            tribe.west=false;
+            tribe.west=false;tribe.doorTicks=0;
             hero.facing=Left;
             auto& motion=entryWalk.emplace();
             motion.reset(hero,village::scene);
@@ -425,8 +452,8 @@ struct Atlas {
     }
     MapCaption mapLabel(L l,Point cursor,const Actor& hero,const CrackPuzzle& gap,const GroveVisit& visit)const{
         bool monkey=hasMonkey(l,gap);
-        if(MapCaption::over(cursor,hero.pos))return {U"Guybrush",cursor};
-        if(monkey&&MapCaption::over(cursor,visit.tiny.pos))return {U"mono",cursor};
+        if(overMapActor(cursor,hero,gap.rowing?rowboat:hiker))return {U"Guybrush",cursor};
+        if(monkey&&overMapActor(cursor,visit.tiny,smallMonkey))return {U"mono",cursor};
         if(l==flightRoom&&!gap.rowing&&overVulture(vultures,cursor))return {U"buitre",cursor};
         if(auto obj=hit(l,cursor,gap)){
             if(obj->id==68&&water.flowing)return {U"río",cursor};
@@ -474,7 +501,7 @@ struct Atlas {
         }
         auto obj=hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gap);
         if(l==L::Terrace){
-            if(notes&32){
+            if(!memoOnTerrace()){
                 auto& [pixels,at]=terrace::layers.at(291);
                 s.tile(pixels,at,0);
             }
@@ -488,7 +515,7 @@ struct Atlas {
                 s.tile(fort::img848,{176,120},0);
             }
             // El traje 57 reserva la acción 3 para el vuelco, no para el reposo.
-            Actor cannon{fortCannon,{203,121},Front,{},(15-cannonTicks)*5,cannonTicks?3:spilled()?4:0};
+            Actor cannon{fortCannon,{203,121},Front,{},((rollTime-cannonTicks)/fortCycle)*5,cannonTicks?3:spilled()?4:0};
             cannon.renderActions(s,0,255,false,fortCannon,0,nullptr,false,0,0,{},false,-1,{},{{8,3}});
         }
         if(l==L::WestBeach){
@@ -517,7 +544,7 @@ struct Atlas {
         bool heroTalking=!text.empty()&&(!visiting||text.current().pose!=7);
         if(water.busy()){water.drawFocus(s,hero);return;}
         if(l==L::Summit)peak.draw(s,hero,heroTalking);
-        else if(peak.stairTicks)Actor{stairs,hero.pos,Front,{},(3-peak.stairTicks)*5,5}.render(s,0,255,false);
+        else if(peak.stairTicks)Actor{stairs,hero.pos,Front,{},((SummitScene::stairDuration-peak.stairTicks)/isla::ScriptClock::cycles(1))*5,5}.render(s,0,255,false);
         else if(reading&&!text.empty())Actor{reader,hero.pos,Front,{},tick,5}.render(s,0,255,false);
         else hero.render(s,0,room.actorScale(m.areas.at(nearest(m,hero.pos).area),hero.pos.y),false,heroTalking);
         if(visiting){

@@ -394,11 +394,11 @@ Usa **U** sobre la cabeza para guardarla si la llevas en las manos. Pulsa **Obje
 
 La música 111 suena en cubierta y se corta al volver al acantilado. En el calabozo, el guardia espera a que termine la conversación para iniciar un ciclo de ronquidos. Las letras sobre su cabeza acompañan los efectos 51 y 52. En **F8 → Fantasmas → 3** las tres gallinas levantan las alas. Las dos últimas activan el efecto 58 al levantarlas.
 
-Al usar las herramientas, las alas se pliegan y el juego alterna golpes de dos pasos con los efectos 54, 55 y 56. El cajón se abre tras la primera pausa. Después de la segunda suena la pieza 53. Se puede volver a interactuar una vez terminada. Los tiempos se calculan a partir de la partitura a 30 pasos por segundo.
+Al usar las herramientas, las alas se pliegan y el juego alterna golpes de seis pasos con los efectos 54, 55 y 56. El cajón se abre tras la primera pausa. Después de la segunda suena la pieza 53. Se puede volver a interactuar una vez terminada. Los tiempos se calculan a partir de la partitura a 30 pasos por segundo.
 
 Con **F8 → Fantasmas → 1** puedes comprobar el brillo del collar en cubierta. Camina hacia la escotilla y pasa a las literas. El mismo efecto aparece en la bodega, el camarote, el almacén y el calabozo. El traje 51 contiene los cuadros laterales. Elige la acción 6 si Guybrush está quieto al empezar el ciclo y la 7 si camina.
 
-SC 73 espera 19 pasos en reposo o 6 en marcha. El motor convierte la espera aleatoria posterior de 0 a 100 unidades en 0 a 34 pasos, con el mismo criterio usado para la llegada a cubierta. Esta conversión está pendiente de medición en DOS. La fase del brillo se reinicia al cambiar de sala o cargar una partida. La posesión y el uso del collar se conservan.
+SC 73 espera 19 ciclos en reposo y 6 en marcha, equivalentes a 57 y 18 pasos. La pausa aleatoria posterior de 0 a 100 unidades se reanuda al bajar de cero, entre 3 y 51 pasos. Véase la [medición del planificador](../research/fidelidad/sonidos.md#r105--barco-fantasma). La fase del brillo se reinicia al cambiar de sala o cargar una partida. La posesión y el uso del collar se conservan.
 
 Para probar la llegada sin collar pulsa **F8 → Lava → 6** y haz clic en el barco. Guybrush se acerca a los fantasmas. Escoge una de las cuatro excusas con el ratón, el dedo o el teclado. Todas conducen de vuelta al acantilado. En la siguiente visita sin collar la huida es automática.
 
@@ -449,7 +449,7 @@ Los encuentros guardan su estado en la misma partida. En el modo de prueba la ra
 
 En **F8 → Raíz → 6**, avanza el saludo y elige **3 → 1 → 1 → 1**. Espera a que lleguen los tres tripulantes. Si Bob sigue allí, puedes escuchar su conversación o interrumpirla al elegir una respuesta. Preguntar por Bob antes de hablar de la cabeza cambia la reacción de la tripulación.
 
-Elige **1** para viajar. Durante la salida, **Esc** salta al rótulo de la parte cuatro. El tema 107 dura unos 10,6 segundos. Otra pulsación salta el rótulo. Cuando termine la narración podrás recorrer el muelle y guardar o cargar allí. La botella y los doblones que conserves aparecen en el inventario. La salida de la derecha lleva al pueblo.
+Elige **1** para viajar. Durante la salida, **Esc** salta al rótulo de la parte cuatro. El tema 107 dura unos 9,2 segundos. Otra pulsación salta el rótulo. Cuando termine la narración podrás recorrer el muelle y guardar o cargar allí. La botella y los doblones que conserves aparecen en el inventario. La salida de la derecha lleva al pueblo.
 
 Las partidas de 0.44 guardadas en el acantilado después de la despedida se reanudan con la entrada de la tripulación. El viaje con Herman se puede probar con el estado de pérdida del barco desde depuración. Falta activar esa pérdida durante la aventura.
 
@@ -463,9 +463,9 @@ Con el servidor web en 8138, `python tests/retrato.py` comprueba la escena en Ch
 
 ### Música de las preguntas y los créditos
 
-El reloj musical arranca al comenzar la página `end0110`. La introducción 117 ocupa 1.976 pasos del juego. A continuación suena el bucle 118. La marca opcional `@CUE` de los guardados de las dos preguntas expresa el tiempo desde el inicio en pasos de 1/30 de segundo. Las partidas anteriores sin esa marca empiezan en la introducción.
+El reloj musical arranca al comenzar la página `end0110`. El juego detecta el fin de la introducción 117 en el paso 1.689. A continuación suena el bucle 118. La marca opcional `@CUE` de los guardados de las dos preguntas expresa el tiempo desde el inicio en pasos de 1/30 de segundo. Las partidas anteriores sin esa marca empiezan en la introducción.
 
-El sintetizador reconstruye las voces activas y sus envolventes en la posición solicitada. Cada paso corresponde a 1.470 muestras a 44.100 Hz. En el bucle se usa la posición dentro de la vuelta actual. Una nota que siga decayendo desde la vuelta anterior puede sonar diferente al recargar. Silenciar en las preguntas deja avanzar el reloj. Al reactivar el sonido se aplica la posición actual.
+El sintetizador reconstruye las voces activas y sus envolventes en la posición solicitada. Cada paso corresponde a 1.470 muestras a 44.100 Hz. El [reloj de la partitura](../research/fidelidad/sonidos.md) conserva la posición absoluta y recupera las colas de notas de la vuelta anterior. Silenciar en las preguntas deja avanzar el reloj. Al reactivar el sonido se aplica la posición actual.
 
 Los créditos empiezan con 15 pasos en negro. Al llegar al título se activa el tema 100, que continúa mientras se repite el aviso final. La duración visible del aviso se edita en la última tarjeta de `game/creditos.json`. La pausa posterior dura 60 pasos.
 
@@ -475,7 +475,7 @@ Los créditos empiezan con 15 pasos en negro. Al llegar al título se activa el 
 
 Desde **F8 → Final → 6**, avanza hasta el cielo nocturno. El traje 113 muestra las acciones 6 y 7 en la primera posición, la 9 con paleta verde en la segunda y la 8 con los colores originales en la tercera. Después, la posición horizontal se calcula sumando dos valores aleatorios entre 0 y 160. Es más probable ver fuegos cerca del centro.
 
-En `game/cinematics/fuegos.hpp`, `SkyShow` cuenta once pasos por figura y espera entre 15 y 30 pasos antes de la siguiente. La semilla fija permite repetir las pruebas. Los efectos 17 a 20 se activan al empezar el estallido. Durante el reencuentro y el plano de Stan solo se oye el sonido. Los créditos detienen la secuencia.
+En `game/cinematics/fuegos.hpp`, `SkyShow` dedica 33 pasos a cada figura aleatoria. El siguiente estallido tarda de 54 a 69 pasos desde el anterior. La semilla fija permite repetir las pruebas. Los efectos 17 a 20 se solicitan al empezar el estallido. Durante el reencuentro y el plano de Stan se pide solo sonido. La música activa bloquea estas solicitudes en la rama AdLib. Los créditos detienen la secuencia.
 
 Con la web en el puerto 8138, `python tests/fuegos.py` compara los fotogramas del cielo con el atlas de sprites. La prueba nativa de isla comprueba las posiciones iniciales, los límites del sorteo y la continuidad de los efectos durante los diálogos.
 
@@ -489,7 +489,7 @@ Con la web en el puerto 8138, `python tests/fuegos.py` compara los fotogramas de
 4. Usa la manteca con la puerta derecha. Ábrela, entra y coge las herramientas de la pared junto al guardia dormido.
 5. Regresa a la bodega de los pollos. Usa las herramientas en el cajón reluciente. Cuando termine la animación pulsa **Mirar** en el cajón abierto para recoger la raíz vudú.
 
-Puedes guardar entre acciones. El efecto de sonido del cajón, los ronquidos y algunos tiempos y gestos siguen pendientes de ajuste. Falta continuar la historia al salir con la raíz.
+Puedes guardar entre acciones. La [prueba del barco fantasma](../research/fidelidad/sonidos.md#r105--barco-fantasma) recoge los tiempos del cajón, los ronquidos y los aleteos.
 
 ### El mono de la jungla
 

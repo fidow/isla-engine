@@ -40,11 +40,11 @@ struct BranchDialogue {
 namespace fortune {
 struct Shop:BranchDialogue {
     // LS 200 espera dos cesiones para la cámara y delay(60) para la música.
-    static constexpr int cameraWait=6,themeWait=30;
+    static constexpr int cameraWait=6,themeWait=isla::ScriptClock::delay(60);
     int musicDelay=cameraWait+themeWait,streetClose=0;
     bool entering=false;
     InteriorDoor door;
-    bool locked()const{return door.active()||(entering&&musicDelay>themeWait);}
+    bool locked()const{return returning||door.active()||(entering&&musicDelay>themeWait);}
     // LS 201 inicia LS 202 sólo cuando la adivina está en la tienda.
     static constexpr int poseTime=isla::ScriptClock::delay(300);
     int poseAge=-1;
@@ -88,56 +88,98 @@ struct Shop:BranchDialogue {
     }
     void start(bool done,bool helpers){
         trials=done;crew=helpers;
-        if(vision==2){say("gone",true);return;}
+        if(vision==2){pause(30);say("gone",true);pause(30);return;}
         if(vision==1){menu={"hello","back","leaveAgain"};return;}
         say(met?"again":"welcome");met=true;topics();
     }
-    // LS 210 coordina el diálogo con el ascenso y descenso de LS 203/204.
-    enum Effect { None, Return, Rise, Sink, Vanish };
-    static constexpr int movement=24, flashLength=4;
-    bool predicting=false,visible=false;
+    // LS 210 espera a LS 203/204 y a los destellos de LS 207/208.
+    // Se modela el orden padre antes que hijos de research/reloj_pueblo.py.
+    using Clock=isla::ScriptClock;
+    enum Effect { None, Return, Rise, Sink, Vanish, Pause };
+    enum class Escape { First, BeforeHelp, AfterHelp, Done };
+    Escape overrideAt=Escape::Done;
+    static constexpr int movement=Clock::cycles(25),descent=Clock::cycles(26);
+    static constexpr int flashLength=Clock::cycles(4),greenWait=Clock::cycles(5);
+    static constexpr int reappear=Clock::delay(120)+greenWait;
+    bool predicting=false,visible=false,returning=false;
     std::array<Color,256> tinted{};
     Effect effect()const{return speaking()?Effect(pages.current().cue):None;}
-    void sequence(Effect e,int ticks){pages.say(Voice::Other,U"",0,ticks,e);}
-    void disappear(){
-        sequence(Sink,movement);
-        sequence(Vanish,flashLength+15);
+    void sequence(Effect e,int ticks,int pose=0){pages.say(Voice::Other,U"",pose,ticks,e);}
+    void pause(int units,int pose=0){sequence(Pause,Clock::delay(units),pose);}
+    void seerLine(const char* key,int pose){
+        for(const auto& text:book.at(key))pages.say(Voice::Other,text,pose);
+    }
+    void disappear(bool last){
+        sequence(Sink,descent);
+        sequence(Vanish,greenWait+Clock::delay(30));
+        if(!last){
+            // 0C11 imprime sin WaitForMessage. delay(180) incluye la frase.
+            auto& line=book.at("horror").front();
+            int duration=std::min(Clock::delay(180),isla::TextSpeed::ticks(int(line.size())));
+            pages.say(Voice::Player,line,0,duration);
+            if(duration<Clock::delay(180))sequence(Pause,Clock::delay(180)-duration);
+        }
+        vision=last?2:1;
     }
     void finishVision(){
+        returning=predicting;
         predicting=visible=false;
+        overrideAt=Escape::Done;
         water.pos.y=124;light.pos.y=101;water.pose=6;
     }
     void skip(){
-        if(speaking()){pages.clear();finishVision();}
-        else menu.clear();
+        if(!speaking()){menu.clear();return;}
+        pages.clear();
+        // 08D4 desvía a la primera despedida incluso con las tres pruebas.
+        // 0DB2 salta al cierre final. 0DE1, tras «¡Socorro!», conserva a la vidente.
+        auto target=overrideAt;
+        overrideAt=Escape::Done;
+        if(target==Escape::AfterHelp){
+            vision=0;
+            water.pos.y=124;light.pos.y=101;water.pose=6;
+            say("tired");
+        }else if(target==Escape::First||target==Escape::BeforeHelp){
+            disappear(target==Escape::BeforeHelp);
+        }else finishVision();
+    }
+    int motionFrame()const{
+        auto& page=pages.current();
+        return (page.initial-page.duration)/Clock::cycles(1)-int(effect()==Sink);
     }
     void animateVision(){
         if(!speaking()){finishVision();return;}
-        int remaining=pages.current().duration;
+        auto& page=pages.current();
+        int elapsed=page.initial-page.duration;
         switch(effect()){
-        case Return: visible=remaining<=2;break;
-        case Vanish: visible=remaining>17;break;
+        case Return: visible=elapsed>=Clock::delay(120)+Clock::cycles(2);break;
+        case Vanish: visible=elapsed<Clock::cycles(2);break;
         case Rise: case Sink:{
-            int progress=std::min(19,movement-remaining);
-            int height=effect()==Rise?progress:19-progress;
-            water.pos.y=124-height;light.pos.y=101-height;
-            water.pose=effect()==Sink&&progress==19?6:7;
+            int progress=motionFrame();
+            if(progress<0)break;
+            int height=effect()==Rise?std::min(19,progress):std::max(0,19-progress);
+            water.pos.y=124-height;
+            light.pos.y=101-height-int(effect()==Rise);
+            water.pose=effect()==Sink&&progress>=20?6:7;
             break;
         }
         default:break;
         }
+        if(page.pose==-1)overrideAt=Escape::AfterHelp;
+        if(page.pose>0)lady.pose=page.pose;
     }
     const Color* palette(const Color* original){
         // LS 207/208/209. El índice cero conserva su propia secuencia.
         constexpr int blue[][2]={{1,0},{9,1},{3,9},{1,0}};
         constexpr int green[][2]={{2,0},{10,2},{15,10},{2,0}};
         auto e=effect();
-        if(e==None)return original;
-        int left=pages.current().duration;
+        if(e==None||e==Pause)return original;
+        auto& page=pages.current();
+        int elapsed=page.initial-page.duration;
         bool poolMotion=e==Rise||e==Sink;
-        int frame=poolMotion?movement-left-6:(e==Return?flashLength:flashLength+15)-left;
-        if(poolMotion&&frame>=8)frame-=8;
+        int offset=poolMotion?Clock::cycles(elapsed<Clock::cycles(15)?6:15):e==Return?Clock::delay(120):0;
+        int frame=elapsed-offset;
         if(frame<0||frame>=flashLength)return original;
+        frame/=Clock::cycles(1);
         const auto& pair=poolMotion?blue[frame]:green[frame];
         tinted.fill(original[pair[0]]);
         tinted[0]=original[pair[1]];
@@ -145,31 +187,39 @@ struct Shop:BranchDialogue {
     }
     void predict(bool first){
         predicting=true;visible=first;
+        overrideAt=first?Escape::First:Escape::BeforeHelp;
         curious=refused=false;
         if(first){
-            say("vision");sequence(Rise,movement);tell({"trip","captain"});say("good",true);say("seeMore");say("what",true);
-            say("monkey");say("wow",true);say("inside");say("gross",true);
-            tell({"waitAgain","clear","stages","lessons"});say("which",true);
-            if(!trials){tell({"stop","return"});disappear();say("horror",true);vision=1;return;}
+            pause(60);say("vision");sequence(Rise,movement,7);seerLine("trip",11);seerLine("captain",6);
+            say("good",true);say("seeMore");pause(60);say("what",true);
+            pause(30);pause(30,7);say("monkey");say("wow",true);pause(30,10);say("inside");say("gross",true);
+            say("waitAgain");pause(60);say("clear");sequence(Pause,Clock::cycles(10),7);
+            tell({"stages","lessons"});say("which",true);
+            if(!trials){say("stop");pause(30);say("return");disappear(false);return;}
         }else{
-            sequence(Return,60+flashLength);say("help",true);say("returned");say("governor",true);
-            say(crew?"friendsReady":"friendsNeeded");sequence(Rise,movement);say("flash",true);say("quiet");
+            sequence(Return,reappear);say("help",true);seerLine("returned",-1);say("governor",true);
+            say(crew?"friendsReady":"friendsNeeded");sequence(Rise,movement,7);say("flash",true);say("quiet");
         }
-        tell({"second","must"});say("mustWhat",true);tell({"island","find","hides","only"});
-        say("whatNow",true);say("root");say("right",true);say("more");say("tell",true);
-        say("cannibals");say("great",true);say("go");say("care",true);tell({"careWho","haunt"});
-        disappear();vision=2;
+        pause(20);say("second");pause(60);say("must");pause(60);say("mustWhat",true);
+        seerLine("island",6);say("find");pause(30);tell({"hides","only"});
+        say("whatNow",true);say("root");say("right",true);seerLine("more",7);pause(120);say("tell",true);
+        say("cannibals");say("great",true);say("go");say("care",true);say("careWho");pause(60);say("haunt");
+        disappear(true);
     }
     void choose(int index){
         auto key=pick(index);
         if(!key.empty())reply={};
         if(key.empty()||key=="leaveAgain")return;
-        if(key=="hello"||key=="back"){if(trials)predict(false);else say("nobody",true);return;}
+        if(key=="hello"||key=="back"){
+            if(trials)predict(false);
+            else{pause(60);say("nobody",true);pause(60);}
+            return;
+        }
         if(key=="leave"){say("tired");return;}
-        if(key=="intro"){introduced=true;tell({"wait","surname"});menu={"amazing","luck"};return;}
+        if(key=="intro"){introduced=true;say("wait");pause(30);say("surname");menu={"amazing","luck"};return;}
         if(key=="amazing")say("tricks");
         if(key=="luck"){curious=true;say("friends",true);say("mind");}
-        if(key=="cost"){askedPrice=true;tell({"chickenPrice","keep"});say("why",true);say("no");}
+        if(key=="cost"){askedPrice=true;say("chickenPrice");pause(30);say("keep");say("why",true);say("no");}
         if(key=="palm"){askedPalm=true;say("ready");menu={"yes","refuse"};return;}
         if(key=="refuse"){refused=true;say("fine");}
         if(key=="voyage"){
@@ -211,7 +261,7 @@ struct Shop:BranchDialogue {
         }
         return nullptr;
     }
-    void step(Screen& screen,const Actor& hero,bool done,bool helpers,bool busy,isla::ScriptRandom& draw){
+    void step(Screen& screen,Actor& hero,bool done,bool helpers,bool busy,isla::ScriptRandom& draw){
         if(poseAge<0)startIdle(draw);
         else{
             poseAge=(poseAge+1)%(2*poseTime);
@@ -220,9 +270,15 @@ struct Shop:BranchDialogue {
         lady.step();water.step();light.step();
         lady.pose=speaking()&&pages.current().voice==Voice::Other?10:poseAge<poseTime?9:8;
         pages.step();
+        bool ending=predicting&&!speaking();
         if(predicting)animateVision();
+        if(returning){
+            // Fin común de LS 210. Recuperar el control al llegar junto al expositor.
+            if(ending||inside){hero.walk(scene.map,{200,107});inside=false;}
+            if(hero.path.empty())returning=false;
+        }
         int zone=nearest(scene.map,hero.pos).area;
-        if(!busy&&!active()){
+        if(!busy&&!returning&&!active()){
             if(zone>4&&!inside){inside=true;start(done,helpers);}
             if(zone<4)inside=false;
         }
@@ -239,7 +295,7 @@ struct Shop:BranchDialogue {
         if(!vision||(predicting&&visible&&speaking()))lady.render(s,0,255,false);
         light.render(s,0,255,false);
         if(inside){
-            if(water.pos.y<124&&water.pos.y>105)drawTile(400);
+            if((effect()==Rise||effect()==Sink)&&motionFrame()>=0&&motionFrame()<20)drawTile(400);
             water.render(s,0,255,false);
             if(s.camera==176){drawTile(398);drawTile(399);}
         }else if(!s.camera)drawTile(397);

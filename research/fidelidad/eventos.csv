@@ -1,0 +1,71 @@
+AD,sala/bloque/PC (A = asignación al actor),cabeceras con referencia directa
+1,,
+2,10/SC_0025/0034 61/SC_0058/0A86 61/SC_0061/057A 61/SC_0113/01AD 61/SC_0136/0268 31/SC_0067/039F 53/LS_0212/082D 43/SC_0057/00A0,game/cinematics/despacho.hpp game/rooms/carcel.hpp game/rooms/carla.hpp game/rooms/costa.hpp game/rooms/gimnasio.hpp
+3,10/SC_0026/002B 61/SC_0058/0A93 61/SC_0061/0587 61/SC_0113/01BA 61/SC_0136/0275 53/LS_0212/0833 43/SC_0057/100A 43/SC_0057/1DDF 8/OC_0094/0032,game/cinematics/despacho.hpp game/rooms/carcel.hpp game/rooms/carla.hpp game/rooms/costa.hpp game/rooms/gimnasio.hpp
+4,37/LS_0201/0214,game/rooms/costa.hpp game/rooms/meathook.hpp
+5,30/LS_0202/003A 37/LS_0201/02CC,game/rooms/costa.hpp game/rooms/meathook.hpp
+6,30/LS_0202/005D 37/LS_0201/040B,game/rooms/costa.hpp game/rooms/meathook.hpp
+7,30/LS_0201/001F 37/LS_0201/01CD 37/LS_0201/01D5 37/LS_0201/0286 37/LS_0201/028E 37/LS_0201/0394 37/LS_0205/0096 37/LS_0205/009D 37/LS_0205/00AA 37/SC_0049/0041 37/SC_0049/0079 37/SC_0049/0092 37/SC_0049/00B6 37/SC_0049/00EF,game/rooms/costa.hpp game/rooms/meathook.hpp
+8,53/LS_0208/009E,game/cinematics/ruidos.hpp
+9,48/LS_0204/0061 A 65/LS_0201/0028 A 65/LS_0202/000B A,game/rooms/costa.hpp
+10,48/LS_0203/00D7,game/rooms/costa.hpp
+11,53/LS_0208/0065,game/cinematics/ruidos.hpp
+12,48/LS_0203/00ED,game/rooms/costa.hpp
+13,53/LS_0208/009E,game/cinematics/ruidos.hpp
+14,,
+15,83/LS_0200/03BC,game/cinematics/viaje.hpp
+16,83/LS_0200/03C9,game/cinematics/viaje.hpp
+17,78/SC_0134/0139 A 78/SC_0159/005D A 78/SC_0159/0087,game/cinematics/fuegos.hpp
+18,78/SC_0159/005D A 78/SC_0159/0087,game/cinematics/fuegos.hpp
+19,78/SC_0134/0155 A 78/SC_0159/005D A 78/SC_0159/0087,game/cinematics/fuegos.hpp
+20,78/SC_0129/0063 A 78/SC_0134/0095 78/SC_0134/010B A 78/SC_0159/005D A 78/SC_0159/0087,game/cinematics/fuegos.hpp
+21,30/LS_0207/0004,game/rooms/costa.hpp
+22,25/SC_0107/01C1 25/SC_0107/01DC,game/rooms/costa.hpp
+23,43/SC_0057/1362 A,game/rooms/gimnasio.hpp
+24,53/LS_0208/009E,game/cinematics/ruidos.hpp
+25,53/LS_0208/009E,game/cinematics/ruidos.hpp
+26,53/LS_0208/009E,game/cinematics/ruidos.hpp
+27,53/LS_0208/009E,game/cinematics/ruidos.hpp
+28,14/SC_0105/0034,game/rooms/costa.hpp
+29,19/LS_0251/003D 19/SC_0104/0025 A,game/rooms/costa.hpp
+30,19/LS_0251/0006,game/rooms/costa.hpp
+31,14/OC_0176/0158 14/OC_0176/0171 14/OC_0176/0186 14/OC_0176/01B3 14/OC_0176/01D8 14/OC_0176/020C 14/OC_0176/0235 14/OC_0176/027E 14/OC_0176/044B,game/rooms/costa.hpp
+32,15/SC_0044/0040,game/rooms/costa.hpp
+33,53/LS_0208/009E,game/cinematics/ruidos.hpp
+34,53/LS_0203/0052 53/LS_0208/009E 53/LS_0210/00ED 53/LS_0215/0039,game/cinematics/despacho.hpp game/cinematics/idolo.hpp game/cinematics/ruidos.hpp
+35,58/LS_0205/0027 58/LS_0205/0034,game/rooms/costa.hpp
+36,58/LS_0205/0037,game/rooms/costa.hpp
+37,58/LS_0203/0028 58/LS_0204/002B,game/rooms/costa.hpp
+38,88/SC_0098/021A 88/SC_0098/022B 88/SC_0098/023C 88/SC_0098/024D 88/SC_0098/025E 88/SC_0098/026F,game/rooms/esgrima.hpp
+39,88/SC_0098/021A 88/SC_0098/022B 88/SC_0098/023C 88/SC_0098/024D 88/SC_0098/025E 88/SC_0098/026F,game/rooms/esgrima.hpp
+40,88/SC_0098/021A 88/SC_0098/022B 88/SC_0098/023C 88/SC_0098/024D 88/SC_0098/025E 88/SC_0098/026F,game/rooms/esgrima.hpp
+41,88/SC_0098/021A 88/SC_0098/022B 88/SC_0098/023C 88/SC_0098/024D 88/SC_0098/025E 88/SC_0098/026F,game/rooms/esgrima.hpp
+42,15/SC_0044/0042,game/rooms/costa.hpp
+43,11/LS_0200/00FE 11/LS_0207/0036,game/rooms/costa.hpp
+44,11/LS_0200/0019 11/LS_0200/002C,game/rooms/costa.hpp
+45,11/LS_0200/0032,game/rooms/costa.hpp
+46,11/LS_0207/006F,game/rooms/costa.hpp
+47,31/SC_0067/0135 31/SC_0067/037A,game/rooms/carcel.hpp
+48,41/LS_0215/000B,game/rooms/costa.hpp
+49,43/LS_0200/0009,game/rooms/gimnasio.hpp
+50,43/SC_0057/1309,game/rooms/gimnasio.hpp
+51,71/LS_0201/0021,game/cinematics/sonidos_barco.hpp
+52,71/LS_0201/0041,game/cinematics/sonidos_barco.hpp
+54,75/LS_0205/0055,game/cinematics/sonidos_barco.hpp
+55,75/LS_0205/0055,game/cinematics/sonidos_barco.hpp
+56,75/LS_0205/0055,game/cinematics/sonidos_barco.hpp
+57,,
+58,75/LS_0202/002B,game/cinematics/sonidos_barco.hpp
+59,64/LS_0200/002D A 64/LS_0200/016E A,game/cinematics/tesoro.hpp
+60,64/LS_0200/01E2 A,game/cinematics/tesoro.hpp
+61,51/LS_0203/0055,game/rooms/circo.hpp
+62,51/LS_0203/0087,game/rooms/circo.hpp
+63,8/LS_0200/0041 8/LS_0200/0094 8/LS_0200/00E7,game/puzzles/receta.hpp
+64,8/LS_0200/004D 8/LS_0200/00A0 8/LS_0200/00F3,game/puzzles/receta.hpp
+65,8/LS_0200/0035 8/LS_0200/0088 8/LS_0200/00DB,game/puzzles/receta.hpp
+66,,
+67,41/LS_0201/0009,game/rooms/costa.hpp
+68,35/LS_0215/0017 35/LS_0215/017D,
+69,41/LS_0202/001A,game/rooms/costa.hpp
+70,41/LS_0212/0007,game/rooms/costa.hpp
+71,41/LS_0212/0010,

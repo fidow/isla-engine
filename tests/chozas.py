@@ -31,12 +31,15 @@ with sync_playwright() as pw:
     key('F8')
     tap(194,32)
     key('2')
+    def speaking(name):
+        for _ in range(18):
+            im=snap('choza-'+name,debug=True)
+            if len(set(im.crop((0,153,148,190)).getdata()))==1:return im
+        raise AssertionError(name)
     def examine(name,look=True):
         if look:key('l')
         tap(172,90)
-        page.wait_for_timeout(380)
-        im=snap('choza-'+name,debug=True)
-        assert len(set(im.crop((0,153,148,190)).getdata()))==1,name
+        im=speaking(name)
         key('Escape')
         return im.crop((20,12,300,65)).tobytes()
     first=examine('primera')
@@ -48,8 +51,7 @@ with sync_playwright() as pw:
     assert examine('cargada')==again
     key('l')
     tap(76,40)
-    page.wait_for_timeout(950)
-    before=snap('choza-lejana',debug=True)
+    before=speaking('lejana')
     tap(120,50)
     after=snap('choza-suposicion',debug=True)
     assert before.crop((20,12,300,70)).tobytes()!=after.crop((20,12,300,70)).tobytes()

@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/animation/actor.hpp"
+#include "engine/animation/room_walk.hpp"
 #include "engine/core/script_clock.hpp"
 #include "recursos.hpp"
 #include <optional>
@@ -117,6 +118,9 @@ struct HousePath {
     enum Phase { Free, ToHouse, FromHouse, FromTreasure };
     Phase phase=Free;
     bool discovered=false;
+    RoomWalk path;
+    int pause=0;
+    HousePath(){path.speed={2,2};}
     static const WalkMap& openMap(){
         static const WalkMap opened=[](){
             auto map=walkmap;
@@ -129,15 +133,19 @@ struct HousePath {
     void begin(Actor& hero,Phase direction){
         phase=direction;
         if(direction!=ToHouse)hero.pos=direction==FromHouse?Point{92,51}:Point{82,66};
-        hero.walk(openMap(),direction==ToHouse?Point{92,51}:approach866);
-        // El cruce del guion queda un píxel por debajo de la línea transitable.
-        if(direction!=ToHouse&&!hero.path.empty()&&hero.path.back()!=approach866)
-            hero.path.push_back(approach866);
+        pause=direction==ToHouse?0:ScriptClock::cycles(1);
+        path.reset(hero,scene);
+        path.trail.current=path.trail.destination=nearest(openMap(),hero.pos).area;
+        path.go(hero,openMap(),direction==ToHouse?Point{92,51}:approach866);
     }
     bool step(Actor& hero){
-        hero.step(2,2);
+        if(pause){--pause;return false;}
+        path.step(hero,scene,openMap());
         if(!hero.path.empty())return false;
         bool arrived=phase==ToHouse;
+        // LS 203 pide (72,87). La zona 18 deja los pies en (72,86).
+        // En sentido contrario OC 994 entra directamente desde la zona 45.
+        if(!arrived)path.reset(hero,scene);
         phase=Free;
         return arrived;
     }
@@ -165,23 +173,48 @@ inline void render(Screen& screen,const Actor& hero,Point cursor,bool circusDisc
 }
 
 namespace clearing {
-// LS 202 observa la entrada, no la permanencia en la zona. La siguiente
-// orden puede cruzarla sin que se vuelva a detener al protagonista.
-inline bool enterBend(int previousArea,Point foot){
-    return previousArea!=6&&foot.x>200&&nearest(scene.map,foot).area==6;
-}
+// LS 202 observa el cambio de zona de la ruta. Al acabar sobre una línea
+// el actor puede seguir en la zona anterior aunque otro segmento esté más cerca.
+class Trail {
+    RoomWalk path;
+    int previous=-1;
+    // EN 004E, marca 16. Invierte la orientación vertical en el talud.
+    static const WalkMap& slope(){
+        static const WalkMap map=[](){
+            auto walk=scene.map;
+            walk.areas.at(7).flags=16;
+            return walk;
+        }();
+        return map;
+    }
+public:
+    int area(const Actor& hero)const{return path.area(hero,scene);}
+    void reset(Actor& hero){path.reset(hero,scene);previous=area(hero);}
+    void go(Actor& hero,Point goal){
+        if(previous<0)previous=area(hero);
+        path.go(hero,slope(),goal);
+    }
+    bool step(Actor& hero){
+        auto before=hero.pos;
+        // LS 203. Al empezar un nuevo tramo se aplican los límites de la zona.
+        path.speed=area(hero)>7?Point{16,8}:Point{8,2};
+        path.step(hero,scene,slope());
+        if(hero.pos==before)return false;
+        int from=previous;
+        previous=area(hero);
+        if(hero.pos.x>200&&previous==6&&from!=6){
+            reset(hero);
+            return true;
+        }
+        return false;
+    }
+};
 // LS 201 mantiene el destino anterior justo en la divisoria.
 inline int cameraTarget(int x,int previous){
     if(x>228)return background.width-320;
     if(x<228)return 0;
     return previous;
 }
-// LS 203 y EX. El actor usa su paso normal fuera del claro.
-inline void walk(Actor& hero,int area){
-    if(area>7)hero.step(8,4);
-    else hero.step();
-}
-
 class Flags {
     struct Pennant {
         int phase=0,wait=12;

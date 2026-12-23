@@ -32,19 +32,25 @@ with sync_playwright() as pw:
     arrival=save(52).split()
     discovered=27  # circusDiscovered, justo después de la semilla del diálogo.
     assert int(arrival[3])>228 and arrival[discovered]=='0',arrival
-    # Con cámara en 176, el destino es x=184, más allá de la zona 6.
-    click(8,118)
-    page.wait_for_timeout(4000)
+    # Apuntar más allá del tramo 6. El destino x=184 no llega a cambiar de zona.
+    click(0,118)
+    page.wait_for_timeout(5000)
     snap('circus')
     record=save(52)
-    assert 201<=int(record.split()[3])<=214,record
+    assert record.split()[3:5]==['210','117'],record
     assert record.split()[discovered]=='1'
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
     page.click('#load')
     page.wait_for_timeout(2700)
     snap('circus-restored')
-    assert save(52)==record
+    # Los dos banderines siguen avanzando tras cargar. Su continuidad exacta
+    # se comprueba por pasos en checkClearingFlags, sin tiempo de navegador.
+    def stationary(data):
+        fields=data.split()
+        i=fields.index('@FLAGS')
+        return fields[:i]+fields[i+7:]
+    assert stationary(save(52))==stationary(record)
     # Ya con la cámara en cero, repetir el destino debe permitir continuar.
     click(184,118)
     page.wait_for_timeout(1500)

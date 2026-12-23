@@ -1,5 +1,7 @@
 # Acciones en la explanada y el santuario
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#santuario-y-cabeza).
+
 Fuentes de la copia local en `DISK_0006/LE/LF_0012/RO` y `LF_0069/RO`. Los números de objeto y verbo están en decimal y las posiciones de instrucciones en hexadecimal. Las comillas separan páginas sucesivas. En el JSON, el signo `^` de la oreja se representa con puntos suspensivos y se omite el control `0F` tras «Mêlée Island».
 
 ## Sala 69

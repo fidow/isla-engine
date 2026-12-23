@@ -15,7 +15,8 @@ struct Training {
     bool doorOpen=false;
     int knockTick=0,doorTicks=0,choiceTicks=0;
     static constexpr Point aside{113,87};
-    static constexpr int cycle=3,turnSteps=2*cycle,openPause=15;
+    static constexpr int cycle=ScriptClock::cycles(1),turnSteps=2*cycle,openPause=ScriptClock::delay(30);
+    isla::WalkCycle asideWalk;
     void closeDoor(){
         coach.facing=Back;
         doorTicks=0;
@@ -106,7 +107,10 @@ struct Training {
                 if(key==best){say(except);say(everyone,true);}
                 challenge();
                 challenged=true;menu=Menu::Resolve;break;
-            case cold:topics|=1;say(pardon);say(freezing,true);say(hmm);menu=Menu::Done;break;
+            case cold:
+                topics|=1;say(pardon);say(freezing,true);
+                sequence(Wait,ScriptClock::delay(30));sequence(Turn,ScriptClock::delay(60));
+                say(hmm);menu=Menu::Done;break;
             case where:topics|=2;say(forget);break;
             case cigar:topics|=4;say(health,true);say(extinguish);say(face);say(uh,true);say(idea);menu=Menu::Done;break;
             case yes:case insist:
@@ -128,18 +132,23 @@ struct Training {
                 else{refused=true;say(should);say(show);}
                 break;
             case really:case mother:case glue:case thinking:
-                for(auto line:{work,cow,see,another,imagine,skewer,answer})say(line);
+                sequence(Wait,ScriptClock::delay(60));say(work);
+                sequence(Wait,ScriptClock::delay(60));say(cow);say(see);
+                sequence(Wait,ScriptClock::delay(30));
+                for(auto line:{another,imagine,skewer,answer})say(line);
                 menu=Menu::Skewer;break;
             case reallyAgain:case motherAgain:case glueAgain:case cowAgain:
+                if(key!=cowAgain)sequence(Wait,ScriptClock::delay(60));
                 say(key==cowAgain?incorrect:trouble);
-                for(auto line:{sigh,valid,duster,understand,practice})say(line);
+                for(auto line:{sigh,valid,duster}){sequence(Wait,ScriptClock::delay(30));say(line);}
+                say(understand);say(practice);
                 menu=Menu::EndLesson;break;
             default:break;
         }
     }
     // SC 57, 100F–14BC. Las acciones sincronizadas ocupan su lugar entre las réplicas.
     enum Action { Speech, WalkIn, Intro, DrawSword, Solo, Repeat, Reposition, Announce, Wait, Leave,
-                  RollIn, Drill, Improving, LastHit, FaceHold, Deliver };
+                  RollIn, Drill, Improving, LastHit, FaceHold, Deliver, Turn };
     Action action()const{return pages.empty()?Speech:Action(pages.current().cue);}
     Action current=Speech;
     // SC 2 y OC 592 liberan sus ranuras. SC 98 termina antes de la consulta de SC 57.
@@ -159,7 +168,7 @@ struct Training {
     void challenge(){
         using enum Cue;
         smokeTick=0;
-        auto hold=[&](int image){pages.say(Voice::Other,U"",image,1,FaceHold);};
+        auto hold=[&](int image){pages.say(Voice::Other,U"",image,cycle,FaceHold);};
         auto blink=[&](){for(int image:{794,795,794,793})hold(image);}; // LS 200
         hold(793);say(better,false,793);
         blink();say(you,false,793);
@@ -214,7 +223,9 @@ struct Training {
         pages.say(Voice::Other,betterLine,2,0,Improving,exchangeSteps);
         pages.say(Voice::Other,U"",3,cycle,Wait);
         say(later,false,3);sequence(LastHit,exchangeSteps+cycle);
-        for(auto line:{learned,secret,fighting,anyPirate,cut,timing,practiceNow,well,farmer})say(line,false,2);
+        say(learned,false,2);say(secret,false,2);
+        sequence(Wait,ScriptClock::delay(60));
+        for(auto line:{fighting,anyPirate,cut,timing,practiceNow,well,farmer})say(line,false,2);
     }
     bool striking()const{
         auto a=action();
@@ -357,7 +368,7 @@ struct Training {
                 if(trained)answerDoor();
                 else{
                     // SC 57, 007A. El destino queda al otro lado del borde del camino.
-                    hero.walk(scene.map,aside);
+                    asideWalk={};hero.walk(scene.map,aside);
                     menu=Menu::StepAside;
                 }
             }
@@ -365,7 +376,9 @@ struct Training {
         }
         if(menu==Menu::StepAside){
             if(!hero.path.empty()){
-                hero.step();
+                asideWalk.stepScaled(hero,[&]{
+                    return scene.actorScale(scene.map.areas.at(nearest(scene.map,hero.pos).area),hero.pos.y);
+                });
                 if(hero.path.empty())hero.facing=Right;
                 return;
             }
@@ -412,6 +425,7 @@ struct Training {
             if(age>=rollDelay&&device.path.empty())pages.advance();
         }else if(action()!=Leave||!pages.current().text.empty())pages.step();
         if(action()==Leave&&pages.current().text.empty()&&coach.path.empty())pages.advance();
+        if(action()==Turn)coach.facing=Front;
         if(answerPending){
             if(pages.empty())deliver(purse);
             else waitForChoice();
@@ -419,7 +433,18 @@ struct Training {
         advance(hero);
         if(insideGym()||current!=Speech)animateLesson(effects);
     }
-    void skip(Actor& hero,Purse& purse){
+    void skip(Actor& hero,Purse& purse,audio::Effects* effects=nullptr){
+        // SC 57, 1016–1D90. El salto de la clase incluye sus dos preguntas.
+        // Las dos parejas se conceden en el mismo cierre que al responder.
+        if(insideGym()){
+            pages.clear();orders.clear();answerPending.reset();
+            if(effects){effects->stop(sounds::effect0050);effects->stop(sounds::effect0023);}
+            rollSound=false;rollCell=-1;current=Speech;
+            finishEntrance();parkMachine();
+            menu=Menu::EndLesson;
+            advance(hero);
+            return;
+        }
         if(answerPending){
             pages.clear();
             deliver(purse);
@@ -432,26 +457,20 @@ struct Training {
         if(int frame=portraitFrame();frame&&pages.remainingPages()>int(lines.at(Cue::guts).size())){
             pages.clear();say(Cue::guts,false,frame);return;
         }
-        if(insideGym()){
-            if(action()==WalkIn)finishEntrance();
-            coach.path.clear();coach.walkFrame=-1;coach.facing=Left;
-            if(action()==RollIn)parkMachine();
-            paired=true;orders.clear();
-        }
         if(menu==Menu::Knocking||menu==Menu::StepAside||menu==Menu::Opening){
             if(!trained){
-                hero.path.clear();hero.pos=nearest(scene.map,aside).point;
+                hero.path.clear();hero.walkFrame=-1;hero.pos=nearest(scene.map,aside).point;
                 hero.facing=Right;hero.pose=0;coach.facing=Left;
             }
             pages.clear();answerDoor();
         }
         if(!pages.empty()){pages.clear();advance(hero);}
-        else if(!insideGym())closeDoor();
+        else closeDoor();
     }
     void draw(Screen& screen,const Actor& hero){
         if(int frame=portraitFrame()){drawPortrait(screen,frame);return;}
-        bool talking=!pages.empty(),player=talking&&pages.current().voice==Voice::Player;
-        int pose=talking?pages.current().pose:0;
+        bool talking=!pages.empty()&&!pages.current().text.empty(),player=talking&&pages.current().voice==Voice::Player;
+        int pose=pages.empty()?0:pages.current().pose;
         if(pose==3){screen.pixels.fill(0xff000000);screen.palette=inside::palette;drawNarration(screen,pages.current().text,{10,10},15);return;}
         if(insideGym()){
             screen.palette=inside::palette;screen.mask=inside::foreground;

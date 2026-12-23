@@ -44,11 +44,12 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.wait_for_timeout(300)
     warning=save(28).split()
-    assert warning[-1]=='@RECHECK' and 0<int(warning[-5])<=300 and warning[-2]=='0',warning[-6:]
+    assert warning[-2]=='@WAIT212' and 0<int(warning[-1])<=306 and int(warning[-6])>306,warning[-6:]
     page.click('#load')
     page.wait_for_timeout(500)
     restored=save(28).split()
-    assert restored[-1]=='@RECHECK' and 0<int(restored[-5])<int(warning[-5])
+    assert restored[-2]=='@WAIT212' and 0<int(restored[-1])<int(warning[-1])
+    assert int(restored[-6])-int(restored[-1])==int(warning[-6])-int(warning[-1])
     state[-4]='0'
     def talk(x,y):
         page.keyboard.press('t')

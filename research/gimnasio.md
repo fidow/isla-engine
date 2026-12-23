@@ -1,5 +1,7 @@
 # La clase de esgrima
 
+[Resultados reproducibles y límites de la comparación](fidelidad/duelos.md#puerta-y-clase-de-esgrima).
+
 En la sala 43, OC 594 marca el cartel como leído. SC 57, 09A6–0A09, pregunta por el cartel una sola vez si queda por leer. El motor conserva esta decisión en el bit 16 de los temas del instructor. Los guardados anteriores no registraban la lectura.
 
 ## La puerta del gimnasio
@@ -8,9 +10,9 @@ OC 592 enlaza Abrir con SC 57 en 0024 y Usar con SC 31 en 0028. SC 31 ejecuta Ab
 
 LS 200 empieza con el contador en 1. Cada golpe usa la pose 10, solicita el sonido 49, cede una vez y recupera la pose 3. Solo el tercer golpe omite la cesión posterior. Los cinco golpes empiezan en los ciclos 0, 2, 4, 5 y 7. El guion termina tras nueve cesiones. Con el intervalo de seis unidades de SC 1 en 0760, el motor usa tres pasos a 30 Hz por cesión. Contando desde 1, se solicitan los golpes en los pasos 1, 7, 13, 16 y 22.
 
-SC 57, 004D–0075, espera a que LS 200 termine de golpear. Si el alumno ya ha completado la lección, recibe la respuesta de que nadie contesta. En otro caso, 007A–00AA mueve al protagonista hacia (113,87). Este punto está fuera del camino. La proyección sobre el borde entre (121,87) y (89,119) da (117,91). El motor mueve el actor hasta esa posición y la conserva al guardar. Queda comparar con la proyección que usa la versión DOS.
+SC 57, 004D–0075, espera a que LS 200 termine de golpear. Si el alumno ya ha completado la lección, recibe la respuesta de que nadie contesta. En otro caso, 007A–00AA mueve al protagonista hacia (113,87). Este punto está fuera del camino. La proyección sobre el borde entre (121,87) y (89,119) da (117,91). El motor mueve el actor hasta esa posición y la conserva al guardar. La marcha de la copia local confirma cinco ciclos hasta esa proyección.
 
-Una vez allí, el jugador mira a la derecha y el guion cede dos veces. El entrenador aparece de frente en (136,89). Al abrir la puerta se dispara el efecto 2. Pasados 15 pasos de simulación, correspondientes a las 30 unidades de espera del listado, el entrenador se gira hacia el alumno. Tras otras dos cesiones, seis pasos del motor, llega el saludo. Al terminar una conversación sin entrar, 0FFE–100C gira al instructor de espaldas durante dos cesiones, cierra la puerta y reproduce el efecto 3. La salida después de la lección sigue su propia secuencia.
+Una vez allí, el jugador mira a la derecha y el guion cede dos veces. El entrenador aparece de frente en (136,89). Al abrir la puerta se dispara el efecto 2. Pasados 18 pasos de simulación, correspondientes a seis ciclos de espera del planificador, el entrenador se gira hacia el alumno. Tras otras dos cesiones, seis pasos del motor, llega el saludo. Al terminar una conversación sin entrar, 0FFE–100C gira al instructor de espaldas durante dos cesiones, cierra la puerta y reproduce el efecto 3. La salida después de la lección sigue su propia secuencia.
 
 Esc durante la llamada permite ir directamente al menú y conserva la posición del alumno. Es un atajo del motor. El listado de la llamada no acredita una anulación en todos esos puntos.
 
@@ -24,9 +26,9 @@ EN, 001A–004F, sitúa al actor 12 en (172,78) y activa la acción 6 hacia el f
 
 | Pasaje de SC 57 | Imagen y movimiento |
 | --- | --- |
-| 0578–05C1 | Tras un paso aparece la pregunta sobre la Sword Master. LS 200 dibuja 794, 795, 794 y 793 en (176,48), un paso por cuadro. Sigue «¿Tú?». |
-| 05C3–0649 | Tras una pausa se dibuja 796 en (168,32) y se mueve el humo a (175,74). Un paso después empiezan las tres frases de la risa. |
-| 064B–0706 | La imagen 797 sustituye a 796 y el humo pasa a (174,86). Tras un paso comienza la historia de Port Royal. |
+| 0578–05C1 | Tras un ciclo aparece la pregunta sobre la Sword Master. LS 200 dibuja 794, 795, 794 y 793 en (176,48), tres pasos por cuadro. Sigue «¿Tú?». |
+| 05C3–0649 | Tras una pausa se dibuja 796 en (168,32) y se mueve el humo a (175,74). Un ciclo después empiezan las tres frases de la risa. |
+| 064B–0706 | La imagen 797 sustituye a 796 y el humo pasa a (174,86). Tras un ciclo comienza la historia de Port Royal. |
 | 0708–076A | Se retiran 797 y 792. El objeto 792 ya estaba inactivo en el directorio de objetos y el pasaje nunca lo activa. El humo regresa a (172,78) y LS 200 repite el parpadeo. Tras la última réplica vuelve el exterior. |
 
 El salto de 057B conduce a 0744. Escape durante el primer plano conserva la expresión y muestra la última frase antes de volver al menú de insistencia. Para mantener los atajos de diálogo del motor, Escape antes de entrar al primer plano sigue omitiendo todo el intercambio. La prueba `checkTrainerPortrait` de `tests/pueblo.cpp` comprueba las capas, los dos parpadeos, la omisión durante la risa y el regreso al exterior.
@@ -70,7 +72,7 @@ SC 57 en 100F carga la sala 60. En 101B–1047 coloca al maestro en (140,123) y 
 
 ## Límites de la reconstrucción
 
-La entrada de la clase usa la marcha con restos en 16.16. Los tramos posteriores del maestro y de la máquina usan el mismo avance fraccionario. La conversión de tiempos de la llamada y de la puerta no se ha contrastado con una captura de DOS. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. Desde 0.62.98 las órdenes, el ataque, la parada y el sonido avanzan los mismos registros que los viajeros y los duelos. Un movimiento fijo como el último golpe solo elige el sonido. Saltar páginas puede cambiar el número de llamadas. Falta comparar la duración de las órdenes y la secuencia completa con DOS.
+La entrada de la clase usa la marcha con restos en 16.16. Los tramos posteriores del maestro y de la máquina usan el mismo avance fraccionario. Se ha medido el reloj de la llamada y de la puerta con los guiones y el intérprete de la copia local. El anuncio de la máquina termina al finalizar el efecto o tras 150 pasos para que la clase también avance sin un dispositivo de audio. La duración de cada orden depende de la longitud del texto. Desde 0.62.98 las órdenes, el ataque, la parada y el sonido avanzan los mismos registros que los viajeros y los duelos. Un movimiento fijo como el último golpe solo elige el sonido. Saltar páginas puede cambiar el número de llamadas. Se han medido por separado las órdenes de ataque y el reloj de las frases. La ejecución aislada omite las cargas físicas de sala y la latencia del dispositivo de sonido.
 
 ## Las dos caras de la puerta y la prueba F8
 
@@ -82,6 +84,6 @@ La lección sigue otra secuencia. SC 57 cambia directamente el estado de 592 en 
 
 Las únicas cargas literales de la sala 60 en los listados son las tres de SC 57. De las cargas variables, SC 106 recarga la sala desde el laberinto, SC 118 recibe destinos 34 u 85 y SC 125 elige entre 43, 59, 32 y 83. No se encontró una entrada normal de exploración libre. SC 57 elige el controlador 14 en 0005 y lo restaura fuera del gimnasio en 1E4B. SC 14 traduce los clics del diálogo a opciones. Los menús del granjero y del pincho conservan sus respuestas al pulsar en (40, 88) según el caso de prueba de `tests/pueblo.cpp`.
 
-El motor ofrece una prueba separada en F8. Desde Mêlée 5, en el mapa, abrir F8, pulsar I y 7 para «Interior del gimnasio» y salir de F8. El caso de `tests/debug.cpp` pulsa en (40, 86), prueba la puerta cerrada, la apertura, el guardado y la recarga, el cierre y el regreso al exterior. La apertura se conserva en 43 hasta volver al mapa. La asociación de OC 713 es parcial y se limita a este modo de prueba.
+El motor ofrece una prueba separada en F8. Desde Mêlée 5, en el mapa, abrir F8, pulsar I y 7 para «Interior del gimnasio» y salir de F8. El caso de `tests/debug.cpp` pulsa en (40, 86), prueba la puerta cerrada, la apertura, el guardado y la recarga, el cierre y el regreso al exterior. En la sala 43, Cerrar y el botón secundario conducen a «Eso no parece funcionar.» y conservan la puerta abierta hasta volver al mapa. La asociación de OC 713 es parcial y se limita a este modo de prueba.
 
 EN y EX de 43 se ocupan de colores en modo 4 y de los recursos de SC 57, el traje 22 y el sonido 49. En la sala 60, EN prepara el traje 107, los sonidos 23 y 50 y los guiones 98, 110 y 139. EX 0000 indica literalmente liberar el **sonido** 107, pese a la carga del **traje** 107 en EN 001A. Las dos salidas siguen sin asociación. Las entradas se asocian solo por las [tablas del modo 4](colores_modo4.md), sin cambios visibles en estas imágenes. La disponibilidad de los recursos estáticos por sí sola no acredita una implementación de esos guiones.

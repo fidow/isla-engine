@@ -70,6 +70,7 @@ check(34, 'LS_0201', 'Local[0] == 2', 'Var[108] == 442', 'Var[107] == 10',
 check(34, 'LS_0202', 'isScriptRunning(64)', 'unless (VAR_RESULT)', 'isSoundRunning(Var[93])',
       'unless (!VAR_RESULT)', 'startSound(Var[93])')
 check(34, 'EX', 'isScriptRunning(120)', 'unless (VAR_RESULT)', 'stopSound(Var[93])', 'VAR_VERB_SCRIPT = 4')
+check(63, 'SC_0120', '01F8: loadRoom(63)', 'VAR_VERB_SCRIPT = 63', 'actorFollowCamera(VAR_EGO)')
 def boxes(flags):
     return [f'setBoxFlags({index},{flags})' for index in (43,44,45)]
 

@@ -1,5 +1,7 @@
 # Buitres del mapa de Isla Mono
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#aves-mapa-y-estela).
+
 Fuente de referencia en `src/salas/DISK_0007/LE`. Los seis guiones globales se encuentran en `LF_0002`. Cada región de la 2 a la 6 aporta sus propias rutinas `RO/EN.sc` y `RO/EX.sc`. Las posiciones de instrucciones se dan en hexadecimal, sin contar la cabecera.
 
 ## Cuándo aparecen
@@ -26,19 +28,19 @@ La escritura de 2 ocurre después de que **ambas** instancias de SC39 hayan entr
 
 ## Cronología a 30 Hz
 
-SC1 de la sala 10 fija `VAR_TIMER_NEXT = 6` en 0760. Se aproxima una cesión `breakHere` a tres pasos de 30 Hz y un `delay` a la mitad de sus unidades. Así SC40 dura 300 pasos. La tabla toma como cero la entrada a pie con variable 145 igual a 1 y el protagonista quieto en (160,100).
+SC1 de la sala 10 fija `VAR_TIMER_NEXT = 6` en 0760. Las cesiones de `breakHere` duran tres pasos de 30 Hz. Un `delay` se reanuda en el primer ciclo que lleva el contador por debajo de cero. Así SC40 dura 303 pasos. La tabla toma como cero la entrada a pie con variable 145 igual a 1 y el protagonista quieto en (160,100).
 
 | Paso | Hecho |
 |---|---|
-| 0 y 60 | SC38 arranca en (180,240) y (270,240). Mueve antes de ceder, por lo que las primeras muestras son (171,234) y (261,234). Ambos usan traje 5 y pose 6. |
-| 270 y 300 | Tras las esperas de 120 y 420 unidades, SC41 pone a cero ambas elevaciones y lanza SC39 para el actor 3. El actor 4 lo sigue 60 unidades después. Cada uno comienza en (486,219) y cede antes de moverse. |
-| 348 y 378 | Última muestra de cada pasada de vuelta, en (252,63). Cada avance resta 9 en X y 6 en Y. |
-| 351 y 381 | Al alcanzar elevación 143, el punto (243,57) da paso en el mismo ciclo a SC37. Primer punto de la espiral en (234,51), pose 11 y escala 255. |
-| 387 | SC41 comprueba la terminación de SC39 en 0059–005E y cede otra vez en 0063. La adaptación cuenta una consulta después de la última entrega y una cesión más. |
-| 501 y 531 | Última muestra encogida, escala 5. |
-| 504 y 534 | Pose 27, escala 255, nombre «buitre». La imagen de esta pose ya es pequeña. |
+| 0 y 63 | SC38 arranca en (180,240) y (270,240). Mueve antes de ceder, por lo que las primeras muestras son (171,234) y (261,234). Ambos usan traje 5 y pose 6. |
+| 276 y 309 | Tras las esperas de 120 y 420 unidades, SC41 pone a cero ambas elevaciones y lanza SC39 para el actor 3. El actor 4 lo sigue 60 unidades después. Cada uno comienza en (486,219) y cede antes de moverse. |
+| 354 y 387 | Última muestra de cada pasada de vuelta, en (252,63). Cada avance resta 9 en X y 6 en Y. |
+| 357 y 390 | Al alcanzar elevación 143, el punto (243,57) da paso en el mismo ciclo a SC37. Primer punto de la espiral en (234,51), pose 11 y escala 255. |
+| 396 | SC41 comprueba la terminación de SC39 en 0059–005E y cede otra vez en 0063. La adaptación cuenta una consulta después de la última entrega y una cesión más. |
+| 507 y 540 | Última muestra encogida, escala 5. |
+| 510 y 543 | Pose 27, escala 255, nombre «buitre». La imagen de esta pose ya es pequeña. |
 
-Con variable 145 igual a 2, las primeras muestras pasan a los pasos 3 y 33. Se omiten las pasadas y el encogimiento. Una vuelta completa ocupa 64 cesiones, equivalentes a 192 pasos. Estos tiempos describen la adaptación a ritmo fijo. El original depende de cómo se intercalen los guiones, de las pausas y de cambios temporales de ritmo como SC44 de la sala 15 en 00F9–0133.
+Con variable 145 igual a 2, las primeras muestras pasan a los pasos 3 y 36. Se omiten las pasadas y el encogimiento. Una vuelta completa ocupa 64 cesiones, equivalentes a 192 pasos. Estos tiempos describen la adaptación a ritmo fijo. El original depende de cómo se intercalen los guiones, de las pausas y de cambios temporales de ritmo como SC44 de la sala 15 en 00F9–0133.
 
 ## Trayectoria y dibujo
 

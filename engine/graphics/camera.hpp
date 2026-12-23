@@ -20,6 +20,14 @@ struct FollowCamera {
     void stepWithin(int& left,int x,int minLeft,int maxLeft){
         if(wait){--wait;return;}
         moved=false;
+        // 157E–159D. Al cambiar RoomScroll se avanza hacia el nuevo
+        // límite, incluso si el actor ya está dentro de la ventana.
+        if(left<minLeft||left>maxLeft){
+            left+=std::clamp(std::clamp(left,minLeft,maxLeft)-left,-strip,strip);
+            moved=true;
+            wait=period-1;
+            return;
+        }
         int column=x/strip-left/strip;
         if(!tracking&&column>=10&&column<=30)return;
         int target=std::clamp(x/strip*strip-center,minLeft,maxLeft);

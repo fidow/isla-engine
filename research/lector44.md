@@ -1,5 +1,7 @@
 # La entrada de la casa de Carla y el traje de lectura
 
+[Resultados reproducibles y límites de la comparación](fidelidad/duelos.md#retrato-y-carta-de-carla).
+
 Las posiciones de guion de esta nota son hexadecimales. Las salas, actores y recursos se numeran en decimal. El [cotejo de la carta](carta_carla.py) compara los bytes de EN y EX con la copia de disco y comprueba el traje extraído. Se puede repetir con `python -B research/carta_carla.py`.
 
 ## Cuándo se precarga el traje 68
@@ -24,4 +26,4 @@ En [tools/recursos.py](../tools/recursos.py), `costume` lee el JSON y llama a `b
 
 `Visit::drawNote` pasa a `Actor::render` el traje alternativo `pier::reader` desde `Note::Show` hasta `Note::Fold`. Mirando a la derecha, las poses 6 y 7 seleccionan las acciones 25 y 29. A 30 pasos por segundo, `noteStep` deja 60 pasos antes de iniciar la aproximación y 15 para plegar la carta, con el cambio a pose 7 tras los tres primeros. Al salir del tramo se vuelve a dibujar el traje habitual. Las comprobaciones de `tests/pueblo.cpp` recorren las fases de lectura y la salida.
 
-**Límite de la equivalencia.** Los datos ya están incorporados al programa cuando empieza la visita. El dibujo reproduce la vía de disco fijo y no implementa una caché con bloqueo, desalojo o tiempos de acceso al disco. Tampoco ofrece aquí la rama de disquete. Ver el traje durante la lectura acredita el cambio visual del guion que lo usa. No demuestra una ejecución de las operaciones de gestión de memoria de EN y EX. El cotejo estático tampoco mide la cadencia del original en ejecución.
+**Límite de la equivalencia.** Los datos ya están incorporados al programa cuando empieza la visita. El dibujo reproduce la vía de disco fijo y no implementa una caché con bloqueo, desalojo o tiempos de acceso al disco. Tampoco ofrece aquí la rama de disquete. Ver el traje durante la lectura acredita el cambio visual del guion que lo usa. No demuestra una ejecución de las operaciones de gestión de memoria de EN y EX. La [prueba de capas](capas_melee.py) ejecuta las dos animaciones de lectura y comprueba la cadencia de las celdas del traje 68.

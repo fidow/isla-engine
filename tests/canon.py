@@ -20,11 +20,12 @@ def points(costume,cell,x,y):
 def check_fuse(page,canvas,key,click,wait):
     # Guardado temporal de F8. Recargarlo al final para la prueba de lanzamiento.
     page.click('#save')
-    # Al usar 264 el personaje se sitúa en x=226 (cámara 66). Al volver
-    # por la escotilla la cámara queda en 4 y la mecha debe seguir apagada.
-    lit=[points(81,n,252-66,82) for n in range(1,5)]
-    smoke=[points(82,n,313-66,60) for n in range(2)]
-    mounted=points(81,0,252-4,82)
+    # Al usar 260 el personaje se sitúa en x=228 (cámara 68). Al volver
+    # por la escotilla la cámara queda en 4. El traje continúa aunque
+    # la cuenta y el efecto 30 ya se hayan detenido.
+    lit=[points(81,n,252-68,82) for n in range(1,5)]
+    smoke=[points(82,n,313-68,60) for n in range(2)]
+    mounted=[points(81,n,252-4,82) for n in range(1,24)]
     with Image.open(assets/'backgrounds/0009.png') as art:
         rgb=art.convert('RGB')
         passage=[(x,y,int.from_bytes(bytes(rgb.getpixel((x,y))),'big'))
@@ -48,7 +49,7 @@ def check_fuse(page,canvas,key,click,wait):
             if(!fuse.start&&lit.some(match))fuse.start=now;
             if(!fuse.shot&&smoke.some(match))fuse.shot=now;
             if(!fuse.below&&match(passage))fuse.below=now;
-            if(fuse.below&&match(mounted))fuse.mounted=true;
+            if(fuse.below&&mounted.some(match))fuse.mounted=true;
             if(!window.meter)return;
             meter.getFloatTimeDomainData(wave);
             const level=Math.max(...wave.map(Math.abs));
@@ -63,9 +64,10 @@ def check_fuse(page,canvas,key,click,wait):
             page.wait_for_function('()=>'+condition,timeout=9000)
         except Exception as exc:
             raise AssertionError((condition,page.evaluate('fuse'))) from exc
-    key('u');click(272-141,85)
+    # OC 951 con OC 260. El cuerpo 264 por sí solo espera complemento.
+    click(85,193);key('u');click(165,165);click(242-141,76)
     until('fuse.start && fuse.audible')
-    key('w');click(164-66,71)
+    key('w');click(164-68,71)
     until('fuse.below')
     wait(900)
     state=page.evaluate('fuse')
@@ -74,14 +76,14 @@ def check_fuse(page,canvas,key,click,wait):
     until('fuse.mounted')
     # Sin volver a poner cuerda ni pólvora, un nuevo encendido debe disparar.
     page.evaluate('window.fuse={}')
-    key('u');click(272-4,85)
+    key('u');click(242-4,76);click(165,165)
     until('fuse.shot')
     state=page.evaluate('fuse')
     # LS 251: 24 cuadros de tres pasos más delay(120). El navegador puede
     # presentar la primera chispa con retraso. La prueba nativa mide cada paso.
     elapsed=state['shot']-state['start']
-    assert state['audible'] and elapsed>=(132-5)*1000/30,state
-    print(f'OK mecha apagada al salir y tiro en vacío tras {elapsed/1000:.2f} s')
+    assert state['audible'] and elapsed>=(135-5)*1000/30,state
+    print(f'OK traje de mecha conservado al salir y tiro en vacío tras {elapsed/1000:.2f} s')
     page.evaluate('clearInterval(window.fuseTimer)')
     page.click('#load')
     wait(500)

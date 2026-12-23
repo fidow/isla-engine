@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/core/random.hpp"
+#include "engine/core/script_clock.hpp"
 #include "game/cinematics/aldea.hpp"
 
 namespace lookout::departure {
@@ -7,7 +8,8 @@ namespace lookout::departure {
 struct GhostShimmer {
     Location room=Location::Cliff;
     int pose=0,frame=0,remaining=0;
-    unsigned seed=770073;
+    using Clock=isla::ScriptClock;
+    isla::ScriptRandom random;
     void step(Location where,bool enabled,bool moving){
         if(where!=room||!enabled||!aboardGhost(where)){
             room=where;
@@ -15,10 +17,10 @@ struct GhostShimmer {
             if(!enabled||!aboardGhost(where))return;
         }
         if(pose){
-            if(++frame<(pose==7?6:19))return;
+            if(++frame<Clock::cycles(pose==7?6:19))return;
             pose=frame=0;
-            // Mismo factor de tiempo que los delay de SC 75 al subir a cubierta.
-            remaining=(isla::drawSeeded(seed,101)+2)/3;
+            // SC 73, 0032. También el valor cero cede un ciclo.
+            remaining=Clock::delay(random(101));
         }
         if(remaining){--remaining;return;}
         pose=moving?7:6;
@@ -27,7 +29,7 @@ struct GhostShimmer {
         hero.render(s,0,255,true,speaking,&specter);
         if(!pose)return;
         // Sólo la capa de destellos. El cuadro de los pies sigue el reloj del actor.
-        Actor glow{specter,hero.pos,hero.facing,{},frame*5,pose};
+        Actor glow{specter,hero.pos,hero.facing,{},frame/Clock::cycles(1)*5,pose};
         glow.renderActions(s,0,255,1,specter,0,nullptr,false,0,0,{},false);
     }
 };

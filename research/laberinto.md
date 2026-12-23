@@ -1,5 +1,7 @@
 # Composición del laberinto de la sala 39
 
+[Resultados por prueba de marcha, guía, detalles, paletas y sorteos](fidelidad/finales.md#laberinto-y-guía). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
+
 Ejecuta `python research/laberinto.py` para regenerar `research/laberinto.json` a partir de los guiones ya extraídos. El fichero de investigación describe capas, posiciones en píxeles, zonas transitables y puntos de entrada. El juego utiliza las variantes editables de game/rooms/laberinto.json. La generación de recursos lee ese archivo y las imágenes sin necesitar las fuentes DOS.
 
 ## Entrada
@@ -93,7 +95,7 @@ Desde 0.62.170, la búsqueda calcula por adelantado el recorrido de cada intento
 
 La prueba cubre trece instantes de disponibilidad con la cabeza equipada, guardada o ya explicada. También ejecuta OC 311 desde 00C6 hasta las cinco instrucciones de impresión y coteja sus textos en CP850 con el archivo UTF-8. La consulta manual con dirección 4 toma la rama 0194. El primer uso en SC 107 marca el bit 545 antes de solicitar Mirar. La explicación automática de LS 212 espera a tener rumbo antes de marcarlo.
 
-Mientras la sonda está activa, la consulta devuelve la respuesta de confusión y la puerta todavía no cuenta para el progreso. LS 206 borra la variable 163 al comenzar y LS 205 comprueba esa variable antes de sumar el acierto. Los tiempos comparados aquí terminan al solicitar la orden. Falta medir la cola de órdenes, la duración de LS 207 después de la búsqueda y el momento de publicación de 163 con todos los guiones en marcha.
+Mientras la sonda está activa, la consulta devuelve la respuesta de confusión y la puerta todavía no cuenta para el progreso. LS 206 borra la variable 163 al comenzar y LS 205 comprueba esa variable antes de sumar el acierto. Los tiempos comparados aquí terminan al solicitar la orden. [La entrega y el giro](#entrega-de-la-salida-y-giro) miden la publicación de 163 y LS 207 en las ranuras ensayadas. La cola de entrada en una partida completa queda fuera de esa sonda, como se detalla en [las limitaciones](fidelidad/finales.md#laberinto-y-guía).
 
 ### Entrega de la salida y giro
 
@@ -114,7 +116,7 @@ Desde 0.62.177 la misma prueba añade 60 cruces. Comienza en LS 202, 005E o 0091
 
 LS 202 ocupa el turno 1 y LS 207 el 2 más los huecos ensayados. Si hay al menos dos libres antes de LS 207 en el primer caso, o tres en el segundo, LS 207 ve el destino en el mismo ciclo de la entrega. Con menos huecos lo ve en el siguiente. Una puerta próxima da el rumbo al leerla. Para el giro de frente a izquierda del ensayo se añaden cinco ciclos.
 
-El motor inicia la búsqueda al parar si la pista era 905 o 906. Al cambiar la pieza mantiene el resultado si sigue siendo accesible. Para las demás pistas espera al cambio de pieza. La prueba nativa de depuración comprueba que la salida elegida durante el desplazamiento sobrevive al cambio. El motor conserva el intervalo de un ciclo entre entrega y lectura. Falta rastrear los huecos reales, el sorteo de candidatos durante el desplazamiento y los intentos que continúan después del cambio de pieza.
+El motor inicia la búsqueda al parar si la pista era 905 o 906. Al cambiar la pieza mantiene el resultado si sigue siendo accesible. Para las demás pistas espera al cambio de pieza. La prueba nativa de depuración comprueba que la salida elegida durante el desplazamiento sobrevive al cambio. El [ensayo de intercalado](#la-guía-durante-el-cambio-de-pieza) rastrea los sorteos que continúan después de cambiar de pieza. La [lectura del intento](#cuándo-se-recoge-cada-intento) se adelanta si el guion ocupa una ranura liberada anteriormente.
 
 ### Orden de los intentos
 
@@ -138,7 +140,7 @@ OC 905 y OC 906 cubren respectivamente las franjas superior e inferior del centr
 
 En LS 202, desde la izquierda el personaje debe superar X 304. Desde la derecha tiene que bajar de X 336. Cuando se cumple la condición, la cámara se desplaza y el personaje camina hasta X 336 o X 304 conservando su altura en la medida en que lo permite el suelo. LS 203 espera al final de ambos movimientos antes de cambiar la pieza que queda fuera de pantalla. El motor calcula el cruce al caminar sobre los objetos 905 y 906.
 
-La combinación de las piezas 9 y 17 muestra por qué la guía debe comprobar la altura de la unión. A Y 117, la zona 30 termina en X 262 y la zona 39 comienza en X 378. El borde central solo es transitable a Y 53 por las zonas 28 y 40. Proyectar el destino X 304 sobre X 262 permitía encontrar una ruta larga por la planta superior, aunque el clic en X 323 llevaba a X 378 sin cruzar. La guía comprueba ahora que la proyección en X 320 siga en X 320 y esté a un máximo de 14 píxeles de la altura indicada. Queda comparar los umbrales tras reajustar la posición y las rutas iniciadas fuera de ambas zonas.
+La combinación de las piezas 9 y 17 muestra por qué la guía debe comprobar la altura de la unión. A Y 117, la zona 30 termina en X 262 y la zona 39 comienza en X 378. El borde central solo es transitable a Y 53 por las zonas 28 y 40. Proyectar el destino X 304 sobre X 262 permitía encontrar una ruta larga por la planta superior, aunque el clic en X 323 llevaba a X 378 sin cruzar. La guía comprueba ahora que la proyección en X 320 siga en X 320 y esté a un máximo de 14 píxeles de la altura indicada. El [cruce de vuelta](#cruce-de-vuelta) coteja los umbrales tras reajustar la posición. El filtro de 14 píxeles y los puntos forzados fuera de las dos zonas tienen el alcance indicado en [el informe](fidelidad/finales.md#laberinto-y-guía).
 
 ## Retirada de una mitad al terminar el cruce
 
@@ -161,7 +163,7 @@ El guardado admite una entrada 0 tras el cruce. Al leer una partida antigua en l
 
 En la sala 65, EN 0064–006A inicia SC171, SC169 y LS204. El guion SC169 asigna los índices 3, 2 y 10 en tres fases de dos esperas cada una. LS204 arranca SC170 cuando el centro de cámara supera 304 y lo detiene por debajo de 304. Justo en 304 mantiene el estado anterior, salvo al entrar, cuando ya arranca el ciclo. SC170 cambia los índices 1, 9 y 11 tras cada espera. En 39, EN 0072–0078 inicia ambos ciclos sin consultar la cámara. EX de 39 y 65 detiene los dos y restablece los colores. La implementación conserva la paleta fuente, usa una copia durante el dibujo y la descarta al terminar cada fotograma.
 
-Los PNG de fondos 0039 y 0065 no usan los índices de 1 a 15. El efecto de estos cambios sobre los fondos es nulo en los PNG actuales. La equivalencia de un paso de simulación con una espera de los guiones es aproximada. La fase visual se reinicia al cargar. Se debe comparar con una captura de la edición VGA antes de concluir que las luces son idénticas.
+Los PNG de fondos 0039 y 0065 no usan los índices de 1 a 15. El efecto de estos cambios sobre los fondos es nulo en los PNG actuales. Un ciclo equivale a tres pasos de simulación. SC 169 mantiene cada terna seis pasos y SC 170 tres. La fase visual se reinicia al cargar. Se debe comparar con una captura de la edición VGA antes de concluir que las luces son idénticas.
 
 SC171 cambia los verbos y la frase a 4, el inventario a 4 y 12 y la paginación a 12 y 6. SC172 restaura los colores al subir por LS201. El juego recupera la interfaz habitual fuera de esas salas, que conserva su distribución y sus colores propios. El acantilado también llama a SC171 en EN 0044. Las pruebas web comprueban los colores de la interfaz en los fotogramas de la bajada, el cruce y la salida.
 
@@ -173,7 +175,7 @@ OC732 0021–0031 consulta el bit 383. En la sala 25, SC103 0572–0597 cambia e
 
 No se ha identificado una llamada a ese bucle en la sala 70. [EN, 006B–00B7](../src/salas/DISK_0006/LE/LF_0070/RO/EN.sc) oculta el barco cuando está activo el bit 383 e inicia [LS201](../src/salas/DISK_0006/LE/LF_0070/RO/LS_0201.sc). Este coloca al actor 6 con el traje 54 en (158,99), espera a que terminen LS200 y SC108 e inicia LS204 en 003E. El objeto 923 también remite a LS204 en 0049. Las llamadas globales a `startScript(202,...)` en SC49, SC89, SC90, SC105 y SC149 corresponden a otras escenas. En SC75, 0084 detiene el guion 202 antes de entrar al acantilado en 0273.
 
-Los gestos visibles sí tienen llamadas explícitas en [LS204](../src/salas/DISK_0006/LE/LF_0070/RO/LS_0204.sc). La secuencia 7 a 3 ocurre en 0048–0054, 020A–021B, 0258–0269, 0314–0320, 0930–0941 y 0A24–0A35. Las acciones 28 y 29 del [traje 54](../assets/animations/0054.json) contienen las celdas 39 a 47 sin repetición. [RootReturn](../game/cinematics/raiz.hpp) asocia estos gestos a las intervenciones y [la prueba de GhostTalk](../tests/debug.cpp) comprueba los nueve pasos del saludo. Activar además LS202 produciría movimientos periódicos sin una llamada demostrada. Queda pendiente confirmar si existe alguna activación indirecta en ejecución.
+Los gestos visibles sí tienen llamadas explícitas en [LS204](../src/salas/DISK_0006/LE/LF_0070/RO/LS_0204.sc). La secuencia 7 a 3 ocurre en 0048–0054, 020A–021B, 0258–0269, 0314–0320, 0930–0941 y 0A24–0A35. Las acciones 28 y 29 del [traje 54](../assets/animations/0054.json) contienen las celdas 39 a 47 sin repetición. [RootReturn](../game/cinematics/raiz.hpp) asocia estos gestos a las intervenciones y [la prueba de GhostTalk](../tests/debug.cpp) comprueba los nueve ciclos del saludo. Activar además LS202 produciría movimientos periódicos sin una llamada demostrada. Queda pendiente confirmar si existe alguna activación indirecta en ejecución.
 
 ## Detalles examinables (0.59.0)
 
@@ -187,7 +189,7 @@ Los gestos visibles sí tienen llamadas explícitas en [LS204](../src/salas/DISK
 
 ### Alcance de los detalles
 
-En la imagen de 16 bits, 70A0 llama a ABF4 para resolver cada extremo. Para un objeto de la sala, AC42 pasa su punto de uso a CAE2 y devuelve la posición ajustada. En 7112–7135 se toma el máximo de las diferencias absolutas. Por eso un desplazamiento de (16,16) permite la acción y (17,0) la rechaza. El motor usa la proyección de su mapa transitable. Queda contrastar esa proyección con CAE2 en cada pieza.
+En la imagen de 16 bits, 70A0 llama a ABF4 para resolver cada extremo. Para un objeto de la sala, AC42 pasa su punto de uso a CAE2 y devuelve la posición ajustada. En 7112–7135 se toma el máximo de las diferencias absolutas. Por eso un desplazamiento de (16,16) permite la acción y (17,0) la rechaza. El motor usa la proyección de su mapa transitable. Se cotejaron la proyección y la marcha en los 30 pares mediante [tiempos_cuevas.py](tiempos_cuevas.py).
 
 Con Unicorn instalado, `python -B research/distancia_cuevas.py` ejecuta el cálculo de 7112–7135 sobre una cuadrícula de 65 × 65 puntos. De los 1.089 puntos aceptados, 292 quedaban fuera del círculo de radio 16. La misma prueba ejecuta la escritura de clases en 9A58–9AA8 y la bifurcación inicial de CAE2. LS 208 pasa 150 al actor 8 y 22 al 9. Ambas operaciones afectan al bit 0x20 del tercer byte de clases. Al colocar al actor 8 en la puerta, 81ED llama a AC42 y CAE2 toma la rama CB03 que conserva las coordenadas. Al ordenar la marcha al actor 9, 81B2 llama también a AC42 pero CAE2 toma CB16 para buscar suelo. LS 208 exige que la separación final sea estrictamente inferior a ocho. La comprobación no ejecuta la marcha completa ni mide la espera. El filtro de puertas del motor sigue siendo una aproximación.
 
@@ -201,7 +203,11 @@ Como control negativo, en dos compilaciones locales de prueba se borraron los p�
 
 Desde 0.62.170 la prueba visual espera cuatro lecturas consecutivas del mismo perfil a intervalos de cinco pasos. La acción de búsqueda 12 comparte las celdas iniciales 7, 53, 3, 49 y 11 con el giro de fondo. Identificar la salida con esas primeras celdas hacía que el recorrido automático volviera al vestíbulo.
 
-La prueba lee el fotograma de 320 × 200 del motor antes de escalarlo. Utiliza el mismo dibujado de texto para la plantilla, así que no detecta por sí sola una fuente equivocada en ambas imágenes. Cubre las indicaciones horizontales de estas dos partidas. No demuestra que todas las combinaciones de salas se puedan resolver con esa estrategia, ni comprueba por sí sola el dibujo de la cabeza.
+La prueba lee el fotograma de 320 × 200 del motor antes de escalarlo. Utiliza el mismo dibujado de texto para la plantilla, así que no detecta por sí sola una fuente equivocada en ambas imágenes. La prueba cubre las cuatro indicaciones en las partidas actuales. No demuestra que todas las combinaciones de salas se puedan resolver con esa estrategia, ni comprueba por sí sola el dibujo de la cabeza.
+
+En el tercer tramo del regreso con Herman, la cabeza señala hacia la derecha y el rótulo «Ir a cueva» se activa sobre dos puertas. El recorrido automático entraba por la más lejana. Ahora pulsa el suelo bajo la más próxima, espera a que la cabeza se estabilice y comprueba su vuelta de espaldas para entrar allí. Cuando el jugador llega desde la derecha se reconoce también la cabeza reflejada.
+
+Cada línea `PISTA` registra el paso del motor, la dirección observada (0 izquierda, 1 derecha, 2 de frente, 3 de espaldas) y si se consultó el inventario (0 o 1). [La medición](../tests/cobertura_recorrido.py) la vincula con la sala 39 y el desenlace correspondiente. Los 27 registros del regreso con Herman incluyen lecturas repetidas de una misma indicación, dos de frente y dos de espaldas, sin pedir la explicación. Con la tripulación se observaron 13 consultas y una indicación de frente. Las pruebas de [recorrido completo](fidelidad/finales.md#laberinto-y-guía) se repitieron con VGA y EGA.
 
 ## Giro del navegante
 
@@ -231,7 +237,7 @@ Ejecutar `python -B research/ritmo_navegante.py build/isla-windows-x64/Release/p
 
 En 16 ciclos por combinación se observan 384 ciclos del original. Se comparan las cuatro capas al inicio y en los dos pasos intermedios de cada ciclo, en total 4.608 valores del motor. La firma de regresión es `95c66107`. Desde 0.62.179 la búsqueda y el giro avanzan cada tres pasos a 30 Hz. De frente, la búsqueda repite las celdas 7, 53, 3, 49, 11, 50, 51 y 52. La indicación hacia la izquierda llega a la última celda en el paso 30, a la derecha en el 18, al frente en el 24 y al fondo en el 12.
 
-La comparación parte de un actor quieto al que se acaba de dar la orden. El momento de cambiar de traje queda pendiente. Las partidas completas cubren entradas de frente e indicaciones laterales.
+La comparación parte de un actor quieto al que se acaba de dar la orden. La [sonda de SC 107 y SC 108](tiempos_cuevas.py) compara el cambio de traje desde 00FE y 0055 respectivamente. Las partidas completas cubren entradas de frente e indicaciones laterales.
 
 ## Dirección en las curvas
 
@@ -243,7 +249,7 @@ Ejecutar `python -B research/marcha_navegante.py build/isla-windows-x64/Release/
 
 La [sonda](marcha_navegante.py) arranca la búsqueda 12, deja pasar dos ciclos, inicia la marcha y vuelve al reposo. Cruza las cuatro orientaciones iniciales con las cuatro finales y cinco duraciones. Para los doce cambios de orientación también prueba girar después de dos ciclos de marcha. Las 140 secuencias suman 1.744 ciclos de DOS y 5.232 pasos del motor con firma `be5f04d7`. Las órdenes se dan directamente a la rutina del traje. En el motor se mantiene la búsqueda activa para poder observar en qué celda reaparece la cabeza al parar.
 
-Por separado se ejecutan 32 marchas de ida y vuelta con BD0C y B81C desde (484,56) en la zona 49. Se observa el giro real de las capas, incluso si hay dos cambios antes de pintar. En 504 ciclos se comprueban las capas visibles y la fase de la cabeza al llegar. Es un control del comportamiento original. La [marcha del protagonista](#marcha-de-guybrush-en-las-catacumbas) se mide por separado. Faltan los tiempos de emisión de cada orden durante una partida completa.
+Por separado se ejecutan 32 marchas de ida y vuelta con BD0C y B81C desde (484,56) en la zona 49. Se observa el giro real de las capas, incluso si hay dos cambios antes de pintar. En 504 ciclos se comprueban las capas visibles y la fase de la cabeza al llegar. Es un control del comportamiento original. La [marcha del protagonista](#marcha-de-guybrush-en-las-catacumbas) se mide por separado. El [informe de mediciones](fidelidad/finales.md#laberinto-y-guía) separa estos tiempos de la cola de entrada durante una partida completa.
 
 ### Comprobación en la copia DOS
 
@@ -274,7 +280,7 @@ En esas 60 secuencias se comprueba que LS 207 solo llega una vez a 0014. En el m
 
 El ensayo registra las órdenes de traje sin dibujarlas. Cuando LS 207 va antes, SC 109 puede encadenar la acción de marcha 17 y la de búsqueda 12 en el mismo ciclo. Si SC 109 va primero, se observa la 17 durante la marcha y la indicación final puede aparecer un ciclo después. Desde 0.62.175 se cotejan la variable de rumbo y la última acción vigente en cada ciclo. En 0013 la espera puede empezar con rumbo disponible y terminar cuando la variable ya vale 4. En tal caso 0027 solicita la acción 17 (13 + 4) y 0039 vigila el próximo cambio. La partida guarda la espera y el orden en HEADTURN.
 
-El motor supone que SC 109 va primero si se entra con la cabeza equipada y después si se equipa dentro. Es una aproximación por orden de arranque. Falta observar la reutilización de los turnos en una partida real, incluido el cambio de pieza. La prueba parte de un rumbo establecido y deja fuera la entrada inicial y los píxeles del traje.
+El motor supone que SC 109 va primero si se entra con la cabeza equipada y después si se equipa dentro. Es una aproximación por orden de arranque. Se observa la reutilización de los turnos al cambiar de pieza [en ranuras preparadas](#cuándo-se-recoge-cada-intento). El orden de una campaña anterior dependería de sus guiones activos. La prueba parte de un rumbo establecido y deja fuera la entrada inicial y los píxeles del traje.
 
 ## Segunda orden de marcha
 

@@ -40,6 +40,8 @@ Ambas despedidas retiran a la adivina, actor 3, tras dos pasos del destello verd
 
 El listado contiene varios destinos para omitir escenas. El salto de 08D4 lleva a la primera despedida en 0BCA. El de 0DB2 lleva al cierre final en 12E4. Después de la llamada de auxilio, 0DE1 apunta a la despedida breve de 07BF. La salida común de 1330 restaura los verbos y ordena caminar a (200,107).
 
-En `game/rooms/vudu.hpp` el motor utiliza la carta como señal de progreso y registra el resultado al preparar la conversación. Esc vacía las páginas pendientes, devuelve la esfera a su posición de reposo y restaura la paleta. Conserva el resultado previsto de la visión, lo que puede diferir de los saltos intermedios del listado. Los dos movimientos duran 24 pasos en el motor. Quedan por contrastar la espera inicial del descenso, los gestos y la sincronización de los diálogos. Los bloques se mantienen como parciales.
+El motor consulta las tres pruebas y distingue los tres destinos de Escape. Al encadenar la primera despedida conserva 293 en 1, al saltar al cierre definitivo lo deja en 2 y tras la llamada de auxilio devuelve el diálogo breve con la vidente en escena. La sonda mide 25 ciclos para el ascenso y 26 para el descenso antes del verde, con el guion padre en la primera ranura. La ejecución con otros órdenes de ranura se documenta en el informe.
 
 `python research/vudu.py` contrasta las once llamadas de color del listado, los cambios de visibilidad, las pausas, los destinos de salto y los colores de la paleta. `python research/meathook.py` verifica los textos del libro de la tienda.
+
+[Mediciones y pruebas de regresión de esta escena](fidelidad/pueblo.md#puertas-y-consulta-vudú).

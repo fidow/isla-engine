@@ -28,8 +28,8 @@ def signature(image):
 
 sea = background('0087')
 colors = [tuple(bytes.fromhex(c)) for c in data('palettes/0087.json')]
-track = data('music/0105.json')
-duration = 1000 * track['length'] / track['ticksPerSecond']
+# Fin de AD 105 medido por research/partituras_ad.py en el controlador.
+duration = 1000 * 405037 / 44100
 
 
 def flags():
@@ -53,13 +53,15 @@ def narration(key, line):
     image = sea.copy()
     x = 20
     with Image.open(assets / 'fonts/4.png') as sheet:
-        for letter in line:
+        for index,letter in enumerate(line):
             c = glyphs[letter]
+            if index:
+                x += c['x']
             for j in range(c['h']):
                 for i in range(c['w']):
                     p = sheet.getpixel((c['u'] + i, c['v'] + j))
                     if p:
-                        pos = x + c['x'] + i, 20 + c['y'] + j
+                        pos = x + i, 20 + c['y'] + j
                         image.putpixel(pos, colors[{1: 14, 2: 0}[p]])
             x += c['w']
     return signature(image.crop((20, 20, 300, 35)))
@@ -248,7 +250,7 @@ with sync_playwright() as pw:
     assert capture('salida')==narration('sailing','Con el valeroso liderazgo del')
     canvas.click(position={'x':120,'y':180})
     page.wait_for_timeout(250)
-    expected=narration('plan','No dejándose desanimar por')
+    expected=narration('plan','No dejándose desanimar por la')
     assert capture('plan')==expected
     start=monotonic()
     canvas.click(position={'x':120,'y':180})

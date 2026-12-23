@@ -1,5 +1,7 @@
 # Herman en la cima, la charca, la explanada, las playas y el fuerte
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#herman-cumbre-y-desenlace-del-lanzamiento).
+
 Desde la raíz, `python research/herman.py` compara `game/dialogues/herman.json`
 con `src/salas/DISK_0007/LE/LF_0020/SC_0092.sc` y verifica instrucciones
 de entrada, conversación y salida de los listados. Es una comprobación de

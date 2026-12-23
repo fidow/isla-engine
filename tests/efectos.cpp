@@ -4,7 +4,54 @@
 using namespace lookout::sounds;
 using namespace isla::audio;
 #define CHECK(test) do{if(!(test)){std::fprintf(stderr,"Error %d: %s\n",__LINE__,#test);return 1;}}while(false)
+// Misma unidad y mismo orden de registros que la sonda de research/partituras_ad.py.
+static void traceMusic(){
+    using namespace lookout;
+    constexpr const Score* songs[]={&crateMusic,&shipMusic,&barMusic,&crewMusic,&churchMusic,
+        &chapterMusic,&voyageTitleMusic,&landingMusic,&returnMusic,&openingMusic,&forestMusic,
+        &prologue::theme,&ghostMusic,&islandMusic,&circusMusic,&trailMusic,&mysteryMusic,
+        &jungleMusic,&endingMusic,&creditsMusic};
+    for(size_t i=0;i<std::size(songs);++i){
+        const auto& score=*songs[i];
+        int passes=score.loop?2:1;
+        std::printf("%d %d %lld\n",i?99+int(i):53,score.length,score.at(Score::lead+passes*score.period));
+        for(int pass=0;pass<passes;++pass)for(auto n:score.notes){
+            const auto& patch=score.patches[n.channel];
+            int begin=Score::lead+score.period*pass+n.start;
+            std::printf("%lld %lld %d %d %d %d",score.at(begin),score.at(begin+n.duration),
+                        n.slot,n.pitch()&255,(n.pitch()>>8)|32,patch.feedback);
+            for(auto op:{patch.modulator,patch.carrier})
+                std::printf(" %d %d %d %d %d",op.characteristics,op.level,op.attackDecay,op.sustainRelease,op.wave);
+            std::puts("");
+        }
+        std::puts("end");
+    }
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--music"){
+        traceMusic();
+        return 0;
+    }
+    if(argc==2&&std::string_view(argv[1])=="--signal"){
+        constexpr int limit=int((1200LL*sampleRate*2521*4+1193181)/1193182);
+        for(auto effect:bank){
+            Effects track;
+            CHECK(track.play(*effect));
+            double power=0,peak=0;
+            int first=-1,count=0;
+            while(count<limit&&track.active()){
+                double v=track.sample();
+                CHECK(std::isfinite(v));
+                if(first<0&&std::abs(v)>1e-8)first=count;
+                power+=v*v;
+                peak=std::max(peak,std::abs(v));
+                ++count;
+            }
+            CHECK(first>=0&&peak<1);
+            std::printf("%d %d %d %.6f %.6f\n",first,count,int(track.active()),peak,std::sqrt(power/count));
+        }
+        return 0;
+    }
     if(argc==2&&std::string_view(argv[1])=="--pairs"){
         for(auto a:bank)for(auto b:bank){
             Effects pair;
@@ -52,6 +99,32 @@ int main(int argc,char** argv){
             CHECK(std::abs(v-restored.sample())<0.0005f);
         }
         CHECK(peak>0.001f);
+    }
+    {
+        const auto& score=lookout::creditsMusic;
+        CHECK(score.at(Score::lead)==6896&&score.length==1936760);
+        CHECK(score.at(Score::lead+2*score.period)==3866624);
+        Synth live;
+        live.start(&score);
+        for(int i=0;i<6896;++i)CHECK(!live.sample());
+        int position=6896;
+        for(int boundary:{score.length,3866624}){
+            while(position<boundary){live.sample();++position;}
+            Synth loaded;
+            loaded.start(&score,position);
+            float peak=0;
+            for(int i=0;i<8192;++i){
+                float v=live.sample();
+                if(i<6896)peak=std::max(peak,std::abs(v));
+                CHECK(std::abs(v-loaded.sample())<0.0005f);
+                ++position;
+            }
+            CHECK(peak>0.001f);
+        }
+        // Último @CUE aceptado en una partida. La búsqueda salta vueltas completas.
+        Synth late;
+        late.start(&score,1000000000LL*1470);
+        CHECK(late.playing()&&std::isfinite(late.sample()));
     }
     Effects fx;
     CHECK(std::size(bank)==70);
@@ -110,6 +183,27 @@ int main(int argc,char** argv){
         if(i==12000){mixed.stop(effect0010);left.stop(effect0010);}
         float a=left.sample(),b=right.sample();
         CHECK(std::abs(mixed.sample()-(a+b))<0.000001f);
+    }
+    // SC 159 sigue enviando efectos mientras está activo SC 140.
+    // 12B52 los descarta tanto durante AD 117 como durante AD 118.
+    for(auto score:{&lookout::endingMusic,&lookout::creditsMusic}){
+        Synth song,plain;
+        song.start(score);plain.start(score);
+        Effects group;
+        float energy=0;
+        for(int n=0;n<28;++n){
+            std::array<float,512> samples{};
+            for(auto effect:{&effect0017,&effect0018,&effect0019,&effect0020}){
+                CHECK(group.play(*effect));
+                group.render(song,samples);
+                CHECK(!group.active());
+                for(float value:samples){
+                    CHECK(value==plain.sample());
+                    energy+=value*value;
+                }
+            }
+        }
+        CHECK(energy>0);
     }
     Synth song,reference;
     song.start(&lookout::endingMusic);

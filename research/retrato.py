@@ -109,7 +109,10 @@ normal=credits[credits.index('007E:'):]
 assert normal[:normal.index('0A94:')].count('drawBox(')==len(cards)-4
 waits=[int(v) for v in re.findall(r'delay\((\d+)\);',normal)]
 assert waits==[value for card in cards for value in (2*card['ticks'],30)]+[60,30]
-assert 15+sum(c['ticks']+15 for c in cards[:-4])==2595
-assert 15+sum(c['ticks']+15 for c in cards[:-1])==2940
+def delay(n):
+    return 3*(n//6+1)
+assert delay(30)+sum(delay(c['ticks']*2)+delay(30) for c in cards[:-4])==2670
+assert delay(30)+sum(delay(c['ticks']*2)+delay(30) for c in cards[:-1])==3033
 assert cards[-1]['ticks']==30 and sum(waits[-3:])==120
-print('SC 127, 16 tarjetas, cambio de tema en la decimotercera y bucle de 90 pasos')
+assert sum(map(delay,waits[-4:]))==102
+print('SC 127, 16 tarjetas, cambio de tema en la decimotercera y bucle de 102 pasos')

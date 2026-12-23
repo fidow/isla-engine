@@ -262,6 +262,42 @@ def room(key,blocked=()):
     emit('}};')
     for obj in info['objects']:
         emit('inline constexpr Point approach'+str(obj['id'])+seq(obj['approach'])+';')
+def ad_notes(song,key):
+    # En la edición AD todos los finales de nota preceden a los ataques
+    # simultáneos. Se libera la primera voz de la misma pista y altura.
+    events={0:[],song['length']:[]}
+    previous=0
+    for note in song['notes']:
+        start,duration,channel,pitch,velocity=note
+        if not (previous<=start<=song['length'] and 0<duration<=song['length']-start and
+                0<=channel<len(song['instruments']) and 0<=pitch<=127 and 0<=velocity<=127):
+            raise ValueError(f'Nota inválida en {key}: {note}')
+        events.setdefault(start,[]).append((channel,pitch,True))
+        events.setdefault(start+duration,[]).append((channel,pitch,False))
+        previous=start
+    active=[None]*9
+    notes=[]
+    pulse=previous=0
+    for tick in sorted(events):
+        if tick>previous:pulse+=max(1,(tick-previous)//2)
+        previous=tick
+        for channel,pitch,attack in sorted(events[tick],key=lambda e:e[2]):
+            if attack:
+                # El controlador ignora los ataques si no queda ninguna voz.
+                if None not in active:continue
+                slot=active.index(None)
+                note=[pulse,0,channel,pitch,slot]
+                active[slot]=note
+                notes.append(note)
+            else:
+                for slot,note in enumerate(active):
+                    if note and note[2]==channel and note[3]==pitch:
+                        note[1]=pulse-note[0]
+                        active[slot]=None
+                        break
+    if not notes or any(active) or not 1<=song['tempoByte']<=255:
+        raise ValueError(f'Partitura AD inválida en {key}')
+    return pulse,notes
 def music(key,name,song=None):
     if song is None:song=read(f'assets/music/{key}.json')
     def op(data):return seq(data[k] for k in ('characteristics','level','attackDecay','sustainRelease','wave'))
@@ -270,23 +306,16 @@ def music(key,name,song=None):
         emit(seq([instrument['feedback'],op(instrument['modulator']),op(instrument['carrier'])])+',')
     emit('};')
     emit('inline constexpr audio::Note '+name+'Notes[]={')
-    previous=0
-    for note in song['notes']:
-        start,duration,channel,keyNumber,velocity=note
-        if not (previous<=start<=song['length'] and 0<=duration<=song['length']-start and
-                0<=channel<len(song['instruments']) and 0<=keyNumber<=127 and 0<=velocity<=127):
-            raise ValueError(f'Nota inválida en {key}: {note}')
-        emit(seq(note)+',')
-        previous=start
+    period,notes=ad_notes(song,key)
+    for note in notes:emit(seq(note)+',')
     emit('};')
-    if song['ticksPerSecond']<=0:raise ValueError('Tempo inválido')
-    emit('inline constexpr audio::Score '+name+seq([song['ticksPerSecond'],song['length'],int(song['loop']),name+'Instruments',name+'Notes'])+';')
+    emit('inline constexpr audio::Score '+name+seq([song['tempoByte'],period,int(song['loop']),name+'Instruments',name+'Notes'])+';')
 def prologue():
     data=read('game/dialogues/prologo.json')
     small=read('assets/fonts/2.json')
     song=read('assets/music/0110.json')
     tempo=song['tempoByte']
-    validate_opening(data,{2:small,4:read('assets/fonts/4.json')},tempo)
+    marks,cues=validate_opening(data,{2:small,4:read('assets/fonts/4.json')},tempo)
     emit('namespace prologue {')
     room('0010')
     bitmap('img113','objects/0010-0113.png')
@@ -295,6 +324,7 @@ def prologue():
     bitmap('smallAtlas','fonts/2.png',[0,13,0])
     emit('inline constexpr int smallHeight='+str(small['height'])+';')
     emit('inline const Font smallFont{smallAtlas,{')
+    small['glyphs'].setdefault('™',small['glyphs'][chr(15)])
     for char,metrics in small['glyphs'].items():
         emit(seq([ord(char),cell(metrics)])+',')
     emit('}};')
@@ -304,23 +334,11 @@ def prologue():
         variants=seq('U'+json.dumps(v,ensure_ascii=False) for v in row['variants'])
         emit(seq([variants,*[row[k] for k in ('font','ink','y','ticks','music','until')]])+',')
     emit('};')
-    # El tema 110 emplea el reloj AD de SC 149, con 40 pulsos antes de la primera nota.
-    def millis(pulses):
-        irq=(pulses*256+tempo-1)//tempo
-        return (irq*2521*1000+596591)//1193182
-    times=sorted({0,song['length'],*(t for s,d,*_ in song['notes'] for t in (s,s+d))})
-    clock={0:millis(40)}
-    pulses=40
-    for a,b in zip(times,times[1:]):
-        pulses+=max(1,(b-a)//2)
-        clock[b]=millis(pulses)
-    song['notes']=[[clock[s],clock[s+d]-clock[s],*rest] for s,d,*rest in song['notes']]
-    song.update(length=clock[song['length']],ticksPerSecond=1000)
+    emit('struct Cue {int music,until,wait;};')
+    emit('inline constexpr Cue cues[]='+seq(seq(cue) for cue in cues)+';')
     music('0110','theme',song)
-    emit('inline constexpr int tempo='+str(tempo)+';')
-    emit('inline constexpr int musicTick(int mark){return int((((120LL*mark*256+tempo-1)/tempo)*2521*30+1193181)/1193182);}')
-    for key in ('camera','logo','island','title'):
-        emit('inline constexpr int '+key+'At=musicTick('+str(data[key])+');')
+    for key,at in marks.items():
+        emit('inline constexpr int '+key+'At='+str(at)+';')
     emit('}')
 
 def forest():
@@ -634,7 +652,7 @@ def export():
         emit('{'+json.dumps(key)+','+seq('U'+json.dumps(p,ensure_ascii=False) for p in pages)+'},')
     emit('};')
     costume('windowJump','0088')
-    for obj in [630,632,633,634,885,887]:bitmap('img'+str(obj),f'objects/0053-{obj:04}.png')
+    for obj in [630,632,633,634,885,887,996]:bitmap('img'+str(obj),f'objects/0053-{obj:04}.png')
     emit('}}')
     emit('namespace departure {')
     chapter_font=read('assets/fonts/4.json')
@@ -643,12 +661,14 @@ def export():
     emit('inline const Font narrationFont{narrationAtlas,{')
     # SC 134 imprime el signo de marca con el carácter 15.
     chapter_font['glyphs'].setdefault('™',chapter_font['glyphs'][chr(15)])
+    chapter_font['glyphs'].setdefault('…',chapter_font['glyphs']['^'])
     for char,metrics in chapter_font['glyphs'].items():
         emit(seq([ord(char),cell(metrics)])+',')
     emit('}};')
     for ns,key in [('title','0097'),('sea','0087'),('deck','0019'),('cabin','0007'),('hold','0008'),('passage','0009'),('galley','0014'),('mast','0017'),('recipe','0084'),('partThree','0098'),('partFour','0095'),('church','0078'),('altar','0045'),('nightSky','0010'),('portraitEnd','0089'),('beach','0020'),('jungle','0002'),('grove','0021'),('crack','0018'),('coast','0001'),('west','0003'),('center','0004'),('east','0005'),('north','0006'),('maze','0039'),('cliff','0070'),('ghostDeck','0077'),('bunks','0073'),('captainRoom','0072'),('cellar','0074'),('brig','0071'),('hull','0075'),('navigatorView','0086'),('hall','0065'),('plaza','0012'),('sanctuary','0069'),('village','0025'),('hut','0027'),('summit','0011'),('terrace','0016'),('river','0015'),('pond','0040'),('fort','0080')]:
         emit('namespace '+ns+' {')
         room(key,range(9,18) if ns=='jungle' else ())
+        if ns=='altar':bitmap('img967','objects/0045-0967.png')
         for obj in {'coast':[18,19,20,21,22,23,293,296],'west':[45],'east':[43],'north':[79],'pond':[297],'fort':[842,843,846,848],'crack':[253,254,255],'grove':[281],'beach':[271,273,278],'jungle':[33],'deck':[261,263],'cabin':[81,82,83,84,85,86,87,88,89],'galley':[177,178,179,180,181,182,183],'hold':[95,96,99,100,101,102,103,104]}.get(ns,[]):
             bitmap('img'+str(obj),f'objects/{key}-{obj:04}.png')
         layouts=read('game/rooms/laberinto.json')
@@ -885,6 +905,7 @@ def export():
     # La fuente DOS no contiene la mayúscula acentuada del título «Ídolo».
     glyphs.setdefault('Í',glyphs['í'])
     glyphs.setdefault('™',glyphs[chr(15)])
+    glyphs.setdefault('…',glyphs['^'])
     for char,metrics in glyphs.items():
         emit(seq([ord(char),cell(metrics)])+',')
     emit('}};')

@@ -53,14 +53,19 @@ with sync_playwright() as pw:
     page.wait_for_timeout(5500)
     peak=snap('cima',debug=True)
     tap(292,135)
-    page.wait_for_timeout(5400)
+    palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0011.json').read_bytes())]
+    for _ in range(45):
+        speech=snap('herman-cima',debug=True)
+        if list(speech.crop((0,35,320,109)).getdata()).count(palette[14])>40:break
+    else:raise AssertionError('No llegó Herman a la cima')
     key('Escape')
     key('3')
     key('Escape')
-    page.wait_for_timeout(2700)
-    snap('saliente',debug=True)
+    for _ in range(45):
+        ridge=snap('saliente',debug=True)
+        if list(ridge.crop((0,153,148,190)).getdata()).count(palette[2])>200:break
+    else:raise AssertionError('Herman no devolvió el control')
     tap(212,121)
-    palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0011.json').read_bytes())]
     def matches(im,n,x,y):
         with Image.open(root/f'assets/objects/0011-{n:04}.png') as src:
             return all(im.getpixel((x+i,y+j))==palette[src.getpixel((i,j))]
@@ -72,9 +77,10 @@ with sync_playwright() as pw:
                    for x in range(34,200,2) for y in range(56)):
                 break
         else: raise AssertionError('No apareció la ventana original de la cima')
-    page.wait_for_timeout(9000)
-    safe=snap('arbol',debug=True)
-    assert matches(safe,131,175,112)
+    for _ in range(64):
+        safe=snap('arbol',debug=True)
+        if matches(safe,131,175,112) and len(set(safe.crop((0,153,148,190)).getdata()))>1:break
+    else:raise AssertionError('No volvió el control tras el rebote')
     page.click('#save')
     key('r')
     page.click('#load')

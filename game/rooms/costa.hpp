@@ -35,6 +35,7 @@
 #include "game/dialogues/reserva.hpp"
 #include "game/dialogues/cocinero.hpp"
 #include "game/rooms/arco.hpp"
+#include "game/rooms/marcha_muelle.hpp"
 #include "game/rooms/transeunte_muelle.hpp"
 #include "game/dialogues/piratas.hpp"
 namespace lookout {
@@ -51,7 +52,7 @@ class Coast : public Mirador {
     }
     void selectTopic(int index){
         if(location==Location::Fortune)voodoo.choose(index);
-        else if(location==Location::Shipyard)yard.choose(index,hero,shop);
+        else if(location==Location::Shipyard)yard.choose(index,hero,shop,purse);
         else house.choose(index);
     }
     const Room& room()const{
@@ -74,7 +75,7 @@ class Coast : public Mirador {
     }
     void clearSentence(){
         pending=nullptr;
-        potFirst=false;
+        shipTargetFirst=false;
         pendingAction=actions.selected=Verb::Walk;
         food.selected=food.usingItem=-1;
         usingSpade=spadeSelected=false;
@@ -107,11 +108,17 @@ class Coast : public Mirador {
             service.resume(town);
         }
         if(dest==Location::Jail){prison.resetRat();prison.startLights();}
+        if(dest==Location::EarlyChurch){
+            churchVisited=true;
+            auto& lights=landing.atlas.wedding.lights;
+            lights={};
+            lights.step(training.record.scriptRandom);
+        }
         if(location==Location::Deck&&dest!=location){
             // EX 19 detiene el sonido 30. Al terminar el guion local no se
             // ejecuta la rama de LS 251 que consume la carga y retira la mecha.
             effects.stop(sounds::effect0030);
-            supplies.burning=supplies.blast=0;
+            supplies.leaveDeck();
         }
         if(dest==Location::Galley)supplies.galleyTick=0;
         if(dest==Location::Hold)supplies.enterHold();
@@ -146,10 +153,31 @@ class Coast : public Mirador {
             hero.pos=walkTarget(walkmap,start).point;
             resetLookoutPath();
             walkTo(end);
+        }else if(dest==Location::Clearing){
+            hero.pos=walkTarget(room().map,start).point;
+            circusPath.reset(hero);
+            circusPath.go(hero,end);
+        }else if(dest==Location::Island){
+            hero.pos=nearest(room().map,start).point;
+            housePath.path.reset(hero,room());
+            if(start!=end)housePath.path.go(hero,room(),end);
         }else if(dest==Location::Dock){
             hero.pos=walkTarget(room().map,start).point;
             dockPath.reset(hero,room());
             dockPath.go(hero,room(),end);
+        }else if(dest==Location::Street){
+            hero.pos=walkTarget(room().map,start).point;
+            town.path.reset(hero,room());
+            town.path.go(hero,room(),end);
+        }else if(dest==Location::HighStreet){
+            hero.pos=walkTarget(room().map,start).point;
+            highArch.enter(hero.pos.x,screen);
+            highArch.path.reset(hero,room());
+            highArch.path.go(hero,room(),end);
+        }else if(dest==Location::Bar){
+            hero.pos=walkTarget(room().map,start).point;
+            service.player.reset(hero,room());
+            service.player.go(hero,room(),end);
         }else{
             hero.walkFrame=-1;
             hero.pos=nearest(room().map,start).point;
@@ -163,9 +191,10 @@ class Coast : public Mirador {
             clearingCamera=clearing::cameraTarget(hero.pos.x,screen.camera);
         }
         if(dest==Location::Alley)encounter.enter(hero);
-        if(dest==Location::HighStreet){encounter.callTimer=0;highArch.enter(hero.pos.x,screen);}
+        if(dest==Location::HighStreet){encounter.callTimer=0;screen.camera=highArch.camera(hero.pos.x);}
         if(dest==Location::Deck&&stew.complete()&&!stew.seen){
             stew.seen=true;
+            screen.camera=0;
             crossing.sight(hero);
         }
         if(dest==Location::Foyer&&prison.idol&&meeting.excuse<0){hero.path.clear();encounter.met=true;meeting.start();}
@@ -246,7 +275,7 @@ class Coast : public Mirador {
         case island::Bridge:enterBridge(hero.pos.x>=170);break;
         case island::Lights:
             arrive(Location::Shipyard,shipyard::approach679,{53,121});
-            yard.enter(hero,barTalk.memory.allTrials(),purse.balance,voodoo.chicken);break;
+            yard.enter(hero,barTalk.memory.allTrials(),purse,voodoo.chicken);break;
         case island::House:
             if(!toll.paid)enterBridge(false);
             else arrive(Location::Gym,gym::approach593,{96,132});
@@ -320,6 +349,13 @@ class Coast : public Mirador {
     }
     void visitShip(Location dest,Point pos){arrive(dest,pos,pos);}
     bool burned(int id)const{return (supplies.burnt&supplies.burnBit(id))!=0;}
+    bool looseSupply(int id)const{
+        return (location==Location::Hold&&id==108&&!supplies.wine)||
+               (location==Location::Galley&&id==951&&!supplies.flame);
+    }
+    bool shipTarget(int id)const{
+        return (location==Location::Galley&&id==176)||(location==Location::Deck&&(id==260||id==264));
+    }
     bool lostCargo(int id)const{return burned(id)||stew.discarded(id);}
     void fireAction(Verb verb,int item){
         if(verb==Verb::Look){narrateShip("fireLook");return;}
@@ -335,12 +371,12 @@ class Coast : public Mirador {
     }
     void lightFuse(){
         if(!supplies.fuse||supplies.burning)return;
-        supplies.burning=1;
+        supplies.fusePose=0;supplies.burning=1;
         effects.play(sounds::effect0030);
     }
     void clearFuse(){
         effects.stop(sounds::effect0030);
-        supplies.fuse=false;supplies.burning=0;
+        supplies.fuse=false;supplies.burning=supplies.fusePose=0;
     }
     // OC 265. La boquilla comprueba primero si ya se ha avistado tierra.
     void enterCannon(){
@@ -349,8 +385,9 @@ class Coast : public Mirador {
         else if(!supplies.loaded){clearFuse();narrateShip("cannonMisfire");}
         else if(!supplies.pan)narrateShip("cannonNoPan");
         else{
-            pending=nullptr;
-            hero.walk(room().map,departure::deck::approach265);
+            clearSentence();
+            crossing.motion.reset(hero,room());
+            crossing.motion.go(hero,room(),departure::deck::approach265);
             supplies.launch=-1;
         }
     }
@@ -360,19 +397,21 @@ class Coast : public Mirador {
         if(supplies.burning)enterCannon();
         else narrateShip("wearPan");
     }
-    void cannonAction(int id,Verb verb,int item){
+    void cannonAction(int id,Verb verb,int item,bool targetFirst){
         using enum Verb;
         if(id==260){
             if(!supplies.fuse)return;
             if(verb==Take)clearFuse();
-            else if(verb==Use&&item==951)lightFuse();
+            else if(verb==Use&&item==951&&supplies.flame)lightFuse();
+            else if(verb==Use)refusal(talk.pages,verb);
         }else if(id==264){
             if(verb==Look)narrateShip(supplies.fuse?"cannonNeedFire":"cannonNeedFuse");
             if(verb!=Use)return;
-            if(item==95&&supplies.holdRope&&!supplies.burning){
+            // OC 95 llama a LS 250. En sentido inverso decide OC 264.
+            if(!targetFirst&&item==95&&supplies.holdRope&&!supplies.burning){
                 supplies.rigging=departure::CannonTiming::cycle;
                 hero.pose=10;hero.tick=0;
-                supplies.fuse=true;
+                supplies.fuse=true;supplies.fusePose=0;
                 supplies.cuts=std::min(5,supplies.cuts+1);
             }else if(item==105)narrateShip("cannonPowder");
             else if(item>0)narrateShip("cannonWrong");
@@ -401,6 +440,7 @@ class Coast : public Mirador {
     bool stepCannon(){
         using T=departure::CannonTiming;
         auto& s=supplies;
+        s.resumeFuse();
         if(s.blast&&++s.blast>T::smoke)s.blast=0;
         // LS 251 avanza en paralelo con la carga y la entrada del pasajero.
         if(s.burning&&++s.burning==T::timeout+1){
@@ -425,9 +465,16 @@ class Coast : public Mirador {
         }
         if(s.launch){
             if(s.launch<0){
-                hero.step();
-                screen.camera=std::min(192,screen.camera+4);
-                if(hero.path.empty()&&screen.camera==192)s.launch=1;
+                // SC 104, 0014–0022. Las dos esperas son consecutivas.
+                // La marcha y la panorámica empiezan en el mismo ciclo.
+                int elapsed=-s.launch-1;
+                bool settled=isla::FollowCamera::pan(screen.camera,192,elapsed);
+                if(settled&&!crossing.motion.moving(hero)){
+                    s.launch=1;hero.facing=Front;
+                }else{
+                    crossing.motion.step(hero,room());
+                    --s.launch;
+                }
             }else if(++s.launch==T::report+1){
                 effects.play(sounds::effect0029);
             }else if(s.launch>T::flight)beginFlight();
@@ -436,7 +483,7 @@ class Coast : public Mirador {
         return false;
     }
     // OC 670 rechaza el caldero. En el orden inverso es OC 176 quien recibe el pétalo.
-    bool potFirst=false;
+    bool shipTargetFirst=false;
     void shipAction(int id,Verb verb){
         auto before=shipPickups();
         applyShipAction(id,verb);
@@ -444,16 +491,27 @@ class Coast : public Mirador {
     }
     void applyShipAction(int id,Verb verb){
         using enum Verb;
-        const bool usingPot=potFirst&&id==176;
-        potFirst=false;
+        const bool targetFirst=shipTargetFirst;
+        const bool usingPot=targetFirst&&id==176;
+        shipTargetFirst=false;
         if(location==Location::Galley&&verb==Use&&food.usingItem==670&&!usingPot){
             food.usingItem=-1;
             refusal(talk.pages,Verb::Use);return;
         }
+        // OC 88 y 108 reenvían Usar al objeto de la sala. Al no tener
+        // entrada propia o devolverse mutuamente la orden, SC 2 llama a SC 3.
+        if(verb==Use&&(food.usingItem==88||food.usingItem==108)){
+            if(id==95&&!supplies.holdRope){supplies.holdRope=true;cabin.page=4;}
+            if(id==951){food.usingItem=-1;narrateShip("refuseBurn");return;}
+            if(id!=176&&id!=179&&id!=264&&id!=265&&id!=267){
+                food.usingItem=-1;
+                if(id!=81&&id!=165&&id!=183){refusal(talk.pages,Verb::Use);return;}
+            }
+        }
         if(id==179||id==260||id==264||id==265){
             int item=food.usingItem;food.usingItem=-1;
             if(id==179){if(verb!=Walk)fireAction(verb,item);}
-            else cannonAction(id,verb,item);
+            else cannonAction(id,verb,item,targetFirst);
             return;
         }
         if(id==176){
@@ -536,6 +594,15 @@ class Coast : public Mirador {
             case 95:
                 if(verb==Look)inspectHoldRope();
                 if(verb==Take){supplies.holdRope=true;cabin.page=4;}
+                break;
+            case 108:
+                if(verb==Look||verb==Open||verb==Close)
+                    narrateShip(verb==Open?"wineOpen":verb==Close?"wineClose":"wineLook");
+                else if(verb!=Walk)refusal(talk.pages,verb);
+                break;
+            case 951:
+                if(verb==Look)narrateShip("burningMassLook");
+                else if(verb!=Walk)refusal(talk.pages,verb);
                 break;
             case 98:
                 if(verb==Open||verb==Look)narrateShip(verb==Open?"emptyBarrelsOpen":"emptyBarrelsLook");
@@ -694,6 +761,8 @@ class Coast : public Mirador {
         if(row>=0){
             panel.firstItem=bag[row];
             if(location==Location::Crack&&landing.gap.selected)id=row==0?582:842;
+        }else if(id==88&&panel.selected==Verb::Use){
+            panel.firstItem=U"tinta";
         }else if(flintSelection()){
             panel.firstItem=id==163?landing.atlas.rockName():id==846?U"bala de cañón":U"brújula magnética";
         }else if(location==Location::CaptainRoom&&id==759&&panel.selected==Verb::Use){
@@ -806,12 +875,33 @@ class Coast : public Mirador {
             if(pos!=last)std::rotate(pos,pos+1,last);
         }
     }
+    // Los primeros planos cambian la sala visible sin cambiar la ubicación
+    // del jugador. Selección 8180 en SC 49, 88–90, 100, 101, 116 y 137.
+    int portraitRoom()const{
+        if(location==Location::Bar&&barTalk.portrait()){
+            if(barTalk.guest==tavern::Guest::Mancomb)return 79;
+            if(barTalk.guest==tavern::Guest::Estevan)return 81;
+            return 82;
+        }
+        if(location==Location::House&&house.phase==hook::House::Phase::CloseUp)return 50;
+        if(meeting.phase==governor::Meeting::Portrait)return 23;
+        auto& tribe=landing.atlas.tribe;
+        if(landing.atlas.navigatorTalk.portrait
+           ||(tribe.phase==departure::VillageVisit::GivingGuide&&tribe.delivery.closeUp()))return 86;
+        return 0;
+    }
     template<class Event>
     void trackInventory(Event event){
         auto origin=location;
         trackItems(event);
         // Hay secuencias que cambian de sala sin pasar por arrive.
         if(origin!=location)screen.resetLights();
+        int portrait=portraitRoom();
+        if(portrait!=activePortrait){
+            activePortrait=portrait;
+            portraitReveal.next=portrait?isla::RoomReveal::Style::Dissolve:isla::RoomReveal::Style::Direct;
+            portraitReveal.begin(training.record.scriptRandom);
+        }
     }
     template<class Event>
     void trackItems(Event event){
@@ -886,7 +976,7 @@ class Coast : public Mirador {
             return;
         }
         if(p.x>=63&&p.x<150&&p.y>=189){
-            if(!flintSelection()&&!(location==Location::CaptainRoom&&landing.selectedItem==759))
+            if(!flintSelection()&&landing.selectedItem!=88&&!(location==Location::CaptainRoom&&landing.selectedItem==759))
                 landing.selectedItem=0;
             landing.gap.selected=0;
             if(cabin.page==fruitPage||cabin.page==lastIslandPage())cabin.page=0;
@@ -902,6 +992,22 @@ class Coast : public Mirador {
     void inspectIslandRow(int row,bool secondary){
         if(islandBag()[row].empty())return;
         if(darkLook(secondary?Verb::Look:actions.selected))return;
+        if(!secondary&&actions.selected==Verb::Use&&landing.selectedItem==88&&
+           cabin.page>=0&&cabin.page<=luggagePage){
+            int target=islandIds[cabin.page][row];
+            landing.selectedItem=landing.gap.selected=0;
+            if(target==88){actions.selected=Verb::Walk;return;}
+            // OC 721 usa la clase 130 únicamente dentro de la cocina.
+            if(target==721){
+                for(const auto& t:duel::carla::lines.at("care"))landing.text.say(Voice::Player,t);
+                actions.selected=Verb::Walk;return;
+            }
+            if(target!=800&&target!=729&&target!=892&&target!=311&&target!=312&&
+               target!=859&&target!=860&&target!=861&&target!=783){
+                landing.useInk(target,hero,location,true);
+                actions.selected=Verb::Walk;return;
+            }
+        }
         if(!secondary&&actions.selected==Verb::Use&&landing.selectedItem==843
            &&landing.atlas.optic==departure::Atlas::Lens&&cabin.page==6&&row!=0){
             landing.atlas.useLens(location,islandIds[cabin.page][row],hero,landing.text);
@@ -959,8 +1065,9 @@ class Coast : public Mirador {
             readIslandLeaflet(row);
             return;
         }
-        if(cabin.page==1&&row==1&&location==Location::Village&&landing.atlas.tribe.hostsPresent()&&actions.selected==Verb::Give){
-            landing.selectedItem=departure::navigationLeaflet.id;return;
+        if(!secondary&&location==Location::Village&&landing.atlas.tribe.hostsPresent()&&actions.selected==Verb::Give
+           &&((!cabin.page&&(row==1||row==2))||(cabin.page==1&&row<3))){
+            landing.selectedItem=islandIds[cabin.page][row];return;
         }
         if(landing.atlas.tribe.offering()){
             if(cabin.page==fruitPage)landing.atlas.tribe.offer(0,0,landing.text);
@@ -996,6 +1103,7 @@ class Coast : public Mirador {
         if(cabin.page==luggagePage){
             bool use=!secondary&&actions.selected==Verb::Use;
             if((row==0&&use)||(row==1&&!secondary&&actions.selected==Verb::Give)){
+                landing.gap.selected=0;
                 landing.selectedItem=islandIds[luggagePage][row];return;
             }
             if(row==0)refusal(landing.text,Verb::Look);
@@ -1051,7 +1159,7 @@ class Coast : public Mirador {
                 if(actions.selected==Verb::Look&&!caves.equipped&&location!=Location::Maze)
                     landing.atlas.navigatorTalk.examine();
                 else if(actions.selected==Verb::Use||!caves.equipped)
-                    caves.useGuide(location,hero.pos,landing.text);
+                    caves.useGuide(location,hero,landing.text);
                 else landing.atlas.tribe.say(landing.text,"mazeDirections",0,
                     location==Location::Maze?caves.indication(hero.pos,caves.walking(hero)):
                     location==Location::Cliff&&landing.atlas.cargo.root?Left:Right);
@@ -1079,7 +1187,12 @@ class Coast : public Mirador {
         }
         auto say=[&](auto& pages){for(auto& t:pages)landing.text.say(Voice::Player,t);};
         if(!cabin.page){
-            if(row==1||row==2)say(shipyard::lines.at(row==1?"readCompass":"readCard"));
+            if(row==1||row==2){
+                bool use=!secondary&&actions.selected==Verb::Use;
+                auto key=row==2?"readCard":use?"compassIsland":"readCompass";
+                say(shipyard::lines.at(key));
+                landing.selectedItem=0;
+            }
             if(row==3)say(duel::carla::lines.at("read"));
             if(row==4)for(auto key:{"address","warning","signature"})say(pier::lines.at(key));
         }else if(row<3){readIslandLeaflet(row);return;}
@@ -1221,7 +1334,7 @@ class Coast : public Mirador {
         }
         if(p.x>=63&&p.x<150&&p.y>=189){
             cabin.page=(cabin.page+1)%((extraCargo()||supplies.flame||treasureShirt())?6:5);
-            if(food.selected!=176)selectVerb(Verb::Walk);
+            if(!shipTarget(food.selected)&&food.selected!=88&&food.selected!=108)selectVerb(Verb::Walk);
         }
         if(p.x<157||p.y<153||p.y>=198)return;
         int row=(p.y-153)/9;
@@ -1235,16 +1348,28 @@ class Coast : public Mirador {
     }
     void applyCargoRow(int row,bool secondary){
         if(cargo()[row].empty())return;
+        if(!secondary&&actions.selected==Verb::Use&&food.selected==951&&looseSupply(951)){
+            clearSentence();narrateShip("refuseBurn");return;
+        }
+        if(!secondary&&actions.selected==Verb::Use&&(food.selected==88||food.selected==108)){
+            int target=cargoId(row);
+            if(target==80||target==88||target==92||target==95||target==105||target==108||
+               target==182||target==251||target==497||target==670||target==683||target==904){
+                if(food.selected!=target)refusal(talk.pages,Verb::Use);
+                clearSentence();return;
+            }
+        }
         // SC 2 despacha al primer objeto. Usar la cacerola con el
         // quitagrapas ejecuta OC 176, en el orden inverso responde OC 892.
-        if(location==Location::Galley&&food.selected==176){
+        if(shipTarget(food.selected)){
+            int first=food.selected;
             selectVerb(Verb::Walk);
             if(!secondary){
                 int item=cargoId(row);
-                for(const auto& pot:room().objects)if(pot.id==176){
-                    potFirst=true;
-                    pending=&pot;pendingAction=Verb::Use;food.usingItem=item;
-                    hero.walk(room().map,pot.approach);
+                for(const auto& obj:room().objects)if(obj.id==first){
+                    shipTargetFirst=true;
+                    pending=&obj;pendingAction=Verb::Use;food.usingItem=item;
+                    hero.walk(room().map,obj.approach);
                     return;
                 }
             }
@@ -1259,17 +1384,23 @@ class Coast : public Mirador {
         if(galleyUse(object)){
             if(usingItem&&location==Location::Galley){food.selected=object;return;}
             food.selected=-1;
-            if(object==449)vendor.viewing=true;
+            if(object==449){clearSentence();vendor.inspect(location,hero);}
             if(object==409)readLabel(usingItem?store::Cue::refreshing:store::Cue::mintLabel);
             if(object==721)for(const auto& t:duel::carla::lines.at(usingItem?"care":"read"))message(t);
             if(object==729)for(const auto& t:dig::lines.at(usingItem?dig::Cue::tooSmall:dig::Cue::inscription))message(t);
             actions.selected=Verb::Walk;return;
         }
+        if(usingItem&&object==800){
+            food.selected=-1;actions.selected=Verb::Walk;
+            // OC 872 asigna Var[276] = 3 al zarpar. La brújula ya
+            // apunta a Mêlée durante la travesía, antes del desembarco.
+            message(shipyard::lines.at("compassIsland").front());return;
+        }
         if(usingItem){
             switch(object){
                 case 951:case 80:case 81:case 91:case 92:case 683:case 670:
                 case 95:case 88:case 105:case 251:case 182:case 108:case 391:case 904:
-                case 497:case 800:case 859:case 860:case 861:case 175:
+                case 497:case 175:
                     food.selected=object;return;
             }
         }
@@ -1283,7 +1414,11 @@ class Coast : public Mirador {
             if(row==1){
                 narrateShip(supplies.identified?"smallKey":"identify");supplies.identified=true;
             }
-            if(row==2)supplies.reading=true;
+            if(row==2){
+                clearSentence();
+                supplies.reading=true;
+                supplies.recipeBlack=isla::ScriptClock::cycles(1);
+            }
         }else if(cabin.page==4){
             if(row==0){if(actions.selected==Verb::Use&&!secondary)usePan();else narrateShip("saucepan");}
             if(row==1)narrateShip("flag");
@@ -1356,12 +1491,7 @@ class Coast : public Mirador {
             for(auto& obj:gym::scene.objects)if(obj.id!=939&&obj.contains(p))return &obj;
             return nullptr;
         }
-        if(location==Location::Shipyard){
-            Point world{p.x+screen.camera,p.y};
-            for(auto& obj:shipyard::scene.objects)if(obj.id==712&&obj.contains(world))return &obj;
-            for(auto& obj:shipyard::scene.objects)if(obj.id<=682&&(!obj.name.empty()||yard.passage(obj.id))&&obj.contains(world))return &obj;
-            return nullptr;
-        }
+        if(location==Location::Shipyard)return yard.hit({p.x+screen.camera,p.y},yard.compass);
         if(location==Location::Jail)return prison.hit(p);
         if(location==Location::Store)return shop.hit(p);
         if(location==Location::Fortune)return voodoo.hit({p.x+screen.camera,p.y});
@@ -1550,7 +1680,9 @@ class Coast : public Mirador {
     void shopAction(int id,Verb action){
         using enum Verb;
         if(id==442&&action==Walk){
-            arrive(Location::Street,street::approach459,{160,108});return;
+            arrive(Location::Street,street::approach459,street::approach459);
+            town.enter(hero,true);
+            return;
         }
         if(id==446||id==401){
             if(action==Open||action==Close){
@@ -1582,6 +1714,7 @@ class Coast : public Mirador {
                     reservation.begin();
                 }else{
                     highArch.cross(hero,id==445);
+                    followCamera={};
                     if(highArch.west)town.traffic.reset();
                 }
                 return;
@@ -1739,7 +1872,7 @@ class Coast : public Mirador {
                 }
                 else if(verb==Walk&&town.shopOpen)arrive(Location::Street,street::approach452,street::approach452);
             }else if(object.id==396){
-                voodoo.inside=true;voodoo.start(plunge.hasLetter,haveCrew());
+                voodoo.inside=true;voodoo.start(barTalk.memory.allTrials(),haveCrew());
             }else voodoo.interact(object.id,verb);
             return;
         }
@@ -1759,9 +1892,14 @@ class Coast : public Mirador {
                     yard.rattle=0;
                     return;
                 }
+                if(verb==Use){yard.waitCoins=true;return;}
                 auto response=verb==Open?"machineOpen":verb==TurnOn?"machineOn":verb==TurnOff?"machineOff":
-                              verb==Use?"machineCoins":verb==Look?"machine":nullptr;
+                              verb==Look?"machine":nullptr;
                 if(response)for(const auto& text:shipyard::lines.at(response))message(text);
+                return;
+            }
+            if(object.id==800&&(verb==Look||verb==Use)){
+                for(auto& text:shipyard::lines.at(verb==Look?"readCompass":"compassHere"))message(text);
                 return;
             }
             if(verb==Look&&object.id==712){
@@ -1818,7 +1956,7 @@ class Coast : public Mirador {
                 // LS 202 conserva Usar para el repelente. Dar sigue siendo
                 // un intento de pago, igual que Usar con el resto de objetos.
                 if(verb==Use&&food.usingItem==889)toll.useRepellent();
-                else if((verb==Use||verb==Give)&&food.usingItem>=0)toll.give(food.usingItem,food);
+                else if(verb==Use||(verb==Give&&food.usingItem>=0))toll.give(food.usingItem,food);
                 else toll.begin();
             }
             return;
@@ -1838,6 +1976,9 @@ class Coast : public Mirador {
                 for(auto& text:gym::lines.at(gym::Cue::sign))message(text);
             }else if(object.id==592&&verb==Open){
                 hero.facing=Right;training.begin();
+            }else if(object.id==592&&verb==Close){
+                // OC 592 sugiere Cerrar pero no lo implementa. SC 2 deriva a SC 3.
+                reject(verb);
             }
             return;
         }
@@ -1934,7 +2075,7 @@ class Coast : public Mirador {
         }
         if(object.id==arch&&verb==Walk){
             arrive(Location::Street,street::approach458,street::approach458);
-            town.enter();
+            town.enter(hero);
             return;
         }
         if(location==Location::Bar&&barTalk.memory.allTrials()){
@@ -1984,8 +2125,8 @@ class Coast : public Mirador {
             return;
         }
         if(location==Location::Street){
-            if(object.id==458&&verb==Walk){town.leave();return;}
-            if(object.id==459&&verb==Walk){arrive(Location::HighStreet,high::approach442,{750,128});return;}
+            if(object.id==458&&verb==Walk){town.access.begin(StreetAccess::ExitArch,hero);return;}
+            if(object.id==459&&verb==Walk){town.access.begin(StreetAccess::ExitSteps,hero);return;}
             if(object.id==452){
                 if(verb==Open||verb==Close){setDoor(town.shopOpen,verb==Open);return;}
                 if(verb==Walk){if(town.shopOpen){
@@ -2030,7 +2171,13 @@ class Coast : public Mirador {
                 return;
             }
             if(object.id==329&&verb==Look){respond("barCozy");return;}
-            if(object.id==329&&verb==Use){respond("barUse");return;}
+            if(object.id==329&&verb==Use){
+                if(food.usingItem==683&&yard.card){
+                    food.usingItem=-1;yard.cardFire=-1;
+                    message(shipyard::lines.at("burnCard").front());
+                }else respond("barUse");
+                return;
+            }
             if(verb==Talk||verb==Look){
                 if(object.id==353||object.id==368){respond("barSleep");return;}
                 if(object.id==356){
@@ -2096,7 +2243,7 @@ class Coast : public Mirador {
             if(excavation.complete)add(729,U"camiseta",4,261);
         }else if(stan){
             add(800,U"brújula magnética",0);
-            if(yard.card)add(-2,U"tarjeta de visita",1);
+            if(yard.card)add(683,U"tarjeta de visita",1);
         }else if(mugs){
             constexpr const char* names[]={"","mug","full","melting","dying","scrap"};
             for(int i=0;i<5;++i){
@@ -2126,7 +2273,7 @@ class Coast : public Mirador {
             for(auto& slot:townPage(page!=TownPage::Main,page==TownPage::Mugs,page==TownPage::Stan)){
                 if((slot.origin.x<63)!=side)continue;
                 if(std::none_of(entries.begin(),entries.end(),[&](auto& e){return e.slot.id==slot.id;}))
-                    entries.push_back({slot.id==-2?683:slot.id==-3?472:originalItem(slot.id),std::move(slot),page});
+                    entries.push_back({slot.id==-3?472:originalItem(slot.id),std::move(slot),page});
             }
         };
         append(TownPage::Main,false);
@@ -2175,7 +2322,7 @@ class Coast : public Mirador {
             for(const auto& item:townPage(estateState.showLoot,showMugs,showStan)){
                 if(!item.contains(p))continue;
                 if(!screen.lights&&darkLook(secondary?Verb::Look:actions.selected))return;
-                const int second=item.id==-2?683:originalItem(item.id);
+                const int second=originalItem(item.id);
                 if(combine&&forwardedOrders.mutualUse(first,second)){
                     reject(Verb::Use);
                     return;
@@ -2200,8 +2347,12 @@ class Coast : public Mirador {
             if(p.y<153||p.y>=198)return;
             int row=(p.y-153)/9;
             if(showStan){
-                if(row==0||(row==1&&yard.card))for(auto& text:shipyard::lines.at(row?"readCard":"readCompass"))message(text);
-                return;
+                if(row>1||(row==1&&!yard.card))return;
+                bool use=!secondary&&actions.selected==Verb::Use;
+                if(row==1&&use){food.selected=683;return;}
+                auto key=row?"readCard":use?"compassHere":"readCompass";
+                for(auto& text:shipyard::lines.at(key))message(text);
+                food.selected=-1;actions.selected=Verb::Walk;return;
             }
             if(showMugs){selectMug(373+row,secondary||actions.selected==Verb::Look);return;}
             if(row==1&&plunge.hasLetter){
@@ -2272,7 +2423,7 @@ class Coast : public Mirador {
         }
         else if(vendor.owns&&p.x>=255&&p.y>=153&&p.y<162){
             if(!pending&&hero.path.empty()){
-                vendor.inspect(location);food.selected=-1;actions.selected=Verb::Walk;
+                clearSentence();vendor.inspect(location,hero);
             }
         }
         else if(purse.balance>0&&p.x>=157&&p.y>=153&&p.y<162){
@@ -2432,9 +2583,13 @@ private:
                 if(hover!=first&&actions.selected!=Verb::Walk)name=hover->name;
             }
         }
-        if(location==Location::Galley&&food.selected==176){
-            for(const auto& pot:room().objects)if(pot.id==176)
-                return actions.sentence(hover?name:std::u32string_view{},pot.name,U"con");
+        if(shipTarget(food.selected)){
+            for(const auto& obj:room().objects)if(obj.id==food.selected)
+                return actions.sentence(hover?name:std::u32string_view{},obj.name,U"con");
+        }
+        if(looseSupply(food.selected)){
+            for(const auto& obj:room().objects)if(obj.id==food.selected)
+                return actions.sentence(target==&obj?std::u32string_view{}:name,obj.name,U"con");
         }
         if(!first)return actions.sentence(name);
         std::u32string_view link;
@@ -2448,6 +2603,8 @@ private:
         return actions.sentence(name,first->name,link);
     }
     void drawPanel(){
+        // SC 18 en modo 3 retira también el inventario durante el disparo.
+        if(supplies.launch)return;
         const auto layout=choices();
         if(!layout.empty()){
             auto start=std::max(0,layout.front().y-1);
@@ -2463,7 +2620,7 @@ private:
                     y+=item.rowHeight;
                 }
             }
-        }else if(!pirates.active()&&!ratBusy()&&!cookTalk.active()&&!reservation.active()&&!conversation()&&!plunge.active()&&!meeting.active()&&!prison.active()&&!training.active()&&!toll.active()&&!shop.active()&&!vendor.active()&&!talk.active()&&!barTalk.active()&&(location!=Location::Tent||show.inventory())){
+        }else if(!pirates.active()&&!ratBusy()&&!cookTalk.active()&&!reservation.active()&&!conversation()&&!plunge.active()&&!meeting.active()&&!prison.active()&&!training.active()&&!toll.active()&&!shop.active()&&(!vendor.active()||vendor.mapMoving()||vendor.holdingMap)&&!talk.active()&&!barTalk.active()&&(location!=Location::Tent||show.inventory())){
             auto slots=inventorySlots();
             if(location==Location::House&&house.birdPanel())
                 house.birdActions(screen,actions,hit(actions.cursor));
@@ -2541,14 +2698,14 @@ public:
     }
     Actions islandActions()const{return islandActions(islandBag(),islandSelection());}
     std::u32string commandTitle()const{return commandTitle(inventorySlots());}
-    int musicOffset()const{
+    long long musicOffset()const{
         if(location!=Location::LastYard)return -1;
         auto& f=landing.atlas.wedding.finale;
         if(f.musicTick<0||f.stage>=departure::Finale::Credits)return -1;
         constexpr int perStep=audio::sampleRate/30;
         if(f.musicTick<pier::PierMusic::loopAt)return f.musicTick*perStep;
-        constexpr int samples=int((1LL*creditsMusic.length*audio::sampleRate+creditsMusic.rate-1)/creditsMusic.rate);
-        return int(1LL*(f.musicTick-pier::PierMusic::loopAt)*perStep%samples);
+        // El silencio de arranque solo sucede una vez y las colas atraviesan el bucle.
+        return 1LL*(f.musicTick-pier::PierMusic::loopAt)*perStep;
     }
     const audio::Score* music()const{
         if(trail.music&&(location==Location::HighStreet||location==Location::Street||location==Location::Dock||
@@ -2575,9 +2732,9 @@ public:
         }
         if(woods::contains(int(location)))return signTicks>39||trail.room()?nullptr:&forestMusic;
         if(location==Location::Fortune&&!voodoo.musicDelay)return &mysteryMusic;
-        // SC 105 inicia el tema al marearse. OC 184 lo detiene al salir de la cocina.
+        // SC 105 espera al efecto 28 y a delay(30). OC 184 corta el tema al salir.
         if(location==Location::Galley&&stew.complete()&&!stew.seen&&
-           crossing.stage!=departure::PassageScene::Vapour)return &mysteryMusic;
+           (crossing.stage!=departure::PassageScene::Vapour||crossing.tick>=departure::PassageScene::startMusic))return &mysteryMusic;
         // LS 200 no detiene la pieza al entrar al camarote. Dejar que termine una vez.
         if(aboard()&&crewThemeStarted)return &crewMusic;
         if(location==Location::Tent&&show.music)return &circusMusic;
@@ -2617,7 +2774,7 @@ public:
     governor::Meeting meeting;
     pier::Fall plunge;
     pier::DockCamera dockCamera;
-    isla::RoomWalk dockPath;
+    DockWalk dockPath;
     DockPasser dockPasser;
     bool canPreviewDock()const{
         return location==Location::Dock&&!dockPasser.active()&&!pending&&hero.path.empty()
@@ -2689,7 +2846,10 @@ public:
     duel::carla::Visit carla;
     dig::Excavation excavation;
     isla::FollowCamera followCamera;
-    bool followsHero()const{return location==Location::Dock||location==Location::Alley||location==Location::Treasure;}
+    bool followsHero()const{
+        return location==Location::Dock||location==Location::Alley||location==Location::Treasure
+            ||location==Location::Street||location==Location::HighStreet;
+    }
     bool spadeSelected=false,usingSpade=false;
     audio::Effects effects;
     int signTicks=0;
@@ -2719,7 +2879,7 @@ public:
         bool wasAway=shop.away;
         shop.step();
         if(shop.menu==store::Shop::Menu::Collect){
-            hero.step();
+            shop.customerWalk.step(hero,store::scene);
             shop.collectionStep(hero);
         }
         if(!wasAway&&shop.away&&!carla.recruited)trail.start();
@@ -2735,6 +2895,7 @@ public:
     bool doorOpen=false, chapterShown=false, heardAbduction=false;
     bool circusDiscovered=false,shipyardDiscovered=false;
     clearing::Flags flags;
+    clearing::Trail circusPath;
     int clearingCamera=0;
     shore::Pole pole;
     shore::CablePalette cablePalette;
@@ -2782,6 +2943,8 @@ public:
     }
     alley::Encounter encounter;
     HighArch highArch;
+    int activePortrait=0;
+    isla::RoomReveal portraitReveal;
     int pourTicks=0,pourTarget=0;
     CookTalk cookTalk;
     void askCook(int index){
@@ -2791,15 +2954,26 @@ public:
     }
     Reservation reservation;
     void finishReservation(){
-        if(!reservation.active())hero.walk(high::walkmap,{479,111});
+        if(!reservation.active())highArch.path.go(hero,high::scene,{479,111});
     }
-    bool churchOpen=false;
+    bool churchOpen=false,churchVisited=false;
     int missingRoom=0,chapterTicks=0;
     const Hotspot* pending=nullptr;
     Verb pendingAction=Verb::Walk;
     void key(char code){trackInventory([&]{handleKey(code);});}
-    bool readingDocument()const{return supplies.reading||vendor.viewing;}
-    void closeDocument(){supplies.reading=false;vendor.viewing=false;}
+    bool readingDocument()const{return supplies.reading||vendor.viewing||vendor.mapMoving();}
+    void advanceVendor(bool skipping=false){
+        if(skipping)vendor.skip();
+        else if(readingDocument())vendor.stepMap();
+        else vendor.step();
+        // La carga del mapa de baile (SC 120, 01F8) ejecuta EX de 34.
+        if(vendor.viewing&&location==Location::HighStreet)trail.music=false;
+    }
+    void closeDocument(){
+        if(vendor.mapMoving())return;
+        if(vendor.viewing)vendor.closeMap();
+        supplies.reading=false;supplies.recipeBlack=0;
+    }
     void handleKey(char code){
         if(dockPasser.active())return;
         if(crossing.busy())return;
@@ -3007,14 +3181,14 @@ public:
         if(carla.active()){carla.skip(training.record,barTalk.memory);return;}
         if(road.active()){road.skip(training.record);finishRoad();return;}
         if(toll.active()){toll.skip();return;}
-        if(training.active()){training.skip(hero,purse);syncLessonRoom();return;}
+        if(training.active()){training.skip(hero,purse,&effects);syncLessonRoom();return;}
         spadeSelected=false;
         if(excavation.active()){
             excavation.skip(screen,effects);
             return;
         }
         if(shop.active()){shop.skip();return;}
-        if(vendor.active()){vendor.skip();return;}
+        if(vendor.active()){advanceVendor(true);return;}
         if(location==Location::Tent){show.skip();return;}
         if(barTalk.active()){
             barTalk.skip();
@@ -3213,8 +3387,8 @@ public:
             return;
         }
         if(vendor.active()){
-            if(!vendor.pages.empty()){vendor.pages.advance();vendor.step();return;}
-            if(secondary){vendor.skip();return;}
+            if(!vendor.pages.empty()){vendor.pages.advance();advanceVendor();return;}
+            if(secondary){advanceVendor(true);return;}
             for(const auto& item:choices())if(item.contains(p.y)){vendor.select(item.index,purse);return;}
             return;
         }
@@ -3249,13 +3423,13 @@ public:
             road.following=road.hit(p);
             if(road.following>=0){
                 pending=nullptr;
-                hero.walk(room().map,road.walkers[road.following].actor.pos);
+                housePath.path.go(hero,room(),road.walkers[road.following].actor.pos);
                 return;
             }
             pending=hit(p);
             auto goal=pending?pending->approach:p;
             if(pending&&pending->id==island::Bridge&&hero.pos.x>=133)goal={170,134};
-            hero.walk(room().map,goal);
+            housePath.path.go(hero,room(),goal);
             pendingAction=Verb::Walk;
             return;
         }
@@ -3274,15 +3448,23 @@ public:
             return;
         }
         pending=hit(p);
-        potFirst=false;
+        shipTargetFirst=false;
         if(location==Location::Bar&&!barTalk.memory.allTrials()){
             if(pending&&pending->id==323)service.waitBehindCurtain();
             else service.resume(town);
         }
-        if(location==Location::Galley&&!secondary&&actions.selected==Verb::Use&&pending&&pending->id==176&&food.selected<0){
-            food.selected=176;pending=nullptr;hero.path.clear();return;
+        if(!secondary&&actions.selected==Verb::Use&&pending){
+            // SC 4 espera el segundo objeto. SC 2 rechaza dos objetos de
+            // la sala en 0272 salvo que primero ordene una recogida en 0258.
+            if((looseSupply(pending->id)||shipTarget(pending->id))&&food.selected<0){
+                food.selected=pending->id;pending=nullptr;hero.path.clear();return;
+            }
+            if((looseSupply(food.selected)&&pending->id!=95)||shipTarget(food.selected)){
+                if(pending->id!=food.selected)reject(Verb::Use);
+                pending=nullptr;return;
+            }
         }
-        if(food.selected==176)food.selected=-1;
+        if(shipTarget(food.selected))food.selected=-1;
         food.usingItem=food.selected;
         food.selected=-1;
         pendingAction=actions.selected;
@@ -3381,7 +3563,7 @@ public:
             pending=nullptr;hero.path.clear();return;
         }
         if(pending&&(pending->id==328||pending->id==334)&&pendingAction==Verb::Walk){
-            pending=nullptr;hero.walk(room().map,{hero.pos.x<320?330:310,137});return;
+            pending=nullptr;service.go(hero,{hero.pos.x<320?330:310,137});return;
         }
         if(pending&&pending->id==457&&pendingAction==Verb::Look){
             hero.path.clear();interact(*pending,pendingAction);pending=nullptr;return;
@@ -3398,6 +3580,10 @@ public:
         Point walkGoal=pending?pending->approach:Point{p.x+screen.camera,p.y};
         if(location==Location::Lookout)walkTo(walkGoal,pending?pending->facing:-1);
         else if(location==Location::Dock)dockPath.go(hero,room(),walkGoal,pending?pending->facing:-1);
+        else if(location==Location::Clearing)circusPath.go(hero,walkGoal);
+        else if(location==Location::HighStreet)highArch.path.go(hero,room(),walkGoal);
+        else if(location==Location::Street)town.path.go(hero,room(),walkGoal);
+        else if(location==Location::Bar)service.go(hero,walkGoal);
         else hero.walk(location==Location::Kitchen?food.map():room().map,walkGoal);
         // LS 203 llama al cocinero al ordenar la marcha, antes de llegar a la puerta.
         if(location==Location::Bar&&pending&&pending->id==323&&service.phase&&!service.behind()
@@ -3406,25 +3592,43 @@ public:
             service.warn(hero.pos);
         }
     }
+    void stepService(bool leadersTalking=false){
+        service.watchTable(hero.pos,town);
+        bool wasOpen=service.open;
+        service.step(leadersTalking);
+        if(wasOpen!=service.open)effects.play(service.open?sounds::effect0002:sounds::effect0003);
+        if(!service.phase&&!service.delay&&!service.open&&service.elapsed)service.start(town);
+    }
     void kitchenWarning(){
         const bool visible=service.phase!=0;
         const int tick=++service.warningTicks;
-        const int speech=visible?9:15;
+        constexpr int stop=ScriptClock::delay(18)+ScriptClock::delay(24);
+        constexpr int turn=stop+ScriptClock::delay(6);
+        const int speech=visible?ScriptClock::delay(18):ScriptClock::delay(30);
         if(tick==speech){
             replyAt=service.cook.pos;replyColor=11;
             auto key=visible?tavern::Line::kitchenVisible:tavern::Line::kitchenInside;
             for(const auto& text:tavern::script.at(key))talk.pages.say(Voice::Other,text);
         }
         if(visible){
-            if(tick==21)hero.path.clear();
-            if(tick==24)hero.facing=hero.pos.x<service.cook.pos.x?Right:Left;
-            if(tick<24)return;
+            if(tick==stop)service.player.reset(hero,bar::scene);
+            if(tick==turn)hero.facing=hero.pos.x<service.cook.pos.x?Right:Left;
+            if(tick<turn)return;
         }
         if(tick<=speech||!talk.pages.empty())return;
-        if(!visible)setDoor(service.open,false);
+        if(!visible){
+            // LS 214 cede una vez después de pedir el cierre a SC 26.
+            if(!service.closing){
+                setDoor(service.open,false);
+                service.closing=ScriptClock::cycles(1);
+                return;
+            }
+            if(--service.closing)return;
+        }
         service.afterWarning(town);
     }
     void step(){
+        portraitReveal.step();
         const bool visible=followsHero()&&!followCamera.moved&&!talk.pages.empty();
         const auto previous=location;
         const int remaining=talk.pages.remainingPages();
@@ -3436,6 +3640,11 @@ public:
                 return;
             }
             dockCamera.follow(followCamera,screen.camera,hero.pos.x,room().background.width);
+        }else if(location==Location::HighStreet){
+            highArch.follow(followCamera,screen.camera,hero.pos.x);
+        }else if(location==Location::Street&&town.passage){
+            followCamera={};
+            return;
         }else if(excavation.active()&&excavation.phase>=dig::Excavation::Phase::PanLeft){
             followCamera={};
         }else followCamera.step(screen.camera,hero.pos.x,room().background.width);
@@ -3455,6 +3664,7 @@ public:
         if(hidden&&!crossing.hidesVerbs())finishPassageCutscene();
     }
     void advanceScene(){
+        if(yard.cardFire&&talk.pages.empty()){yard.fireStep(hero);return;}
         plunge.reveal.step();
         if(dockPasser.active()){
             plunge.theme.step();
@@ -3462,13 +3672,18 @@ public:
             if(!dockPasser.active())screen.camera=dockPasser.previousCamera;
             return;
         }
-        if(readingDocument())return;
+        if(readingDocument()){
+            if(supplies.recipeBlack)--supplies.recipeBlack;
+            advanceVendor();
+            return;
+        }
         if(location==Location::Shore)cablePalette.step();
         if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
             setDoor(town.shopOpen,false);
         if(location==Location::Deck&&stepCannon())return;
         if(location==Location::Store){
-            shop.browseStep(!talk.pages.empty()||pending||shop.door.active());
+            bool asking=pending&&pending->id==408&&pendingAction==Verb::Talk;
+            shop.browseStep(!talk.pages.empty()||(pending&&!asking)||shop.door.active());
             if(shop.door.active()){
                 if(auto state=shop.door.step(hero))setDoor(shop.open,*state);
                 return;
@@ -3500,18 +3715,18 @@ public:
             if(reservation.active()){reservation.step();finishReservation();return;}
         }
         if(location==Location::Street){
+            town.traffic.step(!barTalk.memory.allTrials(),pirates.active()||vendor.active());
             if(streetConversation())return;
             town.citizenCall(screen.camera,vendor.active(),!talk.pages.empty());
-            town.traffic.step(!barTalk.memory.allTrials());
         }
         else if(location==Location::HighStreet)
             town.traffic.stepHigh(!highArch.west&&!barTalk.memory.allTrials(),!encounter.met);
         else if(town.traffic.started())town.traffic.reset();
-        if(highArch.moving){highArch.step(hero,screen);return;}
+        if(highArch.moving){highArch.step(hero);return;}
         // EN 14 lanza LS 200 con F. El fogón sigue animado durante la escena.
         if(location==Location::Galley)supplies.stepGalley();
         if(location==Location::Hold&&supplies.stepHold(effects))narrateShip("holdSmell");
-        if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step();
+        if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step(training.record.scriptRandom);
         if(encounter.busy()){encounter.step(hero);return;}
         if(location==Location::HighStreet&&!encounter.met){
             if(encounter.callTimer>0)--encounter.callTimer;
@@ -3548,7 +3763,8 @@ public:
             shot.sound=0;
             const auto& cargo=landing.atlas.cargo;
             landing.atlas.shipSounds.step(location,!landing.text.empty(),cargo.hammering(),effects,
-                                          (cargo.work>0&&cargo.work<=20)||cargo.fanfare>0);
+                                          (cargo.work>0&&cargo.work<=2*cargo.pause)||cargo.fanfare>0);
+            if(location==Location::Hull&&cargo.work==cargo.pause)effects.play(sounds::effect0002);
             landing.atlas.wedding.finale.sky.play(effects);
             if(cabin.page==fruitPage&&landing.fruit()<2)cabin.page=0;
             if((!hadOptic&&landing.atlas.hasOptic())||(!hadPowder&&landing.atlas.powder)||(!hadBall&&landing.atlas.cannonball))cabin.page=6;
@@ -3604,14 +3820,22 @@ public:
         if(location==Location::Deck)screen.camera=stew.seen&&hero.pos.x>=320?192:std::clamp(hero.pos.x-160,0,stew.cameraLimit());
         if(location==Location::Shipyard){
             yard.lights.step(yard.busy());
-            yard.flutter(screen.camera);
+            yard.flutterStep(screen.camera);
             if(yard.crossing){yard.cross(hero);return;}
             if(yard.machineStep(screen.camera,hero.pos.x)){
-                for(const auto& text:shipyard::lines.at("machineEmpty"))message(text);
+                auto& words=shipyard::lines.at("machineEmpty");
+                message(words.front());
+                talk.pages.say(Voice::Player,words.back(),0,0,yard.turnCue);
                 return;
             }
+            // LS 200, 006F. La vuelta 246 empieza al terminar «Vaya.».
+            if(!talk.pages.empty()&&talk.pages.current().cue==yard.turnCue){
+                auto& page=talk.pages.current();
+                int elapsed=page.initial-page.duration+1;
+                if(elapsed==3||elapsed==6)hero.facing=isla::WalkCycle::turnToward(hero.facing,Front);
+            }
             if(yard.busy()){
-                if(yard.step(hero,screen,shop))toMap(island::approach870);
+                if(yard.step(hero,screen,shop,purse))toMap(island::approach870);
                 return;
             }
         }
@@ -3619,43 +3843,40 @@ public:
             if(voodoo.entering&&voodoo.musicDelay>fortune::Shop::themeWait){
                 if(--voodoo.musicDelay==fortune::Shop::themeWait)
                     hero.walk(room().map,{122,106});
-                voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),true,training.record.scriptRandom);
+                voodoo.step(screen,hero,barTalk.memory.allTrials(),haveCrew(),true,training.record.scriptRandom);
                 return;
             }
             if(!voodoo.entering&&voodoo.musicDelay)--voodoo.musicDelay;
             if(voodoo.door.active()){
                 if(auto state=voodoo.door.step(hero))setDoor(town.shopOpen,*state);
-                voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),true,training.record.scriptRandom);
+                voodoo.step(screen,hero,barTalk.memory.allTrials(),haveCrew(),true,training.record.scriptRandom);
                 return;
             }
             bool busy=voodoo.active();
-            voodoo.step(screen,hero,plunge.hasLetter,haveCrew(),pending||!hero.path.empty(),training.record.scriptRandom);
+            voodoo.step(screen,hero,barTalk.memory.allTrials(),haveCrew(),pending||!hero.path.empty(),training.record.scriptRandom);
             if(busy||voodoo.active())return;
         }
         if(location==Location::House){
             bool busy=house.busy();
-            auto previous=house.phase;
             if(house.step(hero,screen,carla.recruited&&prison.mugs.otisFree)){
                 leaveHouse();return;
             }
             house.animate(training.record.scriptRandom);
-            if(house.cageSound)effects.play(sounds::effect0007);
-            if(previous!=house.phase){
-                using Phase=hook::House::Phase;
-                if(previous==Phase::Crank)effects.stop(sounds::effect0004);
-                if(house.phase==Phase::Crank)effects.play(sounds::effect0004);
-                if(house.phase==Phase::Rope||house.phase==Phase::Scream)effects.play(sounds::effect0007);
-                if(house.phase==Phase::Door)effects.play(sounds::effect0006);
-            }
             using Phase=hook::House::Phase;
+            if(house.cageSound)effects.play(sounds::effect0007);
+            house.panelAudio(effects);
             if(house.exitOpen())setDoor(pole.doorOpen,true);
             if(house.phase!=Phase::Flee&&house.phase!=Phase::CloseUp){
                 int goal=house.phase>=Phase::Lever&&house.phase<Phase::ReturnToDoor?160:0;
                 if(house.phase==Phase::ReturnToDoor)goal=std::clamp(hero.pos.x-160,0,160);
                 // LS 201 y SC 49 vigilan el primer desplazamiento de cámara a la izquierda.
-                if(house.testing()&&!house.speaking()&&hero.pos.x<275)goal=std::max(0,hero.pos.x-160);
                 int old=screen.camera;
-                screen.camera+=std::clamp(goal-screen.camera,-6,6);
+                if(house.testing()&&!house.speaking()&&old==160)
+                    house.testCamera.step(screen.camera,hero.pos.x,hook::scene.background.width);
+                else{
+                    house.testCamera={};
+                    screen.camera+=std::clamp(goal-screen.camera,-6,6);
+                }
                 if(house.testing()&&screen.camera<old){
                     house.escape(screen.camera);pending=nullptr;food.usingItem=-1;
                     actions.selected=Verb::Walk;
@@ -3695,13 +3916,8 @@ public:
             if(busy)return;
         }
         if(office.active()){
-            for(int i=0;i<2;++i){
-                office.step(estateState,hero,screen,effects);
-                if(!office.active()){
-                    for(auto& text:estate::foyer::script.at("exit"))message(text);
-                    break;
-                }
-            }
+            office.step(estateState,hero,screen,effects);
+            if(!office.active())for(auto& text:estate::foyer::script.at("exit"))message(text);
             return;
         }
         if(location==Location::Mansion){
@@ -3746,12 +3962,12 @@ public:
             return;
         }
         if(vendor.active()){
-            vendor.step();
+            advanceVendor();
             town.citizen.step();
             town.citizen.pose=vendor.pages.empty()?0:vendor.pages.current().pose;
             return;
         }
-        if(!town.callTicks)town.citizen.pose=0;
+        if(!town.callTicks&&town.callCamera<0)town.citizen.pose=0;
         if(location==Location::Tent){
             if(show.step(hero,screen,town,food,purse,effects)){
                 arrive(Location::Clearing,clearing::approach621,{78,87});
@@ -3760,9 +3976,10 @@ public:
             return;
         }
         if(barTalk.active()){
-            if(location==Location::Bar&&!barTalk.memory.allTrials()&&!service.phase
-               &&barTalk.guest==tavern::Guest::Leaders)
-                service.waitForService(town,true);
+            if(location==Location::Bar&&!barTalk.memory.allTrials()&&barTalk.guest==tavern::Guest::Leaders){
+                if(service.phase)stepService(true);
+                else service.waitForService(town,true,true);
+            }
             barTalk.step();
             if(!barTalk.portrait())town.tick(location);
             updateBarPose();
@@ -3782,7 +3999,7 @@ public:
         }
         town.tick(location);
         if(location==Location::Bar&&service.crossing){
-            Service::walkStep(hero,hero.tick);
+            service.player.step(hero,bar::scene,Service::doorFloor());
             if(hero.path.empty())arrive(Location::Kitchen,galley::approach894,galley::approach894);
             return;
         }
@@ -3806,13 +4023,14 @@ public:
             }else if(pending&&pending->id==323&&service.behind()){
                 service.waitBehindCurtain();
             }else if(!service.waiting&&(service.phase||!service.waitForService(town,pending&&pending->id==323))){
-                service.watchTable(hero.pos,town);
-                service.step();
-                if(!service.phase&&!service.delay&&!service.open&&service.elapsed)service.start(town);
+                stepService();
             }
         }
         if(town.busy()){
-            if(town.transition(hero,screen)){
+            auto route=town.transition(hero,screen);
+            if(route==StreetAccess::ExitSteps){
+                arrive(Location::HighStreet,high::approach442,{750,128});
+            }else if(route==StreetAccess::ExitArch){
                 if(town.checkedClock&&town.clockVisits<2)++town.clockVisits;
                 town.checkedClock=false;
                 if(!interceptDock(true))arrive(Location::Dock,dock::approach436,{992,114});
@@ -3855,21 +4073,23 @@ public:
             }
             return;
         }
-        int areaId=nearest(room().map,hero.pos).area;
         if(location==Location::Island){
-            if(road.nameTicks>0)--road.nameTicks;
-            hero.step(1,1);
+            housePath.path.step(hero,room());
             if(!pending||!hero.path.empty())road.travel(hero,purse.balance,training.record,shop.mintUnlocked,shop.mintBought);
             if(road.active())return;
-            if(!toll.paid&&distance2(hero.pos,island::approach869)<=4){enterBridge(false);return;}
+            // LS 200 mide la mayor separación por eje, incluido el punto diagonal.
+            if(!toll.paid&&std::max(std::abs(hero.pos.x-island::approach869.x),
+                                   std::abs(hero.pos.y-island::approach869.y))<=2){
+                enterBridge(false);return;
+            }
+            road.stepCaption(training.record);
         }else if(location==Location::Lookout)moveLookout();
-        else if(location==Location::Bar)Service::walkStep(hero,hero.tick);
-        else if(location==Location::HighStreet)hero.step(8,4);
+        else if(location==Location::Bar)service.player.step(hero,bar::scene);
+        else if(location==Location::HighStreet)highArch.path.step(hero,room());
+        else if(location==Location::Street)town.path.step(hero,room());
         else if(location==Location::Dock)dockPath.step(hero,room());
         else if(location==Location::Clearing){
-            clearing::walk(hero,areaId);
-            if(clearing::enterBend(areaId,hero.pos)){
-                hero.path.clear();
+            if(circusPath.step(hero)){
                 pending=nullptr;pendingAction=Verb::Walk;
                 actions.selected=Verb::Walk;
                 food.usingItem=-1;usingSpade=false;
@@ -3895,10 +4115,13 @@ public:
             clearingCamera=clearing::cameraTarget(hero.pos.x,clearingCamera);
             if(hero.pos.x<228)circusDiscovered=true;
             screen.camera+=std::clamp(clearingCamera-screen.camera,-6,6);
-        }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::HighStreet||location==Location::Master||location==Location::Street||location==Location::Bar){
+        }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::Master||location==Location::Bar){
             int goal=location==Location::Bar?(hero.pos.x<320?0:320):std::clamp(hero.pos.x-160,0,room().background.width-320);
-            if(location==Location::HighStreet)goal=highArch.camera(hero.pos.x);
             screen.camera+=std::clamp(goal-screen.camera,-6,6);
+            if(location==Location::Shipyard&&yard.waitCoins&&yard.machineReady(screen.camera,hero.pos.x)){
+                yard.waitCoins=false;
+                message(shipyard::lines.at("machineCoins").front());
+            }
         }
     }
     // EX 53 desactiva LS 202 al dejar la sala. El retrato de Elaine
@@ -3910,14 +4133,20 @@ public:
     template<class DrawHero>
     void drawTownActors(const Room& current,bool egoTalking,DrawHero drawHero){
         // EN 34/35, LS 200 de la calle baja y SC 47/64.
-        enum {Player=1,Rat=2,Citizen=3,Stan=3,Otis=4,Cook=6,Gull=7,Attendant=8,Gang=10,Shopkeeper=11};
+        enum {Player=1,Rat=2,Citizen=3,Leaders=3,Stan=3,Otis=4,Cook=6,Gull=7,Attendant=8,Gang=10,Shopkeeper=11};
         isla::ActorOrder order;
         if(town.passage<2||town.passage>=20)order.add(Player,hero.pos.y);
         bool attendant=location==Location::HighStreet&&barTalk.memory.allTrials();
         if(location==Location::Dock){
             if(dockPasser.visible())order.add(FootTraffic::firstActor,dockPasser.walker.actor.pos.y);
         }else if(location==Location::Bar){
-            if(service.phase&&!barTalk.memory.allTrials())order.add(Cook,service.cook.pos.y);
+            // LS 204 y 205. Los líderes y el cocinero sentado también son
+            // actores. La mesa se puede rodear por ambos pasillos.
+            if(barTalk.memory.allTrials())order.add(Cook,seated.pos.y);
+            else{
+                order.add(Leaders,town.pirates.pos.y);
+                if(service.phase)order.add(Cook,service.cook.pos.y);
+            }
         }else if(location==Location::Kitchen){
             if(food.birdVisible())order.add(Gull,food.bird.pos.y);
         }else if(location==Location::Store){
@@ -3937,6 +4166,9 @@ public:
             order.add(Shopkeeper,trail.guide.pos.y);
         order.each([&](int id){
             if(id==Player)drawHero();
+            else if(location==Location::Bar&&id==Leaders)town.pirates.render(screen,0,255,0);
+            else if(location==Location::Bar&&id==Cook&&barTalk.memory.allTrials())
+                seated.render(screen,0,255,0,!cookTalk.pages.empty()&&cookTalk.pages.current().pose==6);
             else if(location==Location::Kitchen&&id==Gull)food.bird.render(screen,0,255,0);
             else if(location==Location::Store&&id==Shopkeeper)shop.drawKeeper(screen);
             else if(location==Location::Shipyard&&id==Stan)yard.drawStan(screen);
@@ -3947,8 +4179,9 @@ public:
             else if(id==Shopkeeper)trail.draw(screen,current,int(location));
             else if(location==Location::Bar&&id==Cook){
                 const auto& map=Service::doorFloor();
-                const auto zone=nearest(map,service.cook.pos).area;
-                service.cook.render(screen,0,255,map.areas.at(zone).depth);
+                const auto zone=service.cookPath.trail.current>=0&&service.phase!=4?
+                    service.cookPath.trail.current:nearest(map,service.cook.pos).area;
+                service.cook.render(screen,0,255,service.phase==4?0:map.areas.at(zone).depth);
             }
             else if(location==Location::Dock)dockPasser.draw(screen,current);
             else if(attendant)highArch.draw(screen,!reservation.pages.empty()&&!egoTalking);
@@ -3956,6 +4189,10 @@ public:
         });
     }
     void draw(){
+        drawScene();
+        if(activePortrait&&!crossing.reduceFlashes)portraitReveal.cover(screen,144);
+    }
+    void drawScene(){
         if(encounter.busy()){encounter.draw(screen,hero,actions.cursor.y);return;}
         if(onIsland()){
             auto bag=islandBag();
@@ -3990,13 +4227,14 @@ public:
             if(!crossing.hidesVerbs())drawPanel();
             return;
         }
+        if(supplies.recipeBlack||vendor.black){screen.pixels.fill(0xff000000);return;}
         if(supplies.reading){supplies.scroll(screen);return;}
         if(voyage.active()){voyage.draw(screen);if(!voyage.options().empty())drawPanel();return;}
         if(plunge.active()){plunge.draw(screen,actions);drawPanel();return;}
         if(carla.fullScreen()){carla.draw(screen,actions.cursor,training.record);return;}
         if(visitAtHouse.indoors()){visitAtHouse.interior(screen);return;}
-        if(visitAtHouse.phase==store::Visit::Leaving)screen.camera=128;
-        else if(location==Location::Master&&!visitAtHouse.active())screen.camera=std::clamp(hero.pos.x-160,0,144);
+        if(visitAtHouse.fixedCamera())screen.camera=128;
+        else if(location==Location::Master&&!visitAtHouse.blocking())screen.camera=std::clamp(hero.pos.x-160,0,144);
         if(road.active()){road.draw(screen,actions.cursor,training.record);return;}
         if(training.active()){training.draw(screen,hero);drawPanel();return;}
         if(excavation.active()){excavation.draw(screen);return;}
@@ -4042,8 +4280,9 @@ public:
             if(cabin.door)screen.tile(departure::deck::img261,{88,32},0);
             if(!stew.seen)screen.tile(departure::deck::img263,{304,32},0);
             departure::restingCrew(screen,hero.tick);
-            int fuseFrame=!supplies.fuse?-1:!supplies.burning?0:supplies.burning<=departure::CannonTiming::spark?1:2;
-            departure::drawCannon(screen,fuseFrame,supplies.blast,supplies.launch,supplies.burning-1);
+            int age=supplies.fuseAge();
+            int fuseFrame=!supplies.fuse?-1:!age?0:age<=departure::CannonTiming::spark?1:2;
+            departure::drawCannon(screen,fuseFrame,supplies.blast,supplies.launch,age-1);
         }
         if(location==Location::Mansion)estateState.drawDogs(screen);
         if(location==Location::Foyer)estateState.drawFoyer(screen);
@@ -4072,7 +4311,7 @@ public:
         }
         if(location==Location::Island){
             if(housePath.moving())hero.render(screen,0,255,false,false,&island::traveller);
-            else island::render(screen,hero,actions.cursor,circusDiscovered,road.nameTicks,housePath.discovered||carla.met,
+            else island::render(screen,hero,actions.cursor,circusDiscovered,road.visibleTitle(),housePath.discovered||carla.met,
                                 shipyardDiscovered||yard.met,road.hit(actions.cursor)<0);
             road.drawMap(screen,actions.cursor);
             trail.draw(screen,current,int(location));
@@ -4083,7 +4322,10 @@ public:
             return;
         }
         const auto& floor=location==Location::Bar&&service.crossing?Service::doorFloor():current.map;
-        int zone=location==Location::Dock?dockPath.area(hero,current):nearest(floor,hero.pos).area;
+        int zone=location==Location::Dock?dockPath.area(hero,current):
+                 location==Location::Clearing?circusPath.area(hero):
+                 location==Location::HighStreet?highArch.path.area(hero,current):
+                 location==Location::Street?town.path.area(hero,current):nearest(floor,hero.pos).area;
         auto& area=floor.areas.at(zone);
         bool hasText=!talk.pages.empty()&&(!followsHero()||!followCamera.moved);
         bool egoTalking=(!pirates.pages.empty()&&pirates.pages.current().voice==Voice::Player)||
@@ -4103,7 +4345,6 @@ public:
         else if(location==Location::Bar){
             town.barView(screen,doorOpen,service.open,barTalk.memory.allTrials());
             if(barTalk.memory.allTrials()){
-                seated.render(screen,0,255,!cookTalk.pages.empty()&&cookTalk.pages.current().pose==6);
                 for(int id=373;id<=377;++id)if(prison.mugs.available(id,true))Town::tile(screen,bar::scene,bar::tiles,id);
             }
         }
@@ -4123,20 +4364,28 @@ public:
         if(!prison.pages.empty())egoTalking=prison.pages.current().voice==Voice::Player;
         if(!shop.pages.empty())egoTalking=shop.pages.current().voice==Voice::Player;
         auto drawHero=[&]{
+            if(vendor.holdingMap||vendor.unfold){
+                auto reading=hero;
+                if(vendor.poseMap(reading)){
+                    reading.render(screen,0,scale,area.depth,false,&pier::reader);
+                    return;
+                }
+            }
             if(hasText&&talk.pages.current().pose==940){
                 auto reading=hero;
                 reading.facing=Right;reading.pose=6;
                 reading.render(screen,0,scale,area.depth,false,&pier::reader);
-            }else if(town.archStep)hero.render(screen,0,std::clamp(18+4*(460-hero.pos.x),18,110),false);
+            }else if(town.access.route!=StreetAccess::None)hero.render(screen,0,town.access.scale,false);
             else if(town.passage>=2&&town.passage<20){} // Fuera de vista entre las puertas.
             else if(pole.moving()&&!pole.onTop())hero.render(screen,0,pole.scale(),false,false,pole.phase==shore::Pole::Phase::Slide?&shore::pulley:&shore::ladder);
             else if(estateState.phase==estate::Estate::Phase::Feed&&estateState.tick<estate::Estate::meal){
                 Actor actor=hero;
                 actor.pose=estateState.tick<estate::Estate::release?6:7;
-                actor.tick=(estateState.tick-(actor.pose==7?estate::Estate::release:0))/2*5;
+                actor.tick=(estateState.tick-(actor.pose==7?estate::Estate::release:0))/ScriptClock::cycles(1)*5;
                 actor.render(screen,0,scale,false,false,&estate::thrower);
             }else if(location==Location::Bridge&&toll.offerTicks){
-                auto giving=hero;giving.pose=10;giving.tick=(8-toll.offerTicks)/2*5;
+                auto giving=hero;giving.pose=10;
+                giving.tick=(toll.offerDuration-toll.offerTicks)/toll.cycle*5;
                 giving.render(screen,0,scale,area.depth);
             }else if(location==Location::Jail&&prison.pouring())prison.drawPour(screen,hero,scale);
             else if(supplies.launch>0){} // El traje 80 sustituye al protagonista.
@@ -4203,7 +4452,7 @@ public:
         }
         if(location==Location::Street&&town.callTicks&&!vendor.active()&&talk.pages.empty())
             screen.speech(U"¡Braaak!",312-screen.camera,70,10);
-        if(!vendor.pages.empty()){
+        if(!vendor.pages.empty()&&!vendor.mapMoving()){
             auto& line=vendor.pages.current();
             bool player=line.voice==Voice::Player;
             auto at=player?hero.pos:town.citizen.pos;

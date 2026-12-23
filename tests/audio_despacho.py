@@ -59,9 +59,9 @@ with sync_playwright() as pw:
     silence()
     # La cámara está a x=10. Atravesar la puerta del despacho en (178,76).
     click(168,76)
-    # Enter, Patrol, Speak y Follow suman 413 pasos de 60 Hz. Detectar
-    # la señal sin dar por supuesto que los fotogramas llegan a tiempo.
-    page.wait_for_timeout(5900)
+    # La traza de prueba_escenas alcanza LS 207/208 en el paso 327.
+    # Dejar pasar los sonidos 2 y 3 de la puerta antes de medir el ruido.
+    page.wait_for_timeout(10800)
     peak=page.wait_for_function('()=>{const p=window.peak();return p>.0001?p:0}',polling=12,timeout=14000)
     print('Pico durante LS 208',peak.json_value(),flush=True)
     page.keyboard.press('Escape')

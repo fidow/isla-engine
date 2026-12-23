@@ -107,28 +107,28 @@ struct CrackPuzzle {
             return false;
         }
         if(phase==Tie){
-            if(frame==23){
+            if(frame==isla::ScriptClock::cycles(23)){
                 (level?second:first)=selected;
                 held&=~selected;selected=0;
                 hero.pose=7;hero.tick=0;
             }
-            if(frame>=40){hero.pose=0;phase=Idle;}
+            if(frame>=isla::ScriptClock::cycles(40)){hero.pose=0;phase=Idle;}
             return false;
         }
         if(phase==Ascend||phase==Descend){
             bool down=phase==Descend;
-            if(frame==5){
+            if(frame==isla::ScriptClock::cycles(5)){
                 if(!down){
                     hero.pos=level==2?crack::approach255:crack::approach254;
                     --level;hero.pos=nearest(floorMap(level),hero.pos).point;
                 }
                 hero.facing=Front;hero.pose=down?9:11;hero.tick=0;
             }
-            if(frame==(down?23:22)){
+            if(frame==isla::ScriptClock::cycles(down?23:22)){
                 if(down){++level;hero.pos=nearest(floorMap(level),level==1?Point{127,89}:Point{146,63}).point;}
                 hero.pose=10;hero.tick=0;
             }
-            if(frame>=(down?30:29)){hero.pose=0;walk(hero);}
+            if(frame>=isla::ScriptClock::cycles(down?30:29)){hero.pose=0;walk(hero);}
             return false;
         }
         if(!hero.path.empty())return false;
@@ -178,7 +178,11 @@ struct CrackPuzzle {
         if(second)s.tile(crack::img255,{136,64},0);
         if(oars||equipped)s.tile(crack::img253,{176,48},0);
         int scale=crack::scene.map.areas.at(level?level+4:0).scale;
-        hero.render(s,0,scale,level==2,!text.empty(),&climber);
+        if(phase==Tie||phase==Descend||phase==Ascend){
+            Actor moving=hero;
+            moving.tick=5*(hero.tick/isla::ScriptClock::cycles(1));
+            moving.render(s,0,scale,level==2,false,&climber);
+        }else hero.render(s,0,scale,level==2,!text.empty(),&climber);
         if(!text.empty())s.speech(text.current().text,hero.pos.x,hero.pos.y-36,15);
         else if(!busy()){
             auto obj=hit(actions.cursor);

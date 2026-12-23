@@ -615,7 +615,8 @@ int main(int argc,char** argv){
         CHECK(!start->speaker&&start->line.empty()&&start->hero.path.empty());
         CHECK(start->music()==&chapterMusic&&saveGame(*start).empty());
         start->skip();
-        run(*start,392);
+        // LS 202 acelera las zonas 0–5. La marcha de entrada ocupa 86 ciclos.
+        run(*start,86*3-1);
         CHECK(!start->hero.path.empty());
         start->step();
         CHECK(start->hero.path.empty());
@@ -630,8 +631,8 @@ int main(int argc,char** argv){
     CHECK(game.location==Location::Chapter);
     game.draw();
     CHECK(game.music()==&chapterMusic);
-    CHECK(game.chapterTicks==321);
-    run(game,320);
+    CHECK(game.chapterTicks==276);
+    run(game,275);
     CHECK(game.location==Location::Chapter&&game.music()==&chapterMusic);
     game.step();
     CHECK(game.location==Location::Dock);

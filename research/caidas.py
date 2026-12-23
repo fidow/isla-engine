@@ -58,7 +58,9 @@ timer=check(123,'Costume(95)','animateCostume(9,6)','breakHere()','breakHere()',
       'animateCostume(9,9)','delay(180)','startScript(124,[])')
 assert 'WaitForMessage' not in timer and timer.count('breakHere()')==2
 assert re.findall(r'delay\((\d+)\)',timer)==['180']*3
-assert [2+n*180//2 for n in range(4)]==[2,92,182,272]
+# 07155–07163 espera hasta que el contador sea negativo. Cada ciclo normal
+# ocupa tres pasos. tiempos_final.py mide los cuatro instantes en el ejecutable.
+assert [3*(2+n*(180//6+1)) for n in range(4)]==[6,99,192,285]
 for room,target in [(59,907),(59,924),(32,935),(43,939),(83,936)]:
     look=paths[room,f'OC_{target:04d}'].read_text('latin1')
     assert 'printEgo(' in look and 'stopScript(123)' not in look
@@ -197,4 +199,4 @@ costume_tracks(102,59,{6:(True,[0]),26:(False,[0,1,2,3]),30:(False,[3,3,3,4,4,5,
                        34:(False,[6,6,6,7,7,6,8,9,9,9,10,11])})
 arrival=costume_tracks(93,59,{26:(False,['counter',0,1,2,3,4,5,4]+[5]*12)})
 assert arrival[26][1]==dict(loop=False,frames=['counter']*13+[6,7,8,9,9,9,10])
-print('Cinco vuelos, 40 pasos de restos, 272 pasos de reacción, cuatro destinos y seis trajes verificados')
+print('Cinco vuelos, 40 ciclos de restos, 285 pasos de reacción, cuatro destinos y seis trajes verificados')

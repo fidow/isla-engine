@@ -12,7 +12,9 @@ struct BoulderShot {
                  Lift, Carry, Announce, Place, Comment };
     Phase phase=Idle;
     int tick=0,aim=2;
-    unsigned seed=11203;
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
+    static constexpr int pause=isla::ScriptClock::delay(30);
+    isla::RoomWalk carry;
     bool busy()const{return phase!=Idle;}
     void enter(Phase next){phase=next;tick=0;}
     void act(int id,Verb order,Actor& hero,Dialogue& text,int angle){
@@ -49,53 +51,55 @@ struct BoulderShot {
     }
     // LS 200. El motor avanza el diálogo por separado. Solo el primer
     // impacto en el platanero comunica la caída del racimo a la playa.
-    bool step(Actor& hero,Dialogue& text,bool& sunk,bool fruitAlready){
+    bool step(Actor& hero,Dialogue& text,bool& sunk,bool fruitAlready,isla::ScriptRandom* random=nullptr){
         sound=0;
         if(!busy())return false;
         ++tick;
         switch(phase){
         case Drop:
-            if(tick==15)sound=44;
-            if(tick==30)enter(Bounce);
+            if(tick==pause)sound=44;
+            if(tick==2*pause)enter(Bounce);
             break;
         case Bounce:
-            if(tick==22){sound=44;enter(Launch);}
+            // LS 200 comprueba el fin del guion hijo un ciclo después.
+            if(tick==23*cycle){sound=44;enter(Launch);}
             break;
         case Launch:
-            if(tick==15){sound=45;enter(Rise);}
+            if(tick==pause){sound=45;enter(Rise);}
             break;
         case Rise:
-            // LS 201 activa el bit 163 un paso antes de salir. El segundo
-            // tramo toma el mismo actor en el vértice, con escala propia.
-            if(startX()+8*(tick+1)>apexX())enter(Fall);
+            // LS 200 ve el bit 163 al ciclo siguiente. El vértice puede
+            // repetirse si la subida termina exactamente allí.
+            if(startX()+8*(tick/cycle)>apexX())enter(Fall);
             break;
         case Fall:
-            if(apexX()+tick>endX())impact(text,sunk,fruitAlready);
+            if(apexX()+tick/cycle>endX()+1)impact(text,sunk,fruitAlready);
             break;
         case Shake:
-            if(tick==3){
+            if(tick==3*cycle){
                 CrackPuzzle::say(text,"shotTree");
                 enter(Comment);
                 return true;
             }
             break;
         case Sink:
-            if(tick==31){CrackPuzzle::say(text,"shotShip");enter(Comment);}
+            if(tick==isla::ScriptClock::cycles(31)){CrackPuzzle::say(text,"shotShip");enter(Comment);}
             break;
         case Splash:
-            if(tick==8)enter(Idle);
+            if(tick==isla::ScriptClock::cycles(8))enter(Idle);
             break;
         // LS 203. El montón no se agota y el comentario solo se oye una vez.
         case Lift:
             ++hero.tick;
-            if(tick==6){
-                hero.walk(summit::scene.map,summit::approach126);
+            if(tick==6*cycle){
+                carry.reset(hero,summit::scene);
+                carry.go(hero,summit::scene,summit::approach126,Right);
                 enter(Carry);
             }
             break;
         case Carry:
-            hero.step(8,2);
-            if(!hero.path.empty())break;
+            carry.step(hero,summit::scene);
+            if(carry.moving(hero))break;
             hero.facing=Right;
             if(!placed){
                 placed=true;
@@ -109,9 +113,9 @@ struct BoulderShot {
             break;
         case Place:
             ++hero.tick;
-            if(tick==3){
+            if(tick==3*cycle){
                 hero.pose=hero.tick=0;
-                rock=123+isla::drawSeeded(seed,3);
+                rock=123+(random?(*random)(3):0);
                 enter(Idle);
             }
             break;
@@ -120,6 +124,24 @@ struct BoulderShot {
         }
         return false;
     }
+    struct FlightFrame {Point pos;int scale;};
+    FlightFrame trajectory()const{
+        int step=tick/cycle;
+        if(phase==Bounce){
+            int n=step<10?9-step:std::clamp(step-11,0,10);
+            return {{210,95+n*(n+1)/2},255};
+        }
+        bool up=phase==Rise;
+        int x=up?startX()+8*step:apexX()+step;
+        if(x>endX())return {{},0};
+        int delta=x-apexX();
+        int divisor=up?5+2*aim:(12-aim)/2;
+        return {{x,4+4*aim+delta*delta/2/divisor},std::max(16,up?255-37*step:70-5*step)};
+    }
+    Actor impactActor()const{
+        int age=5*(tick/isla::ScriptClock::cycles(1));
+        return {phase==Sink?sinkingShip:splashStan,{244,43},Front,{},age,phase==Sink?2:6};
+    }
     void draw(Screen& s,bool sunk)const{
         auto layer=[&](int id){
             const auto& [pixels,at]=summit::layers.at(id);
@@ -127,25 +149,15 @@ struct BoulderShot {
         };
         if(used)layer(rock?rock:126);
         if(sunk)layer(952);
-        if(phase==Bounce){
-            // LS 202. Diez ascensos, dos esperas y diez descensos.
-            int n=tick<10?9-tick:std::max(0,tick-11);
-            int y=95+n*(n+1)/2;
-            Actor{damDebris,{210,y},Front,{},0,2}.render(s,0,255,false);
-        }else if(phase==Rise||phase==Fall){
-            bool up=phase==Rise;
-            int x=up?startX()+8*tick:apexX()+tick;
-            int delta=x-apexX();
-            int divisor=up?5+2*aim:(12-aim)/2;
-            int y=4+4*aim+delta*delta/2/divisor;
-            int scale=std::max(16,up?255-37*tick:70-5*tick);
-            Actor{damDebris,{x,y},Front}.render(s,0,scale,false);
+        if(phase==Bounce||phase==Rise||phase==Fall){
+            auto [position,scale]=trajectory();
+            if(scale)Actor{damDebris,position,Front,{},0,phase==Bounce?2:0}.render(s,0,scale,false);
         }else if(phase==Sink||phase==Splash){
-            Actor{phase==Sink?sinkingShip:splashStan,{244,43},Front,{},tick*5,phase==Sink?2:6}.render(s,0,255,false);
+            impactActor().render(s,0,255,false);
         }else if(phase==Shake){
             auto first=s.pixels.begin(),last=first+144*Screen::width;
             int shift=2*Screen::width;
-            if(tick==1)std::copy(first+shift,last,first);
+            if(tick/cycle==1)std::copy(first+shift,last,first);
             else std::copy_backward(first,last-shift,last);
         }
     }

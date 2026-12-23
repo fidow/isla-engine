@@ -1,5 +1,7 @@
 # Los cinco plátanos
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#mono-y-marcha).
+
 Desde la raíz, `python research/platanos.py` comprueba las cabeceras de los
 objetos, los guiones de recogida y entrega y los textos de
 [`playa.json`](../game/dialogues/playa.json). Lee los listados de

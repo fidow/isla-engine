@@ -23,6 +23,7 @@ inline void writeRoad(std::ostream& out,const Encounter& road,bool onMap){
         for(auto p:a.path)out<<':'<<p.x<<':'<<p.y;
     }
     if(road.nameTicks)out<<"/N:"<<road.nameTicks;
+    if(road.mapTicks!=Encounter::titleStart)out<<"/C:"<<road.mapTicks;
 }
 
 inline bool readRoad(std::istream& in,Encounter& road,bool onMap,bool trained){
@@ -61,10 +62,10 @@ inline bool readRoad(std::istream& in,Encounter& road,bool onMap,bool trained){
     for(int i=0;i<count;++i){
         auto& t=saved[i];
         int size;
-        if(!number(t.wait,0,63)||!number(t.name,0,3)||!number(t.color,3,14)
+        if(!number(t.wait,0,Encounter::travellerWait(4))||!number(t.name,0,3)||!number(t.color,3,14)
            ||(t.color!=3&&t.color!=9&&t.color!=12&&t.color!=14)
            ||!point(t.pos)||!number(t.facing,0,3)
-           ||!number(t.tick,0,maxPoints*std::max(map.width,map.height))
+           ||!number(t.tick,0,isla::ScriptClock::cycles(maxPoints*std::max(map.width,map.height)))
            ||!number(size,0,maxPoints)||(t.wait&&size))return false;
         Point previous=t.pos;
         for(int j=0;j<size;++j){
@@ -74,10 +75,20 @@ inline bool readRoad(std::istream& in,Encounter& road,bool onMap,bool trained){
             previous=p;
         }
     }
-    int caption=0;
+    // Antes de /C el reloj se reanuda en el comienzo de un ciclo, sin
+    // consumir sorteos ni repetir el retardo inicial del nombre.
+    int caption=0,clock=Encounter::titleStart;
     if(onMap&&!in.eof()&&in.peek()=='/'){
         in.get();
-        if(in.get()!='N'||!number(caption,1,Encounter::captionDuration))return false;
+        bool hasClock=in.peek()=='C';
+        if(!hasClock){
+            if(in.get()!='N'||!number(caption,1,Encounter::captionDuration))return false;
+            if(!in.eof()&&in.peek()=='/'){in.get();hasClock=true;}
+        }
+        if(hasClock){
+            if(in.get()!='C'||!number(clock,0,Encounter::titleStart+Encounter::cycle-1))return false;
+            if(clock<Encounter::titleStart&&caption!=Encounter::captionDuration)return false;
+        }
     }
     if(!in.eof()){
         int next=in.peek();
@@ -85,7 +96,7 @@ inline bool readRoad(std::istream& in,Encounter& road,bool onMap,bool trained){
     }
 
     road.visits=visits;road.meetings=meetings;road.opponent=opponent;road.askedSpeech=asked!=0;
-    road.nameTicks=caption;
+    road.nameTicks=caption;road.mapTicks=clock;
     road.trained=trained;road.count=count;road.following=-1;
     for(int i=0;i<count;++i){
         auto& t=road.walkers[i];

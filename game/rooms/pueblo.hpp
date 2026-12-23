@@ -1,7 +1,9 @@
 #pragma once
 #include "engine/core/random.hpp"
+#include "engine/graphics/camera.hpp"
 #include "game/rooms/isla.hpp"
 #include "game/rooms/transeuntes.hpp"
+#include "game/rooms/accesos_calle.hpp"
 namespace lookout {
 struct Town {
     FootTraffic traffic;
@@ -27,9 +29,10 @@ struct Town {
     int clockVisits=0;
     // LS 201. Reloj independiente para no cambiar las rutas de los peatones.
     unsigned callSeed=350201;
-    int callDelay=0,callCamera=-1,callTicks=0;
+    int callDelay=0,callCamera=-1,callTicks=0,callWait=0;
     void resetCall(){
-        callDelay=(801+isla::drawSeeded(callSeed,201))/2;
+        callDelay=isla::ScriptClock::delay(800+isla::drawSeeded(callSeed,201));
+        callWait=0;
         callCamera=-1;
         callTicks=0;
         citizen.pose=0;
@@ -44,15 +47,16 @@ struct Town {
             return;
         }
         if(callCamera>=0){
+            if(callWait&&--callWait)return;
             if(camera!=callCamera){resetCall();return;}
-            if(message)return;
-            callTicks=10;
             citizen.pose=9;
+            if(message)return;
+            callTicks=isla::ScriptClock::cycles(10);
             return;
         }
         if(!callDelay){resetCall();return;}
         if(!--callDelay){
-            if(camera>20)callCamera=camera;
+            if(camera>20){callCamera=camera;callWait=isla::ScriptClock::cycles(1);}
             else resetCall();
         }
     }
@@ -70,43 +74,60 @@ struct Town {
             exits[index]=dest;
         }
     }
-    int passage=0,source=0,target=0,archStep=0;
-    bool busy()const{return passage||archStep;}
+    StreetAccess access;
+    isla::RoomWalk path;
+    int passage=0,source=0,target=0;
+    int passageTicks=0,panTarget=0;
+    bool busy()const{return passage||access.route!=StreetAccess::None;}
     void through(int id){
         shuffle();
         source=id;
         target=453+exits[id-453];
         passage=1;
+        passageTicks=0;
     }
     static Point approach(int id){
         for(auto& obj:street::scene.objects)if(obj.id==id)return obj.approach;
         return {};
     }
-    void enter(){archStep=1;checkedClock=false;}
-    void leave(){archStep=-1;}
-    bool transition(Actor& hero,Screen& screen){
-        if(archStep){
-            int i=archStep>0?archStep-1:24+archStep;
-            hero.pos={460-i,108};
-            hero.facing=archStep>0?Left:Right;
-            ++hero.tick;
-            if(archStep==-24){archStep=0;return true;}
-            if(archStep==24){
-                archStep=0;
-                hero.walk(street::walkmap,{413,131});
-            }else archStep+=archStep>0?1:-1;
+    void enter(Actor& hero,bool steps=false){
+        access.begin(steps?StreetAccess::EnterSteps:StreetAccess::EnterArch,hero);
+        checkedClock=false;
+    }
+    StreetAccess::Route transition(Actor& hero,Screen& screen){
+        if(access.route!=StreetAccess::None){
+            auto route=access.route;
+            if(!access.step(hero))return StreetAccess::None;
+            if(route==StreetAccess::ExitArch||route==StreetAccess::ExitSteps)return route;
+            path.reset(hero,street::scene);
+            path.go(hero,street::scene,route==StreetAccess::EnterArch?Point{413,131}:Point{160,116});
         }else if(passage){
+            // LS 207. Solo se centra el destino si dista al menos 100 píxeles
+            // del centro actual. La espera y el barrido transcurren a la vez.
+            constexpr int cycle=isla::ScriptClock::cycles(1);
             auto dest=approach(target);
-            int camera=std::clamp(dest.x-160,0,street::background.width-320);
-            if(passage>=4)screen.camera+=std::clamp(camera-screen.camera,-8,8);
-            if(passage>=19&&screen.camera!=camera)return false;
-            if(passage==20){
+            ++passageTicks;
+            if(passage==1&&passageTicks==cycle)passage=2;
+            if(passage==2&&passageTicks==3*cycle){
+                passage=4;
+                passageTicks=0;
+                panTarget=std::abs(screen.camera+160-dest.x)>=100?
+                    isla::FollowCamera::initial(dest.x,street::background.width):screen.camera;
+            }
+            if(passage==4&&isla::FollowCamera::pan(screen.camera,panTarget,passageTicks)
+               &&passageTicks>=isla::ScriptClock::delay(30)){
+                passage=19;
+                passageTicks=0;
+            }
+            if(passage==19&&passageTicks==cycle){
+                passage=20;
                 hero.pos=nearest(street::walkmap,dest).point;
                 hero.facing=Front;
+                path.reset(hero,street::scene);
             }
-            if(++passage>22)passage=0;
+            if(passage==20&&passageTicks==2*cycle)passage=0;
         }
-        return false;
+        return StreetAccess::None;
     }
     static void tile(Screen& screen,const Room& room,const std::map<int,Bitmap>& tiles,int id){
         for(auto& obj:room.objects)if(obj.id==id){
@@ -165,7 +186,6 @@ struct Town {
         draw(370+cycle%3);
         constexpr int first=ScriptClock::delay(60),second=ScriptClock::delay(120);
         draw(std::max(0,pirates.tick-1)%(first+second)<first?369:368);
-        pirates.render(screen,0,255,false);
     }
     void streetObjects(Screen& screen)const{
         auto draw=[&](int id){tile(screen,street::scene,street::tiles,id);};

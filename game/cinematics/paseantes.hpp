@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/core/random.hpp"
+#include "engine/animation/walk.hpp"
 #include "game/rooms/vestuario.hpp"
 
 namespace lookout::pier {
@@ -10,6 +11,7 @@ struct Passers {
     Phase phase=Waiting;
     struct Walker {
         Actor actor{street::pedestrian,{},Front,{}};
+        WalkCycle walk;
         int variant=0,shirt=0,trousers=0,hair=0;
         void draw(Screen& screen)const{
             drawPasser(screen,actor,variant,shirt,trousers,hair,255,0);
@@ -17,7 +19,7 @@ struct Passers {
     };
     Walker a,b;
     unsigned seed=42;
-    int wait=90*30,line=0;
+    int wait=ScriptClock::delay(5400),line=0;
     Dialogue words;
     int random(int n){
         return isla::drawSeeded(seed,n);
@@ -43,6 +45,7 @@ struct Passers {
         bool crossed=a.actor.pos.x>30;
         a.actor.path={{crossed?355:-25,26}};
         b.actor.path={{crossed?-25:355,26}};
+        for(auto* w:{&a,&b})w->walk.redirect(w->actor,-1,false);
     }
     void interrupt(){
         if(phase==Waiting){phase=Done;return;}
@@ -55,7 +58,7 @@ struct Passers {
     void step(){
         if(phase==Done)return;
         if(phase==Waiting){if(!--wait)enter();return;}
-        a.actor.step();b.actor.step();
+        a.walk.step(a.actor);b.walk.step(b.actor);
         if(phase==Enter||phase==Leave){
             if(!a.actor.path.empty()||!b.actor.path.empty())return;
             if(phase==Leave){phase=Done;return;}
@@ -67,16 +70,15 @@ struct Passers {
         }
         words.step();
         if(!words.empty())return;
-        if(line==8){phase=Pause;wait=90;}
+        if(line==8){phase=Pause;wait=ScriptClock::delay(180);}
         else if(line==9)interrupt();
         else if(line==11)leave();
         else say(line+1);
     }
     int color()const{return line==9||line%2==0?13:11;}
-    void draw(Screen& screen)const{
-        if(phase==Waiting||phase==Done)return;
-        a.draw(screen);b.draw(screen);
-        if(!words.empty())screen.speech(words.current().text,160,20,color());
+    bool present()const{return phase!=Waiting&&phase!=Done;}
+    void drawText(Screen& screen)const{
+        if(!words.empty())screen.actorSpeech(words.current().text,{160,88},color());
     }
 };
 }

@@ -97,3 +97,5 @@ Cuando una sola acción entrega varios objetos, el orden también importa. En LF
 ## Control reproducible
 
 `python -B research/inventario_seis.py` compara SC 9 completo y los tramos relacionados de SC 1, 4, 17, 22 y 23 contra los discos de `MONKEY`. Comprueba los listados de los seis rótulos y las dimensiones de los glifos en `assets/fonts/1.json`. La entrega de eventos del intérprete se estudió en el código de referencia y queda fuera de ese control estático.
+
+[Uso de la tinta tras desembarcar y guardado de las respuestas del río](fidelidad/mar.md#r65-y-r69-tinta-en-tierra-y-pétalo-en-la-cocina).

@@ -1,6 +1,7 @@
 #pragma once
 #include "game/puzzles/grieta.hpp"
 #include "engine/core/random.hpp"
+#include "engine/animation/walk.hpp"
 
 namespace lookout::departure {
 // SC 45. Dos actores con destino propio y un reloj de tres pasos por ciclo.
@@ -9,6 +10,35 @@ struct SeaBirds {
     L previous=L::Jungle;
     Actor birds[2]={{gull,{},Front,{}},{gull,{},Front,{}}};
     ScriptRandom random;
+    struct Flight {
+        isla::Stride leg;
+        int elapsed=0;
+        void begin(Point p,Point goal){
+            leg.begin(p,goal,{1,1});
+            elapsed=0;
+        }
+        void step(Actor& bird){
+            // En un tramo de un solo paso WaitForActor retiene la pose
+            // hasta el siguiente ciclo, aunque ya se vea en la meta.
+            if(elapsed==1&&bird.pos==leg.to){bird.path.clear();return;}
+            bird.facing=isla::WalkCycle::turn(bird.facing,leg.velocity);
+            bird.pos=leg.advance(bird.pos);
+            ++elapsed;
+            if(elapsed>1&&bird.pos==leg.to)bird.path.clear();
+        }
+        bool restore(const Actor& bird,Point from,int cycles){
+            if(cycles<0||cycles>47||bird.path.size()!=1||bird.path.front()==from)return false;
+            auto to=bird.path.front();
+            if(std::abs(from.x-to.x)>45||std::abs(from.y-to.y)>5)return false;
+            begin(from,to);
+            for(;elapsed<cycles;++elapsed){
+                from=leg.advance(from);
+                if(from==to&&!(elapsed==0&&cycles==1))return false;
+            }
+            return from==bird.pos;
+        }
+    };
+    Flight flight[2];
     int clock=0;
     struct Bounds {
         int left,right,top,bottom;
@@ -32,6 +62,11 @@ struct SeaBirds {
             bird.path.clear();bird.pos={};bird.tick=0;bird.facing=Front;
         }
     }
+    void step(L room,const Actor& hero,ScriptRandom& shared){
+        if(limits(room))random=shared;
+        step(room,hero);
+        if(limits(room))shared=random;
+    }
     void step(L room,const Actor& hero){
         bool reset=previous!=room;
         if(reset){leave();previous=room;}
@@ -41,27 +76,29 @@ struct SeaBirds {
         clock=0;
         auto [left,right,top,bottom]=*bounds;
         int camera=std::clamp(hero.pos.x,160,findRoom(int(room))->background.width-160);
-        for(auto& bird:birds){
+        for(int i=0;i<2;++i){
+            auto& bird=birds[i];
             if(reset){
                 bird.pos={left+random(1+std::min(250,right-left)),top+random(1+bottom-top)};
             }else if(!bird.path.empty()){
-                bird.advance(1,1);
+                flight[i].step(bird);
                 if(!bird.path.empty())continue;
             }
-            Point next{bird.pos.x+random(51)-25,bird.pos.y+random(7)-3};
-            if(room!=L::River){
-                if(bird.pos.x-camera>100)next.x-=20;
-                if(bird.pos.x-camera< -100)next.x+=20;
-            }
-            if(next.x<left)next.x=left+10;
-            if(next.x>right)next.x=right-10;
-            if(next.y<top)next.y=top+5;
-            if(next.y>bottom)next.y=bottom-5;
-            int dx=next.x-bird.pos.x,dy=next.y-bird.pos.y;
-            if(dx||dy){
-                bird.facing=std::abs(dx)>=std::abs(dy)?(dx<0?Left:Right):(dy<0?Back:Front);
-                bird.path.push_back(next);
-            }
+            // Un destino idéntico no bloquea WaitForActor en 01AC.
+            Point next;
+            do{
+                next={bird.pos.x+random(51)-25,bird.pos.y+random(7)-3};
+                if(room!=L::River){
+                    if(bird.pos.x-camera>100)next.x-=20;
+                    if(bird.pos.x-camera< -100)next.x+=20;
+                }
+                if(next.x<left)next.x=left+10;
+                if(next.x>right)next.x=right-10;
+                if(next.y<top)next.y=top+5;
+                if(next.y>bottom)next.y=bottom-5;
+            }while(next==bird.pos);
+            flight[i].begin(bird.pos,next);
+            bird.path.push_back(next);
         }
     }
     void draw(Screen& s,L room)const{
@@ -71,6 +108,13 @@ struct SeaBirds {
 };
 
 struct SummitScene {
+    // LF 11 LS 205. El primer dibujo de 128 corresponde al paso 1.
+    static constexpr int cycle=isla::ScriptClock::cycles(1),stairDuration=3*cycle;
+    static constexpr int fallAt=1+4*cycle+isla::ScriptClock::delay(30)+isla::ScriptClock::delay(60);
+    static constexpr int windowAt=fallAt+15*cycle,buttonsAt=windowAt+isla::ScriptClock::delay(30);
+    static constexpr int bounceAt=buttonsAt+5*cycle+isla::ScriptClock::delay(180);
+    static constexpr int closeAt=bounceAt+(8+15+15)*cycle+isla::ScriptClock::delay(60);
+    static constexpr int speakerAt=closeAt+2*cycle;
     bool broken=false;
     int frame=0,stairTicks=0;
     bool busy()const{return frame||stairTicks;}
@@ -88,20 +132,21 @@ struct SummitScene {
         if(frame<0){
             hero.step(8,2);
             if(hero.path.empty()){frame=1;hero.facing=Front;}
-        }else if(++frame>=245)finish(hero,text);
+        }else if(++frame>=speakerAt)finish(hero,text);
         return true;
     }
     Point position(Point base)const{
-        if(frame<50)return base;
+        if(frame<fallAt)return base;
         auto sum=[](int n){return n*(n+1)/2;};
-        if(frame<=64)return {343,121+sum(frame-49)};
-        if(frame<=174)return {343,241};
-        if(frame<=182)return {343,241-15*(frame-174)};
-        if(frame<=197){
-            int remaining=198-frame;
+        if(frame<windowAt)return {343,121+sum(1+(frame-fallAt)/cycle)};
+        if(frame<bounceAt)return {343,241};
+        int step=(frame-bounceAt)/cycle;
+        if(step<8)return {343,241-15*(step+1)};
+        if(step<23){
+            int remaining=23-step;
             return {328+remaining,1+sum(remaining-1)};
         }
-        int n=std::min(15,frame-197);
+        int n=std::min(15,step-22);
         return {328-n,1+sum(n)};
     }
     void draw(Screen& s,const Actor& hero,bool talking)const{
@@ -109,15 +154,15 @@ struct SummitScene {
             auto& [pixels,at]=summit::layers.at(id);
             s.tile(pixels,at,0);
         };
-        if(broken||frame>0)paint(broken?131:std::min(131,127+frame));
+        if(broken||frame>0)paint(broken?131:std::min(131,128+(frame-1)/cycle));
         if(!frame)hero.render(s,0,140,false,talking);
         else{
             Actor falling=hero;
             falling.pos=position(hero.pos);
             falling.render(s,0,140,false);
-            if(frame>=65&&frame<243){
+            if(frame>=windowAt&&frame<closeAt){
                 paint(132);
-                if(frame>=80)paint(std::min(137,133+frame-80));
+                if(frame>=buttonsAt)paint(std::min(137,133+(frame-buttonsAt)/cycle));
             }
         }
     }

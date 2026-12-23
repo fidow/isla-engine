@@ -9,9 +9,14 @@ struct Seller {
     Menu menu=Menu::Closed;
     bool met=false,offered=false,owns=false,read=false,askedFile=false;
     bool hasCake=false;
-    bool viewing=false,opening=false;
+    bool viewing=false,opening=false,holdingMap=false;
+    // SC 120 y EN 63. Una cesión para girar si no mira a la izquierda,
+    // veinte con el traje 68, una en negro al cargar y cinco al recogerlo.
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
+    int mapTurn=0,unfold=0,fold=0,black=0;
+    bool mapMoving()const{return mapTurn||unfold||fold;}
     Dialogue pages;
-    bool active()const{return menu!=Menu::Closed||viewing;}
+    bool active()const{return menu!=Menu::Closed||viewing||mapMoving();}
     void say(Key key,int pose=3){
         for(const auto& text:lines.at(key))pages.say(pose?Voice::Other:Voice::Player,text,pose);
     }
@@ -63,26 +68,52 @@ struct Seller {
         offered=true;menu=Menu::Sale;
         say(business);say(buy,7);say(only,8);say(rare,6);say(veryRare,6);say(hundred,11);
     }
-    void inspect(Location loc){
+    void inspect(Location loc,isla::Actor& hero){
         if(!owns)return;
-        if(loc==Location::Bar||loc==Location::Shore){
-            say(loc==Location::Bar?Key::bar:Key::coast,0);
+        if(loc==Location::Bar||loc==Location::Shore||loc==Location::Shipyard||loc==Location::Fortune){
+            say(loc==Location::Bar?Key::bar:loc==Location::Shipyard?Key::dock:
+                loc==Location::Fortune?Key::shop:Key::coast,0);
             menu=Menu::Finish;return;
         }
-        if(read){viewing=true;return;}
+        if(hero.facing!=isla::Left){hero.facing=isla::Right;mapTurn=cycle;}
+        unfold=20*cycle;
+        if(read)return;
         read=true;opening=true;menu=Menu::Finish;
         say(Key::tricked,0);say(Key::lessons,0);
+    }
+    void revealMap(){
+        black=cycle;
+        viewing=true;
+    }
+    void closeMap(){
+        if(holdingMap)fold=5*cycle;
+        black=0;viewing=false;
+    }
+    void stepMap(){
+        if(mapTurn){--mapTurn;return;}
+        if(unfold){
+            if(!--unfold){holdingMap=true;if(!opening)revealMap();}
+        }else if(black)--black;
+        else if(fold&&!--fold)holdingMap=false;
+    }
+    bool poseMap(isla::Actor& actor)const{
+        if(mapTurn||(!unfold&&!holdingMap))return false;
+        actor.path.clear();actor.gesture={};
+        actor.pose=fold&&fold<=4*cycle?7:6;
+        int elapsed=actor.pose==7?4*cycle-fold:20*cycle-unfold;
+        actor.tick=5*(elapsed/cycle);
+        return true;
     }
     void step(){
         pages.step();
         if(pages.empty()&&menu==Menu::Finish){
             menu=Menu::Closed;
-            viewing=opening;
+            if(opening)revealMap();
             opening=false;
         }
     }
     void skip(){
-        if(viewing)viewing=false;
+        if(viewing)closeMap();
         else if(pages.empty())menu=Menu::Closed;
         else{pages.clear();step();}
     }

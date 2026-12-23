@@ -1,5 +1,7 @@
 # Del altar a los créditos
 
+[Interrupción de 927, persecución y turnos de reacción](fidelidad/finales.md#boda-vuelos-y-combate). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
+
 El código de game/cinematics/desenlace.hpp utiliza recursos generados desde los PNG y JSON del proyecto. Las claves de game/dialogues/desenlace.json conservan los desplazamientos de cada texto. No se consulta el ejecutable ni se ejecutan los guiones originales durante la partida.
 
 ## Conversación y cambio de escena
@@ -7,13 +9,13 @@ El código de game/cinematics/desenlace.hpp utiliza recursos generados desde los
 - Disco 3, LF_0045/RO/LS_0200, 08F5–0B14. Las cinco opciones visibles corresponden, por orden, a 120, 124, 122, 123 y 121. Los índices visibles no se pueden usar directamente como códigos internos.
 - 0B14–0E34 alterna tres contestaciones. Los bits 461 a 466 retiran réplicas y el contador local limita las rondas. En C++ el contador se obtiene del número de bits activos. Las ramas 0E37 y 10EF conservan las respuestas a las preguntas por la boda y el motivo para dejar vivir a Guybrush.
 - 12F7–1482 usa el traje 101. La salida común hasta 1598 utiliza los trajes 95 y 103 y termina en SC_0130.
-- LF_0078/SC_0130, 0005–00ED. Se pierde el objeto 783. SC_0131 escala los personajes en dos mitades de cada vuelo y SC_0144 muestra restos en paralelo. Se usan las coordenadas de 872 y 870 y los puntos intermedios (179,19) y (260,73). Las trayectorias y la selección de poses son aproximadas.
+- LF_0078/SC_0130, 0005–00ED. Se pierde el objeto 783. SC_0131 escala los personajes en dos mitades de cada vuelo y SC_0144 muestra restos en paralelo. Se usan las coordenadas de 872 y 870 y los puntos intermedios (179,19) y (260,73). La trayectoria se midió en SC 131. La sonda omite la elección aleatoria de las poses.
 
 ## Astillero
 
 - SC_0130, 014F–0504. Cámara en x=280. Trajes 117 y 118, objetos 907, 926 y 927. Stan entra por la derecha y el traje 93 de SC_0133 representa la llegada posterior. Los trajes 99 y 125 se superponen en la máquina.
 - SC_0126 devuelve el control en (297,106). SC_0122 vigila los desplazamientos y SC_0123 espera dos ciclos y tres tramos de 180 unidades. Los [reintentos y aterrizajes](caidas.md) de SC_0124 y SC_0125 usan 870, 871 y 872. SC_0132 se ejecuta en cada caída y SC_0133 interviene al cambiar de sala.
-- SC_0130, 01F2–020E. Los montones 926 y 927 aparecen tras romperse la máquina. Ambos OC, 0020–002B, desactivan el objeto y llaman a OC 497 con el verbo 250 y los argumentos [2,0]. Cada recogida abona dos doblones. El objeto 926 comparte la posición de uso de 907 con Guybrush en SC 126, 002B. El 927 exige moverse hasta (232,111). SC 122, 0001–0011, anula la orden al detectar movimiento y arranca SC 124. Se deduce que en esa posición no llega a ejecutarse el abono de 927. Falta validarlo en DOS. La prueba de depuración guarda y carga tras recoger 926, intenta repetir la operación y comprueba la interrupción al ir a por 927.
+- SC_0130, 01F2–020E. Los montones 926 y 927 aparecen tras romperse la máquina. Ambos OC, 0020–002B, desactivan el objeto y llaman a OC 497 con el verbo 250 y los argumentos [2,0]. Cada recogida abona dos doblones. El objeto 926 comparte la posición de uso de 907 con Guybrush en SC 126, 002B. El 927 exige moverse hasta (232,111). SC 122, 0001–0011, anula la orden al detectar movimiento y arranca SC 124. La [sonda de SC 2 y SC 122](tiempos_final.py) mide que la cancelación se impone en el mismo ciclo o el siguiente. Llegar a 927 requeriría once ciclos desde ese punto. La prueba de depuración guarda y carga tras recoger 926, intenta repetir la operación y comprueba la interrupción al ir a por 927.
 - Disco 4, LF_0059/RO/OC_0907 y OC_0924. La cerveza puede recogerse y examinarse. La combinación de 907 con 924 inicia SC_0129. La repetición usa el bit 537. Los tiempos, los efectos y las áreas táctiles son aproximados.
 - SC_0134 usa el mapa y la sala 10 para la vista aérea. SC_0148 inicia el reencuentro en la última sala del enfrentamiento y pasa a SC_0135. Los fondos que aparecen durante la secuencia son vistas de la misma escena. El guardado distingue el astillero final con el código interno 159 y conserva el destino de los reintentos en el sufijo @SITE.
 
@@ -21,6 +23,8 @@ El código de game/cinematics/desenlace.hpp utiliza recursos generados desde los
 
 - LF_0089/SC_0135, SC_0142 y SC_0143. El retrato utiliza las capas 283 a 289. Las dos opciones sobre la cerveza se enlazan con Stan y la rama de Herman en la playa. Las tres últimas respuestas desembocan en SC_0127. La variante con los tripulantes en la choza se detalla en [la vuelta a Mêlée](vuelta-melee.md).
 - Disco 2, LF_0083/SC_0140. Los temas 117 y 118 se reproducen en secuencia. Las tarjetas de SC_0127 se almacenan en game/creditos.json. Se omite la introducción opcional de puntos porque SC_0135 llama a SC_0127 sin argumentos. Se mantienen los nombres y los avisos originales. La tipografía y los tiempos son aproximados.
+
+Las [mediciones de SC 134, SC 135 y la mezcla](fidelidad/sonidos.md#r133-y-r135--retrato-bucles-y-fuegos) reúnen los instantes de disparo, los píxeles de los rótulos, los registros musicales y las pruebas de restauración. Se reproducen con [reloj_sonidos.py](reloj_sonidos.py), [reloj_prologo.py](reloj_prologo.py) y [partituras_ad.py](partituras_ad.py).
 
 ## Fuegos artificiales
 
@@ -32,24 +36,24 @@ En la rama de disco fijo, SC 134 reproduce el efecto 20 directamente sobre el ma
 
 | Paso en el cielo | Posición | Pose | Ciclos | Imágenes | Efecto |
 |---|---|---|---|---|---|
-| 15 | 190,50 | 6 | 7 | 0–4 | ninguno |
-| 22 | 190,50 | 7 | 10 | 5–12 | 20 |
-| 32 | 200,45 | 9 | 8 | 22–27 | 17 |
-| 40 | 180,60 | 8 | 11 | 13–21 | 19 |
+| 18 | 190,50 | 6 | 7 | 0–4 | ninguno |
+| 39 | 190,50 | 7 | 10 | 5–12 | 20 |
+| 69 | 200,45 | 9 | 8 | 22–27 | 17 |
+| 93 | 180,60 | 8 | 11 | 13–21 | 19 |
 
-La orden 249 orienta al actor a la derecha. La pose 9 remapea 9 a 2 y 11 a 10. La pose 8 recupera la paleta. La asignación de sonido en 010B precede a la pose 6, pero su acción carece del control 120. Este control aparece antes de la primera imagen de las poses 7, 8 y 9. Por eso el motor reproduce el efecto al iniciar cada explosión. Los marcadores de contador no se dibujan y el último cuadro se mantiene hasta cambiar de pose o retirar al actor.
+La orden 249 orienta al actor a la derecha. La pose 9 remapea 9 a 2 y 11 a 10. La pose 8 recupera la paleta. La asignación de sonido en 010B precede a la pose 6, pero su acción carece del control 120. Este control aparece antes de la primera imagen de las poses 7, 8 y 9. Por eso el motor reproduce el efecto al iniciar cada explosión. La rutina del traje deja un ciclo sin imagen al principio y otro al final de cada una de estas cuatro figuras.
 
-En el paso 51 se retira el actor. Tras otras 30 unidades, SC 134 arranca SC 160 en modo visible. La repetición dura 300 unidades, del paso 66 al 215 inclusive. SC 134 detiene SC 160 en 017C.
+En el paso 126 se retira el actor. Tras otras 30 unidades, SC 134 arranca SC 160 en modo visible. La repetición dura 300 unidades de guion, del paso 144 al 296 inclusive. SC 134 detiene SC 160 en 017C.
 
 ### Repetición y cambios de plano
 
 SC 159 elige la coordenada horizontal sumando dos enteros aleatorios de 0 a 160, de modo que el centro es más probable. La vertical va de 0 a 50, la pose de 7 a 9 y el efecto de 17 a 20. Las órdenes 249 y 248 son equiprobables. El cambio de paleta ocurre si el sorteo de 0 a 2 da cero.
 
-Con el argumento cero, SC 159 coloca al actor en la sala actual, lo anima durante once ciclos y lo retira. Con el argumento uno inicia el sonido directamente en 0087 y espera los mismos once ciclos. SC 160 pasa el argumento, espera a que acabe SC 159 y añade de 30 a 60 unidades antes del siguiente lanzamiento. El motor redondea esta espera hacia arriba a 15–30 pasos.
+Con el argumento cero, SC 159 coloca al actor en la sala actual, lo anima durante once ciclos y lo retira. Con el argumento uno inicia el sonido directamente en 0087 y espera los mismos once ciclos. SC 160 pasa el argumento, espera a que acabe SC 159 y añade de 30 a 60 unidades antes del siguiente lanzamiento. El planificador mide 33 pasos para la figura, tres hasta que el padre observa el fin y 18–33 para la pausa.
 
 - SC 148 llama a SC 160 con 1 antes de que Elaine camine hacia el protagonista. Su posición inicial depende de la última sala del enfrentamiento, 43, 59, 83 o 32.
 - SC 135 arranca el modo visible en 0012. En la rama de disco fijo conserva solo el audio en 0391 durante SC 142, la escena de Stan, y recupera la imagen en 03A6. En 0432 detiene la repetición durante SC 143, en la playa o en la choza. En 0443 reinicia los fuegos al volver al retrato.
-- La cobertura es parcial. El motor usa su propio generador aleatorio, reinicia el ciclo al cambiar de modo y silencia los fuegos al entrar en créditos. SC 135 encadena SC 127 sin una orden explícita de parada final de SC 160. Queda por comparar la sincronización de los cambios de plano con la ejecución original.
+- La comparación de SC 159/160 con semillas fijadas conserva los pasos 0, 69, 135, 198 y 258 y los mismos sorteos en ambos planos. El motor reinicia el ciclo al cambiar de modo. SC 135 encadena SC 127 sin una orden explícita de parada final de SC 160. El controlador rechaza los efectos mientras suenan 117 y 118. La secuencia aleatoria depende de las acciones previas y el ensayo aislado no fija la semilla al cambiar de plano en una partida completa.
 
 `python research/fuegos.py` contrasta los cinco guiones y compara las ocho acciones de ambas orientaciones con el recurso original y assets/animations/0113.json. `python research/sonidos.py --check` distingue las llamadas directas de las asignaciones al traje y comprueba los cuatro efectos.
 
@@ -59,15 +63,15 @@ EN de la sala 89 llama a SC 17 en modo 1, habilita la vista de 320 × 200 e inic
 
 ### Destellos
 
-LS 202 llama a LS 200 y espera a que acabe. En el primer ciclo, LS 200 asigna el mismo color a las entradas 10, 3 y 11. Elige entre 2 y 3. En el siguiente usa el color elegido más 8. Tras otro ciclo puede cambiar las tres entradas a blanco (15) con probabilidad de un medio. LS 202 espera entre 0 y 20 unidades y llama a LS 201, que copia respectivamente los colores 6, 12 y 7. El reposo dura de 30 a 60 unidades antes de comenzar otro destello. PortraitLights redondea las esperas hacia arriba al convertir de 60 unidades a 30 pasos por segundo.
+LS 202 llama a LS 200 y espera a que acabe. En el primer ciclo, LS 200 asigna el mismo color a las entradas 10, 3 y 11. Elige entre 2 y 3. En el siguiente usa el color elegido más 8. Tras otro ciclo puede cambiar las tres entradas a blanco (15) con probabilidad de un medio. LS 202 espera entre 0 y 20 unidades y llama a LS 201, que copia respectivamente los colores 6, 12 y 7. El reposo dura de 30 a 60 unidades antes de comenzar otro destello. PortraitLights conserva el ciclo de consulta del guion padre y las esperas de guion medidas en [reloj_sonidos.py](reloj_sonidos.py).
 
 El fondo y las capas 283–289 no contienen píxeles con índices 10, 3 ni 11. El traje 113 sí usa 3 y 11, y en su variante verde remapea 11 a 10. Por eso se aplica la paleta al dibujar los fuegos. Las dos secuencias aleatorias son independientes en el motor.
 
 ### Gestos y diálogo
 
-Los pares 283–284 y 285–286 forman parpadeos de tres fases. Se muestra la primera capa durante un ciclo, la segunda durante 20 unidades y la primera durante otro ciclo. Al final se oculta la capa. Esto suma 12 pasos de simulación. El listado de SC 135 intercala estos gestos con los mensajes.
+Los pares 283–284 y 285–286 forman parpadeos de tres fases. Se muestra la primera capa durante un ciclo, la segunda durante 20 unidades y la primera durante otro ciclo. Al final se oculta la capa. Esto suma 18 pasos de simulación. El listado de SC 135 intercala estos gestos con los mensajes.
 
-- Tras 60 unidades se inicia el parpadeo 285–286. Pasan otras 30 unidades antes de la primera frase, en el paso 57. La capa 289 acompaña la pregunta de 00AA.
+- Tras 60 unidades se inicia el parpadeo 285–286. Pasan otras 30 unidades antes de la primera frase, en el paso 69. La capa 289 acompaña la pregunta de 00AA.
 - Al comenzar la respuesta de 0110 se inicia SC 140. Tras 60 unidades empieza el parpadeo 283–284. Se espera al final del mensaje y otras 60 unidades, se ejecuta 285–286 y se esperan 60 unidades más. La oferta de 0183 muestra 288.
 - Tras la primera elección, en la rama de disco fijo, el protagonista añade 02D4 o 030A. A las 30 unidades comienza 283–284. Luego llega 0362 y se retira 288 antes de cortar a Stan. Tras la vuelta al retrato el bit 436 determina si el comentario se refiere a la tripulación o a Herman. En 0484 se superponen 288 y 289 antes de la pregunta final.
 
@@ -86,7 +90,7 @@ SC 146 usa solo la coordenada vertical. Descarta los puntos por encima de Var[29
 
 SC 32 reinicia Var[229] en 49, el código de la tecla 1. SC 135 avanza esa variable tras cada opción visible. La entrada adicional de 0535 se coloca fuera de pantalla en Y=210, conserva una errata y no avanza el contador de teclas. La etiqueta de la primera opción puede ocupar dos renglones. En el motor la primera franja y la tecla 1 reproducen end04C3. Al pulsar la segunda franja se muestra end0535. Ambas desembocan en 0669. Los atajos se resuelven por índice visible, mientras que el propio SC 146 solo consulta el ratón.
 
-Tras una elección válida, SC 146 desactiva los verbos del 120 al 128, oculta el cursor, inhibe la entrada y reproduce el texto elegido en (220,8). Solo al terminar el mensaje escribe Var[193]. En la última pregunta, SC 135 espera en 0657–0658 a que SC 146 publique la elección. La capa 289 sigue visible mientras se lee la respuesta. Se retira en 065D y el guion deja pasar un ciclo en 0661 antes de la réplica. El motor representa esa espera con una página vacía de un paso. Para 120 y 121 muestra 287 durante la espera de 120 unidades previa a 06A4. Para 122 solo hay una réplica. Para 123 muestra 287 durante 60 unidades y la retira antes de 071B. Todas las ramas esperan 60 unidades después del último mensaje antes de iniciar los créditos.
+Tras una elección válida, SC 146 desactiva los verbos del 120 al 128, oculta el cursor, inhibe la entrada y reproduce el texto elegido en (220,8). Solo al terminar el mensaje escribe Var[193]. En la última pregunta, SC 135 espera en 0657–0658 a que SC 146 publique la elección. La capa 289 sigue visible mientras se lee la respuesta. Se retira en 065D y el guion deja pasar un ciclo en 0661 antes de la réplica. El motor representa esa espera con una página vacía de tres pasos. Para 120 y 121 muestra 287 durante la espera de 120 unidades previa a 06A4. Para 122 solo hay una réplica. Para 123 muestra 287 durante 60 unidades y la retira antes de 071B. Todas las ramas esperan 60 unidades después del último mensaje antes de iniciar los créditos.
 
 `python research/retrato.py` coteja ocho bloques de 89, el reinicio de teclas de SC 32, las capas y los 23 textos. Al comparar con game/dialogues/desenlace.json convierte el circunflejo en puntos suspensivos y elimina la marca de espaciado de las dos versiones de la primera respuesta. El motor calcula la disposición del texto y no garantiza la sincronización de cada fotograma con el original.
 
@@ -94,15 +98,15 @@ Tras una elección válida, SC 146 desactiva los verbos del 120 al 128, oculta e
 
 SC 135 inicia SC 140 en 0131, justo después de empezar a mostrar end0110. No hay una espera de fin de mensaje entre ambas instrucciones. En game/cinematics/desenlace.hpp el contador musical empieza a cero al llegar a esa intervención. Sigue avanzando durante la conversación y las preguntas, incluso en silencio. Si se adelantan todas las frases, el reloj puede arrancar al agotarse la cola de mensajes del retrato.
 
-SC 140 está en la sala de archivo 83. En 0000 reproduce Var[96] y en 0003–0009 espera a que termine antes de lanzar Var[97] en 000E. La rama AD de SC 1 asigna los temas 117 y 118 a esas variables. El primero dura 29.494 unidades a 448 por segundo. El motor cambia al bucle 118 en el paso 1.976 a 30 pasos por segundo. El bucle dura 23.034 unidades a la misma frecuencia.
+SC 140 está en la sala de archivo 83. En 0000 reproduce Var[96] y en 0003–0009 espera a que termine antes de lanzar Var[97] en 000E. La rama AD de SC 1 asigna los temas 117 y 118 a esas variables. El primero dura 2.481.095 muestras a 44.100 Hz. La consulta cada tres pasos detecta el final en el paso 1.689 y activa el bucle 118. Termina su primera vuelta en la muestra 1.936.760 y su segunda vuelta en la 3.866.624.
 
 ### Recuperación de la música
 
 Los guardados de las preguntas de cerveza y lección añaden `@CUE` después de los campos de `FINALE`. El valor indica pasos transcurridos desde el comienzo de 117. Se aceptan de 0 a 1.000.000.000. Los guardados anteriores sin ese dato reinician la introducción al recuperar una de estas preguntas.
 
-En el astillero final, antes de los créditos, Coast calcula una posición a 44.100 muestras por segundo. Cada paso son 1.470 muestras. Para 117 multiplica el contador por 1.470. Para 118 descuenta 1.976 pasos y reduce el resultado en muestras al resto de dividir por 2.267.410, la duración de una vuelta. Así el paso 1.976 señala la primera muestra del bucle y el 3.519 la muestra 800 de la siguiente vuelta.
+En el astillero final, antes de los créditos, Coast calcula una posición a 44.100 muestras por segundo. Cada paso son 1.470 muestras. Para 117 multiplica el contador por 1.470. Para 118 descuenta 1.689 pasos y conserva el resultado absoluto en muestras. La partitura transforma la posición a pulsos del controlador y localiza la vuelta correspondiente.
 
-Al cargar o quitar el silencio, el sintetizador reconstruye las notas activas, la fase de los osciladores y sus envolventes. La posición tiene precisión de un paso de simulación. La reconstrucción parte del ciclo actual y puede diferir en la cola de una nota de la vuelta anterior. El desplazamiento de las preguntas deja de aplicarse al entrar en créditos.
+Al cargar o quitar el silencio, el sintetizador reconstruye las notas activas, la fase de los osciladores y sus envolventes. La posición tiene precisión de un paso de simulación. La reconstrucción incluye las colas de la vuelta anterior. [La prueba de audio](../tests/efectos.cpp) compara 8.192 muestras en cada una de las dos primeras fronteras con una tolerancia absoluta de 0,0005. El desplazamiento de las preguntas deja de aplicarse al entrar en créditos.
 
 ### Tarjetas de SC 127
 

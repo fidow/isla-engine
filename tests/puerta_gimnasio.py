@@ -61,7 +61,7 @@ with sync_playwright() as pw:
     def options(name):
         click()
         panel = frame(name).crop((0, 144, 320, 200))
-        ink = list(panel.getdata()).count((87, 255, 255))
+        ink = list(panel.getdata()).count((0, 171, 0))
         assert ink > 250, (name, ink)
         return ink
 
@@ -92,8 +92,13 @@ with sync_playwright() as pw:
     opened = reply('worm', closed)
     initial = options('request')
     key('2')  # cold, pardon, freezing y las dos páginas de hmm.
-    for _ in range(5):
-        click()
+    click(delay=320)
+    click()
+    click()
+    # Tras la réplica de Guybrush, el instructor espera 18 + 33 pasos.
+    page.wait_for_timeout(1900)
+    click()
+    click()
     page.wait_for_timeout(500)
     outside = frame('closed')
     assert outside.crop((126, 56, 144, 89)).tobytes() != opened.crop((126, 56, 144, 89)).tobytes()

@@ -19,7 +19,7 @@ static void rutaCallejon(Recorrido& r){
     for(int i=0;i<2400&&visit.busy();++i)r.step();
     r.check(visit.met&&!visit.busy(),"Terminar la conversación con el sheriff");
     walk(45,99,true);
-    r.check(g.location==L::HighStreet&&g.hero.pos.x==612,"Salir del callejón");
+    r.check(g.location==L::HighStreet&&g.hero.pos==isla::Point{611,102},"Salir del callejón");
 
     walk(540,93,true);
     r.check(g.churchOpen,"Abrir la iglesia");

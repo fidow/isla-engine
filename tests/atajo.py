@@ -19,7 +19,7 @@ with Image.open(root/'assets/fonts/1.png') as atlas:
         for j in range(g['h']):
             for i in range(g['w']):
                 if atlas.getpixel((g['u']+i,g['v']+j)):
-                    ink.append((x+g['x']+i,33+g['y']+j))
+                    ink.append((x+g['x']+i,47-10+g['y']+j))
         x+=g['w']
 
 with sync_playwright() as pw:
@@ -84,7 +84,7 @@ with sync_playwright() as pw:
     load(61,78,129)
     canvas.click(position=point(10,110))  # Camino 719.
     discovered=settled(85)
-    assert discovered[3:5]==['72','87'] and discovered[-1]=='@HOUSE',discovered
+    assert discovered[3:5]==['72','86'] and discovered[-1]=='@HOUSE',discovered
     page.reload()
     page.wait_for_selector('#load:enabled',timeout=60000)
     page.click('#load')

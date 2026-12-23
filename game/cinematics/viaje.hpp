@@ -2,6 +2,7 @@
 #include "game/cinematics/zarpar.hpp"
 #include "engine/core/random.hpp"
 #include "engine/animation/walk.hpp"
+#include "engine/graphics/room_reveal.hpp"
 #include "game/rooms/isla.hpp"
 #include "engine/dialogue/dialogue.hpp"
 #include "engine/inventory/actions.hpp"
@@ -67,6 +68,7 @@ struct Voyage {
     bool active()const{return mode!=Mode::Idle;}
     static int titleSteps(){return (voyageTitleMusic.length*30+voyageTitleMusic.rate-1)/voyageTitleMusic.rate;}
     bool titleCard()const{return mode==Mode::Dock&&scene.phase==Phase::Title&&wait<=titleSteps();}
+    bool closingPier()const{return scene.phase==Phase::Title&&wait>ScriptClock::delay(60)+titleSteps();}
     bool onDeck()const{return mode==Mode::Debate;}
     void begin(){
         scene.start();mode=Mode::Dock;wait=ScriptClock::delay(120);
@@ -94,9 +96,18 @@ struct Voyage {
         voice=who;
         bool atPier=mode==Mode::Dock&&scene.phase!=Phase::Crossing;
         if(atPier)speechX=who==Speaker::Narrator?160:std::clamp(speakerActor(who).pos.x,80,240);
-        for(auto& text:lines.at(std::string(key)))
+        for(auto& text:lines.at(std::string(key))){
+            int duration=0;
+            if(scene.phase==Phase::Crossing){
+                // SC 119. La primera cartela espera al mensaje. El segundo
+                // texto usa keepText y una demora independiente de la lectura.
+                auto wrapped=Screen::paragraphText(narrationFont,text,280);
+                int count=int(wrapped.size()-std::count(wrapped.begin(),wrapped.end(),U'\n'));
+                duration=key=="plan"?ScriptClock::delay(480):TextSpeed::ticks(count)+ScriptClock::cycles(1);
+            }
             pages.say(who==Speaker::Guybrush?Voice::Player:Voice::Other,
-                      atPier?dockText(text,speechX):text,0,key=="plan"?240:0);
+                      atPier?dockText(text,speechX):text,0,duration);
+        }
     }
     std::vector<std::u32string> options()const{
         std::vector<std::u32string> result;
@@ -131,8 +142,8 @@ struct Voyage {
             case Title:
                 master.path.clear();sailor.path.clear();
                 crewPause=crewSteps=0;
-                wait=30+titleSteps();break;
-            case Crossing:pennant.tick=0;wait=90;break;
+                wait=isla::RoomIris::ticks+ScriptClock::delay(60)+titleSteps();break;
+            case Crossing:pennant.tick=0;wait=ScriptClock::delay(180);break;
             case Deck:
                 for(auto actor:{&player,&dealer,&prisoner,&master,&sailor})actor->gesture={};
                 mode=Mode::Debate;wait=1;
@@ -347,11 +358,11 @@ struct Voyage {
         }
     }
     void step(audio::Effects& effects){
-        if(scene.phase==Phase::Crossing)pennant.step();
+        if(scene.phase==Phase::Crossing)++pennant.tick;
         if(wait>0){
             --wait;
             if(wait==0&&scene.phase==Phase::Handover)player.walk(pier::scene.map,{143,121});
-            return;
+            if(wait||scene.phase!=Phase::Crossing)return;
         }
         playerWalk.step(player);dealerWalk.step(dealer);prisonerWalk.step(prisoner);
         masterWalk.step(master);sailorWalk.step(sailor);
@@ -383,7 +394,12 @@ struct Voyage {
                 nextLine(Farewell::BriefLines);
                 return;
             }
-            advance();return;
+            advance();
+            if(scene.phase==Phase::Crossing&&!scene.lines.empty()){
+                auto line=scene.lines.front();
+                say(line.speaker,line.key);started=true;
+            }
+            return;
         }
         if(!scene.lines.empty()){
             auto line=scene.lines.front();
@@ -403,14 +419,17 @@ struct Voyage {
         s.camera=0;
         auto& current=onDeck()?deck::scene:titleCard()?title::scene:scene.phase==Phase::Crossing?sea::scene:pier::scene;
         s.palette=current.colors;s.mask=current.mask;s.background(current.background,0);
-        if(scene.phase==Phase::Title){
+        if(scene.phase==Phase::Title&&!closingPier()){
             if(!titleCard())s.pixels.fill(0xff000000);
             return;
         }
         if(scene.phase==Phase::Crossing){
             // EN 87 activa solo la capa 2 del traje 49 durante SC 119.
-            pennant.render(s,0,255,false);
-            if(!pages.empty())s.paragraph(narrationFont,pages.current().text,{20,20},300,narrationHeight);
+            auto flag=pennant;
+            flag.tick=5*(pennant.tick/ScriptClock::cycles(1));
+            flag.render(s,0,255,false);
+            if(!pages.empty()&&(scene.lines.front().key=="plan"||pages.current().duration>ScriptClock::cycles(1)))
+                s.paragraph(narrationFont,pages.current().text,{20,20},300,narrationHeight);
             return;
         }
         auto speaking=[&](Speaker speaker){return !pages.empty()&&voice==speaker;};
@@ -427,6 +446,12 @@ struct Voyage {
         else if(hookEntering||scene.phase>=Phase::MeathookArrives)
             sailor.renderMode4(s,{{7,0}},0,255,false,speaking(Speaker::Meathook));
         player.render(s,0,255,false,speaking(Speaker::Guybrush),manual?&pier::reader:nullptr);
+        if(closingPier()){
+            // LS 200, 0C57 y SC 119, 0005 cierran la vista anterior.
+            int elapsed=isla::RoomIris::ticks+ScriptClock::delay(60)+titleSteps()-wait;
+            isla::RoomIris::cover(s,144,elapsed);
+            return;
+        }
         if(pages.empty())return;
         if(voice==Speaker::Narrator){
             s.speech(pages.current().text,160,8,13,Screen::TextAnchor::Top,speechWidth(160));

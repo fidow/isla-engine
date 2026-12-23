@@ -215,7 +215,7 @@ with sync_playwright() as pw:
         assert poured and door and exclaimed==promised,(prefix,poured,door,exclaimed)
         fields=record.split()
         assert '@TORCHES' in fields
-        expected=['31','128' if promised else '125','127']
+        expected=['31','128','127'] if promised else ['31','125','136']
         assert fields[2:5]==expected and fields[96]=='0',fields
         assert fields[102:104]==['1','0'] and not errors,(fields,errors)
         snap(prefix+'-out')

@@ -21,7 +21,7 @@ static void rutaCompras(Recorrido& r){
     r.check(g.vendor.owns&&g.purse.balance==378,"Comprar el mapa");
     r.click(270,155);r.run(1000);
     r.check(g.vendor.viewing,"Consultar las instrucciones del mapa");
-    r.click(180,45);
+    r.click(180,45);r.run(15);
     walk(25,132);
     r.world(160,72);r.run(240);
     r.check(g.location==L::HighStreet,"Subir al arco");

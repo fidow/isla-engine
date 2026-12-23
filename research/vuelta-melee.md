@@ -1,5 +1,7 @@
 # Del acantilado al muelle de Mêlée
 
+[Comprobación de la llegada y la retirada del acantilado](fidelidad/finales.md#barco-fantasma-bob-y-herman). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
+
 Registro para continuar a partir de 0.44.0. Las direcciones son desplazamientos de cada guion del disco 6, LF_0070, salvo cuando se indica otro disco.
 
 ## Condiciones de salida
@@ -14,13 +16,13 @@ SC_0128, 002F–005B, activa el bit 453, fija la variable 276 en 6 y carga la sa
 
 ## Hito 45
 
-La versión 0.45 conecta la rama de LS_0206 con SC_0128. En LS_0206, 00BF inicia LS_0208 en paralelo con las opciones de respuesta. LS_0209 interrumpe esa charla cuando se selecciona una frase. La invitación a Bob se confirma en LS_0208, 0275 o LS_0206, 03A7. El orden de las preguntas condiciona la segunda vía. Los tiempos de entrada y salida se aproximan a 30 pasos por segundo.
+La versión 0.45 conecta la rama de LS_0206 con SC_0128. En LS_0206, 00BF inicia LS_0208 en paralelo con las opciones de respuesta. LS_0209 interrumpe esa charla cuando se selecciona una frase. La invitación a Bob se confirma en LS_0208, 0275 o LS_0206, 03A7. El orden de las preguntas condiciona la segunda vía. [La sonda de la tripulación](tiempos_cuevas.py) ejecuta las tres órdenes de aproximación de LS 206 y calcula la marcha desde la puerta 745. Entran Carla en el paso 33, Otis en el 51 y Meathook en el 75. El saludo empieza en el 114. Al salir, la marcha de los dos últimos y la despedida de Otis o la marcha de Bob empiezan tres ciclos después de que se mueva Carla. El corte llega en el ciclo 45 sin Bob y en el 50 con él.
 
 En el disco 1, LF_0010/SC_0001, 04A8 asigna 107 a la variable 84 para la rama de audio usada aquí. El título dura 4924 pulsos a 464 por segundo. En el disco 2, LF_0083/RO/EN, 003D–0081 limita el inventario a los objetos 497, 783 y 907. La vista del muelle presenta los dos primeros si están disponibles. La cerveza de raíz aún no puede obtenerse en este recorrido.
 
-tests/debug.cpp cubre las preguntas en ambos órdenes, esperar al final del saludo, salir sin Bob, omitir la transición, caminar y restaurar el progreso. tests/raiz.py comprueba el trayecto en el navegador, la señal de audio del título y el silencio posterior. Quedan pendientes el estado del barco perdido, LS_0205 y la salida del muelle.
+tests/debug.cpp cubre las preguntas en ambos órdenes, esperar al final del saludo, salir sin Bob, omitir la transición, caminar y restaurar el progreso. tests/raiz.py comprueba el trayecto en el navegador, la señal de audio del título y el silencio posterior. El estado del barco y los movimientos de LS 205 y 206 se verifican en la [prueba del rescate](tiempos_cuevas.py). La salida del muelle se cubre en [boda.py](../tests/boda.py).
 
-## Salidas pendientes de la sala 83
+## Salidas de la sala 83
 
 El disco 2, LF_0083/RO, diferencia las visitas tempranas de la última mediante el bit 453. En la última visita, OC_0862, 0038–003E, ordena caminar hacia 863 y activa LS_0205. El mensaje de la iglesia espera a que la coordenada horizontal supere 5. OC_0863, 0038–0047, ejecuta LS_0204 si 863 conserva la clase 6. En otro caso se entra en la sala 35 por el objeto 458. En la visita inicial se vuelve a la sala 33, comportamiento que debe conservarse por separado.
 
@@ -32,4 +34,4 @@ En la sala 70, LS 205 ofrece dos recorridos según la presencia de Bob. Si está
 
 El estado RootReturn::withHerman se guarda como HERMAN después de ROOT y del FRUIT opcional. Si falta se conserva la ruta de la tripulación. SC 128 usa 00A7 al llegar. En el disco 3, sala 89, SC 135 03B2 y SC 143 0005–014D cambian el comentario y muestran a los tres compañeros en la sala 27. Se reutilizan las líneas de game/dialogues/desenlace.json.
 
-Las pruebas de tests/debug.cpp cubren llamada manual y automática, las cuatro explicaciones, la llegada, la restauración y la choza. La prueba del epílogo arranca en el corte de Stan con el estado restaurado. La cámara, los pasos de Herman y Bob y las pausas son aproximaciones. La prueba del epílogo prepara ese estado en depuración. Desde 0.61.94 el primer disparo en la posición 2 de la [cima](cumbre.md) también lo activa durante la partida. Falta validar en una misma partida el recorrido completo hasta el epílogo.
+Las pruebas de tests/debug.cpp cubren llamada manual y automática, las cuatro explicaciones, la llegada, la restauración y la choza. La prueba del epílogo arranca en el corte de Stan con el estado restaurado. Se midieron 74 ciclos de marcha, con las limitaciones señaladas para la interrupción de la conversación. La prueba del epílogo prepara ese estado en depuración. Desde 0.61.94 el primer disparo en la posición 2 de la [cima](cumbre.md) también lo activa durante la partida. La ruta alternativa de [recorrido.cpp](../tests/recorrido.cpp) incluye ese disparo y la comprobación del estado del epílogo.

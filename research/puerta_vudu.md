@@ -18,7 +18,7 @@ EN 29 aplica `RoomColor(3,8)` en modo 4, pone 398 y 399 a cero y 397 a uno. En 0
 
 1. LS 200 cede un ciclo, centra la cámara en 160 y cede otro. SC 1 en 0760 fija seis unidades de reloj por ciclo, equivalentes a tres pasos a 30 Hz.
 2. Solo desde la calle 35, en 000C–0017, Guybrush camina hasta (122,106). Al terminar el paseo, SC 26 recibe únicamente `[381]`. Se cierra la cara interior y 452 queda abierta en la calle.
-3. Desde cualquier origen, 001D ejecuta `delay(60)`, un segundo o 30 pasos a 30 Hz. En 0021 empieza el tema `Var[94]`. SC 1 comprueba la tarjeta en 041C y selecciona 165 para tarjeta 4 en 046E o 115 para las demás, incluida AdLib, en 04D0. EX 29 detiene ese mismo tema en 0000.
+3. Desde cualquier origen, 001D ejecuta `delay(60)`, 33 pasos a 30 Hz según [la medición del planificador](reloj_sonidos.py). En 0021 empieza el tema `Var[94]`. SC 1 comprueba la tarjeta en 041C y selecciona 165 para tarjeta 4 en 046E o 115 para las demás, incluida AdLib, en 04D0. EX 29 detiene ese mismo tema en 0000.
 4. LS 200 consulta la zona de paso tras cada cesión. Al superar la zona 4, en 0031–0044 oculta 397, coloca al actor 4 en (327,105), desplaza la cámara a 336 e inicia LS 206 y 210. Al bajar de 4, en 0054–0062 oculta 398 y 399, vuelve a 160, lanza LS 206 y regresa a 0024. La zona 4 conserva el lado actual. El bucle no reinicia la música.
 
 ## De la tienda a la calle
@@ -38,4 +38,6 @@ Ir a en 0078–007E exige 381 abierta y carga 452 en la calle 35. EN 35 en 0150�
 
 ## Comprobación
 
-`python -B research/puerta_vudu.py` coteja los bytes de EN, EX y LS 200 de la tienda, ambos OC y SC 25, 26 y 31. Comprueba también el directorio de objetos, los tramos pertinentes de EN 35 y SC 1 y la asignación de SC 7. El control es estático y no mide la reproducción de audio ni la duración efectiva del paseo.
+`python -B research/puerta_vudu.py` coteja los bytes de EN, EX y LS 200 de la tienda, ambos OC y SC 25, 26 y 31. Comprueba también el directorio de objetos, los tramos pertinentes de EN 35 y SC 1 y la asignación de SC 7. Esta prueba es estática. Se midieron por separado las [pausas de LS 200 y del gesto interior](reloj_sonidos.py), y el [reloj de AD 115](fidelidad/medidas.md#música). La duración total desde la entrada depende del paseo.
+
+[Mediciones y pruebas de regresión de esta escena](fidelidad/pueblo.md#puertas-y-consulta-vudú).

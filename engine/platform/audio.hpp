@@ -30,7 +30,7 @@ public:
         return stream!=nullptr;
     }
     ~Output(){if(stream)SDL_DestroyAudioStream(stream);}
-    void update(const Score* track,Effects& effects,bool pause,bool muted,int offset=-1){
+    void update(const Score* track,Effects& effects,bool pause,bool muted,long long offset=-1){
         if(!stream)return;
         if(session!=&effects||current!=track||(silent&&!muted&&offset>=0)){
             session=&effects;

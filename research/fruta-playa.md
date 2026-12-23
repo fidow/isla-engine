@@ -1,5 +1,7 @@
 # Los plátanos de la playa
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#mono-y-marcha). Esta nota conserva la descripción del hito anterior.
+
 Recogida implementada en 0.48.0. Desde 0.61.94 el primer impacto en la posición 4 de la [cima](cumbre.md) activa la caída del racimo. Los identificadores se refieren a los archivos extraídos de la copia aportada.
 
 - Disco 7, LF_0020/RO/OC_0273, 003B. La fruta que ya está en la playa se recoge por separado.
@@ -15,11 +17,11 @@ Para probarlo usa F8, Isla, 3, I, 6 y F8. En esta sala la sexta opción activa e
 
 ## Seguimiento y prueba continua en 0.53.0
 
-El guion de la sala 11, LS 200 en 00ED, exige la variante 4 y comprueba el bit 530 antes de activar la fruta. Se mantiene la llamada de prueba a dropFruit. La transición automática desde la sala 11 aún no está reconstruida.
+El guion de la sala 11, LS 200 en 00ED, exige la variante 4 y comprueba el bit 530 antes de activar la fruta. Se mantiene la llamada de prueba a dropFruit. Desde la incorporación del lanzamiento se alcanza la transición desde la sala 11 sin depuración.
 
-En la sala 21, LS 203 aumenta el contador 144 y al final inicia SC 43. OC 279 devuelve al mono a tres píxeles a la izquierda de la posición de entrada. En la sala 2, EN 0068 activa LS 202 cuando faltan entregas. Su destino es (151,126). SC 43 mide el desplazamiento del mono respecto al inicio del seguimiento sumando la mayor diferencia entre ejes y la mitad entera de la menor. Con menos de cinco entregas se interrumpe cuando el resultado supera 30. El motor propio resuelve el solapamiento de SC 43 y LS 202 dando prioridad al seguimiento breve y después al regreso. Falta cotejar la sincronización de ambos guiones con la copia DOS.
+En la sala 21, LS 203 aumenta el contador 144 y al final inicia SC 43. OC 279 devuelve al mono a tres píxeles a la izquierda de la posición de entrada. En la sala 2, EN 0068 activa LS 202 cuando faltan entregas. Su destino es (151,126). SC 43 mide el desplazamiento del mono respecto al inicio del seguimiento sumando la mayor diferencia entre ejes y la mitad entera de la menor. Con menos de cinco entregas se interrumpe cuando el resultado supera 30. El motor propio resuelve el solapamiento de SC 43 y LS 202 dando prioridad al seguimiento breve y después al regreso. El ensayo en Chromium comprueba la salida, el seguimiento y el regreso al cargar. La prioridad simultánea de los dos guiones no se ha observado en una traza completa de DOS.
 
-SC 43 usa umbrales de 4 y 2 para el mapa y de 96 y 36 para las salas 21 y 12. En 0180–01A4 espera ocho pasos antes de colocar al mono junto al objeto 139. Se conservan las rutas del motor propio y se recalcula el objetivo al caminar. La partida añade FOLLOW para el seguimiento breve y COMPANION para la posición y la espera en la explanada. Ambos son opcionales antes de GAP. Una partida antigua sin estas marcas conserva las piezas entregadas, pero no puede recuperar una espera o un seguimiento temporal en curso.
+SC 43 usa umbrales de 4 y 2 para el mapa y de 96 y 36 para las salas 21 y 12. En 0180–01A4 espera ocho ciclos, 24 pasos, antes de colocar al mono junto al objeto 139. Se conservan las rutas del motor propio y se recalcula el objetivo al caminar. La partida añade FOLLOW para el seguimiento breve y COMPANION para la posición y la espera en la explanada. Ambos son opcionales antes de GAP. Una partida antigua sin estas marcas conserva las piezas entregadas, pero no puede recuperar una espera o un seguimiento temporal en curso.
 
 En tests/debug.cpp la prueba llega a la playa tras recuperar los remos con las cuerdas de depuración. Prepara la caída de fruta y desde allí recorre el resto mediante pulsaciones, con guardado y carga entre destinos. Recoge tres plátanos, viaja al norte, recoge dos del cuenco, escapa por el suelo de la choza, navega hasta la playa inicial, alimenta al mono y cruza al centro y al este antes de entrar en la explanada. Otras pruebas miden el seguimiento tras una sola pieza, el regreso y la restauración de la espera en la explanada. En Chromium, tests/seguimiento.py usa la ranura de depuración para observar el seguimiento breve.
 

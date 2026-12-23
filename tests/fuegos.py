@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     key('u')
     tap(170,157)
     tap(117,91)
-    # Capturar en el propio navegador. Cada imagen del traje dura un tick.
+    # Capturar en el propio navegador. Cada imagen dura un ciclo de tres pasos.
     page.evaluate("""({horizon,colors})=>{
         const source=document.querySelector('canvas');
         const sample=document.createElement('canvas');
@@ -110,12 +110,12 @@ with sync_playwright() as pw:
             last=signature;
         },12);
     }""",{'horizon':horizon,'colors':[[palette[i],i] for i in colors]})
-    until=monotonic()+34
+    until=monotonic()+52
     while monotonic()<until:
         if page.evaluate('!!window.skySeen'):break
         key('Escape')
     else:raise AssertionError(('No apareció la sala 10',errors))
-    page.wait_for_timeout(8000)
+    page.wait_for_timeout(9400)
     samples=page.evaluate('()=>{clearInterval(window.sampler);return window.skyFrames}')
     observed={}
     for sample in samples:

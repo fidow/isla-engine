@@ -146,10 +146,8 @@ struct Excavation {
         if(visible){
             bool caption=phase==Later||phase==MuchLater;
             const auto& text=pages.current().text;
-            if(caption){
-                int width=Screen::textWidth(departure::narrationFont,text);
-                drawNarration(screen,text,{std::max(0,160-(width+1)/2),8},10);
-            }else screen.actorSpeech(text,actor.pos,15);
+            if(caption)centeredCaption(screen,text,8,10);
+            else screen.actorSpeech(text,actor.pos,15);
         }
     }
 };

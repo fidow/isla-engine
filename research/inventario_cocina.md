@@ -43,4 +43,6 @@ Las ramas que queman algo retiran el objeto antes de saltar a 01E3. Si Guybrush 
 
 ## Control reproducible
 
-`python -B research/inventario_cocina.py` consulta 0O en `000.LFL` y los bloques de los discos, comprueba los nombres, las clases y los tramos de adquisición, embarque, reenvío, caldero y fuego. La posibilidad de alcanzar las ramas desde la interfaz se deduce de los guiones, sin ejecutar una partida.
+`python -B research/inventario_cocina.py` consulta 0O en `000.LFL` y los bloques de los discos, comprueba los nombres, las clases y los tramos de adquisición, embarque, reenvío, caldero y fuego. La sonda complementaria ejecuta las condiciones de SC 4 y 8 tras seleccionar el primer objeto y comprueba la orden que se encolaría.
+
+[Órdenes medidas con el pétalo, el fuego y el caldero](fidelidad/mar.md#r65-y-r69-tinta-en-tierra-y-pétalo-en-la-cocina).

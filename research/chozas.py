@@ -74,7 +74,7 @@ def main():
     for pos in (0x7f,0xc8,0xe0,0xfe,0x12d,0x187,0x1e5):
         text = escape[pos+3:].split(bytes(1),1)[0]
         pages.extend(part.decode('cp850') for part in text.split(h('ff03')))
-    require(pages == book['villageEscape'],'villageEscape')
+    require(pages == [p.replace('\n',' ') for p in book['villageEscape']],'villageEscape')
     require(script(25,'LS_0210')[0x47:] == h(
         '5800 6263 0c0d63 dd0100011600011500ff 2d0500 2d0400 2d0300 c0 '
         'ad010006 8101007e004000 d20100 a0'),'LS 210')

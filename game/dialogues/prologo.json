@@ -12,7 +12,7 @@
       "font": 4,
       "ink": 13,
       "y": 160,
-      "ticks": 60,
+      "ticks": 63,
       "music": 0,
       "until": 0,
       "fastOnly": false
@@ -25,7 +25,7 @@
       "font": 4,
       "ink": 13,
       "y": 160,
-      "ticks": 60,
+      "ticks": 63,
       "music": 0,
       "until": 0,
       "fastOnly": true
@@ -38,7 +38,7 @@
       "font": 2,
       "ink": 5,
       "y": 150,
-      "ticks": 60,
+      "ticks": 63,
       "music": 61,
       "until": 0,
       "fastOnly": false
@@ -51,7 +51,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 90,
+      "ticks": 93,
       "music": 75,
       "until": 0,
       "fastOnly": false
@@ -66,7 +66,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 120,
+      "ticks": 123,
       "music": 88,
       "until": 0,
       "fastOnly": false
@@ -79,7 +79,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 90,
+      "ticks": 93,
       "music": 106,
       "until": 0,
       "fastOnly": false
@@ -92,7 +92,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 90,
+      "ticks": 93,
       "music": 121,
       "until": 0,
       "fastOnly": false
@@ -105,7 +105,7 @@
       "font": 2,
       "ink": 13,
       "y": 150,
-      "ticks": 120,
+      "ticks": 123,
       "music": 0,
       "until": 0,
       "fastOnly": false
@@ -118,7 +118,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 60,
+      "ticks": 63,
       "music": 143,
       "until": 155,
       "fastOnly": false
@@ -131,7 +131,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 60,
+      "ticks": 63,
       "music": 155,
       "until": 168,
       "fastOnly": false
@@ -144,7 +144,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 80,
+      "ticks": 81,
       "music": 168,
       "until": 0,
       "fastOnly": false
@@ -157,7 +157,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 120,
+      "ticks": 123,
       "music": 200,
       "until": 0,
       "fastOnly": false
@@ -170,7 +170,7 @@
       "font": 2,
       "ink": 13,
       "y": 150,
-      "ticks": 30,
+      "ticks": 33,
       "music": 210,
       "until": 217,
       "fastOnly": false
@@ -183,7 +183,7 @@
       "font": 2,
       "ink": 13,
       "y": 150,
-      "ticks": 30,
+      "ticks": 33,
       "music": 217,
       "until": 222,
       "fastOnly": false
@@ -196,7 +196,7 @@
       "font": 2,
       "ink": 13,
       "y": 150,
-      "ticks": 30,
+      "ticks": 33,
       "music": 222,
       "until": 228,
       "fastOnly": false
@@ -209,7 +209,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 120,
+      "ticks": 123,
       "music": 231,
       "until": 0,
       "fastOnly": false
@@ -222,7 +222,7 @@
       "font": 4,
       "ink": 13,
       "y": 150,
-      "ticks": 150,
+      "ticks": 153,
       "music": 247,
       "until": 0,
       "fastOnly": false

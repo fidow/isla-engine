@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/animation/room_walk.hpp"
+#include "engine/graphics/camera.hpp"
 #include "game/cinematics/entrega.hpp"
 #include <bitset>
 #include "game/objects/puerta.hpp"
@@ -7,12 +8,17 @@
 namespace lookout::departure {
 struct VillageVisit {
     using L=Location;
-    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, ReturnTool, WalkToRack, FaceRack, BackToHole, ClimbThrough, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw, GivingGuide };
+    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, ReturnTool, WalkToRack, FaceRack, BackToHole, ClimbThrough, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw, GivingGuide, ResumeHosts };
     GuideDelivery delivery;
     bool visitedHall=false;
     VillageFavor favor;
     bool hostsPresent()const{return phase!=GivingGuide&&accepted&&!guide&&favor.knows(VillageFavor::Promise);}
     int gesturing=-1,gestureTicks=0;
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
+    // LS 213 da tiempo a LS 215 en paralelo. LS 216 lo reinicia al final.
+    bool hostGestures()const{
+        return hostsPresent()&&(!busy()||(phase==ResumeHosts&&!favor.knows(VillageFavor::Repeated)));
+    }
     void leaveVillage(){
         gesturing=-1;
         gestureTicks=0;
@@ -27,19 +33,20 @@ struct VillageVisit {
         return walking?12-i*5:talking?14-i*5:i==2?5:13-i*5;
     }
     // LS 214. Las tres rutas dependen solo de la geometría del poblado.
-    static const std::vector<Point>& hostRoute(int index){
+    struct HostFrame {Point pos;Direction facing;};
+    static const std::vector<HostFrame>& hostRoute(int index){
         static const auto routes=[]{
-            std::array<std::vector<Point>,3> paths;
+            std::array<std::vector<HostFrame>,3> paths;
             for(int i=0;i<3;++i){
                 auto start=nearest(village::scene.map,{230-25*i,136}).point;
-                Actor host{villagers,start,Right,{}};
+                Actor host{villagers,start,Front,{}};
                 isla::RoomWalk walk;
                 walk.reset(host,village::scene);
                 walk.go(host,village::scene,{380-25*i,i?136+2*i:135});
-                paths[i].push_back(start);
+                paths[i].push_back({start,host.facing});
                 while(walk.moving(host)){
                     walk.step(host,village::scene);
-                    paths[i].push_back(host.pos);
+                    paths[i].push_back({host.pos,host.facing});
                 }
             }
             return paths;
@@ -48,17 +55,17 @@ struct VillageVisit {
     }
     static constexpr int hostStart=3;
     static int hostArrival(int index){return hostStart+int(hostRoute(index).size())-1;}
+    HostFrame welcomeFrame(int index)const{
+        return hostRoute(index)[std::clamp(clock,hostStart,hostArrival(index))-hostStart];
+    }
     Point hostPosition(int index)const{
         int x=380-index*25;
         int y=index?136+index*2:135;
-        if(phase==GivingGuide)return {x-delivery.offset(index),index==1?138:140};
+        if(phase==GivingGuide)return delivery.host(index).pos;
         if(phase==Welcome){
-            return hostRoute(index)[std::clamp(clock,hostStart,hostArrival(index))-hostStart];
+            return welcomeFrame(index).pos;
         }
-        if(phase==Withdraw){
-            int distance=clock*4;
-            return {x-distance,y+(141-y)*distance/x};
-        }
+        if(phase==Withdraw)return VillageHost::leaving(index,clock,false).pos;
         return {x,index==0&&favor.knows(VillageFavor::Promise)?140:y};
     }
     void welcome(Actor& hero,bool lost,isla::RoomWalk* entry=nullptr){
@@ -79,7 +86,7 @@ struct VillageVisit {
         for(auto& o:village::scene.objects)if(o.id==id)hero.facing=Direction(o.facing);
         if(id==distant){
             say(text,"hutDistant");
-            if(inspected.any())say(text,"hutProbably");
+            if(inspected.any())text.say(Voice::Player,lines.at("hutProbably").front(),0,0,distant);
             return;
         }
         int index=hutIndex(id);
@@ -89,8 +96,9 @@ struct VillageVisit {
             say(text,"hutEmpty"+std::to_string(inspected.count()));
         }
     }
+    int doorTicks=0;
     bool reinforced()const{return encounters>=4&&!accepted;}
-    static int doorFrame(int tick){return 964+(tick/30)%2;}
+    static int doorFrame(int tick){return 964+(tick/isla::ScriptClock::delay(60))%2;}
     bool herman()const{return accepted&&picker&&!key;}
     bool choosing()const{return phase==Choose||phase==HermanTalk||(phase==Favor&&favor.topic!=VillageFavor::Finished);}
     auto options()const{if(phase==Favor)return favor.options();return lines.at(phase==HermanTalk?"villageHermanChoices":"villageChoices");}
@@ -120,8 +128,10 @@ struct VillageVisit {
         static const char* speakers[]={"","540554455","5455","554","54","5","5"};
         auto key="villageIntro"+std::to_string(encounters);
         std::string_view actors=speakers[encounters];
-        for(int i=0;i<int(lines.at(key).size());++i)
+        for(int i=0;i<int(lines.at(key).size());++i){
+            if(encounters==1&&i==8)text.say(Voice::Other,U"",0,2*cycle);
             say(text,key,i<int(actors.size())?actors[i]-'0':5,i);
+        }
     }
     void choose(int i,Dialogue& text){
         if(phase==Favor){favor.choose(i,text);return;}
@@ -159,11 +169,19 @@ struct VillageVisit {
             idol=false;accepted=true;begin(Thanks);
             for(int i=0;i<int(lines.at("villageThanks").size());++i)
                 say(text,"villageThanks",i>=4&&i<10?3:5,i);
-        }else if(page==3&&row==0)say(text,"villageRejectSkull",5);
+        }else if(page==1&&row==1)say(text,"villageRejectGuide",5);
+        else if(page==3&&row==0)say(text,"villageRejectSkull",5);
         else if(page==1&&row==4)say(text,"villageRejectMoney",5);
         else if(page==0&&row==0)say(text,"villageRejectFruit",5);
         else if(page==0&&row==3)say(text,"villageRejectFiber",5);
         else say(text,"villageReject",5,clock%7);
+    }
+    // LS 203. Tras la promesa solo el folleto de navegación inicia SC 101.
+    void refuseStanItem(Actor& hero,int item,Dialogue& text){
+        hero.facing=Left;
+        if(item==800){
+            for(int i=0;i<3;++i)say(text,"villageRejectCompass",i==1?4:5,i);
+        }else say(text,"villageRejectEnough",5);
     }
     // LF 27 LS 200. La interrupción termina antes de retirar la herramienta.
     bool returningTool()const{
@@ -181,16 +199,43 @@ struct VillageVisit {
         hero.tick=0;
         begin(ClimbThrough);
     }
+    // SC 99 y LS 210. La salida cruza el fondo por fuera de las zonas de suelo.
+    static constexpr Point waypoints[]={{310,102},{376,102},{439,106},{502,107},{545,112},{559,107}};
+    static constexpr int pauseOutside=isla::ScriptClock::delay(60);
+    static constexpr int panStart=isla::ScriptClock::delay(30),panEnd=264;
+    int segment=0,escapeCamera=0;
+    isla::WalkCycle escapeWalk;
+    bool skipEscape=false;
+    int escapeScale()const{return segment<4?38:75;}
     void escape(Actor& hero,L& room){
         hero.pose=hero.tick=0;
         if(escaped){leave(hero,room);return;}
         escaped=true;room=L::Village;west=false;
-        hero.pos={299,102};hero.facing=Right;
-        hero.path={{310,102},{376,102},{439,106},{502,107},{545,112},{559,107}};
+        hero.pos={299,102};hero.facing=Back;
+        hero.path.clear();
+        escapeWalk={};segment=escapeCamera=doorTicks=0;skipEscape=false;
         begin(Escape);
     }
-    static constexpr int panStart=45, panSpeed=8, panEnd=264;
-    static constexpr int panFinished=panStart+(panEnd+panSpeed-1)/panSpeed;
+    void escapeStep(Actor& hero,L& room,Dialogue& text){
+        if(skipEscape){hero.walkFrame=-1;text.clear();leave(hero,room);return;}
+        if(!segment&&clock<=cycle+pauseOutside)return;
+        if(segment==1&&clock<=pauseOutside){
+            if(clock==cycle)hero.facing=Front;
+            return;
+        }
+        if(segment==1&&clock==pauseOutside+panStart+cycle*(panEnd/8))escapeDialogue(text);
+        // LS 210 llega a 376 después del barrido. El texto sigue mientras camina.
+        if(segment==1&&clock>=pauseOutside+panStart)
+            isla::FollowCamera::pan(escapeCamera,panEnd,clock-pauseOutside-panStart);
+        if(hero.path.empty()){
+            hero.path={waypoints[segment]};
+            escapeWalk={};
+        }
+        escapeWalk.step(hero,escapeScale());
+        if(!hero.path.empty())return;
+        if(++segment==int(std::size(waypoints))){text.clear();leave(hero,room);return;}
+        if(segment==1)clock=0;
+    }
     static void escapeDialogue(Dialogue& text){
         for(int i=0;i<int(lines.at("villageEscape").size());++i)
             say(text,"villageEscape",i==2||i==4||i>=6?4:5,i);
@@ -202,7 +247,9 @@ struct VillageVisit {
     }
     bool step(Actor& hero,L& l,Dialogue& text,int& pending,isla::RoomWalk* entry=nullptr){
         if(!here(l))return false;
+        if(!text.empty()&&text.current().cue==distant)hero.facing=Front;
         ++clock;
+        if(l==L::Village&&reinforced())doorTicks=(doorTicks+1)%(2*isla::ScriptClock::delay(60));
         if(!busy()){
             if(l==L::Village){
                 if(hero.pos.x<260)west=true;
@@ -234,7 +281,10 @@ struct VillageVisit {
                 break;
             case Favor:
                 if(text.empty()&&favor.topic==VillageFavor::Finished)
-                    begin(favor.knows(VillageFavor::Promise)?Free:Withdraw);
+                    begin(favor.knows(VillageFavor::Promise)?ResumeHosts:Withdraw);
+                break;
+            case ResumeHosts:
+                if(clock>=(favor.knows(VillageFavor::Repeated)?2*cycle:isla::ScriptClock::delay(30)))begin(Free);
                 break;
             case Withdraw:
                 if(hostPosition(0).x<hero.pos.x)hero.facing=Left;
@@ -248,7 +298,7 @@ struct VillageVisit {
             case Reply:if(text.empty()){warned=false;begin(WaitGift);}break;
             case Thanks:if(text.empty())begin(Free);break;
             case WaitGift:
-                if(clock>=600){say(text,"villageWait",5);begin(Arrest);}
+                if(clock>=isla::ScriptClock::delay(1200)){say(text,"villageWait",5);begin(Arrest);}
                 break;
             case Arrest:
                 if(text.empty()){
@@ -295,9 +345,7 @@ struct VillageVisit {
                 if(++hero.tick>=6)escape(hero,l);
                 break;
             case Escape:
-                if(clock==panFinished)escapeDialogue(text);
-                if(clock>30)hero.step(2,1);
-                if(hero.path.empty()){text.clear();leave(hero,l);}
+                escapeStep(hero,l,text);
                 break;
             default:break;
         }
@@ -409,16 +457,16 @@ struct VillageVisit {
         auto& room=l==L::Village?village::scene:hut::scene;
         bool escaping=phase==Escape;
         if(phase==GivingGuide&&delivery.closeUp()){
-            drawNavigatorPortrait(s,delivery.gaze,false);
+            drawNavigatorPortrait(s,delivery.gaze,delivery.smiling());
             if(!text.empty())s.speech(text.current().text,160,18,12);
             return;
         }
         s.camera=l==L::Hut||west?0:std::clamp(hero.pos.x-160,0,320);
         if(phase>=Approach&&phase<=Arrest)s.camera=305;
-        if(phase==Welcome)s.camera=std::max(240,s.camera-clock*8);
+        if(phase==Welcome)s.camera=std::max(240,320-(clock/cycle)*8);
         if(phase==Withdraw||(phase==Favor&&!favor.knows(VillageFavor::Promise)))s.camera=240;
         if(phase==GivingGuide&&delivery.stage<=GuideDelivery::Thanks)s.camera=delivery.camera;
-        if(escaping)s.camera=std::clamp((clock-panStart)*panSpeed,0,panEnd);
+        if(escaping)s.camera=escapeCamera;
         s.palette=room.colors;s.mask=room.mask;s.background(room.background,0);
         auto tile=[&](int id){
             auto& [pic,origin]=(l==L::Village?village::layers:hut::layers).at(id);
@@ -426,10 +474,10 @@ struct VillageVisit {
         };
         if(l==L::Village){
             if(picked)tile(309);
-            if(accepted&&!hutClosed&&(!busy()||phase==Welcome||phase==Favor||phase==Withdraw||phase==GivingGuide))tile(303);
+            if(accepted&&!hutClosed&&(!busy()||phase==Welcome||phase==Favor||phase==Withdraw||phase==GivingGuide||phase==ResumeHosts))tile(303);
             else if(!accepted&&encounters&&(!busy()||escaping)){
                 tile(303+std::min(4,encounters));
-                if(reinforced())tile(doorFrame(tick));
+                if(reinforced())tile(doorFrame(doorTicks));
             }
         }else{
             if(accepted&&!hutClosed)tile(314);
@@ -441,14 +489,17 @@ struct VillageVisit {
         int who=text.empty()?-1:text.current().pose;
         Point speaker=hero.pos;
         int ink=15;
-        if(l==L::Village&&((phase==Welcome&&clock>=hostStart)||phase==Favor||phase==Withdraw||phase==GivingGuide||(!busy()&&(hostsPresent()||(guide&&!text.empty()&&who>=3&&who<=5))))){
+        if(l==L::Village&&((phase==Welcome&&clock>=hostStart)||phase==Favor||phase==Withdraw||phase==GivingGuide||phase==ResumeHosts||(!busy()&&(hostsPresent()||(guide&&!text.empty()&&who>=3&&who<=5))))){
             for(int i=0;i<3;++i){
                 Point p=hostPosition(i);
                 bool walking=(phase==Welcome&&clock<hostArrival(i))||phase==Withdraw||(phase==GivingGuide&&delivery.moving());
-                bool talking=who==5-i||(!busy()&&gesturing==i);
+                bool talking=who==5-i||(hostGestures()&&gesturing==i);
                 int pose=hostPose(i,walking,talking);
                 if(who==5-i){speaker=p;ink=i==0?12:i==1?7:14;}
-                Actor{villagers,p,phase==Withdraw||(phase==GivingGuide&&delivery.moving())?Left:Right,{},tick,pose}.render(s,0,255,false);
+                auto facing=phase==Welcome?welcomeFrame(i).facing:
+                    phase==Withdraw?VillageHost::leaving(i,clock,false).facing:
+                    phase==GivingGuide&&delivery.moving()?delivery.host(i).facing:Right;
+                Actor{villagers,p,facing,{},tick,pose}.render(s,0,255,false);
             }
         }
         if(l==L::Village&&(herman()||phase==Departure)){
@@ -472,11 +523,11 @@ struct VillageVisit {
                     --pose;
                 }
                 if(who==5-i){speaker=p;ink=i==0?12:i==1?7:14;++pose;}
-                Actor{villagers,p,Left,{},tick,pose}.render(s,0,255,false);
+                Actor{villagers,p,escaping&&!i?Right:Left,{},tick,pose}.render(s,0,255,false);
             }
         }
-        int scale=escaping?(hero.pos.x<502?38:75):room.actorScale(room.map.areas.at(nearest(room.map,hero.pos).area),hero.pos.y);
-        if(phase==GivingGuide&&(delivery.stage==GuideDelivery::Lift||delivery.stage==GuideDelivery::Thanks||delivery.stage==GuideDelivery::Return))
+        int scale=escaping?escapeScale():room.actorScale(room.map.areas.at(nearest(room.map,hero.pos).area),hero.pos.y);
+        if(phase==GivingGuide&&delivery.showingHead())
             hero.render(s,0,scale,false,who==0,&navigator,18);
         else hero.render(s,0,scale,false,who==0);
         if(choosing()&&text.empty()){
@@ -485,7 +536,9 @@ struct VillageVisit {
                 s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
                 for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}
             }
-        }else if(!text.empty())s.speech(text.current().text,speaker.x-s.camera,speaker.y-54,ink);
+        }else if(!text.empty()){
+            if(!text.current().text.empty())s.speech(text.current().text,speaker.x-s.camera,speaker.y-54,ink);
+        }
         else if(offering()){
             s.label(U"Dar a los caníbales",{5,154},14);
             s.label(U"Elige un objeto",{5,165},11);

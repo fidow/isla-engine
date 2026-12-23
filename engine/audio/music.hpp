@@ -8,14 +8,34 @@
 namespace isla::audio {
 struct Operator {int characteristics,level,attackDecay,sustainRelease,wave;};
 struct Instrument {int feedback; Operator modulator,carrier;};
-struct Note {int start,duration,channel,key,velocity;};
+constexpr int sampleRate=44100;
+struct Note {
+    int start,duration,channel,key,slot;
+    // Registros A0 y B0 del controlador AdLib. El tono mínimo es 31.
+    constexpr int pitch()const{
+        constexpr int tones[]={512,542,575,609,645,683,724,768,814,862,912,967};
+        const int n=std::max(0,key-31);
+        return tones[n%12]|(((n/12)&7)<<10);
+    }
+};
 struct Score {
-    int rate,length;
+    int tempo,period;
     bool loop;
     std::span<const Instrument> patches;
     std::span<const Note> notes;
+    static constexpr int rate=sampleRate,lead=40;
+    // Se redondea una vez por evento absoluto. El bucle no reinicia ni el
+    // divisor de la interrupción ni la fase fraccionaria del tempo.
+    constexpr long long at(long long pulse)const{
+        auto irq=(pulse*256+tempo-1)/tempo;
+        return (irq*2521*rate+1193181)/1193182;
+    }
+    constexpr long long pulses(long long samples)const{
+        auto irq=samples*1193182/(2521*rate);
+        return irq*tempo/256;
+    }
+    int length=int(at(lead+period));
 };
-constexpr int sampleRate=44100;
 constexpr double tau=6.283185307179586;
 inline double multiple(int code){
     constexpr double factors[]={.5,1,2,3,4,5,6,7,8,9,10,10,12,12,15,15};
@@ -47,14 +67,17 @@ struct Voice {
     int age=0,releaseAt=0,attack=0,tail=0;
     float gain=0,sustain=0,decay=0,envelope=0;
     bool additive=false;
-    void play(Note n,const Instrument& patch,int rate){
-        double hz=440*std::exp2((n.key-69)/12.);
+    void play(Note n,const Instrument& patch,int samples){
+        const int pitch=n.pitch();
+        double hz=std::ldexp((pitch&1023)*49716.,(pitch>>10)-20);
         mod=Oscillator(patch.modulator,hz);
         carrier=Oscillator(patch.carrier,hz);
         age=0;
-        gain=.20f*std::sqrt(n.velocity/127.f);
+        // El controlador AD escribe los niveles del instrumento tal cual,
+        // sin aplicar el byte de velocidad de la exportación MIDI.
+        gain=.20f;
         attack=int(sampleRate*(.002+.001*std::exp2((15-(patch.carrier.attackDecay>>4))*.65)));
-        releaseAt=std::max(attack,n.duration*sampleRate/rate);
+        releaseAt=samples;
         tail=sampleRate*(18+12*(15-(patch.carrier.sustainRelease&15)))/1000;
         sustain=(patch.carrier.characteristics&32)?float(std::exp2(-(patch.carrier.sustainRelease>>4)/2.)):0;
         decay=float(std::exp(-std::exp2((patch.carrier.attackDecay&15)*.64)/sampleRate));
@@ -65,7 +88,8 @@ struct Voice {
     float sample(){
         if(!active())return 0;
         if(age>=attack)envelope*=decay;
-        float amp=age<attack?float(age)/attack:sustain+(1-sustain)*envelope;
+        const int pressed=std::min(age,releaseAt);
+        float amp=pressed<attack?float(pressed)/attack:sustain+(1-sustain)*envelope;
         if(age>=releaseAt)amp*=float(releaseAt+tail-age)/tail;
         ++age;
         float m=mod.next();
@@ -75,24 +99,42 @@ struct Voice {
 };
 class Synth {
     const Score* score=nullptr;
-    unsigned long long position=0;
+    long long position=0,base=Score::lead,next=0;
     size_t cursor=0;
-    std::array<Voice,24> voices{};
-    void playNote(Note n){
-        auto voice=std::min_element(voices.begin(),voices.end(),[](auto& a,auto& b){
-            return a.releaseAt+a.tail-a.age<b.releaseAt+b.tail-b.age;
-        });
-        voice->play(n,score->patches[n.channel],score->rate);
+    std::array<Voice,9> voices{};
+    void schedule(){
+        next=score->at(base+(cursor<score->notes.size()?score->notes[cursor].start:score->period));
+    }
+    void event(){
+        if(cursor==score->notes.size()){
+            if(!score->loop){score=nullptr;return;}
+            base+=score->period;
+            cursor=0;
+        }else{
+            auto n=score->notes[cursor++];
+            const auto off=score->at(base+n.start+n.duration);
+            voices[n.slot].play(n,score->patches[n.channel],int(off-next));
+        }
+        schedule();
     }
 public:
     bool playing()const{return score!=nullptr;}
     // Reconstruye las voces activas en una posición de la partitura sin
     // sintetizar cada muestra anterior al cargar una partida.
-    void start(const Score* music,int offset=0){
+    void start(const Score* music,long long offset=0){
         score=music;
         position=cursor=0;
         voices={};
-        if(!score||offset<=0)return;
+        if(!score)return;
+        base=Score::lead;
+        if(score->loop&&offset>sampleRate){
+            // Incluye el final de la vuelta anterior si todavía puede sonar
+            // alguna cola. Ninguna envolvente alcanza un segundo de caída.
+            auto pulse=score->pulses(offset-sampleRate);
+            if(pulse>base)base+=(pulse-base)/score->period*score->period;
+        }
+        schedule();
+        if(offset<=0)return;
         auto advance=[&](int count){
             for(auto& v:voices)if(v.active()){
                 int steps=std::min(count,v.releaseAt+v.tail-v.age);
@@ -102,31 +144,18 @@ public:
                 v.age+=steps;
             }
         };
-        int from=0;
-        while(cursor<score->notes.size()){
-            auto n=score->notes[cursor];
-            int when=int((1LL*n.start*sampleRate+score->rate-1)/score->rate);
-            if(when>=offset)break;
-            advance(when-from);
-            from=when;
-            playNote(n);
-            ++cursor;
+        long long from=next;
+        while(score&&next<offset){
+            advance(int(next-from));
+            from=next;
+            event();
         }
-        advance(offset-from);
+        if(offset>from)advance(int(std::min<long long>(offset-from,music->length+sampleRate)));
         position=offset;
     }
     float sample(){
-        if(score){
-            auto tick=position*score->rate/sampleRate;
-            if(tick>=unsigned(score->length)){
-                if(score->loop){position=cursor=tick=0;}
-                else score=nullptr;
-            }
-            while(score&&cursor<score->notes.size()&&unsigned(score->notes[cursor].start)<=tick){
-                playNote(score->notes[cursor++]);
-            }
-            ++position;
-        }
+        while(score&&next<=position)event();
+        ++position;
         float mix=0;
         for(auto& voice:voices)if(voice.active())mix+=voice.sample();
         return mix/(1.f+std::abs(mix));

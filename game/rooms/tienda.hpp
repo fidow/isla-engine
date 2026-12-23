@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/core/random.hpp"
+#include "engine/animation/room_walk.hpp"
 #include "engine/inventory/actions.hpp"
 #include "game/puzzles/credito.hpp"
 #include "game/objects/puerta.hpp"
@@ -20,10 +21,14 @@ struct Shop {
     InteriorDoor door;
     bool open=false,mintUnlocked=false,mintBought=false;
     Actor owner{keeper,{289,135},Left,{}};
+    isla::RoomWalk ownerWalk,customerWalk;
     Dialogue pages;
     // LS 212 habla mientras el jugador puede seguir caminando y eligiendo objetos.
     Dialogue remarks;
-    int waitForRemark=450;
+    static constexpr int firstRemark=isla::ScriptClock::delay(900);
+    static constexpr int beforeBellEntry=isla::ScriptClock::delay(60);
+    static constexpr int afterBellEntry=isla::ScriptClock::delay(30);
+    int waitForRemark=firstRemark;
     bool caughtLeaving=false;
     unsigned remarkSeed=30;
     // EN elige la presencia del tendero una vez por visita, nunca al cargar.
@@ -37,7 +42,7 @@ struct Shop {
         bool absent=isla::drawSeeded(visitSeed,4)==0;
         away=following||absent;
         owner.path.clear();owner.pos={289,135};owner.facing=Left;owner.tick=0;
-        greeting=away?0:30;
+        greeting=away?0:isla::ScriptClock::delay(60);
     }
     // Identificadores persistentes de @BROWSE. Mantener el orden de los comentarios.
     static constexpr Cue comments[]={Cue::sale,Cue::hurry,Cue::steal,Cue::faster,Cue::buy,
@@ -62,8 +67,8 @@ struct Shop {
     void writeBrowse(std::ostream& out,bool inStore)const{
         bool present=inStore&&!away;
         bool speaking=present&&!remarks.empty();
-        int delay=present?waitForRemark:450,arrival=present?greeting:0;
-        if(remarkSeed==30&&delay==450&&!arrival&&!speaking)return;
+        int delay=present?waitForRemark:firstRemark,arrival=present?greeting:0;
+        if(remarkSeed==30&&delay==firstRemark&&!arrival&&!speaking)return;
         out<<" @BROWSE "<<remarkSeed<<' '<<delay<<' '<<arrival;
         if(speaking)out<<' '<<remarks.current().cue<<' '<<remarks.remainingPages()<<' '<<remarks.current().duration;
         else out<<" 0 0 0";
@@ -73,10 +78,13 @@ struct Shop {
         long long seed;
         int kind,count,ticks;
         if(!(in>>tag>>seed>>waitForRemark>>greeting>>kind>>count>>ticks)||tag!="@BROWSE"
-           ||seed<0||seed>4294967295LL||waitForRemark<0||waitForRemark>600
-           ||greeting<0||greeting>30||kind<0||kind>RepeatedReminder)return false;
-        if((!inStore||away)&&(greeting||kind||waitForRemark!=450))return false;
-        if((greeting||kind>=Welcome)&&waitForRemark!=450)return false;
+           ||seed<0||seed>4294967295LL||waitForRemark<0||waitForRemark>isla::ScriptClock::delay(1200)
+           ||greeting<0||greeting>isla::ScriptClock::delay(60)||kind<0||kind>RepeatedReminder)return false;
+        // Hasta 1.0.3 la espera inicial se guardaba como 450. No retocar
+        // una cuenta atrás en curso que haya llegado a ese mismo valor.
+        const bool initial=waitForRemark==firstRemark||waitForRemark==450;
+        if((!inStore||away)&&(greeting||kind||!initial))return false;
+        if((greeting||kind>=Welcome)&&!initial)return false;
         remarkSeed=unsigned(seed);
         if(!kind)return !count&&!ticks;
         if(greeting)return false;
@@ -86,12 +94,12 @@ struct Shop {
     void quiet(){
         greeting=0;greetingMessage=false;
         remarks.clear();
-        waitForRemark=450;
+        waitForRemark=firstRemark;
     }
     void browseStep(bool busy){
-        if(away||active()){quiet();return;}
+        if(away||(active()&&menu!=Menu::Greeting)){quiet();return;}
         if(greeting){
-            if(--greeting==0){greet();waitForRemark=450;}
+            if(--greeting==0){greet();waitForRemark=firstRemark;}
             return;
         }
         if(busy){remarks.clear();greetingMessage=false;}
@@ -110,9 +118,9 @@ struct Shop {
         while((cue==Cue::sale&&spade.paid)||(cue==Cue::bargain&&blade.paid)||
               (cue==Cue::steal&&!caughtLeaving));
         queueRemark(kind);
-        waitForRemark=30*(10+random(11));
+        waitForRemark=isla::ScriptClock::delay(60*(10+random(11)));
     }
-    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect };
+    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect, Greeting };
     Menu menu=Menu::Closed;
     bool redeemed=false;
     bool referred=false,askedJob=false,away=false,rang=false,masterKnown=false;
@@ -165,11 +173,11 @@ struct Shop {
     }
     void bell(){
         if(!away){say(Cue::leaveBell,true);menu=Menu::Done;return;}
-        quiet();bellDelay=45;menu=Menu::ComeBack;
+        quiet();bellDelay=beforeBellEntry+afterBellEntry;menu=Menu::ComeBack;
     }
     void answerBell(){
         pages.clear();
-        owner.path.clear();owner.pos={289,135};owner.facing=Left;
+        owner.path.clear();owner.walkFrame=-1;owner.pos={289,135};owner.facing=Left;
         open=away=errand=false;
         motion=Motion::Waiting;
         begin();
@@ -177,16 +185,15 @@ struct Shop {
     void bellStep(){
         if(bellDelay){
             --bellDelay;
-            if(bellDelay==15){
+            if(bellDelay==afterBellEntry){
                 open=true;away=false;owner.pos={80,126};owner.facing=Right;owner.tick=0;
             }
             if(!bellDelay){say(rang?Cue::youAgain:Cue::neverFails);rang=true;}
         }else if(motion==Motion::Waiting){
             open=false;
-            owner.walk(keeperMap(),{289,135});
+            walkBehindCounter();
             motion=Motion::Walking;
-        }else if(owner.path.empty()){
-            owner.facing=Left;
+        }else if(owner.path.empty()&&owner.facing==Left){
             if(errand){
                 errand=false;
                 say(Cue::masterSays);
@@ -201,6 +208,14 @@ struct Shop {
             return result;
         }();
         return map;
+    }
+    // Los dos regresos de LS 204 y LS 207 comparten el destino. El
+    // trayecto desde fuera de la tienda vuelve a usar las zonas en 031F.
+    void walkBehindCounter(){
+        ownerWalk.reset(owner,scene);
+        ownerWalk.trail.current=ownerWalk.trail.destination=nearest(keeperMap(),owner.pos).area;
+        // LS 204, 0342 y LS 207, 00D5 ordenan el giro 244 tras la llegada.
+        ownerWalk.go(owner,keeperMap(),{289,135},Left);
     }
     void demonstrate(){
         if(motion==Motion::Waiting){
@@ -248,7 +263,7 @@ struct Shop {
         for(auto& text:lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
     }
     // LS 204. La vuelta desde fuera de la tienda no utiliza la campanilla.
-    enum class Collection { Enter, Reprimand, ToCounter, BehindCounter };
+    enum class Collection { Enter, Reprimand, ToCounter, BehindCounter, Demand };
     Collection collection=Collection::Enter;
     int interceptions=0;
     bool interruptedTrip=false;
@@ -256,9 +271,11 @@ struct Shop {
         quiet();
         menu=Menu::Collect;
         interruptedTrip=travelling;
+        ownerWalk.reset(owner,scene);
+        customerWalk.reset(hero,scene);
         if(travelling)errand=false;
         if(!away){
-            hero.walk(scene.map,approach408);
+            customerWalk.go(hero,scene,approach408,Right);
             collection=Collection::BehindCounter;
             return;
         }
@@ -287,23 +304,32 @@ struct Shop {
             break;
         case Reprimand:
             owner.path={{300,143}};
-            hero.walk(scene.map,approach408);
+            customerWalk.go(hero,scene,approach408,Right);
             collection=ToCounter;
             break;
         case ToCounter:
-            owner.walk(keeperMap(),{289,135});
+            walkBehindCounter();
             collection=BehindCounter;
             break;
         case BehindCounter:
-            if(!hero.path.empty())return;
+            // LS 204, 0345. Reclamación mientras Guybrush acaba de acercarse.
+            say(interceptions>1?Cue::payNow:spade.due()&&blade.due()?Cue::payBoth:Cue::paySingle);
+            collection=Demand;
+            break;
+        case Demand:
+            if(customerWalk.moving(hero)||ownerWalk.moving(owner))return;
             hero.facing=Right;owner.facing=Left;
-            begin(true);
+            menu=Menu::Ask;
             break;
         }
     }
-    void begin(bool atDoor=false){
+    void begin(){
         using enum Cue;
-        say(atDoor?(interceptions>1?payNow:spade.due()&&blade.due()?payBoth:paySingle):ask);
+        // LS 211 espera a que acabe LS 200. Las páginas que ya se ven
+        // conservan su duración al pasar a la conversación.
+        if(greeting){menu=Menu::Greeting;return;}
+        if(greetingMessage)pages=std::move(remarks);
+        say(ask);
         menu=Menu::Ask;
     }
     // OC 408 y LS 210. Una oferta al tendero nunca transfiere el objeto.
@@ -404,7 +430,15 @@ struct Shop {
         }
     }
     void step(){
-        owner.step();
+        if(menu==Menu::Greeting){
+            if(!greeting)begin();
+            return;
+        }
+        if(menu==Menu::Collect&&(collection==Collection::Enter||collection==Collection::ToCounter))
+            ownerWalk.approach.step(owner);
+        else if(menu==Menu::Collect||menu==Menu::ComeBack)
+            ownerWalk.step(owner,scene,keeperMap());
+        else owner.step();
         pages.step();
         if(!pages.empty())return;
         if(menu==Menu::Fetch||menu==Menu::ReturnNote){demonstrate();return;}
@@ -420,6 +454,7 @@ struct Shop {
         }else if(menu==Menu::Done||menu==Menu::OpenSafe)menu=Menu::Closed;
     }
     void skip(){
+        if(menu==Menu::Greeting){greeting=0;begin();return;}
         if(menu==Menu::ComeBack){if(!bellDelay)answerBell();return;}
         if(menu==Menu::Collect){pages.clear();return;}
         if(motion!=Motion::Waiting)return;

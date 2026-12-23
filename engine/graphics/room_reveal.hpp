@@ -5,6 +5,27 @@
 #include <array>
 
 namespace isla {
+// 0101 de LS 200 y SC 105. E74E ejecuta trece anillos de ocho píxeles
+// y espera tres pulsos por anillo. Cada paso normal abarca ocho pulsos.
+struct RoomIris {
+    static constexpr int rounds=13,ticks=(rounds*3+7)/8;
+    static void cover(Screen& screen,int height,int elapsed,bool opening=false){
+        const int border=8*std::min(rounds,1+8*std::clamp(elapsed,0,ticks)/3);
+        height=std::clamp(height,0,Screen::height);
+        for(int y=0;y<height;++y){
+            auto row=screen.pixels.begin()+y*Screen::width;
+            bool edge=y<border||y>=height-border;
+            if(opening){
+                if(!edge)std::fill(row+border,row+Screen::width-border,0xff000000u);
+            }else if(edge)std::fill_n(row,Screen::width,0xff000000u);
+            else{
+                std::fill_n(row,border,0xff000000u);
+                std::fill_n(row+Screen::width-border,border,0xff000000u);
+            }
+        }
+    }
+};
+
 // Las 40 columnas comparten la misma permutación de 50 filas, pero cada
 // columna empieza a recorrerla en un punto distinto. Los índices fuera de
 // la ventana de juego consumen una pasada sin pintar el panel inferior.

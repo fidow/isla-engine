@@ -61,9 +61,11 @@ Para medir las demás esperas se entra en el primer código de pausa de cada tra
 | LS 205, 006F y 0094, descenso | 1 + 3 × 8 | 75 |
 | EN, 0098, cierre al volver de la casa | 2 | 6 |
 
-Las marcas del traje 35 se emiten una vez al entrar en la imagen, en los pasos 6, 18, 30, 42, 54 y 66. En LS 203 se detiene el efecto 10 y se solicita el efecto 12 solo en la ida antes de las cinco cesiones. La espera y el movimiento se miden por separado. Queda comprobar la sincronización de audio y los tiempos de reloj real con carga.
+Las marcas del traje 35 se emiten una vez al entrar en la imagen, en los pasos 6, 18, 30, 42, 54 y 66. En LS 203 se detiene el efecto 10 y se solicita el efecto 12 solo en la ida antes de las cinco cesiones. La espera y el movimiento se miden por separado. La [medición de sonido](fidelidad/sonidos.md) distingue las órdenes y la síntesis. Los recuentos del cable no determinan la latencia acústica del dispositivo ni el tiempo real bajo carga.
 
 El seguimiento del clic de LS 206 es parcial y se limita a las acciones conectadas de la costa.
+
+El [barrido de las salas anchas](fidelidad/comercio.md) compara los límites completos de seguimiento y distingue los cortes de cámara propios de cada guion.
 
 ## Movimiento del traje 36
 
@@ -98,3 +100,5 @@ La orientación es 3 en la ida y 2 en la vuelta. La pose 8 agota sus cinco imág
 `python -B research/capas_traje.py` ejecuta DDFC–DE47 para las 3.052 celdas de 120 trajes con un desplazamiento inicial de prueba. Primero suma los acumuladores a las coordenadas de la celda. Después suma dx al acumulador horizontal y resta dy al vertical para la siguiente capa. Hay 184 celdas con desplazamiento. Un recuento estático localiza 315 acciones en 21 trajes con una de estas celdas antes de otra capa. Las capas heredadas de acciones anteriores pueden ampliar este conjunto.
 
 En el traje 36, la capa 4 puede mover las capas siguientes hasta dos píxeles hacia arriba o uno hacia abajo antes de escalar. Las coordenadas calculadas a partir del JSON coinciden con la sonda. Desde 0.62.117 la estructura Cell conserva ambos campos. La prueba de `tests/debug.cpp` recompone la polea a escalas 40, 119 y 255 con los desplazamientos esperados de cada imagen en las dos orientaciones. También sustituye y oculta capas en un traje de prueba reflejado. `python -B tests/capas_editor.py` verifica la composición, la zona de clic, el marco de selección y el arrastre en Chromium. La comprobación de coordenadas antes de escalar no demuestra que la rasterización final sea idéntica a DOS.
+
+[Orientaciones y comprobación de la clase 8 en subida y descenso](fidelidad/mar.md#r167-postes-clase-dinámica-y-usar).

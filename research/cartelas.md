@@ -4,6 +4,8 @@ La [fuente 4](../assets/fonts/4.json) conserva el avance y los desplazamientos d
 
 ## Excavación del tesoro
 
+[Resultados de la comprobación de marcha, excavación y Escape](fidelidad/duelos.md#claro-y-bosque).
+
 La orden `python -B research/reloj_tesoro.py build/isla-windows-x64/Release/prueba_pueblo.exe` compara [LS 200](reloj_tesoro.py) con la [escena en C++](../game/cinematics/tesoro.hpp). El ensayo prepara las fuentes 1 y 4 y mide las ocho intervenciones en A422. La última frase de Guybrush se divide en dos líneas. El espacio sustituido por el salto deja de sumar tiempo. El intérprete comprueba si el mensaje sigue activo antes de borrarlo, por lo que la continuación se produce un ciclo después de agotar el contador.
 
 La sonda ejecuta el planificador, las esperas, las pausas y los desplazamientos de cámara originales. Sustituye el dibujo de glifos y las operaciones de escena por registros de eventos e inyecta los contadores medidos. Por separado ejecuta las dos impresiones de narrador desde 64FE hasta A309 tras preparar SC 7 para comprobar sus coordenadas y color.

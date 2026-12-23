@@ -301,7 +301,7 @@ static void checkRoadPursuit(){
     auto& pirate=game.road.walkers[0].actor;
     pirate.pos={58,65};
     // El tramo interpolado queda a más de dos píxeles de la ruta del jugador.
-    auto goal=nearest(island::walkmap,pirate.pos).point;
+    auto goal=walkTarget(island::walkmap,pirate.pos,-1).point;
     CHECK(distance2(goal,pirate.pos)>=4);
     game.click({58,62});
     CHECK(game.road.following==0&&!game.hero.path.empty());
@@ -337,7 +337,7 @@ static void checkRoadCoins(){
         const auto& b=restored->road;
         CHECK(a.visits==b.visits&&a.meetings==b.meetings&&a.opponent==b.opponent);
         CHECK(a.askedSpeech==b.askedSpeech&&a.count==1&&b.count==1);
-        CHECK(a.nameTicks==b.nameTicks);
+        CHECK(a.nameTicks==b.nameTicks&&a.mapTicks==b.mapTicks);
         if(a.nameTicks){
             auto pos=data.find("/N:");
             CHECK(pos!=std::string::npos);
@@ -345,7 +345,7 @@ static void checkRoadCoins(){
             plain.erase(pos,data.find(' ',pos)-pos);
             auto older=loadGame(plain);
             CHECK(older&&!older->road.nameTicks);
-            for(auto bad:{"/N:0","/N:61","/N:-1","/N:1/N:2"}){
+            for(auto bad:{"/N:0","/N:64","/N:-1","/N:1/N:2","/C:9","/C:0","/N:63/","/C:8/C:6"}){
                 auto invalid=plain;
                 invalid.insert(pos,bad);
                 CHECK(!loadGame(invalid));
@@ -359,7 +359,7 @@ static void checkRoadCoins(){
         const auto offset=data.find("/R:");
         CHECK(offset!=std::string::npos);
         for(auto bad:{"/R:3:0:-1:0:1","/R:4:2:-1:1:0","/R:4:0:-1:0:1:0:0:3:320:80:0:1:0",
-                      "/R:4:0:-1:0:1:0:0:3:72:86:0:1:99999","/R:4:0:-1:0:1:64:0:3:72:86:0:1:0"}){
+                      "/R:4:0:-1:0:1:0:0:3:72:86:0:1:99999","/R:4:0:-1:0:1:67:0:3:72:86:0:1:0"}){
             auto malformed=data;
             malformed.replace(offset,data.find(' ',offset)-offset,bad);
             CHECK(!loadGame(malformed));
@@ -402,12 +402,14 @@ static void checkRoadCoins(){
     CHECK(game.road.askedSpeech&&game.road.meetings==1);
     game.key('1');
     line(game,"coins",Voice::Player);
-    game.click({100,70});line(game,"spare",Voice::Player);
+    game.click({100,70});
+    for(int i=0;i<6;++i)game.step();
+    line(game,"spare",Voice::Player);
     game.click({100,70});line(game,"mints",Voice::Player);
     game.click({100,70});line(game,"obvious",Voice::Other);
     game.click({100,70});
     CHECK(!game.road.active()&&game.location==Location::Island&&game.purse.balance==2);
-    CHECK(game.road.nameTicks==60&&game.music()==&islandMusic);
+    CHECK(game.road.nameTicks==63&&game.music()==&islandMusic);
     CHECK(game.road.askedSpeech&&game.road.meetings==1&&game.road.opponent>=0);
     auto next=reload(game);
     meet(*next);
@@ -421,7 +423,9 @@ static void checkRoadCoins(){
     meet(*stranger);
     menu(*stranger,{"night","coins","sorry"});
     stranger->key('2');
-    stranger->click({100,70});line(*stranger,"spare",Voice::Player);
+    stranger->click({100,70});
+    for(int i=0;i<6;++i)stranger->step();
+    line(*stranger,"spare",Voice::Player);
     stranger->click({100,70});
     CHECK(!stranger->road.pages.empty());
     const auto& refusal=stranger->road.pages.current();
@@ -443,14 +447,16 @@ static void checkFireflies(Screen& screen){
     CHECK(insects.size()==2);
     auto initial=insects;
     for(const auto& bug:initial){
-        if(bug.glow==Glow::Hidden)CHECK(bug.ticks>=1&&bug.ticks<=30);
-        else CHECK(bug.glow==Glow::Bright&&bug.ticks==6);
+        CHECK(bug.glow==Glow::Hidden&&bug.ticks>=1&&bug.ticks<=11);
     }
     bool moved[2]{},turned[2]{};
     for(int tick=0;tick<600;++tick){
+        auto previous=insects;
         swarm.step({160,110});
         for(int i=0;i<2;++i){
             const auto& bug=insects[i];
+            if(tick%3!=2)CHECK(bug.pos==previous[i].pos&&bug.ticks==previous[i].ticks);
+            CHECK(bug.elapsed<=10);
             CHECK(bug.speed>=6&&bug.speed<=9);
             moved[i]|=bug.pos!=initial[i].pos;
             turned[i]|=bug.goal!=initial[i].goal;
@@ -460,12 +466,12 @@ static void checkFireflies(Screen& screen){
     for(auto& bug:insects){
         bug.glow=Glow::Bright;
         bug.ticks=6;
-        for(int tick=0;tick<16;++tick){
-            swarm.step(bug.pos);
+        for(int tick=0;tick<48;++tick){
+            swarm.step({bug.pos.x+40,bug.pos.y-40});
             CHECK(bug.glow==Glow::Bright);
         }
         swarm.draw(screen);
-        auto away=[&]{swarm.step({bug.pos.x+100,bug.pos.y});};
+        auto away=[&]{for(int n=0;n<3;++n)swarm.step({bug.pos.x+41,bug.pos.y});};
         away();
         CHECK(bug.glow==Glow::Dim);
         for(int tick=0;tick<5;++tick){
@@ -496,49 +502,77 @@ static void checkSkyShow(){
     auto& show=story.sky;
     CHECK(departure::narrationFont.glyphs.count(U'™'));
     story.start(F::Replay);
-    for(int t=0;t<85;++t){
+    for(int t=0;t<108;++t){
         CHECK(story.stage==F::Replay);
-        CHECK(story.captionVisible()==(t>=30&&t!=40&&t!=51&&t!=62&&t!=73&&t!=84));
+        CHECK(story.captionVisible()==(t>=33&&(t-33)%15<12));
         story.step(text);
     }
     CHECK(story.stage==F::Spray&&story.tick==50);
+    // SC 159 se ejecuta en una ranura posterior a SC 160. Trazas de
+    // research/reloj_sonidos.py con ambos registros recién inicializados.
+    for(auto mode:{Sky::Visible,Sky::Offscreen}){
+        Sky probe;
+        constexpr int times[]={0,69,135,198,258};
+        constexpr int poses[]={7,9,8,8,7},effects[]={20,17,19,19,19};
+        constexpr Point targets[]={{153,48},{234,7},{76,34},{261,48},{213,4}};
+        int n=0;
+        for(int t=0;t<300;++t){
+            probe.update(mode,t);
+            if(n<5&&t==times[n]){
+                CHECK(probe.at==targets[n]&&probe.sound==effects[n]&&probe.pose==poses[n]);
+                CHECK(probe.left==(n==2||n==3)&&probe.green==(n>=3));
+                ++n;
+            }else CHECK(!probe.sound);
+            CHECK(n>0&&bool(probe.pose)==(t-times[n-1]<33));
+            if(mode==Sky::Offscreen)CHECK(probe.cell()<0);
+        }
+        CHECK(n==5);
+    }
     story.start(F::Aerial);
-    for(int t=1;t<=138;++t){
+    for(int t=1;t<=192;++t){
         story.step(text);
-        CHECK(story.captionVisible()==(t>=2&&t<65&&t!=17&&t!=33&&t!=49));
-        CHECK(show.sound==(t==66?20:0));
+        CHECK(story.captionVisible()==(t>=3&&t<87&&(t-3)%21<18));
+        CHECK(show.sound==(t==87?20:0));
     }
     CHECK(story.stage==F::Fireworks);
     int last=-1,bursts=0;
-    for(int t=1;t<=216;++t){
+    for(int t=1;t<=297;++t){
         story.step(text);
-        if(t<66){
-            int pose=t<15?0:t<22?6:t<32?7:t<40?9:t<51?8:0;
+        if(t<144){
+            int pose=t<18?0:t<39?6:t<69?7:t<93?9:t<126?8:0;
             CHECK(show.pose==pose);
             if(pose){
-                Point origin=t<32?Point{190,50}:t<40?Point{200,45}:Point{180,60};
+                Point origin=t<69?Point{190,50}:t<93?Point{200,45}:Point{180,60};
                 CHECK(show.at==origin&&show.green==(pose==9)&&!show.left);
+                int first=pose==6?0:pose==7?5:pose==9?22:13;
+                int count=pose==6?5:pose==7?8:pose==9?6:9;
+                int frame=show.age/3-1;
+                CHECK(show.cell()==(frame>=0&&frame<count?first+frame:-1));
             }
-            CHECK(show.sound==(t==22?20:t==32?17:t==40?19:0));
-        }else if(t<216){
+            CHECK(show.sound==(t==39?20:t==69?17:t==93?19:0));
+        }else if(t<297){
             if(show.sound){
                 CHECK(show.sound>=17&&show.sound<=20&&show.age==0);
                 CHECK(show.pose>=7&&show.pose<=9&&show.at.x>=0&&show.at.x<=320&&show.at.y>=0&&show.at.y<=50);
-                CHECK(last<0?t==66:t-last>=26&&t-last<=41);
+                CHECK(last<0?t==144:t-last>=54&&t-last<=69&&(t-last)%3==0);
                 last=t;++bursts;
             }
-            CHECK(bool(show.pose)==(t-last<11));
+            CHECK(bool(show.pose)==(t-last<33));
         }
         show.play(audio);
-        if(t==22)CHECK(audio.playing(sounds::effect0020));
-        if(t==32)CHECK(audio.playing(sounds::effect0017));
-        if(t==40)CHECK(audio.playing(sounds::effect0019));
+        if(t==39)CHECK(audio.playing(sounds::effect0020));
+        if(t==69)CHECK(audio.playing(sounds::effect0017));
+        if(t==93)CHECK(audio.playing(sounds::effect0019));
     }
-    CHECK(bursts>=4&&story.stage==F::Reunion&&show.mode==Sky::Offscreen);
+    CHECK(bursts>=3&&story.stage==F::Reunion&&show.mode==Sky::Quiet);
+    for(int t=1;t<=3;++t){
+        story.step(text);
+        CHECK(show.mode==(t==3?Sky::Offscreen:Sky::Quiet)&&bool(show.sound)==(t==3));
+    }
     text.say(Voice::Other,U"…");
     int count=0;
-    for(int i=0;i<120;++i){story.step(text);if(show.sound)++count;}
-    CHECK(count>=2&&story.tick==0);
+    for(int i=0;i<150;++i){story.step(text);if(show.sound)++count;}
+    CHECK(count>=2&&story.tick==3);
     story.start(F::Offer);story.step(text);
     CHECK(show.mode==Sky::Visible&&show.sound);
     story.start(F::StanCut);story.step(text);
@@ -560,18 +594,27 @@ static void checkPortrait(Screen& screen){
     for(int t=0;t<600;++t){
         light.step(true);
         auto colors=light.colors(original);
+        // LS 200–202, marca 0 para la paleta restaurada.
+        constexpr int transitions[]={0,3,6,21,39,42,45,60,93,96,105,135,138,141,147,177};
+        constexpr int inks[]={2,10,15,0,3,11,15,0,3,11,0,3,11,15,0,2};
+        if(t<=177){
+            auto pos=std::upper_bound(std::begin(transitions),std::end(transitions),t);
+            int index=inks[pos-std::begin(transitions)-1];
+            CHECK(colors[10]==original[index?index:6]);
+        }
         CHECK(colors[9]==original[9]&&colors[255]==original[255]);
         if(light.age>=light.hold){
             CHECK(colors[10]==original[6]&&colors[3]==original[12]&&colors[11]==original[7]);
             phases|=1;
         }else{
-            int ink=light.age==0?light.base:light.age>=2&&light.white?15:light.base+8;
+            int ink=light.age<3?light.base:light.age>=6&&light.white?15:light.base+8;
             CHECK(colors[10]==original[ink]&&colors[3]==original[ink]&&colors[11]==original[ink]);
             phases|=1u<<ink;
         }
     }
     for(int i:{0,2,3,10,11,15})CHECK(phases&(1u<<i));
-    for(int t=-1;t<=12;++t)CHECK(Lights::blink(285,t)==(t<0||t==12?0:t==0||t==11?285:286));
+    CHECK(F::greeting==69&&F::blinkWait==51&&F::question==153&&F::replyWait==36);
+    for(int t=-1;t<=18;++t)CHECK(Lights::blink(285,t)==(t<0||t==18?0:t<3||t>=15?285:286));
     for(int y=0;y<200;++y){
         CHECK(Lights::answer(false,y)==(y<171||y>=191?-1:y<181?0:1));
         CHECK(Lights::answer(true,y)==(y<161?-1:y<181?0:y<191?1:2));
@@ -585,11 +628,11 @@ static void checkPortrait(Screen& screen){
         CHECK(text.current().text==F::line(y==161?"end04C3":y==171?"end0535":y==181?"end059D":"end05F4"));
         CHECK(text.current().cue==F::Answer);
         text.advance();
-        CHECK(text.current().text.empty()&&text.current().duration==1);
-        text.step();
+        CHECK(text.current().text.empty()&&text.current().duration==3);
+        for(int i=0;i<3;++i)text.step();
         CHECK(text.current().text==F::line(y<181?"end0669":y==181?"end06CD":"end06F7"));
         text.clear();
-        int delay=y<181?60:30;
+        int delay=y<181?63:33;
         for(int i=1;i<delay;++i){end.step(text);CHECK(text.empty());}
         end.step(text);
         if(y==181)CHECK(end.stage==F::Credits);
@@ -603,7 +646,7 @@ static void checkPortrait(Screen& screen){
     end.click({0,181},false,screen,text,purse);
     CHECK(text.current().text==F::line("end0263")&&!end.prompt()&&!end.resting());
     text.clear();
-    for(int i=0;i<28;++i)end.step(text);
+    for(int i=0;i<37;++i)end.step(text);
     CHECK(text.current().text==F::line("end0362")&&end.stage==F::Offer);
     text.clear();end.step(text);
     CHECK(end.stage==F::StanCut);
@@ -649,7 +692,10 @@ static void checkSeaBirds(){
                 CHECK(inside(bird.pos));
                 for(auto goal:bird.path)CHECK(inside(goal));
                 int distance=std::max(std::abs(bird.pos.x-before[i].x),std::abs(bird.pos.y-before[i].y));
-                CHECK(distance==(tick%3==0&&walking[i]?1:0));
+                // La división entera de DOS permite avanzar dos píxeles
+                // en X en las diagonales cuya pendiente está entre 1/2 y 1.
+                CHECK(distance<=(tick%3==0&&walking[i]?2:0));
+                if(tick==3&&room==L::Beach&&i==0)CHECK((bird.pos==Point{43,24}));
                 moved[i]+=distance;
             }
         }
@@ -673,10 +719,10 @@ static void checkVultures(){
     auto frames=[&](int count){advance(3*count);};
     // SC 40 sigue contando fuera del mapa. SC 41 espera a la siguiente entrada.
     flock.enter(hero);
-    CHECK(flock.stage==0&&flock.wait==300&&!a.visible&&!b.visible);
+    CHECK(flock.stage==0&&flock.wait==303&&!a.visible&&!b.visible);
     advance(100);
     flock.leave();
-    advance(199,false);
+    advance(202,false);
     CHECK(flock.stage==0&&flock.wait==1);
     flock.enter(hero);
     advance(1);
@@ -687,12 +733,12 @@ static void checkVultures(){
     flock.enter(hero);
     CHECK(flock.elapsed==0&&a.visible&&!b.visible);
     CHECK((a.pos==Point{171,234}&&a.pose==6&&a.costume==5));
-    // SC 38. Las dos pasadas en diagonal comienzan con 60 pasos de diferencia.
+    // SC 38. Las dos pasadas en diagonal comienzan con 63 pasos de diferencia.
     advance(2);
     CHECK((a.pos==Point{171,234}));
     advance(1);
     CHECK((a.pos==Point{162,228}));
-    advance(56);
+    advance(59);
     CHECK(!b.visible);
     advance(1);
     CHECK((b.visible&&b.pos==Point{261,234}&&b.pose==6&&b.costume==5));
@@ -702,7 +748,7 @@ static void checkVultures(){
     interrupted.enter(hero);
     CHECK((interrupted.birds[0].pos==Point{171,234}&&!interrupted.birds[1].visible));
     // SC 39 entrega el vuelo a SC 37 al alcanzar la cota 57.
-    advance(210);
+    advance(213);
     CHECK((a.pos==Point{486,219}&&a.pose==6));
     frames(26);
     CHECK((a.pos==Point{252,63}));
@@ -710,17 +756,17 @@ static void checkVultures(){
     CHECK((a.pos==Point{234,51}&&a.pose==11&&a.scale==255&&!a.small));
     frames(1);
     CHECK((a.pos==Point{221,39}&&a.scale==250));
-    advance(27);
+    advance(30);
     CHECK((b.pos==Point{234,51}&&b.pose==11&&b.scale==255&&!b.small));
     advance(5);
     CHECK(flock.stage==1);
     advance(1);
     CHECK(flock.stage==2);
-    frames(38);
+    frames(37);
     CHECK(!a.small&&a.scale==5);
     frames(1);
     CHECK(a.small&&a.pose==27&&a.scale==255&&a.costume==5&&!b.small);
-    advance(30);
+    advance(33);
     CHECK(b.small&&b.pose==27&&b.costume==5);
     flock.leave();
     CHECK(flock.stage==2&&!a.visible&&!b.visible);
@@ -730,12 +776,13 @@ static void checkVultures(){
     // SC 96. La tabla de 64 posiciones no es simétrica en los extremos.
     advance(1);
     CHECK((a.visible&&a.small&&a.costume==17&&a.pose==27&&a.pos==Point{176,89}));
-    advance(29);
+    advance(30);
+    CHECK((a.pos==Point{160,81}));
+    advance(2);
     CHECK(!b.visible);
     advance(1);
-    CHECK((a.pos==Point{160,81}));
     CHECK((b.visible&&b.small&&b.costume==17&&b.pose==27&&b.pos==Point{176,89}));
-    frames(16);
+    frames(15);
     CHECK((a.pos==Point{141,100}));
     frames(16);
     CHECK((a.pos==Point{160,119}));
@@ -781,9 +828,9 @@ static void checkBeachVisit(){
         visitor.talk.encounters=1;
         CHECK(!step()&&visitor.delay<0);
         hero.path={{140,90}};
-        CHECK(!step()&&visitor.delay==90);
+        CHECK(!step()&&visitor.delay==93);
         hero.path.clear();
-        for(int i=1;i<90;++i)CHECK(!step()&&!visitor.beachSeen);
+        for(int i=1;i<93;++i)CHECK(!step()&&!visitor.beachSeen);
         CHECK(step()&&visitor.beachSeen&&visitor.pos==V::shoreEntry);
         for(int i=0;i<130&&!visitor.talk.active;++i)CHECK(step());
         CHECK(visitor.talk.active&&!text.empty()&&(visitor.pos==Point{135,100}));
@@ -881,7 +928,7 @@ static void checkIdolGesture(){
             bool gesture=verb==Verb::Take||((verb==Verb::Push||verb==Verb::Pull)&&id!=740&&id!=743);
             CHECK(hero.facing==Direction(obj->facing));
             if(gesture){
-                for(int tick=0;tick<10;++tick){
+                for(int tick=0;tick<12;++tick){
                     CHECK(gate.busy()&&hero.pose==11&&gate.frame==tick&&land.pending==id);
                     CHECK(land.text.empty()&&!land.atlas.tribe.idol);
                     if(tick==4){
@@ -1037,7 +1084,7 @@ static void checkHerman(){
             auto step=[&]{return visitor.step(room,hero,text,tribe,false);};
             for(int i=0;i<100;++i)CHECK(!step());
             hero.path={{190,132}};
-            CHECK(!step()&&visitor.delay==60);
+            CHECK(!step()&&visitor.delay==63);
             for(int i=0;i<65;++i)CHECK(!step());
             hero.path.clear();
             CHECK(visitor.step(room,hero,text,tribe,true)==false);
@@ -1073,7 +1120,7 @@ static void checkHerman(){
         text.clear();visitor.step(Location::Summit,hero,text,tribe,false);
         CHECK(tribe.key&&!tribe.picker);
         pick("11D1");text.clear();
-        for(int i=0;i<=450;++i)visitor.step(Location::Summit,hero,text,tribe,false);
+        for(int i=0;i<=453;++i)visitor.step(Location::Summit,hero,text,tribe,false);
         CHECK(visitor.phase==V::Return);
     }
 }
@@ -1086,9 +1133,9 @@ static void checkFlights(Screen& screen){
     CHECK((Flight::debris(0).pos==Point{76,123}&&Flight::debris(0).scale==12));
     CHECK((Flight::debris(34).pos==Point{280,21}&&Flight::debris(34).scale==250));
     CHECK((Flight::debris(39).pos==Point{330,-4}&&Flight::debris(39).scale==250));
-    CHECK(chase.pursuit==std::max(40,int(chase.first.size()))+15);
-    CHECK(chase.powAt==chase.pursuit+int(chase.first.size())+30);
-    CHECK(chase.biffAt==chase.powAt+2*int(chase.second.size())+30);
+    CHECK(chase.first.size()==41&&chase.second.size()==39&&chase.last.size()==36);
+    CHECK(chase.pursuit==147&&chase.powAt==306&&chase.follow==426);
+    CHECK(chase.biffAt==579&&chase.end==690);
     for(int a:{32,43,59,83})for(int b:{32,43,59,83}){
         auto p=F::venue(a).map,q=F::venue(b).map;
         auto frames=Flight::route(p,q);
@@ -1112,16 +1159,17 @@ static void checkFlights(Screen& screen){
     }
     CHECK(end.stage==F::Crash);
     end.start(F::Ready);
-    end.tick=218;
+    end.tick=F::readyWait-54;
     end.verb=Verb::Look;
     end.click({106,89},false,screen,text,purse);
-    for(int i=218;i<272;++i){
+    CHECK(F::readyWait==285);
+    for(int i=F::readyWait-54;i<F::readyWait;++i){
         CHECK(!text.empty()&&end.stage==F::Ready&&end.tick==i);
         text.step();end.step(text);
     }
     CHECK(end.stage==F::Retry);
-    for(int i=0;i<5;++i){CHECK(!text.empty());end.step(text);}
-    CHECK(text.empty()&&end.tick==5);
+    for(int i=0;i<15;++i){CHECK(!text.empty());end.step(text);}
+    CHECK(text.empty()&&end.tick==15);
 }
 static void checkRetries(Screen& screen){
     Purse purse;
@@ -1172,7 +1220,8 @@ static void checkChurchExit(){
     hero.pos=departure::church::approach819;
     hero.walk(departure::church::scene.map,{145,142});
     w.start(W::ChurchEntry);
-    for(int i=0;i<22&&w.phase==W::ChurchEntry;++i){
+    for(int i=0;i<66;++i){
+        CHECK(w.phase==W::ChurchEntry);
         CHECK(text.empty()&&w.options().empty()&&!w.guestExit.visible());
         w.step(hero,room,text);
     }
@@ -1182,36 +1231,38 @@ static void checkChurchExit(){
     CHECK(!w.guestExit.visible());
     w.skip(hero,text);
     w.step(hero,room,text);
-    CHECK(w.guestExit.visible()&&w.guestExit.pos==departure::church::approach820);
+    CHECK(w.guestExit.visible()&&w.guestExit.pos.x==325&&w.guestExit.cell()==30);
     CHECK(w.options().size()==4);
     w.choose(1,text);
-    for(int i=1;i<=23;++i){
+    for(int i=1;i<=69;++i){
         auto prev=w.guestExit.pos;
         w.step(hero,room,text);
         CHECK(!text.empty()&&w.phase==W::Objection);
-        CHECK(prev.x>w.guestExit.pos.x&&prev.x-w.guestExit.pos.x<=16);
-        CHECK(w.guestExit.pos.y==143&&w.guestExit.visible()==(i<23));
+        CHECK((i%3?prev==w.guestExit.pos:prev.x>w.guestExit.pos.x&&prev.x-w.guestExit.pos.x<=16));
+        CHECK(w.guestExit.pos.y==143&&w.guestExit.visible()==(i<69));
+        CHECK(w.guestExit.cell()==(i<69?30+(i/3)%4:-1));
     }
     CHECK(w.guestExit.pos==departure::church::approach819);
     w.start(W::Ceremony);
     text.clear();
-    for(int i=1;i<=299;++i)w.step(hero,room,text);
-    CHECK(w.phase==W::Ceremony&&w.guestExit.age==23);
+    for(int i=1;i<=302;++i)w.step(hero,room,text);
+    CHECK(w.phase==W::Ceremony&&w.guestExit.age==69);
     w.step(hero,room,text);
     CHECK(w.phase==W::Objection&&!text.empty());
     w.skip(hero,text);
-    for(int i=0;i<10;++i){
+    for(int i=0;i<30;++i){
         w.step(hero,room,text);
         CHECK(room==Location::Church&&w.phase==W::Objection&&text.empty());
     }
-    CHECK((hero.pos==Point{145,122}&&hero.facing==Back));
+    CHECK((hero.pos==Point{145,124}&&hero.facing==Back));
     w.step(hero,room,text);
     CHECK(room==Location::Altar&&w.phase==W::AltarEntry);
     CHECK((hero.pos==Point{140,160}&&w.groomPos==Point{184,105}));
-    for(int i=0;i<20&&w.phase==W::AltarEntry;++i){
+    for(int i=0;i<42;++i){
+        CHECK(w.phase==W::AltarEntry);
         CHECK(w.options().empty()&&text.empty());
         w.step(hero,room,text);
-        if(!i)CHECK(hero.pos.y<160&&w.groomPos.y>105);
+        if(i==2)CHECK(hero.pos.y==158&&w.groomPos.y==106);
     }
     CHECK(w.phase==W::Challenge&&hero.pos==W::heroGoal&&hero.facing==Right);
     CHECK(w.groomPos==W::groomGoal&&w.approachingGroom().facing==Left);
@@ -1225,29 +1276,35 @@ static void checkBobIdle(){
     screen.camera=0;screen.palette=room.colors;screen.mask=room.mask;
     auto model=std::make_unique<Screen>(room.colors,room.mask,screen.font);
     // Traje 54. En reposo hay dos capas. La acción 7 sustituye ambas
-    // por las celdas completas 39 a 47, una por paso.
-    for(int tick=0;tick<=198;++tick){
-        const int phase=tick%99;
-        if(phase<90&&phase!=0&&phase!=89)continue;
+    // por las celdas completas 39 a 47, una por ciclo de tres pasos.
+    for(int tick=0;tick<=240;++tick){
+        const int phase=tick%120;
+        if(phase<93&&phase!=0&&phase!=92)continue;
         screen.background(room.background,0);
         model->background(room.background,0);
         BobIdle::draw(screen,tick);
         auto layer=[&](int index){
             model->draw(sailor.atlas,sailor.cells.at(index),{158,99},false,255,0,0);
         };
-        if(phase<90){layer(0);layer(1);}
-        else layer(39+phase-90);
+        if(phase<93){layer(0);layer(1);}
+        else layer(39+(phase-93)/3);
         CHECK(screen.pixels==model->pixels);
     }
     // LS 204 ordena el gesto al saludar, sin esperar al ciclo de LS 202.
     auto& home=game->landing.atlas.home;
     auto& text=game->landing.text;
     home.greetBob(game->hero,text);
-    for(int i=0;i<9;++i){
-        CHECK(RootReturn::headFrame(text)==i);
+    for(int i=0;i<27;++i){
+        CHECK(RootReturn::headFrame(text)==i/3);
         text.step();
     }
     CHECK(RootReturn::headFrame(text)==-1);
+    text.clear();
+    RootReturn::ghost(text,"01E7",false,RootReturn::DropAfterFive);
+    for(int tick=0;tick<=42;++tick){
+        CHECK(RootReturn::headFrame(text)==(tick<15||tick==42?-1:(tick-15)/3));
+        text.step();
+    }
 }
 static void checkReturnTitles(){
     using Home=departure::RootReturn;
@@ -1260,7 +1317,7 @@ static void checkReturnTitles(){
         home.bottle=rowing;
         home.title(rowing,text);
         auto title=rowing?Home::RowTitle:Home::WalkTitle;
-        for(int i=0;i<15;++i){
+        for(int i=0;i<18;++i){
             game->draw();
             CHECK(home.phase==title&&text.empty()&&screen.camera==0);
             CHECK(std::all_of(screen.pixels.begin(),screen.pixels.end(),[](auto p){return p==0xff000000;}));
@@ -1309,45 +1366,98 @@ static void checkEndingMusic(Coast& game){
     auto& end=game.landing.atlas.wedding.finale;
     Dialogue text;
     end.start(F::Portrait);
-    end.tick=56;end.step(text);
+    end.tick=68;end.step(text);
     CHECK(!game.music());
     while(!text.empty()&&text.current().cue!=F::Romantic)text.advance();
     CHECK(!text.empty());
     end.step(text);
     CHECK(game.music()==&endingMusic&&game.musicOffset()==0);
     for(int i=1;i<pier::PierMusic::loopAt;++i)end.step(text);
-    CHECK(game.music()==&endingMusic&&game.musicOffset()==1975*1470);
+    CHECK(pier::PierMusic::loopAt==1689&&game.music()==&endingMusic&&game.musicOffset()==1688*1470);
     end.step(text);
     CHECK(game.music()==&creditsMusic&&game.musicOffset()==0);
     end.step(text);
     CHECK(game.musicOffset()==1470);
     text.clear();
     end.start(F::LastWords);end.lesson=1;
-    for(int i=0;i<30;++i)end.step(text);
-    CHECK(end.stage==F::Credits&&end.tick==-15);
-    int expected=15;
+    for(int i=0;i<33;++i)end.step(text);
+    CHECK(end.stage==F::Credits&&end.tick==-18);
+    int expected=18;
     for(int i=0;i<int(departure::cards.size())-1;++i){
-        int frames=departure::cards[i].ticks+15;
-        if(!i)frames+=15;
+        int frames=departure::cards[i].ticks+3+18;
+        if(!i)frames+=18;
+        if(i==int(departure::cards.size())-4)CHECK(expected==2670);
         CHECK(game.music()==(i<int(departure::cards.size())-4?&creditsMusic:&shipMusic));
         for(int j=0;j<frames;++j)end.step(text);
-        expected+=departure::cards[i].ticks+15;
+        expected+=departure::cards[i].ticks+3+18;
     }
-    CHECK(expected==2940&&end.stage==F::Complete&&game.music()==&shipMusic);
-    for(int t=0;t<91;++t){
+    CHECK(expected==3033&&end.stage==F::Complete&&game.music()==&shipMusic);
+    for(int t=0;t<204;++t){
         end.endDraw(game.screen,game.actions,text,t);
         bool message=std::any_of(game.screen.pixels.begin(),game.screen.pixels.end(),[](auto p){return p!=0xff000000;});
-        CHECK(message==(t%90<30));
+        CHECK(message==(t%102<33));
         end.step(text);
     }
     game.location=previous;
     end=F{};
 }
+static void prologueTrace(){
+    namespace p=lookout::prologue;
+    for(int mode:{13,4}){
+        p::Opening opening;
+        opening.start();
+        int last=-1;
+        std::cout<<"reloj "<<mode;
+        for(int tick=0;opening.active();++tick){
+            int card=opening.current(mode==4);
+            if(card!=last){
+                if(last>=0)std::cout<<' '<<tick;
+                if(card>=0)std::cout<<' '<<tick;
+                last=card;
+            }
+            opening.step();
+        }
+        std::cout<<' '<<p::Opening::length<<'\n';
+    }
+    std::array<isla::Color,256> indices{};
+    for(int i=0;i<256;++i)indices[i]=i;
+    auto s=std::make_unique<isla::Screen>(indices.data(),p::foreground,font);
+    for(const auto& card:p::cards)for(const auto& text:card.variants){
+        s->pixels.fill(254);
+        p::Opening::lettering(*s,card,text);
+        std::cout<<"texto";
+        for(int i=0;i<int(s->pixels.size());++i)
+            if(s->pixels[i]!=254)std::cout<<' '<<256*i+s->pixels[i];
+        std::cout<<'\n';
+    }
+    s->pixels.fill(254);
+    centeredCaption(*s,departure::Finale::line("air0056"),160,15);
+    std::cout<<"blimp";
+    for(int i=0;i<int(s->pixels.size());++i)
+        if(s->pixels[i]!=254)std::cout<<' '<<256*i+s->pixels[i];
+    std::cout<<'\n';
+    for(int site:{43,59,32,83}){
+        s->pixels.fill(254);
+        departure::Finale::boomCaption(*s,departure::Finale::venue(site).map);
+        std::cout<<"boom "<<site;
+        for(int i=0;i<int(s->pixels.size());++i)
+            if(s->pixels[i]!=254)std::cout<<' '<<256*i+s->pixels[i];
+        std::cout<<'\n';
+    }
+    for(int tick:{81,280,343,615,616,850,1444,2146,2647}){
+        p::drawBackdrop(*s,tick,p::islandAt,p::titleAt);
+        constexpr const char* hex="0123456789abcdef";
+        std::string pixels;
+        pixels.reserve(320*200*6);
+        for(auto rgb:s->pixels)for(int n=20;n>=0;n-=4)pixels+=hex[(rgb>>n)&15];
+        std::cout<<"fondo "<<tick<<' '<<pixels<<'\n';
+    }
+}
 static void checkPrologue(){
     namespace p=lookout::prologue;
     p::Opening intro;
     auto s=std::make_unique<isla::Screen>(p::palette,p::foreground,font);
-    CHECK(!intro.active()&&p::theme.length==91661&&p::Opening::length==2750);
+    CHECK(!intro.active()&&p::theme.length==4042261&&p::Opening::length==2752);
     CHECK(p::cards.size()==17&&p::cards.at(4).variants.size()==3);
     std::set<int> seen;
     intro.start();
@@ -1367,10 +1477,18 @@ static void checkPrologue(){
             intro.draw(*s,false);
             CHECK(plain->pixels!=s->pixels);
         }
-        if(tick==p::islandAt+60)CHECK(intro.current()==0);
-        if(tick==p::islandAt+120)CHECK(intro.current()==1);
-        if(tick==p::titleAt)CHECK(intro.current()==2);
-        if(tick==p::musicTick(247))CHECK(intro.current()==16);
+        CHECK(p::cameraAt==81&&p::logoAt==123&&p::islandAt==280&&p::titleAt==616);
+        // SC 149 con fuente temporal AD, medida por research/reloj_prologo.py.
+        constexpr int starts[]={343,406,616,760,889,1072,1222,1315,1444,1567,1696,2020,2146,2191,2242,2332,2494};
+        constexpr int stops[]={406,469,679,853,1012,1165,1315,1438,1567,1696,1777,2143,2191,2242,2302,2455,2647};
+        for(bool mode4:{false,true}){
+            int expected=-1;
+            for(int i=0;i<17;++i){
+                int delay=mode4&&i<2?63:0;
+                if(tick>=starts[i]-delay&&tick<stops[i]-delay)expected=i;
+            }
+            CHECK(intro.current(mode4)==expected);
+        }
         int card=intro.current();
         if(card>=0&&seen.insert(card).second){
             intro.draw(*s,false);
@@ -1533,8 +1651,20 @@ static void monkeyClimb(bool trace){
     for(int i=0;i<4000&&m.motion!=m.ToTree;++i)game->step();
     CHECK(m.motion==m.ToTree);
     if(!trace){
-        auto copy=loadGame(saveGame(*game));
-        CHECK(copy&&copy->landing.visit.ape.path==m.ape.path);
+        for(int i=0;i<5&&m.motion==m.ToTree;++i)game->step();
+        if(m.motion==m.ToTree){
+            auto record=saveGame(*game);
+            auto copy=loadGame(record);
+            CHECK(copy&&copy->landing.visit.ape.path==m.ape.path);
+            auto at=record.find(" APEWALK ");
+            CHECK(at!=std::string::npos&&!loadGame(record.substr(0,at)+" APEWALK 0 0 1 800"+record.substr(record.find(" GAP ",at))));
+            while(m.motion==m.ToTree){
+                game->step();copy->step();
+                auto& restored=copy->landing.visit;
+                CHECK(restored.ape.pos==m.ape.pos&&restored.ape.facing==m.ape.facing
+                      &&restored.ape.walkFrame==m.ape.walkFrame&&restored.motion==m.motion);
+            }
+        }
     }
     for(int i=0;i<100&&m.motion==m.ToTree;++i)game->step();
     CHECK(m.motion==m.Climb&&m.frame==0);
@@ -1689,7 +1819,7 @@ static void villageEntries(bool trace){
             CHECK(land.atlas.entryWalk&&hero.walkFrame>=0);
             const auto before=hero.pos;
             land.click({128,132},false,hero,game->actions,320,game->location);
-            CHECK(!land.atlas.entryWalk&&hero.walkFrame==-1&&hero.pos==before);
+            CHECK(land.atlas.entryWalk&&hero.pos==before);
         }
     }
 }
@@ -1722,10 +1852,58 @@ static void plazaEntries(bool trace){
         CHECK(land.atlas.entryWalk&&hero.walkFrame>=0);
         const auto before=hero.pos;
         land.click({190,132},false,hero,game->actions,id==64?0:640,game->location);
-        CHECK(!land.atlas.entryWalk&&hero.walkFrame==-1&&hero.pos==before);
+        CHECK(land.atlas.entryWalk&&hero.pos==before);
     }
 }
+// Valores sin vídeo ni audio para research/tiempos_final.py.
+static void cuartoActo(){
+    using namespace departure;
+    auto point=[](Point p){std::cout<<p.x<<' '<<p.y<<' ';};
+    Wedding w;
+    Actor hero{guybrush,church::approach819,Right,{}};
+    Location room=Location::Church;
+    Dialogue text;
+    hero.walk(church::scene.map,{145,142});
+    w.start(Wedding::ChurchEntry);
+    for(int i=1;i<=66;++i){
+        w.step(hero,room,text);
+        if(i%3==0){point(hero.pos);std::cout<<'\n';}
+    }
+    text.clear();
+    for(int i=0;i<72;++i){
+        w.step(hero,room,text);
+        point(w.guestExit.pos);std::cout<<w.guestExit.cell()<<'\n';
+    }
+    w.choose(2,text);
+    text.clear();
+    for(int i=1;i<=30;++i){
+        w.step(hero,room,text);
+        if(i%3==0){point(hero.pos);std::cout<<w.distantGroom()<<'\n';}
+    }
+    w.step(hero,room,text);
+    for(int i=1;i<=42;++i){
+        w.step(hero,room,text);
+        if(i%3==0){point(hero.pos);point(w.groomPos);std::cout<<'\n';}
+    }
+    for(auto [first,pose]:Wedding::streetPoses)std::cout<<first<<' '<<pose<<'\n';
+    std::cout<<Wedding::guestHit-1<<' '<<Wedding::guestGone-1<<' '<<Wedding::streetEnd-1<<' '
+             <<Wedding::ceremonyTimeout<<'\n';
+    for(int from:{59,43,32})for(int to:{59,43,32}){
+        auto path=MapFlight::route(Finale::venue(from).map,Finale::venue(to).map);
+        for(auto& step:path){point(step.pos);std::cout<<step.scale<<'\n';}
+    }
+    auto& chase=IslandChase::sequence();
+    for(auto arc:{&chase.first,&chase.second,&chase.last})
+        for(auto& step:*arc){point(step.pos);std::cout<<step.scale<<'\n';}
+    std::cout<<chase.pursuit<<' '<<chase.powAt<<' '<<chase.follow<<' '<<chase.biffAt<<' '<<chase.end<<'\n';
+    std::cout<<Finale::readyWait<<' '<<Finale::launchSteps<<' '<<Finale::dropPose6<<' '
+             <<Finale::dropPose7<<' '<<Finale::dropPose8<<' '<<Finale::dropSteps<<'\n';
+    for(int letters:{3,4})std::cout<<letters<<' '<<isla::TextSpeed::ticks(letters)<<'\n';
+    for(int roomId:{59,43,32,83})std::cout<<Finale::venue(roomId).camera()<<'\n';
+}
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--prologo-vga"){prologueTrace();return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--cuarta-parte"){cuartoActo();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entradas-plaza"){plazaEntries(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entradas-aldea"){villageEntries(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--gestos-aldea"){villageGestures(true);return 0;}
@@ -1912,6 +2090,27 @@ int main(int argc,char** argv){
     CHECK(loadGame(old));
     walk(game,{300,72},Island);
     CHECK(game.hero.pos==island::approach868);
+    {
+        auto map=loadGame(saveGame(game));
+        CHECK(map);
+        auto& road=map->road;
+        auto& record=map->training.record;
+        road.enter(map->hero.pos,false,record,true);
+        auto state=record.scriptRandom;
+        for(int tick=0;tick<=72;++tick){
+            if(tick&&tick%3==0)state(2);
+            CHECK(record.scriptRandom==state);
+            CHECK(road.visibleTitle()==(tick<6?0:std::max(0,69-tick)));
+            auto data=saveGame(*map);
+            auto copy=loadGame(data);
+            CHECK(copy&&copy->road.mapTicks==road.mapTicks&&saveGame(*copy)==data);
+            map->step();copy->step();
+            CHECK(saveGame(*copy)==saveGame(*map));
+        }
+        map->hero.pos={167,131};
+        map->step();
+        CHECK(map->location==Bridge);
+    }
     CHECK(nearest(island::walkmap,{92,51}).area<43);
     CHECK(!island::landmark({92,51}));
     {
@@ -1930,17 +2129,17 @@ int main(int argc,char** argv){
         auto path=shortcut->hero.path;
         shortcut->click({134,86});shortcut->skip();
         CHECK(shortcut->hero.path==path);
-        for(int i=0;i<60&&shortcut->location==Island;++i)shortcut->step();
+        for(int i=0;i<150&&shortcut->location==Island;++i)shortcut->step();
         CHECK(shortcut->location==Master&&!shortcut->trail.room());
         for(int i=0;i<60;++i)shortcut->step();
         CHECK(shortcut->hero.path.empty());
         checkSave(*shortcut);
-        walk(*shortcut,{10,110},Island,120);
-        CHECK(shortcut->hero.pos==island::approach866);
+        walk(*shortcut,{10,110},Island,210);
+        CHECK((shortcut->hero.pos==Point{72,86}));
         checkSave(*shortcut);
         shortcut->trail.start();
         shortcut->click({94,47});
-        for(int i=0;i<100&&shortcut->location==Island;++i)shortcut->step();
+        for(int i=0;i<150&&shortcut->location==Island;++i)shortcut->step();
         CHECK(shortcut->location==Master&&shortcut->trail.room()==61);
         shortcut->step();
         CHECK(shortcut->visitAtHouse.blocking());
@@ -1952,10 +2151,16 @@ int main(int argc,char** argv){
     {
         auto route=loadGame(saveGame(game));
         CHECK(route);
-        route->click({8,118});
+        // En el segmento compartido el destino x=184 conserva la zona 4.
+        auto shortRoute=loadGame(saveGame(*route));
+        shortRoute->click({8,118});
+        int ticks=0;
+        while(!shortRoute->hero.path.empty()&&ticks<200){shortRoute->step();++ticks;}
+        CHECK((ticks==123&&shortRoute->hero.pos==Point{184,116}));
+        route->click({0,118});
         for(int i=0;i<300&&!route->hero.path.empty();++i)route->step();
         auto foot=route->hero.pos;
-        CHECK(foot.x>200&&foot.x<215&&nearest(clearing::scene.map,foot).area==6);
+        CHECK((foot==Point{210,117}&&nearest(clearing::scene.map,foot).area==6));
         CHECK(route->circusDiscovered&&!route->pending&&route->screen.camera>0&&route->screen.camera<176);
         auto record=saveGame(*route);
         auto tag=record.find(" @CLEARING ");
@@ -1994,7 +2199,7 @@ int main(int argc,char** argv){
     CHECK(game.talk.pages.empty()&&game.hero.pos.x>200&&game.hero.pos.x<215);
     CHECK(game.actions.selected==Verb::Walk&&!game.pending);
     game.key('l');
-    walk(game,{93,60},Clearing,130);
+    walk(game,{93,60},Clearing,190);
     CHECK(!game.talk.pages.empty()&&game.talk.pages.current().text==U"Creo que está pasando algo allí dentro.");
     game.talk.pages.clear();
     walk(game,{310,94},Clearing);
@@ -2018,6 +2223,14 @@ int main(int argc,char** argv){
     walk(game,{75,118},Lookout);
     checkSave(game);
     walk(game,{300,72},Island);
+    // Al esperar en el cruce puede alcanzarnos un viajero de LS 202.
+    if(game.road.active()){
+        game.skip();
+        auto topics=game.road.topics();
+        CHECK(game.road.ready()&&!topics.empty()&&topics.back()=="sorry");
+        game.key('0'+int(topics.size()));game.skip();
+        CHECK(!game.road.active()&&game.location==Island);
+    }
     walk(game,{66,124},Dock);
     CHECK((game.hero.pos==Point{307,133}));
     {
@@ -2040,7 +2253,18 @@ int main(int argc,char** argv){
             if(&dialog==&seer)seer.choose(choice);
             else static_cast<hook::House&>(dialog).choose(choice);
         };
-        choose(seer,"intro");choose(seer,"luck");choose(seer,"palm");choose(seer,"refuse");
+        auto checkPause=[&](const char* option,const char* before,const char* after){
+            choose(seer,option);
+            while(!seer.pages.empty()&&seer.pages.current().text!=fortune::lines.at(before).back())seer.pages.advance();
+            CHECK(!seer.pages.empty());
+            seer.pages.advance();
+            CHECK(seer.effect()==fortune::Shop::Pause&&seer.pages.current().duration==18);
+            seer.pages.advance();
+            CHECK(seer.pages.current().text==fortune::lines.at(after).front());
+        };
+        checkPause("cost","chickenPrice","keep");
+        checkPause("intro","wait","surname");
+        choose(seer,"luck");choose(seer,"palm");choose(seer,"refuse");
         choose(seer,"voyage");choose(seer,"yes");CHECK(seer.vision==1);
         seer.pages.clear();seer.start(false,false);choose(seer,"hello");
         CHECK(seer.vision==1&&seer.menu.empty());
@@ -2066,43 +2290,57 @@ int main(int argc,char** argv){
         auto checkVision=[&](bool first,bool trials){
             Shop v;v.trials=trials;v.inside=true;v.predict(first);
             auto original=fortune::scene.colors;
+            auto actor=game.hero;actor.pos={300,107};actor.path.clear();
             int rise=0,sink=0,appear=0,vanish=0,steps=0;
             while(v.active()&&++steps<10000){
                 auto e=v.effect();
-                int left=v.pages.current().duration;
                 int index=-1,zero=-1;
+                // Despachador original con el padre en la primera ranura.
                 if(e==Shop::Rise||e==Shop::Sink){
-                    ++(e==Shop::Rise?rise:sink);
-                    int t=24-left;
-                    CHECK(v.water.pos.y==(e==Shop::Rise?124-std::min(t,19):105+std::min(t,19)));
-                    if((t>=6&&t<10)||(t>=14&&t<18)){
+                    int t=e==Shop::Rise?rise++:sink++;
+                    int pos=std::clamp(t/3-int(e==Shop::Sink),0,19);
+                    CHECK(v.water.pos.y==(e==Shop::Rise?124-pos:105+pos));
+                    if((t>=18&&t<30)||(t>=45&&t<57)){
                         constexpr int ink[]={1,9,3,1},black[]={0,1,9,0};
-                        index=ink[(t-6)%8];zero=black[(t-6)%8];
+                        int frame=(t>=45?t-45:t-18)/3;
+                        index=ink[frame];zero=black[frame];
                     }
                 }else if(e==Shop::Return||e==Shop::Vanish){
-                    ++(e==Shop::Return?appear:vanish);
-                    int t=(e==Shop::Return?4:19)-left;
-                    CHECK(v.visible==(e==Shop::Return?t>=2:t<2));
-                    if(t>=0&&t<4){
+                    int t=e==Shop::Return?appear++-63:vanish++;
+                    CHECK(v.visible==(e==Shop::Return?t>=6:t<6));
+                    if(t>=0&&t<12){
                         constexpr int ink[]={2,10,15,2},black[]={0,2,10,0};
-                        index=ink[t];zero=black[t];
+                        index=ink[t/3];zero=black[t/3];
                     }
                 }
                 auto colors=v.palette(original);
                 if(index<0)CHECK(colors==original);
                 else CHECK(colors[0]==original[zero]&&colors[1]==original[index]&&colors[255]==original[index]);
-                v.step(screen,game.hero,trials,false,true,seerDraw);
+                v.step(screen,actor,trials,false,true,seerDraw);
             }
-            CHECK(!v.active()&&rise==24&&sink==24&&appear==(first?0:64)&&vanish==19);
+            CHECK(!v.active()&&rise==75&&sink==78&&appear==(first?0:78)&&vanish==33);
             CHECK(!v.visible&&v.water.pos.y==124&&v.vision==(trials?2:1));
+            CHECK((v.returning&&!actor.path.empty()&&actor.path.back()==Point{200,107}));
         };
         checkVision(true,false);checkVision(false,true);checkVision(true,true);
-        seer.inside=true;
-        for(int i=0;i<2000&&seer.palette(fortune::scene.colors)==fortune::scene.colors;++i)
-            seer.step(screen,game.hero,true,true,true,seerDraw);
-        CHECK(seer.effect()==Shop::Return);
-        seer.skip();
-        CHECK(!seer.active()&&seer.palette(fortune::scene.colors)==fortune::scene.colors&&!seer.visible);
+        // 08D4, 0DB2, 0DE1. La segunda anulación pasa a estar vigente tras «¡Socorro!».
+        for(int mode=0;mode<3;++mode){
+            Shop v;v.trials=true;v.inside=true;v.predict(mode==0);
+            auto hero=game.hero;hero.pos={300,107};
+            for(int i=0;i<2000&&v.active();++i){
+                if(mode==0&&v.effect()==Shop::Rise)break;
+                if(mode==1&&v.effect()==Shop::Return&&v.visible)break;
+                if(mode==2&&v.pages.current().text==fortune::lines.at("returned").front())break;
+                v.step(screen,hero,true,true,true,seerDraw);
+            }
+            CHECK(v.active());
+            v.skip();
+            CHECK(v.vision==(mode==0?1:mode==1?2:0));
+            if(mode==2)CHECK(v.pages.current().text==fortune::lines.at("tired").front());
+            else CHECK(v.effect()==Shop::Sink);
+            for(int i=0;i<400&&v.active();++i)v.step(screen,hero,true,true,true,seerDraw);
+            CHECK(!v.active()&&v.returning&&v.palette(fortune::scene.colors)==fortune::scene.colors&&!v.visible);
+        }
         hook::House h;
         h.greet(false);choose(h,"sign");choose(h,"pirate");choose(h,"sorry");choose(h,"laugh");choose(h,"show");
         CHECK(h.tattoo&&h.named&&h.sign);

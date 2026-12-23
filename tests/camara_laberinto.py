@@ -62,8 +62,8 @@ with server(0) as http,sync_playwright() as pw:
                 const raw=atob(art.before.image)
                 art.before.image=btoa(String.fromCharCode(3,2,10,1,9,11)+raw.slice(6))
                 const paint=caveCamera(art,walkPreview.data)
-                return [0,1,2,3,4,5,6].map(i=>{
-                    const rgba=paint(i,false,[100,100,1,255,0,0,false],null,i!==6).data
+                return Array.from({length:19},(_,i)=>{
+                    const rgba=paint(i,false,[100,100,1,255,0,0,false],null,i!==18).data
                     return Array.from({length:6},(_,n)=>Array.from(rgba.slice(n*4,n*4+3)))
                 })
             }''')
@@ -71,7 +71,7 @@ with server(0) as http,sync_playwright() as pw:
             slow=[[12,12,6],[6,12,12],[12,6,12]]
             fast=[[4,4,12],[12,4,4],[4,12,4]]
             for i,sample in enumerate(samples):
-                ids=slow[i//2]+fast[i%3] if i<6 else [3,2,10,1,9,11]
+                ids=slow[i//6]+fast[(i//3)%3] if i<18 else [3,2,10,1,9,11]
                 assert sample==[list(bytes.fromhex(palette[n])) for n in ids]
             page.uncheck('#caveLight')
             assert page.locator('#lightSwatches i').first.get_attribute('title').endswith('#'+palette[3])

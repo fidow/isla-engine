@@ -1,5 +1,7 @@
 # Bob en el acantilado
 
+[Medición de los gestos de Bob y del rescate](fidelidad/finales.md#barco-fantasma-bob-y-herman). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
+
 La sala 70 inicia LS 204 desde LS 201. Tras la charla inicial, el destino de la boda se averigua por dos rutas.
 
 | Estado | Opciones en orden de pantalla |

@@ -9,7 +9,7 @@ from unicorn.x86_const import UC_X86_REG_CS, UC_X86_REG_IP, UC_X86_REG_SP
 from reloj_mirador import DS, message_clock, require
 
 
-def samples():
+def samples(sectors=False):
     cpu, _, run, read, _ = message_clock()
 
     def w(address, value):
@@ -28,11 +28,15 @@ def samples():
     w(0x7752, 160)
     w(0x7762, 255)
     w(0x4ec2, -1)  # Sin rectángulo real que restaurar.
-    for width in (344, 496, 1008):
+    bounds = ((320, 0, 0), (480, 0, 160), (800, 0, 0), (800, 368, 480)) if sectors else (
+        (344, 0, 24), (496, 0, 176), (1008, 0, 688))
+    for width, first, last in bounds:
         w(0x4f74, width // 8)
-        w(0x7754, width - 160)
-        for start in range(0, width - 319, 8):
-            for x in sorted({0, start+79, start+80, start+247, start+248, width-1}):
+        w(0x7752, first + 160)
+        w(0x7754, last + 160)
+        for start in range(first, last+1, 8):
+            xs = range(width) if width == 320 else sorted({0, start+79, start+80, start+247, start+248, width-1})
+            for x in xs:
                 left = start
                 w(0x21dc, start+160)
                 w(0x3950, start+160)
@@ -60,7 +64,8 @@ def samples():
                         cancelled = read(0x4ddd) % 256 == 0
                         require(read(0x5978) == (84 if ink and not cancelled else 0), 'reloj')
                         require(not cancelled or ink, 'página pendiente')
-                    yield (width, start, x, cycle), (left, int(pc == 0xa309), int(cancelled))
+                    key = (first, last, start, x, cycle) if sectors else (width, start, x, cycle)
+                    yield key, (left, int(pc == 0xa309), int(cancelled))
                     if pc == 0xa309:
                         break
                 else:
@@ -68,9 +73,10 @@ def samples():
 
 
 if __name__ == '__main__':
-    cases = list(samples())
-    data = ''.join('%d %d %d %d\n' % inputs for inputs, _ in cases)
-    rows = subprocess.check_output([sys.argv[1], '--texto'], input=data, text=True).splitlines()
+    sectors = '--sectores' in sys.argv
+    cases = list(samples(sectors))
+    data = ''.join(' '.join(map(str, inputs))+'\n' for inputs, _ in cases)
+    rows = subprocess.check_output([sys.argv[1], '--sectores' if sectors else '--texto'], input=data, text=True).splitlines()
     for (inputs, expected), row in zip(cases, rows, strict=True):
         require(tuple(map(int, row.split())) == expected, (inputs, expected, row))
     print(len(rows), 'ciclos de cámara y texto verificados')

@@ -3,6 +3,7 @@
 #include "game/rooms/vudu.hpp"
 #include "game/rooms/tienda.hpp"
 #include "game/puzzles/stan.hpp"
+#include "game/objects/doblones.hpp"
 
 namespace lookout::shipyard {
 // LS 202 no se inicia en EN. Solo la prueba opcional de F8 lo activa.
@@ -12,7 +13,7 @@ struct DoorLights {
     bool active()const{return image!=0;}
     void start(bool open){
         image=(open?687:684)+draw(3);
-        remaining=3*(1+draw(3));
+        remaining=isla::ScriptClock::delay(isla::ScriptClock::normal*(1+draw(3)));
     }
     void step(bool open){
         // El guion vuelve a leer 682 cuando vence la espera de la imagen anterior.
@@ -27,7 +28,26 @@ struct Yard:BranchDialogue {
     Actor stan{seller,{325,118},Left,{}};
     Bargain trade;
     bool met=false,card=false,compass=false,unlimited=false;
-    int seen=0,cashShown=0,chickenShown=0,noteShown=0,pitches=0;
+    // Var[277] cuenta las tarjetas. El inventario muestra un único OC 683.
+    int copies=0,cardFire=0;
+    int cards()const{return card?std::max(1,copies):0;}
+    void fireStep(Actor& hero){
+        if(cardFire<0){
+            hero.pose=10;hero.tick=0;
+            cardFire=isla::ScriptClock::cycles(2);
+        }else if(!--cardFire){
+            card=false;copies=0;hero.pose=0;hero.tick=0;
+        }else ++hero.tick;
+    }
+    int seen=0,chickenShown=0,noteShown=0,pitches=0;
+    // SC 56, 15A9. Los índices de Local[2] siguen el número de objeto,
+    // no el orden del menú. OC 497 borra esas mismas marcas al cobrar.
+    static constexpr int cashFlag[]={678-672,674-672,675-672};
+    int cashMask(const Purse& purse)const{
+        int mask=0;
+        for(int i=0;i<3;++i)if(purse.spentFlags[cashFlag[i]])mask|=1<<i;
+        return mask&seen;
+    }
     int revisits=0; // Var 244. A partir de la cuarta visita se repite la misma réplica.
     bool declinedCash=false; // Bit 36. No se activa al reconocer que no hay dinero.
     isla::ScriptRandom budgetDraw;
@@ -38,30 +58,39 @@ struct Yard:BranchDialogue {
     Phase phase=Phase::Idle;
     bool busy()const{return phase!=Phase::Idle;}
     bool bought()const{return trade.purchased();}
-    void write(std::ostream& out)const{
+    void write(std::ostream& out,const Purse& purse)const{
         out<<' '<<met<<' '<<card<<' '<<compass<<' '<<unlimited<<' '<<seen
-           <<' '<<cashShown<<' '<<chickenShown<<' '<<noteShown<<' '<<pitches;
-        if(revisits||declinedCash||budgetDraw!=isla::ScriptRandom{})
+           <<' '<<cashMask(purse)<<' '<<chickenShown<<' '<<noteShown<<' '<<pitches;
+        if(revisits||declinedCash||budgetDraw!=isla::ScriptRandom{}||cards()>1)
             out<<':'<<revisits<<':'<<declinedCash<<':'<<budgetDraw.first<<':'<<budgetDraw.second;
+        if(cards()>1)out<<':'<<cards();
         trade.write(out);
     }
-    bool read(std::istream& in){
+    bool read(std::istream& in,Purse& purse){
+        int cashShown;
         if(!(in>>met>>card>>compass>>unlimited>>seen>>cashShown>>chickenShown>>noteShown>>pitches)
            ||seen<0||seen>15||pitches<0||pitches>11)return false;
-        revisits=0;declinedCash=false;budgetDraw={};
+        revisits=0;declinedCash=false;budgetDraw={};copies=int(card);cardFire=0;
         if(in.peek()==':'){
             in.get();
             std::int64_t first,second;
             if(!(in>>revisits)||in.get()!=':'||!(in>>declinedCash)||revisits<0||revisits>4
-               ||!(seen&7)||(declinedCash&&!cashShown)
                ||in.get()!=':'||!(in>>first)||in.get()!=':'||!(in>>second)
                ||first<1||first>UINT32_MAX||second<1||second>UINT32_MAX)return false;
             budgetDraw={std::uint32_t(first),std::uint32_t(second)};
+            if(in.peek()==':'){
+                in.get();
+                if(!card||!(in>>copies)||copies<2||copies>5)return false;
+            }
+            if(!(seen&7)&&(copies<=1||revisits||declinedCash||budgetDraw!=isla::ScriptRandom{}))return false;
         }
         if(!trade.read(in))return false;
         if((cashShown|chickenShown|noteShown)&~(seen&7))return false;
         if(!met&&(seen||card||compass||unlimited||pitches))return false;
         if((card&&!compass)||(bought()&&!compass)|| (pitches&&!(seen&4)) || (bought()&&!pitches))return false;
+        // Las partidas anteriores guardaban las tres respuestas solo en el astillero.
+        // El rechazo general (bit 36) permanece aunque aumente el saldo.
+        for(int i=0;i<3;++i)if(cashShown&(1<<i))purse.spentFlags[cashFlag[i]]=true;
         return true;
     }
     static std::u32string amount(std::u32string text,int number){
@@ -77,9 +106,10 @@ struct Yard:BranchDialogue {
         for(auto& text:result)text=amount(text,coins);
         return result;
     }
-    void enter(Actor& hero,bool eligible,int balance,bool hasChicken){
+    void enter(Actor& hero,bool eligible,Purse& purse,bool hasChicken){
         if(!eligible||bought())return;
-        coins=balance;chicken=hasChicken;
+        if(!met)purse.spentFlags.fill(false); // SC 56, 0192–01FC
+        coins=purse.balance;chicken=hasChicken;
         stan.pos={325,118};stan.walk(scene.map,{98,122});
         hero.walk(scene.map,{61,122});
         phase=Phase::Greeting;
@@ -90,12 +120,12 @@ struct Yard:BranchDialogue {
         menu={seen&1?"bestAgain":"best",seen&2?"vikingAgain":"affordable",
               seen&4?"cheapAgain":"cheap",seen&8?"blueAgain":"blue","leave"};
     }
-    void finance(const store::Shop& shop){
+    void finance(const store::Shop& shop,const Purse& purse){
         phase=Phase::Budget;
         int flag=1<<boat;
         if(!unlimited)menu.push_back("noLimit");
         if(!shop.referred)menu.push_back("credit");
-        if(!(cashShown&flag))menu.push_back(coins?"cash":"noCash");
+        if(!purse.spentFlags[cashFlag[boat]])menu.push_back(coins?"cash":"noCash");
         if(chicken&&!(chickenShown&flag))menu.push_back("chicken");
         if(shop.hasCredit()&&!(noteShown&flag))menu.push_back("creditNote");
         menu.push_back("reconsider");
@@ -110,7 +140,7 @@ struct Yard:BranchDialogue {
         stan.walk(scene.map,targets[index]);
         hero.walk(scene.map,positions[index]);
     }
-    void present(const store::Shop& shop){
+    void present(const store::Shop& shop,const Purse& purse){
         if(seen&(1<<boat)){
             if(boat==0)tell({"rebuild","rebuildEnd"});
             else say(boat==1?"stuck":"story");
@@ -123,7 +153,7 @@ struct Yard:BranchDialogue {
         }
         seen|=1<<boat;
         static constexpr const char* questions[]={"budget","doubloons","spending","priceRange"};
-        say(questions[budgetDraw(4)]);finance(shop);
+        say(questions[budgetDraw(4)]);finance(shop,purse);
     }
     void pitch(bool advance=true){
         static constexpr const char* sales[]={"wantIt","shipment","closeSale","noticed",
@@ -143,14 +173,21 @@ struct Yard:BranchDialogue {
     void leave(Actor& hero){
         phase=Phase::Departure;
         tell({"think","goodbye"});
-        if(card){say("card");say("tooMany",true);say("suitYourself");say("remember",true);}
-        else{
-            tell({"forgot","souvenir"});say("compass",true);say("magnetic");
-            say("portrait",true);tell({"correct","here"});say("okay",true);tell({"selling","agree","returnPrediction"});
+        if(card){
+            say("card");
+            if(cards()<5)say("thanks",true);
+            else{say("tooMany",true);say("suitYourself");say("remember",true);}
+        }else{
+            say("forgot");
+            if(!compass){
+                say("souvenir");say("compass",true);say("magnetic");
+                say("portrait",true);say("correct");
+            }
+            say("here");say("okay",true);tell({"selling","agree","returnPrediction"});
         }
         hero.walk(scene.map,{94,121});stan.walk(scene.map,{57,122});
     }
-    void choose(int n,Actor& hero,store::Shop& shop){
+    void choose(int n,Actor& hero,store::Shop& shop,Purse& purse){
         if(speaking()||n<0||n>=int(menu.size()))return;
         auto key=menu[n];menu.clear();
         for(auto& text:lines.at(key))pages.say(Voice::Player,amount(text,coins));
@@ -177,7 +214,7 @@ struct Yard:BranchDialogue {
             else if(key=="noLimit"){unlimited=true;say("howMuch");}
             else if(key=="chicken"){chickenShown|=flag;say("pulley");say("finance");}
             else{
-                cashShown|=flag;
+                purse.spentFlags[cashFlag[boat]]=true;
                 if(!coins)tell({"noMoney","finance"});
                 else{
                     say(boat==0?"misunderstanding":boat==1?"relieved":"lookHere");
@@ -185,7 +222,7 @@ struct Yard:BranchDialogue {
                     else{declinedCash=true;tell({"notEnough","finance"});}
                 }
             }
-            finance(shop);return;
+            finance(shop,purse);return;
         }
         if(phase==Phase::Negotiate){
             if(key=="options"){say("extras");extra();}
@@ -230,7 +267,7 @@ struct Yard:BranchDialogue {
         tell({"inform","meet","goodDeal","pleasure","sucker","seeYou"});
         phase=Phase::Sale;
     }
-    bool step(Actor& hero,Screen& screen,store::Shop& shop){
+    bool step(Actor& hero,Screen& screen,store::Shop& shop,const Purse& purse){
         stan.step();hero.step();pages.step();
         int goal=std::clamp(hero.pos.x-160,0,320);
         screen.camera+=std::clamp(goal-screen.camera,-8,8);
@@ -244,19 +281,35 @@ struct Yard:BranchDialogue {
                 tell({"look","range","tour"});tour();
             }
             met=true;
-        }else if(phase==Phase::Inspect)present(shop);
+        }else if(phase==Phase::Inspect)present(shop,purse);
         else if(phase==Phase::Resume){say("business");pitch();}
-        else if(phase==Phase::Departure){card=compass=true;phase=Phase::Idle;return true;}
+        else if(phase==Phase::Departure){
+            copies=std::min(5,cards()+1);
+            card=compass=true;phase=Phase::Idle;return true;
+        }
         else if(phase==Phase::Sale){shop.redeemed=compass=true;phase=Phase::Idle;}
         return false;
     }
     // OC 680 y 681. Ambos accesos se extienden más allá de la zona transitable.
     static bool passage(int id){return id==680||id==681;}
+    static const Hotspot* hit(Point world,bool hasCompass=false){
+        // El cargador de la sala 59 ordena los OC antes de asociar sus imágenes.
+        // En 4980 gana el primer OC seleccionable. Los barcos 678 y 675
+        // quedan a lados opuestos del acceso superior en ese orden.
+        for(int id:{678,681,712})
+            for(const auto& obj:scene.objects)if(obj.id==id&&obj.contains(world))return &obj;
+        for(const auto& obj:scene.objects)
+            if(((obj.id<=682&&(!obj.name.empty()||passage(obj.id)))||
+                (obj.id==800&&!hasCompass))&&obj.contains(world))return &obj;
+        return nullptr;
+    }
     int crossing=0,delay=0;
-    bool locked()const{return shaking()||crossing!=0;}
+    bool waitCoins=false;
+    static constexpr int turnCue=671;
+    bool locked()const{return shaking()||waitCoins||crossing!=0||cardFire>0;}
     void enterPassage(int id){
         crossing=id;
-        delay=6;
+        delay=isla::ScriptClock::cycles(6);
     }
     void cross(Actor& hero){
         if(!crossing||--delay)return;
@@ -276,6 +329,12 @@ struct Yard:BranchDialogue {
         return {center<192?693:center<240?696:699,
                 center<344?701:center<429?704:center<456?707:710};
     }
+    int flagWait=0;
+    void flutterStep(int camera){
+        if(flagWait){--flagWait;return;}
+        flutter(camera);
+        flagWait=isla::ScriptClock::cycles(1)-1;
+    }
     void flutter(int camera){
         auto [first,last]=range(camera+160);
         for(int i=0;i<3;++i){
@@ -289,16 +348,20 @@ struct Yard:BranchDialogue {
     // LS 200. Esperar al encuadre antes de escribir los tres ruidos.
     int rattle=-1;
     bool shaking()const{return rattle>=0;}
+    static bool machineReady(int camera,int x){
+        // WaitForCamera (7374) compara las franjas de ocho píxeles.
+        return camera/8==std::clamp(x-160,0,320)/8;
+    }
     bool machineStep(int camera,int x){
-        if(!shaking()||camera!=std::clamp(x-160,0,320))return false;
-        if(++rattle<=13)return false;
+        if(!shaking()||!machineReady(camera,x))return false;
+        if(++rattle<=isla::ScriptClock::cycles(13))return false;
         rattle=-1;
         return true;
     }
     void noise(Screen& screen)const{
         if(rattle<1)return;
         constexpr Point at[]={{261,52},{239,65},{279,70}};
-        int n=rattle<=3?0:rattle<=6?1:2;
+        int n=rattle<=isla::ScriptClock::cycles(3)?0:rattle<=isla::ScriptClock::cycles(6)?1:2;
         auto p=at[n];
         screen.label(lines.at("machineNoise")[n],{p.x-screen.camera,p.y},n==1?12:4);
     }

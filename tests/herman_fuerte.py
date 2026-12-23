@@ -55,7 +55,7 @@ def feet():
                 for i in range(cell['w']):
                     if sheet.getpixel((cell['u']+i,cell['v']+j))==13:
                         x=cell['x']+i
-                        points.append((-x-1 if face==0 else x,cell['y']+j))
+                        points.append((-x if face==0 else x,cell['y']+j))
             assert len(points)>50
             yield points
 
@@ -127,8 +127,12 @@ with sync_playwright() as pw:
     wait('Despedida de Herman',lambda im:match(im,goodbye,palette[14]))
     click(42,35)
     opening=letters('Abrir',2,153)
-    wait('Vuelve el control sin Herman',lambda im:match(im,opening,palette[2])
-         and palette[254] not in im.crop((0,60,320,144)).getdata())
+    # La rueda del cañón también contiene el índice 254 dentro de (193,97)–(217,117).
+    def cleared(im):
+        if not match(im,opening,palette[2]):return False
+        return all(im.getpixel((x,y))!=palette[254]
+                   for x in range(320) for y in range(60,144) if not (193<=x<=217 and 97<=y<=117))
+    wait('Vuelve el control sin Herman',cleared)
     # La lente sigue siendo el objeto 843. En el centro el encuentro debe esperar.
     key('F8')
     key('1')

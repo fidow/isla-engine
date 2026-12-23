@@ -105,7 +105,7 @@ with sync_playwright() as pw:
         start=monotonic()
         canvas.click(position={'x':268.5*box['width']/320,'y':117.5*box['height']/200},button='right')
         visible(reply,entrance|label(reply,80,126))
-        assert monotonic()-start>=1.35,'El tendero habló antes de la espera de 45 pasos'
+        assert monotonic()-start>=1.5,'El tendero habló antes de la espera de 51 pasos'
         if errand:
             visible('masterSays',counter|label('masterSays',289,135))
         visible('ask',counter|label('ask',289,135))
@@ -120,10 +120,10 @@ with sync_playwright() as pw:
             state[65]=done[65]
             state.append('@ERRAND')
 
-    # LS 212. La primera frase espontánea con la semilla inicial es la del museo.
+    # LS 212. La semilla 30 produce el comentario 5 en LS 212.
     # Guardar a mitad de frase permite detectar un reinicio de su duración.
-    remark=counter|label('museum',289,135)
-    visible('museum',remark,25)
+    remark=counter|label('buy',289,135)
+    visible('buy',remark,25)
     page.wait_for_timeout(900)
     def browse():
         record=save()
@@ -131,11 +131,11 @@ with sync_playwright() as pw:
         begin=record.index('@BROWSE')+1
         return record[begin:begin+6]
     before=browse()
-    assert before[2:5]==['0','6','1'] and int(before[5])>0,before
+    assert before[2:5]==['0','5','1'] and int(before[5])>0,before
     page.reload()
     page.wait_for_selector('#load:enabled',timeout=60000)
     page.click('#load')
-    visible('museum-restored',remark,2)
+    visible('buy-restored',remark,2)
     restored=browse()
     assert restored[0]==before[0] and restored[2:5]==before[2:5],(before,restored)
     assert 0<int(restored[5])<=int(before[5]),(before,restored)

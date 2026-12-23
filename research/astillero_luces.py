@@ -78,6 +78,49 @@ def verify():
     for room, script, pc, active in [(81,89,9,81), (82,90,9,82), (14,105,0x23a,14), (10,149,0x51,10)]:
         read(room, f'SC_{script:04}', {pc:f'loadRoom({active})'})
 
+    # Incluir objetos transportables. Una llamada en el OC de otra sala
+    # puede ejecutarse desde el inventario mientras se está en LF 59.
+    indirect = {}
+    hooks = {}
+    callers = set()
+    for path in scripts.rglob('*.sc'):
+        number = int(next(p.name[3:] for p in path.parents if p.name.startswith('LF_')))
+        for line in path.read_text('latin1').splitlines()[2:]:
+            if not re.match('^[0-9A-F]{4}: ', line):
+                continue
+            pc = int(line[:4], 16)
+            if re.search(r'(?:startScript|chainScript)\((?![0-9])', line):
+                indirect[number, path.stem, pc] = line.split('(',1)[1].split(',',1)[0]
+            match = re.search(r'(VAR_\w+_SCRIPT|Var\[(?:116|192|242)\]) = (\d+);', line)
+            if match and (match[2]=='202' or match[1] in ('Var[192]', 'Var[242]')):
+                hooks[number,path.stem,pc] = (match[1],int(match[2]))
+            if re.search(r'(?:startScript|chainScript)\(70,', line):
+                callers.add((number,path.stem,pc))
+    require(indirect == {(10,'SC_0002',0x127):'Var[116]', (33,'SC_0047',0x35):'Var[192]',
+                         (88,'SC_0070',0x84):'Local[1]', (80,'OC_0843',0x7c):'Var[242]',
+                         (80,'OC_0843',0xc4):'Var[242]'}, indirect)
+    for (number,name,pc),param in indirect.items():
+        block = disks[number,name][2]
+        start = pc + (6 if name.startswith('SC_') else 0)
+        arg = {'Local[1]':0x4001, 'Var[116]':116, 'Var[192]':192, 'Var[242]':242}[param]
+        require(block[start] in (0x8a,0xea) and block[start+1:start+3]==arg.to_bytes(2,'little'),
+                (number,name,pc))
+    require(callers == {(61,'SC_0113',0x36),(85,'SC_0111',0x5b)}, callers)
+    read(61, 'SC_0113', {0x36:'startScript(70,[1,58])'})
+    read(85, 'SC_0111', {0x5b:'startScript(70,[Local[3],200])'})
+    require({num for (num,_,_),(_,value) in hooks.items() if value==202} == {21,28,53,57,72}, hooks)
+    for var,values in [('Var[192]',{200,208}),('Var[242]',{0,154,200})]:
+        require({v for key,v in hooks.values() if key==var}==values, var)
+    for number,variable,at,restore in [(21,116,0,10),(28,32,0,4),(53,27,3,0),(57,33,0x10,2),
+                                       (72,33,0xa,None)]:
+        entry = next(pc for (num,name,pc),(_,v) in hooks.items() if num==number and name=='EN' and v==202)
+        assign = disks[number,'EN'][2][6+entry:11+entry]
+        require(assign==bytes([0x1a,variable,0,202,0]),('EN',number,assign))
+        original = disks[number,'EX'][2][6+at:11+at]
+        expected = [0x9a,variable,0,163,0] if restore is None else [0x1a,variable,0,restore,0]
+        require(original==bytes(expected),('EX',number,original))
+    print('Cinco llamadas con destino calculado y cinco instalaciones de 202 en otras salas')
+
     directory, = (b for _, kind, b in children((root / 'MONKEY/000.LFL').read_bytes(), 0)
                   if kind == b'0O')
     room = json.loads((root / 'game/rooms/0059.json').read_text('utf8'))

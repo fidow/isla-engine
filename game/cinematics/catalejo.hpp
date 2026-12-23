@@ -6,8 +6,8 @@ namespace lookout::departure {
 struct Telescope {
     enum Stage { Idle, Approach, Raise, Tilt, Observe, Level, Lower };
     // SC 1 fija seis unidades de 60 Hz por cesión. El motor va a 30 Hz.
-    static constexpr int cycle=3;
-    static constexpr int raiseTime=12*cycle+30,tiltTime=5*cycle+15;
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
+    static constexpr int raiseTime=12*cycle+isla::ScriptClock::delay(60),tiltTime=5*cycle+isla::ScriptClock::delay(30);
     static constexpr int levelTime=5*cycle,lowerTime=11*cycle;
     Stage stage=Idle;
     int tick=0,angle=2;

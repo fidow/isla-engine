@@ -36,7 +36,7 @@ with sync_playwright() as pw:
         empty=inventory()
         page.keyboard.press(verb)
         click(202,109)
-        page.wait_for_timeout(1600)
+        page.wait_for_timeout(2600)
         tipped=frame()
         assert tipped.crop((180,98,220,118)).tobytes()!=before.crop((180,98,220,118)).tobytes()
         canvas.screenshot(path=root/'build'/f'canon-{verb}.png')
@@ -96,10 +96,10 @@ with sync_playwright() as pw:
             canvas.screenshot(path=root/'build/presa-carga.png')
             page.keyboard.press('u')
             click(168,174)
-            for _ in range(3):
+            for _ in range(10):
                 click(85,193)
-                page.wait_for_timeout(130)
-            assert frame().crop((157,189,310,198)).tobytes()==rock.tobytes()
+                if frame().crop((157,189,310,198)).tobytes()==rock.tobytes():break
+            else:raise AssertionError('No aparece la piedra recogida en el cauce')
             click(168,193)
             expect_room(4,'avenida')
             # Esperar al final de la panorámica y comprobar el nuevo cauce.

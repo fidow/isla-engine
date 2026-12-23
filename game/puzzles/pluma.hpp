@@ -7,10 +7,13 @@ struct FeatherPuzzle {
     using L=Location;
     bool feather=false,jug=false;
     bool crate=false,root=false;
-    // OC 781. Cien pasos de trabajo, dos esperas de diez y la pieza AD 53.
-    static constexpr int tuneLength=(crateMusic.length*30+crateMusic.rate-1)/crateMusic.rate;
+    // OC 781. El guion interroga el fin de AD 53 una vez por ciclo.
+    using Clock=isla::ScriptClock;
+    static constexpr int cycle=Clock::cycles(1),pause=Clock::delay(30);
+    static constexpr int workLength=Clock::delay(300)+2*pause;
+    static constexpr int tuneLength=(crateMusic.length*30+crateMusic.rate*cycle-1)/(crateMusic.rate*cycle)*cycle;
     int work=0,fanfare=0;
-    bool hammering()const{return work>20&&work<=120;}
+    bool hammering()const{return work>2*pause&&work<=workLength;}
     int tickles=0,animation=0,chicken=0;
     static bool here(L l){return l==L::Bunks||l==L::Hull;}
     bool busy()const{return animation>0||work>0||fanfare>0;}
@@ -50,7 +53,7 @@ struct FeatherPuzzle {
         bool walk=order==Verb::Walk||order==Verb::Use;
         bool look=order==Verb::Look,take=order==Verb::Take;
         if(order==Verb::Use&&used==780&&feather){
-            if(id==764&&tickles<2){animation=tickles?20:10;chicken=0;}
+            if(id==764&&tickles<2){animation=Clock::cycles(tickles?20:10);chicken=0;}
             if(id==763)say("hullFeather",0);
             return;
         }
@@ -68,7 +71,7 @@ struct FeatherPuzzle {
         case 776:if(look)say("hullPigs");break;
         case 777:case 778:case 779:
             if(look)say("hullBirds");
-            else if(order!=Verb::Walk){chicken=id;animation=7;}
+            else if(order!=Verb::Walk){chicken=id;animation=Clock::cycles(7);}
             break;
         case 780:if(take)feather=true;else if(look)say("hullFeather",2);break;
         case 781:
@@ -77,7 +80,7 @@ struct FeatherPuzzle {
                 else {say("hullCrate",0);root=true;}
             }else if(crate&&order==Verb::Close)crate=false;
             else if(crate&&(order==Verb::Open||order==Verb::Use||order==Verb::Push||order==Verb::Pull))say("hullCrate",8);
-            else if(used==749&&order==Verb::Use){say("hullCrate",5);work=121;}
+            else if(used==749&&order==Verb::Use){say("hullCrate",5);work=workLength+1;}
             else if(root&&look)say("hullCrate",4);
             else if(look){say("hullCrate",2);say("hullCrate",3);}
             else if(order==Verb::Open||order==Verb::Push||order==Verb::Pull){say("hullCrate",6);say("hullCrate",7);}
@@ -90,7 +93,7 @@ struct FeatherPuzzle {
         if(work){
             if(d.empty()){
                 --work;
-                if(work==10)crate=true;
+                if(work==pause)crate=true;
                 if(!work)fanfare=tuneLength;
             }
             return true;
@@ -113,17 +116,17 @@ struct FeatherPuzzle {
         };
         if(l==L::Bunks){
             int pose=animation?(tickles?11:10):tickles==2?13:h.pos.x<120?7:6;
-            int frame=animation?((tickles?20:10)-animation)*5:tick;
+            int frame=animation?(Clock::cycles(tickles?20:10)-animation)/cycle*5:tick;
             Actor{sleeper,{96,60},Front,{},frame,pose}.render(s,0,255,false);
             if(tickles==2&&!jug)layer(762);
         }else{
-            constexpr int cycle[]={0,1,2,1};
-            layer(785+cycle[tick/2%4]);layer(788+cycle[tick/2%4]);
+            for(int row=0;row<2;++row)if(auto id=ambient.animal(row))layer(id);
             for(int i=0;i<3;++i)if(ambient.birds[i])layer(777+i);
             if(feather)layer(780);
             if(hatch)layer(784);
             if(crate)layer(781);
-            Actor{pigs,{255,143},Front,{},tick,tick%36>=20?6:0}.render(s,0,255,false);
+            int age=ambient.pigPoseAge();
+            Actor{pigs,{255,143},Front,{},std::max(0,age)/cycle*5,age>=0?6:0}.render(s,0,255,false);
         }
         shimmer.draw(s,h,!d.empty());
         if(hammering()&&d.empty()){
@@ -132,7 +135,7 @@ struct FeatherPuzzle {
         }else if(chicken){
             constexpr Point birds[]={{174,111},{185,123},{213,115}};
             auto p=birds[chicken-777];
-            s.speech(lines.at("hullCluck")[7-animation],p.x-s.camera,p.y,11);
+            s.speech(lines.at("hullCluck")[(Clock::cycles(7)-animation)/cycle],p.x-s.camera,p.y,11);
         }else if(!d.empty())s.speech(d.current().text,h.pos.x-s.camera,h.pos.y-48,15);
         else if(!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},h.pos.x<120));
     }

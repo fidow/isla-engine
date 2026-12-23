@@ -88,9 +88,10 @@ with sync_playwright() as pw:
     assert crop(returned,(0,40,50,100))==crop(restored,(0,40,50,100))
     page.wait_for_timeout(3200)
     snap('aldea-fuga',debug=True)
-    page.wait_for_timeout(5200)
-    north=snap('aldea-norte',debug=True)
-    assert len(set(north.crop((0,160,150,198)).getdata()))>20
+    for _ in range(85):
+        north=snap('aldea-norte',debug=True)
+        if len(set(north.crop((0,160,150,198)).getdata()))>20:break
+    else:raise AssertionError('No termina la fuga al norte')
     key('F8')
     tap(194,32)
     key('4')

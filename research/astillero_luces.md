@@ -30,7 +30,7 @@ En los listados de 59 solo LS202 contiene `startScript(202,...)`, en 0034 y 0068
 | SC105 | 0259 | Acaba de cargar la cocina 14 en 023A. |
 | SC149 | 00FE | Presentación en la sala 10, cargada en 0051. |
 
-Tampoco se encontró en los guiones de 59 una asignación de 202 como controlador ni una llamada por variable que lo inicialice. SC126 y SC130 de la sala 78 utilizan el astillero durante el final sin iniciar directamente este guion. El rastreo estático no descarta una activación indirecta en el intérprete. Para afirmarla haría falta una traza de ejecución o identificar otra llamada.
+[astillero_luces.py](astillero_luces.py) comprueba también cinco llamadas por variable. SC 2 usa Var[116], que toma 202 en la sala 21 y se restablece al salir. SC 47 usa Var[192] con 200 y 208. SC 70 usa Local[1], con valores 58 y 200 procedentes de SC 113 y SC 111. Las dos llamadas de OC 843 usan Var[242], con valores 154, 200 y 0. En las salas 21, 28, 53, 57 y 72 los controladores instalados con el valor 202 se restablecen al salir. SC 126 y SC 130 de la sala 78 utilizan el astillero durante el final sin iniciar directamente este guion. El rastreo estático no descarta otra entrada desde el intérprete porque no se ha capturado toda la actividad del despachador en la sala 59.
 
 ## Qué haría LS202 si se iniciara
 
@@ -39,9 +39,9 @@ Tampoco se encontró en los guiones de 59 una asignación de 202 como controlado
 | 1, abierta | 0006–0013 elige 687, 688 o 689 | 001A–002E espera y repite desde 0006 mientras siga abierta. Al cerrarse, 0034 arranca otra vez LS202 con F. |
 | 0, cerrada | 003A–0047 elige 684, 685 o 686 | 004E–0062 espera y repite desde 003A mientras siga cerrada. Al abrirse, 0068 arranca otra vez LS202 con F. |
 
-Cada vuelta hace **dos sorteos independientes**. El primero selecciona la imagen, que puede repetirse. El segundo determina la espera solicitada mediante `VAR_TIMER_NEXT × (1 + getRandomNr(2))`. Con el valor 6 de SC1 0760 son 6, 12 o 18 unidades, equivalentes nominalmente a 3, 6 o 9 pasos a 30 Hz. La puerta se vuelve a consultar al vencer esa espera. Si cambia y recupera su estado entre dos consultas, el guion no observa la transición.
+Cada vuelta hace **dos sorteos independientes**. El primero selecciona la imagen, que puede repetirse. El segundo determina la espera solicitada mediante `VAR_TIMER_NEXT × (1 + getRandomNr(2))`. Con el valor 6 de SC 1 en 0760 son 6, 12 o 18 unidades. La puerta se vuelve a consultar al vencer esa espera. Si cambia y recupera su estado entre dos consultas, el guion no observa la transición.
 
-La equivalencia de pasos no es una medición en DOS. En la referencia local, `o5_delayVariable` de `script_v5.cpp` suspende la instancia y `decreaseScriptDelay` de `script.cpp` la despierta cuando el contador baja de cero. La cadencia observada depende también de la frecuencia de decremento.
+[check_flags](comercio.py) ejecuta las esperas originales en 002B y 005F con ambos estados. El contador tiene que bajar de cero para reanudarse. Se midieron 6, 9 y 12 pasos a 30 Hz en cada rama. Los [resultados y límites](fidelidad/comercio.md) separan esta prueba de la búsqueda de una primera llamada.
 
 ## Objetos e imágenes
 
@@ -55,7 +55,7 @@ La comparación de índices de paleta muestra que 684 coincide con el recorte de
 
 En F8, seleccionar Equipo y Negociar con Stan. Pulsar I y después 7 para encender las luces. F8 cierra el panel. Repetir I, 7 y F8 para apagarlas. El interruptor solo existe en una sesión de depuración del astillero. F9 devuelve la partida anterior.
 
-En [DoorLights](../game/rooms/astillero.hpp), el primer sorteo escoge una de tres imágenes, con posibilidad de repetición. El segundo elige una espera nominal de 3, 6 o 9 pasos a 30 Hz. El estado de la puerta se vuelve a consultar al vencer esa espera. La prueba usa un generador independiente para conservar los sorteos de los banderines. La salida al mapa detiene la rutina. El estado de las luces no se serializa.
+En [DoorLights](../game/rooms/astillero.hpp), el primer sorteo escoge una de tres imágenes, con posibilidad de repetición. El segundo elige una espera de 6, 9 o 12 pasos a 30 Hz. El estado de la puerta se vuelve a consultar al vencer esa espera. La prueba usa un generador independiente para conservar los sorteos de los banderines. La salida al mapa detiene la rutina. El estado de las luces no se serializa.
 
 ## Control reproducible
 

@@ -134,8 +134,8 @@ with sync_playwright() as pw:
 
     assert page.evaluate('sequence[0].slice(0,2)')==[59,True]
     # F8 usa una ranura temporal. Medir sin escribir la partida ni parar el juego.
-    # La prueba nativa contrasta los pasos 218 a 272, aquí observamos la pantalla.
-    page.wait_for_timeout(6900)
+    # La prueba nativa contrasta los pasos 231 a 285, aquí observamos la pantalla.
+    page.wait_for_timeout(7400)
     page.keyboard.press('l')
     page.wait_for_timeout(120)
     tap(106,89)
@@ -145,7 +145,7 @@ with sync_playwright() as pw:
     print('Mirar al rival, duración de la frase en ms',duration,flush=True)
     assert 150<duration<3000,duration
     # El golpe debe seguir al corte de la frase sin otra orden del jugador.
-    page.wait_for_function('sequence.some(s=>s[0]===85)',timeout=1900)
+    page.wait_for_function('sequence.some(s=>s[0]===85)',timeout=2900)
     check(59)
     tap(70,124)
     check(43)
@@ -171,7 +171,7 @@ with sync_playwright() as pw:
                 const i=4*(y*320+x);
                 return rgb[i]*65536+rgb[i+1]*256+rgb[i+2]===color;
             });
-        }""",arg=[message(key,x,y),int(palette[ink],16)],timeout=10000)
+        }""",arg=[message(key,x,y),int(palette[ink],16)],timeout=16000)
         print('Rótulo de la persecución',key,flush=True)
     assert not errors,errors
     browser.close()

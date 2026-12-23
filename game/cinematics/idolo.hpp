@@ -5,20 +5,28 @@
 
 namespace lookout::estate {
 struct Theft {
-    enum class Beat { Return, Dive, Pan, Order, Cheer, Break, Land, Noise };
+    enum class Beat { Approach, Pause, Return, Dive, Pan, Order, Cheer, Break, Land, Noise };
     struct Part {Beat beat;int ticks;const char* command;int camera;};
     using enum Beat;
+    using Clock=isla::ScriptClock;
+    static constexpr int cycle=Clock::cycles(1),pause=Clock::delay(60);
+    static constexpr int flash=Clock::cycles(6);
+    static constexpr int landing=Clock::cycles(21)+Clock::delay(45);
     static constexpr Part sequence[]={
-        {Return,56,"fileReady",150},{Dive,20,"",150},{Noise,60,"",150},{Pan,0,"",160},
-        {Order,112,"shred",160},{Order,112,"clown",160},{Cheer,55,"cheer",160},
-        {Pan,0,"",210},{Order,112,"fire",210},{Pan,0,"",260},
-        {Order,112,"hooves",260},{Noise,30,"",260},{Order,112,"lock",260},
-        {Order,80,"take",260},{Pan,0,"",320},{Noise,90,"",320},{Break,50,"",320},{Land,1,"",320}
+        {Approach,0,"",144},{Return,0,"fileReady",144},{Dive,13*cycle,"",144},
+        {Noise,pause,"",144},{Pan,0,"",160},
+        {Order,0,"shred",160},{Pause,Clock::delay(30),"",160},{Order,0,"clown",160},{Cheer,0,"cheer",160},
+        {Pan,0,"",208},{Order,0,"fire",208},{Pan,0,"",256},
+        {Order,0,"hooves",256},{Noise,pause,"",256},{Order,0,"lock",256},
+        {Order,0,"take",256},{Pan,0,"",320},{Noise,Clock::delay(120)+pause,"",320},
+        {Break,landing+6*cycle,"",320},{Land,1,"",320}
     };
+    OfficeWalk walk;
+    OfficeOrder order;
     OfficeEffects fx;
     int index=-1,tick=0;
     bool active()const{return index>=0;}
-    void start(){index=tick=0;fx=OfficeEffects{};}
+    void start(){index=tick=0;fx={};order={};}
     // LS 211 termina en LS 215 incluso al saltar la búsqueda.
     static constexpr int windowIndex=int(std::size(sequence))-2;
     static_assert(sequence[windowIndex].beat==Break);
@@ -45,56 +53,66 @@ struct Theft {
     }
     void step(jail::Prison& prison,Estate& yard,Actor& hero,Screen& screen,audio::Effects& effects){
         auto cue=sequence[index];
-        if(cue.beat==Break){
-            // Seis pausas con la marca, quince sin ella y delay(45) a 60 Hz.
-            if(tick<5)fx.age=2*(tick+1);
-            if(tick==5)fx.hide();
-        }
-        if(cue.beat==Pan){
-            for(int i=0;i<2;++i){
-                fx.step(screen.camera,effects);
-                if(fx.pan(++tick,cue.camera,screen.camera,effects)){tick=0;++index;break;}
+        ++tick;
+        fx.step(screen.camera,effects);
+        bool done=tick>=cue.ticks;
+        switch(cue.beat){
+        case Approach:
+            if(tick==1){
+                screen.camera=screen.camera/8*8;
+                walk.put(hero.pos,hero.facing);
+                walk.walk(foyer::broken,{318,135},Front);
             }
-            return;
+            isla::FollowCamera::pan(screen.camera,cue.camera,tick-1);
+            done=walk.advance(foyer::broken);
+            break;
+        case Return:case Cheer:
+            done=tick>=isla::TextSpeed::ticks(int(jail::lines.at(cue.command).front().size()));
+            break;
+        case Pan:done=fx.pan(tick,cue.camera,screen.camera,effects);break;
+        case Order:done=order.step(fx,int(jail::lines.at(cue.command).size()));break;
+        case Noise:
+            if(cue.camera==320&&tick==cue.ticks-pause)fx.stop(effects);
+            if(cue.camera==256&&done)fx.stop(effects);
+            break;
+        case Break:
+            if(tick<flash)fx.age=tick;
+            if(tick==flash)fx.hide();
+            break;
+        default:break;
         }
-        if(cue.beat==Noise){
-            if(cue.camera==320&&!tick)yard.open=false;
-            if(tick==(cue.camera==150?30:0))fx.start();
-            if(cue.camera==320&&tick==60)fx.stop(effects);
-            fx.step(screen.camera,effects);
-            fx.step(screen.camera,effects);
-            if(cue.camera==260&&tick+1==cue.ticks)fx.stop(effects);
-        }
-        screen.camera+=std::clamp(cue.camera-screen.camera,-3,3);
-        if(++tick>=cue.ticks){
-            tick=0;
-            if(++index==windowIndex)window(prison,yard,screen,effects);
-            else if(sequence[index].beat==Land)land(hero,screen,effects);
-        }
+        if(!done)return;
+        tick=0;
+        auto next=sequence[++index];
+        if(next.beat==Order){
+            order={};
+            order.step(fx,int(jail::lines.at(next.command).size()));
+        }else if(next.beat==Noise&&next.camera!=144){
+            if(next.camera==320)yard.open=false;
+            fx.start();
+        }else if(next.beat==Pan&&next.camera==160)fx.start();
+        else if(next.beat==Break)window(prison,yard,screen,effects);
+        else if(next.beat==Land)land(hero,screen,effects);
     }
-    void draw(Screen& screen,const Actor& hero)const{
+    void draw(Screen& screen,const Actor&)const{
         auto cue=sequence[index];
         switch(cue.beat){
+        case Approach:walk.draw(screen,foyer::broken);break;
         case Return:
-            hero.render(screen,0,255,false,true);
-            screen.speech(jail::lines.at(cue.command).front(),hero.pos.x-screen.camera,62,15);
+            walk.draw(screen,foyer::broken,true);
+            screen.actorSpeech(jail::lines.at(cue.command).front(),walk.actor.pos,15);
             break;
         case Dive:{
             Actor a{foyer::fall,{280,116},Front,{}};
-            a.pose=7;a.tick=tick*3;a.render(screen,0,255,false);
+            a.pose=7;a.tick=5*(tick/cycle);a.render(screen,0,255,false);
             break;
         }
-        case Order:{
-            auto& parts=jail::lines.at(cue.command);
-            std::u32string title=parts.front();
-            for(size_t i=1;i<parts.size()&&tick>=32*int(i);++i)title+=U" "+parts[i];
-            screen.speech(title,160,148,tick>=cue.ticks-15?11:14);
-            break;
-        }
-        case Cheer:screen.speech(jail::lines.at(cue.command).front(),160,50,4);break;
+        case Order:order.draw(screen,jail::lines.at(cue.command));break;
+        case Cheer:screen.speech(jail::lines.at(cue.command).front(),160,50,4,Screen::TextAnchor::Top);break;
         case Break:{
             Actor a{foyer::windowJump,{547,28},Front,{}};
-            a.pose=tick<44?6:7;a.tick=(tick<44?tick:tick-44)*3;
+            a.pose=tick<landing?6:7;
+            a.tick=5*((tick<landing?tick:tick-landing)/cycle);
             a.render(screen,0,255,false);
             break;
         }

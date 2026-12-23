@@ -9,6 +9,7 @@
 #include "engine/graphics/room_reveal.hpp"
 #include "engine/graphics/camera.hpp"
 #include "game/cinematics/aire.hpp"
+#include "engine/animation/walk.hpp"
 #include "game/cinematics/paseantes.hpp"
 
 namespace lookout::pier {
@@ -30,7 +31,9 @@ struct DockCamera {
 };
 // SC 140. Las partituras AD 117 y 118 se usan también durante el epílogo.
 struct PierMusic {
-    static constexpr int loopAt=(endingMusic.length*30+endingMusic.rate-1)/endingMusic.rate;
+    // SC 140, 0003. Solo consulta el final tras una cesión de guion.
+    static constexpr int poll=isla::ScriptClock::cycles(1);
+    static constexpr int loopAt=(endingMusic.length*30+endingMusic.rate*poll-1)/(endingMusic.rate*poll)*poll;
     int tick=-1;
     void step(){if(tick>=0&&tick<loopAt)++tick;}
     const audio::Score* score()const{
@@ -62,6 +65,8 @@ struct Fall {
     Phase phase=Idle;
     enum class ThreatBeat { Arrival, Trouble, TurnRight, Plans, TurnLeft, Goodbye, Pause };
     ThreatBeat beat=ThreatBeat::Arrival;
+    enum class OathBeat { Letter, Farewell, Walk, Promise };
+    OathBeat oathBeat=OathBeat::Letter;
     ReplyWait wait;
     bool armed=false,abducted=false,fromWater=false,hasLetter=false;
     int ticks=0,air=0,exitX=0;
@@ -69,6 +74,12 @@ struct Fall {
     Actor sheriff{estate::foyer::sheriff,{89,94},Right,{}};
     Actor player{guybrush,{100,105},Left,{}};
     int ropeTarget=128;
+    bool takingIdol=false;
+    WalkCycle diveWalk;
+    void swimTo(Point goal){
+        player.path={goal};
+        diveWalk.redirect(player,-1,false,{4,2});
+    }
     // LS 201 y 204. La cuerda sigue el sentido de la marcha hasta que
     // se alcanza la coordenada pedida, incluso si queda fuera del área.
     Actor rope()const{
@@ -102,7 +113,7 @@ struct Fall {
     bool inside()const{return phase>=Approach&&phase<=Reply;}
     void say(const char* key,bool ego=false){
         std::string_view id=key;
-        int cue=(id=="ohGovernor"||id=="risk")?140:0;
+        int cue=id=="ohGovernor"?140:0;
         for(const auto& line:lines.at(key)){
             pages.say(ego?Voice::Player:Voice::Other,line,0,0,cue);
             cue=0;
@@ -141,11 +152,10 @@ struct Fall {
             if(armed)say("surrender");
             say("oops",true);
         }else if(phase==Ask){
-            phase=Oath;say(questions[i],true);
+            phase=Oath;oathBeat=OathBeat::Letter;say(questions[i],true);
             if(i==0)say("guard");
             if(i==3)say("difficult");
             for(auto key:{"hideout","luck","forgot","note","take"})say(key);
-            if(fromWater)for(auto key:{"risk","love","realize","vow"})say(key,true);
         }
     }
     void next(ScriptRandom& draw){
@@ -177,6 +187,22 @@ struct Fall {
         default:break;
         }
     }
+    void oathStep(ScriptRandom& draw){
+        if(!lookout.path.empty()||!player.path.empty())return;
+        switch(oathBeat){
+        case OathBeat::Letter:
+            // LS 203, 059D–05A6. El vigía sale antes del posible juramento.
+            lookout.path={{-25,121}};oathBeat=OathBeat::Farewell;return;
+        case OathBeat::Farewell:
+            if(!fromWater){next(draw);return;}
+            // 05AD–05BB. SC 140 se inicia al andar y la frase espera la llegada.
+            player.path={{160,121}};theme.tick=0;oathBeat=OathBeat::Walk;return;
+        case OathBeat::Walk:
+            for(auto key:{"risk","love","realize","vow"})say(key,true);
+            oathBeat=OathBeat::Promise;return;
+        case OathBeat::Promise:next(draw);return;
+        }
+    }
     // SC 62, 0046–01A5. Cada espera empieza al terminar el mensaje anterior.
     void threatStep(ScriptRandom& draw){
         switch(beat){
@@ -202,8 +228,10 @@ struct Fall {
         ticks=0;
     }
     bool idolRemoved()const{return phase>Lift||(phase==Lift&&ticks>=3);}
-    bool swordRemoved()const{return !armed||phase>Ladder||(phase==Ladder&&ticks>=15);}
+    static constexpr int swordDelay=ScriptClock::delay(30);
+    bool swordRemoved()const{return !armed||phase>Ladder||(phase==Ladder&&ticks>=swordDelay);}
     void skip(ScriptRandom& draw){
+        if(phase==Tied){pages.clear();return;}
         if(phase>=Lift&&phase<=Emerge){
             if(phase==Ladder&&!pages.empty()){pages.clear();ticks=0;}
             return;
@@ -256,7 +284,7 @@ struct Fall {
             if(!Air::panel(ticks))return;
             int pressed=lastHit(p);
             lastChoice=std::max(0,pressed);
-            choiceTicks=pressed<0?0:30;
+            choiceTicks=pressed<0?0:ScriptClock::delay(60);
             return;
         }
         if(!pages.empty()){pages.advance();checkMusic();return;}
@@ -272,41 +300,54 @@ struct Fall {
         if(p.y>=144)return;
         auto obj=hit(p);
         auto verb=actions.selected;
-        if(obj)ropeTarget=obj->approach.x;
+        // LS 204 usa getActorX para el objeto. Con la zona 0 cerrada
+        // su punto de acceso se proyecta en la única franja transitable.
+        if(obj)ropeTarget=std::clamp(obj->approach.x,74,184);
         else if(verb==Verb::Walk)ropeTarget=p.x;
         actions.selected=Verb::Walk;
+        takingIdol=false;
         if(obj){
             if(secondary)verb=obj->id==586?Verb::Take:Verb::Look;
             if(obj->id==586&&verb==Verb::Take){
-                passers.interrupt();
-                player.path={{137,128}};phase=Lift;ticks=0;return;
+                // SC 2 espera al actor antes de ejecutar OC 586. El clic aún se puede cancelar.
+                swimTo({137,128});takingIdol=true;return;
             }
             if(obj->id==585){say("tied",true);return;}
             if(verb==Verb::Look){say(("look"+std::to_string(obj->id)).c_str(),true);return;}
             p=obj->approach;
         }
-        player.path={{std::clamp(p.x,74,184),128}};
+        swimTo({std::clamp(p.x,74,184),128});
     }
     void step(tavern::Memory& memory,ScriptRandom& random){
         if(underwater()){fauna.step();passers.step();}
         if(choiceTicks&&!--choiceTicks)lastChoice=0;
         // LS 203 espera la llegada y la última frase antes de contar las pausas.
-        if((phase==Lift&&!player.path.empty())||(phase==Ladder&&!pages.empty()))ticks=0;
+        if(phase==Ladder&&!pages.empty())ticks=0;
         else ++ticks;
         if(phase==Approach){approachSheriff(random);return;}
         if(phase==Excuse||phase==Ask)wait.step(random);
-        player.step(phase>=Emerge?8:4,2);sheriff.step();lady.step();lookout.step();
+        if(underwater())diveWalk.stepScaled(player,[]{return 255;},true,{4,2},[]{return 0;});
+        else player.step(phase>=Emerge?8:4,2);
+        sheriff.step();lady.step();lookout.step();
         pages.step();
         checkMusic();
         if(phase==Tied){
+            if(takingIdol&&player.path.empty()){
+                // LS 203, 0002–001F. Ahora se detienen el aire, la visita y la cuerda.
+                takingIdol=false;
+                passers.interrupt();
+                phase=Lift;ticks=player.tick=0;player.facing=Front;return;
+            }
             ++air;
-            if(air==8*60*30)say("air",true);
-            if(air>=10*60*30){pages.clear();phase=Drowned;player.path.clear();ticks=0;}
+            if(air==Air::warning)say("air",true);
+            if(air>=Air::expired){pages.clear();phase=Drowned;takingIdol=false;player.path.clear();ticks=0;}
             return;
         }
-        if(!pages.empty())return;
+        // LS 203 solo espera al texto de la espada. El aviso de falta de aire puede seguir en pantalla.
+        if(!pages.empty()&&(phase<Lift||phase>Emerge||phase==Ladder))return;
         switch(phase){
-        case Door:case Reply:case Reunion:case News:case Oath:next(random);break;
+        case Door:case Reply:case Reunion:case News:next(random);break;
+        case Oath:oathStep(random);break;
         case Threat:threatStep(random);break;
         case Throw:
             if(ticks==ScriptClock::cycles(4)){player.pose=6;player.tick=0;}
@@ -319,11 +360,9 @@ struct Fall {
             }
             break;
         case Lift:
-            if(!player.path.empty())break;
-            if(ticks==0){player.tick=0;player.facing=Front;}
             if(ticks>=27){
                 phase=armed?Sword:ToLadder;
-                player.path={{armed?252:292,128}};
+                swimTo({armed?252:292,128});
                 ticks=player.tick=0;
             }
             break;
@@ -331,10 +370,10 @@ struct Fall {
             if(player.path.empty()){say("replace",true);phase=Ladder;ticks=0;}
             break;
         case Ladder:
-            if(ticks>=30){phase=ToLadder;player.path={{292,128}};ticks=player.tick=0;}
+            if(ticks>=2*swordDelay){phase=ToLadder;swimTo({292,128});ticks=player.tick=0;}
             break;
         case ToLadder:
-            if(player.path.empty()){phase=ToRung;player.path={{297,128}};}
+            if(player.path.empty()){phase=ToRung;swimTo({297,128});}
             break;
         case ToRung:
             if(player.path.empty()){
@@ -358,6 +397,34 @@ struct Fall {
         default:break;
         }
     }
+    ActorOrder waterOrder()const{
+        auto order=fauna.drawingOrder();
+        order.add(1,player.pos.y);
+        if(passers.present()){order.add(6,passers.a.actor.pos.y);order.add(7,passers.b.actor.pos.y);}
+        // El actor 11 se ordena por los pies, antes de aplicar la elevación 15.
+        if(phase==Tied||phase==Drowned)order.add(11,144);
+        return order;
+    }
+    void drawWater(Screen& screen,bool speaking)const{
+        fauna.surface(screen);
+        waterOrder().each([&](int actor){
+            if(actor==6)passers.a.draw(screen);
+            else if(actor==7)passers.b.draw(screen);
+            else if(actor==11)rope().render(screen,0,255,false);
+            else if(actor!=1)fauna.drawActor(screen,actor);
+            else{
+                auto diver=player;
+                if(phase==Lift){diver.pose=8;diver.tick=5*(ticks/3);}
+                if(phase==Climb){
+                    // LS 200 usa los desplazamientos del traje 35 sin sonido de pasos.
+                    diver.pose=6;
+                    shore::Pole{}.climbFrame(diver,ticks/3);
+                    diver.render(screen,0,255,false,false,&shore::ladder);
+                }else Air::draw(screen,diver,air,ticks,speaking);
+            }
+        });
+        passers.drawText(screen);
+    }
     void draw(Screen& screen,const Actions& actions)const{
         screen.camera=0;
         auto& current=inside()?estate::foyer::broken:underwater()?sea::scene:scene;
@@ -376,19 +443,9 @@ struct Fall {
             sheriff.render(screen,0,255,false,speaking&&!ego);
             if(!ego){pos=sheriff.pos;color=12;}
         }else if(underwater()){
-            fauna.draw(screen);
-            passers.draw(screen);
             if(idolRemoved())screen.tile(sea::cover586,{120,112},0);
             if(swordRemoved())screen.tile(sea::cover950,{256,96},0);
-            if(phase==Tied||phase==Drowned)rope().render(screen,0,255,false);
-            auto diver=player;
-            if(phase==Lift&&player.path.empty()){diver.pose=8;diver.tick=5*(ticks/3);}
-            if(phase==Climb){
-                // LS 200 usa los desplazamientos del traje 35 sin sonido de pasos.
-                diver.pose=6;
-                shore::Pole{}.climbFrame(diver,ticks/3);
-                diver.render(screen,0,255,false,false,&shore::ladder);
-            }else Air::draw(screen,diver,air,ticks,ego);
+            drawWater(screen,ego);
             if(phase==Tied)actions.draw(screen,hit(actions.cursor));
             if(phase==Drowned&&Air::panel(ticks)){
                 int hover=lastHit(actions.cursor);

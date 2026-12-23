@@ -20,7 +20,7 @@ def door(room,number,x,y,w,h,camera):
     return [x-camera,y,w,h,opened,closed]
 
 # Comparar la parte izquierda, fuera de la silueta que se apoya en la puerta.
-street=door(35,452,216,64,13,32,74)
+street=door(35,452,216,64,13,32,0)
 shop=door(29,381,88,48,8,56,0)
 
 def arrival():
@@ -95,7 +95,11 @@ with sync_playwright() as pw:
                 if(open.every(match))return name+'+';
                 if(closed.every(match))return name+'-';
             };
-            const current=state(shop,'381')||state(street,'452');
+            let current=state(shop,'381');
+            for(let camera=0;!current&&camera<=160;camera+=8){
+                current=state([street[0]-camera,...street.slice(1)],'452');
+                if(current)s.camera=camera;
+            }
             if(current&&current!==s.events.at(-1))s.events.push(current);
             if(current==='381-'&&!s.closedAt){
                 s.arrived=hero.every(([x,y,rgb])=>pixel(x,y)===rgb);
@@ -119,7 +123,7 @@ with sync_playwright() as pw:
     click(227,78)
     wait("observed.events.at(-1)==='452+'")
     page.wait_for_timeout(650)  # Dejar terminar el sonido de la apertura exterior.
-    click(150,77)
+    click(225-page.evaluate('observed.camera'),77)
     wait('observed.closedAt')
     assert page.evaluate('observed.arrived'),page.evaluate('observed')
     assert page.evaluate('observed.events.slice(-3)')==['452+','381+','381-']

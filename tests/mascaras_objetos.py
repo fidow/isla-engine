@@ -46,5 +46,8 @@ recursos.bitmap=record
 recursos.emit=collect
 recursos.export()
 counts=Counter(images.values())
-assert counts=={0:91,1:413,2:77},counts
+# Las 18 imágenes de la antigua sala 90 no forman parte del juego.
+assert all(not key.startswith('0090-') for key in images)
+assert {'0045-0967','0053-0996'} <= images.keys()
+assert counts=={0:73,1:415,2:77},counts
 print(len(images),'imágenes distintas,',sum(images.values()),'planos de objeto,',counts)

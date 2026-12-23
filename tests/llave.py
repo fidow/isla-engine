@@ -90,25 +90,28 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1150)
     ear=snap('llave-oreja',debug=True)
     assert crop(ear,(252,55,291,103))!=crop(before,(252,55,291,103))
-    # SC 91 dura 252 pasos a 30 Hz tras llegar a la oreja.
-    page.wait_for_timeout(8100)
-    opened=snap('llave-abierta',debug=True)
+    # SC 91 dura 261 pasos a 30 Hz desde la pose 6.
     palette=json.loads((root/'assets/palettes/0012.json').read_bytes())
     with Image.open(root/'assets/objects/0012-0156.png') as tile:
         tile.putpalette(bytes.fromhex(''.join(palette)))
-        assert crop(opened,(152,64,200,104))==tile.convert('RGB').tobytes()
+        end=tile.convert('RGB').tobytes()
+        for _ in range(45):
+            opened=snap('llave-abierta',debug=True)
+            if crop(opened,(152,64,200,104))==end and len(set(opened.crop((0,153,148,190)).getdata()))>1:break
+        else:raise AssertionError('La boca no se abrió o no retornó el control')
     page.click('#save')
     key('r')
     page.click('#load')
     restored=snap('llave-carga',debug=True)
     assert crop(opened,(152,64,200,104))==crop(restored,(152,64,200,104))
     tap(170,51)
-    page.wait_for_timeout(2200)
-    hall=snap('llave-pasillo',debug=True)
-    assert crop(hall,(0,0,120,110))!=crop(opened,(0,0,120,110))
     def verb_colors(image):
         return set(image.crop((0,153,147,189)).getdata())
-    assert (171,0,0) in verb_colors(hall) and (0,171,0) not in verb_colors(hall)
+    for _ in range(24):
+        hall=snap('llave-pasillo',debug=True)
+        if (171,0,0) in verb_colors(hall) and (0,171,0) not in verb_colors(hall):break
+    else:raise AssertionError('No se pudo acceder al pasillo')
+    assert crop(hall,(0,0,120,110))!=crop(opened,(0,0,120,110))
     tap(308,119)
     page.wait_for_timeout(1550)
     snap('llave-setas',debug=True)

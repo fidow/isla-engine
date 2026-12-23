@@ -2,17 +2,19 @@
 #include "game/cinematics/aldea.hpp"
 #include "game/cinematics/cartelas.hpp"
 #include "engine/core/random.hpp"
+#include "engine/core/script_clock.hpp"
 
 namespace lookout::departure {
 // Sala 70, LS 202. EN llama a LS 201 y éste a LS 204. Ni ellos ni
 // OC 923 arrancan este bucle en los guiones disponibles.
 struct BobIdle {
-    static constexpr int rest=90,drop=9; // delay(180) a 60 Hz y nueve breakHere.
+    static constexpr int rest=isla::ScriptClock::delay(180),drop=isla::ScriptClock::cycles(9);
     static Actor bob(int frame){
         return {sailor,{158,99},Right,{},frame<0?0:frame*5,frame<0?3:7};
     }
     static void draw(Screen& s,int elapsed){
-        bob(elapsed%(rest+drop)-rest).render(s,0,255,false);
+        int elapsedDrop=elapsed%(rest+drop)-rest;
+        bob(elapsedDrop<0?-1:elapsedDrop/isla::ScriptClock::cycles(1)).render(s,0,255,false);
     }
 };
 
@@ -46,8 +48,8 @@ struct RootReturn {
         if(d.empty()||d.current().pose!=6||!d.current().cue)return -1;
         auto& p=d.current();
         int frame=p.initial-p.duration;
-        if(p.cue==DropAfterFive)frame-=5;
-        return frame>=0&&frame<BobIdle::drop?frame:-1;
+        if(p.cue==DropAfterFive)frame-=isla::ScriptClock::cycles(5);
+        return frame>=0&&frame<BobIdle::drop?frame/isla::ScriptClock::cycles(1):-1;
     }
     static void ghost(Dialogue& d,const char* key,bool ego=false,Gesture gesture=Still){
         for(auto& text:lines.at(std::string("returnGhost")+key)){
@@ -165,7 +167,7 @@ struct RootReturn {
     }
     // Sala 70, LS 205 y 207. Las opciones se identifican por su texto original.
     void rescueReply(Dialogue& d,const std::string& id){
-        if(id=="018C"){start(Rescue);return;}
+        if(id=="018C"){rescue.called=true;start(Rescue);return;}
         if(id=="028A"||id=="0608"){
             askedGuide=true;page(d,"rescue0756",7);return;
         }
@@ -194,7 +196,6 @@ struct RootReturn {
         auto say=[&](const char* key,int actor){page(d,std::string("crew")+key,actor);};
         if(id=="00D4"){
             say("0207",5);say("0219",4);say("03B9",5);
-            if(!protests&&!invited)say("040E",4);
             start(Depart);
         }else if(id=="012F"){
             askedHead=true;say("025A",5);say("0265",0);say("02AA",5);say("02B5",0);
@@ -209,36 +210,141 @@ struct RootReturn {
         room=L::ReturnDock;start(Arrival);
         page(d,"dockReturn005C",0);page(d,withHerman?"dockReturn00A7":"dockReturn00FB",0);
     }
+    // LS 205 y 207, sala 70. La marcha sigue mientras Herman llama a Bob
+    // y durante la única opción que permite pedirle que espere.
+    struct RescueWalk {
+        Actor herman{castaway,{6,122},Front};
+        Actor bob{sailor,{158,99},Left};
+        isla::RoomWalk approach,follow,player;
+        bool visible=false,called=false;
+        int bobWait=0;
+        static Point exit(){return nearest(cliff::scene.map,{2,122}).point;}
+        void arrive(bool alone){
+            visible=true;called=false;
+            herman.pos=exit();herman.facing=Front;
+            approach.reset(herman,cliff::scene);
+            if(alone)approach.go(herman,cliff::scene,{57,98});
+            else approach.go(herman,cliff::scene,{118,94},Right);
+        }
+        void turnBack(){
+            approach.go(herman,cliff::scene,{15,116});
+            follow.reset(bob,cliff::scene);
+            follow.go(bob,cliff::scene,exit(),Left);
+        }
+        void leave(){
+            approach.go(herman,cliff::scene,exit(),Left);
+            follow.go(bob,cliff::scene,exit(),Left);
+        }
+        void step(bool alone){
+            if(approach.moving(herman)){
+                approach.step(herman,cliff::scene);
+                if(called&&herman.pos.x<=57){
+                    approach.reset(herman,cliff::scene);
+                    herman.facing=Right;
+                }
+            }
+            if(!alone&&follow.moving(bob)){
+                follow.step(bob,cliff::scene);
+                if(called&&!approach.moving(herman)&&++bobWait==isla::ScriptClock::cycles(10)){
+                    follow.reset(bob,cliff::scene);
+                    bob.facing=Right;
+                }
+            }
+        }
+    } rescue;
+    // LS 206. Las tres marchas de entrada se solapan. Las salidas se
+    // retiran en el orden de WaitForActor, no por la distancia a la puerta.
+    struct CrewMember {
+        Actor actor;
+        isla::RoomWalk path;
+        bool present=false;
+        explicit CrewMember(const Costume& costume):actor{costume,{6,122},Front}{}
+        void go(Point p,int facing=-1){
+            present=true;
+            path.reset(actor,cliff::scene);
+            path.go(actor,cliff::scene,p,facing);
+        }
+        bool moving()const{return present&&path.moving(actor);}
+        void step(){if(moving())path.step(actor,cliff::scene);}
+    };
+    struct CrewWalk {
+        using Clock=isla::ScriptClock;
+        CrewMember carla{duel::carla::resident},otis{jail::otis},meathook{hook::owner},bob{sailor};
+        isla::RoomWalk player;
+        int cleared=-1;
+        bool gather(int elapsed){
+            constexpr int first=Clock::delay(60);
+            carla.step();otis.step();meathook.step();
+            if(elapsed==first)carla.go({94,98});
+            if(elapsed==first+Clock::cycles(6))otis.go({79,98});
+            if(elapsed==first+Clock::cycles(14))meathook.go({64,98});
+            if(!meathook.present||carla.moving()||otis.moving()||meathook.moving())return false;
+            carla.actor.facing=otis.actor.facing=meathook.actor.facing=Right;
+            return true;
+        }
+        static constexpr int others=Clock::cycles(3);
+        bool depart(int elapsed,Actor& hero,bool takeBob){
+            auto exit=RescueWalk::exit();
+            carla.step();otis.step();meathook.step();bob.step();
+            if(!elapsed)carla.go(exit,Left);
+            if(elapsed==others){
+                otis.go(exit,Left);meathook.go(exit,Left);
+                if(takeBob){
+                    bob.actor.pos={158,99};bob.actor.facing=Left;
+                    bob.go(exit,Left);
+                }
+            }
+            if(elapsed<others||carla.moving())return false;
+            carla.present=false;
+            if(meathook.moving())return false;
+            meathook.present=false;
+            if(otis.moving())return false;
+            otis.present=false;
+            if(bob.moving())return false;
+            bob.present=false;
+            if(cleared<0)cleared=elapsed;
+            constexpr int turn=Clock::delay(30),walk=turn+Clock::delay(60);
+            if(elapsed==cleared+turn)hero.facing=Front;
+            if(elapsed==cleared+walk){
+                player.reset(hero,cliff::scene);
+                player.go(hero,cliff::scene,exit,Left);
+            }else if(player.moving(hero))player.step(hero,cliff::scene);
+            return elapsed==cleared+walk+Clock::cycles(10);
+        }
+    } crew;
     void crewDraw(Screen& s,int who,Point& speaker,int& ink)const{
-        auto draw=[&](int actor,const Costume& costume,int x,int delay,int color){
-            if(phase==Gather&&tick<delay)return;
-            bool walking=false;
-            if(phase==Gather){int pos=12+3*(tick-delay);walking=pos<x;x=std::min(pos,x);}
-            if(phase==Depart){x-=tick*3;if(x<5)return;walking=tick>0;}
-            Point p{x,98+std::max(0,84-x)/5};
-            Actor a{costume,p,phase==Depart&&tick?Left:Right,{},tick};
-            if(walking)a.path.push_back({x,98});
-            a.render(s,0,255,false,who==actor);
-            if(who==actor){speaker=p;ink=color;}
+        auto draw=[&](int id,const CrewMember& member,int color){
+            if(!member.present)return;
+            member.actor.render(s,0,255,false,who==id);
+            if(who==id){speaker=member.actor.pos;ink=color;}
         };
         if(withHerman){
-            draw(7,castaway,phase==CallHerman?std::max(15,124-tick*3):protests||phase>=Rescue?57:124,30,14);
+            if(!rescue.visible)return;
+            auto& guest=rescue.herman;
+            if(guest.pos.x>6)guest.render(s,0,255,false,who==7);
+            if(who==7){speaker=guest.pos;ink=14;}
             return;
         }
-        draw(8,hook::owner,64,44,12);draw(4,jail::otis,79,36,14);draw(5,duel::carla::resident,94,30,10);
+        draw(8,crew.meathook,12);draw(4,crew.otis,14);draw(5,crew.carla,10);
     }
     void step(Actor& h,L& room,Dialogue& d){
-        if(!d.empty())return;
+        if(withHerman&&rescue.visible&&phase>=Gather&&phase<=Depart)rescue.step(protests!=0);
+        // La despedida de Otis en 040E coincide con la salida del grupo.
+        if(!d.empty()&&(withHerman||phase!=Depart||!tick))return;
         ++tick;
         switch(phase){
-        case WalkTitle:case RowTitle:
+        case WalkTitle:case RowTitle:{
             // SC 167 y 168. delay(30) a 60 Hz en negro, seguido de WaitForMessage.
-            if(tick==15)d.say(Voice::Player,lines.at(phase==RowTitle?"returnRow":"returnWalk").front());
-            else if(tick>15){
+            constexpr int black=isla::ScriptClock::delay(30);
+            if(tick==black){
+                auto& text=lines.at(phase==RowTitle?"returnRow":"returnWalk").front();
+                d.say(Voice::Player,text,0,captionTime(text,314));
+            }else if(tick>black){
                 if(phase==RowTitle)cliffEntry(h,room,d);
                 else villageEntry(h,room);
             }
             break;
+        }
         case Meet:
             h.step(4,1);
             if(tick==93){native(d,"005F",0);h.path={{453,134}};start(Deliver);}
@@ -273,27 +379,49 @@ struct RootReturn {
             if(tick>106)resumeCrew(h);
             break;
         case Gather:
-            if(withHerman&&tick==66){
+            if(withHerman){
+                constexpr int arrive=isla::ScriptClock::delay(60);
+                if(tick==arrive)rescue.arrive(protests!=0);
+                if(!rescue.visible)break;
                 if(protests){
+                    if(rescue.approach.moving(rescue.herman))break;
+                    rescue.herman.facing=Right;
                     page(d,"rescue003A",7);page(d,"rescue006C",7);start(NeedShip);
                 }else{
+                    if(tick<arrive+isla::ScriptClock::cycles(10))break;
                     page(d,"rescue00C1",7);page(d,"rescue00DB",7);
                     page(d,"rescue00F4",6);page(d,"rescue0124",7);start(Welcome);
                 }
-            }else if(tick==66){page(d,"crew0076",5);page(d,"crew008C",4);start(Welcome);}
+            }else if(crew.gather(tick)){
+                page(d,"crew0076",5);page(d,"crew008C",4);start(Welcome);
+            }
             break;
         case CallHerman:
-            if(tick>=37){page(d,"rescueCall000B",0);start(Rescue);}
+            if(!rescue.approach.moving(rescue.herman)){
+                page(d,"rescueCall000B",0);rescue.called=true;
+                rescue.herman.facing=Right;start(Rescue);
+            }
             break;
         case Welcome:
-            if(withHerman){start(CallHerman);break;}
+            if(withHerman){rescue.turnBack();h.facing=Front;start(CallHerman);break;}
             start(CrewMenu);
             if(!protests){exchange=0;greet(d);}
             break;
         case CrewMenu:if(chatter())greet(d);break;
         case Depart:
-            if(tick>=82){h.pos.x-=3;h.pos.y=98+std::max(0,84-h.pos.x)/5;}
-            if(h.pos.x<=12)start(PartFour);
+            if(withHerman){
+                if(tick==1){rescue.called=false;rescue.leave();}
+                if(tick==1+isla::ScriptClock::cycles(6)){
+                    rescue.player.reset(h,cliff::scene);
+                    rescue.player.go(h,cliff::scene,rescue.exit(),Left);
+                }else if(rescue.player.moving(h))rescue.player.step(h,cliff::scene);
+                if(tick==1+isla::ScriptClock::cycles(12)){h.path.clear();start(PartFour);}
+                break;
+            }
+            if(tick-1==CrewWalk::others&&!protests&&!invited)page(d,"crew040E",4);
+            if(crew.depart(tick-1,h,!protests&&invited)){
+                d.clear();h.path.clear();start(PartFour);
+            }
             break;
         case PartFour:if(tick*returnMusic.rate>=30*returnMusic.length)land(h,room,d);break;
         case Arrival:start(Free);break;
@@ -305,7 +433,7 @@ struct RootReturn {
         if(phase==WalkTitle)villageEntry(h,room);
         else if(phase>=Meet&&phase<=Leave)complete(h,room);
         else if(phase==RowTitle)cliffEntry(h,room,d);
-        else if(phase==Depart)start(PartFour);
+        else if(phase==Depart){h.path.clear();start(PartFour);}
         else if(phase==PartFour)land(h,room,d);
         else if(phase==CrewMenu)exchange=-1;
     }
@@ -336,11 +464,14 @@ struct RootReturn {
             if(phase>=Gather)crewDraw(s,who,speaker,ink);
             if(!protests||phase<Reaction||(phase==Reaction&&tick<61)){
                 int scale=phase==Reaction&&tick>=51?(61-tick)*25:255;
-                int x=withHerman&&phase>=Rescue?0:158-((phase==Depart&&invited)||phase==CallHerman?tick*3:0);
                 int frame=headFrame(d);
                 int pose=phase==Reaction&&tick>=29?8:phase<=Farewell?0:head?3:6;
                 if(frame>=0)BobIdle::bob(frame).render(s,0,255,false);
-                else if(x>4)Actor{sailor,{x,99+std::max(0,84-x)/5},phase>=Gather?Left:Right,{},
+                else if(withHerman&&phase>=CallHerman){
+                    if(rescue.bob.pos.x>6)rescue.bob.render(s,0,255,false,who==6);
+                }else if(phase==Depart&&invited&&tick>CrewWalk::others){
+                    if(crew.bob.present)crew.bob.actor.render(s,0,255,false,who==6);
+                }else Actor{sailor,{158,99},phase>=Gather?Left:Right,{},
                     tick,pose}.render(s,0,scale,false,who==6);
             }
             if(who==6){speaker={158,99};ink=11;}

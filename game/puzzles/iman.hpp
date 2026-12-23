@@ -11,6 +11,15 @@ struct MagnetPuzzle {
     Actor captain{ship::captain,{121,116},Left};
     Actor rodent{rat,{172,130},Left};
     bool busy()const{return phase!=Free;}
+    // Sala 72, LS 202. Tres oscilaciones de cuatro posiciones y nueve
+    // pasos diagonales. El objeto 759 solo se recoge al terminar el vuelo.
+    Point keyPosition()const{
+        if(phase!=Attract)return {149,60};
+        constexpr int jitter[]={148,149,150,149};
+        int cycle=clock/isla::ScriptClock::cycles(1);
+        int offset=4*(cycle-12);
+        return cycle<12?Point{jitter[cycle%4],60}:Point{148+offset,60+offset};
+    }
     static bool here(L l){return l==L::Brig||l==L::CaptainRoom||l==L::Cellar;}
     static void say(Dialogue& d,const char* name,int i=0){VillageVisit::say(d,name,0,i);}
     const Hotspot* hit(L l,Point p)const{
@@ -110,7 +119,7 @@ struct MagnetPuzzle {
             captain.step(3,1);
             if(captain.path.empty()&&d.empty()){captain.facing=Left;phase=Free;}
             break;
-        case Attract:if(clock>=21){key=true;phase=Free;}break;
+        case Attract:if(clock>=isla::ScriptClock::cycles(21)){key=true;phase=Free;}break;
         case Retreat:
             h.step(6,2);
             if(h.path.empty()&&d.empty()&&clock>=35){h.facing=Right;rodent.pose=0;phase=Free;}
@@ -140,13 +149,7 @@ struct MagnetPuzzle {
         }else if(l==L::CaptainRoom){
             captain.render(s,0,255,false,talking);
             if(!key){
-                Point at{149,60};
-                if(phase==Attract){
-                    constexpr int jitter[]={148,149,150,149};
-                    int offset=4*(clock-12);
-                    at=clock<12?Point{jitter[clock%4],60}:Point{148+offset,60+offset};
-                }
-                Actor{floatingKey,at,Front,{},tick}.render(s,0,255,false);
+                Actor{floatingKey,keyPosition(),Front,{},tick}.render(s,0,255,false);
             }
         }else{
             auto& [pic,origin]=cellar::layers.at(772+tick/2%3);s.tile(pic,origin,0);

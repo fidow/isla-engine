@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/camino.hpp"
+#include "engine/navigation/stride.hpp"
 #include "game/dialogues/taberna.hpp"
 
 namespace lookout::duel::carla {
@@ -12,14 +13,14 @@ struct Visit {
     int elapsed=0;
     bool portraitMode4=false;
     // SC 58 y 61, delay(30) antes del texto y delay(10) después.
-    static constexpr int beforeGreeting=15,afterGreeting=5;
+    static constexpr int beforeGreeting=ScriptClock::delay(30),afterGreeting=ScriptClock::delay(10);
     void drawGreeting(Screen& screen)const{
         Screen::FullScreen view(screen,closeColors);
         screen.background(portrait,0,portraitMode4);
         if(pages.empty()||pages.current().pose)screen.tile(eyes,{184,40},0);
         screen.palette=closeColors;
         if(elapsed>=beforeGreeting&&!pages.empty())
-            screen.speech(pages.current().text,240,8,10,Screen::TextAnchor::Top);
+            screen.fixedSpeech(pages.current().text,240,8,10);
     }
     Dialogue pages;
     Encounter battle;
@@ -35,6 +36,15 @@ struct Visit {
                 auto number=std::to_string(wins);
                 text.replace(at,11,std::u32string(number.begin(),number.end()));
             }
+            if(phase==Phase::Greeting){
+                // El retorno que sustituye a un espacio no cuenta en A422.
+                auto rows=Screen::speechLines(lookout::font,text,Screen::fixedSpeechWidth(240));
+                text.clear();
+                for(const auto& row:rows){
+                    if(!text.empty())text.push_back(U'\n');
+                    text+=row;
+                }
+            }
             pages.say(who,text,pose);
         }
     }
@@ -47,7 +57,8 @@ struct Visit {
     enum class Note { None, News, Enter, Show, Approach, Question, Pause, Reaction, Fold, Reply, Leave, Yard, Door, Close, Finish };
     Note note=Note::None;
     Point readerPos{184,123};
-    static constexpr int cycle=3;
+    static constexpr int cycle=ScriptClock::cycles(1);
+    isla::Stride stride;
     void changeNote(Note next){note=next;elapsed=0;}
     bool directNote=false;
     void recruit(bool direct){
@@ -85,10 +96,16 @@ struct Visit {
         else if(note==Note::Reply)leaveWithNote();
     }
     void walkCarla(Point target){
-        Actor actor{resident,readerPos,Left,{}};
-        actor.path.push_back(target);
-        actor.step();
-        readerPos=actor.pos;
+        if(elapsed==1)stride.begin(readerPos,target);
+        if(elapsed%cycle)return;
+        // La sala 44 usa escala completa. La zona de la puerta ajusta
+        // la escala con la altura anterior a cada zancada.
+        int scale=255;
+        if(note==Note::Door){
+            auto area=nearest(master::scene.map,readerPos).area;
+            scale=master::scene.actorScale(master::scene.map.areas.at(area),readerPos.y);
+        }
+        readerPos=stride.advance(readerPos,scale);
     }
     void noteStep(audio::Effects& effects){
         ++elapsed;
@@ -109,7 +126,7 @@ struct Visit {
         case Note::News:case Note::Question:case Note::Reaction:case Note::Reply:
             pages.step();afterNoteLine();break;
         case Note::Pause:
-            if(elapsed==30){changeNote(Note::Reaction);say(directNote?"shock":"ohNo");say(directNote?"terrible":"ugly");}
+            if(elapsed==ScriptClock::delay(60)){changeNote(Note::Reaction);say(directNote?"shock":"ohNo");say(directNote?"terrible":"ugly");}
             break;
         case Note::Fold:
             if(elapsed==5*cycle){
@@ -120,14 +137,21 @@ struct Visit {
             break;
         case Note::Leave:
             walkCarla({170,90});
-            if(elapsed==15){
+            if(elapsed==ScriptClock::delay(30)){
                 readerPos={376,73};
                 phase=Phase::Depart;
                 changeNote(Note::Yard);
             }
             break;
         case Note::Yard:
-            if(elapsed==15)changeNote(Note::Door);
+            if(elapsed==ScriptClock::delay(30)){
+                // SC 61 activa 89 antes de volver. EN 61 retira al actor 5 y
+                // WaitForActor se satisface en el mismo ciclo de la orden.
+                if(recruited){
+                    effects.play(sounds::effect0002);
+                    changeNote(Note::Close);
+                }else changeNote(Note::Door);
+            }
             break;
         case Note::Door:
             walkCarla(master::approach722);
@@ -137,27 +161,31 @@ struct Visit {
             }
             break;
         case Note::Close:
-            if(elapsed==15){effects.play(sounds::effect0003);changeNote(Note::Finish);}
+            if(elapsed==ScriptClock::delay(30)){effects.play(sounds::effect0003);changeNote(Note::Finish);}
             break;
         case Note::Finish:
-            if(elapsed==30)finishDeparture();
+            if(elapsed==ScriptClock::delay(60))finishDeparture();
             break;
         default:break;
         }
     }
+    Actor noteFrame()const{
+        Actor hero{guybrush,{134,123},Right,{}};
+        if(note>=Note::Show&&note<=Note::Fold){
+            bool folding=note==Note::Fold&&elapsed>=cycle;
+            hero.pose=folding?7:6;
+            int age=folding?elapsed-cycle:note==Note::Show?elapsed:20*cycle;
+            hero.tick=5*(age/cycle);
+        }
+        return hero;
+    }
     void drawNote(Screen& screen)const{
-        bool reading=note>=Note::Show&&note<=Note::Fold;
-        bool folding=note==Note::Fold&&elapsed>=cycle;
         bool talking=!pages.empty();
         bool player=talking&&pages.current().voice==Voice::Player;
-        Actor hero{guybrush,{134,123},Right,{}};
-        if(reading){
-            hero.pose=folding?7:6;
-            hero.tick=folding?elapsed-cycle:note==Note::Show?elapsed:20*cycle;
-        }
-        hero.render(screen,0,255,false,player,reading?&pier::reader:nullptr);
+        auto hero=noteFrame();
+        hero.render(screen,0,255,false,player,hero.pose?&pier::reader:nullptr);
         Actor carla{resident,readerPos,note==Note::Leave?Back:Left,{}};
-        carla.tick=elapsed;
+        carla.tick=5*(elapsed/cycle);
         if(note==Note::Approach||note==Note::Leave)carla.path.push_back(readerPos);
         carla.render(screen,0,255,false,talking&&!player);
         if(talking)screen.speech(pages.current().text,player?hero.pos.x:carla.pos.x,60,player?15:10);
@@ -271,7 +299,9 @@ struct Visit {
         if(phase==Phase::Greeting){
             if(elapsed<beforeGreeting){++elapsed;return;}
             if(!pages.empty()){pages.step();return;}
-            if(++elapsed<beforeGreeting+afterGreeting)return;
+            // SC 61, 007D–0084. La cámara ya volvió a la sala 44, pero
+            // transcurre una cesión más antes de ofrecer las respuestas.
+            if(++elapsed<beforeGreeting+afterGreeting+(won?cycle:0))return;
             advance(record,memory);
             return;
         }
@@ -308,6 +338,7 @@ struct Visit {
         if(note!=Note::None){
             if(note==Note::Finish)return;
             if(note==Note::Close)screen.tile(door,{360,48},0);
+            if(recruited)return;
             Actor actor{resident,readerPos,Back,{}};
             actor.tick=elapsed;
             if(note==Note::Door)actor.path.push_back(master::approach722);
@@ -327,7 +358,7 @@ struct Visit {
     bool fullScreen()const{return active()&&phase!=Phase::Depart&&phase!=Phase::Defeat;}
     void draw(Screen& screen,Point cursor,const Record& record){
         if(phase==Phase::Duel){battle.draw(screen,cursor,record);return;}
-        if(phase==Phase::Greeting){drawGreeting(screen);return;}
+        if(phase==Phase::Greeting&&elapsed<beforeGreeting+afterGreeting){drawGreeting(screen);return;}
         screen.camera=0;
         screen.palette=scene.colors;screen.mask=scene.mask;screen.background(background,0);
         if(note!=Note::None){drawNote(screen);return;}

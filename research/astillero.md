@@ -24,11 +24,11 @@ Tras esperar a la cámara en 0005, el guion imprime tres veces «Raca» con alin
 
 | Instrucción | Posición en la sala | Color | Pasos de espera |
 |---|---|---|---|
-| 0012 | (261, 52) | 4 | 3 |
-| 0030 | (239, 65) | 12 | 3 |
-| 004E | (279, 70) | 4 | 7 |
+| 0012 | (261, 52) | 4 | 9 |
+| 0030 | (239, 65) | 12 | 9 |
+| 004E | (279, 70) | 4 | 21 |
 
-Son efectos escritos de machineNoise. El guion no llama al mezclador. En 0065 y 0073 se muestran las páginas de machineEmpty. Entre ellas hay una espera y una orden de animación 246 en 006F. El motor reproduce los mensajes y las trece esperas de los ruidos. Quedan por contrastar la orden 246, la pausa en blanco al mirar y la sincronización de cámara de la respuesta sin monedas.
+Son efectos escritos de machineNoise. El guion no llama al mezclador. En 0065 y 0073 se muestran las páginas de machineEmpty. Entre ellas hay una espera y una orden de animación 246 en 006F. El motor reproduce los mensajes y las trece cesiones, que ocupan 39 pasos. La prueba de [la máquina y el inventario](fidelidad/comercio.md) mide los ruidos, el giro 246 y la espera de la cámara sin monedas con el intérprete. La espera en 00CC compara columnas de ocho píxeles. Con centro objetivo 268 se reanuda al entrar en 264–271. El listado de Mirar no exige otra espera tras imprimir el espacio. Su persistencia en pantalla no se midió.
 
 ## LS 205
 
@@ -43,7 +43,7 @@ EN inicia LS 205 en 002E antes de comprobar la compra y la aparición de Stan. C
 | 429–455 | 699–707 |
 | Desde 456 | 699–710 |
 
-En `game/rooms/astillero.hpp` cada terna de imágenes comparte un estado. El centro es el desplazamiento horizontal más 160. Los sorteos usan los dos registros de ScriptRandom. Con los valores iniciales y centro 240, la primera pasada extrae 699, 701, 701 y 699. La segunda aparición de 701 se descarta, pero consume un sorteo. La prueba comprueba ambos registros tras dos pasadas. El estado del generador es local a los banderines. Falta comparar la secuencia con DOS en una partida que incluya sorteos de otros guiones. Los tres bloques conservan cobertura parcial.
+En `game/rooms/astillero.hpp` cada terna de imágenes comparte un estado. El centro es el desplazamiento horizontal más 160. Los sorteos usan los dos registros de ScriptRandom. Con los valores iniciales y centro 240, la primera pasada extrae 699, 701, 701 y 699. La segunda aparición de 701 se descarta, pero consume un sorteo. [check_flags](comercio.py) coteja 60 pasadas de LS 205 con las 180 muestras del motor, incluidas las imágenes y ambos registros. Estos registros se conservan separados de los sorteos de otros guiones, que no se intercalan en el ensayo.
 
 ## Accesos 680 y 681
 
@@ -60,10 +60,10 @@ El área 3 llega hasta x 654 entre y 114 y 119. El área 6 es un segmento de (38
 
 En DISK04.LEC, las imágenes OI de 675, 678, 680 y 681 empiezan respectivamente en 0x43B6C, 0x44927, 0x44937 y 0x4493F. Ese orden coincide con `0059.json`. En cambio, los bloques OC aparecen en el orden 678, 681, 680 y 675 (0x47B77, 0x47BEF, 0x47F45 y 0x48289). Los dos accesos tienen bloques OI vacíos de ocho bytes.
 
-En el motor propio, el primer objeto interactivo de esos cuatro en el orden del JSON recibe el clic. En coordenadas de sala, (620,20) activa 680 aunque también cae en 681, (620,40) selecciona el barco 678 y (480,30) el 675. En (505,36) se activa 681. La prueba `tests/pueblo.cpp` recorre ambos sentidos y la intersección de los accesos. Falta comparar la prioridad real en DOS, que no se deduce únicamente de la colocación física de los bloques. Los cuatro guiones se consideran parciales.
+La [sonda de selección](seleccion_dos.py) ejecuta la carga de la sala y la búsqueda originales. El objeto 681 recibe los clics en (620,20), (480,30) y (505,36), el barco 678 en (620,40) y el acceso 680 en (630,111). Cambian 28 celdas que antes se resolvían por el orden de las imágenes. La brújula 800 también admite el clic en (232,16) hasta su recogida. [check_selection](comercio.py) coteja 1.440 celdas de 8 × 8 en cada estado. La prueba nativa recorre ambos accesos y sus 18 pasos de espera.
 
 ## Cartel de la puerta
 
 En LF 59, LS 202 alterna imágenes de 40 × 16 en (192,40) cada uno a tres intervalos de VAR_TIMER_NEXT. Usa las imágenes 684 a 686 con la puerta cerrada y 687 a 689 con la puerta abierta. El primer fotograma de cada serie coincide con la región del fondo o de la puerta 682, respectivamente. LS 201 abre la puerta y SC 56 puede cerrarla mediante SC 26.
 
-No se encontró una llamada directa de inicio a LS 202 en los demás guiones locales. Las llamadas internas de 0034 y 0068 reinician la secuencia al cambiar la puerta. Queda comprobar en DOS si alguna ruta la inicia antes de activar la animación en el motor.
+La [búsqueda de llamadas directas e indirectas](astillero_luces.md) encontró únicamente dos reinicios en la sala 59, en 0034 y 0068. No se ha identificado una primera invocación. La animación queda disponible en F8 para ensayarla de forma aislada.

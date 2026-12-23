@@ -201,31 +201,62 @@ struct Screen {
             at.x+=it->second.w;
         }
     }
+    // 9EB4 cuenta el desplazamiento horizontal de cada glifo, incluido el
+    // primero, y deja un píxel a cada extremo al calcular los saltos.
+    static int paragraphWidth(const Font& face,std::u32string_view text){
+        int width=0;
+        for(char32_t ch:text){
+            auto it=face.glyphs.find(ch);
+            if(it!=face.glyphs.end())width+=it->second.w+it->second.x;
+        }
+        return width;
+    }
+    static size_t paragraphRowEnd(const Font& face,std::u32string_view text,int span){
+        size_t space=text.npos;
+        int advance=0;
+        for(size_t n=0;n<text.size();++n){
+            if(text[n]==U'\n')return n;
+            if(text[n]==U' ')space=n;
+            auto it=face.glyphs.find(text[n]);
+            if(it==face.glyphs.end())continue;
+            advance+=it->second.w+it->second.x;
+            if(advance>span-2&&space!=text.npos)return space;
+        }
+        return text.size();
+    }
+    // El reloj solo cuenta caracteres dibujados. Un salto sustituye al espacio.
+    static std::u32string paragraphText(const Font& face,std::u32string_view text,int span){
+        std::u32string result(text);
+        for(size_t start=0;start<text.size();){
+            size_t end=start+paragraphRowEnd(face,text.substr(start),span);
+            if(end==text.size())break;
+            result[end]=U'\n';
+            start=end+1;
+        }
+        return result;
+    }
     // Texto alineado a la izquierda con el contorno incluido en el atlas.
-    void paragraph(const Font& face,std::u32string_view text,Point at,int right,int lineHeight,int ink=-1){
+    void paragraph(const Font& face,std::u32string_view text,Point at,int right,int lineHeight,int ink=-1,bool wrap=true){
         right=std::min(right,width);
         if(at.x>=right||lineHeight<=0)return;
         const int left=at.x;
         while(!text.empty()&&at.y<height){
-            size_t n=0,space=text.npos;
-            int x=left;
-            for(;n<text.size()&&text[n]!=U'\n';++n){
-                if(text[n]==U' ')space=n;
-                auto it=face.glyphs.find(text[n]);
-                if(it==face.glyphs.end())continue;
-                x+=it->second.w;
-                if(x>right){n=space==text.npos?std::max(size_t(1),n):space;break;}
-            }
+            // print(254) compone la fila sin sustituir espacios por saltos.
+            auto n=wrap?paragraphRowEnd(face,text,right-left):std::min(text.find(U'\n'),text.size());
             at.x=left;
+            bool first=true;
             for(char32_t ch:text.substr(0,n)){
                 auto it=face.glyphs.find(ch);
                 if(it==face.glyphs.end())continue;
                 const auto& cell=it->second;
+                // AD7C–ADD3. El primer glifo se alinea al inicio de su fila.
+                if(!first)at.x+=cell.x;
+                first=false;
                 for(int row=0;row<cell.h;++row){
                     const int y=at.y+cell.y+row;
                     if(y<0||y>=height)continue;
                     for(int col=0;col<cell.w;++col){
-                        const int px=at.x+cell.x+col;
+                        const int px=at.x+col;
                         if(px<left||px>=right)continue;
                         auto i=face.atlas.pixels[(cell.v+row)*face.atlas.width+cell.u+col];
                         if(i)pixels[y*width+px]=inkColor(i==1&&ink>=0?ink:(face.atlas.colors?face.atlas.colors[i]:i));
@@ -233,9 +264,7 @@ struct Screen {
                 }
                 at.x+=cell.w;
             }
-            text.remove_prefix(n);
-            if(!text.empty()&&text.front()==U'\n')text.remove_prefix(1);
-            while(!text.empty()&&text.front()==U' ')text.remove_prefix(1);
+            text.remove_prefix(n+(n<text.size()));
             at.y+=lineHeight;
         }
     }
@@ -260,14 +289,14 @@ struct Screen {
     }
     // A309 y A422. Coordenadas de sala para actores sin elevación.
     int actorSpeechCenter(Point feet)const{return std::clamp(feet.x-camera,80,240);}
-    int actorSpeechWidth(Point feet)const{
-        int center=actorSpeechCenter(feet);
-        return 2*std::min(center,318-center)-1;
-    }
+    static int fixedSpeechWidth(int center){return 2*std::min(center,318-center)-1;}
+    int actorSpeechWidth(Point feet)const{return fixedSpeechWidth(actorSpeechCenter(feet));}
     void actorSpeech(std::u32string_view msg,Point feet,int ink,int top=0){
-        int center=actorSpeechCenter(feet);
-        int y=top+std::max(1,feet.y-80);
-        for(const auto& row:speechLines(msg,actorSpeechWidth(feet))){
+        fixedSpeech(msg,actorSpeechCenter(feet),top+std::max(1,feet.y-80),ink);
+    }
+    // print con posición fija conserva el centrado y el avance de ocho píxeles.
+    void fixedSpeech(std::u32string_view msg,int center,int y,int ink){
+        for(const auto& row:speechLines(msg,fixedSpeechWidth(center))){
             label(row,{center-(textWidth(row)+1)/2,y},ink);
             y+=8;
         }

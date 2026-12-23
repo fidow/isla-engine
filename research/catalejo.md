@@ -1,5 +1,7 @@
 # Catalejo del fuerte y vistas desde las alturas
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#grieta-presa-y-óptica).
+
 Las referencias de [cobertura](cobertura.csv) remiten a los listados de la edición VGA española. Los desplazamientos de guion se expresan en hexadecimal. Los nombres, las descripciones y las doce entradas de las vistas están en [playa.json](../game/dialogues/playa.json).
 
 ## Sala 80 · OC 843
@@ -38,10 +40,10 @@ La variable 241 empieza en 2 según SC 1 en 07D8. Las filas siguen el orden de l
 
 En la sala 16, Empujar y Tirar llaman a LS 200 con argumentos opuestos. OC 248 usa +1 en 0035 y −1 en 003C. OC 249 usa −1 en 00A0 y +1 en 00A7. Los bloques 0043 y 00AE consultan los bits 514 y 515 para repetir el sentido con el verbo predeterminado. LS 200 actualiza los bits antes de comprobar los topes. Si la nueva posición queda fuera de 1 a 7 conserva el ángulo y muestra el aviso de 004D.
 
-El motor guarda el ángulo y el último sentido en el campo opcional `ART`. La secuencia de [TerraceArt](../game/rooms/archipielago.hpp) inicia la acción 10 del protagonista, espera cuatro pasos, actualiza el traje 58 y espera dos pasos para volver al reposo. Esta conversión de las tres cesiones de LS 200 sigue el ritmo usado en la cocina. Se mantiene la comprobación de tiempos como tarea pendiente.
+El motor guarda el ángulo y el último sentido en el campo opcional `ART`. La secuencia de [TerraceArt](../game/rooms/archipielago.hpp) inicia la acción 10 del protagonista, espera seis pasos, actualiza el traje 58 y espera tres pasos para volver al reposo. Se midieron las tres cesiones de LS 200 en el planificador original.
 
 La [prueba de Chromium](../tests/terraza.py) compara el dibujo con el atlas de sprites, excluyendo el centro que puede tapar el protagonista y la zona del texto. [La prueba nativa](../tests/debug.cpp) recorre las siete vistas y verifica las páginas y el guardado.
 
 ## Límites
 
-La partida arranca con la vista 2. La terraza y la cumbre leen el bit 436 a través de `home.withHerman`, que se guarda como `HERMAN`. La prueba nativa contrasta las siete posiciones de la terraza en ambos estados y recupera la vista central en las dos salas tras cargar. Se puede activar el estado desde F8. Falta integrar el hundimiento de LS 207. Queda contrastar la cadencia con la edición original. La sala 15 asigna 200 a la variable 242 en 00B5 y la borra al salir en 0008. Su guion local LS 200 para la lente queda fuera de esta implementación.
+La partida arranca con la vista 2. La terraza y la cumbre leen el bit 436 a través de `home.withHerman`, que se guarda como `HERMAN`. La prueba nativa contrasta las siete posiciones de la terraza en ambos estados y recupera la vista central en las dos salas tras cargar. Se puede activar el estado desde F8. El [hundimiento](fidelidad/finales.md) se activa con el lanzamiento en el ángulo 2. La sala 15 asigna 200 a la variable 242 en 00B5 y la borra al salir en 0008. Su guion local LS 200 para la lente se explica en [óptica](optica.md).

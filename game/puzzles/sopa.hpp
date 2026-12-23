@@ -2,6 +2,9 @@
 #include "game/puzzles/receta.hpp"
 #include "engine/dialogue/dialogue.hpp"
 #include "engine/core/random.hpp"
+#include "engine/animation/room_walk.hpp"
+#include "engine/graphics/camera.hpp"
+#include "engine/graphics/room_reveal.hpp"
 #include <bitset>
 
 namespace lookout::departure {
@@ -84,6 +87,12 @@ inline void restingCrew(Screen& screen,int time){
 // SC 105, LS 201 y 202. El clic despierta al personaje incluso si se omite la narración.
 struct PassageScene {
     enum Stage { Idle, Vapour, Dizzy, Sea, Days, Sleeping, Rising, Awake, Approach, Land };
+    using Clock=isla::ScriptClock;
+    static constexpr int cycle=Clock::cycles(1);
+    // SC 105 consulta el efecto 28 una vez por ciclo. En AD termina
+    // en la actualización 358 y la primera consulta posterior es la 31.
+    static constexpr int startMusic=Clock::cycles(31)+Clock::delay(30);
+    static constexpr int startDizzy=startMusic+Clock::delay(120);
     // SC 147 llena la paleta con un color y SC 105 cambia después la entrada cero.
     // El quinto fotograma recupera los 256 colores normales de la cocina.
     static constexpr auto vapourColors=[]{
@@ -97,13 +106,14 @@ struct PassageScene {
     }();
     bool reduceFlashes=false;
     Stage stage=Idle;
-    int tick=0,nextSound=15;
+    int tick=0,nextSound=Clock::delay(30);
+    isla::RoomWalk motion;
     isla::ScriptRandom random;
     // SC 105 y LS 206 usan cutscene(1). El sueño queda bajo el control
     // de LS 201, que usa cutscene(2) solo desde el clic hasta la frase.
     bool hidesVerbs()const{return (stage>=Vapour&&stage<=Days)||stage==Approach||stage==Land;}
     bool waking()const{return stage==Rising||stage==Awake;}
-    static constexpr int riseSteps=12*3, dressPause=10, deckPause=3;
+    static constexpr int riseSteps=Clock::cycles(12), dressPause=Clock::delay(20), deckPause=cycle;
     Dialogue text;
     bool busy()const{return stage!=Idle;}
     void say(const char* key){
@@ -116,18 +126,20 @@ struct PassageScene {
             case Vapour:say("wowSoup");break;
             case Dizzy:say("dizzy");break;
             case Sea:case Days:break;
-            case Sleeping:nextSound=15;break;
+            case Sleeping:nextSound=Clock::delay(30);break;
             case Awake:say("unwell");break;
             case Land:say("land");break;
             default:break;
         }
     }
     void start(Actor& hero){
-        hero.walk(galley::scene.map,{197,136});
+        motion.reset(hero,galley::scene);
+        motion.go(hero,galley::scene,{197,136});
         enter(Vapour);
     }
     void sight(Actor& hero){
-        hero.path.clear();
+        hero.facing=Back;
+        motion.reset(hero,deck::scene);
         enter(Approach);
     }
     void returnToGalley(Supplies& supplies){
@@ -146,19 +158,27 @@ struct PassageScene {
         ++tick;text.step();
         switch(stage){
             case Vapour:
-                hero.step();
-                if(hero.path.empty()&&tick>=76){hero.facing=Front;enter(Dizzy);}
+                motion.step(hero,galley::scene);
+                if(!motion.moving(hero)&&tick>=Clock::cycles(8))hero.facing=Back;
+                if(!motion.moving(hero)&&tick>=startDizzy){hero.facing=Front;enter(Dizzy);}
                 break;
-            case Dizzy:if(tick>=60)enter(Sea);break;
+            case Dizzy:if(tick>=Clock::delay(120)+isla::RoomIris::ticks)enter(Sea);break;
             case Sea:
-                if(tick==30){
-                    say("faint");
-                    for(auto& line:lines.at("courseSoup"))text.say(Voice::Other,line);
-                }else if(tick>30&&text.empty())enter(Days);
+                if(tick==Clock::delay(60)){
+                    auto caption=[&](Voice voice,const char* key,int width){
+                        for(auto& line:lines.at(key)){
+                            auto wrapped=Screen::paragraphText(narrationFont,line,width);
+                            int count=int(wrapped.size()-std::count(wrapped.begin(),wrapped.end(),U'\n'));
+                            text.say(voice,line,0,isla::TextSpeed::ticks(count)+cycle);
+                        }
+                    };
+                    caption(Voice::Player,"faint",300);
+                    caption(Voice::Other,"courseSoup",280);
+                }else if(tick>Clock::delay(60)&&text.empty())enter(Days);
                 break;
             case Days:
-                if(tick==15)for(auto& line:lines.at("days"))text.say(Voice::Other,line,0,120);
-                if(tick>=135)returnToGalley(supplies);
+                if(tick==Clock::delay(30))for(auto& line:lines.at("days"))text.say(Voice::Other,line,0,Clock::delay(240));
+                if(tick>=Clock::delay(30)+Clock::delay(240))returnToGalley(supplies);
                 break;
             case Sleeping:
                 hero.path.clear();hero.pos=nearest(galley::scene.map,{197,136}).point;
@@ -169,7 +189,7 @@ struct PassageScene {
                     nextSound=0;
                 }else if(!nextSound&&text.empty()){
                     // LS 202 espera al mensaje antes de sortear la pausa.
-                    nextSound=tick+60+8*random(16);
+                    nextSound=tick+cycle+Clock::delay(120+16*random(16));
                 }
                 break;
             case Rising:
@@ -177,13 +197,16 @@ struct PassageScene {
                 if(tick>=riseSteps+dressPause)enter(Awake);
                 break;
             case Approach:
-                if(tick<deckPause)break;
-                if(tick==deckPause)hero.walk(deck::scene.map,{326,121});
-                hero.step();s.camera=std::min(s.camera+4,192);
-                if(hero.path.empty()&&s.camera==192)enter(Land);
+                if(tick%cycle)break;
+                if(tick==deckPause)motion.go(hero,deck::scene,{326,121});
+                isla::FollowCamera::pan(s.camera,192,tick-deckPause);
+                // LS 206 ordena la marcha al final de la cesión. El primer
+                // paso y la primera franja de cámara se ven en el mismo ciclo.
+                if(!motion.moving(hero))enter(Land);
+                else for(int i=0;i<cycle;++i)motion.step(hero,deck::scene);
                 break;
             case Land:
-                hero.path.clear();hero.pos=nearest(deck::scene.map,{326,121}).point;hero.facing=Back;
+                hero.path.clear();hero.walkFrame=-1;hero.pos=nearest(deck::scene.map,{326,121}).point;hero.facing=Right;
                 s.camera=192;
                 if(text.empty())enter(Idle);
                 break;
@@ -195,12 +218,12 @@ struct PassageScene {
         bool deckView=stage==Approach||stage==Land;
         auto& current=deckView?deck::scene:stage==Sea||stage==Days?sea::scene:galley::scene;
         if(!deckView)s.camera=0;
-        const bool flash=stage==Vapour&&!reduceFlashes&&tick<int(vapourColors.size());
-        s.palette=flash?vapourColors[tick].data():current.colors;
+        const bool flash=stage==Vapour&&!reduceFlashes&&tick/cycle<int(vapourColors.size());
+        s.palette=flash?vapourColors[tick/cycle].data():current.colors;
         s.mask=current.mask;s.background(current.background,0);
         if(stage==Sea||stage==Days){
             if(stage==Days)s.pixels.fill(0xff000000);
-            if(!text.empty()){
+            if(!text.empty()&&(stage==Days||text.current().duration>cycle)){
                 int left=stage==Sea&&text.current().voice==Voice::Player?10:20;
                 s.paragraph(narrationFont,text.current().text,{left,20},320-left,narrationHeight);
             }
@@ -208,18 +231,23 @@ struct PassageScene {
         }
         if(!deckView)supplies.draw(s,Location::Galley,tick);
         else restingCrew(s,tick);
+        int zone=deckView||stage==Vapour?motion.area(hero,current):nearest(current.map,hero.pos).area;
+        const auto& area=current.map.areas.at(zone);
         if(stage==Sleeping||(stage==Rising&&tick<riseSteps)){
-            Actor actor{asleep,hero.pos,Front,{},stage==Sleeping?0:tick*2,stage==Sleeping?1:3};
-            actor.render(s,0,255,false);
+            Actor actor{asleep,hero.pos,Front,{},stage==Sleeping?0:5*(tick/cycle),stage==Sleeping?1:3};
+            actor.render(s,0,255,area.depth);
             if(!text.empty())s.label(text.current().text,{162,105},15);
             return;
         }
-        hero.render(s,0,255,false,!text.empty());
+        hero.render(s,0,current.actorScale(area,hero.pos.y),area.depth,!text.empty());
         if(stage==Vapour||stage==Dizzy){
             constexpr int sizes[]={0,32,64,96,128,160,192,255};
-            Actor{cloud,{198,89},Front,{},tick,6}.render(s,0,sizes[stage==Dizzy?7:std::min(tick,7)],false);
+            int age=(stage==Dizzy?startDizzy+std::min(tick,Clock::delay(120)-1):tick)/cycle;
+            Actor{cloud,{198,89},Front,{},5*age,6}.render(s,0,sizes[std::min(age,7)],false);
         }
         if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+        if(stage==Dizzy&&tick>=Clock::delay(120))
+            isla::RoomIris::cover(s,144,tick-Clock::delay(120));
         s.palette=current.colors;
     }
 };

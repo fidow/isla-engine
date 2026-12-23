@@ -1,5 +1,7 @@
 # Del camarote a la bodega inferior
 
+[Vuelo de la llave, registro de objetos y acceso a la raíz](fidelidad/finales.md#barco-fantasma-bob-y-herman). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
+
 Evidencias del hito 43. El juego distingue la visita jugable (72) de la cinemática (identificador interno 272). Las frases de alarma se alternan de forma determinista. Los tiempos y gestos son aproximados.
 
 ## Sala 72
@@ -19,5 +21,5 @@ Evidencias del hito 43. El juego distingue la visita jugable (72) de la cinemát
 
 - LF_0074/RO/OC_0766, 0074–00B0 entrega 775 al recoger manteca. OC_0775, 005D–00BE, modifica la clase de 803. LF_0077/RO/OC_0803 distingue el intento ruidoso del engrasado y enlaza 803 con 750 en 71.
 - LF_0071/RO/OC_0749, 0033–0052 entrega las herramientas. La imagen de 749 representa el soporte vacío. Las herramientas visibles están integradas en el fondo. tests/iman.py contrasta la densidad de píxeles azules antes y después de la recogida.
-- En LF_0075/RO/OC_0781, 015A se requieren las herramientas. La escena suspende LS_0202, ejecuta LS_0200 y abre el cajón. Mirar dentro transfiere el objeto 783. Queda por afinar la sincronización con los sonidos 53 a 57.
+- En LF_0075/RO/OC_0781, 015A se requieren las herramientas. La escena suspende LS_0202, ejecuta LS_0200 y abre el cajón. Mirar dentro transfiere el objeto 783. La [prueba de bodega](fidelidad/sonidos.md#r105--barco-fantasma) verifica el ritmo de los efectos 54–56, la apertura con el 2 y el tema 53. El rango del sorteo excluye 57.
 - En el guardado, MAGNET conserva llave, desbloqueo, apertura, estado de la rata y manteca. BRIG conserva el primer chirrido, engrase, puerta derecha, herramientas, cajón y raíz. Un archivo anterior que no incluya estas colas permanece legible en las salas que existían entonces.

@@ -36,7 +36,7 @@ La cobertura de EN y LS 201 es parcial. El motor calcula el encuadre en cada pas
 
 ## Música del reencuentro y del juramento
 
-En SC 1 de la sala 10, la configuración AD asigna 117 y 118 a las variables 96 y 97 en 04DA y 04DF. La rama de la tarjeta 4 asigna 167 y 168 en 0478 y 047D. El motor usa las partituras AD. SC 140 está archivado en la sala 83 y se utiliza también en [el desenlace](desenlace.md). En 0000 inicia la variable 96, consulta en 0004 si sigue sonando y al terminar inicia la variable 97 en 000E. La [introducción 117](../assets/music/0117.json) dura 29.494 unidades a 448 por segundo. El [tema 118](../assets/music/0118.json) repite sus 23.034 unidades mediante la marca de bucle de la propia partitura.
+En SC 1 de la sala 10, la configuración AD asigna 117 y 118 a las variables 96 y 97 en 04DA y 04DF. La rama de la tarjeta 4 asigna 167 y 168 en 0478 y 047D. El motor usa las partituras AD. SC 140 está archivado en la sala 83 y se utiliza también en [el desenlace](desenlace.md). En 0000 inicia la variable 96, consulta en 0004 si sigue sonando y al terminar inicia la variable 97 en 000E. La [introducción 117](../assets/music/0117.json) dura 2.481.095 muestras a 44.100 Hz. SC 140 detecta el final en el paso 1.689. El [tema 118](../assets/music/0118.json) tarda 1.936.760 muestras en completar su primera vuelta y 1.929.864 más en completar la siguiente. Véanse las [mediciones del controlador](fidelidad/medidas.md#música).
 
 | Entrada en la sala 83 | Activación | Efecto del salto |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ En SC 1 de la sala 10, la configuración AD asigna 117 y 118 a las variables 96 
 
 EX de la sala 83 solo cambia el efecto de transición. Al volver a la sala 33 continúa la música. EX de la sala 33 detiene SC 140 en 0000 y las dos partituras en 0002 y 0005, y libera los recursos en 0008–0010.
 
-[PierMusic](../game/cinematics/muelle.hpp) usa la señal 140 de la primera página de `ohGovernor` y `risk`. En la segunda escena el motor aproxima la entrada musical al inicio del texto. El guion la inicia durante el desplazamiento. Al saltar `Oath` desde el agua se pasa al bucle. [Coast](../game/rooms/costa.hpp) conserva el tema en la sala 33 y lo descarta al cambiar de destino. La [partida](../game/partida.hpp) guarda `PIER 117` para la introducción o `PIER 118` para el bucle. Al cargar se reinicia la partitura guardada desde su comienzo. No se conserva la posición exacta dentro del tema.
+[PierMusic](../game/cinematics/muelle.hpp) usa la señal 140 de la primera página de `ohGovernor`. En el juramento empieza durante el desplazamiento anterior a `risk`. [La sonda](reloj_sonidos.py) coteja las instrucciones de LS 203 y SC 140. [La prueba de pueblo](../tests/pueblo.cpp) comprueba el sonido antes de llegar al destino, con la frase todavía pendiente. Al saltar `Oath` desde el agua se pasa al bucle. [Coast](../game/rooms/costa.hpp) conserva el tema en la sala 33 y lo descarta al cambiar de destino. La [partida](../game/partida.hpp) guarda `PIER 117` para la introducción o `PIER 118` para el bucle. Al cargar se reinicia la partitura guardada desde su comienzo. No se conserva la posición exacta dentro del tema.
 
 ## Paseantes en la sala 42
 
@@ -65,7 +65,7 @@ Al terminar la conversación, LS 208 inicia LS 210 en 0209. También se puede in
 
 LS 210 detiene LS 208 y comprueba el movimiento del actor 6. Solo si está parado muestra ambas despedidas. El destino de salida depende exclusivamente de su posición horizontal en 003E–0043. Si supera 30, el actor 6 sale por la derecha y el 7 por la izquierda. Si es igual o inferior a 30, cada uno vuelve por donde llegó. El guion termina sin esperar al final del recorrido.
 
-[Passers](../game/cinematics/paseantes.hpp) usa 2700 pasos de espera y 90 de pausa tras `pierTalk8`, a 30 Hz. [Fall](../game/cinematics/muelle.hpp) mantiene las frases de los paseantes separadas de las del protagonista y llama a `interrupt` al elegir coger el ídolo. El motor calcula el movimiento con pasos máximos de (4,1) y conserva la selección de variantes del [vestuario de las calles](transeuntes.md). La cobertura es parcial. Queda comparar la duración de las frases, el instante exacto de la interrupción durante el acercamiento al ídolo y la superposición de mensajes.
+[Passers](../game/cinematics/paseantes.hpp) espera 2703 pasos antes de entrar y 93 después de `pierTalk8`. SC 46 fija la velocidad (8,2) por ciclo. Con las posiciones de LS 208 tardan 25 y 21 ciclos en llegar. El ensayo compara las 15 páginas de LS 208 y 210, su composición VGA y su duración. [Fall](../game/cinematics/muelle.hpp) mantiene un diálogo independiente y llama a `interrupt` al llegar al ídolo para cogerlo. Según SC 2, 02D9–02DE, la orden de marcha y la espera preceden a OC 586. El informe detalla el límite del contraste del diálogo interrumpido.
 
 ## Transeúntes y precarga
 
@@ -98,3 +98,5 @@ Las coordenadas de 437 y 436 se proyectan al mapa de navegación en (715, 132) y
 [SC 48](../src/salas/DISK_0001/LE/LF_0033/SC_0048.sc) retira precisamente a los actores 4 a 8. En los listados revisados solo esas dos salas asignan la variable 192 e inician SC 47. Tampoco se ha localizado una llamada directa a LS 200 en la sala 33. Incluso [SC 117](../src/salas/DISK_0001/LE/LF_0038/SC_0117.sc), que carga el muelle por 437 en 058E, carece de esas llamadas.
 
 El [generador](../tools/recursos.py) incorpora el traje 0018 como `pedestrian`. [Coast](../game/rooms/costa.hpp) reinicia el tránsito al cambiar de sala y solo actualiza [FootTraffic](../game/rooms/transeuntes.hpp) en las dos [calles](transeuntes.md). La precarga original de LS 203 es alcanzable, aunque en este motor el traje ya está disponible y la lógica está compilada. No se ha identificado una diferencia jugable que justifique iniciar peatones en el muelle. Para reproducir LS 200 en partida haría falta acreditar una llamada con un actor concreto en la sala 33.
+
+[Mediciones y pruebas de regresión de esta escena](fidelidad/pueblo.md#fauna-y-paseantes).

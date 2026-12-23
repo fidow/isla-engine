@@ -226,6 +226,23 @@ static void barTimingAndDepth(){
     g.screen.camera=320;
     g.screen.palette=bar::palette;
     g.screen.mask=bar::foreground;
+    // LS 204 coloca al actor 3 en (440,132). Las zonas 7 y 5 cruzan
+    // la misma mesa por detrás y por delante, respectivamente.
+    for(int y:{110,132,140}){
+        g.hero.pos={440,y};
+        const auto depth=bar::scene.map.areas.at(nearest(bar::scene.map,g.hero.pos).area).depth;
+        auto player=[&]{g.hero.render(g.screen,0,255,depth);};
+        auto leaders=[&]{g.town.pirates.render(g.screen,0,255,0);};
+        g.screen.pixels.fill(0);
+        g.drawTownActors(bar::scene,false,player);
+        auto actual=std::make_unique<decltype(g.screen.pixels)>(g.screen.pixels);
+        g.screen.pixels.fill(0);
+        if(y<=132){player();leaders();}else{leaders();player();}
+        CHECK(g.screen.pixels==*actual);
+        g.screen.pixels.fill(0);
+        if(y<=132){leaders();player();}else{player();leaders();}
+        CHECK(g.screen.pixels!=*actual);
+    }
     s.reset(0,0);
     s.phase=2;
     auto checkLayers=[&](Point chef,Point hero,int depth,bool chefFirst){
@@ -236,9 +253,14 @@ static void barTimingAndDepth(){
         g.drawTownActors(bar::scene,false,player);
         auto actual=std::make_unique<decltype(g.screen.pixels)>(g.screen.pixels);
         g.screen.pixels.fill(0);
-        if(chefFirst){cook();player();}else{player();cook();}
+        auto leaders=[&]{g.town.pirates.render(g.screen,0,255,0);};
+        if(std::max(hero.y,chef.y)<132){
+            if(chefFirst){cook();player();}else{player();cook();}
+            leaders();
+        }else if(chefFirst){cook();leaders();player();}else{player();leaders();cook();}
         CHECK(g.screen.pixels==*actual);
         g.screen.pixels.fill(0);
+        leaders();
         if(chefFirst){player();cook();}else{cook();player();}
         CHECK(g.screen.pixels!=*actual);
     };
@@ -263,7 +285,129 @@ static void barTimingAndDepth(){
     Service::walkStep(g.hero,66);
     CHECK(g.hero.pos.x==150&&g.hero.path.empty());
 }
-int main(){
+static void kitchenRoute(){
+    auto g=std::make_unique<Coast>();
+    auto& hero=g->hero;
+    auto& service=g->service;
+    g->location=Location::Bar;
+    g->screen.camera=320;
+    hero.pos={550,120};hero.facing=Right;
+    // BD0C y B81C con y sin la marca 128 en la zona 10.
+    auto walk=[&](const WalkMap& map,std::initializer_list<Point> samples){
+        for(auto point:samples){
+            auto previous=hero.pos;
+            for(int t=0;t<3;++t){
+                service.player.step(hero,bar::scene,map);
+                CHECK(hero.pos==(t<2?previous:point));
+            }
+        }
+        CHECK(hero.path.empty());
+    };
+    service.go(hero,bar::approach323);
+    walk(bar::walkmap,{{557,121},{565,122},{573,123},{581,125},{589,126},{593,127}});
+    service.enterKitchen(hero);
+    walk(Service::doorFloor(),{{598,124},{606,122},{614,120},{622,119},{630,117},{638,116}});
+    CHECK(service.crossing);
+}
+
+static void kitchenTimers(){
+    auto g=std::make_unique<Coast>();
+    g->key('v');
+    g->location=Location::Bar;
+    g->hero.pos={550,120};
+    auto& service=g->service;
+    // LS 211 puede vencer antes o después de LS 212.
+    for(int ordinary:{30,306,903}){
+        service.reset(ordinary,0);
+        service.afterWarning(g->town);
+        auto saved=saveGame(*g);
+        auto copy=loadGame(saved);
+        CHECK(copy&&copy->service.delay==ordinary&&copy->service.shortWait==306);
+        CHECK(saveGame(*copy)==saved);
+        for(int i=1;i<std::min(ordinary,306);++i)
+            CHECK(copy->service.waitForService(copy->town,false));
+        CHECK(!copy->service.waitForService(copy->town,false));
+        CHECK(!copy->service.shortWait&&!copy->service.delay);
+        saved.replace(saved.find("@WAIT212"),12,"@WAIT212 307");
+        CHECK(!loadGame(saved));
+    }
+    service.reset(3,0);
+    for(int i=0;i<3;++i)CHECK(service.waitForService(g->town,true,true));
+    auto poll=loadGame(saveGame(*g));
+    CHECK(poll&&poll->service.restarting);
+    for(int i=0;i<6;++i)CHECK(poll->service.waitForService(poll->town,true,true));
+    CHECK(poll->service.restarting&&poll->service.delay==3);
+    for(int i=0;i<3;++i)CHECK(poll->service.waitForService(poll->town,false));
+    CHECK(!poll->service.restarting&&poll->service.delay>=903);
+    service.reset(150,0);
+    auto old=saveGame(*g);
+    auto marker=old.find('\n');
+    old.insert(marker==std::string::npos?old.size():marker," @RECHECK");
+    auto copy=loadGame(old);
+    CHECK(copy&&!copy->service.delay&&copy->service.shortWait==150);
+    CHECK(saveGame(*copy)==old);
+}
+// Las 29 órdenes reales incluyen varias imágenes de una misma mesa.
+static void serviceRoute(bool trace){
+    auto g=std::make_unique<Coast>();
+    g->key('v');
+    g->location=Location::Bar;
+    g->hero.pos={440,110};
+    auto& svc=g->service;
+    for(int table=0;table<29;++table){
+        svc.reset(0,table);
+        bool held=false;
+        for(int tick=1;tick<=540;++tick){
+            svc.step();
+            if(tick==3)CHECK((svc.cook.pos==Point{593,127}));
+            if(tick%3==0&&trace)
+                std::cout<<table<<' '<<tick/3<<' '<<svc.phase<<' '<<svc.cook.pos.x<<' '
+                         <<svc.cook.pos.y<<' '<<int(svc.cook.facing)<<'\n';
+            if(svc.pause==1){
+                auto at=svc.cook.pos;
+                int elapsed=svc.elapsed;
+                for(int i=0;i<60;++i){
+                    svc.step(true);
+                    CHECK(svc.cook.pos==at&&svc.elapsed==elapsed&&svc.phase==2);
+                }
+                held=true;
+            }
+            if(tick==3||tick==25||svc.pause==1||(tick==300&&svc.phase)){
+                auto saved=saveGame(*g);
+                CHECK(saved.find("@WALK28 @TABLE28")!=std::string::npos);
+                auto copy=loadGame(saved);
+                CHECK(copy&&copy->service.phase==svc.phase&&copy->service.cook.pos==svc.cook.pos);
+                CHECK(copy->service.cook.path==svc.cook.path&&copy->service.cook.facing==svc.cook.facing);
+                CHECK(saveGame(*copy)==saved);
+                if(tick==25){
+                    saved.erase(saved.find(" @TABLE28"),9);
+                    auto old=loadGame(saved);
+                    CHECK(old&&old->service.priorRoute&&saveGame(*old)==saved);
+                }
+            }
+            if(!svc.phase)break;
+        }
+        CHECK(held&&!svc.phase&&!svc.open&&(svc.cook.pos==Point{660,123}));
+    }
+    // LS 220 no suspende a un cocinero que todavía camina hacia la mesa.
+    svc.reset(0,0);
+    for(int i=0;i<18;++i)svc.step();
+    Point before=svc.cook.pos;
+    g->barTalk.begin(Guest::Leaders,g->town);
+    for(int i=0;i<9;++i)g->step();
+    CHECK(g->barTalk.active()&&svc.phase==2&&svc.cook.pos!=before);
+    for(int i=0;i<240;++i)g->step();
+    CHECK(g->barTalk.active()&&svc.phase==2&&svc.pause==1);
+    g->barTalk.close();
+    g->step();
+    CHECK(svc.phase==3);
+}
+int main(int argc,char** argv){
+    bool trace=argc==2&&std::string_view(argv[1])=="--servicio";
+    serviceRoute(trace);
+    if(trace)return 0;
+    kitchenRoute();
+    kitchenTimers();
     barTimingAndDepth();
     alternatives();
     Coast world;
@@ -298,9 +442,25 @@ int main(){
         return n;
     };
     auto begin=[&](Point point,Guest guest){
+        auto prior=world.training.record.scriptRandom;
         world.click(point,true);
         for(int i=0;i<200&&!session.active();++i)world.step();
         CHECK(session.guest==guest&&saveGame(world).empty());
+        int portrait=guest==Guest::Mancomb?79:guest==Guest::Estevan?81:guest==Guest::Vendor?82:0;
+        CHECK(world.activePortrait==portrait&&world.portraitReveal.active()==bool(portrait));
+        if(portrait){
+            for(int i=0;i<90;++i)prior(50);
+            CHECK(world.training.record.scriptRandom==prior);
+            world.draw();
+            auto& pixels=world.screen.pixels;
+            auto black=[](auto value){return value==0xff000000u;};
+            CHECK(std::all_of(pixels.begin(),pixels.begin()+320*144,black));
+            world.crossing.reduceFlashes=true;
+            world.draw();
+            CHECK(!std::all_of(pixels.begin(),pixels.begin()+320*144,black));
+            CHECK(world.training.record.scriptRandom==prior);
+            world.crossing.reduceFlashes=false;
+        }
         turn();
     };
     auto choose=[&](Line line){

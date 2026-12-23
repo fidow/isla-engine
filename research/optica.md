@@ -1,5 +1,7 @@
 # Catalejo, lente y sol
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#grieta-presa-y-óptica).
+
 Este contraste amplía [las siete vistas del catalejo](catalejo.md) y [las acciones a distancia](distancia.md). La copia local contiene OC843 en `DISK_0008/LE/LF_0080/RO`, SC154 en `LF_0016` y el guion de la lente en `LF_0015/RO/LS_0200.sc`. Los desplazamientos de instrucciones son hexadecimales. LS200 de la sala 16 es otro guion, el giro de la escultura.
 
 ## Cómo elige la acción OC843
@@ -50,6 +52,6 @@ OC191 y OC192 admiten 845. Ambos dibujan 193 y quitan su clase 152 con la operac
 
 Con seis unidades de reloj por cesión en SC1 y la adaptación a 30 Hz, cada cesión equivale a tres pasos. En LS200 el foco empieza en el paso 6 desde la pose 10 y termina en el 45. La acción frontal 26 del traje 63 contiene un control, once imágenes y otro control. La rama de sombra se resuelve en el paso 6.
 
-En SC154 la pose 6 ocupa doce cesiones y una espera de 60 unidades, 66 pasos. La inclinación en las vistas 3 a 5 de la terraza, o la espera de la cima, añade cinco cesiones y 30 unidades, 30 pasos. Tras el texto, deshacer la inclinación o su equivalente en la cima ocupa 15 pasos y bajar el catalejo otros 33. Se excluyen el paseo, los giros y la duración de las frases. La referencia de tiempo de la cima procede del listado, aunque el traje 100 carece de las acciones 10 y 11.
+En SC154 la pose 6 ocupa doce cesiones y una espera de 60 unidades, 69 pasos. La inclinación en las vistas 3 a 5 de la terraza, o la espera de la cima, añade cinco cesiones y 30 unidades, 33 pasos. Tras el texto, deshacer la inclinación o su equivalente en la cima ocupa 15 pasos y bajar el catalejo otros 33. Se excluyen el paseo, los giros y la duración de las frases. La referencia de tiempo de la cima procede del listado, aunque el traje 100 carece de las acciones 10 y 11.
 
 En la adaptación, `Atlas::opticRoute` distingue las tres rutas, `Telescope` reproduce la observación y `RiverState::focus` calcula el foco. Desde la raíz, `python -B research/optica.py` compara las clases y tablas de verbos, las asignaciones de 242, las condiciones, los textos y los recuentos de cesiones con los listados y la copia en `MONKEY`. `python -B research/catalejo.py` comprueba las páginas del panorama y la escultura. Ambos son controles estáticos.

@@ -17,13 +17,13 @@ struct Estate {
     enum class Phase { Idle, Feed, Notice, Bark };
     Phase phase=Phase::Idle;
     int tick=0;
-    unsigned seed=9501;
+    ScriptRandom ambient;
     struct TrackState {int delay=0,frame=-1;};
     std::array<TrackState,std::size(idle)> tracks{};
     int random(int n){
-        return isla::drawSeeded(seed,n);
+        return ambient(n);
     }
-    int rest(){return (21+random(21))/2;}
+    int rest(){return ScriptClock::delay(20+random(21));}
     void restartDogs(){for(auto& t:tracks)t={rest(),-1};}
     Estate(){restartDogs();}
     void leaveYard(){
@@ -32,19 +32,30 @@ struct Estate {
         answerPosition={};answerInk=15;
     }
     void writeDogs(std::ostream& out)const{
-        out<<"/D:"<<seed;
+        out<<"/D:v3:"<<ambient.first<<':'<<ambient.second;
         for(auto t:tracks)out<<':'<<t.delay<<':'<<t.frame;
     }
     bool readDogs(std::istream& in){
-        long long value;
-        if(in.get()!='/'||in.get()!='D'||in.get()!=':'||!(in>>value)||value<0||value>4294967295LL)return false;
-        seed=unsigned(value);
+        if(in.get()!='/'||in.get()!='D'||in.get()!=':')return false;
+        const bool legacy=in.peek()!='v';
+        long long first,second;
+        if(legacy){
+            if(!(in>>first)||first<0||first>4294967295LL)return false;
+            ambient={};
+            if(first&&first!=0x80000000LL)ambient.first=unsigned(first);
+        }else{
+            if(in.get()!='v'||in.get()!='3'||in.get()!=':'||!(in>>first)||in.get()!=':'||!(in>>second))return false;
+            auto valid=[](long long n){return n>0&&n<=4294967295LL&&n!=0x80000000LL;};
+            if(!valid(first)||!valid(second))return false;
+            ambient={unsigned(first),unsigned(second)};
+        }
         for(size_t i=0;i<tracks.size();++i){
             auto& t=tracks[i];
-            int last=2*idle[i].ticks-1;
+            int last=(legacy?2:3)*idle[i].ticks-1;
             if(in.get()!=':'||!(in>>t.delay)||in.get()!=':'||!(in>>t.frame)||
-               t.delay<0||t.delay>20||t.frame< -1||t.frame>last||
+               t.delay<0||t.delay>(legacy?20:21)||t.frame< -1||t.frame>last||
                (t.frame<0&&!t.delay)||(t.delay&&t.frame!=-1&&t.frame!=last))return false;
+            if(legacy&&t.frame>=0)t.frame=t.frame==last?3*idle[i].ticks-1:t.frame*3/2;
         }
         return in.peek()==' ';
     }
@@ -104,10 +115,16 @@ struct Estate {
         if(item==Kitchen::Fish&&(topping&fishLabel))return lines.at("seasonedFish").front();
         return food.title(item);
     }
-    void start(Phase action){phase=action;tick=0;}
-    // LS 201. Una cesión equivale a dos pasos, delay se mide a 60 Hz.
-    static constexpr int release=12,meal=36,chew=66,finish=96,sleep=156,unlock=186,noticeAt=216;
-    static constexpr int firstBark=40,repeat=4,answers=15;
+    void start(Phase action){
+        phase=action;tick=0;
+        if(action==Phase::Bark)firstBark=TextSpeed::ticks(int(lines.at("bark").front().size()));
+    }
+    // LS 201 combina cesiones y retardos. LS 204 espera primero el «Woof.» de Guybrush.
+    static constexpr int release=ScriptClock::cycles(6),meal=release+ScriptClock::cycles(12);
+    static constexpr int chew=meal+ScriptClock::delay(60),finish=chew+ScriptClock::delay(60);
+    static constexpr int sleep=finish+ScriptClock::delay(120),unlock=sleep+ScriptClock::cycles(15);
+    static constexpr int noticeAt=unlock+ScriptClock::delay(60),repeat=ScriptClock::cycles(2),answers=15;
+    int firstBark=0;
     Point answerPosition{};
     int answerInk=15;
     void removeMeat(Kitchen& food){
@@ -126,6 +143,10 @@ struct Estate {
         if(phase==Phase::Feed)resolve(food);
         else start(Phase::Idle);
     }
+    void answer(){
+        answerPosition={54+random(61),97+random(15)};
+        answerInk=random(3)?15:7;
+    }
     void step(Kitchen& food){
         if(phase==Phase::Notice)return;
         if(phase==Phase::Feed){
@@ -133,44 +154,36 @@ struct Estate {
             if(tick==release)removeMeat(food);
             if(tick==sleep&&!seasoned){resolve(food);return;}
             if(tick==unlock)asleep=true;
-            if(tick==noticeAt+2){resolve(food);return;}
+            if(tick==noticeAt+ScriptClock::cycles(1)){resolve(food);return;}
             if(tick>=meal)return;
         }
         if(phase==Phase::Bark){
             ++tick;
             if(tick>=firstBark+answers*repeat)start(Phase::Idle);
-            else if(tick>=firstBark&&(tick-firstBark)%repeat==0){
-                answerPosition={54+random(61),97+random(15)};
-                answerInk=random(3)?15:7;
-            }
+            else if(tick>=firstBark&&(tick-firstBark)%repeat==0)answer();
         }
         if(asleep)return;
         for(size_t i=0;i<tracks.size();++i){
             auto& t=tracks[i];
             if(t.delay){if(!--t.delay)t.frame=0;}
-            else if(++t.frame>=2*idle[i].ticks){
+            else if(++t.frame>=ScriptClock::cycles(idle[i].ticks)){
                 --t.frame;t.delay=rest();
             }
         }
     }
-    void drawDogs(Screen& screen)const{
-        if(open)screen.tile(door,{104,80},0);
+    Actor dogPack()const{
         Actor pack{dogs,{68,142},Front,{}};
-        if(asleep){pack.render(screen,0,255,false);return;}
-        if(phase==Phase::Feed&&tick>=meal){
+        if(!asleep&&phase==Phase::Feed&&tick>=meal){
             int startTick=meal;
             pack.pose=9;
             if(tick>=sleep){pack.pose=13;startTick=sleep;}
             else if(tick>=finish){pack.pose=11;startTick=finish;}
             else if(tick>=chew){pack.pose=10;startTick=chew;}
-            pack.tick=(tick-startTick)/2*5;
-            // La acción 11 conserva las capas que dejó la acción 10.
-            if(pack.pose==11){
-                const Actor::ActionSample previous[]={{10,14*5}};
-                pack.renderActions(screen,0,255,0,dogs,0,nullptr,false,0,0,{},true,-1,previous);
-            }else pack.render(screen,0,255,false);
-            return;
+            pack.tick=(tick-startTick)/ScriptClock::cycles(1)*5;
         }
+        return pack;
+    }
+    std::array<int,16> idleLayers()const{
         // LS 202 anima cada grupo de capas con su propio reloj.
         std::array<int,16> layers;
         layers.fill(-1);
@@ -178,16 +191,26 @@ struct Estate {
             for(auto& track:dogs.actions.at(4*pose+Front)){
                 if(track.frames.empty()||(animatedOnly&&track.frames.size()==1))continue;
                 int at=std::min(frame,int(track.frames.size())-1);
-                while(at>0&&track.frames[at]<-2)--at;
+                while(at>0&&track.frames[at]==-4)--at;
                 int index=track.frames[at];
+                if(index==-3)index=-1; // 7B avanza el contador y oculta la capa.
                 if(index>=-1)layers.at(track.layer)=index;
             }
         };
         apply(1,0,false);
         for(size_t i=0;i<tracks.size();++i)
-            if(tracks[i].frame>=0)apply(idle[i].pose,tracks[i].frame/2,true);
+            if(tracks[i].frame>=0)apply(idle[i].pose,tracks[i].frame/ScriptClock::cycles(1),true);
+        return layers;
+    }
+    void drawDogs(Screen& screen)const{
+        if(open)screen.tile(door,{104,80},0);
+        auto pack=dogPack();
+        if(asleep||pack.pose){
+            pack.render(screen,0,255,false);
+            return;
+        }
         Point offset{};
-        for(int cell:layers)if(cell>=0)
+        for(int cell:idleLayers())if(cell>=0)
             screen.draw(dogs.atlas,dogs.cells.at(cell).positioned(offset),pack.pos,false,255,0,false);
     }
     void drawFoyer(Screen& screen)const{

@@ -55,5 +55,22 @@ def main():
     print('LF 18 EN/EX, bit 562, LS 200/201/203 y enlace OC 32/252 verificados.')
 
 
+def palette():
+    # La sonda dac_vga.py verifica primero qué se escribe en los puertos VGA.
+    from PIL import Image
+    from dac_vga import palettes
+    table = dict(palettes())
+    for room,expected in (('0018',(81,80,45870)),('0015',(145,139,68545))):
+        raw = table[room]
+        with Image.open(root/f'assets/backgrounds/{room}.png') as image:
+            pixels = list(image.getdata())
+        used = set(pixels)
+        changed = {n for n in used if any(c!=round((c>>2)*255/63) for c in raw[3*n:3*n+3])}
+        data = (len(used),len(changed),sum(n in changed for n in pixels))
+        require(data==expected,(room,data))
+        print(room, 'índices, índices afectados y píxeles', *data)
+
+
 if __name__ == '__main__':
     main()
+    palette()

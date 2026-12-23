@@ -15,8 +15,8 @@ colors=[int(palette[index],16) for index in keeper['palette']]
 def first_step():
     # Acción de caminar hacia la derecha del traje 28. Componer las capas
     # antes de quitar los píxeles ocultos por la fachada y el arco.
-    # La caja de navegación junto al arco tiene escala fija 75. Los tres
-    # pasos de este tramo no llegan al cambio de fotograma del quinto tick.
+    # Caja de escala fija 75. Al primer ciclo de SC 64 el caminante
+    # está en (746,125), con la primera pose de marcha.
     scale=75
     composed={}
     with Image.open(assets/'sprites/0028.png') as atlas:
@@ -26,8 +26,8 @@ def first_step():
             for pos,color in pixels(atlas,cell,0,0,scale):
                 composed[pos]=colors[color]
     with Image.open(assets/'masks/0034-1.png') as mask:
-        # Cámara 480. El segundo paso queda casi oculto detrás del arco.
-        x,y=752,127
+        # Cámara 480.
+        x,y=746,125
         points=[[4*((y+j-72)*80+x+i-720),color] for (i,j),color in composed.items()
                 if not mask.getpixel((x+i,y+j))]
         assert len(points)>40

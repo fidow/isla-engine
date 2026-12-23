@@ -1,5 +1,7 @@
 # La carta y la incorporación de Carla
 
+[Resultados reproducibles y límites de la comparación](fidelidad/duelos.md#retrato-y-carta-de-carla).
+
 `python research/carta_carla.py` coteja los guiones en DISK01.LEC, el directorio de objetos y trajes de 000.LFL, el traje 68 en DISK05.LEC y las intervenciones de `game/dialogues/carla.json`. Las posiciones de instrucción son hexadecimales. Los identificadores y coordenadas se indican en decimal.
 
 ## Dos maneras de mostrar la carta
@@ -24,12 +26,12 @@ El directorio 0C ubica el recurso en LF 19 del disco 5. Se comprobaron las diez 
 | 01E1–01F9 | 04FF–0517 | Al omitir la lectura, restablecer mensaje, traje y pose. |
 | 0227–027A | 0539–058C | Marcha, vuelta al exterior, apertura y cierre de 722. |
 
-Con el intervalo de seis unidades de SC 1 en 0760, el motor usa tres pasos a 30 Hz por cesión. Mostrar la carta ocupa 60 pasos. Guardarla ocupa tres de espera y doce con la pose 7. La pausa de reacción dura 30 pasos. Si se juega desde disquetes, SC 136 salta a 00A3, usa la pose 10 y aproxima a Carla hasta una distancia de 30. En 0128 recupera la pose 3. El código propio representa la variante de disco fijo.
+Con el intervalo de seis unidades de SC 1 en 0760, el motor usa tres pasos a 30 Hz por cesión. Mostrar la carta ocupa 60 pasos. Guardarla ocupa tres de espera y doce con la pose 7. La pausa de reacción dura 33 pasos. Si se juega desde disquetes, SC 136 salta a 00A3, usa la pose 10 y aproxima a Carla hasta una distancia de 30. En 0128 recupera la pose 3. El código propio representa la variante de disco fijo.
 
 ## Regreso a la sala 61
 
-Carla recibe la orden de caminar hacia (170, 90). Tras 30 unidades, incluso si sigue caminando, la orden 255 la detiene. El guion sitúa a Carla en (376, 73) y al protagonista en (370, 75), devuelve la cámara al protagonista y espera otras 30 unidades. Retira la interacción de 720 mediante la clase 152. Ahora sí espera a que Carla alcance la puerta 722 en (368, 67). El mapa del editor conecta estos puntos de Carla por la zona 7.
+Carla recibe la orden de caminar hacia (170, 90). Tras 30 unidades, incluso si sigue caminando, la orden 255 la detiene. El guion sitúa a Carla en (376, 73) y al protagonista en (370, 75), devuelve la cámara al protagonista y espera otras 30 unidades. Retira la interacción de 720 mediante la clase 152. Solo en la entrega directa llega a esperar a que Carla alcance la puerta 722 en (368, 67). El mapa del editor conecta estos puntos de Carla por la zona 7.
 
 La puerta de (360, 48) se abre con el efecto 2. A las 30 unidades se retira a Carla, se cierra con el efecto 3 y se esperan 60 unidades. Estas órdenes son directas, independientes de SC 25 y SC 26.
 
-El estado al llegar difiere entre ramas. EN 61 en 0055–0072 retira al actor 5 si 89 ya está activo. Con 89 apagado y SC 136 en ejecución omite LS 201 y conserva la colocación de la entrega. Aunque el tramo final es idéntico, la visibilidad de Carla al regresar desde SC 61 requiere contraste en ejecución. La versión propia comparte la representación exterior. Su atajo adicional de Escape durante la salida permite terminarla sin esperar. La anulación original verificada cubre la lectura. El verificador estático no mide la cadencia del dibujo en DOS.
+El estado al llegar difiere entre ramas. EN 61 en 0055–0072 retira al actor 5 si 89 ya está activo. Con 89 apagado y SC 136 en ejecución omite LS 201 y conserva la colocación de la entrega. Al ejecutar EN 61 y la espera de SC 61 se ha comprobado que en la vía conversada Carla ya está ausente y la espera termina en el mismo ciclo. La entrega directa conserva a Carla durante once ciclos de marcha hacia la puerta. Su atajo adicional de Escape durante la salida permite terminarla sin esperar. La anulación original verificada cubre la lectura. El verificador estático no mide la cadencia del dibujo en DOS.

@@ -24,9 +24,19 @@ def letters(text,x,y):
 
 def speech(key):
     text=lines[key][0]
-    width=sum(glyphs[ch]['w'] for ch in text)
-    assert width<=290
-    return list(letters(text,max(3,80-width//2),2))
+    # SC 116 centra en (80,8). A422 sustituye el espacio del salto por CR.
+    points=[]
+    y=8
+    while text:
+        end=len(text)
+        while sum(glyphs[ch]['w'] for ch in text[:end])>159:
+            end=text.rindex(' ',0,end)
+        row=text[:end]
+        width=sum(glyphs[ch]['w'] for ch in row)
+        points.extend(letters(row,80-(width+1)//2,y))
+        y+=8
+        text=text[end+1:]
+    return points
 
 eyes=[]
 for n in (954,955,956):
@@ -160,8 +170,8 @@ with sync_playwright() as pw:
         click(100,50)
         page.wait_for_function('window.portrait.echoTime!==null',timeout=6000)
         result=page.evaluate('window.portrait')
-        # 27 pasos a 30 Hz, con dos pasos de tolerancia al muestrear SDL.
-        assert result['echoTime']>=1000*25/30,(key,result)
+        # 33 pasos a 30 Hz, con dos pasos de tolerancia al muestrear SDL.
+        assert result['echoTime']>=1000*31/30,(key,result)
         return result['poses']
 
     sequences=[]

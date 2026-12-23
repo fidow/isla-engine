@@ -41,6 +41,8 @@ Si SC 57 se procesa primero, detecta la terminación en el ciclo 7. En el orden 
 
 ## Veinte intercambios con la máquina
 
+[Pruebas de las capas de ambos trajes, la puerta y los tiempos de la clase](fidelidad/duelos.md#puerta-y-clase-de-esgrima).
+
 Para comparar el ejecutable de pruebas con los recursos de la edición española, ejecutar desde la raíz del proyecto con Unicorn instalado.
 
 ```powershell

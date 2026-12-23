@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(4600)
     assert snapshot('logo').tobytes()==logo.tobytes()
     peaks = [page.evaluate('window.peak()')]
-    page.wait_for_timeout(6700)
+    page.wait_for_timeout(7500)
     island = snapshot('isla')
     assert island.crop((0,160,320,181)).getbbox()
     peaks.append(page.evaluate('window.peak()'))

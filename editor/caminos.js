@@ -65,7 +65,7 @@ const paths={
     for(const n of [507,508,509,510,538])$('entryDoor').add(new Option('Puerta '+n,n))
     $('continueCross').onclick=()=>{
       const {nextPair,seed,frames,nextTarget,nextEntry}=this.result
-      const phase=(this.lightPhase+frames.length-1)%6
+      const phase=(this.lightPhase+frames.length-1)%18
       maze.setPair(nextPair.join('-'))
       this.show()
       this.test(true,false,false,true)

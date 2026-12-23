@@ -11,7 +11,8 @@ struct RiverState {
     enum Phase { Idle, Strike, Focus, Blast, Torrent, Flood } phase=Idle;
     int elapsed=0;
     // LS 200 de la presa. Dos cesiones antes del foco y trece con el traje 63.
-    static constexpr int focusStart=2*3,focusEnd=focusStart+13*3;
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
+    static constexpr int focusStart=2*cycle,focusEnd=focusStart+13*cycle;
     bool onDam=false;
     bool busy()const{return phase!=Idle;}
     bool wideShot()const{return phase==Flood;}
@@ -41,9 +42,9 @@ struct RiverState {
         ++elapsed;++hero.tick;
         switch(phase){
         case Strike:
-            if(elapsed==2)hero.pose=10;
-            if(elapsed==3)hero.pose=13;
-            if(elapsed<5)break;
+            if(elapsed==2*cycle)hero.pose=10;
+            if(elapsed==3*cycle)hero.pose=13;
+            if(elapsed<5*cycle)break;
             hero.pose=hero.tick=0;
             phase=onDam&&primed?Blast:Idle;
             elapsed=0;
@@ -57,16 +58,16 @@ struct RiverState {
             elapsed=0;
             break;
         case Blast:
-            if(elapsed==1)hero.pose=11;
-            if(elapsed==7)hero.pose=0;
-            if(elapsed==10){
+            if(elapsed==cycle)hero.pose=11;
+            if(elapsed==7*cycle)hero.pose=0;
+            if(elapsed==10*cycle){
                 hero.walk(river::scene.map,river::approach190);
                 phase=Torrent;elapsed=0;
             }
             break;
         case Torrent:
-            hero.step();
-            if(elapsed==6){hero.path.clear();phase=Flood;elapsed=0;}
+            if(elapsed%cycle==0)hero.step(8,2);
+            if(elapsed==6*cycle){hero.path.clear();phase=Flood;elapsed=0;}
             break;
         case Flood:
             if(elapsed==36*6){
@@ -91,9 +92,10 @@ struct RiverState {
             Point at=onDam?Point{232,115}:Point{hero.pos.x-20,hero.pos.y};
             Actor{sunFocus,at,Front,{},((elapsed-focusStart)/3)*5,6}.render(s,0,255,false);
         }else if(phase==Blast){
-            Actor{damExplosion,{224,136},Front,{},elapsed*5,2}.render(s,0,255,false);
-            Actor{damDebris,{224+25*(elapsed+1),136-10*(elapsed+1)},Front,{},elapsed*5,2}.render(s,0,255,false);
-        }else if(phase==Torrent)Actor{damWave,{224,126},Front,{},elapsed*5,2}.render(s,0,255,false);
+            const int age=elapsed/cycle;
+            Actor{damExplosion,{224,136},Front,{},age*5,2}.render(s,0,255,false);
+            Actor{damDebris,{224+25*(age+1),136-10*(age+1)},Front,{},age*5,2}.render(s,0,255,false);
+        }else if(phase==Torrent)Actor{damWave,{224,126},Front,{},(elapsed/cycle)*5,2}.render(s,0,255,false);
     }
 
     void examine(Dialogue& text){
@@ -118,7 +120,7 @@ struct RiverState {
             auto& [pixels,at]=layers.at(id);
             screen.tile(pixels,at,0);
         };
-        int frame=tick%3;
+        int frame=(tick/cycle)%3;
         if(room==Location::River){
             if(paper){paint(river::layers,163);paint(river::layers,295);}
             if(primed)paint(river::layers,phase==Blast||phase==Torrent?189:193);

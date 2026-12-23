@@ -1,4 +1,5 @@
 #pragma once
+#include "engine/core/script_clock.hpp"
 #include "game/cinematics/aldea.hpp"
 
 namespace lookout::departure {
@@ -6,7 +7,7 @@ namespace lookout::departure {
 // al cruzar el umbral con el centro de la cámara del pasillo.
 struct CaveLighting {
     Location previous{};
-    int slow=0,fast=-1;
+    int slow=0,fast=-1,phase=0;
     static bool underground(Location l){
         return l==Location::HellHall||l==Location::Maze||l==Location::Cliff;
     }
@@ -14,8 +15,10 @@ struct CaveLighting {
         bool entering=room!=previous;
         previous=room;
         if(room!=Location::HellHall&&room!=Location::Maze){
-            slow=0;fast=-1;return;
+            slow=phase=0;fast=-1;return;
         }
+        if(!entering&&++phase<isla::ScriptClock::cycles(1))return;
+        phase=0;
         slow=entering?0:(slow+1)%6;
         if(room==Location::Maze||cameraCenter>304||
            (cameraCenter==304&&(entering||fast>=0)))

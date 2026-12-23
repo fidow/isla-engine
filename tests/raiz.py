@@ -88,9 +88,16 @@ with sync_playwright() as pw:
         key('Escape')
     tap(70,90)
     key('Escape')
-    page.wait_for_timeout(2550)
+    # LS 206 espera a Meathook hasta el paso 114 antes del saludo.
+    page.wait_for_timeout(4100)
     key("Escape")
     crew=snap('raiz-tripulacion',debug=True)
+    # LS 206. Las tres metas están en la misma línea del acantilado.
+    for left,right in ((48,65),(65,80),(80,96)):
+        feet=(left,96,right,98)
+        ground=(left,98,right,105)
+        assert crop(crew,feet)!=crop(ghost,feet)
+        assert crop(crew,ground)==crop(ghost,ground)
     assert len(set(crew.crop((1,155,300,200)).getdata()))>1
     key('3')
     key('Escape')

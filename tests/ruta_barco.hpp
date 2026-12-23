@@ -139,19 +139,25 @@ static void rutaBarco(Recorrido& r){
         const auto& s=retreat->supplies;
         ignite(exit);
         exit.key('w');exit.world(158,71);
-        for(int t=0;t<132&&retreat->location==L::Deck;++t)retreat->step();
+        for(int t=0;t<135&&retreat->location==L::Deck;++t)retreat->step();
         exit.check(retreat->location==L::Passage&&!retreat->effects.playing(hiss)&&
-                   !s.burning&&s.loaded&&s.fuse&&s.cuts==1,"Salir de cubierta apaga la mecha sin retirarla");
+                   !s.burning&&s.loaded&&s.fuse&&s.cuts==1&&s.fusePose,
+                   "Salir de cubierta detiene la cuenta sin reiniciar la animación");
+        auto restore=lookout::loadGame(lookout::saveGame(*retreat));
+        exit.check(restore&&restore->supplies.fusePose==s.fusePose&&!restore->supplies.burning,
+                   "Conservar la pose sin volver a activar la cuenta al cargar");
         exit.key('w');exit.world(271,55);exit.run(150);
         exit.check(retreat->location==L::Deck&&!retreat->effects.playing(hiss)&&!retreat->effects.playing(shot)&&
-                   !s.burning&&s.loaded&&s.fuse&&s.cuts==1,"Volver al cañón sin gastar pólvora ni cuerda");
+                   !s.burning&&s.loaded&&s.fuse&&s.cuts==1&&s.fusePose>=72,
+                   "Volver al cañón sin gastar pólvora ni cuerda");
         ignite(exit);
+        exit.check(!s.fusePose,"Volver a encender reinicia la animación");
     }
     {
         Recorrido miss{*copy};
         ignite(miss);
-        miss.run(131);
-        miss.check(copy->supplies.burning==132&&!copy->supplies.blast&&copy->supplies.loaded&&
+        miss.run(134);
+        miss.check(copy->supplies.burning==135&&!copy->supplies.blast&&copy->supplies.loaded&&
                    copy->effects.playing(hiss)&&!copy->effects.playing(shot),"La mecha sigue ardiendo");
         miss.run(1);
         miss.check(copy->supplies.blast==1&&!copy->supplies.fuse&&!copy->supplies.loaded&&
@@ -177,17 +183,25 @@ static void rutaBarco(Recorrido& r){
     }
     ignite(r);
     r.key('u');r.world(303,63);
-    for(int t=0;t<132&&stock.launch<1;++t)r.step();
+    for(int t=0;t<135&&stock.launch<1;++t){
+        int elapsed=stock.launch<0?-stock.launch-1:-1;
+        int camera=g.screen.camera;
+        r.step();
+        if(elapsed>=0){
+            r.check(g.screen.camera==std::min(192,camera+(elapsed%3?0:8)),
+                    "La cámara del cañón solo avanza una franja cada tres pasos");
+        }
+    }
     const int initial=stock.burning;
-    r.check(initial<=132&&initial+116>132,"La cuenta atrás vence durante el lanzamiento");
+    r.check(initial<=135&&initial+116>135,"La cuenta atrás vence durante el lanzamiento");
     auto actual=std::make_unique<isla::Screen>(g.screen);
     auto model=std::make_unique<isla::Screen>(*actual);
     for(int t=1;t<=117;++t){
         r.check(g.location==L::Deck&&stock.launch==t&&stock.fuse&&!stock.blast&&g.effects.playing(hiss),
                 "Mantener la mecha durante la entrada en el cañón");
-        r.check(stock.burning==initial+t-1&&stock.loaded==(stock.burning<=132),
+        r.check(stock.burning==initial+t-1&&stock.loaded==(stock.burning<=135),
                 "Contar la mecha en paralelo sin disparar en vacío");
-        r.check(g.effects.playing(shot)==(t>=103),"Sincronizar el cañonazo con el traje 80");
+        r.check(g.effects.playing(shot)==(t>=100),"Sincronizar el cañonazo con el traje 80");
         actual->pixels.fill(0);model->pixels.fill(0);
         lookout::departure::drawCannon(*actual,-1,0,t);
         int frame=t<25?(t-1)/3:(t-25)/3+(t>=103);
@@ -195,6 +209,8 @@ static void rutaBarco(Recorrido& r){
         passenger.render(*model,0,255,0);
         r.check(actual->pixels==model->pixels,"Cambiar del casco al vuelo al paso 25");
         g.draw();
+        r.check(std::all_of(g.screen.pixels.begin()+320*144,g.screen.pixels.end(),[](auto p){return p==0xff000000;}),
+                "SC 104 oculta verbos e inventario durante el lanzamiento");
         r.step();
     }
     r.check(!stock.launch&&!stock.burning&&!stock.fuse&&!g.effects.playing(hiss)&&

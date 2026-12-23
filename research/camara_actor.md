@@ -23,11 +23,16 @@ Desde la raíz, en una consola de desarrollo de Visual Studio con Python y Unico
 ```powershell
 cl /nologo /std:c++20 /utf-8 /EHsc /I. tests/seguimiento.cpp /Fobuild/seguimiento.obj /Febuild/seguimiento.exe
 python -B research/camara_actor.py build/seguimiento.exe
+python -B research/camara_actor.py --anchas build/seguimiento.exe
 python -B research/camara_texto.py build/seguimiento.exe
 python -B research/camara_actor.py --muelle build/isla-windows-x64/Release/prueba_costa.exe
 ```
 
 La sonda necesita el original local. La prueba C++ y el juego son independientes de él. El contraste mide decisiones de encuadre y barridos desde los extremos. No reproduce toda la caminata de DOS ni acredita la sincronización de los diálogos de la excavación. Otras salas emplean todavía reglas específicas.
+
+## Salas anchas
+
+La opción `--anchas` toma las medidas HD de los discos y examina las 26 salas de más de 320 píxeles. Con límites completos coinciden 1.508.928 estados del actor, el borde y la activación del seguimiento. Las restricciones locales y las panorámicas dirigidas requieren pruebas aparte. El [informe de medición](fidelidad/comercio.md) incluye la comprobación específica de la sala 37 al ceder el control.
 
 ## Texto durante el seguimiento
 

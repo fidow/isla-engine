@@ -1,11 +1,16 @@
 #pragma once
 #include "game/cinematics/portada.hpp"
 #include "engine/core/random.hpp"
+#include "engine/core/script_clock.hpp"
 
 namespace lookout::prologue {
 // SC 149. Edición con música AD.
 struct Opening {
-    static constexpr int length=(theme.length*30+theme.rate-1)/theme.rate;
+    // SC 149, 0A20. La primera consulta después de terminar AD 110
+    // conserva la fase de una unidad que dejó el barrido del logo.
+    static constexpr int cycle=ScriptClock::cycles(1);
+    static constexpr auto musicUnits=(theme.length*60LL+theme.rate-1)/theme.rate;
+    static constexpr int length=int((musicUnits+4)/6*cycle+1);
     int tick=-1;
     ScriptRandom random;
     std::vector<int> choices;
@@ -20,12 +25,13 @@ struct Opening {
     void step(){if(active()&&++tick>=length)stop();}
     int current(bool mode4=false)const{
         // El delay(120) de 0101 solo se ejecuta al arrancar las nubes.
-        int at=islandAt+(mode4?0:60);
+        int at=islandAt+(mode4?0:ScriptClock::delay(120));
         for(size_t i=0;i<cards.size();++i){
             const auto& card=cards[i];
-            at=std::max(at,musicTick(card.music));
+            const auto& cue=cues[i];
+            at=std::max(at+cue.wait*cycle,cue.music);
             if(tick<at)return -1;
-            at=std::max(at+card.ticks,musicTick(card.until));
+            at=std::max(at+card.ticks+(cue.until?cycle:0),cue.until);
             if(tick<at)return int(i);
         }
         return -1;
@@ -35,13 +41,10 @@ struct Opening {
         int height=card.font==4?departure::narrationHeight:smallHeight;
         int y=card.y;
         while(!text.empty()){
-            size_t end=std::min(text.find(U'\n'),text.size());
-            while(end>1&&Screen::textWidth(face,text.substr(0,end))>314){
-                auto space=text.rfind(U' ',end-1);
-                end=space==text.npos?end-1:space;
-            }
+            // A43F–A4A2. El ancho centrado es 2*(319-160-1).
+            size_t end=Screen::paragraphRowEnd(face,text,318);
             auto row=text.substr(0,end);
-            int x=160-Screen::textWidth(face,row)/2;
+            int x=std::max(0,160-(Screen::paragraphWidth(face,row)+1)/2);
             s.paragraph(face,row,{x,y},320,height,card.ink);
             y+=height;
             text.remove_prefix(end);

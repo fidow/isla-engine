@@ -1,6 +1,7 @@
 #pragma once
 #include "engine/core/random.hpp"
 #include "game/rooms/vestuario.hpp"
+#include "game/rooms/accesos_calle.hpp"
 #include "engine/graphics/actor_order.hpp"
 #include <istream>
 #include <ostream>
@@ -15,7 +16,9 @@ struct FootTraffic {
         Phase phase=Idle;
         Actor actor{street::pedestrian,{},Front};
         int source=0,target=0,variant=0,shirt=0,trousers=0,hair=0;
-        int scale=255,depth=0,tick=0;
+        int scale=255,depth=0,tick=0,age=0;
+        StreetAccess access;
+        isla::RoomWalk path;
         bool active()const{return phase!=Idle;}
         bool visible()const{return active()&&phase!=Opening&&phase!=Closing;}
         bool upper=false;
@@ -45,83 +48,64 @@ struct FootTraffic {
             enter(Idle);actor.path.clear();actor.tick=actor.pose=0;
             source=target=0;
         }
+        void slope(Phase next,StreetAccess::Route way){
+            access.begin(way,actor);
+            scale=access.scale;
+            depth=0;
+            enter(next);
+        }
         void begin(){
-            actor.tick=actor.pose=depth=0;
+            actor.tick=actor.pose=depth=age=0;
             actor.path.clear();
+            actor.walkFrame=-1;
             actor.facing=Front;
             if(upper){
-                actor.pos=stops[source];
+                actor.pos=walkTarget(high::walkmap,stops[source]).point;
                 ground();
                 if(doorAt(source))enter(Opening);
                 else cross();
             }else if(source<=456){
                 actor.pos=nearest(street::walkmap,arrival(source)).point;
                 ground();enter(Opening);
-            }else if(source==458){
-                actor.pos={460,108};actor.facing=Left;actor.pose=2;
-                scale=18;enter(EnterArch);
-            }else{
-                actor.pos={155,72};scale=18;enter(EnterSteps);
-            }
+            }else if(source==458)slope(EnterArch,StreetAccess::EnterArch);
+            else slope(EnterSteps,StreetAccess::EnterSteps);
         }
         void cross(){
-            if(upper){
-                actor.walk(high::walkmap,stops[target]);
-                // El acceso del callejón queda más allá de la última zona transitable.
-                if(target==1)actor.path.push_back(stops[target]);
-            }else actor.walk(street::walkmap,arrival(target));
+            const auto& room=upper?high::scene:street::scene;
+            path.reset(actor,room);
+            path.speed=upper?Point{12,4}:Point{8,2}; // SC 46
+            path.go(actor,room,upper?stops[target]:arrival(target));
             ground();enter(Crossing);
         }
         void step(){
             if(!active())return;
+            ++age;
             ++tick;
-            if(phase!=Crossing)++actor.tick;
+            constexpr int cycle=isla::ScriptClock::cycles(1);
             switch(phase){
-                case Opening:if(tick>=(upper?4:2))enter(Emerging);break;
-                case Emerging:if(tick>=4)cross();break;
-                // LS 202 y 203. Dos pasos de 30 Hz por cada cesión del guion.
-                case EnterArch:
-                    if(tick>=52){cross();break;}
-                    actor.pos.x=460-std::max(0,tick-4)/2;
-                    scale=18+4*(460-actor.pos.x);
+                case Opening:if(tick>=(upper?2:1)*cycle)enter(Emerging);break;
+                case Emerging:if(tick>=2*cycle)cross();break;
+                case EnterArch:case EnterSteps:
+                    if(access.step(actor))cross();else scale=access.scale;
                     break;
-                case EnterSteps:
-                    if(tick>=49){cross();break;}
-                    if(tick>=10){
-                        actor.pose=2;
-                        actor.facing=tick<15?Right:Front;
-                        actor.pos={std::min(160,155+tick-10),72+std::max(0,tick-15)/2};
-                        scale=tick<15?18:21+4*(actor.pos.y-72);
-                    }
-                    break;
-                case Crossing:
-                    if(upper)actor.step(6,2);else actor.step(4,1);
-                    ground();
-                    if(actor.path.empty()){
+                case Crossing:{
+                    const auto& room=upper?high::scene:street::scene;
+                    path.step(actor,room);
+                    const auto& area=room.map.areas.at(path.area(actor,room));
+                    scale=room.actorScale(area,actor.pos.y);
+                    depth=area.depth;
+                    if(!path.moving(actor)){
                         if(doorAt(target))enter(Leaving);
                         else if(upper)clear();
-                        else if(target==458){
-                            actor.pos={437,108};actor.facing=Right;actor.pose=2;
-                            scale=110;depth=0;enter(ExitArch);
-                        }else{
-                            actor.pos={160,88};actor.facing=Back;actor.pose=2;
-                            scale=85;depth=0;enter(ExitSteps);
-                        }
+                        else if(target==458)slope(ExitArch,StreetAccess::ExitArch);
+                        else slope(ExitSteps,StreetAccess::ExitSteps);
                     }
                     break;
-                case Leaving:if(tick>=(upper?4:2))enter(Closing);break;
-                case Closing:if(tick>=4)clear();break;
-                // LS 204 y 205 invierten la perspectiva al abandonar la calle.
-                case ExitArch:
-                    if(tick>=48){clear();break;}
-                    actor.pos.x=437+tick/2;
-                    scale=110-4*(tick/2);
-                    break;
-                case ExitSteps:
-                    if(tick>=44){clear();break;}
-                    actor.pos.y=88-std::min(16,tick/2);
-                    scale=tick<36?85-4*(88-actor.pos.y):18;
-                    if(tick>=38){actor.facing=Left;actor.pos.x=160-(tick-38);}
+                }
+                case Leaving:if(tick>=(upper?2:1)*cycle)enter(Closing);break;
+                case Closing:if(tick>=2*cycle)clear();break;
+                case ExitArch:case ExitSteps:
+                    if(access.step(actor))clear();else scale=access.scale;
                     break;
                 case Idle:break;
             }
@@ -129,28 +113,40 @@ struct FootTraffic {
     };
     std::array<Passer,5> walkers{};
     static constexpr unsigned initial=168;
-    bool highStreet=false,avoidAlley=false,legacy=false;
-    unsigned seed=initial,anchor=initial,cycle=initial;
-    int next=0,delay=0,elapsed=0,cycleTicks=0;
-    bool started()const{return delay!=0;}
+    // El tráfico conserva sus propios registros para no depender de otras
+    // conversaciones. Las partidas anteriores guardaban una semilla y edad.
+    enum RandomMode { Original,Seeded,ParkMiller };
+    RandomMode mode=Original;
+    isla::ScriptRandom rolls;
+    bool highStreet=false,avoidAlley=false,interrupted=false;
+    unsigned seed=initial;
+    int next=0,delay=0;
+    bool started()const{return delay!=0||interrupted;}
     void reset(){
         for(auto& walker:walkers)walker.clear();
-        highStreet=avoidAlley=legacy=false;
-        seed=anchor=cycle=initial;
-        next=delay=elapsed=cycleTicks=0;
+        highStreet=avoidAlley=interrupted=false;
+        seed=initial;rolls={};mode=Original;
+        next=delay=0;
     }
     int random(int n){
-        if(!legacy)return isla::drawSeeded(seed,n);
-        // Las partidas anteriores reconstruyen los paseantes con Park-Miller hasta salir de la calle.
+        if(mode==Original)return rolls(n);
+        if(mode==Seeded)return isla::drawSeeded(seed,n);
         seed=unsigned((uint64_t(seed)*48271)%2147483647);
         return int(seed%unsigned(n));
     }
+    int interval(){
+        int seconds=highStreet?6+random(4):10+random(7);
+        return mode==Original?isla::ScriptClock::delay(60*seconds):30*seconds;
+    }
     void spawn(Passer& p){
-        p.variant=random(5);p.shirt=random(15);p.trousers=random(4);p.hair=random(17);
+        p.variant=random(5);p.shirt=random(15);p.trousers=random(4);
+        p.hair=p.variant||mode!=Original?random(17):0;
         p.upper=highStreet;
         if(highStreet){
-            // LS 200 evita la entrada del callejón mientras se oye la llamada.
+            // LS 200 cede en las puertas. SC 47 sortea la espera antes
+            // del destino si el actor todavía debe salir de una de ellas.
             do p.source=random(6);while(avoidAlley&&p.source==1);
+            if(mode==Original&&p.doorAt(p.source))delay=interval();
             do p.target=random(6);while(p.target==p.source||(avoidAlley&&p.target==1));
         }else{
             p.source=453+random(6);
@@ -160,46 +156,88 @@ struct FootTraffic {
         }
         p.begin();
     }
-    int interval(){return highStreet?180+30*random(4):300+30*random(7);}
-    void step(bool enabled){advance(enabled,false,false);}
+    void step(bool enabled,bool talking=false){advance(enabled,false,false,talking);}
     void stepHigh(bool enabled,bool occupied){advance(enabled,true,occupied);}
-    void advance(bool enabled,bool upper,bool occupied){
+    void advance(bool enabled,bool upper,bool occupied,bool talking=false){
         if(!enabled){if(started())reset();return;}
-        if(upper!=highStreet||occupied!=avoidAlley)reset();
+        if(upper!=highStreet)reset();
         highStreet=upper;avoidAlley=occupied;
         for(auto& p:walkers)p.step();
-        if(!started()){delay=interval();return;}
-        ++elapsed;++cycleTicks;
+        // LS 216 y 218 detienen el generador SC 47, pero no los LS 208
+        // ya lanzados. Al terminar vuelven a empezar por el actor 4.
+        if(talking){
+            interrupted=true;
+            delay=next=0;
+            return;
+        }
+        interrupted=false;
+        if(!delay){delay=interval();return;}
         if(--delay)return;
         auto& p=walkers[next];
         if(!p.active())spawn(p);
         next=(next+1)%5;
-        if(!next){
-            // Conservar también el ciclo anterior para los actores aún en tránsito.
-            anchor=cycle;elapsed=cycleTicks;
-            cycle=seed;cycleTicks=0;
-        }
-        delay=interval();
+        if(!delay)delay=interval();
     }
     void write(std::ostream& out)const{
-        if(!legacy)out<<" S";
-        out<<' '<<anchor<<' '<<elapsed;
+        // La edad de cada trayecto permite reconstruir la marcha aun cuando
+        // el contador de nuevas apariciones se haya detenido en un diálogo.
+        out<<" R "<<int(mode)<<' '<<seed<<' '<<rolls.first<<' '<<rolls.second
+           <<' '<<next<<' '<<delay<<' '<<int(interrupted);
+        for(const auto& p:walkers){
+            if(!p.active()){out<<" -1";continue;}
+            out<<' '<<p.age<<' '<<p.source<<' '<<p.target<<' '<<p.variant
+               <<' '<<p.shirt<<' '<<p.trousers<<' '<<p.hair;
+        }
     }
     bool read(std::istream& in,bool upper=false,bool occupied=false){
+        reset();
+        highStreet=upper;avoidAlley=occupied;
         in>>std::ws;
-        const bool old=in.peek()!='S';
-        if(!old){
+        if(in.peek()=='R'){
+            std::string tag;
+            int style;
+            std::int64_t start,a,b;
+            if(!(in>>tag>>style>>start>>a>>b>>next>>delay>>interrupted)||tag!="R"
+                ||style<0||style>2||start<0||start>4294967295LL
+                ||a<0||a>4294967295LL||b<0||b>4294967295LL
+                ||next<0||next>=int(walkers.size())||delay<0||delay>(upper?273:483)
+                ||interrupted!=(delay==0)||(interrupted&&(upper||next!=0)))return false;
+            mode=RandomMode(style);seed=unsigned(start);rolls={unsigned(a),unsigned(b)};
+            if((mode==Original&&(!a||!b))||(mode==ParkMiller&&(!seed||seed>=2147483647u)))return false;
+            for(auto& p:walkers){
+                int age;
+                if(!(in>>age)||age< -1||age>=1536)return false;
+                if(age<0)continue;
+                if(!(in>>p.source>>p.target>>p.variant>>p.shirt>>p.trousers>>p.hair)
+                    ||p.source==p.target||p.variant<0||p.variant>4||p.shirt<0||p.shirt>14
+                    ||p.trousers<0||p.trousers>3||p.hair<0||p.hair>16)return false;
+                if(upper){
+                    if(p.source<0||p.source>5||p.target<0||p.target>5)return false;
+                }else if(p.source<453||p.source>459||p.source==457
+                         ||p.target<452||p.target>459||p.target==457)return false;
+                p.upper=upper;
+                p.begin();
+                while(age-->0)p.step();
+                if(!p.active())return false;
+            }
+            return true;
+        }
+        mode=in.peek()=='S'?Seeded:ParkMiller;
+        if(mode==Seeded){
             std::string tag;
             if(!(in>>tag)||tag!="S")return false;
         }
         std::int64_t start;
         int ticks;
         if(!(in>>start>>ticks)||start<0||start>4294967295LL||ticks<0||ticks>=(upper?2700:4800))return false;
-        if(old&&(!start||start>=2147483647))return false;
-        reset();legacy=old;seed=anchor=cycle=unsigned(start);
-        highStreet=upper;avoidAlley=occupied;
-        for(int i=0;i<=ticks;++i)advance(true,upper,occupied);
-        return anchor==start&&elapsed==ticks;
+        if(mode==ParkMiller&&(!start||start>=2147483647))return false;
+        seed=unsigned(start);
+        int turns=0;
+        for(int i=0;i<=ticks;++i){
+            if(delay==1&&++turns>=10)return false;
+            advance(true,upper,occupied);
+        }
+        return true;
     }
     bool visible()const{
         for(const auto& p:walkers)if(p.visible())return true;

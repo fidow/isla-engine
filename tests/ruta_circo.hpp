@@ -12,7 +12,8 @@ static void rutaCirco(Recorrido& r){
     const int initial=g.purse.balance;
     r.click(135,86);r.run(500);
     r.check(g.location==L::Clearing,"Llegar al claro del circo");
-    r.click(8,118);r.run(450);
+    r.click(0,118);r.run(450);
+    r.check(g.hero.pos==isla::Point{210,117},"Parada ante la curva de la carpa");
     r.click(93,60);
     auto menu=[&](Phase phase){
         for(int i=0;i<8000;i+=5){

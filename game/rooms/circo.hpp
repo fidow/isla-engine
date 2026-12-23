@@ -11,6 +11,10 @@ enum class Phase {
 };
 struct Show {
     static constexpr int fee=478;
+    static constexpr int cycle=ScriptClock::cycles(1);
+    // Antes de LS 208, LS 207 cede tres veces y otras seis tras el giro.
+    // Los catorce saltos usan intervalo 1. Cada paso a 30 Hz cubre dos.
+    static constexpr int startRun=9*cycle,endRun=startRun+ScriptClock::cycles(14,1);
     bool heard=false,agreed=false,paid=false;
     Phase phase=Phase::Enter;
     Actor alfredo{brothers,{100,110},Right},bill{brothers,{115,110},Left};
@@ -112,7 +116,7 @@ struct Show {
     // LS 210, 0000–003F. La cacerola 333 llega como Kitchen::Pan.
     // El resultado equivale al bit 103. La rutina corta no cambia el traje.
     // LS 207 instala LS 200, que intercala la espera y la aprobación entre poses.
-    static constexpr int poseSteps=5;
+    static constexpr int poseSteps=5*cycle;
     bool helmetStep(int item,int brother,Actor& hero,int elapsed){
         if(item!=Kitchen::Pan){
             if(elapsed==0)say(Cue::invalid,brother);
@@ -188,7 +192,7 @@ struct Show {
     bool step(Actor& hero,Screen& screen,Town& town,Kitchen& food,Purse& purse,audio::Effects& effects){
         using enum Cue;
         // LS 201 espera entre 6 y 16 unidades a 60 Hz antes de cada cambio.
-        if(!flicker)flicker=(7+town.random(11))/2;
+        if(!flicker)flicker=ScriptClock::delay(6+town.random(11));
         if(!--flicker)flame=town.random(3);
         hero.step();alfredo.step();bill.step();
         lines.step();echo.step();
@@ -211,17 +215,17 @@ struct Show {
         if(phase>=Phase::WalkAcross)screen.camera+=std::clamp(112-screen.camera,-4,4);
         if(phase==Phase::Pay&&!lines.empty()&&lines.current().pose==3)music=true;
         // LS 209 interrumpe la discusión. LS 207 y 208 siguen mientras habla Guybrush.
-        if(phase==Phase::Approach&&ticks<23){
+        if(phase==Phase::Approach&&ticks<endRun){
             ++ticks;
-            if(ticks==3)alfredo.facing=bill.facing=Front;
-            if(ticks>9){
-                int moved=ticks-9;
+            if(ticks==3*cycle)alfredo.facing=bill.facing=Front;
+            if(ticks>startRun){
+                int moved=2*(ticks-startRun);
                 alfredo.pos={100+8*moved,110+2*moved};
                 bill.pos={115+12*moved,110+2*moved};
             }
             return false;
         }
-        if(phase==Phase::Approach&&ticks==23){
+        if(phase==Phase::Approach&&ticks==endRun){
             alfredo.facing=Right;bill.facing=Left;hero.facing=Front;
             ++ticks;
         }
@@ -241,14 +245,14 @@ struct Show {
         case Phase::ShowItem:
             if(!hero.path.empty()){ticks=0;break;}
             hero.facing=Front;
-            if(ticks<3)break; // Dos pausas después de girarse.
+            if(ticks<1+2*cycle)break; // Dos cesiones después de girarse.
             helmetStep(shownItem,recipient,hero,0);
             change(shownItem==Kitchen::Pan?Phase::TryOn:Phase::Give);
             shownItem=-1;
             break;
         case Phase::TryOn:
-            // Cinco pasos y una espera de 30 unidades a 60 Hz.
-            if(ticks==poseSteps+15){say(valid,4);change(Phase::Approval);}
+            // Cinco cesiones y una espera de 30 unidades a 60 Hz.
+            if(ticks==poseSteps+ScriptClock::delay(30)){say(valid,4);change(Phase::Approval);}
             break;
         case Phase::Approval:
             helmetStep(Kitchen::Pan,recipient,hero,poseSteps);
@@ -270,7 +274,7 @@ struct Show {
             }
             break;
         case Phase::AtCannon:
-            if(ticks==3){exchange(ready1,ready3);change(Phase::Echo);}
+            if(ticks==3*cycle){exchange(ready1,ready3);change(Phase::Echo);}
             break;
         case Phase::Echo:
             if(ticks==1)hero.walk(walkmap,{327,121});
@@ -282,7 +286,7 @@ struct Show {
             change(Phase::EchoPause);break;
         case Phase::EchoPause:
             // LS 202 termina al imprimir la segunda línea, sin esperar a que desaparezca.
-            if(ticks==4){
+            if(ticks==4*cycle){
                 echo.say(Voice::Other,script.at(echo2).front());
                 change(Phase::Prepare);
             }
@@ -294,39 +298,41 @@ struct Show {
             }
             break;
         case Phase::FaceFront:
-            // LS 207 espera tres pasos antes de iniciar LS 203.
-            if(ticks==3){hero.tick=0;hero.pose=8;change(Phase::Perform);}
+            // LS 207 espera tres ciclos antes de iniciar LS 203.
+            if(ticks==3*cycle){hero.tick=0;hero.pose=8;change(Phase::Perform);}
             break;
         case Phase::Perform:
-            if(ticks==29){
+            if(ticks==29*cycle){
                 hero.tick=0;hero.pose=9;music=false;
                 effects.play(sounds::effect0061);
             }
-            if(ticks==34){
+            if(ticks==34*cycle){
                 airborne.tick=0;airborne.pos={239,36};airborne.pose=10;change(Phase::Flight);
             }
             break;
         case Phase::Flight:{
             constexpr Point arc[]={{239,36},{225,36},{209,39},{188,44},{170,48}};
-            // LS 203. Al terminar el arco se detiene tres pasos antes de caer.
-            if(ticks<5){
-                airborne.tick=5*ticks;airborne.pos=arc[ticks];
-            }else if(ticks==5){
+            // LS 203. El efecto de caída empieza al quinto ciclo.
+            if(ticks%cycle)break;
+            int frame=ticks/cycle;
+            if(frame<5){
+                airborne.tick=5*frame;airborne.pos=arc[frame];
+            }else if(frame==5){
                 effects.stop(sounds::effect0061);
                 effects.play(sounds::effect0062);
-            }else if(ticks>=8&&ticks<=12){
-                int t=ticks-7;
+            }else if(frame>=8&&frame<=12){
+                int t=frame-7;
                 airborne.pos={170,50+t*(t+1)/2};
-            }else if(ticks>=13&&ticks<=20)airborne.pos.y+=5;
-            else if(ticks==21){airborne.pose=11;airborne.tick=0;}
-            else if(ticks==22){
+            }else if(frame>=13&&frame<=20)airborne.pos.y+=5;
+            else if(frame==21){airborne.pose=11;airborne.tick=0;}
+            else if(frame==22){
                 food.place[Kitchen::Pan]=Kitchen::Consumed;
                 change(Phase::Landed);
             }
             break;
         }
         case Phase::Landed:
-            if(ticks==5){exchange(relief1,relief2);change(Phase::Relief);}
+            if(ticks==5*cycle){exchange(relief1,relief2);change(Phase::Relief);}
             break;
         case Phase::Relief:
             alfredo.walk(walkmap,{150,115});bill.walk(walkmap,{190,115});change(Phase::Check);break;
@@ -345,48 +351,66 @@ struct Show {
         }
         return false;
     }
+    // LS 204. Las dos series del traje 27 reinician la boca con cada frase.
+    Actor brotherFrame(int id,const Page* line)const{
+        auto frame=id==3?alfredo:bill;
+        bool approaching=phase==Phase::Approach&&ticks>startRun&&ticks<=endRun;
+        bool talking=line&&line->pose==id;
+        if(approaching||!frame.path.empty())frame.pose=id==3?2:7;
+        else if(talking){
+            frame.pose=id==3?4:9;
+            frame.tick=5*((line->initial-line->duration)/cycle);
+        }else frame.pose=id==3?3:8;
+        return frame;
+    }
+    static Actor helmetFrame(const Actor& hero){
+        auto gesture=hero;
+        gesture.tick=5*std::min(4,hero.tick/cycle);
+        return gesture;
+    }
     void draw(Screen& screen,const Actor& hero){
         screen.palette=scene.colors;screen.mask=scene.mask;
         screen.background(background,0);
         const Bitmap flames[]={flame613,flame614,flame615};
         if(flame>=0)screen.tile(flames[flame],{72,48},0);
         auto& current=phase==Phase::Interrupt?argument:lines;
-        int who=current.empty()?0:current.current().pose;
-        bool approaching=phase==Phase::Approach&&ticks>9&&ticks<=23;
-        alfredo.pose=approaching?2:0;
-        bill.pose=approaching||!bill.path.empty()?7:who==4?9:8;
+        auto line=current.empty()?nullptr:&current.current();
+        int who=line?line->pose:0;
+        auto left=brotherFrame(3,line);
+        auto right=brotherFrame(4,line);
         bool alfredoInFront=phase==Phase::WalkAcross&&alfredo.pos.y>hero.pos.y;
-        if(!alfredoInFront)alfredo.render(screen,0,255,false,who==3);
+        if(!alfredoInFront)left.render(screen,0,255,false);
         auto colors=std::array<Color,256>{};
         std::copy_n(scene.colors,256,colors.begin());
         colors[brothersSheet.colors[5]]=scene.colors[2];
         colors[brothersSheet.colors[13]]=scene.colors[10];
         screen.palette=colors.data();
-        bill.render(screen,0,255,false);
+        right.render(screen,0,255,false);
         screen.palette=scene.colors;
         if(phase>=Phase::Flight&&phase<=Phase::Farewell)
             airborne.render(screen,0,255,false);
         if(phase==Phase::TryOn||phase==Phase::Approval||phase==Phase::RemovePan){
             // Las dos pistas del traje 40 contienen cinco imágenes sin bucle.
-            auto gesture=hero;
-            gesture.tick=5*std::min(4,hero.tick);
-            gesture.render(screen,0,255,false,false,&stunt);
-        }else if(phase==Phase::Perform||(phase==Phase::Flight&&ticks<3)){
+            helmetFrame(hero).render(screen,0,255,false,false,&stunt);
+        }else if(phase==Phase::Perform||(phase==Phase::Flight&&ticks<3*cycle)){
             // Las últimas tres celdas del humo coinciden con el actor 11 en el aire.
             auto cannon=hero;
-            cannon.tick=5*(phase==Phase::Flight?5+ticks:hero.tick);
+            cannon.tick=5*(phase==Phase::Flight?5+ticks/cycle:hero.tick/cycle);
             cannon.render(screen,0,255,false,false,&stunt);
         }else if(phase<Phase::Flight||phase==Phase::Exit){
             auto& area=walkmap.areas.at(nearest(walkmap,hero.pos).area);
             hero.render(screen,0,scene.actorScale(area,hero.pos.y),area.depth,who==1);
         }
-        if(alfredoInFront)alfredo.render(screen,0,255,false,who==3);
-        if(!echo.empty())screen.speech(echo.current().text,327-screen.camera,71,15);
+        if(alfredoInFront)left.render(screen,0,255,false);
+        // LS 202 imprime la respuesta del eco con el narrador 255. LS 205 y
+        // el arranque de LS 207 fijan también la posición en pantalla.
+        if(!echo.empty())screen.fixedSpeech(echo.current().text,160,8,15);
         if(who){
             Point foot=who==3?alfredo.pos:who==4?bill.pos:phase==Phase::Pay?airborne.pos:hero.pos;
             bool arguing=phase==Phase::Interrupt||phase==Phase::Enter;
-            screen.speech(current.current().text,arguing?80:foot.x-screen.camera,arguing?40:foot.y-50,
-                          who==3?13:who==4?10:15);
+            int ink=who==3?13:who==4?10:15;
+            if(arguing)screen.fixedSpeech(current.current().text,80,30,ink);
+            else screen.actorSpeech(current.current().text,foot,ink);
         }
     }
 };

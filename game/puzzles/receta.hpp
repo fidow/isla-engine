@@ -1,5 +1,6 @@
 #pragma once
 #include "game/rooms/isla.hpp"
+#include "game/cinematics/canon.hpp"
 #include "engine/inventory/actions.hpp"
 #include "engine/core/random.hpp"
 
@@ -56,9 +57,28 @@ struct Supplies {
     bool cupboard=false,moved=false,open=false,paper=false;
     bool flag=false,pan=false,locker=false,wine=false,holdRope=false;
     bool reading=false,carryingBox=false;
+    int recipeBlack=0;
     int chewing=0;
     bool fuse=false,loaded=false,flame=false;
     int cuts=0,burning=0,blast=0,launch=0;
+    // BB80 y BAF6 ocultan y muestran sin reiniciar el traje 81. EX 19
+    // detiene la cuenta de LS 251, pero el actor conserva su siguiente celda.
+    int fusePose=0;
+    static constexpr int loopEnd=CannonTiming::spark+11*CannonTiming::cycle;
+    void leaveDeck(){
+        using T=CannonTiming;
+        if(burning){
+            int drawn=(burning+T::cycle-2)/T::cycle;
+            if(burning<=T::spark+1)fusePose=1+std::min(T::spark-T::cycle,drawn*T::cycle);
+            else fusePose=1+T::spark+(drawn*T::cycle-T::spark)%(loopEnd-T::spark);
+        }
+        burning=blast=0;
+    }
+    void resumeFuse(){
+        if(!fusePose||fusePose==CannonTiming::spark)return;
+        if(++fusePose>loopEnd)fusePose=CannonTiming::spark+1;
+    }
+    int fuseAge()const{return burning?burning:fusePose;}
     int rigging=0,loading=0;
     bool preparingCannon()const{return rigging||loading;}
     int burnt=0;
@@ -81,6 +101,7 @@ struct Supplies {
             for(bool item:{fuse,loaded,flame})bits+=item?'1':'0';
             bits+=char('0'+std::clamp(cuts,0,5));
             for(int i=0;i<9;++i)bits+=(burnt&(1<<i))?'1':'0';
+            if(fusePose)bits+='F'+std::to_string(fusePose);
         }
         return bits;
     }
@@ -88,7 +109,16 @@ struct Supplies {
         auto separator=bits.find('@');
         auto extra=separator==bits.npos?std::string_view{}:bits.substr(separator+1);
         bits=bits.substr(0,separator);
+        fusePose=0;
         if(separator!=bits.npos){
+            if(extra.size()>13){
+                auto tail=extra.substr(13);
+                if(tail.size()<2||tail.size()>4||tail.front()!='F'||tail[1]=='0'||
+                   tail.substr(1).find_first_not_of("0123456789")!=bits.npos||extra.front()!='1')return false;
+                for(char ch:tail.substr(1))fusePose=10*fusePose+ch-'0';
+                if(fusePose>loopEnd)return false;
+                extra=extra.substr(0,13);
+            }
             if(!aboard||extra.size()!=13||extra.substr(0,3).find_first_not_of("01")!=bits.npos
                ||extra[3]<'0'||extra[3]>'5'||extra.substr(4).find_first_not_of("01")!=bits.npos)return false;
             if(extra.find_first_not_of('0')==bits.npos)return false;
@@ -132,6 +162,10 @@ struct Supplies {
                 case 183:if(!pan)return &obj;break;
                 case 251:if(!flag)return &obj;break;
                 case 95:if(!holdRope)return &obj;break;
+                // OC 108 y 951 conservan una zona activa de 8 × 8 en
+                // (0,16) hasta que pickupObject les asigna la clase 24.
+                case 108:if(!wine)return &obj;break;
+                case 951:if(!flame)return &obj;break;
                 case 260:if(fuse)return &obj;break;
                 case 179:case 264:case 265:return &obj;
                 case 94:case 176:case 82:case 89:case 90:case 93:case 96:case 97:case 98:case 106:case 107:

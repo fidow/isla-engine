@@ -1,6 +1,7 @@
 from pathlib import Path
 from PIL import Image
 import io
+import json
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
@@ -49,7 +50,15 @@ with sync_playwright() as pw:
                 return data
         raise AssertionError((data,errors))
     click(124,85)
-    page.wait_for_timeout(2400)
+    # La ruta y la cámara de la calle pueden tardar más que una pausa fija.
+    colors=json.loads((root/'assets/palettes/0032.json').read_text('utf-8'))
+    with Image.open(root/'assets/backgrounds/0032.png') as bg:
+        samples=[(x,56,tuple(bytes.fromhex(colors[bg.getpixel((x,56))]))) for x in range(12,306,13)]
+    for _ in range(55):
+        page.wait_for_timeout(200)
+        frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+        if sum(frame.getpixel((x,y))==rgb for x,y,rgb in samples)>=18:break
+    else:raise AssertionError('No se presentó el fondo del callejón')
     snap('alley-entry')
     press('Escape')
     snap('alley-reply')
@@ -68,7 +77,7 @@ with sync_playwright() as pw:
     click(20,99)
     second=wait(34)
     assert 'ALLEY' in second
-    click(604-max(368,min(480,int(second[3])-160)),85)
+    click(604-int(second[second.index('@FOLLOW')+1]),85)
     third=wait(32)
     assert 'ALLEY' in third and int(third[3])<60
     snap('alley-revisit')

@@ -1,4 +1,4 @@
-"""Compara el seguimiento en las salas 32, 33 y 64 con la rutina original."""
+"""Compara el seguimiento en salas anchas con la rutina original."""
 import subprocess
 import sys
 from struct import pack
@@ -8,7 +8,7 @@ from analizar import ROOT,unpack
 from bloques import index_disks,require
 
 DS=0x197b0
-def measure(pans,dock=False):
+def measure(pans,dock=False,wide_room=None):
     code,_=unpack((ROOT/'MONKEY/MONKEY.EXE').read_bytes())
     records=index_disks(ROOT/'MONKEY')
     cpu=Uc(UC_ARCH_X86,UC_MODE_16)
@@ -39,6 +39,7 @@ def measure(pans,dock=False):
     word(0x7764,0)
     word(0x7766,0)
     rooms=((33,1008,5),) if dock else ((32,344,38),(64,496,119))
+    if wide_room is not None:rooms=[(*wide_room,160)]
     for room,width,entry in rooms:
         word(0x4f74,width//8)
         word(0x7754,width-160)
@@ -67,6 +68,7 @@ def measure(pans,dock=False):
                 for x in range(width):
                     yield (width,left,active,x),advance(left,active,x)
         print('Sala',room,'con',width,'píxeles de ancho')
+    if wide_room is not None:return
     script=records[64,'LS_0200'][2][7:]
     word(0x6f5c,0x4000)
     cpu.mem_write(0x40000,script)
@@ -86,7 +88,35 @@ def measure(pans,dock=False):
         pans.append(((496,336-target,2,target-160),frames))
     print('Cuatro barridos de 22 franjas en LS 200')
 
+def compare_wide(exe):
+    """Prueba el componente con límites completos, sin cortes de cámara del guion."""
+    total = 0
+    batch = []
+    def check():
+        data = ''.join('%d %d %d %d\n' % inputs for inputs, _ in batch)
+        rows = subprocess.check_output([exe], input=data, text=True).splitlines()
+        require(len(rows) == len(batch), len(rows))
+        for (inputs, expected), row in zip(batch, rows):
+            require(tuple(map(int, row.split())) == expected, (inputs, expected, row))
+        batch.clear()
+    from seleccion_dos import room_sizes
+    for room,width,_ in room_sizes():
+        if width<=320:
+            continue
+        for case in measure([], wide_room=(room,width)):
+            batch.append(case)
+            total += 1
+            if len(batch) == 50000:
+                check()
+    if batch:
+        check()
+    print('Coinciden', total, 'estados con límites completos de cámara')
+
+
 if __name__=='__main__':
+    if sys.argv[1:2]==['--anchas']:
+        compare_wide(sys.argv[2])
+        sys.exit()
     if sys.argv[1:2]==['--muelle']:
         cases=list(measure([],dock=True))
         data=''.join('%d %d %d %d\n'%inputs for inputs,_ in cases)

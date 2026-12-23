@@ -1,4 +1,6 @@
 #pragma once
+#include "engine/core/script_clock.hpp"
+#include "engine/navigation/stride.hpp"
 
 namespace lookout::departure {
 // SC 131. El paso conserva la fracción de píxel al cambiar de escala.
@@ -15,13 +17,16 @@ struct MapFlight {
             for(int i=1;i<=50;++i)frames.push_back({from,5+10*std::min(i,50-i)});
             return frames;
         }
-        int travelled=0,scale=5;
+        // SC 131 cambia la escala antes de cada zancada. Cada eje conserva
+        // su resto 16.16, incluso al descender hacia una coordenada menor.
+        isla::Stride leg;
+        leg.begin(from,to,{8,8});
+        int scale=5,size=5;
+        Point pos=from;
         auto move=[&](int delta){
             scale+=delta;
-            int size=std::clamp(scale,5,255);
-            travelled=std::min(length*255,travelled+8*size);
-            auto coord=[&](int p,int q){return p+int(std::round(double(q-p)*travelled/(length*255)));};
-            Point pos{coord(from.x,to.x),coord(from.y,to.y)};
+            if(scale>=5&&scale<=255)size=scale;
+            pos=leg.advance(pos,size);
             frames.push_back({pos,size});
             return distance(pos,to);
         };
@@ -52,24 +57,29 @@ struct IslandChase {
     std::vector<MapFlight> second=MapFlight::route({179,19},{260,73});
     std::vector<MapFlight> last=MapFlight::route({260,73},island::approach870);
     int debrisEnd=MapFlight::debrisSteps();
-    int pursuit=std::max(int(first.size()),debrisEnd)+15;
-    int powAt=pursuit+int(first.size())+30;
-    int follow=powAt+int(second.size());
-    int biffAt=follow+int(second.size())+30;
-    int end=biffAt+int(last.size());
+    // SC 130 consulta primero la marcha y después los restos. Los hijos
+    // liberan su ranura tras la consulta del padre en el mismo ciclo.
+    using Clock=isla::ScriptClock;
+    int pursuit=Clock::cycles(std::max(int(first.size())+1,debrisEnd)+1)+Clock::delay(30);
+    int powAt=pursuit+Clock::cycles(int(first.size())+1)+Clock::delay(60);
+    int follow=powAt+Clock::cycles(int(second.size())+1);
+    int biffAt=follow+Clock::cycles(int(second.size())+1)+Clock::delay(60);
+    int end=biffAt+Clock::cycles(int(last.size())+1);
     void draw(Screen& s,int t,const std::array<int,3>& poses)const{
         auto show=[&](const auto& arc,int start,const Costume& suit,Direction dir,int pose){
-            int age=t-start;
-            if(age>=0&&age<int(arc.size()))arc[age].draw(s,suit,dir,pose,age);
+            if(t<start)return;
+            int age=(t-start)/Clock::cycles(1);
+            if(age<int(arc.size()))arc[age].draw(s,suit,dir,pose,age);
         };
         show(first,0,tumbling,Front,poses[0]);
-        if(t<debrisEnd)MapFlight::debris(t).draw(s,debrisAir,Front,6,t);
+        int age=t/Clock::cycles(1);
+        if(age<debrisEnd)MapFlight::debris(age).draw(s,debrisAir,Front,6,age);
         show(first,pursuit,chasing,Back,6);
         show(second,powAt,tumbling,Front,poses[1]);
         show(second,follow,chasing,Front,6);
         show(last,biffAt,tumbling,Front,poses[2]);
-        if(t>=powAt&&t<powAt+15)s.speech(lines.at("yard0072").front(),179,16,10);
-        if(t>=biffAt&&t<biffAt+15)s.speech(lines.at("yard00BD").front(),260,70,14);
+        if(t>=powAt&&t<powAt+isla::TextSpeed::ticks(3))s.speech(lines.at("yard0072").front(),179,16,10);
+        if(t>=biffAt&&t<biffAt+isla::TextSpeed::ticks(4))s.speech(lines.at("yard00BD").front(),260,70,14);
     }
     static const IslandChase& sequence(){
         static const IslandChase chase;

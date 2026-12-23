@@ -114,7 +114,8 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             }
         }
         // Al salir del paso inferior la cabeza puede quedar fuera de pantalla.
-        if(!r.alterna||result<0){
+        bool consult=!r.alterna||result<0;
+        if(consult){
             r.click(166,193);
             g.draw();
             const auto& lines=lookout::departure::lines.at("mazeDirections");
@@ -132,6 +133,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
             r.wait();
         }
         r.check(result>=0,"Reconocer la orientación del navegante");
+        if(r.observar)std::printf("PISTA %d %d %d\n",r.ciclos,result,int(consult));
         return result;
     };
     int side=readProfile(fromDoor);
@@ -185,6 +187,20 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
         side=readProfile(x==3);
         // Junto a la unión puede señalar al fondo hacia el mismo paso.
         if(side==Back)side=x==3?Right:Left;
+    }
+    // Si hay dos puertas a la derecha, el mismo perfil lateral puede
+    // señalar a cualquiera. Acercarse por el suelo a la más próxima y
+    // volver a mirar la cabeza antes de entrar.
+    if(!volver&&side==Right){
+        auto first=scan(-16),last=scan(16);
+        if(first.x>=0&&last.x-first.x>=64){
+            r.go(first.x+16,58,39);
+            // Al acercarse desde la derecha el brazo puede quedar reflejado.
+            settle(true);
+            side=readProfile(true);
+            if(side==Back)return first;
+            if(side==Right)return last;
+        }
     }
     bool nearLeft=!volver&&side==Right&&profile(3,0,64);
     int step=side==Left||side==Back?-16:16;

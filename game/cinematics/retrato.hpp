@@ -1,29 +1,34 @@
 #pragma once
 #include "engine/core/random.hpp"
+#include "engine/core/script_clock.hpp"
 #include "engine/dialogue/dialogue.hpp"
 
 namespace lookout::departure {
 // Sala 89. LS 200–202 modifican tres entradas que usa el traje 113.
 struct PortraitLights {
-    unsigned seed=89202;
+    using Clock=isla::ScriptClock;
+    static constexpr int cycle=Clock::cycles(1);
+    static constexpr int eyelids=2*cycle+Clock::delay(20);
+    isla::ScriptRandom roll;
     int age=0,hold=0,period=0,base=2;
     bool white=false;
     mutable std::array<Color,256> palette{};
     int random(int n){
-        return isla::drawSeeded(seed,n+1);
+        return roll(n+1);
     }
     void step(bool visible){
         if(!visible){age=period=0;return;}
         if(++age>=period){
             age=0;base=2+random(1);white=random(1)!=0;
-            hold=2+(1+random(20))/2;
-            period=hold+(31+random(30))/2;
+            // LS 202 espera la salida de LS 200 antes del retardo variable.
+            hold=Clock::cycles(3)+Clock::delay(random(20));
+            period=hold+Clock::delay(30+random(30));
         }
     }
     const Color* colors(const Color* original)const{
         std::copy_n(original,256,palette.begin());
         if(age<hold){
-            int index=age==0?base:age==1||!white?base+8:15;
+            int index=age<cycle?base:age<2*cycle||!white?base+8:15;
             palette[10]=palette[3]=palette[11]=original[index];
         }else{
             palette[10]=original[6];palette[3]=original[12];palette[11]=original[7];
@@ -31,8 +36,8 @@ struct PortraitLights {
         return palette.data();
     }
     static int blink(int first,int step){
-        if(step<0||step>=12)return 0;
-        return first+(step>0&&step<11);
+        if(step<0||step>=eyelids)return 0;
+        return first+(step>=cycle&&step<eyelids-cycle);
     }
     // SC 146 cuenta bandas de diez píxeles desde Var[292].
     static int answer(bool lesson,int y){

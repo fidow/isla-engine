@@ -87,6 +87,8 @@ with sync_playwright() as pw:
         expect((title,'sigue abierto con Q'),*checks)
         # El clic sobre la primera fila solo cierra la lectura.
         click(185,155)
+        if title=='Mapa':
+            page.wait_for_timeout(530)
         canvas.hover(position=point(40,32))
         box=(176,152,320,200)
         inventory=before.crop(box).tobytes()
@@ -110,6 +112,7 @@ with sync_playwright() as pw:
                 if pages is None:
                     expect('Mapa',label(lines('vendedor','dance0')[0],53,35,(171,87,0)))
                     click(30,40)
+                    page.wait_for_timeout(530)
                 else:
                     for text in pages:
                         expect(text,label(text,160-width(text)//2,67,white))

@@ -135,9 +135,15 @@ with sync_playwright() as pw:
     page.wait_for_timeout(500)
     snap('fortune-vision')
     press('Escape')
+    # 08D4 salta a la primera despedida y espera el regreso al expositor.
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
+    page.wait_for_function("""()=>{
+        Module._save_slot();
+        return localStorage.getItem('isla.coast.save')!==null;
+    }""",polling=250,timeout=20000)
     state=save(29).split()
     state[81]=state[81].split('/')[0]  # Se abandona la sala y termina LS 202.
-    assert state[81]=='2',state
+    assert state[81]=='1' and state[3:5]==['200','107'],state
     state[74]='0'
     # El temporizador de música solo es válido dentro de la tienda vudú.
     timer=state.index('@VOODOO')
@@ -177,7 +183,15 @@ with sync_playwright() as pw:
     press('Escape')
     snap('hook-plan')
     press('3')
-    for _ in range(24):press('Escape',300)
+    # LS 201 mantiene tres movimientos de compuertas incluso al adelantar el diálogo.
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
+    until=monotonic()+22
+    while monotonic()<until:
+        press('Escape',300)
+        page.click('#save')
+        record=page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
+        if record and record[2]=='37':
+            break
     snap('hook-door')
     state=save(37).split()
     assert state[85]=='1' and state[94]=='0'
@@ -187,7 +201,16 @@ with sync_playwright() as pw:
     click(215,80)
     page.wait_for_timeout(3600)
     snap('hook-close')
-    page.wait_for_timeout(4100)
+    # La orden de abrir incluye el ascenso de la puerta, el grito y SC 49.
+    # El guardado registra cuándo está disponible el panel del ave.
+    page.evaluate("localStorage.removeItem('isla.coast.save')")
+    until=monotonic()+12
+    while monotonic()<until:
+        page.wait_for_timeout(180)
+        page.click('#save')
+        record=page.evaluate("localStorage.getItem('isla.coast.save') || ''").split()
+        if record and record[2]=='37' and record[94]=='1':
+            break
     snap('hook-bird')
     check_verbs(bird)
     bird_save=save(37)

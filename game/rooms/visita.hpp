@@ -8,15 +8,20 @@ struct Visit {
     Phase phase=Idle;
     bool heard=false;
     int ticks=0;
+    static constexpr int cycle=isla::ScriptClock::cycles(1);
+    static constexpr int waitExit=isla::ScriptClock::delay(60);
+    isla::RoomWalk approach;
+    isla::WalkCycle departure;
+    bool fixedCamera()const{return phase==Leaving&&ticks<2*waitExit;}
     Dialogue pages;
     Actor keeperAtHouse{keeper,{370,75},Right};
     bool active()const{return phase!=Idle;}
     bool blocking()const{return active()&&phase!=Leaving;}
-    bool indoors()const{return (phase==Pause&&ticks>=7)||phase==Greetings||phase==Conversation;}
+    bool indoors()const{return (phase==Pause&&ticks>=7*cycle)||phase==Greetings||phase==Conversation;}
     void begin(Actor& hero){
         phase=Approach;ticks=0;
         keeperAtHouse.pos={370,75};keeperAtHouse.path.clear();keeperAtHouse.tick=0;
-        hero.walk(master::scene.map,{202,137});
+        approach.reset(hero,master::scene);
     }
     void say(const std::string& key,bool owner){
         for(auto& text:duel::carla::lines.at(key))
@@ -26,6 +31,7 @@ struct Visit {
         phase=Leaving;ticks=0;pages.clear();
         keeperAtHouse.pos={370,75};keeperAtHouse.path.clear();
         keeperAtHouse.facing=Right;keeperAtHouse.tick=0;
+        keeperAtHouse.walkFrame=-1;departure={};
     }
     void skip(){
         if(indoors()||phase==Pause)leave();
@@ -36,22 +42,26 @@ struct Visit {
         pages.step();
         switch(phase){
         case Approach:
-            hero.step();
-            screen.camera+=std::clamp(144-screen.camera,-6,6);
-            if(hero.path.empty()&&screen.camera==144){
+            if(ticks<=cycle){
+                if(ticks==cycle)approach.go(hero,master::scene,{202,137});
+                break;
+            }
+            approach.step(hero,master::scene);
+            if(ticks%cycle==0)screen.camera+=std::clamp(144-screen.camera,-8,8);
+            if(!approach.moving(hero)&&screen.camera==144){
                 hero.facing=Front;
                 for(auto& text:duel::carla::lines.at("hide"))pages.say(Voice::Player,text);
                 phase=Hide;
             }
             break;
         case Hide:
-            if(pages.empty()){hero.facing=Back;phase=Wait;}
+            if(pages.empty()){hero.facing=Back;phase=Wait;ticks=0;}
             break;
         case Wait:
-            if(!following){phase=Pause;ticks=0;}
+            if(ticks%cycle==0&&!following){phase=Pause;ticks=0;}
             break;
         case Pause:
-            if(ticks>=9){phase=Greetings;say("hello",true);say("goAway",false);}
+            if(ticks>=9*cycle){phase=Greetings;say("hello",true);say("goAway",false);}
             break;
         case Greetings:
             if(!pages.empty())break;
@@ -68,9 +78,15 @@ struct Visit {
             if(pages.empty())leave();
             break;
         case Leaving:
-            if(ticks==30)keeperAtHouse.path.push_back({475,83});
-            keeperAtHouse.step(8,2);
-            if(ticks>=60)phase=Idle;
+            // SC 121, 0373–038B. La cámara vuelve al protagonista
+            // tres ciclos antes de que el tendero llegue al destino.
+            if(ticks==waitExit){
+                keeperAtHouse.path={{475,83}};
+                departure.redirect(keeperAtHouse,-1,false);
+            }else if(ticks>waitExit){
+                departure.stepTo(keeperAtHouse,[]{return 255;},{8,2},[]{return 0;});
+                if(!fixedCamera()&&keeperAtHouse.path.empty())phase=Idle;
+            }
             break;
         case Idle:break;
         }

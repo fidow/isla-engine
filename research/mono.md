@@ -1,5 +1,7 @@
 # Encuentro del mono en la parte III
 
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#mono-y-marcha).
+
 ## Sorteos de la isla
 
 La [sonda](azar_isla.py) ejecuta la instrucción de espera de LS 200 de la sala 2 y el reloj de DOS con cada valor de 40 a 70. Son de 7 a 12 ciclos, según la división entera entre seis más uno. El mono elige el destino, llega y después sortea la demora. El guardado del mapa conserva si aún debe sortearla.
@@ -19,7 +21,7 @@ La [sonda de LS 201](trepa.py) empieza en la espera del actor 2 una vez terminad
 | 17–27 | 11 | 40 a 0, de cuatro en cuatro |
 | 28–31 | 12 | 0 |
 
-El ciclo 32 restablece el traje 6. A 30 Hz el intervalo completo ocupa 96 pasos. El punto de interacción se desplaza con la altura. La prueba nativa guarda en el paso 49 y compara la imagen de la escena al continuar desde la partida recargada. Queda cotejar el desplazamiento hasta el árbol.
+El ciclo 32 restablece el traje 6. A 30 Hz el intervalo completo ocupa 96 pasos. El punto de interacción se desplaza con la altura. La prueba nativa guarda en el paso 49 y compara la imagen de la escena al continuar desde la partida recargada. El trayecto a (73,103) se coteja en [marcha_isla.py](marcha_isla.py).
 
 ## Entrega de fruta
 
@@ -42,12 +44,12 @@ La referencia de los bloques es [el inventario](cobertura.csv). Las rutas de est
 
 | Sala | Bloques | Comportamiento recuperado | Diferencias conocidas |
 |---|---|---|---|
-| 2 | LS 200, 202 | El mono camina en torno a (151,126), con desplazamientos aleatorios de −2 a 2 en cada eje y una espera de 40 a 70 unidades del guion. | Se sortean las esperas al llegar. Falta cotejar la marcha entre destinos. |
+| 2 | LS 200, 202 | El mono camina en torno a (151,126), con desplazamientos aleatorios de −2 a 2 en cada eje y una espera de 40 a 70 unidades del guion. | Se sortean las esperas al llegar. La rejilla de la adaptación no se ha comparado en cada trayecto del mapa. |
 | 2 | LS 203, 201 | Pulsar en el mono o en el personaje a menos de cuatro unidades del mono inicia la visita. Se conserva el punto de entrada y se camina hacia (89,101). | Se amplía la zona de clic del mono para facilitar la interacción con ratón y pantalla táctil. |
-| 21 | EN, LS 200, 201 | El mono aparece en (214,106). Alterna paseos, pausas y subida desde (73,103). El guion cambia el traje 6 por el 74, espera seis ciclos, sube de 0 a 40 en incrementos de cuatro, baja y espera cuatro ciclos. | Se guarda la fase de animación. Queda contrastar el dibujo de las capas de cada traje. |
-| 21 | LS 202, 203, 204 | La fruta admitida corresponde a los objetos 273, 274, 275, 298 y 299. El guion incrementa la variable 144 y usa las poses 9 y 10. Otro regalo provoca una negativa. Mientras trepa hay una respuesta distinta. | Quedan por cotejar el acercamiento y los giros previos a la entrega. |
+| 21 | EN, LS 200, 201 | El mono aparece en (214,106). Alterna paseos, pausas y subida desde (73,103). El guion cambia el traje 6 por el 74, espera seis ciclos, sube de 0 a 40 en incrementos de cuatro, baja y espera cuatro ciclos. | Se guarda la fase de animación. La prueba de altura y pose no comprueba cada píxel de las capas. |
+| 21 | LS 202, 203, 204 | La fruta admitida corresponde a los objetos 273, 274, 275, 298 y 299. El guion incrementa la variable 144 y usa las poses 9 y 10. Otro regalo provoca una negativa. Mientras trepa hay una respuesta distinta. | Se cotejaron 32 combinaciones de orientación y lado de llegada. |
 | 21 | LS 205 | Al mirar, la respuesta cambia en dos y cinco entregas. | Los textos se editan en [playa.json](../game/dialogues/playa.json). |
 | 21 | OC 279, OC 280, EX | Ambas salidas restauran el punto del mapa y colocan al mono tres unidades a la izquierda. | Se proyecta a la zona transitable más cercana si el punto cae fuera. |
-| 21 | SC 43 | Tras comer se acerca al personaje. Con las cinco entregas permanece cerca al volver al mapa. | Se han conectado el claro y el mapa sur. Queda el seguimiento entre las demás salas y la distancia exacta del juego original. |
+| 21 | SC 43 | Tras comer se acerca al personaje. Con las cinco entregas permanece cerca al volver al mapa. | En el claro la separación medida es 36. Los desvíos de la rejilla del mapa no tienen una traza completa por sala. |
 
 Las [pruebas nativas](../tests/debug.cpp) validan los estados. Las [pruebas de navegador](../tests/debug.py) usan el juego compilado y comparan los cambios visibles en el inventario y los diálogos. Las dos usan la entrega de fruta adicional del menú de depuración. El [recorrido completo](../tests/ruta_mono.hpp) obtiene y entrega la fruta sin ese menú.

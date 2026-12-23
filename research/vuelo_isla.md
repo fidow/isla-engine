@@ -75,3 +75,5 @@ ordena que la cámara siga al protagonista y fija el efecto de sala −32383.
 La [entrada de la playa](../src/salas/DISK_0007/LE/LF_0020/RO/EN.sc)
 consume el bit 398, asigna el traje 72 y la animación 6, selecciona el guion
 de verbos 201 e inicia LS 202.
+
+[Continuidad desde cubierta y contraste de los 60 pasos del bucle de vuelo](fidelidad/mar.md#r71-y-r125-mecha-lanzamiento-y-vuelo).

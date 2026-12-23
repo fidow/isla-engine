@@ -1,12 +1,14 @@
 #pragma once
 #include "game/rooms/vudu.hpp"
+#include "engine/audio/effects.hpp"
 #include "engine/animation/room_walk.hpp"
+#include "engine/graphics/camera.hpp"
 #include "engine/inventory/actions.hpp"
 
 namespace lookout::hook {
 struct House:BranchDialogue {
     House():BranchDialogue(lines){}
-    enum class Phase { Arrive, Talk, Challenge, Lever, Crank, Rope, Door, Scream, CloseUp, Bird, Flee, Join, Promise, RunOff, ReturnToDoor, Teach, LastWord, Exit, WalkOut, OpenDoor };
+    enum class Phase { Arrive, Talk, Challenge, Lever, Crank, Rope, Notice, Panels, Door, Opening, Scream, CloseUp, Bird, Flee, Join, Promise, RunOff, ReturnToDoor, Teach, LastWord, Exit, WalkOut, OpenDoor, Chase };
     Phase phase=Phase::Arrive;
     Actor host{owner,{330,140},Left};
     Actor birdDoor{cage,{376,100},Front,{},0,11};
@@ -36,9 +38,33 @@ struct House:BranchDialogue {
     } animation;
     enum class JoinStep { Touch, Approach, Believe, Handle, Close, Talk };
     JoinStep join=JoinStep::Touch;
-    isla::RoomWalk hostWalk;
+    isla::RoomWalk hostWalk,exitWalk;
+    isla::FollowCamera testCamera;
     bool cageSound=false;
     static constexpr int cycle=isla::ScriptClock::cycles(1);
+    // LS 201. Pasos desde la llegada a cada mando, sin contar las réplicas.
+    static constexpr int crankStart=3*cycle,crankEnd=crankStart+19*cycle;
+    static constexpr int ropeStart=5*cycle,ropeEnd=ropeStart+21*cycle;
+    static constexpr int panelsStart=cycle,panelsEnd=panelsStart+13*cycle;
+    void panelAudio(isla::audio::Effects& effects)const{
+        if(tick%cycle)return;
+        switch(phase){
+        case Phase::Crank:
+            if(tick==cycle||tick==crankStart)effects.play(sounds::effect0007);
+            if(tick==crankStart)effects.play(sounds::effect0004);
+            if(tick==crankEnd)effects.stop(sounds::effect0004);
+            break;
+        case Phase::Rope:
+            if(!tick||tick==2*cycle)effects.play(sounds::effect0007);
+            if(tick>=ropeStart&&tick<ropeEnd)effects.play(sounds::effect0005);
+            break;
+        case Phase::Panels:
+            if(!tick)effects.play(sounds::effect0007);
+            else if(tick<panelsEnd)effects.play(sounds::effect0006);
+            break;
+        default:break;
+        }
+    }
     void animate(isla::ScriptRandom& draw){
         if(phase==Phase::CloseUp){animation={};return;}
         bool bird=phase==Phase::Bird||(phase==Phase::Flee&&birdVisible);
@@ -58,6 +84,7 @@ struct House:BranchDialogue {
         animation={};
         news=note;tick=0;exitDelay=0;skipFarewell=chasing=false;birdVerb=-1;birdVisible=false;phase=Phase::Arrive;menu.clear();pages.clear();
         host.pos={330,140};host.path={{155,129}};host.pose=0;
+        testCamera={};
         hero.path={{105,129}};
     }
     void greet(bool fullCrew){
@@ -177,7 +204,7 @@ struct House:BranchDialogue {
         case Farewell:
             hero.facing=Back;openExit();break;
         case Open:
-            return tick>=2;
+            return tick>=2*cycle;
         }
         return false;
     }
@@ -187,8 +214,8 @@ struct House:BranchDialogue {
         if(phase==Phase::Door){
             if(verb==Verb::Walk)return;
             if(verb!=Verb::Open){say("prompt");return;}
-            hero.facing=Back;hero.pose=12;tick=0;phase=Phase::Scream;
-            host.path={{137,139}};say(seen?"shriek":"scream");return;
+            hero.facing=Back;hero.pose=0;tick=0;phase=Phase::Opening;
+            return;
         }
         if(verb==Verb::Walk)return;
         birdVerb=-1;hero.facing=Back;hero.pose=12;
@@ -278,7 +305,8 @@ struct House:BranchDialogue {
             if(phase==Phase::Join&&join<JoinStep::Handle)return;
             host.path.clear();pages.clear();phase=Phase::LastWord;skipFarewell=true;return;
         }
-        if(phase==Phase::Scream||phase==Phase::CloseUp){
+        if(phase==Phase::Opening&&tick<cycle)return;
+        if(phase==Phase::Opening||phase==Phase::Scream||phase==Phase::CloseUp){
             // SC 49 sólo instala el salto 0033–009A en la primera apertura.
             if(!seen||phase==Phase::CloseUp)skipOpening=true;
             return;
@@ -293,14 +321,48 @@ struct House:BranchDialogue {
             seen=true;phase=Phase::Bird;tick=0;
             return false;
         }
-        if(phase==Phase::Join&&(join==JoinStep::Approach||join==JoinStep::Handle))
+        if(phase==Phase::Chase||(phase==Phase::Join&&(join==JoinStep::Approach||join==JoinStep::Handle)))
             hostWalk.step(host,scene);
         else host.step();
         birdDoor.step();pages.step();++tick;
         if(phase==Phase::Flee)return retreatStep(hero,s);
-        if(phase==Phase::Arrive||phase==Phase::Lever||phase==Phase::WalkOut||phase==Phase::ReturnToDoor)hero.step();
+        if(phase==Phase::Arrive||phase==Phase::Lever||phase==Phase::ReturnToDoor||phase==Phase::Teach)hero.step();
+        if(phase==Phase::WalkOut)exitWalk.step(hero,scene);
+        // SC 60, 17CA–17F9. La frase de Meathook y el amago se solapan.
+        // Las dos órdenes de salida distan dos ciclos de guion.
+        if(phase==Phase::Exit&&chasing&&pages.remainingPages()<=1){
+            hostWalk.reset(host,scene);
+            hostWalk.go(host,scene,{145,129});
+            exitWalk.reset(hero,scene);
+            phase=Phase::Chase;tick=0;
+            return false;
+        }
+        if(phase==Phase::Chase){
+            if(tick==3*cycle)exitWalk.go(hero,scene,approach477,Back);
+            if(tick==5*cycle)hostWalk.go(host,scene,approach477,Back);
+            if(tick>3*cycle)exitWalk.step(hero,scene);
+            if(tick>=5*cycle&&!exitWalk.moving(hero)){
+                phase=Phase::OpenDoor;tick=0;pages.clear();
+            }
+            return false;
+        }
         if(phase==Phase::Join&&join!=JoinStep::Talk){advanceJoin(hero);return false;}
-        if(phase==Phase::Scream)birdDoor.pos.y=std::max(76,100-tick);
+        if(phase==Phase::Opening){
+            // SC 49. Dos tramos de 100 a 95 y de 95 a 90. Al repetir,
+            // 100 a 88 y 88 a 76. El grito coincide con la celda repetida.
+            const int count=seen?13:6;
+            if(tick<cycle)return false;
+            const int frame=tick/cycle-1;
+            if(frame<2*count){
+                if(tick%cycle==0){
+                    hero.pose=12;cageSound=true;
+                    birdDoor.pos.y=100-frame+(frame>=count);
+                    if(frame==count){host.path={{137,139}};say(seen?"shriek":"scream");}
+                }
+                return false;
+            }
+            phase=Phase::Scream;
+        }
         if(phase==Phase::Join||phase==Phase::Exit)host.facing=Right;
         if(speaking()||!menu.empty())return false;
         switch(phase){
@@ -313,19 +375,28 @@ struct House:BranchDialogue {
             break;
         case Phase::Lever:
             if(hero.path.empty()&&host.path.empty()){
-                phase=Phase::Crank;host.path={{381,130}};tick=0;
-                if(!fled)say("faster");
+                phase=Phase::Crank;host.facing=Right;tick=0;
             }
             break;
         case Phase::Crank:
-            if(host.path.empty()&&tick>=32){
-                phase=Phase::Rope;host.path={{444,120}};tick=0;
-                if(!fled)say("byWay");
-                say("notice");
+            if(tick<crankEnd)break;
+            if(tick==crankEnd&&!fled){say("faster");break;}
+            if(host.pos.x!=381){
+                if(host.path.empty())host.path={{381,130}};
+                break;
             }
+            phase=Phase::Rope;tick=0;
             break;
         case Phase::Rope:
-            if(host.path.empty()&&tick>=32){
+            if(tick==ropeStart)host.path={{444,120}};
+            if(tick>=ropeEnd&&host.path.empty()){
+                phase=Phase::Notice;tick=0;
+                say(fled?"notice":"byWay");
+            }
+            break;
+        case Phase::Notice:phase=Phase::Panels;tick=0;break;
+        case Phase::Panels:
+            if(tick>=panelsEnd){
                 host.path={{201,129}};host.facing=Left;
                 if(!fled){
                     say("leaveDoor");say("stop",true);say("cold");say("unsure",true);say("open");say("just",true);
@@ -348,9 +419,9 @@ struct House:BranchDialogue {
         case Phase::Join:
             host.path={{137,140}};phase=Phase::Promise;tick=0;break;
         case Phase::Promise:
-            if(tick==5)host.path.clear();
-            if(tick==6)host.facing=Right;
-            if(tick==7){say("disappoint");phase=Phase::RunOff;tick=0;}
+            if(tick==5*cycle)host.path.clear();
+            if(tick==6*cycle)host.facing=Right;
+            if(tick==7*cycle){say("disappoint");phase=Phase::RunOff;tick=0;}
             break;
         case Phase::RunOff:
             if(host.path.empty()&&host.pos.x>=s.camera-15)host.path={{0,130}};
@@ -360,25 +431,26 @@ struct House:BranchDialogue {
             }
             break;
         case Phase::ReturnToDoor:
-            if(tick==30)host.path={{137,0}};
-            if(tick>30&&host.path.empty()&&hero.path.empty()&&!s.camera){
+            if(tick==isla::ScriptClock::delay(60))host.path={{137,0}};
+            if(tick>isla::ScriptClock::delay(60)&&host.path.empty()&&!s.camera){
                 host.facing=Front;phase=Phase::Teach;say("teach");
             }
             break;
         case Phase::Teach:
+            if(!hero.path.empty())break;
             hero.facing=Front;say("better",true);phase=Phase::LastWord;tick=0;break;
         case Phase::LastWord:
             hero.facing=Back;
             if(!skipFarewell&&++exitDelay<2*cycle)break;
             recruited=named=tattoo=true;hero.pose=0;return true;
         case Phase::Exit:
-            hero.walk(scene.map,approach477);
-            if(chasing)host.walk(scene.map,approach477);
+            exitWalk.reset(hero,scene);
+            exitWalk.go(hero,scene,approach477,Back);
             phase=Phase::WalkOut;break;
         case Phase::WalkOut:
-            if(hero.path.empty()){hero.facing=Back;phase=Phase::OpenDoor;}
+            if(!exitWalk.moving(hero)){hero.facing=Back;phase=Phase::OpenDoor;tick=0;}
             break;
-        case Phase::OpenDoor:return true;
+        case Phase::OpenDoor:return tick>=cycle;
         default:break;
         }
         return false;
@@ -395,25 +467,33 @@ struct House:BranchDialogue {
             Actor panel{suit,{x,y},Front,{},tick,pose};
             panel.render(s,0,255,false);
         };
-        if(phase==Phase::Crank){
+        if(phase==Phase::Crank&&tick<crankStart){
+            drawTile(487);
+            if(tick>=cycle)drawTile(483);
+        }else if(phase==Phase::Crank||(phase==Phase::Rope&&tick<ropeStart)){
             drawTile(478);
-            if(tick<19){
-                shutter(cage,6,376,100-3*tick);
-                shutter(cage,7,376,100+3*tick);
+            if(phase==Phase::Crank&&tick<crankEnd){
+                int n=(tick-crankStart)/cycle;
+                shutter(cage,6,376,100-3*n);
+                shutter(cage,7,376,100+3*n);
             }
-        }
-        else if(phase==Phase::Rope){
+            if(phase==Phase::Rope){
+                drawTile(484);
+                if(tick>=2*cycle)drawTile(485);
+            }
+        }else if(phase==Phase::Rope||phase==Phase::Notice||(phase==Phase::Panels&&tick<panelsStart)){
             drawTile(480);drawTile(479);
-            if(tick<21)shutter(steel,8,376,100-4*tick);
-        }
-        else if(phase>=Phase::Door&&!leaving()){
+            if(phase==Phase::Rope&&tick<ropeEnd)shutter(steel,8,376,100-4*((tick-ropeStart)/cycle));
+            if(phase==Phase::Panels)drawTile(482);
+        }else if(phase>=Phase::Panels&&!leaving()){
             drawTile(481);
             if(phase==Phase::Join&&join==JoinStep::Close&&tick<cycle)drawTile(483);
             if(animation.birdWait)drawTile(animation.birdImage());
             birdDoor.render(s,0,255,false);
-            if(phase==Phase::Door&&tick<13){
-                shutter(steel,9,376-4*tick,100);
-                shutter(steel,10,376+4*tick,100);
+            if(phase==Phase::Panels){
+                int n=(tick-panelsStart)/cycle;
+                shutter(steel,9,376-4*n,100);
+                shutter(steel,10,376+4*n,100);
             }
         }else drawTile(487);
         if(doorOpen)drawTile(477);

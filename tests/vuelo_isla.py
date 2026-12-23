@@ -31,7 +31,7 @@ def flight():
     with Image.open(assets/'sprites/0083.png') as sheet:
         for step,(y,scale) in enumerate(zip(altitudes,scales)):
             canvas=sea.copy()
-            c=costume['frames'][frames[(step//5)%len(frames)]]
+            c=costume['frames'][frames[step%len(frames)]]
             for (dx,dy),p in pixels(sheet,c,164-100,y,scale):
                 if 0<=dy<144 and 0<=dx<128:
                     canvas[dy*128+dx]=palette[costume['palette'][p]]
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
     print('Fotogramas del vuelo',steps,flush=True)
     assert len(steps)>=5 and steps==sorted(set(steps)),(steps,errors)
     assert steps[0]<6 and steps[-1]>=15,steps
-    assert {step//5%2 for step in steps}=={0,1},steps
+    assert {step%2 for step in steps}=={0,1},steps
     page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso' && playing()",
                            timeout=6000)
     page.keyboard.press('Escape')

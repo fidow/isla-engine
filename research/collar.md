@@ -1,5 +1,7 @@
 # El collar y la cubierta del barco fantasma
 
+[Medidas de los ojos, la entrega del collar y el cambio de traje](fidelidad/finales.md#laberinto-y-guía). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
+
 Evidencias de los archivos extraídos en src/salas. El hito 40 cubre el diálogo, permiso y equipamiento. El hito 41 añade el efecto de SC_0138, el embarque y la huida. La duración del efecto y el movimiento de los actores son aproximados.
 
 ## Conversación
@@ -15,9 +17,9 @@ Evidencias de los archivos extraídos en src/salas. El hito 40 cubre el diálogo
 - LF_0070/RO/OC_0746.sc, 006F–0082. Se espera a SC_0108, se inicia SC_0172 y se entra en 77 por 818. La entrada no exige llevar el collar.
 - LF_0077/RO/EN.sc, 0070 y SC_0075.sc, 0047–0055 y 026E–027B. Al llegar desde 70 se ejecuta SC_0075. Con el bit 357 se inicia SC_0138 y SC_0069. Sin él se produce el encuentro con la tripulación y el retorno por 748 a (114,111) en la sala 70. El bit 435 diferencia el primer encuentro de los posteriores. El bit 317 de EN afecta al nombre de la puerta 803.
 
-En LF_0086, EN inicia el primer plano a 320 × 200. LS_0200 y LS_0201 combinan las capas 873–877 y 878–882. La entrega pasa de la mirada 4 a la 2 y añade la capa 883. Los tiempos y el movimiento inicial son aproximados.
+En LF_0086, EN inicia el primer plano a 320 × 200. LS_0200 y LS_0201 combinan las capas 873–877 y 878–882. La entrega pasa de la mirada 4 a la 2 y añade la capa 883. La [prueba de las miradas](tiempos_cuevas.py) compara LS 200 y LS 201 en 3.240 pasos y mide dos órdenes de entrega.
 
-Las pruebas de tests/debug.cpp y tests/laberinto.py cubren las siguientes acciones. Hay que probar ambas vías de negociación, salir y reanudar, guardar con permiso y sin equipar, y embarcar con y sin collar.
+Las pruebas de tests/debug.cpp y tests/laberinto.py cubren las siguientes acciones. Se prueban ambas vías de negociación, salir y reanudar, guardar con permiso y sin equipar, y embarcar con y sin collar.
 
 ## Desglose de la llegada
 
@@ -26,7 +28,7 @@ Las pruebas de tests/debug.cpp y tests/laberinto.py cubren las siguientes accion
 - Sin collar, 0055–00BE. Se camina a (319,135) y al superar y=130 hacia (368,140). Al cruzar x=320 se detienen el sonido y los guiones de la tripulación. Se espera al actor y a la cámara antes de hablar.
 - 00C4–023C. Solo la primera visita ofrece las cuatro excusas. Todas confluyen en LS_0207, que repite el grito durante la huida hacia (319,125). No hay una respuesta correcta para superar este encuentro.
 
-## Puertas de la cubierta que quedan por conectar
+## Puertas de la cubierta
 
 | Cubierta 77 | Interior | Retorno documentado |
 | --- | --- | --- |
@@ -41,6 +43,6 @@ La sala 72 ya existe como Location::Ship para las escenas narrativas. La visita 
 ## Inspección y orientación (0.60.0)
 
 - En 25, OC311 00C6–01D2 distingue el objeto en la mano, el uso en la sala 39 y la inspección fuera de 39. SC100 muestra la sala 86 con el guion de entrada SC63. La vista se cierra con una pulsación o Esc. Se conserva la escena y EX devuelve el espacio inferior a la interfaz. LS200 sortea cinco destinos y esperas de hasta 50 unidades. LS201 recorre las capas 873–877 y 878–882 en ambos sentidos. La vista sin conversación se mantiene hasta recibir entrada.
-- En 39, EN 008D lanza LS212. Tras 30 unidades y una espera de ejecución, el guion espera a que la variable 273 sea distinta de 4. Si el bit 426 sigue activo y 545 está a cero, marca 545 y examina el objeto. SC107 0145–014F comparte esa marca al sacar el navegante dentro del laberinto. El motor calcula la orientación con la ruta y aproxima la espera inicial con 16 pasos a 30 Hz.
+- En 39, EN 008D lanza LS212. Tras 30 unidades y una espera de ejecución, el guion espera a que la variable 273 sea distinta de 4. Si el bit 426 sigue activo y 545 está a cero, marca 545 y examina el objeto. SC107 0145–014F comparte esa marca al sacar el navegante dentro del laberinto. El motor calcula la orientación con la ruta y espera 21 pasos a 30 Hz antes de comprobar el rumbo.
 - En 65, LS200 espera a que X sea menor de 900 y a que acabe el paseo. En 70, LS200 espera directamente el final del movimiento. En ambos casos se esperan 60 unidades antes de SC108. Las zonas 8, 9 y 12 del acantilado impiden sacar o guardar el navegante mediante SC107 y SC108. El destino de depuración Lava 6 sigue preparado con el objeto en la mano para probar el diálogo y el collar.
-- En el poblado, SC107 0158–020A comprueba el bit 425 y muestra dos frases solo la primera vez. Suena el efecto 22 una vez en 01C1 y cinco en el bucle de 01DC. Se conserva el texto final. Los tiempos se aproximan a 30 Hz. Quedan por cotejar el ritmo y la postura en las salas exteriores, el cambio de traje al sacar o guardar el objeto, la mezcla de los sonidos y las restricciones de otros trajes.
+- En el poblado, SC107 0158–020A comprueba el bit 425 y muestra dos frases solo la primera vez. Suena el efecto 22 una vez en 01C1 y cinco en el bucle de 01DC. Se conserva el texto final. Se midieron el inicio de los seis efectos, las posturas y las esperas del traje al sacar y guardar el objeto. La prueba no mide la mezcla de sonido ni el rechazo con otro traje.

@@ -6,6 +6,8 @@ namespace isla {
 struct RoomWalk {
     WalkCycle approach;
     AreaPath trail;
+    // ActorOps cambia los límites. El tramo ya iniciado conserva su vector.
+    Point speed{8,2};
     bool moving(const Actor& hero)const{return !hero.path.empty()||approach.turnTicks;}
     int area(const Actor& hero,const Room& room)const{
         return trail.current>=0?trail.current:nearest(room.map,hero.pos).area;
@@ -33,7 +35,7 @@ struct RoomWalk {
             return;
         }
         hero.path=trail.plan(map,hero.pos,finish);
-        approach.redirect(hero,facing,false);
+        approach.redirect(hero,facing,false,speed);
         hero.tick=hero.pose=0;
     }
     void step(Actor& hero,const Room& room){
@@ -50,7 +52,7 @@ struct RoomWalk {
             trail.advance(map,hero.pos,hero.path.size());
             if(trail.current<0)trail.current=nearest(map,hero.pos).area;
             return room.actorScale(map.areas.at(trail.current),hero.pos.y);
-        });
+        },speed,[&]{return trail.current<0?0:map.areas.at(trail.current).flags;});
         // Un tramo corto ya llegó en el ciclo anterior. Pasar a reposo
         // no constituye otro paso dentro de la zona de destino.
         if(settling&&hero.path.empty())trail.legs.clear();

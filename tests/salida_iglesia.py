@@ -101,7 +101,7 @@ with sync_playwright() as pw:
     before=page.evaluate('crossing.splice(0)')
     assert before and not any(before),before
     page.keyboard.press('Escape')
-    page.wait_for_timeout(2100)
+    page.wait_for_timeout(2800)
     frames=page.evaluate('()=>{clearInterval(timer);return crossing}')
     steps=[p for p in frames if p]
     print('LS 203, posiciones y fotogramas',list(dict.fromkeys(map(tuple,steps))),flush=True)
@@ -110,7 +110,7 @@ with sync_playwright() as pw:
     assert len({x for x,_ in steps})>=4 and len({n for _,n in steps})>=2,steps
     assert not any(frames[-5:]),frames[-5:]
 
-    # Conservar ambos movimientos durante los diez pasos del plano lejano
+    # Conservar ambos movimientos durante los diez ciclos del plano lejano
     # y el corte al altar, incluso si Chromium omite un fotograma.
     page.evaluate("""({rooms,back,front})=>{
         const source=document.querySelector('canvas'), sample=document.createElement('canvas');
@@ -148,7 +148,7 @@ with sync_playwright() as pw:
     page.keyboard.press('4')
     page.wait_for_timeout(220)
     page.keyboard.press('Escape')
-    page.wait_for_timeout(1800)
+    page.wait_for_timeout(2950)
     walk=page.evaluate('()=>{clearInterval(timer);return walk}')
     church=[(face,h[3]) for room,face,h,g in walk if room==78]
     altar=[(h,g) for room,face,h,g in walk if room==45]

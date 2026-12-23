@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/core/random.hpp"
+#include "engine/navigation/stride.hpp"
 #include "engine/animation/actor.hpp"
 #include "recursos.hpp"
 
@@ -10,8 +11,10 @@ struct Firefly {
     int speed=6,ticks=0;
     Glow glow=Glow::Hidden;
     bool initial=true;
-    Point start;
-    int elapsed=0,duration=0;
+    isla::Stride leg;
+    int elapsed=0;
+    // Si la primera zancada basta, getActorMoving sigue activo un ciclo.
+    bool finished()const{return elapsed>=10||(elapsed!=1&&pos==goal);}
     void light(Glow next,int steps){glow=next;ticks=steps;}
     // LS 202. La espera cerca de Guybrush no detiene el desplazamiento.
     void blink(Point hero){
@@ -33,39 +36,38 @@ struct Firefly {
 class Fireflies {
     // Generador independiente de los diálogos y los encuentros.
     unsigned seed=0;
+    int phase=0;
     int random(int maximum){
         return isla::drawSeeded(seed,maximum+1);
     }
     void aim(Firefly& f){
-        f.start=f.pos;
-        f.goal={2*random(160),60+random(60)};
         f.speed=6+random(3);
-        int distance=std::max(std::abs(f.goal.x-f.pos.x),std::abs(f.goal.y-f.pos.y));
-        f.duration=std::max(1,(2*distance+f.speed-1)/f.speed);
+        f.goal={2*random(160),60+random(60)};
+        f.leg.begin(f.pos,f.goal,{f.speed,f.speed});
         f.elapsed=0;
     }
 public:
     std::array<Firefly,2> insects{};
     void enter(int room){
-        seed=unsigned(room);
+        seed=unsigned(room);phase=0;
         for(auto& f:insects){
             f=Firefly{};
             f.pos={2*random(160),40+random(100)};
-            f.ticks=(random(60)+1)/2;
-            if(!f.ticks){f.initial=false;f.light(Glow::Bright,6);}
+            // LS 202 se reanuda al bajar de cero, incluso para delayVariable(0).
+            f.ticks=ScriptClock::delay(random(60))/ScriptClock::cycles(1);
             aim(f);
         }
     }
     void step(Point hero){
-        // LS 201. Las dos rutas son libres y cambian cada diez pasos como máximo.
+        // LS 201 y 202 comparten el ciclo de guion. El destello toma la
+        // distancia antes de la marcha, incluso mientras espera cerca del héroe.
+        if(++phase<ScriptClock::cycles(1))return;
+        phase=0;
         for(auto& f:insects){
-            if(f.elapsed>=f.duration||f.elapsed>=10)aim(f);
-            ++f.elapsed;
-            auto travel=[&](int origin,int end){
-                return origin+int(std::round(double(end-origin)*f.elapsed/f.duration));
-            };
-            f.pos={travel(f.start.x,f.goal.x),travel(f.start.y,f.goal.y)};
+            if(f.finished())aim(f);
             f.blink(hero);
+            f.pos=f.leg.advance(f.pos);
+            ++f.elapsed;
         }
     }
     void draw(Screen& screen)const{

@@ -7,6 +7,9 @@
     "\"¡Cuándo ices la vela, los cuatro vientos soplarán a toda vela hacia Stans!\"",
     "(AVISO: Contiene potente imán que podría interferir con el equipo de navegación.)"
   ],
+  "compassHere": ["Apunta hacia Stan's."],
+  "compassIsland": ["No estoy seguro, pero creo que apunta hacia Mêlée Island™."],
+  "burnCard": ["Voy a echarlo todo."],
   "vacation": [
     "\"¡He vendido un barco! ¿Puedes creerlo?",
     "¡Me voy a tomar unas largas vacaciones para gastar el dinero de un pringado! ¡Arrivederci!\"",

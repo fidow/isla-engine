@@ -100,8 +100,8 @@ def verify():
             expected.append(f'delay({delay});')
             encoded += b'\x2e' + delay.to_bytes(3, 'little')
         require(instructions == expected and raw[start:end] == encoded, ('pose', pose))
-        elapsed += count * 3 + delay // 2
-    require(starts == [0, 78, 96, 117, 177, 189] and elapsed == 219, 'pasos SC91')
+        elapsed += count * 3 + (3 * (delay // 6 + 1) if delay else 0)
+    require(starts == [0, 78, 96, 117, 180, 192] and elapsed == 225, 'pasos SC91')
 
     _, opening = read(12, 'LS_0200', {'0000': '= 151', '0005': 'drawObject(Local[0],255,255)',
                                       '000C': 'breakHere()', '000D': 'Local[0]++', '0010': '> 156'})
@@ -141,7 +141,7 @@ def verify():
     read(81, 'SC_0089', {'0009': 'loadRoom(81)', '0EC6': 'loadRoom(28)'})
     read(25, 'SC_0137', {'0140': 'loadRoom(86)', '0C26': 'loadRoom(0)'})
     print('SC91 y capas OI 150-156 verificadas. Poses en', starts, 'regreso en', elapsed,
-          'apertura en', elapsed+15, 'fin en', elapsed+15+6*3)
+          'apertura en', elapsed+18, 'fin en', elapsed+18+6*3)
 
 
 if __name__ == '__main__':
