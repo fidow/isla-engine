@@ -118,10 +118,11 @@ static void checkTables(Pilot& pilot){
     auto& g=*world;
     auto& s=g.screen;
     s.detail=&pilot;s.palette=bar::palette;s.mask=bar::foreground;
-    // Las botas deben continuar hasta el propio borde diagonal del tablero
-    // con pantalones visibles en todas las filas, también durante el brindis.
+    // Las dos piernas del jefe azul caen a lados opuestos de la pata.
+    // Medirlas por separado para que una no compense la ausencia de la otra.
     struct Band {int first,last,up,down;};
-    constexpr Band bands[]={{1525,1618,467,531},{1645,1761,486,523},{1795,1901,468,507}};
+    constexpr Band bands[]={{1563,1616,478,532},{1642,1684,502,526},
+                            {1702,1761,486,523},{1795,1901,468,507}};
     for(int left:{256,320}){
         s.camera=left;
         auto show=[&]{
@@ -130,19 +131,34 @@ static void checkTables(Pilot& pilot){
         };
         show();pilot.present(s);
         auto empty=pilot.pixels;
+        auto changed=[&](int x,int y){
+            int idx=y*Pilot::width+x-left*4;
+            return pilot.pixels[idx]!=empty[idx];
+        };
+        auto checkLegs=[&]{
+            for(auto b:bands)for(int y=b.up;y<b.down;++y){
+                int count=0;
+                for(int x=b.first;x<b.last;++x)count+=changed(x,y);
+                CHECK(count>=10);
+            }
+            // La rodilla toca el canto inclinado y la otra bota asoma
+            // justo bajo el listón. No pintar sobre los dos soportes.
+            CHECK(changed(1576,477)&&changed(1650,501));
+            for(auto b:{Band{1542,1563,455,508},Band{1616,1642,490,537},Band{1642,1684,486,497}})
+                for(int y=b.up;y<b.down;++y)for(int x=b.first;x<b.last;++x)
+                    CHECK(!changed(x,y));
+        };
         // Medidas del tablero vacío de 0028 en coordenadas HD de sala.
         // La mano y su sombra deben quedar a la misma distancia del
         // borde posterior en las cuatro posturas y en ambas cámaras.
-        for(int frame:{0,10,3,17}){
+        // Los fotogramas 2 y 6 cambian el apoyo de los pies sin cambiar el torso.
+        for(int frame:{0,2,6,10,3,17}){
             show();
             std::array<int,16> layers{};
             layers.fill(frame);
             CHECK(pilot.actor(s,bar::leaders.atlas,layers,g.town.pirates.pos,false,255,0,0));
             pilot.present(s);
-            auto changed=[&](int x,int y){
-                int idx=y*Pilot::width+x-left*4;
-                return pilot.pixels[idx]!=empty[idx];
-            };
+            checkLegs();
             int previous=0;
             for(Point rear:{Point{1598,431},Point{1726,420},Point{1850,409}}){
                 int bottom=0;
@@ -161,23 +177,12 @@ static void checkTables(Pilot& pilot){
         for(int pose:{0,6,9,13,16,19,21}){
             g.town.pirates.pose=pose;
             show();g.town.pirates.render(s,0,255,0);pilot.present(s);
-            for(auto b:bands){
-                for(int y=b.up;y<b.down;++y){
-                    int changed=0;
-                    for(int x=b.first;x<b.last;++x){
-                        int i=y*Pilot::width+x-left*4;
-                        changed+=pilot.pixels[i]!=empty[i];
-                    }
-                    CHECK(changed>=10);
-                }
-            }
+            checkLegs();
             // Ni la superficie del tablón ni las patas en primer plano
             // se pueden pintar con los colores de unos pantalones.
-            for(auto b:{Band{1605,1780,449,470},Band{1619,1640,492,533},Band{1945,1964,457,497}})
-                for(int y=b.up;y<b.down;++y)for(int x=b.first;x<b.last;++x){
-                    int i=y*Pilot::width+x-left*4;
-                    CHECK(pilot.pixels[i]==empty[i]);
-                }
+            for(auto b:{Band{1605,1780,449,470},Band{1945,1964,457,497}})
+                for(int y=b.up;y<b.down;++y)for(int x=b.first;x<b.last;++x)
+                    CHECK(!changed(x,y));
         }
     }
 }

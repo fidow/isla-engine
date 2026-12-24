@@ -256,13 +256,18 @@ class Pilot final:public isla::detail::Canvas {
         blit(s,rider[frame],seat[frame],frame==5,255,top,0,rim);
     }
 
+    // Las patas delanteras de la mesa tapan tanto los pies como sus sombras.
+    static bool tablePost(int x){
+        return (x>=1616&&x<1642)||(x>=1944&&x<1965);
+    }
+
     // Sombra corta en la línea de apoyo, por debajo de las suelas y del
     // taburete. Se recorta en coordenadas de sala para no saltar al mover la cámara.
     void contact(const Screen& s,Point floor,int top,int radius){
         int cx=floor.x*scale+2,base=(floor.y+1)*scale+top*scale-1;
         for(int dy=-3;dy<=3;++dy)for(int dx=-radius;dx<=radius;++dx){
             int worldX=cx+dx,x=worldX-s.camera*scale,y=base+dy;
-            if(x<0||x>=width||y<0||y>=height||(worldX>=1618&&worldX<1641))continue;
+            if(x<0||x>=width||y<0||y>=height||tablePost(worldX))continue;
             int shade=120-120*dx*dx/(radius*radius)-9*dy*dy;
             if(shade<=0)continue;
             auto& c=pixels[y*width+x];
@@ -307,7 +312,7 @@ class Pilot final:public isla::detail::Canvas {
         // los gestos de cara y torso a las cuatro imágenes de cada jefe.
         struct Pair {Sheet nearBoot,farBoot;Point nearAt,farAt;};
         constexpr Pair poses[]={
-            {{115,41,72,386,574,213,22,0,14},{115,44,674,382,1194,213,18,0,12},{-46,1},{-30,-1}},
+            {{115,41,72,386,574,213,19,0,11},{115,44,674,382,1194,213,17,0,10},{-44,1},{-26,-1}},
             {{115,453,70,785,574,619,20,0,13},{115,454,674,785,1194,619,18,0,12},{-8,0},{2,-4}},
             {{115,867,72,1202,575,1035,19,0,13},{115,861,676,1203,1194,1032,18,0,12},{23,-6},{33,-7}}
         };
@@ -325,10 +330,14 @@ class Pilot final:public isla::detail::Canvas {
         // El tablero y las dos patas delanteras ocultan primero el muslo
         // y después la caña. La segunda bota recibe menos luz.
         auto leg=[&](Sheet sprite,Point at,int light){
-            auto shade=[light](Color color,int,int,int x,int y)->Color{
+            auto shade=[light,seat](Color color,int,int,int x,int y)->Color{
                 int edge=493-(x<1608?(1608-x)*44/74:(x-1608)*44/376);
-                if(y<edge||(x>=1618&&x<1641)||(x>=1944&&x<1965))return 0;
-                return dim(color,std::min(light,74+3*(y-edge)));
+                // En la esquina del jefe azul se ven el canto lateral y,
+                // a la derecha de la pata, el listón bajo el tablero.
+                if(seat==0)edge+=x<1608?2:11;
+                if(y<edge||tablePost(x))return 0;
+                int shadeLevel=seat==0?50+4*(y-edge):74+3*(y-edge);
+                return dim(color,std::min(light,shadeLevel));
             };
             Point foot{pos.x+at.x,pos.y+at.y};
             // La sombra se limita a la suela, sin incluir el margen de la celda.
@@ -336,7 +345,7 @@ class Pilot final:public isla::detail::Canvas {
             blit(s,sprite,foot,false,size,top,depth,shade);
         };
         leg(pair.farBoot,pair.farAt,144);
-        leg(pair.nearBoot,pair.nearAt,182);
+        leg(pair.nearBoot,pair.nearAt,seat==0?154:182);
     }
 public:
     isla::audio::TavernTrack band;
