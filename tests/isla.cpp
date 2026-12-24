@@ -89,6 +89,59 @@ static void checkClearingFlags(Coast& game){
     }
     CHECK(seenTop==15&&seenSide==15&&game.screen.camera==0);
 }
+static void crackApproach(bool trace){
+    auto approach=[&](Point goal,int expected,Point end){
+        auto visit=debug::create(debug::destinations[debug::JungleStart]);
+        auto& hero=visit->hero;
+        CHECK((hero.pos==Point{149,136}&&hero.facing==Front));
+        visit->draw();
+        visit->click(goal);
+        CHECK(visit->landing.pending==32&&visit->landing.atlas.entryWalk);
+        int tick=0;
+        while(visit->location==Location::Jungle&&tick<300){
+            auto pos=hero.pos;
+            auto facing=hero.facing;
+            visit->step();++tick;
+            if(tick%3){
+                CHECK(visit->location==Location::Jungle&&hero.pos==pos&&hero.facing==facing);
+            }else if(trace){
+                if(visit->location==Location::Jungle)
+                    std::cout<<hero.pos.x<<' '<<hero.pos.y<<' '<<int(hero.facing)<<' ';
+                else{
+                    auto p=visit->landing.gap.entrance;
+                    std::cout<<p.x<<' '<<p.y<<" -1\n";
+                }
+            }
+        }
+        CHECK(visit->location==Location::Crack&&!visit->landing.atlas.entryWalk);
+        if(trace)end=visit->landing.gap.entrance;
+        else CHECK(tick==expected&&visit->landing.gap.entrance==end);
+        auto copy=loadGame(saveGame(*visit));
+        CHECK(copy&&copy->landing.gap.entrance==end);
+        copy->click({16,137});
+        for(int i=0;i<180&&copy->location==Location::Crack;++i)copy->step();
+        CHECK(copy->location==Location::Jungle&&copy->hero.pos==end);
+    };
+    if(trace){
+        Point goal;
+        while(std::cin>>goal.x>>goal.y)approach(goal,0,{});
+        return;
+    }
+    approach({148,100},27,{144,100});
+    approach({130,102},27,{130,102});
+    approach({158,92},111,{158,92});
+    auto visit=debug::create(debug::destinations[debug::JungleStart]);
+    visit->click({148,100});
+    for(int i=0;i<4;++i)visit->step();
+    CHECK((visit->hero.pos==Point{149,132}&&visit->hero.facing==Right&&saveGame(*visit).empty()));
+    visit->click({148,100});
+    visit->step();visit->step();
+    CHECK((visit->hero.pos==Point{149,128}&&visit->hero.facing==Back));
+    visit->click({126,119});
+    CHECK(!visit->landing.pending&&!visit->landing.atlas.entryWalk);
+    for(int i=0;i<90;++i)visit->step();
+    CHECK((visit->location==Location::Jungle&&visit->hero.pos==Point{126,119}));
+}
 static void checkCrackEntrance(){
     auto visit=debug::create(debug::destinations[debug::JungleStart]);
     CHECK(visit&&visit->location==Location::Jungle);
@@ -2068,6 +2121,7 @@ static void cuartoActo(){
     for(int roomId:{59,43,32,83})std::cout<<Finale::venue(roomId).camera()<<'\n';
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--camino-grieta"){crackApproach(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--voces-isla"){islandSpeechTiming();islandSpeechSamples();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--mapa-mono"){checkTinySave();monkeyMapSave();checkMonkeyRoutes(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--temblor"){checkIslandShake(true);return 0;}
@@ -2096,6 +2150,7 @@ int main(int argc,char** argv){
     checkHandle(false);
     if(argc==2&&std::string_view(argv[1])=="--reloj-meathook"){houseClock(true);return 0;}
     houseClock(false);
+    crackApproach(false);
     checkCrackEntrance();
     checkIslandList();
     checkIslandOrder();

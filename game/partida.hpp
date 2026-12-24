@@ -242,6 +242,8 @@ inline std::string saveGame(const Coast& game){
         if(nav.collarExplained)out<<" RETURNEDCOLLAR";
         out<<" GHOST "<<atlas.ghosts.caught<<' '<<atlas.ghosts.open;
         out<<" CARGO "<<atlas.cargo.feather<<' '<<atlas.cargo.tickles<<' '<<atlas.cargo.jug;
+        if(game.location==Location::Bunks&&atlas.cargo.tickles<2)
+            out<<" BUNKCLOCK "<<int(atlas.cargo.bunkPhase)<<' '<<atlas.cargo.bunkTicks;
         auto& magnet=atlas.magnet;
         out<<" MAGNET "<<magnet.key<<' '<<magnet.unlocked<<' '<<magnet.hatch<<' '<<magnet.fed<<' '<<magnet.grease;
         auto& deck=atlas.ghosts;
@@ -1181,6 +1183,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                             if(!(in>>tag>>cargo.feather>>cargo.tickles>>cargo.jug)||tag!="CARGO"||
                                                !cargo.valid()||(cargo.feather&&!nav.allowed()))return {};
                                             in>>std::ws;
+                                            if(!in.eof()&&in.peek()=='B'){
+                                                int phase,ticks;
+                                                if(room!=73||!(in>>tag>>phase>>ticks)||tag!="BUNKCLOCK"||
+                                                   !cargo.restoreBunks(phase,ticks))return {};
+                                                in>>std::ws;
+                                            }else if(room==73&&cargo.tickles<2&&pos.x<120){
+                                                // Las partidas antiguas ocultaban ambos objetos en este lado.
+                                                cargo.restoreBunks(cargo.Tucked,cargo.poll);
+                                            }
                                             if(!in.eof()){
                                                 auto& a=atlas.magnet;
                                                 if(!(in>>tag>>a.key>>a.unlocked>>a.hatch>>a.fed>>a.grease)||tag!="MAGNET"

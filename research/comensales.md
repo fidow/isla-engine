@@ -17,13 +17,35 @@ LS 210 espera a la cámara y sortea un número entre 0 y el máximo, ambos inclu
 
 Cada grupo ocupa un mismo rectángulo en sus tres imágenes. LS 208 dibuja dos veces seguidas el último cuadro al invertir el sentido. LS 209 consulta en 000B el estado del objeto base. Si está activo recorre las tres imágenes hacia delante y deja la tercera visible. Al elegir de nuevo ese grupo, la base está inactiva y se recorre la secuencia inversa. La postura de cada grupo se conserva entre sorteos.
 
-En `game/rooms/pueblo.hpp`, `Town::Diners` mantiene las nueve posturas. El motor usa el modo rápido y reinicia las posturas al entrar. La espera equivale a 12–21 pasos a 30 Hz, con redondeo hacia arriba. El sorteo y la espera de cámara no se han cotejado en ejecución con la copia DOS.
+En [Town::Diners](../game/rooms/pueblo.hpp) el motor usa el modo rápido y reinicia las nueve posturas al entrar. LS 210 ejecuta `delayVariable`. Una demora de 24–42 unidades ocupa de 5 a 8 ciclos, es decir, de 15 a 24 pasos a 30 Hz. Con el contador a cero todavía se espera un ciclo. Si está pendiente un desplazamiento al vencer el plazo, LS 210 conserva la postura alcanzada y espera antes de sortear la siguiente mesa y su demora.
 
 ## Animaciones independientes
 
-- LS 200 sortea una imagen de fuego entre 325 y 327 en cada paso.
+- LS 200 sortea una imagen de fuego entre 325 y 327 en cada ciclo de tres pasos. La espera de cámara de los comensales tampoco detiene el fuego.
 - LS 206 combina 335–340 con 370–372. Las dos series se dibujan en el mismo paso y la segunda se repite dos veces por vuelta de la primera.
-- LS 207 alterna 369 durante 60 unidades y 368 durante 120. El listado espera a la cámara y termina tras cien vueltas. El motor presenta la secuencia de forma cíclica.
+- LS 207 comprueba la cámara antes de mostrar 369 durante 11 ciclos y 368 durante 21. Una vez que se inicia la vuelta, el cambio de postura se ejecuta aunque la cámara se mueva. Tras cien vueltas el pirata de la izquierda se queda en 368. LS 210 continúa eligiendo mesas.
+
+## Cámara y final de LS 207
+
+**Comparación directa y corrección.** [La sonda de reloj](reloj_comensales.py) ejecuta LS 207 y LS 210 de los discos en el intérprete local y coteja cada ciclo con [la prueba de taberna](../tests/taberna.cpp). Se corrigieron los sorteos que se adelantaban durante el desplazamiento, la espera de cada vuelta y la repetición indefinida del pirata. `WaitForCamera` compara franjas de ocho píxeles. Con el borde izquierdo en 104 y el destino en 111 la cámara ya está en la franja correcta. Al fijar 112 todavía tiene que esperar.
+
+| Entrada durante 3.300 ciclos | Fin de LS 207 | Pares de sorteos de LS 210 |
+|---|---:|---:|
+| Cámara fija | 3.200 | 537 |
+| Desplazamiento en los ciclos 0–3 y 10–48 | 3.217 | 530 |
+
+En la segunda ejecución 369 aparece en el ciclo 4. El pirata vuelve a 368 en el 15, durante el desplazamiento. La vuelta siguiente espera desde el 36 hasta el 49. En las dos trazas coinciden los objetos 368/369, los ciclos del sorteo y sus resultados. Se ejercitan las nueve mesas y las diecinueve demoras.
+
+**Alcance.** La sonda omite la copia de las imágenes y el despacho de LS 208/209. Aísla LS 210 con los mismos dos registros aleatorios en el original y en C++. Durante la partida, el motor obtiene las cifras de la semilla compartida de la taberna. El orden de los sorteos de todos los guiones en una partida real queda fuera de esta comparación. La prueba funcional verifica el consumo de esa semilla con la cámara desplazándose y con el bar vacío, el paneo de la conversación con el perro y las imágenes que llega a dibujar el motor.
+
+Para reproducir el contraste en Windows desde una consola de herramientas de Visual Studio, con Unicorn y los discos locales instalados, se puede compilar únicamente la prueba de taberna.
+
+```powershell
+python -B tools/recursos.py build/recursos.hpp
+cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Ibuild /I. /Fo:build/taberna.obj /Fe:build/taberna.exe tests/taberna.cpp /link /STACK:8388608
+build/taberna.exe
+python -B research/reloj_comensales.py build/taberna.exe
+```
 
 ## Cuándo cambia de mesa el cocinero
 

@@ -110,7 +110,9 @@ struct Landing {
     Dialogue text;
     Actor animal{monkey,{90,90},Right,{}};
     Actor guest{castaway,{90,90},Right,{}};
-    bool busy()const{return beforeReply()||atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.blockedTicks||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||!text.empty()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
+    // El guardado exige reposo. SC 3 ya acepta órdenes con texto visible.
+    bool busy()const{return !text.empty()||controlsBusy();}
+    bool controlsBusy()const{return beforeReply()||atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.visitor.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.wedding.busy()||atlas.home.active()||atlas.magnet.busy()||atlas.cargo.busy()||atlas.ghosts.busy()||atlas.navigatorTalk.portrait||atlas.caves.pan||atlas.caves.blockedTicks||atlas.caves.handlingGuide()||atlas.gate.busy()||atlas.tribe.busy()||atlas.peak.busy()||gap.busy()||stage!=Free||text.blocksInput()||pending!=0||visit.locked()||visit.offer!=GroveVisit::None;}
     void say(std::string key){
         for(auto& page:lines.at(key))text.say(Voice::Other,page);
     }
@@ -164,7 +166,7 @@ struct Landing {
     }
     void click(Point p,bool secondary,Actor& hero,Actions& actions,int camera,Location where){
         if(beforeReply())return;
-        if(!text.empty()){text.advance();return;}
+        if(text.blocksInput()){text.advance();return;}
         if(atlas.shot.busy()||atlas.fortBusy()||atlas.water.busy()||atlas.art.busy()||atlas.telescope.busy()||atlas.magnet.busy()||atlas.ghosts.busy()||atlas.cargo.busy())return;
         if(stage==Buried&&p.x>=0){enter(Rise);return;}
         if(stage!=Free||p.x<0)return;
@@ -178,6 +180,20 @@ struct Landing {
         if(where==Location::Grove){visit.click(p,secondary,hero,actions,text,pending);return;}
         if(mapRegion(where)){
             auto obj=atlas.hit(where,p,gap);
+            bool walking=where==Location::Jungle&&!gap.rowing;
+            bool monkey=walking&&visit.fed<5&&visit.onMap(p,hero);
+            // LF 2, LS 203 y SC 33. La grieta tiene la clase 138. El destino
+            // es el punto pulsado, ajustado al suelo a velocidad (4,4).
+            if(walking&&!monkey&&!obj)for(auto& hole:jungle::scene.objects){
+                if(hole.id!=32||!hole.contains(p))continue;
+                auto& motion=atlas.entryWalk;
+                if(!motion)motion.emplace().reset(hero,jungle::scene);
+                motion->speed={4,4};
+                motion->go(hero,atlas.terrain(where),p);
+                pending=32;
+                return;
+            }
+            if(walking)atlas.cancelEntry(hero);
             if(obj||where!=Location::Jungle){
                 Point dest=obj&&!atlas.edge(obj->id)?obj->approach:p;
                 if(atlas.walk(hero,where,dest)&&obj)pending=obj->id;
@@ -189,10 +205,10 @@ struct Landing {
                 }
                 gap.row(hero,p);return;
             }
-            if(visit.fed<5&&visit.onMap(p,hero)){
+            if(monkey){
                 pending=2;GroveVisit::mapWalk(hero,p);return;
             }
-            for(auto& obj:jungle::scene.objects)if((obj.id==26||obj.id==27||obj.id==32)&&obj.contains(p)){
+            for(auto& obj:jungle::scene.objects)if((obj.id==26||obj.id==27)&&obj.contains(p)){
                 pending=obj.id;GroveVisit::mapWalk(hero,obj.approach);return;
             }
             GroveVisit::mapWalk(hero,p);return;
@@ -496,6 +512,7 @@ struct Landing {
     }
     void step(Actor& hero,Location& where,bool mode4=false){
         bool wasMoving=!hero.path.empty();
+        atlas.cargo.stepBunks(where,hero.pos.x);
         measureSpeech(hero,where);
         advanceScene(hero,where,mode4);
         measureSpeech(hero,where);
@@ -632,7 +649,10 @@ struct Landing {
                 else if(mapRegion(where)){
                     // SC 33, 114 y 115. La orden hacia un objeto se cancela al pulsar terreno libre.
                     const int speed=pending?4:1;
-                    hero.stepGrid(speed);
+                    if(where==Location::Jungle&&pending==32&&atlas.entryWalk){
+                        atlas.entryWalk->step(hero,jungle::scene,atlas.terrain(where));
+                        if(!atlas.entryWalk->moving(hero))atlas.cancelEntry(hero);
+                    }else hero.stepGrid(speed);
                     if(tick%isla::ScriptClock::cycles(1)==0&&atlas.nearFort(where,hero.pos)){
                         pending=selectedItem=0;
                         atlas.enter(hero,where,Location::Fort,Atlas::Foot,{225,127},visit);
@@ -732,9 +752,8 @@ struct Landing {
         };
         if(stage==Free){
             hero.render(s,0,scale(hero.pos),false,!text.empty());
-            if(text.empty()){
-                actions.draw(s,hit(actions.cursor,s.camera));
-            }else s.actorSpeech(text.current().text,hero.pos,15);
+            if(!text.blocksInput())actions.draw(s,hit(actions.cursor,s.camera));
+            if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
             return;
         }
         sandActor(hero.pos).render(s,0,255,false);

@@ -234,6 +234,59 @@ static int checkChestMotion(bool trace=false){
     CHECK(!g.talk.pages.empty()&&g.talk.pages.current().text==lines.at("jewels").front());
     return 0;
 }
+// OC 83. Cronometrar desde la primera impresión, con avance natural, clic y Escape.
+static int checkChestPickup(bool trace=false){
+    for(int manual:{0,1,2}){
+        auto visit=debug::create(debug::destinations[debug::Key]);
+        CHECK(visit&&visit->location==Location::Cabin);
+        auto& g=*visit;
+        auto& stock=g.supplies;
+        stock.cupboard=stock.moved=stock.open=true;
+        g.cargoList=true;
+        for(int i=0;i<50;++i)g.key('a');
+        int original=g.cargoScroll;
+        g.draw();g.key('l');g.click({150,121});
+        for(int i=0;i<150&&!stock.paper;++i)g.step();
+        CHECK((g.hero.pos==isla::Point{156,123}&&g.hero.facing==isla::Front));
+        CHECK(stock.paper&&!stock.hasCinnamon()&&g.cabin.page==3);
+        auto& pages=g.talk.pages;
+        CHECK(!pages.empty()&&pages.current().text==lines.at("paper").front());
+        if(manual==1)g.click({80,45});
+        if(manual==2)g.skip();
+        int clear=manual?0:72,gesture=clear+3,second=gesture+12;
+        for(int t=0;t<=second+66;++t){
+            if(t)g.step();
+            if(t==gesture){
+                g.key('q');g.click({14,130});g.skip();
+                CHECK(g.hero.path.empty()&&!g.pending);
+            }
+            bool both=t>=second;
+            auto entries=g.inventorySlots();
+            CHECK(entries.size()==6&&g.cargoScroll==original+1+int(both));
+            CHECK(entries[5-int(both)].id==91&&(!both||entries.back().id==904));
+            CHECK(stock.hasCinnamon()==both&&stock.busy()==!both);
+            CHECK(g.hero.pose==(t>=gesture&&!both?11:0));
+            int left=t<clear?clear-t:both?second+66-t:0;
+            CHECK(pages.empty()==!left);
+            if(left){
+                CHECK(pages.current().text==lines.at(both?"cinnamon":"paper").front());
+                CHECK(pages.current().duration==left);
+            }
+            if(t<second+66)CHECK(saveGame(g).empty());
+            if(trace&&!manual&&t%3==0)
+                std::cout<<t<<' '<<entries.back().id<<' '<<(g.hero.pose?g.hero.pose:3)<<' '<<left<<'\n';
+        }
+        auto saved=saveGame(g);
+        CHECK(saved.ends_with(" @CARGO "+std::to_string(g.cargoScroll)+" 2 91 904\n"));
+        auto restored=loadGame(saved);
+        CHECK(restored&&restored->supplies.hasCinnamon()&&saveGame(*restored)==saved);
+        restored->key('l');restored->click({150,121});restored->step();
+        CHECK(!restored->talk.pages.empty()&&restored->talk.pages.current().text==lines.at("noLoot").front());
+        restored->skip();
+        CHECK(saveGame(*restored)==saved);
+    }
+    return 0;
+}
 static int checkCabinLoot(){
     auto visit=debug::create(debug::destinations[debug::Key]);
     CHECK(visit&&visit->location==Location::Cabin);
@@ -283,8 +336,9 @@ static void traceCabin(){
     Supplies stock;
     stock.pantry=stock.cereal=stock.prize=stock.identified=true;
     stock.cupboard=stock.moved=stock.open=true;
-    for(bool taken:{false,true}){
-        stock.paper=taken;
+    for(int count:{0,1,2}){
+        stock.paper=count>0;
+        stock.chestDelay=count==1?stock.chestGesture:0;
         surface.background(room.background,0);
         stock.draw(surface,Location::Cabin,0);
         for(int i=0;i<320*144;++i)std::cout<<surface.pixels[i]<<' ';
@@ -839,7 +893,8 @@ int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--camarote"){traceCabin();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--baul")return checkChestMotion(true);
     if(argc==2&&std::string_view(argv[1])=="--motin")return checkArrival(true);
-    if(checkCabinLoot()||checkChestMotion()||checkArrival())return 1;
+    if(argc==2&&std::string_view(argv[1])=="--botin")return checkChestPickup(true);
+    if(checkChestPickup()||checkCabinLoot()||checkChestMotion()||checkArrival())return 1;
     if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints()||checkPotPetal()||checkForwarding())return 1;
     Supplies stock;
     {

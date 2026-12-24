@@ -52,7 +52,11 @@ La secuencia se deduce de los listados de las salas 7, 8, 14 y 19. Los desplazam
 | 14, OC 179 | 01FB y 0203 | El fuego devuelve 951 a su propietario o lo incorpora por primera vez. |
 | 8, OC 94 y 19, OC 265 | 0041 y 006C–0070 | La pólvora 105 sale del inventario al cargar el cañón. Tomar otra porción vuelve a añadirla. |
 
-El motor compara los identificadores antes y después de cada acción. Los objetos que permanecen en la bolsa conservan su posición. La cocina muestra el premio al terminar de masticar y lo sitúa inmediatamente después de la caja. El papel y la canela se incorporan en el mismo paso del motor, todavía sin la espera intermedia del guion.
+El motor compara los identificadores antes y después de cada acción. Los objetos que permanecen en la bolsa conservan su posición. La cocina muestra el premio al terminar de masticar y lo sitúa inmediatamente después de la caja.
+
+**Corregido y contrastado con el original.** Al mirar el baúl abierto, [OC 83](fidelidad/mar.md#camarote-tras-registrar-el-baúl) incorpora el papel al imprimir la primera frase. A velocidad inicial, el texto termina en el paso 72. La espera de 00B7 se resuelve en el 75 y comienza el gesto 11. Tras la demora de 20 unidades se recupera la pose 3 y entra la canela en el paso 87 con la segunda frase. El inventario se desplaza una fila con cada recogida.
+
+La [sonda del camarote](camarote_vga.py) coteja 52 muestras de la secuencia con `prueba_sopa --botin`. La [prueba del motor](../tests/sopa.cpp) también adelanta el primer aviso mediante clic o Escape, intenta cambiar de sala durante el gesto y verifica que el guardado queda bloqueado hasta que termina el diálogo. Al volver a cargar, 91 precede a 904 y mirar de nuevo muestra el baúl vacío.
 
 El sufijo opcional `@CARGO posición cantidad ids…` de ISLA 23 guarda solo las nuevas recogidas que siguen presentes a bordo. La posición −1 indica la vista por páginas. Las demás posiciones son desplazamientos de la lista desde cero. El lector comprueba los límites, la propiedad y las repeticiones. En partidas antiguas sin historial, la lista parte del orden de las páginas. El orden de tierra se conserva mediante [@MELEEORDER](#orden-de-recogida-en-mêlée).
 

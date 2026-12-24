@@ -265,7 +265,7 @@ struct PlazaGate {
         if(!text.empty()&&text.current().voice==Voice::Other&&l==L::Plaza&&latched)
             s.actorSpeech(text.current().text,plaza::approach149,15);
         else if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
-        else if(!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},tribe),
+        if(!text.blocksInput()&&!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},tribe),
             l==L::HellHall?ActionColors{4,4,4,14,12}:ActionColors{});
     }
 };

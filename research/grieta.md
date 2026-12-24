@@ -31,8 +31,24 @@ OC 252 en 001E–0038 exige una zona de paso de 0 a 4 para regresar al punto de 
 
 `python -B research/grieta.py` coteja EN, EX, el texto de `playa.json`, las zonas de LS 200, los dos recorridos de LS 201 y LS 203 y los enlaces de OC 32 y OC 252 con los discos de la copia local. El control es estático y no certifica que un paso del motor dure lo mismo que una cesión del intérprete.
 
+## Camino a la grieta en el mapa sur
+
+**Corregido y comparado.** Al pulsar OC 32 en LF 2, Isla iba siempre al punto de aproximación del objeto. Con la posición de F8 (149,136), un clic en (148,100) hacía un rodeo por (89,75) y dejaba el regreso en (151,98) tras 34 pasos. En el directorio 0O, 32 tiene la clase 10. En la rama de clase 138 de SC 33 se ordena caminar hasta el punto pulsado. El guion SC 114 fija velocidad (4,4). [Landing](../game/cinematics/playa.hpp) usa [RoomWalk](../engine/animation/room_walk.hpp) en ese trayecto y entrega las coordenadas reales a `CrackPuzzle`.
+
+| Clic en el mapa | Posición que guarda OC 32 | Ciclos de marcha | Pasos en Isla |
+|---|---|---:|---:|
+| (148,100) | (144,100) | 9 | 27 |
+| (130,102) | (130,102) | 9 | 27 |
+| (158,92) | (158,92) | 37 | 111 |
+
+Para repetirlo, ejecutar `python -B research/ruta_grieta.py build/isla-windows-x64/Release/prueba_isla.exe` con los datos locales y el binario de [isla.cpp](../tests/isla.cpp). [La sonda](ruta_grieta.py) carga la sala y los objetos de los discos, comprueba el bloque BX y ejecuta la selección 4980 en los 48 × 24 puntos. Se fija al actor en (149,136), zona 8, mirando al frente. Tras preparar el objeto seleccionado se enlazan EN 00F3–0106, la orden de velocidad, SC 33 en 0033–0046 y las lecturas de OC 32 en 001E–0027. Se ejecuta B81C entre consultas de `WaitForActor`.
+
+Coinciden los 1.152 clics, las posiciones en 26.947 ciclos y los 682 destinos distintos. En los ciclos anteriores a la llegada también se compara la orientación. Al pasar a LF 18 la prueba usa la posición de regreso porque la orientación ya es la de entrada a la nueva sala. La copia se ejecuta por tramos enlazados. Quedan fuera el tiempo de carga de LF 18, la prioridad de un clic que también alcance al mono y las entradas desde otros puntos. La marcha libre y la navegación en barca usan rutas distintas en el motor.
+
+**Pruebas del motor.** El modo `--camino-grieta` guarda en la grieta, carga y vuelve a pie al punto de entrada en cada caso. La prueba sin argumentos comprueba además la repetición del clic durante la marcha, la cancelación al señalar el suelo y el bloqueo del guardado en marcha. Los dos recorridos de [partida completa](../tests/recorrido.cpp) entraron por OC 32, recuperaron los remos y continuaron hasta ambos finales.
+
 ## Alcance
 
-En el mapa sur el motor separa las zonas terrestres 0 a 8 y las acuáticas 9 a 17. Para los desplazamientos de un píxel por paso, [MapGrid](../engine/navigation/grid.hpp) busca una ruta corta dentro de la máscara transitable. No reproduce necesariamente el recorrido exacto del intérprete antiguo.
+El motor separa las zonas terrestres 0 a 8 y las acuáticas 9 a 17 del mapa sur. [MapGrid](../engine/navigation/grid.hpp) sigue disponible para otras rutas. El contraste anterior corresponde al viaje a pie hacia OC 32.
 
 Las cuerdas se recogen por separado en la charca (LF 40, OC 582, 0052) y el fuerte (LF 80, OC 842, 0044). Los accesos de depuración preparan ambas cuerdas y respetan las que ya se han colocado. El cronómetro compara las ocho ramas de escalada. Las paletas se han cotejado hasta el puerto VGA, sin captura de monitor.

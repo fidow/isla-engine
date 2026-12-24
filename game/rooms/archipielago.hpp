@@ -562,8 +562,8 @@ struct Atlas {
         }
         if(l==L::Summit)shot.shakeScreen(s,tick);
         if(peak.busy()||((shot.busy()||art.busy())&&text.empty()))return;
-        if(text.empty())actions.draw(s,obj);
-        else s.actorSpeech(text.current().text,hero.pos,15);
+        if(!text.blocksInput())actions.draw(s,obj);
+        if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
     }
 };
 }

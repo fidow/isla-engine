@@ -46,6 +46,68 @@ def reload_cabin(vm):
     return fresh
 
 
+def pickup_timing():
+    """Cronometra OC 83 desde el primer texto. Intercepta las salidas a inventario y traje."""
+    from cartelas_pueblo import clean, frame
+    from reloj_pueblo import Clock, DS
+
+    code=script(7,'OC_0083')
+    require(code[0x8b:0x90]==bytes.fromhex('40 01 02 00 ff'), 'secuencia en modo 2')
+    require(code[0xb2:0xb9]==bytes.fromhex('1a 13 82 01 00 ae 02'), 'bit 531 y espera')
+    v=clean()
+    frame(v,2)
+    v.w(0x7762,255)
+    v.w(0x1ff6,1)
+    v.run(0xa4e,0xa54)
+
+    class Chest(Clock):
+        newest=0
+        pose=3
+        def dispatch(self,uc,*args):
+            pc=self.word(0x6f5a)-1
+            if pc in (0x90,0xc5):
+                require(code[pc:pc+2]==b'\xd8\x0f',('protagonista',pc))
+                v.w(0x536c,43)
+                v.w(0x4ec2,0xffff)
+                raw=code[pc+2:code.index(0,pc+2)]
+                _,units,_=v.draw(raw,156,43,15,center=True)
+                self.w(0x5978,units)
+                self.cpu.mem_write(DS+0x4ddd,b'\1')
+                self.w(0x7736,255)
+            elif pc==0xb7:
+                return  # Ejecutar la espera de mensaje del original.
+            elif pc in (0xaf,0xdf):
+                require(code[pc]==0x50,('recogida',pc))
+                self.newest=int.from_bytes(code[pc+1:pc+3],'little')
+            elif pc in (0xb9,0xc1):
+                require(code[pc:pc+3]==b'\x91\x01\0',('gesto',pc))
+                self.pose=code[pc+3]
+            super().dispatch(uc,*args)
+
+        def sample(self):
+            return self.tick*3,self.newest,self.pose,3*((self.word(0x5978)+5)//6)
+
+    c=Chest(7,'OC_0083',0x90)
+    require(c.scripts[83]==code,'OC 83')
+    c.end={(83,0xe2)}
+    events=[]
+    while not c.done and c.tick<100:
+        c.cycle()
+        events.append(c.sample())
+    # El segundo mensaje sigue viéndose tras endCutscene. Solo avanza su contador.
+    while c.word(0x5978) and c.tick<100:
+        c.tick+=1
+        c.w(0x2ed0,24)
+        c.run(0x3e8,0x42f)
+        events.append(c.sample())
+    require([c.at(83,pc) for pc in (0xaf,0xb9,0xbd,0xc1,0xc5,0xdf,0xe2)]==
+            [[0],[25],[25],[29],[29],[29],[29]],'momentos del baúl')
+    require(len(events)==52 and events[0]==(0,91,3,72) and events[29]==(87,904,3,66)
+            and events[-1]==(153,904,3,0),'frases y entrega')
+    print('OC 83 · papel en 0 · gesto 11 en 75 · canela y reposo en 87 · fin de texto en 153')
+    return events
+
+
 def compare():
     vm=Room(7)
     require(vm.pos(91)==vm.pos(904)==(8,8), 'posición')
@@ -76,13 +138,18 @@ def compare():
     fresh=reload_cabin(vm)
     require(fresh.draw()==both and blit(fresh)==both[0], 'volver tras quemar el papel')
     print('LF 7 · OI 91 y 904 · 64 píxeles de índice 69 en A000 · dos planos intactos')
-    return before+both
+    return before+paper+both
 
 
 if __name__=='__main__':
     expected=compare()
+    timing=pickup_timing()
     if len(sys.argv)>1:
+        trace=subprocess.check_output([sys.argv[1],'--botin'],text=True)
+        actual=[tuple(map(int,line.split())) for line in trace.splitlines()]
+        require(actual==timing,'momento de las dos recogidas, gesto y texto')
+        print('Isla Engine · 52 muestras de OC 83 coincidentes')
         trace=subprocess.check_output([sys.argv[1],'--camarote'])
         actual=tuple(bytes(map(int,line.split())) for line in trace.splitlines())
         require(actual==expected, 'fondo y dos planos del camarote en Isla Engine')
-        print('Isla Engine · 2 estados de 46 080 índices y 2 × 5 760 bytes de planos coincidentes')
+        print('Isla Engine · 3 estados de 46 080 índices y 2 × 5 760 bytes de planos coincidentes')

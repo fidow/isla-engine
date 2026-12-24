@@ -838,9 +838,9 @@ struct Catacombs {
         if(!text.empty()){
             if(text.current().voice==Voice::Player)s.actorSpeech(text.current().text,hero.pos,15);
             else s.fixedSpeech(text.current().text,speechCenter(hero.pos,s.camera,text.current()),hero.pos.y-30,6);
-        }else{
-            actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gone),{4,4,4,14,12});
         }
+        if(!text.blocksInput())
+            actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gone),{4,4,4,14,12});
     }
     void hint(Screen& s,Point from)const{
         int step=nextStep(from);

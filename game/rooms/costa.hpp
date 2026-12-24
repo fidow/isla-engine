@@ -104,7 +104,7 @@ class Coast : public Mirador {
         if(dest!=Location::Dock)plunge.theme={};
         if(dest!=location&&town.traffic.started())town.traffic.reset();
         if(dest==Location::Street){town.resetCall();town.ratHover=false;town.ratScan=0;}
-        if(dest==Location::Bar)town.diners={};
+        if(dest==Location::Bar){town.diners={};town.pirates.tick=0;}
         if(dest==Location::Bar&&previousRoom!=Location::Kitchen){
             if(barTalk.memory.allTrials())service.reset(0,0);
             else service.start(town);
@@ -317,9 +317,9 @@ class Coast : public Mirador {
     }
     void reject(Verb verb,bool bird=false){
         if(verb==Verb::Walk)return;
-        clearSentence();
         if(bird)refusal(talk.pages,"parrot");
         else refusal(talk.pages,verb);
+        clearSentence();
     }
     void respond(const char* key,Voice voice=Voice::Player){
         for(const auto& page:replies::lines.at(key))talk.pages.say(voice,page);
@@ -663,7 +663,8 @@ class Coast : public Mirador {
                     else if(supplies.paper)narrateShip("noLoot");
                     else{
                         supplies.paper=true;cabin.page=3;
-                        narrateShip("paper");narrateShip("cinnamon");
+                        supplies.chestDelay=ScriptClock::cycles(1)+supplies.chestGesture;
+                        narrateShip("paper");
                     }
                 }
                 break;
@@ -982,8 +983,8 @@ class Coast : public Mirador {
         inspectIslandRow(item.row,secondary);
     }
     bool islandListKey(char code){
-        if(!islandInventory()||!landing.text.empty()||
-           (landing.busy()&&!landing.atlas.tribe.offering()))return false;
+        if(!islandInventory()||landing.text.blocksInput()||
+           (landing.controlsBusy()&&!landing.atlas.tribe.offering()))return false;
         if(code=='q'||code=='a'){scrollIsland(code=='q'?-1:1);return true;}
         if(islandList&&code>='1'&&code<='6'){chooseIsland(code-'1',false);return true;}
         return false;
@@ -1301,7 +1302,7 @@ class Coast : public Mirador {
                                 yard.card?U"tarjeta de visita":U"",vendor.owns?U"mapa":U""};
         if(page==3)return {supplies.cereal?U"cereal":U"",
             supplies.prize?departure::lines.at(supplies.identified?"keyName":"prize").front():U"",
-            supplies.paper?U"trozo de papel":U"",supplies.paper?U"palos de canela":U"",shop.mintBought?U"pastillas de menta":U""};
+            supplies.paper?U"trozo de papel":U"",supplies.hasCinnamon()?U"palos de canela":U"",shop.mintBought?U"pastillas de menta":U""};
         if(page==4)return {supplies.pan?U"cacerola":U"",supplies.flag&&!stew.added[departure::Stew::Flag]?U"Bandera Pirata":U"",
                               supplies.wine?U"buen vino":U"",stew.portion?U"pólvora":U"",
                               supplies.holdRope?departure::lines.at("holdRopeName").at(supplies.cuts):U""};
@@ -3104,7 +3105,7 @@ public:
         supplies.reading=false;supplies.recipeBlack=0;
     }
     void handleKey(char code){
-        if(mutiny.staging())return;
+        if(mutiny.staging()||supplies.chestDelay)return;
         if(dockPasser.active())return;
         if(crossing.busy())return;
         // SC 63 delega el teclado a SC 4. Las teclas del inventario
@@ -3179,7 +3180,7 @@ public:
                 if(code>='1'&&code<='4')landing.atlas.tribe.choose(code-'1',landing.text);
                 return;
             }
-            if(!landing.atlas.gate.busy()&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.text.empty())for(auto& b:verbs)if(b.key==code){
+            if(!landing.atlas.gate.busy()&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&!landing.text.blocksInput())for(auto& b:verbs)if(b.key==code){
                 landing.gap.selected=0;
                 landing.selectedItem=0;landing.visit.offer=departure::GroveVisit::None;actions.selected=b.verb;
             }
@@ -3240,7 +3241,7 @@ public:
             return;
         }
         if(town.busy()||location==Location::Ship)return;
-        if(inIntro()||location==Location::Chapter||location==Location::Island||pole.moving()||!talk.pages.empty())return;
+        if(inIntro()||location==Location::Chapter||location==Location::Island||pole.moving()||talk.pages.blocksInput())return;
         if(talk.active()){
             if(code>='1'&&code<='9')talk.select(code-'1',training.record.scriptRandom);
         }else if(aboard()&&(code=='q'||code=='a'))scrollCargo(code=='q'?-1:1);
@@ -3249,13 +3250,20 @@ public:
         else if(townList&&townInventory()&&code>='1'&&code<='6')chooseTown(code-'1',false);
         else for(auto& btn:verbs)if(btn.key==code){selectVerb(btn.verb);}
     }
+    int barCameraGoal()const{
+        if(barTalk.active()&&barTalk.guest==tavern::Guest::Dog&&barTalk.dogPan)return 80;
+        return hero.pos.x<320?0:320;
+    }
+    void tickTown(){
+        town.tick(location,screen.camera,barCameraGoal(),barTalk.memory.allTrials());
+    }
     void updateBarPose(){
         town.pirates.pose=barTalk.guest==tavern::Guest::Leaders&&!barTalk.pages.empty()?barTalk.pages.current().pose:0;
         if(!barTalk.active())screen.camera=hero.pos.x<320?0:320;
     }
     void skip(){trackInventory([&]{handleSkip();});}
     void handleSkip(){
-        if(mutiny.staging()){talk.pages.advance();return;}
+        if(mutiny.staging()||supplies.chestDelay){talk.pages.advance();return;}
         if(dockPasser.active())return;
         if(readingDocument()){closeDocument();return;}
         if(shop.door.active()||(location==Location::Fortune&&voodoo.locked()))return;
@@ -3345,7 +3353,7 @@ public:
         if(!pending&&!landing.pending)actions.issued.clear();
     }
     void handleClick(Point p,bool secondary){
-        if(mutiny.staging()){talk.pages.advance();return;}
+        if(mutiny.staging()||supplies.chestDelay){talk.pages.advance();return;}
         if(dockPasser.active())return;
         if(readingDocument()){closeDocument();return;}
         if(shop.door.active()||(location==Location::Fortune&&voodoo.locked()))return;
@@ -3447,11 +3455,11 @@ public:
                     if(c.contains(p.y))landing.atlas.tribe.choose(c.index,landing.text);
                 return;
             }
-            if(!mapRegion(location)&&!landing.busy()&&
+            if(!mapRegion(location)&&!landing.controlsBusy()&&
                ((islandList&&!weddingRoom(location)&&p.y>=152&&p.x>=149)||
                 (p.y>=153&&Actions::hit(p)<0)))inspectIsland(p,secondary);
-            else if(p.y<144&&p.x>=0&&p.y>=0&&!secondary&&!mapRegion(location)&&!landing.busy()&&darkLook(actions.selected))return;
-            else if(p.y<144&&!mapRegion(location)&&!landing.busy()){
+            else if(p.y<144&&p.x>=0&&p.y>=0&&!secondary&&!mapRegion(location)&&!landing.controlsBusy()&&darkLook(actions.selected))return;
+            else if(p.y<144&&!mapRegion(location)&&!landing.controlsBusy()){
                 auto phrase=islandActions();
                 landing.click(p,secondary,hero,actions,screen.camera,location);
                 if(landing.pending){
@@ -3562,7 +3570,7 @@ public:
         if(location==Location::Ship){(showHideout?hideout.remaining:interlude.remaining)=0;return;}
         if(inIntro()){Mirador::click(p);return;}
         if(location==Location::Chapter){enterDock();return;}
-        if(!talk.pages.empty()){talk.advance(training.record.scriptRandom);return;}
+        if(talk.pages.blocksInput()){talk.advance(training.record.scriptRandom);return;}
         if(talk.active()){
             if(secondary){talk.cancel();return;}
             for(const auto& c:choices())if(c.contains(p.y)){talk.select(c.index,training.record.scriptRandom);return;}
@@ -3995,6 +4003,20 @@ public:
             }
             return;
         }
+        if(supplies.chestDelay&&talk.pages.empty()){
+            // OC 83, 00B7–00DF. Esperar un ciclo tras el borrado del mensaje.
+            if(supplies.chestDelay==1){
+                auto before=shipPickups();
+                supplies.chestDelay=0;
+                hero.pose=hero.tick=0;
+                narrateShip("cinnamon");
+                updateCargo(before);
+            }else if(--supplies.chestDelay<=supplies.chestGesture){
+                hero.pose=11;
+                hero.tick=(supplies.chestGesture-supplies.chestDelay)/ScriptClock::cycles(1)*5;
+            }
+            return;
+        }
         if(supplies.carryingBox){
             if(supplies.carryStep(hero))narrateShip("jewels");
             return;
@@ -4173,7 +4195,7 @@ public:
                 else service.waitForService(town,true,true);
             }
             barTalk.step(&training.record.scriptRandom);
-            if(!barTalk.portrait())town.tick(location);
+            if(!barTalk.portrait())tickTown();
             updateBarPose();
             if(barTalk.guest==tavern::Guest::Dog&&barTalk.dogPan){
                 if(barTalk.tick%3==0)screen.camera+=std::clamp(80-screen.camera,-8,8);
@@ -4191,7 +4213,7 @@ public:
             }
             return;
         }
-        town.tick(location);
+        tickTown();
         if(location==Location::Bar&&service.crossing){
             service.player.step(hero,bar::scene,Service::doorFloor());
             if(hero.path.empty())arrive(Location::Kitchen,galley::approach894,galley::approach894);
@@ -4317,7 +4339,7 @@ public:
             if(hero.pos.x<228)circusDiscovered=true;
             screen.camera+=std::clamp(clearingCamera-screen.camera,-6,6);
         }else if(location==Location::Shipyard||location==Location::Foyer||location==Location::Master||location==Location::Bar){
-            int goal=location==Location::Bar?(hero.pos.x<320?0:320):std::clamp(hero.pos.x-160,0,room().background.width-320);
+            int goal=location==Location::Bar?barCameraGoal():std::clamp(hero.pos.x-160,0,room().background.width-320);
             screen.camera+=std::clamp(goal-screen.camera,-6,6);
             if(location==Location::Shipyard&&yard.waitCoins&&yard.machineReady(screen.camera,hero.pos.x)){
                 yard.waitCoins=false;
@@ -4406,7 +4428,7 @@ public:
             int chosen=islandSelection();
             auto panel=islandActions(bag,chosen);
             landing.draw(screen,hero,panel,location);
-            if(!landing.beforeReply()&&!landing.atlas.shot.busy()&&!landing.atlas.water.busy()&&!landing.atlas.fortBusy()&&!landing.atlas.visitor.busy()&&!landing.atlas.art.busy()&&!landing.atlas.telescope.busy()&&location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&landing.text.empty()){
+            if(!landing.beforeReply()&&!landing.atlas.shot.busy()&&!landing.atlas.water.busy()&&!landing.atlas.fortBusy()&&!landing.atlas.visitor.busy()&&!landing.atlas.art.busy()&&!landing.atlas.telescope.busy()&&location!=Location::Altar&&location!=Location::LastYard&&landing.atlas.wedding.phase==departure::Wedding::Free&&!landing.atlas.home.active()&&!landing.atlas.magnet.busy()&&!landing.atlas.cargo.busy()&&!landing.atlas.ghosts.busy()&&!landing.atlas.navigatorTalk.portrait&&!mapRegion(location)&&!landing.atlas.caves.pan&&!landing.atlas.caves.handlingGuide()&&!landing.atlas.gate.busy()&&(!landing.atlas.tribe.busy()||landing.atlas.tribe.offering())&&!landing.atlas.peak.busy()&&!landing.gap.busy()&&!landing.visit.locked()&&landing.stage==departure::Landing::Free&&!landing.text.blocksInput()){
                 bool cave=departure::CaveLighting::underground(location);
                 if(!weddingRoom(location)){
                     screen.label(islandList?U"Páginas":U"Lista",{2,189},cave?12:14);

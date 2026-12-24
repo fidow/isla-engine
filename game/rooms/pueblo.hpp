@@ -182,10 +182,11 @@ struct Town {
             return;
         }
     }
-    // LS 204, 208–210. Las cuatro mesas de clase 6 alternan sus extremos.
+    // LS 204 y 207–210. Las cuatro mesas de clase 6 alternan sus extremos.
     struct Diners {
         std::array<int,9> poses{};
-        int seat=0,frame=0,wait=1,direction=0;
+        int seat=0,frame=6,wait=0,direction=0;
+        int pirate=368,turns=0,pirateWait=0;
         static bool alternating(int i){return i==1||i==3||i==5||i==8;}
         void begin(int index,int ticks){
             seat=index;wait=ticks;frame=0;
@@ -198,20 +199,39 @@ struct Town {
             }else if(frame<6)poses[seat]=cycle[frame];
             if(frame<6)++frame;
         }
+        // LS 207 y 210 consultan la franja de destino solo al comenzar una
+        // vuelta. El desplazamiento no suspende los retardos ni LS 208/209.
+        template<class Draw> void step(int camera,int target,Draw&& draw){
+            constexpr int cycle=ScriptClock::cycles(1);
+            bool ready=camera/isla::FollowCamera::strip==target/isla::FollowCamera::strip;
+            if(pirateWait>0)--pirateWait;
+            if(!pirateWait){
+                if(pirate==369){
+                    pirate=368;
+                    pirateWait=ScriptClock::delay(120)/cycle;
+                }else if(ready&&turns<100){
+                    ++turns;
+                    pirate=369;
+                    pirateWait=ScriptClock::delay(60)/cycle;
+                }
+            }
+            if(wait>0)--wait;
+            if(!wait&&ready){
+                int index=draw(9);
+                begin(index,ScriptClock::delay(24+draw(19))/cycle);
+            }
+            advance();
+        }
     } diners;
     int fire=325,lightsWait=300;
     std::array<bool,10> lights{};
-    void tick(Location location){
+    void tick(Location location,int camera=0,int target=0,bool deserted=false){
         if(location==Location::Bar){
             pirates.step();
-            // LS 200, 206 y 208–210 avanzan por ciclo de guion.
+            // LS 200 sigue activo incluso en el bar vacío.
             if((pirates.tick-1)%ScriptClock::cycles(1))return;
             fire=325+random(3);
-            if(--diners.wait<=0){
-                int seat=random(9);
-                diners.begin(seat,ScriptClock::delay(24+random(19))/ScriptClock::cycles(1));
-            }
-            diners.advance();
+            if(!deserted)diners.step(camera,target,[this](int n){return random(n);});
         }else if(location==Location::Street){
             citizen.step();gang.step();
             if(--lightsWait<=0){
@@ -231,8 +251,7 @@ struct Town {
         int cycle=std::max(0,pirates.tick-1)/ScriptClock::cycles(1);
         draw(335+cycle%6);
         draw(370+cycle%3);
-        constexpr int first=ScriptClock::delay(60),second=ScriptClock::delay(120);
-        draw(std::max(0,pirates.tick-1)%(first+second)<first?369:368);
+        draw(diners.pirate);
     }
     void streetObjects(Screen& screen)const{
         auto draw=[&](int id){tile(screen,street::scene,street::tiles,id);};

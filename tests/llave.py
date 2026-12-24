@@ -64,11 +64,22 @@ with sync_playwright() as pw:
                    for p,c in ink.items()),message
 
     jump(4)
+    tap(104,165)
+    idle=snapshot(canvas).crop((0,144,320,152))
+    assert sum(count for count,rgb in idle.getcolors() if rgb!=(0,0,0))==56
+    look=idle.tobytes()
     key('u')
     tap(165,156)  # Calavera
     tap(278,58)   # Oreja
     page.wait_for_timeout(600)
     dialogue(snap('llave-calavera',debug=True),'Eso no parece funcionar.',367)
+    # SC 3 termina antes que la voz. SC 4 acepta otro verbo con la misma
+    # línea de orden que en reposo y mantiene el mensaje del rechazo.
+    tap(104,165)
+    after=snapshot(canvas)
+    dialogue(after,'Eso no parece funcionar.',367)
+    assert crop(after,(0,144,320,152))==look
+    after.save(root/'build/debug-llave-mirar.png')
     key('Escape')
     key('u')
     tap(165,182)  # Llave

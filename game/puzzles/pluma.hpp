@@ -16,6 +16,50 @@ struct FeatherPuzzle {
     int work=0,fanfare=0;
     bool hammering()const{return work>2*pause&&work<=workLength;}
     int tickles=0,animation=0,chicken=0;
+    // LF 73, LS 201. El guion continúa mientras Guybrush anda o habla.
+    enum BunkPhase { Watching,Tucked,Stretching,Settling };
+    static constexpr int breath=Clock::cycles(12),stretch=Clock::cycles(8),poll=Clock::delay(120),settle=Clock::delay(60);
+    BunkPhase bunkPhase=Watching;
+    int bunkTicks=breath;
+    bool restoreBunks(int phase,int ticks){
+        constexpr int limits[]={breath,stretch+poll,stretch,settle};
+        if(tickles==2||phase<Watching||phase>Settling||ticks<1||ticks>limits[phase])return false;
+        bunkPhase=BunkPhase(phase);bunkTicks=ticks;
+        return true;
+    }
+    void stepBunks(L room,int x){
+        if(room!=L::Bunks||tickles==2){bunkPhase=Watching;bunkTicks=breath;return;}
+        --bunkTicks;
+        if(bunkPhase==Watching ? bunkTicks%cycle!=0 : bunkTicks>0)return;
+        switch(bunkPhase){
+        case Watching:
+            if(x<120){bunkPhase=Tucked;bunkTicks=stretch+poll;}
+            else if(!bunkTicks)bunkTicks=breath;
+            break;
+        case Tucked:
+            if(x>120){bunkPhase=Stretching;bunkTicks=stretch;}
+            else bunkTicks=poll;
+            break;
+        case Stretching:bunkPhase=Settling;bunkTicks=settle;break;
+        case Settling:bunkPhase=Watching;bunkTicks=breath;break;
+        }
+    }
+    int bunkOverlay()const{
+        if(animation||tickles==2||bunkPhase==Watching)return 0;
+        return bunkPhase==Tucked?7:9;
+    }
+    int bunkFrame(int tick)const{
+        if(animation)return (Clock::cycles(tickles?20:10)-animation)/cycle*5;
+        if(tickles==2)return tick;
+        if(bunkPhase==Watching)return (breath-bunkTicks)/cycle*5;
+        int age=bunkPhase==Tucked?stretch+poll-bunkTicks:bunkPhase==Stretching?stretch-bunkTicks:stretch;
+        return age/cycle*5;
+    }
+    Actor bunkActor(int tick)const{
+        // La pose 6 de EN desactiva la capa 1. Las poses 7 y 9 no la modifican.
+        int pose=animation?(tickles?11:10):tickles==2?13:6;
+        return Actor{sleeper,{96,60},Front,{},bunkFrame(tick),pose};
+    }
     static bool here(L l){return l==L::Bunks||l==L::Hull;}
     bool busy()const{return animation>0||work>0||fanfare>0;}
     bool valid()const{return tickles>=0&&tickles<=2&&(!tickles||feather)&&(!jug||tickles==2);}
@@ -25,11 +69,11 @@ struct FeatherPuzzle {
         auto& map=findRoom(int(next))->map;
         h.pos=(here(next)?scriptFloor(map,at):nearest(map,at)).point;
     }
-    const Hotspot* hit(L l,Point p,bool near)const{
+    const Hotspot* hit(L l,Point p)const{
         for(auto& o:findRoom(int(l))->objects){
             if(!o.contains(p))continue;
             if(o.id==762&&(tickles!=2||jug))continue;
-            if((o.id==764||o.id==765)&&(tickles==2||near))continue;
+            if((o.id==764||o.id==765)&&(tickles==2||bunkPhase==Tucked||bunkPhase==Stretching))continue;
             if(o.id==780&&feather)continue;
             if(o.id==783||o.id>784)continue;
             return &o;
@@ -37,7 +81,7 @@ struct FeatherPuzzle {
         return nullptr;
     }
     void click(Point p,L l,bool secondary,Actor& h,Actions& actions,int& pending,Verb& order,int& item){
-        auto o=hit(l,p,h.pos.x<120);
+        auto o=hit(l,p);
         order=actions.selected;actions.selected=Verb::Walk;
         if(!o||order!=Verb::Use)item=0;
         if(o){
@@ -127,9 +171,7 @@ struct FeatherPuzzle {
             s.tile(pic,origin,0);
         };
         if(l==L::Bunks){
-            int pose=animation?(tickles?11:10):tickles==2?13:h.pos.x<120?7:6;
-            int frame=animation?(Clock::cycles(tickles?20:10)-animation)/cycle*5:tick;
-            Actor{sleeper,{96,60},Front,{},frame,pose}.render(s,0,255,false);
+            bunkActor(tick).render(s,0,255,false,false,nullptr,bunkOverlay());
             if(tickles==2&&!jug)layer(762);
         }else{
             for(int row=0;row<2;++row)if(auto id=ambient.animal(row))layer(id);
@@ -148,8 +190,10 @@ struct FeatherPuzzle {
             constexpr Point birds[]={{174,111},{185,123},{213,115}};
             auto p=birds[chicken-777];
             s.fixedSpeech(lines.at("hullCluck")[(Clock::cycles(7)-animation)/cycle],p.x-s.camera,p.y,11);
-        }else if(!d.empty())s.actorSpeech(d.current().text,h.pos,15);
-        else if(!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},h.pos.x<120));
+        }else{
+            if(!d.empty())s.actorSpeech(d.current().text,h.pos,15);
+            if(!d.blocksInput()&&!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y}));
+        }
     }
 };
 }

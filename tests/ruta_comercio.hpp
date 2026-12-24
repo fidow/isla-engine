@@ -151,6 +151,54 @@ static void checkCursorOrders(){
     CHECK(!gym->training.doorOpen&&gym->suggestedVerb(713)==Verb::Open);
     gym->key('o');door();door();
     CHECK(gym->location==Location::Gym&&gym->suggestedVerb(592)==Verb::Close);
+    // OC 592 rechaza Cerrar vía SC 3. La frase no consume el siguiente verbo.
+    gym->click({135,73},true);
+    for(int t=0;t<120&&gym->talk.pages.empty();++t)gym->step();
+    auto& pages=gym->talk.pages;
+    CHECK(!pages.empty()&&pages.current().text==replies::lines.at("other").front());
+    CHECK(!gym->pending&&gym->actions.issued.empty()&&gym->actions.selected==Verb::Walk);
+    CHECK(gym->food.selected==-1&&gym->food.usingItem==-1&&!gym->spadeSelected&&saveGame(*gym).empty());
+    int duration=pages.current().duration;
+    gym->click({104,165});
+    CHECK(gym->actions.selected==Verb::Look&&!pages.empty()&&pages.current().duration==duration);
+    gym->key('o');
+    CHECK(gym->actions.selected==Verb::Open&&!pages.empty()&&pages.current().duration==duration);
+    for(int t=1;t<duration;++t)gym->step();
+    CHECK(!pages.empty()&&pages.current().duration==1&&saveGame(*gym).empty());
+    gym->step();
+    CHECK(pages.empty()&&gym->actions.selected==Verb::Open&&loadGame(saveGame(*gym)));
+    gym->key('w');
+    refusal(pages,Verb::Take);
+    refusal(pages,Verb::Open);
+    CHECK(pages.remainingPages()==1&&pages.current().text==replies::lines.at("open").front());
+    pages.say(Voice::Player,U"Control");
+    CHECK(pages.remainingPages()==1&&pages.blocksInput()&&pages.current().text==U"Control");
+    gym->key('p');
+    CHECK(gym->actions.selected==Verb::Walk);
+    gym->click({104,165});
+    CHECK(pages.empty()&&gym->actions.selected==Verb::Walk);
+    // El panel visible tras SC 12 conserva sus píxeles mientras habla Guybrush.
+    for(auto destination:{debug::IdolStart,debug::CliffStart,debug::BunksStart}){
+        auto panel=debug::create(debug::destinations[destination]);
+        CHECK(panel&&panel->landing.text.empty());
+        auto& text=panel->landing.text;
+        panel->key('o');
+        panel->draw();
+        auto& pixels=panel->screen.pixels;
+        auto initial=pixels;
+        auto sameTitle=[&]{
+            return std::equal(initial.begin()+144*320,initial.begin()+152*320,pixels.begin()+144*320);
+        };
+        refusal(text,Verb::Use);
+        panel->draw();
+        CHECK(sameTitle()&&!text.blocksInput()&&saveGame(*panel).empty());
+        panel->click({104,165});
+        panel->draw();
+        CHECK(!sameTitle()&&panel->actions.selected==Verb::Look&&!text.empty());
+        panel->key('o');
+        panel->draw();
+        CHECK(sameTitle()&&!text.empty());
+    }
 }
 
 static void checkTradeSpeech(){

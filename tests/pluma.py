@@ -1,5 +1,6 @@
 """Escotilla, pluma, dos cosquillas, partida y jarra de grog."""
 from pathlib import Path
+from time import monotonic
 from PIL import Image
 import json
 from playwright.sync_api import sync_playwright
@@ -44,6 +45,38 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1600)
     bunks=snap('bodega-literas',debug=True)
     assert crop(bunks,(5,26,118,65))!=crop(deck,(5,26,118,65))
+    # Tras cruzar hacia la derecha LS 201 mantiene los dos objetivos inactivos.
+    # Probar el mismo punto antes y después de que reaparezcan los pies.
+    tap(185,103)
+    key('l')
+    def hover(x,y):
+        box=canvas.bounding_box()
+        canvas.hover(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    def title(name,text):
+        ink=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0073.json').read_bytes())[3]))
+        glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
+        x=(320-sum(glyphs[ch]['w'] for ch in text))//2
+        expected=set()
+        with Image.open(root/'assets/fonts/1.png') as sheet:
+            for ch in text:
+                g=glyphs[ch]
+                for j in range(g['h']):
+                    for i in range(g['w']):
+                        if sheet.getpixel((g['u']+i,g['v']+j)):
+                            expected.add((x+g['x']+i,144+g['y']+j))
+                x+=g['w']
+        until=monotonic()+7
+        while monotonic()<until:
+            image=snap('literas-'+name,debug=True)
+            actual={(i,j) for i in range(320) for j in range(144,152) if image.getpixel((i,j))==ink}
+            if actual==expected:return
+        raise AssertionError((name,text,len(expected),len(actual)))
+    hover(135,55)
+    title('retirados','Mirar')
+    title('pies','Mirar tripulación fantasma durmiendo')
+    hover(72,77)
+    title('botella','Mirar botella')
+    key('w')
     tap(270,72)
     page.wait_for_timeout(1900)
     hull=snap('bodega-pollos',debug=True)

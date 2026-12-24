@@ -14,6 +14,7 @@ struct Page {
     int initial=0;
     int cadence=0;
     int glyphCount=-1;
+    bool interruptible=false;
     int characters()const{
         return glyphCount>=0?glyphCount:int(text.size()-std::count(text.begin(),text.end(),U'\n'));
     }
@@ -30,9 +31,16 @@ class Dialogue {
 public:
     bool empty()const{return queue.empty();}
     const Page& current()const{return queue.front();}
+    bool blocksInput()const{return !empty()&&!current().interruptible;}
     void say(Voice voice,std::u32string text,int pose=0,int duration=0,int cue=0,int cadence=1,int glyphCount=-1){
+        if(!empty()&&current().interruptible)queue.pop_front();
         queue.push_back({voice,std::move(text),duration,pose,cue,0,duration?0:std::max(1,cadence),glyphCount});
         if(queue.size()==1)queue.front().start();
+    }
+    // La frase sigue visible al seleccionar un verbo. Una nueva impresión la sustituye.
+    void sayInterruptible(Voice voice,std::u32string text){
+        say(voice,std::move(text));
+        queue.back().interruptible=true;
     }
     // El panel conserva el texto exacto. Solo se descuentan del reloj
     // los espacios que el trazador ha convertido en cambios de línea.

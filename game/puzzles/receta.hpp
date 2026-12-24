@@ -57,6 +57,11 @@ struct Supplies {
     }
     bool pantry=false,cereal=false,prize=false,identified=false;
     bool cupboard=false,moved=false,open=false,paper=false;
+    // OC 83 espera el mensaje del papel antes de agacharse por la canela.
+    // Una vez terminada la escena, el bit guardado vuelve a representar ambas recogidas.
+    static constexpr int chestGesture=ScriptClock::delay(20);
+    int chestDelay=0;
+    bool hasCinnamon()const{return paper&&!chestDelay;}
     bool flag=false,pan=false,locker=false,wine=false,holdRope=false;
     bool reading=false,carryingBox=false;
     // OC 87, 003F–006D. La imagen del hueco cambia en la segunda
@@ -129,7 +134,7 @@ struct Supplies {
         return 0;
     }
     // Durante la cuenta atrás el jugador todavía puede actuar.
-    bool busy()const{return reading||carryingBox||chewing||blast||launch||preparingCannon();}
+    bool busy()const{return reading||carryingBox||chestDelay||chewing||blast||launch||preparingCannon();}
     std::string encode()const{
         std::string bits;
         for(bool item:{pantry,cereal,prize,identified,cupboard,moved,open,paper,flag,pan,locker,wine})
@@ -173,7 +178,7 @@ struct Supplies {
         int i=0;
         for(bool* item:{&pantry,&cereal,&prize,&identified,&cupboard,&moved,&open,&paper,&flag,&pan,&locker,&wine})
             *item=bits[i++]=='1';
-        rigging=loading=burning=blast=launch=cuts=burnt=0;
+        chestDelay=rigging=loading=burning=blast=launch=cuts=burnt=0;
         fuse=loaded=flame=false;
         if(!extra.empty()){
             fuse=extra[0]=='1';loaded=extra[1]=='1';flame=extra[2]=='1';
@@ -243,7 +248,7 @@ struct Supplies {
             // OC 83 deja activos ambos objetos al recogerlos. Comparten la
             // misma posición y la sala los dibuja en orden inverso.
             if(paper){
-                s.tile(cabin::img904,{8,8},0);
+                if(hasCinnamon())s.tile(cabin::img904,{8,8},0);
                 s.tile(cabin::img91,{8,8},0);
             }
             if(cupboard){

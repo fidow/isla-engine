@@ -1007,7 +1007,10 @@ static bool incorporacion(lookout::Coast& game,bool trace){
     }
     return landing.stage==Landing::Free&&!landing.busy();
 }
+#include "literas.hpp"
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--literas")return !(literas(false)&&literas(true));
+    if(argc==1&&!literas(false)){std::fputs("LS 201: pies y botella de las literas\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--ritmo-playa"){
         using namespace lookout::debug;
         auto game=create(destinations[PartThree]);
@@ -1394,7 +1397,7 @@ int main(int argc,char** argv){
             auto& atlas=island->landing.atlas;
             cursor={test.world.x-island->screen.camera,test.world.y};
             auto room=island->location;
-            auto target=test.start==FeatherStart?atlas.cargo.hit(room,test.world,island->hero.pos.x<120):
+            auto target=test.start==FeatherStart?atlas.cargo.hit(room,test.world):
                         test.start==EarStart?atlas.gate.hit(room,test.world,atlas.tribe):atlas.tribe.hit(room,test.world);
             if(!target||target->id!=test.target||target->name.empty())return 419;
             if(island->islandActions().title(target)!=std::u32string(test.prefix)+U" "+target->name)return 420;
@@ -2198,10 +2201,16 @@ int main(int argc,char** argv){
         for(int i=0;i<180&&check->landing.text.empty();++i)check->step();
         auto& text=check->landing.text;
         if(text.empty()||text.current().text!=U"No llego desde aquí."||check->landing.fruit()!=0)return 414;
-        check->skip();
+        int remaining=text.current().duration;
+        if(!saveGame(*check).empty())return 414;
+        check->key('o');
+        if(check->actions.selected!=isla::Verb::Open||text.empty()||text.current().duration!=remaining)return 414;
         check->draw();
-        check->click({236-check->screen.camera,14},true);
-        for(int i=0;i<180&&text.empty();++i)check->step();
+        check->click({104,165});
+        if(check->actions.selected!=isla::Verb::Look||text.empty()||text.current().duration!=remaining)return 414;
+        check->click({236-check->screen.camera,14});
+        for(int i=0;i<180&&check->landing.pending;++i)check->step();
+        if(text.remainingPages()!=1||!text.blocksInput()||check->landing.fruit()!=0)return 415;
         if(text.empty()||text.current().text!=lookout::departure::lines.at("beach272").front())return 415;
     }
     for(bool single:{false,true}){
@@ -4307,7 +4316,9 @@ int main(int argc,char** argv){
             }
             if(expected.empty())return text.empty();
             if(text.remainingPages()!=1||text.current().voice!=isla::Voice::Player||text.current().text!=expected)return false;
-            island->draw();island->click({5,5});
+            island->draw();
+            if(text.blocksInput())island->click({5,5});
+            else island->skip();
             return text.empty();
         };
         for(char key:{'o','c'})for(int x:{271,35})

@@ -273,6 +273,82 @@ static void portraitTiming(Coast& world){
         }
     }
 }
+// LS 207 y 210 aislados, sin el sorteo independiente del fuego.
+// El contraste con los guiones reales suministra las dos columnas de cámara.
+static void traceDiners(){
+    Town::Diners diners;
+    isla::ScriptRandom random;
+    int camera,target;
+    while(std::cin>>camera>>target){
+        int base=0,delay=0;
+        diners.step(camera,target,[&](int count){
+            int result=random(count);
+            if(count==9)base=341+3*result;
+            else{CHECK(count==19);delay=24+result;}
+            return result;
+        });
+        std::cout<<diners.pirate<<' '<<base<<' '<<delay<<'\n';
+    }
+}
+
+static void dinerTiming(){
+    Town town;
+    unsigned seed=town.seed;
+    constexpr int cycle=ScriptClock::cycles(1);
+    // El paneo impide el inicio hasta el ciclo 4 y retrasa la segunda vuelta
+    // del 36 al 49. En cambio, la vuelta a 368 en el ciclo 15 no se aplaza.
+    for(int tick=0;tick<3300*cycle;++tick){
+        int t=tick/cycle;
+        bool moving=t<4||(t>=10&&t<49);
+        if(tick%cycle==0){
+            isla::drawSeeded(seed,3);
+            if(!moving&&town.diners.wait<=1){
+                isla::drawSeeded(seed,9);
+                isla::drawSeeded(seed,19);
+            }
+        }
+        town.tick(Location::Bar,104,moving?112:111);
+        CHECK(town.seed==seed);
+        if(t<4)CHECK((town.diners.poses==std::array<int,9>{}));
+        bool first=t>=4&&t<15;
+        bool later=t>=49&&t<3217&&(t-49)%32<11;
+        CHECK(town.diners.pirate==(first||later?369:368));
+    }
+    CHECK(town.diners.turns==100&&town.diners.pirateWait==0);
+    // El paneo de la conversación con el perro tiene un objetivo propio.
+    auto scene=std::make_unique<Coast>();
+    scene->key('v');
+    scene->location=Location::Bar;
+    scene->hero.pos={290,137};
+    scene->screen.camera=0;
+    scene->barTalk.begin(Guest::Dog,scene->town);
+    for(int tick=0;tick<10*cycle;++tick){
+        scene->step();
+        CHECK(scene->town.diners.pirate==368&&!scene->town.diners.wait);
+    }
+    CHECK(scene->screen.camera==80);
+    scene->step();
+    CHECK(scene->town.diners.pirate==369&&scene->town.diners.wait>0);
+    // El cuadro de 368/369 llega al dibujante, también una vez agotadas las 100 vueltas.
+    auto& screen=scene->screen;
+    screen.camera=0;
+    screen.palette=bar::palette;
+    for(const Town* state:{&scene->town,&town}){
+        state->barView(screen,false,false);
+        auto pixels=screen.pixels;
+        Town::tile(screen,bar::scene,bar::tiles,state==&town?368:369);
+        CHECK(screen.pixels==pixels);
+    }
+
+    // Si la taberna está desierta solo queda LS 200.
+    town.diners={};
+    for(int t=0;t<120;++t){
+        if(t%cycle==0)isla::drawSeeded(seed,3);
+        town.tick(Location::Bar,0,0,true);
+        CHECK(town.seed==seed&&!town.diners.turns&&!town.diners.wait);
+    }
+}
+
 static void barTimingAndDepth(){
     auto game=std::make_unique<Coast>();
     auto& g=*game;
@@ -458,6 +534,10 @@ static void serviceRoute(bool trace){
     CHECK(svc.phase==3);
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--comensales"){
+        traceDiners();
+        return 0;
+    }
     if(argc==2&&std::string_view(argv[1])=="--voces"){
         auto voices=std::make_unique<TavernVoices>();
         alternatives(voices.get());
@@ -469,6 +549,7 @@ int main(int argc,char** argv){
     if(trace)return 0;
     kitchenRoute();
     kitchenTimers();
+    dinerTiming();
     barTimingAndDepth();
     alternatives();
     Coast world;

@@ -234,7 +234,10 @@ static void checkPanAndCoins(const std::string& saved){
         select(coinsFirst?Kitchen::Pan:497);
         for(const auto& line:replies::lines.at("other")){
             CHECK(!g.talk.pages.empty()&&g.talk.pages.current().text==line);
-            g.click({100,70});
+            CHECK(g.actions.selected==Verb::Walk&&!g.pending&&!g.talk.pages.blocksInput());
+            g.key('l');
+            CHECK(g.actions.selected==Verb::Look&&!g.talk.pages.empty());
+            g.skip();
         }
         CHECK(g.talk.pages.empty()&&g.actions.selected==Verb::Walk);
         CHECK(g.food.selected==-1&&g.food.usingItem==-1&&g.townList==list);
@@ -6866,7 +6869,10 @@ int main(int argc,char** argv){
                 CHECK(pages.current().text==U"Creo que conseguiría mejores resultados con el loro.");
                 CHECK(home.birdPanel()&&!copy->pending&&!home.recruited&&home.fled==fled);
                 copy->draw();
-                copy->click({15,15});
+                const int duration=pages.current().duration;
+                copy->click(Actions::origin(i));
+                CHECK(home.birdVerb==i&&!pages.empty()&&pages.current().duration==duration);
+                copy->skip();
                 copy->step();
                 CHECK(pages.empty()&&home.pages.empty()&&home.birdPanel());
                 CHECK(copy->location==House&&!copy->pending&&!home.recruited&&home.fled==fled);
