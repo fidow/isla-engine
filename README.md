@@ -72,7 +72,9 @@ La vista clásica utiliza VGA. Las partidas conservan la posición y el inventar
 
 Para incluir los gráficos a 1280 × 800, compila con `./tools/motor.ps1 web -HD -Package` o `./tools/motor.ps1 windows -HD -Package`. Con CMake usa `-DISLA_HD=ON`. En el navegador pulsa **HD ×4** o abre [la web local en HD](http://127.0.0.1:8138/?hd=1). En la aplicación nativa usa **F5** o inicia el juego con `--hd`.
 
-El paquete `isla.hd` se carga al activar el modo. Incluye las imágenes de apertura, el mirador, el muelle, el bar con sus tres retratos y la cocina con el embarcadero. El resto de salas mantiene el dibujo clásico. En el bar, el botón HD también alterna entre la mezcla mono y la estéreo de la misma pista sin reiniciarla. Para ir directamente al bar pulsa **F8 → 3**.
+El paquete `isla.hd` se carga al activar el modo. Incluye las imágenes de apertura, el mirador, el muelle, el bar con sus tres retratos y la cocina con el embarcadero. El resto de salas mantiene el dibujo clásico.
+
+Para escuchar la [banda del bar](assets/hd/taberna.wav), pulsa **F8 → 3** y alterna **HD ×4** durante la música. La melodía continúa con violín solista, contrabajo, guitarra acústica, acordeón y percusión. Al volver al modo clásico se recupera la síntesis original. Puedes [cambiar los instrumentos y regenerar la pista](docs/musica_bar.md) a partir del MIDI incluido.
 
 Los PNG editables están en [assets/hd/](assets/hd/). [game/detalle.hpp](game/detalle.hpp) coloca los dibujos y aplica las máscaras. [tools/detalle.py](tools/detalle.py) crea el paquete.
 

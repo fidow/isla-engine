@@ -64,12 +64,10 @@ struct Oscillator {
 // Síntesis propia de dos operadores. Los tiempos de envolvente son aproximados.
 struct Voice {
     Oscillator mod,carrier;
-    int channel=0;
     int age=0,releaseAt=0,attack=0,tail=0;
     float gain=0,sustain=0,decay=0,envelope=0;
     bool additive=false;
     void play(Note n,const Instrument& patch,int samples){
-        channel=n.channel;
         const int pitch=n.pitch();
         double hz=std::ldexp((pitch&1023)*49716.,(pitch>>10)-20);
         mod=Oscillator(patch.modulator,hz);
@@ -121,6 +119,8 @@ class Synth {
     }
 public:
     bool playing()const{return score!=nullptr;}
+    const Score* current()const{return score;}
+    long long elapsed()const{return position;}
     // Reconstruye las voces activas en una posición de la partitura sin
     // sintetizar cada muestra anterior al cargar una partida.
     void start(const Score* music,long long offset=0){
@@ -155,17 +155,11 @@ public:
         if(offset>from)advance(int(std::min<long long>(offset-from,music->length+sampleRate)));
         position=offset;
     }
-    // Separar las pistas al mezclarlas no vuelve a ejecutar los eventos ni
-    // toca su reloj. La suma original sirve también durante el fundido.
-    float sample(std::span<float> tracks={}){
+    float sample(){
         while(score&&next<=position)event();
         ++position;
         float mix=0;
-        for(auto& voice:voices)if(voice.active()){
-            float value=voice.sample();
-            mix+=value;
-            if(size_t(voice.channel)<tracks.size())tracks[voice.channel]+=value;
-        }
+        for(auto& voice:voices)if(voice.active())mix+=voice.sample();
         return mix/(1.f+std::abs(mix));
     }
     void render(std::span<float> out){for(float& v:out)v=sample();}

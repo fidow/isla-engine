@@ -30,12 +30,13 @@ struct Application {
         if(!SDL_SetWindowSize(window,enable?1280:960,enable?800:600))return false;
 #endif
         high=enable;
-        output.setTavernMix(enable?&lookout::barMusic:nullptr);
+        output.setTavernMix(enable);
         return true;
     }
     bool loadDetail(std::span<const isla::Byte> bytes){
         auto candidate=std::make_unique<lookout::Pilot>();
         if(!candidate->initialize(bytes))return false;
+        output.loadTavern(std::move(candidate->band));
         pilot=std::move(candidate);
         last=SDL_GetTicks();
         return setDetail(true);

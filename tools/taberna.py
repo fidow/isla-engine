@@ -1,0 +1,219 @@
+"""Cambia la instrumentación del MIDI local del bar. Véase docs/musica_bar.md."""
+import argparse
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+import warnings
+
+import mido
+import numpy as np
+from pedalboard import Reverb
+import pyloudnorm as pyln
+from scipy import signal
+from scipy.io import wavfile
+
+ROOT = Path(__file__).resolve().parents[1]
+RATE = 44100
+SOURCE = ROOT / "assets/music/roland/0151.mid"
+# Canales MIDI con índice desde cero. El canal 1 se divide por articulación.
+PARTS = ("arco", "corto", "contrabajo", "guitarra", "acordeon", "percusion")
+PROGRAMS = {"guitarra": 25, "acordeon": 21}
+SAMPLES = {
+    # Ruta en VSCO, dinámica, octava de los nombres de muestra, ataque y caída.
+    "arco": ("Solo Violin/Arco Vib", "f", 0, .012, .145),
+    "corto": ("Solo Violin/spic", "v2", 12, .001, .145),
+    "contrabajo": ("Solo Contrabass/Pizz", "v3", 12, .001, .27),
+}
+
+
+def loop_frames():
+    # Mismo agrupamiento de pulsos que tools/recursos.py y mismo reloj que Score.
+    ad = json.loads((ROOT / "assets/music/0101.json").read_bytes())
+    ticks = {0, ad["length"]}
+    for start, duration, *_ in ad["notes"]:
+        ticks.update((start, start + duration))
+    ticks = sorted(ticks)
+    period = sum(max(1, (b-a)//2) for a, b in zip(ticks, ticks[1:]))
+    return round(period * 256 * 2521 * RATE / (ad["tempoByte"] * 1193182))
+
+
+def events(track):
+    tick = 0
+    for i, msg in enumerate(track):
+        tick += msg.time
+        if msg.type in ("note_on", "note_off"):
+            yield i, (tick, msg.type, msg.channel, msg.note, msg.velocity)
+
+
+def separate(folder, frames):
+    song = mido.MidiFile(SOURCE)
+    if song.type != 0:
+        raise ValueError("Se esperaba el MIDI de una pista del bar")
+    track = song.tracks[0]
+    tempo = round(frames / RATE * 1e6 * song.ticks_per_beat / sum(m.time for m in track))
+    channels = {2: "contrabajo", 3: "guitarra", 4: "acordeon", 9: "percusion"}
+    starts = defaultdict(list)
+    parts = {}
+    for i, (tick, kind, ch, note, velocity) in events(track):
+        if kind == "note_on" and velocity:
+            starts[ch, note].append((i, tick))
+        else:
+            start, onset = starts[ch, note].pop(0)
+            parts[start] = parts[i] = ("corto" if tick-onset <= 53 else "arco") if ch == 1 else channels[ch]
+
+    # Repartir los mensajes existentes sin desplazar sus tiempos absolutos.
+    restored = Counter()
+    for part in PARTS:
+        stem = mido.MidiTrack()
+        delta = 0
+        for i, msg in enumerate(track):
+            delta += msg.time
+            if msg.type == "set_tempo":
+                msg = msg.copy(tempo=tempo)
+            elif msg.type == "end_of_track":
+                delta += 550  # Solo silencio, para conservar las colas.
+            elif msg.type in ("program_change", "control_change"):
+                if part in SAMPLES or channels.get(msg.channel) != part:
+                    continue
+                if msg.type == "program_change":
+                    msg = msg.copy(program=PROGRAMS[part])
+                elif msg.control in (7, 10):
+                    msg = msg.copy(value=108 if msg.control == 7 else 64)
+            elif not msg.is_meta and parts.get(i) != part:
+                continue
+            stem.append(msg.copy(time=delta))
+            delta = 0
+        path = folder / f"{part}.mid"
+        mido.MidiFile(type=0, ticks_per_beat=song.ticks_per_beat, tracks=[stem]).save(path)
+        restored.update(e for _, e in events(mido.MidiFile(path).tracks[0]))
+    if restored != Counter(e for _, e in events(track)):
+        raise ValueError("Las pistas separadas difieren del MIDI de entrada")
+    print(sum(n for e, n in restored.items() if e[1] == "note_on"), "notas del MIDI verificadas")
+
+
+def read(path):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", wavfile.WavFileWarning)  # Metadatos de los instrumentos.
+        rate, samples = wavfile.read(path)
+    if rate != RATE or samples.ndim != 2 or samples.shape[1] != 2:
+        raise ValueError(f"Se esperaba estéreo a {RATE} Hz en {path}")
+    if samples.dtype == np.int16:
+        return samples.astype(float) / 32768
+    if samples.dtype == np.float32:
+        return samples.astype(float)
+    raise ValueError(f"Formato de muestra inesperado en {path}")
+
+
+def rms(x):
+    return np.sqrt(np.mean(np.square(x)))
+
+
+def instrument(folder, vsco, part):
+    subfolder, layer, shift, attack, release = SAMPLES[part]
+    lines = [f"<global> ampeg_attack={attack} ampeg_release={release} amp_veltrack=50"]
+    for variant in ([""] if part == "arco" else ["_rr1", "_rr2"]):
+        patches = {}
+        for path in (vsco / "Strings" / subfolder).glob(f"*_{layer}{variant}.wav"):
+            name = path.stem.split("_")[2]
+            key = 12 * (1 + int(name[-1])) + "C D EF G A B".index(name[0]) + name.count("#") + shift
+            patches[key] = path
+        if not patches:
+            raise FileNotFoundError(f"Faltan muestras en {subfolder} para {layer}{variant}")
+        lines.append("<group>" + (f" seq_length=2 seq_position={variant[-1]}" if variant else ""))
+        keys = sorted(patches)
+        for i, key in enumerate(keys):
+            low = (key + keys[i-1])//2 + 1 if i else 0
+            high = (key + keys[i+1])//2 if i+1 < len(keys) else 127
+            # Igualar parcialmente el ataque de las diferentes grabaciones.
+            level = rms(read(patches[key])[:RATE//6].mean(axis=1))
+            gain = np.clip(.85 * 20 * np.log10(.033 / level), -8, 8) + 15
+            sample = f"{part}_{key}{variant}.wav"
+            shutil.copyfile(patches[key], folder / sample)
+            lines.append(f"<region> volume={gain:.2f} pitch_keycenter={key} lokey={low} "
+                         f"hikey={high} sample={sample}")
+    sfz = folder / f"{part}.sfz"
+    sfz.write_text("\n".join(lines)+"\n", encoding="utf-8")
+    return sfz
+
+
+def render(folder, args):
+    for part in PARTS:
+        midi = folder / f"{part}.mid"
+        wav = folder / f"{part}.wav"
+        if part in SAMPLES:
+            sfz = instrument(folder, args.vsco, part)
+            command = [args.sfizz, "--sfz", sfz, "--midi", midi, "--wav", wav,
+                       "-s", str(RATE), "-q", "8"]
+        else:
+            command = [args.fluidsynth, "-niq", "-r", str(RATE), "-g", "0.49", "-F", wav,
+                       "-T", "wav", "-O", "float", "-C", "0", "-R", "0", args.soundfont, midi]
+        subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
+
+
+def filtered(x, cutoff, kind="low"):
+    sos = signal.butter(2, cutoff, fs=RATE, output="sos", btype=kind)
+    return signal.sosfilt(sos, x, axis=0)
+
+
+def mix(folder, frames):
+    def stem(part, level, pan, width, hp, lp):
+        x = read(folder / f"{part}.wav")
+        if len(x) < frames:
+            x = np.pad(x, ((0, frames - len(x)), (0, 0)))
+        x = filtered(filtered(x, hp, "high"), lp)
+        # Trasladar al comienzo la resonancia que cruza el final del bucle.
+        y = x[:frames].copy()
+        tail = x[frames:2*frames]
+        y[:len(tail)] += tail
+        mid = y.mean(axis=1)
+        side = (y[:, 1] - y[:, 0]) * .5 * width + pan * mid
+        return np.stack([mid-side, mid+side], axis=1) * level / rms(mid)
+
+    x = (stem("arco",       .040, -.11, .34, 195,  8900) +
+         stem("corto",      .030, -.11, .34, 195,  8700) +
+         stem("contrabajo", .053,  .00, .12,  42,  4600) +
+         stem("guitarra",   .027, -.43, .60, 140, 11000) +
+         stem("acordeon",   .029,  .41, .60, 175,  6800) +
+         stem("percusion",  .023,  .06, .65,  56, 11000))
+
+    # Reflexiones cercanas y una misma sala para los cinco músicos. Calentar
+    # la reverberación con la cola de la vuelta previa, sin insertar silencios.
+    early = filtered(x, 4500)
+    for left, right, level in [(601, 827, .113), (1523, 1319, .076), (2699, 3053, .042)]:
+        x[:, 0] += level * np.roll(early[:, 1], left)
+        x[:, 1] += level * np.roll(early[:, 0], right)
+    send = filtered(x, 150, "high")
+    room = Reverb(room_size=.335, damping=.62, width=.88, dry_level=0, wet_level=1)
+    wet = room(np.concatenate([send[-2*RATE:], send], axis=0).T, RATE).T[-frames:]
+    x += wet * (.21 * rms(x) / rms(wet))
+    x = .9 * np.tanh(x / .9)
+    meter = pyln.Meter(RATE)
+    x *= 10 ** ((-19.4 - meter.integrated_loudness(x)) / 20)
+    if not np.max(abs(x)) < 1:
+        raise ValueError("Revisar niveles antes de convertir la mezcla a 16 bits")
+    return (x * 32767).round().astype(np.int16)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sfizz", default="sfizz_render")
+    parser.add_argument("--fluidsynth", default="fluidsynth")
+    parser.add_argument("--vsco", required=True, type=Path)
+    parser.add_argument("--soundfont", required=True, type=Path)
+    parser.add_argument("--output", type=Path, default=ROOT / "assets/hd/taberna.wav")
+    args = parser.parse_args()
+    frames = loop_frames()
+    with TemporaryDirectory() as work:
+        folder = Path(work)
+        separate(folder, frames)
+        render(folder, args)
+        pcm = mix(folder, frames)
+    wavfile.write(args.output, RATE, pcm)
+    print(f"{args.output} · {frames} pares estéreo a {RATE} Hz")
+
+
+if __name__ == "__main__":
+    main()

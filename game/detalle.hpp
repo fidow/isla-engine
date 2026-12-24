@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/graphics/detail.hpp"
+#include "engine/audio/tavern_track.hpp"
 #include "recursos.hpp"
 
 namespace lookout {
@@ -203,11 +204,15 @@ class Pilot final:public isla::detail::Canvas {
         return poses[frame];
     }
 public:
+    isla::audio::TavernTrack band;
     bool initialize(std::span<const Byte> bytes){
+        isla::audio::TavernTrack recording;
+        if(!recording.load(bytes,barMusic))return false;
         isla::detail::Bank candidate;
         if(!candidate.load(bytes))return false;
         for(int id:{10,28,33,38,41,79,81,82,90,96,101,102,103,104,105,106,107,108,109,110,111,112,113})
             if(!candidate.find(id))return false;
+        band=std::move(recording);
         bank=std::move(candidate);
         reset();
         panorama=0;

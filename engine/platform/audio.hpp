@@ -14,13 +14,15 @@ class Output {
 #ifdef ISLA_HD
     static constexpr int channels=2;
     TavernMix tavern;
-    const Score* enhanced=nullptr;
+    TavernTrack band;
+    bool acoustic=false;
 #else
     static constexpr int channels=1;
 #endif
 public:
 #ifdef ISLA_HD
-    void setTavernMix(const Score* track){enhanced=track;}
+    void loadTavern(TavernTrack track){band=std::move(track);}
+    void setTavernMix(bool enabled){acoustic=enabled;}
 #endif
     // Mantener la posición de las notas del juego mientras suena la presentación.
     struct Playback {
@@ -75,7 +77,7 @@ public:
         for(int i=0;i<8&&available>=0&&available<sampleRate*channels*int(sizeof(float))/12;++i){
             if(!track&&!effects.active())break;
 #ifdef ISLA_HD
-            tavern.render(synth,effects,block,track&&track==enhanced);
+            tavern.render(synth,effects,block,band,acoustic);
 #else
             effects.render(synth,block);
 #endif

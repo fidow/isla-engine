@@ -1,8 +1,44 @@
 """Mide los dos canales que SDL envía al navegador en el bar y al volver al mirador."""
 import argparse
+import base64
+from pathlib import Path
+import wave
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from playwright.sync_api import sync_playwright
+
+
+def check_recording(page):
+    # Comparar la forma de onda a la salida de SDL, incluso si el navegador
+    # remuestrea. Buscar el fragmento evita depender del retardo del dispositivo.
+    path = Path(__file__).resolve().parents[1] / 'assets/hd/taberna.wav'
+    with wave.open(str(path), 'rb') as wav:
+        reference = base64.b64encode(wav.readframes(44100 * 5)).decode('ascii')
+    match = page.evaluate("""encoded => {
+        const bytes=Uint8Array.from(atob(encoded), c=>c.charCodeAt(0));
+        const source=new Int16Array(bytes.buffer);
+        const ratio=44100/stereo[0].context.sampleRate;
+        const [l,r]=window.loudest;
+        const offsets=[];
+        let power=0, best=0;
+        for(let i=0;i<l.length;i+=13){
+            offsets.push(2*Math.round(i*ratio));
+            power+=l[i]**2+r[i]**2;
+        }
+        const stop=source.length-offsets[offsets.length-1];
+        for(let start=0;start<stop;start+=2){
+            let dot=0, norm=0;
+            for(let j=0;j<offsets.length;j++){
+                const k=start+offsets[j], left=source[k], right=source[k+1];
+                dot+=left*l[j*13]+right*r[j*13];
+                norm+=left*left+right*right;
+            }
+            if(norm>0)best=Math.max(best,dot/Math.sqrt(power*norm));
+        }
+        return best;
+    }""", reference)
+    print(f'Correlación estéreo con taberna.wav {match:.5f}', flush=True)
+    assert match > .94, 'El navegador no reproduce la grabación del bar'
 
 
 def run(browser, url):
@@ -29,11 +65,13 @@ def run(browser, url):
             for(let i=0;i<24;i++){
                 stereo[0].getFloatTimeDomainData(l);
                 stereo[1].getFloatTimeDomainData(r);
+                const previous=peak;
                 for(let j=0;j<l.length;++j){
                     peak=Math.max(peak,Math.abs(l[j]),Math.abs(r[j]));
                     mid+=(l[j]+r[j])**2;
                     side+=(l[j]-r[j])**2;
                 }
+                if(peak>previous)window.loudest=[l.slice(),r.slice()];
                 await new Promise(resolve=>setTimeout(resolve,30));
             }
             return [peak,Math.sqrt(mid/(4*24*2048)),Math.sqrt(side/(4*24*2048))];
@@ -67,6 +105,7 @@ def run(browser, url):
     page.keyboard.press('F8')
     page.keyboard.press('3')
     measure('Bar HD', 'Música en curso', True)
+    check_recording(page)
     page.click('#hd')
     page.wait_for_selector('#hd[aria-pressed=false]')
     measure('Bar clásico', 'Música en curso')

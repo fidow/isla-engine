@@ -1,7 +1,9 @@
-"""Empaqueta en un solo archivo los flujos sin pérdida de los PNG opcionales."""
+"""Empaqueta sin pérdida las imágenes y la música del modo HD."""
+from array import array
 from pathlib import Path
 import struct
 import sys
+import wave
 import zlib
 
 from PIL import Image
@@ -39,8 +41,31 @@ def compressed_rows(path):
                 return b"".join(chunks)
 
 
+def recording(path):
+    # Tres diferencias sucesivas por canal, módulo 2^16. Separar los bytes
+    # altos y bajos facilita que zlib comprima los tramos suaves sin pérdida.
+    with wave.open(str(path), "rb") as stream:
+        if (stream.getnchannels(), stream.getsampwidth(), stream.getframerate()) != (2, 2, 44100):
+            raise ValueError(f"{path.name} requiere PCM estéreo de 16 bits a 44100 Hz")
+        frames = stream.getnframes()
+        data = array("H", stream.readframes(frames))
+        if not 0 < frames <= 60*44100 or len(data) != 2*frames:
+            raise ValueError(f"Duración o tamaño incorrecto en {path.name}")
+    if sys.byteorder == "big":
+        data.byteswap()
+    for _ in range(3):
+        for i in range(len(data)-1, 1, -1):
+            data[i] = (data[i] - data[i-2]) & 65535
+    if sys.byteorder == "big":
+        data.byteswap()
+    raw = data.tobytes()
+    compressed = zlib.compress(b"".join(raw[i::4] for i in range(4)))
+    return struct.pack("<8sII", b"ISLABND1", frames, len(compressed)) + compressed
+
+
 def build(destination):
-    bundle = bytearray(b"ISLA4X02")
+    bundle = bytearray(recording(ROOT / "assets" / "hd" / "taberna.wav"))
+    bundle.extend(b"ISLA4X02")
     for key, name in LAYERS.items():
         path = ROOT / "assets" / "hd" / f"{name}.png"
         with Image.open(path, formats=["PNG"]) as image:

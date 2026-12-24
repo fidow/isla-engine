@@ -274,11 +274,21 @@ int main(int argc,char** argv){
         std::ofstream out(argv[2],std::ios::binary);
         for(int id=1;id<=65535;++id)if(auto p=pilot->bank.find(id))
             out.write(reinterpret_cast<const char*>(p->bytes.data()),p->bytes.size());
+        for(auto sample:pilot->band.pcm){
+            auto bits=static_cast<std::uint16_t>(sample);
+            out.put(char(bits&255));
+            out.put(char(bits>>8));
+        }
         CHECK(out);
         return 0;
     }
-    data[20]=0;
+    const auto* samples=pilot->band.pcm.data();
+    data[20]^=1;
     CHECK(!pilot->initialize(data));
+    data[20]^=1;
+    data.back()^=1;
+    CHECK(!pilot->initialize(data));
+    CHECK(samples==pilot->band.pcm.data());
     checkBar(*pilot);
     checkPoster(*pilot);
     checkTables(*pilot);
