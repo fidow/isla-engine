@@ -256,9 +256,27 @@ class Pilot final:public isla::detail::Canvas {
         blit(s,rider[frame],seat[frame],frame==5,255,top,0,rim);
     }
 
+    // Perfil inferior del listón de 0028 entre las dos patas, en píxeles HD
+    // de sala. Cada escalón termina antes de x y deja ver la pierna desde y,
+    // una vez pasado el contorno oscuro. El perfil es común a los tres jefes.
+    static constexpr int railLeft=1642,railRight=1944;
+    static constexpr auto underRail=[]{
+        constexpr Point steps[]={
+            {1653,503},{1658,502},{1666,501},{1680,499},{1687,498},{1698,497},
+            {1716,496},{1729,495},{1736,493},{1753,492},{1755,491},{1773,490},
+            {1782,488},{1798,487},{1819,485},{1829,483},{1846,482},{1861,479},
+            {1872,478},{1883,476},{1889,475},{1902,474},{1913,472},{1922,471},
+            {1933,469},{railRight,468}
+        };
+        std::array<int,railRight-railLeft> edge{};
+        int x=railLeft;
+        for(auto step:steps)while(x<step.x)edge[x++-railLeft]=step.y;
+        return edge;
+    }();
+
     // Las patas delanteras de la mesa tapan tanto los pies como sus sombras.
     static bool tablePost(int x){
-        return (x>=1616&&x<1642)||(x>=1944&&x<1965);
+        return (x>=1616&&x<railLeft)||(x>=railRight&&x<1965);
     }
 
     // Sombra corta en la línea de apoyo, por debajo de las suelas y del
@@ -331,11 +349,10 @@ class Pilot final:public isla::detail::Canvas {
         // y después la caña. La segunda bota recibe menos luz.
         auto leg=[&](Sheet sprite,Point at,int light){
             auto shade=[light,seat](Color color,int,int,int x,int y)->Color{
-                int edge=493-(x<1608?(1608-x)*44/74:(x-1608)*44/376);
-                // En la esquina del jefe azul se ven el canto lateral y,
-                // a la derecha de la pata, el listón bajo el tablero.
-                if(seat==0)edge+=x<1608?2:11;
-                if(y<edge||tablePost(x))return 0;
+                if(tablePost(x))return 0;
+                int edge=x<1608?495-(1608-x)*44/74:493-(x-1608)*44/376;
+                if(x>=railLeft&&x<railRight)edge=underRail[x-railLeft];
+                if(y<edge)return 0;
                 int shadeLevel=seat==0?50+4*(y-edge):74+3*(y-edge);
                 return dim(color,std::min(light,shadeLevel));
             };
