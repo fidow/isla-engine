@@ -439,6 +439,34 @@ static void kitchenRoute(){
     service.enterKitchen(hero);
     walk(Service::doorFloor(),{{598,124},{606,122},{614,120},{622,119},{630,117},{638,116}});
     CHECK(service.crossing);
+    // LS 216. En la vuelta el destino (660,123) está fuera de la sala.
+    // Mantener la máscara de OC 323 durante todo el tramo de salida.
+    service.reset(0,0);
+    auto& screen=g->screen;
+    screen.palette=bar::palette;
+    screen.mask=bar::foreground;
+    bool entered=false,partial=false,hidden=false;
+    for(int tick=0;tick<600;++tick){
+        service.step();
+        if(!service.phase)break;
+        if(service.phase!=4||tick%3)continue;
+        screen.background(bar::scene.background,0);
+        g->town.barView(screen,false,true);
+        auto before=std::make_unique<decltype(screen.pixels)>(screen.pixels);
+        g->drawTownActors(bar::scene,false,[]{});
+        int drawn=0;
+        auto mask=screen.plane(1);
+        for(int y=0;y<144;++y)for(int x=565;x<640;++x){
+            int offset=y*320+x-screen.camera;
+            if((*before)[offset]==screen.pixels[offset])continue;
+            CHECK(!mask[y*640+x]);
+            ++drawn;
+        }
+        entered|=drawn>100;
+        partial|=service.cook.pos.x>=611&&drawn>0;
+        hidden|=service.cook.pos.x>=634&&drawn==0;
+    }
+    CHECK(entered&&partial&&hidden&&!service.phase);
 }
 
 static void kitchenTimers(){

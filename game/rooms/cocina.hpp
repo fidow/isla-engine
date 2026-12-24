@@ -48,10 +48,11 @@ struct Service {
     }
     // LS 218 permite entrar en la zona 10 solo durante el cruce de la puerta.
     bool crossing=false;
+    static constexpr int doorArea=10;
     static const WalkMap& doorFloor(){
         static const WalkMap floor=[]{
             auto map=bar::scene.map;
-            map.areas.at(10).flags=0;
+            map.areas.at(doorArea).flags=0;
             return map;
         }();
         return floor;

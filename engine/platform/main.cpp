@@ -6,12 +6,52 @@
 #include "game/prueba_salas.hpp"
 #include "engine/savegames/storage.hpp"
 #include "engine/platform/audio.hpp"
+#ifdef ISLA_HD
+#include "game/detalle.hpp"
+#endif
 #include <memory>
 
 struct Application {
     SDL_Window* window=nullptr;
     SDL_Renderer* renderer=nullptr;
     SDL_Texture* frame=nullptr;
+#ifdef ISLA_HD
+    std::unique_ptr<lookout::Pilot> pilot;
+    SDL_Texture* large=nullptr;
+    bool high=false;
+    bool setDetail(bool enable){
+        if(enable&&!pilot)return false;
+        if(enable&&!large){
+            large=SDL_CreateTexture(renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,
+                                    lookout::Pilot::width,lookout::Pilot::height);
+            if(!large||!SDL_SetTextureScaleMode(large,SDL_SCALEMODE_NEAREST))return false;
+        }
+#ifdef __EMSCRIPTEN__
+        if(!SDL_SetWindowSize(window,enable?1280:960,enable?800:600))return false;
+#endif
+        high=enable;
+        output.setTavernMix(enable?&lookout::barMusic:nullptr);
+        return true;
+    }
+    bool loadDetail(std::span<const isla::Byte> bytes){
+        auto candidate=std::make_unique<lookout::Pilot>();
+        if(!candidate->initialize(bytes))return false;
+        pilot=std::move(candidate);
+        last=SDL_GetTicks();
+        return setDetail(true);
+    }
+#ifndef __EMSCRIPTEN__
+    void toggleDetail(){
+        if(pilot){setDetail(!high);return;}
+        const char* dir=SDL_GetBasePath();
+        size_t length=0;
+        void* data=SDL_LoadFile((std::string(dir?dir:"")+"isla.hd").c_str(),&length);
+        bool ok=data&&loadDetail({static_cast<const isla::Byte*>(data),length});
+        SDL_free(data);
+        if(!ok)notify(U"No se pudo cargar isla.hd.");
+    }
+#endif
+#endif
     std::unique_ptr<lookout::Coast> scene=std::make_unique<lookout::Coast>();
     Uint64 last=0;
     Uint64 elapsed=0;
@@ -117,6 +157,9 @@ struct Application {
     }
     ~Application(){
         if(chapterCursorHidden)SDL_ShowCursor();
+#ifdef ISLA_HD
+        SDL_DestroyTexture(large);
+#endif
         SDL_DestroyTexture(frame);
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
@@ -124,6 +167,14 @@ struct Application {
 };
 #ifdef __EMSCRIPTEN__
 static Application* live=nullptr;
+#ifdef ISLA_HD
+extern "C" EMSCRIPTEN_KEEPALIVE int set_detail(int enabled){
+    return live&&live->setDetail(enabled!=0);
+}
+extern "C" EMSCRIPTEN_KEEPALIVE int load_detail(const isla::Byte* data,unsigned length){
+    return live&&data&&live->loadDetail({data,length});
+}
+#endif
 extern "C" EMSCRIPTEN_KEEPALIVE int text_speed(int direction){
     if(live&&direction)live->adjustText(direction);
     return isla::TextSpeed::level();
@@ -165,6 +216,9 @@ SDL_AppResult SDL_AppInit(void** state,int argc,char** argv){
         return SDL_APP_FAILURE;
     app->frame=SDL_CreateTexture(app->renderer,SDL_PIXELFORMAT_ARGB8888,SDL_TEXTUREACCESS_STREAMING,320,200);
     if(!app->frame||!SDL_SetTextureScaleMode(app->frame,SDL_SCALEMODE_NEAREST))return SDL_APP_FAILURE;
+#if defined(ISLA_HD) && !defined(__EMSCRIPTEN__)
+    for(int i=1;i<argc;++i)if(std::string_view(argv[i])=="--hd")app->toggleDetail();
+#endif
     if(!app->smokeTest&&!app->output.open())SDL_Log("Audio: %s",SDL_GetError());
     for(int i=1;i<argc;++i)
         if(std::string_view(argv[i])=="--prologue"){
@@ -177,6 +231,11 @@ SDL_AppResult SDL_AppInit(void** state,int argc,char** argv){
 SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
     auto& app=*static_cast<Application*>(state);
     if(event->type==SDL_EVENT_QUIT)return SDL_APP_SUCCESS;
+#if defined(ISLA_HD) && !defined(__EMSCRIPTEN__)
+    if(event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat&&event->key.key==SDLK_F5){
+        app.toggleDetail();return SDL_APP_CONTINUE;
+    }
+#endif
     if(event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat&&event->key.key==SDLK_F6){
         app.presentation();return SDL_APP_CONTINUE;
     }
@@ -306,6 +365,11 @@ SDL_AppResult SDL_AppIterate(void* state){
                           app.intro.tick*(isla::audio::sampleRate/30));
     else app.output.update(app.scene->music(),app.scene->effects,app.paused||app.debug.open||app.preview.active(),app.muted,app.scene->musicOffset());
     app.scene->screen.mode4=app.introFrame.mode4=app.debug.mode4;
+#ifdef ISLA_HD
+    auto* detail=app.high?app.pilot.get():nullptr;
+    if(detail)detail->reset();
+    app.scene->screen.detail=app.introFrame.detail=detail;
+#endif
     if(app.intro.active())app.intro.draw(app.introFrame,app.reduceFlashes);
     else if(app.preview.active())app.preview.draw();
     else if(!app.debug.open){
@@ -323,9 +387,20 @@ SDL_AppResult SDL_AppIterate(void* state){
     }
     if(!app.presenting()&&!app.preview.active()&&(app.debug.open||app.debug.active()))app.debug.draw(*app.scene);
     auto& screen=app.intro.active()?app.introFrame:app.preview.active()?app.preview.screen:app.scene->screen;
-    if(!SDL_UpdateTexture(app.frame,nullptr,screen.pixels.data(),isla::Screen::width*int(sizeof(isla::Color)))||
+    SDL_Texture* display=app.frame;
+    const isla::Color* pixels=screen.pixels.data();
+    int pitch=isla::Screen::width;
+#ifdef ISLA_HD
+    if(detail){
+        display=app.large;
+        pixels=detail->present(screen);
+        pitch=lookout::Pilot::width;
+    }
+    app.scene->screen.detail=app.introFrame.detail=nullptr;
+#endif
+    if(!SDL_UpdateTexture(display,nullptr,pixels,pitch*int(sizeof(isla::Color)))||
        !SDL_RenderClear(app.renderer)||
-       !SDL_RenderTexture(app.renderer,app.frame,nullptr,nullptr)||
+       !SDL_RenderTexture(app.renderer,display,nullptr,nullptr)||
        !SDL_RenderPresent(app.renderer))return SDL_APP_FAILURE;
     if(app.smokeTest)return SDL_APP_SUCCESS;
 #ifndef __EMSCRIPTEN__

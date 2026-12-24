@@ -4408,9 +4408,11 @@ public:
             else if(id==Shopkeeper)trail.draw(screen,current,int(location));
             else if(location==Location::Bar&&id==Cook){
                 const auto& map=Service::doorFloor();
-                const auto zone=service.cookPath.trail.current>=0&&service.phase!=4?
-                    service.cookPath.trail.current:nearest(map,service.cook.pos).area;
-                service.cook.render(screen,0,255,service.phase==4?0:map.areas.at(zone).depth);
+                // El último tramo hacia (660,123) ya sale del mapa. Mantener el
+                // plano del umbral hasta que la pared oculte al cocinero entero.
+                const auto zone=service.phase==4?Service::doorArea:
+                    service.cookPath.trail.current>=0?service.cookPath.trail.current:nearest(map,service.cook.pos).area;
+                service.cook.render(screen,0,255,map.areas.at(zone).depth);
             }
             else if(location==Location::Dock)dockPasser.draw(screen,current);
             else if(attendant)highArch.draw(screen,!reservation.pages.empty()&&!egoTalking);

@@ -198,11 +198,12 @@ public:
         }
         return mix;
     }
+    void discardDuringScore(){for(auto& g:groups)g.effect=nullptr;}
     void render(Synth& music,std::span<float> block){
         // Una partitura AD ocupa el controlador. Descartar las órdenes de
         // efecto durante la música evita reproducirlas tarde al terminar.
         if(music.playing()){
-            for(auto& g:groups)g.effect=nullptr;
+            discardDuringScore();
             music.render(block);
             return;
         }

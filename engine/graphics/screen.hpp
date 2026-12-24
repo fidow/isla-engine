@@ -1,8 +1,21 @@
 #pragma once
 #include "engine/core/types.hpp"
+#include <span>
 namespace isla {
 struct Screen {
     static constexpr int width=320,height=200;
+    // El segundo lienzo recibe el mismo orden de dibujo. El juego conserva
+    // siempre el búfer de 320 × 200, también durante una captura o un guardado.
+    struct Detail {
+        std::array<Byte,width*height> written{};
+        bool recording=false;
+        virtual void background(const Screen&,Bitmap,int)=0;
+        virtual void tile(const Screen&,Bitmap,Point,int)=0;
+        virtual bool actor(const Screen&,Bitmap,std::span<const int>,Point,bool,int,int,int)=0;
+        virtual void checkpoint(const Screen&)=0;
+        virtual ~Detail()=default;
+    };
+    Detail* detail=nullptr;
     std::array<Color,width*height> pixels{};
     const Color* palette;
     Bitmap mask;
@@ -77,8 +90,7 @@ struct Screen {
         for(auto& plane:composed)plane.clear();
         pixels.fill(0xff000000);
         const int visible=std::min(bg.width-camera,width);
-        if(visible<=0)return;
-        for(int y=0;y<bg.height && y+top<height;++y){
+        for(int y=0;visible>0&&y<bg.height && y+top<height;++y){
             auto* dst=pixels.data()+(y+top)*width;
             const int start=y*bg.width+camera;
             if(bg.rgb){
@@ -89,14 +101,20 @@ struct Screen {
                 for(int x=0;x<visible;++x)dst[x]=roomPixel(bg.pixels[start+x]);
             }
         }
+        if(detail)detail->background(*this,bg,top);
     }
     void tile(Bitmap src,Point at,int top){
         if(src.localMask)overlayMask(*src.localMask,at);
         for(int y=0;y<src.height;++y)for(int x=0;x<src.width;++x){
             int sx=at.x+x-camera,sy=at.y+y+top;
-            if(sx>=0&&sx<width&&sy>=0&&sy<height)
-                pixels[sy*width+sx]=roomPixel(src.pixels[y*src.width+x]);
+            if(sx>=0&&sx<width&&sy>=0&&sy<height){
+                auto& dest=pixels[sy*width+sx];
+                auto color=roomPixel(src.pixels[y*src.width+x]);
+                if(detail&&detail->recording&&dest!=color)detail->written[sy*width+sx]=1;
+                dest=color;
+            }
         }
+        if(detail&&detail->recording)detail->tile(*this,src,at,top);
     }
     // El umbral para cada columna o fila se repite cada 256 posiciones.
     // La mitad anterior al origen invierte el orden dentro de grupos de
@@ -165,6 +183,7 @@ struct Screen {
                 // La edición VGA mantiene la paleta del actor al apagar el fondo.
                 int color=ink>=0?ink:(src.colors?src.colors[pixel]:pixel);
                 pixels[(py+top)*width+x]=inkColor(color);
+                if(detail&&detail->recording)detail->written[(py+top)*width+x]=ink<0?1:2;
             }
         }
     }
@@ -243,7 +262,10 @@ struct Screen {
                     for(int col=0;col<cell.w;++col){
                         const int px=at.x+col;
                         auto i=face.atlas.pixels[(cell.v+row)*face.atlas.width+cell.u+col];
-                        if(i)pixels[y*width+px]=inkColor(i==1&&ink>=0?ink:(face.atlas.colors?face.atlas.colors[i]:i));
+                        if(i){
+                            pixels[y*width+px]=inkColor(i==1&&ink>=0?ink:(face.atlas.colors?face.atlas.colors[i]:i));
+                            if(detail&&detail->recording)detail->written[y*width+px]=2;
+                        }
                     }
                 }
                 at.x+=cell.w;

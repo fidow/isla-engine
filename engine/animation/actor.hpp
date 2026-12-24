@@ -128,9 +128,13 @@ struct Actor {
             atlas.colors=local.data();
         }
         auto layers=sampleLayers(clothes,first,talking,overlay,expression,extra,includeMovement,overlayTick,previous);
+        const bool flip=facing==Left&&!clothes.keepOrientation;
+        const bool redrawn=screen.detail&&screen.detail->recording&&
+            screen.detail->actor(screen,atlas,layers,pos,flip,scale,top,depth);
         Point offset{};
         for(int index:layers)if(index>=0)
-            screen.draw(atlas,clothes.cells.at(index).positioned(offset),pos,facing==Left&&!clothes.keepOrientation,scale,top,depth);
+            screen.draw(atlas,clothes.cells.at(index).positioned(offset),pos,flip,scale,top,depth);
+        if(redrawn)screen.detail->checkpoint(screen);
     }
 };
 }

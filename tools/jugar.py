@@ -7,6 +7,8 @@ import argparse
 
 folder=Path(__file__).resolve().parents[1]/'dist/nativo'
 types={'index.html':'text/html; charset=utf-8','isla.js':'text/javascript','isla.wasm':'application/wasm'}
+required=frozenset(types)
+types['isla.hd']='application/octet-stream'
 
 class Release:
     def __init__(self):
@@ -21,7 +23,7 @@ class Release:
             if stamp==self.stamp:return
             with ZipFile(path) as z:
                 files={Path(p).name:z.read(p) for p in z.namelist() if Path(p).name in types}
-            if files.keys()!=types.keys() or not files['isla.wasm'].startswith(b'\0asm'):
+            if not required<=files.keys() or not files['isla.wasm'].startswith(b'\0asm'):
                 raise ValueError('Paquete incompleto')
             self.files,self.stamp=files,stamp
             print(path.name,sha256(files['isla.wasm']).hexdigest(),flush=True)
@@ -31,7 +33,7 @@ class Release:
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         name=self.path.partition('?')[0][1:] or 'index.html'
-        if name not in types:
+        if name not in self.server.release.files:
             self.send_error(404)
             return
         if name=='index.html':self.server.release.refresh()

@@ -1,0 +1,290 @@
+#include "game/partida.hpp"
+#include "game/detalle.hpp"
+#include <cstdlib>
+#include <fstream>
+#include <iostream>
+
+using namespace lookout;
+#define CHECK(test) do{if(!(test)){std::cerr<<"Error "<<__LINE__<<" "<<#test<<"\n";std::exit(1);}}while(0)
+
+static void checkCrossing(Pilot& pilot,bool chef){
+    auto world=std::make_unique<Coast>();
+    auto& g=*world;
+    g.location=Location::Bar;
+    auto& s=g.screen;
+    s.camera=320;
+    s.palette=bar::palette;
+    s.mask=bar::foreground;
+    g.service.phase=chef?4:0;
+    g.service.cook.pos={551,128};
+    auto& pirates=g.town.pirates;
+    auto& guest=chef?g.service.cook:pirates;
+    auto begin=[&]{s.background(bar::scene.background,0);};
+    for(int y:{guest.pos.y-16,guest.pos.y,guest.pos.y+8}){
+        g.hero.pos={guest.pos.x,y};
+        g.hero.facing=Front;
+        auto& map=bar::scene.map;
+        int depth=map.areas.at(nearest(map,g.hero.pos).area).depth;
+        auto hero=[&]{g.hero.render(s,0,255,depth);};
+        auto diner=[&]{guest.render(s,0,255,0);};
+        auto actual=[&]{begin();g.drawTownActors(bar::scene,false,hero);};
+        s.detail=nullptr;
+        actual();
+        auto classic=std::make_unique<decltype(s.pixels)>(s.pixels);
+        s.detail=&pilot;
+        actual();
+        CHECK(s.pixels==*classic&&pilot.recording);
+        pilot.present(s);
+        auto reference=pilot.pixels;
+        // En este encuadre el cocinero queda a la derecha de la mesa.
+        // Limitar la comparación a la franja donde se cruzan los dos actores.
+        auto compare=[&](bool behind){
+            begin();
+            if(behind){hero();diner();}else{diner();hero();}
+            pilot.present(s);
+            int different=0;
+            for(int j=0;j<144*4;++j)
+                for(int i=(guest.pos.x-320-14)*4;i<(guest.pos.x-320+14)*4;++i){
+                    int index=j*Pilot::width+i;
+                    different+=pilot.pixels[index]!=reference[index];
+                }
+            return different;
+        };
+        bool behind=y<=guest.pos.y;
+        CHECK(compare(behind)==0);
+        int inverted=compare(!behind);
+        std::cout<<(chef?"cocinero":"piratas")<<" y="<<y<<" diferencias al invertir "<<inverted<<"\n";
+        CHECK(inverted>=32);
+    }
+}
+
+static void checkBar(Pilot& pilot){
+    auto world=std::make_unique<Coast>();
+    auto& g=*world;
+    auto& s=g.screen;
+    s.detail=&pilot;
+    s.palette=bar::palette;
+    s.mask=bar::foreground;
+    for(int camera:{0,320}){
+        s.camera=camera;
+        auto door=[&](bool open){
+            s.background(bar::scene.background,0);
+            g.town.barView(s,open,open);
+            pilot.present(s);
+            return pilot.pixels;
+        };
+        auto closed=door(false),opened=door(true);
+        CHECK(closed!=opened&&closed==door(false));
+        int count=0;
+        for(int i=0;i<int(opened.size());++i)if(closed[i]!=opened[i]){
+            int x=(i%Pilot::width)/4+camera,y=i/Pilot::width/4;
+            CHECK(camera?(x>=594&&x<622&&y>=70&&y<132):(x>=31&&x<68&&y>=73&&y<119));
+            ++count;
+        }
+        CHECK(count>12000);
+    }
+    s.lights=0;
+    s.background(bar::scene.background,0);
+    CHECK(!pilot.recording);
+    pilot.present(s);
+    for(auto c:pilot.pixels)CHECK(c==s.pixels.front());
+    s.resetLights();
+    s.camera=0;
+    s.background(street::scene.background,0);
+    CHECK(!pilot.recording);
+}
+
+static void checkPoster(Pilot& pilot){
+    auto world=std::make_unique<Coast>();
+    auto& screen=world->screen;
+    screen.detail=&pilot;
+    screen.palette=dock::palette;
+    screen.mask=dock::foreground;
+    auto& sign=*pilot.bank.find(90);
+    for(int left:{0,136,240,264,279,280}){
+        screen.camera=left;
+        screen.background(dock::scene.background,0);
+        auto p=pilot.present(screen);
+        for(int y=0;y<116;++y)for(int x=0;x<92;++x){
+            int col=(257-left)*4+x;
+            if(col<0)continue;
+            CHECK(p[(91*4+y)*Pilot::width+col]==sign.at((2*x+1)*sign.w/184,(2*y+1)*sign.h/232));
+        }
+    }
+}
+
+static void checkTables(Pilot& pilot){
+    auto world=std::make_unique<Coast>();
+    auto& g=*world;
+    auto& s=g.screen;
+    s.detail=&pilot;s.palette=bar::palette;s.mask=bar::foreground;
+    // Las botas deben continuar hasta el propio borde diagonal del tablero
+    // con pantalones visibles en todas las filas, también durante el brindis.
+    struct Band {int first,last,up,down;};
+    constexpr Band bands[]={{1525,1618,467,531},{1645,1761,486,523},{1795,1901,468,513}};
+    for(int left:{256,320}){
+        s.camera=left;
+        auto show=[&]{
+            s.background(bar::scene.background,0);
+            g.town.barView(s,false,false);
+        };
+        show();pilot.present(s);
+        auto empty=pilot.pixels;
+        for(int pose:{0,6,9,13,16,19,21}){
+            g.town.pirates.pose=pose;
+            show();g.town.pirates.render(s,0,255,0);pilot.present(s);
+            for(auto b:bands){
+                for(int y=b.up;y<b.down;++y){
+                    int changed=0;
+                    for(int x=b.first;x<b.last;++x){
+                        int i=y*Pilot::width+x-left*4;
+                        changed+=pilot.pixels[i]!=empty[i];
+                    }
+                    CHECK(changed>=10);
+                }
+            }
+            // Ni la superficie del tablón ni las patas en primer plano
+            // se pueden pintar con los colores de unos pantalones.
+            for(auto b:{Band{1605,1780,449,470},Band{1619,1640,492,533},Band{1945,1964,457,497}})
+                for(int y=b.up;y<b.down;++y)for(int x=b.first;x<b.last;++x){
+                    int i=y*Pilot::width+x-left*4;
+                    CHECK(pilot.pixels[i]==empty[i]);
+                }
+        }
+    }
+}
+
+static void checkDoorway(Pilot& pilot){
+    auto world=std::make_unique<Coast>();
+    auto& g=*world;
+    auto& s=g.screen;
+    g.location=Location::Bar;
+    s.detail=&pilot;s.camera=320;s.palette=bar::palette;s.mask=bar::foreground;
+    auto show=[&](bool open){
+        s.background(bar::scene.background,0);
+        g.town.barView(s,false,open);
+        pilot.present(s);
+    };
+    // Ojo de buey azul. Al abrir la puerta gira hacia el fondo por la
+    // izquierda del marco y deja libre la parte derecha.
+    auto porthole=[&](bool open){
+        show(open);
+        int n=0,sx=0,sy=0;
+        for(int y=297;y<400;++y)for(int x=1096;x<1204;++x){
+            Color c=pilot.pixels[y*Pilot::width+x];
+            if((c&255)>90&&(c&255)>((c>>16)&255)+40){++n;sx+=x;sy+=y;}
+        }
+        CHECK(n>180);
+        return Point{sx/n,sy/n};
+    };
+    Point closed=porthole(false),opened=porthole(true);
+    CHECK(opened.x<1150&&opened.x<closed.x&&opened.y+12<closed.y);
+    auto empty=pilot.pixels;
+    auto& svc=g.service;
+    svc.reset(0,0);
+    int seen=0,hidden=0,partial=0,previous=-1;
+    for(int tick=0;tick<600;++tick){
+        svc.step();
+        if(!svc.phase)break;
+        int x=svc.cook.pos.x;
+        if(svc.phase!=4||previous==x)continue;
+        previous=x;
+        show(svc.open);
+        g.drawTownActors(bar::scene,false,[]{});
+        pilot.present(s);
+        int visible=0;
+        for(int row=0;row<576;++row)for(int col=1000;col<Pilot::width;++col){
+            int i=row*Pilot::width+col;
+            if(pilot.pixels[i]==empty[i])continue;
+            CHECK(col<1200);
+            ++visible;
+        }
+        if(x<600&&visible>2500)++seen;
+        if(x>=612&&visible)++partial;
+        if(x>=638&&!visible)++hidden;
+    }
+    CHECK(seen&&partial&&hidden&&!svc.phase&&!svc.open);
+    std::cout<<"Umbral HD, cocinero visible "<<seen<<", parcial "<<partial<<", oculto "<<hidden<<"\n";
+}
+
+static void checkKitchen(Pilot& pilot){
+    auto g=std::make_unique<Coast>();
+    g->location=Location::Kitchen;
+    auto& s=g->screen;
+    s.detail=&pilot;s.camera=0;s.palette=galley::palette;s.mask=galley::foreground;
+    auto& food=g->food;
+    auto scene=[&]{
+        s.background(galley::scene.background,0);
+        CHECK(pilot.recording);
+        food.draw(s,g->service);
+        pilot.present(s);
+    };
+    scene();auto closed=pilot.pixels;
+    g->service.open=true;scene();
+    for(int y=470;y<517;++y)for(int x=97;x<119;++x)
+        CHECK(pilot.pixels[y*Pilot::width+x]==closed[y*Pilot::width+x]);
+    food.outside=true;
+    scene();auto full=pilot.pixels;
+    food.place.fill(Kitchen::Bag);
+    scene();auto empty=pilot.pixels;
+    for(int state=0;state<8;++state){
+        for(int k=0;k<3;++k)food.place[k]=(state>>k)&1?Kitchen::Bag:Kitchen::Counter;
+        scene();
+        for(const auto& item:galley::scene.objects){
+            int k=Kitchen::item(item.id);
+            if(k<0)continue;
+            const auto& original=galley::tiles.at(item.id);
+            int changed=0;
+            for(int y=item.origin.y*4;y<(item.origin.y+original.height)*4;++y)
+                for(int x=item.origin.x*4;x<(item.origin.x+original.width)*4;++x){
+                    int i=y*Pilot::width+x;
+                    changed+=empty[i]!=full[i];
+                    CHECK(pilot.pixels[i]==(food.place[k]==Kitchen::Counter?full:empty)[i]);
+                }
+            CHECK(changed>240);
+        }
+    }
+    food.place.fill(Kitchen::Counter);
+    food.time=3;scene();auto simmer=pilot.pixels;
+    food.time=6;scene();
+    CHECK(simmer!=full&&pilot.pixels!=simmer&&pilot.pixels!=full);
+    food.time=0;food.air=1;scene();
+    auto delta=[&](int x,int y){int i=y*Pilot::width+x;return pilot.pixels[i]!=full[i];};
+    CHECK(delta(1000,504)&&delta(1232,546));
+    CHECK(!delta(1130,496)&&!delta(1039,498));
+    food.air=0;scene();CHECK(pilot.pixels==full);
+    std::array<int,16> layer{};
+    for(int n=0;n<37;++n){
+        layer[0]=n;
+        CHECK(pilot.actor(s,galley::gull.atlas,layer,{252,133},true,255,0,0));
+    }
+}
+
+int main(int argc,char** argv){
+    CHECK(argc==2||argc==3);
+    std::ifstream input(argv[1],std::ios::binary|std::ios::ate);
+    CHECK(input&&input.tellg()>20);
+    std::vector<Byte> data(static_cast<size_t>(input.tellg()));
+    input.seekg(0);
+    CHECK(input.read(reinterpret_cast<char*>(data.data()),data.size()));
+    auto pilot=std::make_unique<Pilot>();
+    CHECK(!pilot->initialize({data.data(),15}));
+    CHECK(pilot->initialize(data));
+    if(argc==3){
+        std::ofstream out(argv[2],std::ios::binary);
+        for(int id=1;id<=65535;++id)if(auto p=pilot->bank.find(id))
+            out.write(reinterpret_cast<const char*>(p->bytes.data()),p->bytes.size());
+        CHECK(out);
+        return 0;
+    }
+    data[20]=0;
+    CHECK(!pilot->initialize(data));
+    checkBar(*pilot);
+    checkPoster(*pilot);
+    checkTables(*pilot);
+    checkDoorway(*pilot);
+    checkKitchen(*pilot);
+    checkCrossing(*pilot,false);
+    checkCrossing(*pilot,true);
+    std::cout<<"OK detalle, paquete, puertas y profundidad a 1280 por 800\n";
+}
