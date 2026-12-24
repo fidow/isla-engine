@@ -40,6 +40,8 @@ El [ensayo de cámara](camara_actor.md#muelle) ejecuta LS 201 desde las dos entr
 
 ## Música del reencuentro y del juramento
 
+[El ensayo de la sala 83](fidelidad/mirador.md#165--promesa-y-regreso-del-muelle) detalla las cinco variantes de LS 201, la elección de una sola segunda frase según la excusa ante la gobernadora, los ocho desplazamientos de acercamiento y la vuelta a tres preguntas tras activar el bit 448 en LS 203. [El reloj de SC 62](reloj_guiones.md#sc-62-en-el-muelle) contrasta las páginas y el trayecto del sheriff.
+
 En SC 1 de la sala 10, la configuración AD asigna 117 y 118 a las variables 96 y 97 en 04DA y 04DF. La rama de la tarjeta 4 asigna 167 y 168 en 0478 y 047D. El motor usa las partituras AD. SC 140 está archivado en la sala 83 y se utiliza también en [el desenlace](desenlace.md). En 0000 inicia la variable 96, consulta en 0004 si sigue sonando y al terminar inicia la variable 97 en 000E. La [introducción 117](../assets/music/0117.json) dura 2.481.095 muestras a 44.100 Hz. SC 140 detecta el final en el paso 1.689. El [tema 118](../assets/music/0118.json) tarda 1.936.760 muestras en completar su primera vuelta y 1.929.864 más en completar la siguiente. Véanse las [mediciones del controlador](fidelidad/medidas.md#música).
 
 | Entrada en la sala 83 | Activación | Efecto del salto |

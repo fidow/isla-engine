@@ -118,7 +118,7 @@ struct MapCaption {
         at.x=std::clamp(at.x,40,280);
     }
     void draw(Screen& screen)const{
-        if(!text.empty())screen.speech(text,at.x,at.y,15);
+        if(!text.empty())screen.fixedSpeech(text,at.x,at.y,15);
     }
     static bool over(Point cursor,Point foot){
         return std::abs(cursor.x-foot.x)<=2&&cursor.y>=foot.y-3&&cursor.y<=foot.y;
@@ -179,10 +179,8 @@ inline MapCaption label(const Actor& hero,Point cursor,bool circusDiscovered,int
     if(nameTicks>0)return {U"Guybrush",hero.pos};
     return {};
 }
-inline void render(Screen& screen,const Actor& hero,Point cursor,bool circusDiscovered,int nameTicks,
-                   bool discovered=false,bool yardKnown=false,bool showLabel=true){
+inline void render(Screen& screen,const Actor& hero){
     hero.renderMode4(screen,{{0,15}},0,255,false,false,&traveller);
-    if(showLabel)label(hero,cursor,circusDiscovered,nameTicks,discovered,yardKnown).draw(screen);
 }
 }
 

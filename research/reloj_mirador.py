@@ -32,7 +32,7 @@ def pages(code):
             start += len(text) + 2
 
 
-def message_clock(draw=False):
+def message_clock(draw=False, face=1):
     image, meta = unpack((ROOT / 'MONKEY/MONKEY.EXE').read_bytes())
     records = index_disks(ROOT / 'MONKEY')
     require(meta['entry'] == 0x14b78 and unpack_from('<H', image, 0x14b86)[0]*16 == DS, 'DS')
@@ -63,9 +63,14 @@ def message_clock(draw=False):
     require(word(0x7730 + 2*114) == 6 and word(0x777a) == 3, 'VAR_CHARINC')
     require(script[0x760:0x765] == bytes.fromhex('1a13000600'), 'VAR_TIMER_NEXT')
 
-    cpu.mem_write(DS + 0x6f96, pack('<HH', 0, 0x4800))
-    cpu.mem_write(0x48006, (ROOT / 'MONKEY/901.LFL').read_bytes()[21:])
-    cpu.mem_write(DS + 0x563f, b'\1')
+    # Las sondas de los verbos y las del diálogo usan distintos juegos de
+    # caracteres. fuentes_muelle.py ejecuta la selección desde SC 1 y SC 22.
+    font = (ROOT / f'MONKEY/90{face}.LFL').read_bytes()
+    cpu.mem_write(DS + 0x6f92 + 4*face, pack('<HH', 0, 0x4800))
+    cpu.mem_write(0x48006, font[21:])
+    cpu.mem_write(DS + 0x563f, bytes([face]))
+    if face == 2:
+        cpu.mem_write(DS + 0x2f01, font[6:21])
     # Valores por defecto y print(255) de SC 7, guion de salida de SC 1.
     cpu.reg_write(UC_X86_REG_SI, 0)
     run(0x9fd, 0xa29)
@@ -90,7 +95,7 @@ def message_clock(draw=False):
 
 
 def verify():
-    cpu, records, run, word, glyphs = message_clock()
+    cpu, records, run, word, glyphs = message_clock(face=2)
     results = []
     expected = []
     for x, pc, text, stop in pages(records[38, 'LS_0203'][2][7:]):

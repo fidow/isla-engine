@@ -11,8 +11,13 @@ struct Reservation {
     int memory=0,wait=0;
     Dialogue pages;
     bool active()const{return phase!=Idle;}
+    // OC 445 sitúa al protagonista en X=413 y EN al encargado en X=395.
+    // Con el borde de la cámara en 368 o más, los dos hablan desde X=80.
+    void speak(Voice voice,const std::u32string& line){
+        pages.sayWrapped(voice,line,prologue::smallFont,Screen::fixedSpeechWidth(80),voice==Voice::Player?0:8);
+    }
     void say(const char* key){
-        for(const auto& line:alley::lines.at(key))pages.say(Voice::Other,line,8);
+        for(const auto& line:alley::lines.at(key))speak(Voice::Other,line);
     }
     void begin(){
         if(active())return;
@@ -34,6 +39,7 @@ struct Reservation {
         phase=Offer;
     }
     void step(){
+        bool reading=!pages.empty();
         pages.step();
         if(!pages.empty())return;
         if(phase==Leaving)phase=Idle;
@@ -41,7 +47,7 @@ struct Reservation {
             // 045C marca la pregunta cuando se presenta el menú por primera vez.
             memory|=Informed;
             phase=Explain;
-        }else if(phase==Search&&--wait==0){
+        }else if(phase==Search&&!reading&&--wait==0){
             say("reserve0685");
             say("reserve06B1");
             offer();
@@ -63,7 +69,7 @@ struct Reservation {
     void choose(int i){
         auto labels=options();
         if(i<0||i>=int(labels.size()))return;
-        pages.say(Voice::Player,labels[i]);
+        speak(Voice::Player,labels[i]);
         switch(phase){
             case Greeting:
                 if(i==1){say("reserve094C");phase=Leaving;}
@@ -87,7 +93,7 @@ struct Reservation {
                 else{say("reserve0717");say("reserve0761");offer();}
                 break;
             case Name:
-                if(i==0){wait=30;phase=Search;}
+                if(i==0){wait=isla::ScriptClock::delay(60);phase=Search;} // LS 204, 0681
                 else{say(i==1?"reserve06C8":"reserve06EE");offer();}
                 break;
             case Offer:

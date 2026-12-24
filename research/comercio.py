@@ -94,24 +94,40 @@ def check_extras(rows):
     cpu, records, run, word, _ = message_clock()
     script = records[59, 'SC_0056'][2][6:]
     cpu.mem_write(0x40000, script)
-    cpu.mem_write(DS+0x6f5a, pack('<HH', 0x1c4, 0x4000))
+    cpu.mem_write(DS+0x6f5c,pack('<H',0x4000))
 
     def var(index):
         return word(0x7730+2*index)
 
     require(var(208)==0, 'inicio de Var[208]')
-    for _ in range(54):
-        run(0x64fe, 0x652a)
-    require(word(0x6f5a)==0x234 and var(201)==8000 and var(206)==0 and var(207)==7, 'SC 56')
-    require([var(i) for i in range(208,216)]==[0]+[450]*7, 'costes de SC 56')
-    expected = []
-    for i in range(7):
-        cpu.mem_write(DS+0x7730+2*206, pack('<H',i))
-        cpu.mem_write(DS+0x6f5a, pack('<H',0x3199))
-        run(0x64fe, 0x652a)
-        expected.append((i,var(201)+2000))
-    require(expected == rows['extra'], ('extras', expected, rows['extra']))
-    print('SC 56, coste de luces 0, seis rebajas de 450, última oferta', expected[-1][1])
+    # Quitar y volver a incluir los extras, dejando a SC 56
+    # recorrer sus índices (31CD–31D9). El valor 137 es un testigo inyectado
+    # para distinguir la inicialización de una lectura de memoria anterior.
+    def cycle(opcode):
+        prices=[]
+        for i in range(7):
+            require(var(206)==i,('índice',i))
+            cpu.mem_write(DS+0x6f5a,pack('<H',opcode))
+            run(0x64fe,0x652a)
+            prices.append(var(201)+2000)
+            cpu.mem_write(DS+0x6f5a,pack('<H',0x31cd))
+            run(0x64fe,0x652a)
+            run(0x64fe,0x652a)
+            if word(0x6f5a)==0x31d9:run(0x64fe,0x652a)
+            require(word(0x6f5a)==0x31de,'fin de opción')
+        require(var(206)==0,'vuelta al índice cero')
+        return prices
+    for prior in (0,137):
+        if prior:cpu.mem_write(DS+0x7730+2*208,pack('<H',prior))
+        cpu.mem_write(DS+0x6f5a,pack('<H',0x1c4))
+        for _ in range(54):run(0x64fe,0x652a)
+        require(word(0x6f5a)==0x234 and var(201)==8000 and var(206)==0 and var(207)==7,'SC 56')
+        require([var(i) for i in range(208,216)]==[prior]+[450]*7,'persistencia de Var[208]')
+        prices=cycle(0x3199)
+        require(prices==[10000-prior-i*450 for i in range(7)],'quitar siete')
+        if not prior:require(list(enumerate(prices))==rows['extra'],('extras',prices,rows['extra']))
+        require(cycle(0x2f97)==[7300+i*450 for i in range(7)],'volver a incluir siete')
+    print('SC 56, coste de luces 0, seis rebajas de 450, vuelta a 10000 y testigo 137')
 
 
 def seed_registers(cpu, seed):
@@ -560,6 +576,28 @@ def check_orders():
         require(pc in (0x2b,0x37) and actual==expected,('orden puente',a,b,actual))
 
 
+def check_training():
+    from cursor_dos import Panel
+    p=Panel()
+    # La orden de SC 57 llama a la entrada 250 de OC 497. Ejecutamos la
+    # aritmética dentro de esa entrada con los dos argumentos del disco.
+    order=p.blocks[43,'SC_0057'][2][6+0xbc7:6+0xbd2]
+    require(order==bytes.fromhex('37 f1 01 fa 01 0000 01 1e00 ff'),'pago del curso')
+    for amount,pay in [(29,False),(30,False),(31,True),(60,True)]:
+        p.var(194,amount)
+        p.var(228,145)
+        p.var(229,49)
+        p.script(43,'SC_0057',0xa5d,(0xaac,))
+        require((p.var(228),p.var(229))==((153,50) if pay else (145,49)),('oferta',amount))
+        require(p.var(194)==amount,'abrir el menú no cobra')
+        if pay:
+            for i,offset in enumerate((5,8)):
+                p.put(0x6240+2*i,int.from_bytes(order[offset:offset+2],'little'))
+            p.script(38,'OC_0497',0x6a,(0x7e,))
+            require(p.var(194)==amount-30,('cobro',amount))
+    print('SC 57 y OC 497, sin pago con 29 y 30, saldos de 1 y 30 con 31 y 60')
+
+
 def check_toll(rows):
     chars,units,c=warning()
     intervals=[delay(57,'LS_0203',0x11,0x14,local=t) for t in (240,300,360,420)]
@@ -604,6 +642,7 @@ def main(exe):
     check_flags(rows)
     check_orders()
     check_toll(rows)
+    check_training()
 
 
 if __name__=='__main__':

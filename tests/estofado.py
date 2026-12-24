@@ -1,11 +1,11 @@
 """Distingue el pétalo aplicado al pescado del que se echa en la olla."""
-from io import BytesIO
 import json
 from pathlib import Path
 from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
@@ -16,6 +16,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':960,'height':750})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#save:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -49,8 +50,7 @@ with sync_playwright() as pw:
                 x+=g['w']
         limit=monotonic()+3
         while monotonic()<limit:
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                scene=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            scene=snapshot(canvas)
             if sum(scene.getpixel(p)==ink for p in points)>=.95*len(points):
                 scene.save(root/'build'/f'estofado-{name}.png')
                 return

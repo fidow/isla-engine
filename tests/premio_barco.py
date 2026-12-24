@@ -1,11 +1,12 @@
 """OC 182. El premio aparece junto al cereal sin desplazar la lista de la cocina."""
-from io import BytesIO
 import json
 from pathlib import Path
 from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from lienzo_320 import preserve_canvas, snapshot
+from tipografia import speech_pattern
 
 assets=Path(__file__).resolve().parents[1]/'assets'
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0014.json').read_bytes())]
@@ -29,6 +30,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':1000,'height':800})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -45,8 +47,7 @@ with sync_playwright() as pw:
     def expect(description,test,scene=False):
         deadline=monotonic()+6
         while monotonic()<deadline:
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                im=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            im=snapshot(canvas)
             pixels=im.load()
             if scene and test(pixels):return
             if scene:continue
@@ -74,7 +75,14 @@ with sync_playwright() as pw:
     # La caja está en la quinta fila. Su premio ocupa la sexta y deja la
     # cacerola justo debajo de la ventana, sin cambiar las cinco primeras.
     key('o')
-    key('5')
+    # OC 182 ejecutado con el estado inicial del generador en voz_barco.py.
+    # OC 183 apunta a (98,129), proyectado al suelo en (98,130).
+    page.keyboard.press('5')
+    for dx,dy in ((-7,-44),(9,-60),(1,-47),(9,-40),(10,-50),
+                  (-7,-42),(4,-48),(-5,-40),(-9,-52),(4,-53)):
+        text=speech_pattern('Crunch',98+dx,130+dy)
+        expect(('Crujido',dx,dy),
+               lambda p:all(p[pt]==palette[15 if c==1 else 0] for pt,c in text.items()),scene=True)
     opened=expect('Premio sin desplazamiento',lambda r:r==before[:5]+[prize])
     key('Escape')
     key('a')

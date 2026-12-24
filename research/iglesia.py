@@ -89,6 +89,9 @@ with Image.open(root/'assets/masks/0078-1.png') as mask:
 
 source=asset('research/textos.json')
 dialogue=asset('game/dialogues/boda.json')
+for obj, key in ((441,'alley0030'), (442,'away002C'), (443,'wrong0064'), (445,'away002C'), (446,'wrong0064')):
+    phrase=dialogue[key][0]
+    read(34, f'OC_{obj:04}', f'print(VAR_EGO,[Text("{phrase}")])', 'doSentence(10,447,0)')
 for script,key,prefix,verbs in [(ceremony,'078:LS#0201','church',[120,121,122,123]),
                                 (altar,'045:LS#0200','altar',[124,122,123,121])]:
     addresses=re.findall(r'^([0-9A-F]+): .*Text\(',script,re.M)

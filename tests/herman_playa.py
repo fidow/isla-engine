@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic
 
 from PIL import Image
+from tipografia import speech_pattern
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
@@ -30,10 +31,11 @@ def letters(text,x,y):
     return points
 
 def speech(text,x,y):
-    width=sum(glyphs[ch]['w'] for ch in text if ch in glyphs)
-    return letters(text,max(3,min(x-width//2,317-width)),y-10)
+    return speech_pattern(text,x,y-80)
 
 def match(frame,points,*inks):
+    if isinstance(points,dict):
+        return all(frame.getpixel(p)==(inks[0] if v==1 else palette[0]) for p,v in points.items())
     return all(frame.getpixel(p) in inks for p in points)
 
 menu=[]
@@ -83,10 +85,8 @@ with sync_playwright() as pw:
     tap(105,100)
     path=[]
     intro=lines['herman02A0']+lines['herman02D5']
-    # La caja de la orilla escala de 128 a 255 entre las alturas 75 y 110.
-    scale=255-int(127*(110-100)/35)
-    voice_y=100-52*scale//255
-    first=speech(intro[0],135,voice_y)
+    # La altura se calcula desde los pies, independientemente de la escala del traje.
+    first=speech(intro[0],135,100)
     def arrives(frame):
         point=position(frame)
         if point:path.append((monotonic()-start,*point))
@@ -96,12 +96,12 @@ with sync_playwright() as pw:
     assert abs(path[-1][1]-135)<=12 and path[-1][2]>path[0][2]+10,path
     for text in intro[1:]:
         tap(42,36)
-        points=speech(text,135,voice_y)
+        points=speech(text,135,100)
         wait(text,lambda frame:match(frame,points,palette[14]))
     tap(42,36)
     wait('Las tres respuestas sobre el barco',lambda frame:match(frame,menu,palette[11],palette[14]))
     tap(38,193)
-    reply=speech(lines['herman0727'][0],105,100-54)
+    reply=speech(lines['herman0727'][0],105,100)
     wait('Respuesta de Guybrush',lambda frame:match(frame,reply,palette[15]))
     page.keyboard.press('Escape')
     opening=letters('Abrir',2,153)

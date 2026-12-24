@@ -110,7 +110,9 @@ def inventory():
 
 
 def compare(exe):
-    rows = iter(reference(cases))
+    # La sonda fija coordenadas y fuente para aislar las frases sencillas.
+    # Los menús y las cartelas con InitCharset se miden por separado.
+    rows = iter(reference(cases, face=2))
     pages = lines = pixels = 0
     failed = []
     while batch:=list(islice(rows,64)):

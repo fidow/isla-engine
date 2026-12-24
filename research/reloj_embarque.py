@@ -25,7 +25,7 @@ def groups():
 
 
 def measure():
-    cpu,records,run,word,glyphs=message_clock()
+    cpu,records,run,word,glyphs=message_clock(face=2)
     script=records[83,'LS_0200'][2][7:]
     book=json.loads((ROOT/'game/dialogues/zarpar.json').read_bytes())
     require((word(0x5108),word(0x536c))==(160,8),'centro y altura de SC 7')
@@ -64,7 +64,7 @@ def measure():
                     count+=1
                     require(count<300,(level,key,page))
                 expected.append(((level,key,page),(count*3,*map(len,wrapped.split(b'\r')))))
-    require(len(expected)==490 and len(breaks)==7,'páginas y saltos de línea')
+    require(len(expected)==490 and len(breaks)==12,'páginas y saltos de línea')
     return ''.join(requests),expected
 
 

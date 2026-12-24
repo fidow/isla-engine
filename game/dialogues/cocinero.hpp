@@ -54,6 +54,15 @@ struct CookTalk {
         actor.renderActions(screen,0,255,0,actor.costume,0,nullptr,false,0,0,{},true,-1,layers);
     }
 
+    // SC 59, 0010 selecciona posición fija para las dos voces. En 0663
+    // se cambia el centro y la tinta solo para la palabra de la cartela.
+    void drawPage(Screen& screen)const{
+        if(pages.empty())return;
+        const auto& page=pages.current();
+        if(page.pose==255)screen.fixedSpeech(page.text,155,95,4);
+        else screen.fixedSpeech(page.text,160,40,page.voice==Voice::Player?15:11);
+    }
+
     enum Kind { Speak, Wait, Gesture, Face, Mark, Start, OrderDrink };
     struct Cue {Kind kind;int value;const char* text=nullptr;};
     std::deque<Cue> cues;
@@ -79,7 +88,8 @@ struct CookTalk {
     void speak(const char* key,int actor){
         if(actor==6)animate(4);
         for(const auto& line:grog::lines.at(key))
-            pages.say(actor==1?Voice::Player:Voice::Other,line,actor==1?0:actor);
+            pages.sayWrapped(actor==1?Voice::Player:Voice::Other,line,prologue::smallFont,
+                             Screen::fixedSpeechWidth(actor==255?155:160),actor==1?0:actor);
     }
     void choose(int index){
         auto items=topics();
@@ -101,7 +111,10 @@ struct CookTalk {
                 gesture(10);gesture(9);say("cook018A");gesture(11);pause(2);
             }
             start(Introduction);
-            gesture(9);say("cook01E3");pause(2);say("cook0203");
+            gesture(9);
+            // Sustituir el texto de 0137 cierra la boca antes de abrirla de nuevo.
+            if(item.topic==1)gesture(5);
+            say("cook01E3");pause(2);say("cook0203");
             gesture(9);say("cook0284");gesture(10);pause(2);gesture(9);say("cook030C");
             gesture(11);gesture(6);pause(5);gesture(7);pause(11);
             say("cook035B",1);pause(6);gesture(8);pause(5);
@@ -179,9 +192,15 @@ struct CookTalk {
             nextDraw=ScriptClock::cycles(1);
         }
     }
+    void advance(){
+        pages.advance();
+        if(talking&&!pages.empty())animate(4);
+    }
     void step(ScriptRandom& rng,bool hasGrog,Direction& facing){
         if(remaining)--remaining;
+        const int before=pages.remainingPages();
         pages.step();
+        if(talking&&!pages.empty()&&before!=pages.remainingPages())animate(4);
         proceed(hasGrog,facing);
         roll(rng);
     }

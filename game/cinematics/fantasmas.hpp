@@ -1,17 +1,65 @@
 #pragma once
 #include "game/cinematics/brillo.hpp"
+#include "engine/animation/walk.hpp"
 
 namespace lookout::departure {
 struct GhostVisit {
     using L=Location;
-    enum Phase { Free, Board, Cross, Seen, Excuse, Reply, Flee };
+    using Clock=isla::ScriptClock;
+    enum Phase { Free, Board, Cross, Seen, Excuse, Reply, Flee, Squeak, Approach, Inspect, Pause, Away, Resume };
     Phase phase=Free;
     bool caught=false,open=false,dog=false,drunk=false;
     int clock=0,flash=0;
     GhostShimmer shimmer;
     bool squeaked=false,oiled=false,rightOpen=false;
     bool busy()const{return phase!=Free;}
-    bool quiet()const{return phase>=Seen;}
+    bool quiet()const{return phase>=Seen&&phase<=Flee;}
+    bool patrolling()const{return phase>=Squeak;}
+    bool ajar()const{return phase>=Squeak&&phase<=Pause;}
+    // OC 803. La clase 150 permite al actor 6 llegar directamente a
+    // (421,113) sin proyectar el punto de la puerta sobre el suelo.
+    Actor guard{sailor,{291,136},Left};
+    isla::WalkCycle path;
+    int sailorAge=0;
+    static constexpr int idle=Clock::delay(180),gesture=Clock::cycles(9);
+    Actor restingGuard()const{
+        int age=sailorAge>=idle?sailorAge-idle:sailorAge;
+        return {sailor,guard.pos,Left,{},age/Clock::cycles(1)*5,quiet()?8:sailorAge<idle?6:7};
+    }
+    void startPatrol(){
+        phase=Squeak;clock=0;
+        guard.facing=Right;guard.tick=0;guard.pose=3;
+    }
+    void march(Phase next,Point to,int face=-1){
+        phase=next;guard.tick=guard.pose=0;
+        guard.path={to};
+        path.redirect(guard,face,false);
+    }
+    void patrol(const Dialogue& d){
+        if(phase==Squeak){
+            if(d.empty()||d.current().pose==6)march(Approach,{410,136});
+            return;
+        }
+        if(phase==Pause){
+            if(clock==Clock::delay(30))march(Away,{410,136});
+            return;
+        }
+        path.stepTo(guard,[]{return 255;},{8,2},[]{return 0;});
+        if(!guard.path.empty()||path.turnTicks)return;
+        switch(phase){
+        case Approach:
+            for(const auto& door:ghostDeck::scene.objects)
+                if(door.id==803){march(Inspect,door.approach,door.facing);return;}
+            march(Resume,{291,136});break;
+        case Inspect:
+            guard.facing=Right;phase=Pause;clock=0;break;
+        case Away:march(Resume,{291,136});break;
+        case Resume:
+            // LS 206 se reinicia justo antes de devolver los verbos.
+            phase=Free;clock=sailorAge=0;squeaked=true;break;
+        default:break;
+        }
+    }
     static auto options(){
         const auto& v=lines.at("ghostIntro");
         return std::vector<std::u32string>(v.begin()+1,v.end());
@@ -62,8 +110,10 @@ struct GhostVisit {
     }
     bool step(Actor& h,L& room,bool worn,Dialogue& d){
         if(flash)--flash;
-        if(room!=L::GhostDeck)return false;
+        if(room!=L::GhostDeck){sailorAge=0;return false;}
         ++clock;
+        if(patrolling()){patrol(d);return true;}
+        if(!quiet())sailorAge=(sailorAge+1)%(idle+gesture);
         auto proximity=[&](Point p,bool& near){
             int dist=distance2(h.pos,p);
             if(dist<400)near=true;
@@ -71,7 +121,7 @@ struct GhostVisit {
         };
         proximity({132,117},dog);proximity({365,104},drunk);
         switch(phase){
-        case Free:return false;
+        default:return false;
         case Board:
             if(clock>=70){
                 if(worn){phase=Free;flash=19;}
@@ -115,30 +165,34 @@ struct GhostVisit {
         auto layer=[&](int id){auto& [pic,origin]=ghostDeck::layers.at(id);s.tile(pic,origin,0);};
         if(open)layer(801);
         if(rightOpen)layer(803);
-        else if(!d.empty()&&d.current().voice==Voice::Other)layer(802);
+        else if(ajar())layer(802);
         if(dog)layer(805);
         if(drunk)layer(806);
         int t=quiet()?0:tick;
         constexpr int cycle[]={0,1,2,1};
         layer(807+t%3);layer(810+cycle[t/2%4]);layer(813+cycle[t/4%4]);layer(816+t/2%2);
-        auto crew=[&](){
-            Actor{fiddler,{252,119},Front,{},t,quiet()?3:6}.render(s,0,255,false);
-            Actor{sailor,{291,140},Left,{},t,quiet()?8:t%70<60?6:7}.render(s,0,255,false);
+        auto crew=[&](bool behind){
+            if((h.pos.y>=119)==behind)
+                Actor{fiddler,{252,119},Front,{},t,quiet()?3:6}.render(s,0,255,false);
+            if((h.pos.y>=guard.pos.y)!=behind)return;
+            if(patrolling())guard.render(s,0,255,false);
+            else restingGuard().render(s,0,255,false);
         };
-        if(h.pos.y>=136)crew();
+        crew(true);
         int pose=phase==Board?(clock<15?0:clock<30?7:clock<35?6:clock<50?8:5):0;
-        if(busy())h.render(s,0,255,true,!d.empty(),nullptr,pose);
-        else shimmer.draw(s,h,!d.empty());
+        bool speaking=!d.empty()&&d.current().voice==Voice::Player;
+        if(busy()&&!patrolling())h.render(s,0,255,true,speaking,nullptr,pose);
+        else shimmer.draw(s,h,speaking);
         effect(s,h);
-        if(h.pos.y<136)crew();
+        crew(false);
         if(!d.empty()&&d.current().voice==Voice::Other){
-            bool crewLine=d.current().text==lines.at("brig803").back();
-            s.speech(d.current().text,crewLine?291-s.camera:281,crewLine?96:67,crewLine?11:3);
-        }else if(!d.empty())s.speech(d.current().text,h.pos.x-s.camera,h.pos.y-48,15);
+            if(d.current().pose==6)s.actorSpeech(d.current().text,{291,136},11);
+            else s.fixedSpeech(d.current().text,281,67,3);
+        }else if(!d.empty())s.actorSpeech(d.current().text,h.pos,15);
         else if(phase==Excuse){
-            for(auto& c:layoutChoices(s,options())){
-                int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
-                for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}
+            for(auto& c:layoutChoices(s,options(),145,8,320)){
+                int y=c.y,ink=c.overText(s,actions.cursor)?14:2;
+                for(auto& row:c.rows){s.label(row,{0,y},ink);y+=c.rowHeight;}
             }
         }else if(!busy())actions.draw(s,hit({actions.cursor.x+s.camera,actions.cursor.y}));
     }

@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0033.json').read_bytes())]
@@ -65,19 +66,11 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1750)
     frame=image()
     phrase=json.loads((root/'game/dialogues/playa.json').read_bytes())['crackFirst'][0]
-    glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
     white=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0018.json').read_bytes())[15]))
-    points=[]
-    x=0
-    with Image.open(root/'assets/fonts/1.png') as sheet:
-        for ch in phrase:
-            g=glyphs[ch]
-            points.extend((x+g['x']+i,g['y']+j) for i in range(g['w']) for j in range(g['h'])
-                          if sheet.getpixel((g['u']+i,g['v']+j)))
-            x+=g['w']
+    # La entrada 252 se proyecta en (28,136), centro limitado a 80.
+    points=speech_pixels(phrase,80,56)
     def caption(pic):
-        return any(all(pic.getpixel((i+dx,j+dy))==white for dx,dy in points)
-                   for j in range(2,133) for i in range(3,321-x))
+        return all(pic.getpixel(p)==white for p in points)
     assert points and caption(frame),phrase
     tap(12,12)
     assert not caption(image())

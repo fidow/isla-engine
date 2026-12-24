@@ -45,7 +45,7 @@ static bool cabin(Screen& s,Scene& scene,int source,const std::vector<ship::Turn
 int main(){
     std::array<Color,256> indices{};
     for(int i=0;i<256;++i)indices[i]=i;
-    Screen s(indices.data(),prologue::foreground,font);
+    Screen s(indices.data(),prologue::foreground,font,prologue::smallFont,9);
     s.pixels.fill(254);
     for(int i=0;i<int(departure::cards.size());++i){
         auto& card=departure::cards[i];

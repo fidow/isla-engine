@@ -17,15 +17,18 @@ from tiempos_cuevas import cliff_route, compare, sequence
 
 def reading():
     """A422 y 0423 con el texto del verbo 121 del segundo menú."""
-    cpu, records, run, word, glyphs = message_clock()
+    cpu, records, run, word, glyphs = message_clock(face=2)
     label = records[70, 'LS_0204'][2][7+0x39c+9:].split(b'\0')[0]
     glyphs.clear()
-    cpu.mem_write(DS+0x3e92, pack('<H', 160))
+    for addr in (0x5108, 0x3e92):
+        cpu.mem_write(DS+addr, pack('<H', 110))
     cpu.mem_write(DS+0x3246, b'\1')
     cpu.mem_write(DS+0x6156, b'\0')
     cpu.mem_write(DS+0x2fd2, label+b'\0\0')
     run(0xa422, 0xa4f2)
-    require(glyphs == label, (label, glyphs))
+    rendered = bytes(cpu.mem_read(DS+0x2fd2,len(label)))
+    require(rendered.replace(b'\r',b' ')==label and rendered.replace(b'\r',b'')==glyphs,
+            (label, glyphs, rendered))
     for cycles in range(1, 100):
         cpu.reg_write(UC_X86_REG_DI, 6)
         run(0x423, 0x42f)

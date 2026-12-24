@@ -388,6 +388,9 @@ struct Prison {
     bool visible()const{return visit>=Visit::Enter&&visit<=Visit::Exit;}
     const Area& sheriffArea()const{return scene.map.areas.at(sheriffWalk.area(sheriff,scene));}
     bool speaking()const{return !pages.empty()&&pages.current().cue==9;}
+    Point speakerPosition(const Actor& hero)const{
+        return pages.current().voice==Voice::Player?hero.pos:speaking()?sheriff.pos:prisoner.pos;
+    }
     void fester(const std::string& key){
         for(auto& text:lines.at(key))pages.say(Voice::Other,text,0,0,9);
     }
@@ -560,6 +563,10 @@ struct Prison {
     void step(Actor& hero,bool& metSheriff,audio::Effects& effects){
         // LS 207 elige otra imagen en cada uno de los tres grupos de llamas.
         advanceLights();
+        if(!pages.empty()){
+            int center=std::clamp(speakerPosition(hero).x,80,240);
+            pages.wrapCurrent(prologue::smallFont,Screen::fixedSpeechWidth(center));
+        }
         pages.step();
         if(escape==Escape::Rat){advanceRat(hero,effects);return;}
         patrol();

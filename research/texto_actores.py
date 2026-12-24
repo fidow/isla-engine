@@ -2,9 +2,8 @@
 import argparse
 import json
 import subprocess
+import sys
 from struct import pack
-
-from PIL import Image
 
 from reloj_mirador import DS, ROOT, message_clock, pages, require
 
@@ -25,8 +24,8 @@ def samples(records):
             yield 323, 117, 160, 12, line.replace('\n', '\r').replace('™', '\x0f').encode('cp850')
 
 
-def reference(cases=samples):
-    cpu, records, run, word, _ = message_clock(draw=True)
+def reference(cases=samples, face=2, fixed=False):
+    cpu, records, run, word, _ = message_clock(draw=True, face=face)
     cpu.mem_map(0x50000, 0x20000)
 
     def w(k, v):
@@ -46,10 +45,17 @@ def reference(cases=samples):
         w(0x3d1c, x)
         w(0x3d90, y)
         w(0x21dc, camera + 160)
-        run(0xa309, 0xa36e)
+        if fixed:
+            # print(255) con Pos explícita ya está en coordenadas de pantalla.
+            w(0x5108, x)
+            w(0x536c, y)
+        else:
+            run(0xa309, 0xa36e)
         w(0x3e92, word(0x5108))
         w(0x3e9e, word(0x536c))
-        cpu.mem_write(DS + 0x3246, b'\1')
+        # Mensaje nuevo. A4B2 no suma el desplazamiento del primer glifo.
+        w(0x4ec2, 0xffff)
+        cpu.mem_write(DS + 0x3246, b'\0')
         cpu.mem_write(DS + 0x6156, b'\0')
         cpu.mem_write(DS + 0x38bc, bytes([ink]))
         script = raw.replace(b'\r', b'\xff\x01')
@@ -70,8 +76,8 @@ def reference(cases=samples):
 
 
 def main():
-    glyphs = json.loads((ROOT / 'assets/fonts/1.json').read_bytes())['glyphs']
-    atlas = Image.open(ROOT / 'assets/fonts/1.png').convert('RGBA').getchannel('A')
+    sys.path.insert(0, str(ROOT / 'tests'))
+    from tipografia import speech_lines, speech_pattern
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('motor', nargs='?', help='Ejecutable de prueba marcha_sala')
     args = parser.parse_args()
@@ -80,30 +86,11 @@ def main():
     for x, y, camera, ink, raw, lines, pixels in reference():
         center = max(80, min(x - camera, 240))
         top = max(1, y - 80)
-        limit = 2 * min(center, 318 - center) - 1
-        wrapped = []
-        for paragraph in raw.decode('cp850').split('\r'):
-            line, *tokens = paragraph.split(' ')
-            for token in tokens:
-                candidate = line + ' ' + token
-                if line and sum(glyphs[c]['w'] for c in candidate) > limit:
-                    wrapped.append(line)
-                    line = token
-                else:
-                    line = candidate
-            wrapped.append(line)
+        limit = 2 * min(center, 318 - center)
+        text = raw.decode('cp850').replace('\r', '\n')
+        wrapped = list(speech_lines(text, limit))
         require(wrapped == lines, (limit, wrapped, lines))
-        expected = {}
-        for line in lines:
-            left = center - (1 + sum(glyphs[c]['w'] for c in line)) // 2
-            for c in line:
-                g = glyphs[c]
-                for dy in range(g['h']):
-                    for dx in range(g['w']):
-                        if atlas.getpixel((g['u'] + dx, g['v'] + dy)):
-                            expected[(top + dy + g['y']) * 320 + left + dx + g['x']] = ink
-                left += g['w']
-            top += 8
+        expected = {j*320+i: ink if v==1 else 0 for (i,j),v in speech_pattern(text,center,top).items()}
         require(expected == pixels, (raw, lines, len(expected), len(pixels), min(expected), min(pixels)))
         codes = list(map(ord, raw.decode('cp850').replace('\r', '\n').replace(chr(15), '™')))
         inputs.append(' '.join(map(str, (x, y, camera, ink, len(codes), *codes))))

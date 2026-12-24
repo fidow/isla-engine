@@ -15,7 +15,7 @@ from reloj_isla import Clock
 
 
 def trace(room, entry, steps, skips, card=3, param=0, seed=(0xa943de35,0x37a9ed27),
-          *, video=13, start=0, music=None, stop=None):
+          *, video=13, start=0, music=None, stop=None, variables=None):
     """Registra las instrucciones omitidas con sus cinco primeras variables locales."""
     cpu,recs,run,word,_=message_clock()
     events,marks=[],[]
@@ -64,6 +64,8 @@ def trace(room, entry, steps, skips, card=3, param=0, seed=(0xa943de35,0x37a9ed2
     w(0x7756,6)
     w(0x7730+2*48,card)
     w(0x7730+2*49,video)
+    for number,value in (variables or {}).items():
+        w(0x7730+2*number,value)
     elapsed=0
     for _ in range(steps):
         tick=(elapsed+1)//2
@@ -81,7 +83,7 @@ def trace(room, entry, steps, skips, card=3, param=0, seed=(0xa943de35,0x37a9ed2
     return events,marks
 
 
-def fireframes(number, face, commands):
+def fireframes(number, face, commands, *, refresh=False):
     vm=prepare(100,100,face,19,0)
     cpu=vm.cpu
     paint=costume(vm,number,face)
@@ -99,6 +101,10 @@ def fireframes(number, face, commands):
         cpu.mem_write(DS+0x7713,b'\1')
         vm.run(0xd80a,0xd928)
         for _ in range(cycles):
+            # Una pose quieta conserva la imagen sin redibujar. Si se piden
+            # celdas por ciclo, forzar solo el indicador de repintado.
+            if refresh:
+                cpu.mem_write(DS+0x7713,b'\1')
             layers=paint()[1]
             cpu.reg_write(UC_X86_REG_SP,0xf000)
             vm.run(0xbc60,0xbcac)
@@ -188,6 +194,28 @@ def other_sounds():
             require(effects==([(t,68) for t in ticks] if card==0 else []),effects)
             require(marks[-1]==(ticks[-1],215,end),marks)
             print('Sala 35 LS 215, tarjeta', card, effects)
+
+
+def sign():
+    # En la variante 209, la ranura de LS 203/204 precede a la de LS 205.
+    # Se sustituye la consulta de música, las paradas y el dibujo, pero
+    # no el salto que elige Var[163] ni las consultas de isScriptRunning.
+    cue=Clock().data(58,205)
+    require(cue[:5]==bytes.fromhex('fc 00 00 5d 00') and
+            cue[0x17:0x20]==bytes.fromhex('bc a3 00 3c 23 3c 24 3c 25') and
+            cue[0x3d:0x3f]==bytes.fromhex('3c 24'),'consulta y paradas del cartel')
+    require(cue[0x20:0x27]==bytes.fromhex('05 95 02 14 00 0c 00') and
+            cue[0x2d:0x34]==bytes.fromhex('05 96 02 14 00 0c 00'),'imágenes 661 y 662')
+    for parent,next_pc,end in [(203,0x28,0x31),(204,0x2b,0x34)]:
+        skips={parent:{0x24:next_pc},205:{0:5,0x17:0x20,0x20:0x27,0x2d:0x34,0x3d:0x3f}}
+        for running in (False,True):
+            orders,entries=trace(58,parent,36,skips,start=0x17,stop=(parent,end),
+                                 music=lambda t:(0,running),variables={86:109,93:114})
+            require(orders==[(0,35),(18,35),(21,36),(66,37),(84,114 if running else 109)],orders)
+            marks=[m[:3] for m in entries]
+            require(marks==[(0,205,0),(0,205,0x17),(0,205,0x20),(18,205,0x2d),
+                            (63,205,0x3d),(66,parent,0x24),(84,parent,end)],marks)
+            print('Cartel 662, LS',parent,orders,'paro de 36 en',marks[4][0])
 
 
 def mechanisms():
@@ -283,4 +311,5 @@ if __name__=='__main__':
     portrait()
     other_sounds()
     mechanisms()
+    sign()
     ships()

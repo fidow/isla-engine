@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic
 
 from PIL import Image
+from tipografia import speech_pattern
 from playwright.sync_api import sync_playwright
 
 assets=Path(__file__).resolve().parents[1]/'assets'
@@ -71,6 +72,8 @@ with sync_playwright() as pw:
         click(20,193)
         expect('Páginas',lambda r:not any(r))
         page.click('#load')
+        # La fila bajo el cursor lleva tinta 13. Medir sin resaltar objetos.
+        canvas.hover(position={'x':40,'y':60})
         expect('Carga de las seis filas',lambda r:r==expected)
 
     color=start(20,'3')
@@ -118,12 +121,11 @@ with sync_playwright() as pw:
     toggle(False)
     page.click('#load')
     click(148,100)
-    question=letters('¿Qué hay abajo, en la grieta?')
+    question=speech_pattern('¿Qué hay abajo, en la grieta?',80,136-80)
     deadline=monotonic()+8
     while monotonic()<deadline:
         image=frame()
-        if any(all(image.getpixel((3+x,top+y))==(255,255,255) for x,y in question)
-               for top in range(60,100)):break
+        if all(image.getpixel(p)==((255,255,255) if v==1 else (0,0,0)) for p,v in question.items()):break
     else:
         raise AssertionError(('Pregunta de la grieta tras cargar desde F8',errors))
     assert not errors,errors

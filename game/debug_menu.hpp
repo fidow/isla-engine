@@ -91,7 +91,12 @@ struct Navigator {
         if(!open){
             if(g.location==Location::Maze&&g.hero.path.empty())g.landing.atlas.caves.hint(s,g.hero.pos);
             // Dejar libre la primera línea para los diálogos y las indicaciones.
-            bool topUsed=(g.location==Location::Maze&&!g.landing.text.empty())||
+            auto& text=g.landing.text;
+            auto stage=g.landing.atlas.wedding.finale.stage;
+            // En el retrato final la voz de Guybrush comienza en (220,8).
+            bool portrait=stage>=departure::Finale::Portrait&&stage<departure::Finale::Credits&&
+                          !text.empty()&&text.current().voice==Voice::Player&&!text.current().text.empty();
+            bool topUsed=(g.location==Location::Maze&&!text.empty())||portrait||
                          g.carla.phase==duel::carla::Visit::Phase::Greeting;
             int y=topUsed?189:0;
             rect(270,y,50,11,0xff121931);

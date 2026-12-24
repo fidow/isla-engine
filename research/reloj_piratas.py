@@ -14,9 +14,10 @@ import sys
 from unicorn.x86_const import UC_X86_REG_DI, UC_X86_REG_SP
 
 from capas_marcha import costume
-from marcha import prepare, order
+from marcha import advance, prepare, order
 from reloj_mirador import ROOT, DS, message_clock, require
 from tiempos_final import Clock
+from texto_actores import reference
 
 
 @lru_cache(None)
@@ -29,18 +30,20 @@ def lines(n):
 
 @lru_cache(None)
 def reading(n,pc):
-    cpu,records,run,word,glyphs = message_clock()
+    cpu,records,run,word,glyphs = message_clock(face=2)
     offset = 0xc if n == 217 else pc+3
     label = records[35,f'LS_{n:04}'][2][7+offset:].split(b'\0')[0]
     elapsed = 0
     for page in label.split(b'\xff\x03'):
         glyphs.clear()
-        cpu.mem_write(DS+0x3e92,pack('<H',70 if n == 217 else 110))
+        for addr in (0x5108,0x3e92):
+            cpu.mem_write(DS+addr,pack('<H',70 if n == 217 else 110))
         cpu.mem_write(DS+0x3246,b'\1')
         cpu.mem_write(DS+0x6156,b'\0')
         cpu.mem_write(DS+0x2fd2,page+b'\0\0')
         run(0xa422,0xa4f2)
-        require(glyphs == page,(hex(pc),glyphs,page))
+        wrapped = bytes(cpu.mem_read(DS+0x2fd2,len(page)))
+        require(wrapped.replace(b'\r',b' ')==page and glyphs==wrapped.replace(b'\r',b''),(pc,glyphs,page))
         for cycles in range(1,100):
             cpu.reg_write(UC_X86_REG_DI,6)
             run(0x423,0x42f)
@@ -88,6 +91,44 @@ def gesture(c,n,pc,actions):
                        'walkActorTo','faceActor','putActorInRoom','endCutscene',
                        'PutCodeInString','SetStringChar')):
         c.jump(following[pc])
+
+
+def rodent(c,events,last):
+    """LS 215 sobre el actor auxiliar 1. Se cambia solo el número del actor 2."""
+    vm = prepare(72,135,0,35,4)
+    cpu = vm.cpu
+    cpu.mem_write(DS+0x6000,b'\xff')
+    cpu.mem_write(DS+0x7704,pack('<HH',0,0x4000))
+    paint = costume(vm,42,0)
+    script = c.records[35,'LS_0215'][2][7:]
+
+    def dispatch(pc,end):
+        code = script[pc:end]
+        require(code[1]==2,code)
+        cpu.mem_write(0x40000,code[:1]+b'\1'+code[2:])
+        cpu.mem_write(DS+0x6f5a,pack('<HH',0,0x4000))
+        cpu.mem_write(DS+0x2e92,b'\x01')
+        cpu.reg_write(UC_X86_REG_SP,0xf000)
+        vm.run(0x64fe,0x652a,limit=50000)
+        require(vm.read(0x6f58)==len(code),pc)
+
+    poses = []
+    for t in range(last):
+        for pc in (0x0d,0x50,0x98,0xef,0x120):
+            if events.get(pc)==t:
+                dispatch(pc,pc+3)
+        if events.get(0x169)==t:
+            dispatch(0x161,0x169)
+            dispatch(0x169,0x16f)
+        if t==events.get(0x169,last)+1:
+            path = advance(vm,paint)
+            require([point[:5] for point in path]==walk(),'trayecto de la rata con traje')
+            for x,y,face,_,_,(_,cells) in path:
+                poses.append((face,x,y,tuple(i for _,i in cells)))
+            break
+        face = cpu.mem_read(DS+0x4e25,1)[0]
+        poses.append((face,72,135,tuple(i for _,i in paint()[1])))
+    return poses
 
 
 def rat(count,head=(170,111),away=None,limit=90):
@@ -147,13 +188,14 @@ def rat(count,head=(170,111),away=None,limit=90):
         return c.word(0x7730+234*2)
     last = ends['scene']
     events = {pc:t for t,n,pc in c.events if n == 215}
-    turn = min((events.get(pc,last) for pc in (0x50,0x98,0xef,0x120)))
-    path = [(72,135)]+[p[:2] for p in walk()]
+    positions = rodent(c,events,last)
     result = []
     for t,layers in enumerate(group(actions,last)):
-        step = min(max(0,t-events.get(0x169,last)),len(path)-1)
+        face,x,y,cells = positions[min(t,len(positions)-1)]
         visible = t < events.get(0x1bd,last)
-        result.append((3*t,int(t < turn),*path[step],int(visible),messages.get(t,0),*layers,-1))
+        if not visible:
+            cells = ()
+        result.append((3*t,face,x,y,int(visible),messages.get(t,0),*cells,-3,*layers,-1))
     return result
 
 
@@ -250,7 +292,37 @@ def anchors():
     require(raw[:9]==bytes.fromhex('14ff0046004600010b'),raw)
 
 
+def speech_frames(exe):
+    """Siete páginas de LS 215 y la plantilla inicial de LS 217."""
+    cases = ((1,0x28,0), (2,0x67,0), (3,0xaf,0), (3,0xaf,1),
+             (4,0x106,0), (4,0x12d,1), (5,0x196,0), (0,0x0c,0))
+
+    def messages(records):
+        for count,pc,page in cases:
+            if count:
+                data = records[35,'LS_0215'][2][7+pc:]
+                require(data[:3] == bytes.fromhex('14 0a 0f'), pc)
+                raw = data[3:data.index(0,3)].split(b'\xff\x03')
+                yield 110,40,0,13,raw[1 if pc==0xaf and page else 0]
+            else:
+                data = records[35,'LS_0217'][2][7+pc:]
+                yield 70,70,0,11,data[:data.index(0)]
+
+    inputs, total = [], 0
+    for (count,_,page), result in zip(cases, reference(messages, fixed=True), strict=True):
+        pixels = result[-1]
+        total += len(pixels)
+        row = [count,page,len(pixels)]
+        for pixel,color in pixels.items():
+            row.extend((pixel,color))
+        inputs.append(' '.join(map(str,row))+'\n')
+    output = subprocess.check_output([exe,'--texto'],input=''.join(inputs),text=True)
+    require(list(map(int,output.split())) == [0]*len(cases), output)
+    print(len(cases),'páginas,',total,'píxeles de voz y contorno, cero diferencias')
+
+
 def compare(exe):
+    speech_frames(exe)
     rows = subprocess.check_output([exe],text=True).splitlines()
     data = iter(tuple(map(int,r.split())) for r in rows)
     def check(title,original):

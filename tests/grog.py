@@ -4,6 +4,7 @@ import io
 import json
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -154,24 +155,13 @@ with sync_playwright() as pw:
     palette=[bytes.fromhex(c) for c in json.loads((root/'assets/palettes/0031.json').read_bytes())]
     with Image.open(root/'assets/objects/0031-0420.png') as tile:
         lock=b''.join(palette[p] for p in tile.tobytes())
-    glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
-    def caption(source,key):
+    def caption(source,key,x,y):
         line=json.loads((root/f'game/dialogues/{source}.json').read_bytes())[key][0]
-        x=-(sum(glyphs[c]['w'] for c in line)//2)
-        pixels=[]
-        with Image.open(root/'assets/fonts/1.png') as atlas:
-            for char in line:
-                g=glyphs[char]
-                for j in range(g['h']):
-                    for i in range(g['w']):
-                        if atlas.getpixel((g['u']+i,g['v']+j)):
-                            pixels.append((x+g['x']+i,g['y']+j))
-                x+=g['w']
-        return pixels
-    oops=caption('grog','oops')
-    welded=caption('carcel','welded')
-    def says(image,ink,x,y):
-        return all(image.getpixel((x+i,y+j))==(255,255,255) for i,j in ink)
+        return speech_pixels(line,x,y)
+    oops=caption('grog','oops',98,47)
+    welded=caption('carcel','welded',90,48)
+    def says(image,ink):
+        return all(image.getpixel(p)==(255,255,255) for p in ink)
     def frame():
         with Image.open(io.BytesIO(canvas.screenshot())) as raw:
             return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
@@ -203,7 +193,7 @@ with sync_playwright() as pw:
                         assert max(drops)<98,(prefix,drops)
                         image.save(root/'build'/f'{prefix}-pour.png')
                         poured=True
-                if any(says(image,oops,98,y) for y in (67,69)):
+                if says(image,oops):
                     exclaimed=True
                 if not door and poured and image.crop((72,88,88,112)).tobytes()==lock:
                     image.save(root/'build'/f'{prefix}-door.png')
@@ -232,7 +222,7 @@ with sync_playwright() as pw:
         until=monotonic()+6
         while monotonic()<until:
             image=frame()
-            if any(says(image,welded,90,y) for y in (68,70)):break
+            if says(image,welded):break
             page.wait_for_timeout(100)
         else:raise AssertionError((prefix,'cerradura soldada',errors))
         press('Escape')

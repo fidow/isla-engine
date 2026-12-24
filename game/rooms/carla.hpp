@@ -28,24 +28,26 @@ struct Visit {
     static bool hasShirt(const tavern::Memory& memory){
         return memory.trials[0]>=tavern::Progress::Acquired;
     }
+    // SC 112 solo libera los guiones del duelo. SC 113 conserva las dos
+    // posiciones alcanzadas por SC 85 hasta entregar la camiseta.
+    Point duellist(Voice who)const{
+        if(phase==Phase::Reward)return battle.speaker(who);
+        return {who==Voice::Player?134:184,123};
+    }
     void say(const std::string& key,Voice who=Voice::Other,int pose=0,int wins=0){
-        auto& table=lines.contains(key)?lines:road::lines;
+        // SC 58, 0742 y SC 121, 032E comparten la clave «really», pero
+        // la advertencia anterior al duelo es distinta de la despedida al tendero.
+        const auto& table=!won&&road::lines.contains(key)?road::lines:lines;
         for(auto text:table.at(key)){
             auto at=text.find(U"{victorias}");
             if(at!=text.npos){
                 auto number=std::to_string(wins);
                 text.replace(at,11,std::u32string(number.begin(),number.end()));
             }
-            if(phase==Phase::Greeting){
-                // El retorno que sustituye a un espacio no cuenta en A422.
-                auto rows=Screen::speechLines(lookout::font,text,Screen::fixedSpeechWidth(240));
-                text.clear();
-                for(const auto& row:rows){
-                    if(!text.empty())text.push_back(U'\n');
-                    text+=row;
-                }
-            }
-            pages.say(who,text,pose);
+            int center=std::clamp(duellist(who).x,80,240);
+            if(phase==Phase::Greeting||phase==Phase::Defeat)center=240;
+            else if(note!=Note::None&&who!=Voice::Player)center=readerPos.x;
+            pages.sayWrapped(who,text,prologue::smallFont,Screen::fixedSpeechWidth(center),pose);
         }
     }
     void start(){
@@ -188,7 +190,7 @@ struct Visit {
         carla.tick=5*(elapsed/cycle);
         if(note==Note::Approach||note==Note::Leave)carla.path.push_back(readerPos);
         carla.render(screen,0,255,false,talking&&!player);
-        if(talking)screen.speech(pages.current().text,player?hero.pos.x:carla.pos.x,60,player?15:10);
+        if(talking)screen.actorSpeech(pages.current().text,player?hero.pos:carla.pos,player?15:10);
     }
     void begin(bool armed,bool learned,bool proof,bool news=false){
         elapsed=0;
@@ -363,11 +365,11 @@ struct Visit {
         screen.palette=scene.colors;screen.mask=scene.mask;screen.background(background,0);
         if(note!=Note::None){drawNote(screen);return;}
         bool talking=!pages.empty(),player=talking&&pages.current().voice==Voice::Player;
-        Actor pupil{gym::student,{134,123},Left,{}},rival{fighter,{184,123},Right,{}};
+        Actor pupil{gym::student,duellist(Voice::Player),Left,{}},rival{fighter,duellist(Voice::Other),Right,{}};
         pupil.tick=rival.tick=talking?pages.current().duration:0;
         pupil.render(screen,0,255,false,player,won?&guybrush:nullptr);
         rival.render(screen,0,255,false,talking&&!player,won?&resident:nullptr);
-        if(talking)screen.speech(pages.current().text,player?112:206,60,player?15:10);
+        if(talking)screen.actorSpeech(pages.current().text,player?pupil.pos:rival.pos,player?15:10);
         for(auto& row:layout(screen)){
             int ink=row.contains(cursor.y)?14:11,y=row.y;
             screen.label(std::u32string(1,U'1'+row.index),{1,y},ink);

@@ -1,12 +1,23 @@
 """OC 592 y SC 57. Llamar, apartarse, recibir un rechazo y volver a llamar."""
 import io
+import json
 from pathlib import Path
 from time import monotonic
 
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
 
 root = Path(__file__).resolve().parents[1]
+lines = json.loads((root / 'game/dialogues/gimnasio.json').read_bytes())
+palette = [tuple(bytes.fromhex(c)) for c in json.loads((root / 'assets/palettes/0043.json').read_bytes())]
+
+
+def speech(frame, line, x, y, ink):
+    pattern = speech_pattern(line, x, y)
+    assert all(frame.getpixel(p) == palette[ink if v == 1 else 0] for p, v in pattern.items()), line
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={'width': 800, 'height': 700})
@@ -51,6 +62,7 @@ with sync_playwright() as pw:
             green = (87, 255, 87)
             count = lambda im: list(im.crop((30, 0, 320, 50)).getdata()).count(green)
             if count(image) > count(closed) + 35:
+                speech(image, lines[name][0], 136, 9, 10)
                 image.save(root / 'build' / f'gym-door-{name}.png')
                 assert delta.crop((126, 56, 144, 89)).getbbox(), name
                 assert delta.crop((107, 67, 123, 92)).getbbox(), name
@@ -80,18 +92,24 @@ with sync_playwright() as pw:
     closed = frame('walk')
     walked = save()
     assert walked[2] == '43' and walked[-54] == '0', walked
+    # El aviso de guardado tapa la zona y=0…11 durante 2,4 segundos.
+    page.wait_for_timeout(2450)
 
     key('o')
     click(135, 73, 350)
     first = frame('knock')
     click()
     second = frame('polite')
+    speech(first, lines['knock'][0], 136, 9, 15)
+    speech(second, lines['knock'][1], 136, 9, 15)
     assert first.crop((0, 0, 320, 50)).tobytes() != second.crop((0, 0, 320, 50)).tobytes()
     click()
     frame('strikes')
     opened = reply('worm', closed)
     initial = options('request')
     key('2')  # cold, pardon, freezing y las dos páginas de hmm.
+    # El objetivo (113,87) está fuera de la zona. La marcha termina en (117,91).
+    speech(frame('cold'), lines['cold'][0], 117, 11, 15)
     click(delay=320)
     click()
     click()
@@ -105,6 +123,7 @@ with sync_playwright() as pw:
     result = save()
     assert result[2:5] == ['43', '117', '91'], result
     assert result[-54:-48] == ['1', '0', '0', '0', '0', '1'], result
+    page.wait_for_timeout(2450)
 
     key('o')
     click(135, 73)

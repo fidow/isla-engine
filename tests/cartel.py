@@ -6,28 +6,13 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
-glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
-atlas=Image.open(root/'assets/fonts/1.png')
 white=bytes.fromhex(json.loads((root/'assets/palettes/0077.json').read_bytes())[15])
 
-def pattern(text,center=281):
-    """Compara la forma de cada letra con el atlas, sin depender de la altura del actor."""
-    x=0
-    ink=[]
-    for char in text:
-        g=glyphs[char]
-        for j in range(g['h']):
-            for i in range(g['w']):
-                if atlas.getpixel((g['u']+i,g['v']+j)):
-                    ink.append((x+g['x']+i,g['y']+j))
-        x+=g['w']
-    left=min(center-x//2,317-x)
-    return [(left+i,j) for i,j in ink]
-
-first=pattern('Pone: "HERRAMIENTAS Y MAZMORRAS"')
-second=pattern('"PROHIBIDO EL PASO"')
+first=speech_pixels('Pone: "HERRAMIENTAS Y MAZMORRAS"',240,0)
+second=speech_pixels('"PROHIBIDO EL PASO"',240,0)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -101,7 +86,7 @@ with sync_playwright() as pw:
     # Que el rótulo aparezca bajo el cursor demuestra que ya hay control.
     box=canvas.bounding_box()
     canvas.hover(position={'x':76.5*box['width']/320,'y':115.5*box['height']/200})
-    expect('vigia',pattern('puesto de vigía',76),colors[15],(105,))
+    expect('vigia',speech_pixels('puesto de vigía',76,0),colors[15],(115,))
     click(76,115)
     wait_room('0038')
     click(242,125)
@@ -112,7 +97,7 @@ with sync_playwright() as pw:
     # OC 438 lleva los pies a (268,132). La cámara avanza en bandas de
     # ocho píxeles y la línea se ancla 80 píxeles sobre el personaje.
     camera=104
-    answer=pattern(text,268-camera)
+    answer=speech_pixels(text,268-camera,0)
     image=expect('elaine',answer,dock[15],(132-80,))
     assert all(image.getpixel((x,52+y))==tuple(dock[15]) for x,y in answer)
     with Image.open(root/'assets/backgrounds/0033.png') as bg:

@@ -4,6 +4,39 @@
 #include "engine/animation/walk.hpp"
 
 namespace lookout::alley {
+// Sala 34, LS 203. El centro de cada llamada se fija al imprimirla.
+struct StreetCall {
+    static constexpr const char* keys[]={
+        "call0028","call0043","call005F","call007C","call009A","call00BC","call00DD"
+    };
+    int index=-1,wait=0,center=0;
+    bool visible()const{
+        return index>=0&&wait>(index<4?0:ScriptClock::cycles(1));
+    }
+    template<class Random>
+    void step(Point hero,int camera,bool still,bool silent,Random random){
+        if(wait&&--wait)return;
+        if(index==4||index==6){
+            index=-1;
+            wait=ScriptClock::delay(60*(3+random(6)));
+            return;
+        }
+        if(!still||!silent)return;
+        if(index<0){
+            int distance=std::max(std::abs(hero.x-high::approach441.x),std::abs(hero.y-high::approach441.y));
+            if(distance>=150)return;
+            index=random(5)?0:5;
+        }else ++index;
+        center=761-(camera+160);
+        // Las primeras cuatro órdenes solo ceden un ciclo. WaitForMessage
+        // detecta el borrado de la frase anterior al ciclo siguiente.
+        wait=ScriptClock::cycles(1);
+        if(index>=4)wait+=isla::TextSpeed::ticks(int(lines.at(keys[index]).front().size()));
+    }
+    void draw(Screen& screen)const{
+        if(visible())screen.fixedSpeech(lines.at(keys[index]).front(),center,78,12);
+    }
+};
 // Sala 32, LS 200. Las dos rondas de preguntas separan las partes omitibles.
 struct Encounter {
     enum Phase { Free, Enter, Search, Pause, Reveal, Warning, Reply, Name, Advice, Retreat, Face, Exit, Relief };
@@ -11,7 +44,8 @@ struct Encounter {
     int turn=0;
     Phase phase=Free;
     bool met=false;
-    int tick=0,callTimer=0,callVariant=0,callLength=0;
+    int tick=0;
+    StreetCall call;
     Dialogue text;
     Actor sheriff{estate::foyer::sheriff,{0,122},Right,{}};
     bool busy()const{return phase!=Free||!text.empty();}
@@ -55,6 +89,10 @@ struct Encounter {
         }
     }
     void step(Actor& hero){
+        if(!text.empty()){
+            auto pos=text.current().voice==Voice::Player?hero.pos:sheriff.pos;
+            text.wrapCurrent(prologue::smallFont,Screen::fixedSpeechWidth(std::clamp(pos.x,80,240)));
+        }
         text.step();
         if(!sheriff.path.empty())sheriffWalk.step(sheriff);
         if(turn&&!--turn)hero.facing=Left;
@@ -108,7 +146,7 @@ struct Encounter {
         hero.render(s,0,255,false,ego);
         if(!text.empty()){
             Point p=ego?hero.pos:sheriff.pos;
-            s.speech(text.current().text,p.x-s.camera,p.y-55,ego?15:12);
+            s.actorSpeech(text.current().text,p,ego?15:12);
         }else for(auto& c:layoutChoices(s,options())){
             int y=c.y;
             s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);

@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic
 
 from PIL import Image
+from tipografia import speech_pattern
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
@@ -27,20 +28,11 @@ def letters(text,x,y):
     return points
 
 def speech(text,x,y):
-    def width(s):return sum(glyphs[c]['w'] for c in s)
-    rows=[]
-    while text:
-        end=len(text)
-        while width(text[:end])>290:end=text.rindex(' ',0,end)
-        rows.append(text[:end])
-        text=text[end:].lstrip()
-    points=[]
-    for i,row in enumerate(rows):
-        w=width(row)
-        points+=letters(row,max(3,min(x-w//2,317-w)),y-10*(len(rows)-i))
-    return points
+    return speech_pattern(text,x,y-80)
 
 def match(frame,points,*inks):
+    if isinstance(points,dict):
+        return all(frame.getpixel(p)==(inks[0] if v==1 else palette[0]) for p,v in points.items())
     return all(frame.getpixel(p) in inks for p in points)
 
 def feet():
@@ -114,16 +106,16 @@ with sync_playwright() as pw:
     key('F8')
     for code,x,y in [('009F',179,129),('00CE',179,129),('0122',174,128),('0176',174,128)]:
         for text in fort['hermanFort'+code]:
-            points=speech(text,x,y-52)
+            points=speech(text,x,y)
             wait(text,lambda im:match(im,points,palette[14]) and standing(im,x,y))
             assert monotonic()-start>=.85
             click(42,35)
     wait('Tres respuestas del fuerte',lambda im:match(im,menu,palette[11],palette[14]))
     click(42,193)
-    reply=speech(talk['herman0727'][0],225,127-54)
+    reply=speech(talk['herman0727'][0],225,127)
     wait('Respuesta de Guybrush',lambda im:match(im,reply,palette[15]))
     click(42,35)
-    goodbye=speech(talk['herman0806'][0],174,128-52)
+    goodbye=speech(talk['herman0806'][0],174,128)
     wait('Despedida de Herman',lambda im:match(im,goodbye,palette[14]))
     click(42,35)
     opening=letters('Abrir',2,153)
@@ -142,7 +134,7 @@ with sync_playwright() as pw:
     key('o')
     click(170,156)
     for line in fort['opticOpen']:
-        ink=speech(line,225,127-54)
+        ink=speech(line,225,127)
         wait(line,lambda im:match(im,ink,palette[15]))
         click(42,35)
     click(185,136)
@@ -154,10 +146,10 @@ with sync_playwright() as pw:
     wait('Espera en el centro',lambda im:match(im,opening,palette[2]),1)
     click(169,136)
     for line in fort['hermanFort00CE']:
-        ink=speech(line,211,127-52)
+        ink=speech(line,211,127)
         wait(line,lambda im:match(im,ink,palette[14]) and standing(im,211,127))
         click(42,35)
-    ink=speech(fort['hermanFort0122'][0],201,127-52)
+    ink=speech(fort['hermanFort0122'][0],201,127)
     wait('Segunda posición desde la izquierda',lambda im:match(im,ink,palette[14]) and standing(im,201,127))
     assert not errors,errors
     browser.close()

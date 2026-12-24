@@ -48,3 +48,7 @@ La sala 72 ya existe como Location::Ship para las escenas narrativas. La visita 
 - En 39, EN 008D lanza LS212. Tras 30 unidades y una espera de ejecución, el guion espera a que la variable 273 sea distinta de 4. Si el bit 426 sigue activo y 545 está a cero, marca 545 y examina el objeto. SC107 0145–014F comparte esa marca al sacar el navegante dentro del laberinto. El motor calcula la orientación con la ruta y espera 21 pasos a 30 Hz antes de comprobar el rumbo.
 - En 65, LS200 espera a que X sea menor de 900 y a que acabe el paseo. En 70, LS200 espera directamente el final del movimiento. En ambos casos se esperan 60 unidades antes de SC108. Las zonas 8, 9 y 12 del acantilado impiden sacar o guardar el navegante mediante SC107 y SC108. El destino de depuración Lava 6 sigue preparado con el objeto en la mano para probar el diálogo y el collar.
 - En el poblado, SC107 0158–020A comprueba el bit 425 y muestra dos frases solo la primera vez. Suena el efecto 22 una vez en 01C1 y cinco en el bucle de 01DC. Se conserva el texto final. Se midieron el inicio de los seis efectos, las posturas y las esperas del traje al sacar y guardar el objeto. La prueba no mide la mezcla de sonido ni el rechazo con otro traje.
+
+## SC 137 y OC 312 en pantalla
+
+El [contraste de los mensajes](fidelidad/finales.md#mensajes-del-laberinto-y-del-barco) verifica el saludo sobre la cabeza, las dos páginas de la negativa y una intervención en el retrato. Se compara la tinta y el contorno de la fuente 2 con la copia VGA.

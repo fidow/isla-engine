@@ -1,5 +1,7 @@
 """Amenaza a Bob, protesta, reducción y retirada en la pantalla del acantilado."""
+import json
 from pathlib import Path
+from tipografia import speech_pattern
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -51,15 +53,21 @@ with sync_playwright() as pw:
     # Dejar que SC 14 entregue el verbo de la protesta tras leer la frase.
     page.wait_for_timeout(3100)
     bob_ink = (87,255,255)  # EN y LS 201, color de diálogo 11.
+    lines = json.loads((root/'game/dialogues/playa.json').read_bytes())
+    # El sorteo de LS 204 permite cuatro intervenciones. Ancla del actor 6 en (158,99).
+    answers = [speech_pattern(line, 158, 19)
+               for offset in ('041E', '0453', '049D', '04C1')
+               for line in lines['returnGhost'+offset]]
     for _ in range(12):
         answer = snap('protesta')
-        if bob_ink in answer.crop((10,20,310,47)).getdata():
+        if any(shape and all(answer.getpixel(p) == (bob_ink if k==1 else (0,0,0))
+                             for p, k in shape.items()) for shape in answers):
             break
         page.wait_for_timeout(160)
     else:
         raise AssertionError('No apareció la protesta de Bob')
     assert answer.crop(feet).tobytes() != ground
-    assert answer.crop((1,155,300,196)).tobytes() != menu.crop((1,155,300,196)).tobytes()
+    assert answer.crop((0,145,320,161)).tobytes() != menu.crop((0,145,320,161)).tobytes()
     key('Escape')
     for number in '11111':
         key(number)
@@ -76,7 +84,7 @@ with sync_playwright() as pw:
     key('Escape')
     crew = snap('rescate')
     assert crew.crop(feet).tobytes() == ground
-    assert len(set(crew.crop((1,155,300,196)).getdata())) > 1
+    assert (0,171,0) in crew.crop((0,145,320,153)).getdata()
     assert not errors, errors
     browser.close()
     print('OK botella, protesta, retirada de Bob y menú de rescate')

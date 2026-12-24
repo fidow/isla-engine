@@ -6,11 +6,15 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/tesoro.json').read_bytes())
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0064.json').read_bytes())]
+
+def speech(label,x,y):
+    return {p:palette[15 if ink==1 else 0] for p,ink in speech_pattern(label,x,y).items()}
 
 def text(label,x,y,color,center=True,font=1):
     glyphs=json.loads((assets/f'fonts/{font}.json').read_bytes())['glyphs']
@@ -142,7 +146,7 @@ with sync_playwright() as pw:
         silence()
         click(270,175)
         click(392-176,110)
-        visible('intro',text(lines['quick'][0],216,28,15))
+        visible('intro',speech(lines['quick'][0],216,28))
         click(30,25)
         assert not save(),'Se permitió guardar durante la excavación'
         if skip=='centrada':
@@ -153,7 +157,7 @@ with sync_playwright() as pw:
             visible('primer-rotulo',text(lines['later'][0],160,8,10,font=4),15)
             page.keyboard.press('Escape')
         else:
-            visible('hallazgo',text(lines['shirt'][0],219,60,15),30)
+            visible('hallazgo',speech(lines['shirt'][0],219,60),30)
             visible('rotulo',text(lines['muchLater'][0],160,8,10,font=4),30)
             click(30,25)
         # El traje 43 asigna dos efectos pero no contiene marcas 78h.

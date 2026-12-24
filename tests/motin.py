@@ -5,6 +5,8 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
+from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 lines=json.loads((root/'game/dialogues/camarote.json').read_bytes())
@@ -29,27 +31,10 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':960,'height':750})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.add_init_script("""
-        const get=HTMLCanvasElement.prototype.getContext;
-        HTMLCanvasElement.prototype.getContext=function(type,options){
-            if(type.includes('webgl'))options={...options,preserveDrawingBuffer:true};
-            return get.call(this,type,options);
-        };
-    """)
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
-    # Leer a 320 × 200. La escala CSS de la página puede duplicar la fila
-    # 195, justo en la última opción de la conversación.
-    def snapshot():
-        return Image.frombytes('RGBA',(320,200),bytes(canvas.evaluate("""src=>{
-            const c=document.createElement('canvas');
-            c.width=320;c.height=200;
-            const ctx=c.getContext('2d');
-            ctx.imageSmoothingEnabled=false;
-            ctx.drawImage(src,0,0,320,200);
-            return Array.from(ctx.getImageData(0,0,320,200).data);
-        }"""))).convert('RGB')
     def click(x,y,button='left'):
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200},button=button)
@@ -61,24 +46,30 @@ with sync_playwright() as pw:
                     for x in range(min(32,bg.width-320)+1)}
         until=monotonic()+12
         while monotonic()<until:
-            frame=snapshot()
+            frame=snapshot(canvas)
             if frame.crop((0,14,110,24)).tobytes() in strips:return
         frame.save(root/'build'/f'motin-{room}-error.png')
         raise AssertionError((room,errors))
     def expect(key,color,menu=False):
-        ink=pattern(key)
+        if menu:
+            ink=pattern(key)
+        else:
+            center,y=(199,39) if color==14 else (114,45)
+            speech=speech_pattern(lines[key][0],center,y)
         rgb=tuple(bytes.fromhex(palette[color]))
-        xs=[13] if menu else range(3,320-max(i for i,j in ink))
-        ys=range(90,191) if menu else range(30,100)
         until=monotonic()+6
         while monotonic()<until:
-            frame=snapshot()
+            frame=snapshot(canvas)
             pixels=frame.load()
-            for y in ys:
-                for x in xs:
-                    if all(pixels[x+i,y+j]==rgb for i,j in ink):
-                        frame.save(root/'build'/f'motin-{key}.png')
-                        return y
+            if not menu:
+                if all(pixels[p]==(rgb if c==1 else (0,0,0)) for p,c in speech.items()):
+                    frame.save(root/'build'/f'motin-{key}.png')
+                    return y
+                continue
+            for y in range(90,191):
+                if all(pixels[13+i,y+j]==rgb for i,j in ink):
+                    frame.save(root/'build'/f'motin-{key}.png')
+                    return y
         frame.save(root/'build'/f'motin-{key}-error.png')
         raise AssertionError((key,errors))
 

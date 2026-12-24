@@ -108,7 +108,24 @@ with sync_playwright() as pw:
     cross(35,60,2200)
     key('o')
     cross(270,86,900)
-    key('Escape')
+    # OC 803. La hoja se retira al paso 186. Los verbos vuelven al acabar la ronda.
+    with Image.open(root/'assets/objects/0077-0802.png') as image:
+        ajar=image.convert('RGB').getpixel((28,26))
+    with Image.open(root/'assets/backgrounds/0077.png') as image:
+        closed=image.convert('RGB').getpixel((444,90))
+    assert ajar!=closed
+    saw_ajar=saw_closed=False
+    for _ in range(40):
+        frame=snap('iman-ronda',debug=True)
+        actions=len(set(frame.crop((0,153,146,189)).getdata()))>1
+        pixel=frame.getpixel((284,90))
+        if not actions and pixel==ajar:
+            saw_ajar=True
+        if saw_ajar and not actions and pixel==closed:
+            saw_closed=True
+        if saw_closed and actions and pixel==closed:
+            break
+    else:raise AssertionError(('ronda del marinero',saw_ajar,saw_closed,actions,pixel))
     key('u')
     tap(166,193)
     cross(270,86,650)

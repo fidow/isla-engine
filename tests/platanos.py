@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic
 
 from PIL import Image
+from tipografia import speech_pattern
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
@@ -34,7 +35,7 @@ def inventory(frame,rows):
 
 total=[letters('5 plátanos',157,153)]
 detail=[letters('plátano (playa)' if i<3 else 'plátano (aldea)',157,153+9*i) for i in range(5)]
-message=letters(description,160-sum(glyphs[ch]['w'] for ch in description)//2,105-54-10)
+message=speech_pattern(description,160,105-80)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -75,7 +76,7 @@ with sync_playwright() as pw:
     click(166,156)
     wait('Tres de la playa y dos de la aldea',lambda im:inventory(im,detail))
     click(166,192,'right')
-    wait(description,lambda im:all(im.getpixel(p)==palette[15] for p in message))
+    wait(description,lambda im:all(im.getpixel(p)==palette[15 if c==1 else 0] for p,c in message.items()))
     click(36,38)
     wait('Se conserva el desglose',lambda im:inventory(im,detail))
     click(85,193)

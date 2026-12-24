@@ -1,11 +1,11 @@
 """Cocina. Alternar páginas y lista, desplazarla y usar las seis teclas de objeto."""
-from io import BytesIO
 import json
 from pathlib import Path
 from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from lienzo_320 import preserve_canvas, snapshot
 
 assets=Path(__file__).resolve().parents[1]/'assets'
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0014.json').read_bytes())]
@@ -35,6 +35,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':1000,'height':800})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -51,8 +52,7 @@ with sync_playwright() as pw:
     def expect(*labels):
         deadline=monotonic()+3
         while monotonic()<deadline:
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                im=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            im=snapshot(canvas)
             missing=[name for name,test in labels if not test(im)]
             if not missing:return
         raise AssertionError((missing,errors))

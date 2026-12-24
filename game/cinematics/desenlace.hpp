@@ -24,8 +24,9 @@ struct Finale {
     enum Gesture { Question=1, Romantic, StanReply, ElaineAsks, Answer };
     int gestureTick=0,lesson=-1;
     bool answering=false;
-    static void gesture(Dialogue& d,const char* key,int actor,Gesture cue){
-        for(auto& text:lines.at(key))d.say(actor?Voice::Other:Voice::Player,text,actor,0,cue);
+    void gesture(Dialogue& d,const char* key,int actor,Gesture cue)const{
+        for(auto& text:lines.at(key))d.sayWrapped(actor?Voice::Other:Voice::Player,text,
+            prologue::smallFont,speechSpan(actor),actor,0,cue);
     }
     bool prompt()const{return menu()||(stage==Offer&&!answering)||stage==Lesson;}
     bool resting()const{return prompt()||stage==Trapped||stage==Ready||stage==Complete;}
@@ -39,6 +40,7 @@ struct Finale {
     }
     void start(Stage next){
         stage=next;tick=0;selected=false;verb=Verb::Walk;
+        if(next==Spray)shoutAt=0;
         if(next==Map)for(auto& pose:mapPoses)pose=roll(3)?6:7;
         if(next==Retry)flight=MapFlight::route(venue(site).map,venue(destination).map);
     }
@@ -76,6 +78,32 @@ struct Finale {
     }
     using Clock=isla::ScriptClock;
     static constexpr int cycle=Clock::cycles(1);
+    // SC 129. Solo 00B2 espera el mensaje. El resto de los gestos y
+    // el disparo del traje 115 transcurren mientras habla el actor.
+    static constexpr int shake=Clock::cycles(5),uncork=shake+Clock::delay(60);
+    static constexpr int point=uncork+Clock::cycles(3),sprayHit=point+Clock::cycles(8);
+    static constexpr int recoil=sprayHit+Clock::cycles(10),gasp=recoil+Clock::cycles(9);
+    int shoutAt=0;
+    int fizzAt()const{return shoutAt+Clock::delay(30);}
+    int dissolveAt()const{return fizzAt()+Clock::cycles(20)+Clock::delay(30);}
+    int sprayEnd()const{return dissolveAt()+Clock::cycles(26);}
+    Actor sprayHero()const{
+        int t=stage==Replay?sprayEnd():tick;
+        int pose=t<shake?12:t<uncork?14:t<point?15:t<sprayHit?16:t<recoil?13:17;
+        int first=t<shake?0:t<uncork?shake:t<point?uncork:t<sprayHit?point:t<recoil?sprayHit:recoil;
+        return {bottleHero,venue(site).hero,Left,{},5*((t-first)/cycle),pose};
+    }
+    Actor sprayRival()const{
+        int t=stage==Replay?sprayEnd():tick;
+        if(t<sprayHit)return {angry,opponent(),Right,{},t,8};
+        int pose=t<gasp?6:!shoutAt||t<fizzAt()?7:t<dissolveAt()?8:9;
+        int first=pose==6?sprayHit:pose==7?gasp:pose==8?fizzAt():dissolveAt();
+        int frame=(t-first)/cycle;
+        // BC60 dispara el efecto al terminar la celda 24. La orden 78h
+        // ocupa una entrada del traje pero no consume un ciclo de dibujo.
+        if(pose==8&&frame>=12)++frame;
+        return {fizz,opponent(),Right,{},5*frame,pose};
+    }
     static constexpr int replayStart=Clock::delay(60),replayText=Clock::delay(20);
     static constexpr int replayLoop=replayText+cycle,replayEnd=replayStart+5*replayLoop;
     static constexpr int blinkWait=Clock::delay(60)+PortraitLights::eyelids;
@@ -112,7 +140,37 @@ struct Finale {
         }
     }
     void begin(){used=0;start(Retort);}
-    static void say(Dialogue& d,const char* key,int actor=9){RootReturn::page(d,key,actor);}
+    // SC 135 y 146 colocan cada voz a una altura fija en el retrato.
+    // En el resto de escenas se parte de los pies y de la cámara de la sala.
+    Point speechPoint(int who)const{
+        auto overhead=[](Point p,int camera=0){
+            return Point{std::clamp(p.x-camera,80,240),std::max(1,p.y-80)};
+        };
+        if(stage>=Portrait){
+            if(who==4)return overhead({178,125});
+            if(who==5)return overhead({208,120});
+            if(who==7)return overhead({168,120});
+            return {who==10?92:220,8};
+        }
+        if(stage<Map){
+            if(who==10)return {280,40}; // LS 200, 1296
+            return overhead({who==9?178:136,132});
+        }
+        auto& here=venue(site);
+        if(who==3)return overhead(stage==Stan?Point{315,100}:Point{270,105},here.camera());
+        if(who==9)return overhead(opponent(),here.camera());
+        if(who==10)return overhead({here.hero.x+30,here.elaine.y},here.camera());
+        return overhead(here.hero,here.camera());
+    }
+    int speechSpan(int actor)const{return Screen::fixedSpeechWidth(speechPoint(actor).x);}
+    void say(Dialogue& d,const char* key,int actor=9)const{RootReturn::page(d,key,actor,speechSpan(actor));}
+    void sayOnScreen(Screen& s,const Dialogue& d)const{
+        const auto& page=d.current();
+        int who=page.pose;
+        auto at=speechPoint(who);
+        int color=who==4||who==7?14:who==5?10:who==9?11:who?13:15;
+        s.fixedSpeech(page.text,at.x,at.y,color);
+    }
     static const std::u32string& line(const char* key){return lines.at(key).front();}
     std::vector<std::u32string> options()const{
         std::vector<std::u32string> result;
@@ -137,7 +195,12 @@ struct Finale {
     void choose(int i,Dialogue& d,bool secondLine=false){
         auto list=options();
         if(!prompt()||!d.empty()||i<0||i>=int(list.size()))return;
-        d.say(Voice::Player,secondLine?line("end0535"):list[i],0,0,stage==Lesson?Answer:0);
+        auto& reply=secondLine?line("end0535"):list[i];
+        int count=Screen::speechCharacters(prologue::smallFont,reply,speechSpan(0));
+        // SC 146, verbos 120 y 121 de la segunda pregunta. FE 08 y los tres
+        // espacios que 9EB4 convierte en @ cuentan en el reloj, sin tinta.
+        if(stage==Lesson&&i==0)count+=4;
+        d.say(Voice::Player,reply,0,0,stage==Lesson?Answer:0,1,count);
         if(stage==Offer){
             answering=true;tick=gestureTick=0;
             gesture(d,i==0?"end02D4":"end030A",0,StanReply);return;
@@ -190,13 +253,15 @@ struct Finale {
     const Hotspot* targetAt(Point p)const{
         auto& here=venue(site);
         p.x+=here.camera();
-        const Hotspot* rival=nullptr;
+        // findObject visita 924 antes que 927. En la sala 43 la puerta
+        // y el camino se consultan antes que la zona de uso de 939.
         for(auto& obj:here.scene->objects)if(obj.contains(p)){
-            if(obj.id==here.target)rival=&obj;
+            if(site==43&&(obj.id==592||obj.id==593))return nullptr;
+            if(obj.id==here.target)return &obj;
             if(site==59&&((obj.id==907&&!beer)||(obj.id==926&&!coinsTaken)||obj.id==927))
                 return &obj;
         }
-        return rival;
+        return nullptr;
     }
     void click(Point p,bool secondary,const Screen& screen,Dialogue& d,Purse& purse){
         if(!d.empty()){d.advance();return;}
@@ -205,7 +270,7 @@ struct Finale {
             choose(PortraitLights::answer(stage==Lesson,p.y),d,stage==Lesson&&p.y>=171&&p.y<181);return;
         }
         if(prompt()){
-            for(auto& c:layoutChoices(screen,options()))if(c.contains(p.y)){choose(c.index,d);return;}
+            for(auto& c:layoutChoices(screen,options(),145,8,320))if(c.overText(screen,p)){choose(c.index,d);return;}
             return;
         }
         if(stage==Trapped){start(Rising);return;}
@@ -243,6 +308,7 @@ struct Finale {
         else if(stage>=Portrait&&stage<Credits&&stage!=HermanCut)mode=SkyShow::Visible;
         lights.step(mode==SkyShow::Visible&&stage!=Fireworks);
         sky.update(mode,tick);
+        if(stage==Spray&&shoutAt&&tick==fizzAt()+Clock::cycles(11))sky.sound=20;
         if(stage==Aerial&&tick==SkyShow::boom)sky.sound=20;
     }
     void advanceStory(Dialogue& d){
@@ -250,7 +316,7 @@ struct Finale {
             if(stage>=Offer||(stage==Portrait&&tick==greeting&&(d.empty()||d.current().cue==Romantic)))
                 musicTick=0;
         }else if(stage<Complete&&musicTick<1000000000)++musicTick;
-        if(stage!=Ready&&stage!=Retry&&!d.empty()){
+        if(stage!=Ready&&stage!=Retry&&stage!=Spray&&!d.empty()){
             if(d.current().cue==Romantic||d.current().cue==StanReply)++gestureTick;
             return;
         }
@@ -294,12 +360,19 @@ struct Finale {
             }
             break;
         case Spray:
-            if(tick==51)say(d,"foam006D");
-            if(tick==72)say(d,"foam0096");
-            if(tick==102)say(d,"foam00B8");
-            if(tick>=151){start(repeated?Aerial:Replay);repeated=true;}
+            if(tick==sprayHit)say(d,"foam006D");
+            if(tick==gasp){d.clear();say(d,"foam0096");}
+            // WaitForMessage se libera en el ciclo siguiente al borrado.
+            if(tick>gasp&&!shoutAt&&d.empty()&&tick%cycle==0)shoutAt=tick+cycle+Clock::delay(60);
+            if(shoutAt){
+                if(tick==shoutAt)say(d,"foam00B8");
+                if(tick>=sprayEnd()){start(repeated?Aerial:Replay);repeated=true;}
+            }
             break;
-        case Replay:if(tick>=replayEnd){start(Spray);tick=50;}break;
+        case Replay:
+            // 0152 vuelve directamente a 006A sin repetir la preparación.
+            if(tick>=replayEnd){start(Spray);tick=sprayHit;say(d,"foam006D");}
+            break;
         case Aerial:if(tick>=SkyShow::mapEnd)start(Fireworks);break;
         case Fireworks:if(tick>=SkyShow::finish)start(Reunion);break;
         case Reunion:
@@ -381,7 +454,7 @@ struct Finale {
                 Actor{hook::owner,{133,127},Right,{},clock}.render(s,0,255,false);
                 Actor{jail::otis,{178,125},Front,{},clock}.render(s,0,255,false,who==4);
                 Actor{duel::carla::resident,{208,120},Left,{},clock}.render(s,0,255,false,who==5);
-                if(!d.empty())s.speech(d.current().text,who==4?178:208,64,who==4?14:10);
+                if(!d.empty())sayOnScreen(s,d);
                 return;
             }
             Actor{castaway,{168,120},Right,{},clock}.render(s,0,255,false,!d.empty());
@@ -400,10 +473,7 @@ struct Finale {
             if(stage==LastWords&&tick>0&&(lesson==0||(lesson==2&&tick<Clock::delay(60))))tile(287);
             if(d.empty()&&prompt())PortraitLights::menu(s,stage==Lesson,actions.cursor.y,options());
         }
-        if(!d.empty()){
-            int actor=d.current().pose;
-            s.speech(d.current().text,actor==10?92:actor==7?168:220,actor==7?64:32,actor==10?13:actor==7?14:15);
-        }
+        if(!d.empty())sayOnScreen(s,d);
     }
     static void boomCaption(Screen& s,Point at){
         const auto text=line("air0083");
@@ -453,10 +523,10 @@ struct Finale {
             }
             int pose=stage!=Launch||!tick?0:tick<32?7:tick<62?8:tick<92?9:tick<105?10:11;
             actor(pose?angry:groom,178,132,Left,pose,clock,255,who==9);
-            if(!d.empty())s.speech(d.current().text,who==10?280:who==9?178:136,who==10?40:71,who==10?13:who==9?11:15);
-            else for(auto& c:layoutChoices(s,options())){
-                int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
-                for(auto& row:c.rows){s.label(row,{12,y},c.contains(a.cursor.y)?14:11);y+=9;}
+            if(!d.empty())sayOnScreen(s,d);
+            else for(auto& c:layoutChoices(s,options(),145,8,320)){
+                int y=c.y,ink=c.overText(s,a.cursor)?14:2;
+                for(auto& row:c.rows){s.label(row,{0,y},ink);y+=c.rowHeight;}
             }
             return;
         }
@@ -479,7 +549,7 @@ struct Finale {
         if(stage<=Fall){
             int x=stage==Stan?std::max(315,460-4*std::max(0,tick-30)):stage==Greeting?std::max(270,315-3*std::max(0,tick-20)):270;
             if(stage==Fall)x+=30*std::max(0,tick-4);
-            actor(shipyard::seller,x,stage==Fall?120-15*std::max(0,tick-4):100,Left,stage==Fall?7:0,clock,255,who==3);
+            actor(shipyard::seller,x,stage==Fall?120-15*std::max(0,tick-4):stage==Pitch?105:100,Left,stage==Fall?7:0,clock,255,who==3);
             if(stage==Greeting&&tick<20)actor(descending,225,105,Front,6,tick*5);
             else if(stage>=Greeting)actor(stage==Greeting?groom:angry,225,105,Right,stage==Greeting?0:stage==Fall?10:tick<35?7:tick<69?8:9,clock);
         }else if(stage<=Rising){
@@ -503,16 +573,14 @@ struct Finale {
                 if(beer)s.label(U"cerveza de raíz",{157,153},selected?14:11);
             }
         }else if(stage==Spray||stage==Replay){
-            int t=stage==Replay?151:tick;
-            actor(bottleHero,hero.x,hero.y,Left,t<9?12:t<39?14:t<43?15:t<51?16:t<63?13:17,t);
-            if(t<51)actor(angry,rival.x,rival.y,Right,8,t);
-            else actor(fizz,rival.x,rival.y,Right,t<72?6:t<117?7:t<132?8:9,t-51,255,who==9);
+            sprayHero().render(s,0,255,false);
+            sprayRival().render(s,0,255,false,who==9);
             if(captionVisible())centeredCaption(s,line("foam0118"),120,15);
         }else{
             actor(guybrush,hero.x,hero.y,Right,0,clock,255,who==0);
             actor(governor,std::max(hero.x+30,here.elaine.x-tick*4),here.elaine.y,Left,0,clock,255,who==10);
         }
-        if(!d.empty())s.speech(d.current().text,who==9?rival.x-s.camera:who==3?172:hero.x-s.camera+(who==10?30:0),45,who==9?11:who?13:15);
+        if(!d.empty())sayOnScreen(s,d);
     }
 };
 }

@@ -6,6 +6,7 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 lines=json.loads((root/'game/dialogues/desenlace.json').read_bytes())
@@ -16,8 +17,9 @@ atlas=Image.open(root/'assets/fonts/1.png')
 loop=1689
 
 def letters(key,menu=False):
+    if not menu:return speech_pixels(lines[key][0],92,8)
     row=[glyphs[c] for c in lines[key][0] if c in glyphs]
-    x,y=(0,181) if menu else (92-sum(g['w'] for g in row)//2,22)
+    x,y=0,181
     points=[]
     for g in row:
         for j in range(g['h']):

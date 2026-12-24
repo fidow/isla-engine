@@ -28,7 +28,7 @@ inline Point buscarCueva(Recorrido& r,bool volver=false){
     auto& g=r.g;
     r.page(3);
     const auto& frame=g.screen;
-    auto model=std::make_unique<Screen>(frame.palette,frame.mask,frame.font);
+    auto model=std::make_unique<Screen>(frame.palette,frame.mask,frame.font,frame.voiceFont,frame.voiceHeight);
     const auto& suit=lookout::departure::navigator;
     auto profile=[&](int cell,int xmin=0,int xmax=Screen::width,bool flip=false){
         // El brazo cambia la fase de muestreo de la cabeza. Probar los tres

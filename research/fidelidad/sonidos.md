@@ -13,9 +13,11 @@ Los números R identifican la línea de [ROADMAP.md](../../ROADMAP.md) antes de 
 
 Se corrigieron el reloj de los temas que usaban un tempo fijo, la selección del primer canal libre, la frecuencia y el nivel del instrumento. El controlador ignora la velocidad del ataque MIDI. El [generador](../../tools/recursos.py) conserva los 40 pulsos de inicio, los intervalos positivos divididos entre dos con mínimo de uno, el avance de cada tema según su byte de tempo dividido por 256 (193/256 en el tema 110) y la frecuencia de 1.193.182/2.521 Hz. Las posiciones absolutas evitan sumar el redondeo de cada vuelta. Los temas 104–107 duran 405.037 muestras cada uno, unos 9,185 s y 276 pasos de juego. Los resultados individuales figuran en [medidas de música](medidas.md#música).
 
-**Efectos comparados.** [audio_ad.py](../audio_ad.py) reproduce las 19.079 actualizaciones de los 70 efectos aislados. Terminan 61 durante la ventana. Los efectos 4, 15, 26, 27, 30, 32, 36, 48 y 66 siguen activos al cortar en la actualización 1.200. Para estos solo se conoce un mínimo de 10,142 s en la prueba aislada. [mezcla_ad.py](../mezcla_ad.py) coteja las 4.900 parejas de efectos y los 1.400 cruces música/efecto. Se conservan las [prioridades](../audio_ad.md#prioridad-y-reloj-compartido), el corte de los efectos al iniciar una canción y su rechazo mientras dure. [efectos_medidos.py](../efectos_medidos.py) añade el primer valor no nulo, el pico y el nivel eficaz **del motor**. Véanse las [70 mediciones](medidas.md#efectos).
+**Efectos comparados.** [audio_ad.py](../audio_ad.py) reproduce las 19.079 actualizaciones de los 70 efectos aislados. Terminan 61 durante la ventana. Los efectos 4, 15, 26, 27, 30, 32, 36, 48 y 66 siguen activos al cortar en la actualización 1.200. Para estos solo se conoce un mínimo de 10,142 s en la prueba aislada. [mezcla_ad.py](../mezcla_ad.py) coteja las 4.900 parejas de efectos y los 1.400 cruces música/efecto. Se conservan las [prioridades](../audio_ad.md#prioridad-y-reloj-compartido), el corte de los efectos al iniciar una canción y su rechazo mientras dure. [efectos_medidos.py](../efectos_medidos.py) añade el primer valor no nulo, el pico y el nivel eficaz **del motor**. Véanse las [70 mediciones](medidas.md#efectos) y las [lecturas de los 125 instrumentos](../audio_ad.md#último-byte-del-instrumento).
 
-**Activaciones examinadas y límite de la comparación.** [eventos.csv](eventos.csv) enumera para cada efecto su sala, bloque, desplazamiento y cabeceras C++ con referencia directa. [entradas_ad.py](../entradas_ad.py) verifica las instrucciones en los recursos locales. Hay llamadas o asignaciones para 66 efectos y referencias de juego para 64. Los seis casos restantes se delimitan así.
+### Activaciones y límites
+
+**Activaciones examinadas.** [eventos.csv](eventos.csv) enumera para cada efecto su sala, bloque, desplazamiento y cabeceras C++ con referencia directa. [entradas_ad.py](../entradas_ad.py) verifica las instrucciones en los recursos locales. Hay llamadas o asignaciones para 66 efectos y referencias de juego para 64. Los seis casos restantes se delimitan así.
 
 - El 1 no tiene llamada localizada. De 14 y 66 se encuentran las paradas en SC 89, 0EC4 y SC 105, 0030. No hay un inicio que se pueda fechar en los listados revisados.
 - EN 75 precarga 57, pero LS 205 escoge de 1 a 3 y alcanza 54, 55 o 56. No se fuerza un cuarto resultado.
@@ -98,6 +100,10 @@ Las fuentes originales 2 y 4 y el trazador de texto de la copia dibujan cada var
 
 Las comprobaciones de [sonidos del barco](../../game/cinematics/sonidos_barco.hpp), [pluma](../../game/puzzles/pluma.hpp), [debug.cpp](../../tests/debug.cpp) y [pluma.py](../../tests/pluma.py) cubren la reproducción y el acceso al contenido de la caja. La mezcla de los efectos de bodega se compara por grupo, prioridad y corte en el controlador. El volumen físico queda limitado como se indicó al inicio.
 
+## R129 · Cerveza y repetición
+
+**Corregido y comparado.** [SC 129](../desenlace.md#cerveza-y-repetición) corta el tema 100 en el paso 81. El traje 115 dispara el efecto 20 en 318 y 786 a velocidad normal. Se comparan las dos pasadas con tres velocidades de lectura. [espuma.py](../espuma.py) distingue la orden de guion de la llamada del traje. [desenlace.py](../../tests/desenlace.py) verifica los dos retornos de señal tras el silencio y el avance hasta los créditos.
+
 ## R133 y R135 · Retrato, bucles y fuegos
 
 **Cierre y reanudación corregidos.** La réplica 0110 lanza SC 140 en 0131, antes de esperar el fin de frase. El controlador termina AD 117 en la muestra 2.481.095. Con una consulta cada tres pasos el bucle AD 118 comienza en el paso 1.689. Su primer ataque está en 6.896, su primera vuelta termina en 1.936.760 y su segunda vuelta en 3.866.624. El desfase inicial pertenece al comienzo de la partitura. Se corrigieron los tiempos de las dos canciones y la pérdida de la cola de la vuelta anterior al restaurar.
@@ -128,6 +134,7 @@ En [prueba_efectos](../../tests/efectos.cpp), dos sintetizadores de Isla Engine,
 | R169 · Bodega | **Coincidente.** En la sala 8, LS 200 alterna las entradas 0000, 0053 y 00A6 cada tres pasos. Con las semillas de la prueba de fuegos y AdLib se solicitan 65, 64, 64, 65, 63, 63, 64, 64, 64, 63, 65, 64, 64, 63, 65, 64, 65, 63, 64, 63. Con tarjeta 4 no se solicita ninguno. [Sonda](../reloj_sonidos.py) y [prueba](../../tests/debug.cpp). |
 | R187 · Iglesia | **Reloj corregido y comparado.** [EN de la sala 78](../iglesia-temprana.md) inicia Var[78], AD 103, y EX lo detiene. Se comparan 197 notas en la primera vuelta, primer ataque en 4.566, fin en 2.503.644 y segunda vuelta de 2.498.984 muestras. [iglesia.py](../../tests/iglesia.py) comprueba sonido, vuelta al silencio, recuperación y ambas salidas. |
 | R200 · Circo y tienda | **Coincidente.** En LS 203 de 51 se pide 61 en el paso 87 y se detiene a 117 para dar paso a 62. LS 207 de 30 pide 21 de inmediato y reanuda el guion a los 33 pasos. [Sonda](../reloj_sonidos.py), [circo](../../game/rooms/circo.hpp) y [tienda](../../game/rooms/tienda.hpp). |
+| R200 · Cartel | **Corregido y probado.** [LS 203, 204 y 205](../seguimiento.md#cartel-del-barranco) de la sala 58 piden 35 en los pasos 0 y 18, 36 en 21 y 37 en 66. El 36 se corta en 63. Las cuatro ramas ensayadas recuperan el tema 109 o 114 en 84. La sonda mide ambas ranuras. El corte físico se sustituye por una marca y el cruce del tendero se prueba aparte. |
 | R200 · Meathook | **Corregido y probado.** LS 201 de 37 da tres tramos de 66, 78 y 42 pasos. En el primero se oía un solo sonido continuo y faltaban peticiones repetidas en los dos siguientes. SC 49 también activaba una sola vez el efecto 7 durante el ascenso. En el [primer plano de la sala 50](comercio.md#ranuras-de-la-casa-y-espacio-final-de-la-máquina), la ocupación de referencia da 47 peticiones, una por ciclo durante 141 pasos. [Secuencias de las compuertas](../meathook.md#compuertas-y-sonidos), [sonda](../reloj_sonidos.py) y [prueba de las dos ramas](../../tests/pueblo.cpp). |
 
 ## R201 · Salida de audio del motor
@@ -160,7 +167,8 @@ python -B research/musica_receta.py
 python -B research/reloj_prologo.py --comparar "$pruebas/prueba_isla.exe"
 python -B research/prologo.py --check
 python -B research/fuegos.py
-python -B research/retrato.py
+python -B research/espuma.py "$pruebas/prueba_isla.exe"
+python -B research/retrato.py "$pruebas/prueba_isla.exe"
 python -B tests/efectos.py
 python -B tests/partituras.py
 python -B tests/roland.py

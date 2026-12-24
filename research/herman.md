@@ -1,6 +1,6 @@
 # Herman en la cima, la charca, la explanada, las playas y el fuerte
 
-Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#herman-cumbre-y-desenlace-del-lanzamiento).
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#herman-cumbre-y-desenlace-del-lanzamiento). [La sonda de voces](fidelidad/isla.md#voces-y-rótulos-del-mapa) mide dónde habla Herman en las visitas cuando cambia la escala del personaje y cuánto dura cada frase en el poblado.
 
 La [sonda de entregas](entregas_isla.py) comprueba [los objetos que se pueden ofrecer a Herman y la primera entrada en el fuerte](fidelidad/isla.md#entregas-y-respuestas-de-inventario).
 

@@ -5,7 +5,7 @@
 #include "recursos.hpp"
 namespace lookout {
 class Mirador {
-    static constexpr int top=16;
+    static constexpr int top=0;
     isla::RoomWalk lookoutPath;
 public:
     bool lookoutMoving()const{return lookoutPath.moving(hero);}
@@ -64,7 +64,7 @@ private:
         stairsReached=true;
     }
 public:
-    Screen screen{palette,foreground,font};
+    Screen screen{palette,foreground,font,prologue::smallFont,prologue::smallHeight};
     Actor hero{guybrush,{320,72},Front};
     Actor guard{watchman,{107,106},Left};
     Actor fire{bonfire,{134,97},Right};

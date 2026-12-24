@@ -21,9 +21,7 @@ inline void drawRiverCard(Screen& screen,int turn,std::u32string_view line,int y
 inline int messageTime(int turn,std::u32string_view text,Point at){
     if(turn<2)return ScriptClock::delay(turn?480:120);
     int center=std::clamp(at.x,80,240);
-    int width=2*std::min(center,318-center)-1;
-    int count=0;
-    for(auto& row:Screen::speechLines(font,text,width))count+=int(row.size());
+    int count=Screen::speechCharacters(prologue::smallFont,text,Screen::fixedSpeechWidth(center));
     return isla::TextSpeed::ticks(count)+ScriptClock::cycles(1);
 }
 

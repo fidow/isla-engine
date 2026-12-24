@@ -1,6 +1,6 @@
 # Encuentro del mono en la parte III
 
-Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#mono-y-marcha).
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#mono-y-marcha). [La prueba de los rótulos](fidelidad/isla.md#voces-y-rótulos-del-mapa) coteja el centrado de SC 24 en el centro y en ambos bordes del mapa.
 
 ## Sorteos de la isla
 

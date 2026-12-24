@@ -1,13 +1,15 @@
 from pathlib import Path
 from PIL import Image
-import io
+import json
 from playwright.sync_api import sync_playwright
+from lienzo_320 import preserve_canvas, snapshot
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':670,'height':590})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
@@ -21,7 +23,7 @@ with sync_playwright() as pw:
         print(record)
         return record
     def snap(name):
-        canvas.screenshot(path=root/'build'/f'{name}.png')
+        snapshot(canvas).save(root/'build'/f'{name}.png')
     page.wait_for_timeout(500)
     page.keyboard.press('v')
     # Arrancar con posiciones de exploración verificadas por pueblo.cpp.
@@ -55,13 +57,33 @@ with sync_playwright() as pw:
         page.keyboard.press('t')
         click(x,y)
         page.wait_for_timeout(2700)
+    # SC 14 conserva la fuente 1 y coloca las opciones desde (0,145).
+    # Las filas se separan ocho píxeles. La seleccionada usa el color 14.
+    options=json.loads((root/'game/dialogues/taberna.json').read_bytes())
+    colors=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0028.json').read_bytes())]
+    glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
+    def first_row(key):
+        with Image.open(root/'assets/fonts/1.png') as atlas:
+            points=[]
+            x=0
+            for c in options[key][0]:
+                g=glyphs[c]
+                for j in range(g['h']):
+                    for i in range(g['w']):
+                        if atlas.getpixel((g['u']+i,g['v']+j)):
+                            points.append((x+g['x']+i,145+g['y']+j))
+                x+=g['w']
+            assert x<=320 and points
+            return points
+    menus={key:first_row(key) for key in ('threat','askSword','repeatSword')}
     def wait_choices():
         for _ in range(60):
-            im=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
-            w,h=im.size
-            text=im.crop((0,int(.76*h),w,h))
-            if sum(1 for r,g,b in text.getdata() if b>110 and g>110)>1400:return
+            im=snapshot(canvas)
+            for key,points in menus.items():
+                if any(all(im.getpixel(p)==colors[color] for p in points) for color in (2,14)):
+                    return key
             page.wait_for_timeout(120)
+        im.save(root/'build'/'taberna-menu-error.png')
         raise AssertionError('No apareció el menú')
     def select(index):
         wait_choices()
@@ -105,8 +127,7 @@ with sync_playwright() as pw:
     snap('trials-loaded')
     def panel(stem):
         im=Image.open(root/'build'/f'{stem}.png').convert('RGB')
-        w,h=im.size
-        return im.crop((0,int(.76*h),w,h)).tobytes()
+        return im.crop((0,144,320,200)).tobytes()
     assert panel('trials-loaded')==panel('trials-repeated')!=panel('trials')
     assert not errors,errors
     browser.close()

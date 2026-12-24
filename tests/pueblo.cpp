@@ -1251,6 +1251,9 @@ static void checkHighArch(const Coast& game){
         auto& r=visit->reservation;
         CHECK(r.active()&&!r.pages.empty()&&r.pages.current().text==alley::lines.at(greeting).front());
         CHECK(visit->screen.camera>=368&&!visit->town.traffic.started()&&saveGame(*visit).empty());
+        CHECK((visit->hero.pos==Point{413,110}&&visit->highArch.attendant.pos==Point{395,110}));
+        CHECK(visit->screen.actorSpeechCenter(visit->hero.pos)==80);
+        CHECK(visit->screen.actorSpeechCenter(visit->highArch.attendant.pos)==80);
     };
     auto menu=[&](size_t count,const char* first){
         auto& r=visit->reservation;
@@ -1823,7 +1826,7 @@ static void checkCircusInterrupt(Coast& game){
     }
 }
 static void checkTrainerKnocks(Coast& game){
-    auto expected=std::make_unique<isla::Screen>(gym::palette,gym::foreground,lookout::font);
+    auto expected=std::make_unique<isla::Screen>(gym::palette,gym::foreground,lookout::font,prologue::smallFont,prologue::smallHeight);
     for(int i=1;i<=28;++i){
         game.effects.stop(sounds::effect0049);
         game.step();
@@ -2152,7 +2155,7 @@ static void checkStanFarewell(){
     auto step=[&]{seq.click();seq.step(effects);};
     for(int i=0;i<1200&&seq.farewell==Idle;++i)step();
     auto line=[&](const char* key){
-        CHECK(!seq.pages.empty()&&seq.pages.current().text==Voyage::dockText(departure::lines.at(key).front(),seq.speechX));
+        CHECK(!seq.pages.empty()&&seq.pages.current().text==departure::lines.at(key).front());
     };
     for(auto [key,ticks]:{std::pair{"right",12},{"bye",15},{"luck",12},{"enjoy",12}}){
         line(key);
@@ -2574,6 +2577,57 @@ static void checkSurnames(bool list){
     CHECK(phrase==U"Threewink / Threewink");
 }
 
+static int tracePierMeeting(){
+    using Fall=pier::Fall;
+    {
+        tavern::Memory progress;
+        ScriptRandom random;
+        Fall run;
+        run.phase=Fall::Reply;
+        run.next(random);
+        int page=0,steps=0;
+        while(run.sheriff.path.empty()&&steps++<2500){
+            run.step(progress,random);
+            if(run.pages.empty())continue;
+            const auto& text=run.pages.current();
+            if(text.initial!=text.duration)continue;
+            std::cout<<-1<<' '<<page++<<' '<<run.sheriff.pos.x<<' '<<int(text.voice==Voice::Player)<<' '<<text.duration;
+            for(auto c:text.text)std::cout<<' '<<int(c);
+            std::cout<<'\n';
+        }
+        CHECK(page==8&&run.phase==Fall::Farewell&&!run.sheriff.path.empty());
+        for(int i=1;i<=22;++i){
+            for(int t=0;t<3;++t)run.step(progress,random);
+            std::cout<<-2<<' '<<i<<' '<<run.sheriff.pos.x<<' '<<run.sheriff.pos.y<<' '<<int(run.sheriff.facing)<<'\n';
+        }
+        CHECK(run.phase==Fall::Tied);
+    }
+    for(int excuse=0;excuse<=4;++excuse){
+        tavern::Memory progress;
+        ScriptRandom random;
+        Fall run;
+        run.start(Town{},true,run.player,excuse);
+        run.surface(progress);
+        CHECK(run.phase==Fall::Reunion&&run.player.pos.x==245&&run.lady.pos.x==-25);
+        int page=0,steps=0;
+        while(run.phase==Fall::Reunion&&steps++<6000){
+            run.step(progress,random);
+            if(run.pages.empty())continue;
+            const auto& text=run.pages.current();
+            if(text.initial!=text.duration)continue;
+            bool ego=text.voice==Voice::Player;
+            const auto& actor=ego?run.player:run.lady;
+            if(page==1)CHECK(text.text==pier::lines.at(excuse==4?"pants":"leaders").front());
+            if(page==2)CHECK(!ego&&run.lady.pos.x==20&&text.text==pier::lines.at("alive").front());
+            CHECK(bool(run.theme.score())==(run.reunionLine>=15));
+            std::cout<<excuse<<' '<<page++<<' '<<actor.pos.x<<' '<<ego<<' '<<text.duration<<' ';
+            for(auto c:text.text)std::cout<<int(c)<<' ';
+            std::cout<<'\n';
+        }
+        CHECK(run.phase==Fall::Pier&&run.player.pos.x==185&&run.lady.pos.x==345);
+    }
+    return 0;
+}
 static int traceDockSpeech(){
     using namespace departure;
     std::string key;
@@ -2588,12 +2642,9 @@ static int traceDockSpeech(){
         while(!seq.pages.empty()){
             const auto& page=seq.pages.current();
             std::cout<<page.duration;
-            int count=0;
-            for(auto ch:page.text){
-                if(ch==U'\n'){std::cout<<' '<<count;count=0;}
-                else ++count;
-            }
-            std::cout<<' '<<count<<'\n';
+            auto span=Screen::fixedSpeechWidth(seq.speechX);
+            for(const auto& row:Screen::speechLines(prologue::smallFont,page.text,span))std::cout<<' '<<row.size();
+            std::cout<<'\n';
             seq.pages.advance();
         }
     }
@@ -2757,6 +2808,47 @@ static int traceTreasure(bool layers=false,bool pixels=false){
 #include "ruta_comercio.hpp"
 #include "reloj_pueblo.hpp"
 
+// Sala 58, variante 209. LS 205 detiene música y giro, LS 203/204
+// cambian el puente y restauran el tema al final de la segunda espera.
+static void checkRavineSign(const Coast& base){
+    using namespace sounds;
+    for(int route:{0,1,2,3}){
+        auto scene=loadGame(saveGame(base));
+        CHECK(scene&&scene->music()==&forestMusic);
+        bool guide=route>=2, open=route==1, theme=route==3;
+        scene->forest.ravineOpen=open;
+        if(guide){
+            scene->shop.away=true;
+            scene->trail.start();
+            scene->trail.index=10;
+            scene->trail.music=theme;
+            CHECK(scene->trail.room()==209&&scene->music()==(theme?&trailMusic:nullptr));
+        }else{
+            scene->key('s');
+            const auto& objects=scene->forest.get(209).room->objects;
+            auto o=std::find_if(objects.begin(),objects.end(),[](auto& obj){return obj.id==662;});
+            CHECK(o!=objects.end());
+            scene->click({o->origin.x+o->size.x/2,o->origin.y+o->size.y/2});
+        }
+        for(int i=0;i<200&&!scene->signTicks;++i)scene->step();
+        for(int i=0;i<=84;++i){
+            if(i)scene->step();
+            CHECK(scene->signTicks==84-i);
+            CHECK(scene->music()==(i<84?nullptr:theme?&trailMusic:&forestMusic));
+            CHECK(scene->forest.ravineOpen==(i<66?open:!open));
+            CHECK(scene->effects.playing(effect0035)==(i==0||i==18));
+            if(i==0||i==18)scene->effects.stop(effect0035);
+            CHECK(scene->effects.playing(effect0036)==(21<=i&&i<63));
+            CHECK(scene->effects.playing(effect0037)==(i==66));
+            if(i==66)scene->effects.stop(effect0037);
+            if(i==0||i==66||i==83)CHECK(saveGame(*scene).empty());
+            if(guide)CHECK(scene->trail.crossing&&scene->trail.steps==std::max(0,i-69));
+        }
+        auto restored=loadGame(saveGame(*scene));
+        CHECK(restored&&restored->music()==scene->music()&&restored->forest.ravineOpen==!open);
+        if(guide)CHECK(restored->trail.guide.pos==scene->trail.guide.pos&&restored->trail.crossing);
+    }
+}
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--poses-barril")return traceKitchenPoses();
     if(argc==2&&std::string_view(argv[1])=="--gaviota")return traceGull();
@@ -2773,6 +2865,7 @@ int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--tesoro")return traceTreasure();
     if(argc==2&&std::string_view(argv[1])=="--clase")return traceDrill();
     if(argc==2&&std::string_view(argv[1])=="--ruedas")return traceWheels();
+    if(argc==2&&std::string_view(argv[1])=="--muelle-83")return tracePierMeeting();
     if(argc==2&&std::string_view(argv[1])=="--texto-muelle")return traceDockSpeech();
     if(argc==2&&std::string_view(argv[1])=="--habla-muelle")return traceDockWalks(true,true);
     if(argc==2&&std::string_view(argv[1])=="--capas-muelle")return traceDockWalks(true);
@@ -2801,7 +2894,9 @@ int main(int argc,char** argv){
     checkRestock();
     checkStanObjects();
     using enum Location;
-    Coast game;
+    // Cada Coast contiene su propia pantalla. Dejar la pila para las comparaciones de píxeles.
+    auto gameStorage=std::make_unique<Coast>();
+    auto& game=*gameStorage;
     game.key('v');
     auto step=[&](int count){
         for(int i=0;i<count;++i){
@@ -3115,12 +3210,16 @@ int main(int argc,char** argv){
     game.step();
     CHECK(!game.town.callTicks&&game.town.citizen.pose!=9);
     for(int t=0;t<isla::ScriptClock::cycles(1);++t)game.step();
-    for(int left=isla::ScriptClock::cycles(10);left>0;--left){
-        CHECK(game.town.callTicks==left&&game.town.citizen.pose==9);
+    for(int step=0;step<42;++step){
+        CHECK(game.town.callTicks==std::max(0,30-step));
+        CHECK(game.town.citizen.pose==(step<30?9:0)&&game.town.callText==42-step);
         game.draw();
+        auto pixels=game.screen.pixels;
+        game.screen.fixedSpeech(U"¡Braaak!",312-game.screen.camera,70,10);
+        CHECK(pixels==game.screen.pixels);
         game.step();
     }
-    CHECK(!game.town.callTicks&&game.town.citizen.pose==0);
+    CHECK(!game.town.callText&&!game.town.callTicks&&game.town.citizen.pose==0);
     game.town.callDelay=1;
     game.step();
     game.screen.camera-=2*isla::FollowCamera::strip;
@@ -3217,7 +3316,8 @@ int main(int argc,char** argv){
     }
     game.click({250,168});
     CHECK(game.show.phase==Give&&!game.show.lines.empty());
-    CHECK(game.show.lines.current().text==U"Claro que tengo un casco.  ¿Qué clase de idiota \n     creéis que soy?");
+    CHECK(game.show.lines.current().text==U"Claro que tengo un casco.  ¿Qué clase de idiota  creéis que soy?");
+    CHECK(game.show.lines.current().characters()==69);
     CHECK(game.show.lines.current().duration==isla::TextSpeed::ticks(69));
     {
         int initial=isla::TextSpeed::level();
@@ -3361,7 +3461,7 @@ int main(int argc,char** argv){
     auto checkEcho=[&](std::u32string_view text,int x,int y){
         game.draw();
         auto pixels=game.screen.pixels;
-        game.screen.label(text,{x-(game.screen.textWidth(text)+1)/2,y},15);
+        game.screen.fixedSpeech(text,x,y,15);
         CHECK(game.screen.pixels==pixels);
     };
     checkEcho(U"ECO",215,41);
@@ -3917,6 +4017,7 @@ int main(int argc,char** argv){
     trail(669,217);
     trail(666,209);
     CHECK(!game.forest.get(209).room->find({308,60}));
+    checkRavineSign(game);
     game.key('s');
     trail(662,209);
     CHECK(game.forest.ravineOpen&&game.forest.get(209).room->find({308,60}));
@@ -4899,6 +5000,7 @@ int main(int argc,char** argv){
         check->click({178,94},true);
         for(int i=0;i<130&&check->talk.pages.empty();++i)check->step();
         CHECK(!cell.repelled&&!check->talk.pages.empty());
+        CHECK((check->hero.pos==Point{180,121})); // OC 417
         check->skip();
         cell.neighbour.pos={166,112};
         check->food.selected=889;
@@ -4908,6 +5010,7 @@ int main(int argc,char** argv){
             check->step();
         }
         CHECK(cell.repelled&&!cell.exchanged);
+        CHECK((check->hero.pos==Point{180,121})); // OC 415
         for(int i=1;i<=12;++i){
             check->step();
             CHECK(cell.neighbour.pos.x==166-10*(i/3));
@@ -5103,9 +5206,10 @@ int main(int argc,char** argv){
         CHECK(!branch.blink&&branch.eyeObject()==954);
         CHECK(!branch.pages.empty()&&branch.pages.current().duration==84);
         auto echo=branch.pages.current().text;
-        CHECK(echo.at(31)==U'\n');
-        echo[31]=U' ';
         CHECK(echo==governor::lines.at(governor::excuses[0].echo).front());
+        auto rows=game.screen.speechLines(echo,Screen::fixedSpeechWidth(80));
+        CHECK(rows.size()==2&&rows[0]==echo.substr(0,24)&&rows[1]==echo.substr(25));
+        CHECK(branch.pages.current().characters()==int(echo.size())-1);
         branch.pages.clear();advance();
         for(int tick=0;tick<33;++tick){
             CHECK(branch.blink==33-tick&&branch.options().empty());
@@ -5309,8 +5413,10 @@ int main(int argc,char** argv){
             advance(1);CHECK(run.phase==Fall::Farewell&&run.pages.current().text==pier::lines.at("lucky").front());
             run.pages.clear();advance(1);
             CHECK(!run.sheriff.path.empty()&&run.sheriff.path.back().x==345);
-            for(int i=0;i<60&&run.phase==Fall::Farewell;++i)advance(1);
-            CHECK(run.sheriff.pos.x==345);
+            advance(65);
+            CHECK(run.phase==Fall::Farewell&&run.sheriff.pos.x==343);
+            advance(1);
+            CHECK(run.phase==Fall::Tied&&run.sheriff.pos.x==345);
         }else{
             run.skip(scriptRandom);CHECK(run.phase==Fall::Throw);
             run.skip(scriptRandom);
@@ -5549,13 +5655,16 @@ int main(int argc,char** argv){
         reunion.surface(progress);
         CHECK(reunion.phase==Fall::Reunion&&!reunion.theme.score());
         Actions actions;
-        while(!reunion.pages.empty()&&!reunion.theme.score())reunion.click({120,70},false,actions);
+        for(int i=0;i<500&&!reunion.theme.score();++i){
+            if(!reunion.pages.empty())reunion.click({120,70},false,actions);
+            reunion.step(progress,dialogueRandom);
+        }
         CHECK(!reunion.pages.empty()&&reunion.pages.current().text==pier::lines.at("ohGovernor").front());
         CHECK(reunion.theme.score()==&endingMusic);
         reunion.skip(dialogueRandom);
         CHECK(reunion.phase==Fall::Pier&&reunion.theme.score()==&endingMusic);
         Fall oath;
-        oath.kidnapping(true);oath.skip(dialogueRandom);oath.choose(0);
+        oath.kidnapping(true);oath.skip(dialogueRandom);oath.choose(1);
         CHECK(oath.phase==Fall::Oath&&!oath.theme.score());
         for(int i=0;i<5000&&!oath.theme.score();++i)oath.step(progress,dialogueRandom);
         CHECK(oath.theme.score()==&endingMusic&&oath.pages.empty());
@@ -5670,15 +5779,21 @@ int main(int argc,char** argv){
         auto dialogueRandom=game.training.record.scriptRandom;
         auto expected=dialogueRandom;
         scene.kidnapping(branch==0,branch==1);
-        for(int tick=0;tick<95;++tick)scene.step(game.barTalk.memory,dialogueRandom);
+        for(int tick=0;tick<281;++tick)scene.step(game.barTalk.memory,dialogueRandom);
+        CHECK(scene.phase==Fall::Sailing&&scene.pages.empty());
+        scene.step(game.barTalk.memory,dialogueRandom);
         CHECK(scene.phase==Fall::News);
+        CHECK(scene.player.pos.x==70&&scene.lookout.pos.x==-25);
         bool rescued=false;
-        while(!scene.pages.empty()){
-            rescued|=scene.pages.current().text==pier::lines.at("alone").front();
-            scene.pages.advance();
+        for(int tick=0;tick<500&&scene.phase==Fall::News;++tick){
+            if(!scene.pages.empty()){
+                rescued|=scene.pages.current().text==pier::lines.at("alone").front();
+                scene.pages.advance();
+            }
+            scene.step(game.barTalk.memory,dialogueRandom);
         }
         CHECK(rescued==(branch==0));
-        scene.step(game.barTalk.memory,dialogueRandom);
+        CHECK(scene.player.pos.x==90&&scene.lookout.pos.x==60);
         expected(2);
         CHECK(scene.options().size()==4&&expected==dialogueRandom);
         for(int i=1;i<=7;++i){
@@ -5690,6 +5805,17 @@ int main(int argc,char** argv){
         CHECK(!scene.hasLetter);
         scene.pages.advance();
         CHECK(scene.pages.current().text==pier::lines.at(branch==0?"guard":branch==3?"difficult":"hideout").front());
+        if(!branch){
+            CHECK(scene.phase==Fall::Guard);
+            scene.pages.advance();
+            scene.step(game.barTalk.memory,dialogueRandom);
+            CHECK(scene.phase==Fall::Ask&&!scene.hasLetter&&scene.options().size()==3);
+            for(int i=0;i<3;++i)CHECK(scene.options()[i]==pier::lines.at(Fall::questions[i+1]).front());
+            scene.choose(3);
+            CHECK(scene.phase==Fall::Ask&&scene.pages.empty());
+            scene.choose(0);
+            CHECK(scene.phase==Fall::Oath&&scene.pages.current().text==pier::lines.at("destination").front());
+        }
         scene.skip(dialogueRandom);CHECK(scene.hasLetter&&scene.phase==Fall::Pier);
     }
     game.location=Lookout;game.hero.pos={244,106};game.screen.camera=0;
@@ -5697,7 +5823,7 @@ int main(int argc,char** argv){
     game.click({242,125});
     for(int i=0;i<100&&!game.plunge.active();++i)game.step();
     CHECK((game.hero.pos==Point{256,166}&&game.plunge.phase==Fall::Sailing));
-    for(int i=0;i<150&&game.plunge.phase==Fall::Sailing;++i)game.step();
+    for(int i=0;i<310&&game.plunge.phase==Fall::Sailing;++i)game.step();
     CHECK(game.plunge.phase==Fall::News&&saveGame(game).empty());
     game.skip();game.key('3');step(3000);
     CHECK(game.plunge.phase==Fall::Pier&&game.plunge.hasLetter);
@@ -6897,7 +7023,8 @@ int main(int argc,char** argv){
         move({9,119},250);
         CHECK(run.location==Island&&!run.showHideout);
     }
-    Coast lost;
+    auto lostStorage=std::make_unique<Coast>();
+    auto& lost=*lostStorage;
     lost.key('v');
     auto go=[&](Point point,int expected){
         lost.click(point);

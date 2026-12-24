@@ -30,11 +30,16 @@ struct BranchDialogue {
         if(speaking()||n<0||n>=int(menu.size()))return {};
         auto key=menu[n];menu.clear();say(key,true);return key;
     }
+    void wrapCurrent(const Screen& s,const Actor& hero,const Actor& npc){
+        if(!speaking())return;
+        auto at=pages.current().voice==Voice::Player?hero.pos:npc.pos;
+        pages.wrapCurrent(s.voiceFont,s.actorSpeechWidth(at));
+    }
     void speech(Screen& s,const Actor& hero,const Actor& npc,int color)const{
         if(!speaking())return;
         bool player=pages.current().voice==Voice::Player;
         auto at=player?hero.pos:npc.pos;
-        s.speech(pages.current().text,at.x-s.camera,at.y-53,player?15:color);
+        s.actorSpeech(pages.current().text,at,player?15:color);
     }
 };
 namespace fortune {
@@ -267,6 +272,7 @@ struct Shop:BranchDialogue {
             poseAge=(poseAge+1)%(2*poseTime);
             if(poseAge%poseTime==0)draw(1);
         }
+        wrapCurrent(screen,hero,lady);
         lady.step();water.step();light.step();
         lady.pose=speaking()&&pages.current().voice==Voice::Other?10:poseAge<poseTime?9:8;
         pages.step();

@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 assets=Path(__file__).resolve().parents[1]/'assets'
 
@@ -16,9 +17,7 @@ atlas=Image.open(assets/'fonts/1.png')
 
 def label(key,x,y):
     message=lines[key][0]
-    if x is None:
-        w=sum(glyphs[c]['w'] for c in message)
-        x=min(220-w//2,317-w)
+    if x is None:return speech_pixels(message,220,y)
     pixels=[]
     for c in message:
         g=glyphs[c]
@@ -37,7 +36,7 @@ def panel(room):
 box=(5,104,75,136)
 portrait,pier=panel(89),panel(83)
 choices=label('end021F',0,171)+label('end0263',0,181)
-comment=label('end030A',None,22)
+comment=label('end030A',None,8)
 
 def sprites():
     with Image.open(assets/'sprites/0113.png') as atlas:

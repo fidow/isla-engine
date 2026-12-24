@@ -142,12 +142,12 @@ struct FeatherPuzzle {
         }
         shimmer.draw(s,h,!d.empty());
         if(hammering()&&d.empty()){
-            s.speech(lines.at("brig200")[ambient.word],h.pos.x-s.camera+ambient.offset.x,
+            s.fixedSpeech(lines.at("brig200")[ambient.word],h.pos.x-s.camera+ambient.offset.x,
                      h.pos.y-40+ambient.offset.y,ambient.ink);
         }else if(chicken){
             constexpr Point birds[]={{174,111},{185,123},{213,115}};
             auto p=birds[chicken-777];
-            s.speech(lines.at("hullCluck")[(Clock::cycles(7)-animation)/cycle],p.x-s.camera,p.y,11);
+            s.fixedSpeech(lines.at("hullCluck")[(Clock::cycles(7)-animation)/cycle],p.x-s.camera,p.y,11);
         }else if(!d.empty())s.actorSpeech(d.current().text,h.pos,15);
         else if(!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},h.pos.x<120));
     }

@@ -1,6 +1,7 @@
 """Prueba la fruta, las respuestas y la fuga del poblado en la compilación web con un perfil desechable."""
 from pathlib import Path
 from PIL import Image
+from tipografia import speech_pattern
 import json
 from playwright.sync_api import sync_playwright
 
@@ -52,20 +53,14 @@ with sync_playwright() as pw:
     # SC 102 vuelve al exterior para la réplica del portavoz. Comprueba los
     # píxeles del texto antes de saltar su retirada y actuar en la choza.
     assets=root/'assets'
-    glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
     phrase=json.loads((root/'game/dialogues/playa.json').read_bytes())['villageLocked'][0]
     ink=tuple(bytes.fromhex(json.loads((assets/'palettes/0025.json').read_bytes())[12]))
-    x=206-sum(glyphs[c]['w'] for c in phrase)//2
-    points=[]
-    with Image.open(assets/'fonts/1.png') as atlas:
-        for c in phrase:
-            g=glyphs[c]
-            points.extend((x+g['x']+i,74+g['y']+j) for j in range(g['h']) for i in range(g['w'])
-                          if atlas.getpixel((g['u']+i,g['v']+j)))
-            x+=g['w']
+    # EN de la aldea sustituye la altura del actor por la línea 14.
+    points=speech_pattern(phrase,206,14)
+    outline=tuple(bytes.fromhex(json.loads((assets/'palettes/0025.json').read_bytes())[0]))
     for _ in range(24):
         locked=snap('aldea-cerrojo',debug=True)
-        if all(locked.getpixel(point)==ink for point in points):break
+        if all(locked.getpixel(p)==(ink if v==1 else outline) for p,v in points.items()):break
     else:raise AssertionError('No se vio la réplica del cerrojo')
     key('Escape')
     hut=snap('aldea-choza',debug=True)

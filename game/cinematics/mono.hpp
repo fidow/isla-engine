@@ -302,7 +302,7 @@ struct GroveVisit {
         if(ape.pos.y<=hero.pos.y)drawApe();
         hero.render(s,0,255,behind(hero.pos),!text.empty());
         if(ape.pos.y>hero.pos.y)drawApe();
-        if(!text.empty())s.speech(text.current().text,hero.pos.x,hero.pos.y-54,15);
+        if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
         else if(!locked()){
             static const Hotspot target{2,U"mono",{},{},{},0};
             auto obj=grove::scene.find(actions.cursor);

@@ -205,7 +205,25 @@ struct Wedding {
             return room.actorScale(area,hero.pos.y);
         });
     }
-    static void say(Dialogue& d,const char* key,int actor=0){RootReturn::page(d,key,actor);}
+    // Anchura de 9EB4 al hablar. El menú conserva la fuente de los verbos.
+    int speechWidth(int actor)const{
+        int center=160;
+        if(actor==1)center=phase==Governor?160:159;
+        else if(actor==10)center=220;
+        else if(actor==9){
+            int camera=(phase==StepAway?309:street::approach116.x)-160;
+            center=phase>=AltarEntry?groomGoal.x:240-camera;
+        }else if(actor==7)center=210;
+        else if(phase==PierTalk)center=128;
+        else if(phase==Ceremony)center=145;
+        else if(phase==Pursuit)center=100;
+        else if(phase==Chase)center=136;
+        else if(phase>=AltarEntry)center=heroGoal.x;
+        return Screen::fixedSpeechWidth(center);
+    }
+    void say(Dialogue& d,const char* key,int actor=0)const{
+        RootReturn::page(d,key,actor,speechWidth(actor));
+    }
     // LS 200, 0564–05A6. El menú permanece activo mientras habla el actor 9.
     // Tras la última página queda un ciclo en silencio antes de repetir 0573.
     void beginMutter(){
@@ -249,7 +267,7 @@ struct Wedding {
         if(!d.empty())return;
         auto choices=options();
         if(i<0||i>=int(choices.size()))return;
-        d.say(Voice::Player,choices[i]);
+        d.sayWrapped(Voice::Player,choices[i],prologue::smallFont,speechWidth(0));
         switch(phase){
         case PierTalk:{
             constexpr const char* reply[]={"pier0211","pier0261","pier02A3","pier02EC"};
@@ -452,7 +470,11 @@ struct Wedding {
         }
         if(!h.path.empty()||!pending)return;
         int id=pending;pending=0;
-        if(id==862){say(d,"left000D");pending=863;return;}
+        if(id==862){
+            pending=863;
+            RootReturn::page(d,"left000D",0,Screen::fixedSpeechWidth(130));
+            return;
+        }
         if(id==863){
             if(!pierClear){start(Stop);h.facing=Left;}
             else {
@@ -470,8 +492,30 @@ struct Wedding {
                 h.walk(church::scene.map,{145,142});start(ChurchEntry);
             }
         }else {
-            say(d,id==442||id==445?"away002C":"wrong0064");
+            say(d,id==441?"alley0030":id==442||id==445?"away002C":"wrong0064");
             pending=447;order=Verb::Walk;h.walk(high::scene.map,high::approach447);
+        }
+    }
+    int ghostX()const{return phase==Stop?std::max(210,345-4*tick):210;}
+    bool murmuring(const Dialogue& d)const{
+        return phase==Governor&&d.empty()&&!mutter.empty()&&!mutter.current().text.empty();
+    }
+    void drawSpeech(Screen& s,const Actor& h,L l,const Dialogue& d)const{
+        if(murmuring(d))s.actorSpeech(mutter.current().text,groomGoal,11);
+        if(d.empty())return;
+        auto& page=d.current();
+        // LS 205 fija la frase de la izquierda antes de redirigir a 863.
+        if(l==L::ReturnDock&&phase==Free&&pending==863){
+            s.fixedSpeech(page.text,130,50,15);
+            return;
+        }
+        switch(page.pose){
+        // El sacerdote habla fuera de plano. LS 201 y LS 200 dan las dos posiciones.
+        case 1:s.fixedSpeech(page.text,l==L::Altar?160:159,l==L::Altar?20:40,2);break;
+        case 7:s.actorSpeech(page.text,{ghostX(),121},11);break;
+        case 9:s.actorSpeech(page.text,l==L::Altar?groomGoal:Point{240,128},11);break;
+        case 10:s.actorSpeech(page.text,{220,124},13);break;
+        default:s.actorSpeech(page.text,h.pos,15);break;
         }
     }
     void draw(Screen& s,const Actor& h,L l,const Dialogue& d,const Actions& actions,int clock)const{
@@ -480,24 +524,19 @@ struct Wedding {
         s.camera=std::clamp(h.pos.x-160,0,r.background.width-320);
         s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
         int who=d.empty()?-1:d.current().pose;
-        bool murmuring=phase==Governor&&d.empty()&&!mutter.empty()&&!mutter.current().text.empty();
-        Point speaker=h.pos;
-        int color=15;
         if(l==L::ReturnDock){
             if(pierClear||(phase==PierExit&&tick>=69))s.tile(pier::stain,{208,120},0);
             if(phase==Stop||phase==PierTalk||phase==PierExit){
-                int x=phase==Stop?std::max(210,345-4*tick):210;
+                int x=ghostX();
                 int pose=0;
                 if(phase==PierExit&&tick>=44){
                     pose=tick<69?6:tick==69?7:8;
                     x+=std::max(0,tick-69)*16;
                 }
                 Actor{pierGhost,{x,121},pose==8?Right:Left,{},clock,pose}.render(s,0,255,false,who==7);
-                if(who==7){speaker={x,121};color=11;}
             }
         }else if(l==L::ReturnStreet&&!streetClear&&(phase!=StreetExit||tick<guestGone)){
             streetVisitor(clock).render(s,0,255,false,who==9);
-            if(who==9){speaker={240,128};color=11;}
         }else if(l==L::ReturnHigh&&door)s.tile(high::img447,{528,80},0);
         else if(l==L::Church){
             auto tile=[&](int id){auto& [pic,p]=church::layers.at(id);s.tile(pic,p,0);};
@@ -528,7 +567,7 @@ struct Wedding {
             }else{
                 // LS 201 gira al novio hacia Guybrush hasta la respuesta de 05BD o 0653.
                 bool listening=who==0&&(phase==Dress||(phase==Governor&&(askedEscape||askedMarriage)));
-                Actor{groom,groomGoal,present&&!listening?Right:Left,{},clock}.render(s,0,255,false,who==9||murmuring);
+                Actor{groom,groomGoal,present&&!listening?Right:Left,{},clock}.render(s,0,255,false,who==9||murmuring(d));
             }
             if(phase==Chase){
                 if(!leaving.steps.empty())leaving.draw(s,governor);
@@ -536,7 +575,6 @@ struct Wedding {
                 Actor{governor,{220,124},phase==Escape&&running?Right:Left,{},clock}.render(s,0,255,false,who==10);
             }
             else if(phase==Unmask&&tick)Actor{reveal,{220,124},Left,{},tick,tick<14?6:tick<26?3:tick<40?8:7}.render(s,0,255,false);
-            if(who==9||who==10){speaker=who==9?Point{178,132}:Point{220,124};color=who==9?11:13;}
         }
         int scale=r.actorScale(r.map.areas.at(nearest(r.map,h.pos).area),h.pos.y);
         if(phase==Arch)scale=std::max(1,85-4*tick);
@@ -547,11 +585,9 @@ struct Wedding {
             h.render(s,0,scale,false,false,&bottleHero,pose);
         }else h.render(s,0,scale,false,who==0);
         if(l==L::Church)guestExit.draw(s);
-        if(murmuring)s.actorSpeech(mutter.current().text,groomGoal,11);
-        if(who==1)s.speech(d.current().text,159,40,2);
-        else if(!d.empty()&&(phase==Governor||phase==Dress))s.actorSpeech(d.current().text,speaker,color);
-        else if(!d.empty())s.speech(d.current().text,speaker.x-s.camera,speaker.y-54,color);
-        else if(phase==Free&&l!=L::Altar)actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y}));
+        drawSpeech(s,h,l,d);
+        if(!d.empty())return;
+        if(phase==Free&&l!=L::Altar)actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y}));
         else for(auto& c:choices(s)){
             int y=c.y;
             if(phase!=Governor)s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);

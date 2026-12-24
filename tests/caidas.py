@@ -3,25 +3,14 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image
+from tipografia import speech_pixels
 
 assets=Path(__file__).resolve().parents[1]/'assets'
 costume=json.loads((assets/'animations/0102.json').read_bytes())
 
 def message(key,center,y):
     line=json.loads((assets.parent/'game/dialogues/desenlace.json').read_bytes())[key][0]
-    glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
-    width=sum(glyphs[c]['w'] for c in line)
-    x=min(center-width//2,317-width)
-    points=[]
-    with Image.open(assets/'fonts/1.png') as sheet:
-        for c in line:
-            g=glyphs[c]
-            for j in range(g['h']):
-                for i in range(g['w']):
-                    if sheet.getpixel((g['u']+i,g['v']+j)):
-                        points.append((x+g['x']+i,y-10+g['y']+j))
-            x+=g['w']
-    return points
+    return sorted(speech_pixels(line,center,y))
 
 def scene(room,x,y,camera=0):
     palette=[int(c,16) for c in json.loads((assets/f'palettes/{room:04}.json').read_bytes())]
@@ -116,7 +105,7 @@ with sync_playwright() as pw:
         scan();
         window.timer=setInterval(scan,12);
     }""",{'rooms':[scene(59,297,106,120),scene(43,186,133),scene(85,0,0)],
-          'frames':list(frames()),'text':message('rival0033',177,45)})
+          'frames':list(frames()),'text':message('rival0033',177,26)})
 
     def check(room):
         page.wait_for_function("""room=>sequence.some(s=>s[0]===85)

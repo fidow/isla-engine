@@ -1,11 +1,12 @@
 """Catalejo del fuerte y vistas del barco intacto y hundido desde la terraza."""
-from io import BytesIO
 import json
 from pathlib import Path
 from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
+from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -66,6 +67,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':960,'height':750})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -75,18 +77,16 @@ with sync_playwright() as pw:
     def expect(name,predicate,timeout=7):
         until=monotonic()+timeout
         while monotonic()<until:
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                image=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            image=snapshot(canvas)
             if predicate(image):return
         image.save(root/'build'/f'catalejo-{name}-error.png')
         raise AssertionError((name,errors))
     def pages(key,center,earliest=None):
         for n,text in enumerate(lines[key]):
-            ink=pattern(text,center)
+            y={262:42,223:46,176:56,60:57}[center]
+            ink=speech_pattern(text,max(80,min(center,240)),y)
             def visible(image):
-                pix=image.load()
-                return any(sum(pix[x+dx,y+dy]==palette[15] for x,y in ink)>=.95*len(ink)
-                           for dx in (0,-1,1) for dy in range(35,90))
+                return all(image.getpixel(p)==palette[15 if c==1 else 0] for p,c in ink.items())
             expect(f'{key}-{n}',visible)
             if not n and earliest is not None:
                 assert monotonic()>=earliest, f'Comentario prematuro: {key}'

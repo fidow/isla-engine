@@ -354,16 +354,15 @@ def air():
 
 
 def captions():
-    from cartela_vga import CaptionVGA
-    v = CaptionVGA()
-    v.cpu.mem_write(0x48006, (ROOT/'MONKEY/901.LFL').read_bytes()[21:])
-    v.cpu.mem_write(DS+0x563f, b'\1')
-    v.w(0x6f96, 0)
-    v.w(0x6f98, 0x4800)
+    from cartelas_pueblo import clean, frame
+    v = clean()
+    frame(v, 2)
     v.w(0x7762, 255)
     v.w(0x1ff6, 1)
     v.run(0xa4e, 0xa54)
     def render(page, center, y, color):
+        v.w(0x536c, y)
+        v.w(0x4ec2, 0xffff)
         rows, units, pixels = v.draw(page, center, y, color, center=True)
         require(units == 60 + 3*sum(map(len, rows)), ('contador', page, units))
         digest = 2166136261
@@ -390,6 +389,151 @@ def captions():
         require(code.startswith(header, pc), ('LS 217', hex(pc)))
         for page in code[pc+len(header):].split(b'\0')[0].split(b'\xff\x03'):
             yield render(page, 100, 25, 15) if hero else render(page, 89, 14, 12)
+
+
+    # Reserva, sala 34. En EN (00B9) el actor 8 habla con color 11 en
+    # (395,110), OC 445 sitúa al protagonista en (413,110), a su derecha.
+    from objetos_sueltos import script as source
+    from marcha import prepare, order
+    from struct import unpack_from
+    require(source(34,'EN').startswith(bytes.fromhex(
+        '13 08 0a 0e 0b 01 0d ff 11 08 f9 2d 08 22 01 08 8b 01 6e 00'), 0xb9), 'encargado')
+    x, y, facing = unpack_from('<hhB', source(34,'OC_0445'), 13)
+    foot = order(prepare(397,108,0,34,5), x, y, arrival=facing & 3)[-1][:2]
+    require(foot == (413,110), 'destino del arco')
+    code = source(34, 'LS_0204')
+    for actor, offsets in (
+        (8, (0x1e,0x6d,0x8f,0x1e2,0x2da,0x337,0x477,0x4de,0x52a,0x685,0x6b1,0x6c8,
+             0x6ee,0x717,0x761,0x76e,0x7aa,0x7e7,0x8b2,0x919,0x94c)),
+        (1, (0xbc,0x11e,0x17a,0x217,0x289,0x36b,0x3ba,0x404,0x564,0x5b6,0x620,0x80f,0x854))):
+        header = b'\x14\x08\x0f' if actor == 8 else bytes.fromhex('fa 64 00 45 00 00 e4 00 02')
+        for pc in offsets:
+            require(code.startswith(header, pc), ('LS 204', hex(pc)))
+            for page in code[pc+len(header):].split(b'\0')[0].split(b'\xff\x03'):
+                yield render(page, 80, 30, 11 if actor == 8 else 15)
+    c = interval(34, 'LS_0204', 0x681, 0x685, 11)
+    yield 'reserva', 3*c.at(204, 0x685)[0]
+
+
+def speech_anchors():
+    """Contrasta las plantillas usadas en el navegador con configuraciones de la copia."""
+    import sys
+    from marcha import prepare, order
+    from objetos_sueltos import script
+    from struct import unpack_from
+    from texto_actores import reference
+    sys.path.insert(0, str(ROOT/'tests'))
+    from tipografia import speech_pattern
+
+    feet = {}
+    for room, obj, x, y, zone, dest in (
+            (36, 475, 283, 136, 7, (191, 132)), (41, 380, 51, 129, 0, (50, 137)),
+            (31, 415, 90, 128, 0, (180, 121)), (31, 417, 90, 128, 0, (180, 121)),
+            (31, 416, 125, 136, 0, (90, 128))):
+        vm = prepare(x, y, 0, room, zone)
+        if room == 36:
+            # Jardín con los perros despiertos. El acceso termina ante las
+            # seis zonas cerradas, antes de llegar al punto interno de 475.
+            for i in range(6):
+                vm.cpu.mem_write(0x42000+1+20*i+17, b'\x80')
+        tx, ty, facing = unpack_from('<hhB', script(room, f'OC_{obj:04}'), 13)
+        feet[obj] = order(vm, tx, ty, arrival=facing & 3)[-1][:2]
+        require(feet[obj] == dest, ('punto de habla', obj, feet[obj], dest))
+
+    def cases(records):
+        for room, name, offsets, pos, camera, ink in (
+                (36, 'LS_0204', (0x2,), feet[475], 0, 15),
+                (41, 'LS_0215', (0x24,), feet[380], 0, 15),
+                (31, 'OC_0415', (0x81,), feet[415], 0, 15),
+                (31, 'OC_0414', (0x4b,), feet[416], 0, 15),
+                (31, 'LS_0202', (0x16d5, 0x1754, 0x17c7), (54, 125), 0, 14),
+                (31, 'LS_0202', (0xef4,), (262, 120), 0, 12),
+                (31, 'SC_0067', (0x15f,), (98, 127), 0, 15),
+                (29, 'LS_0210', (0x39,), (360, 100), 176, 2),
+                (32, 'LS_0200', (0x551,), (175, 134), 0, 12),
+                (42, 'LS_0203', (0x48,), (252, 128), 0, 15),
+                (83, 'LS_0201', (0x82,), (245, 121), 0, 15)):
+            code = script(room, name)
+            for start in offsets:
+                require(code[start-1] == 15, ('texto de voz', name, start))
+                for raw in code[start:code.index(0,start)].split(b'\xff\x03'):
+                    yield *pos, camera, ink, raw
+
+    count = pixels = 0
+    for x, y, left, color, raw, rows, ink in reference(cases, face=2):
+        center = max(80, min(x-left, 240))
+        expected = speech_pattern(raw.decode('cp850'), center, max(1, y-80))
+        require({y*320+x:color if c == 1 else 0 for (x,y), c in expected.items()} == ink,
+                ('posición y contorno', x, y, left, rows))
+        count += 1
+        pixels += len(ink)
+    print('Plantillas de navegador,', count, 'páginas,', pixels, 'píxeles.')
+
+
+def street_calls():
+    """LS 203. Situar la cámara, ejecutar las expresiones y esperar cada mensaje."""
+    from cartelas_pueblo import clean, frame
+    from objetos_sueltos import Room, script
+
+    house = Room(34, 448)
+    house.put(0x7740, 13)
+    house.put(0x5be8, 34)
+    house.put(0x4f78, 34)
+    house.put(0x38c4, 255)
+    for x, y, d in ((612, 103, 0), (612, 119, 16), (462, 112, 150), (463, 113, 149),
+                    (761, 113, 149), (762, 113, 150)):
+        house.put(0x3d1c, x)
+        house.put(0x3d90, y)
+        require(house.dispatch(script(34, 'LS_0203'), 2) == 9 and house.word(0x7730) == d,
+                ('distancia al callejón', x, y, d))
+
+    v = clean()
+    frame(v, 2)
+    v.w(0x7762, 255)
+    v.w(0x1ff6, 1)
+    v.run(0xa4e, 0xa54)
+
+    class Call(Clock):
+        def dispatch(self, uc, *args):
+            pc = self.word(0x6f5a)-1
+            code = self.scripts[203]
+            if (203, pc) in self.end:
+                return super().dispatch(uc, *args)
+            if code[pc] in (0xac, 0x2b) or code[pc:pc+2] == b'\xae\x02':
+                self.events.append((self.tick, 203, pc))
+                return
+            if code[pc] == 0x14:
+                x = self.word(0x6240+34+2)
+                require(code[pc:pc+10] == bytes.fromhex('14ff010c8001404e000f'), ('llamada', pc))
+                v.w(0x536c, 78)
+                v.w(0x4ec2, 0xffff)
+                raw = code[pc+10:code.index(0, pc+10)]
+                _, units, ink = v.draw(raw, x, 78, 12, center=True)
+                self.w(0x5978, units)
+                self.cpu.mem_write(DS+0x4ddd, b'\1')
+                self.w(0x7736, 255)
+                digest = 2166136261
+                for index, color in ink.items():
+                    digest = ((digest ^ ((color << 16) | index))*16777619) & 0xffffffff
+                self.calls.append(('llamada', self.tick*3, x, len(ink), digest))
+            super().dispatch(uc, *args)
+
+    for k in range(3, 9):
+        delay = Call(34, 'LS_0203', 0x104)
+        delay.w(0x6240+34, 60*k)
+        ticks = delay.until([(203, 0x107)])
+        require(ticks == 10*k+1, ('espera entre llamadas', k))
+        if k == 3:
+            shortest = ticks*3
+    for left in (368, 448, 480):
+        for start in (0xaf, 0x1b):
+            c = Call(34, 'LS_0203', start)
+            c.calls = []
+            c.w(0x21dc, left+160)
+            c.run(0x434, 0x43a)
+            elapsed = c.until([(203, 0xf3)])
+            yield from c.calls
+            yield 'descanso', elapsed*3, shortest
 
 
 def rope():
@@ -958,11 +1102,12 @@ def main():
     check_hole()
     check_hall()
     check_waves()
+    speech_anchors()
     rope()
     encounters()
-    trace = [*captions(), *candles(), *doors(), *air(), *dogs_and_pouring(),
+    trace = [*captions(), *street_calls(), *candles(), *doors(), *air(), *dogs_and_pouring(),
              *palettes(), *draw_order(), *walk_cycles(), *corridor(), *hall_cycles(), *torches_and_idle()]
-    require(len(trace) == 485, ('registros', len(trace)))
+    require(len(trace) == 557, ('registros', len(trace)))
     if args.comparar:
         out = subprocess.check_output([args.comparar, '--reloj-pueblo'], text=True)
         actual = out.splitlines()
@@ -972,7 +1117,7 @@ def main():
             if ' '.join(map(str, a)) != b:
                 errors.append((i, a, b))
         require(not errors, ('DOS / Isla', len(errors), errors[:5]))
-        print(f'DOS e Isla coinciden en {len(trace)} registros, incluidas 43 páginas VGA y 188 muestras de trajes.')
+        print(f'DOS e Isla coinciden en {len(trace)} registros, incluidas 108 páginas VGA y 188 muestras de trajes.')
     else:
         for record in trace:
             print(*record)

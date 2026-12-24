@@ -268,6 +268,7 @@ struct Yard:BranchDialogue {
         phase=Phase::Sale;
     }
     bool step(Actor& hero,Screen& screen,store::Shop& shop,const Purse& purse){
+        wrapCurrent(screen,hero,stan);
         stan.step();hero.step();pages.step();
         int goal=std::clamp(hero.pos.x-160,0,320);
         screen.camera+=std::clamp(goal-screen.camera,-8,8);
@@ -363,7 +364,9 @@ struct Yard:BranchDialogue {
         constexpr Point at[]={{261,52},{239,65},{279,70}};
         int n=rattle<=isla::ScriptClock::cycles(3)?0:rattle<=isla::ScriptClock::cycles(6)?1:2;
         auto p=at[n];
-        screen.label(lines.at("machineNoise")[n],{p.x-screen.camera,p.y},n==1?12:4);
+        // LS 200 usa print(255) con Left(), sin el centrado de los actores.
+        screen.paragraph(screen.voiceFont,lines.at("machineNoise")[n],{p.x-screen.camera,p.y},
+                         320,screen.voiceHeight,n==1?12:4,false);
     }
     void draw(Screen& screen)const{
         auto tile=[&](int id){Town::tile(screen,scene,tiles,id);};

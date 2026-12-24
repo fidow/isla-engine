@@ -20,7 +20,7 @@ python -B research\puntero_isla.py build\isla\reloj.exe
 python -B research\lanzamiento_isla.py build\isla\reloj.exe
 cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Od /I. /Ibuild\isla tests\isla.cpp /Fobuild\isla\isla.obj /Febuild\isla\isla.exe /link /STACK:33554432
 build\isla\isla.exe
-for %s in (viajes azar_isla alimentar trepa gestos_aldea entregas_isla mapa_mono temblor) do python -B research\%s.py build\isla\isla.exe
+for %s in (viajes azar_isla alimentar trepa gestos_aldea entregas_isla mapa_mono temblor voces_isla) do python -B research\%s.py build\isla\isla.exe
 cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Od /I. /Ibuild\isla tests\debug.cpp /Fobuild\isla\debug.obj /Febuild\isla\debug.exe /link /STACK:33554432
 build\isla\debug.exe
 cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Od /I. /Ibuild\isla research\cumbre.cpp /Fobuild\isla\cumbre.obj /Febuild\isla\cumbre.exe /link /STACK:33554432
@@ -37,6 +37,28 @@ Los 16 ensayos de navegador usan Playwright con Chromium y una compilación web 
 for %s in (cumbre herman herman_fuerte herman_playa herman_plaza platanos explanada llave aldea chozas favor presa charca catalejo aves seguimiento) do python -B tests\%s.py
 ```
 
+## Voces y rótulos del mapa
+
+**Corregidos y comparados.** [La sonda de voces](../voces_isla.py) ejecuta las instrucciones de los discos, A309 y A422 con la fuente 2. Coteja la máscara de DOS con su superficie VGA y entrega al [ensayo nativo](../../tests/voces_isla.hpp) la duración y cada punto de tinta y de contorno. Coinciden **96.837 píxeles de 70 mensajes y rótulos en 13 escenarios**. Las páginas se inyectan por separado en la escena del motor. El contador de una frase hablada toma el ancho disponible al activarse esa página y excluye los espacios sustituidos por saltos. El panel de acciones, el inventario y los menús conservan la fuente 1.
+
+| Bloque | Dato medido |
+|---|---|
+| SC 24, 003F–0057 | El nombre empieza en la altura del cursor. Las entradas (4,96), (135,96) y (308,96) se centran en X 40, 135 y 280. La prueba sustituye el resultado de `getName` por los bytes del objeto 32 o 26 de la sala 2. |
+| LS 202 de la playa | Cinco gritos en (130,60), (120,65), (125,62), (122,57) y (130,60). Cada `delay(20)` dura doce pasos. También se comparan las siete páginas de la presentación de Herman y la respuesta a OC 273. |
+| SC 92 y LS 202 del fuerte | Las voces se centran en la posición del hablante menos el desplazamiento de cámara, limitada a 80–240. La altura es la de los pies menos 80, con mínimo 1, incluso en la cima y la orilla donde cambia la escala del traje. |
+| EN de la aldea, SC 101 y SC 102 | La sala 25 fija la altura de voz en 14. El cerrojo usa (206,14) y en la sala 86 el collar se explica desde (160,8). LS 202 pide un barrido hasta 465 que termina en la franja centrada en 464. |
+| LS 218 de la aldea | Con la cámara en 448, Herman en (521,140) y velocidad de lectura normal, los seis textos duran 75, 66, 96, 66, 93 y 87 pasos. Se comprobó `WaitForMessage` en 0185. La instrucción continúa un ciclo después de llegar a cero. Antes cada frase se mostraba 94 pasos y se dejaban 23 en silencio. |
+
+**Guardado del motor.** El bloque opcional `VILLAGEVOICE` registra la frase ambiental de LS 218 y sus pasos restantes cuando Herman espera el recogeplátanos en el poblado. [El ensayo de restauración](../../tests/voces_isla.hpp) sigue 800 pasos y vuelve a cargar cada una de las seis frases y las seis pausas. Conserva el contador aunque se cambie la velocidad de lectura. Rechaza dos índices y dos contadores fuera de rango. Las partidas anteriores, sin este campo, empiezan por la primera frase una vez que la cámara llega a 352. Esta prueba es nativa y posterior a la compilación web indicada a continuación.
+
+**Motor en Chromium.** Las once pruebas del siguiente grupo pasaron en la compilación web 1.3.0. En [la plaza](../../tests/herman_plaza.py) se observa el centro de cámara en 690 y ambas frases de Herman en (130,53). En [el recorrido del mapa](../../tests/atlas.py), los rótulos desaparecen al apartar el cursor. La prueba reconoce la estela completa en tres posiciones separadas al menos ocho píxeles y comprueba su borrado. En esta ejecución las posiciones fueron 185, 195 y 205. [La recogida](../../tests/recogida_isla.py) comprueba las seis filas tras cargar y la pregunta a la entrada de la grieta.
+
+```bat
+for %s in (herman_fuerte herman_playa herman_plaza herman terraza platanos recogida_isla atlas aldea lista_isla orden_isla) do python -B tests\%s.py
+```
+
+**Límites.** Se fijan las posiciones iniciales, los colores de actor y la cámara de cada ensayo. El cotejo cubre los píxeles escritos por DOS en esos estados. No reproduce la marcha previa, los cambios de sala ni el resto de guiones simultáneos. Las dos últimas respuestas de la fuga se dibujan en aislamiento. El recorrido completo sale de la sala antes de mostrarlas. SC 168 emplea explícitamente la fuente 4 para la cartela y queda fuera de esta serie de voces.
+
 ## Mono y marcha
 
 **Línea 23. Corregido y probado.** [Acercamiento y giros](../marcha_isla.py) ejecuta la rutina de aproximación al actor de DOS y la marcha con sus giros. La separación del claro es 36, suma de los anchos 24 y 12. Se probaron los dos lados y las cuatro orientaciones iniciales de cada personaje. Las 379 muestras incluyen la marcha del mono de (214,106) a (73,103). Se corrigieron la separación, el giro, la marcha hacia el árbol y el paso libre del claro en [GroveVisit](../../game/cinematics/mono.hpp). El bloque opcional `APEWALK` conserva la trayectoria al cargar a medio camino. [Pruebas nativas](../../tests/isla.cpp) cubren guardar, cargar y rechazar un bloque incoherente.
@@ -51,9 +73,9 @@ for %s in (cumbre herman herman_fuerte herman_playa herman_plaza platanos explan
 
 ## Poblado
 
-**Líneas 55 y 195. Corregido y probado.** [SC 99 y LS 202](../reloj_isla.py) leen los textos de los discos, ejecutan en DOS el ajuste de líneas A353–A36E y A422–A4F2 y leen el contador 5978. Los nueve turnos de entrada duran 135, 147, 57, 45, 114, 63, 84, 117 y 93 pasos. Hay seis pasos de silencio antes del noveno. Se corrigieron los cortes en las páginas 1, 2, 5 y 8. La adaptación y la medición conservan el glifo 0F (™) tras el nombre de la isla.
+**Líneas 55 y 195. Corregido y probado.** [SC 99 y LS 202](../reloj_isla.py) leen los textos de los discos, ejecutan en DOS el ajuste de líneas A353–A36E y A422–A4F2 con la fuente 2 y leen el contador 5978. Los nueve turnos de entrada duran 135, 147, 57, 45, 114, 63, 84, 117 y 93 pasos. Hay seis pasos de silencio antes del noveno. La adaptación y la medición conservan el glifo 0F (™) tras el nombre de la isla.
 
-**Línea 55. Comparado y coincidente.** Las seis filas de sala 25 con candidato en [el inventario](textos.tsv) corresponden a un salto de línea donde el guion guarda un espacio. LS 202 en 0094, 00E1, 014D y 01D6 y SC 99 en 012D y 0187 pasan por el ajuste de DOS en [la prueba de texto](../reloj_isla.py). La sonda comprueba primero los bytes de la frase sin cortar y después el punto de corte que decide el intérprete con cada centro de pantalla. Los seis saltos coinciden.
+**Línea 55. Corregida y comparada.** Se restauraron los espacios de LS 202 en 0094, 00E1, 014D y 01D6 y SC 99 en 012D y 0187. Estas seis diferencias han desaparecido del [inventario](textos.tsv). [La prueba de texto](../reloj_isla.py) comprueba primero los bytes de la frase sin cortar y después los glifos y el contador. [La sonda de voces](../voces_isla.py) verifica también los píxeles escritos en cada fila con la posición de cada hablante.
 
 Las ocho páginas de la fuga durarían 75, 84, 57, 66, 93, 156, 153 y 69 pasos. La nueva [fuga](../../game/cinematics/aldea.hpp) sigue los seis destinos de SC 99 con velocidades (8,2) y escalas 38 y 75. Se han comparado 225 ciclos de posición, dirección, escala, cámara y páginas restantes. La reconstrucción parte de (299,102), inicia el barrido en el paso 117 y llega al desplazamiento 264 en el 216. La salida al norte en el 675 corta **la sexta página tras 84 de sus 156 pasos**. Es la réplica en la que los caníbales recuerdan que también deben vigilar su colesterol. Las dos últimas no llegan a mostrarse.
 
@@ -111,7 +133,7 @@ En [la ruta de juego](../../tests/recorrido.cpp) el ángulo 2 hunde el barco y e
 
 En la entrada del fuerte, LF 80 EN 0098–00BA, la primera visita activa el bit 541 y cede una vez antes de la frase. La segunda visita salta hasta el final. El campo opcional `FORTSEEN` conserva la marca. Al cargar una partida antigua dentro del fuerte, la salida ya cuenta como visita. Una partida antigua fuera del fuerte carece de ese dato y puede oír la frase una vez más. El inicio directo de depuración en el fuerte presupone que ya se ha mostrado.
 
-**Líneas 55 y 75. Corregido y probado.** Durante la espera, la orden por defecto de OC 972 en 002F hace hablar a Guybrush. Pulsar fuera del grupo conserva la advertencia del portavoz. SC 102 comprueba en 0131 si la variable 178 es menor que cuatro. Tras dos ciclos en la entrada de la choza se ordena la marcha a (230,140). Al cerrarse la puerta se esperan cinco ciclos, se muestra el cerrojo 304, 305, 306 o 307 y siete ciclos después habla el actor 5 en 0184. Los tres actores se retiran durante veinte ciclos tras el mensaje. A partir de la quinta captura se omite el regreso al exterior. Se probaron seis capturas. [La prueba web de la aldea](../../tests/aldea.py) comprueba 141 píxeles de la frase «ESO bastará.» en color 12 antes de saltar la retirada, recuperar el control y escapar.
+**Líneas 55 y 75. Corregido y probado.** Durante la espera, la orden por defecto de OC 972 en 002F hace hablar a Guybrush. Pulsar fuera del grupo conserva la advertencia del portavoz. SC 102 comprueba en 0131 si la variable 178 es menor que cuatro. Tras dos ciclos en la entrada de la choza se ordena la marcha a (230,140). Al cerrarse la puerta se esperan cinco ciclos, se muestra el cerrojo 304, 305, 306 o 307 y siete ciclos después habla el actor 5 en 0184. Los tres actores se retiran durante veinte ciclos tras el mensaje. A partir de la quinta captura se omite el regreso al exterior. Se probaron seis capturas. [La prueba web de la aldea](../../tests/aldea.py) comprueba los 216 píxeles de la frase «ESO bastará.» en color 12 y los 331 de contorno antes de saltar la retirada, recuperar el control y escapar.
 
 **Líneas 75, 79 y 200. Corregido y probado.** Con el bit 97 y los habitantes de OC 310, LS 203 detiene LS 215 tras dos ciclos de entrega y cede otros dos antes de responder. Con el objeto 277, de los dieciséis valores posibles del estado de 156 solo el 1 llega en DOS a 0043, donde se retira la llave y se agradece en dos páginas. En los demás casos 007A pide conservarla. Se probaron ambas ramas en el motor, la carga con y sin la marca opcional `KEYGIFT`, el rechazo de combinaciones incoherentes y la entrega posterior del folleto 860. Al devolver la llave no reaparece el recoge-plátanos ni se vuelve a ofrecer la llave en la conversación con Herman.
 

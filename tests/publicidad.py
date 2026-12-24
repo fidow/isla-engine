@@ -1,52 +1,59 @@
 """Sala 82, SC 90 y LS 202. Comprueba el anuncio del vendedor tras pulsar Escape."""
-import io
 import json
 from pathlib import Path
 from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0082.json').read_bytes())]
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
-with Image.open(assets/'fonts/1.png') as font:
-    # SC 22 centra el verbo 62 en (160,160). Comparar las letras, no solo el color.
-    label='<PUBLICIDAD>'
-    x=160-sum(glyphs[ch]['w'] for ch in label)//2
+def letters(font,label,x,y):
     expected=set()
     for ch in label:
         g=glyphs[ch]
         for dy in range(g['h']):
             for dx in range(g['w']):
                 if font.getpixel((g['u']+dx,g['v']+dy)):
-                    expected.add((x+g['x']+dx,160+g['y']+dy))
+                    expected.add((x+g['x']+dx,y+g['y']+dy))
         x+=g['w']
-assert expected
+    assert expected
+    return expected
+
+with Image.open(assets/'fonts/1.png') as font:
+    # SC 22 centra el verbo 62 en (160,160).
+    label='<PUBLICIDAD>'
+    expected=letters(font,label,160-sum(glyphs[ch]['w'] for ch in label)//2,160)
+    # SC 14 empieza en (0,145). Los verbos de la sala 28 también tienen
+    # color 2 cuando Guybrush aún está andando hacia el vendedor.
+    lines=json.loads((root/'game/dialogues/taberna.json').read_bytes())
+    options=[letters(font,lines[key][0],0,145) for key in ('yourself','hat')]
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':800,'height':700})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
-    page.add_style_tag(content="main,canvas{width:640px!important} canvas{height:400px!important}")
-    canvas.evaluate("c=>{c.parentElement.style.width='640px';c.parentElement.style.height='400px'}")
     def click(x,y):
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
     def frame():
-        return Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+        return snapshot(canvas)
     def sign(image):
         panel=image.crop((0,144,320,200))
         green={(i%320,144+i//320) for i,color in enumerate(panel.getdata()) if color==palette[10]}
         assert not green or green==expected,('Texto o posición incorrectos',len(green),len(expected))
         return bool(green)
     def menu(image):
-        return list(image.crop((0,144,320,200)).getdata()).count(palette[11])>300
+        pixels=image.load()
+        return any(all(pixels[p]==palette[ink] for p in points) for points in options for ink in (2,14))
 
     page.wait_for_timeout(500)
     page.keyboard.press('v')
@@ -114,10 +121,10 @@ with sync_playwright() as pw:
         click(80,90)
         page.wait_for_timeout(190)
     assert menu(result) and not sign(result)
-    assert palette[11] not in result.crop((0,144,320,181)).getdata()
-    # La numeración cambia. Compara los dos textos después de su cifra.
-    for source,dest in ((172,181),(190,190)):
-        assert final.crop((8,source,320,source+9)).tobytes()==result.crop((8,dest,320,dest+9)).tobytes()
+    assert palette[2] not in result.crop((0,161,320,200)).getdata()
+    # Las dos opciones conservadas suben a las primeras filas de SC 14.
+    for source,dest in ((153,145),(169,153)):
+        assert final.crop((0,source,320,source+8)).tobytes()==result.crop((0,dest,320,dest+8)).tobytes()
 
     # F8 permite comprobar el remapeo de EN 82 sin tocar la partida.
     def key(name):
@@ -137,12 +144,13 @@ with sync_playwright() as pw:
     else:raise AssertionError('No apareció el vendedor en F8')
     page.wait_for_timeout(600)
     recolored=frame()
+    recolored.save(root/'build'/'publicidad-modo4.png')
     with Image.open(assets/'backgrounds/0082.png') as bg:
         mapping={1:3,6:5,8:2,9:4,7:3}
         for y in range(24,144):
             for x in range(320):
                 index=bg.getpixel((x,y))
-                assert recolored.getpixel((x,y))==palette[mapping.get(index,index)],(x,y,index)
+                assert recolored.getpixel((x,y))==palette[mapping.get(index,index)],(x,y,index,recolored.getpixel((x,y)),palette[mapping.get(index,index)])
     # LS 201 alterna dos objetos que contienen los mismos píxeles negros.
     box=(200,120,248,144)
     assert recolored.crop(box).getbbox()

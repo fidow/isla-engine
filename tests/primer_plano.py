@@ -3,9 +3,11 @@ from pathlib import Path
 import io,json
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
+lines=json.loads((root/'game/dialogues/gimnasio.json').read_bytes())
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0076.json').read_bytes())]
 def tile(image,box):
     with Image.open(assets/image) as source:
@@ -40,6 +42,10 @@ with sync_playwright() as pw:
     def check(name,expected):
         image=frame(name)
         assert list(image.crop(region).getdata())==expected,name
+        if name in ('portrait','guts','skipped'):
+            cue='better' if name=='portrait' else 'guts'
+            pattern=speech_pattern(lines[cue][0],180,10)
+            assert all(image.getpixel(p)==palette[10 if value==1 else 0] for p,value in pattern.items()),name
         return image
     key('v',600)
     page.click('#save')

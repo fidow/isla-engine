@@ -314,13 +314,16 @@ def prologue():
     bitmap('img113','objects/0010-0113.png')
     costume('clouds','0059')
     costume('shine','0111')
-    bitmap('smallAtlas','fonts/2.png',[0,13,0])
-    emit('inline constexpr int smallHeight='+str(small['height'])+';')
-    emit('inline const Font smallFont{smallAtlas,{')
-    small['glyphs'].setdefault('™',small['glyphs'][chr(15)])
-    for char,metrics in small['glyphs'].items():
-        emit(seq([ord(char),cell(metrics)])+',')
-    emit('}};')
+    for name,index,face in [('small',2,small),('dizzy',3,read('assets/fonts/3.json'))]:
+        bitmap(name+'Atlas',f'fonts/{index}.png',[0,13,0])
+        emit('inline constexpr int '+name+'Height='+str(face['height'])+';')
+        emit('inline const Font '+name+'Font{'+name+'Atlas,{')
+        glyphs=face['glyphs']
+        glyphs.setdefault('™',glyphs[chr(15)])
+        glyphs.setdefault('…',glyphs['^'])
+        for char,metrics in glyphs.items():
+            emit(seq([ord(char),cell(metrics)])+',')
+        emit('}};')
     emit('struct Card {std::vector<std::u32string> variants;int font,ink,y,ticks,music,until;};')
     emit('inline const std::vector<Card> cards={')
     for row in data['cards']:

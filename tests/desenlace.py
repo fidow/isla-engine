@@ -1,9 +1,20 @@
 """Recorrido desde la despedida de Elaine hasta el regreso al astillero."""
+import json
 from pathlib import Path
+from tipografia import speech_pattern
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+lines = json.loads((root/'game/dialogues/desenlace.json').read_bytes())
+
+
+def speech(im, key, center, top):
+    expected = speech_pattern(lines[key][0], center, top)
+    assert expected and all(im.getpixel(p) == ((255,255,255) if k == 1 else (0,0,0))
+                            for p, k in expected.items()), key
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
@@ -42,7 +53,7 @@ with sync_playwright() as pw:
         with Image.open(path) as raw:
             frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
             assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+            assert any(frame.getpixel((271,y))==(18,25,49) for y in (3,192))==debug, name
             return frame
     def crop(im,rect):return im.crop(rect).tobytes()
 
@@ -62,6 +73,7 @@ with sync_playwright() as pw:
     jump(1)
     check(shot('altar'),45)
     key('1')
+    speech(shot('replica-hablada'), 'duel0907', 136, 52)
     key('Escape')
     full=shot('replicas')
     key('6')
@@ -108,16 +120,23 @@ with sync_playwright() as pw:
     key('u')
     tap(170,157)
     tap(117,91)
-    shot('espuma',1950)
-    for _ in range(3):
-        key('Escape')
-        page.wait_for_timeout(1250)
-    shot('repeticion',1200)
-    for _ in range(4):
-        key('Escape')
-        page.wait_for_timeout(1400)
-    shot('aerea',1100)
-    shot('cielo',5000)
+    # SC 129. La segunda pasada empieza al caer el último rótulo.
+    # No avanzar los textos, solo la frase de dos páginas retiene al guion.
+    points=speech_pattern(lines['foam006D'][0],123,24)
+    assert points
+    for moment in ('espuma','repeticion'):
+        for _ in range(26):
+            frame=shot(moment)
+            if all(frame.getpixel(p)==((87,255,255) if v==1 else (0,0,0))
+                   for p,v in points.items()):break
+        else:raise AssertionError(moment)
+        page.wait_for_function('window.peak()===0',timeout=2000)
+        page.wait_for_function('window.peak()>0.001',timeout=12500)
+        print('Estallido',moment,page.evaluate('window.peak()'),flush=True)
+        page.wait_for_timeout(500)
+        page.wait_for_function('window.peak()===0',timeout=6000)
+    check(shot('aerea',1700),85)
+    shot('cielo',6200)
     def wait_prompt(label,rows):
         for _ in range(40):
             frame=shot(label,250)
@@ -132,6 +151,9 @@ with sync_playwright() as pw:
     wait_prompt('elaine',(171,181))
     page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso' && window.peak()>0.001",timeout=6000)
     key('2')
+    portrait=shot('respuesta-retrato')
+    assert portrait.getpixel((271,192))==(18,25,49)
+    speech(portrait, 'end0263', 220, 8)
     key('Escape')
     shot('stan-agua',850)
     wait_prompt('leccion',(161,181,191))

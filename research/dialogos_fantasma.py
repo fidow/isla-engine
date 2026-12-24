@@ -1,6 +1,9 @@
 """Ramas del laberinto, los camarotes y el regreso desde el acantilado."""
 import json
-from struct import unpack_from
+from itertools import islice
+from struct import pack, unpack_from
+from unicorn.x86_const import UC_X86_REG_DI
+from reloj_mirador import DS, message_clock
 import subprocess
 import sys
 
@@ -48,7 +51,10 @@ def message(records, room, block, at, page=1):
     base = 7 if block.startswith('LS_') else 6 if block.startswith('SC_') else 0
     start = base + at
     require(raw[start] in (0x14, 0xd8), (room, block, at))
-    start += 2 if raw[start] == 0xd8 else 3
+    if raw[start:start+2] == b'\x14\xff':
+        start = raw.index(15, start+2)+1
+    else:
+        start += 2 if raw[start] == 0xd8 else 3
     require(raw[start-1] == 15, (room, block, at))
     return raw[start:raw.index(0, start)].split(b'\xff\x03')[page-1]
 
@@ -76,6 +82,55 @@ def door(records, room, obj, verbs, target):
     require(frames[-1][:3] == (px, py, facing), (obj, frames[-1]))
     print('OC', obj, 'posición y orientación finales', frames[-1][:3])
     return px, py
+
+
+def reading(raw, center):
+    cpu, _, run, word, glyphs = message_clock(face=2)
+    for addr in (0x5108, 0x3e92):
+        cpu.mem_write(DS+addr, pack('<H', center))
+    cpu.mem_write(DS+0x3246, b'\1')
+    cpu.mem_write(DS+0x6156, b'\0')
+    cpu.mem_write(DS+0x2fd2, raw+b'\0\0')
+    run(0xa422, 0xa4f2)
+    wrapped = bytes(cpu.mem_read(DS+0x2fd2, len(raw)))
+    require(wrapped.replace(b'\r', b' ') == raw and wrapped.replace(b'\r', b'') == glyphs, raw)
+    for cycle in range(1, 100):
+        cpu.reg_write(UC_X86_REG_DI, 6)
+        run(0x423, 0x42f)
+        if not word(0x5978):
+            return 3*cycle
+    raise AssertionError(raw)
+
+
+def squeak(exe):
+    '''OC 803. La ranura local aloja los opcodes de la puerta, solo los retardos.'''
+    c = Clock()
+    oc = c.records[77, 'OC_0803'][2]
+    c.add(77, 201, 1, 0x66)
+    c.cpu.mem_write(0x40000, oc)
+    c.cpu.mem_write(0x40000+8191, b'\x80')
+    positions = {}
+
+    def visit(_, pc, base):
+        if oc[pc:pc+2] == b'\x14\xff':
+            require(oc[pc:pc+10] == bytes.fromhex('14 ff 00 19 01 43 00 01 03 0f'), pc)
+            positions[pc] = c.time*3
+            c.jump(oc.index(0, pc+10)+1)
+        elif pc == 0xfa:
+            require(oc[pc:pc+5] == bytes.fromhex('ae 02 14 06 0f'), pc)
+            c.jump(8191)
+
+    c.on_instruction = visit
+    for _ in range(15):
+        c.step()
+    require(list(positions.values()) == [0, 6, 12, 18, 24, 30, 36] and c.events[-1][2] == 8191, c.events)
+    # La última onomatopeya y el marinero duran hasta agotar sus mensajes.
+    expected = [6]*6 + [reading(message(c.records, 77, 'OC_0803', 0xe1), 281),
+                        reading(message(c.records, 77, 'OC_0803', 0xfc), 291-160)]
+    actual = subprocess.check_output([exe], input='squeak\n', text=True).split()
+    require(list(map(int, actual)) == expected, (actual, expected))
+    print('OC 803. Esperas y lectura de los mensajes en pasos', expected)
+    return list(positions)
 
 
 def check(exe):
@@ -111,22 +166,51 @@ def check(exe):
         (75, 'OC_0779', 0x37, 1, 'hullBirds', 1, 75, (192, 122), 0),
     ]
 
-    # En la segunda campaña el punto (222,53) reparte tres mensajes
-    # en dos filas. Las otras dos respuestas caben en una sola.
+    # Con la fuente de voz 2 las cinco respuestas usan dos filas
+    # en el punto (222,53) de la segunda campaña.
     for index, pc in enumerate((0xd2, 0x105, 0x136, 0x168, 0x194)):
         cases.append((25, 'OC_0311', pc, 1, 'mazeDirections', index, 39, (222, 53), 0))
 
+    offsets = squeak(exe)
+    sailor = c.records[77, 'LS_0201'][2][7+0x36:]
+    require(sailor[:6] == bytes.fromhex('01 06 23 01 88 00'), 'actor 6')
+    cases.append((77, 'OC_0803', 0xfc, 1, 'brig803', 7, 77, (291, 136), 6))
+    for i, pc in enumerate((0x48, 0x6f, 0xba, 0xea, 0x14b, 0x168, 0x1a0, 0x1d2)):
+        cases.append((72, 'LS_0201', pc, 1, 'captainRoom201', i, 72, (121 if i<4 else 175, 116), 9))
+    fixed = [(77, 'OC_0803', pc, 1, 'brig803', i, 77, (281, 67), 255)
+             for i, pc in enumerate(offsets)]
+    # La orden de SC 137 añade 175 a X-cámara y OC 312 añade 160.
+    # Probar el mismo punto de la sala 70, justo después de desembarcar.
+    for source, start, x in (('SC_0137', 0x65+6, 175), ('OC_0312', 0x20e, 160)):
+        formula = c.records[25, source][2][start:start+32]
+        require(formula == bytes.fromhex('ac8c0006c3000001008102000301')+pack('<H', x)
+                + bytes.fromhex('02ffac8d0006a300000100011e0003ff'), source)
+    fixed.extend([
+        (25, 'SC_0137', 0x85, 1, 'nav0085', 0, 70, (114, 111), 255),
+        (25, 'OC_0312', 0x22e, 1, 'neck022E', 0, 70, (114, 111), 255),
+        (25, 'OC_0312', 0x22e, 2, 'neck022E', 1, 70, (114, 111), 255),
+        (25, 'SC_0137', 0x162, 1, 'nav0162', 0, 86, (160, 8), 255),
+    ])
+
     def selected(records):
-        for room, block, at, page, key, index, scene, pos, who in cases:
+        for room, block, at, page, key, index, scene, pos, who in cases+fixed:
             raw = message(records, room, block, at, page)
             require(text(raw) == pages[key][index], (key, index, text(raw), pages[key][index]))
-            # Sala 75. X=192 centra al protagonista en una panorámica de 408 píxeles.
-            camera = 32 if scene == 75 else 0
+            if who == 255:
+                if scene == 70:
+                    pos = (pos[0]+(15 if key=='nav0085' else 0), pos[1]-30)
+                yield (*pos, 0, 3 if scene==77 else 6, raw)
+                continue
+            camera = {75: 32, 77: 160}.get(scene, 0)
             yield (*pos, camera, 11 if who else 15, raw)
+
+    def frames():
+        yield from reference(lambda r: islice(selected(r), len(cases)))
+        yield from reference(lambda r: islice(selected(r), len(cases), None), fixed=True)
 
     rows = []
     total = 0
-    for case, result in zip(cases, reference(selected), strict=True):
+    for case, result in zip(cases+fixed, frames(), strict=True):
         _, block, _, _, key, index, scene, pos, who = case
         pixels = result[-1]
         total += len(pixels)
@@ -135,7 +219,7 @@ def check(exe):
             row.extend((pixel, color))
         rows.append(' '.join(map(str, row)) + '\n')
     output = subprocess.check_output([exe], input=''.join(rows), text=True)
-    names = (f'{c[1]} {c[2]:04X} página {c[3]}' for c in cases)
+    names = (f'{c[1]} {c[2]:04X} página {c[3]}' for c in cases+fixed)
     differences = dict(zip(names, map(int, output.splitlines()), strict=True))
     require(not any(differences.values()), differences)
     print(len(rows), 'páginas,', total, 'píxeles de texto y ninguna diferencia de composición')

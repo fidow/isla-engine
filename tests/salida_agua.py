@@ -6,6 +6,7 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -58,9 +59,9 @@ def label(text,x,y,color=15):
         x+=g['w']
     return lambda im:all(im.getpixel(p)==palette[color] for p in points)
 
-def speech(text,x):
-    w=sum(glyphs[ch]['w'] for ch in text)
-    return label(text,min(x-w//2,317-w),70)
+def speech(text,x,y):
+    points=speech_pixels(text,max(80,min(x,240)),y)
+    return lambda im:all(im.getpixel(p)==palette[15] for p in points)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -118,16 +119,14 @@ with sync_playwright() as pw:
     page.mouse.move(2,2)
     expect('Ídolo retirado',lambda im:visible(im,idol,True)>.9 and visible(im,sword)>.9)
     for text in lines['replace']:
-        expect(text,speech(text,252))
+        expect(text,speech(text,252,48))
         click(26,34)
     expect('Espada retirada',lambda im:visible(im,idol,True)>.9 and visible(im,sword,True)>.9)
     expect('Inicio de escalera',matches(ladder[:4]))
     expect('Subida por la escalera',matches(ladder[4:]))
     expect('Salida al muelle',matches(emerge))
     easy=lines['easy'][0]
-    w=sum(glyphs[ch]['w'] for ch in easy)
-    reunion=[label(easy,min(x-w//2,317-w),63) for x in range(160,246)]
-    expect('Reencuentro',lambda im:any(test(im) for test in reunion))
+    expect('Reencuentro',speech(easy,245,41))
     press('Escape')
     expect('Muelle',label('Ir a muelle',122,150,11))
     click(8,110)

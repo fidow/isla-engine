@@ -94,6 +94,11 @@ struct Supplies {
     }
     int recipeBlack=0;
     int chewing=0;
+    Point crunchAt{};
+    static constexpr int crunchPeriod=ScriptClock::delay(10);
+    static constexpr int crunchTail=ScriptClock::delay(30);
+    static constexpr int crunchSeries=10*crunchPeriod+crunchTail;
+    bool crunchVisible()const{return chewing>crunchTail&&chewing<=crunchSeries;}
     bool fuse=false,loaded=false,flame=false;
     int cuts=0,burning=0,blast=0,launch=0;
     // BB80 y BAF6 ocultan y muestran sin reiniciar el traje 81. EX 19
@@ -180,7 +185,18 @@ struct Supplies {
             &&(!open||moved)&&(!paper||moved);
     }
     void eat(){
-        if(!prize&&!chewing){cereal=true;chewing=65;}
+        if(prize||chewing)return;
+        // OC 182, 00C6–0144. La recogida desde la despensa cede una
+        // vez más. Las otras dos cesiones preceden a la primera frase.
+        chewing=crunchSeries+ScriptClock::cycles(cereal?2:3);
+        cereal=true;
+    }
+    bool chew(Point feet,isla::ScriptRandom& random){
+        if(!chewing)return false;
+        --chewing;
+        if(crunchVisible()&&(crunchSeries-chewing)%crunchPeriod==0)
+            crunchAt={feet.x+random(21)-10,feet.y+random(21)-60};
+        return !chewing;
     }
     const Hotspot* hit(const Room& room,Point p,bool pen,bool ink)const{
         // La caja y el baúl se superponen con sus respectivos armarios.

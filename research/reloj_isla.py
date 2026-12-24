@@ -143,17 +143,15 @@ def terrace_note():
 
 def speech():
     """Texto de los bloques originales, en los centros de pantalla de LS 202 y SC 99."""
-    cpu, records, run, word, glyphs = message_clock()
+    cpu, records, run, word, glyphs = message_clock(face=2)
     lines = json.loads((ROOT/'game/dialogues/playa.json').read_text('utf8'))
     for script, key, centers in (('LS_0202', 'villageIntro1', [141,164,101,141,141,164,164,141,141]),
                                   ('SC_0099', 'villageEscape', [141,141,181,141,181,141,181,181])):
         code = records[25, script][2]
         durations = []
         for i, (text, x) in enumerate(zip(lines[key], centers, strict=True)):
-            # La marca ™ corresponde a 0F. DOS vuelve a ajustar las filas
-            # desde los espacios del guion, sin los saltos de presentación.
-            encoded = text.replace('™', chr(15)).encode('cp850')
-            raw = encoded.replace(b'\n', b' ')
+            # La marca ™ corresponde a 0F. A422 calcula los saltos de la fuente 2.
+            raw = text.replace('™', chr(15)).encode('cp850')
             require(raw in code, (script, i))
             glyphs.clear()
             cpu.mem_write(DS+0x5108, pack('<H', x))
@@ -164,7 +162,8 @@ def speech():
             cpu.mem_write(DS+0x2fd2, raw+b'\0')
             run(0xa422, 0xa4f2)
             wrapped = bytes(cpu.mem_read(DS+0x2fd2, len(raw)))
-            require(wrapped.replace(b'\r', b'\n') == encoded, (script,i,wrapped))
+            require(wrapped.replace(b'\r', b' ') == raw, (script,i,wrapped))
+            require(wrapped.replace(b'\r', b'') == glyphs, (script, i, glyphs))
             require(word(0x5978)==60+len(glyphs)*3, (script,i))
             durations.append((word(0x5978)+5)//6*3)
         yield durations

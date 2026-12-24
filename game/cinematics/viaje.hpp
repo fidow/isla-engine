@@ -42,15 +42,6 @@ struct Voyage {
         sailor.walk(pier::scene.map,{93,121});
     }
     int greeting=0,presentation=0,speechX=160;
-    static int speechWidth(int center){return std::min(314,2*std::min(center,318-center)-1);}
-    static std::u32string dockText(std::u32string_view text,int center){
-        std::u32string wrapped;
-        for(auto& row:Screen::speechLines(lookout::font,text,speechWidth(center))){
-            if(!wrapped.empty())wrapped+=U'\n';
-            wrapped+=row;
-        }
-        return wrapped;
-    }
     Actor player{guybrush,{0,121},Right,{}};
     Actor dealer{shipyard::seller,{168,121},Left,{}};
     Actor prisoner{jail::otis,{345,121},Left,{}};
@@ -64,6 +55,7 @@ struct Voyage {
     Dialogue pages;
     Speaker voice=Speaker::Guybrush;
     int wait=0,deckLine=0,hullSteps=0;
+    int debatePause=0,preparedLine=-1;
     bool started=false,splash=false,manual=false;
     bool active()const{return mode!=Mode::Idle;}
     static int titleSteps(){return (voyageTitleMusic.length*30+voyageTitleMusic.rate-1)/voyageTitleMusic.rate;}
@@ -97,6 +89,12 @@ struct Voyage {
         bool atPier=mode==Mode::Dock&&scene.phase!=Phase::Crossing;
         if(atPier)speechX=who==Speaker::Narrator?160:std::clamp(speakerActor(who).pos.x,80,240);
         for(auto& text:lines.at(std::string(key))){
+            if(onDeck()){
+                auto span=Screen::fixedSpeechWidth(speakerActor(who).pos.x);
+                pages.sayWrapped(who==Speaker::Guybrush?Voice::Player:Voice::Other,
+                                 text,prologue::smallFont,span);
+                continue;
+            }
             int duration=0;
             if(scene.phase==Phase::Crossing){
                 // SC 119. La primera cartela espera al mensaje. El segundo
@@ -105,8 +103,9 @@ struct Voyage {
                 int count=int(wrapped.size()-std::count(wrapped.begin(),wrapped.end(),U'\n'));
                 duration=key=="plan"?ScriptClock::delay(480):TextSpeed::ticks(count)+ScriptClock::cycles(1);
             }
-            pages.say(who==Speaker::Guybrush?Voice::Player:Voice::Other,
-                      atPier?dockText(text,speechX):text,0,duration);
+            Voice actor=who==Speaker::Guybrush?Voice::Player:Voice::Other;
+            if(atPier)pages.sayWrapped(actor,text,prologue::smallFont,Screen::fixedSpeechWidth(speechX));
+            else pages.say(actor,text,0,duration);
         }
     }
     std::vector<std::u32string> options()const{
@@ -146,7 +145,8 @@ struct Voyage {
             case Crossing:pennant.tick=0;wait=ScriptClock::delay(180);break;
             case Deck:
                 for(auto actor:{&player,&dealer,&prisoner,&master,&sailor})actor->gesture={};
-                mode=Mode::Debate;wait=1;
+                mode=Mode::Debate;wait=0;
+                deckLine=0;preparedLine=-1;debatePause=ScriptClock::cycles(3);
                 player.pos={110,110};player.facing=Right;
                 sailor.pos={143,107};prisoner.pos={178,105};master.pos={208,110};
                 sailor.facing=Right;prisoner.facing=Front;master.facing=Left;
@@ -175,7 +175,10 @@ struct Voyage {
     }
     void skip(audio::Effects& effects){
         if(mode==Mode::Debate){
-            pages.clear();deckLine=13;wait=0;return;
+            // LS 200, 03A7. El salto converge en la última reacción de Guybrush.
+            pages.clear();
+            if(deckLine<12){deckLine=12;manual=false;debatePause=0;}
+            return;
         }
         if(mode!=Mode::Dock||scene.protectedReply())return;
         if(choicePending&&scene.phase==Phase::CarlaReply)return;
@@ -264,12 +267,29 @@ struct Voyage {
         using enum Boarding::Speaker;
         constexpr Speaker role[]={Guybrush,Guybrush,Guybrush,Guybrush,Otis,Guybrush,Carla,
                                   Otis,Otis,Otis,Meathook,Carla,Guybrush};
+        // Las cesiones entre frases pertenecen a los gestos. Avanzar una
+        // página no debe consumir la espera del guion que viene después.
+        if(preparedLine!=deckLine){
+            preparedLine=deckLine;
+            if(deckLine==5){
+                manual=true;player.pose=6;player.tick=0;
+                debatePause=ScriptClock::cycles(20);
+            }else if(deckLine==9){
+                prisoner.pose=8;prisoner.tick=0;
+                debatePause=ScriptClock::cycles(12);
+            }else if(deckLine==12){
+                prisoner.pose=6;prisoner.tick=0;
+                player.facing=Front;player.pose=5;
+                debatePause=ScriptClock::cycles(1);
+            }else if(deckLine==13)debatePause=ScriptClock::delay(60);
+            if(debatePause)return;
+        }
         if(deckLine==13){mode=Mode::EnterCabin;return;}
-        if(deckLine==5){manual=true;player.pose=6;}
-        if(deckLine==8)player.pose=7;
+        if(deckLine==8){player.pose=7;player.tick=0;}
         if(deckLine>=10){manual=false;player.pose=0;}
         if(deckLine==12){player.facing=Front;player.pose=5;}
-        prisoner.pose=deckLine==1||deckLine==9||deckLine==10?7:deckLine==11?8:0;
+        if(deckLine==1||deckLine==9||deckLine==10)prisoner.pose=7;
+        if(deckLine==6||deckLine==11)prisoner.pose=8;
         say(role[deckLine],text[deckLine]);++deckLine;
     }
     // Sala 83, LS 200 03B6–040D. Cada cesión ocupa tres pasos a 30 Hz.
@@ -379,7 +399,14 @@ struct Voyage {
         if(farewell!=Farewell::Idle){stepFarewell();return;}
         if(scene.phase>=Phase::OtisReply&&scene.phase<=Phase::Crew){stepCrew();return;}
         if(!pages.empty())return;
-        if(mode==Mode::Debate){debate();return;}
+        if(mode==Mode::Debate){
+            if(debatePause){
+                --debatePause;
+                if(deckLine==9&&debatePause==ScriptClock::cycles(6)){prisoner.pose=7;prisoner.tick=0;}
+                if(debatePause)return;
+            }
+            debate();return;
+        }
         // LS 200 00EA–012F. Stan saluda antes de que Guybrush termine de andar.
         if(scene.phase==Phase::Handover&&!started&&!scene.lines.empty()&&scene.lines.front().key=="welcome"){
             if(dealer.pos.x-player.pos.x>=100)return;
@@ -445,7 +472,10 @@ struct Voyage {
         if(onDeck())sailor.render(s,0,255,false,speaking(Speaker::Meathook));
         else if(hookEntering||scene.phase>=Phase::MeathookArrives)
             sailor.renderMode4(s,{{7,0}},0,255,false,speaking(Speaker::Meathook));
-        player.render(s,0,255,false,speaking(Speaker::Guybrush),manual?&pier::reader:nullptr);
+        if(onDeck()&&manual)
+            player.render(s,0,255,false,speaking(Speaker::Guybrush),&pier::reader,
+                          player.pose,0,Actor::OverlayTime::script(player.tick));
+        else player.render(s,0,255,false,speaking(Speaker::Guybrush),manual?&pier::reader:nullptr);
         if(closingPier()){
             // LS 200, 0C57 y SC 119, 0005 cierran la vista anterior.
             int elapsed=isla::RoomIris::ticks+ScriptClock::delay(60)+titleSteps()-wait;
@@ -454,14 +484,14 @@ struct Voyage {
         }
         if(pages.empty())return;
         if(voice==Speaker::Narrator){
-            s.speech(pages.current().text,160,8,13,Screen::TextAnchor::Top,speechWidth(160));
+            s.fixedSpeech(pages.current().text,160,8,13);
             return;
         }
         auto& actor=voice==Speaker::Stan?dealer:voice==Speaker::Otis?prisoner:voice==Speaker::Carla?master:
                     voice==Speaker::Meathook?sailor:player;
         int color=voice==Speaker::Stan?13:voice==Speaker::Otis?14:voice==Speaker::Carla?10:voice==Speaker::Meathook?12:15;
-        if(onDeck())s.speech(pages.current().text,actor.pos.x,actor.pos.y-55,color);
-        else s.speech(pages.current().text,speechX,actor.pos.y-55,color,Screen::TextAnchor::Bottom,speechWidth(speechX));
+        if(onDeck())s.actorSpeech(pages.current().text,actor.pos,color);
+        else s.fixedSpeech(pages.current().text,speechX,actor.pos.y-80,color);
     }
 };
 }

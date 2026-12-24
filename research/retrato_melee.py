@@ -3,7 +3,7 @@ import subprocess
 import sys
 from unicorn.x86_const import UC_X86_REG_SS, UC_X86_REG_SP
 from bloques import children, require, root
-from cartela_vga import CaptionVGA, DS
+from voces_melee import Voces, DS
 from planos_vga import unpack_pixels
 from ritmo_melee import Scheduler
 from seleccion_dos import SeleccionDOS
@@ -51,9 +51,7 @@ def background(records, mode):
 
 
 def samples():
-    vga = CaptionVGA()
-    vga.cpu.mem_write(0x48006, (root/'MONKEY/901.LFL').read_bytes()[21:])
-    vga.cpu.mem_write(DS+0x563f,b'\1')
+    vga = Voces()
     orders = [(58,0x20,0x67),(58,0x90,0xcc),(61,0x2f,0x56)]
     for mode in [0,4]:
         frames,palette = background(vga.records, mode)
@@ -65,7 +63,8 @@ def samples():
                 require(code[pc:pc+10] == bytes.fromhex('14ff010a00f00008000f'), hex(pc))
                 raw = code[pc+10:].split(b'\0')[0]
                 for speed in range(10):
-                    rows,timer,ink = vga.draw(raw,240,8,10,center=True,increment=9-speed)
+                    (text,x,y,timer,ink), = vga.speak(61,script,pc,255,0,0,0,10,speed)
+                    require((text.encode('cp850'),x,y)==(raw,240,8),(script,pc,x,y))
                     pixels = bytearray(frames[stage-1])
                     for point,index in ink.items():
                         pixels[point*3:point*3+3] = palette[3*index:3*index+3]

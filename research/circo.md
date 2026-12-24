@@ -32,7 +32,9 @@ En 0ECF LS 207 manda al actor a (318,122), lo gira al frente y espera otros tres
 
 LS 207 contiene dos espacios después de «idiota», FE 08 y cinco espacios antes de «creéis». El importador conserva las sangrías y representa FE 08 con un salto de línea. La primera fila ocupa 251 píxeles desde x=0 y la segunda 101, con el primer carácter visible tras 20 píxeles de sangría. B70A usa un único rectángulo de x=0 a 250 e y=153 a 168, ambos inclusive.
 
-[El ensayo de DOS](puntero.py) resuelve el verbo 121 a través de SC 14 en 00F7 y ejecuta el ajuste de texto desde la posición horizontal 179 del protagonista. El último espacio de la primera línea se convierte en retorno y los cinco espacios iniciales de la segunda en caracteres de relleno. El control 08 y el relleno cuentan en el reloj. El contador mide 60 unidades más 69 veces el incremento de lectura. En el nivel 6 son 267 unidades, 45 ciclos o 135 pasos del motor.
+[El ensayo de DOS](puntero.py) resuelve el verbo 121 a través de SC 14 en 00F7 y ejecuta el ajuste de texto desde la posición horizontal 179 del protagonista. Con la fuente 2 la voz se parte entre «de» e «idiota». Los cinco espacios de sangría del menú se convierten en relleno. Se conservan los dos espacios entre «idiota» y «creéis». [La comparación de la voz](voces_melee.py) verifica dos líneas y 2.473 píxeles, incluido el contorno. El control 08 y el relleno cuentan en el reloj. El contador mide 60 unidades más 69 veces el incremento de lectura. En el nivel 6 son 267 unidades, 45 ciclos o 135 pasos del motor.
+
+Tras el disparo, LS 207 selecciona la fuente 3 en 0F6E para las dos opciones invertidas y vuelve a la 2 en 102B. La [sonda](voces_melee.py) verifica 283 y 223 píxeles por opción con las tintas 2 y 14. El navegador comprueba también la respuesta hablada en (80,35).
 
 La prueba de Windows compara las diez velocidades y el extremo inferior derecho. En Chromium se comprueban los colores de ambas líneas y los clics a cada lado del borde. Para volver a verificar la importación de los diálogos de las salas 51 y 52 se puede ejecutar `python research/circo.py --check`.
 

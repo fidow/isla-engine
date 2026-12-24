@@ -2,6 +2,9 @@
 
 // SC 59 y SC 14. Los mensajes se dejan caducar sin ayuda del ratón.
 static void testCookClock(bool trace){
+    std::array<Color,256> indices{};
+    for(int i=0;i<256;++i)indices[i]=0xff000000u|i;
+    auto screen=std::make_unique<Screen>(indices.data(),Bitmap{},font,prologue::smallFont,prologue::smallHeight);
     const int priorSpeed=TextSpeed::level();
     auto speed=[](int level){
         while(TextSpeed::level()!=level)TextSpeed::change(level-TextSpeed::level());
@@ -10,6 +13,7 @@ static void testCookClock(bool trace){
         speed(level);
         for(int route=0;route<10;++route){
             CookTalk cook;
+            Actor seated{bar::seated,{428,125},Front,{}};
             ScriptRandom rng;
             Direction facing=Left;
             if(route>=3)cook.memory=CookTalk::News;
@@ -35,18 +39,29 @@ static void testCookClock(bool trace){
                     if(!cook.pages.empty()){
                         const auto& p=cook.pages.current();
                         who=p.voice==Voice::Player?1:p.pose;
-                        length=int(p.text.size()-std::count(p.text.begin(),p.text.end(),U'\n'));
+                        length=p.characters();
                         ticks=p.duration;
                     }
                     std::cout<<level<<' '<<route<<' '<<cycle<<' '<<cook.memory<<' '<<cook.learnedRaid
                         <<' '<<cook.topics().size()<<' '<<who<<' '<<length<<' '<<ticks
-                        <<' '<<rng.first<<' '<<rng.second<<' '<<cook.active()<<'\n';
+                        <<' '<<rng.first<<' '<<rng.second<<' '<<cook.active();
+                    if(level==6){
+                        auto layers=seated.sampleLayers(seated.costume,0,false,0,0,{},true,-1,cook.layers);
+                        for(int i=2;i<=7;++i)std::cout<<' '<<layers[i];
+                    }
+                    if(level==6&&who&&ticks==cook.pages.current().initial){
+                        screen->pixels.fill(indices[254]);
+                        cook.drawPage(*screen);
+                        const Color ink=indices[who==255?4:who==1?15:11];
+                        for(int i=0;i<320*144;++i)if(screen->pixels[i]==ink)std::cout<<' '<<i;
+                    }
+                    std::cout<<'\n';
                 }
                 if(cycle>8&&(cook.phase==CookTalk::Menu||!cook.active()))break;
             }
             CHECK(cycle<1500);
             if(level==6&&route<3){
-                int expected[]={37,38,70};
+                int expected[]={37,38,69};
                 CHECK(news==expected[route]);
             }
             CHECK(cook.learnedRaid==(route==1));

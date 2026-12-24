@@ -11,6 +11,7 @@ $bin = 'build/isla-windows-x64/Release'
 python -B research/ordenes_barco.py
 python -B research/reloj_barco.py "$bin/prueba_sopa.exe"
 python -B research/gestos_barco.py "$bin/prueba_sopa.exe"
+python -B research/voz_barco.py "$bin/prueba_sopa.exe"
 python -B research/camarote_vga.py "$bin/prueba_sopa.exe"
 python -B research/pergamino.py --vga
 python -B research/primer_plano_meathook.py "$bin/prueba_debug.exe"
@@ -24,6 +25,22 @@ python -B research/cable.py
 - **Decisiones del original.** [Órdenes](../ordenes_barco.py) despacha en 64FE–652A instrucciones de los bloques originales. Las pruebas fijan argumentos, propietarios y estado de entrada. Las comprobaciones de interfaz empiezan en SC 4, 03BE, después de seleccionar el objeto. Miden la composición de una orden, sin simular el controlador físico del ratón.
 - **Inspección de datos.** [Secuencias](../secuencias_barco.py), [embarque](../zarpar.py), [receta](../sopa.py), [inventario](../inventario_seis.py), [preposiciones](../inventario_cocina.py), [cañón](../canon_barco.py), [vuelo](../vuelo_isla.py), [bodega](../bodega.py), [distancias](../distancia.py) y [postes](../meathook.py) se ejecutan individualmente con `python -B`. Contrastan los discos, los listados y los datos editables. Una coincidencia de recursos por sí sola no acredita una acción jugable.
 - **Prueba funcional.** [Pueblo](../../tests/pueblo.cpp), [sopa](../../tests/sopa.cpp), [depuración](../../tests/debug.cpp) y [ruta de barco](../../tests/ruta_barco.hpp) ejercitan la aplicación. Con la web en `http://127.0.0.1:8138/` se pueden ejecutar [travesía](../../tests/travesia.py), [camisetas y mapa](../../tests/camisetas.py), [cocina](../../tests/fuego_cocina.py), [receta](../../tests/receta.py), [cañón](../../tests/canon.py), [vuelo](../../tests/vuelo_isla.py) y [postes](../../tests/postes.py) mediante `python -B`. Estas pruebas de Chromium observan solo Isla Engine.
+
+## Frases habladas a bordo
+
+**Comparación directa.** [Voz del barco](../voz_barco.py) lee las órdenes de EN 19, los textos y los códigos de espera. Ejecuta las rutinas A309–A36E y A422–A4F2 de la copia local con la fuente 2. Para las impresiones de posición fija utiliza el intérprete desde 64FE. Verifica la máscara y compara con `--voz` de [prueba_sopa](../../tests/sopa.cpp) cada posición, su índice de color y los pasos de lectura. Coinciden **45.508 píxeles** de tinta y contorno en 46 mensajes. La prueba nativa comprueba además cada uno sobre el fondo, con los actores presentes.
+
+| Bloque | Medida y corrección |
+|---|---|
+| LS 200 de la cubierta | Las 22 páginas tienen anclas (110,30), (178,25), (208,30) y (143,27) para los actores 1, 4, 5 y 8. Los saltos automáticos descuentan del reloj el espacio sustituido. El primer texto empieza en el paso 9. Las pausas de los gestos y la salida ocupan 60, 36, 3 y 33 pasos. Sin intervención del jugador se llega al cambio de sala en el paso 1.953. El salto de la discusión converge en 03A7 y conserva la reacción final. |
+| LS 202 de la cocina | Cada uno de los cinco ronquidos usa la posición fija (162,105) y el color 15. Duran 39, 39, 42, 39 y 42 pasos por orden de aparición en el guion. Se verifica cada variante por separado. |
+| SC 105 y LS 201 | El texto de la nube se mide con pies en (197,126), el mareo y el despertar en (197,136). Se cotejan las tres páginas con la paleta normal, aislando los cuatro destellos del trazado de voz. |
+| LS 206 y LS 204 | Con la cámara en 192 se centran las dos páginas del avistamiento en (134,41). El saludo a la tripulación se centra en (114,45). Tras el barrido hasta 104, el límite izquierdo desplaza el anuncio a (80,45) y la respuesta de dos páginas a (80,40). |
+| OC 182 de la cocina | Al abrir desde el inventario los diez mensajes comienzan en 6, 12, 18, 24, 30, 36, 42, 48, 54 y 60. Se borran en 66 y el aviso del premio llega en 84. La recogida directa desde la despensa añade una cesión. Se sustituyeron desplazamientos fijos por dos sorteos en cada vuelta. |
+
+El caso de OC 182 usa el estado inicial de `ScriptRandom` y los pies en (98,130) después de recoger la cacerola. El primer centro es (91,86) y el último (102,77). Otras partidas pueden llegar con semillas distintas. Se contrastan las instrucciones y el trazado por bloques, sin reproducir en el original la partida completa que precede a la cocina. Las cartelas de la travesía conservan su propio juego de caracteres y su medición independiente.
+
+**Pruebas funcionales.** En Chromium con la web 1.3.0 se verificaron [el viaje](../../tests/viaje.py), [la tripulación](../../tests/motin.py), [el barrido](../../tests/motin_llegada.py), [los diez mensajes y el premio](../../tests/premio_barco.py), [la lectura del libro](../../tests/orden_barco.py), [la lista de la cocina](../../tests/lista_barco.py), [el estofado](../../tests/estofado.py) y [las cuatro páginas del olor](../../tests/olor_bodega.py). La prueba de [catalejo](../../tests/catalejo.py) cubre el fuerte, el río y la terraza. La de [la llave](../../tests/llave.py) coteja las respuestas sobre la oreja y la cabeza. Las capturas usan el lienzo de 320 × 200. Las etiquetas del inventario y los menús siguen en la fuente 1.
 
 ## R45 y R83. Travesía
 

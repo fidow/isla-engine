@@ -9,7 +9,7 @@ int main(int argc,char** argv){
     const auto& costume=lookout::guybrush;
     std::array<Color,256> indices{};
     for(int i=0;i<256;++i)indices[i]=i;
-    Screen screen(indices.data(),room.mask,lookout::font);
+    Screen screen(indices.data(),room.mask,lookout::font,lookout::prologue::smallFont,lookout::prologue::smallHeight);
     if(argc==2&&std::string_view(argv[1])=="--texto"){
         Point feet;
         int ink,length;

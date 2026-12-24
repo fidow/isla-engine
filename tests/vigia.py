@@ -6,6 +6,7 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern, speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 lines=json.loads((root/'game/dialogues/vigia.json').read_bytes())
@@ -51,19 +52,17 @@ with sync_playwright() as pw:
         frame.save(root/'build'/f'vigia-{room}-error.png')
         raise AssertionError((room,errors))
     def expect(key,index,color,exact=None):
-        # El prefijo cabe en la primera línea incluso cuando la frase se reparte en dos.
-        ink=pattern(exact if exact is not None else lines[key][index][:24])
+        text=exact if exact is not None else lines[key][index]
+        ink=speech_pattern(text,154 if color==15 else 107,26)
         rgb=tuple(bytes.fromhex(palette[color]))
         until=monotonic()+8
         while monotonic()<until:
             frame=snapshot()
             pixels=frame.load()
-            for y in range(24,52):
-                for x in range(3,320-max(i for i,j in ink)):
-                    if all(pixels[x+i,y+j]==rgb for i,j in ink):
-                        frame.save(root/'build'/f'vigia-{key}-{index}.png')
-                        click(4,135)
-                        return
+            if all(pixels[p]==(rgb if c==1 else (0,0,0)) for p,c in ink.items()):
+                frame.save(root/'build'/f'vigia-{key}-{index}.png')
+                click(4,135)
+                return
         frame.save(root/'build'/f'vigia-{key}-{index}-error.png')
         raise AssertionError((key,index,errors))
 
@@ -80,12 +79,12 @@ with sync_playwright() as pw:
     # de Carla. El rótulo de la zona solo aparece al recuperar el control.
     box=canvas.bounding_box()
     canvas.hover(position={'x':76.5*box['width']/320,'y':115.5*box['height']/200})
-    ink=pattern('puesto de vigía')
+    ink=speech_pixels('puesto de vigía',76,115)
     white=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0085.json').read_bytes())[15]))
     until=monotonic()+15
     while monotonic()<until:
         frame=snapshot()
-        if all(frame.getpixel((37+x,105+y))==white for x,y in ink):break
+        if all(frame.getpixel(p)==white for p in ink):break
     else:
         frame.save(root/'build/vigia-mapa-error.png')
         raise AssertionError('No se pudo elegir el puesto de vigía tras salir de casa de Carla')

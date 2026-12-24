@@ -78,8 +78,8 @@ struct IslandChase {
         show(second,powAt,tumbling,Front,poses[1]);
         show(second,follow,chasing,Front,6);
         show(last,biffAt,tumbling,Front,poses[2]);
-        if(t>=powAt&&t<powAt+isla::TextSpeed::ticks(3))s.speech(lines.at("yard0072").front(),179,16,10);
-        if(t>=biffAt&&t<biffAt+isla::TextSpeed::ticks(4))s.speech(lines.at("yard00BD").front(),260,70,14);
+        if(t>=powAt&&t<powAt+isla::TextSpeed::ticks(3))s.fixedSpeech(lines.at("yard0072").front(),179,16,10);
+        if(t>=biffAt&&t<biffAt+isla::TextSpeed::ticks(4))s.fixedSpeech(lines.at("yard00BD").front(),260,70,14);
     }
     static const IslandChase& sequence(){
         static const IslandChase chase;

@@ -5,22 +5,13 @@ from pathlib import Path
 from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 objects=json.loads((root/'game/rooms/0085.json').read_bytes())['objects']
 name=next(obj['name'] for obj in objects if obj['id']==994)
-glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
-# El nombre aparece centrado sobre el cursor (94,47), en una sola línea.
-x=94-sum(glyphs[c]['w'] for c in name)//2
-ink=[]
-with Image.open(root/'assets/fonts/1.png') as atlas:
-    for char in name:
-        g=glyphs[char]
-        for j in range(g['h']):
-            for i in range(g['w']):
-                if atlas.getpixel((g['u']+i,g['v']+j)):
-                    ink.append((x+g['x']+i,47-10+g['y']+j))
-        x+=g['w']
+# SC 24 centra el nombre en el cursor, con la misma fuente que las voces.
+ink=speech_pixels(name,94,47)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

@@ -37,6 +37,8 @@ Tras el avistamiento, `stew.seen` selecciona la rama de 0012. En la primera conv
 
 ## Comparación de LS 204 y OC 267
 
+En cubierta, la voz del actor 1 en OC 267 se centra sobre (114,125) y las de los actores 4 y 8 sobre (199,119) y (155,120). Se resta el desplazamiento de cámara y se limita el centro a 80–240. Para el aviso y la respuesta con cámara 104 ambos centros son 80. La altura de la primera línea se obtiene restando 80 a la coordenada vertical del pie. [El contraste de LS 200 y 204](fidelidad/mar.md#frases-habladas-a-bordo) compara con la copia local las cuatro páginas de la llegada y las 22 del debate anterior. Se comprueban el centro, la altura, los saltos de línea, los colores y los pasos de lectura.
+
 **Corregido.** El motor encadenaba los textos de llegada sin los dos movimientos de cámara ni la reacción de los personajes. Con la copia local se puede reproducir la medición ejecutando `python -B research/gestos_barco.py build/isla-windows-x64/Release/prueba_sopa.exe`. [La sonda](gestos_barco.py) ejecuta por separado la orden de cámara y su espera, el planificador y la selección de capas de los trajes. [La prueba nativa](../tests/sopa.cpp) habla con la tripulación tras el avistamiento y emite una traza con `--motin`.
 
 - En 002B el actor 8 adopta la pose 10. Tras tres cesiones, 0031 pide el centro 264. La rutina 1570 mueve el borde izquierdo 8 píxeles por ciclo, de 0 a 104 en trece ciclos. La orden de 00E0 sigue al protagonista en x=114. El límite mínimo de 160 devuelve la cámara a 0 en trece ciclos.

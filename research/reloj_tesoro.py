@@ -21,7 +21,7 @@ def captions():
 
 
 def measure(skips=None):
-    cpu, records, run, word, glyphs = message_clock()
+    cpu, records, run, word, glyphs = message_clock(face=2)
     code = records[64, 'LS_0200'][2][7:]
     listing = next((ROOT/'src/salas').glob('*/LE/LF_0064/RO/LS_0200.sc'))
     offsets = [int(x, 16) for x in re.findall(rb'^([0-9A-F]{4}):', listing.read_bytes(), re.M)]
@@ -44,7 +44,7 @@ def measure(skips=None):
     for pc in (0xe, 0x54, 0x9f, 0xcc, 0xde, 0xf4, 0x134, 0x192):
         caption = code[pc] == 0x14
         raw = code[pc+(5 if caption else 2):following[pc]-1]
-        font = 4 if caption else 1
+        font = 4 if caption else 2
         cpu.mem_write(0x48006, (ROOT/f'MONKEY/90{font}.LFL').read_bytes()[21:])
         cpu.mem_write(DS+0x563f, bytes([font]))
         cpu.mem_write(DS+0x3246, b'\1')

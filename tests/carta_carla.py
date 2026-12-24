@@ -6,12 +6,11 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/carla.json').read_bytes())
-glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
-atlas=Image.open(assets/'fonts/1.png')
 
 def colors(room):
     return [tuple(bytes.fromhex(c)) for c in json.loads((assets/f'palettes/{room}.json').read_bytes())]
@@ -33,21 +32,13 @@ def room(background,camera=0):
     return lambda frame:frame.crop((0,14,100,24)).tobytes()==expected
 
 def speech(text,color):
-    # El prefijo se queda en el primer renglón incluso en las frases largas.
-    ink=[]
-    offset=0
-    for char in text[:24]:
-        g=glyphs[char]
-        for j in range(g['h']):
-            for i in range(g['w']):
-                if atlas.getpixel((g['u']+i,g['v']+j)):
-                    ink.append((offset+g['x']+i,g['y']+j))
-        offset+=g['w']
-    right=320-max(x for x,y in ink)
+    # En la sala 44 Guybrush está en (134,123) y Carla lee en (153,118).
+    center,y=(134,43) if color==15 else (153,38)
+    pattern=speech_pattern(text,center,y)
+    assert pattern
     def visible(frame):
         pixels=frame.load()
-        return any(all(pixels[x+i,y+j]==inside[color] for i,j in ink)
-                   for y in range(30,55) for x in range(3,right))
+        return all(pixels[p]==inside[color if val==1 else 0] for p,val in pattern.items())
     return visible
 
 # Traje 68, fotograma final de la acción 6 hacia la derecha. La hoja está en la mano.
@@ -143,20 +134,11 @@ with sync_playwright() as pw:
         for cue in ('already','what'):
             if cue=='what':portrait.paste(eyes,(184,40))
             text=lines[cue][0]
-            x=240-sum(glyphs[ch]['w'] for ch in text)//2
-            ink=[]
-            for ch in text:
-                g=glyphs[ch]
-                for j in range(g['h']):
-                    for i in range(g['w']):
-                        if atlas.getpixel((g['u']+i,g['v']+j)):
-                            ink.append((x+g['x']+i,8+g['y']+j))
-                x+=g['w']
-            assert ink
-            expected=portrait.crop((0,24,320,144)).tobytes()
+            expected=portrait.copy()
+            for p,val in speech_pattern(text,240,8).items():
+                expected.putpixel(p,original[10 if val==1 else 0])
             def visible(f):
-                return (f.crop((0,24,320,144)).tobytes()==expected and
-                        all(f.getpixel(p)==original[10] for p in ink))
+                return f.crop(whole).tobytes()==expected.tobytes()
             expect(cue+'-'+str(mode4),visible)
             click(4,135)
         key('Escape')

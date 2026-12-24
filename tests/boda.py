@@ -1,9 +1,23 @@
 """Recorrido de la cuarta parte desde el muelle hasta el altar."""
+import json
 from pathlib import Path
+from tipografia import speech_pattern
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
+lines = json.loads((root/'game/dialogues/boda.json').read_bytes())
+
+
+def spoken(frame, key, center, top, color):
+    for line in lines[key]:
+        pixels = speech_pattern(line, center, top)
+        if pixels and all(frame.getpixel(p) == (color if k == 1 else (0,0,0))
+                          for p, k in pixels.items()):
+            return line
+    raise AssertionError((key, center, top, color))
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
@@ -58,7 +72,10 @@ with sync_playwright() as pw:
         assert len(set(im.crop((0,173,300,200)).getdata()))>1,label
         return im
     dock=view('muelle')
-    tap(313,98)
+    tap(4,92)
+    redirect=view('izquierda',2250)
+    spoken(redirect, 'left000D', 130, 50, (255,255,255))
+    key('Escape')
     page.wait_for_timeout(2250)
     key('Escape')
     first=prompt('pirata')
@@ -110,7 +127,8 @@ with sync_playwright() as pw:
     tap(64,92)
     view('puerta',5000)
     tap(160,94)
-    view('iglesia',2600)
+    church=view('iglesia',2600)
+    spoken(church, 'church004A', 159, 40, (0,171,0))
     page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso' && window.peak()>0.001",timeout=6000)
     key('Escape')
     prompt('votos')
@@ -127,14 +145,15 @@ with sync_playwright() as pw:
     for y in (145,153,161):
         assert len(set(governor.crop((0,y,224,y+8)).getdata()))>1, y
     murmuring=view("balbuceo",1450)
-    assert crop(governor,(140,52,216,60))!=crop(murmuring,(140,52,216,60))
+    first_line=spoken(governor, 'altar0573', 178, 52, (87,255,255))
+    assert first_line!=spoken(murmuring, 'altar0573', 178, 52, (87,255,255))
     assert crop(governor,(0,145,240,169))==crop(murmuring,(0,145,240,169))
     key('1')
     key('Escape')
     quiet=view('sin-balbuceo')
     assert crop(governor,(0,153,240,169))==crop(quiet,(0,145,240,161))
     with Image.open(root/'assets/backgrounds/0045.png') as altar:
-        assert crop(quiet,(140,52,216,60))==crop(altar.convert('RGB'),(140,52,216,60))
+        assert crop(quiet,(140,52,216,62))==crop(altar.convert('RGB'),(140,52,216,62))
     for k in "11":
         key(k)
         key("Escape")
@@ -152,9 +171,8 @@ with sync_playwright() as pw:
         with Image.open(root/'assets/backgrounds'/f'{key}.png') as im, Image.open(root/'build'/f'debug-boda-{label}.png') as raw:
             reference=im.convert('RGB').crop((im.width-320,0,im.width,144))
             actual=raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            # En la iglesia, la primera línea del sacerdote alcanza x=48 en y=34.
-            # Comparar el mismo tamaño de fondo debajo de esa línea.
-            rect=(5,41,55,90) if label=="iglesia" else (5,18,55,67)
+            # El texto de LS 201 empieza en y=40. Contrastar el fondo superior.
+            rect=(5,12,100,38) if label=="iglesia" else (5,18,55,67)
             assert crop(actual,rect)==crop(reference,rect),label
     assert not errors,errors
     browser.close()

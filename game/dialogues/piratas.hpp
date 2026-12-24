@@ -32,7 +32,8 @@ struct StreetPirates {
     }
     void say(const char* key,int pose=12,Cue cue=None,int duration=0){
         for(const auto& line:grog::lines.at(key))
-            pages.say(pose?Voice::Other:Voice::Player,line,pose,duration,cue);
+            pages.sayWrapped(pose?Voice::Other:Voice::Player,line,prologue::smallFont,
+                             Screen::fixedSpeechWidth(pose==255?80:110),pose,duration,cue);
     }
     void pause(int steps,Cue cue=None){
         pages.say(Voice::Other,U"",0,steps,cue);
@@ -205,7 +206,8 @@ struct StreetPirates {
         if(phase==Recruiting)say(item.key,0);
         else{
             auto& line=grog::lines.at(item.key).front();
-            say(item.key,0,Reading,isla::TextSpeed::ticks(int(line.size()))+Clock::cycles(2));
+            int letters=Screen::speechCharacters(prologue::smallFont,line,Screen::fixedSpeechWidth(110));
+            say(item.key,0,Reading,isla::TextSpeed::ticks(letters)+Clock::cycles(2));
         }
         switch(item.topic){
             case Leave:phase=Idle;break;

@@ -1,11 +1,12 @@
 """Camarote. La lista conserva el orden de recogida y la posición al cargar."""
-from io import BytesIO
 import json
 from pathlib import Path
 from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
+from lienzo_320 import preserve_canvas, snapshot
 
 assets=Path(__file__).resolve().parents[1]/'assets'
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0007.json').read_bytes())]
@@ -30,19 +31,16 @@ def rows(im):
              if pixels[176+x,152+8*i+y]==palette[5]} for i in range(6)]
 
 def speaking(im,text):
-    ink=letters(text)
-    left,top=min(ink)
-    right=max(dx for dx,dy in ink)
-    pixels=im.load()
-    return any(all(pixels[x+dx,y+dy]==palette[15] for dx,dy in ink)
-               for y in range(45,76) for x in range(3,320-right)
-               if pixels[x+left,y+top]==palette[15])
+    # OC 89. Las dos páginas se imprimen sobre el cajón en (118,120).
+    points=speech_pattern(text,118,40)
+    return all(im.getpixel(p)==palette[15 if i==1 else 0] for p,i in points.items())
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':1000,'height':800})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -59,12 +57,12 @@ with sync_playwright() as pw:
     def expect(description,test):
         deadline=monotonic()+5
         while monotonic()<deadline:
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                im=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            im=snapshot(canvas)
             listing=rows(im)
             if test is None:
                 if speaking(im,description):return
             elif test(listing):return listing
+        im.save(assets.parent/'build'/'orden-barco-error.png')
         raise AssertionError((description,list(map(len,listing)),errors))
 
     def restore(expected):
@@ -73,6 +71,7 @@ with sync_playwright() as pw:
         click(20,193)
         expect('Páginas',lambda r:not any(r))
         page.click('#load')
+        canvas.hover(position={'x':40,'y':90})
         expect('Lista recuperada',lambda r:r==expected)
 
     key('F8')

@@ -196,6 +196,8 @@ inline std::string saveGame(const Coast& game){
            <<" HUTS "<<tribe.inspected.to_ulong();
         if(game.location==Location::Village&&tribe.reinforced()&&tribe.doorTicks)
             out<<" DOORCLOCK "<<tribe.doorTicks;
+        if(game.location==Location::Village&&tribe.herman()&&tribe.ambientTicks>0)
+            out<<" VILLAGEVOICE "<<tribe.ambientLine<<' '<<tribe.ambientTicks;
         out<<" FAVOR "<<tribe.favor.facts;
         if(game.location==Location::Village&&tribe.hostsPresent()&&tribe.gesturing>=0)
             out<<" GESTURE "<<tribe.gesturing<<' '<<tribe.gestureTicks;
@@ -996,6 +998,14 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                 if(in.peek()=='D'){
                                     if(room!=25||!t.reinforced()||!(in>>tag>>t.doorTicks)||tag!="DOORCLOCK"
                                        ||t.doorTicks<0||t.doorTicks>=2*isla::ScriptClock::delay(60))return {};
+                                    in>>std::ws;
+                                }
+                                if(in.peek()=='V'){
+                                    const auto& pages=departure::lines.at("villageHerman");
+                                    // La preferencia de lectura puede haber cambiado desde el guardado.
+                                    if(room!=25||!t.herman()||!(in>>tag>>t.ambientLine>>t.ambientTicks)
+                                       ||tag!="VILLAGEVOICE"||t.ambientLine<0||t.ambientLine>=int(pages.size())
+                                       ||t.ambientTicks<1||t.ambientTicks>isla::ScriptClock::message(int(pages[t.ambientLine].size()),9)+t.cycle)return {};
                                     in>>std::ws;
                                 }
                                 if(in.peek()=='F'){

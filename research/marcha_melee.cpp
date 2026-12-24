@@ -1,6 +1,7 @@
 // Sonda para marcha_melee.py. Emite una muestra al terminar cada ciclo.
 #include "game/rooms/carla.hpp"
 #include "game/rooms/circo.hpp"
+#include "game/rooms/puente.hpp"
 #include "game/rooms/gimnasio.hpp"
 #include "game/rooms/luciernagas.hpp"
 #include <iostream>
@@ -47,7 +48,7 @@ static void layers(int suit,int pose,int blade,int face,int count){
 
 static void portrait(int branch,int stage,int mode,int speed){
     using Visit=duel::carla::Visit;
-    Screen screen(duel::carla::closeColors,{},lookout::font);
+    Screen screen(duel::carla::closeColors,{},lookout::font,prologue::smallFont,prologue::smallHeight);
     Visit visit;
     visit.portraitMode4=mode==4;
     visit.met=branch==1;
@@ -64,7 +65,85 @@ static void portrait(int branch,int stage,int mode,int speed){
     std::cout<<"\n";
 }
 
-int main(){
+// Recibe una situación del guion y el identificador de la página.
+// Las coordenadas de las cláusulas Pos las elige el código del juego.
+static int voices(){
+    std::array<Color,256> indices{};
+    for(int i=0;i<256;++i)indices[i]=i;
+    Screen screen(indices.data(),{},lookout::font,prologue::smallFont,prologue::smallHeight);
+    std::string name;
+    int room,script,actor,ink,index;
+    Point feet;
+    while(std::cin>>room>>script>>actor>>feet.x>>feet.y>>screen.camera>>ink>>name>>index){
+        Dialogue pages;
+        Voice voice=actor==1?Voice::Player:Voice::Other;
+        Point anchor{screen.actorSpeechCenter(feet),std::max(1,feet.y-80)};
+        screen.pixels.fill(254);
+        if(room==51&&actor==0){
+            auto& text=circus::script.at(circus::Cue(std::stoi(name))).front();
+            screen.paragraph(prologue::dizzyFont,text,feet,320,prologue::dizzyHeight,ink,false);
+            std::cout<<0;
+        }else{
+            if(room==51){
+                auto cue=circus::Cue(std::stoi(name));
+                circus::Show show;
+                if(actor==3)show.alfredo.pos=feet;
+                if(actor==4)show.bill.pos=feet;
+                if(auto fixed=show.fixed(cue,actor);fixed.x)anchor=fixed;
+                if(actor==255)anchor={160,8};
+                show.say(cue,actor);
+                pages=std::move(show.lines);
+            }else if(room==57){
+                bridge::Toll toll;
+                anchor=toll.anchor;
+                toll.say(bridge::Cue(std::stoi(name)));
+                pages=std::move(toll.pages);
+            }else if(room==43){
+                gym::Training gym;
+                if(actor==255)anchor={180,10};
+                int pose=actor==255?793:feet.y==123?feet.x==194?2:1:0;
+                gym.say(gym::Cue(std::stoi(name)),actor==1,pose);
+                pages=std::move(gym.pages);
+            }else if(room==61){
+                using Visit=duel::carla::Visit;
+                Visit visit;
+                visit.won=script==61||script==136;
+                if(actor==255){visit.phase=Visit::Phase::Greeting;anchor={240,8};}
+                else if(script==113&&feet.y==123){
+                    visit.phase=Visit::Phase::Reward;
+                    visit.battle.shift=feet.x-184;
+                    anchor.x=screen.actorSpeechCenter(visit.duellist(voice));
+                }else if(script==113)visit.phase=Visit::Phase::Defeat;
+                else if(feet.x==153){visit.note=Visit::Note::Question;visit.readerPos=feet;}
+                if(script==121){
+                    for(auto& text:duel::carla::lines.at(name))
+                        pages.sayWrapped(voice,text,prologue::smallFont,screen.actorSpeechWidth(feet));
+                }else{
+                    visit.say(name,voice,0,2);
+                    pages=std::move(visit.pages);
+                }
+            }else{
+                duel::Encounter encounter;
+                encounter.shift=feet.x-(actor==1?134:184);
+                anchor.x=screen.actorSpeechCenter(encounter.speaker(voice));
+                encounter.say(name,voice);
+                pages=std::move(encounter.pages);
+            }
+            while(index-->0&&!pages.empty())pages.advance();
+            if(pages.empty())return 2;
+            auto& line=pages.current();
+            screen.fixedSpeech(line.text,anchor.x,anchor.y,ink);
+            std::cout<<line.duration;
+        }
+        for(size_t i=0;i<screen.pixels.size();++i)
+            if(screen.pixels[i]!=254)std::cout<<' '<<i<<' '<<screen.pixels[i];
+        std::cout<<'\n';
+    }
+    return 0;
+}
+
+int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--voces")return voices();
     int room,zone,face,mode;
     Point from,target;
     while(std::cin>>room>>from.x>>from.y>>zone>>target.x>>target.y>>face>>mode){

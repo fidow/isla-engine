@@ -5,6 +5,7 @@ import io
 import json
 from time import monotonic
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0036.json').read_bytes())]
@@ -115,20 +116,21 @@ with sync_playwright() as pw:
     def barks():
         press('t')
         click(70,128)
-        width,points=letters('bark')
+        # El acceso protegido a 475 termina en (191,132).
+        points=speech_pixels(lines['bark'][0],191,52)
         deadline=monotonic()+6
         while monotonic()<deadline:
             im=frame()
-            if all(im.getpixel((200-width//2+i,68+j))==palette[15] for i,j in points):break
+            if all(im.getpixel(p)==palette[15] for p in points):break
         else:raise AssertionError(('Sin saludo',errors))
-        width,points=letters('answer')
+        points=sorted(speech_pixels(lines['answer'][0],160,8))
         answers=set()
         deadline=monotonic()+5
         while monotonic()<deadline:
             pixels=frame().load()
             for x in range(54,115):
                 for y in range(97,112):
-                    left,top=x-width//2,y-10
+                    left,top=x-160,y-8
                     color=pixels[left+points[0][0],top+points[0][1]]
                     if color in (palette[7],palette[15]) and all(pixels[left+i,top+j]==color for i,j in points):
                         answers.add((x,y,color))

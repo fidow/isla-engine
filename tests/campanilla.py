@@ -7,6 +7,7 @@ from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from escala_trajes import pixels
+from tipografia import speech_pattern
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -19,18 +20,19 @@ def width(line):
     return sum(glyphs[ch]['w'] for ch in line)
 
 def label(key,x,y,ink=13):
+    if ink==13:
+        pattern=speech_pattern(lines[key][0],min(240,max(80,x)),max(1,y-80))
+        return {p:palette[ink if value==1 else 0] for p,value in pattern.items()}
     rows=[]
     for word in lines[key][0].split(' '):
         if not rows or width(rows[-1]+' '+word)>290:
             rows.append(word)
         else:
             rows[-1]+=' '+word
-    if ink==13:y-=53+10*len(rows)
     expected={}
     with Image.open(assets/'fonts/1.png') as sheet:
         for line in rows:
-            w=width(line)
-            left=max(3,min(x-w//2,317-w)) if ink==13 else x
+            left=x
             for ch in line:
                 g=glyphs[ch]
                 for j in range(g['h']):

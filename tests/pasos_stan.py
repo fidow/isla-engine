@@ -4,31 +4,22 @@ from pathlib import Path
 from time import monotonic
 import json
 from PIL import Image
+from tipografia import speech_pattern
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
 
-assets=root/'assets'
-
 # Reconocer la descripción del barco 678 sin suponer la altura exacta del
 # protagonista en la rampa. La frase cabe en una línea.
 line=json.loads((root/'game/dialogues/astillero.json').read_bytes())['before_luxury'][0]
-glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
-width=0
-ink=[]
-with Image.open(assets/'fonts/1.png') as atlas:
-    for char in line:
-        g=glyphs[char]
-        for j in range(g['h']):
-            for i in range(g['w']):
-                if atlas.getpixel((g['u']+i,g['v']+j)):
-                    ink.append((width+g['x']+i,g['y']+j))
-        width+=g['w']
+ink=[(x-160,y,(255,255,255) if n==1 else (0,0,0))
+     for (x,y),n in speech_pattern(line,160,0).items()]
+ink.sort(key=lambda pixel:pixel[2],reverse=True)
 
 def description(image):
     pixels=image.load()
-    return any(all(pixels[x+i,y+j]==(255,255,255) for i,j in ink)
-               for y in range(2,80) for x in range(3,320-width-2))
+    return any(all(pixels[x+i,y+j]==rgb for i,j,rgb in ink)
+               for y in range(1,80) for x in range(80,241))
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

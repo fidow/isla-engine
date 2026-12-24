@@ -12,6 +12,8 @@ Se ejecutaron rutinas y fragmentos de guion de la copia local con posiciones y r
 
 **Límite de R145.** Los 29 recorridos preparan una elección específica cada vez. Las mediciones no fijan la semilla al pulsar una puerta en una partida anterior ni el instante de un clic de hardware en mitad del cruce. Las comparaciones separan la salida ordinaria, las posiciones de desvío, las demoras y las dos ramas del aviso. No se grabó el aviso completo desde cada posición posible.
 
+**Conversación del cocinero sentado, corregida y probada.** [Las diez rutas y los tres ritmos de lectura](../cocinero.md#correspondencia-en-el-motor) cubren SC 59, SC 14, los cambios de marcas y la clase 13. [La comparación](../reloj_cocinero.py) separa las lecturas sin intervención de los saltos de diálogo probados en C++.
+
 ## R43 y R85. Salas 79, 81 y 82
 
 [La inspección de los tres guiones](../retratos.py) comprueba las 21 esperas a LS 200, los tres bloques de entrada, las dos retiradas de 897, los recursos de los gestos y la salida hacia la sala 28. [La ejecución de las pausas](../taberna_dos.py) confirma tres ciclos de entrada, tres para el parpadeo de Mancomb y cuatro para Esteban y el vendedor. Al retirar primero 849 se añade un ciclo.
@@ -42,3 +44,23 @@ python tests/taberna.py
 python tests/retratos.py
 python tests/publicidad.py
 ```
+
+## Voces de la taberna y coros de los jefes
+
+**Comparación directa.** Ejecutar `python -B research/voces_taberna.py build/isla-windows-x64/Release/prueba_taberna.exe` con las dependencias indicadas arriba. [La sonda](../voces_taberna.py) despacha en 64FE las órdenes de los bloques originales, incluida la selección de la fuente 2 en SC 17. Para hablar con Guybrush copia cada rótulo de la opción a una ranura activa y ejecuta SC 14, 00F7, que lee el verbo. Al continuar una frase, A2CC conserva el índice del siguiente carácter. Se comprueba la máscara de texto de la copia local. La [traza del motor](../../tests/voces_taberna.hpp) se obtiene con `--voces` a partir de las conversaciones jugables y las dos entregas de pescado. **Coinciden 185 mensajes y 229.810 píxeles** de texto y contorno, incluidos los índices de color, los saltos y los pasos del contador de lectura. Se cuenta una vez cada combinación de bloque, hablante, desplazamiento de cámara y texto.
+
+| Bloque | Muestras | Píxeles | Resultado |
+|---|---:|---:|---|
+| SC 88, Mancomb | 66 | 90.110 | 43 páginas de Mancomb en (80,8) y 23 de Guybrush en (240,8). |
+| SC 89, Esteban | 51 | 73.873 | 34 páginas de Esteban en (240,8) y 17 de Guybrush en (80,8). |
+| SC 90, vendedor | 19 | 33.790 | 14 páginas del vendedor en (184,34) y cinco de Guybrush en (80,8). Incluye la oferta adicional al interrumpir. |
+| LS 222, perro | 43 | 24.611 | 35 páginas del perro y ocho de Guybrush. La primera visita coloca la voz en (210,60) tras el barrido. Las visitas posteriores usan (280,60). |
+| LS 220, coros | 3 | 4.554 | Cada coro conserva tres impresiones sucesivas con tintas 9, 14 y 13. |
+| OC 350, darle pescado al perro | 2 | 1.620 | Ladrido en (280,60) y respuesta del protagonista en (240,55) con los pies en (285,135). |
+| OC 332, ofrecer pescado a los jefes | 1 | 1.252 | El actor 3 responde desde (440,132), que da (120,52) en pantalla con el borde de cámara en 320. |
+
+**Corregido y cubierto.** Las dos entregas empleaban las posiciones fijas de las conversaciones normales. OC 350 y OC 332 omiten la preparación de LS 222 y LS 220. La sonda también detectó que en LS 222, 0091, el motor pintaba 27 píxeles de la exclamación final de «¡A-oooooooo!» entre las columnas 317 y 319. ADDF–ADFE avanza sin dibujar el glifo si su extremo supera el límite. Tras la corrección coinciden los 501 píxeles de esta frase.
+
+Para los coros, [el planificador](../reloj_barco.py) mide por separado las cesiones y saltos. En 05F8, 061A y 0641 se componen las tres líneas del anuncio de las pruebas. Se borran en el paso 27 y la frase siguiente empieza en el 63. El brindis de 0892 y la risa de 0FAD empiezan en los pasos 0, 12 y 24 y se borran en 9, 21 y 33. Ambos bucles terminan en 36. La prueba nativa coteja las repeticiones y los intervalos vacíos.
+
+**Límites de la comparación.** La página «Perdón.» de SC 88, 0603, da 42 pasos en la copia original. La condición de 05FC requiere el verbo 123. Las siete asignaciones de 012D–036C solo ofrecen los verbos 120, 121, 122 y 124. Se documenta y se excluye del recuento por carecer de una elección jugable en ese menú. El resto de la medición compara la impresión sobre un fondo de prueba. El tiempo que una persona pasa eligiendo, el puntero y las transiciones de fondo se observan por separado en las pruebas funcionales de Chromium.

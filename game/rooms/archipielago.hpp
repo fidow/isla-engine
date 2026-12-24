@@ -543,7 +543,7 @@ struct Atlas {
                 s.tile(pixels,at,0);
             }
             telescope.draw(s,hero);
-            if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+            if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
             return;
         }
         bool visiting=HermanVisit::here(l)&&visitor.phase!=HermanVisit::Waiting;
@@ -556,14 +556,14 @@ struct Atlas {
         if(visiting){
             visitor.draw(s,l==L::Summit,text,actions,remoteBeach(l)?&m:nullptr);
             if(visitor.busy()){
-                if(heroTalking)s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-(l==L::Summit?30:54),15);
+                if(heroTalking)s.actorSpeech(text.current().text,hero.pos,15);
                 return;
             }
         }
         if(l==L::Summit)shot.shakeScreen(s,tick);
         if(peak.busy()||((shot.busy()||art.busy())&&text.empty()))return;
         if(text.empty())actions.draw(s,obj);
-        else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+        else s.actorSpeech(text.current().text,hero.pos,15);
     }
 };
 }

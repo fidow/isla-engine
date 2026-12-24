@@ -194,7 +194,7 @@ class Coast : public Mirador {
             clearingCamera=clearing::cameraTarget(hero.pos.x,screen.camera);
         }
         if(dest==Location::Alley)encounter.enter(hero);
-        if(dest==Location::HighStreet){encounter.callTimer=0;screen.camera=highArch.camera(hero.pos.x);}
+        if(dest==Location::HighStreet){encounter.call={};screen.camera=highArch.camera(hero.pos.x);}
         if(dest==Location::Deck&&stew.complete()&&!stew.seen){
             stew.seen=true;
             screen.camera=0;
@@ -215,6 +215,20 @@ class Coast : public Mirador {
     }
     void narrate(woods::Line id){
         for(const auto& page:woods::lines.at(id))message(page);
+    }
+    // LS 205 mueve el cartel y detiene la rotación. LS 203/204 ven su
+    // terminación en el siguiente ciclo, cambian el puente y restauran el tema.
+    static constexpr int signShift=ScriptClock::delay(30);
+    static constexpr int signSpin=signShift+ScriptClock::cycles(1);
+    static constexpr int signStop=signSpin+ScriptClock::delay(80);
+    static constexpr int signBridge=signStop+ScriptClock::cycles(1);
+    static constexpr int signEnd=signBridge+ScriptClock::delay(30);
+    void turnSign(){
+        signTicks=signEnd;
+        effects.stop(sounds::effect0035);
+        effects.stop(sounds::effect0036);
+        effects.stop(sounds::effect0037);
+        effects.play(sounds::effect0035);
     }
     void forestAction(int id,Verb verb){
         using enum woods::Line;
@@ -242,8 +256,7 @@ class Coast : public Mirador {
             }
         }
         if(id==662&&(verb==Verb::Push||verb==Verb::Pull||verb==Verb::Use||verb==Verb::Open||verb==Verb::Close)){
-            signTicks=110;
-            effects.play(sounds::effect0035);
+            turnSign();
         }else if(id==659&&verb==Verb::Take){
             if(here!=215)narrate(flowers);
             else if(forest.petal)narrate(already);
@@ -323,7 +336,8 @@ class Coast : public Mirador {
     void enterDock(){arrive(Location::Dock,dock::approach435,{346,133});}
     bool aboard()const{return departure::onShip(location);}
     void narrateShip(const char* key){
-        for(auto& text:departure::lines.at(key))message(text);
+        for(auto& text:departure::lines.at(key))
+            talk.pages.sayWrapped(Voice::Player,text,prologue::smallFont,screen.actorSpeechWidth(hero.pos));
     }
     void inspectHoldRope(){
         for(auto text:departure::lines.at("holdRopeLook")){
@@ -567,7 +581,7 @@ class Coast : public Mirador {
                 }else if(verb==Look)mutiny.look(talk.pages);
                 else if(verb==Push||verb==Pull){
                     narrateShip("crewPush");
-                    for(auto& text:departure::lines.at("crewWhat"))talk.pages.say(Voice::Other,text,4);
+                    departure::Mutiny::say(talk.pages,"crewWhat",4);
                     narrateShip("crewNothing");
                 }else if(verb==Use){
                     narrateShip(food.usingItem==95?"crewRope":food.usingItem>0?"crewUse":"crewAlone");
@@ -628,8 +642,9 @@ class Coast : public Mirador {
             case 182:case 969:
                 if(verb==Look)narrateShip("cereal");
                 if(verb==Take||verb==Open){
-                    supplies.cereal=true;cabin.page=3;
+                    cabin.page=3;
                     if(verb==Open)useCereal();
+                    else supplies.cereal=true;
                 }
                 break;
             case 183:
@@ -1849,7 +1864,7 @@ class Coast : public Mirador {
         if(id==633&&prison.idol&&barTalk.memory.trials[1]<tavern::Progress::Acquired
            &&(action==Open||(action==Walk&&yard.open))){
             setDoor(yard.open,true);
-            plunge.start(town,shop.blade.held,hero);
+            plunge.start(town,shop.blade.held,hero,meeting.excuse);
             return;
         }
         if(id==473||id==633){
@@ -2259,7 +2274,7 @@ class Coast : public Mirador {
         reject(verb);
     }
     std::vector<Choice> choices()const{
-        if(pirates.active())return layoutChoices(screen,pirates.options());
+        if(pirates.active())return layoutChoices(screen,pirates.options(),145,8,320);
         if(cookTalk.active())return cookTalk.choices(screen);
         if(reservation.active())return layoutChoices(screen,reservation.options());
         if(mutiny.choosing)return layoutChoices(screen,talk.pages.empty()?mutiny.options(supplies.paper):std::vector<std::u32string>{});
@@ -2286,7 +2301,10 @@ class Coast : public Mirador {
             for(auto cue:show.options())labels.push_back(circus::script.at(cue).front());
             return layoutChoices(screen,labels,145,8,320);
         }
-        else if(barTalk.active())for(auto key:barTalk.options())labels.push_back(tavern::script.at(key).front());
+        else if(barTalk.active()){
+            for(auto key:barTalk.options())labels.push_back(tavern::script.at(key).front());
+            return layoutChoices(screen,labels,145,8,320);
+        }
         else for(auto key:talk.options())labels.push_back(phrases.at(key).front());
         return layoutChoices(screen,labels);
     }
@@ -2690,12 +2708,14 @@ private:
             std::fill(screen.pixels.begin()+320*start,screen.pixels.end(),0xff000000);
             for(const auto& item:layout){
                 int y=item.y;
-                bool scriptMenu=location==Location::Tent||training.active()||toll.active()||cookTalk.active();
+                bool scriptMenu=barTalk.active()||pirates.active()||location==Location::Tent||training.active()||toll.active()||cookTalk.active();
                 bool selected=scriptMenu?item.overText(screen,actions.cursor):item.contains(actions.cursor.y);
                 int color=selected?14:scriptMenu?2:11;
                 if(!scriptMenu)screen.label(std::u32string(1,U'1'+item.index),{1,y},color);
                 for(const auto& row:item.rows){
-                    screen.label(row,{scriptMenu?0:13,y},color);
+                    if(location==Location::Tent&&show.phase==circus::Phase::Answer)
+                        screen.paragraph(prologue::dizzyFont,row,{0,y},320,prologue::dizzyHeight,color,false);
+                    else screen.label(row,{scriptMenu?0:13,y},color);
                     y+=item.rowHeight;
                 }
             }
@@ -2790,7 +2810,7 @@ public:
     }
     const audio::Score* music()const{
         if(trail.music&&(location==Location::HighStreet||location==Location::Street||location==Location::Dock||
-             location==Location::Island||woods::contains(int(location))))return signTicks>39?nullptr:&trailMusic;
+             location==Location::Island||woods::contains(int(location))))return signTicks?nullptr:&trailMusic;
         if(plunge.active()||location==Location::Dock)return plunge.theme.score();
         if(location==Location::EarlyChurch||location==Location::Church)return &churchMusic;
         if(location==Location::Altar||location==Location::LastYard){
@@ -2800,7 +2820,7 @@ public:
                 if(f.stage==departure::Finale::Credits&&f.card>=int(departure::cards.size())-4)return &shipMusic;
                 return f.musicTick<pier::PierMusic::loopAt?&endingMusic:&creditsMusic;
             }
-            return f.stage>departure::Finale::Spray||(f.stage==departure::Finale::Spray&&f.tick>=51)?nullptr:&shipMusic;
+            return f.stage>departure::Finale::Spray||(f.stage==departure::Finale::Spray&&f.tick>=departure::Finale::sprayHit)?nullptr:&shipMusic;
         }
         if(landing.atlas.home.phase==departure::RootReturn::PartFour)return &returnMusic;
         // EN de 12 y 65 consultan el tema antes de solicitarlo. Al pasar
@@ -2815,7 +2835,12 @@ public:
             if(voyage.titleCard())return &voyageTitleMusic;
             return voyage.onDeck()?&crewMusic:nullptr;
         }
-        if(woods::contains(int(location)))return signTicks>39||trail.room()?nullptr:&forestMusic;
+        if(woods::contains(int(location))){
+            // LS 205 elige Var[86] si Var[93] no estaba sonando, incluso
+            // durante SC 64. La entrada normal espera al fin del seguimiento.
+            bool crossed=forest.ravineOpen&&(trail.crossing||trail.room()==61);
+            return signTicks||(trail.room()&&!crossed)?nullptr:&forestMusic;
+        }
         if(location==Location::Fortune&&!voodoo.musicDelay)return &mysteryMusic;
         // SC 105 espera al efecto 28 y a delay(30). OC 184 corta el tema al salir.
         if(location==Location::Galley&&stew.complete()&&!stew.seen&&!stew.quietReturn&&
@@ -2963,6 +2988,10 @@ public:
     void shopStep(){
         int previous=shop.display;
         bool wasAway=shop.away;
+        if(!shop.pages.empty()){
+            auto at=shop.pages.current().voice==Voice::Player?hero.pos:shop.owner.pos;
+            shop.pages.wrapCurrent(screen.voiceFont,screen.actorSpeechWidth(at));
+        }
         shop.step();
         if(shop.menu==store::Shop::Menu::Collect){
             shop.customerWalk.step(hero,store::scene);
@@ -2996,7 +3025,8 @@ public:
     void warnRat(int count){
         town.startRat(count);
         auto say=[&](const char* key,int cue){
-            for(const auto& text:grog::lines.at(key))ratPages.say(Voice::Other,text,6,0,cue);
+            for(const auto& text:grog::lines.at(key))
+                ratPages.sayWrapped(Voice::Other,text,prologue::smallFont,Screen::fixedSpeechWidth(110),6,0,cue);
         };
         constexpr const char* warnings[]={"rat0028","rat0067","rat00AF","rat0106","rat0196"};
         // 0159 y 0174–0182 preceden al último aviso.
@@ -3005,6 +3035,7 @@ public:
         if(count==4)say("rat012D",6);
     }
     bool streetConversation(){
+        if(!ratBusy())++town.rodent.tick;
         Point cursor{actions.cursor.x+screen.camera,actions.cursor.y};
         if(pirates.active()){
             pirates.step(training.record.scriptRandom);
@@ -3057,7 +3088,13 @@ public:
     void advanceVendor(bool skipping=false){
         if(skipping)vendor.skip();
         else if(readingDocument())vendor.stepMap();
-        else vendor.step();
+        else{
+            if(!vendor.pages.empty()){
+                auto at=vendor.pages.current().voice==Voice::Player?hero.pos:town.citizen.pos;
+                vendor.pages.wrapCurrent(screen.voiceFont,screen.actorSpeechWidth(at));
+            }
+            vendor.step();
+        }
         // La carga del mapa de baile (SC 120, 01F8) ejecuta EX de 34.
         if(vendor.viewing&&location==Location::HighStreet)trail.music=false;
     }
@@ -3324,13 +3361,13 @@ public:
         if(pirates.active()){
             if(secondary){pirates.skip();return;}
             if(!pirates.pages.empty())pirates.pages.advance();
-            else for(const auto& item:choices())if(item.contains(p.y)){askPirates(item.index);break;}
+            else for(const auto& item:choices())if(item.overText(screen,p)){askPirates(item.index);break;}
             return;
         }
         if(pourTicks)return;
         if(cookTalk.active()){
             if(secondary){skip();return;}
-            if(!cookTalk.pages.empty())cookTalk.pages.advance();
+            if(!cookTalk.pages.empty())cookTalk.advance();
             else for(const auto& item:choices())if(item.overText(screen,p)){cookTalk.choose(item.index);break;}
             return;
         }
@@ -3370,8 +3407,8 @@ public:
                 if(!landing.text.empty()&&(!home.chatter()||p.y<144))landing.text.advance();
                 // LS 204, 0797. Tras conocer el destino, un clic en la escena elige el verbo 123.
                 else if(p.y<144&&home.phase==departure::RootReturn::Wedding&&home.church)home.choose(0,landing.text);
-                else for(auto& c:layoutChoices(screen,home.options()))
-                    if(c.contains(p.y)){home.choose(c.index,landing.text);break;}
+                else for(auto& c:layoutChoices(screen,home.options(),145,8,320))
+                    if(c.overText(screen,p)){home.choose(c.index,landing.text);break;}
                 return;
             }
             auto& wedding=landing.atlas.wedding;
@@ -3383,8 +3420,8 @@ public:
                 return;
             }
             if(landing.atlas.ghosts.phase==departure::GhostVisit::Excuse){
-                for(auto& c:layoutChoices(screen,departure::GhostVisit::options()))
-                    if(c.contains(p.y)){landing.atlas.ghosts.choose(c.index,landing.text);break;}
+                for(auto& c:layoutChoices(screen,departure::GhostVisit::options(),145,8,320))
+                    if(c.overText(screen,p)){landing.atlas.ghosts.choose(c.index,landing.text);break;}
                 return;
             }
             if(nav.examining){nav.closeView();return;}
@@ -3518,7 +3555,7 @@ public:
         if(barTalk.active()){
             if(!barTalk.pages.empty()){barTalk.advance();updateBarPose();return;}
             if(secondary){barTalk.close();updateBarPose();return;}
-            for(const auto& item:choices())if(item.contains(p.y)){barTalk.select(item.index);return;}
+            for(const auto& item:choices())if(item.overText(screen,p)){barTalk.select(item.index);return;}
             return;
         }
         if(town.busy())return;
@@ -3710,6 +3747,9 @@ public:
         }
         if(location==Location::Deck)p.x=std::min(p.x,319+stew.cameraLimit()-screen.camera);
         Point walkGoal=pending?pending->approach:Point{p.x+screen.camera,p.y};
+        // El extremo inclinado de la cárcel usa la proyección entera de CE06.
+        // OC 415 y 417 quedan un píxel por encima del destino al redondear.
+        if(location==Location::Jail&&pending)walkGoal=walkTarget(room().map,walkGoal).point;
         if(location==Location::Lookout)walkTo(walkGoal,pending?pending->facing:-1);
         else if(location==Location::Dock)dockPath.go(hero,room(),walkGoal,pending?pending->facing:-1);
         else if(location==Location::Clearing)circusPath.go(hero,walkGoal);
@@ -3786,6 +3826,13 @@ public:
         if(visible&&previous==location&&followCamera.moved&&remaining==talk.pages.remainingPages())
             talk.advance(training.record.scriptRandom);
     }
+    Point speechOrigin(const Page& page)const{
+        if(location==Location::Bar&&service.warning&&!service.phase)return {280,80};
+        const auto who=page.voice==Voice::Player?hero.pos:location==Location::Lookout?guard.pos:replyAt;
+        // SC 7 deja VAR_V5_TALK_STRING_Y a -80. La entrada a la aldea
+        // escribe una coordenada positiva, independiente de la altura.
+        return {screen.actorSpeechCenter(who),location==Location::Village?14:std::max(1,who.y-80)};
+    }
     void finishPassageCutscene(){
         // SC 19, modo 1. La cubierta sigue limitada a la mitad derecha
         // tras el avistamiento. LS 201 (modo 2) no cambia orden ni cámara.
@@ -3832,9 +3879,12 @@ public:
             trail.music=false;
             visitAtHouse.begin(hero);
         }
-        if(!signTicks&&trail.step(int(location),forest)){
-            signTicks=110;
-            effects.play(sounds::effect0035);
+        // SC 64 espera al cambio de 502, no al final de la música de LS 203.
+        bool crossingBridge=trail.crossing&&forest.ravineOpen&&
+            signTicks<=signEnd-signBridge-ScriptClock::cycles(1);
+        if((!signTicks||crossingBridge)&&trail.step(int(location),forest)){
+            turnSign();
+            return;
         }
         if(visitAtHouse.active()){
             visitAtHouse.step(hero,screen,trail.room()!=0);
@@ -3867,12 +3917,8 @@ public:
         if(location==Location::EarlyChurch)landing.atlas.wedding.lights.step(training.record.scriptRandom);
         if(encounter.busy()){encounter.step(hero);return;}
         if(location==Location::HighStreet&&!encounter.met){
-            if(encounter.callTimer>0)--encounter.callTimer;
-            else if(std::abs(hero.pos.x-high::approach441.x)<150&&talk.pages.empty()){
-                encounter.callVariant=town.random(5);
-                encounter.callTimer=90+30*town.random(6);
-                encounter.callLength=encounter.callTimer;
-            }
+            encounter.call.step(hero.pos,screen.camera,!followCamera.moved,talk.pages.empty(),
+                                [&](int n){return town.random(n);});
         }
         if(onIsland()){
             bool hadOars=landing.gap.oars;int held=landing.gap.held,notes=landing.atlas.notes;
@@ -3944,7 +3990,9 @@ public:
             return;
         }
         if(supplies.chewing){
-            if(!--supplies.chewing){supplies.prize=true;narrateShip("found");}
+            if(supplies.chew(hero.pos,training.record.scriptRandom)){
+                supplies.prize=true;narrateShip("found");
+            }
             return;
         }
         if(supplies.carryingBox){
@@ -4095,13 +4143,14 @@ public:
         if(shop.active()){shopStep();return;}
         if(signTicks){
             --signTicks;
-            if(signTicks==95)effects.play(sounds::effect0035);
-            if(signTicks==94)effects.play(sounds::effect0036);
-            if(signTicks==54){
-                effects.stop(sounds::effect0036);
+            int elapsed=signEnd-signTicks;
+            if(elapsed==signShift)effects.play(sounds::effect0035);
+            if(elapsed==signSpin)effects.play(sounds::effect0036);
+            if(elapsed==signStop)effects.stop(sounds::effect0036);
+            if(elapsed==signBridge){
+                forest.ravineOpen=!forest.ravineOpen;
                 effects.play(sounds::effect0037);
             }
-            if(!signTicks)forest.ravineOpen=!forest.ravineOpen;
             return;
         }
         if(vendor.active()){
@@ -4247,7 +4296,13 @@ public:
         }
         guard.step();fire.step();
         bool talking=talk.active();
-        if(!followsHero()||!followCamera.moved)talk.step(training.record.scriptRandom);
+        if(!followsHero()||!followCamera.moved){
+            if(!talk.pages.empty()&&!(location==Location::Deck&&talk.pages.current().voice==Voice::Other)){
+                const auto at=speechOrigin(talk.pages.current());
+                talk.pages.wrapCurrent(screen.voiceFont,Screen::fixedSpeechWidth(at.x));
+            }
+            talk.step(training.record.scriptRandom);
+        }
         if(talking&&!talk.active())guard.facing=Left;
         else if(talk.active())guard.facing=talk.facePlayer?Right:Front;
         if(pending&&hero.path.empty()&&(location!=Location::Lookout||!lookoutMoving())
@@ -4451,14 +4506,19 @@ public:
         if(location==Location::Master)carla.exterior(screen,visitAtHouse.active()?visitAtHouse.ticks:hero.tick);
         if(woods::contains(int(location))){
             for(const auto& layer:forest.get(int(location)).layers)screen.tile(layer.image,layer.pos,0);
-            if(signTicks>80)screen.tile(woods::turningSign,{160,96},0);
+            if(signTicks>signEnd-signShift)screen.tile(woods::turningSign,{160,96},0);
         }
         if(location==Location::Island){
             if(housePath.moving())hero.render(screen,0,255,false,false,&island::traveller);
-            else island::render(screen,hero,actions.cursor,circusDiscovered,road.visibleTitle(),housePath.discovered||carla.met,
-                                shipyardDiscovered||yard.met,road.hit(actions.cursor)<0);
-            road.drawMap(screen,actions.cursor);
+            else island::render(screen,hero);
+            road.drawMap(screen);
             trail.draw(screen,current,int(location));
+            // La máscara de texto de SC 24 protege el rótulo frente a todos los viajeros.
+            auto title=road.label(actions.cursor);
+            if(title.text.empty()&&!housePath.moving())
+                title=island::label(hero,actions.cursor,circusDiscovered,road.visibleTitle(),
+                                    housePath.discovered||carla.met,shipyardDiscovered||yard.met);
+            title.draw(screen);
             if(missingRoom){
                 auto id=std::to_string(missingRoom);
                 screen.label(U"Sala "+std::u32string(id.begin(),id.end())+U" pendiente",{4,190},15);
@@ -4553,32 +4613,31 @@ public:
             if(visitAtHouse.blocking())return;
         }
         drawFoyerForeground();
-        if(estateState.active()){estateState.overlay(screen);return;}
+        if(estateState.active()){estateState.overlay(screen,hero.pos);return;}
         if(carla.active()){
-            if(!carla.pages.empty())screen.speech(carla.pages.current().text,240,40,10);
+            if(!carla.pages.empty())screen.actorSpeech(carla.pages.current().text,{384,75},10);
             return;
         }
         if(supplies.chewing){
-            int n=(65-supplies.chewing)/5;
-            if(n<10)screen.speech(departure::lines.at("crunch").front(),
-                hero.pos.x-screen.camera+(13*n)%21-10,hero.pos.y-60+(17*n)%21,15);
+            if(supplies.crunchVisible())screen.fixedSpeech(departure::lines.at("crunch").front(),
+                supplies.crunchAt.x,supplies.crunchAt.y,15);
             return;
         }
         if(!mutiny.staging())drawPanel();
         if(location==Location::Bridge&&toll.shout)
-            screen.speech(bridge::lines.at(bridge::Cue::none).front(),135,65,2);
+            toll.speech(screen,bridge::lines.at(bridge::Cue::none).front(),2);
         if(!toll.pages.empty()){
             auto& line=toll.pages.current();
             bool player=line.voice==Voice::Player;
-            screen.speech(line.text,player?hero.pos.x:135,player?hero.pos.y-50:65,player?15:2);
+            toll.speech(screen,line.text,player?15:2);
         }
         if(!shop.pages.empty()){
             const auto& line=shop.pages.current();
             bool player=line.voice==Voice::Player;
             auto at=player?hero.pos:shop.owner.pos;
-            screen.speech(line.text,at.x,at.y-53,player?15:13);
+            screen.actorSpeech(line.text,at,player?15:13);
         }else if(location==Location::Store&&!shop.away&&!shop.active()&&talk.pages.empty()&&!shop.remarks.empty()){
-            screen.speech(shop.remarks.current().text,shop.owner.pos.x,shop.owner.pos.y-53,13);
+            screen.actorSpeech(shop.remarks.current().text,shop.owner.pos,13);
         }
         if(ratBusy()||pirates.active()){
             const auto& pages=ratBusy()?ratPages:pirates.pages;
@@ -4590,15 +4649,17 @@ public:
             else if(pose==26){
                 auto split=line.text.find(U'.')+1;
                 auto first=line.text.substr(0,split);
-                screen.label(first,{20,50},13);
-                screen.label(line.text.substr(split),{20+screen.textWidth(first),50},10);
+                const auto& face=prologue::smallFont;
+                screen.paragraph(face,first,{20,50},320,prologue::smallHeight,13);
+                int x=20+Screen::paragraphWidth(face,first);
+                screen.paragraph(face,line.text.substr(split),{x,50},320,prologue::smallHeight,10);
             }else if(pose==255)screen.fixedSpeech(line.text,80,110,7);
             else if(pose==16)screen.fixedSpeech(pirates.squawkText.empty()?line.text:pirates.squawkText,70,70,11);
             else screen.fixedSpeech(line.text,110,40,pose==9?11:pose==12||pose==17?10:13);
             return;
         }
-        if(location==Location::Street&&town.callTicks&&!vendor.active()&&talk.pages.empty())
-            screen.speech(U"¡Braaak!",312-screen.camera,70,10);
+        if(location==Location::Street&&town.callText&&town.callAnchor==screen.camera&&!vendor.active()&&talk.pages.empty())
+            screen.fixedSpeech(U"¡Braaak!",312-screen.camera,70,10);
         if(!vendor.pages.empty()&&!vendor.mapMoving()){
             auto& line=vendor.pages.current();
             bool player=line.voice==Voice::Player;
@@ -4606,53 +4667,41 @@ public:
             screen.actorSpeech(line.text,at,player?15:12);
         }
         if(!prison.pages.empty()){
-            auto pos=egoTalking?hero.pos:prison.speaking()?prison.sheriff.pos:prison.prisoner.pos;
-            screen.speech(prison.pages.current().text,pos.x,pos.y-48,egoTalking?15:prison.speaking()?12:14);
+            screen.actorSpeech(prison.pages.current().text,prison.speakerPosition(hero),egoTalking?15:prison.speaking()?12:14);
         }
         if(cookTalk.active()){
-            if(!cookTalk.pages.empty()){
-                const auto& page=cookTalk.pages.current();
-                auto pos=egoTalking?hero.pos:seated.pos;
-                if(page.pose==255)screen.speech(page.text,155,95,4);
-                else screen.actorSpeech(page.text,pos,egoTalking?15:11);
-            }
+            cookTalk.drawPage(screen);
             return;
         }
         if(reservation.active()){
             if(!reservation.pages.empty()){
                 auto pos=egoTalking?hero.pos:highArch.attendant.pos;
-                screen.speech(reservation.pages.current().text,pos.x-screen.camera,pos.y-48,egoTalking?15:11);
+                screen.actorSpeech(reservation.pages.current().text,pos,egoTalking?15:11);
             }
             return;
         }
-        if(location==Location::HighStreet&&!encounter.met&&encounter.callTimer>0&&talk.pages.empty()){
-            int elapsed=encounter.callLength-encounter.callTimer;
-            static constexpr const char* calls[]={"call0028","call0043","call005F","call007C","call009A"};
-            if(elapsed<60)screen.speech(alley::lines.at(encounter.callVariant?calls[std::min(4,elapsed)]:elapsed<30?"call00BC":"call00DD").front(),761-screen.camera,78,12);
-        }
+        if(location==Location::HighStreet&&!encounter.met&&talk.pages.empty())encounter.call.draw(screen);
         if(location==Location::Fortune)voodoo.speech(screen,hero,voodoo.lady,2);
         if(location==Location::Shipyard){
             yard.noise(screen);
             yard.speech(screen,hero,yard.stan,13);
         }
-        if(location==Location::House)house.speech(screen,hero,house.host,12);
+        if(location==Location::House)house.drawSpeech(screen,hero);
         if(barTalk.active())barTalk.drawSpeech(screen,hero.pos);
         if(hasText){
             if(location==Location::Deck&&!egoTalking){
                 const auto& page=talk.pages.current();
-                bool hammock=page.pose==8;
-                screen.speech(page.text,(hammock?155:199)-screen.camera,70,hammock?12:14);
+                screen.actorSpeech(page.text,departure::Mutiny::feet(page.pose),page.pose==8?12:14);
                 return;
             }
-            if(location==Location::Bar&&service.warning&&!service.phase){
-                screen.speech(talk.pages.current().text,280,80,11);
+            if(aboard()&&egoTalking){
+                screen.actorSpeech(talk.pages.current().text,hero.pos,15);
                 return;
             }
-            bool lookout=location==Location::Lookout;
-            auto who=egoTalking?hero.pos:lookout?guard.pos:replyAt;
-            if(lookout||(egoTalking&&(location==Location::Dock||location==Location::Street||location==Location::HighStreet)))
-                screen.actorSpeech(talk.pages.current().text,who,egoTalking?15:7);
-            else screen.speech(talk.pages.current().text,who.x-screen.camera,who.y-50,egoTalking?15:replyColor);
+            const auto& page=talk.pages.current();
+            const auto at=speechOrigin(page);
+            const int ink=page.voice==Voice::Player?15:location==Location::Lookout?7:replyColor;
+            screen.fixedSpeech(page.text,at.x,at.y,ink);
         }
     }
 };

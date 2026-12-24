@@ -3,6 +3,7 @@ import io
 import json
 from time import monotonic
 from PIL import Image
+from tipografia import speech_lines,speech_pattern
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 normal=['Abrir','Cerrar','Empujar','Tirar','Ir a','Coger','Hablar a','Dar','Usar','Mirar','Encender','Apagar']
@@ -51,14 +52,24 @@ with sync_playwright() as pw:
         with Image.open(io.BytesIO(canvas.screenshot())) as raw:
             return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
     def wait_speech(text,color=(255,87,87)):
-        pattern=list(ink(text,0,0))
-        width=sum(glyphs[c]['w'] for c in text)
+        # Los pies determinan el centro y qué espacios pasan a ser saltos.
+        # Fijar primero el centro evita aceptar una frase del ancho equivocado.
+        patterns={}
+        for center in range(80,241):
+            span=2*min(center,318-center)
+            rows=tuple(speech_lines(text,span))
+            if rows not in patterns:
+                points=speech_pattern(text,center,0)
+                pattern=[(x-center,y,color if value==1 else (0,0,0)) for (x,y),value in points.items()]
+                pattern.sort(key=lambda pixel:pixel[2],reverse=True)
+                patterns[rows]=([],pattern)
+            patterns[rows][0].append(center)
         until=monotonic()+6
         while monotonic()<until:
             shot=image()
             pixels=shot.load()
-            if any(all(pixels[x+i,y+j]==color for i,j in pattern)
-                   for y in range(20,110) for x in range(3,320-width-2)):
+            if any(all(pixels[x+i,y+j]==rgb for i,j,rgb in pattern)
+                   for centers,pattern in patterns.values() for y in range(1,75) for x in centers):
                 return
             page.wait_for_timeout(80)
         raise AssertionError((text,errors))

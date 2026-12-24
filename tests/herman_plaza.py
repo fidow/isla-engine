@@ -4,6 +4,7 @@ from io import BytesIO
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image
+from tipografia import speech_pattern
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -26,8 +27,7 @@ def letters(message,x=0,y=0):
 def greeting(key):
     # Herman queda 30 píxeles a la izquierda de Guybrush, centrado por la cámara.
     message=lines['herman'+key][0]
-    width=sum(glyphs[ch]['w'] for ch in message)
-    return letters(message,max(3,130-width//2))
+    return [(x,y,c) for (x,y),c in speech_pattern(message,130,53).items()]
 
 options=[]
 for i,key in enumerate(('05E8','0638','0727')):
@@ -104,9 +104,7 @@ with sync_playwright() as pw:
                 if(visit.visible)visit.path.push(Math.round(sum/count));
                 if(ape>=5)visit.ape=true;
                 function speech(points){
-                    for(let y=66;y<=78;y++)
-                        if(points.every(([u,v])=>at(u,v+y)===ink[14]))return true;
-                    return false;
+                    return points.every(([u,v,c])=>at(u,v)===ink[c===1?14:0]);
                 }
                 visit.first=speech(first);
                 visit.second=speech(second);
@@ -126,6 +124,8 @@ with sync_playwright() as pw:
     page.wait_for_function('visit.second',timeout=5000)
     tap(32,38)
     page.wait_for_function('visit.menu',timeout=5000)
+    # La orden de marcha interrumpida por LS 209 deja a Guybrush en (690, 133).
+    assert camera_center()==690
     arrival=page.evaluate('visit.path.splice(0)')
     assert min(arrival)<30 and max(arrival)>110,arrival
     tap(42,193)

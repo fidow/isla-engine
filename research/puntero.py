@@ -9,7 +9,7 @@ from reloj_mirador import ROOT, DS, unpack, index_disks, require
 
 def check_speech(label):
     from reloj_mirador import message_clock
-    cpu,records,run,word,glyphs=message_clock()
+    cpu,records,run,word,glyphs=message_clock(face=2)
     # SC 14, printEgo con getVerb(Local[1]). Resolver el verbo activo.
     sc14=records[10,'SC_0014'][2][6:]
     cpu.mem_write(DS+0x769c+1,bytes([121]))
@@ -34,7 +34,7 @@ def check_speech(label):
         cpu.mem_write(DS+0x2fd2,label+bytes(2))
         run(0xa422,0xa4f2)
         wrapped=bytes(cpu.mem_read(DS+0x2fd2,len(label)))
-        require(wrapped==label.replace(b' \xfe\x08     ',b'\r\xfe\x08@@@@@'),wrapped)
+        require(wrapped==label.replace(b'de idiota',b'de\ridiota').replace(b'\xfe\x08     ',b'\xfe\x08@@@@@'),wrapped)
         require(len(glyphs)==69 and word(0x5978)==60+69*(9-level),level)
     print('Respuesta del casco. 69 caracteres en las diez velocidades')
 

@@ -9,6 +9,7 @@ struct Landing {
     CaveLighting lights;
     enum Stage { Free, Flight, Title, Approach, Dance, Calls, Retreat, Arrival, Wait, Speech, Exit, Buried, Rise };
     Stage stage=Free;
+    static constexpr int callTime=isla::ScriptClock::delay(20); // LS 202, sala 20.
     // SC 104, 0080–00D6. La altura se presenta antes de restar la velocidad.
     // La escala aumenta en 3, 4, 5… antes de presentar cada cuadro.
     struct SeaFlight {
@@ -337,9 +338,12 @@ struct Landing {
                 if(order==Verb::Use&&selectedItem==775&&atlas.magnet.grease){
                     VillageVisit::say(text,"ratCellar775",0,g.oiled?1:2);g.oiled=true;
                 }else if(order==Verb::Open&&!g.oiled){
-                    g.squeaked=true;
+                    g.startPatrol();
                     auto& sounds=lines.at("brig803");
-                    for(int i=0;i<8;++i)text.say(Voice::Other,sounds.at(i),0,i==7?65:3);
+                    // OC 803. Seis pausas de 8 unidades. En 00FA se
+                    // espera el último chirrido antes de hablar el marinero.
+                    for(int i=0;i<8;++i)
+                        text.say(Voice::Other,sounds.at(i),i==7?6:255,i<6?isla::ScriptClock::delay(8):0);
                 }else if(order==Verb::Open)g.rightOpen=true;
                 else if(order==Verb::Close)g.rightOpen=false;
                 else if(order==Verb::Walk&&g.rightOpen)FeatherPuzzle::enter(hero,where,Location::Brig,{237,107},Left);
@@ -460,9 +464,41 @@ struct Landing {
             }
         }
     }
+    // La cámara y el interlocutor pueden cambiar entre dos páginas encoladas.
+    // Medir la que se acaba de activar, antes de descontar su primer paso.
+    void measureSpeech(const Actor& hero,Location where){
+        if(text.empty()||atlas.home.active()||atlas.navigatorTalk.portrait)return;
+        const auto& page=text.current();
+        int center;
+        if(Catacombs::here(where)){
+            int camera=where==Location::Maze?atlas.caves.cameraLeft():0;
+            center=Catacombs::speechCenter(hero.pos,camera,page);
+        }else if(MagnetPuzzle::here(where)){
+            int x=page.voice==Voice::Other?atlas.magnet.speechOrigin().x:hero.pos.x;
+            center=std::clamp(x,80,240);
+        }else if(where==Location::GhostDeck||FeatherPuzzle::here(where)){
+            int camera=std::clamp(hero.pos.x-160,0,findRoom(int(where))->background.width-320);
+            if(page.voice==Voice::Other&&page.pose!=6)center=281;
+            else center=std::clamp((page.voice==Voice::Other?291:hero.pos.x)-camera,80,240);
+        }else if(VillageVisit::here(where))center=atlas.tribe.speechAt(where,hero.pos,page.pose).x;
+        else{
+            if(where!=Location::Beach&&where!=Location::Grove&&where!=Location::Crack&&
+               !PlazaGate::here(where)&&(!Atlas::handles(where)||mapRegion(where)))return;
+            auto& room=*findRoom(int(where));
+            int camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
+            int x=hero.pos.x;
+            if(where==Location::Beach&&stage!=Free)x=guest.pos.x;
+            else if(page.pose==7&&HermanVisit::here(where))x=atlas.visitor.pos.x;
+            else if(page.voice==Voice::Other&&where==Location::Plaza&&atlas.gate.latched)x=plaza::approach149.x;
+            center=std::clamp(x-camera,80,240);
+        }
+        text.wrapCurrent(prologue::smallFont,Screen::fixedSpeechWidth(center));
+    }
     void step(Actor& hero,Location& where,bool mode4=false){
         bool wasMoving=!hero.path.empty();
+        measureSpeech(hero,where);
         advanceScene(hero,where,mode4);
+        measureSpeech(hero,where);
         // Retirar los actores en el mismo paso que cambia la sala, incluso tras la presa.
         if(stage!=Flight&&stage!=Title){
             if(atlas.caves.legacySeed)atlas.sky.step(where,hero);
@@ -473,7 +509,7 @@ struct Landing {
         atlas.stepVultures(where,gap.rowing,hero.pos);
         atlas.stepLabels(where);
         auto& ghosts=atlas.ghosts;
-        ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&!ghosts.busy()&&!ghosts.flash,!hero.path.empty());
+        ghosts.shimmer.step(where,atlas.navigatorTalk.worn&&(!ghosts.busy()||ghosts.patrolling())&&!ghosts.flash,!hero.path.empty());
     }
     void advanceScene(Actor& hero,Location& where,bool mode4=false){
         if(sunTurn&&!--sunTurn&&where==Location::River&&hero.path.empty()&&hero.facing==Left)
@@ -521,7 +557,7 @@ struct Landing {
             return;
         }
         if(weddingRoom(where)){atlas.wedding.finale.crewStranded=atlas.home.withHerman;atlas.wedding.step(hero,where,text);return;}
-        if(atlas.magnet.step(hero,text))return;
+        if(atlas.magnet.step(hero,text,[&](int count){return atlas.caves.pick(count);}))return;
         if(atlas.cargo.step(text))return;
         if(atlas.ghosts.step(hero,where,atlas.navigatorTalk.worn,text))return;
         if(atlas.navigatorTalk.portrait){atlas.navigatorTalk.step(text);return;}
@@ -532,7 +568,7 @@ struct Landing {
             case Title:if(tick*landingMusic.rate>=landingMusic.length*30)enter(Approach);break;
             case Approach:if(animal.path.empty())enter(Dance);break;
             case Dance:if(animal.path.empty())enter(Calls);break;
-            case Calls:if(tick>=50)enter(Retreat);break;
+            case Calls:if(tick>=5*callTime)enter(Retreat);break;
             case Retreat:if(animal.path.empty())enter(Arrival);break;
             case Arrival:if(guest.path.empty())enter(Wait);break;
             case Wait:if(tick>=60)enter(Speech);break;
@@ -698,17 +734,18 @@ struct Landing {
             hero.render(s,0,scale(hero.pos),false,!text.empty());
             if(text.empty()){
                 actions.draw(s,hit(actions.cursor,s.camera));
-            }else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+            }else s.actorSpeech(text.current().text,hero.pos,15);
             return;
         }
         sandActor(hero.pos).render(s,0,255,false);
         if(stage>=Approach&&stage<=Retreat)animal.render(s,0,scale(animal.pos),false);
         if(stage==Calls){
             constexpr Point positions[]={{130,60},{120,65},{125,62},{122,57},{130,60}};
-            s.label(lines.at("beachVisit0").at(tick/10),positions[tick/10],7);
+            auto at=positions[tick/callTime];
+            s.fixedSpeech(lines.at("beachVisit0").at(tick/callTime),at.x,at.y,7);
         }
         if(stage>=Arrival&&stage<=Exit)guest.render(s,0,scale(guest.pos),false,!text.empty());
-        if(!text.empty())s.speech(text.current().text,guest.pos.x-s.camera,guest.pos.y-52,14);
+        if(!text.empty())s.actorSpeech(text.current().text,guest.pos,14);
     }
 };
 }

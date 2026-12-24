@@ -5,6 +5,7 @@ import io
 import json
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/gobernadora.json').read_bytes())
@@ -23,20 +24,8 @@ def letters(text,x,y):
         x+=g['w']
 
 def speech(key):
-    text=lines[key][0]
-    # SC 116 centra en (80,8). A422 sustituye el espacio del salto por CR.
-    points=[]
-    y=8
-    while text:
-        end=len(text)
-        while sum(glyphs[ch]['w'] for ch in text[:end])>159:
-            end=text.rindex(' ',0,end)
-        row=text[:end]
-        width=sum(glyphs[ch]['w'] for ch in row)
-        points.extend(letters(row,80-(width+1)//2,y))
-        y+=8
-        text=text[end+1:]
-    return points
+    # SC 116 usa la fuente 2 en (80,8). El número de cada opción mantiene la 1.
+    return sorted(speech_pixels(lines[key][0],80,8))
 
 eyes=[]
 for n in (954,955,956):

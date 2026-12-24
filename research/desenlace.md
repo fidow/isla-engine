@@ -18,8 +18,26 @@ El código de game/cinematics/desenlace.hpp utiliza recursos generados desde los
 - SC_0130, 014F–0504. Cámara en x=280. Trajes 117 y 118, objetos 907, 926 y 927. Stan entra por la derecha y el traje 93 de SC_0133 representa la llegada posterior. Los trajes 99 y 125 se superponen en la máquina.
 - SC_0126 devuelve el control en (297,106). SC_0122 vigila los desplazamientos y SC_0123 espera dos ciclos y tres tramos de 180 unidades. Los [reintentos y aterrizajes](caidas.md) de SC_0124 y SC_0125 usan 870, 871 y 872. SC_0132 se ejecuta en cada caída y SC_0133 interviene al cambiar de sala.
 - SC_0130, 01F2–020E. Los montones 926 y 927 aparecen tras romperse la máquina. Ambos OC, 0020–002B, desactivan el objeto y llaman a OC 497 con el verbo 250 y los argumentos [2,0]. Cada recogida abona dos doblones. El objeto 926 comparte la posición de uso de 907 con Guybrush en SC 126, 002B. El 927 exige moverse hasta (232,111). SC 122, 0001–0011, anula la orden al detectar movimiento y arranca SC 124. La [sonda de SC 2 y SC 122](tiempos_final.py) mide que la cancelación se impone en el mismo ciclo o el siguiente. Llegar a 927 requeriría once ciclos desde ese punto. La prueba de depuración guarda y carga tras recoger 926, intenta repetir la operación y comprueba la interrupción al ir a por 927.
-- Disco 4, LF_0059/RO/OC_0907 y OC_0924. La cerveza puede recogerse y examinarse. La combinación de 907 con 924 inicia SC_0129. La repetición usa el bit 537. Los tiempos, los efectos y las áreas táctiles son aproximados.
+- Disco 4, LF_0059/RO/OC_0907 y OC_0924. La cerveza puede recogerse y examinarse. La combinación de 907 con 924 inicia SC_0129. La repetición usa el bit 537. El [contraste de la espuma y la selección](#cerveza-y-repetición) muestra las correcciones de tiempo, sonido y prioridad en las zonas compartidas.
 - SC_0134 usa el mapa y la sala 10 para la vista aérea. SC_0148 inicia el reencuentro en la última sala del enfrentamiento y pasa a SC_0135. Los fondos que aparecen durante la secuencia son vistas de la misma escena. El guardado distingue el astillero final con el código interno 159 y conserva el destino de los reintentos en el sufijo @SITE.
+
+## Cerveza y repetición
+
+**Comparación directa y corrección.** `python -B research/espuma.py build/isla-windows-x64/Release/prueba_isla.exe` requiere la copia local y [la prueba nativa de la isla](../tests/isla.cpp) compilada. [La sonda](espuma.py) ejecuta SC 129 desde 0032 con el planificador, la fuente 2, el contador de mensajes y el bit 537. Conserva los dos pases. El cartel de repetición y sus intervalos se verifican [por separado](fidelidad/mirador.md#81--cartelas-camarote-y-créditos). La selección de pose del guion alimenta las rutinas D80A, DAA6 y BC60 con los trajes 101 y 115. Para consultar las celdas que siguen quietas se fuerza únicamente el indicador de repintado. La prueba de texto omite el movimiento de boca y el marcado de regiones sucias.
+
+En 0060 se corta Var[76], tema 100, a los 81 pasos desde la orden de usar 907. Antes se cortaba en 51. En 0063 se asigna el efecto 20 al traje 115. La asignación por sí sola no lo dispara. BC60 lo solicita en la pose 8, 33 pasos después de 00CA. El código de sonido 78h se consume al terminar la celda 24. La siguiente celda visible es la 25. El motor omitía la solicitud en ambos pases y detenía las poses durante todas las frases. Solo 00B2 espera el final de las dos páginas de 0096.
+
+| Incremento de texto | Mensajes del primer pase | Efecto 20 en ambos pases | Cartel desde | Regreso a 006A | Salida a 0155 |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 81, 138, 168, 234 | 285, 720 | 408 | 516 | 843 |
+| 3, habitual | 81, 138, 177, 267 | 318, 786 | 441 | 549 | 909 |
+| 9 | 81, 138, 195, 333 | 384, 918 | 507 | 615 | 1041 |
+
+Coinciden 823 ciclos de poses de los dos pases, 24 páginas y 9.438 píxeles de texto y contorno con el ancla (123,24) en el astillero inicial. Se comparan las celdas de Guybrush y, a partir de 006A, las de LeChuck. La sonda no compara el fondo, la composición de los dos actores con el decorado ni los píxeles del rival antes del cambio de traje.
+
+**Selección.** [La rutina de selección](seleccion_dos.py) comprueba 5.040 celdas de 8 × 8 en siete estados. Se usan cuatro variantes de la sala 59, con cerveza y primer montón en el escenario o recogidos, y una de cada sala 43, 32 y 83. En la copia se aplican los cambios de clase de SC 130 y se simula la retirada de 907 mediante la clase 24. El contraste cubre los siete objetos de la escena, excluyendo los demás identificadores del resultado. En el cruce de 924 y 927, tres celdas de la fila Y=96 corresponden al rival. En coordenadas de pantalla (110,100) selecciona 924 y (110,108) selecciona 927. En 43 la puerta 592 y el camino 593 se anteponen a 939 en seis celdas. Se corrigen los dos órdenes y se comprueba la selección de las cuatro esquinas de cada celda en el motor. [La prueba de depuración](../tests/debug.cpp) sigue comprobando la interrupción de la marcha hacia 927. La prueba no mide la precisión física de un dedo en una pantalla táctil.
+
+**Salida Web del motor.** [El recorrido en Chromium](../tests/desenlace.py) comprueba el primer mensaje de cada pase, el silencio antes de la orden, el retorno de señal y la vuelta a silencio antes de continuar al mapa y los créditos. Los picos muestreados fueron 0,29975 y 0,44350. La medida del navegador se hizo con el reloj y el sonido corregidos, antes del ajuste de la celda posterior al estallido y la prioridad de las zonas compartidas. Esos dos ajustes se contrastan con la prueba nativa anterior. El efecto 20 aislado dura [358 actualizaciones](fidelidad/medidas.md#efectos) del controlador AD. No se dispone de una grabación sincronizada de la tarjeta original para contrastar la forma de onda.
 
 ## Epílogo
 
@@ -95,6 +113,21 @@ SC 32 reinicia Var[229] en 49, el código de la tecla 1. SC 135 avanza esa varia
 Tras una elección válida, SC 146 desactiva los verbos del 120 al 128, oculta el cursor, inhibe la entrada y reproduce el texto elegido en (220,8). Solo al terminar el mensaje escribe Var[193]. En la última pregunta, SC 135 espera en 0657–0658 a que SC 146 publique la elección. La capa 289 sigue visible mientras se lee la respuesta. Se retira en 065D y el guion deja pasar un ciclo en 0661 antes de la réplica. El motor representa esa espera con una página vacía de tres pasos. Para 120 y 121 muestra 287 durante la espera de 120 unidades previa a 06A4. Para 122 solo hay una réplica. Para 123 muestra 287 durante 60 unidades y la retira antes de 071B. Todas las ramas esperan 60 unidades después del último mensaje antes de iniciar los créditos.
 
 `python research/retrato.py` coteja ocho bloques de 89, el reinicio de teclas de SC 32, las capas y los 23 textos. Al comparar con game/dialogues/desenlace.json convierte el circunflejo en puntos suspensivos y elimina la marca de espaciado de las dos versiones de la primera respuesta. El motor calcula la disposición del texto y no garantiza la sincronización de cada fotograma con el original.
+
+### Tinta y contador de las respuestas
+
+**Comparación directa.** `python -B research/retrato.py build/prueba_isla.exe` usa el ejecutable de [tests/isla.cpp](../tests/isla.cpp) con `--retrato-vga`. La [sonda](retrato.py) carga las dos fuentes y reproduce la selección de SC 1 y SC 17. Ejecuta las 17 órdenes de texto de SC 135 y la de SC 146 en 003D para cada uno de los seis verbos. En esta última coloca los bytes del verbo procedentes de SC 135 en la ranura elegida. El intérprete resuelve `getVerb` con la posición y el color del guion. Las voces se centran en (92,8) para Elaine, tinta 13, y (220,8) para Guybrush, tinta 15. Ambas llevan borde negro.
+
+Coinciden los 35.596 píxeles de las 23 intervenciones, incluida la máscara de cobertura de la copia VGA, y las duraciones calculadas con velocidad de lectura 6. El motor recorre las cuatro franjas de la lección, ambas opciones de la oferta y los dos estados de la tripulación. Se fuerza el avance al leer cada contador. El contraste excluye los fotogramas de espera entre frases, los gestos y la fase de los destellos.
+
+**Correcciones cubiertas.** Al convertir las dos variantes de la primera respuesta se eliminaba `FE 08` seguido de tres espacios. El ajuste de línea de la copia sustituye esos espacios por tres signos `@`. Aunque la marca y esos signos carecen de tinta, suman cuatro caracteres al contador.
+
+| Verbo y origen | Unidades de lectura | Pasos antes | Pasos corregidos | Píxeles |
+|---|---:|---:|---:|---:|
+| 120, 04C3 | 273 | 132 | 138 | 2.789 |
+| 121, 0535 | 270 | 129 | 135 | 2.750 |
+
+**Prueba del motor.** En modo de depuración la insignia F8 ocupaba las columnas 270 a 319 de las filas 0 a 10. Se superponía a 36 píxeles del rótulo 0263 y 44 del 030A. Mientras habla Guybrush en el retrato se dibuja en la parte inferior. [La prueba nativa](../tests/debug.cpp) comprueba que las once filas superiores se conservan al activar la insignia y que esta vuelve arriba en el menú. [La prueba web](../tests/desenlace.py) comprueba el dibujo del texto de 0907 en el altar y de 0263 en el retrato, con la insignia visible.
 
 ## Música y cierre de los créditos
 

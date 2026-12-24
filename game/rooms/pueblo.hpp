@@ -24,7 +24,7 @@ struct Town {
     void startRat(int count){
         ratCount=count;
         ratHover=true;ratAge=0;
-        rodent.facing=Right;
+        rodent.facing=Right;rodent.tick=0;
     }
     bool ratVisible()const{
         return ratCount<5||(ratAge>=0&&(ratAge<ScriptClock::cycles(1)||ratWalk.moving(rodent)));
@@ -33,8 +33,10 @@ struct Town {
         ++ratAge;
         // LS 215 vuelve a orientar a la rata tras 4, 6, 8 o 10 cesiones.
         if(ratCount<5){
-            if(ratAge<ScriptClock::cycles(2+2*ratCount))return;
-            rodent.facing=Left;
+            ++rodent.tick;
+            int turn=ScriptClock::cycles(2+2*ratCount);
+            if(ratAge<turn)return;
+            if(ratAge==turn){rodent.facing=Left;rodent.tick=0;}
         }else{
             if(ratAge==ScriptClock::cycles(1)){
                 ratWalk.reset(rodent,street::scene);
@@ -50,17 +52,25 @@ struct Town {
             ratScan=ScriptClock::cycles(2);
         }
     }
+    Actor::ActionSample ratPose()const{
+        // La orden de marcha deja un ciclo más en reposo. El traje 42
+        // empieza la acción 6 al dar el primer paso, en X=81.
+        int frame=(ratCount==5?ratAge:rodent.tick)/ScriptClock::cycles(1);
+        if(ratCount==5&&frame>=2)return {6,0,frame-2};
+        return {1,0,frame};
+    }
     void drawStreetRat(Screen& screen)const{
-        bool running=ratCount==5&&ratAge>=ScriptClock::cycles(1);
-        int age=running?ratAge-ScriptClock::cycles(1):rodent.tick;
+        auto pose=ratPose();
         rodent.renderActions(screen,0,255,0,rodent.costume,0,nullptr,false,
-            running?6:1,0,{},false,Actor::OverlayTime::script(age));
+            0,0,{},false,-1,{&pose,1});
     }
     int clockVisits=0;
     // LS 201. Reloj independiente para no cambiar las rutas de los peatones.
     unsigned callSeed=350201;
     int callDelay=0,callCamera=-1,callTicks=0,callWait=0;
-    void resetCall(){
+    int callText=0,callAnchor=0;
+    void resetCall(bool keepText=false){
+        if(!keepText)callText=0;
         callDelay=isla::ScriptClock::delay(800+isla::drawSeeded(callSeed,201));
         callWait=0;
         callCamera=-1;
@@ -68,12 +78,17 @@ struct Town {
         citizen.pose=0;
     }
     void citizenCall(int camera,bool talking,bool message){
+        if(callText){
+            if(talking||message||camera!=callAnchor)callText=0;
+            else --callText;
+        }
         if(talking){
             if(callTicks||callCamera>=0||--callDelay<=0)resetCall();
             return;
         }
         if(callTicks){
-            if(!--callTicks)resetCall();
+            // LS 201, 0056. El nuevo sorteo no retira el mensaje de 0039.
+            if(!--callTicks)resetCall(true);
             return;
         }
         if(callCamera>=0){
@@ -82,6 +97,8 @@ struct Town {
             citizen.pose=9;
             if(message)return;
             callTicks=isla::ScriptClock::cycles(10);
+            callAnchor=camera;
+            callText=isla::TextSpeed::ticks(8);
             return;
         }
         if(!callDelay){resetCall();return;}
@@ -196,7 +213,7 @@ struct Town {
             }
             diners.advance();
         }else if(location==Location::Street){
-            citizen.step();gang.step();rodent.step();
+            citizen.step();gang.step();
             if(--lightsWait<=0){
                 int n=random(10);
                 lights[n]=!lights[n];

@@ -27,9 +27,14 @@ struct Mutiny {
     static constexpr int lower5=lower4+ScriptClock::delay(45);
     static constexpr int response=lower5+ScriptClock::cycles(2);
 
-    static void say(Dialogue& pages,const char* key,int actor=1){
+    static Point feet(int actor){
+        return actor==8?Point{155,120}:actor==4?Point{199,119}:Point{114,125};
+    }
+    static void say(Dialogue& pages,const char* key,int actor=1,int camera=0){
+        const int center=std::clamp(feet(actor).x-camera,80,240);
         for(const auto& text:lines.at(key))
-            pages.say(actor==1?Voice::Player:Voice::Other,text,actor==1?0:actor);
+            pages.sayWrapped(actor==1?Voice::Player:Voice::Other,text,
+                             prologue::smallFont,Screen::fixedSpeechWidth(center),actor==1?0:actor);
     }
     void look(Dialogue& pages)const{
         say(pages,"crewLook");
@@ -76,13 +81,13 @@ struct Mutiny {
                 if(elapsed>=firstPan&&elapsed<firstPan+panTime&&elapsed%3==0)camera+=8;
                 if(elapsed==firstPan+panTime){
                     scene=Announcement;elapsed=0;
-                    say(pages,"crewHere");
+                    say(pages,"crewHere",1,camera);
                 }
                 break;
             case Announcement:
                 if(elapsed==response){
                     scene=Chair;elapsed=0;
-                    pages.clear();say(pages,"crewChair",8);
+                    pages.clear();say(pages,"crewChair",8,camera);
                 }
                 break;
             case Chair:
@@ -116,7 +121,7 @@ struct Mutiny {
             Actor{clothes,pos,Front}.render(screen,0,255,0,false,nullptr,pose(actor),0,
                                           Actor::OverlayTime::script(elapsed));
         };
-        show(8,hammock,{155,120});show(4,resting,{199,119});show(5,sun,{231,118});
+        show(8,hammock,feet(8));show(4,resting,feet(4));show(5,sun,{231,118});
     }
     struct Topic {const char* key;unsigned flag;};
     std::vector<Topic> topics(bool paper)const{

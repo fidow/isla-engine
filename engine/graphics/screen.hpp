@@ -7,6 +7,8 @@ struct Screen {
     const Color* palette;
     Bitmap mask;
     const Font& font;
+    const Font& voiceFont;
+    const int voiceHeight;
     int camera=0;
     bool mode4=false;
     Color inkColor(int index)const{return palette[index];}
@@ -67,7 +69,9 @@ struct Screen {
         while(--depth&&base->nextPlane){base=base->nextPlane;++i;}
         return i<composed.size()&&!composed[i].empty()?composed[i].data():base->pixels;
     }
-    Screen(const Color* colors,Bitmap foreground,const Font& f):palette(colors),mask(foreground),font(f){}
+    Screen(const Color* colors,Bitmap foreground,const Font& panel,const Font& voice,int lineHeight)
+        :palette(colors),mask(foreground),font(panel),voiceFont(voice),voiceHeight(lineHeight){}
+    Screen(const Color* colors,Bitmap foreground,const Font& f):Screen(colors,foreground,f,f,8){}
     void background(Bitmap bg,int top,bool localMode4=false) {
         roomColors=mode4||localMode4?bg.mode4Colors:nullptr;
         for(auto& plane:composed)plane.clear();
@@ -228,13 +232,16 @@ struct Screen {
                 const auto& cell=it->second;
                 // AD7C–ADD3. El primer glifo se alinea al inicio de su fila.
                 if(!first)at.x+=cell.x;
+                // ADDF–AE09. El recorte horizontal omite el glifo completo,
+                // pero conserva el avance. Solo la primera letra visible
+                // desactiva la alineación inicial.
+                if(at.x<0||at.x+cell.w>right){at.x+=cell.w;continue;}
                 first=false;
                 for(int row=0;row<cell.h;++row){
                     const int y=at.y+cell.y+row;
                     if(y<0||y>=height)continue;
                     for(int col=0;col<cell.w;++col){
                         const int px=at.x+col;
-                        if(px<left||px>=right)continue;
                         auto i=face.atlas.pixels[(cell.v+row)*face.atlas.width+cell.u+col];
                         if(i)pixels[y*width+px]=inkColor(i==1&&ink>=0?ink:(face.atlas.colors?face.atlas.colors[i]:i));
                     }
@@ -246,48 +253,53 @@ struct Screen {
         }
     }
     enum class TextAnchor { Bottom, Top };
-    std::vector<std::u32string> speechLines(std::u32string_view msg,int maxWidth=290)const{
-        return speechLines(font,msg,maxWidth);
+    std::vector<std::u32string> speechLines(std::u32string_view msg,int span=290)const{
+        return speechLines(voiceFont,msg,span);
     }
-    static std::vector<std::u32string> speechLines(const Font& face,std::u32string_view msg,int maxWidth){
+    static std::vector<std::u32string> speechLines(const Font& face,std::u32string_view msg,int span){
         std::vector<std::u32string> lines;
         while(!msg.empty()){
-            size_t end=std::min(msg.size(),msg.find(U'\n'));
-            while(end>1&&textWidth(face,msg.substr(0,end))>maxWidth){
-                auto prev=msg.rfind(U' ',end-1);
-                end=prev==msg.npos?end-1:prev;
-            }
+            const auto end=paragraphRowEnd(face,msg,span+1);
             lines.emplace_back(msg.substr(0,end));
-            msg.remove_prefix(end);
-            if(!msg.empty()&&msg.front()==U'\n')msg.remove_prefix(1);
-            while(!msg.empty()&&msg.front()==U' ')msg.remove_prefix(1);
+            msg.remove_prefix(end+(end<msg.size()));
         }
         return lines;
     }
-    // A309 y A422. Coordenadas de sala para actores sin elevación.
+    static int speechCharacters(const Font& face,std::u32string_view msg,int span){
+        int count=0;
+        while(!msg.empty()){
+            const auto end=paragraphRowEnd(face,msg,span+1);
+            count+=int(end);
+            msg.remove_prefix(end+(end<msg.size()));
+        }
+        return count;
+    }
+    // A309–A365. Coordenadas de sala para actores sin elevación.
     int actorSpeechCenter(Point feet)const{return std::clamp(feet.x-camera,80,240);}
-    static int fixedSpeechWidth(int center){return 2*std::min(center,318-center)-1;}
+    // A43F–A465. Al centrar se duplica el lado menor antes de llamar a
+    // 9EB4. Su avance inicial es 1, por eso se admite hasta span-1.
+    static int fixedSpeechWidth(int center){return 2*std::min(center,318-center);}
     int actorSpeechWidth(Point feet)const{return fixedSpeechWidth(actorSpeechCenter(feet));}
     void actorSpeech(std::u32string_view msg,Point feet,int ink,int top=0){
         fixedSpeech(msg,actorSpeechCenter(feet),top+std::max(1,feet.y-80),ink);
     }
-    // print con posición fija conserva el centrado y el avance de ocho píxeles.
+    // 9DBC obtiene el avance horizontal incluyendo el ajuste del primer
+    // carácter. AD83 no aplica ese primer ajuste al pintar la fila.
     void fixedSpeech(std::u32string_view msg,int center,int y,int ink){
         for(const auto& row:speechLines(msg,fixedSpeechWidth(center))){
-            label(row,{center-(textWidth(row)+1)/2,y},ink);
-            y+=8;
+            int x=center-(paragraphWidth(voiceFont,row)+1)/2;
+            paragraph(voiceFont,row,{x,y},width,voiceHeight,ink,false);
+            y+=voiceHeight;
         }
     }
     void speech(std::u32string_view msg,int center,int y,int ink,TextAnchor anchor=TextAnchor::Bottom,int maxWidth=290){
         const auto lines=speechLines(msg,maxWidth);
-        if(anchor==TextAnchor::Bottom)y=std::max(2,y-10*int(lines.size()));
+        if(anchor==TextAnchor::Bottom)y=std::max(2,y-voiceHeight*int(lines.size()));
         for(const auto& line:lines){
-            int w=textWidth(line);
-            int x=std::clamp(center-w/2,3,width-w-3);
-            for(Point p:std::array<Point,4>{{{1,0},{-1,0},{0,1},{0,-1}}})
-                label(line,{x+p.x,y+p.y},0);
-            label(line,{x,y},ink);
-            y+=10;
+            int w=paragraphWidth(voiceFont,line);
+            int x=std::clamp(center-(w+1)/2,3,std::max(3,width-w-3));
+            paragraph(voiceFont,line,{x,y},width,voiceHeight,ink,false);
+            y+=voiceHeight;
         }
     }
 };

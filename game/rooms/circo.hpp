@@ -23,16 +23,31 @@ struct Show {
     int ticks=0,flame=0,flicker=0,dispute=0;
     bool music=true;
     void change(Phase next){phase=next;ticks=0;}
+    // LS 205–207 fijan las coordenadas incluso mientras se mueve la cámara.
+    // Las respuestas a un objeto, el eco de Guybrush y sus opciones normales
+    // usan la posición del actor. X=0 indica que no hay Pos explícito.
+    static Point fixed(Cue cue,int who){
+        using enum Cue;
+        if((cue>=discussion1&&cue<=discussion10)||(cue>=argument1&&cue<=argument23))return {80,30};
+        if(cue>=ready1&&cue<=relief2)return {240,who==3?64:40};
+        if((cue>=question1&&cue<=reward4)||(cue>=farewell1&&cue<=farewell10))return {who==4?110:80,35};
+        if(cue>=welcome1&&cue<=follow2&&who!=1)return {who==3?148:219,58};
+        return {};
+    }
     void say(Cue cue,int who=3){
+        int center=fixed(cue,who).x;
+        if(!center)center=who==3?alfredo.pos.x-64:who==4?bill.pos.x-64:cue==Cue::echo1?215:179;
         for(auto text:script.at(cue)){
-            // Al hablar se sustituye el último espacio por el salto. DOS cuenta
-            // el control 08 y la sangría aunque no dibuje esos caracteres.
-            int duration=0;
+            // SC 14 lee el verbo de LS 207, 0B9A. En la voz, FE 08 y su
+            // sangría cuentan para el reloj sin forzar otra línea ni dibujarse.
             if(cue==Cue::haveHelmet){
-                auto split=text.find(U" \n");
+                constexpr std::u32string_view indent=U"\n     ";
+                auto split=text.find(indent);
                 if(split!=text.npos){
-                    text.erase(split,1);
-                    duration=isla::TextSpeed::ticks(int(text.size()));
+                    text.erase(split,indent.size());
+                    int count=Screen::speechCharacters(prologue::smallFont,text,Screen::fixedSpeechWidth(center));
+                    lines.say(Voice::Player,std::move(text),who,0,int(cue),1,count+int(indent.size()));
+                    continue;
                 }
             }
             auto at=text.find(U"{pago}");
@@ -40,7 +55,8 @@ struct Show {
                 auto amount=std::to_string(fee);
                 text.replace(at,6,std::u32string(amount.begin(),amount.end()));
             }
-            lines.say(who==1?Voice::Player:Voice::Other,std::move(text),who,duration);
+            lines.sayWrapped(who==1?Voice::Player:Voice::Other,std::move(text),prologue::smallFont,
+                             Screen::fixedSpeechWidth(center),who,0,int(cue));
         }
     }
     void exchange(Cue first,Cue last,int actor=3){
@@ -168,7 +184,8 @@ struct Show {
         for(const auto& slot:slots)if(slot.contains(p)){
             if(secondary||actions.selected==Verb::Look){
                 if(slot.id>=Kitchen::Meat&&slot.id<=Kitchen::Fish)
-                    for(const auto& page:Kitchen::description(slot.id))lines.say(Voice::Player,page,1);
+                    for(const auto& page:Kitchen::description(slot.id))
+                        lines.sayWrapped(Voice::Player,page,prologue::smallFont,screen.actorSpeechWidth(hero.pos),1,0,-1);
                 reset();return;
             }
             if(actions.selected==Verb::Use){
@@ -207,8 +224,10 @@ struct Show {
                 static constexpr int cycle[]={1,2,3,4,5,6,7,8,9,10,11,12,13,14,22,23,
                                               15,16,22,23,17,18,19,20,21,22,23,22,23};
                 int line=cycle[dispute];
-                for(auto& text:script.at(Cue(int(argument1)+line-1)))
-                    argument.say(Voice::Other,text,line%2&&line!=21?3:4);
+                auto cue=Cue(int(argument1)+line-1);
+                for(const auto& text:script.at(cue))
+                    argument.sayWrapped(Voice::Other,text,prologue::smallFont,Screen::fixedSpeechWidth(80),
+                                        line%2&&line!=21?3:4,0,int(cue));
                 dispute=(dispute+1)%int(std::size(cycle));
             }
         }
@@ -287,7 +306,7 @@ struct Show {
         case Phase::EchoPause:
             // LS 202 termina al imprimir la segunda línea, sin esperar a que desaparezca.
             if(ticks==4*cycle){
-                echo.say(Voice::Other,script.at(echo2).front());
+                echo.sayWrapped(Voice::Other,script.at(echo2).front(),prologue::smallFont,Screen::fixedSpeechWidth(160));
                 change(Phase::Prepare);
             }
             break;
@@ -402,15 +421,14 @@ struct Show {
             hero.render(screen,0,scene.actorScale(area,hero.pos.y),area.depth,who==1);
         }
         if(alfredoInFront)left.render(screen,0,255,false);
-        // LS 202 imprime la respuesta del eco con el narrador 255. LS 205 y
-        // el arranque de LS 207 fijan también la posición en pantalla.
+        // LS 202 imprime la respuesta del eco con el narrador 255.
         if(!echo.empty())screen.fixedSpeech(echo.current().text,160,8,15);
         if(who){
-            Point foot=who==3?alfredo.pos:who==4?bill.pos:phase==Phase::Pay?airborne.pos:hero.pos;
-            bool arguing=phase==Phase::Interrupt||phase==Phase::Enter;
+            Point foot=who==3?alfredo.pos:who==4?bill.pos:hero.pos;
+            Point pos=fixed(Cue(line->cue),who);
             int ink=who==3?13:who==4?10:15;
-            if(arguing)screen.fixedSpeech(current.current().text,80,30,ink);
-            else screen.actorSpeech(current.current().text,foot,ink);
+            if(pos.x)screen.fixedSpeech(line->text,pos.x,pos.y,ink);
+            else screen.actorSpeech(line->text,foot,ink);
         }
     }
 };

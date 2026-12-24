@@ -1,5 +1,6 @@
 from pathlib import Path
 from PIL import Image
+from tipografia import speech_pattern
 import io,json
 from time import monotonic
 from playwright.sync_api import sync_playwright
@@ -10,9 +11,9 @@ glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
 
 def label(key,x,y,color):
     line=lines[key][0]
-    if x is None:
-        width=sum(glyphs[ch]['w'] for ch in line)
-        x=max(3,min(289-width//2,317-width))
+    if color==13:
+        pixels=speech_pattern(line,min(240,max(80,x)),max(1,y-80))
+        return {p:palette[color if value==1 else 0] for p,value in pixels.items()}
     expected={}
     with Image.open(root/'assets/fonts/1.png') as atlas:
         for ch in line:
@@ -94,7 +95,7 @@ with sync_playwright() as pw:
     wait(30)
     snap('shop-entry')
     # LS 212 con semilla 30 elige el quinto comentario, sin abrir el menú.
-    visible('shop-idle',label('buy',None,72,13),26)
+    visible('shop-idle',label('buy',289,135,13),26)
     assert save(30)[9]=='378'
     press('p');click(143,60)
     taken=wait(30,lambda d:d[164]=='1')
@@ -114,7 +115,7 @@ with sync_playwright() as pw:
     state=wait(30,lambda d:d[9]=='303' and d[165]=='1')
     snap('shop-paid')
     give()
-    visible('shop-refund',label('returnShovel',None,72,13))
+    visible('shop-refund',label('returnShovel',289,135,13))
     press('Escape')
     after=wait(30)
     assert after[9]==state[9] and after[164:166]==['1','1'],after

@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_lines, speech_pattern
 
 root=Path(__file__).resolve().parents[1]
 palette=json.loads((root/'assets/palettes/0096.json').read_bytes())
@@ -15,11 +16,9 @@ def check_greeting(page):
     """Compara la tinta del texto en el lienzo con la fuente editable."""
     speech = json.loads((root/'game/dialogues/mirador.json').read_bytes())
     colors = json.loads((root/'assets/palettes/0038.json').read_bytes())
-    font = json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
-    atlas = Image.open(root/'assets/fonts/1.png')
     canvas = page.locator('canvas')
-    # Longitudes anteriores al espacio sustituido por CR en LS 203.
-    breaks = {13: 32, 14: 40, 22: 25}
+    # Filas partidas por A422 en la fuente 2, verificadas con el guion.
+    breaks = {2: 2, 4: 2, 13: 2, 14: 3, 22: 3}
     number = 0
     for i, pages in enumerate(speech):
         hero = i in (0, 2, 4, 7, 9, 11)
@@ -27,35 +26,24 @@ def check_greeting(page):
         color = tuple(bytes.fromhex(colors[15 if hero else 7]))
         for text in pages:
             number += 1
-            split = breaks.get(number)
-            rows = [text] if split is None else [text[:split], text[split+1:]]
-            pixels = []
-            y = 16 + 106 - 80
-            for row in rows:
-                width = sum(font[c]['w'] for c in row)
-                x = center - (width + 1)//2
-                for c in row:
-                    g = font[c]
-                    for v in range(g['h']):
-                        for u in range(g['w']):
-                            if atlas.getpixel((g['u']+u, g['v']+v)):
-                                pixels.append((x+g['x']+u, y+g['y']+v))
-                    x += g['w']
-                y += 8
+            rows = list(speech_lines(text, 2*min(center,318-center)))
+            assert len(rows) == breaks.get(number, 1), (number, rows)
+            # SetScreen(0,144) y Var de altura -80, incluso durante la presentación.
+            pixels = speech_pattern(text, center, 26)
             assert pixels
             deadline = monotonic() + (14 if number == 1 else 6)
             while monotonic() < deadline:
                 with Image.open(BytesIO(canvas.screenshot())) as raw:
                     frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
                 image = frame.load()
-                if all(image[p] == color for p in pixels):
+                if all(image[p] == (color if ink == 1 else (0,0,0)) for p, ink in pixels.items()):
                     break
             else:
                 frame.save(root/'build'/f'mirador-{number}-error.png')
                 raise AssertionError((number, rows))
             page.keyboard.press('Enter')
     assert number == 25
-    print('OK 25 páginas del saludo y tres saltos de línea en el lienzo')
+    print('OK 25 páginas del saludo, cinco con varias filas y siete saltos de línea en el lienzo')
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

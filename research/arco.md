@@ -31,6 +31,8 @@ La marca 551 también se activa en la taberna. En [SC 59 de la sala 28](cocinero
 
 La pregunta inicial sobre el saqueo permite negarse (02D3–0327) o continuar. Al llegar a la reserva se puede pedir una explicación, afirmar que ya se tiene o admitir que falta. Tras la explicación se vuelve a las dos últimas opciones (051D → 03AB). Si se afirma que existe una reserva, el encargado pide el nombre (052A). Dar el nombre real, escoger el primero de la lista o alegar que figura bajo Shinetop conduce a la misma propuesta que admitir la falta de reserva (076E).
 
+[El cotejo del pueblo](fidelidad/pueblo.md) comprueba en `captions()` las 31 páginas del encargado y las 13 elecciones del protagonista al repetirlas en voz alta. La marcha original de OC 445 termina en (413,110), la cámara empieza en 368 o más y ambas voces quedan en (80,30). La fuente 2 y su contorno coinciden en posición, color, cantidad y firma de los píxeles y en el contador de cada página. El menú usa la fuente 1. Para el nombre real, LS 204 en 0681 espera 60 unidades antes de 0685. Se midieron 11 ciclos completos, equivalentes a 33 pasos a partir del final de la réplica. Se corrigió el contador que arrancaba un paso antes y esperaba 30.
+
 El original propone **las dos** en 07AA y, si el jugador acepta, anota **las dos y media** en 08B2. El recordatorio de 001E mantiene esta segunda hora. Al rechazar la oferta se conserva la fase de solicitud de reserva.
 
 El salto de la secuencia (0014–0016) y la despedida inicial (0945) confluyen en 094C. El cierre común de 095D–0982 retira las opciones, espera el mensaje, devuelve el control y ordena caminar a (479,111). La reserva no abre el paso a la mansión.
@@ -42,3 +44,5 @@ El salto de la secuencia (0014–0016) y la despedida inicial (0945) confluyen e
 [Reservation](../game/dialogues/reserva.hpp) usa tres marcas para los bits 551, 552 y 553 y toma las frases de [callejon.json](../game/dialogues/callejon.json). La [partida](../game/partida.hpp) conserva el progreso con la etiqueta `RESERVE` y bloquea el guardado durante el cruce y la conversación.
 
 La [prueba de panorámicas](panoramas.py) coteja 1.120 ciclos del cruce. Las posiciones de inicio inyectadas aíslan la marcha y la cámara de la conversación con el encargado. No permiten contrastar el gesto ni el salto de diálogo en cada fase.
+
+[La prueba web del arco](../tests/arco.py) comprueba ambos sentidos antes de completar las pruebas. Luego carga una partida preparada con las tres pruebas superadas y contrasta el saludo y la primera respuesta en (80,30), incluidos los contornos. Guarda ambas imágenes en `build/arco-reserve008F.png` y `build/arco-reserve011E.png`. [La prueba nativa de pueblo](../tests/pueblo.cpp) verifica la despedida, las marcas, el guardado y la restauración.

@@ -10,6 +10,7 @@ Desde la raíz, sustituir las rutas de los dos ejecutables por las del equipo. L
 
 ```powershell
 build/isla-windows-x64/Release/prueba_pueblo.exe
+build/isla-windows-x64/Release/prueba_stan.exe
 python -B research/comercio.py build/isla-windows-x64/Release/prueba_pueblo.exe
 python -B research/camara_actor.py --anchas build/seguimiento.exe
 python -B research/tienda.py --check
@@ -78,6 +79,16 @@ En Web 1.2.1, [salida_tienda.py](../../tests/salida_tienda.py) prepara 70 doblon
 
 **Comparación directa y límite.** `check_gifts` ejecuta en SC 56 los dos umbrales de entrega con las seis cuentas de 0 a 5 y comprueba la puesta a cero en OC 329. Ejecuta OC 800 con tres valores de Var[276] y el bit 453 a cero. La ruta de OC 872 a EN 83 confirma la condición al zarpar. LS 200 y SC 119 no modifican esas variables. En LS 203 inyecta los cinco objetos en cada una de las dos ramas, antes y después de la promesa, y comprueba a qué respuesta o llamada conducen. No reproduce cada entrega en una partida histórica que conserve los contadores, las clases y todos los propietarios entre capítulos.
 
+### Precio de las luces de Stan
+
+**Coincidencia directa con el estado inicial.** En [`check_extras`](../comercio.py), Var[208] vale cero al cargar la imagen local. En SC 56, los 54 despachos de 01C4 a 0234 escriben 450 en los índices 1 a 7. El diálogo recorre del 0 al 6. La sonda ejecuta las instrucciones de quitar (3199), reponer (2F97) y avanzar de opción (31CD–31D9). Al quitar los siete extras la oferta queda sucesivamente en 10.000, 9.550, 9.100, 8.650, 8.200, 7.750 y 7.300 doblones. Al incluir las luces sigue en 7.300 y al incluir los otros seis vuelve a 10.000. Las siete rebajas coinciden con la traza de `prueba_pueblo --comercio`. [La prueba de Stan](../../tests/stan.cpp) recorre las 128 combinaciones dos veces y vuelve a incluir todos los extras.
+
+**Límite.** El cero procede de la memoria inicial. Al escribir 137 como control antes de 01C4, SC 56 conserva ese valor y descuenta 137 al quitar las luces. La sonda elige las acciones directamente y no carga una partida histórica que haya podido modificar Var[208] con anterioridad. El control inyectado no demuestra que esa situación sea alcanzable en partida. El [letrero de la puerta](#159--astillero) es otra comprobación.
+
+### Impresiones en blanco de SC 56
+
+**Comparación directa.** `python -B research/fuentes_comercio.py` dibuja el saludo de Stan (002D) y ejecuta por separado cada impresión de un espacio (00FA, 0493 y 3E6C). En las tres se borran los 382 píxeles previos y la máscara queda vacía. El contador interno conserva 63 unidades. El siguiente despacho corresponde a mover a Guybrush (00FF), mover a Stan (0498) o animar a Guybrush (3E71). Ninguna de las tres instrucciones siguientes espera el mensaje. Los retardos de 30 unidades en 0114 y 04AF aparecen después del cambio de posición. La [sonda](../fuentes_comercio.py) verifica el borrado en un fondo uniforme y los destinos inmediatos, sin cronometrar el salto completo de la escena.
+
 ## 139 · Puente
 
 **Corregido y probado.** [Secuencia y direcciones](../puente.md). `check_orders` ejecuta LS 202 con cinco pares de parámetros hasta la transferencia a SC 2. Usar con el repelente conserva el verbo en los dos órdenes. Con el arenque se convierte en Dar al duende. Usar el duende solo se resuelve como un ofrecimiento fallido. La inversión de los argumentos a nivel de guion no implica que la interfaz ofrezca siempre dos casillas.
@@ -85,6 +96,10 @@ En Web 1.2.1, [salida_tienda.py](../../tests/salida_tienda.py) prepara 70 doblon
 `check_toll` ejecuta el temporizador de los 16 caracteres del aviso. Da 108 unidades, 18 ciclos y 54 pasos a velocidad normal. Los cuatro plazos de LS 203 miden 123, 153, 183 y 213 pasos. La prueba abre las áreas 1 y 2 y compara los 28 ciclos de marcha hasta el camino 636. Las acciones 8–14 de LS 205 duran 225 pasos. Las siete acciones y las dos anteriores suman 113 ciclos de muestra y 580 pares de capa e imagen del traje 20. Coinciden con las celdas entregadas al dibujante original. Los giros de salida ocupan 60 pasos.
 
 **Límite.** La comparación se hace antes de pintar y omite la espera voluntaria de la voz entre las acciones 6 y 7. Se comprueban las capas activas, la orientación, el temporizador y la cadencia. No se dispone de una captura continua de los píxeles finales de la cara con la voz y el texto simultáneos.
+
+### Saldo exacto del entrenamiento
+
+**Coincidencia directa.** [`check_training`](../comercio.py) ejecuta SC 57, de 0A5D a 0AAC, con cuatro saldos preparados. Con 29 y 30 doblones el menú conserva su fila y tecla en 145 y 49. Con 31 y 60 pasa a 153 y 50 tras crear la opción de pagar. SC 57 llama a OC 497 en 0BC7 con el verbo 250 y los importes 0 y 30. La sonda pasa esos operandos a OC 497 y ejecuta la cuenta en 006A–007E. Quedan 1 y 30 doblones. El ensayo se limita a la condición y el cálculo, sin simular la selección ni el dibujo de la opción. [La prueba nativa de pueblo](../../tests/pueblo.cpp) comprueba por separado la ausencia de esa opción con 30 y el momento del cobro con 31.
 
 ## 143 · Seguimiento del tendero
 
@@ -166,3 +181,40 @@ Se ensayan las seis permutaciones de SC 23, LS 206 y LS 201 con 0 a 9 ranuras an
 ## Selector de entrega
 
 **R37. Activación reproducida con una orden preparada.** Ejecutar `python -B research/entrega.py`, `python -B research/selector_entrega.py` y `python -B research/ordenes_dos.py`. [Los tres controles](../entrega.md#activación-del-selector-10) separan las referencias de los listados, la selección real de SC 2 y los cuatro tiempos de SC 10. Las dos entregas preparadas de 333 alcanzan SC 10 a 31 y 40 píxeles. En cambio, cuatro clics de la carpa seleccionan LS 200 y sus ramas de aceptación y rechazo. El intérprete asigna 93 en cinco visitas de Herman y 202 para el mono. Al reinicializar al actor o retirar la clase desaparece la rama de entrega. No se encontró una partida ordinaria que ejecute SC 10 en estas rutas. Las pruebas del motor para el gesto y el cambio de dueño se describen en [órdenes](ordenes.md#r37-dar-un-objeto).
+
+## Fuentes de voz y de menú
+
+**Comparación directa.** `python -B research/fuentes_comercio.py` ejecuta la inicialización de los actores y las instrucciones originales de SC 1, SC 7 y SC 17. [La sonda](../fuentes_comercio.py) carga las cuatro fuentes de disco. No asigna de antemano una fuente al diálogo. Al entrar en ACAA registra el byte 563F de cada glifo. La inicialización 0AD0 deja 3DB4 + actor en cero. A37D copia la fuente del mensaje y usa la del actor si tiene una propia. Como control positivo se fuerza 3 en el tendero para una única frase y se obtiene 3 en los trece glifos.
+
+En SC 17(5), 00C7–0151, los nueve verbos 120–128 nacen con 1 en 5980 + ranura. La fuente general vuelve a 2. B5EF conserva la 1 al dibujar cada opción. El segundo juego de opciones de SC 17 y el verbo Abrir de SC 22 se dibujan igualmente en 1.
+
+| Sala y guion | Interlocutor, fuente 2 | Opción, fuente 1 | Guybrush, fuente 2 |
+|---|---:|---:|---:|
+| 30 LS 211 | 002D · 13 | 0068 · 28 | 0404 · 34 |
+| 35 LS 218 | 005C · 35 | 0130 · 20 | 0674 · 44 |
+| 59 SC 56 | 002D · 8 | 0571 · 37 | 227B · 8 |
+| 37 SC 60 | 0046 · 5 | 0426 · 30 | 00FD · 3 |
+| 35 LS 216 | 0565 · 38 | 0041 · 55 | 1AA7 · 49 |
+| 28 LS 220 | 0035 · 57 | 02EF · 24 | sin muestra |
+
+Cada celda indica la dirección hexadecimal y el número de glifos de la primera página. Las frases y las opciones se ejecutan por separado, con el actor en (160,122). LS 216 fija la posición en (110,40) y LS 220 en (140,40). Se conservan las tintas de los seis interlocutores, 13, 12, 13, 12, 10 y 14 en el orden de la tabla. Se omite la animación de boca. Las cifras no describen una ruta única de conversación.
+
+**Correcciones y prueba del motor.** En el [ensayo nativo de comercio](../../tests/ruta_comercio.hpp), `checkTradeSpeech` verifica el recuento tras partir las frases según la posición. Se ejecuta con el argumento `--comercio` de la prueba de pueblo. El centro de cada actor se limita a 80–240. Cada espacio sustituido por un salto desaparece del reloj. La columna de tiempo refleja las unidades leídas en 5978 del original a velocidad ordinaria.
+
+| Escena | Centro | Glifos tras el ajuste | Contador | Píxeles con contorno |
+|---|---:|---:|---:|---:|
+| Tienda, LS 212 en 0147 | 240 | 26 | 138 | 1.049 |
+| Regreso, LS 207 en 00DD | 240 | 58 | 234 | 2.322 |
+| Vendedor de mapas, LS 218 en 03AF | 240 | 43 | 189 | 1.802 |
+| Stan, SC 56 en 012A | 240 | 33 | 159 | 1.352 |
+| Meathook, LS 207 en 0079 | 80 | 28 | 144 | 1.217 |
+| Meathook, LS 205 en 00BB | 100 | 33 | 159 | 1.387 |
+| Meathook, misma frase junto a la manija | 139 | 34 | 162 | 1.387 |
+
+**Comparación directa de píxeles.** Con [marcha_sala.cpp](../../tests/marcha_sala.cpp) compilado con la cabecera de recursos, ejecutar `python -B research/fuentes_comercio.py build/marcha_sala.exe`. Las siete muestras de la tabla ejecutan las instrucciones originales de impresión. La sonda comprueba la máscara de 40 × 144 bytes contra la superficie VGA y entrega al motor el texto de disco anterior al ajuste, los pies del actor, la cámara y la tinta. Coinciden los 10.516 píxeles de los siete mensajes, incluidos los contornos. El último caso ilustra cómo la misma frase tarda tres unidades más cuando cabe en una sola fila.
+
+[La máquina de grog](../astillero.md#ls-200) emplea 2 con alineación izquierda y colores 4, 12 y 4. En [la casa](../meathook.md#panel-especial), LS 205 en 002A coloca el graznido del loro en (370 − cámara, 67), color 10. SC 60 en 12DE y 184D centra los saludos de la calavera en la X de Meathook, a 80 píxeles sobre sus pies, con color 7. Las seis impresiones pertenecen al actor 255. La prueba nativa coteja su posición, tinta y contorno y comprueba que las dos últimas se emiten al saludar y al despedirse. Como control adicional, LS 201 en 0039 de la calle baja usa (312 − cámara, 70), color 10 y la misma fuente 2. Para estas siete impresiones fijas, los 2.716 píxeles de la [plantilla web](../../tests/tipografia.py) coinciden con la operación VGA. Se trata de una comparación con la plantilla de prueba, sin ejecutar el navegador.
+
+**Excepciones y alcance.** Se cotejan en disco 66 instrucciones `InitCharset` del listado, 8 para la fuente 1, 36 para la 2, una para la 3 y 21 para la 4. También se ejecutan muestras concretas. El mapa, la receta, el aviso de los perros y la mención a Spiffy usan 1. Las dos opciones invertidas de la carpa en LS 207 usan 3 y en 102B vuelve la 2. Las cartelas de cambio de escena, el mugido del yak y muestras de títulos y créditos usan 4. La prueba sustituye el gestor de memoria de las etiquetas y omite la limpieza previa del menú y su resaltado. En las catorce muestras de píxeles conserva la escritura VGA y la máscara, omitiendo la selección de superficie y el aviso de región sucia. En las demás intercepta los glifos antes de escribir en vídeo. El inventario de instrucciones literales no demuestra que todos esos textos se alcancen en una partida.
+
+**Pruebas funcionales en navegador.** Con la Web 1.3.0 en 8138, los guiones [tienda](../../tests/tienda.py), [salida del local](../../tests/salida_tienda.py), [campanilla](../../tests/campanilla.py), [pasos de Stan](../../tests/pasos_stan.py) y [Meathook](../../tests/meathook.py) verifican tinta y contorno de las voces. En la tienda se conserva el comentario al guardar y volver a cargar, y al devolver ambos artículos reaparece el menú. [Camisetas](../../tests/camisetas.py) comprueba las respuestas de la bodega, el color 3 de la orden previa y la lectura de mapa y receta en fuente 1. También pasaron [sugerencias](../../tests/sugerencias.py), [luces](../../tests/luces_stan.py) y [atajo](../../tests/atajo.py). Se reproducen desde la raíz con `python -B tests/nombre.py` usando el archivo de cada enlace. Estas rutas verifican la web y son independientes de las comparaciones de memoria VGA.

@@ -2,7 +2,7 @@
 
 [Vuelo de la llave, registro de objetos y acceso a la raíz](fidelidad/finales.md#barco-fantasma-bob-y-herman). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
 
-Evidencias del hito 43. El juego distingue la visita jugable (72) de la cinemática (identificador interno 272). Las frases de alarma se alternan de forma determinista. Los tiempos y gestos son aproximados.
+Evidencias del hito 43. El juego distingue la visita jugable (72) de la cinemática (identificador interno 272). La revisión del camarote reemplaza la alternancia de las alarmas por los dos sorteos de LS 201. [La ronda y la alarma](#ronda-y-alarma) indican qué tiempos, posiciones y estados se contrastaron.
 
 [Las pruebas de los pasadizos y la escalera](fidelidad/finales.md#mensajes-del-laberinto-y-del-barco) comprueban los verbos de 760, 761 y 782, las posiciones y las tres descripciones de los pollos en la bodega.
 
@@ -31,3 +31,24 @@ El motor retiraba al actor y dejaba el fondo inicial. Ahora [el dibujo](../game/
 - LF_0071/RO/OC_0749, 0033–0052 entrega las herramientas. La imagen de 749 representa el soporte vacío. Las herramientas visibles están integradas en el fondo. tests/iman.py contrasta la densidad de píxeles azules antes y después de la recogida.
 - En LF_0075/RO/OC_0781, 015A se requieren las herramientas. La escena suspende LS_0202, ejecuta LS_0200 y abre el cajón. Mirar dentro transfiere el objeto 783. La [prueba de bodega](fidelidad/sonidos.md#r105--barco-fantasma) verifica el ritmo de los efectos 54–56, la apertura con el 2 y el tema 53. El rango del sorteo excluye 57.
 - En el guardado, MAGNET conserva llave, desbloqueo, apertura, estado de la rata y manteca. BRIG conserva el primer chirrido, engrase, puerta derecha, herramientas, cajón y raíz. Un archivo anterior que no incluya estas colas permanece legible en las salas que existían entonces.
+
+## Voces del camarote y de la cubierta
+
+El [contraste de los mensajes](fidelidad/finales.md#mensajes-del-laberinto-y-del-barco) verifica las ocho frases de LS 201 en la sala 72 y los siete chirridos y la réplica de OC 803 en la cubierta. Se miden por separado el reloj y la tinta de la copia VGA.
+
+## Ronda y alarma
+
+[La sonda](ronda_fantasma.py) ejecuta el planificador de la copia VGA, incluidos los retardos, los sorteos y las condiciones de espera. Aísla las órdenes de marcha y texto, ejecuta las rutinas B81C y A422 y comunica al planificador el fin de cada orden. Las [muestras del motor](muestras_cuevas.cpp) avanzan desde el mismo estado cada tres pasos. Para reproducirlas, [compilar la sonda](fidelidad/finales.md#cómo-repetir-las-mediciones) y ejecutar `python -B research/ronda_fantasma.py build/cuevas.exe`.
+
+| Tramo | Resultado comparado |
+|---|---|
+| Sala 72, LS 201, entrada en 001E | Guybrush parte de (179,116) de cara a la izquierda. Regresa a (250,116). La primera frase comienza en el paso 9. La orden del capitán se lanza en el paso 15 y recorre (121,116) a (175,116) en siete ciclos. Tras el final de las marchas y el texto hay 33 pasos de pausa. El segundo sorteo coincide con la orden de volver, que consume siete ciclos. Dos ciclos después termina la escena. El mensaje sigue visible hasta terminar su lectura. |
+| Sala 72, 0033 y 0136 | Se preparan 16 pares de registros iniciales distintos. Al ejecutar los sorteos se obtienen las 16 parejas de frases. Coinciden los dos registros actualizados, el mensaje activo, las dos posiciones, las orientaciones y el estado de la escena en 1.084 muestras. En Isla los sorteos usan el mismo estado que el laberinto. |
+| Sala 77, OC 803 desde 0066 | Los textos de la puerta ocupan los 81 primeros pasos. La respuesta se fija en (131,56) con la cámara a 160. El actor 6 va de (291,136) a (410,136) y de ahí a (421,113). La clase 150 permite conservar este destino al resolver AC42, aunque el suelo daría (419,115). Llega al paso 168, espera 18 y vuelve por el mismo punto intermedio. Al paso 267 termina la ronda y se activa el bit 317. Coinciden 90 muestras de texto activo, posición, orientación, estado de 802 y fin de la ronda. |
+| Sala 77, LS 206 | La acción 6 dura 93 pasos y la 7 dura 27. Coinciden el número de acción y su antigüedad en 81 muestras desde 0 hasta 240. La ronda suspende este ciclo y al volver el marinero se reinicia la acción 6. |
+
+En el motor propio, [la prueba de partida](../tests/debug.cpp) intenta guardar durante la retirada, la vuelta del capitán y la ronda. Las tres situaciones lo impiden. Al término de cada escena se carga la partida y se verifican los registros aleatorios, la ausencia de la llave en el inventario tras la alarma y el aviso de puerta chirriante sin abrirla. El píxel (444,90) corresponde a la imagen 802 en el paso 168 y vuelve al fondo en el 186. El recorrido comprueba también que se puede engrasar la puerta y pasar al calabozo después de la carga.
+
+En [la prueba web](../tests/iman.py), el mismo punto corresponde a (284,90) de pantalla. Se coteja con el objeto 802 y después con el fondo de la sala. El valor RGB cambia de (0,0,0) a (0,4,24) mientras los verbos siguen ocultos. La prueba espera a que se vean de nuevo para aplicar la manteca y continuar hasta recuperar la raíz. Es una comprobación funcional del cambio de estado en Chromium. Los tiempos se miden en el ensayo de la copia y el motor nativo.
+
+El cotejo de la copia comienza al ordenarse la retirada y al imprimirse el primer chirrido. No mide la fracción de ciclo entre un clic y el comienzo de esos guiones. Los trajes y el sombreado de la escena completa no se comparan aquí. Los 16 estados controlados describen las alternativas posibles sin predecir la pareja que aparecería en una partida histórica.

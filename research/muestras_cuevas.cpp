@@ -93,11 +93,12 @@ static void magnet(){
     Location room=Location::CaptainRoom;
     Dialogue text;
     MagnetPuzzle puzzle;
+    isla::ScriptRandom random;
     puzzle.finish(hero,room,759,Verb::Use,800,text);
     for(int t=0;t<=63;++t){
         auto pos=puzzle.keyPosition();
         std::cout<<puzzle.key<<' '<<pos.x<<' '<<pos.y<<'\n';
-        puzzle.step(hero,text);
+        puzzle.step(hero,text,random);
     }
 }
 
@@ -306,6 +307,84 @@ static void sinking(){
 
 // Dos dibujos idénticos salvo el mensaje. La sonda coloca sobre el segundo
 // los píxeles de A422 y compara también los que deberían quedar despejados.
+static int lineId(const Dialogue& text,const char* key){
+    if(text.empty())return 0;
+    const auto& pages=lines.at(key);
+    auto found=std::find(pages.begin(),pages.end(),text.current().text);
+    return found==pages.end()?-1:1+int(found-pages.begin());
+}
+
+static bool patrol(){
+    Landing visit;
+    auto& deck=visit.atlas.ghosts;
+    Actor hero{guybrush,{419,115},Right};
+    auto room=Location::GhostDeck;
+    visit.pending=803;
+    visit.order=Verb::Open;
+    visit.finish(hero,room);
+    for(int tick=0;tick<600;++tick){
+        if(tick%3==0)
+            std::cout<<tick<<' '<<deck.guard.pos.x<<' '<<deck.guard.pos.y<<' '
+                     <<deck.guard.facing<<' '<<deck.ajar()<<' '<<lineId(visit.text,"brig803")
+                     <<' '<<deck.squeaked<<'\n';
+        if(!deck.busy())return tick%3==0&&deck.squeaked&&!deck.rightOpen&&visit.text.empty();
+        visit.step(hero,room);
+    }
+    return false;
+}
+
+static bool deckIdle(){
+    Actor hero{guybrush,{419,115},Right};
+    auto room=Location::GhostDeck;
+    GhostVisit deck;
+    Dialogue text;
+    for(int tick=0;tick<=240;++tick){
+        if(tick%3==0){
+            auto guard=deck.restingGuard();
+            std::cout<<tick<<' '<<guard.pose<<' '<<guard.tick/5<<'\n';
+        }
+        if(deck.step(hero,room,true,text))return false;
+    }
+    return true;
+}
+
+static bool cabinAlarm(){
+    Landing visit;
+    auto& random=visit.atlas.caves.random;
+    auto& magnet=visit.atlas.magnet;
+    Actor hero{guybrush,{179,116},Left};
+    auto room=Location::CaptainRoom;
+    if(!(std::cin>>random.first>>random.second)||!magnet.interrupt(hero,room,visit.text))return false;
+    for(int tick=0;tick<600;++tick){
+        if(tick%3==0)
+            std::cout<<tick<<' '<<hero.pos.x<<' '<<hero.pos.y<<' '<<hero.facing<<' '
+                     <<magnet.captain.pos.x<<' '<<magnet.captain.pos.y<<' '<<magnet.captain.facing<<' '
+                     <<lineId(visit.text,"captainRoom201")<<' '<<magnet.busy()<<' '
+                     <<random.first<<' '<<random.second<<'\n';
+        if(!magnet.busy()&&visit.text.empty())return tick%3==0;
+        visit.step(hero,room);
+    }
+    return false;
+}
+
+static bool squeak(){
+    Landing visit;
+    Actor hero{guybrush,{421,113},Right};
+    auto room=Location::GhostDeck;
+    visit.pending=803;
+    visit.order=Verb::Open;
+    visit.finish(hero,room);
+    for(const auto& line:lines.at("brig803")){
+        visit.measureSpeech(hero,room);
+        if(visit.text.empty()||visit.text.current().text!=line)return false;
+        int duration=visit.text.current().duration;
+        std::cout<<duration<<' ';
+        for(int tick=0;tick<duration;++tick)visit.text.step();
+    }
+    std::cout<<'\n';
+    return visit.text.empty();
+}
+
 static bool speech(){
     int room,who,index,count;
     Point feet;
@@ -313,14 +392,30 @@ static bool speech(){
     if(!(std::cin>>room>>who>>feet.x>>feet.y>>key>>index>>count))return false;
     auto line=lines.at(key).at(index);
     auto draw=[&](std::u32string value){
-        auto screen=std::make_unique<Screen>(dock::scene.colors,dock::scene.mask,font);
-        Actor hero{guybrush,who==6?Point{124,98}:feet,Right};
+        auto screen=std::make_unique<Screen>(dock::scene.colors,dock::scene.mask,font,prologue::smallFont,9);
+        Point player=room==77?Point{421,113}:room==72?Point{250,116}:who==6?Point{124,98}:feet;
+        Actor hero{guybrush,player,Right};
         Dialogue d;
         d.say(who?Voice::Other:Voice::Player,std::move(value),who);
         Actions actions;
         if(room==39){
             Catacombs maze;maze.left=4;maze.right=15;maze.side=0;maze.rebuild();
             maze.draw(*screen,Location::Maze,hero,actions,d,0,false,{});
+        }else if(room==77){
+            GhostVisit deck;deck.startPatrol();
+            deck.draw(*screen,hero,actions,d,0);
+        }else if(room==72){
+            MagnetPuzzle cabin;
+            cabin.phase=index<4?MagnetPuzzle::Search:MagnetPuzzle::Return;
+            cabin.captain.pos={144,116}; // Movimiento posterior al inicio del texto.
+            cabin.draw(*screen,Location::CaptainRoom,hero,actions,d,0,false,{},{});
+        }else if(room==86){
+            NavigatorTalk nav;
+            nav.portrait=true;
+            nav.draw(*screen,actions,d);
+        }else if(room==70&&who==255){
+            Catacombs caves;
+            caves.draw(*screen,Location::Cliff,hero,actions,d,0,false,{});
         }else if(room==73||room==75){
             FeatherPuzzle cargo;
             cargo.draw(*screen,Location(room),hero,actions,d,0,false,{},{});
@@ -348,6 +443,10 @@ int main(){
     while(std::cin>>action){
         if(action=="detail"){if(!detail())std::cout<<"invalid\n";}
         else if(action=="speech"){if(!speech())return 2;}
+        else if(action=="squeak"){if(!squeak())return 2;}
+        else if(action=="patrol"){if(!patrol())return 2;}
+        else if(action=="deckIdle"){if(!deckIdle())return 2;}
+        else if(action=="cabin"){if(!cabinAlarm())return 2;}
         else if(action=="gaze")portrait();
         else if(action=="handover")handover();
         else if(action=="lights")lights();

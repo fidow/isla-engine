@@ -16,10 +16,18 @@ from reloj_tesoro import measure
 from texto_actores import reference as text_reference
 
 
-def final_line(records):
-    # Solo la segunda fila de esta frase llega al sector comparado.
+# PC de la frase, siguiente orden y ciclos anteriores sin texto. En 011B
+# se intercalan cinco cesiones antes de levantar la camiseta en 0120.
+SPEECH = ((0xe, 0x35, 1), (0x9f, 0xc4, 1), (0xcc, 0xd7, 1), (0xde, 0xf4, 1),
+          (0xf4, 0x120, 6), (0x134, 0x176, 1))
+
+
+def spoken_lines(records):
     script = records[64, 'LS_0200'][2][7:]
-    yield 395, 140, 176, 15, script[0x136:0x16b]
+    for start, _, _ in SPEECH:
+        require(script[start:start+2] == b'\xd8\x0f', hex(start))
+        x, y = (392, 108) if start == 0xe else (395, 140)
+        yield x, y, 176, 15, script[start+2:script.index(0,start+2)]
 
 
 def scenery():
@@ -70,7 +78,18 @@ def reference(times):
     word(0x7742, 11)
     cpu.mem_write(vm.DS+0x557a, bytes([255])*16)
     rooms = list(scenery())
-    ink = next(text_reference(final_line))[-1]
+    # La introducción no alcanza la zona de tierra. Cotejar también sus
+    # píxeles y el resto de páginas con la plantilla de la prueba web.
+    sys.path.append(str(ROOT/'tests'))
+    from tipografia import speech_pattern
+    captions = []
+    for (a, b, wait), result in zip(SPEECH, text_reference(spoken_lines, face=2), strict=True):
+        x, y, camera, ink, raw, _, pixels = result
+        pattern = speech_pattern(raw.decode('cp850'), x-camera, y-80)
+        require({j*320+i: ink if c == 1 else 0 for (i,j), c in pattern.items()} == pixels,
+                ('texto del tesoro', hex(a)))
+        captions.append((times[a], times[b]-wait, pixels))
+    print(len(captions), 'frases,', sum(len(p) for _,_,p in captions), 'píxeles con contorno')
     poses = {times[pc]: pose for pc, pose in [(0x35,6),(0x40,2),(0x176,6),(0x181,2),
                                               (0x1ee,9),(0x1f4,8),(0x202,7)]}
     pans = {times[pc]: target for pc, target in [(0x48,0),(0x8a,176),(0x189,0),(0x1ee,176)]}
@@ -120,9 +139,10 @@ def reference(times):
         cpu.reg_write(UC_X86_REG_SS, 0x3000)
         require(cpu.mem_read(vm.DS+0x7708, 1)[0] == int(hole), ('plano', cycle))
         frame.frombytes(bytes(cpu.mem_read(0x50006+left, 320*144)))
-        if times[0x134] <= cycle < times[0x176]-1:
-            for index, color in ink.items():
-                frame.putpixel((index % 320, index // 320), color)
+        for start, stop, ink in captions:
+            if start <= cycle < stop:
+                for index, color in ink.items():
+                    frame.putpixel((index % 320, index // 320), color)
         width = max(0, min(96, left+320-352))
         area = frame.crop((352-left, 70, 352-left+width, 144)).convert('RGB')
         yield cycle, left, area

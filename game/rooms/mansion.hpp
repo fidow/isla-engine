@@ -222,7 +222,7 @@ struct Estate {
         if(raided)screen.tile(foyer::img885,{248,32},0);
         if(vase||vaseGone)screen.tile(foyer::img630,{208,64},0);
     }
-    void overlay(Screen& screen)const{
+    void overlay(Screen& screen,Point hero)const{
         if(phase==Phase::Notice||(phase==Phase::Feed&&tick>=noticeAt)){
             screen.tile(notice,{56,8},0);
             if(phase==Phase::Feed)return;
@@ -232,8 +232,8 @@ struct Estate {
                 screen.label(text,{x,row.y},row.ink);
             }
         }else if(phase==Phase::Bark){
-            if(tick<firstBark)screen.speech(lines.at("bark").front(),200,78,15);
-            else screen.speech(lines.at("answer").front(),answerPosition.x,answerPosition.y,answerInk);
+            if(tick<firstBark)screen.actorSpeech(lines.at("bark").front(),hero,15);
+            else screen.fixedSpeech(lines.at("answer").front(),answerPosition.x,answerPosition.y,answerInk);
         }
     }
 };

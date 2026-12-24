@@ -129,8 +129,7 @@ struct Encounter {
         }
         return -1;
     }
-    void drawMap(Screen& screen,Point cursor)const{
-        int hovered=hit(cursor);
+    void drawMap(Screen& screen)const{
         for(int i=0;i<count;++i){
             const auto& t=walkers[i];
             if(t.wait)continue;
@@ -140,14 +139,22 @@ struct Encounter {
             colors[4]=Byte(t.color);
             clothes.atlas.colors=colors.data();
             t.actor.render(screen,0,255,false,false,&clothes);
-            if(i==hovered){
-                constexpr const char* names[]={"dirty","smelly","bloody","ugly"};
-                screen.speech(road::lines.at(names[t.name]).front(),cursor.x,cursor.y-6,15);
-            }
         }
     }
+    MapCaption label(Point cursor)const{
+        int hovered=hit(cursor);
+        if(hovered<0)return {};
+        constexpr const char* names[]={"dirty","smelly","bloody","ugly"};
+        return {road::lines.at(names[walkers[hovered].name]).front(),cursor};
+    }
+    // SC 111 y SC 113 colocan a los duelistas. SC 85 desplaza ambas posiciones.
+    Point speaker(Voice voice)const{return {(voice==Voice::Player?134:184)+position(),123};}
+    void speak(Voice voice,const std::u32string& text){
+        int center=std::clamp(speaker(voice).x,80,240);
+        pages.sayWrapped(voice,text,prologue::smallFont,Screen::fixedSpeechWidth(center));
+    }
     void say(const std::string& key,Voice voice=Voice::Other){
-        for(auto& text:road::lines.at(key))pages.say(voice,text);
+        for(auto& text:road::lines.at(key))speak(voice,text);
     }
     bool needsMints=false,loan=false;
     void begin(int balance,Record& record,bool unlocked=false,bool hasMints=false){
@@ -217,7 +224,7 @@ struct Encounter {
                 record.lostByScore=true;
             }
         }else if(fight.prompt(record.known,record.scriptRandom)){
-            pages.say(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));
+            speak(Voice::Other,fight.attack(fight.pending+(fight.master?16:0)));
         }else if(!menuTicks)openMenu(record);
     }
     bool ready()const{return pages.empty()&&!animation&&selection<0&&active();}
@@ -246,7 +253,7 @@ struct Encounter {
         }
         auto rows=labels(record);
         if(index<0||index>=int(rows.size()))return;
-        pages.say(Voice::Player,rows[index]);
+        speak(Voice::Player,rows[index]);
         selection=index;
         quiet=2*menuCycle;
     }
@@ -285,12 +292,12 @@ struct Encounter {
                 constexpr const char* taunts[]={"rookie","laugh","classes","repeated"};
                 say(taunts[record.scriptRandom(4)]);
             }else if(move>=16)say("invalid");
-            else pages.say(Voice::Other,fight.reply(roll<skill[opponent]?move:16+record.scriptRandom(3)));
+            else speak(Voice::Other,fight.reply(roll<skill[opponent]?move:16+record.scriptRandom(3)));
         }else{
             fight.respond(record.known,move);
             if(move==19){
                 auto& text=fight.attack(fight.pending+(fight.master?16:0));
-                pages.say(Voice::Other,road::lines.at("repeatPrefix").front()+text+road::lines.at("repeatSuffix").front());
+                speak(Voice::Other,road::lines.at("repeatPrefix").front()+text+road::lines.at("repeatSuffix").front());
                 return;
             }
             if(fight.yielded)return;
@@ -342,8 +349,7 @@ struct Encounter {
         auto variant=fight.master?carla::fighter:road::rival;
         if(!fight.master)variant.atlas.colors=road::colors[opponent];
         // SC85 desplaza a ambos personajes ocho píxeles dos veces por punto.
-        int x=position();
-        Actor pupil{gym::student,{134+x,123},Left,{}},pirate{variant,{184+x,123},Right,{}};
+        Actor pupil{gym::student,speaker(Voice::Player),Left,{}},pirate{variant,speaker(Voice::Other),Right,{}};
         pupil.tick=pirate.tick=talking?pages.current().duration:0;
         int leftLayer=0,rightLayer=0;
         if(moving){
@@ -358,7 +364,7 @@ struct Encounter {
         }
         pupil.render(screen,0,255,false,player,nullptr,leftLayer);
         pirate.render(screen,0,255,false,fight.master&&talking&&!player,nullptr,rightLayer,fight.master?0:talking&&!player?road::talk[opponent]:road::idle[opponent]);
-        if(talking)screen.speech(pages.current().text,(player?112:206)+x,60,player?15:fight.master?10:road::ink[opponent]);
+        if(talking)screen.actorSpeech(pages.current().text,player?pupil.pos:pirate.pos,player?15:fight.master?10:road::ink[opponent]);
         auto layout=layoutChoices(screen,labels(record));
         if(layout.empty())return;
         std::fill(screen.pixels.begin()+320*std::max(0,layout.front().y-13),screen.pixels.end(),0xff000000);

@@ -7,6 +7,7 @@ from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from escala_trajes import pixels
+from tipografia import speech_pattern
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -17,10 +18,9 @@ keeper=json.loads((assets/'animations/0028.json').read_bytes())
 
 def label(key,x,y,ink=13):
     line=lines[key][0]
-    width=sum(glyphs[ch]['w'] for ch in line)
     if ink==13:
-        x=max(3,min(x-width//2,317-width))
-        y-=53+10
+        pattern=speech_pattern(line,min(240,max(80,x)),max(1,y-80))
+        return {p:palette[ink if value==1 else 0] for p,value in pattern.items()}
     expected={}
     with Image.open(assets/'fonts/1.png') as sheet:
         for ch in line:

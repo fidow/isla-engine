@@ -7,7 +7,13 @@ struct Toll {
     enum class Menu { Closed, First, Challenge, Offer, Guess, Done, Crossing };
     Menu menu=Menu::Closed;
     Actor guard{troll,{135,120},Front,{}};
+    // EN 57, 001F, sustituye Overhead para todas las voces hasta EX.
+    static constexpr Point anchor{160,40};
     Dialogue pages;
+    static int speechWidth(){return Screen::fixedSpeechWidth(anchor.x);}
+    static void speech(Screen& s,std::u32string_view text,int ink){
+        s.fixedSpeech(text,anchor.x,anchor.y,ink);
+    }
     isla::RoomWalk crossing;
     static const WalkMap& openMap(){
         // LS 204, 0050 y 0054 sustituyen ambas banderas por cero. En
@@ -46,7 +52,8 @@ struct Toll {
         if(active())shout=0;
         else if(shout)--shout;
         if(--idle==0){
-            if(!active())shout=isla::TextSpeed::ticks(int(lines.at(Cue::none).front().size()));
+            if(!active())shout=isla::TextSpeed::ticks(
+                Screen::speechCharacters(prologue::smallFont,lines.at(Cue::none).front(),speechWidth()));
             idle=warningDelay(draw());
         }
     }
@@ -73,7 +80,7 @@ struct Toll {
                             std::span(previous).first(n));
     }
     void say(Cue key,bool player=false){
-        for(const auto& text:lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
+        for(const auto& text:lines.at(key))pages.sayWrapped(player?Voice::Player:Voice::Other,text,prologue::smallFont,speechWidth());
     }
     void begin(){
         if(paid)return;
@@ -118,7 +125,7 @@ struct Toll {
         auto items=options(balance,kitchen);
         if(n<0||n>=int(items.size()))return;
         auto key=items[n];
-        pages.say(Voice::Player,title(key,balance));
+        pages.sayWrapped(Voice::Player,title(key,balance),prologue::smallFont,speechWidth());
         menu=Menu::Done;
         switch(key){
             case boast:case threaten:asked|=1;say(pirate);menu=Menu::Challenge;break;

@@ -5,6 +5,7 @@ from time import monotonic
 import json
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
 
 root=Path(__file__).resolve().parents[1]
 
@@ -104,6 +105,15 @@ with sync_playwright() as pw:
     press('Escape')
     wait_menu('1234','1','festerWhat')
     press('1')
+    # LS 202 interrumpe a Otis cuando Fester llega a (262,120).
+    speech=speech_pattern(lines['enoughOtis'][0],240,40)
+    palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0031.json').read_bytes())]
+    until=monotonic()+15
+    while monotonic()<until:
+        shown=frame()
+        if all(shown.getpixel(p)==palette[12 if ink==1 else 0] for p,ink in speech.items()):break
+        advance()
+    else:raise AssertionError(('enoughOtis',errors))
     wait_menu('1234','2','smellsOtis',progress=True)
     press('2')
 

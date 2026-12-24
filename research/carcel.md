@@ -6,6 +6,8 @@ Los listados proceden de `src/salas/DISK_0003/LE/LF_0031/RO`. Los números 120 a
 
 ## Luces, celdas y salida
 
+[El destino ante la celda y la cerradura](fidelidad/pueblo.md#callejón-y-cárcel) se cotejó con la marcha original. La prueba web del repelente comprueba la respuesta en (180,41) antes y después de restaurar la partida.
+
 `python research/luces_carcel.py` consulta 000.LFL, DISK03.LEC y el reloj de SC 1. Comprueba los 22 objetos de LF 31, el orden de los padres y los recursos visuales de las celdas y las antorchas. Contrasta los bloques OI con los extraídos y los PNG de referencia con los del motor. También comprueba directamente en SC 67 los intervalos de las dos llamadas al sonido 47.
 
 EN 0000, 0006 y 000C inician tres instancias de LS 207 antes de consultar los bits 76 y 134 que controlan la presencia de Otis y de la rata.

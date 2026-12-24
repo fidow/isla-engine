@@ -214,7 +214,7 @@ struct HermanVisit {
         guest.render(s,0,scale,depth,speaking);
         if(phase!=Conversation&&phase!=FortGreeting&&phase!=FortComplaint&&phase!=GiftReply)return;
         if(!text.empty()){
-            if(speaking)s.speech(text.current().text,pos.x-s.camera,pos.y-(summit?30:52*scale/255),14);
+            if(speaking)s.actorSpeech(text.current().text,pos,14);
             return;
         }
         if(phase==GiftReply)return;

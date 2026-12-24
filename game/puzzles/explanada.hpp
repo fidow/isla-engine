@@ -263,8 +263,8 @@ struct PlazaGate {
         else hero.render(s,0,scale,area.depth,!text.empty()&&text.current().voice==Voice::Player&&text.current().pose!=7);
         if(visitorBusy&&(text.empty()||text.current().pose==7))return;
         if(!text.empty()&&text.current().voice==Voice::Other&&l==L::Plaza&&latched)
-            s.speech(text.current().text,plaza::approach149.x-s.camera,plaza::approach149.y-48,15);
-        else if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+            s.actorSpeech(text.current().text,plaza::approach149,15);
+        else if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
         else if(!busy())actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},tribe),
             l==L::HellHall?ActionColors{4,4,4,14,12}:ActionColors{});
     }

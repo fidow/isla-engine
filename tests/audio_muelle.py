@@ -5,20 +5,14 @@ from time import monotonic
 import json
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
-glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
-atlas=Image.open(root/'assets/fonts/1.png')
-line=json.loads((root/'game/dialogues/muelle.json').read_bytes())['ohGovernor'][0]
-x=160-sum(glyphs[c]['w'] for c in line)//2
-ink=[]
-for char in line:
-    g=glyphs[char]
-    for j in range(g['h']):
-        for i in range(g['w']):
-            if atlas.getpixel((g['u']+i,g['v']+j)):
-                ink.append((x+g['x']+i,63+g['y']+j))
-    x+=g['w']
+book=json.loads((root/'game/dialogues/muelle.json').read_bytes())
+# LS 201, 040C. El protagonista se sitúa a 250 píxeles de Elaine, en X=290.
+ink=speech_pixels(book['ohGovernor'][0],240,41)
+reply=speech_pixels(book['cared'][0],80,41)
+pink=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0083.json').read_bytes())[13]))
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -46,6 +40,7 @@ with sync_playwright() as pw:
     """)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#save:enabled',timeout=60000)
+    page.add_style_tag(content='canvas {width:960px!important;height:600px!important}')
     canvas=page.locator('canvas')
     def click(x,y):
         box=canvas.bounding_box()
@@ -97,11 +92,17 @@ with sync_playwright() as pw:
     audio('Antes de la declaración',False)
     # Avanzar las páginas de una en una hasta reconocer la frase, independientemente
     # de cuántas hayan expirado mientras los protagonistas se acercaban.
-    for _ in range(26):
+    deadline=monotonic()+50
+    while monotonic()<deadline:
         with Image.open(BytesIO(canvas.screenshot())) as raw:
             frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
         if all(min(frame.getpixel(p))>220 for p in ink):break
-        click(80,40)
+        # Un clic a ciegas durante los seis ciclos de marcha podría alcanzar
+        # la frase siguiente. Esperar al arranque de SC 140 sin nuevos clics.
+        if all(frame.getpixel(p)==pink for p in reply):
+            page.wait_for_function("document.querySelector('#audio').textContent==='Música en curso'",timeout=9000)
+        elif page.locator('#audio').text_content()!='Música en curso':
+            click(80,40)
         page.wait_for_timeout(80)
     else:
         frame.save(root/'build/audio-muelle-error.png')

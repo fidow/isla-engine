@@ -60,12 +60,18 @@ struct Fall {
         if(theme.tick<0&&!pages.empty()&&pages.current().cue==140)theme.tick=0;
     }
     enum class Phase {Idle, Approach, Door, Excuse, Reply, Threat, Throw, Farewell, Tied, Drowned,
-                      Lift, Sword, Ladder, ToLadder, ToRung, Climb, Emerge, Reunion, Sailing, News, Ask, Oath, Pier, Exit};
+                      Lift, Sword, Ladder, ToLadder, ToRung, Climb, Emerge, Reunion, Sailing, News, Ask, Guard, Oath, Pier, Exit};
     using enum Phase;
     Phase phase=Idle;
     enum class ThreatBeat { Arrival, Trouble, TurnRight, Plans, TurnLeft, Goodbye, Pause };
     ThreatBeat beat=ThreatBeat::Arrival;
-    enum class OathBeat { Letter, Farewell, Walk, Promise };
+    enum class OathBeat { Hideout, Luck, Forgot, Note, Take, Letter, Farewell, Walk, Promise };
+    enum class NewsBeat { Noise, Approach, Confused, Watch, Who, Ship, Gone };
+    NewsBeat newsBeat=NewsBeat::Noise;
+    bool askedGuard=false,fishInPants=false;
+    WalkCycle walkPlayer,walkLady,walkGuard;
+    int reunionLine=0,pause=0;
+    bool prepared=false;
     OathBeat oathBeat=OathBeat::Letter;
     ReplyWait wait;
     bool armed=false,abducted=false,fromWater=false,hasLetter=false;
@@ -106,7 +112,7 @@ struct Fall {
         }
         return -1;
     }
-    Actor lady{governor::elaine,{345,121},Left,{}};
+    Actor lady{governor::elaine,{-25,121},Right,{}};
     Actor lookout{watchman,{-25,121},Right,{}};
     static constexpr const char* excuses[]={"safe","friends","blocking","leave"};
     static constexpr const char* questions[]={"asleep","destination","why","crew"};
@@ -118,23 +124,21 @@ struct Fall {
         // ignora esos caracteres tanto en la elección como en su respuesta.
         int x=voice==Voice::Player?player.pos.x:sheriff.pos.x;
         auto width=Screen::fixedSpeechWidth(std::clamp(x,80,240));
-        std::u32string formatted;
-        for(const auto& row:Screen::speechLines(font,text,width)){
-            if(!formatted.empty())formatted+=U'\n';
-            formatted+=row;
-        }
-        pages.say(voice,std::move(formatted));
+        pages.sayWrapped(voice,std::u32string(text),prologue::smallFont,width);
     }
     void say(const char* key,bool ego=false){
-        std::string_view id=key;
-        int cue=id=="ohGovernor"?140:0;
+        const auto& guest=phase==Reunion?lady:phase>=News?lookout:sheriff;
+        int x=std::clamp((ego?player:guest).pos.x,80,240);
+        int cue=std::string_view(key)=="ohGovernor"?140:0;
         for(const auto& line:lines.at(key)){
-            if(inside())hallLine(ego?Voice::Player:Voice::Other,line);
-            else pages.say(ego?Voice::Player:Voice::Other,line,0,0,cue);
+            pages.sayWrapped(ego?Voice::Player:Voice::Other,line,prologue::smallFont,
+                             Screen::fixedSpeechWidth(x),0,0,cue);
             cue=0;
         }
+        checkMusic();
     }
-    void start(const Town& town,bool sword,const Actor& hero){
+    void start(const Town& town,bool sword,const Actor& hero,int excuse=0){
+        fishInPants=excuse==4;
         passers.seed=town.seed;
         armed=sword;phase=Approach;ticks=0;
         player.pos=hero.pos;player.facing=hero.facing;
@@ -160,7 +164,8 @@ struct Fall {
     std::vector<std::u32string> options()const{
         std::vector<std::u32string> result;
         if(phase==Excuse||phase==Ask)
-            for(int i=0;i<4;++i)result.push_back(lines.at(phase==Ask?questions[i]:excuses[i]).front());
+            for(int i=phase==Ask&&askedGuard?1:0;i<4;++i)
+                result.push_back(lines.at(phase==Ask?questions[i]:excuses[i]).front());
         return result;
     }
     void choose(int i){
@@ -171,10 +176,13 @@ struct Fall {
             if(armed)say("surrender");
             turning=false;
         }else if(phase==Ask){
-            phase=Oath;oathBeat=OathBeat::Letter;say(questions[i],true);
-            if(i==0)say("guard");
+            // LS 203, 03CC–0409. El verbo 120 se retira al volver al menú.
+            if(askedGuard&&++i>=4)return;
+            say(questions[i],true);
+            if(i==0){phase=Guard;askedGuard=true;say("guard");return;}
+            phase=Oath;oathBeat=OathBeat::Hideout;
             if(i==3)say("difficult");
-            for(auto key:{"hideout","luck","forgot","note","take"})say(key);
+            say("hideout");
         }
     }
     void next(ScriptRandom& draw){
@@ -199,6 +207,7 @@ struct Fall {
             fauna.start();phase=Tied;player.pos={150,130};player.facing=Front;player.tick=0;break;
         case Oath:hasLetter=true;[[fallthrough]];
         case Reunion:phase=Pier;player.path.clear();player.pos={abducted?160:185,121};player.facing=Front;break;
+        case Guard:phase=Ask;wait.open(draw);break;
         case Sailing:case News:
             phase=Ask;wait.open(draw);player.path.clear();lookout.path.clear();
             player.pos={100,121};player.facing=Left;lookout.pos={60,121};lookout.facing=Right;
@@ -208,14 +217,29 @@ struct Fall {
     }
     void oathStep(ScriptRandom& draw){
         if(!lookout.path.empty()||!player.path.empty())return;
+        if(pause&&--pause)return;
         switch(oathBeat){
+        case OathBeat::Hideout:
+            lookout.facing=Left;pause=ScriptClock::cycles(2);oathBeat=OathBeat::Luck;return;
+        case OathBeat::Luck:
+            say("luck");oathBeat=OathBeat::Forgot;return;
+        case OathBeat::Forgot:
+            if(lookout.pos.x!=40){lookout.walk(scene.map,{40,121});return;}
+            if(lookout.facing!=Right){lookout.facing=Right;pause=ScriptClock::cycles(2);return;}
+            say("forgot");oathBeat=OathBeat::Note;return;
+        case OathBeat::Note:
+            if(lookout.pos.x!=player.pos.x-20){lookout.walk(scene.map,{player.pos.x-20,121});return;}
+            say("note");oathBeat=OathBeat::Take;return;
+        case OathBeat::Take:
+            if(player.pose!=10){player.pose=10;player.tick=0;pause=ScriptClock::cycles(2);return;}
+            player.pose=0;say("take");oathBeat=OathBeat::Letter;return;
         case OathBeat::Letter:
             // LS 203, 059D–05A6. El vigía sale antes del posible juramento.
-            lookout.path={{-25,121}};oathBeat=OathBeat::Farewell;return;
+            lookout.walk(scene.map,{-25,121});oathBeat=OathBeat::Farewell;return;
         case OathBeat::Farewell:
             if(!fromWater){next(draw);return;}
             // 05AD–05BB. SC 140 se inicia al andar y la frase espera la llegada.
-            player.path={{160,121}};theme.tick=0;oathBeat=OathBeat::Walk;return;
+            player.walk(scene.map,{160,121});theme.tick=0;oathBeat=OathBeat::Walk;return;
         case OathBeat::Walk:
             for(auto key:{"risk","love","realize","vow"})say(key,true);
             oathBeat=OathBeat::Promise;return;
@@ -256,6 +280,7 @@ struct Fall {
             return;
         }
         if(phase==Ask||phase==Drowned)return;
+        if(phase==Oath)player.pose=0;
         // LS 203, 070D–071E. Solo la variante 5 salta directamente al bucle.
         if(phase==Oath&&fromWater)theme.tick=PierMusic::loopAt;
         // LS 217, 032C. Saltar antes de SC 141 omite la llamada y las excusas.
@@ -267,10 +292,11 @@ struct Fall {
     void kidnapping(bool wet,bool east=false){
         enterCloseup();
         fromWater=wet;abducted=true;
-        phase=Sailing;ticks=0;
+        phase=Sailing;ticks=pause=0;askedGuard=false;
         player.pos={wet?245:east?345:-25,121};
-        player.path={{70,121}};
+        player.walk(scene.map,{70,121});
         lookout.pos={-25,121};lookout.path.clear();
+        walkPlayer={};walkGuard={};
     }
     void surface(tavern::Memory& memory){
         ticks=player.tick=player.pose=0;
@@ -279,19 +305,85 @@ struct Fall {
         if(memory.allTrials())kidnapping(true);
         else{
             enterCloseup();
-            player.pos={245,121};player.path={{160,121}};
-            phase=Reunion;lady.path={{212,121}};
-            for(auto key:{"easy","pants","leaders","alive","governor","speak","finish","rescue","me","like",
-                          "odd","citizen","nobody","care","cared","ohGovernor","ohThreepwood","ohElaine",
-                          "ohGuybrush","sweet","sugar","lovely","handsome","kiss","no","what","here",
-                          "ashamed","feelings","promise","lied","house","ok","trials","but","hurry"}){
-                std::string_view k=key;
-                bool other=false;
-                for(auto role:{"alive","speak","rescue","odd","cared","ohThreepwood","ohGuybrush","sugar",
-                               "handsome","no","here","feelings","promise","lied","ok","trials"})
-                    if(k==role)other=true;
-                say(key,!other);
+            player.pos={245,121};player.path.clear();player.facing=Front;
+            lady.pos={-25,121};lady.path.clear();lady.facing=Right;
+            phase=Reunion;reunionLine=0;prepared=false;
+            walkPlayer={};walkLady={};
+        }
+    }
+    // LS 201. Tras 00A9 se escucha una sola de las dos frases. Los ocho
+    // acercamientos 040C–04D4 usan la distancia al otro actor, no una X fija.
+    struct MeetingLine {
+        const char* text;
+        bool ego;
+        int distance,cycles;
+    };
+    static constexpr MeetingLine meeting[]={
+        {"easy",true,0,2},{"leaders",true,0,1},{"alive",false,0,0},{"governor",true,0,0},
+        {"speak",false,0,0},{"finish",true,0,0},{"rescue",false,0,0},{"me",true,0,0},{"like",true,0,0},
+        {"odd",false,0,0},{"citizen",true,0,0},{"nobody",true,0,0},{"care",true,0,2},{"cared",false,0,4},
+        {"ohGovernor",true,250,0},{"ohThreepwood",false,230,0},{"ohElaine",true,200,0},
+        {"ohGuybrush",false,165,0},{"sweet",true,125,0},{"sugar",false,80,0},{"lovely",true,30,0},
+        {"handsome",false,20,0},{"kiss",true,0,2},{"no",false,0,2},{"what",true,0,0},
+        {"here",false,0,2},{"ashamed",true,0,0},{"feelings",false,0,0},{"promise",false,0,0},
+        {"lied",false,0,0},{"house",true,0,0},{"ok",false,0,0},{"trials",false,0,2},
+        {"but",true,0,0},{"hurry",true,0,1}
+    };
+    void reunionStep(ScriptRandom& draw){
+        if(reunionLine==2&&ticks==ScriptClock::cycles(3))lady.walk(scene.map,{20,121});
+        if(reunionLine==3&&ticks==ScriptClock::cycles(1))player.facing=Left;
+        if(!pages.empty()||(reunionLine==2&&ticks<ScriptClock::cycles(3)))return;
+        if(reunionLine==int(std::size(meeting))){next(draw);return;}
+        const auto& line=meeting[reunionLine];
+        std::string_view key=line.text;
+        if(!prepared){
+            prepared=true;pause=ScriptClock::cycles(line.cycles);
+            if(line.distance){
+                if(line.ego)player.walk(scene.map,{lady.pos.x+line.distance,121});
+                else lady.walk(scene.map,{player.pos.x-line.distance,121});
+            }else if(key=="leaders"||key=="nobody")player.facing=Right;
+            else if(key=="care")lady.walk(scene.map,{lady.pos.x+20,121});
+            else if(key=="no")lady.facing=Left;
+            else if(key=="here")lady.facing=Right;
+            else if(key=="trials")lady.walk(scene.map,{200,121});
+            else if(key=="but"){
+                player.walk(scene.map,{player.pos.x+15,121});
+                lady.walk(scene.map,{345,121});
             }
+        }
+        if(!player.path.empty()||(key!="but"&&!lady.path.empty()))return;
+        if(key=="care")player.facing=Left;
+        if(key=="trials"){player.facing=Right;lady.facing=Left;}
+        if(key=="hurry")player.facing=Front;
+        if(pause){--pause;return;}
+        say(key=="leaders"&&fishInPants?"pants":line.text,line.ego);
+        ++reunionLine;prepared=false;ticks=0;
+    }
+    // LS 202 resta un punto de X y escala por cada cesión del guion.
+    static constexpr int boatCycles=91;
+    void newsStep(ScriptRandom& draw){
+        if(newsBeat==NewsBeat::Watch&&ticks==ScriptClock::cycles(1))player.facing=Left;
+        if(!pages.empty())return;
+        switch(newsBeat){
+        case NewsBeat::Noise:
+            player.walk(scene.map,{100,121});lookout.walk(scene.map,{60,121});
+            newsBeat=NewsBeat::Approach;return;
+        case NewsBeat::Approach:
+            if(!player.path.empty())return;
+            say("confused",true);newsBeat=NewsBeat::Confused;return;
+        case NewsBeat::Confused:
+            if(!lookout.path.empty())return;
+            say("watch");say("kidnapped");ticks=0;newsBeat=NewsBeat::Watch;return;
+        case NewsBeat::Watch:
+            player.walk(scene.map,{90,121});say("who",true);newsBeat=NewsBeat::Who;return;
+        case NewsBeat::Who:
+            say("ship");if(fromWater)say("alone");newsBeat=NewsBeat::Ship;return;
+        case NewsBeat::Ship:
+            if(lookout.facing!=Back){lookout.facing=Back;ticks=0;return;}
+            if(ticks<ScriptClock::cycles(1))return;
+            say("gone");newsBeat=NewsBeat::Gone;return;
+        case NewsBeat::Gone:
+            lookout.facing=Right;phase=Ask;wait.open(draw);return;
         }
     }
     const Hotspot* hit(Point p)const{
@@ -346,8 +438,12 @@ struct Fall {
         if(phase==Approach){approachSheriff(random);return;}
         if(phase==Excuse||phase==Ask)wait.step(random);
         if(underwater())diveWalk.stepScaled(player,[]{return 255;},true,{4,2},[]{return 0;});
+        else if(phase>=Reunion&&phase<=Oath)walkPlayer.step(player);
         else player.step(phase>=Emerge?8:4,2);
-        sheriff.step();lady.step();lookout.step();
+        if(phase==Farewell)walkGuard.step(sheriff);
+        else sheriff.step();
+        if(phase==Reunion)walkLady.step(lady);
+        if(phase>=Sailing&&phase<=Oath)walkGuard.step(lookout);
         pages.step();
         checkMusic();
         if(phase==Tied){
@@ -362,6 +458,8 @@ struct Fall {
             if(air>=Air::expired){pages.clear();phase=Drowned;takingIdol=false;player.path.clear();ticks=0;}
             return;
         }
+        if(phase==Reunion){reunionStep(random);return;}
+        if(phase==News){newsStep(random);return;}
         // LS 203 solo espera al texto de la espada. El aviso de falta de aire puede seguir en pantalla.
         if(!pages.empty()&&(phase<Lift||phase>Emerge||phase==Ladder))return;
         switch(phase){
@@ -372,7 +470,7 @@ struct Fall {
             else if(ticks==ScriptClock::cycles(2))say("oops",true);
             else if(ticks>ScriptClock::cycles(2))next(random);
             break;
-        case Door:case Reunion:case News:next(random);break;
+        case Door:case Guard:next(random);break;
         case Oath:oathStep(random);break;
         case Threat:threatStep(random);break;
         case Throw:
@@ -382,7 +480,7 @@ struct Fall {
         case Farewell:
             if(sheriff.pos.x==345)next(random);
             else if(sheriff.path.empty()){
-                sheriff.path={{345,121}};sheriff.facing=Right;sheriff.tick=0;
+                sheriff.walk(scene.map,{345,121});sheriff.tick=0;
             }
             break;
         case Lift:
@@ -407,10 +505,8 @@ struct Fall {
             }
             break;
         case Sailing:
-            if(ticks>=92&&player.path.empty()){
-                phase=News;player.path={{100,121}};lookout.path={{60,121}};
-                say("noise",true);say("confused",true);say("watch");say("kidnapped");say("who",true);
-                say("ship");if(fromWater)say("alone");say("gone");
+            if(ticks>=ScriptClock::cycles(boatCycles+3)&&player.path.empty()){
+                phase=News;newsBeat=NewsBeat::Noise;player.facing=Front;say("noise",true);
             }
             break;
         case Climb:
@@ -482,15 +578,16 @@ struct Fall {
                     screen.label(lines.at(lastVerbs[i]).front(),lastOrigin(i),hover==i?14:lastChoice==i?11:2);
                 const auto& title=lines.at(lastVerbs[lastChoice]).front();
                 screen.label(title,{(320-screen.textWidth(title))/2,144},11);
-                if(lastChoice==5&&choiceTicks)screen.speech(lines.at("phone").front(),160,80,15);
+                if(lastChoice==5&&choiceTicks)screen.fixedSpeech(lines.at("phone").front(),160,70,15);
             }
         }else if(phase==Emerge){
             Actor swimmer{emerging,player.pos,Left,{},5*(ticks/3),6};
             swimmer.render(screen,0,255,false);
         }else{
-            if(phase==Sailing&&ticks<=90){
-                Actor boat{ghostShip,{75-ticks,58},Front,{},ticks,6};
-                boat.render(screen,0,255-ticks,false);
+            if(phase==Sailing&&ticks<ScriptClock::cycles(boatCycles+1)){
+                int cycle=ticks/ScriptClock::cycles(1);
+                Actor boat{ghostShip,{75-cycle,58},Front,{},ticks,6};
+                boat.render(screen,0,255-std::max(0,cycle-1),false);
             }
             player.render(screen,0,255,false,ego);
             if(phase!=Pier&&phase!=Exit){
@@ -501,8 +598,7 @@ struct Fall {
                 screen.label(U"Ir a muelle",{122,150},11);
             }
         }
-        if(speaking&&inside())screen.actorSpeech(pages.current().text,pos,color);
-        else if(speaking)screen.speech(pages.current().text,pos.x,pos.y-48,color);
+        if(speaking)screen.actorSpeech(pages.current().text,pos,color);
     }
 };
 }

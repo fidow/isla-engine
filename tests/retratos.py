@@ -1,11 +1,11 @@
 """SC 88 y SC 89. Las expresiones de Mancomb y Esteban permanecen en sus menús."""
 from pathlib import Path
 from time import monotonic
-import io
 import json
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -34,19 +34,20 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':800,'height':700})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
-    page.add_style_tag(content="main,canvas{width:640px!important} canvas{height:400px!important}")
-    canvas.evaluate("c=>{c.parentElement.style.width='640px';c.parentElement.style.height='400px'}")
     def click(x,y):
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
         page.wait_for_timeout(300)
     def frame():
-        return Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+        return snapshot(canvas)
     def menu(image):
-        return list(image.crop((0,144,320,200)).getdata()).count((87,255,255))>150
+        # La primera opción de SC 14 precede a la fila de verbos de la sala.
+        top=list(image.crop((0,145,320,153)).getdata())
+        return top.count((0,171,0))+top.count((255,255,87))>50
     def talk(person,x,y):
         page.keyboard.press('t')
         click(x,y)
@@ -79,7 +80,9 @@ with sync_playwright() as pw:
         # La región completa incluye los ojos y el resto de la expresión.
         until=monotonic()+4.4
         samples=0
-        while monotonic()<until:
+        # Comprobar tanto la duración del gesto como las doce muestras
+        # aunque la captura del navegador tarde más de lo habitual.
+        while monotonic()<until or samples<12:
             page.wait_for_timeout(65)
             image=frame()
             assert menu(image) and image.crop(region).tobytes()==expected,(name,samples)

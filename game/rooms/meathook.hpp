@@ -100,8 +100,22 @@ struct House:BranchDialogue {
         }else say(tattoo?"busy":insulted?"invite":"already");
         topics();
     }
+    // SC 60 y LS 205 usan print(255) con posición y color propios.
+    enum Aside { SkullVoice=1, BirdVoice };
+    void aside(const char* key,Aside voice){
+        for(const auto& text:book.at(key))pages.say(Voice::Other,text,0,0,voice);
+    }
+    Point asidePosition(const Screen& s)const{
+        return pages.current().cue==BirdVoice?Point{370-s.camera,67}:Point{host.pos.x,host.pos.y-80};
+    }
+    void drawSpeech(Screen& s,const Actor& hero)const{
+        if(!speaking())return;
+        if(!pages.current().cue){speech(s,hero,host,12);return;}
+        const auto at=asidePosition(s);
+        s.fixedSpeech(pages.current().text,at.x,at.y,pages.current().cue==BirdVoice?10:7);
+    }
     void skull(){
-        tell({"watch","greet","skull"});
+        tell({"watch","greet"});aside("skull",SkullVoice);
         if(!tattoo){tattoo=true;say("notBad");}
         topics();
     }
@@ -127,7 +141,7 @@ struct House:BranchDialogue {
             sign=true;tell({"old","circus","accident","broke","company","monster","hooks","deformed","sad"});topics();return;
         }
         if(key=="mistake"){
-            say("okay");if(tattoo)tell({"bye","farewell"});phase=Phase::Exit;return;
+            say("okay");if(tattoo){say("bye");aside("farewell",SkullVoice);}phase=Phase::Exit;return;
         }
         if(key=="tattoo"){say("again");skull();return;}
         if(key=="pirate"||key=="name"){
@@ -226,7 +240,7 @@ struct House:BranchDialogue {
     void advanceJoin(Actor& hero){
         switch(join){
         case JoinStep::Touch:
-            if(tick==2*cycle)say("squawk");
+            if(tick==2*cycle)aside("squawk",BirdVoice);
             if(tick<2*cycle+isla::ScriptClock::delay(60))return;
             pages.clear();hero.pose=0;
             host.pos={137,140};host.facing=Right;
@@ -322,6 +336,9 @@ struct House:BranchDialogue {
             seen=true;phase=Phase::Bird;tick=0;
             return false;
         }
+        if(speaking()&&pages.current().cue)
+            pages.wrapCurrent(s.voiceFont,Screen::fixedSpeechWidth(asidePosition(s).x));
+        else wrapCurrent(s,hero,host);
         if(phase==Phase::Chase||(phase==Phase::Join&&(join==JoinStep::Approach||join==JoinStep::Handle)))
             hostWalk.step(host,scene);
         else host.step();
@@ -498,7 +515,7 @@ struct House:BranchDialogue {
             }
         }else drawTile(487);
         if(doorOpen)drawTile(477);
-        host.renderMode4(s,{{7,0}},0,255,true,speaking()&&pages.current().voice==Voice::Other);
+        host.renderMode4(s,{{7,0}},0,255,true,speaking()&&!pages.current().cue&&pages.current().voice==Voice::Other);
     }
 };
 }

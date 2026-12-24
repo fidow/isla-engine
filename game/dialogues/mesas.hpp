@@ -78,16 +78,27 @@ inline void Session::drawSpeech(Screen& screen,Point hero)const{
         const auto& text=script.at(Line::adLabel).front();
         screen.label(text,{160-screen.textWidth(text)/2,160},10);
     }
+    const bool player=page.voice==Voice::Player;
+    if(directAnswer&&player){screen.actorSpeech(page.text,hero,15);return;}
+    if(directAnswer&&guest==Guest::Leaders){screen.actorSpeech(page.text,{440,132},14);return;}
+    const auto at=origin(player);
+    if(player){screen.fixedSpeech(page.text,at.x,at.y,15);return;}
     if(portrait()){
-        bool left=guest==Guest::Mancomb;
-        if(page.voice==Voice::Player)screen.speech(page.text,left?240:80,8,15);
-        else if(guest==Guest::Vendor)screen.speech(page.text,184,34,9);
-        else screen.speech(page.text,left?80:240,8,left?12:6);
-    }else if(page.voice==Voice::Player)screen.actorSpeech(page.text,hero,15);
-    else if(guest==Guest::Dog)screen.fixedSpeech(page.text,dogPan?210:280,60,7);
+        int ink=guest==Guest::Vendor?9:guest==Guest::Mancomb?12:6;
+        screen.fixedSpeech(page.text,at.x,at.y,ink);
+    }else if(guest==Guest::Dog)screen.fixedSpeech(page.text,at.x,at.y,7);
     else if(page.pose==9){
+        // LS 220 conserva las tres impresiones sucesivas con keepText.
+        // Las pruebas van en tres filas. El brindis y la risa comparten fila.
+        const bool trials=page.text==script.at(Line::three).front();
+        if(page.initial-page.duration>=(trials?9:3)*cycle)return;
+        constexpr Point speech[][3]={
+            {{50,30},{89,39},{155,48}},{{20,30},{91,30},{156,30}},{{1,30},{79,30},{157,30}}
+        };
+        const auto& positions=speech[trials?0:page.text==script.at(Line::chorus).front()?1:2];
         constexpr int inks[]={9,14,13};
-        for(int i=0;i<3;++i)screen.speech(page.text,80+i*60,34+i*12,inks[i]);
-    }else screen.speech(page.text,140,40,page.pose==7?14:page.pose==8||page.pose==11?13:9);
+        for(int i=0;i<3;++i)
+            screen.paragraph(screen.voiceFont,page.text,positions[i],320,screen.voiceHeight,inks[i],false);
+    }else screen.fixedSpeech(page.text,at.x,at.y,page.pose==7?14:page.pose==8||page.pose==11?13:9);
 }
 }

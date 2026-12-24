@@ -27,6 +27,10 @@ En 134A7 se convierte el valor de cuatro bits mediante una tabla de múltiplos d
 
 Las pausas variables usan el estado inicial 1 de 1920:0170. En 1377E se desplaza a la derecha y, si salió un uno, se aplica XOR con B8h. Se multiplica por la duración, se divide entre 256 y se suma uno. El estado se comparte entre voces. Es independiente del generador de los puzles.
 
+## Último byte del instrumento
+
+[La misma sonda](audio_ad.py) registra las direcciones de lectura del controlador en la copia de cada bloque AD. En las 19.079 actualizaciones se recorrieron los 125 instrumentos de las 112 voces. En cada orden de 15 bytes se leyeron los desplazamientos 0 a 13. El 14 valía cero en los 125 casos y nunca se leyó. El [importador reversible](efectos.py) conserva ese byte como `extra` para poder reconstruir los recursos. La medición solo cubre los 70 efectos de esta edición y la ventana de hasta 1.200 actualizaciones por efecto.
+
 ## Alcance
 
 Se cotejaron 19.079 actualizaciones. Los efectos 4, 15, 26, 27, 30, 32, 36, 48 y 66 seguían activos tras 1.200 actualizaciones, unos 10,14 segundos. Para los otros 61 se observó el fin de todas las voces.
@@ -39,7 +43,7 @@ Se cotejaron 19.079 actualizaciones. Los efectos 4, 15, 26, 27, 30, 32, 36, 48 y
 
 Los dos canales del 10 comienzan en 187 y bajan a 186 tras la primera modulación. El tono del 12 sube de 118 a 254 en ocho pasos y cae a cero en el siguiente. En el [cruce real](postes.md#animación-y-sonidos), el guion detiene el efecto 10 antes de su fin natural.
 
-La prueba de Windows mide también el número de muestras producidas hasta que dejan de estar activos los efectos 10, 12 y 21. La coincidencia de las órdenes no demuestra equivalencia de la forma de onda, latencia, mezcla con música o prioridad entre efectos simultáneos. La aplicación genera su propia señal FM.
+La prueba de Windows mide también el número de muestras producidas hasta que dejan de estar activos los efectos 10, 12 y 21. La [prueba de prioridad](#prioridad-y-reloj-compartido) contrasta por separado las órdenes simultáneas y las peticiones durante la música. La aplicación genera su propia señal FM. Sin una grabación sincronizada de la tarjeta quedan fuera del contraste la forma de onda, la mezcla analógica y la latencia.
 
 ## Prioridad y reloj compartido
 

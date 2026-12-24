@@ -34,8 +34,22 @@ struct Training {
     duel::Record record;
     bool active()const{return menu!=Menu::Closed;}
     bool insideGym()const{return menu==Menu::Farmer||menu==Menu::Skewer||menu==Menu::EndLesson;}
+    void speak(Voice voice,const std::u32string& text,int center,int pose,int duration=0,int cue=0,int cadence=1){
+        pages.sayWrapped(voice,text,prologue::smallFont,Screen::fixedSpeechWidth(center),pose,duration,cue,cadence);
+    }
     void say(Cue key,bool player=false,int pose=0){
-        for(const auto& text:lines.at(key))pages.say(player?Voice::Player:Voice::Other,text,pose);
+        // SC 57 encola toda la lección antes de que los actores lleguen a su sitio.
+        // La máquina ocupa el lugar del maestro tras el anuncio de 130B.
+        int center=136;
+        if(pose>=793)center=180;
+        else if(pose==1)center=key==Cue::know||key==Cue::introduce?210:200;
+        else if(insideGym()||pose==2)center=player?134:194;
+        else if(player&&key!=Cue::knock&&key!=Cue::absent&&key!=Cue::feeling)
+            center=nearest(scene.map,aside).point.x;
+        for(const auto& text:lines.at(key)){
+            if(pose==3)pages.say(Voice::Other,text,pose); // Cartelas de la fuente 4.
+            else speak(player?Voice::Player:Voice::Other,text,center,pose);
+        }
     }
     void begin(){
         using enum Cue;
@@ -190,7 +204,7 @@ struct Training {
         Point at=frame==796?Point{175,74}:frame==797?Point{174,86}:Point{172,78};
         Actor smoke{portrait::smoke,at,Front,{},smokeTick,6};
         smoke.renderActions(screen,0,255,0,portrait::smoke,0,colors.data());
-        if(!pages.current().text.empty())screen.speech(pages.current().text,180,20,10);
+        if(!pages.current().text.empty())screen.fixedSpeech(pages.current().text,180,10,10);
     }
     // SC 57, 101B–1047. El maestro llega tras ocho ciclos. Guybrush
     // continúa andando durante el primero de los dos ciclos de espera.
@@ -206,13 +220,13 @@ struct Training {
         pupil.pos={67,123};pupil.facing=Right;pupil.path={{134,123}};
         coach.pos={140,123};coach.facing=Left;coach.path={{200,123}};
         sequence(WalkIn,10*cycle);
-        for(auto& text:lines.at(louse))pages.say(Voice::Other,text,1,0,Intro);
+        for(auto& text:lines.at(louse))speak(Voice::Other,text,200,1,0,Intro);
         sequence(DrawSword,5*cycle);sequence(Solo,3*exchangeSteps);
         say(wow,false,1);say(waste,false,1);sequence(Repeat,2*exchangeSteps);
         say(yesCoach,false,1);sequence(Reposition,4*cycle);say(know,false,1);say(introduce,false,1);
-        pages.say(Voice::Other,lines.at(Cue::machine).front(),1,150,Announce);
+        speak(Voice::Other,lines.at(Cue::machine).front(),210,1,150,Announce);
         sequence(Wait,isla::ScriptClock::delay(30));
-        for(auto& text:lines.at(question))pages.say(Voice::Player,text,1,0,Leave);
+        for(auto& text:lines.at(question))speak(Voice::Player,text,134,1,0,Leave);
         sequence(Leave,1); // Esperar al maestro si la lectura es rápida.
         sequence(RollIn,1); // Esperar a que llegue la máquina.
         say(horror,true,2);say(attack,false,2);
@@ -220,7 +234,7 @@ struct Training {
         pages.say(Voice::Other,U"",3,cycle,Wait);
         say(hours,false,3);sequence(Wait,cycle);
         auto& betterLine=lines.at(improving).front();
-        pages.say(Voice::Other,betterLine,2,0,Improving,exchangeSteps);
+        speak(Voice::Other,betterLine,194,2,0,Improving,exchangeSteps);
         pages.say(Voice::Other,U"",3,cycle,Wait);
         say(later,false,3);sequence(LastHit,exchangeSteps+cycle);
         say(learned,false,2);say(secret,false,2);
@@ -302,7 +316,7 @@ struct Training {
             orders.step();
             if(orders.empty()){
                 auto& calls=lines.at(Cue::drillOrders);
-                orders.say(Voice::Other,calls[draw(5)]);
+                orders.sayWrapped(Voice::Other,calls[draw(5)],prologue::smallFont,Screen::fixedSpeechWidth(device.pos.x));
             }
         }
         if(exchangeAge()==0){
@@ -491,9 +505,11 @@ struct Training {
             }
             visitor.render(screen,0,127,false,player);
         }
-        if(action()==Drill&&!orders.empty())screen.speech(orders.current().text,194,65,10);
-        else if(talking&&!pages.current().text.empty())
-            screen.speech(pages.current().text,player?98:182,insideGym()?65:48,player?15:10);
+        if(action()==Drill&&!orders.empty())screen.actorSpeech(orders.current().text,device.pos,10);
+        else if(talking){
+            Point feet=player?(insideGym()?pupil.pos:hero.pos):insideGym()&&paired?device.pos:coach.pos;
+            screen.actorSpeech(pages.current().text,feet,player?15:10);
+        }
     }
     void actorPair(Screen& screen,const Actor& hero,int pose,bool player,bool talking){
         auto a=action();

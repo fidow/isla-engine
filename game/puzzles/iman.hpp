@@ -1,16 +1,22 @@
 #pragma once
 #include "game/puzzles/pluma.hpp"
+#include "engine/animation/room_walk.hpp"
 namespace lookout::departure {
 struct MagnetPuzzle {
     using L=Location;
     bool tools=false;
     bool key=false,unlocked=false,hatch=false,fed=false,grease=false;
-    enum Phase { Free, Alarm, Search, Return, Attract, Retreat, Drink };
+    enum Phase { Free, Alarm, Search, Wait, Return, Release, Attract, Retreat, Drink };
     Phase phase=Free;
-    int clock=0,visits=0;
+    using Clock=isla::ScriptClock;
+    int clock=0;
+    isla::RoomWalk retreat,patrol;
     Actor captain{ship::captain,{121,116},Left};
     Actor rodent{rat,{172,130},Left};
     bool busy()const{return phase!=Free;}
+    // LS 201. El texto se fija al empezar a hablar, antes de que
+    // el capitán cruce el camarote y al emprender su regreso.
+    Point speechOrigin()const{return phase==Search||phase==Wait?Point{121,116}:Point{175,116};}
     // Sala 72, LS 202. Tres oscilaciones de cuatro posiciones y nueve
     // pasos diagonales. El objeto 759 solo se recoge al terminar el vuelo.
     Point keyPosition()const{
@@ -88,7 +94,10 @@ struct MagnetPuzzle {
     // LS 201 y LS 203 interrumpen la orden antes de llegar al objeto.
     bool interrupt(Actor& h,L l,Dialogue& d){
         if(l==L::CaptainRoom&&h.pos.x<180){
-            h.walk(captainRoom::scene.map,{250,116});captain.facing=Right;
+            retreat.reset(h,captainRoom::scene);
+            retreat.go(h,captainRoom::scene,{250,116});
+            patrol.reset(captain,captainRoom::scene);
+            captain.facing=Right;
             phase=Alarm;clock=0;return true;
         }
         if(l==L::Cellar&&!fed&&h.pos.x>150){
@@ -97,27 +106,42 @@ struct MagnetPuzzle {
         }
         return false;
     }
-    bool step(Actor& h,Dialogue& d){
+    bool step(Actor& h,Dialogue& d,auto&& draw){
         if(!busy())return false;
         ++clock;
         switch(phase){
         case Alarm:
-            h.step(5,2);
-            if(h.path.empty()){
-                d.say(Voice::Other,lines.at("captainRoom201")[visits%4]);
-                captain.path={{175,116}};phase=Search;clock=0;
-            }
-            break;
         case Search:
-            captain.step(3,1);
-            if(captain.path.empty()&&d.empty()&&clock>=38){
-                captain.path={{121,116}};phase=Return;
-                d.say(Voice::Other,lines.at("captainRoom201")[4+(visits++*3+1)%4]);
+            // LS 201. La primera frase empieza al tercer ciclo, incluso
+            // si Guybrush sigue andando. El capitán le sigue dos ciclos después.
+            if(retreat.moving(h))retreat.step(h,captainRoom::scene);
+            if(phase==Alarm){
+                if(clock==Clock::cycles(3)){
+                    d.say(Voice::Other,lines.at("captainRoom201")[draw(4)]);
+                    phase=Search;clock=0;
+                }
+                break;
+            }
+            if(clock<Clock::cycles(2))break;
+            if(clock==Clock::cycles(2))patrol.go(captain,captainRoom::scene,{175,116});
+            else if(patrol.moving(captain))patrol.step(captain,captainRoom::scene);
+            if(retreat.moving(h))break;
+            h.facing=Left;
+            if(!patrol.moving(captain)&&d.empty()){phase=Wait;clock=0;}
+            break;
+        case Wait:
+            if(clock==Clock::delay(60)){
+                patrol.go(captain,captainRoom::scene,{121,116});
+                d.say(Voice::Other,lines.at("captainRoom201")[4+draw(4)]);
+                phase=Return;
             }
             break;
         case Return:
-            captain.step(3,1);
-            if(captain.path.empty()&&d.empty()){captain.facing=Left;phase=Free;}
+            patrol.step(captain,captainRoom::scene);
+            if(!patrol.moving(captain)){captain.facing=Left;phase=Release;clock=0;}
+            break;
+        case Release:
+            if(clock==Clock::cycles(2))phase=Free;
             break;
         case Attract:if(clock>=isla::ScriptClock::cycles(21)){key=true;phase=Free;}break;
         case Retreat:
@@ -145,7 +169,7 @@ struct MagnetPuzzle {
             layer(751+tick/2%3);
             // LS 202 repite la línea de siete letras para 8 y carece de rama para 9.
             int n=std::min(7,ambient.snores);
-            if(n&&d.empty())s.speech(std::u32string(n,U'z'),70,83,3);
+            if(n&&d.empty())s.fixedSpeech(std::u32string(n,U'z'),70,83,3);
         }else if(l==L::CaptainRoom){
             // LS 202, 0095. La recogida activa la imagen de la pared antes
             // de retirar al actor 5. Mientras vuela, aún se ve el fondo.
@@ -162,7 +186,7 @@ struct MagnetPuzzle {
             if(!fed)rodent.render(s,0,255,false);
         }
         shimmer.draw(s,h,!d.empty()&&!talking);
-        if(!d.empty())s.speech(d.current().text,talking?captain.pos.x:h.pos.x,talking?60:h.pos.y-48,talking?11:15);
+        if(!d.empty())s.actorSpeech(d.current().text,talking?speechOrigin():h.pos,talking?11:15);
         else if(!busy())actions.draw(s,hit(l,actions.cursor));
     }
 };

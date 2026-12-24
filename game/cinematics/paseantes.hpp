@@ -38,7 +38,8 @@ struct Passers {
     void say(int index){
         line=index;
         std::string key=index<10?"pierTalk"+std::to_string(index):"pierBye"+std::to_string(index-10);
-        for(const auto& text:lines.at(key))words.say(Voice::Other,text);
+        for(const auto& text:lines.at(key))
+            words.sayWrapped(Voice::Other,text,prologue::smallFont,Screen::fixedSpeechWidth(160));
     }
     void leave(){
         phase=Leave;
@@ -78,7 +79,7 @@ struct Passers {
     int color()const{return line==9||line%2==0?13:11;}
     bool present()const{return phase!=Waiting&&phase!=Done;}
     void drawText(Screen& screen)const{
-        if(!words.empty())screen.actorSpeech(words.current().text,{160,88},color());
+        if(!words.empty())screen.fixedSpeech(words.current().text,160,8,color());
     }
 };
 }

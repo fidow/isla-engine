@@ -4,6 +4,7 @@ import json
 from PIL import Image
 from time import monotonic
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 glyphs=json.loads((assets/'fonts/4.json').read_bytes())['glyphs']
@@ -129,8 +130,8 @@ with sync_playwright() as pw:
 
     def troll_warning(record):
         text=json.loads((root/'game/dialogues/puente.json').read_bytes())['none'][0]
-        width=sum(letters[ch]['w'] for ch in text)
-        points=text_pixels(text,135-width//2,65-10)
+        # EN 57 fija Pos(160,40) para los diálogos de toda la sala.
+        points=speech_pixels(text,160,40)
         green=tuple(bytes.fromhex(json.loads((assets/'palettes/0057.json').read_bytes())[2]))
         def matches():
             image=capture()

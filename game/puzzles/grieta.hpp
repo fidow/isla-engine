@@ -183,7 +183,7 @@ struct CrackPuzzle {
             moving.tick=5*(hero.tick/isla::ScriptClock::cycles(1));
             moving.render(s,0,scale,level==2,false,&climber);
         }else hero.render(s,0,scale,level==2,!text.empty(),&climber);
-        if(!text.empty())s.speech(text.current().text,hero.pos.x,hero.pos.y-36,15);
+        if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
         else if(!busy()){
             auto obj=hit(actions.cursor);
             actions.draw(s,obj);

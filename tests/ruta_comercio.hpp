@@ -24,7 +24,7 @@ static void checkRestock(bool trace=false){
               shovel?store::Cue::putBack:store::Cue::expected).front());
         run.click({0,0});
         CHECK(shop.restock==Shop::Restock::Outward&&shop.pages.empty());
-        auto sample=std::make_unique<Screen>(store::scene.colors,store::scene.mask,lookout::font);
+        auto sample=std::make_unique<Screen>(store::scene.colors,store::scene.mask,lookout::font,prologue::smallFont,9);
         auto shelf=[&]{
             sample->background(store::scene.background,0);
             store::Shop full;
@@ -153,7 +153,70 @@ static void checkCursorOrders(){
     CHECK(gym->location==Location::Gym&&gym->suggestedVerb(592)==Verb::Close);
 }
 
+static void checkTradeSpeech(){
+    auto visit=std::make_unique<Coast>();
+    auto& run=*visit;
+    run.key('v');
+    auto& screen=run.screen;
+    CHECK(&screen.voiceFont==&prologue::smallFont&&screen.voiceHeight==9);
+    screen.palette=store::scene.colors;screen.camera=0;
+    run.shop.queueRemark(5);
+    CHECK(run.shop.remarks.current().characters()==26);
+    run.shop.say(store::Cue::masterSays);
+    run.shopStep();
+    CHECK(run.shop.pages.current().characters()==58);
+    run.town.citizen.pos={240,135};
+    run.vendor.begin();run.advanceVendor();
+    CHECK(run.vendor.pages.current().characters()==43);
+    run.yard.say("glad");
+    run.yard.step(run.hero,screen,run.shop,run.purse);
+    CHECK(run.yard.pages.current().characters()==33);
+
+    auto expected=std::make_unique<Screen>(screen);
+    auto& house=run.house;
+    screen.camera=160;
+    auto count=[&](const char* key,int x,int n){
+        house.host.pos={x,139};house.say(key);
+        house.step(run.hero,screen,false);
+        CHECK(!house.pages.empty()&&house.pages.current().characters()==n);
+        house.pages.clear();
+    };
+    count("first",200,28);
+    count("bold",260,33);
+    house.host.pos={137,139};
+    auto aside=[&](const char* key,int center,int y,int ink){
+        screen.pixels.fill(0);expected->pixels.fill(0);
+        while(!house.pages.empty()&&!house.pages.current().cue)house.pages.advance();
+        CHECK(!house.pages.empty()&&house.pages.current().text==hook::lines.at(key).front());
+        house.drawSpeech(screen,run.hero);
+        expected->fixedSpeech(hook::lines.at(key).front(),center,y,ink);
+        CHECK(screen.pixels==expected->pixels);
+        house.pages.clear();
+    };
+    screen.camera=0;
+    house.skull();
+    aside("skull",137,59,7);
+    house.menu={"mistake"};house.choose(0);
+    aside("farewell",137,59,7);
+    screen.camera=160;
+    house.tick=2*hook::House::cycle;
+    house.advanceJoin(run.hero);
+    aside("squawk",210,67,10);
+
+    screen.camera=108;
+    constexpr Point left[]={{153,52},{131,65},{171,70}};
+    for(int i=0;i<3;++i){
+        screen.pixels.fill(0);expected->pixels.fill(0);
+        run.yard.rattle=1+9*i;
+        run.yard.noise(screen);
+        expected->paragraph(prologue::smallFont,shipyard::lines.at("machineNoise")[i],
+                            left[i],320,9,i==1?12:4,false);
+        CHECK(screen.pixels==expected->pixels);
+    }
+}
+
 static void checkStanObjects(){
+    checkTradeSpeech();
     checkCursorOrders();
     using namespace shipyard;
     // EX de 34, 0013–0027. Solo corta la partitura al cargar la sala 63.

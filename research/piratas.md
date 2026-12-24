@@ -64,7 +64,7 @@ OC 472 (0020) comenta las faltas de ortografía. Usar el Manual de Estilo 890 en
 
 ## Contraste con la copia VGA
 
-Se corrigieron la distancia de activación, el momento en que vuelve a responder la rata, sus giros y la huida, las capas del traje compartido, los centros de los mensajes y los tiempos y sorteos del loro. Un ciclo del guion son tres pasos de Isla Engine a 30 Hz. Las duraciones de lectura corresponden a la velocidad predeterminada.
+Se corrigieron la distancia de activación, el momento en que vuelve a responder la rata, sus giros y la huida, las capas del traje compartido, los centros de los mensajes y los tiempos y sorteos del loro. Un ciclo del guion son tres pasos de Isla Engine a 30 Hz. Las duraciones de lectura corresponden a la velocidad predeterminada. Se mide con la fuente 2 de los mensajes. Los espacios que A422 convierte en saltos no suman tiempo. El segundo aviso pasó de 90 a 87 pasos. Las opciones del menú usan la fuente 1 a partir de (0,145), con 8 píxeles entre filas.
 
 La [sonda de la copia VGA](reloj_piratas.py) y las [muestras del motor](muestras_piratas.cpp) coinciden en los siguientes puntos.
 
@@ -72,10 +72,11 @@ La [sonda de la copia VGA](reloj_piratas.py) y las [muestras del motor](muestras
 | --- | --- |
 | LS 214, 0009–0036 | 15 posiciones. Con la rata en (72,135), el punto (171,111) da una distancia de 99 y activa la reacción. El punto (172,111) queda fuera y con Y igual a 110 tampoco se activa. |
 | LS 214, 0039–0052 | Al terminar el primer texto en el paso 60 por una interrupción controlada, la primera consulta de salida cae en el paso 66. En ocho ensayos con el cursor fuera durante un ciclo, las salidas en 54, 57, 60 y 63 se ignoran. Las de 66, 69, 72 y 75 provocan la siguiente reacción en 69, 72, 75 y 78, respectivamente. |
-| LS 215, 000D–01DE | Cada aviso retiene el control durante 75, 90, 132, 111 y 108 pasos, por orden. La rata vuelve a mirar a la izquierda tras 12, 18, 24 y 30 pasos en los cuatro primeros. En el quinto recibe la orden de marcha en el paso 3, aparece la frase en el 33 y la rata desaparece en el 102. Se contrastan las 33 posiciones desde (81,135) hasta (400,135). |
+| LS 215, 000D–01DE | Cada aviso retiene el control durante 75, 87, 132, 111 y 108 pasos, por orden. La rata vuelve a mirar a la izquierda tras 12, 18, 24 y 30 pasos en los cuatro primeros. En el quinto recibe la orden de marcha en el paso 3, aparece la frase en el 33 y la rata desaparece en el 102. Se contrastan las 33 posiciones desde (81,135) hasta (400,135). El traje 42 se reinicia al girar y sigue animado durante la advertencia. En el paso 3 conserva las celdas 2 y 4. La acción 6 arranca en el paso 6 con la celda 11 al llegar a X=81. |
 | LS 215, 0005 y LS 216, 0012 | Al ejecutar las dos órdenes, el centro del texto queda en (110,40) y se desactiva la posición relativa al personaje. LS 217, 003C pide (70,70) y color 11. |
+| LS 215 y 217. Texto fijo | [A422 en la copia VGA](texto_actores.py) dibuja las siete páginas de los cinco avisos y la plantilla inicial del graznido antes de sustituir las letras aleatorias. El motor prepara las mismas escenas con y sin texto. Coinciden los 7.333 píxeles de voz y contorno y no hay píxeles sobrantes. El fondo y las poses de los dos cuadros proceden del motor. |
 | LS 216, menús | Coinciden los dos registros del generador en 30 estados. Se prueban 1, 2, 5, 11 y 45 ciclos por menú. 04C6, 08DE, 0AD8, 0F3C y 1420 sortean una vez por ciclo. En 1945, al reclutar, el guion espera sin sortear. |
-| Traje 41 | Se comparan las celdas superpuestas durante 351 ciclos en los cinco avisos y las seis intervenciones del loro. Otros 145 ciclos cubren 14 gestos de los mapas, la rata, las disculpas, la profesión, el barrilete y el rescate. Los desplazamientos y longitudes de cada tramo están en `windows` de la sonda. |
+| Traje 41 | Se comparan las celdas superpuestas durante 350 ciclos en los cinco avisos y las seis intervenciones del loro. Otros 145 ciclos cubren 14 gestos de los mapas, la rata, las disculpas, la profesión, el barrilete y el rescate. Los desplazamientos y longitudes de cada tramo están en `windows` de la sonda. |
 
 El paso cero de cada fila es el inicio de la frase anterior al graznido, salvo en 078C, que comienza con un silencio. La acción 16 se adelanta 18 pasos al texto. El mensaje dura 45 pasos y LS 216 prosigue tres pasos después. Inicializar los dos registros de la misma manera en cada ensayo da las letras `eu`. En una partida cambian según el tiempo en los menús y los sorteos previos.
 
@@ -88,7 +89,7 @@ El paso cero de cada fila es el inicio de la frase anterior al graznido, salvo e
 | 116B | 6 | 24 | 72 |
 | 1CF6 | 18 | 36 | 84 |
 
-**Límite de la comparación.** La sonda ejecuta las ranuras originales del padre y del hijo. Para aislar la entrada se proporciona a `findObject` el resultado 461 o cero. Se miden por separado el reloj de texto A422/0423, la marcha y la selección de celdas D80A/DAA6. Cada gesto empieza con el traje en reposo y las órdenes del tramo indicado. En las 14 ventanas adicionales se mantiene activo el texto durante el muestreo. Así quedan sin medir las capas que podrían persistir desde una frase anterior, el retraso del ratón físico y la composición con los transeúntes en una captura continua de DOS. El efecto 68 solo se pide con tarjeta 0. Se omite la llamada al dispositivo en la sonda y no hay una captura sonora de esa configuración para contrastar su mezcla.
+**Límite de la comparación.** La sonda ejecuta las ranuras originales del padre y del hijo. Para aislar la entrada se proporciona a `findObject` el resultado 461 o cero. Se miden por separado el reloj de texto A422/0423, la marcha y la selección de celdas D80A/DAA6. Para mover el traje 42 se ejecutan las órdenes de LS 215 en la ranura del actor 1 en lugar de la 2. Cada gesto empieza con el traje en reposo y las órdenes del tramo indicado. En las 14 ventanas adicionales se mantiene activo el texto durante el muestreo. Así quedan sin medir las capas que podrían persistir desde una frase anterior, el retraso del ratón físico y la composición con los transeúntes en una captura continua de DOS. El efecto 68 solo se pide con tarjeta 0. Se omite la llamada al dispositivo en la sonda y no hay una captura sonora de esa configuración para contrastar su mezcla.
 
 ## Pruebas del motor y reproducción
 

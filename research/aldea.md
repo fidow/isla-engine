@@ -1,6 +1,6 @@
 # El poblado y la choza
 
-Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#poblado).
+Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#poblado). [La sonda de voces](fidelidad/isla.md#voces-y-rótulos-del-mapa) comprueba la altura de 14, los saltos de línea de la presentación y la fuga, el cerrojo, las intervenciones de Herman y el primer plano del navegante.
 
 La [sonda de entregas](entregas_isla.py) comprueba [las ofertas a los grupos 972 y 310, la captura y la llave](fidelidad/isla.md#entregas-y-respuestas-de-inventario).
 
@@ -52,7 +52,7 @@ En la sala 69 OC738 permite examinar y recoger el mini-ídolo una sola vez. Los 
 
 ## Herman y la llave
 
-EN de la sala 25 comprueba la posesión de 321 al volver de la choza. LS218 pone al actor 7 en (521, 140), con traje 75, voz 14 y seis frases cuando la cámara llega a 352. Se han reconstruido la entrega mediante la opción de SC92 en 10B0 y la despedida de 11D1. SC93 consume el recogeplátanos y da la llave 277. SC94 dirige a Herman hacia la salida. El horario de los gestos y la salida se aproximan. El juego conserva a Herman disponible mientras el protagonista lleve el objeto en el poblado. Las ramas contrastadas se enumeran en [la visita](herman.md).
+EN de la sala 25 comprueba la posesión de 321 al volver de la choza. LS218 pone al actor 7 en (521, 140), con traje 75, voz 14 y seis frases cuando la cámara llega a 352. [El guardado de las seis intervenciones](fidelidad/isla.md#voces-y-rótulos-del-mapa) conserva la línea y el contador en el campo opcional `VILLAGEVOICE`. Se han reconstruido la entrega mediante la opción de SC92 en 10B0 y la despedida de 11D1. SC93 consume el recogeplátanos y da la llave 277. SC94 dirige a Herman hacia la salida. El horario de los gestos y la salida se aproximan. El juego conserva a Herman disponible mientras el protagonista lleve el objeto en el poblado. Las ramas contrastadas se enumeran en [la visita](herman.md).
 
 OC277 examina la llave o delega su uso. En la sala 69, OC744 activa SC91. El traje 78 tiene pistas visibles solo en dirección 2. La acción 11 conserva el cuerpo de la 10. Tras volver a (876, 80) en la sala 12 se dibujan las capas 151 a 156. El guardado HEAD conserva llave, boca abierta y primera visita a las setas. Las partidas anteriores no requieren este bloque.
 

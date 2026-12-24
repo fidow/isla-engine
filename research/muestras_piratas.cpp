@@ -31,6 +31,12 @@ static void rats(int count){
             int text=g->ratPages.empty()||g->ratPages.current().text.empty()?0:g->ratPages.current().cue;
             std::cout<<tick<<' '<<int(t.rodent.facing)<<' '<<t.rodent.pos.x<<' '<<t.rodent.pos.y<<' '
                      <<t.ratVisible()<<' '<<text<<' ';
+            if(t.ratVisible()){
+                auto pose=t.ratPose();
+                auto cells=t.rodent.sampleLayers(t.rodent.costume,0,false,0,0,{},false,-1,{&pose,1});
+                for(auto id:cells)if(id>=0)std::cout<<id<<' ';
+            }
+            std::cout<<-3<<' ';
             group(*g);
         }
         g->streetConversation();
@@ -121,7 +127,38 @@ static void menus(){
         }
 }
 
-int main(){
+static bool speech(){
+    int count,page,size;
+    while(std::cin>>count>>page>>size){
+        auto g=atRat();
+        auto& d=count?g->ratPages:g->pirates.pages;
+        if(count){
+            g->town.ratCount=count-1;
+            g->streetConversation();
+            if(count==5)d.advance();
+            if(page)d.advance();
+        }else g->pirates.squawk(Group::Scream);
+        if(d.empty()||d.current().text.empty())return false;
+        auto message=d.current();
+        g->draw();
+        auto actual=g->screen.pixels;
+        d.clear();
+        d.say(message.voice,U" ",message.pose,message.duration,message.cue);
+        g->draw();
+        for(int i=0;i<size;++i){
+            int at,color;
+            if(!(std::cin>>at>>color)||at<0||at>=320*144||color<0||color>255)return false;
+            g->screen.pixels[at]=g->screen.palette[color];
+        }
+        int diff=0;
+        for(size_t i=0;i<actual.size();++i)diff+=actual[i]!=g->screen.pixels[i];
+        std::cout<<diff<<'\n';
+    }
+    return true;
+}
+
+int main(int argc,char** argv){
+    if(argc==2&&std::string(argv[1])=="--texto")return speech()?0:4;
     if(!poses())return 3;
     menus();
     for(int n=1;n<=5;++n)rats(n);

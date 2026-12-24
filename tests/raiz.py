@@ -45,6 +45,11 @@ with sync_playwright() as pw:
             assert (frame.getpixel((271,3))==(18,25,49))==debug, name
             return frame
     def crop(im,rect):return im.crop(rect).tobytes()
+    def choices(im, count):
+        for row in range(count):
+            y=145+8*row
+            colors=set(im.crop((0,y,320,y+8)).getdata())
+            assert colors.intersection({(0,171,0),(255,255,87)}), row
     key('F8')
     tap(132,162)
     snap('raiz-menu',menu=True)
@@ -59,7 +64,7 @@ with sync_playwright() as pw:
     for i in range(13):tap(32,34)
     page.wait_for_timeout(5050)
     monkey=snap('raiz-mono',debug=True)
-    assert len(set(monkey.crop((1,162,291,196)).getdata()))>2
+    choices(monkey,4)
     key('2')
     tap(60,40)
     page.wait_for_timeout(4000)
@@ -81,7 +86,7 @@ with sync_playwright() as pw:
     ghost=snap('raiz-fantasma',debug=True)
     assert crop(ghost,(5,26,75,80))==crop(cliff,(5,26,75,80))
     assert crop(ghost,(160,30,254,127))!=crop(cliff,(160,30,254,127))
-    assert len(set(ghost.crop((1,172,278,199)).getdata()))>1
+    choices(ghost,3)
     # Preguntar directamente dónde se celebra la boda y pulsar en la escena.
     for k in '32':
         key(k)
@@ -98,7 +103,7 @@ with sync_playwright() as pw:
         ground=(left,98,right,105)
         assert crop(crew,feet)!=crop(ghost,feet)
         assert crop(crew,ground)==crop(ghost,ground)
-    assert len(set(crew.crop((1,155,300,200)).getdata()))>1
+    choices(crew,3)
     key('3')
     key('Escape')
     key('1')
@@ -135,11 +140,12 @@ with sync_playwright() as pw:
     page.wait_for_timeout(2450)
     key('Escape')
     call=snap('rescate-llamada',debug=True)
-    assert len(set(call.crop((1,175,300,200)).getdata()))>1
+    choices(call,1)
     key('1')
     key('Escape')
     rescue=snap('rescate-herman',debug=True)
-    assert crop(call,(0,150,310,200))!=crop(rescue,(0,150,310,200))
+    choices(rescue,2)
+    assert crop(call,(0,145,320,161))!=crop(rescue,(0,145,320,161))
     for k in '3111':
         key(k)
         key('Escape')

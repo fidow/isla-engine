@@ -39,7 +39,7 @@ struct NavigatorTalk : NavigatorEyes {
     }
     void draw(Screen& s,const Actions& actions,const Dialogue& d)const{
         drawNavigatorPortrait(s,visibleGaze(),handover>=bareAt);
-        if(!d.empty())s.speech(d.current().text,160,18,d.current().voice==Voice::Player?15:6);
+        if(!d.empty())s.fixedSpeech(d.current().text,160,8,d.current().voice==Voice::Player?15:6);
         else if(active){
             auto choices=options();
             for(int i=0;i<int(choices.size());++i)
@@ -54,8 +54,11 @@ struct NavigatorTalk : NavigatorEyes {
         if((pleas||threats||(memory&Explained))&&!(memory&Asked))return false;
         return !worn||allowed();
     }
-    static void say(Dialogue& d,const char* key,Voice who=Voice::Other){
-        for(auto& line:lines.at(key))d.say(who,line);
+    void say(Dialogue& d,const char* key,Voice who=Voice::Other)const{
+        for(auto& line:lines.at(key)){
+            if(portrait)d.sayWrapped(who,line,prologue::smallFont,Screen::fixedSpeechWidth(160));
+            else d.say(who,line);
+        }
     }
     void begin(Dialogue& d,Location room){
         if(room!=Location::Cliff||allowed()){
@@ -75,7 +78,7 @@ struct NavigatorTalk : NavigatorEyes {
     }
     void choose(int i,Dialogue& d){
         if(!active||pendingReply>=0||!d.empty()||i<0||i>3)return;
-        d.say(Voice::Player,options()[i]);
+        d.sayWrapped(Voice::Player,options()[i],prologue::smallFont,Screen::fixedSpeechWidth(160));
         pendingReply=i;
     }
     void advance(Dialogue& d){

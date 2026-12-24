@@ -21,8 +21,15 @@ static void villageTrace(Actor& hero){
     Dialogue text;
     int pending=0;
     Location room=Location::Village;
+    auto measure=[&](){
+        if(text.empty())return;
+        auto at=tribe.speechAt(room,hero.pos,text.current().pose);
+        text.wrapCurrent(prologue::smallFont,Screen::fixedSpeechWidth(at.x));
+    };
+    hero.pos={405,138};
     tribe.intro(text);
     while(!text.empty()){
+        measure();
         row("introduccion",text.current().pose,text.current().duration);
         text.advance();
     }
@@ -30,7 +37,7 @@ static void villageTrace(Actor& hero){
     for(int tick=0;room==Location::Village&&tick<=900;++tick){
         if(tick%3==0)row("fuga",tick,hero.pos.x,hero.pos.y,int(hero.facing),tribe.escapeScale(),
                            tribe.escapeCamera,text.remainingPages());
-        text.step();
+        measure();text.step();
         tribe.step(hero,room,text,pending);
     }
     if(room!=Location::North||!text.empty())throw std::runtime_error("Fuga");

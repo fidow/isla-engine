@@ -271,8 +271,9 @@ void streetPirates(){
     scene->skip();
     run(*scene,11);
     CHECK(scene->ratBusy()&&scene->town.rodent.facing==Right&&saveGame(*scene).empty());
+    CHECK(scene->town.ratPose().frame==3);
     run(*scene,1);
-    CHECK(!scene->ratBusy()&&scene->town.rodent.facing==Left);
+    CHECK(!scene->ratBusy()&&scene->town.rodent.facing==Left&&scene->town.ratPose().frame==0);
     scene->actions.cursor={140,90};
     run(*scene,5);
     scene->actions.cursor={64,128};
@@ -291,11 +292,16 @@ void streetPirates(){
         scene->town.ratCount=count-1;
         scene->step();
         CHECK(scene->town.ratCount==count&&scene->ratBusy());
-        constexpr int durations[]={75,90,132,111,108};
+        constexpr int durations[]={75,87,132,111,108};
         int total=durations[count-1];
         if(count==5){
             CHECK(scene->town.ratVisible()&&!scene->town.onRat({64,128}));
-            run(*scene,32);
+            run(*scene,3);
+            CHECK(scene->town.ratPose().action==1&&scene->town.ratPose().frame==1);
+            run(*scene,3);
+            CHECK(scene->town.rodent.pos.x==81&&scene->town.ratPose().action==6);
+            CHECK(scene->town.ratPose().frame==0);
+            run(*scene,26);
             CHECK(scene->ratPages.current().text.empty());
             run(*scene,1);
             CHECK(scene->ratPages.current().text==grog::lines.at("rat0196").front());
@@ -375,6 +381,9 @@ void streetPirates(){
     };
     auto menu=[&](std::initializer_list<const char*> keys){
         auto choices=scene->pirates.options();
+        const auto rows=layoutChoices(scene->screen,choices,145,8,320);
+        CHECK(rows.size()==choices.size()&&!rows.empty()&&rows.front().y==145);
+        CHECK(rows.front().rowHeight==8&&!rows.front().overText(scene->screen,{319,145}));
         CHECK(choices.size()==keys.size());
         size_t i=0;
         for(auto key:keys)CHECK(choices[i++]==grog::lines.at(key).front());

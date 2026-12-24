@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic
 
 from PIL import Image
+from tipografia import speech_pattern
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
@@ -30,12 +31,10 @@ def match(frame,points,x,y,inks):
     return all(frame.getpixel((x+i,y+j)) in inks for i,j in points)
 
 def speech(message,ink):
-    points=letters(message)
-    width=sum(glyphs[ch]['w'] for ch in message)
+    # En la cima, al llegar a (185,132) Herman se para en (155,132).
+    points=speech_pattern(message,130 if ink==14 else 160,132-80)
     def visible(frame):
-        # La cámara sigue a Guybrush, el bocadillo sigue al interlocutor.
-        return any(match(frame,points,x,y,(palette[ink],))
-                   for y in range(60,106) for x in range(3,318-width))
+        return all(frame.getpixel(p)==palette[ink if value==1 else 0] for p,value in points.items())
     return visible
 
 choices=[(letters(str(i+1)),letters(lines['herman'+key][0]),172+i*9)

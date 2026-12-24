@@ -25,7 +25,7 @@ struct Visit {
     }
     void say(const std::string& key,bool owner){
         for(auto& text:duel::carla::lines.at(key))
-            pages.say(Voice::Other,text,owner?11:5);
+            pages.sayWrapped(Voice::Other,text,prologue::smallFont,Screen::fixedSpeechWidth(owner?134:184),owner?11:5);
     }
     void leave(){
         phase=Leaving;ticks=0;pages.clear();
@@ -50,7 +50,8 @@ struct Visit {
             if(ticks%cycle==0)screen.camera+=std::clamp(144-screen.camera,-8,8);
             if(!approach.moving(hero)&&screen.camera==144){
                 hero.facing=Front;
-                for(auto& text:duel::carla::lines.at("hide"))pages.say(Voice::Player,text);
+                for(auto& text:duel::carla::lines.at("hide"))
+                    pages.sayWrapped(Voice::Player,text,prologue::smallFont,screen.actorSpeechWidth(hero.pos));
                 phase=Hide;
             }
             break;
@@ -99,10 +100,10 @@ struct Visit {
         bool speaking=!pages.empty(),shopkeeper=speaking&&pages.current().pose==11;
         owner.render(s,0,255,0,shopkeeper);
         host.render(s,0,255,0,speaking&&!shopkeeper);
-        if(speaking)s.speech(pages.current().text,shopkeeper?112:206,60,shopkeeper?13:10);
+        if(speaking)s.actorSpeech(pages.current().text,shopkeeper?owner.pos:host.pos,shopkeeper?13:10);
     }
     void exterior(Screen& s,const Actor& hero,bool following)const{
-        if(!pages.empty())s.speech(pages.current().text,hero.pos.x-s.camera,hero.pos.y-60,15);
+        if(!pages.empty())s.actorSpeech(pages.current().text,hero.pos,15);
         if(following)return;
         auto& actor=keeperAtHouse;
         auto& area=master::scene.map.areas.at(nearest(master::scene.map,actor.pos).area);

@@ -20,6 +20,8 @@ En 00BB se llama al verbo interno 250 de OC 497 con [0,1]. El monedero de la sal
 
 ## LS 200
 
+Las tres impresiones de ruido usan la fuente 2 alineada a la izquierda. Los menús de Stan conservan la 1. [Sonda de glifos, colores y tiempos](fidelidad/comercio.md#fuentes-de-voz-y-de-menú).
+
 Tras esperar a la cámara en 0005, el guion imprime tres veces «Raca» con alineación izquierda. Las abscisas 421, 399 y 439 se miden restando el centro de la cámara. En una ventana de 320 píxeles equivalen a restar el borde izquierdo a las coordenadas siguientes.
 
 | Instrucción | Posición en la sala | Color | Pasos de espera |

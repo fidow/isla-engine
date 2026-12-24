@@ -800,6 +800,13 @@ struct Catacombs {
         if(std::abs(dx)<12)return probe.y<from.y?Back:Front;
         return dx<0?Left:Right;
     }
+    // SC 137, 0065 y OC 312, 020E. La cabeza saluda a la derecha y
+    // al negar el collar habla desde la abscisa del protagonista.
+    static int speechCenter(Point feet,int camera,const Page& page){
+        int x=feet.x-camera;
+        if(page.voice==Voice::Player)return std::clamp(x,80,240);
+        return x+(page.text==lines.at("nav0085").front()?15:0);
+    }
     void drawPieces(Screen& s)const{
         for(int part:{left,right})for(auto layer:piece(part).layers)
             s.tile(maze::layers.at(layer.id).first,layer.origin,0);
@@ -830,7 +837,7 @@ struct Catacombs {
         if(pan)return;
         if(!text.empty()){
             if(text.current().voice==Voice::Player)s.actorSpeech(text.current().text,hero.pos,15);
-            else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-48,6);
+            else s.fixedSpeech(text.current().text,speechCenter(hero.pos,s.camera,text.current()),hero.pos.y-30,6);
         }else{
             actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y},gone),{4,4,4,14,12});
         }

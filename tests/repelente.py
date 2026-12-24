@@ -5,6 +5,7 @@ from time import monotonic
 import json
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 
@@ -32,7 +33,8 @@ def matches(image,pattern,x,y,color):
     _,ink=pattern
     return all(image.getpixel((x+i,y+j))==color for i,j in ink)
 
-response=label(reply)
+# OC 415 se proyecta en (180,121). El inventario conserva la fuente 1.
+response=speech_pixels(reply,180,41)
 repellent=label(spray)
 cake=label(lines['cake'][0])
 cyan=(87,255,255)
@@ -74,8 +76,7 @@ with sync_playwright() as pw:
         until=monotonic()+5
         while monotonic()<until:
             image=frame()
-            if any(matches(image,response,x,y,(255,255,255))
-                   for y in range(42,80) for x in range(3,320-response[0]-2)):
+            if all(image.getpixel(p)==(255,255,255) for p in response):
                 page.keyboard.press('Escape')
                 page.wait_for_timeout(350)
                 return
@@ -115,7 +116,7 @@ with sync_playwright() as pw:
     page.wait_for_timeout(400)
     apply_again()
     before=checkpoint(0)
-    assert "SPRAY" in before,before
+    assert before[3:5]==["180","121"] and "SPRAY" in before,before
     page.reload()
     page.wait_for_selector('#load:enabled',timeout=60000)
     page.click('#load')

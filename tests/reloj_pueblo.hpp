@@ -47,6 +47,52 @@ static int traceVillageClock(){
     }
     questions.say("oops",true);
     pages(questions.pages,100,15,25);
+    Reservation booking;
+    for(auto key:{"reserve001E","reserve006D","reserve008F","reserve01E2","reserve02DA","reserve0337",
+                  "reserve0477","reserve04DE","reserve052A","reserve0685","reserve06B1","reserve06C8",
+                  "reserve06EE","reserve0717","reserve0761","reserve076E","reserve07AA","reserve07E7",
+                  "reserve08B2","reserve0919","reserve094C"})booking.say(key);
+    pages(booking.pages,80,11,30);
+    for(auto key:{"reserve00BC","reserve011E","reserve017A","reserve0217","reserve0289","reserve036B",
+                  "reserve03BA","reserve0404","reserve0564","reserve05B6","reserve0620","reserve080F",
+                  "reserve0854"})booking.speak(Voice::Player,alley::lines.at(key).front());
+    pages(booking.pages,80,15,30);
+    booking.phase=Reservation::Name;
+    booking.choose(0);
+    int wait=0;
+    while(!booking.pages.empty())booking.step();
+    while(booking.pages.empty()&&wait<60){booking.step();++wait;}
+    CHECK(booking.phase==Reservation::Offer&&booking.pages.current().text==alley::lines.at("reserve0685").front());
+    std::cout<<"reserva "<<wait<<"\n";
+    for(int left:{368,448,480})for(int variant:{0,1}){
+        alley::StreetCall call;
+        auto draw=[&](int size){CHECK(size==5||size==6);return size==5?variant:0;};
+        call.step({462,113},left,true,true,draw);
+        call.step({762,113},left,true,true,draw);
+        call.step({612,103},left,false,true,draw);
+        call.step({612,103},left,true,false,draw);
+        CHECK(!call.visible()&&call.index==-1);
+        int last=-1,elapsed=0;
+        for(;elapsed<=95;++elapsed){
+            call.step({612,103},left,true,true,draw);
+            if(call.index<0)break;
+            if(last==call.index)continue;
+            last=call.index;
+            screen.camera=left;screen.pixels.fill(0);call.draw(screen);
+            std::uint32_t hash=2166136261u;
+            int count=0;
+            for(unsigned offset=0;offset<screen.pixels.size();++offset){
+                if(!screen.pixels[offset])continue;
+                auto index=screen.pixels[offset]&255;
+                hash=(hash^((index<<16)|offset))*16777619u;
+                ++count;
+            }
+            std::cout<<"llamada "<<elapsed<<' '<<call.center<<' '<<count<<' '<<hash<<"\n";
+        }
+        CHECK(call.index==-1&&call.wait==93);
+        std::cout<<"descanso "<<elapsed<<' '<<call.wait<<"\n";
+    }
+    screen.camera=0;
     departure::ChurchLights candles;
     std::cout<<"velas";
     for(int i=0;i<72;++i){

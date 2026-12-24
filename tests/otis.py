@@ -6,27 +6,12 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 
 root=Path(__file__).resolve().parents[1]
 lines=json.loads((root/'game/dialogues/carcel.json').read_bytes())
-glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
 yellow=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0031.json').read_bytes())[14]))
-
-
-def beginning(text):
-    # Reconocer la primera docena de letras, antes de cualquier salto.
-    with Image.open(root/'assets/fonts/1.png') as sheet:
-        ink=[]
-        at=0
-        for char in text[:12]:
-            g=glyphs[char]
-            for i in range(g['w']):
-                for j in range(g['h']):
-                    if sheet.getpixel((g['u']+i,g['v']+j)):
-                        ink.append((at+g['x']+i,g['y']+j))
-            at+=g['w']
-        return ink
 
 
 with sync_playwright() as pw:
@@ -51,14 +36,14 @@ with sync_playwright() as pw:
         page.keyboard.press('t')
         click(54,91)
         for text in lines[key]:
-            ink=beginning(text)
+            # Una vez en la mirilla, Otis habla desde (54,125).
+            ink=speech_pixels(text,80,45)
             until=monotonic()+9
             while monotonic()<until:
                 with Image.open(BytesIO(canvas.screenshot())) as raw:
                     image=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
                 px=image.load()
-                if any(all(px[x+i,y+j]==yellow for i,j in ink)
-                       for y in range(24,78) for x in range(3,81)):
+                if all(px[p]==yellow for p in ink):
                     break
             else:
                 raise AssertionError((key,text,errors))

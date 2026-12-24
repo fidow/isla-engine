@@ -1,8 +1,146 @@
 #include "game/debug.hpp"
 #include <iostream>
+#include <memory>
 using namespace lookout;
 using namespace lookout::departure;
 #define CHECK(test) do{if(!(test)){std::cerr<<__LINE__<<" "<<#test<<"\n";return 1;}}while(false)
+// voz_barco.py contrasta tinta y contorno antes de componer la escena.
+static int checkSpeech(bool trace=false){
+    isla::Color indices[256];
+    for(int i=0;i<256;++i)indices[i]=i;
+    const auto& room=departure::deck::scene;
+    isla::Screen words{indices,room.mask,font,prologue::smallFont,9};
+    isla::Screen frame{room.colors,room.mask,font,prologue::smallFont,9};
+    auto verify=[&](int tick,int duration,const isla::Screen& scene){
+        if(trace)std::cout<<tick<<' '<<duration;
+        int count=0;
+        for(int i=0;i<320*144;++i)if(auto p=words.pixels[i];p!=254){
+            if(p>255||scene.pixels[i]!=scene.palette[p])return false;
+            if(trace)std::cout<<' '<<i<<' '<<p;
+            ++count;
+        }
+        if(trace)std::cout<<'\n';
+        return count>0;
+    };
+    Voyage seq;
+    seq.scene.phase=Voyage::Phase::Deck;
+    seq.change(Voyage::Phase::Crossing);
+    audio::Effects effects;
+    int tick=0,end=0,previous=0;
+    while(seq.onDeck()&&tick<4000){
+        ++tick;
+        seq.step(effects);
+        if(seq.pages.empty())continue;
+        auto& page=seq.pages.current();
+        if(page.duration!=page.initial)continue;
+        int batch=seq.deckLine;
+        CHECK(tick==end+(previous==batch?0:batch==1?9:batch==6?60:batch==10?36:batch==13?3:0));
+        previous=batch;
+        end=tick+page.initial;
+        auto who=seq.voice;
+        int ink=who==Voyage::Speaker::Otis?14:who==Voyage::Speaker::Carla?10:
+                who==Voyage::Speaker::Meathook?12:15;
+        words.pixels.fill(254);
+        words.actorSpeech(page.text,seq.speakerActor(who).pos,ink);
+        seq.draw(frame);
+        CHECK(verify(tick,page.initial,frame));
+    }
+    CHECK(seq.mode==Voyage::Mode::EnterCabin&&previous==13&&tick==end+33);
+    if(trace)std::cout<<tick<<" 0\n";
+    // LS 200 permite adelantar la discusión, pero converge en 03A7.
+    Voyage fast;
+    fast.scene.phase=Voyage::Phase::Deck;
+    fast.change(Voyage::Phase::Crossing);
+    for(int t=0;t<12;++t)fast.step(effects);
+    fast.skip(effects);
+    for(int t=0;t<4;++t)fast.step(effects);
+    CHECK(!fast.pages.empty()&&fast.pages.current().text==lines.at("wow").front());
+    for(int t=0;t<75;++t)fast.step(effects);
+    CHECK(fast.mode==Voyage::Mode::EnterCabin);
+    PassageScene scene;
+    Supplies stock;
+    Actor hero{guybrush,{197,136},Front,{}};
+    scene.enter(PassageScene::Sleeping);
+    for(auto key:{"sleep1","sleep2","sleep3","sleep4","sleep5"}){
+        scene.say(key);
+        auto& page=scene.text.current();
+        words.pixels.fill(254);
+        words.fixedSpeech(page.text,162,105,15);
+        scene.draw(frame,hero,stock);
+        CHECK(verify(0,page.initial,frame));
+    }
+    auto visit=debug::create(debug::destinations[debug::Galley]);
+    CHECK(visit);
+    auto& g=*visit;
+    g.draw();g.key('q');
+    auto act=[&](char verb,int x,int y){
+        g.draw();g.key(verb);g.click({x,y});
+        for(int i=0;i<150;++i)g.step();
+    };
+    act('o',59,64);
+    act('p',78,75);
+    act('p',96,99);
+    CHECK((g.hero.pos==isla::Point{98,130}));
+    g.draw();g.key('o');g.key('5');
+    CHECK(g.supplies.chewing==84);
+    for(tick=1;tick<=84;++tick){
+        g.step();
+        CHECK(g.supplies.prize==(tick==84));
+        CHECK(g.supplies.crunchVisible()==(tick>=6&&tick<66));
+        if(tick%6==0&&g.supplies.crunchVisible()){
+            words.pixels.fill(254);
+            const auto pos=g.supplies.crunchAt;
+            words.fixedSpeech(lines.at("crunch").front(),pos.x,pos.y,15);
+            g.draw();
+            CHECK(verify(tick,6,g.screen));
+        }
+    }
+    CHECK(!g.talk.pages.empty()&&g.talk.pages.current().text==lines.at("found").front());
+    for(int i=0;i<5&&!g.talk.pages.empty();++i)g.click({90,38});
+    auto copy=loadGame(saveGame(g));
+    CHECK(copy&&copy->supplies.prize&&copy->training.record.scriptRandom==g.training.record.scriptRandom);
+    Supplies shelf;
+    shelf.eat();
+    CHECK(shelf.chewing==87);
+    // Impresiones sobre actores en la cocina, al avistar tierra y durante
+    // el giro de la cámara hacia la tripulación.
+    scene.reduceFlashes=true;
+    for(auto stage:{PassageScene::Vapour,PassageScene::Dizzy,PassageScene::Awake,PassageScene::Land}){
+        hero.pos=stage==PassageScene::Land?isla::Point{326,121}:
+                 stage==PassageScene::Vapour?isla::Point{197,126}:isla::Point{197,136};
+        frame.camera=words.camera=stage==PassageScene::Land?192:0;
+        if(stage==PassageScene::Vapour)scene.start(hero);
+        else scene.enter(stage);
+        while(!scene.text.empty()){
+            const auto& page=scene.text.current();
+            words.pixels.fill(254);
+            words.actorSpeech(page.text,hero.pos,15);
+            scene.draw(frame,hero,stock);
+            CHECK(verify(0,page.initial,frame));
+            scene.text.advance();
+        }
+    }
+    auto arrival=debug::create(debug::destinations[debug::Land]);
+    CHECK(arrival);
+    auto& d=*arrival;
+    d.draw();d.click({218-d.screen.camera,118},true);
+    for(int t=0;t<200&&!d.mutiny.staging();++t)d.step();
+    int replies=0;
+    for(int t=0;t<800&&d.mutiny.staging();++t){
+        auto& pages=d.talk.pages;
+        if(!pages.empty()&&pages.current().duration==pages.current().initial){
+            const auto& page=pages.current();
+            words.pixels.fill(254);words.camera=d.screen.camera;
+            words.actorSpeech(page.text,page.pose==8?Mutiny::feet(8):d.hero.pos,page.pose==8?12:15);
+            d.draw();
+            CHECK(verify(0,page.initial,d.screen));
+            ++replies;
+        }
+        d.step();
+    }
+    CHECK(replies==4&&!d.mutiny.staging());
+    return 0;
+}
 static int checkArrival(bool trace=false){
     auto visit=debug::create(debug::destinations[debug::Land]);
     CHECK(visit);
@@ -141,7 +279,7 @@ static void traceCabin(){
     isla::Color indices[256];
     for(int i=0;i<256;++i)indices[i]=i;
     const auto& room=departure::cabin::scene;
-    isla::Screen surface{indices,room.mask,font};
+    isla::Screen surface{indices,room.mask,font,prologue::smallFont,9};
     Supplies stock;
     stock.pantry=stock.cereal=stock.prize=stock.identified=true;
     stock.cupboard=stock.moved=stock.open=true;
@@ -634,7 +772,7 @@ static int checkForwarding(){
 static void traceSea(){
     isla::Color indices[256];
     for(unsigned i=0;i<256;++i)indices[i]=i;
-    isla::Screen surface{indices,sea::scene.mask,font};
+    isla::Screen surface{indices,sea::scene.mask,font,prologue::smallFont,9};
     for(std::string key:{"sailing","plan","faint","courseSoup","days"}){
         int x=key=="faint"?10:20;
         surface.pixels.fill(254);
@@ -695,6 +833,8 @@ static void traceSea(){
     }
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--voz")return checkSpeech(true);
+    if(checkSpeech())return 1;
     if(argc==2&&std::string_view(argv[1])=="--mar"){traceSea();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--camarote"){traceCabin();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--baul")return checkChestMotion(true);
@@ -769,7 +909,10 @@ int main(int argc,char** argv){
         CHECK(stock.firstGalleyFrame()==first);
     }
     {
-        isla::Screen surface{departure::galley::palette,departure::galley::foreground,font};
+        // MSVC reserva el marco de main también al ejecutar checkSpeech.
+        // Los dos lienzos de esta comparación sumarían otros 512.000 bytes.
+        auto buffer=std::make_unique<isla::Screen>(departure::galley::palette,departure::galley::foreground,font,prologue::smallFont,9);
+        auto& surface=*buffer;
         isla::Actor hero{guybrush,{197,136},isla::Front};
         PassageScene scene;
         scene.start(hero);
@@ -795,10 +938,10 @@ int main(int argc,char** argv){
             scene.step(hero,surface,stock);
         }
         scene.draw(surface,hero,stock);
-        auto normal=surface.pixels;
+        auto normal=std::make_unique<decltype(surface.pixels)>(surface.pixels);
         scene.reduceFlashes=true;
         scene.draw(surface,hero,stock);
-        CHECK(surface.pixels==normal);
+        CHECK(surface.pixels==*normal);
         scene.start(hero);
         scene.reduceFlashes=false;
         scene.advance(true,stock);

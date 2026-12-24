@@ -9,11 +9,14 @@ using pub::Guest;
 using pub::Progress;
 #define CHECK(test) do{if(!(test)){std::cerr<<"Error "<<__LINE__<<" "<<#test<<"\n";std::exit(1);}}while(0)
 
+#include "tests/voces_taberna.hpp"
+
 // Recorre cada menú alcanzable en una conversación y verifica todas sus opciones.
-static void explore(pub::Session state,std::set<std::string>& visited,std::set<pub::Line>& choices){
+static void explore(pub::Session state,std::set<std::string>& visited,std::set<pub::Line>& choices,TavernVoices* voices){
     int ticks=0;
     while(state.active()&&!state.pages.empty()){
         CHECK(++ticks<18000);
+        if(voices)voices->capture(state);
         state.step();
     }
     if(!state.active())return;
@@ -30,10 +33,10 @@ static void explore(pub::Session state,std::set<std::string>& visited,std::set<p
         CHECK(!branch.pages.empty());
         CHECK(branch.pages.current().text==pub::script.at(list[i]).front());
         choices.insert(list[i]);
-        explore(branch,visited,choices);
+        explore(branch,visited,choices,voices);
     }
 }
-static void alternatives(){
+static void alternatives(TavernVoices* voices=nullptr){
     Town town;
     std::set<std::string> visited;
     std::set<Line> options;
@@ -50,12 +53,12 @@ static void alternatives(){
                 if(variant>2)state.memory.acquire(pub::Trial::Treasure);
             }
             state.begin(guest,town);
-            explore(state,visited,options);
+            explore(state,visited,options,voices);
         }
     }
     CHECK(options.contains(Line::whatChuck)&&options.contains(Line::meansChuck));
     CHECK(options.contains(Line::showGold)&&options.contains(Line::showIdol)&&options.contains(Line::showSword));
-    std::cout<<visited.size()<<" menu states, "<<options.size()<<" distinct options\\n";
+    if(!voices)std::cout<<visited.size()<<" menu states, "<<options.size()<<" distinct options\\n";
 }
 static void advertisement(Coast& world){
     Town town;
@@ -455,6 +458,12 @@ static void serviceRoute(bool trace){
     CHECK(svc.phase==3);
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--voces"){
+        auto voices=std::make_unique<TavernVoices>();
+        alternatives(voices.get());
+        voices->extras();
+        return 0;
+    }
     bool trace=argc==2&&std::string_view(argv[1])=="--servicio";
     serviceRoute(trace);
     if(trace)return 0;

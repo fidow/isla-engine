@@ -24,6 +24,8 @@ SC 49 interrumpe LS 201. La primera vez marca el bit 323 y muestra la sala 50. L
 
 ## Panel especial
 
+El panel y las opciones de SC 60 usan la fuente 1. Las réplicas, el graznido del loro y la voz de la calavera se dibujan con la 2. [Verificación de posiciones, tiempos y colores](fidelidad/comercio.md#fuentes-de-voz-y-de-menú).
+
 SC 22 crea los verbos en 0106–01E8, inicialmente apagados, y define los colores en 01FD–020F. La lista `birdVerbs` de `game/dialogues/meathook.json` sigue el orden de las columnas. Las dos etiquetas «Empujar» tienen identificadores distintos. En cada celda de la tabla figuran el identificador, la etiqueta y la tecla.
 
 | Y | X = 2 | X = 48 | X = 100 |

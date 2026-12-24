@@ -6,12 +6,29 @@ Las líneas corresponden a [ROADMAP en 729719a](https://github.com/fidow/isla-en
 - **Contraste estático** identifica secuencias y datos en los archivos. **Prueba funcional** identifica comportamientos comprobados en Isla Engine.
 - Un ciclo ordinario son seis unidades de reloj y tres pasos a 30 Hz. Un mensaje termina al llegar a cero. Un retardo espera hasta bajar de cero. La medición es de ciclos del intérprete. La duración real entre imágenes depende también de la máquina y del dispositivo de salida.
 
+## Voces de Mêlée
+
+**Comparación directa.** [Voces](../voces_melee.py) ejecuta las órdenes de los discos, incluido el formato persistente de EN 57 y el primer plano de SC 57. A309 calcula la posición y A422 dibuja con la fuente 2, elegida por [SC 1 y SC 22](../fuentes_muelle.py). La sonda comprueba la máscara de cada página, el contador y las coordenadas. El [programa C++](../marcha_melee.cpp) lee el identificador de la frase en los recursos de Isla y dibuja con su propio trazador. Coinciden 383 páginas y dos opciones en dos colores, con 479.556 píxeles VGA en total, incluido el contorno negro.
+
+| Caso | Páginas a velocidad 6 | Resultado |
+|---|---:|---|
+| Puente, SC 55 y LS 203 | 31 | EN 57 impone (160,40) tanto al aviso como a la conversación. |
+| Gimnasio, SC 57 | 117 | Tras apartarse, Guybrush habla en (117,11). El instructor aparece en (136,9) y en (180,10) durante el primer plano. En clase el centro de su voz pasa por 200, 210 y 194. Las dos cartelas conservan la fuente 4. |
+| Circo, LS 200 y 202, 205–207 | 105 | El saludo se sitúa en (148,58) y (219,58). Cerca del cañón las voces alternan (240,64) y (240,40). Tras el golpe pasan a (80,35) y (110,35). El [casco](../circo.md#respuesta-del-casco) incluye el salto exclusivo del menú. |
+| Carla, SC 58, 61, 113, 121 y 136 | 100 | Se corrigió el uso accidental de dos páginas de la despedida al tendero en lugar de las tres de SC 58, 0742, cuando Guybrush lleva espada sin haber entrenado. La prueba [debug](../../tests/debug.cpp) recorre la rama completa. |
+| Viajeros, LS 200 de la sala 49 | 19 | Con los pies en y=123 las réplicas empiezan en y=43. |
+| Rendición, SC 71 | 11 | Se probaron tres posiciones finales de Carla. SC 112 libera los guiones sin mover a los duelistas. SC 113 conserva el desplazamiento al entregar la camiseta. La prueba recorre x=184, 216 y 248, con el último centro limitado a 240. |
+
+**Límites de esta comparación.** Se fijan los pies, la cámara, la tinta de actor y las variables de entrada. La tabla cuenta páginas por estado, incluidas las repeticiones en otras posiciones. La sonda aísla el texto, omite la búsqueda de pantalla, el aviso de región sucia y el movimiento de la boca. Mide la lectura de la página antes de añadir las esperas de la animación. Las llamadas a la máquina con texto retenido y las combinaciones de insultos se comprueban por separado. El contraste de las opciones invertidas ejecuta la selección de la fuente 3 y su vuelta a la 2, y pasa las cadenas de los verbos al trazador. Se ensayan los colores 2 y 14. La [prueba del navegador](../../tests/circo.py) verifica el panel en la escena.
+
+**Prueba funcional del mapa.** El rótulo de SC 24 empieza a la altura de los pies o del cursor. Los viajeros lo tapaban al pasar por encima. [Isla](../../tests/isla.cpp) superpone dos actores a la etiqueta, comprueba los píxeles de Guybrush y repite la prueba con el nombre del primer pirata. Se dibuja el texto al final para conservar el efecto de la [máscara de texto](../escalado.py).
+
 ## Retrato y carta de Carla
 
 | Línea | Resultado y evidencia |
 |---|---|
 | 35 · saludo, luz y regreso | **Corregido con prueba.** En SC 58 y 61 los retardos de 30 y 10 unidades ocupan 18 y 6 pasos. Tras la victoria se añade la cesión entre los dos giros antes del menú. [Ritmo](../ritmo_melee.py) mide los retardos. [Debug](../../tests/debug.cpp) recorre la primera presentación, la repetición y la visita con la camiseta, comprueba los ojos, la cámara, la respuesta a clics y la entrega del control. |
-| 35 · retrato y texto | **Corregido con prueba.** [Retrato](../retrato_melee.py) ejecuta EN 62, la copia iluminada de las cuarenta franjas y la impresión VGA. Los bloques BM y OI 723 se descomprimen independientemente y se superponen en (184,40) según el estado. Luz 11, paleta ordinaria y cambios 8→4, 6→5, 2→3, 10→15 del modo 4. Coinciden **124 imágenes de 320 × 144**, 5.713.920 píxeles RGB. Hay cuatro casos sin texto y seis páginas a diez velocidades en ambas paletas. Se corrigió el centrado en (240,8), la altura de fila y el espacio sustituido por retorno. A velocidad 6 los pares duran 105/72, 90/63 y 63/63 pasos. |
+| 35 · retrato y texto | **Corregido con prueba.** [Retrato](../retrato_melee.py) ejecuta EN 62, la copia iluminada de las cuarenta franjas y la impresión VGA. Los bloques BM y OI 723 se descomprimen independientemente y se superponen en (184,40) según el estado. Luz 11, paleta ordinaria y cambios 8→4, 6→5, 2→3, 10→15 del modo 4. Coinciden **124 imágenes de 320 × 144**, 5.713.920 píxeles RGB. Hay cuatro casos sin texto y seis páginas a diez velocidades en ambas paletas. Se corrigió el centrado en (240,8), la altura de fila y el espacio sustituido por retorno. A velocidad 6 los pares duran 105/69, 90/63 y 63/63 pasos. |
 | 41 · lectura y movimiento | **Corregido con prueba.** SC 136 muestra la carta veinte ciclos. [Capas](../capas_melee.py) coteja las acciones 6 y 7 del traje 68, 24 ciclos y 34 celdas. La [marcha](../marcha_melee.py) da cuatro ciclos de (184,123) a (153,118). Al salir se interrumpe el camino hacia (170,90) tras seis ciclos. [Carta](../carta_carla.py) coteja el texto, el objeto y los bits. [Pueblo](../../tests/pueblo.cpp) prueba ambas vías de reclutamiento, la lectura, el salto y la entrega del control. |
 | 41 · regreso al patio | **Corregido con prueba.** Al contarle el secuestro, SC 61 activa 89 y EN 61 retira al actor 5 antes de la orden de marcha. La espera en 056F–0576 vence en el mismo ciclo. La entrega de la carta mantiene a Carla visible. Desde (376,73) tarda once ciclos en alcanzar 722 en (368,67). Desde (384,75) tarda dieciséis. La puerta permanece abierta 18 pasos y la salida se completa 33 después del cierre. Se contrastan posiciones y ramas por separado. La prueba funcional comprueba la presencia o ausencia de Carla sobre el decorado y ambos efectos. |
 | 41 · sin disco duro | **Limitación documentada.** Al cambiar la variable 51, SC 136 en 0041 toma 004B o 00A3. La [nota del traje](../lector44.md) distingue la pose 10, la vuelta a 3 y la precarga de 68. Isla integra los recursos y representa la rama de instalación fija. La variante de disquete no tiene un estado jugable equivalente para comparar su lectura o las operaciones de memoria. |
@@ -73,6 +90,8 @@ python -B research/marcha_melee.py build/marcha_melee.exe
 python -B research/ritmo_melee.py build/marcha_melee.exe
 python -B research/capas_melee.py build/marcha_melee.exe
 python -B research/retrato_melee.py build/marcha_melee.exe
+python -B research/voces_melee.py build/marcha_melee.exe
+python -B research/puntero.py
 $pueblo = "build/isla-windows-x64/Release/prueba_pueblo.exe"
 python -B research/reloj_guiones.py $pueblo
 python -B research/ruedas.py $pueblo
@@ -101,6 +120,8 @@ Las [pruebas de isla](../../tests/isla.cpp), [pueblo](../../tests/pueblo.cpp) y 
 python -B tests/mapa.py
 python -B tests/atajo.py
 python -B tests/camino.py
+python -B tests/carta_carla.py
+python -B tests/fester.py
 python -B tests/puerta_gimnasio.py
 python -B tests/primer_plano.py
 python -B tests/puente.py

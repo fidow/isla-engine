@@ -48,6 +48,7 @@ struct Memory {
 };
 class Session {
     int heldFace=0,menuTick=0;
+    bool directAnswer=false;
     bool mancombBlinked=false;
     static constexpr int silentFrame=-1,clearEstevanLayer=-2;
     static constexpr int cycle=3; // SC 1, seis unidades a 60 Hz por cesión.
@@ -62,14 +63,29 @@ class Session {
             for(int image:{851,850,852})holdFace(image);
         }
     }
+    Point origin(bool player)const{
+        switch(guest){
+            case Guest::Mancomb:return {player?240:80,8};
+            case Guest::Estevan:return {player?80:240,8};
+            case Guest::Vendor:return player?Point{80,8}:Point{184,34};
+            case Guest::Dog:return {dogPan?210:280,60};
+            default:return {140,40};
+        }
+    }
+    void speak(Voice voice,const std::u32string& line,int pose,int cue=0){
+        const auto at=origin(voice==Voice::Player);
+        pages.sayWrapped(voice,line,prologue::smallFont,Screen::fixedSpeechWidth(at.x),pose,0,cue);
+    }
     void say(Line key,int pose=0){
-        for(auto& text:script.at(key))pages.say(Voice::Other,text,pose);
+        for(auto& text:script.at(key))speak(Voice::Other,text,pose);
     }
     void player(Line key){
-        for(auto& text:script.at(key))pages.say(Voice::Player,text,heldFace);
+        for(auto& text:script.at(key))speak(Voice::Player,text,heldFace);
     }
     void chant(Line key,int repeats=3){
-        for(int i=0;i<repeats;++i)pages.say(Voice::Other,script.at(key).front(),9,30);
+        // 065E–0674 incluye una pausa de 60 unidades después del coro.
+        int ticks=key==Line::three?10*cycle+ScriptClock::delay(60):4*cycle;
+        for(int i=0;i<repeats;++i)pages.say(Voice::Other,script.at(key).front(),9,ticks);
     }
     void leaders(){
         using enum Line;
@@ -233,7 +249,7 @@ class Session {
         }
     } ad;
     void pitch(Line key,PitchCue cue){
-        for(const auto& text:script.at(key))pages.say(Voice::Other,text,853,0,cue);
+        for(const auto& text:script.at(key))speak(Voice::Other,text,853,cue);
     }
     void sales(Line choice){
         using enum Line;
@@ -295,6 +311,7 @@ public:
     bool portrait()const{return guest==Guest::Mancomb||guest==Guest::Estevan||guest==Guest::Vendor;}
     void begin(Guest who,Town& town){
         using enum Line;
+        directAnswer=false;
         dogPan=who==Guest::Dog&&!memory.dogStory;
         mancombBlinked=false;
         ad={};vendorLoopStart=-1;estevanLayer=false;heldFace=menuTick=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
@@ -319,10 +336,22 @@ public:
         close();
         guest=who;tick=0;dogPan=false;
         if(who==Guest::Dog){
-            say(snarl);player(dogBone);return;
+            say(snarl);
+            // OC 350, 0045. Guybrush permanece en la mitad izquierda,
+            // junto al perro. No se ha ejecutado el encuadre de LS 222.
+            directAnswer=true;
+            for(const auto& text:script.at(dogBone))
+                pages.sayWrapped(Voice::Player,text,prologue::smallFont,Screen::fixedSpeechWidth(240));
+            return;
         }
         int trial=item==721?0:item==586?1:item==729?2:-1;
-        if(trial<0||memory.trials[trial]<Progress::Acquired){say(wrongProof,7);return;}
+        if(trial<0||memory.trials[trial]<Progress::Acquired){
+            // OC 332, 0084. Responde el actor 3 con pose 7, sin el cambio de LS 220.
+            directAnswer=true;
+            for(const auto& text:script.at(wrongProof))
+                pages.sayWrapped(Voice::Other,text,prologue::smallFont,Screen::fixedSpeechWidth(120),7);
+            return;
+        }
         if(!memory.applicant){memory.applicant=true;say(alreadyKnows,7);}
         menu=Menu::Trials;
         if(memory.trials[trial]==Progress::Accepted)say(shown,6);
@@ -344,7 +373,7 @@ public:
         }
     }
     bool holding()const{return !pages.empty()&&(ad.dismissed||pages.current().cue==silentFrame||pages.current().cue==clearEstevanLayer);}
-    void close(){vendorLoopStart=-1;estevanLayer=false;heldFace=0;guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
+    void close(){directAnswer=false;vendorLoopStart=-1;estevanLayer=false;heldFace=0;guest=Guest::None;quiet=false;pages.clear();menu=Menu::End;ad={};}
     void advance(){
         if(holding())return;
         if(!portrait()){pages.advance();step();return;}

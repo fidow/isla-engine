@@ -5,6 +5,7 @@ from pathlib import Path
 from time import monotonic
 
 from PIL import Image
+from tipografia import speech_pattern
 from playwright.sync_api import sync_playwright
 
 root=Path(__file__).resolve().parents[1]
@@ -35,23 +36,10 @@ def model(angle,mode4=False):
 
 reference={angle:model(angle) for angle in range(1,8)}
 assert len(set(reference.values()))==7
-letters=Image.open(assets/'fonts/1.png')
-glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
+# Los dos puntos de uso se proyectan a (262,122). A309 limita X a 240.
+limit_pattern=speech_pattern('No va más allá.',240,42)
 def limit_text(im):
-    text='No va más allá.'
-    width=sum(glyphs[c]['w'] for c in text)
-    left=min(262-width//2,317-width)
-    ink=[]
-    for char in text:
-        g=glyphs[char]
-        for y in range(g['h']):
-            for x in range(g['w']):
-                if letters.getpixel((x+g['u'],y+g['v'])):
-                    ink.append((left+x+g['x'],y+g['y']))
-        left+=g['w']
-    pixels=im.load()
-    return any(sum(pixels[x+dx,y+dy]==palette[15] for x,y in ink)>=.95*len(ink)
-               for dx in (0,-1,1) for dy in range(34,62))
+    return all(im.getpixel(p)==palette[15 if value==1 else 0] for p,value in limit_pattern.items())
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()

@@ -6,6 +6,7 @@ from time import monotonic
 from string import ascii_lowercase
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern, speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((root/'assets/palettes/0035.json').read_bytes())]
@@ -14,15 +15,11 @@ atlas=Image.open(root/'assets/fonts/1.png')
 
 lines=json.loads((root/'game/dialogues/grog.json').read_bytes())
 def menu_pattern(key):
-    return glyph_pattern(lines[key][0],13,0)
-
-def centered(line,x,y):
-    width=sum(glyphs[c]['w'] for c in line)
-    return glyph_pattern(line,x-(width+1)//2,y)
+    return glyph_pattern(lines[key][0],0,145)
 
 def matches(image,line,x,y,color):
     pix=image.load()
-    return all(pix[px,py]==palette[color] for px,py in centered(line,x,y))
+    return all(pix[p]==palette[color if ink==1 else 0] for p,ink in speech_pattern(line,x,y).items())
 
 def glyph_pattern(line,x,y):
     ink=[]
@@ -119,8 +116,7 @@ with sync_playwright() as pw:
     while monotonic()<until:
         image=frame()
         pix=image.load()
-        if any(sum(pix[x,y+dy]==palette[11] for x,dy in ink)>=.95*len(ink)
-               for y in range(90,190)):
+        if all(pix[p]==palette[2] for p in ink):
             image.save(root/'build/piratas-disculpa.png')
             break
     else:
@@ -158,12 +154,10 @@ with sync_playwright() as pw:
     canvas.click(position=point(272,156))
     message=frame()
     message.save(root/'build/piratas-actas.png')
-    # La respuesta de Guybrush se centra sobre él y aprovecha dos renglones.
+    # La respuesta de Guybrush se centra sobre él y se divide con la fuente 2.
     top=int(loaded[4])-80
     center=max(80,int(loaded[3]))
-    phrase=lines['minutes0020'][0].rsplit(' ',1)
-    for n,line in enumerate(phrase):
-        assert matches(message,line,center,top+8*n,15),(line,errors)
+    assert matches(message,lines['minutes0020'][0],center,top,15),errors
     press('Escape')
     canvas.click(position=point(30,110),button='right')
     canvas.hover(position=point(130,20))
@@ -174,12 +168,12 @@ with sync_playwright() as pw:
     # Solo se fija la posición y el formato. Las letras dependen del tiempo
     # que los menús hayan permanecido abiertos en esta ejecución.
     until=monotonic()+10
-    cries=[(f'-- {a}{b}k --',centered(f'-- {a}{b}k --',70,70)) for a in ascii_lowercase for b in ascii_lowercase]
+    cries=[(f'-- {a}{b}k --',speech_pixels(f'-- {a}{b}k --',70,70)) for a in ascii_lowercase for b in ascii_lowercase]
     while monotonic()<until:
         image=frame()
         pix=image.load()
         found=next((line for line,ink in cries if all(pix[x,y]==palette[11] for x,y in ink)),None)
-        if found:
+        if found and matches(image,found,70,70,11):
             image.save(root/'build/piratas-loro.png')
             break
     else:

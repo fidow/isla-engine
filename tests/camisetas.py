@@ -6,12 +6,15 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 font=Image.open(assets/'fonts/1.png')
 cyan,yellow,white=(87,255,255),(255,255,87),(255,255,255)
+# SC 4 deja la frase en color 3 antes de enviar la orden.
+title_ink=(0,171,171)
 
 def lines(file,key):
     return json.loads((root/f'game/dialogues/{file}.json').read_bytes())[key]
@@ -30,6 +33,11 @@ def label(text,x,y,color=cyan):
         x+=g['w']
     assert points,text
     return lambda im:all(im.getpixel(p)==color for p in points)
+
+def spoken(text):
+    # La bodega de F8 coloca al actor en (160,127).
+    expected={p:white if n==1 else (0,0,0) for p,n in speech_pattern(text,160,47).items()}
+    return lambda im:all(im.getpixel(p)==rgb for p,rgb in expected.items())
 
 items=[
     (1,4,'mapa',None),
@@ -115,17 +123,17 @@ with sync_playwright() as pw:
                     page.wait_for_timeout(530)
                 else:
                     for text in pages:
-                        expect(text,label(text,160-width(text)//2,67,white))
+                        expect(text,spoken(text))
                         click(30,40)
                 expect(('Conservado',name),label(name,157,y))
                 continue
             selected=label(name,157,y,yellow)
             cmd=f'Usar {name} con'
-            expect(cmd,selected,label(cmd,(320-width(cmd))//2,144))
+            expect(cmd,selected,label(cmd,(320-width(cmd))//2,144,title_ink))
             x,targetY,target=(193,105,'cacerola') if number==3 else (192,116,'fuego al rojo vivo')
             canvas.hover(position=point(x,targetY))
             cmd+=' '+target
-            expect(cmd,selected,label(cmd,(320-width(cmd))//2,144))
+            expect(cmd,selected,label(cmd,(320-width(cmd))//2,144,title_ink))
         # La última selección es la camiseta del tesoro. La de Carla se conserva.
         if room=='2':
             click(192,116)

@@ -3,24 +3,14 @@ from PIL import Image
 import io
 import json
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
-glyphs=json.loads((assets/'fonts/1.json').read_bytes())['glyphs']
 ink=tuple(bytes.fromhex(json.loads((assets/'palettes/0085.json').read_bytes())[15]))
 
 def caption(x,y):
-    text='Guybrush'
-    x-=sum(glyphs[ch]['w'] for ch in text)//2
-    points=[]
-    with Image.open(assets/'fonts/1.png') as sheet:
-        for ch in text:
-            g=glyphs[ch]
-            for j in range(g['h']):
-                for i in range(g['w']):
-                    if sheet.getpixel((g['u']+i,g['v']+j)):
-                        points.append((x+g['x']+i,y-10+g['y']+j))
-            x+=g['w']
-    return points
+    # SC 24 empieza en la Y elegida y limita el centro a 40–280.
+    return speech_pixels('Guybrush',max(40,min(280,x)),y)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -59,8 +49,8 @@ with sync_playwright() as pw:
         canvas.hover(position={'x':4,'y':4})
         page.wait_for_timeout(100)
         points=caption(72,86)
-        # Los viajeros se dibujan encima del rótulo y pueden tapar una letra
-        # al pasar. Buscar una captura sin oclusiones antes de que se borre.
+        # SC 24 protege el rótulo incluso si un viajero cruza por debajo.
+        # Esperar el primer cuadro de la etiqueta, que aparece tras dos ciclos.
         for _ in range(6):
             im=frame()
             matches=sum(im.getpixel(p)==ink for p in points)

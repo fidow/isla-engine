@@ -121,7 +121,11 @@ struct PassageScene {
     bool busy()const{return stage!=Idle;}
     void say(const char* key){
         text.clear();
-        for(auto& line:lines.at(key))text.say(Voice::Player,line);
+        // LS 202 imprime en una posición fija. LS 206 habla desde
+        // (326,121) con la cámara desplazada 192 píxeles.
+        int center=stage==Sleeping?162:stage==Land?326-192:197;
+        for(auto& line:lines.at(key))
+            text.sayWrapped(Voice::Player,line,prologue::smallFont,Screen::fixedSpeechWidth(center));
     }
     void enter(Stage next){
         stage=next;tick=0;text.clear();
@@ -243,7 +247,7 @@ struct PassageScene {
         if(stage==Sleeping||(stage==Rising&&tick<riseSteps)){
             Actor actor{asleep,hero.pos,Front,{},stage==Sleeping?0:5*(tick/cycle),stage==Sleeping?1:3};
             actor.render(s,0,255,area.depth);
-            if(!text.empty())s.label(text.current().text,{162,105},15);
+            if(!text.empty())s.fixedSpeech(text.current().text,162,105,15);
             return;
         }
         hero.render(s,0,current.actorScale(area,hero.pos.y),area.depth,!text.empty());
@@ -252,7 +256,7 @@ struct PassageScene {
             int age=(stage==Dizzy?startDizzy+std::min(tick,Clock::delay(120)-1):tick)/cycle;
             Actor{cloud,{198,89},Front,{},5*age,6}.render(s,0,sizes[std::min(age,7)],false);
         }
-        if(!text.empty())s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
+        if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
         if(stage==Dizzy&&tick>=Clock::delay(120))
             isla::RoomIris::cover(s,144,tick-Clock::delay(120));
         s.palette=current.colors;

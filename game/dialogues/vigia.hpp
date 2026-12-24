@@ -34,7 +34,9 @@ class Conversation {
     void say(Topic key,Voice voice=Voice::Other,std::u32string_view surname={}){
         for(auto text:phrases.at(key)){
             if(!surname.empty())insertSurname(text,U"{apellido}",surname);
-            pages.say(voice,std::move(text));
+            // LS 202 empieza cuando Guybrush ya ha alcanzado el objeto 498.
+            int center=voice==Voice::Player?154:107;
+            pages.sayWrapped(voice,std::move(text),prologue::smallFont,Screen::fixedSpeechWidth(center));
         }
     }
     void goodbye(){

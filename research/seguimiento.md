@@ -4,6 +4,8 @@ En la tienda, LS 211 (1124–1129) inicia SC 64 con la sala 34 al salir el tende
 
 ## Recorrido del actor 11
 
+Dentro de la tienda, LS 207, LS 211 y LS 212 muestran las frases del actor 11 con la fuente 2. La [sonda de la tienda](fidelidad/comercio.md#fuentes-de-voz-y-de-menú) compara el menú y el tiempo del saludo al volver.
+
 Cada llamada a SC 64 retira al actor de la sala anterior, pone a cero el segundo temporizador (027D) y coloca al tendero. Espera a que la sala activa coincida con la del tramo. Si el temporizador supera estrictamente el plazo, 035D–0360 retira al actor y detiene el tema. El plazo se expresa en unidades de 1/60 s. Durante la marcha se espera al actor sin comprobar el reloj. Al llegar, 034F encadena otra llamada con la sala siguiente, excepto en 61, donde termina.
 
 | Sala | Partida | Destino del actor | Siguiente | Plazo en segundos | Orden inicial |
@@ -33,6 +35,23 @@ SC 1 de la sala 10 asigna a Var[93] la partitura 114 en 04CB y 164 en la rama al
 - EX de 34 corta el tema si corre SC 120. En caso contrario restaura SC 4. En 85, EN evita iniciar Var[89] si suena Var[93]. En 58, EN evita Var[86] si corre SC 64, incluso en silencio.
 - En el puente, LS 205 guarda en Var[163] el tema 93 si suena o el 86 en otro caso y lo detiene. LS 203 y 204 lanzan el efecto 37, esperan 30 unidades y reinician el tema guardado. Son llamadas indirectas y quedan fuera del recuento de temas directos.
 - Al entrar en 61 con el seguimiento activo, EN llama a SC 121. Este corta el tema en 0005 y consulta después si SC 64 ha terminado.
+
+### Cartel del barranco
+
+[La sonda de sonido](reloj_sonidos.py) ejecuta LS 203 y 204 desde 0017 junto a LS 205 en la variante 209 de la sala 58. Se ensayan los dos resultados de la consulta de Var[93]. Se conservan el salto de selección, la escritura de Var[163], el planificador y las órdenes de inicio. Se sustituyen la consulta al dispositivo, las paradas y el dibujo por marcas de tiempo verificadas contra sus operandos en disco. La ranura del guion principal precede a la de LS 205.
+
+| Paso desde la orden | Resultado |
+| --- | --- |
+| 0 | Cortar el tema y los efectos 35 a 37. Mostrar 661 y pedir 35. |
+| 18 | Restaurar 662 y repetir 35. |
+| 21 | Iniciar 36. |
+| 63 | Detener 36 en 003D de LS 205. |
+| 66 | Al detectar el fin de LS 205, cambiar 502 y pedir 37. |
+| 84 | Reiniciar 114 si se estaba siguiendo al tendero con música o 109 en otro caso. |
+
+La versión anterior repetía 35 en 15, iniciaba 36 en 16 y lo sustituía por 37 en 56. Recuperaba la música en 71 y cambiaba el puente en 110. [La prueba nativa](../tests/pueblo.cpp) comprueba los 85 estados de apertura y cierre manuales y de las dos aperturas del tendero, con y sin música previa. Comprueba el bloqueo del guardado hasta concluir el movimiento y la restauración del tema, el puente y el recorrido. La prueba apaga 35 y 37 tras contar cada orden para reconocer la siguiente solicitud. Las [duraciones del controlador](fidelidad/medidas.md#efectos) se midieron aparte. El 35 dura 10 actualizaciones y el 37 dura 26. El 36 sigue activo tras 1.200 actualizaciones aisladas y en esta escena se corta por guion.
+
+SC 64 comprueba el estado de 502 en 031D antes de la marcha a 668. El motor reanuda la orden un ciclo después del cambio de 502. La sonda no incorpora SC 64 en la misma ejecución que los dos guiones de la sala, por lo que la fase relativa de ese primer paso de marcha se comprueba solo en el motor.
 
 ## Alcance y controles
 

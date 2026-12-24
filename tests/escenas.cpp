@@ -47,7 +47,12 @@ static void crossing(){
             int zone=nearest(bar::scene.map,g.hero.pos).area;
             int depth=bar::scene.map.areas.at(zone).depth;
             auto drawHero=[&]{g.hero.render(s,0,255,depth);};
-            auto drawGuest=[&]{guest.render(s,0,255,0);};
+            // Las dos ramas se comparan con su pose de entrada, al margen
+            // del reloj de la conversación posterior del cocinero.
+            auto drawGuest=[&]{
+                if(seated)guest.render(s,0,255,0,false,nullptr,7);
+                else guest.render(s,0,255,0);
+            };
             s.pixels.fill(0);
             g.drawTownActors(bar::scene,false,drawHero);
             auto actual=std::make_unique<decltype(s.pixels)>(s.pixels);

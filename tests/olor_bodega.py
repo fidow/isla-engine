@@ -1,11 +1,12 @@
 """Sala 8. La entrada normal deja el control y la prueba de F8 activa cuatro páginas."""
-from io import BytesIO
 import json
 from pathlib import Path
 from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
+from lienzo_320 import preserve_canvas, snapshot
 
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
@@ -32,21 +33,13 @@ def letters(text,x,y):
         x+=g['w']
 
 def speech(text):
-    def width(row):
-        return sum(glyphs[ch]['w'] for ch in row)
-    rows=[]
-    while text:
-        end=len(text)
-        while width(text[:end])>290:
-            end=text.rindex(' ',0,end)
-        rows.append(text[:end])
-        text=text[end:].lstrip()
-    # F8 sitúa al protagonista en (160,127). El bocadillo termina 50 píxeles arriba.
-    return [p for i,row in enumerate(rows)
-            for p in letters(row,160-width(row)//2,77-10*(len(rows)-i))]
+    # F8 sitúa al protagonista en (160,127). A309 resta 80 al pie.
+    return speech_pattern(text,160,47)
 
 def visible(frame,points,color):
     ink=tuple(palette[color])
+    if isinstance(points,dict):
+        return all(frame.getpixel(p)==(ink if v==1 else (0,0,0)) for p,v in points.items())
     return all(frame.getpixel(p)==ink for p in points)
 
 messages=[speech(text) for text in lines]
@@ -56,6 +49,7 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':1000,'height':800})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
@@ -69,8 +63,7 @@ with sync_playwright() as pw:
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
 
     def frame():
-        with Image.open(BytesIO(canvas.screenshot())) as raw:
-            return raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+        return snapshot(canvas)
 
     def sample():
         im=frame()

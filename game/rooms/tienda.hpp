@@ -51,7 +51,9 @@ struct Shop {
     void queueRemark(int kind){
         greetingMessage=kind>=Welcome;
         auto tell=[&](Cue key){
-            for(auto& text:lines.at(key))remarks.say(Voice::Other,text,0,0,kind);
+            const int span=Screen::fixedSpeechWidth(std::clamp(owner.pos.x,80,240));
+            for(auto& text:lines.at(key))
+                remarks.sayWrapped(Voice::Other,text,prologue::smallFont,span,0,0,kind);
         };
         if(!greetingMessage)tell(comments[kind-1]);
         else if(kind==Welcome||kind==Watching)tell(kind==Watching?Cue::watching:Cue::welcome);

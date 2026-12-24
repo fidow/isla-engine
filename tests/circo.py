@@ -3,6 +3,7 @@ from PIL import Image
 from time import monotonic
 import io,json
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 palette=[tuple(bytes.fromhex(c)) for c in json.loads((assets/'palettes/0051.json').read_bytes())]
@@ -25,18 +26,19 @@ approval=lines['valid'][0]
 attention=[lines[f'attention{i}'][0] for i in range(1,6)]
 def width(text):
     return sum(glyphs[ch]['w'] for ch in text)
-def ink(text,left,top):
-    with Image.open(assets/'fonts/1.png') as atlas:
+def ink(text,left,top,font=1):
+    letters=glyphs if font==1 else json.loads((assets/f'fonts/{font}.json').read_bytes())['glyphs']
+    with Image.open(assets/f'fonts/{font}.png') as atlas:
         for ch in text:
-            g=glyphs[ch]
+            g=letters[ch]
             for j in range(g['h']):
                 for i in range(g['w']):
                     if atlas.getpixel((g['u']+i,g['v']+j)):
                         yield left+g['x']+i,top+g['y']+j
             left+=g['w']
 def speech(text,x,y,color):
-    left=max(80,min(x-64,240))-(width(text)+1)//2
-    return dict.fromkeys(ink(text,left,max(1,y-80)),palette[color])
+    pattern=speech_pattern(text,max(80,min(x-64,240)),max(1,y-80))
+    return {p:palette[color if value==1 else 0] for p,value in pattern.items()}
 helmet.update(speech(approval,283,138,10))
 rows=[set(ink(text,0,145+8*i)) for i,text in enumerate(attention)]
 
@@ -140,7 +142,8 @@ with sync_playwright() as pw:
     click(251,168)
     visible('circus-helmet-outside',dict.fromkeys(option,palette[2]))
     click(250,168)
-    page.wait_for_timeout(250)
+    # El salto de la opción no se conserva en la frase de Guybrush.
+    visible('circus-helmet-voice',speech(first+second.lstrip(),243,135,15))
     press('Escape')
     snap('circus-give')
     # LS 200. La misma negativa debe salir de la boca del destinatario.
@@ -158,7 +161,14 @@ with sync_playwright() as pw:
         press('Escape',450)
         if i in (9,17,26):snap('circus-act'+str(i))
     visible('circus-reply',landed)
+    # LS 207, 0F6E–102B usa la fuente 3 invertida solo para estas opciones.
+    canvas.hover(position=point(290,130))
+    dizzy={p:palette[2] for i,key in enumerate(('dazed1','dazed2'))
+           for p in ink(lines[key][0],0,145+8*i,3)}
+    visible('circus-dizzy',dizzy)
     press('1')
+    reply=speech_pattern(lines['answer1'][0],80,35)
+    visible('circus-bobbin',{p:palette[15 if value==1 else 0] for p,value in reply.items()})
     for i in range(5):press('Escape',380)
     snap('circus-done')
     data=save(52).split()

@@ -78,10 +78,10 @@ int main(int argc,char** argv){
             sample.hero.pos={x,y};
             sample.hero.facing=Direction(face);
             sample.exploreLookout();
-            sample.click({tx,ty+16});
+            sample.click({tx,ty});
             for(int i=0;i<cycles*3+offset;++i)sample.step();
             CHECK(!sample.hero.path.empty())
-            sample.click({u,v+16});
+            sample.click({u,v});
             for(int i=0;!sample.hero.path.empty();++i){
                 CHECK(i<90)
                 for(int n=offset;n<3;++n)sample.step();
@@ -101,7 +101,7 @@ int main(int argc,char** argv){
                 sample.exploreLookout();
                 continue;
             }
-            sample.click({x,y+16});
+            sample.click({x,y});
             for(int i=0;!sample.hero.path.empty();++i){
                 CHECK(i<90)
                 for(int n=0;n<3;++n)sample.step();
@@ -181,10 +181,10 @@ int main(int argc,char** argv){
                 for(const auto& row:rows)std::cout<<" "<<row.size();
                 std::cout<<"\n";
             }
-            if(pages==2)CHECK(rows.size()==1)
+            if(pages==2)CHECK(rows.size()==2&&rows.back()==U"pirata!")
             if(pages==13)CHECK(rows.size()==2&&rows.back()==U"hacienda.")
-            if(pages==14)CHECK(rows.size()==2&&rows.back()==U"habla con los piratas jefe.")
-            if(pages==22)CHECK(rows.size()==2&&rows.back()==U"encontrar a los piratas jefe?"&&scene.remaining==111)
+            if(pages==14)CHECK(rows.size()==3&&rows.back()==U"jefe.")
+            if(pages==22)CHECK(rows.size()==3&&rows.back()==U"piratas jefe?"&&scene.remaining==111)
             if(pages==1)CHECK(scene.remaining==39)
             if(pages==3)CHECK(scene.remaining==42)
             if(pages==1){
@@ -210,10 +210,10 @@ int main(int argc,char** argv){
     CHECK(!fast.speaker&&fast.line.empty())
     Mirador walk;
     walk.exploreLookout();
-    walk.click({154,122});
+    walk.click({154,106});
     for(int i=0;i<150;++i)walk.step();
     CHECK((walk.hero.pos==Point{154,106}))
-    walk.click({271,81+16});
+    walk.click({271,81});
     for(int i=0;i<150;++i)walk.step();
     CHECK((walk.hero.pos==Point{272,87}))
     CHECK((isla::walkTarget(walkmap,{239,134}).point==Point{241,132}))
@@ -221,22 +221,22 @@ int main(int argc,char** argv){
     CHECK(isla::walkTarget(walkmap,{258,91},1).area==1)
     walk.hero.pos={160,106};
     walk.exploreLookout();
-    walk.click({198,122});
+    walk.click({198,106});
     for(int i=0;i<3;++i)walk.step();
     CHECK((walk.hero.pos==Point{167,106}))
-    walk.click({167,122});
+    walk.click({167,106});
     for(int i=0;i<3;++i)walk.step();
     CHECK((walk.hero.pos==Point{175,106}))
     for(int i=0;i<9;++i){
-        walk.click({198,122});
+        walk.click({198,106});
         walk.step();
     }
     CHECK((walk.hero.pos==Point{197,106}))
     walk.hero.pos={160,106};
     walk.exploreLookout();
-    walk.click({309,90});
+    walk.click({309,74});
     for(int i=0;i<3;++i)walk.step();
-    walk.click({199,122});
+    walk.click({199,106});
     for(int i=0;i<15;++i)walk.step();
     CHECK((walk.hero.pos==Point{199,106}&&!walk.hero.path.empty()))
     for(int i=0;i<3;++i)walk.step();

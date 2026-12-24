@@ -850,19 +850,93 @@ static bool altarGobernadora(bool trace){
     using namespace lookout::debug;
     using namespace lookout::departure;
     constexpr int starts[]={0,39,81,120,159,195,231,234};
+    {
+        auto game=create(destinations[WeddingDock]);
+        if(!game)return false;
+        auto& wedding=game->landing.atlas.wedding;
+        auto& text=game->landing.text;
+        auto& screen=game->screen;
+        auto& hero=game->hero;
+        hero.path.clear();
+        wedding.pending=862;
+        wedding.step(hero,game->location,text);
+        if(wedding.pending!=863||text.empty()||text.current().duration!=69||
+           text.current().text!=lines.at("left000D").front())return false;
+        screen.palette=lookout::pier::scene.colors;
+        screen.pixels.fill(0);
+        wedding.drawSpeech(screen,hero,game->location,text);
+        auto layer=std::make_unique<isla::Screen>(screen);
+        layer->pixels.fill(0);
+        layer->fixedSpeech(text.current().text,130,50,15);
+        if(screen.pixels!=layer->pixels||std::count_if(screen.pixels.begin(),screen.pixels.end(),
+            [](auto pixel){return pixel!=0;})!=1031)return false;
+        game->location=lookout::Location::ReturnHigh;
+        for(int id:{441,442,443,445,446}){
+            text.clear();
+            hero.path.clear();
+            hero.pos={544,101};
+            wedding.pending=id;
+            wedding.step(hero,game->location,text);
+            auto key=id==441?"alley0030":id==443||id==446?"wrong0064":"away002C";
+            if(wedding.pending!=447||text.empty()||text.current().text!=lines.at(key).front())return false;
+        }
+    }
     for(std::string route:{"3","12","22","111","211"}){
         auto game=create(destinations[WeddingVows]);
         if(!game)return false;
         auto& wedding=game->landing.atlas.wedding;
         auto& text=game->landing.text;
         auto& screen=game->screen;
+        auto sample=[&](int n,int duration){
+            // Aislar el rótulo, incluso el negro que coincide con el fondo.
+            game->draw();
+            auto layer=std::make_unique<isla::Screen>(screen);
+            layer->pixels.fill(0);
+            wedding.drawSpeech(*layer,game->hero,game->location,text);
+            std::printf("%d %d",n,duration);
+            for(int i=0;i<320*144;++i)if(auto pixel=layer->pixels[i]){
+                if(screen.pixels[i]!=pixel)return false;
+                int ink=0;
+                while(ink<16&&screen.inkColor(ink)!=pixel)++ink;
+                if(ink==16)return false;
+                std::printf(" %d",16*i+ink);
+            }
+            std::puts("");
+            return true;
+        };
+        if(route=="3"){
+            int id=-13;
+            for(int duration:{93,36,99,87}){
+                if(text.empty()||text.current().pose!=1||text.current().duration!=duration)return false;
+                if(trace&&!sample(id,duration))return false;
+                text.advance();
+                ++id;
+            }
+            if(!text.empty())return false;
+        }
         game->skip();game->key('1');
+        if(route=="3"){
+            text.advance();
+            if(text.empty()||text.current().pose!=1||text.current().duration!=66)return false;
+            if(trace&&!sample(-9,66))return false;
+        }
         for(int i=0;i<620&&wedding.phase!=Wedding::Challenge;++i)game->step();
         if(wedding.phase!=Wedding::Challenge)return false;
         game->skip();game->key('1');
         if(route=="3"){
             // Dejar que termine la presentación de Elaine, sin pulsar Escape.
-            for(int i=0;i<1600&&wedding.mutter.empty();++i)game->step();
+            constexpr int durations[]={51,51,51,48,66,135,69,132};
+            int pages=0;
+            for(int i=0;i<1600&&wedding.mutter.empty();++i){
+                game->step();
+                if(wedding.phase!=Wedding::Governor||text.empty())continue;
+                auto& page=text.current();
+                if(page.duration!=page.initial)continue;
+                if(pages>=8||page.duration!=durations[pages])return false;
+                if(trace&&!sample(pages-8,page.duration))return false;
+                ++pages;
+            }
+            if(pages!=8)return false;
         }else game->skip();
         if(wedding.phase!=Wedding::Governor||!text.empty()||wedding.mutter.empty())return false;
         if(route=="3"){
@@ -876,13 +950,7 @@ static bool altarGobernadora(bool trace){
                 auto& line=wedding.mutter.current().text;
                 if(page==6){if(!line.empty())return false;}
                 else if(line!=lines.at("altar0573").at(page==7?0:page))return false;
-                if(trace&&t==starts[page]){
-                    game->draw();
-                    std::printf("%d",t);
-                    for(int y=52;y<60;++y)for(int x=140;x<216;++x)
-                        if(screen.pixels[y*320+x]==screen.inkColor(11))std::printf(" %d",y*320+x);
-                    std::puts("");
-                }
+                if(trace&&t==starts[page]&&!sample(t,wedding.mutter.current().duration))return false;
             }
         }
         for(size_t i=0;i<route.size();++i){
@@ -1065,7 +1133,9 @@ int main(int argc,char** argv){
             if(screen.camera!=144||screen.palette!=original)return false;
             const auto& base=duel::carla::portrait;
             const auto& patch=duel::carla::eyes;
-            for(int y=text?40:0;y<144;++y)for(int x=0;x<320;++x){
+            auto expected=std::make_unique<Screen>(screen);
+            expected->palette=duel::carla::closeColors;
+            for(int y=0;y<144;++y)for(int x=0;x<320;++x){
                 int index=base.pixels[y*320+x];
                 if(eyesOpen&&x>=184&&x<272&&y>=40&&y<120)
                     index=patch.pixels[(y-40)*88+x-184];
@@ -1077,9 +1147,10 @@ int main(int argc,char** argv){
                         case 10:index=15;break;
                     }
                 }
-                if(screen.pixels[y*320+x]!=duel::carla::closeColors[index])return false;
+                expected->pixels[y*320+x]=duel::carla::closeColors[index];
             }
-            return true;
+            if(text)expected->fixedSpeech(visit.pages.current().text,240,8,10);
+            return expected->pixels==screen.pixels;
         };
         visit.met=false;
         int greeting=0;
@@ -1096,7 +1167,7 @@ int main(int argc,char** argv){
             if(!matches(false,true))return 758;
             click();
             if(!matches(true,true))return 759;
-            if(TextSpeed::level()==6&&visit.pages.current().duration!=std::array{72,63,63}[greeting])return 759;
+            if(TextSpeed::level()==6&&visit.pages.current().duration!=std::array{69,63,63}[greeting])return 759;
             ++greeting;
             click();
             for(int i=0;i<6;++i){
@@ -1111,6 +1182,36 @@ int main(int argc,char** argv){
             if(visit.phase!=(proof?Visit::Phase::After:Visit::Phase::Decide))return 761;
             if(!visit.portraitMode4)grant(*scene,6);
             if(!visit.portraitMode4)return 762;
+        }
+        // SC 58, 0742. No confundir la advertencia con la despedida de SC 121.
+        Visit novice;
+        novice.begin(true,false,false);
+        novice.pages.clear();novice.phase=Visit::Phase::Decide;
+        novice.choose(1,record);
+        for(auto key:{"name","truth","score","uh","really","agree","defend","well","see","ethics"}){
+            for(const auto& text:duel::road::lines.at(key)){
+                if(novice.pages.empty()||novice.pages.current().text!=text)return 764;
+                novice.pages.advance();
+            }
+        }
+        if(!novice.pages.empty()||!novice.warned)return 764;
+        // SC 113 no vuelve a colocar a los duelistas para entregar la camiseta.
+        for(int shift:{0,32,64}){
+            visit.begin(true,true,false,true);
+            visit.pages.clear();
+            visit.phase=Visit::Phase::Duel;
+            visit.battle.shift=shift;
+            visit.battle.fight.player=5;
+            visit.advance(record,memory);
+            if(visit.phase!=Visit::Phase::Reward||visit.pages.empty())return 763;
+            if(visit.duellist(Voice::Player)!=Point{134+shift,123})return 763;
+            visit.draw(screen,{},record);
+            auto before=screen.pixels;
+            auto& line=visit.pages.current();
+            int center=std::min(184+shift,240);
+            screen.fixedSpeech(line.text,center,43,10);
+            if(screen.pixels!=before||line.characters()!=Screen::speechCharacters(
+                    prologue::smallFont,line.text,Screen::fixedSpeechWidth(center)))return 763;
         }
     }
     {
@@ -4243,8 +4344,32 @@ int main(int argc,char** argv){
         island=create(destinations[CaptainDoor]);if(!island)return 220;
         island->draw();island->key('o');
         if(!travel(70,80,77)||!travel(70,80,72))return 221;
-        island->key('p');
-        if(!travel(149,63,72)||island->hero.pos.x<240||island->landing.atlas.magnet.key)return 222;
+        // LS 201. Comprobar la secuencia completa y la restauración de
+        // los dos sorteos cuando se intenta recoger la llave a mano.
+        auto alarm=[&](){
+            auto& landing=island->landing;
+            auto& puzzle=landing.atlas.magnet;
+            auto expected=landing.atlas.caves.random;
+            const auto& pages=lookout::departure::lines.at("captainRoom201");
+            const auto& first=pages.at(expected(4));
+            const auto& second=pages.at(4+expected(4));
+            island->key('p');island->click({149,63});
+            for(int i=0;i<200&&!puzzle.busy();++i)island->step();
+            if(!puzzle.busy()||!saveGame(*island).empty())return false;
+            run(9);
+            if(landing.text.empty()||landing.text.current().text!=first)return false;
+            for(int i=0;i<400&&puzzle.phase!=puzzle.Return;++i)island->step();
+            if(puzzle.phase!=puzzle.Return||landing.text.empty()||landing.text.current().text!=second||
+               puzzle.captain.pos!=isla::Point{175,116}||!saveGame(*island).empty())return false;
+            for(int i=0;i<200&&landing.busy();++i)island->step();
+            island->draw();
+            auto copy=lookout::loadGame(saveGame(*island));
+            if(!copy||int(copy->location)!=72||copy->hero.pos!=isla::Point{250,116}||
+               copy->landing.atlas.caves.random!=expected||copy->landing.atlas.magnet.key)return false;
+            island=std::move(copy);
+            return true;
+        };
+        if(!alarm())return 222;
         island->key('u');
         auto keyObject=island->landing.atlas.magnet.hit(island->location,{149,63});
         if(!keyObject||keyObject->id!=759)return 422;
@@ -4281,8 +4406,31 @@ int main(int argc,char** argv){
         if(!travel(270,114,74)||!island->landing.atlas.magnet.grease)return 232;
         if(!travel(53,78,75)||!island->landing.atlas.magnet.grease)return 233;
         if(!travel(78-island->screen.camera,65,73)||!travel(35,60,77))return 234;
-        island->key('o');
-        if(!travel(270,86,77)||!island->landing.atlas.ghosts.squeaked||island->landing.atlas.ghosts.rightOpen)return 235;
+        // OC 803. La hoja entreabierta se retira al terminar la inspección.
+        // El actor aún debe volver a su sitio antes de poder guardar.
+        auto noisyDoor=[&](){
+            auto& deck=island->landing.atlas.ghosts;
+            island->key('o');island->click({270,86});
+            for(int i=0;i<300&&!deck.patrolling();++i)island->step();
+            if(!deck.patrolling()||deck.squeaked||!saveGame(*island).empty())return false;
+            auto pixel=[&](){
+                return island->screen.pixels[90*320+444-island->screen.camera];
+            };
+            run(168);
+            const auto& [pic,origin]=lookout::departure::ghostDeck::layers.at(802);
+            auto ink=pic.pixels[(90-origin.y)*pic.width+444-origin.x];
+            if(deck.guard.pos!=isla::Point{421,113}||pixel()!=island->screen.roomPixel(ink))return false;
+            run(18);
+            if(pixel()==island->screen.roomPixel(ink)||deck.ajar()||!saveGame(*island).empty())return false;
+            run(81);
+            if(deck.guard.pos!=isla::Point{291,136}||deck.patrolling())return false;
+            auto copy=lookout::loadGame(saveGame(*island));
+            if(!copy||int(copy->location)!=77||!copy->landing.atlas.ghosts.squeaked||
+               copy->landing.atlas.ghosts.rightOpen)return false;
+            island=std::move(copy);
+            return true;
+        };
+        if(!noisyDoor())return 235;
         island->key('u');island->click({166,193});
         if(!travel(270,86,77)||!island->landing.atlas.ghosts.oiled)return 236;
         island->key('o');
@@ -4546,6 +4694,30 @@ int main(int argc,char** argv){
     using F=lookout::departure::Finale;
     {
         island=create(destinations[FinalBeer]);
+        auto& f=island->landing.atlas.wedding.finale;
+        auto& text=island->landing.text;
+        auto& screen=island->screen;
+        f.start(F::Offer);
+        island->draw();
+        Navigator{}.draw(*island);
+        if(screen.pixels[271]!=0xff121931)return 811;
+        f.choose(1,text);
+        for(auto key:{"end0263","end030A"}){
+            if(text.empty()||text.current().text!=F::line(key))return 812;
+            island->draw();
+            auto before=std::make_unique<decltype(screen.pixels)>(screen.pixels);
+            Navigator{}.draw(*island);
+            if(screen.pixels[189*320+271]!=0xff121931||
+               !std::equal(before->begin(),before->begin()+320*11,screen.pixels.begin()))return 813;
+            text.advance();
+        }
+        f.start(F::Lesson);
+        island->draw();
+        Navigator{}.draw(*island);
+        if(screen.pixels[271]!=0xff121931)return 814;
+    }
+    {
+        island=create(destinations[FinalBeer]);
         grant(*island,1);
         island=lookout::loadGame(saveGame(*island));
         if(!island||!island->landing.atlas.home.withHerman)return 193;
@@ -4587,7 +4759,8 @@ int main(int argc,char** argv){
         if(!coinsCopy||!coinsCopy->landing.atlas.wedding.finale.coinsTaken)return 253;
         coinsCopy->key('p');coinsCopy->click({146,100});
         if(coinsCopy->purse.balance!=previous+2)return 254;
-        coinsCopy->key('p');coinsCopy->click({110,100});
+        // En (110,100) la selección de 924 precede a la de 927.
+        coinsCopy->key('p');coinsCopy->click({110,108});
         if(coinsCopy->landing.atlas.wedding.finale.stage!=F::Retry||coinsCopy->purse.balance!=previous+2)return 255;
         if(path=="1654"){
             f.seed=F::initialSeed; // Misma secuencia que el acceso directo F8 Final 5.

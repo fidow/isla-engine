@@ -134,6 +134,7 @@ def ship(number):
 
 
 def verify(exe):
+    v = clean()
     rows = iter(subprocess.check_output([exe],text=True).splitlines())
     totals = {}
     failed = []
@@ -153,6 +154,10 @@ def verify(exe):
         check(read(),expected)
     for expected in captions():
         check(read(),expected)
+    frame(v, 2)
+    v.w(0x7762, 255)
+    v.w(0x1ff6, 1)
+    v.run(0xa4e, 0xa54)
     for number in (117,118):
         sequence = ship(number)
         check(read(),next(sequence))
@@ -163,9 +168,30 @@ def verify(exe):
         def cases(_):
             for (_,actor,text),(_,_,_,x,y,_) in zip(pages,actual,strict=True):
                 yield x,y,0,11 if actor==9 else 3,text
-        for row,(i,actor,text),sample in zip(actual,pages,reference(cases),strict=True):
-            *_,lines,pixels = sample
+        # Los dos rótulos del río se dibujan con la 4. Antes de que los
+        # actores hablen, los dos guiones restauran la fuente de voz.
+        code = v.records[38,f'SC_{number:04d}'][2][6:]
+        require(0 < code.find(b'\x2c\x0d\x04') < code.find(b'\x2c\x0d\x02') < turns[0][0],
+                ('InitCharset del camarote', number))
+        checks = 0
+        for n, (row, (i, actor, text), sample) in enumerate(zip(
+                actual, pages, reference(cases, face=2), strict=True)):
+            x, y, _, color, _, lines, pixels = sample
+            if (number, i) == (117, 15):
+                require(code[0x513:0x51b] == bytes.fromhex('14090079001e000f') and
+                        (x, y-80) == (121, 30), 'posición explícita de LeChuck')
             check(row,(number,i,row[2],pixels))
+            # Entre páginas de la misma intervención no se intercalan
+            # marchas ni órdenes nuevas. El contador procede de A422.
+            if n+1 < len(pages) and pages[n+1][0] == i:
+                v.w(0x536c, max(1, y-80))
+                v.w(0x4ec2, 0xffff)
+                wrapped, units, _ = v.draw(text, max(80, min(x, 240)), max(1, y-80), color, center=True)
+                require(lines == wrapped and actual[n+1][2]-row[2] == spoken(units),
+                        ('pausa entre páginas', number, i, n))
+                checks += 1
+        require(checks == (18 if number == 117 else 10), ('intervalos comprobados', number))
+        print(number, checks, 'intervalos entre páginas')
         end = read()
         require(end[:2]==(number,-1),end[:2])
         print(number,'primer diálogo',actual[0][2],'fin',end[2])

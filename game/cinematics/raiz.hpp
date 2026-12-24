@@ -90,13 +90,17 @@ struct RootReturn {
     }
     static void ghost(Dialogue& d,const char* key,bool ego=false,Gesture gesture=Still){
         for(auto& text:lines.at(std::string("returnGhost")+key)){
-            d.say(ego?Voice::Player:Voice::Other,text,ego?0:6,0,gesture);
+            int center=ego?(std::string_view(key)=="0BD1"?92:110):158;
+            d.sayWrapped(ego?Voice::Player:Voice::Other,text,prologue::smallFont,
+                         Screen::fixedSpeechWidth(center),ego?0:6,0,gesture);
             gesture=Still;
         }
     }
     static void dropHead(Dialogue& d){d.say(Voice::Other,U"",6,BobIdle::drop,DropHead);}
-    static void native(Dialogue& d,const char* key,int actor=5){
-        page(d,std::string("returnRoot")+key,actor);
+    void native(Dialogue& d,const char* key,int actor=5)const{
+        bool returning=phase==Collect;
+        int center=actor?(returning?156:128)-(5-actor)*30:(returning?192:160);
+        page(d,std::string("returnRoot")+key,actor,Screen::fixedSpeechWidth(center));
     }
     void greetBob(Actor& h,Dialogue& d){
         h.facing=Right;
@@ -164,11 +168,15 @@ struct RootReturn {
         if(phase>=Greeting&&phase<=Wedding){
             // SC 14, 00F7–0105. Durante la lectura y las dos cesiones
             // siguientes LS 204 sigue esperando el verbo en Var[193].
-            int duration=isla::TextSpeed::ticks(int(line.size()))+afterChoice;
+            int letters=Screen::speechCharacters(prologue::smallFont,line,Screen::fixedSpeechWidth(110));
+            int duration=isla::TextSpeed::ticks(letters)+afterChoice;
             d.say(Voice::Player,std::move(line),0,duration,ReadChoice);
             threat=id=="00BD";
             protestPending=id=="039C";
-        }else d.say(Voice::Player,std::move(line));
+        }else{
+            int center=phase==Monkey?192:withHerman?87:124;
+            d.sayWrapped(Voice::Player,std::move(line),prologue::smallFont,Screen::fixedSpeechWidth(center));
+        }
         if(phase>=CallHerman&&phase<=Rescue){rescueReply(d,id);return;}
         if(phase==CrewMenu){crewReply(d,id);return;}
         if(phase==Monkey){start(Answer);return;}
@@ -206,25 +214,33 @@ struct RootReturn {
     bool askedHead=false,askedBob=false,invited=false;
     int exchange=-1;
     bool chatter()const{return phase==CrewMenu&&exchange>=0;}
-    static void page(Dialogue& d,const std::string& key,int actor){
-        for(auto& text:lines.at(key))d.say(actor?Voice::Other:Voice::Player,text,actor);
+    static void page(Dialogue& d,const std::string& key,int actor,int span=0){
+        for(auto& text:lines.at(key)){
+            auto voice=actor?Voice::Other:Voice::Player;
+            if(span>0)d.sayWrapped(voice,text,prologue::smallFont,span,actor);
+            else d.say(voice,text,actor);
+        }
+    }
+    void cliffPage(Dialogue& d,const std::string& key,int actor)const{
+        int x=actor==6?158:actor==7?rescue.herman.pos.x:actor==5?94:actor?80:withHerman?87:124;
+        page(d,key,actor,Screen::fixedSpeechWidth(std::clamp(x,80,240)));
     }
     // Sala 70, LS 205 y 207. Las opciones se identifican por su texto original.
     void rescueReply(Dialogue& d,const std::string& id){
         if(id=="018C"){rescue.called=true;start(Rescue);return;}
         if(id=="028A"||id=="0608"){
-            askedGuide=true;page(d,"rescue0756",7);return;
+            askedGuide=true;cliffPage(d,"rescue0756",7);return;
         }
-        if(id=="0227"){page(d,"rescue02E9",7);start(ExplainShip);return;}
+        if(id=="0227"){cliffPage(d,"rescue02E9",7);start(ExplainShip);return;}
         if(phase==ExplainShip){
-            page(d,"rescue0495",7);page(d,"rescue049E",7);start(Rescue);return;
+            cliffPage(d,"rescue0495",7);cliffPage(d,"rescue049E",7);start(Rescue);return;
         }
-        if(id=="04FC"){askedShip=true;page(d,"rescue0669",7);return;}
+        if(id=="04FC"){askedShip=true;cliffPage(d,"rescue0669",7);return;}
         if(id=="0547"){
-            askedRescue=true;page(d,"rescue0684",7);page(d,"rescue06C3",7);return;
+            askedRescue=true;cliffPage(d,"rescue0684",7);cliffPage(d,"rescue06C3",7);return;
         }
         if(id=="05AE"){
-            page(d,"rescue06F1",7);page(d,"rescue072F",0);page(d,"rescue0783",7);
+            cliffPage(d,"rescue06F1",7);cliffPage(d,"rescue072F",0);cliffPage(d,"rescue0783",7);
             invited=!protests;start(Depart);
         }
     }
@@ -233,11 +249,11 @@ struct RootReturn {
         static constexpr int actors[]={4,8,6,4,6,4,6,4,6,5,6};
         if(exchange==11){exchange=-1;return;}
         if(exchange==10)invited=true;
-        page(d,std::string("friends")+keys[exchange],actors[exchange]);
+        cliffPage(d,std::string("friends")+keys[exchange],actors[exchange]);
         ++exchange;
     }
     void crewReply(Dialogue& d,const std::string& id){
-        auto say=[&](const char* key,int actor){page(d,std::string("crew")+key,actor);};
+        auto say=[&](const char* key,int actor){cliffPage(d,std::string("crew")+key,actor);};
         if(id=="00D4"){
             say("0207",5);say("0219",4);say("03B9",5);
             start(Depart);
@@ -252,7 +268,8 @@ struct RootReturn {
     void land(Actor& h,L& room,Dialogue& d){
         h.pos={80,121};h.path.clear();h.pose=0;h.facing=Right;
         room=L::ReturnDock;start(Arrival);
-        page(d,"dockReturn005C",0);page(d,withHerman?"dockReturn00A7":"dockReturn00FB",0);
+        page(d,"dockReturn005C",0,Screen::fixedSpeechWidth(80));
+        page(d,withHerman?"dockReturn00A7":"dockReturn00FB",0,Screen::fixedSpeechWidth(80));
     }
     // LS 205 y 207, sala 70. La marcha sigue mientras Herman llama a Bob
     // y durante la única opción que permite pedirle que espere.
@@ -445,19 +462,19 @@ struct RootReturn {
                 if(protests){
                     if(rescue.approach.moving(rescue.herman))break;
                     rescue.herman.facing=Right;
-                    page(d,"rescue003A",7);page(d,"rescue006C",7);start(NeedShip);
+                    cliffPage(d,"rescue003A",7);cliffPage(d,"rescue006C",7);start(NeedShip);
                 }else{
                     if(tick<arrive+isla::ScriptClock::cycles(10))break;
-                    page(d,"rescue00C1",7);page(d,"rescue00DB",7);
-                    page(d,"rescue00F4",6);page(d,"rescue0124",7);start(Welcome);
+                    cliffPage(d,"rescue00C1",7);cliffPage(d,"rescue00DB",7);
+                    cliffPage(d,"rescue00F4",6);cliffPage(d,"rescue0124",7);start(Welcome);
                 }
             }else if(crew.gather(tick)){
-                page(d,"crew0076",5);page(d,"crew008C",4);start(Welcome);
+                cliffPage(d,"crew0076",5);cliffPage(d,"crew008C",4);start(Welcome);
             }
             break;
         case CallHerman:
             if(!rescue.approach.moving(rescue.herman)){
-                page(d,"rescueCall000B",0);rescue.called=true;
+                cliffPage(d,"rescueCall000B",0);rescue.called=true;
                 rescue.herman.facing=Right;start(Rescue);
             }
             break;
@@ -477,7 +494,7 @@ struct RootReturn {
                 if(tick==1+isla::ScriptClock::cycles(12)){h.path.clear();start(PartFour);}
                 break;
             }
-            if(tick-1==CrewWalk::others&&!protests&&!invited)page(d,"crew040E",4);
+            if(tick-1==CrewWalk::others&&!protests&&!invited)cliffPage(d,"crew040E",4);
             if(crew.depart(tick-1,h,!protests&&invited)){
                 d.clear();h.path.clear();start(PartFour);
             }
@@ -581,12 +598,11 @@ struct RootReturn {
             h.render(s,0,255,false,who==0,receiving?&bottleHero:nullptr,receiving?8:phase==Deliver?10:0);
         }
         if(!d.empty()&&!pause&&!d.current().text.empty()){
-            if(phase>=Greeting)s.actorSpeech(d.current().text,speaker,ink);
-            else s.speech(d.current().text,speaker.x-s.camera,speaker.y-54,ink);
+            s.actorSpeech(d.current().text,speaker,ink);
         }
-        if(d.empty()||chatter())for(auto& c:layoutChoices(s,options())){
-            int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
-            for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}
+        if(d.empty()||chatter())for(auto& c:layoutChoices(s,options(),145,8,320)){
+            int y=c.y,ink=c.overText(s,actions.cursor)?14:2;
+            for(auto& row:c.rows){s.label(row,{0,y},ink);y+=c.rowHeight;}
         }
     }
 };

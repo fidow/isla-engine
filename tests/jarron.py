@@ -6,25 +6,11 @@ from time import monotonic
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pixels
 
 root=Path(__file__).resolve().parents[1]
 lines=json.loads((root/'game/dialogues/grog.json').read_bytes())['shattered']
-glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
-atlas=Image.open(root/'assets/fonts/1.png')
 white=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0041.json').read_bytes())[15]))
-
-def pattern(text):
-    x=0
-    ink=[]
-    for char in text:
-        g=glyphs[char]
-        for j in range(g['h']):
-            for i in range(g['w']):
-                if atlas.getpixel((g['u']+i,g['v']+j)):
-                    ink.append((x+g['x']+i,g['y']+j))
-        x+=g['w']
-    left=max(3,50-x//2)
-    return [(left+i,j) for i,j in ink]
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
@@ -43,13 +29,14 @@ with sync_playwright() as pw:
     def store(data):
         page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(data)+'\n')
     def expect(index):
-        ink=pattern(lines[index])
+        # El punto de OC 380 (50,142) se proyecta en (50,137).
+        ink=speech_pixels(lines[index],80,57)
         until=monotonic()+6
         while monotonic()<until:
             with Image.open(BytesIO(canvas.screenshot())) as raw:
                 scene=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
             pixels=scene.load()
-            if any(sum(pixels[x,y+j]==white for x,j in ink)>=.95*len(ink) for y in range(72,93)):
+            if all(pixels[p]==white for p in ink):
                 scene.save(root/'build'/f'jarron-{index}.png')
                 click(4,135)
                 return

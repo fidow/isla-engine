@@ -269,13 +269,7 @@ struct Meeting {
             auto voice=speaker==Hero?Voice::Player:Voice::Other;
             Point feet=phase==Portrait?Point{speaker==Hero?240:80,88}:
                 speaker==Hero?hero.pos:speaker==Elaine?lady.pos:sheriff.pos;
-            // Los espacios sustituidos por cambios de línea no incrementan el contador.
-            std::u32string formatted;
-            for(const auto& row:screen.speechLines(text,screen.actorSpeechWidth(feet))){
-                if(!formatted.empty())formatted+=U'\n';
-                formatted+=row;
-            }
-            pages.say(voice,std::move(formatted));
+            pages.sayWrapped(voice,text,screen.voiceFont,screen.actorSpeechWidth(feet));
         }
     }
     void step(Actor& hero,Screen& screen,audio::Effects& effects){

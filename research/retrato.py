@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+import sys
 from PIL import Image
 
 root=Path(__file__).resolve().parents[1]
@@ -116,3 +117,50 @@ assert delay(30)+sum(delay(c['ticks']*2)+delay(30) for c in cards[:-1])==3033
 assert cards[-1]['ticks']==30 and sum(waits[-3:])==120
 assert sum(map(delay,waits[-4:]))==102
 print('SC 127, 16 tarjetas, cambio de tema en la decimotercera y bucle de 102 pasos')
+
+
+def compare_speech(executable):
+    """Despacha los 17 print de SC 135 y las seis elecciones de SC 146."""
+    import subprocess
+    from balbuceo import DS, Clock, prepare, pixels, require
+
+    c = Clock()
+    instruction = prepare(c)
+    c.byte(0x4f78, 89)
+    c.write(0x3b9c, 200)
+    script = c.records[89, 'SC_0135'][2][6:]
+    slots = {0x21f:1, 0x263:2, 0x4c3:1, 0x535:2, 0x59d:3, 0x5f4:4}
+    frames = {}
+    for offset in offsets:
+        pc = int(offset, 16)
+        ink = 13 if script[pc:pc+4] == b'\x14\xff\x01\x0d' else 15
+        if pc in slots:
+            # SC 17(5) dejó los verbos 120–128 en las ranuras 1–9.
+            # Entregar el texto sin normalizar a getVerb(Local[1]).
+            slot = slots[pc]
+            label = script[pc+(8 if pc==0x535 else 9):].split(b'\0',1)[0]
+            c.write(0x6242, 119+slot)
+            c.write(0x6fee+4*slot, 0)
+            c.write(0x6ff0+4*slot, 0x4100)
+            c.cpu.mem_write(0x41006, label+b'\0')
+            instruction(89, 146, 0x3d, 0x4a)
+            if pc in (0x4c3,0x535):
+                require(b'\xfe\x08@@@' in c.cpu.mem_read(DS+0x2fd2,len(label)), offset)
+                require(c.word(0x5978)==(273 if pc==0x4c3 else 270), offset)
+        else:
+            end = script.index(0,pc+(10 if ink==13 else 8))+1
+            instruction(89, 135, pc, end)
+        frames['end'+offset] = pixels(c, pc, 92 if ink==13 else 220, 8, ink)[1:]
+        c.write(0x5978, 0)
+    seen = set()
+    for row in subprocess.check_output([executable,'--retrato-vga'],text=True).splitlines():
+        key, *data = row.split()
+        require(list(map(int,data))==frames[key], ('retrato',key))
+        seen.add(key)
+    require(seen==frames.keys(), sorted(frames.keys()-seen))
+    total = sum(len(f)-1 for f in frames.values())
+    print('Coinciden SC 135 y SC 146,',len(seen),'intervenciones,',total,'píxeles y sus contadores.')
+
+
+if __name__ == '__main__' and len(sys.argv)>1:
+    compare_speech(sys.argv[1])

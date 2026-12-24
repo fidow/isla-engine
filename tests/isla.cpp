@@ -11,6 +11,7 @@ using namespace lookout;
 #include "entregas_isla.hpp"
 #include "temblor.hpp"
 #include "mapa_mono.hpp"
+#include "voces_isla.hpp"
 
 static void walk(Coast& game,Point target,Location expected,int steps=560){
     game.click(target);
@@ -497,6 +498,82 @@ static void checkFireflies(Screen& screen){
         CHECK(insects[i].speed==initial[i].speed);
     }
 }
+static void checkSpray(bool trace=false){
+    using F=departure::Finale;
+    using isla::TextSpeed;
+    for(int room:{59,43,32,83}){
+        F end;
+        end.site=room;
+        int target=F::venue(room).target;
+        for(int state=0;state<(room==59?4:1);++state){
+            end.beer=state&1;end.coinsTaken=state&2;
+            int rival=0,pile=0;
+            if(trace)std::cout<<"hit "<<room<<' '<<state;
+            for(int y=0;y<144;y+=8)for(int x=0;x<320;x+=8){
+                auto obj=end.targetAt({x,y});
+                int id=obj?obj->id:0;
+                for(int dx:{0,7})for(int dy:{0,7})CHECK(end.targetAt({x+dx,y+dy})==obj);
+                if(id==target)++rival;
+                if(id==927)++pile;
+                if(trace)std::cout<<' '<<id;
+            }
+            if(trace)std::cout<<'\n';
+            CHECK(rival==((room==59||room==43)?24:30));
+            if(room==59){
+                CHECK(pile==5&&end.targetAt({110,100})->id==924&&end.targetAt({110,108})->id==927);
+            }
+        }
+    }
+    int original=TextSpeed::level();
+    auto speed=[](int level){
+        while(TextSpeed::level()!=level)TextSpeed::change(TextSpeed::level()<level?1:-1);
+    };
+    for(int increment:{3,0,9}){
+        speed(9-increment);
+        auto game=std::make_unique<Coast>();
+        auto& screen=game->screen;
+        auto& story=game->landing.atlas.wedding.finale;
+        auto& text=game->landing.text;
+        game->location=Location::LastYard;
+        story.site=59;story.initialYard=true;
+        story.start(F::Spray);
+        screen.palette=shipyard::scene.colors;
+        int end=increment==3?441:increment==0?408:507;
+        int repeat=end+108, finish=repeat+end-81;
+        for(int t=0;t<=finish;++t){
+            if(t){text.step();story.step(text);}
+            CHECK((game->music()==&shipMusic)==(t<81));
+            CHECK(story.stage==(t<end?F::Spray:t<repeat?F::Replay:t<finish?F::Spray:F::Aerial));
+            int first=end-123;
+            CHECK(story.sky.sound==((t==first||t==repeat+first-81)?20:0));
+            story.sky.play(game->effects);
+            CHECK(game->effects.playing(sounds::effect0020)==(t==first||t==repeat+first-81));
+            game->effects.stop(sounds::effect0020);
+            if(!trace||t%3||story.stage!=F::Spray)continue;
+            auto hero=story.sprayHero(),rival=story.sprayRival();
+            std::cout<<"phase "<<increment<<' '<<t;
+            auto layers=[](const Actor& a,bool talking){
+                auto image=a.sampleLayers(a.costume,0,talking);
+                std::cout<<' '<<a.pose;
+                for(int n=0;n<3;++n)std::cout<<' '<<image[n];
+            };
+            layers(hero,false);
+            if(story.tick>=F::sprayHit)layers(rival,!text.empty());
+            std::cout<<'\n';
+            if(text.empty()||text.current().duration!=text.current().initial)continue;
+            screen.pixels.fill(0);
+            story.sayOnScreen(screen,text);
+            std::cout<<"speech "<<increment<<' '<<t<<' '<<text.current().duration;
+            for(int i=0;i<320*200;++i)if(auto p=screen.pixels[i]){
+                int ink=p==screen.inkColor(0)?0:11;
+                CHECK(p==screen.inkColor(ink));
+                std::cout<<' '<<16*i+ink;
+            }
+            std::cout<<'\n';
+        }
+    }
+    speed(original);
+}
 static void checkSkyShow(){
     using F=departure::Finale;
     using Sky=departure::SkyShow;
@@ -511,7 +588,8 @@ static void checkSkyShow(){
         CHECK(story.captionVisible()==(t>=33&&(t-33)%15<12));
         story.step(text);
     }
-    CHECK(story.stage==F::Spray&&story.tick==50);
+    CHECK(story.stage==F::Spray&&story.tick==81&&!text.empty());
+    text.clear();
     // SC 159 se ejecuta en una ranura posterior a SC 160. Trazas de
     // research/reloj_sonidos.py con ambos registros recién inicializados.
     for(auto mode:{Sky::Visible,Sky::Offscreen}){
@@ -588,6 +666,41 @@ static void checkSkyShow(){
     story.start(F::Credits);story.step(text);
     CHECK(show.mode==Sky::Quiet&&!show.sound&&!show.pose);
 }
+static void portraitSpeech(){
+    using F=departure::Finale;
+    auto game=std::make_unique<Coast>();
+    auto& screen=game->screen;
+    screen.palette=departure::portraitEnd::scene.colors;
+    for(int y:{161,171,181,191}){
+        F end;
+        Dialogue text;
+        end.crewStranded=y<181;
+        end.start(F::Portrait);
+        for(int t=0;t<2000&&end.stage!=F::Credits;++t){
+            if(!text.empty()){
+                const auto& page=text.current();
+                if(!page.text.empty()&&(page.pose==0||page.pose==10)){
+                    auto it=std::find_if(departure::lines.begin(),departure::lines.end(),[&](const auto& pair){
+                        return pair.first.starts_with("end")&&pair.second.front()==page.text;
+                    });
+                    CHECK(it!=departure::lines.end());
+                    screen.pixels.fill(0);
+                    end.sayOnScreen(screen,text);
+                    std::cout<<it->first<<' '<<page.duration;
+                    for(int i=0;i<320*200;++i)if(auto p=screen.pixels[i]){
+                        int ink=p==screen.inkColor(0)?0:p==screen.inkColor(13)?13:15;
+                        CHECK(p==screen.inkColor(ink));
+                        std::cout<<' '<<16*i+ink;
+                    }
+                    std::cout<<'\n';
+                }
+                text.advance();
+            }else if(end.prompt())end.click({100,end.stage==F::Offer?(y<181?171:181):y},false,screen,text,game->purse);
+            else end.step(text);
+        }
+        CHECK(end.stage==F::Credits);
+    }
+}
 static void checkPortrait(Screen& screen){
     Purse purse;
     using Lights=departure::PortraitLights;
@@ -631,6 +744,7 @@ static void checkPortrait(Screen& screen){
         CHECK(end.stage==F::LastWords);
         CHECK(text.current().text==F::line(y==161?"end04C3":y==171?"end0535":y==181?"end059D":"end05F4"));
         CHECK(text.current().cue==F::Answer);
+        CHECK(text.current().duration==(y==161?138:y==171?135:y==181?78:102));
         text.advance();
         CHECK(text.current().text.empty()&&text.current().duration==3);
         for(int i=0;i<3;++i)text.step();
@@ -1954,9 +2068,12 @@ static void cuartoActo(){
     for(int roomId:{59,43,32,83})std::cout<<Finale::venue(roomId).camera()<<'\n';
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--voces-isla"){islandSpeechTiming();islandSpeechSamples();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--mapa-mono"){checkTinySave();monkeyMapSave();checkMonkeyRoutes(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--temblor"){checkIslandShake(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entregas-isla"){checkIslandGifts();return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--espuma"){checkSpray(true);return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--retrato-vga"){portraitSpeech();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--prologo-vga"){prologueTrace();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--cuarta-parte"){cuartoActo();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entradas-plaza"){plazaEntries(true);return 0;}
@@ -1970,6 +2087,7 @@ int main(int argc,char** argv){
     monkeyMapSave();
     checkTinySave();
     checkMonkeyRoutes(false);
+    islandSpeechTiming();
     islandRandom(false);
     villageGestures(false);
     villageEntries(false);
@@ -1987,10 +2105,13 @@ int main(int argc,char** argv){
     checkReturnTitles();
     checkRoadPursuit();
     checkRoadCoins();
+    checkSpray();
     checkSkyShow();
     checkChurchExit();
     using enum Location;
-    Coast game;
+    // Dejar sitio en la pila de MSVC para las dos copias VGA de checkIslandShake.
+    auto gameStorage=std::make_unique<Coast>();
+    auto& game=*gameStorage;
     checkFireflies(game.screen);
     checkEndingMusic(game);
     checkSeaBirds();
@@ -2167,6 +2288,23 @@ int main(int argc,char** argv){
             map->step();copy->step();
             CHECK(saveGame(*copy)==saveGame(*map));
         }
+        // El rótulo temporal y el del viajero conservan también su contorno
+        // al solaparse con el segundo pirata de la lista.
+        map->hero.pos={72,86};
+        road.mapTicks=road.titleStart;
+        road.nameTicks=60;
+        road.count=2;
+        road.walkers[0].actor.pos={72,89};
+        road.walkers[1].actor.pos={76,92};
+        for(Point cursor:{Point{4,4},Point{72,86}}){
+            map->actions.cursor=cursor;
+            map->draw();
+            auto frame=map->screen.pixels;
+            auto label=cursor.x==4?U"Guybrush":duel::road::lines.at("dirty").front();
+            map->screen.fixedSpeech(label,72,86,15);
+            CHECK(map->screen.pixels==frame);
+        }
+        road.count=0;
         map->hero.pos={167,131};
         map->step();
         CHECK(map->location==Bridge);

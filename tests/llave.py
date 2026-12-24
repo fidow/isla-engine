@@ -3,6 +3,8 @@ from pathlib import Path
 from PIL import Image
 import json
 from playwright.sync_api import sync_playwright
+from tipografia import speech_pattern
+from lienzo_320 import preserve_canvas, snapshot
 
 root = Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
@@ -10,6 +12,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width': 1000, 'height': 800}, has_touch=True)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
+    preserve_canvas(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled', timeout=60000)
     canvas = page.locator('canvas')
@@ -23,12 +26,11 @@ with sync_playwright() as pw:
     def snap(name, menu=False, debug=False):
         page.wait_for_timeout(300)
         path = root/'build'/f'debug-{name}.png'
-        canvas.screenshot(path=path)
-        with Image.open(path) as raw:
-            frame = raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-            assert (frame.getpixel((4,42))==(10,16,33))==menu, name
-            assert (frame.getpixel((271,3))==(18,25,49))==debug, name
-            return frame
+        frame=snapshot(canvas)
+        frame.save(path)
+        assert (frame.getpixel((4,42))==(10,16,33))==menu, name
+        assert (frame.getpixel((271,3))==(18,25,49))==debug, name
+        return frame
     def jump(n):
         key('F8')
         tap(258,32)
@@ -54,34 +56,25 @@ with sync_playwright() as pw:
     assert len(set(received.crop((157,180,270,189)).getdata()))>1
     assert len(set(received.crop((157,162,270,171)).getdata()))==1
     # El objeto aplicado debe llegar intacto después de caminar hasta el objetivo.
-    glyphs=json.loads((root/'assets/fonts/1.json').read_bytes())['glyphs']
-    def dialogue(frame,message):
-        with Image.open(root/'assets/fonts/1.png') as sheet:
-            points=[]
-            x=0
-            for ch in message:
-                g=glyphs[ch]
-                for j in range(g['h']):
-                    for i in range(g['w']):
-                        if sheet.getpixel((g['u']+i,g['v']+j)):
-                            points.append((x+g['x']+i,g['y']+j))
-                x+=g['w']
-        assert points and any(all(frame.getpixel((left+i,top+j))==(255,255,255)
-                                  for i,j in points)
-                              for top in range(24,42) for left in range(2,320-x)),message
+    def dialogue(frame,message,x):
+        # Los pies quedan a y=98 en las dos aproximaciones. En sala 69
+        # la cámara recorta 88 píxeles y A309 limita el centro a 80–240.
+        ink=speech_pattern(message,min(240,x-88),18)
+        assert all(frame.getpixel(p)==((255,255,255) if c==1 else (0,0,0))
+                   for p,c in ink.items()),message
 
     jump(4)
     key('u')
     tap(165,156)  # Calavera
     tap(278,58)   # Oreja
     page.wait_for_timeout(600)
-    dialogue(snap('llave-calavera',debug=True),'Eso no parece funcionar.')
+    dialogue(snap('llave-calavera',debug=True),'Eso no parece funcionar.',367)
     key('Escape')
     key('u')
     tap(165,182)  # Llave
     tap(185,32)   # Cabeza
     page.wait_for_timeout(600)
-    dialogue(snap('llave-cabeza',debug=True),'No puedo ponerlo en ningún sitio.')
+    dialogue(snap('llave-cabeza',debug=True),'No puedo ponerlo en ningún sitio.',257)
     key('Escape')
     key('u')
     tap(165,182)
