@@ -121,7 +121,7 @@ static void checkTables(Pilot& pilot){
     // Las botas deben continuar hasta el propio borde diagonal del tablero
     // con pantalones visibles en todas las filas, también durante el brindis.
     struct Band {int first,last,up,down;};
-    constexpr Band bands[]={{1525,1618,467,531},{1645,1761,486,523},{1795,1901,468,513}};
+    constexpr Band bands[]={{1525,1618,467,531},{1645,1761,486,523},{1795,1901,468,507}};
     for(int left:{256,320}){
         s.camera=left;
         auto show=[&]{
@@ -151,6 +151,125 @@ static void checkTables(Pilot& pilot){
                     CHECK(pilot.pixels[i]==empty[i]);
                 }
         }
+    }
+}
+
+// Muestrear la misma pose con las dos presentaciones. La animación CO 24
+// de la copia local proporciona el movimiento y la altura de referencia.
+static void checkFeet(Pilot& pilot){
+    auto world=std::make_unique<Coast>();
+    auto& s=world->screen;
+    auto& pirates=world->town.pirates;
+    s.detail=&pilot;s.camera=320;s.palette=bar::palette;s.mask=bar::foreground;
+    auto show=[&](int tick,int pose){
+        s.background(bar::scene.background,0);
+        pirates.tick=tick;pirates.pose=pose;
+        if(tick>=0)pirates.render(s,0,255,0);
+        pilot.present(s);
+    };
+    show(-1,0);
+    auto empty=pilot.pixels;
+    std::vector<Color> bg(s.pixels.begin(),s.pixels.end());
+    show(0,0);
+    auto idle=pilot.pixels;
+    std::vector<Color> still(s.pixels.begin(),s.pixels.end());
+    // Ventanas sobre cada bota, en coordenadas clásicas de la sala.
+    struct Foot {int x0,x1,y0,tick,pose;};
+    constexpr Foot feet[]={{378,401,119,20,0},{406,417,125,50,0},
+                           {420,435,123,75,0},{439,448,122,45,0},
+                           {454,467,120,35,0},{471,482,119,0,8}};
+    for(auto f:feet){
+        show(f.tick,f.pose);
+        int classic=0,hd=0,bottom=-1,horizon=-1;
+        for(int y=f.y0;y<138;++y)for(int x=f.x0;x<f.x1;++x){
+            int i=y*Screen::width+x-s.camera;
+            if(s.pixels[i]!=bg[i])bottom=4*y+3;
+            classic+=s.pixels[i]!=still[i];
+            for(int j=0;j<4;++j)for(int k=0;k<4;++k){
+                int p=(4*y+j)*Pilot::width+(x-s.camera)*4+k;
+                if(pilot.pixels[p]!=empty[p])horizon=std::max(horizon,4*y+j);
+                hd+=pilot.pixels[p]!=idle[p];
+            }
+        }
+        std::cout<<"Bota "<<f.x0<<" cambios VGA/HD "<<classic<<"/"<<hd
+                 <<" apoyo "<<bottom<<"/"<<horizon<<"\n";
+        CHECK(classic>0&&hd>=80);
+        // Un píxel clásico de tolerancia incluye la sombra de contacto.
+        CHECK(bottom>=0&&std::abs(bottom-horizon)<=4);
+    }
+}
+
+static void checkFurnishings(Pilot& pilot){
+    auto world=std::make_unique<Coast>();
+    auto& s=world->screen;
+    s.detail=&pilot;s.palette=bar::palette;s.mask=bar::foreground;
+    auto render=[&](int id,int camera=0){
+        s.camera=camera;
+        s.background(bar::scene.background,0);
+        if(id)world->town.tile(s,bar::scene,bar::tiles,id);
+        pilot.present(s);
+    };
+    render(0);
+    auto empty=pilot.pixels;
+    auto changes=[&](int x0,int y0,int x1,int y1){
+        int n=0;
+        for(int y=y0;y<y1;++y)for(int x=x0;x<x1;++x){
+            int p=y*Pilot::width+x;
+            n+=pilot.pixels[p]!=empty[p];
+        }
+        return n;
+    };
+    for(int id=335;id<=340;++id){
+        render(id);
+        // La cadera y las botas descansan sobre el aro. Ni las piernas ni
+        // la botella se descuelgan hasta la pared de debajo de la lámpara.
+        CHECK(changes(640,227,791,240)>850);
+        CHECK(changes(600,261,860,306)==0);
+        if(id>=338){
+            CHECK(changes(709,180,715,230)==0);
+            CHECK(changes(672,208,676,233)==0);
+            CHECK(changes(746,209,750,234)==0);
+        }
+        auto whole=pilot.pixels;
+        render(id,170);
+        for(int y=96;y<270;++y)for(int x=680;x<860;++x)
+            CHECK(pilot.pixels[y*Pilot::width+x-680]==whole[y*Pilot::width+x]);
+    }
+    for(int i=0;i<3;++i){
+        render(356+i);
+        CHECK(changes(568,412,622,421)>270); // Manga sobre la mesa redonda.
+        CHECK(changes(624,416,686,443)==0); // Sin manga cortada en el aire.
+        CHECK(changes(475,503,563,519)>250); // Taburete de delante.
+        render(347+i);
+        CHECK(changes(823,490,868,514)>350); // Brazo en el tablero.
+        CHECK(changes(679,550,748,575)>600); // Respaldo en primer plano.
+    }
+    render(0,320);
+    empty=pilot.pixels;
+    std::vector<Color> previous;
+    for(int id=325;id<=327;++id){
+        render(id,320);
+        int touched=0,flicker=0;
+        for(int x=0;x<Pilot::width;++x){
+            bool lit=false,animated=false;
+            for(int y=0;y<144*4;++y){
+                int p=y*Pilot::width+x;
+                if(pilot.pixels[p]==empty[p])continue;
+                int base=358+(x-765)*16/106;
+                CHECK(x>=765&&x<871&&y>=base-61&&y<base);
+                lit|=y>=base-9;
+                animated|=!previous.empty()&&pilot.pixels[p]!=previous[p];
+            }
+            touched+=lit;flicker+=animated;
+        }
+        CHECK(touched>=90);
+        if(!previous.empty())CHECK(flicker>=85);
+        previous=pilot.pixels;
+        // La zona visible al entrar desde la izquierda coincide con
+        // el mismo fragmento de la chimenea al terminar el desplazamiento.
+        render(id,208);
+        for(int y=296;y<376;++y)for(int x=755;x<832;++x)
+            CHECK(pilot.pixels[y*Pilot::width+x+448]==previous[y*Pilot::width+x]);
     }
 }
 
@@ -292,6 +411,8 @@ int main(int argc,char** argv){
     checkBar(*pilot);
     checkPoster(*pilot);
     checkTables(*pilot);
+    checkFeet(*pilot);
+    checkFurnishings(*pilot);
     checkDoorway(*pilot);
     checkKitchen(*pilot);
     checkCrossing(*pilot,false);

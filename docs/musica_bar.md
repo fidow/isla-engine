@@ -39,5 +39,5 @@ Puedes indicar los ejecutables mediante `--sfizz` y `--fluidsynth`. Si omites `-
 
 ## Pruebas
 
-- `ctest --test-dir <build> -C Release -R "audio_bar_hd|paquete_hd|^detalle$" --output-on-failure` comprueba dos vueltas, cambios de modo, entrada a mitad de pista, otras escenas y la igualdad de los bytes del WAV y de los 23 PNG tras descomprimir.
+- `ctest --test-dir <build> -C Release -R "audio_bar_hd|paquete_hd|^detalle$" --output-on-failure` comprueba dos vueltas, cambios de modo, entrada a mitad de pista, otras escenas y la igualdad de los bytes del WAV y de los PNG tras descomprimir.
 - `python tests/audio_bar_hd.py http://127.0.0.1:8138/` compara una captura estéreo de Chromium con el WAV. También comprueba el sonido clásico, el silencio, la pausa, la reanudación y la salida al mirador. Usa la dirección del servidor que tenga la compilación HD.

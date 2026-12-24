@@ -56,7 +56,8 @@ public:
         if(data.size()<8||std::memcmp(data.data(),"ISLA4X02",8)!=0)return false;
         data=data.subspan(8);
         std::map<int,Texture> result;
-        size_t remaining=128*1024*1024;
+        // Presupuesto para los lienzos y hojas RGBA del paquete HD (147 MiB).
+        size_t remaining=152*1024*1024;
         while(!data.empty()){
             if(data.size()<12)return false;
             auto word=[&](int i){return unsigned(data[i])+(unsigned(data[i+1])<<8);};

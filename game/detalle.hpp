@@ -203,6 +203,112 @@ class Pilot final:public isla::detail::Canvas {
         };
         return poses[frame];
     }
+    // La chimenea tiene su propia hilera de brasas. La proyección de la
+    // leña en el panorama desciende hacia la derecha. Mantener el pie de
+    // las tres llamas en esa misma línea, incluso al desplazar la cámara.
+    void hearth(const Screen& s,int frame,int top){
+        constexpr int left=2045,span=106,rise=61;
+        constexpr int rows[]={20,356,690};
+        const auto& art=*bank.find(116);
+        const int offset=s.camera*scale;
+        for(int x=std::max(left,offset);x<std::min(left+span,offset+width);++x){
+            int col=x-left,u=366+(2*col+1)*800/(2*span);
+            int base=358+col*16/span;
+            for(int j=0;j<rise;++j){
+                int y=base-rise+j,screenY=y+top*scale;
+                if(screenY<0||screenY>=height)continue;
+                auto color=art.at(u,rows[frame]+(2*j+1)*296/(2*rise));
+                auto& dest=pixels[screenY*width+x-offset];
+                // Mantener los bordes cálidos y las chispas semitransparentes
+                // sobre las piedras sin recortar el degradado del fuego.
+                unsigned alpha=color>>24;
+                if(alpha<=8)continue;
+                auto channel=[&](int bit){
+                    unsigned src=(color>>bit)&255,dst=(dest>>bit)&255;
+                    return ((src*alpha+dst*(255-alpha)+127)/255)<<bit;
+                };
+                dest=0xff000000|channel(16)|channel(8)|channel(0);
+            }
+        }
+    }
+
+    void chandelier(const Screen& s,int frame,int top){
+        // El apoyo de la cadera se conserva sobre el aro inferior. Las
+        // distintas vistas incluyen el giro de espaldas de los OC 338–340.
+        constexpr Sheet rider[]={
+            {114,62,89,470,427,266,36},{114,617,87,953,427,786,36},
+            {114,1111,90,1465,426,1288,36},{114,1064,595,1481,938,1272,36},
+            {114,559,592,967,927,763,36},{114,56,595,480,931,268,36}
+        };
+        constexpr Point seat[]={{183,64},{181,64},{178,64},{174,64},{173,63},{181,63}};
+        auto rim=[frame](Color c,int,int,int x,int y)->Color{
+            // Al pasar al fondo de la lámpara, las velas delanteras
+            // y el vástago central quedan entre el pirata y la cámara.
+            if(frame>=3){
+                if(x>=705&&x<718&&y>=157&&y<236)return 0;
+                int dx=std::abs(x-(x<711?674:747));
+                int dy=y-(x<711?200:203);
+                if(dy>=0&&dy<16&&dx<=(dy<5?2:4))return 0;
+                if(dy>=16&&y<240&&dx<=(y>=235?7:5))return 0;
+            }
+            return c;
+        };
+        blit(s,rider[frame],seat[frame],frame==5,255,top,0,rim);
+    }
+
+    // Sombra corta en la línea de apoyo, por debajo de las suelas y del
+    // taburete. Se recorta en coordenadas de sala para no saltar al mover la cámara.
+    void contact(const Screen& s,Point floor,int top,int radius){
+        int cx=floor.x*scale+2,base=(floor.y+1)*scale+top*scale-1;
+        for(int dy=-3;dy<=3;++dy)for(int dx=-radius;dx<=radius;++dx){
+            int worldX=cx+dx,x=worldX-s.camera*scale,y=base+dy;
+            if(x<0||x>=width||y<0||y>=height||(worldX>=1618&&worldX<1641))continue;
+            int shade=120-120*dx*dx/(radius*radius)-9*dy*dy;
+            if(shade<=0)continue;
+            auto& c=pixels[y*width+x];
+            c=dim(c,256-shade);
+        }
+    }
+    static Color dim(Color color,unsigned l){
+        return 0xff000000|((((color&0xff00ff)*l)>>8)&0xff00ff)|((((color&0xff00)*l)>>8)&0xff00);
+    }
+
+    void boots(const Screen& s,int seat,int frame,Point pos,int size,int top,int depth){
+        // CO 24. Los tres jefes desplazan los pies en momentos distintos.
+        // Seleccionar la postura con la celda original, antes de reducir
+        // los gestos de cara y torso a las cuatro imágenes de cada jefe.
+        struct Pair {Sheet nearBoot,farBoot;Point nearAt,farAt;};
+        constexpr Pair poses[]={
+            {{115,41,72,386,574,213,22,0,14},{115,44,674,382,1194,213,18,0,12},{-48,1},{-31,-1}},
+            {{115,453,70,785,574,619,20,0,13},{115,454,674,785,1194,619,18,0,12},{-10,0},{0,-4}},
+            {{115,867,72,1202,575,1035,19,0,13},{115,861,676,1203,1194,1032,18,0,12},{22,-6},{32,-7}}
+        };
+        auto pair=poses[seat];
+        if(seat==0){
+            if(frame!=2)++pair.nearAt.x;
+            if(frame!=2&&frame!=6)--pair.farAt.x;
+        }else if(seat==1){
+            if(frame!=1)++pair.farAt.y;
+            if(frame!=1&&frame!=4)--pair.nearAt.x;
+        }else{
+            if(frame==3||frame==19||frame==20)--pair.nearAt.x;
+            if(frame>=14&&frame<=16)--pair.farAt.x;
+        }
+        // El tablero y las dos patas delanteras ocultan primero el muslo
+        // y después la caña. La segunda bota recibe menos luz.
+        auto leg=[&](Sheet sprite,Point at,int light){
+            auto shade=[light](Color color,int,int,int x,int y)->Color{
+                int edge=493-(x<1608?(1608-x)*44/74:(x-1608)*44/376);
+                if(y<edge||(x>=1618&&x<1641)||(x>=1944&&x<1965))return 0;
+                return dim(color,std::min(light,74+3*(y-edge)));
+            };
+            Point foot{pos.x+at.x,pos.y+at.y};
+            contact(s,{foot.x+2,foot.y},top,sprite.width*2);
+            blit(s,sprite,foot,false,size,top,depth,shade);
+        };
+        leg(pair.farBoot,pair.farAt,144);
+        leg(pair.nearBoot,pair.nearAt,182);
+    }
 public:
     isla::audio::TavernTrack band;
     bool initialize(std::span<const Byte> bytes){
@@ -210,7 +316,7 @@ public:
         if(!recording.load(bytes,barMusic))return false;
         isla::detail::Bank candidate;
         if(!candidate.load(bytes))return false;
-        for(int id:{10,28,33,38,41,79,81,82,90,96,101,102,103,104,105,106,107,108,109,110,111,112,113})
+        for(int id:{10,28,33,38,41,79,81,82,90,96,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117})
             if(!candidate.find(id))return false;
         band=std::move(recording);
         bank=std::move(candidate);
@@ -283,37 +389,36 @@ public:
         };
         if(id==322)doorway(s,top,31,68,76,73,119,119,497,759,120,636);
         else if(id==323)openKitchen(s,top);
-        else if(id>=325&&id<=327){
-            auto fire=flames[id-325];
-            fire.height=14;fire.lift=0;
-            put(fire,528,94);
-        }else if(id>=335&&id<=340){
-            constexpr Sheet swing[]={{110,97,26,415,334,272,40},{110,200,353,399,667,254,41},
-                                      {110,72,690,400,1007,273,40}};
-            constexpr int cels[]={0,1,2,2,1,0};
-            int frame=id-335;
-            put(swing[cels[frame]],179,72,frame>=3);
-        }else if(id>=341&&id<=367){
+        else if(id>=325&&id<=327)hearth(s,id-325,top);
+        else if(id>=335&&id<=340)chandelier(s,id-335,top);
+        else if(id>=341&&id<=367){
             struct Seat {Point floor;Sheet poses[3];};
             constexpr Seat seats[]={
                 {{101,124},{{107,170,23,478,324,318,42},{107,170,360,478,664,318,42},{107,156,703,478,1007,318,42}}},
                 {{265,131},{{107,1124,24,1366,324,1252,43},{107,1124,367,1366,665,1252,43},{107,1124,707,1366,1007,1252,43}}},
-                {{185,117},{{109,30,44,417,321,207,24},{109,30,350,417,653,207,26},{109,30,685,417,995,207,26}}},
+                {{185,120},{{109,30,44,417,321,207,24},{109,30,350,417,653,207,26},{109,30,685,417,995,207,26}}},
                 {{299,127},{{108,1133,205,1390,309,1260,9},{108,1164,432,1362,635,1260,15},{108,1152,736,1365,957,1260,16}}},
                 {{15,143},{{109,935,116,1514,321,1219,18},{109,935,423,1514,654,1219,20},{109,935,740,1514,994,1219,22}}},
-                {{145,125},{{107,593,14,944,325,759,43},{107,593,351,944,666,759,44},{107,593,696,958,1008,759,44}}},
+                {{142,105},{{117,65,56,383,365,224,26},{117,52,450,383,762,224,26},{117,64,850,380,1178,224,27}}},
                 {{231,93},{{108,136,66,433,321,291,28},{108,132,387,438,645,291,28},{108,111,699,461,982,291,30}}},
                 {{296,105},{{108,650,34,916,319,782,33},{108,649,358,940,644,782,33},{108,649,681,941,982,782,34}}},
-                {{226,119},{{109,457,45,923,321,685,24},{109,457,361,923,650,685,25},{109,457,699,923,995,685,26}}}
+                {{226,121},{{109,457,45,923,321,685,24},{109,457,361,923,650,685,25},{109,457,699,923,995,685,26}}}
             };
             if(id>=359&&id<=361)put({111,30,885,421,1071,225,12},234,101);
             const auto& seat=seats[(id-341)/3];
             put(seat.poses[(id-341)%3],seat.floor.x,seat.floor.y);
-            // OC 347 contiene también el marinero del lado cercano de la mesa.
+            // En ambas mesas el interlocutor cercano ocupa el primer plano
+            // del mismo objeto. Alterna con la misma pose que el de enfrente.
             if(id>=347&&id<=349){
-                constexpr Sheet near[]={{110,1118,56,1456,294,1278,26},{110,1120,364,1438,638,1278,29},
-                                         {110,1100,703,1460,979,1278,29}};
-                put(near[id-347],189,144);
+                constexpr Sheet sleeper[]={{117,843,123,1229,368,1036,34,0,45},
+                                           {117,843,514,1229,759,1036,34,0,45},
+                                           {117,843,924,1232,1174,1036,34,0,45}};
+                put(sleeper[id-347],194,143);
+            }else if(id>=356&&id<=358){
+                constexpr Sheet stool[]={{117,451,27,748,413,600,34},{117,432,432,748,806,600,33},
+                                         {117,454,832,748,1223,600,34}};
+                contact(s,{129,129},top,49);
+                put(stool[id-356],128,129);
             }
         }else if(id==368||id==369){
             constexpr Sheet nap[]={{110,545,126,962,294,755,19},{110,543,802,962,980,755,20}};
@@ -380,25 +485,12 @@ public:
             const int a=layers[2],b=layers[1],c=layers[0];
             constexpr int pose[]={0,0,0,2,2,2,0,0,2,2,1,1,1,1,0,1,1,3,3,3,3,3};
             auto face=[&](int n){return n<int(std::size(pose))?pose[n]:0;};
-            // El torso y las piernas comparten el eje de cada asiento, incluso
-            // al brindar. Los muslos continúan por debajo del tablero.
             constexpr Point seats[]={{-48,-23},{-14,-22},{20,-26}};
-            constexpr Sheet legs[]={{112,17,878,377,1220,192,23,0,23},
-                                    {112,438,881,812,1216,625,22,0,23},
-                                    {112,894,876,1216,1220,1045,22,0,21}};
-            constexpr int feet[]={1,-1,-3};
             const int frames[]={a,b,c};
-            // Canto oblicuo y patas delanteras de la mesa, en coordenadas 4× de sala.
-            auto shade=[](Color color,int,int,int x,int y)->Color{
-                int edge=x<1608?468+(x-1550)*25/58:493-(x-1608)*40/376;
-                if(y<edge||(x<1544&&y<466)||(x>=1618&&x<1641)||(x>=1944&&x<1965))return 0;
-                unsigned l=std::min(186,86+3*(y-edge));
-                return 0xff000000|((((color&0xff00ff)*l)>>8)&0xff00ff)|((((color&0xff00)*l)>>8)&0xff00);
-            };
             for(int i=0;i<3;++i)if(frames[i]>=0){
                 int x=pos.x+seats[i].x;
                 blit(s,bosses[i][face(frames[i])],{x,pos.y+seats[i].y},false,size,top,depth);
-                blit(s,legs[i],{x,pos.y+feet[i]},false,size,top,depth,shade);
+                boots(s,i,frames[i],pos,size,top,depth);
             }
             return true;
         }else if(atlas.pixels==bar::chef.atlas.pixels){

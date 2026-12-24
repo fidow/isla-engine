@@ -17,6 +17,7 @@ LAYERS = {
     104: "fuego", 105: "jefes", 106: "cocinero",
     107: "mesas", 108: "fondo", 109: "comensales", 110: "lampara",
     111: "puertas", 112: "jefes-brindis", 113: "cocina",
+    114: "jinete", 115: "botas", 116: "chimenea", 117: "taberna",
 }
 
 
