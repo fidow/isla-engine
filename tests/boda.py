@@ -123,8 +123,19 @@ with sync_playwright() as pw:
     page.wait_for_timeout(8000)
     view('aparicion',2300)
     key('Escape')
-    governor=prompt("gobernadora")
-    for k in "111":
+    governor=view("gobernadora")
+    for y in (145,153,161):
+        assert len(set(governor.crop((0,y,224,y+8)).getdata()))>1, y
+    murmuring=view("balbuceo",1450)
+    assert crop(governor,(140,52,216,60))!=crop(murmuring,(140,52,216,60))
+    assert crop(governor,(0,145,240,169))==crop(murmuring,(0,145,240,169))
+    key('1')
+    key('Escape')
+    quiet=view('sin-balbuceo')
+    assert crop(governor,(0,153,240,169))==crop(quiet,(0,145,240,161))
+    with Image.open(root/'assets/backgrounds/0045.png') as altar:
+        assert crop(quiet,(140,52,216,60))==crop(altar.convert('RGB'),(140,52,216,60))
+    for k in "11":
         key(k)
         key("Escape")
     key("Escape")

@@ -8,6 +8,8 @@
 namespace lookout::estate {
 struct Estate {
     static constexpr int petal=670;
+    // EN 36, 000D. La silueta 968 se reconoce en los regresos a la calle.
+    bool yardVisited=false;
     bool asleep=false,open=false,vase=false,study=false,upstairs=false;
     bool raided=false,vaseGone=false,showLoot=false;
     bool seasoned=false,fishSeasoned=false;

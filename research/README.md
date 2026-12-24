@@ -34,19 +34,19 @@ LS 212 espera 900 unidades y después intervalos de 600 a 1.200. Excluye la ofer
 
 En la sala de archivo 58, EN 002C–0035 carga el traje 114 e inicia LS 201 para los actores 3 y 4. La altura de partida está entre 40 y 140 y los destinos posteriores entre 60 y 120. LS 201 elige otra dirección al llegar o después de diez pasos. LS 202 espera entre 0 y 60 unidades antes de encender la primera luz. Tras seis pausas comprueba la distancia. Mientras sea de 40 o menos no inicia el siguiente destello. Después de la primera secuencia vuelve a 0017 con el traje oculto.
 
-`python research/bosque.py --check` comprueba las llamadas, los rangos de azar, las pausas y los cambios de color. La reconstrucción usa la mayor diferencia entre ejes como aproximación a la distancia y una semilla por sala. La trayectoria exacta y la velocidad no se han comparado con DOS.
+`python research/bosque.py --check` comprueba las llamadas, el azar, las pausas y los cambios de color. La [prueba de marcha y distancia](fidelidad/duelos.md#claro-y-bosque) cotejó 16 trayectos de las luciérnagas a velocidades de 6 a 9, con 125 ciclos coincidentes. En seis consultas al intérprete, la distancia fue la mayor diferencia entre ejes, incluidos los límites de 40 y 41. Isla usa una semilla por sala. La comparación fija el origen y el destino de cada tramo.
 
 ## El camino de la carpa
 
 En la sala 52, EN (0052–0061) inicia LS 202, 201 y 203 además de dos instancias de LS 200 para los banderines. LS 202 comprueba en 0005 la zona 6 y en 0011 la coordenada horizontal mayor de 200. Si se cumplen ambas condiciones detiene al actor y cancela la orden. El bucle 001E–0024 espera a que el actor salga, por lo que un segundo clic puede reanudar la marcha. El motor lo detecta comparando la zona antes y después de cada paso. LS 201 cambia el objetivo de la cámara cuando X supera 228 o baja de 228. La igualdad mantiene el destino anterior.
 
-Las pruebas de `tests/isla.cpp` cubren la parada, el guardado con cámara en tránsito, la continuación y el regreso. `tests/mapa.py` verifica la entrada desde el mapa y la continuación tras recargar en el navegador. Sigue pendiente interpretar la marca 16 de la zona 7 que establece EN en 004E.
+EN en 004E aplica la marca 16 de la zona 7. Al [comparar los recorridos con y sin esa marca](fidelidad/duelos.md#claro-y-bosque), cambió la orientación vertical en 60 muestras y se conservaron las posiciones. Desde (430,130) hacia la carpa la primera orden se detiene en (210,117). Hacia (184,118) termina en (184,116) dentro de la zona 4. `tests/isla.cpp` y `tests/mapa.py` comprueban la cancelación, la continuación y la recarga con la cámara en tránsito.
 
 ## La cacerola en el circo
 
 `python research/circo.py --check` comprueba los diálogos de la sala 51, los dos puntos de partida de LS 204 y las pistas frontales del traje 40. Sin la opción de comprobación, el programa vuelve a importar los diálogos.
 
-En LS 200 la rama de entrega distingue a los actores 3 y 4. La respuesta negativa sale de quien recibe el objeto. La rama de uso de la cacerola en 0120 converge con la de entrega en 0021. La acción 6 comienza en 0049. Hay cinco pausas y un retardo de 30 unidades antes de que hable el actor 4. La acción 7 empieza después de la espera del mensaje en 0076. Tiene otras cinco pausas y el traje normal vuelve en 0081. La aproximación usa una imagen por paso para las dos pistas. Falta comparar la cadencia con DOS. LS 210 contiene una variante sin la frase de aprobación y sigue pendiente de localizar su llamada.
+LS 200 distingue a los hermanos 3 y 4 al entregar un objeto. La negativa la pronuncia el destinatario. Usar la cacerola en 0120 conduce también a 0021. La [comparación del traje 40](fidelidad/duelos.md#carpa-y-cacerola) confirma cinco ciclos de acción 6 y seis de espera hasta la aprobación de Bill. Tras el mensaje, la acción 7 recorre las cinco imágenes en orden inverso. Cada ciclo ocupa tres pasos del motor. LS 210 omite la aprobación. No se encontró una llamada literal a esa variante en la sala 51 y la llamada de SC 99 corresponde a la sala 25.
 
 ## Trazabilidad
 
@@ -213,7 +213,7 @@ Comprueba las fuentes con `python research/puente.py --check` y `python research
 
 En la sala 85, LS_0202 asigna el traje 3 y velocidad (1,1). Se comprueba la distancia al jugador parado y SC_0111 conserva su posición mientras el duelo se desarrolla en la sala 49. Dos actores con trajes 44 y 87 aparecen en (134,123) y (184,123). En game/rooms/camino.hpp se mantiene la sala de origen y se pausa la simulación del mapa durante el encuentro. Pulsar sobre un viajero le hace esperar. Es una adaptación para el ratón y las pantallas táctiles.
 
-En LS_0200 la opción 127 de desafío pone el turno en el protagonista. SC_0072 y SC_0086 muestran hasta seis frases y desplazan la lista de una en una. Se han añadido un marcador y teclas 7 y 8 para desplazarse. SC_0070 activa la pose 12, SC_0085 mueve a ambos participantes en dos pasos de ocho píxeles y SC_0097 invoca la combinación 8 de SC_0098 en el último punto. Las variantes intermedias, su cadencia y las pausas de los viajeros siguen aproximadas. Faltan los sonidos 38 a 41, la rama de los caramelos y las condiciones de capítulos posteriores. Las posiciones y el estado de conversación de los viajeros se reinician al cargar.
+La opción 127 inicia el desafío con el turno del jugador. Las teclas 7 y 8 desplazan la lista de seis frases. SC 70 activa la pose 12, SC 85 mueve a los dos rivales ocho píxeles dos veces y la combinación 8 cierra el duelo. [SC 97 y 98](reloj_guiones.md) solicitan seis efectos entre 38 y 41 por intercambio. Se cotejaron las peticiones y sus ciclos, sin medir la salida de una tarjeta de sonido. [LS 200](duelos.md#encuentros-en-el-mapa) permite pedir dinero antes de la clase con menos de dos doblones y sin las mentas. El bit 420 da acceso al préstamo de dos doblones. Sin él hay cuatro negativas posibles. EN 85 omite los viajeros al seguir al tendero o completar las tres pruebas. La sonda `python -B research/viajeros.py --original` ejecuta 16 condiciones del menú, dos préstamos, 64 negativas y 32 combinaciones de entrada al mapa. Las esperas de los viajeros duran 6, 21, 36, 51 o 66 pasos. El guardado del mapa conserva las posiciones, los recorridos y los temas agotados. La [comparación de viajeros y duelos](fidelidad/duelos.md#viajeros-y-duelos) fija las condiciones de partida. La animación de [Carla y su carta](fidelidad/duelos.md#retrato-y-carta-de-carla) se comprobó para la instalación en disco fijo.
 
 ### Residencia de Carla
 
@@ -340,7 +340,7 @@ La clase Supplies de game/puzzles/receta.hpp conserva el estado en doce dígitos
 
 Con el servidor del paquete web en 8138, ejecuta `python tests/editor.py`, `python tests/viaje.py` y `python research/pergamino.py`. Este último lee las posiciones y los textos directamente de EN de la sala 84 en el disco 5, decodifica los escapes de la edición española y comprueba cada píxel del fondo y de los glifos del atlas 1 frente a las dos capturas de Chromium. Para medir solo el editor usa `python research/pergamino.py editor-receta`. No se utiliza el código C++ ni el JSON del libro para obtener el texto esperado.
 
-La referencia combina recursos extraídos, sin captura de una ejecución DOS. Para los textos centrados de anchura impar se redondea hacia abajo la posición izquierda. Redondear la semianchura en su lugar desplaza un píxel tres líneas. Falta confirmar qué hace el original.
+Con la copia local, `python -B research/pergamino.py --vga` ejecuta las veinte instrucciones `print(254)` de EN 84 desde 0025 hasta 02B3 y coteja los 4 082 píxeles de texto con el atlas. Las tres frases centradas de ancho impar (155, 157 y 175) empiezan en x=82, 81 y 72. Coincide el redondeo hacia abajo del origen que usan el motor y el editor. Esta medida aísla la impresión sobre la página VGA. Las capturas anteriores comprueban las interfaces web.
 
 ### Validar los paquetes
 

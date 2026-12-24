@@ -154,12 +154,18 @@ struct BoulderShot {
             if(scale)Actor{damDebris,position,Front,{},0,phase==Bounce?2:0}.render(s,0,scale,false);
         }else if(phase==Sink||phase==Splash){
             impactActor().render(s,0,255,false);
-        }else if(phase==Shake){
-            auto first=s.pixels.begin(),last=first+144*Screen::width;
-            int shift=2*Screen::width;
-            if(tick/cycle==1)std::copy(first+shift,last,first);
-            else std::copy_backward(first,last-shift,last);
         }
+    }
+    void shakeScreen(Screen& s,int clock)const{
+        if(phase!=Shake)return;
+        // VGA. El registro 0D desplaza la pantalla entera una vez por paso.
+        // La fase del contador sigue avanzando fuera de la sacudida.
+        static constexpr int rows[]={0,1,2,1,0,2,3,1};
+        int shift=rows[clock&7]*Screen::width;
+        if(!shift)return;
+        auto first=s.pixels.begin(),last=s.pixels.end();
+        std::copy(first+shift,last,first);
+        std::fill(last-shift,last,s.inkColor(0));
     }
 };
 }

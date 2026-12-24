@@ -7,6 +7,14 @@
 * **Comparación directa de celdas y orden.** El origen y desplazamiento de 3.052 celdas en 120 trajes coincide con DDFC. De ellas 184 desplazan la capa siguiente. [El ensayo de orden](../orden_actores.py) reproduce B83E en 6.491 escenas preparadas con 40.509 posiciones, incluidas igualdades de altura y ranuras sin traje. Las [pruebas de escala y recorte](../escalado.md) incluyen la polea y los dos planos del fondo.
 * **Discrepancias corregidas y cubiertas.** De las 23 imágenes sin vínculo inicial que pertenecen a la aventura, se recuperaron 91 y 904 en el [camarote](mar.md) y 759 en el [barco fantasma](../llave-fantasma.md). El [inventario de las 23](sueltos.md) incluye las condiciones y límites de las otras 20. Quedan fuera las 18 de la sala 90 retirada. La [prueba del generador](../../tests/mascaras_objetos.py) verifica los datos y punteros de las 568 imágenes vinculadas y sus 574 planos en el paquete. Este recuento verifica el empaquetado. Las condiciones de aparición se comprueban por separado.
 
+## Fondos y objetos superpuestos
+
+**Comparado y coincidente en estados preparados.** [La sonda de pintado](../pintado_salas.py) ejecuta 48FC y 4A5A con los datos de sala de la copia local. Calcula por separado el orden de los objetos y las condiciones de sus padres. El [binario de prueba](../../tests/pintado.hpp) lee los bloques de imagen y de máscara desde el paquete compilado y usa las funciones de fondo y mosaico del motor. Conserva los índices para distinguir incluso dos tintas de RGB idéntico.
+
+Las **2.883 vistas** comprenden 80 fondos sin objetos, las 568 imágenes vinculadas con sus ascendientes necesarios y las 2.235 parejas cuyas cajas se cruzan dentro de una sala. Coincidieron 134.622.720 índices visibles y 16.567.360 bytes de máscaras. En diez casos la condición de un padre impide ver juntos todos los objetos solicitados. Se verifica el resultado filtrado. Las vistas tienen 320 píxeles de ancho y la altura de su sala. La cámara empieza en el objeto o en el cruce, sin sobrepasar el extremo derecho de la sala.
+
+Se preparan los estados y las coordenadas del archivo. Algunas parejas son incompatibles en partida normal. Esta prueba contrasta el compositor y el orden observado en las rutinas originales. Para contrastar qué decide activar el juego, la posición de los actores y los movimientos que cambian las coordenadas se usan los ensayos de cada escena.
+
 ## Recortes del motor frente a la referencia
 
 [La comparación de escenas](../objetos_dos.py) obtiene del motor RGB sin comprimir. En la referencia se separan el dibujo VGA de cada actor, las máscaras de la sala y los índices de fondo y objeto de los discos. La sonda combina las capas en el orden indicado y compara el resultado con [prueba_escenas](../../tests/escenas.cpp). Son entradas preparadas y composiciones reconstruidas con rutinas originales. No se grabó la partida original completa.
@@ -33,6 +41,7 @@ python -B research/escalado.py
 python -B research/orden_actores.py "$bin/prueba_orden_actores.exe"
 python -B research/objetos_dos.py "$bin/prueba_escenas.exe"
 python -B research/objetos_sueltos.py
+python -B research/pintado_salas.py "$bin/prueba_escenas.exe"
 python -B research/camarote_vga.py "$bin/prueba_sopa.exe"
 python -B tests/mascaras_objetos.py
 ```

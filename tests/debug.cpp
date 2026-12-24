@@ -846,6 +846,64 @@ static int desvioCuevas(bool reload){
     }
     return 0;
 }
+static bool altarGobernadora(bool trace){
+    using namespace lookout::debug;
+    using namespace lookout::departure;
+    constexpr int starts[]={0,39,81,120,159,195,231,234};
+    for(std::string route:{"3","12","22","111","211"}){
+        auto game=create(destinations[WeddingVows]);
+        if(!game)return false;
+        auto& wedding=game->landing.atlas.wedding;
+        auto& text=game->landing.text;
+        auto& screen=game->screen;
+        game->skip();game->key('1');
+        for(int i=0;i<620&&wedding.phase!=Wedding::Challenge;++i)game->step();
+        if(wedding.phase!=Wedding::Challenge)return false;
+        game->skip();game->key('1');
+        if(route=="3"){
+            // Dejar que termine la presentación de Elaine, sin pulsar Escape.
+            for(int i=0;i<1600&&wedding.mutter.empty();++i)game->step();
+        }else game->skip();
+        if(wedding.phase!=Wedding::Governor||!text.empty()||wedding.mutter.empty())return false;
+        if(route=="3"){
+            game->landing.selectedItem=783;
+            game->click({315,166});game->key('4');
+            int page=0;
+            for(int t=0;t<=234;++t){
+                if(t)game->step();
+                if(page<7&&t==starts[page+1])++page;
+                if(!text.empty()||wedding.mutter.empty()||wedding.options().size()!=3)return false;
+                auto& line=wedding.mutter.current().text;
+                if(page==6){if(!line.empty())return false;}
+                else if(line!=lines.at("altar0573").at(page==7?0:page))return false;
+                if(trace&&t==starts[page]){
+                    game->draw();
+                    std::printf("%d",t);
+                    for(int y=52;y<60;++y)for(int x=140;x<216;++x)
+                        if(screen.pixels[y*320+x]==screen.inkColor(11))std::printf(" %d",y*320+x);
+                    std::puts("");
+                }
+            }
+        }
+        for(size_t i=0;i<route.size();++i){
+            char key=route[i];
+            auto choices=wedding.choices(screen);
+            if(choices.size()!=3u-wedding.askedEscape-wedding.askedMarriage)return false;
+            for(auto& c:choices)if(c.y!=145+8*c.index||c.rowHeight!=8)return false;
+            auto& target=choices.at(key-'1');
+            if(route=="3")game->click({8,target.y+4});else game->key(key);
+            if(!wedding.mutter.empty()||text.empty()||text.current().text!=target.rows.front())return false;
+            if((wedding.phase==Wedding::Dress)!=(i+1==route.size()))return false;
+            if(wedding.phase==Wedding::Dress)break;
+            game->skip();game->step();
+            if(!text.empty()||!wedding.mutter.empty()||wedding.phase!=Wedding::Governor)return false;
+        }
+        if(wedding.phase!=Wedding::Dress)return false;
+        for(int i=0;i<2400&&!wedding.finale.active();++i)game->step();
+        if(!wedding.finale.active())return false;
+    }
+    return true;
+}
 static int primerPlano(){
     using namespace lookout;
     auto game=std::make_unique<Coast>();
@@ -859,6 +917,8 @@ static int primerPlano(){
     return 1;
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--balbuceo")return !altarGobernadora(true);
+    if(argc==1&&!altarGobernadora(false)){std::fputs("LS 200: preguntas y balbuceo del altar\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--primer-plano")return primerPlano();
     if(argc==2&&std::string_view(argv[1])=="--desvio-cuevas")return desvioCuevas(false);
     if(argc==2&&std::string_view(argv[1])=="--desvio-guardado")return desvioCuevas(true);

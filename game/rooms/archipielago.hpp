@@ -559,6 +559,7 @@ struct Atlas {
                 return;
             }
         }
+        if(l==L::Summit)shot.shakeScreen(s,tick);
         if(peak.busy()||((shot.busy()||art.busy())&&text.empty()))return;
         if(text.empty())actions.draw(s,obj);
         else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);

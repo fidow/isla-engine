@@ -1,5 +1,6 @@
 // Sonda para research/tiempos_cuevas.py. Usa los objetos y acciones del juego real.
 #include "game/partida.hpp"
+#include <cstdio>
 #include <iostream>
 
 using namespace lookout;
@@ -112,6 +113,94 @@ static void bob(){
     std::cout<<BobIdle::rest<<' '<<BobIdle::drop<<'\n';
 }
 
+static bool bobMenu(){
+    RootReturn r;
+    Actor h{guybrush,{110,96},Right};
+    Location room=Location::Cliff;
+    Dialogue d;
+    isla::ScriptRandom rng;
+    int menu,cycles;
+    if(!(std::cin>>menu>>cycles>>rng.first>>rng.second))return false;
+    r.start(std::array{r.Greeting,r.Bargain,r.Promise,r.Wedding}.at(menu));
+    auto step=[&]{d.step();r.step(h,room,d,rng);};
+    for(int t=0;t<3*cycles;++t)step();
+    std::cout<<rng.first<<' '<<rng.second;
+    if(r.phase==r.Bargain){
+        r.choose(1,d);
+        int elapsed=0;
+        while(!d.empty()&&d.current().cue==r.ReadChoice){step();++elapsed;}
+        if(d.empty()||d.current().pose!=6)return false;
+        for(int pc:{0x41e,0x453,0x49d,0x4c1}){
+            char key[24];
+            std::snprintf(key,sizeof key,"returnGhost%04X",pc);
+            const auto& pages=lines.at(key);
+            if(pages.front()!=d.current().text)continue;
+            for(const auto& line:pages){
+                if(d.empty()||d.current().text!=line)return false;
+                d.advance();
+            }
+            if(!d.empty())return false;
+            std::cout<<' '<<elapsed<<' '<<pc<<' '<<r.protests<<' '<<rng.first<<' '<<rng.second;
+            break;
+        }
+    }
+    std::cout<<'\n';
+    return true;
+}
+
+static void bobReaction(){
+    Location room=Location::Cliff;
+    Dialogue d;
+    isla::ScriptRandom rng;
+    auto cells=[](const Costume& suit,RootReturn::Pose p){
+        Actor actor{suit,{0,0},Right};
+        auto time=Actor::OverlayTime::script(p.age);
+        for(int cell:actor.sampleLayers(suit,0,false,p.action,0,{},true,time))
+            if(cell>=0)std::cout<<cell<<' ';
+        std::cout<<-1<<' ';
+    };
+    for(bool repeated:{false,true}){
+        RootReturn r;
+        Actor h{guybrush,{110,96},Right};
+        r.start(r.Greeting);r.warned=repeated;
+        r.choose(1,d);d.advance();
+        while(!d.empty()){
+            if(d.current().pose==6){d.advance();continue;}
+            cells(bottleHero,r.bottlePose(d));std::cout<<'\n';
+            d.step();r.step(h,room,d,rng);
+        }
+    }
+    for(bool protests:{false,true})for(bool herman:{false,true}){
+        RootReturn r;
+        Actor h{guybrush,{110,96},Right};
+        r.church=true;r.protests=protests;r.withHerman=herman;r.start(r.Farewell);
+        auto walk=[&](auto phase){
+            for(int t=1;t<=90&&r.phase==phase;++t){
+                r.step(h,room,d,rng);
+                if(t%3==0)std::cout<<t<<' '<<h.pos.x<<' '<<h.pos.y<<'\n';
+            }
+        };
+        walk(r.Farewell);
+        if(protests){
+            if(r.phase!=r.Reaction)throw std::runtime_error("No se inició la reacción");
+            while(d.empty()&&r.tick<=300){
+                if(!herman){
+                    auto pose=r.bottlePose(d);
+                    if(pose.action)cells(bottleHero,pose);
+                    std::cout<<r.bobScale()<<' ';
+                    if(r.bobScale()>=0)cells(sailor,r.bobPose());
+                    std::cout<<'\n';
+                }
+                r.step(h,room,d,rng);
+            }
+            if(d.empty()||d.current().text!=lines.at("returnGhost0BD1").front())
+                throw std::runtime_error("Falta la reacción de Guybrush");
+            d.clear();walk(r.Reaction);
+        }
+        if(r.phase!=r.Gather)throw std::runtime_error("No se inició el rescate");
+    }
+}
+
 static void head(){
     for(bool seen:{false,true}){
         Catacombs maze;maze.emptySearchSeen=seen;
@@ -163,9 +252,10 @@ static void crewRoutes(){
     };
     for(bool invited:{false,true}){
         RootReturn r;
+        isla::ScriptRandom rng;
         text.clear();r.resumeCrew(h);
         for(int tick=0;tick<=150;++tick){
-            if(tick)r.step(h,room,text);
+            if(tick)r.step(h,room,text,rng);
             if(!invited&&tick%3==0)sample(r,0,tick/3);
             if(r.phase==RootReturn::Welcome)break;
         }
@@ -173,7 +263,7 @@ static void crewRoutes(){
         r.invited=invited;
         text.clear();r.start(RootReturn::Depart);
         for(int tick=0;tick<=180;++tick){
-            r.step(h,room,text);
+            r.step(h,room,text,rng);
             if(tick%3==0)sample(r,1+int(invited),tick/3);
             if(r.phase==RootReturn::PartFour)break;
         }
@@ -263,6 +353,8 @@ int main(){
         else if(action=="lights")lights();
         else if(action=="magnet")magnet();
         else if(action=="bob")bob();
+        else if(action=="bobMenu"){if(!bobMenu())return 2;}
+        else if(action=="bobReaction")bobReaction();
         else if(action=="head")head();
         else if(action=="cliff")cliffRoutes();
         else if(action=="crew")crewRoutes();

@@ -28,7 +28,8 @@ struct RootReturn {
     bool askedShip=false,askedRescue=false,askedGuide=false;
     bool weather=false,warned=false,head=false,marriage=false,church=false,alone=false;
     int tick=0,protests=0;
-    isla::ScriptRandom protestDraw;
+    int menuWait=0;
+    bool protestPending=false,threat=false;
     bool active()const{return phase!=Free;}
     void start(Phase p){phase=p;tick=0;}
     void title(bool returning,Dialogue& d){
@@ -43,7 +44,43 @@ struct RootReturn {
         h.path.clear();h.facing=Left;h.pose=0;bottle=true;start(Free);
     }
     // LS 204. La acción 7 del traje 54 tiene nueve fotogramas y vuelve a la postura 3.
-    enum Gesture { Still, DropHead, DropAfterFive };
+    enum Gesture { Still, DropHead, DropAfterFive, ReadChoice, RaiseBottle, LowerBottle };
+    using Clock=isla::ScriptClock;
+    static constexpr int afterChoice=Clock::cycles(2);
+    static constexpr int raise=Clock::cycles(11),hold=Clock::delay(60),lower=Clock::cycles(6);
+    // LS 204. Desde el giro de 0B38, tras la marcha a (92,98).
+    static constexpr int shrink=135,burst=168,vanish=177,reactionEnd=228;
+    struct Pose {int action,age;};
+    Pose bottlePose(const Dialogue& d)const{
+        if(phase==Reaction&&tick<reactionEnd){
+            if(tick>=210)return {11,tick-210};
+            if(tick>=vanish)return {8,tick-vanish};
+            if(tick>=111)return {10,tick-111};
+            if(tick>=81)return {9,tick-81};
+            if(tick>=57)return {8,tick-57};
+            if(tick>=39)return {7,tick-39};
+            if(tick>=6)return {6,tick-6};
+        }
+        if(threat&&!d.empty()){
+            const auto& p=d.current();
+            if(p.cue==RaiseBottle)return {6,raise-p.duration};
+            if(p.cue==LowerBottle&&p.duration<=lower)return {11,lower-p.duration};
+            if(p.cue!=ReadChoice)return {6,raise};
+        }
+        return {};
+    }
+    // La última escala es cero. Al restaurar la escala se ve la acción 10.
+    int bobScale()const{
+        if(phase!=Reaction)return 255;
+        if(tick>=vanish)return -1;
+        if(tick<shrink||tick>=burst)return 255;
+        return 250-25*((tick-shrink)/Clock::cycles(1));
+    }
+    Pose bobPose()const{
+        if(tick>=burst)return {10,tick-burst};
+        if(tick>=93)return {8,tick-93};
+        return {3,tick};
+    }
     static int headFrame(const Dialogue& d){
         if(d.empty()||d.current().pose!=6||!d.current().cue)return -1;
         auto& p=d.current();
@@ -123,21 +160,28 @@ struct RootReturn {
         if((!d.empty()&&!chatter())||i<0||i>=int(ids.size()))return;
         auto& id=ids[i];
         if(chatter()){d.clear();exchange=-1;}
-        d.say(Voice::Player,options()[i]);
+        auto line=options()[i];
+        if(phase>=Greeting&&phase<=Wedding){
+            // SC 14, 00F7–0105. Durante la lectura y las dos cesiones
+            // siguientes LS 204 sigue esperando el verbo en Var[193].
+            int duration=isla::TextSpeed::ticks(int(line.size()))+afterChoice;
+            d.say(Voice::Player,std::move(line),0,duration,ReadChoice);
+            threat=id=="00BD";
+            protestPending=id=="039C";
+        }else d.say(Voice::Player,std::move(line));
         if(phase>=CallHerman&&phase<=Rescue){rescueReply(d,id);return;}
         if(phase==CrewMenu){crewReply(d,id);return;}
         if(phase==Monkey){start(Answer);return;}
         if(id=="0076"){weather=true;ghost(d,"01E7",false,DropAfterFive);}
         if(id=="017F"){head=true;ghost(d,"0308");dropHead(d);}
         if(id=="00BD"){
+            d.say(Voice::Player,U"",0,raise,RaiseBottle);
             if(!warned){ghost(d,"024C",false,DropHead);ghost(d,"026E");}
             else ghost(d,"02B0");
+            d.say(Voice::Player,U"",0,hold+lower,LowerBottle);
             warned=true;start(Bargain);
         }
-        if(id=="039C"){
-            constexpr const char* reply[]={"041E","0453","049D","04C1"};
-            ++protests;ghost(d,reply[protestDraw(4)]);
-        }
+        if(id=="039C")++protests;
         if(id=="0125"||id=="0348"||id=="0549"){
             if(warned&&id!="0549"){ghost(d,"0506");start(Promise);}
             else {
@@ -327,7 +371,19 @@ struct RootReturn {
         }
         draw(8,crew.meathook,12);draw(4,crew.otis,14);draw(5,crew.carla,10);
     }
-    void step(Actor& h,L& room,Dialogue& d){
+    void step(Actor& h,L& room,Dialogue& d,isla::ScriptRandom& random){
+        if(protestPending&&d.empty()){
+            // 0413 se ejecuta tras salir del bucle de 03F0.
+            constexpr const char* reply[]={"041E","0453","049D","04C1"};
+            ghost(d,reply[random(4)]);
+            protestPending=false;
+        }
+        bool menu=phase>=Greeting&&phase<=Wedding&&d.empty();
+        if(menu||(!d.empty()&&d.current().cue==ReadChoice)){
+            // 01D1, 03F0, 0633 y 0862 consumen un sorteo en cada ciclo.
+            if(!menuWait){random(2);menuWait=Clock::cycles(1);}
+            --menuWait;
+        }else menuWait=0;
         if(withHerman&&rescue.visible&&phase>=Gather&&phase<=Depart)rescue.step(protests!=0);
         // La despedida de Otis en 040E coincide con la salida del grupo.
         if(!d.empty()&&(withHerman||phase!=Depart||!tick))return;
@@ -372,11 +428,14 @@ struct RootReturn {
         case Farewell:
             // LS 204, 0B21 y 0C04. Sin el bit 441 se recuperan los verbos.
             if(!church){start(Free);break;}
-            learned=true;h.pos={protests?92:124,98};h.facing=protests?Right:Left;
-            if(protests)start(Reaction);else resumeCrew(h);break;
+            learned=true;
+            if(!afterTalk(h,tick==1,protests?92:withHerman?87:124))break;
+            if(protests){h.facing=Right;start(Reaction);}
+            else resumeCrew(h);
+            break;
         case Reaction:
-            if(tick==106)ghost(d,"0BD1",true);
-            if(tick>106)resumeCrew(h);
+            if(tick==reactionEnd)ghost(d,"0BD1",true);
+            if(tick>reactionEnd&&afterTalk(h,tick==reactionEnd+1,withHerman?87:124))resumeCrew(h);
             break;
         case Gather:
             if(withHerman){
@@ -428,8 +487,18 @@ struct RootReturn {
         default:break;
         }
     }
+    bool afterTalk(Actor& h,bool begin,int x){
+        auto& walk=rescue.player;
+        if(begin){
+            walk.reset(h,cliff::scene);
+            walk.go(h,cliff::scene,{x,98});
+        }
+        if(walk.moving(h))walk.step(h,cliff::scene);
+        return !walk.moving(h);
+    }
     void skip(Actor& h,L& room,Dialogue& d){
         d.clear();
+        protestPending=false;menuWait=0;
         if(phase==WalkTitle)villageEntry(h,room);
         else if(phase>=Meet&&phase<=Leave)complete(h,room);
         else if(phase==RowTitle)cliffEntry(h,room,d);
@@ -452,7 +521,8 @@ struct RootReturn {
             if(!d.empty())drawNarration(s,d.current().text,{5,5},phase==RowTitle?12:10);
             return;
         }
-        int who=d.empty()?-1:d.current().pose;
+        bool pause=!d.empty()&&d.current().cue==ReadChoice&&d.current().duration<=afterChoice;
+        int who=d.empty()||pause?-1:d.current().pose;
         Point speaker=h.pos;
         int ink=15;
         if(phase>=Greeting){
@@ -462,22 +532,23 @@ struct RootReturn {
                 auto& [pic,p]=cliff::layers.at(id);s.tile(pic,p,0);
             }
             if(phase>=Gather)crewDraw(s,who,speaker,ink);
-            if(!protests||phase<Reaction||(phase==Reaction&&tick<61)){
-                int scale=phase==Reaction&&tick>=51?(61-tick)*25:255;
+            if(!protests||phase<Reaction||(phase==Reaction&&bobScale()>0)){
                 int frame=headFrame(d);
-                int pose=phase==Reaction&&tick>=29?8:phase<=Farewell?0:head?3:6;
                 if(frame>=0)BobIdle::bob(frame).render(s,0,255,false);
+                else if(phase==Reaction){
+                    auto [pose,age]=bobPose();
+                    Actor{sailor,{158,99},Right}.render(s,0,bobScale(),false,false,nullptr,pose,0,Actor::OverlayTime::script(age));
+                }
                 else if(withHerman&&phase>=CallHerman){
                     if(rescue.bob.pos.x>6)rescue.bob.render(s,0,255,false,who==6);
                 }else if(phase==Depart&&invited&&tick>CrewWalk::others){
                     if(crew.bob.present)crew.bob.actor.render(s,0,255,false,who==6);
                 }else Actor{sailor,{158,99},phase>=Gather?Left:Right,{},
-                    tick,pose}.render(s,0,scale,false,who==6);
+                    tick,phase<=Farewell?0:head?3:6}.render(s,0,255,false,who==6);
             }
             if(who==6){speaker={158,99};ink=11;}
-            if(phase==Reaction&&tick<106){
-                int pose=tick<11?6:tick<26?7:tick<34?8:tick<53?9:tick<66?10:tick<98?8:11;
-                h.render(s,0,255,false,false,&bottleHero,pose);
+            if(auto pose=bottlePose(d);pose.action){
+                h.render(s,0,255,false,false,&bottleHero,pose.action,0,Actor::OverlayTime::script(pose.age));
             }else h.render(s,0,255,false,who==0);
         }else{
             auto& r=village::scene;
@@ -509,7 +580,7 @@ struct RootReturn {
             bool receiving=(phase==Collect&&tick>=49)||(phase==Leave&&who>0);
             h.render(s,0,255,false,who==0,receiving?&bottleHero:nullptr,receiving?8:phase==Deliver?10:0);
         }
-        if(!d.empty()&&!d.current().text.empty()){
+        if(!d.empty()&&!pause&&!d.current().text.empty()){
             if(phase>=Greeting)s.actorSpeech(d.current().text,speaker,ink);
             else s.speech(d.current().text,speaker.x-s.camera,speaker.y-54,ink);
         }

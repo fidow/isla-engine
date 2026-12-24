@@ -86,6 +86,7 @@ struct Wedding {
     }
     bool pierClear=false,streetClear=false,door=false,revealed=false;
     bool askedEscape=false,askedMarriage=false;
+    Dialogue mutter;
     int tick=0,pending=0;
     Verb order=Verb::Walk;
     bool sprayGuest=false;
@@ -205,6 +206,13 @@ struct Wedding {
         });
     }
     static void say(Dialogue& d,const char* key,int actor=0){RootReturn::page(d,key,actor);}
+    // LS 200, 0564–05A6. El menú permanece activo mientras habla el actor 9.
+    // Tras la última página queda un ciclo en silencio antes de repetir 0573.
+    void beginMutter(){
+        if(askedEscape||askedMarriage||!mutter.empty())return;
+        say(mutter,"altar0573",9);
+        mutter.say(Voice::Other,U"",0,Clock::cycles(1));
+    }
     std::vector<std::u32string> options()const{
         auto list=[](std::initializer_list<const char*> keys){
             std::vector<std::u32string> out;
@@ -221,11 +229,21 @@ struct Wedding {
         case Cap:return list({"guest0951","guest0988","guest09BF","guest09F7"});
         case Ceremony:return list({"church0109","church0158","church01A1","church01DB"});
         case Challenge:return list({"altar005B","altar00C3","altar010C","altar0163"});
-        case Governor:
-            if(askedEscape)return list({askedMarriage?"altar0510":"altar04B5"});
-            return list({"altar0461",askedMarriage?"altar0510":"altar04B5"});
+        case Governor:{
+            std::vector<std::u32string> out;
+            if(!askedEscape)out.push_back(lines.at("altar0461").front());
+            if(!askedMarriage)out.push_back(lines.at("altar04B5").front());
+            out.push_back(lines.at("altar0510").front());
+            return out;
+        }
         default:return {};
         }
+    }
+    auto choices(const Screen& s)const{
+        return phase==Governor?layoutChoices(s,options(),145,8,320):layoutChoices(s,options());
+    }
+    bool overChoice(const isla::Choice& c,const Screen& s,Point p)const{
+        return phase==Governor?c.overText(s,p):c.contains(p.y);
     }
     void choose(int i,Dialogue& d){
         if(!d.empty())return;
@@ -238,11 +256,14 @@ struct Wedding {
             say(d,reply[i],7);start(PierExit);return;
         }
         case Governor:
-            if(!askedEscape&&i==0){
+            // LS 201 cancela el bucle con la primera elección válida.
+            mutter.clear();
+            if(i==int(choices.size())-1)start(Dress);
+            else if(!askedEscape&&i==0){
                 askedEscape=true;say(d,"altar05C1",10);say(d,"altar05F1",9);say(d,"altar05FC",10);
-            }else if(!askedMarriage){
+            }else{
                 askedMarriage=true;say(d,"altar0657",9);say(d,"altar066D",10);
-            }else start(Dress);
+            }
             return;
         case Invitation:
             if(i==0){say(d,"guest0205",9);start(Proof);return;}
@@ -282,6 +303,7 @@ struct Wedding {
             hero.path.clear();hero.walkFrame=-1;
             hero.pos={136,132};hero.facing=Right;start(Ending);say(d,"altar08B0",9);
         }
+        if(phase==Governor)beginMutter();
     }
     const Hotspot* hit(L l,Point p)const{
         for(auto& o:findRoom(int(l))->objects){
@@ -402,6 +424,10 @@ struct Wedding {
                 say(d,"altar0355",9);say(d,"altar0367",10);say(d,"altar03EA",10);
             }
             return;
+        case Governor:
+            mutter.step();
+            beginMutter();
+            return;
         case Dress:
             if(tick==dressEnd){
                 say(d,"altar0734");say(d,"altar0740",10);say(d,"altar078F");
@@ -454,6 +480,7 @@ struct Wedding {
         s.camera=std::clamp(h.pos.x-160,0,r.background.width-320);
         s.palette=r.colors;s.mask=r.mask;s.background(r.background,0);
         int who=d.empty()?-1:d.current().pose;
+        bool murmuring=phase==Governor&&d.empty()&&!mutter.empty()&&!mutter.current().text.empty();
         Point speaker=h.pos;
         int color=15;
         if(l==L::ReturnDock){
@@ -498,7 +525,11 @@ struct Wedding {
             if(phase==AltarEntry){
                 if(!tick)Actor{groom,groomPos,Front,{}}.render(s,0,255,false);
                 else approachingGroom().render(s,0,255,false);
-            }else Actor{groom,groomGoal,present?Right:Left,{},clock}.render(s,0,255,false,who==9);
+            }else{
+                // LS 201 gira al novio hacia Guybrush hasta la respuesta de 05BD o 0653.
+                bool listening=who==0&&(phase==Dress||(phase==Governor&&(askedEscape||askedMarriage)));
+                Actor{groom,groomGoal,present&&!listening?Right:Left,{},clock}.render(s,0,255,false,who==9||murmuring);
+            }
             if(phase==Chase){
                 if(!leaving.steps.empty())leaving.draw(s,governor);
             }else if(present){
@@ -516,12 +547,16 @@ struct Wedding {
             h.render(s,0,scale,false,false,&bottleHero,pose);
         }else h.render(s,0,scale,false,who==0);
         if(l==L::Church)guestExit.draw(s);
+        if(murmuring)s.actorSpeech(mutter.current().text,groomGoal,11);
         if(who==1)s.speech(d.current().text,159,40,2);
+        else if(!d.empty()&&(phase==Governor||phase==Dress))s.actorSpeech(d.current().text,speaker,color);
         else if(!d.empty())s.speech(d.current().text,speaker.x-s.camera,speaker.y-54,color);
         else if(phase==Free&&l!=L::Altar)actions.draw(s,hit(l,{actions.cursor.x+s.camera,actions.cursor.y}));
-        else for(auto& c:layoutChoices(s,options())){
-            int y=c.y;s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
-            for(auto& row:c.rows){s.label(row,{12,y},c.contains(actions.cursor.y)?14:11);y+=9;}
+        else for(auto& c:choices(s)){
+            int y=c.y;
+            if(phase!=Governor)s.label(std::u32string(1,char32_t('1'+c.index)),{1,y},14);
+            int ink=overChoice(c,s,actions.cursor)?14:phase==Governor?2:11;
+            for(auto& row:c.rows){s.label(row,{phase==Governor?0:12,y},ink);y+=c.rowHeight;}
         }
     }
 };

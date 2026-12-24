@@ -16,6 +16,56 @@ static int findTownRow(Coast& g,int id){
     }
     return -1;
 }
+// EN 36, 000D quita la clase 24 de 968 antes de consultar el sueño.
+// En la calle alta los seis cuadros de los perros se solapan con 440.
+static void checkDogsOnStreet(bool trace=false){
+    using enum Location;
+    auto visit=std::make_unique<Coast>();
+    visit->key('v');
+    visit->location=HighStreet;
+    visit->hero.path.clear();
+    visit->hero.pos={113,62};
+    visit->highArch.enter(113,visit->screen);
+    auto sample=[&](Coast& game,int stage){
+        auto state=saveGame(game);
+        auto restored=loadGame(state);
+        CHECK(restored&&saveGame(*restored)==state&&restored->screen.camera==0);
+        CHECK((state.find(" @DOGS")!=std::string::npos)==(stage==1));
+        CHECK(restored->estateState.yardVisited==(stage>0));
+        CHECK(restored->estateState.asleep==(stage==2));
+        for(int y=0;y<56;y+=8)for(int x=0;x<88;x+=8){
+            int expected=stage&&x>=56&&x<80&&y>=40?968:440;
+            restored->click({x+4,y+4});
+            CHECK(restored->pending&&restored->pending->id==expected);
+            if(trace)std::cout<<stage<<' '<<x<<' '<<y<<' '<<restored->pending->id<<'\n';
+        }
+        if(stage==1){
+            auto at=state.find(" @DOGS");
+            auto legacy=loadGame(state.substr(0,at)+state.substr(at+6));
+            CHECK(legacy&&!legacy->estateState.yardVisited);
+            legacy->click({60,45});
+            CHECK(legacy->pending&&legacy->pending->id==440);
+            CHECK(!loadGame(state.insert(at," @DOGS")));
+        }
+        game.click({60,45});
+        CHECK(game.pending&&game.pending->id==(stage?968:440));
+        for(int i=0;i<180;++i)game.step();
+        CHECK(game.location==Mansion&&game.estateState.yardVisited);
+    };
+    sample(*visit,0);
+    for(int stage:{1,2}){
+        visit->estateState.asleep=stage==2;
+        auto garden=saveGame(*visit);
+        CHECK(garden.find(" @DOGS")==std::string::npos);
+        visit=loadGame(garden);
+        CHECK(visit&&visit->estateState.yardVisited&&saveGame(*visit)==garden);
+        visit->click({305,110});
+        for(int i=0;i<240;++i)visit->step();
+        CHECK(visit->location==HighStreet);
+        sample(*visit,stage);
+    }
+}
+
 // SC 25, 003A. Abrir una puerta con clase 6 no la mueve. El objeto
 // 634 consulta antes si todavía conservamos el manual 890.
 static void checkLockedDoors(bool trace=false){
@@ -2710,6 +2760,7 @@ static int traceTreasure(bool layers=false,bool pixels=false){
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--poses-barril")return traceKitchenPoses();
     if(argc==2&&std::string_view(argv[1])=="--gaviota")return traceGull();
+    if(argc==2&&std::string_view(argv[1])=="--caniches-calle"){checkDogsOnStreet(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--puertas"){checkLockedDoors(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--reloj-pueblo")return traceVillageClock();
     if(argc==2&&std::string_view(argv[1])=="--comercio"){
@@ -2731,6 +2782,7 @@ int main(int argc,char** argv){
     checkSurnames(list);
     if(list)return 0;
     checkJailLights();
+    checkDogsOnStreet();
     checkLockedDoors();
     checkTownList();
     checkTownOrder();
@@ -4650,7 +4702,7 @@ int main(int argc,char** argv){
     for(int i=0;i<6&&game.screen.camera>0;++i)walk(18,115);
     CHECK(!game.screen.camera);
     game.click({60,45});
-    CHECK(game.pending&&game.pending->id==968);
+    CHECK(game.pending&&game.pending->id==440);
     step(180);
     CHECK(game.location==Mansion&&game.forest.petal&&game.food.place[0]==Kitchen::Bag);
     save();

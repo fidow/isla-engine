@@ -1,6 +1,6 @@
 # Presentación musical de la sala 10
 
-SC 1 selecciona el tema 110 para AdLib en 04B7. En 0765–07AE prepara una pantalla de 320 × 200, llama a SC 152 y después a SC 149 en 077F, antes de recuperar el área de juego de 320 × 144. La opción nativa `--prologue` empieza en SC 149. La secuencia anterior de la sala 90 queda pendiente.
+SC 1 selecciona el tema 110 para AdLib en 04B7. En 0765–07AE prepara una pantalla de 320 × 200, llama a SC 152 y después a SC 149 en 077F, antes de recuperar el área de juego de 320 × 144. La opción nativa `--prologue` y F6 comienzan en SC 149. La sala 90 se eliminó del arranque y está fuera del alcance de esta revisión.
 
 La [comparación de la presentación](fidelidad/sonidos.md#r73--presentación-musical) incluye el reloj de las 17 cartelas, los 19 textos y nueve imágenes de fondo con sus máscaras. La sonda se reproduce con `python -B research/reloj_prologo.py --comparar build/isla-windows-x64/Release/prueba_isla.exe`.
 

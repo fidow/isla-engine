@@ -77,9 +77,17 @@ with sync_playwright() as pw:
         assert fields[0]=='ISLA' and int(fields[2])==room,fields[:9]
         return tuple(map(int,fields[3:5]))
 
+    def cursor(page,hidden,timeout=3000):
+        page.wait_for_function(
+            "hidden => (getComputedStyle(document.querySelector('canvas')).cursor==='none')===hidden",
+            arg=hidden,timeout=timeout)
+
     page=intro()
-    page.keyboard.press('Escape')
     canvas=page.locator('canvas')
+    canvas.hover()
+    cursor(page,False)
+    page.keyboard.press('Escape')
+    cursor(page,True)
     for _ in range(12):
         page.wait_for_timeout(100)
         with Image.open(BytesIO(canvas.screenshot())) as raw:
@@ -88,7 +96,22 @@ with sync_playwright() as pw:
     else:
         frame.save(root/'build/presentacion-error.png')
         raise AssertionError('No se mostró el título 0096 de la primera parte')
+    # LS 200 no debe dejar invisible el puntero al interrumpir la cartela.
+    page.locator('#save').hover()
+    assert page.locator('#save').evaluate("button=>getComputedStyle(button).cursor")!='none'
+    canvas.hover()
+    cursor(page,True)
+    for key in ('Space','F8','F6'):
+        page.keyboard.press(key)
+        cursor(page,False)
+        page.keyboard.press(key)
+        cursor(page,True)
+    page.keyboard.press('r')
+    cursor(page,False)
     page.keyboard.press('Escape')
+    cursor(page,True)
+    page.keyboard.press('Escape')
+    cursor(page,False)
     # LS 202 cambia la velocidad en la bajada de 86 ciclos (258 pasos).
     # Durante la marcha no se guarda.
     page.evaluate("localStorage.removeItem('isla.coast.save')")
@@ -98,6 +121,14 @@ with sync_playwright() as pw:
         if page.evaluate("localStorage.getItem('isla.coast.save')!==null"):break
     else:raise AssertionError('No terminó el descenso al muelle')
     assert save(page,33)==(346,133)
+    page.close()
+
+    page=intro()
+    page.locator('canvas').hover()
+    page.keyboard.press('Escape')
+    cursor(page,True)
+    cursor(page,False,timeout=20000)
+    print('OK cursor del título al interrumpir, saltar y terminar el tema 104')
     page.close()
 
     page=intro()

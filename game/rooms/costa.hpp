@@ -86,7 +86,10 @@ class Coast : public Mirador {
         // SC 7 conserva la sala lógica, incluso si comparte fondo con el destino.
         previousRoom=location;
         if(location==Location::Mansion)estateState.leaveYard();
-        if(dest==Location::Mansion&&!estateState.asleep)estateState.restartDogs();
+        if(dest==Location::Mansion){
+            estateState.yardVisited=true;
+            if(!estateState.asleep)estateState.restartDogs();
+        }
         if(previousRoom==Location::Bar&&dest!=previousRoom)service.crossing=false;
         if(location==Location::Gym&&dest!=location)training.doorOpen=false;
         if(location==Location::Bridge)toll.leave();
@@ -1549,7 +1552,7 @@ class Coast : public Mirador {
         if(location==Location::House)return house.hit({p.x+screen.camera,p.y});
         if(location==Location::Shore)return shore::hit(p,pole.far);
         if(location==Location::Kitchen)return food.hit(p);
-        if(location==Location::HighStreet&&!estateState.asleep)
+        if(location==Location::HighStreet&&(estateState.yardVisited||estateState.asleep))
             for(const auto& obj:high::scene.objects)
                 if(obj.id==968&&obj.contains({p.x+screen.camera,p.y}))return &obj;
         if(location==Location::Street||location==Location::Bar){
@@ -3360,8 +3363,8 @@ public:
             if(wedding.finale.active()){wedding.finale.click(p,secondary,screen,landing.text,purse);return;}
             if(wedding.phase!=departure::Wedding::Free){
                 if(!landing.text.empty())landing.text.advance();
-                else for(auto& c:layoutChoices(screen,wedding.options()))
-                    if(c.contains(p.y)){wedding.choose(c.index,landing.text);break;}
+                else for(auto& c:wedding.choices(screen))
+                    if(wedding.overChoice(c,screen,p)){wedding.choose(c.index,landing.text);break;}
                 return;
             }
             if(landing.atlas.ghosts.phase==departure::GhostVisit::Excuse){

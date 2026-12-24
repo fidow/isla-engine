@@ -85,14 +85,18 @@ with sync_playwright() as pw:
     press('Escape')
     snap('viaje-otis')
     press('4')
-    press('Escape',1300)
+    press('Escape',2800)
     press('Escape')
     press('Escape')
     snap('viaje-carla')
     press('4')
-    press('Escape')
-    # SC119 deja un segundo en negro antes de arrancar la música del título.
-    page.wait_for_function('Module._music_status()===4',timeout=5000)
+    # La cuarta respuesta permite terminar la réplica elegida antes del salto.
+    for _ in range(25):
+        if page.evaluate('Module._music_status()===4'):break
+        click(60,90)
+        press('Escape',270)
+    # SC 119 deja una pausa en negro antes de arrancar la música del título.
+    page.wait_for_function('Module._music_status()===4',timeout=9500)
     snap('viaje-titulo')
     press('Escape',700)
     snap('viaje-debate')
@@ -178,6 +182,13 @@ with sync_playwright() as pw:
     def check_chest(name,inside):
         with Image.open(root/f'build/{name}.png') as image:
             frame=image.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
+        with Image.open(root/'assets/backgrounds/0007.png') as image:
+            room=image.convert('RGB')
+        corner=(8,8,16,16)
+        if inside:
+            assert frame.crop(corner).tobytes()==room.crop(corner).tobytes(),name
+        else:
+            assert frame.crop(corner).getcolors()==[(64,(19,7,0))],name
         def tile(number):
             with Image.open(root/f'assets/objects/0007-{number:04}.png') as resource:
                 return resource.convert('RGB')
@@ -189,22 +200,21 @@ with sync_playwright() as pw:
                 assert frame.getpixel((x,y))==expected.getpixel((x-280,y-top)),(name,x,y)
         if not inside:
             chest=tile(84)
-            with Image.open(root/'assets/backgrounds/0007.png') as image:
-                room=image.convert('RGB')
             for j in range(chest.height):
                 for i in range(chest.width):
                     pixel=chest.getpixel((i,j))
                     at=(144+i,112+j)
                     if pixel!=room.getpixel(at):
                         assert frame.getpixel(at)==pixel,(name,at)
+    page.wait_for_timeout(2800)  # La notificación de guardado tapa la esquina.
     snap('barco-armario')
     check_chest('barco-armario',True)
     move(287,110,7,'p')
     move(150,121,7,'o')
     assert move(150,121,7,'l')[39]=='111111111111'
+    page.wait_for_timeout(2800)
     snap('barco-baul')
     check_chest('barco-baul',False)
-    page.wait_for_timeout(2500)  # Dejar que desaparezca el aviso de guardado.
     page.set_viewport_size({'width':750,'height':590})
     page.add_style_tag(content='main {width:640px} body {align-items:start} header {height:80px}')
     click(165,174)

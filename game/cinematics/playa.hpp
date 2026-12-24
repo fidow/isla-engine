@@ -512,7 +512,7 @@ struct Landing {
             return;
         }
         if(atlas.home.active()){
-            atlas.home.step(hero,where,text);
+            atlas.home.step(hero,where,text,atlas.caves.random);
             if(where==Location::ReturnDock){atlas.caves.progress=0;selectedItem=0;}
             return;
         }

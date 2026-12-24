@@ -33,6 +33,20 @@ struct Application {
     lookout::prologue::Opening intro;
     isla::Screen introFrame{lookout::prologue::palette,lookout::prologue::foreground,lookout::font};
     bool presenting()const{return intro.active();}
+    // Sala 96, LS 200. Ocultar el cursor solo sobre la cartela (0002–001E).
+    bool chapterCursorHidden=false;
+    void updateCursor(){
+        bool hide=scene->location==lookout::Location::Chapter&&!paused&&!debug.open&&
+                  !preview.active()&&!presenting()&&SDL_GetMouseFocus()==window&&SDL_GetKeyboardFocus()==window;
+        if(hide){
+            float x,y;
+            SDL_GetMouseState(&x,&y);
+            hide=SDL_RenderCoordinatesFromWindow(renderer,x,y,&x,&y)&&
+                 x>=0&&y>=0&&x<isla::Screen::width&&y<isla::Screen::height;
+        }
+        if(hide!=chapterCursorHidden&&(hide?SDL_HideCursor():SDL_ShowCursor()))
+            chapterCursorHidden=hide;
+    }
     isla::audio::Effects introEffects;
     isla::audio::Output::Playback savedMusic;
     void finishIntro(){
@@ -102,6 +116,7 @@ struct Application {
         notify(U"Partida cargada.");
     }
     ~Application(){
+        if(chapterCursorHidden)SDL_ShowCursor();
         SDL_DestroyTexture(frame);
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
@@ -285,6 +300,7 @@ SDL_AppResult SDL_AppIterate(void* state){
         else app.scene->step();
         app.elapsed-=1000;
     }
+    app.updateCursor();
     if(app.intro.active())
         app.output.update(&lookout::prologue::theme,app.introEffects,false,app.muted,
                           app.intro.tick*(isla::audio::sampleRate/30));

@@ -5,6 +5,8 @@
 using namespace lookout;
 #define CHECK(test) do{if(!(test)){std::cerr<<"Error "<<__LINE__<<" "<<#test<<"\n";std::exit(1);}}while(0)
 
+#include "pintado.hpp"
+
 // Inspeccionar la salida compuesta por Coast, con su cámara y los actores.
 // --rgb imprime recortes para contrastarlos con BM, OI y PA de los discos.
 static bool trace=false;
@@ -318,6 +320,7 @@ static void sceneOrders(){
 }
 
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--planos")return tracePlanes();
     if(argc==2&&std::string_view(argv[1])=="--bosque"){forestDoors(true);return 0;}
     sceneOrders();
     forestDoors(false);

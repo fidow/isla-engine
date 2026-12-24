@@ -270,6 +270,7 @@ inline std::string saveGame(const Coast& game){
     }
     if(game.housePath.discovered&&!game.carla.met)out<<" @HOUSE";
     if(game.visitAtHouse.heard)out<<" @VISIT";
+    if(yard.yardVisited&&!yard.asleep&&game.location!=Location::Mansion)out<<" @DOGS";
     if(game.location==Location::Bridge&&!t.paid)out<<" @TROLL "<<t.idle<<' '<<t.shout;
     if(game.location==Location::Fortune&&v.musicDelay!=fortune::Shop::cameraWait+fortune::Shop::themeWait)
         out<<" @VOODOO "<<v.musicDelay;
@@ -1290,6 +1291,14 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string tag;
         if(!(in>>tag)||tag!="@VISIT")return {};
         game->visitAtHouse.heard=true;
+        in>>std::ws;
+    }
+    // La ubicación y el sueño acreditan la visita en partidas antiguas.
+    yard.yardVisited=room==int(Location::Mansion)||yard.asleep;
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),5,"@DOGS")==0){
+        std::string tag;
+        if(yard.yardVisited||!(in>>tag)||tag!="@DOGS")return {};
+        yard.yardVisited=true;
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),6,"@TROLL")==0){
