@@ -130,6 +130,34 @@ static void checkTables(Pilot& pilot){
         };
         show();pilot.present(s);
         auto empty=pilot.pixels;
+        // Medidas del tablero vacío de 0028 en coordenadas HD de sala.
+        // La mano y su sombra deben quedar a la misma distancia del
+        // borde posterior en las cuatro posturas y en ambas cámaras.
+        for(int frame:{0,10,3,17}){
+            show();
+            std::array<int,16> layers{};
+            layers.fill(frame);
+            CHECK(pilot.actor(s,bar::leaders.atlas,layers,g.town.pirates.pos,false,255,0,0));
+            pilot.present(s);
+            auto changed=[&](int x,int y){
+                int idx=y*Pilot::width+x-left*4;
+                return pilot.pixels[idx]!=empty[idx];
+            };
+            int previous=0;
+            for(Point rear:{Point{1598,431},Point{1726,420},Point{1850,409}}){
+                int bottom=0;
+                for(int y=390;y<455;++y){
+                    int count=0;
+                    for(int x=rear.x-34;x<rear.x+34;++x)count+=changed(x,y);
+                    if(count>=40)bottom=y;
+                }
+                CHECK(bottom-rear.y>=12&&bottom-rear.y<=19);
+                if(previous)CHECK(previous-bottom>=9&&previous-bottom<=15);
+                previous=bottom;
+            }
+            // El codo del jefe de azul no debe asomar por la izquierda.
+            for(int y=394;y<449;++y)for(int x=1482;x<1525;++x)CHECK(!changed(x,y));
+        }
         for(int pose:{0,6,9,13,16,19,21}){
             g.town.pirates.pose=pose;
             show();g.town.pirates.render(s,0,255,0);pilot.present(s);

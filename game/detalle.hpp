@@ -273,15 +273,43 @@ class Pilot final:public isla::detail::Canvas {
         return 0xff000000|((((color&0xff00ff)*l)>>8)&0xff00ff)|((((color&0xff00)*l)>>8)&0xff00);
     }
 
+    void seatedLeader(const Screen& s,Sheet cell,Point seat,int size,int top,int depth){
+        // Arista del fondo del tablero en la sala HD, de (1525,438)
+        // a (1885,405). Las manos y los puños descansan sobre la madera.
+        const int center=seat.x*scale+2;
+        const int offset=s.camera*scale;
+        const int base=(seat.y+1)*scale;
+        std::array<int,width> support{};
+        auto sleeve=[&](Color color,int,int,int x,int y)->Color{
+            const int edge=438-(x-1525)*33/360;
+            const int limit=edge+17;
+            if(y>limit)return 0;
+            if(y>=base-10)support[x-offset]=y;
+            return y==limit?dim(color,135):color;
+        };
+        blit(s,cell,seat,false,size,top,depth,sleeve);
+        // Proyectar una sombra corta siguiendo el contorno de cada pose.
+        for(int x=std::max(0,center-offset-80);x<std::min(width,center-offset+80);++x){
+            if(!support[x])continue;
+            int reach=std::min(5,base-support[x]);
+            for(int dy=1;dy<=reach;++dy){
+                int y=support[x]+top*scale+dy;
+                if(y<0||y>=height)continue;
+                auto& pixel=pixels[y*width+x];
+                pixel=dim(pixel,256-100*(reach+1-dy)*(reach+1-dy)/(reach*reach));
+            }
+        }
+    }
+
     void boots(const Screen& s,int seat,int frame,Point pos,int size,int top,int depth){
         // CO 24. Los tres jefes desplazan los pies en momentos distintos.
         // Seleccionar la postura con la celda original, antes de reducir
         // los gestos de cara y torso a las cuatro imágenes de cada jefe.
         struct Pair {Sheet nearBoot,farBoot;Point nearAt,farAt;};
         constexpr Pair poses[]={
-            {{115,41,72,386,574,213,22,0,14},{115,44,674,382,1194,213,18,0,12},{-48,1},{-31,-1}},
-            {{115,453,70,785,574,619,20,0,13},{115,454,674,785,1194,619,18,0,12},{-10,0},{0,-4}},
-            {{115,867,72,1202,575,1035,19,0,13},{115,861,676,1203,1194,1032,18,0,12},{22,-6},{32,-7}}
+            {{115,41,72,386,574,213,22,0,14},{115,44,674,382,1194,213,18,0,12},{-46,1},{-30,-1}},
+            {{115,453,70,785,574,619,20,0,13},{115,454,674,785,1194,619,18,0,12},{-8,0},{2,-4}},
+            {{115,867,72,1202,575,1035,19,0,13},{115,861,676,1203,1194,1032,18,0,12},{23,-6},{33,-7}}
         };
         auto pair=poses[seat];
         if(seat==0){
@@ -303,7 +331,8 @@ class Pilot final:public isla::detail::Canvas {
                 return dim(color,std::min(light,74+3*(y-edge)));
             };
             Point foot{pos.x+at.x,pos.y+at.y};
-            contact(s,{foot.x+2,foot.y},top,sprite.width*2);
+            // La sombra se limita a la suela, sin incluir el margen de la celda.
+            contact(s,{foot.x+1,foot.y},top,(sprite.width-2)*scale/2);
             blit(s,sprite,foot,false,size,top,depth,shade);
         };
         leg(pair.farBoot,pair.farAt,144);
@@ -485,11 +514,15 @@ public:
             const int a=layers[2],b=layers[1],c=layers[0];
             constexpr int pose[]={0,0,0,2,2,2,0,0,2,2,1,1,1,1,0,1,1,3,3,3,3,3};
             auto face=[&](int n){return n<int(std::size(pose))?pose[n]:0;};
-            constexpr Point seats[]={{-48,-23},{-14,-22},{20,-26}};
+            // El borde trasero de la mesa sube unos 12 píxeles HD por
+            // asiento. El primer codo debe quedar dentro de la esquina.
+            constexpr Point seats[]={{-41,-21},{-9,-24},{22,-27}};
+            constexpr int perspective[]={248,240,232};
             const int frames[]={a,b,c};
             for(int i=0;i<3;++i)if(frames[i]>=0){
                 int x=pos.x+seats[i].x;
-                blit(s,bosses[i][face(frames[i])],{x,pos.y+seats[i].y},false,size,top,depth);
+                int seatedSize=(size*perspective[i]+127)/255;
+                seatedLeader(s,bosses[i][face(frames[i])],{x,pos.y+seats[i].y},seatedSize,top,depth);
                 boots(s,i,frames[i],pos,size,top,depth);
             }
             return true;
