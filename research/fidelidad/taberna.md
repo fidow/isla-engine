@@ -16,11 +16,15 @@ Se ejecutaron rutinas y fragmentos de guion de la copia local con posiciones y r
 
 [La inspección de los tres guiones](../retratos.py) comprueba las 21 esperas a LS 200, los tres bloques de entrada, las dos retiradas de 897, los recursos de los gestos y la salida hacia la sala 28. [La ejecución de las pausas](../taberna_dos.py) confirma tres ciclos de entrada, tres para el parpadeo de Mancomb y cuatro para Esteban y el vendedor. Al retirar primero 849 se añade un ciclo.
 
-[El segundo ensayo](../ordenes_dos.py) despacha las instrucciones de salto de los 14 bloques de anulación y comprueba el destino de cada una. En los nueve bucles de menú se inyecta la elección tras 20 ciclos. Con registros iniciales A943DE35 y 37A9ED27, resultan F048F7F2 y 4CA96459. La corrección del motor reproduce ese consumo durante la espera de respuesta. En SC 90 se contrastan por separado la oferta normal, Esc antes de la activación del rótulo y Esc con LS 202 ya activo. El [rótulo](../publicidad.md) aparece en el paso 24 de la segunda frase, alterna cada 18 y conserva su fase si ya estaba activo.
+[El segundo ensayo](../ordenes_dos.py) despacha las instrucciones de salto de los 14 bloques de anulación y comprueba el destino de cada una. En los nueve bucles de menú con sorteo se inyecta la elección tras 20 ciclos. Con registros iniciales A943DE35 y 37A9ED27, resultan F048F7F2 y 4CA96459. La espera del nombre de Mancomb (07E3) es un décimo bucle sin sorteo. En SC 90 se contrastan por separado la oferta normal, Esc antes de la activación del rótulo y Esc con LS 202 ya activo. El [rótulo](../publicidad.md) aparece en el paso 24 de la segunda frase, alterna cada 18 y conserva su fase si ya estaba activo.
 
 En Isla Engine, [la prueba nativa](../../tests/taberna.cpp) explora 402 estados de menú y 67 opciones distintas. Comprueba los cortes de frase, los clics repetidos durante la espera, el segundo ofrecimiento, el regreso a las opciones, los gestos y la retirada de 897. [Retratos](../../tests/retratos.py) y [publicidad](../../tests/publicidad.py) comprueban las regiones dibujadas, el texto y Esc en Chromium. La comprobación de los cambios de sala incluye la [disolución del fondo](mirador.md).
 
-**Límites de R43 y R85.** Los saltos se ejecutan desde la orden a la que se transfiere el control al anular. La sonda no genera una interrupción de teclado durante cada carácter de cada frase. De la sala 81 se encontró la retirada de 897 en LS 202, el estado inicial cero y una LS 201 que termina de inmediato. De la sala 82 no se encontró una llamada que inicie LS 201. Sus dos imágenes tienen los mismos 1.152 índices cero. Se puede inspeccionar cada caso en F8. Una referencia indirecta sin traza de activación sigue sin confirmar. Se verifican las instrucciones de color de EN y sus recursos. La salida física del monitor en cada modo de vídeo y la coincidencia del instante exacto de Esc durante la lectura no están medidas.
+**Comparación directa de R43 y R85.** [El planificador y el dibujante VGA](../activaciones_retratos.py) ejecutan los tres retratos desde 000B y resuelven las llamadas anidadas a SC 17, SC 32 y los guiones locales. Las opciones se entregan a SC 14, instalado por cada conversación. En 15 rutas de Esteban, 897 permanece a cero. LS 201 termina de inmediato y solo LS 202 escribe en 897 para apagarlo. En 71 rutas del vendedor no se ejecuta LS 201 ni se alteran 854 o 857. Al forzar esos estados se detectan las retiradas de 897 y la alternancia 857/854 cada dos ciclos. F8 permite inspeccionarlos en Isla Engine.
+
+**Corregido y probado.** Las cinco composiciones de 320 × 144 de [los retratos](../retratos.md) muestran que la capa de ojos 841 persiste en el menú de Mancomb y al retirarse 837. Se recuperaron los 82 píxeles que el motor perdía. Las otras dos salas coinciden con sus fondos al volver al reposo. También se retiró el sorteo al esperar en 07E3 y se limitó la réplica 123 del vendedor al primer menú tras la oferta, incluso si se responde 120 o 121.
+
+**Límites de R43 y R85.** El ensayo de las 14 anulaciones parte de la instrucción de salto. La ejecución de SC 89 y SC 90 añade cinco puntos concretos de Esc por la rutina 11AA. Las señales de duración de los mensajes y la entrada del verbo se preparan en memoria. No se simulan otros guiones del mundo en paralelo, el teclado físico durante cada carácter ni el monitor. Por eso la ausencia de activación indirecta de 897 y de LS 201 del vendedor se limita a las rutas ejecutadas.
 
 ## Cómo repetirlo
 
@@ -30,6 +34,7 @@ Se necesitan los discos y el ejecutable de la copia local para las sondas. Los e
 python research/comensales.py
 python research/cortina.py
 python research/retratos.py
+python research/activaciones_retratos.py
 python research/ordenes_dos.py
 python research/taberna_dos.py build/isla-windows-x64/Release/prueba_taberna.exe
 python research/objetos_dos.py build/isla-windows-x64/Release/prueba_escenas.exe

@@ -38,7 +38,7 @@ LS 216 detiene SC 47 de [transeúntes](transeuntes.md) y sustituye temporalmente
 
 En 009E–00A2 se consulta si LS 214 sigue activo para distinguir las preguntas sobre la rata presente de las alusiones a su huida. La variable 234 cambia las réplicas sobre el elefante (10E6), el circo (16CF) y la búsqueda de la rata (1BFC). En 1D45–1D54 se restauran el controlador de verbos y la entrada del jugador y se reinicia SC 47 con los parámetros 10 y 6.
 
-LS 217 se invoca en 05EB, 0797, 0B3E, 0CC4, 117C y 1D1F. Activa la animación 16 del grupo, espera seis fotogramas y reemplaza los caracteres 3 y 4 de la cadena 26, `-- aak --`, por dos letras elegidas entre a y z. Imprime el resultado en (70,70) con el color 11 y espera al final del mensaje.
+LS 217 se invoca en 05EB, 0797, 0B3E, 0CC4, 117C y 1D1F. Activa la animación 16 del grupo, espera seis ciclos de guion y reemplaza los caracteres 3 y 4 de la cadena 26, `-- aak --`, por dos letras elegidas entre a y z. Imprime el resultado en (70,70) con el color 11 y espera al final del mensaje.
 
 ## Noticias y vendedor del mapa
 
@@ -62,4 +62,46 @@ OC 472 (0020) comenta las faltas de ortografía. Usar el Manual de Estilo 890 en
 
 [Town](../game/rooms/pueblo.hpp) conserva el contador en `ratCount` y marca con `ratHover` si ya se reaccionó al cursor. `Coast::streetConversation` comprueba la distancia y evita otro aviso durante la conversación, el movimiento entre pasajes o la selección del repelente. La [partida](../game/partida.hpp) guarda en `GANG` la memoria del grupo, la propiedad de las actas y el contador de la rata entre cero y cinco. Rechaza unas actas sin la marca 129.
 
-La cobertura es parcial. El motor calcula la distancia en el plano de la escena y controla los avisos con las páginas de diálogo. Queda contrastar el momento en que vuelve a aceptar el cursor, las poses de los distintos piratas y las pausas de los graznidos. El efecto 68 de la tarjeta 0 queda fuera de esta correspondencia.
+## Contraste con la copia VGA
+
+Se corrigieron la distancia de activación, el momento en que vuelve a responder la rata, sus giros y la huida, las capas del traje compartido, los centros de los mensajes y los tiempos y sorteos del loro. Un ciclo del guion son tres pasos de Isla Engine a 30 Hz. Las duraciones de lectura corresponden a la velocidad predeterminada.
+
+La [sonda de la copia VGA](reloj_piratas.py) y las [muestras del motor](muestras_piratas.cpp) coinciden en los siguientes puntos.
+
+| Comprobación | Medida |
+| --- | --- |
+| LS 214, 0009–0036 | 15 posiciones. Con la rata en (72,135), el punto (171,111) da una distancia de 99 y activa la reacción. El punto (172,111) queda fuera y con Y igual a 110 tampoco se activa. |
+| LS 214, 0039–0052 | Al terminar el primer texto en el paso 60 por una interrupción controlada, la primera consulta de salida cae en el paso 66. En ocho ensayos con el cursor fuera durante un ciclo, las salidas en 54, 57, 60 y 63 se ignoran. Las de 66, 69, 72 y 75 provocan la siguiente reacción en 69, 72, 75 y 78, respectivamente. |
+| LS 215, 000D–01DE | Cada aviso retiene el control durante 75, 90, 132, 111 y 108 pasos, por orden. La rata vuelve a mirar a la izquierda tras 12, 18, 24 y 30 pasos en los cuatro primeros. En el quinto recibe la orden de marcha en el paso 3, aparece la frase en el 33 y la rata desaparece en el 102. Se contrastan las 33 posiciones desde (81,135) hasta (400,135). |
+| LS 215, 0005 y LS 216, 0012 | Al ejecutar las dos órdenes, el centro del texto queda en (110,40) y se desactiva la posición relativa al personaje. LS 217, 003C pide (70,70) y color 11. |
+| LS 216, menús | Coinciden los dos registros del generador en 30 estados. Se prueban 1, 2, 5, 11 y 45 ciclos por menú. 04C6, 08DE, 0AD8, 0F3C y 1420 sortean una vez por ciclo. En 1945, al reclutar, el guion espera sin sortear. |
+| Traje 41 | Se comparan las celdas superpuestas durante 351 ciclos en los cinco avisos y las seis intervenciones del loro. Otros 145 ciclos cubren 14 gestos de los mapas, la rata, las disculpas, la profesión, el barrilete y el rescate. Los desplazamientos y longitudes de cada tramo están en `windows` de la sonda. |
+
+El paso cero de cada fila es el inicio de la frase anterior al graznido, salvo en 078C, que comienza con un silencio. La acción 16 se adelanta 18 pasos al texto. El mensaje dura 45 pasos y LS 216 prosigue tres pasos después. Inicializar los dos registros de la misma manera en cada ensayo da las letras `eu`. En una partida cambian según el tiempo en los menús y los sorteos previos.
+
+| Inicio de LS 216 | Acción 16 | Texto del loro | Continúa LS 216 |
+| --- | ---: | ---: | ---: |
+| 05C0 | 18 | 36 | 84 |
+| 078C | 51 | 69 | 117 |
+| 0B12 | 30 | 48 | 96 |
+| 0CAD | 18 | 36 | 84 |
+| 116B | 6 | 24 | 72 |
+| 1CF6 | 18 | 36 | 84 |
+
+**Límite de la comparación.** La sonda ejecuta las ranuras originales del padre y del hijo. Para aislar la entrada se proporciona a `findObject` el resultado 461 o cero. Se miden por separado el reloj de texto A422/0423, la marcha y la selección de celdas D80A/DAA6. Cada gesto empieza con el traje en reposo y las órdenes del tramo indicado. En las 14 ventanas adicionales se mantiene activo el texto durante el muestreo. Así quedan sin medir las capas que podrían persistir desde una frase anterior, el retraso del ratón físico y la composición con los transeúntes en una captura continua de DOS. El efecto 68 solo se pide con tarjeta 0. Se omite la llamada al dispositivo en la sonda y no hay una captura sonora de esa configuración para contrastar su mezcla.
+
+## Pruebas del motor y reproducción
+
+[La prueba de costa](../tests/costa.cpp) verifica que saltar el texto respeta el tiempo mínimo del giro, que no se puede guardar en mitad de la carrera y que la ausencia se conserva. También se corrigió una carga rechazada al negociar las actas sin haber hablado antes con el vigía ni visto el barco. El menú puede avanzar el generador incluso al salir sin preguntar. En ese caso se guarda `GANG 0 0 0` y la carga valida el generador después de leer esa marca. La prueba incluye un estado anterior con las actas y sin sorteos, y rechaza contadores, marcas y semillas incoherentes.
+
+Desde la raíz, con la copia local en `MONKEY/`, los guiones en `src/salas/`, Python, Pillow, Unicorn y las herramientas de C++20 de Visual Studio, se puede repetir la comparación.
+
+```powershell
+python -B tools/recursos.py build/recursos.hpp
+cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /I. /Ibuild research/muestras_piratas.cpp /Fobuild/piratas.obj /Febuild/piratas.exe /link /STACK:16777216
+python -B research/reloj_piratas.py build/piratas.exe
+cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /I. /Ibuild tests/costa.cpp /Fobuild/costa-prueba.obj /Febuild/costa-prueba.exe /link /STACK:16777216
+build/costa-prueba.exe
+```
+
+Con la Web en el puerto 8138 y Playwright, `python -B tests/piratas.py` reproduce la [prueba del navegador](../tests/piratas.py). Reinicia WebAssembly para cargar la partida tras la huida y otra vez tras adquirir las actas. Comprueba el saldo, la memoria del grupo, la lectura de las actas y los píxeles del aviso y del graznido. Las capturas `build/piratas-{aviso,ausencia,disculpa,actas,loro}.png` son del motor propio.

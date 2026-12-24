@@ -105,17 +105,25 @@ void lookoutAfterTrials(){
     reply(Topic::alreadyAnswered,Voice::Other);
     CHECK(!scene->talk.active()&&scene->talk.pages.empty());
 }
+#include "cocinero.hpp"
+
 void cookAfterTrials(std::unique_ptr<Coast>& scene){
     auto before=saveGame(*scene);
+    auto nextLine=[&](){
+        for(int tick=0;tick<120&&scene->cookTalk.active()&&scene->cookTalk.pages.empty()&&
+            scene->cookTalk.options().empty();++tick)scene->step();
+    };
     auto approach=[&](){
         scene->click({108,100},true);
         for(int tick=0;tick<120&&!scene->cookTalk.active();++tick)scene->step();
         CHECK(scene->cookTalk.active()&&saveGame(*scene).empty());
+        nextLine();
         scene->draw();
     };
     auto menu=[&](std::initializer_list<const char*> keys){
         auto choices=scene->cookTalk.options();
         CHECK(choices.size()==keys.size());
+        for(auto& c:scene->cookTalk.choices(scene->screen))CHECK(c.y==145+8*c.index&&c.rowHeight==8&&c.rows.size()==1);
         size_t i=0;
         for(auto key:keys)CHECK(choices[i++]==grog::lines.at(key).front());
         scene->draw();
@@ -127,6 +135,7 @@ void cookAfterTrials(std::unique_ptr<Coast>& scene){
             scene->draw();
             scene->click({15,15});
             scene->step();
+            nextLine();
         }
     };
     auto reload=[&](int memory){
@@ -160,8 +169,11 @@ void cookAfterTrials(std::unique_ptr<Coast>& scene){
     approach();
     menu({"cook003D","cook008D","cook00DE"});
     CHECK(!scene->heardAbduction&&!scene->reservation.memory);
-    scene->key('2');
-    reply("cook008D",Voice::Player);reply("cook0137");
+    scene->click({315,157});
+    CHECK(scene->cookTalk.options().size()==3);
+    scene->click({15,157});
+    CHECK(!scene->heardAbduction&&!scene->reservation.memory);
+    reply("cook008D",Voice::Player);
     CHECK(scene->heardAbduction&&scene->reservation.memory==1);
     for(auto key:{"cook01E3","cook0203","cook0284","cook030C"})reply(key);
     reply("cook035B",Voice::Player);reply("cook0393");reply("cook0422");
@@ -241,10 +253,119 @@ void dockPoster(){
 void streetPirates(){
     auto scene=debug::create(debug::destinations[debug::StreetStart]);
     CHECK(scene&&scene->location==Location::Street&&!scene->screen.camera);
+    scene->town.shipSeen=false;
     auto initial=saveGame(*scene);
     CHECK(!initial.empty()&&initial.find(" GANG")==std::string::npos);
     CHECK(!loadGame(initial+" GANG 128 0 0"));
     CHECK(!loadGame(initial+" GANG 32 2 0"));
+    CHECK(!loadGame(initial+" GANG 0 0 6"));
+    // LS 214 consulta la distancia por ejes una vez por ciclo. Requiere
+    // ver el cursor fuera de la rata después de acabar LS 215.
+    scene->hero.pos={172,111};
+    scene->actions.cursor={64,128};
+    run(*scene,3);
+    CHECK(!scene->ratBusy());
+    scene->hero.pos={171,111};
+    run(*scene,1);
+    CHECK(scene->town.ratCount==1&&scene->ratBusy()&&saveGame(*scene).empty());
+    scene->skip();
+    run(*scene,11);
+    CHECK(scene->ratBusy()&&scene->town.rodent.facing==Right&&saveGame(*scene).empty());
+    run(*scene,1);
+    CHECK(!scene->ratBusy()&&scene->town.rodent.facing==Left);
+    scene->actions.cursor={140,90};
+    run(*scene,5);
+    scene->actions.cursor={64,128};
+    run(*scene,4);
+    CHECK(scene->town.ratCount==1&&!scene->ratBusy());
+    scene->actions.cursor={140,90};
+    run(*scene,3);
+    scene->actions.cursor={64,128};
+    run(*scene,3);
+    CHECK(scene->town.ratCount==2&&scene->ratBusy());
+    for(int count=1;count<=5;++count){
+        scene=loadGame(initial);
+        CHECK(scene);
+        scene->hero.pos={150,132};
+        scene->actions.cursor={64,128};
+        scene->town.ratCount=count-1;
+        scene->step();
+        CHECK(scene->town.ratCount==count&&scene->ratBusy());
+        constexpr int durations[]={75,90,132,111,108};
+        int total=durations[count-1];
+        if(count==5){
+            CHECK(scene->town.ratVisible()&&!scene->town.onRat({64,128}));
+            run(*scene,32);
+            CHECK(scene->ratPages.current().text.empty());
+            run(*scene,1);
+            CHECK(scene->ratPages.current().text==grog::lines.at("rat0196").front());
+            CHECK(scene->hero.facing==Left);
+            run(*scene,68);
+            CHECK(scene->town.ratVisible());
+            run(*scene,1);
+            CHECK(!scene->town.ratVisible()&&scene->town.rodent.pos.x==400);
+            total-=102;
+        }
+        run(*scene,total-1);
+        CHECK(scene->ratBusy()&&saveGame(*scene).empty());
+        run(*scene,1);
+        CHECK(!scene->ratBusy());
+        scene=loadGame(saveGame(*scene));
+        CHECK(scene&&scene->town.ratCount==count&&scene->town.ratVisible()==(count<5));
+    }
+    // LS 216, 0B12. El loro se mueve antes de que cambie el texto.
+    scene=loadGame(initial);
+    CHECK(scene);
+    auto& gang=scene->pirates;
+    gang.begin(false,false,false);
+    gang.choose(0);
+    gang.skip();
+    gang.choose(2);
+    gang.pages.advance();
+    auto& random=scene->training.record.scriptRandom;
+    auto expected=random;
+    run(*scene,29);
+    CHECK(gang.poses(scene->ratPages,-1).n==3);
+    run(*scene,1);
+    CHECK(gang.poses(scene->ratPages,-1).n==4);
+    run(*scene,17);
+    CHECK(gang.pages.current().pose==6&&random==expected);
+    run(*scene,1);
+    std::u32string letters=U"-- aak --";
+    letters[3]+=expected(26);
+    letters[4]+=expected(26);
+    CHECK(gang.squawkText==letters&&random==expected);
+    run(*scene,44);
+    CHECK(!StreetPirates::silent(gang.pages.current()));
+    run(*scene,1);
+    CHECK(gang.active()&&StreetPirates::silent(gang.pages.current()));
+    run(*scene,3);
+    CHECK(!gang.active()&&gang.squawkText.empty()&&random==expected);
+    // Sin la taberna ni el vigía, la única fuente de sorteos es LS 216.
+    // Es posible guardar tras retirarse sin haber marcado ningún tema.
+    scene=loadGame(initial);
+    CHECK(scene);
+    scene->pirates.begin(false,false,false);
+    run(*scene,7);
+    scene->skip();
+    auto untouched=saveGame(*scene);
+    auto marker=untouched.find(" GANG 0 0 0");
+    CHECK(marker!=std::string::npos);
+    auto rng=scene->training.record.scriptRandom;
+    CHECK(rng!=isla::ScriptRandom{});
+    scene=loadGame(untouched);
+    CHECK(scene&&scene->training.record.scriptRandom==rng&&saveGame(*scene)==untouched);
+    untouched.erase(marker,std::string(" GANG 0 0 0").size());
+    CHECK(!loadGame(untouched));
+    // Guardado antiguo con memoria y actas, sin sorteos de estos piratas.
+    auto legacy=loadGame(initial);
+    CHECK(legacy);
+    legacy->pirates.memory=StreetPirates::Maps;
+    legacy->pirates.minutes=true;
+    auto old=saveGame(*legacy);
+    legacy=loadGame(old);
+    CHECK(legacy&&legacy->pirates.minutes&&legacy->pirates.memory==StreetPirates::Maps);
+    CHECK(legacy->training.record.scriptRandom==isla::ScriptRandom{}&&saveGame(*legacy)==old);
     auto approach=[&](){
         scene->click({45,99},true);
         CHECK(scene->pending&&scene->pending->id==460);
@@ -522,6 +643,8 @@ static void lookoutEntrance(bool map,bool trace){
     CHECK((game->hero.pos==(map?Point{242,134}:Point{244,106})));
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--cocinero"){testCookClock(true);return 0;}
+    if(argc==1)testCookClock(false);
     if(argc==2&&std::string_view(argv[1])=="--camara-muelle"){
         std::cin.tie(nullptr);
         int entry,left,active,x;

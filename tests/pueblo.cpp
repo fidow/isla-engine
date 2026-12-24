@@ -6083,10 +6083,19 @@ int main(int argc,char** argv){
             sold->key('o');sold->step();
             stoveFrame=stoveFrame%6+1;
             CHECK(sold->supplies.galleyTick==stoveFrame);
+            CHECK(sold->music()==&mysteryMusic);
         }
         CHECK(sold->crossing.stage==Trip::Awake&&sold->crossing.waking());
         sold->click({123,93});sold->step();
         CHECK(!sold->crossing.busy()&&sold->actions.selected==Verb::Look);
+        for(int jump:{27,90,111,114,174,237}){
+            sold=loadGame(almost);CHECK(sold);
+            cook(3,3);
+            for(int t=0;t<jump;++t)sold->step();
+            CHECK((sold->music()==&mysteryMusic)==(jump>=111));
+            sold->skip();
+            CHECK(sold->crossing.stage==Trip::Sleeping&&sold->music()==&mysteryMusic);
+        }
         sold=loadGame(almost);
         CHECK(sold&&!sold->stew.complete());
         cook(3,3);
@@ -6094,8 +6103,8 @@ int main(int argc,char** argv){
         for(int tick=0;tick<1400&&sold->crossing.busy();++tick){
             sold->step();
             if(tick%5==0)sold->draw();
-            if(sold->crossing.stage==Trip::Vapour)
-                CHECK((sold->music()==&mysteryMusic)==(sold->crossing.tick>=111));
+            CHECK((sold->music()==&mysteryMusic)==(tick+1>=111));
+            if(sold->crossing.stage==Trip::Sleeping&&!sold->crossing.tick)CHECK(tick+1==755);
             seaScene|=sold->crossing.stage==Trip::Sea&&sold->music()==&mysteryMusic;
             days|=sold->crossing.stage==Trip::Days;
             if(sold->crossing.stage==Trip::Sleeping&&sold->crossing.tick>=20){
@@ -6105,8 +6114,33 @@ int main(int argc,char** argv){
         }
         CHECK(seaScene&&days&&sleeping&&!sold->crossing.busy());
         restore();
-        CHECK(sold->stew.complete()&&!sold->stew.seen);
+        CHECK(sold->stew.complete()&&!sold->stew.seen&&sold->music()==&mysteryMusic);
+        // OC 184 detiene el tema. El regreso por OC 111 antes de subir a
+        // cubierta solo precarga la partitura, incluso al recuperar la partida.
+        auto galleyBeforeExit=sold->stew.encode();
+        sold->key('w');sold->click({25,92});
+        for(int i=0;i<150&&!sold->crossing.busy();++i)sold->step();
+        for(int t=0;t<3;++t){
+            CHECK(sold->crossing.stage==Trip::Ladder&&sold->crossing.tick==t&&sold->hero.pose==12);
+            CHECK(sold->location==Galley&&sold->music()==&mysteryMusic&&saveGame(*sold).empty());
+            sold->draw();sold->step();
+        }
+        CHECK(sold->location==Passage&&!sold->music()&&!sold->crossing.busy());
+        restore();
+        aboardClick(235,78);
+        CHECK(sold->location==Galley&&!sold->music());
+        restore();
+        CHECK(!sold->music());
+        departure::Stew checkReturn;
+        auto quietVisit=sold->stew.encode();
+        CHECK(galleyBeforeExit<131072&&quietVisit==(galleyBeforeExit|131072u));
+        CHECK(checkReturn.restore(galleyBeforeExit,Galley,sold->supplies,true,true,true));
+        CHECK(checkReturn.encode()==galleyBeforeExit);
+        CHECK(!checkReturn.restore(quietVisit,Passage,sold->supplies,true,true,true));
+        CHECK(!checkReturn.restore(quietVisit|512u,Galley,sold->supplies,true,true,true));
+        CHECK(!checkReturn.restore(quietVisit&~1u,Galley,sold->supplies,true,true,true));
         through(25,92,Passage);
+        CHECK(!sold->music()&&sold->stew.encode()==galleyBeforeExit);
         sold->click({271,55});
         bool spotted=false;
         for(int tick=0;tick<520;++tick){
@@ -6545,7 +6579,9 @@ int main(int argc,char** argv){
                 if(t<duration)CHECK(!run.effects.playing(sounds::effect0012));
                 if(t==duration)CHECK(run.effects.playing(sounds::effect0012)==outbound);
                 CHECK(saveGame(run).empty());
-                run.draw();run.step();
+                run.draw();
+                CHECK(run.screen.camera==0);
+                run.step();
             }
             CHECK(run.pole.phase==Phase::Perched&&run.pole.far==outbound);
             CHECK(run.hero.pos==run.pole.perch()&&!run.effects.playing(sounds::effect0010));

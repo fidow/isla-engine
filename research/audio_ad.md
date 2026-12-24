@@ -2,6 +2,8 @@
 
 La [verificación de fidelidad](fidelidad/sonidos.md) reúne la medición de las 20 partituras, las [duraciones y niveles de los 70 efectos](fidelidad/medidas.md) y el [índice de llamadas](fidelidad/eventos.csv). Distingue las escrituras originales de los puertos de la señal sintetizada en Isla Engine.
 
+La [medición del tema 115](fidelidad/sonidos.md#tema-115-en-la-receta) enlaza el final del efecto 28 con el inicio de la música de la receta. La [misma sonda](musica_receta.py) distingue las órdenes de inicio y parada de la cocina, la plaza, el pasillo, el acantilado y la cubierta fantasma.
+
 La [sonda](audio_ad.py) extrae cada bloque AD a partir del índice 0N y ejecuta el controlador descomprimido en memoria. Requiere la copia local y Unicorn. El [motor](../engine/audio/effects.hpp) trabaja con recursos editables y no necesita esa copia.
 
 Desde la raíz, tras compilar las pruebas de Windows, ejecutar

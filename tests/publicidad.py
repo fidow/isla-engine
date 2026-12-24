@@ -103,6 +103,22 @@ with sync_playwright() as pw:
         page.wait_for_timeout(100)
         image=frame()
         assert menu(image) and not sign(image)
+
+    # SC 90 marca 504 al ofrecer la réplica 123. Al elegir 120 o 121
+    # desaparecen la opción elegida y la réplica, aunque no se pulsara.
+    page.keyboard.press('1')
+    page.wait_for_timeout(250)
+    for _ in range(8):
+        result=frame()
+        if menu(result):break
+        click(80,90)
+        page.wait_for_timeout(190)
+    assert menu(result) and not sign(result)
+    assert palette[11] not in result.crop((0,144,320,181)).getdata()
+    # La numeración cambia. Compara los dos textos después de su cifra.
+    for source,dest in ((172,181),(190,190)):
+        assert final.crop((8,source,320,source+9)).tobytes()==result.crop((8,dest,320,dest+9)).tobytes()
+
     # F8 permite comprobar el remapeo de EN 82 sin tocar la partida.
     def key(name):
         page.keyboard.press(name)

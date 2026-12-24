@@ -290,6 +290,36 @@ def guards(disk, sc):
     print('EN 85 y SC 24. Un sorteo por ciclo desde la primera cesión.')
 
 
+def walk_limits(disk, ls):
+    # La sonda de marcha aplica el límite antes de avanzar. Ejecutar aquí
+    # las órdenes que lo eligen, incluidas las dos direcciones del atajo.
+    for body, start, end in ((disk[85,'EN'][2][6:],0xa8,0xb1),
+                             (ls(85,203),0xe,0x15),
+                             (disk[85,'OC_0994'][2],0x37,0x3e)):
+        s = Scheduler()
+        s.word(0x4f78,85)
+        s.word(0x5be8,85)
+        s.run(body,start,end)
+        require((s.number(0x4fc2),s.number(0x4ffe)) == (2,2), ('velocidad 85',start))
+    print('Sala 85. Límite (2,2) en EN, LS 203 y OC 994.')
+    # LS 203 cambia de bucle al pasar entre las zonas 7 y 8.
+    for zones in (range(17),range(16,-1,-1),(7,8,7,8,0,9)):
+        s = Scheduler()
+        s.word(0x4f78,52)
+        s.word(0x5be8,52)
+        result = []
+        def check(s,pc):
+            if s.tick == len(zones):
+                s.stop = pc
+            elif pc in (0,0x17,0x2b):
+                s.cpu.mem_write(s.vm.DS+0x4f55,bytes([zones[s.tick]]))
+            elif pc in (0x16,0x2a):
+                result.append((s.number(0x4fc2),s.number(0x4ffe)))
+        s.run(ls(52,203),0,None,callback=check)
+        require(result == [(8,2) if z<=7 else (16,8) for z in zones], ('velocidad 52',zones,result))
+    print('Sala 52. 40 ciclos de LS 203 con zonas 0 a 16 y cambios repetidos entre 7 y 8.')
+
+
 def main():
     disk = index_disks(ROOT/'MONKEY')
     def ls(room, number):
@@ -306,6 +336,7 @@ def main():
     inventory(ls(51,200))
     captions(sc, ls)
     guards(disk, sc)
+    walk_limits(disk, ls)
     require(s.run(disk[85, 'EN'][2][6:], 0x14e, 0x152) == 21, 'rótulo del mapa')
     for zone, x in ((4,210), (6,200), (6,201), (6,210)):
         s.word(0x4f78, 52)

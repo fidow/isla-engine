@@ -28,7 +28,30 @@ En el caso reflejado que empieza exactamente en 320, la dirección lineal de la 
 
 E221–E2E2 selecciona el dibujo según escala, plano (7708, tabla 6F28) y texto (6F58). La rutina 14699 combina mediante OR la máscara del texto y la del plano elegido. La sonda coloca el texto en 50006h y los planos a 5.760 y 11.520 bytes de esa base. El primer plano totalmente opaco permite detectar si se usa por error al seleccionar el segundo. En C++ se pinta después un glifo negro para comparar el resultado visible.
 
-Se añaden 1.600 casos sintéticos con 20 orígenes, diez escalas, dos sentidos, dos opciones de plano y texto activado o desactivado. El traje 36 se prueba en siete posiciones, con 120 dibujos interiores y 720 junto a los bordes. La comparación de capas individuales no acredita una escena completa. Queda medir el desplazamiento de la cámara en DOS.
+Se añaden 1.600 casos sintéticos con 20 orígenes, diez escalas, dos sentidos, dos opciones de plano y texto activado o desactivado. El traje 36 se prueba en siete posiciones, con 120 dibujos interiores y 720 junto a los bordes. La comparación de capas individuales no acredita una escena completa. El seguimiento del protagonista se midió por separado y también mientras se dibujaba su traje.
+
+### Marcha y cámara en el mismo ciclo
+
+**Comparado y coincidente.** La sala 48 de [la polea](postes.md) tiene 320 × 144 píxeles según HD. La rutina 1570 mantiene el borde en cero para las 320 posiciones horizontales con el seguimiento activo e inactivo. Los 840 dibujos del traje 36 prueban el recorte. [La marcha en el cable](cable.py) dura 35 ciclos en la ida y 40 en la vuelta. [La prueba nativa](../tests/pueblo.cpp) comprueba el borde cero al dibujar cada uno de los 255 pasos de ambos deslizamientos y las dos esperas finales de 15 pasos. En esa sala no cabe un barrido horizontal.
+
+En tres salas más anchas se compararon [las rutinas originales](camara_trajes.py) y [el motor](camara_trajes.cpp) en 18 recorridos de ida o vuelta. Tras seleccionar a Guybrush con 865E, la sonda mantiene la cámara entre ciclos. Sigue el orden de 04AE y 04B3, primero marcha en B81C y después seguimiento en 1570. B8D1 dibuja el traje 1 sobre la máscara de la franja resultante. En cada ciclo coinciden coordenadas, orientación, zona, marcha o reposo, borde izquierdo, escala, plano y posición y color de cada píxel visible del actor. Se incluyen 16 ciclos después del de llegada.
+
+| Sala | Rutas | Ciclos | Cambios de franja entre ciclos | Píxeles visibles |
+|---|---:|---:|---:|---:|
+| 33 · Muelle | 6 | 771 | 310 | 174.200 |
+| 34 · Calle alta | 6 | 493 | 56 | 22.661 |
+| 35 · Calle baja | 6 | 523 | 115 | 161.452 |
+| **Total** | **18** | **1.787** | **481** | **358.313** |
+
+**Alcance.** Se fijan el origen, el destino y un encuadre inicial centrado dentro de cada sector. Se cotejan CO, BX y SA con los discos. El fondo se limpia con el índice libre 254 y se solicita el redibujo en 7713. La prueba aísla los índices VGA del actor. Al no conservar los demás dibujos entre ciclos, no mide el borrado del fondo, otros personajes ni texto. Los límites temporales de [LS 201 del muelle](camara_actor.md#muelle) y los [cruces del arco y portales](fidelidad/mirador.md#29-y-199--seguimiento-texto-y-desplazamiento) tienen sondas independientes.
+
+Estas órdenes requieren una terminal de desarrollo de Visual Studio en la raíz, el directorio `build/` y las dependencias de la sonda de escalado.
+
+```powershell
+python -B tools/recursos.py build/recursos.hpp
+cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /I. /Ibuild research/camara_trajes.cpp /Fobuild/camara_trajes.obj /Febuild/camara_trajes.exe /link /STACK:8388608
+python -B research/camara_trajes.py build/camara_trajes.exe
+```
 
 ## Iluminación VGA
 

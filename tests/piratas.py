@@ -1,8 +1,9 @@
-"""LS 214–216. La rata huye tras cinco acercamientos y la conversación lo recuerda."""
+"""LS 214–217. La rata huye tras cinco acercamientos y la conversación lo recuerda."""
 from io import BytesIO
 import json
 from pathlib import Path
 from time import monotonic
+from string import ascii_lowercase
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
@@ -13,14 +14,24 @@ atlas=Image.open(root/'assets/fonts/1.png')
 
 lines=json.loads((root/'game/dialogues/grog.json').read_bytes())
 def menu_pattern(key):
-    x=13
+    return glyph_pattern(lines[key][0],13,0)
+
+def centered(line,x,y):
+    width=sum(glyphs[c]['w'] for c in line)
+    return glyph_pattern(line,x-(width+1)//2,y)
+
+def matches(image,line,x,y,color):
+    pix=image.load()
+    return all(pix[px,py]==palette[color] for px,py in centered(line,x,y))
+
+def glyph_pattern(line,x,y):
     ink=[]
-    for char in lines[key][0]:
+    for char in line:
         g=glyphs[char]
         for j in range(g['h']):
             for i in range(g['w']):
                 if atlas.getpixel((g['u']+i,g['v']+j)):
-                    ink.append((x+g['x']+i,g['y']+j))
+                    ink.append((x+g['x']+i,y+g['y']+j))
         x+=g['w']
     return ink
 
@@ -63,6 +74,10 @@ with sync_playwright() as pw:
         # LS 214 cuenta entradas del cursor, sin pulsar ningún botón.
         canvas.hover(position=point(64,128))
         page.wait_for_timeout(550)
+        if attempt==1:
+            warning=frame()
+            warning.save(root/'build/piratas-aviso.png')
+            assert matches(warning,lines['rat0028'][0],110,40,13),errors
         canvas.hover(position=point(140,90))
         # Dejar acabar los mensajes y en la quinta visita también la carrera.
         until=monotonic()+12
@@ -74,7 +89,10 @@ with sync_playwright() as pw:
             i=state.index('GANG')
             count=int(state[i+3])
             assert count<=attempt,(attempt,state[i:i+4])
-            if count==attempt:break
+            if count==attempt:
+                # LS 214 vuelve a consultar el cursor seis pasos después.
+                page.wait_for_timeout(300)
+                break
         else:
             frame().save(root/'build'/f'piratas-aviso-{attempt}.png')
             raise AssertionError((attempt,errors))
@@ -122,17 +140,51 @@ with sync_playwright() as pw:
     paid=slot()
     i=paid.index('GANG')
     assert paid[i+1:i+4]==['32','1','5'] and int(paid[9])==int(restored[9])+2,paid
+    # Reiniciar también antes de cargar las actas. Si falla la restauración
+    # no debe quedar una partida residente con ese inventario.
+    page.reload()
+    page.wait_for_selector('#load:enabled',timeout=60000)
+    page.wait_for_timeout(500)
+    page.keyboard.press('v')
     page.click('#load')
-    page.wait_for_timeout(450)
+    page.wait_for_timeout(550)
+    page.click('#save')
+    loaded=slot()
+    assert loaded[2:5]==paid[2:5] and loaded[9]==paid[9],loaded
+    k=loaded.index('GANG')
+    assert loaded[k+1:k+4]==paid[i+1:i+4]
+    assert [s for s in paid if ':3:' in s]==[s for s in loaded if ':3:' in s]
     canvas.click(position=point(87,193))
     canvas.click(position=point(272,156))
     message=frame()
     message.save(root/'build/piratas-actas.png')
-    glyph=menu_pattern('minutes0020')
-    width=max(x for x,y in glyph)-13
-    pixels=message.load()
-    assert any(sum(pixels[x-13+left,y+dy]==palette[15] for x,dy in glyph)>.95*len(glyph)
-               for left in range(3,min(15,319-width)) for y in range(48,85)),errors
+    # La respuesta de Guybrush se centra sobre él y aprovecha dos renglones.
+    top=int(loaded[4])-80
+    center=max(80,int(loaded[3]))
+    phrase=lines['minutes0020'][0].rsplit(' ',1)
+    for n,line in enumerate(phrase):
+        assert matches(message,line,center,top+8*n,15),(line,errors)
+    press('Escape')
+    canvas.click(position=point(30,110),button='right')
+    canvas.hover(position=point(130,20))
+    page.wait_for_timeout(850)
+    press('1')
+    press('Escape')
+    press('3')
+    # Solo se fija la posición y el formato. Las letras dependen del tiempo
+    # que los menús hayan permanecido abiertos en esta ejecución.
+    until=monotonic()+10
+    cries=[(f'-- {a}{b}k --',centered(f'-- {a}{b}k --',70,70)) for a in ascii_lowercase for b in ascii_lowercase]
+    while monotonic()<until:
+        image=frame()
+        pix=image.load()
+        found=next((line for line,ink in cries if all(pix[x,y]==palette[11] for x,y in ink)),None)
+        if found:
+            image.save(root/'build/piratas-loro.png')
+            break
+    else:
+        image.save(root/'build/piratas-loro-error.png')
+        raise AssertionError(('Falta el graznido del loro',errors))
     assert not errors,errors
     browser.close()
-    print('OK cinco acercamientos, huida de la rata, carga y conversación con los piratas')
+    print('OK cinco acercamientos, huida de la rata, recarga de las actas y graznido',found)

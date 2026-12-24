@@ -25,6 +25,7 @@ def portrait(room,number):
         return pixels(bg.crop(corner)),box,expected
 
 mancomb=portrait('0079',837)
+resting=portrait('0079',841)
 estevan=portrait('0081',849)
 layer897=portrait('0081',897)
 
@@ -97,11 +98,14 @@ with sync_playwright() as pw:
     page.click('#load')
     page.wait_for_timeout(1700)
     talk(mancomb,97,90)
+    assert frame().crop(resting[1]).tobytes()==resting[2]
     answer(mancomb,1)  # myName
     check_pose(mancomb,'nombre')
     # La conversación de tests/taberna.cpp habilita tellStory sin alterar la memoria.
-    for _ in ('likeName','whoAreYou','become','whereGovernor','whyNot'):
+    for branch in ('likeName','whoAreYou','become','whereGovernor','whyNot'):
         answer(mancomb,1)
+        if branch=='likeName':
+            assert frame().crop(resting[1]).tobytes()==resting[2]
     answer(mancomb,2,leaving=True)  # pirateName
     talk(estevan,184,111)
     answer(estevan,2)  # tellStory

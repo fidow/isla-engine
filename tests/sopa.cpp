@@ -338,7 +338,10 @@ static int checkLandedBag(){
     for(int t=0;t<4000&&g.landing.stage!=Landing::Buried;++t)g.step();
     CHECK(g.landing.stage==Landing::Buried);
     g.click({160,100});
-    for(int t=0;t<20;++t)g.step();
+    for(int t=0;t<60;++t){
+        CHECK(g.landing.stage==Landing::Rise);
+        g.step();
+    }
     CHECK(!g.landing.busy()&&g.islandList);
     const int offset=g.islandScroll;
     CHECK(offset>0&&offset<oldOffset);
@@ -902,14 +905,17 @@ int main(int argc,char** argv){
         ++count;
     }while(std::next_permutation(order.begin(),order.end()));
     CHECK(count==40320);
-    for(unsigned code=0;code<131072;++code){
+    for(unsigned code=0;code<262144;++code){
         Stew value;
         auto accepts=[&](Location room){return value.restore(code,room,stock,true,true,true);};
         const bool finished=(code&255)==255;
         const bool sighted=code&512;
         const bool valid=(!(code&(255|2048|4096|0x1e000))||(code&1024))&&(!sighted||finished);
-        CHECK(accepts(Location::Galley)==valid);
-        CHECK(accepts(Location::Deck)==(valid&&(!finished||sighted)));
+        const bool quietReturn=code&(1u<<17);
+        const bool galley=valid&&(!quietReturn||(finished&&!sighted));
+        CHECK(accepts(Location::Galley)==galley);
+        if(galley)CHECK(value.encode()==code);
+        CHECK(accepts(Location::Deck)==(valid&&!quietReturn&&(!finished||sighted)));
         CHECK(accepts(Location::Lookout)==(code==0));
     }
     Stew extras;
@@ -926,6 +932,7 @@ int main(int argc,char** argv){
     CHECK(std::string_view(extras.mix(951,true))=="hot");
     CHECK(std::string_view(extras.mix(449,true))=="keepMap"&&extras.keptMap);
     CHECK(!extras.restore(131072,Location::Galley,stock,true,true,true));
+    CHECK(!extras.restore(262144|1279,Location::Galley,stock,true,true,true));
     Stew discard;
     CHECK(std::string_view(discard.mix(892,false))=="noRecipe"&&!discard.toolDiscarded);
     CHECK(!discard.mix(892,true)&&discard.toolDiscarded&&discard.added.none());
@@ -937,5 +944,5 @@ int main(int argc,char** argv){
     CHECK(!invalid.restore(1056,Location::Galley,stock,true,true,false));
     stock.paper=false;
     CHECK(!invalid.restore(1024,Location::Galley,stock,true,true,true));
-    std::cout<<count<<" órdenes y 131072 estados en tres salas verificados\n";
+    std::cout<<count<<" órdenes y 262144 estados en tres salas verificados\n";
 }

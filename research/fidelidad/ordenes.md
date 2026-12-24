@@ -4,7 +4,7 @@
 
 **Cadencia corregida y cubierta por una prueba.** La copia consultada cae en los ciclos 2, 5, 8 y 11 de SC 10 para las poses de dar, recibir, soltar y volver a reposo. Se han contrastado las dos ramas de propiedad y la pose predeterminada o explícita. [La entrega](../entrega.md) documenta la prueba jugable de la llave y la pausa a ambos lados del paso 15.
 
-**Límite de activación.** Las 15 asignaciones literales del selector de SC 2 y las ocho altas de clase 5 en actores llevan a entregas especiales para Herman, el mono y los hermanos del circo. Ninguna permitió identificar simultáneamente selector 10, actor elegible, proximidad y objeto sin entrada propia. La secuencia de prueba con dos actores permite aislar el tiempo sin atribuirse una entrega nueva en la aventura. Una llamada calculada no se puede descartar con la búsqueda literal.
+**Activación reproducida con una orden preparada.** [La sonda de SC 2](../entrega.md#activación-del-selector-10) obtiene dos llamadas a SC 10 con la cacerola dentro del alcance y el selector de EX 36. Los clics de la carpa pasan por LS 200. Las otras altas de clase eligen SC 93 para Herman y LS 202 para el mono. Entre las 15 escrituras literales del selector y las ocho altas en actores no se identificó una orden ordinaria que alcance SC 10. Las posiciones y el estado de inventario se preparan en la sonda. No se incorpora una entrega nueva al juego.
 
 ## R39. Cacerola y doblones
 

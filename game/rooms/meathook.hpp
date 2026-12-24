@@ -287,8 +287,9 @@ struct House:BranchDialogue {
     // dos esperas de 60 y 120 unidades de 1/60 s. Motor a 30 Hz.
     static constexpr int reactionStart=5*cycle,reactionStride=2*cycle;
     static constexpr int reactionLast=reactionStart+5*reactionStride+isla::ScriptClock::delay(60);
-    // SC 49 consulta Var[105] antes de que LS 200 la escriba en este ciclo.
-    static constexpr int reactionEnd=reactionLast+isla::ScriptClock::delay(120)+cycle;
+    // Al abrir 486, LS 200 reutiliza una ranura anterior a SC 49.
+    // Ambos ven el cambio de Var[105] en el ciclo 47.
+    static constexpr int reactionEnd=reactionLast+isla::ScriptClock::delay(120);
     bool skipOpening=false;
     int reactionFrame()const{
         if(tick<reactionStart)return 0;

@@ -28,7 +28,9 @@ Tras esperar a la cámara en 0005, el guion imprime tres veces «Raca» con alin
 | 0030 | (239, 65) | 12 | 9 |
 | 004E | (279, 70) | 4 | 21 |
 
-Son efectos escritos de machineNoise. El guion no llama al mezclador. En 0065 y 0073 se muestran las páginas de machineEmpty. Entre ellas hay una espera y una orden de animación 246 en 006F. El motor reproduce los mensajes y las trece cesiones, que ocupan 39 pasos. La prueba de [la máquina y el inventario](fidelidad/comercio.md) mide los ruidos, el giro 246 y la espera de la cámara sin monedas con el intérprete. La espera en 00CC compara columnas de ocho píxeles. Con centro objetivo 268 se reanuda al entrar en 264–271. El listado de Mirar no exige otra espera tras imprimir el espacio. Su persistencia en pantalla no se midió.
+Son efectos escritos de machineNoise. El guion no llama al mezclador. En 0065 y 0073 se muestran las páginas de machineEmpty. Entre ellas hay una espera y una orden de animación 246 en 006F. El motor reproduce los mensajes y las trece cesiones, que ocupan 39 pasos. La prueba de [la máquina y el inventario](fidelidad/comercio.md) mide los ruidos, el giro 246 y la espera de la cámara sin monedas con el intérprete. La espera en 00CC compara columnas de ocho píxeles. Con centro objetivo 268 se reanuda al entrar en 264–271.
+
+Al terminar Mirar, [maquina_espacio.py](maquina_espacio.py) comprueba que OC 671 en 00AE borra el texto anterior sin dejar píxeles ni máscara. El contador de mensaje de 63 unidades dura 11 ciclos, pero la orden termina en ese mismo despacho. SC 18 bloquea la entrada al abrir la escena y SC 19 la devuelve antes de 00AE. El gestor acepta el siguiente clic en ese mismo ciclo. [Medición VGA con las cuatro fuentes](fidelidad/comercio.md#ranuras-de-la-casa-y-espacio-final-de-la-máquina).
 
 ## LS 205
 

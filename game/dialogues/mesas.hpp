@@ -62,6 +62,8 @@ inline void Session::drawPortrait(Screen& screen)const{
     screen.background(room.background,0,guest==Guest::Vendor&&vendorMode4);
     int pose=pages.empty()?heldFace:pages.current().pose;
     if(pose)draw(pose);
+    // LS 200 deja 841 activo bajo la sonrisa 837 y al retirarla.
+    else if(guest==Guest::Mancomb&&mancombBlinked)draw(841);
     else if(guest==Guest::Vendor){
         if(int eyes=ad.eyes(tick))draw(eyes);
     }

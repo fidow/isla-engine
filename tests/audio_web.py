@@ -92,6 +92,15 @@ with sync_playwright() as pw:
     def click(x,y):
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
+    # F8 usa un guardado temporal. Identificar la sala por su fondo visible.
+    def room(number):
+        path=Path(__file__).resolve().parents[1]/'assets/backgrounds'/f'{number:04d}.png'
+        start={65:640,77:111}.get(number,0)
+        bg=Image.open(path).convert('RGB').crop((start,16,start+320,136))
+        frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
+        actual=frame.resize((320,200),Image.Resampling.NEAREST).crop((0,16,320,136))
+        agreement=sum(a==b for a,b in zip(actual.getdata(),bg.getdata()))/(320*120)
+        assert agreement>0.60,(number,agreement,errors)
     page.keyboard.press('F8')
     page.keyboard.press('ArrowRight')
     page.keyboard.press('5')
@@ -175,15 +184,42 @@ with sync_playwright() as pw:
     page.wait_for_function('window.peak()===0',timeout=3000)
     assert level()==0
     print('OK ambiente de bodega y pausa')
-    # F8 usa un guardado temporal. Identificar la sala por su fondo visible.
-    def ghost_room(number):
-        path=Path(__file__).resolve().parents[1]/'assets/backgrounds'/f'{number:04d}.png'
-        start=111 if number==77 else 0
-        bg=Image.open(path).convert('RGB').crop((start,16,start+320,136))
-        frame=Image.open(io.BytesIO(canvas.screenshot())).convert('RGB')
-        actual=frame.resize((320,200),Image.Resampling.NEAREST).crop((0,16,320,136))
-        agreement=sum(a==b for a,b in zip(actual.getdata(),bg.getdata()))/(320*120)
-        assert agreement>0.60,(number,agreement,errors)
+    # SC 105 cambia del efecto de los vapores al tema 115. Tras el
+    # despertar, salir por OC 184 y volver sin pasar por cubierta.
+    page.keyboard.press('5')
+    page.wait_for_timeout(500)
+    status('Sin música en esta escena')
+    inventory=0
+    for slot,row in [(1,1),(4,3),(4,1),(3,0),(4,2),(3,4),(2,0),(3,3)]:
+        while inventory!=slot:
+            click(85,193)
+            inventory=(inventory+1)%6
+        page.keyboard.press('u')
+        click(176,156+9*row)
+        click(196,94)
+        if (slot,row)!=(3,3):
+            page.wait_for_timeout(1400 if slot==1 else 600)
+            page.keyboard.press('Escape')
+            page.wait_for_timeout(120)
+    status('Música en curso')
+    page.wait_for_function('window.peak()>0.001',timeout=6500)
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(550)
+    click(123,93)
+    page.wait_for_timeout(4300)
+    assert 0.0001<level()<1
+    page.keyboard.press('Escape')
+    click(25,92)
+    status('Sin música en esta escena')
+    page.wait_for_function('window.peak()===0',timeout=3000)
+    room(9)
+    click(235,78)
+    page.wait_for_timeout(2400)
+    status('Sin música en esta escena')
+    assert level()==0
+    room(14)
+    page.keyboard.press('F8')
+    print('OK tema de la receta, despertar y segunda entrada a la cocina')
     def ghost_jump(option):
         status('Música en pausa')
         click(258,162)
@@ -194,14 +230,21 @@ with sync_playwright() as pw:
     status('Música en curso')
     page.wait_for_function('window.peak()>0.0001',timeout=6500)
     assert 0.0001<level()<1
-    ghost_room(77)
+    room(77)
     # La cueva 818 devuelve al acantilado. No debe seguir oyéndose la cubierta.
     click(160,63)
     status('Sin música en esta escena')
     page.wait_for_function('window.peak()===0',timeout=3000)
     assert level()==0
-    ghost_room(70)
+    room(70)
     print('OK música en cubierta fantasma y silencio en el acantilado')
+    # El regreso por 745 a la sala 65 solicita el tema 115.
+    click(10,95)
+    status('Música en curso')
+    page.wait_for_function('window.peak()>0.001',timeout=6500)
+    assert 0.0001<level()<1
+    room(65)
+    print('OK tema del pasillo al regresar desde el acantilado')
 
     # En la sala 75 los animales suenan a intervalos. Capturar el pico en
     # cuanto aparece, incluso si el efecto termina antes del siguiente sondeo.
@@ -211,7 +254,7 @@ with sync_playwright() as pw:
                                 polling=12,timeout=10000).json_value()
     assert 0.0001<peak<1,peak
     status('Sin música en esta escena')
-    ghost_room(75)
+    room(75)
     page.keyboard.press('F8')
     status('Música en pausa')
     page.wait_for_function('window.peak()===0',timeout=3000)

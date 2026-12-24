@@ -31,6 +31,10 @@ struct Landing {
         }
     } flight;
     int tick=0,speech=0,pending=0,selectedItem=0;
+    // LF 20, EN y LS 201. La acción 7 sustituye a la 6 durante veinte ciclos.
+    Actor sandActor(Point pos)const{
+        return {buried,pos,Front,{},5*(tick/isla::ScriptClock::cycles(1)),stage==Rise?7:6};
+    }
     bool mintsGiven=false;
     int mintTicks=0;
     int giftTicks=0,hermanItem=0;
@@ -534,7 +538,7 @@ struct Landing {
             case Wait:if(tick>=60)enter(Speech);break;
             case Speech:if(text.empty())enter(speech<3?Wait:speech==3?Speech:Exit);break;
             case Exit:if(guest.path.empty())enter(Buried);break;
-            case Rise:if(tick>=20)enter(Free);break;
+            case Rise:if(tick>=isla::ScriptClock::cycles(20))enter(Free);break;
             case Free:
                 if(gap.boarding){
                     if(text.empty()){
@@ -697,7 +701,7 @@ struct Landing {
             }else s.speech(text.current().text,hero.pos.x-s.camera,hero.pos.y-54,15);
             return;
         }
-        Actor{buried,hero.pos,Front,{},tick,stage==Rise?7:6}.render(s,0,255,false);
+        sandActor(hero.pos).render(s,0,255,false);
         if(stage>=Approach&&stage<=Retreat)animal.render(s,0,scale(animal.pos),false);
         if(stage==Calls){
             constexpr Point positions[]={{130,60},{120,65},{125,62},{122,57},{130,60}};

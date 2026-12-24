@@ -1,7 +1,7 @@
 AD,sala/bloque/PC (A = asignación al actor),cabeceras con referencia directa
 1,,
-2,10/SC_0025/0034 61/SC_0058/0A86 61/SC_0061/057A 61/SC_0113/01AD 61/SC_0136/0268 31/SC_0067/039F 53/LS_0212/082D 43/SC_0057/00A0,game/cinematics/despacho.hpp game/rooms/carcel.hpp game/rooms/carla.hpp game/rooms/costa.hpp game/rooms/gimnasio.hpp
-3,10/SC_0026/002B 61/SC_0058/0A93 61/SC_0061/0587 61/SC_0113/01BA 61/SC_0136/0275 53/LS_0212/0833 43/SC_0057/100A 43/SC_0057/1DDF 8/OC_0094/0032,game/cinematics/despacho.hpp game/rooms/carcel.hpp game/rooms/carla.hpp game/rooms/costa.hpp game/rooms/gimnasio.hpp
+2,10/SC_0025/0034 61/SC_0058/0A86 61/SC_0061/057A 61/SC_0113/01AD 61/SC_0136/0268 31/SC_0067/039F 53/LS_0212/082D 43/SC_0057/00A0,game/cinematics/despacho.hpp game/cinematics/gobernadora.hpp game/rooms/carcel.hpp game/rooms/carla.hpp game/rooms/costa.hpp game/rooms/gimnasio.hpp
+3,10/SC_0026/002B 61/SC_0058/0A93 61/SC_0061/0587 61/SC_0113/01BA 61/SC_0136/0275 53/LS_0212/0833 43/SC_0057/100A 43/SC_0057/1DDF 8/OC_0094/0032,game/cinematics/despacho.hpp game/cinematics/gobernadora.hpp game/rooms/carcel.hpp game/rooms/carla.hpp game/rooms/costa.hpp game/rooms/gimnasio.hpp
 4,37/LS_0201/0214,game/rooms/costa.hpp game/rooms/meathook.hpp
 5,30/LS_0202/003A 37/LS_0201/02CC,game/rooms/costa.hpp game/rooms/meathook.hpp
 6,30/LS_0202/005D 37/LS_0201/040B,game/rooms/costa.hpp game/rooms/meathook.hpp

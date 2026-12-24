@@ -5,6 +5,7 @@ from struct import pack
 from unicorn import UC_HOOK_CODE
 from unicorn.x86_const import UC_X86_REG_IP, UC_X86_REG_AX
 from bloques import require
+from ranuras_casa import measure
 from reloj_mirador import DS, message_clock
 
 
@@ -86,18 +87,19 @@ def escape():
 
 def verify(exe):
     escape()
-    for parent, child, end in ((1, 2, 48), (2, 1, 47)):
+    normal, alternate = measure()
+    for (parent, child), end in ((normal, 47), (alternate, 48)):
         frames, sounds, exits = trace(parent, child)
         require(frames == [(5, 607), (7, 608), (9, 609), (11, 610), (13, 611), (26, 612)], frames)
         require(exits == [end] and sounds == [(t, 7) for t in range(end)], (exits, sounds))
-        if parent < child:
+        if (parent, child) == normal:
             rows = subprocess.check_output([exe, '--primer-plano'], text=True).splitlines()
             require(len(rows) == 3*end, len(rows))
             for tick, row in enumerate(rows):
                 image = max((n for t, n in frames if 3*t <= tick), default=0)
                 hit = any(3*t == tick for t, _ in sounds)
                 require(tuple(map(int, row.split())) == (tick, image, hit), (tick, row))
-    print('OK 144 pasos, seis imágenes, 48 peticiones de sonido y Escape en SC 49')
+    print('OK 141 pasos, seis imágenes, 47 peticiones de sonido y Escape en SC 49')
 
 
 if __name__ == '__main__':

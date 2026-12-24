@@ -31,14 +31,15 @@ def main():
                           'c902400140 c901400240 8080 d101400340') + delay +
             h('d102400340 a800400500 e900400240') + delay +
             h('91014003') + delay + h('91024003 c0 a0'), 'SC 10 completo')
-    # Aproximación de F7. Acumular antes de redondear al siguiente paso de 30 Hz.
+    # El planificador reanuda el guion en el primer ciclo que rebasa
+    # cada espera. Ver la ejecución independiente de ordenes_dos.py.
     delta = body(10, 'SC_0001')[0x763]
-    ticks = [2 * delta]
+    cycles = [2]
     for pc in (0x20, 0x33, 0x3b):
         duration = int.from_bytes(transfer[pc+1:pc+4], 'little')
-        ticks.append(ticks[-1] + duration)
-    steps = [(t+1)//2 for t in ticks]
-    require(ticks == [12, 27, 42, 57] and steps == [6, 14, 21, 29], 'orden de los gestos')
+        cycles.append(cycles[-1] + duration//delta + 1)
+    steps = [3*c for c in cycles]
+    require(cycles == [2, 5, 8, 11] and steps == [6, 15, 24, 33], 'orden de los gestos')
 
     # SC 2. Del emisor local 3 a la bifurcación por número de destinatario.
     check(10, 'SC_0002', 0x3a, h(
@@ -110,7 +111,7 @@ def main():
           h('00 0a0bff 0a0cff 6200 180a00 48034004000300 1864ff'))
     check(51, 'LS_0200', 0x10d, h('4805404d011400 486b0008000d00 286e000800 1a6c004d01 18f9fe'))
     check(51, 'LS_0203', 0xcb, h('294d0100'))
-    print('SC 10 y SC 2 verificados. Pasos estimados de F7:', steps)
+    print('SC 10 y SC 2 verificados. Pasos del gesto:', steps)
     print(len(assignments), 'asignaciones de Var[116],', len(classes),
           'altas de clase 5 en actores y ruta del circo verificadas.')
 

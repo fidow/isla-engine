@@ -1,5 +1,4 @@
 """Comprueba el diálogo de la tripulación desde la cocina del barco en Chromium."""
-from io import BytesIO
 import json
 from pathlib import Path
 from time import monotonic
@@ -30,9 +29,27 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':960,'height':750})
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
+    page.add_init_script("""
+        const get=HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext=function(type,options){
+            if(type.includes('webgl'))options={...options,preserveDrawingBuffer:true};
+            return get.call(this,type,options);
+        };
+    """)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_selector('#debug:enabled',timeout=60000)
     canvas=page.locator('canvas')
+    # Leer a 320 × 200. La escala CSS de la página puede duplicar la fila
+    # 195, justo en la última opción de la conversación.
+    def snapshot():
+        return Image.frombytes('RGBA',(320,200),bytes(canvas.evaluate("""src=>{
+            const c=document.createElement('canvas');
+            c.width=320;c.height=200;
+            const ctx=c.getContext('2d');
+            ctx.imageSmoothingEnabled=false;
+            ctx.drawImage(src,0,0,320,200);
+            return Array.from(ctx.getImageData(0,0,320,200).data);
+        }"""))).convert('RGB')
     def click(x,y,button='left'):
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200},button=button)
@@ -44,8 +61,7 @@ with sync_playwright() as pw:
                     for x in range(min(32,bg.width-320)+1)}
         until=monotonic()+12
         while monotonic()<until:
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            frame=snapshot()
             if frame.crop((0,14,110,24)).tobytes() in strips:return
         frame.save(root/'build'/f'motin-{room}-error.png')
         raise AssertionError((room,errors))
@@ -56,8 +72,7 @@ with sync_playwright() as pw:
         ys=range(90,191) if menu else range(30,100)
         until=monotonic()+6
         while monotonic()<until:
-            with Image.open(BytesIO(canvas.screenshot())) as raw:
-                frame=raw.convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+            frame=snapshot()
             pixels=frame.load()
             for y in ys:
                 for x in xs:

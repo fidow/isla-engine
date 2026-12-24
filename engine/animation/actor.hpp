@@ -71,7 +71,7 @@ struct Actor {
         renderActions(screen,top,scale,depth,alternate?*alternate:costume,0,nullptr,talking,
                       overlay,expression,{},true,overlayTick,{},changes);
     }
-    struct ActionSample { int action,age; };
+    struct ActionSample { int action,age,frame=-1; };
     std::array<int,16> sampleLayers(const Costume& clothes,int first=0,bool talking=false,
                        int overlay=0,int expression=0,std::span<const int> extra={},bool includeMovement=true,
                        OverlayTime overlayTick=-1,std::span<const ActionSample> previous={})const{
@@ -103,7 +103,7 @@ struct Actor {
         if(includeMovement&&pausedLayers)for(int i=0;i<16;++i)
             if(pausedLayers&(1u<<i))layers[i]=-1;
         // Una acción nueva puede modificar solo algunas capas del traje.
-        for(auto sample:previous)apply(sample.action,sample.age);
+        for(auto sample:previous)apply(sample.action,sample.age,sample.frame);
         if(pose)apply(pose);
         if(overlay)apply(overlay,-1,overlayTick.frame);
         if(expression)apply(expression);

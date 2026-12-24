@@ -27,6 +27,38 @@ El inventario musical [temas.json](../temas.json) recoge 73 llamadas a los 20 te
 
 **Altavoz y puerto C0h medidos.** [reloj_wa.py](../reloj_wa.py) carga los 90 bloques WA para cada una de las dos ramas, comprueba los cuatro punteros de canal y ejecuta el inicio en 1191B o 11922 y la interrupción en 114BB–1152E. La [tabla de las 270 ejecuciones](medidas.md#altavoz-y-puerto-c0h) separa activación y liberación del recurso. En las dos variantes, 101, 102, 103, 108, 109, 114, 115 y 116 terminan en la primera interrupción sin abrir la salida. Es el caso de la iglesia con el 103. La música 110 se activa en la segunda interrupción y termina en la 16.909. Las versiones de 117 terminan en 13.076 y 13.027. Además se ensayó la ruta mixta del controlador 1213C, precargando la segunda tabla WA para los efectos y la cabecera AD con la marca 80h para la música. Se midió su primer registro de amplitud y la liberación del recurso. La sonda fija qué recurso llega al controlador, sin simular la detección de tarjeta en el arranque. Son mediciones del original para distinguir las variantes. Isla Engine utiliza la música de AdLib y carece de un circuito de altavoz físico que permita el contraste acústico.
 
+## Tema 115 en la receta
+
+**Comparación directa de órdenes y reloj.** [musica_receta.py](../musica_receta.py) enlaza las mediciones del efecto y la partitura con el planificador de SC 105. Se ejecuta el controlador en memoria por separado y se suministran a `isSoundRunning` los resultados correspondientes a cada paso. Se interceptan las peticiones en 8148 y los cortes en 0F55:7C92. La primera llamada, al efecto 28, fija el paso cero. Termina en la actualización 358, muestra 133.429. La primera consulta que detecta el final es la de 93. La espera de 30 unidades ocupa 18 pasos. Con disco fijo, 00E1 pide el tema 115 a 111 y el mareo empieza en 174. La primera nota se activa 6.802 muestras después de la orden.
+
+| Salto de escena en pasos de guion | Sin salto | 27 | 90 | 111 | 114 | 174 | 237 | 402 | 705 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Inicio de 115 con disco fijo | 111 | 27 | 90 | 111 | 111 | 111 | 111 | 111 | 111 |
+| Inicio de 115 sin disco fijo | 750 | 27 | 90 | 111 | 114 | 174 | 237 | 402 | 705 |
+
+Cada uno de los 18 casos da una sola petición de música. Al saltar, 022A consulta el estado y 0234 la arranca si estaba detenida. El salto se instala en 00C3, paso 24. La sonda omite la carga de pantallas y la marcha, que [termina en seis ciclos](mar.md#r45-y-r83-travesía). Usa los contadores de las cartelas obtenidos con la fuente 4 y comprueba la rama de espera de cada una. En la ruta normal se vuelve al guion de la cocina tras 750 pasos de planificador. La [transición visual](mar.md#r45-y-r83-travesía) añade cinco pasos de motor.
+
+**Discrepancia corregida y cubierta.** OC 184 mantiene la pose 12 y el tema durante tres pasos antes de cortarlo y cargar el pasillo. El motor omitía la espera y volvía a arrancar el tema al regresar por OC 111 sin pasar por cubierta. La entrada de la sala 14 solo precarga la partitura. Se corrigieron tanto la espera como el silencio de la segunda entrada.
+
+**Pruebas del motor.** [pueblo.cpp](../../tests/pueblo.cpp) comprueba el inicio a 111, seis saltos entre 27 y 237, el regreso al paso 755, los 48 pasos del despertar, la salida, el regreso y la recarga antes del avistamiento. El bit 17 del estado de la receta conserva el silencio únicamente en la cocina con el guiso terminado y sin haber avistado la isla. [sopa.cpp](../../tests/sopa.cpp) recorre las 40.320 permutaciones de ingredientes y los 262.144 valores posibles del campo en tres salas. Una partida antigua sin ese bit conserva el comportamiento de la primera visita. Los archivos antiguos de la cocina carecen del dato para distinguir una reentrada.
+
+**Límites.** El juego emplea la rama de disco fijo y permite omitir los destellos con Escape incluso antes de la instalación del salto de la copia. No se simulan cambios de disquete ni el tiempo de lectura del soporte. Las peticiones se comparan en el reloj nominal, sin igualar la latencia del dispositivo.
+
+## Tema 115 en las cuevas
+
+**Discrepancia corregida y cubierta.** Faltaba seleccionar la música en el pasillo y el laberinto. La [sonda de entradas](../musica_receta.py) ejecuta las ramas de cada bloque EN que contienen las órdenes de inicio y parada. En 12 y 65 se prueban ambos resultados de la consulta de canción activa. Si ya suena la indicada no se vuelve a iniciar. Se omiten los cambios de objetos y el lanzamiento de guiones secundarios de la cubierta.
+
+| Sala | Órdenes observadas en el ciclo de entrada |
+|---|---|
+| 12, plaza | 0034 inicia 116 si hace falta. |
+| 65, pasillo | 0077 inicia 115 si hace falta. |
+| 70, acantilado | 002C detiene 111 y 002F detiene 115. |
+| 77, cubierta fantasma | 0027 detiene 115 y 006D inicia 111. |
+
+Los listados de 69 y 39 carecen de otra petición musical. El [motor](../../game/rooms/costa.hpp) mantiene 116 al visitar el primer plano de la plaza y 115 en el laberinto. [debug.cpp](../../tests/debug.cpp) recorre 48 caminos hasta el acantilado, vuelve al pasillo y comprueba además la entrada directa con botella y el viaje de ida y vuelta a la cubierta. Las tres partituras suman 2.304 notas cotejadas con el controlador en dos vueltas. La fase del altavoz al cambiar de sala queda sujeta al límite acústico general.
+
+**Salida Web del motor.** [audio_web.py](../../tests/audio_web.py) sigue las dos secuencias. Una ejecución en Chromium dio picos de 0,24635 tras despertar, cero al regresar a la cocina, 0,34882 en cubierta, cero en el acantilado y 0,34252 de vuelta en el pasillo. El analizador confirma la existencia de señal o silencio en esas ventanas. La identidad del tema se comprueba por separado en las pruebas nativas.
+
 ## R73 · Presentación musical
 
 **Tiempos, máscaras y texto corregidos y comparados.** [reloj_prologo.py](../reloj_prologo.py) ejecuta SC 149 desde 0020, LS 204, las once instancias de LS 203 y LS 202. Introduce el reloj obtenido de AD 110, sustituye la consulta de canción activa por su fin medido en el pulso 32.706 y omite las órdenes de dibujo durante el ensayo de tiempos. [prueba_isla](../../tests/isla.cpp) compara los 17 intervalos completos tanto para modo 13 como para la variante de tiempos de modo 4. La imagen de juego se dibuja en VGA.
@@ -96,7 +128,7 @@ En [prueba_efectos](../../tests/efectos.cpp), dos sintetizadores de Isla Engine,
 | R169 · Bodega | **Coincidente.** En la sala 8, LS 200 alterna las entradas 0000, 0053 y 00A6 cada tres pasos. Con las semillas de la prueba de fuegos y AdLib se solicitan 65, 64, 64, 65, 63, 63, 64, 64, 64, 63, 65, 64, 64, 63, 65, 64, 65, 63, 64, 63. Con tarjeta 4 no se solicita ninguno. [Sonda](../reloj_sonidos.py) y [prueba](../../tests/debug.cpp). |
 | R187 · Iglesia | **Reloj corregido y comparado.** [EN de la sala 78](../iglesia-temprana.md) inicia Var[78], AD 103, y EX lo detiene. Se comparan 197 notas en la primera vuelta, primer ataque en 4.566, fin en 2.503.644 y segunda vuelta de 2.498.984 muestras. [iglesia.py](../../tests/iglesia.py) comprueba sonido, vuelta al silencio, recuperación y ambas salidas. |
 | R200 · Circo y tienda | **Coincidente.** En LS 203 de 51 se pide 61 en el paso 87 y se detiene a 117 para dar paso a 62. LS 207 de 30 pide 21 de inmediato y reanuda el guion a los 33 pasos. [Sonda](../reloj_sonidos.py), [circo](../../game/rooms/circo.hpp) y [tienda](../../game/rooms/tienda.hpp). |
-| R200 · Meathook | **Corregido y probado.** LS 201 de 37 da tres tramos de 66, 78 y 42 pasos. En el primero se oía un solo sonido continuo y faltaban peticiones repetidas en los dos siguientes. SC 49 también activaba una sola vez el efecto 7 durante el ascenso. [Secuencias de las compuertas](../meathook.md#compuertas-y-sonidos), [sonda](../reloj_sonidos.py) y [prueba de las dos ramas](../../tests/pueblo.cpp). |
+| R200 · Meathook | **Corregido y probado.** LS 201 de 37 da tres tramos de 66, 78 y 42 pasos. En el primero se oía un solo sonido continuo y faltaban peticiones repetidas en los dos siguientes. SC 49 también activaba una sola vez el efecto 7 durante el ascenso. En el [primer plano de la sala 50](comercio.md#ranuras-de-la-casa-y-espacio-final-de-la-máquina), la ocupación de referencia da 47 peticiones, una por ciclo durante 141 pasos. [Secuencias de las compuertas](../meathook.md#compuertas-y-sonidos), [sonda](../reloj_sonidos.py) y [prueba de las dos ramas](../../tests/pueblo.cpp). |
 
 ## R201 · Salida de audio del motor
 
@@ -121,6 +153,10 @@ python -B research/temas.py --check
 python -B research/sonidos.py --check
 python -B research/reloj_ad.py --check
 python -B research/reloj_sonidos.py
+python -B research/musica_receta.py
+& "$pruebas/prueba_pueblo.exe"
+& "$pruebas/prueba_sopa.exe"
+& "$pruebas/prueba_debug.exe"
 python -B research/reloj_prologo.py --comparar "$pruebas/prueba_isla.exe"
 python -B research/prologo.py --check
 python -B research/fuegos.py

@@ -15,6 +15,7 @@ struct Stew {
     static constexpr const char* reactions[]={"drop",nullptr,nullptr,"taste","enough","mint","discard","cinnamonSoup"};
     std::bitset<8> added;
     bool portion=false,seen=false,stirred=false,toolDiscarded=false;
+    bool quietReturn=false; // OC 184 ya cortó el tema y aún no hemos subido a cubierta.
     // OC 176, 0442. Estos objetos se pierden sin contar como ingredientes.
     static constexpr int optionalItems[]={721,729,683,670};
     unsigned discardedItems=0;
@@ -57,11 +58,12 @@ struct Stew {
         portion=true;
         return added[Barrel]?"moreBarrel":"firstBarrel";
     }
-    unsigned encode()const{return unsigned(added.to_ulong())+256*portion+512*seen+1024*stirred+2048*toolDiscarded+4096*keptMap+(discardedItems<<13);}
+    unsigned encode()const{return unsigned(added.to_ulong())+256*portion+512*seen+1024*stirred+2048*toolDiscarded+4096*keptMap+(discardedItems<<13)+(unsigned(quietReturn)<<17);}
     bool restore(unsigned value,Location room,const Supplies& stock,bool ink,bool chicken,bool mint){
-        if(value>131071)return false;
+        if(value>262143)return false;
         keptMap=value&4096;
-        discardedItems=value>>13;
+        discardedItems=(value>>13)&15;
+        quietReturn=value&(1u<<17);
         for(int id:optionalItems)if(discarded(id)&&(stock.burnt&stock.burnBit(id)))return false;
         added=value&255;portion=value&256;seen=value&512;stirred=value&1024;toolDiscarded=value&2048;
         if(!onShip(room))return value==0;
@@ -70,6 +72,7 @@ struct Stew {
         if((added[Ink]&&!ink)||(added[Chicken]&&!chicken)||(added[Mint]&&!mint)||
            (added[Flag]&&!stock.flag)||(added[Cereal]&&!stock.cereal)||(added[Wine]&&!stock.wine))return false;
         if(seen&&!complete())return false;
+        if(quietReturn&&(room!=Location::Galley||!complete()||seen))return false;
         return !complete()||seen||room==Location::Galley||room==Location::Passage||room==Location::Hold;
     }
 };
@@ -86,7 +89,7 @@ inline void restingCrew(Screen& screen,int time){
 
 // SC 105, LS 201 y 202. El clic despierta al personaje incluso si se omite la narración.
 struct PassageScene {
-    enum Stage { Idle, Vapour, Dizzy, Sea, Days, Sleeping, Rising, Awake, Approach, Land };
+    enum Stage { Idle, Vapour, Dizzy, Sea, Days, Sleeping, Rising, Awake, Approach, Land, Ladder };
     using Clock=isla::ScriptClock;
     static constexpr int cycle=Clock::cycles(1);
     // SC 105 consulta el efecto 28 una vez por ciclo. En AD termina
@@ -211,6 +214,10 @@ struct PassageScene {
                 if(text.empty())enter(Idle);
                 break;
             case Awake:if(text.empty())enter(Idle);break;
+            case Ladder:
+                // OC 184 devuelve la pose de reposo tras una cesión.
+                if(tick==cycle){hero.pose=0;enter(Idle);}
+                break;
             default:break;
         }
     }

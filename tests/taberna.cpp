@@ -102,6 +102,14 @@ static void advertisement(Coast& world){
     expect(Line::adventureGame);expect(Line::screens);expect(Line::more);expect(Line::getIt);
     CHECK(state.pages.empty()&&label()==blank);
     CHECK(state.options()[2]==Line::advert);
+    for(int answer:{0,1}){
+        auto branch=state;
+        branch.select(answer);
+        for(int i=0;i<2000&&!branch.pages.empty();++i)branch.step();
+        const auto remaining=branch.options();
+        CHECK(remaining.size()==2&&remaining[0]==(answer?Line::yourself:Line::hat)
+              &&remaining[1]==Line::goodbye);
+    }
     for(bool cancel:{false,true}){
         state={};state.begin(Guest::Vendor,town);
         for(int i=0;i<9;++i)state.step();
@@ -174,10 +182,10 @@ static void portraitTiming(Coast& world){
         if(state.estevanLayer)Town::tile(screen,room,pub::estevan::tiles,897);
         CHECK(std::equal(actual.begin(),actual.end(),screen.pixels.begin()));
     };
-    auto frames=[&](std::initializer_list<int> ids){
+    auto frames=[&](std::initializer_list<int> ids,int resting=0){
         for(int id:ids)for(int t=0;t<3;++t){
             CHECK(state.holding()&&state.options().empty()&&state.pages.current().pose==id);
-            checkFace(id);
+            checkFace(id?id:resting);
             const int duration=state.pages.current().duration;
             state.advance();
             CHECK(state.pages.current().duration==duration);
@@ -204,8 +212,14 @@ static void portraitTiming(Coast& world){
     };
     state.begin(Guest::Mancomb,town);
     frames({0,0,0});line(Line::stranger);frames({838,839,841});
-    idle(0);choose(Line::myName);line(Line::guybrush);frames({837});line(Line::ha,837);
-    idle(837);choose(Line::likeName,837);frames({0});line(Line::notYet);idle(0);
+    idle(841);choose(Line::myName,841);line(Line::guybrush,841);frames({837});line(Line::ha,837);
+    isla::ScriptRandom seed,initial;
+    for(int t=0;t<60;++t)state.step(&seed);
+    CHECK(seed==initial);
+    idle(837);choose(Line::likeName,837);frames({0},841);line(Line::notYet,841);idle(841);
+    state.close();
+    state.begin(Guest::Mancomb,town);
+    checkFace(0);
     state.close();
     state.memory.knowsGovernor=state.memory.knowsRejection=state.memory.heardChuck=true;
     state.begin(Guest::Estevan,town);
@@ -639,10 +653,14 @@ int main(int argc,char** argv){
     CookTalk cook;
     cook.memory=CookTalk::News|CookTalk::Why;
     cook.begin();
-    cook.choose(3,true);
+    ScriptRandom cookRandom;
+    Direction cookFacing=Left;
+    for(int t=0;t<18;++t)cook.step(cookRandom,true,cookFacing);
+    cook.choose(3);
     cook.pages.advance();
+    for(int t=0;t<=12;++t)cook.step(cookRandom,true,cookFacing);
     CHECK(!cook.pages.empty()&&cook.pages.current().text==grog::lines.at("cook0831").front());
-    cook.skip();
+    cook.skip(cookRandom,true,cookFacing);
     CHECK(cook.options().size()==4&&!(cook.memory&CookTalk::Drink));
     session.begin(Guest::Leaders,world.town);turn();
     choose(Line::showSword);choose(Line::showIdol);choose(Line::showGold);

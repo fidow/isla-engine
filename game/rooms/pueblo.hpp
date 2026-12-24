@@ -12,8 +12,9 @@ struct Town {
     Actor gang{street::men,{50,123},Front};
     Actor rodent{street::rat,{72,135},Left};
     bool shipSeen=false,shopOpen=false,checkedClock=false;
-    int ratCount=0;
+    int ratCount=0,ratAge=-1,ratScan=0;
     bool ratHover=false;
+    isla::RoomWalk ratWalk;
     bool onRat(Point p)const{
         if(ratCount>=5)return false;
         for(const auto& obj:street::scene.objects)
@@ -22,9 +23,38 @@ struct Town {
     }
     void startRat(int count){
         ratCount=count;
-        ratHover=true;
+        ratHover=true;ratAge=0;
         rodent.facing=Right;
-        if(count==5)rodent.path.push_back({400,135});
+    }
+    bool ratVisible()const{
+        return ratCount<5||(ratAge>=0&&(ratAge<ScriptClock::cycles(1)||ratWalk.moving(rodent)));
+    }
+    void reactRat(Actor& hero,bool quiet){
+        ++ratAge;
+        // LS 215 vuelve a orientar a la rata tras 4, 6, 8 o 10 cesiones.
+        if(ratCount<5){
+            if(ratAge<ScriptClock::cycles(2+2*ratCount))return;
+            rodent.facing=Left;
+        }else{
+            if(ratAge==ScriptClock::cycles(1)){
+                ratWalk.reset(rodent,street::scene);
+                ratWalk.speed={10,2};
+                ratWalk.go(rodent,street::scene,{400,135});
+            }else if(ratWalk.moving(rodent))ratWalk.step(rodent,street::scene);
+            if(ratAge==ScriptClock::cycles(11))hero.facing=hero.pos.x<gang.pos.x?Right:Left;
+            if(ratVisible())return;
+        }
+        if(quiet){
+            ratAge=-1;
+            // LS 214 observa el final en 003A y cede una vez más en 0043.
+            ratScan=ScriptClock::cycles(2);
+        }
+    }
+    void drawStreetRat(Screen& screen)const{
+        bool running=ratCount==5&&ratAge>=ScriptClock::cycles(1);
+        int age=running?ratAge-ScriptClock::cycles(1):rodent.tick;
+        rodent.renderActions(screen,0,255,0,rodent.costume,0,nullptr,false,
+            running?6:1,0,{},false,Actor::OverlayTime::script(age));
     }
     int clockVisits=0;
     // LS 201. Reloj independiente para no cambiar las rutas de los peatones.

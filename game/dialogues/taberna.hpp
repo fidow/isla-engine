@@ -48,6 +48,7 @@ struct Memory {
 };
 class Session {
     int heldFace=0,menuTick=0;
+    bool mancombBlinked=false;
     static constexpr int silentFrame=-1,clearEstevanLayer=-2;
     static constexpr int cycle=3; // SC 1, seis unidades a 60 Hz por cesión.
     void holdFace(int image,int cycles=1,int cue=silentFrame){
@@ -236,15 +237,18 @@ class Session {
     }
     void sales(Line choice){
         using enum Line;
+        // SC 90, 0134–013E. La opción 123 se ofrece solo en el primer
+        // menú después del anuncio, aunque se responda 120 o 121.
+        memory.calledAd=choice==game;
         switch(choice){
         case yourself:memory.answered=true;say(yes);break;
         case hat:memory.complimented=true;say(yes);break;
         case game:
-            memory.heardPitch=memory.calledAd=true;
+            memory.heardPitch=true;
             pitch(latest,Opening);pitch(adventureGame,Magic);
             pitch(screens,Features);pitch(more,Features);pitch(getIt,Closing);
             break;
-        case advert:memory.calledAd=false;say(sorryAd);break;
+        case advert:say(sorryAd);break;
         default:say(yesAgain);menu=Menu::End;break;
         }
     }
@@ -254,6 +258,7 @@ class Session {
             // del nuevo dibujo. LS 201 termina en su primera instrucción.
             if(pages.current().cue==clearEstevanLayer)estevanLayer=false;
             int image=pages.current().pose;
+            if(guest==Guest::Mancomb&&image==841)mancombBlinked=true;
             heldFace=image==837||image==849?image:0;
         }
         if(guest==Guest::Vendor){
@@ -291,6 +296,7 @@ public:
     void begin(Guest who,Town& town){
         using enum Line;
         dogPan=who==Guest::Dog&&!memory.dogStory;
+        mancombBlinked=false;
         ad={};vendorLoopStart=-1;estevanLayer=false;heldFace=menuTick=0;guest=who;menu=Menu::End;tick=0;quiet=false;pages.clear();
         switch(who){
         case Guest::Leaders:leaders();break;
@@ -377,8 +383,9 @@ public:
     }
     void step(isla::ScriptRandom* random=nullptr){
         ++tick;
-        // SC 88, 89 y 90 sortean una vez por ciclo mientras esperan la elección.
-        if(portrait()&&pages.empty()){
+        // SC 88, 07E3. Al preguntar por el nombre solo cede. Los otros
+        // nueve bucles de SC 88, 89 y 90 sortean una vez por ciclo.
+        if(portrait()&&pages.empty()&&menu!=Menu::Name){
             if(!menuTick&&random)(*random)(2);
             menuTick=(menuTick+1)%cycle;
         }

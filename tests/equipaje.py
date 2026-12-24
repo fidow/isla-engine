@@ -123,6 +123,8 @@ with sync_playwright() as pw:
     click(20,193)
     expect('Páginas',lambda im:not any(rows(im)))
     page.click('#load')
+    # Al salir hacia Cargar puede quedar resaltada la última fila.
+    canvas.hover(position={'x':4,'y':4})
     expect('Lista al cargar',lambda im:rows(im)==arrival)
     for _ in range(20):
         key('q')

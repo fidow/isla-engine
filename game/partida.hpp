@@ -101,7 +101,8 @@ inline std::string saveGame(const Coast& game){
     if(game.heardAbduction&&!game.plunge.hasLetter)out<<" NEWS";
     if(game.reservation.memory&&!game.onIsland())out<<" RESERVE "<<game.reservation.memory;
     if(game.cookTalk.memory&&!game.onIsland())out<<" KITCHEN "<<game.cookTalk.memory;
-    if(!game.onIsland()&&(game.pirates.memory||game.pirates.minutes||game.town.ratCount))
+    // Incluso salir sin preguntar nada consume sorteos durante el menú de LS 216.
+    if(!game.onIsland()&&(game.pirates.visited||game.pirates.memory||game.pirates.minutes||game.town.ratCount))
         out<<" GANG "<<game.pirates.memory<<' '<<game.pirates.minutes<<' '<<game.town.ratCount;
     if(!game.onIsland()&&food.gullSeen&&!food.jumps&&food.place[Kitchen::Fish]==Kitchen::Counter)out<<" GULL";
     if(!game.onIsland()&&food.spicy)out<<" SPICE";
@@ -608,14 +609,6 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             game->churchOpen=flag=="CHURCH_OPEN";
         }else return {};
     }
-    if(version>=8){
-        // Los retratos de la taberna (incluido el vendedor sin elegir nada),
-        // las velas y SC 24 pueden avanzar el generador antes de la clase.
-        const auto& g=game->training;
-        if(!g.record.valid(g.trained,m.met||v.visited||v.met||h.met||game->road.visits>0||
-                           cell.idol||g.knocked||game->churchVisited||game->town.shipSeen||
-                           room==int(Location::Bar)||room==int(Location::Kitchen)))return {};
-    }
     in>>std::ws;
     if(!onIsland&&!in.eof()&&in.peek()=='N'){
         std::string flag;
@@ -647,6 +640,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(!(in>>flag))return {};
         if(flag=="GANG"){
             auto& group=game->pirates;
+            group.visited=true;
             auto& rat=game->town.ratCount;
             if(!(in>>group.memory>>group.minutes>>rat)||group.memory<0||group.memory>127
                ||rat<0||rat>5||(group.minutes&&!(group.memory&StreetPirates::Maps)))return {};
@@ -659,6 +653,14 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             kitchen.gullSeen=true;
             in>>std::ws;
         }
+    }
+    if(version>=8){
+        // Los retratos de la taberna (incluido el vendedor sin elegir nada),
+        // las velas, SC 24 y LS 216 pueden sortear antes de la clase.
+        const auto& g=game->training;
+        if(!g.record.valid(g.trained,m.met||v.visited||v.met||h.met||game->road.visits>0||
+                           cell.idol||g.knocked||game->pirates.visited||game->churchVisited||game->town.shipSeen||
+                           room==int(Location::Bar)||room==int(Location::Kitchen)))return {};
     }
     if(!onIsland&&!in.eof()&&in.peek()=='S'){
         std::string flag;

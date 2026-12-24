@@ -15,7 +15,11 @@ SC 22, 031F, define el verbo 62 centrado en (160,160), tinta 10. Su texto se edi
 
 ## Evidencia de R85
 
-LS 201 alterna 857 y 854 durante dos cesiones cada uno. No se encontró una llamada directa en SC 90 ni en la entrada de la sala. Se ha retirado la animación periódica que antes se mostraba durante toda la charla. La rutina queda pendiente de localizar una activación indirecta o confirmar su inactividad. Los recursos siguen disponibles.
+**Comparación directa.** [La sonda de los tres retratos](activaciones_retratos.py) ejecuta SC 90 a partir de 000B, justo después de la carga de la sala. El guion instala SC 14, que recibe las opciones del jugador. El planificador de la copia local resuelve las llamadas anidadas a SC 17, SC 32 y los guiones locales del propio bloque de sala. Se recorren 27 secuencias de respuestas desde la primera visita hasta la despedida. Las 22 que contienen la oferta se repiten con Esc en 0219 y en 033A. En esas 71 ejecuciones no se inicia LS 201 ni se escribe en la entrada de 854 o 857 en el directorio de objetos.
+
+**Control de la medida.** Al insertar expresamente LS 201 en una ranura del planificador, la misma sonda detecta 21 dibujos de 857 y 854, alternos cada dos ciclos. F8 permite hacer esta prueba en el motor. Los dos objetos son negros y contienen los mismos 1.152 índices. Por eso se observa el identificador de cada escritura, además de la imagen. Se preparan las entradas de SC 14 y la duración de los mensajes, sin teclado físico ni otros guiones de la partida en segundo plano. La conclusión sobre LS 201 se circunscribe a estas rutas.
+
+**Discrepancia corregida.** En 0134–013E se marca el bit 504 al ofrecer «Vaya publicidad más obvia». La opción 123 solo se ofrece en el menú inmediato a la presentación del producto. Si el jugador elige en su lugar la 120 o la 121, el siguiente menú ya no contiene la 123. Isla Engine la conservaba hasta pulsarla. [La prueba nativa](../tests/taberna.cpp) comprueba las dos elecciones alternativas y el caso de aceptar la réplica.
 
 [La sonda](ordenes_dos.py) comprueba las tres rutas de 03DA según la señal de anulación y la presencia de LS 202, además de los dos intervalos del rótulo. El motor permite retirar la segunda frase con un clic rápido pero espera hasta el paso 18 para presentar la siguiente. Esc durante ese intervalo inicia la oferta adicional y enciende el rótulo seis pasos después. Si ya está activo respeta su fase. [El informe de la taberna](fidelidad/taberna.md) explica qué se ha ejecutado y qué no se ha podido confirmar.
 

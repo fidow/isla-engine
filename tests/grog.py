@@ -62,14 +62,15 @@ with sync_playwright() as pw:
     def talk_to_cook():
         box=canvas.bounding_box()
         canvas.click(button='right',position={'x':108.5*box['width']/320,'y':100.5*box['height']/200})
-        page.wait_for_timeout(700)
+        page.wait_for_timeout(1150)
     talk_to_cook()
     snap('cocinero-piratas')
-    click(30,185)
+    click(30,157)
     page.wait_for_timeout(200)
-    press('Escape')
-    press('Escape')
+    press('Escape')  # Terminar la pregunta y llegar al comienzo del relato.
+    press('Escape')  # 01DB remite al consejo de 0393.
     snap('cocinero-consejo')
+    press('Escape')
     press('2')
     press('Escape')
     press('2')
