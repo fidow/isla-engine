@@ -433,7 +433,7 @@ struct Landing {
             where=Location::Jungle;
             hero.pos=nearest(jungle::scene.map,{115+hero.pos.x/10,150-hero.pos.x/24}).point;
             hero.facing=Back;
-            if(visit.fed<5){visit.following=false;GroveVisit::mapWalk(visit.tiny,{151,126});}
+            if(visit.fed<5)visit.returnToTree();
         }else{
             for(auto& obj:beach::scene.objects)if(obj.id==id)hero.facing=Direction(obj.facing);
             if(id==278&&bunch==Bunch::OnSand&&order==Verb::Take){
@@ -548,6 +548,7 @@ struct Landing {
                     if(gap.step(hero,text)){
                         selectedItem=pending=0;order=Verb::Walk;
                         where=Location::Jungle;
+                        if(visit.fed<5)visit.returnToTree();
                     }else if(ink&&!gap.busy()){
                         if(text.empty()&&gap.target)refusal(text,Verb::Use);
                         selectedItem=0;

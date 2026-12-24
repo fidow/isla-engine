@@ -557,8 +557,8 @@ class Coast : public Mirador {
                 break;
             case 267:
                 if(verb==Talk){
-                    int reply=(mutiny.flags&departure::Mutiny::Arrival)?town.random(5):0;
-                    mutiny.talk(stew.seen,supplies.paper,talk.pages,reply);
+                    hero.facing=Right;
+                    mutiny.talk(stew.seen,talk.pages);
                 }else if(verb==Look)mutiny.look(talk.pages);
                 else if(verb==Push||verb==Pull){
                     narrateShip("crewPush");
@@ -631,10 +631,7 @@ class Coast : public Mirador {
                 break;
             case 87:
                 if(verb==Look)narrateShip("metal");
-                if(verb==Take||verb==Open){
-                    supplies.carryingBox=true;
-                    hero.walk(room().map,{156,123});
-                }
+                if(verb==Take||verb==Open)supplies.startCarrying(hero);
                 break;
             case 83:
                 if(verb==Open||verb==Close)supplies.open=verb==Open;
@@ -3055,6 +3052,7 @@ public:
         supplies.reading=false;supplies.recipeBlack=0;
     }
     void handleKey(char code){
+        if(mutiny.staging())return;
         if(dockPasser.active())return;
         if(crossing.busy())return;
         // SC 63 delega el teclado a SC 4. Las teclas del inventario
@@ -3205,6 +3203,7 @@ public:
     }
     void skip(){trackInventory([&]{handleSkip();});}
     void handleSkip(){
+        if(mutiny.staging()){talk.pages.advance();return;}
         if(dockPasser.active())return;
         if(readingDocument()){closeDocument();return;}
         if(shop.door.active()||(location==Location::Fortune&&voodoo.locked()))return;
@@ -3294,6 +3293,7 @@ public:
         if(!pending&&!landing.pending)actions.issued.clear();
     }
     void handleClick(Point p,bool secondary){
+        if(mutiny.staging()){talk.pages.advance();return;}
         if(dockPasser.active())return;
         if(readingDocument()){closeDocument();return;}
         if(shop.door.active()||(location==Location::Fortune&&voodoo.locked()))return;
@@ -3800,6 +3800,10 @@ public:
         if(location==Location::Street&&voodoo.streetClose&&!--voodoo.streetClose)
             setDoor(town.shopOpen,false);
         if(location==Location::Deck&&stepCannon())return;
+        if(mutiny.staging()){
+            mutiny.step(talk.pages,screen.camera,training.record.scriptRandom);
+            return;
+        }
         if(location==Location::Store){
             bool asking=pending&&pending->id==408&&pendingAction==Verb::Talk;
             shop.browseStep(!talk.pages.empty()||(pending&&!asking)||shop.door.active());
@@ -3924,11 +3928,7 @@ public:
             return;
         }
         if(supplies.carryingBox){
-            hero.step(2,1);
-            if(hero.path.empty()){
-                supplies.carryingBox=false;supplies.moved=true;
-                hero.facing=Front;narrateShip("jewels");
-            }
+            if(supplies.carryStep(hero))narrateShip("jewels");
             return;
         }
         if(cabin.arrival){
@@ -4281,6 +4281,7 @@ public:
             if(yard.busy())order.add(Stan,yard.stan.pos.y);
         }else if(location==Location::Jail){
             if(prison.outsideCell())order.add(Otis,prison.prisoner.pos.y);
+            if(prison.ratOutside())order.add(Rat,prison.neighbour.pos.y);
         }else if(attendant)order.add(Attendant,highArch.attendant.pos.y);
         else town.traffic.collect(order);
         if(location==Location::Street){
@@ -4299,6 +4300,7 @@ public:
             else if(location==Location::Store&&id==Shopkeeper)shop.drawKeeper(screen);
             else if(location==Location::Shipyard&&id==Stan)yard.drawStan(screen);
             else if(location==Location::Jail&&id==Otis)prison.drawFreed(screen);
+            else if(location==Location::Jail&&id==Rat)prison.drawRat(screen);
             else if(id==Rat)town.rodent.render(screen,0,255,false);
             else if(id==Citizen)town.citizen.render(screen,0,255,false);
             else if(id==Gang)town.gang.render(screen,0,255,false);
@@ -4396,7 +4398,8 @@ public:
         }else if(location==Location::Deck){
             if(cabin.door)screen.tile(departure::deck::img261,{88,32},0);
             if(!stew.seen)screen.tile(departure::deck::img263,{304,32},0);
-            departure::restingCrew(screen,hero.tick);
+            if(mutiny.staging())mutiny.draw(screen);
+            else departure::restingCrew(screen,hero.tick);
             int age=supplies.fuseAge();
             int fuseFrame=!supplies.fuse?-1:!age?0:age<=departure::CannonTiming::spark?1:2;
             departure::drawCannon(screen,fuseFrame,supplies.blast,supplies.launch,age-1);
@@ -4507,7 +4510,8 @@ public:
                 giving.render(screen,0,scale,area.depth);
             }else if(location==Location::Jail&&prison.pouring())prison.drawPour(screen,hero,scale);
             else if(supplies.launch>0){} // El traje 80 sustituye al protagonista.
-            else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,&departure::carrying);
+            else if(supplies.carryingBox)hero.render(screen,0,scale,area.depth,false,
+                &departure::carrying,supplies.carryPose(),0,supplies.carryAge());
             else hero.render(screen,0,scale,pole.phase==shore::Pole::Phase::Ground?area.depth:0,egoTalking);
         };
         if(location==Location::Bar||location==Location::Kitchen||location==Location::Store||
@@ -4536,7 +4540,7 @@ public:
                 hero.pos.x-screen.camera+(13*n)%21-10,hero.pos.y-60+(17*n)%21,15);
             return;
         }
-        drawPanel();
+        if(!mutiny.staging())drawPanel();
         if(location==Location::Bridge&&toll.shout)
             screen.speech(bridge::lines.at(bridge::Cue::none).front(),135,65,2);
         if(!toll.pages.empty()){

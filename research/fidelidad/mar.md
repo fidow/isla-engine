@@ -10,6 +10,9 @@ Desde la raíz, sustituir las rutas de los ejecutables por las del equipo. Las s
 $bin = 'build/isla-windows-x64/Release'
 python -B research/ordenes_barco.py
 python -B research/reloj_barco.py "$bin/prueba_sopa.exe"
+python -B research/gestos_barco.py "$bin/prueba_sopa.exe"
+python -B research/camarote_vga.py "$bin/prueba_sopa.exe"
+python -B research/pergamino.py --vga
 python -B research/primer_plano_meathook.py "$bin/prueba_debug.exe"
 python -B research/reloj_postes.py
 python -B research/cable.py
@@ -85,6 +88,14 @@ Las posiciones de tinta y sus índices coinciden en los 28.226 píxeles escritos
 **Imágenes de inventario.** Los siete recursos 80, 91, 92, 904 de LF 7, 108 de LF 8 y 175 y 951 de LF 14 son de 8 × 8, tienen estado inicial cero y aproximación (0,0). [Órdenes](../ordenes_barco.py) prueba los 64 píxeles de cada rectángulo en `findObject`. Los cuatro de LF 7 devuelven 0. En (0,16) el de LF 8 devuelve 108 y los dos de LF 14 devuelven 951. Los cinco objetos restantes tienen la clase 24 de inicio. El rastreo de `setState` y `drawObject` omitía los estados que activa `pickupObject` por sí mismo. La [sonda de recogidas](sueltos.md#recogidas) comprueba cuáles persisten. Los objetos 80, 92 y 108 vuelven a cero. Las imágenes 175 y 951 se superponen al fondo sin modificarlo.
 
 **Acceso corregido.** Antes de recogerlos, el buen vino y la masa en llamas responden incluso en el rectángulo sin dibujo de x 0–7, y 16–23. Se encadenan la selección de SC 23, la orden de SC 4 y el despacho de SC 2 hasta 039A, usando la entrada de verbo del bloque OC. Con el actor en el punto proyectado, el destino es (100,123) en bodega y (46,135) en cocina y la distancia es cero. Se prueban Mirar, Abrir y Cerrar para el vino y Mirar para la masa. Usar espera complemento y rechaza el segundo objeto del escenario en 0272 salvo si procede una recogida previa, como con la cuerda. Al ejecutar 7AB9–7AC8 de la recogida se activa la clase 24 y desaparece la selección en los 64 puntos. [checkForwarding](../../tests/sopa.cpp) reproduce los clics, la llegada y los textos sin anticipar la adquisición. La sonda aísla el despacho del objeto, sin medir el tiempo del camino en la copia original.
+
+### Traslado del baúl y llegada en cubierta
+
+**Corregido.** [Gestos del barco](../gestos_barco.py) ejecuta las esperas de OC 87, la carga de las capas del traje 67 y la marcha original de (268,130) a (156,123). En 003F se activa la pose 10. En el paso 6 se retira la imagen del baúl en el armario y en el 12 comienza el traslado. En el paso 51 Guybrush alcanza el destino. En el 54 mira al frente, en el 60 comienza la pose 11 y en el 84 reaparece el traje habitual. Se ha sustituido la marcha uniforme por el paso a través de los bordes de las zonas 0, 10 y 1. La última aproximación recorre (176,128), (168,126) y (160,124) antes del destino.
+
+La traza `--baul` de [sopa](../../tests/sopa.cpp) coincide en las 28 muestras de posición, orientación y celda. La prueba verifica además la sustitución del hueco, la frase final y el bloqueo de guardado hasta que acaba el traslado. La sonda combina tres mediciones aisladas del original. No incluye una grabación continua desde el clic de aproximación al armario. La misma herramienta verifica [la cámara, los tres gestos de cubierta, las ramas de Usar y el sorteo al repetir la conversación](../motin.md#comparación-de-ls-204-y-oc-267).
+
+**Coincidente.** [Pergamino](../pergamino.py) ejecuta las órdenes de impresión de EN 84 en la copia original. Coinciden los 4 082 píxeles de texto y los tres orígenes impares de la composición. Se cotejaron también las capturas `barco-receta` y `editor-receta`, con cero diferencias en 256 000 y 64 000 píxeles respectivamente.
 
 ### Camarote tras registrar el baúl
 

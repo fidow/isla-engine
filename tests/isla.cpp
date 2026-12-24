@@ -10,6 +10,7 @@ using namespace lookout;
 
 #include "entregas_isla.hpp"
 #include "temblor.hpp"
+#include "mapa_mono.hpp"
 
 static void walk(Coast& game,Point target,Location expected,int steps=560){
     game.click(target);
@@ -1953,6 +1954,7 @@ static void cuartoActo(){
     for(int roomId:{59,43,32,83})std::cout<<Finale::venue(roomId).camera()<<'\n';
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--mapa-mono"){checkTinySave();monkeyMapSave();checkMonkeyRoutes(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--temblor"){checkIslandShake(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--entregas-isla"){checkIslandGifts();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--prologo-vga"){prologueTrace();return 0;}
@@ -1966,6 +1968,8 @@ int main(int argc,char** argv){
     monkeyFeeding(false);
     monkeyClimb(false);
     monkeyMapSave();
+    checkTinySave();
+    checkMonkeyRoutes(false);
     islandRandom(false);
     villageGestures(false);
     villageEntries(false);

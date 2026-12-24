@@ -118,7 +118,7 @@ class Clock:
             if pc == 0x3f:
                 local = 0x6240+34*slot
                 self.barks.append((self.tick, self.word(local), self.word(local+2), self.word(local+6)))
-        if op == 0x2b and (self.room, n) in ((36, 202), (42, 207)):
+        if op == 0x2b and (self.room, n) in ((31, 204), (36, 202), (42, 207)):
             return
         if n == 200 and self.room == 78 and pc == 5:
             return
@@ -479,7 +479,31 @@ def layers(room, number, facing, commands):
             yield 'traje', number, pose, *(n for pair in previous for n in pair)
 
 
+def dog_notice():
+    from objetos_sueltos import Room, script
+    emit, hide = script(36, 'LS_0201'), script(36, 'LS_0203')
+    # Tres ternas de prueba distintas. Se observa la pila al llamar a SC 4
+    # para comprobar que llegan los tres argumentos en el mismo orden.
+    for args in ((1, 110, 1), (2, 473, 2), (4, 111, 0)):
+        vm = Room(36)
+        require(vm.dispatch(emit, 0xc2) == 0xc9 and vm.state(476) == 31, 'dibujar aviso')
+        require(vm.dispatch(emit, 0x1a8) == 0x1ad and vm.word(0x7770) == 203, 'instalar LS 203')
+        page = vm.draw()
+        require(vm.orders == [476] and page[0] != vm.back[0], 'aviso visible')
+        vm.cpu.mem_write(vm.ds+0x6240, pack('<HHH', *args))
+        vm.cpu.mem_write(vm.ds+0x6000, b'\0')
+        vm.put(0x60ca, 203)
+        vm.cpu.reg_write(UC_X86_REG_SS, vm.ds >> 4)
+        require(vm.dispatch(hide, 0) == 5 and vm.dispatch(hide, 5) == 9, 'quitar aviso')
+        require(vm.dispatch(hide, 9, 0x778b) == 21, 'llamar al controlador')
+        sp = vm.cpu.reg_read(UC_X86_REG_SP)
+        require(vm.word(0x7770) == vm.word(sp) == 4, 'restaurar SC 4')
+        require(tuple(vm.word(vm.word(sp+6)+2*i) for i in range(3)) == args, 'reenviar evento')
+        require(vm.state(476) == 15 and vm.draw() == vm.back, 'restaurar fondo y máscaras')
+
+
 def dogs_and_pouring():
+    dog_notice()
     dog = interval(36, 'LS_0201', 0x15, 0x62, 61)
     require([dog.at(201, pc)[0] for pc in (0x29, 0x4d, 0x54, 0x5b)] == [6, 18, 29, 40],
             'carne, comida y masticación')
@@ -685,6 +709,139 @@ def corridor():
             require(unpack_from('<H', bx, 7+20*zone+18)[0] == 32768, ('SA Otis', zone))
             samples.extend((px, py, direction, zone, scale[py], bx[7+20*zone+16]))
         yield 'salida', *samples
+    yield from rat_cycles(bx, scale)
+    yield from otis_cycles(scale)
+
+
+def jail_actor(actor, x, y, facing, scale, entering=False):
+    from marcha_pueblo import machine
+    vm, _ = machine(31, x, y, 0, facing)
+    cpu = vm.cpu
+    cpu.mem_write(DS+0x6000, b'\xff')
+    cpu.mem_write(DS+0x7704, pack('<HH', 0, 0x4000))
+    if entering:
+        cpu.mem_write(DS+0x5be8, b'\0')
+    cpu.mem_write(0x43006, scale)
+
+    def dispatch(code):
+        # La primera ranura toma el papel del actor 2 o 4. Las órdenes
+        # para VAR_EGO se ejecutan sin sustituir el byte del actor.
+        if actor != 1:
+            require(code[1] == actor, ('actor de la cárcel', code.hex()))
+            code = code[:1]+b'\1'+code[2:]
+        cpu.mem_write(0x40000, code)
+        cpu.mem_write(DS+0x6f5a, pack('<HH', 0, 0x4000))
+        cpu.mem_write(DS+0x2e92, b'\1')
+        cpu.reg_write(UC_X86_REG_SP, 0xf000)
+        vm.run(0x64fe, 0x652a, limit=50000)
+        require(vm.read(0x6f58) == len(code), ('orden de la cárcel', code.hex()))
+    return vm, dispatch
+
+
+def otis_cycles(scale):
+    from capas_marcha import prepare_costume
+    from marcha import advance, order
+    from objetos_sueltos import script
+    sc, ls = script(31, 'SC_0067'), script(31, 'LS_0208')
+    patrol, init = script(31, 'LS_0200'), script(31, 'LS_0201')
+    vm, dispatch = jail_actor(4, 21, 122, 0, scale, entering=True)
+    for start, end in ((0, 4), (4, 11), (11, 0x14)):
+        dispatch(init[start:end])
+    prepare_costume(vm, 13, 0)
+    for start, end in ((0x36, 0x40), (0x40, 0x43), (0x43, 0x49)):
+        dispatch(init[start:end])
+
+    def sample(path):
+        return 'otis', *(n for px, py, face, zone, flags in path for n in (px, py, face, int(flags == 4)))
+
+    for code in (patrol[10:16], patrol[19:25]):
+        dispatch(code)
+        yield sample(advance(vm))
+    dispatch(sc[0x7f:0x85])
+    advance(vm)
+    dispatch(sc[0x1ba:0x1c1])
+    dispatch(sc[0x1cb:0x1d1])
+    yield sample(advance(vm))
+    dispatch(sc[0x1ef:0x1f6])
+    dispatch(sc[0x1f6:0x1fc])
+    for start, turn in ((0x204, 0x217), (0x23a, 0x243)):
+        dispatch(sc[start:start+6])
+        path = advance(vm)
+        # Al reanudarse WaitForActor se ordena el giro sin una cesión entre
+        # ambos. El último punto ya tiene la marca 4 al finalizar el guion.
+        dispatch(sc[turn:turn+3])
+        path[-1] = (*path[-1][:4], vm.cpu.mem_read(DS+0x4dcf, 1)[0])
+        yield sample(path)
+        yield sample(advance(vm))
+    dispatch(sc[0x254:0x257])
+    yield sample(advance(vm))
+    # Sin promesa se retoma la despedida en 150,136 mirando a la izquierda.
+    # encounters() comprueba el destino 170,136 de LS 208 en 0182.
+    vm, dispatch = jail_actor(4, 150, 136, 0, scale)
+    prepare_costume(vm, 13, 0)
+    yield sample(order(vm, 170, 136))
+    dispatch(ls[0x19f:0x1a2])
+    yield sample(advance(vm))
+    for code, facing in ((sc[0x210:0x214], 2), (sc[0x2bd:0x2c1], 1),
+                         (sc[0x323:0x327], 1), (sc[0x3b5:0x3b9], 0),
+                         (ls[0x240:0x244], 1), (ls[0x24b:0x24f], 0),
+                         (ls[0x253:0x257], 1), (ls[0x289:0x28d], 2)):
+        vm, dispatch = jail_actor(1, 125, 136, facing, scale)
+        dispatch(code)
+        path = advance(vm)
+        yield 'giro', *(n for _, _, face, _, flags in path for n in (face, int(flags == 4)))
+
+
+def rat_cycles(bx, scale):
+    from capas_marcha import prepare_costume
+    from marcha import advance, order
+    from objetos_sueltos import script
+    from struct import unpack_from
+
+    sc = script(31, 'SC_0067')
+    rat = script(31, 'LS_0205')
+    patrol = script(31, 'LS_0204')
+    spray = script(31, 'LS_0206')
+    x, y, facing = unpack_from('<hhB', script(31, 'OC_0413'), 13)
+    for start, end, duration in ((0x327, 0x337, 6), (0x337, 0x33f, 0), (0x348, 0x356, 4),
+                                 (0x3cf, 0x3d3, 11), (0x3d3, 0x3da, 11), (0x3ef, 0x3ff, 3)):
+        interval(31, 'SC_0067', start, end, duration)
+    for value in range(25, 151):
+        c = Clock(31, 'LS_0204', 0x44)
+        c.w(0x6240+34, value)
+        require(c.until([(204, 0x47)]) == value//6+1, ('reposo de la rata', value))
+    for sprayed in (False, True):
+        vm, dispatch = jail_actor(2, 126, 112, 0, scale, entering=True)
+
+        dispatch(rat[:8])
+        prepare_costume(vm, 42, 0)
+        for start, end in ((8, 0x12), (0x12, 0x15), (0x15, 0x1b), (0x1b, 0x1e)):
+            dispatch(rat[start:end])
+        dispatch(patrol[0x2b:0x31])
+        outward = advance(vm)
+        if sprayed:
+            dispatch(spray[7:15])
+        dispatch(sc[0x337:0x33d])
+        back = advance(vm)
+        dispatch(sc[0x3a5:0x3ac])
+        dispatch(sc[0x3ac:0x3b2])
+        door = advance(vm)
+        require(tuple(map(len, (outward, back, door))) == (6, 4 if sprayed else 5, 7),
+                'tramos de la rata')
+        for path in (outward, back, door):
+            yield 'rata', *(value for point in path for value in point[:3])
+        for start, end in ((0x3b9, 0x3bc), (0x3bc, 0x3c3), (0x3c3, 0x3c9), (0x3d3, 0x3d6)):
+            dispatch(sc[start:end])
+        turn = advance(vm)
+        dispatch(sc[0x3da:0x3df])
+        exit_path = order(vm, x, y, arrival=facing & 3)
+        require((len(turn), len(exit_path)) == (3, 14 if sprayed else 17), 'salida de la rata')
+        for path in (turn, exit_path):
+            samples = []
+            for px, py, direction, zone, _ in path:
+                require(unpack_from('<H', bx, 7+20*zone+18)[0] == 32768, ('SA rata', zone))
+                samples.extend((px, py, direction, zone, scale[py], bx[7+20*zone+16]))
+            yield 'rata', *samples
 
 
 def hall_cycles():
@@ -805,7 +962,7 @@ def main():
     encounters()
     trace = [*captions(), *candles(), *doors(), *air(), *dogs_and_pouring(),
              *palettes(), *draw_order(), *walk_cycles(), *corridor(), *hall_cycles(), *torches_and_idle()]
-    require(len(trace) == 457, ('registros', len(trace)))
+    require(len(trace) == 485, ('registros', len(trace)))
     if args.comparar:
         out = subprocess.check_output([args.comparar, '--reloj-pueblo'], text=True)
         actual = out.splitlines()

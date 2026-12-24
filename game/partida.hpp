@@ -6,6 +6,7 @@
 namespace lookout {
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
+    if(game.mutiny.staging())return {};
     if(game.location==Location::Lookout&&game.lookoutMoving())return {};
     if(game.location==Location::Dock&&game.dockPath.approach.turnTicks)return {};
     if(game.dockPasser.active()||game.housePath.moving()||game.visitAtHouse.active()||game.pirates.active()||game.ratBusy()||game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.supplies.burning||game.voyage.active()||game.cabin.arrival||game.yard.busy()||game.yard.locked()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
@@ -120,9 +121,11 @@ inline std::string saveGame(const Coast& game){
         out<<" MONO "<<m.extra<<' '<<m.fed<<' '<<m.entrance.x<<' '<<m.entrance.y
            <<' '<<m.variant<<' '<<m.ape.pos.x<<' '<<m.ape.pos.y<<' '<<m.tiny.pos.x<<' '<<m.tiny.pos.y;
         auto& gap=game.landing.gap;
-        if(game.location==Location::Jungle&&m.fed<5&&!m.following&&(m.pause||!m.tiny.path.empty())){
+        if(game.location==Location::Jungle&&m.fed<5&&!m.following&&(m.pause||!m.tiny.path.empty()||m.tiny.facing!=Right)){
             out<<" ROAM "<<m.pause<<' '<<int(m.tiny.facing)<<' '<<m.tiny.path.size();
             for(auto p:m.tiny.path)out<<' '<<p.x<<' '<<p.y;
+            if(m.tinyElapsed>=0&&!m.tiny.path.empty())
+                out<<" TINYWALK "<<m.tinyStart.x<<' '<<m.tinyStart.y<<' '<<int(m.tinyFacing)<<' '<<m.tinyElapsed;
         }
         if(m.delivered)out<<" GIVEN "<<m.delivered;
         if(m.following&&m.fed<5)out<<" FOLLOW 1";
@@ -772,6 +775,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 m.tiny.path.push_back(p);
             }
             in>>std::ws;
+            if(!in.eof()&&in.peek()=='T'){
+                Point start;int direction,ticks;
+                if(!(in>>tag>>start.x>>start.y>>direction>>ticks)||tag!="TINYWALK"||direction<0||direction>3
+                   ||!valid(departure::jungle::scene,start)||!m.replayTiny(start,Direction(direction),ticks))return {};
+                in>>std::ws;
+            }
         }
         if(!in.eof()&&data.compare(size_t(in.tellg()),6,"GIVEN ")==0){
             if(!(in>>tag>>m.delivered)||!m.delivered||m.delivered>31)return {};

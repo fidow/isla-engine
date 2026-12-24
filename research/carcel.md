@@ -98,9 +98,9 @@ El directorio 0O de `000.LFL` contiene las máscaras iniciales de clases. Los ob
 
 ### Alcance del motor
 
-En `game/rooms/carcel.hpp`, `patrol` y `repel` gestionan el paseo y la retirada. La marca opcional `SPRAY` conserva la retirada al cargar una partida de la cárcel mientras la rata sigue presa. Volver a entrar desde otra sala reinicia el paseo. La selección de destinos usa un generador propio y las demoras se cuentan en pasos del motor.
+En `game/rooms/carcel.hpp`, `patrol` y `repel` gestionan el paseo y la retirada. La marca opcional `SPRAY` conserva la retirada al cargar una partida de la cárcel mientras la rata sigue presa. Volver a entrar desde otra sala reinicia el paseo. La selección de destinos usa un generador local. Los retardos de LS 204, de 25 a 150 unidades, vencen después de dividir por seis, truncar y añadir un ciclo. Cada ciclo ocupa tres pasos del motor.
 
-`advanceRat` muestra 422 tras la corrosión, cambia a 415 y 423 mientras la rata cruza la puerta y recupera 422 al cerrar. Reproduce los efectos 47, 2 y 3. El motor decide el resultado al aceptar el grog y retira la jarra al verterlo. Quedan por contrastar la duración real de los giros y los movimientos simultáneos en DOS.
+`advanceRat` muestra 422 tras la corrosión, cambia a 415 y 423 mientras la rata cruza la puerta y recupera 422 al cerrar. Reproduce los efectos 47, 2 y 3. El motor decide el resultado al aceptar el grog y retira la jarra al verterlo. La [comparación de la cárcel](fidelidad/pueblo.md#callejón-y-cárcel) confirma el arranque simultáneo en 0337 y 033F, las dos esperas de once ciclos, los tres ciclos del giro y las dos velocidades de salida. Incluye la marcha de Otis, sus giros en ambas despedidas y el alcance de la medición por actor.
 
 ### Intervalo de corrosión de SC 67
 

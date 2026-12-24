@@ -20,7 +20,8 @@ def timeline(room, name, start, stop, *, keep=(), skip=None, cycles=300, param=0
     la dirección indicada. La ejecución acaba antes de despachar stop.
     """
     cpu, records, run, word, _ = message_clock()
-    code = records[room, name][2][7 if name.startswith('LS_') else 6:]
+    start_byte = {'LS':7, 'SC':6, 'OC':0}[name[:2]]
+    code = records[room, name][2][start_byte:]
     cpu.mem_write(0x40000, code)
     skip = skip or {}
     events = []

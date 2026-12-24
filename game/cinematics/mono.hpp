@@ -105,6 +105,37 @@ struct GroveVisit {
     bool onMap(Point p,const Actor& hero)const{
         return distance(p,tiny.pos)<=4||(distance(p,hero.pos)<=2&&distance(hero.pos,tiny.pos)<4);
     }
+    // Sala 2. LS 200 y 202 esperan a que termine el trayecto a velocidad (1,1).
+    isla::RoomWalk tinyWalk;
+    Point tinyStart{};
+    Direction tinyFacing=Right;
+    int tinyElapsed=-1;
+    void walkTiny(Point goal){
+        tinyStart=tiny.pos;tinyFacing=tiny.facing;
+        tinyWalk.speed={1,1};
+        tinyWalk.reset(tiny,jungle::scene);
+        tinyWalk.go(tiny,jungle::scene,goal);
+        tinyElapsed=tiny.path.empty()?-1:0;
+    }
+    void moveTiny(){
+        if(tinyElapsed<0){tiny.stepGrid(1);return;} // ROAM de una partida anterior.
+        tinyWalk.step(tiny,jungle::scene);
+        if(tiny.path.empty())tinyElapsed=-1;
+        else ++tinyElapsed;
+    }
+    bool replayTiny(Point start,Direction facing,int elapsed){
+        if(elapsed<0||elapsed>4096||tiny.path.empty())return false;
+        auto stored=tiny;
+        tiny.pos=start;tiny.facing=facing;
+        walkTiny(stored.path.back());
+        for(int i=0;i<elapsed;++i)moveTiny();
+        return tinyElapsed==elapsed&&tiny.path==stored.path&&tiny.facing==stored.facing
+            &&tiny.pos==stored.pos;
+    }
+    void returnToTree(){
+        following=false;pause=0;
+        walkTiny({151,126});
+    }
     // Al cruzar una arista compartida en el mapa, ir al extremo de la
     // arista puede suponer un rodeo de media isla para avanzar un píxel.
     static void mapWalk(Actor& actor,Point goal){
@@ -123,22 +154,23 @@ struct GroveVisit {
         actor.path={destination};
     }
     template<class Draw> void mapStep(const Actor& hero,int speed,Draw random){
-        if(following&&fed<5&&outsideTrail()){
-            following=false;mapWalk(tiny,{151,126});
-        }
+        if(following&&fed<5&&outsideTrail())returnToTree();
         if(fed==5||following){
             if(distance(hero.pos,tiny.pos)>4&&(tiny.path.empty()||tiny.path.back()!=hero.pos))mapWalk(tiny,hero.pos);
             if(distance(hero.pos,tiny.pos)<=2)tiny.path.clear();
-        }else if(tiny.path.empty()){
+            tiny.stepGrid(speed);
+            return;
+        }
+        if(tiny.path.empty()){
             // LS 200 de la sala 2 espera al actor antes de sortear la demora.
             if(pause<0)pause=isla::ScriptClock::delay(40+random(31))-1;
             else if(pause>0)--pause;
             else{
-                mapWalk(tiny,{149+random(5),124+random(5)});
+                walkTiny({149+random(5),124+random(5)});
                 pause=-1;
             }
         }
-        tiny.stepGrid(following||fed==5?speed:1);
+        moveTiny();
     }
     void enter(Actor& hero,bool alternate){
         entrance=hero.pos;
@@ -151,8 +183,8 @@ struct GroveVisit {
     }
     void leave(Actor& hero){
         hero.pos=entrance;hero.facing=Front;
-        tiny.pos=trailStart();tiny.path.clear();
-        if(!following&&fed<5)mapWalk(tiny,{151,126});
+        tiny.pos=trailStart();tiny.path.clear();tiny.walkFrame=tinyElapsed=-1;
+        if(!following&&fed<5)returnToTree();
         pause=0;offer=None;motion=Roam;
     }
     static constexpr int climbTicks=isla::ScriptClock::cycles(32);

@@ -11,6 +11,21 @@ struct Mutiny {
     static constexpr unsigned allTopics=Weather|Mutineers|Help|Map;
     unsigned flags=0;
     bool choosing=false,followup=false,firstVisit=false;
+    enum Scene { Idle, Greeting, Pan, Announcement, Chair, Return, Repeat };
+    Scene scene=Idle;
+    int elapsed=0;
+    bool staging()const{return scene!=Idle;}
+    // LS 204, 002B–00E4. La cámara recibe el centro y la pantalla
+    // conserva el borde izquierdo. La llegada del actor 1 está en x=114.
+    static constexpr int center=264,edge=center-160;
+    static constexpr int firstPan=ScriptClock::cycles(3);
+    static constexpr int panTime=ScriptClock::cycles(edge/8);
+    static constexpr int rise5=ScriptClock::delay(45);
+    static constexpr int rise4=rise5+ScriptClock::delay(30);
+    static constexpr int lower8=rise4+ScriptClock::delay(120);
+    static constexpr int lower4=lower8+ScriptClock::delay(10);
+    static constexpr int lower5=lower4+ScriptClock::delay(45);
+    static constexpr int response=lower5+ScriptClock::cycles(2);
 
     static void say(Dialogue& pages,const char* key,int actor=1){
         for(const auto& text:lines.at(key))
@@ -22,17 +37,16 @@ struct Mutiny {
         say(pages,"crewNothing");
     }
     void cancel(){choosing=followup=firstVisit=false;}
-    void talk(bool seen,bool /*paper*/,Dialogue& pages,int replyRoll=0){
+    void talk(bool seen,Dialogue& pages){
         cancel();
         if(seen){
+            elapsed=0;
             if(flags&Arrival){
+                scene=Repeat;
                 say(pages,"crewNoHelp");
-                if(replyRoll==1)say(pages,"crewTrue",8);
             }else{
-                flags|=Arrival;
+                scene=Greeting;
                 say(pages,"crewHey");
-                say(pages,"crewHere");
-                say(pages,"crewChair",8);
             }
             return;
         }
@@ -49,6 +63,60 @@ struct Mutiny {
         firstVisit=!(flags&Visited);
         flags|=Visited;
         choosing=true;
+    }
+    void step(Dialogue& pages,int& camera,isla::ScriptRandom& random){
+        pages.step();
+        ++elapsed;
+        switch(scene){
+            case Greeting:
+                camera=0;
+                if(pages.empty()){scene=Pan;elapsed=0;}
+                break;
+            case Pan:
+                if(elapsed>=firstPan&&elapsed<firstPan+panTime&&elapsed%3==0)camera+=8;
+                if(elapsed==firstPan+panTime){
+                    scene=Announcement;elapsed=0;
+                    say(pages,"crewHere");
+                }
+                break;
+            case Announcement:
+                if(elapsed==response){
+                    scene=Chair;elapsed=0;
+                    pages.clear();say(pages,"crewChair",8);
+                }
+                break;
+            case Chair:
+                if(pages.empty()){scene=Return;elapsed=0;camera-=8;}
+                break;
+            case Return:
+                if(elapsed==panTime){scene=Idle;flags|=Arrival;}
+                else if(elapsed%3==0)camera-=8;
+                break;
+            case Repeat:
+                if(pages.empty()){
+                    scene=Idle;
+                    if(random(5)==1)say(pages,"crewTrue",8);
+                }
+                break;
+            case Idle:break;
+        }
+    }
+    int pose(int actor)const{
+        if(scene==Pan)return actor==8?10:3;
+        if(scene==Announcement){
+            int rise=actor==8?0:actor==5?rise5:rise4;
+            int lower=actor==8?lower8:actor==5?lower5:lower4;
+            return elapsed<rise?3:elapsed<lower?10:11;
+        }
+        if(scene==Chair)return actor==8?9:11;
+        return scene==Return?11:3;
+    }
+    void draw(Screen& screen)const{
+        auto show=[&](int actor,const Costume& clothes,Point pos){
+            Actor{clothes,pos,Front}.render(screen,0,255,0,false,nullptr,pose(actor),0,
+                                          Actor::OverlayTime::script(elapsed));
+        };
+        show(8,hammock,{155,120});show(4,resting,{199,119});show(5,sun,{231,118});
     }
     struct Topic {const char* key;unsigned flag;};
     std::vector<Topic> topics(bool paper)const{

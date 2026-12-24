@@ -4799,9 +4799,10 @@ int main(int argc,char** argv){
         game.draw();game.step();
     }
     CHECK(game.estateState.asleep&&game.estateState.phase==estate::Estate::Phase::Notice);
-    game.skip();save();
+    // LS 203 oculta el aviso y reenvía el mismo clic a SC 4.
     walk(110,90,true);
-    CHECK(game.estateState.open);
+    CHECK(!game.estateState.active()&&game.estateState.open);
+    save();
     walk(110,90);
     CHECK(game.location==Foyer);
     for(auto& channel:game.estateState.tracks)CHECK(!channel.delay&&channel.frame==-1);
@@ -4907,9 +4908,9 @@ int main(int argc,char** argv){
             check->step();
         }
         CHECK(cell.repelled&&!cell.exchanged);
-        for(int i=0;i<4;++i){
+        for(int i=1;i<=12;++i){
             check->step();
-            CHECK(cell.neighbour.pos.x==156-10*i);
+            CHECK(cell.neighbour.pos.x==166-10*(i/3));
         }
         auto restored=loadGame(saveGame(*check));
         CHECK(restored&&restored->prison.repelled);
@@ -6119,10 +6120,18 @@ int main(int argc,char** argv){
         aboardClick(340,36,'l');
         CHECK(!sold->crossing.busy()&&!sold->music());
         addressCrew('t');
-        crewLine("crewHey");crewLine("crewHere");crewLine("crewChair",8);
+        crewLine("crewHey");
+        for(int i=0;i<49;++i)sold->step();
+        CHECK(sold->screen.camera==104&&saveGame(*sold).empty());
+        crewLine("crewHere");
+        for(int i=0;i<141;++i)sold->step();
+        crewLine("crewChair",8);
+        for(int i=0;i<40;++i)sold->step();
+        CHECK(!sold->mutiny.staging()&&sold->screen.camera==0);
         restore();
         addressCrew(0);
         crewLine("crewNoHelp");
+        sold->step();
         if(!sold->talk.pages.empty())crewLine("crewTrue",8);
         CHECK(sold->talk.pages.empty()&&!sold->mutiny.choosing);
         std::cerr<<"Sopa: ocho ingredientes, pausa, despertar y avistamiento verificados\n";
@@ -6254,8 +6263,8 @@ int main(int argc,char** argv){
         CHECK(branch);
         branch->click({85,192});branch->click({85,192});branch->click({170,182});branch->click({178,94});
         using Flight=jail::Prison::Flight;
-        int pourSteps=0,hiss=0,melt=0,turn=0,look=0;
-        bool opened=false,closed=false,running=false;
+        int pourSteps=0,hiss=0,melt=0,turn=0,look=0,outSteps=0,runSteps=0,reaction=0;
+        bool opened=false,closed=false;
         for(int i=0;i<1500;++i){
             branch->step();
             auto& cell=branch->prison;
@@ -6276,15 +6285,24 @@ int main(int argc,char** argv){
                 ++melt;
                 CHECK(!branch->effects.playing(sounds::effect0047));
             }
-            if(cell.flight==Flight::Out)opened=branch->effects.playing(sounds::effect0002);
+            if(cell.flight==Flight::Out){
+                ++outSteps;opened|=branch->effects.playing(sounds::effect0002);
+                CHECK(cell.ratOutside());
+            }
             if(cell.flight==Flight::Turn){
-                ++turn;closed=branch->effects.playing(sounds::effect0003);
+                ++turn;closed|=branch->effects.playing(sounds::effect0003);
                 CHECK((cell.neighbour.pos==Point{173,125}));
             }
-            if(cell.flight==Flight::Look)++look;
-            if(cell.flight==Flight::Run)running=true;
+            if(cell.flight==Flight::Look){
+                CHECK(cell.neighbour.facing==(look<3?Right:look<6?Front:Left));++look;
+            }
+            if(cell.flight==Flight::Run){++runSteps;CHECK(cell.ratOutside());}
+            if(cell.flight==Flight::Reaction){
+                ++reaction;CHECK(!cell.ratOutside()&&cell.pages.empty());
+            }
         }
-        CHECK(pourSteps==15&&hiss==45&&melt==33&&turn==33&&look==33&&opened&&closed&&running);
+        CHECK(pourSteps==15&&hiss==45&&melt==33&&turn==33&&look==33&&opened&&closed);
+        CHECK(outSteps==21&&runSteps==51&&reaction==9);
         CHECK(branch->prison.neighbour.pos==jail::approach413);
         CHECK(branch->prison.hit({178,94})->id==417);
         CHECK(branch->prison.mugs.ratFree&&!branch->prison.mugs.otisFree);

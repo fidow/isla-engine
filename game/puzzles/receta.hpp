@@ -3,6 +3,8 @@
 #include "game/cinematics/canon.hpp"
 #include "engine/inventory/actions.hpp"
 #include "engine/core/random.hpp"
+#include "engine/animation/walk.hpp"
+#include "engine/navigation/crossing.hpp"
 
 namespace lookout::departure {
 constexpr bool onShip(Location room){
@@ -57,6 +59,39 @@ struct Supplies {
     bool cupboard=false,moved=false,open=false,paper=false;
     bool flag=false,pan=false,locker=false,wine=false,holdRope=false;
     bool reading=false,carryingBox=false;
+    // OC 87, 003F–006D. La imagen del hueco cambia en la segunda
+    // cesión, y el suelo solo se bloquea después de soltar el baúl.
+    int carryTick=0,turnTick=-1;
+    isla::WalkCycle carryWalk;
+    void startCarrying(Actor& hero){
+        carryingBox=true;
+        carryTick=0;turnTick=-1;carryWalk={};
+        hero.facing=Right;hero.tick=hero.pose=0;hero.walkFrame=-1;
+    }
+    bool carryStep(Actor& hero){
+        ++carryTick;
+        if(carryTick<12)return false;
+        if(carryTick==12){
+            const auto& map=cabin::scene.map;
+            hero.path=isla::AreaPath{}.plan(map,hero.pos,isla::scriptFloor(map,{156,123}));
+            // La primera zancada cae en el ciclo de walkActorTo.
+            carryWalk.step(hero);
+            carryWalk.step(hero);
+        }
+        if(turnTick<0){
+            carryWalk.step(hero);
+            if(hero.path.empty())turnTick=carryTick+3;
+        }
+        if(carryTick==turnTick)hero.facing=Front;
+        if(turnTick<0||carryTick<turnTick+30)return false;
+        carryingBox=false;moved=true;
+        hero.tick=hero.pose=0;hero.walkFrame=-1;
+        return true;
+    }
+    int carryPose()const{return carryTick<12?10:turnTick>=0&&carryTick>=turnTick+6?11:0;}
+    Actor::OverlayTime carryAge()const{
+        return Actor::OverlayTime::script(carryPose()==11?carryTick-turnTick-6:carryTick);
+    }
     int recipeBlack=0;
     int chewing=0;
     bool fuse=false,loaded=false,flame=false;
@@ -198,7 +233,7 @@ struct Supplies {
             if(cupboard){
                 s.tile(cabin::img85,{264,80},0);
                 s.tile(cabin::img86,{280,80},0);
-                if(moved||carryingBox)s.tile(cabin::img87,{280,96},0);
+                if(moved||(carryingBox&&carryTick>=6))s.tile(cabin::img87,{280,96},0);
             }
             if(moved)s.tile(open?cabin::img84:cabin::img83,{144,112},0);
         }else if(location==Galley){

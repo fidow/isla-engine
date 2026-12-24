@@ -10,6 +10,21 @@ La entrada de la sala 21 elige la variante de 281. LS 200 sortea un paseo, un gi
 
 El mapa, el claro, los saludos, los gestos del poblado y el laberinto comparten el generador. Las partidas antiguas con una sola semilla mantienen su algoritmo anterior.
 
+## Paseos del mapa
+
+**Corregidos y probados.** En la sala 2, EN 005B–006F fija la velocidad (1,1) del traje 73 y activa LS 202. El mono vuelve a (151,126) antes de empezar a pasear. Antes, la rejilla avanzaba hasta un píxel por paso y redondeaba cada incremento. Con origen (151,126), orientación derecha y destino (153,127) saltaba directamente a (152,127). La rutina de DOS da (151,126), (152,126) y (153,127) en tres ciclos. El motor usa ahora la marcha de las salas y conserva el avance fraccionario entre ciclos de tres pasos.
+
+La [sonda del mapa](mapa_mono.py) lee la velocidad, los destinos y las zonas de los discos. En la primera ranura del banco de marcha coloca un actor con esa velocidad y la escala de la sala. Ejecuta las rutinas originales de proyección, orden y marcha para cada combinación. La [prueba del motor](../tests/mapa_mono.hpp) fuerza los mismos destinos en LS 200 y registra la posición y la orientación al final de cada ciclo. Se comprueba también que durante los dos primeros pasos de cada ciclo no cambie la posición. Ejecutar `python -B research/mapa_mono.py RUTA_AL_EJECUTABLE_DE_TESTS_ISLA` con [el binario de pruebas](fidelidad/isla.md#cómo-repetirlo).
+
+| Bloque | Casos frente a DOS | Ciclos coincidentes |
+|---|---|---|
+| LS 200 | 25 orígenes × 25 destinos × 4 orientaciones | 7.460 |
+| LS 202 | 10 orígenes × 4 orientaciones | 1.220 |
+
+El regreso desde (141,128) tarda 11 ciclos. Desde (151,96) requiere 175 por el desvío de las zonas transitables. La prueba nativa de guardado y carga reproduce este último recorrido en los pasos 0, 5, 222, 524, 525 y 526, y la espera del primer paseo en el 545. El bloque opcional `TINYWALK` conserva el origen, el sentido y el tiempo del tramo. Sin ese bloque se termina el trayecto guardado por versiones anteriores. La prueba rechaza datos incoherentes y comprueba la continuación y el estado del generador durante 60 pasos después de cada carga.
+
+**Límite del seguimiento.** En SC 43 el blanco cambia al moverse Guybrush. La sonda fija cada destino y aísla la marcha, de modo que no reconstruye los cambios de orden de SC 43 en 00E6–013F ni su intercalado con LS 202 después de salir del claro. El seguimiento en marcha conserva la rejilla. La [prueba de navegador](../tests/seguimiento.py) verifica el seguimiento breve, la carga y el reencuentro en el motor.
+
 ## Subida al árbol
 
 La [sonda de LS 201](trepa.py) empieza en la espera del actor 2 una vez terminada su marcha hasta el árbol. Ejecuta las pausas, los dos bucles y los cambios de elevación en DOS. Intercepta las órdenes de traje y pose antes de cargar los gráficos. La comparación cubre las órdenes y la altura del actor, no los píxeles de los trajes originales.
@@ -44,12 +59,12 @@ La referencia de los bloques es [el inventario](cobertura.csv). Las rutas de est
 
 | Sala | Bloques | Comportamiento recuperado | Diferencias conocidas |
 |---|---|---|---|
-| 2 | LS 200, 202 | El mono camina en torno a (151,126), con desplazamientos aleatorios de −2 a 2 en cada eje y una espera de 40 a 70 unidades del guion. | Se sortean las esperas al llegar. La rejilla de la adaptación no se ha comparado en cada trayecto del mapa. |
+| 2 | LS 200, 202 | El mono camina en torno a (151,126), con desplazamientos aleatorios de −2 a 2 en cada eje y una espera de 40 a 70 unidades del guion. | Se sortean las esperas al llegar. Los [paseos y regresos](#paseos-del-mapa) coinciden en 8.680 muestras de posición y orientación. |
 | 2 | LS 203, 201 | Pulsar en el mono o en el personaje a menos de cuatro unidades del mono inicia la visita. Se conserva el punto de entrada y se camina hacia (89,101). | Se amplía la zona de clic del mono para facilitar la interacción con ratón y pantalla táctil. |
 | 21 | EN, LS 200, 201 | El mono aparece en (214,106). Alterna paseos, pausas y subida desde (73,103). El guion cambia el traje 6 por el 74, espera seis ciclos, sube de 0 a 40 en incrementos de cuatro, baja y espera cuatro ciclos. | Se guarda la fase de animación. La prueba de altura y pose no comprueba cada píxel de las capas. |
 | 21 | LS 202, 203, 204 | La fruta admitida corresponde a los objetos 273, 274, 275, 298 y 299. El guion incrementa la variable 144 y usa las poses 9 y 10. Otro regalo provoca una negativa. Mientras trepa hay una respuesta distinta. | Se cotejaron 32 combinaciones de orientación y lado de llegada. |
 | 21 | LS 205 | Al mirar, la respuesta cambia en dos y cinco entregas. | Los textos se editan en [playa.json](../game/dialogues/playa.json). |
 | 21 | OC 279, OC 280, EX | Ambas salidas restauran el punto del mapa y colocan al mono tres unidades a la izquierda. | Se proyecta a la zona transitable más cercana si el punto cae fuera. |
-| 21 | SC 43 | Tras comer se acerca al personaje. Con las cinco entregas permanece cerca al volver al mapa. | En el claro la separación medida es 36. Los desvíos de la rejilla del mapa no tienen una traza completa por sala. |
+| 21 | SC 43 | Tras comer se acerca al personaje. Con las cinco entregas permanece cerca al volver al mapa. | En el claro la separación medida es 36. El [seguimiento del mapa](#paseos-del-mapa) se prueba en el motor con un blanco móvil. |
 
 Las [pruebas nativas](../tests/debug.cpp) validan los estados. Las [pruebas de navegador](../tests/debug.py) usan el juego compilado y comparan los cambios visibles en el inventario y los diálogos. Las dos usan la entrega de fruta adicional del menú de depuración. El [recorrido completo](../tests/ruta_mono.hpp) obtiene y entrega la fruta sin ese menú.

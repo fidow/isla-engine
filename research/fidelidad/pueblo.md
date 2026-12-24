@@ -32,7 +32,7 @@ build/pueblo_qa.exe
 build/pueblo_isla.exe
 ```
 
-[La sonda](../reloj_pueblo.py) y [la salida de prueba de Isla](../../tests/reloj_pueblo.hpp) coinciden en **457 registros**. Al omitir `--comparar` se imprimen las filas de referencia. Para ver por separado el resultado de Isla se usa `build/pueblo_qa.exe --reloj-pueblo`.
+[La sonda](../reloj_pueblo.py) y [la salida de prueba de Isla](../../tests/reloj_pueblo.hpp) coinciden en **485 registros**. Al omitir `--comparar` se imprimen las filas de referencia. Para ver por separado el resultado de Isla se usa `build/pueblo_qa.exe --reloj-pueblo`.
 
 | Registros | Qué se compara |
 | ---: | --- |
@@ -47,6 +47,9 @@ build/pueblo_isla.exe
 | 11 | Posiciones y orientación en cada ciclo de 11 tramos de marcha. |
 | 4 | Tramos de marcha del sheriff en la cárcel. Posición, orientación, zona, escala y plano en los 46 ciclos. |
 | 2 | Despedidas de Otis en el pasillo. Posición, orientación, zona, escala y plano en 34 ciclos. |
+| 10 | Rata de la cárcel. Dos variantes de cinco tramos cada una, con 72 ciclos de posición y orientación. Al pasar al corredor también se verifican zona, escala y plano. |
+| 10 | Paseo, cruce y despedidas de Otis. Posición, orientación y marca de giro en 51 ciclos. |
+| 8 | Giros de Guybrush en SC 67 y LS 208. Orientación y marca de giro en 19 ciclos. |
 | 17 | Marchas de la sala 53, incluidos el acceso a la salida y el regreso desde la sala 23. |
 | 192 | 96 ciclos de las tres antorchas y 96 de los cinco guiones de reposo de los caniches. |
 
@@ -100,6 +103,10 @@ Se ejecutó el trazador VGA con la fuente 1 y las 20 páginas de Elaine en el re
 
 Los cambios de [LS 201](../mansion.md) se producen en los pasos 18, 54, 87, 120, 183, 228, 261 y 264. Sin condimento los cinco canales se reanudan en el 183. Con el pétalo comienza la acción 13, se desbloquea el paso en 228 y aparece el cartel. La rutina de trajes confirmó las celdas de cada capa visible durante 11 ciclos de la acción 9, 11 de la 10, 21 de la 11 y 15 de la 13. El comando de contador 7B oculta la capa mientras está activo.
 
+**Aviso comparado.** En `dog_notice()` se ejecutan las órdenes originales de LS 201 en 00C2 y 01A8. El estado de 476 pasa a 0x1F, la rutina de dibujo 48FC genera el plano del aviso y el guion de entrada cambia a 203. Al ejecutar LS 203 en 0000, 0005 y 0009, vuelve el controlador 4, el estado baja a 0x0F y la página coincide con el fondo y sus máscaras. Antes de llamar a SC 4, en 778B, la pila conserva las tres ternas de prueba (1,110,1), (2,473,2) y (4,111,0) sin reordenar ni perder argumentos. En [pueblo](../../tests/pueblo.cpp), el clic secundario en (110,90) retira el aviso y abre la puerta en una sola acción. La captura del [navegador](../../tests/mansion.py) separa estos dos pasos con Escape.
+
+**Sonido.** En sala 36, LS 201 y LS 203 no ordenan un efecto para la comida ni para el aviso. Los ladridos en LS 204 son impresiones de texto. El [inventario de llamadas y asignaciones](eventos.csv) se regenera o verifica con `python -B research/entradas_ad.py --check`. El contraste se limita a estas órdenes. La prueba no registra la mezcla que pueda seguir sonando al entrar en la sala.
+
 La prueba ejecuta cinco instancias de LS 202 en paralelo con sus duraciones originales y compara las capas durante 96 ciclos. Los 21 valores posibles del retardo variable de reposo dan 4, 5, 6 o 7 ciclos. Se corrigió el reloj y se guarda el estado de los dos registros de azar, los cinco canales y sus esperas. Al leer el formato anterior con una semilla se preserva el estado visible y se convierte el contador. Ese formato no contenía el segundo registro para reconstruir los sorteos posteriores.
 
 LS 204 espera la lectura de cinco caracteres de `Woof.` y emite 15 respuestas separadas por 6 pasos. Con los registros iniciales y el guion aislado, la primera cae en (64,108) y la última en (102,97), ambas con tinta 15. La secuencia de sorteos de una visita concreta depende también de los otros guiones activos. [Mansión web](../../tests/mansion.py) comprueba el movimiento, las respuestas, el aviso y el regreso con los perros dormidos. La animación se contrasta por índices de celda de todas las capas, sin comparar los colores de un fotograma compuesto de toda la sala.
@@ -122,10 +129,13 @@ LS 204 espera la lectura de cinco caracteres de `Woof.` y emite 15 respuestas se
 - Con promesa, SC 67 hace caminar a Otis por (150,136) y (200,136), deja a Guybrush en (128,127) y programa 33 pasos antes de la última vuelta. Sin promesa se ejecuta LS 208. Hay cinco ciclos antes del acercamiento, 33 pasos de reflexión, seis tras la vuelta de Otis y 33 más tres antes de la reacción final. Las dos salidas se probaron con Dar y Usar. Dar añade la exclamación y cambia la espera posterior a la corrosión de 63 a 18 pasos.
 
 - En 01BA y 01EF, SC 67 retira las clases 22 y 21 de Otis. Se corrigió el paso por el pasillo al salir en ambas despedidas. Desde (200,136) con promesa y desde (170,136) sin ella se pasa por (212,126) y (265,119) hacia la puerta 413. La primera orientación es distinta y ambas salidas tardan 17 ciclos.
+- La inicialización de LS 201 y el paseo de LS 200 dan siete ciclos desde (21,122) hasta (73,118) y otros siete al volver. Se corrigieron la dirección inicial y el avance de dos píxeles por paso. En SC 67 el cruce hasta (72,136) ocupa seis ciclos y llegar a (150,136) ocupa diez. Las órdenes 244 en 0217 y 0243 y la de LS 208 en 019F pasan por frente, izquierda e izquierda. En el tercer ciclo termina el giro. La 246 en 0254 mira al frente a partir del primero y queda inactiva en el segundo. El motor solía saltar directamente a la dirección final. Se comprobaron también ocho giros de Guybrush con la rutina de marcha. Las frases pueden comenzar mientras los actores giran.
+- En la otra celda, SC 67 ordena mover a la rata y a Otis en el mismo ciclo (0337 y 033F). Solo espera a Otis. Desde 0348 se tarda un ciclo en abrir la mirilla y otros tres en verter el grog. En LS 204 se verificaron los 126 valores de espera, de 25 a 150 unidades. Con el repelente, LS 206 cambia la velocidad horizontal de 8 a 10. Volver de (166,112) a (126,112) lleva cinco ciclos o cuatro con repelente. La apertura de 415 permite llegar a (173,125) en siete ciclos en ambos casos. Se corrigieron la velocidad, la escala fija del corredor y la ordenación por Y frente al protagonista.
+- Las esperas de 03CF y 03D6 duran once ciclos cada una. La orden 244 de 03D3 tarda tres ciclos dentro de la segunda espera. Tras quitar la clase 21, `putActor` de 03C3 activa la escala de la sala. El recorrido a 413 pasa por las zonas 0, 2 y 3. La escala baja de 229 a 190 y el último plano es 1. Dura 17 ciclos sin repelente y 14 con él. Cuando Otis sigue preso, la primera réplica tras la huida se anuncia tres ciclos después de 03EF. En la prueba nativa se verifican los 21 pasos de salida de la celda, las dos esperas de 33, los 51 pasos del corredor y los nueve previos a la réplica. [Repelente](../../tests/repelente.py) y [grog](../../tests/grog.py) verifican ambas interacciones en el navegador.
 
 **Pruebas funcionales.** `checkJailVisit` cubre las cuatro respuestas, la salida anticipada y una visita después de encontrarse en el callejón. El encuentro queda compartido mediante `encounter.met` y la marca `ALLEY`. Se verificó que el encuentro en la cárcel evita la presentación posterior y que despedirse antes conserva el encuentro pendiente. [Callejón](../../tests/callejon.py), [intercambio de Otis](../../tests/carcel.py) y [grog](../../tests/grog.py) prueban el regreso, la carga, las dos puertas y las dos despedidas en navegador.
 
-**Límite.** El ensayo del pasillo reproduce la primera presentación del sheriff con Guybrush en (90,128). Utiliza el actor de la primera ranura para ejecutar las órdenes de movimiento del actor 9 y conserva las zonas al cambiar de tramo. La sincronía de estas acciones con la desaparición de cada frase depende del instante en que se avanza el texto. La entrada de la sala 34 se prueba con el recorrido del motor. No hay una captura original sincronizada de la llamada fuera del callejón.
+**Límite.** El ensayo del pasillo reproduce la primera presentación del sheriff con Guybrush en (90,128). Utiliza el actor de la primera ranura para ejecutar las órdenes de movimiento del actor 9 y conserva las zonas al cambiar de tramo. La sincronía de estas acciones con la desaparición de cada frase depende del instante en que se avanza el texto. La entrada de la sala 34 se prueba con el recorrido del motor. No hay una captura original sincronizada de la llamada fuera del callejón. Para la segunda celda se miden por separado el reloj, las marchas y los giros en una ranura que representa a cada actor. Las órdenes de los dos presos se emiten en el mismo ciclo. La sonda no captura una partida completa con ambos personajes ni presupone una posición fija de Otis al comenzar cada vertido.
 
 ## Cuerda, aire y salida del agua
 

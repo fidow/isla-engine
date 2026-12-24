@@ -180,6 +180,86 @@ static int traceVillageClock(){
         }
         std::cout<<"\n";
     }
+    for(bool sprayed:{false,true}){
+        using Prison=lookout::jail::Prison;
+        using Flight=Prison::Flight;
+        Prison rat;
+        auto& animal=rat.neighbour;
+        auto samples=[&](int count,auto step,bool corridor=false){
+            std::cout<<"rata";
+            for(int i=1;i<=count;++i){
+                step();
+                if(i%3)continue;
+                std::cout<<' '<<animal.pos.x<<' '<<animal.pos.y<<' '<<int(animal.facing);
+                if(corridor){
+                    auto& area=rat.ratArea();
+                    std::cout<<' '<<rat.ratExit.area(animal,jailRoom)
+                             <<' '<<jailRoom.actorScale(area,animal.pos.y)<<' '<<area.depth;
+                }
+            }
+            std::cout<<"\n";
+        };
+        rat.sendRat({166,112});
+        samples(18,[&]{rat.stepRat();});
+        if(sprayed)rat.repel();else rat.sendRat({126,112});
+        samples(sprayed?12:15,[&]{rat.stepRat();});
+        auto advance=[&]{rat.advanceRat(visit->hero,visit->effects);};
+        rat.escape=Prison::Escape::Rat;rat.flight=Flight::Melt;
+        rat.elapsed=rat.hissEnd+rat.wait60-1;advance();
+        samples(21,advance);
+        CHECK(rat.flight==Flight::Turn);
+        for(int i=0;i<33;++i)advance();
+        samples(9,advance,true);
+        for(int i=0;i<24;++i)advance();
+        samples(sprayed?42:51,advance,true);
+        CHECK(rat.flight==Flight::Reaction);
+    }
+    {
+        using Prison=lookout::jail::Prison;
+        using Escape=Prison::Escape;
+        Prison cell;
+        auto& prisoner=cell.prisoner;
+        auto hero=visit->hero;
+        hero.path.clear();
+        bool met=false;
+        auto samples=[&](int count){
+            std::cout<<"otis";
+            for(int i=1;i<=count*3;++i){
+                cell.step(hero,met,visit->effects);
+                if(i%3)continue;
+                std::cout<<' '<<prisoner.pos.x<<' '<<prisoner.pos.y<<' '<<int(prisoner.facing)
+                         <<' '<<int(cell.otisWalk.turnTicks!=0);
+            }
+            std::cout<<"\n";
+        };
+        samples(7);samples(7); // LS 200
+        prisoner.pos={54,125};prisoner.facing=Right;
+        cell.mugs.otisFree=true;cell.pact=2;
+        cell.stage(Escape::Open);cell.elapsed=cell.cycle-1;
+        auto resume=[&]{cell.pages.clear();cell.advanceEscape(hero,visit->effects);};
+        resume();samples(6);CHECK(cell.escape==Escape::Free);
+        resume();samples(10);CHECK(cell.escape==Escape::Thanks);
+        samples(3);
+        resume();samples(7);CHECK(cell.escape==Escape::Laugh);
+        samples(3);
+        resume();samples(2);CHECK(cell.escape==Escape::Leave);
+        prisoner.pos={150,136};prisoner.facing=Left;hero.pos={125,136};
+        cell.pact=0;cell.stage(Escape::StepBack);
+        resume();samples(3);CHECK(cell.escape==Escape::Turn);
+        resume();samples(3);CHECK(cell.escape==Escape::Trick);
+        auto spin=[&](Direction from,Direction to){
+            hero.facing=from;
+            Prison::turn(hero,cell.heroWalk,to);
+            std::cout<<"giro";
+            for(int i=1;i<=12&&cell.heroWalk.turnTicks;++i){
+                Prison::walk(hero,cell.heroWalk);
+                if(i%3==0)std::cout<<' '<<int(hero.facing)<<' '<<int(cell.heroWalk.turnTicks!=0);
+            }
+            std::cout<<"\n";
+        };
+        spin(Front,Right);spin(Right,Front);spin(Right,Left);spin(Left,Front); // SC 67
+        spin(Right,Left);spin(Left,Right);spin(Right,Front);spin(Front,Right); // LS 208
+    }
     // LS 212 y 217. Encadenar las órdenes de cada actor sin recalcular la
     // zona inicial en las fronteras de las escaleras.
     using Meeting=governor::Meeting;

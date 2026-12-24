@@ -3,6 +3,99 @@
 using namespace lookout;
 using namespace lookout::departure;
 #define CHECK(test) do{if(!(test)){std::cerr<<__LINE__<<" "<<#test<<"\n";return 1;}}while(false)
+static int checkArrival(bool trace=false){
+    auto visit=debug::create(debug::destinations[debug::Land]);
+    CHECK(visit);
+    auto& g=*visit;
+    auto& crew=g.mutiny;
+    auto& pages=g.talk.pages;
+    g.draw();
+    g.click({218-g.screen.camera,118},true);
+    for(int i=0;i<200&&!crew.staging();++i)g.step();
+    CHECK(crew.scene==Mutiny::Greeting&&(g.hero.pos==isla::Point{114,125}));
+    CHECK(!pages.empty()&&pages.current().text==lines.at("crewHey").front());
+    g.click({90,38});
+    for(int t=0;t<252;++t){
+        if(t==213){g.click({90,38});g.click({90,38});}
+        g.step();
+        CHECK(crew.staging()&&saveGame(g).empty()&&!(crew.flags&Mutiny::Arrival));
+        if(t==48){
+            CHECK(crew.scene==Mutiny::Announcement&&g.screen.camera==104);
+            CHECK(!pages.empty()&&pages.current().text==lines.at("crewHere").front());
+            g.click({90,38});
+        }
+        if(t==189){
+            CHECK(crew.scene==Mutiny::Chair&&pages.remainingPages()==2);
+            CHECK(pages.current().text==lines.at("crewChair").front()&&pages.current().pose==8);
+        }
+        if(t%3)continue;
+        g.draw();
+        if(!trace)continue;
+        std::cout<<t<<" "<<g.screen.camera;
+        auto cells=[&](int actor,const isla::Costume& clothes){
+            auto frames=isla::Actor{clothes,{},isla::Front}.sampleLayers(
+                clothes,0,false,crew.pose(actor),0,{},true,isla::Actor::OverlayTime::script(crew.elapsed));
+            for(int i=3;i<6;++i)std::cout<<" "<<frames[i];
+        };
+        cells(8,hammock);cells(4,resting);cells(5,sun);std::cout<<"\n";
+    }
+    g.step();
+    CHECK(!crew.staging()&&g.screen.camera==0&&(crew.flags&Mutiny::Arrival));
+    auto restored=loadGame(saveGame(g));
+    CHECK(restored&&restored->mutiny.flags==crew.flags);
+    auto& random=g.training.record.scriptRandom;
+    random={};
+    int replies=0;
+    for(int i=0;i<128;++i){
+        auto before=random;
+        crew.talk(true,pages);
+        CHECK(crew.scene==Mutiny::Repeat&&pages.current().text==lines.at("crewNoHelp").front());
+        g.step();CHECK(random==before);
+        g.click({90,38});g.step();
+        CHECK(!crew.staging()&&!(random==before));
+        if(trace)std::cout<<random.first<<" "<<random.second<<" "<<!pages.empty()<<"\n";
+        if(pages.empty())continue;
+        ++replies;
+        CHECK(pages.current().text==lines.at("crewTrue").front()&&pages.current().pose==8);
+        g.click({90,38});
+    }
+    CHECK(replies>0&&replies<128);
+    return 0;
+}
+static int checkChestMotion(bool trace=false){
+    auto visit=debug::create(debug::destinations[debug::Key]);
+    CHECK(visit);
+    auto& g=*visit;
+    auto& stock=g.supplies;
+    stock.cupboard=true;
+    g.draw();g.key('p');g.click({287,110});
+    for(int i=0;i<130&&!stock.carryingBox;++i)g.step();
+    CHECK(stock.carryingBox);
+    for(int t=0;t<110&&stock.carryingBox;++t){
+        CHECK(stock.carryTick==t&&!stock.moved&&saveGame(g).empty());
+        if(t%3==0){
+            g.draw();
+            auto layers=g.hero.sampleLayers(carrying,0,false,stock.carryPose(),0,{},true,stock.carryAge());
+            if(trace)std::cout<<t<<" "<<g.hero.pos.x<<" "<<g.hero.pos.y<<" "<<int(g.hero.facing)<<" "<<layers[0]<<"\n";
+            CHECK(layers[0]>=0);
+            if(t<12){
+                CHECK((g.hero.pos==isla::Point{268,130}&&g.hero.facing==isla::Right));
+                CHECK(layers[0]==(t<6?14:0));
+                auto tile=t<6?departure::cabin::img86:departure::cabin::img87;
+                int top=t<6?80:96;
+                for(int y=104;y<120;++y)for(int x=290;x<296;++x){
+                    const int color=tile.pixels[(y-top)*tile.width+x-280];
+                    CHECK(g.screen.pixels[y*320+x]==departure::cabin::palette[color]);
+                }
+            }
+        }
+        g.step();
+    }
+    CHECK(stock.carryTick==84&&stock.moved&&!stock.carryingBox);
+    CHECK((g.hero.pos==isla::Point{156,123}&&g.hero.facing==isla::Front));
+    CHECK(!g.talk.pages.empty()&&g.talk.pages.current().text==lines.at("jewels").front());
+    return 0;
+}
 static int checkCabinLoot(){
     auto visit=debug::create(debug::destinations[debug::Key]);
     CHECK(visit&&visit->location==Location::Cabin);
@@ -454,9 +547,19 @@ static int checkForwarding(){
     auto aboard=debug::create(debug::destinations[debug::Land]);
     CHECK(aboard&&aboard->location==Location::Deck);
     auto& deck=*aboard;
+    deck.supplies.holdRope=true;
+    struct UseCrew {Point at;int id,page;const char* text;};
+    for(auto sample:std::array<UseCrew,3>{{
+        {{},0,0,"crewAlone"},{{165,193},95,4,"crewRope"},{{165,165},88,1,"crewUse"}}}){
+        deck.cabin.page=sample.page;
+        deck.key('u');
+        if(sample.id)CHECK(input(deck,0,sample.at)&&deck.food.selected==sample.id);
+        CHECK(input(deck,0,{218-deck.screen.camera,118}));
+        CHECK(speech(deck.talk.pages,departure::lines.at(sample.text)));
+        CHECK(deck.supplies.holdRope&&deck.cabin.ink);
+    }
     deck.hero.pos={301,108};deck.screen.camera=141;
     deck.cabin.page=4;
-    deck.supplies.holdRope=true;
     CHECK(input(deck,'u',{272-deck.screen.camera,85})&&deck.food.selected==264);
     CHECK(input(deck,0,{165,193})&&!deck.supplies.fuse);
     CHECK(speech(deck.talk.pages,departure::lines.at("cannonWrong")));
@@ -591,7 +694,9 @@ static void traceSea(){
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--mar"){traceSea();return 0;}
     if(argc==2&&std::string_view(argv[1])=="--camarote"){traceCabin();return 0;}
-    if(checkCabinLoot())return 1;
+    if(argc==2&&std::string_view(argv[1])=="--baul")return checkChestMotion(true);
+    if(argc==2&&std::string_view(argv[1])=="--motin")return checkArrival(true);
+    if(checkCabinLoot()||checkChestMotion()||checkArrival())return 1;
     if(checkCargo()||checkCargoSave()||checkLandedBag()||checkHermanMints()||checkPotPetal()||checkForwarding())return 1;
     Supplies stock;
     {

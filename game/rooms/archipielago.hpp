@@ -354,6 +354,7 @@ struct Atlas {
         // LF 80 EN, 0098–00A3. El bit 541 evita repetir la frase al regresar.
         if(l==L::Fort&&!fortSeen){fortSeen=true;fortHint=isla::ScriptClock::cycles(1);}
         hero.pos=nearest(terrain(l),dest).point;hero.path.clear();hero.tick=0;
+        if(l==L::Jungle&&b==Foot&&visit.fed<5)visit.returnToTree();
         if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){
             monkeyRoom=l;visit.tiny.pos=hero.pos;visit.tiny.path.clear();
         }
