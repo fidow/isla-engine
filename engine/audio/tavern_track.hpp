@@ -19,12 +19,10 @@ struct TavernTrack {
                    (unsigned(data[pos+2])<<16)|(unsigned(data[pos+3])<<24);
         };
         const size_t frames=get32(8),size=get32(12);
-        // Redondear el periodo medio, sin acumular el redondeo de la
-        // interrupción que corresponde a la primera vuelta de la partitura.
-        const auto divisor=1193182LL*original.tempo;
-        const auto duration=original.period*256LL*2521*sampleRate;
-        if(!original.loop||divisor<=0||!frames||frames>60*sampleRate||
-           frames!=size_t((duration+divisor/2)/divisor)||size>data.size()-16)return false;
+        // El reloj clásico marca la entrada. La banda HD tiene su propio
+        // ciclo. El descompresor comprueba el tamaño exacto y el checksum.
+        if(!original.loop||original.tempo<=0||!frames||frames>180*sampleRate||
+           size<8||size>data.size()-16)return false;
         std::vector<unsigned char> planes(4*frames);
         if(!inflatePixels(data.subspan(16,size),planes))return false;
         // Deshacer la predicción de tools/detalle.py en cada canal, en

@@ -49,8 +49,10 @@ def recording(path):
         if (stream.getnchannels(), stream.getsampwidth(), stream.getframerate()) != (2, 2, 44100):
             raise ValueError(f"{path.name} requiere PCM estéreo de 16 bits a 44100 Hz")
         frames = stream.getnframes()
+        if not 0 < frames <= 180*44100:
+            raise ValueError(f"{path.name} debe durar entre una muestra y 180 segundos")
         data = array("H", stream.readframes(frames))
-        if not 0 < frames <= 60*44100 or len(data) != 2*frames:
+        if len(data) != 2*frames:
             raise ValueError(f"Duración o tamaño incorrecto en {path.name}")
     if sys.byteorder == "big":
         data.byteswap()

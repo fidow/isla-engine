@@ -203,7 +203,7 @@ def main():
     parser.add_argument("--fluidsynth", default="fluidsynth")
     parser.add_argument("--vsco", required=True, type=Path)
     parser.add_argument("--soundfont", required=True, type=Path)
-    parser.add_argument("--output", type=Path, default=ROOT / "assets/hd/taberna.wav")
+    parser.add_argument("--output", type=Path, default=Path("introduccion.wav"))
     args = parser.parse_args()
     frames = loop_frames()
     with TemporaryDirectory() as work:

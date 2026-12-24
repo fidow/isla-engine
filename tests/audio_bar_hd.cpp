@@ -20,9 +20,15 @@ int main(int argc,char** argv){
     CHECK(band.load(bytes,barMusic));
     CHECK(bytes.size()>8&&std::memcmp(bytes.data(),"ISLA4X02",8)==0);
     const long long frames=band.pcm.size()/2;
-    CHECK(frames==980572);
-    // Las longitudes falsas se rechazan antes de reservar memoria.
-    for(int pos:{0,8,15}){
+    constexpr long long intro=980572;
+    CHECK(frames>=120*sampleRate&&frames<=180*sampleRate);
+    // Al terminar la antigua vuelta debe sonar otra interpretación.
+    for(long long start=intro;start+sampleRate<frames;start+=intro){
+        CHECK(!std::equal(band.pcm.begin(),band.pcm.begin()+2*sampleRate,
+                          band.pcm.begin()+2*start));
+    }
+    // Longitud de PCM incoherente, fuera de presupuesto o bloque truncado.
+    for(int pos:{0,8,11,15}){
         data[pos]^=128;
         std::span<const unsigned char> wrong=data;
         CHECK(!band.load(wrong,barMusic)&&wrong.size()==data.size());
@@ -88,7 +94,7 @@ int main(int argc,char** argv){
 
     // Entrada desde un guardado en mitad de la música y justo antes de
     // una repetición. No se debe colar el timbre clásico al restaurar.
-    for(auto offset:{lead+frames/3,lead+3*frames-21}){
+    for(auto offset:{lead+intro-21,lead+frames/3,lead+3*frames-21}){
         mix.reset();
         synth.start(&barMusic,offset);
         mix.render(synth,fx,stereo,band,true);

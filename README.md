@@ -74,7 +74,7 @@ Para incluir los gráficos a 1280 × 800, compila con `./tools/motor.ps1 web -HD
 
 El paquete `isla.hd` se carga al activar el modo. Incluye las imágenes de apertura, el mirador, el muelle, el bar con sus tres retratos y la cocina con el embarcadero. El resto de salas mantiene el dibujo clásico.
 
-Para escuchar la [banda del bar](assets/hd/taberna.wav), pulsa **F8 → 3** y alterna **HD ×4** durante la música. La melodía continúa con violín solista, contrabajo, guitarra acústica, acordeón y percusión. Al volver al modo clásico se recupera la síntesis original. Puedes [cambiar los instrumentos y regenerar la pista](docs/musica_bar.md) a partir del MIDI incluido.
+Para escuchar [Velada en el bar](assets/hd/taberna.wav), activa **HD ×4** y pulsa **F8 → 3**. La banda toca durante **2 min 28 s** antes de volver al inicio. Tras los primeros 22 segundos, el violín y el acordeón se turnan en nuevos pasajes. El modo clásico reproduce su propia partitura. Consulta [cómo editar la grabación y su introducción](docs/musica_bar.md).
 
 Los PNG editables están en [assets/hd/](assets/hd/). [game/detalle.hpp](game/detalle.hpp) coloca los dibujos y aplica las máscaras. [tools/detalle.py](tools/detalle.py) crea el paquete.
 
