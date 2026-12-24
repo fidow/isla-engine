@@ -21,6 +21,9 @@ SOURCE = ROOT / "assets/music/roland/0151.mid"
 # Canales MIDI con índice desde cero. El canal 1 se divide por articulación.
 PARTS = ("arco", "corto", "contrabajo", "guitarra", "acordeon", "percusion")
 PROGRAMS = {"guitarra": 25, "acordeon": 21}
+# Copias del canal completo para poder elegir otro timbre en la mezcla.
+ALTERNATES = {"solista-aire": (1, "acordeon"), "solista-cuerda": (1, "guitarra"),
+              "respuesta-cuerda": (4, "guitarra")}
 SAMPLES = {
     # Ruta en VSCO, dinámica, octava de los nombres de muestra, ataque y caída.
     "arco": ("Solo Violin/Arco Vib", "f", 0, .012, .145),
@@ -48,7 +51,7 @@ def events(track):
             yield i, (tick, msg.type, msg.channel, msg.note, msg.velocity)
 
 
-def separate(folder, frames):
+def separate(folder, frames, short=False):
     song = mido.MidiFile(SOURCE)
     if song.type != 0:
         raise ValueError("Se esperaba el MIDI de una pista del bar")
@@ -66,7 +69,9 @@ def separate(folder, frames):
 
     # Repartir los mensajes existentes sin desplazar sus tiempos absolutos.
     restored = Counter()
-    for part in PARTS:
+    controls = {name: c for c, name in channels.items()}
+    for part in (PARTS if short else (*PARTS, *ALTERNATES)):
+        channel, program = ALTERNATES.get(part, (None, part))
         stem = mido.MidiTrack()
         delta = 0
         for i, msg in enumerate(track):
@@ -76,19 +81,27 @@ def separate(folder, frames):
             elif msg.type == "end_of_track":
                 delta += 550  # Solo silencio, para conservar las colas.
             elif msg.type in ("program_change", "control_change"):
-                if part in SAMPLES or channels.get(msg.channel) != part:
+                if part in SAMPLES or msg.channel != controls.get(part, channel):
                     continue
                 if msg.type == "program_change":
-                    msg = msg.copy(program=PROGRAMS[part])
+                    msg = msg.copy(program=PROGRAMS[program])
                 elif msg.control in (7, 10):
                     msg = msg.copy(value=108 if msg.control == 7 else 64)
-            elif not msg.is_meta and parts.get(i) != part:
-                continue
+            elif not msg.is_meta:
+                if channel is not None:
+                    if msg.channel != channel:
+                        continue
+                elif parts.get(i) != part:
+                    continue
             stem.append(msg.copy(time=delta))
             delta = 0
         path = folder / f"{part}.mid"
         mido.MidiFile(type=0, ticks_per_beat=song.ticks_per_beat, tracks=[stem]).save(path)
-        restored.update(e for _, e in events(mido.MidiFile(path).tracks[0]))
+        saved = [e for _, e in events(mido.MidiFile(path).tracks[0])]
+        if channel is None:
+            restored.update(saved)
+        elif saved != [e for _, e in events(track) if e[2] == channel]:
+            raise ValueError(f"Se alteró el canal de {part}")
     if restored != Counter(e for _, e in events(track)):
         raise ValueError("Las pistas separadas difieren del MIDI de entrada")
     print(sum(n for e, n in restored.items() if e[1] == "note_on"), "notas del MIDI verificadas")
@@ -140,7 +153,7 @@ def instrument(folder, vsco, part):
 
 
 def render(folder, args):
-    for part in PARTS:
+    for part in (PARTS if args.short else (*PARTS, *ALTERNATES)):
         midi = folder / f"{part}.mid"
         wav = folder / f"{part}.wav"
         if part in SAMPLES:
@@ -158,26 +171,92 @@ def filtered(x, cutoff, kind="low"):
     return signal.sosfilt(sos, x, axis=0)
 
 
-def mix(folder, frames):
+def long_mix(frames, violin, bass, guitar, accordion, drums, lead_air, lead_pick, answer_pick):
+    """Funde las pistas de la misma interpretación sin mover las notas."""
+    # Cada grupo es una mezcla del mismo canal solista y su respuesta.
+    # El bajo, el rasgueo y la percusión conservan la misma posición en la sala.
+    rhythm = bass + guitar + drums
+    original = rhythm + violin + accordion
+    air = rhythm + lead_air + .91 * answer_pick
+    strings = rhythm + lead_pick + .91 * accordion
+    quiet = 1.06 * bass + 1.38 * guitar + .90 * drums + .88 * accordion
+    duet = rhythm + .74 * violin + .58 * lead_pick + accordion
+    bow = rhythm + violin + answer_pick
+    finish = rhythm + .82 * violin + .49 * lead_air + accordion
+
+    # Los cambios de nivel ocurren entre frases de la toma. Al suprimir
+    # el remate de tres pasadas se enlaza directamente con el siguiente bajo.
+    edits = [
+        (True, original, []),
+        (False, air, [(5.10, original), (9.07, strings), (14.32, air)]),
+        (True, quiet, [(5.10, strings), (9.07, bow), (11.70, duet), (16.95, air)]),
+        (False, strings, [(5.10, quiet), (9.07, air), (14.32, original)]),
+        (True, bow, [(2.56, air), (6.42, strings), (9.07, quiet), (14.32, strings),
+                     (18.23, original)]),
+        (False, quiet, [(2.56, duet), (6.42, air), (11.70, strings), (16.95, bow)]),
+        (True, duet, [(5.10, air), (9.07, original), (14.32, finish), (18.23, original)]),
+    ]
+    blocks, tails = [], []
+    for complete, first, changes in edits:
+        stop = frames if complete else round(19.62 * RATE)
+        block = first[:stop].copy()
+        last = first
+        for seconds, last in changes:
+            at = round(seconds * RATE)
+            width = round(.054 * RATE)
+            fade = np.linspace(0, 1, width)[:, None]
+            block[at:at+width] *= 1 - fade
+            block[at:at+width] += last[at:at+width] * fade
+            block[at+width:] = last[at+width:stop]
+        if complete:
+            tail = last[stop:]
+        else:
+            # La guitarra sigue resonando cuando entra el remate. Conservar
+            # su caída y retirar la percusión antes del siguiente golpe.
+            block[-220:] += (guitar[stop-220:stop] - block[-220:]) * np.linspace(0, 1, 220)[:, None]
+            tail = guitar[stop:stop+RATE//2]
+        blocks.append(block)
+        tails.append(tail)
+    for i, block in enumerate(blocks):
+        tail = tails[i-1]
+        block[:len(tail)] += tail
+    return np.concatenate(blocks)
+
+
+def mix(folder, frames, short=False):
     def stem(part, level, pan, width, hp, lp):
         x = read(folder / f"{part}.wav")
         if len(x) < frames:
             x = np.pad(x, ((0, frames - len(x)), (0, 0)))
         x = filtered(filtered(x, hp, "high"), lp)
-        # Trasladar al comienzo la resonancia que cruza el final del bucle.
+        # Calcular la ganancia con la misma referencia en ambas versiones.
         y = x[:frames].copy()
         tail = x[frames:2*frames]
         y[:len(tail)] += tail
+        level /= rms(y.mean(axis=1))
+        if not short:
+            # La resonancia se suma después de elegir el timbre de cada frase.
+            y = np.zeros((frames + RATE, 2))
+            count = min(len(x), len(y))
+            y[:count] = x[:count]
         mid = y.mean(axis=1)
         side = (y[:, 1] - y[:, 0]) * .5 * width + pan * mid
-        return np.stack([mid-side, mid+side], axis=1) * level / rms(mid)
+        return np.stack([mid-side, mid+side], axis=1) * level
 
-    x = (stem("arco",       .040, -.11, .34, 195,  8900) +
-         stem("corto",      .030, -.11, .34, 195,  8700) +
-         stem("contrabajo", .053,  .00, .12,  42,  4600) +
-         stem("guitarra",   .027, -.43, .60, 140, 11000) +
-         stem("acordeon",   .029,  .41, .60, 175,  6800) +
-         stem("percusion",  .023,  .06, .65,  56, 11000))
+    violin = (stem("arco", .040, -.11, .34, 195, 8900) +
+              stem("corto", .030, -.11, .34, 195, 8700))
+    bass = stem("contrabajo", .053, .00, .12, 42, 4600)
+    guitar = stem("guitarra", .027, -.43, .60, 140, 11000)
+    accordion = stem("acordeon", .029, .41, .60, 175, 6800)
+    drums = stem("percusion", .023, .06, .65, 56, 11000)
+    if short:
+        x = violin + bass + guitar + accordion + drums
+    else:
+        lead_air = stem("solista-aire", .045, .28, .60, 175, 6800)
+        lead_pick = stem("solista-cuerda", .047, -.26, .60, 140, 11000)
+        answer_pick = stem("respuesta-cuerda", .028, -.37, .60, 140, 11000)
+        x = long_mix(frames, violin, bass, guitar, accordion, drums, lead_air, lead_pick, answer_pick)
+        frames = len(x)
 
     # Reflexiones cercanas y una misma sala para los cinco músicos. Calentar
     # la reverberación con la cola de la vuelta previa, sin insertar silencios.
@@ -203,16 +282,20 @@ def main():
     parser.add_argument("--fluidsynth", default="fluidsynth")
     parser.add_argument("--vsco", required=True, type=Path)
     parser.add_argument("--soundfont", required=True, type=Path)
-    parser.add_argument("--output", type=Path, default=Path("introduccion.wav"))
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--solo-entrada", action="store_true", dest="short",
+                        help="Exportar solo la versión corta de 22 segundos")
     args = parser.parse_args()
+    if args.output is None:
+        args.output = Path("introduccion.wav" if args.short else "velada.wav")
     frames = loop_frames()
     with TemporaryDirectory() as work:
         folder = Path(work)
-        separate(folder, frames)
+        separate(folder, frames, args.short)
         render(folder, args)
-        pcm = mix(folder, frames)
+        pcm = mix(folder, frames, args.short)
     wavfile.write(args.output, RATE, pcm)
-    print(f"{args.output} · {frames} pares estéreo a {RATE} Hz")
+    print(f"{args.output} · {len(pcm)} pares estéreo a {RATE} Hz")
 
 
 if __name__ == "__main__":
