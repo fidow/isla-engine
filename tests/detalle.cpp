@@ -250,18 +250,21 @@ static void checkFurnishings(Pilot& pilot){
     };
     render(0);
     auto empty=pilot.pixels;
-    auto changes=[&](int x0,int y0,int x1,int y1){
+    auto difference=[&](const std::vector<Color>& reference,int x0,int y0,int x1,int y1){
         int n=0;
         for(int y=y0;y<y1;++y)for(int x=x0;x<x1;++x){
             int p=y*Pilot::width+x;
-            n+=pilot.pixels[p]!=empty[p];
+            n+=pilot.pixels[p]!=reference[p];
         }
         return n;
     };
+    auto changes=[&](int x0,int y0,int x1,int y1){
+        return difference(empty,x0,y0,x1,y1);
+    };
     // OC 335–340. Seguir una vela visible de cada aro y la botella en
     // la misma vista. Al girar de canto se despejan los dos extremos.
-    constexpr Point upper[]={{657,128},{666,123},{691,119},{765,128},{756,133},{691,126}};
-    constexpr Point lower[]={{631,177},{645,169},{681,164},{791,177},{777,185},{741,190}};
+    constexpr Point upper[]={{655,131},{669,121},{725,119},{767,131},{753,135},{725,119}};
+    constexpr Point lower[]={{634,181},{653,168},{692,190},{788,173},{769,186},{692,190}};
     constexpr int bottle[]={787,787,705,626,633,800};
     auto count=[&](int x0,int y0,int x1,int y1,auto match){
         int n=0;
@@ -282,8 +285,18 @@ static void checkFurnishings(Pilot& pilot){
         world->town.barView(s,false,false,deserted);
         pilot.present(s);
     };
+    // También se comprueba el paso del último fotograma al primero.
+    render(340);
+    auto last=pilot.pixels;
     for(int i=0;i<6;++i){
         render(335+i);
+        // Comprobar la cadena desde el techo, la argolla, los soportes
+        // y la punta. Las franjas no incluyen al pirata ni las velas.
+        for(int y=0;y<108;y+=18)CHECK(difference(last,701,y,730,y+18)>120);
+        CHECK(difference(last,699,110,724,126)>150);
+        CHECK(difference(last,630,260,691,278)+difference(last,731,260,790,278)>40);
+        CHECK(difference(last,699,273,723,280)>20);
+        CHECK(changes(600,0,700,110)==0&&changes(730,0,860,110)==0);
         for(auto p:{upper[i],lower[i]}){
             CHECK(count(p.x-6,p.y-6,p.x+7,p.y+7,flame)>=20);
             CHECK(count(p.x-5,p.y+10,p.x+6,p.y+19,wax)>=25);
@@ -294,25 +307,24 @@ static void checkFurnishings(Pilot& pilot){
         }
         CHECK(count(bottle[i]-12,225,bottle[i]+12,260,green)>90);
         CHECK(count(703,125,719,151,hand)>70);
-        CHECK(changes(600,0,860,110)==0); // La cadena queda fija.
         CHECK(changes(640,227,791,240)>850);
-        CHECK(changes(600,261,860,306)==0);
-        auto whole=pilot.pixels;
+        CHECK(changes(600,280,860,306)==0);
+        last=pilot.pixels;
         render(335+i,170);
-        for(int y=96;y<288;++y)for(int x=680;x<864;++x)
-            CHECK(pilot.pixels[y*Pilot::width+x-680]==whole[y*Pilot::width+x]);
+        for(int y=0;y<288;++y)for(int x=680;x<864;++x)
+            CHECK(pilot.pixels[y*Pilot::width+x-680]==last[y*Pilot::width+x]);
         // El reloj de la sala debe dar la vista completa durante tres
         // pasos y repetir la primera al terminar la vuelta.
         auto checkFrame=[&](int tick){
             barFrame(tick);
-            for(int y=96;y<288;++y)for(int x=608;x<824;++x)
-                CHECK(pilot.pixels[y*Pilot::width+x]==whole[y*Pilot::width+x]);
+            for(int y=0;y<288;++y)for(int x=600;x<824;++x)
+                CHECK(pilot.pixels[y*Pilot::width+x]==last[y*Pilot::width+x]);
         };
         for(int tick=1;tick<=3;++tick)checkFrame(i*3+tick);
         if(i==0)checkFrame(19);
     }
     barFrame(4,true);
-    CHECK(changes(608,96,864,288)==0); // Taberna vacía, lámpara en reposo.
+    CHECK(changes(600,0,864,288)==0); // Taberna vacía, lámpara en reposo.
     for(int i=0;i<3;++i){
         render(356+i);
         CHECK(changes(568,412,622,421)>270); // Manga sobre la mesa redonda.
