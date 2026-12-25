@@ -258,22 +258,61 @@ static void checkFurnishings(Pilot& pilot){
         }
         return n;
     };
-    for(int id=335;id<=340;++id){
-        render(id);
-        // La cadera y las botas descansan sobre el aro. Ni las piernas ni
-        // la botella se descuelgan hasta la pared de debajo de la lámpara.
+    // OC 335–340. Seguir una vela visible de cada aro y la botella en
+    // la misma vista. Al girar de canto se despejan los dos extremos.
+    constexpr Point upper[]={{657,128},{666,123},{691,119},{765,128},{756,133},{691,126}};
+    constexpr Point lower[]={{631,177},{645,169},{681,164},{791,177},{777,185},{741,190}};
+    constexpr int bottle[]={787,787,705,626,633,800};
+    auto count=[&](int x0,int y0,int x1,int y1,auto match){
+        int n=0;
+        for(int y=y0;y<y1;++y)for(int x=x0;x<x1;++x){
+            Color c=pilot.pixels[y*Pilot::width+x];
+            n+=match((c>>16)&255,(c>>8)&255,c&255);
+        }
+        return n;
+    };
+    auto flame=[](int r,int g,int b){return r>220&&g>145&&b<130;};
+    auto wax=[](int r,int,int b){return b>r+20&&b>45;};
+    auto green=[](int r,int g,int b){return g>80&&2*g>3*r&&2*b<g;};
+    auto hand=[](int r,int g,int b){return r>180&&g>75&&5*g<4*r&&b<140;};
+    auto barFrame=[&](int tick,bool deserted=false){
+        s.camera=0;
+        world->town.pirates.tick=tick;
+        s.background(bar::scene.background,0);
+        world->town.barView(s,false,false,deserted);
+        pilot.present(s);
+    };
+    for(int i=0;i<6;++i){
+        render(335+i);
+        for(auto p:{upper[i],lower[i]}){
+            CHECK(count(p.x-6,p.y-6,p.x+7,p.y+7,flame)>=20);
+            CHECK(count(p.x-5,p.y+10,p.x+6,p.y+19,wax)>=25);
+        }
+        if(i%3!=0){
+            CHECK(count(626,170,637,188,flame)==0);
+            CHECK(count(786,170,798,188,flame)==0);
+        }
+        CHECK(count(bottle[i]-12,225,bottle[i]+12,260,green)>90);
+        CHECK(count(703,125,719,151,hand)>70);
+        CHECK(changes(600,0,860,110)==0); // La cadena queda fija.
         CHECK(changes(640,227,791,240)>850);
         CHECK(changes(600,261,860,306)==0);
-        if(id>=338){
-            CHECK(changes(709,180,715,230)==0);
-            CHECK(changes(672,208,676,233)==0);
-            CHECK(changes(746,209,750,234)==0);
-        }
         auto whole=pilot.pixels;
-        render(id,170);
-        for(int y=96;y<270;++y)for(int x=680;x<860;++x)
+        render(335+i,170);
+        for(int y=96;y<288;++y)for(int x=680;x<864;++x)
             CHECK(pilot.pixels[y*Pilot::width+x-680]==whole[y*Pilot::width+x]);
+        // El reloj de la sala debe dar la vista completa durante tres
+        // pasos y repetir la primera al terminar la vuelta.
+        auto checkFrame=[&](int tick){
+            barFrame(tick);
+            for(int y=96;y<288;++y)for(int x=608;x<824;++x)
+                CHECK(pilot.pixels[y*Pilot::width+x]==whole[y*Pilot::width+x]);
+        };
+        for(int tick=1;tick<=3;++tick)checkFrame(i*3+tick);
+        if(i==0)checkFrame(19);
     }
+    barFrame(4,true);
+    CHECK(changes(608,96,864,288)==0); // Taberna vacía, lámpara en reposo.
     for(int i=0;i<3;++i){
         render(356+i);
         CHECK(changes(568,412,622,421)>270); // Manga sobre la mesa redonda.

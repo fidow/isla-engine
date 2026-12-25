@@ -2,6 +2,7 @@
 #include "engine/graphics/detail.hpp"
 #include "engine/audio/tavern_track.hpp"
 #include "recursos.hpp"
+#include "game/lampara.hpp"
 
 namespace lookout {
 // Presentación alternativa de las primeras salas. Los identificadores son
@@ -233,27 +234,19 @@ class Pilot final:public isla::detail::Canvas {
     }
 
     void chandelier(const Screen& s,int frame,int top){
-        // El apoyo de la cadera se conserva sobre el aro inferior. Las
-        // distintas vistas incluyen el giro de espaldas de los OC 338–340.
+        // El pivote de cada vista pasa por el puño que sujeta el eje.
+        // La cadera descansa en el aro inferior, incluso al girar de espaldas.
         constexpr Sheet rider[]={
-            {114,62,89,470,427,266,36},{114,617,87,953,427,786,36},
-            {114,1111,90,1465,426,1288,36},{114,1064,595,1481,938,1272,36},
-            {114,559,592,967,927,763,36},{114,56,595,480,931,268,36}
+            {118,46,75,489,468,210,36},{118,594,70,968,468,680,35},
+            {118,1142,70,1426,469,1184,34},{118,54,570,490,957,321,36},
+            {118,551,573,1005,953,822,36},{118,1136,572,1440,948,1169,35}
         };
-        constexpr Point seat[]={{183,64},{181,64},{178,64},{174,64},{173,63},{181,63}};
-        auto rim=[frame](Color c,int,int,int x,int y)->Color{
-            // Al pasar al fondo de la lámpara, las velas delanteras
-            // y el vástago central quedan entre el pirata y la cámara.
-            if(frame>=3){
-                if(x>=705&&x<718&&y>=157&&y<236)return 0;
-                int dx=std::abs(x-(x<711?674:747));
-                int dy=y-(x<711?200:203);
-                if(dy>=0&&dy<16&&dx<=(dy<5?2:4))return 0;
-                if(dy>=16&&y<240&&dx<=(y>=235?7:5))return 0;
-            }
-            return c;
-        };
-        blit(s,rider[frame],seat[frame],frame==5,255,top,0,rim);
+        BarLamp lamp(backdrop.data(),stride,pixels.data(),s.camera,top,frame);
+        Point seat{177,frame%3==2?63:64};
+        lamp.draw([&]{blit(s,rider[frame],seat,false,255,top,0);});
+        // En el OC 337 el puño y la botella cuelgan por delante del aro.
+        if(frame==2)blit(s,rider[frame],seat,false,255,top,0,
+            [](Color c,int u,int v,int,int)->Color{return u<1201&&v>=343?c:0;});
     }
 
     // Perfil inferior del listón de 0028 entre las dos patas, en píxeles HD
@@ -371,7 +364,7 @@ public:
         if(!recording.load(bytes,barMusic))return false;
         isla::detail::Bank candidate;
         if(!candidate.load(bytes))return false;
-        for(int id:{10,28,33,38,41,79,81,82,90,96,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117})
+        for(int id:{10,28,33,38,41,79,81,82,90,96,101,102,103,104,105,106,107,108,109,110,111,112,113,115,116,117,118})
             if(!candidate.find(id))return false;
         band=std::move(recording);
         bank=std::move(candidate);
