@@ -1226,7 +1226,37 @@ static void checkHighTraffic(const Coast& highStreetGame){
         for(auto& walker:traffic.walkers)CHECK(!walker.active());
     }
 }
+// LS 204. Un Escape durante el saludo o durante una despedida elegida.
+// Repetirlo en cada ciclo hasta que el guion devuelve el control.
+static void checkReservationEscape(bool trace=false){
+    for(bool farewell:{false,true})for(int repeat=0;repeat<=16;++repeat){
+        Reservation r;
+        r.begin();
+        if(farewell){
+            r.pages.advance();
+            r.choose(1);
+            r.pages.advance();
+            for(int t=0;t<3;++t)r.step();
+            CHECK(r.pages.current().text==alley::lines.at("reserve094C").front());
+            CHECK(r.pages.current().duration==42);
+        }
+        r.skip();
+        for(int tick=0;tick<=48;++tick){
+            if(tick>0){
+                if(tick==3*repeat)r.skip();
+                r.step();
+            }
+            int left=r.pages.empty()?0:r.pages.current().duration;
+            CHECK(left==std::max(0,45-tick));
+            if(left)CHECK(r.pages.current().text==alley::lines.at("reserve094C").front());
+            CHECK(r.active()==(tick<48)&&r.memory==0&&r.options().empty());
+            if(trace&&tick%3==0)
+                std::cout<<farewell<<' '<<repeat<<' '<<tick<<' '<<left<<' '<<r.active()<<'\n';
+        }
+    }
+}
 static void checkHighArch(const Coast& game){
+    checkReservationEscape();
     auto visit=loadGame(saveGame(game));
     CHECK(visit&&visit->location==Location::HighStreet);
     auto advance=[&](int count){while(count-->0)visit->step();visit->draw();};
@@ -1276,6 +1306,15 @@ static void checkHighArch(const Coast& game){
     approach("reserve008F");
     visit->skip();
     CHECK(visit->reservation.pages.current().text==alley::lines.at("reserve094C").front());
+    advance(6);
+    visit->skip();
+    CHECK(visit->reservation.active()&&visit->reservation.pages.current().duration==39);
+    advance(41);
+    CHECK(visit->reservation.active()&&visit->reservation.pages.empty()&&visit->hero.path.empty());
+    CHECK(saveGame(*visit).empty());
+    advance(1);
+    CHECK(!visit->reservation.active()&&!visit->hero.path.empty());
+    CHECK((visit->hero.path.back()==Point{479,111}));
     finish(0);
     approach("reserve008F");
     menu(2,"reserve011E");
@@ -2857,6 +2896,7 @@ int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--gaviota")return traceGull();
     if(argc==2&&std::string_view(argv[1])=="--caniches-calle"){checkDogsOnStreet(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--puertas"){checkLockedDoors(true);return 0;}
+    if(argc==2&&std::string_view(argv[1])=="--reserva"){checkReservationEscape(true);return 0;}
     if(argc==2&&std::string_view(argv[1])=="--reloj-pueblo")return traceVillageClock();
     if(argc==2&&std::string_view(argv[1])=="--comercio"){
         checkStanObjects();checkMachine();checkShipyardPassages();

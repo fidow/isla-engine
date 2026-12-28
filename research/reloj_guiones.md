@@ -19,7 +19,32 @@ El manejador 080BC de la orden 2E lee tres bytes y pone la tarea en espera. Entr
 
 La [prueba](reloj_guiones.py) prepara los fragmentos de SC 97 en 0140 y SC 98 en 020D. Sustituye la búsqueda del recurso en 065B8 por la dirección del guion ya cargado y registra el sonido en 0813F sin acceder a una tarjeta. Se ejecutan las instrucciones originales del planificador, los dos guiones, el bucle de consulta de SC 97, el final de SC 98 y la espera de SC 97. El reloj recibe intervalos exactos sin avance rápido. Las poses y el inicio de la llamada están fuera del ensayo.
 
-El planificador de 0649C avanza por las ranuras en orden ascendente. Los sonidos aparecen en los ciclos 0 a 5. En el ciclo 6, SC 98 termina en 0273. Con SC 97 en la ranura 1 y SC 98 en la 2, el padre ya ha consultado al hijo cuando este termina. Entra en la pausa en el ciclo 7. Al invertir las ranuras entra en la pausa en el ciclo 6. El motor usa el primer caso, coherente con la asignación del primer hueco libre desde 06CA4 si no se ha liberado antes una ranura inferior. Los casos con otra distribución quedan pendientes de comprobar durante una partida completa.
+El planificador de 0649C avanza por las ranuras en orden ascendente. Los sonidos aparecen en los ciclos 0 a 5. En el ciclo 6, SC 98 termina en 0273. Con SC 97 en la ranura 1 y SC 98 en la 2, el padre ya ha consultado al hijo cuando este termina. Entra en la pausa en el ciclo 7. Al invertir las ranuras entra en la pausa en el ciclo 6. El motor usa el primer caso, coherente con la asignación del primer hueco libre desde 06CA4 si no se ha liberado antes una ranura inferior. El ensayo siguiente comprueba el orden de asignación al iniciar ambos tipos de duelo y fuerza una liberación durante la lucha como control.
+
+## Comparación de los duelos con viajeros y Carla
+
+[La sonda DOS](reloj_duelo.py) lee las salas 44 y 49, las zonas BX, los trajes 44, 45 y 87 y los guiones directamente de los discos. Desde SC 111 en 0037 o SC 113 en 000D ejecuta las dos llamadas a SC 110 y entra en SC 70. Conserva el asignador, los guiones padres en espera y el llenado de la cadena 29 en SC 87. Inyecta insulto y respuesta antes de pasar por SC 78 u 81, SC 84 y SC 71. La medición abarca desde la primera instrucción de SC 97 hasta 0157, incluidas las llamadas a SC 98 y 85.
+
+**Corregido con prueba.** SC 110 recibe (134,123) y (184,123). En la sala 49, `putActor` ajusta los pies de ambos a y=121. En la 44 se mantienen en y=123. [El motor](../game/rooms/camino.hpp) usaba 123 en ambas. Tras la corrección, el [ensayo de voces](voces_melee.py) verifica las 19 páginas de LS 200 en y=41 y [la prueba web](../tests/camino.py) busca los píxeles del saludo en (184,41). En Chromium, el saludo `leaveRoad` pasa de 327 a 677 coincidencias de tinta sobre 677 puntos. La prueba admite los cuatro saludos. En el primer movimiento normal, SC 85 desplaza a ambos ocho píxeles en el ciclo 1 y otros ocho en el 4. La estocada de fin de duelo conserva la posición.
+
+**Comparado y coincidente.** Se prueban Carla y seis viajeros con práctica 1, 2 y 3, punto ganado y perdido, ordinario y decisivo. Con las ranuras inicialmente disponibles SC 97 y 98 obtienen 6 y 7. Al ocupar 2, 4 y 6 durante todo el punto obtienen 9 y 10. En las dos distribuciones se miden siete ciclos por ataque, seis peticiones de sonido y un ciclo sin petición. La pausa añade cuatro ciclos y el intervalo vuelve de 10 a 6. El [programa C++](reloj_duelo.cpp) contrasta las dos posiciones, cuatro órdenes de pose y el identificador de sonido o su ausencia en cada ciclo, además de la duración, práctica y dos registros finales del generador. Coinciden los 168 puntos, 3.416 ciclos y 2.352 peticiones de sonido.
+
+| Tipo de punto | Ataques | Ciclos con pausa | Pasos en Isla |
+|---|---:|---:|---:|
+| Ordinario, práctica 3 | 5 | 39 | 195 |
+| Ordinario, práctica 2 | 4 | 32 | 160 |
+| Ordinario, práctica 1 | 2 | 18 | 90 |
+| Decisivo | 1 | 11 | 55 |
+
+**Límite de la comparación.** Una tarea artificial en la ranura 2 que termina durante el primer ataque permite a SC 98 adelantar a SC 97. En ambas salas los cinco ataques arrancan en 0, 7, 13, 19 y 25. Con pausa son 35 ciclos en vez de 39. La sonda empieza después de cargar la sala y sustituye las conversaciones, la reserva de la cadena y el desenvainado. No conserva tareas de una partida previa y no se ha observado esa liberación en una ruta jugable. Isla conserva siete ciclos por ataque. El ensayo intercepta el dispositivo de sonido en 0813F y registra las acciones de traje antes del dibujo. El azar intermedio se consume por adelantado en Isla para que saltar la animación conserve el resultado.
+
+Con las [dependencias y cabecera de recursos](fidelidad/duelos.md) y el compilador de Visual Studio, desde la raíz del proyecto se pueden repetir ambos contrastes. El segundo comando de Python comprueba también la ruta del gimnasio que se detalla más abajo.
+
+```powershell
+cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Ibuild /I. /Fo:build/reloj_duelo.obj /Fe:build/reloj_duelo.exe research/reloj_duelo.cpp /link /STACK:8388608
+python -B research/reloj_duelo.py build/reloj_duelo.exe
+python -B research/reloj_guiones.py build/isla-windows-x64/Release/prueba_pueblo.exe build/reloj_duelo.exe
+```
 
 ## SC 62 en el muelle
 
@@ -39,7 +64,7 @@ En 00DF, 02BE, 02D1, 0307 y 04CF aparecen las esperas de 120, 180, 120, 60 y 30 
 
 El ensayo de SC 57 arranca en 10DB, 10FB, 11CA, 11E0, 13EF, 1469 y 14B1 con SC 98 en 020D. Sustituye la instrucción posterior a cada espera por una cesión para registrar el ciclo de llegada. Mantiene la cesión adicional de 14BB. Las 14 combinaciones de punto de inicio y orden de ranuras conservan seis solicitudes de sonido en los ciclos 0 a 5.
 
-Si SC 57 se procesa primero, detecta la terminación en el ciclo 7. En el orden inverso la detecta en el 6. La última frase llega en el 8 o el 7 respectivamente. La prueba aísla las esperas y no determina qué ranuras asigna la partida completa.
+Si SC 57 se procesa primero, detecta la terminación en el ciclo 7. En el orden inverso la detecta en el 6. La última frase llega en el 8 o el 7 respectivamente. Este primer ensayo aísla las esperas. La [ruta desde la puerta](#elecciones-del-gimnasio-y-estado-del-azar) conserva la asignación entre los ejercicios y los cambios de sala.
 
 ## Veinte intercambios con la máquina
 
@@ -62,7 +87,7 @@ Un segundo ensayo inicia SC 57 en 13C2 y deja ejecutar las llamadas anidadas has
 | 2 | 3 | 1 | 2 | 120 |
 | 3 | 4 | 1 | 2 | 120 |
 
-Con una ranura anterior libre, SC 139 se ejecuta antes que el siguiente ataque cuando ambos coinciden. La versión 0.62.140 contrastó ese orden. Se contrasta cada ciclo con la misma semilla inicial en las diez velocidades de texto. En el nivel 6 las órdenes aparecen en los ciclos 0, 29, 58, 79, 100 y 121. La prueba no acredita que el hueco dejado por la puerta permanezca libre ni que los ejercicios sin SC 139 duren lo mismo.
+Con una ranura anterior libre, SC 139 se ejecuta antes que el siguiente ataque cuando ambos coinciden. La versión 0.62.140 contrastó ese orden. Se contrasta cada ciclo con la misma semilla inicial en las diez velocidades de texto. En el nivel 6 las órdenes aparecen en los ciclos 0, 29, 58, 79, 100 y 121. Los [ejercicios sin SC 139](#desde-la-orden-de-abrir-hasta-los-ejercicios) y el hueco de la puerta se comprobaron en los ensayos siguientes.
 
 ## Desde la orden de abrir hasta los ejercicios
 
@@ -78,7 +103,9 @@ En la serie de veinte ataques SC 139 ocupa la primera ranura y SC 98 la segunda.
 
 Los bucles de SC 57 en 0345, 08BF, 0BB6, 0E3F, 18CA y 1B9E llaman a getRandomNr(1) antes de ceder. Al volver, comprueban la variable 193. Si hay respuesta, salen sin otro sorteo. Si sigue vacía, repiten. Cada ensayo parte de los mismos dos registros y llega a 2609424047 y 1305466667 tras diez ciclos. La prueba C++ comprueba el estado en cada paso, incluido el intervalo entre sorteos y la salida al seleccionar.
 
-La segunda ejecución mantiene la tabla de ranuras desde SC 2 en 0395 hasta SC 57 en 14BC. Se entregan nueve respuestas, tres de ellas de insistencia. La ruta incluye ofrecer el pollo como pago, mostrarlo como arma y negarse una vez a enseñar la espada. La rutina de pago del objeto 497 deja 70 de los 100 doblones iniciales. Se comprueba la ejecución de los dos guiones locales 200, los nueve menús previos a la entrada y las dos preparaciones de traje. SC 98 usa la ranura 1 en los cinco ejercicios individuales y la 2 en los veinte intercambios con SC 139. Vuelve a la 1 tras detener las órdenes. Las 180 solicitudes de sonido de los 30 movimientos se comparan ciclo a ciclo.
+La segunda ejecución mantiene la tabla de ranuras desde SC 2 en 0395 hasta SC 57 en 14BC. Se entregan nueve respuestas, tres de ellas de insistencia. La ruta incluye ofrecer el pollo como pago, mostrarlo como arma y negarse una vez a enseñar la espada. La rutina de pago del objeto 497 deja 70 de los 100 doblones iniciales. Se comprueba la ejecución de los dos guiones locales 200, los nueve menús previos a la entrada y las dos preparaciones de traje. SC 98 usa la ranura 1 en los cinco ejercicios individuales y la 2 en los veinte intercambios con SC 139. Vuelve a la 1 tras detener las órdenes. En el original se comprueba que las 180 solicitudes de sonido caen en los seis ciclos consecutivos que empiezan en cada uno de los 30 movimientos.
+
+**Comparación directa con Isla.** Al pasar también [la sonda de duelos](reloj_duelo.cpp) a [reloj_guiones.py](reloj_guiones.py), el programa toma los registros en 10AC y ejecuta la clase de Isla a velocidad 6. Coinciden en orden las 180 peticiones de sonido y las cuatro acciones de pose de los 30 movimientos. Desde (700265268, 4232400554) ambos terminan en (933738338, 4133175440). Se omiten las páginas sin ataques en esta comparación. Los 1.200 ciclos de la serie con SC 139 se cotejan aparte a diez velocidades con `--clase`.
 
 Para aislar el planificador se sustituyen las siete cargas por llamadas a los guiones globales y locales de salida y entrada. Los identificadores auxiliares solo existen en este ensayo. Se omiten el acceso al disco, el dibujo, las esperas por actores y mensajes de SC 57, los cambios de interfaz y los efectos ajenos a los ataques. La espada y el pollo se dan por adquiridos. El mensaje de mejora se calcula a velocidad 6 y abarca cuatro movimientos. Se comprueba el orden de las ranuras en esta ruta, sin medir la duración total en DOS.
 

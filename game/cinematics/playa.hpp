@@ -42,6 +42,13 @@ struct Landing {
     bool beforeReply()const{return giftTicks||mintTicks||atlas.fortHint;}
     // SC 93. Las ofertas sin intercambio dejan la propiedad intacta.
     void offerHerman(Actor& hero,Location room){
+        if(room==Location::Pond&&selectedItem==583){
+            // SC 2 en 0230–0237 intenta Coger antes de Dar. El rechazo
+            // de OC 583 cancela la segunda orden sin llegar a SC 93.
+            selectedItem=0;pending=583;order=Verb::Take;
+            for(auto& obj:pond::scene.objects)if(obj.id==583)atlas.walk(hero,room,obj.approach);
+            return;
+        }
         hermanItem=selectedItem;selectedItem=pending=0;hero.path.clear();
         bool village=room==Location::Village;
         hero.facing=village||hero.pos.x<atlas.visitor.pos.x?Right:Left;
@@ -259,6 +266,18 @@ struct Landing {
         if(where!=Location::Beach){
             p.x+=camera;
             auto obj=atlas.hit(where,p,gap);
+            if(where==Location::Pond&&!secondary){
+                // SC 23 descarta 583 para Hablar. SC 4 deja la cuerda
+                // como primer objeto de Dar hasta elegir un destinatario.
+                if(actions.selected==Verb::Give&&selectedItem==583)return;
+                if(obj&&obj->id==583){
+                    if(actions.selected==Verb::Talk)return;
+                    if(actions.selected==Verb::Give){
+                        if(!selectedItem)selectedItem=583;
+                        return;
+                    }
+                }
+            }
             order=actions.selected;actions.selected=Verb::Walk;
             if(obj){
                 if(secondary){

@@ -84,7 +84,7 @@ Para registrar trabajo nuevo, revisa el guion, añade una asociación en cobertu
 
 ## Catálogo de textos
 
-`python -X utf8 research/textos.py` convierte src/dialogos.txt a textos.json en UTF-8. La opción --check verifica la regeneración. Se conserva el orden por grupo y se separan las pausas de página. Los marcadores con nombre representan sustituciones, glifos y formato. Los nombres de objetos conservan el relleno con arrobas para su revisión. Hay 4.437 entradas en 975 grupos, con 5.323 páginas. Todavía se deben cotejar los marcadores y asignar nombres de juego a cada variable al migrar cada diálogo. La versión que se compila se edita en game/dialogues.
+`python -X utf8 research/textos.py` convierte src/dialogos.txt a textos.json en UTF-8. La opción --check verifica la regeneración. Se conserva el orden por grupo y se separan las pausas de página. Los marcadores con nombre representan sustituciones, glifos y formato. Los nombres de objetos conservan el relleno con arrobas para su revisión. Hay 4.437 entradas en 975 grupos, con 5.323 páginas. El [cotejo de literales y glifos](fidelidad/mirador.md#87--conversaciones-y-espera-del-jugador) identifica las tres páginas inaccesibles y distingue las sustituciones de variables que no se ejecutaron con todos sus valores. La versión que se compila se edita en game/dialogues.
 
 ## Conversaciones del bar
 
@@ -98,18 +98,18 @@ Los [gestos de Mancomb y Esteban](retratos.md) se intercalan con los textos. El 
 | 28 OC_0347, 81 SC_0089 | La historia de Esteban depende de lo que se conoce de la gobernadora y LeChuck. Cambian las preguntas de seguimiento y se ofrece un máximo de tres temas antes de la despedida. |
 | 28 OC_0344, 82 SC_0090 | El vendedor recuerda qué comentarios se han seleccionado. [La presentación y el salto con Esc](publicidad.md) dejan disponible una réplica y, al terminar la conversación, cambia cómo responde Guybrush a intentos posteriores. |
 
-Las imágenes de los primeros planos usan los fondos, paletas y celdas de cada sala. Los tiempos, los gestos y la animación de la insignia requieren comparación con la edición DOS. Los objetos 721, 586 y 729 no están conectados a sus puzles ni a la entrega directa. La prueba C++ cambia explícitamente el estado a conseguido para comprobar sólo las respuestas posteriores.
+Las imágenes de los primeros planos usan los fondos, paletas y celdas de cada sala. El [contraste de los tres primeros planos](fidelidad/taberna.md#r43-y-r85-salas-79-81-y-82) separa las mediciones de los gestos de las pruebas de la insignia. [OC 332](fidelidad/mirador.md#objetos-ofrecidos-al-perro-y-a-los-tres-piratas) se comprobó con 939 identificadores. Las pruebas de inventario demuestran también la entrega directa de 721, 586 y 729.
 
 ## Muelle, bar y calle
 
-Las referencias siguientes son locales a cada LF salvo los SC globales. La migración cubre la primera visita, antes del secuestro. Las condiciones de capítulos posteriores siguen pendientes.
+Las referencias siguientes son locales a cada LF salvo los SC globales. La tabla resume la primera visita. Los cambios tras las pruebas y el secuestro se detallan en [los comensales](comensales.md), [el cocinero sentado](cocinero.md) y [el regreso](vuelta-melee.md).
 
 | Evidencia | Interpretación y límites |
 |---|---|
 | 33 OC_0436 y OC_0437, 28 OC_0322 | 436 lleva a la entrada 458. Las dos caras de la puerta 437 y 322 comparten estado. Bit 446 activa SC_0117 una única vez. |
 | SC_0117, SC_0001 | El río y el camarote usan 70 y 72. Actores 9 y 6 con vestuarios 32 y 54. Se separaron 17 intervenciones de texto en barco.json, con los cortes de espera. Pistas 100 y 101 para barco y bar. Las [cartelas y voces](fidelidad/mirador.md#81--cartelas-camarote-y-créditos) se cotejan en los dos guiones. La [sonda del barco](fidelidad/sonidos.md#r105--barco-fantasma) distingue la orden musical de entrada y los sonidos ambientales. |
-| 28 EN, LS_0200 a 0212, LS_0214 a 0218 | La cámara elige entre centros 160 y 480 al cruzar x=320. El cocinero sale con un retardo de 30 a 50 segundos y vuelve a elegir mesa si Guybrush ocupa su destino. El acceso depende de que cruce x=310. Quedan variantes de los avisos. [Comensales y selección de mesa](comensales.md). |
-| 41 EN, OC_0324, OC_0331, OC_0333, OC_0378, OC_0894, OC_0901 | La puerta trasera activa las zonas 3 y 4. La carne y el pescado pasan de la sala al inventario y al dueño 13, que representa el interior de la olla. LS_0213 y LS_0214 cambian el nombre tras cocinar. Faltan los condimentos. |
+| 28 EN, LS_0200 a 0212, LS_0214 a 0218 | La cámara elige entre centros 160 y 480 al cruzar x=320. El cocinero sale con un retardo de 30 a 50 segundos y vuelve a elegir mesa si Guybrush ocupa su destino. El acceso depende de que cruce x=310. Las [dos ramas de los avisos](fidelidad/taberna.md#r59-y-r145-sala-28-y-entrada-en-la-cocina) dependen de X=310 y X=520. [Comensales y selección de mesa](comensales.md). |
+| 41 EN, OC_0324, OC_0331, OC_0333, OC_0378, OC_0894, OC_0901 | La puerta trasera activa las zonas 3 y 4. La carne y el pescado pasan de la sala al inventario y al dueño 13, que representa el interior de la olla. LS_0213 y LS_0214 cambian el nombre tras cocinar. El [contraste de la olla y el pétalo](estofado.md) distingue nombre, dueño y clase de la carne y del pescado. |
 | 41 EN, EX, LS_0201 a 0212 | La primera llegada de la gaviota depende de la posición del protagonista. El bit 424 recuerda esa visita y el bit 100 bloquea el tablón tras recoger el pescado. Véase [Sonidos de la cocina y vuelos de la gaviota](gaviota.md). |
 | 41 OC_0901, LS_0213 y 0214 | La olla conserva el condimento y lo transmite a la carne y al pescado al retirarlos por separado. Véase [Estofado y pétalo](estofado.md). |
 | 35 EN, EX, LS_0202, 0204, 0206, 0207, 0210 | Las entradas y salidas cambian la escala entre 18 y 110. La tabla de puertas se inicializa al primer uso asignando 3, 2, 1 y dejando una entrada a cero. La respuesta del reloj cambia al salir tras consultarlo, una vez por visita. |
@@ -181,7 +181,7 @@ En LF_0051, LS_0207 encadena el trato, el casco y el pago. LS_0200 valida el obj
 
 SC_0001 asigna los índices 73 a 92 a la sala física 58. Con el bit alto corresponden a 201–220. EN coloca las capas en unidades de ocho píxeles y habilita áreas sobre un conjunto inicialmente desactivado. En OC_0666, OC_0668 y OC_0669 están respectivamente las salidas de fondo, derecha e izquierda. OC_0667 delega en OC_0666.
 
-Ejecuta `python research/bosque.py --check` para contrastar game/rooms/bosque.json con los bloques, comprobar la reciprocidad de 44 enlaces y verificar las tres salidas hacia 64, 61 y 85. La secuencia de nueve pasos del mapa pasa por 218 → 215 → 220 → 213 → 212 → 204 → 211 → 216 → 201 → 64. Desde 0.7.0 el motor compone estas variantes. La entrada a 207 desde 212 deja sólo el área 5. Las otras entradas dejan 0 y 28. En 209, empujar el cartel habilita el área 2 y retira la capa 502. La sala 215 sustituye los colores 196 y 197 por 176 y 177. El acceso reconoce el mapa y la exploración previa. No hay todavía guía.
+Ejecuta `python research/bosque.py --check` para contrastar game/rooms/bosque.json con los bloques, comprobar la reciprocidad de 44 enlaces y verificar las tres salidas hacia 64, 61 y 85. La secuencia de nueve pasos del mapa pasa por 218 → 215 → 220 → 213 → 212 → 204 → 211 → 216 → 201 → 64. Desde 0.7.0 el motor compone estas variantes. La entrada a 207 desde 212 deja sólo el área 5. Las otras entradas dejan 0 y 28. En 209, empujar el cartel habilita el área 2 y retira la capa 502. La sala 215 sustituye los colores 196 y 197 por 176 y 177. El acceso reconoce el mapa y la exploración previa. La [ruta guiada por el tendero](fidelidad/comercio.md#143--seguimiento-del-tendero) cubre el seguimiento, la pérdida de la pista y el retorno.
 
 La tabla de rutas de la sala física usa zonas desactivadas en algunas variantes. tools/recursos.py deriva la adyacencia de los saltos directos y busca caminos en anchura entre áreas activas. En 201 se añadió el enlace 19 para conectar 0 con 4. Es una decisión de navegación de la reconstrucción. EN no lo habilita explícitamente. La prueba nativa exige un recorrido a pie entre cada par de salidas visibles de cada variante.
 
@@ -246,7 +246,7 @@ Cada pista mantiene su última celda durante la espera entre movimientos. La pos
 - OC_0632 inicia LS_0210 si la puerta está abierta. La escena activa el bit 481. Si el protagonista lleva el jarrón, el tramo 0056 a 006C cambia su propietario. El salto de la escena pasa directamente a 042B y evita ese tramo.
 - LS_0210 encarga 17 acciones a LS_0218. Los verbos proceden de SC_0022 de la sala 10, salvo el 60, creado durante la escena. LS_0218 presenta primero el verbo, después el objeto y, cuando existe, el segundo objeto. Las pausas son de 50 a 80 unidades y el resaltado final dura 30. El objeto 934 cambia de nombre entre usos del repelente y acaba representando el cerrojo.
 - LS_0220 desplaza la cámara a 240, 290, 360, 440 y 480, esperando que llegue a cada posición. LS_0204 recoge el Manual de Estilo en 0048. El resto de objetos permanentes se recoge en LS_0210. La silla 928 solo se usa durante la secuencia.
-- Al saltar la escena, el tramo 0477 a 04B0 consulta los propietarios en orden inverso para completar el inventario. También hay que restaurar cámara, puerta y agujero, y bloquear la zona 15. Ambas rutas terminan en LS_0214. El personaje sale por la puerta 634 en (540, 28) y comenta que necesita una lima para sacar el ídolo.
+- Al saltar la escena, el tramo 0477 a 04B0 consulta los propietarios en orden inverso para completar el inventario. El [salto del despacho](fidelidad/despacho.md) restaura cámara, puerta y agujero y bloquea la zona 15. Ambas rutas terminan en LS_0214. El personaje sale por la puerta 634 en (540, 28) y comenta que necesita una lima para sacar el ídolo.
 
 ## Dependencias de la lima
 
@@ -282,7 +282,7 @@ El comando `python research/carcel.py --check --comparar` comprueba la ruta, las
 
 ### Tripulación y escondrijo
 
-`python research/tripulacion.py --comparar` verifica las dos entradas de la sala 61. SC 61 usa el indicador 304 para mostrar la noticia en la conversación posterior al duelo. SC 136 revisa el objeto 940 y tiene una redacción ligeramente distinta. Ambas rutas escriben el indicador 89. El objeto 719 suma los indicadores 88, 89 y 76 y consulta el 447 antes de iniciar SC 118. El motor solo tiene disponible el reclutamiento de Carla. En SC 118 se omiten las tres instrucciones de texto en blanco y la orden de conservar el rótulo. Se comparan las 21 intervenciones restantes con sus hablantes.
+`python research/tripulacion.py --comparar` verifica las dos entradas de la sala 61. SC 61 usa el indicador 304 para mostrar la noticia en la conversación posterior al duelo. SC 136 revisa el objeto 940 y tiene una redacción ligeramente distinta. Ambas rutas escriben el indicador 89. El objeto 719 suma los indicadores 88, 89 y 76 y consulta el 447 antes de iniciar SC 118. Se ejercitaron [los seis órdenes de incorporación](fidelidad/finales.md) de Carla, Otis y Meathook. El cotejo de las 21 intervenciones de SC 118 deja fuera los tres textos en blanco y la orden de conservar el rótulo. El [ensayo de ambas transiciones](fidelidad/mirador.md#81--cartelas-camarote-y-créditos) mide la cartela y el inicio del camarote por separado.
 
 ### Grog y celdas
 
@@ -364,7 +364,7 @@ La presencia del índice en el atlas no demuestra que aparezca en cada fotograma
 
 ## Iluminación de entrada
 
-`python -B research/iluminacion.py` verifica en los discos el registro de SC 5 en SC 1, su instrucción 70, las tres escrituras locales del mismo valor y la bifurcación de SC 2 en 0140. Solo se ha identificado la máscara 11 en la aventura. La [prueba VGA](escalado.md#iluminación-vga) contrasta los valores 0 a 15. La máscara 2 controla la copia del fondo. La paleta del actor se conserva incluso a oscuras. El panel y la tinta del diálogo siguen visibles. El contraste con capturas DOS queda pendiente.
+`python -B research/iluminacion.py` verifica en los discos el registro de SC 5 en SC 1, su instrucción 70, las tres escrituras locales del mismo valor y la bifurcación de SC 2 en 0140. Solo se ha identificado la máscara 11 en la aventura. La [prueba VGA](escalado.md#iluminación-vga) contrasta los valores 0 a 15. La máscara 2 controla la copia del fondo. La paleta del actor se conserva incluso a oscuras. El panel y la tinta del diálogo siguen visibles. Las [mediciones de luz](fidelidad/finales.md#laberinto-y-guía) incluyen seis posiciones y dos paletas de 256 colores. Se especifican las fases preparadas y la parte de la transición sin captura directa.
 
 ## Bloques dedicados a la gestión de recursos
 

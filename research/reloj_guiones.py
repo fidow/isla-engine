@@ -11,7 +11,7 @@ from bloques import index_disks, require
 DS = 0x197b0
 BASE = 0x40000
 
-def verify(program=None):
+def verify(program=None,duel_probe=None):
     image,meta=unpack((ROOT/'MONKEY/MONKEY.EXE').read_bytes())
     records=index_disks(ROOT/'MONKEY')
     duel=records[88,'SC_0097'][2][6:]
@@ -343,8 +343,9 @@ def verify(program=None):
         n=read(0x60ca+2*i)
         if n==200:n+=room
         if n in scripts:cpu.mem_write(BASE+i*8192,scripts[n])
+    lesson_seed=None
     def display(cpu,addr,size,user):
-        nonlocal room,until
+        nonlocal room,until,lesson_seed
         i=read(0x6000,1)
         n=read(0x60ca+2*i)
         if n==200:n+=room
@@ -353,6 +354,8 @@ def verify(program=None):
         if pc==0 and n in (243,276,110,32):starts.append(n)
         if n==32 and pc==0:menuRows.append([])
         if n==57:
+            if pc==0x10ac:
+                lesson_seed=(read(0x544c,4),read(0x5564,4))
             if pc in options:
                 menuRows[-1].append(tuple(read(0x7730+2*j) for j in (100,228,229)))
             if pc==0x142f:
@@ -427,6 +430,17 @@ def verify(program=None):
     require([t for t,s in hits]==[m[0]+j for m in moves for j in range(6)],hits)
     require(moves[24][0]-moves[5][0]==19*6,'ritmo de la máquina')
     print('Desde la puerta hasta la última estocada. Nueve respuestas, siete cargas y 30 ataques')
+    if duel_probe:
+        require(lesson_seed,'generador en 10AC')
+        data=' '.join(map(str,lesson_seed))+'\n'
+        raw=subprocess.check_output([duel_probe,'--clase'],input=data,text=True)
+        actual=[tuple(map(int,line.split())) for line in raw.splitlines()]
+        expected=[(*moves[i//6][3:],sound) for i,(_,sound) in enumerate(hits)]
+        require(len(expected)==180 and len(actual)==181,(len(expected),len(actual)))
+        for i,(before,after) in enumerate(zip(expected,actual[:-1],strict=True)):
+            require(before==after,('clase',i,before,after))
+        require(actual[-1]==(read(0x544c,4),read(0x5564,4)),('azar de la clase',actual[-1]))
+        print('Coinciden 180 órdenes, las poses de los 30 ataques y el azar final.',lesson_seed,actual[-1])
 
     # Teclas consecutivas aunque los números de verbo no lo sean.
     def check_keys(expected):
@@ -473,4 +487,4 @@ def verify(program=None):
     check_keys([[120,121,122,123],[121,122],[121,122,123],[121,124,122],[120,124]])
     print('SC 32 y SC 57. Teclas y alturas de 17 menús con opciones variables')
 
-if __name__=='__main__':verify(sys.argv[1] if len(sys.argv)>1 else None)
+if __name__=='__main__':verify(*sys.argv[1:])

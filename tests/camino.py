@@ -43,6 +43,18 @@ with sync_playwright() as pw:
         canvas.screenshot(path=root/'build'/f'{name}.png')
     def frame():
         return Image.open(io.BytesIO(canvas.screenshot())).convert('RGB').resize((320,200),Image.Resampling.NEAREST)
+    def check_greeting(image):
+        # SC 111 y SC 110 solicitan 123. putActor proyecta a 121 en la
+        # sala 49, de modo que el saludo del viajero se dibuja en (184,41).
+        phrases=json.loads((root/'game/dialogues/esgrima.json').read_bytes())
+        rivals=json.loads((root/'game/rivales.json').read_bytes())
+        palette=json.loads((assets/'palettes/0049.json').read_bytes())
+        colors={tuple(bytes.fromhex(palette[p['ink']])) for p in rivals.values()}
+        for name in ('gutter','risk','leaveRoad','important'):
+            points=speech_pixels(phrases[name][0],184,41)
+            pixels={image.getpixel(p) for p in points}
+            if len(pixels)==1 and pixels<=colors:return
+        raise AssertionError(('saludo de la sala 49',errors))
     def check_name(visible):
         # El cursor no apunta al protagonista ni a un destino. Solo puede aparecer
         # el rótulo automático de la sala 85 en la posición anterior al encuentro.
@@ -110,8 +122,10 @@ with sync_playwright() as pw:
     # La zona inferior del mapa se vuelve negra al cambiar a la sala 49.
     for i in range(90):
         page.wait_for_timeout(350)
-        if frame().crop((4,148,308,186)).getbbox() is None:break
+        image=frame()
+        if image.crop((4,148,308,186)).getbbox() is None:break
     else:raise AssertionError(('sin encuentro',errors))
+    check_greeting(image)
     snap('road-hello')
     press('Escape')
     snap('road-talk')

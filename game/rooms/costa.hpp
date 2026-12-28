@@ -793,6 +793,9 @@ class Coast : public Mirador {
             // La llave aún cuelga en la pared. El segundo objeto se busca en la bolsa.
             for(auto& obj:departure::captainRoom::scene.objects)if(obj.id==759)panel.firstItem=obj.name;
             panel.sourceObject=759;
+        }else if(location==Location::Pond&&id==583&&panel.selected==Verb::Give){
+            for(auto& obj:departure::pond::scene.objects)if(obj.id==583)panel.firstItem=obj.name;
+            panel.sourceObject=583;
         }
         if(!panel.firstItem.empty()){
             if(panel.selected==Verb::Give)panel.link=U"a";

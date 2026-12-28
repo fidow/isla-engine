@@ -6,7 +6,7 @@ namespace lookout {
 // LS 204, calle alta. Sólo los tres indicadores de visita sobreviven al diálogo.
 struct Reservation {
     enum Flag { Asked=1, Informed=2, Booked=4 }; // bits 551, 552 y 553
-    enum Phase { Idle, Greeting, Raid, AskReservation, Explain, Confirm, Name, Search, Offer, Leaving };
+    enum Phase { Idle, Greeting, Raid, AskReservation, Explain, Confirm, Name, Search, Offer, Leaving, Skipped };
     Phase phase=Idle;
     int memory=0,wait=0;
     Dialogue pages;
@@ -26,11 +26,12 @@ struct Reservation {
         else{say("reserve008F");phase=Greeting;}
     }
     void skip(){
-        if(!active())return;
+        // LS 204 instala un solo salto en 0014. Escape consume el destino
+        // incluso si la respuesta elegida ya había llegado a la despedida.
+        if(!active()||phase==Skipped)return;
         pages.clear();
         wait=0;
-        if(phase==Leaving)phase=Idle;
-        else{say("reserve094C");phase=Leaving;}
+        say("reserve094C");phase=Skipped;
     }
     void offer(){
         say("reserve076E");
@@ -42,8 +43,10 @@ struct Reservation {
         bool reading=!pages.empty();
         pages.step();
         if(!pages.empty())return;
-        if(phase==Leaving)phase=Idle;
-        else if(phase==AskReservation){
+        if(phase==Leaving||phase==Skipped){
+            // 0971 ve el mensaje borrado en el ciclo siguiente.
+            if(!reading&&++wait==isla::ScriptClock::cycles(1)){wait=0;phase=Idle;}
+        }else if(phase==AskReservation){
             // 045C marca la pregunta cuando se presenta el menú por primera vez.
             memory|=Informed;
             phase=Explain;

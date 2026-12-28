@@ -328,12 +328,14 @@ struct Atlas {
             }else if(l==L::Summit){
                 if(id==122||id==127||(id==123&&shot.rock))return &o;
             }else if(l==L::Pond){
+                // Orden de selección del bloque RO, independiente del orden
+                // numérico del mapa. Las dos cuerdas preceden a la salida
+                // y al cuerpo, incluso donde se solapan sus rectángulos.
+                if(id==582&&water.flowing&&!(gap.acquired()&1))return &o;
+                if(id==583&&!water.flowing)return &o;
                 if(id==297&&!(notes&4))return &o;
-                if(water.flowing){
-                    if(id==582&&!(gap.acquired()&1))return &o;
-                    if(id==584)return &o;
-                }else if(id==583||id==572)return &o;
                 if(id==575)exit=&o;
+                else if(!exit&&id==(water.flowing?584:572))exit=&o;
             }else if(remoteBeach(l)){
                 if(id==18&&dock==l)return &o;
                 if(l==L::EastBeach?id==293&&bottleVisible():id==296&&!(notes&paper(l)))return &o;
@@ -425,7 +427,12 @@ struct Atlas {
         else if(id==842){
             if(order==Verb::Take)gap.held|=2;
             if(order==Verb::Look)CrackPuzzle::say(text,"crack842");
-        }else if(id==583)CrackPuzzle::say(text,"crackReach");
+        }else if(id==583){
+            // Coger llega a OC 583, 001E, sin argumento. SC 4 ya llamó
+            // a SC 11 y restauró Var[107] a 10, que en SC 3 cae en 010E.
+            if(order==Verb::Take)refusal(text,"other");
+            else refusal(text,order);
+        }
         else if(id==572||id==584)water.body(order,text,order==Verb::Talk?caves.pick(6):0);
         else if(id==582){
             if(order==Verb::Take)gap.held|=1;

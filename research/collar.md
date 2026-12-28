@@ -38,9 +38,11 @@ Las pruebas de tests/debug.cpp y tests/laberinto.py cubren las siguientes accion
 | OC_0803, 0168–0176 | 71 por 750 | LF_0071/RO/OC_0750, 0041 |
 | OC_0804, 0021 | 73 por 761 | LF_0073/RO/OC_0761, 0029 |
 
-En 77/OC_0803, 004C distingue el primer intento ruidoso mediante la clase 134. Se muestra 802 y se detiene LS_0206. Al terminar el comentario se oculta 802, se reanuda LS_0206 y se marca el bit 317, que cambia el nombre de la puerta. La rama 015F activa tanto la puerta como su pareja 750. LF_0074/RO/OC_0775 cambia la clase de 803 en 00AD. Verificar esa dependencia antes de permitir el paso.
+En LF_0077/RO/OC_0803, 004C, el operando 134 comprueba la ausencia de la clase 6. Mientras la puerta sigue sin engrasar, se muestra 802 y se suspende LS_0206. [La ronda del marinero](llave-fantasma.md#ronda-y-alarma) comienza tras los chirridos. La imagen 802 se retira en el paso 186 y el marinero vuelve a su sitio en el 267. Entonces se reanuda LS_0206 y se activa el bit 317, que cambia el nombre de la puerta. El intento ruidoso deja el paso cerrado.
 
-La sala 72 ya existe como Location::Ship para las escenas narrativas. La visita jugable necesita distinguir el modo de entrada y conservar la compatibilidad con los guardados.
+Al usar la manteca, LF_0074/RO/OC_0775 asigna la clase 6 a 803 en 00AD. Al abrir, la rama 015F–0163 activa tanto 803 como 750 y permite pasar a la sala 71. [La prueba de partida](../tests/debug.cpp) recarga el estado tras la ronda antes de engrasar la puerta. [La prueba web](../tests/iman.py) observa el cierre de la hoja, la recuperación de los verbos y el paso hasta las herramientas.
+
+El [catálogo de salas](../game/rooms/isla.hpp) distingue la escena narrativa `Location::Ship` (272) del camarote jugable `Location::CaptainRoom` (72). [El guardado](../game/partida.hpp) se bloquea en la escena narrativa. Al cargar el camarote se exige la puerta abierta y una posición con X al menos 180. La carga de la sala 71 exige la puerta engrasada. Las pruebas verifican la restauración de estos estados en Isla. La comparación de la ronda no coteja byte a byte partidas antiguas.
 
 ## Inspección y orientación (0.60.0)
 

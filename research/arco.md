@@ -37,12 +37,20 @@ El original propone **las dos** en 07AA y, si el jugador acepta, anota **las dos
 
 El salto de la secuencia (0014–0016) y la despedida inicial (0945) confluyen en 094C. El cierre común de 095D–0982 retira las opciones, espera el mensaje, devuelve el control y ordena caminar a (479,111). La reserva no abre el paso a la mansión.
 
+### Segundo Escape en la despedida
+
+**Corregido y comparado.** Al pulsar Escape, el controlador original en 11AA lee el destino 0016 y borra la dirección de retorno en 11FA–11FE. LS 204 imprime la despedida de 094C, incluso si se llega al salto tras elegir la despedida en el menú. Otra pulsación encuentra la dirección a cero y se desvía en 11C4 hacia 1236. Conserva la instrucción y el tiempo del mensaje. Se corrigió el cierre inmediato que permitía el motor al pulsar otra vez.
+
+La [sonda de la reserva](escape_reserva.py) usa las asignaciones 0041 y 062D de SC 1 y ejecuta el teclado, el reloj y el despachador de la copia local. Inyecta los contadores obtenidos con la fuente 2 en A422. Prueba la primera pulsación durante el saludo y durante la despedida elegida con la opción 122. Para cada entrada toma una referencia y repite la pulsación en cada uno de los 16 ciclos siguientes. A la velocidad inicial, el aviso de 90 unidades se borra a los 45 pasos. La espera de 0971 termina tres pasos después. En el paso 48 se restaura el guion 4, se habilita el control y se ordena caminar a (479,111).
+
+Con `python -B research/escape_reserva.py build/isla-windows-x64/Release/prueba_pueblo.exe` coinciden las 578 muestras de tiempo restante y control de `--reserva`. La [prueba de integración](../tests/pueblo.cpp) pulsa de nuevo tras seis pasos, exige 39 de texto restantes, impide guardar mientras se espera y verifica el destino del camino y las marcas tras recargar.
+
 ## Correspondencia y límites
 
 [HighArch](../game/rooms/arco.hpp) determina el sector inicial a partir de la posición del protagonista. Una X menor que 320 corresponde al sector del jardín. En el cruce mueve la cámara hasta ocho píxeles por ciclo de tres pasos y devuelve el control al llegar el personaje, aunque la cámara pueda seguir desplazándose. La [calle alta](../game/rooms/costa.hpp) detiene los transeúntes al pasar al sector occidental. Al completar las pruebas muestra al encargado con el traje 13, cambiando los índices locales 6 y 8 a 11 y 3 respectivamente.
 
 [Reservation](../game/dialogues/reserva.hpp) usa tres marcas para los bits 551, 552 y 553 y toma las frases de [callejon.json](../game/dialogues/callejon.json). La [partida](../game/partida.hpp) conserva el progreso con la etiqueta `RESERVE` y bloquea el guardado durante el cruce y la conversación.
 
-La [prueba de panorámicas](panoramas.py) coteja 1.120 ciclos del cruce. Las posiciones de inicio inyectadas aíslan la marcha y la cámara de la conversación con el encargado. No permiten contrastar el gesto ni el salto de diálogo en cada fase.
+La [prueba de panorámicas](panoramas.py) coteja 1.120 ciclos del cruce. Las posiciones de inicio inyectadas aíslan la marcha y la cámara de la conversación con el encargado. La sonda de Escape reanuda la segunda ruta en 0945 con la opción 122 ya elegida. Intercepta las operaciones de menú y las llamadas a SC 17. Se detiene en la orden de marcha. El gesto del encargado, la selección física en el menú y las omisiones en otras fases de la conversación quedan fuera de ese cotejo.
 
 [La prueba web del arco](../tests/arco.py) comprueba ambos sentidos antes de completar las pruebas. Luego carga una partida preparada con las tres pruebas superadas y contrasta el saludo y la primera respuesta en (80,30), incluidos los contornos. Guarda ambas imágenes en `build/arco-reserve008F.png` y `build/arco-reserve011E.png`. [La prueba nativa de pueblo](../tests/pueblo.cpp) verifica la despedida, las marcas, el guardado y la restauración.
