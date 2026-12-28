@@ -86,11 +86,34 @@ struct GroveVisit {
         int dx=std::abs(start.x-tiny.pos.x),dy=std::abs(start.y-tiny.pos.y);
         return std::max(dx,dy)+std::min(dx,dy)/2>30;
     }
-    static void followLarge(Actor& companion,const Actor& hero,const WalkMap& map){
+    // SC 43 vuelve a elegir destino cada dos ciclos. En el mapa comprueba
+    // en ambos ciclos si ya puede pararse. En la plaza descuenta los anchos.
+    int followTick=-1;
+    static void follow(Actor& companion,const Actor& hero,isla::RoomWalk& walk,int& clock,
+                       const Room& room,const WalkMap& map,bool large){
+        constexpr int cycle=isla::ScriptClock::cycles(1);
         int gap=distance(hero.pos,companion.pos);
-        if(gap>96&&(companion.path.empty()||companion.path.back()!=hero.pos))companion.walk(map,hero.pos);
-        if(gap<=36)companion.path.clear();
-        if(companion.path.empty())companion.facing=hero.pos.x<companion.pos.x?Left:Right;
+        if(clock<0){
+            walk.reset(companion,room);
+            clock=0;
+        }else if(!large&&clock%cycle==0&&gap<=2&&walk.moving(companion)){
+            walk.reset(companion,room);
+        }
+        if(!clock){
+            if(gap>(large?96:4)){
+                // 8281 y BD0C proyectan por separado. En las pendientes
+                // de un solo píxel la segunda proyección puede cambiar la meta.
+                Point goal=large?approach(companion.pos,hero.pos):hero.pos;
+                walk.go(companion,map,walkTarget(map,goal).point);
+            }else if(!walk.moving(companion)){
+                int dx=hero.pos.x-companion.pos.x;
+                auto facing=std::abs(dx)<(large?actorWidth/2:1)
+                    ?(hero.pos.y<companion.pos.y?Back:Front):(dx<0?Left:Right);
+                if(companion.facing!=facing)walk.approach.redirect(companion,facing,true);
+            }
+        }
+        walk.step(companion,room,map);
+        clock=(clock+1)%(2*cycle);
     }
     enum Offer { None, Fruit, Other };
     Offer offer=None;
@@ -153,12 +176,12 @@ struct GroveVisit {
         }
         actor.path={destination};
     }
-    template<class Draw> void mapStep(const Actor& hero,int speed,Draw random){
-        if(following&&fed<5&&outsideTrail())returnToTree();
+    template<class Draw> void mapStep(const Actor& hero,int speed,Draw random,
+                                      const Room& room=jungle::scene,const WalkMap& map=jungle::scene.map){
+        if(following&&fed<5&&!followTick&&outsideTrail())returnToTree();
         if(fed==5||following){
-            if(distance(hero.pos,tiny.pos)>4&&(tiny.path.empty()||tiny.path.back()!=hero.pos))mapWalk(tiny,hero.pos);
-            if(distance(hero.pos,tiny.pos)<=2)tiny.path.clear();
-            tiny.stepGrid(speed);
+            tinyWalk.speed={speed,speed};
+            follow(tiny,hero,tinyWalk,followTick,room,map,false);
             return;
         }
         if(tiny.path.empty()){
@@ -183,7 +206,7 @@ struct GroveVisit {
     }
     void leave(Actor& hero){
         hero.pos=entrance;hero.facing=Front;
-        tiny.pos=trailStart();tiny.path.clear();tiny.walkFrame=tinyElapsed=-1;
+        tiny.pos=trailStart();tiny.path.clear();tiny.walkFrame=tinyElapsed=followTick=-1;
         if(!following&&fed<5)returnToTree();
         pause=0;offer=None;motion=Roam;
     }

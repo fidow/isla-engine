@@ -1,5 +1,7 @@
 # Comprobación del paquete VGA de 1.2.0
 
+[Comprobaciones posteriores con las trazas de las dos plataformas](cierre-general.md#r202).
+
 ## Salida de vídeo
 
 [Las 111 vistas de entrada](mirador.md#33--fondos-color-e-iluminación) se midieron en la versión anterior y en la compilación VGA. Coinciden los 21.749.760 bytes ARGB. Esta comprobación de regresión compara dos versiones de Isla. La misma nota identifica por separado el contraste con los índices, la luz y las paletas de la copia de referencia.

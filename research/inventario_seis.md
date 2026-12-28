@@ -1,5 +1,7 @@
 # Las seis filas del inventario
 
+[Ramas del inventario en la carpa](fidelidad/cierre-duelos.md#r103) · [uso de la tinta con objetos y escenarios](fidelidad/cierre-mar.md#r65).
+
 Los guiones comunes de LF 10 están en el disco 1. Los desplazamientos de instrucciones se dan en hexadecimal. Las posiciones son píxeles de la pantalla de 320 × 200.
 
 ## Posiciones y atajos

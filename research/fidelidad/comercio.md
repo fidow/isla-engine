@@ -1,5 +1,7 @@
 # Tienda, puente, astillero y casa de Meathook
 
+[Órdenes con la cacerola y los doblones](cierre-comercio.md#r39) · [regreso del mapa del tesoro](cierre-comercio.md#r139) · [seguimiento del tendero](cierre-comercio.md#r143).
+
 Las referencias de línea corresponden al ROADMAP anterior a esta revisión. Las comparaciones directas de [comercio.py](../comercio.py) ejecutan fragmentos del intérprete y los bloques de la copia local en memoria. La [sonda de objetos](../seleccion_dos.py) carga las habitaciones con la rutina original y consulta la selección de objetos. La comparación de guiones usa los listados y operandos extraídos. Las pruebas funcionales de [pueblo.cpp](../../tests/pueblo.cpp) y [ruta_comercio.hpp](../../tests/ruta_comercio.hpp) solo necesitan el juego editable.
 
 Un ciclo corresponde a tres pasos nominales de 30 Hz con seis unidades de reloj. Las esperas variables continúan cuando el contador baja de cero. Las mediciones separan los ciclos de guion de la duración real al presentar imágenes y reproducir sonido en un equipo concreto.

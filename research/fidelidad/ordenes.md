@@ -1,5 +1,7 @@
 # Órdenes, entregas y cambios de sala
 
+[Activación de las entregas](cierre-comercio.md#r37) · [contador de órdenes y tiempos de respuesta](cierre-comercio.md#r39).
+
 ## R37. Dar un objeto
 
 **Cadencia corregida y cubierta por una prueba.** La copia consultada cae en los ciclos 2, 5, 8 y 11 de SC 10 para las poses de dar, recibir, soltar y volver a reposo. Se han contrastado las dos ramas de propiedad y la pose predeterminada o explícita. [La entrega](../entrega.md) documenta la prueba jugable de la llave y la pausa a ambos lados del paso 15.

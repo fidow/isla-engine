@@ -22,20 +22,23 @@ struct Estate {
     ScriptRandom ambient;
     struct TrackState {int delay=0,frame=-1;};
     std::array<TrackState,std::size(idle)> tracks{};
+    // LS 201 deja la acción 11 en las capas que LS 202 aún no ha sustituido.
+    int afterMeal=-1;
     int random(int n){
         return ambient(n);
     }
     int rest(){return ScriptClock::delay(20+random(21));}
-    void restartDogs(){for(auto& t:tracks)t={rest(),-1};}
+    void restartDogs(){afterMeal=-1;for(auto& t:tracks)t={rest(),-1};}
     Estate(){restartDogs();}
     void leaveYard(){
         start(Phase::Idle);
-        tracks={};
+        tracks={};afterMeal=-1;
         answerPosition={};answerInk=15;
     }
     void writeDogs(std::ostream& out)const{
         out<<"/D:v3:"<<ambient.first<<':'<<ambient.second;
         for(auto t:tracks)out<<':'<<t.delay<<':'<<t.frame;
+        if(afterMeal>=0)out<<":m"<<afterMeal;
     }
     bool readDogs(std::istream& in){
         if(in.get()!='/'||in.get()!='D'||in.get()!=':')return false;
@@ -58,6 +61,15 @@ struct Estate {
                t.delay<0||t.delay>(legacy?20:21)||t.frame< -1||t.frame>last||
                (t.frame<0&&!t.delay)||(t.delay&&t.frame!=-1&&t.frame!=last))return false;
             if(legacy&&t.frame>=0)t.frame=t.frame==last?3*idle[i].ticks-1:t.frame*3/2;
+        }
+        afterMeal=-1;
+        if(!legacy&&in.peek()==':'){
+            in.get();
+            if(in.get()!='m'||!(in>>afterMeal)||afterMeal<0||afterMeal>=ScriptClock::delay(40))return false;
+            for(auto t:tracks){
+                int first=afterMeal+(t.frame<0?t.delay:-t.frame);
+                if(first<ScriptClock::delay(20)||first>ScriptClock::delay(40)||first%ScriptClock::cycles(1))return false;
+            }
         }
         return in.peek()==' ';
     }
@@ -151,10 +163,11 @@ struct Estate {
     }
     void step(Kitchen& food){
         if(phase==Phase::Notice)return;
+        if(afterMeal>=0&&++afterMeal>=ScriptClock::delay(40))afterMeal=-1;
         if(phase==Phase::Feed){
             ++tick;
             if(tick==release)removeMeat(food);
-            if(tick==sleep&&!seasoned){resolve(food);return;}
+            if(tick==sleep&&!seasoned){resolve(food);afterMeal=0;return;}
             if(tick==unlock)asleep=true;
             if(tick==noticeAt+ScriptClock::cycles(1)){resolve(food);return;}
             if(tick>=meal)return;
@@ -192,14 +205,16 @@ struct Estate {
         auto apply=[&](int pose,int frame,bool animatedOnly){
             for(auto& track:dogs.actions.at(4*pose+Front)){
                 if(track.frames.empty()||(animatedOnly&&track.frames.size()==1))continue;
-                int at=std::min(frame,int(track.frames.size())-1);
+                int size=int(track.frames.size());
+                int at=track.loop?frame%size:std::min(frame,size-1);
                 while(at>0&&track.frames[at]==-4)--at;
                 int index=track.frames[at];
                 if(index==-3)index=-1; // 7B avanza el contador y oculta la capa.
                 if(index>=-1)layers.at(track.layer)=index;
             }
         };
-        apply(1,0,false);
+        if(afterMeal<0)apply(1,0,false);
+        else apply(11,(sleep-finish+afterMeal)/ScriptClock::cycles(1),false);
         for(size_t i=0;i<tracks.size();++i)
             if(tracks[i].frame>=0)apply(idle[i].pose,tracks[i].frame/ScriptClock::cycles(1),true);
         return layers;

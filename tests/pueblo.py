@@ -1,4 +1,5 @@
 from pathlib import Path
+from time import monotonic
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
@@ -13,11 +14,19 @@ with sync_playwright() as pw:
         box=canvas.bounding_box()
         canvas.click(position={'x':(x+.5)*box['width']/320,'y':(y+.5)*box['height']/200})
     def save(room):
-        page.click('#save')
-        record=page.evaluate("localStorage.getItem('isla.coast.save')")
-        assert record and record.split()[2]==str(room),record
-        print(record)
-        return record
+        # Al entrar en la calle aún puede estar en curso el recorrido de
+        # entrada. Esperar una escritura nueva y no releer la del muelle.
+        page.evaluate("localStorage.removeItem('isla.coast.save')")
+        until=monotonic()+14
+        while monotonic()<until:
+            page.click('#save')
+            record=page.evaluate("localStorage.getItem('isla.coast.save')")
+            if record and record.split()[2]==str(room) and '@SLIDE' not in record.split():
+                print(record)
+                return record
+            page.wait_for_timeout(150)
+        snap('pueblo-error')
+        raise AssertionError((room,record,errors))
     def snap(name):
         canvas.screenshot(path=root/'build'/f'{name}.png')
     page.wait_for_timeout(500)
@@ -47,17 +56,20 @@ with sync_playwright() as pw:
     page.keyboard.press('p')
     click(110,115)
     page.wait_for_timeout(1800)
-    assert save(41).split()[-12:-9]==['1','1','0']
+    # La v23 guarda el orden de adquisición después de los campos de cocina.
+    bag=save(41).split()
+    assert bag[199:202]==['1','1','0'] and bag[211:]==['@MELEEORDER','2','331','333'],bag[199:]
     click(161,164)
     click(169,94)
     page.wait_for_timeout(1900)
-    assert save(41).split()[-12:-9]==['2','1','0']
+    stew=save(41).split()
+    assert stew[199:202]==['2','1','0'] and stew[211:]==bag[211:],stew[199:]
     page.keyboard.press('o')
     click(211,90)
     page.wait_for_timeout(2600)
     snap('kitchen')
     kitchen=save(41).split()
-    assert kitchen[-1]=='GULL' and kitchen[:-1][-6]=='1',kitchen
+    assert 'GULL' in kitchen[211:] and kitchen[205]=='1',kitchen[199:]
     load(28,68,125)
     click(50,85)
     page.wait_for_timeout(4300)
@@ -74,8 +86,11 @@ with sync_playwright() as pw:
     snap('street-right')
     save(35)
     click(10,125)
-    page.wait_for_timeout(3900)
-    click(10,125)
+    # La cámara termina el primer barrido en x=8. Un segundo clic
+    # en (10,125) apunta al grupo de piratas, no al suelo de la calle.
+    middle=save(35).split()
+    assert middle[3]=='170' and middle[middle.index('@FOLLOW')+1]=='8',middle
+    click(105,132)
     page.wait_for_timeout(3500)
     snap('street-left')
     assert int(save(35).split()[3])<=160

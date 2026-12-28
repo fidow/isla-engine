@@ -1,5 +1,7 @@
 # Mêlée, la esgrima y el circo
 
+[Banderines](cierre-duelos.md#r57) · [viajeros y duelos](cierre-duelos.md#r87) · [carpa, pétalo e inventario](cierre-duelos.md#r103).
+
 Las líneas corresponden a [ROADMAP en 729719a](https://github.com/fidow/isla-engine/blob/729719a/ROADMAP.md). Las direcciones de guion se expresan en hexadecimal.
 
 - **Comparación directa** significa que se ejecutaron rutinas de la copia local en memoria con Unicorn. Las sondas cargan las instrucciones o recursos de los discos, fijan las condiciones de entrada y comparan los resultados. Se identifica cada sustitución que afecta al alcance del resultado.

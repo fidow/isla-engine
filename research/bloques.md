@@ -1,5 +1,7 @@
 # Contraste de bloques con los discos originales
 
+[Resultados de la clasificación de los 1.649 listados y alcance de las pruebas](fidelidad/cierre-general.md#r197).
+
 El [índice físico](bloques.csv) da la sala, el identificador, el disco, la posición absoluta en bytes desde cero, la longitud, el tipo de contenido y el SHA-256 de cada bloque tras deshacer el XOR con 69h. La posición apunta al primer byte de la longitud. El [inventario de lógica](cobertura.csv) conserva por separado la huella de cada listado de texto y los vínculos a las fuentes del juego.
 
 ## Qué se ha comprobado

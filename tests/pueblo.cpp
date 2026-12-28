@@ -232,6 +232,13 @@ static void checkPanAndCoins(const std::string& saved){
         select(first);
         CHECK(g.actions.selected==Verb::Use&&g.food.selected==first&&g.talk.pages.empty());
         select(coinsFirst?Kitchen::Pan:497);
+        for(int tick=0;tick<12;++tick){
+            CHECK(g.forwardingUse()&&g.talk.pages.empty()&&saveGame(g).empty());
+            if(list&&tick==4)g.key('l');
+            if(list&&tick>=4)CHECK(g.actions.selected==Verb::Look);
+            g.step();
+        }
+        CHECK(!g.forwardingUse());
         for(const auto& line:replies::lines.at("other")){
             CHECK(!g.talk.pages.empty()&&g.talk.pages.current().text==line);
             CHECK(g.actions.selected==Verb::Walk&&!g.pending&&!g.talk.pages.blocksInput());
@@ -2884,7 +2891,11 @@ static void checkRavineSign(const Coast& base){
             CHECK(scene->effects.playing(effect0037)==(i==66));
             if(i==66)scene->effects.stop(effect0037);
             if(i==0||i==66||i==83)CHECK(saveGame(*scene).empty());
-            if(guide)CHECK(scene->trail.crossing&&scene->trail.steps==std::max(0,i-69));
+            if(guide){
+                int elapsed=std::max(0,i-66);
+                CHECK(scene->trail.crossing&&scene->trail.steps==elapsed);
+                CHECK((scene->trail.guide.pos==Point{154,126-2*(elapsed/3)}));
+            }
         }
         auto restored=loadGame(saveGame(*scene));
         CHECK(restored&&restored->music()==scene->music()&&restored->forest.ravineOpen==!open);
@@ -3430,6 +3441,67 @@ int main(int argc,char** argv){
             CHECK(game.purse.balance==2&&game.food.place==kitchen);
             game.skip();
         };
+        // LS 200 en 0128 delega Mirar en SC 4. Las páginas no cierran
+        // la entrega, consumen un objeto ni activan el disparo.
+        const bool identified=game.voodoo.identified;
+        const bool petal=game.forest.petal;
+        game.voodoo.identified=false;
+        game.forest.petal=true;
+        auto inspect=[&](Point p,const auto& pages,bool secondary=false){
+            if(!secondary)game.key('l');
+            game.click(p,secondary);
+            CHECK(game.show.phase==Give&&game.actions.selected==Verb::Walk&&game.food.selected==-1);
+            CHECK(game.show.lines.remainingPages()==int(pages.size()));
+            for(const auto& text:pages){
+                CHECK(game.show.lines.current().text==text&&game.show.lines.current().pose==1);
+                game.click({1,1});
+            }
+            CHECK(game.show.inventory()&&game.food.place==kitchen);
+        };
+        for(int coins:{1,2}){
+            game.purse.balance=coins;
+            inspect({175,155},std::array{game.purse.look()},coins==1);
+            CHECK(game.purse.balance==coins);
+        }
+        inspect({20,192},fortune::lines.at("inspect"));
+        CHECK(game.voodoo.identified&&game.voodoo.chicken);
+        inspect({270,164},woods::lines.at(woods::Line::petal),true);
+        CHECK(game.forest.petal);
+        // SC 4, SC 8 y OC 670. La combinación funciona en los dos órdenes
+        // y solo consume el pétalo. Los hermanos siguen esperando el casco.
+        const bool seasoned=game.estateState.seasoned;
+        const auto topping=game.estateState.topping;
+        for(int item:{Kitchen::Meat,Kitchen::Fish})for(bool petalFirst:{false,true}){
+            const Point flower{270,164},meal{170,item==Kitchen::Meat?164:184};
+            game.food.place[item]=Kitchen::Bag;
+            game.forest.petal=true;
+            game.key('u');
+            game.click(petalFirst?flower:meal);
+            CHECK(game.food.selected==(petalFirst?estate::Estate::petal:item));
+            game.click(petalFirst?meal:flower);
+            CHECK(game.show.inventory()&&!game.forest.petal&&game.food.place[item]==Kitchen::Bag);
+            CHECK(game.actions.selected==Verb::Walk&&game.food.selected==-1);
+            CHECK(game.estateState.title(game.food,item)==estate::lines.at(
+                item==Kitchen::Meat?"seasoned":"seasonedFish").front());
+            game.food.place=kitchen;
+            game.estateState.seasoned=seasoned;
+            game.estateState.topping=topping;
+        }
+        game.forest.petal=true;
+        game.key('u');game.click({270,164});game.click({170,175});
+        CHECK(game.show.inventory()&&game.forest.petal&&game.food.place==kitchen);
+        inspect({270,175},store::lines.at(store::Cue::shovelLabel));
+        inspect({270,182},store::lines.at(store::Cue::swordLabel));
+        const auto trial=game.barTalk.memory.trials[0];
+        const bool dug=game.excavation.complete;
+        game.barTalk.memory.trials[0]=tavern::Progress::Acquired;
+        game.excavation.complete=true;
+        inspect({175,192},duel::carla::lines.at("read"));
+        inspect({270,192},dig::lines.at(dig::Cue::inscription));
+        game.barTalk.memory.trials[0]=trial;
+        game.excavation.complete=dug;
+        game.voodoo.identified=identified;
+        game.forest.petal=petal;
         rejectGift({175,155},497,3);
         rejectGift({270,175},410,4);
         rejectGift({270,182},402,3);
@@ -3438,6 +3510,17 @@ int main(int argc,char** argv){
         CHECK(game.estateState.showLoot&&game.food.selected==-1);
         game.click({148,105});
         CHECK(game.show.inventory());
+        inspect({270,155},grog::lines.at("minutes0020"),true);
+        const auto safe=game.shop.safe;
+        const bool vase=game.estateState.vase,redeemed=game.shop.redeemed;
+        game.estateState.vase=true;
+        game.shop.safe.reset();
+        inspect({20,192},estate::lines.at("vase"),true);
+        game.shop.safe.emplace(store::CreditPuzzle::Sequence{1,2,3,4},true);
+        game.shop.redeemed=false;
+        inspect({20,192},store::lines.at(store::Cue::creditLabel));
+        game.shop.safe=safe;game.shop.redeemed=redeemed;
+        game.estateState.vase=vase;
         rejectGift({270,155},-3,3);
         game.click({70,191});
         CHECK(!game.estateState.showLoot&&game.shop.spade.held&&game.shop.blade.held);
@@ -4901,7 +4984,34 @@ int main(int argc,char** argv){
     auto raw=loadGame(saveGame(game));
     CHECK(raw);
     raw->click({165,165});raw->click({70,128});
-    for(int i=0;i<310;++i)raw->step();
+    // Con carne sin pétalo las capas 4, 7 y 10 continúan la acción 11 hasta
+    // que lleguen las órdenes de LS 202. Guardar no adelanta esa sustitución.
+    constexpr int expected[][3]={{41,22,-1},{42,21,-1},{43,23,-1},{43,21,-1},
+                                 {0,20,49},{6,20,50},{7,20,26},{0,20,27}};
+    int elapsed=-1;
+    for(int i=0;i<310;++i){
+        auto& yard=raw->estateState;
+        if(yard.phase==estate::Estate::Phase::Feed&&yard.tick==182){
+            yard.ambient={};
+            elapsed=0;
+        }
+        raw->step();
+        if(elapsed<0||elapsed>21)continue;
+        auto layers=yard.idleLayers();
+        auto& frame=expected[elapsed/3];
+        CHECK(layers[4]==frame[0]&&layers[7]==frame[1]&&layers[10]==frame[2]);
+        auto record=saveGame(*raw);
+        auto restored=loadGame(record);
+        CHECK(restored&&restored->estateState.idleLayers()==layers);
+        if(!elapsed){
+            auto pos=record.find(":m0");
+            CHECK(pos!=std::string::npos);
+            record.replace(pos,3,":m21");
+            CHECK(!loadGame(record));
+        }
+        ++elapsed;
+    }
+    CHECK(elapsed==22);
     CHECK(!raw->estateState.asleep&&raw->food.place[0]==Kitchen::Counter&&!raw->food.cooked[0]);
     CHECK(raw->forest.petal&&loadGame(saveGame(*raw)));
     auto retry=[&](Point point,int count=360){

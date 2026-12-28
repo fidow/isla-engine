@@ -819,6 +819,77 @@ static int checkForwarding(){
         }else CHECK(speech(land.text,replies::lines.at("other")));
     }
     CHECK(land.gap.held==3&&land.atlas.tribe.skull&&land.atlas.tribe.picker&&land.atlas.cannonball);
+    // SC 2 y OC 88 con los dos objetos en la bolsa. Se cambian páginas
+    // con la orden a medias, sin seleccionar de nuevo Usar.
+    auto inkReply=[](auto& scene,int page,int row,const auto& expected){
+        auto turn=[&](int goal){
+            for(int i=0;i<10&&scene.cabin.page!=goal;++i)scene.click({85,193});
+            return scene.cabin.page==goal;
+        };
+        if(!turn(8))return false;
+        scene.key('u');scene.click({170,156});
+        if(!turn(page)||scene.landing.selectedItem!=88)return false;
+        scene.click({170,156+row*9});
+        auto& text=scene.landing.text;
+        if(text.empty()||text.current().text!=expected)return false;
+        text.advance();
+        return text.empty()&&scene.cabin.ink&&!scene.landing.selectedItem&&scene.actions.selected==isla::Verb::Walk;
+    };
+    for(auto start:{debug::RootStart,debug::BottleStart}){
+        auto visit=debug::create(debug::destinations[start]);
+        CHECK(visit);
+        CHECK(inkReply(*visit,4,2,departure::lines.at("crewJug")[3]));
+        CHECK(inkReply(*visit,4,3,departure::lines.at("captainRoom759")[0]));
+        CHECK(inkReply(*visit,4,4,departure::lines.at("ratCellar775")[4]));
+        CHECK(inkReply(*visit,5,1,departure::lines.at("brig783")[start==debug::RootStart?2:3]));
+        const auto& atlas=visit->landing.atlas;
+        CHECK(atlas.cargo.jug&&atlas.magnet.key&&atlas.magnet.grease&&atlas.cargo.root);
+        CHECK(atlas.home.bottle==(start==debug::BottleStart));
+    }
+    auto captain=debug::create(debug::destinations[debug::CaptainStart]);
+    CHECK(captain&&inkReply(*captain,0,1,shipyard::lines.at("compassIsland").front()));
+    CHECK(captain->yard.compass&&!captain->landing.atlas.magnet.key);
+    // OC 88 también delega en la entrada comodín del escenario.
+    auto inkOn=[](auto& scene,int id,Point target){
+        scene.draw();
+        for(int i=0;i<10&&scene.cabin.page!=8;++i)scene.click({85,193});
+        scene.key('u');scene.click({170,156});
+        if(scene.landing.selectedItem!=88)return false;
+        scene.click({target.x-scene.screen.camera,target.y});
+        if(scene.landing.pending!=id)return false;
+        for(int i=0;i<240&&(scene.landing.pending||!scene.hero.path.empty());++i)scene.step();
+        return scene.cabin.ink&&!scene.landing.selectedItem&&!scene.landing.pending&&scene.hero.path.empty();
+    };
+    struct InkTarget {int start,id;Point at;const char* key;};
+    for(auto sample:std::array<InkTarget,5>{{
+        {debug::BeachStart,272,{224,12},"crackReach"},
+        {debug::BowlStart,300,{40,70},"villageHead"},
+        {debug::GuideStart,310,{350,104},"favorLook0042"},
+        {debug::PondStart,572,{200,20},"crackReach"},
+        {debug::PondStart,584,{160,124},"pondDisgust"}}}){
+        auto visit=debug::create(debug::destinations[sample.start]);
+        CHECK(visit);
+        if(sample.id==572)visit->landing.atlas.water.flowing=false;
+        CHECK(inkOn(*visit,sample.id,sample.at));
+        auto& text=visit->landing.text;
+        const auto& expected=departure::lines.at(sample.key);
+        if(sample.id==300){
+            for(int part:{2,3}){
+                CHECK(!text.empty()&&text.current().text==expected[part]);
+                text.advance();
+            }
+            CHECK(text.empty());
+        }else CHECK(speech(text,expected));
+    }
+    for(auto [beach,map]:{std::pair{Location::WestBeach,Location::West},
+                          std::pair{Location::EastBeach,Location::East},
+                          std::pair{Location::NorthBeach,Location::North}}){
+        auto visit=debug::create(debug::destinations[debug::KeyBeach]);
+        CHECK(visit);
+        visit->location=visit->landing.atlas.dock=beach;
+        CHECK(inkOn(*visit,18,{125,113}));
+        CHECK(visit->location==map&&visit->landing.gap.rowing&&visit->landing.text.empty());
+    }
     return 0;
 }
 // research/reloj_barco.py contrasta cada píxel con la pantalla VGA y

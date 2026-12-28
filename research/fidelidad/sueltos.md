@@ -1,5 +1,7 @@
 # Las 23 imágenes de objeto sin vínculo inicial
 
+[Composición de objetos, fondos y máscaras en la revisión actual](cierre-taberna.md#r171).
+
 En la revisión `c749725` había **606** imágenes OI con datos gráficos en los ocho discos. El compilador vinculaba 565. Otras 18 pertenecen a la sala 90, fuera de la partida. Se comprobaron las 23 restantes. La recogida activaba tres imágenes que faltaban en dos salas. Se incorporaron **91, 904 y 759**. Ahora hay 568 imágenes vinculadas, con 574 planos de profundidad. Las otras 20 se explican en la tabla.
 
 ## Reproducción

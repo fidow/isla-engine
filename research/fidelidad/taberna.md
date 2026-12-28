@@ -1,5 +1,7 @@
 # Cruces, servicio de mesas y conversaciones de la taberna
 
+[Cacerola y puerta de la cocina](cierre-taberna.md#r59) · [giro de la lámpara, mesas simultáneas y guardado](cierre-taberna.md#r145) · [cruces de los actores](cierre-taberna.md#r171).
+
 Se ejecutaron rutinas y fragmentos de guion de la copia local con posiciones y registros de partida preparados. Los tiempos se cuentan desde la orden indicada. Un ciclo del planificador con intervalo 6 dura tres pasos del motor a 30 Hz.
 
 ## R59 y R145. Sala 28 y entrada en la cocina

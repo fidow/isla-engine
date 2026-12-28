@@ -1,5 +1,7 @@
 # Sonido, reloj musical y escenas ligadas a la música
 
+[Síntesis, prioridades y fase de las voces](cierre-sonidos.md#r198) · [salida de audio por plataforma](cierre-sonidos.md#r201).
+
 Los números R identifican la línea de [ROADMAP.md](../../ROADMAP.md) antes de la revisión. Para las entradas compartidas con puzles, textos o cámaras, aquí se comprueba la parte sonora. Las duraciones de escena se expresan en pasos de simulación de 30 Hz y las posiciones musicales en muestras a 44.100 Hz.
 
 - **Comparación directa**. Se ejecutan las rutinas de la copia local en memoria con Unicorn. Las pruebas conservan la planificación, las órdenes de los trajes o las escrituras del controlador que se indican. Se sustituye el acceso al disco y al hardware. El planificador recibe intervalos regulares y el reloj de guion se aproxima a 60 unidades por segundo. El [reloj de guion](../reloj_guiones.md) explica la diferencia con el tiempo físico.

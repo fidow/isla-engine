@@ -1,5 +1,7 @@
 # El cocinero tras las tres pruebas
 
+[Relojes, desvíos y gestos del relato en diez rutas](fidelidad/cierre-taberna.md#r145).
+
 Las referencias de [cobertura.csv](cobertura.csv) para la sala 28 se encuentran en `src/salas/DISK_0002/LE/LF_0028`. Los desplazamientos están en hexadecimal. Los números de objeto, actor, guion y bit son decimales.
 
 ## Primer encuentro

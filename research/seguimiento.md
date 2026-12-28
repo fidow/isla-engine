@@ -1,5 +1,7 @@
 # Seguir al tendero hasta casa de Carla
 
+[Mediciones de doce salas y reanudación del tendero](fidelidad/cierre-comercio.md#r143) · [salida del bosque](fidelidad/cierre-comercio.md#r141).
+
 En la tienda, LS 211 (1124–1129) inicia SC 64 con la sala 34 al salir el tendero si el bit 89 está a cero. La sala de archivo de SC 64 es la 30. Volver a la tienda corta la música en EN (0075). El seguimiento se cancela en LS 204 (0090) o LS 207 (0002).
 
 ## Recorrido del actor 11

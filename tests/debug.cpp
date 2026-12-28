@@ -4072,6 +4072,48 @@ int main(int argc,char** argv){
         if(island->location!=lookout::Location::Cliff||island->landing.atlas.caves.equipped)return 189;
         if(!travel(10,95,65)||island->music()!=&lookout::mysteryMusic)return 190;
     }
+    // SC 107/108 y SC 137. Ver research/contraste_final_navegante.py.
+    for(auto facing:{lookout::Left,lookout::Right,lookout::Front,lookout::Back}){
+        island=create(destinations[CliffStart]);
+        auto& m=island->landing.atlas.caves;
+        auto& hero=island->hero;
+        auto& text=island->landing.text;
+        hero.facing=facing;
+        int wait=facing==lookout::Left?0:facing==lookout::Right?3:6;
+        m.useGuide(island->location,hero,text);
+        if(m.turnTicks!=wait)return 902;
+        run(wait+2);
+        if(!m.equipped||!m.handlingGuide())return 903;
+        run(1);
+        if(m.equipped||m.handlingGuide())return 904;
+        hero.facing=facing;
+        m.collarWarning=true;
+        m.useGuide(island->location,hero,text);
+        if(wait)run(wait-1);
+        if(wait&&!text.empty())return 905;
+        if(wait)run(1);
+        if(text.empty()||m.equipped||m.searchPose())return 906;
+        text.clear();run(1);
+        if(!m.equipped||m.searchPose()!=10)return 907;
+        run(12);
+        if(!m.equipped||m.handlingGuide())return 908;
+    }
+    for(bool equipped:{false,true})for(auto facing:{lookout::Left,lookout::Right,lookout::Front,lookout::Back}){
+        island=create(destinations[CliffStart]);
+        auto& nav=island->landing.atlas.navigatorTalk;
+        auto& m=island->landing.atlas.caves;
+        m.equipped=equipped;
+        island->hero.facing=facing;
+        nav.memory=nav.Met|nav.Asked;
+        nav.pleas=4;nav.portrait=true;nav.handover=nav.classAt-1;
+        run(1);
+        int wait=equipped?21:facing==lookout::Left?27:30;
+        if(nav.portrait||!nav.allowed()||!m.equipped||m.returnTicks!=wait)return 909;
+        run(wait-1);
+        if(!island->landing.controlsBusy()||!saveGame(*island).empty())return 910;
+        run(1);
+        if(island->landing.controlsBusy()||m.equipped!=equipped||saveGame(*island).empty())return 911;
+    }
     // LS 204. Toda la franja de cada respuesta se puede pulsar, incluso en los extremos.
     for(bool last:{false,true}){
         island=create(destinations[CliffStart]);

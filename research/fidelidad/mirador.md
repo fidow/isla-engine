@@ -1,5 +1,7 @@
 # Mirador, muelle, calles y presentación
 
+[Cámara de las calles](cierre-mirador.md#r29) · [recuperación del control](cierre-mirador.md#r199).
+
 Las referencias de línea corresponden al ROADMAP anterior a esta revisión. Las comparaciones directas ejecutan rutinas de la copia local en x86 de 16 bits. Las lecturas de guion cotejan instrucciones o datos. Las pruebas del motor recorren únicamente el código C++. Una medida de ciclos se refiere a `VAR_TIMER_NEXT=6`, tres pasos a 30 Hz por ciclo. Reproducir la misma duración en una máquina real depende de su velocidad y de las interrupciones.
 
 ## Reproducción

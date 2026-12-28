@@ -1,5 +1,7 @@
 # El collar y la cubierta del barco fantasma
 
+[Revisión de la mirada, la entrega y el instante en que se recupera el control](fidelidad/cierre-final.md#r109). Los hitos previos se conservan como antecedentes.
+
 [Medidas de los ojos, la entrega del collar y el cambio de traje](fidelidad/finales.md#laberinto-y-guía). La revisión distingue las comparaciones directas de las pruebas de juego y actualiza las estimaciones históricas de esta nota.
 
 La [sonda de entregas](entregas_isla.py) comprueba [la devolución del collar al sacar la cabeza y los bits 357 y 555](fidelidad/isla.md#entregas-y-respuestas-de-inventario).

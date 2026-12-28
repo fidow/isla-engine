@@ -1,5 +1,7 @@
 # Travesía, inventario del barco y acciones a distancia
 
+[Tinta e inventario](cierre-mar.md#r65) · [postes y alcance](cierre-mar.md#r167) · [viaje a la isla](cierre-mar.md#r200).
+
 Las referencias R indican las líneas de [ROADMAP.md](../../ROADMAP.md) en `729719a`. Los tiempos se expresan en pasos de 30 Hz. Un ciclo del guion ordinario ocupa tres pasos. Una demora de `n` unidades se reanuda en el primer ciclo que deja el contador **por debajo** de cero. Por eso `delay(120)` ocupa 63 pasos.
 
 ## Reproducción

@@ -1,5 +1,7 @@
 # Cuevas, barco fantasma y cuarta parte
 
+[Giro y entrega del collar](cierre-final.md#r109) · [guía del laberinto](cierre-final.md#r193) · [dos finales y reclutamiento](cierre-general.md#r202).
+
 Las líneas corresponden a ROADMAP.md antes de esta revisión. La columna de evidencia identifica qué observó el ensayo. «Directa» significa que se ejecutaron rutinas concretas de la copia local o se leyeron sus recursos originales. «Motor» identifica pruebas de Isla Engine. «Web» identifica comprobaciones de pantalla en Chromium. Una comparación directa de una rutina no equivale a reproducir la partida original entera.
 
 ## Cómo repetir las mediciones

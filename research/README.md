@@ -1,12 +1,14 @@
 # Investigación de la edición VGA española
 
+Consulta el [índice de 93 comprobaciones](../ROADMAP.md), [los métodos de contraste y los dos recorridos](fidelidad/cierre-general.md) y el [verificador reproducible](verificar_fidelidad.py). Las fichas de cierre distinguen lo medido en la copia, las pruebas exclusivas del motor y lo que no se pudo observar.
+
 La fuente de evidencia es la copia de MONKEY del usuario. Estos scripts se usan sólo para investigación y migración. El motor y CMake no dependen de esta carpeta.
 
 ## Respuestas directas por objeto y verbo
 
-`python research/respuestas.py --check` comprueba [respuestas.csv](respuestas.csv). Sin esa opción regenera el índice. La herramienta verifica las huellas de los listados OC y sigue las entradas de su tabla de verbos. Selecciona solo respuestas directas de Guybrush formadas por páginas literales y una terminación inmediata. Contrasta el texto CP850 y las pausas con `textos.json`. Busca coincidencias exactas en las listas de cadenas del primer nivel de los JSON de `game/dialogues`.
+`python research/respuestas.py --check` comprueba [respuestas.csv](respuestas.csv). Sin esa opción regenera el índice. La herramienta verifica las huellas de los listados OC y sigue las entradas de su tabla de verbos. Selecciona solo respuestas directas de Guybrush formadas por páginas literales y una terminación inmediata. Contrasta el texto CP850 y las pausas con `textos.json`. Busca coincidencias completas en las listas de cadenas de `game/dialogues` y registra por separado los fragmentos o variantes tipográficas.
 
-Cada fila representa una entrada de verbo. Un objeto puede compartir una misma respuesta entre varios verbos. La columna `bloque` refleja el estado del bloque completo. Una clave vacía puede corresponder a texto construido en C++, anidado o modificado. Una coincidencia tampoco garantiza la interacción. Para la bodega, `python tests/respuestas.py` verifica las siete claves nuevas y la prueba nativa de depuración acciona los objetos. [Detalle de la bodega](bodega.md).
+Cada fila representa una entrada de verbo. Un objeto puede compartir una misma respuesta entre varios verbos. La columna `bloque` refleja el estado del bloque completo. La columna `claves` contiene las 205 entradas de texto completo. La columna `fragmentos` permite localizar otras 48 entradas con páginas contiguas o diferencias tipográficas. [R198](fidelidad/cierre-general.md#r198) explica el alcance de ese contraste. Ningún enlace de texto garantiza por sí solo la interacción. Para la bodega, `python tests/respuestas.py` verifica las siete claves nuevas y la prueba nativa de depuración acciona los objetos. [Detalle de la bodega](bodega.md).
 
 ## Comprobaciones aisladas de 16 bits
 

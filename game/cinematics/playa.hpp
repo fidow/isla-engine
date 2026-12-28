@@ -316,12 +316,19 @@ struct Landing {
         switch(id){
             // Estos objetos inician la misma acción con o sin complemento.
             case 138:case 185:case 246:case 271:case 303:case 314:
-            case 315:case 316:case 318:case 319:return false;
+            case 315:case 316:case 318:case 319:
+            case 18:case 272:case 300:case 572:case 584:return false;
+            // OC 310, 0042. El comodín conserva la frase de la discusión.
+            case 310:VillageVisit::say(text,"favorLook0042");return true;
             case 163:atlas.water.strike(hero,where,88,false,text);return true;
             case 194:atlas.water.noticedSun=true;break; // OC 194, 002A antes de reenviar a la tinta.
             case 321:
                 if(!bag)atlas.tribe.picker=true;
                 VillageVisit::say(text,"hutPicker",0,3);return true;
+            case 759:VillageVisit::say(text,"captainRoom759",0,0);return true;
+            case 762:VillageVisit::say(text,"crewJug",0,3);return true;
+            case 775:VillageVisit::say(text,"ratCellar775",0,4);return true;
+            case 783:VillageVisit::say(text,"brig783",0,atlas.home.bottle?3:2);return true;
             case 843:
                 if(bag)atlas.examineOptic(where,Verb::Use,hero,text);
                 else atlas.inspectOptic(Verb::Use,text);
@@ -596,7 +603,11 @@ struct Landing {
         if(atlas.magnet.step(hero,text,[&](int count){return atlas.caves.pick(count);}))return;
         if(atlas.cargo.step(text))return;
         if(atlas.ghosts.step(hero,where,atlas.navigatorTalk.worn,text))return;
-        if(atlas.navigatorTalk.portrait){atlas.navigatorTalk.step(text);return;}
+        if(atlas.navigatorTalk.portrait){
+            atlas.navigatorTalk.step(text);
+            if(!atlas.navigatorTalk.portrait)atlas.caves.returnFromPortrait(hero);
+            return;
+        }
         if(text.empty())atlas.reading=false;
         if(stage>=Approach&&stage<=Retreat)animal.step();
         if(stage>=Arrival&&stage<=Exit)guest.step();
@@ -678,14 +689,8 @@ struct Landing {
                         break;
                     }
                     if(!gap.rowing&&!atlas.gate.latched&&atlas.monkeyRoom==where){
-                        if(where==Location::Jungle)visit.mapStep(hero,speed,[&](int count){return atlas.caves.pick(count);});
-                        else{
-                            auto& tiny=visit.tiny;
-                            int gapToHero=GroveVisit::distance(hero.pos,tiny.pos);
-                            if(gapToHero>4&&(tiny.path.empty()||tiny.path.back()!=hero.pos))atlas.walk(tiny,where,hero.pos);
-                            if(gapToHero<=2)tiny.path.clear();
-                            tiny.stepGrid(speed);
-                        }
+                        visit.mapStep(hero,speed,[&](int count){return atlas.caves.pick(count);},
+                                      *findRoom(int(where)),atlas.terrain(where));
                     }
                 }
                 else if(where==Location::Maze){

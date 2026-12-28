@@ -206,7 +206,8 @@ static void head(){
     for(bool seen:{false,true}){
         Catacombs maze;maze.emptySearchSeen=seen;
         Dialogue text;
-        Actor hero{guybrush,{410,128},Right};
+        // La traza de tiempos_cuevas empieza en 00FE, después del giro.
+        Actor hero{guybrush,{410,128},Left};
         maze.useGuide(Location::Village,hero,text);
         for(int tick=0;tick<=210;++tick){
             const auto pose=maze.guidePose(Location::Village,hero);

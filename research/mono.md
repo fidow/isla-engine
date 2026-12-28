@@ -1,5 +1,7 @@
 # Encuentro del mono en la parte III
 
+[Movimiento de SC 43 en los cinco mapas y la explanada](fidelidad/cierre-isla.md#r200). Las 144 series contrastan 10.740 ciclos con la copia. La continuación desde 32.220 estados del bloque de movimiento se verifica por separado en el motor.
+
 Véanse las [mediciones y limitaciones de esta revisión](fidelidad/isla.md#mono-y-marcha). [La prueba de los rótulos](fidelidad/isla.md#voces-y-rótulos-del-mapa) coteja el centrado de SC 24 en el centro y en ambos bordes del mapa.
 
 ## Sorteos de la isla

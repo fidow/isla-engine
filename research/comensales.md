@@ -1,5 +1,7 @@
 # Comensales y elección de mesa en la sala 28
 
+[Resultados de LS 206 a LS 210 y recarga de la sala 28](fidelidad/cierre-taberna.md#r145). En LS 206 se compararon 37 pasos con los píxeles de los discos. En LS 208 el último cambio de postura puede coincidir con una orden de LS 210. En el ciclo 117 de la serie con cámara fija se recupera 341 al comenzar 359. Las dos series suman 179 ciclos con dos órdenes. El bloque opcional `@BAR28` permite restaurar el giro, el fuego, las esperas y las nueve posturas sin reiniciar la escena.
+
 `python research/comensales.py` comprueba las clases iniciales en el directorio 0O de `MONKEY/000.LFL`, las instrucciones de `src/salas/DISK_0002/LE/LF_0028/RO` y los puntos de aproximación extraídos en `game/rooms/0028.json`.
 
 ## Cómo se elige la animación
@@ -36,7 +38,7 @@ En [Town::Diners](../game/rooms/pueblo.hpp) el motor usa el modo rápido y reini
 
 En la segunda ejecución 369 aparece en el ciclo 4. El pirata vuelve a 368 en el 15, durante el desplazamiento. La vuelta siguiente espera desde el 36 hasta el 49. En las dos trazas coinciden los objetos 368/369, los ciclos del sorteo y sus resultados. Se ejercitan las nueve mesas y las diecinueve demoras.
 
-**Alcance.** La sonda omite la copia de las imágenes y el despacho de LS 208/209. Aísla LS 210 con los mismos dos registros aleatorios en el original y en C++. Durante la partida, el motor obtiene las cifras de la semilla compartida de la taberna. El orden de los sorteos de todos los guiones en una partida real queda fuera de esta comparación. La prueba funcional verifica el consumo de esa semilla con la cámara desplazándose y con el bar vacío, el paneo de la conversación con el perro y las imágenes que llega a dibujar el motor.
+**Alcance.** La sonda ejecuta el despacho de LS 208 y LS 209 y registra las órdenes de imagen sin escribir en la página VGA. Parte de los mismos dos registros aleatorios en el original y en C++. Para LS 206, se comparan además los gráficos de los discos con el resultado visible en el motor. Durante la partida, el motor obtiene las cifras de la semilla compartida de la taberna. El orden de los sorteos de todos los guiones en una partida real queda fuera de esta comparación. La prueba funcional verifica el consumo de esa semilla con la cámara desplazándose y con el bar vacío, el paneo de la conversación con el perro y las imágenes que llega a dibujar el motor.
 
 Para reproducir el contraste en Windows desde una consola de herramientas de Visual Studio, con Unicorn y los discos locales instalados, se puede compilar únicamente la prueba de taberna.
 

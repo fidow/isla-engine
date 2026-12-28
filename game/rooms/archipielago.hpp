@@ -359,6 +359,7 @@ struct Atlas {
         if(l==L::Jungle&&b==Foot&&visit.fed<5)visit.returnToTree();
         if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){
             monkeyRoom=l;visit.tiny.pos=hero.pos;visit.tiny.path.clear();
+            visit.followTick=-1;visit.tiny.walkFrame=-1;
         }
     }
     void finish(Actor& hero,L& l,int id,Verb order,CrackPuzzle& gap,GroveVisit& visit,Dialogue& text,bool fruitFell=false){
@@ -371,7 +372,11 @@ struct Atlas {
         }
         if(id==293||id==296||id==297){collect(l,text);return;}
         if(auto e=edge(id)){
+            // SC 34 aplica el mismo desplazamiento a cada caminante desde su propia posición.
+            bool together=visit.fed==5&&!gate.latched&&monkeyRoom==l&&e->from<Sea;
+            Point monkey=visit.tiny.pos;
             enter(hero,l,e->to,e->next,id==31?Point{66,196}:Point{p.x+e->dx,p.y+e->dy},visit);
+            if(together)visit.tiny.pos=walkTarget(terrain(l),{monkey.x+e->dx,monkey.y+e->dy}).point;
         }else if(id==44)enter(hero,l,L::Fort,Foot,{225,127},visit);
         else if(id==847)enter(hero,l,L::West,Foot,{115,58},visit);
         else if(id==185||id==122)enter(hero,l,L::Terrace,Foot,id==185?terrace::approach247:terrace::approach246,visit);
@@ -403,7 +408,7 @@ struct Atlas {
             gate.arrival=visit.fed==5&&!gate.latched?PlazaGate::arrivalDelay:0;
             if(gate.arrival)visitor.plazaSeen=true;
             gate.ape.pos=nearest(terrain(l),plaza::approach139).point;
-            gate.ape.path.clear();gate.ape.facing=Right;
+            gate.ape.path.clear();gate.ape.facing=Right;gate.followTick=-1;gate.ape.walkFrame=-1;
         }
         else if(id==78){
             enter(hero,l,L::Village,Foot,village::approach308,visit);

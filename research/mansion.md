@@ -1,5 +1,7 @@
 # Los caniches y el vestíbulo
 
+[Comida, siete cuadros de transición y capas al volver al reposo](fidelidad/cierre-pueblo.md#r155) · [eventos de los robos](fidelidad/cierre-pueblo.md#r157).
+
 LS 200 de la sala 36 coloca el traje 19 en (68,142). Con los perros despiertos, LS 202 controla cinco acciones simultáneas. Las acciones 4 a 8 ocupan respectivamente 7, 15, 11, 14 y 12 cesiones. Cada canal espera entre 20 y 40 unidades de 1/60 s antes de iniciar otro movimiento. El despachador reanuda el guion en el primer ciclo que deja el contador negativo. Los 21 intervalos posibles dan 12, 15, 18 o 21 pasos de Isla a 30 Hz.
 
 El sufijo opcional `/D:v3` del campo de condimento del pescado guarda los dos registros de azar y las cinco parejas de espera y posición de animación. Solo se escribe en la sala 36 cuando los perros están despiertos. El lector comprueba los límites de cada acción. Se admite el formato anterior `/D` con una sola semilla y se convierte la posición de cada canal al reloj de tres pasos. Las partidas sin sufijo inicializan los cinco canales como al entrar. EX 36 retira al actor y restablece las seis zonas. El motor descarta los canales y selecciona la navegación de la siguiente sala sin modificar el mapa compartido.

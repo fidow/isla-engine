@@ -1,5 +1,7 @@
 # Isla Mono en tierra firme
 
+[Giros y sorteos](cierre-isla.md#r23) · [marcha del mono, saltos entre mapas y carga](cierre-isla.md#r200).
+
 Los números de línea corresponden al [ROADMAP anterior a esta revisión](../../ROADMAP.md). Los tiempos están en pasos de 30 Hz, con la velocidad de texto normal y sin saltar páginas salvo indicación expresa. Hay tres tipos de evidencia.
 
 * **DOS** indica una rutina ejecutada sobre la copia local en `MONKEY`. Al concatenar dos rutinas se especifica el punto de unión. No se presupone que una ejecución aislada reproduzca una partida entera.

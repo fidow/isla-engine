@@ -18,7 +18,7 @@ LS 204 da a los actores 3 y 4 la clase 133 y el mismo nombre de interfaz. Las pr
 
 La carpa recibe la misma lista de ranuras que dibuja el panel. Las coordenadas de la segunda columna ya no se resuelven como si fueran objetos de cocina. El cambio de página cancela la selección. Al hacer clic en un hermano se vuelve a comprobar que el objeto esté entre los visibles. Un rechazo deja el inventario intacto. Los objetos con identificadores locales negativos, como las actas, se distinguen del valor reservado para la ausencia de selección.
 
-En `tests/pueblo.cpp` se ejercitan las dos columnas, las actas en otra página, el pollo, los doblones, ambos hermanos y la cacerola. `tests/circo.py` compara los píxeles de la negativa sobre cada actor, muestra el casco y comprueba el saldo tras el pago y la compra del mapa. La acción Mirar en la carpa solo incluye las descripciones de los tres objetos de cocina.
+En `tests/pueblo.cpp` se ejercitan las dos columnas, las actas en otra página, el pollo, los doblones, ambos hermanos y la cacerola. `tests/circo.py` compara los píxeles de la negativa sobre cada actor, muestra el casco y comprueba el saldo tras el pago y la compra del mapa. [El ensayo de la carpa](fidelidad/cierre-duelos.md#r103) cubre Mirar con los trece objetos, además del uso del pétalo sobre los dos alimentos en ambos órdenes.
 
 ## Del casco al cañón
 

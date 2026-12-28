@@ -1,5 +1,7 @@
 # R171 · Composición, trajes y planos de profundidad
 
+[Resumen de planos y oclusión de personajes](cierre-taberna.md#r171) · [rejas de la cárcel](cierre-pueblo.md#r153).
+
 ## Qué se compara
 
 * [Índices y recursos](../planos-vga.md). La decodificación independiente comprueba 83 paletas, 81 fondos, 606 imágenes de objeto y 6.083.904 índices. Las salas 88 y 94 tienen altura cero. Otros 333 registros de objeto solo contienen cabecera.

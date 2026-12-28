@@ -1,5 +1,6 @@
 #include "game/partida.hpp"
 #include <iostream>
+#include <iomanip>
 #include <cstdlib>
 #include <set>
 using namespace lookout;
@@ -287,11 +288,95 @@ static void traceDiners(){
             else{CHECK(count==19);delay=24+result;}
             return result;
         });
-        std::cout<<diners.pirate<<' '<<base<<' '<<delay<<'\n';
+        std::cout<<diners.pirate<<' '<<base<<' '<<delay;
+        for(int pose:diners.poses)std::cout<<' '<<pose;
+        std::cout<<'\n';
+    }
+}
+
+// LS 206. Una vuelta en seis vistas del aro y dos de la cadena.
+// --lampara emite el RGB realmente compuesto, incluida la unión a Y=24.
+static void lampLoop(bool trace){
+    auto g=std::make_unique<Coast>();
+    g->key('v');
+    g->location=Location::Bar;
+    g->hero.pos={160,135};
+    g->screen.camera=0;
+    g->service.reset(900,0);
+    auto render=[](Coast& world){
+        auto& s=world.screen;
+        s.palette=bar::palette;
+        s.mask=bar::foreground;
+        s.background(bar::scene.background,0);
+        world.town.barView(s,false,false);
+    };
+    auto uninterrupted=loadGame(saveGame(*g));
+    CHECK(uninterrupted);
+    for(int i=0;i<36;++i)uninterrupted->step();
+    for(int tick=1;tick<=37;++tick){
+        g->step();
+        CHECK(g->town.pirates.tick==tick);
+        render(*g);
+        auto& s=g->screen;
+        auto frame=std::make_unique<decltype(s.pixels)>(s.pixels);
+        int cycle=(tick-1)/ScriptClock::cycles(1);
+        Town::tile(s,bar::scene,bar::tiles,335+cycle%6);
+        Town::tile(s,bar::scene,bar::tiles,370+cycle%3);
+        CHECK(*frame==s.pixels);
+        if(trace){
+            std::cout<<tick<<' '<<std::hex<<std::setfill('0');
+            for(int y=0;y<72;++y){
+                int left=y<24?176:152,width=y<24?8:64;
+                for(int x=left;x<left+width;++x)
+                    std::cout<<std::setw(6)<<(s.pixels[y*Screen::width+x]&0xffffff);
+            }
+            std::cout<<std::dec<<'\n';
+        }
+        auto saved=saveGame(*g);
+        CHECK(!saved.empty());
+        if(tick==1){
+            auto pos=saved.find(" @BAR28 ");
+            CHECK(pos!=std::string::npos);
+            auto bad=saved;
+            bad.replace(pos+8,1,"-1");
+            CHECK(!loadGame(bad));
+            bad=saved;
+            bad.replace(pos+10,3,"328");
+            CHECK(!loadGame(bad));
+            // El formato anterior carecía del bloque de animación.
+            auto end=pos;
+            for(int i=0;i<19;++i){
+                end=saved.find_first_of(" \n",end+1);
+                if(end==std::string::npos)break;
+            }
+            auto old=saved;
+            old.erase(pos,end-pos);
+            auto previous=loadGame(old);
+            CHECK(previous&&!previous->town.pirates.tick&&saveGame(*previous)==old);
+        }
+        auto copy=loadGame(saved);
+        CHECK(copy&&saveGame(*copy)==saved);
+        render(*copy);
+        CHECK(*frame==copy->screen.pixels);
+        CHECK(copy->town.pirates.tick==tick);
+        for(int i=0;i<36;++i)copy->step();
+        uninterrupted->step();
+        render(*copy);
+        render(*uninterrupted);
+        CHECK(copy->screen.pixels==uninterrupted->screen.pixels);
+        CHECK(saveGame(*copy)==saveGame(*uninterrupted));
     }
 }
 
 static void dinerTiming(){
+    // LS 210 inicia la mesa 359 justo cuando LS 208 vuelve a mostrar
+    // la 341. La mesa anterior no puede quedarse a medio gesto.
+    Town::Diners overlap;
+    for(int t=0;t<=5;++t){
+        overlap.step(0,0,[&](int count){return count==9&&t==5?6:0;});
+        if(t==4)CHECK(overlap.poses[0]==1);
+    }
+    CHECK(overlap.seat==6&&overlap.frame==1&&overlap.poses[0]==0);
     Town town;
     unsigned seed=town.seed;
     constexpr int cycle=ScriptClock::cycles(1);
@@ -534,6 +619,10 @@ static void serviceRoute(bool trace){
     CHECK(svc.phase==3);
 }
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--lampara"){
+        lampLoop(true);
+        return 0;
+    }
     if(argc==2&&std::string_view(argv[1])=="--comensales"){
         traceDiners();
         return 0;
@@ -550,6 +639,7 @@ int main(int argc,char** argv){
     kitchenRoute();
     kitchenTimers();
     dinerTiming();
+    lampLoop(false);
     barTimingAndDepth();
     alternatives();
     Coast world;

@@ -11,7 +11,7 @@ Recogida implementada en 0.48.0. Desde 0.61.94 el primer impacto en la posición
 
 Landing::bunch distingue OnPalm, OnSand y Taken. El sufijo opcional FRUIT después de ROOT conserva la caída (1) o la recogida (2). Las partidas anteriores conservan el inventario y parten de OnPalm. El máximo de cuatro piezas adicionales impide exceder cinco con las ayudas de depuración.
 
-tests/debug.cpp comprueba la recogida individual seguida del grupo, la recogida de las tres piezas a la vez, un segundo evento sin duplicados, la carga antes y después de recogerlas y el total de cinco al interactuar con el cuenco. La prueba llama directamente a la interacción del poblado. En la versión 0.48.0 quedaba pendiente el recorrido continuo desde la caída hasta la entrega al mono. tests/debug.py compara la arena y el inventario en Chromium.
+tests/debug.cpp comprueba la recogida individual seguida del grupo, la recogida de las tres piezas a la vez, un segundo evento sin duplicados, la carga antes y después de recogerlas y el total de cinco al interactuar con el cuenco. La prueba llama directamente a la interacción del poblado. [El recorrido continuo y la recarga](fidelidad/cierre-general.md#r193) cubren la caída, la recogida y la entrega al mono. tests/debug.py compara la arena y el inventario en Chromium.
 
 Para probarlo usa F8, Isla, 3, I, 6 y F8. En esta sala la sexta opción activa el evento en lugar de conceder el mini-ídolo. Usa Coger en la fruta al pie de la palmera.
 

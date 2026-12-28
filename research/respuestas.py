@@ -34,6 +34,16 @@ def audit():
         for key,pages in data.items():
             if isinstance(pages,list) and all(isinstance(s,str) for s in pages):
                 editable[tuple(pages)].append(path.stem+'.'+key)
+    # Las tablas de varias intervenciones se usan por porciones. Conservar
+    # aparte las referencias de página y las dos convenciones tipográficas.
+    def excerpts(pages):
+        norm=lambda s:s.replace('`','"').replace('^','…')
+        needle=tuple(map(norm,pages))
+        for texts,keys in editable.items():
+            for i in range(len(texts)-len(pages)+1):
+                group=texts[i:i+len(pages)]
+                if tuple(map(norm,group))==needle:
+                    for key in keys:yield f'{key}[{i}:{i+len(pages)}]'
     results=[]
     with (root/'research/cobertura.csv').open(encoding='utf8') as f:
         for record in csv.DictReader(f):
@@ -50,7 +60,8 @@ def audit():
                     pages=tuple(page.replace(chr(96),'"') for page in pages)
                     if list(pages) not in variants:continue
                 results.append(dict(sala=room,objeto=obj,verbo=verb,inicio=f'{offset:04X}',
-                    bloque=record['estado'],claves=editable.get(pages,[])))
+                    bloque=record['estado'],claves=editable.get(pages,[]),
+                    fragmentos=[] if pages in editable else sorted(excerpts(pages))))
     return sorted(results,key=lambda r:(r['sala'],r['objeto'],r['verbo']))
 
 if __name__=='__main__':
@@ -59,8 +70,10 @@ if __name__=='__main__':
     text=io.StringIO()
     writer=csv.DictWriter(text,fieldnames=rows[0],lineterminator='\n')
     writer.writeheader()
-    for row in rows:writer.writerow({**row,'claves':'|'.join(row['claves'])})
+    for row in rows:
+        writer.writerow({**row,'claves':'|'.join(row['claves']),'fragmentos':'|'.join(row['fragmentos'])})
     if '--check' in sys.argv:
         if output.read_text('utf8')!=text.getvalue():raise SystemExit('Índice de respuestas desactualizado')
     else:output.write_text(text.getvalue(),'utf8')
-    print(len(rows),'respuestas literales,',sum(bool(r['claves']) for r in rows),'con coincidencia de texto')
+    print(len(rows),'respuestas literales,',sum(bool(r['claves']) for r in rows),'con clave exacta,',
+          sum(bool(r['fragmentos']) for r in rows),'con referencia de páginas')

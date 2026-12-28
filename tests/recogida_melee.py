@@ -109,7 +109,11 @@ with sync_playwright() as pw:
             key('q')
             key('q')
         key(second)
-        assert refusal_visible(snapshot(canvas)),(first,second,reply)
+        # SC 2 solo procesa una inversión por ciclo antes de encadenar SC 3.
+        deadline=monotonic()+3
+        while not refusal_visible(snapshot(canvas)):
+            assert monotonic()<deadline,(first,second,reply)
+            page.wait_for_timeout(40)
         click(104,165)
         check_verb('Mirar')
         key('o')

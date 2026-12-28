@@ -1,12 +1,13 @@
 #pragma once
 #include "game/rooms/costa.hpp"
 #include "game/viajeros.hpp"
+#include "game/seguimiento_mono.hpp"
 #include <memory>
 #include <sstream>
 namespace lookout {
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
-    if(game.mutiny.staging())return {};
+    if(game.mutiny.staging()||game.forwardingUse())return {};
     if(game.location==Location::Lookout&&game.lookoutMoving())return {};
     if(game.location==Location::Dock&&game.dockPath.approach.turnTicks)return {};
     if(game.dockPasser.active()||game.housePath.moving()||game.visitAtHouse.active()||game.pirates.active()||game.ratBusy()||game.pourTicks||game.cookTalk.active()||game.reservation.active()||game.highArch.moving||game.mutiny.choosing||game.encounter.busy()||game.landing.gap.selected||game.landing.busy()||game.crossing.busy()||game.supplies.busy()||game.supplies.burning||game.voyage.active()||game.cabin.arrival||game.yard.busy()||game.yard.locked()||(!game.freeWalk&&!game.openingScene.done())||game.location==Location::Tent||game.location==Location::Chapter
@@ -79,6 +80,7 @@ inline std::string saveGame(const Coast& game){
     const auto& service=game.service;
     out<<' '<<food.outside<<' '<<food.jumps<<' '<<(service.delay?service.delay:service.shortWait)<<' '<<service.table
        <<' '<<service.elapsed<<' '<<service.open;
+    if(game.location==Location::Bar)town.writeBar(out);
     if(service.elapsed&&!service.legacyWalk){
         out<<" @WALK28";
         if(!service.priorRoute)out<<" @TABLE28";
@@ -146,6 +148,10 @@ inline std::string saveGame(const Coast& game){
            <<' '<<(int(gap.visited)+2*int(gap.mode4));
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
+        if(game.location==Location::Plaza&&m.fed==5&&!atlas.gate.latched&&!atlas.gate.arrival)
+            departure::writeFollower(out,atlas.gate.ape,atlas.gate.apeWalk,atlas.gate.followTick);
+        else if(game.location==atlas.monkeyRoom&&!gap.rowing&&!atlas.gate.latched&&(m.fed==5||m.following))
+            departure::writeFollower(out,m.tiny,m.tinyWalk,m.followTick);
         if(game.location==Location::EastBeach&&atlas.emptyBottle)out<<" BOTTLE";
         const auto& sky=atlas.sky;
         if(sky.random!=ScriptRandom{}){
@@ -505,6 +511,11 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             ||(!food.outside&&food.place[Kitchen::Fish]!=Kitchen::Counter))return {};
         game->service.reset(delay,table);
         in>>std::ws;
+        if(version>=23&&room==int(Location::Bar)&&!in.eof()&&data.compare(size_t(in.tellg()),6,"@BAR28")==0){
+            std::string tag;
+            if(!(in>>tag)||tag!="@BAR28"||!game->town.readBar(in))return {};
+            in>>std::ws;
+        }
         if(elapsed){
             // Reconstruir el trayecto con la misma cadencia que al guardar.
             game->service.legacyWalk=true;
@@ -855,6 +866,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 if(!in.eof()){
                     auto& water=atlas.water;
                     if(!(in>>tag))return {};
+                    if(tag=="SC43"){
+                        if(room==12){
+                            auto& gate=atlas.gate;
+                            if(!companion||gate.arrival||!departure::readFollower(in,gate.ape,gate.apeWalk,
+                                    gate.followTick,departure::plaza::scene,true))return {};
+                        }else if(room!=monkey||gap.rowing||!m.following||
+                                 !departure::readFollower(in,m.tiny,m.tinyWalk,m.followTick,*findRoom(room),false))return {};
+                        if(!(in>>tag))return {};
+                    }
                     if(tag=="BOTTLE"){
                         if(room!=int(Location::EastBeach)||!(atlas.notes&8)||!(in>>tag))return {};
                         atlas.emptyBottle=true;
@@ -1026,7 +1046,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                        (pos!=walkTarget(atlas.terrain(Location::Plaza),departure::plaza::approach149).point&&
                                         pos!=nearest(atlas.terrain(Location::Plaza),departure::plaza::approach149).point))))return {};
                                 hasPlaza=true;
-                                if(companion&&gate.latched)return {};
+                                if((companion||m.followTick>=0)&&gate.latched)return {};
                                 if(room==12&&!companion)gate.ape.pos=nearest(atlas.terrain(Location::Plaza),{pos.x-18,pos.y}).point;
                                 in>>std::ws;
                                 if(!in.eof()&&in.peek()=='P'){
