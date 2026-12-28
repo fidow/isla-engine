@@ -52,7 +52,30 @@ SC 7 en 000A configura el texto centrado sobre el personaje. Con la cámara fija
 
 ### Control de velocidad
 
-Ejecutar `python -B research/velocidad.py` para comprobar 40 combinaciones de tecla, nivel y contador en curso. En 00FC7, con DS:3952 a cero, los códigos 2D y 2B van a 010E4 y 010F8. El primero suma una unidad a DS:777A hasta nueve y el segundo resta una hasta cero. DS:5978 queda intacto. En 01104 se prepara una barra de diez posiciones con la marca en 9 menos el coste por carácter. El motor localiza la etiqueta en español y usa su propio aviso en pantalla. El ensayo se detiene antes del dibujo y no verifica la duración de ese aviso.
+**Comparación directa y corrección.** Ejecutar `python -B research/velocidad.py` para repetir las 40 combinaciones de tecla, nivel y contador de texto en curso. En 00FC7, con DS:3952 a cero, los códigos 2D y 2B van a 010E4 y 010F8. El primero suma una unidad a DS:777A hasta nueve y el segundo resta una hasta cero. DS:5978 permanece intacto con los dos valores ensayados, 0 y 219. En 01104 se prepara una barra de diez posiciones con la marca en 9 menos el coste por carácter.
+
+[La sonda](velocidad.py) ejecuta la creación de pantalla en 00C8C, el dibujo en 012A0, el trazado de texto en 0A062 y los dos intercambios de píxeles VGA en 13BED. El primero escribe el aviso y guarda los índices anteriores. Al cierre se restauran los 64.000 índices de la imagen de prueba. En cada dibujo se verifica que las filas exteriores quedan intactas. Las [huellas de referencia](fidelidad/avisos.json) se calculan sobre los 3.840 índices de la franja, por filas de izquierda a derecha. `python -B research/velocidad.py --escribir` las regenera desde la copia de disco.
+
+| Elemento | Resultado en la copia VGA |
+| --- | --- |
+| Pantalla 3 | X de 0 a 319, Y de 80 a 91. Fondo 0, bordes superior e inferior de color 9. |
+| Velocidad | Texto original en inglés de DS:02CE, fuente 1 a partir de (68,82). Los bordes y la etiqueta suman 988 píxeles de tinta 9. |
+| Barra | Diez glifos desde X=169. El 0B dibuja la línea de dos píxeles en Y=85 y 86. El 0C marca el nivel n con cinco columnas en X=169+5n, de Y=82 a 89. |
+| Versión | SC 20, 0011. La cadena 28 de SC 1 en 0081 ocupa un renglón desde (8,82). Hay 1.214 píxeles de tinta 9, incluidos ambos bordes. |
+
+**Duración y entradas.** En 01127 se llama a 012A0 con color 9 y plazo 90. Tras mostrar la franja, 013EF suma 4 × 90 al contador DS:2ED0 y 0141D mantiene el bucle mientras el contador sea menor o igual que ese límite. La salida se produce en el incremento **361**. El [reloj de AdLib](reloj_guiones.md#del-reloj-al-guion) da 361 × 2 × 2.521 / 1.193.182 segundos, unos 1.525,47 ms. El [motor](../engine/graphics/notice.hpp) redondea hacia arriba a 1.526 ms. Antes usaba el aviso de estado de 2.400 ms y dejaba correr los guiones.
+
+- Si se pulsa otra vez en el incremento 57, se restaura la imagen y la segunda barra se cierra en 418. En otra ejecución aparecen los niveles 7, 8 y 7 al pulsar +, + y − en 0, 17 y 39. La tecla A en 90 cierra el indicador y llega a DS:21DA. Los botones izquierdo y derecho por separado en 31 mantienen la barra hasta 361 y dejan pendiente la marca del ratón.
+- Ctrl+V activa SC 20 con el valor 22. En 0A04A la versión usa FF como plazo y pasa a 00F0C. Permanece hasta una entrada. Se midió el cierre al pulsar A tras 730 incrementos o cada botón del ratón por separado en 31. SC 20 devuelve cero en la variable 105. Se ensayó también el código 65 sin Ctrl+V y no hubo aviso.
+
+**Límites.** Se usa una imagen de prueba con índices variables y el recurso 901.LFL de la copia local. La sonda reserva memoria para la pantalla, precarga la cadena 28 y sustituye los dispositivos físicos. Inyecta un incremento del reloj por consulta del teclado y parte de DS:2ED0=12. La condición de salida se mide directamente. El tiempo en milisegundos se calcula con el divisor del controlador, sin medir la fase inicial de la interrupción, el refresco del monitor o la latencia del dispositivo.
+
+**Comparación con el motor.** La orden `python -B research/velocidad.py build/isla-windows-x64/Release/prueba.exe` vuelve a ejecutar las rutinas anteriores y solicita a [la prueba nativa](../tests/mirador.cpp) el volcado `--avisos`. Coinciden los 42.240 píxeles de los diez niveles y la versión. El ensayo de reloj del motor acepta 1.525 ms y cierra a los 1.526 ms, tanto en el primer ajuste como al renovar el plazo. La versión sigue abierta a los 90.000 ms de reloj simulado.
+
+**Pruebas web.** Con el paquete servido en `http://127.0.0.1:8138/`, ejecutar `python -B tests/presentacion.py` y `python -B tests/version_vga.py`. Ambas pruebas [reconvierten las capturas a índices](../tests/avisos.py) con la paleta del mirador, cotejan la franja con las huellas de la copia VGA y exigen recuperar los 64.000 píxeles de la pantalla en pausa.
+
+- [Presentación](../tests/presentacion.py) recorre las diez posiciones y los dos extremos. Mide desde la última tecla de ajuste hasta la primera captura restaurada, con una tolerancia de 1,23 a 2,15 s para el navegador. Comprueba también que Espacio llega al juego para reanudarlo y que un clic durante la barra lleva al personaje a (272,87) después de cerrarse.
+- [Versión](../tests/version_vga.py) verifica que la franja sigue visible tras 2,7 s y se retira con Espacio, clic izquierdo, clic derecho o la tecla de restar. La pausa y el nivel 6 se conservan.
 
 ## Dos saltos distintos
 

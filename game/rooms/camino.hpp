@@ -147,8 +147,10 @@ struct Encounter {
         constexpr const char* names[]={"dirty","smelly","bloody","ugly"};
         return {road::lines.at(names[walkers[hovered].name]).front(),cursor};
     }
-    // SC 111 y SC 113 colocan a los duelistas. SC 85 desplaza ambas posiciones.
-    Point speaker(Voice voice)const{return {(voice==Voice::Player?134:184)+position(),123};}
+    // SC 110 pide y=123 en ambas salas. La zona de la 49 acaba en 121.
+    Point speaker(Voice voice)const{
+        return {(voice==Voice::Player?134:184)+position(),fight.master?123:121};
+    }
     void speak(Voice voice,const std::u32string& text){
         int center=std::clamp(speaker(voice).x,80,240);
         pages.sayWrapped(voice,text,prologue::smallFont,Screen::fixedSpeechWidth(center));

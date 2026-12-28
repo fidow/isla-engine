@@ -59,7 +59,7 @@ with sync_playwright() as pw:
         key('F8')
 
     def check(active):
-        # Stan está a la izquierda durante el saludo, con la cámara en cero.
+        # Al terminar el paseo Stan queda a la izquierda de la puerta, con la cámara en cero.
         seen=set()
         deadline=monotonic()+(8 if active else 1)
         while monotonic()<deadline:
@@ -81,12 +81,13 @@ with sync_playwright() as pw:
     canvas.click(position={'x':63.5*box['width']/320,'y':32.5*box['height']/200})
     page.wait_for_timeout(200)
     key('5')
-    check(False)
     # Fijar el reloj al terminar el paseo. En el área del cuerpo, los
     # índices 7 y 228 del traje 21 se vuelven negros. El fondo no aplica
     # ninguna de esas dos sustituciones.
     page.wait_for_timeout(2200)
     key('Space')
+    # El primer saludo de Stan cruza la franja de las luces mientras camina.
+    check(False)
     def toggle():
         for name in ('F8','c','F8'):key(name)
     region=(78,75,120,123)

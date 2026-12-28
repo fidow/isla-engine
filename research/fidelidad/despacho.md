@@ -1,5 +1,7 @@
 # Los dos robos de la mansión
 
+[Resultados de los dos robos, cámaras y voces](cierre-pueblo.md#r157).
+
 R157 y el jarrón de R200. Los tiempos se indican en ciclos del planificador original con intervalo 6. Un ciclo corresponde a tres pasos de Isla Engine a 30 Hz. Las direcciones de guion se expresan en hexadecimal.
 
 ## Qué se corrigió y cómo se comparó

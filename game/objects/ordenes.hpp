@@ -1,7 +1,6 @@
 #pragma once
 #include "engine/core/random.hpp"
 #include "engine/core/script_clock.hpp"
-#include <utility>
 
 namespace lookout {
 // SC 2, 0000–003A. Compara los objetos, incluso si cambia el verbo.
@@ -26,11 +25,21 @@ struct OrderHistory {
         }
     }
 
-    // Los dos verbos de objeto solo reenvían la orden con los argumentos invertidos.
+    // AB3C despacha una sola orden por ciclo. Cada OC vuelve a encolar
+    // Usar con los argumentos invertidos para la siguiente pasada.
+    int remaining=0;
+    bool forwarding()const{return remaining!=0;}
+    void cancel(){if(forwarding())*this={};}
     bool mutualUse(int a,int b){
         if(a==b||!forwardsUse(a)||!forwardsUse(b))return false;
-        while(!submit(a,b))std::swap(a,b);
+        remaining=submit(a,b)?0:isla::ScriptClock::cycles(1);
         return true;
+    }
+    bool stepUse(){
+        if(!remaining||--remaining)return false;
+        if(submit(second,first))return true;
+        remaining=isla::ScriptClock::cycles(1);
+        return false;
     }
 };
 

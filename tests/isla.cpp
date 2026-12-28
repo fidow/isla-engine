@@ -2364,6 +2364,20 @@ int main(int argc,char** argv){
         map->step();
         CHECK(map->location==Bridge);
     }
+    {
+        island::HousePath back;
+        Actor walker{guybrush,{72,86},Left};
+        back.begin(walker,island::HousePath::FromTreasure);
+        // Primero la colocación de LS 203, luego un ciclo de espera y doce de marcha.
+        CHECK((walker.pos==Point{82,69}&&back.path.trail.current==44));
+        for(int tick=1;tick<=39;++tick){
+            CHECK(back.moving());
+            CHECK(!back.step(walker));
+            if(tick==3)CHECK((walker.pos==Point{82,69}));
+            if(tick==6)CHECK((walker.pos==Point{80,69}&&walker.facing==Left));
+        }
+        CHECK((!back.moving()&&walker.pos==Point{72,86}&&back.path.trail.current==18));
+    }
     CHECK(nearest(island::walkmap,{92,51}).area<43);
     CHECK(!island::landmark({92,51}));
     {

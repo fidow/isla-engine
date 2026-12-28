@@ -1,38 +1,39 @@
-"""Ctrl+V en el mirador del paquete web servido en 8138."""
-from io import BytesIO
-import json
-from pathlib import Path
-from PIL import Image, ImageChops
+"""SC 20. Ctrl+V en el mirador del paquete web servido en 8138."""
+from PIL import ImageChops
 from playwright.sync_api import sync_playwright
-
-root=Path(__file__).resolve().parents[1]
-ink=tuple(bytes.fromhex(json.loads((root/'assets/palettes/0038.json').read_bytes())[9]))
+from avisos import frame, notice, restoration
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
-    page=browser.new_page(viewport={'width':960,'height':750})
+    page=browser.new_page(viewport={'width':1200,'height':900})
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
+    page.add_style_tag(content='canvas {width:960px!important;height:600px!important}')
     canvas=page.locator('canvas')
-
-    def frame():
-        page.wait_for_timeout(120)
-        with Image.open(BytesIO(canvas.screenshot())) as raw:
-            return raw.convert('RGB').resize((320,200), Image.Resampling.NEAREST)
-
+    canvas.hover()
     page.keyboard.press('Space')
-    before=frame()
+    page.wait_for_timeout(240)
+    before=frame(canvas)
     page.keyboard.press('v')
-    assert frame().tobytes()==before.tobytes()
-    page.keyboard.press('Control+v')
-    shown=frame()
-    bounds=ImageChops.difference(before,shown).getbbox()
-    assert bounds and bounds[3]<=24 and bounds[2]-bounds[0]>180,bounds
-    changed=sum(a!=b and b==ink for a,b in zip(before.getdata(),shown.getdata()))
-    assert changed>100,(ink,changed)
-    page.wait_for_timeout(2500)
-    assert frame().tobytes()==before.tobytes() and not errors,errors
+    assert frame(canvas).tobytes()==before.tobytes()
+    for close in ('Space','left','right','-'):
+        page.keyboard.press('Control+v')
+        shown=notice(canvas)
+        assert ImageChops.difference(before,shown).getbbox()==(0,80,320,92)
+        if close=='Space':
+            # 12A0 recibe FF. La versión espera una entrada, incluso pasados 2,4 s.
+            page.wait_for_timeout(2700)
+            notice(canvas)
+        if close in ('left','right'):
+            canvas.click(button=close)
+        else:
+            page.keyboard.press(close)
+        restoration(canvas,before)
+        page.wait_for_timeout(150)
+        assert frame(canvas).tobytes()==before.tobytes(),close
+        assert page.evaluate('Module._text_speed(0)')==6
+    assert not errors,errors
     browser.close()
-    print('Ctrl+V, tinta 9, restauración del mirador',bounds,changed)
+    print('Ctrl+V, 3.840 píxeles VGA, espera de entrada y restauración en cuatro cierres')

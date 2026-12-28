@@ -96,6 +96,11 @@ with sync_playwright() as pw:
     snap('grog-bag')
     state=save(28).split()
     assert state[95]=='1'
+    # Este salto de prueba lleva las jarras a la cocina. El reloj, el fuego
+    # y las posturas de la taberna solo pertenecen a la sala 28.
+    bar=state.index('@BAR28')
+    assert state[bar+19:]==['@MELEEORDER','1','373']
+    del state[bar:bar+19]
     state[96]='1'
     load(41,51,129)
     click(87,192)

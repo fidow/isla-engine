@@ -1,5 +1,7 @@
 # Mediciones de efectos y partituras AD, RO y WA
 
+[Pruebas de mezcla, duración y tarjetas](cierre-sonidos.md#r198) · [señal y silencio](cierre-sonidos.md#r201).
+
 La [comprobación de sonido](sonidos.md) explica el método y las limitaciones. Los registros del controlador y las muestras del sintetizador se comparan por separado.
 
 ## Efectos

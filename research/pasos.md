@@ -1,5 +1,7 @@
 # Marcha en línea recta
 
+[Marcha del tendero y pausas del seguimiento](fidelidad/cierre-comercio.md#r143) · [seguimiento del mono con un objetivo en movimiento](fidelidad/cierre-isla.md#r200).
+
 [La sonda](pasos.py) ejecuta fragmentos de la imagen DOS descomprimida en memoria. Solo la prueba de investigación usa Unicorn y la copia original. El motor calcula cada paso en [stride.hpp](../engine/navigation/stride.hpp).
 
 ## Evidencia

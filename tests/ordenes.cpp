@@ -30,7 +30,17 @@ int main(int argc,char** argv){
     for(int a:items)for(int b:items){
         OrderHistory h;
         CHECK(h.mutualUse(a,b)==(a!=b));
-        if(a!=b)CHECK(!h.reversals&&h.first==b&&h.second==a);
+        if(a==b)continue;
+        for(int tick=1;tick<=12;++tick){
+            CHECK(h.forwarding()&&h.stepUse()==(tick==12));
+            if(tick<12)CHECK(h.reversals==tick/3);
+        }
+        CHECK(!h.forwarding()&&!h.reversals&&h.first==b&&h.second==a);
+        CHECK(h.mutualUse(a,b));
+        for(int tick=1;tick<=9;++tick)CHECK(h.stepUse()==(tick==9));
+        CHECK(h.mutualUse(a,b));
+        h.cancel();
+        for(int tick=1;tick<=12;++tick)CHECK(!h.stepUse());
     }
     CHECK(!orders.mutualUse(333,411)&&!orders.first);
     CHECK(!orders.submit(333,497));

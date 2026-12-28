@@ -45,13 +45,22 @@ with sync_playwright() as pw:
     snap('kitchen-warning')
     page.keyboard.press('Escape')
     page.wait_for_timeout(300)
-    warning=save(28).split()
-    assert warning[-2]=='@WAIT212' and 0<int(warning[-1])<=306 and int(warning[-6])>306,warning[-6:]
+    def timers():
+        fields=save(28).split()
+        start=fields.index('@BAR28')
+        # Los cuatro campos del servicio preceden al reloj y las nueve posturas.
+        assert fields[start+19:]==['@WAIT212',fields[-1]],fields[start:]
+        tick,fire,pirate=map(int,fields[start+1:start+4])
+        assert tick>0 and 325<=fire<=327 and pirate in (368,369)
+        assert all(0<=int(x)<=2 for x in fields[start+10:start+19])
+        return int(fields[start-4]),int(fields[-1]),tick
+    regular,short,tick=timers()
+    assert 0<short<=306<regular
     page.click('#load')
     page.wait_for_timeout(500)
-    restored=save(28).split()
-    assert restored[-2]=='@WAIT212' and 0<int(restored[-1])<int(warning[-1])
-    assert int(restored[-6])-int(restored[-1])==int(warning[-6])-int(warning[-1])
+    next_regular,next_short,next_tick=timers()
+    assert 0<next_short<short
+    assert regular-next_regular==short-next_short==next_tick-tick
     state[-4]='0'
     def talk(x,y):
         page.keyboard.press('t')
@@ -115,7 +124,7 @@ with sync_playwright() as pw:
     snap('trials-repeated')
     select(5)
     data=save(28).split()
-    if "@WALK28" in data:data=data[:data.index("@WALK28")]
+    data=data[:data.index('@BAR28')]
     assert data[1]=='23' and data[-40:-37]==['1','0','1'],data
     assert data[-15:-12]==['1','1','1'],data
     page.reload()

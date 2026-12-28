@@ -216,15 +216,40 @@ struct Town {
                 }
             }
             if(wait>0)--wait;
+            // LS 208 puede terminar en el mismo ciclo en que LS 210
+            // arranca la siguiente mesa. Conservar su regreso a la base.
+            advance();
             if(!wait&&ready){
                 int index=draw(9);
                 begin(index,ScriptClock::delay(24+draw(19))/cycle);
+                advance();
             }
-            advance();
         }
     } diners;
     int fire=325,lightsWait=300;
     std::array<bool,10> lights{};
+    // Los contadores se reanudan entre dos ciclos del guion, antes de
+    // decidir si toca sortear una mesa o cambiar de vista de la lámpara.
+    void writeBar(std::ostream& out)const{
+        if(!pirates.tick)return;
+        const auto& d=diners;
+        out<<" @BAR28 "<<pirates.tick<<' '<<fire<<' '<<d.pirate<<' '<<d.turns<<' '<<d.pirateWait
+           <<' '<<d.seat<<' '<<d.frame<<' '<<d.wait<<' '<<d.direction;
+        for(int pose:d.poses)out<<' '<<pose;
+    }
+    bool readBar(std::istream& in){
+        auto& d=diners;
+        if(!(in>>pirates.tick>>fire>>d.pirate>>d.turns>>d.pirateWait>>d.seat>>d.frame>>d.wait>>d.direction)
+           ||pirates.tick<1||pirates.tick>0x3fffffff||fire<325||fire>327
+           ||(d.pirate!=368&&d.pirate!=369)||d.turns<0||d.turns>100
+           ||d.pirateWait<0||d.pirateWait>(d.pirate==369?11:21)
+           ||(d.pirate==369&&(!d.pirateWait||!d.turns))||(!d.turns&&d.pirateWait)
+           ||d.seat<0||d.seat>=int(d.poses.size())||d.frame<1||d.frame>6
+           ||d.wait<0||d.wait>8||d.direction< -1||d.direction>1
+           ||Diners::alternating(d.seat)!=(d.direction!=0))return false;
+        for(int& pose:d.poses)if(!(in>>pose)||pose<0||pose>2)return false;
+        return true;
+    }
     void tick(Location location,int camera=0,int target=0,bool deserted=false){
         if(location==Location::Bar){
             pirates.step();

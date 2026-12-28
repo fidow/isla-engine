@@ -85,6 +85,12 @@ struct Screen {
     Screen(const Color* colors,Bitmap foreground,const Font& panel,const Font& voice,int lineHeight)
         :palette(colors),mask(foreground),font(panel),voiceFont(voice),voiceHeight(lineHeight){}
     Screen(const Color* colors,Bitmap foreground,const Font& f):Screen(colors,foreground,f,f,8){}
+    void fillRows(int y,int count,Color color){
+        int first=std::clamp(y,0,height),last=std::clamp(y+count,first,height);
+        std::fill(pixels.begin()+first*width,pixels.begin()+last*width,color);
+        if(detail&&detail->recording)
+            std::fill(detail->written.begin()+first*width,detail->written.begin()+last*width,2);
+    }
     void background(Bitmap bg,int top,bool localMode4=false) {
         roomColors=mode4||localMode4?bg.mode4Colors:nullptr;
         for(auto& plane:composed)plane.clear();

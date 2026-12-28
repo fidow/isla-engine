@@ -1,5 +1,7 @@
 # Mêlée, la esgrima y el circo
 
+[Banderines](cierre-duelos.md#r57) · [viajeros y duelos](cierre-duelos.md#r87) · [carpa, pétalo e inventario](cierre-duelos.md#r103).
+
 Las líneas corresponden a [ROADMAP en 729719a](https://github.com/fidow/isla-engine/blob/729719a/ROADMAP.md). Las direcciones de guion se expresan en hexadecimal.
 
 - **Comparación directa** significa que se ejecutaron rutinas de la copia local en memoria con Unicorn. Las sondas cargan las instrucciones o recursos de los discos, fijan las condiciones de entrada y comparan los resultados. Se identifica cada sustitución que afecta al alcance del resultado.
@@ -16,7 +18,7 @@ Las líneas corresponden a [ROADMAP en 729719a](https://github.com/fidow/isla-en
 | Gimnasio, SC 57 | 117 | Tras apartarse, Guybrush habla en (117,11). El instructor aparece en (136,9) y en (180,10) durante el primer plano. En clase el centro de su voz pasa por 200, 210 y 194. Las dos cartelas conservan la fuente 4. |
 | Circo, LS 200 y 202, 205–207 | 105 | El saludo se sitúa en (148,58) y (219,58). Cerca del cañón las voces alternan (240,64) y (240,40). Tras el golpe pasan a (80,35) y (110,35). El [casco](../circo.md#respuesta-del-casco) incluye el salto exclusivo del menú. |
 | Carla, SC 58, 61, 113, 121 y 136 | 100 | Se corrigió el uso accidental de dos páginas de la despedida al tendero en lugar de las tres de SC 58, 0742, cuando Guybrush lleva espada sin haber entrenado. La prueba [debug](../../tests/debug.cpp) recorre la rama completa. |
-| Viajeros, LS 200 de la sala 49 | 19 | Con los pies en y=123 las réplicas empiezan en y=43. |
+| Viajeros, LS 200 de la sala 49 | 19 | La [medición de SC 110](../reloj_guiones.md#comparación-de-los-duelos-con-viajeros-y-carla) confirma que la zona de la sala 49 ajusta los pies de 123 a 121. Las réplicas empiezan en y=41. |
 | Rendición, SC 71 | 11 | Se probaron tres posiciones finales de Carla. SC 112 libera los guiones sin mover a los duelistas. SC 113 conserva el desplazamiento al entregar la camiseta. La prueba recorre x=184, 216 y 248, con el último centro limitado a 240. |
 
 **Límites de esta comparación.** Se fijan los pies, la cámara, la tinta de actor y las variables de entrada. La tabla cuenta páginas por estado, incluidas las repeticiones en otras posiciones. La sonda aísla el texto, omite la búsqueda de pantalla, el aviso de región sucia y el movimiento de la boca. Mide la lectura de la página antes de añadir las esperas de la animación. Las llamadas a la máquina con texto retenido y las combinaciones de insultos se comprueban por separado. El contraste de las opciones invertidas ejecuta la selección de la fuente 3 y su vuelta a la 2, y pasa las cadenas de los verbos al trazador. Se ensayan los colores 2 y 14. La [prueba del navegador](../../tests/circo.py) verifica el panel en la escena.

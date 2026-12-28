@@ -172,7 +172,7 @@ struct Catacombs {
                                     &&(searchTicks-repeat)%Clock::cycles(2)==0);
     }
     int searchPose()const{
-        if(handTicks)return 10;
+        if(handTicks&&!collarWarning)return 10;
         if(!searchTicks)return 0;
         return (searchTicks>=sound&&searchTicks<sound+Clock::cycles(4))||
                (searchTicks>=repeat&&searchTicks<silence)?10:12;
@@ -189,7 +189,8 @@ struct Catacombs {
         return std::max(0,searchTicks-1);
     }
     bool collarWarning=false;
-    bool handlingGuide()const{return collarWarning||stowDelay||searchTicks||handTicks;}
+    int returnTicks=0;
+    bool handlingGuide()const{return collarWarning||stowDelay||searchTicks||handTicks||returnTicks;}
     void putAway(){
         turn={};equipped=collarWarning=false;headPose=headTick=0;strideTick=-1;watchHall=false;
         hintDelay=stowDelay=searchTicks=handTicks=turnTicks=0;
@@ -207,23 +208,47 @@ struct Catacombs {
         int area=nearest(cliff::scene.map,pos).area;
         return area==8||area==9||area==12;
     }
-    void useGuide(L room,Actor& hero,Dialogue&){
+    // SC 107 y 108 omiten la orden 245 al mirar a la izquierda. Al mirar
+    // a la derecha la orden también espera a B81C durante un ciclo.
+    static constexpr int guideTurn(Direction facing){
+        return Clock::cycles(facing==Left?0:facing==Right?1:2);
+    }
+    void returnFromPortrait(Actor& hero){
+        // SC 137, 0C28–0C4F. El permiso ya está concedido, pero siguen
+        // pendientes el seguimiento de cámara y, en su caso, SC 108.
+        returnTicks=Clock::cycles(1)+Clock::delay(30);
+        if(equipped)return;
+        if(!restricted(hero.pos)){
+            // Al hablar con las manos libres, SC 107 se ejecutó al entrar.
+            equipped=true;
+            if(hero.facing!=Left)hero.facing=Right;
+            stowDelay=returnTicks;
+            returnTicks+=guideTurn(hero.facing)+putTime;
+        }
+        returnTicks+=Clock::cycles(1); // El padre vuelve a consultar al hijo.
+    }
+    void readyGuide(Dialogue& text){
+        if(collarWarning)VillageVisit::say(text,"navigatorCollar");
+        else equipped=true;
+    }
+    void useGuide(L room,Actor& hero,Dialogue& text){
         if(room==L::Cliff&&restricted(hero.pos))return;
-        // SC 107 y 108 giran primero hacia la derecha si se mira a la izquierda.
-        turnTicks=hero.facing==Left?Clock::cycles(3):0;
+        turnTicks=guideTurn(hero.facing);
         handTicks=equipped?-putTime:drawTime;
-        if(!turnTicks)equipped=true;
+        if(!turnTicks)readyGuide(text);
     }
     bool guideStep(L room,Actor& hero,Dialogue& text){
-        if(collarWarning){
-            if(text.empty()){collarWarning=false;useGuide(room,hero,text);}
-            return true;
-        }
+        bool returning=returnTicks>0;
+        if(returning)--returnTicks;
         if(turnTicks){
             if(--turnTicks%Clock::cycles(1)==0){
                 hero.facing=isla::WalkCycle::turnToward(hero.facing,Right);
-                if(!turnTicks)equipped=true;
+                if(!turnTicks)readyGuide(text);
             }
+            return true;
+        }
+        if(collarWarning){
+            if(text.empty()){collarWarning=false;equipped=true;}
             return true;
         }
         if(handTicks<0){
@@ -260,7 +285,7 @@ struct Catacombs {
             watchHall=false;
             stowDelay=Clock::delay(60);
         }
-        if(!stowDelay)return false;
+        if(!stowDelay)return returning;
         if(!hero.path.empty()){hero.step(8,2);return true;}
         if(!--stowDelay)useGuide(room,hero,text);
         return true;

@@ -1,6 +1,7 @@
 """Recorrido desde el mirador sin F8 ni partidas preparadas. Requiere la web con isla.hd."""
 import argparse
 from base64 import b64decode
+from io import BytesIO
 from pathlib import Path
 from time import monotonic
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -50,17 +51,74 @@ def signatures():
 
 
 def check_progress(before, after):
-    # En esta ruta de ISLA 23 solo avanzan la semilla compartida y la espera
-    # del cocinero. Las coordenadas y la orientación se comprueban al guardar.
+    # Tras los campos fijos avanzan el reloj y las posturas de la taberna.
+    # El temporizador del cocinero y el giro miden los mismos pasos.
     a, b = before.split(), after.split()
-    assert len(a) == len(b) == 211, (len(a), len(b))
+    for data in (a, b):
+        assert len(data) == 230 and data[211] == '@BAR28', data[207:]
+        assert int(data[212]) > 0 and 325 <= int(data[213]) <= 327
+        assert data[214] in ('368', '369') and all(0 <= int(n) <= 2 for n in data[221:])
+    assert int(b[212])-int(a[212]) == int(a[207])-int(b[207]), (a[207:], b[207:])
+    a, b = a[:211], b[:211]
     changed = [(i, u, v) for i, (u, v) in enumerate(zip(a, b))
                if u != v and i not in (3, 4, 5, 33, 207)]
     assert not changed, changed
     assert 0 < int(b[207]) <= int(a[207]), (a[207], b[207])
 
 
-def run(browser, url):
+def check_lamp(canvas, reference):
+    # Capturar el lienzo real durante la partida. Se identifica cada postura
+    # por la botella y la vela superior, sin depender de la velocidad de la GPU.
+    src = canvas.evaluate("""async src=>{
+        const c=document.createElement('canvas');
+        c.width=224;c.height=288;
+        const ctx=c.getContext('2d',{willReadFrequently:true});
+        const found={}, end=performance.now()+12000;
+        while(performance.now()<end && Object.keys(found).length<6){
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+            ctx.drawImage(src,600,0,224,288,0,0,224,288);
+            const rgb=ctx.getImageData(0,0,224,288).data;
+            if(!rgb[0] && !rgb[1] && !rgb[2])continue; // Aviso de guardado.
+            let sum=0,n=0;
+            for(let i=0;i<rgb.length;i+=4){
+                const r=rgb[i],g=rgb[i+1],b=rgb[i+2];
+                if(g>80 && 2*g>3*r && 2*b<g){sum+=(i/4)%224;n++}
+            }
+            if(n<90)continue;
+            const x=sum/n;
+            const frame=x<28?3:x<60?4:x<130?2:x>195?5:rgb[4*(131*224+55)]>200?0:1;
+            if(!found[frame])found[frame]=c.toDataURL('image/png').split(',')[1];
+        }
+        return found;
+    }""")
+    assert set(src) == set('012345'), sorted(src)
+    frames = []
+    for i in range(6):
+        data = b64decode(src[str(i)])
+        (OUT/f'lampara-hd-{i}.png').write_bytes(data)
+        with Image.open(BytesIO(data)) as image:
+            frames.append(image.convert('RGB'))
+    if reference is not None:
+        expected = reference.read_bytes()
+        stride = 224*288*3
+        assert len(expected) == 6*stride, len(expected)
+        for i,frame in enumerate(frames):
+            assert frame.tobytes() == expected[i*stride:(i+1)*stride], ('Diferencia en la lámpara', 335+i)
+        print('Coinciden 387072 píxeles RGB con el ejecutable nativo', flush=True)
+    for i,current in enumerate(frames):
+        def changed(x0, y0, x1, y1):
+            box = (x0-600, y0, x1-600, y1)
+            return sum(a != b for a,b in zip(current.crop(box).getdata(), frames[i-1].crop(box).getdata()))
+        links = [changed(701, y, 730, y+18) for y in range(0, 108, 18)]
+        ring = changed(699, 110, 724, 126)
+        ribs = changed(630, 260, 691, 278) + changed(731, 260, 790, 278)
+        tip = changed(699, 273, 723, 280)
+        assert min(links)>120 and ring>150 and ribs>40 and tip>20, (i, links, ring, ribs, tip)
+        assert changed(600, 0, 700, 110) == changed(730, 0, 824, 110) == 0
+        print('Lámpara', 335+i, sum(links), ring, ribs, tip, flush=True)
+
+
+def run(browser, url, reference=None):
     parts = urlsplit(url)
     query = [(k, v) for k, v in parse_qsl(parts.query) if k != 'hd']
     classic = urlunsplit(parts._replace(query=urlencode(query)))
@@ -245,6 +303,7 @@ def run(browser, url):
     assert slot() is None
     first = save(0)
     capture('entrada')
+    check_lamp(canvas, reference)
     for active in (False, True):
         page.click('#hd')
         mode(active)
@@ -275,9 +334,11 @@ def run(browser, url):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('url', nargs='?', default='http://127.0.0.1:8138/')
+    parser.add_argument('--lampara', type=Path, help='RGB emitido por prueba_detalle con --lampara')
+    args = parser.parse_args()
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=['--enable-unsafe-swiftshader'])
         try:
-            run(browser, parser.parse_args().url)
+            run(browser, args.url, args.lampara)
         finally:
             browser.close()

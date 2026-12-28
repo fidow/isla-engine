@@ -659,7 +659,8 @@ struct Prison {
             if(layer.frames.empty()||layer.layer<2)continue;
             int index=layer.loop?age%int(layer.frames.size()):std::min(age,int(layer.frames.size())-1);
             int frame=layer.frames[index];
-            if(frame>=0)screen.draw(otis.atlas,otis.cells.at(frame),prisoner.pos,false,255,0,layer.layer==2);
+            // La clase 21 de LS 201 mantiene todas las capas tras los barrotes.
+            if(frame>=0)screen.draw(otis.atlas,otis.cells.at(frame),prisoner.pos,false,255,0,1);
         }
     }
     std::array<int,5> inventory(bool raided,const store::Shop& shop)const{

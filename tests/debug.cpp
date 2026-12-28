@@ -1009,6 +1009,23 @@ static bool incorporacion(lookout::Coast& game,bool trace){
 }
 #include "literas.hpp"
 int main(int argc,char** argv){
+    if(argc==2&&std::string_view(argv[1])=="--charca"){
+        auto atlas=std::make_unique<lookout::departure::Atlas>();
+        lookout::departure::CrackPuzzle ropes;
+        for(int phase=0;phase<3;++phase)for(bool read:{false,true}){
+            atlas->water.flowing=phase!=0;
+            atlas->notes=read?4:0;
+            ropes.held=phase==2;
+            for(int y=0;y<144;++y){
+                for(int x=0;x<320;++x){
+                    auto obj=atlas->hit(lookout::Location::Pond,{x,y},ropes);
+                    std::printf("%d ",obj?obj->id:0);
+                }
+                std::putchar('\n');
+            }
+        }
+        return 0;
+    }
     if(argc==2&&std::string_view(argv[1])=="--literas")return !(literas(false)&&literas(true));
     if(argc==1&&!literas(false)){std::fputs("LS 201: pies y botella de las literas\n",stderr);return 1;}
     if(argc==2&&std::string_view(argv[1])=="--ritmo-playa"){
@@ -2913,8 +2930,55 @@ int main(int argc,char** argv){
     if(!travel(121,3,4)||!travel(116,131,15)||!travel(116,124,15,true)
        ||!island->landing.atlas.water.identified||!travel(117,131,15,true)
        ||island->landing.atlas.notes!=20||!travel(162,139,4)||!travel(221,157,40))return 120;
-    island->key('p');
-    if(!travel(207,45,40)||island->landing.gap.held!=2)return 121;
+    // LF 40. OC 583 llama a SC 3 sin la orden 79 del cadáver 572.
+    // La cuerda alta acepta la marcha a (198,121), pero no se recoge.
+    {
+        auto feet=island->hero.pos;
+        for(char key:{'t','g'}){
+            island->key(key);island->click({207,45});run(3);
+            auto panel=island->islandActions();
+            auto& pond=island->landing;
+            auto rope=pond.atlas.hit(island->location,{207,45},pond.gap);
+            if(!rope||rope->id!=583||pond.busy()||island->hero.pos!=feet||!island->hero.path.empty())return 121;
+            if(panel.title(rope)!=(key=='t'?U"Hablar a":U"Dar cuerda a"))return 121;
+        }
+        island->click({192,24});
+        if(island->landing.selectedItem!=583||island->landing.pending)return 121;
+        island->key('l');
+        if(island->actions.selected!=isla::Verb::Look||island->landing.selectedItem)return 121;
+    }
+    struct RopeOrder {char key;const char* reply;int steps;};
+    for(auto [key,reply,steps]:{RopeOrder{'p',"other",66},{'l',"look",78},{'o',"open",63},
+                               {'s',"move",57},{'y',"move",57},{'c',"other",66},{'u',"other",66},
+                               {'n',"other",66},{'f',"other",66},{'w',"",0}}){
+        island->key(key);island->click({207,45});
+        auto& pond=island->landing;
+        if(pond.pending!=583)return 121;
+        for(int t=0;t<200&&pond.pending;++t)island->step();
+        if(pond.controlsBusy()||island->hero.pos!=isla::Point{198,121}||pond.gap.held!=2)return 121;
+        if(*reply){
+            if(pond.text.remainingPages()!=1||pond.text.current().voice!=isla::Voice::Player||
+               pond.text.current().text!=lookout::replies::lines.at(reply).front()||
+               pond.text.current().duration!=steps)return 121;
+            run(steps);
+        }
+        if(!pond.text.empty())return 121;
+    }
+    island=lookout::loadGame(saveGame(*island));
+    if(!island||island->landing.gap.held!=2||island->hero.pos!=isla::Point{198,121})return 121;
+    {
+        auto offer=lookout::loadGame(saveGame(*island));
+        if(!offer)return 121;
+        auto& pond=offer->landing;
+        auto& visitor=pond.atlas.visitor;
+        visitor.phase=lookout::departure::HermanVisit::Remain;
+        visitor.pos={150,130};visitor.delay=visitor.stayDelay;
+        offer->key('g');offer->click({207,45});offer->click({150,102});
+        if(pond.pending!=583||pond.order!=isla::Verb::Take||pond.selectedItem||pond.hermanItem)return 121;
+        for(int i=0;i<100&&pond.pending;++i)offer->step();
+        if(pond.text.empty()||pond.text.current().text!=lookout::replies::lines.at("other").front()||
+           pond.gap.held!=2||pond.giftTicks||pond.controlsBusy())return 121;
+    }
     island->key('t');
     if(!travel(192,24,40)||island->landing.atlas.water.talks!=1)return 122;
     grant(*island,4);
@@ -2927,6 +2991,8 @@ int main(int argc,char** argv){
     if(!travel(110,139,4)||!travel(116,131,15)||!travel(164,139,4)
         ||!travel(221,157,40)||!island->landing.atlas.water.flowing)return 127;
     auto remaining=island->landing.atlas.hit(island->location,{178,132},island->landing.gap);
+    if(!remaining||remaining->id!=575)return 128;
+    remaining=island->landing.atlas.hit(island->location,{178,127},island->landing.gap);
     if(!remaining||remaining->id!=584)return 128;
     // Cima, LS 200 y 203. El ángulo del artefacto decide dónde cae la roca.
     for(int angle:{2,4}){
@@ -4005,6 +4071,48 @@ int main(int argc,char** argv){
         }
         if(island->location!=lookout::Location::Cliff||island->landing.atlas.caves.equipped)return 189;
         if(!travel(10,95,65)||island->music()!=&lookout::mysteryMusic)return 190;
+    }
+    // SC 107/108 y SC 137. Ver research/contraste_final_navegante.py.
+    for(auto facing:{lookout::Left,lookout::Right,lookout::Front,lookout::Back}){
+        island=create(destinations[CliffStart]);
+        auto& m=island->landing.atlas.caves;
+        auto& hero=island->hero;
+        auto& text=island->landing.text;
+        hero.facing=facing;
+        int wait=facing==lookout::Left?0:facing==lookout::Right?3:6;
+        m.useGuide(island->location,hero,text);
+        if(m.turnTicks!=wait)return 902;
+        run(wait+2);
+        if(!m.equipped||!m.handlingGuide())return 903;
+        run(1);
+        if(m.equipped||m.handlingGuide())return 904;
+        hero.facing=facing;
+        m.collarWarning=true;
+        m.useGuide(island->location,hero,text);
+        if(wait)run(wait-1);
+        if(wait&&!text.empty())return 905;
+        if(wait)run(1);
+        if(text.empty()||m.equipped||m.searchPose())return 906;
+        text.clear();run(1);
+        if(!m.equipped||m.searchPose()!=10)return 907;
+        run(12);
+        if(!m.equipped||m.handlingGuide())return 908;
+    }
+    for(bool equipped:{false,true})for(auto facing:{lookout::Left,lookout::Right,lookout::Front,lookout::Back}){
+        island=create(destinations[CliffStart]);
+        auto& nav=island->landing.atlas.navigatorTalk;
+        auto& m=island->landing.atlas.caves;
+        m.equipped=equipped;
+        island->hero.facing=facing;
+        nav.memory=nav.Met|nav.Asked;
+        nav.pleas=4;nav.portrait=true;nav.handover=nav.classAt-1;
+        run(1);
+        int wait=equipped?21:facing==lookout::Left?27:30;
+        if(nav.portrait||!nav.allowed()||!m.equipped||m.returnTicks!=wait)return 909;
+        run(wait-1);
+        if(!island->landing.controlsBusy()||!saveGame(*island).empty())return 910;
+        run(1);
+        if(island->landing.controlsBusy()||m.equipped!=equipped||saveGame(*island).empty())return 911;
     }
     // LS 204. Toda la franja de cada respuesta se puede pulsar, incluso en los extremos.
     for(bool last:{false,true}){

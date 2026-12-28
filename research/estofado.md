@@ -1,5 +1,7 @@
 # Estofado y pétalo en la cocina de la taberna
 
+[Uso del pétalo con carne y pescado](fidelidad/cierre-duelos.md#r103) · [respuesta del fuego en la cocina](fidelidad/cierre-mar.md#r69).
+
 Los guiones de la sala 41 están en `src/salas/DISK_0002/LE/LF_0041/RO`. Los desplazamientos son hexadecimales. Los números de objeto, propietario y clase son decimales.
 
 ## La olla 901

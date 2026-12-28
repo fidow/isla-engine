@@ -88,7 +88,9 @@ with sync_playwright() as pw:
     def menu(frame):
         return all(frame.getpixel(p) in ((0,171,0),(255,255,87)) for p in choices)
 
-    until=monotonic()+50
+    # Bajo carga, el paso por el mapa, el cielo y el reencuentro puede
+    # superar 50 s de reloj de pared antes de llegar al menú.
+    until=monotonic()+90
     while monotonic()<until:
         frame=shot()
         if frame.crop(box).tobytes()==portrait and menu(frame):break

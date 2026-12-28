@@ -2,6 +2,7 @@
 #include <iostream>
 #include "engine/navigation/crossing.hpp"
 #include "engine/dialogue/dialogue.hpp"
+#include "engine/graphics/notice.hpp"
 #define CHECK(x) if(!(x)){std::cerr<<"Error linea "<<__LINE__<<" "<<#x<<"\n";return 1;}
 int main(int argc,char** argv){
     const bool timings=argc==2&&std::string_view(argv[1])=="--tiempos";
@@ -146,6 +147,40 @@ int main(int argc,char** argv){
     CHECK(!saved.resume(1,64)&&saved.resume(1,63))
     CHECK(saved.current().duration==63)
     Mirador scene;
+    {
+        const bool dump=argc==2&&std::string_view(argv[1])=="--avisos";
+        isla::StatusBand band;
+        CHECK(!band.active())
+        auto& surface=scene.screen;
+        for(int level=0;level<=10;++level){
+            if(level==10){
+                band.showVersion();
+                CHECK(band.version()&&!band.elapsed(90000))
+            }else{
+                band.speed(level,1100);
+                CHECK(!band.version()&&!band.elapsed(2625)&&band.elapsed(2626))
+                band.speed(level,2500);
+                CHECK(!band.elapsed(2626)&&!band.elapsed(4025)&&band.elapsed(4026))
+            }
+            surface.pixels.fill(0);
+            band.draw(surface);
+            int count=0;
+            for(int i=0;i<320*200;++i){
+                auto p=surface.pixels[i];
+                if(i<320*80||i>=320*92){CHECK(!p) continue;}
+                bool ink=p==surface.inkColor(9);
+                CHECK(ink||p==surface.inkColor(0))
+                count+=ink;
+                if(dump)std::cout<<(ink?'9':'0');
+            }
+            CHECK(count==(level==10?1214:988))
+            if(dump)std::cout<<'\n';
+            band.close();
+            CHECK(!band.active())
+        }
+        surface.pixels.fill(0);
+        if(dump)return 0;
+    }
     CHECK(walkmap.areas.size()==5)
     CHECK((nearest(walkmap,approach498).point==Point{154,106}))
     CHECK(route(walkmap,{320,72},approach498).size()>=3)

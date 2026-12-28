@@ -1,5 +1,7 @@
 # Respuestas de Guybrush
 
+[El índice de correspondencias de objetos](fidelidad/cierre-general.md#r198) distingue textos completos y fragmentos. Para el tiempo de respuesta y la entrada del jugador véase [R39](fidelidad/cierre-comercio.md#r39).
+
 SC 3 de la sala de archivo 10 toma el verbo explícito o el que estaba seleccionado. La tabla resume el origen de cada texto de [respuestas.json](../game/dialogues/respuestas.json). Los nombres son los que usa el motor.
 
 | Entrada hexadecimal | Condición | Clave |

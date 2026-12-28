@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <string_view>
 
 using namespace lookout;
 #define CHECK(test) do{if(!(test)){std::cerr<<"Error "<<__LINE__<<" "<<#test<<"\n";std::exit(1);}}while(0)
@@ -238,6 +239,57 @@ static void checkFeet(Pilot& pilot){
     }
 }
 
+// Guardar incluso entre dos cambios de postura. La comparación usa la
+// lámpara completa, desde la primera fila de la cadena hasta el remate.
+static void checkLampResume(Pilot& pilot,const char* trace=nullptr){
+    auto active=std::make_unique<Coast>();
+    active->key('v');
+    active->location=Location::Bar;
+    active->hero.pos={160,135};
+    active->screen.camera=0;
+    active->service.reset(900,0);
+    auto draw=[&](Coast& g,int tile=0){
+        auto& s=g.screen;
+        s.detail=&pilot;
+        s.palette=bar::palette;
+        s.mask=bar::foreground;
+        s.background(bar::scene.background,0);
+        if(tile)Town::tile(s,bar::scene,bar::tiles,tile);
+        else g.town.barView(s,false,false);
+        const auto* pixels=pilot.present(s);
+        std::vector<Color> lamp;
+        lamp.reserve(224*288);
+        for(int y=0;y<288;++y){
+            auto row=pixels+y*Pilot::width+600;
+            lamp.insert(lamp.end(),row,row+224);
+        }
+        return lamp;
+    };
+    std::array<std::vector<Color>,6> poses;
+    for(int i=0;i<6;++i)poses[i]=draw(*active,335+i);
+    if(trace){
+        // RGB sin cabecera. La misma región que lee recorrido_hd.py del lienzo.
+        std::ofstream out(trace,std::ios::binary);
+        for(const auto& frame:poses)for(Color c:frame){
+            out.put(char((c>>16)&255));
+            out.put(char((c>>8)&255));
+            out.put(char(c&255));
+        }
+        out.close();
+        CHECK(out);
+    }
+    for(int tick=1;tick<=18;++tick){
+        active->step();
+        const auto& expected=poses[(tick-1)/3];
+        CHECK(draw(*active)==expected);
+        auto copy=loadGame(saveGame(*active));
+        CHECK(copy&&copy->screen.camera==0);
+        CHECK(draw(*copy)==expected);
+        copy->step();
+        CHECK(draw(*copy)==poses[tick/3%6]);
+    }
+}
+
 static void checkFurnishings(Pilot& pilot){
     auto world=std::make_unique<Coast>();
     auto& s=world->screen;
@@ -470,7 +522,7 @@ static void checkKitchen(Pilot& pilot){
 }
 
 int main(int argc,char** argv){
-    CHECK(argc==2||argc==3);
+    CHECK(argc==2||argc==3||(argc==4&&std::string_view(argv[2])=="--lampara"));
     std::ifstream input(argv[1],std::ios::binary|std::ios::ate);
     CHECK(input&&input.tellg()>20);
     std::vector<Byte> data(static_cast<size_t>(input.tellg()));
@@ -479,6 +531,10 @@ int main(int argc,char** argv){
     auto pilot=std::make_unique<Pilot>();
     CHECK(!pilot->initialize({data.data(),15}));
     CHECK(pilot->initialize(data));
+    if(argc==4){
+        checkLampResume(*pilot,argv[3]);
+        return 0;
+    }
     if(argc==3){
         std::ofstream out(argv[2],std::ios::binary);
         for(int id=1;id<=65535;++id)if(auto p=pilot->bank.find(id))
@@ -503,6 +559,7 @@ int main(int argc,char** argv){
     checkTables(*pilot);
     checkFeet(*pilot);
     checkFurnishings(*pilot);
+    checkLampResume(*pilot);
     checkDoorway(*pilot);
     checkKitchen(*pilot);
     checkCrossing(*pilot,false);

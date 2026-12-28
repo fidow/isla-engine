@@ -45,7 +45,7 @@ def verify():
                 require(parts and b'\xff\x03'.join(parts) in data[start:end], (path, offset))
                 for part in parts:
                     # Notación de las páginas editables para ^ y el control 0F de Mêlée Island.
-                    result.append(part.decode('cp850').replace('^', '…').replace('\x0f', ''))
+                    result.append(part.decode('cp850').replace('^', '…').replace('\x0f', '™'))
             return result
         return pages
 

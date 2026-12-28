@@ -18,6 +18,8 @@ acceptSword acceptIdol acceptGold rude mixture fuel glycol sweetener acid rum ac
 }
 names['028:LS#0214']='kitchenInside'
 names['028:LS#0215']='kitchenVisible'
+names['028:OC#0332']='wrongProof'
+names['028:OC#0350']='- dogBone'
 out={}
 for key,words in names.items():
     for name,pages in zip(words.split(),texts[key],strict=True):

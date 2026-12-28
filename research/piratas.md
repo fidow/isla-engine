@@ -1,5 +1,7 @@
 # Los piratas de la calle baja, la rata y las actas
 
+[Ramas de la calle baja y retorno al pueblo](fidelidad/cierre-pueblo.md#r200).
+
 Los guiones locales de la sala 35 están en `src/salas/DISK_0002/LE/LF_0035/RO`. Los desplazamientos son hexadecimales. Los identificadores de actor, objeto, variable, bit y guion son decimales.
 
 ## El grupo y la rata

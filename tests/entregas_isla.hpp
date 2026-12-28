@@ -152,10 +152,19 @@ static void checkIslandGifts(){
         head(Verb::Close);
         CHECK(!caves.equipped&&land.text.empty()&&!caves.handlingGuide());
         nav.memory=nav.Met|nav.Asked;nav.pleas=4;nav.worn=true;
+        // SC 107, 006F–00AE. Primero termina el giro 245 y después se imprime el aviso.
+        const int wait=game->hero.facing==Left?0:game->hero.facing==Right?3:6;
         head(Verb::Use);
+        CHECK(caves.turnTicks==wait);
+        for(int i=0;i<wait;++i){
+            CHECK(land.text.empty()&&caves.collarWarning&&!caves.equipped);
+            game->step();
+        }
         CHECK(!nav.worn&&nav.collarExplained&&caves.collarWarning&&!caves.equipped&&saveGame(*game).empty());
         phrase(land.text,"navigatorCollar",0);
-        for(int i=0;i<35;++i)game->step();
+        game->step();
+        CHECK(caves.equipped&&caves.searchPose()==10);
+        for(int i=0;i<12;++i)game->step();
         CHECK(caves.equipped&&!caves.handlingGuide());
         auto state=saveGame(*game);
         CHECK(state.find(" RETURNEDCOLLAR ")!=std::string::npos);
@@ -165,6 +174,11 @@ static void checkIslandGifts(){
         atlas.caves.putAway();atlas.navigatorTalk.worn=true;
         item(*restored,Verb::Open,3,4);
         CHECK(restored->landing.text.empty()&&atlas.caves.handlingGuide()&&!atlas.navigatorTalk.worn);
+        for(int i=0;i<35;++i){
+            restored->step();
+            CHECK(restored->landing.text.empty());
+        }
+        CHECK(atlas.caves.equipped&&!atlas.caves.handlingGuide());
         state.erase(state.find(" RETURNEDCOLLAR "),15);
         auto legacy=loadGame(state);
         CHECK(legacy&&!legacy->landing.atlas.navigatorTalk.collarExplained);

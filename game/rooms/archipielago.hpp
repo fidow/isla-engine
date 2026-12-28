@@ -328,12 +328,14 @@ struct Atlas {
             }else if(l==L::Summit){
                 if(id==122||id==127||(id==123&&shot.rock))return &o;
             }else if(l==L::Pond){
+                // Orden de selección del bloque RO, independiente del orden
+                // numérico del mapa. Las dos cuerdas preceden a la salida
+                // y al cuerpo, incluso donde se solapan sus rectángulos.
+                if(id==582&&water.flowing&&!(gap.acquired()&1))return &o;
+                if(id==583&&!water.flowing)return &o;
                 if(id==297&&!(notes&4))return &o;
-                if(water.flowing){
-                    if(id==582&&!(gap.acquired()&1))return &o;
-                    if(id==584)return &o;
-                }else if(id==583||id==572)return &o;
                 if(id==575)exit=&o;
+                else if(!exit&&id==(water.flowing?584:572))exit=&o;
             }else if(remoteBeach(l)){
                 if(id==18&&dock==l)return &o;
                 if(l==L::EastBeach?id==293&&bottleVisible():id==296&&!(notes&paper(l)))return &o;
@@ -357,6 +359,7 @@ struct Atlas {
         if(l==L::Jungle&&b==Foot&&visit.fed<5)visit.returnToTree();
         if(mapRegion(l)&&b<Sea&&visit.fed==5&&!gate.latched){
             monkeyRoom=l;visit.tiny.pos=hero.pos;visit.tiny.path.clear();
+            visit.followTick=-1;visit.tiny.walkFrame=-1;
         }
     }
     void finish(Actor& hero,L& l,int id,Verb order,CrackPuzzle& gap,GroveVisit& visit,Dialogue& text,bool fruitFell=false){
@@ -369,7 +372,11 @@ struct Atlas {
         }
         if(id==293||id==296||id==297){collect(l,text);return;}
         if(auto e=edge(id)){
+            // SC 34 aplica el mismo desplazamiento a cada caminante desde su propia posición.
+            bool together=visit.fed==5&&!gate.latched&&monkeyRoom==l&&e->from<Sea;
+            Point monkey=visit.tiny.pos;
             enter(hero,l,e->to,e->next,id==31?Point{66,196}:Point{p.x+e->dx,p.y+e->dy},visit);
+            if(together)visit.tiny.pos=walkTarget(terrain(l),{monkey.x+e->dx,monkey.y+e->dy}).point;
         }else if(id==44)enter(hero,l,L::Fort,Foot,{225,127},visit);
         else if(id==847)enter(hero,l,L::West,Foot,{115,58},visit);
         else if(id==185||id==122)enter(hero,l,L::Terrace,Foot,id==185?terrace::approach247:terrace::approach246,visit);
@@ -401,7 +408,7 @@ struct Atlas {
             gate.arrival=visit.fed==5&&!gate.latched?PlazaGate::arrivalDelay:0;
             if(gate.arrival)visitor.plazaSeen=true;
             gate.ape.pos=nearest(terrain(l),plaza::approach139).point;
-            gate.ape.path.clear();gate.ape.facing=Right;
+            gate.ape.path.clear();gate.ape.facing=Right;gate.followTick=-1;gate.ape.walkFrame=-1;
         }
         else if(id==78){
             enter(hero,l,L::Village,Foot,village::approach308,visit);
@@ -425,7 +432,12 @@ struct Atlas {
         else if(id==842){
             if(order==Verb::Take)gap.held|=2;
             if(order==Verb::Look)CrackPuzzle::say(text,"crack842");
-        }else if(id==583)CrackPuzzle::say(text,"crackReach");
+        }else if(id==583){
+            // Coger llega a OC 583, 001E, sin argumento. SC 4 ya llamó
+            // a SC 11 y restauró Var[107] a 10, que en SC 3 cae en 010E.
+            if(order==Verb::Take)refusal(text,"other");
+            else refusal(text,order);
+        }
         else if(id==572||id==584)water.body(order,text,order==Verb::Talk?caves.pick(6):0);
         else if(id==582){
             if(order==Verb::Take)gap.held|=1;

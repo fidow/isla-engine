@@ -1,5 +1,7 @@
 # Mêlée, la consulta, la cárcel y el muelle
 
+[Otis y las rejas](cierre-pueblo.md#r153) · [transición y reposo de los caniches](cierre-pueblo.md#r155).
+
 Las referencias R corresponden a las líneas de [ROADMAP.md](../../ROADMAP.md) en la revisión `729719a`. La prueba separa las instrucciones originales, el resultado que produce el motor y las observaciones en navegador. El alcance es el de los casos de esta tabla.
 
 | Referencia | Comprobación | Resultado |

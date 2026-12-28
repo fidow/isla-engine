@@ -4,6 +4,31 @@
 using namespace lookout;
 #define CHECK(x) do { if(!(x)){std::cerr<<"Error linea "<<__LINE__<<" "<<#x<<"\n";std::exit(1);} } while(0)
 
+// LS 209 devuelve a Otis a la mirilla. El objeto 419 abre huecos en la
+// máscara y deja tapado (61,101), también durante el cambio de pose.
+static void checkHatchMask(){
+    auto game=std::make_unique<Coast>();
+    auto& screen=game->screen;
+    screen.palette=jail::scene.colors;
+    screen.mask=jail::scene.mask;
+    auto& otis=game->prison;
+    otis.conversation=true;
+    otis.prisoner.pos={54,125};
+    otis.visit=jail::Prison::Visit::Return;
+    bool met=true;
+    otis.advanceVisit(game->hero,met);
+    for(int cycle=0;cycle<5;++cycle){
+        screen.background(jail::scene.background,0);
+        otis.draw(screen);
+        CHECK(screen.pixels[101*320+61]==screen.inkColor(38));
+        if(cycle){
+            CHECK(screen.pixels[100*320+61]==screen.inkColor(214));
+            CHECK(screen.pixels[101*320+58]==screen.inkColor(cycle==1?241:242));
+        }
+        for(int i=0;i<3;++i)otis.advanceVisit(game->hero,met);
+    }
+}
+
 static void checkInquiry(int branch){
     auto game=std::make_unique<Coast>();
     game->key('v');
@@ -116,6 +141,7 @@ static void responses(){
 
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--respuesta"){responses();return 0;}
+    checkHatchMask();
     for(int branch=0;branch<3;++branch)checkInquiry(branch);
     std::cout<<"Otis LS 202 OK\n";
 }

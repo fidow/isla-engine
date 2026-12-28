@@ -13,7 +13,7 @@ struct PlazaGate {
     bool held=false,latched=false,signedArt=false;
     // SC 43, 0180–0187. Ocho cesiones antes de colocar al mono en 139.
     static constexpr int arrivalDelay=isla::ScriptClock::cycles(8);
-    int frame=0,arrival=0;
+    int frame=0,arrival=0,followTick=-1;
     Actor ape{monkey,{208,134},Right,{}};
     static bool here(L l){return l==L::HellHall||l==L::Plaza||l==L::Sanctuary;}
     bool busy()const{return phase!=Idle;}
@@ -126,8 +126,7 @@ struct PlazaGate {
         if(!busy()){
             if(follows&&!latched){
                 if(arrival>0){--arrival;return false;}
-                GroveVisit::followLarge(ape,hero,map);
-                ape.step(8,2);
+                GroveVisit::follow(ape,hero,apeWalk,followTick,plaza::scene,map,true);
             }
             return false;
         }

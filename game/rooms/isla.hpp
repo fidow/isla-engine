@@ -146,7 +146,9 @@ struct HousePath {
     bool moving()const{return phase!=Free;}
     void begin(Actor& hero,Phase direction){
         phase=direction;
-        if(direction!=ToHouse)hero.pos=direction==FromHouse?Point{92,51}:Point{82,66};
+        // LS 203 usa putActor. Desde el tesoro (82,66) cae en (82,69) al abrir el área 44.
+        if(direction!=ToHouse)
+            hero.pos=walkTarget(openMap(),direction==FromHouse?Point{92,51}:Point{82,66}).point;
         pause=direction==ToHouse?0:ScriptClock::cycles(1);
         path.reset(hero,scene);
         path.trail.current=path.trail.destination=nearest(openMap(),hero.pos).area;

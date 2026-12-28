@@ -1,5 +1,7 @@
 # Pantalla de la sala 90
 
+[Inventario de los siete listados de esta pantalla retirada](fidelidad/cierre-general.md#r197).
+
 Las referencias corresponden a la copia aportada, que contiene saludos personalizados y una salida modificada. No se pueden generalizar a otras ediciones. Las posiciones son hexadecimales y empiezan tras la cabecera de seis bytes de cada SC.
 
 ## Inicio y alcance de SC156

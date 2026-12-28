@@ -6,6 +6,7 @@
 #include "game/prueba_salas.hpp"
 #include "engine/savegames/storage.hpp"
 #include "engine/platform/audio.hpp"
+#include "engine/graphics/notice.hpp"
 #ifdef ISLA_HD
 #include "game/detalle.hpp"
 #endif
@@ -63,9 +64,27 @@ struct Application {
     bool muted=false;
     std::u32string status;
     Uint64 until=0;
-    bool versionNotice=false;
+    isla::StatusBand band;
+    isla::Point pendingPoint{};
+    bool pendingClick=false,secondary=false;
+    isla::Point clickPosition(const SDL_Event& event)const{
+        float x,y;
+        if(event.type==SDL_EVENT_FINGER_DOWN){
+            int w,h;
+            SDL_GetWindowSize(window,&w,&h);
+            x=event.tfinger.x*w;y=event.tfinger.y*h;
+        }else{x=event.button.x;y=event.button.y;}
+        SDL_RenderCoordinatesFromWindow(renderer,x,y,&x,&y);
+        return {int(x),int(y)};
+    }
+    void endBand(){
+        if(!band.active())return;
+        band.close();
+        last=SDL_GetTicks();
+        if(pendingClick&&!paused)scene->click(pendingPoint,secondary);
+        pendingClick=false;
+    }
     void notify(std::u32string text){
-        versionNotice=false;
         status=std::move(text);
         until=SDL_GetTicks()+2400;
     }
@@ -97,6 +116,7 @@ struct Application {
         last=SDL_GetTicks();
     }
     void presentation(){
+        endBand();
         if(presenting()){finishIntro();return;}
         if(debug.open||preview.active())return;
         output.exchange(savedMusic);
@@ -110,7 +130,7 @@ struct Application {
         else preview.open();
         until=0;last=SDL_GetTicks();
     }
-    void toggle(){if(presenting())finishIntro();if(preview.active())return;debug.inspector.reset();debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
+    void toggle(){endBand();if(presenting())finishIntro();if(preview.active())return;debug.inspector.reset();debug.inventory=false;debug.open=!debug.open;debug.error=false;until=0;last=SDL_GetTicks();}
     void select(int item){
         if(item<0)return;
         if(item==debug.inspectButton)debug.inspect(*scene);
@@ -134,12 +154,12 @@ struct Application {
     }
     void adjustText(int direction){
         if(presenting()||debug.open||preview.active())return;
+        if(band.version()){endBand();return;}
         isla::TextSpeed::change(direction);
-        std::u32string bar(10,U'-');
-        bar[isla::TextSpeed::level()]=U'*';
-        notify(U"Texto   Lento  "+bar+U"  Rápido");
+        band.speed(isla::TextSpeed::level(),SDL_GetTicks());
     }
     void save(){
+        endBand();
         if(presenting())return;
         if(debug.open||preview.active())return;
         auto data=lookout::saveGame(*scene);
@@ -148,6 +168,7 @@ struct Application {
         else notify(isla::storage::write(data)?U"Partida guardada.":U"No se pudo guardar.");
     }
     void load(){
+        endBand();
         if(presenting())finishIntro();
         if(debug.open||preview.active())return;
         auto saved=lookout::loadGame(debug.active()?debug.slot:isla::storage::read());
@@ -232,6 +253,23 @@ SDL_AppResult SDL_AppInit(void** state,int argc,char** argv){
 SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
     auto& app=*static_cast<Application*>(state);
     if(event->type==SDL_EVENT_QUIT)return SDL_APP_SUCCESS;
+    if(app.band.active()){
+        if(event->type==SDL_EVENT_MOUSE_BUTTON_DOWN||event->type==SDL_EVENT_FINGER_DOWN){
+            if(app.band.version())app.endBand();
+            else{
+                app.pendingPoint=app.clickPosition(*event);
+                app.pendingClick=true;
+                app.secondary=event->type==SDL_EVENT_MOUSE_BUTTON_DOWN&&event->button.button==SDL_BUTTON_RIGHT;
+            }
+            return SDL_APP_CONTINUE;
+        }
+        if(event->type!=SDL_EVENT_KEY_DOWN||event->key.repeat)return SDL_APP_CONTINUE;
+        auto code=event->key.scancode;
+        if(code>=SDL_SCANCODE_LCTRL&&code<=SDL_SCANCODE_RGUI)return SDL_APP_CONTINUE;
+        bool consume=app.band.version();
+        app.endBand();
+        if(consume)return SDL_APP_CONTINUE;
+    }
 #if defined(ISLA_HD) && !defined(__EMSCRIPTEN__)
     if(event->type==SDL_EVENT_KEY_DOWN&&!event->key.repeat&&event->key.key==SDLK_F5){
         app.toggleDetail();return SDL_APP_CONTINUE;
@@ -297,8 +335,7 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
         }
         // SC 20 consume el código de control 22 y muestra la cadena 28 de SC 1.
         if(key==SDLK_V&&(event->key.mod&SDL_KMOD_CTRL)){
-            app.notify(U"The Secret of Monkey Island (VGA) - Spanish 1.0, 23.May.91.");
-            app.versionNotice=true;
+            app.band.showVersion();
             return SDL_APP_CONTINUE;
         }
 #ifndef __EMSCRIPTEN__
@@ -333,24 +370,20 @@ SDL_AppResult SDL_AppEvent(void* state,SDL_Event* event){
         }else app.scene->actions.cursor={int(x),int(y)};
     }
     if((app.preview.active()||!app.paused||app.debug.open||app.debug.active())&&(event->type==SDL_EVENT_MOUSE_BUTTON_DOWN||event->type==SDL_EVENT_FINGER_DOWN)){
-        float x,y;
-        if(event->type==SDL_EVENT_FINGER_DOWN){
-            int w,h;
-            SDL_GetWindowSize(app.window,&w,&h);
-            x=event->tfinger.x*w;y=event->tfinger.y*h;
-        }else{x=event->button.x;y=event->button.y;}
-        SDL_RenderCoordinatesFromWindow(app.renderer,x,y,&x,&y);
-        if(app.preview.active())app.preview.click({int(x),int(y)});
-        else if(app.debug.open)app.select(app.debug.hit({int(x),int(y)}));
-        else if(app.debug.active()&&x>=270&&x<320&&y>=0&&y<11)app.toggle();
-        else if(!app.paused)app.scene->click({int(x),int(y)},event->type==SDL_EVENT_MOUSE_BUTTON_DOWN&&event->button.button==SDL_BUTTON_RIGHT);
+        auto p=app.clickPosition(*event);
+        if(app.preview.active())app.preview.click(p);
+        else if(app.debug.open)app.select(app.debug.hit(p));
+        else if(app.debug.active()&&p.x>=270&&p.x<320&&p.y>=0&&p.y<11)app.toggle();
+        else if(!app.paused)app.scene->click(p,event->type==SDL_EVENT_MOUSE_BUTTON_DOWN&&event->button.button==SDL_BUTTON_RIGHT);
     }
     return SDL_APP_CONTINUE;
 }
 SDL_AppResult SDL_AppIterate(void* state){
     auto& app=*static_cast<Application*>(state);
     auto now=SDL_GetTicks();
-    if(app.presenting()||app.preview.active()||(!app.paused&&!app.debug.open))app.elapsed+=std::min<Uint64>(now-app.last,250)*30;
+    if(app.band.elapsed(now)){app.endBand();now=app.last;}
+    if(!app.band.active()&&(app.presenting()||app.preview.active()||(!app.paused&&!app.debug.open)))
+        app.elapsed+=std::min<Uint64>(now-app.last,250)*30;
     app.last=now;
     while(app.elapsed>=1000){
         if(app.intro.active()){
@@ -379,13 +412,10 @@ SDL_AppResult SDL_AppIterate(void* state){
     }
     if(now<app.until){
         auto& surface=app.scene->screen;
-        if(app.versionNotice){
-            surface.speech(app.status,160,2,9,isla::Screen::TextAnchor::Top);
-        }else{
-            std::fill_n(surface.pixels.begin(),320*12,0xff000000);
-            surface.label(app.status,{4,2},15);
-        }
+        surface.fillRows(0,12,0xff000000);
+        surface.label(app.status,{4,2},15);
     }
+    app.band.draw(app.scene->screen);
     if(!app.presenting()&&!app.preview.active()&&(app.debug.open||app.debug.active()))app.debug.draw(*app.scene);
     auto& screen=app.intro.active()?app.introFrame:app.preview.active()?app.preview.screen:app.scene->screen;
     SDL_Texture* display=app.frame;

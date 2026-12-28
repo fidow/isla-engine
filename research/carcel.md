@@ -1,5 +1,7 @@
 # La visita del sheriff y las fugas de la cárcel
 
+[Orden de dibujo de Otis al cruzar la mirilla](fidelidad/cierre-pueblo.md#r153) · [recuerdo de la visita del sheriff](fidelidad/cierre-pueblo.md#r189).
+
 [Las despedidas de Otis y la lima al recargar](fidelidad/mirador.md#otis-y-la-lima).
 
 Los listados proceden de `src/salas/DISK_0003/LE/LF_0031/RO`. Los números 120 a 123 identifican opciones del guion. Su posición en pantalla puede variar al ocultarse otros temas. `python research/carcel.py --check --comparar` verifica el recorrido y contrasta las páginas de `game/dialogues/carcel.json` con `research/textos.json`.

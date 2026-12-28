@@ -6,6 +6,7 @@ from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from tipografia import speech_lines, speech_pattern
+from avisos import frame as capture, notice, restoration
 
 root=Path(__file__).resolve().parents[1]
 palette=json.loads((root/'assets/palettes/0096.json').read_bytes())
@@ -143,13 +144,46 @@ with sync_playwright() as pw:
     def speed():
         return page.evaluate('Module._text_speed(0)')
     assert speed()==6
-    for key, levels in [('NumpadAdd', [7,8,9,9]), ('-', [8,7,6,5,4,3,2,1,0,0]), ('Shift+Equal', [1])]:
+    canvas=page.locator('canvas')
+    page.keyboard.press('Space')
+    page.wait_for_timeout(2500)  # retirar el aviso independiente de guardado
+    frozen=capture(canvas)
+    for key, levels in [('NumpadAdd', [7,8,9,9]), ('-', [8,7,6,5,4,3,2,1,0,0])]:
         for level in levels:
             page.keyboard.press(key)
             assert speed()==level,(key,speed(),level)
+            notice(canvas,level)
+    # El segundo plazo comienza con la última tecla, incluso si ya había un aviso.
+    page.wait_for_timeout(680)
+    start=monotonic()
+    page.keyboard.press('Shift+Equal')
+    notice(canvas,1)
+    page.wait_for_timeout(max(0,1230-1000*(monotonic()-start)))
+    notice(canvas,1,timeout=.15)
+    restoration(canvas,frozen)
+    elapsed=monotonic()-start
+    assert 1.23<=elapsed<=2.15,elapsed
+    # Espacio se reenvía al juego, quitando la pausa. El clic de marcha
+    # durante el indicador no lo interrumpe y llega al cerrar.
+    page.keyboard.press('-')
+    prior=notice(canvas,0)
+    page.keyboard.press('Space')
+    # Espacio se procesa en el ciclo de SDL. Esperar al primer fotograma
+    # sin el borde antes de enviar el siguiente ajuste desde la página.
+    deadline=monotonic()+1
+    border=(0,80,320,81)
+    while capture(canvas).crop(border).tobytes()==prior.crop(border).tobytes():
+        assert monotonic()<deadline,'Espacio no retiró el aviso de velocidad'
+    page.keyboard.press('NumpadAdd')
+    notice(canvas,1)
+    canvas.click(position={'x':271*3+1,'y':81*3+1})
+    page.wait_for_timeout(320)
+    notice(canvas,1)
+    page.wait_for_timeout(4200)
+    assert save(page,38)==(272,87)
     page.keyboard.press('r')
     assert speed()==1
-    print('OK diez velocidades de lectura y límites del teclado')
+    print('OK diez barras VGA, reinicio del plazo, clic y restauración en',round(elapsed,3),'s')
     page.close()
     page=intro()
     check_greeting(page)

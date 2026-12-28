@@ -1,5 +1,7 @@
 # Cocina, barril y jarras
 
+[Puerta, cacerola y trayecto del cocinero](cierre-taberna.md#r59) · [grog, vertido y gaviota](cierre-taberna.md#r200) · [interacción con el fuego](cierre-mar.md#r69).
+
 ## Relojes de los guiones 65, 201 y 215
 
 **Discrepancias corregidas y cubiertas por pruebas.** La [sonda de la cocina](../cocina_dos.py) entrega el código de los discos a la rutina de espera y al planificador de la copia de referencia. Se omiten las órdenes visuales de los cambios de jarra. Se conserva la aritmética original sobre la variable 232, incluido el último descuento que puede dejar un número negativo antes de la cesión. Se lee la variable al comienzo de cada cesión del bucle. Las demás fases se identifican por el paso por las instrucciones 002F, 0083, 009C y 00B3. Los instantes se cuentan desde el inicio de SC 65, después de verter.
