@@ -21,8 +21,14 @@ struct Prison {
     };
     Escape escape=Escape::None;
     bool offeredMug=false;
+    static constexpr int frozenLine=12;
     void line(const std::string& key,bool player=false){
-        for(auto& text:grog::lines.at(key))pages.say(player?Voice::Player:Voice::Other,text);
+        // LS 202 suspende SC 156 después de anunciar el secuestro. Las
+        // últimas frases de la fuga siguen en pantalla tras salir del pasillo.
+        bool frozen=key=="what"||key=="note"||key=="kidnapped"||key=="anger"||key=="door"||
+                    key=="return"||key=="clever"||key=="sarcasm"||key=="lawyer";
+        for(auto& text:grog::lines.at(key))
+            pages.say(player?Voice::Player:Voice::Other,text,0,0,frozen?frozenLine:0);
     }
     // LS 204–206. El repelente detiene el paseo solo durante la visita actual.
     bool repelled=false,turnPending=false;
@@ -375,12 +381,23 @@ struct Prison {
         return nullptr;
     }
     void say(const std::string& key,bool player=false){
-        for(auto& t:lines.at(key))pages.say(player?Voice::Player:Voice::Other,t);
+        // OC 418 y la primera intervención de LS 202. La espera del menú
+        // y la respuesta elegida después de entregar la menta quedan libres.
+        bool frozen=key=="victim"||key=="breath"||key=="disgust"||key=="rats"||
+                    key=="fresh"||key=="rescue"||key=="thanks"||key=="promised"||key=="gift";
+        for(auto& t:lines.at(key))pages.say(player?Voice::Player:Voice::Other,t,0,0,frozen?frozenLine:0);
     }
     // LS 202 y 209. La primera pregunta consume el tema aun si se pide un abogado.
     enum class Visit { None, Questions, Story, Enter, Interrupt, Approach, Answer, Retort,
                        Reply, Withdraw, Warning, Exit, Return, End };
     Visit visit=Visit::None;
+    bool freezesScripts()const{
+        // SC 67, 022F–0238. El final de la escena y la siguiente entrada
+        // en secuencia se ejecutan sin ceder un ciclo a la ranura 2.
+        if(escape!=Escape::None)return true;
+        // La pregunta de LS 209 acaba antes del menú de cuatro respuestas.
+        return !pages.empty()&&(visit==Visit::Answer||pages.current().cue==frozenLine);
+    }
     // putActor proyecta (289,116) sobre el segmento de entrada antes de dibujar.
     Actor sheriff{estate::foyer::sheriff,walkTarget(scene.map,{289,116}).point,Left,{}};
     bool introducedBySheriff=false,askedSheriff=false,knownSheriff=false,hasRemover=false;

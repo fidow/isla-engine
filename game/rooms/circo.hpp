@@ -146,6 +146,13 @@ struct Show {
         lines.sayInterruptible(Voice::Player,text,1,-1);
         lines.wrapCurrent(prologue::smallFont,screen.actorSpeechWidth(hero.pos));
     }
+    bool freezesScripts()const{
+        // LS 207 (0010, 0DC1 y 1189) y LS 200 (0039).
+        return (phase==Phase::Enter&&!argument.empty())||
+            (phase>=Phase::TryOn&&phase<=Phase::RemovePan)||
+            (phase>=Phase::Follow&&phase<=Phase::Check)||
+            (phase==Phase::Answer&&!lines.empty())||phase==Phase::Farewell;
+    }
     // LS 210, 0000–003F. La cacerola 333 llega como Kitchen::Pan.
     // El resultado equivale al bit 103. La rutina corta no cambia el traje.
     // LS 207 instala LS 200, que intercala la espera y la aprobación entre poses.

@@ -3,7 +3,7 @@ from color_vga import vga_bytes
 from io import BytesIO
 import json
 from pathlib import Path
-from time import monotonic
+from reloj_vga import instalar_reloj
 
 from PIL import Image,ImageChops
 from playwright.sync_api import sync_playwright
@@ -27,6 +27,7 @@ with Image.open(root/'assets/backgrounds/0034.png') as bg:
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':960,'height':750})
+    instalar_reloj(page)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto('http://127.0.0.1:8138/')
@@ -43,9 +44,17 @@ with sync_playwright() as pw:
     assert state[2]=='38'
     state[2:5]=['34','750','128']
     state[7]='1'
+    # Tras haber conocido al sheriff. En la primera visita, el aviso de
+    # LS 203 puede ocupar la fachada en la muestra de partida y confundir
+    # la retirada del texto con una hoja de la puerta sin restaurar.
+    state.append('ALLEY')
+    # Vigésima salida de la secuencia de SC 47 con el callejón libre.
+    # Retroceder hasta doce pasos antes de que aparezca el actor 8.
+    state.extend('TRAFFIC R 0 168 2646784881 3797711706 4 12 0 -1 -1 -1 -1 -1'.split())
     page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')
+    page.evaluate('holdClock()')
     page.click('#load')
-    page.wait_for_timeout(1200)
+    page.evaluate('gameCycles(1)')
     base=frame()
     base.save(root/'build/calle-alta-inicio.png')
     closed=base.load()
@@ -59,8 +68,9 @@ with sync_playwright() as pw:
         return sum(rgb!=(0,0,0) for rgb in diff.crop(region).getdata())
     opened=set()
     phase=0
-    deadline=monotonic()+15
-    while monotonic()<deadline:
+    # El siguiente peatón se programa para dentro de 61 ciclos.
+    for cycle in range(60):
+        page.evaluate('gameCycles(1)')
         image=frame()
         pixels=image.load()
         diff=ImageChops.difference(image,base)
@@ -71,6 +81,10 @@ with sync_playwright() as pw:
                 image.save(root/'build'/f'calle-alta-puerta-{n}.png')
         a,b=changes(diff,first),changes(diff,second)
         if phase==0 and a>=20 and not b:
+            page.click('#save')
+            current=page.evaluate("localStorage.getItem('isla.coast.save')").split()
+            walker=current.index('TRAFFIC')+13
+            assert current[walker+1:walker+3]==['5','4'],current[walker:]
             image.save(root/'build/calle-alta-tienda.png')
             phase=1
         elif phase==1 and not a and b>=20 and 447 not in opened:

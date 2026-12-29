@@ -7,7 +7,7 @@ namespace lookout::departure {
 // SC 134, 159 y 160. Los primeros cuatro gestos son fijos.
 // Después, cada estallido dura once ciclos, incluso fuera de plano.
 struct SkyShow {
-    enum Mode { Quiet, Opening, Visible, Offscreen };
+    enum Mode { Quiet, Opening, Visible, Offscreen, Hidden };
     Mode mode=Quiet;
     using Clock=isla::ScriptClock;
     static constexpr int cycle=Clock::cycles(1);
@@ -19,18 +19,20 @@ struct SkyShow {
     static constexpr int duration=Clock::cycles(11),hide=last+duration;
     static constexpr int variable=hide+Clock::delay(30),finish=variable+Clock::delay(300);
     isla::ScriptRandom drawRandom;
-    int age=0,wait=0,pose=0,sound=0;
-    bool green=false,left=false;
+    int age=0,wait=0,pause=0,pose=0,sound=0;
+    bool green=false,left=false,delayPending=false;
     Point at{};
-    int random(int maximum){
-        return drawRandom(maximum+1);
-    }
     void launch(Point origin,int animation,bool tint,bool flip,int effect){
         at=origin;pose=animation;green=tint;left=flip;age=0;sound=effect;
     }
-    void update(Mode next,int tick){
+    void update(Mode next,int tick){update(next,tick,drawRandom);}
+    void update(Mode next,int tick,isla::ScriptRandom& draw,int elapsed=Clock::normal){
+        auto random=[&](int maximum){return draw(maximum+1);};
         sound=0;
-        if(next!=mode){mode=next;pose=wait=age=0;}
+        if(next!=mode){
+            if(next!=Hidden){pose=wait=pause=age=0;delayPending=false;}
+            mode=next;
+        }
         if(mode==Quiet)return;
         if(mode==Opening){
             switch(tick){
@@ -46,10 +48,16 @@ struct SkyShow {
         if(pose){
             if(++age<duration)return;
             // SC 160 consulta antes de que SC 159 termine en la ranura siguiente.
-            pose=0;wait=cycle+Clock::delay(30+random(30));
+            pose=0;wait=cycle;delayPending=true;
             return;
         }
-        if(wait&&--wait)return;
+        if(wait){
+            if(--wait)return;
+            if(delayPending){
+                delayPending=false;pause=30+random(30);wait=cycle;return;
+            }
+            if((pause-=elapsed)>=0){wait=cycle;return;}
+        }
         int x=random(160);x+=random(160);
         int y=random(50),animation=7+random(2);
         bool flip=random(1)==0,tint=random(2)==0;
@@ -65,7 +73,7 @@ struct SkyShow {
         sound=0;
     }
     int cell()const{
-        if(!pose||mode==Offscreen)return -1;
+        if(!pose||mode==Offscreen||mode==Hidden)return -1;
         // La primera y última cesión corresponden a la capa vacía. El
         // control de sonido se ejecuta al terminar el primer ciclo de dibujo.
         int elapsed=age/cycle-1;

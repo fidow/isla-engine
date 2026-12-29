@@ -1,0 +1,76 @@
+# Auditoría VGA del regreso y el desenlace
+
+Se amplían [las comprobaciones de finales](fidelidad/cierre-final.md) de 1.3.3. Las etiquetas R remiten al plan de 3fa9686. Una muestra por ciclo equivale a tres pasos de Isla a 30 Hz. Las sondas de Python ejecutan el intérprete de la copia local en estados definidos. Las pruebas C++ recorren el motor de Isla. Las primeras no miden el tiempo de acceso al disco ni capturan el monitor. Las segundas acreditan regresiones y partidas.
+
+## R129 y R95 · Cámara de los reintentos
+
+**Corregido.** [Carga de SC 125](auditoria_final_camara.py) ejecuta 2CA8, 2AB4, 865E, 1570, el guion de entrada de la sala y los guiones globales 5 y 6. Parte de las cuatro salas de combate y vuelve a cada una desde el vuelo. En 16 combinaciones y 1.212 muestras el borde izquierdo permanece en 120 para el astillero y en 0 para el gimnasio, el callejón y el muelle. En el callejón los pies de Guybrush y LeChuck están en (190,134) y (136,134). La versión anterior conservaba un desplazamiento de 24 píxeles. La [cámara del duelo](../game/cinematics/desenlace.hpp) usa el borde medido. [Prueba de puntero y texto](../tests/isla.cpp) en los límites del blanco, junto con [tiempos](tiempos_final.py) y [espuma](espuma.py).
+
+**Queda pendiente** medir la entrada del ratón durante la carga física y los sorteos que preceden a SC 125 en partida libre. Los diálogos, la caché y el repintado de las transiciones se excluyen del reloj de la sonda. Los 16 cruces se refieren a combinaciones de sala de origen y destino, independientes de la probabilidad de cada sorteo.
+
+## R109 · Cabeza del navegante al volver al acantilado
+
+**Corregido.** La [sonda anterior](contraste_final_navegante.py) aislaba SC 137 y suprimía la entrada de la sala. Sus 21–30 pasos no incluían la espera de LS 200. La [nueva sonda](auditoria_final_navegante.py) ejecuta SC 107 cuando procede, conserva las coordenadas, sale de LF 86 y recarga LF 70. Ejercita la cámara, la proyección, SC 17, EN 70, las cuatro llamadas a LS 203, LS 200 y SC 108. Desde 0C0A hasta 0C42 y 0C4F, los 160 casos dieron los intervalos siguientes.
+
+| Zona y mano al iniciar la conversación | Izquierda | Derecha | Frente | Espaldas | Mano al volver |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 5, ocupada | 57 | 60 | 63 | 63 | Libre |
+| 5, libre | 60 | 63 | 63 | 63 | Libre |
+| 8, 9 o 12, ocupada | 54 | 54 | 54 | 54 | Ocupada |
+| 8, 9 o 12, libre | 24 | 24 | 24 | 24 | Libre |
+
+LS 200 empieza en el paso 12 si está activo el bit 426 y llama a SC 108 en el 45. El bloqueo de SC 156 en la ranura 2 se conserva hasta que termina la maniobra. Verificados posición, dirección, cámara, traje, bit 426, estado de SC 156 y restauración del guion de verbos en cuatro ranuras de SC 137 y dos salidas del retrato. [Corrección](../game/puzzles/laberinto.hpp) y pruebas de [guardado y control](../tests/debug.cpp) y [uso del collar](../tests/laberinto.py). El salto voluntario de Isla conserva el estado final.
+
+**Corregido.** En (143,119) la rampa 9 tiene prioridad sobre el suelo. D17A acepta el punto antes del redondeo de CE06. En LF 52 el punto (141,114) cae sobre la prolongación exterior de la rampa 6 y D2A2 rechaza un polígono invertido. Se ajustó [scriptFloor](../engine/navigation/path.hpp) y se conservó el comportamiento de nearest. La [comparación de rampas](auditoria_final_suelo.py) con [la función de Isla](auditoria_final_suelo.cpp) pasó de 53 discrepancias a cero en 6.670 muestras de 241 rampas de 43 salas. Son 482 extremos, 5.706 puntos interiores de coordenadas enteras y 482 prolongaciones. Se contrasta el área y la posición proyectada. No se presupone que se pueda caminar a cada uno en una partida.
+
+**Queda pendiente** contrastar una conversación completa, con sus tiempos de lectura y cuadros de interfaz durante SC 17. Se omitieron las operaciones de cursor y composición de verbos, el fundido, la parte central del diálogo y el dibujo de la lava. Las zonas de rampa se probaron en estados de entrada fijados.
+
+## R105 y R200 · Camarote y llave
+
+**Corregido.** [El recorrido en la copia](auditoria_final_barco.py) inicia OC 801 con la puerta abierta. Ejecuta la carga de LF 72, el índice de objetos 3256, los trajes, la cámara, B81C y LS 202. Se ordenó volver a cubierta con y sin llave, intentar cogerla y usar la brújula en ambos órdenes. En cada ruta se interrumpió o completó la entrada, inyectando la orden en uno de los diez primeros ciclos. [El recorrido en Isla](auditoria_final_barco.cpp) emplea las teclas y pulsaciones del juego, desde la parada de depuración de la puerta. Las 1.151 muestras de los 50 recorridos coinciden en sala, pies, rumbo, movimiento, borde de cámara, congelación de SC 73 y pose del brillo.
+
+- Antes se aparecía en (249,117) a la izquierda. En el original se parte de (288,111), se gira en (249,113) y se alcanza (249,117) de frente en siete ciclos. La vuelta desde ese reposo por 754 tarda siete ciclos y termina en (93,116), a la derecha. EX retira el traje 51 con SC 74 y EN lo repone con SC 69. El brillo arranca con la pose 6 antes de la orden de marcha.
+- Al intentar cogerla desde ese reposo, LS 201 interrumpe la orden en (177,111) a los nueve ciclos, frente a (172,111) en cuatro muestras de intervalo con la marcha anterior. Con el imán se llega a (181,116) en nueve ciclos y la recogida se ordena 21 ciclos después. LS 202 congela el brillo desde la orden y LS 201 desde la alarma. [Movimiento y uso de la brújula](../game/puzzles/iman.hpp), [animación](../game/cinematics/playa.hpp), [prueba de la secuencia](../tests/debug.cpp) y [pared tras recoger la llave](../tests/isla.cpp).
+
+**Queda pendiente** medir desde el clic físico hasta LS 202. Las órdenes se inyectan al entrar en el guion, con los objetos y verbos especificados. El intérprete llega hasta pickupObject y se omite su operación de inventario. La retirada del actor y el fin del bloqueo sí se ejecutan. La prueba de Isla cubre inventario y recarga. No se midió la salida acústica analógica ni el cuadro completo de las literas durante la marcha. Las partidas anteriores a BUNKCLOCK carecen del contador de ocultación. Siguen sin contrastar todas las recargas de la aldea y el posible dibujo de 791.
+
+
+## R191 · Herman, Carla, Otis, Meathook y Bob en el acantilado
+
+**Corregido.** La [sonda de la vuelta](auditoria_final_tripulacion.py) registra por ciclo las coordenadas, miradas y orden que devuelve B83E, además del hablante, el punto de impresión y cada página tras la división de líneas. El [comparador del motor](auditoria_final_tripulacion.cpp) arranca al terminar la conversación con Bob, con el mismo grupo y el mismo verbo en cada ciclo. Las 5.891 filas de los trece itinerarios coinciden. En la matriz hay ocho rutas de Herman y cinco de la tripulación, incluidos ambos grupos sin Bob, llamadas manuales y automáticas, y saludos interrumpidos y completos.
+
+- LS 205 y 207, con Bob. Herman aún camina cuando llama en el ciclo 21. Guybrush gira en el 26. Ambos se vuelven en el 156. Aunque se haya pulsado la llamada del menú en el 160 o 165, LS 207 empieza en el 169 y sustituye el texto. En el 186 Herman y Bob están en (15,116) y (2,122). El primer ofrecimiento se consume al mostrarlo, también si se elige preguntar por la cabeza.
+- LS 205, sin Bob. Herman llega a (57,98) y gira dos veces. El bit 118 evita que se lean en voz alta las opciones 0326, 036A, 03C1 y 042D. Tras una espera se muestra la misma frase de 042D en los cuatro casos.
+- LS 206 y 208. Carla llega a (94,98), Otis a (79,98) y Meathook a (64,98). Sus entradas empiezan en los ciclos 11, 17 y 25. El primer saludo es del 38. El menú del 85 admite responder mientras los otros hablan. Al salir, la despedida de Otis conserva el anclaje inicial y desaparece al dejar él la escena. El guion anterior dejaba personajes visibles después de su salida.
+- Los textos recuperan dos signos ™ comprobados al maquetar los originales. [Diálogos](../game/dialogues/playa.json), [transiciones y marchas](../game/cinematics/raiz.hpp), [rutas de omisión y variantes](../tests/debug.cpp) y [pies en la llegada](../tests/isla.cpp).
+
+**Límites de la prueba.** LS 201 se acorta después de colocar a Bob. Los verbos entran en la ranura de entrada del intérprete, sin simular el movimiento del cursor. No se dibujan glifos ni se carga la sala siguiente. Las partidas completas comprueban además dos rutas usando el teclado y el ratón del juego. Aún falta cotejar los fotogramas de los trajes en cada paso y el color de los píxeles de los textos.
+
+## R95 y R129 · Bolsa, selección y reintentos en una partida
+
+**Corregido.** Los [desvíos sobre la partida íntegra](auditoria_final_partida.py) conservan la carga, los mandos y las ranuras. En ocho puntos se cotejaron los identificadores de la lista y los propietarios. Guybrush trae 497 y 783 desde Mêlée hasta la última respuesta en la boda. Al quedar atrapado y al recuperar el control solo tiene 497. La botella recogida es 907 y sigue con él hasta los créditos. [Bolsa del combate](../game/cinematics/desenlace.hpp) y [selección de objetos](../game/rooms/costa.hpp), con pruebas en [Isla](../tests/isla.cpp) y [las rutas](../tests/recorrido.cpp).
+
+- En los 14 puntos de borde, pasar el ratón por la fila podía asignar 907 a Var[108]. Tras pulsar Usar, el cambio de Var[110] a 130 y la posterior ejecución de SC 129 solo se observaron entre X 176 y 257 e Y 160 y 167, incluidos. Se ensayaron los doce verbos por teclado. Usar monedas con el rival da «Eso no parece funcionar.».
+- También funciona Usar sobre la botella del suelo y a continuación sobre el rival. El segundo clic provoca la recogida y el ataque. Un clic secundario sin seleccionar no recoge la botella ni dispara contra el rival. Se retiraron ambos atajos.
+- Dejando pasar varios turnos se visitaron los cuatro destinos y se verificó la cámara, la permanencia de la cerveza y la ejecución de SC 129 al elegirla. Las coordenadas están en píxeles de la sala. El clic se da en píxeles del monitor.
+
+| Sala | Borde | Guybrush | Rival | Clic probado |
+| --- | ---: | --- | --- | --- |
+| 59, primer turno | 120 | 297,106 | 243,104 | 117,91 |
+| 32 | 0 | 190,134 | 136,134 | 136,106 |
+| 83 | 0 | 185,121 | 140,121 | 140,93 |
+| 43 | 0 | 186,133 | 124,133 | 124,105 |
+
+En un retorno al astillero tras pasar por otra sala el rival se planta en (230,105). El ensayo de los 16 cruces de SC 125 sigue siendo independiente de este recorrido. La nueva sonda conserva los dos registros de azar por visita. No se ha sincronizado con Isla la latencia de carga de cada recurso ni se ha deducido la probabilidad del siguiente destino a partir de una sola partida.
+
+## R133 y R135 · Retrato, fuegos y créditos
+
+**Corregido.** [Guiones y registro del retrato](auditoria_final_fuegos.py) y [reproductor de Isla](auditoria_final_fuegos.cpp). Se han restituido el orden de los sorteos de LS 200, LS 202, SC 159 y SC 160, el intervalo de un ciclo antes de sortear la siguiente espera y el uso de los dos registros compartidos. Cuatro semillas con figuras visibles y otras cuatro con figuras ocultas dan 4.800 comparaciones por ciclo de posición, pose, orientación, paleta, órdenes y registros. A ello se suman 300 ciclos capturados en cada una de dos partidas, con posición, pose, orientación y registros coincidentes. En la primera se contaron 16 figuras desde (1016499826,976315708) y en la segunda 15 desde (1276525855,1000929998). Para reproducir las dos capturas se proporcionan los intervalos reales leídos de Var[11], limitados a 15. El juego usa el intervalo nominal de seis.
+
+**Corregido.** SC 127 conserva SC 160 en los créditos. De ocho instantes distintos de respuesta al final, seis dejaron SC 159 congelado en estado 130, con SC 160 esperando y los registros inmóviles durante 505 cuadros. En dos, retrasando 81 y 111 cuadros la respuesta, el sorteo siguió activo sin mostrar las figuras. La [observación del controlador en tres partidas](auditoria_sonido_rutas.md) separa las órdenes de los efectos audibles. En dos se observaron 61 arranques de SC 159 por partida en LF 0 y en la tercera quedó congelado. En ninguna hubo efectos activos en este tramo.
+
+[Retrato](../game/cinematics/retrato.hpp), [fuegos](../game/cinematics/fuegos.hpp), [enlace de la cámara](../game/cinematics/desenlace.hpp), [guardado opcional de la fase](../game/partida.hpp) y pruebas de ambas ramas y de recarga durante 225 pasos en [la prueba de depuración](../tests/debug.cpp) e [Isla](../tests/isla.cpp). El cotejo arranca con los registros de la entrada, sin inferir que los sorteos anteriores al retrato vayan sincronizados en una partida libre de cada motor.
+
+## R173 · Collar del navegante
+
+La [medición de SC 138 en partida](auditoria_mar.md) incluye Usar 312 y combinarlo con la tinta. Al equipar en una misma zona se observan 20 ciclos con el traje 51 y dos previos si Guybrush aún debe girar. Al borde de las zonas en (110,84) se omiten los 20 ciclos si el actor 12 cae fuera de la zona de Guybrush. La misma nota cubre la transición de SC 75 a SC 69. Sigue pendiente el cotejo de la mezcla analógica de esa escena en el equipo de origen.

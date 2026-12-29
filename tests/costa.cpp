@@ -7,6 +7,18 @@ void run(Coast& game,int steps){
     for(int i=0;i<steps;++i)game.step();
     game.draw();
 }
+// Estas ramas de LS 202 y 216 no congelan la ranura 2. Intercalar sus
+// sorteos con los del guion local sin depender del contenido de los menús.
+void runWithClock(Coast& game,int steps,isla::ScriptRandom& expected){
+    int phase=std::max(0,game.scriptPhase);
+    for(int tick=0;tick<steps;++tick){
+        if(!phase)expected(233);
+        phase=(phase+1)%3;
+        game.step();
+    }
+    CHECK(game.scriptPhase==phase);
+    game.draw();
+}
 void finishReply(Coast& game){
     auto& talk=game.talk;
     while(!talk.pages.empty()){talk.pages.advance();talk.step(game.training.record.scriptRandom);}
@@ -330,24 +342,24 @@ void streetPirates(){
     gang.pages.advance();
     auto& random=scene->training.record.scriptRandom;
     auto expected=random;
-    run(*scene,29);
+    runWithClock(*scene,29,expected);
     CHECK(gang.poses(scene->ratPages,-1).n==3);
-    run(*scene,1);
+    runWithClock(*scene,1,expected);
     CHECK(gang.poses(scene->ratPages,-1).n==4);
-    run(*scene,17);
+    runWithClock(*scene,17,expected);
     CHECK(gang.pages.current().pose==6&&random==expected);
-    run(*scene,1);
+    runWithClock(*scene,1,expected);
     std::u32string letters=U"-- aak --";
     letters[3]+=expected(26);
     letters[4]+=expected(26);
     CHECK(gang.squawkText==letters&&random==expected);
-    run(*scene,44);
+    runWithClock(*scene,44,expected);
     CHECK(!StreetPirates::silent(gang.pages.current()));
-    run(*scene,1);
+    runWithClock(*scene,1,expected);
     CHECK(gang.active()&&StreetPirates::silent(gang.pages.current()));
-    run(*scene,3);
+    runWithClock(*scene,3,expected);
     CHECK(!gang.active()&&gang.squawkText.empty()&&random==expected);
-    // Sin la taberna ni el vigía, la única fuente de sorteos es LS 216.
+    // LS 216 y SC 156 comparten el generador también al retirarse.
     // Es posible guardar tras retirarse sin haber marcado ningún tema.
     scene=loadGame(initial);
     CHECK(scene);
@@ -362,6 +374,11 @@ void streetPirates(){
     scene=loadGame(untouched);
     CHECK(scene&&scene->training.record.scriptRandom==rng&&saveGame(*scene)==untouched);
     untouched.erase(marker,std::string(" GANG 0 0 0").size());
+    // SC 156 explica los sorteos previos aunque no haya hablado con la banda.
+    CHECK(loadGame(untouched));
+    auto phase=untouched.find("/"+std::to_string(scene->scriptPhase)+" ");
+    CHECK(phase!=std::string::npos);
+    untouched.erase(phase,2);
     CHECK(!loadGame(untouched));
     // Guardado antiguo con memoria y actas, sin sorteos de estos piratas.
     auto legacy=loadGame(initial);
@@ -747,6 +764,7 @@ int main(int argc,char** argv){
         CHECK(!start->speaker&&start->line.empty()&&start->hero.path.empty());
         CHECK(start->music()==&chapterMusic&&saveGame(*start).empty());
         start->skip();
+        CHECK(start->location==Location::Dock&&!start->music());
         // El ciclo de entrada usa 8/2. LS 202 cambia la velocidad a
         // 12/4 desde el segundo ciclo sin alterar el primer tramo.
         CHECK((start->hero.pos==Point{10,76}&&start->hero.facing==Right));
@@ -776,10 +794,19 @@ int main(int argc,char** argv){
     unsigned chapterHash=2166136261u;
     for(auto color:game.screen.pixels)chapterHash=(chapterHash^(color&0xfcfcfc))*16777619u;
     CHECK(chapterHash==0x153a11cdu); // 320 x 200 de la cartela en la copia VGA.
-    run(game,275);
+    for(int tick=0;tick<275;++tick){
+        if(tick==15||tick==138||tick==261){
+            game.click({160,80});
+            game.click({160,80},true);
+            game.click({-1,-1}); // Intro
+            CHECK(game.location==Location::Chapter&&game.music()==&chapterMusic);
+            CHECK(game.chapterTicks==276-tick);
+        }
+        game.step();
+    }
     CHECK(game.location==Location::Chapter&&game.music()==&chapterMusic);
     game.step();
-    CHECK(game.location==Location::Dock);
+    CHECK(game.location==Location::Dock&&!game.music());
     run(game,450);
     CHECK(game.location==Location::Dock);
     CHECK((game.hero.pos==Point{346,133}));
@@ -818,7 +845,7 @@ int main(int argc,char** argv){
     auto expectedRandom=random;
     CHECK(!game.talk.memory.met&&!game.training.trained);
     game.click({103,83},true);
-    run(game,5);
+    runWithClock(game,5,expectedRandom);
     auto& t=game.talk;
     CHECK(t.options().size()==4);
     game.key('1');
@@ -827,8 +854,8 @@ int main(int argc,char** argv){
     finishReply(game);
     expectedRandom(2); // Primer ciclo del menú de identidad.
     CHECK(random==expectedRandom);
-    run(game,2);CHECK(random==expectedRandom);
-    run(game,1);expectedRandom(2);CHECK(random==expectedRandom);
+    runWithClock(game,2,expectedRandom);CHECK(random==expectedRandom);
+    runWithClock(game,1,expectedRandom);expectedRandom(2);CHECK(random==expectedRandom);
     for(auto option:{alias,correctName,complain,here,profession,visitorsQuestion}){
         select(game,option);
         expectedRandom(2);
@@ -840,7 +867,7 @@ int main(int argc,char** argv){
     auto known=saveGame(game);
     game.key('t');
     game.click({102,80});
-    run(game,5);
+    runWithClock(game,5,expectedRandom);
     CHECK(t.options().size()==5);
     CHECK(random==expectedRandom&&t.options().back()==joke);
     auto cancelPending=[&]{
@@ -852,7 +879,7 @@ int main(int argc,char** argv){
     };
     auto waitLastTick=[&](Topic topic){
         CHECK(!t.pages.empty()&&t.pages.current().text==phrases.at(topic).back());
-        run(game,t.pages.current().duration-1);
+        runWithClock(game,t.pages.current().duration-1,expectedRandom);
         CHECK(!t.pages.empty()&&t.pages.current().duration==1&&random==expectedRandom);
     };
     game.key('5');
@@ -864,8 +891,9 @@ int main(int argc,char** argv){
     // SC 141 se sortea al aparecer la respuesta, tanto por clic como por tiempo.
     auto clicked=t;
     auto clickedRandom=random;
+    if(game.scriptPhase<=0)clickedRandom(233);
     clicked.advance(clickedRandom);
-    game.step();
+    runWithClock(game,1,expectedRandom);
     for(int count:{8,6,4,4})expectedRandom(count);
     CHECK(random==expectedRandom&&clickedRandom==expectedRandom);
     CHECK(!t.pages.empty()&&!clicked.pages.empty()&&t.pages.current().text==clicked.pages.current().text);
@@ -882,17 +910,19 @@ int main(int argc,char** argv){
         // Despedirse al abrir el menú conserva los cuatro sorteos del apellido y uno de espera.
         auto again=loadGame(known);
         CHECK(again&&again->talk.memory.met&&!again->training.trained&&again->road.visits<4);
+        auto replay=again->training.record.scriptRandom;
+        for(int count:{8,6,4,4,2})replay(count);
         again->talk.begin();
         select(*again,party);
         select(*again,farewell);
-        CHECK(again->training.record.scriptRandom==expectedRandom);
+        CHECK(again->training.record.scriptRandom==replay);
         auto data=saveGame(*again);
         auto restored=loadGame(data);
-        CHECK(restored&&!restored->training.trained&&restored->training.record.scriptRandom==expectedRandom);
+        CHECK(restored&&!restored->training.trained&&restored->training.record.scriptRandom==replay);
         CHECK(saveGame(*restored)==data);
     }
-    run(game,2);CHECK(random==expectedRandom);
-    run(game,1);expectedRandom(2);CHECK(random==expectedRandom);
+    runWithClock(game,2,expectedRandom);CHECK(random==expectedRandom);
+    runWithClock(game,1,expectedRandom);expectedRandom(2);CHECK(random==expectedRandom);
     CHECK(!t.options().empty()&&t.options().front()==spellName);
     game.key('1');
     CHECK(random==expectedRandom&&!t.pages.empty()&&t.pages.current().text==phrases.at(spellName).front());
@@ -917,7 +947,7 @@ int main(int argc,char** argv){
         expectedDraw(2);
         CHECK(draw==expectedDraw&&branch.pages.empty()&&!branch.options().empty());
     }
-    game.step();
+    runWithClock(game,1,expectedRandom);
     if(expectedRandom(2)){
         CHECK(random==expectedRandom&&!t.pages.empty()&&t.pages.current().text==phrases.at(saidThat).front());
         finishReply(game);
@@ -938,9 +968,9 @@ int main(int argc,char** argv){
     CHECK(t.pages.current().text==phrases.at(alreadyAnswered).front());
     finishReply(game);
     game.click({245,128});
-    for(int i=0;i<160&&game.location==Location::Lookout;++i)game.step();
+    for(int i=0;i<160&&game.location==Location::Lookout;++i)runWithClock(game,1,expectedRandom);
     CHECK(game.location==Location::Dock);
-    for(int i=0;i<393&&!game.hero.path.empty();++i)game.step();
+    for(int i=0;i<393&&!game.hero.path.empty();++i)runWithClock(game,1,expectedRandom);
     CHECK((game.hero.path.empty()&&game.hero.pos==Point{346,133}));
     game.draw();
     CHECK(game.chapterShown);

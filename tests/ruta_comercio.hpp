@@ -478,7 +478,7 @@ static void checkStanObjects(){
     departure::VillageVisit tribe;
     tribe.begin(departure::VillageVisit::WaitGift);
     Dialogue text;
-    tribe.offer(1,1,text);
+    tribe.offer(860,text,[](int){return 0;});
     CHECK(tribe.offering()&&!tribe.guide&&text.current().text==departure::lines.at("villageRejectGuide").front());
 }
 

@@ -145,9 +145,34 @@ struct Atlas {
     // SC 161–163. El bit 538 fija la réplica en la primera lectura del segundo memo.
     static constexpr int firstMemo=32,secondMemo=128,palmWarning=256;
     bool memoOnTerrace()const{return !(notes&(shot.used?secondMemo:firstMemo));}
+    // SC 161 y 162. En el inventario se despliega la carta con el gesto 6.
+    // El traje 68 sigue activo al pasar de página, hasta la retirada con el 7.
+    struct ReadMemo {
+        enum Phase { Speaking=0, Last, Unfold, Fold, Pause };
+        static constexpr int cue=6800;
+        static constexpr int cycle=isla::ScriptClock::cycles(1);
+        static void say(Dialogue& text,const std::u32string& words,Direction facing,bool last){
+            text.say(Voice::Player,words,0,0,cue+2*int(last?Last:Speaking)+int(facing),cycle);
+        }
+        static void gesture(Dialogue& text,Phase phase,Direction facing,int cycles=11){
+            text.say(Voice::Player,U" ",0,cycles*cycle,cue+2*int(phase)+int(facing));
+        }
+        static bool active(const Dialogue& text){
+            return !text.empty()&&text.current().cue>=cue&&text.current().cue<cue+2*(Pause+1);
+        }
+        static Direction face(const Dialogue& text){return (text.current().cue-cue)%2?Right:Left;}
+        static Actor actor(const Dialogue& text,Point at){
+            const auto& page=text.current();
+            int age=page.initial-page.duration;
+            auto phase=Phase((page.cue-cue)/2);
+            int pose=phase==Unfold?6:phase==Fold?7:phase==Pause?5:
+                     (phase==Last&&page.duration<=cycle)?5:4;
+            return Actor{reader,at,face(text),{},5*(age/cycle),pose};
+        }
+    };
     void readWarning(Dialogue& text)const{
         for(int page:{0,1,(notes&palmWarning)?2:3,4})
-            text.say(Voice::Player,lines.at("memo1").at(page));
+            ReadMemo::say(text,lines.at("memo1").at(page),Right,page!=0);
     }
     // La botella vacía sigue en la arena hasta abandonar la playa.
     bool emptyBottle=false;
@@ -202,7 +227,6 @@ struct Atlas {
     RootReturn home;
     Wedding wedding;
     MagnetPuzzle magnet;
-    bool reading=false;
     static bool handles(L l){
         return l==L::Summit||l==L::Terrace||l==L::Fort||l==L::River||l==L::Pond||remoteBeach(l)||(mapRegion(l)&&l!=L::Jungle);
     }
@@ -217,26 +241,46 @@ struct Atlas {
         static constexpr const char32_t* names[]={U"",U"memo",U"memos",U"pocos memos",U"varios memos",U"un taco de memos",U"una pila de memos",U"mogollón de memos",U"demasiados memos"};
         return names[papers()+int(bool(notes&8))+int(bool(notes&firstMemo))+int(bool(notes&secondMemo))];
     }
-    static void memo(Dialogue& text,int index){
-        static const char* keys[]={"memo2","memo3","memo5","memo6","memo4","memo7"};
-        CrackPuzzle::say(text,keys[index]);
+    static void readSheet(Dialogue& text,int number,Direction facing=Right){
+        auto& pages=lines.at("memo"+std::to_string(number));
+        // Las separaciones FF 03 de una misma impresión no cierran la boca.
+        for(int i=0;i<int(pages.size());++i){
+            bool last=i+1==int(pages.size())||((number==2||number==7)&&i==2)||(number==3&&i==1);
+            ReadMemo::say(text,pages[i],facing,last);
+        }
+    }
+    static void memo(Dialogue& text,int index,Direction facing=Right){
+        static constexpr int numbers[]={2,3,5,6,4,7};
+        readSheet(text,numbers[index],facing);
     }
     void reread(Dialogue& text)const{
-        if(notes&firstMemo)CrackPuzzle::say(text,"memo0");
+        if(!notes)return;
+        ReadMemo::gesture(text,ReadMemo::Unfold,Right);
+        if(notes&firstMemo)readSheet(text,0);
         if(notes&secondMemo)readWarning(text);
         if(papers()==5){for(int i:{0,1,4,2,3})memo(text,i);}
         else for(int i=0;i<papers();++i)memo(text,i);
         if(notes&8)memo(text,5);
+        ReadMemo::gesture(text,ReadMemo::Fold,Right);
     }
     void collect(L l,Dialogue& text){
+        Direction face=l==L::Pond||l==L::EastBeach?Left:Right;
         if(l==L::EastBeach){
             if(notes&8){CrackPuzzle::say(text,"bottleOld");return;}
             emptyBottle=true;
-            CrackPuzzle::say(text,"bottleOpen");
+            auto& open=lines.at("bottleOpen");
+            text.say(Voice::Player,open.front());
+            ReadMemo::say(text,open.back(),face,true);
+            ReadMemo::gesture(text,ReadMemo::Pause,face,4);
         }
-        if(!notes)CrackPuzzle::say(text,"memoFirst");
-        memo(text,l==L::EastBeach?5:papers());
-        if(l==L::EastBeach)CrackPuzzle::say(text,"bottleEnd");
+        if(!notes)ReadMemo::say(text,lines.at("memoFirst").front(),face,true);
+        memo(text,l==L::EastBeach?5:papers(),face);
+        if(l==L::EastBeach){
+            ReadMemo::gesture(text,ReadMemo::Pause,face,12);
+            auto& end=lines.at("bottleEnd");
+            for(int i=0;i<int(end.size());++i)ReadMemo::say(text,end[i],face,i+1==int(end.size()));
+        }
+        ReadMemo::gesture(text,ReadMemo::Fold,face);
         notes|=paper(l);
     }
     struct Edge { int id,from; L to; int next,dx,dy; };
@@ -389,16 +433,16 @@ struct Atlas {
         }
         else if(id==246)enter(hero,l,L::Summit,Foot,summit::approach122,visit);
         else if(id==291&&memoOnTerrace()&&(order==Verb::Look||order==Verb::Take)){
-            if(!notes)CrackPuzzle::say(text,"memoFirst");
+            if(!notes)ReadMemo::say(text,lines.at("memoFirst").front(),Right,true);
             if(shot.used){
                 notes|=secondMemo;
                 if(!fruitFell)notes|=palmWarning;
                 readWarning(text);
             }else{
                 notes|=firstMemo;
-                CrackPuzzle::say(text,"memo0");
+                readSheet(text,0);
             }
-            reading=true;
+            ReadMemo::gesture(text,ReadMemo::Fold,Right);
         }
         else if(id==248||id==249){
             for(const auto& part:terrace::scene.objects)if(part.id==id)hero.facing=Direction(part.facing);
@@ -561,8 +605,12 @@ struct Atlas {
         if(water.busy()){water.drawFocus(s,hero);return;}
         if(l==L::Summit)peak.draw(s,hero,heroTalking);
         else if(peak.stairTicks)Actor{stairs,hero.pos,Front,{},((SummitScene::stairDuration-peak.stairTicks)/isla::ScriptClock::cycles(1))*5,5}.render(s,0,255,false);
-        else if(reading&&!text.empty())Actor{reader,hero.pos,Front,{},tick,5}.render(s,0,255,false);
-        else hero.render(s,0,room.actorScale(m.areas.at(nearest(m,hero.pos).area),hero.pos.y),false,heroTalking);
+        else{
+            // Las rocas de LF 15 ocultan los pies incluso con el traje de lectura.
+            // La máscara local de 163 y 295 se ha compuesto en water.draw.
+            const auto& area=m.areas.at(nearest(m,hero.pos).area);
+            hero.render(s,0,room.actorScale(area,hero.pos.y),area.depth,heroTalking);
+        }
         if(visiting){
             visitor.draw(s,l==L::Summit,text,actions,remoteBeach(l)?&m:nullptr);
             if(visitor.busy()){

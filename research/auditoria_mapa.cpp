@@ -39,8 +39,8 @@ static void walk(){
 
 static void leave(){
     Point origin,target;
-    int door,fed,delay,wait,count,draws;
-    std::cin>>door>>fed>>origin.x>>origin.y>>delay>>wait>>target.x>>target.y>>count>>draws;
+    int door,fed,delay,wait,count,draws,early;
+    std::cin>>door>>fed>>origin.x>>origin.y>>delay>>wait>>target.x>>target.y>>count>>draws>>early;
     Landing land;
     Actions actions;
     auto& visit=land.visit;
@@ -49,7 +49,7 @@ static void leave(){
     for(int i=0;i<draws;++i)random(2);
     Actor hero{guybrush,{178,106},Right,{}};
     visit.entrance=origin;
-    visit.fed=fed;visit.following=true;
+    visit.fed=fed;visit.following=true;visit.earlyFollow=early;
     visit.motion=GroveVisit::Follow;
     auto cycle=[&](){for(int j=0;j<3;++j)land.advanceScene(hero,where);};
     for(int i=0;i<delay;++i)cycle();

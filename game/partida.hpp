@@ -5,6 +5,34 @@
 #include <memory>
 #include <sstream>
 namespace lookout {
+// Las partidas previas a @SKY conservan su música y arrancan el primer
+// estallido al entrar. La pareja de azar global ya viaja en el registro de duelos.
+inline void writePortraitSky(std::ostream& out,const departure::Finale& f){
+    const auto& s=f.sky;
+    const auto& l=f.lights;
+    if(s.mode!=departure::SkyShow::Visible||l.age<0)return;
+    out<<" @SKY "<<s.age<<' '<<s.wait<<' '<<s.pause<<' '<<s.pose
+       <<' '<<s.green<<' '<<s.left<<' '<<s.delayPending<<' '<<s.at.x<<' '<<s.at.y
+       <<' '<<l.age<<' '<<l.pause<<' '<<l.base<<' '<<l.white<<' '<<l.dim;
+}
+inline bool readPortraitSky(std::istream& in,departure::Finale& f){
+    using Sky=departure::SkyShow;
+    auto& s=f.sky;
+    auto& l=f.lights;
+    std::string tag;
+    if(!(in>>tag>>s.age>>s.wait>>s.pause>>s.pose>>s.green>>s.left>>s.delayPending
+           >>s.at.x>>s.at.y>>l.age>>l.pause>>l.base>>l.white>>l.dim)||tag!="@SKY")return false;
+    if(s.at.x<0||s.at.x>320||s.at.y<0||s.at.y>50||s.wait<0||s.wait>Sky::cycle||
+       s.pause<-Sky::Clock::normal||s.pause>60||s.age<0||s.age>Sky::duration)return false;
+    if(s.pose){
+        if(s.pose<7||s.pose>9||s.wait||s.delayPending||s.age==Sky::duration)return false;
+    }else if(!s.wait||s.age!=Sky::duration||(!s.delayPending&&s.pause<0))return false;
+    constexpr int longest=Sky::Clock::cycles(3)+Sky::Clock::delay(20)+Sky::Clock::delay(60);
+    if(l.base<2||l.base>3||l.age<0||l.age>=longest||l.pause<-Sky::Clock::normal||
+       l.pause>(l.dim?60:20)||(l.dim&&l.age<Sky::Clock::cycles(4)))return false;
+    s.mode=Sky::Visible;
+    return true;
+}
 // Puntos de guardado de exploración. El estado se reconstruye antes de reemplazar la partida activa.
 inline std::string saveGame(const Coast& game){
     if(game.mutiny.staging()||game.forwardingUse())return {};
@@ -42,7 +70,8 @@ inline std::string saveGame(const Coast& game){
        <<' '<<v.askedPrice<<' '<<v.askedPalm<<' '<<v.refused<<' '<<v.curious<<' '<<v.vision;
     if(v.visited&&(!v.met||game.location==Location::Fortune))
         out<<'/'<<(game.location==Location::Fortune?v.poseAge:-1);
-    out<<' '<<game.pole.far<<' '<<game.pole.returned<<' '<<game.pole.doorOpen
+    // El bit bajo conserva el antiguo indicador de regreso por cable.
+    out<<' '<<game.pole.far<<' '<<(game.pole.returned+2*game.pole.climbedFar)<<' '<<game.pole.doorOpen
        <<' '<<h.met<<' '<<h.bobbin<<' '<<h.named<<' '<<h.insulted<<' '<<h.tattoo<<' '<<h.sign
        <<' '<<h.fled<<' '<<h.seen<<' '<<h.recruited<<' '<<(game.location==Location::House&&h.phase==hook::House::Phase::Bird);
     game.prison.mugs.write(out);
@@ -69,6 +98,7 @@ inline std::string saveGame(const Coast& game){
     const auto& t=game.toll;
     const auto& g=game.training;
     g.record.write(out);
+    if(game.scriptPhase>=0)out<<'/'<<game.scriptPhase;
     out<<' '<<t.paid<<' '<<t.greeted<<' '<<t.heardDog<<' '<<t.guessed<<' '<<t.asked<<' '<<t.attempts;
     out<<' '<<g.knocked<<' '<<g.challenged<<' '<<g.persuaded<<' '<<g.paid<<' '<<g.trained<<' '<<g.topics;
     duel::writeRoad(out,game.road,game.location==Location::Island);
@@ -83,6 +113,7 @@ inline std::string saveGame(const Coast& game){
     out<<' '<<food.outside<<' '<<food.jumps<<' '<<(service.delay?service.delay:service.shortWait)<<' '<<service.table
        <<' '<<service.elapsed<<' '<<service.open;
     if(game.location==Location::Bar)town.writeBar(out);
+    if(game.location==Location::Kitchen&&food.bubbleDelay)out<<" @BUBBLE "<<food.bubbleDelay;
     if(service.elapsed&&!service.legacyWalk){
         out<<" @WALK28";
         if(!service.priorRoute)out<<" @TABLE28";
@@ -139,6 +170,7 @@ inline std::string saveGame(const Coast& game){
             out<<" TREE "<<int(m.motion)<<' '<<(m.motion==m.Climb?m.frame:0)<<' '<<m.pause
                <<' '<<int(m.ape.facing)<<' '<<m.ape.pose<<' '<<m.ape.tick<<' '<<(chasing?0:m.ape.path.size());
             if(!chasing)for(auto p:m.ape.path)out<<' '<<p.x<<' '<<p.y;
+            if(m.turnAfterRefusal)out<<" TURN8 "<<m.turnAfterRefusal<<' '<<int(m.desired);
             if(!chasing&&m.apeElapsed>=0&&!m.ape.path.empty())
                 out<<" APEWALK "<<m.apeStart.x<<' '<<m.apeStart.y<<' '<<int(m.apeFacing)<<' '<<m.apeElapsed;
         }
@@ -151,6 +183,8 @@ inline std::string saveGame(const Coast& game){
            <<' '<<(int(gap.visited)+2*int(gap.mode4));
         auto& atlas=game.landing.atlas;
         out<<" ATLAS "<<int(atlas.dock)<<' '<<atlas.sector<<' '<<int(atlas.monkeyRoom)<<' '<<atlas.notes;
+        if(m.earlyFollow&&((game.location==Location::Grove&&m.motion==m.Follow)||m.returning))
+            out<<" FIRST43";
         if(game.location==Location::Grove&&m.motion==m.Follow)
             departure::writeFollower(out,m.ape,m.apeWalk,m.followTick);
         else if(game.location==Location::Plaza&&m.fed==5&&!atlas.gate.latched&&!atlas.gate.arrival)
@@ -205,6 +239,9 @@ inline std::string saveGame(const Coast& game){
                <<' '<<guest.talk.memory<<' '<<guest.talk.sanctuary<<' '<<guest.delay;
             if(guest.phase==departure::HermanVisit::Remain)out<<" WAITING "<<guest.pos.x<<' '<<guest.pos.y;
         }
+        if(guest.departing())
+            out<<" WALK94 "<<guest.retreatStart.x<<' '<<guest.retreatStart.y<<' '
+               <<int(guest.retreatFace)<<' '<<guest.retreatTicks;
         auto& tribe=atlas.tribe;
         out<<" VILLAGE "<<tribe.picked<<' '<<tribe.west<<' '<<tribe.encounters<<' '<<tribe.replies
            <<' '<<tribe.skull<<' '<<tribe.hole<<' '<<tribe.picker<<' '<<tribe.escaped
@@ -278,17 +315,22 @@ inline std::string saveGame(const Coast& game){
                 out<<" @SITE "<<f.site<<' '<<f.initialYard<<' '<<f.seed;
                 if(f.coinsTaken)out<<" @COINS";
             }
-            if(f.stage==departure::Finale::Offer||f.stage==departure::Finale::Lesson)
+            if(f.stage==departure::Finale::Offer||f.stage==departure::Finale::Lesson){
                 out<<" @CUE "<<std::max(0,f.musicTick);
+                writePortraitSky(out,f);
+            }
         }
     }
     if(game.location==Location::Dock&&game.plunge.theme.tick>=0)
-        out<<" PIER "<<(game.plunge.theme.tick<pier::PierMusic::loopAt?117:118);
+        out<<" PIER "<<(game.plunge.theme.tick<pier::PierMusic::loopAt?117:118)
+           <<" @CUE "<<game.plunge.theme.tick;
     if(game.location==Location::Dock&&game.dockCamera.contains(game.hero.pos.x))
         out<<" DOCK "<<game.dockCamera.entry;
     game.shop.writeBrowse(out,game.location==Location::Store);
     if(game.shop.visitSeed!=store::Shop::initialSeed)out<<" @SHOP "<<game.shop.visitSeed;
     if(game.shop.errand)out<<" @ERRAND";
+    if(game.shop.askedFile||game.shop.askedSpray)
+        out<<" @STORETOPICS "<<(2*int(game.shop.askedFile)+int(game.shop.askedSpray));
     if(game.shop.caughtLeaving){
         out<<" @CAUGHT";
         if(game.shop.interceptions)out<<':'<<game.shop.interceptions;
@@ -415,8 +457,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
             v.visited=true;
             v.lady.pose=v.poseAge<fortune::Shop::poseTime?9:8;
         }
-        if(!(in>>pole.far>>pole.returned>>pole.doorOpen
+        int cable=0;
+        if(!(in>>pole.far>>cable>>pole.doorOpen
            >>h.met>>h.bobbin>>h.named>>h.insulted>>h.tattoo>>h.sign>>h.fled>>h.seen>>h.recruited>>bird))return {};
+        if(cable<0||cable>3)return {};
+        pole.returned=cable&1;
+        pole.climbedFar=cable&2;
+        if(pole.climbedFar&&(pole.far?!perched:!pole.returned))return {};
         if(v.vision<0||v.vision>2||(v.vision&&!v.met)||(v.askedPrice&&!v.chicken)
            ||(v.refused&&!v.askedPalm)||(v.curious&&!v.introduced))return {};
         if((pole.far&&room!=48&&room!=37)||(!v.chicken&&(pole.far||pole.returned||h.met))
@@ -494,6 +541,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         auto& t=game->toll;
         auto& g=game->training;
         if(version>=9&&!g.record.read(in))return {};
+        if(version>=9&&in.peek()=='/'){
+            in.get();
+            if(!(in>>game->scriptPhase)||game->scriptPhase<0||game->scriptPhase>=ScriptClock::cycles(1))return {};
+        }
         if(!(in>>t.paid>>t.greeted>>t.heardDog>>t.guessed>>t.asked>>t.attempts
               >>g.knocked>>g.challenged>>g.persuaded>>g.paid>>g.trained>>g.topics)
             ||t.asked<0||t.asked>31||t.attempts<0||t.attempts>10||g.topics<0||g.topics>31
@@ -539,6 +590,12 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 if(!(in>>tag>>at)||tag!="@POSE28"||at<1||at>game->town.barCycle())return {};
                 in>>std::ws;
             }
+        }
+        if(version>=23&&room==int(Location::Kitchen)&&!in.eof()&&data.compare(size_t(in.tellg()),7,"@BUBBLE")==0){
+            std::string tag;
+            if(!(in>>tag>>food.bubbleDelay)||tag!="@BUBBLE"||food.bubbleDelay<1||
+                food.bubbleDelay>ScriptClock::delay(24))return {};
+            in>>std::ws;
         }
         if(elapsed){
             // Reconstruir el trayecto con la misma cadencia que al guardar.
@@ -698,10 +755,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         }
     }
     if(version>=8){
-        // Los retratos de la taberna (incluido el vendedor sin elegir nada),
-        // las velas, SC 24 y LS 216 pueden sortear antes de la clase.
+        // SC 156 ya puede haber sorteado antes de cualquier encuentro.
+        // Sin fase guardada se mantienen los criterios de partidas antiguas.
         const auto& g=game->training;
-        if(!g.record.valid(g.trained,m.met||v.visited||v.met||h.met||game->road.visits>0||
+        if(!g.record.valid(g.trained,game->scriptPhase>=0||m.met||v.visited||v.met||h.met||game->road.visits>0||
                            cell.idol||g.knocked||game->pirates.visited||game->churchVisited||game->town.shipSeen||
                            room==int(Location::Bar)||room==int(Location::Kitchen)))return {};
     }
@@ -854,6 +911,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 m.ape.path.push_back(p);
             }
             in>>std::ws;
+            if(!in.eof()&&data.compare(size_t(in.tellg()),6,"TURN8 ")==0){
+                int desired;
+                if(m.motion!=m.Roam||m.ape.pose!=8||count||m.pause||
+                   !(in>>tag>>m.turnAfterRefusal>>desired)||desired<0||desired>1||
+                   m.turnAfterRefusal<1||m.turnAfterRefusal>ScriptClock::cycles(3)||
+                   facing!=(m.turnAfterRefusal>ScriptClock::cycles(2)?int(Front):desired))return {};
+                m.desired=Direction(desired);
+                in>>std::ws;
+            }
             if(!in.eof()&&in.peek()=='A'){
                 Point start;int direction,ticks;
                 if(!(in>>tag>>start.x>>start.y>>direction>>ticks)||tag!="APEWALK"||direction<0||direction>3
@@ -895,12 +961,19 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                 if(!in.eof()){
                     auto& water=atlas.water;
                     if(!(in>>tag))return {};
+                    if(tag=="FIRST43"){
+                        // Al devolver el control en LF 21 aún no se ha
+                        // ejecutado SC 43. El primer paso inicia su reloj.
+                        if(!(in>>tag)||m.fed<2||m.fed>=5||!m.following||
+                           !((room==2&&tag=="LS202")||(room==21&&m.motion==m.Follow)))return {};
+                        m.earlyFollow=true;
+                    }
                     if(tag=="LS202"){
                         auto& r=m.returning.emplace();
                         if(room!=2||gap.rowing||roaming||m.fed<1||m.fed>=5||
                            !(in>>r.resume>>r.wait>>r.origin.x>>r.origin.y>>tag)||tag!="SC43"||
                            r.resume< -1||r.resume>ScriptClock::cycles(2)||r.wait< -3||(r.wait==-3&&r.resume!=3&&r.resume!=6)||
-                           r.wait>ScriptClock::delay(70)/ScriptClock::cycles(1)||
+                           (m.earlyFollow&&r.wait> -2)||r.wait>ScriptClock::delay(70)/ScriptClock::cycles(1)||
                            (r.resume<0?!valid(departure::jungle::scene,r.origin):!m.following||r.origin!=Point{}))return {};
                     }
                     if(tag=="SC43"){
@@ -1035,10 +1108,19 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                             }
                             in>>std::ws;
                         }
+                        if(!in.eof()&&data.compare(size_t(in.tellg()),7,"WALK94 ")==0){
+                            auto& guest=atlas.visitor;
+                            Point start;int facing,elapsed;
+                            auto* shore=remoteBeach(Location(room))?&atlas.terrain(Location(room)):nullptr;
+                            if(guest.delay>=0||!(in>>tag>>start.x>>start.y>>facing>>elapsed)||
+                               !guest.restoreReturn(Location(room),shore,start,facing,elapsed))return {};
+                            in>>std::ws;
+                        }
                         if(!in.eof()){
                             auto& t=atlas.tribe;
                             if(!(in>>tag>>t.picked>>t.west>>t.encounters>>t.replies>>t.skull>>t.hole>>t.picker>>t.escaped)
-                                ||tag!="VILLAGE"||t.encounters<0||t.encounters>6||t.replies<0||t.replies>15
+                                ||tag!="VILLAGE"||t.encounters<0||t.encounters>6||t.replies<0||t.replies>31
+                                ||((t.replies&16)&&!(t.replies&8))
                                 ||(t.picked&&m.extra<2)||(t.west&&room!=25)||(t.hole&&!t.skull)
                                 ||(t.encounters&&!t.picked)
                                 ||(!t.encounters&&(room==27||t.skull||t.escaped||t.replies||(atlas.notes&64)))
@@ -1321,6 +1403,10 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
                                                                     if(!in.eof()&&data.compare(size_t(in.tellg()),4,"@CUE")==0){
                                                                         if(!(in>>tag>>f.musicTick)||tag!="@CUE"||f.musicTick<0||f.musicTick>1000000000)return {};
                                                                         in>>std::ws;
+                                                                        if(!in.eof()&&data.compare(size_t(in.tellg()),4,"@SKY")==0){
+                                                                            if(!readPortraitSky(in,f))return {};
+                                                                            in>>std::ws;
+                                                                        }
                                                                     }
                                                                 }
                                                             }
@@ -1347,6 +1433,13 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         if(!(in>>tag>>track)||tag!="PIER"||(track!=117&&track!=118)||!cell.idol)return {};
         game->plunge.theme.tick=track==117?0:pier::PierMusic::loopAt;
         in>>std::ws;
+        // Los guardados anteriores solo identificaban la partitura.
+        if(version>=23&&!in.eof()&&data.compare(size_t(in.tellg()),4,"@CUE")==0){
+            auto& tick=game->plunge.theme.tick;
+            if(!(in>>tag>>tick)||tag!="@CUE"||tick<0||tick>pier::PierMusic::maxTick||
+               ((tick<pier::PierMusic::loopAt)!=(track==117)))return {};
+            in>>std::ws;
+        }
     }
     if(room==int(Location::Dock)&&!in.eof()&&in.peek()=='D'){
         std::string tag;
@@ -1368,6 +1461,15 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         std::string tag;
         if(!(in>>tag)||tag!="@ERRAND")return {};
         game->shop.errand=true;
+        in>>std::ws;
+    }
+    if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),12,"@STORETOPICS")==0){
+        std::string tag;
+        int flags;
+        if(!(in>>tag>>flags)||tag!="@STORETOPICS"||flags<1||flags>3)return {};
+        game->shop.askedSpray=bool(flags&1);
+        game->shop.askedFile=bool(flags&2);
+        if((game->shop.askedFile&&!game->estateState.raided)||(game->shop.askedSpray&&!game->prison.asked))return {};
         in>>std::ws;
     }
     if(version>=23&&!in.eof()&&in.peek()=='@'&&data.compare(size_t(in.tellg()),7,"@CAUGHT")==0){
@@ -1632,6 +1734,20 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
         game->screen.camera=savedPan<0?game->clearingCamera:savedPan;
     }
     if(room==53&&cell.idol&&meeting.excuse<0)meeting.start(game->barTalk.memory);
+    return game;
+}
+
+// F5 en la copia VGA vuelve a pedir la pista activa desde su principio.
+// Los pases internos por loadGame conservan el instante exacto del guion.
+inline std::unique_ptr<Coast> loadPlayerGame(const std::string& data){
+    auto game=loadGame(data);
+    if(!game)return {};
+    auto* song=game->music();
+    if(song==&endingMusic||song==&creditsMusic){
+        int tick=song==&endingMusic?0:pier::PierMusic::loopAt;
+        if(game->location==Location::Dock)game->plunge.theme.tick=tick;
+        if(game->location==Location::LastYard)game->landing.atlas.wedding.finale.musicTick=tick;
+    }
     return game;
 }
 }

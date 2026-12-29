@@ -44,10 +44,16 @@ def calle(g):
     sala(g, 35)
 
 
-def alta(g):
+def pasar_a_alta(g, espera=910):
     sala(g, 35)
-    g.world(164, 74, after=910)
+    # LS 202 puede retener el control en la entrada a 35 e ignorar el primer clic.
+    g.wait(lambda: g.control[1], 2000, 5)
+    g.world(164, 74, after=espera)
     sala(g, 34)
+
+
+def alta(g):
+    pasar_a_alta(g)
     if g.camera >= 470:
         g.world(487, 100, after=535)
 
@@ -154,8 +160,14 @@ def jugar(g, marca):
         g.click(188, 82, after=70)
     for _ in range(26):
         g.step(955)
-        if g.control == (1, 1) and g.hero[0] > 270:
+        if g.control == (1, 1) and g.hero[0] > 270 and 889 in g.owned():
             break
+        # Según el ciclo de llegada, el segundo clic solo ha abierto la
+        # puerta. No abandonar la mansión hasta tener el repelente.
+        if g.hero == (169, 98) and g.control == (1, 1) and not g.actor(1)['moving']:
+            g.click(188, 82, after=70)
+    else:
+        raise AssertionError(('Primer robo incompleto', g.status()))
     marca('primer_robo')
     salir(g)
     ayuda(g, marca)
@@ -285,9 +297,7 @@ def otis(g, marca):
     trasvase(g, 373, 374)
     g.click(314, 132, after=272)
     g.world(992, 109, after=455)
-    sala(g, 35)
-    g.world(164, 74, after=872)
-    sala(g, 34)
+    pasar_a_alta(g, 872)
     trasvase(g, 374, 375)
     g.world(487, 100, after=483)
     g.world(463, 73, after=340)

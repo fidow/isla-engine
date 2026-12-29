@@ -118,7 +118,9 @@ with sync_playwright() as pw:
     key('Escape')
     offer=snap('aldea-ofrenda',debug=True)
     assert len(set(offer.crop((157,171,275,180)).getdata()))>1
+    key('g')
     tap(165,174)
+    tap(141,116)
     snap('aldea-gracias',debug=True)
     key('Escape')
     page.wait_for_timeout(500)

@@ -2,17 +2,27 @@
 
 Cada R conserva el alcance de [la ficha anterior](fidelidad/cierre-isla.md). Una comparación de guiones ejecuta las rutinas de la copia local en el [entorno de escenas](auditoria_escena_isla.py). Una comparación de imagen usa la memoria de vídeo de esas rutinas. Una prueba de guardado o del navegador acredita el comportamiento de Isla Engine. Son evidencias distintas.
 
+## Comparación de la partida completa
+
+[La ruta de la isla](ruta_vga_isla.py) se juega desde la llegada a la playa en LF 20 con teclado y ratón. En una rama se conserva el barco y en la otra se hunde antes de acertar a la palmera. Las dos llegan a LF 39 con la cabeza 311. El punto `isla_cabeza` está situado tras la entrega de 860 y antes de devolver 321 y recibir la llave 277. La [comprobación directa](auditoria_isla_directa.py) vuelve a esos puntos de la copia local. Los cuadros de esta herramienta corresponden a la salida del núcleo a unos 70 Hz. No son los pasos de 30 Hz del motor ni los ciclos de guion de tres pasos.
+
+**Interacciones corregidas.** Al pulsar con el botón derecho en cuerda 842, pólvora 848, bala 846 o barca 271, el verbo sugerido es Mirar (9). La calavera 317 no sugiere verbo (0). Las cinco acciones mantienen al dueño 15. Para llevarse los objetos hay que elegir Recoger, y para embarcar, Usar. Usar la bala sola devuelve la negativa general. Usar la piedra 163 con la bala sí funciona. Se verifican [las acciones del motor](../tests/debug.cpp) y [las dos rutas](../tests/recorrido.cpp).
+
 ## R23 y R200 · marcha y seguimiento
 
 **Corregido y comparado.** [Sonda](auditoria_mapa.py) y [motor de contraste](auditoria_mapa.cpp). A pie el protagonista daba un paso de mapa en cada actualización de 30 Hz. Un ciclo del original dura tres de estas actualizaciones. También se aplicaba la misma marcha al clic libre y al punto de aproximación de un objeto. En 80 recorridos se compararon 9.904 ciclos en los cinco mapas, siete sectores y los 14 bordes a pie de SC 34. La proyección respeta las cajas cerradas al entrar. Se cubren el río, las prioridades de selección y el caso de la zona 14, donde el actor puede detenerse tras dos ciclos.
 
-**Corregido y comparado.** En el claro se combinan SC 2 y SC 43. Tras las salidas 279 y 280 se ejecutan juntos SC 43, LS 202 y LS 200. Las 64 combinaciones de puerta, uno a cuatro plátanos, dos fases y cuatro órdenes posteriores cubren 1.184 ciclos en el claro y 8.320 en la selva. Se cotejan posición, orientación, continuidad de SC 43 y ambos registros de azar. En 32 casos el mono abandona el seguimiento. LS 200 puede sortear y esperar incluso cuando SC 43 sigue activo. El sorteo y el paso del actor no tienen por qué ocurrir a la vez. Al partir de (151,126), la fase inicial permite un paso extra del mono al salir por la izquierda. Hay 21 ciclos hasta esa salida frente a 16 hacia la derecha.
+**Corregido y comparado.** En el claro se combinan SC 2 y SC 43. Tras las salidas 279 y 280 se ejecutan juntos SC 43, LS 202 y LS 200. Las 112 combinaciones cubren ambas puertas, uno a cuatro plátanos y dos órdenes de ranuras. Hay 64 casos desde (151,126) y 48 desde (149,125), con 2.072 ciclos en el claro y 14.560 en la selva. Se cotejan posición, orientación, continuidad de SC 43 y ambos registros de azar. En 50 casos el mono abandona el seguimiento y en 62 continúa. LS 200 puede sortear y esperar incluso cuando SC 43 sigue activo. El sorteo y el paso del actor no tienen por qué ocurrir a la vez. Al partir de (151,126), la fase inicial permite un paso extra del mono al salir por la izquierda. Hay 21 ciclos hasta esa salida frente a 16 hacia la derecha.
 
 **Corregido y comparado.** En la grieta se cruzaron dos actores en reposo a ocho distancias, cuatro orientaciones del mono y dos estados de LS 200. Los 18.432 resultados de LS 203 usan las bandas de ocho píxeles de los dos trajes construidas por DOS. El actor 1 tiene prioridad y la distancia al mono ha de ser menor que cuatro. El control de LS 200 evita señalar al mono cuando no está de paseo.
 
-**Regresión del motor.** [Marcha](../tests/mapa_mono.hpp), [depuración](../tests/debug.cpp) y [navegador](../tests/seguimiento.py). El guardado opcional `LS202` conserva la fase de seguimiento y la espera del paseo al cargar. La comparación entre una partida continua y una recarga comprueba el reloj propio y su continuación. No valida lectura de partidas de otro motor.
+**Comparación directa de la partida.** [salida y rechazo](auditoria_isla_directa.py) arrancan de los cinco puntos de entrega y del primer encuentro de [la ruta de la isla](ruta_vga_isla.py). Al salir por cada puerta tras el primer plátano, LS 202 se ejecuta antes de SC 43 en el mapa. Entre el segundo y el cuarto ocurre al revés. Tras el quinto ya no hay LS 202. Volver al claro después de una entrega inicia LS 204. Dar otro plátano en esa visita reproduce el orden de la primera entrega y la siguiente vuelve a invertirlo. Esto se observa en las ranuras activas del intérprete original, sin alterar los guiones ni su estado.
 
-**Límite.** La sonda sustituye la carga de sala por sus cajas, proyección y fragmento de entrada, a partir de las coordenadas de la salida. En la serie anterior SC 43 ocupa la ranura 5 y LS 202 y 200 se lanzan en las ranuras bajas. La carga no incluye la cámara ni el resto de guiones del mapa. Las limitaciones del [pollo 391, la cumbre y la lectura de memos](fidelidad/cierre-isla.md#r200) son independientes de la marcha.
+**Corregido y comparado.** Al rechazar la calavera 317, LS 204 desencadena el gesto 8 del mono al inicio de la visita. Una vez iniciado el seguimiento se conserva la pose 3. En la copia completa, el mono retoma LS 200 en el primer caso y SC 43 en el segundo. La [sonda de los gestos](auditoria_gesto_mono.py) ejecuta LS 202 a 204 y la rutina de dibujo B8D1 con el diálogo y los cambios de dueño omitidos. En 40 variantes, con dos lados y cinco fases de la cola, coinciden [920 cuadros y 684.343 píxeles de los dos actores](auditoria_gesto_mono.cpp). Comprende el giro tras el rechazo, el gesto de entregar y los trajes 6, 74 y 1. Los registros de la [prueba de alimentación](alimentar.py) cubren 184 muestras.
+
+**Regresión del motor.** [Marcha](../tests/mapa_mono.hpp), [depuración](../tests/debug.cpp), [entregas](../tests/isla.cpp) y [navegador](../tests/seguimiento.py). LS202 conserva la fase de seguimiento y la espera del paseo al cargar. FIRST43 guarda el orden de las ranuras al salir y la primera marcha tras una entrega. TURN8 conserva los pasos de giro del rechazo. Una partida justo después de la entrega puede no haber ejecutado aún la primera marcha de SC 43. El seguimiento con contador inicial −1 es válido en ese instante. Se prueba el guardado y la primera actualización al recargar las cinco entregas. Comprobar la continuación de una partida del motor no demuestra que lea guardados del juego original.
+
+**Límite.** La sonda de 112 casos sustituye la carga de sala por sus cajas, proyección y fragmento de entrada. La cámara y el resto de guiones siguen activos en las diez salidas de la partida completa, que comprueban el orden de los guiones. Los dos registros se complementan. Sigue sin demostrarse una forma normal de recuperar el [pollo 391](fidelidad/cierre-isla.md#r200) consumido en la cocina.
 
 ## R77 · nariz del santuario
 
@@ -30,18 +40,71 @@ Cada R conserva el alcance de [la ficha anterior](fidelidad/cierre-isla.md). Una
 
 **Regresión del motor.** [Recorte](../engine/graphics/screen.hpp) y [checkVultures](../tests/isla.cpp). E1C1 descarta la celda entera si la suma de su primera fila y su altura de origen llega a 256. Con el ave de 62 filas en Y=229 quedan 31 píxeles y en 230 ninguno. En la primera entrada de cada ave, Y=234, se veían dos píxeles extra. Se comprueba también que la celda siguiente dibuja 30.
 
-## Otras comprobaciones
 
-Siguen pendientes los límites de [R55, R61, R75, R79, R97, R127, R183, R185 y R195](fidelidad/cierre-isla.md).
+## R55 y R195 · salida del poblado
+
+**Comparación directa.** [fuga](auditoria_isla_directa.py) registra todos los cuadros RGB entre el clic en el hueco y el primer control del mapa. La transición recorre 27 → 25 → 6. La cámara avanza en incrementos de ocho hasta 264, centro 424. Las dos primeras páginas están en el mismo mensaje. En las seis páginas efectivamente vistas, los máximos del contador 5978 fueron 147, 168, 114, 132, 183 y 309. Al redondear a múltiplos de seis unidades de guion equivalen a 75, 84, 57, 66, 93 y 156 pasos. Comienzan al pasar por X=355, 385, 418, 441, 468 y 509. La sexta queda interrumpida al llegar a la salida. No llegaron a mostrarse las dos páginas siguientes. El control vuelve en (126,64).
+
+**Límite.** Se guarda una huella de la salida completa y capturas del cambio de sala y de las páginas. Los 84 pasos de la sexta página se obtuvieron antes por [reconstrucción](fidelidad/isla.md#poblado). El núcleo ejecuta fragmentos de una impresión en varios cuadros de vídeo. El número de cuadros RGB por sí solo no mide esa fracción de ciclo. El [reloj del texto](reloj_isla.py) y [las voces](voces_isla.py) siguen siendo comparaciones aisladas. Queda comparar toda la secuencia de vídeo con la del motor.
+
+## R75 · opción cuarta y ofrenda
+
+**Corregido y comparado.** En la [partida de referencia](auditoria_isla_directa.py), al elegir 4 por primera vez, Guybrush intenta escapar. Las X son 405, 397, 389, 381, 373, 365, 372, 380, 388, 396, 404 y 405. Los tres guardianes giran a la vez de izquierda a frente, derecha, frente e izquierda. Se recupera el menú. LS 207 trae al mono de tres cabezas desde (582,137) hasta (540,143), primero andando, después quieto y finalmente con el gesto 6. Al ofrecer el ídolo durante la visita vuelve a (610,138). Repetir 4 agota el truco. La [regresión de entrega](../tests/entregas_isla.hpp) verifica las siete posiciones de entrada, nueve de salida, pausas, retorno al menú y segunda elección.
+
+**Corregido y comparado.** El bit 354 distingue el intento de despistar de la petición de regalo. Al pedir la ofrenda, el control vuelve mientras todavía se ve «¿Y bien?». Pulsar solo el ídolo 738 no lo entrega. Dar conserva la selección al señalar suelo vacío, con variables 107 a 110 iguales a 3, 738, 0 y 132. Hay que elegir a los habitantes en 972. Entonces se activa el bit 97 y el ídolo pasa al dueño 0. Esc durante la espera devuelve a LF 27 con el ídolo en la mochila. La [regresión](../tests/entregas_isla.hpp) comprueba esperas, bloqueo de salida, cancelación y entrega. Se mantienen los cinco bits de respuesta al [guardar y cargar](../game/partida.hpp).
+
+**Límite.** La ruta sincroniza dos visitas, con las orientaciones que dejan esas elecciones. No genera todas las permutaciones de las orientaciones heredadas ni todos los sorteos ambientales.
+
+## R127 · retirada de Herman
+
+**Corregido y comparado.** [oeste](auditoria_isla_directa.py) sigue al actor 7 desde la lectura de la nota en LF 130 con el barco hundido. Se observan 32 posiciones de entrada de (241,73) a (243,120). Herman gira a derecha y pasa por las poses 4, 5 y 8 de conversación. SC 92 inicia la retirada SC 94 y devuelve el control con Guybrush en (273,120) y Herman en (243,118). Al ordenar caminar hacia (194,121), Guybrush camina hasta (194,114) mientras Herman sigue hasta (241,73). Antes, el control se retenía hasta que desaparecía.
+
+**Regresión del motor.** [checkBeachVisit](../tests/isla.cpp) compara la secuencia de ida y las 30 posiciones de vuelta. Reconstruye cada posición de regreso desde el inicio de la retirada y el número de pasos. [La prueba de carga](../tests/debug.cpp) recarga en el primer paso libre, verifica la etiqueta opcional WALK94, rechaza una dirección inválida y compara la marcha con y sin una orden al protagonista. El ensayo de otras dos playas y ambos estados del barco es funcional. No mide cada réplica en esas otras ramas.
+
+## R183 · giro y cancelación
+
+**Corregido y comparado.** Tras mirar 962 y luego 963, la [captura de la choza](auditoria_isla_directa.py) sitúa al protagonista en (388,123). En la segunda frase continúa con la pose 4 y gira de espalda a izquierda y a frente, direcciones 3, 0 y 2. La izquierda ocupa un ciclo. [El motor](../game/cinematics/aldea.hpp) pasaba directamente a frente. Se ha añadido [una regresión de ambas fases](../tests/debug.cpp). La ofrenda se observa en R75 antes y después de elegir el ídolo y en la rama de Esc. No se pulsa Esc en cada cuadro del primer plano.
+
+## R185 · libro y cabeza del navegante
+
+**Comparación directa.** [favor](auditoria_isla_directa.py) vuelve a LF 25 después de hacer las paces. Los actores 5, 4 y 3 aparecen en las X 230, 205 y 180 y las direcciones iniciales 0, 0 y 2. En la primera frase ocupan (380,135), (355,138) y (330,140), mirando a derecha. Dar 860 recorre 25 → 86 → 25. Guybrush pasa de (437,136) con traje 1 a (405,140) con traje 92 y recupera el traje 1 al volver a LF 25. El dueño de 311 y 312 pasa a 1 y aún no tiene la llave 277.
+
+**Límite.** Se guarda el máximo de los canales RGB de cada cuadro y una huella de toda la secuencia. En la reproducción de referencia hay dos intervalos negros, de 74 y 63 cuadros. La [prueba del motor](../tests/entregas_isla.hpp) verifica diálogos y entrega. El tiempo de carga de una sala en el núcleo de referencia no mide el fundido del motor.
+
+## R79 · llave y oreja
+
+**Comparación directa.** La [ruta de 277](auditoria_isla_directa.py) entra a LF 69 desde LF 12, usa la llave en (366,58) y devuelve el control en LF 12 con cámara 640 en (876,80). Se registra el vídeo y el máximo de los canales RGB. No se observó un cierre en esta ruta. El [ensayo de la oreja](oreja.md) y la ejecución del original no descartan que LS 201 se invoque por un número calculado. El cierre sigue reservado a depuración. La gestión de la precarga del original no tiene equivalente en el motor.
+
+## R61 y R97 · límites de la medición
+
+El [DAC](dac_vga.py) mide los valores escritos. La secuencia RGB anterior corresponde al núcleo local y no a la respuesta analógica de un monitor. En [sonidos](fidelidad/sonidos.md#otras-escenas) se cotejan órdenes del controlador. Esas órdenes no miden la ganancia de una tarjeta de sonido ni su salida acústica.
+
+## R200 · lectura y roca de LF 15
+
+**Corregido y comparado.** [memos](auditoria_isla_directa.py) recorre las notas del río, la terraza antes y después del disparo, la choza, las playas oeste y norte, la charca, la botella y la relectura de 292 desde el inventario. En la copia local, el traje 68 mira a izquierda en 293 y 297, y a derecha en el resto. La relectura empieza con el gesto 6. El habla alterna 4 y 5 y termina con el gesto 7. Los gestos 6 y 7 duran unos 78 cuadros de salida, equivalentes a once ciclos de guion. El motor solo dibujaba la pose 5 de frente en la terraza. Ahora se elige [el traje por página](../game/rooms/archipielago.hpp) y [se conserva durante el dibujo de la sala](../game/cinematics/playa.hpp), incluyendo la choza.
+
+**Corregido y comparado.** En el río, Guybrush queda en (121,139) al recoger la piedra y el memo. La caja 10 tiene profundidad 1. Sin aplicar la máscara se dibujaban 87 píxeles de las piernas por delante de la roca en cada una de las poses 4 y 7. Aplicar solo el fondo eliminaba otros 50 que sí debían verse. Al combinar la profundidad de la caja con las máscaras actualizadas por 163 y 295 coinciden los 441 y 407 píxeles visibles de ambas poses. La [regresión de lectura](../tests/isla.cpp) compara la zona con el dibujo real de Landing, la roca y sus dos sustituciones. También comprueba los seis destinos de las notas y el gesto al releer. [La terraza](../tests/debug.cpp) cubre los dos avisos y la relectura después de cargar.
+
+**Alcance de la imagen.** La [comparación de RGB](auditoria_lector.py) toma las capturas del núcleo y busca una fase del [lector del motor](auditoria_lector.cpp) compatible con todos los píxeles dibujados por el traje. Coinciden los seis bits altos de cada canal en 9.521 píxeles de 19 capturas. Las escalas son 252 en la botella y 255 en el resto. Se incluyen nueve fases posibles de habla y once de cada gesto. Este criterio no mide la fase exacta al cambiar de página, el fondo fuera del actor ni la duración de la carga. No se dispone de una segunda configuración de discos para contrastar la otra variante. El [límite de las filas de la cumbre](fidelidad/cierre-isla.md#r200) permanece independiente.
 
 ## Reproducción
 
 Con la copia local, los recursos de la compilación VGA y las dependencias de las sondas disponibles, compilar cada pareja con los mismos directorios de inclusión de la prueba de isla. Ejemplo en la consola de desarrollo x64 de Windows, con la cabecera generada en `build/win`.
 
 ```powershell
-foreach ($caso in 'mapa', 'plaza', 'imagen_isla') {
+foreach ($caso in 'mapa', 'plaza', 'imagen_isla', 'gesto_mono') {
     $base = "auditoria_$caso"
     cl /nologo /std:c++20 /utf-8 /EHsc /bigobj /Od /I. /Ibuild/win "research/$base.cpp" "/Fobuild/$base.obj" "/Febuild/$base.exe" /link /STACK:33554432
     python -B -X utf8 "research/$base.py" "build/$base.exe"
 }
+```
+
+
+La comparación de la partida usa [Partida](partida_vga.py) y la copia local preparada para esa herramienta. En cada rama, registrar el punto de llegada, pasar `jugar(g, marca, alterna)` de [ruta_vga_isla](ruta_vga_isla.py) y hacer que `marca(nombre)` llame a `g.dump(nombre).snapshot(nombre)`. Con las dos carpetas de estados, ejecutar lo siguiente. El directorio `auditoria/` de cada carpeta contiene `isla.json` y los PNG. Los estados de memoria se mantienen locales.
+
+```powershell
+python -B -X utf8 research/auditoria_isla_directa.py build/normal
+python -B -X utf8 research/auditoria_isla_directa.py build/herman --oeste
+cl /nologo /std:c++20 /utf-8 /EHsc /bigobj /Od /I. /Ibuild/win research/auditoria_lector.cpp /Fobuild/lector.obj /Febuild/lector.exe /link /STACK:33554432
+python -B -X utf8 research/auditoria_lector.py build/lector.exe build/normal
 ```

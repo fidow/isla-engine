@@ -3,12 +3,13 @@
 #include "engine/graphics/camera.hpp"
 #include "game/cinematics/entrega.hpp"
 #include <bitset>
+#include <optional>
 #include "game/objects/puerta.hpp"
 
 namespace lookout::departure {
 struct VillageVisit {
     using L=Location;
-    enum Phase { Free, Approach, Intro, Choose, Reply, WaitGift, Thanks, Arrest, March, EnterHut, LockDoor, ReturnTool, WalkToRack, FaceRack, BackToHole, ClimbThrough, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw, ShowingGift, GivingGuide, ResumeHosts };
+    enum Phase { Free, Approach, Intro, Choose, Trick, Reply, WaitGift, PassIdol, Thanks, Arrest, March, EnterHut, LockDoor, ReturnTool, WalkToRack, FaceRack, BackToHole, ClimbThrough, Escape, HermanTalk, Exchange, Departure, Welcome, Favor, Withdraw, ShowingGift, GivingGuide, ResumeHosts };
     GuideDelivery delivery;
     bool visitedHall=false;
     VillageFavor favor;
@@ -117,7 +118,12 @@ struct VillageVisit {
         ambientTicks=isla::TextSpeed::ticks(glyphs)+cycle;
     }
     bool choosing()const{return phase==Choose||phase==HermanTalk||(phase==Favor&&favor.topic!=VillageFavor::Finished);}
-    auto options()const{if(phase==Favor)return favor.options();return lines.at(phase==HermanTalk?"villageHermanChoices":"villageChoices");}
+    auto options()const{
+        if(phase==Favor)return favor.options();
+        auto choices=lines.at(phase==HermanTalk?"villageHermanChoices":"villageChoices");
+        if(phase==Choose&&!canDistract())choices.pop_back();
+        return choices;
+    }
     void exchange(Dialogue& text){
         begin(Exchange);
         for(int i=0;i<5;++i)say(text,"villageExchange",i<3?7:0,i);
@@ -152,6 +158,94 @@ struct VillageVisit {
                             Screen::fixedSpeechWidth(at.x),who);
         }
     }
+    // LS 202, 07DB–0890. El primer intento devuelve al menú. LS 207
+    // se ejecuta en paralelo mientras el jugador elige otra respuesta.
+    enum TrickStage { Distract, Warn, ComeBack, LastWord };
+    TrickStage trick=Distract;
+    int visitorTime=-1,gestureWait=0,questionTicks=0;
+    bool visitorActive()const{return visitorTime>=0;}
+    bool canDistract()const{return !(replies&8)||visitorActive();}
+    static constexpr int appear=isla::ScriptClock::delay(120);
+    static constexpr int atTree=appear+6*cycle;
+    static constexpr int gestureStart=atTree+cycle+isla::ScriptClock::delay(240);
+    static constexpr int gestureDuration=29*cycle;
+    template<class Draw> void stepVisitor(Draw draw){
+        if(!visitorActive()||phase==Thanks||(phase==March&&clock>=5*cycle))return;
+        if(++visitorTime==gestureStart+gestureDuration)
+            gestureWait=isla::ScriptClock::delay(200+draw(201));
+        if(gestureWait&&visitorTime>=gestureStart+gestureDuration+gestureWait){
+            visitorTime=gestureStart;
+            gestureWait=0;
+        }
+    }
+    // LS 207 y 208 ignoran las cajas y caminan al 100 %. SC 102 parte
+    // hacia el oeste cuatro ciclos después de que empiece Guybrush.
+    std::optional<Actor> visitor()const{
+        if(visitorTime<appear)return {};
+        Actor extra{villageMonkey,{590,136},Left,{}};
+        auto walk=[&](Point goal,int elapsed){
+            isla::WalkCycle path;
+            extra.path={goal};
+            for(int t=0;t<=elapsed;++t)for(int k=0;k<cycle;++k)path.step(extra);
+        };
+        if(phase==Thanks||(phase==March&&clock>=5*cycle)){
+            extra.pos={540,143};
+            if(phase==Thanks){
+                if(clock>=9*cycle)return {};
+                walk({610,138},clock/cycle);
+            }else walk({0,140},clock/cycle-5);
+        }else if(visitorTime<atTree)walk({540,143},(visitorTime-appear)/cycle);
+        else{
+            extra.pos={540,143};
+            bool moving=visitorTime>=gestureStart&&!gestureWait;
+            int start=moving?gestureStart:gestureWait?gestureStart+gestureDuration:atTree;
+            extra.tick=((visitorTime-start)/cycle)*5;
+            extra.pose=moving?6:3;
+        }
+        return extra;
+    }
+    // Las dos marchas de LS 202 están en la misma caja y no requieren
+    // cálculo de ruta. En la vuelta, el primer paso a escala 255 mide 7.
+    isla::WalkCycle distractionWalk;
+    void approachStep(Actor& hero,Dialogue& text){
+        if(!text.empty())return;
+        switch(trick){
+            case Distract:
+                if(clock==2*cycle+1){
+                    hero.path={{365,138}};
+                    distractionWalk={};
+                }
+                if(clock>2*cycle)distractionWalk.step(hero);
+                if(clock==8*cycle){
+                    say(text,"villageReply0814",5);
+                    say(text,"villageReply0824",5);
+                    trick=Warn;
+                }
+                break;
+            case Warn:
+                hero.path={{405,138}};
+                distractionWalk={};
+                trick=ComeBack;clock=0;
+                for(int t=0;t<cycle;++t)distractionWalk.step(hero);
+                break;
+            case ComeBack:
+                distractionWalk.step(hero);
+                if(clock==6*cycle){
+                    hero.facing=Right;
+                    say(text,"villageReply086A",5);
+                    trick=LastWord;
+                }
+                break;
+            case LastWord:
+                visitorTime=gestureWait=0;
+                begin(Choose);
+                break;
+        }
+    }
+    Direction hostFacing()const{
+        if(phase!=Trick||trick!=Distract||clock<2*cycle)return Left;
+        return clock<3*cycle||clock>=7*cycle?Front:Right;
+    }
     void choose(int i,Dialogue& text){
         if(phase==Favor){favor.choose(i,text);return;}
         if(phase==HermanTalk){
@@ -160,10 +254,12 @@ struct VillageVisit {
             if(i==0)exchange(text);else begin(Free);
             return;
         }
-        if(phase!=Choose||i<0||i>3)return;
+        if(phase!=Choose||i<0||i>3||(i==3&&!canDistract()))return;
         say(text,"villageChoices",0,i);
         bool repeated=replies&(1<<i);
-        bool asked=replies!=0;
+        // El encierro no activa el bit 354. La oferta sí, incluso si
+        // se solicitó tras repetir la broma sin elegir las opciones 1 o 2.
+        bool asked=(replies&3)||(replies&16);
         replies|=1<<i;
         auto reply=[&](const char* id){say(text,std::string("villageReply")+id,5);};
         if(i==2){reply("0772");begin(Arrest);return;}
@@ -173,8 +269,9 @@ struct VillageVisit {
         }
         if(i==1)reply(repeated?"0740":"0726");
         if(i==3){
-            if(repeated)reply("07A0");
-            else{reply("0814");reply("0824");reply("086A");}
+            if(!repeated){trick=Distract;begin(Trick);return;}
+            replies|=16;
+            reply("07A0");
             if(!asked)reply("08B7");
         }
         reply(asked?"09AB":"08FE");
@@ -187,18 +284,16 @@ struct VillageVisit {
         for(auto& obj:village::scene.objects)if(obj.id==972)return obj.contains(p);
         return false;
     }
-    void offer(int page,int row,Dialogue& text){
+    template<class Draw> void offer(int id,Dialogue& text,Draw pick){
         if(!offering()||!text.empty())return;
-        if(page==3&&row==2&&idol){
-            idol=false;accepted=true;begin(Thanks);
-            for(int i=0;i<int(lines.at("villageThanks").size());++i)
-                say(text,"villageThanks",i>=4&&i<10?3:5,i);
-        }else if(page==1&&row==1)say(text,"villageRejectGuide",5);
-        else if(page==3&&row==0)say(text,"villageRejectSkull",5);
-        else if(page==1&&row==4)say(text,"villageRejectMoney",5);
-        else if(page==0&&row==0)say(text,"villageRejectFruit",5);
-        else if(page==0&&row==3)say(text,"villageRejectFiber",5);
-        else say(text,"villageReject",5,clock%7);
+        if(id==738&&idol){
+            idol=false;accepted=true;begin(PassIdol);
+        }else if(id==860)say(text,"villageRejectGuide",5);
+        else if(id==317)say(text,"villageRejectSkull",5);
+        else if(id==497)say(text,"villageRejectMoney",5);
+        else if(id==273||id==274||id==275||id==298||id==299)say(text,"villageRejectFruit",5);
+        else if(id==721)say(text,"villageRejectFiber",5);
+        else say(text,"villageReject",5,pick(7));
     }
     // LS 203. Tras la promesa solo el folleto de navegación inicia SC 101.
     int shownItem=0;
@@ -308,8 +403,14 @@ struct VillageVisit {
     bool step(Actor& hero,L& l,Dialogue& text,int& pending,isla::RoomWalk* entry=nullptr){
         if(!here(l))return false;
         if(l==L::Village)ambientHerman(cameraFor(l,hero.pos.x),!text.empty());
-        if(!text.empty()&&text.current().cue==distant)hero.facing=Front;
-        ++clock;
+        // OC 963. El giro de 246 entre las dos frases pasa por la izquierda.
+        if(!text.empty()&&text.current().cue==distant){
+            const auto& line=text.current();
+            hero.facing=line.initial-line.duration<cycle?Left:Front;
+        }
+        if(questionTicks&&(!text.empty()||(phase!=WaitGift&&phase!=PassIdol)))questionTicks=0;
+        if(questionTicks)--questionTicks;
+        if(phase!=Trick||text.empty())++clock;
         if(l==L::Village&&reinforced())doorTicks=(doorTicks+1)%(2*isla::ScriptClock::delay(60));
         if(!busy()){
             if(l==L::Village){
@@ -368,10 +469,30 @@ struct VillageVisit {
                 if(hero.path.empty()){hero.facing=Right;intro(text);}
                 break;
             case Intro:if(text.empty())begin(Choose);break;
-            case Reply:if(text.empty()){warned=false;begin(WaitGift);}break;
-            case Thanks:if(text.empty())begin(Free);break;
+            case Trick:approachStep(hero,text);break;
+            case Reply:
+                // LS 202 inicia LS 204 antes de que termine «¿Y bien?».
+                if(text.empty()||(text.remainingPages()==1&&text.current().initial-text.current().duration>=2*cycle)){
+                    questionTicks=text.empty()?0:text.current().duration;
+                    text.clear();warned=false;begin(WaitGift);
+                    if(questionTicks)clock=2*cycle;
+                }
+                break;
+            case PassIdol:
+                if(clock==3*cycle+isla::ScriptClock::delay(40)){
+                    begin(Thanks);questionTicks=0;
+                    for(int i=0;i<int(lines.at("villageThanks").size());++i)
+                        say(text,"villageThanks",i>=4&&i<10?3:5,i);
+                }
+                break;
+            case Thanks:
+                if(clock>=9*cycle||text.empty())visitorTime=-1;
+                if(text.empty())begin(Free);
+                break;
             case WaitGift:
-                if(clock>=isla::ScriptClock::delay(1200)){say(text,"villageWait",5);begin(Arrest);}
+                if(clock>=isla::ScriptClock::delay(1200)&&!questionTicks&&text.empty()){
+                    say(text,"villageWait",5);begin(Arrest);
+                }
                 break;
             case Arrest:
                 if(text.empty()){
@@ -380,10 +501,11 @@ struct VillageVisit {
                 }
                 break;
             case March:
-                if(!text.empty())break;
+                if(!text.empty()){clock=0;break;}
                 if(hero.pos.x>200&&hero.path.empty())hero.walk(village::scene.map,village::approach303);
                 hero.step(8,2);
-                if(hero.path.empty()){
+                if(hero.path.empty()||(visitorActive()&&clock>=16*cycle)){
+                    visitorTime=-1;
                     hero.pos=walkTarget(hut::scene.map,hut::approach314).point;
                     hero.facing=Left;hero.tick=0;
                     intoHut.reset(hero,hut::scene);
@@ -442,6 +564,8 @@ struct VillageVisit {
     const Hotspot* hit(L l,Point p)const{
         auto& room=l==L::Village?village::scene:hut::scene;
         // LS 217 descubre OC 310. OC 972 solo está activo durante la primera oferta.
+        if(l==L::Village&&offering())
+            for(auto& obj:room.objects)if(obj.id==972&&obj.contains(p))return &obj;
         if(l==L::Village&&hostsPresent())
             for(auto& obj:room.objects)if(obj.id==310&&obj.contains(p))return &obj;
         static const Hotspot guest{7,U"Herman Toothrot",{503,81},{37,62},{480,139},1};
@@ -463,13 +587,10 @@ struct VillageVisit {
         }
         return fallback;
     }
-    Verb prefer(int id)const{
+    Verb prefer(int id,Verb current=Verb::Walk)const{
         if(id==7||id==310)return Verb::Talk;
-        if(id==308)return Verb::Walk;
         if(id==303||id==314)return doorAction(accepted&&!hutClosed);
-        if(id==309||id==317)return Verb::Take;
-        if(id==316)return hole?Verb::Walk:Verb::Open;
-        return Verb::Look;
+        return islandVerb(id,current);
     }
     void interact(int id,Verb order,Actor& hero,L& l,Dialogue& text,GroveVisit& visit,bool lost=false){
         bool take=order==Verb::Take,look=order==Verb::Look;
@@ -611,7 +732,7 @@ struct VillageVisit {
             if(hole)tile(316);
             if(picker||key||keyReturned)tile(321);
         }
-        int who=text.empty()?-1:text.current().pose;
+        int who=text.empty()?(questionTicks?5:-1):text.current().pose;
         int ink=who==5?12:who==4?7:who==3||who==7?14:15;
         if(l==L::Village&&((phase==Welcome&&clock>=hostStart)||phase==Favor||phase==Withdraw||phase==ShowingGift||phase==GivingGuide||phase==ResumeHosts||(!busy()&&(hostsPresent()||(guide&&!text.empty()&&who>=3&&who<=5))))){
             for(int i=0;i<3;++i){
@@ -643,13 +764,21 @@ struct VillageVisit {
                     --pose;
                 }
                 if(who==5-i)++pose;
-                Actor{villagers,p,escaping&&!i?Right:Left,{},tick,pose}.render(s,0,255,false);
+                if(phase==PassIdol&&!i&&clock<3*cycle)pose=22;
+                Actor{villagers,p,escaping&&!i?Right:hostFacing(),{},tick,pose}.render(s,0,255,false);
             }
         }
         int scale=escaping?escapeScale():room.actorScale(room.map.areas.at(nearest(room.map,hero.pos).area),hero.pos.y);
         if(phase==GivingGuide&&delivery.showingHead())
             hero.render(s,0,scale,false,who==0,&navigator,18);
+        else if(phase==PassIdol&&clock<2*cycle)
+            hero.render(s,0,scale,false,false,nullptr,10);
         else hero.render(s,0,scale,false,who==0);
+        if(l==L::Village)if(auto extra=visitor())extra->render(s,0,255,false);
+        if(questionTicks&&text.empty()){
+            auto at=speechAt(l,hero.pos,5);
+            s.fixedSpeech(lines.at("villageReply0A09").front(),at.x,at.y,12);
+        }
         if(choosing()&&text.empty()){
             for(auto& c:layoutChoices(s,options())){
                 int y=c.y;
@@ -660,11 +789,7 @@ struct VillageVisit {
             auto at=speechAt(l,hero.pos,who);
             if(!text.current().text.empty())s.fixedSpeech(text.current().text,at.x,at.y,ink);
         }
-        else if(offering()){
-            s.label(U"Dar a los caníbales",{5,154},14);
-            s.label(U"Elige un objeto",{5,165},11);
-            s.label(U"Esc: esperar",{5,176},11);
-        }else if(!handing&&!busy()){
+        else if(offering()||(!handing&&!busy())){
             auto o=hit(l,{actions.cursor.x+s.camera,actions.cursor.y});
             if(o&&o->id==294&&note)o=nullptr;
             if(o&&o->id==316&&hole){auto copy=*o;copy.name=U"agujero";actions.draw(s,&copy);}

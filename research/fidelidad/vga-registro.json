@@ -6,10 +6,11 @@
     },
     "R31": {
       "estado": "I",
-      "nota": "research/partida_web.md"
+      "nota": "research/partida_web_barrido.md"
     },
     "R73": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/auditoria_sonido_rutas.md"
     },
     "R87": {
       "estado": "I",
@@ -28,7 +29,8 @@
       "nota": "research/fidelidad/ampliacion-duelos.md"
     },
     "R133": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
     },
     "R145": {
       "estado": "I",
@@ -47,10 +49,11 @@
     },
     "R200": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md"
+      "nota": "research/fidelidad/partidas-completas-vga.md"
     },
     "R201": {
-      "estado": "I"
+      "estado": "I",
+      "nota": "research/auditoria_sonido.md"
     },
     "R202": {
       "estado": "I"
@@ -61,7 +64,7 @@
     },
     "L96": {
       "estado": "I",
-      "nota": "research/partida_web_inicio.md"
+      "nota": "research/auditoria_sonido_rutas.md"
     },
     "L33": {
       "estado": "I",
@@ -73,11 +76,11 @@
     },
     "L52": {
       "estado": "I",
-      "nota": "research/fidelidad/comparacion-vga.md"
+      "nota": "research/fidelidad/ampliacion-duelos.md"
     },
     "L85": {
       "estado": "I",
-      "nota": "research/fidelidad/comparacion-vga.md#d029-y-d038-en-1310"
+      "nota": "research/fidelidad/ampliacion-duelos.md"
     },
     "H-OMC-continua": {
       "estado": "I",
@@ -89,7 +92,7 @@
     },
     "R129": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md"
+      "nota": "research/auditoria_final.md"
     },
     "L28": {
       "estado": "I",
@@ -109,7 +112,7 @@
     },
     "L70": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#d017--regreso-del-retrato-al-acantilado"
+      "nota": "research/auditoria_final.md"
     },
     "R23": {
       "estado": "I",
@@ -196,7 +199,7 @@
     },
     "L21": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-vga.md#tramos-con-cámara-y-movimiento"
+      "nota": "research/auditoria_isla.md"
     },
     "L72": {
       "estado": "I",
@@ -216,7 +219,7 @@
     },
     "L30": {
       "estado": "I",
-      "nota": "research/fidelidad/comparacion-vga.md"
+      "nota": "research/auditoria_comercio.md"
     },
     "L61": {
       "estado": "I",
@@ -330,7 +333,11 @@
       "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-las-dos-trazas"
     },
     "R147": {
-      "estado": "I",
+      "estado": "C",
+      "original": "research/auditoria_vga_pueblo.py",
+      "motor": "game/rooms/vudu.hpp",
+      "medida": "Tres consultas con 439, 441 y 472 cuadros de efectos activos. Se comprueban Escape en los 24 ciclos del ascenso y otros 30 momentos del regreso, con posición, color y recuperación del control.",
+      "regresion": "tests/isla.cpp",
       "nota": "research/auditoria_pueblo.md"
     },
     "L29": {
@@ -407,11 +414,119 @@
     },
     "L212": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cola-de-las-luciérnagas"
+      "nota": "research/fidelidad/ampliacion-duelos.md"
     },
     "R117": {
+      "estado": "C",
+      "original": "research/recorrido_vga_azar.py",
+      "motor": "game/rooms/luciernagas.hpp",
+      "medida": "Dos luciérnagas en las 20 salas del bosque. Se confrontan 5.249 muestras con posición, destino, velocidad y fase de luz, incluidos los intervalos apagados y el contador cero.",
+      "regresion": "tests/isla.cpp",
+      "nota": "research/fidelidad/ampliacion-duelos.md"
+    },
+    "R51": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cola-de-las-luciérnagas"
+      "nota": "research/auditoria_sonido.md"
+    },
+    "R187": {
+      "estado": "I",
+      "nota": "research/auditoria_sonido.md"
+    },
+    "R198": {
+      "estado": "I",
+      "nota": "research/auditoria_sonido.md"
+    },
+    "L83": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "L134": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "L159": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "R191": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "R95": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "R135": {
+      "estado": "I",
+      "nota": "research/auditoria_final.md"
+    },
+    "R75": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "R127": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "R97": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "L15": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "L16": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "L20": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "L25": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "L80": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "L130": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "L131": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "L132": {
+      "estado": "I",
+      "nota": "research/auditoria_isla.md"
+    },
+    "R167": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "R173": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "L48": {
+      "estado": "I",
+      "nota": "research/auditoria_mar.md"
+    },
+    "L31": {
+      "estado": "I",
+      "nota": "research/auditoria_comercio.md"
+    },
+    "R57": {
+      "estado": "C",
+      "original": "research/recorrido_vga_azar.py",
+      "motor": "game/rooms/isla.hpp",
+      "medida": "Los objetos 624 a 629 y ambos registros de azar coinciden en 1.080 ciclos desde entradas jugadas al claro. La continuidad anterior de la partida se sigue en R23.",
+      "regresion": "tests/isla.cpp",
+      "nota": "research/fidelidad/ampliacion-duelos.md"
     }
   },
   "fallos": {
@@ -441,8 +556,10 @@
         "R51",
         "R198"
       ],
-      "estado": "D",
-      "observacion": "Orden inverso de las peticiones de efectos simultáneas al volar la gaviota."
+      "estado": "C",
+      "observacion": "Orden inverso de las peticiones de efectos simultáneas al volar la gaviota.",
+      "comparacion": "research/auditoria_sonido_vga.py",
+      "regresion": "tests/efectos.cpp"
     },
     "D004": {
       "casos": [
@@ -450,8 +567,10 @@
         "R51",
         "R198"
       ],
-      "estado": "D",
-      "observacion": "El sonido de burbujas se corta al verter el grog en LS 215."
+      "estado": "C",
+      "observacion": "El sonido de burbujas se corta al verter el grog en LS 215.",
+      "comparacion": "research/auditoria_sonido_vga.py",
+      "regresion": "tests/efectos.cpp"
     },
     "D005": {
       "casos": [
@@ -459,8 +578,10 @@
         "R200",
         "L41"
       ],
-      "estado": "D",
-      "observacion": "SC 156 ocupa la segunda ranura y consume un sorteo por ciclo activo. Falta integrar este consumo."
+      "estado": "C",
+      "observacion": "Faltaba el consumo de un sorteo en cada ciclo activo de SC 156, en la ranura 2. Se han contrastado también las suspensiones del guion y el orden al abandonar el bosque.",
+      "comparacion": "research/recorrido_vga_azar.py",
+      "regresion": "tests/isla.cpp"
     },
     "D006": {
       "casos": [
@@ -753,8 +874,10 @@
         "L134",
         "L78"
       ],
-      "estado": "D",
-      "observacion": "La música 103 del regreso empieza en la iglesia en vez de en la calle alta."
+      "estado": "C",
+      "observacion": "La música 103 del regreso empieza en la iglesia en vez de en la calle alta.",
+      "comparacion": "research/auditoria_sonido_vga.py",
+      "regresion": "tests/audio_retrato.py"
     },
     "D035": {
       "casos": [
@@ -769,15 +892,19 @@
       "casos": [
         "R191"
       ],
-      "estado": "D",
-      "observacion": "Herman se detiene a mitad del camino y Bob se proyecta en (6, 122) en lugar de alcanzar (2, 122)."
+      "estado": "C",
+      "observacion": "Herman se detiene a mitad del camino y Bob se proyecta en (6, 122) en lugar de alcanzar (2, 122).",
+      "comparacion": "research/auditoria_final_tripulacion.py",
+      "regresion": "tests/isla.cpp"
     },
     "D037": {
       "casos": [
         "R198"
       ],
-      "estado": "D",
-      "observacion": "La forma de onda 3 de los efectos 48, 51 y 56 utiliza el semiperiodo completo."
+      "estado": "C",
+      "observacion": "La forma de onda 3 de los efectos 48, 51 y 56 utiliza el semiperiodo completo.",
+      "comparacion": "research/auditoria_sonido.py",
+      "regresion": "tests/efectos.cpp"
     },
     "D038": {
       "casos": [
@@ -857,8 +984,10 @@
         "L21",
         "R23"
       ],
-      "estado": "D",
-      "observacion": "La postura tras rechazar un objeto y la fase de la cola del mono al comer no se conservan."
+      "estado": "C",
+      "observacion": "La postura tras rechazar un objeto y la fase de la cola del mono al comer no se conservan.",
+      "comparacion": "research/auditoria_gesto_mono.py",
+      "regresion": "tests/isla.cpp"
     },
     "D046": {
       "casos": [
@@ -866,22 +995,28 @@
         "L15",
         "R97"
       ],
-      "estado": "D",
-      "observacion": "El botón secundario recoge la cuerda 842 donde se debería examinar y se permite usar primero la bala 846."
+      "estado": "C",
+      "observacion": "El botón secundario recoge la cuerda 842 donde se debería examinar y se permite usar primero la bala 846.",
+      "comparacion": "research/auditoria_isla_directa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D047": {
       "casos": [
         "L25"
       ],
-      "estado": "D",
-      "observacion": "En la aldea se entrega la ofrenda solo con seleccionar el objeto. Falta señalar a sus destinatarios."
+      "estado": "C",
+      "observacion": "En la aldea se entrega la ofrenda solo con seleccionar el objeto. Falta señalar a sus destinatarios.",
+      "comparacion": "research/auditoria_isla_directa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D048": {
       "casos": [
         "R191"
       ],
-      "estado": "D",
-      "observacion": "En ausencia de Bob la primera excusa reproduce la frase elegida en vez de la cuarta."
+      "estado": "C",
+      "observacion": "En ausencia de Bob la primera excusa reproduce la frase elegida en vez de la cuarta.",
+      "comparacion": "research/auditoria_final_tripulacion.py",
+      "regresion": "tests/isla.cpp"
     },
     "D049": {
       "casos": [
@@ -889,8 +1024,10 @@
         "L33",
         "R198"
       ],
-      "estado": "D",
-      "observacion": "Los efectos de las puertas del bar y de la cocina superan en torno a tres decibelios los picos del original."
+      "estado": "C",
+      "observacion": "Los efectos de las puertas del bar y de la cocina superan en torno a tres decibelios los picos del original.",
+      "comparacion": "research/auditoria_sonido.py",
+      "regresion": "tests/efectos.cpp"
     },
     "D050": {
       "casos": [
@@ -904,53 +1041,62 @@
     },
     "D051": {
       "casos": [
-        "L20",
-        "L130",
-        "L131",
-        "L132"
+        "L20"
       ],
-      "estado": "D",
-      "observacion": "La orden secundaria de la barca activa el viaje sin examinar su nombre."
+      "estado": "C",
+      "observacion": "En la playa sur el botón secundario activaba la barca 271 en lugar de examinarla. En las otras tres playas el objeto 18 sí embarca.",
+      "comparacion": "research/auditoria_isla_directa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D052": {
       "casos": [
         "L48",
         "R167"
       ],
-      "estado": "D",
-      "observacion": "El permiso de acceso al poste 598 se concede al cruzar el cable sin haberse subido por ese poste."
+      "estado": "C",
+      "observacion": "El permiso de acceso al poste 598 se concede al cruzar el cable sin haberse subido por ese poste.",
+      "comparacion": "research/auditoria_mar_vivo.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D053": {
       "casos": [
         "L48",
         "R167"
       ],
-      "estado": "D",
-      "observacion": "El pie al bajar de cada poste conserva la posición sin ajustar al suelo."
+      "estado": "C",
+      "observacion": "El pie al bajar de cada poste conserva la posición sin ajustar al suelo.",
+      "comparacion": "research/auditoria_mar_vivo.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D054": {
       "casos": [
         "L48",
         "R167"
       ],
-      "estado": "D",
-      "observacion": "Pulsar sobre el fondo con un verbo distinto de Ir a pierde la selección en lugar de conservarla."
+      "estado": "C",
+      "observacion": "Pulsar sobre el fondo con un verbo distinto de Ir a pierde la selección en lugar de conservarla.",
+      "comparacion": "research/auditoria_mar_vivo.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D055": {
       "casos": [
         "L70",
         "R191"
       ],
-      "estado": "D",
-      "observacion": "El protagonista conversa con Bob en (110,96). Se observa la posición (118,99) en la partida original."
+      "estado": "C",
+      "observacion": "El protagonista conversa con Bob en (110,96). Se observa la posición (118,99) en la partida original.",
+      "comparacion": "research/auditoria_final_tripulacion.py",
+      "regresion": "tests/isla.cpp"
     },
     "D056": {
       "casos": [
         "L83",
         "R191"
       ],
-      "estado": "D",
-      "observacion": "Al regresar tras la entrega de la raíz, el protagonista debe mirar a la izquierda."
+      "estado": "C",
+      "observacion": "Al regresar tras la entrega de la raíz, el protagonista debe mirar a la izquierda.",
+      "comparacion": "research/auditoria_final_tripulacion.py",
+      "regresion": "tests/isla.cpp"
     },
     "D057": {
       "casos": [
@@ -958,16 +1104,20 @@
         "L78",
         "R27"
       ],
-      "estado": "D",
-      "observacion": "En el regreso, andar hacia la puerta cerrada de la iglesia la abre sin haberlo ordenado."
+      "estado": "C",
+      "observacion": "En el regreso, andar hacia la puerta cerrada de la iglesia la abre sin haberlo ordenado.",
+      "comparacion": "research/auditoria_final_partida.py",
+      "regresion": "tests/debug.cpp"
     },
     "D058": {
       "casos": [
         "L70",
         "R191"
       ],
-      "estado": "D",
-      "observacion": "LS 205 señala la oferta del barco incluso después de preguntar por la cabeza."
+      "estado": "C",
+      "observacion": "LS 205 señala la oferta del barco incluso después de preguntar por la cabeza.",
+      "comparacion": "research/auditoria_final_tripulacion.py",
+      "regresion": "tests/isla.cpp"
     },
     "D059": {
       "casos": [
@@ -1036,16 +1186,20 @@
         "R95",
         "R27"
       ],
-      "estado": "D",
-      "observacion": "En el desenlace queda la botella de seltz 783 cuando ya se ha retirado. Tras recoger la cerveza de raíz, se presenta esa botella en lugar del objeto 907. El clic derecho sin seleccionar la bebida también activa el ataque."
+      "estado": "C",
+      "observacion": "En el desenlace queda la botella de seltz 783 cuando ya se ha retirado. Tras recoger la cerveza de raíz, se presenta esa botella en lugar del objeto 907. El clic derecho sin seleccionar la bebida también activa el ataque.",
+      "comparacion": "research/auditoria_final_partida.py",
+      "regresion": "tests/debug.cpp"
     },
     "D066": {
       "casos": [
         "L25",
         "R75"
       ],
-      "estado": "D",
-      "observacion": "La cuarta respuesta de los anfitriones de la aldea no restablece los gestos en la fase observada."
+      "estado": "C",
+      "observacion": "La cuarta respuesta de los anfitriones de la aldea no restablece los gestos en la fase observada.",
+      "comparacion": "research/auditoria_isla_directa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D067": {
       "casos": [
@@ -1080,16 +1234,20 @@
         "L70",
         "R173"
       ],
-      "estado": "D",
-      "observacion": "El uso del collar y de la tinta durante SC 138 deja seleccionar antes de lo observado y se recupera el control en otro instante."
+      "estado": "C",
+      "observacion": "El uso del collar y de la tinta durante SC 138 deja seleccionar antes de lo observado y se recupera el control en otro instante.",
+      "comparacion": "research/auditoria_mar_vivo.py",
+      "regresion": "tests/debug.cpp"
     },
     "D071": {
       "casos": [
         "R133",
         "R165"
       ],
-      "estado": "D",
-      "observacion": "Se observan diferencias en la orden de detener la música al llegar al muelle y al iniciar los créditos."
+      "estado": "C",
+      "observacion": "Se observan diferencias en la orden de detener la música al llegar al muelle y al iniciar los créditos.",
+      "comparacion": "research/auditoria_sonido_vga.py",
+      "regresion": "tests/audio_retrato.py"
     },
     "D072": {
       "casos": [
@@ -1112,16 +1270,20 @@
       "casos": [
         "L21"
       ],
-      "estado": "D",
-      "observacion": "Al guardar justo al recuperar el control después de una entrega de plátanos, el lector exige un guion que aún no ha arrancado y rechaza el estado."
+      "estado": "C",
+      "observacion": "Al guardar justo al recuperar el control después de una entrega de plátanos, el lector exige un guion que aún no ha arrancado y rechaza el estado.",
+      "comparacion": "research/auditoria_isla_directa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D075": {
       "casos": [
         "L130",
         "R127"
       ],
-      "estado": "D",
-      "observacion": "La retirada de Herman impide andar mientras que en la copia se recupera el control cuando el personaje aún se marcha."
+      "estado": "C",
+      "observacion": "La retirada de Herman impide andar mientras que en la copia se recupera el control cuando el personaje aún se marcha.",
+      "comparacion": "research/auditoria_isla_directa.py",
+      "regresion": "tests/isla.cpp"
     },
     "D076": {
       "casos": [
@@ -1129,16 +1291,20 @@
         "R133",
         "R201"
       ],
-      "estado": "D",
-      "observacion": "Al cargar desde el menú de usuario se conserva la posición del tema. La copia lo reinicia en cuatro escenas comprobadas, entre ellas la carta y el epílogo."
+      "estado": "C",
+      "observacion": "Al cargar desde el menú de usuario se conserva la posición del tema. La copia lo reinicia en cuatro escenas comprobadas, entre ellas la carta y el epílogo.",
+      "comparacion": "research/auditoria_sonido_guardado.py",
+      "regresion": "tests/web.py"
     },
     "D077": {
       "casos": [
         "R117",
         "L212"
       ],
-      "estado": "D",
-      "observacion": "Al restaurar una partida junto a dos luciérnagas apagadas se rechazaba su espera con contador cero. LS 202 conserva esa fase mientras el personaje está cerca."
+      "estado": "C",
+      "observacion": "Al restaurar una partida junto a dos luciérnagas apagadas se rechazaba su espera con contador cero. LS 202 conserva esa fase mientras el personaje está cerca.",
+      "comparacion": "research/recorrido_vga_azar.py",
+      "regresion": "tests/isla.cpp"
     },
     "D078": {
       "casos": [
@@ -1153,12 +1319,15 @@
         "R113",
         "L30"
       ],
-      "estado": "D",
-      "observacion": "En el menú de la tienda faltan las preguntas condicionales sobre limas e insecticida y cambia el orden de las mentas y la maestra."
+      "estado": "C",
+      "observacion": "En el menú de la tienda faltan las preguntas condicionales sobre limas e insecticida y cambia el orden de las mentas y la maestra.",
+      "comparacion": "research/auditoria_comercio_limas.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D080": {
       "casos": [
         "R93",
+        "L83",
         "L135"
       ],
       "estado": "D",
@@ -1167,7 +1336,7 @@
     "D081": {
       "casos": [
         "R131",
-        "L45"
+        "L78"
       ],
       "estado": "D",
       "observacion": "Las opciones de la iglesia llevan números añadidos y están desplazadas."
@@ -1178,7 +1347,7 @@
         "R149"
       ],
       "estado": "D",
-      "observacion": "En las tomas de audio del cañón AD 30 queda entre 7,15 y 7,20 dB por debajo y AD 10 entre 2,21 y 2,38 dB por encima de los picos del perfil observado."
+      "observacion": "AD 30 al disparar el cañón queda entre 7,15 y 7,20 dB por debajo del pico del perfil observado."
     },
     "D083": {
       "casos": [
@@ -1194,16 +1363,20 @@
         "R200",
         "L16"
       ],
-      "estado": "D",
-      "observacion": "La lectura de notas deja una pose frontal fija en lugar del gesto de apertura, lectura y cierre del traje 68."
+      "estado": "C",
+      "observacion": "La lectura de notas deja una pose frontal fija en lugar del gesto de apertura, lectura y cierre del traje 68.",
+      "comparacion": "research/auditoria_lector.py",
+      "regresion": "tests/isla.cpp"
     },
     "D085": {
       "casos": [
         "R31",
         "L33"
       ],
-      "estado": "D",
-      "observacion": "Una disolución de entrada al muelle tarda 10 pasos, unos 333 ms. Cuatro recorridos de la referencia dan 6, 9, 8 y 6 refrescos de vídeo, unos 103 ms de media."
+      "estado": "C",
+      "observacion": "Una disolución de entrada al muelle tarda 10 pasos, unos 333 ms. Cuatro recorridos de la referencia dan 6, 9, 8 y 6 refrescos de vídeo, unos 103 ms de media.",
+      "comparacion": "research/partida_web_barrido.py",
+      "regresion": "tests/pueblo.cpp"
     },
     "D086": {
       "casos": [
@@ -1214,6 +1387,96 @@
       "observacion": "En la primera marcha faltaba el ciclo de preparación. Dos poses se prolongaban y las bocas conservaban el reloj de la página anterior.",
       "comparacion": "research/partida_web_inicio.py",
       "regresion": "tests/mirador.cpp"
+    },
+    "D087": {
+      "casos": [
+        "L96",
+        "R73"
+      ],
+      "estado": "C",
+      "observacion": "El clic y el retorno de carro interrumpían el primer capítulo. De las once entradas solo Escape lo interrumpe en la copia.",
+      "comparacion": "research/auditoria_sonido_cartela.py",
+      "regresion": "tests/costa.cpp"
+    },
+    "D088": {
+      "casos": [
+        "L15",
+        "R200"
+      ],
+      "estado": "C",
+      "observacion": "Al leer el memo en el río tras recoger la piedra se veían 87 píxeles de las piernas por delante de la roca.",
+      "comparacion": "research/auditoria_lector.py",
+      "regresion": "tests/isla.cpp"
+    },
+    "D089": {
+      "casos": [
+        "L31",
+        "R200"
+      ],
+      "estado": "D",
+      "observacion": "El paquete de mentas 409 se ocultaba tras la entrega a Otis. En la copia sigue en la mochila hasta el embarque."
+    },
+    "D090": {
+      "casos": [
+        "L85",
+        "R87"
+      ],
+      "estado": "D",
+      "observacion": "La marcha de los viajeros del mapa se desvía en 294 de 361 posiciones estables en la comprobación inicial."
+    },
+    "D091": {
+      "casos": [
+        "L38",
+        "R29"
+      ],
+      "estado": "D",
+      "observacion": "Al elegir 1, 4 y 2 la página del vigía sobre la ceguera dura 48 ciclos y el motor concedía 46."
+    },
+    "D092": {
+      "casos": [
+        "L21",
+        "R200"
+      ],
+      "estado": "D",
+      "observacion": "Durante Dar un plátano al mono se pierde la selección al señalar el suelo. En la copia se conserva incluso al pulsar una salida."
+    },
+    "D093": {
+      "casos": [
+        "L31",
+        "R51",
+        "R198"
+      ],
+      "estado": "D",
+      "observacion": "En la reja de la cárcel la señal asociada a AD 47 supera 0,0003 entre 46,67 y 1.316,67 ms frente a 6,67 y 1.260 en el motor. Falta separar el retardo del mezclador."
+    },
+    "D094": {
+      "casos": [
+        "L52",
+        "R57"
+      ],
+      "estado": "C",
+      "observacion": "Los banderines usaban una secuencia local en vez del sorteo compartido de la partida.",
+      "comparacion": "research/recorrido_vga_azar.py",
+      "regresion": "tests/isla.cpp"
+    },
+    "D095": {
+      "casos": [
+        "R135",
+        "R133"
+      ],
+      "estado": "C",
+      "observacion": "El retrato y los fuegos sorteaban con secuencias independientes y se perdía la fase de SC 160 en los créditos.",
+      "comparacion": "research/auditoria_final_fuegos.py",
+      "regresion": "tests/isla.cpp"
+    },
+    "D096": {
+      "casos": [
+        "L48",
+        "R149",
+        "R198"
+      ],
+      "estado": "D",
+      "observacion": "Los dos ataques de AD 10 se lanzan juntos en el motor. En la referencia se separan unos 4 ms."
     }
   },
   "internas": {}

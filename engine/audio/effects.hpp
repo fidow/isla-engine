@@ -1,5 +1,6 @@
 #pragma once
 #include "engine/audio/music.hpp"
+#include <numbers>
 
 namespace isla::audio {
 struct Ramp { int time,value; };
@@ -139,7 +140,11 @@ struct Channel {
         if(age<sampleRate*10)++age;
         last=mod.next(last*values[1]*.45);
         float s=(patch().patch.feedback&1)?.5f*(last+carrier.next()):carrier.next(last*4.5);
-        return .25f*gain*s;
+        // En las tres señales de la cocina el pico RMS quedaba entre 2,5
+        // y 3 dB por encima de la salida de referencia. Reducir a la mitad
+        // la potencia de los efectos sin cambiar la mezcla de la música.
+        constexpr float channelGain=.25f/std::numbers::sqrt2_v<float>;
+        return channelGain*gain*s;
     }
 };
 struct Group {

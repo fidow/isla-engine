@@ -56,7 +56,13 @@ struct Oscillator {
         switch(wave){
         case 1:return std::max(0.f,s)*level;
         case 2:return (std::abs(s)-.63662f)*level;
-        case 3:return s>0?(s-.63662f)*level:0;
+        case 3:{
+            // OPL: en cada semiciclo suena el primer cuarto rectificado.
+            // Aplicar la selección de cuadrante también a la modulación.
+            double angle=std::fmod(phase+pm,tau/2);
+            if(angle<0)angle+=tau/2;
+            return angle<tau/4?std::abs(s)*level:0;
+        }
         default:return s*level;
         }
     }

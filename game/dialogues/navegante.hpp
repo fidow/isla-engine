@@ -113,14 +113,17 @@ struct NavigatorTalk : NavigatorEyes {
         }
         if(agreed()){say(d,"nav0BA4");active=false;}
     }
-    void interact(Dialogue& d,Location room,Verb verb,bool holding){
+    // OC 312, 025A. La orden aceptada lanza SC 138. El bit 357 se
+    // activa al terminar el efecto del actor 12, incluso al usar tinta.
+    bool interact(Dialogue& d,Location room,Verb verb,bool holding){
         if(verb==Verb::Look)say(d,worn?"neck00A5":"neck00E3",Voice::Player);
         else if(verb==Verb::Give)say(d,"neck017A",Voice::Player);
         else if(worn)worn=false;
         else if(holding)say(d,"neck028E",Voice::Player);
         else if(room!=Location::Cliff)say(d,"neck0260",Voice::Player);
         else if(!allowed())say(d,"neck022E");
-        else worn=true;
+        else return true;
+        return false;
     }
 };
 }

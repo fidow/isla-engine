@@ -70,3 +70,21 @@ python -B -X utf8 research/recorrido_vga_saltos.py build/saltos-vga.json build/r
 ```
 
 El ejecutable se compila desde `tests/pueblo.cpp`. La carpeta de entrada requiere `mapa.estado`, `circo.estado` y `opcion1.estado` de `captura_vga.py --estados`. Pueden añadirse más carpetas en la segunda orden. Se contrastan las carreras de todas ellas y las ramas de conversación y entrega de la primera.
+
+## R57 y R117. Banderas y luciérnagas con el azar de una partida
+
+**Comparación directa.** La [sonda](../recorrido_vga_azar.py) lee la copia local durante 35 entradas físicas. Seis partidas acceden desde el mapa a la sala 52 y a la 218. Otra secuencia atraviesa 23 salidas del bosque, con el mapa 449 en el inventario. Se cubren las 20 variantes de LF 58. Las [firmas](../recorrido_vga_azar.json) contienen los dos registros previos a EN, clic, posición de reposo, estados inicial y final y una huella por traza. Las seis partidas de arranque aportan dos estados de azar distintos en 52 y tres en 218. Se cuentan todas las capturas, incluidas las repeticiones.
+
+- **Coincide.** En 52 se cotejan simultáneamente los estados de 624–629 y los dos registros tras cada uno de 1.080 ciclos. En el bosque se cotejan posición, destino, velocidad, contador de marcha y fase de luz de los actores 3 y 4 en 5.249 muestras, incluida la entrada. Para la fase se leen el traje y la posición de ejecución de LS 202. Los 10.498 estados observados se reparten entre 4.976 ocultos, 392 encendidos iniciales, 751 tenues, 3.664 destellos y 715 apagados en curso. Se comprueba cada muestra entera en orden temporal y con SC 156 activo. Var[100] coincide con su sorteo en los 6.323 ciclos que lo incluyen.
+- **Corregido.** [LS 200](../../game/rooms/isla.hpp) y [LS 201/202](../../game/rooms/luciernagas.hpp) usan el azar compartido. En las transiciones observadas el primer descuento del retardo fue de 15 unidades. Al asignar traje, incluso al volver a asignar el 114, se interrumpe el desplazamiento. En la segunda muestra de 218 el actor 4 se queda en (265,81) en el ciclo 7 y el 3 en (180,115) en el 8. Antes seguían moviéndose y se sorteaba tarde el destino siguiente. La [regresión nativa](../../tests/isla.cpp) comprueba esos puntos, la pausa del cambio de brillo y los dos registros al ciclo 21. [Marcha aislada](../marcha_melee.cpp) mantiene el primer retardo fuera de sus diez ciclos para ensayar solo el desplazamiento.
+- **Guardado funcional de Isla.** Se conserva el formato de `@FLAGS`. El bloque opcional [`@FLIES`](../../game/partida.hpp) conserva la fase, tramo, velocidad, contador, espera y brillo. Se reconstruyen los restos del desplazamiento sin hacer sorteos. Se comprueban 150 pasos, cuatro reinicios intermedios, pantalla y estado tras la recarga, dos luces ocultas con su espera a cero y el rechazo de bloques dañados. Una partida antigua sin bloque reconstruye las luces con la semilla de la sala y conserva el azar de la partida. Se prueba el guardado inmediato idéntico y su migración después de avanzar. Estas partidas antiguas carecían de la fase exacta de cada insecto.
+- **Límite.** El contraste nativo parte de los registros reales al cargar cada sala. No afirma que todo el historial previo coincida entre los dos motores. Desde el mapa se miden 12 sorteos al iniciar ambas luces. Al entrar mediante un objeto de otra sala del bosque se ve además SC 156 en la ranura 2 tras cargar desde la ranura 1. La [sonda de Isla](../../tests/isla.cpp) reproduce ese orden por separado. Estas medidas verifican fases y coordenadas, sin comparar los colores de cada píxel del traje.
+
+### Reproducción del contraste de azar
+
+Con `tests/isla.cpp` compilado, el primer comando contrasta las firmas conservadas sin la copia original. El segundo requiere las instantáneas de la máquina de las [partidas VGA](../partida_vga.py) y escribe resultados nuevos en `build/`.
+
+```text
+python -B -X utf8 research/recorrido_vga_azar.py build/isla.exe --repetir research/recorrido_vga_azar.json
+python -B -X utf8 research/recorrido_vga_azar.py build/isla.exe --mapas build/partidas/inicio build/partidas/base-tripulacion build/partidas/H-CMO-continua-f build/partidas/T-MCO-recargas-e build/partidas/T-COM-continua-c build/partidas/H-OCM-continua-e --tesoro build/partidas/H-CMO-continua-f
+```

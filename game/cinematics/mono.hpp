@@ -53,13 +53,17 @@ struct GroveVisit {
         apeElapsed=-1;
         motion=Waiting;approachStage=TurnMonkey;
         apeWalk.reset(ape,grove::scene);
-        ape.pose=ape.tick=0;
+        ape.pose=0;
+        if(!following)ape.tick=0;
+        turnAfterRefusal=pause=0;
         apeWalk.go(ape,grove::scene,ape.pos,hero.pos.x<ape.pos.x?Left:Right);
         if(!apeWalk.moving(ape))startWalkToMonkey(hero);
     }
     void startWalkToMonkey(Actor& hero){
         approachStage=WalkToMonkey;
-        ape.pose=8;ape.tick=0;
+        // Después del primer plátano VAR_VERB_SCRIPT vuelve a 4.
+        // LS 204 solo aplica la acción 8 antes de la primera entrega.
+        if(!following){ape.pose=8;ape.tick=0;}
         walkHero(hero,approach(hero.pos,ape.pos));
     }
     bool approached(Actor& hero){
@@ -100,7 +104,10 @@ struct GroveVisit {
     // SC 43 vuelve a elegir destino cada dos ciclos. En el mapa comprueba
     // en ambos ciclos si ya puede pararse. En la plaza descuenta los anchos.
     int followTick=-1;
-    static void follow(Actor& companion,const Actor& hero,isla::RoomWalk& walk,int& clock,
+    // La primera entrega de cada visita pasa por LS 204. Las siguientes
+    // arrancan SC 43 en la ranura 4, antes de la espera de LS 202.
+    bool earlyFollow=false;
+    static void directFollow(Actor& companion,const Actor& hero,isla::RoomWalk& walk,int& clock,
                        const Room& room,const WalkMap& map,bool large,bool first=false){
         constexpr int cycle=isla::ScriptClock::cycles(1);
         int gap=distance(hero.pos,companion.pos);
@@ -123,8 +130,12 @@ struct GroveVisit {
                 if(companion.facing!=facing)walk.approach.redirect(companion,facing,true);
             }
         }
+    }
+    static void follow(Actor& companion,const Actor& hero,isla::RoomWalk& walk,int& clock,
+                       const Room& room,const WalkMap& map,bool large){
+        directFollow(companion,hero,walk,clock,room,map,large);
         walk.step(companion,room,map);
-        clock=(clock+1)%(2*cycle);
+        clock=(clock+1)%isla::ScriptClock::cycles(2);
     }
     enum Offer { None, Fruit, Other };
     Offer offer=None;
@@ -170,7 +181,7 @@ struct GroveVisit {
             &&tiny.pos==stored.pos;
     }
     void returnToTree(){
-        returning.reset();followTick=-1;
+        returning.reset();followTick=-1;earlyFollow=false;
         following=false;pause=0;
         walkTiny({151,126});
     }
@@ -179,7 +190,7 @@ struct GroveVisit {
         constexpr int cycle=isla::ScriptClock::cycles(1);
         auto& scripts=*returning;
         tinyWalk.speed=following?Point{speed,speed}:Point{1,1};
-        if(followTick%cycle==0){
+        auto local=[&]{
             // LS 202 cede al primer LS 200 en el mismo ciclo de llegada.
             auto& wait=scripts.wait;
             if(wait==-3){
@@ -189,11 +200,15 @@ struct GroveVisit {
             if(wait>0)--wait;
             if(wait==-2&&!tinyWalk.moving(tiny))wait=0;
             if(!wait){
+                earlyFollow=false;
                 tinyWalk.go(tiny,map,{149+random(5),124+random(5)});
                 wait=-1;
             }
             if(wait==-1&&!tinyWalk.moving(tiny))wait=isla::ScriptClock::delay(40+random(31))/cycle;
-        }
+        };
+        bool turn=followTick%cycle==0;
+        bool late=earlyFollow&&scripts.wait==-2;
+        if(turn&&!late)local();
         bool first=scripts.resume==0;
         if(first){
             // El origen se lee en 0000, después de la cesión 01AB.
@@ -205,10 +220,12 @@ struct GroveVisit {
                 following=false;
                 tinyWalk.reset(tiny,room);
             }else{
-                follow(tiny,hero,tinyWalk,followTick,room,map,false,first);
-                return;
+                directFollow(tiny,hero,tinyWalk,followTick,room,map,false,first);
             }
         }
+        // Si SC 43 acaba de parar al actor, LS 202 ya puede soltarlo a
+        // LS 200 en este mismo ciclo. Después LS 200 ocupa la ranura 3.
+        if(turn&&late)local();
         if(scripts.resume>0)--scripts.resume;
         tinyWalk.step(tiny,room,map);
         followTick=(followTick+1)%(2*cycle);
@@ -239,7 +256,7 @@ struct GroveVisit {
     void exitMap(){
         // LF 2 EX 0060–0067 interrumpe SC 43 al abandonar el mapa incompleto.
         if(fed==5)return;
-        returning.reset();following=false;followTick=-1;
+        returning.reset();following=false;followTick=-1;earlyFollow=false;
     }
     void enter(Actor& hero,bool alternate){
         exitMap();
@@ -249,7 +266,7 @@ struct GroveVisit {
         walkHero(hero,{89,101});
         ape.pos={214,106};ape.facing=Left;apeWalk.reset(ape,grove::scene);ape.pose=0;apeElapsed=-1;
         following=fed==5;motion=following?Follow:Roam;
-        pause=16;variant=alternate;offer=None;
+        turnAfterRefusal=0;pause=16;variant=alternate;offer=None;
     }
     void leave(Actor& hero){
         hero.pos=entrance;
@@ -309,6 +326,25 @@ struct GroveVisit {
         }
         walkHero(hero,p);
     }
+    int turnAfterRefusal=0;
+    Direction desired=Left;
+    template<class Draw> void roam(Draw random,bool refused){
+        if(!refused)ape.pose=0;
+        if(random(4))walkApe({100+random(121),100+random(21)});
+        else if(random(2)){
+            desired=random(2)?Left:Right;
+            if(refused){
+                // LS 202, 0095. LS 200 consume los sorteos antes de
+                // devolver el control. 004A espera a la media vuelta.
+                turnAfterRefusal=isla::ScriptClock::cycles(ape.facing==desired?1:3);
+                if(ape.facing!=desired)ape.facing=Front;
+            }else{
+                ape.facing=desired;ape.pose=8;pause=isla::ScriptClock::cycles(22)-1;
+            }
+            return;
+        }else{motion=ToTree;walkApe({73,103});}
+        if(refused)for(int j=0;j<isla::ScriptClock::cycles(1);++j)moveApe();
+    }
     template<class Draw> void step(Actor& hero,Dialogue& text,Draw random){
         ++frame;
         if(motion!=Waiting){
@@ -320,11 +356,15 @@ struct GroveVisit {
         switch(motion){
             case Roam:
                 if(!ape.path.empty())break;
+                if(turnAfterRefusal){
+                    if(--turnAfterRefusal==isla::ScriptClock::cycles(2)){
+                        ape.facing=desired;ape.tick=0;
+                    }
+                    if(!turnAfterRefusal)pause=isla::ScriptClock::cycles(22)-1;
+                    break;
+                }
                 if(pause){--pause;break;}
-                ape.pose=0;
-                if(random(4))walkApe({100+random(121),100+random(21)});
-                else if(random(2)){ape.facing=random(2)?Left:Right;ape.pose=8;pause=isla::ScriptClock::cycles(22)-1;}
-                else{motion=ToTree;walkApe({73,103});}
+                roam(random,false);
                 break;
             case ToTree:
                 if(ape.path.empty()){motion=Climb;frame=0;ape.facing=Left;}
@@ -333,12 +373,14 @@ struct GroveVisit {
                 if(frame>=climbTicks){motion=Roam;frame=0;ape.tick=0;}
                 break;
             case Waiting:
+                if(approachStage!=TurnMonkey)++ape.tick;
                 if(approached(hero)){
                     hero.facing=hero.pos.x<ape.pos.x?Right:Left;
                     ape.facing=hero.facing==Left?Right:Left;
-                    frame=ape.tick=0;
+                    frame=0;
                     if(offer==Fruit&&fed<5&&offeredFruit&&!(delivered&offeredFruit)){
                         delivered|=offeredFruit;
+                        earlyFollow=following&&fed<4;
                         ++fed;motion=Eat;ape.pose=9;
                     }
                     else{motion=Refuse;hero.pose=10;hero.tick=0;}
@@ -347,21 +389,53 @@ struct GroveVisit {
                 break;
             case Refuse:
                 if(frame>=isla::ScriptClock::cycles(3)){
-                    hero.pose=ape.pose=0;say(text,"monkeyRefuse");
+                    hero.pose=0;say(text,"monkeyRefuse");
                     motion=following?Follow:Roam;
+                    if(!following)roam(random,true);
                 }
                 break;
             case Eat:
                 // LS 203 arranca SC 43 un ciclo antes de devolver el control.
                 if(frame==isla::ScriptClock::cycles(4)){hero.pose=10;hero.tick=0;}
                 if(frame==isla::ScriptClock::cycles(7)){hero.pose=0;hero.tick=0;}
-                if(frame==isla::ScriptClock::cycles(13)){ape.pose=10;ape.tick=0;}
-                if(frame==isla::ScriptClock::cycles(34)){ape.pose=0;ape.tick=0;following=true;}
+                if(frame==isla::ScriptClock::cycles(13))ape.pose=10;
+                if(frame==isla::ScriptClock::cycles(34)){ape.pose=0;following=true;}
                 if(frame>=isla::ScriptClock::cycles(35)){motion=Follow;followTick=-1;}
                 break;
             case Follow:
                 break;
         }
+    }
+    void drawApe(Screen& s,int depth)const{
+        if(motion==Climb){
+            int cycle=climbCycle();
+            int start=cycle<6?0:cycle<17?6:cycle<28?17:28;
+            Actor climber{climbing,{ape.pos.x,ape.pos.y-elevation()},Left,{},
+                          (cycle-start)*5,climbPose()};
+            climber.render(s,0,255,depth);
+            return;
+        }
+        if(!ape.path.empty()){ape.render(s,0,255,depth);return;}
+        // El cuerpo del traje 6 cambia al comer. La segunda capa conserva
+        // su cola de siete celdas, que avanza una vez por ciclo de guion.
+        constexpr int cycle=isla::ScriptClock::cycles(1);
+        Actor rest{monkey,ape.pos,ape.facing,{},5*((ape.tick/cycle)%7)};
+        int age=ape.tick;
+        if(turnAfterRefusal>2*cycle){
+            // La acción 8 frontal mantiene la celda del cuerpo anterior.
+            // Solo cambia la cola de la capa 1 al fotograma frontal.
+            Actor previous{monkey,ape.pos,desired==Left?Right:Left,{},(age/cycle)*5,8};
+            auto body=previous.sampleLayers(monkey);
+            auto tail=Actor{monkey,ape.pos,Front,{}}.sampleLayers(monkey);
+            Point offset{};
+            for(int cell:{body[0],tail[1]})if(cell>=0)
+                s.draw(monkey.atlas,monkey.cells.at(cell).positioned(offset),ape.pos,false,255,0,depth);
+            return;
+        }
+        if(ape.pose==9)age=frame;
+        else if(ape.pose==10)age=frame-13*cycle;
+        else if(ape.pose==8&&motion==Roam&&pause)age=22*cycle-1-pause;
+        rest.render(s,0,255,depth,false,nullptr,ape.pose,0,Actor::OverlayTime::script(age));
     }
     void draw(Screen& s,const Actor& hero,const Actions& actions,const Dialogue& text)const{
         if(variant)s.tile(grove::img281,{88,0},0);
@@ -369,18 +443,9 @@ struct GroveVisit {
             auto& map=grove::scene.map;
             return map.areas.at(nearest(map,p).area).depth;
         };
-        auto drawApe=[&]{
-            if(motion==Climb){
-                int cycle=climbCycle();
-                int start=cycle<6?0:cycle<17?6:cycle<28?17:28;
-                Actor climber{climbing,{ape.pos.x,ape.pos.y-elevation()},Left,{},
-                              (cycle-start)*5,climbPose()};
-                climber.render(s,0,255,behind(ape.pos));
-            }else ape.render(s,0,255,behind(ape.pos));
-        };
-        if(ape.pos.y<=hero.pos.y)drawApe();
+        if(ape.pos.y<=hero.pos.y)drawApe(s,behind(ape.pos));
         hero.render(s,0,255,behind(hero.pos),!text.empty());
-        if(ape.pos.y>hero.pos.y)drawApe();
+        if(ape.pos.y>hero.pos.y)drawApe(s,behind(ape.pos));
         if(!text.empty())s.actorSpeech(text.current().text,hero.pos,15);
         else if(!locked()){
             static const Hotspot target{2,U"mono",{},{},{},0};

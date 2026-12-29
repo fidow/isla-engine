@@ -131,10 +131,12 @@ static void checkPartialReturn(){
     using namespace departure;
     // SC 2, SC 43, OC 279/280. La salida izquierda añade una cesión
     // antes de que SC 43 vuelva a tomar el origen en el mapa.
-    for(bool right:{false,true}){
+    for(bool right:{false,true})for(bool early:{false,true}){
         auto game=create(destinations[GroveStart]);
         auto& m=game->landing.visit;
-        m.fed=1;m.delivered=1;m.following=true;m.motion=m.Follow;
+        if(early)grant(*game,2);
+        m.fed=early?2:1;m.delivered=early?3:1;m.following=true;m.motion=m.Follow;
+        m.earlyFollow=early;
         game->hero.pos={178,106};game->hero.facing=Right;
         game->click(right?Point{304,98}:Point{25,81});
         for(int i=1;i<=(right?48:63);++i){
@@ -149,13 +151,14 @@ static void checkPartialReturn(){
             auto& m=g.landing.visit;
             CHECK(m.returning);
             return std::tuple{m.tiny.pos,m.tiny.facing,m.tiny.walkFrame,m.tiny.path,m.followTick,
-                              m.returning->resume,m.returning->wait,m.returning->origin,m.following,
+                              m.returning->resume,m.returning->wait,m.returning->origin,m.following,m.earlyFollow,
                               g.landing.atlas.caves.random};
         };
         auto restore=[&](){
             auto record=saveGame(*game);
             auto copy=loadGame(record);
             CHECK(copy&&saveGame(*copy)==record);
+            CHECK((record.find(" FIRST43 ")!=record.npos)==m.earlyFollow);
             auto at=record.find(" LS202 ");
             CHECK(at!=record.npos&&record.find(" SC43 ",at)!=record.npos);
             CHECK(!loadGame(std::string(record).replace(at+7,record.find(" SC43 ",at)-at-7,"0 13 0 0")));
@@ -175,7 +178,7 @@ static void checkPartialReturn(){
         }
         game->click({105,101});
         for(int j=0;j<210;++j)game->step();
-        CHECK(m.returning&&!m.following&&m.fed==1);
+        CHECK(m.returning&&!m.following&&m.fed==(early?2:1)&&!m.earlyFollow);
         auto copy=restore();
         for(int j=0;j<100;++j){
             CHECK(same(*game)==same(*copy));

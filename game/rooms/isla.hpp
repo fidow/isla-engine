@@ -10,6 +10,12 @@
 
 namespace lookout {
 enum class Location { LastYard=159, Altar=45, Church=78, ReturnStreet=135, ReturnHigh=134, ReturnDock=83, Jungle=2, West=3, Center=4, East=5, North=6, Plaza=12, Maze=39, Cliff=70, GhostDeck=77, Bunks=73, Hull=75, HellHall=65, Sanctuary=69, Village=25, Hut=27, Summit=11, Terrace=16, River=15, Pond=40, Fort=80, WestBeach=130, EastBeach=131, NorthBeach=132, Crack=18, Beach=20, Grove=21, Cabin=7, Hold=8, Passage=9, Galley=14, Mast=17, Deck=19, Shipyard=59, Fortune=29, House=37, Jail=31, Mansion=36, Foyer=53, Bridge=57, Gym=43, GymInside=60, EarlyChurch=178, Alley=32, HighStreet=34, Store=30, Treasure=64, Master=61, ForkTrail=218, Tent=51, Kitchen=41, Bar=28, Street=35, Ship=272, CaptainRoom=72, Cellar=74, Brig=71, Lookout=38, Chapter=96, Dock=33, Island=85, Shore=48, Clearing=52 };
+// SC 23 pide a cada objeto su verbo 90. SC 4 conserva el verbo actual
+// cuando el objeto no propone otro para el botón secundario.
+inline Verb islandVerb(int id,Verb current){
+    auto hint=objectHints.find(id);
+    return hint==objectHints.end()?current:hint->second;
+}
 inline bool mapRegion(Location l){return int(l)>=2&&int(l)<=6;}
 inline bool remoteBeach(Location l){return int(l)>=130&&int(l)<=132;}
 inline bool aboardGhost(Location l){return l==Location::Brig||l==Location::CaptainRoom||l==Location::Cellar||l==Location::GhostDeck||l==Location::Bunks||l==Location::Hull;}
@@ -319,6 +325,9 @@ struct Pole {
     Phase phase=Phase::Ground;
     int tick=0;
     bool far=false, automatic=false, returned=false, doorOpen=false;
+    // LS 204 activa la clase 8 del poste por el que se sube. Al
+    // cruzar, LS 203 conserva las clases de ambos extremos del cable.
+    bool climbedFar=false;
     Point perch()const{return far?Point{153,51}:Point{248,73};}
     bool moving()const{return phase!=Phase::Ground&&phase!=Phase::Perched;}
     bool onTop()const{return phase==Phase::Up&&tick>=ScriptClock::cycles(25);}
@@ -452,7 +461,10 @@ struct Pole {
             return false;
         }
         phase=up?Phase::Perched:Phase::Ground;
-        hero.pos=up?perch():far?Point{154,66}:Point{264,128};
+        if(far)climbedFar=up;
+        // LS 205 vuelve a activar las cajas antes de colocar al actor.
+        // El límite del suelo queda un píxel por debajo del punto solicitado.
+        hero.pos=up?perch():far?Point{154,67}:Point{264,129};
         hero.facing=up?Left:Front;
         hero.pose=hero.tick=0;
         if(up&&automatic)attach(hero);

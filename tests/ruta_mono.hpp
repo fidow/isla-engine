@@ -9,7 +9,7 @@ inline void rutaMono(Recorrido& r){
     const auto& monkey=state.visit;
     r.check(r.g.location==L::Beach&&state.gap.equipped&&state.fruit()==3,"Playa con barca y tres plátanos");
 
-    r.world(145,116,true);
+    r.key('u');r.world(145,116);
     r.wait();
     r.check(r.g.location==L::Jungle&&state.gap.rowing,"Embarcar en la playa");
     r.go(302,2,5);
@@ -19,7 +19,7 @@ inline void rutaMono(Recorrido& r){
     r.go(116,51,25);
     for(int i=0;i<4&&!tribe.west;++i)r.go(8,137,25);
     r.check(tribe.west,"Alcanzar el lado oeste de la aldea");
-    r.go(100,132,25,true);
+    r.key('p');r.go(100,132,25);
     r.check(tribe.picked&&state.fruit()==5&&state.heldFruit()==31,"Recoger los dos plátanos de la aldea");
 
     // Esperar al menú de los aldeanos antes de contestar.
@@ -29,9 +29,9 @@ inline void rutaMono(Recorrido& r){
     r.key('3');
     r.wait();
     r.check(r.g.location==L::Hut&&state.fruit()==5,"Encierro con los cinco plátanos");
-    r.go(95,128,27,true);
+    r.key('p');r.go(95,128,27);
     r.check(tribe.skull,"Recoger la calavera");
-    r.go(115,130,27,true);
+    r.key('o');r.go(115,130,27);
     r.check(tribe.hole,"Abrir la salida bajo el tablón");
     r.go(115,130,6,true);
     r.check(tribe.escaped,"Escapar de la choza");

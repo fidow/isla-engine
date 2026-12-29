@@ -153,7 +153,8 @@ class Isla:
         if alterna:
             self.paso(3, 83, 3)
             self.paso(106, 174, 130)
-            self.paso(289, 118, 130, True, espera=355)
+            # La espera genérica ya puede despedir a Herman. Observar SC 92 antes de elegir.
+            g.click(289, 118, True, after=355)
             g.wait(lambda: any(v[3] == 92 for v in g.slots()), 5200, 5)
             self.libre(130)
             self.marca("isla_playa_oeste")
@@ -231,6 +232,11 @@ class Isla:
                 g.move(x, y).step(10)
                 if g.var(109) == 2 and g.actor(2)["suit"] == 6:
                     g.click(x, y, after=95)
+                    if (g.var(144) == vez - 1 and g.var(108) == numero
+                            and (any(v[3] == 201 for v in g.slots())
+                                 or (g.var(107) == 3 and not g.actor(1)["moving"]))):
+                        # Si empezó a trepar durante el clic sigue seleccionado el mismo plátano.
+                        continue
                     break
             else:
                 self.check(False, "señalar al mono")

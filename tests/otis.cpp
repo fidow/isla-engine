@@ -29,6 +29,50 @@ static void checkHatchMask(){
     }
 }
 
+static void checkFrozenScripts(){
+    auto game=std::make_unique<Coast>();
+    auto& otis=game->prison;
+    using Escape=jail::Prison::Escape;
+    CHECK(!otis.freezesScripts());
+    otis.interact(Verb::Talk,0,game->shop);
+    while(!otis.pages.empty()){
+        CHECK(otis.freezesScripts());
+        otis.pages.advance();
+    }
+    game->shop.mintBought=true;
+    otis.interact(Verb::Give,409,game->shop);
+    while(!otis.pages.empty()){
+        CHECK(otis.freezesScripts());
+        otis.pages.advance();
+    }
+    CHECK(!otis.freezesScripts());
+    otis.hasLetter=true;
+    auto choices=otis.options(true);
+    auto news=std::find(choices.begin(),choices.end(),"news");
+    CHECK(news!=choices.end());
+    otis.select(int(news-choices.begin()),true);
+    CHECK(otis.pages.current().text==grog::lines.at("news").front()&&!otis.freezesScripts());
+    otis.pages.advance();
+    while(!otis.pages.empty()){
+        CHECK(otis.freezesScripts());
+        otis.pages.advance();
+    }
+    for(int pact:{0,2}){
+        otis.pact=pact;
+        otis.stage(Escape::Thanks);
+        CHECK(otis.freezesScripts());
+        otis.advanceEscape(game->hero,game->effects);
+        CHECK(otis.escape==(pact?Escape::Taunt:Escape::Name));
+        CHECK(otis.freezesScripts());
+        otis.pages.clear();
+    }
+    otis.stage(Escape::Rat);
+    CHECK(otis.freezesScripts());
+    otis.stage(Escape::None);
+    otis.line("lawyer");
+    CHECK(otis.freezesScripts());
+}
+
 static void checkInquiry(int branch){
     auto game=std::make_unique<Coast>();
     game->key('v');
@@ -142,6 +186,7 @@ static void responses(){
 int main(int argc,char** argv){
     if(argc==2&&std::string_view(argv[1])=="--respuesta"){responses();return 0;}
     checkHatchMask();
+    checkFrozenScripts();
     for(int branch=0;branch<3;++branch)checkInquiry(branch);
     std::cout<<"Otis LS 202 OK\n";
 }

@@ -249,8 +249,119 @@ static void vapour(){
     VERIFY(false);
 }
 
+// Estados alcanzables al usar la tinta con 843, 311 y 312.
+// La comparación de guion y texto con la partida real está en auditoria_mar_vivo.py.
+static void inkTarget(Location room,int item,int variant){
+    auto start=room==Location::GhostDeck?debug::GhostStart:room==Location::Cliff?debug::CliffStart:
+        room==Location::Maze?debug::CrossingStart:room==Location::Village?debug::MazeStart:
+        room==Location::Terrace?debug::TerraceStart:room==Location::Summit?debug::SummitStart:
+        room==Location::River?debug::RiverStart:debug::FortStart;
+    auto session=debug::create(debug::destinations[start]);
+    VERIFY(session);
+    auto& game=*session;
+    auto& land=game.landing;
+    auto& atlas=land.atlas;
+    game.location=room;
+    if(room==Location::Village){game.hero.pos={405,140};game.screen.camera=240;}
+    if(item==843)atlas.optic=variant?Atlas::Lens:Atlas::Spyglass;
+    else if(room==Location::Cliff&&variant>=2){
+        auto& nav=atlas.navigatorTalk;
+        nav.memory=nav.Met|nav.Asked;
+        nav.pleas=4;
+        nav.worn=variant==3;
+        atlas.caves.equipped=false;
+    }else if(room!=Location::GhostDeck)atlas.caves.equipped=bool(variant);
+    auto turn=[&](int goal){
+        for(int i=0;i<10&&game.cabin.page!=goal;++i)game.click({85,193});
+        VERIFY(game.cabin.page==goal);
+    };
+    turn(8);
+    game.key('u');
+    game.click({170,156});
+    VERIFY(land.selectedItem==88);
+    turn(item==843?6:item==311?3:4);
+    VERIFY(land.selectedItem==88);
+    game.click({170,item==311?193:156});
+    VERIFY(!land.selectedItem&&game.actions.selected==isla::Verb::Walk&&game.cabin.ink);
+    for(int i=0;i<36;++i)game.step();
+    std::cout<<int(room)<<" "<<item<<" "<<variant<<" "<<atlas.caves.equipped<<" "
+             <<atlas.navigatorTalk.worn<<" "<<atlas.telescope.busy();
+    // SC 109 puede estar hablando por la ruta previa al recoger o guardar
+    // el navegante. Se contrasta el estado, no la pista de otra cueva.
+    if(item!=311||room==Location::GhostDeck||variant==3){
+        auto visible=land.text;
+        while(!visible.empty()){
+            std::cout<<" 0";
+            for(char32_t c:visible.current().text)std::cout<<" "<<unsigned(c);
+            visible.advance();
+        }
+    }
+    std::cout<<"\n";
+    if(room==Location::Cliff&&variant>=2){
+        for(int i=36;i<380;++i)game.step();
+        VERIFY(!land.controlsBusy()&&game.cabin.ink);
+        std::cout<<int(room)<<" "<<item<<" "<<(variant+2)<<" "<<atlas.caves.equipped<<" "
+                 <<atlas.navigatorTalk.worn<<" "<<atlas.telescope.busy()<<"\n";
+    }
+}
+
+static void ink(){
+    using enum Location;
+    for(auto room:{Fort,River,Terrace,Summit})for(bool lens:{false,true})inkTarget(room,843,lens);
+    inkTarget(Village,311,false);
+    inkTarget(Village,312,false);
+    for(auto room:{Maze,Cliff})for(int obj:{311,312})
+        for(bool active:{false,true})inkTarget(room,obj,active);
+    for(int obj:{311,312})inkTarget(GhostDeck,obj,false);
+    for(int obj:{311,312})for(int state:{2,3})inkTarget(Cliff,obj,state);
+}
+
+// R65. Las posiciones y la cámara de partida se leen en la ruta completa.
+// La selección del destino y la marcha se hacen mediante órdenes de juego.
+static void sceneryInk(){
+    using enum Location;
+    struct Sample {int start,object;Location room;Point feet,target;int camera;};
+    for(auto sample:std::array<Sample,8>{{
+        {debug::BeachStart,272,Beach,{344,105},{224,12},184},
+        {debug::BowlStart,300,Village,{120,141},{40,70},0},
+        {debug::GuideStart,310,Village,{437,136},{350,104},240},
+        {debug::PondStart,572,Pond,{150,142},{200,20},0},
+        {debug::PondStart,584,Pond,{150,142},{160,124},0},
+        {debug::KeyBeach,18,WestBeach,{96,109},{125,113},0},
+        {debug::KeyBeach,18,EastBeach,{145,76},{125,113},0},
+        {debug::KeyBeach,18,NorthBeach,{140,81},{125,113},0}}}){
+        auto session=debug::create(debug::destinations[sample.start]);
+        VERIFY(session);
+        auto& game=*session;
+        auto& land=game.landing;
+        game.location=sample.room;
+        game.hero.pos=sample.feet;
+        game.screen.camera=sample.camera;
+        if(sample.object==18)land.atlas.dock=sample.room;
+        if(sample.object==572)land.atlas.water.flowing=false;
+        for(int i=0;i<10&&game.cabin.page!=8;++i)game.click({85,193});
+        game.key('u');game.click({170,156});
+        VERIFY(land.selectedItem==88);
+        game.click({sample.target.x-game.screen.camera,sample.target.y});
+        VERIFY(land.pending==sample.object);
+        int elapsed=0;
+        while(land.pending||!game.hero.path.empty()){game.step();VERIFY(++elapsed<360);}
+        VERIFY(game.cabin.ink&&!land.selectedItem&&game.actions.selected==isla::Verb::Walk);
+        std::cout<<int(sample.room)<<" "<<sample.object<<" "<<int(game.location)<<" "
+                 <<game.hero.pos.x<<" "<<game.hero.pos.y<<" "<<elapsed;
+        while(!land.text.empty()){
+            std::cout<<" 0";
+            for(char32_t c:land.text.current().text)std::cout<<" "<<unsigned(c);
+            land.text.advance();
+        }
+        std::cout<<"\n";
+    }
+}
+
 int main(int argc,char** argv){
     try{
+        if(argc==2&&std::string_view(argv[1])=="--tierra"){sceneryInk();return 0;}
+        if(argc==2&&std::string_view(argv[1])=="--tinta"){ink();return 0;}
         if(argc==2&&std::string_view(argv[1])=="--vapor"){vapour();return 0;}
         if(argc==2&&std::string_view(argv[1])=="--olla"){recipes();return 0;}
         idle();

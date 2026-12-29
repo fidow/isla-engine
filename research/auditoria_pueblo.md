@@ -34,12 +34,31 @@ El caso `agua` de [la ejecución completa](auditoria_vga_pueblo.py) lee la memor
 | --- | ---: | ---: | ---: | ---: |
 | 319257268 y 3468851206 | 40 | 938 | 833 | 331 |
 | 1122741477 y 3879858238 | 41 | 1.033 | 835 | 332 |
+| 2238854925 y 2862031261 | 41 | 903 | 835 | 332 |
 
-La primera entrada procede del recorrido continuo. La segunda procede de la misma ruta con pausas y reanudaciones intermedias. Se contrastan las dos modalidades desde la semilla que se acaba de leer. El motor sortea la entrada de la fauna, la revelación de la sala y un valor de SC 156 por ciclo. En la modalidad `--pulsos` de [la sonda](auditoria_pueblo.cpp), solo las esperas y los contadores de lectura reciben los intervalos observados, limitados a quince unidades como en 0412. No se inyectan posiciones, orientaciones, poses, valores de retorno del generador ni órdenes de movimiento.
+La primera entrada procede del recorrido continuo. La segunda procede de la misma ruta con pausas y reanudaciones intermedias. La tercera es la marca `entrada_42` del caso `recorrido`. Para cada partida se contrastan dos modalidades desde la semilla que se acaba de leer. El motor sortea la entrada de la fauna, la revelación de la sala y un valor de SC 156 por ciclo. En la modalidad `--pulsos` de [la sonda](auditoria_pueblo.cpp), solo las esperas y los contadores de lectura reciben los intervalos observados, limitados a quince unidades como en 0412. No se inyectan posiciones, orientaciones, poses, valores de retorno del generador ni órdenes de movimiento.
 
-**Coincide a igual reloj.** En los 12.012 estados coinciden las dos palabras del generador, posiciones, orientaciones y poses de los peces y posición y orientación del banco. También se comparan las dos marchas de los paseantes, incluida la salida. La tabla cuenta únicamente las posiciones cuya X está entre 0 y 319. La duración de cada mensaje se coteja desde 890 hasta 1.399, tanto con voz como sin ella.
+**Coincide a igual reloj.** En los 18.018 estados coinciden las dos palabras del generador, posiciones, orientaciones y poses de los peces y posición y orientación del banco. También se comparan las dos marchas de los paseantes, incluida la salida. La tabla cuenta únicamente las posiciones cuya X está entre 0 y 319. La duración de cada mensaje se coteja desde 890 hasta 1.399, tanto con voz como sin ella.
 
-**Diferencia medida de reloj.** La partida consume 40 o 41 unidades al presentar la sala. El programa limita esa espera a 15, mientras que Isla a velocidad nominal descuenta seis. En ambas partidas los paseantes entran en 899 en vez de 901 y los registros de azar difieren desde ese momento. Las esperas del banco también se acortan cuando se tarda más en presentar el texto. Esto explica los dos primeros cambios de posición de la tabla. El juego conserva su paso fijo. La modalidad de pulsos medidos se limita a la investigación.
+**Diferencia medida de reloj.** La partida consume 40 o 41 unidades al presentar la sala. El programa limita esa espera a 15, mientras que Isla a velocidad nominal descuenta seis. En las tres partidas los paseantes entran en 899 en vez de 901 y los registros de azar difieren desde ese momento. Las esperas del banco también se acortan cuando se tarda más en presentar el texto. Esto explica el primer cambio de posición de cada fila de la tabla. El juego conserva su paso fijo. La modalidad de pulsos medidos se limita a la investigación.
+
+### Reloj de la regresión del muelle
+
+[La prueba web](../tests/muelle.py) controla el tiempo que recibe SDL. Cada avance normal añade tres pasos y, durante la disolución final, los incrementos de 25 ms permiten muestrear sin perder un paso. Se conservan las comprobaciones del texto, el encuadre, los bloques, el inventario y la recarga. Esta prueba contrasta dos compilaciones de Isla.
+
+La expectativa anterior partía de 94 sorteos por la presentación del sheriff y la salida, con un margen para el menú. Faltaban la revelación al caer al agua, el arranque de la fauna y sus decisiones durante la inmersión. Además, el tiempo de captura del navegador modificaba las esperas. Al fijar las mismas entradas y pasos, [la traza nativa](../tests/pueblo.cpp) distingue dos perfiles.
+
+| Sorteos | Caída aislada | Partida con SC 156 |
+| --- | ---: | ---: |
+| Guion ambiental | 0 | 154 |
+| Sheriff | 4 | 4 |
+| Espera del menú | 15 | 14 |
+| Entrada de los peces | 29 | 26 |
+| Fauna durante 306 pasos | 62 | 82 |
+| Dos disoluciones | 180 | 180 |
+| Total | 290 | 460 |
+
+SC 156 altera la semilla con la que se elige el apellido y las rutas de los peces. La prueba comprueba las dos palabras resultantes y la fase del reloj antes y después de recargar, sin tolerancia de sorteos.
 
 ## Recorrido del programa original
 
@@ -57,6 +76,8 @@ La repetición de referencia con el núcleo y la configuración de [Partida](par
 
 ## R67
 
+**Verificado en partida.** El caso `escalera` [registra la salida](auditoria_vga_pueblo.py) al recoger el ídolo. Se ven ocho ciclos con el traje 35 en (297,128) de espaldas en LF 42 y cuatro con el traje 66 en (242,152) hacia la izquierda en LF 83. En los doce ciclos se observa la pose 6, con SC 156 suspendido en estado 130. Se vuelve al traje 1 en (245,121).
+
 **Limitación del soporte.** La copia montada localmente permite el trayecto con los recursos presentes. [El cotejo de las ramas](fidelidad/cierre-pueblo.md#r67) sigue siendo el contraste de la petición de cambio de disco. La ruta continua carece de unidad física y de retirada de disquete.
 
 ## R107
@@ -72,7 +93,7 @@ La repetición de referencia con el núcleo y la configuración de [Partida](par
 | Sin promesa | 204 | 6 | 1, 1, 0, 1 |
 | Con promesa | 347 | 11 | 1, 1, 1, 1 |
 
-La segunda rama añade la burla, la protesta y la confianza en la palabra de Otis. Se mantiene la diferencia de [las ramas de Isla](../tests/grog.py) con Guybrush, la rata y Otis en ejecución. La prueba observa los valores del bit 532 antes y después de ambas fugas. No generaliza esa observación a escrituras indirectas de otros guiones.
+La primera rama continúa con LS 208 hasta sumar 653 muestras y 16 mensajes, con Guybrush en (125,136) al final. La segunda añade la burla, la protesta y la confianza en la palabra de Otis y termina en (128,127). Se mantiene la diferencia de [las ramas de Isla](../tests/grog.py) con Guybrush, la rata y Otis en ejecución. La prueba observa los valores del bit 532 antes y después de ambas fugas. No generaliza esa observación a escrituras indirectas de otros guiones.
 
 ## R147
 
@@ -98,6 +119,8 @@ No se atribuye al motor la fase eléctrica exacta del barrido de paleta. Las hue
 **Medido de forma continua en el original.** Desde las marcas de entrada en el despacho hasta el retorno a control o elección, la [ruta sin saltos](ruta_vga_otis.py) registra acción, texto y señal de salida juntos. El primer robo abarca 11.796 cuadros y 8.078.692 muestras estéreo. El segundo, con lima, abarca 7.646 cuadros y 5.236.494 muestras estéreo. LS 208 se observa en las ranuras 5, 6 y 7 sin forzar la terminación de los efectos. [El contraste de poses y órdenes](fidelidad/despacho.md) mantiene aisladas las llamadas para comparar sus operandos con Isla. Una pose sustituida en el mismo ciclo sigue sin tener un fotograma independiente. Los extremos del PCM acreditan la actividad de la mezcla, sin distinguir por sí solos cada instrumento.
 
 ## R187
+
+**Coincide con la partida.** El caso `iglesia` registra 1.810 cuadros en LF 78 con el tema 103, SC 156 en la ranura 2 y LS 200 en la 3. Desde las palabras 1754696327 y 3160664219 y la máscara 87, [la sonda de luces](auditoria_pueblo.cpp) adelanta un sorteo ambiental antes de los ocho de los objetos 829 a 836. Los 240 estados siguientes del generador y las 240 máscaras coinciden. Al invertir el orden de los guiones, 176 máscaras cambian.
 
 **Limitación de audio.** La ejecución usa el perfil AdLib. Para los caminos de altavoz y puerto C0h se conserva [la medida del controlador](fidelidad/cierre-pueblo.md#r187). Esta captura carece de una salida separada de esos dispositivos.
 
@@ -137,6 +160,8 @@ python -B -X utf8 $sonda recorrido build/partidas/fin_tesoro_mapa.estado
 python -B -X utf8 $sonda perros "$ruta/perros.estado"
 python -B -X utf8 $sonda esfera "$ruta/pollo.estado"
 python -B -X utf8 $sonda agua "$ruta/entrada_42.estado" --sonda "$build/auditoria_pueblo.exe"
+python -B -X utf8 $sonda escalera "$ruta/agua.estado"
+python -B -X utf8 $sonda iglesia build/partidas/continuo_alterna.estado --sonda "$build/auditoria_pueblo.exe"
 python -B -X utf8 $sonda pacto "$ruta/fin_inmersion.estado"
 python -B -X utf8 $sonda sheriff build/partidas/fin_tesoro_mapa.estado
 python -B -X utf8 $sonda primera build/partidas/continuo_alterna.estado

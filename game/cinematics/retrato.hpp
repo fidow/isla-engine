@@ -10,24 +10,28 @@ struct PortraitLights {
     static constexpr int cycle=Clock::cycles(1);
     static constexpr int eyelids=2*cycle+Clock::delay(20);
     isla::ScriptRandom roll;
-    int age=0,hold=0,period=0,base=2;
-    bool white=false;
+    int age=-1,pause=0,base=2;
+    bool white=false,dim=false;
+    bool lit()const{return age>=0&&!dim;}
     mutable std::array<Color,256> palette{};
-    int random(int n){
-        return roll(n+1);
-    }
-    void step(bool visible){
-        if(!visible){age=period=0;return;}
-        if(++age>=period){
-            age=0;base=2+random(1);white=random(1)!=0;
-            // LS 202 espera la salida de LS 200 antes del retardo variable.
-            hold=Clock::cycles(3)+Clock::delay(random(20));
-            period=hold+Clock::delay(30+random(30));
+    void step(bool visible){step(visible,roll);}
+    void step(bool visible,isla::ScriptRandom& draw,int elapsed=Clock::normal){
+        if(!visible){age=-1;return;}
+        // LS 200 lee los dos colores separados por dos breakHere. LS 202
+        // sortea cada pausa al comenzar, intercalada con SC 159 y 160.
+        if(age>=0){
+            ++age;
+            if(age%cycle||age==cycle)return;
+            if(age==2*cycle){white=draw(2)!=0;return;}
+            if(age==3*cycle){pause=draw(21);return;}
+            if((pause-=elapsed)>=0)return;
+            if(!dim){dim=true;pause=30+draw(31);return;}
         }
+        age=0;base=2+draw(2);white=dim=false;
     }
     const Color* colors(const Color* original)const{
         std::copy_n(original,256,palette.begin());
-        if(age<hold){
+        if(lit()){
             int index=age<cycle?base:age<2*cycle||!white?base+8:15;
             palette[10]=palette[3]=palette[11]=original[index];
         }else{

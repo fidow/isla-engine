@@ -69,8 +69,10 @@ static void rutaIdolo(Recorrido& r){
     auto cash=g.purse.balance;
     walk(290,110,true);
     until([&]{return !g.shop.options(g.purse).empty();},"Hablar con el tendero");
-    r.check(g.shop.options(g.purse).front()==lookout::store::Cue::mintOffer,"Pedir las mentas");
-    r.key('1');r.run(900);
+    auto offers=g.shop.options(g.purse);
+    auto mint=std::find(offers.begin(),offers.end(),lookout::store::Cue::mintOffer);
+    r.check(mint!=offers.end(),"Pedir las mentas");
+    r.key(char('1'+(mint-offers.begin())));r.run(900);
     r.check(g.shop.mintBought&&g.purse.balance==cash-1,"Pagar un doblón por las mentas");
     auto more=g.shop.options(g.purse);
     r.check(!more.empty()&&more.back()==lookout::store::Cue::browse,"Volver al menú tras las mentas");

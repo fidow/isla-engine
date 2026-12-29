@@ -78,11 +78,8 @@ def compare(exe):
     require(len(expected) == 184, len(expected))
     for frame, line in zip(expected, rows, strict=True):
         result = tuple(map(int, line.split()))
-        # El rechazo termina en print, antes de reactivar el paseo del mono.
-        if frame[6]:
-            require(frame[:3]+frame[4:] == result[:3]+result[4:], (frame, result))
-        else:
-            require(frame == result, (frame, result))
+        # En print todavía permanece la pose 8 de LS 204.
+        require(frame == result, (frame, result))
     print('OK 184 muestras de LS 202 y 203, brújula y cinco plátanos')
 
 

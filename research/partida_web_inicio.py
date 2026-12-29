@@ -128,8 +128,7 @@ def run(g, exe):
     scenes[38] = engine(exe, phases)
     checks = {room: compare(room, seq, scenes[room]) for room, seq in source.items()}
     y, x = slice(64, 97), slice(122, 147)
-    hashes = [fnv(palette(38)[np.frombuffer(raw, np.uint8).reshape((144, 320))][y, x])
-              for _, _, raw, _ in first[:4]]
+    hashes = [fnv(shown[y, x]) for _, _, _, shown in first[:4]]
     return {
         "nucleo": g.digest, "perfil": g.config,
         "transiciones": changes, "primer_paso": [a, b],
@@ -158,12 +157,12 @@ def main():
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(path)
     errors = [
-        (room, row["fotograma"], row["pagina"], row["salida"])
+        (room, row["fotograma"], row["pagina"], row["salida"], row["panel"])
         for room, state in report["salas"].items() for row in state["lecturas"]
-        if row["pagina"][0] and row["salida"][0]
+        if (row["pagina"][0] and row["salida"][0]) or (room in (38, 96) and row["panel"][0])
     ]
     if errors:
-        raise AssertionError(("Diferencias en las dos lecturas del original", errors[:10]))
+        raise AssertionError(("Diferencias en el escenario o el panel de la presentación", errors[:10]))
 
 
 if __name__ == "__main__":

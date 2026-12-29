@@ -2,17 +2,16 @@
 from itertools import groupby
 
 if __package__:
-    from .ruta_vga_otis import calle, mapa, muelle, sala
+    from .ruta_vga_otis import calle, mapa, muelle, pasar_a_alta, sala
 else:
-    from ruta_vga_otis import calle, mapa, muelle, sala
+    from ruta_vga_otis import calle, mapa, muelle, pasar_a_alta, sala
 
 
 def pagare(g, marca):
     sala(g, 85)
     g.click(67, 126, after=2100)
     calle(g)
-    g.world(164, 74, after=910)
-    sala(g, 34)
+    pasar_a_alta(g)
     if g.b(0x456a+447) == 15:
         g.key('o', after=21)
         g.world(671, 107, after=482)

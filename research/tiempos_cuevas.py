@@ -287,12 +287,11 @@ def crew_routes():
             age = cycle - enter[pc]
             if age < 0:
                 row.extend(hidden)
-            elif age == 0:
-                row.extend((*door, 2))
             else:
-                x, y, facing = path[min(age, len(path))-1][:3]
+                # B81C se ejecuta en el mismo ciclo de la orden.
+                x, y, facing = path[min(age+1, len(path))-1][:3]
                 row.extend((x, y, 1 if cycle >= enter[turn] else facing))
-        yield (*row, *hidden, 124, 98, 0)
+        yield (*row, *hidden, 124, 98, 2 if cycle < enter[0x39] else 0)
 
     places.append((158, 99))
     speakers = (5, 4, 8, 6)
@@ -314,10 +313,10 @@ def crew_routes():
                 if pc not in finish or cycle >= finish[remove] or (i == 3 and cycle < finish[pc]):
                     row.extend(hidden)
                 else:
-                    age = cycle - finish[pc]
+                    age = cycle + 1 - finish[pc]
                     row.extend((*places[i], int(i != 3)) if age <= 0 else
                                leave[i][min(age, len(leave[i]))-1][:3])
-            age = cycle - finish[0x44c]
+            age = cycle + 1 - finish[0x44c]
             facing = 2 if cycle >= finish[0x444] else 0
             row.extend((124, 98, facing) if age <= 0 else hero[age-1][:3])
             yield tuple(row)
@@ -333,7 +332,13 @@ def cliff_routes():
         ((87, 98), (2, 122), 0, 0),
     ]
     for start, end, face, arrival in ranges:
-        for frame in cliff_route(start, end, face, arrival):
+        if start == (158, 99):
+            # LS 201 mantiene las clases 150 y 148 de Bob durante LS 205.
+            machine = prepare(*start, face, 70, 255, direct=True)
+            frames = order(machine, *end, arrival=arrival)
+        else:
+            frames = cliff_route(start, end, face, arrival)
+        for frame in frames:
             yield frame[:3]
 
 

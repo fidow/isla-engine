@@ -78,8 +78,19 @@ class Log:
         self.record(g, "texto", g.speech)
 
 
+def control_f5(g):
+    # La captura del estado de ejecución se hace antes de entrar al menú.
+    # Comprobar de nuevo el cursor en el instante de la lectura de F5.
+    for _ in range(120):
+        estado = dict(g.status(), owned=g.owned(), money=g.var(194))
+        if estado["control"] == (1, 1) and not estado["hero"]["moving"]:
+            return estado
+        g.step(3)
+    raise TimeoutError(estado)
+
+
 def recarga(g, index, name):
-    before = dict(g.status(), owned=g.owned(), money=g.var(194))
+    before = control_f5(g)
     save = guardado_vga.grabar(g, index)
     # Cambiar de posición antes de cargar permite detectar una carga sin efecto.
     x, y = {85: (107, 85), 25: (48, 135), 70: (120, 117)}[before["room"]]
@@ -92,7 +103,7 @@ def recarga(g, index, name):
     ):
         raise AssertionError(("Control negativo de movimiento", name, different))
     guardado_vga.cargar(g, index)
-    after = dict(g.status(), owned=g.owned(), money=g.var(194))
+    after = control_f5(g)
     result = dict(
         marca=name,
         ranura=index,

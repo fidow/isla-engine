@@ -125,6 +125,7 @@ with sync_playwright() as pw:
     tap(21,77)
     high=view('alta',6200)
     assert crop(high,(10,30,260,90))!=crop(free,(10,30,260,90))
+    key('o')
     tap(64,92)
     view('puerta',5000)
     tap(160,94)

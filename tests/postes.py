@@ -189,7 +189,7 @@ with sync_playwright() as pw:
     check(153,51,1,1)
     cable_audio()
     look(155,62)
-    check(153,51,1,1,facing=2)
+    check(153,51,1,1,facing=1)
     click(132,55)
     check(153,51,1,1)
     far_save=page.evaluate("localStorage.getItem('isla.coast.save')")

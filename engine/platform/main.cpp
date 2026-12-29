@@ -132,7 +132,7 @@ struct Application {
         endBand();
         if(presenting())finishIntro();
         if(debug.open||preview.active())return;
-        auto saved=lookout::loadGame(debug.active()?debug.slot:isla::storage::read());
+        auto saved=lookout::loadPlayerGame(debug.active()?debug.slot:isla::storage::read());
         if(!saved){notify(U"No hay partida válida.");return;}
         scene=std::move(saved);
         paused=false;

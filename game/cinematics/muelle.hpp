@@ -37,7 +37,14 @@ struct PierMusic {
     static constexpr int poll=isla::ScriptClock::cycles(1);
     static constexpr int loopAt=(endingMusic.length*30+endingMusic.rate*poll-1)/(endingMusic.rate*poll)*poll;
     int tick=-1;
-    void step(){if(tick>=0&&tick<loopAt)++tick;}
+    static constexpr int maxTick=1000000000;
+    void step(){if(tick>=0&&tick<maxTick)++tick;}
+    static long long offset(int elapsed){
+        if(elapsed<0)return -1;
+        // El silencio de arranque solo sucede una vez en cada partitura.
+        // Synth conserva la fase del bucle a partir del tiempo absoluto.
+        return 1LL*(elapsed<loopAt?elapsed:elapsed-loopAt)*(audio::sampleRate/30);
+    }
     const audio::Score* score()const{
         if(tick<0)return nullptr;
         return tick<loopAt?&endingMusic:&creditsMusic;
@@ -288,7 +295,7 @@ struct Fall {
         if(phase==Ask||phase==Drowned)return;
         if(phase==Oath)player.pose=0;
         // LS 203, 070D–071E. Solo la variante 5 salta directamente al bucle.
-        if(phase==Oath&&fromWater)theme.tick=PierMusic::loopAt;
+        if(phase==Oath&&fromWater&&theme.tick<PierMusic::loopAt)theme.tick=PierMusic::loopAt;
         // LS 217, 032C. Saltar antes de SC 141 omite la llamada y las excusas.
         if(phase==Approach||phase==Door)phase=Reply;
         // SC 62, 01A6 y 0224. La primera omisión conserva el lanzamiento.

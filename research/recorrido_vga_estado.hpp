@@ -62,7 +62,8 @@ struct InspectorRecorridoVga {
         return id==-1?0:original(g,id);
     }
     static auto slots(const Game& g){
-        if(!g.onIsland()||(g.islandList&&g.islandInventory()))return g.inventorySlots();
+        if(!g.onIsland()||(g.islandList&&g.islandInventory())||
+           (weddingRoom(g.location)&&g.landing.atlas.wedding.finale.active()))return g.inventorySlots();
         Game::Slots visible;
         if(mapRegion(g.location))return visible;
         auto bag=g.islandBag();
@@ -96,8 +97,12 @@ struct InspectorRecorridoVga {
         auto add=[&](int id){if(id)out<<comma()<<id;};
         if(g.onIsland()){
             if(weddingRoom(g.location)){
-                if(g.purse.balance)add(497);
-                if(g.landing.atlas.home.bottle||g.landing.atlas.wedding.finale.beer)add(783);
+                if(g.landing.atlas.wedding.finale.active()){
+                    for(const auto& entry:g.inventorySlots())add(entry.id);
+                }else{
+                    if(g.purse.balance)add(497);
+                    if(g.landing.atlas.home.bottle)add(783);
+                }
             }else for(const auto& entry:g.islandEntries())add(entry.id);
         }else if(g.aboard()){
             for(const auto& entry:g.packedCargo())add(entry.id);

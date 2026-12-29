@@ -116,7 +116,7 @@ static void bob(){
 
 static bool bobMenu(){
     RootReturn r;
-    Actor h{guybrush,{110,96},Right};
+    Actor h{guybrush,RootReturn::atBob,Right};
     Location room=Location::Cliff;
     Dialogue d;
     isla::ScriptRandom rng;
@@ -154,7 +154,7 @@ static void bobReaction(){
     Dialogue d;
     isla::ScriptRandom rng;
     auto cells=[](const Costume& suit,RootReturn::Pose p){
-        Actor actor{suit,{0,0},Right};
+        Actor actor{suit,{0,0},&suit==&sailor?Left:Right};
         auto time=Actor::OverlayTime::script(p.age);
         for(int cell:actor.sampleLayers(suit,0,false,p.action,0,{},true,time))
             if(cell>=0)std::cout<<cell<<' ';
@@ -162,7 +162,7 @@ static void bobReaction(){
     };
     for(bool repeated:{false,true}){
         RootReturn r;
-        Actor h{guybrush,{110,96},Right};
+        Actor h{guybrush,RootReturn::atBob,Right};
         r.start(r.Greeting);r.warned=repeated;
         r.choose(1,d);d.advance();
         while(!d.empty()){
@@ -173,7 +173,7 @@ static void bobReaction(){
     }
     for(bool protests:{false,true})for(bool herman:{false,true}){
         RootReturn r;
-        Actor h{guybrush,{110,96},Right};
+        Actor h{guybrush,RootReturn::atBob,Right};
         r.church=true;r.protests=protests;r.withHerman=herman;r.start(r.Farewell);
         auto walk=[&](auto phase){
             for(int t=1;t<=90&&r.phase==phase;++t){
@@ -232,9 +232,13 @@ static void cliffRoutes(){
         }
     };
     r.arrive(false);run(r.approach,r.herman);
-    r.turnBack();run(r.approach,r.herman);run(r.follow,r.bob);
-    r.arrive(true);run(r.approach,r.herman);
+    r.turnBack();run(r.approach,r.herman);
     auto h=Actor{guybrush,{87,98},Left};
+    for(int count=0;(!r.bob.path.empty()||r.follow.turnTicks)&&count<80;++count){
+        r.move(h);
+        std::cout<<r.bob.pos.x<<' '<<r.bob.pos.y<<' '<<r.bob.facing<<'\n';
+    }
+    r.arrive(true);run(r.approach,r.herman);
     r.player.reset(h,cliff::scene);r.player.go(h,cliff::scene,r.exit(),Left);run(r.player,h);
 }
 

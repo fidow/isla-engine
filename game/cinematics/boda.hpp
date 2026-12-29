@@ -340,7 +340,7 @@ struct Wedding {
         p.x+=camera;
         auto o=hit(l,p);
         pending=o?o->id:0;
-        order=right&&pending==447&&!door?Verb::Open:actions.selected;
+        order=right&&pending==447?(door?Verb::Close:Verb::Open):actions.selected;
         actions.selected=Verb::Walk;
         // OC 783 invierte los operandos para pasar la botella a OC 116.
         sprayGuest=order==Verb::Use&&item==783&&pending==116;
@@ -356,20 +356,21 @@ struct Wedding {
         l=next;h.pos=nearest(findRoom(int(l))->map,pos).point;
         h.path.clear();h.pose=0;h.facing=face;start(Free);
     }
-    void step(Actor& h,L& l,Dialogue& d){
+    void step(Actor& h,L& l,Dialogue& d){step(h,l,d,lights.ceremony);}
+    void step(Actor& h,L& l,Dialogue& d,isla::ScriptRandom& random){
         if(l==L::Church){
-            lights.step();
+            lights.step(random);
             guestExit.step((phase==Ceremony&&d.empty())||phase==Objection);
         }
         if(finale.active()){
-            finale.step(d);
+            finale.step(d,random);
             if(finale.stage>=Finale::Crash&&l!=L::LastYard){
                 enter(h,l,L::LastYard,{297,106},Left);
             }
             return;
         }
         if(phase>=Escape&&phase<=Chase){escape(h,d);return;}
-        if(!d.empty()&&phase!=Stop&&phase!=ApproachGuest)return;
+        if(!d.empty()&&phase!=Stop&&phase!=ApproachGuest&&!(phase==Free&&pending==459))return;
         ++tick;
         switch(phase){
         case Free:break;
@@ -463,7 +464,7 @@ struct Wedding {
             // LS 212 cancela la frase al cruzar el límite, incluso con la botella.
             bool direct=pending==116&&sprayGuest&&h.pos==street::approach116;
             sprayGuest=false;
-            h.path.clear();h.facing=Left;
+            h.path.clear();h.facing=Left;d.clear();
             if(direct){start(StreetExit);return;}
             h.walk(street::scene.map,street::approach116);
             start(ApproachGuest);say(d,"guest0013",9);return;
@@ -478,16 +479,21 @@ struct Wedding {
         if(id==863){
             if(!pierClear){start(Stop);h.facing=Left;}
             else {
-                enter(h,l,L::ReturnStreet,{437,107},Left);
-                h.walk(street::scene.map,{413,131});
+                // OC 863 entra por el arco 458 sin dar otra orden de marcha.
+                enter(h,l,L::ReturnStreet,{437,108},Front);
             }
-        }else if(id==458)say(d,"back0021");
+        }else if(id==458){
+            // La vuelta por el arco se interrumpe con doSentence(10,459,0).
+            say(d,"back0021");
+            pending=459;order=Verb::Walk;h.walk(street::scene.map,street::approach459);
+        }
         else if(id==452)say(d,"shop0047");
         else if(id==459){streetClear=true;start(Arch);}
         else if(id==447){
+            h.facing=Back;
             if(order==Verb::Close)door=false;
-            else if(order==Verb::Open||(!door&&order==Verb::Walk))door=true;
-            else if(order==Verb::Walk){
+            else if(order==Verb::Open)door=true;
+            else if(order==Verb::Walk&&door){
                 enter(h,l,L::Church,church::approach819,Right);
                 h.walk(church::scene.map,{145,142});start(ChurchEntry);
             }

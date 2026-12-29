@@ -16,7 +16,8 @@ struct Finale {
         Aerial, Fireworks, Reunion, Portrait, Offer, StanCut, Worry, HermanCut, Lesson, LastWords, Credits, Complete };
     Stage stage=Inactive;
     int tick=0,used=0,card=0,musicTick=-1;
-    bool beer=false,selected=false,repeated=false,crewStranded=false;
+    bool beer=false,repeated=false,crewStranded=false;
+    int selected=0;
     Verb verb=Verb::Walk;
     bool active()const{return stage!=Inactive;}
     bool menu()const{return stage>=Retort&&stage<=Mercy;}
@@ -39,7 +40,7 @@ struct Finale {
             (tick-SkyShow::cycle)%SkyShow::captionLoop<SkyShow::caption;
     }
     void start(Stage next){
-        stage=next;tick=0;selected=false;verb=Verb::Walk;
+        stage=next;tick=0;selected=0;verb=Verb::Walk;
         if(next==Spray)shoutAt=0;
         if(next==Map)for(auto& pose:mapPoses)pose=roll(3)?6:7;
         if(next==Retry)flight=MapFlight::route(venue(site).map,venue(destination).map);
@@ -245,10 +246,48 @@ struct Finale {
         default:break;
         }
     }
-    void key(char code,Dialogue& d){
+    // SC 130, 001C retira la botella 783 durante el primer ciclo del mapa.
+    // La cerveza 907 es un objeto distinto. Si no quedan monedas ocupa la primera fila.
+    std::vector<InventorySlot> inventory(const Screen& screen,const Purse& purse)const{
+        std::vector<InventorySlot> result;
+        auto add=[&](int id,std::u32string label){
+            int end=176+screen.textWidth(label),y=152+8*int(result.size());
+            result.push_back({id,std::move(label),{176,y},end,8});
+        };
+        if(purse.balance)add(497,purse.name());
+        if(stage<Map||(stage==Map&&tick<cycle))add(783,U"botella mágica de seltz");
+        else if(beer)add(907,U"cerveza de raíz");
+        return result;
+    }
+    void inspect(int id,Dialogue& d,const Purse& purse){
+        if(!selected&&(id==497||id==907)&&(verb==Verb::Use||verb==Verb::Give)){
+            selected=id;return;
+        }
+        auto reply=[&](const char* key){d.say(Voice::Player,replies::lines.at(key).front());};
+        if(selected){
+            if(selected!=id)reply("other");
+        }else if(verb==Verb::Look){
+            if(id==497)d.say(Voice::Player,purse.look());
+            else if(id==907)say(d,"beer003C",0);
+            else reply("look");
+        }else if(verb==Verb::Take){
+            if(id!=907)reply("take");
+        }else if(verb==Verb::Push||verb==Verb::Pull)reply("move");
+        else if(verb==Verb::Open)reply("open");
+        else if(verb!=Verb::Walk)reply("other");
+        verb=Verb::Walk;selected=0;
+    }
+    void key(char code,Dialogue& d,const Screen& screen,const Purse& purse){
         if(prompt()&&code>='1'&&code<='6')choose(code-'1',d);
         else if(stage==Trapped)start(Rising);
-        else if(stage==Ready)for(auto& b:verbs)if(b.key==code){verb=b.verb;selected=false;}
+        else if(stage==Ready){
+            if(code=='1'||code=='2'){
+                auto slots=inventory(screen,purse);
+                if(int(slots.size())>code-'1')inspect(slots[code-'1'].id,d,purse);
+                return;
+            }
+            for(auto& b:verbs)if(b.key==code){verb=b.verb;selected=0;}
+        }
     }
     bool coinsTaken=false;
     const Hotspot* targetAt(Point p)const{
@@ -264,7 +303,7 @@ struct Finale {
         }
         return nullptr;
     }
-    void click(Point p,bool secondary,const Screen& screen,Dialogue& d,Purse& purse){
+    void click(Point p,bool /*secondary*/,const Screen& screen,Dialogue& d,Purse& purse){
         if(!d.empty()){d.advance();return;}
         if(stage==Credits){nextCard();return;}
         if(stage==Offer||stage==Lesson){
@@ -276,41 +315,64 @@ struct Finale {
         }
         if(stage==Trapped){start(Rising);return;}
         if(stage!=Ready||p.x<0)return;
-        if(int b=Actions::hit(p);b>=0){verb=verbs[b].verb;selected=false;return;}
+        if(int b=Actions::hit(p);b>=0){verb=verbs[b].verb;selected=0;return;}
         if(p.y>=144){
-            if(beer&&p.x>=157&&p.y>=153&&p.y<164){selected=true;verb=Verb::Use;}
+            for(auto& slot:inventory(screen,purse))
+                if(slot.contains(p)){inspect(slot.id,d,purse);break;}
             return;
         }
         auto& here=venue(site);
         auto* obj=targetAt(p);
         if(obj&&(obj->id==926||obj->id==927)){
             // SC 122 interrumpe la orden si hay que caminar hasta los doblones.
-            if(verb==Verb::Take||secondary){
-                if(obj->approach!=here.hero)retry();
-                else if(purse.balance<=32765){purse.change(2,0);coinsTaken=true;}
-            }else if(verb==Verb::Walk)retry();
+            if(obj->approach!=here.hero)retry();
+            else if(verb==Verb::Take){
+                if(purse.balance<=32765){purse.change(2,0);coinsTaken=true;}
+            }else {inspect(obj->id,d,purse);return;}
         }else if(obj&&obj->id==907){
-            if(verb==Verb::Look)say(d,"beer003C",0);
-            else if(secondary||verb==Verb::Take||verb==Verb::Use)beer=true;
-            else retry();
+            if(verb==Verb::Take)beer=true;
+            else{
+                // OC 907 admite Usar antes de recogerla. La segunda
+                // pulsación recoge la botella antes de ejecutar la frase.
+                if(selected&&verb==Verb::Use)beer=true;
+                inspect(907,d,purse);
+                return;
+            }
         }else if(obj){
-            if(beer&&(selected||secondary)){start(Spray);return;}
+            // OC 924, 935, 936 y 939 exigen el operando 907.
+            if(verb==Verb::Use&&selected==907){beer=true;start(Spray);return;}
+            if(verb==Verb::Talk||verb==Verb::Give)return;
             if(verb==Verb::Look)say(d,here.description,0);
-            else if(verb==Verb::Walk)retry();
+            else if(verb==Verb::Use)d.say(Voice::Player,replies::lines.at("other").front());
+            else {inspect(obj->id,d,purse);return;}
         }else if(verb==Verb::Walk)retry();
-        verb=Verb::Walk;selected=false;
+        verb=Verb::Walk;selected=0;
     }
     SkyShow sky;
-    void step(Dialogue& d){
+    void step(Dialogue& d){step(d,sky.drawRandom);}
+    void step(Dialogue& d,isla::ScriptRandom& random){
         advanceStory(d);
+        updateSky(random);
+        if(stage==Spray&&shoutAt&&tick==fizzAt()+Clock::cycles(11))sky.sound=20;
+        if(stage==Aerial&&tick==SkyShow::boom)sky.sound=20;
+    }
+    void updateSky(isla::ScriptRandom& random,int elapsed=Clock::normal){
         auto mode=SkyShow::Quiet;
         if(stage==Fireworks)mode=tick<SkyShow::variable?SkyShow::Opening:SkyShow::Visible;
         else if((stage==Reunion&&tick>=cycle)||stage==StanCut)mode=SkyShow::Offscreen;
         else if(stage>=Portrait&&stage<Credits&&stage!=HermanCut)mode=SkyShow::Visible;
-        lights.step(mode==SkyShow::Visible&&stage!=Fireworks);
-        sky.update(mode,tick);
-        if(stage==Spray&&shoutAt&&tick==fizzAt()+Clock::cycles(11))sky.sound=20;
-        if(stage==Aerial&&tick==SkyShow::boom)sky.sound=20;
+        // SC 127 congela a SC 159 si sigue activo. Si SC 160 ya esperaba
+        // el próximo estallido, sigue generando figuras en la sala vacía.
+        else if(stage>=Credits&&(sky.mode==SkyShow::Hidden||
+                 (sky.mode==SkyShow::Visible&&!sky.pose)))mode=SkyShow::Hidden;
+        bool portrait=mode==SkyShow::Visible&&stage!=Fireworks;
+        // EN 89 inicia LS 202 antes de SC 135. Una vez en marcha la
+        // ranura 3 de SC 160 precede a la 4 de LS 202 en cada ciclo.
+        bool entering=portrait&&sky.mode!=mode;
+        if(entering)lights.step(true,random,elapsed);
+        sky.update(mode,tick,random,elapsed);
+        if(!entering)lights.step(portrait,random,elapsed);
+        if(mode==SkyShow::Hidden)sky.sound=0;
     }
     void advanceStory(Dialogue& d){
         if(musicTick<0){
@@ -571,7 +633,6 @@ struct Finale {
             if(stage==Ready&&d.empty()){
                 Actions controls=a;controls.selected=verb;
                 controls.draw(s,targetAt(a.cursor));
-                if(beer)s.label(U"cerveza de raíz",{157,153},selected?14:11);
             }
         }else if(stage==Spray||stage==Replay){
             sprayHero().render(s,0,255,false);

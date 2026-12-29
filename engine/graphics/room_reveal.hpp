@@ -31,7 +31,9 @@ struct RoomIris {
 // la ventana de juego consumen una pasada sin pintar el panel inferior.
 struct RoomReveal {
     enum class Style { Direct, Dissolve };
-    static constexpr int columns=40,rows=50,passesPerStep=5;
+    // EAFE no hace esperas. A 2750 ciclos, las cuatro entradas de
+    // referencia duran 6–9 refrescos a 70 Hz, unos tres pasos a 30 Hz.
+    static constexpr int columns=40,rows=50,steps=3,passesPerStep=(rows+steps-1)/steps;
     Style next=Style::Direct;
     int passes=rows;
     std::array<Byte,columns> offset{};

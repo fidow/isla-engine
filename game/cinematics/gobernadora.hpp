@@ -82,6 +82,10 @@ struct Meeting {
     }
     int explanation(int index)const{return index==3&&!knowsIdol?4:index;}
     bool active()const{return phase!=Idle;}
+    // LS 212 mantiene activa la ranura de SC 156 durante el menú, la
+    // respuesta de Guybrush y la risa de Fester. En 0508 ya ha entrado
+    // Elaine y continúa la suspensión hasta el cambio a LF 23.
+    bool freezesScripts()const{return phase==Pursuit||(phase==Defence&&visibleLady);}
     bool waiting()const{return active()&&!blink&&!pause&&after==AfterLine::None&&script.empty()&&pages.empty()&&(phase==Question||phase==Portrait);}
     std::vector<std::u32string> options()const{
         std::vector<std::u32string> labels;

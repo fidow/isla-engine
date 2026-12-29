@@ -6,13 +6,14 @@ namespace lookout::departure {
 struct GhostVisit {
     using L=Location;
     using Clock=isla::ScriptClock;
-    enum Phase { Free, Board, Cross, Seen, Excuse, Reply, Flee, Squeak, Approach, Inspect, Pause, Away, Resume };
+    enum Phase { Free, Board, Wear, Reveal, Cross, Seen, Excuse, Reply, Flee, Squeak, Approach, Inspect, Pause, Away, Resume };
     Phase phase=Free;
     bool caught=false,open=false,dog=false,drunk=false;
     int clock=0,flash=0;
     GhostShimmer shimmer;
     bool squeaked=false,oiled=false,rightOpen=false;
     bool busy()const{return phase!=Free;}
+    bool hidesPanel(L room)const{return busy()&&!(room==L::Cliff&&phase==Wear);}
     bool quiet()const{return phase>=Seen&&phase<=Flee;}
     bool patrolling()const{return phase>=Squeak;}
     bool ajar()const{return phase>=Squeak&&phase<=Pause;}
@@ -68,6 +69,32 @@ struct GhostVisit {
         if(phase!=Excuse||i<0||i>3)return;
         VillageVisit::say(d,"ghostIntro",0,i+1);phase=Reply;
     }
+    // SC 75, 0023–0047. El primer ciclo incluye la carga de sala en la copia.
+    static constexpr int pull=Clock::delay(45),lift=pull+Clock::delay(45),
+                         turn=lift+Clock::delay(15),stand=turn+Clock::delay(45),
+                         aboard=stand+Clock::delay(60);
+    static constexpr int effectTime=Clock::cycles(20);
+    void finishWear(L room,bool& worn,Dialogue& d){
+        clock=flash=0;
+        if(room==L::GhostDeck){
+            // SC 75 sigue congelado hasta el siguiente ciclo, cuando inicia SC 69.
+            phase=Reveal;
+        }else{
+            phase=Free;worn=true;
+            d.sayInterruptible(Voice::Player,lines.at("ghostWear").at(1));
+        }
+    }
+    void wear(Actor& h,L room,bool& worn,Dialogue& d){
+        // SC 138. El actor 12 usa el traje 51 un píxel por debajo del protagonista.
+        // Si las dos zonas difieren se omiten las veinte cesiones de 0061–0074.
+        auto& m=room==L::GhostDeck?ghostDeck::scene.map:cliff::scene.map;
+        auto point=nearest(m,{h.pos.x,h.pos.y+1});
+        phase=Wear;clock=h.facing==Left?0:-Clock::cycles(2);
+        flash=nearest(m,h.pos).area==point.area?effectTime:0;
+        h.path.clear();h.tick=h.pose=0;
+        if(h.facing!=Left)h.facing=Right;
+        if(!clock&&!flash)finishWear(room,worn,d);
+    }
     void board(Actor& h,L& room){
         room=L::GhostDeck;phase=Board;clock=0;flash=0;
         h.pos={271,103};h.facing=Front;h.path.clear();h.pose=0;
@@ -108,8 +135,15 @@ struct GhostVisit {
         phase=Flee;h.walk(ghostDeck::scene.map,{319,125});
         VillageVisit::say(d,"ghostRun");
     }
-    bool step(Actor& h,L& room,bool worn,Dialogue& d){
-        if(flash)--flash;
+    bool step(Actor& h,L& room,bool& worn,Dialogue& d){
+        if(phase==Wear){
+            if(++clock>=flash)finishWear(room,worn,d);
+            return true;
+        }
+        if(phase==Reveal){
+            if(++clock>=Clock::cycles(1)){clock=0;phase=Free;}
+            return true;
+        }
         if(room!=L::GhostDeck){sailorAge=0;return false;}
         ++clock;
         if(patrolling()){patrol(d);return true;}
@@ -123,8 +157,8 @@ struct GhostVisit {
         switch(phase){
         default:return false;
         case Board:
-            if(clock>=70){
-                if(worn){phase=Free;flash=19;}
+            if(clock>=aboard){
+                if(worn)wear(h,room,worn,d);
                 else {phase=Cross;h.walk(ghostDeck::scene.map,{319,135});}
             }
             break;
@@ -156,7 +190,7 @@ struct GhostVisit {
         return true;
     }
     void effect(Screen& s,const Actor& h)const{
-        if(flash)Actor{specter,{h.pos.x,h.pos.y+1},h.facing==Left?Left:Right,{},(19-flash)*5,6}.render(s,0,255,false);
+        if(flash&&clock>=0)Actor{specter,{h.pos.x,h.pos.y+1},h.facing,{},clock/Clock::cycles(1)*5,6}.render(s,0,255,false);
     }
     void draw(Screen& s,const Actor& h,const Actions& actions,const Dialogue& d,int tick)const{
         auto& r=ghostDeck::scene;
@@ -179,7 +213,7 @@ struct GhostVisit {
             else restingGuard().render(s,0,255,false);
         };
         crew(true);
-        int pose=phase==Board?(clock<15?0:clock<30?7:clock<35?6:clock<50?8:5):0;
+        int pose=phase==Board?(clock<pull?0:clock<lift?7:clock<turn?6:clock<stand?8:5):0;
         bool speaking=!d.empty()&&d.current().voice==Voice::Player;
         if(busy()&&!patrolling())h.render(s,0,255,true,speaking,nullptr,pose);
         else shimmer.draw(s,h,speaking);

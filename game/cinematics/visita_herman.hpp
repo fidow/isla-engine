@@ -22,7 +22,15 @@ struct HermanVisit {
     Point pos{},goal{};
     Direction facing=Front;
     static bool here(Location l){return l==Location::Fort||remoteBeach(l)||l==Location::Summit||l==Location::Pond||l==Location::Plaza;}
-    bool busy()const{return phase!=Waiting&&phase!=Remain;}
+    // SC 92, 1CA7 y 1CC1. SC 94 continúa después de UserputOn.
+    Point retreatStart{};
+    Direction retreatFace=Front;
+    int retreatTicks=0;
+    bool departing()const{return phase==Return||phase==Leaving;}
+    bool busy()const{
+        if(departing())return talk.immediateExit&&retreatTicks<isla::ScriptClock::cycles(1);
+        return phase!=Waiting&&phase!=Remain;
+    }
     void exit(){
         phase=Waiting;delay=-1;nearHead=false;shorePath.clear();
         talk.met=false;talk.active=false;
@@ -165,19 +173,43 @@ struct HermanVisit {
             if(--delay>0)return false;
             depart(room,shore);
             break;
-        case Return:if(advance(room,shore))move(Leaving,{120,165});break;
+        case Return:
         case Leaving:
-            if(advance(room,shore)||(room==Location::Plaza&&cameraCenter(hero)-pos.x>180))exit();
-            break;
+            if(returnStep(room,shore)||(room==Location::Plaza&&cameraCenter(hero)-pos.x>180))exit();
+            return busy();
         }
         return true;
     }
+    bool returnStep(Location room,const WalkMap* shore){
+        ++retreatTicks;
+        if(!advance(room,shore))return false;
+        if(phase==Leaving)return true;
+        move(Leaving,{120,165});
+        return false;
+    }
     void depart(Location room,const WalkMap* shore){
+        delay=-1;
+        retreatStart=pos;retreatFace=facing;retreatTicks=0;
         if(room==Location::Fort)move(Leaving,fort::approach847);
         else if(remoteBeach(room))shoreWalk(Leaving,*shore,shoreEntry);
         else if(room==Location::Plaza)move(Leaving,plaza::approach139);
         else if(room==Location::Summit)move(Return,{120,141});
         else move(Leaving,{154,190});
+    }
+    // Reconstruir SC 94 desde el punto de despedida conserva los restos
+    // de la zancada y el cambio de tramo en la cumbre.
+    bool restoreReturn(Location room,const WalkMap* shore,Point start,int direction,int elapsed){
+        if(!here(room)||direction<0||direction>3||elapsed<0||elapsed>1024||
+           start.x<0||start.x>=findRoom(int(room))->background.width||start.y<0||start.y>190)return false;
+        if(!(room==Location::Fort?fortDone:room==Location::Plaza?plazaSeen:
+             room==Location::Summit?summitSeen:room==Location::Pond?pondSeen:beachSeen))return false;
+        pos=start;facing=Direction(direction);talk.place=room;talk.met=true;
+        depart(room,shore);
+        for(int i=0;i<elapsed;++i){
+            ++age;
+            if(returnStep(room,shore))return false;
+        }
+        return true;
     }
     bool pointedAt(Point p,const Screen& screen)const{
         return phase==Remain&&std::abs(p.x+screen.camera-pos.x)<=15&&p.y<=pos.y&&p.y>=pos.y-48;

@@ -1,4 +1,5 @@
 from color_vga import vga_bytes
+from reloj_vga import instalar_reloj
 from pathlib import Path
 import io
 import json
@@ -15,31 +16,7 @@ with sync_playwright() as pw:
     # Los dos barridos, el menú del sheriff y la fauna comparten generador.
     # Un clic real que se adelante un paso puede cambiar el siguiente pez.
     # Controlar el tiempo de SDL permite cotejar la misma ruta paso a paso.
-    page.add_init_script("""
-        const realNow=performance.now.bind(performance);
-        const origin=Date.now()-realNow();
-        let held=null;
-        performance.now=()=>held??realNow();
-        Date.now=()=>Math.floor(origin+performance.now());
-        const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
-        window.holdPier=async()=>{
-            held=Math.ceil(performance.now())+0.125;
-            await frame();
-            await frame();
-        };
-        window.pierCycles=async count=>{
-            // Dejar que SDL procese la entrada sin avanzar la simulación.
-            await frame();
-            await frame();
-            // Un ciclo de tres pasos por cuadro. Incluso si el navegador
-            // agrupa dos cuadros no se alcanza el límite de SDL de 250 ms.
-            while(count-->0){
-                held+=100;
-                await frame();
-            }
-            await frame();
-        };
-    """)
+    instalar_reloj(page)
     page.goto('http://127.0.0.1:8138/')
     page.wait_for_function("!document.querySelector('#save').disabled")
     canvas=page.locator('canvas')
@@ -66,7 +43,7 @@ with sync_playwright() as pw:
         cycles(24)
         save(room)
     def cycles(count):
-        page.evaluate('n=>window.pierCycles(n)',count)
+        page.evaluate('n=>gameCycles(n)',count)
     def press(key):
         page.keyboard.press(key)
         cycles(4)
@@ -76,7 +53,7 @@ with sync_playwright() as pw:
     # Empezar con los registros de arranque y fase 0. El tiempo que se
     # tarde en preparar la página no forma parte del recorrido.
     state[150]='0'
-    page.evaluate('window.holdPier()')
+    page.evaluate('holdClock()')
     load(53,114,108)
     press('o')
     click(87,66)
@@ -129,7 +106,7 @@ with sync_playwright() as pw:
     with Image.open(root/'assets/backgrounds/0033.png') as bg:
         strip=bg.crop((552,52,872,72))
         reference=b''.join(palette[i] for i in strip.getdata())
-    # Muestrear en el navegador para no perder la disolución de diez pasos
+    # Muestrear en el navegador para no perder la disolución de tres pasos
     # entre capturas. Cada uno de los 200 bloques debe estar entero o tapado.
     canvas.evaluate("""(src,ref)=>{
         const sample=document.createElement('canvas');
@@ -137,7 +114,7 @@ with sync_playwright() as pw:
         const ctx=sample.getContext('2d',{willReadFrequently:true});
         ctx.imageSmoothingEnabled=false;
         const counts=window.dockBlocks=[];
-        window.dockTimer=setInterval(()=>{
+        window.captureDock=()=>{
             ctx.drawImage(src,0,0,320,200);
             const rgba=ctx.getImageData(0,52,320,20).data;
             const shown=new Set(),covered=new Set();
@@ -158,14 +135,14 @@ with sync_playwright() as pw:
             }
             if(count===200 || (shown.size>=6 && covered.size>=6)){
                 if(count!==counts.at(-1))counts.push(count);
-                if(count===200)clearInterval(window.dockTimer);
             }
-        },12);
+        };
     }""",list(reference))
     click(315,120)
-    cycles(16)
+    # Como máximo un paso por captura para ver el barrido completo.
+    page.evaluate('gameCycles(16,captureDock,25)')
     page.wait_for_function('window.dockBlocks.at(-1)===200',timeout=12000)
-    blocks=page.evaluate("()=>{clearInterval(window.dockTimer);return window.dockBlocks}")
+    blocks=page.evaluate("()=>{delete window.captureDock;return window.dockBlocks}")
     assert len(blocks)>=3 and blocks==sorted(set(blocks)) and blocks[-1]==200,(blocks,errors)
     def dock_save():
         fields=save(33).split()
@@ -177,10 +154,10 @@ with sync_playwright() as pw:
         return fields[:at]
     result=dock_save()
     assert result[3]=='566' and result[-2:]==['DOCK','566'],result
-    # La traza nativa de pueblo.cpp mide 4 sorteos de SC 141 y 15 del
-    # menú. Los peces consumen 29 al entrar y 62 en los 306 pasos de agua.
-    # Se suman los dos barridos de 90 sorteos, al caer y al volver al muelle.
-    assert '0:3:1991330159:3819574638' in result,('Azar del recorrido',result)
+    # La traza de Coast en pueblo.cpp mide 154 sorteos de SC 156, cuatro
+    # de SC 141, 14 del menú y 26 de la fauna al entrar. En el agua hace
+    # 82 más en 306 pasos. Cada uno de los dos barridos añade 90.
+    assert result[150]=='0:3:1654029491:3653665746/0',('Azar del recorrido',result[150])
     previous=result[:-2]
     assert previous[-14]=='2' and previous[-93]=='1',result
     def check_camera(name):
@@ -189,7 +166,7 @@ with sync_playwright() as pw:
     check_camera('derecha')
     page.reload()
     page.wait_for_function("!document.querySelector('#load').disabled")
-    page.evaluate('window.holdPier()')
+    page.evaluate('holdClock()')
     page.click('#load')
     cycles(0)
     assert dock_save()==result and not errors

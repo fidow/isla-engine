@@ -18,7 +18,7 @@ Al usar dos veces los doblones con la pala y dos veces la pala con los doblones,
 
 ## R47 · Limpieza de órdenes
 
-**Corregido en los dos paneles de SC 22.** [Capturas, barridos y clics de la copia](auditoria_panel_comercio.py) frente al [dibujo y despacho de Coast](auditoria_panel_comercio.cpp). En el muelle, la cocina, la calle, la tienda y casa de Meathook se comparan 21 imágenes, con 19.038 píxeles de texto coincidentes a seis bits por canal. Las doce etiquetas ordinarias suman 777 píxeles. La elección de «Mirar», «Coger», «Usar» o «Tocar» solo cambia la frase. Los botones siguen en verde (2) salvo el señalado y la sugerencia (14). El cian intenso (11) pertenece a la orden enviada. [El panel](../engine/inventory/actions.hpp) también admitía los huecos entre palabras y entre filas. Cada rótulo empieza en X 2, 48 o 100 y en Y 153, 162, 171 o 180. La caja activa mide ocho filas por el ancho del texto. En [el panel del loro](../game/rooms/meathook.hpp) «Molestar» llega hasta X 47 y «Tocar» prevalece en X 48. [Prueba nativa](../tests/ruta_comercio.hpp) y [resaltado en Web](../tests/sugerencias.py).
+**Corregido en los dos paneles de SC 22.** [Capturas, barridos y clics de la copia](auditoria_panel_comercio.py) frente al [dibujo y despacho de Coast](auditoria_panel_comercio.cpp). En el muelle, la cocina, la calle, la tienda, casa de Meathook y la sala de las setas se comparan 28 imágenes, con 25.487 píxeles de texto coincidentes a seis bits por canal. Las doce etiquetas ordinarias suman 777 píxeles. La elección de «Mirar», «Coger», «Usar» o «Tocar» solo cambia la frase. Los botones siguen en verde (2) salvo el señalado y la sugerencia (14). Al enviar «Mirar poster» los 128 píxeles de la frase pasan de tinta 3 a 11. En la sala 65, con Var[357] a 1, los 216 píxeles de «Mirar cabeza de mono» pasan de 4 a 12 y los 777 de los botones se quedan en 4. [El panel](../engine/inventory/actions.hpp) también admitía los huecos entre palabras y entre filas. Cada rótulo empieza en X 2, 48 o 100 y en Y 153, 162, 171 o 180. La caja activa mide ocho filas por el ancho del texto. En [el panel del loro](../game/rooms/meathook.hpp) «Molestar» llega hasta X 47 y «Tocar» prevalece en X 48. [Prueba nativa](../tests/ruta_comercio.hpp) y [resaltado en Web](../tests/sugerencias.py).
 
 **Coincide la restauración observada.** Al pasar de la tienda a la calle, la sugerencia de cerrar (Var[182] = 2) vuelve de tinta 14 a 2. La variable se vacía, Var[101] conserva la procedencia 30 y Var[113] recibe el acceso 446. Al volver el control bajo la puerta 447 se sugiere abrir. La traza de estos cambios y de los 192 clics en los cuatro bordes de cada uno de los 24 botones queda en `panel_comercio.json`. Se cotejan la franja de orden Y 144 a 151 y los verbos hasta Y 188. La fila 152 a la derecha pertenece al inventario. La orden de impresión vacía de SC 7 no añade letras visibles. [La prueba de salidas](fidelidad/cierre-comercio.md#r47) mantiene su cobertura de memoria y primera zancada del bosque.
 
@@ -30,6 +30,8 @@ Al usar dos veces los doblones con la pala y dos veces la pala con los doblones,
 
 **Corregido.** [Partida y comparación](auditoria_comercio_ventas.py) con [la tienda de Isla](auditoria_comercio_ventas.cpp). Al tomar la pala y la espada e intentar salir, LS 204 devuelve a Guybrush a (232,135). La compra de la pala deja 303 de 378 doblones y la espada deja 203. El pago se aplica tras la respuesta y reaparece el menú. Un clic durante el saludo se atiende al acabarlo. Se reproducen las cinco despedidas de LS 211 con el estado del generador justo antes de cada sorteo. [Tienda](../game/rooms/tienda.hpp) y [regresiones de comercio](../tests/ruta_comercio.hpp) comprueban también el cobro de las mentas. El recorrido físico midió pala y espada.
 
+**Corregidas las opciones de la cárcel.** [Partida desde la primera incursión](auditoria_comercio_limas.py) frente a [la misma sonda nativa](auditoria_comercio_ventas.cpp) con `--temas`. LS 211 coloca la pregunta sobre el maestro antes de la menta, que rebaja el saldo de 173 a 172. Llevar 889 habilita «¿Vende limas?». Tras pedir ayuda a Otis y antes de hacer el intercambio aparece también «Me gustaría comprar insecticida». Las cuatro respuestas sobre el tipo de lima devuelven al menú sin consumir el objeto. Las dos preguntas iniciales desaparecen tras usarlas, incluso al cerrar y volver a iniciar la conversación. Coinciden 36 páginas de texto, 11 paneles con 8.967 píxeles a seis bits por canal, el saldo, los bits 312, 456 y 457 al volver al menú y la posesión de 889. La traza `temas_medidas.json` conserva los cambios de voz y control en la copia. No se igualaron las duraciones de cada frase. [La prueba de pueblo](../tests/pueblo.cpp) cubre los dos órdenes, la [recarga de los temas](../game/partida.hpp) mediante la etiqueta opcional `@STORETOPICS` y la desaparición de ambas preguntas al entregar 889.
+
 **Corregido en pantalla.** Las opciones comienzan en Y 145 con separación de ocho píxeles. En el original, pulsar en (310,146) fuera del texto no elige una opción. Coinciden las máscaras de tres paneles y el resaltado en 1.280, 1.003, 692 y 639 píxeles fuera del cursor. [Siete paneles más](auditoria_comercio_menus.py) de Stan y Meathook suman 11.571 píxeles cotejados con [Isla](auditoria_comercio_menus.cpp). Se comparan los seis bits altos por canal. La expansión a RGB de ocho bits puede diferir en uno o dos niveles. Se comprueba que pulsar en el texto y elegir mediante teclado llevan a la misma opción. No se fuerza que partidas con distinta historia compartan toda la secuencia de azar.
 
 ## R123 · Crédito y tarjetas
@@ -37,6 +39,8 @@ Al usar dos veces los doblones con la pala y dos veces la pala con los doblones,
 **Corregido.** [Ruta de compra](ruta_vga_stan.py) con [seguimiento de clases, dueños y orden físico](auditoria_astillero.py). Tras la consulta, la bolsa termina en 683, 800. Al entregar el pagaré 411 queda una segunda tarjeta de Stan, con el orden final 683, 800, 683. La cantidad coincide con Var[277]. El pagaré pasa a dueño 15 y se conservan 172 doblones. El [inventario](../engine/inventory/order.hpp) y el [guardado](../game/partida.hpp) preservan ambas apariciones. [Prueba de negociación](../tests/ruta_stan.hpp) y [regresión de inventario](../tests/ruta_comercio.hpp).
 
 **Coincide en esta negociación.** Al descartar cinco extras, el primero resta cero y los cuatro siguientes restan 450 cada uno. La base baja de 8.000 a 6.200. Tras ofrecer 4.000 baja a 5.200 y tras los primeros 5.000 a 4.700. La segunda oferta de 5.000 completa la compra. Var[208] se mantuvo en cero. El valor 137 de la [prueba aislada](fidelidad/comercio.md#precio-de-las-luces-de-stan) sigue sin testigo natural.
+
+**Prueba funcional en Web.** [Compra en Chromium](../tests/astillero.py) desde una partida preparada con 172 doblones. Se reproducen la consulta, la carta de crédito, la demostración de la caja, su apertura y el regateo. Se comprueban 12 máscaras contra las letras y la paleta del motor, la carga después de ofrecer 4.000 con `683 800 411 683` y la carga tras la compra con `683 800 683`. Las máscaras directas con la copia corresponden al contraste de R113.
 
 ## R139 · Avisos del puente
 
@@ -64,10 +68,10 @@ Al usar dos veces los doblones con la pala y dos veces la pala con los doblones,
 
 ## Reproducción
 
-Se necesitan los discos propios en `MONKEY`, el núcleo y las dependencias de [Partida](partida_vga.py), además de los encabezados generados de la compilación. Desde la raíz y una consola de desarrollo de Visual Studio, sustituir `build/win` por la carpeta de encabezados si se ha elegido otra. Los estados de partida, capturas y resultados quedan en `build/partidas`. El comando de partida guarda estados en cada marca y se detiene después de la inmersión.
+Se necesitan los discos propios en `MONKEY`, el núcleo y las dependencias de [Partida](partida_vga.py), además de los encabezados generados de la compilación. Desde la raíz y una consola de desarrollo de Visual Studio, sustituir `build/win` por la carpeta de encabezados si se ha elegido otra. Los estados de partida, capturas y resultados quedan en `build/partidas`. El comando de partida guarda estados en cada marca y se detiene en la sala de las setas para incluir las tintas de SC 171. Para medir solo Mêlée se puede parar en `fin_inmersion` y omitir `--cueva`.
 
 ```powershell
-python -B -X utf8 research/partida_completa_vga.py --ruta herman --orden OCM --estados --hasta fin_inmersion --salida build/partidas
+python -B -X utf8 research/partida_completa_vga.py --ruta herman --orden OCM --estados --hasta isla_setas --salida build/partidas
 foreach ($sonda in 'ventas','menus','puente') {
     cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Od /I. /Ibuild/win "research/auditoria_comercio_$sonda.cpp" "/Fobuild/$sonda.obj" "/Febuild/$sonda.exe" /link /STACK:33554432
 }
@@ -77,12 +81,13 @@ foreach ($prueba in 'pueblo','seguimiento') {
 python -B -X utf8 research/auditoria_comercio_activaciones.py
 python -B -X utf8 research/auditoria_entrega.py
 python -B -X utf8 research/auditoria_comercio_ventas.py build/ventas.exe
+python -B -X utf8 research/auditoria_comercio_limas.py build/ventas.exe
 python -B -X utf8 research/auditoria_seguimiento.py build/pueblo.exe build/seguimiento.exe
 python -B -X utf8 research/auditoria_comercio_puente.py build/puente.exe
 python -B -X utf8 research/auditoria_avisos.py build/puente.exe
 python -B -X utf8 research/auditoria_tripulacion.py
 cl /nologo /std:c++20 /utf-8 /bigobj /EHsc /Od /I. /Ibuild/win research/auditoria_panel_comercio.cpp /Fobuild/panel.obj /Febuild/panel.exe /link /STACK:33554432
-python -B -X utf8 research/auditoria_panel_comercio.py build/panel.exe
+python -B -X utf8 research/auditoria_panel_comercio.py build/panel.exe --cueva
 python -B -X utf8 research/auditoria_retirada.py
 python -B -X utf8 research/auditoria_astillero.py --desde ruta_OMC
 python -B -X utf8 research/auditoria_astillero.py --desde ruta_OCM

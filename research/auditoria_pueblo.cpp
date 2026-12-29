@@ -17,32 +17,40 @@ struct Retardo {
 };
 
 int main(int argc,char** argv){
+    auto scene=std::make_unique<Coast>();
+    auto& world=*scene;
+    world.freeWalk=true;
+    world.hero.path.clear();
+    auto& random=world.training.record.scriptRandom;
     if(argc==5&&std::string_view(argv[1])=="--iglesia"){
-        departure::ChurchLights lights;
+        world.location=Location::EarlyChurch;
+        world.hero.pos={145,142};
+        auto& lights=world.landing.atlas.wedding.lights;
         lights.flames=std::stoul(argv[4]);
-        isla::ScriptRandom rng{std::uint32_t(std::stoul(argv[2])),std::uint32_t(std::stoul(argv[3]))};
+        lights.wait=isla::ScriptClock::cycles(1)-1;
+        random={std::uint32_t(std::stoul(argv[2])),std::uint32_t(std::stoul(argv[3]))};
         auto inverted=lights;
-        auto other=rng;
+        auto other=random;
         for(int i=1;i<=240;++i){
-            rng(233); // SC 156, ranura 2. LS 200 ocupa la siguiente.
-            for(int t=0;t<3;++t){
-                lights.step(rng);
+            for(int t=0;t<isla::ScriptClock::cycles(1);++t){
+                world.step();
                 inverted.step(other);
             }
+            // Control negativo. Se invierte el orden de SC 156 y LS 200.
             other(233);
-            std::cout<<rng.first<<" "<<rng.second<<" "<<lights.flames<<" "<<inverted.flames<<"\n";
+            std::cout<<random.first<<" "<<random.second<<" "<<lights.flames<<" "<<inverted.flames<<"\n";
         }
         return 0;
     }
     using Dive=pier::Fall;
-    Dive dive;
+    world.location=Location::Foyer;
+    auto& dive=world.plunge;
     dive.phase=Dive::Tied;
     dive.player.pos={150,128};
     dive.player.facing=Front;
     dive.armed=true;
     Actions actions;
-    tavern::Memory memory;
-    isla::ScriptRandom random;
+    auto& memory=world.barTalk.memory;
     bool pulsos=argc==4&&std::string_view(argv[3])=="--pulsos";
     bool original=argc==3||pulsos;
     Retardo banco,visita,pausa;
@@ -89,14 +97,17 @@ int main(int argc,char** argv){
                 if(words.current().duration!=pasos&&!words.resume(words.remainingPages(),pasos))return 3;
             }
         }
-        if(original)random(233);
-        else if(argc>1&&t==std::stoi(argv[1])){
+        if(!original&&argc>1&&t==std::stoi(argv[1])){
             if(argc==2)dive.click({127,120},true,actions);
             else{
                 actions.selected=Verb(std::stoi(argv[2]));
                 dive.click({std::stoi(argv[3]),std::stoi(argv[4])},false,actions);
             }
         }
-        for(int i=0;i<isla::ScriptClock::cycles(1);++i)dive.step(memory,random);
+        for(int i=0;i<isla::ScriptClock::cycles(1);++i){
+            // En una partida real también avanza SC 156 en la ranura 2.
+            if(original)world.step();
+            else dive.step(memory,random);
+        }
     }
 }

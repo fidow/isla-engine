@@ -50,12 +50,14 @@ with sync_playwright() as pw:
     assert state[2]=='38'
     state[2:5]=['41','51','129']  # Entrada de cocina, dentro de la zona transitable.
     state[7]=state[-1]='1'
-    state[-92:-87]=['0','0','1','1','1']  # Sin robo, perros dormidos, puerta abierta y jarrón.
+    # El campo del jarrón conserva su posición aunque se añada @BUBBLE al guardar.
+    estate=slice(len(state)-92,len(state)-87)
+    state[estate]=['0','0','1','1','1']  # Sin robo, perros dormidos, puerta abierta y jarrón.
     store(state)
     page.click('#load')
     page.wait_for_timeout(500)
     initial=save()
-    assert initial[2:5]==state[2:5] and initial[-92:-87]==state[-92:-87],initial
+    assert initial[2:5]==state[2:5] and initial[estate]==state[estate],initial
     page.keyboard.press('u')
     click(20,193)
     click(20,128)
@@ -63,7 +65,9 @@ with sync_playwright() as pw:
     expect(1)
     page.wait_for_timeout(350)
     broken=save()
-    assert broken[2]=='41' and broken[-92:-87]==['0','1','1','1','0'],broken
+    if "@BUBBLE" in broken:
+        assert 1<=int(broken[broken.index("@BUBBLE")+1])<=15,broken
+    assert broken[2]=='41' and broken[estate]==['0','1','1','1','0'],broken
     page.reload()
     page.wait_for_selector('#load:enabled',timeout=60000)
     page.click('#load')
@@ -71,7 +75,7 @@ with sync_playwright() as pw:
     # Obligar al guardado a escribir el estado cargado para descartar una lectura obsoleta.
     store(initial)
     restored=save()
-    assert restored[2:5]==broken[2:5] and restored[-92:-87]==broken[-92:-87],restored
+    assert restored[2:5]==broken[2:5] and restored[estate]==broken[estate],restored
     assert not errors,errors
     browser.close()
     print('OK jarrón pulverizado antes del robo, mensajes y persistencia')

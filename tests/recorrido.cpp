@@ -147,7 +147,7 @@ static void rutaPlaya(Recorrido& r){
     r.check(!g.landing.fruit()&&!gap.held&&!gap.oars&&!a.water.flowing&&!a.shot.used,"Estado de llegada");
     r.world(300,50);r.wait();
     r.go(28,27,3);r.go(119,59,80);
-    r.go(146,127,80,true);
+    r.key('p');r.go(146,127,80);
     r.key('s');r.go(202,109,80);
     r.key('p');r.go(182,123,80);
     r.key('p');r.go(196,132,80);
@@ -157,9 +157,9 @@ static void rutaPlaya(Recorrido& r){
     r.check(a.notes&16,"Piedra de mechero");
     r.page(6);r.key('u');r.click(170,165);r.world(200,114);r.wait();
     r.check(a.water.primed&&!a.powder,"Carga de la presa");
-    r.key('u');r.click(170,174);r.page(2);r.go(170,193,4);
+    r.page(2);r.key('u');r.click(170,193);r.page(6);r.go(170,174,4);
     r.check(a.water.flowing,"Apertura del cauce");
-    r.go(221,157,40);r.go(178,132,40,true);
+    r.go(221,157,40);r.key('p');r.go(178,132,40);
     r.check(gap.held==3,"Dos cuerdas");
     r.go(110,139,4);r.go(116,131,15);
     r.key('u');r.world(125,40);r.wait();
@@ -187,9 +187,9 @@ static void rutaPlaya(Recorrido& r){
     r.key('p');r.go(180,54,18);
     r.check(gap.oars&&gap.first&&gap.second,"Recuperar los remos");
     r.go(16,137,2);r.go(151,148,20);
-    r.world(208,92,true);r.wait();
+    r.key('p');r.world(208,92);r.wait();
     r.check(g.landing.fruit()==3,"Recoger los tres plátanos de la playa");
-    r.world(145,116,true);r.wait();
+    r.key('u');r.world(145,116);r.wait();
     r.check(gap.rowing&&gap.equipped,"Embarcar con los remos");
     if(r.alterna){
         r.go(3,83,3);r.go(106,174,130);
@@ -212,12 +212,12 @@ static void rutaGuia(Recorrido& r){
     const auto& a=g.landing.atlas;
     const auto& t=a.tribe;
     for(int n=0;n<5&&g.hero.pos.x<550;++n)r.go(315,129,12);
-    r.world(660,55,true);r.wait();
+    r.key('y');r.world(660,55);r.wait();
     r.check(a.gate.held,"Tirar de la nariz");
     r.go(204,132,12);
     r.check(a.gate.latched,"El mono mantiene el paso abierto");
     r.world(810,52);r.wait();
-    r.world(216,112,true);r.wait();
+    r.key('p');r.world(216,112);r.wait();
     r.check(t.idol,"Recoger el miniídolo");
     r.go(1,134,69);r.go(6,130,12);
     for(int i=0;i<6&&g.location==L::Plaza;++i){
@@ -226,7 +226,7 @@ static void rutaGuia(Recorrido& r){
     // Al llegar a pie, la barca sigue en la playa inicial.
     r.check(g.location==L::East&&a.dock==L::Beach,"Regresar al este a pie");
     r.go(14,167,4);r.go(132,196,2);r.go(151,148,20);
-    r.world(145,116,true);r.wait();
+    r.key('u');r.world(145,116);r.wait();
     r.go(302,2,5);r.go(61,3,6);r.go(266,157,132);r.go(100,40,6,true);
     r.go(116,51,25);
     for(int i=0;i<4&&!t.west;++i)r.go(8,137,25);
@@ -236,7 +236,7 @@ static void rutaGuia(Recorrido& r){
     r.key('1');
     for(int i=0;i<1800&&!t.offering();++i)r.step();
     r.check(t.offering(),"Esperar la petición de regalo");
-    r.page(3);r.click(165,174);r.wait();
+    r.page(3);r.key('g');r.click(165,174);r.world(445,116);r.wait();
     r.check(t.accepted&&!t.idol&&!t.key,"Entregar el ídolo antes de hablar con Herman");
 
     // Volver a la aldea para conseguir la cabeza antes que la llave.
@@ -340,7 +340,7 @@ static void rutaFinal(Recorrido& r){
     r.key('1');r.wait();
     r.check(home.bottle&&int(g.location)==25,"Conseguir la botella de seltz");
     r.world(550,90);
-    for(char answer:std::string(r.alterna?"132311113111":"132311131")){
+    for(char answer:std::string(r.alterna?"13231111311":"132311131")){
         until([&]{return (silent()||home.chatter())&&!home.options().empty();},"Hablar con Bob y la tripulación");
         r.check(int(home.options().size())>=answer-'0',"Respuesta del regreso");
         r.key(answer);
@@ -355,7 +355,7 @@ static void rutaFinal(Recorrido& r){
     r.go(313,90,135);
     r.click(80,100);reply(Wedding::Invitation,'3');r.wait();
     r.world(160,76);r.wait();
-    r.world(544,95);r.wait();
+    r.key('o');r.world(544,95);r.wait();
     r.check(wedding.door,"Abrir la iglesia");
     r.world(544,95);
     reply(Wedding::Ceremony,'3');
@@ -369,7 +369,7 @@ static void rutaFinal(Recorrido& r){
     stage(Finale::Trapped);r.click(70,75);
     stage(Finale::Ready);r.key('p');r.click(151,107);
     r.check(last.beer,"Recoger la cerveza de raíz");
-    r.key('u');r.click(170,157);r.click(117,91);
+    r.key('u');r.click(190,163);r.click(117,91);
     r.check(last.stage==Finale::Spray,"Usar la cerveza contra LeChuck");
     stage(Finale::Offer);r.key('2');
     until([&]{return last.stage==Finale::HermanCut&&!silent();},"Ver el epílogo de la isla");

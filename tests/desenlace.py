@@ -119,7 +119,7 @@ with sync_playwright() as pw:
     held=shot('cerveza')
     assert crop(ready,(144,104,160,112))!=crop(held,(144,104,160,112))
     key('u')
-    tap(170,157)
+    tap(190,163)
     tap(117,91)
     # SC 129. La segunda pasada empieza al caer el último rótulo.
     # No avanzar los textos, solo la frase de dos páginas retiene al guion.

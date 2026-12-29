@@ -181,11 +181,18 @@ def finales(g):
     return resultados
 
 
-def comparar(binario, escenas, salidas):
+def comparar(binario, escenas, salidas, páginas_esperadas=None):
     entrada = "".join(f"{r['antes'][0]} {r['antes'][1]}\n" for r in salidas.values())
-    crudo = subprocess.run([binario], input=entrada, text=True, capture_output=True)
+    comando = [binario] if páginas_esperadas is None else [binario, "--temas"]
+    crudo = subprocess.run(comando, input=entrada, text=True, capture_output=True)
     require(crudo.returncode == 0, (binario, crudo.stderr))
-    líneas = iter(crudo.stdout.splitlines())
+    salida = crudo.stdout.splitlines()
+    if páginas_esperadas is not None:
+        propias = ["".join(chr(int(c)) for c in l.split()[1:]) for l in salida if l.startswith("texto ")]
+        require(propias == páginas_esperadas, ("frases", propias, páginas_esperadas))
+        salida = [l for l in salida if not l.startswith("texto ")]
+        print("Páginas de conversación", len(propias))
+    líneas = iter(salida)
     medidas = {}
 
     def zona(p, nombre):

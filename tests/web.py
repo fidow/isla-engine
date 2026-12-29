@@ -61,9 +61,15 @@ with sync_playwright() as pw:
             if frame.crop(rect).tobytes()==expected.tobytes():return
         frame.save(root/'build'/f'{name}-error.png')
         raise AssertionError((name,failures))
-    # Enter debe actuar sobre la cartela, no sobre la marcha previa.
-    visible('chapter',(0,0,320,200),background(96),15)
+    # La cartela conserva AD 104 tras Intro y ambos botones. Escape la omite.
+    card=background(96)
+    visible('chapter',(0,0,320,200),card,15)
     page.keyboard.press('Enter')
+    for button in ('left','right'):
+        canvas.click(button=button)
+    page.wait_for_timeout(200)
+    visible('chapter-input',(0,0,320,200),card,2)
+    page.keyboard.press('Escape')
     # LS 202 cambia la velocidad en la bajada de 86 ciclos (258 pasos).
     # La franja del paisaje identifica la cámara 184. El control solo se
     # da por recuperado cuando Guardar produce un registro en (346,133).

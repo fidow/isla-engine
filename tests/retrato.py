@@ -80,7 +80,7 @@ with sync_playwright() as pw:
     tap(27,162)
     key('6')  # Cerveza en la mano.
     key('u')
-    tap(170,157)
+    tap(190,163)
     tap(117,91)
 
     def shot():

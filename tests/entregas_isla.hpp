@@ -16,6 +16,54 @@ static void checkIslandGifts(){
         }
         CHECK(text.empty());
     };
+    // OC 312 y SC 138. El nombre y el propietario visible cambian al terminar.
+    for(auto facing:{Left,Right,Front,Back})for(bool boundary:{false,true}){
+        auto game=create(destinations[CliffStart]);
+        auto& land=game->landing;
+        auto& nav=land.atlas.navigatorTalk;
+        auto& ghost=land.atlas.ghosts;
+        land.atlas.caves.equipped=false;
+        nav.memory=nav.Met|nav.Asked;nav.pleas=4;
+        game->hero.facing=facing;
+        game->hero.pos={110,boundary?84:96};
+        item(*game,Verb::Use,4,0);
+        int turn=facing==Left?0:6;
+        for(int i=0;i<turn+(boundary?0:60);++i){
+            CHECK(ghost.busy()&&!ghost.hidesPanel(Location::Cliff));
+            CHECK(!nav.worn&&land.text.empty()&&land.controlsBusy());
+            if(!i){
+                CHECK(saveGame(*game).empty());
+                game->key('l');game->click({211,77});
+                CHECK(game->actions.selected==Verb::Walk&&!land.pending&&game->hero.path.empty());
+            }
+            if(i==turn)game->draw();
+            game->step();
+        }
+        CHECK(nav.worn&&!ghost.busy()&&!ghost.flash);
+        CHECK(game->hero.facing==(facing==Left?Left:Right));
+        CHECK(!land.text.empty()&&land.text.current().voice==Voice::Player);
+        CHECK(land.text.current().text==lines.at("ghostWear").at(1));
+        CHECK(!land.controlsBusy());
+        game->key('l');
+        CHECK(game->actions.selected==Verb::Look&&!land.text.empty());
+        land.text.advance();
+        CHECK(!land.controlsBusy());
+        item(*game,Verb::Use,4,0);
+        CHECK(!nav.worn&&!ghost.busy()&&land.text.empty());
+        ghost.board(game->hero,game->location);
+        nav.worn=true;
+        for(int i=0;i<183;++i){
+            CHECK(ghost.busy()&&ghost.hidesPanel(Location::GhostDeck));
+            CHECK(nav.worn&&land.text.empty()&&land.controlsBusy());
+            if(i==114||i==120||i==180){
+                CHECK(ghost.phase==(i==180?GhostVisit::Reveal:GhostVisit::Wear));
+                CHECK(game->hero.facing==Right&&ghost.clock==(i==114?-6:0));
+                game->draw();
+            }
+            game->step();
+        }
+        CHECK(nav.worn&&!ghost.busy()&&land.text.empty()&&!land.controlsBusy());
+    }
     struct Offer{int page,row,id;const char* answer;};
     for(auto offer:{
             Offer{1,4,497,"hermanGiftMoney"},Offer{2,3,292,"hermanGiftNotes"},
@@ -107,11 +155,71 @@ static void checkIslandGifts(){
         game->hero.path.clear();t.begin(VillageVisit::WaitGift);
         game->draw();
         game->click({450-game->screen.camera,100});
-        phrase(game->landing.text,"villageWaiting",0);
-        CHECK(t.offering()&&!t.warned);
-        game->click({2,110});
         phrase(game->landing.text,"villageBlock",5);
-        CHECK(t.warned);
+        CHECK(t.offering()&&t.warned);
+        game->click({2,110});
+        CHECK(game->landing.text.empty());
+        // LS 206 no envía la ofrenda hasta indicar al destinatario.
+        t.idol=true;
+        game->cabin.page=3;
+        game->click({165,174});
+        CHECK(t.offering()&&t.idol&&!game->landing.selectedItem);
+        game->key('g');
+        game->click({165,174});
+        CHECK(t.offering()&&t.idol&&game->landing.selectedItem==738);
+        game->click({2,110});
+        CHECK(t.offering()&&game->landing.selectedItem==738);
+        game->click({445-game->screen.camera,116});
+        CHECK(t.accepted&&!t.idol&&!game->landing.selectedItem);
+    }
+    // LS 202, 207 y 208. Opción 4, vuelta al menú, entrada y salida
+    // del mono de tres cabezas con la siguiente ofrenda.
+    {
+        auto game=create(destinations[OfferingStart]);
+        auto& t=game->landing.atlas.tribe;
+        game->hero.path.clear();game->hero.pos={405,138};game->hero.facing=Right;
+        t.begin(VillageVisit::Choose);
+        game->key('4');
+        CHECK(t.phase==VillageVisit::Trick);
+        std::vector<int> X;
+        for(int i=0;i<1400&&t.phase==VillageVisit::Trick;++i){
+            game->step();
+            int x=game->hero.pos.x;
+            if(X.empty()||x!=X.back())X.push_back(x);
+        }
+        CHECK((X==std::vector<int>{405,397,389,381,373,365,372,380,388,396,404,405}));
+        CHECK(t.choosing()&&!t.offering()&&t.visitorTime==0&&t.options().size()==4);
+        for(int i=0;i<=294;++i){
+            auto actor=t.visitor();
+            CHECK(bool(actor)==(i>=63));
+            if(i==63)CHECK((actor->pos==Point{582,137}&&actor->facing==Left));
+            if(i>=81){
+                CHECK((actor->pos==Point{540,143}&&actor->path.empty()));
+                CHECK(actor->pose==(i>=207&&i<294?6:3));
+            }
+            if(i==70||i==217)game->draw();
+            game->step();
+        }
+        CHECK(t.gestureWait>=isla::ScriptClock::delay(200)&&t.gestureWait<=isla::ScriptClock::delay(400));
+        game->key('1');
+        bool first=false;
+        for(int i=0;i<2000&&!t.offering();++i){
+            const auto& text=game->landing.text;
+            if(!text.empty()&&text.current().text==lines.at("villageReply06B2").front())first=true;
+            game->step();
+        }
+        CHECK(first&&t.offering()&&t.questionTicks>0&&game->landing.text.empty());
+        game->draw();
+        game->cabin.page=3;
+        game->key('g');game->click({165,174});
+        CHECK(t.questionTicks&&game->landing.selectedItem==738);
+        game->click({445-game->screen.camera,116});
+        CHECK(t.phase==VillageVisit::PassIdol&&t.accepted&&!t.idol);
+        for(int i=0;i<30;++i)game->step();
+        CHECK(t.phase==VillageVisit::Thanks&&!t.questionTicks);
+        CHECK((t.visitor()&&t.visitor()->pos==Point{547,142}));
+        for(int i=0;i<27;++i)game->step();
+        CHECK(!t.visitorActive()&&!t.visitor());
     }
     for(int count=1;count<=6;++count){
         auto game=create(destinations[CaughtStart]);

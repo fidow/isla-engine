@@ -13,6 +13,8 @@ else:
 def _mapa(g):
     g.wait(lambda: g.room == 85 and g.control == (1, 1)
            and not any(s[3] == 203 for s in g.slots()), 30000, 7).step(120)
+    # Durante un refresco puede estar oculto el cursor aunque continúe la entrada.
+    g.wait(lambda: g.control == (1, 1), 140, 1)
     sala(g, 85)
 
 

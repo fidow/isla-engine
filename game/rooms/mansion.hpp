@@ -18,6 +18,9 @@ struct Estate {
     int topping=0;
     enum class Phase { Idle, Feed, Notice, Bark };
     Phase phase=Phase::Idle;
+    // OC 475 suspende SC 156 durante LS 201. Al leer el cartel ya se
+    // ha reanudado, incluso si se tarda en cerrar el aviso.
+    bool freezesScripts()const{return phase==Phase::Feed;}
     int tick=0;
     ScriptRandom ambient;
     struct TrackState {int delay=0,frame=-1;};

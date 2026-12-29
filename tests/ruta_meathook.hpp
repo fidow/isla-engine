@@ -52,7 +52,7 @@ static void rutaMeathook(Recorrido& r){
     };
     cross(234,28);
     r.check(g.pole.far,"Cruzar el cable hacia la casa");
-    walk(155,62);walk(238,46,true);walk(238,46);
+    walk(132,56);walk(238,46,true);walk(238,46);
     r.check(g.location==L::House&&!h.menu.empty()&&h.menu.front()=="news","Contar el secuestro a Meathook");
     r.key('1');r.run(1800);
     r.check(!h.speaking()&&h.menu.size()==4&&h.menu[2]=="gather","Proponer reunir una tripulación");

@@ -126,8 +126,44 @@ int main(int argc,char** argv){
         late.start(&score,1000000000LL*1470);
         CHECK(late.playing()&&std::isfinite(late.sample()));
     }
+    {
+        // Forma 3 de AD 48 y 51. Los cuadrantes primero y tercero repiten
+        // el mismo arco, incluso si la modulación cruza el origen.
+        Oscillator wave({1,0,0,0,3},0);
+        for(int i=-16;i<16;++i){
+            double angle=(i+.5)*tau/16;
+            float expected=((i+16)%8<4)?float(std::abs(std::sin(angle))):0.f;
+            CHECK(std::abs(wave.next(angle)-expected)<1e-6f);
+        }
+    }
     Effects fx;
     CHECK(std::size(bank)==70);
+    {
+        // Picos RMS de la copia en el muelle, la tienda, la cárcel y la cocina.
+        // Las ventanas son de 1/300 s, véase research/auditoria_sonido_vga.py.
+        auto level=[](const Effect& sound,int start,int bins=15){
+            Effects track;
+            track.play(sound);
+            double peak=0;
+            for(int bin=0;bin<start+bins;++bin){
+                double power=0;
+                for(int i=0;i<sampleRate/300;++i){
+                    const double v=track.sample();
+                    power+=v*v;
+                }
+                if(bin>=start)peak=std::max(peak,power/(sampleRate/300));
+            }
+            return 10*std::log10(peak);
+        };
+        CHECK(std::abs(level(effect0002,0,300)+17.47)<1.5);
+        CHECK(std::abs(level(effect0003,0,300)+17.04)<1.5);
+        CHECK(std::abs(level(effect0007,0,45)+26.63)<1.5);
+        CHECK(std::abs(level(effect0047,0,300)+20.81)<1.5);
+        CHECK(std::abs(level(effect0048,0,300)+21.77)<2.);
+        CHECK(std::abs(level(effect0067,3)+35.67)<1.);
+        CHECK(std::abs(level(effect0069,3)+16.32)<1.);
+        CHECK(std::abs(level(effect0070,60)+27.21)<1.);
+    }
     int audible=0;
     for(auto sound:bank){
         CHECK(fx.play(*sound));

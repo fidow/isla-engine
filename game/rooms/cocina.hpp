@@ -258,10 +258,9 @@ struct Kitchen {
     bool flap=false;
     int leaving=0,landed=0,flightWait=0;
     int bubbleDelay=0;
-    unsigned bubbleSeed=671;
-    bool bubble(){
+    bool bubble(isla::ScriptRandom& random){
         if(bubbleDelay>0&&--bubbleDelay)return false;
-        bubbleDelay=ScriptClock::delay(6*isla::drawSeeded(bubbleSeed,5));
+        bubbleDelay=ScriptClock::delay(6*random(5));
         return true;
     }
     // LS 204, 205 y 208–211. La elevación desplaza el dibujo del traje,
@@ -389,6 +388,11 @@ struct Kitchen {
             pose(6);
             landed=ScriptClock::cycles(6);
         }
+    }
+    bool boardSequence(const Actor& hero)const{
+        // LS 202:001A–005C, dos cesiones desde el golpe del tablón.
+        return air==2||(!air&&outside&&gullSeen&&!arrival&&!landed&&!leaving&&
+            place[Fish]==Counter&&hero.path.empty()&&distance2(hero.pos,galley::approach902)<9);
     }
     void tick(Actor& hero){
         ++time;

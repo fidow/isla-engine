@@ -95,7 +95,7 @@ with sync_playwright() as pw:
     tap(27,162)
     key('6')
     key('u')
-    tap(170,157)
+    tap(190,163)
     tap(117,91)
     wait_text('end00AA')
     status('Sin música en esta escena')

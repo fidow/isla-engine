@@ -122,10 +122,11 @@ struct Shop {
         queueRemark(kind);
         waitForRemark=isla::ScriptClock::delay(60*(10+random(11)));
     }
-    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect, Greeting, Restock, PayItem, PayMint, Browse, Farewell };
+    enum class Menu { Closed, Ask, Item, Offer, Done, Employment, Profession, Fetch, ReturnNote, Leave, ComeBack, OpenSafe, Collect, Greeting, Restock, PayItem, PayMint, Browse, Farewell, Files };
     Menu menu=Menu::Closed;
     bool redeemed=false;
     bool referred=false,askedJob=false,away=false,rang=false,masterKnown=false;
+    bool hasRepellent=false,needsRepellent=false,askedFile=false,askedSpray=false;
     std::optional<CreditPuzzle> safe;
     std::string turns="-";
     int group=0,remaining=0,pause=0,display=404;
@@ -369,11 +370,15 @@ struct Shop {
         if(menu==Menu::Ask){
             if(blade.due())result.push_back(sword);
             if(spade.due())result.push_back(shovel);
-            if(mintUnlocked&&!mintBought)result.push_back(mintOffer);
             if(masterKnown||blade.paid)result.push_back(masterKnown?master:practice);
             if(referred&&!redeemed&&!hasCredit()&&safe)result.push_back(credit);
+            if(mintUnlocked&&!mintBought)result.push_back(mintOffer);
+            // LS 211, 02C6–0391. El orden visible de 126 y 127 precede a 125.
+            if(needsRepellent&&!askedSpray)result.push_back(spray);
+            if(hasRepellent&&!askedFile)result.push_back(file);
             result.push_back(browse);
         }else if(menu==Menu::Employment)result={yesJob,noJob};
+        else if(menu==Menu::Files)result={yes,limes,nails,metal};
         else if(menu==Menu::Profession)result={pirate,waiter,acrobat,cleaner,unemployed};
         else if(menu==Menu::Item)result={keep,price,decline};
         else if(menu==Menu::Offer){
@@ -389,6 +394,13 @@ struct Shop {
         if(n<0||n>=int(items.size()))return;
         auto chosen=items[n];
         say(chosen,true);
+        if(chosen==file){
+            askedFile=true;say(nailFile);menu=Menu::Files;return;
+        }
+        if(chosen==spray||menu==Menu::Files){
+            if(chosen==spray)askedSpray=true;
+            say(chosen==spray?laugh:ah);say(whatElse);menu=Menu::Ask;return;
+        }
         if(chosen==credit){
             say(askedJob?job:really);askedJob=true;menu=Menu::Employment;return;
         }
@@ -533,7 +545,7 @@ struct Shop {
         if(menu==Menu::Browse){pages.clear();menu=Menu::Closed;return;}
         if(menu==Menu::PayMint||menu==Menu::PayItem){pages.clear();finishSale(purse,true);return;}
         if(motion!=Motion::Waiting)return;
-        if(pages.empty()&&menu==Menu::Profession)return;
+        if(pages.empty()&&(menu==Menu::Profession||menu==Menu::Files))return;
         if(pages.empty())menu=Menu::Closed;
         else{pages.clear();step(purse);}
     }

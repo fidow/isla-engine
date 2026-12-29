@@ -15,7 +15,7 @@ import subprocess
 
 import numpy as np
 from partida_vga import Partida
-from ruta_vga_otis import alta, calle, carcel, jugar, mapa, muelle, objeto, otis, pueblo, sala
+from ruta_vga_otis import alta, calle, carcel, jugar, mapa, muelle, objeto, otis, pueblo, sala, vaso
 from ruta_vga_pagare import pagare
 
 
@@ -273,6 +273,61 @@ def sheriff(r):
         print(n, tramos(r.estados, 31, 209), bits, 'control en', primer_control[0])
 
 
+def elaine(r):
+    """Cuatro elecciones por menú, sin cortar el diálogo ni los parpadeos."""
+    g = r.g
+    for n in range(4):
+        g.restore(r.destino('inicio'))
+        sala(g, 53)
+        r.iniciar(fin_de_ciclo=True)
+        g.step(45)
+        g.click(74, 148+8*n, after=3150)
+        for ronda in range(3):
+            g.wait(lambda: g.room == 23 and g.control == (1, 1), 4000, 7)
+            g.step(35)
+            comprobar(puesto(g, 116) >= 0, ('menú', n, ronda, g.status()))
+            r.marca(f'eleccion_{n}_{ronda}')
+            g.click(10, 148+8*n, after=105)
+        g.wait(lambda: g.room == 53 and g.control == (1, 1), 6500, 7)
+        g.step(21)
+        r.marca(f'regreso_{n}')
+        r.terminar(f'retrato_{n}')
+        ojos = tramos(r.estados, 23, 200)
+        comprobar(len(ojos) == 7 and all(huecos == (1,) for huecos, _ in ojos), ojos)
+        comprobar(g.hero == (365, 131), ('regreso', n, g.hero))
+        vistas = [v for v in r.estados if v[2] == 23 and v[5] and any(s[2] == 14 for s in v[8])]
+        frases = [t for t, _ in groupby(v[5] for v in vistas)]
+        comprobar(len(frases) == 3, (n, frases))
+        def estado(v):
+            return next((s[1] for s in v[8] if s[2] == 156), 0)
+        inicio = next(i for i, v in enumerate(r.estados) if v[2] == 23)
+        llegada = next(i for i, v in enumerate(r.estados) if estado(v) == 130)
+        comprobar(any(v[5].startswith('¡Ja!') for v in r.estados[:llegada]), ('risa', n))
+        comprobar(all(estado(v) == 130 for v in r.estados[llegada:inicio]), ('llegada', n))
+        comprobar(all(estado(v) == 2 for v in r.estados[inicio:]), ('retrato', n))
+        print('Suspensión de SC 156', inicio-llegada, 'tres respuestas', frases)
+        print('Elección', n, 'parpadeos', ojos, 'regreso', g.hero)
+
+
+def jarra(r):
+    """Usar la misma jarra en las dos celdas, sin la marca de Dar."""
+    g = r.g
+    for caso, x in [('rata', 178), ('otis', 54)]:
+        g.restore(r.destino('inicio'))
+        sala(g, 31)
+        r.iniciar(fin_de_ciclo=True)
+        g.key('u', after=12)
+        vaso(g, 375)
+        g.click(x, 94, after=5600)
+        r.terminar(caso)
+        rata = caso == 'rata'
+        comprobar(g.hero == ((194, 120) if rata else (125, 136)), g.status())
+        comprobar(375 not in g.owned() and not g.bit(532) and g.bit(476), g.status())
+        comprobar(g.bit(76) == int(not rata) and g.actor(2)['room'] == (0 if rata else 31), g.status())
+        comprobar(bool(tramos(r.estados, 31, 208)) == (not rata), caso)
+        print(caso, g.hero, 'SC 67', tramos(r.estados, 31, 67), 'LS 208', tramos(r.estados, 31, 208))
+
+
 def iglesia(r, sonda):
     g = r.g
     g.world(540, 93, after=532)
@@ -385,6 +440,53 @@ def esfera(r):
     r.vision('regreso', 9200, 2)
 
 
+def retorno(r):
+    """Repetir la interrupción antes, durante y después de «¡Socorro!»."""
+    g = r.g
+    sala(g, 29)
+    comprobar(g.var(195) == 3 and g.var(293) == 1, g.status())
+    g.world(290, 116, after=1080)
+    g.click(25, 148, after=48)
+    puntos = (0xdb9, 0xdbc, 0xddd, 0xe0a, 0xeed, 0xef6, 0xf51)
+    for pc in puntos:
+        g.wait(lambda: puesto(g, 210) == pc, 1600, 1)
+        r.marca(f'antes_{pc:x}')
+    for pc in puntos:
+        for ciclo in range(24 if pc == 0xef6 else 1):
+            g.restore(r.destino(f'antes_{pc:x}'))
+            r.iniciar(esfera=True, fin_de_ciclo=True)
+            for _ in range(ciclo):
+                inicio = g.var(11)
+                g.wait(lambda: g.var(11) != inicio, 60, 1)
+            g.key(27, after=1260)
+            # El cursor se apaga durante algunos refrescos. Tomar ambos
+            # indicadores y la posición en una misma lectura de la RAM.
+            def fin():
+                s = g.read()
+
+                def w(i):
+                    return int.from_bytes(s[i:i+2], 'little')
+
+                return w(0x7730+2*293), s[0x5be7+3], (w(0x3d1c), w(0x3d90)), (s[0x3235], s[0x4e06])
+
+            for _ in range(60):
+                resultado = fin()
+                if resultado[-1] == (1, 1):
+                    break
+                g.step(1)
+            antes = pc <= 0xddd
+            esperado = (2 if antes else 0, 0 if antes else 29, (200, 107), (1, 1))
+            r.terminar(f'retorno_{pc:x}_{ciclo:02}')
+            comprobar(resultado == esperado, (hex(pc), ciclo, resultado))
+            descenso = tramos(r.estados, 29, 204)
+            comprobar(bool(descenso) == antes, (hex(pc), ciclo, descenso))
+            if pc == 0xef6:
+                # La interrupción termina el diálogo. LS 203 sigue su marcha
+                # hasta la elevación final de los actores 4 y 12.
+                comprobar(r.esfera[-1][3:6] == ([0, 25], 29, 7), (ciclo, r.esfera[-1]))
+            print(hex(pc), ciclo, resultado, tramos(r.estados, 29, 203), descenso)
+
+
 def escalera(r):
     """Comparar la escalada de LF 42 y la reaparición de LF 83 sin saltos."""
     g = r.g
@@ -491,7 +593,8 @@ def agotar(r, sonda):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('caso', choices=('recorrido', 'pacto', 'perros', 'sheriff', 'callejon',
-                                         'esfera', 'primera', 'agua', 'escalera', 'iglesia', 'credito'))
+                                         'esfera', 'primera', 'agua', 'escalera', 'iglesia', 'credito', 'elaine',
+                                         'retorno', 'jarra'))
     parser.add_argument('inicio', type=Path)
     parser.add_argument('--salida', type=Path, default=ROOT/'build/vga-pueblo')
     parser.add_argument('--sonda', type=Path)
@@ -514,7 +617,8 @@ def main():
         elif args.caso == 'credito':
             pagare(g, r.marca)
         else:
-            dict(pacto=pacto, perros=perros, sheriff=sheriff, escalera=escalera, callejon=callejon,
+            dict(pacto=pacto, perros=perros, sheriff=sheriff, escalera=escalera, elaine=elaine, callejon=callejon,
+                 retorno=retorno, jarra=jarra,
                  esfera=esfera)[args.caso](r)
 
 

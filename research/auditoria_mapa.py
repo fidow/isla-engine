@@ -51,8 +51,9 @@ def complete(s,room,sector,tx,ty):
             code=speed+cmd[0x33:0x47]+b'\x00'
         else:
             load_objects(s,room)
-            s.word(0x6240+34*4+6,1)
-            s.word(0x6240+34*4+8,obj)
+            slot=1 if s.active().get(43,(0,))[0]==4 else 4
+            s.word(0x6240+34*slot+6,1)
+            s.word(0x6240+34*slot+8,obj)
             code=speed+blocks[10,'SC_0002'][2][6+0x2d9:6+0x2e2]+b'\x00'
     else:
         speed=blocks[10,'SC_0115'][2][6:][5:12]
@@ -61,8 +62,9 @@ def complete(s,room,sector,tx,ty):
     s.word(0x7730+2*21,ty)
     s.script[33]=0x4800
     s.cpu.mem_write(0x48000,code)
-    s.slot(4,33)
-    s.word(0x6240+34*4+4,obj)
+    slot=1 if s.active().get(43,(0,))[0]==4 else 4
+    s.slot(slot,33)
+    s.word(0x6240+34*slot+4,obj)
     return obj,code
 
 WALKS=[
@@ -155,7 +157,7 @@ def depart(target=280, wait=0, hero=(178,106), monkey=(214,106),fed=1):
     raise AssertionError('No se alcanza la salida del claro')
 
 
-def switch(s,x0,y0):
+def switch(s,x0,y0,early=False):
     blocks=disks()
     s.word(0x7730+2*140,x0);s.word(0x7730+2*141,y0)
     # OC 280 delega en 279. Ejecutar su traslado sin gastar un ciclo
@@ -189,6 +191,16 @@ def switch(s,x0,y0):
         raw,_=atlas(num)
         s.cpu.mem_write(seg*16,raw)
         s.cpu.mem_write(s.ds+0x5200+num*4,pack('<HH',0,seg))
+    if early:
+        # Otro plátano en la misma visita. SC 43 queda en 4, LS 202
+        # arranca en 5. Se reservan las dos ranuras bajas hasta la marcha.
+        s.slot(4,43,int(s.active()[43][1],16))
+        s.cpu.mem_write(s.ds+0x6240+34*4,bytes(s.cpu.mem_read(s.ds+0x6240+34*5,34)))
+        s.byte(0x6052+5,0)
+        for i in (1,2):
+            s.slot(i,156)
+            s.byte(0x6052+i,1)
+            s.word(0x6066+4*i,60000)
     s.slot(3,300,0x5b)
 
 
@@ -198,10 +210,12 @@ def exits(exe):
         for fed in range(1,5):
             for delay in (0,1):
                 for wait,goal in ((200,(117,118)),(5,(117,118)),(10,(105,101)),(19,(133,124))):
-                    cases.append((door,fed,151,126,delay,wait,*goal,130,fed-1))
+                    cases.append((door,fed,151,126,delay,wait,*goal,130,fed-1,0))
+                    if fed>1:
+                        cases.append((door,fed,149,125,delay,wait,*goal,130,fed-1,1))
     steps=total=good=ended=0
     for case,row in run(exe,'S',cases):
-        door,fed,x,y,delay,wait,tx,ty,count,draws=case
+        door,fed,x,y,delay,wait,tx,ty,count,draws,early=case
         data=iter(row)
         seq=depart(door,delay,fed=fed)
         for idx,s in enumerate(seq,1):
@@ -210,7 +224,7 @@ def exits(exe):
             if not s.pose(1)[3]:expected=(x,y)+expected[2:]
             require(value==expected,('claro',case,idx,expected,value))
             steps+=1
-        switch(s,x,y)
+        switch(s,x,y,early)
         for _ in range(draws):s.draw()
         for i in range(count):
             if i==wait:
@@ -224,7 +238,7 @@ def exits(exe):
         require(next(data,None) is None,'fin del caso')
         good+=1
         if 43 not in active:ended+=1
-    require(ended==32,ended)
+    require(ended==50,ended)
     print(f'Claro. {good} salidas, {steps} ciclos en el claro y {total} en el mapa, {ended} finales de SC 43.')
 
 

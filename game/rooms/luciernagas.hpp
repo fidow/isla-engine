@@ -16,7 +16,13 @@ struct Firefly {
     isla::Stride leg;
     int elapsed=0;
     // Si la primera zancada basta, getActorMoving sigue activo un ciclo.
-    bool finished()const{return elapsed>=10||(elapsed!=1&&pos==goal);}
+    // LS 202 vuelve a asignar el traje en 0x18, 0x3c y 0x18 tras 0x56.
+    // Ese cambio cancela la marcha, aunque el traje siga siendo el 114.
+    bool stopped()const{
+        return (glow==Glow::Bright&&ticks==6)||glow==Glow::Dim
+            ||(!initial&&glow==Glow::Hidden&&ticks==6);
+    }
+    bool finished()const{return stopped()||elapsed>=10||(elapsed!=1&&pos==goal);}
     void light(Glow next,int steps){glow=next;ticks=steps;}
     // LS 202. La espera cerca de Guybrush no detiene el desplazamiento.
     void blink(Point hero){
@@ -52,7 +58,11 @@ class Fireflies {
             f=Firefly{};
             f.pos={2*draw(161),40+draw(101)};
             // LS 201 arranca LS 202 antes de elegir velocidad y destino.
-            f.ticks=ScriptClock::delay(draw(61))/ScriptClock::cycles(1);
+            int units=draw(61);
+            // Durante la transición el primer descuento es de 15 unidades.
+            // Las restauraciones antiguas usaban exclusivamente ciclos de seis.
+            f.ticks=ScriptClock::delay(units)/ScriptClock::cycles(1);
+            if(move)f.ticks=units<15?1:1+ScriptClock::delay(units-15)/ScriptClock::cycles(1);
             aim(f,draw);
             if(move){
                 // Primer avance al terminar EN, antes de reanudar SC 156.
@@ -80,7 +90,7 @@ public:
         for(auto& f:insects){
             if(f.finished())aim(f,draw);
             f.blink(hero);
-            f.pos=f.leg.advance(f.pos);
+            if(!f.stopped())f.pos=f.leg.advance(f.pos);
             ++f.elapsed;
         }
     }
@@ -112,7 +122,7 @@ public:
             // Diez avances como máximo restauran también los restos de la marcha.
             f.pos=from;
             f.leg.begin(from,f.goal,{f.speed,f.speed});
-            for(int i=0;i<f.elapsed;++i)f.pos=f.leg.advance(f.pos);
+            for(int i=0;i<f.elapsed-int(f.stopped());++i)f.pos=f.leg.advance(f.pos);
         }
         tracked=true;
         return true;

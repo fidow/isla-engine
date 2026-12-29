@@ -37,12 +37,6 @@ struct PlazaGate {
         }
         return fallback;
     }
-    static Verb prefer(int id){
-        if(id==149)return Verb::Pull;
-        if(id==738)return Verb::Take;
-        if(id==732||id==731||id==733||id==139||id==160)return Verb::Walk;
-        return Verb::Look;
-    }
     void begin(Phase p){phase=p;frame=0;}
     // SC 91. Las pausas de guion se reanudan cuando el contador baja de cero.
     static constexpr int cycle=isla::ScriptClock::cycles(1);

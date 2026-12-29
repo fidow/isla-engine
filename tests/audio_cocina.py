@@ -47,7 +47,9 @@ with sync_playwright() as pw:
     assert state[2]=='38'
     state[2:5]=['41','51','129']
     state[7]=state[-1]='1'
-    state[-92:-87]=['0','0','1','1','1']  # Antes del robo, con el jarrón.
+    # El campo del jarrón conserva su posición aunque se añada @BUBBLE al guardar.
+    estate=slice(len(state)-92,len(state)-87)
+    state[estate]=['0','0','1','1','1']  # Antes del robo, con el jarrón.
     page.evaluate("s=>localStorage.setItem('isla.coast.save',s)",' '.join(state)+'\n')
     page.click('#load')
     page.wait_for_timeout(500)
@@ -73,7 +75,9 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.wait_for_timeout(450)
     broken=save()
-    assert broken[2]=='41' and broken[-92:-87]==['0','1','1','1','0'],broken
+    if "@BUBBLE" in broken:
+        assert 1<=int(broken[broken.index("@BUBBLE")+1])<=15,broken
+    assert broken[2]=='41' and broken[estate]==['0','1','1','1','0'],broken
     assert .7*background<peak('ambiente tras el vertido')<1.3*background
 
     click(40,100)  # Puerta abierta al bar.

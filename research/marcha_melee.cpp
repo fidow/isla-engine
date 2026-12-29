@@ -204,7 +204,7 @@ int main(int argc,char** argv){
             ScriptRandom random;
             flies.enter(random);
             auto& light=flies.insects[0];
-            light.pos=from;light.goal=target;light.speed=mode;light.elapsed=0;
+            light.pos=from;light.goal=target;light.speed=mode;light.elapsed=0;light.ticks=11;
             light.leg.begin(from,target,{mode,mode});
             for(int i=1;i<=30&&!light.finished();++i){
                 flies.step({0,0},random);

@@ -21,7 +21,7 @@ def reading():
     label = records[70, 'LS_0204'][2][7+0x39c+9:].split(b'\0')[0]
     glyphs.clear()
     for addr in (0x5108, 0x3e92):
-        cpu.mem_write(DS+addr, pack('<H', 110))
+        cpu.mem_write(DS+addr, pack('<H', 118))
     cpu.mem_write(DS+0x3246, b'\1')
     cpu.mem_write(DS+0x6156, b'\0')
     cpu.mem_write(DS+0x2fd2, label+b'\0\0')
@@ -126,7 +126,7 @@ def reaction():
     bob = {0:3, events[0xb71]:code[0xb73], events[0xbb0]:code[0xbb2]}
     stop = events[0xbd1]
     hero_layers = list(sequence(101, 1, poses, stop))
-    bob_layers = list(sequence(54, 1, bob, events[0xbb6]))
+    bob_layers = list(sequence(54, 0, bob, events[0xbb6]))
     scale = 255
     for cycle in range(stop):
         scale = scales.get(cycle, scale)
@@ -154,12 +154,12 @@ def paths():
         for herman in (False, True):
             target = (87 if herman else 124, 98)
             if protests:
-                yield from walk((110, 96), (92, 98))
+                yield from walk((118, 99), (92, 98))
                 if not herman:
                     yield from reaction()
                 yield from walk((92, 98), target)
             else:
-                yield from walk((110, 96), target)
+                yield from walk((118, 99), target)
 
 
 if __name__ == '__main__':

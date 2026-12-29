@@ -7,6 +7,7 @@ import json
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from tipografia import speech_pixels
+from reloj_vga import comprobar_recarga, instalar_reloj
 root=Path(__file__).resolve().parents[1]
 assets=root/'assets'
 lines=json.loads((root/'game/dialogues/gobernadora.json').read_bytes())
@@ -37,6 +38,7 @@ for n in (954,955,956):
 with sync_playwright() as pw:
     browser=pw.chromium.launch()
     page=browser.new_page(viewport={'width':1000,'height':800})
+    instalar_reloj(page)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.add_init_script("""
@@ -120,11 +122,7 @@ with sync_playwright() as pw:
         if record[1]=='23':break
     else:raise AssertionError(('sin regreso',errors))
     assert record[excuse]=='2' and record[cell+9]=='1' and record[2]=='53',record
-    page.reload()
-    page.wait_for_function("!document.querySelector('#load').disabled")
-    page.click('#load')
-    page.wait_for_timeout(600)
-    assert save(53).split()==record
+    comprobar_recarga(page,record)
     snap('meeting-back')
     # LS 200 empieza al avanzar "Gobernadora Elaine Marley.". Registrar los
     # ojos en el navegador para no perder poses de 100 ms entre capturas PNG.
@@ -135,33 +133,29 @@ with sync_playwright() as pw:
             buffer.height=200;
             const ctx=buffer.getContext('2d',{willReadFrequently:true});
             ctx.imageSmoothingEnabled=false;
-            const watch=window.portrait={ready:false,poses:[],echoTime:null};
-            let start;
-            src.addEventListener('pointerdown',()=>{start=performance.now()}, {once:true});
-            const timer=setInterval(()=>{
+            const watch=window.portrait={poses:[],echoTime:null};
+            window.watchPortrait=elapsed=>{
                 ctx.drawImage(src,0,0,320,200);
                 const data=ctx.getImageData(0,0,320,72).data;
                 const pixel=i=>data[4*i]*65536+data[4*i+1]*256+data[4*i+2];
                 const says=points=>points.every(([x,y])=>pixel(y*320+x)===ink);
                 const pose=eyes.findIndex(tile=>tile.every((c,i)=>
                     pixel((56+Math.floor(i/80))*320+72+i%80)===c));
-                if(start===undefined){
-                    watch.ready=pose===0&&says(intro);
-                    return;
-                }
+                if(elapsed===undefined)return pose===0&&says(intro);
                 if(pose>=0&&watch.poses.at(-1)!==954+pose)watch.poses.push(954+pose);
-                if(says(echo)){
-                    watch.echoTime=performance.now()-start;
-                    clearInterval(timer);
-                }
-            },12);
+                if(says(echo)&&watch.echoTime===null)watch.echoTime=elapsed;
+            };
         }""",[eyes,speech('governor'),speech(key),palette[13]])
-        page.wait_for_function('window.portrait.ready',timeout=4000)
+        page.wait_for_function('window.watchPortrait()',timeout=4000)
+        page.evaluate('holdClock()')
         click(100,50)
-        page.wait_for_function('window.portrait.echoTime!==null',timeout=6000)
+        page.evaluate('gameCycles(12,watchPortrait,25)')
         result=page.evaluate('window.portrait')
-        # 33 pasos a 30 Hz, con dos pasos de tolerancia al muestrear SDL.
-        assert result['echoTime']>=1000*31/30,(key,result)
+        page.evaluate('releaseClock()')
+        print(key,result,flush=True)
+        # LS 200 precede a SC 116. La réplica sucede tras diez ciclos,
+        # más el primer paso que consume la orden de terminar la frase.
+        assert result['echoTime'] is not None and 1000<result['echoTime']<=1050,(key,result)
         return result['poses']
 
     sequences=[]

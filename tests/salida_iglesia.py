@@ -39,7 +39,7 @@ def jacket(frame):
     with Image.open(assets/'sprites/0032.png') as sheet:
         model=dict(pixels(sheet,c,172,101,100))
     middle=(min(y for _,y in model)+max(y for _,y in model)+1)//2
-    points=[[x,y,int(palette[suit['palette'][p]],16)] for (x,y),p in model.items() if y>=middle]
+    points=[[x,y,vga_int(palette[suit['palette'][p]])] for (x,y),p in model.items() if y>=middle]
     assert len(points)>20
     return points
 

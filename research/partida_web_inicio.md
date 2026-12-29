@@ -84,5 +84,6 @@ recuentos por imagen. Se toma la última página antes de cambiar la
 variable 11 y la salida VGA dos refrescos más tarde para dejar terminar
 el barrido. Se anotan ambas diferencias y la del panel. Una imagen
 pasa si coincide íntegramente en al menos una de las dos lecturas
-del área de juego. La sonda no mezcla fragmentos ni descarta regiones
-del escenario.
+del área de juego. En las salas 38 y 96 se exige también la coincidencia
+de la franja inferior. La sonda no mezcla fragmentos ni descarta
+regiones del escenario.

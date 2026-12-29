@@ -146,7 +146,8 @@ with sync_playwright() as pw:
     rescue=snap('rescate-herman',debug=True)
     choices(rescue,2)
     assert crop(call,(0,145,320,161))!=crop(rescue,(0,145,320,161))
-    for k in '3111':
+    # Al preguntar por la cabeza la primera oferta ya se consumió.
+    for k in '311':
         key(k)
         key('Escape')
     chapter=snap('rescate-capitulo',debug=True)
