@@ -137,3 +137,11 @@ Compilar [la sonda](auditoria_escalera.cpp) y ejecutar desde la raíz del proyec
 ```sh
 python -B -X utf8 research/auditoria_control_iglesia.py build/st51b.exe build/partidas --salida build/privado/control51d
 ```
+
+## D154. Botones antes de presentar la calle en 1.3.22
+
+[La comparación ampliada](auditoria_control_iglesia.py) sitúa el puntero en (64,95) antes de entrar en LF 34. En cada partida se prueban ambos botones, ausencia de clic, clic secundario tardío y los tres casos de teclado. El motor usa la vista anterior hasta presentar la primera imagen. Antes aplicaba la cámara de LF 35 al clic y terminaba en (277,106). La [regresión](../tests/debug.cpp) exige que ambos botones conserven la marcha hacia (750,128) cuando todavía no se ha dibujado LF 34. El teclado sigue activo.
+
+**26 de 28 resultados iguales.** [Registro de las cuatro fases](fidelidad/control-iglesia-1.3.22.json). En negro coinciden los 14 resultados. En la primera imagen completa de H-MOC-continua-i, muestra 668036, el protagonista sigue en (762,129) y la copia ignora ambos botones. Isla ya camina hasta la puerta. En H-MCO-continua-k, muestra 627723, está en (757,128) y ambos juegos aceptan ambos botones. El clic tardío funciona en los cuatro casos. D154 permanece abierta. La sonda informa de las diferencias y sale con error si aparecen. No se ha añadido una espera artificial de carga.
+
+Compilar la sonda de la escalera y ejecutar el mismo comando del apartado anterior con el ejecutable actualizado. En cada inicio se registran partida, espera previa, número de refresco, Var[11], indicadores, posición y número de componentes de color distintos de cero. La sonda comprueba estos puntos de partida antes de enviar la orden, sin elegir la fase por su resultado.

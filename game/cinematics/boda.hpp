@@ -153,6 +153,8 @@ struct Wedding {
     // Guybrush reaparezca a la derecha del borde de la pantalla.
     isla::RoomWalk pierWalk,streetWalk;
     StreetAccess stairs;
+    // Entre LS 205 y la presentación de LF 34 aún se ve la cámara anterior.
+    bool awaitingHighView=false;
     void highGoal(Actor& h,Point target){
         if(!streetWalk.moving(h))streetWalk.reset(h,high::scene);
         streetWalk.speed={16,8};
@@ -519,6 +521,7 @@ struct Wedding {
                 if(stairs.tick>=Clock::cycles(26))h.pose=0;
             }else if(tick>=Clock::cycles(28)){
                 enter(h,l,L::ReturnHigh,high::approach442,Left);
+                awaitingHighView=true;
                 streetWalk={};
                 highGoal(h,{750,128});
                 // EN 34 ya ha avanzado un ciclo al presentar la calle.

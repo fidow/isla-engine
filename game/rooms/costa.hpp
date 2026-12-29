@@ -3697,6 +3697,8 @@ public:
         pending=nullptr;
     }
     void click(Point p,bool secondary=false){
+        // No interpretar el clic con la cámara de LF 35. El teclado sigue activo.
+        if(location==Location::ReturnHigh&&landing.atlas.wedding.awaitingHighView&&p.x>=0)return;
         // LS 203 y LS 200. Las pulsaciones de un mismo ciclo se acumulan.
         // Intro y un solo botón dejan avanzar el mensaje a su propio ritmo.
         if(inIntro()||location==Location::Chapter){
@@ -5049,6 +5051,7 @@ public:
             int chosen=islandSelection();
             auto panel=islandActions(bag,chosen);
             landing.draw(screen,hero,panel,location,town.lights);
+            if(location==Location::ReturnHigh)landing.atlas.wedding.awaitingHighView=false;
             const auto& wedding=landing.atlas.wedding;
             const auto& finale=wedding.finale;
             if(!finale.active()&&weddingRoom(location)&&!landing.atlas.home.active()){

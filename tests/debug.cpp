@@ -5204,11 +5204,16 @@ int main(int argc,char** argv){
             if(h.pos.y!=88-std::min(i,16)||h.facing!=(i<19?isla::Back:isla::Left))return 269;
             if(wedding.stairs.scale!=(i<18?85-4*std::min(i,16):18))return 269;
             if(i==27&&h.pos.x!=155)return 269;
-            run(3);
+            for(int j=0;j<3;++j)island->step();
         }
+        // Antes de la primera imagen, los dos botones aún señalan la vista anterior.
+        if(!wedding.awaitingHighView)return 271;
+        island->click({64,95});
+        island->click({64,95},true);
+        if(wedding.pending||wedding.door)return 271;
         for(isla::Point p: {isla::Point{762,129},{757,128},{752,128},{750,128}}){
             island->draw();
-            if(wedding.phase!=W::Free||island->location!=lookout::Location::ReturnHigh||
+            if(wedding.awaitingHighView||wedding.phase!=W::Free||island->location!=lookout::Location::ReturnHigh||
                island->hero.pos!=p||island->hero.facing!=isla::Left||island->screen.camera!=480)return 270;
             run(3);
         }

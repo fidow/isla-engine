@@ -2372,7 +2372,7 @@
         "R29"
       ],
       "estado": "D",
-      "observacion": "DS 3235h sigue a cero en dos entradas a LF 34 en la primera imagen completa. Los 12 resultados de Abrir coinciden, incluida la fase (0,1) durante la carga. Quedan el clic y la fase visible.",
+      "observacion": "Corregidos los clics sobre la cámara anterior. Coinciden 26 de 28 órdenes. En el primer cuadro visible de H-MOC-continua-i, la copia ignora ambos botones y el motor acepta los dos.",
       "comparacion": "research/auditoria_control_iglesia.py"
     }
   },

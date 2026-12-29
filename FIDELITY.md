@@ -176,7 +176,7 @@ Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87
 | D151 | R163, L33 | La fauna diverge por primera vez en los ciclos 938, 1.033, 925, 1.035 y 963 según la semilla. Los tiempos de texto de la copia duran de seis a diez unidades por ciclo. También difieren el aviso y el ahogo entre seis y ocho ciclos. | Discrepancia detectada |
 | D152 | R141, L218, L203, L202 | [Al seguir al tendero, su traje tapa 22, 537 y 632 píxeles de vegetación respectivamente. La copia respeta la máscara 1.](research/auditoria_marcha_bosque.py) | Corregida y verificada contra el original |
 | D153 | R23, L2, L3, L4, L5, L6 | [En siete tramos de los mapas faltaba el sorteo de SC 24 y LS 200 usaba un generador separado. Los registros divergían en los 576 ciclos.](research/auditoria_azar_isla.py) | Corregida y verificada contra el original |
-| D154 | L134, R29 | [DS 3235h sigue a cero en dos entradas a LF 34 en la primera imagen completa. Los 12 resultados de Abrir coinciden, incluida la fase (0,1) durante la carga. Quedan el clic y la fase visible.](research/auditoria_control_iglesia.py) | Discrepancia detectada |
+| D154 | L134, R29 | [Corregidos los clics sobre la cámara anterior. Coinciden 26 de 28 órdenes. En el primer cuadro visible de H-MOC-continua-i, la copia ignora ambos botones y el motor acepta los dos.](research/auditoria_control_iglesia.py) | Discrepancia detectada |
 
 ## Registro del plan
 
