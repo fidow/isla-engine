@@ -248,7 +248,10 @@ static void rutaGuia(Recorrido& r){
     r.check(a.gate.held,"Tirar de la nariz");
     r.go(204,132,12);
     r.check(a.gate.latched,"El mono mantiene el paso abierto");
+    // Al tirar desde la izquierda puede quedar la verja fuera del encuadre.
+    for(int n=0;n<6&&g.screen.camera+319<810;++n)r.go(315,129,12);
     r.world(810,52);r.wait();
+    r.check(g.location==L::Sanctuary&&g.hero.facing==isla::Right,"Cruzar la verja hacia los ídolos");
     r.key('p');r.world(216,112);r.wait();
     r.check(t.idol,"Recoger el miniídolo");
     r.go(1,134,69);r.go(6,130,12);

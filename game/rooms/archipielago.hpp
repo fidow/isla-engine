@@ -225,7 +225,11 @@ struct Atlas {
         if(!entryWalk){
             auto& motion=entryWalk.emplace();
             motion.reset(hero,*findRoom(int(room)));
-            motion.trail.current=motion.trail.destination=nearest(terrain(room),hero.pos).area;
+            // En la explanada, las zonas 8 y 13 comparten el borde y=129.
+            // La proyección de marcha da prioridad a la 13 al regresar a la nariz.
+            const auto& map=terrain(room);
+            motion.trail.current=motion.trail.destination=
+                (room==L::Plaza?walkTarget(map,hero.pos):nearest(map,hero.pos)).area;
         }
         return *entryWalk;
     }

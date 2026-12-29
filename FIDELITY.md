@@ -6,16 +6,16 @@
 
 **Medición directa de 1.3.16** · Las [24 parejas](research/fidelidad/parejas-1.3.16.csv) llegan a los créditos. En los 3132 puntos coinciden la sala lógica, los doblones, los reclutas y todo el inventario en orden. En 2802 coinciden también la posición, la orientación y la cámara. El [análisis visual](research/fidelidad/imagenes-1.3.16.csv) contiene 44/87 ubicaciones y 84 fotogramas idénticos de pantalla completa, incluido el puntero. Cada ubicación puede tener otras pruebas específicas. [Método y límites](research/fidelidad/partidas-completas-vga.md#cruce-de-1316).
 
-**Discrepancias de esta auditoría** · 154 detectadas, 139 corregidas y contrastadas, 15 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 64 de esas 78.
+**Discrepancias de esta auditoría** · 156 detectadas, 142 corregidas y contrastadas, 14 abiertas. El inventario recupera las 78 entradas con limitaciones de [ROADMAP.md](ROADMAP.md). Siguen abiertas 64 de esas 78.
 
 Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87 ubicaciones lógicas y las 24 combinaciones de partida. Las mediciones parciales figuran en sus notas. Toda limitación mantiene abierta la fila correspondiente, incluso cuando el resto de los ensayos coincida. Las incidencias pueden afectar a varias filas y se cuentan una sola vez.
 
 | Estado | Comprobaciones |
 |---|---:|
 | Pendiente | 32 |
-| En investigación | 100 |
+| En investigación | 101 |
 | Comparada y coincidente | 17 |
-| Discrepancia detectada | 28 |
+| Discrepancia detectada | 27 |
 | Corregida y verificada contra el original | 24 |
 | Bloqueada por una limitación técnica | 0 |
 
@@ -170,13 +170,15 @@ Cada fila tiene un alcance concreto. Se conservan las 90 fichas del plan, las 87
 | D145 | L39 | [Al terminar el barrido alto desde la izquierda con el actor en (326,53), 86 píxeles cambian al recomponer la primera columna de franjas. Muestra 35026 de H-CMO-continua-f, cueva_2_1.](research/auditoria_final_cuevas.py) | Corregida y verificada contra el original |
 | D146 | L80, L4, L6, L16 | En los 24 pares del fuerte, la presa y la fuga, la posición coincide y la dirección difiere. En la terraza puede cambiar también la posición de llegada. | Discrepancia detectada |
 | D147 | L21 | Las cinco entregas de fruta de las 24 rutas ocurren desde posiciones distintas. Falta aislar la influencia del punto de clic y del destino del mono. | Discrepancia detectada |
-| D148 | L12 | La sala arranca con cámara 0 en las 24 marcas de la copia y con 64 en el motor. Al acercarse a la nariz el origen de la cámara no conserva las franjas de ocho píxeles. | Discrepancia detectada |
+| D148 | L12 | [La sala arranca con cámara 0 en las 24 marcas de la copia y con 64 en el motor. Al acercarse a la nariz el origen de la cámara no conserva las franjas de ocho píxeles.](research/auditoria_explanada.py) | Corregida y verificada contra el original |
 | D149 | L25 | [Al recibir la llave el protagonista está en (477,140) en la copia y (480,139) en el motor. La cámara difiere también en los 24 perfiles.](research/auditoria_llave.py) | Corregida y verificada contra el original |
 | D150 | R65, L14, L19 | En cocina y cubierta hay 607 respuestas distintas en 832 combinaciones. En 418 se conserva un segundo objeto activo que debería consumirse al terminar la orden. | Discrepancia detectada |
 | D151 | R163, L33 | La fauna diverge por primera vez en los ciclos 938, 1.033, 925, 1.035 y 963 según la semilla. Los tiempos de texto de la copia duran de seis a diez unidades por ciclo. También difieren el aviso y el ahogo entre seis y ocho ciclos. | Discrepancia detectada |
 | D152 | R141, L218, L203, L202 | [Al seguir al tendero, su traje tapa 22, 537 y 632 píxeles de vegetación respectivamente. La copia respeta la máscara 1.](research/auditoria_marcha_bosque.py) | Corregida y verificada contra el original |
 | D153 | R23, L2, L3, L4, L5, L6 | [En siete tramos de los mapas faltaba el sorteo de SC 24 y LS 200 usaba un generador separado. Los registros divergían en los 576 ciclos.](research/auditoria_azar_isla.py) | Corregida y verificada contra el original |
 | D154 | L134, R29 | [Corregidos los clics sobre la cámara anterior. Coinciden 26 de 28 órdenes. En el primer cuadro visible de H-MOC-continua-i, la copia ignora ambos botones y el motor acepta los dos.](research/auditoria_control_iglesia.py) | Discrepancia detectada |
+| D155 | L12, R77 | [Al soltar la nariz faltaba un paso y se reanudaba la marcha un ciclo tarde. También diferían el camino desde la zona 13, los giros y los primeros pasos tras cruzar las puertas.](research/auditoria_explanada.py) | Corregida y verificada contra el original |
+| D156 | L12 | [El tótem ocultaba el borde izquierdo de la nariz al señalarlo. El mono colgado se podía seleccionar antes de recibir la llave de Herman.](research/auditoria_explanada.py) | Corregida y verificada contra el original |
 
 ## Registro del plan
 
@@ -314,7 +316,7 @@ Las columnas de imágenes dan los pares de capturas disponibles y los que tienen
 | L8 | Hold | 4 | 24 | 24 | Pendiente |
 | L9 | Passage | 12 | 0 | 0 | Pendiente |
 | L11 | Summit | 3 | 0 | 0 | Pendiente |
-| L12 | Plaza | 8 | 72 | 0 | [Discrepancia detectada](research/fidelidad/partidas-completas-vga.md#cruce-de-1316) |
+| L12 | Plaza | 8 | 72 | 0 | [En investigación](research/auditoria_isla.md#d148--cámara-de-la-explanada-lf-12) |
 | L14 | Galley | 4 | 24 | 24 | [Discrepancia detectada](research/auditoria_mar.md) |
 | L15 | River | 6 | 0 | 0 | [En investigación](research/auditoria_isla.md) |
 | L16 | Terrace | 5 | 24 | 0 | [Discrepancia detectada](research/fidelidad/partidas-completas-vga.md#cruce-de-1316) |

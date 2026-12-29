@@ -6,7 +6,7 @@
 namespace lookout::departure {
 struct PlazaGate {
     using L=Location;
-    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms, HandlingIdol, PreviewMouth, ClimbNose, LeaveNose };
+    enum Phase { Idle, Opening, Closing, Copying, Ear, Mouth, Down, Up, Mushrooms, HandlingIdol, PreviewMouth, ClimbNose, LeaveNose, AlignNose };
     Phase phase=Idle;
     Pinchos pinchos;
     bool opened=false,mushrooms=false;
@@ -29,10 +29,13 @@ struct PlazaGate {
                 if(id==742)fallback=&o;
                 else return &o;
             }else{
-                if(id==62&&latched)return &o;
-                if(id==149&&!latched)return &o;
+                // SC 93, 00C3. El objeto 62 se activa al recibir la llave.
+                // Donde coinciden, la nariz tapa el tótem y este tapa al mono.
+                if(id==62&&latched&&(tribe.key||tribe.keyReturned)&&!fallback)fallback=&o;
+                if(id==143)fallback=&o;
+                if(id==149&&!held&&!latched)return &o;
                 if(id==160&&latched)fallback=&o;
-                if(id==138||id==139||id==958||(id>=141&&id<=144)||(id>=157&&id<=159))return &o;
+                if(id==138||id==139||id==958||id==141||id==142||id==144||(id>=157&&id<=159))return &o;
             }
         }
         return fallback;
@@ -119,8 +122,9 @@ struct PlazaGate {
         }
         return false;
     }
-    // LS 203 y 205 arrancan juntos. La pausa de LS 205 incluye el cierre.
-    static constexpr int copyWait=isla::ScriptClock::delay(60);
+    // LS 203 y 205 empiezan juntos. En el cierre se consumen 7 u 8 unidades
+    // en un ciclo, de modo que el décimo ya supera las 60 de la pausa.
+    static constexpr int copyWait=10*cycle;
     static constexpr int lift=6*cycle,noseUp=lift+4*cycle,pull=noseUp+9*cycle;
     static constexpr int copyDone=pull+3*cycle;
     // El traje 74 sigue en la acción 9 al terminar LS 205. Su pista
@@ -137,26 +141,31 @@ struct PlazaGate {
     isla::RoomWalk heroWalk,apeWalk;
     int waitHero=0;
     bool turnedApe=false;
-    bool step(Actor& hero,int& pending,bool follows,const WalkMap& map){
+    // LS 202 mantiene el encuadre si ya se ve la apertura de la verja.
+    static constexpr int noseCenter=624;
+    bool step(Actor& hero,int& pending,bool follows,const WalkMap& map,int cameraCenter=-1){
         if(held&&phase==Idle&&!hero.path.empty()){
-            // LS 202 termina al iniciarse la marcha. LS 204 la detecta al
-            // ciclo siguiente y cede una vez más antes de iniciar LS 203.
+            // El clic se ejecuta tras LS 202. Este sale al ciclo siguiente
+            // y LS 204 cede otra vez antes de que LS 203 detenga la marcha.
             Point goal=hero.path.back();
             heroWalk.reset(hero,plaza::scene);
             heroWalk.go(hero,map,goal);
             pending=0;begin(LeaveNose);
         }
         if(latched)swingTick=(swingTick+1)%swingPeriod;
-        if(follows&&!latched&&(phase==Idle||phase==Opening||phase==LeaveNose||phase==Closing)){
+        if(follows&&!latched&&(phase==Idle||phase==Opening||phase==AlignNose||phase==LeaveNose||phase==Closing)){
             if(arrival>0)--arrival;
             else GroveVisit::follow(ape,hero,apeWalk,followTick,plaza::scene,map,true);
         }
         if(!busy())return false;
         ++frame;
-        if(phase==Opening&&frame>=4*cycle){held=true;begin(Idle);}
+        if(phase==Opening&&frame==cycle&&cameraCenter>=0&&cameraCenter<noseCenter)begin(AlignNose);
+        else if(phase==AlignNose&&frame%cycle==0&&cameraCenter>=noseCenter){
+            begin(Opening);frame=cycle;
+        }else if(phase==Opening&&frame>=4*cycle){held=true;begin(Idle);}
         else if(phase==LeaveNose){
             heroWalk.step(hero,plaza::scene,map);
-            if(frame>=2*cycle){
+            if(frame>=3*cycle){
                 heroWalk.reset(hero,plaza::scene);
                 held=false;hero.pose=0;begin(Closing);
             }
@@ -245,7 +254,6 @@ struct PlazaGate {
     void draw(Screen& s,L l,const Actor& hero,const Actions& actions,const Dialogue& text,
               const VillageVisit& tribe,bool follows,const CaveLighting& lights,bool holding,bool visitorBusy=false,Actor::OverlayTime guideTime=0)const{
         auto& room=*findRoom(int(l));
-        if(l!=L::Sanctuary&&l!=L::HellHall)s.camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
         s.palette=room.colors;
         CaveLighting::Frame colorFrame(s,lights,l==L::HellHall);
         s.mask=room.mask;s.background(room.background,0);
@@ -263,7 +271,7 @@ struct PlazaGate {
             if(tribe.idol||tribe.accepted)tile(738);
         }else{
             if(int mouth=mouthTile())tile(mouth);
-            tile(held||latched||(phase==Opening&&frame>=cycle)||(phase==ClimbNose&&frame>=noseUp)?148:149);
+            tile(held||latched||phase==AlignNose||(phase==Opening&&frame>=cycle)||(phase==ClimbNose&&frame>=noseUp)?148:149);
             if(held||latched)tile(147);
             else if(phase==Opening&&frame>=cycle)tile(144+frame/cycle);
             else if(phase==Closing&&frame<2*cycle)tile(146-frame/cycle);

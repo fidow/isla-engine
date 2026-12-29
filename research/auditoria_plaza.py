@@ -72,15 +72,19 @@ def copy(ape,face,goal,wait):
     s.slot(2,204)
     after=0
     for i in range(200):
-        if i==wait:
-            begin_order(s.vm,*goal)
-        s.word(0x2ed0,24)
+        # El ciclo que devuelve el control tras el cierre de LS 203
+        # consume 7 u 8 unidades en las partidas completas de LF 12.
+        s.word(0x2ed0,28 if i==wait+6 else 24)
         s.run(0x3e8,0x423)
         s.run(0x649c,0x64d7)
 
         # Estado de los guiones en la frontera entre dos ciclos, antes
         # de que B81C dé el primer paso del siguiente tramo.
         state=s.pose(1)[:3]+s.pose(2)[:3]+(pose,tiles,nose,int(done))
+        # En la partida, el clic llega tras la consulta de LS 202 y
+        # antes del primer paso de B81C. Ver auditoria_explanada.py.
+        if i==wait:
+            begin_order(s.vm,*goal)
         s.run(0xb81c,0xb83d)
         cell=-1
         if i<wait or pose:

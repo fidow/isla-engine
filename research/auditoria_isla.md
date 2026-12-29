@@ -30,9 +30,35 @@ Cada R conserva el alcance de [la ficha anterior](fidelidad/cierre-isla.md). Una
 
 **Límite.** La sonda de 112 casos sustituye la carga de sala por sus cajas, proyección y fragmento de entrada. La cámara y el resto de guiones siguen activos en las diez salidas de la partida completa, que comprueban el orden de los guiones. Los dos registros se complementan. Sigue sin demostrarse una forma normal de recuperar el [pollo 391](fidelidad/cierre-isla.md#r200) consumido en la cocina.
 
+## D148 · Cámara de la explanada, LF 12
+
+**Comparación con la copia en ejecución.** Al entrar desde el este, la copia mostraba el borde izquierdo en 0 en las 24 marcas de partida. Isla Engine volvía a centrar la imagen en cada dibujo y terminaba la entrada en 64. Ahora fija la vista al pasar por la puerta, conserva las franjas de ocho píxeles mientras se camina y espera al centro 624 si LS 202 tiene que desplazar la cámara para mostrar la verja.
+
+La [sonda de la copia](auditoria_explanada.py) toma la última observación de cada ciclo de Var[11]. La cámara se lee de las franjas visibles. Var[2] todavía puede contener el centro anterior. La [sonda de Isla](auditoria_explanada.cpp) entra desde el mapa este y recibe clics de pantalla, la tecla de Tirar y los intervalos entre órdenes efectivas. No se le asignan la cámara ni las posiciones esperadas. Las órdenes se sincronizan en el primer ciclo de movimiento de la copia. La medida excluye la latencia del ratón anterior a ese ciclo y el tiempo de carga de los discos.
+
+| Tramo | Resultado directo |
+|---|---|
+| Entrada desde el este | Coinciden los siete ciclos desde (174,127) hasta (224,136), con la cámara en 0. |
+| Ida al ídolo, nariz, balanceo, verja, santuario y vuelta a la jungla | En los [26 recorridos guardados](auditoria_explanada.json) coinciden sala, coordenadas, orientación y cámara en 10.723 ciclos. Se usan las entradas de ratón y teclado de las 24 partidas y dos variantes, una con pausas y otra con el clic en el borde de la nariz. |
+| Nariz sujeta | En (676,111) se observaron desplazamientos de 464, 512, 520, 528, 536 y 544. En 464 hay que acercarse más para ver el punto (810,52) de la verja. |
+| Cruce de la verja y regreso | Se conserva el último paso en (813,85). En el santuario se llega a (186,120) mirando a la derecha, con cámara 24. Al volver, el primer paso visible de la explanada está en (811,86), con cámara 640. Al salir por la izquierda se gira antes de pasar al mapa este. |
+
+**D155 · Marcha y tiempos.** Al salir de la nariz, el motor daba dos pasos y reanudaba la marcha un ciclo tarde. En la copia la orden llega después de la consulta de LS 202. LS 203 detiene al personaje tras el tercer paso. Al devolver el control, un ciclo consume siete u ocho unidades de reloj. En diez ciclos transcurren 61 o 62 unidades y termina la espera de 60 de LS 205. El [cronómetro](reloj_isla.py) mantiene también la medición aislada con seis unidades constantes por ciclo, que da once ciclos. En el borde y=129 que comparten las zonas 8 y 13 se recupera la zona 13 para el regreso hacia la nariz. La prueba incluye el giro y la dirección de salida en ambas puertas.
+
+**D156 · Objetos superpuestos.** En cuatro estados se compararon 396 lecturas de Var[180] con la selección del motor. En (652,55) se señala la nariz 149 antes de tirar y el tótem 143 mientras está sujeta. El mono 62 se activa al recibir la llave de Herman, según SC 93 en 00C3. Con la llave, (652,78) sigue señalando el tótem y (660,78) señala al mono. Sin ella, (660,78) está libre.
+
+**Pruebas del motor.** [Guardado](../tests/plaza_mono.hpp) cubre el desplazamiento aún en curso, las partidas antiguas sin `@FOLLOW` en la entrada y la fase del balanceo. [Depuración](../tests/debug.cpp) comprueba que Herman espera al centro de cámara de LS 209. En [Chromium](../tests/explanada.py) se localiza el fondo en el lienzo, se observa la capa 147 con y sin el mono y se recarga antes de cruzar al santuario. Estas pruebas no comparan píxeles o audio con la copia original.
+
+Compilar `auditoria_explanada.cpp` como `prueba_isla`. Sin opciones se reproducen las órdenes guardadas y se verifican las huellas SHA-256 de las secuencias. Con `--original` se necesitan las 24 partidas de `build/partidas` y la configuración de [Partida](partida_vga.py). Se comparan los valores de cada ciclo de la nueva captura. La fase de entrada puede variar al restaurar la máquina. En la segunda ejecución coincidieron 10.706 ciclos. Añadir `--guardar` solo para sustituir la referencia tras comprobarla.
+
+```sh
+python -B -X utf8 research/auditoria_explanada.py build/explanada.exe
+python -B -X utf8 research/auditoria_explanada.py build/explanada.exe --original
+```
+
 ## R77 · nariz del santuario
 
-**Corregido y comparado.** [Sonda](auditoria_plaza.py) y [motor de contraste](auditoria_plaza.cpp). SC 43 sigue avanzando mientras LS 204 abre y LS 203 cierra. El protagonista conserva la pose 12, celda 44, mientras sostiene la nariz. El mono llega a (676,111) con LS 205 y continúa oscilando tras recuperar el control. La acción 9 del traje 74 recorre las celdas 14 a 20. Antes quedaba quieto en la 14 y desplazado a (677,109). Se cotejan 128 salidas desde ocho posiciones con cuatro orientaciones y cuatro órdenes de marcha, 10.044 ciclos y 5.952 celdas. La devolución del control llega de 46 a 99 ciclos después de soltar la nariz.
+**Corregido y comparado.** [Sonda](auditoria_plaza.py) y [motor de contraste](auditoria_plaza.cpp). SC 43 sigue avanzando mientras LS 204 abre y LS 203 cierra. El protagonista conserva la pose 12, celda 44, mientras sostiene la nariz. El mono llega a (676,111) con LS 205 y continúa oscilando tras recuperar el control. La acción 9 del traje 74 recorre las celdas 14 a 20. Antes quedaba quieto en la 14 y desplazado a (677,109). Se cotejan 128 salidas desde ocho posiciones con cuatro orientaciones y cuatro órdenes de marcha, 10.020 ciclos y 5.952 celdas. La devolución del control llega de 45 a 99 ciclos después de soltar la nariz.
 
 **Regresión del motor.** [Prueba de explanada](../tests/plaza_mono.hpp). Se verifica la pose sostenida, la salida de la espera y la reanudación tras guardar y cargar el balanceo en curso con `SWING`. La sonda parte con la cámara ya centrada en 624, omite la escritura de los objetos en vídeo y controla las celdas elegidas antes de dibujar.
 

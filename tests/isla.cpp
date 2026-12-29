@@ -2725,6 +2725,8 @@ int main(int argc,char** argv){
     villageGestures(false);
     villageEntries(false);
     plazaEntries(false);
+    checkPlazaTargets();
+    checkPlazaCamera();
     checkPlazaCopy();
     if(argc==2&&std::string_view(argv[1])=="--manija"){checkHandle(true);return 0;}
     checkHandle(false);

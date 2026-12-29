@@ -40,7 +40,7 @@ class Clock:
         key = f'LS_{script:04}' if script >= 200 else f'SC_{script:04}' if script >= 0 else f'OC_{-script:04}'
         return self.records[room, key][2][7 if script >= 200 else 6 if script >= 0 else 0:]
 
-    def measure(self, room, script, pc, n, interval=6):
+    def measure(self, room, script, pc, n, interval=6, elapsed=None):
         """n positivo cuenta cesiones. n negativo identifica un delay explícito."""
         code = self.data(room, script)
         self.key = room, script, hex(pc)
@@ -60,7 +60,8 @@ class Clock:
         self.w(0x606c, 0)
         for cycle in range(250):
             if cycle:
-                self.w(0x2ed0, interval*4)
+                units = elapsed.get(cycle, interval) if elapsed else interval
+                self.w(0x2ed0, units*4)
                 self.run(0x3e8, 0x423)
             self.run(0x649c, 0x64d7)
             if self.done:
@@ -78,7 +79,13 @@ def samples():
     yield 'idolo', durations(10, 2, (0x38c, -20))
     yield 'oreja', durations(69, 91, (0x1b, 26), (0x39, 6), (0x43, 7), (0x4e, -120),
                               (0x56, 4), (0x5e, 5), (0x63, -30), (0x7f, -30), (0x8f, 1))
-    yield 'nariz', durations(12, 205, (9, -60), (0x22, 2), (0x38, 6), (0x41, 4), (0x4c, 9))
+    # La sonda aislada da 33 pasos a reloj uniforme. En la copia completa
+    # LS 203 devuelve el control durante el tercer ciclo de espera de LS 205.
+    # Var[11] consume 7 u 8 unidades en ese ciclo (auditoria_explanada.py).
+    require(timer.measure(12, 205, 9, -60) == 33, 'LS 205 a reloj uniforme')
+    waits = {timer.measure(12, 205, 9, -60, elapsed={3:t}) for t in (7, 8)}
+    require(len(waits) == 1, waits)
+    yield 'nariz', [waits.pop()] + durations(12, 205, (0x22, 2), (0x38, 6), (0x41, 4), (0x4c, 9))
     yield 'puerta', durations(25, 212, (7, -60), (0x12, -60))
     yield 'choza', durations(27, -316, (0x12d, 2)) + durations(27, 200, (0x63, 1))
     yield 'inicio', durations(25, 99, (0x4c, 1)) + durations(25, 202, (0x217, 2))

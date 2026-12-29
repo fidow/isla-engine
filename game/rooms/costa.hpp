@@ -3254,7 +3254,8 @@ public:
     bool followsIsland()const{
         return location==Location::GhostDeck||location==Location::Hull||
             location==Location::HellHall||location==Location::ReturnStreet||
-            location==Location::River||location==Location::Summit||location==Location::Sanctuary||
+            location==Location::River||location==Location::Summit||
+            location==Location::Plaza||location==Location::Sanctuary||
             (location==Location::Village&&!landing.atlas.tribe.busy()&&!landing.atlas.home.active())||
             (location==Location::Beach&&landing.stage==departure::Landing::Free);
     }
@@ -4366,6 +4367,15 @@ public:
             if(location!=Location::Village||previous!=location)
                 screen.camera=followCamera.initial(hero.pos.x,room().background.width);
             else screen.camera=std::clamp(screen.camera/8*8,0,320);
+            // OC 64 y 733. La cámara se fija en la puerta antes del primer
+            // paso, que ya es visible en el ciclo de carga de LF 12.
+            if(location==Location::Plaza&&landing.atlas.entryWalk){
+                auto& atlas=landing.atlas;
+                for(int i=0;i<isla::ScriptClock::cycles(1);++i){
+                    atlas.entryWalk->step(hero,room(),atlas.terrain(location));
+                    if(atlas.gate.arrival)--atlas.gate.arrival;
+                }
+            }
             return;
         }
         if(location==Location::Dock){
@@ -4376,6 +4386,11 @@ public:
             dockCamera.follow(followCamera,screen.camera,hero.pos.x,room().background.width);
         }else if(location==Location::HighStreet){
             highArch.follow(followCamera,screen.camera,hero.pos.x);
+        }else if(location==Location::Plaza&&landing.atlas.gate.phase==departure::PlazaGate::AlignNose){
+            // LS 202 sustituye el seguimiento por un barrido hasta el centro 624.
+            if(!landing.atlas.gate.frame)followCamera={};
+            constexpr int left=departure::PlazaGate::noseCenter-160;
+            followCamera.stepWithin(screen.camera,hero.pos.x,left,left);
         }else if(location==Location::Village&&landing.atlas.tribe.west){
             // LS 209, 000D–002A. Al cruzar x=260, el barrido llega a
             // la franja cero incluso cuando Guybrush ya se ha detenido.

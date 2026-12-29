@@ -76,15 +76,16 @@ struct HermanVisit {
         talk.picker=tribe.picker;talk.key=tribe.key||tribe.keyReturned;
         talk.begin(text,room,shipLost);
     }
-    static int cameraCenter(const Actor& hero){
+    static int cameraCenter(const Actor& hero,int center){
+        if(center>=0)return center;
         return std::clamp(hero.pos.x,160,plaza::scene.background.width-160);
     }
     // LS 208 activa LS 209 una sola vez. La segunda espera depende del centro de cámara.
-    bool plazaEntry(Actor& hero,Dialogue& text,int& pending){
+    bool plazaEntry(Actor& hero,Dialogue& text,int& pending,int view=-1){
         if(plazaSeen)return false;
         auto target=plaza::approach140;
         if(std::max(std::abs(hero.pos.x-target.x),std::abs(hero.pos.y-target.y))<200)nearHead=true;
-        int center=cameraCenter(hero);
+        int center=cameraCenter(hero,view);
         if(!nearHead||center<684||!text.empty())return false;
         plazaSeen=true;nearHead=false;
         pending=0;hero.path.clear();hero.pose=0;
@@ -107,7 +108,7 @@ struct HermanVisit {
         pos=walkTarget(fort::scene.map,fort::approach847).point;facing=Left;
         move(Approach,hero.pos.x<185?Point{211,127}:Point{179,129});
     }
-    bool step(Location room,Actor& hero,Dialogue& text,VillageVisit& tribe,bool occupied,const WalkMap* shore=nullptr,bool shipLost=false){
+    bool step(Location room,Actor& hero,Dialogue& text,VillageVisit& tribe,bool occupied,const WalkMap* shore=nullptr,bool shipLost=false,int view=-1){
         if(!here(room))return false;
         bool summit=room==Location::Summit;
         bool beach=remoteBeach(room);
@@ -175,7 +176,7 @@ struct HermanVisit {
             break;
         case Return:
         case Leaving:
-            if(returnStep(room,shore)||(room==Location::Plaza&&cameraCenter(hero)-pos.x>180))exit();
+            if(returnStep(room,shore)||(room==Location::Plaza&&cameraCenter(hero,view)-pos.x>180))exit();
             return busy();
         }
         return true;

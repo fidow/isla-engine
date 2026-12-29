@@ -1814,6 +1814,7 @@ inline std::unique_ptr<Coast> loadGame(const std::string& data){
     }
     if(game->followsHero())game->screen.camera=savedFollow<0?
         game->followCamera.initial(pos.x,here.background.width):savedFollow;
+    if(room==int(Location::Plaza)&&savedFollow<0&&pos==Point{224,136})game->screen.camera=0;
     if(room==135&&savedFollow<0&&pos.x>=299)game->screen.camera=160;
     if(room==int(Location::Dock)){
         game->dockPath.reset(game->hero,here);

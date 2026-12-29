@@ -1,5 +1,5 @@
 """Comprueba la imitación, la puerta y la recogida del mini-ídolo en WebAssembly."""
-from color_vga import vga_int
+from color_vga import vga_bytes, vga_int
 from pathlib import Path
 from PIL import Image
 import json
@@ -63,33 +63,54 @@ with sync_playwright() as pw:
         snap('explanada-menu',menu=True)
         key(str(n))
     def crop(im,rect):return im.crop(rect).tobytes()
+    def camera(frame):
+        # El guardado de depuración es temporal. Medir el desplazamiento en el lienzo.
+        palette=json.loads((root/'assets/palettes/0012.json').read_bytes())
+        colors=[tuple(vga_bytes(c)) for c in palette]
+        with Image.open(root/'assets/backgrounds/0012.png') as bg:
+            def hits(left):
+                return sum(frame.getpixel((x,y))==colors[bg.getpixel((x+left,y))]
+                           for y in (24,35,46,57) for x in range(10,311,7))
+            best,second=sorted(((hits(x),x) for x in range(0,bg.width-319,8)),reverse=True)[:2]
+        assert best[0]>130 and best[0]>second[0]+30,(best,second)
+        return best[1]
+    # La capa de la verja 147 ocupa x=752..783 en la sala.
+    gate=(752-464,72,784-464,136)
     jump(2)
     snap('explanada-solo',debug=True)
     key('y')
-    tap(194,55)
+    tap(660-464,55)
     page.wait_for_timeout(2300)
     opened=snap('explanada-tirar',debug=True)
+    assert camera(opened)==464
     page.click('#save')
     key('r')
     page.click('#load')
     saved=snap('explanada-sujeta',debug=True)
-    assert crop(opened,(235,72,267,136))==crop(saved,(235,72,267,136))
+    assert crop(opened,gate)==crop(saved,gate)
     tap(204,132)
     closed=snap('explanada-cierre',debug=True)
-    assert crop(opened,(235,72,267,136))!=crop(closed,(235,72,267,136))
+    assert crop(opened,gate)!=crop(closed,gate)
     jump(3)
     key('y')
-    tap(194,55)
+    tap(660-464,55)
     page.wait_for_timeout(2300)
     tap(204,132)
     page.wait_for_timeout(1500)
     held=control('explanada-mono')
+    assert camera(held)==464
     page.click('#save')
     key('r')
     page.click('#load')
     restored=snap('explanada-carga',debug=True)
-    assert crop(held,(213,72,245,136))==crop(restored,(213,72,245,136))
-    tap(271,52)
+    assert camera(restored)==464
+    assert crop(held,gate)==crop(restored,gate)
+    assert crop(opened,gate)==crop(restored,gate)
+    tap(315,129)
+    page.wait_for_timeout(2400)
+    left=camera(snap('explanada-verja',debug=True))
+    assert left==608,left
+    tap(810-left,52)
     page.wait_for_timeout(3800)
     idols=control('explanada-idolos')
     key('p')

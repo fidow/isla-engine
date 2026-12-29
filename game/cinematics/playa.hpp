@@ -331,9 +331,10 @@ struct Landing {
             selectedItem=0;
             actions.selected=Verb::Walk;
             if(obj)pending=obj->id;
-            bool local=where!=Location::Plaza;
-            atlas.walkOnFoot(hero,where,obj?obj->approach:p,obj&&(local||obj->id==149)?obj->facing:-1);
-            if(local)waitForArrival();
+            if(!obj&&where==Location::Plaza&&order!=Verb::Walk)return;
+            bool approach=where!=Location::Plaza||pending==62||pending==138||pending==139||pending==149||pending==160;
+            atlas.walkOnFoot(hero,where,obj?obj->approach:p,obj&&approach?obj->facing:-1);
+            if(approach)waitForArrival();
             return;
         }
         if(VillageVisit::here(where)){
@@ -520,10 +521,13 @@ struct Landing {
             else if(id==732&&walk&&atlas.home.bottle){
                 atlas.caves.progress=6;atlas.home.cliffEntry(hero,where,text);
             }else if(id==732&&walk)atlas.caves.enter(hero,where,atlas.tribe.guide);
-            else if(id==139&&walk)atlas.enter(hero,where,Location::East,Atlas::Foot,east::approach64,visit);
-            else if((id==138||id==160)&&walk&&gate.latched&&!gate.opened)
+            else if(id==139&&walk){
+                atlas.enter(hero,where,Location::East,Atlas::Foot,east::approach64,visit);
+                hero.facing=Left;
+            }else if((id==138||id==160)&&walk&&gate.latched&&!gate.opened){
                 atlas.enter(hero,where,Location::Sanctuary,Atlas::Foot,{186,120},visit);
-            else if(id==733&&walk)atlas.enterPlaza(hero,where,visit,plaza::approach160,{790,104});
+                hero.facing=Right; // OC 160, 002C.
+            }else if(id==733&&walk)atlas.enterPlaza(hero,where,visit,plaza::approach160,{790,104});
             else gate.interact(id,order,hero,text,atlas.tribe,item);
             return;
         }
@@ -603,7 +607,7 @@ struct Landing {
     }
     // La cámara y el interlocutor pueden cambiar entre dos páginas encoladas.
     // Medir la que se acaba de activar, antes de descontar su primer paso.
-    void measureSpeech(const Actor& hero,Location where){
+    void measureSpeech(const Actor& hero,Location where,int cameraCenter=-1){
         if(text.empty()||atlas.home.active()||atlas.navigatorTalk.portrait)return;
         const auto& page=text.current();
         int center;
@@ -622,7 +626,8 @@ struct Landing {
             if(where!=Location::Beach&&where!=Location::Grove&&where!=Location::Crack&&
                !PlazaGate::here(where)&&(!Atlas::handles(where)||mapRegion(where)))return;
             auto& room=*findRoom(int(where));
-            int camera=std::clamp(hero.pos.x-160,0,room.background.width-320);
+            int camera=where==Location::Plaza&&cameraCenter>=0?cameraCenter-160:
+                std::clamp(hero.pos.x-160,0,room.background.width-320);
             int x=hero.pos.x;
             if(where==Location::Beach&&stage!=Free)x=guest.pos.x;
             else if(page.pose==7&&HermanVisit::here(where))x=atlas.visitor.pos.x;
@@ -647,12 +652,12 @@ struct Landing {
         if(where==Location::Village&&pending==7&&atlas.tribe.herman())
             atlas.tribe.hermanCamera=cameraCenter<0?-1:cameraCenter-160;
         atlas.cargo.stepBunks(where,hero.pos.x);
-        measureSpeech(hero,where);
+        measureSpeech(hero,where,cameraCenter);
         advanceScene(hero,where,mode4,scripts,cameraCenter);
         if(wakeRoom!=where)atlas.captionOrder(wakeRoom,where,gap.rowing,visit);
         // LS 204 lee Var[2] antes del desplazamiento de este ciclo.
         lights.step(where,cameraCenter<0?hero.pos.x:cameraCenter);
-        measureSpeech(hero,where);
+        measureSpeech(hero,where,wakeRoom==where?cameraCenter:-1);
         // Retirar los actores en el mismo paso que cambia la sala, incluso tras la presa.
         if(stage!=Flight&&stage!=Title){
             if(atlas.caves.legacySeed)atlas.sky.step(where,hero);
@@ -815,7 +820,7 @@ struct Landing {
                     if(where==Location::HellHall&&atlas.entryWalk&&!atlas.entryWalk->moving(hero))atlas.cancelEntry(hero);
                     break;
                 }
-                if(where==Location::Plaza&&atlas.gate.step(hero,pending,visit.fed==5,atlas.terrain(where))){
+                if(where==Location::Plaza&&atlas.gate.step(hero,pending,visit.fed==5,atlas.terrain(where),cameraCenter)){
                     atlas.cancelEntry(hero);
                     break;
                 }
@@ -826,13 +831,13 @@ struct Landing {
                 if(where==Location::Cliff)atlas.visitor.talk.sanctuary=true;
                 if(where==Location::Plaza){
                     if(visit.fed==5)atlas.visitor.plazaSeen=true;
-                    if(atlas.visitor.plazaEntry(hero,text,pending)){atlas.cancelEntry(hero);break;}
+                    if(atlas.visitor.plazaEntry(hero,text,pending,cameraCenter)){atlas.cancelEntry(hero);break;}
                 }
                 if(where==Location::Fort&&atlas.fortStep(hero))break;
                 if(where==Location::Fort)
                     atlas.visitor.fortEntry(hero,atlas.hasOptic(),atlas.optic==Atlas::Lens,pending||!text.empty());
                 if(atlas.visitor.step(where,hero,text,atlas.tribe,atlas.peak.busy()||pending,
-                    remoteBeach(where)?&atlas.terrain(where):nullptr,atlas.home.withHerman))break;
+                    remoteBeach(where)?&atlas.terrain(where):nullptr,atlas.home.withHerman,cameraCenter))break;
                 if(where==Location::Summit&&atlas.peak.step(hero,text)){pending=0;break;}
                 if(where==Location::Grove)visit.step(hero,text,[&](int count){return atlas.caves.pick(count);});
                 else if(mapRegion(where)){

@@ -179,7 +179,7 @@
     },
     "L12": {
       "estado": "I",
-      "nota": "research/fidelidad/partidas-completas-vga.md#cruce-de-1316"
+      "nota": "research/auditoria_isla.md#d148--cámara-de-la-explanada-lf-12"
     },
     "L2": {
       "estado": "I",
@@ -2313,8 +2313,10 @@
       "casos": [
         "L12"
       ],
-      "estado": "D",
-      "observacion": "La sala arranca con cámara 0 en las 24 marcas de la copia y con 64 en el motor. Al acercarse a la nariz el origen de la cámara no conserva las franjas de ocho píxeles."
+      "estado": "C",
+      "observacion": "La sala arranca con cámara 0 en las 24 marcas de la copia y con 64 en el motor. Al acercarse a la nariz el origen de la cámara no conserva las franjas de ocho píxeles.",
+      "comparacion": "research/auditoria_explanada.py",
+      "regresion": "tests/plaza_mono.hpp"
     },
     "D149": {
       "casos": [
@@ -2376,6 +2378,25 @@
       "estado": "D",
       "observacion": "Corregidos los clics sobre la cámara anterior. Coinciden 26 de 28 órdenes. En el primer cuadro visible de H-MOC-continua-i, la copia ignora ambos botones y el motor acepta los dos.",
       "comparacion": "research/auditoria_control_iglesia.py"
+    },
+    "D155": {
+      "casos": [
+        "L12",
+        "R77"
+      ],
+      "estado": "C",
+      "observacion": "Al soltar la nariz faltaba un paso y se reanudaba la marcha un ciclo tarde. También diferían el camino desde la zona 13, los giros y los primeros pasos tras cruzar las puertas.",
+      "comparacion": "research/auditoria_explanada.py",
+      "regresion": "tests/recorrido.cpp"
+    },
+    "D156": {
+      "casos": [
+        "L12"
+      ],
+      "estado": "C",
+      "observacion": "El tótem ocultaba el borde izquierdo de la nariz al señalarlo. El mono colgado se podía seleccionar antes de recibir la llave de Herman.",
+      "comparacion": "research/auditoria_explanada.py",
+      "regresion": "tests/plaza_mono.hpp"
     }
   },
   "internas": {}

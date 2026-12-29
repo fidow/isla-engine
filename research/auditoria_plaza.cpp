@@ -43,7 +43,7 @@ int main(){
             }
             std::cout<<pose<<' '<<tiles<<' '<<nose<<' '<<gate.latched<<' '<<cell<<' ';
             if(gate.latched&&after++==14)break;
-            for(int j=0;j<3;++j)land.advanceScene(hero,where,false,land.atlas.caves.random);
+            for(int j=0;j<3;++j)land.advanceScene(hero,where,false,land.atlas.caves.random,624);
         }
         std::cout<<'\n';
     }

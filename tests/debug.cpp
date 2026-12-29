@@ -3686,7 +3686,10 @@ int main(int argc,char** argv){
     auto beforeHead=saveGame(*island);
     island=lookout::loadGame(beforeHead);
     if(!island||!island->landing.atlas.visitor.nearHead)return 367;
+    // LS 209 espera al centro de cámara, aunque el protagonista ya haya pasado de x=684.
     island->draw();island->click({230,134});run(110);
+    if(island->hero.pos.x<684||island->screen.camera!=464||island->landing.atlas.visitor.plazaSeen)return 368;
+    island->draw();island->click({315,129});run(110);
     if(!island->landing.atlas.visitor.talk.active||!saveGame(*island).empty())return 368;
     island->skip();island->key('3');island->skip();run(120);
     island=lookout::loadGame(saveGame(*island));
@@ -3697,7 +3700,7 @@ int main(int argc,char** argv){
        ||island->hero.pos!=isla::Point{676,111})return 154;
     if(!travel(204,132,12)||island->landing.atlas.gate.held||island->landing.atlas.gate.latched)return 155;
     island=create(destinations[EastStart]);island->draw();
-    if(!travel(231,96,12))return 156;
+    if(!travel(231,96,12)||island->screen.camera!=0)return 156;
     {
         auto& gate=island->landing.atlas.gate;
         // Al terminar los siete ciclos de marcha queda un ciclo para el mono.
@@ -3719,7 +3722,12 @@ int main(int argc,char** argv){
     if(!interact('y',660-island->screen.camera,55,12)||!island->landing.atlas.gate.held)return 158;
     if(!travel(204,132,12)||!island->landing.atlas.gate.latched)return 159;
     island->draw();
-    if(!travel(810-island->screen.camera,52,69)||island->music()!=&lookout::jungleMusic)return 160;
+    for(int n=0;n<6&&island->screen.camera+319<810;++n){
+        if(!travel(315,129,12))return 160;
+        island->draw();
+    }
+    if(island->screen.camera+319<810||!travel(810-island->screen.camera,52,69)
+       ||island->hero.facing!=isla::Right||island->music()!=&lookout::jungleMusic)return 160;
     island->draw();
     if(!interact('p',216-island->screen.camera,112,69)||!island->landing.atlas.tribe.idol)return 161;
     island->draw();
